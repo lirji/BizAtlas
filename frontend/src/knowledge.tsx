@@ -472,7 +472,7 @@ function translate(value: string) {
   return names[value] || value;
 }
 
-function KnowledgeSection({
+export function KnowledgeSection({
   section,
   release,
   authored,

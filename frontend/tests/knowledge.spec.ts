@@ -26,9 +26,14 @@ async function search(page: Page, q: string) {
   await expect(page.getByRole("heading", { name: "搜索知识" })).toBeVisible();
 }
 
+async function systemArea(page: Page, area: string, section?: string) {
+  await page.getByRole("tab", { name: area, exact: true }).click();
+  if (section) await page.getByRole("tab", { name: new RegExp("^" + section) }).click();
+}
+
 test("搜索运营总览可预览选集并下载带精确版本的 Markdown 和 JSON", async ({ page }) => {
   await authenticate(page, "/map/discovery?module=module.discovery.search-ops");
-  await expect(page.getByRole("heading", { name: "搜索运营", exact: true, level: 2 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "搜索运营", exact: true, level: 1 })).toBeVisible();
   await page.getByRole("button", { name: "导出系统知识包" }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("button", { name: "取消全选" }).click();
@@ -56,6 +61,7 @@ test("搜索运营总览可预览选集并下载带精确版本的 Markdown 和 
 
 test("会员积分总览可沿消费者菜单打开精确版本的到期页", async ({ page }) => {
   await authenticate(page, "/map/membership?module=module.membership.points");
+  await systemArea(page, "功能与设计", "运营菜单");
   const menus = page.locator("#module-menus");
   await expect(menus.getByRole("heading", { name: "会员消费者", exact: true })).toBeVisible();
   await menus.getByRole("link", { name: /个人中心.*积分明细/ }).click();
@@ -197,6 +203,7 @@ test("营销活动中心发布菜单连接结构化预检及查询候选", async
   await expect(
     page.getByRole("heading", { name: "营销活动中心", exact: true }),
   ).toBeVisible();
+  await systemArea(page, "功能与设计", "运营菜单");
   await page.getByRole("link", { name: "营销活动 / 发布管理" }).click();
   await expect(page).toHaveURL(/release=5/);
   await expect(
@@ -211,6 +218,7 @@ test("非电商分群与开放平台链路能逐发行下钻", async ({ page }) 
     page,
     "/map/membership?module=module.membership.segments&release=6",
   );
+  await systemArea(page, "功能与设计", "运营菜单");
   await page.getByRole("link", { name: "用户运营 / 会员分群" }).click();
   await expect(
     page.getByRole("heading", { name: "会员分群快照与影响预览页" }),
@@ -253,18 +261,13 @@ test("订单中心聚合展示菜单、功能、状态流程和历史引用", as
   await expect(
     page.getByRole("heading", { name: "订单中心", exact: true }),
   ).toBeVisible();
-  await expect(
-    page.getByRole("heading", { name: "系统功能清单", exact: true }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("heading", { name: "系统菜单参考", exact: true }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("heading", { name: "上下游依赖", exact: true }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("link", { name: /账号|订单已关闭后收到成功支付/ }).first(),
-  ).toBeVisible();
+  await systemArea(page, "功能与设计", "系统功能清单");
+  await expect(page.getByRole("columnheader", { name: "业务职责" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "运营菜单", exact: true })).toHaveCount(0);
+  await systemArea(page, "研发参考", "上下游依赖");
+  await expect(page.getByRole("heading", { name: "上下游依赖", exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: /账号|订单已关闭后收到成功支付/ }).first()).toBeVisible();
+  await systemArea(page, "功能与设计", "运营菜单");
   await page
     .getByRole("link", { name: "交易中心 / 订单中心 / 异常与补偿" })
     .click();
@@ -287,10 +290,14 @@ test("业务系统库直达订单，正逆向链路可读且历史发行保持�
   await expect(
     page.getByRole("heading", { name: "订单中心", exact: true }),
   ).toBeVisible();
-  const chapters = page.getByRole("navigation", { name: "系统章节" });
-  await chapters.getByRole("link", { name: "业务流程", exact: true }).click();
-  await expect(page).toHaveURL(/#module-FLOW$/);
-  await page.getByRole("link", { name: /电商逆向全链路/ }).click();
+  await systemArea(page, "流程与规则", "业务流程");
+  await expect(page).toHaveURL(/systemTab=operations/);
+  await expect(page.getByRole("heading", { name: "业务流程", exact: true })).toBeVisible();
+  const flows = page.getByRole("combobox", { name: "选择业务流程" });
+  await flows.fill("电商逆向全链路");
+  await page.getByText(/电商逆向全链路/).last().click();
+  await expect(page).toHaveURL(/systemAsset=flow\.commerce\.reverse-after-sale/);
+  await page.getByRole("link", { name: "查看完整知识" }).click();
   await expect(
     page.getByRole("heading", { name: /电商逆向全链路/ }),
   ).toBeVisible();
@@ -302,6 +309,8 @@ test("业务系统库直达订单，正逆向链路可读且历史发行保持�
   await expect(page.getByRole("link", { name: /电商逆向全链路/ })).toHaveCount(
     0,
   );
+  await page.goto("/map/ecommerce?module=module.ecommerce.order&release=2#module-FLOW");
+  await expect(page.getByRole("heading", { name: "业务流程", exact: true })).toBeVisible();
 });
 
 test("商品模块可打开结构化表单，专题业务流程可切换", async ({ page }) => {
@@ -311,6 +320,7 @@ test("商品模块可打开结构化表单，专题业务流程可切换", async
   await expect(
     page.getByRole("heading", { name: "商品中心", exact: true }),
   ).toBeVisible();
+  await systemArea(page, "功能与设计", "运营菜单");
   await page
     .getByRole("link", { name: "商品中心 / 商品管理 / 新增编辑" })
     .click();
@@ -436,6 +446,7 @@ test("不同知识类型采用任务导向的阅读布局", async ({ page }) => 
 
 test("开放平台授权和回调可从角色菜单进入精确页面设计", async ({ page }) => {
   await authenticate(page, "/map/open-platform?module=module.open-platform.authorization&release=11");
+  await systemArea(page, "功能与设计", "运营菜单");
   const merchant = page.getByRole("link", { name: "应用管理 / 授权范围与回执" });
   await expect(merchant).toHaveAttribute("href", /ux\.integration\.access-requests\/1\?release=11$/);
   await merchant.click();
@@ -476,6 +487,7 @@ test("营销运营可逐步说明活动审批、发放异常和成本复盘", as
 
 test("优惠券手册支持产品配置与研发验收的独立阅读路径", async ({ page }) => {
   await authenticate(page, "/map/marketing?module=module.marketing.coupon&release=12");
+  await page.getByText(/运营手册与学习指南/).click();
   const guide = page.getByRole("region", { name: "业务手册" });
   await expect(guide).toContainText("优惠券系统业务手册");
   await guide.getByText("做产品", { exact: true }).click();
@@ -490,6 +502,7 @@ test("优惠券手册支持产品配置与研发验收的独立阅读路径", as
 
 test("抽奖运营可区分超时、发放失败与领取率分母", async ({ page }) => {
   await authenticate(page, "/map/marketing?module=module.marketing.draw&release=13");
+  await page.getByText(/运营手册与学习指南/).click();
   const guide = page.getByRole("region", { name: "业务手册" });
   await expect(guide.getByRole("heading", { name: "抽奖活动配置与风险治理" })).toBeVisible();
   await guide.getByText("学业务", { exact: true }).click();
@@ -500,6 +513,7 @@ test("抽奖运营可区分超时、发放失败与领取率分母", async ({ pa
 
 test("CPS 退款走查可定位原结算与单笔跨期冲减", async ({ page }) => {
   await authenticate(page, "/map/commercialization?module=module.commercialization.cps&release=13");
+  await page.getByText(/运营手册与学习指南/).click();
   const guide = page.getByRole("region", { name: "业务手册" });
   await guide.getByText("建系统", { exact: true }).click();
   await expect(guide).toContainText("同一退款标识重放两次");
@@ -637,7 +651,13 @@ test("可从发行解读检索到精确账户页面，并在系统总览读到�
   await expect(result).toHaveAttribute("href", "/knowledge/ux.account.identity-detail/2?release=18");
   await expect(result).toContainText("新邮箱能收信只能证明地址可达");
   await page.goto("/map/membership?module=module.membership.account&release=18");
-  await expect(page.getByRole("link", { name: /账户联系方式变更页面.*新邮箱能收信只能证明地址可达/ })).toBeVisible();
+  await systemArea(page, "功能与设计", "页面设计参考");
+  const references = page.getByRole("combobox", { name: "选择页面设计参考" });
+  if (await references.isVisible()) {
+    await references.fill("账户联系方式变更页面");
+    await page.getByText("账户联系方式变更页面", { exact: true }).last().click();
+  }
+  await expect(page.getByText(/新邮箱能收信只能证明地址可达/).first()).toBeVisible();
   await page.setViewportSize({ width: 390, height: 900 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });
@@ -687,6 +707,7 @@ test("在 CRM 专题可走查销售手册、授权流程和原型，旧发行保
   await expect(page).toHaveURL(/\/map\/crm/);
   await page.goto("/map/crm?module=module.crm.leads&release=24");
   await expect(page.getByRole("heading", { name: "销售线索与跟进", exact: true })).toBeVisible();
+  await page.getByText(/运营手册与学习指南/).click();
   const handbook = page.getByRole("region", { name: "业务手册" });
   await expect(handbook.getByRole("heading", { name: "销售如何把线索办到商机确认" })).toBeVisible();
   await handbook.getByRole("link", { name: "CRM 客户档案去重复核台" }).click();
@@ -711,5 +732,31 @@ test("CRM 转化漏斗和客户模型来自固定发行的构拟案例", async (
   await image.scrollIntoViewIfNeeded();
   await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBeGreaterThan(0);
   await expect(page.getByText("③ 商机回执", { exact: true })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});
+
+test("系统总览在窄屏保留全部导航、真实图表与空分类", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await authenticate(page, "/map/analytics?module=module.analytics.funnel&release=26");
+  const title = page.getByRole("heading", { name: "路径漏斗与转化诊断", level: 1 });
+  await expect(title).toBeVisible();
+  const stats = page.getByRole("region", { name: "知识资产概览" });
+  await expect(stats).toContainText("10 项可读知识");
+  await expect(page.getByRole("region", { name: "业务手册" })).toBeHidden();
+  for (const name of ["业务概览", "业务能力", "业务场景", "功能与设计", "流程与规则", "研发参考", "知识缺口"]) {
+    const tab = page.getByRole("tab", { name, exact: true });
+    await tab.scrollIntoViewIfNeeded();
+    const bounds = await tab.boundingBox();
+    expect(bounds?.x).toBeGreaterThanOrEqual(0);
+    expect((bounds?.x ?? 0) + (bounds?.width ?? 0)).toBeLessThanOrEqual(390);
+  }
+  await systemArea(page, "流程与规则", "数据指标");
+  await expect(page.getByRole("meter", { name: "付款完成" })).toHaveAttribute("value", "96");
+  await page.reload();
+  await expect(page.getByRole("tab", { name: /^数据指标/ })).toHaveAttribute("aria-selected", "true");
+  await systemArea(page, "研发参考", "权限参考");
+  await expect(page.getByText("此分类待建设。", { exact: true })).toBeVisible();
+  await systemArea(page, "知识缺口");
+  await expect(page.getByText(/跨设备身份、实时与离线对账/)).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });
