@@ -241,6 +241,10 @@ def verify_catalogs(vocab, cards, edges):
 
 def verify_design(plan, cards):
     catalog = read(DATA / plan["catalog"])
+    research_packages = {
+        ref(package): package for file in plan["packages"]
+        if (package := read(DATA / "packages" / file))["use"] == "RESEARCH"
+    }
     modules = {}
     for topic_key, topic in catalog["topics"].items():
         for group in topic.get("moduleGroups", []):
@@ -250,6 +254,12 @@ def verify_design(plan, cards):
                 require(module["domain"] in topic["domains"], f"{key}: missing L0 reference")
                 require(len(set(module["refs"])) == len(module["refs"]) and set(module["refs"]) <= cards.keys(),
                         f"{key}: missing or duplicate knowledge reference")
+                if pack_ref := module.get("researchPack"):
+                    require(pack_ref in research_packages and research_packages[pack_ref]["kind"] == "MODULE",
+                            f"{key}: research pack is not registered in this release")
+                    members = {member["ref"] for member in research_packages[pack_ref]["members"]}
+                    require(members <= cards.keys() and members.intersection(module["refs"]),
+                            f"{key}: research pack does not match the release and module")
                 modules[key] = module
     if "design" not in plan:
         return

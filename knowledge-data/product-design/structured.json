@@ -2254,5 +2254,187 @@
       "metric.ads.attributed-conversion@1",
       "model.discovery.delivery-event@1"
     ]
+  },
+  "ux.points.account-console@1": {
+    "regions": [
+      {
+        "key": "scope",
+        "label": "办理范围",
+        "purpose": "账户概要、批次及流水、订单售后联查、差异复核区"
+      },
+      {
+        "key": "outcome",
+        "label": "回执与限制",
+        "purpose": "售后回执未到、等待核对、调整待审、归档、冲突时保留草稿"
+      }
+    ],
+    "fields": [
+      {
+        "key": "account",
+        "label": "积分账户",
+        "fieldType": "TEXT"
+      },
+      {
+        "key": "status",
+        "label": "调整状态",
+        "fieldType": "ENUM"
+      },
+      {
+        "key": "amount",
+        "label": "差额点数",
+        "fieldType": "NUMBER"
+      }
+    ],
+    "filters": [
+      {
+        "key": "lookup",
+        "label": "积分账户",
+        "componentType": "INPUT",
+        "matchType": "EXACT",
+        "bindsTo": "account"
+      }
+    ],
+    "actions": [
+      {
+        "key": "commit",
+        "label": "提交调账申请",
+        "position": "HEADER",
+        "permission": "客服按工单可读，调账提交和审批分权，会员信息按任务脱敏",
+        "precondition": "查余额、看来源、申请调整、复核、按现有权限导出差异"
+      }
+    ],
+    "form": [
+      {
+        "key": "account",
+        "label": "积分账户",
+        "fieldType": "TEXT",
+        "required": true,
+        "constraints": [
+          "限定授权计划"
+        ]
+      },
+      {
+        "key": "status",
+        "label": "调整状态",
+        "fieldType": "ENUM",
+        "required": true,
+        "constraints": [
+          "仅接受已登记状态"
+        ]
+      },
+      {
+        "key": "amount",
+        "label": "差额点数",
+        "fieldType": "NUMBER",
+        "required": true,
+        "constraints": [
+          "核对原流水和可退款额度"
+        ]
+      }
+    ],
+    "states": [
+      {
+        "key": "conflict",
+        "label": "需跟进",
+        "message": "售后回执未到、等待核对、调整待审、归档、冲突时保留草稿",
+        "recovery": "回查权威版本并保留本次操作的条件和回执。"
+      }
+    ],
+    "references": [
+      "fn.points.refund-reconciliation@1",
+      "model.points.account-ledger@1",
+      "access.points.support-adjustments@1"
+    ]
+  },
+  "ux.points.consumer-wallet@1": {
+    "regions": [
+      {
+        "key": "scope",
+        "label": "办理范围",
+        "purpose": "余额和有效期摘要、交易靠前的明细、兑换占用回执及原交易入口"
+      },
+      {
+        "key": "outcome",
+        "label": "回执与限制",
+        "purpose": "待入账、已占用、已抵扣、已释放、已到期、冲减处理中"
+      }
+    ],
+    "fields": [
+      {
+        "key": "entry",
+        "label": "积分流水号",
+        "fieldType": "TEXT"
+      },
+      {
+        "key": "status",
+        "label": "积分流水类型",
+        "fieldType": "ENUM"
+      },
+      {
+        "key": "expiry",
+        "label": "到期时间",
+        "fieldType": "DATE_TIME"
+      }
+    ],
+    "filters": [
+      {
+        "key": "lookup",
+        "label": "积分流水号",
+        "componentType": "INPUT",
+        "matchType": "EXACT",
+        "bindsTo": "entry"
+      }
+    ],
+    "actions": [
+      {
+        "key": "commit",
+        "label": "查看回执",
+        "position": "HEADER",
+        "permission": "本人账户可读；跨账号展示先完成可信核验；支付标识仅展示必要部分",
+        "precondition": "筛明细、查看交易或兑换回执、发起客服咨询"
+      }
+    ],
+    "form": [
+      {
+        "key": "entry",
+        "label": "积分流水号",
+        "fieldType": "TEXT",
+        "required": true,
+        "constraints": [
+          "仅在当前账户内查找"
+        ]
+      },
+      {
+        "key": "status",
+        "label": "积分流水类型",
+        "fieldType": "ENUM",
+        "required": true,
+        "constraints": [
+          "按目前计划可见的类型"
+        ]
+      },
+      {
+        "key": "expiry",
+        "label": "到期时间",
+        "fieldType": "DATE_TIME",
+        "required": true,
+        "constraints": [
+          "显示计划时区"
+        ]
+      }
+    ],
+    "states": [
+      {
+        "key": "conflict",
+        "label": "需跟进",
+        "message": "待入账、已占用、已抵扣、已释放、已到期、冲减处理中",
+        "recovery": "回查权威版本并保留本次操作的条件和回执。"
+      }
+    ],
+    "references": [
+      "fn.points.reserve-and-settle@1",
+      "rule.points.expiry-and-holds@1",
+      "model.points.account-ledger@1"
+    ]
   }
 }

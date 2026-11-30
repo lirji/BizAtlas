@@ -11,7 +11,7 @@
 | 搜索推荐广告 | [原搜推广试编](search-recommendation/README.md) · [查询治理](discovery-foundation/README.md) · [搜索运营与广告投放 D2](discovery-system-depth/README.md) · [设计走查](discovery-system-depth/搜索运营与广告投放设计走查.md) |
 | B 端通用能力 | [原列表试编](b-end/README.md) · [表单、详情、导入和待办](b-end-foundation/README.md) |
 | C 端应用场景 | [结算恢复与确认](consumer-foundation/README.md) |
-| 用户及会员 | [账户生命周期](membership-foundation/README.md) |
+| 用户及会员 | [账户生命周期](membership-foundation/README.md) · [会员与积分中心 D2](membership-points-depth/README.md) · [设计走查](membership-points-depth/会员与积分中心设计走查.md) |
 | 商业化运营 | [订阅与账单](commercial-foundation/README.md) |
 | 开放平台 | [订阅事件交付](open-platform-foundation/README.md) · [Webhook 重投验收](commerce-order-depth/README.md#webhook-重投与乱序核对验收) |
 | 模块菜单及页面 | [设计资产](product-design/README.md) |

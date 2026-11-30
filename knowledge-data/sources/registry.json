@@ -439,5 +439,23 @@
     "checkedOn": "2026-11-30",
     "access": "PUBLIC",
     "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.square.manage-loyalty-points": {
+    "publisher": "Square",
+    "title": "Manage Loyalty Points",
+    "url": "https://developer.squareup.com/docs/loyalty-api/loyalty-points",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.square.create-loyalty-reward": {
+    "publisher": "Square",
+    "title": "Create loyalty reward",
+    "url": "https://developer.squareup.com/reference/square/loyalty-api/create-loyalty-reward",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
   }
 }

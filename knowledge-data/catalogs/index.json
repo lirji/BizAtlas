@@ -1,5 +1,5 @@
 {
-  "version": "seed-8",
+  "version": "seed-9",
   "classification": {
     "terminal": [
       "terminal.ops",
@@ -4501,22 +4501,29 @@
               "title": "会员等级",
               "domain": "domain.member",
               "refs": [
-                "cap.membership.tier@1"
+                "cap.membership.tier@1",
+                "flow.membership.tier-recalculation@1"
               ],
-              "definition": "记录等级评估窗口、升级、保级、降级及对客依据。",
+              "definition": "会员等级负责根据有效成长值、有效期和资格规则计算会员等级，提供升降级回执供权益体系读取。",
               "objects": [
-                "会员达标",
-                "到期或发生消费冲减"
+                "会员运营",
+                "会员",
+                "客服",
+                "成长值事件",
+                "等级规则",
+                "等级决定",
+                "权益发放回执"
               ],
               "lifecycle": [
-                "取规则版本",
-                "核对达标事实",
-                "评估升降",
-                "按期生效",
-                "发放权益"
+                "规则生效",
+                "纳入有效成长事件",
+                "重新评估",
+                "升降级",
+                "权益履约",
+                "复核或保级"
               ],
               "gaps": [
-                "退费后的回溯影响、等级保护和特殊资格待验证"
+                "不同品牌和付费等级叠加、保护期到期和跨计划迁移需要核验"
               ]
             },
             {
@@ -4545,21 +4552,57 @@
               "title": "积分体系",
               "domain": "domain.member",
               "refs": [
-                "cap.membership.points@1"
+                "cap.membership.points@1",
+                "scn.points.purchase-credit@1",
+                "fn.points.credit-from-order@1",
+                "scn.points.redeem-held-reward@1",
+                "fn.points.reserve-and-settle@1",
+                "scn.points.partial-refund-adjustment@1",
+                "fn.points.refund-reconciliation@1",
+                "rule.points.expiry-and-holds@1",
+                "model.points.account-ledger@1",
+                "flow.points.order-reward-reversal@1",
+                "metric.points.ledger-variance@1",
+                "check.points.expiry-refund-race@1",
+                "access.points.support-adjustments@1",
+                "ux.points.account-console@1",
+                "ux.points.consumer-wallet@1",
+                "cap.membership.tier@1",
+                "cap.membership.growth@1",
+                "cap.membership.benefit@1",
+                "flow.membership.tier-recalculation@1",
+                "flow.commerce.reverse-after-sale@1",
+                "cap.benefit.delivery-ledger@1"
               ],
-              "definition": "维护独立积分流水，明确可用、冻结、已扣和过期范围。",
+              "definition": "会员与积分中心维护按计划隔离的积分账户，衔接订单赚取、兑换占用、核销、到期及售后回退，向会员和运营提供可核对的余额及回执。",
               "objects": [
-                "会员完成可积行为或申请抵用"
+                "会员",
+                "门店员工",
+                "客服",
+                "会员运营",
+                "财务复核人",
+                "积分计划",
+                "账户",
+                "积分批次",
+                "占用单",
+                "流水",
+                "等级规则版本"
               ],
               "lifecycle": [
-                "核对原行为",
-                "按规则记账",
-                "冻结并兑换",
-                "撤销或到期"
+                "规则生效",
+                "合格业务赚取",
+                "入账",
+                "占用",
+                "核销或释放",
+                "到期与退回",
+                "对账"
               ],
               "gaps": [
-                "跨币种与积分换算、抵扣反悔及批量过期需账实样本"
-              ]
+                "积分与现金共付、跨主体清算及退出计划需核验",
+                "余额不足时的负数、追欠或损失处理按合同决定",
+                "需要验证门店离线渠道恢复及规则重算上限"
+              ],
+              "researchPack": "pkg.module.membership-points@1"
             },
             {
               "key": "module.membership.growth",

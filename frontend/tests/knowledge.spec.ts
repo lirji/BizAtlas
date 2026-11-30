@@ -54,6 +54,16 @@ test("搜索运营总览可预览选集并下载带精确版本的 Markdown 和 
   await expect(dialog.getByRole("button", { name: "下载 JSON" })).toBeDisabled();
 });
 
+test("会员积分总览可沿消费者菜单打开精确版本的到期页", async ({ page }) => {
+  await authenticate(page, "/map/membership?module=module.membership.points");
+  const menus = page.locator("#module-menus");
+  await expect(menus.getByRole("heading", { name: "会员消费者", exact: true })).toBeVisible();
+  await menus.getByRole("link", { name: /个人中心.*积分明细/ }).click();
+  await expect(page).toHaveURL(/\/knowledge\/ux\.points\.consumer-wallet\/1\?release=\d+/);
+  await expect(page.getByRole("heading", { name: "消费者积分余额和到期页" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "页面结构预览" })).toBeVisible();
+});
+
 test("首页进入电商地图和店铺领域", async ({ page }) => {
   await authenticate(page);
   await expect(page.getByRole("heading", { name: "业务专题" })).toBeVisible();

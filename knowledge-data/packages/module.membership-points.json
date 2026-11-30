@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-9",
+  "id": "pkg.module.membership-points",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "会员与积分中心 D2 研究知识包",
+  "scope": "限单主体积分计划的账户、赚取、占用、兑换、到期和退款，补充会员等级及权益接口。",
+  "use": "RESEARCH",
+  "owner": "业务专题编辑",
+  "reviewTrigger": "业务边界、服务政策、对账证据或授权变化时复查",
+  "members": [
+    {
+      "ref": "cap.membership.points@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "scn.points.purchase-credit@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "fn.points.credit-from-order@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "scn.points.redeem-held-reward@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "fn.points.reserve-and-settle@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "scn.points.partial-refund-adjustment@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "fn.points.refund-reconciliation@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "rule.points.expiry-and-holds@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "model.points.account-ledger@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "flow.points.order-reward-reversal@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "metric.points.ledger-variance@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "check.points.expiry-refund-race@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "access.points.support-adjustments@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "ux.points.account-console@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "ux.points.consumer-wallet@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.membership.tier@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.membership.growth@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.membership.benefit@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "flow.membership.tier-recalculation@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "flow.commerce.reverse-after-sale@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.benefit.delivery-ledger@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    }
+  ],
+  "relations": [
+    "rel.cap.membership.growth.references.cap.membership.tier@1",
+    "rel.cap.membership.tier.references.cap.benefit.delivery-ledger@1",
+    "rel.cap.membership.points.references.cap.benefit.delivery-ledger@1",
+    "rel.cap.membership.benefit.references.cap.benefit.delivery-ledger@1",
+    "rel.cap.membership.points.has-scenario.scn.points.purchase-credit@1",
+    "rel.scn.points.purchase-credit.realized-by.fn.points.credit-from-order@1",
+    "rel.cap.membership.points.has-scenario.scn.points.redeem-held-reward@1",
+    "rel.scn.points.redeem-held-reward.realized-by.fn.points.reserve-and-settle@1",
+    "rel.cap.membership.points.has-scenario.scn.points.partial-refund-adjustment@1",
+    "rel.scn.points.partial-refund-adjustment.realized-by.fn.points.refund-reconciliation@1",
+    "rel.ux.points.account-console.references.fn.points.refund-reconciliation@1",
+    "rel.ux.points.account-console.references.model.points.account-ledger@1",
+    "rel.ux.points.account-console.references.access.points.support-adjustments@1",
+    "rel.ux.points.consumer-wallet.references.fn.points.reserve-and-settle@1",
+    "rel.ux.points.consumer-wallet.references.rule.points.expiry-and-holds@1",
+    "rel.ux.points.consumer-wallet.references.model.points.account-ledger@1",
+    "rel.flow.points.order-reward-reversal.references.flow.commerce.reverse-after-sale@1",
+    "rel.flow.points.order-reward-reversal.references.cap.benefit.delivery-ledger@1",
+    "rel.flow.points.order-reward-reversal.references.model.points.account-ledger@1",
+    "rel.flow.membership.tier-recalculation.references.cap.membership.growth@1",
+    "rel.flow.membership.tier-recalculation.references.cap.membership.benefit@1",
+    "rel.flow.membership.tier-recalculation.references.model.points.account-ledger@1",
+    "rel.check.points.expiry-refund-race.references.flow.points.order-reward-reversal@1",
+    "rel.check.points.expiry-refund-race.references.rule.points.expiry-and-holds@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "积分与现金共付、跨主体清算及退出计划需核验",
+    "余额不足时的负数、追欠或损失处理按合同决定",
+    "需要验证门店离线渠道恢复及规则重算上限"
+  ]
+}

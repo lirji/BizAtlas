@@ -198,6 +198,8 @@ def verify_http():
                        "虚拟交付": "flow.commerce.digital-rights-reconciliation"})
     if latest >= 8:
         ranked.update({"搜索无结果率": "metric.search.zero-result-rate", "广告创意审核台": "ux.ads.creative-review-desk"})
+    if latest >= 9:
+        ranked.update({"积分账户与退款复核台": "ux.points.account-console", "积分到期": "rule.points.expiry-and-holds"})
     for query, prefix in ranked.items():
         result = client.get("/search", "/search?" + urllib.parse.urlencode({"q": query}))
         ids = [i["ref"]["id"] for i in result["items"][:4]]
@@ -245,6 +247,16 @@ def verify_system_pack(client, latest):
     archived = client.call("POST", contract, history, {"format": "JSON", "sections": ["UX_PATTERN"]}, headers)
     assert archived["release"]["sequence"] == 4 and archived["ready"]
     assert any(item["summary"]["ref"]["id"] == "ux.generic.list" and item["includedAsDependency"] for item in archived["members"])
+    if latest >= 9:
+        overview = client.get("/maps/{view}", "/maps/membership?module=module.membership.points")["module"]
+        assert len(overview["menus"]) == 2 and overview["counts"]["FUNCTION"] == 3
+        points = f"/maps/membership/system-pack?module=module.membership.points&release={latest}&purpose=RESEARCH&workspace=reference"
+        wallet = client.call("POST", contract, points, {"format": "JSON", "sections": ["MENU", "FLOW", "RULE"]}, headers)
+        assert wallet["researchPack"] == "pkg.module.membership-points@1" and wallet["ready"]
+        assert {m["terminal"] for m in wallet["menus"]} == {"terminal.consumer", "terminal.ops"}
+        assert any(item["summary"]["ref"]["id"] == "ux.points.consumer-wallet" and item["includedAsDependency"]
+                   for item in wallet["members"])
+        client.get("/knowledge/{id}/versions/{version}", "/knowledge/ux.points.consumer-wallet/versions/1?release=8", status=404)
     print("PASS reuse: exact historical membership, dependency closure, sources, design, Markdown and JSON")
 
 

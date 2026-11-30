@@ -1,0 +1,665 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-9",
+  "batchId": "batch.membership-points-depth",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "scn.points.purchase-credit",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "订单达标后赚取会员积分",
+      "summary": "从可信交易事件生成可重试且可追查的赚取回执。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.member"
+      },
+      "scope": "会员与积分中心维护按计划隔离的积分账户，衔接订单赚取、兑换占用、核销、到期及售后回退，向会员和运营提供可核对的余额及回执。",
+      "owner": "用户及会员专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "订单达到计划要求的权威状态，会员计划内存在有效账户",
+        "path": "按计划、渠道、合格行金额及排除项计算，记录冻结时规则或业务发生时匹配的版本，按事件幂等入账",
+        "outcome": "会员可查到账时间、原订单、积分量、有效期和入账依据"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "从可信交易事件生成可重试且可追查的赚取回执。"
+        },
+        {
+          "id": "c2",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "Square 在其 Orders API 集成模式中，用已完成的订单和积分规则计算获得的积分。",
+          "evidence": [
+            {
+              "source": "src.square.manage-loyalty-points",
+              "locator": "Accumulate loyalty points from a purchase",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fn.points.credit-from-order",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "订单积分计算与入账",
+      "summary": "支持活动叠加顺序、明确基数和事件重复时复用原回执。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.member"
+      },
+      "scope": "会员与积分中心维护按计划隔离的积分账户，衔接订单赚取、兑换占用、核销、到期及售后回退，向会员和运营提供可核对的余额及回执。",
+      "owner": "用户及会员专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "计划版本、订单行及实付、币种、获积分人、交易事件键、发生时间",
+        "behavior": "按规则选择合格行，执行阶梯和舍入，校验事件键及请求摘要，生成可到期的积分批次",
+        "outcome": "给订单或客服回传积分流水；延迟和不合格返回可解释原因，积分客服看得到归属但不修改订单"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "支持活动叠加顺序、明确基数和事件重复时复用原回执。"
+        }
+      ]
+    },
+    {
+      "id": "scn.points.redeem-held-reward",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "积分兑换占用与核销冲突",
+      "summary": "会员尝试重复兑换、订单取消或接近到期时可得到清晰回执。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.member"
+      },
+      "scope": "会员与积分中心维护按计划隔离的积分账户，衔接订单赚取、兑换占用、核销、到期及售后回退，向会员和运营提供可核对的余额及回执。",
+      "owner": "用户及会员专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "会员在商城或门店选择使用积分兑换权益",
+        "path": "检查计划、余额和规则，创建有期限占用单，支付或履约按明确凭据确认，订单取消或占用超时经查证后释放",
+        "outcome": "同一积分批次不会被重复占用，用户收到兑换完成或已释放的时间及可用余额"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "会员尝试重复兑换、订单取消或接近到期时可得到清晰回执。"
+        }
+      ]
+    },
+    {
+      "id": "fn.points.reserve-and-settle",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "积分占用、核销及取消释放",
+      "summary": "同一兑换单按当前状态和权威回执执行有限动作。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.member"
+      },
+      "scope": "会员与积分中心维护按计划隔离的积分账户，衔接订单赚取、兑换占用、核销、到期及售后回退，向会员和运营提供可核对的余额及回执。",
+      "owner": "用户及会员专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "计划及账户、兑换单、规则版本、兑换点数、关联订单、支付或核销回执",
+        "behavior": "查可用批次并按策略预留；核销与释放互斥；收到超时先查当前状态，终态重复请求返回原回执",
+        "outcome": "占用中、已核销、已释放及待对账分开呈现；撤销必须关联原兑换和理由"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "同一兑换单按当前状态和权威回执执行有限动作。"
+        },
+        {
+          "id": "c2",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "在 Square 的公开 API 中，创建忠诚度奖励会锁定相应积分，锁定部分不能被另一笔兑换使用。",
+          "evidence": [
+            {
+              "source": "src.square.create-loyalty-reward",
+              "locator": "Create loyalty reward",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.points.partial-refund-adjustment",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "部分退款导致积分冲减与补退",
+      "summary": "按原订单行和净核验结果处理逆向积分。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.member"
+      },
+      "scope": "会员与积分中心维护按计划隔离的积分账户，衔接订单赚取、兑换占用、核销、到期及售后回退，向会员和运营提供可核对的余额及回执。",
+      "owner": "用户及会员专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "售后已给出成功部分退款，退款金额或数量影响原发放和兑换分摊",
+        "path": "按原发放规则、退款行和以前退款量重算保留量，差额发冲抵流水；是否退还消耗积分及恢复有效期按已核验计划规则处理",
+        "outcome": "原流水保留，部分和多次退款累计不超原分摊；余额不足进入所选的明确处置流程"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按原订单行和净核验结果处理逆向积分。"
+        }
+      ]
+    },
+    {
+      "id": "fn.points.refund-reconciliation",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "按原积分流水计算退款差额",
+      "summary": "把退款冲减、积分返还和账实差异保留为不同的可核对操作。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.member"
+      },
+      "scope": "会员与积分中心维护按计划隔离的积分账户，衔接订单赚取、兑换占用、核销、到期及售后回退，向会员和运营提供可核对的余额及回执。",
+      "owner": "用户及会员专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "售后单、唯一退款事件、原订单行、历次退款及原入账或兑换流水、规则快照",
+        "behavior": "去重后按累计净值计算应冲减，比较实际余额和可退额度。缺原回执先查权威账务，避免盲目重发",
+        "outcome": "每笔差异包含责任、关联流水、已处理数量、待复核原因和下一步"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "把退款冲减、积分返还和账实差异保留为不同的可核对操作。"
+        }
+      ]
+    },
+    {
+      "id": "rule.points.expiry-and-holds",
+      "version": 1,
+      "type": "RULE",
+      "title": "积分到期与占用冲突判定",
+      "summary": "按固定计划时区和批次有效期处理即将到期、释放和重复任务。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.member"
+      },
+      "scope": "会员与积分中心维护按计划隔离的积分账户，衔接订单赚取、兑换占用、核销、到期及售后回退，向会员和运营提供可核对的余额及回执。",
+      "owner": "用户及会员专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "condition": "计划已确定有效期时区、到期边界及占用期间的处置，当前有未核销冻结批次",
+        "decision": "正常消耗按可用且先到期批次排序；到期任务针对批次剩余可处理量；释放时按原批次有效期与计划信用策略计算返还，不擅自延长",
+        "counterexample": "凌晨重复执行不重复扣减；支付确认与到期并发只允许一个同批次结算决策"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按固定计划时区和批次有效期处理即将到期、释放和重复任务。"
+        },
+        {
+          "id": "c2",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "Square 公开积分规则将临期积分按期限列出，优先使用最早到期积分，到期时更新余额并生成可搜索事件。",
+          "evidence": [
+            {
+              "source": "src.square.manage-loyalty-points",
+              "locator": "Expiring points",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "model.points.account-ledger",
+      "version": 1,
+      "type": "DOMAIN_MODEL",
+      "title": "积分账户、批次、占用和流水模型",
+      "summary": "区分会员可用余额、冻结量、到期及逆向差异，支持账务复算。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.member"
+      },
+      "scope": "会员与积分中心维护按计划隔离的积分账户，衔接订单赚取、兑换占用、核销、到期及售后回退，向会员和运营提供可核对的余额及回执。",
+      "owner": "用户及会员专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "entities": "积分计划、账户、规则版本、获积分批次、占用单、业务事件、流水与复核单",
+        "identity": "账户在计划内唯一，流水绑定事件键和版本快照，核销或退款关联原流水及行",
+        "invariants": "展示余额可由同范围流水重建，冻结批次不能再次兑换，同一退款与原流水组合幂等，历史流向保留"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "区分会员可用余额、冻结量、到期及逆向差异，支持账务复算。"
+        }
+      ]
+    },
+    {
+      "id": "flow.points.order-reward-reversal",
+      "version": 1,
+      "type": "FLOW",
+      "title": "会员积分入账、兑换及退款全流程",
+      "summary": "串起订单、售后、积分账本、权益履约和客服复核。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.member"
+      },
+      "scope": "会员与积分中心维护按计划隔离的积分账户，衔接订单赚取、兑换占用、核销、到期及售后回退，向会员和运营提供可核对的余额及回执。",
+      "owner": "用户及会员专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "计划中首笔达标交易至兑换或退款差异收敛",
+        "steps": "订单发布合格事件，积分账本入账并返回流水；兑换先占用，触发权益发放后确认；售后通知退款结果，积分账本重算差额，消费者与客服读取统一回执",
+        "branches": "到账超时先按原键查询重试；发放结果不明保持冻结并补查；确认撤销后释放，积分不足按已核定规则转人工或损失科目"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "串起订单、售后、积分账本、权益履约和客服复核。"
+        }
+      ]
+    },
+    {
+      "id": "flow.membership.tier-recalculation",
+      "version": 1,
+      "type": "FLOW",
+      "title": "会员等级复算与权益续发",
+      "summary": "按版本化成长值和等级规则记录等级决定，驱动后续权益更新。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.member"
+      },
+      "scope": "会员等级负责根据有效成长值、有效期和资格规则计算会员等级，提供升降级回执供权益体系读取。",
+      "owner": "用户及会员专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "成长值累计变化、保护期到期或受控规则变更至等级决定生效",
+        "steps": "读取目标计划、评估窗及规则版本，生成可复核的晋升、保持或降级决定，记录生效时间和旧决定；权益域按决定版本去重发放",
+        "branches": "进入保护期保留权威理由，迟到事件重新评估有效窗口，已核销权益是否回退按各权益规则核定"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按版本化成长值和等级规则记录等级决定，驱动后续权益更新。"
+        }
+      ]
+    },
+    {
+      "id": "metric.points.ledger-variance",
+      "version": 1,
+      "type": "METRIC",
+      "title": "积分账实差异率与跟踪口径",
+      "summary": "按计划和账期配对订单、售后与积分账本回执。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.member"
+      },
+      "scope": "会员与积分中心维护按计划隔离的积分账户，衔接订单赚取、兑换占用、核销、到期及售后回退，向会员和运营提供可核对的余额及回执。",
+      "owner": "用户及会员专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "population": "同一账期内满足应入账、应冲减或应释放条件的有效业务事件",
+        "calculation": "超过归并窗口且期望积分与已确认流水不符的事件数除以应处理事件数；同时报告总点差、账龄和补偿成功率",
+        "exclusions": "分开迟到、重复和已核实特殊规则；按计划与币种口径归集，积分量和现金金额单独报告"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按计划和账期配对订单、售后与积分账本回执。"
+        }
+      ]
+    },
+    {
+      "id": "check.points.expiry-refund-race",
+      "version": 1,
+      "type": "CHECK",
+      "title": "临期兑换、重复回执与退款积分验收",
+      "summary": "使用可复现事件序列验证不可重复消耗及售后可追查性。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.member"
+      },
+      "scope": "会员与积分中心维护按计划隔离的积分账户，衔接订单赚取、兑换占用、核销、到期及售后回退，向会员和运营提供可核对的余额及回执。",
+      "owner": "用户及会员专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "setup": "测试账户分别获 40 点临期及 60 点非临期，会员占用 50 点，准备同一订单的两笔部分退款",
+        "action": "重复发送赚取事件，模拟临期任务和核销回执错序，确认两笔退款并重投第一笔",
+        "assertions": "最终余额可由流水重算，占用和到期可追溯，同一退款只冲减一次，等级或权益展示可按各自回执解释"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "使用可复现事件序列验证不可重复消耗及售后可追查性。"
+        }
+      ]
+    },
+    {
+      "id": "access.points.support-adjustments",
+      "version": 1,
+      "type": "ACCESS_PATTERN",
+      "title": "积分客服查询与人工调账职责",
+      "summary": "客服可解释账目和提交复核，手工变更由具名授权人审批。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.member"
+      },
+      "scope": "会员与积分中心维护按计划隔离的积分账户，衔接订单赚取、兑换占用、核销、到期及售后回退，向会员和运营提供可核对的余额及回执。",
+      "owner": "用户及会员专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "subjects": "会员、门店员工、客服、会员运营、审批人、财务复核人",
+        "policy": "会员仅访问本人计划，门店限本店交易，客服按工单追查脱敏流水；调账必须提供原流水或业务证据、理由、审批及差额上限",
+        "denials": "无归属的账户禁止探查；不允许审批人审核自己提交的调账；拒绝仅保存状态与审计"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "客服可解释账目和提交复核，手工变更由具名授权人审批。"
+        }
+      ]
+    },
+    {
+      "id": "ux.points.account-console",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "积分账户与退款复核台",
+      "summary": "查看余额和占用，关联订单退款差异，提交并复核人工调整。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.member"
+      },
+      "scope": "会员与积分中心维护按计划隔离的积分账户，衔接订单赚取、兑换占用、核销、到期及售后回退，向会员和运营提供可核对的余额及回执。",
+      "owner": "用户及会员专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "task": "查看余额和占用，关联订单退款差异，提交并复核人工调整。",
+        "navigation": "会员运营 → 积分账务",
+        "layout": "账户概要、批次及流水、订单售后联查、差异复核区",
+        "elements": "账户号、计划、门店、可用及占用量、到期批次、原订单行、售后单号、调整理由",
+        "actions": "查余额、看来源、申请调整、复核、按现有权限导出差异",
+        "states": "售后回执未到、等待核对、调整待审、归档、冲突时保留草稿",
+        "permissions": "客服按工单可读，调账提交和审批分权，会员信息按任务脱敏"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "查看余额和占用，关联订单退款差异，提交并复核人工调整。"
+        }
+      ]
+    },
+    {
+      "id": "ux.points.consumer-wallet",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "消费者积分余额和到期页",
+      "summary": "让用户看到账户余额、即将到期积分、占用与退款处理状态。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.member"
+      },
+      "scope": "会员与积分中心维护按计划隔离的积分账户，衔接订单赚取、兑换占用、核销、到期及售后回退，向会员和运营提供可核对的余额及回执。",
+      "owner": "用户及会员专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "task": "让用户看到账户余额、即将到期积分、占用与退款处理状态。",
+        "navigation": "个人中心 → 积分明细",
+        "layout": "余额和有效期摘要、交易靠前的明细、兑换占用回执及原交易入口",
+        "elements": "积分余额、冻结点数、有效期、交易流水号、积分来源、预计到账说明",
+        "actions": "筛明细、查看交易或兑换回执、发起客服咨询",
+        "states": "待入账、已占用、已抵扣、已释放、已到期、冲减处理中",
+        "permissions": "本人账户可读；跨账号展示先完成可信核验；支付标识仅展示必要部分"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "让用户看到账户余额、即将到期积分、占用与退款处理状态。"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.cap.membership.points.has-scenario.scn.points.purchase-credit",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.membership.points@1",
+      "target": "scn.points.purchase-credit@1",
+      "reason": "该场景是能力范围内的代表性触发。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.points.purchase-credit.realized-by.fn.points.credit-from-order",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.points.purchase-credit@1",
+      "target": "fn.points.credit-from-order@1",
+      "reason": "功能回执支撑场景处理与后续恢复。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.membership.points.has-scenario.scn.points.redeem-held-reward",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.membership.points@1",
+      "target": "scn.points.redeem-held-reward@1",
+      "reason": "该场景是能力范围内的代表性触发。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.points.redeem-held-reward.realized-by.fn.points.reserve-and-settle",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.points.redeem-held-reward@1",
+      "target": "fn.points.reserve-and-settle@1",
+      "reason": "功能回执支撑场景处理与后续恢复。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.membership.points.has-scenario.scn.points.partial-refund-adjustment",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.membership.points@1",
+      "target": "scn.points.partial-refund-adjustment@1",
+      "reason": "该场景是能力范围内的代表性触发。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.points.partial-refund-adjustment.realized-by.fn.points.refund-reconciliation",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.points.partial-refund-adjustment@1",
+      "target": "fn.points.refund-reconciliation@1",
+      "reason": "功能回执支撑场景处理与后续恢复。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.points.account-console.references.fn.points.refund-reconciliation",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "ux.points.account-console@1",
+      "target": "fn.points.refund-reconciliation@1",
+      "reason": "页面调取对应操作、业务约束或权威回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.points.account-console.references.model.points.account-ledger",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "ux.points.account-console@1",
+      "target": "model.points.account-ledger@1",
+      "reason": "页面调取对应操作、业务约束或权威回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.points.account-console.references.access.points.support-adjustments",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "ux.points.account-console@1",
+      "target": "access.points.support-adjustments@1",
+      "reason": "页面调取对应操作、业务约束或权威回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.points.consumer-wallet.references.fn.points.reserve-and-settle",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "ux.points.consumer-wallet@1",
+      "target": "fn.points.reserve-and-settle@1",
+      "reason": "页面调取对应操作、业务约束或权威回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.points.consumer-wallet.references.rule.points.expiry-and-holds",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "ux.points.consumer-wallet@1",
+      "target": "rule.points.expiry-and-holds@1",
+      "reason": "页面调取对应操作、业务约束或权威回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.points.consumer-wallet.references.model.points.account-ledger",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "ux.points.consumer-wallet@1",
+      "target": "model.points.account-ledger@1",
+      "reason": "页面调取对应操作、业务约束或权威回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.points.order-reward-reversal.references.flow.commerce.reverse-after-sale",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.points.order-reward-reversal@1",
+      "target": "flow.commerce.reverse-after-sale@1",
+      "reason": "售后结果是逆向调整的触发。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.points.order-reward-reversal.references.cap.benefit.delivery-ledger",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.points.order-reward-reversal@1",
+      "target": "cap.benefit.delivery-ledger@1",
+      "reason": "权益域回报实际发放与核销。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.points.order-reward-reversal.references.model.points.account-ledger",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.points.order-reward-reversal@1",
+      "target": "model.points.account-ledger@1",
+      "reason": "积分余额与回执由积分账本负责。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.membership.tier-recalculation.references.cap.membership.growth",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.membership.tier-recalculation@1",
+      "target": "cap.membership.growth@1",
+      "reason": "成长事件是等级评估输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.membership.tier-recalculation.references.cap.membership.benefit",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.membership.tier-recalculation@1",
+      "target": "cap.membership.benefit@1",
+      "reason": "等级决定可驱动权益配置。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.membership.tier-recalculation.references.model.points.account-ledger",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.membership.tier-recalculation@1",
+      "target": "model.points.account-ledger@1",
+      "reason": "消费型积分和成长值分别追踪。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.points.expiry-refund-race.references.flow.points.order-reward-reversal",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "check.points.expiry-refund-race@1",
+      "target": "flow.points.order-reward-reversal@1",
+      "reason": "覆盖延迟、乱序退款和对账。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.points.expiry-refund-race.references.rule.points.expiry-and-holds",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "check.points.expiry-refund-race@1",
+      "target": "rule.points.expiry-and-holds@1",
+      "reason": "检查计划到期和并行占用。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    }
+  ]
+}

@@ -634,5 +634,37 @@
         "ref": "ux.ads.billing-reconcile@1"
       }
     ]
+  },
+  {
+    "id": "menu.points.ops",
+    "version": 1,
+    "module": "module.membership.points",
+    "terminal": "terminal.ops",
+    "role": "会员运营、客服与财务复核",
+    "entries": [
+      {
+        "path": [
+          "会员运营",
+          "积分账务"
+        ],
+        "ref": "ux.points.account-console@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.points.consumer",
+    "version": 1,
+    "module": "module.membership.points",
+    "terminal": "terminal.consumer",
+    "role": "会员消费者",
+    "entries": [
+      {
+        "path": [
+          "个人中心",
+          "积分明细"
+        ],
+        "ref": "ux.points.consumer-wallet@1"
+      }
+    ]
   }
 ]
