@@ -22,7 +22,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import static org.junit.jupiter.api.Assertions.*;
 
 /** 在独立 MySQL 中验证真实会话、双事务撤回和发行历史读取。 */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = "bizatlas.ai.provider=OFF")
 @EnabledIfEnvironmentVariable(named = "BIZATLAS_TEST_MYSQL", matches = "true")
 class AtlasMysqlTest {
     @LocalServerPort int port;
@@ -90,6 +90,7 @@ class AtlasMysqlTest {
         assertEquals("+00:00", db.queryForObject("SELECT @@session.time_zone", String.class));
         assertEquals(4, db.queryForObject("SELECT COUNT(*) FROM flyway_schema_history WHERE success", Integer.class));
         verifyDraftWorkspace(owner, reader);
+        verifyAssistantReadFence(reader);
         assertThrows(ApiError.Problem.class, () -> policy.revokeReader(SeedData.READER, SeedData.SPACE, SeedData.OWNER));
 
         // 构拟的后续发行保留同一卡片，省略通用列表关系，检验固定历史上下文。
@@ -186,6 +187,36 @@ class AtlasMysqlTest {
         assertEquals(409, http(owner, "PUT", path, request.replace("固定观察窗口", "过期编辑"), csrfHeaders(owner)).statusCode());
         var results = get(owner, "/search?q=%E5%B7%A5%E4%BD%9C%E8%8D%89%E7%A8%BF%E4%BA%8B%E5%8A%A1%E9%AA%8C%E6%94%B6").path("items");
         assertTrue(results.valueStream().noneMatch(item -> "工作草稿事务验收".equals(item.path("title").asText())));
+    }
+
+    private void verifyAssistantReadFence(HttpClient reader) throws Exception {
+        String request = "{\"task\":\"LEARN\",\"question\":\"券预算回执如何核对？\"}";
+        var answer = http(reader, "POST", "/assistant/answers?release=23&q=%E5%88%B8%E9%A2%84%E7%AE%97%E5%9B%9E%E6%89%A7",
+                request, csrfHeaders(reader));
+        assertEquals(200, answer.statusCode(), answer.body());
+        var result = json.readTree(answer.body());
+        assertEquals("RETRIEVAL_ONLY", result.path("status").asText());
+        assertEquals("DISABLED", result.path("reason").asText());
+        var references = result.path("knowledge");
+        assertTrue(references.valueStream().anyMatch(item -> "model.coupon.funding-receipt".equals(item.path("ref").path("id").asText())));
+        var export = json.createObjectNode();
+        export.put("snapshot", result.path("snapshot").asLong());
+        var refs = export.putArray("refs");
+        references.valueStream().forEach(item -> refs.add(item.path("ref")));
+        String path = "/assistant/exports?release=23";
+        assertEquals(204, http(reader, "POST", path, export.toString(), csrfHeaders(reader)).statusCode());
+        policy.change(() -> db.update("""
+                UPDATE knowledge_version v JOIN knowledge_item k ON k.id=v.item_id
+                SET v.state='WITHDRAWN' WHERE k.stable_id='model.coupon.funding-receipt' AND v.version_no=1
+                """));
+        try {
+            assertEquals(409, http(reader, "POST", path, export.toString(), csrfHeaders(reader)).statusCode());
+        } finally {
+            policy.change(() -> db.update("""
+                    UPDATE knowledge_version v JOIN knowledge_item k ON k.id=v.item_id
+                    SET v.state='DRAFT' WHERE k.stable_id='model.coupon.funding-receipt' AND v.version_no=1
+                    """));
+        }
     }
 
     private void verifyGuideWithdrawal(HttpClient reader) throws Exception {

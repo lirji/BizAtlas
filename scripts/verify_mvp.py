@@ -254,10 +254,22 @@ def verify_http():
     client.get("/search", "/search?domain=domain.order&terminal=terminal.ops&limit=1&cursor=" + encoded, status=409)
     assert client.get("/search", "/search?purpose=FORMAL_REVIEW")["total"] == 0
     assert "designExample" in client.get("/knowledge/{id}", "/knowledge/ux.order.list")
+    drafts = client.get("/manage/drafts")
+    assert drafts["workspace"] == home["release"]["workspace"] and isinstance(drafts["items"], list)
+    model = client.get("/assistant/model")
+    assert "apiKey" not in model and "baseUrl" not in model
+    model_token = client.get("/session/csrf")
+    empty_scope = urllib.parse.urlencode({"q": "qx7az109nq4", "release": latest, "topic": order[-1]})
+    result = client.call("POST", "/assistant/answers", "/assistant/answers?" + empty_scope,
+                         {"task": "LEARN", "question": "查找未收录的安全验收关键词"},
+                         {model_token["headerName"]: model_token["token"]})
+    assert result["status"] == "NO_MATCH" and not result["knowledge"] and not result["findings"]
+    client.call("POST", "/assistant/exports", "/assistant/exports?release=" + str(latest),
+                {"snapshot": result["snapshot"], "refs": []}, {model_token["headerName"]: model_token["token"]}, status=400)
     token = client.get("/session/csrf")
     client.call("DELETE", "/session", headers={token["headerName"]: token["token"]}, status=204)
     client.get("/home", status=401)
-    assert len(client.operations) == 16 + int(latest >= 8) + int(latest >= 23)
+    assert len(client.operations) == 20 + int(latest >= 8) + int(latest >= 23)
     print(f"PASS HTTP: {len(client.operations)} OpenAPI operations, search ranking, cursor, CSRF and lifecycle")
 
 

@@ -43,6 +43,7 @@ import "./style.css";
 const DesignSystem = import.meta.env.DEV ? lazy(() => import("./design-system")) : null;
 const designTheme = createDesignTheme();
 const DraftWorkspace = lazy(() => import("./draft-editor"));
+const AssistantWorkspace = lazy(() => import("./assistant-workspace"));
 
 const MapPage = lazy(() =>
   import("./map-page").then((m) => ({ default: m.MapPage })),
@@ -264,6 +265,7 @@ function Shell({ session }: { session: Session }) {
             <NavLink to="/library">业务百科</NavLink>
             <NavLink to="/design">产品设计</NavLink>
             <NavLink to="/plan">系统规划</NavLink>
+            <NavLink to="/assistant">AI 业务助手</NavLink>
           </nav>
           <div className="header-tools">
             <SearchBox compact />
@@ -317,6 +319,7 @@ function Shell({ session }: { session: Session }) {
             <Route path="/knowledge/:id/:version?" element={<DetailPage />} />
             <Route path="/design" element={<DesignIndex />} />
             <Route path="/plan" element={<PlanPrototype />} />
+            <Route path="/assistant" element={<AssistantWorkspace />} />
             <Route path="/manage/:id?" element={session.permissions.includes("WORKSPACE_ADMIN") ?
               <DraftWorkspace /> : <Feedback message="当前账号没有知识管理权限" />} />
             {DesignSystem && <Route path="/dev/design-system" element={<DesignSystem />} />}

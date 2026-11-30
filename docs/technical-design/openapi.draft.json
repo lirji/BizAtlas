@@ -6339,6 +6339,313 @@
         }
       }
     },
+    "/assistant/model": {
+      "get": {
+        "operationId": "readAssistantModel",
+        "parameters": [
+          {
+            "name": "workspace",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "availability": {
+                      "enum": [
+                        "CONFIGURED",
+                        "DISABLED",
+                        "INVALID_CONFIGURATION",
+                        "EXTERNAL_DISABLED"
+                      ]
+                    },
+                    "provider": {
+                      "enum": [
+                        "OFF",
+                        "OLLAMA",
+                        "OPENAI_COMPATIBLE"
+                      ]
+                    },
+                    "model": {
+                      "type": "string"
+                    },
+                    "external": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "availability",
+                    "provider",
+                    "model",
+                    "external"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/assistant/model/check": {
+      "post": {
+        "operationId": "checkAssistantModel",
+        "parameters": [
+          {
+            "name": "workspace",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reachable": {
+                      "type": "boolean"
+                    },
+                    "reason": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "reachable",
+                    "reason"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "allowExternal": {
+                    "type": "boolean"
+                  }
+                },
+                "required": []
+              }
+            }
+          }
+        }
+      }
+    },
+    "/assistant/answers": {
+      "post": {
+        "operationId": "generateAssistantAnswer",
+        "parameters": [
+          {
+            "name": "workspace",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "release",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          {
+            "name": "topic",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssistantAnswer"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssistantQuestion"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/assistant/exports": {
+      "post": {
+        "operationId": "authorizeAssistantDownload",
+        "parameters": [
+          {
+            "name": "workspace",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "release",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          },
+          "204": {
+            "description": "精确引用和当前授权通过"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "snapshot": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "refs": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 6,
+                    "items": {
+                      "$ref": "#/components/schemas/Ref"
+                    }
+                  }
+                },
+                "required": [
+                  "snapshot",
+                  "refs"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
     "/ai/runs": {
       "get": {
         "operationId": "listAiRuns",
@@ -7568,6 +7875,166 @@
           "label",
           "format",
           "provenance"
+        ]
+      },
+      "AssistantQuestion": {
+        "type": "object",
+        "properties": {
+          "task": {
+            "enum": [
+              "LEARN",
+              "OPERATE",
+              "DESIGN",
+              "PLAN"
+            ]
+          },
+          "question": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1600
+          },
+          "allowExternal": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "task",
+          "question"
+        ]
+      },
+      "AssistantReference": {
+        "type": "object",
+        "properties": {
+          "reference": {
+            "type": "string"
+          },
+          "ref": {
+            "$ref": "#/components/schemas/Ref"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "evidenceStatus": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "reference",
+          "ref",
+          "title",
+          "summary",
+          "type",
+          "evidenceStatus"
+        ]
+      },
+      "AssistantAnswer": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "enum": [
+              "GENERATED",
+              "RETRIEVAL_ONLY",
+              "NO_MATCH"
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "release": {
+            "$ref": "#/components/schemas/ReleaseContext"
+          },
+          "model": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "knowledge": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AssistantReference"
+            },
+            "maxItems": 6
+          },
+          "findings": {
+            "type": "array",
+            "maxItems": 8,
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "COMBINATION",
+                    "SUGGESTION",
+                    "GAP",
+                    "TO_VERIFY"
+                  ]
+                },
+                "text": {
+                  "type": "string"
+                },
+                "references": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 6
+                }
+              },
+              "required": [
+                "kind",
+                "text",
+                "references"
+              ]
+            }
+          },
+          "usage": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "inputTokens": {
+                    "type": "integer",
+                    "minimum": -1
+                  },
+                  "outputTokens": {
+                    "type": "integer",
+                    "minimum": -1
+                  }
+                },
+                "required": [
+                  "inputTokens",
+                  "outputTokens"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "snapshot": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "status",
+          "reason",
+          "release",
+          "model",
+          "knowledge",
+          "findings",
+          "usage",
+          "snapshot"
         ]
       },
       "EditorBase": {

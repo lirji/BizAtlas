@@ -338,19 +338,10 @@ class ExploreRead {
         return normalize(item.get("label") + " " + item.get("aliases") + " " + item.get("code")).contains(query);
     }
 
-    @SuppressWarnings("unchecked")
     Map<String, Object> search(View view) {
         String q = view.query;
         var terms = q.isEmpty() ? List.<Map<String, Object>>of() : terms(view);
-        var boosted = new HashSet<String>();
-        for (var term : terms) ((List<Ref>) term.get("related")).forEach(ref -> boosted.add(ref.id()));
-        var scores = new HashMap<String, Double>();
-        var candidates = view.cards().stream().filter(view::matchesFilters).filter(card -> {
-            var score = rank(view, q, card, boosted);
-            scores.put(string(card, "id"), score);
-            return q.isEmpty() || score >= 1;
-        }).sorted(Comparator.<Map<String, Object>>comparingDouble(c -> scores.get(string(c, "id"))).reversed()
-                .thenComparing(c -> string(c, "id"))).toList();
+        var candidates = ranked(view, null, terms);
         var page = view.page(candidates.stream().map(view::summary).toList());
         var facets = new ArrayList<>();
         for (var dim : DIMENSIONS) {
@@ -369,6 +360,27 @@ class ExploreRead {
         return row("items", page.items(), "terms", terms, "facets", facets, "nextCursor", page.nextCursor(),
                 "total", candidates.size(), "gap", candidates.isEmpty() && terms.isEmpty() && !q.isEmpty() ?
                         ("cps".equals(q) ? "CPS 与佣金结算尚待建设，可浏览商业化运营专题。" : "当前可读发行尚无符合该查询的知识。") : null);
+    }
+
+    /** 按已授权发行、现有关键词权重和可选专题为助手筛选上下文。 */
+    List<Map<String, Object>> ranked(View view, String topic) {
+        return ranked(view, topic, view.query.isEmpty() ? List.of() : terms(view));
+    }
+
+    @SuppressWarnings("unchecked")
+    private List<Map<String, Object>> ranked(View view, String topic, List<Map<String, Object>> terms) {
+        String q = view.query;
+        var boosted = new HashSet<String>();
+        for (var term : terms) ((List<Ref>) term.get("related")).forEach(ref -> boosted.add(ref.id()));
+        var scores = new HashMap<String, Double>();
+        return view.cards().stream().filter(view::matchesFilters)
+                .filter(card -> topic == null || view.facets(card).getOrDefault("topic", List.of()).contains(topic))
+                .filter(card -> {
+            var score = rank(view, q, card, boosted);
+            scores.put(string(card, "id"), score);
+            return q.isEmpty() || score >= 1;
+        }).sorted(Comparator.<Map<String, Object>>comparingDouble(c -> scores.get(string(c, "id"))).reversed()
+                .thenComparing(c -> string(c, "id"))).toList();
     }
 
     private String label(View view, String code) {
