@@ -1,7 +1,6 @@
-# BizAtlas 设计进度
+# BizAtlas MVP 0.1
 
-- **当前位置。** 步骤 06 技术架构与数据库详细设计已交付，基线 `b537915`，任务分支 `feat/bizatlas-technical-design`。Git 核对当前提交和远端。
-- **已完成并验证。** 技术选型、物理模型、三份 DDL、OpenAPI、接口、治理/解析和实施计划。基线校验、Flyway 迁移与重跑、隔离 MySQL 的种子读写、包解析、投影及生命周期构拟验证已通过。 [设计索引](docs/technical-design/README.md) · [证据](docs/technical-design/08-决策问题与验证.md)
-- **待验证。** 真正 HTTP、生产升级回滚、前端、安全/并发、容量、真业务及用户试点。 [测试交接](docs/technical-design/07-部署测试与实施.md)
-- **待决策。** 实施补丁锁定、试点人员及资料许可。抽奖依赖与目录层级随真实样本核验，AI 供应商和外部接入按用例与授权确定。
-- **未开始。** 步骤 07 高保真设计及 MVP 0.1 正式研发。先阅读 [技术设计](docs/technical-design/README.md)、[实施切片](docs/technical-design/07-部署测试与实施.md#mvp-实施交接) 和 [建设路线](ROADMAP.md)，核对 Git、验证及可用样本。IDE 目录为本地文件。
+- 基线 `2ce16f7`，任务分支 `feat/bizatlas-mvp-0.1`。Git 最终状态核对本地 `main` 及 `origin/main`。原有 `.idea/` 仍供本地 IDE 使用。
+- 授权范围为步骤 07 可运行原型与 S01–S04。四个切片均已实现和验证。应用运行在 [本地 15173](http://127.0.0.1:15173)，操作及证据见 [MVP 0.1 交付](docs/mvp-0.1/README.md)。
+- 真实 MySQL 种子往返、六包展开、16 项 HTTP、Flyway 重启、固定发行、双事务及双账号撤回通过。Playwright 9 项通过，截图见 [浏览器截图](docs/mvp-0.1/README.md#浏览器截图)。工作日志和本地账号保存在忽略的 `.runtime/`。
+- 下一增量按 [0.2 导入与治理](docs/technical-design/03-版本治理交换与导入.md#mvp-01-实施补充) 实施。内容线继续补齐四个未成专题及已有领域深度。试点、正式发布和方案快照按 [路线](ROADMAP.md) 推进。

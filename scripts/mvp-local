@@ -1,0 +1,109 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+umask 077
+mkdir -p .runtime
+
+envfile=.runtime/local.env
+if [[ ! -e "$envfile" ]]; then
+  for key in BIZATLAS_DB_PASSWORD BIZATLAS_DB_ROOT_PASSWORD BIZATLAS_LOCAL_PASSWORD BIZATLAS_READER_PASSWORD; do
+    printf '%s=%s\n' "$key" "$(openssl rand -hex 20)"
+  done > "$envfile"
+fi
+chmod 600 "$envfile"
+set -a
+source "$envfile"
+set +a
+
+compose() { docker compose --env-file "$envfile" "$@"; }
+maven() {
+  if [[ -n "${BIZATLAS_MAVEN_SETTINGS:-}" ]]; then
+    mvn -s "$BIZATLAS_MAVEN_SETTINGS" -gs "$BIZATLAS_MAVEN_SETTINGS" -f backend/pom.xml "$@"
+  else
+    mvn -f backend/pom.xml "$@"
+  fi
+}
+
+start() {
+  local pidfile=$1 logfile=$2
+  shift 2
+  if [[ -s "$pidfile" ]] && kill -0 "$(cat "$pidfile")" 2>/dev/null; then
+    return
+  fi
+  nohup "$@" </dev/null > "$logfile" 2>&1 &
+  echo $! > "$pidfile"
+}
+
+wait_http() {
+  local url=$1 label=$2
+  for _ in $(seq 1 35); do
+    if curl --max-time 2 -fsS "$url" >/dev/null 2>&1; then return; fi
+    sleep 1
+  done
+  printf '%s 启动超时。日志在 .runtime/\n' "$label" >&2
+  return 1
+}
+
+stop() {
+  local file=$1 pattern=$2 pid
+  if [[ -s "$file" ]]; then
+    pid=$(cat "$file")
+    if ps -p "$pid" -o command= | grep -Fq "$pattern"; then kill "$pid"; fi
+    rm "$file"
+  fi
+}
+
+case "${1:-up}" in
+  up)
+    compose up -d --wait
+    export BIZATLAS_ENABLE_SEED=true BIZATLAS_SECURE_COOKIE=false
+    export BIZATLAS_JDBC_URL="${BIZATLAS_JDBC_URL:-jdbc:mysql://127.0.0.1:${BIZATLAS_DB_PORT:-33307}/bizatlas?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&preserveInstants=true}"
+    maven -q -DskipTests package
+    npm --prefix frontend ci
+    npm --prefix frontend run build
+    if [[ ! -s .runtime/backend.pid ]] || ! kill -0 "$(cat .runtime/backend.pid)" 2>/dev/null; then
+      # 正在运行的应用使用独立副本，重打包不会改写其类加载路径。
+      cp backend/target/bizatlas-0.1.0.jar .runtime/bizatlas.jar
+      start .runtime/backend.pid .runtime/backend.log java -jar .runtime/bizatlas.jar
+    fi
+    wait_http http://127.0.0.1:18701/actuator/health/readiness Java
+    start .runtime/frontend.pid .runtime/frontend.log node frontend/node_modules/vite/bin/vite.js preview --config frontend/vite.config.ts frontend
+    wait_http http://127.0.0.1:15173/api/v1/openapi.json Web
+    printf 'BizAtlas http://127.0.0.1:15173\n登录参数使用 scripts/mvp-local credentials 查询。\n'
+    ;;
+  credentials)
+    printf 'owner %s\nreader %s\n' "$BIZATLAS_LOCAL_PASSWORD" "$BIZATLAS_READER_PASSWORD"
+    ;;
+  restart)
+    stop .runtime/frontend.pid 'node frontend/node_modules/vite/bin/vite.js'
+    stop .runtime/backend.pid '.runtime/bizatlas.jar'
+    for _ in $(seq 1 10); do
+      if ! curl --max-time 1 -fsS http://127.0.0.1:18701/actuator/health >/dev/null 2>&1; then break; fi
+      sleep 1
+    done
+    exec "$0" up
+    ;;
+  down)
+    stop .runtime/frontend.pid 'node frontend/node_modules/vite/bin/vite.js'
+    stop .runtime/backend.pid '.runtime/bizatlas.jar'
+    compose stop
+    ;;
+  test)
+    (
+      # 测试包含撤回与历史切换，使用独立库。保留用户本地知识库。
+      export BIZATLAS_DB_PORT=${BIZATLAS_TEST_DB_PORT:-33308}
+      export BIZATLAS_DOCKER_SUBNET=${BIZATLAS_TEST_SUBNET:-10.254.183.0/28}
+      export BIZATLAS_JDBC_URL="jdbc:mysql://127.0.0.1:${BIZATLAS_DB_PORT}/bizatlas?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&preserveInstants=true"
+      export BIZATLAS_ENABLE_SEED=true BIZATLAS_SECURE_COOKIE=false BIZATLAS_TEST_MYSQL=true
+      test_project="bizatlas-test-$$"
+      trap 'compose -p "$test_project" down --volumes >/dev/null' EXIT
+      compose -p "$test_project" up -d --wait
+      maven -q test
+    )
+    npm --prefix frontend run test
+    ;;
+  *)
+    printf '用法 %s {up|restart|down|credentials|test}\n' "$0" >&2
+    exit 2
+    ;;
+esac

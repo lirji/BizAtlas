@@ -1,0 +1,216 @@
+export interface Ref {
+  workspace: string;
+  id: string;
+  version: number;
+}
+export interface Release {
+  workspace: string;
+  channel: "EXPLORE" | "FORMAL";
+  sequence: number;
+  selection: "CURRENT" | "PINNED";
+  taxonomyVersion: string;
+}
+export interface Session {
+  username: string;
+  activeWorkspace: string;
+  workspaces: { key: string; label: string }[];
+  permissions: string[];
+}
+export type Lifecycle =
+  | "DRAFT"
+  | "IN_REVIEW"
+  | "PUBLISHED"
+  | "DEPRECATED"
+  | "WITHDRAWN";
+export type Applicability = "MATCH" | "NO_MATCH" | "UNKNOWN";
+export type Page<T> = { items: T[]; nextCursor: string | null };
+export interface Summary {
+  ref: Ref;
+  type: string;
+  title: string;
+  summary: string;
+  channel: Release["channel"];
+  lifecycle: Lifecycle;
+  evidenceStatus: string;
+  capabilityLevel?: string;
+  classification: { primaryDomain: string; facets: Record<string, string[]> };
+}
+export interface Topic {
+  key: string;
+  title: string;
+  definition: string;
+  gap: string;
+  status: "CANDIDATE" | "PLANNED";
+  count: number;
+  domainCodes: string[];
+}
+export interface Domain {
+  code: string;
+  title: string;
+  definition: string;
+  taxonomyVersion: string;
+  topicKeys: string[];
+  status: Topic["status"];
+  count: number;
+}
+export interface DomainDetail {
+  domain: Domain;
+  mapViews: string[];
+  knowledge: Page<Summary>;
+  gaps: { title: string; topic: string }[];
+}
+export interface Home {
+  domains: Domain[];
+  featured: Summary[];
+  views: string[];
+  topics: Topic[];
+  release?: Release;
+}
+export interface Term {
+  code: string;
+  domain: string;
+  label: string;
+  definition: string;
+  aliases: string[];
+  related: Ref[];
+}
+export interface Facet {
+  dimension: string;
+  buckets: { code: string; label: string; count: number }[];
+}
+export interface Search extends Page<Summary> {
+  terms: Term[];
+  facets: Facet[];
+  total: number;
+  gap?: string;
+}
+export interface MapNode {
+  key: string;
+  parentKey: string | null;
+  label: string;
+  definition?: string;
+  nodeKind: "GROUP" | "PLANNED" | "KNOWLEDGE";
+  status: Topic["status"];
+  hasChildren: boolean;
+  level?: string;
+  topic?: string;
+  domain?: string;
+  ref?: Ref;
+  gap?: string;
+}
+export interface MapResult {
+  view: string;
+  version: number;
+  taxonomyVersion: string;
+  nodes: MapNode[];
+  release?: Release;
+  truncated: boolean;
+  nextCursor: string | null;
+}
+export interface Section {
+  key: string;
+  label: string;
+  format: "TEXT" | "MARKDOWN" | "STRUCTURED";
+  text?: string;
+  value?: unknown;
+  provenance: {
+    kind: "OWN" | "INHERITED" | "OVERRIDDEN";
+    ref: Ref;
+    path: string;
+    base?: Ref;
+  };
+}
+export interface Evidence {
+  sourceKey: string;
+  label: string;
+  locator: string;
+  stance: string;
+  publicUrl?: string;
+}
+export interface Claim {
+  key: string;
+  text: string;
+  kind: string;
+  declaredLevel: string;
+  effectiveLevel: string;
+  evidence: Evidence[];
+}
+export interface Edge {
+  ref: Ref;
+  source: Ref;
+  target: Ref;
+  sourceTitle: string;
+  targetTitle: string;
+  type: string;
+  reason: string;
+  strength?: "HARD" | "SOFT";
+  applicability: Applicability;
+  conditions?: Record<string, "ANY" | (string | boolean)[]>;
+  declaredLevel: string;
+}
+export interface DesignExample {
+  regions: { key: string; label: string; purpose?: string }[];
+  fields: {
+    key: string;
+    label: string;
+    fieldType: string;
+    sortable?: boolean;
+    format?: string;
+  }[];
+  filters: {
+    key: string;
+    label: string;
+    componentType: string;
+    matchType: string;
+    bindsTo: string;
+  }[];
+  actions: {
+    key: string;
+    label: string;
+    position: string;
+    permission?: string;
+    precondition?: string;
+    functionRef?: string;
+    onSuccess?: string;
+  }[];
+  bulk: { selection: string; failureMode: string; confirmScope: boolean };
+  pagination: { mode: string; pageSize: number; pageSizes?: number[] };
+  sort: { field: string; order: string; tieBreaker?: boolean }[];
+  form: {
+    key: string;
+    label: string;
+    componentType: string;
+    required?: boolean;
+    validation?: string;
+  }[];
+  metrics: {
+    key: string;
+    label: string;
+    chartType?: string;
+    definition?: string;
+  }[];
+  states: { key: string; label: string; message: string; recovery?: string }[];
+  rules: { ref: string; note: string }[];
+  references: (string | Ref)[];
+}
+export interface Detail {
+  summary: Summary;
+  projectionVersion: number;
+  bodySchema: number;
+  viewStatus: "COMPLETE" | "INCOMPLETE";
+  scope: string;
+  applicability: Applicability;
+  release: Release;
+  representation: "RAW" | "RESOLVED";
+  sections: Section[];
+  claims: Claim[];
+  references: Ref[];
+  relations: Edge[];
+  designExample?: DesignExample;
+}
+export interface VersionEntry {
+  ref: Ref;
+  state: "AVAILABLE" | "WITHDRAWN";
+  channels: string[];
+  release: Release;
+}

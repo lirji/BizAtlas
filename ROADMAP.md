@@ -5,8 +5,8 @@
 | 需要查看的内容 | 对应文档 |
 | --- | --- |
 | 整体路线及阶段状态 | [阶段与交付](docs/11-项目演进路线.md#阶段与交付) |
-| 最近交付 | [步骤 06 技术架构与数据库详细设计](docs/technical-design/README.md) |
-| 下一阶段、前置条件与所需交付物 | [步骤 07 及后续 MVP 0.1 入口](docs/technical-design/07-部署测试与实施.md#mvp-实施交接) |
+| 最近交付 | [步骤 07/08 · MVP 0.1](docs/mvp-0.1/README.md) |
+| 下一阶段、前置条件与所需交付物 | [MVP 0.2 知识建设及 MVP 0.3 复用](docs/technical-design/07-部署测试与实施.md#mvp-实施交接) |
 | 工程 MVP 的用户任务及验收 | [MVP 0.1–0.3](docs/10-MVP建设方案.md#工程交付顺序) · [验收建议](docs/10-MVP建设方案.md#mvp-验收建议) |
 | 内容线的专题、建库计划与复核 | [分批交付与产能](docs/15-知识生产与首批内容计划.md#分批交付与产能估算) |
 | 当前执行位置与恢复 | [CODEX_PROGRESS.md](CODEX_PROGRESS.md) |
