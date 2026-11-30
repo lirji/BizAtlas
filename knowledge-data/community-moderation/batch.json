@@ -1,0 +1,455 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-26",
+  "batchId": "batch.community-moderation",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "cap.community.moderation",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "社区举报、审核与处置",
+      "summary": "收集举报及最小证据，按站点规则审阅内容，保存决定和可见性效果。",
+      "classification": {
+        "topic": "community",
+        "domain": "domain.community",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用有社区发帖、举报及人工审核的产品。示范帖子举报、可见性、复核和操作回执，具体规则、期限及监管义务须按站点核定。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "举报人提交对象、原因和补充描述。审核员按版区与紧急程度接手，对照被举报版本和政策版本，记录可核对的结论。",
+        "boundary": "审核单的处理状态、帖子的实际可见性、作者的申诉状态各自变化。对账号封禁另查授权，举报量不直接决定违规。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "收集举报及最小证据，按站点规则审阅内容，保存决定和可见性效果。"
+        }
+      ]
+    },
+    {
+      "id": "cap.community.appeal",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "内容处置申诉与独立复核",
+      "summary": "向作者提供可理解的决定及申诉入口，核对原版本和新证据并监督撤销效果。",
+      "classification": {
+        "topic": "community",
+        "domain": "domain.community",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用有社区发帖、举报及人工审核的产品。示范帖子举报、可见性、复核和操作回执，具体规则、期限及监管义务须按站点核定。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "收集原处置决定、陈述与授权材料，为另一位有权人员产生复核任务并给出维持、修改或撤回结论。",
+        "boundary": "细粒度材料按角色可见。复核推翻时核对仍生效的其他限制后执行恢复，保留原判及调整记录。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "向作者提供可理解的决定及申诉入口，核对原版本和新证据并监督撤销效果。"
+        }
+      ]
+    },
+    {
+      "id": "scn.community.repeated-flags",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "多人举报同一帖子如何归并",
+      "summary": "按精确帖子版本合并队列工作，保留多条证据并防止重复处罚。",
+      "classification": {
+        "topic": "community",
+        "domain": "domain.community",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用有社区发帖、举报及人工审核的产品。示范帖子举报、可见性、复核和操作回执，具体规则、期限及监管义务须按站点核定。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "同一主题下的评论被多名成员举报，部分描述重复，也有一条涉及不同规则。",
+        "path": "承接端以帖子和版本归入同一活动审核任务，分别记录举报原因；处理前确认当前内容是否已被作者修改。",
+        "outcome": "审核人看到原因和版本差异，给出可回查的决定；举报人只能了解提交和处理状态。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按精确帖子版本合并队列工作，保留多条证据并防止重复处罚。"
+        }
+      ]
+    },
+    {
+      "id": "scn.community.appeal-reversal",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "申诉推翻原处置后的恢复",
+      "summary": "在撤销原决定后核对其他可见性限制，避免恢复请求覆盖仍有效的处置。",
+      "classification": {
+        "topic": "community",
+        "domain": "domain.community",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用有社区发帖、举报及人工审核的产品。示范帖子举报、可见性、复核和操作回执，具体规则、期限及监管义务须按站点核定。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "作者提供前文引用，审核团队确认原内容被误判，帖子曾因这次决定被隐藏。",
+        "path": "复核人引用规则版本和对照材料，决定撤回原操作；内容系统检查是否仍有独立限制后恢复，请求携带原决定和内容版本。",
+        "outcome": "复核完成与发布恢复分别回执。若未能恢复，给出可解释的原因并保留运营待办。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "在撤销原决定后核对其他可见性限制，避免恢复请求覆盖仍有效的处置。"
+        }
+      ]
+    },
+    {
+      "id": "fn.community.review-flags",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "处置举报与同步可见性",
+      "summary": "审核员核对举报对象和版本，记录规则依据并获取内容系统的可见性回执。",
+      "classification": {
+        "topic": "community",
+        "domain": "domain.community",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用有社区发帖、举报及人工审核的产品。示范帖子举报、可见性、复核和操作回执，具体规则、期限及监管义务须按站点核定。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "活动审核单、冻结的内容版本、可见性状态、来源及规则版本，以及权限。",
+        "behavior": "保存审阅决定后，用决定号调用处置。内容版本已变化或可见性请求结果未知时先回读并记录原因。重复提交返回已有业务回执。",
+        "outcome": "审批决定与实际生效分别展示；错误按受影响对象、版本和原因在运营台定位。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "审核员核对举报对象和版本，记录规则依据并获取内容系统的可见性回执。"
+        }
+      ]
+    },
+    {
+      "id": "rule.community.decision-and-effect",
+      "version": 1,
+      "type": "RULE",
+      "title": "举报结论与帖子状态分开判断",
+      "summary": "举报成立、帖子被隐藏、恢复成功是不同的业务事实，以各自回执确认。",
+      "classification": {
+        "topic": "community",
+        "domain": "domain.community",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用有社区发帖、举报及人工审核的产品。示范帖子举报、可见性、复核和操作回执，具体规则、期限及监管义务须按站点核定。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "审核单可能因版规明确而结案；帖子可因多个独立决定、作者动作或临时策略进入不可见。",
+        "decision": "按举报决定核对证据，按内容权威状态判断可见性。撤销只撤销自己的处置记录，对仍在生效的独立限制不发覆盖命令。",
+        "counterexample": "多人举报只能增加待核查材料。临时隐藏或决定已保存不能作为处置生效的回执。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "举报成立、帖子被隐藏、恢复成功是不同的业务事实，以各自回执确认。"
+        }
+      ]
+    },
+    {
+      "id": "flow.community.flag-review-appeal",
+      "version": 1,
+      "type": "FLOW",
+      "title": "社区帖子从举报到复核",
+      "summary": "串起举报入口、审核台、内容服务及复核岗，保留决定与实际生效的独立回执。",
+      "classification": {
+        "topic": "community",
+        "domain": "domain.community",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用有社区发帖、举报及人工审核的产品。示范帖子举报、可见性、复核和操作回执，具体规则、期限及监管义务须按站点核定。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "发起于成员举报或运营发现，结束于处置回执和通知到达，存在申诉时以复核及变更回执作为后续节点。",
+        "steps": "受理并冻结举报对象；按规则和职权指派；记录决定并申请处置；核对结果并通知；复核与撤销",
+        "branches": "对象被编辑时回看举报版本。调用超时按原决定号查询，确认未生效才重试。复核推翻时核对其余限制后决定是否恢复。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "串起举报入口、审核台、内容服务及复核岗，保留决定与实际生效的独立回执。"
+        }
+      ]
+    },
+    {
+      "id": "model.community.moderation-case",
+      "version": 1,
+      "type": "DOMAIN_MODEL",
+      "title": "举报、审核决定与可见性回执",
+      "summary": "用举报、审核单、原决定、内容回执和复核决定保持完整业务轨迹。",
+      "classification": {
+        "topic": "community",
+        "domain": "domain.community",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用有社区发帖、举报及人工审核的产品。示范帖子举报、可见性、复核和操作回执，具体规则、期限及监管义务须按站点核定。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "entities": "举报线索、审核单、内容快照、决定、操作回执和申诉。举报单可多条，处置及其后续更正各有记录。",
+        "identity": "以空间和内容版本识别审核对象，以决定号和动作识别处置，以申诉单关联原决定。",
+        "invariants": "每次决定保留操作者及规则版本。隐藏与恢复有独立审阅记录，复核不得覆盖原决定及当时的证据。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "用举报、审核单、原决定、内容回执和复核决定保持完整业务轨迹。"
+        }
+      ]
+    },
+    {
+      "id": "ux.community.review-queue",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "社区内容审核工作台",
+      "summary": "按风险、超时和版区分配任务，审核时同时展示冻结内容、理由及执行回执。",
+      "classification": {
+        "topic": "community",
+        "domain": "domain.community",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用有社区发帖、举报及人工审核的产品。示范帖子举报、可见性、复核和操作回执，具体规则、期限及监管义务须按站点核定。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "审核员定位举报并判断处置，复核员按原决定处理推翻和恢复建议。",
+        "navigation": "社区治理 / 内容审核 / 举报队列。复核由单独的待办筛选入口进入。",
+        "layout": "列表展示状态、积压、版区和作者。详情展示内容版本、规则依据、举报来源和回执时间轴。",
+        "elements": "版区、内容类型、原因、原始版本、参考条款及状态；涉及个人信息时按范围脱敏。",
+        "actions": "接单、退回、追加材料、处置及回查。高影响决策完成前展示后果与权限。",
+        "states": "待审核、等待执行回执、已生效、已撤销、其他限制仍生效、执行异常。",
+        "permissions": "版区审核员只能处理分配给自己的内容；处理涉及原始材料或个人信息须另有授权。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按风险、超时和版区分配任务，审核时同时展示冻结内容、理由及执行回执。"
+        }
+      ]
+    },
+    {
+      "id": "metric.community.moderation-arrivals",
+      "version": 1,
+      "type": "METRIC",
+      "title": "内容审核积压与生效时长",
+      "summary": "分别衡量独立审核工作量和从判定到处置生效的时间。",
+      "classification": {
+        "topic": "community",
+        "domain": "domain.community",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用有社区发帖、举报及人工审核的产品。示范帖子举报、可见性、复核和操作回执，具体规则、期限及监管义务须按站点核定。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "calculation": "积压按截止时刻未结案的审核单去重；执行时间以系统生效回执减审核决定时刻，报告分位数和无回执数。",
+        "population": "选定版区、队列、观察区间以及固定业务日历，按优先级与处置类型拆分。",
+        "exclusions": "重复举报量单列。未生效或执行失败不能视为零秒。已合并、取消或迁移的任务单列回溯。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "分别衡量独立审核工作量和从判定到处置生效的时间。"
+        }
+      ]
+    },
+    {
+      "id": "case.community.discourse-review",
+      "version": 1,
+      "type": "CASE",
+      "title": "Discourse 举报队列与隐藏策略案例",
+      "summary": "用公开产品文档对照审核队列、举报判定和可见性变化。",
+      "classification": {
+        "topic": "community",
+        "domain": "domain.community",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用有社区发帖、举报及人工审核的产品。示范帖子举报、可见性、复核和操作回执，具体规则、期限及监管义务须按站点核定。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "Discourse 官方指南介绍版主如何从集中队列处理举报，也介绍自动隐藏及作者编辑后的审核路径。",
+        "observation": "可以用具名选项核对举报处理与内容呈现的关系。是否自动隐藏取决于站点配置；候选通用方案应独立约定判定和执行状态。",
+        "limits": "案例仅描述此产品公开文档中列出的行为，未使用生产截图或真实举报材料。站点配置、版本及扩展可能变化。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "用公开产品文档对照审核队列、举报判定和可见性变化。"
+        },
+        {
+          "id": "c2",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "Discourse 文档列出集中审核队列和举报同意、不同意分支，部分动作可以改变内容可见性。",
+          "evidence": [
+            {
+              "source": "src.discourse.mod-content",
+              "locator": "The Review Queue / Handling Flags",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "check.community.flag-appeal",
+      "version": 1,
+      "type": "CHECK",
+      "title": "举报处置幂等、复核恢复和权限用例",
+      "summary": "用不同版本、重复回执和双重限制复现治理链路，并检查只读访问边界。",
+      "classification": {
+        "topic": "community",
+        "domain": "domain.community",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用有社区发帖、举报及人工审核的产品。示范帖子举报、可见性、复核和操作回执，具体规则、期限及监管义务须按站点核定。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "构拟两个审核员、一个发布作者、一条存在两项独立限制的帖子和带规则版本的理由。",
+        "action": "并发重复举报；审核隐藏时模拟请求超时并回查；独立复核推翻一项限制；尝试从无权版区读取原举报材料。",
+        "assertions": "举报归并且有各自回执；处置幂等可回查；帖子仍有另一项限制时保持隐藏；无权查看完整材料的请求应失败。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "用不同版本、重复回执和双重限制复现治理链路，并检查只读访问边界。"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.cap.community.moderation.contains.cap.community.appeal",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.community.moderation@1",
+      "target": "cap.community.appeal@1",
+      "reason": "独立复核是社区举报处置后的权利救济环节。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.community.moderation.has-scenario.scn.community.repeated-flags",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.community.moderation@1",
+      "target": "scn.community.repeated-flags@1",
+      "reason": "多人举报体现内容版本和归并职责。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.cap.community.appeal.has-scenario.scn.community.appeal-reversal",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.community.appeal@1",
+      "target": "scn.community.appeal-reversal@1",
+      "reason": "复核需要保留原决定和实际生效回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.ux.community.review-queue.related-to.fn.community.review-flags",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.community.review-queue@1",
+      "target": "fn.community.review-flags@1",
+      "reason": "工作台的操作和结果查看对应处置能力。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.community.flag-review-appeal.related-to.model.community.moderation-case",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.community.flag-review-appeal@1",
+      "target": "model.community.moderation-case@1",
+      "reason": "每一步关联不同权威对象和回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.case.community.discourse-review.related-to.rule.community.decision-and-effect",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "case.community.discourse-review@1",
+      "target": "rule.community.decision-and-effect@1",
+      "reason": "产品案例用于理解多种举报判定和可见性动作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.community.flag-appeal.related-to.flow.community.flag-review-appeal",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.community.flag-appeal@1",
+      "target": "flow.community.flag-review-appeal@1",
+      "reason": "同时验收异常、补偿和访问控制。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.metric.community.moderation-arrivals.related-to.fn.community.review-flags",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "metric.community.moderation-arrivals@1",
+      "target": "fn.community.review-flags@1",
+      "reason": "执行回执是准确测量影响生效时长的前提。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.community.decision-and-effect.governs.fn.community.review-flags",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.community.decision-and-effect@1",
+      "target": "fn.community.review-flags@1",
+      "reason": "多重限制必须检查剩余有效决定后才能恢复。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    }
+  ]
+}

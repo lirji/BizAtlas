@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-26",
+  "id": "pkg.module.community-review",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "社区举报处置与复核研究包",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "适用有社区发帖、举报及人工审核的产品。示范帖子举报、可见性、复核和操作回执，具体规则、期限及监管义务须按站点核定。",
+  "members": [
+    {
+      "ref": "cap.community.moderation@1",
+      "role": "REQUIRED",
+      "reason": "社区举报、审核与处置用于审核、处置回执和复核的业务走查"
+    },
+    {
+      "ref": "cap.community.appeal@1",
+      "role": "REQUIRED",
+      "reason": "内容处置申诉与独立复核用于审核、处置回执和复核的业务走查"
+    },
+    {
+      "ref": "scn.community.repeated-flags@1",
+      "role": "REQUIRED",
+      "reason": "多人举报同一帖子如何归并用于审核、处置回执和复核的业务走查"
+    },
+    {
+      "ref": "scn.community.appeal-reversal@1",
+      "role": "REQUIRED",
+      "reason": "申诉推翻原处置后的恢复用于审核、处置回执和复核的业务走查"
+    },
+    {
+      "ref": "fn.community.review-flags@1",
+      "role": "REQUIRED",
+      "reason": "处置举报与同步可见性用于审核、处置回执和复核的业务走查"
+    },
+    {
+      "ref": "rule.community.decision-and-effect@1",
+      "role": "REQUIRED",
+      "reason": "举报结论与帖子状态分开判断用于审核、处置回执和复核的业务走查"
+    },
+    {
+      "ref": "flow.community.flag-review-appeal@1",
+      "role": "REQUIRED",
+      "reason": "社区帖子从举报到复核用于审核、处置回执和复核的业务走查"
+    },
+    {
+      "ref": "model.community.moderation-case@1",
+      "role": "REQUIRED",
+      "reason": "举报、审核决定与可见性回执用于审核、处置回执和复核的业务走查"
+    },
+    {
+      "ref": "ux.community.review-queue@1",
+      "role": "REQUIRED",
+      "reason": "社区内容审核工作台用于审核、处置回执和复核的业务走查"
+    },
+    {
+      "ref": "metric.community.moderation-arrivals@1",
+      "role": "REQUIRED",
+      "reason": "内容审核积压与生效时长用于审核、处置回执和复核的业务走查"
+    },
+    {
+      "ref": "case.community.discourse-review@1",
+      "role": "REQUIRED",
+      "reason": "Discourse 举报队列与隐藏策略案例用于审核、处置回执和复核的业务走查"
+    },
+    {
+      "ref": "check.community.flag-appeal@1",
+      "role": "REQUIRED",
+      "reason": "举报处置幂等、复核恢复和权限用例用于审核、处置回执和复核的业务走查"
+    }
+  ],
+  "relations": [
+    "rel.cap.community.moderation.contains.cap.community.appeal@1",
+    "rel.cap.community.moderation.has-scenario.scn.community.repeated-flags@1",
+    "rel.cap.community.appeal.has-scenario.scn.community.appeal-reversal@1",
+    "rel.ux.community.review-queue.related-to.fn.community.review-flags@1",
+    "rel.flow.community.flag-review-appeal.related-to.model.community.moderation-case@1",
+    "rel.case.community.discourse-review.related-to.rule.community.decision-and-effect@1",
+    "rel.check.community.flag-appeal.related-to.flow.community.flag-review-appeal@1",
+    "rel.metric.community.moderation-arrivals.related-to.fn.community.review-flags@1",
+    "rel.rule.community.decision-and-effect.governs.fn.community.review-flags@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "直播实时复核、跨地区运营权限、未成年场景和监管义务需要独立研究。"
+  ],
+  "reviewTrigger": "业务边界、关键规则、页面或来源变化时复核"
+}

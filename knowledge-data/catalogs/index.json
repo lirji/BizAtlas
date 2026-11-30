@@ -1,5 +1,5 @@
 {
-  "version": "seed-25",
+  "version": "seed-26",
   "classification": {
     "terminal": [
       "terminal.ops",
@@ -6221,6 +6221,98 @@
                 "跨设备身份、实时与离线对账、实验因果及跨渠道 attribution 待独立研究"
               ],
               "researchPack": "pkg.module.analytics-funnel@1"
+            }
+          ]
+        }
+      ]
+    },
+    "community": {
+      "title": "内容与社区",
+      "scope": "维护社区内容、发布互动和运营秩序，明确内容状态、用户反馈、审核与复核。",
+      "related": [
+        "c-end",
+        "analytics",
+        "ecommerce"
+      ],
+      "gap": "首批建设举报、审核及复核。图文与视频发布、关系链、互动及内容分发继续建设。",
+      "domains": {
+        "domain.community": {
+          "title": "社区内容治理",
+          "definition": "以帖子、举报、处置及复核为基础组织内容治理职责。",
+          "level": "L0",
+          "status": "CATALOG",
+          "groups": [
+            {
+              "level": "L1",
+              "title": "社区举报、审核与处置",
+              "definition": "收集举报及最小证据，按站点规则审阅内容，保存决定和可见性效果。",
+              "status": "CANDIDATE",
+              "ref": "cap.community.moderation@1",
+              "children": [
+                {
+                  "level": "L2",
+                  "title": "内容处置申诉与独立复核",
+                  "definition": "向作者提供可理解的决定及申诉入口，核对原版本和新证据并监督撤销效果。",
+                  "status": "CANDIDATE",
+                  "ref": "cap.community.appeal@1",
+                  "children": [],
+                  "key": "cap.community.appeal"
+                }
+              ],
+              "key": "cap.community.moderation"
+            },
+            {
+              "key": "planned-community-publishing",
+              "level": "L1",
+              "title": "内容发布与互动治理",
+              "status": "PLANNED",
+              "children": []
+            }
+          ]
+        }
+      },
+      "moduleGroups": [
+        {
+          "title": "内容审核与社区治理",
+          "modules": [
+            {
+              "key": "module.community.moderation",
+              "title": "社区内容审核与复核",
+              "domain": "domain.community",
+              "definition": "从成员举报、审核分流到可见性回执与申诉，分别运营积压、判定和处置结果。",
+              "refs": [
+                "cap.community.moderation@1",
+                "cap.community.appeal@1",
+                "scn.community.repeated-flags@1",
+                "scn.community.appeal-reversal@1",
+                "fn.community.review-flags@1",
+                "rule.community.decision-and-effect@1",
+                "flow.community.flag-review-appeal@1",
+                "model.community.moderation-case@1",
+                "ux.community.review-queue@1",
+                "metric.community.moderation-arrivals@1",
+                "case.community.discourse-review@1",
+                "check.community.flag-appeal@1"
+              ],
+              "objects": [
+                "内容版本",
+                "举报线索",
+                "审核单",
+                "决定",
+                "执行回执",
+                "申诉"
+              ],
+              "lifecycle": [
+                "受理并冻结举报对象",
+                "按规则和职权指派",
+                "记录决定并申请处置",
+                "核对结果并通知",
+                "复核与撤销"
+              ],
+              "gaps": [
+                "直播实时复核、跨地区运营权限、未成年场景和监管义务需要独立研究。"
+              ],
+              "researchPack": "pkg.module.community-review@1"
             }
           ]
         }

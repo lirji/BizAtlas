@@ -90,6 +90,14 @@
         "flow.analytics.events-to-insight@1",
         "ux.analytics.checkout-funnel@1"
       ]
+    },
+    "module.community.moderation": {
+      "depth": "D2",
+      "since": 26,
+      "anchors": [
+        "flow.community.flag-review-appeal@1",
+        "ux.community.review-queue@1"
+      ]
     }
   },
   "flows": {
