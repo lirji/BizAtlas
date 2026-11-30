@@ -1,0 +1,30 @@
+# 技术设计配置示例，实施时映射到 Compose 与应用配置。
+local:
+  frontendProxyTarget: "http://127.0.0.1:8080"
+  mysqlProfile: dev_infra_mysql84
+  database: bizatlas_local
+  fileRoot: "./var/bizatlas-local"
+test:
+  mysqlImage: "mysql:8.4.11"
+  ephemeralVolume: true
+  isolatedNetwork: true
+production:
+  publicOrigin: "https://bizatlas.example.invalid"
+  components: [static-ingress, java-app, mysql84]
+  mysqlExposeOnHost: false
+  database: bizatlas
+  fileRoot: "/var/lib/bizatlas/files"
+  jdbcPoolSize: 10
+  mysql:
+    timeZone: "+00:00"
+    ngramTokenSize: 2
+    innodbFtEnableStopword: false
+  secretFiles:
+    applicationDatabase: "/run/secrets/bizatlas_db"
+    migrationDatabase: "/run/secrets/bizatlas_migration"
+  health:
+    liveness: "/actuator/health/liveness"
+    readiness: "/actuator/health/readiness"
+  backup:
+    mode: consistent-db-and-immutable-files
+    intervalHours: 24

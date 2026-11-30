@@ -1,0 +1,36 @@
+{
+  "regions": [
+    {"key":"filters","label":"筛选区","purpose":"按编号、状态及下单时间定位"},
+    {"key":"orders","label":"结果区","purpose":"分开支付、履约和售后状态"}
+  ],
+  "fields": [
+    {"key":"orderNo","label":"订单编号","fieldType":"TEXT"},
+    {"key":"payStatus","label":"支付状态","fieldType":"ENUM"},
+    {"key":"fulfillStatus","label":"履约状态","fieldType":"ENUM"},
+    {"key":"serviceStatus","label":"售后状态","fieldType":"ENUM"},
+    {"key":"createdAt","label":"下单时间","fieldType":"DATE_TIME","sortable":true,"format":"当前授权组织时区"}
+  ],
+  "filters": [
+    {"key":"order","label":"订单编号","componentType":"INPUT","matchType":"EXACT","bindsTo":"orderNo"},
+    {"key":"payment","label":"支付状态","componentType":"MULTI_SELECT","matchType":"IN","bindsTo":"payStatus"},
+    {"key":"fulfillment","label":"履约状态","componentType":"MULTI_SELECT","matchType":"IN","bindsTo":"fulfillStatus"},
+    {"key":"service","label":"售后状态","componentType":"MULTI_SELECT","matchType":"IN","bindsTo":"serviceStatus"},
+    {"key":"period","label":"下单时间","componentType":"DATE_RANGE","matchType":"RANGE","bindsTo":"createdAt"}
+  ],
+  "actions": [
+    {"key":"detail","label":"查看详情","position":"ROW","permission":"order:read"},
+    {"key":"preflight","label":"校验批量范围","position":"BULK","precondition":"有权处理当前所选订单"},
+    {"key":"export","label":"导出结果","position":"HEADER","permission":"order:export","functionRef":"fn.generic.export@1","onSuccess":"查询导出任务，下载前重新授权"}
+  ],
+  "bulk":{"selection":"FILTERED","failureMode":"PARTIAL","confirmScope":true},
+  "pagination":{"mode":"CURSOR","pageSize":20},
+  "sort":[{"field":"createdAt","order":"DESC"},{"field":"orderNo","order":"ASC","tieBreaker":true}],
+  "form":[],
+  "metrics":[],
+  "states":[
+    {"key":"empty","label":"没有匹配订单","message":"当前查询没有可显示结果","recovery":"调整筛选"},
+    {"key":"exportFailed","label":"导出失败","message":"保留查询及作业信息","recovery":"查询原作业后重试"}
+  ],
+  "rules":[{"ref":"rule.generic.bulk-scope@2","note":"批量检查授权范围，部分失败只处理可重试项"}],
+  "references":["ux.generic.list@2","access.generic.scope@2"]
+}

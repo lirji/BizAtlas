@@ -1,0 +1,371 @@
+{
+  "type": "object",
+  "properties": {
+    "regions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+          },
+          "label": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "children": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "purpose"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "fields": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+          },
+          "label": {
+            "type": "string"
+          },
+          "fieldType": {
+            "type": "string",
+            "enum": [
+              "TEXT",
+              "ENUM",
+              "DATE_TIME",
+              "NUMBER",
+              "BOOLEAN",
+              "REFERENCE"
+            ]
+          },
+          "description": {
+            "type": "string"
+          },
+          "format": {
+            "type": "string"
+          },
+          "permission": {
+            "type": "string"
+          },
+          "emptyText": {
+            "type": "string"
+          },
+          "sortable": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "fieldType"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "filters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+          },
+          "label": {
+            "type": "string"
+          },
+          "componentType": {
+            "type": "string",
+            "enum": [
+              "INPUT",
+              "MULTI_SELECT",
+              "DATE_RANGE",
+              "SELECT"
+            ]
+          },
+          "matchType": {
+            "type": "string",
+            "enum": [
+              "EXACT",
+              "CONTAINS",
+              "IN",
+              "RANGE"
+            ]
+          },
+          "bindsTo": {
+            "type": "string"
+          },
+          "default": {}
+        },
+        "required": [
+          "key",
+          "label",
+          "componentType",
+          "matchType",
+          "bindsTo"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+          },
+          "label": {
+            "type": "string"
+          },
+          "position": {
+            "type": "string",
+            "enum": [
+              "ROW",
+              "HEADER",
+              "BULK",
+              "FOOTER"
+            ]
+          },
+          "permission": {
+            "type": "string"
+          },
+          "precondition": {
+            "type": "string"
+          },
+          "onSuccess": {
+            "type": "string"
+          },
+          "functionRef": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9.-]+@[1-9][0-9]*$"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "position"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "bulk": {
+      "type": "object",
+      "properties": {
+        "selection": {
+          "type": "string",
+          "enum": [
+            "PAGE",
+            "FILTERED",
+            "DISABLED"
+          ]
+        },
+        "failureMode": {
+          "type": "string",
+          "enum": [
+            "PARTIAL",
+            "ALL_OR_NONE"
+          ]
+        },
+        "confirmScope": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "selection",
+        "failureMode",
+        "confirmScope"
+      ],
+      "additionalProperties": false
+    },
+    "pagination": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "CURSOR",
+            "OFFSET",
+            "NONE"
+          ]
+        },
+        "pageSize": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "mode"
+      ],
+      "additionalProperties": false
+    },
+    "sort": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "order": {
+            "type": "string",
+            "enum": [
+              "ASC",
+              "DESC"
+            ]
+          },
+          "tieBreaker": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "field",
+          "order"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "form": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+          },
+          "label": {
+            "type": "string"
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "fieldType": {
+            "type": "string"
+          },
+          "constraints": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "fieldType"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "metrics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+          },
+          "label": {
+            "type": "string"
+          },
+          "metricRef": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9.-]+@[1-9][0-9]*$"
+          },
+          "chart": {
+            "type": "string",
+            "enum": [
+              "VALUE",
+              "TREND",
+              "BAR",
+              "TABLE"
+            ]
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "metricRef"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "states": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+          },
+          "label": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "recovery": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ref": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9.-]+@[1-9][0-9]*$"
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ref"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9.-]+@[1-9][0-9]*$"
+      }
+    }
+  },
+  "required": [],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "UX_PATTERN 结构化正文内部增强草案",
+  "minProperties": 1
+}
