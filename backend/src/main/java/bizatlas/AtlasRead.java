@@ -1,0 +1,252 @@
+package bizatlas;
+
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.stereotype.Service;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
+import java.security.MessageDigest;
+import java.security.SecureRandom;
+import java.time.Instant;
+import java.util.*;
+import java.util.function.Function;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+
+import static bizatlas.SeedData.*;
+
+/** 从单一发行和权限快照读取数据，关系、地图、搜索和交互共用投影。 */
+@Service
+class AtlasRead {
+    private static final long MAX_VERSION = 4_294_967_295L;
+    private static final Pattern CARD_ID = Pattern.compile("[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+");
+    private static final Set<String> EXPLORE_PURPOSES = Set.of("EXPLORATION", "RESEARCH", "DESIGN_REFERENCE");
+    static final List<String> DIMENSIONS = List.of("domain", "industry", "terminal", "role", "mode", "type", "evidence", "source");
+    private final AtlasMapper mapper;
+    private final PolicyFence policy;
+    private final ObjectMapper json;
+    private final byte[] cursorKey = new byte[32];
+
+    AtlasRead(AtlasMapper mapper, PolicyFence policy, ObjectMapper json) {
+        this.mapper = mapper;
+        this.policy = policy;
+        this.json = json;
+        new SecureRandom().nextBytes(cursorKey);
+    }
+
+    /** 在同一事务读模型内生成一次响应，使用时仍检查当前账号权限。 */
+    <T> T open(String user, HttpServletRequest request, Function<View, T> action) {
+        String key = request.getParameter("workspace");
+        if (key != null && (key.length() > 191 || !key.matches("[a-z][a-z0-9.-]*"))) throw ApiError.invalid("空间编码无效");
+        String purpose = Objects.requireNonNullElse(request.getParameter("purpose"), "EXPLORATION");
+        String channel = EXPLORE_PURPOSES.contains(purpose) ? "EXPLORE" : switch (purpose) {
+            case "SYSTEM_PLAN", "FORMAL_REVIEW" -> "FORMAL";
+            default -> throw ApiError.invalid("使用目的无效");
+        };
+        Long sequence = request.getParameter("release") == null ? null : version(request.getParameter("release"));
+        String query = normalize(Objects.requireNonNullElse(request.getParameter("q"), ""));
+        if (query.length() > 200) throw ApiError.invalid("搜索词最多 200 字符");
+        if (request.getParameter("profile") != null && !"card".equals(request.getParameter("profile"))) {
+            throw ApiError.invalid("首期业务语境使用卡片分类，请传 card");
+        }
+        return policy.protect(epoch -> {
+            var space = policy.require(user, key);
+            var release = mapper.release(space.id(), channel, sequence);
+            if (release == null && sequence != null) throw ApiError.missing();
+            return action.apply(new View(space, channel, release, request, user, epoch, query, sequence != null));
+        });
+    }
+
+    static String cardId(String id) {
+        if (id.length() > 191 || !CARD_ID.matcher(id).matches()) throw ApiError.invalid("知识稳定 ID 格式无效");
+        return id;
+    }
+
+    static long version(String raw) {
+        if (raw == null || !raw.matches("[1-9][0-9]{0,9}")) throw ApiError.invalid("版本必须为正整数");
+        long value = Long.parseLong(raw);
+        if (value > MAX_VERSION) throw ApiError.invalid("版本超出范围");
+        return value;
+    }
+
+    record Ref(String workspace, String id, long version) {}
+    record Context(String workspace, String channel, long sequence, String selection, String taxonomyVersion) {}
+    record Page<T>(List<T> items, String nextCursor) {}
+
+    final class View {
+        final PolicyFence.Access space;
+        final String channel;
+        final long manifest;
+        final long taxonomy;
+        final Context context;
+        final String query;
+        final HttpServletRequest request;
+        final String user;
+        final long epoch;
+        private List<Map<String, Object>> cardList;
+        private List<Map<String, Object>> edgeList;
+        private Map<Long, Map<String, Object>> cardIndex;
+        private Map<Long, Map<String, List<String>>> facetIndex;
+        private List<Map<String, Object>> termRows;
+        private List<Map<String, Object>> aliasRows;
+        private JsonNode catalog;
+
+        View(PolicyFence.Access space, String channel, Map<String, Object> release,
+             HttpServletRequest request, String user, long epoch, String query, boolean pinned) {
+            this.space = space;
+            this.channel = channel;
+            this.manifest = release == null ? 0 : number(release, "id");
+            this.taxonomy = release == null ? 0 : number(release, "taxonomyId");
+            this.context = release == null ? null : new Context(space.key(), channel, number(release, "sequence"),
+                    pinned ? "PINNED" : "CURRENT", string(release, "taxonomyVersion"));
+            this.request = request;
+            this.user = user;
+            this.epoch = epoch;
+            this.query = query;
+        }
+
+        List<Map<String, Object>> cards() {
+            if (cardList == null) cardList = mapper.cards(manifest, space.id(), channel, query);
+            return cardList;
+        }
+
+        Map<Long, Map<String, Object>> index() {
+            if (cardIndex == null) cardIndex = cards().stream().collect(Collectors.toMap(c -> number(c, "vid"), Function.identity()));
+            return cardIndex;
+        }
+
+        List<Map<String, Object>> edges() {
+            if (edgeList == null) edgeList = mapper.edges(manifest, space.id(), channel);
+            return edgeList;
+        }
+
+        Map<String, Object> card(String id, Long version) {
+            return cards().stream().filter(c -> id.equals(c.get("id")) &&
+                    (version == null || number(c, "version") == version)).findFirst().orElseThrow(ApiError::missing);
+        }
+
+        List<Map<String, Object>> history(String id) { return mapper.versions(space.id(), channel, id); }
+
+        Ref ref(Map<String, Object> record) { return new Ref(space.key(), string(record, "id"), number(record, "version")); }
+
+        Map<String, Object> summary(Map<String, Object> card) {
+            var body = node(card.get("body"));
+            return row("ref", ref(card), "type", card.get("type"), "title", card.get("title"), "summary", card.get("summary"),
+                    "channel", channel, "lifecycle", card.get("lifecycle"), "evidenceStatus", "UNASSESSED",
+                    "classification", classification(card), "capabilityLevel", t(body, "level"));
+        }
+
+        Map<String, Object> classification(Map<String, Object> card) {
+            var facets = new LinkedHashMap<String, List<String>>(facets(card));
+            String primary = t(node(card.get("classification")), "domain");
+            return row("primaryDomain", primary, "facets", facets);
+        }
+
+        Map<String, List<String>> facets(Map<String, Object> card) {
+            if (facetIndex == null) {
+                facetIndex = new HashMap<>();
+                for (var facet : mapper.facets(manifest)) {
+                    facetIndex.computeIfAbsent(number(facet, "vid"), k -> new TreeMap<>())
+                            .computeIfAbsent(string(facet, "dimension"), k -> new ArrayList<>()).add(string(facet, "code"));
+                }
+            }
+            return facetIndex.getOrDefault(number(card, "vid"), Map.of());
+        }
+
+        List<Map<String, Object>> terms() {
+            if (termRows == null) termRows = mapper.terms(taxonomy);
+            return termRows;
+        }
+
+        List<Map<String, Object>> aliases() {
+            if (aliasRows == null) aliasRows = mapper.aliases(taxonomy);
+            return aliasRows;
+        }
+
+        JsonNode catalog() {
+            if (catalog == null) catalog = node(mapper.catalog(manifest, space.id()));
+            return catalog;
+        }
+
+        List<Map<String, Object>> claims(Map<String, Object> card) {
+            long id = number(card, "vid");
+            var evidenceMap = mapper.evidence(id).stream().collect(Collectors.groupingBy(s -> number(s, "claimId")));
+            return mapper.claims(id).stream().map(c -> row("key", c.get("key"), "text", c.get("text"), "kind", c.get("kind"),
+                    "declaredLevel", c.get("declaredLevel"), "effectiveLevel", "UNASSESSED",
+                    "evidence", evidenceMap.getOrDefault(number(c, "id"), List.of()).stream()
+                    .map(s -> row("sourceKey", s.get("sourceKey"), "label", s.get("label"), "locator", s.get("locator"),
+                            "stance", s.get("stance"), "publicUrl", s.get("publicUrl"))).toList())).toList();
+        }
+
+        boolean matchesFilters(Map<String, Object> card) {
+            for (String dimension : DIMENSIONS) {
+                String[] requested = request.getParameterValues(dimension);
+                if (requested == null) continue;
+                if (requested.length > 20 || Arrays.stream(requested).anyMatch(s -> s.isEmpty() || s.length() > 191)) {
+                    throw ApiError.invalid("筛选值超出范围");
+                }
+                List<String> codes = switch (dimension) {
+                    case "type" -> List.of(string(card, "type"));
+                    case "evidence" -> List.of("UNASSESSED");
+                    case "source" -> mapper.evidence(number(card, "vid")).stream().map(r -> string(r, "sourceKey")).toList();
+                    default -> facets(card).getOrDefault(dimension, List.of());
+                };
+                if (Arrays.stream(requested).noneMatch(codes::contains)) return false;
+            }
+            return true;
+        }
+
+        /** 游标绑定账号、过滤条件、发行和授权序号，过期或变更需重新查询。 */
+        <T> Page<T> page(List<T> items) {
+            String limitParam = Objects.requireNonNullElse(request.getParameter("limit"), "20");
+            if (!limitParam.matches("[1-9][0-9]?") || Integer.parseInt(limitParam) > 50) throw ApiError.invalid("分页大小必须为 1–50");
+            int limit = Integer.parseInt(limitParam);
+            var params = new TreeMap<String, List<String>>();
+            request.getParameterMap().forEach((k, v) -> { if (!"cursor".equals(k)) params.put(k, Arrays.stream(v).sorted().toList()); });
+            String binding = HexFormat.of().formatHex(sha(json.writeValueAsString(
+                    List.of(user, space.key(), channel, manifest, epoch, request.getRequestURI(), params))));
+            int start = parseCursor(request.getParameter("cursor"), binding);
+            if (start > items.size()) throw ApiError.changed();
+            int end = Math.min(items.size(), start + limit);
+            return new Page<>(items.subList(start, end), end >= items.size() ? null : encodeCursor(end, binding));
+        }
+    }
+
+    JsonNode node(Object value) {
+        return value == null ? json.missingNode() : json.readTree(value.toString());
+    }
+    static long number(Map<String, Object> row, String key) { return ((Number) row.get(key)).longValue(); }
+    static String string(Map<String, Object> row, String key) { return (String) row.get(key); }
+
+    private String encodeCursor(int offset, String binding) {
+        String payload = offset + ":" + Instant.now().plusSeconds(300).getEpochSecond() + ":" + binding;
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(payload.getBytes(java.nio.charset.StandardCharsets.UTF_8))
+                + "." + HexFormat.of().formatHex(sign(payload));
+    }
+
+    private int parseCursor(String cursor, String binding) {
+        if (cursor == null) return 0;
+        if (cursor.length() > 240) throw ApiError.invalid("游标格式无效");
+        try {
+            String[] parts = cursor.split("\\.", -1);
+            if (parts.length != 2) throw new IllegalArgumentException();
+            String payload = new String(Base64.getUrlDecoder().decode(parts[0]), java.nio.charset.StandardCharsets.UTF_8);
+            if (!MessageDigest.isEqual(sign(payload), HexFormat.of().parseHex(parts[1]))) throw ApiError.changed();
+            String[] token = payload.split(":");
+            if (!binding.equals(token[2]) || Long.parseLong(token[1]) < Instant.now().getEpochSecond()) throw ApiError.changed();
+            return Integer.parseInt(token[0]);
+        } catch (IllegalArgumentException | IndexOutOfBoundsException invalid) {
+            throw ApiError.invalid("游标格式无效");
+        }
+    }
+
+    private byte[] sign(String payload) {
+        try {
+            var mac = Mac.getInstance("HmacSHA256");
+            mac.init(new SecretKeySpec(cursorKey, "HmacSHA256"));
+            return mac.doFinal(payload.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        } catch (java.security.GeneralSecurityException error) { throw new IllegalStateException(error); }
+    }
+}

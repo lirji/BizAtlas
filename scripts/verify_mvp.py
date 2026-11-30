@@ -1,0 +1,156 @@
+"""Verify every MVP HTTP operation against OpenAPI and reassemble the seed from live MySQL."""
+import http.cookiejar
+import json
+import os
+import subprocess
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+from jsonschema import Draft202012Validator
+
+ROOT = Path(__file__).resolve().parents[1]
+DESIGN = ROOT / "docs/technical-design"
+sys.path.insert(0, str(DESIGN / "verification"))
+from probe_mysql import MysqlProbe, read, reconstruct, verify_packages  # noqa: E402
+
+ENVFILE = ROOT / ".runtime/local.env"
+EXPECTED = read(DESIGN / "openapi.draft.json")
+ORIGIN = os.environ.get("BIZATLAS_VERIFY_ORIGIN", "http://127.0.0.1:18701")
+SPEC = "/api/v1"
+
+
+class LocalMysql(MysqlProbe):
+    """Read the current project Compose service without forwarding its credentials."""
+
+    def __init__(self):
+        pass
+
+    def query(self, sql):
+        command = ["docker", "compose", "--env-file", str(ENVFILE), "exec", "-T", "mysql", "sh", "-c",
+                   'MYSQL_PWD="$MYSQL_PASSWORD" exec mysql -u"$MYSQL_USER" --batch --raw --skip-column-names '
+                   '--default-character-set=utf8mb4 "$MYSQL_DATABASE"']
+        return subprocess.run(command, cwd=ROOT, input=sql, check=True, capture_output=True, text=True).stdout.strip()
+
+
+def verify_mysql():
+    db = LocalMysql()
+    actual_cards, actual_edges, actual_endpoints = reconstruct(db)
+    batches = [read(p) for p in (ROOT / "knowledge-data").glob("*/batch.json")]
+    cards = {}
+    edges = {}
+    endpoints = {}
+    key = lambda value: f"{value['id']}@{value['version']}"
+    for batch in batches:
+        local = {card["id"]: key(card) for card in batch["cards"]}
+        cards.update((key(card), card) for card in batch["cards"])
+        for edge in batch["relations"]:
+            edges[key(edge)] = edge
+            endpoints[key(edge)] = tuple(local[v[6:]] if v.startswith("local:") else v
+                                         for v in (edge["source"], edge["target"]))
+    assert actual_cards == cards, "Persisted cards differ from original input"
+    assert actual_edges == edges and actual_endpoints == endpoints, "Persisted relations or exact endpoints differ"
+    sources = dict(db.rows("SELECT JSON_ARRAY(source_key,metadata) FROM source_record"))
+    assert sources == read(ROOT / "knowledge-data/sources/registry.json")
+    raw_batches = db.rows("SELECT JSON_ARRAY(payload) FROM collection_version WHERE collection_key LIKE 'seed.raw.%'")
+    assert {b["batchId"]: b for b, in raw_batches} == {b["batchId"]: b for b in batches}
+    assert db.query("SELECT COUNT(*) FROM release_head WHERE channel='FORMAL'") == "0"
+    assert db.query("SELECT COUNT(*) FROM release_head WHERE channel='EXPLORE'") == "1"
+    assert db.query("SELECT COUNT(*) FROM knowledge_version WHERE state='DRAFT'") == "62"
+    assert db.query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE()") == "25"
+    packs = {key(pack): pack for pack in map(read, (ROOT / "knowledge-data/packages").glob("*.json"))}
+    verify_packages(db, packs, endpoints)
+    print("PASS MySQL: 62 cards / 68 relations / 15 sources round trip, 6 recursive packages")
+
+
+class Http:
+    def __init__(self):
+        self.client = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+        self.operations = set()
+
+    def call(self, method, contract_path, url=None, data=None, headers=None, status=200):
+        op = EXPECTED["paths"][contract_path][method.lower()]
+        self.operations.add(op["operationId"])
+        request_headers = headers or {}
+        if data is not None:
+            request_headers = {**request_headers, "Content-Type": "application/json"}
+        request = urllib.request.Request(ORIGIN + SPEC + (url or contract_path), method=method,
+                                         data=json.dumps(data).encode() if data is not None else None,
+                                         headers=request_headers)
+        try:
+            response = self.client.open(request, timeout=12)
+        except urllib.error.HTTPError as caught:
+            response = caught
+        with response:
+            raw = response.read()
+            assert response.code == status, (method, request.full_url, response.code, raw[:600])
+            definition = op["responses"][str(status)]
+            if "$ref" in definition:
+                definition = EXPECTED["components"]["responses"][definition["$ref"].rsplit("/", 1)[-1]]
+            if not raw:
+                return None
+            result = json.loads(raw)
+            content_type = response.headers.get_content_type()
+            schema = definition["content"][content_type]["schema"]
+            error = next(Draft202012Validator({"components": EXPECTED["components"], **schema}).iter_errors(result), None)
+            assert error is None, (request.full_url, list(error.path), error.message) if error else ""
+            return result
+
+    def get(self, contract_path, url=None, status=200):
+        return self.call("GET", contract_path, url, status=status)
+
+
+def verify_http():
+    client = Http()
+    password = dict(line.split("=", 1) for line in ENVFILE.read_text().splitlines())["BIZATLAS_LOCAL_PASSWORD"]
+    client.get("/home", status=401)
+    client.call("POST", "/session", data={}, status=403)
+    token = client.get("/session/csrf")
+    client.call("POST", "/session", data={"username": "owner", "password": password},
+                headers={token["headerName"]: token["token"]})
+    client.get("/session")
+    home = client.get("/home")
+    assert len(home["topics"]) == 8 and home["release"]["channel"] == "EXPLORE"
+    client.get("/maps/{view}", "/maps/ecommerce")
+    client.get("/domains")
+    assert client.get("/domains/{code}", "/domains/domain.shop")["domain"]["count"] > 0
+    client.get("/terms")
+    assert "CTR" in client.get("/terms/{code}", "/terms/term.ctr")["aliases"]
+    shop = client.get("/knowledge/{id}", "/knowledge/ux.shop.list")
+    assert any(s["key"] == "layout" and s["provenance"]["kind"] == "INHERITED" for s in shop["sections"])
+    exact = "/knowledge/ux.shop.list/versions/2"
+    pinned = client.get("/knowledge/{id}/versions/{version}", exact + "?release=1")
+    assert pinned["release"]["selection"] == "PINNED"
+    raw = client.get("/knowledge/{id}/versions/{version}", exact + "?release=1&representation=RAW")
+    assert not any(s["key"] == "layout" for s in raw["sections"])
+    assert client.get("/knowledge/{id}/versions", "/knowledge/ux.shop.list/versions")["items"][0]["release"]["sequence"] == 1
+    assert client.get("/knowledge/{id}/versions/{version}/relations", exact + "/relations?release=1")["items"]
+    assert not client.get("/knowledge/{id}/versions/{version}/diff", exact + "/diff?baseVersion=2&release=1")["changes"]
+    ranked = {"店铺": "cap.shop.", "商家入驻": "cap.shop.", "SKU": "ux.product.list", "CTR": "cap.ads.",
+              "抽奖超时怎么办": "scn.draw.retry", "B端订单页面": "ux.order.list", "搜推广": "cap.ads."}
+    for query, prefix in ranked.items():
+        result = client.get("/search", "/search?" + urllib.parse.urlencode({"q": query}))
+        ids = [i["ref"]["id"] for i in result["items"][:4]]
+        assert any(id.startswith(prefix) for id in ids), (query, ids)
+        print(query, "→", ", ".join(ids))
+    missing = client.get("/search", "/search?q=CPS")
+    assert missing["total"] == 0 and "尚待建设" in missing["gap"]
+    match = client.get("/search", "/search?domain=domain.shop&terminal=terminal.ops&limit=1")
+    assert match["total"] > 1 and match["nextCursor"]
+    encoded = urllib.parse.quote(match["nextCursor"], safe="")
+    assert client.get("/search", "/search?domain=domain.shop&terminal=terminal.ops&limit=1&cursor=" + encoded)["items"]
+    client.get("/search", "/search?domain=domain.order&terminal=terminal.ops&limit=1&cursor=" + encoded, status=409)
+    assert client.get("/search", "/search?purpose=FORMAL_REVIEW")["total"] == 0
+    assert "designExample" in client.get("/knowledge/{id}", "/knowledge/ux.order.list")
+    token = client.get("/session/csrf")
+    client.call("DELETE", "/session", headers={token["headerName"]: token["token"]}, status=204)
+    client.get("/home", status=401)
+    assert len(client.operations) == 16
+    print("PASS HTTP: 16 OpenAPI operations, search ranking, cursor, CSRF and lifecycle")
+
+
+if __name__ == "__main__":
+    verify_mysql()
+    verify_http()

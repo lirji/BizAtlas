@@ -1,0 +1,159 @@
+package bizatlas;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.jdbc.core.JdbcTemplate;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+
+import java.io.IOException;
+import java.net.CookieManager;
+import java.net.CookiePolicy;
+import java.net.URI;
+import java.net.http.*;
+import java.util.Map;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicInteger;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/** 在独立 MySQL 中验证真实会话、双事务撤回和发行历史读取。 */
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@EnabledIfEnvironmentVariable(named = "BIZATLAS_TEST_MYSQL", matches = "true")
+class AtlasMysqlTest {
+    @LocalServerPort int port;
+    @Autowired PolicyFence policy;
+    @Autowired AtlasMapper mapper;
+    @Autowired JdbcTemplate db;
+    @Autowired ObjectMapper json;
+    @Value("${bizatlas.seed.password}") String ownerPassword;
+    @Value("${bizatlas.seed.reader-password}") String readerPassword;
+
+    @Test void readsActualKnowledgeAndEnforcesCurrentWithdrawal() throws Exception {
+        var owner = client();
+        var reader = client();
+        assertEquals(401, http(reader, "GET", "/home", null, Map.of()).statusCode());
+        assertEquals(403, http(owner, "POST", "/session", "{}", Map.of("Content-Type", "application/json")).statusCode());
+        login(owner, SeedData.OWNER, ownerPassword);
+        login(reader, SeedData.READER, readerPassword);
+        String path = "/knowledge/ux.shop.list/versions/2";
+        var old = get(reader, path + "?release=1");
+        assertEquals("EXPLORE", old.path("release").path("channel").asText());
+        assertEquals("DRAFT", old.path("summary").path("lifecycle").asText());
+        assertTrue(inheritsLayout(old));
+        assertFalse(inheritsLayout(get(reader, path + "?release=1&representation=RAW")));
+        assertEquals(0, get(reader, "/search?purpose=FORMAL_REVIEW").path("total").asInt());
+        var order = get(reader, "/knowledge/ux.order.list");
+        assertEquals(5, order.path("designExample").path("fields").size());
+        assertEquals("ux.order.list", get(reader, "/search?q=B%E7%AB%AF%E8%AE%A2%E5%8D%95%E9%A1%B5%E9%9D%A2")
+                .path("items").get(0).path("ref").path("id").asText());
+        assertEquals(62, db.queryForObject("SELECT COUNT(*) FROM knowledge_version", Integer.class));
+        assertEquals(68, db.queryForObject("SELECT COUNT(*) FROM release_relation", Integer.class));
+        assertEquals(6, db.queryForObject("SELECT COUNT(*) FROM collection_version WHERE kind='PACKAGE'", Integer.class));
+        assertEquals("+00:00", db.queryForObject("SELECT @@session.time_zone", String.class));
+        assertEquals(3, db.queryForObject("SELECT COUNT(*) FROM flyway_schema_history WHERE success", Integer.class));
+        assertThrows(ApiError.Problem.class, () -> policy.revokeReader(SeedData.READER, SeedData.SPACE, SeedData.OWNER));
+
+        // 第二个发行保留同一卡片，省略该次通用列表关系，检验固定历史上下文。
+        policy.change(() -> {
+            db.update("""
+                    INSERT INTO release_manifest(workspace_id,channel,sequence_no,taxonomy_id,author_id)
+                    SELECT workspace_id,channel,2,taxonomy_id,author_id FROM release_manifest WHERE sequence_no=1
+                    """);
+            long first = db.queryForObject("SELECT id FROM release_manifest WHERE sequence_no=1", Long.class);
+            long second = db.queryForObject("SELECT id FROM release_manifest WHERE sequence_no=2", Long.class);
+            db.update("INSERT INTO release_card SELECT ?,item_id,version_id FROM release_card WHERE manifest_id=?", second, first);
+            db.update("""
+                    INSERT INTO release_relation
+                    SELECT ?,rr.relation_id,rr.assertion_sha FROM release_relation rr
+                    JOIN relation_version v ON v.id=rr.relation_id
+                    JOIN knowledge_item k ON k.id=(SELECT item_id FROM knowledge_version WHERE id=v.source_vid)
+                    WHERE rr.manifest_id=? AND (k.stable_id<>'ux.shop.list' OR v.type_code<>'VARIANT_OF')
+                    """, second, first);
+            db.update("INSERT INTO release_collection SELECT ?,collection_id FROM release_collection WHERE manifest_id=?", second, first);
+            db.update("UPDATE release_head SET manifest_id=? WHERE manifest_id=?", second, first);
+            return second;
+        });
+        var current = get(reader, path);
+        assertEquals(2, current.path("release").path("sequence").asInt());
+        assertFalse(inheritsLayout(current));
+        assertTrue(inheritsLayout(get(reader, path + "?release=1")));
+
+        policy.change(() -> db.update("""
+                UPDATE knowledge_version v JOIN knowledge_item k ON k.id=v.item_id
+                SET v.state='WITHDRAWN' WHERE k.stable_id='ux.generic.list'
+                """));
+        var partial = get(reader, path + "?release=1");
+        assertEquals("INCOMPLETE", partial.path("viewStatus").asText());
+        assertFalse(partial.toString().contains("ux.generic.list"));
+        assertEquals(404, http(reader, "GET", "/knowledge/ux.generic.list/versions/2?release=1", null, Map.of()).statusCode());
+        assertEquals("WITHDRAWN", get(reader, "/knowledge/ux.generic.list/versions").path("items").get(0).path("state").asText());
+
+        var ready = new CountDownLatch(1);
+        var committed = new CountDownLatch(1);
+        var reads = new AtomicInteger();
+        try (var worker = Executors.newSingleThreadExecutor()) {
+            var projected = worker.submit(() -> policy.protect(epoch -> {
+                policy.require(SeedData.READER, SeedData.SPACE);
+                if (reads.incrementAndGet() == 1) {
+                    ready.countDown();
+                    await(committed);
+                    // 普通 RR 快照读仍旧，Mapper 的最终 FOR SHARE 必须发现更改。
+                    assertEquals(epoch, mapper.epoch());
+                }
+                return "private";
+            }));
+            assertTrue(ready.await(5, TimeUnit.SECONDS));
+            try {
+                policy.revokeReader(SeedData.OWNER, SeedData.SPACE, SeedData.READER);
+            } finally {
+                committed.countDown();
+            }
+            var blocked = assertThrows(ExecutionException.class, () -> projected.get(5, TimeUnit.SECONDS));
+            assertInstanceOf(ApiError.Problem.class, blocked.getCause());
+            assertEquals("FORBIDDEN", ((ApiError.Problem) blocked.getCause()).code);
+        }
+        assertEquals(403, http(reader, "GET", path + "?release=1", null, Map.of()).statusCode());
+        assertEquals(200, http(owner, "GET", path + "?release=1", null, Map.of()).statusCode());
+    }
+
+    private boolean inheritsLayout(JsonNode detail) {
+        for (var s : detail.path("sections")) {
+            if ("layout".equals(s.path("key").asText()) &&
+                    "INHERITED".equals(s.path("provenance").path("kind").asText())) return true;
+        }
+        return false;
+    }
+
+    private void await(CountDownLatch latch) {
+        try { assertTrue(latch.await(5, TimeUnit.SECONDS)); }
+        catch (InterruptedException error) { Thread.currentThread().interrupt(); throw new AssertionError(error); }
+    }
+
+    private HttpClient client() { return HttpClient.newBuilder().cookieHandler(new CookieManager(null, CookiePolicy.ACCEPT_ALL)).build(); }
+
+    private void login(HttpClient client, String key, String password) throws Exception {
+        var csrf = get(client, "/session/csrf");
+        assertEquals(200, http(client, "POST", "/session", json.writeValueAsString(Map.of("username", key, "password", password)),
+                Map.of("Content-Type", "application/json", csrf.path("headerName").asText(), csrf.path("token").asText())).statusCode());
+    }
+
+    private JsonNode get(HttpClient client, String path) throws Exception {
+        var response = http(client, "GET", path, null, Map.of());
+        assertEquals(200, response.statusCode(), () -> path + " " + response.body());
+        return json.readTree(response.body());
+    }
+
+    private HttpResponse<String> http(HttpClient client, String method, String path, String body, Map<String,String> headers)
+            throws IOException, InterruptedException {
+        var request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/api/v1" + path))
+                .method(method, body == null ? HttpRequest.BodyPublishers.noBody() : HttpRequest.BodyPublishers.ofString(body))
+                .timeout(java.time.Duration.ofSeconds(12));
+        headers.forEach(request::header);
+        return client.send(request.build(), HttpResponse.BodyHandlers.ofString());
+    }
+}

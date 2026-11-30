@@ -64,7 +64,8 @@ class MysqlProbe:
         return [json.loads(line) for line in self.query(sql).splitlines()]
 
     def migrate(self):
-        for file in sorted((DESIGN / "sql").glob("V*.sql")):
+        for file in sorted((DESIGN / "sql").glob("V*.sql"),
+                           key=lambda p: tuple(map(int, p.name[1:].split("__")[0].split("_")))):
             self.query(file.read_text(encoding="utf-8"))
         check(self.query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE()") == "34",
               "Wrong physical table count")
@@ -215,7 +216,7 @@ def reconstruct(probe):
 
 
 def verify_packages(probe, packs, endpoints):
-    originals = {ref(pack): pack for (pack,) in probe.rows("SELECT JSON_ARRAY(payload) FROM collection_version")}
+    originals = {ref(pack): pack for (pack,) in probe.rows("SELECT JSON_ARRAY(payload) FROM collection_version WHERE kind='PACKAGE'")}
     check(originals == packs, "Package original manifests differ")
     entries = {}
     for id, owner, ver, kind, target, obj_ver in probe.rows(
@@ -224,7 +225,7 @@ def verify_packages(probe, packs, endpoints):
         "FROM collection_entry e JOIN collection_version c ON c.id=e.collection_id "
         "LEFT JOIN knowledge_version v ON v.id=e.card_version_id LEFT JOIN knowledge_item k ON k.id=v.item_id "
         "LEFT JOIN relation_version r ON r.id=e.relation_version_id LEFT JOIN collection_version d ON d.id=e.dependency_id "
-        "ORDER BY e.collection_id,e.position"
+        "WHERE c.kind='PACKAGE' ORDER BY e.collection_id,e.position"
     ):
         entries.setdefault(f"{owner}@{ver}", {}).setdefault(kind, []).append(f"{target}@{obj_ver}")
 
@@ -370,8 +371,11 @@ def verify_reads(probe, cards, edges, endpoints, preview_path):
             identifier, version = key.split("@")
             return dict(workspace="probe", id=identifier, version=int(version))
         detail = dict(summary=dict(ref=view_ref(child), type=cards[child]["type"], title=cards[child]["title"],
-                                  summary=cards[child]["summary"], channel="EXPLORE", evidenceStatus="E0"),
+                                  summary=cards[child]["summary"], channel="EXPLORE", evidenceStatus="UNASSESSED",
+                                  lifecycle="DRAFT", classification=dict(primaryDomain=cards[child]["classification"]["domain"], facets={})),
                       projectionVersion=1, bodySchema=1, viewStatus="COMPLETE", applicability="MATCH",
+                      scope=cards[child]["scope"], representation="RESOLVED", relations=[],
+                      release=dict(workspace="probe", channel="EXPLORE", sequence=1, selection="CURRENT", taxonomyVersion="seed-1"),
                       sections=[dict(key=key, label=key, format="TEXT", text=text,
                                      provenance=dict(kind="INHERITED" if key in provenance else "OWN",
                                                      ref=view_ref(provenance.get(key, child)), path=f"/body/{key}"))

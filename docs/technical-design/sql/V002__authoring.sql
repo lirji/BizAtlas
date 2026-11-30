@@ -14,7 +14,8 @@ CREATE TABLE content_task (
   PRIMARY KEY (id),
   KEY ix_task_inbox (workspace_id,status,assignee_id,id),
   FOREIGN KEY (workspace_id) REFERENCES workspace (id),
-  FOREIGN KEY (assignee_id) REFERENCES account (id)
+  FOREIGN KEY (assignee_id) REFERENCES account (id),
+  CHECK (status IN ('OPEN','RUNNING','DONE','CANCELLED','FAILED'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='生产、复核、补缺、关系迁移及AI草稿的统一任务工作台';
 
 CREATE TABLE import_batch (
@@ -25,6 +26,7 @@ CREATE TABLE import_batch (
   revision_no INT UNSIGNED NOT NULL COMMENT '外部修订',
   input_sha BINARY(32) NOT NULL COMMENT '原逻辑载荷SHA256',
   preview_sha BINARY(32) NULL COMMENT '解析依赖、计划和权限版本的摘要',
+  execution_plan JSON NULL COMMENT '提交时冻结的完整计划，含选集、精确映射、审批决定、Schema词表、依赖及顺序',
   selection_sha BINARY(32) NULL COMMENT '提交后冻结的选择集合摘要',
   commit_key VARCHAR(128) COLLATE utf8mb4_bin NULL COMMENT '首次接受提交的命令凭据',
   artifact_key VARCHAR(191) COLLATE utf8mb4_bin NOT NULL COMMENT '上传原件不可变存储键',
@@ -38,19 +40,21 @@ CREATE TABLE import_batch (
   KEY ix_import_recovery (status,lease_until,id),
   FOREIGN KEY (workspace_id) REFERENCES workspace (id),
   FOREIGN KEY (actor_id) REFERENCES account (id),
-  CHECK (revision_no>0)
+  CHECK (revision_no>0),
+  CHECK (status IN ('VALIDATING','PREVIEW_READY','RUNNING','COMPLETED','PARTIAL','REJECTED','RECOVERABLE')),
+  CHECK (commit_key IS NULL OR (execution_plan IS NOT NULL AND selection_sha IS NOT NULL))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='批次修订、指纹、预览及恢复游标';
 
 CREATE TABLE import_entry (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '条目主键',
   batch_id BIGINT UNSIGNED NOT NULL COMMENT '批次修订',
-  item_key VARCHAR(191) COLLATE utf8mb4_bin NOT NULL COMMENT '稳定条目引用或非法项地址',
+  item_key VARCHAR(394) COLLATE utf8mb4_bin NOT NULL COMMENT '稳定条目引用或非法项地址',
   position INT UNSIGNED NOT NULL COMMENT '输入展示顺序',
-  state VARCHAR(40) COLLATE utf8mb4_bin NOT NULL COMMENT '预览或执行结果',
+  state VARCHAR(40) COLLATE utf8mb4_bin NOT NULL COMMENT '确认前条目状态与执行回执状态，转移由应用枚举校验',
   content_sha BINARY(32) NULL COMMENT '可解析条目自身指纹',
   pointer_text VARCHAR(512) NULL COMMENT '安全的JSON Pointer',
   error_code VARCHAR(64) NULL COMMENT '稳定、可披露的结果码',
-  result_ref VARCHAR(220) NULL COMMENT '已写草稿的精确引用',
+  result_ref VARCHAR(394) NULL COMMENT '已写草稿的精确引用',
   created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) COMMENT '建立时间',
   PRIMARY KEY (id),
   UNIQUE KEY uq_import_entry (batch_id,item_key),

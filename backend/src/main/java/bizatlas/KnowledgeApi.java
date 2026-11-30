@@ -1,0 +1,137 @@
+package bizatlas;
+
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.*;
+
+import static bizatlas.AtlasRead.*;
+import bizatlas.AtlasRead.View;
+import static bizatlas.SeedData.*;
+
+/** 对外读取统一入口。控制器只选定读取视图与响应形状。 */
+@RestController
+@RequestMapping("/api/v1")
+class KnowledgeApi {
+    private final AtlasRead read;
+    private final ExploreRead explore;
+    private final KnowledgeProjection projection;
+
+    KnowledgeApi(AtlasRead read, ExploreRead explore, KnowledgeProjection projection) {
+        this.read = read;
+        this.explore = explore;
+        this.projection = projection;
+    }
+
+    @GetMapping("/home")
+    Object home(Authentication user, HttpServletRequest request) {
+        return read.open(user.getName(), request, explore::home);
+    }
+
+    @GetMapping("/search")
+    Object search(Authentication user, HttpServletRequest request) {
+        return read.open(user.getName(), request, explore::search);
+    }
+
+    @GetMapping("/maps/{key}")
+    Object map(Authentication user, HttpServletRequest request, @PathVariable String key) {
+        return read.open(user.getName(), request, view -> explore.map(view, key));
+    }
+
+    @GetMapping("/domains")
+    Object domains(Authentication user, HttpServletRequest request) {
+        return read.open(user.getName(), request, view -> page(view.page(explore.domains(view))));
+    }
+
+    @GetMapping("/domains/{code}")
+    Object domain(Authentication user, HttpServletRequest request, @PathVariable String code) {
+        return read.open(user.getName(), request, view -> explore.domain(view, code));
+    }
+
+    @GetMapping("/terms")
+    Object terms(Authentication user, HttpServletRequest request) {
+        return read.open(user.getName(), request, view -> page(view.page(explore.terms(view))));
+    }
+
+    @GetMapping("/terms/{code}")
+    Object term(Authentication user, HttpServletRequest request, @PathVariable String code) {
+        return read.open(user.getName(), request, view -> explore.term(view, code));
+    }
+
+    /** 当前发行使用当前指针并返回实际发行序号。 */
+    @GetMapping("/knowledge/{id}")
+    Object current(Authentication user, HttpServletRequest request, @PathVariable String id) {
+        return read.open(user.getName(), request, view -> projection.detail(view, view.card(cardId(id), null)));
+    }
+
+    /** 精确读只使用选定发行，不会悄悄回退到另一清单。 */
+    @GetMapping("/knowledge/{id}/versions/{version}")
+    Object knowledgeVersion(Authentication user, HttpServletRequest request, @PathVariable String id, @PathVariable String version) {
+        return read.open(user.getName(), request, view -> projection.detail(view, view.card(cardId(id), version(version))));
+    }
+
+    @GetMapping("/knowledge/{id}/versions")
+    Object versions(Authentication user, HttpServletRequest request, @PathVariable String id) {
+        return read.open(user.getName(), request, view -> {
+            var history = view.history(cardId(id));
+            if (history.isEmpty()) throw ApiError.missing();
+            var items = history.stream().map(h -> row("ref", new Ref(view.space.key(), id, number(h, "version")),
+                    "state", "WITHDRAWN".equals(h.get("lifecycle")) ? "WITHDRAWN" : "AVAILABLE", "channels", List.of(view.channel),
+                    "release", new Context(view.space.key(), view.channel, number(h, "sequence"), "PINNED",
+                            string(h, "taxonomyVersion")))).toList();
+            return page(view.page(items));
+        });
+    }
+
+    @GetMapping("/knowledge/{id}/versions/{version}/relations")
+    Object relations(Authentication user, HttpServletRequest request, @PathVariable String id, @PathVariable String version) {
+        return read.open(user.getName(), request, view -> {
+            var card = view.card(cardId(id), version(version));
+            String direction = Objects.requireNonNullElse(request.getParameter("direction"), "BOTH");
+            String depth = Objects.requireNonNullElse(request.getParameter("depth"), "1");
+            if (!Set.of("IN", "OUT", "BOTH").contains(direction) || !Set.of("1", "2", "3").contains(depth)) throw ApiError.invalid("关系方向或深度无效");
+            var type = request.getParameterValues("type");
+            var result = view.page(projection.adjacent(view, card, direction, type == null ? Set.of() : new HashSet<>(Arrays.asList(type)), Integer.parseInt(depth)));
+            return row("items", result.items(), "nextCursor", result.nextCursor(), "truncated", result.nextCursor() != null, "release", view.context);
+        });
+    }
+
+    @GetMapping("/knowledge/{id}/versions/{version}/diff")
+    Object compare(Authentication user, HttpServletRequest request, @PathVariable String id, @PathVariable String version,
+                   @RequestParam String baseVersion, @RequestParam(required = false) String baseRelease) {
+        return read.open(user.getName(), request, view -> {
+            var current = view.card(cardId(id), version(version));
+            long oldVersion = version(baseVersion);
+            var base = view.history(id).stream().filter(r -> number(r, "version") == oldVersion)
+                    .filter(r -> baseRelease == null || number(r, "sequence") == version(baseRelease))
+                    .filter(r -> !"WITHDRAWN".equals(r.get("lifecycle"))).findFirst().orElseThrow(ApiError::missing);
+            var old = readCardForDiff(view, id, oldVersion, base);
+            var newer = read.node(current.get("body"));
+            var older = read.node(old.get("body"));
+            var keys = new TreeSet<String>();
+            fields(newer).forEach(field -> keys.add(field.getKey()));
+            fields(older).forEach(field -> keys.add(field.getKey()));
+            var changes = new ArrayList<Map<String, Object>>();
+            for (String key : keys) {
+                if (Objects.equals(older.get(key), newer.get(key))) continue;
+                changes.add(row("path", "/body/" + key.replace("~", "~0").replace("/", "~1"),
+                        "kind", !older.has(key) ? "ADDED" : !newer.has(key) ? "REMOVED" : "MODIFIED",
+                        "before", older.get(key), "after", newer.get(key)));
+            }
+            return row("ref", view.ref(current), "base", view.ref(old), "changes", changes, "release", view.context,
+                    "baseRelease", new Context(view.space.key(), view.channel, number(base, "sequence"), "PINNED", string(base, "taxonomyVersion")));
+        });
+    }
+
+    private Map<String, Object> readCardForDiff(View view, String id, long version, Map<String, Object> base) {
+        var wrapper = new jakarta.servlet.http.HttpServletRequestWrapper(view.request) {
+            @Override public String getParameter(String name) {
+                return "release".equals(name) ? base.get("sequence").toString() : super.getParameter(name);
+            }
+        };
+        return read.open(view.user, wrapper, pinned -> pinned.card(id, version));
+    }
+
+    private <T> Map<String, Object> page(Page<T> page) { return row("items", page.items(), "nextCursor", page.nextCursor()); }
+}

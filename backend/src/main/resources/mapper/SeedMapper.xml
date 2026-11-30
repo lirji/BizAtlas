@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="bizatlas.SeedMapper">
+  <select id="receipt" resultType="string">
+    SELECT JSON_UNQUOTE(JSON_EXTRACT(c.payload,'$.digest')) FROM collection_version c
+    JOIN workspace w ON w.id=c.workspace_id WHERE w.workspace_key='reference'
+      AND c.collection_key='seed.receipt' AND c.version_no=1
+  </select>
+  <insert id="account" useGeneratedKeys="true" keyProperty="id">
+    INSERT INTO account (login_key, person_key, password_hash)
+    VALUES (#{login_key}, #{person_key}, #{password_hash})
+  </insert>
+  <insert id="workspace" useGeneratedKeys="true" keyProperty="id">
+    INSERT INTO workspace (workspace_key, space_type, name)
+    VALUES (#{workspace_key}, #{space_type}, #{name})
+  </insert>
+  <insert id="grant">
+    INSERT INTO workspace_grant (workspace_id, account_id, role_code)
+    VALUES (#{workspace_id}, #{account_id}, #{role_code})
+  </insert>
+  <insert id="taxonomy" useGeneratedKeys="true" keyProperty="id">
+    INSERT INTO taxonomy_version (version_key)
+    VALUES (#{version_key})
+  </insert>
+  <insert id="term" useGeneratedKeys="true" keyProperty="id">
+    INSERT INTO taxonomy_term (taxonomy_id, dimension, term_code, label, definition, domain_association_id)
+    VALUES (#{taxonomy_id}, #{dimension}, #{term_code}, #{label}, #{definition}, #{domain_association_id})
+  </insert>
+  <insert id="alias">
+    INSERT INTO term_alias (term_id, normalized_alias, display_alias)
+    VALUES (#{term_id}, #{normalized_alias}, #{display_alias})
+  </insert>
+  <insert id="source" useGeneratedKeys="true" keyProperty="id">
+    INSERT INTO source_record (workspace_id, source_key, revision_no, metadata, access_state)
+    VALUES (#{workspace_id}, #{source_key}, #{revision_no}, #{metadata}, #{access_state})
+  </insert>
+  <insert id="item" useGeneratedKeys="true" keyProperty="id">
+    INSERT INTO knowledge_item (workspace_id, stable_id, type_code)
+    VALUES (#{workspace_id}, #{stable_id}, #{type_code})
+  </insert>
+  <insert id="card" useGeneratedKeys="true" keyProperty="id">
+    INSERT INTO knowledge_version (item_id, version_no, taxonomy_id, title, summary, scope_text, owner_label, author_account_id, declared_state, body, wire_classification, applicability, generation, content_sha)
+    VALUES (#{item_id}, #{version_no}, #{taxonomy_id}, #{title}, #{summary}, #{scope_text}, #{owner_label}, #{author_account_id}, #{declared_state}, #{body}, #{wire_classification}, #{applicability}, #{generation}, #{content_sha})
+  </insert>
+  <insert id="facet">
+    INSERT INTO version_facet (version_id, term_id, is_primary)
+    VALUES (#{version_id}, #{term_id}, #{is_primary})
+  </insert>
+  <insert id="claim" useGeneratedKeys="true" keyProperty="id">
+    INSERT INTO knowledge_claim (version_id, claim_key, position, kind, claim_text, declared_level)
+    VALUES (#{version_id}, #{claim_key}, #{position}, #{kind}, #{claim_text}, #{declared_level})
+  </insert>
+  <insert id="evidence">
+    INSERT INTO evidence_link (claim_id, relation_id, source_id, position, locator, stance)
+    VALUES (#{claim_id}, #{relation_id}, #{source_id}, #{position}, #{locator}, #{stance})
+  </insert>
+  <insert id="search">
+    INSERT INTO search_document (version_id, input_sha, title, search_text)
+    VALUES (#{version_id}, #{input_sha}, #{title}, #{search_text})
+  </insert>
+  <insert id="relation" useGeneratedKeys="true" keyProperty="id">
+    INSERT INTO relation_version (workspace_id, stable_id, version_no, source_vid, target_vid, source_endpoint, target_endpoint, type_code, declared_state, declared_level, reason, condition_json, is_primary, strength, inherit_paths, override_paths, from_day, until_day, assertion_sha)
+    VALUES (#{workspace_id}, #{stable_id}, #{version_no}, #{source_vid}, #{target_vid}, #{source_endpoint}, #{target_endpoint}, #{type_code}, #{declared_state}, #{declared_level}, #{reason}, #{condition_json}, #{is_primary}, #{strength}, #{inherit_paths}, #{override_paths}, #{from_day}, #{until_day}, #{assertion_sha})
+  </insert>
+  <insert id="collection" useGeneratedKeys="true" keyProperty="id">
+    INSERT INTO collection_version (workspace_id, collection_key, version_no, taxonomy_id, kind, title, payload)
+    VALUES (#{workspace_id}, #{collection_key}, #{version_no}, #{taxonomy_id}, #{kind}, #{title}, #{payload})
+  </insert>
+  <insert id="entry" useGeneratedKeys="true" keyProperty="id">
+    INSERT INTO collection_entry (collection_id, entry_key, parent_id, position, label, entry_kind, card_version_id, relation_version_id, dependency_id, member_role, condition_json, note)
+    VALUES (#{collection_id}, #{entry_key}, #{parent_id}, #{position}, #{label}, #{entry_kind}, #{card_version_id}, #{relation_version_id}, #{dependency_id}, #{member_role}, #{condition_json}, #{note})
+  </insert>
+  <insert id="manifest" useGeneratedKeys="true" keyProperty="id">
+    INSERT INTO release_manifest (workspace_id, channel, sequence_no, taxonomy_id, author_id)
+    VALUES (#{workspace_id}, #{channel}, #{sequence_no}, #{taxonomy_id}, #{author_id})
+  </insert>
+  <insert id="head">
+    INSERT INTO release_head (workspace_id, channel, manifest_id)
+    VALUES (#{workspace_id}, #{channel}, #{manifest_id})
+  </insert>
+  <insert id="releaseCard">
+    INSERT INTO release_card (manifest_id, item_id, version_id)
+    VALUES (#{manifest_id}, #{item_id}, #{version_id})
+  </insert>
+  <insert id="releaseRelation">
+    INSERT INTO release_relation (manifest_id, relation_id, assertion_sha)
+    VALUES (#{manifest_id}, #{relation_id}, #{assertion_sha})
+  </insert>
+  <insert id="releaseCollection">
+    INSERT INTO release_collection (manifest_id, collection_id)
+    VALUES (#{manifest_id}, #{collection_id})
+  </insert>
+  <insert id="decision">
+    INSERT INTO governance_record (workspace_id, target_kind, target_pk, decision, actor_id, actor_person_key, reason)
+    VALUES (#{workspace_id}, #{target_kind}, #{target_pk}, #{decision}, #{actor_id}, #{actor_person_key}, #{reason})
+  </insert>
+</mapper>

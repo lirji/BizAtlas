@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="bizatlas.AtlasMapper">
+  <select id="account" resultType="map">
+    SELECT id, status, password_hash AS passwordHash FROM account WHERE login_key=#{login}
+  </select>
+  <select id="workspaces" resultType="map">
+    SELECT w.id,w.workspace_key AS `key`,w.name AS label,
+      EXISTS(SELECT 1 FROM workspace_grant g WHERE g.account_id=a.id AND g.workspace_id=w.id
+         AND g.domain_code='*' AND g.role_code='ADMIN') AS admin
+    FROM account a JOIN workspace w ON (w.personal_account_id=a.id OR EXISTS (
+      SELECT 1 FROM workspace_grant g WHERE g.account_id=a.id AND g.workspace_id=w.id
+        AND g.domain_code='*' AND g.role_code IN ('ADMIN','READER')))
+    WHERE a.login_key=#{login} AND a.status='ACTIVE' ORDER BY w.space_type='PERSONAL' DESC,w.id
+  </select>
+  <select id="epoch" resultType="long" useCache="false">SELECT epoch FROM policy_clock WHERE id=1</select>
+  <select id="currentEpoch" resultType="long" useCache="false" flushCache="true">
+    SELECT epoch FROM policy_clock WHERE id=1 FOR SHARE
+  </select>
+  <select id="lockEpoch" resultType="long" useCache="false" flushCache="true">
+    SELECT epoch FROM policy_clock WHERE id=1 FOR UPDATE
+  </select>
+  <update id="advanceEpoch">UPDATE policy_clock SET epoch=epoch+1,updated_at=UTC_TIMESTAMP(6) WHERE id=1</update>
+  <select id="isAdministrator" resultType="boolean">
+    SELECT EXISTS(SELECT 1 FROM workspace_grant g JOIN workspace w ON w.id=g.workspace_id
+      JOIN account a ON a.id=g.account_id WHERE a.status='ACTIVE' AND a.login_key=#{actor}
+      AND w.workspace_key=#{space} AND g.role_code='ADMIN' AND g.domain_code='*')
+  </select>
+  <delete id="revokeReader">
+    DELETE g FROM workspace_grant g JOIN account a ON a.id=g.account_id JOIN workspace w ON w.id=g.workspace_id
+    WHERE w.workspace_key=#{space} AND a.login_key=#{reader} AND g.role_code='READER'
+  </delete>
+  <insert id="auditRevocation">
+    INSERT INTO audit_event(workspace_id,actor_id,action_code,target_ref)
+    SELECT w.id,a.id,'WORKSPACE_READER_REVOKED',#{reader}
+    FROM workspace w CROSS JOIN account a WHERE w.workspace_key=#{space} AND a.login_key=#{actor}
+  </insert>
+  <select id="release" resultType="map">
+    SELECT m.id,m.sequence_no AS sequence,m.taxonomy_id AS taxonomyId,t.version_key AS taxonomyVersion
+    FROM release_manifest m JOIN taxonomy_version t ON t.id=m.taxonomy_id
+    WHERE m.workspace_id=#{space} AND m.channel=#{channel}
+    <choose>
+      <when test="sequence != null">AND m.sequence_no=#{sequence}</when>
+      <otherwise>AND EXISTS (SELECT 1 FROM release_head h WHERE h.manifest_id=m.id AND h.workspace_id=#{space} AND h.channel=#{channel})</otherwise>
+    </choose>
+  </select>
+  <sql id="cardVisible">
+    k.workspace_id=#{space} AND v.state &lt;&gt; 'WITHDRAWN'
+    AND (#{channel}='EXPLORE' OR v.state='PUBLISHED')
+  </sql>
+  <select id="cards" resultType="map">
+    SELECT v.id AS vid,v.version_no AS version,k.stable_id AS id,k.type_code AS type,v.title,v.summary,
+      v.state AS lifecycle,v.declared_state AS declaredState,v.scope_text AS scope,v.body_schema AS bodySchema,
+      CAST(v.body AS CHAR) AS body, CAST(v.wire_classification AS CHAR) AS classification,
+      CAST(v.applicability AS CHAR) AS conditions, s.search_text AS searchText,
+      COALESCE(MATCH(s.title,s.search_text) AGAINST (#{query} IN NATURAL LANGUAGE MODE),0) AS score
+    FROM release_card rc JOIN knowledge_version v ON v.id=rc.version_id
+    JOIN knowledge_item k ON k.id=v.item_id LEFT JOIN search_document s ON s.version_id=v.id
+    WHERE rc.manifest_id=#{manifest} AND <include refid="cardVisible"/>
+    ORDER BY k.stable_id
+  </select>
+  <select id="edges" resultType="map">
+    SELECT r.stable_id AS id,r.version_no AS version,r.type_code AS type,r.reason,
+      r.source_vid AS sourceVid,r.target_vid AS targetVid,
+      r.declared_level AS declaredLevel,r.strength,
+      CAST(r.condition_json AS CHAR) AS conditions,CAST(r.inherit_paths AS CHAR) AS inherit,
+      CAST(r.override_paths AS CHAR) AS overrides
+    FROM release_relation rr JOIN relation_version r ON r.id=rr.relation_id
+    WHERE rr.manifest_id=#{manifest} AND r.workspace_id=#{space} AND r.state &lt;&gt; 'WITHDRAWN'
+      AND (#{channel}='EXPLORE' OR r.state='PUBLISHED')
+      AND (r.from_day IS NULL OR r.from_day&lt;=UTC_DATE()) AND (r.until_day IS NULL OR UTC_DATE()&lt;r.until_day)
+    ORDER BY r.stable_id,r.version_no
+  </select>
+  <select id="versions" resultType="map">
+    SELECT v.version_no AS version,v.state AS lifecycle,m.sequence_no AS sequence,t.version_key AS taxonomyVersion
+    FROM knowledge_item k JOIN knowledge_version v ON v.item_id=k.id
+    JOIN release_card c ON c.version_id=v.id JOIN release_manifest m ON m.id=c.manifest_id
+    JOIN taxonomy_version t ON t.id=m.taxonomy_id
+    WHERE k.workspace_id=#{space} AND k.stable_id=#{id} AND m.workspace_id=#{space} AND m.channel=#{channel}
+      AND (#{channel}='EXPLORE' OR v.state IN ('PUBLISHED','WITHDRAWN'))
+    ORDER BY v.version_no DESC,m.sequence_no DESC
+  </select>
+  <select id="facets" resultType="map">
+    SELECT f.version_id AS vid,t.dimension,t.term_code AS code,f.is_primary AS primaryDomain
+    FROM release_card c JOIN version_facet f ON f.version_id=c.version_id
+    JOIN taxonomy_term t ON t.id=f.term_id WHERE c.manifest_id=#{manifest} ORDER BY t.dimension,t.term_code
+  </select>
+  <select id="claims" resultType="map">
+    SELECT id,claim_key AS `key`,kind,claim_text AS text,declared_level AS declaredLevel
+    FROM knowledge_claim WHERE version_id=#{version} ORDER BY position
+  </select>
+  <select id="evidence" resultType="map">
+    SELECT e.claim_id AS claimId,s.source_key AS sourceKey,
+      JSON_UNQUOTE(JSON_EXTRACT(s.metadata,'$.title')) AS label,
+      JSON_UNQUOTE(JSON_EXTRACT(s.metadata,'$.url')) AS publicUrl,e.locator,e.stance
+    FROM knowledge_claim c JOIN evidence_link e ON e.claim_id=c.id
+    JOIN source_record s ON s.id=e.source_id
+    WHERE c.version_id=#{version} AND s.access_state='ALLOWED'
+      AND JSON_UNQUOTE(JSON_EXTRACT(s.metadata,'$.access'))='PUBLIC'
+    ORDER BY e.claim_id,e.position
+  </select>
+  <select id="terms" resultType="map">
+    SELECT t.id,t.dimension,t.term_code AS code,t.label,t.definition,p.term_code AS domain
+    FROM taxonomy_term t LEFT JOIN taxonomy_term p ON p.id=t.domain_association_id AND p.taxonomy_id=t.taxonomy_id AND p.dimension='domain'
+    WHERE t.taxonomy_id=#{taxonomy} ORDER BY t.dimension,t.label,t.term_code
+  </select>
+  <select id="aliases" resultType="map">
+    SELECT t.id,t.term_code AS code,a.display_alias AS label,a.normalized_alias AS alias
+    FROM taxonomy_term t JOIN term_alias a ON a.term_id=t.id
+    WHERE t.taxonomy_id=#{taxonomy} ORDER BY a.display_alias
+  </select>
+  <select id="catalog" resultType="string">
+    SELECT CAST(c.payload AS CHAR) FROM release_collection rc JOIN collection_version c ON c.id=rc.collection_id
+    WHERE rc.manifest_id=#{manifest} AND c.workspace_id=#{space} AND c.kind='CATALOG' AND c.state&lt;&gt;'WITHDRAWN'
+  </select>
+</mapper>

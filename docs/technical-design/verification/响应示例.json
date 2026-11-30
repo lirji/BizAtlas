@@ -1,7 +1,7 @@
 {
   "summary": {
     "ref": {
-      "workspace": "probe",
+      "workspace": "reference",
       "id": "ux.shop.list",
       "version": 2
     },
@@ -9,125 +9,282 @@
     "title": "店铺管理列表",
     "summary": "运营按组织和店铺范围管理店铺，并区分经营状态与资质状态。",
     "channel": "EXPLORE",
-    "evidenceStatus": "E0"
+    "lifecycle": "DRAFT",
+    "evidenceStatus": "UNASSESSED",
+    "classification": {
+      "primaryDomain": "domain.shop",
+      "facets": {
+        "domain": [
+          "domain.shop"
+        ],
+        "terminal": [
+          "terminal.ops"
+        ],
+        "topic": [
+          "ecommerce"
+        ]
+      }
+    }
   },
   "projectionVersion": 1,
   "bodySchema": 1,
   "viewStatus": "COMPLETE",
+  "scope": "多商家电商设计候选，采用前核对地区、主体、经营类目及渠道",
   "applicability": "MATCH",
+  "release": {
+    "workspace": "reference",
+    "channel": "EXPLORE",
+    "sequence": 1,
+    "selection": "PINNED",
+    "taxonomyVersion": "seed-1"
+  },
+  "representation": "RESOLVED",
   "sections": [
     {
       "key": "task",
-      "label": "task",
+      "label": "页面目标",
       "format": "TEXT",
       "text": "定位店铺并查看经营、资格、服务或治理原因",
       "provenance": {
-        "kind": "OWN",
+        "kind": "OVERRIDDEN",
         "ref": {
-          "workspace": "probe",
+          "workspace": "reference",
           "id": "ux.shop.list",
           "version": 2
         },
-        "path": "/body/task"
+        "path": "/body/task",
+        "base": {
+          "workspace": "reference",
+          "id": "ux.generic.list",
+          "version": 2
+        }
       }
     },
     {
       "key": "states",
-      "label": "states",
+      "label": "页面状态",
       "format": "TEXT",
       "text": "无结果、无访问范围、加载错误、暂停待生效、部分失败分别呈现",
       "provenance": {
-        "kind": "OWN",
+        "kind": "OVERRIDDEN",
         "ref": {
-          "workspace": "probe",
+          "workspace": "reference",
           "id": "ux.shop.list",
           "version": 2
         },
-        "path": "/body/states"
+        "path": "/body/states",
+        "base": {
+          "workspace": "reference",
+          "id": "ux.generic.list",
+          "version": 2
+        }
       }
     },
     {
       "key": "actions",
-      "label": "actions",
+      "label": "操作与反馈",
       "format": "TEXT",
       "text": "详情、申请记录、暂停预检、授权导出，复审由审核入口处理",
       "provenance": {
-        "kind": "OWN",
+        "kind": "OVERRIDDEN",
         "ref": {
-          "workspace": "probe",
+          "workspace": "reference",
           "id": "ux.shop.list",
           "version": 2
         },
-        "path": "/body/actions"
+        "path": "/body/actions",
+        "base": {
+          "workspace": "reference",
+          "id": "ux.generic.list",
+          "version": 2
+        }
       }
     },
     {
       "key": "elements",
-      "label": "elements",
+      "label": "字段与查询条件",
       "format": "TEXT",
       "text": "店铺编号、对客店名、经营主体、经营状态、资质状态、更新日期。店名模糊、编号精确。默认更新时间倒序加编号",
       "provenance": {
-        "kind": "OWN",
+        "kind": "OVERRIDDEN",
         "ref": {
-          "workspace": "probe",
+          "workspace": "reference",
           "id": "ux.shop.list",
           "version": 2
         },
-        "path": "/body/elements"
+        "path": "/body/elements",
+        "base": {
+          "workspace": "reference",
+          "id": "ux.generic.list",
+          "version": 2
+        }
       }
     },
     {
       "key": "navigation",
-      "label": "navigation",
+      "label": "菜单与导航",
       "format": "TEXT",
       "text": "商家管理 / 店铺列表，详情返回原查询",
       "provenance": {
-        "kind": "OWN",
+        "kind": "OVERRIDDEN",
         "ref": {
-          "workspace": "probe",
+          "workspace": "reference",
           "id": "ux.shop.list",
           "version": 2
         },
-        "path": "/body/navigation"
+        "path": "/body/navigation",
+        "base": {
+          "workspace": "reference",
+          "id": "ux.generic.list",
+          "version": 2
+        }
       }
     },
     {
       "key": "permissions",
-      "label": "permissions",
+      "label": "操作权限",
       "format": "TEXT",
       "text": "主体与资质附件分权，跨页动作确认范围并逐项复核",
       "provenance": {
-        "kind": "OWN",
+        "kind": "OVERRIDDEN",
         "ref": {
-          "workspace": "probe",
+          "workspace": "reference",
           "id": "ux.shop.list",
           "version": 2
         },
-        "path": "/body/permissions"
+        "path": "/body/permissions",
+        "base": {
+          "workspace": "reference",
+          "id": "ux.generic.list",
+          "version": 2
+        }
       }
     },
     {
       "key": "layout",
-      "label": "layout",
+      "label": "页面布局",
       "format": "TEXT",
       "text": "顶部筛选与当前范围，工具栏管理列、排序、导出，中部表格，下部页信息，批量结果侧栏",
       "provenance": {
         "kind": "INHERITED",
         "ref": {
-          "workspace": "probe",
+          "workspace": "reference",
           "id": "ux.generic.list",
           "version": 2
         },
-        "path": "/body/layout"
+        "path": "/body/layout",
+        "base": {
+          "workspace": "reference",
+          "id": "ux.generic.list",
+          "version": 2
+        }
       }
     }
   ],
-  "claims": [],
+  "claims": [
+    {
+      "key": "c1",
+      "text": "运营按组织和店铺范围管理店铺，并区分经营状态与资质状态。",
+      "kind": "DESIGN_ADVICE",
+      "declaredLevel": "E0",
+      "effectiveLevel": "UNASSESSED",
+      "evidence": []
+    }
+  ],
   "references": [
     {
-      "workspace": "probe",
+      "workspace": "reference",
+      "id": "fn.shop.inspect",
+      "version": 2
+    },
+    {
+      "workspace": "reference",
+      "id": "ux.shop.review",
+      "version": 2
+    },
+    {
+      "workspace": "reference",
       "id": "ux.generic.list",
       "version": 2
+    }
+  ],
+  "relations": [
+    {
+      "ref": {
+        "workspace": "reference",
+        "id": "rel.ux.shop.list.references.fn.shop.inspect",
+        "version": 1
+      },
+      "source": {
+        "workspace": "reference",
+        "id": "ux.shop.list",
+        "version": 2
+      },
+      "target": {
+        "workspace": "reference",
+        "id": "fn.shop.inspect",
+        "version": 2
+      },
+      "type": "REFERENCES",
+      "sourceTitle": "店铺管理列表",
+      "targetTitle": "查看店铺经营详情",
+      "reason": "从列表读经营详情和可见的审核或治理状态",
+      "applicability": "MATCH",
+      "declaredLevel": "E0"
+    },
+    {
+      "ref": {
+        "workspace": "reference",
+        "id": "rel.ux.shop.list.references.ux.shop.review",
+        "version": 1
+      },
+      "source": {
+        "workspace": "reference",
+        "id": "ux.shop.list",
+        "version": 2
+      },
+      "target": {
+        "workspace": "reference",
+        "id": "ux.shop.review",
+        "version": 2
+      },
+      "type": "REFERENCES",
+      "sourceTitle": "店铺管理列表",
+      "targetTitle": "店铺资质审核页",
+      "reason": "从授权店铺详情进入申请记录和审核队列",
+      "applicability": "MATCH",
+      "declaredLevel": "E0"
+    },
+    {
+      "ref": {
+        "workspace": "reference",
+        "id": "rel.ux.shop.list.variant-of.ux.generic.list",
+        "version": 1
+      },
+      "source": {
+        "workspace": "reference",
+        "id": "ux.shop.list",
+        "version": 2
+      },
+      "target": {
+        "workspace": "reference",
+        "id": "ux.generic.list",
+        "version": 2
+      },
+      "type": "VARIANT_OF",
+      "sourceTitle": "店铺管理列表",
+      "targetTitle": "通用后台列表",
+      "reason": "复用通用列表骨架，保留原授权与反馈原则并扩展店铺语义",
+      "applicability": "MATCH",
+      "conditions": {
+        "domain": [
+          "domain.shop"
+        ],
+        "terminal": [
+          "terminal.ops"
+        ]
+      },
+      "declaredLevel": "E0"
     }
   ]
 }

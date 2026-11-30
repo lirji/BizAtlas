@@ -1,0 +1,167 @@
+package bizatlas;
+
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+
+import java.io.IOException;
+import java.util.*;
+
+import static bizatlas.AtlasRead.*;
+import bizatlas.AtlasRead.View;
+import static bizatlas.SeedData.*;
+
+/** 以精确端点和发行关系集合生成可追溯的知识投影。 */
+@Component
+class KnowledgeProjection {
+    private static final Map<String, String> LABELS = Map.ofEntries(
+            Map.entry("outcome", "业务产出"), Map.entry("boundary", "能力边界"), Map.entry("level", "能力层级"),
+            Map.entry("task", "页面目标"), Map.entry("navigation", "菜单与导航"), Map.entry("layout", "页面布局"),
+            Map.entry("elements", "字段与查询条件"), Map.entry("actions", "操作与反馈"), Map.entry("states", "页面状态"),
+            Map.entry("permissions", "操作权限"), Map.entry("trigger", "触发与前提"), Map.entry("steps", "执行步骤"),
+            Map.entry("exception", "异常与补偿"), Map.entry("formula", "计算口径"), Map.entry("rule", "业务规则"),
+            Map.entry("behavior", "业务行为"), Map.entry("goal", "业务目标"), Map.entry("condition", "适用条件"),
+            Map.entry("result", "预期结果"), Map.entry("limitedBy", "约束"), Map.entry("definition", "定义"),
+            Map.entry("normal", "正常流程"), Map.entry("exceptions", "异常与补偿"), Map.entry("constraints", "约束"),
+            Map.entry("process", "业务流程"), Map.entry("purpose", "业务目标"), Map.entry("fallback", "回退策略"));
+    private final AtlasRead reader;
+    private final JsonNode orderDesign;
+
+    KnowledgeProjection(AtlasRead reader, ObjectMapper json) throws IOException {
+        this.reader = reader;
+        try (var stream = new ClassPathResource("contract/verification/订单列表结构化示例.json").getInputStream()) {
+            orderDesign = json.readTree(stream);
+        }
+    }
+
+    record Value(JsonNode data, Ref origin, Ref base, String kind) {}
+    record Body(Map<String, Value> fields, boolean partial) {}
+
+    /** 原始字段、覆盖字段和继承字段的来源独立披露，撤回基线时仅返回可读部分。 */
+    Map<String, Object> detail(View view, Map<String, Object> card) {
+        String mode = Objects.requireNonNullElse(view.request.getParameter("representation"), "RESOLVED");
+        if (!Set.of("RAW", "RESOLVED").contains(mode)) throw ApiError.invalid("知识展示方式无效");
+        boolean raw = "RAW".equals(mode);
+        var body = raw ? new Body(own(view, card), false) : resolve(view, card, new HashSet<>());
+        var sections = body.fields().entrySet().stream().map(field -> {
+            var v = field.getValue();
+            String key = field.getKey();
+            return row("key", key, "label", LABELS.getOrDefault(key, key), "format", v.data().isTextual() ? "TEXT" : "STRUCTURED",
+                    "text", v.data().isTextual() ? v.data().asText() : null, "value", v.data().isTextual() ? null : v.data(),
+                    "provenance", row("kind", v.kind(), "ref", v.origin(), "path", "/body/" + pointer(key), "base", v.base()));
+        }).toList();
+        var edges = raw ? List.<Map<String, Object>>of() : adjacent(view, card, "BOTH", Set.of(), 1);
+        var refs = new LinkedHashSet<Ref>();
+        Ref current = view.ref(card);
+        edges.forEach(e -> refs.add(current.equals(e.get("source")) ? (Ref) e.get("target") : (Ref) e.get("source")));
+        return row("summary", view.summary(card), "projectionVersion", 1, "bodySchema", card.get("bodySchema"),
+                "viewStatus", body.partial() ? "INCOMPLETE" : "COMPLETE", "scope", card.get("scope"),
+                "applicability", applicability(reader.node(card.get("conditions")), profile(view, card)),
+                "release", view.context, "representation", mode, "sections", sections, "claims", view.claims(card), "references", refs,
+                "relations", edges, "designExample", !raw && "ux.order.list".equals(card.get("id")) && number(card, "version") == 1 ? orderDesign : null);
+    }
+
+    private Map<String, Value> own(View view, Map<String, Object> card) {
+        var values = new LinkedHashMap<String, Value>();
+        var here = view.ref(card);
+        fields(reader.node(card.get("body"))).forEach(field -> values.put(field.getKey(), new Value(field.getValue(), here, null, "OWN")));
+        return values;
+    }
+
+    private Body resolve(View view, Map<String, Object> card, Set<Long> visited) {
+        long id = number(card, "vid");
+        var values = own(view, card);
+        var here = view.ref(card);
+        if (!visited.add(id) || visited.size() > 8) return new Body(values, true);
+        boolean partial = false;
+        for (var edge : view.edges()) {
+            if (!"VARIANT_OF".equals(edge.get("type")) || number(edge, "sourceVid") != id) continue;
+            String condition = applicability(reader.node(edge.get("conditions")), profile(view, card));
+            if ("NO_MATCH".equals(condition)) continue;
+            var base = view.index().get(number(edge, "targetVid"));
+            if (base == null || "UNKNOWN".equals(condition)) {
+                partial = true;
+                continue;
+            }
+            var baseBody = resolve(view, base, new HashSet<>(visited));
+            partial |= baseBody.partial();
+            for (String path : strings(reader.node(edge.get("inherit")))) {
+                String key = fieldKey(path);
+                var value = baseBody.fields().get(key);
+                if (value != null) values.putIfAbsent(key, new Value(value.data(), value.origin(), view.ref(base), "INHERITED"));
+                else partial = true;
+            }
+            for (String path : strings(reader.node(edge.get("overrides")))) {
+                String key = fieldKey(path);
+                var existing = values.get(key);
+                if (existing != null) values.put(key, new Value(existing.data(), here, view.ref(base), "OVERRIDDEN"));
+            }
+        }
+        return new Body(values, partial);
+    }
+
+    /** 关系遍历保持原方向，只展开同发行可读的双端版本。 */
+    List<Map<String, Object>> adjacent(View view, Map<String, Object> card, String direction, Set<String> types, int depth) {
+        var pending = new LinkedHashSet<Long>();
+        var visited = new HashSet<Long>();
+        var emitted = new HashSet<String>();
+        var result = new ArrayList<Map<String, Object>>();
+        pending.add(number(card, "vid"));
+        for (int step = 0; step < depth && !pending.isEmpty(); ++step) {
+            var next = new LinkedHashSet<Long>();
+            for (var edge : view.edges()) {
+                long from = number(edge, "sourceVid");
+                long to = number(edge, "targetVid");
+                boolean outgoing = pending.contains(from) && !"IN".equals(direction);
+                boolean incoming = pending.contains(to) && !"OUT".equals(direction);
+                var a = view.index().get(from);
+                var b = view.index().get(to);
+                if (a == null || b == null || (!outgoing && !incoming) || (!types.isEmpty() && !types.contains(edge.get("type")))) continue;
+                String key = edge.get("id") + "@" + edge.get("version");
+                if (!emitted.add(key)) continue;
+                var cond = reader.node(edge.get("conditions"));
+                result.add(row("ref", view.ref(edge), "source", view.ref(a), "target", view.ref(b), "type", edge.get("type"),
+                        "sourceTitle", a.get("title"), "targetTitle", b.get("title"), "reason", edge.get("reason"),
+                        "strength", edge.get("strength"), "applicability", applicability(cond, profile(view, card)),
+                        "conditions", cond.isMissingNode() ? null : cond, "declaredLevel", edge.get("declaredLevel")));
+                if (outgoing) next.add(to);
+                if (incoming) next.add(from);
+            }
+            visited.addAll(pending);
+            next.removeAll(visited);
+            pending = next;
+        }
+        return result;
+    }
+
+    private Map<String, List<String>> profile(View view, Map<String, Object> card) {
+        var profiles = new HashMap<>(view.facets(card));
+        // 同时保留主领域，避免仅凭关联领域判定业务变体成立。
+        String primary = t(reader.node(card.get("classification")), "domain");
+        if (primary != null) profiles.put("domain", List.of(primary));
+        return profiles;
+    }
+
+    private String applicability(JsonNode conditions, Map<String, List<String>> profile) {
+        boolean unknown = false;
+        for (var condition : fields(conditions)) {
+            if (condition.getValue().isTextual() && "ANY".equals(condition.getValue().asText())) continue;
+            var known = profile.get(condition.getKey());
+            if (known == null || known.isEmpty()) {
+                unknown = true;
+                continue;
+            }
+            if (Collections.disjoint(known, strings(condition.getValue()))) return "NO_MATCH";
+        }
+        return unknown ? "UNKNOWN" : "MATCH";
+    }
+
+    private String fieldKey(String path) {
+        if (!path.startsWith("/body/")) return "";
+        String key = path.substring(6);
+        return key.contains("/") ? "" : key.replace("~1", "/").replace("~0", "~");
+    }
+
+    private String pointer(String key) { return key.replace("~", "~0").replace("/", "~1"); }
+}

@@ -1,0 +1,46 @@
+server:
+  address: ${BIZATLAS_BIND:127.0.0.1}
+  port: ${BIZATLAS_PORT:18701}
+  servlet:
+    session:
+      timeout: 60m
+      cookie:
+        name: BIZATLAS_SESSION
+        http-only: true
+        same-site: lax
+        secure: ${BIZATLAS_SECURE_COOKIE:true}
+spring:
+  datasource:
+    url: ${BIZATLAS_JDBC_URL:jdbc:mysql://127.0.0.1:33307/bizatlas?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&preserveInstants=true}
+    username: ${BIZATLAS_DB_USER:bizatlas}
+    password: ${BIZATLAS_DB_PASSWORD}
+    hikari:
+      connection-init-sql: SET time_zone = '+00:00'
+  flyway:
+    locations: classpath:db/migration
+mybatis-plus:
+  mapper-locations: classpath:mapper/*.xml
+  configuration:
+    local-cache-scope: STATEMENT
+    cache-enabled: false
+management:
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: health
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    urls:
+      - name: BizAtlas
+        url: /api/v1/openapi.json
+bizatlas:
+  seed:
+    enabled: ${BIZATLAS_ENABLE_SEED:false}
+    password: ${BIZATLAS_LOCAL_PASSWORD:}
+    reader-password: ${BIZATLAS_READER_PASSWORD:}

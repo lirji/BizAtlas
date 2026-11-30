@@ -1,0 +1,213 @@
+package bizatlas;
+
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+
+import java.io.IOException;
+import java.util.*;
+import java.util.stream.Collectors;
+
+import static bizatlas.AtlasRead.*;
+import bizatlas.AtlasRead.View;
+import static bizatlas.SeedData.*;
+
+/** 构造目录和全文检索读模型。专题编排与业务能力层级分别读取。 */
+@Component
+class ExploreRead {
+    private static final List<String> TOPICS = List.of("ecommerce", "marketing", "discovery", "b-end", "c-end",
+            "membership", "commercialization", "open-platform");
+    private static final List<String> FEATURED = List.of("ux.shop.list", "ux.product.list", "ux.order.list", "ux.shop.review",
+            "cap.shop.qualification", "scn.draw.retry");
+    private static final List<String> MAP_VIEWS = List.of("atlas", "ecommerce", "marketing", "discovery", "b-end", "c-end",
+            "membership", "commercialization", "open-platform");
+    private final Map<String, List<String>> termLinks = new HashMap<>();
+
+    ExploreRead(ObjectMapper json) throws IOException {
+        try (var input = new ClassPathResource("terms.json").getInputStream()) {
+            for (JsonNode term : json.readTree(input)) termLinks.put(t(term, "code"), strings(term.path("related")));
+        }
+    }
+
+    Map<String, Object> home(View view) {
+        var cardsById = view.cards().stream().collect(Collectors.toMap(c -> string(c, "id"), c -> c));
+        return row("domains", domains(view), "featured", FEATURED.stream().map(cardsById::get)
+                        .filter(Objects::nonNull).map(view::summary).toList(),
+                "views", MAP_VIEWS, "topics", topics(view), "release", view.context);
+    }
+
+    List<Map<String, Object>> domains(View view) {
+        var topics = view.catalog().path("topics");
+        return view.terms().stream().filter(value -> "domain".equals(value.get("dimension"))).map(d -> {
+            String code = string(d, "code");
+            var ids = TOPICS.stream().filter(k -> topics.path(k).path("domains").has(code)).toList();
+            var relevant = view.cards().stream().filter(c -> code.equals(view.classification(c).get("primaryDomain"))).toList();
+            return row("code", code, "title", d.get("label"), "definition", d.get("definition"),
+                    "taxonomyVersion", view.context.taxonomyVersion(), "topicKeys", ids,
+                    "status", relevant.isEmpty() ? "PLANNED" : "CANDIDATE", "count", relevant.size());
+        }).toList();
+    }
+
+    Map<String, Object> domain(View view, String code) {
+        var domain = domains(view).stream().filter(d -> code.equals(d.get("code"))).findFirst().orElseThrow(ApiError::missing);
+        var knowledge = view.cards().stream().filter(c -> view.facets(c).getOrDefault("domain", List.of()).contains(code))
+                .map(view::summary).toList();
+        var gaps = new ArrayList<Map<String, Object>>();
+        for (var topic : fields(view.catalog().path("topics"))) {
+            var node = topic.getValue().path("domains").path(code);
+            if (!node.isMissingNode()) {
+                for (var group : node.path("groups")) {
+                    if ("PLANNED".equals(t(group, "status"))) gaps.add(row("title", t(group, "title"), "topic", topic.getKey()));
+                }
+            }
+        }
+        return row("domain", domain, "mapViews", domain.get("topicKeys"),
+                "knowledge", row("items", knowledge, "nextCursor", null), "gaps", gaps);
+    }
+
+    List<Map<String, Object>> topics(View view) {
+        var catalog = view.catalog().path("topics");
+        return TOPICS.stream().filter(catalog::has).map(code -> {
+            var topic = catalog.path(code);
+            long count = view.cards().stream().filter(c -> view.facets(c).getOrDefault("topic", List.of()).contains(code)).count();
+            return row("key", code, "title", t(topic, "title"), "definition", t(topic, "scope"), "gap", t(topic, "gap"),
+                    "domainCodes", fields(topic.path("domains")).stream().map(Map.Entry::getKey).toList(),
+                    "status", count == 0 ? "PLANNED" : "CANDIDATE", "count", count);
+        }).toList();
+    }
+
+    Map<String, Object> map(View view, String key) {
+        if (!MAP_VIEWS.contains(key)) throw ApiError.missing();
+        var nodes = new ArrayList<Map<String, Object>>();
+        var topics = view.catalog().path("topics");
+        if (key.equals("atlas")) {
+            for (var topic : topics(view)) {
+                nodes.add(row("key", topic.get("key"), "parentKey", null, "label", topic.get("title"), "nodeKind", "GROUP",
+                        "definition", topic.get("definition"), "status", topic.get("status"), "hasChildren", true,
+                        "topic", topic.get("key"), "gap", topic.get("gap")));
+            }
+        } else if (!topics.path(key).isMissingNode()) {
+            for (var item : fields(topics.path(key).path("domains"))) {
+                var domain = item.getValue();
+                String node = key + "." + item.getKey();
+                boolean hasCards = view.cards().stream().filter(view::matchesFilters)
+                        .anyMatch(c -> view.facets(c).getOrDefault("domain", List.of()).contains(item.getKey()));
+                nodes.add(row("key", node, "parentKey", null, "label", t(domain, "title"), "nodeKind", "GROUP",
+                        "definition", t(domain, "definition"), "status", hasCards ? "CANDIDATE" : "PLANNED",
+                        "level", "L0", "hasChildren", !domain.path("groups").isEmpty(), "domain", item.getKey(), "topic", key));
+                for (var group : domain.path("groups")) addNode(view, nodes, group, node, item.getKey(), key);
+            }
+        }
+        String parent = view.request.getParameter("parentKey");
+        if (parent != null && nodes.stream().noneMatch(n -> parent.equals(n.get("key")))) throw ApiError.missing();
+        var selected = parent == null ? nodes : nodes.stream().filter(n -> parent.equals(n.get("parentKey"))).toList();
+        var page = view.page(selected);
+        return row("view", key, "version", 1, "taxonomyVersion", view.context == null ? "" : view.context.taxonomyVersion(),
+                "nodes", page.items(), "release", view.context, "truncated", page.nextCursor() != null, "nextCursor", page.nextCursor());
+    }
+
+    private void addNode(View view, List<Map<String, Object>> nodes, JsonNode node, String parent, String domain, String topic) {
+        String ref = t(node, "ref");
+        var card = view.cards().stream().filter(c -> (c.get("id") + "@" + c.get("version")).equals(ref)).findFirst();
+        if (ref != null && card.isEmpty()) return; // 撤回节点的标题和子树也不披露。
+        if (card.isPresent() && !view.matchesFilters(card.get())) {
+            for (var child : node.path("children")) addNode(view, nodes, child, parent, domain, topic);
+            return;
+        }
+        String segment = ref == null ? "planned-" + HexFormat.of().formatHex(sha(t(node, "title")), 0, 6) : card.map(c -> string(c, "id")).orElseThrow();
+        String key = topic + "." + domain + "." + segment;
+        nodes.add(row("key", key, "parentKey", parent, "label", card.map(c -> c.get("title")).orElse(t(node, "title")),
+                "nodeKind", card.isPresent() ? "KNOWLEDGE" : "PLANNED", "ref", card.map(view::ref).orElse(null),
+                "status", card.isPresent() ? "CANDIDATE" : "PLANNED", "level", t(node, "level"),
+                "domain", domain, "topic", topic, "definition", t(node, "definition"), "hasChildren", !node.path("children").isEmpty()));
+        for (var child : node.path("children")) addNode(view, nodes, child, key, domain, topic);
+    }
+
+    List<Map<String, Object>> terms(View view) {
+        var terms = view.terms().stream().filter(t -> "term".equals(t.get("dimension")))
+                .filter(t -> {
+                    String domain = view.request.getParameter("domain");
+                    return domain == null || domain.equals(t.get("domain"));
+                }).map(t -> term(view, t)).toList();
+        return view.query.isEmpty() ? terms : terms.stream().filter(t -> termMatches(t, view.query)).toList();
+    }
+
+    Map<String, Object> term(View view, String code) {
+        return view.terms().stream().filter(t -> "term".equals(t.get("dimension")) && code.equals(t.get("code")))
+                .findFirst().map(t -> term(view, t)).orElseThrow(ApiError::missing);
+    }
+
+    private Map<String, Object> term(View view, Map<String, Object> term) {
+        String code = string(term, "code");
+        var alias = view.aliases().stream().filter(a -> code.equals(a.get("code"))).map(a -> a.get("label")).toList();
+        var related = view.cards().stream().filter(c -> termLinks.getOrDefault(code, List.of()).contains(c.get("id"))).map(view::ref).toList();
+        return row("code", code, "domain", Objects.requireNonNullElse(term.get("domain"), ""), "label", term.get("label"),
+                "definition", term.get("definition"), "aliases", alias, "related", related);
+    }
+
+    private boolean termMatches(Map<String, Object> item, String query) {
+        return normalize(item.get("label") + " " + item.get("aliases") + " " + item.get("code")).contains(query);
+    }
+
+    @SuppressWarnings("unchecked")
+    Map<String, Object> search(View view) {
+        String q = view.query;
+        var terms = q.isEmpty() ? List.<Map<String, Object>>of() : terms(view);
+        var boosted = new HashSet<String>();
+        for (var term : terms) ((List<Ref>) term.get("related")).forEach(ref -> boosted.add(ref.id()));
+        var scores = new HashMap<String, Double>();
+        var candidates = view.cards().stream().filter(view::matchesFilters).filter(card -> {
+            var score = rank(q, card, boosted);
+            scores.put(string(card, "id"), score);
+            return q.isEmpty() || score >= 1;
+        }).sorted(Comparator.<Map<String, Object>>comparingDouble(c -> scores.get(string(c, "id"))).reversed()
+                .thenComparing(c -> string(c, "id"))).toList();
+        var page = view.page(candidates.stream().map(view::summary).toList());
+        var facets = new ArrayList<>();
+        for (var dim : DIMENSIONS) {
+            var counts = new TreeMap<String, Integer>();
+            for (var card : candidates) {
+                var codes = switch (dim) {
+                    case "type" -> List.of(string(card, "type"));
+                    case "evidence" -> List.of("UNASSESSED");
+                    default -> view.facets(card).getOrDefault(dim, List.of());
+                };
+                for (var code : codes) counts.merge(code, 1, Integer::sum);
+            }
+            if (!counts.isEmpty()) facets.add(row("dimension", dim, "buckets", counts.entrySet().stream()
+                    .map(e -> row("code", e.getKey(), "label", label(view, e.getKey()), "count", e.getValue())).toList()));
+        }
+        return row("items", page.items(), "terms", terms, "facets", facets, "nextCursor", page.nextCursor(),
+                "total", candidates.size(), "gap", candidates.isEmpty() && terms.isEmpty() && !q.isEmpty() ?
+                        ("cps".equals(q) ? "CPS 与佣金结算尚待建设，可浏览商业化运营专题。" : "当前可读发行尚无符合该查询的知识。") : null);
+    }
+
+    private String label(View view, String code) {
+        return view.terms().stream().filter(t -> code.equals(t.get("code"))).map(t -> string(t, "label"))
+                .findFirst().orElse(FacetLabels.label(code));
+    }
+
+    private double rank(String q, Map<String, Object> card, Set<String> boosted) {
+        if (q.isEmpty()) return 0;
+        String id = string(card, "id");
+        String title = normalize(string(card, "title"));
+        String text = normalize(Objects.toString(card.get("searchText"), ""));
+        double score = boosted.contains(id) ? 34 : 0;
+        if (title.equals(q)) score += 45;
+        if (title.contains(q)) score += 20;
+        if (text.contains(q)) score += 9;
+        score += Math.min(3, ((Number) card.get("score")).doubleValue()) * 0.35;
+        if ((q.contains("抽奖") && (q.contains("超时") || q.contains("发放") || q.contains("补偿") || q.contains("权益")))
+                || q.contains("权益发放")) {
+            if (id.equals("scn.draw.retry") && q.contains("超时")) score += 42;
+            if (id.equals("scn.draw.issue") || id.equals("cap.draw.fulfil")) score += 22;
+            if (id.equals("scn.draw.result")) score += 18;
+        }
+        if (q.contains("订单") && (q.contains("b端") || q.contains("页面") || q.contains("列表"))) {
+            if (id.equals("ux.order.list")) score += 50;
+            if (id.equals("ux.generic.list")) score += 25;
+        }
+        return score;
+    }
+}

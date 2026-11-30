@@ -1,0 +1,7 @@
+[
+  {"code":"term.sku","domain":"domain.product","label":"库存保有单位","definition":"SKU 标识一个可独立管理库存的规格单位。实际编码粒度按商品和仓储系统约定。","aliases":["SKU","Stock Keeping Unit","库存量单位"],"related":["ux.product.list"]},
+  {"code":"term.ctr","domain":"domain.ads","label":"点击率","definition":"CTR 是点击数与曝光数之比。统计时应使用同一时间窗和过滤口径。","aliases":["CTR","Click-through rate"],"related":["scn.ads.measure","cap.ads.delivery"]},
+  {"code":"term.cvr","domain":"domain.ads","label":"转化率","definition":"CVR 表示指定基数中形成目标转化的比例，要明确使用点击、访客还是其他分母。","aliases":["CVR","Conversion rate"],"related":["metric.ads.attributed-conversion"]},
+  {"code":"term.merchant-admission","domain":"domain.shop","label":"店铺准入","definition":"在经营激活前收集申请并检查材料，对准入、驳回或补件形成可追溯决定。","aliases":["商家入驻","商户入驻","开店"],"related":["cap.shop.admission","cap.shop.qualification","scn.shop.initial"]},
+  {"code":"term.discovery","domain":"domain.search","label":"搜索推荐广告","definition":"专题涵盖搜索召回与排序、个性化发现和付费广告展示。三类能力分别承担不同业务责任。","aliases":["搜推广","搜索推荐","搜推广告"],"related":["cap.search.retrieval","cap.reco.discovery","cap.ads.delivery"]}
+]

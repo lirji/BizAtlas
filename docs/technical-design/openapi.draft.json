@@ -246,9 +246,10 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "maxLength": 191
             },
-            "description": "服务端校验的请求空间。缺省为个人空间"
+            "description": "服务端授权的空间。缺省选当前账号首个已授权空间。"
           },
           {
             "name": "purpose",
@@ -330,9 +331,10 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "maxLength": 191
             },
-            "description": "服务端校验的请求空间。缺省为个人空间"
+            "description": "服务端授权的空间。缺省选当前账号首个已授权空间。"
           },
           {
             "name": "purpose",
@@ -461,9 +463,12 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "enum": [
+                "card"
+              ]
             },
-            "description": "服务端认可的业务视图语境标识"
+            "description": "首期使用卡片自身的分类语境。"
           },
           {
             "name": "cursor",
@@ -544,7 +549,18 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "enum": [
+                "atlas",
+                "ecommerce",
+                "marketing",
+                "discovery",
+                "b-end",
+                "c-end",
+                "membership",
+                "commercialization",
+                "open-platform"
+              ]
             },
             "description": "view"
           },
@@ -553,9 +569,10 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "maxLength": 191
             },
-            "description": "服务端校验的请求空间。缺省为个人空间"
+            "description": "服务端授权的空间。缺省选当前账号首个已授权空间。"
           },
           {
             "name": "purpose",
@@ -683,9 +700,12 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "enum": [
+                "card"
+              ]
             },
-            "description": "服务端认可的业务视图语境标识"
+            "description": "首期使用卡片自身的分类语境。"
           },
           {
             "name": "cursor",
@@ -763,9 +783,10 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "maxLength": 191
             },
-            "description": "服务端校验的请求空间。缺省为个人空间"
+            "description": "服务端授权的空间。缺省选当前账号首个已授权空间。"
           },
           {
             "name": "purpose",
@@ -865,9 +886,10 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "maxLength": 191
             },
-            "description": "服务端校验的请求空间。缺省为个人空间"
+            "description": "服务端授权的空间。缺省选当前账号首个已授权空间。"
           },
           {
             "name": "purpose",
@@ -940,9 +962,10 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "maxLength": 191
             },
-            "description": "服务端校验的请求空间。缺省为个人空间"
+            "description": "服务端授权的空间。缺省选当前账号首个已授权空间。"
           },
           {
             "name": "purpose",
@@ -1061,9 +1084,10 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "maxLength": 191
             },
-            "description": "服务端校验的请求空间。缺省为个人空间"
+            "description": "服务端授权的空间。缺省选当前账号首个已授权空间。"
           },
           {
             "name": "purpose",
@@ -1148,9 +1172,10 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "maxLength": 191
             },
-            "description": "服务端校验的请求空间。缺省为个人空间"
+            "description": "服务端授权的空间。缺省选当前账号首个已授权空间。"
           },
           {
             "name": "purpose",
@@ -1173,9 +1198,12 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "enum": [
+                "card"
+              ]
             },
-            "description": "profile"
+            "description": "首期使用卡片自身的分类语境。"
           }
         ]
       }
@@ -1246,7 +1274,8 @@
             "required": true,
             "schema": {
               "type": "integer",
-              "minimum": 1
+              "minimum": 1,
+              "maximum": 4294967295
             },
             "description": "精确版本"
           },
@@ -1255,9 +1284,10 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "maxLength": 191
             },
-            "description": "服务端校验的请求空间。缺省为个人空间"
+            "description": "服务端授权的空间。缺省选当前账号首个已授权空间。"
           },
           {
             "name": "purpose",
@@ -1280,9 +1310,37 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "enum": [
+                "card"
+              ]
             },
-            "description": "profile"
+            "description": "首期使用卡片自身的分类语境。"
+          },
+          {
+            "name": "release",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4294967295
+            },
+            "description": "同空间同频道发行序号。未传使用当前指针，精确版本不在清单即返回 404。"
+          },
+          {
+            "name": "representation",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "RAW",
+                "RESOLVED"
+              ],
+              "default": "RESOLVED"
+            },
+            "description": "原始字段视图不展开关系与继承。"
           }
         ]
       }
@@ -1351,9 +1409,10 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "maxLength": 191
             },
-            "description": "服务端校验的请求空间。缺省为个人空间"
+            "description": "服务端授权的空间。缺省选当前账号首个已授权空间。"
           },
           {
             "name": "purpose",
@@ -1463,7 +1522,8 @@
             "required": true,
             "schema": {
               "type": "integer",
-              "minimum": 1
+              "minimum": 1,
+              "maximum": 4294967295
             },
             "description": "精确版本"
           },
@@ -1472,9 +1532,10 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "maxLength": 191
             },
-            "description": "服务端校验的请求空间。缺省为个人空间"
+            "description": "服务端授权的空间。缺省选当前账号首个已授权空间。"
           },
           {
             "name": "purpose",
@@ -1497,9 +1558,12 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "enum": [
+                "card"
+              ]
             },
-            "description": "profile"
+            "description": "首期使用卡片自身的分类语境。"
           },
           {
             "name": "direction",
@@ -1559,6 +1623,17 @@
               "default": 20
             },
             "description": "分页大小"
+          },
+          {
+            "name": "release",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4294967295
+            },
+            "description": "同空间同频道发行序号。未传使用当前指针，精确版本不在清单即返回 404。"
           }
         ]
       }
@@ -1625,7 +1700,8 @@
             "required": true,
             "schema": {
               "type": "integer",
-              "minimum": 1
+              "minimum": 1,
+              "maximum": 4294967295
             },
             "description": "精确版本"
           },
@@ -1634,9 +1710,10 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "maxLength": 191
             },
-            "description": "服务端校验的请求空间。缺省为个人空间"
+            "description": "服务端授权的空间。缺省选当前账号首个已授权空间。"
           },
           {
             "name": "purpose",
@@ -1660,9 +1737,32 @@
             "required": true,
             "schema": {
               "type": "integer",
-              "minimum": 1
+              "minimum": 1,
+              "maximum": 4294967295
             },
             "description": "baseVersion"
+          },
+          {
+            "name": "release",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4294967295
+            },
+            "description": "同空间同频道发行序号。未传使用当前指针，精确版本不在清单即返回 404。"
+          },
+          {
+            "name": "baseRelease",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4294967295
+            },
+            "description": "同空间同频道的基准发行序号。仅比较卡片原始字段。"
           }
         ]
       }
@@ -6681,6 +6781,9 @@
           },
           "retryable": {
             "type": "boolean"
+          },
+          "message": {
+            "type": "string"
           }
         },
         "required": [
@@ -6717,7 +6820,8 @@
           "password": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 200
+            "maxLength": 72,
+            "description": "UTF-8 编码最多 72 字节"
           }
         },
         "required": [
@@ -6754,26 +6858,34 @@
             "items": {
               "type": "string"
             }
+          },
+          "username": {
+            "type": "string"
           }
         },
         "required": [
           "activeWorkspace",
           "workspaces",
-          "permissions"
+          "permissions",
+          "username"
         ]
       },
       "Ref": {
         "type": "object",
         "properties": {
           "workspace": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 191
           },
           "id": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 191,
+            "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$"
           },
           "version": {
             "type": "integer",
-            "minimum": 1
+            "minimum": 1,
+            "maximum": 4294967295
           }
         },
         "required": [
@@ -6813,6 +6925,27 @@
               "E2",
               "DISPUTED"
             ]
+          },
+          "lifecycle": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "IN_REVIEW",
+              "PUBLISHED",
+              "DEPRECATED",
+              "WITHDRAWN"
+            ]
+          },
+          "classification": {
+            "$ref": "#/components/schemas/Classification"
+          },
+          "capabilityLevel": {
+            "type": "string",
+            "enum": [
+              "L1",
+              "L2",
+              "L3"
+            ]
           }
         },
         "required": [
@@ -6821,7 +6954,9 @@
           "title",
           "summary",
           "channel",
-          "evidenceStatus"
+          "evidenceStatus",
+          "lifecycle",
+          "classification"
         ]
       },
       "Section": {
@@ -6842,9 +6977,19 @@
             ]
           },
           "text": {
-            "type": "string"
+            "type": "string",
+            "description": "TEXT 或 MARKDOWN 章节的作者或继承正文"
           },
-          "value": {},
+          "value": {
+            "description": "结构化章节保留正文原 JSON 类型。页面样例使用 Detail.designExample 明确类型。",
+            "type": [
+              "object",
+              "array",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
           "provenance": {
             "type": "object",
             "properties": {
@@ -6951,6 +7096,9 @@
                       },
                       "publicUrl": {
                         "type": "string"
+                      },
+                      "stance": {
+                        "type": "string"
                       }
                     },
                     "required": [
@@ -6976,6 +7124,28 @@
             "items": {
               "$ref": "#/components/schemas/Ref"
             }
+          },
+          "scope": {
+            "type": "string"
+          },
+          "release": {
+            "$ref": "#/components/schemas/ReleaseContext"
+          },
+          "representation": {
+            "type": "string",
+            "enum": [
+              "RAW",
+              "RESOLVED"
+            ]
+          },
+          "relations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Edge"
+            }
+          },
+          "designExample": {
+            "$ref": "#/components/schemas/StructuredDesignExample"
           }
         },
         "required": [
@@ -6986,7 +7156,11 @@
           "applicability",
           "sections",
           "claims",
-          "references"
+          "references",
+          "scope",
+          "release",
+          "representation",
+          "relations"
         ]
       },
       "Edge": {
@@ -7018,6 +7192,37 @@
               "HARD",
               "SOFT"
             ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "sourceTitle": {
+            "type": "string"
+          },
+          "targetTitle": {
+            "type": "string"
+          },
+          "declaredLevel": {
+            "type": "string"
+          },
+          "conditions": {
+            "type": "object",
+            "additionalProperties": {
+              "oneOf": [
+                {
+                  "const": "ANY"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": [
+                      "string",
+                      "boolean"
+                    ]
+                  }
+                }
+              ]
+            }
           }
         },
         "required": [
@@ -7025,7 +7230,11 @@
           "source",
           "target",
           "type",
-          "applicability"
+          "applicability",
+          "reason",
+          "sourceTitle",
+          "targetTitle",
+          "declaredLevel"
         ]
       },
       "Neighbors": {
@@ -7045,12 +7254,16 @@
           },
           "truncated": {
             "type": "boolean"
+          },
+          "release": {
+            "$ref": "#/components/schemas/ReleaseContext"
           }
         },
         "required": [
           "items",
           "nextCursor",
-          "truncated"
+          "truncated",
+          "release"
         ]
       },
       "Domain": {
@@ -7067,13 +7280,33 @@
           },
           "taxonomyVersion": {
             "type": "string"
+          },
+          "topicKeys": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "CANDIDATE",
+              "PLANNED"
+            ]
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
           }
         },
         "required": [
           "code",
           "title",
           "definition",
-          "taxonomyVersion"
+          "taxonomyVersion",
+          "topicKeys",
+          "status",
+          "count"
         ]
       },
       "Term": {
@@ -7138,13 +7371,46 @@
           },
           "ref": {
             "$ref": "#/components/schemas/Ref"
+          },
+          "definition": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "CANDIDATE",
+              "PLANNED"
+            ]
+          },
+          "hasChildren": {
+            "type": "boolean"
+          },
+          "topic": {
+            "type": "string"
+          },
+          "domain": {
+            "type": "string"
+          },
+          "gap": {
+            "type": "string"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "L0",
+              "L1",
+              "L2",
+              "L3"
+            ]
           }
         },
         "required": [
           "key",
           "parentKey",
           "label",
-          "nodeKind"
+          "nodeKind",
+          "status",
+          "hasChildren"
         ]
       },
       "Map": {
@@ -7174,6 +7440,9 @@
               "string",
               "null"
             ]
+          },
+          "release": {
+            "$ref": "#/components/schemas/ReleaseContext"
           }
         },
         "required": [
@@ -7205,12 +7474,22 @@
             "items": {
               "type": "string"
             }
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Topic"
+            }
+          },
+          "release": {
+            "$ref": "#/components/schemas/ReleaseContext"
           }
         },
         "required": [
           "domains",
           "featured",
-          "views"
+          "views",
+          "topics"
         ]
       },
       "Search": {
@@ -7253,6 +7532,9 @@
                       "count": {
                         "type": "integer",
                         "minimum": 0
+                      },
+                      "label": {
+                        "type": "string"
                       }
                     },
                     "required": [
@@ -7267,13 +7549,21 @@
                 "buckets"
               ]
             }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "gap": {
+            "type": "string"
           }
         },
         "required": [
           "items",
           "terms",
           "nextCursor",
-          "facets"
+          "facets",
+          "total"
         ]
       },
       "VersionEntry": {
@@ -7294,12 +7584,16 @@
             "items": {
               "type": "string"
             }
+          },
+          "release": {
+            "$ref": "#/components/schemas/ReleaseContext"
           }
         },
         "required": [
           "ref",
           "state",
-          "channels"
+          "channels",
+          "release"
         ]
       },
       "Command": {
@@ -7536,7 +7830,9 @@
         "required": [
           "ref",
           "base",
-          "changes"
+          "changes",
+          "release",
+          "baseRelease"
         ],
         "properties": {
           "ref": {
@@ -7569,6 +7865,12 @@
                 "after": {}
               }
             }
+          },
+          "release": {
+            "$ref": "#/components/schemas/ReleaseContext"
+          },
+          "baseRelease": {
+            "$ref": "#/components/schemas/ReleaseContext"
           }
         }
       },
@@ -7577,7 +7879,8 @@
         "required": [
           "domain",
           "mapViews",
-          "knowledge"
+          "knowledge",
+          "gaps"
         ],
         "properties": {
           "domain": {
@@ -7591,6 +7894,24 @@
           },
           "knowledge": {
             "$ref": "#/components/schemas/KnowledgeList"
+          },
+          "gaps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string"
+                },
+                "topic": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "title",
+                "topic"
+              ]
+            }
           }
         }
       },
@@ -7734,6 +8055,478 @@
             ]
           }
         ]
+      },
+      "ReleaseContext": {
+        "type": "object",
+        "properties": {
+          "workspace": {
+            "type": "string"
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "EXPLORE",
+              "FORMAL"
+            ]
+          },
+          "sequence": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4294967295
+          },
+          "selection": {
+            "type": "string",
+            "enum": [
+              "CURRENT",
+              "PINNED"
+            ]
+          },
+          "taxonomyVersion": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "workspace",
+          "channel",
+          "sequence",
+          "selection",
+          "taxonomyVersion"
+        ]
+      },
+      "Classification": {
+        "type": "object",
+        "properties": {
+          "primaryDomain": {
+            "type": "string"
+          },
+          "facets": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "required": [
+          "primaryDomain",
+          "facets"
+        ]
+      },
+      "Topic": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "definition": {
+            "type": "string"
+          },
+          "gap": {
+            "type": "string"
+          },
+          "domainCodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "CANDIDATE",
+              "PLANNED"
+            ]
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "definition",
+          "gap",
+          "domainCodes",
+          "status",
+          "count"
+        ]
+      },
+      "StructuredDesignExample": {
+        "type": "object",
+        "properties": {
+          "regions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "purpose": {
+                  "type": "string"
+                },
+                "children": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "key",
+                "label",
+                "purpose"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "fieldType": {
+                  "type": "string",
+                  "enum": [
+                    "TEXT",
+                    "ENUM",
+                    "DATE_TIME",
+                    "NUMBER",
+                    "BOOLEAN",
+                    "REFERENCE"
+                  ]
+                },
+                "description": {
+                  "type": "string"
+                },
+                "format": {
+                  "type": "string"
+                },
+                "permission": {
+                  "type": "string"
+                },
+                "emptyText": {
+                  "type": "string"
+                },
+                "sortable": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "key",
+                "label",
+                "fieldType"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "filters": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "componentType": {
+                  "type": "string",
+                  "enum": [
+                    "INPUT",
+                    "MULTI_SELECT",
+                    "DATE_RANGE",
+                    "SELECT"
+                  ]
+                },
+                "matchType": {
+                  "type": "string",
+                  "enum": [
+                    "EXACT",
+                    "CONTAINS",
+                    "IN",
+                    "RANGE"
+                  ]
+                },
+                "bindsTo": {
+                  "type": "string"
+                },
+                "default": {}
+              },
+              "required": [
+                "key",
+                "label",
+                "componentType",
+                "matchType",
+                "bindsTo"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "position": {
+                  "type": "string",
+                  "enum": [
+                    "ROW",
+                    "HEADER",
+                    "BULK",
+                    "FOOTER"
+                  ]
+                },
+                "permission": {
+                  "type": "string"
+                },
+                "precondition": {
+                  "type": "string"
+                },
+                "onSuccess": {
+                  "type": "string"
+                },
+                "functionRef": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9.-]+@[1-9][0-9]*$"
+                }
+              },
+              "required": [
+                "key",
+                "label",
+                "position"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "bulk": {
+            "type": "object",
+            "properties": {
+              "selection": {
+                "type": "string",
+                "enum": [
+                  "PAGE",
+                  "FILTERED",
+                  "DISABLED"
+                ]
+              },
+              "failureMode": {
+                "type": "string",
+                "enum": [
+                  "PARTIAL",
+                  "ALL_OR_NONE"
+                ]
+              },
+              "confirmScope": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "selection",
+              "failureMode",
+              "confirmScope"
+            ],
+            "additionalProperties": false
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "CURSOR",
+                  "OFFSET",
+                  "NONE"
+                ]
+              },
+              "pageSize": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "mode"
+            ],
+            "additionalProperties": false
+          },
+          "sort": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string"
+                },
+                "order": {
+                  "type": "string",
+                  "enum": [
+                    "ASC",
+                    "DESC"
+                  ]
+                },
+                "tieBreaker": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "field",
+                "order"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "form": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "required": {
+                  "type": "boolean"
+                },
+                "fieldType": {
+                  "type": "string"
+                },
+                "constraints": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "key",
+                "label",
+                "fieldType"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "metrics": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "metricRef": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9.-]+@[1-9][0-9]*$"
+                },
+                "chart": {
+                  "type": "string",
+                  "enum": [
+                    "VALUE",
+                    "TREND",
+                    "BAR",
+                    "TABLE"
+                  ]
+                }
+              },
+              "required": [
+                "key",
+                "label",
+                "metricRef"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "states": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "recovery": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "key",
+                "label",
+                "message"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "ref": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9.-]+@[1-9][0-9]*$"
+                },
+                "note": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "ref"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "references": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9.-]+@[1-9][0-9]*$"
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false,
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "title": "UX_PATTERN 结构化正文内部增强草案",
+        "minProperties": 1
       }
     }
   }
