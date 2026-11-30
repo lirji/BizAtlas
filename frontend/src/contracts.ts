@@ -110,6 +110,7 @@ export interface ModuleSummary {
   availability?: "READABLE" | "PLANNED" | "NO_READABLE_REFERENCE";
 }
 export interface ModuleOverview extends ModuleSummary {
+  guides?: ModuleGuide[];
   definition?: string;
   objects: string[];
   lifecycle: string[];
@@ -148,9 +149,38 @@ export interface FlowPresentation {
   kind: "FORWARD" | "REVERSE" | "LIFECYCLE" | "CROSS_SYSTEM";
   separator: "ARROW" | "SEMICOLON";
   primary?: boolean;
-  steps: { label: string; lane: string; related?: string[] }[];
+  steps: { label: string; lane: string; related?: string[]; guide?: FlowStepGuide }[];
   branches: { clause: number; step: number }[];
   transitions?: { from: string; to: string; evidence: string }[];
+}
+export interface LearningLink {
+  ref: string;
+  title: string;
+  purpose: string;
+}
+export interface FlowStepGuide {
+  step: string;
+  why: string;
+  responsibility: string;
+  inputs: string;
+  operation: string;
+  rule: string;
+  output: string;
+  recovery: string;
+  example: string;
+  links: LearningLink[];
+}
+export interface ModuleGuide {
+  key: string;
+  title: string;
+  chapters: {
+    key: string;
+    title: string;
+    audience: "business" | "product" | "engineering";
+    paragraphs: string[];
+    example?: string;
+    links: LearningLink[];
+  }[];
 }
 export interface Section {
   key: string;

@@ -272,6 +272,8 @@ def verify_design(plan, cards):
                 modules[key] = module
     if "design" not in plan:
         return
+    if teaching_path := plan["design"].get("teaching"):
+        verify_teaching(read(DATA / teaching_path), cards, modules)
     if reading_path := plan["design"].get("reading"):
         contract = read(ROOT / "docs/technical-design/openapi.draft.json")
         check = Draft202012Validator(contract["components"]["schemas"]["KnowledgeReading"])
@@ -304,6 +306,53 @@ def verify_design(plan, cards):
             paths.add(path)
             target = entry["ref"]
             require(target in parent["refs"] and cards[target]["type"] == "UX_PATTERN", f"{key}: menu page outside module")
+
+
+def verify_teaching(teaching, cards, modules):
+    require(set(teaching) <= {"flows", "modules", "retained", "presentations"}, "Unknown teaching entry")
+    schemas = read(ROOT / "docs/technical-design/openapi.draft.json")["components"]
+    presentations = read(DATA / "product-design/map-presentations.json")["flows"]
+
+    def links(record, context):
+        entries = record["links"]
+        references = [entry["ref"] for entry in entries]
+        require(len(references) == len(set(references)), f"{context}: repeated learning reference")
+        for entry in entries:
+            require(set(entry) == {"ref", "purpose"} and entry["ref"] in cards,
+                    f"{context}: unknown learning reference")
+        return {**record, "links": [{**entry, "title": cards[entry["ref"]]["title"]} for entry in entries]}
+
+    def check(name, record):
+        Draft202012Validator({"components": schemas, "$ref": f"#/components/schemas/{name}"}).validate(record)
+
+    enriched_presentations = teaching.get("presentations", {})
+    for exact, item in enriched_presentations.items():
+        require(exact in cards and cards[exact]["type"] == "FLOW", f"{exact}: missing presentation source")
+        check("FlowPresentation", item)
+        require(not any("related" in step or "guide" in step for step in item["steps"]) and "transitions" not in item,
+                f"{exact}: keep approved references in notes and state transitions in the checked presentation index")
+        body = cards[exact]["body"]
+        separator = "→" if item["separator"] == "ARROW" else "；"
+        parts = [part.strip() for part in body["steps"].split(separator) if part.strip()]
+        require(len(parts) == len(item["steps"]), f"{exact}: presentation must match text order and length")
+        require(not item["branches"], f"{exact}: keep approved branches in the checked presentation index")
+    for exact, notes in teaching.get("flows", {}).items():
+        require(exact in cards and cards[exact]["type"] == "FLOW", f"{exact}: missing active flow")
+        labels = [step["label"] for step in (enriched_presentations.get(exact) or presentations[exact])["steps"]]
+        require([note["step"] for note in notes] == labels, f"{exact}: notes must match the exact ordered steps")
+        for note in notes:
+            check("FlowStepGuide", links(note, exact))
+    for module, guides in teaching.get("modules", {}).items():
+        require(module in modules, f"{module}: unknown guide module")
+        require(len({guide["key"] for guide in guides}) == len(guides), f"{module}: duplicate topic guide")
+        for guide in guides:
+            chapters = guide["chapters"]
+            require(len({chapter["key"] for chapter in chapters}) == len(chapters), f"{module}: duplicate chapter")
+            anchors = {entry["ref"] for chapter in chapters for entry in chapter["links"]}
+            require(anchors.intersection(modules[module]["refs"]), f"{module}: missing module anchor")
+            check("ModuleGuide", {**guide, "chapters": [links(chapter, module) for chapter in chapters]})
+    for exact, reason in teaching.get("retained", {}).items():
+        require(exact in cards and isinstance(reason, str) and bool(reason.strip()), f"{exact}: invalid review record")
 
 
 def verify_map_presentations(cards, edges, plans):

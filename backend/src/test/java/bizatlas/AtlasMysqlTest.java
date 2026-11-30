@@ -58,6 +58,7 @@ class AtlasMysqlTest {
         int latest = db.queryForObject("SELECT MAX(sequence_no) FROM release_manifest", Integer.class);
         assertEquals(latest, get(reader, "/home").path("release").path("sequence").asInt());
         verifySystemPackAuthorization(owner, reader, latest);
+        if (latest >= 12) verifyGuideWithdrawal(reader);
         var center = get(reader, "/maps/ecommerce?module=module.ecommerce.order&release=2").path("module");
         assertEquals(13L, center.path("knowledge").valueStream().filter(c ->
                 "SCENARIO".equals(c.path("type").asText()) && c.path("ref").path("id").asText().startsWith("scn.order.")).count());
@@ -159,6 +160,29 @@ class AtlasMysqlTest {
     }
 
     private HttpClient client() { return HttpClient.newBuilder().cookieHandler(new CookieManager(null, CookiePolicy.ACCEPT_ALL)).build(); }
+
+    private void verifyGuideWithdrawal(HttpClient reader) throws Exception {
+        String flow = "/knowledge/flow.marketing.campaign-lifecycle/versions/1?release=12";
+        String module = "/maps/marketing?module=module.marketing.campaign-center&release=12";
+        var initial = get(reader, flow).path("flowView").path("steps");
+        assertTrue(initial.get(0).has("guide"));
+        policy.change(() -> db.update("""
+                UPDATE knowledge_version v JOIN knowledge_item k ON k.id=v.item_id
+                SET v.state='WITHDRAWN' WHERE k.stable_id='fn.campaign.publish-revision'
+                """));
+        try {
+            var revised = get(reader, flow).path("flowView").path("steps");
+            assertFalse(revised.get(0).has("guide"));
+            assertTrue(revised.get(1).has("guide"));
+            var guide = get(reader, module).path("module").path("guides").get(0);
+            assertFalse(guide.path("chapters").valueStream().anyMatch(c -> "controls".equals(c.path("key").asText())));
+        } finally {
+            policy.change(() -> db.update("""
+                    UPDATE knowledge_version v JOIN knowledge_item k ON k.id=v.item_id
+                    SET v.state='DRAFT' WHERE k.stable_id='fn.campaign.publish-revision'
+                    """));
+        }
+    }
 
     private void verifySystemPackAuthorization(HttpClient owner, HttpClient reader, int latest) throws Exception {
         String path = "/maps/discovery/system-pack?module=module.discovery.campaign&purpose=RESEARCH&workspace=reference&release=" + latest;

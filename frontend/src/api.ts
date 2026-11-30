@@ -75,7 +75,7 @@ export function useRead<T>(path: string, enabled = true) {
   });
 }
 
-export const refLink = (ref: Ref, release?: number) =>
+export const refLink = (ref: Pick<Ref, "id" | "version">, release?: number) =>
   "/knowledge/" +
   encodeURIComponent(ref.id) +
   "/" +

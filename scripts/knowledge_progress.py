@@ -21,6 +21,8 @@ def render():
     menus = read(DATA / design["menus"]) if design.get("menus") else []
     structured = read(DATA / design["structured"]) if design.get("structured") else {}
     reading = read(DATA / design["reading"]) if design.get("reading") else {}
+    teaching = read(DATA / design["teaching"]) if design.get("teaching") else {}
+    retained = len(set(teaching.get("retained", {})) - reading.keys())
     pack_versions = plans[-1]["packages"]
     pack_ids = {read(DATA / "packages" / name)["id"] for name in pack_versions}
     catalog = read(DATA / plans[-1]["catalog"])
@@ -44,7 +46,8 @@ def render():
         f"长期规模参考为 {sum(TARGETS.values()):,} 个独立知识单元。",
         f"申报 E1 的陈述 {claimed_e1} 条。含 E2 陈述的卡片 {claimed_e2} 张。菜单模板 {len(menus)} 份，"
         f"可登记的结构化样例 {len(structured)} 份。{module_count} 个模块中，"
-        f"{known_count} 个有精确卡片引用，{module_count - known_count} 个待建设。当前发行收录 {len(reading)} 项阅读解读。"
+        f"{known_count} 个有精确卡片引用，{module_count - known_count} 个待建设。当前发行收录 {len(reading)} 项阅读解读，"
+        f"{retained} 项复核后保留原稿。"
         "业务覆盖率另用固定参考清单核算。",
         "",
         "| 专题 | 最新发行新增 | 累计候选 | 长期参考 | 有精确卡片引用的模块 | 待建设模块 |",

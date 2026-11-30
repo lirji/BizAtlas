@@ -7,6 +7,7 @@ import { MenuReference } from "./menu-reference";
 import { CapabilityExplorer, FlowExplorer, ModuleCatalog } from "./map-workspaces";
 import type { SetMapContext } from "./map-workspaces";
 import { SystemPackExport } from "./system-pack";
+import { ModuleHandbook } from "./guided-reading";
 
 const MAP_MODES = [
   ["panorama", "全景地图", "atlas"],
@@ -92,7 +93,7 @@ export function MapPage() {
                     <>
                       {(mode === "systems" || mode === "panorama") && (result.module ? (
                         <ModuleArticle module={result.module} release={result.release?.sequence} topic={topic}
-                          back={() => location.state?.fromMap ? navigate(-1) : change({ module: null })} />
+                          back={() => location.state?.fromMap ? navigate(-1) : change({ module: null, guide: null })} />
                       ) : <ModuleCatalog data={result} params={params} change={change} topic={topic} selected={params.get("preview")} />)}
                       {mode === "tree" && <CapabilityExplorer key={topic + result.release?.sequence} data={result} params={params} change={change} topic={topic} />}
                       {mode === "flow" && <FlowExplorer key={topic + result.release?.sequence} data={result} params={params} change={change} />}
@@ -156,7 +157,7 @@ function ModuleArticle({
         {module.depth && <span className="depth-mark">{module.depth} · 限定范围走查</span>}
         {!module.count && module.availability === "PLANNED" && <Status value={module.status} />}
       </header>
-      {suggested.length > 0 && (
+      {module.guides?.length ? <ModuleHandbook guides={module.guides} release={release} /> : suggested.length > 0 && (
         <nav className="module-reading-path" aria-label="系统阅读路径">
           {suggested.map(({ label, card }) => (
             <Link key={label} to={refLink(card.ref, release)}>

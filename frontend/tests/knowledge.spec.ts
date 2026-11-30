@@ -446,3 +446,40 @@ test("开放平台授权和回调可从角色菜单进入精确页面设计", as
   await expect(page.getByRole("heading", { name: "订阅交付与对账日志页", exact: true })).toBeVisible();
   await expect(page.locator("#preview")).toHaveCount(0);
 });
+
+test("营销运营可逐步说明活动审批、发放异常和成本复盘", async ({ page }) => {
+  await authenticate(page, "/map/marketing?view=flow&release=12");
+  const panel = page.getByRole("region", { name: "当前步骤详情" });
+  await expect(panel.getByRole("heading", { name: "活动版本审批" })).toBeVisible();
+  await expect(panel).toContainText("初始预算 800 元");
+  await expect(panel).toContainText("重新核验审批");
+  await expect(panel.getByRole("button", { name: "上一步" })).toBeDisabled();
+  await panel.getByRole("button", { name: "下一步" }).click();
+  await expect(panel).toContainText("最后一份只能归一个成功意图");
+  await page.getByRole("button", { name: /资格确认.*用户与风控/ }).click();
+  await expect(panel).toContainText("分群快照");
+  await page.getByRole("button", { name: /权益履约.*权益中心/ }).click();
+  await expect(panel).toContainText("按原意图查到券实例");
+  await panel.getByRole("button", { name: "下一步" }).click();
+  await expect(panel).toContainText("核销率 70%");
+  await expect(panel.getByRole("button", { name: "下一步" })).toBeDisabled();
+  await page.getByText("横向流程", { exact: true }).click();
+  await expect(page.locator(".flow-graph-panel.is-horizontal")).toBeVisible();
+  await page.goto("/map/marketing?view=flow&release=11");
+  await expect(panel.getByRole("heading", { name: "活动版本审批" })).toBeVisible();
+  await expect(panel.getByText("模拟案例", { exact: true })).toHaveCount(0);
+});
+
+test("优惠券手册支持产品配置与研发验收的独立阅读路径", async ({ page }) => {
+  await authenticate(page, "/map/marketing?module=module.marketing.coupon&release=12");
+  const guide = page.getByRole("region", { name: "业务手册" });
+  await expect(guide).toContainText("优惠券系统业务手册");
+  await guide.getByText("做产品", { exact: true }).click();
+  await expect(guide).toContainText("刚好达标");
+  await expect(guide.getByRole("heading", { name: "锁定、退款和可追溯设计" })).toHaveCount(0);
+  await guide.getByRole("button", { name: "从满减试算到退款回补" }).click();
+  await expect(page).toHaveURL(/guide=coupon-practice/);
+  await guide.getByText("建系统", { exact: true }).click();
+  await expect(guide).toContainText("没有生成第二张可用券");
+  await expect(guide.getByRole("link", { name: "按订单恢复优惠券可用状态" })).toHaveAttribute("href", /fn\.coupon\.restore\/1\?release=12$/);
+});

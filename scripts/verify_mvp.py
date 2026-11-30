@@ -205,6 +205,8 @@ def verify_http():
         verify_reading(client, latest)
     if latest >= 11:
         verify_partner_reading(client, latest)
+    if latest >= 12:
+        verify_teaching_views(client)
     for query, prefix in ranked.items():
         result = client.get("/search", "/search?" + urllib.parse.urlencode({"q": query}))
         ids = [i["ref"]["id"] for i in result["items"][:4]]
@@ -245,6 +247,26 @@ def verify_exploration_views(client, latest):
         second = client.get("/maps/{view}", first_url + "&cursor=" + urllib.parse.quote(first["nextCursor"], safe=""))
         assert {n["key"] for n in first["nodes"]}.isdisjoint(n["key"] for n in second["nodes"])
     print("PASS exploration views: visible counts, depth, scoped flow presentations and stable capability pagination")
+
+
+def verify_teaching_views(client):
+    flow = "/knowledge/flow.marketing.campaign-lifecycle/versions/1"
+    contract = "/knowledge/{id}/versions/{version}"
+    current = client.get(contract, flow + "?release=12")
+    historical = client.get(contract, flow + "?release=11")
+    steps = current["flowView"]["steps"]
+    assert len(steps) == 8 and all(step["guide"]["why"] and step["guide"]["links"] for step in steps)
+    assert "重新核验审批" in steps[0]["guide"]["rule"] and "原意图" in steps[6]["guide"]["operation"]
+    assert "70%" in steps[7]["guide"]["example"]
+    assert all("guide" not in step for step in historical["flowView"]["steps"])
+    raw = client.get(contract, flow + "?release=12&representation=RAW")
+    assert "flowView" not in raw
+    route = "/maps/marketing?module=module.marketing.coupon&release="
+    current = client.get("/maps/{view}", route + "12")["module"]
+    historical = client.get("/maps/{view}", route + "11")["module"]
+    assert [guide["key"] for guide in current["guides"]] == ["coupon-handbook", "coupon-practice"]
+    assert "guides" not in historical
+    print("PASS guided reading: exact step notes, handbook chapters, links, RAW and release isolation")
 
 
 def verify_reading(client, latest):

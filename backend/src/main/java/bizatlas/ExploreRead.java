@@ -4,6 +4,7 @@ import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
 import java.io.IOException;
@@ -161,16 +162,59 @@ class ExploreRead {
 
     /** 展示索引只能提供同一发行中可读的引用，具体关系继续由知识详情按权限解析。 */
     JsonNode flowPresentation(View view, String exact) {
-        var source = flowViews.path(exact);
+        var teaching = view.design().path("teaching");
+        var source = teaching.path("presentations").path(exact);
+        if (!source.isObject()) source = flowViews.path(exact);
         if (!source.isObject()) return null;
         var result = source.deepCopy();
+        var notes = teaching.path("flows").path(exact);
+        int index = 0;
         for (var step : result.path("steps")) {
+            var stepObject = (ObjectNode) step;
+            var note = notes.path(index++);
+            if (note.isObject() && step.path("label").asText().equals(note.path("step").asText())) {
+                var links = visibleReadingLinks(view, note.path("links"));
+                if (links != null) {
+                    var visible = (ObjectNode) note.deepCopy();
+                    visible.set("links", links);
+                    stepObject.set("guide", visible);
+                }
+            }
             var related = strings(step.path("related"));
             if (related.isEmpty()) continue;
-            var allowed = ((ObjectNode) step).putArray("related");
+            var allowed = stepObject.putArray("related");
             for (String target : related) if (view.byExactRef(target) != null) allowed.add(target);
         }
         return result;
+    }
+
+    /** 讲解依赖全部依据可读。撤回任一依据时，不经附属叙述披露内容。 */
+    private ArrayNode visibleReadingLinks(View view, JsonNode links) {
+        if (!links.isArray() || links.isEmpty()) return null;
+        var result = ((ArrayNode) links).deepCopy();
+        for (var item : result) {
+            var card = view.byExactRef(t(item, "ref"));
+            if (card == null) return null;
+            ((ObjectNode) item).put("title", string(card, "title"));
+        }
+        return result;
+    }
+
+    /** 手册与流程共用精确引用检查。剔除不可读的章节和空手册。 */
+    private List<Map<String, Object>> moduleGuides(View view, JsonNode module) {
+        var guides = new ArrayList<Map<String, Object>>();
+        for (var guide : view.design().path("teaching").path("modules").path(t(module, "key"))) {
+            var chapters = new ArrayList<JsonNode>();
+            for (var chapter : guide.path("chapters")) {
+                var links = visibleReadingLinks(view, chapter.path("links"));
+                if (links == null) continue;
+                var visible = (ObjectNode) chapter.deepCopy();
+                visible.set("links", links);
+                chapters.add(visible);
+            }
+            if (!chapters.isEmpty()) guides.add(row("key", t(guide, "key"), "title", t(guide, "title"), "chapters", chapters));
+        }
+        return guides;
     }
 
     private List<Map<String, Object>> moduleMembers(View view, JsonNode module) {
@@ -228,6 +272,8 @@ class ExploreRead {
         result.putAll(row("definition", t(module, "definition"), "objects", strings(module.path("objects")),
                 "lifecycle", strings(module.path("lifecycle")), "gaps", strings(module.path("gaps")),
                 "knowledge", members.stream().map(view::summary).toList(), "menus", roles, "dependencies", boundaries));
+        var guides = moduleGuides(view, module);
+        if (!guides.isEmpty()) result.put("guides", guides);
         return result;
     }
 

@@ -2240,3 +2240,51 @@ body { background: var(--canvas); }
 .module-reading-path small { grid-column: 1 / -1; color: var(--muted); }
 .module-reading-path p { grid-column: 1 / -1; margin: 4px 0 0; color: var(--muted); font-size: 13px; }
 .module-reading-path a:hover strong { text-decoration: underline; }
+
+/* 流程讲解和系统手册共享可阅读的业务说明及精确引用。 */
+.flow-graph-panel.is-horizontal { grid-template-columns: minmax(0, 1fr); }
+.flow-graph-panel.is-horizontal .flow-step-detail, .flow-graph-panel.has-guide .flow-step-detail { position: static; }
+.flow-graph-panel.is-horizontal .flow-sequence { display: flex; gap: 8px; overflow-x: auto; padding: 4px 4px 12px; }
+.flow-graph-panel.is-horizontal .flow-sequence > li { flex: 0 0 clamp(160px, 22vw, 225px); padding: 0; }
+.flow-graph-panel:is(.has-guide, .is-horizontal) .flow-sequence li { grid-template-columns: minmax(0, 1fr); align-content: start; }
+.flow-graph-panel:is(.has-guide, .is-horizontal) .flow-sequence .flow-branch { grid-column: 1; grid-row: auto; margin-inline-start: 16px; }
+.flow-graph-panel.is-horizontal .flow-sequence li::after,
+.flow-graph-panel.is-horizontal .flow-sequence li::before { display: none; }
+@media (min-width: 960px) {
+  .flow-graph-panel.has-guide:not(.is-swimlane):not(.is-horizontal) {
+    grid-template-columns: minmax(210px, 35%) minmax(0, 1fr);
+    gap: 16px;
+  }
+}
+.flow-step-detail:has(.step-guide) { background: white; padding: clamp(12px, 2vw, 20px); }
+.flow-step-detail:has(.step-guide) h3 { font-size: clamp(17px, 2vw, 21px); }
+.flow-controls .ant-segmented-group { flex-wrap: wrap; }
+.learning-details { margin: 14px 0; }
+.learning-details > div { padding-block: 8px; border-top: 1px solid var(--line); }
+.learning-details dt { font-weight: 650; }
+.learning-details dd { margin: 3px 0 0; color: #415a77; }
+.learning-intro { margin-top: 8px; max-width: 70ch; }
+.learning-recovery, .learning-example { background: #f4f7fa; padding: 10px 13px; border-left: 3px solid #7390ab; margin-block: 10px; }
+.learning-recovery { background: #fbf6ed; border-left-color: #b88d47; }
+.learning-recovery p, .learning-example p { margin: 4px 0 0; }
+.learning-links { margin: 6px 0 0; padding: 0; list-style: none; }
+.learning-links li { display: flex; align-items: baseline; gap: 7px 12px; flex-wrap: wrap; padding: 5px 0; }
+.learning-links li > span { font-size: 12px; color: var(--muted); }
+.learning-links a { display: inline-flex; align-items: center; gap: 5px; font-weight: 550; color: #244d78; }
+.learning-links a:hover { text-decoration: underline; }
+.step-guide-navigation { display: flex; justify-content: space-between; gap: 8px; margin-top: 14px; }
+.module-handbook { border: 1px solid var(--line); border-radius: var(--radius-panel); padding: clamp(14px, 3vw, 26px); margin: 14px 0; min-width: 0; }
+.handbook-header { display: flex; gap: 8px 14px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.handbook-header h3 { font-size: clamp(19px, 2vw, 26px); margin: 0; }
+.handbook-chapters, .handbook-choices { display: flex; flex-wrap: wrap; gap: 5px 12px; padding: 8px 0; }
+.handbook-choices button { background: #f5f7fa; border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; font: inherit; cursor: pointer; }
+.handbook-choices button[aria-pressed="true"] { background: #e8f0fa; border-color: #7191b5; color: #173b64; }
+.handbook-chapters a { display: block; color: var(--muted); padding: 4px 0; font-size: 13px; }
+.handbook-chapters a[aria-current="location"] { color: #204b78; text-decoration: underline; text-underline-offset: 4px; }
+.handbook-chapter { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 12px; scroll-margin-top: 86px; }
+.handbook-chapter h4 { font-size: 17px; margin: 0 0 7px; }
+.handbook-chapter > p { max-width: 74ch; margin: 0 0 8px; line-height: 1.65; }
+@media (max-width: 640px) {
+  .flow-graph-panel.has-guide .flow-step-detail, .flow-graph-panel.is-horizontal .flow-step-detail { order: 0; }
+  .handbook-header .ant-segmented-group { flex-wrap: wrap; }
+}

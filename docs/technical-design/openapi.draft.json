@@ -8979,6 +8979,12 @@
           {
             "type": "object",
             "properties": {
+              "guides": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ModuleGuide"
+                }
+              },
               "definition": {
                 "type": "string"
               },
@@ -9356,6 +9362,160 @@
           "sources"
         ]
       },
+      "LearningLink": {
+        "type": "object",
+        "properties": {
+          "ref": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9.-]+@[1-9][0-9]*$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "purpose": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "ref",
+          "title",
+          "purpose"
+        ],
+        "additionalProperties": false
+      },
+      "FlowStepGuide": {
+        "type": "object",
+        "properties": {
+          "step": {
+            "type": "string",
+            "minLength": 1
+          },
+          "why": {
+            "type": "string",
+            "minLength": 1
+          },
+          "responsibility": {
+            "type": "string",
+            "minLength": 1
+          },
+          "inputs": {
+            "type": "string",
+            "minLength": 1
+          },
+          "operation": {
+            "type": "string",
+            "minLength": 1
+          },
+          "rule": {
+            "type": "string",
+            "minLength": 1
+          },
+          "output": {
+            "type": "string",
+            "minLength": 1
+          },
+          "recovery": {
+            "type": "string",
+            "minLength": 1
+          },
+          "example": {
+            "type": "string",
+            "minLength": 1
+          },
+          "links": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/LearningLink"
+            }
+          }
+        },
+        "required": [
+          "step",
+          "why",
+          "responsibility",
+          "inputs",
+          "operation",
+          "rule",
+          "output",
+          "recovery",
+          "example",
+          "links"
+        ],
+        "additionalProperties": false
+      },
+      "ModuleGuide": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "chapters": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]*$"
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "audience": {
+                  "enum": [
+                    "business",
+                    "product",
+                    "engineering"
+                  ]
+                },
+                "paragraphs": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "example": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "links": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "$ref": "#/components/schemas/LearningLink"
+                  }
+                }
+              },
+              "required": [
+                "key",
+                "title",
+                "audience",
+                "paragraphs",
+                "links"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "chapters"
+        ],
+        "additionalProperties": false
+      },
       "FlowPresentation": {
         "type": "object",
         "properties": {
@@ -9383,6 +9543,9 @@
               "properties": {
                 "label": {
                   "type": "string"
+                },
+                "guide": {
+                  "$ref": "#/components/schemas/FlowStepGuide"
                 },
                 "lane": {
                   "type": "string"

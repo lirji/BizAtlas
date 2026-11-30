@@ -40,8 +40,11 @@ def render():
     sources, cards, edges = load_seed(checks, plan)
     _, archive, archived_edges = load_seed(checks, plan, archive=True)
     articles = read(DATA / plan["design"]["reading"])
+    teaching = read(DATA / plan["design"]["teaching"]) if plan["design"].get("teaching") else {}
+    retained = teaching.get("retained", {})
     structured = read(DATA / plan["design"]["structured"])
     flow_presentations = read(DATA / "product-design/map-presentations.json")["flows"]
+    flow_presentations.update(teaching.get("presentations", {}))
     topics = read(DATA / plan["catalog"])["topics"]
     manifests = {ref(pack): pack for file in plan["packages"]
                  for pack in [read(DATA / "packages" / file)]}
@@ -64,25 +67,28 @@ def render():
                        or any(cards[neighbor]["type"] == "CASE" for neighbor in neighbors[exact])}
     short = {exact for exact, card in cards.items() if body_size(card) < 90}
     authored = set(articles)
+    accepted = set(retained) - authored
+    reviewed = authored | accepted
     versions = {c["id"]: exact for exact, c in previous.items()}
     rows = [
         "# BizAtlas 存量知识质量台账",
         "",
         f"基线为探索发行 {baseline['sequence']}（{len(previous)} 项），当前为探索发行 {plan['sequence']}（{len(cards)} 项）。",
         f"已对 {len(cards)} 个精确卡片、{len(modules)} 个模块和 {len(manifests)} 个研究包版本逐项做结构与关联扫描。"
-        f"其中 {len(authored)} 项已按新规范深化阅读内容，{len(cards) - len(authored)} 项进入编辑复核队列。十二种类型支持差异化正文。",
+        f"其中 {len(authored)} 项已深化，{len(accepted)} 项复核后保留原稿，{len(cards) - len(reviewed)} 项待复核。"
+        "十二种类型支持差异化正文。",
         "",
         "扫描采用可复算信号。正文少于 90 字只用于发现薄弱候选。案例信号来自直接可读的案例关系或该卡自身，内文是否有例子由编辑确认。"
         "无 E1 表示当前未申报公开来源观察。语义正确性、深度、是否缺例和术语是否易懂逐项由人工走查。"
         "当前缺少可靠使用频率数据，优先级依据业务复用、关联范围和薄弱信号。",
         "",
-        "| 专题 | 卡片 | 已深化 | 短正文待核 | 无直接案例且待复核 |",
-        "| --- | ---: | ---: | ---: | ---: |",
+        "| 专题 | 卡片 | 已深化 | 复核保留 | 短正文待核 | 无直接案例且待复核 |",
+        "| --- | ---: | ---: | ---: | ---: | ---: |",
     ]
     for topic, entries in by_topic.items():
         keys = set(entries)
-        rows.append(f"| {topics[topic]['title']} | {len(keys)} | {len(keys & authored)} | "
-                    f"{len((keys & short) - authored)} | {len(keys - cards_with_case - authored)} |")
+        rows.append(f"| {topics[topic]['title']} | {len(keys)} | {len(keys & authored)} | {len(keys & accepted)} | "
+                    f"{len((keys & short) - reviewed)} | {len(keys - cards_with_case - reviewed)} |")
     rows.extend(["", "## 卡片复核队列", "",
                  "| 专题 | 精确知识 | 类型 | 优先级 | 复核信号 | 当前状态与行动 |",
                  "| --- | --- | --- | --- | --- | --- |"])
@@ -110,6 +116,8 @@ def render():
                 priority, status = "已深化", "新增导读、角色任务、术语、模拟案例和缺口"
                 if (prior := versions.get(card["id"])) and prior != exact:
                     status += f"，修正旧版范围（{prior}）"
+            elif exact in accepted:
+                priority, status = "复核保留", table_text(retained[exact])
             pending.append((priority, exact, table_text(card["title"]), kind, "、".join(flags) or "抽查实际可用性", status))
         for priority, exact, title, kind, flags, status in sorted(pending):
             rows.append(f"| {topics[topic]['title']} | {title} · `{exact}` | {kind} | {priority} | {flags} | {status} |")
@@ -135,7 +143,7 @@ def render():
                     f"{len(pack['gaps'])} |")
     rows.extend(["", "## 编辑复核次序", "",
                  "先走查跨系统入口、共享页面及已具备产品设计资产的流程和规则。用后续批次覆盖每条 P1 队列，"
-                 "优先复用既有场景、案例和图形数据。下一批联动走查 CPS 退佣、增长触达及跨账期差异，补齐 B/C 端共享旅程。"
+                 "优先复用既有场景、案例和图形数据。续查活动风控、增长触达、CPS 退佣及 B/C 端共享旅程。"
                  "同题 P2 在对应系统深化时处理。新证据经领域复核后按独立版本更新。", ""])
     return "\n".join(rows)
 

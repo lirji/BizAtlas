@@ -5,6 +5,7 @@ import { Link, useLocation } from "react-router";
 import { api, refLink, useRead } from "./api";
 import type { Detail, FlowPresentation, MapNode, MapResult, ModuleOverview, ModuleSummary, Ref, Summary } from "./contracts";
 import { Feedback, Icon, Load, Status } from "./main";
+import { StepGuide } from "./guided-reading";
 
 const KNOWLEDGE_TYPES: Record<string, string> = {
   CAPABILITY: "业务能力", SCENARIO: "业务场景", FUNCTION: "系统功能", UX_PATTERN: "页面设计",
@@ -469,12 +470,14 @@ export function FlowArticle({ detail, spec, selectedIndex, setStep, display, set
   const transitions = annotated?.transitions?.filter((edge) => original.includes(edge.evidence) || exceptionText.includes(edge.evidence)) || [];
   const options = [
     { label: "流程图", value: "sequence" },
+    ...(steps.length > 1 ? [{ label: "横向流程", value: "horizontal" }] : []),
     ...(lanes.length > 1 ? [{ label: "跨系统泳道", value: "lanes" }] : []),
     ...(transitions.length ? [{ label: "状态流转", value: "states" }] : []),
     { label: "原文", value: "source" },
   ];
   const view = options.some((option) => option.value === display) ? display! : "sequence";
   const relatedRefs = new Set(annotated?.steps[idx]?.related || []);
+  const guide = annotated?.steps[idx]?.guide;
   const related = detail.relations.map((edge) => exact(edge.source) === exact(item.ref)
     ? { ref: edge.target, title: edge.targetTitle }
     : { ref: edge.source, title: edge.sourceTitle }).filter((entry) => relatedRefs.has(exact(entry.ref)));
@@ -504,7 +507,8 @@ export function FlowArticle({ detail, spec, selectedIndex, setStep, display, set
         </section>
       ) : (
         <>
-          <div className={"flow-graph-panel" + (view === "lanes" ? " is-swimlane" : "")}>
+          <div className={"flow-graph-panel" + (view === "lanes" ? " is-swimlane" : view === "horizontal" ? " is-horizontal" : "")
+              + (guide ? " has-guide" : "")}>
             {view === "lanes" && lanes.length > 1 ? (
               <div className="lane-scroll" tabIndex={0} aria-label="跨系统泳道，可横向滚动">
                 <div className="lane-grid" style={{ "--lanes": lanes.length } as React.CSSProperties}>
@@ -542,10 +546,15 @@ export function FlowArticle({ detail, spec, selectedIndex, setStep, display, set
             )}
             {active && <section ref={panel} className="flow-step-detail" aria-label="当前步骤详情">
               <span className="quiet-label">步骤 {idx + 1}{active.lane && " · " + active.lane}</span>
-              <h3>{active.label}</h3><p>{active.text}</p>
+              <h3>{active.label}</h3>
+              {guide ? <StepGuide guide={guide} release={release} /> : <p>{active.text}</p>}
               {branchesFor(idx).map((branch) => <p className="flow-branch-text" key={branch}>{branch}</p>)}
-              {related.length > 0 && <ul>{related.map((entry) => <li key={exact(entry.ref)}>
+              {!guide && related.length > 0 && <ul>{related.map((entry) => <li key={exact(entry.ref)}>
                 <KnowledgeLink reference={entry.ref} release={release}>{entry.title}</KnowledgeLink></li>)}</ul>}
+              {guide && <div className="step-guide-navigation">
+                <button className="button small" disabled={idx === 0} onClick={() => selectFlowStep(idx - 1)}>上一步</button>
+                <button className="button small" disabled={idx === steps.length - 1} onClick={() => selectFlowStep(idx + 1)}>下一步</button>
+              </div>}
             </section>}
           </div>
           <details className="preview-section"><summary>流程说明与异常原文</summary>
