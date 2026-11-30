@@ -104,6 +104,10 @@ export interface ModuleSummary {
   domain: string;
   status: Topic["status"];
   count: number;
+  description?: string;
+  counts?: Record<string, number>;
+  depth?: "D1" | "D2" | "D3";
+  availability?: "READABLE" | "PLANNED" | "NO_READABLE_REFERENCE";
 }
 export interface ModuleOverview extends ModuleSummary {
   definition?: string;
@@ -135,9 +139,18 @@ export interface MapResult {
   moduleGroups: { title: string; modules: ModuleSummary[] }[];
   module?: ModuleOverview;
   flows: Summary[];
+  flowViews?: Record<string, FlowPresentation>;
   release?: Release;
   truncated: boolean;
   nextCursor: string | null;
+}
+export interface FlowPresentation {
+  kind: "FORWARD" | "REVERSE" | "LIFECYCLE" | "CROSS_SYSTEM";
+  separator: "ARROW" | "SEMICOLON";
+  primary?: boolean;
+  steps: { label: string; lane: string; related?: string[] }[];
+  branches: { clause: number; step: number }[];
+  transitions?: { from: string; to: string; evidence: string }[];
 }
 export interface Section {
   key: string;

@@ -199,6 +199,7 @@ def verify_http():
     if latest >= 8:
         ranked.update({"搜索无结果率": "metric.search.zero-result-rate", "广告创意审核台": "ux.ads.creative-review-desk"})
     if latest >= 9:
+        verify_exploration_views(client, latest)
         ranked.update({"积分账户与退款复核台": "ux.points.account-console", "积分到期": "rule.points.expiry-and-holds"})
     for query, prefix in ranked.items():
         result = client.get("/search", "/search?" + urllib.parse.urlencode({"q": query}))
@@ -219,6 +220,27 @@ def verify_http():
     client.get("/home", status=401)
     assert len(client.operations) == (17 if latest >= 8 else 16)
     print(f"PASS HTTP: {len(client.operations)} OpenAPI operations, search ranking, cursor, CSRF and lifecycle")
+
+
+def verify_exploration_views(client, latest):
+    marketing = client.get("/maps/{view}", f"/maps/marketing?release={latest}")
+    modules = {module["key"]: module for group in marketing["moduleGroups"] for module in group["modules"]}
+    assert modules and all(sum(module["counts"].values()) == module["count"] for module in modules.values())
+    assert modules["module.marketing.campaign-center"]["description"] and modules["module.marketing.campaign-center"]["depth"] == "D2"
+    flow_refs = {f'{card["ref"]["id"]}@{card["ref"]["version"]}' for card in marketing["flows"]}
+    assert set(marketing["flowViews"]) <= flow_refs
+    campaign_flow = marketing["flowViews"]["flow.marketing.campaign-lifecycle@1"]
+    assert len(campaign_flow["steps"]) == 8 and campaign_flow["steps"][6]["lane"] == "权益中心"
+    old = client.get("/maps/{view}", "/maps/marketing?release=4")
+    assert "flow.marketing.campaign-lifecycle@1" not in old["flowViews"]
+    current = client.get("/maps/{view}", f"/maps/membership?release={latest}")
+    assert current["flowViews"]["flow.points.order-reward-reversal@1"]["transitions"]
+    first_url = f"/maps/ecommerce?release={latest}&limit=50"
+    first = client.get("/maps/{view}", first_url)
+    if first["nextCursor"]:
+        second = client.get("/maps/{view}", first_url + "&cursor=" + urllib.parse.quote(first["nextCursor"], safe=""))
+        assert {n["key"] for n in first["nodes"]}.isdisjoint(n["key"] for n in second["nodes"])
+    print("PASS exploration views: visible counts, depth, scoped flow presentations and stable capability pagination")
 
 
 def verify_system_pack(client, latest):

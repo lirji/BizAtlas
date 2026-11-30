@@ -1,14 +1,11 @@
 import { useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
-import { Select } from "antd";
+import { Input, Select } from "antd";
 import { currentLink, refLink, useRead } from "./api";
 import type {
   DomainDetail,
   Home,
-  MapNode,
   MapResult,
-  ModuleOverview,
-  ModuleSummary,
   Page,
   Search,
   Summary,
@@ -16,7 +13,6 @@ import type {
   Topic,
 } from "./contracts";
 import { Breadcrumb, Feedback, Icon, Load, SearchBox, Status } from "./main";
-import { SystemPackExport } from "./system-pack";
 
 export const TYPE: Record<string, string> = {
   CAPABILITY: "业务能力",
@@ -28,11 +24,11 @@ export const TYPE: Record<string, string> = {
   ACCESS_PATTERN: "权限设计",
   METRIC: "指标",
   DOMAIN_MODEL: "领域模型",
-  TEST_SCENARIO: "验证场景",
-  TECH_SOLUTION: "技术方案",
-  CASE_STUDY: "业务案例",
+  CHECK: "验证场景",
+  TECHNIQUE: "技术方案",
+  CASE: "业务案例",
 };
-const TOPIC_ICON: Record<string, string> = {
+export const TOPIC_ICON: Record<string, string> = {
   ecommerce: "shop",
   marketing: "gift",
   discovery: "search",
@@ -84,7 +80,7 @@ export function SectionHead({
   );
 }
 
-function TopicGrid({ topics }: { topics: Topic[] }) {
+export function TopicGrid({ topics }: { topics: Topic[] }) {
   return (
     <div className="topic-grid">
       {topics.map((topic) => (
@@ -111,26 +107,23 @@ function TopicGrid({ topics }: { topics: Topic[] }) {
   );
 }
 
-function ConceptGraphic() {
+const STARTING_POINTS = [
+  { name: "查业务系统", icon: "box", to: "/map?view=systems", detail: "系统职责、功能清单及上下游" },
+  { name: "看业务链路", icon: "branch", to: "/map/ecommerce?view=flow", detail: "交易正向、逆向及系统协作" },
+  { name: "找产品设计", icon: "layout", to: "/design", detail: "功能、菜单与页面结构" },
+];
+
+function HomeEntrances() {
   return (
-    <div className="concept" aria-hidden="true">
-      <div className="route-line route-a" />
-      <div className="route-line route-b" />
-      <div className="route-line route-c" />
-      <div className="concept-core">
-        <Icon name="atlas" size={39} />
-        <span>业务知识</span>
-      </div>
-      <div className="concept-tag tag-a">
-        <Icon name="shop" size={17} /> 领域
-      </div>
-      <div className="concept-tag tag-b">
-        <Icon name="branch" size={17} /> 能力
-      </div>
-      <div className="concept-tag tag-c">
-        <Icon name="layout" size={17} /> 页面
-      </div>
-    </div>
+    <nav className="home-entrances" aria-label="按任务探索">
+      {STARTING_POINTS.map((entry) => (
+        <Link to={entry.to} key={entry.name}>
+          <span className="entry-icon"><Icon name={entry.icon} size={19} /></span>
+          <span><strong>{entry.name}</strong><small>{entry.detail}</small></span>
+          <Icon name="arrow" size={15} />
+        </Link>
+      ))}
+    </nav>
   );
 }
 
@@ -139,17 +132,13 @@ export function HomePage() {
   const map = useRead<MapResult>("/maps/ecommerce?limit=50");
   return (
     <>
-      <section className="hero">
+      <section className="hero home-hero">
         <div className="hero-copy">
           <span className="eyebrow">
             <span className="signal" /> 业务知识百科
           </span>
-          <h1>
-            读懂业务，
-            <br className="hero-break" />
-            设计更好的系统。
-          </h1>
-          <p>从领域、能力和场景出发，查找可信的业务设计参考。</p>
+          <h1>从业务理解到系统设计</h1>
+          <p>查业务能力、流程与产品设计，找到可复用的知识和精确引用。</p>
           <SearchBox />
           <div className="quick">
             <span>常用查询</span>
@@ -160,7 +149,7 @@ export function HomePage() {
             ))}
           </div>
         </div>
-        <ConceptGraphic />
+        <HomeEntrances />
       </section>
       <Load state={state}>
         {(data) => (
@@ -168,7 +157,7 @@ export function HomePage() {
             <section className="home-section">
               <SectionHead
                 title="业务专题"
-                caption="按业务任务探索，了解各专题的知识积累与建设缺口。"
+                caption={data.release ? "探索发行 " + data.release.sequence + " · " + data.topics.length + " 个专题" : undefined}
                 link="/map"
                 label="浏览地图"
               />
@@ -177,7 +166,7 @@ export function HomePage() {
             <section className="home-section">
               <SectionHead
                 title="电商业务地图"
-                caption="查看供给、交易、履约与售后的能力分布。"
+
                 link="/map/ecommerce"
                 label="打开电商地图"
               />
@@ -203,7 +192,7 @@ export function HomePage() {
             <section className="home-section">
               <SectionHead
                 title="产品设计参考"
-                caption="从真实知识卡片查看字段、筛选、业务权限和通用模式。"
+
                 link="/design"
                 label="全部页面设计"
               />
@@ -223,9 +212,9 @@ export function HomePage() {
   );
 }
 
-export function DesignTile({ item }: { item: Summary }) {
+export function DesignTile({ item, release }: { item: Summary; release?: number }) {
   return (
-    <Link className="design-tile" to={currentLink(item.ref.id)}>
+    <Link className="design-tile" to={release ? refLink(item.ref, release) : currentLink(item.ref.id)}>
       <div className="miniature" aria-hidden="true">
         <div className="mini-rail">
           <i />
@@ -314,503 +303,11 @@ export function CardRows({
   );
 }
 
-export function MapPage() {
-  const { topic = "atlas" } = useParams();
-  const state = useRead<Home>("/home");
-  const [params, setParams] = useSearchParams();
-  const cursor = params.get("cursor");
-  const nodeKey = params.get("node");
-  const moduleKey = params.get("module");
-  const pinnedRelease = params.get("release");
-  const mode = params.get("view") || (nodeKey ? "tree" : "panorama");
-  const read = useRead<MapResult>(
-    "/maps/" +
-      topic +
-      "?limit=50" +
-      (nodeKey ? "&parentKey=" + encodeURIComponent(nodeKey) : "") +
-      (cursor ? "&cursor=" + encodeURIComponent(cursor) : "") +
-      (moduleKey ? "&module=" + encodeURIComponent(moduleKey) : "") +
-      (pinnedRelease ? "&release=" + encodeURIComponent(pinnedRelease) : ""),
-  );
-  return (
-    <>
-      <Breadcrumb current="业务地图" />
-      <div className="page-header">
-        <div>
-          <h1>业务全景地图</h1>
-          <p>沿业务领域下钻，从能力到场景与规则。</p>
-        </div>
-        <div className="map-key">
-          <Status value="CANDIDATE" />
-          <Status value="PLANNED" />
-        </div>
-      </div>
-      <Load state={state}>
-        {(home) => {
-          const selected = home.topics.find((t) => t.key === topic);
-          return (
-            <div className="map-layout">
-              <aside className="sidebar-panel">
-                <h2>专题导航</h2>
-                <Link
-                  className={topic === "atlas" ? "is-selected" : ""}
-                  to="/map"
-                >
-                  <Icon name="globe" size={16} /> 全部专题
-                </Link>
-                {home.topics.map((t) => (
-                  <Link
-                    key={t.key}
-                    className={topic === t.key ? "is-selected" : ""}
-                    to={"/map/" + t.key}
-                  >
-                    <Icon name={TOPIC_ICON[t.key]} size={16} />
-                    {t.title}
-                  </Link>
-                ))}
-              </aside>
-              <div>
-                {topic === "atlas" ? (
-                  <>
-                    <nav
-                      className="segmented map-view-tabs"
-                      aria-label="地图入口"
-                    >
-                      <Link
-                        to="/map"
-                        className={mode !== "systems" ? "chosen" : ""}
-                      >
-                        业务专题
-                      </Link>
-                      <Link
-                        to="/map?view=systems"
-                        className={mode === "systems" ? "chosen" : ""}
-                      >
-                        业务系统
-                      </Link>
-                    </nav>
-                    {mode === "systems" ? (
-                      <Load state={read}>
-                        {(data) => (
-                          <SystemDirectory
-                            groups={data.moduleGroups}
-                            release={data.release?.sequence}
-                          />
-                        )}
-                      </Load>
-                    ) : (
-                      <TopicGrid topics={home.topics} />
-                    )}
-                  </>
-                ) : (
-                  <>
-                    <section className="subheader">
-                      <h2>{selected?.title || topic}</h2>
-                      <p>{selected?.definition}</p>
-                      {selected?.gap && (
-                        <div className="gap-note">
-                          <Icon name="branch" size={17} />
-                          <div>
-                            <strong>建设缺口</strong>
-                            <p>{selected.gap}</p>
-                          </div>
-                        </div>
-                      )}
-                    </section>
-                    <Load state={read}>
-                      {(data) => (
-                        <>
-                          <div
-                            className="segmented map-view-tabs"
-                            role="group"
-                            aria-label="地图视图"
-                          >
-                            {[
-                              ["panorama", "全景地图"],
-                              ["tree", "能力树"],
-                              ["flow", "业务流程"],
-                            ].map(([key, label]) => (
-                              <button
-                                key={key}
-                                className={mode === key ? "chosen" : ""}
-                                aria-pressed={mode === key}
-                                onClick={() => setParams({ view: key })}
-                              >
-                                {label}
-                              </button>
-                            ))}
-                          </div>
-                          {mode === "panorama" &&
-                            (data.module ? (
-                              <ModuleArticle
-                                module={data.module}
-                                release={data.release?.sequence}
-                                topic={topic}
-                                back={() =>
-                                  setParams(
-                                    pinnedRelease
-                                      ? { release: pinnedRelease }
-                                      : {},
-                                  )
-                                }
-                              />
-                            ) : (
-                              <div className="module-map">
-                                {data.moduleGroups?.map((group) => (
-                                  <section key={group.title}>
-                                    <h3>{group.title}</h3>
-                                    <div className="module-tiles">
-                                      {group.modules.map((module) => (
-                                        <button
-                                          key={module.key}
-                                          onClick={() =>
-                                            setParams({ module: module.key })
-                                          }
-                                          className="module-tile"
-                                        >
-                                          <ModuleTileContent module={module} />
-                                        </button>
-                                      ))}
-                                    </div>
-                                  </section>
-                                ))}
-                                {!data.moduleGroups?.length && (
-                                  <Feedback message="此发行的目录可从能力树查看" />
-                                )}
-                              </div>
-                            ))}
-                          {mode === "flow" &&
-                            (data.flows?.length ? (
-                              <CardRows
-                                items={data.flows}
-                                release={data.release?.sequence}
-                              />
-                            ) : (
-                              <Feedback message="此专题的流程知识待建设" />
-                            ))}
-                          {mode === "tree" && (
-                            <>
-                              {(nodeKey || cursor) && (
-                                <button
-                                  className="button"
-                                  onClick={() => setParams({ view: "tree" })}
-                                >
-                                  返回完整地图
-                                </button>
-                              )}
-                              <div className="map-tree">
-                                {data.nodes.length ? (
-                                  <MapNodes
-                                    nodes={data.nodes}
-                                    release={data.release?.sequence}
-                                    down={(k) =>
-                                      setParams({ view: "tree", node: k })
-                                    }
-                                  />
-                                ) : (
-                                  <Feedback message="此节点下暂无知识" />
-                                )}
-                              </div>
-                              {data.nextCursor && (
-                                <button
-                                  className="button"
-                                  onClick={() =>
-                                    setParams((p) => {
-                                      const next = new URLSearchParams(p);
-                                      next.set("cursor", data.nextCursor!);
-                                      return next;
-                                    })
-                                  }
-                                >
-                                  继续查看
-                                </button>
-                              )}
-                            </>
-                          )}
-                        </>
-                      )}
-                    </Load>
-                  </>
-                )}
-              </div>
-            </div>
-          );
-        }}
-      </Load>
-    </>
-  );
-}
-
-function ModuleTileContent({ module }: { module: ModuleSummary }) {
-  return (
-    <>
-      <span className="map-dot" data-state={module.status} />
-      <strong>{module.title}</strong>
-      <small>{module.count ? module.count + " 张可读知识" : "待建设"}</small>
-      <Icon name="chevron" size={14} />
-    </>
-  );
-}
-
-function SystemDirectory({
-  groups,
-  release,
-}: {
-  groups: MapResult["moduleGroups"];
-  release?: number;
-}) {
-  if (!groups.length) return <Feedback message="此发行没有业务系统目录" />;
-  return (
-    <div className="module-map">
-      <h2>业务系统库</h2>
-      {groups.map((group) => (
-        <section key={group.title}>
-          <h3>{group.title}</h3>
-          <div className="module-tiles">
-            {group.modules.map((module) => (
-              <Link
-                className="module-tile"
-                key={module.key}
-                to={
-                  "/map/" +
-                  module.key.split(".")[1] +
-                  "?module=" +
-                  encodeURIComponent(module.key) +
-                  (release ? "&release=" + release : "")
-                }
-              >
-                <ModuleTileContent module={module} />
-              </Link>
-            ))}
-          </div>
-        </section>
-      ))}
-    </div>
-  );
-}
-
-const moduleSections = [
-  ["CAPABILITY", "业务能力"],
-  ["SCENARIO", "业务场景"],
-  ["FUNCTION", "系统功能清单"],
-  ["UX_PATTERN", "页面设计参考"],
-  ["RULE", "业务规则"],
-  ["FLOW", "业务流程"],
-  ["METRIC", "数据指标"],
-  ["DOMAIN_MODEL", "领域模型"],
-  ["ACCESS_PATTERN", "权限参考"],
-  ["TECHNIQUE", "技术参考"],
-  ["CHECK", "验证参考"],
-  ["CASE", "案例"],
-];
-
-function ModuleArticle({
-  module,
-  release,
-  topic,
-  back,
-}: {
-  module: ModuleOverview;
-  release?: number;
-  topic: string;
-  back: () => void;
-}) {
-  return (
-    <article className="module-overview">
-      <button className="button small" onClick={back}>
-        返回全景地图
-      </button>
-      <header className="module-heading">
-        <div>
-          <span className="eyebrow">业务模块</span>
-          <h2>{module.title}</h2>
-          {module.definition && <p>{module.definition}</p>}
-        </div>
-        <Status value={module.status} />
-      </header>
-      {release && module.knowledge.length > 0 && (
-        <SystemPackExport key={module.key + "@" + release} module={module} topic={topic} release={release} labels={moduleSections} />
-      )}
-      {module.knowledge.length > 0 && (
-        <nav className="module-metrics" aria-label="模块内容">
-          {moduleSections.slice(0, 4).map(([type, name]) =>
-            module.counts[type] ? (
-              <a key={type} href={"#module-" + type}>
-                <strong>{module.counts[type]}</strong>
-                <span>{name}</span>
-              </a>
-            ) : (
-              <div key={type}>
-                <strong>0</strong>
-                <span>{name}</span>
-              </div>
-            ),
-          )}
-        </nav>
-      )}
-      {module.knowledge.length > 0 && (
-        <nav className="module-chapters" aria-label="系统章节">
-          {moduleSections
-            .slice(4)
-            .filter(([type]) => module.counts[type])
-            .map(([type, label]) => (
-              <a key={type} href={"#module-" + type}>
-                {label}
-              </a>
-            ))}
-          {module.menus.length > 0 && <a href="#module-menus">运营菜单</a>}
-          {module.dependencies.length > 0 && (
-            <a href="#module-dependencies">上下游依赖</a>
-          )}
-          {module.gaps.length > 0 && <a href="#module-gaps">知识缺口</a>}
-        </nav>
-      )}
-      {module.objects.length > 0 && (
-        <section className="article-section">
-          <h2>业务对象及角色</h2>
-          <ul>
-            {module.objects.map((o) => (
-              <li key={o}>{o}</li>
-            ))}
-          </ul>
-        </section>
-      )}
-      {module.lifecycle.length > 0 && (
-        <section className="article-section">
-          <h2>业务生命周期</h2>
-          <ol className="module-lifecycle">
-            {module.lifecycle.map((step) => (
-              <li key={step}>{step}</li>
-            ))}
-          </ol>
-        </section>
-      )}
-      {module.menus.length > 0 && (
-        <section id="module-menus" className="article-section">
-          <h2>系统菜单参考</h2>
-          <div className="module-menus">
-            {module.menus.map((menu) => (
-              <div key={menu.terminal + menu.role}>
-                <h3>{menu.role}</h3>
-                {menu.entries.map((entry) => (
-                  <Link
-                    key={entry.path.join("/")}
-                    to={refLink(entry.ref, release)}
-                  >
-                    {entry.path.join(" / ")}
-                    <Icon name="chevron" size={14} />
-                  </Link>
-                ))}
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-      {module.gaps.length > 0 && (
-        <section id="module-gaps" className="article-section">
-          <h2>当前知识缺口</h2>
-          <ul>
-            {module.gaps.map((g) => (
-              <li key={g}>{g}</li>
-            ))}
-          </ul>
-        </section>
-      )}
-      {!module.knowledge.length && (
-        <Feedback message="该模块仍待建设">
-          <Link to={"/domains/" + module.domain}>查看所属领域</Link>
-        </Feedback>
-      )}
-      {module.dependencies.length > 0 && (
-        <section id="module-dependencies" className="article-section">
-          <h2>上下游依赖</h2>
-          <div className="module-menus">
-            {module.dependencies.map((dep) => (
-              <div key={dep.source.id + dep.target.id}>
-                <Link to={refLink(dep.source, release)}>{dep.sourceTitle}</Link>
-                <Icon name="arrow" size={15} />
-                <Link to={refLink(dep.target, release)}>{dep.targetTitle}</Link>
-                <small>
-                  {dep.strength === "HARD" ? "必要依赖" : "参考依赖"} ·{" "}
-                  {dep.reason}
-                </small>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-      {moduleSections
-        .filter(([type]) => module.counts[type])
-        .map(([type, label]) => (
-          <section id={"module-" + type} className="article-section" key={type}>
-            <h2>{label}</h2>
-            <CardRows
-              items={module.knowledge.filter((c) => c.type === type)}
-              release={release}
-            />
-          </section>
-        ))}
-    </article>
-  );
-}
-
-function MapNodes({
-  nodes,
-  down,
-  parent = null,
-  release,
-}: {
-  nodes: MapNode[];
-  down: (key: string) => void;
-  parent?: string | null;
-  release?: number;
-}) {
-  const roots = nodes.filter(
-    (n) =>
-      n.parentKey === parent ||
-      (parent === null && !nodes.some((x) => x.key === n.parentKey)),
-  );
-  return (
-    <ul>
-      {roots.map((node) => (
-        <li key={node.key}>
-          <div className={"map-row map-level-" + (node.level || "L0")}>
-            <span className="map-dot" data-state={node.status} />
-            <div className="map-main">
-              {node.ref ? (
-                <Link to={refLink(node.ref, release)}>{node.label}</Link>
-              ) : node.nodeKind === "GROUP" && node.domain ? (
-                <Link to={"/domains/" + node.domain}>{node.label}</Link>
-              ) : (
-                <strong>{node.label}</strong>
-              )}
-              {node.definition && <small>{node.definition}</small>}
-            </div>
-            {node.level && <span className="level">{node.level}</span>}
-            {node.status === "PLANNED" && <Status value="PLANNED" />}
-            {node.hasChildren &&
-              !nodes.some((n) => n.parentKey === node.key) && (
-                <button className="button small" onClick={() => down(node.key)}>
-                  查看子节点
-                </button>
-              )}
-          </div>
-          {nodes.some((n) => n.parentKey === node.key) && (
-            <MapNodes
-              nodes={nodes}
-              down={down}
-              parent={node.key}
-              release={release}
-            />
-          )}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 export function Library() {
-  const state = useRead<Home>("/home");
+  const [params, setParams] = useSearchParams();
+  const q = params.get("q") || "";
+  const release = params.get("release");
+  const state = useRead<Home>("/home" + (release ? "?release=" + encodeURIComponent(release) : ""));
   return (
     <>
       <Breadcrumb current="业务百科" />
@@ -828,11 +325,23 @@ export function Library() {
           </Link>
         </div>
       </div>
+      <div className="library-filters">
+        <Input allowClear aria-label="搜索百科领域" placeholder="搜索领域名称、定义或标识" prefix={<Icon name="search" size={16} />}
+          value={q} onChange={(event) => setParams((previous) => {
+            const next = new URLSearchParams(previous);
+            const value = event.target.value;
+            if (value) next.set("q", value);
+            else next.delete("q");
+            return next;
+          }, { replace: true, state: { preserveScroll: true } })} />
+      </div>
       <Load state={state}>
-        {(data) => (
-          <div className="directory">
-            {data.domains.map((domain) => (
-              <Link to={"/domains/" + domain.code} key={domain.code}>
+        {(data) => {
+          const domains = data.domains.filter((domain) => [domain.title, domain.definition, domain.code].some((value) => value.toLowerCase().includes(q.trim().toLowerCase())));
+          if (!domains.length) return <Feedback message="没有匹配的业务领域" />;
+          return <div className="directory library-directory">
+            {domains.map((domain) => (
+              <Link to={"/domains/" + domain.code + (release ? "?release=" + encodeURIComponent(release) : "")} key={domain.code}>
                 <div>
                   <h2>{domain.title}</h2>
                   <p>{domain.definition}</p>
@@ -845,8 +354,8 @@ export function Library() {
                 <Icon name="chevron" size={16} />
               </Link>
             ))}
-          </div>
-        )}
+          </div>;
+        }}
       </Load>
     </>
   );
@@ -854,10 +363,12 @@ export function Library() {
 
 export function DomainPage() {
   const { code } = useParams();
+  const [params, setParams] = useSearchParams();
+  const release = params.get("release");
   const state = useRead<DomainDetail>(
-    "/domains/" + encodeURIComponent(code ?? ""),
+    "/domains/" + encodeURIComponent(code ?? "") + (release ? "?release=" + encodeURIComponent(release) : ""),
   );
-  const [filter, setFilter] = useState("");
+  const filter = params.get("type") || "";
   return (
     <Load state={state}>
       {({ domain: d, knowledge, gaps }) => (
@@ -885,7 +396,12 @@ export function DomainPage() {
                   value={filter || undefined}
                   placeholder="全部类型"
                   allowClear
-                  onChange={(v) => setFilter(v || "")}
+                  onChange={(value) => setParams((previous) => {
+                    const next = new URLSearchParams(previous);
+                    if (value) next.set("type", value);
+                    else next.delete("type");
+                    return next;
+                  })}
                   options={[...new Set(knowledge.items.map((x) => x.type))].map(
                     (type) => ({ value: type, label: TYPE[type] || type }),
                   )}
@@ -893,6 +409,7 @@ export function DomainPage() {
                 />
               </div>
               <CardRows
+                release={release ? Number(release) : undefined}
                 items={knowledge.items.filter(
                   (x) => !filter || x.type === filter,
                 )}
@@ -941,7 +458,9 @@ export function SearchPage() {
   const [params, set] = useSearchParams();
   const query = params.get("q") || "";
   const read = useRead<Search>("/search?" + params.toString());
-  const [previous, setPrevious] = useState<string[]>([]);
+  const [history, setHistory] = useState<{ query: string; cursors: string[] }>({ query, cursors: [] });
+  const previous = history.query === query ? history.cursors : [];
+  const setPrevious = (cursors: string[]) => setHistory({ query, cursors });
   function filter(dim: string, values: string[]) {
     const next = new URLSearchParams(params);
     next.delete(dim);
@@ -965,12 +484,20 @@ export function SearchPage() {
           <p>按术语、标题或内容查找可读知识。</p>
         </div>
       </div>
-      <SearchBox initial={query} />
+      <SearchBox initial={query} context={params} />
       <Load state={read}>
         {(data) => (
           <div className="search-layout">
             <aside className="sidebar-panel facets">
-              <h2>筛选</h2>
+              <div className="search-filter-heading"><h2>筛选</h2>
+                {Object.keys(DIMENSIONS).some((dim) => params.has(dim)) && <button className="text-button" onClick={() => {
+                  const next = new URLSearchParams(params);
+                  Object.keys(DIMENSIONS).forEach((dim) => next.delete(dim));
+                  next.delete("cursor");
+                  setPrevious([]);
+                  set(next);
+                }}>清除筛选</button>}
+              </div>
               {Object.keys(DIMENSIONS)
                 .filter(
                   (dim) =>
@@ -1014,6 +541,7 @@ export function SearchPage() {
                 <h2>{query ? "“" + query + "”" : "全部知识"}</h2>
                 <span>{data.total} 条知识</span>
               </div>
+              {params.has("release") && <p className="muted search-release">已固定探索发行 {params.get("release")}</p>}
               {data.terms.length > 0 && (
                 <div className="term-results">
                   {data.terms.map((t) => (
@@ -1027,7 +555,7 @@ export function SearchPage() {
                 </div>
               )}
               {data.items.length ? (
-                <CardRows items={data.items} tone="candidate" />
+                <CardRows items={data.items} tone="candidate" release={Number(params.get("release")) || undefined} />
               ) : (
                 <Feedback message={data.gap || "没有符合筛选条件的知识"}>
                   {query.toLowerCase() === "cps" && (

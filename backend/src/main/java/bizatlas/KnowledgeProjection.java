@@ -20,6 +20,7 @@ class KnowledgeProjection {
             Map.entry("task", "页面目标"), Map.entry("navigation", "菜单与导航"), Map.entry("layout", "页面布局"),
             Map.entry("elements", "字段与查询条件"), Map.entry("actions", "操作与反馈"), Map.entry("states", "页面状态"),
             Map.entry("permissions", "操作权限"), Map.entry("trigger", "触发与前提"), Map.entry("steps", "执行步骤"),
+            Map.entry("startEnd", "起止条件"), Map.entry("branches", "异常与补偿"),
             Map.entry("exception", "异常与补偿"), Map.entry("formula", "计算口径"), Map.entry("rule", "业务规则"),
             Map.entry("behavior", "业务行为"), Map.entry("goal", "业务目标"), Map.entry("condition", "适用条件"),
             Map.entry("result", "预期结果"), Map.entry("limitedBy", "约束"), Map.entry("definition", "定义"),

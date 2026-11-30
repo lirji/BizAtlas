@@ -1,6 +1,6 @@
-# BizAtlas · 系统知识深化与轻量复用
+# BizAtlas · 全站知识探索体验
 
-- 任务分支 `feat/bizatlas-knowledge-reuse`，基线 `6ab9c4f`。知识深度、数量、验收记录及下一批以 [知识台账](KNOWLEDGE_PROGRESS.md#已验收批次与下一批) 为准。
-- 探索发行 8、9 已同步并验证。搜索运营、广告投放、会员积分完成限定范围 D2 走查。系统研究包支持导出 Markdown 和 JSON。验证证据为 `.runtime/reuse-final-9.log` 及 `.runtime/reuse-idempotence-9.log`。
-- 下一批从开放平台授权变更、调用监控、回调和批量任务运维开始，复用原开放平台链路及研究包。运行入口见 [MVP 0.1 运行说明](docs/mvp-0.1/README.md)。
-- [轻量 AI 只读试点](docs/09-AI应用能力规划.md#轻量只读试点) 待 Provider、费用、密钥及外传授权确定。原 `.idea/` 用户文件保留。
+- 任务分支 `feat/bizatlas-exploration-ux`，基线 `b949417`。使用探索发行 9 的 430 张候选卡片及 130 个可读系统模块。保留原 `.idea/`。
+- 已交付全景预览、能力树联动、流程图与泳道、系统总览、设计中心及研发导出体验。展示元数据依据精确卡片，原文、证据、权限及发行边界继续由统一读取服务管理。
+- 通过生产构建、数据校验、17 项 HTTP 契约、隔离 MySQL 历史/权限回归及 20 项 Chromium 用例。15 个页面已完成 1440、1024、390px 截图检查。证据在 `.runtime/ux-delivery-verify.log`、`.runtime/ux-delivery-browser.log` 和 `.runtime/ux-evidence/index.html`。
+- [设计决策、订单导出走查及适用范围](docs/product-design/全站体验验收.md)。下一知识批从 [台账](KNOWLEDGE_PROGRESS.md#已验收批次与下一批) 的开放平台 D2 恢复。更完整的流程状态和外部项目实测依对应业务资料及授权推进。

@@ -65,11 +65,12 @@ export async function logout() {
   });
 }
 
-export function useRead<T>(path: string) {
+export function useRead<T>(path: string, enabled = true) {
   return useQuery<T, ApiProblem>({
     queryKey: [path],
     queryFn: () => api<T>(path),
     retry: false,
+    enabled,
     staleTime: 0,
   });
 }

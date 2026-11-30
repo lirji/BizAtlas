@@ -3,7 +3,7 @@ import { Checkbox, Select, Tabs } from "antd";
 import { Link } from "react-router";
 import pack from "../../knowledge-data/packages/solution.marketplace-shop.json";
 import imports from "../../fixtures/import/scenarios.json";
-import { currentLink, useRead } from "./api";
+import { refLink, useRead } from "./api";
 import type { Home, Search } from "./contracts";
 import { Breadcrumb, Feedback, Icon, Load, Status } from "./main";
 
@@ -20,6 +20,7 @@ const statuses: Record<string, string> = {
 
 export function PlanPrototype() {
   const cards = useRead<Search>("/search?domain=domain.shop&limit=50");
+  const home = useRead<Home>("/home");
   const [selected, setSelected] = useState<string[]>(
     pack.members.filter((x) => x.role === "REQUIRED").map((x) => x.ref),
   );
@@ -43,9 +44,10 @@ export function PlanPrototype() {
       </div>
       <Load state={cards}>
         {(data) => {
-          const name = (ref: string) =>
-            data.items.find((c) => c.ref.id === ref.split("@")[0])?.title ||
-            ref;
+          const visible = new Map(data.items.map((item) => [item.ref.id + "@" + item.ref.version, item]));
+          const available = selection.filter((item) => visible.has(item.ref));
+          const name = (ref: string) => visible.get(ref)?.title || "此选集未取得可读精确版本";
+          const release = home.data?.release?.sequence;
           return (
             <div className="prototype-layout">
               <div>
@@ -88,7 +90,8 @@ export function PlanPrototype() {
                           <td>
                             <Checkbox
                               aria-label={"选用 " + name(m.ref)}
-                              checked={selected.includes(m.ref)}
+                              checked={selected.includes(m.ref) && visible.has(m.ref)}
+                              disabled={!visible.has(m.ref)}
                               onChange={(e) =>
                                 setSelected((values) =>
                                   e.target.checked
@@ -99,10 +102,8 @@ export function PlanPrototype() {
                             />
                           </td>
                           <td>
-                            <Link to={currentLink(m.ref.split("@")[0])}>
-                              {name(m.ref)}
-                            </Link>
-                            <small className="table-sub">{m.ref}</small>
+                            {visible.has(m.ref) ? <Link to={refLink(visible.get(m.ref)!.ref, release)}>{name(m.ref)}</Link> : <span className="muted">{name(m.ref)}</span>}
+                            {visible.has(m.ref) && <small className="table-sub">{m.ref}</small>}
                           </td>
                           <td>{roles[m.role]}</td>
                         </tr>
@@ -112,9 +113,10 @@ export function PlanPrototype() {
               </div>
               <aside className="side-info">
                 <h2>组合预览</h2>
-                <p>已选 {selection.length} 项</p>
+                <p>已选 {available.length} 项可读知识</p>
+                <Link to="/map?view=systems">按业务系统浏览</Link>
                 <ul>
-                  {selection.map((x) => (
+                  {available.map((x) => (
                     <li key={x.ref}>{name(x.ref)}</li>
                   ))}
                 </ul>
@@ -132,13 +134,14 @@ export function PlanPrototype() {
                 </ul>
                 <button
                   className="button"
-                  disabled={!selection.length}
+                  disabled={!available.length}
                   onClick={() => {
                     const exportData = {
                       use: "RESEARCH",
                       prototype: true,
                       source: pack.id + "@" + pack.version,
-                      selected: selection,
+                      release: release,
+                      selected: available,
                       gaps: pack.gaps,
                     };
                     const url = URL.createObjectURL(
@@ -179,7 +182,7 @@ export function WorkbenchPrototype() {
             <Icon name="flask" size={16} /> 可交互设计原型
           </span>
           <h1>知识生产工作台</h1>
-          <p>从专题建设缺口进入准备、核对和导入预览。</p>
+          <p>按专题查询建设缺口，预览导入结果与条目修复位置。</p>
         </div>
       </div>
       <Tabs
@@ -197,7 +200,7 @@ export function WorkbenchPrototype() {
                           <h2>{t.title}</h2>
                           <p>{t.gap}</p>
                         </div>
-                        <Status value={t.status} />
+                        <div className="workbench-topic-meta"><Status value={t.status} /><small>{t.count} 张可读知识</small></div>
                         <Icon name="chevron" size={16} />
                       </Link>
                     ))}

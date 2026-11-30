@@ -1,19 +1,22 @@
-import { useState } from "react";
-import { Link, useParams, useSearchParams } from "react-router";
-import { Tabs } from "antd";
+import { useEffect, useRef, useState } from "react";
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router";
+import { Input, Segmented, Select, Tabs } from "antd";
 import { currentLink, refLink, useRead } from "./api";
 import type {
   Detail,
   DesignExample,
   Edge,
   Home,
+  MapResult,
   Page,
   Search,
+  Summary,
   Section,
   VersionEntry,
 } from "./contracts";
 import { Breadcrumb, Feedback, Icon, Load, Status } from "./main";
-import { DesignTile, TYPE } from "./explore";
+import { CardRows, TYPE } from "./explore";
+import { MenuReference } from "./menu-reference";
 
 const RELATION: Record<string, string> = {
   CONTAINS: "能力层级",
@@ -64,33 +67,173 @@ const DIM: Record<string, string> = {
 };
 
 export function DesignIndex() {
-  const read = useRead<Search>("/search?type=UX_PATTERN&limit=50");
+  const [params, setParams] = useSearchParams();
+  const kind = params.get("kind") || "UX_PATTERN";
+  const q = params.get("q") || "";
+  const domain = params.get("domain") || "";
+  const release = params.get("release");
+  const [draft, setDraft] = useState(q);
+  useEffect(() => setDraft(q), [q]);
+  const nav = useLocation();
+  const pending = useRef(params);
+  useEffect(() => { pending.current = params; }, [params]);
+  function update(changes: Record<string, string | null>) {
+    // 切换视图后立刻搜索时保留最新选择，避免第二次导航覆盖尚未提交的视图切换。
+    const next = new URLSearchParams(pending.current);
+    if (["kind", "domain", "q"].some((key) => key in changes)) {
+      next.delete("cursor");
+      next.delete("preview");
+    }
+    for (const [key, value] of Object.entries(changes)) {
+      if (value) next.set(key, value);
+      else next.delete(key);
+    }
+    pending.current = next;
+    setParams(next, { state: { preserveScroll: "preview" in changes } });
+  }
+  const search = new URLSearchParams({ type: kind === "MENU" ? "UX_PATTERN" : kind, limit: "24" });
+  for (const key of ["q", "domain", "cursor", "release"]) {
+    const value = params.get(key);
+    if (value) search.set(key, value);
+  }
+  const read = useRead<Search>("/search?" + search, kind !== "MENU");
+  const home = useRead<Home>("/home" + (release ? "?release=" + encodeURIComponent(release) : ""));
+  const currentRelease = home.data?.release?.sequence;
   return (
     <>
       <Breadcrumb current="产品设计" />
       <div className="page-header">
-        <div>
-          <h1>产品设计参考</h1>
-          <p>从通用后台模式到业务页面，查看字段、筛选、操作权限与继承差异。</p>
-        </div>
+        <div><h1>产品设计中心</h1><p>按业务系统查功能、终端菜单和可复用的页面结构。</p></div>
+      </div>
+      <div className="design-toolbar">
+        <Segmented aria-label="设计知识类型" value={kind} options={[
+          { label: "页面设计", value: "UX_PATTERN" }, { label: "系统功能", value: "FUNCTION" }, { label: "菜单模板", value: "MENU" },
+        ]} onChange={(value) => update({ kind: String(value) })} />
+        {kind !== "MENU" && (
+          <form onSubmit={(event) => { event.preventDefault(); update({ q: draft.trim() || null }); }}>
+            <Input aria-label="搜索设计知识" allowClear prefix={<Icon name="search" size={16} />} placeholder="标题、字段或操作"
+              value={draft} onChange={(event) => { setDraft(event.target.value); if (!event.target.value) update({ q: null }); }} />
+            <Select aria-label="筛选设计领域" value={domain} onChange={(value) => update({ domain: value || null })}
+              options={[{ label: "全部领域", value: "" }, ...(home.data?.domains || []).map((entry) => ({ label: entry.title, value: entry.code }))]} />
+            <button className="button" type="submit">搜索</button>
+          </form>
+        )}
+      </div>
+      {kind === "MENU" ? <DesignMenus selected={params.get("module")} release={currentRelease} choose={(value) => update({ module: value })} /> : (
+        <Load state={read}>
+          {(data) => (
+            <>
+              <div className="design-results-heading"><h2>{kind === "FUNCTION" ? "功能清单" : "页面设计"}</h2><span>{data.total} 项</span></div>
+              {!data.items.length && <Feedback message="没有符合条件的设计知识" />}
+              {kind === "UX_PATTERN" ? <DesignCatalog items={data.items} selection={params.get("preview")} release={currentRelease}
+                onSelection={(preview) => update({ preview })} /> : <CardRows items={data.items} release={currentRelease} />}
+              <div className="pagination">
+                {params.has("cursor") && <Link to={{ pathname: nav.pathname, search: "?" + new URLSearchParams([...params].filter(([key]) => key !== "cursor")) }} className="button">返回第一页</Link>}
+                {data.nextCursor && <button className="button" onClick={() => update({ cursor: data.nextCursor })}>下一页 <Icon name="arrow" size={15} /></button>}
+              </div>
+            </>
+          )}
+        </Load>
+      )}
+    </>
+  );
+}
+
+function DesignCatalog({ items, selection, release, onSelection }: {
+  items: Summary[]; selection: string | null; release?: number; onSelection: (value: string | null) => void;
+}) {
+  const ref = (item: Summary) => item.ref.id + "@" + item.ref.version;
+  const selected = items.find((item) => ref(item) === selection);
+  return (
+    <div className={"design-catalog" + (selected ? " has-preview" : "")}>
+      <div className="design-catalog-results">
+        {items.map((item) => (
+          <button type="button" key={ref(item)} aria-pressed={item === selected} onClick={() => onSelection(item === selected ? null : ref(item))}>
+            <span className="entry-icon"><Icon name="layout" size={18} /></span>
+            <span><strong>{item.title}</strong><small>{item.summary}</small></span>
+            <Icon name="chevron" size={14} />
+          </button>
+        ))}
+      </div>
+      {selected && <DesignQuickView key={ref(selected)} item={selected} release={release} close={() => onSelection(null)} />}
+    </div>
+  );
+}
+
+function DesignQuickView({ item, release, close }: { item: Summary; release?: number; close: () => void }) {
+  const path = "/knowledge/" + encodeURIComponent(item.ref.id) + "/versions/" + item.ref.version + (release ? "?release=" + release : "");
+  const read = useRead<Detail>(path);
+  const preview = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (window.matchMedia("(max-width: 720px)").matches) preview.current?.scrollIntoView({ block: "start" });
+  }, [item.ref.id, item.ref.version]);
+  return (
+    <aside ref={preview} className="design-quick" aria-label="页面字段与交互预览">
+      <div className="preview-heading"><div><span className="quiet-label">页面设计</span><h2>{item.title}</h2></div>
+        <button type="button" className="icon-button" aria-label="关闭页面预览" onClick={close}>×</button>
       </div>
       <Load state={read}>
-        {(data) => (
-          <div className="design-grid">
-            {data.items.map((item) => (
-              <DesignTile key={item.ref.id} item={item} />
-            ))}
-          </div>
-        )}
+        {(detail) => {
+          const design = detail.designExample;
+          const groups = [
+            ["展示字段", design?.fields?.map((field) => field.label)],
+            ["筛选条件", design?.filters?.map((field) => field.label)],
+            ["页面操作", design?.actions?.map((action) => action.label)],
+          ] as const;
+          return (
+            <>
+              {groups.some(([, values]) => values?.length) ? groups.map(([label, values]) => values?.length ?
+                <section className="quick-design-group" key={label}><h3>{label}</h3><ul>{values.map((value, index) => <li key={value + index}>{value}</li>)}</ul></section> : null
+              ) : <div className="quick-design-group">
+                <p>此版本暂无结构化页面样例。</p>
+                {detail.sections.filter((section) => ["task", "elements", "actions"].includes(section.key) && section.text).map((section) =>
+                  <details key={section.key}><summary>{section.label}</summary><p>{section.text}</p></details>)}
+              </div>}
+              <Link className="button primary" to={refLink(item.ref, detail.release.sequence)}>查看完整页面规范 <Icon name="arrow" size={15} /></Link>
+            </>
+          );
+        }}
       </Load>
-    </>
+    </aside>
+  );
+}
+
+function DesignMenus({ selected, release, choose }: { selected: string | null; release?: number; choose: (value: string) => void }) {
+  const suffix = release ? "&release=" + release : "";
+  const directory = useRead<MapResult>("/maps/atlas?limit=50" + suffix);
+  const ref = selected || "";
+  const topic = ref.split(".")[1] || "atlas";
+  const detail = useRead<MapResult>("/maps/" + topic + "?module=" + encodeURIComponent(ref) + suffix, !!selected);
+  return (
+    <Load state={directory}>
+      {(data) => (
+        <section className="design-menu-browser">
+          <label><strong>业务系统</strong>
+            <Select showSearch optionFilterProp="label" aria-label="选择业务系统" placeholder="搜索或选择一个业务系统" value={selected ?? undefined}
+              onChange={choose} options={data.moduleGroups.map((group) => ({
+                label: group.title, options: group.modules.map((module) => ({ value: module.key, label: module.title })),
+              }))} />
+          </label>
+          {selected ? <Load state={detail}>{(result) => result.module && (
+            <>
+              <div className="design-results-heading"><h2>{result.module.title}</h2><Link to={"/map/" + topic + "?module=" + encodeURIComponent(ref) + suffix + "#module-menus"}>查看系统总览 <Icon name="arrow" size={14} /></Link></div>
+              {result.module.menus.length > 0 ? <MenuReference menus={result.module.menus} release={result.release?.sequence} /> : <Feedback message="该系统在此发行暂无可读菜单模板" />}
+            </>
+          )}</Load> : <Feedback message="选择业务系统后查看不同终端和角色的菜单模板。" />}
+        </section>
+      )}
+    </Load>
   );
 }
 
 export function DetailPage() {
   const { id = "", version } = useParams();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [copied, setCopied] = useState("");
   const [search, set] = useSearchParams();
   const release = search.get("release");
+  useEffect(() => setCopied(""), [id, version, release]);
   const representation = search.get("representation");
   const params = new URLSearchParams();
   if (release && version) params.set("release", release);
@@ -99,7 +242,7 @@ export function DetailPage() {
   const state = useRead<Detail>(
     base + (version ? "/versions/" + version : "") + "?" + params,
   );
-  const home = useRead<Home>("/home");
+  const home = useRead<Home>("/home" + (release ? "?release=" + encodeURIComponent(release) : ""));
   function setRepresentation(mode: string) {
     set((p) => {
       const next = new URLSearchParams(p);
@@ -140,6 +283,7 @@ export function DetailPage() {
                   : []),
               ]}
             />
+            {location.state?.fromMap && <button className="button small reading-back" onClick={() => navigate(-1)}>返回地图工作区</button>}
             <div className="read-layout">
               <article className="knowledge-article">
                 <header className="article-header" id="overview">
@@ -152,6 +296,18 @@ export function DetailPage() {
                   </div>
                   <h1>{item.title}</h1>
                   <p className="lead">{item.summary}</p>
+                  <div className="reading-actions">
+                    <button type="button" className="button small" onClick={async () => {
+                      const href = new URL(refLink(item.ref, detail.release.sequence), window.location.origin).href;
+                      try {
+                        await navigator.clipboard.writeText(item.ref.id + "@" + item.ref.version + " · 发行 " + detail.release.sequence + "\n" + href);
+                        setCopied("已复制精确引用");
+                      } catch {
+                        setCopied(href);
+                      }
+                    }}>复制精确引用</button>
+                    {copied && <span role="status">{copied}</span>}
+                  </div>
                   <div className="chips">
                     {item.channel === "EXPLORE" && <Status value="CANDIDATE" />}
                     <Status value={item.lifecycle} />
@@ -165,6 +321,12 @@ export function DetailPage() {
                     </span>
                   </div>
                 </header>
+                <details className="mobile-article-toc">
+                  <summary>在此页面</summary>
+                  <nav aria-label="知识章节">
+                    {toc.map((entry) => <a href={"#" + entry.id} key={entry.id}>{entry.label}</a>)}
+                  </nav>
+                </details>
                 <div className="context-band">
                   <div>
                     <strong>适用范围</strong>

@@ -1,0 +1,420 @@
+{
+  "modules": {
+    "module.ecommerce.order": {
+      "depth": "D3",
+      "since": 4,
+      "anchors": [
+        "flow.order.commitment@1",
+        "ux.order.list@1"
+      ]
+    },
+    "module.ecommerce.price": {
+      "depth": "D2",
+      "since": 3,
+      "anchors": [
+        "flow.pricing.release-to-quote@1"
+      ]
+    },
+    "module.ecommerce.inventory": {
+      "depth": "D2",
+      "since": 3,
+      "anchors": [
+        "ux.inventory.reservation-ledger@1"
+      ]
+    },
+    "module.ecommerce.delivery": {
+      "depth": "D2",
+      "since": 3,
+      "anchors": [
+        "flow.delivery.route-handover@1"
+      ]
+    },
+    "module.marketing.campaign-center": {
+      "depth": "D2",
+      "since": 5,
+      "anchors": [
+        "flow.marketing.campaign-lifecycle@1"
+      ]
+    },
+    "module.discovery.search-ops": {
+      "depth": "D2",
+      "since": 8,
+      "anchors": [
+        "flow.search.policy-release@1"
+      ]
+    },
+    "module.discovery.campaign": {
+      "depth": "D2",
+      "since": 8,
+      "anchors": [
+        "flow.ads.delivery-control@1"
+      ]
+    },
+    "module.membership.points": {
+      "depth": "D2",
+      "since": 9,
+      "anchors": [
+        "flow.points.order-reward-reversal@1"
+      ]
+    }
+  },
+  "flows": {
+    "flow.marketing.campaign-lifecycle@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "ARROW",
+      "steps": [
+        {
+          "label": "活动版本审批",
+          "lane": "活动中心"
+        },
+        {
+          "label": "可售与配额核对",
+          "lane": "商品与库存"
+        },
+        {
+          "label": "预算授权",
+          "lane": "预算中心",
+          "related": [
+            "rule.campaign.budget-state@1"
+          ]
+        },
+        {
+          "label": "资格确认",
+          "lane": "用户与风控"
+        },
+        {
+          "label": "登记参与意图",
+          "lane": "活动中心",
+          "related": [
+            "cap.account.identity@1"
+          ]
+        },
+        {
+          "label": "确认业务结果",
+          "lane": "订单与抽奖"
+        },
+        {
+          "label": "权益履约",
+          "lane": "权益中心",
+          "related": [
+            "fn.benefit.reconcile-intent@1",
+            "cap.draw.fulfil@2"
+          ]
+        },
+        {
+          "label": "对账与复盘",
+          "lane": "预算与库存",
+          "related": [
+            "fn.campaign.match-receipts@1"
+          ]
+        }
+      ],
+      "branches": [
+        {
+          "clause": 1,
+          "step": 5
+        }
+      ],
+      "primary": true
+    },
+    "flow.commerce.order-to-settlement@1": {
+      "kind": "FORWARD",
+      "separator": "SEMICOLON",
+      "steps": [
+        {
+          "label": "检查商品可售",
+          "lane": "商品中心"
+        },
+        {
+          "label": "报价与优惠资格",
+          "lane": "价格与营销"
+        },
+        {
+          "label": "库存占用回执",
+          "lane": "库存中心"
+        },
+        {
+          "label": "保存订单承诺",
+          "lane": "订单中心"
+        },
+        {
+          "label": "支付确认",
+          "lane": "支付中心"
+        },
+        {
+          "label": "交付凭证",
+          "lane": "履约中心"
+        },
+        {
+          "label": "结算明细",
+          "lane": "结算中心"
+        }
+      ],
+      "branches": [
+        {
+          "clause": 0,
+          "step": 1
+        },
+        {
+          "clause": 3,
+          "step": 5
+        },
+        {
+          "clause": 4,
+          "step": 6
+        }
+      ],
+      "primary": true
+    },
+    "flow.commerce.reverse-after-sale@1": {
+      "kind": "REVERSE",
+      "separator": "ARROW",
+      "steps": [
+        {
+          "label": "登记逆向事项",
+          "lane": "订单中心"
+        },
+        {
+          "label": "停止履约或验收",
+          "lane": "履约与售后"
+        },
+        {
+          "label": "退款与退券",
+          "lane": "支付与营销"
+        },
+        {
+          "label": "检验与库存恢复",
+          "lane": "库存中心"
+        },
+        {
+          "label": "结算冲减",
+          "lane": "结算中心"
+        },
+        {
+          "label": "核对结果",
+          "lane": "对账"
+        }
+      ],
+      "branches": [
+        {
+          "clause": 0,
+          "step": 2
+        },
+        {
+          "clause": 1,
+          "step": 2
+        },
+        {
+          "clause": 2,
+          "step": 3
+        },
+        {
+          "clause": 3,
+          "step": 4
+        }
+      ],
+      "primary": false
+    },
+    "flow.discovery.search-reco-ad-delivery@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "steps": [
+        {
+          "label": "查询理解",
+          "lane": "搜索"
+        },
+        {
+          "label": "候选召回",
+          "lane": "搜索"
+        },
+        {
+          "label": "排序或回退",
+          "lane": "推荐"
+        },
+        {
+          "label": "投放准入",
+          "lane": "广告"
+        },
+        {
+          "label": "确认曝光",
+          "lane": "展示"
+        },
+        {
+          "label": "确认点击及订单",
+          "lane": "事件"
+        },
+        {
+          "label": "归因计量",
+          "lane": "计量"
+        }
+      ],
+      "branches": [
+        {
+          "clause": 1,
+          "step": 3
+        },
+        {
+          "clause": 2,
+          "step": 2
+        },
+        {
+          "clause": 3,
+          "step": 5
+        },
+        {
+          "clause": 4,
+          "step": 6
+        }
+      ],
+      "primary": true
+    },
+    "flow.order.o2o-pickup@1": {
+      "kind": "LIFECYCLE",
+      "separator": "ARROW",
+      "steps": [
+        {
+          "label": "可售门店",
+          "lane": "订单中心"
+        },
+        {
+          "label": "保存承诺",
+          "lane": "订单中心"
+        },
+        {
+          "label": "门店备货",
+          "lane": "门店"
+        },
+        {
+          "label": "待提身份核对",
+          "lane": "门店"
+        },
+        {
+          "label": "单次签收",
+          "lane": "门店"
+        },
+        {
+          "label": "归并订单投影",
+          "lane": "订单中心"
+        }
+      ],
+      "branches": [
+        {
+          "clause": 0,
+          "step": 0
+        },
+        {
+          "clause": 1,
+          "step": 3
+        },
+        {
+          "clause": 2,
+          "step": 4
+        }
+      ],
+      "primary": false
+    },
+    "flow.integration.partner-journey@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "steps": [
+        {
+          "label": "应用入驻",
+          "lane": "开放平台"
+        },
+        {
+          "label": "租户授权",
+          "lane": "租户"
+        },
+        {
+          "label": "接口校验",
+          "lane": "开放平台"
+        },
+        {
+          "label": "业务回执",
+          "lane": "业务系统"
+        },
+        {
+          "label": "回调接收",
+          "lane": "第三方应用"
+        },
+        {
+          "label": "按范围补查",
+          "lane": "第三方应用"
+        },
+        {
+          "label": "运营核对",
+          "lane": "开放平台"
+        }
+      ],
+      "branches": [
+        {
+          "clause": 0,
+          "step": 1
+        },
+        {
+          "clause": 1,
+          "step": 2
+        },
+        {
+          "clause": 2,
+          "step": 4
+        },
+        {
+          "clause": 3,
+          "step": 1
+        }
+      ],
+      "primary": true
+    },
+    "flow.points.order-reward-reversal@1": {
+      "kind": "LIFECYCLE",
+      "separator": "SEMICOLON",
+      "primary": true,
+      "steps": [
+        {
+          "label": "积分入账",
+          "lane": "积分中心",
+          "related": [
+            "model.points.account-ledger@1"
+          ]
+        },
+        {
+          "label": "占用积分与兑换",
+          "lane": "权益中心",
+          "related": [
+            "cap.benefit.delivery-ledger@1"
+          ]
+        },
+        {
+          "label": "退款后复核积分",
+          "lane": "售后与积分",
+          "related": [
+            "flow.commerce.reverse-after-sale@1"
+          ]
+        }
+      ],
+      "branches": [
+        {
+          "clause": 0,
+          "step": 0
+        },
+        {
+          "clause": 1,
+          "step": 1
+        }
+      ],
+      "transitions": [
+        {
+          "from": "兑换积分已占用",
+          "to": "兑换确认",
+          "evidence": "触发权益发放后确认"
+        },
+        {
+          "from": "兑换积分已占用",
+          "to": "占用积分已释放",
+          "evidence": "确认撤销后释放"
+        }
+      ]
+    }
+  }
+}

@@ -288,6 +288,33 @@ def verify_design(plan, cards):
             require(target in parent["refs"] and cards[target]["type"] == "UX_PATTERN", f"{key}: menu page outside module")
 
 
+def verify_map_presentations(cards, edges, plans):
+    data = read(DATA / "product-design/map-presentations.json")
+    for exact, spec in data["flows"].items():
+        body = cards[exact]["body"]
+        require(cards[exact]["type"] == "FLOW", f"{exact}: presentation needs a FLOW card")
+        separator = "→" if spec["separator"] == "ARROW" else "；"
+        steps = [part.strip() for part in body["steps"].split(separator) if part.strip()]
+        branches = [part.strip() for part in body["branches"].split("；") if part.strip()]
+        require(len(steps) == len(spec["steps"]), f"{exact}: step selection differs from source")
+        require(all(0 <= branch["clause"] < len(branches) and 0 <= branch["step"] < len(steps)
+                    for branch in spec["branches"]), f"{exact}: branch does not map to a source clause")
+        neighbors = {edge["target"] if edge["source"] == exact else edge["source"]
+                     for edge in edges.values() if exact in (edge["source"], edge["target"])}
+        for step in spec["steps"]:
+            require(set(step.get("related", [])) <= neighbors, f"{exact}: step reference needs a knowledge relationship")
+        for transition in spec.get("transitions", []):
+            require(transition["evidence"] in body["steps"] or transition["evidence"] in body["branches"],
+                    f"{exact}: state transition needs an exact excerpt")
+    for module, review in data["modules"].items():
+        plan = next(p for p in plans if p["sequence"] == review["since"])
+        catalog = read(DATA / plan["catalog"])
+        modules = {m["key"]: set(m["refs"]) for topic in catalog["topics"].values()
+                   for group in topic.get("moduleGroups", []) for m in group["modules"]}
+        require(module in modules and set(review["anchors"]) <= modules[module],
+                f"{module}: review must match the source release and module")
+
+
 def verify_baseline_audit(edges):
     """Replay the four V1.1 qualification and audit conditions against the seeded assertion."""
     matrix = read(ROOT / "examples" / "验证矩阵.md")
@@ -414,6 +441,7 @@ def main():
         edge_scope[read(DATA / plan["catalog"])["version"]] = edges
         verify_baseline_audit(edges)
         verify_design(plan, cards)
+    verify_map_presentations(cards, edges, releases)
     packages = {}
     for name in releases[-1]["packages"]:
         path = DATA / "packages" / name

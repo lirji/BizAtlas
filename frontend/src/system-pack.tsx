@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Modal } from "antd";
+import { Checkbox, Modal } from "antd";
 import { Link } from "react-router";
 import { refLink, researchPackRequest, useRead } from "./api";
 import type { Edge, ModuleOverview, Session, Summary } from "./contracts";
@@ -90,7 +90,7 @@ export function SystemPackExport({
         footer={null}
         width={760}
       >
-        <p className="muted">探索发行 {release} · 研究候选 · 来源与版本随所选内容保留</p>
+        <p className="muted">探索发行 {release} · 研究候选 · 保留每项来源及精确版本</p>
         <fieldset className="pack-options" disabled={busy}>
           <legend>选择知识内容</legend>
           <button type="button" className="button small" onClick={() => change(selected.length === choices.length ? [] : choices.map(([code]) => code))}>
@@ -98,22 +98,19 @@ export function SystemPackExport({
           </button>
           <div>
             {choices.map(([code, label]) => (
-              <label key={code}>
-                <input
-                  type="checkbox"
-                  checked={selected.includes(code)}
-                  onChange={(event) => change(event.target.checked ? [...selected, code] : selected.filter((key) => key !== code))}
-                />
-                {label}
-              </label>
+              <div className="pack-choice" key={code}>
+                <Checkbox aria-label={label} checked={selected.includes(code)}
+                  onChange={(event) => change(event.target.checked ? [...selected, code] : selected.filter((key) => key !== code))}>{label}</Checkbox>
+                <small>{code === "MENU" ? module.menus.length : (module.counts[code] || 0)}</small>
+              </div>
             ))}
           </div>
         </fieldset>
         <div className="pack-actions">
-          <button className="button" disabled={busy || !selected.length} onClick={() => generate("PREVIEW")}>
+          <button className={"button" + (!preview?.ready ? " primary" : "")} disabled={busy || !selected.length} onClick={() => generate("PREVIEW")}>
             {busy ? "处理中" : "预览选集"}
           </button>
-          <button className="button" disabled={busy || !preview?.ready} onClick={() => generate("MARKDOWN")}>下载 Markdown</button>
+          <button className={"button" + (preview?.ready ? " primary" : "")} disabled={busy || !preview?.ready} onClick={() => generate("MARKDOWN")}>下载 Markdown</button>
           <button className="button" disabled={busy || !preview?.ready} onClick={() => generate("JSON")}>下载 JSON</button>
         </div>
         {feedback && <p role="status">{feedback}</p>}
@@ -125,6 +122,19 @@ export function SystemPackExport({
                 <h3>选集预览</h3>
                 <p>{preview.members.length} 张知识 · {preview.relations.length} 条关系 · {preview.menus.length} 份菜单</p>
                 {preview.researchPack && <p className="muted">组合自 {preview.researchPack} 及本模块</p>}
+                <details>
+                  <summary>在 Codex 中使用</summary>
+                  <p>将 Markdown 文件添加到研发任务。请核对能力、功能、菜单和页面，并列出使用的知识版本、缺口及验收场景。</p>
+                  <button className="button small" onClick={async () => {
+                    const prompt = "用 " + module.key + "-r" + release + ".md 评审" + module.title + "。列出可直接引用的能力、功能、菜单、页面、流程及规则，附精确版本。单独记录组合方案、补充建议、缺口、待核验条件和验收场景。";
+                    try {
+                      await navigator.clipboard.writeText(prompt);
+                      setFeedback("已复制研发提示词");
+                    } catch {
+                      setFeedback(prompt);
+                    }
+                  }}>复制研发提示词</button>
+                </details>
                 <details>
                   <summary>查看知识与补齐的依赖</summary>
                   <ul>

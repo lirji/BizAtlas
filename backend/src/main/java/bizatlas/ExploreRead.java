@@ -4,6 +4,7 @@ import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 import java.io.IOException;
 import java.util.*;
@@ -22,11 +23,18 @@ class ExploreRead {
             "cap.shop.qualification", "scn.draw.retry");
     private static final List<String> MAP_VIEWS = List.of("atlas", "ecommerce", "marketing", "discovery", "b-end", "c-end",
             "membership", "commercialization", "open-platform");
+    private final JsonNode flowViews;
+    private final JsonNode moduleReviews;
     private final Map<String, List<String>> termLinks = new HashMap<>();
 
     ExploreRead(ObjectMapper json) throws IOException {
         try (var input = new ClassPathResource("terms.json").getInputStream()) {
             for (JsonNode term : json.readTree(input)) termLinks.put(t(term, "code"), strings(term.path("related")));
+        }
+        try (var input = new ClassPathResource("seed/product-design/map-presentations.json").getInputStream()) {
+            var presentations = json.readTree(input);
+            flowViews = presentations.path("flows");
+            moduleReviews = presentations.path("modules");
         }
     }
 
@@ -105,6 +113,11 @@ class ExploreRead {
                 .sorted(Comparator.comparing(node -> node.get("parentKey") != null)).toList()
                 : nodes.stream().filter(n -> parent.equals(n.get("parentKey"))).toList();
         var page = view.page(selected);
+        // 目录声明的子项可能已撤回。仅将本发行可读的分支标为可展开。
+        if (!"atlas".equals(key)) {
+            Set<Object> parents = nodes.stream().map(n -> n.get("parentKey")).filter(Objects::nonNull).collect(Collectors.toSet());
+            page.items().forEach(n -> n.put("hasChildren", parents.contains(n.get("key"))));
+        }
         var topic = topics.path(key);
         String moduleKey = view.request.getParameter("module");
         var groups = new ArrayList<Map<String, Object>>();
@@ -133,10 +146,29 @@ class ExploreRead {
         var flows = view.cards().stream().filter(c -> "FLOW".equals(c.get("type")))
                 .filter(c -> view.facets(c).getOrDefault("topic", List.of()).contains(key))
                 .filter(view::matchesFilters).map(view::summary).toList();
+        var presentations = new LinkedHashMap<String, JsonNode>();
+        for (var flow : flows) {
+            var ref = (Ref) flow.get("ref");
+            String exact = ref.id() + "@" + ref.version();
+            var spec = flowViews.path(exact);
+            if (spec.isObject()) presentations.put(exact, visibleFlowPresentation(view, spec));
+        }
         return row("view", key, "version", view.context == null ? 1 : view.context.sequence(),
                 "taxonomyVersion", view.context == null ? "" : view.context.taxonomyVersion(),
                 "nodes", page.items(), "release", view.context, "truncated", page.nextCursor() != null, "nextCursor", page.nextCursor(),
-                "moduleGroups", groups, "module", overview, "flows", flows);
+                "moduleGroups", groups, "module", overview, "flows", flows, "flowViews", presentations);
+    }
+
+    /** 展示索引只能提供同一发行中可读的引用，具体关系继续由知识详情按权限解析。 */
+    private JsonNode visibleFlowPresentation(View view, JsonNode source) {
+        var result = source.deepCopy();
+        for (var step : result.path("steps")) {
+            var related = strings(step.path("related"));
+            if (related.isEmpty()) continue;
+            var allowed = ((ObjectNode) step).putArray("related");
+            for (String exact : related) if (view.byExactRef(exact) != null) allowed.add(exact);
+        }
+        return result;
     }
 
     private List<Map<String, Object>> moduleMembers(View view, JsonNode module) {
@@ -144,9 +176,24 @@ class ExploreRead {
     }
 
     private Map<String, Object> moduleSummary(View view, JsonNode module) {
-        int count = moduleMembers(view, module).size();
-        return row("key", t(module, "key"), "title", t(module, "title"), "domain", t(module, "domain"),
-                "status", count == 0 ? "PLANNED" : "CANDIDATE", "count", count);
+        var members = moduleMembers(view, module);
+        int count = members.size();
+        var counts = new TreeMap<String, Long>();
+        members.forEach(card -> counts.merge(string(card, "type"), 1L, Long::sum));
+        String key = t(module, "key");
+        String definition = t(module, "definition");
+        if (definition == null && count > 0) {
+            definition = members.stream().filter(card -> "CAPABILITY".equals(card.get("type"))).findFirst()
+                    .map(card -> string(card, "summary")).orElseGet(() -> string(members.getFirst(), "summary"));
+        }
+        var depth = moduleReviews.path(key);
+        boolean reviewed = view.context != null && count > 0 && depth.isObject()
+                && view.context.sequence() >= depth.path("since").asLong()
+                && strings(depth.path("anchors")).stream().allMatch(anchor -> view.byExactRef(anchor) != null);
+        return row("key", key, "title", t(module, "title"), "domain", t(module, "domain"),
+                "status", count == 0 ? "PLANNED" : "CANDIDATE", "count", count, "description", definition, "counts", counts,
+                "depth", reviewed ? t(depth, "depth") : null,
+                "availability", count > 0 ? "READABLE" : module.path("refs").isEmpty() ? "PLANNED" : "NO_READABLE_REFERENCE");
     }
 
     /** 模块编排不复制卡片正文。计数、菜单和精确引用都随当前权限变化。 */
@@ -165,8 +212,6 @@ class ExploreRead {
             }
             if (!entries.isEmpty()) roles.add(row("terminal", t(menu, "terminal"), "role", t(menu, "role"), "entries", entries));
         }
-        var counts = new TreeMap<String, Long>();
-        members.forEach(card -> counts.merge(string(card, "type"), 1L, Long::sum));
         var boundaries = view.edges().stream()
                 .filter(edge -> "REQUIRES".equals(edge.get("type")))
                 .filter(edge -> versions.contains(number(edge, "sourceVid")) || versions.contains(number(edge, "targetVid")))
@@ -180,7 +225,7 @@ class ExploreRead {
         var result = new LinkedHashMap<>(overview);
         result.putAll(row("definition", t(module, "definition"), "objects", strings(module.path("objects")),
                 "lifecycle", strings(module.path("lifecycle")), "gaps", strings(module.path("gaps")),
-                "counts", counts, "knowledge", members.stream().map(view::summary).toList(), "menus", roles, "dependencies", boundaries));
+                "knowledge", members.stream().map(view::summary).toList(), "menus", roles, "dependencies", boundaries));
         return result;
     }
 

@@ -72,7 +72,8 @@ test("首页进入电商地图和店铺领域", async ({ page }) => {
   ).toHaveCount(1);
   await page.getByRole("link", { name: /电商交易.*研究候选/ }).click();
   await page.getByRole("button", { name: "能力树", exact: true }).click();
-  await page.getByRole("link", { name: "商家与店铺", exact: true }).click();
+  await page.getByRole("button", { name: "商家与店铺", exact: true }).click();
+  await page.getByRole("link", { name: "查看领域百科" }).click();
   await expect(
     page.getByRole("heading", { name: "商家与店铺", exact: true }),
   ).toBeVisible();
@@ -83,7 +84,9 @@ test("首页进入电商地图和店铺领域", async ({ page }) => {
 
 test("店铺资质审核可查场景和规则", async ({ page }) => {
   await authenticate(page, "/map/ecommerce?view=tree");
-  await page.getByRole("link", { name: "店铺资质审核", exact: true }).click();
+  await page.getByRole("textbox", { name: "搜索能力节点" }).fill("店铺资质审核");
+  await page.getByRole("button", { name: "店铺资质审核", exact: true }).click();
+  await page.getByRole("link", { name: "查看完整知识" }).click();
   await expect(
     page.getByRole("heading", { name: "店铺资质审核", exact: true }),
   ).toBeVisible();
@@ -166,6 +169,7 @@ test("窄屏查看待建设领域及知识缺口", async ({ page }) => {
   await expect(
     page.getByRole("heading", { name: "开放平台", exact: true }),
   ).toBeVisible();
+  await page.getByText("探索发行 4", { exact: true }).click();
   await expect(page.getByText("建设缺口", { exact: true })).toBeVisible();
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
@@ -174,11 +178,11 @@ test("窄屏查看待建设领域及知识缺口", async ({ page }) => {
     page.getByRole("button", { name: /开发者入驻.*待建设/ }),
   ).toBeVisible();
   await expect(
-    page.getByRole("button", { name: /Webhook 事件交付.*可读知识/ }),
+    page.getByRole("button", { name: /Webhook 事件交付.*项知识/ }),
   ).toBeVisible();
   await page.goto("/map/open-platform");
   await expect(
-    page.getByRole("button", { name: /开发者入驻.*可读知识/ }),
+    page.getByRole("button", { name: /开发者入驻.*项知识/ }),
   ).toBeVisible();
 });
 
@@ -241,7 +245,8 @@ test("真实数据驱动两个明确标记的交互原型", async ({ page }) => 
 
 test("订单中心聚合展示菜单、功能、状态流程和历史引用", async ({ page }) => {
   await authenticate(page, "/map/ecommerce");
-  await page.getByRole("button", { name: /订单中心.*可读知识/ }).click();
+  await page.getByRole("button", { name: /^订单中心.*项知识/ }).click();
+  await page.getByRole("link", { name: "打开模块总览" }).click();
   await expect(
     page.getByRole("heading", { name: "订单中心", exact: true }),
   ).toBeVisible();
@@ -274,7 +279,8 @@ test("业务系统库直达订单，正逆向链路可读且历史发行保持�
 }) => {
   await authenticate(page, "/map?view=systems");
   await expect(page.getByRole("heading", { name: "业务系统库" })).toBeVisible();
-  await page.getByRole("link", { name: /^订单中心.*张可读知识/ }).click();
+  await page.getByRole("button", { name: /^订单中心.*项知识/ }).click();
+  await page.getByRole("link", { name: "打开模块总览" }).click();
   await expect(
     page.getByRole("heading", { name: "订单中心", exact: true }),
   ).toBeVisible();
@@ -297,7 +303,8 @@ test("业务系统库直达订单，正逆向链路可读且历史发行保持�
 
 test("商品模块可打开结构化表单，专题业务流程可切换", async ({ page }) => {
   await authenticate(page, "/map/ecommerce");
-  await page.getByRole("button", { name: /商品中心.*可读知识/ }).click();
+  await page.getByRole("button", { name: /^商品中心.*项知识/ }).click();
+  await page.getByRole("link", { name: "打开模块总览" }).click();
   await expect(
     page.getByRole("heading", { name: "商品中心", exact: true }),
   ).toBeVisible();
@@ -312,6 +319,72 @@ test("商品模块可打开结构化表单，专题业务流程可切换", async
   await page.goto("/map/marketing");
   await page.getByRole("button", { name: "业务流程", exact: true }).click();
   await expect(
-    page.getByRole("link", { name: /优惠券从发布到核销及回补/ }),
+    page.getByRole("button", { name: /优惠券从发布到核销及回补/ }),
   ).toBeVisible();
+});
+
+test("全景预览保留搜索和选中模块，并从总览返回原位", async ({ page }) => {
+  await authenticate(page, "/map/marketing?release=9");
+  const query = page.getByRole("textbox", { name: "搜索业务模块" });
+  await query.fill("营销活动中心");
+  await page.getByRole("button", { name: /^营销活动中心.*项知识/ }).click();
+  const pane = page.getByRole("complementary", { name: "模块快速预览" });
+  await expect(pane.getByText("D2 · 限定范围走查")).toBeVisible();
+  await expect(pane.getByRole("link", { name: /运营菜单/ })).toBeVisible();
+  await pane.getByRole("link", { name: "打开模块总览" }).click();
+  await expect(page).toHaveURL(/module=module.marketing.campaign-center/);
+  await page.getByRole("button", { name: "返回全景地图" }).click();
+  await expect(query).toHaveValue("营销活动中心");
+  await expect(pane.getByRole("heading", { name: "营销活动中心" })).toBeVisible();
+});
+
+test("流程从原文呈现泳道、异常、关联知识和受支持的状态迁移", async ({ page }) => {
+  await authenticate(page, "/map/marketing?view=flow");
+  await page.getByRole("button", { name: /权益履约.*权益中心/ }).click();
+  const step = page.locator(".flow-step-detail");
+  await expect(step).toContainText("权益发放、领取和核销");
+  await expect(step.getByRole("link").first()).toHaveAttribute("href", /release=9/);
+  await page.getByText("跨系统泳道", { exact: true }).click();
+  await expect(page.getByLabel("跨系统泳道，可横向滚动")).toBeVisible();
+  await expect(page.locator(".lane-connectors path")).toHaveCount(7);
+  await page.getByRole("button", { name: /抽奖活动生命周期/ }).click();
+  await expect(page.getByText("当前缺少可确认的结构化步骤，保留流程原文。")).toBeVisible();
+  await page.goto("/map/membership?view=flow");
+  await page.getByText("状态流转", { exact: true }).click();
+  await expect(page.getByLabel("状态流转图")).toContainText("确认撤销后释放");
+});
+
+test("设计中心按系统切换功能、菜单与精确页面结构", async ({ page }) => {
+  await authenticate(page, "/design?kind=MENU&module=module.membership.points&release=9");
+  await expect(page.getByRole("heading", { name: "产品设计中心" })).toBeVisible();
+  await page.getByRole("link", { name: "个人中心 / 积分明细" }).click();
+  await expect(page.getByRole("heading", { name: "页面结构预览" })).toBeVisible();
+  await expect(page).toHaveURL(/ux\.points\.consumer-wallet\/1\?release=9/);
+  await page.goBack();
+  await page.getByText("系统功能", { exact: true }).click();
+  await page.getByRole("textbox", { name: "搜索设计知识" }).fill("积分");
+  await page.getByRole("textbox", { name: "搜索设计知识" }).press("Enter");
+  await expect(page.getByRole("heading", { name: "功能清单" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /订单积分计算与入账/ })).toBeVisible();
+  await page.getByRole("radiogroup", { name: "设计知识类型" }).getByText("页面设计", { exact: true }).click();
+  await expect(page.getByRole("radio", { name: "页面设计", exact: true })).toBeChecked();
+  await page.getByRole("textbox", { name: "搜索设计知识" }).fill("订单列表");
+  await page.getByRole("textbox", { name: "搜索设计知识" }).press("Enter");
+  await page.getByRole("button", { name: /^订单列表/ }).click();
+  const preview = page.getByRole("complementary", { name: "页面字段与交互预览" });
+  await expect(preview.getByRole("heading", { name: "展示字段" })).toBeVisible();
+  await expect(preview.getByRole("heading", { name: "筛选条件" })).toBeVisible();
+  await expect(preview.getByRole("heading", { name: "页面操作" })).toBeVisible();
+  await expect(preview.getByRole("link", { name: "查看完整页面规范" })).toHaveAttribute("href", /ux\.order\.list\/1\?release=9/);
+});
+
+test("只读账号可浏览页面并保持工作台和导出边界", async ({ page }) => {
+  await page.goto("/map/ecommerce?module=module.ecommerce.order&release=9");
+  await page.getByLabel("账号", { exact: true }).fill("reader");
+  await page.getByLabel("密码", { exact: true }).fill(env.BIZATLAS_READER_PASSWORD);
+  await page.getByRole("button", { name: "登录", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "订单中心", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "导出系统知识包" })).toHaveCount(0);
+  await page.goto("/workbench");
+  await expect(page.getByText("当前账号没有工作台访问权限")).toBeVisible();
 });

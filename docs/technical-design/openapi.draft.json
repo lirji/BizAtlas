@@ -7602,6 +7602,12 @@
             "items": {
               "$ref": "#/components/schemas/Summary"
             }
+          },
+          "flowViews": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/FlowPresentation"
+            }
           }
         },
         "required": [
@@ -8711,6 +8717,30 @@
           "count": {
             "type": "integer",
             "minimum": 0
+          },
+          "description": {
+            "type": "string"
+          },
+          "counts": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "depth": {
+            "enum": [
+              "D1",
+              "D2",
+              "D3"
+            ]
+          },
+          "availability": {
+            "enum": [
+              "READABLE",
+              "PLANNED",
+              "NO_READABLE_REFERENCE"
+            ]
           }
         },
         "required": [
@@ -9104,6 +9134,100 @@
           "relations",
           "menus",
           "sources"
+        ]
+      },
+      "FlowPresentation": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "enum": [
+              "FORWARD",
+              "REVERSE",
+              "LIFECYCLE",
+              "CROSS_SYSTEM"
+            ]
+          },
+          "separator": {
+            "enum": [
+              "ARROW",
+              "SEMICOLON"
+            ]
+          },
+          "primary": {
+            "type": "boolean"
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "lane": {
+                  "type": "string"
+                },
+                "related": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "label",
+                "lane"
+              ]
+            }
+          },
+          "branches": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "clause": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "step": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "clause",
+                "step"
+              ]
+            }
+          },
+          "transitions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "from": {
+                  "type": "string"
+                },
+                "to": {
+                  "type": "string"
+                },
+                "evidence": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "from",
+                "to",
+                "evidence"
+              ]
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "separator",
+          "steps",
+          "branches"
         ]
       }
     }

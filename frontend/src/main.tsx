@@ -33,12 +33,14 @@ import {
   DomainPage,
   HomePage,
   Library,
-  MapPage,
   SearchPage,
   TermsPage,
 } from "./explore";
 import "./style.css";
 
+const MapPage = lazy(() =>
+  import("./map-page").then((m) => ({ default: m.MapPage })),
+);
 const DetailPage = lazy(() =>
   import("./knowledge").then((m) => ({ default: m.DetailPage })),
 );
@@ -256,9 +258,11 @@ export function Breadcrumb({
 export function SearchBox({
   initial = "",
   compact = false,
+  context,
 }: {
   initial?: string;
   compact?: boolean;
+  context?: URLSearchParams;
 }) {
   const go = useNavigate();
   const [text, setText] = useState(initial);
@@ -266,7 +270,10 @@ export function SearchBox({
   useEffect(() => setText(initial), [initial]);
   function submit(event: FormEvent) {
     event.preventDefault();
-    go("/search?" + new URLSearchParams({ q: text.trim() }));
+    const params = new URLSearchParams(context);
+    params.delete("cursor");
+    params.set("q", text.trim());
+    go("/search?" + params);
   }
   return (
     <form
@@ -400,7 +407,8 @@ function Shell({ session }: { session: Session }) {
   }, []);
   useEffect(() => {
     const key = location.key;
-    const saved = navigationType === "POP" ? scrollOffsets.get(key) || 0 : 0;
+    const saved = navigationType === "POP" ? scrollOffsets.get(key) || 0
+      : location.state?.preserveScroll ? window.scrollY : 0;
     const track = () => {
       scrollOffsets.set(key, window.scrollY);
       if (scrollOffsets.size > 80) {
@@ -409,14 +417,21 @@ function Shell({ session }: { session: Session }) {
       }
     };
     if (!location.hash) window.scrollTo(0, saved);
+    // 章节和分享链接在异步知识加载后仍应定位到目标。
+    const anchor = () => {
+      const target = location.hash && document.getElementById(location.hash.slice(1));
+      if (target) target.scrollIntoView();
+      return target;
+    };
     const observer = new ResizeObserver(() => {
-      if (saved > window.scrollY && document.documentElement.scrollHeight >= saved + window.innerHeight) {
+      if (anchor()) observer.disconnect();
+      else if (saved > window.scrollY && document.documentElement.scrollHeight >= saved + window.innerHeight) {
         window.scrollTo(0, saved);
         observer.disconnect();
       }
     });
     const main = document.getElementById("main-view");
-    if (!location.hash && saved && main) observer.observe(main);
+    if (!anchor() && (location.hash || saved) && main) observer.observe(main);
     window.addEventListener("scroll", track, { passive: true });
     const timeout = window.setTimeout(() => observer.disconnect(), 1200);
     return () => {
@@ -424,13 +439,13 @@ function Shell({ session }: { session: Session }) {
       observer.disconnect();
       window.clearTimeout(timeout);
     };
-  }, [location.key, location.hash, navigationType]);
+  }, [location.key, location.hash, location.state, navigationType]);
   return (
     <SessionContext.Provider value={session}>
       <a className="skip" href="#main-view">
         跳到内容
       </a>
-      <header className="app-header">
+      <header className={"app-header" + (location.pathname.startsWith("/map") ? " app-header-wide" : "")}>
         <div className="nav-frame">
           <Logo />
           <nav className="main-nav" aria-label="主导航">
@@ -478,7 +493,7 @@ function Shell({ session }: { session: Session }) {
           </div>
         </div>
       </header>
-      <main id="main-view" className="content-frame">
+      <main id="main-view" className={"content-frame" + (location.pathname.startsWith("/map") ? " content-wide" : "") + (location.pathname === "/workbench" ? " management-frame" : "")}>
         <Suspense fallback={<div className="loading">正在载入页面…</div>}>
           <Routes>
             <Route path="/" element={<HomePage />} />
