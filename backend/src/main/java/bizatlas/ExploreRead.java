@@ -150,8 +150,8 @@ class ExploreRead {
         for (var flow : flows) {
             var ref = (Ref) flow.get("ref");
             String exact = ref.id() + "@" + ref.version();
-            var spec = flowViews.path(exact);
-            if (spec.isObject()) presentations.put(exact, visibleFlowPresentation(view, spec));
+            var spec = flowPresentation(view, exact);
+            if (spec != null) presentations.put(exact, spec);
         }
         return row("view", key, "version", view.context == null ? 1 : view.context.sequence(),
                 "taxonomyVersion", view.context == null ? "" : view.context.taxonomyVersion(),
@@ -160,13 +160,15 @@ class ExploreRead {
     }
 
     /** 展示索引只能提供同一发行中可读的引用，具体关系继续由知识详情按权限解析。 */
-    private JsonNode visibleFlowPresentation(View view, JsonNode source) {
+    JsonNode flowPresentation(View view, String exact) {
+        var source = flowViews.path(exact);
+        if (!source.isObject()) return null;
         var result = source.deepCopy();
         for (var step : result.path("steps")) {
             var related = strings(step.path("related"));
             if (related.isEmpty()) continue;
             var allowed = ((ObjectNode) step).putArray("related");
-            for (String exact : related) if (view.byExactRef(exact) != null) allowed.add(exact);
+            for (String target : related) if (view.byExactRef(target) != null) allowed.add(target);
         }
         return result;
     }

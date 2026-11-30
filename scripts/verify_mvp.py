@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DESIGN = ROOT / "docs/technical-design"
 sys.path.insert(0, str(DESIGN / "verification"))
 from probe_mysql import MysqlProbe, read, reconstruct, verify_packages  # noqa: E402
-from verify_knowledge import release_plans  # noqa: E402
+from verify_knowledge import load_seed, release_plans, validators  # noqa: E402
 
 ENVFILE = ROOT / ".runtime/local.env"
 EXPECTED = read(DESIGN / "openapi.draft.json")
@@ -69,8 +69,8 @@ def verify_mysql():
     if plan["sequence"] >= 5:
         frozen = db.rows("SELECT JSON_ARRAY(m.sequence_no,COUNT(*)) FROM release_manifest m "
                          "JOIN release_card c ON c.manifest_id=m.id WHERE m.sequence_no>=4 GROUP BY m.sequence_no")
-        intended = [[p["sequence"], sum(len(read(ROOT / "knowledge-data" / folder / "batch.json")["cards"])
-                                       for folder in p["batches"])] for p in release_plans()[3:]]
+        checks = validators()
+        intended = [[p["sequence"], len(load_seed(checks, p)[1])] for p in release_plans()[3:]]
         assert sorted(frozen) == intended, (frozen, intended)
     assert db.query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE()") == "25"
     packs = {key(pack): pack for pack in (read(ROOT / "knowledge-data/packages" / name) for name in plan["packages"])}
@@ -201,6 +201,8 @@ def verify_http():
     if latest >= 9:
         verify_exploration_views(client, latest)
         ranked.update({"积分账户与退款复核台": "ux.points.account-console", "积分到期": "rule.points.expiry-and-holds"})
+    if latest >= 10:
+        verify_reading(client, latest)
     for query, prefix in ranked.items():
         result = client.get("/search", "/search?" + urllib.parse.urlencode({"q": query}))
         ids = [i["ref"]["id"] for i in result["items"][:4]]
@@ -243,6 +245,26 @@ def verify_exploration_views(client, latest):
     print("PASS exploration views: visible counts, depth, scoped flow presentations and stable capability pagination")
 
 
+def verify_reading(client, latest):
+    path = "/knowledge/flow.discovery.search-reco-ad-delivery"
+    contract = "/knowledge/{id}/versions/{version}"
+    current = client.get("/knowledge/{id}", path)
+    historical = client.get(contract, path + "/versions/1?release=9")
+    assert "广告单元" in historical["scope"] and "reading" not in historical
+    assert current["summary"]["ref"]["version"] == 2 and "广告单元" not in current["scope"]
+    assert current["reading"]["example"]["funnel"][0]["value"] == 10000 and current["flowView"]["steps"]
+    for edge in current["relations"]:
+        assert any(edge[end] == current["summary"]["ref"] for end in ("source", "target"))
+    client.get(contract, path + "/versions/2?release=9", status=404)
+    raw = client.get(contract, f"{path}/versions/2?release={latest}&representation=RAW")
+    assert "reading" not in raw and "flowView" not in raw
+    search = client.get("/search", "/search?" + urllib.parse.urlencode({"q": "搜推广告全链路"}))
+    versions = [result["ref"]["version"] for result in search["items"]
+                if result["ref"]["id"] == current["summary"]["ref"]["id"]]
+    assert versions == [2]
+    print("PASS knowledge reading: exact version, release isolation, process projection and scoped search")
+
+
 def verify_system_pack(client, latest):
     token = client.get("/session/csrf")
     headers = {token["headerName"]: token["token"]}
@@ -253,13 +275,17 @@ def verify_system_pack(client, latest):
     client.call("POST", contract, endpoint, select, status=403)
     client.call("POST", contract, endpoint, {**select, "sections": []}, headers, status=400)
     view = client.call("POST", contract, endpoint, select, headers)
-    assert view["ready"] and view["researchPack"] == "pkg.module.ad-delivery@1"
+    expected_pack = "pkg.module.ad-delivery@" + ("2" if latest >= 10 else "1")
+    assert view["ready"] and view["researchPack"] == expected_pack
     assert len(view["menus"]) >= 2 and view["relations"] and view["gaps"]
     assert all("detail" not in item for item in view["members"])
     exported = client.call("POST", contract, endpoint, {**select, "format": "JSON"}, headers)
     cards = {item["summary"]["ref"]["id"]: item for item in exported["members"]}
     assert "ux.ads.creative-review-desk" in cards
     assert cards["ux.ads.creative-review-desk"]["detail"]["designExample"]["fields"]
+    if latest >= 10:
+        flow = cards["flow.discovery.search-reco-ad-delivery"]["detail"]
+        assert flow["summary"]["ref"]["version"] == 2 and flow["reading"]["audiences"]["operations"]
     assert exported["release"]["sequence"] == latest and exported["purpose"] == "RESEARCH"
     assert all(card["summary"]["lifecycle"] == "DRAFT" for card in cards.values())
     assert exported["sources"] and cards["case.ads.edited-asset-review"]["evidence"][0]["claimKey"] == "c1"

@@ -27,10 +27,12 @@ class KnowledgeProjection {
             Map.entry("normal", "正常流程"), Map.entry("exceptions", "异常与补偿"), Map.entry("constraints", "约束"),
             Map.entry("process", "业务流程"), Map.entry("purpose", "业务目标"), Map.entry("fallback", "回退策略"));
     private final AtlasRead reader;
+    private final ExploreRead explore;
     private final JsonNode orderDesign;
 
-    KnowledgeProjection(AtlasRead reader, ObjectMapper json) throws IOException {
+    KnowledgeProjection(AtlasRead reader, ExploreRead explore, ObjectMapper json) throws IOException {
         this.reader = reader;
+        this.explore = explore;
         try (var stream = new ClassPathResource("contract/verification/订单列表结构化示例.json").getInputStream()) {
             orderDesign = json.readTree(stream);
         }
@@ -64,12 +66,16 @@ class KnowledgeProjection {
         var edges = raw || !related ? List.<Map<String, Object>>of() : adjacent(view, card, "BOTH", Set.of(), 1);
         var refs = new LinkedHashSet<Ref>();
         Ref current = view.ref(card);
+        String exact = current.id() + "@" + current.version();
+        // 解读正文随发行冻结，只投影已经通过读取权限检查的精确知识版本。
+        var editorial = raw ? null : view.design().path("reading").get(exact);
+        var flow = !raw && related && "FLOW".equals(card.get("type")) ? explore.flowPresentation(view, exact) : null;
         edges.forEach(e -> refs.add(current.equals(e.get("source")) ? (Ref) e.get("target") : (Ref) e.get("source")));
         return row("summary", view.summary(card), "projectionVersion", 1, "bodySchema", card.get("bodySchema"),
                 "viewStatus", body.partial() ? "INCOMPLETE" : "COMPLETE", "scope", card.get("scope"),
                 "applicability", applicability(reader.node(card.get("conditions")), profile(view, card)),
                 "release", view.context, "representation", mode, "sections", sections, "claims", view.claims(card), "references", refs,
-                "relations", edges, "designExample", raw ? null : designFor(view, card));
+                "relations", edges, "designExample", raw ? null : designFor(view, card), "reading", editorial, "flowView", flow);
     }
 
     private JsonNode designFor(View view, Map<String, Object> card) {

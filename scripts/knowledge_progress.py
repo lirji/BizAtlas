@@ -20,6 +20,9 @@ def render():
     design = plans[-1].get("design", {})
     menus = read(DATA / design["menus"]) if design.get("menus") else []
     structured = read(DATA / design["structured"]) if design.get("structured") else {}
+    reading = read(DATA / design["reading"]) if design.get("reading") else {}
+    pack_versions = plans[-1]["packages"]
+    pack_ids = {read(DATA / "packages" / name)["id"] for name in pack_versions}
     catalog = read(DATA / plans[-1]["catalog"])
     per_topic = Counter(c["classification"]["topic"] for c in cards.values())
     initial = Counter(c["classification"]["topic"] for c in baseline.values())
@@ -37,10 +40,12 @@ def render():
         START,
         "",
         f"当前累计 **{len(cards)} 张候选卡片**，覆盖 {len(per_topic)} 个有内容的专题。共有 {len(edges)} 条关系、"
-        f"{len(sources)} 项公开来源和 {len(plans[-1]['packages'])} 个研究包。长期规模参考为 {sum(TARGETS.values()):,} 个独立知识单元。",
+        f"{len(sources)} 项公开来源和 {len(pack_ids)} 个研究包（{len(pack_versions)} 个版本）。"
+        f"长期规模参考为 {sum(TARGETS.values()):,} 个独立知识单元。",
         f"申报 E1 的陈述 {claimed_e1} 条。含 E2 陈述的卡片 {claimed_e2} 张。菜单模板 {len(menus)} 份，"
         f"可登记的结构化样例 {len(structured)} 份。{module_count} 个模块中，"
-        f"{known_count} 个有精确卡片引用，{module_count - known_count} 个待建设。业务覆盖率另用固定参考清单核算。",
+        f"{known_count} 个有精确卡片引用，{module_count - known_count} 个待建设。当前发行收录 {len(reading)} 项阅读解读。"
+        "业务覆盖率另用固定参考清单核算。",
         "",
         "| 专题 | 最新发行新增 | 累计候选 | 长期参考 | 有精确卡片引用的模块 | 待建设模块 |",
         "| --- | ---: | ---: | ---: | ---: | ---: |",
@@ -54,7 +59,7 @@ def render():
     batches = {folder: read(DATA / folder / "batch.json") for folder in plans[-1]["batches"]}
     result.extend([
         "", "发行累计规模", "",
-        "| 探索发行 | 卡片 | 关系 | 公开来源 | 研究包 | 有引用模块 / 目录模块 |",
+        "| 探索发行 | 卡片 | 关系 | 公开来源 | 研究包版本 | 有引用模块 / 目录模块 |",
         "| ---: | ---: | ---: | ---: | ---: | ---: |",
     ])
     for plan in plans:
@@ -62,9 +67,9 @@ def render():
         release_modules = [m for t in release_catalog["topics"].values()
                            for g in t.get("moduleGroups", []) for m in g["modules"]]
         refs = sum(bool(m["refs"]) for m in release_modules)
-        batch_list = [batches[folder] for folder in plan["batches"]]
-        result.append(f"| {plan['sequence']} | {sum(len(b['cards']) for b in batch_list)} | "
-                      f"{sum(len(b['relations']) for b in batch_list)} | {len(read(DATA / plan['sources']))} | "
+        _, release_cards, release_edges = load_seed(checks, plan)
+        result.append(f"| {plan['sequence']} | {len(release_cards)} | "
+                      f"{len(release_edges)} | {len(read(DATA / plan['sources']))} | "
                       f"{len(plan['packages'])} | {f'{refs} / {len(release_modules)}' if release_modules else '—'} |")
 
     def placeholders(nodes):

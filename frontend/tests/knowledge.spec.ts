@@ -112,6 +112,7 @@ test("店铺列表的继承、精确历史及原始字段", async ({ page }) => 
   await expect(page).toHaveURL(/release=[1-9]\d*/);
   await page.getByRole("link", { name: "卡片 v2", exact: true }).last().click();
   await expect(page).toHaveURL(/release=1/);
+  await page.getByText("开发者视图", { exact: true }).click();
   await page.getByRole("button", { name: "原始字段", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "页面布局", exact: true }),
@@ -217,7 +218,7 @@ test("非电商分群与开放平台链路能逐发行下钻", async ({ page }) 
   await expect(
     page.getByRole("heading", { name: /开放平台接入全链路/ }),
   ).toBeVisible();
-  await expect(page.getByText(/范围变更要求重审/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "范围变更要求重审", exact: true })).toBeVisible();
 });
 
 test("研究知识与正式状态有明确标识，受保护会话可退出", async ({ page }) => {
@@ -291,7 +292,7 @@ test("业务系统库直达订单，正逆向链路可读且历史发行保持�
   await expect(
     page.getByRole("heading", { name: /电商逆向全链路/ }),
   ).toBeVisible();
-  await expect(page.getByText(/券回补失败独立重试/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "券回补失败独立重试", exact: true })).toBeVisible();
   await page.goto("/map/ecommerce?module=module.ecommerce.order&release=2");
   await expect(
     page.getByRole("heading", { name: "订单中心", exact: true }),
@@ -343,7 +344,7 @@ test("流程从原文呈现泳道、异常、关联知识和受支持的状态�
   await page.getByRole("button", { name: /权益履约.*权益中心/ }).click();
   const step = page.locator(".flow-step-detail");
   await expect(step).toContainText("权益发放、领取和核销");
-  await expect(step.getByRole("link").first()).toHaveAttribute("href", /release=9/);
+  await expect(step.getByRole("link").first()).toHaveAttribute("href", /release=[1-9]\d*/);
   await page.getByText("跨系统泳道", { exact: true }).click();
   await expect(page.getByLabel("跨系统泳道，可横向滚动")).toBeVisible();
   await expect(page.locator(".lane-connectors path")).toHaveCount(7);
@@ -387,4 +388,46 @@ test("只读账号可浏览页面并保持工作台和导出边界", async ({ pa
   await expect(page.getByRole("button", { name: "导出系统知识包" })).toHaveCount(0);
   await page.goto("/workbench");
   await expect(page.getByText("当前账号没有工作台访问权限")).toBeVisible();
+});
+
+test("搜推广告支持角色阅读、模拟漏斗、真实流程及旧版对照", async ({ page }) => {
+  const article = "/knowledge/flow.discovery.search-reco-ad-delivery";
+  await authenticate(page, article);
+  await expect(page.getByRole("heading", { name: "一分钟读懂" })).toBeVisible();
+  await page.getByText("读懂本文术语", { exact: true }).click();
+  await expect(page.locator("#reading .reader-terms")).toBeVisible();
+  await page.locator("#audiences").getByText("运营", { exact: true }).click();
+  await expect(page.getByRole("heading", { name: "运营视角" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "产品视角" })).toHaveCount(0);
+  await expect(page.locator("#example")).toContainText("转化漏斗 · 模拟数据");
+  await expect(page.locator("#example")).toContainText("10,000");
+  await expect(page.getByRole("list", { name: "业务流程步骤" })).toBeVisible();
+  await page.locator("#content").getByText("跨系统泳道", { exact: true }).click();
+  await expect(page.getByLabel("跨系统泳道，可横向滚动")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "待核验与知识缺口" })).toBeVisible();
+  await page.goto(article + "/1?release=9");
+  await expect(page.locator(".context-band")).toContainText("广告单元");
+  await expect(page.getByRole("heading", { name: "一分钟读懂" })).toHaveCount(0);
+});
+
+test("不同知识类型采用任务导向的阅读布局", async ({ page }) => {
+  await authenticate(page, "/knowledge/ux.generic.list");
+  for (const [id, title] of [
+    ["cap.inventory.availability", "能力目标与边界"],
+    ["scn.search.zero-result-investigation", "业务情境与处理过程"],
+    ["fn.points.reserve-and-settle", "功能操作与结果"],
+    ["rule.ads.effective-serving", "业务判断与边界"],
+    ["flow.coupon.lifecycle", "业务流程与协作"],
+    ["ux.generic.list", "页面规范与继承"],
+    ["metric.ads.attributed-conversion", "指标口径"],
+    ["model.discovery.delivery-event", "业务对象与约束"],
+    ["access.ads.account-approval", "角色与操作权限"],
+    ["tech.ads.event-reconciliation", "技术方案与取舍"],
+    ["check.order.pickup-vs-cancel", "验收检查清单"],
+    ["case.ads.edited-asset-review", "案例背景与观察"],
+  ]) {
+    await page.goto("/knowledge/" + id);
+    await expect(page.locator("#content").getByRole("heading", { name: title, exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "一分钟读懂" })).toBeVisible();
+  }
 });

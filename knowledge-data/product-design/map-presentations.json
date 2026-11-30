@@ -415,6 +415,59 @@
           "evidence": "确认撤销后释放"
         }
       ]
+    },
+    "flow.discovery.search-reco-ad-delivery@2": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "steps": [
+        {
+          "label": "识别流量入口",
+          "lane": "页面入口"
+        },
+        {
+          "label": "找自然候选并检查可见性",
+          "lane": "搜索与推荐"
+        },
+        {
+          "label": "检查广告准入",
+          "lane": "广告"
+        },
+        {
+          "label": "带来源展示",
+          "lane": "前端展示"
+        },
+        {
+          "label": "记录有效事件",
+          "lane": "事件采集"
+        },
+        {
+          "label": "计算归因报表",
+          "lane": "计量"
+        },
+        {
+          "label": "复核差异",
+          "lane": "运营与财务"
+        }
+      ],
+      "branches": [
+        {
+          "clause": 0,
+          "step": 1
+        },
+        {
+          "clause": 1,
+          "step": 2
+        },
+        {
+          "clause": 3,
+          "step": 5
+        },
+        {
+          "clause": 4,
+          "step": 6
+        }
+      ],
+      "primary": true
     }
   }
 }

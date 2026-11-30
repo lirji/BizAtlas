@@ -134,6 +134,14 @@ function ModuleArticle({
   topic: string;
   back: () => void;
 }) {
+  const suggested = [
+    { label: "了解系统如何运转", types: ["FLOW", "CAPABILITY"] },
+    { label: "查找功能与页面设计", types: ["UX_PATTERN", "FUNCTION"] },
+    { label: "核对规则与验收条件", types: ["CHECK", "RULE", "METRIC"] },
+  ].flatMap(({ label, types }) => {
+    const card = types.map((type) => module.knowledge.find((item) => item.type === type)).find(Boolean);
+    return card ? [{ label, card }] : [];
+  });
   return (
     <article className="module-overview">
       <button className="button small" onClick={back}>
@@ -148,6 +156,16 @@ function ModuleArticle({
         {module.depth && <span className="depth-mark">{module.depth} · 限定范围走查</span>}
         {!module.count && module.availability === "PLANNED" && <Status value={module.status} />}
       </header>
+      {suggested.length > 0 && (
+        <nav className="module-reading-path" aria-label="系统阅读路径">
+          {suggested.map(({ label, card }) => (
+            <Link key={label} to={refLink(card.ref, release)}>
+              <small>{label}</small><strong>{card.title}</strong><Icon name="arrow" size={15} />
+              <p>{card.summary}</p>
+            </Link>
+          ))}
+        </nav>
+      )}
       {release && module.knowledge.length > 0 && (
         <SystemPackExport key={module.key + "@" + release} module={module} topic={topic} release={release} labels={moduleSections} />
       )}

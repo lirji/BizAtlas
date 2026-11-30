@@ -159,7 +159,7 @@ def release_plans():
     return plans
 
 
-def load_seed(checks, plan=None):
+def load_seed(checks, plan=None, archive=False):
     plans = release_plans()
     plan = plans[-1] if plan is None else plan
     sources = read(DATA / plan["sources"])
@@ -207,6 +207,15 @@ def load_seed(checks, plan=None):
             key = ref(edge)
             require(key not in edges, f"{key}: duplicate assertion")
             edges[key] = resolve(edge, local)
+    if archive:
+        return sources, cards, edges
+    selected = {}
+    for exact, item in cards.items():
+        old = selected.get(item["id"])
+        if old is None or cards[old]["version"] < item["version"]:
+            selected[item["id"]] = exact
+    cards = {exact: cards[exact] for exact in selected.values()}
+    edges = {exact: edge for exact, edge in edges.items() if edge["source"] in cards and edge["target"] in cards}
     validate_relationships(cards, edges, vocab)
     verify_catalogs(vocab, cards, edges)
     return sources, cards, edges
@@ -263,6 +272,15 @@ def verify_design(plan, cards):
                 modules[key] = module
     if "design" not in plan:
         return
+    if reading_path := plan["design"].get("reading"):
+        contract = read(ROOT / "docs/technical-design/openapi.draft.json")
+        check = Draft202012Validator(contract["components"]["schemas"]["KnowledgeReading"])
+        for exact, article in read(DATA / reading_path).items():
+            require(exact in cards, f"{exact}: editorial article has no active card in release {plan['sequence']}")
+            check.validate(article)
+            funnel = article["example"].get("funnel", [])
+            require(all(a["value"] >= b["value"] for a, b in zip(funnel, funnel[1:])),
+                    f"{exact}: illustrative funnel has increasing counts")
     menus = read(DATA / plan["design"]["menus"])
     designs = read(DATA / plan["design"]["structured"])
     schema = read(ROOT / "docs/technical-design/ux-structured.draft.schema.json")
@@ -441,7 +459,8 @@ def main():
         edge_scope[read(DATA / plan["catalog"])["version"]] = edges
         verify_baseline_audit(edges)
         verify_design(plan, cards)
-    verify_map_presentations(cards, edges, releases)
+    _, archived_cards, archived_edges = load_seed(checks, releases[-1], archive=True)
+    verify_map_presentations(archived_cards, archived_edges, releases)
     packages = {}
     for name in releases[-1]["packages"]:
         path = DATA / "packages" / name
@@ -455,7 +474,7 @@ def main():
     require({p.name for p in (DATA / "packages").glob("*.json")} == set(releases[-1]["packages"]), "Unregistered package")
     require({p.parent.name for p in DATA.glob("*/batch.json")} == set(releases[-1]["batches"]), "Unregistered batch")
     for key in packages:
-        package_content(key, packages, cards, edges, sources, edge_scope=edge_scope)
+        package_content(key, packages, archived_cards, archived_edges, sources, edge_scope=edge_scope)
     normal = read(FIXTURES / "normal.json")
     checks["knowledge-batch.schema.json"].validate(normal)
     require(normal == read(FIXTURES / "normal.md"), "Markdown/JSON payload mismatch")
@@ -463,7 +482,7 @@ def main():
     for case in cases:
         check_import_case(case, checks["knowledge-card.schema.json"])
     if args.package:
-        print(json.dumps(package_content(args.package, packages, cards, edges, sources, edge_scope=edge_scope), ensure_ascii=False, indent=2))
+        print(json.dumps(package_content(args.package, packages, archived_cards, archived_edges, sources, edge_scope=edge_scope), ensure_ascii=False, indent=2))
     else:
         e1 = sum(claim["level"] == "E1" for card in cards.values() for claim in card["claims"])
         print(f"PASS: {len(cards)} cards, {len(edges)} assertions, {e1} E1 claims, {len(packages)} packages, {len(cases)} fixture scenarios; V1.1 audit conditions and Markdown/JSON equivalence")

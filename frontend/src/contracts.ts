@@ -238,6 +238,21 @@ export interface DesignExample {
   rules?: { ref: string; note?: string }[];
   references?: (string | Ref)[];
 }
+export interface KnowledgeReading {
+  brief: string;
+  audiences: Record<"operations" | "product" | "engineering", { title: string; text: string }[]>;
+  terms: { term: string; meaning: string }[];
+  example: {
+    title: string;
+    setup: string;
+    steps: string[];
+    outcome: string;
+    condition: string;
+    funnel?: { label: string; value: number }[];
+  };
+  gaps: string[];
+  routes?: { title: string; description: string }[];
+}
 export interface Detail {
   summary: Summary;
   projectionVersion: number;
@@ -252,6 +267,8 @@ export interface Detail {
   references: Ref[];
   relations: Edge[];
   designExample?: DesignExample;
+  reading?: KnowledgeReading;
+  flowView?: FlowPresentation;
 }
 export interface VersionEntry {
   ref: Ref;

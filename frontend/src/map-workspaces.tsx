@@ -429,121 +429,132 @@ function FlowDetail({ item, release, spec, selectedIndex, setStep, display, setD
   display: string | null; setDisplay: (value: string) => void;
 }) {
   const state = useRead<Detail>(detailPath(item.ref, release));
+  return <Load state={state}>{(detail) => (
+    <FlowArticle detail={detail} spec={spec} selectedIndex={selectedIndex}
+      setStep={setStep} display={display} setDisplay={setDisplay} />
+  )}</Load>;
+}
+
+export function FlowArticle({ detail, spec, selectedIndex, setStep, display, setDisplay, embedded = false }: {
+  detail: Detail;
+  spec?: FlowPresentation;
+  selectedIndex: number;
+  setStep: (index: number) => void;
+  display: string | null;
+  setDisplay: (view: string) => void;
+  embedded?: boolean;
+}) {
+  const item = detail.summary;
+  const release = detail.release.sequence;
   const panel = useRef<HTMLElement>(null);
   function selectFlowStep(index: number) {
     setStep(index);
     if (window.matchMedia("(max-width: 640px)").matches) panel.current?.scrollIntoView({ block: "nearest" });
   }
+  const original = sectionText(detail, "steps");
+  const separator = spec?.separator === "SEMICOLON" ? /[；;]/ : /→/;
+  const parts = original.split(separator).map((part) => part.trim()).filter(Boolean);
+  const annotated = spec && parts.length === spec.steps.length ? spec : undefined;
+  const steps = parts.length > 1 && (!spec || annotated) ? parts.map((text, index) => ({
+    text, label: annotated?.steps[index]?.label || text, lane: annotated?.steps[index]?.lane,
+  })) : [];
+  const exceptionText = sectionText(detail, "branches");
+  const exceptions = exceptionText.split(/[；;]/).map((part) => part.trim()).filter(Boolean);
+  const idx = Number.isInteger(selectedIndex) && steps[selectedIndex] ? selectedIndex : 0;
+  const active = steps[idx];
+  const branchesFor = (index: number) => annotated?.branches
+    .filter((branch) => branch.step === index && exceptions[branch.clause])
+    .map((branch) => exceptions[branch.clause]!) || [];
+  const lanes = [...new Set(steps.flatMap((step) => step.lane ? [step.lane] : []))];
+  const transitions = annotated?.transitions?.filter((edge) => original.includes(edge.evidence) || exceptionText.includes(edge.evidence)) || [];
+  const options = [
+    { label: "流程图", value: "sequence" },
+    ...(lanes.length > 1 ? [{ label: "跨系统泳道", value: "lanes" }] : []),
+    ...(transitions.length ? [{ label: "状态流转", value: "states" }] : []),
+    { label: "原文", value: "source" },
+  ];
+  const view = options.some((option) => option.value === display) ? display! : "sequence";
+  const relatedRefs = new Set(annotated?.steps[idx]?.related || []);
+  const related = detail.relations.map((edge) => exact(edge.source) === exact(item.ref)
+    ? { ref: edge.target, title: edge.targetTitle }
+    : { ref: edge.source, title: edge.sourceTitle }).filter((entry) => relatedRefs.has(exact(entry.ref)));
   return (
-    <Load state={state}>
-      {(detail) => {
-        const original = sectionText(detail, "steps");
-        const separator = spec?.separator === "SEMICOLON" ? /[；;]/ : /→/;
-        const parts = original.split(separator).map((part) => part.trim()).filter(Boolean);
-        const annotated = spec && parts.length === spec.steps.length ? spec : undefined;
-        const steps = parts.length > 1 && (!spec || annotated) ? parts.map((text, index) => ({
-          text, label: annotated?.steps[index]?.label || text, lane: annotated?.steps[index]?.lane,
-        })) : [];
-        const exceptionText = sectionText(detail, "branches");
-        const exceptions = exceptionText.split(/[；;]/).map((part) => part.trim()).filter(Boolean);
-        const idx = Number.isInteger(selectedIndex) && steps[selectedIndex] ? selectedIndex : 0;
-        const active = steps[idx];
-        const branchesFor = (index: number) => annotated?.branches
-          .filter((branch) => branch.step === index && exceptions[branch.clause])
-          .map((branch) => exceptions[branch.clause]!) || [];
-        const lanes = [...new Set(steps.flatMap((step) => step.lane ? [step.lane] : []))];
-        const transitions = annotated?.transitions?.filter((edge) => original.includes(edge.evidence) || exceptionText.includes(edge.evidence)) || [];
-        const options = [
-          { label: "流程图", value: "sequence" },
-          ...(lanes.length > 1 ? [{ label: "跨系统泳道", value: "lanes" }] : []),
-          ...(transitions.length ? [{ label: "状态流转", value: "states" }] : []),
-          { label: "原文", value: "source" },
-        ];
-        const view = options.some((option) => option.value === display) ? display! : "sequence";
-        const relatedRefs = new Set(annotated?.steps[idx]?.related || []);
-        const related = detail.relations.map((edge) => exact(edge.source) === exact(item.ref)
-          ? { ref: edge.target, title: edge.targetTitle }
-          : { ref: edge.source, title: edge.sourceTitle }).filter((entry) => relatedRefs.has(exact(entry.ref)));
-        return (
-          <article className="flow-article">
-            <header>
-              {annotated && <span className="quiet-label">{FLOW_KINDS[annotated.kind]}</span>}
-              <h2>{item.title}</h2><p>{sectionText(detail, "startEnd") || item.summary}</p>
-            </header>
-            <div className="flow-controls">
-              <Segmented aria-label="流程呈现方式" options={options} value={view} onChange={(value) => setDisplay(String(value))} />
-              <KnowledgeLink reference={item.ref} release={release}>查看知识卡片 <Icon name="arrow" size={14} /></KnowledgeLink>
-            </div>
-            {(view === "source" || !steps.length) ? (
-              <section className="flow-source">
-                {!steps.length && <p className="flow-data-gap">当前缺少可确认的结构化步骤，保留流程原文。</p>}
-                <h3>执行步骤</h3><p>{original || "此知识暂无执行步骤。"}</p>
-                {exceptionText && <><h3>异常与补偿</h3><p>{exceptionText}</p></>}
-              </section>
-            ) : view === "states" && transitions.length ? (
-              <section className="state-graph" aria-label="状态流转图">
-                <h3>可确认的状态流转</h3>
-                {transitions.map((edge) => <div key={edge.to} className="state-transition">
-                  <strong>{edge.from}</strong><span>{edge.evidence}<Icon name="arrow" size={16} /></span><strong>{edge.to}</strong>
-                </div>)}
-                <p>只显示此流程正文可确认的状态和触发条件。</p>
-              </section>
-            ) : (
-              <>
-                <div className={"flow-graph-panel" + (view === "lanes" ? " is-swimlane" : "")}>
-                  {view === "lanes" && lanes.length > 1 ? (
-                    <div className="lane-scroll" tabIndex={0} aria-label="跨系统泳道，可横向滚动">
-                      <div className="lane-grid" style={{ "--lanes": lanes.length } as React.CSSProperties}>
-                        {lanes.map((lane) => <strong key={lane} className="lane-title">{lane}</strong>)}
-                        <svg aria-hidden="true" className="lane-connectors" viewBox={`0 0 ${lanes.length * 120} ${steps.length * 62}`} preserveAspectRatio="none">
-                          {steps.slice(0, -1).map((step, index) => {
-                            const x1 = lanes.indexOf(step.lane!) * 120 + 60;
-                            const x2 = lanes.indexOf(steps[index + 1]!.lane!) * 120 + 60;
-                            const y = 31 + 62 * index;
-                            return <path key={index} d={`M${x1} ${y + 18} V${y + 31} H${x2} V${y + 43} m-4 -5 l4 5 l4 -5`} />;
-                          })}
-                        </svg>
-                        {steps.map((step, index) => (
-                          <div className="lane-row" key={index}>
-                            {lanes.map((lane) => <div key={lane}>{step.lane === lane && (
-                              <button onClick={() => selectFlowStep(index)} aria-pressed={idx === index}><small>{index + 1}</small>{step.label}</button>
-                            )}</div>)}
-                          </div>
-                        ))}
-                      </div>
+    <article className={embedded ? "flow-article flow-article-embedded" : "flow-article"}>
+      {!embedded && <header>
+        {annotated && <span className="quiet-label">{FLOW_KINDS[annotated.kind]}</span>}
+        <h2>{item.title}</h2><p>{sectionText(detail, "startEnd") || item.summary}</p>
+      </header>}
+      <div className="flow-controls">
+        <Segmented aria-label="流程呈现方式" options={options} value={view} onChange={(value) => setDisplay(String(value))} />
+        {!embedded && <KnowledgeLink reference={item.ref} release={release}>查看知识卡片 <Icon name="arrow" size={14} /></KnowledgeLink>}
+      </div>
+      {(view === "source" || !steps.length) ? (
+        <section className="flow-source">
+          {!steps.length && <p className="flow-data-gap">当前缺少可确认的结构化步骤，保留流程原文。</p>}
+          <h3>执行步骤</h3><p>{original || "此知识暂无执行步骤。"}</p>
+          {exceptionText && <><h3>异常与补偿</h3><p>{exceptionText}</p></>}
+        </section>
+      ) : view === "states" && transitions.length ? (
+        <section className="state-graph" aria-label="状态流转图">
+          <h3>可确认的状态流转</h3>
+          {transitions.map((edge) => <div key={edge.to} className="state-transition">
+            <strong>{edge.from}</strong><span>{edge.evidence}<Icon name="arrow" size={16} /></span><strong>{edge.to}</strong>
+          </div>)}
+          <p>只显示此流程正文可确认的状态和触发条件。</p>
+        </section>
+      ) : (
+        <>
+          <div className={"flow-graph-panel" + (view === "lanes" ? " is-swimlane" : "")}>
+            {view === "lanes" && lanes.length > 1 ? (
+              <div className="lane-scroll" tabIndex={0} aria-label="跨系统泳道，可横向滚动">
+                <div className="lane-grid" style={{ "--lanes": lanes.length } as React.CSSProperties}>
+                  {lanes.map((lane) => <strong key={lane} className="lane-title">{lane}</strong>)}
+                  <svg aria-hidden="true" className="lane-connectors" viewBox={`0 0 ${lanes.length * 120} ${steps.length * 62}`} preserveAspectRatio="none">
+                    {steps.slice(0, -1).map((step, index) => {
+                      const x1 = lanes.indexOf(step.lane!) * 120 + 60;
+                      const x2 = lanes.indexOf(steps[index + 1]!.lane!) * 120 + 60;
+                      const y = 31 + 62 * index;
+                      return <path key={index} d={`M${x1} ${y + 18} V${y + 31} H${x2} V${y + 43} m-4 -5 l4 5 l4 -5`} />;
+                    })}
+                  </svg>
+                  {steps.map((step, index) => (
+                    <div className="lane-row" key={index}>
+                      {lanes.map((lane) => <div key={lane}>{step.lane === lane && (
+                        <button onClick={() => selectFlowStep(index)} aria-pressed={idx === index}><small>{index + 1}</small>{step.label}</button>
+                      )}</div>)}
                     </div>
-                  ) : (
-                    <ol className="flow-sequence" aria-label="业务流程步骤">
-                      {steps.map((step, index) => (
-                        <li key={index}>
-                          <button aria-pressed={idx === index} onClick={() => selectFlowStep(index)}>
-                            <span className="flow-index">{String(index + 1).padStart(2, "0")}</span>
-                            <span><strong>{step.label}</strong>{step.lane && <small>{step.lane}</small>}</span>
-                            <Icon name="chevron" size={15} />
-                          </button>
-                          {branchesFor(index).map((branch) => <button key={branch} className="flow-branch" onClick={() => selectFlowStep(index)}><Icon name="branch" size={15} />{branch}</button>)}
-                        </li>
-                      ))}
-                    </ol>
-                  )}
-                  {active && <section ref={panel} className="flow-step-detail" aria-label="当前步骤详情">
-                    <span className="quiet-label">步骤 {idx + 1}{active.lane && " · " + active.lane}</span>
-                    <h3>{active.label}</h3><p>{active.text}</p>
-                    {branchesFor(idx).map((branch) => <p className="flow-branch-text" key={branch}>{branch}</p>)}
-                    {related.length > 0 && <ul>{related.map((entry) => <li key={exact(entry.ref)}>
-                      <KnowledgeLink reference={entry.ref} release={release}>{entry.title}</KnowledgeLink></li>)}</ul>}
-                  </section>}
+                  ))}
                 </div>
-                <details className="preview-section"><summary>流程说明与异常原文</summary>
-                  <p>连线展示卡片中的步骤顺序。并行、事件条件及状态迁移需要独立结构化依据。</p>
-                  {exceptionText && <p>{exceptionText}</p>}
-                </details>
-              </>
+              </div>
+            ) : (
+              <ol className="flow-sequence" aria-label="业务流程步骤">
+                {steps.map((step, index) => (
+                  <li key={index}>
+                    <button aria-pressed={idx === index} onClick={() => selectFlowStep(index)}>
+                      <span className="flow-index">{String(index + 1).padStart(2, "0")}</span>
+                      <span><strong>{step.label}</strong>{step.lane && <small>{step.lane}</small>}</span>
+                      <Icon name="chevron" size={15} />
+                    </button>
+                    {branchesFor(index).map((branch) => <button key={branch} className="flow-branch" onClick={() => selectFlowStep(index)}><Icon name="branch" size={15} />{branch}</button>)}
+                  </li>
+                ))}
+              </ol>
             )}
-            <RelatedKnowledge detail={detail} />
-          </article>
-        );
-      }}
-    </Load>
+            {active && <section ref={panel} className="flow-step-detail" aria-label="当前步骤详情">
+              <span className="quiet-label">步骤 {idx + 1}{active.lane && " · " + active.lane}</span>
+              <h3>{active.label}</h3><p>{active.text}</p>
+              {branchesFor(idx).map((branch) => <p className="flow-branch-text" key={branch}>{branch}</p>)}
+              {related.length > 0 && <ul>{related.map((entry) => <li key={exact(entry.ref)}>
+                <KnowledgeLink reference={entry.ref} release={release}>{entry.title}</KnowledgeLink></li>)}</ul>}
+            </section>}
+          </div>
+          <details className="preview-section"><summary>流程说明与异常原文</summary>
+            <p>连线展示卡片中的步骤顺序。并行、事件条件及状态迁移需要独立结构化依据。</p>
+            {exceptionText && <p>{exceptionText}</p>}
+          </details>
+        </>
+      )}
+      {!embedded && <RelatedKnowledge detail={detail} />}
+    </article>
   );
 }

@@ -172,6 +172,12 @@ class SeedData implements ApplicationRunner {
                 "sequence_no", sequence, "taxonomy_id", taxonomy, "author_id", owner);
         var versions = new LinkedHashMap<String, Long>();
         var identities = new HashMap<String, Long>();
+        var selected = new LinkedHashMap<String, JsonNode>();
+        for (var batch : batches) for (var card : batch.path("cards")) {
+            selected.merge(t(card, "id"), card,
+                    (previous, next) -> previous.path("version").asLong() >= next.path("version").asLong() ? previous : next);
+        }
+        var activeRefs = new HashSet<String>();
         var existingBatches = new HashSet<String>();
         for (var batch : batches) {
             String batchKey = t(batch, "batchId");
@@ -194,7 +200,11 @@ class SeedData implements ApplicationRunner {
                     version = id(existing);
                 }
                 if (versions.putIfAbsent(ref(card), version) != null) throw new IllegalStateException("重复知识版本 " + ref(card));
-                db.releaseCard(row("manifest_id", manifest, "item_id", item, "version_id", version));
+                // 每份发行只选择一个知识版本，旧稿保留在其原发行和知识仓库。
+                if (ref(selected.get(key)).equals(ref(card))) {
+                    activeRefs.add(ref(card));
+                    db.releaseCard(row("manifest_id", manifest, "item_id", item, "version_id", version));
+                }
             }
             if (stored == null) insert(db::collection, "workspace_id", space, "collection_key", "seed.raw." + batchKey, "version_no", revision,
                     "taxonomy_id", taxonomy, "kind", "SET", "title", batchKey, "payload", batch.toString());
@@ -233,7 +243,10 @@ class SeedData implements ApplicationRunner {
                     id = id(existing);
                 }
                 if (relations.putIfAbsent(ref(edge), id) != null) throw new IllegalStateException("重复关系版本 " + ref(edge));
-                db.releaseRelation(row("manifest_id", manifest, "relation_id", id, "assertion_sha", signature));
+                // 精确端点替换后，旧关系仅在原发行可读。新端点须提交新关系版本。
+                if (activeRefs.contains(from) && activeRefs.contains(to)) {
+                    db.releaseRelation(row("manifest_id", manifest, "relation_id", id, "assertion_sha", signature));
+                }
             }
         }
         long catalogId = insert(db::collection, "workspace_id", space, "collection_key", "catalog.atlas", "version_no", sequence,

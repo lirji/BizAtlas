@@ -1,5 +1,5 @@
 {
-  "version": "seed-9",
+  "version": "seed-10",
   "classification": {
     "terminal": [
       "terminal.ops",
@@ -2618,7 +2618,7 @@
               "domain": "domain.ads",
               "refs": [
                 "cap.discovery.campaign@1",
-                "flow.discovery.search-reco-ad-delivery@1",
+                "flow.discovery.search-reco-ad-delivery@2",
                 "model.discovery.delivery-event@1",
                 "check.discovery.stale-candidate@1",
                 "cap.ads.creative-governance@1",
@@ -2672,7 +2672,7 @@
                 "跨设备归因、隐私信号和合同预算的处理需要逐渠道核验",
                 "多币种、发票及无效流量追调待深化"
               ],
-              "researchPack": "pkg.module.ad-delivery@1"
+              "researchPack": "pkg.module.ad-delivery@2"
             },
             {
               "key": "module.discovery.ad-group",

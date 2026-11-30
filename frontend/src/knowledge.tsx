@@ -17,6 +17,7 @@ import type {
 import { Breadcrumb, Feedback, Icon, Load, Status } from "./main";
 import { CardRows, TYPE } from "./explore";
 import { MenuReference } from "./menu-reference";
+import { ReadingGuide, readingTitle, TypeReading } from "./knowledge-reader";
 
 const RELATION: Record<string, string> = {
   CONTAINS: "能力层级",
@@ -27,6 +28,8 @@ const RELATION: Record<string, string> = {
   VARIANT_OF: "通用基线",
   IMPLEMENTED_BY: "实现",
   RELATED_TO: "相关知识",
+  REFERENCES: "参考与引用",
+  SUPERSEDED_BY: "后续替代版本",
   DESIGNED_AS: "页面设计",
   SUPPORTS: "支持",
   CONFLICTS_WITH: "冲突",
@@ -261,10 +264,15 @@ export function DetailPage() {
         );
         const toc = [
           { id: "overview", label: "知识概览" },
+          ...(detail.reading ? [
+            { id: "reading", label: "一分钟读懂" }, { id: "audiences", label: "按角色阅读" },
+            { id: "example", label: "模拟案例" },
+          ] : []),
           ...(ux && detail.designExample
             ? [{ id: "preview", label: "页面结构预览" }]
             : []),
-          { id: "content", label: ux ? "页面规范与继承" : "知识正文" },
+          { id: "content", label: readingTitle(item.type) },
+          ...(detail.reading ? [{ id: "reading-gaps", label: "待核验与知识缺口" }] : []),
           { id: "relations", label: "关联知识" },
           { id: "evidence", label: "证据与来源" },
           { id: "versions", label: "版本历史" },
@@ -295,7 +303,7 @@ export function DetailPage() {
                     )}
                   </div>
                   <h1>{item.title}</h1>
-                  <p className="lead">{item.summary}</p>
+                  {!detail.reading && <p className="lead">{item.summary}</p>}
                   <div className="reading-actions">
                     <button type="button" className="button small" onClick={async () => {
                       const href = new URL(refLink(item.ref, detail.release.sequence), window.location.origin).href;
@@ -306,20 +314,10 @@ export function DetailPage() {
                         setCopied(href);
                       }
                     }}>复制精确引用</button>
+                    {!version && <Link className="text-link" to={refLink(item.ref, detail.release.sequence)}>固定此版本</Link>}
                     {copied && <span role="status">{copied}</span>}
                   </div>
-                  <div className="chips">
-                    {item.channel === "EXPLORE" && <Status value="CANDIDATE" />}
-                    <Status value={item.lifecycle} />
-                    <Status value={item.evidenceStatus} />
-                    <span>卡片 v{item.ref.version}</span>
-                    <span>
-                      发行 #{detail.release.sequence} ·{" "}
-                      {detail.release.selection === "PINNED"
-                        ? "已固定"
-                        : "当前"}
-                    </span>
-                  </div>
+
                 </header>
                 <details className="mobile-article-toc">
                   <summary>在此页面</summary>
@@ -334,6 +332,68 @@ export function DetailPage() {
                   </div>
                   <Status value={detail.applicability} />
                 </div>
+                {detail.reading && <ReadingGuide key={item.ref.id + "@" + item.ref.version + ":" + detail.release.sequence} reading={detail.reading} />}
+                {detail.viewStatus === "INCOMPLETE" && (
+                  <div className="gap-note" role="status">
+                    当前仅显示可解析和获准读取的内容。
+                  </div>
+                )}
+                {detail.designExample && (
+                  <DesignPreview
+                    key={item.ref.id}
+                    sample={detail.designExample}
+                    title={item.title}
+                  />
+                )}
+                <section id="content" className="article-section">
+                  <h2>{readingTitle(item.type)}</h2>
+                  <TypeReading key={item.ref.id + "@" + item.ref.version} detail={detail} renderSection={(section) => (
+                    <KnowledgeSection key={section.key} section={section} release={detail.release.sequence} />
+                  )} />
+                  {version && <details className="preview-section" open={detail.representation === "RAW" || undefined}>
+                    <summary>开发者视图</summary>
+                      <div className="segmented" aria-label="正文查看方式">
+                        <button
+                          className={
+                            detail.representation === "RESOLVED" ? "chosen" : ""
+                          }
+                          onClick={() => setRepresentation("RESOLVED")}
+                        >
+                          解析投影
+                        </button>
+                        <button
+                          className={
+                            detail.representation === "RAW" ? "chosen" : ""
+                          }
+                          onClick={() => setRepresentation("RAW")}
+                        >
+                          原始字段
+                        </button>
+                      </div>
+                  </details>}
+                </section>
+                {detail.reading && <section id="reading-gaps" className="article-section">
+                  <h2>待核验与知识缺口</h2>
+                  <ul>{detail.reading.gaps.map((gap) => <li key={gap}>{gap}</li>)}</ul>
+                </section>}
+                <section id="relations" className="article-section">
+                  <h2>关联知识</h2>
+                  <RelationGroups detail={detail} />
+                </section>
+                <section id="evidence" className="article-section">
+                  <h2>证据与来源</h2>
+                  <div className="chips">
+                    {item.channel === "EXPLORE" && <Status value="CANDIDATE" />}
+                    <Status value={item.lifecycle} />
+                    <Status value={item.evidenceStatus} />
+                    <span>卡片 v{item.ref.version}</span>
+                    <span>
+                      发行 #{detail.release.sequence} ·{" "}
+                      {detail.release.selection === "PINNED"
+                        ? "已固定"
+                        : "当前"}
+                    </span>
+                  </div>
                 <div className="classification">
                   {Object.entries(item.classification.facets)
                     .filter(([key]) => DIM[key])
@@ -353,67 +413,6 @@ export function DetailPage() {
                       </div>
                     ))}
                 </div>
-                {detail.viewStatus === "INCOMPLETE" && (
-                  <div className="gap-note" role="status">
-                    当前仅显示可解析和获准读取的内容。
-                  </div>
-                )}
-                {detail.designExample && (
-                  <DesignPreview
-                    key={item.ref.id}
-                    sample={detail.designExample}
-                    title={item.title}
-                  />
-                )}
-                <section id="content" className="article-section">
-                  <div className="section-head">
-                    <h2>{ux ? "页面规范与继承" : "知识正文"}</h2>
-                    {version ? (
-                      <div className="segmented" aria-label="正文查看方式">
-                        <button
-                          className={
-                            detail.representation === "RESOLVED" ? "chosen" : ""
-                          }
-                          onClick={() => setRepresentation("RESOLVED")}
-                        >
-                          解析投影
-                        </button>
-                        <button
-                          className={
-                            detail.representation === "RAW" ? "chosen" : ""
-                          }
-                          onClick={() => setRepresentation("RAW")}
-                        >
-                          原始字段
-                        </button>
-                      </div>
-                    ) : (
-                      <Link
-                        className="text-link"
-                        to={refLink(item.ref, detail.release.sequence)}
-                      >
-                        固定此版本 <Icon name="arrow" size={15} />
-                      </Link>
-                    )}
-                  </div>
-                  <div className="sections">
-                    {detail.sections
-                      .filter((s) => s.key !== "level")
-                      .map((s) => (
-                        <KnowledgeSection
-                          key={s.key}
-                          section={s}
-                          release={detail.release.sequence}
-                        />
-                      ))}
-                  </div>
-                </section>
-                <section id="relations" className="article-section">
-                  <h2>关联知识</h2>
-                  <RelationGroups detail={detail} />
-                </section>
-                <section id="evidence" className="article-section">
-                  <h2>证据与来源</h2>
                   <p className="muted">
                     申报等级来自作者记录。有效证据等级随核验流程更新。
                   </p>
@@ -570,7 +569,7 @@ function RelationGroups({ detail }: { detail: Detail }) {
   const ref = detail.summary.ref;
   const groups = Object.groupBy(
     detail.relations,
-    (e) => RELATION[e.type] || e.type,
+    (e) => RELATION[e.type] || "其他关联",
   );
   if (!detail.relations.length)
     return (
