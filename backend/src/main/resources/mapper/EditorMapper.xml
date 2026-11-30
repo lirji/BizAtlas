@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="bizatlas.EditorMapper">
+  <sql id="visibleDraft">
+    FROM knowledge_draft d
+    LEFT JOIN knowledge_version v ON v.id=d.base_version_id
+    LEFT JOIN knowledge_item k ON k.id=v.item_id
+    WHERE d.workspace_id=#{space} AND d.author_account_id=#{actor}
+    AND (d.base_version_id IS NULL OR (k.workspace_id=d.workspace_id AND v.state&lt;&gt;'WITHDRAWN'))
+  </sql>
+  <sql id="draftColumns">
+    SELECT d.id,d.revision,CAST(d.payload AS CHAR) payload,k.stable_id baseId,v.version_no baseVersion,d.base_release baseRelease
+  </sql>
+  <select id="drafts" resultType="bizatlas.EditorMapper$DraftRow">
+    <include refid="draftColumns"/><include refid="visibleDraft"/>
+    ORDER BY d.saved_at DESC,d.id LIMIT 100
+  </select>
+  <select id="draft" resultType="bizatlas.EditorMapper$DraftRow">
+    <include refid="draftColumns"/><include refid="visibleDraft"/> AND d.id=#{id}
+  </select>
+  <select id="draftExists" resultType="boolean">
+    SELECT EXISTS(SELECT 1 FROM knowledge_draft WHERE workspace_id=#{space} AND author_account_id=#{actor} AND id=#{id})
+  </select>
+  <select id="base" resultType="long">
+    SELECT v.id FROM release_manifest m JOIN release_card c ON c.manifest_id=m.id
+    JOIN knowledge_version v ON v.id=c.version_id
+    JOIN knowledge_item k ON k.id=v.item_id
+    WHERE m.workspace_id=#{scope.space} AND m.channel='EXPLORE' AND m.sequence_no=#{release}
+      AND k.workspace_id=m.workspace_id AND k.stable_id=#{card} AND v.version_no=#{version} AND k.type_code=#{type}
+      AND v.state IN ('DRAFT','IN_REVIEW','PUBLISHED','DEPRECATED')
+  </select>
+  <insert id="insertDraft">
+    INSERT INTO knowledge_draft(id,workspace_id,author_account_id,base_version_id,base_release,revision,payload)
+    VALUES(#{scope.id},#{scope.space},#{scope.actor},#{base},#{release},1,CAST(#{payload} AS JSON))
+  </insert>
+  <update id="updateDraft">
+    UPDATE knowledge_draft SET payload=CAST(#{payload} AS JSON),revision=revision+1,saved_at=CURRENT_TIMESTAMP(6)
+    WHERE workspace_id=#{scope.space} AND author_account_id=#{scope.actor} AND id=#{scope.id} AND revision=#{revision}
+  </update>
+  <select id="images" resultType="bizatlas.EditorMapper$ImageRow">
+    SELECT id,caption,alt_text alt,reuse_code reuse,source_url sourceUrl,permission_note permissionNote
+    FROM draft_illustration WHERE workspace_id=#{space} AND author_account_id=#{actor} AND draft_id=#{id}
+    ORDER BY created_at,id
+  </select>
+  <select id="image" resultType="bizatlas.EditorMapper$Binary">
+    SELECT image_bytes bytes FROM draft_illustration
+    WHERE workspace_id=#{scope.space} AND author_account_id=#{scope.actor} AND draft_id=#{scope.id} AND id=#{asset}
+  </select>
+  <select id="imageDigest" resultType="bizatlas.EditorMapper$Binary">
+    SELECT asset_sha bytes FROM draft_illustration
+    WHERE workspace_id=#{scope.space} AND author_account_id=#{scope.actor} AND draft_id=#{scope.id} AND id=#{asset}
+  </select>
+  <insert id="insertImage">
+    INSERT INTO draft_illustration(workspace_id,author_account_id,draft_id,id,asset_sha,caption,alt_text,reuse_code,source_url,permission_note,image_bytes)
+    VALUES(#{scope.space},#{scope.actor},#{scope.id},#{image.id},#{digest},#{image.caption},#{image.alt},#{image.reuse},#{image.sourceUrl},#{image.permissionNote},#{bytes})
+  </insert>
+  <insert id="audit">
+    INSERT INTO audit_event(workspace_id,actor_id,action_code,target_ref,result_ref)
+    VALUES(#{scope.space},#{scope.actor},#{action},#{scope.id},#{result})
+  </insert>
+</mapper>

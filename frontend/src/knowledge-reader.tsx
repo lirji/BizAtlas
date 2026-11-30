@@ -122,7 +122,7 @@ export function ReadingGuide({ reading, detail }: { reading: KnowledgeReading; d
 }
 
 type Layout = "overview" | "steps" | "decision" | "fields" | "metric" | "model" | "case";
-const TEMPLATES: Record<string, { title: string; layout: Layout; fields: Record<string, string> }> = {
+export const TEMPLATES: Record<string, { title: string; layout: Layout; fields: Record<string, string> }> = {
   CAPABILITY: { title: "能力目标与边界", layout: "overview", fields: { outcome: "解决的问题与产出", boundary: "职责与业务边界" } },
   SCENARIO: { title: "业务情境与处理过程", layout: "steps", fields: { actorTrigger: "谁遇到什么情况", path: "处理过程", outcome: "完成标准" } },
   FUNCTION: { title: "功能操作与结果", layout: "steps", fields: { inputs: "操作前准备", behavior: "系统处理", outcome: "操作结果" } },

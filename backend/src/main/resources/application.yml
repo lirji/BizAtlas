@@ -10,6 +10,10 @@ server:
         same-site: lax
         secure: ${BIZATLAS_SECURE_COOKIE:true}
 spring:
+  servlet:
+    multipart:
+      max-file-size: 2MB
+      max-request-size: 3MB
   datasource:
     url: ${BIZATLAS_JDBC_URL:jdbc:mysql://127.0.0.1:33307/bizatlas?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&preserveInstants=true}
     username: ${BIZATLAS_DB_USER:bizatlas}

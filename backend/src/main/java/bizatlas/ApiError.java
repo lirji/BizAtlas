@@ -26,6 +26,7 @@ class ApiError {
     static Problem invalid(String message) { return new Problem(HttpStatus.BAD_REQUEST, "INVALID_ARGUMENT", message); }
     static Problem forbidden() { return new Problem(HttpStatus.FORBIDDEN, "FORBIDDEN", "当前账号没有访问权限"); }
     static Problem changed() { return new Problem(HttpStatus.CONFLICT, "READ_CONTEXT_CHANGED", "发行或权限已变化，请刷新后重试"); }
+    static Problem draftConflict() { return new Problem(HttpStatus.CONFLICT, "DRAFT_REVISION_CONFLICT", "草稿已更新，请核对最新保存版本后再提交"); }
     static Problem unavailable() { return new Problem(HttpStatus.SERVICE_UNAVAILABLE, "READ_RETRY", "权限正在变更，请稍后重试"); }
     static Problem exportBlocked(boolean sourceRestricted) {
         return sourceRestricted ? new Problem(HttpStatus.FORBIDDEN, "EXPORT_SOURCE_RESTRICTED", "选集的来源许可不支持下载")
@@ -56,5 +57,12 @@ class ApiError {
             org.springframework.http.converter.HttpMessageNotReadableException.class})
     ResponseEntity<?> badRequest(Exception error, HttpServletRequest request) {
         return ResponseEntity.badRequest().contentType(org.springframework.http.MediaType.APPLICATION_PROBLEM_JSON).body(payload(request, 400, "INVALID_ARGUMENT", "请求格式或参数不正确"));
+    }
+
+    /** 保护上传端且保持与其他校验同样的错误负载。 */
+    @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
+    ResponseEntity<?> uploadLimit(HttpServletRequest request) {
+        return ResponseEntity.status(413).contentType(org.springframework.http.MediaType.APPLICATION_PROBLEM_JSON)
+                .body(payload(request, 413, "UPLOAD_TOO_LARGE", "请上传不超过 2 MiB 的 PNG"));
     }
 }

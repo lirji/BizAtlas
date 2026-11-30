@@ -36,6 +36,13 @@ async function csrf() {
   return api<{ token: string; headerName: string }>("/session/csrf");
 }
 
+export async function mutateApi<T>(path: string, method: "POST" | "PUT", data: object | FormData): Promise<T> {
+  const token = await csrf();
+  const headers: Record<string, string> = { [token.headerName]: token.token };
+  if (!(data instanceof FormData)) headers["Content-Type"] = "application/json";
+  return api<T>(path, { method, headers, body: data instanceof FormData ? data : JSON.stringify(data) });
+}
+
 export async function researchPackRequest(path: string, selection: Record<string, unknown>) {
   const token = await csrf();
   return request(path, {

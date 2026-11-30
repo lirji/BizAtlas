@@ -88,7 +88,8 @@ class AtlasMysqlTest {
                 WHERE MATCH(title,search_text) AGAINST('订单异常' IN BOOLEAN MODE)
                 """, Integer.class) > 0);
         assertEquals("+00:00", db.queryForObject("SELECT @@session.time_zone", String.class));
-        assertEquals(3, db.queryForObject("SELECT COUNT(*) FROM flyway_schema_history WHERE success", Integer.class));
+        assertEquals(4, db.queryForObject("SELECT COUNT(*) FROM flyway_schema_history WHERE success", Integer.class));
+        verifyDraftWorkspace(owner, reader);
         assertThrows(ApiError.Problem.class, () -> policy.revokeReader(SeedData.READER, SeedData.SPACE, SeedData.OWNER));
 
         // 构拟的后续发行保留同一卡片，省略通用列表关系，检验固定历史上下文。
@@ -168,6 +169,24 @@ class AtlasMysqlTest {
     }
 
     private HttpClient client() { return HttpClient.newBuilder().cookieHandler(new CookieManager(null, CookiePolicy.ACCEPT_ALL)).build(); }
+
+    private void verifyDraftWorkspace(HttpClient owner, HttpClient reader) throws Exception {
+        String path = "/manage/drafts/" + java.util.UUID.randomUUID();
+        String request = """
+                {"revision":0,"content":{"title":"工作草稿事务验收","type":"METRIC","topic":"marketing","domain":"domain.marketing",
+                "summary":"","scope":"","fields":{"calculation":"固定观察窗口及有效分母"}}}
+                """;
+        assertEquals(403, http(reader, "PUT", path, request, csrfHeaders(reader)).statusCode());
+        assertEquals(404, http(owner, "GET", path, null, Map.of()).statusCode());
+        var first = http(owner, "PUT", path, request, csrfHeaders(owner));
+        assertEquals(200, first.statusCode(), first.body());
+        assertEquals(1, get(owner, path).path("revision").asLong());
+        assertEquals(200, http(owner, "PUT", path, request, csrfHeaders(owner)).statusCode());
+        assertEquals(1, get(owner, path).path("revision").asLong());
+        assertEquals(409, http(owner, "PUT", path, request.replace("固定观察窗口", "过期编辑"), csrfHeaders(owner)).statusCode());
+        var results = get(owner, "/search?q=%E5%B7%A5%E4%BD%9C%E8%8D%89%E7%A8%BF%E4%BA%8B%E5%8A%A1%E9%AA%8C%E6%94%B6").path("items");
+        assertTrue(results.valueStream().noneMatch(item -> "工作草稿事务验收".equals(item.path("title").asText())));
+    }
 
     private void verifyGuideWithdrawal(HttpClient reader) throws Exception {
         String flow = "/knowledge/flow.marketing.campaign-lifecycle/versions/1?release=12";

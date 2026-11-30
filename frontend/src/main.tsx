@@ -42,6 +42,7 @@ import "./style.css";
 
 const DesignSystem = import.meta.env.DEV ? lazy(() => import("./design-system")) : null;
 const designTheme = createDesignTheme();
+const DraftWorkspace = lazy(() => import("./draft-editor"));
 
 const MapPage = lazy(() =>
   import("./map-page").then((m) => ({ default: m.MapPage })),
@@ -286,9 +287,10 @@ function Shell({ session }: { session: Session }) {
                     }
                   </span>
                   {session.permissions.includes("WORKSPACE_ADMIN") && (
-                    <Link to="/workbench" onClick={() => setAccount(false)}>
-                      知识生产工作台
-                    </Link>
+                    <>
+                      <Link to="/manage" onClick={() => setAccount(false)}>知识管理</Link>
+                      <Link to="/workbench" onClick={() => setAccount(false)}>知识生产工作台</Link>
+                    </>
                   )}
                   {DesignSystem && (
                     <Link to="/dev/design-system" onClick={() => setAccount(false)}>设计系统</Link>
@@ -315,6 +317,8 @@ function Shell({ session }: { session: Session }) {
             <Route path="/knowledge/:id/:version?" element={<DetailPage />} />
             <Route path="/design" element={<DesignIndex />} />
             <Route path="/plan" element={<PlanPrototype />} />
+            <Route path="/manage/:id?" element={session.permissions.includes("WORKSPACE_ADMIN") ?
+              <DraftWorkspace /> : <Feedback message="当前账号没有知识管理权限" />} />
             {DesignSystem && <Route path="/dev/design-system" element={<DesignSystem />} />}
             <Route
               path="/workbench"

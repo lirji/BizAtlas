@@ -72,7 +72,7 @@ def verify_mysql():
         checks = validators()
         intended = [[p["sequence"], len(load_seed(checks, p)[1])] for p in release_plans()[3:]]
         assert sorted(frozen) == intended, (frozen, intended)
-    assert db.query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE()") == "25"
+    assert db.query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE()") == "27"
     packs = {key(pack): pack for pack in (read(ROOT / "knowledge-data/packages" / name) for name in plan["packages"])}
     verify_packages(db, packs, endpoints)
     print(f"PASS MySQL: {len(cards)} cards / {len(edges)} relations / {len(sources)} sources round trip, {len(packs)} recursive packages")
