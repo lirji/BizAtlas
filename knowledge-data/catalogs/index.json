@@ -1,5 +1,5 @@
 {
-  "version": "seed-7",
+  "version": "seed-8",
   "classification": {
     "terminal": [
       "terminal.ops",
@@ -969,7 +969,8 @@
                 "虚拟权益交付与撤销需要权威回执和补发政策",
                 "批量改单、合单和多次售后需要另行验收",
                 "采购授信、到店超时退款及归档时限需组织制度核验"
-              ]
+              ],
+              "researchPack": "pkg.module.order-system-depth@1"
             },
             {
               "key": "module.ecommerce.payment",
@@ -1910,7 +1911,8 @@
               "gaps": [
                 "公开平台实务不覆盖全部营销玩法",
                 "营销现金、概率和地区规则需独立业务与合规核验"
-              ]
+              ],
+              "researchPack": "pkg.module.campaign-center@1"
             },
             {
               "key": "module.marketing.benefit-center",
@@ -2082,6 +2084,15 @@
               "status": "CANDIDATE",
               "ref": "cap.discovery.search-ops@1",
               "children": []
+            },
+            {
+              "key": "node.cap.search.change-control",
+              "title": "搜索策略发布与回滚",
+              "definition": "覆盖词表、纠错和运营结果干预，通过检索执行版本确认生效。商品售卖资格由商品域确认。",
+              "level": "L1",
+              "status": "CANDIDATE",
+              "ref": "cap.search.change-control@1",
+              "children": []
             }
           ]
         },
@@ -2234,6 +2245,15 @@
               "level": "L1",
               "status": "CANDIDATE",
               "ref": "cap.discovery.budget-bid@1",
+              "children": []
+            },
+            {
+              "key": "node.cap.ads.creative-governance",
+              "title": "广告创意审核治理",
+              "definition": "广告主提交内容，审核服务判定版本，投放服务综合账户、计划、单元、预算和有效期；拒投与财务结算分别归属。",
+              "level": "L1",
+              "status": "CANDIDATE",
+              "ref": "cap.ads.creative-governance@1",
               "children": []
             }
           ]
@@ -2416,22 +2436,52 @@
               "domain": "domain.search",
               "refs": [
                 "cap.discovery.search-ops@1",
-                "ux.search.query-diagnostics@1"
+                "ux.search.query-diagnostics@1",
+                "cap.search.change-control@1",
+                "scn.search.zero-result-investigation@1",
+                "fn.search.query-replay@1",
+                "scn.search.operation-rollback@1",
+                "fn.search.release-policy@1",
+                "rule.search.directional-expansion@1",
+                "rule.search.manual-placement@1",
+                "flow.search.policy-release@1",
+                "model.search.policy-snapshot@1",
+                "metric.search.zero-result-rate@1",
+                "check.search.exact-term-guard@1",
+                "ux.search.strategy-workbench@1",
+                "cap.search.query-governance@1",
+                "cap.discovery.spelling@1",
+                "cap.search.rank@2",
+                "cap.search.retrieval@2",
+                "scn.search.empty@2",
+                "fn.search.evaluate-synonym@1",
+                "ux.search.synonym-review@1"
               ],
-              "definition": "验证意图词、可见商品与排序变更，保留发布依据和回滚版本。",
+              "definition": "搜索运营定位真实查询的理解、召回与排序问题，受控修改词表和运营策略，并追踪发布后的相关性与可见性。",
               "objects": [
-                "搜索运营发现关键搜索词无结果或错误置顶"
+                "搜索运营",
+                "策略审批人",
+                "排障人员",
+                "消费者",
+                "查询样本",
+                "策略版本",
+                "执行回执"
               ],
               "lifecycle": [
-                "采集无结果",
-                "定位责任范围",
-                "试算规则影响",
-                "小范围发布",
-                "复核或回滚"
+                "诊断",
+                "候选调整",
+                "离线回放",
+                "审批",
+                "灰度",
+                "发布或回滚",
+                "效果归档"
               ],
               "gaps": [
-                "人工干预有效期、实验护栏和审核样本待补"
-              ]
+                "行业词库和判定样本需要积累",
+                "灰度门槛、流量分组和索引传播时限需按部署环境核验",
+                "个性化和语义召回策略待深入"
+              ],
+              "researchPack": "pkg.module.search-operations@1"
             }
           ]
         },
@@ -2570,21 +2620,59 @@
                 "cap.discovery.campaign@1",
                 "flow.discovery.search-reco-ad-delivery@1",
                 "model.discovery.delivery-event@1",
-                "check.discovery.stale-candidate@1"
+                "check.discovery.stale-candidate@1",
+                "cap.ads.creative-governance@1",
+                "scn.ads.creative-review-return@1",
+                "fn.ads.creative-review-queue@1",
+                "scn.ads.paused-but-billed@1",
+                "fn.ads.delivery-diagnostics@1",
+                "rule.ads.effective-serving@1",
+                "flow.ads.delivery-control@1",
+                "model.ads.delivery-control@1",
+                "metric.ads.operational-lag@1",
+                "access.ads.account-approval@1",
+                "tech.ads.event-reconciliation@1",
+                "check.ads.revision-and-pause@1",
+                "case.ads.edited-asset-review@1",
+                "ux.ads.campaign-workbench@1",
+                "ux.ads.creative-review-desk@1",
+                "ux.ads.billing-reconcile@1",
+                "cap.discovery.advertiser@1",
+                "cap.discovery.ad-group@1",
+                "cap.discovery.creative@1",
+                "cap.discovery.budget-bid@1",
+                "cap.ads.delivery@1",
+                "cap.ads.operations@1",
+                "metric.ads.attributed-conversion@1",
+                "scn.ads.measure@1"
               ],
-              "definition": "统一配置计划目标、预算、状态和下挂广告单元。",
+              "definition": "广告投放将广告主配置、创意审核、投放准入、出价用量和效果报告连接起来，支持自助运营与平台治理。",
               "objects": [
-                "广告优化师准备新客获取或转化计划"
+                "广告主",
+                "代理运营",
+                "素材审核员",
+                "财务复核人",
+                "计划",
+                "单元",
+                "创意版本",
+                "预算流水",
+                "转化事件"
               ],
               "lifecycle": [
-                "选择目标",
-                "配置预算时段",
-                "关联单元",
-                "启停并观察消耗"
+                "建计划",
+                "配置单元与创意",
+                "提交审核",
+                "准入或限制",
+                "投放",
+                "效果归因",
+                "账单差异处理"
               ],
               "gaps": [
-                "目标切换、学习期和跨计划共享预算待验证"
-              ]
+                "按行业和当地政策核验审核规则及申诉时限",
+                "跨设备归因、隐私信号和合同预算的处理需要逐渠道核验",
+                "多币种、发票及无效流量追调待深化"
+              ],
+              "researchPack": "pkg.module.ad-delivery@1"
             },
             {
               "key": "module.discovery.ad-group",

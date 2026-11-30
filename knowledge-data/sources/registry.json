@@ -412,5 +412,32 @@
     "checkedOn": "2026-11-30",
     "access": "PUBLIC",
     "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.algolia.synonym-directions": {
+    "publisher": "Algolia",
+    "title": "Synonyms",
+    "url": "https://www.algolia.com/doc/guides/managing-results/optimize-search-results/adding-synonyms",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.algolia.query-alternatives": {
+    "publisher": "Algolia",
+    "title": "How to use the Query Alternatives view in the Algolia Dashboard",
+    "url": "https://support.algolia.com/hc/en-us/articles/37652380644625-How-to-use-the-Query-Alternatives-view-in-the-Algolia-Dashboard",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.googleads.creative-review": {
+    "publisher": "Google Ads",
+    "title": "About the ad review process",
+    "url": "https://support.google.com/google-ads/answer/1722120/about-the-ad-review-process",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
   }
 }

@@ -1832,3 +1832,39 @@ td a {
 .module-menus a svg {
   margin-left: 5px;
 }
+
+.pack-options {
+  margin-block: 18px 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.pack-options > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.pack-options label,
+.pack-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pack-actions {
+  flex-wrap: wrap;
+  margin-block: 12px;
+}
+
+.pack-preview details {
+  margin-top: 10px;
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+
+.pack-preview details small {
+  overflow-wrap: anywhere;
+}

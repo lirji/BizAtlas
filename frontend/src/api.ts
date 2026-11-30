@@ -11,7 +11,7 @@ export class ApiProblem extends Error {
   }
 }
 
-export async function api<T>(path: string, init?: RequestInit): Promise<T> {
+async function request(path: string, init?: RequestInit): Promise<Response> {
   const response = await fetch("/api/v1" + path, {
     credentials: "same-origin",
     ...init,
@@ -24,11 +24,25 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
       body.message || body.title || "暂时无法读取，请重试",
     );
   }
+  return response;
+}
+
+export async function api<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await request(path, init);
   return response.status === 204 ? (undefined as T) : response.json();
 }
 
 async function csrf() {
   return api<{ token: string; headerName: string }>("/session/csrf");
+}
+
+export async function researchPackRequest(path: string, selection: Record<string, unknown>) {
+  const token = await csrf();
+  return request(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", [token.headerName]: token.token },
+    body: JSON.stringify(selection),
+  });
 }
 
 export async function login(username: string, password: string) {

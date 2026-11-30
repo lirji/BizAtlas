@@ -1,0 +1,197 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-8",
+  "id": "pkg.module.ad-delivery",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "广告投放系统 D2 研究知识包",
+  "scope": "广告主自助运营、创意审核、有效投放、费用核对与验收。",
+  "use": "RESEARCH",
+  "owner": "业务专题编辑",
+  "reviewTrigger": "业务边界、服务政策、对账证据或授权变化时复查",
+  "members": [
+    {
+      "ref": "cap.discovery.campaign@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "flow.discovery.search-reco-ad-delivery@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "model.discovery.delivery-event@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "check.discovery.stale-candidate@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.ads.creative-governance@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "scn.ads.creative-review-return@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "fn.ads.creative-review-queue@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "scn.ads.paused-but-billed@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "fn.ads.delivery-diagnostics@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "rule.ads.effective-serving@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "flow.ads.delivery-control@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "model.ads.delivery-control@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "metric.ads.operational-lag@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "access.ads.account-approval@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "tech.ads.event-reconciliation@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "check.ads.revision-and-pause@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "case.ads.edited-asset-review@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "ux.ads.campaign-workbench@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "ux.ads.creative-review-desk@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "ux.ads.billing-reconcile@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.discovery.advertiser@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.discovery.ad-group@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.discovery.creative@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.discovery.budget-bid@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.ads.delivery@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.ads.operations@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "metric.ads.attributed-conversion@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "scn.ads.measure@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    }
+  ],
+  "relations": [
+    "rel.cap.discovery.advertiser.references.cap.ads.operations@1",
+    "rel.cap.discovery.campaign.references.cap.ads.delivery@1",
+    "rel.cap.discovery.ad-group.references.cap.discovery.campaign@1",
+    "rel.cap.discovery.creative.references.cap.discovery.advertiser@1",
+    "rel.cap.discovery.budget-bid.references.cap.discovery.campaign@1",
+    "rel.flow.discovery.search-reco-ad-delivery.references.cap.discovery.creative@1",
+    "rel.flow.discovery.search-reco-ad-delivery.references.cap.discovery.budget-bid@1",
+    "rel.flow.discovery.search-reco-ad-delivery.references.metric.ads.attributed-conversion@1",
+    "rel.model.discovery.delivery-event.references.flow.discovery.search-reco-ad-delivery@1",
+    "rel.check.discovery.stale-candidate.references.flow.discovery.search-reco-ad-delivery@1",
+    "rel.cap.ads.operations.contains.cap.ads.delivery@1",
+    "rel.cap.ads.delivery.has-scenario.scn.ads.measure@1",
+    "rel.scn.ads.measure.references.metric.ads.attributed-conversion@1",
+    "rel.cap.ads.creative-governance.has-scenario.scn.ads.creative-review-return@1",
+    "rel.scn.ads.creative-review-return.realized-by.fn.ads.creative-review-queue@1",
+    "rel.cap.ads.operations.has-scenario.scn.ads.paused-but-billed@1",
+    "rel.scn.ads.paused-but-billed.realized-by.fn.ads.delivery-diagnostics@1",
+    "rel.ux.ads.campaign-workbench.references.fn.ads.delivery-diagnostics@1",
+    "rel.ux.ads.campaign-workbench.references.rule.ads.effective-serving@1",
+    "rel.ux.ads.campaign-workbench.references.flow.ads.delivery-control@1",
+    "rel.ux.ads.creative-review-desk.references.fn.ads.creative-review-queue@1",
+    "rel.ux.ads.creative-review-desk.references.access.ads.account-approval@1",
+    "rel.ux.ads.creative-review-desk.references.rule.ads.effective-serving@1",
+    "rel.ux.ads.billing-reconcile.references.tech.ads.event-reconciliation@1",
+    "rel.ux.ads.billing-reconcile.references.metric.ads.attributed-conversion@1",
+    "rel.ux.ads.billing-reconcile.references.model.discovery.delivery-event@1",
+    "rel.flow.ads.delivery-control.references.flow.discovery.search-reco-ad-delivery@1",
+    "rel.flow.ads.delivery-control.references.model.ads.delivery-control@1",
+    "rel.flow.ads.delivery-control.references.cap.discovery.budget-bid@1",
+    "rel.flow.ads.delivery-control.references.cap.discovery.advertiser@1",
+    "rel.check.ads.revision-and-pause.references.flow.ads.delivery-control@1",
+    "rel.check.ads.revision-and-pause.references.tech.ads.event-reconciliation@1",
+    "rel.rule.ads.effective-serving.references.case.ads.edited-asset-review@1",
+    "rel.tech.ads.event-reconciliation.references.metric.ads.attributed-conversion@1",
+    "rel.tech.ads.event-reconciliation.references.model.discovery.delivery-event@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "按行业和当地政策核验审核规则及申诉时限",
+    "跨设备归因、隐私信号和合同预算的处理需要逐渠道核验",
+    "多币种、发票及无效流量追调待深化"
+  ]
+}

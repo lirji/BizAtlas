@@ -42,7 +42,16 @@ class KnowledgeProjection {
     Map<String, Object> detail(View view, Map<String, Object> card) {
         String mode = Objects.requireNonNullElse(view.request.getParameter("representation"), "RESOLVED");
         if (!Set.of("RAW", "RESOLVED").contains(mode)) throw ApiError.invalid("知识展示方式无效");
-        boolean raw = "RAW".equals(mode);
+        return detail(view, card, "RAW".equals(mode), true);
+    }
+
+    /** 知识包共用正文及来源投影，关系由选集闭合后统一生成。 */
+    Map<String, Object> exportDetail(View view, Map<String, Object> card) {
+        return detail(view, card, false, false);
+    }
+
+    private Map<String, Object> detail(View view, Map<String, Object> card, boolean raw, boolean related) {
+        String mode = raw ? "RAW" : "RESOLVED";
         var body = raw ? new Body(own(view, card), false) : resolve(view, card, new HashSet<>());
         var sections = body.fields().entrySet().stream().map(field -> {
             var v = field.getValue();
@@ -51,7 +60,7 @@ class KnowledgeProjection {
                     "text", v.data().isTextual() ? v.data().asText() : null, "value", v.data().isTextual() ? null : v.data(),
                     "provenance", row("kind", v.kind(), "ref", v.origin(), "path", "/body/" + pointer(key), "base", v.base()));
         }).toList();
-        var edges = raw ? List.<Map<String, Object>>of() : adjacent(view, card, "BOTH", Set.of(), 1);
+        var edges = raw || !related ? List.<Map<String, Object>>of() : adjacent(view, card, "BOTH", Set.of(), 1);
         var refs = new LinkedHashSet<Ref>();
         Ref current = view.ref(card);
         edges.forEach(e -> refs.add(current.equals(e.get("source")) ? (Ref) e.get("target") : (Ref) e.get("source")));
@@ -141,11 +150,7 @@ class KnowledgeProjection {
                 if (a == null || b == null || (!outgoing && !incoming) || (!types.isEmpty() && !types.contains(edge.get("type")))) continue;
                 String key = edge.get("id") + "@" + edge.get("version");
                 if (!emitted.add(key)) continue;
-                var cond = reader.node(edge.get("conditions"));
-                result.add(row("ref", view.ref(edge), "source", view.ref(a), "target", view.ref(b), "type", edge.get("type"),
-                        "sourceTitle", a.get("title"), "targetTitle", b.get("title"), "reason", edge.get("reason"),
-                        "strength", edge.get("strength"), "applicability", applicability(cond, profile(view, card)),
-                        "conditions", cond.isMissingNode() ? null : cond, "declaredLevel", edge.get("declaredLevel")));
+                result.add(relation(view, edge, a, b, card));
                 if (outgoing) next.add(to);
                 if (incoming) next.add(from);
             }
@@ -154,6 +159,20 @@ class KnowledgeProjection {
             pending = next;
         }
         return result;
+    }
+
+    /** 出口与关系页使用同一套引用、条件和适用性规则。 */
+    Map<String, Object> relation(View view, Map<String, Object> edge, Map<String, Object> a, Map<String, Object> b,
+                                 Map<String, Object> profileCard) {
+        var cond = reader.node(edge.get("conditions"));
+        return row("ref", view.ref(edge), "source", view.ref(a), "target", view.ref(b), "type", edge.get("type"),
+                "sourceTitle", a.get("title"), "targetTitle", b.get("title"), "reason", edge.get("reason"),
+                "strength", edge.get("strength"), "applicability", applicability(cond, profile(view, profileCard)),
+                "conditions", cond.isMissingNode() ? null : cond, "declaredLevel", edge.get("declaredLevel"));
+    }
+
+    String exportApplicability(View view, Map<String, Object> edge, Map<String, Object> card) {
+        return applicability(reader.node(edge.get("conditions")), profile(view, card));
     }
 
     private Map<String, List<String>> profile(View view, Map<String, Object> card) {

@@ -111,7 +111,10 @@ class SessionApi {
             for (var path : List.copyOf(paths.properties())) {
                 var methods = (ObjectNode) path.getValue();
                 for (var operation : List.copyOf(methods.properties())) {
-                    if (!"0.1".equals(operation.getValue().path("x-mvp").asText(""))) methods.remove(operation.getKey());
+                    var definition = operation.getValue();
+                    if (!"0.1".equals(definition.path("x-mvp").asText("")) && !definition.path("x-implemented").asBoolean()) {
+                        methods.remove(operation.getKey());
+                    }
                 }
                 if (methods.isEmpty()) paths.remove(path.getKey());
             }

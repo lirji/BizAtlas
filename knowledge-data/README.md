@@ -8,7 +8,7 @@
 | 电商交易 | [原店铺试编](ecommerce/README.md) · [店铺、商品、订单、支付及售后](ecommerce-foundation/README.md) |
 | 电商业务系统 | [价格、库存与履约](ecommerce-commerce-support/README.md) · [订单与跨系统协作](commerce-order-depth/README.md) · [订单中心系统设计走查](commerce-order-depth/订单中心系统设计走查.md) |
 | 营销增长 | [优惠券及抽奖扩展](marketing-foundation/README.md) · [活动中心与权益履约](marketing-campaign-center/README.md) · [营销系统设计走查](marketing-campaign-center/营销活动中心设计走查.md) |
-| 搜索推荐广告 | [原搜推广试编](search-recommendation/README.md) · [查询治理](discovery-foundation/README.md) |
+| 搜索推荐广告 | [原搜推广试编](search-recommendation/README.md) · [查询治理](discovery-foundation/README.md) · [搜索运营与广告投放 D2](discovery-system-depth/README.md) · [设计走查](discovery-system-depth/搜索运营与广告投放设计走查.md) |
 | B 端通用能力 | [原列表试编](b-end/README.md) · [表单、详情、导入和待办](b-end-foundation/README.md) |
 | C 端应用场景 | [结算恢复与确认](consumer-foundation/README.md) |
 | 用户及会员 | [账户生命周期](membership-foundation/README.md) |

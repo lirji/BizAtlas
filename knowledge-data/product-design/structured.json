@@ -1890,5 +1890,369 @@
       "scn.delivery.digital-refund-revocation@1",
       "check.delivery.digital-refund-replay@1"
     ]
+  },
+  "ux.search.strategy-workbench@1": {
+    "regions": [
+      {
+        "key": "scope",
+        "label": "办理范围",
+        "purpose": "左侧筛选版本，中间对比查询和候选，右侧展示审批与分片回执"
+      },
+      {
+        "key": "outcome",
+        "label": "回执与限制",
+        "purpose": "待回放、评审中、灰度、传播中、已生效、回滚进行中"
+      }
+    ],
+    "fields": [
+      {
+        "key": "revision",
+        "label": "策略版本",
+        "fieldType": "TEXT"
+      },
+      {
+        "key": "site",
+        "label": "目标站点",
+        "fieldType": "ENUM"
+      },
+      {
+        "key": "rollout",
+        "label": "灰度比例",
+        "fieldType": "NUMBER"
+      }
+    ],
+    "filters": [
+      {
+        "key": "lookup",
+        "label": "策略版本",
+        "componentType": "INPUT",
+        "matchType": "EXACT",
+        "bindsTo": "revision"
+      }
+    ],
+    "actions": [
+      {
+        "key": "commit",
+        "label": "提交发布",
+        "position": "HEADER",
+        "permission": "运营可编辑草稿，审批人与发布角色分离，值班角色可执行紧急恢复",
+        "precondition": "保存草稿、运行回放、申请审批、灰度发布、回滚并记录原因"
+      }
+    ],
+    "form": [
+      {
+        "key": "revision",
+        "label": "策略版本",
+        "fieldType": "TEXT",
+        "required": true,
+        "constraints": [
+          "精确绑定不可变版本"
+        ]
+      },
+      {
+        "key": "site",
+        "label": "目标站点",
+        "fieldType": "ENUM",
+        "required": true,
+        "constraints": [
+          "限定可运营站点"
+        ]
+      },
+      {
+        "key": "rollout",
+        "label": "灰度比例",
+        "fieldType": "NUMBER",
+        "required": true,
+        "constraints": [
+          "范围 0 至 100，放量受审批条件限制"
+        ]
+      }
+    ],
+    "states": [
+      {
+        "key": "conflict",
+        "label": "需跟进",
+        "message": "待回放、评审中、灰度、传播中、已生效、回滚进行中",
+        "recovery": "回查权威版本并保留本次操作的条件和回执。"
+      }
+    ],
+    "references": [
+      "fn.search.query-replay@1",
+      "fn.search.release-policy@1",
+      "rule.search.manual-placement@1"
+    ]
+  },
+  "ux.ads.campaign-workbench@1": {
+    "regions": [
+      {
+        "key": "scope",
+        "label": "办理范围",
+        "purpose": "账号级概览、计划筛选表、运行状态面板、版本操作和报表联查"
+      },
+      {
+        "key": "outcome",
+        "label": "回执与限制",
+        "purpose": "待审或运营停投与执行传播分开，回执延迟提供可重试查询"
+      }
+    ],
+    "fields": [
+      {
+        "key": "campaign",
+        "label": "计划编号",
+        "fieldType": "TEXT"
+      },
+      {
+        "key": "delivery",
+        "label": "运行区域",
+        "fieldType": "ENUM"
+      },
+      {
+        "key": "budget",
+        "label": "预算金额",
+        "fieldType": "NUMBER"
+      }
+    ],
+    "filters": [
+      {
+        "key": "lookup",
+        "label": "计划编号",
+        "componentType": "INPUT",
+        "matchType": "EXACT",
+        "bindsTo": "campaign"
+      }
+    ],
+    "actions": [
+      {
+        "key": "commit",
+        "label": "提交计划变更",
+        "position": "HEADER",
+        "permission": "广告主管理员及被委派运营按账户授权，财务字段单独授权",
+        "precondition": "建立计划、调整预算申请、暂停、恢复、查看诊断及变更审计"
+      }
+    ],
+    "form": [
+      {
+        "key": "campaign",
+        "label": "计划编号",
+        "fieldType": "TEXT",
+        "required": true,
+        "constraints": [
+          "限定当前账户"
+        ]
+      },
+      {
+        "key": "delivery",
+        "label": "运行区域",
+        "fieldType": "ENUM",
+        "required": true,
+        "constraints": [
+          "至少一个授权地域"
+        ]
+      },
+      {
+        "key": "budget",
+        "label": "预算金额",
+        "fieldType": "NUMBER",
+        "required": true,
+        "constraints": [
+          "币种和周期独立核验"
+        ]
+      }
+    ],
+    "states": [
+      {
+        "key": "conflict",
+        "label": "需跟进",
+        "message": "待审或运营停投与执行传播分开，回执延迟提供可重试查询",
+        "recovery": "回查权威版本并保留本次操作的条件和回执。"
+      }
+    ],
+    "references": [
+      "fn.ads.delivery-diagnostics@1",
+      "rule.ads.effective-serving@1",
+      "flow.ads.delivery-control@1"
+    ]
+  },
+  "ux.ads.creative-review-desk@1": {
+    "regions": [
+      {
+        "key": "scope",
+        "label": "办理范围",
+        "purpose": "待办和历史列表、素材版本差异与目标网址、政策决定区、审计记录"
+      },
+      {
+        "key": "outcome",
+        "label": "回执与限制",
+        "purpose": "页面显示编辑后待审与旧版本结论，审核碰撞保留草稿和当前权威决定"
+      }
+    ],
+    "fields": [
+      {
+        "key": "submission",
+        "label": "审核单号",
+        "fieldType": "TEXT"
+      },
+      {
+        "key": "version",
+        "label": "创意版本",
+        "fieldType": "TEXT"
+      },
+      {
+        "key": "reason",
+        "label": "原因分类",
+        "fieldType": "ENUM"
+      }
+    ],
+    "filters": [
+      {
+        "key": "lookup",
+        "label": "审核单号",
+        "componentType": "INPUT",
+        "matchType": "EXACT",
+        "bindsTo": "submission"
+      }
+    ],
+    "actions": [
+      {
+        "key": "commit",
+        "label": "提交审核决定",
+        "position": "HEADER",
+        "permission": "审核员按队列授权；代理只能读取自己账户的审查结果和可见理由",
+        "precondition": "领取、通过、退回、驳回、转人工与查看申诉记录"
+      }
+    ],
+    "form": [
+      {
+        "key": "submission",
+        "label": "审核单号",
+        "fieldType": "TEXT",
+        "required": true,
+        "constraints": [
+          "按单号精确定位"
+        ]
+      },
+      {
+        "key": "version",
+        "label": "创意版本",
+        "fieldType": "TEXT",
+        "required": true,
+        "constraints": [
+          "须与提交回执一致"
+        ]
+      },
+      {
+        "key": "reason",
+        "label": "原因分类",
+        "fieldType": "ENUM",
+        "required": true,
+        "constraints": [
+          "驳回时必填"
+        ]
+      }
+    ],
+    "states": [
+      {
+        "key": "conflict",
+        "label": "需跟进",
+        "message": "页面显示编辑后待审与旧版本结论，审核碰撞保留草稿和当前权威决定",
+        "recovery": "回查权威版本并保留本次操作的条件和回执。"
+      }
+    ],
+    "references": [
+      "fn.ads.creative-review-queue@1",
+      "access.ads.account-approval@1",
+      "rule.ads.effective-serving@1"
+    ]
+  },
+  "ux.ads.billing-reconcile@1": {
+    "regions": [
+      {
+        "key": "scope",
+        "label": "办理范围",
+        "purpose": "按账户币种与结算周期筛选，按差异原因拆分并联查原始事件和调整流水"
+      },
+      {
+        "key": "outcome",
+        "label": "回执与限制",
+        "purpose": "未关账、待复核、迟到补记、原始事件缺失、调整完成"
+      }
+    ],
+    "fields": [
+      {
+        "key": "event",
+        "label": "事件编号",
+        "fieldType": "TEXT"
+      },
+      {
+        "key": "period",
+        "label": "结算账期",
+        "fieldType": "TEXT"
+      },
+      {
+        "key": "variance",
+        "label": "差额金额",
+        "fieldType": "NUMBER"
+      }
+    ],
+    "filters": [
+      {
+        "key": "lookup",
+        "label": "事件编号",
+        "componentType": "INPUT",
+        "matchType": "EXACT",
+        "bindsTo": "event"
+      }
+    ],
+    "actions": [
+      {
+        "key": "commit",
+        "label": "记录对账结果",
+        "position": "HEADER",
+        "permission": "账务复核按账户和币种授权，原始用户标识按财务任务遮盖",
+        "precondition": "回看事件、分配核账任务、确认或拒绝调整、导出当前权限下的差异"
+      }
+    ],
+    "form": [
+      {
+        "key": "event",
+        "label": "事件编号",
+        "fieldType": "TEXT",
+        "required": true,
+        "constraints": [
+          "外部事件需附来源"
+        ]
+      },
+      {
+        "key": "period",
+        "label": "结算账期",
+        "fieldType": "TEXT",
+        "required": true,
+        "constraints": [
+          "须为目标账户的有效账期"
+        ]
+      },
+      {
+        "key": "variance",
+        "label": "差额金额",
+        "fieldType": "NUMBER",
+        "required": true,
+        "constraints": [
+          "按单一币种复核"
+        ]
+      }
+    ],
+    "states": [
+      {
+        "key": "conflict",
+        "label": "需跟进",
+        "message": "未关账、待复核、迟到补记、原始事件缺失、调整完成",
+        "recovery": "回查权威版本并保留本次操作的条件和回执。"
+      }
+    ],
+    "references": [
+      "tech.ads.event-reconciliation@1",
+      "metric.ads.attributed-conversion@1",
+      "model.discovery.delivery-event@1"
+    ]
   }
 }

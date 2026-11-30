@@ -28,4 +28,9 @@ interface AtlasMapper {
     List<Map<String, Object>> aliases(@Param("taxonomy") long taxonomy);
     String design(@Param("manifest") long manifest, @Param("space") long space);
     String catalog(@Param("manifest") long manifest, @Param("space") long space);
+    boolean researchRelease(@Param("manifest") long manifest, @Param("space") long space);
+    String researchPack(@Param("space") long space, @Param("key") String key, @Param("version") long version);
+    List<Map<String, Object>> exportDependencies(@Param("manifest") long manifest, @Param("space") long space);
+    List<Map<String, Object>> exportEvidence(@Param("space") long space, @Param("cards") Set<Long> cards,
+                                             @Param("relations") Set<Long> relations);
 }

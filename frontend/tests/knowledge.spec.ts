@@ -26,6 +26,34 @@ async function search(page: Page, q: string) {
   await expect(page.getByRole("heading", { name: "搜索知识" })).toBeVisible();
 }
 
+test("搜索运营总览可预览选集并下载带精确版本的 Markdown 和 JSON", async ({ page }) => {
+  await authenticate(page, "/map/discovery?module=module.discovery.search-ops");
+  await expect(page.getByRole("heading", { name: "搜索运营", exact: true, level: 2 })).toBeVisible();
+  await page.getByRole("button", { name: "导出系统知识包" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: "取消全选" }).click();
+  await dialog.getByRole("checkbox", { name: "系统功能清单" }).check();
+  await dialog.getByRole("checkbox", { name: "业务场景" }).check();
+  await dialog.getByRole("button", { name: "预览选集" }).click();
+  await expect(dialog.getByRole("heading", { name: "选集预览" })).toBeVisible();
+  await dialog.getByText("查看知识与补齐的依赖").click();
+  await expect(dialog.getByRole("link", { name: "按索引和策略版本回放查询" })).toHaveAttribute("href", /\/knowledge\/fn\.search\.query-replay\/1\?release=\d+/);
+  await dialog.getByText("查看关系与适用条件").click();
+  await expect(dialog.getByText(/高频无结果查询排障 → 按索引和策略版本回放查询/)).toBeVisible();
+  const markdown = page.waitForEvent("download");
+  await dialog.getByRole("button", { name: "下载 Markdown" }).click();
+  const md = await markdown;
+  expect(md.suggestedFilename()).toMatch(/module\.discovery\.search-ops-r\d+\.md/);
+  expect(readFileSync((await md.path())!, "utf8")).toContain("按索引和策略版本回放查询 · fn.search.query-replay@1");
+  const json = page.waitForEvent("download");
+  await dialog.getByRole("button", { name: "下载 JSON" }).click();
+  const data = JSON.parse(readFileSync((await (await json).path())!, "utf8"));
+  expect(data.sections).toEqual(expect.arrayContaining(["SCENARIO", "FUNCTION"]));
+  expect(data.members.every((item: { summary: {lifecycle: string} }) => item.summary.lifecycle === "DRAFT")).toBe(true);
+  await dialog.getByRole("button", { name: "全选", exact: true }).click();
+  await expect(dialog.getByRole("button", { name: "下载 JSON" })).toBeDisabled();
+});
+
 test("首页进入电商地图和店铺领域", async ({ page }) => {
   await authenticate(page);
   await expect(page.getByRole("heading", { name: "业务专题" })).toBeVisible();

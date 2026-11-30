@@ -572,5 +572,67 @@
         "ref": "ux.delivery.digital-rights-desk@1"
       }
     ]
+  },
+  {
+    "id": "menu.search.policy.ops",
+    "version": 1,
+    "module": "module.discovery.search-ops",
+    "terminal": "terminal.ops",
+    "role": "搜索策略运营与审批",
+    "entries": [
+      {
+        "path": [
+          "搜索运营",
+          "策略版本"
+        ],
+        "ref": "ux.search.strategy-workbench@1"
+      },
+      {
+        "path": [
+          "搜索运营",
+          "查询诊断"
+        ],
+        "ref": "ux.search.query-diagnostics@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.ads.advertiser",
+    "version": 1,
+    "module": "module.discovery.campaign",
+    "terminal": "terminal.merchant",
+    "role": "广告主与代理运营",
+    "entries": [
+      {
+        "path": [
+          "投放管理",
+          "广告计划"
+        ],
+        "ref": "ux.ads.campaign-workbench@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.ads.platform",
+    "version": 1,
+    "module": "module.discovery.campaign",
+    "terminal": "terminal.ops",
+    "role": "平台审核及财务复核",
+    "entries": [
+      {
+        "path": [
+          "广告治理",
+          "创意审核"
+        ],
+        "ref": "ux.ads.creative-review-desk@1"
+      },
+      {
+        "path": [
+          "财务对账",
+          "投放差异"
+        ],
+        "ref": "ux.ads.billing-reconcile@1"
+      }
+    ]
   }
 ]

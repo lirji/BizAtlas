@@ -16,6 +16,7 @@ import type {
   Topic,
 } from "./contracts";
 import { Breadcrumb, Feedback, Icon, Load, SearchBox, Status } from "./main";
+import { SystemPackExport } from "./system-pack";
 
 export const TYPE: Record<string, string> = {
   CAPABILITY: "业务能力",
@@ -444,6 +445,7 @@ export function MapPage() {
                               <ModuleArticle
                                 module={data.module}
                                 release={data.release?.sequence}
+                                topic={topic}
                                 back={() =>
                                   setParams(
                                     pinnedRelease
@@ -605,10 +607,12 @@ const moduleSections = [
 function ModuleArticle({
   module,
   release,
+  topic,
   back,
 }: {
   module: ModuleOverview;
   release?: number;
+  topic: string;
   back: () => void;
 }) {
   return (
@@ -624,6 +628,9 @@ function ModuleArticle({
         </div>
         <Status value={module.status} />
       </header>
+      {release && module.knowledge.length > 0 && (
+        <SystemPackExport key={module.key + "@" + release} module={module} topic={topic} release={release} labels={moduleSections} />
+      )}
       {module.knowledge.length > 0 && (
         <nav className="module-metrics" aria-label="模块内容">
           {moduleSections.slice(0, 4).map(([type, name]) =>

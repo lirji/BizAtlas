@@ -27,6 +27,10 @@ class ApiError {
     static Problem forbidden() { return new Problem(HttpStatus.FORBIDDEN, "FORBIDDEN", "当前账号没有访问权限"); }
     static Problem changed() { return new Problem(HttpStatus.CONFLICT, "READ_CONTEXT_CHANGED", "发行或权限已变化，请刷新后重试"); }
     static Problem unavailable() { return new Problem(HttpStatus.SERVICE_UNAVAILABLE, "READ_RETRY", "权限正在变更，请稍后重试"); }
+    static Problem exportBlocked(boolean sourceRestricted) {
+        return sourceRestricted ? new Problem(HttpStatus.FORBIDDEN, "EXPORT_SOURCE_RESTRICTED", "选集的来源许可不支持下载")
+                : new Problem(HttpStatus.CONFLICT, "EXPORT_INCOMPLETE", "选集存在未解决的依赖，请返回预览核对");
+    }
 
     static Map<String, Object> payload(HttpServletRequest request, int status, String code, String message) {
         String trace = (String) request.getAttribute("traceId");

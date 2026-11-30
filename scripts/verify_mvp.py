@@ -104,8 +104,10 @@ class Http:
                 definition = EXPECTED["components"]["responses"][definition["$ref"].rsplit("/", 1)[-1]]
             if not raw:
                 return None
-            result = json.loads(raw)
             content_type = response.headers.get_content_type()
+            result = raw.decode("utf-8") if content_type == "text/markdown" else json.loads(raw)
+            if content_type == "text/markdown" or ("/system-pack" in request.full_url and data.get("format") == "JSON" and status == 200):
+                assert response.headers["Content-Disposition"].startswith("attachment;")
             schema = definition["content"][content_type]["schema"]
             error = next(Draft202012Validator({"components": EXPECTED["components"], **schema}).iter_errors(result), None)
             assert error is None, (request.full_url, list(error.path), error.message) if error else ""
@@ -163,6 +165,8 @@ def verify_http():
             client.get("/knowledge/{id}/versions/{version}", f"/knowledge/{flow}/versions/1?release=3", status=404)
     if latest >= 5:
         verify_balanced_content(client, latest)
+    if latest >= 8:
+        verify_system_pack(client, latest)
     assert len(client.get("/knowledge/{id}", "/knowledge/ux.product.editor")["designExample"]["form"]) >= 3
     client.get("/knowledge/{id}/versions/{version}", "/knowledge/ux.product.editor/versions/1?release=1", status=404)
     client.get("/maps/{view}", "/maps/ecommerce")
@@ -192,6 +196,8 @@ def verify_http():
     if latest >= 7:
         ranked.update({"CPS": "cap.commercialization.cps", "开放平台接入全链路": "flow.integration.partner-journey",
                        "虚拟交付": "flow.commerce.digital-rights-reconciliation"})
+    if latest >= 8:
+        ranked.update({"搜索无结果率": "metric.search.zero-result-rate", "广告创意审核台": "ux.ads.creative-review-desk"})
     for query, prefix in ranked.items():
         result = client.get("/search", "/search?" + urllib.parse.urlencode({"q": query}))
         ids = [i["ref"]["id"] for i in result["items"][:4]]
@@ -209,8 +215,37 @@ def verify_http():
     token = client.get("/session/csrf")
     client.call("DELETE", "/session", headers={token["headerName"]: token["token"]}, status=204)
     client.get("/home", status=401)
-    assert len(client.operations) == 16
-    print("PASS HTTP: 16 OpenAPI operations, search ranking, cursor, CSRF and lifecycle")
+    assert len(client.operations) == (17 if latest >= 8 else 16)
+    print(f"PASS HTTP: {len(client.operations)} OpenAPI operations, search ranking, cursor, CSRF and lifecycle")
+
+
+def verify_system_pack(client, latest):
+    token = client.get("/session/csrf")
+    headers = {token["headerName"]: token["token"]}
+    contract = "/maps/{topic}/system-pack"
+    endpoint = f"/maps/discovery/system-pack?module=module.discovery.campaign&release={latest}&purpose=RESEARCH&workspace=reference"
+    sections = ["UX_PATTERN", "FLOW", "MENU", "CASE", "FUNCTION", "RULE"]
+    select = {"format": "PREVIEW", "sections": sections}
+    client.call("POST", contract, endpoint, select, status=403)
+    client.call("POST", contract, endpoint, {**select, "sections": []}, headers, status=400)
+    view = client.call("POST", contract, endpoint, select, headers)
+    assert view["ready"] and view["researchPack"] == "pkg.module.ad-delivery@1"
+    assert len(view["menus"]) >= 2 and view["relations"] and view["gaps"]
+    assert all("detail" not in item for item in view["members"])
+    exported = client.call("POST", contract, endpoint, {**select, "format": "JSON"}, headers)
+    cards = {item["summary"]["ref"]["id"]: item for item in exported["members"]}
+    assert "ux.ads.creative-review-desk" in cards
+    assert cards["ux.ads.creative-review-desk"]["detail"]["designExample"]["fields"]
+    assert exported["release"]["sequence"] == latest and exported["purpose"] == "RESEARCH"
+    assert all(card["summary"]["lifecycle"] == "DRAFT" for card in cards.values())
+    assert exported["sources"] and cards["case.ads.edited-asset-review"]["evidence"][0]["claimKey"] == "c1"
+    document = client.call("POST", contract, endpoint, {**select, "format": "MARKDOWN"}, headers)
+    assert "广告创意审核台 · ux.ads.creative-review-desk@1" in document and '"DRAFT"' in document
+    history = "/maps/ecommerce/system-pack?module=module.ecommerce.order&release=4&purpose=RESEARCH&workspace=reference"
+    archived = client.call("POST", contract, history, {"format": "JSON", "sections": ["UX_PATTERN"]}, headers)
+    assert archived["release"]["sequence"] == 4 and archived["ready"]
+    assert any(item["summary"]["ref"]["id"] == "ux.generic.list" and item["includedAsDependency"] for item in archived["members"])
+    print("PASS reuse: exact historical membership, dependency closure, sources, design, Markdown and JSON")
 
 
 def verify_balanced_content(client, latest):

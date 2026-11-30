@@ -1,0 +1,147 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-8",
+  "id": "pkg.module.search-operations",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "搜索运营系统 D2 研究知识包",
+  "scope": "商品搜索的查询诊断、策略干预、发布治理和基础验收。",
+  "use": "RESEARCH",
+  "owner": "业务专题编辑",
+  "reviewTrigger": "业务边界、服务政策、对账证据或授权变化时复查",
+  "members": [
+    {
+      "ref": "cap.discovery.search-ops@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "ux.search.query-diagnostics@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.search.change-control@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "scn.search.zero-result-investigation@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "fn.search.query-replay@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "scn.search.operation-rollback@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "fn.search.release-policy@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "rule.search.directional-expansion@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "rule.search.manual-placement@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "flow.search.policy-release@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "model.search.policy-snapshot@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "metric.search.zero-result-rate@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "check.search.exact-term-guard@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "ux.search.strategy-workbench@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.search.query-governance@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.discovery.spelling@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.search.rank@2",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.search.retrieval@2",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "scn.search.empty@2",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "fn.search.evaluate-synonym@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "ux.search.synonym-review@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    }
+  ],
+  "relations": [
+    "rel.ux.search.synonym-review.references.cap.search.query-governance@1",
+    "rel.ux.search.synonym-review.references.fn.search.evaluate-synonym@1",
+    "rel.cap.discovery.spelling.references.cap.search.query-governance@1",
+    "rel.cap.discovery.search-ops.references.cap.search.query-governance@1",
+    "rel.ux.search.query-diagnostics.references.cap.discovery.search-ops@1",
+    "rel.ux.search.query-diagnostics.references.cap.search.query-governance@1",
+    "rel.cap.search.retrieval.has-scenario.scn.search.empty@1",
+    "rel.cap.discovery.search-ops.has-scenario.scn.search.zero-result-investigation@1",
+    "rel.scn.search.zero-result-investigation.realized-by.fn.search.query-replay@1",
+    "rel.cap.search.change-control.has-scenario.scn.search.operation-rollback@1",
+    "rel.scn.search.operation-rollback.realized-by.fn.search.release-policy@1",
+    "rel.ux.search.strategy-workbench.references.fn.search.query-replay@1",
+    "rel.ux.search.strategy-workbench.references.fn.search.release-policy@1",
+    "rel.ux.search.strategy-workbench.references.rule.search.manual-placement@1",
+    "rel.flow.search.policy-release.references.fn.search.release-policy@1",
+    "rel.flow.search.policy-release.references.model.search.policy-snapshot@1",
+    "rel.fn.search.query-replay.references.rule.search.directional-expansion@1",
+    "rel.fn.search.query-replay.references.ux.search.query-diagnostics@1",
+    "rel.check.search.exact-term-guard.references.rule.search.manual-placement@1",
+    "rel.check.search.exact-term-guard.references.flow.search.policy-release@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "行业词库和判定样本需要积累",
+    "灰度门槛、流量分组和索引传播时限需按部署环境核验",
+    "个性化和语义召回策略待深入"
+  ]
+}

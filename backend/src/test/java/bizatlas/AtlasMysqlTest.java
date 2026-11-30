@@ -57,6 +57,7 @@ class AtlasMysqlTest {
         assertTrue(get(reader, "/home").path("topics").valueStream().allMatch(t -> t.path("count").asInt() > 0));
         int latest = db.queryForObject("SELECT MAX(sequence_no) FROM release_manifest", Integer.class);
         assertEquals(latest, get(reader, "/home").path("release").path("sequence").asInt());
+        verifySystemPackAuthorization(owner, reader, latest);
         var center = get(reader, "/maps/ecommerce?module=module.ecommerce.order&release=2").path("module");
         assertEquals(13L, center.path("knowledge").valueStream().filter(c ->
                 "SCENARIO".equals(c.path("type").asText()) && c.path("ref").path("id").asText().startsWith("scn.order.")).count());
@@ -158,6 +159,36 @@ class AtlasMysqlTest {
     }
 
     private HttpClient client() { return HttpClient.newBuilder().cookieHandler(new CookieManager(null, CookiePolicy.ACCEPT_ALL)).build(); }
+
+    private void verifySystemPackAuthorization(HttpClient owner, HttpClient reader, int latest) throws Exception {
+        String path = "/maps/discovery/system-pack?module=module.discovery.campaign&purpose=RESEARCH&workspace=reference&release=" + latest;
+        String preview = "{\"format\":\"PREVIEW\",\"sections\":[\"CASE\"]}";
+        String download = "{\"format\":\"JSON\",\"sections\":[\"CASE\"]}";
+        assertEquals(403, http(reader, "POST", path, preview, csrfHeaders(reader)).statusCode());
+        assertEquals(403, http(reader, "POST", path, download, csrfHeaders(reader)).statusCode());
+        var headers = csrfHeaders(owner);
+        var initial = http(owner, "POST", path, preview, headers);
+        assertEquals(200, initial.statusCode(), initial.body());
+        assertTrue(json.readTree(initial.body()).path("ready").asBoolean(), initial.body());
+        policy.change(() -> db.update("UPDATE source_record SET access_state='REVOKED' WHERE source_key='src.googleads.creative-review'"));
+        try {
+            var revised = http(owner, "POST", path, preview, headers);
+            var result = json.readTree(revised.body());
+            assertFalse(result.path("ready").asBoolean());
+            assertEquals("SOURCE_RESTRICTED", result.path("issues").get(0).asText());
+            assertEquals(0, result.path("members").size());
+            assertFalse(revised.body().contains("creative-review"));
+            assertEquals(403, http(owner, "POST", path, download, headers).statusCode());
+        } finally {
+            policy.change(() -> db.update("UPDATE source_record SET access_state='ALLOWED' WHERE source_key='src.googleads.creative-review'"));
+        }
+        assertEquals(200, http(owner, "POST", path, download, headers).statusCode());
+    }
+
+    private Map<String, String> csrfHeaders(HttpClient client) throws Exception {
+        var csrf = get(client, "/session/csrf");
+        return Map.of("Content-Type", "application/json", csrf.path("headerName").asText(), csrf.path("token").asText());
+    }
 
     private void login(HttpClient client, String key, String password) throws Exception {
         var csrf = get(client, "/session/csrf");

@@ -6650,6 +6650,113 @@
           }
         ]
       }
+    },
+    "/maps/{topic}/system-pack": {
+      "post": {
+        "operationId": "prepareSystemResearchPack",
+        "summary": "预览或下载固定发行的系统研究知识包",
+        "description": "本地参考空间管理员授权。预览和下载均重新校验发行、卡片关系及来源。按必要依赖解析选集。文件仅用于研究与设计参考。",
+        "x-mvp": "0.3",
+        "x-implemented": true,
+        "parameters": [
+          {
+            "name": "topic",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "module",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 191
+            }
+          },
+          {
+            "name": "release",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4294967295
+            }
+          },
+          {
+            "name": "purpose",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "RESEARCH"
+            }
+          },
+          {
+            "name": "workspace",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SystemPackRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "预览 JSON，或附带 Content-Disposition 的 JSON/Markdown 文件。",
+            "headers": {
+              "Content-Disposition": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemResearchPack"
+                }
+              },
+              "text/markdown": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -8752,6 +8859,251 @@
               "dependencies"
             ]
           }
+        ]
+      },
+      "SystemPackRequest": {
+        "type": "object",
+        "properties": {
+          "format": {
+            "type": "string",
+            "enum": [
+              "PREVIEW",
+              "JSON",
+              "MARKDOWN"
+            ]
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "CAPABILITY",
+                "SCENARIO",
+                "FUNCTION",
+                "UX_PATTERN",
+                "RULE",
+                "FLOW",
+                "METRIC",
+                "DOMAIN_MODEL",
+                "ACCESS_PATTERN",
+                "TECHNIQUE",
+                "CHECK",
+                "CASE",
+                "MENU"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 13,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "format",
+          "sections"
+        ],
+        "additionalProperties": false
+      },
+      "SystemResearchPack": {
+        "type": "object",
+        "properties": {
+          "schemaVersion": {
+            "type": "integer",
+            "const": 1
+          },
+          "purpose": {
+            "type": "string",
+            "const": "RESEARCH"
+          },
+          "release": {
+            "$ref": "#/components/schemas/ReleaseContext"
+          },
+          "module": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "definition": {
+                "type": "string"
+              },
+              "objects": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "lifecycle": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "key",
+              "title",
+              "objects",
+              "lifecycle"
+            ]
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "CAPABILITY",
+                "SCENARIO",
+                "FUNCTION",
+                "UX_PATTERN",
+                "RULE",
+                "FLOW",
+                "METRIC",
+                "DOMAIN_MODEL",
+                "ACCESS_PATTERN",
+                "TECHNIQUE",
+                "CHECK",
+                "CASE",
+                "MENU"
+              ]
+            }
+          },
+          "researchPack": {
+            "type": "string"
+          },
+          "ready": {
+            "type": "boolean"
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "gaps": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "summary": {
+                  "$ref": "#/components/schemas/Summary"
+                },
+                "includedAsDependency": {
+                  "type": "boolean"
+                },
+                "detail": {
+                  "$ref": "#/components/schemas/Detail"
+                },
+                "evidence": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              },
+              "required": [
+                "summary",
+                "includedAsDependency"
+              ]
+            }
+          },
+          "relations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "ref",
+                "source",
+                "target",
+                "type",
+                "applicability",
+                "evidence",
+                "lifecycle"
+              ],
+              "properties": {
+                "ref": {
+                  "$ref": "#/components/schemas/Ref"
+                },
+                "source": {
+                  "$ref": "#/components/schemas/Ref"
+                },
+                "target": {
+                  "$ref": "#/components/schemas/Ref"
+                },
+                "type": {
+                  "type": "string"
+                },
+                "applicability": {
+                  "type": "string"
+                },
+                "evidence": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                },
+                "lifecycle": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "menus": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "role",
+                "terminal",
+                "entries",
+                "id",
+                "version"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "sourceKey",
+                "version",
+                "title",
+                "url"
+              ]
+            }
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "purpose",
+          "release",
+          "module",
+          "sections",
+          "ready",
+          "issues",
+          "gaps",
+          "members",
+          "relations",
+          "menus",
+          "sources"
         ]
       }
     }
