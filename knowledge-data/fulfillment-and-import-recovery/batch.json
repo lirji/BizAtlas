@@ -1,0 +1,456 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-27",
+  "batchId": "batch.fulfillment-import-recovery",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "cap.delivery.warehouse-carrier-transfer",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "仓库出库与承运交接",
+      "summary": "区分仓库出库与承运接收，按实交包裹及签认凭证推进履约。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.delivery",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用由仓库与外部承运方协作的实物配送。此处是构拟设计，交接凭证、签收责任、索赔时限和补发授权按渠道合同确认。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "仓库按包裹核对拣货、封箱和出库记录，交接员逐件向承运方提交带交接批次号的清单。履约中心以对方确认为已交运，保存每件签认、拒收或未知的结果，按包裹更新订单可见进度。只有实交件可启动承运责任时钟。",
+        "boundary": "生成面单、仓库出库和承运确认是三个事件。外部超时先按原交接批次号与包裹号回查，缺件留待复核。重交前确认对方未接收，保留原记录。仓库完成出库后仍需移交凭证，不能用库存扣减推断承运已接收。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "区分仓库出库与承运接收，按实交包裹及签认凭证推进履约。"
+        }
+      ]
+    },
+    {
+      "id": "cap.delivery.tracking-delivery-exception",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "配送轨迹与异常签收",
+      "summary": "保留承运原始轨迹，核对妥投证据及争议后更新用户可见状态。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.delivery",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用由仓库与外部承运方协作的实物配送。此处是构拟设计，交接凭证、签收责任、索赔时限和补发授权按渠道合同确认。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "接收承运轨迹后按包裹及运单归并，记录发生时间和到达时间。普通扫描事件只更新轨迹线索；妥投依据有效签收凭证更新。疑似代收、误投及签收争议进入待核查队列，运营区分联系承运方、客户沟通和补救申请。",
+        "boundary": "乱序到达的进站事件不覆盖已核验妥投。承运接口超时或仅有简码时保留待确认。拒收不等于已退回库，索赔、补发与退款均需自己的业务决定和回执。用户端只展示可披露且已核对的状态和下一步。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "保留承运原始轨迹，核对妥投证据及争议后更新用户可见状态。"
+        }
+      ]
+    },
+    {
+      "id": "cap.admin.task-workbench-rollup",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "跨队列任务汇总",
+      "summary": "在同一工作台汇总各责任系统的待处理事项，按任务身份去重并保留来源回执。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.admin",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用具备逐行处理、修订及执行回执的运营后台。补偿与成功行能否撤销按业务对象及权限独立约定。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "工作台按来源系统、任务键和责任范围组织待办，区分新到、处理中、待外部回执和逾期。操作员查看最小摘要，从原系统接手或处理。汇总项随权威任务的修订刷新，可用预警提示来源延迟。",
+        "boundary": "汇总使用来源任务键归并，通知重复只刷新提醒而不产生新业务动作。原系统继续负责处理状态与操作权限。来源暂不可用时显示上次同步时间，禁止用缺失记录推断任务已办结。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "在同一工作台汇总各责任系统的待处理事项，按任务身份去重并保留来源回执。"
+        }
+      ]
+    },
+    {
+      "id": "cap.admin.partial-import-recovery",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "导入局部失败恢复",
+      "summary": "冻结原批次逐行回执，按失败类别处理并用新修订重放可重试行。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.admin",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用具备逐行处理、修订及执行回执的运营后台。补偿与成功行能否撤销按业务对象及权限独立约定。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L3",
+        "outcome": "运营先导出失败行与错误位置，分别处理校验失败、未知结果和暂时不可处理项。系统为修正文件生成可比对的修订，用稳定行键识别已确认成功的行，预览后只执行符合条件的失败行，保留新旧批次回执。",
+        "boundary": "成功行不被修订重复创建。结果未知时按原业务幂等键回读，确认未成功才转为可重试。业务人员改动已成功对象使用独立更正动作。跨组织数据不混入同一失败清单。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "冻结原批次逐行回执，按失败类别处理并用新修订重放可重试行。"
+        }
+      ]
+    },
+    {
+      "id": "fn.admin.retry-uncommitted-import-rows",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "预览并处理可重试导入行",
+      "summary": "以原批次和新修订预览失败行，逐条确认校验、回查、提交和结果。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.admin",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用具备逐行处理、修订及执行回执的运营后台。补偿与成功行能否撤销按业务对象及权限独立约定。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "原批次标识、失败下载凭证、修正文件、稳定行身份、上次执行回执和当前写入权限。",
+        "behavior": "按修订比对原行。已成功行标记跳过，未知结果先查询原业务键，校验失败行生成字段级说明。操作者确认重试范围，系统再次校验权限及修订号，逐行保存业务结果及执行回执。",
+        "outcome": "展现行级初始结果、最新动作、原因与回执。再次下载失败行时保留原行号与当前修订。并发提交相同修订返回既有结果或明确修订冲突。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "以原批次和新修订预览失败行，逐条确认校验、回查、提交和结果。"
+        }
+      ]
+    },
+    {
+      "id": "ux.admin.import-recovery-desk",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "导入失败恢复工作台",
+      "summary": "按回执状态定位需修正或回查的记录，在确认前比较修订并检查待提交行。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.admin",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用具备逐行处理、修订及执行回执的运营后台。补偿与成功行能否撤销按业务对象及权限独立约定。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "运营人员从已执行批次定位失败行，区分可以修正重试与需要先回查结果的行，并对比新旧修订。",
+        "navigation": "运营后台 / 数据作业 / 导入失败恢复",
+        "layout": "批次摘要放在上方，表格展示原行号和问题，右侧查看行回执及修订差异。",
+        "elements": "批次号、原行号、业务键、字段问题、原执行结果、回查结果、可执行原因、修订号。按责任范围、结果状态和问题字段筛选。",
+        "actions": "下载失败、回查原结果、上传修订、预览待提交行及确认重试。预览显示将跳过的成功行与尚不可重试的未知行。",
+        "states": "已成功显示原回执并禁用重试。未知显示回查入口，预览已过期可刷新重新比较，重试后按当前回执刷新。",
+        "permissions": "仅同空间获授权的批次编辑者可提交；复核岗可按行级访问范围读取结果，导出时执行同一字段披露限制。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按回执状态定位需修正或回查的记录，在确认前比较修订并检查待提交行。"
+        }
+      ]
+    },
+    {
+      "id": "case.delivery.partial-handover-simulation",
+      "version": 1,
+      "type": "CASE",
+      "title": "构拟案例｜三件出库后只有两件交接成功",
+      "summary": "用分件出库、部分签认和误投反馈走查履约与客服的协作边界。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.delivery",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用由仓库与外部承运方协作的实物配送。此处是构拟设计，交接凭证、签收责任、索赔时限和补发授权按渠道合同确认。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "构拟案例。订单三件商品拆成三个包裹，同仓在同一批次出库。承运方确认前两件接收，最后一件超时未返回；第二件后来上报签收但收件人投诉未收到。",
+        "observation": "前两件保留已交运回执，一件继续待查。回查确认承运未接件后，经仓库找到该包裹并重新交接。妥投争议走客服工单，保留原轨迹和凭证；第二件按合同核验签收证据后继续处理，第三件的重交运状态不受影响。",
+        "limits": "该演练只说明包裹级权威状态和追踪。妥投认定、赔付、费用承担及合同时间窗需另行核验，表中件数为模拟。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "用分件出库、部分签认和误投反馈走查履约与客服的协作边界。"
+        }
+      ]
+    },
+    {
+      "id": "scn.delivery.carrier-ack-missing",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "部分包裹没有交接回执",
+      "summary": "同批出库三件，按承运方实际签认区分已交运、待回查与未接收。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.delivery",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用由仓库与外部承运方协作的实物配送。此处是构拟设计，交接凭证、签收责任、索赔时限和补发授权按渠道合同确认。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "仓库交接员看到包裹 C 没有承运接收回执。同批 A、B 都已签认。",
+        "path": "交接员按原交接批次和包裹编号查承运方结果。若明确未接收，先核对库区实物，再登记重交。若仍未知，保留待查和负责人。",
+        "outcome": "A、B 保留原签认，C 单独等待确认。后来的重复确认只更新同一包裹的一条交接记录。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "同批出库三件，按承运方实际签认区分已交运、待回查与未接收。"
+        }
+      ]
+    },
+    {
+      "id": "scn.delivery.delivery-proof-disputed",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "承运显示签收但收件人未收到",
+      "summary": "保留原妥投回执并启动签收争议，不以旧轨迹或投诉替换原状态。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.delivery",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用由仓库与外部承运方协作的实物配送。此处是构拟设计，交接凭证、签收责任、索赔时限和补发授权按渠道合同确认。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "承运方上报包裹妥投，收件人联系客服称未收到。旧中转轨迹在投诉后才到。",
+        "path": "客服记录争议并核对领取方式、有效凭证和授权披露范围。履约查询保留承运原始轨迹，运营按证据向承运方申请核查。",
+        "outcome": "客户看到争议处理中和下一步。旧轨迹不会覆盖原妥投回执。若确认错投，补发或退款按各自流程回执。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "保留原妥投回执并启动签收争议，不以旧轨迹或投诉替换原状态。"
+        }
+      ]
+    },
+    {
+      "id": "scn.admin.unconfirmed-queue-source",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "任务来源超时后的工作台呈现",
+      "summary": "继续展示已知待办，单列来源延迟，避免误以为任务已经处理。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.admin",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用具备逐行处理、修订及执行回执的运营后台。补偿与成功行能否撤销按业务对象及权限独立约定。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "运营早班查看汇总，A 系统正常，B 系统五分钟无更新，昨晚仍有五条待办。",
+        "path": "展示 B 系统最后同步时间和上一份可用清单。不能从空响应计算任务办结。操作员通过授权的原系统入口核对可执行事项。",
+        "outcome": "B 系统恢复后以原任务键更新。告警重复不会生成新的业务任务，离线期间的待办不按未知值计为零。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "继续展示已知待办，单列来源延迟，避免误以为任务已经处理。"
+        }
+      ]
+    },
+    {
+      "id": "scn.admin.import-recovery-revision",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "导入成功行保留，失败行单独重试",
+      "summary": "在三类逐行回执中区分修订、回查与跳过。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.admin",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用具备逐行处理、修订及执行回执的运营后台。补偿与成功行能否撤销按业务对象及权限独立约定。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "运营批量导入。第 1 行成功，第 2 行字段错误，第 3 行响应超时。运营计划立即重传整个文件。",
+        "path": "按原行回执导出失败。第 2 行修正后进入新修订预览；第 3 行先回查，以确定能否重试。成功行保持原回执。",
+        "outcome": "提交仅覆盖审核确认且满足当前条件的失败行。并发重放不会二次写入已成功行。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "在三类逐行回执中区分修订、回查与跳过。"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.cap.delivery.commitment.contains.cap.delivery.warehouse-carrier-transfer",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.delivery.commitment@1",
+      "target": "cap.delivery.warehouse-carrier-transfer@1",
+      "reason": "跨系统出库交运属于订单履约组织。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.delivery.commitment.contains.cap.delivery.tracking-delivery-exception",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.delivery.commitment@1",
+      "target": "cap.delivery.tracking-delivery-exception@1",
+      "reason": "签收与配送异常属于订单履约组织。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.admin.workbench.contains.cap.admin.task-workbench-rollup",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.admin.workbench@1",
+      "target": "cap.admin.task-workbench-rollup@1",
+      "reason": "岗位工作台以汇总视图组织跨队列任务。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.admin.task-workbench-rollup.contains.cap.admin.partial-import-recovery",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.admin.task-workbench-rollup@1",
+      "target": "cap.admin.partial-import-recovery@1",
+      "reason": "导入失败属于需要统一发现但由来源任务恢复的事项。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.admin.import-recovery-desk.related-to.fn.admin.retry-uncommitted-import-rows",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.admin.import-recovery-desk@1",
+      "target": "fn.admin.retry-uncommitted-import-rows@1",
+      "reason": "页面的回查和重试来自同一个行回执恢复功能。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.admin.partial-import-recovery.related-to.fn.admin.retry-uncommitted-import-rows",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "cap.admin.partial-import-recovery@1",
+      "target": "fn.admin.retry-uncommitted-import-rows@1",
+      "reason": "逐行重试执行导入失败恢复能力。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.case.delivery.partial-handover-simulation.related-to.cap.delivery.warehouse-carrier-transfer",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "case.delivery.partial-handover-simulation@1",
+      "target": "cap.delivery.warehouse-carrier-transfer@1",
+      "reason": "三件包裹的交接记录用于演练按件签认。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.case.delivery.partial-handover-simulation.related-to.cap.delivery.tracking-delivery-exception",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "case.delivery.partial-handover-simulation@1",
+      "target": "cap.delivery.tracking-delivery-exception@1",
+      "reason": "其中一件签收争议用于演练证据复核。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.delivery.warehouse-carrier-transfer.has-scenario.scn.delivery.carrier-ack-missing",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.delivery.warehouse-carrier-transfer@1",
+      "target": "scn.delivery.carrier-ack-missing@1",
+      "primary": true,
+      "reason": "用于走查该能力的实际触发、失效和结果确认。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.delivery.tracking-delivery-exception.has-scenario.scn.delivery.delivery-proof-disputed",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.delivery.tracking-delivery-exception@1",
+      "target": "scn.delivery.delivery-proof-disputed@1",
+      "primary": true,
+      "reason": "用于走查该能力的实际触发、失效和结果确认。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.admin.task-workbench-rollup.has-scenario.scn.admin.unconfirmed-queue-source",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.admin.task-workbench-rollup@1",
+      "target": "scn.admin.unconfirmed-queue-source@1",
+      "primary": true,
+      "reason": "用于走查该能力的实际触发、失效和结果确认。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.admin.partial-import-recovery.has-scenario.scn.admin.import-recovery-revision",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.admin.partial-import-recovery@1",
+      "target": "scn.admin.import-recovery-revision@1",
+      "primary": true,
+      "reason": "用于走查该能力的实际触发、失效和结果确认。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.admin.import-recovery-revision.realized-by.fn.admin.retry-uncommitted-import-rows",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.admin.import-recovery-revision@1",
+      "target": "fn.admin.retry-uncommitted-import-rows@1",
+      "reason": "用逐行回执、回查及可重试范围完成该路径。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    }
+  ]
+}

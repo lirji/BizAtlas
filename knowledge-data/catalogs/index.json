@@ -1,5 +1,5 @@
 {
-  "version": "seed-26",
+  "version": "seed-27",
   "classification": {
     "terminal": [
       "terminal.ops",
@@ -373,16 +373,20 @@
                 {
                   "level": "L2",
                   "title": "出库交运",
-                  "status": "PLANNED",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-9dfdce7717fd"
+                  "key": "planned-9dfdce7717fd",
+                  "ref": "cap.delivery.warehouse-carrier-transfer@1",
+                  "definition": "区分仓库出库与承运接收，按实交包裹及签认凭证推进履约。"
                 },
                 {
                   "level": "L2",
                   "title": "轨迹与异常签收",
-                  "status": "PLANNED",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-2963233c804a"
+                  "key": "planned-2963233c804a",
+                  "ref": "cap.delivery.tracking-delivery-exception@1",
+                  "definition": "保留承运原始轨迹，核对妥投证据及争议后更新用户可见状态。"
                 },
                 {
                   "key": "node.cap.delivery.assignment",
@@ -1029,7 +1033,12 @@
                 "scn.delivery.digital-refund-revocation@1",
                 "flow.commerce.digital-rights-reconciliation@1",
                 "check.delivery.digital-refund-replay@1",
-                "ux.delivery.digital-rights-desk@1"
+                "ux.delivery.digital-rights-desk@1",
+                "cap.delivery.warehouse-carrier-transfer@1",
+                "cap.delivery.tracking-delivery-exception@1",
+                "case.delivery.partial-handover-simulation@1",
+                "scn.delivery.carrier-ack-missing@1",
+                "scn.delivery.delivery-proof-disputed@1"
               ],
               "definition": "管理履约承诺、指派和交付回执，支持拆批、改派和到店自提。",
               "objects": [
@@ -2913,17 +2922,21 @@
                 {
                   "level": "L2",
                   "title": "任务汇总",
-                  "status": "PLANNED",
+                  "status": "CANDIDATE",
                   "children": [
                     {
                       "level": "L3",
                       "title": "导入局部失败",
-                      "status": "PLANNED",
+                      "status": "CANDIDATE",
                       "children": [],
-                      "key": "planned-740fc52f5ac6"
+                      "key": "planned-740fc52f5ac6",
+                      "ref": "cap.admin.partial-import-recovery@1",
+                      "definition": "冻结原批次逐行回执，按失败类别处理并用新修订重放可重试行。"
                     }
                   ],
-                  "key": "planned-d44fa6ba4bac"
+                  "key": "planned-d44fa6ba4bac",
+                  "ref": "cap.admin.task-workbench-rollup@1",
+                  "definition": "在同一工作台汇总各责任系统的待处理事项，按任务身份去重并保留来源回执。"
                 },
                 {
                   "key": "planned-99d8deca42a6",
@@ -3158,7 +3171,13 @@
                 "ux.generic.detail@1",
                 "ux.generic.form@1",
                 "ux.generic.import-review@1",
-                "ux.generic.workbench@1"
+                "ux.generic.workbench@1",
+                "cap.admin.task-workbench-rollup@1",
+                "cap.admin.partial-import-recovery@1",
+                "fn.admin.retry-uncommitted-import-rows@1",
+                "ux.admin.import-recovery-desk@1",
+                "scn.admin.unconfirmed-queue-source@1",
+                "scn.admin.import-recovery-revision@1"
               ]
             },
             {
@@ -3309,7 +3328,11 @@
               "refs": [
                 "cap.admin.import-preflight@1",
                 "fn.generic.export@1",
-                "ux.generic.import-review@1"
+                "ux.generic.import-review@1",
+                "cap.admin.partial-import-recovery@1",
+                "fn.admin.retry-uncommitted-import-rows@1",
+                "ux.admin.import-recovery-desk@1",
+                "scn.admin.import-recovery-revision@1"
               ]
             }
           ]
