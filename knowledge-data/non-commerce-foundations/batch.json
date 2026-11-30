@@ -1,0 +1,2240 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-6",
+  "batchId": "batch.non-commerce-foundations",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "cap.discovery.query-intent",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "查询意图解析",
+      "summary": "把查询变成可解释的类目、属性和用途约束，使召回能区分严格匹配与备选。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.search",
+        "role": [
+          "role.operator"
+        ]
+      },
+      "scope": "适用站内商品和内容搜索，按渠道与语言选词表。",
+      "owner": "搜索推荐广告专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "把查询变成可解释的类目、属性和用途约束，使召回能区分严格匹配与备选。",
+        "boundary": "解析拥有语义及检索条件，商品实际可售和广告资格仍由对应域判断。典型场景由消费者发出含品牌、型号或用途的查询触发，经过识别词元、提取意图、验证分词置信、送召回、保留未知词。多语言别名及弱置信度的降级阈值待验证"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "把查询变成可解释的类目、属性和用途约束，使召回能区分严格匹配与备选。"
+        }
+      ]
+    },
+    {
+      "id": "cap.discovery.spelling",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "分词纠错与原词保留",
+      "summary": "给出可信纠错和可回退原词，保护精确型号。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.search",
+        "role": [
+          "role.operator"
+        ]
+      },
+      "scope": "适用有业务专名、SKU 和常见拼写错误的搜索。",
+      "owner": "搜索推荐广告专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "给出可信纠错和可回退原词，保护精确型号。",
+        "boundary": "只在有证据且召回质量改善时提示替代查询；不改变原始查询记录。典型场景由用户输入错别字或相邻连写型号触发，经过生成候选、保护业务词、回放查准与查询量、展示可撤销纠错。少量词、地区词典和误纠投诉样本待验证"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "给出可信纠错和可回退原词，保护精确型号。"
+        }
+      ]
+    },
+    {
+      "id": "cap.discovery.search-ops",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "搜索运营与规则回滚",
+      "summary": "验证意图词、可见商品与排序变更，保留发布依据和回滚版本。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.search",
+        "role": [
+          "role.operator"
+        ]
+      },
+      "scope": "适用需要人工治理的商品和站内服务搜索。",
+      "owner": "搜索推荐广告专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "验证意图词、可见商品与排序变更，保留发布依据和回滚版本。",
+        "boundary": "可干预业务排序条件；广告竞价、商品上下架和定价保持各自权威。典型场景由搜索运营发现关键搜索词无结果或错误置顶触发，经过采集无结果、定位责任范围、试算规则影响、小范围发布、复核或回滚。人工干预有效期、实验护栏和审核样本待补"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "验证意图词、可见商品与排序变更，保留发布依据和回滚版本。"
+        }
+      ]
+    },
+    {
+      "id": "cap.discovery.product-profile",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "商品画像及索引投影",
+      "summary": "将商品类目、属性、价格范围及可见性投影为带来源和新鲜度的匹配信息。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.product",
+        "role": [
+          "role.operator"
+        ]
+      },
+      "scope": "适用搜索和推荐共同消费的商品数据。",
+      "owner": "搜索推荐广告专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "将商品类目、属性、价格范围及可见性投影为带来源和新鲜度的匹配信息。",
+        "boundary": "投影可缓存，商品变体、价格和库存主数据不在索引中修改。典型场景由检索数据运营收到 SKU 属性或渠道状态变更触发，经过归集商品版本、校验特征许可、更新索引、核对过期及下架剔除。多语言属性、缺失值策略与索引延迟 SLA 待验证"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "将商品类目、属性、价格范围及可见性投影为带来源和新鲜度的匹配信息。"
+        }
+      ]
+    },
+    {
+      "id": "cap.discovery.scoring",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "推荐候选排序与重排",
+      "summary": "保留可回查的候选分数、策略版本和排序调整理由。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.reco",
+        "role": [
+          "role.operator"
+        ]
+      },
+      "scope": "适用有自然推荐、多个展示槽位及用户选择权的页面。",
+      "owner": "搜索推荐广告专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "保留可回查的候选分数、策略版本和排序调整理由。",
+        "boundary": "排序只能处理符合展示条件的候选，用户许可和商品可售由各域校验。典型场景由推荐运营检查同类商品重复或无货曝光触发，经过确认候选、基础排序、多样性与去重、记录曝光及理由。模型特征敏感性、线上回放和低效展示阈值待验证"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "保留可回查的候选分数、策略版本和排序调整理由。"
+        }
+      ]
+    },
+    {
+      "id": "cap.discovery.cold-start",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "推荐冷启动与非个性化替代",
+      "summary": "按近期有效内容、明确选择和可售条件给出可解释的默认候选。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.reco",
+        "role": [
+          "role.operator"
+        ]
+      },
+      "scope": "适用无可靠行为或用户选择关闭个性化的入口。",
+      "owner": "搜索推荐广告专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "按近期有效内容、明确选择和可售条件给出可解释的默认候选。",
+        "boundary": "不从低样本强推用户偏好，个性化关闭仍能使用基础浏览。典型场景由新用户或新内容缺乏互动样本触发，经过判断样本与许可、选择非个性化候选、记录默认策略、达到条件再切换。默认内容公平性和探索占比需实验"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按近期有效内容、明确选择和可售条件给出可解释的默认候选。"
+        }
+      ]
+    },
+    {
+      "id": "cap.discovery.advertiser",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "广告主与投放主体管理",
+      "summary": "核对投放主体、授权和账务关联，允许管理经确认的广告活动。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.ads",
+        "role": [
+          "role.operator"
+        ]
+      },
+      "scope": "适用商业广告账号、代理商和企业自投。",
+      "owner": "搜索推荐广告专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "核对投放主体、授权和账务关联，允许管理经确认的广告活动。",
+        "boundary": "主体资质与创意内容审查不同，账户可用不代表素材可投放。典型场景由广告主管理员申请启用付费投放触发，经过建立主体、确认代理或直投、资质校验、绑定结算档案、开户。材料和地区披露要求依政策核验"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "核对投放主体、授权和账务关联，允许管理经确认的广告活动。"
+        },
+        {
+          "id": "c2",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "Google Ads 的广告主验证任务由账户管理员办理，所需步骤会随账户与结算条件变化。",
+          "evidence": [
+            {
+              "source": "src.googleads.advertiser-verification",
+              "locator": "Tasks required for verification",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cap.discovery.campaign",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "广告计划及投放目标",
+      "summary": "统一配置计划目标、预算、状态和下挂广告单元。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.ads",
+        "role": [
+          "role.operator"
+        ]
+      },
+      "scope": "适用以目标、预算、投放时段和渠道为主的计划。",
+      "owner": "搜索推荐广告专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "统一配置计划目标、预算、状态和下挂广告单元。",
+        "boundary": "计划声明目标和财务上限，素材合规由创意审核决定，实际消耗由计费回执确认。典型场景由广告优化师准备新客获取或转化计划触发，经过选择目标、配置预算时段、关联单元、启停并观察消耗。目标切换、学习期和跨计划共享预算待验证"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "统一配置计划目标、预算、状态和下挂广告单元。"
+        }
+      ]
+    },
+    {
+      "id": "cap.discovery.ad-group",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "广告单元与定向实验",
+      "summary": "以单元绑定受众、版位、出价策略及创意集合，便于独立停用和归因。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.ads",
+        "role": [
+          "role.operator"
+        ]
+      },
+      "scope": "适用有计划、单元与素材层级的投放。",
+      "owner": "搜索推荐广告专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "以单元绑定受众、版位、出价策略及创意集合，便于独立停用和归因。",
+        "boundary": "单元继承计划预算，不自行修改广告主审核资料或账单。典型场景由广告优化师在同计划内比较不同定向触发，经过创建单元、核对计划限制、关联创意、启动交付、归集单元指标。相似受众重叠和竞价优先级待验证"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "以单元绑定受众、版位、出价策略及创意集合，便于独立停用和归因。"
+        }
+      ]
+    },
+    {
+      "id": "cap.discovery.creative",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "广告创意版本与审核",
+      "summary": "每个创意发布版本都能追溯到素材、声明、落地页与审核结论。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.ads",
+        "role": [
+          "role.operator"
+        ]
+      },
+      "scope": "适用有图文、视频和落地页联动的付费投放。",
+      "owner": "搜索推荐广告专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "每个创意发布版本都能追溯到素材、声明、落地页与审核结论。",
+        "boundary": "审核只绑定所审范围和版本，素材变更或过期需重新判断。典型场景由广告主更换素材、落地页或宣传承诺触发，经过登记素材、验证授权与链接、审查版本、投放、撤回失效版本。渠道渲染样本、申诉及受限行业审核待核验"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "每个创意发布版本都能追溯到素材、声明、落地页与审核结论。"
+        }
+      ]
+    },
+    {
+      "id": "cap.discovery.budget-bid",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "广告预算出价与消耗控制",
+      "summary": "区分资金预算、竞价意图、授权消耗和账单确认，支持暂停与复盘。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.ads",
+        "role": [
+          "role.operator"
+        ]
+      },
+      "scope": "适用按曝光、点击或转化优化的渠道。",
+      "owner": "搜索推荐广告专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "区分资金预算、竞价意图、授权消耗和账单确认，支持暂停与复盘。",
+        "boundary": "投放预算不等价于每笔金额，账单需按有效事件和合同模式确认。典型场景由优化师配置推广计划日内支出上限和目标出价触发，经过设置目标及范围、试算发布、监控预估与实耗、超限暂停、对账。渠道超额容忍及日月时区需核验"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "区分资金预算、竞价意图、授权消耗和账单确认，支持暂停与复盘。"
+        },
+        {
+          "id": "c2",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "Google Ads 区分配置的平均日预算与按其产品规则计算的实际期间支出上限。",
+          "evidence": [
+            {
+              "source": "src.googleads.average-budgets",
+              "locator": "About average daily budgets",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cap.discovery.experiment",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "推荐和广告对照实验",
+      "summary": "维护互斥分流、护栏及实验结论，使自然流量与广告表现可解释。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.experiment",
+        "role": [
+          "role.operator"
+        ]
+      },
+      "scope": "适用能稳定分组并能归因到实验版本的线上入口。",
+      "owner": "搜索推荐广告专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "维护互斥分流、护栏及实验结论，使自然流量与广告表现可解释。",
+        "boundary": "观察性投放归因无法充当随机实验结论。典型场景由增长分析员比较新排序规则的因果效果触发，经过设定主指标、按分组单位分流、核对流量污染、监控护栏、解读结论。跨端粘性、共享广告学习及样本量需独立研究"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "维护互斥分流、护栏及实验结论，使自然流量与广告表现可解释。"
+        }
+      ]
+    },
+    {
+      "id": "cap.backoffice.organization",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "组织结构与数据归属",
+      "summary": "控制组织身份、父子关系和数据视图继承，让历史业务可审计。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.access",
+        "role": [
+          "role.operator",
+          "role.reviewer"
+        ]
+      },
+      "scope": "适用多法人、多店及层级代理管理。",
+      "owner": "B 端通用能力专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "控制组织身份、父子关系和数据视图继承，让历史业务可审计。",
+        "boundary": "组织迁移不自动修改交易快照，成员授权与审批范围另算。典型场景由后台管理员为连锁新增组织或调整区域归属触发，经过创建或迁移、检查管理范围及循环、同步可见性、复核历史归属。跨法人委托与组织树合并待验证"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "控制组织身份、父子关系和数据视图继承，让历史业务可审计。"
+        }
+      ]
+    },
+    {
+      "id": "cap.backoffice.user-management",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "后台用户任职与停用",
+      "summary": "管理邀请、任职、角色绑定、临时授权和离岗回收。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.access",
+        "role": [
+          "role.operator",
+          "role.reviewer"
+        ]
+      },
+      "scope": "适用运营、仓库、商家和门店的员工身份。",
+      "owner": "B 端通用能力专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "管理邀请、任职、角色绑定、临时授权和离岗回收。",
+        "boundary": "账户身份不等同角色许可，离岗需交接待办和审计。典型场景由组织管理员给员工分配岗位或收回访问触发，经过邀请绑定、核对组织、选角色和有效期、停用及交接。跨组织兼职、紧急授权和回收延迟待核验"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "管理邀请、任职、角色绑定、临时授权和离岗回收。"
+        }
+      ]
+    },
+    {
+      "id": "cap.backoffice.review",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "审批审核与结果回执",
+      "summary": "管理审核待办、材料版本、加签或驳回、结果归档。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.approval",
+        "role": [
+          "role.operator",
+          "role.reviewer"
+        ]
+      },
+      "scope": "适用会改变商品、资金、资质和权限的后台动作。",
+      "owner": "B 端通用能力专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "管理审核待办、材料版本、加签或驳回、结果归档。",
+        "boundary": "审批批准只是业务动作的前置许可，执行结果由各域确认。典型场景由审核员收到带资料的变更或人工申请触发，经过承接提交、冻结材料、校验审核权限、批准或驳回、返回可追溯结果。转审规则、回退后版本、职务冲突需制度确认"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "管理审核待办、材料版本、加签或驳回、结果归档。"
+        }
+      ]
+    },
+    {
+      "id": "cap.backoffice.workflow",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "工作流节点、等待与补偿",
+      "summary": "按定义版本和流程实例跟踪节点、人工交互和暂停恢复。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.approval",
+        "role": [
+          "role.operator",
+          "role.reviewer"
+        ]
+      },
+      "scope": "适用后台审批、导入、库存或运营配置的串并行作业。",
+      "owner": "B 端通用能力专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "按定义版本和流程实例跟踪节点、人工交互和暂停恢复。",
+        "boundary": "流程知道下一步与回执，业务主状态仍由领域系统维护。典型场景由运营负责人配置可重试的多阶段办理过程触发，经过确定版本、触发实例、处理任务和并行汇合、异常补偿、归档。动态加签与跨团队时限尚需真实样本"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按定义版本和流程实例跟踪节点、人工交互和暂停恢复。"
+        }
+      ]
+    },
+    {
+      "id": "cap.backoffice.task",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "任务中心领取与督办",
+      "summary": "让任务有处理人、截止时间、交接依据和独立解决结论。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.admin",
+        "role": [
+          "role.operator",
+          "role.reviewer"
+        ]
+      },
+      "scope": "适用导入、财务对账、异常或审核统一待办。",
+      "owner": "B 端通用能力专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "让任务有处理人、截止时间、交接依据和独立解决结论。",
+        "boundary": "任务关闭只说明运营跟进完成，主业务状态仍由权威系统验证。典型场景由运营或值班人员需要接手未分配的差异任务触发，经过生成待办、领取及指派、处理、异议复开或结案。重复路由、排班和催办频率待核验"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "让任务有处理人、截止时间、交接依据和独立解决结论。"
+        }
+      ]
+    },
+    {
+      "id": "cap.backoffice.notifications",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "消息投递与已读管理",
+      "summary": "按事件、模板和接收范围去重，记录送达、展示和已读。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.admin",
+        "role": [
+          "role.operator",
+          "role.reviewer"
+        ]
+      },
+      "scope": "适用组织内部通知、审核提醒和风险告警。",
+      "owner": "B 端通用能力专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "按事件、模板和接收范围去重，记录送达、展示和已读。",
+        "boundary": "已读不等于任务已办，发信失败并不重置业务动作。典型场景由自动化任务结束，需通知被授权的接收者触发，经过确认触发条件、匹配模板和用户范围、投递、查询或重试。免打扰、紧急绕过、翻译和存档要核验"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按事件、模板和接收范围去重，记录送达、展示和已读。"
+        }
+      ]
+    },
+    {
+      "id": "cap.backoffice.configuration",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "配置版本、灰度与回滚",
+      "summary": "提供差异预览、类型校验、发布与撤回，记录实际读取版本。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.admin",
+        "role": [
+          "role.operator",
+          "role.reviewer"
+        ]
+      },
+      "scope": "适用规则、渠道、通知模板及运行参数。",
+      "owner": "B 端通用能力专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "提供差异预览、类型校验、发布与撤回，记录实际读取版本。",
+        "boundary": "管理配置版本，不替代具体业务合规审批或已有事务。典型场景由运营或管理员调整授权范围内的业务配置触发，经过修改草稿、试验影响范围、审批、逐范围生效、确认或回滚。跨租户默认继承和热更新窗口待验证"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "提供差异预览、类型校验、发布与撤回，记录实际读取版本。"
+        }
+      ]
+    },
+    {
+      "id": "cap.backoffice.dashboard",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "运营看板口径与下钻",
+      "summary": "按指标定义、时间窗和授权范围统一展示异常与明细入口。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.analytics",
+        "role": [
+          "role.operator",
+          "role.reviewer"
+        ]
+      },
+      "scope": "适用实体组织、订单、履约和营销经营。",
+      "owner": "B 端通用能力专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "按指标定义、时间窗和授权范围统一展示异常与明细入口。",
+        "boundary": "看板读取已核验指标，资源状态和具体处置由业务系统提供。典型场景由主管发现指标变化需要查对应明细触发，经过选口径与时间、过滤组织、查指标趋势、下钻差异、派发任务。准实时延迟、跨日补写、不同币种需定义"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按指标定义、时间窗和授权范围统一展示异常与明细入口。"
+        }
+      ]
+    },
+    {
+      "id": "cap.backoffice.monitoring",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "运行监控与告警处置",
+      "summary": "对同一异常聚合告警，保留影响边界、值班人和恢复回执。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.admin",
+        "role": [
+          "role.operator",
+          "role.reviewer"
+        ]
+      },
+      "scope": "适用可配置指标、SLA 与业务异常处理的后台。",
+      "owner": "B 端通用能力专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "对同一异常聚合告警，保留影响边界、值班人和恢复回执。",
+        "boundary": "告警恢复不代表所有旧业务成功，差异应各自查原对象。典型场景由值班人员收到超时、延迟或账实偏差告警触发，经过采集信号、去重告警、定位与分派、处理、确认恢复。阈值与告警抑制需可回放样本"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "对同一异常聚合告警，保留影响边界、值班人和恢复回执。"
+        }
+      ]
+    },
+    {
+      "id": "cap.consumer.home",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "消费者首页与分频道导航",
+      "summary": "匹配授权渠道、定位和运营活动，让用户能快速进入明确服务。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.search",
+        "role": [
+          "role.consumer"
+        ]
+      },
+      "scope": "适用面向消费者的店铺、平台与内容产品。",
+      "owner": "C 端应用场景专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "匹配授权渠道、定位和运营活动，让用户能快速进入明确服务。",
+        "boundary": "首页协调模块呈现，各模块各自核对可见性和交易能力。典型场景由访客打开 App 或商城触发，经过确认渠道与基础配置、取可见内容、加载失败时提供基础入口、记录曝光。低带宽与新客运营分区需验证"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "匹配授权渠道、定位和运营活动，让用户能快速进入明确服务。"
+        }
+      ]
+    },
+    {
+      "id": "cap.consumer.channel",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "业务频道页与垂类聚合",
+      "summary": "把可浏览的商品、内容或服务入口按频道约定组织。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.search",
+        "role": [
+          "role.consumer"
+        ]
+      },
+      "scope": "适用有独立领域范围与频道运营的站点。",
+      "owner": "C 端应用场景专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "把可浏览的商品、内容或服务入口按频道约定组织。",
+        "boundary": "频道只能筛选当前可见的供给，购买保留价格和库存试算。典型场景由消费者选择品类、主题或服务频道触发，经过进入频道、确认地域和可售范围、浏览分类和排行、跳详情。跨地域门店切换与频道过期规则待补"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "把可浏览的商品、内容或服务入口按频道约定组织。"
+        }
+      ]
+    },
+    {
+      "id": "cap.consumer.search",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "消费者检索结果页与恢复",
+      "summary": "展示联想、纠错、结果及筛选，并支持从无结果恢复。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.search",
+        "role": [
+          "role.consumer"
+        ]
+      },
+      "scope": "适用移动端及站内 Web 检索。",
+      "owner": "C 端应用场景专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "展示联想、纠错、结果及筛选，并支持从无结果恢复。",
+        "boundary": "前端表述反映后端命中、库存和类型，广告需要明确标识。典型场景由用户输入具体商品、服务或品牌词触发，经过提交查询、展示纠错和分面、切换排序、进详情或清除条件。跨类别混排、键盘和弱网需实机验证"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "展示联想、纠错、结果及筛选，并支持从无结果恢复。"
+        }
+      ]
+    },
+    {
+      "id": "cap.consumer.product",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "商品详情与规格选择",
+      "summary": "按已选 SKU 展示价、优惠、库存、服务政策和下一动作。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.product",
+        "role": [
+          "role.consumer"
+        ]
+      },
+      "scope": "适用零售电商与团购商品页。",
+      "owner": "C 端应用场景专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "按已选 SKU 展示价、优惠、库存、服务政策和下一动作。",
+        "boundary": "详情读结果可过时，结算按报价和库存冻结最新承诺。典型场景由消费者打开有多个规格的可售商品触发，经过读取商品、选择规格和地点、核对配送与可售、加入购物车。预售、售后细则和虚拟商品需要变体模板"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按已选 SKU 展示价、优惠、库存、服务政策和下一动作。"
+        }
+      ]
+    },
+    {
+      "id": "cap.consumer.payment-result",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "消费者支付结果与确认恢复",
+      "summary": "区分已确认、失败和待确认，保持继续查询和退款入口一致。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.payment",
+        "role": [
+          "role.consumer"
+        ]
+      },
+      "scope": "适用组合前端与权威支付回执可能异步的订单。",
+      "owner": "C 端应用场景专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "区分已确认、失败和待确认，保持继续查询和退款入口一致。",
+        "boundary": "不使用跳转页参数写入支付成功，订单进度由各域权威回执决定。典型场景由用户从支付渠道返回或刷新支付结果页触发，经过回到结果页、查询支付尝试、展示待确认或最终状态、下钻订单。长时间离线、跨设备与部分支付需验证"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "区分已确认、失败和待确认，保持继续查询和退款入口一致。"
+        }
+      ]
+    },
+    {
+      "id": "cap.consumer.profile",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "消费者个人中心与绑定管理",
+      "summary": "组织用户可见的资料、权益、订单和隐私管理入口。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.account",
+        "role": [
+          "role.consumer"
+        ]
+      },
+      "scope": "适用有账户和多个业务入口的 App 与 Web。",
+      "owner": "C 端应用场景专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "组织用户可见的资料、权益、订单和隐私管理入口。",
+        "boundary": "界面只读所需最小资料并核对绑定，原始身份及权益由相应服务管理。典型场景由用户需查看个人资料、地址或绑定触发，经过确认会话、按权限呈现资料及服务、保存或验证更改、异常回收。账户合并及代理家庭成员权限需另核验"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "组织用户可见的资料、权益、订单和隐私管理入口。"
+        }
+      ]
+    },
+    {
+      "id": "cap.consumer.orders",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "消费者我的订单与进度",
+      "summary": "让用户按状态查订单，找到支付、取货、追踪和客服入口。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.order",
+        "role": [
+          "role.consumer"
+        ]
+      },
+      "scope": "适用有支付、仓配、自提和售后多轴状态的终端。",
+      "owner": "C 端应用场景专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "让用户按状态查订单，找到支付、取货、追踪和客服入口。",
+        "boundary": "状态分轴取权威回执，订单列表不会替支付或履约执行操作。典型场景由用户查询一笔已成交或已取消订单触发，经过筛列表、查订单行、核对各轴状态、展示可执行入口。合单、跨店权限和旧单留存政策待核验"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "让用户按状态查订单，找到支付、取货、追踪和客服入口。"
+        }
+      ]
+    },
+    {
+      "id": "cap.consumer.after-sale",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "消费者自助售后与取消申请",
+      "summary": "明示可申请行与凭证，提供受理回执和后续处理进度。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.aftersale",
+        "role": [
+          "role.consumer"
+        ]
+      },
+      "scope": "适用订单已成交且能够核对受理范围的终端。",
+      "owner": "C 端应用场景专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "明示可申请行与凭证，提供受理回执和后续处理进度。",
+        "boundary": "提交只证明已受理，退款成功和库存恢复由相关域独立确认。典型场景由本人在订单详情选行申请退货或取消触发，经过检查本人与行可处理性、提交原因及凭证、查受理、按回执补材料。部分退、多次申请及跨地区政策需复核"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "明示可申请行与凭证，提供受理回执和后续处理进度。"
+        },
+        {
+          "id": "c2",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "Shopify 支持在账户订单状态页提交自助退货或取消请求，需要商家启用功能。",
+          "evidence": [
+            {
+              "source": "src.shopify.self-serve-returns",
+              "locator": "Requirements for setting up self-serve returns and cancellations",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cap.consumer.notifications",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "消费者消息中心与触达管理",
+      "summary": "展示授权的消息、已读状态及跳转，允许按偏好管理触达。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.support",
+        "role": [
+          "role.consumer"
+        ]
+      },
+      "scope": "适用需与站内、短信或推送协调的业务。",
+      "owner": "C 端应用场景专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "展示授权的消息、已读状态及跳转，允许按偏好管理触达。",
+        "boundary": "一条通知不是订单完成依据，营销许可与履约通知分别处理。典型场景由消费者收到发货、自提或权益通知触发，经过接收事件、核对渠道及偏好、投递、授权跳转到原对象。离线重试、模板合规、退订及时序需验证"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "展示授权的消息、已读状态及跳转，允许按偏好管理触达。"
+        }
+      ]
+    },
+    {
+      "id": "cap.membership.identity",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "用户身份关联与合并复核",
+      "summary": "核对凭证归属，建立主身份、关联轨迹及可撤销判断。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "role": [
+          "role.operator",
+          "role.consumer"
+        ]
+      },
+      "scope": "适用同品牌或明确联营范围内有多个身份凭证的用户。",
+      "owner": "用户及会员专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "核对凭证归属，建立主身份、关联轨迹及可撤销判断。",
+        "boundary": "不同登录帐号不自动视为同一人，历史交易和权益仍保留来源。典型场景由用户用不同登陆方式发现历史订单分散触发，经过查询各凭证、取得用户证明与许可、预览冲突、合并或人工复核。跨品牌、未成年人、不可撤销记录需合规核验"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "核对凭证归属，建立主身份、关联轨迹及可撤销判断。"
+        }
+      ]
+    },
+    {
+      "id": "cap.membership.tags",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "用户标签定义、计算和有效期",
+      "summary": "为标签记录定义、来源、有效期和解释允许范围。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.member",
+        "role": [
+          "role.operator",
+          "role.consumer"
+        ]
+      },
+      "scope": "适用经过授权的客户特征与运营分析。",
+      "owner": "用户及会员专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "为标签记录定义、来源、有效期和解释允许范围。",
+        "boundary": "统计标签不是授权标识，隐私敏感标签只能依法和依授权使用。典型场景由会员运营定义一类可下钻行为标签触发，经过注册标签、验证来源、计算及抽样、过期或下线。跨租户、删改同步和敏感标签审核需补"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "为标签记录定义、来源、有效期和解释允许范围。"
+        }
+      ]
+    },
+    {
+      "id": "cap.membership.profile",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "用户画像与权限可见性",
+      "summary": "组织有效特征、数据来源及选择退出状态，支持可解释的用户视图。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.member",
+        "role": [
+          "role.operator",
+          "role.consumer"
+        ]
+      },
+      "scope": "适用有授权的会员运营和推荐服务。",
+      "owner": "用户及会员专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "组织有效特征、数据来源及选择退出状态，支持可解释的用户视图。",
+        "boundary": "画像不替代登录认证或资格事实，缺失不用隐含敏感标签推断。典型场景由分析师需要理解会员行为和触达倾向触发，经过核对用户范围、聚合准许特征、标记更新时间与置信、更正和过期。特征漂移、审核可用性和跨域责任需补"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "组织有效特征、数据来源及选择退出状态，支持可解释的用户视图。"
+        }
+      ]
+    },
+    {
+      "id": "cap.membership.segments",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "用户分群与资格快照",
+      "summary": "让名单成员可重现，并在资格场景提供快照和撤回凭证。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.member",
+        "role": [
+          "role.operator",
+          "role.consumer"
+        ]
+      },
+      "scope": "适用有授权标签、时间窗与动态成员的营销及会员系统。",
+      "owner": "用户及会员专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "让名单成员可重现，并在资格场景提供快照和撤回凭证。",
+        "boundary": "分群定义受众范围，最终参与资格由活动、风控及当前回执共同确定。典型场景由营销运营准备一批定向权益触发，经过创建规则、估算规模、抽样、固定快照或约定动态更新、撤离。动态进出、跨渠道去重与隐私政策需验证"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "让名单成员可重现，并在资格场景提供快照和撤回凭证。"
+        },
+        {
+          "id": "c2",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "Shopify 提供用于编辑客户分群的字段、值及运算符。",
+          "evidence": [
+            {
+              "source": "src.shopify.segment-filters",
+              "locator": "Shopify-based customer segment filters",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cap.membership.tier",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "会员等级及升降复核",
+      "summary": "记录等级评估窗口、升级、保级、降级及对客依据。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.member",
+        "role": [
+          "role.operator",
+          "role.consumer"
+        ]
+      },
+      "scope": "适用按等级授予权益的零售和订阅会员。",
+      "owner": "用户及会员专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "记录等级评估窗口、升级、保级、降级及对客依据。",
+        "boundary": "等级结论不直接等于权益已到账，支付与积分事实由各自台账维护。典型场景由会员达标、到期或发生消费冲减触发，经过取规则版本、核对达标事实、评估升降、按期生效、发放权益。退费后的回溯影响、等级保护和特殊资格待验证"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "记录等级评估窗口、升级、保级、降级及对客依据。"
+        }
+      ]
+    },
+    {
+      "id": "cap.membership.paid",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "付费会员开通与账单同步",
+      "summary": "将费用确认与会员可用期和权益计划对应，必要时暂停或恢复。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.member",
+        "role": [
+          "role.operator",
+          "role.consumer"
+        ]
+      },
+      "scope": "适用有周期续费、预付会员和试用的模式。",
+      "owner": "用户及会员专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "将费用确认与会员可用期和权益计划对应，必要时暂停或恢复。",
+        "boundary": "扣款有效性由支付或订阅服务确认，会员状态按已约定宽限期计算。典型场景由用户购买或续订会员方案触发，经过选方案、付款及核对回执、生效及到期、续费或暂停。退款分摊、自动续费沟通和试用转付费需领域核验"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "将费用确认与会员可用期和权益计划对应，必要时暂停或恢复。"
+        }
+      ]
+    },
+    {
+      "id": "cap.membership.points",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "积分记账、冻结及到期",
+      "summary": "维护独立积分流水，明确可用、冻结、已扣和过期范围。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.member",
+        "role": [
+          "role.operator",
+          "role.consumer"
+        ]
+      },
+      "scope": "适用有可重复追踪积分发放、兑换和撤销的会员方案。",
+      "owner": "用户及会员专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "维护独立积分流水，明确可用、冻结、已扣和过期范围。",
+        "boundary": "积分价值与资金结算需依据产品规则，退款按原积分用途恢复或扣回。典型场景由会员完成可积行为或申请抵用触发，经过核对原行为、按规则记账、冻结并兑换、撤销或到期。跨币种与积分换算、抵扣反悔及批量过期需账实样本"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "维护独立积分流水，明确可用、冻结、已扣和过期范围。"
+        }
+      ]
+    },
+    {
+      "id": "cap.membership.benefit",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "会员权益计划及生效范围",
+      "summary": "把等级、生效期限与可领权益对应并允许查询当前使用状态。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.member",
+        "role": [
+          "role.operator",
+          "role.consumer"
+        ]
+      },
+      "scope": "适用于身份和使用期限可解释的会员计划。",
+      "owner": "用户及会员专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "把等级、生效期限与可领权益对应并允许查询当前使用状态。",
+        "boundary": "会员计划配置资格，发放或核销事实归权益实例。典型场景由会员升级、开通付费或领取周期权益触发，经过验证资格、预生成意图、发放、在期限内使用或归还。等级降级后既领权益与跨渠道互斥待核验"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "把等级、生效期限与可领权益对应并允许查询当前使用状态。"
+        }
+      ]
+    },
+    {
+      "id": "cap.membership.life",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "用户生命周期及状态快照",
+      "summary": "跟踪注册、首次有效行为、活跃、沉默与退出的可比较状态。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.member",
+        "role": [
+          "role.operator",
+          "role.consumer"
+        ]
+      },
+      "scope": "适用有明确时间窗与有效行为的增长分析。",
+      "owner": "用户及会员专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "跟踪注册、首次有效行为、活跃、沉默与退出的可比较状态。",
+        "boundary": "观测标签不是账号状态，删除或隔离策略需身份服务执行。典型场景由运营需要标记激活、活跃或沉默阶段触发，经过登记授权、观察有效行为、更新分段和时点、超期或退出。激活窗口、留存分母与退出同步需领域样本"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "跟踪注册、首次有效行为、活跃、沉默与退出的可比较状态。"
+        }
+      ]
+    },
+    {
+      "id": "cap.membership.retention",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "用户留存与召回接触治理",
+      "summary": "识别沉默、选择合法召回渠道并衡量回访和取消授权。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.member",
+        "role": [
+          "role.operator",
+          "role.consumer"
+        ]
+      },
+      "scope": "适用取得营销许可且频次受控的触达渠道。",
+      "owner": "用户及会员专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "识别沉默、选择合法召回渠道并衡量回访和取消授权。",
+        "boundary": "触达回执只能证明送达，无法直接证明留存增量；权益发放另核对。典型场景由运营针对沉默会员执行有限触达触发，经过筛选已许可成员、发放召回权益、触达、观察回访及退订。跨渠道触达冲突、实验基线与高风险频率需验证"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "识别沉默、选择合法召回渠道并衡量回访和取消授权。"
+        }
+      ]
+    },
+    {
+      "id": "flow.discovery.search-reco-ad-delivery",
+      "version": 1,
+      "type": "FLOW",
+      "title": "搜推广告全链路：从查询与候选到转化归因",
+      "summary": "把自然检索、推荐及付费投放分辨来源，按版本、权威事件和可审窗口对账。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.ads"
+      },
+      "scope": "统一配置计划目标、预算、状态和下挂广告单元。",
+      "owner": "搜索推荐广告专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "搜索、浏览或推荐请求进入允许的渠道，终点是展示、有效事件和可解释归因",
+        "steps": "查询系统固定语义与过滤；召回消费可见的商品索引；推荐按允许的特征版本排序或回退；广告按计划、创意、资格和预算参加投放；展示确认曝光和位置；点击及订单回执按渠道事件身份去重；计量系统按归因模型和窗口汇总",
+        "branches": "商品下架剔除所有候选；广告审核或预算不可确认则不进入竞价；撤回个性化后回退通用；迟到及重投事件按原 ID 核对；广告账单、转化归因与实验因果分别复核。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "把自然检索、推荐及付费投放分辨来源，按版本、权威事件和可审窗口对账。"
+        }
+      ]
+    },
+    {
+      "id": "model.discovery.delivery-event",
+      "version": 1,
+      "type": "DOMAIN_MODEL",
+      "title": "搜推广告曝光、点击与计费事件模型",
+      "summary": "明确请求、候选、曝光和转化事件的可关联范围。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.ads"
+      },
+      "scope": "统一配置计划目标、预算、状态和下挂广告单元。",
+      "owner": "搜索推荐广告专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "entities": "SearchRequest、Candidate、DeliveryDecision、PlacementImpression、Click、Conversion、BillableEvent",
+        "identity": "源系统与事件 ID 唯一；曝光关联请求、位置和已发布创意；订单号或转化事件标记处理范围",
+        "invariants": "前端渲染而无有效曝光不计展示；同一点击按合同计费；事件迟到不可改写原观察，而通过已识别的修订结算。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "明确请求、候选、曝光和转化事件的可关联范围。"
+        }
+      ]
+    },
+    {
+      "id": "check.discovery.stale-candidate",
+      "version": 1,
+      "type": "CHECK",
+      "title": "候选失效、预算未知与重复转化验收",
+      "summary": "验证同一查询在授权撤回、商品下架和重复事件下各域可独立恢复。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.ads"
+      },
+      "scope": "统一配置计划目标、预算、状态和下挂广告单元。",
+      "owner": "搜索推荐广告专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "setup": "准备自然商品、推荐商品各一件和同素材的两版广告，创建一笔模拟转化",
+        "action": "使商品下架、推荐授权撤回，设置广告预算结果未知，再重投同一广告点击及转化",
+        "assertions": "隐藏已下架项，推荐回退，预算未知不取得投放资格，点击与转化按原事件去重。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "验证同一查询在授权撤回、商品下架和重复事件下各域可独立恢复。"
+        }
+      ]
+    },
+    {
+      "id": "flow.growth.user-lifecycle",
+      "version": 1,
+      "type": "FLOW",
+      "title": "用户增长全链路：拉新、激活、留存与召回",
+      "summary": "从身份关联与授权，到活动分群、权益、首个有效行为及退出收口。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.member"
+      },
+      "scope": "跟踪注册、首次有效行为、活跃、沉默与退出的可比较状态。",
+      "owner": "用户及会员专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "进入可追踪的渠道且身份或匿名范围明确，结束于观察窗结论或用户退出",
+        "steps": "渠道记录来源；账号接管注册/关联；分析按人和窗口定义激活；会员提供生命周期或权益资格；活动读取分群及授权快照；权益确认发放；触达负责送达；用户有效行为和留存统计独立核实",
+        "branches": "同一用户多渠道仅按规则分配归因；取消许可后撤销待发触达；用户身份合并先处理已有奖励和历史事件；迟到确认保留原观察窗并记录重算。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "从身份关联与授权，到活动分群、权益、首个有效行为及退出收口。"
+        }
+      ]
+    },
+    {
+      "id": "metric.growth.cohort-repeat",
+      "version": 1,
+      "type": "METRIC",
+      "title": "用户分群回访与留存口径",
+      "summary": "固定 cohort、首次有效事件与观察窗，使规模变动不掩盖留存。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.member"
+      },
+      "scope": "跟踪注册、首次有效行为、活跃、沉默与退出的可比较状态。",
+      "owner": "用户及会员专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "population": "按注册时点及允许纳入的用户组成固定 cohort，保留身份合并标记",
+        "calculation": "第 N 个业务日有合格行为的人数除以已成熟的原 cohort 用户数；同时报告激活率、覆盖与撤回数",
+        "exclusions": "测试账号、机器人及不等权试验分组各自处理；迟到事件按已声明的修订规范回填。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "固定 cohort、首次有效事件与观察窗，使规模变动不掩盖留存。"
+        }
+      ]
+    },
+    {
+      "id": "ux.search.query-diagnostics",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "搜索运营诊断与规则发布页",
+      "summary": "搜索运营对照原查询、意图、召回和发布影响。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.search"
+      },
+      "scope": "验证意图词、可见商品与排序变更，保留发布依据和回滚版本。",
+      "owner": "搜索推荐广告专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "task": "搜索运营对照原查询、意图、召回和发布影响。",
+        "navigation": "搜索运营 / 查询诊断 / 规则发布",
+        "layout": "查询快照、意图识别、候选剔除、规则差异及回滚",
+        "elements": "原查询、归一化结果、渠道、词表版本、索引时间、广告标记；按失败阶段或可售状态筛选。",
+        "actions": "回放线上查询、比较候选、登记词表草案、提交审核、按版本撤回。",
+        "states": "查询词权限不足、旧索引、待审核以及发布范围未生效有独立原因与回执。",
+        "permissions": "运营只能试算授权渠道，词表发布及导出有独立权限。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "搜索运营对照原查询、意图、召回和发布影响。"
+        }
+      ]
+    },
+    {
+      "id": "ux.backoffice.approval-inbox",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "审核待办与材料回执页",
+      "summary": "审核人员核对材料版本及自身授权并提交决定。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.approval"
+      },
+      "scope": "管理审核待办、材料版本、加签或驳回、结果归档。",
+      "owner": "B 端通用能力专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "task": "审核人员核对材料版本及自身授权并提交决定。",
+        "navigation": "工作台 / 审核待办 / 材料详情",
+        "layout": "待办范围、审批记录、业务前置条件和原材料",
+        "elements": "任务号、提交人组织、资料版本、流转状态、处理截止、加签及审查证据。",
+        "actions": "区分补件、驳回、同意与转交；决定后显示业务执行回执。",
+        "states": "材料变更时阻止用旧版本审批，权限缺失需交接，执行失败保留审批原记录。",
+        "permissions": "按组织与业务权限管理，操作者与审批者职责需要分离时明确阻断。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "审核人员核对材料版本及自身授权并提交决定。"
+        }
+      ]
+    },
+    {
+      "id": "ux.consumer.self-serve-after-sale",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "消费者按订单行申请售后页",
+      "summary": "本人提交符合条件的退货或取消申请并查看权威进度。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.aftersale"
+      },
+      "scope": "明示可申请行与凭证，提供受理回执和后续处理进度。",
+      "owner": "C 端应用场景专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "task": "本人提交符合条件的退货或取消申请并查看权威进度。",
+        "navigation": "我的订单 / 售后服务 / 提交申请",
+        "layout": "订单行与可申请量、受理规则、材料及处理进度",
+        "elements": "选择可处理的订单行与数量，填原因和可选凭证；显示原支付及待核验的退回口径。",
+        "actions": "预检、提交、补材料和查询原受理回执；在允许阶段撤销。",
+        "states": "已提交、待审核、已拒绝和退款确认分别展示。网络超时按原申请号回查。",
+        "permissions": "本人或特定家庭/代理范围可提交，凭证受最小披露约束。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "本人提交符合条件的退货或取消申请并查看权威进度。"
+        }
+      ]
+    },
+    {
+      "id": "ux.membership.segment-preview",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "会员分群快照与影响预览页",
+      "summary": "运营先预览分群条件及可用范围，再确认活动用快照。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.member"
+      },
+      "scope": "让名单成员可重现，并在资格场景提供快照和撤回凭证。",
+      "owner": "用户及会员专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "task": "运营先预览分群条件及可用范围，再确认活动用快照。",
+        "navigation": "用户运营 / 会员分群 / 预览",
+        "layout": "分群筛选条件、样本估算、身份与授权范围、版本",
+        "elements": "分群编号、规则版本、计数时点、排除条件、动态更新策略和使用目的。",
+        "actions": "新增条件，预览名单估算，保存版本或撤回供下游使用。",
+        "states": "未知数量展示待计算，撤回导致活动重新核对。个人示例取样按授权限制。",
+        "permissions": "只可用已授权的标签与使用目的，禁止直接导出敏感样本。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "运营先预览分群条件及可用范围，再确认活动用快照。"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.cap.discovery.query-intent.references.cap.search.retrieval",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.discovery.query-intent@1",
+      "target": "cap.search.retrieval@2",
+      "reason": "输出为召回提供显式意图与缺失信息。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.discovery.spelling.references.cap.search.query-governance",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.discovery.spelling@1",
+      "target": "cap.search.query-governance@1",
+      "reason": "纠错词表随查询治理的版本和回滚机制。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.discovery.search-ops.references.cap.search.query-governance",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.discovery.search-ops@1",
+      "target": "cap.search.query-governance@1",
+      "reason": "复用查询版本、测试样本与审核。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.discovery.product-profile.references.cap.product.channel-publication",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.discovery.product-profile@1",
+      "target": "cap.product.channel-publication@1",
+      "reason": "商务发布状态是搜索展示的前置约束。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.discovery.scoring.references.cap.reco.discovery",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.discovery.scoring@1",
+      "target": "cap.reco.discovery@2",
+      "reason": "继承自然推荐的候选和用户范围。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.discovery.cold-start.references.cap.reco.operations",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.discovery.cold-start@1",
+      "target": "cap.reco.operations@1",
+      "reason": "运营可复盘冷启动分组与回退规则。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.discovery.advertiser.references.cap.ads.operations",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.discovery.advertiser@1",
+      "target": "cap.ads.operations@1",
+      "reason": "广告运营控制投放账号边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.discovery.campaign.references.cap.ads.delivery",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.discovery.campaign@1",
+      "target": "cap.ads.delivery@1",
+      "reason": "计划的受众与投放约束由交付服务执行。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.discovery.ad-group.references.cap.discovery.campaign",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.discovery.ad-group@1",
+      "target": "cap.discovery.campaign@1",
+      "reason": "计划及单元的预算和投放权重需显式关联。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.discovery.creative.references.cap.discovery.advertiser",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.discovery.creative@1",
+      "target": "cap.discovery.advertiser@1",
+      "reason": "主体授权是创意提交条件，审核另记。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.discovery.budget-bid.references.cap.discovery.campaign",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.discovery.budget-bid@1",
+      "target": "cap.discovery.campaign@1",
+      "reason": "预算出价服务受计划和渠道状态约束。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.discovery.experiment.references.metric.ads.attributed-conversion",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.discovery.experiment@1",
+      "target": "metric.ads.attributed-conversion@1",
+      "reason": "实验口径与广告归因指标存在协作但证据不同。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.backoffice.organization.references.cap.admin.workbench",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.backoffice.organization@1",
+      "target": "cap.admin.workbench@1",
+      "reason": "组织范围影响工作台待办与按店下钻。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.backoffice.user-management.references.access.generic.scope",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.backoffice.user-management@1",
+      "target": "access.generic.scope@2",
+      "reason": "工作人员入口复用数据范围策略。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.backoffice.review.references.fn.campaign.publish-revision",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.backoffice.review@1",
+      "target": "fn.campaign.publish-revision@1",
+      "reason": "活动发布消费明确的审批版本。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.backoffice.workflow.references.cap.backoffice.review",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.backoffice.workflow@1",
+      "target": "cap.backoffice.review@1",
+      "reason": "工作流复用审批回执，业务执行事实独立。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.backoffice.task.references.cap.admin.triage",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.backoffice.task@1",
+      "target": "cap.admin.triage@1",
+      "reason": "统一受理按来源下钻到真实业务对象。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.backoffice.notifications.references.cap.backoffice.task",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.backoffice.notifications@1",
+      "target": "cap.backoffice.task@1",
+      "reason": "通知回链到任务中心并保留真实办理状态。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.backoffice.configuration.references.fn.campaign.publish-revision",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.backoffice.configuration@1",
+      "target": "fn.campaign.publish-revision@1",
+      "reason": "复用已审版本的对比与回执方法。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.backoffice.dashboard.references.metric.order.reconciliation-lag",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.backoffice.dashboard@1",
+      "target": "metric.order.reconciliation-lag@1",
+      "reason": "差异账龄可用于实操经营下钻。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.backoffice.monitoring.references.tech.order.versioned-receipts",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.backoffice.monitoring@1",
+      "target": "tech.order.versioned-receipts@1",
+      "reason": "快照与权威回执支撑告警恢复。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.consumer.home.references.cap.marketing.placement",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.consumer.home@1",
+      "target": "cap.marketing.placement@1",
+      "reason": "活动资源位可供首页接入，参与资格独立。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.consumer.channel.references.cap.consumer.home",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.consumer.channel@1",
+      "target": "cap.consumer.home@1",
+      "reason": "频道继承消费者导航和显示状态。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.consumer.search.references.cap.discovery.query-intent",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.consumer.search@1",
+      "target": "cap.discovery.query-intent@1",
+      "reason": "意图解析和展示条件必须能回查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.consumer.product.references.cap.product.cataloging",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.consumer.product@1",
+      "target": "cap.product.cataloging@1",
+      "reason": "商品负责规格及详情内容主数据。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.consumer.payment-result.references.fn.payment.query-attempt",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.consumer.payment-result@1",
+      "target": "fn.payment.query-attempt@1",
+      "reason": "只有权威回执能确认资金事实。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.consumer.profile.references.cap.account.identity",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.consumer.profile@1",
+      "target": "cap.account.identity@1",
+      "reason": "身份管理为资料与服务授权提供边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.consumer.orders.references.cap.order.lifecycle",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.consumer.orders@1",
+      "target": "cap.order.lifecycle@1",
+      "reason": "交易版本和行状态来自订单中心。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.consumer.after-sale.references.cap.aftersale.reverse",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.consumer.after-sale@1",
+      "target": "cap.aftersale.reverse@1",
+      "reason": "逆向中心确认受理资格及实际结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.consumer.notifications.references.flow.order.o2o-pickup",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.consumer.notifications@1",
+      "target": "flow.order.o2o-pickup@1",
+      "reason": "门店备妥通知能下钻到待领取状态。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.membership.identity.references.cap.account.identity",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.membership.identity@1",
+      "target": "cap.account.identity@1",
+      "reason": "账户体系负责身份基线与回收。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.membership.tags.references.cap.membership.identity",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.membership.tags@1",
+      "target": "cap.membership.identity@1",
+      "reason": "标签挂在授权且可追溯的主体上。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.membership.profile.references.cap.membership.tags",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.membership.profile@1",
+      "target": "cap.membership.tags@1",
+      "reason": "画像聚合同一版标签，保留条件出处。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.membership.segments.references.fn.campaign.screen-eligibility",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.membership.segments@1",
+      "target": "fn.campaign.screen-eligibility@1",
+      "reason": "活动依赖分群条件及其有效期。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.membership.tier.references.cap.benefit.delivery-ledger",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.membership.tier@1",
+      "target": "cap.benefit.delivery-ledger@1",
+      "reason": "权益结论由独立发放回执确认。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.membership.paid.references.cap.billing.subscription",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.membership.paid@1",
+      "target": "cap.billing.subscription@1",
+      "reason": "订阅状态和会员权益分别确认。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.membership.points.references.cap.benefit.delivery-ledger",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.membership.points@1",
+      "target": "cap.benefit.delivery-ledger@1",
+      "reason": "奖励领取和积分账各记原对象。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.membership.benefit.references.cap.benefit.delivery-ledger",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.membership.benefit@1",
+      "target": "cap.benefit.delivery-ledger@1",
+      "reason": "复用活动与会员共享的权益履约。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.membership.life.references.cap.membership.segments",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.membership.life@1",
+      "target": "cap.membership.segments@1",
+      "reason": "分群使用版本化生命周期状态。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.membership.retention.references.cap.membership.life",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.membership.retention@1",
+      "target": "cap.membership.life@1",
+      "reason": "召回以生命周期快照和用户退出状态为准。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.discovery.search-reco-ad-delivery.references.cap.discovery.query-intent",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.discovery.search-reco-ad-delivery@1",
+      "target": "cap.discovery.query-intent@1",
+      "reason": "输入解析给出自然召回约束。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.discovery.search-reco-ad-delivery.references.cap.search.retrieval",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.discovery.search-reco-ad-delivery@1",
+      "target": "cap.search.retrieval@2",
+      "reason": "自然候选来源。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.discovery.search-reco-ad-delivery.references.cap.discovery.product-profile",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.discovery.search-reco-ad-delivery@1",
+      "target": "cap.discovery.product-profile@1",
+      "reason": "商品索引的资格与时效。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.discovery.search-reco-ad-delivery.references.cap.reco.discovery",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.discovery.search-reco-ad-delivery@1",
+      "target": "cap.reco.discovery@2",
+      "reason": "推荐候选和权限沿现有能力。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.discovery.search-reco-ad-delivery.references.cap.discovery.creative",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.discovery.search-reco-ad-delivery@1",
+      "target": "cap.discovery.creative@1",
+      "reason": "有权威审核的创意版本才可投放。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.discovery.search-reco-ad-delivery.references.cap.discovery.budget-bid",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.discovery.search-reco-ad-delivery@1",
+      "target": "cap.discovery.budget-bid@1",
+      "reason": "预算授权与费用事实独立。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.discovery.search-reco-ad-delivery.references.metric.ads.attributed-conversion",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.discovery.search-reco-ad-delivery@1",
+      "target": "metric.ads.attributed-conversion@1",
+      "reason": "明确归因窗口及口径。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.discovery.search-reco-ad-delivery.references.cap.discovery.experiment",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.discovery.search-reco-ad-delivery@1",
+      "target": "cap.discovery.experiment@1",
+      "reason": "实验结果与观察性归因分开。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.model.discovery.delivery-event.references.flow.discovery.search-reco-ad-delivery",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "model.discovery.delivery-event@1",
+      "target": "flow.discovery.search-reco-ad-delivery@1",
+      "reason": "公开来源与计费需从同一事件链对账。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.discovery.stale-candidate.references.flow.discovery.search-reco-ad-delivery",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "check.discovery.stale-candidate@1",
+      "target": "flow.discovery.search-reco-ad-delivery@1",
+      "reason": "验收索引、投放与计量边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.growth.user-lifecycle.references.cap.membership.identity",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.growth.user-lifecycle@1",
+      "target": "cap.membership.identity@1",
+      "reason": "身份关联定义去重边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.growth.user-lifecycle.references.cap.membership.segments",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.growth.user-lifecycle@1",
+      "target": "cap.membership.segments@1",
+      "reason": "分群条件可重现。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.growth.user-lifecycle.references.cap.marketing.invite",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.growth.user-lifecycle@1",
+      "target": "cap.marketing.invite@1",
+      "reason": "拉新归因凭证。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.growth.user-lifecycle.references.cap.membership.retention",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.growth.user-lifecycle@1",
+      "target": "cap.membership.retention@1",
+      "reason": "沉默及限频召回。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.growth.user-lifecycle.references.cap.marketing.new-users",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.growth.user-lifecycle@1",
+      "target": "cap.marketing.new-users@1",
+      "reason": "首购和资格边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.growth.user-lifecycle.references.fn.benefit.reconcile-intent",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.growth.user-lifecycle@1",
+      "target": "fn.benefit.reconcile-intent@1",
+      "reason": "已发和待确认的领取结论。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.growth.user-lifecycle.references.cap.consumer.notifications",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.growth.user-lifecycle@1",
+      "target": "cap.consumer.notifications@1",
+      "reason": "授权触达及查看原回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.metric.growth.cohort-repeat.references.flow.growth.user-lifecycle",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "metric.growth.cohort-repeat@1",
+      "target": "flow.growth.user-lifecycle@1",
+      "reason": "在生命周期视角对齐有效行为。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.search.query-diagnostics.references.cap.discovery.query-intent",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "ux.search.query-diagnostics@1",
+      "target": "cap.discovery.query-intent@1",
+      "reason": "页面调取对应操作、业务约束或权威回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.search.query-diagnostics.references.cap.discovery.search-ops",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "ux.search.query-diagnostics@1",
+      "target": "cap.discovery.search-ops@1",
+      "reason": "页面调取对应操作、业务约束或权威回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.search.query-diagnostics.references.cap.search.query-governance",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "ux.search.query-diagnostics@1",
+      "target": "cap.search.query-governance@1",
+      "reason": "页面调取对应操作、业务约束或权威回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.backoffice.approval-inbox.references.cap.backoffice.review",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "ux.backoffice.approval-inbox@1",
+      "target": "cap.backoffice.review@1",
+      "reason": "页面调取对应操作、业务约束或权威回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.backoffice.approval-inbox.references.cap.backoffice.workflow",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "ux.backoffice.approval-inbox@1",
+      "target": "cap.backoffice.workflow@1",
+      "reason": "页面调取对应操作、业务约束或权威回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.backoffice.approval-inbox.references.access.campaign.role-gates",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "ux.backoffice.approval-inbox@1",
+      "target": "access.campaign.role-gates@1",
+      "reason": "页面调取对应操作、业务约束或权威回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.consumer.self-serve-after-sale.references.cap.consumer.after-sale",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "ux.consumer.self-serve-after-sale@1",
+      "target": "cap.consumer.after-sale@1",
+      "reason": "页面调取对应操作、业务约束或权威回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.consumer.self-serve-after-sale.references.fn.aftersale.accept-return",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "ux.consumer.self-serve-after-sale@1",
+      "target": "fn.aftersale.accept-return@1",
+      "reason": "页面调取对应操作、业务约束或权威回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.consumer.self-serve-after-sale.references.flow.commerce.reverse-after-sale",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "ux.consumer.self-serve-after-sale@1",
+      "target": "flow.commerce.reverse-after-sale@1",
+      "reason": "页面调取对应操作、业务约束或权威回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.membership.segment-preview.references.cap.membership.segments",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "ux.membership.segment-preview@1",
+      "target": "cap.membership.segments@1",
+      "reason": "页面调取对应操作、业务约束或权威回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.membership.segment-preview.references.cap.membership.tags",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "ux.membership.segment-preview@1",
+      "target": "cap.membership.tags@1",
+      "reason": "页面调取对应操作、业务约束或权威回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.membership.segment-preview.references.fn.campaign.screen-eligibility",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "ux.membership.segment-preview@1",
+      "target": "fn.campaign.screen-eligibility@1",
+      "reason": "页面调取对应操作、业务约束或权威回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    }
+  ]
+}

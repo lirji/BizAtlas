@@ -1,0 +1,146 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-7",
+  "id": "pkg.module.commercial-billing",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "商业化计量与结算研究包",
+  "scope": "商业产品、用量、分佣、账单、现金与跨期调整",
+  "use": "RESEARCH",
+  "owner": "业务专题编辑",
+  "reviewTrigger": "业务边界、服务政策、对账证据或授权变化时复查",
+  "members": [
+    {
+      "ref": "cap.ecommerce.settlement@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "fn.commercial.approve-credit-adjustment@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "ux.settlement.variance-desk@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.commercialization.cps@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.commercialization.cpa@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.commercialization.cpc@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.commercialization.cpm@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.commercialization.lead@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.commercialization.opportunity@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.commercialization.placement@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.commercialization.product@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.commercialization.offer@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.commercialization.commission@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.commercialization.metering@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "flow.commercial.billing-settlement@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "model.commercial.usage-settlement@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "check.commercial.late-refund@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.commercialization.revenue@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.billing.subscription@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "fn.payment.query-attempt@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    }
+  ],
+  "relations": [
+    "rel.cap.commercialization.lead.references.cap.commercialization.cpa@1",
+    "rel.cap.commercialization.opportunity.references.cap.commercialization.lead@1",
+    "rel.cap.commercialization.product.references.cap.billing.subscription@1",
+    "rel.cap.commercialization.offer.references.cap.billing.subscription@1",
+    "rel.cap.commercialization.commission.references.cap.commercialization.cps@1",
+    "rel.cap.commercialization.metering.references.cap.commercialization.offer@1",
+    "rel.cap.commercialization.revenue.references.cap.commercialization.commission@1",
+    "rel.flow.commercial.billing-settlement.references.cap.commercialization.product@1",
+    "rel.flow.commercial.billing-settlement.references.cap.commercialization.offer@1",
+    "rel.flow.commercial.billing-settlement.references.cap.billing.subscription@1",
+    "rel.flow.commercial.billing-settlement.references.cap.commercialization.metering@1",
+    "rel.flow.commercial.billing-settlement.references.cap.commercialization.cps@1",
+    "rel.flow.commercial.billing-settlement.references.cap.commercialization.cpa@1",
+    "rel.flow.commercial.billing-settlement.references.cap.commercialization.cpc@1",
+    "rel.flow.commercial.billing-settlement.references.cap.commercialization.cpm@1",
+    "rel.flow.commercial.billing-settlement.references.cap.commercialization.commission@1",
+    "rel.flow.commercial.billing-settlement.references.fn.payment.query-attempt@1",
+    "rel.flow.commercial.billing-settlement.references.cap.ecommerce.settlement@1",
+    "rel.model.commercial.usage-settlement.references.flow.commercial.billing-settlement@1",
+    "rel.fn.commercial.approve-credit-adjustment.references.cap.ecommerce.settlement@1",
+    "rel.fn.commercial.approve-credit-adjustment.references.model.commercial.usage-settlement@1",
+    "rel.check.commercial.late-refund.references.fn.commercial.approve-credit-adjustment@1",
+    "rel.check.commercial.late-refund.references.flow.commercial.billing-settlement@1",
+    "rel.ux.settlement.variance-desk.references.fn.commercial.approve-credit-adjustment@1",
+    "rel.ux.settlement.variance-desk.references.check.commercial.late-refund@1",
+    "rel.ux.settlement.variance-desk.references.model.commercial.usage-settlement@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "跨地区财务规则与行业议价需财务核验"
+  ]
+}

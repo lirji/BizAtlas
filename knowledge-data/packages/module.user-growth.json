@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-6",
+  "id": "pkg.module.user-growth",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "会员与用户增长研究包",
+  "scope": "以身份与权限、生命周期和权益回执组织注册至留存。",
+  "use": "RESEARCH",
+  "owner": "业务专题编辑",
+  "reviewTrigger": "业务边界、服务政策、对账证据或授权变化时复查",
+  "members": [
+    {
+      "ref": "cap.membership.identity@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.membership.tags@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.membership.profile@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.membership.segments@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "ux.membership.segment-preview@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.membership.tier@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.membership.paid@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.membership.points@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.membership.benefit@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.membership.life@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "flow.growth.user-lifecycle@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "metric.growth.cohort-repeat@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.membership.retention@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.marketing.invite@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.marketing.new-users@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "fn.benefit.reconcile-intent@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.consumer.notifications@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    }
+  ],
+  "relations": [
+    "rel.cap.membership.tags.references.cap.membership.identity@1",
+    "rel.cap.membership.profile.references.cap.membership.tags@1",
+    "rel.cap.membership.life.references.cap.membership.segments@1",
+    "rel.cap.membership.retention.references.cap.membership.life@1",
+    "rel.flow.growth.user-lifecycle.references.cap.membership.identity@1",
+    "rel.flow.growth.user-lifecycle.references.cap.membership.segments@1",
+    "rel.flow.growth.user-lifecycle.references.cap.marketing.invite@1",
+    "rel.flow.growth.user-lifecycle.references.cap.membership.retention@1",
+    "rel.flow.growth.user-lifecycle.references.cap.marketing.new-users@1",
+    "rel.flow.growth.user-lifecycle.references.fn.benefit.reconcile-intent@1",
+    "rel.flow.growth.user-lifecycle.references.cap.consumer.notifications@1",
+    "rel.metric.growth.cohort-repeat.references.flow.growth.user-lifecycle@1",
+    "rel.ux.membership.segment-preview.references.cap.membership.segments@1",
+    "rel.ux.membership.segment-preview.references.cap.membership.tags@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "隐私、归因和用户权益发放与核销的实际约定需核验"
+  ]
+}

@@ -7,7 +7,7 @@
 | 八专题业务地图与模块 | [目录说明](catalogs/README.md) · [当前机器目录](catalogs/index.json) |
 | 电商交易 | [原店铺试编](ecommerce/README.md) · [店铺、商品、订单、支付及售后](ecommerce-foundation/README.md) |
 | 电商业务系统 | [价格、库存与履约](ecommerce-commerce-support/README.md) · [订单与跨系统协作](commerce-order-depth/README.md) · [订单中心系统设计走查](commerce-order-depth/订单中心系统设计走查.md) |
-| 营销增长 | [原抽奖试编](marketing/README.md) · [优惠券及抽奖扩展](marketing-foundation/README.md) |
+| 营销增长 | [优惠券及抽奖扩展](marketing-foundation/README.md) · [活动中心与权益履约](marketing-campaign-center/README.md) · [营销系统设计走查](marketing-campaign-center/营销活动中心设计走查.md) |
 | 搜索推荐广告 | [原搜推广试编](search-recommendation/README.md) · [查询治理](discovery-foundation/README.md) |
 | B 端通用能力 | [原列表试编](b-end/README.md) · [表单、详情、导入和待办](b-end-foundation/README.md) |
 | C 端应用场景 | [结算恢复与确认](consumer-foundation/README.md) |
@@ -17,5 +17,6 @@
 | 模块菜单及页面 | [设计资产](product-design/README.md) |
 | 可复用知识包 | [清单](packages/README.md) · [解析与消费](../docs/knowledge-standard/05-知识包与AI消费.md) |
 | 来源与待核 | [来源登记](sources/registry.json) · [待追证研究](drafts/README.md) |
+| 广度及链路扩展 | [86 个模块覆盖走查](non-commerce-foundations/知识覆盖走查.md) · [搜推广告、B/C 端与用户增长](non-commerce-foundations/README.md) · [商业化、开放平台与数字交付](cross-system-expansion/README.md) |
 
 卡片通过稳定 ID 和精确版本引用。读取最新批次应按发行计划加载词表及旧版本依赖。Markdown 阅读页由卡片内容展开。交换用 Markdown 见 [等价示例](../fixtures/import/normal.md)。

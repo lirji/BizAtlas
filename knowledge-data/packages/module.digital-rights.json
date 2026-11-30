@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-7",
+  "id": "pkg.module.digital-rights",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "数字交付与逆向结算研究包",
+  "scope": "适用电子内容、服务权益及包含数字和实物的混合订单",
+  "use": "RESEARCH",
+  "owner": "业务专题编辑",
+  "reviewTrigger": "业务边界、服务政策、对账证据或授权变化时复查",
+  "members": [
+    {
+      "ref": "cap.delivery.digital-entitlement@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "scn.delivery.digital-mixed-order@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "fn.delivery.resolve-digital-grant@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "scn.delivery.digital-refund-revocation@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "flow.commerce.digital-rights-reconciliation@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "check.delivery.digital-refund-replay@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "ux.delivery.digital-rights-desk@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "flow.commerce.order-to-settlement@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "flow.commerce.reverse-after-sale@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "fn.payment.submit-refund@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "fn.commercial.approve-credit-adjustment@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    }
+  ],
+  "relations": [
+    "rel.flow.commerce.reverse-after-sale.references.fn.payment.submit-refund@1",
+    "rel.fn.commercial.approve-credit-adjustment.references.flow.commerce.reverse-after-sale@1",
+    "rel.cap.delivery.digital-entitlement.has-scenario.scn.delivery.digital-mixed-order@1",
+    "rel.scn.delivery.digital-mixed-order.realized-by.fn.delivery.resolve-digital-grant@1",
+    "rel.cap.delivery.digital-entitlement.has-scenario.scn.delivery.digital-refund-revocation@1",
+    "rel.scn.delivery.digital-refund-revocation.realized-by.fn.delivery.resolve-digital-grant@1",
+    "rel.flow.commerce.digital-rights-reconciliation.references.flow.commerce.order-to-settlement@1",
+    "rel.flow.commerce.digital-rights-reconciliation.references.flow.commerce.reverse-after-sale@1",
+    "rel.flow.commerce.digital-rights-reconciliation.references.scn.delivery.digital-mixed-order@1",
+    "rel.flow.commerce.digital-rights-reconciliation.references.scn.delivery.digital-refund-revocation@1",
+    "rel.flow.commerce.digital-rights-reconciliation.references.fn.delivery.resolve-digital-grant@1",
+    "rel.flow.commerce.digital-rights-reconciliation.references.fn.payment.submit-refund@1",
+    "rel.flow.commerce.digital-rights-reconciliation.references.fn.commercial.approve-credit-adjustment@1",
+    "rel.check.delivery.digital-refund-replay.references.flow.commerce.digital-rights-reconciliation@1",
+    "rel.ux.delivery.digital-rights-desk.references.fn.delivery.resolve-digital-grant@1",
+    "rel.ux.delivery.digital-rights-desk.references.scn.delivery.digital-refund-revocation@1",
+    "rel.ux.delivery.digital-rights-desk.references.check.delivery.digital-refund-replay@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "渠道条款、撤销后使用和支付争议需核验"
+  ]
+}

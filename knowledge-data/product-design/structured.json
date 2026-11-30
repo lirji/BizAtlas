@@ -980,5 +980,915 @@
       "rule.order.pickup-cancel-race@1",
       "scn.order.store-pickup-ready@1"
     ]
+  },
+  "ux.campaign.release-workbench@1": {
+    "regions": [
+      {
+        "key": "scope",
+        "label": "办理范围",
+        "purpose": "活动版本与时段、渠道、资格试算、预算与库存、审批回执"
+      },
+      {
+        "key": "outcome",
+        "label": "回执与限制",
+        "purpose": "预算不足、审批指纹变化、资源不确定分别提示；保留草稿及已生效渠道的独立回执。"
+      }
+    ],
+    "fields": [
+      {
+        "key": "campaign",
+        "label": "活动编号",
+        "fieldType": "TEXT"
+      },
+      {
+        "key": "budget",
+        "label": "预算授权",
+        "fieldType": "REFERENCE"
+      },
+      {
+        "key": "opensAt",
+        "label": "活动开始",
+        "fieldType": "DATE_TIME"
+      }
+    ],
+    "filters": [
+      {
+        "key": "lookup",
+        "label": "活动编号",
+        "componentType": "INPUT",
+        "matchType": "EXACT",
+        "bindsTo": "campaign"
+      }
+    ],
+    "actions": [
+      {
+        "key": "commit",
+        "label": "提交活动审批",
+        "position": "HEADER",
+        "permission": "运营可保存草稿，预算及发布审批分别检查管理范围与身份。",
+        "precondition": "检查差异、预览资格、试算配额、提交审批、按权限发布或回看失败渠道。"
+      }
+    ],
+    "form": [
+      {
+        "key": "campaign",
+        "label": "活动编号",
+        "fieldType": "TEXT",
+        "required": true,
+        "constraints": [
+          "须匹配授权租户的当前草稿"
+        ]
+      },
+      {
+        "key": "budget",
+        "label": "预算授权",
+        "fieldType": "REFERENCE",
+        "required": true,
+        "constraints": [
+          "使用同币种有效预算和授权范围"
+        ]
+      },
+      {
+        "key": "opensAt",
+        "label": "活动开始",
+        "fieldType": "DATE_TIME",
+        "required": true,
+        "constraints": [
+          "必须明确业务时区与生效边界"
+        ]
+      }
+    ],
+    "states": [
+      {
+        "key": "conflict",
+        "label": "需跟进",
+        "message": "预算不足、审批指纹变化、资源不确定分别提示；保留草稿及已生效渠道的独立回执。",
+        "recovery": "回查权威版本并保留本次操作的条件和回执。"
+      }
+    ],
+    "references": [
+      "fn.campaign.publish-revision@1",
+      "fn.campaign.screen-eligibility@1",
+      "rule.campaign.budget-state@1"
+    ]
+  },
+  "ux.campaign.variance-console@1": {
+    "regions": [
+      {
+        "key": "scope",
+        "label": "办理范围",
+        "purpose": "差异账龄、原因分组、各系统原回执及人工确认历史"
+      },
+      {
+        "key": "outcome",
+        "label": "回执与限制",
+        "purpose": "未知结果不显示为已失败；已生效的重复操作只回读原结果；跨范围回执脱敏。"
+      }
+    ],
+    "fields": [
+      {
+        "key": "ticket",
+        "label": "差异单号",
+        "fieldType": "TEXT"
+      },
+      {
+        "key": "owner",
+        "label": "责任单位",
+        "fieldType": "REFERENCE"
+      },
+      {
+        "key": "outcome",
+        "label": "处理结论",
+        "fieldType": "ENUM"
+      }
+    ],
+    "filters": [
+      {
+        "key": "lookup",
+        "label": "差异单号",
+        "componentType": "INPUT",
+        "matchType": "EXACT",
+        "bindsTo": "ticket"
+      }
+    ],
+    "actions": [
+      {
+        "key": "commit",
+        "label": "提交差异处理",
+        "position": "HEADER",
+        "permission": "运营可核对授权活动，权益补偿和资金处理分别受各域权限控制。",
+        "precondition": "回查原回执、指派、提交已确认的补偿、导出处置依据。"
+      }
+    ],
+    "form": [
+      {
+        "key": "ticket",
+        "label": "差异单号",
+        "fieldType": "TEXT",
+        "required": true,
+        "constraints": [
+          "关联同版本活动及原记录"
+        ]
+      },
+      {
+        "key": "owner",
+        "label": "责任单位",
+        "fieldType": "REFERENCE",
+        "required": true,
+        "constraints": [
+          "必须有处置权限"
+        ]
+      },
+      {
+        "key": "outcome",
+        "label": "处理结论",
+        "fieldType": "ENUM",
+        "required": true,
+        "constraints": [
+          "需要可追溯权威回执"
+        ]
+      }
+    ],
+    "states": [
+      {
+        "key": "conflict",
+        "label": "需跟进",
+        "message": "未知结果不显示为已失败；已生效的重复操作只回读原结果；跨范围回执脱敏。",
+        "recovery": "回查权威版本并保留本次操作的条件和回执。"
+      }
+    ],
+    "references": [
+      "fn.campaign.match-receipts@1",
+      "fn.benefit.reconcile-intent@1",
+      "access.campaign.role-gates@1"
+    ]
+  },
+  "ux.benefit.consumer-receipt@1": {
+    "regions": [
+      {
+        "key": "scope",
+        "label": "办理范围",
+        "purpose": "参与结果、有效权益、领取规则、申诉或回查入口"
+      },
+      {
+        "key": "outcome",
+        "label": "回执与限制",
+        "purpose": "超时展示待确认并限制重复领取，过期保留使用记录；联系方式按权限保护。"
+      }
+    ],
+    "fields": [
+      {
+        "key": "participation",
+        "label": "参与编号",
+        "fieldType": "TEXT"
+      },
+      {
+        "key": "benefit",
+        "label": "权益类型",
+        "fieldType": "ENUM"
+      },
+      {
+        "key": "expiry",
+        "label": "领取截止",
+        "fieldType": "DATE_TIME"
+      }
+    ],
+    "filters": [
+      {
+        "key": "lookup",
+        "label": "参与编号",
+        "componentType": "INPUT",
+        "matchType": "EXACT",
+        "bindsTo": "participation"
+      }
+    ],
+    "actions": [
+      {
+        "key": "commit",
+        "label": "查询领取回执",
+        "position": "HEADER",
+        "permission": "本人及明确授权的客服可以查询；客服无法替用户重新消费本次机会。",
+        "precondition": "领取、查看使用规则或查询原权益回执；待确认时保留回查入口。"
+      }
+    ],
+    "form": [
+      {
+        "key": "participation",
+        "label": "参与编号",
+        "fieldType": "TEXT",
+        "required": true,
+        "constraints": [
+          "归属当前绑定用户"
+        ]
+      },
+      {
+        "key": "benefit",
+        "label": "权益类型",
+        "fieldType": "ENUM",
+        "required": true,
+        "constraints": [
+          "以服务端权益实例和规则显示"
+        ]
+      },
+      {
+        "key": "expiry",
+        "label": "领取截止",
+        "fieldType": "DATE_TIME",
+        "required": true,
+        "constraints": [
+          "按活动有效时区明确展示"
+        ]
+      }
+    ],
+    "states": [
+      {
+        "key": "conflict",
+        "label": "需跟进",
+        "message": "超时展示待确认并限制重复领取，过期保留使用记录；联系方式按权限保护。",
+        "recovery": "回查权威版本并保留本次操作的条件和回执。"
+      }
+    ],
+    "references": [
+      "fn.benefit.reconcile-intent@1",
+      "scn.benefit.grant-unknown@1",
+      "cap.campaign.qualification@1"
+    ]
+  },
+  "ux.search.query-diagnostics@1": {
+    "regions": [
+      {
+        "key": "scope",
+        "label": "办理范围",
+        "purpose": "查询快照、意图识别、候选剔除、规则差异及回滚"
+      },
+      {
+        "key": "outcome",
+        "label": "回执与限制",
+        "purpose": "查询词权限不足、旧索引、待审核以及发布范围未生效有独立原因与回执。"
+      }
+    ],
+    "fields": [
+      {
+        "key": "query",
+        "label": "原查询",
+        "fieldType": "TEXT"
+      },
+      {
+        "key": "version",
+        "label": "规则版本",
+        "fieldType": "REFERENCE"
+      },
+      {
+        "key": "channel",
+        "label": "所属渠道",
+        "fieldType": "ENUM"
+      }
+    ],
+    "filters": [
+      {
+        "key": "lookup",
+        "label": "原查询",
+        "componentType": "INPUT",
+        "matchType": "EXACT",
+        "bindsTo": "query"
+      }
+    ],
+    "actions": [
+      {
+        "key": "commit",
+        "label": "提交规则审核",
+        "position": "HEADER",
+        "permission": "运营只能试算授权渠道，词表发布及导出有独立权限。",
+        "precondition": "回放线上查询、比较候选、登记词表草案、提交审核、按版本撤回。"
+      }
+    ],
+    "form": [
+      {
+        "key": "query",
+        "label": "原查询",
+        "fieldType": "TEXT",
+        "required": true,
+        "constraints": [
+          "保留最小必要的脱敏查询样本"
+        ]
+      },
+      {
+        "key": "version",
+        "label": "规则版本",
+        "fieldType": "REFERENCE",
+        "required": true,
+        "constraints": [
+          "应可回到原变更"
+        ]
+      },
+      {
+        "key": "channel",
+        "label": "所属渠道",
+        "fieldType": "ENUM",
+        "required": true,
+        "constraints": [
+          "只能查看授权可见渠道"
+        ]
+      }
+    ],
+    "states": [
+      {
+        "key": "conflict",
+        "label": "需跟进",
+        "message": "查询词权限不足、旧索引、待审核以及发布范围未生效有独立原因与回执。",
+        "recovery": "回查权威版本并保留本次操作的条件和回执。"
+      }
+    ],
+    "references": [
+      "cap.discovery.query-intent@1",
+      "cap.discovery.search-ops@1",
+      "cap.search.query-governance@1"
+    ]
+  },
+  "ux.backoffice.approval-inbox@1": {
+    "regions": [
+      {
+        "key": "scope",
+        "label": "办理范围",
+        "purpose": "待办范围、审批记录、业务前置条件和原材料"
+      },
+      {
+        "key": "outcome",
+        "label": "回执与限制",
+        "purpose": "材料变更时阻止用旧版本审批，权限缺失需交接，执行失败保留审批原记录。"
+      }
+    ],
+    "fields": [
+      {
+        "key": "task",
+        "label": "审核任务",
+        "fieldType": "TEXT"
+      },
+      {
+        "key": "materials",
+        "label": "材料版本",
+        "fieldType": "REFERENCE"
+      },
+      {
+        "key": "decision",
+        "label": "审核决定",
+        "fieldType": "ENUM"
+      }
+    ],
+    "filters": [
+      {
+        "key": "lookup",
+        "label": "审核任务",
+        "componentType": "INPUT",
+        "matchType": "EXACT",
+        "bindsTo": "task"
+      }
+    ],
+    "actions": [
+      {
+        "key": "commit",
+        "label": "提交审核决定",
+        "position": "HEADER",
+        "permission": "按组织与业务权限管理，操作者与审批者职责需要分离时明确阻断。",
+        "precondition": "区分补件、驳回、同意与转交；决定后显示业务执行回执。"
+      }
+    ],
+    "form": [
+      {
+        "key": "task",
+        "label": "审核任务",
+        "fieldType": "TEXT",
+        "required": true,
+        "constraints": [
+          "必须是当前可处理范围"
+        ]
+      },
+      {
+        "key": "materials",
+        "label": "材料版本",
+        "fieldType": "REFERENCE",
+        "required": true,
+        "constraints": [
+          "冻结审批时材料，变更时刷新"
+        ]
+      },
+      {
+        "key": "decision",
+        "label": "审核决定",
+        "fieldType": "ENUM",
+        "required": true,
+        "constraints": [
+          "驳回与转交都要理由"
+        ]
+      }
+    ],
+    "states": [
+      {
+        "key": "conflict",
+        "label": "需跟进",
+        "message": "材料变更时阻止用旧版本审批，权限缺失需交接，执行失败保留审批原记录。",
+        "recovery": "回查权威版本并保留本次操作的条件和回执。"
+      }
+    ],
+    "references": [
+      "cap.backoffice.review@1",
+      "cap.backoffice.workflow@1",
+      "access.campaign.role-gates@1"
+    ]
+  },
+  "ux.consumer.self-serve-after-sale@1": {
+    "regions": [
+      {
+        "key": "scope",
+        "label": "办理范围",
+        "purpose": "订单行与可申请量、受理规则、材料及处理进度"
+      },
+      {
+        "key": "outcome",
+        "label": "回执与限制",
+        "purpose": "已提交、待审核、已拒绝和退款确认分别展示。网络超时按原申请号回查。"
+      }
+    ],
+    "fields": [
+      {
+        "key": "orderLine",
+        "label": "订单行",
+        "fieldType": "REFERENCE"
+      },
+      {
+        "key": "quantity",
+        "label": "拟申请量",
+        "fieldType": "NUMBER"
+      },
+      {
+        "key": "reason",
+        "label": "事由",
+        "fieldType": "ENUM"
+      }
+    ],
+    "filters": [
+      {
+        "key": "lookup",
+        "label": "订单行",
+        "componentType": "INPUT",
+        "matchType": "EXACT",
+        "bindsTo": "orderLine"
+      }
+    ],
+    "actions": [
+      {
+        "key": "commit",
+        "label": "提交售后申请",
+        "position": "HEADER",
+        "permission": "本人或特定家庭/代理范围可提交，凭证受最小披露约束。",
+        "precondition": "预检、提交、补材料和查询原受理回执；在允许阶段撤销。"
+      }
+    ],
+    "form": [
+      {
+        "key": "orderLine",
+        "label": "订单行",
+        "fieldType": "REFERENCE",
+        "required": true,
+        "constraints": [
+          "只展示本人可处理的行"
+        ]
+      },
+      {
+        "key": "quantity",
+        "label": "拟申请量",
+        "fieldType": "NUMBER",
+        "required": true,
+        "constraints": [
+          "不可超过剩余可申请量"
+        ]
+      },
+      {
+        "key": "reason",
+        "label": "事由",
+        "fieldType": "ENUM",
+        "required": true,
+        "constraints": [
+          "不同结果允许所需材料不同"
+        ]
+      }
+    ],
+    "states": [
+      {
+        "key": "conflict",
+        "label": "需跟进",
+        "message": "已提交、待审核、已拒绝和退款确认分别展示。网络超时按原申请号回查。",
+        "recovery": "回查权威版本并保留本次操作的条件和回执。"
+      }
+    ],
+    "references": [
+      "cap.consumer.after-sale@1",
+      "fn.aftersale.accept-return@1",
+      "flow.commerce.reverse-after-sale@1"
+    ]
+  },
+  "ux.membership.segment-preview@1": {
+    "regions": [
+      {
+        "key": "scope",
+        "label": "办理范围",
+        "purpose": "分群筛选条件、样本估算、身份与授权范围、版本"
+      },
+      {
+        "key": "outcome",
+        "label": "回执与限制",
+        "purpose": "未知数量展示待计算，撤回导致活动重新核对。个人示例取样按授权限制。"
+      }
+    ],
+    "fields": [
+      {
+        "key": "segment",
+        "label": "分群编号",
+        "fieldType": "TEXT"
+      },
+      {
+        "key": "revision",
+        "label": "条件版本",
+        "fieldType": "REFERENCE"
+      },
+      {
+        "key": "use",
+        "label": "使用场景",
+        "fieldType": "ENUM"
+      }
+    ],
+    "filters": [
+      {
+        "key": "lookup",
+        "label": "分群编号",
+        "componentType": "INPUT",
+        "matchType": "EXACT",
+        "bindsTo": "segment"
+      }
+    ],
+    "actions": [
+      {
+        "key": "commit",
+        "label": "保存分群版本",
+        "position": "HEADER",
+        "permission": "只可用已授权的标签与使用目的，禁止直接导出敏感样本。",
+        "precondition": "新增条件，预览名单估算，保存版本或撤回供下游使用。"
+      }
+    ],
+    "form": [
+      {
+        "key": "segment",
+        "label": "分群编号",
+        "fieldType": "TEXT",
+        "required": true,
+        "constraints": [
+          "同租户唯一"
+        ]
+      },
+      {
+        "key": "revision",
+        "label": "条件版本",
+        "fieldType": "REFERENCE",
+        "required": true,
+        "constraints": [
+          "固定快照时点"
+        ]
+      },
+      {
+        "key": "use",
+        "label": "使用场景",
+        "fieldType": "ENUM",
+        "required": true,
+        "constraints": [
+          "必须符合标签原授权用途"
+        ]
+      }
+    ],
+    "states": [
+      {
+        "key": "conflict",
+        "label": "需跟进",
+        "message": "未知数量展示待计算，撤回导致活动重新核对。个人示例取样按授权限制。",
+        "recovery": "回查权威版本并保留本次操作的条件和回执。"
+      }
+    ],
+    "references": [
+      "cap.membership.segments@1",
+      "cap.membership.tags@1",
+      "fn.campaign.screen-eligibility@1"
+    ]
+  },
+  "ux.settlement.variance-desk@1": {
+    "regions": [
+      {
+        "key": "scope",
+        "label": "办理范围",
+        "purpose": "原账期、回执时间轴、拟调整、现金和复核说明"
+      },
+      {
+        "key": "outcome",
+        "label": "回执与限制",
+        "purpose": "已关账时禁止编辑原行；重复批准只显示原回执；现金未知时独立显示待核对。"
+      }
+    ],
+    "fields": [
+      {
+        "key": "line",
+        "label": "原账单行",
+        "fieldType": "REFERENCE"
+      },
+      {
+        "key": "currency",
+        "label": "币种",
+        "fieldType": "ENUM"
+      },
+      {
+        "key": "adjustment",
+        "label": "冲减金额",
+        "fieldType": "NUMBER"
+      }
+    ],
+    "filters": [
+      {
+        "key": "lookup",
+        "label": "原账单行",
+        "componentType": "INPUT",
+        "matchType": "EXACT",
+        "bindsTo": "line"
+      }
+    ],
+    "actions": [
+      {
+        "key": "commit",
+        "label": "提交冲减复核",
+        "position": "HEADER",
+        "permission": "财务审批按组织与账期授权，普通运营仅可查脱敏回执。",
+        "precondition": "回查原单、预览本期冲抵、提交有理由的审批、浏览已公告结果。"
+      }
+    ],
+    "form": [
+      {
+        "key": "line",
+        "label": "原账单行",
+        "fieldType": "REFERENCE",
+        "required": true,
+        "constraints": [
+          "需当前组织可对账"
+        ]
+      },
+      {
+        "key": "currency",
+        "label": "币种",
+        "fieldType": "ENUM",
+        "required": true,
+        "constraints": [
+          "按原结算币种，换汇依据另记录"
+        ]
+      },
+      {
+        "key": "adjustment",
+        "label": "冲减金额",
+        "fieldType": "NUMBER",
+        "required": true,
+        "constraints": [
+          "须有原始凭证且不超过允许净额"
+        ]
+      }
+    ],
+    "states": [
+      {
+        "key": "conflict",
+        "label": "需跟进",
+        "message": "已关账时禁止编辑原行；重复批准只显示原回执；现金未知时独立显示待核对。",
+        "recovery": "回查权威版本并保留本次操作的条件和回执。"
+      }
+    ],
+    "references": [
+      "fn.commercial.approve-credit-adjustment@1",
+      "check.commercial.late-refund@1",
+      "model.commercial.usage-settlement@1"
+    ]
+  },
+  "ux.integration.access-requests@1": {
+    "regions": [
+      {
+        "key": "scope",
+        "label": "办理范围",
+        "purpose": "应用版本和环境、当前租户、请求作用域及审批/撤回回执"
+      },
+      {
+        "key": "outcome",
+        "label": "回执与限制",
+        "purpose": "未授权时不披露他方应用或数据，失效授权提示变更入口，凭据不出现在历史列表。"
+      }
+    ],
+    "fields": [
+      {
+        "key": "appId",
+        "label": "应用标识",
+        "fieldType": "TEXT"
+      },
+      {
+        "key": "scopes",
+        "label": "申请范围",
+        "fieldType": "REFERENCE"
+      },
+      {
+        "key": "tenant",
+        "label": "授权租户",
+        "fieldType": "REFERENCE"
+      }
+    ],
+    "filters": [
+      {
+        "key": "lookup",
+        "label": "应用标识",
+        "componentType": "INPUT",
+        "matchType": "EXACT",
+        "bindsTo": "appId"
+      }
+    ],
+    "actions": [
+      {
+        "key": "commit",
+        "label": "提交授权变更",
+        "position": "HEADER",
+        "permission": "开发者看自有应用请求，商家管理员只管指定租户，撤回含受影响回执的授权范围。",
+        "precondition": "提交范围变更、按权限批准、复核撤回影响、核对可见回执。"
+      }
+    ],
+    "form": [
+      {
+        "key": "appId",
+        "label": "应用标识",
+        "fieldType": "TEXT",
+        "required": true,
+        "constraints": [
+          "使用当前环境的应用标识"
+        ]
+      },
+      {
+        "key": "scopes",
+        "label": "申请范围",
+        "fieldType": "REFERENCE",
+        "required": true,
+        "constraints": [
+          "固定到接口和用途的有效版本"
+        ]
+      },
+      {
+        "key": "tenant",
+        "label": "授权租户",
+        "fieldType": "REFERENCE",
+        "required": true,
+        "constraints": [
+          "只允许选择本人可管理的租户"
+        ]
+      }
+    ],
+    "states": [
+      {
+        "key": "conflict",
+        "label": "需跟进",
+        "message": "未授权时不披露他方应用或数据，失效授权提示变更入口，凭据不出现在历史列表。",
+        "recovery": "回查权威版本并保留本次操作的条件和回执。"
+      }
+    ],
+    "references": [
+      "flow.integration.partner-journey@1",
+      "cap.integration.authorization@1",
+      "access.integration.installation-boundaries@1"
+    ]
+  },
+  "ux.delivery.digital-rights-desk@1": {
+    "regions": [
+      {
+        "key": "scope",
+        "label": "办理范围",
+        "purpose": "交付范围、当前权益、最近权威回执、退款与使用结论"
+      },
+      {
+        "key": "outcome",
+        "label": "回执与限制",
+        "purpose": "只读情况下展示可核对状态。已使用不允许直接撤销或退款。回执未知保留待确认并回查。"
+      }
+    ],
+    "fields": [
+      {
+        "key": "lineId",
+        "label": "数字订单行",
+        "fieldType": "REFERENCE"
+      },
+      {
+        "key": "benefit",
+        "label": "权益实例",
+        "fieldType": "REFERENCE"
+      },
+      {
+        "key": "outcome",
+        "label": "可操作状态",
+        "fieldType": "ENUM"
+      }
+    ],
+    "filters": [
+      {
+        "key": "lookup",
+        "label": "数字订单行",
+        "componentType": "INPUT",
+        "matchType": "EXACT",
+        "bindsTo": "lineId"
+      }
+    ],
+    "actions": [
+      {
+        "key": "commit",
+        "label": "查询权威回执",
+        "position": "HEADER",
+        "permission": "只能核对授权渠道；完整兑换链接不展示给运营，异常复核需要原因和权限。",
+        "precondition": "查看原授予、按权限补发同一意图、发起撤销复核或转人工。"
+      }
+    ],
+    "form": [
+      {
+        "key": "lineId",
+        "label": "数字订单行",
+        "fieldType": "REFERENCE",
+        "required": true,
+        "constraints": [
+          "只允许本组织且授予范围匹配"
+        ]
+      },
+      {
+        "key": "benefit",
+        "label": "权益实例",
+        "fieldType": "REFERENCE",
+        "required": true,
+        "constraints": [
+          "按原意图核对"
+        ]
+      },
+      {
+        "key": "outcome",
+        "label": "可操作状态",
+        "fieldType": "ENUM",
+        "required": true,
+        "constraints": [
+          "受已使用事实和退款批准共同限制"
+        ]
+      }
+    ],
+    "states": [
+      {
+        "key": "conflict",
+        "label": "需跟进",
+        "message": "只读情况下展示可核对状态。已使用不允许直接撤销或退款。回执未知保留待确认并回查。",
+        "recovery": "回查权威版本并保留本次操作的条件和回执。"
+      }
+    ],
+    "references": [
+      "fn.delivery.resolve-digital-grant@1",
+      "scn.delivery.digital-refund-revocation@1",
+      "check.delivery.digital-refund-replay@1"
+    ]
   }
 }

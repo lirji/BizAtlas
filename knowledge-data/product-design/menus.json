@@ -405,5 +405,172 @@
         "ref": "ux.order.pickup-tracking@1"
       }
     ]
+  },
+  {
+    "id": "menu.campaign.release.ops",
+    "version": 1,
+    "module": "module.marketing.campaign-center",
+    "terminal": "terminal.ops",
+    "role": "活动运营",
+    "entries": [
+      {
+        "path": [
+          "营销活动",
+          "发布管理"
+        ],
+        "ref": "ux.campaign.release-workbench@1"
+      },
+      {
+        "path": [
+          "营销活动",
+          "差异处理"
+        ],
+        "ref": "ux.campaign.variance-console@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.campaign.finance.ops",
+    "version": 1,
+    "module": "module.marketing.campaign-center",
+    "terminal": "terminal.ops",
+    "role": "财务核对",
+    "entries": [
+      {
+        "path": [
+          "营销财务",
+          "活动差异"
+        ],
+        "ref": "ux.campaign.variance-console@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.benefit.consumer",
+    "version": 1,
+    "module": "module.marketing.benefit-center",
+    "terminal": "terminal.consumer",
+    "role": "消费者",
+    "entries": [
+      {
+        "path": [
+          "个人中心",
+          "我的权益"
+        ],
+        "ref": "ux.benefit.consumer-receipt@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.query.diagnostics",
+    "version": 1,
+    "module": "module.discovery.search-ops",
+    "terminal": "terminal.ops",
+    "role": "搜索运营",
+    "entries": [
+      {
+        "path": [
+          "搜索运营",
+          "查询诊断"
+        ],
+        "ref": "ux.search.query-diagnostics@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.approval.inbox",
+    "version": 1,
+    "module": "module.b-end.review",
+    "terminal": "terminal.ops",
+    "role": "审核人",
+    "entries": [
+      {
+        "path": [
+          "工作台",
+          "审核待办"
+        ],
+        "ref": "ux.backoffice.approval-inbox@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.consumer.after-sale",
+    "version": 1,
+    "module": "module.c-end.after-sale",
+    "terminal": "terminal.consumer",
+    "role": "消费者",
+    "entries": [
+      {
+        "path": [
+          "我的订单",
+          "售后服务"
+        ],
+        "ref": "ux.consumer.self-serve-after-sale@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.membership.segment-preview",
+    "version": 1,
+    "module": "module.membership.segments",
+    "terminal": "terminal.ops",
+    "role": "会员运营",
+    "entries": [
+      {
+        "path": [
+          "用户运营",
+          "会员分群"
+        ],
+        "ref": "ux.membership.segment-preview@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.settlement.reconciliation",
+    "version": 1,
+    "module": "module.ecommerce.settlement",
+    "terminal": "terminal.ops",
+    "role": "结算复核人员",
+    "entries": [
+      {
+        "path": [
+          "财务结算",
+          "差异核对"
+        ],
+        "ref": "ux.settlement.variance-desk@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.integration.access-requests",
+    "version": 1,
+    "module": "module.open-platform.app",
+    "terminal": "terminal.ops",
+    "role": "平台审核与商家管理",
+    "entries": [
+      {
+        "path": [
+          "开放平台",
+          "应用授权"
+        ],
+        "ref": "ux.integration.access-requests@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.delivery.digital-rights",
+    "version": 1,
+    "module": "module.ecommerce.delivery",
+    "terminal": "terminal.ops",
+    "role": "数字履约运营",
+    "entries": [
+      {
+        "path": [
+          "履约管理",
+          "数字权益"
+        ],
+        "ref": "ux.delivery.digital-rights-desk@1"
+      }
+    ]
   }
 ]

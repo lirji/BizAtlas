@@ -51,6 +51,22 @@ def render():
         known = sum(bool(m["refs"]) for m in modules)
         result.append(f"| {topic['title']} | {per_topic[key] - initial[key]} | {per_topic[key]} | {target} | {known} | {len(modules) - known} |")
 
+    batches = {folder: read(DATA / folder / "batch.json") for folder in plans[-1]["batches"]}
+    result.extend([
+        "", "发行累计规模", "",
+        "| 探索发行 | 卡片 | 关系 | 公开来源 | 研究包 | 有引用模块 / 目录模块 |",
+        "| ---: | ---: | ---: | ---: | ---: | ---: |",
+    ])
+    for plan in plans:
+        release_catalog = read(DATA / plan["catalog"])
+        release_modules = [m for t in release_catalog["topics"].values()
+                           for g in t.get("moduleGroups", []) for m in g["modules"]]
+        refs = sum(bool(m["refs"]) for m in release_modules)
+        batch_list = [batches[folder] for folder in plan["batches"]]
+        result.append(f"| {plan['sequence']} | {sum(len(b['cards']) for b in batch_list)} | "
+                      f"{sum(len(b['relations']) for b in batch_list)} | {len(read(DATA / plan['sources']))} | "
+                      f"{len(plan['packages'])} | {f'{refs} / {len(release_modules)}' if release_modules else '—'} |")
+
     def placeholders(nodes):
         return sum(int(n["status"] == "PLANNED") + placeholders(n["children"]) for n in nodes)
 
@@ -83,7 +99,7 @@ def render():
             first_release.setdefault(folder, plan["sequence"])
     result.extend(["", "发行清单中的交换批次", "", "| 批次 | 首次列入的发行 | 录入卡片 | 关系 |", "| --- | ---: | ---: | ---: |"])
     for folder, sequence in first_release.items():
-        batch = read(DATA / folder / "batch.json")
+        batch = batches[folder]
         result.append(f"| [{batch['batchId']}](knowledge-data/{folder}/batch.json) | {sequence} | {len(batch['cards'])} | {len(batch['relations'])} |")
     result.extend(["", END])
     return "\n".join(result)

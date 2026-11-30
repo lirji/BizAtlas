@@ -1,0 +1,1694 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-5",
+  "batchId": "batch.marketing-campaign-center",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "cap.campaign.orchestration",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "营销活动组织与运营",
+      "summary": "以活动版本和回执协调预算、资格、兑现和复盘。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "role": [
+          "role.operator",
+          "role.reviewer"
+        ],
+        "terminal": [
+          "terminal.ops"
+        ]
+      },
+      "scope": "按可审活动版本组织目标、资格、奖励与各域回执，面向运营提供发布和停止入口。",
+      "owner": "营销增长专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "以活动版本和回执协调预算、资格、兑现和复盘。",
+        "boundary": "适用有受众选择、活动机会与权益承诺的营销。商品可售属于商品与库存，奖励实付和授权由各责任域确认。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "以活动版本和回执协调预算、资格、兑现和复盘。"
+        }
+      ]
+    },
+    {
+      "id": "cap.campaign.release-control",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "活动配置、审批与开停",
+      "summary": "让审批条件、有效期、规则变化和停止范围经由同一活动版本追踪。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing"
+      },
+      "scope": "按可审活动版本组织目标、资格、奖励与各域回执，面向运营提供发布和停止入口。",
+      "owner": "营销增长专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "让审批条件、有效期、规则变化和停止范围经由同一活动版本追踪。",
+        "boundary": "发布先核验渠道、资格、预算及权益能力。停止新流量后持续处理生效版本的既有责任。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "让审批条件、有效期、规则变化和停止范围经由同一活动版本追踪。"
+        }
+      ]
+    },
+    {
+      "id": "cap.campaign.qualification",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "参与资格与活动机会",
+      "summary": "把分群、资格、留量及单次机会固定到可解释决定。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing"
+      },
+      "scope": "按可审活动版本组织目标、资格、奖励与各域回执，面向运营提供发布和停止入口。",
+      "owner": "营销增长专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "把分群、资格、留量及单次机会固定到可解释决定。",
+        "boundary": "资格只说明允许进入参与流程。活动库存、风险、金额和已授权益在各系统独立核对。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "把分群、资格、留量及单次机会固定到可解释决定。"
+        }
+      ]
+    },
+    {
+      "id": "cap.campaign.monitoring",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "活动运营、风险复核与差异对账",
+      "summary": "将多个系统的待确认、偏差和告警映射到各自操作人。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing"
+      },
+      "scope": "按可审活动版本组织目标、资格、奖励与各域回执，面向运营提供发布和停止入口。",
+      "owner": "营销增长专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "将多个系统的待确认、偏差和告警映射到各自操作人。",
+        "boundary": "监控不替代账务回执。营销运营可暂停新进入，风险审核和权益补发维持不同职责。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "将多个系统的待确认、偏差和告警映射到各自操作人。"
+        }
+      ]
+    },
+    {
+      "id": "cap.benefit.delivery-ledger",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "活动权益履约",
+      "summary": "用权益实例和发放原意图提供可恢复的发放与核销能力。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing"
+      },
+      "scope": "接收已确认的活动或会员权益授权，保存发放、领取、使用、撤销和人工补偿。",
+      "owner": "营销增长专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "用权益实例和发放原意图提供可恢复的发放与核销能力。",
+        "boundary": "支持促销赠品、券和资格类权益。各类现金及资金型奖励使用单独合规账，不以活动状态代替权益状态。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "用权益实例和发放原意图提供可恢复的发放与核销能力。"
+        }
+      ]
+    },
+    {
+      "id": "cap.campaign.resource-quota",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "活动配额和库存协同",
+      "summary": "把活动可用量、临时预占和既有承诺分开记录。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing"
+      },
+      "scope": "为活动保留参与名额、赠品或奖品配额，核对库存权威回执。",
+      "owner": "营销增长专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "把活动可用量、临时预占和既有承诺分开记录。",
+        "boundary": "实物由库存中心提供预约和出库事实，营销配额只能控制活动可放量。规则版本切换不改写已兑现数量。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "把活动可用量、临时预占和既有承诺分开记录。"
+        }
+      ]
+    },
+    {
+      "id": "fn.campaign.publish-revision",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "审批通过后发布活动版本",
+      "summary": "发布前锁定经审批的条件和权威资源确认。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing"
+      },
+      "scope": "按可审活动版本组织目标、资格、奖励与各域回执，面向运营提供发布和停止入口。",
+      "owner": "营销增长专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "活动版本、渠道、时区、规则及权益版本、审批回执、预算授权和可用库存结果",
+        "behavior": "试算受众与边界，比较审批指纹，核对该时刻资源；以动作号发布或返回已发布结果",
+        "outcome": "新活动版本、各渠道实际生效时刻和未生效原因。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "发布前锁定经审批的条件和权威资源确认。"
+        }
+      ]
+    },
+    {
+      "id": "scn.campaign.approval-fingerprint",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "审批完成后发现活动配置变化",
+      "summary": "阻止活动沿用已经失效的审批结果。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing"
+      },
+      "scope": "按可审活动版本组织目标、资格、奖励与各域回执，面向运营提供发布和停止入口。",
+      "owner": "营销增长专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "运营审批活动后有人调整预算、库存上限或参与条件",
+        "path": "比较草稿版本及审批指纹→提示有效范围差异→重新审批→到生效时间按发布回执核对",
+        "outcome": "旧版本继续独立可追溯，新草稿保留并展示重新审批原因。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "阻止活动沿用已经失效的审批结果。"
+        }
+      ]
+    },
+    {
+      "id": "fn.campaign.stop-intake",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "暂停新参与并保留存量责任",
+      "summary": "暂停回执说明生效范围、既有参与和待处理权益。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing"
+      },
+      "scope": "按可审活动版本组织目标、资格、奖励与各域回执，面向运营提供发布和停止入口。",
+      "owner": "营销增长专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "活动版本、渠道范围、理由、操作人和生效时间",
+        "behavior": "冻结新参与资格，保留已经授权参与及发放队列；逐渠道确认关闭并追查未完成动作",
+        "outcome": "返回生效渠道、停止时间、在途责任及回滚要重新核验的条件。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "暂停回执说明生效范围、既有参与和待处理权益。"
+        }
+      ]
+    },
+    {
+      "id": "scn.campaign.pause-outstanding",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "活动紧急暂停时仍有权益待发",
+      "summary": "区分停止新流量与完成既有承诺。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing"
+      },
+      "scope": "按可审活动版本组织目标、资格、奖励与各域回执，面向运营提供发布和停止入口。",
+      "owner": "营销增长专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "运营发现活动库存偏差或授权风险",
+        "path": "按渠道停新参与→圈定已成功参与和各自权益意图→复核应发及可撤销项→在授权范围补发或转争议",
+        "outcome": "客户可查询已经确认的参与结果，运营可追查未了事项。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "区分停止新流量与完成既有承诺。"
+        }
+      ]
+    },
+    {
+      "id": "fn.campaign.screen-eligibility",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "核对资格并签发活动机会",
+      "summary": "资格决策带有效期、理由和可去重的机会标识。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing"
+      },
+      "scope": "按可审活动版本组织目标、资格、奖励与各域回执，面向运营提供发布和停止入口。",
+      "owner": "营销增长专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "参与人作用域、活动版本、渠道、商品及分群快照、请求标识",
+        "behavior": "比较活动窗口、允许受众、频控及风险回执；按用户活动版本处理重复；未知决策保留等待核对状态",
+        "outcome": "返回允许、拒绝或待复核，允许时提供作用域和过期条件。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "资格决策带有效期、理由和可去重的机会标识。"
+        }
+      ]
+    },
+    {
+      "id": "scn.campaign.segment-changed",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "受众分群变化时核对活动资格",
+      "summary": "用明确的取样时点判断既有活动机会。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing"
+      },
+      "scope": "按可审活动版本组织目标、资格、奖励与各域回执，面向运营提供发布和停止入口。",
+      "owner": "营销增长专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "同一客户在领取前后进入或离开目标分群",
+        "path": "读取已约定的名单版本及有效期→按策略重新校验或保留已发机会→返回授权说明→留存精确条件",
+        "outcome": "对短时变化保持可解释结果，不重复发放。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "用明确的取样时点判断既有活动机会。"
+        },
+        {
+          "id": "c2",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "Shopify 公布了用于构建客户分群的过滤字段与运算方式。",
+          "evidence": [
+            {
+              "source": "src.shopify.segment-filters",
+              "locator": "Shopify-based customer segment filters",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fn.campaign.reserve-units",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "建立活动配额占用并归还余量",
+      "summary": "用同一意图对配额分配、确认及释放做幂等记录。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing"
+      },
+      "scope": "为活动保留参与名额、赠品或奖品配额，核对库存权威回执。",
+      "owner": "营销增长专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "活动版本、资源单位、参与意图、数量、过期时间及实物地点",
+        "behavior": "原子判断净可用量，保存占用标识；确认销售或发放后转换为已使用；取消及到期按原标识释放",
+        "outcome": "原占用、已确认或已释放回执，状态未知先查原记录。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "用同一意图对配额分配、确认及释放做幂等记录。"
+        }
+      ]
+    },
+    {
+      "id": "scn.campaign.final-unit",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "最后一份活动库存发生并发争用",
+      "summary": "让未获取承诺的参与者知道失败原因，并可根据政策重试。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing"
+      },
+      "scope": "为活动保留参与名额、赠品或奖品配额，核对库存权威回执。",
+      "owner": "营销增长专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "多个消费者同时竞争最后一份活动配额",
+        "path": "比较活动版本与已有占用→只确认一个有效意图→失败请求有明确售罄或待查状态→释放与支付竞态转对账",
+        "outcome": "活动库存净可用量不为负，确认的权益或交易只对应有效占用。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "让未获取承诺的参与者知道失败原因，并可根据政策重试。"
+        }
+      ]
+    },
+    {
+      "id": "fn.benefit.reconcile-intent",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "查询原权益意图并按回执补偿",
+      "summary": "确保发放结果未知时不会重复创造可核销权益。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing"
+      },
+      "scope": "接收已确认的活动或会员权益授权，保存发放、领取、使用、撤销和人工补偿。",
+      "owner": "营销增长专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "活动、参与结果、权益版本、发放意图、提供方、请求指纹和授权原因",
+        "behavior": "按原意图查询，已发保存回执；明确失败且仍获授权时重投；撤销核对已用状态及业务政策",
+        "outcome": "可领、已用、撤销、待补偿或转人工均保留原动作号。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "确保发放结果未知时不会重复创造可核销权益。"
+        }
+      ]
+    },
+    {
+      "id": "scn.benefit.grant-unknown",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "权益发放超时、补发和核销冲突",
+      "summary": "未确认状态先核对，已使用权益的更正按逆向授权处理。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing"
+      },
+      "scope": "接收已确认的活动或会员权益授权，保存发放、领取、使用、撤销和人工补偿。",
+      "owner": "营销增长专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "权益上游已确认参与，但服务未收到权益端的最终回执",
+        "path": "查询发放意图→已发返回原实例→明确失败后有界重投→已核销转撤销许可和人工差异",
+        "outcome": "消费者只看到一份生效权益，核销、撤销与补发可辨。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "未确认状态先核对，已使用权益的更正按逆向授权处理。"
+        }
+      ]
+    },
+    {
+      "id": "fn.campaign.match-receipts",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "核对活动预算、库存及权益差异",
+      "summary": "把预算、库存、参与及履约差异交给对应责任人并保留关闭依据。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing"
+      },
+      "scope": "按可审活动版本组织目标、资格、奖励与各域回执，面向运营提供发布和停止入口。",
+      "owner": "营销增长专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "活动版本、时间窗、时区、参与记录、权威预算/权益/库存回执",
+        "behavior": "按活动版本、参与意图和奖励项聚合，明确实付与占用，给差异队列分派，核实后关闭",
+        "outcome": "超期未确认、重复回执、账实差异和已修复各按责任系统展示。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "把预算、库存、参与及履约差异交给对应责任人并保留关闭依据。"
+        }
+      ]
+    },
+    {
+      "id": "scn.campaign.variance-after-close",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "活动关闭后核对已确认和待补偿项",
+      "summary": "让运营能解释预算占用未释放、权益在途及下游故障。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing"
+      },
+      "scope": "按可审活动版本组织目标、资格、奖励与各域回执，面向运营提供发布和停止入口。",
+      "owner": "营销增长专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "活动到期且发现预算占用与实际发放回执不同",
+        "path": "按支付及权益时间窗核对→保留待确认账龄→责任人回查原对象→记录差异或恢复→形成复盘",
+        "outcome": "已关闭活动仍可查差异，统计不会将未确认回执计作已兑现。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "让运营能解释预算占用未释放、权益在途及下游故障。"
+        }
+      ]
+    },
+    {
+      "id": "rule.campaign.budget-state",
+      "version": 1,
+      "type": "RULE",
+      "title": "预算预占、核销与退回各有独立回执",
+      "summary": "只根据应承担业务支出的权威事件处理预算，允许释放有依据的占用。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing"
+      },
+      "scope": "按可审活动版本组织目标、资格、奖励与各域回执，面向运营提供发布和停止入口。",
+      "owner": "营销增长专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "condition": "活动参与确认、权益核销或订单取消",
+        "decision": "按政策区分预算占用和实际扣费，资金金额、币种、归属与活动次数独立；部分退款回查原分摊",
+        "counterexample": "单凭参与消息扣支出，随后对同一退款多次恢复预算。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "只根据应承担业务支出的权威事件处理预算，允许释放有依据的占用。"
+        }
+      ]
+    },
+    {
+      "id": "rule.campaign.opportunity-id",
+      "version": 1,
+      "type": "RULE",
+      "title": "同一次参与的机会与发放意图仅确认一次",
+      "summary": "合法重试回读已有决定，范围变化必须按新业务意图处理。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing"
+      },
+      "scope": "按可审活动版本组织目标、资格、奖励与各域回执，面向运营提供发布和停止入口。",
+      "owner": "营销增长专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "condition": "同活动版本、用户和机会号收到重复或不同参数请求",
+        "decision": "相同作用域比较指纹，已存在决定回读，冲突提示重选；同一获得结果绑定一个发放意图",
+        "counterexample": "前端请求超时就生成新机会并重新计算中奖或奖励。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "合法重试回读已有决定，范围变化必须按新业务意图处理。"
+        }
+      ]
+    },
+    {
+      "id": "model.campaign.ledger",
+      "version": 1,
+      "type": "DOMAIN_MODEL",
+      "title": "活动、参与与权益回执模型",
+      "summary": "活动版本、参与意图、预算授权及权益回执能按原请求重建。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing"
+      },
+      "scope": "按可审活动版本组织目标、资格、奖励与各域回执，面向运营提供发布和停止入口。",
+      "owner": "营销增长专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "entities": "CampaignRevision、EligibilityDecision、Participation、QuotaReservation、BudgetReceipt、BenefitGrant、Redemption、VarianceTicket",
+        "identity": "活动版本和参与意图需要租户及规则版本；每个奖励项有确定作用域的原发放意图",
+        "invariants": "各系统核对原对象与版本；活动关闭不能覆盖历史参与事实；已核销与撤销均可追溯。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "活动版本、参与意图、预算授权及权益回执能按原请求重建。"
+        }
+      ]
+    },
+    {
+      "id": "access.campaign.role-gates",
+      "version": 1,
+      "type": "ACCESS_PATTERN",
+      "title": "活动审批与权益补偿职责分离",
+      "summary": "活动配置、预算授权和特殊补发按责任权限办理并留下原因。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing"
+      },
+      "scope": "按可审活动版本组织目标、资格、奖励与各域回执，面向运营提供发布和停止入口。",
+      "owner": "营销增长专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "subjects": "活动运营、审批人、预算管理员、客服及权益经办",
+        "policy": "按租户、品牌、活动和渠道授权；审批通过的版本不可直接更改；查询可脱敏，人工补发须拥有独立权限",
+        "denials": "活动暂停不自动授予取消或退款权限，跨租户不能通过活动号查询。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "活动配置、预算授权和特殊补发按责任权限办理并留下原因。"
+        }
+      ]
+    },
+    {
+      "id": "metric.campaign.confirmed-redemption-rate",
+      "version": 1,
+      "type": "METRIC",
+      "title": "活动权益确认核销率",
+      "summary": "以已发可核销权益形成可比较分母，并按有效窗处理仍在途部分。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing"
+      },
+      "scope": "按可审活动版本组织目标、资格、奖励与各域回执，面向运营提供发布和停止入口。",
+      "owner": "营销增长专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "population": "按活动版本和发放日选已确认可核销的权益实例",
+        "calculation": "进入同一个观测截止点后，净确认已核销数除以符合窗口的已确认可核销权益数；零分母显示无样本",
+        "exclusions": "共用活动凭证重复事件去重，撤销、无须核销及未到观察截止的实例另列。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "以已发可核销权益形成可比较分母，并按有效窗处理仍在途部分。"
+        }
+      ]
+    },
+    {
+      "id": "check.campaign.partial-outcomes",
+      "version": 1,
+      "type": "CHECK",
+      "title": "活动配额、权益补发及停止竞态验收",
+      "summary": "按同一行动重放失败并检验预算与配额守恒。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing"
+      },
+      "scope": "按可审活动版本组织目标、资格、奖励与各域回执，面向运营提供发布和停止入口。",
+      "owner": "营销增长专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "setup": "同活动已发布只剩 1 个配额，两个用户并发参与，权益端先成功但回执丢失",
+        "action": "启动并发参与，在成功方权益未确认时暂停渠道，然后复查、重复补发和回放库存释放",
+        "assertions": "最多一名有效参与；暂停以后拒绝新参与；已承诺者回读原权益；净可用、已占、已用与撤销逐项可对账。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按同一行动重放失败并检验预算与配额守恒。"
+        }
+      ]
+    },
+    {
+      "id": "flow.marketing.campaign-lifecycle",
+      "version": 1,
+      "type": "FLOW",
+      "title": "营销活动全链路：资格、预算、参与与权益履约",
+      "summary": "沿现有活动、商品、用户、交易和权益系统核对生效、支出、发放与补偿。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing"
+      },
+      "scope": "按可审活动版本组织目标、资格、奖励与各域回执，面向运营提供发布和停止入口。",
+      "owner": "营销增长专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "活动运营发起草案和预算批准，终点是活动关闭及差异逐项处理",
+        "steps": "活动中心版本审批→商品/库存核对可售与配额→预算给授权→用户与风控出资格快照→参与生成唯一意图→订单或抽奖结果确认→权益发放、领取和核销→预算与库存对账并复盘",
+        "branches": "预算拒绝、库存争抢或风控挂起都可停止新增；确认回执超时查原意图；回补按原占用与现金分摊；活动暂停保留已发权益并独立追踪在途。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "沿现有活动、商品、用户、交易和权益系统核对生效、支出、发放与补偿。"
+        }
+      ]
+    },
+    {
+      "id": "cap.marketing.red-packet",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "红包发放与领取",
+      "summary": "按活动批次主持可领取红包的分配、确认、领取和过期回收。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "role": [
+          "role.operator",
+          "role.consumer"
+        ]
+      },
+      "scope": "适用促销红包。现金性、折扣性与平台余额分别核验。",
+      "owner": "营销增长专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "按活动批次主持可领取红包的分配、确认、领取和过期回收。",
+        "boundary": "负责红包领取意图及分配，资金账和实际支付由授权通道负责。典型场景由活动运营和符合条件的用户触发，经过配置额面类型与预算、验证领取资格、发放并确认、过期核对未领余量。现金类监管范围与提现边界待领域核验"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按活动批次主持可领取红包的分配、确认、领取和过期回收。"
+        }
+      ]
+    },
+    {
+      "id": "cap.marketing.flash-sale",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "秒杀资格与限量交易",
+      "summary": "控制开放窗口、用户限领与配额申请，为成交提供可兑现的活动承诺。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "role": [
+          "role.operator",
+          "role.consumer"
+        ],
+        "mode": [
+          "mode.b2c"
+        ]
+      },
+      "scope": "适用限时且配额明确的电商活动。",
+      "owner": "营销增长专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "控制开放窗口、用户限领与配额申请，为成交提供可兑现的活动承诺。",
+        "boundary": "涉嫌超领仅提交风控复核；不处理支付单或实物库存扣减。典型场景由促销运营和同时到达的消费者触发，经过配置时段与适用 SKU、验资格、争用配额、成交确认或过期释放。预售、候补及无现货策略待验证"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "控制开放窗口、用户限领与配额申请，为成交提供可兑现的活动承诺。"
+        }
+      ],
+      "applicability": {
+        "mode": [
+          "mode.b2c"
+        ]
+      }
+    },
+    {
+      "id": "cap.marketing.group-buy",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "拼团参与与成团确认",
+      "summary": "按团记录成员、达标时间与归还义务，让未成团交易可核对。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "role": [
+          "role.operator",
+          "role.consumer"
+        ],
+        "mode": [
+          "mode.b2c"
+        ]
+      },
+      "scope": "适用以团状态决定成交权益或履约的模式。",
+      "owner": "营销增长专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "按团记录成员、达标时间与归还义务，让未成团交易可核对。",
+        "boundary": "支付授权或退款状态由支付域维护，配送不从团成员数直接推导。典型场景由消费者发起团并邀请其他参与者触发，经过创建团、受理成员、比较有效人数及截止时间、成团确认或进入退款。跨渠道重复参与和团长退出规则待核验"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按团记录成员、达标时间与归还义务，让未成团交易可核对。"
+        }
+      ],
+      "applicability": {
+        "mode": [
+          "mode.b2c"
+        ]
+      }
+    },
+    {
+      "id": "cap.marketing.new-users",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "新人专区资格与首购权益",
+      "summary": "统一活动入口展示新用户资格、首购权益和当前使用状态。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "role": [
+          "role.operator",
+          "role.consumer"
+        ]
+      },
+      "scope": "适用身份可核对的拉新与首次成交活动。",
+      "owner": "营销增长专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "统一活动入口展示新用户资格、首购权益和当前使用状态。",
+        "boundary": "新客定义来自可复核的身份及事件口径，基础账号身份不由活动改写。典型场景由增长运营和首次符合条件的用户触发，经过确认新客规则、读取首购事实、展示可用权益、下单复核资格。账户合并、跨渠道首次购买和异常回补待核验"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "统一活动入口展示新用户资格、首购权益和当前使用状态。"
+        }
+      ]
+    },
+    {
+      "id": "cap.marketing.checkin",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "签到资格、次数与连续奖励",
+      "summary": "保留每个有效业务日的签到回执，达到条件时生成奖励意图。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "role": [
+          "role.operator",
+          "role.consumer"
+        ]
+      },
+      "scope": "适用以日历或业务日统计的留存活动。",
+      "owner": "营销增长专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "保留每个有效业务日的签到回执，达到条件时生成奖励意图。",
+        "boundary": "签到记录只证明合格行为；连续天数、迟到补签及奖励不共享一个状态。典型场景由活动运营配置周期后用户签到触发，经过确定营业时区、登记当日有效签到、再算连续周期、结算奖励。补签收费、跨时区、重置和多端并发待验证"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "保留每个有效业务日的签到回执，达到条件时生成奖励意图。"
+        }
+      ]
+    },
+    {
+      "id": "cap.marketing.task",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "成长任务达标与奖励领取",
+      "summary": "以事件证明任务进度，支持待确认、已达标与已领取。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "role": [
+          "role.operator",
+          "role.consumer"
+        ]
+      },
+      "scope": "适用上传可核实行为的交易、内容或会员系统。",
+      "owner": "营销增长专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "以事件证明任务进度，支持待确认、已达标与已领取。",
+        "boundary": "任务计算按权威事件核验；权益中心确认实际到账，会员成长账独立。典型场景由增长运营设置任务后用户完成行为触发，经过领取任务、记录有效行为、进度达标、发放并回查。跨用户代理行为和任务资格回退待验证"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "以事件证明任务进度，支持待确认、已达标与已领取。"
+        }
+      ]
+    },
+    {
+      "id": "cap.marketing.invite",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "邀请关系与裂变奖励核对",
+      "summary": "把邀请关系、被邀请方激活条件和奖励事务关联起来。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "role": [
+          "role.operator",
+          "role.consumer"
+        ]
+      },
+      "scope": "适用用户许可与归因窗口明确的推荐活动。",
+      "owner": "营销增长专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "把邀请关系、被邀请方激活条件和奖励事务关联起来。",
+        "boundary": "追踪凭证只归因，真实身份和受限资格由账户及风控确认。典型场景由运营、邀请人与受邀用户触发，经过生成邀请凭证、授权触达、绑定合格激活、去重与风险复核、兑现。跨渠道冲突、奖励税务和退出时撤回条件需另核验"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "把邀请关系、被邀请方激活条件和奖励事务关联起来。"
+        }
+      ]
+    },
+    {
+      "id": "cap.marketing.placement",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "活动资源位投放与撤换",
+      "summary": "按渠道、可见范围和时段编排活动露出并保留实际生效记录。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "role": [
+          "role.operator",
+          "role.reviewer"
+        ]
+      },
+      "scope": "适用 App 首页、搜索页或门店端的定时曝光位。",
+      "owner": "营销增长专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "按渠道、可见范围和时段编排活动露出并保留实际生效记录。",
+        "boundary": "资源位管理展示，不授予活动参与，点击归因由分析系统解释。典型场景由渠道运营与活动运营触发，经过选素材和活动版本、试算时段冲突、审核露出、核对实际投放、下线。跨活动冲突优先级和紧急撤位 SLA 待制定"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按渠道、可见范围和时段编排活动露出并保留实际生效记录。"
+        }
+      ]
+    },
+    {
+      "id": "cap.marketing.risk",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "活动风控审查与人工复核",
+      "summary": "按可披露的规则解释风险拒绝、待复核与已授权的决定。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.risk",
+        "role": [
+          "role.operator",
+          "role.reviewer"
+        ]
+      },
+      "scope": "适用参与资格、异常领取、补发及投诉处置。",
+      "owner": "营销增长专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "按可披露的规则解释风险拒绝、待复核与已授权的决定。",
+        "boundary": "风险中心不修改客户的权益实例；人工恢复须有授权及审计。典型场景由营销运营、风险审核和客服触发，经过识别可疑信号、冻结新的参与意图、人工复核、决定放行或限制、追踪。申诉时限、误伤指标及敏感字段需领域核验"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按可披露的规则解释风险拒绝、待复核与已授权的决定。"
+        }
+      ]
+    },
+    {
+      "id": "cap.marketing.analysis",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "营销分析与活动实验复盘",
+      "summary": "对齐同版本活动的事件口径、成本及有效结果，支持经营复盘。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.experiment",
+        "role": [
+          "role.operator"
+        ]
+      },
+      "scope": "适用有曝光、参与、成交和成本的营销渠道。",
+      "owner": "营销增长专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "对齐同版本活动的事件口径、成本及有效结果，支持经营复盘。",
+        "boundary": "观察性的转化归因与实验测得的增量分开报告。典型场景由经营分析员和预算负责人触发，经过冻结事件定义与观察窗、核对有效事件及成本、分组分析、列出偏差。跨渠道归因、实验样本与预算跨期政策待研究"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "对齐同版本活动的事件口径、成本及有效结果，支持经营复盘。"
+        }
+      ]
+    },
+    {
+      "id": "case.campaign.buy-x-get-y",
+      "version": 1,
+      "type": "CASE",
+      "title": "Shopify 买赠的选择与购买口径",
+      "summary": "Shopify 的 Buy X get Y 由买方将适用商品加入购物车，再应用折扣。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing"
+      },
+      "scope": "适用于所在专题的业务设计。具体权限、政策与对外约定依实际组织核验。",
+      "owner": "营销增长专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "context": "Shopify 商家配置指定购买品、受赠品及最低购买要求",
+        "observation": "公开帮助列明赠品不会由该功能自动加入购物车，商品和折扣适用范围依配置确定",
+        "limits": "此规则描述 Shopify 产品，平台自研的自动选赠和缺赠补偿需独立定义。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "Shopify 的 Buy X get Y 由买方将适用商品加入购物车，再应用折扣。",
+          "evidence": [
+            {
+              "source": "src.shopify.buy-x-get-y",
+              "locator": "Buy X get Y discounts",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ux.campaign.release-workbench",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "活动发布、资格与预算预检页",
+      "summary": "运营验证活动配置及预算授权后提交审批。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing"
+      },
+      "scope": "按可审活动版本组织目标、资格、奖励与各域回执，面向运营提供发布和停止入口。",
+      "owner": "营销增长专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "task": "运营验证活动配置及预算授权后提交审批。",
+        "navigation": "营销活动 / 发布管理 / 活动预检",
+        "layout": "活动版本与时段、渠道、资格试算、预算与库存、审批回执",
+        "elements": "按活动号检索；展示时区、预算币种、占用阈值、资格规则版本、目标渠道及有效条件。",
+        "actions": "检查差异、预览资格、试算配额、提交审批、按权限发布或回看失败渠道。",
+        "states": "预算不足、审批指纹变化、资源不确定分别提示；保留草稿及已生效渠道的独立回执。",
+        "permissions": "运营可保存草稿，预算及发布审批分别检查管理范围与身份。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "运营验证活动配置及预算授权后提交审批。"
+        }
+      ]
+    },
+    {
+      "id": "ux.campaign.variance-console",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "活动预算与权益差异工作台",
+      "summary": "运营定位发放在途、预算未释放和订单退款导致的差异。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing"
+      },
+      "scope": "按可审活动版本组织目标、资格、奖励与各域回执，面向运营提供发布和停止入口。",
+      "owner": "营销增长专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "task": "运营定位发放在途、预算未释放和订单退款导致的差异。",
+        "navigation": "营销活动 / 经营核对 / 差异处理",
+        "layout": "差异账龄、原因分组、各系统原回执及人工确认历史",
+        "elements": "显示活动版本、差异原因、责任单位、回执状态、账龄、实际支出与占用；按差异类型筛选。",
+        "actions": "回查原回执、指派、提交已确认的补偿、导出处置依据。",
+        "states": "未知结果不显示为已失败；已生效的重复操作只回读原结果；跨范围回执脱敏。",
+        "permissions": "运营可核对授权活动，权益补偿和资金处理分别受各域权限控制。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "运营定位发放在途、预算未释放和订单退款导致的差异。"
+        }
+      ]
+    },
+    {
+      "id": "ux.benefit.consumer-receipt",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "消费者活动权益领取与回执页",
+      "summary": "参与者核对是否获得权益，并在有效期内领取。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing"
+      },
+      "scope": "接收已确认的活动或会员权益授权，保存发放、领取、使用、撤销和人工补偿。",
+      "owner": "营销增长专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "task": "参与者核对是否获得权益，并在有效期内领取。",
+        "navigation": "个人中心 / 我的权益 / 活动回执",
+        "layout": "参与结果、有效权益、领取规则、申诉或回查入口",
+        "elements": "显示参与编号、权益用途、截止时点、领取/核销状态和待处理原因。",
+        "actions": "领取、查看使用规则或查询原权益回执；待确认时保留回查入口。",
+        "states": "超时展示待确认并限制重复领取，过期保留使用记录；联系方式按权限保护。",
+        "permissions": "本人及明确授权的客服可以查询；客服无法替用户重新消费本次机会。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "参与者核对是否获得权益，并在有效期内领取。"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.cap.campaign.orchestration.contains.cap.campaign.release-control",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.campaign.orchestration@1",
+      "target": "cap.campaign.release-control@1",
+      "reason": "该能力是系统主责下可独立核验的操作边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.campaign.orchestration.contains.cap.campaign.qualification",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.campaign.orchestration@1",
+      "target": "cap.campaign.qualification@1",
+      "reason": "该能力是系统主责下可独立核验的操作边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.campaign.orchestration.contains.cap.campaign.monitoring",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.campaign.orchestration@1",
+      "target": "cap.campaign.monitoring@1",
+      "reason": "该能力是系统主责下可独立核验的操作边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.campaign.release-control.has-scenario.scn.campaign.approval-fingerprint",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.campaign.release-control@1",
+      "target": "scn.campaign.approval-fingerprint@1",
+      "reason": "该场景是能力范围内的代表性触发。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.campaign.approval-fingerprint.realized-by.fn.campaign.publish-revision",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.campaign.approval-fingerprint@1",
+      "target": "fn.campaign.publish-revision@1",
+      "reason": "功能回执支撑场景处理与后续恢复。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.campaign.release-control.has-scenario.scn.campaign.pause-outstanding",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.campaign.release-control@1",
+      "target": "scn.campaign.pause-outstanding@1",
+      "reason": "该场景是能力范围内的代表性触发。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.campaign.pause-outstanding.realized-by.fn.campaign.stop-intake",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.campaign.pause-outstanding@1",
+      "target": "fn.campaign.stop-intake@1",
+      "reason": "功能回执支撑场景处理与后续恢复。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.campaign.qualification.has-scenario.scn.campaign.segment-changed",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.campaign.qualification@1",
+      "target": "scn.campaign.segment-changed@1",
+      "reason": "该场景是能力范围内的代表性触发。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.campaign.segment-changed.realized-by.fn.campaign.screen-eligibility",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.campaign.segment-changed@1",
+      "target": "fn.campaign.screen-eligibility@1",
+      "reason": "功能回执支撑场景处理与后续恢复。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.campaign.resource-quota.has-scenario.scn.campaign.final-unit",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.campaign.resource-quota@1",
+      "target": "scn.campaign.final-unit@1",
+      "reason": "该场景是能力范围内的代表性触发。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.campaign.final-unit.realized-by.fn.campaign.reserve-units",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.campaign.final-unit@1",
+      "target": "fn.campaign.reserve-units@1",
+      "reason": "功能回执支撑场景处理与后续恢复。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.fn.campaign.reserve-units.requires.fn.inventory.reserve-release",
+      "version": 1,
+      "type": "REQUIRES",
+      "source": "fn.campaign.reserve-units@1",
+      "target": "fn.inventory.reserve-release@1",
+      "reason": "仅对实物资源依赖独立库存回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "strength": "SOFT"
+    },
+    {
+      "id": "rel.cap.benefit.delivery-ledger.has-scenario.scn.benefit.grant-unknown",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.benefit.delivery-ledger@1",
+      "target": "scn.benefit.grant-unknown@1",
+      "reason": "该场景是能力范围内的代表性触发。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.benefit.grant-unknown.realized-by.fn.benefit.reconcile-intent",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.benefit.grant-unknown@1",
+      "target": "fn.benefit.reconcile-intent@1",
+      "reason": "功能回执支撑场景处理与后续恢复。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.campaign.monitoring.has-scenario.scn.campaign.variance-after-close",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.campaign.monitoring@1",
+      "target": "scn.campaign.variance-after-close@1",
+      "reason": "该场景是能力范围内的代表性触发。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.campaign.variance-after-close.realized-by.fn.campaign.match-receipts",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.campaign.variance-after-close@1",
+      "target": "fn.campaign.match-receipts@1",
+      "reason": "功能回执支撑场景处理与后续恢复。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.campaign.budget-state.governs.fn.campaign.match-receipts",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.campaign.budget-state@1",
+      "target": "fn.campaign.match-receipts@1",
+      "reason": "对账使用预算独立事实。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.campaign.opportunity-id.governs.fn.campaign.screen-eligibility",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.campaign.opportunity-id@1",
+      "target": "fn.campaign.screen-eligibility@1",
+      "reason": "避免重复消耗活动机会。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.campaign.partial-outcomes.references.scn.campaign.final-unit",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "check.campaign.partial-outcomes@1",
+      "target": "scn.campaign.final-unit@1",
+      "reason": "覆盖配额并发。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.campaign.partial-outcomes.references.scn.campaign.pause-outstanding",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "check.campaign.partial-outcomes@1",
+      "target": "scn.campaign.pause-outstanding@1",
+      "reason": "保持暂停后的已有责任。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.campaign.partial-outcomes.references.scn.benefit.grant-unknown",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "check.campaign.partial-outcomes@1",
+      "target": "scn.benefit.grant-unknown@1",
+      "reason": "覆盖发放超时。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.marketing.campaign-lifecycle.references.fn.campaign.publish-revision",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.marketing.campaign-lifecycle@1",
+      "target": "fn.campaign.publish-revision@1",
+      "reason": "发布版本与批准是入口。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.marketing.campaign-lifecycle.references.cap.product.channel-publication",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.marketing.campaign-lifecycle@1",
+      "target": "cap.product.channel-publication@1",
+      "reason": "商品拥有渠道可售事实。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.marketing.campaign-lifecycle.references.fn.campaign.screen-eligibility",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.marketing.campaign-lifecycle@1",
+      "target": "fn.campaign.screen-eligibility@1",
+      "reason": "资格快照应有处置理由。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.marketing.campaign-lifecycle.references.fn.campaign.reserve-units",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.marketing.campaign-lifecycle@1",
+      "target": "fn.campaign.reserve-units@1",
+      "reason": "配额占用与实物库存边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.marketing.campaign-lifecycle.references.fn.order.create-confirmed",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.marketing.campaign-lifecycle@1",
+      "target": "fn.order.create-confirmed@1",
+      "reason": "成交和快照由订单确认。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.marketing.campaign-lifecycle.references.cap.draw.fulfil",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.marketing.campaign-lifecycle@1",
+      "target": "cap.draw.fulfil@2",
+      "reason": "抽奖参与与权益路径复用。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.marketing.campaign-lifecycle.references.fn.coupon.apply",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.marketing.campaign-lifecycle@1",
+      "target": "fn.coupon.apply@1",
+      "reason": "试算与优惠使用有独立事实。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.marketing.campaign-lifecycle.references.fn.benefit.reconcile-intent",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.marketing.campaign-lifecycle@1",
+      "target": "fn.benefit.reconcile-intent@1",
+      "reason": "发放未知可查原结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.marketing.campaign-lifecycle.references.fn.campaign.match-receipts",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.marketing.campaign-lifecycle@1",
+      "target": "fn.campaign.match-receipts@1",
+      "reason": "结束时各方用明细对账。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.marketing.campaign-lifecycle.references.rule.campaign.budget-state",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.marketing.campaign-lifecycle@1",
+      "target": "rule.campaign.budget-state@1",
+      "reason": "预算扣减有权威条件。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.marketing.campaign-lifecycle.references.cap.account.identity",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.marketing.campaign-lifecycle@1",
+      "target": "cap.account.identity@1",
+      "reason": "用户状态与触达许可依用户体系确认。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.marketing.red-packet.references.cap.benefit.delivery-ledger",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.marketing.red-packet@1",
+      "target": "cap.benefit.delivery-ledger@1",
+      "reason": "红包使用统一的权益回执，金额与预算另核对。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.marketing.flash-sale.references.fn.campaign.reserve-units",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.marketing.flash-sale@1",
+      "target": "fn.campaign.reserve-units@1",
+      "reason": "余量分配复用活动库存回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.marketing.group-buy.references.fn.payment.query-attempt",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.marketing.group-buy@1",
+      "target": "fn.payment.query-attempt@1",
+      "reason": "按支付权威确认有效团员及超时资金。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.marketing.new-users.references.cap.account.identity",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.marketing.new-users@1",
+      "target": "cap.account.identity@1",
+      "reason": "账户身份归并影响新客资格，但需要冻结参与证据。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.marketing.checkin.references.rule.campaign.opportunity-id",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.marketing.checkin@1",
+      "target": "rule.campaign.opportunity-id@1",
+      "reason": "同一用户和业务日需稳定幂等作用域。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.marketing.task.references.cap.benefit.delivery-ledger",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.marketing.task@1",
+      "target": "cap.benefit.delivery-ledger@1",
+      "reason": "任务仅提交一次奖励意图并查询其回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.marketing.invite.references.fn.campaign.screen-eligibility",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.marketing.invite@1",
+      "target": "fn.campaign.screen-eligibility@1",
+      "reason": "邀请资格不能代替后续实际达标。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.marketing.placement.references.fn.campaign.stop-intake",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.marketing.placement@1",
+      "target": "fn.campaign.stop-intake@1",
+      "reason": "资源位下线与活动暂停各有权威回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.marketing.risk.references.fn.campaign.screen-eligibility",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.marketing.risk@1",
+      "target": "fn.campaign.screen-eligibility@1",
+      "reason": "活动资格消费风险决定及有效期。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.marketing.analysis.references.metric.campaign.confirmed-redemption-rate",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.marketing.analysis@1",
+      "target": "metric.campaign.confirmed-redemption-rate@1",
+      "reason": "核销率只是局部结果，应与参与及成本共同复盘。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.case.campaign.buy-x-get-y.references.cap.coupon.application",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "case.campaign.buy-x-get-y@1",
+      "target": "cap.coupon.application@1",
+      "reason": "复用结算前试算与折扣资格。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.case.campaign.buy-x-get-y.references.fn.campaign.reserve-units",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "case.campaign.buy-x-get-y@1",
+      "target": "fn.campaign.reserve-units@1",
+      "reason": "实物赠品需要有独立配额和库存约束。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.campaign.release-workbench.references.fn.campaign.publish-revision",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "ux.campaign.release-workbench@1",
+      "target": "fn.campaign.publish-revision@1",
+      "reason": "页面调取对应操作、业务约束或权威回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.campaign.release-workbench.references.fn.campaign.screen-eligibility",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "ux.campaign.release-workbench@1",
+      "target": "fn.campaign.screen-eligibility@1",
+      "reason": "页面调取对应操作、业务约束或权威回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.campaign.release-workbench.references.rule.campaign.budget-state",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "ux.campaign.release-workbench@1",
+      "target": "rule.campaign.budget-state@1",
+      "reason": "页面调取对应操作、业务约束或权威回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.campaign.variance-console.references.fn.campaign.match-receipts",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "ux.campaign.variance-console@1",
+      "target": "fn.campaign.match-receipts@1",
+      "reason": "页面调取对应操作、业务约束或权威回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.campaign.variance-console.references.fn.benefit.reconcile-intent",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "ux.campaign.variance-console@1",
+      "target": "fn.benefit.reconcile-intent@1",
+      "reason": "页面调取对应操作、业务约束或权威回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.campaign.variance-console.references.access.campaign.role-gates",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "ux.campaign.variance-console@1",
+      "target": "access.campaign.role-gates@1",
+      "reason": "页面调取对应操作、业务约束或权威回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.benefit.consumer-receipt.references.fn.benefit.reconcile-intent",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "ux.benefit.consumer-receipt@1",
+      "target": "fn.benefit.reconcile-intent@1",
+      "reason": "页面调取对应操作、业务约束或权威回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.benefit.consumer-receipt.references.scn.benefit.grant-unknown",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "ux.benefit.consumer-receipt@1",
+      "target": "scn.benefit.grant-unknown@1",
+      "reason": "页面调取对应操作、业务约束或权威回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.benefit.consumer-receipt.references.cap.campaign.qualification",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "ux.benefit.consumer-receipt@1",
+      "target": "cap.campaign.qualification@1",
+      "reason": "页面调取对应操作、业务约束或权威回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    }
+  ]
+}

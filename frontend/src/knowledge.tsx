@@ -621,8 +621,18 @@ function DesignPreview({
 }) {
   const [selectedState, setState] = useState(0);
   const [feedback, setFeedback] = useState("");
+  const {
+    regions = [],
+    fields = [],
+    filters = [],
+    actions = [],
+    form = [],
+    metrics = [],
+    states = [],
+    rules = [],
+  } = sample;
   const field = (code: string) =>
-    sample.fields.find((f) => f.key === code)?.label || code;
+    fields.find((f) => f.key === code)?.label || code;
   const name = (value: string) => VALUE[value] || value;
   return (
     <section id="preview" className="article-section ux-preview">
@@ -641,7 +651,7 @@ function DesignPreview({
           </span>
         </div>
         <div className="preview-regions">
-          {sample.regions.map((r) => (
+          {regions.map((r) => (
             <div key={r.key}>
               <strong>{r.label}</strong>
               <small>{r.purpose}</small>
@@ -649,7 +659,7 @@ function DesignPreview({
           ))}
         </div>
         <div className="preview-filters">
-          {sample.filters.map((f) => (
+          {filters.map((f) => (
             <label key={f.key}>
               {f.label}
               <div>
@@ -663,9 +673,9 @@ function DesignPreview({
           ))}
         </div>
         <div className="preview-results">
-          <strong>{sample.form.length ? "表单操作" : "查询结果"}</strong>
+          <strong>{form.length ? "表单操作" : "查询结果"}</strong>
           <div>
-            {sample.actions
+            {actions
               .filter((a) => a.position !== "ROW")
               .map((a) => (
                 <button
@@ -691,7 +701,7 @@ function DesignPreview({
           <table>
             <thead>
               <tr>
-                {sample.fields.map((f) => (
+                {fields.map((f) => (
                   <th key={f.key}>{f.label}</th>
                 ))}
                 <th>操作</th>
@@ -699,8 +709,8 @@ function DesignPreview({
             </thead>
             <tbody>
               <tr>
-                <td colSpan={sample.fields.length + 1}>
-                  {sample.states[selectedState]?.message || "无预览数据"}
+                <td colSpan={fields.length + 1}>
+                  {states[selectedState]?.message || "无预览数据"}
                 </td>
               </tr>
             </tbody>
@@ -736,7 +746,7 @@ function DesignPreview({
                     </tr>
                   </thead>
                   <tbody>
-                    {sample.fields.map((f) => (
+                    {fields.map((f) => (
                       <tr key={f.key}>
                         <td>{f.label}</td>
                         <td>{name(f.fieldType)}</td>
@@ -762,7 +772,7 @@ function DesignPreview({
                     </tr>
                   </thead>
                   <tbody>
-                    {sample.filters.map((f) => (
+                    {filters.map((f) => (
                       <tr key={f.key}>
                         <td>{f.label}</td>
                         <td>{name(f.componentType)}</td>
@@ -789,7 +799,7 @@ function DesignPreview({
                       </tr>
                     </thead>
                     <tbody>
-                      {sample.actions.map((a) => (
+                      {actions.map((a) => (
                         <tr key={a.key}>
                           <td>{a.label}</td>
                           <td>{name(a.position)}</td>
@@ -806,7 +816,7 @@ function DesignPreview({
                     {sample.bulk.confirmScope && " · 提交前确认范围"}
                   </p>
                 )}
-                {sample.rules.map((r) => (
+                {rules.map((r) => (
                   <p key={r.ref}>{r.note}</p>
                 ))}
               </>
@@ -818,7 +828,7 @@ function DesignPreview({
             children: (
               <>
                 <div className="preview-state-buttons">
-                  {sample.states.map((s, i) => (
+                  {states.map((s, i) => (
                     <button
                       key={s.key}
                       className={
@@ -831,8 +841,8 @@ function DesignPreview({
                   ))}
                 </div>
                 <p>
-                  {sample.states[selectedState]?.message} ·{" "}
-                  {sample.states[selectedState]?.recovery}
+                  {states[selectedState]?.message} ·{" "}
+                  {states[selectedState]?.recovery}
                 </p>
               </>
             ),
@@ -842,10 +852,8 @@ function DesignPreview({
             label: "图表与表单",
             children: (
               <>
-                {sample.form.length || sample.metrics.length ? (
-                  <StructuredValue
-                    value={[...sample.form, ...sample.metrics]}
-                  />
+                {form.length || metrics.length ? (
+                  <StructuredValue value={[...form, ...metrics]} />
                 ) : (
                   <p className="muted">该样例的指标、图表与表单待补充。</p>
                 )}

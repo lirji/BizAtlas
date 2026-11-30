@@ -181,22 +181,22 @@ export interface Edge {
   declaredLevel: string;
 }
 export interface DesignExample {
-  regions: { key: string; label: string; purpose?: string }[];
-  fields: {
+  regions?: { key: string; label: string; purpose?: string }[];
+  fields?: {
     key: string;
     label: string;
     fieldType: string;
     sortable?: boolean;
     format?: string;
   }[];
-  filters: {
+  filters?: {
     key: string;
     label: string;
     componentType: string;
     matchType: string;
     bindsTo: string;
   }[];
-  actions: {
+  actions?: {
     key: string;
     label: string;
     position: string;
@@ -208,22 +208,22 @@ export interface DesignExample {
   bulk?: { selection: string; failureMode: string; confirmScope: boolean };
   pagination?: { mode: string; pageSize?: number };
   sort?: { field: string; order: string; tieBreaker?: boolean }[];
-  form: {
+  form?: {
     key: string;
     label: string;
     fieldType: string;
     required?: boolean;
     constraints?: string[];
   }[];
-  metrics: {
+  metrics?: {
     key: string;
     label: string;
     metricRef: string;
     chart?: "VALUE" | "TREND" | "BAR" | "TABLE";
   }[];
-  states: { key: string; label: string; message: string; recovery?: string }[];
-  rules: { ref: string; note?: string }[];
-  references: (string | Ref)[];
+  states?: { key: string; label: string; message: string; recovery?: string }[];
+  rules?: { ref: string; note?: string }[];
+  references?: (string | Ref)[];
 }
 export interface Detail {
   summary: Summary;

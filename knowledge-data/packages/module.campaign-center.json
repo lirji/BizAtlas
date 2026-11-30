@@ -1,0 +1,242 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-5",
+  "id": "pkg.module.campaign-center",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "营销活动中心设计研究包",
+  "scope": "按可审活动版本组织目标、资格、奖励与各域回执，面向运营提供发布和停止入口。",
+  "use": "RESEARCH",
+  "owner": "业务专题编辑",
+  "reviewTrigger": "业务边界、服务政策、对账证据或授权变化时复查",
+  "members": [
+    {
+      "ref": "cap.campaign.orchestration@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.campaign.release-control@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.campaign.qualification@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.campaign.monitoring@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "fn.campaign.publish-revision@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "scn.campaign.approval-fingerprint@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "fn.campaign.stop-intake@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "scn.campaign.pause-outstanding@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "fn.campaign.screen-eligibility@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "scn.campaign.segment-changed@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "fn.campaign.match-receipts@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "scn.campaign.variance-after-close@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "rule.campaign.budget-state@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "rule.campaign.opportunity-id@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "model.campaign.ledger@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "access.campaign.role-gates@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "metric.campaign.confirmed-redemption-rate@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "check.campaign.partial-outcomes@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "flow.marketing.campaign-lifecycle@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "ux.campaign.release-workbench@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "ux.campaign.variance-console@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.coupon.lifecycle@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.draw.campaign@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.benefit.delivery-ledger@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.campaign.resource-quota@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "fn.campaign.reserve-units@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "fn.benefit.reconcile-intent@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "ux.benefit.consumer-receipt@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.product.channel-publication@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "fn.order.create-confirmed@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.draw.fulfil@2",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "fn.coupon.apply@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.account.identity@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "scn.benefit.grant-unknown@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "scn.campaign.final-unit@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "flow.commerce.reverse-after-sale@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    }
+  ],
+  "relations": [
+    "rel.cap.draw.campaign.contains.cap.draw.fulfil@1",
+    "rel.cap.campaign.orchestration.contains.cap.campaign.release-control@1",
+    "rel.cap.campaign.orchestration.contains.cap.campaign.qualification@1",
+    "rel.cap.campaign.orchestration.contains.cap.campaign.monitoring@1",
+    "rel.cap.campaign.release-control.has-scenario.scn.campaign.approval-fingerprint@1",
+    "rel.scn.campaign.approval-fingerprint.realized-by.fn.campaign.publish-revision@1",
+    "rel.cap.campaign.release-control.has-scenario.scn.campaign.pause-outstanding@1",
+    "rel.scn.campaign.pause-outstanding.realized-by.fn.campaign.stop-intake@1",
+    "rel.cap.campaign.qualification.has-scenario.scn.campaign.segment-changed@1",
+    "rel.scn.campaign.segment-changed.realized-by.fn.campaign.screen-eligibility@1",
+    "rel.cap.campaign.resource-quota.has-scenario.scn.campaign.final-unit@1",
+    "rel.scn.campaign.final-unit.realized-by.fn.campaign.reserve-units@1",
+    "rel.cap.benefit.delivery-ledger.has-scenario.scn.benefit.grant-unknown@1",
+    "rel.scn.benefit.grant-unknown.realized-by.fn.benefit.reconcile-intent@1",
+    "rel.cap.campaign.monitoring.has-scenario.scn.campaign.variance-after-close@1",
+    "rel.scn.campaign.variance-after-close.realized-by.fn.campaign.match-receipts@1",
+    "rel.rule.campaign.budget-state.governs.fn.campaign.match-receipts@1",
+    "rel.rule.campaign.opportunity-id.governs.fn.campaign.screen-eligibility@1",
+    "rel.check.campaign.partial-outcomes.references.scn.campaign.final-unit@1",
+    "rel.check.campaign.partial-outcomes.references.scn.campaign.pause-outstanding@1",
+    "rel.check.campaign.partial-outcomes.references.scn.benefit.grant-unknown@1",
+    "rel.flow.marketing.campaign-lifecycle.references.fn.campaign.publish-revision@1",
+    "rel.flow.marketing.campaign-lifecycle.references.cap.product.channel-publication@1",
+    "rel.flow.marketing.campaign-lifecycle.references.fn.campaign.screen-eligibility@1",
+    "rel.flow.marketing.campaign-lifecycle.references.fn.campaign.reserve-units@1",
+    "rel.flow.marketing.campaign-lifecycle.references.fn.order.create-confirmed@1",
+    "rel.flow.marketing.campaign-lifecycle.references.cap.draw.fulfil@1",
+    "rel.flow.marketing.campaign-lifecycle.references.fn.coupon.apply@1",
+    "rel.flow.marketing.campaign-lifecycle.references.fn.benefit.reconcile-intent@1",
+    "rel.flow.marketing.campaign-lifecycle.references.fn.campaign.match-receipts@1",
+    "rel.flow.marketing.campaign-lifecycle.references.rule.campaign.budget-state@1",
+    "rel.flow.marketing.campaign-lifecycle.references.cap.account.identity@1",
+    "rel.ux.campaign.release-workbench.references.fn.campaign.publish-revision@1",
+    "rel.ux.campaign.release-workbench.references.fn.campaign.screen-eligibility@1",
+    "rel.ux.campaign.release-workbench.references.rule.campaign.budget-state@1",
+    "rel.ux.campaign.variance-console.references.fn.campaign.match-receipts@1",
+    "rel.ux.campaign.variance-console.references.fn.benefit.reconcile-intent@1",
+    "rel.ux.campaign.variance-console.references.access.campaign.role-gates@1",
+    "rel.ux.benefit.consumer-receipt.references.fn.benefit.reconcile-intent@1",
+    "rel.ux.benefit.consumer-receipt.references.scn.benefit.grant-unknown@1",
+    "rel.ux.benefit.consumer-receipt.references.cap.campaign.qualification@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "公开平台实务不覆盖全部营销玩法",
+    "营销现金、概率和地区规则需独立业务与合规核验"
+  ]
+}

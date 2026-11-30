@@ -109,7 +109,7 @@ test("抽奖超时和权益发放搜索", async ({ page }) => {
   ).toBeVisible();
 });
 
-test("SKU、CTR 术语与查询缺口", async ({ page }) => {
+test("SKU、CTR 与新增 CPS 业务知识可搜索", async ({ page }) => {
   await authenticate(page);
   await search(page, "SKU");
   await page.getByRole("link", { name: /库存保有单位.*SKU/ }).click();
@@ -119,12 +119,12 @@ test("SKU、CTR 术语与查询缺口", async ({ page }) => {
   await search(page, "CTR");
   await expect(page.getByRole("link", { name: /点击率.*CTR/ })).toBeVisible();
   await search(page, "CPS");
-  await expect(page.getByText(/CPS 与佣金结算尚待建设/)).toBeVisible();
+  await expect(page.getByRole("link", { name: /CPS 销售分佣/ })).toBeVisible();
 });
 
 test("窄屏查看待建设领域及知识缺口", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 860 });
-  await authenticate(page, "/map/open-platform");
+  await authenticate(page, "/map/open-platform?release=4");
   await expect(
     page.getByRole("heading", { name: "开放平台", exact: true }),
   ).toBeVisible();
@@ -138,6 +138,44 @@ test("窄屏查看待建设领域及知识缺口", async ({ page }) => {
   await expect(
     page.getByRole("button", { name: /Webhook 事件交付.*可读知识/ }),
   ).toBeVisible();
+  await page.goto("/map/open-platform");
+  await expect(
+    page.getByRole("button", { name: /开发者入驻.*可读知识/ }),
+  ).toBeVisible();
+});
+
+test("营销活动中心发布菜单连接结构化预检及查询候选", async ({ page }) => {
+  await authenticate(
+    page,
+    "/map/marketing?module=module.marketing.campaign-center&release=5",
+  );
+  await expect(
+    page.getByRole("heading", { name: "营销活动中心", exact: true }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "营销活动 / 发布管理" }).click();
+  await expect(page).toHaveURL(/release=5/);
+  await expect(
+    page.getByRole("heading", { name: "活动发布、资格与预算预检页" }),
+  ).toBeVisible();
+  await page.getByRole("tab", { name: "图表与表单" }).click();
+  await expect(page.getByText("使用同币种有效预算和授权范围")).toBeVisible();
+});
+
+test("非电商分群与开放平台链路能逐发行下钻", async ({ page }) => {
+  await authenticate(
+    page,
+    "/map/membership?module=module.membership.segments&release=6",
+  );
+  await page.getByRole("link", { name: "用户运营 / 会员分群" }).click();
+  await expect(
+    page.getByRole("heading", { name: "会员分群快照与影响预览页" }),
+  ).toBeVisible();
+  await search(page, "开放平台接入全链路");
+  await page.getByRole("link", { name: /开放平台接入全链路/ }).click();
+  await expect(
+    page.getByRole("heading", { name: /开放平台接入全链路/ }),
+  ).toBeVisible();
+  await expect(page.getByText(/范围变更要求重审/)).toBeVisible();
 });
 
 test("研究知识与正式状态有明确标识，受保护会话可退出", async ({ page }) => {

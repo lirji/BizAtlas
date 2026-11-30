@@ -313,5 +313,104 @@
     "checkedOn": "2026-11-30",
     "access": "PUBLIC",
     "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.buy-x-get-y": {
+    "publisher": "Shopify",
+    "title": "Buy X get Y discounts",
+    "url": "https://help.shopify.com/en/manual/discounts/discount-types/buy-x-get-y",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.segment-filters": {
+    "publisher": "Shopify",
+    "title": "Shopify-based customer segment filters",
+    "url": "https://help.shopify.com/en/manual/customers/customer-segmentation/reference-guide/shopify-segments",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.googleads.advertiser-verification": {
+    "publisher": "Google",
+    "title": "Tasks required for Advertiser verification",
+    "url": "https://support.google.com/adspolicy/answer/15577076",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.googleads.average-budgets": {
+    "publisher": "Google",
+    "title": "About average daily budgets",
+    "url": "https://support.google.com/google-ads/answer/6385083",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.self-serve-returns": {
+    "publisher": "Shopify",
+    "title": "Setting up self-serve returns and cancellations",
+    "url": "https://help.shopify.com/en/manual/fulfillment/managing-orders/returns/self-serve-returns/setup",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.digital-products": {
+    "publisher": "Shopify",
+    "title": "Digital Products app",
+    "url": "https://help.shopify.com/en/manual/products/digital-service-product/digital-downloads",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.stripe.invoice-credit-notes": {
+    "publisher": "Stripe",
+    "title": "Issue credit notes",
+    "url": "https://docs.stripe.com/invoicing/dashboard/credit-notes",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.stripe.usage-recording": {
+    "publisher": "Stripe",
+    "title": "Record usage for billing",
+    "url": "https://docs.stripe.com/billing/subscriptions/usage-based/recording-usage",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.app-auth": {
+    "publisher": "Shopify",
+    "title": "About app authentication",
+    "url": "https://shopify.dev/docs/apps/build/authentication-authorization",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.bulk-queries": {
+    "publisher": "Shopify",
+    "title": "Perform bulk operations with the GraphQL Admin API",
+    "url": "https://shopify.dev/docs/apps/build/apis/graphql-admin/bulk-operations/queries",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.api-limits": {
+    "publisher": "Shopify",
+    "title": "API rate limits",
+    "url": "https://shopify.dev/docs/api/usage/limits",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
   }
 }

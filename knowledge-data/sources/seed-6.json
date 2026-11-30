@@ -1,0 +1,362 @@
+{
+  "src.amazon.register": {
+    "publisher": "Amazon",
+    "title": "Seller registration guide",
+    "url": "https://sell.amazon.com/sell/registration-guide",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.details": {
+    "publisher": "Shopify",
+    "title": "Managing store details",
+    "url": "https://help.shopify.com/en/manual/your-account/manage-orgs-and-stores/manage-store-details",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.pause": {
+    "publisher": "Shopify",
+    "title": "Reopening your store from the Pause and Build plan",
+    "url": "https://help.shopify.com/en/manual/your-account/manage-orgs-and-stores/manage-pricing-plan/pause-store",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.fulfil": {
+    "publisher": "Shopify",
+    "title": "Order fulfillment and shipping features",
+    "url": "https://help.shopify.com/en/manual/fulfillment/features-overview",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.dashboard": {
+    "publisher": "Shopify",
+    "title": "Analytics overview dashboard",
+    "url": "https://help.shopify.com/en/manual/reports-and-analytics/shopify-reports/overview-dashboard",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.permissions": {
+    "publisher": "Shopify",
+    "title": "Store permissions",
+    "url": "https://help.shopify.com/en/manual/your-account/users/roles/permissions/store-permissions",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.filters": {
+    "publisher": "Shopify",
+    "title": "Filtering orders",
+    "url": "https://help.shopify.com/en/manual/fulfillment/managing-orders/viewing-orders/filtering-orders",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.export": {
+    "publisher": "Shopify",
+    "title": "Exporting orders",
+    "url": "https://help.shopify.com/en/manual/fulfillment/managing-orders/exporting-orders",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.product-export": {
+    "publisher": "Shopify",
+    "title": "Exporting products",
+    "url": "https://help.shopify.com/en/manual/products/import-export/export-products",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.mcd.rules": {
+    "publisher": "McDonald’s UK",
+    "title": "Monopoly Consumer Rules 2025",
+    "url": "https://www.mcdonalds.com/gb/en-gb/terms-and-conditions/monopoly-consumer-rules-2025.html",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.google.search": {
+    "publisher": "Google Search Central",
+    "title": "How Google Search Works",
+    "url": "https://developers.google.com/search/docs/fundamentals/how-search-works",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.google.reco": {
+    "publisher": "Google for Developers",
+    "title": "Recommendation systems overview",
+    "url": "https://developers.google.com/machine-learning/recommendation/overview/types",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.google.rank": {
+    "publisher": "Google Ads",
+    "title": "About Ad Rank",
+    "url": "https://support.google.com/google-ads/answer/1722122",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.google.window": {
+    "publisher": "Google Ads",
+    "title": "About conversion windows",
+    "url": "https://support.google.com/google-ads/answer/3123169",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.google.experiment": {
+    "publisher": "Google Ads",
+    "title": "About custom experiments",
+    "url": "https://support.google.com/google-ads/answer/10683687",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.variants": {
+    "publisher": "Shopify",
+    "title": "Variants",
+    "url": "https://help.shopify.com/en/manual/products/variants",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.order-status": {
+    "publisher": "Shopify",
+    "title": "How order statuses work",
+    "url": "https://help.shopify.com/en/manual/fulfillment/managing-orders/order-status",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.returns": {
+    "publisher": "Shopify",
+    "title": "Creating returns and exchanges",
+    "url": "https://help.shopify.com/en/manual/fulfillment/managing-orders/returns/creating-returns",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.discounts": {
+    "publisher": "Shopify",
+    "title": "Discount types",
+    "url": "https://help.shopify.com/en/manual/discounts/discount-types",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.discount-combinations": {
+    "publisher": "Shopify",
+    "title": "Combining discounts",
+    "url": "https://help.shopify.com/en/manual/discounts/discount-combinations",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.inventory": {
+    "publisher": "Shopify",
+    "title": "Setting up product inventory",
+    "url": "https://help.shopify.com/en/manual/inventory-and-locations/setup",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.stripe.payment-intents": {
+    "publisher": "Stripe",
+    "title": "How Payment Intents and Setup Intents work",
+    "url": "https://docs.stripe.com/payments/paymentintents/lifecycle",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.stripe.refunds": {
+    "publisher": "Stripe",
+    "title": "Refund and cancel payments",
+    "url": "https://docs.stripe.com/refunds",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.checkout": {
+    "publisher": "Shopify",
+    "title": "Shopify Checkout",
+    "url": "https://help.shopify.com/en/manual/checkout-settings",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.customer-accounts": {
+    "publisher": "Shopify",
+    "title": "Customer accounts",
+    "url": "https://help.shopify.com/en/manual/customers/customer-accounts",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.webhooks": {
+    "publisher": "Shopify",
+    "title": "About webhooks",
+    "url": "https://shopify.dev/docs/apps/build/webhooks",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.stripe.subscriptions": {
+    "publisher": "Stripe",
+    "title": "How subscriptions work",
+    "url": "https://docs.stripe.com/billing/subscriptions/overview",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.b2b-catalogs": {
+    "publisher": "Shopify",
+    "title": "Catalogs and pricing in B2B",
+    "url": "https://help.shopify.com/en/manual/b2b/catalogs",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.b2b-quantity": {
+    "publisher": "Shopify",
+    "title": "Setting up quantity rules and volume pricing in B2B",
+    "url": "https://help.shopify.com/en/manual/b2b/catalogs/quantity-pricing",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.inventory-states": {
+    "publisher": "Shopify",
+    "title": "How inventory states work",
+    "url": "https://help.shopify.com/en/manual/inventory-and-locations/fundamentals/inventory-states",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.order-routing": {
+    "publisher": "Shopify",
+    "title": "Order routing",
+    "url": "https://help.shopify.com/en/manual/fulfillment/setup/order-routing",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.store-pickup": {
+    "publisher": "Shopify",
+    "title": "Setting up pickup in store for online orders",
+    "url": "https://help.shopify.com/en/manual/fulfillment/setup/delivery-methods/pickup-in-store",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.b2b-drafts": {
+    "publisher": "Shopify",
+    "title": "Creating B2B orders using draft orders",
+    "url": "https://help.shopify.com/en/manual/b2b/checkout-and-orders/draft-orders",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.b2b-terms": {
+    "publisher": "Shopify",
+    "title": "Setting up payment terms in B2B",
+    "url": "https://help.shopify.com/en/manual/b2b/checkout-and-orders/payment-terms",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.order-editing": {
+    "publisher": "Shopify",
+    "title": "Editing orders",
+    "url": "https://help.shopify.com/en/manual/fulfillment/managing-orders/editing-orders",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.buy-x-get-y": {
+    "publisher": "Shopify",
+    "title": "Buy X get Y discounts",
+    "url": "https://help.shopify.com/en/manual/discounts/discount-types/buy-x-get-y",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.segment-filters": {
+    "publisher": "Shopify",
+    "title": "Shopify-based customer segment filters",
+    "url": "https://help.shopify.com/en/manual/customers/customer-segmentation/reference-guide/shopify-segments",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.googleads.advertiser-verification": {
+    "publisher": "Google",
+    "title": "Tasks required for Advertiser verification",
+    "url": "https://support.google.com/adspolicy/answer/15577076",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.googleads.average-budgets": {
+    "publisher": "Google",
+    "title": "About average daily budgets",
+    "url": "https://support.google.com/google-ads/answer/6385083",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.self-serve-returns": {
+    "publisher": "Shopify",
+    "title": "Setting up self-serve returns and cancellations",
+    "url": "https://help.shopify.com/en/manual/fulfillment/managing-orders/returns/self-serve-returns/setup",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  }
+}

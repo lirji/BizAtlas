@@ -1,0 +1,2481 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-7",
+  "batchId": "batch.cross-system-expansion",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "cap.ecommerce.brand",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "品牌主体与授权范围",
+      "summary": "确认品牌、授权主体、类目、渠道和有效期，使商品发布可审计。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.product",
+        "role": [
+          "role.operator",
+          "role.merchant"
+        ]
+      },
+      "scope": "适用品牌零售、分销和联营渠道。",
+      "owner": "电商交易专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "确认品牌、授权主体、类目、渠道和有效期，使商品发布可审计。",
+        "boundary": "品牌登记不代表商标法律确权，渠道上架和资质通过分别确认。典型场景由商家上架需要核对代理授权的商品触发，经过提交品牌及许可材料、核对范围、关联商品、到期复审。多级经销授权、跨域材料和侵权处置需专业核验"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "确认品牌、授权主体、类目、渠道和有效期，使商品发布可审计。"
+        }
+      ]
+    },
+    {
+      "id": "cap.ecommerce.supply",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "供应链采购与到货协作",
+      "summary": "贯通采购合同、预约、到货及差异，使可售量有可靠来源。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.supply",
+        "role": [
+          "role.operator",
+          "role.merchant"
+        ]
+      },
+      "scope": "适用有供应商、采购单和入库收货的实物业务。",
+      "owner": "电商交易专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "贯通采购合同、预约、到货及差异，使可售量有可靠来源。",
+        "boundary": "采购承诺及在途不等于可售，质检和入库由实际责任部门确认。典型场景由采购或仓库按现有缺货和计划补货触发，经过确认采购需求、下发采购单、供应商确认、收货质检、入库对账。多仓在途、缺货替代和损耗裁定需样本"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "贯通采购合同、预约、到货及差异，使可售量有可靠来源。"
+        }
+      ]
+    },
+    {
+      "id": "cap.ecommerce.cart",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "电商购物车与购买意图",
+      "summary": "维护选中行、期望数量、报价提示及删除/失效恢复。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.order",
+        "role": [
+          "role.operator",
+          "role.merchant"
+        ]
+      },
+      "scope": "适用多规格、多店和可变化价格的零售。",
+      "owner": "电商交易专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "维护选中行、期望数量、报价提示及删除/失效恢复。",
+        "boundary": "购物车暂存意图，不冻结最终库存和价格。典型场景由消费者暂存多款商品并选择部分提交触发，经过增改商品行、试算可售和权益、按商家分组、选择结算或撤销。跨设备合并、促销赠品生命周期及企业购物车待测试"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "维护选中行、期望数量、报价提示及删除/失效恢复。"
+        }
+      ]
+    },
+    {
+      "id": "cap.ecommerce.settlement",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "电商财务结算与跨期冲减",
+      "summary": "把原订单分摊、资金、交付及售后回执归并到结算行并生成调整依据。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.billing",
+        "role": [
+          "role.operator",
+          "role.merchant"
+        ]
+      },
+      "scope": "适用有商家、费用和结算账单明细的交易。",
+      "owner": "电商交易专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "把原订单分摊、资金、交付及售后回执归并到结算行并生成调整依据。",
+        "boundary": "结算持有应付、冲减和出款核对，支付域独立确认资金。典型场景由财务关闭账期或接收已结算后的售后退款触发，经过核对可结算资格、汇总账期、审批结算、接收迟到退款并冲减、回查原单。不同地区发票、出款和保留期限需财务核验"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "把原订单分摊、资金、交付及售后回执归并到结算行并生成调整依据。"
+        }
+      ]
+    },
+    {
+      "id": "cap.ecommerce.support",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "电商客服工单及授权查证",
+      "summary": "定位业务对象、受理原因、责任人和跟进时限，以权威信息答复客户。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.support",
+        "role": [
+          "role.operator",
+          "role.merchant"
+        ]
+      },
+      "scope": "适用多商家订单、售后和人工客服渠道。",
+      "owner": "电商交易专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "定位业务对象、受理原因、责任人和跟进时限，以权威信息答复客户。",
+        "boundary": "客服不能直接写入支付、仓配或仲裁事实，跨店读取需权限。典型场景由消费者投诉包裹、退款或数字权益问题触发，经过身份核对、选业务对象、登记诉求、分派给责任人、回执及结案。服务权益争议裁定、授权录音与时效需验证"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "定位业务对象、受理原因、责任人和跟进时限，以权威信息答复客户。"
+        }
+      ]
+    },
+    {
+      "id": "cap.ecommerce.review",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "交易评价和内容申诉",
+      "summary": "关联实际订单行及评价资格，支持发布、屏蔽、商家回复和申诉。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.reputation",
+        "role": [
+          "role.operator",
+          "role.merchant"
+        ]
+      },
+      "scope": "适用交易后评价、商品反馈和店铺运营。",
+      "owner": "电商交易专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "关联实际订单行及评价资格，支持发布、屏蔽、商家回复和申诉。",
+        "boundary": "内容审核独立于商品下架及资金处理，保留原评价与修改原因。典型场景由消费者在满足有效订单资格时提交评价触发，经过确认资格、提交和审核、发布/限制、处理申诉与修订。匿名规则、返利评价政策及跨地区审核需核验"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "关联实际订单行及评价资格，支持发布、屏蔽、商家回复和申诉。"
+        }
+      ]
+    },
+    {
+      "id": "cap.consumer.list",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "消费者浏览列表与筛选状态",
+      "summary": "让筛选、排序、已加载位置和返回详情后的浏览状态可恢复。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.search",
+        "role": [
+          "role.consumer"
+        ]
+      },
+      "scope": "适用有可售区域、分类和排序的消费者端。",
+      "owner": "C 端应用场景专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "让筛选、排序、已加载位置和返回详情后的浏览状态可恢复。",
+        "boundary": "列表不承担商品详情的承诺，显示依据来自渠道及用户范围。典型场景由访客从频道进入商品或服务列表并选择筛选触发，经过查询集合、选择分面、按排序分页、打开详情、恢复筛选位置。虚拟列表、深链及跨区域排序须可用性走查"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "让筛选、排序、已加载位置和返回详情后的浏览状态可恢复。"
+        }
+      ]
+    },
+    {
+      "id": "cap.consumer.content",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "消费者内容互动与处置",
+      "summary": "记录可区分的互动、举报和处理反馈，避免重复提交。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.reputation",
+        "role": [
+          "role.consumer"
+        ]
+      },
+      "scope": "适用有可见性和社区管理政策的消费页面。",
+      "owner": "C 端应用场景专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "记录可区分的互动、举报和处理反馈，避免重复提交。",
+        "boundary": "互动事实与内容展示资格分别核对，举报不直接下架商品。典型场景由用户对评价、攻略或商品内容点赞或举报触发，经过核对权限、登记互动或举报、异步校核内容、用回执反馈。内容安全、未成年人范围和异常处理需政策复核"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "记录可区分的互动、举报和处理反馈，避免重复提交。"
+        }
+      ]
+    },
+    {
+      "id": "cap.consumer.sharing",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "消费者分享与推荐落地",
+      "summary": "生成具有效期和范围的分享引用，撤回时提供清晰回退。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.marketing",
+        "role": [
+          "role.consumer"
+        ]
+      },
+      "scope": "适用使用可授权公开落地页的消费和增长入口。",
+      "owner": "C 端应用场景专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "生成具有效期和范围的分享引用，撤回时提供清晰回退。",
+        "boundary": "分享凭证不授予私有订单读取或受邀权益；身份绑定与激活由下游确认。典型场景由用户将一个商品、活动或邀请分享给他人触发，经过准备可分享对象、生成授权链接、接收方检查有效性、正常打开或回退。跨应用链接失效、归因与隐私策略需要验证"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "生成具有效期和范围的分享引用，撤回时提供清晰回退。"
+        }
+      ]
+    },
+    {
+      "id": "cap.consumer.feedback",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "消费者反馈受理及进度",
+      "summary": "在最小必要范围采集问题和受理编号，让用户查看处理轨迹。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.support",
+        "role": [
+          "role.consumer"
+        ]
+      },
+      "scope": "适用支持提交原因、截图及授权联系的消费终端。",
+      "owner": "C 端应用场景专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "在最小必要范围采集问题和受理编号，让用户查看处理轨迹。",
+        "boundary": "一般反馈不代替退款或投诉裁决，正式工单在客服系统完成。典型场景由消费者在支付、订单或内容服务遇到问题触发，经过选问题范围、提交和确认、按责任域分派、查看处理结论。敏感附件、联系方式、撤回和保存窗口需核验"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "在最小必要范围采集问题和受理编号，让用户查看处理轨迹。"
+        }
+      ]
+    },
+    {
+      "id": "cap.membership.growth",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "成长值累积及修订",
+      "summary": "按行为和规则计算等级成长轨迹，展示调整与重算依据。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.member",
+        "role": [
+          "role.operator",
+          "role.consumer"
+        ]
+      },
+      "scope": "适用用成长值衡量等级进度的会员体系。",
+      "owner": "用户及会员专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "按行为和规则计算等级成长轨迹，展示调整与重算依据。",
+        "boundary": "成长值表示等级进度，与可兑换积分和现金余额分账。典型场景由会员完成合格行为或发生撤销触发，经过核对行为、按规则计成长、复核等级窗口、处理逆向修订。保级、滚动周期与撤销历史是否回算待核验"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按行为和规则计算等级成长轨迹，展示调整与重算依据。"
+        }
+      ]
+    },
+    {
+      "id": "cap.commercialization.cps",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "CPS 销售分佣",
+      "summary": "从订单和归因证据确定有效佣金基数，支持挂起、确认和冲减。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "role": [
+          "role.operator"
+        ]
+      },
+      "scope": "适用约定归因窗与有效成交、取消和退款的渠道分销。",
+      "owner": "商业化运营专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "从订单和归因证据确定有效佣金基数，支持挂起、确认和冲减。",
+        "boundary": "点击只关联推广证据，销售及退款状态由交易和支付确认。典型场景由卖方与推广方按有效成交结算佣金触发，经过接收归因、核对有效成交、等待退货窗、确认佣金、退货冲减。重复归因、未收款赊销和税费分摊需合同核验"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "从订单和归因证据确定有效佣金基数，支持挂起、确认和冲减。"
+        }
+      ]
+    },
+    {
+      "id": "cap.commercialization.cpa",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "CPA 按有效行动计费",
+      "summary": "核对动作定义、归因窗、唯一性与审核结论，形成收费依据。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "role": [
+          "role.operator"
+        ]
+      },
+      "scope": "适用按合同定义非纯点击结果的营销合作。",
+      "owner": "商业化运营专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "核对动作定义、归因窗、唯一性与审核结论，形成收费依据。",
+        "boundary": "原始触达和签到事件未必可计费，拒绝及争议另记。典型场景由合作方收到注册、有效线索或激活事件触发，经过接收有效信号、去重与抽样、确认行动、生成账单、处理争议。审核统计、虚假行为和跨渠道重复需业务样本"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "核对动作定义、归因窗、唯一性与审核结论，形成收费依据。"
+        }
+      ]
+    },
+    {
+      "id": "cap.commercialization.cpc",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "CPC 按有效点击计费",
+      "summary": "按业务事件审查有效点击、重复和无效范围，并保留费用依据。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "role": [
+          "role.operator"
+        ]
+      },
+      "scope": "适用合同明确有效点击定义的媒体投放。",
+      "owner": "商业化运营专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "按业务事件审查有效点击、重复和无效范围，并保留费用依据。",
+        "boundary": "点击是计费候选，成交归因与价值另算。典型场景由广告被受众点击并送达合约有效的落地页触发，经过收点击、校核可见性与有效性、去重、确认单位价、生成费用行。无效点击争议、超预算与本地化计费规则需合同核验"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按业务事件审查有效点击、重复和无效范围，并保留费用依据。"
+        }
+      ]
+    },
+    {
+      "id": "cap.commercialization.cpm",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "CPM 千次有效展示计费",
+      "summary": "按校验后曝光及费率汇总费用，保留可见和去重口径。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "role": [
+          "role.operator"
+        ]
+      },
+      "scope": "适用合同明确展示及可见条件的广告。",
+      "owner": "商业化运营专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "按校验后曝光及费率汇总费用，保留可见和去重口径。",
+        "boundary": "请求、候选、渲染及可计费曝光是不同事件。典型场景由广告在收费版位累计符合约定的曝光触发，经过收集曝光、核对版本、位置和有效性、汇总千次量、生成账单。可见面积、停留阈值和跨屏重复按媒介合同核验"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按校验后曝光及费率汇总费用，保留可见和去重口径。"
+        }
+      ]
+    },
+    {
+      "id": "cap.commercialization.lead",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "销售线索受理与归属",
+      "summary": "让线索来源、重复、所有人和跟进时限可核对。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.sales",
+        "role": [
+          "role.operator"
+        ]
+      },
+      "scope": "适用销售协作、渠道获客和合同线索服务。",
+      "owner": "商业化运营专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "让线索来源、重复、所有人和跟进时限可核对。",
+        "boundary": "提交线索不保证实名合格、成交或可计费。典型场景由渠道收集有明确联系方式许可的商业兴趣触发，经过登记需求许可、去重及分类、分派、确认有效或回收。隐私、联系许可、线索转售与归因需复核"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "让线索来源、重复、所有人和跟进时限可核对。"
+        }
+      ]
+    },
+    {
+      "id": "cap.commercialization.opportunity",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "商机推进与成交确认",
+      "summary": "记录商机责任、方案、报价、输赢及交接到订单的依据。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.sales",
+        "role": [
+          "role.operator"
+        ]
+      },
+      "scope": "适用多阶段企业采购与商务销售。",
+      "owner": "商业化运营专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "记录商机责任、方案、报价、输赢及交接到订单的依据。",
+        "boundary": "商机“赢单”不等同实际收款和交付。典型场景由销售收到已确认线索并计划报价触发，经过受理线索、核实需求、跟进方案与报价、成交或关闭、对账。交叉归属与多币种预测按组织验证"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "记录商机责任、方案、报价、输赢及交接到订单的依据。"
+        }
+      ]
+    },
+    {
+      "id": "cap.commercialization.placement",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "商业化资源位售卖与交付",
+      "summary": "登记版位合同、占用、排期和交付时段，允许冲突处理。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.ads",
+        "role": [
+          "role.operator"
+        ]
+      },
+      "scope": "适用期间或数量承诺明确的媒体资源。",
+      "owner": "商业化运营专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "登记版位合同、占用、排期和交付时段，允许冲突处理。",
+        "boundary": "商业化管理合同保留，实际素材审查与实时分发由投放服务执行。典型场景由销售确认可出售的广告位、专题位或流量权益触发，经过确定位和时间、确认余量、预订和收费、投放核对、延迟补偿。跨合约优先级与赠送展示口径待核"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "登记版位合同、占用、排期和交付时段，允许冲突处理。"
+        }
+      ]
+    },
+    {
+      "id": "cap.commercialization.product",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "商业产品与可销售能力目录",
+      "summary": "定义明确的可售服务、交付对象、计量及权限条件。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.ads",
+        "role": [
+          "role.operator"
+        ]
+      },
+      "scope": "适用有不同交付形式和结算单位的商业产品。",
+      "owner": "商业化运营专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "定义明确的可售服务、交付对象、计量及权限条件。",
+        "boundary": "商业产品只描述售卖和约束，实际额度、使用量和账单由对应域确认。典型场景由运营将服务额度、展位或订阅打包上架触发，经过建档、验证交付能力和费率、发布、接受订单、下线存量。产品版本迁移、复杂折扣及停售后的已有权益需核验"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "定义明确的可售服务、交付对象、计量及权限条件。"
+        }
+      ]
+    },
+    {
+      "id": "cap.commercialization.offer",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "套餐版本与升级降级",
+      "summary": "管理套餐组合、定价版本和迁移前后权益差异。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "role": [
+          "role.operator"
+        ]
+      },
+      "scope": "适用按周期、固定权益或用量计费的订阅合同。",
+      "owner": "商业化运营专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "管理套餐组合、定价版本和迁移前后权益差异。",
+        "boundary": "套餐变更可以影响下一期账单，旧账单和已产生用量不被静默改写。典型场景由客户想切换订阅套餐或增加额度触发，经过选套餐、试算差价和生效时间、确认、应用权益、复核账期。用量跨期、按比例计费和最低价需合同核验"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "管理套餐组合、定价版本和迁移前后权益差异。"
+        }
+      ]
+    },
+    {
+      "id": "cap.commercialization.commission",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "佣金配置、确认及冲减",
+      "summary": "按合同版本、计费对象和净基数记录预计、确认和已付佣金。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "role": [
+          "role.operator"
+        ]
+      },
+      "scope": "适用佣金规则、基数和审批约定可追溯的合作。",
+      "owner": "商业化运营专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "按合同版本、计费对象和净基数记录预计、确认和已付佣金。",
+        "boundary": "推广归因与资金/税费事实独立，已付误差单独冲减。典型场景由经营方结算渠道的销售、服务分成或阶梯收益触发，经过固定费率、匹配合约、比较正逆向基数、确认并支付、修正。多级分成、地区税务及终止后的结算样本待核"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按合同版本、计费对象和净基数记录预计、确认和已付佣金。"
+        }
+      ]
+    },
+    {
+      "id": "cap.commercialization.metering",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "计费计量、周期和回执",
+      "summary": "维护计量事件、消费数量和计账窗口，允许更正迟到事件。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "role": [
+          "role.operator"
+        ]
+      },
+      "scope": "适用有单位、周期、有效事件和合同费率的计费服务。",
+      "owner": "商业化运营专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "维护计量事件、消费数量和计账窗口，允许更正迟到事件。",
+        "boundary": "计量提供用量事实，钱包扣费与账单出具由财务系统确认。典型场景由订阅服务记录客户可计费的用量触发，经过事件受理、去重、按客户及单位聚合、出接账回执、迟到更正。采样精度、不同周期、取消和计费版本需用例验证"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "维护计量事件、消费数量和计账窗口，允许更正迟到事件。"
+        },
+        {
+          "id": "c2",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "Stripe 文档区分既有 Billing Meters 的周期聚合路径与面向新集成的事件摄取方案。",
+          "evidence": [
+            {
+              "source": "src.stripe.usage-recording",
+              "locator": "How Metronome handles event ingestion",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cap.commercialization.revenue",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "经营收入分析与账单归因",
+      "summary": "提供可回到原计费与调整的收入分析，分开观察应收、实收、佣金和退款。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.analytics",
+        "role": [
+          "role.operator"
+        ]
+      },
+      "scope": "适用有账单、退款、佣金及出款记录的商业服务。",
+      "owner": "商业化运营专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "提供可回到原计费与调整的收入分析，分开观察应收、实收、佣金和退款。",
+        "boundary": "运营分析不是总账或法定收入确认，财务口径另行核验。典型场景由经营团队希望按产品、渠道和周期解释收入波动触发，经过定义观察窗和币种、读账单快照、关联退款和佣金、对比渠道、下钻原单。汇率、跨期处理和预收确认需财务复核"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "提供可回到原计费与调整的收入分析，分开观察应收、实收、佣金和退款。"
+        }
+      ]
+    },
+    {
+      "id": "cap.integration.developer",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "开放平台开发者入驻",
+      "summary": "登记开发主体、授权联系人和服务范围，保留审核与退出反馈。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration",
+        "role": [
+          "role.integration",
+          "role.operator"
+        ]
+      },
+      "scope": "适用有应用审核、服务范围和账号控制的平台。",
+      "owner": "开放平台专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "登记开发主体、授权联系人和服务范围，保留审核与退出反馈。",
+        "boundary": "开发者入驻提供提交应用资格，应用安装和授权需租户各自确认。典型场景由企业开发者申请接入租户业务数据触发，经过登记主体、提交审核、登记应用和环境、获取必要访问、撤回或退出。地区材料、数据接触及代理人要求需业务确认"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "登记开发主体、授权联系人和服务范围，保留审核与退出反馈。"
+        }
+      ]
+    },
+    {
+      "id": "cap.integration.app",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "开放平台应用登记与上下线",
+      "summary": "管理应用身份、环境、能力清单、审核和下线通知。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration",
+        "role": [
+          "role.integration",
+          "role.operator"
+        ]
+      },
+      "scope": "适用多租户应用、联运商家及内部服务。",
+      "owner": "开放平台专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "管理应用身份、环境、能力清单、审核和下线通知。",
+        "boundary": "应用已上线不自动拥有任何门店数据，授权由各安装实体批准。典型场景由开发者创建应用或更换其生产版本触发，经过创建应用、配置环境及能力、送审、可安装、按权限变更或下线。模板应用、开发环境隔离和凭证轮换需验收"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "管理应用身份、环境、能力清单、审核和下线通知。"
+        }
+      ]
+    },
+    {
+      "id": "cap.integration.provider",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "开放平台服务商能力与委托",
+      "summary": "记录服务商能力、合同、委托关系与交付状态，能核对撤回。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration",
+        "role": [
+          "role.integration",
+          "role.operator"
+        ]
+      },
+      "scope": "适用需要第三方服务团队及多主体授权的开放生态。",
+      "owner": "开放平台专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "记录服务商能力、合同、委托关系与交付状态，能核对撤回。",
+        "boundary": "服务商资质独立于应用与商家租户授权，不跨租户共用操作范围。典型场景由商家委托服务商安装或运营多个应用触发，经过登记服务范围、核对主体、取得委托、按租户交付、退出与交接。分包及转委托制度、数据可携带性待核验"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "记录服务商能力、合同、委托关系与交付状态，能核对撤回。"
+        }
+      ]
+    },
+    {
+      "id": "cap.integration.api",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "开放平台接口目录与用途",
+      "summary": "按版本明确输入、输出、授权、去重、分页及可重试错误。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration",
+        "role": [
+          "role.integration",
+          "role.operator"
+        ]
+      },
+      "scope": "适用要求合同版本、授权范围及回执的一方接口。",
+      "owner": "开放平台专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "按版本明确输入、输出、授权、去重、分页及可重试错误。",
+        "boundary": "接口目录说明合同，业务写入及真实结果由责任域确认。典型场景由第三方集成团队选取订单、库存或事件能力触发，经过发现接口、核对版本与权限、测试请求、上线观察、变更公告。兼容性、错误复现和地区可用性需实际样本"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按版本明确输入、输出、授权、去重、分页及可重试错误。"
+        }
+      ]
+    },
+    {
+      "id": "cap.integration.authorization",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "开放平台应用授权与撤回",
+      "summary": "记录应用、租户、用途、作用域及有效期，支持可验证撤回。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.access",
+        "role": [
+          "role.integration",
+          "role.operator"
+        ]
+      },
+      "scope": "适用租户代表授权外部系统访问受限业务数据。",
+      "owner": "开放平台专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "记录应用、租户、用途、作用域及有效期，支持可验证撤回。",
+        "boundary": "拥有已安装应用不等于永续授权，撤回后不允许继续新的受限读取或写入。典型场景由商家批准、修改或撤销应用访问范围触发，经过申请作用域、租户批准、按调用校验、撤回并审计、核对在途处理。旧数据保留策略与撤回传播时限需制度和实测"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "记录应用、租户、用途、作用域及有效期，支持可验证撤回。"
+        },
+        {
+          "id": "c2",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "Shopify 的应用接口访问范围依商家批准的访问作用域。",
+          "evidence": [
+            {
+              "source": "src.shopify.app-auth",
+              "locator": "What you can do",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cap.integration.signature",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "开放平台请求来源校验",
+      "summary": "确认来源、消息完整性和合法时窗，将结果纳入可审回执。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.access",
+        "role": [
+          "role.integration",
+          "role.operator"
+        ]
+      },
+      "scope": "适用协议规定来源可校验且凭证需安全管理的接口。",
+      "owner": "开放平台专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "确认来源、消息完整性和合法时窗，将结果纳入可审回执。",
+        "boundary": "通过来源检查仍需验证当前授权及业务幂等，不在日志记录密钥。典型场景由平台或集成服务接收应用请求及事件回调触发，经过接收、核对已配置凭证和有效范围、检查授权、记录结果或拒绝。密钥轮换、离线时间及集成时钟偏差需联调"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "确认来源、消息完整性和合法时窗，将结果纳入可审回执。"
+        }
+      ]
+    },
+    {
+      "id": "cap.integration.quota",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "开放平台限流与调用预算",
+      "summary": "发布限流范围与恢复视窗，引导调用方等待、合并或排队。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration",
+        "role": [
+          "role.integration",
+          "role.operator"
+        ]
+      },
+      "scope": "适用需要按应用、租户和操作资源控制的开放接口。",
+      "owner": "开放平台专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "发布限流范围与恢复视窗，引导调用方等待、合并或排队。",
+        "boundary": "限流反馈只说明接入受限，操作执行结果仍由原对象查询。典型场景由应用或商家出现突发用量与密集重试触发，经过计算调用成本、按作用域裁决、返回等待依据、核对恢复。各租户配额、优先级及跨接口共享成本待确认"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "发布限流范围与恢复视窗，引导调用方等待、合并或排队。"
+        },
+        {
+          "id": "c2",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "Shopify GraphQL Admin API 根据查询成本和适用范围执行速率约束。",
+          "evidence": [
+            {
+              "source": "src.shopify.api-limits",
+              "locator": "GraphQL Admin API rate limits",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cap.integration.bulk",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "开放平台批量接入与异步回执",
+      "summary": "接收批次、提供逐条回执并允许仅重试未完成项目。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration",
+        "role": [
+          "role.integration",
+          "role.operator"
+        ]
+      },
+      "scope": "适用可按批次版本及每项结果核验的接口。",
+      "owner": "开放平台专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "接收批次、提供逐条回执并允许仅重试未完成项目。",
+        "boundary": "批任务受理不表示全部写入成功，正式结果保留逐项业务标识。典型场景由合作方提交大量订单或商品同步请求触发，经过提交摘要、审核范围、异步处理、领取逐项结果、重试安全子集。部分执行、重复回执、超大导出与保存时限需实测"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "接收批次、提供逐条回执并允许仅重试未完成项目。"
+        },
+        {
+          "id": "c2",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "Shopify 的 GraphQL Admin API 提供异步批量查询能力，具体并发限制随 API 版本变化。",
+          "evidence": [
+            {
+              "source": "src.shopify.bulk-queries",
+              "locator": "Perform bulk operations with the GraphQL Admin API",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cap.integration.debug",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "开放平台调试与失败定位",
+      "summary": "用脱敏请求、版本、失败码和回执指引复现问题。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration",
+        "role": [
+          "role.integration",
+          "role.operator"
+        ]
+      },
+      "scope": "适用有独立沙盒与可授权诊断范围的合作。",
+      "owner": "开放平台专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "用脱敏请求、版本、失败码和回执指引复现问题。",
+        "boundary": "调试授权不代表生产读写许可，界面不得暴露密钥及原始个人信息。典型场景由开发者核对一个失败调用或回调触发，经过选择环境、输入合法测试数据、读取调用与回调结果、记录差异。跨环境脱敏、测试数据寿命和导出许可需核验"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "用脱敏请求、版本、失败码和回执指引复现问题。"
+        }
+      ]
+    },
+    {
+      "id": "cap.integration.version",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "开放平台版本管理与迁移",
+      "summary": "标记兼容版本、变更影响和迁移回执，帮助应用选择升级时机。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration",
+        "role": [
+          "role.integration",
+          "role.operator"
+        ]
+      },
+      "scope": "适用有多个运行客户端和兼容时窗的接口平台。",
+      "owner": "开放平台专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "标记兼容版本、变更影响和迁移回执，帮助应用选择升级时机。",
+        "boundary": "接口已弃用和数据权限回收分别处理，不静默改变旧事件含义。典型场景由合作应用收到接口废弃通知触发，经过发布变更通知、提供兼容窗、核对使用量、迁移并确认、下线旧版。长期客户回退和跨区域灰度需实测"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "标记兼容版本、变更影响和迁移回执，帮助应用选择升级时机。"
+        }
+      ]
+    },
+    {
+      "id": "cap.integration.governance",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "开放生态治理与违规处置",
+      "summary": "记录风险范围、处置决定、客户通知和解除条件并保有审计。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.risk",
+        "role": [
+          "role.integration",
+          "role.operator"
+        ]
+      },
+      "scope": "适用明确有介入、审查、申诉及退出的开放服务。",
+      "owner": "开放平台专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "记录风险范围、处置决定、客户通知和解除条件并保有审计。",
+        "boundary": "惩戒不自动删除合法历史业务数据，触达、下线及授权撤回按责任域执行。典型场景由平台发现越权使用、投诉或长期未维护的应用触发，经过发现问题、按授权范围取证、决定限制或回收、申诉及复核、维持退出策略。地区合规、申诉时限及必要保留需工作组确认"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "记录风险范围、处置决定、客户通知和解除条件并保有审计。"
+        }
+      ]
+    },
+    {
+      "id": "flow.commercial.billing-settlement",
+      "version": 1,
+      "type": "FLOW",
+      "title": "商业化全链路：售卖、计量、出账与结算冲减",
+      "summary": "连接商业产品、套餐、用量或归因事实、出账及收付，不同计费法沿各自权威事件核对。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing"
+      },
+      "scope": "维护计量事件、消费数量和计账窗口，允许更正迟到事件。",
+      "owner": "商业化运营专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "商业产品在有效费率及销售范围内受理，终点是账单、支付及合作方结算均有可对账回执",
+        "steps": "产品和合同固定品类、费率、币种及计量版本；售卖产生合同和订阅或订单；履约记录套餐权限或资源交付；计量按使用、有效投放事件或合格销售收集原事件；财务汇总结算周期并出账；支付确认现金；分佣或结算汇总净额",
+        "branches": "无效和重复事件拒收并保留依据；迟到事件登记周期归属，关账后新增调整；退款和信用调整分别记录；有争议金额暂留原账并按授权处置。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "连接商业产品、套餐、用量或归因事实、出账及收付，不同计费法沿各自权威事件核对。"
+        }
+      ]
+    },
+    {
+      "id": "model.commercial.usage-settlement",
+      "version": 1,
+      "type": "DOMAIN_MODEL",
+      "title": "计量事件、账单行与跨期调整模型",
+      "summary": "按合同版本、客户、服务和计费期追溯事件与金额，规范调整原行及实际现金。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing"
+      },
+      "scope": "维护计量事件、消费数量和计账窗口，允许更正迟到事件。",
+      "owner": "商业化运营专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "entities": "PlanRevision、UsageEvent、BillingWindow、InvoiceLine、PaymentReceipt、SettlementLine、AdjustingEntry",
+        "identity": "源事件 ID 结合租户和计量器定义唯一，账单行保留来源和费率，调整行引用原账期以及调整意图",
+        "invariants": "账单金额和现金分两轴，迟到事件进入明示归属的调整期，已关账历史保留，金额及单位按合同约束。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按合同版本、客户、服务和计费期追溯事件与金额，规范调整原行及实际现金。"
+        }
+      ]
+    },
+    {
+      "id": "fn.commercial.approve-credit-adjustment",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "审核并确认跨期冲减明细",
+      "summary": "使已关账记录可解释地承接退款、误计费或佣金冲回。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.billing"
+      },
+      "scope": "把原订单分摊、资金、交付及售后回执归并到结算行并生成调整依据。",
+      "owner": "电商交易专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "原结算行、调整意图、账期、币种、金额、批准和权威售后/计量依据",
+        "behavior": "查原账、核对可调整净额及本期归属；用唯一意图提交新增冲减及回执；确认是否还存在现金退款待办",
+        "outcome": "返回原账影响、调整账期和当前资金回执，未决差异可分派。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "使已关账记录可解释地承接退款、误计费或佣金冲回。"
+        },
+        {
+          "id": "c2",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "Stripe 用信用票据调整已出账的金额，保留原发票。支付退款和减少应付可分别发生。",
+          "evidence": [
+            {
+              "source": "src.stripe.invoice-credit-notes",
+              "locator": "Issue credit notes",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "check.commercial.late-refund",
+      "version": 1,
+      "type": "CHECK",
+      "title": "已结算后部分退款与迟到用量验收",
+      "summary": "验证多次回执、历史冲减及现金事实的一致性。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing"
+      },
+      "scope": "维护计量事件、消费数量和计账窗口，允许更正迟到事件。",
+      "owner": "商业化运营专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "setup": "一笔已结算订单部分退款，一张已出具的订阅账单出现迟到用量，准备各自的原记录与后续周期",
+        "action": "按连续两个账期重放两次相同退款和一笔迟到用量，异步确认现金后再查旧账与新账",
+        "assertions": "只保留对应的一个冲减与一个计量调整，原账未覆盖、现金回执独立，运营能从两段账期定位差异。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "验证多次回执、历史冲减及现金事实的一致性。"
+        }
+      ]
+    },
+    {
+      "id": "ux.settlement.variance-desk",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "结算差异核对与冲减审批页",
+      "summary": "财务按原行查退款、计量及冲减依据，并记录账期回执。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.billing"
+      },
+      "scope": "把原订单分摊、资金、交付及售后回执归并到结算行并生成调整依据。",
+      "owner": "电商交易专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "task": "财务按原行查退款、计量及冲减依据，并记录账期回执。",
+        "navigation": "财务结算 / 差异核对 / 调整确认",
+        "layout": "原账期、回执时间轴、拟调整、现金和复核说明",
+        "elements": "账单行号、原账期、调整期间、金额/币种、原始退款、未匹配费用、归属状态。",
+        "actions": "回查原单、预览本期冲抵、提交有理由的审批、浏览已公告结果。",
+        "states": "已关账时禁止编辑原行；重复批准只显示原回执；现金未知时独立显示待核对。",
+        "permissions": "财务审批按组织与账期授权，普通运营仅可查脱敏回执。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "财务按原行查退款、计量及冲减依据，并记录账期回执。"
+        }
+      ]
+    },
+    {
+      "id": "flow.integration.partner-journey",
+      "version": 1,
+      "type": "FLOW",
+      "title": "开放平台接入全链路：入驻、授权、API、回调与恢复",
+      "summary": "从开发者和应用身份到租户授权、接口请求及事件对账，明确撤回边界。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration"
+      },
+      "scope": "管理应用身份、环境、能力清单、审核和下线通知。",
+      "owner": "开放平台专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "开发者主体获准提交应用，终点为授权稳定运行或可追溯撤回后的处置完成",
+        "steps": "平台审主体和应用用途；租户批准范围；接口层校验来源、当前授权及版本；业务系统返回请求或批次回执；授权订阅收到业务事件并按原身份去重；落后时按 API 范围补查；运营按授权及回执定位差异",
+        "branches": "范围变更要求重审；限流依约退避，超时查结果；重复回调不重复持久化；撤回后拒绝新处理，按现有许可核对历史与在途事项。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "从开发者和应用身份到租户授权、接口请求及事件对账，明确撤回边界。"
+        }
+      ]
+    },
+    {
+      "id": "access.integration.installation-boundaries",
+      "version": 1,
+      "type": "ACCESS_PATTERN",
+      "title": "应用环境、租户与凭据权限边界",
+      "summary": "明确主体、应用环境与租户各自的权威数据范围。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration"
+      },
+      "scope": "管理应用身份、环境、能力清单、审核和下线通知。",
+      "owner": "开放平台专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "subjects": "开发者、平台审核员、商家管理员、应用角色与运营支持",
+        "policy": "按环境、应用、当前租户、用途和作用域授予；在途操作与历史查看按既有保留条件判定",
+        "denials": "客户端的租户声明不能授权访问，日志不得存储口令，撤回后拒绝新访问并按规则重核重放。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "明确主体、应用环境与租户各自的权威数据范围。"
+        }
+      ]
+    },
+    {
+      "id": "check.integration.install-revocation",
+      "version": 1,
+      "type": "CHECK",
+      "title": "应用授权撤回、降级及批量回执验收",
+      "summary": "证明回收作用域后不存在无授权的新增操作，仍能核查允许的回执。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration"
+      },
+      "scope": "管理应用身份、环境、能力清单、审核和下线通知。",
+      "owner": "开放平台专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "setup": "两个测试租户分别授权同应用，一项批量作业已受理，准备一条允许的旧回调",
+        "action": "撤回租户 A 的业务写入，另一个继续；重复提交原批次、模拟回调延迟，并请求无权限详情",
+        "assertions": "A 的新写入被拒且有脱敏原因，B 保持可用；已受理回执按政策读取；旧回调不得凭其身份更新新事实。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "证明回收作用域后不存在无授权的新增操作，仍能核查允许的回执。"
+        }
+      ]
+    },
+    {
+      "id": "ux.integration.access-requests",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "应用入驻与租户授权回执页",
+      "summary": "开发者和商家管理员查看应用用途、授权范围及回收影响。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration"
+      },
+      "scope": "管理应用身份、环境、能力清单、审核和下线通知。",
+      "owner": "开放平台专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "task": "开发者和商家管理员查看应用用途、授权范围及回收影响。",
+        "navigation": "开放平台 / 应用接入 / 授权记录",
+        "layout": "应用版本和环境、当前租户、请求作用域及审批/撤回回执",
+        "elements": "按应用或租户查找，展示用途、许可生效时间、范围变化、批量任务和最近错误；生产与试验环境分列。",
+        "actions": "提交范围变更、按权限批准、复核撤回影响、核对可见回执。",
+        "states": "未授权时不披露他方应用或数据，失效授权提示变更入口，凭据不出现在历史列表。",
+        "permissions": "开发者看自有应用请求，商家管理员只管指定租户，撤回含受影响回执的授权范围。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "开发者和商家管理员查看应用用途、授权范围及回收影响。"
+        }
+      ]
+    },
+    {
+      "id": "cap.delivery.digital-entitlement",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "虚拟商品与权益交付",
+      "summary": "按订单行、数字资产版本或服务权授予可追踪权益，保留重新投递、使用及撤销的依据。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.delivery",
+        "mode": [
+          "mode.digital",
+          "mode.subscription"
+        ]
+      },
+      "scope": "管理履约承诺、指派和交付回执，支持拆批、改派和到店自提。",
+      "owner": "电商交易专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "按订单行、数字资产版本或服务权授予可追踪权益，保留重新投递、使用及撤销的依据。",
+        "boundary": "适用数字交付和非现金服务权益。下载、订阅访问、券和实际资金各有使用及回收策略。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按订单行、数字资产版本或服务权授予可追踪权益，保留重新投递、使用及撤销的依据。"
+        }
+      ],
+      "applicability": {
+        "mode": [
+          "mode.digital",
+          "mode.subscription"
+        ]
+      }
+    },
+    {
+      "id": "scn.delivery.digital-mixed-order",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "混合订单的数字权益发放与回执丢失",
+      "summary": "数字行和仓配行独立，重复确认支付时保留同一授予动作。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.delivery",
+        "mode": [
+          "mode.digital"
+        ]
+      },
+      "scope": "管理履约承诺、指派和交付回执，支持拆批、改派和到店自提。",
+      "owner": "电商交易专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "同一订单包含电子内容和实物，付款确认后数字权益端回执超时",
+        "path": "用订单行、版本和动作号核对提供方；若授予已完成返回同一领取入口；否则按授权重试→实体派送仍跟踪各自回执",
+        "outcome": "数字使用与实体到货分别归档，未知状态标待确认。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "数字行和仓配行独立，重复确认支付时保留同一授予动作。"
+        },
+        {
+          "id": "c2",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "Shopify Digital Products 应用在混合订单中分别处理自动数字交付和需要寄送的商品。",
+          "evidence": [
+            {
+              "source": "src.shopify.digital-products",
+              "locator": "Digital Products fulfillment behavior",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ],
+      "applicability": {
+        "mode": [
+          "mode.digital"
+        ]
+      }
+    },
+    {
+      "id": "fn.delivery.resolve-digital-grant",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "核对数字权益授予或撤销回执",
+      "summary": "用原权益实例判断是否已经发放、使用、过期或撤销，可权威核对。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.delivery",
+        "mode": [
+          "mode.digital",
+          "mode.subscription"
+        ]
+      },
+      "scope": "管理履约承诺、指派和交付回执，支持拆批、改派和到店自提。",
+      "owner": "电商交易专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "订单行及修订、权益版本、发放意图、调用方和退款/撤销批准依据",
+        "behavior": "按原意图检索。明确失败才在权限及截止窗口重试。支持撤销并确认原访问失效，已使用进入争议",
+        "outcome": "返回原授予或撤销回执、下一处理人及未解决条件。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "用原权益实例判断是否已经发放、使用、过期或撤销，可权威核对。"
+        }
+      ],
+      "applicability": {
+        "mode": [
+          "mode.digital",
+          "mode.subscription"
+        ]
+      }
+    },
+    {
+      "id": "scn.delivery.digital-refund-revocation",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "数字权益退款后的撤销与使用冲突",
+      "summary": "保留已用及尚可撤销的实际证据，由售后和权益按策略协作。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.delivery",
+        "mode": [
+          "mode.digital",
+          "mode.subscription"
+        ]
+      },
+      "scope": "管理履约承诺、指派和交付回执，支持拆批、改派和到店自提。",
+      "owner": "电商交易专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "售后同意退款，数字权益可能已使用或被外部系统部分兑现",
+        "path": "核对已用、仍有效和可撤范围；调用原撤销意图；明确失败进入补偿；发现已消费请业务裁决；结果按退款和结算分轴核对",
+        "outcome": "不重复授予或退款，数字行无实物入库，争议有处理轨迹。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "保留已用及尚可撤销的实际证据，由售后和权益按策略协作。"
+        }
+      ],
+      "applicability": {
+        "mode": [
+          "mode.digital",
+          "mode.subscription"
+        ]
+      }
+    },
+    {
+      "id": "flow.commerce.digital-rights-reconciliation",
+      "version": 1,
+      "type": "FLOW",
+      "title": "电商虚拟交付、退款撤销及跨期冲减",
+      "summary": "扩展电商正逆向链路，区分购买、授予、使用、撤销、退款和冲减。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.delivery"
+      },
+      "scope": "管理履约承诺、指派和交付回执，支持拆批、改派和到店自提。",
+      "owner": "电商交易专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "付款或经审核的交付许可生效，结束于数字交付成功或逆向调整闭合",
+        "steps": "商品确认数字资产或服务权益版本；订单固定行及适用政策；权限服务授予并回传；回执确认后单独计数字履约；退款先核对使用及授予事实；可撤销则失效原资格；支付与结算登记退款及冲减",
+        "branches": "回执未知按原意图补查；已消费走争议或部分退款；已出账用新增调整关联原行；实体行保持自己的库存和轨迹。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "扩展电商正逆向链路，区分购买、授予、使用、撤销、退款和冲减。"
+        }
+      ]
+    },
+    {
+      "id": "check.delivery.digital-refund-replay",
+      "version": 1,
+      "type": "CHECK",
+      "title": "数字权益重复回执、部分退款及已使用反例验收",
+      "summary": "验证发放、撤销和退款动作只有一份权威结果，实物与数字行独立。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.delivery"
+      },
+      "scope": "管理履约承诺、指派和交付回执，支持拆批、改派和到店自提。",
+      "owner": "电商交易专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "setup": "准备混合订单，数字行有一次已确认授予，实物行未发且仍占用；另准备已消费数字权益变化",
+        "action": "重复支付和发放信号；只申请数字行退款，回放撤销与结算回执；在另一订单模拟已经使用",
+        "assertions": "数字实例不重复，停用能验证，数字退款不释放实物；已用争议挂起并可下钻；账期冲减只记一次。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "验证发放、撤销和退款动作只有一份权威结果，实物与数字行独立。"
+        }
+      ]
+    },
+    {
+      "id": "ux.delivery.digital-rights-desk",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "数字权益授予与撤销工作台",
+      "summary": "履约运营核对混合订单的数字行，并处理允许的失败回执和撤销。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.delivery"
+      },
+      "scope": "管理履约承诺、指派和交付回执，支持拆批、改派和到店自提。",
+      "owner": "电商交易专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "task": "履约运营核对混合订单的数字行，并处理允许的失败回执和撤销。",
+        "navigation": "履约管理 / 数字权益 / 回执与补偿",
+        "layout": "交付范围、当前权益、最近权威回执、退款与使用结论",
+        "elements": "按订单行、权益类型、提供方和待确认状态筛选；显示发放、使用、撤销、退款等独立状态。",
+        "actions": "查看原授予、按权限补发同一意图、发起撤销复核或转人工。",
+        "states": "只读情况下展示可核对状态。已使用不允许直接撤销或退款。回执未知保留待确认并回查。",
+        "permissions": "只能核对授权渠道；完整兑换链接不展示给运营，异常复核需要原因和权限。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "履约运营核对混合订单的数字行，并处理允许的失败回执和撤销。"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.cap.ecommerce.brand.references.cap.product.channel-publication",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.ecommerce.brand@1",
+      "target": "cap.product.channel-publication@1",
+      "reason": "商品发布引用有效品牌许可，而商品事实由商品中心管理。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.ecommerce.supply.references.model.inventory.stock-state",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.ecommerce.supply@1",
+      "target": "model.inventory.stock-state@1",
+      "reason": "入库和在途可售口径由库存中心解释。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.ecommerce.cart.references.fn.pricing.create-snapshot",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.ecommerce.cart@1",
+      "target": "fn.pricing.create-snapshot@1",
+      "reason": "结算通过报价快照确认而购物车只提示预计金额。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.ecommerce.settlement.references.flow.commerce.reverse-after-sale",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.ecommerce.settlement@1",
+      "target": "flow.commerce.reverse-after-sale@1",
+      "reason": "维持退款、退券与结算冲减彼此可对账。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.ecommerce.support.references.scn.order.service-query",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.ecommerce.support@1",
+      "target": "scn.order.service-query@1",
+      "reason": "以订单详情与受限查询支撑客服处置。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.ecommerce.review.references.cap.order.lifecycle",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.ecommerce.review@1",
+      "target": "cap.order.lifecycle@1",
+      "reason": "订单事实确认评价资格，评价不影响交易完成。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.consumer.list.references.cap.consumer.channel",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.consumer.list@1",
+      "target": "cap.consumer.channel@1",
+      "reason": "消费者频道提供列表入口与范围。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.consumer.content.references.cap.ecommerce.review",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.consumer.content@1",
+      "target": "cap.ecommerce.review@1",
+      "reason": "共享交易评价内容和审核入口。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.consumer.sharing.references.cap.marketing.invite",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.consumer.sharing@1",
+      "target": "cap.marketing.invite@1",
+      "reason": "邀请与奖励归因可复用分享回执，分享不等于达标。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.consumer.feedback.references.cap.ecommerce.support",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.consumer.feedback@1",
+      "target": "cap.ecommerce.support@1",
+      "reason": "客服保留工单责任和结案回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.membership.growth.references.cap.membership.tier",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.membership.growth@1",
+      "target": "cap.membership.tier@1",
+      "reason": "等级评估消费成长记录和适用窗口。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.commercialization.cps.references.flow.commerce.reverse-after-sale",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.commercialization.cps@1",
+      "target": "flow.commerce.reverse-after-sale@1",
+      "reason": "有效销售佣金要能追溯逆向退款和订单行。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.commercialization.cpa.references.model.discovery.delivery-event",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.commercialization.cpa@1",
+      "target": "model.discovery.delivery-event@1",
+      "reason": "计费必须引用可稽核的来源事件而非报表汇总。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.commercialization.cpc.references.cap.discovery.budget-bid",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.commercialization.cpc@1",
+      "target": "cap.discovery.budget-bid@1",
+      "reason": "计划预算和实际有效计费各有来源。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.commercialization.cpm.references.model.discovery.delivery-event",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.commercialization.cpm@1",
+      "target": "model.discovery.delivery-event@1",
+      "reason": "使用经校验的曝光对象而非候选数。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.commercialization.lead.references.cap.commercialization.cpa",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.commercialization.lead@1",
+      "target": "cap.commercialization.cpa@1",
+      "reason": "按线索计费需明确是否满足有效动作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.commercialization.opportunity.references.cap.commercialization.lead",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.commercialization.opportunity@1",
+      "target": "cap.commercialization.lead@1",
+      "reason": "商机承接已确认线索，成交事实由交易系统确认。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.commercialization.placement.references.cap.discovery.creative",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.commercialization.placement@1",
+      "target": "cap.discovery.creative@1",
+      "reason": "售卖资源位依有权素材和投放许可生效。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.commercialization.product.references.cap.billing.subscription",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.commercialization.product@1",
+      "target": "cap.billing.subscription@1",
+      "reason": "订阅是商业产品交付之一，续期条件独立。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.commercialization.offer.references.cap.billing.subscription",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.commercialization.offer@1",
+      "target": "cap.billing.subscription@1",
+      "reason": "订阅保持生效时间、续期及费用权威状态。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.commercialization.commission.references.cap.commercialization.cps",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.commercialization.commission@1",
+      "target": "cap.commercialization.cps@1",
+      "reason": "按销售分佣是佣金确认的一类输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.commercialization.metering.references.cap.commercialization.offer",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.commercialization.metering@1",
+      "target": "cap.commercialization.offer@1",
+      "reason": "用量按适用的套餐版本和合同单位归集。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.commercialization.revenue.references.cap.commercialization.commission",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.commercialization.revenue@1",
+      "target": "cap.commercialization.commission@1",
+      "reason": "毛额、净额及渠道分成有独立事实。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.integration.developer.references.cap.integration.delivery",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.integration.developer@1",
+      "target": "cap.integration.delivery@1",
+      "reason": "事件交付能力需要先走受控接入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.integration.app.references.cap.integration.developer",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.integration.app@1",
+      "target": "cap.integration.developer@1",
+      "reason": "企业主体、联系人与应用身份分开维护。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.integration.provider.references.cap.integration.app",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.integration.provider@1",
+      "target": "cap.integration.app@1",
+      "reason": "委托以有权应用和指定租户为交付范围。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.integration.api.references.fn.integration.reconcile-event",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.integration.api@1",
+      "target": "fn.integration.reconcile-event@1",
+      "reason": "回调遗漏后通过正式接口按权威对象核对。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.integration.authorization.references.cap.integration.app",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.integration.authorization@1",
+      "target": "cap.integration.app@1",
+      "reason": "应用能力和实际租户授权分开。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.integration.signature.references.cap.integration.authorization",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.integration.signature@1",
+      "target": "cap.integration.authorization@1",
+      "reason": "来源校验与是否获准处理业务是两项判断。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.integration.quota.references.cap.integration.api",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.integration.quota@1",
+      "target": "cap.integration.api@1",
+      "reason": "版本化接口说明调用成本与可重试条件。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.integration.bulk.references.cap.integration.api",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.integration.bulk@1",
+      "target": "cap.integration.api@1",
+      "reason": "批次版本复用接口输入及错误协议。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.integration.debug.references.cap.integration.api",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.integration.debug@1",
+      "target": "cap.integration.api@1",
+      "reason": "接口各版本可返回独立且可解释的错误。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.integration.version.references.cap.integration.api",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.integration.version@1",
+      "target": "cap.integration.api@1",
+      "reason": "原接口版本与事件契约共同固定可读语义。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.integration.governance.references.cap.integration.authorization",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.integration.governance@1",
+      "target": "cap.integration.authorization@1",
+      "reason": "治理动作可触发授权撤回，同时保留业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.commercial.billing-settlement.references.cap.commercialization.product",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.commercial.billing-settlement@1",
+      "target": "cap.commercialization.product@1",
+      "reason": "产品固定销售及交付约定。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.commercial.billing-settlement.references.cap.commercialization.offer",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.commercial.billing-settlement@1",
+      "target": "cap.commercialization.offer@1",
+      "reason": "套餐版本匹配计划或合同。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.commercial.billing-settlement.references.cap.billing.subscription",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.commercial.billing-settlement@1",
+      "target": "cap.billing.subscription@1",
+      "reason": "订阅维持服务周期。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.commercial.billing-settlement.references.cap.commercialization.metering",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.commercial.billing-settlement@1",
+      "target": "cap.commercialization.metering@1",
+      "reason": "用量按权威事件及合同单位。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.commercial.billing-settlement.references.cap.commercialization.cps",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.commercial.billing-settlement@1",
+      "target": "cap.commercialization.cps@1",
+      "reason": "销售佣金消费确认后的订单和退款。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.commercial.billing-settlement.references.cap.commercialization.cpa",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.commercial.billing-settlement@1",
+      "target": "cap.commercialization.cpa@1",
+      "reason": "行动认定独立于点击事实。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.commercial.billing-settlement.references.cap.commercialization.cpc",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.commercial.billing-settlement@1",
+      "target": "cap.commercialization.cpc@1",
+      "reason": "按有效点击生成候选费用。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.commercial.billing-settlement.references.cap.commercialization.cpm",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.commercial.billing-settlement@1",
+      "target": "cap.commercialization.cpm@1",
+      "reason": "按合约的有效曝光计量。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.commercial.billing-settlement.references.cap.commercialization.commission",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.commercial.billing-settlement@1",
+      "target": "cap.commercialization.commission@1",
+      "reason": "分佣与财务结算可追踪。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.commercial.billing-settlement.references.fn.payment.query-attempt",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.commercial.billing-settlement@1",
+      "target": "fn.payment.query-attempt@1",
+      "reason": "现金确认由支付服务核对。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.commercial.billing-settlement.references.cap.ecommerce.settlement",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.commercial.billing-settlement@1",
+      "target": "cap.ecommerce.settlement@1",
+      "reason": "已结算交易的迟到变化须关联原结算行。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.model.commercial.usage-settlement.references.flow.commercial.billing-settlement",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "model.commercial.usage-settlement@1",
+      "target": "flow.commercial.billing-settlement@1",
+      "reason": "业务链路提供对象流转和权威入口。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.fn.commercial.approve-credit-adjustment.references.cap.ecommerce.settlement",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "fn.commercial.approve-credit-adjustment@1",
+      "target": "cap.ecommerce.settlement@1",
+      "reason": "跨期调整采用既有结算职责。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.fn.commercial.approve-credit-adjustment.references.flow.commerce.reverse-after-sale",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "fn.commercial.approve-credit-adjustment@1",
+      "target": "flow.commerce.reverse-after-sale@1",
+      "reason": "读取原逆向及退款回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.fn.commercial.approve-credit-adjustment.references.model.commercial.usage-settlement",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "fn.commercial.approve-credit-adjustment@1",
+      "target": "model.commercial.usage-settlement@1",
+      "reason": "调整行保留作用域和原单。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.commercial.late-refund.references.fn.commercial.approve-credit-adjustment",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "check.commercial.late-refund@1",
+      "target": "fn.commercial.approve-credit-adjustment@1",
+      "reason": "用标准冲减操作验收两期回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.commercial.late-refund.references.flow.commercial.billing-settlement",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "check.commercial.late-refund@1",
+      "target": "flow.commercial.billing-settlement@1",
+      "reason": "同时追溯退款与计量。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.settlement.variance-desk.references.fn.commercial.approve-credit-adjustment",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "ux.settlement.variance-desk@1",
+      "target": "fn.commercial.approve-credit-adjustment@1",
+      "reason": "页面调取对应操作、业务约束或权威回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.settlement.variance-desk.references.check.commercial.late-refund",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "ux.settlement.variance-desk@1",
+      "target": "check.commercial.late-refund@1",
+      "reason": "页面调取对应操作、业务约束或权威回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.settlement.variance-desk.references.model.commercial.usage-settlement",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "ux.settlement.variance-desk@1",
+      "target": "model.commercial.usage-settlement@1",
+      "reason": "页面调取对应操作、业务约束或权威回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.integration.partner-journey.references.cap.integration.developer",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.integration.partner-journey@1",
+      "target": "cap.integration.developer@1",
+      "reason": "主体入驻先于应用受理。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.integration.partner-journey.references.cap.integration.app",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.integration.partner-journey@1",
+      "target": "cap.integration.app@1",
+      "reason": "应用版本及环境可追溯。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.integration.partner-journey.references.cap.integration.authorization",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.integration.partner-journey@1",
+      "target": "cap.integration.authorization@1",
+      "reason": "租户批准及撤回为权威记录。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.integration.partner-journey.references.cap.integration.api",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.integration.partner-journey@1",
+      "target": "cap.integration.api@1",
+      "reason": "接口目录提供版本化契约。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.integration.partner-journey.references.cap.integration.signature",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.integration.partner-journey@1",
+      "target": "cap.integration.signature@1",
+      "reason": "按协议确认请求来源。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.integration.partner-journey.references.cap.integration.quota",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.integration.partner-journey@1",
+      "target": "cap.integration.quota@1",
+      "reason": "可解释的限流范围。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.integration.partner-journey.references.cap.integration.bulk",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.integration.partner-journey@1",
+      "target": "cap.integration.bulk@1",
+      "reason": "批量需独立逐条结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.integration.partner-journey.references.cap.integration.delivery",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.integration.partner-journey@1",
+      "target": "cap.integration.delivery@1",
+      "reason": "回调服务交付和记录事件。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.integration.partner-journey.references.check.integration.webhook-replay",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.integration.partner-journey@1",
+      "target": "check.integration.webhook-replay@1",
+      "reason": "重投、过期权限和权威补查验收。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.access.integration.installation-boundaries.references.cap.integration.authorization",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "access.integration.installation-boundaries@1",
+      "target": "cap.integration.authorization@1",
+      "reason": "沿用租户审批与回收。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.access.integration.installation-boundaries.references.check.integration.webhook-replay",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "access.integration.installation-boundaries@1",
+      "target": "check.integration.webhook-replay@1",
+      "reason": "验证权限变化后的回放。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.integration.install-revocation.references.flow.integration.partner-journey",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "check.integration.install-revocation@1",
+      "target": "flow.integration.partner-journey@1",
+      "reason": "从安装进度至撤回覆盖全链路。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.integration.install-revocation.references.access.integration.installation-boundaries",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "check.integration.install-revocation@1",
+      "target": "access.integration.installation-boundaries@1",
+      "reason": "区分环境及租户。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.integration.access-requests.references.flow.integration.partner-journey",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "ux.integration.access-requests@1",
+      "target": "flow.integration.partner-journey@1",
+      "reason": "页面调取对应操作、业务约束或权威回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.integration.access-requests.references.cap.integration.authorization",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "ux.integration.access-requests@1",
+      "target": "cap.integration.authorization@1",
+      "reason": "页面调取对应操作、业务约束或权威回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.integration.access-requests.references.access.integration.installation-boundaries",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "ux.integration.access-requests@1",
+      "target": "access.integration.installation-boundaries@1",
+      "reason": "页面调取对应操作、业务约束或权威回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.delivery.commitment.contains.cap.delivery.digital-entitlement",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.delivery.commitment@1",
+      "target": "cap.delivery.digital-entitlement@1",
+      "reason": "该能力是系统主责下可独立核验的操作边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.delivery.digital-entitlement.has-scenario.scn.delivery.digital-mixed-order",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.delivery.digital-entitlement@1",
+      "target": "scn.delivery.digital-mixed-order@1",
+      "reason": "该场景是能力范围内的代表性触发。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.delivery.digital-mixed-order.realized-by.fn.delivery.resolve-digital-grant",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.delivery.digital-mixed-order@1",
+      "target": "fn.delivery.resolve-digital-grant@1",
+      "reason": "功能回执支撑场景处理与后续恢复。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.delivery.digital-entitlement.has-scenario.scn.delivery.digital-refund-revocation",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.delivery.digital-entitlement@1",
+      "target": "scn.delivery.digital-refund-revocation@1",
+      "reason": "该场景是能力范围内的代表性触发。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.delivery.digital-refund-revocation.realized-by.fn.delivery.resolve-digital-grant",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.delivery.digital-refund-revocation@1",
+      "target": "fn.delivery.resolve-digital-grant@1",
+      "reason": "功能回执支撑场景处理与后续恢复。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.fn.delivery.resolve-digital-grant.requires.fn.benefit.reconcile-intent",
+      "version": 1,
+      "type": "REQUIRES",
+      "source": "fn.delivery.resolve-digital-grant@1",
+      "target": "fn.benefit.reconcile-intent@1",
+      "reason": "可复用权益实例、授予结果及原意图核查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "strength": "SOFT"
+    },
+    {
+      "id": "rel.flow.commerce.digital-rights-reconciliation.references.flow.commerce.order-to-settlement",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.commerce.digital-rights-reconciliation@1",
+      "target": "flow.commerce.order-to-settlement@1",
+      "reason": "在正向交易中新增非物流交付分支。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.commerce.digital-rights-reconciliation.references.flow.commerce.reverse-after-sale",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.commerce.digital-rights-reconciliation@1",
+      "target": "flow.commerce.reverse-after-sale@1",
+      "reason": "维持原订单行、退款和分摊。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.commerce.digital-rights-reconciliation.references.scn.delivery.digital-mixed-order",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.commerce.digital-rights-reconciliation@1",
+      "target": "scn.delivery.digital-mixed-order@1",
+      "reason": "覆盖数字和实体同时存在。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.commerce.digital-rights-reconciliation.references.scn.delivery.digital-refund-revocation",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.commerce.digital-rights-reconciliation@1",
+      "target": "scn.delivery.digital-refund-revocation@1",
+      "reason": "覆盖已使用或部分使用。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.commerce.digital-rights-reconciliation.references.fn.delivery.resolve-digital-grant",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.commerce.digital-rights-reconciliation@1",
+      "target": "fn.delivery.resolve-digital-grant@1",
+      "reason": "发放与撤销有权威查询。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.commerce.digital-rights-reconciliation.references.fn.payment.submit-refund",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.commerce.digital-rights-reconciliation@1",
+      "target": "fn.payment.submit-refund@1",
+      "reason": "退回资金调用权威支付接口。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.commerce.digital-rights-reconciliation.references.fn.commercial.approve-credit-adjustment",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.commerce.digital-rights-reconciliation@1",
+      "target": "fn.commercial.approve-credit-adjustment@1",
+      "reason": "已关账退款走跨期冲减。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.delivery.digital-refund-replay.references.flow.commerce.digital-rights-reconciliation",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "check.delivery.digital-refund-replay@1",
+      "target": "flow.commerce.digital-rights-reconciliation@1",
+      "reason": "覆盖混合交易与逆向补偿的典型测试。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.delivery.digital-rights-desk.references.fn.delivery.resolve-digital-grant",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "ux.delivery.digital-rights-desk@1",
+      "target": "fn.delivery.resolve-digital-grant@1",
+      "reason": "页面调取对应操作、业务约束或权威回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.delivery.digital-rights-desk.references.scn.delivery.digital-refund-revocation",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "ux.delivery.digital-rights-desk@1",
+      "target": "scn.delivery.digital-refund-revocation@1",
+      "reason": "页面调取对应操作、业务约束或权威回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.delivery.digital-rights-desk.references.check.delivery.digital-refund-replay",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "ux.delivery.digital-rights-desk@1",
+      "target": "check.delivery.digital-refund-replay@1",
+      "reason": "页面调取对应操作、业务约束或权威回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    }
+  ]
+}

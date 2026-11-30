@@ -66,6 +66,12 @@ def verify_mysql():
     )
     assert db.query("SELECT COUNT(*) FROM release_card r JOIN release_manifest m ON m.id=r.manifest_id WHERE sequence_no=1") == "62"
     assert db.query("SELECT COUNT(*) FROM release_relation r JOIN release_manifest m ON m.id=r.manifest_id WHERE sequence_no=1") == "68"
+    if plan["sequence"] >= 5:
+        frozen = db.rows("SELECT JSON_ARRAY(m.sequence_no,COUNT(*)) FROM release_manifest m "
+                         "JOIN release_card c ON c.manifest_id=m.id WHERE m.sequence_no>=4 GROUP BY m.sequence_no")
+        intended = [[p["sequence"], sum(len(read(ROOT / "knowledge-data" / folder / "batch.json")["cards"])
+                                       for folder in p["batches"])] for p in release_plans()[3:]]
+        assert sorted(frozen) == intended, (frozen, intended)
     assert db.query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE()") == "25"
     packs = {key(pack): pack for pack in (read(ROOT / "knowledge-data/packages" / name) for name in plan["packages"])}
     verify_packages(db, packs, endpoints)
@@ -155,6 +161,8 @@ def verify_http():
             assert detail["summary"]["lifecycle"] == "DRAFT"
             assert any(r["target"]["id"] == endpoint for r in detail["relations"])
             client.get("/knowledge/{id}/versions/{version}", f"/knowledge/{flow}/versions/1?release=3", status=404)
+    if latest >= 5:
+        verify_balanced_content(client, latest)
     assert len(client.get("/knowledge/{id}", "/knowledge/ux.product.editor")["designExample"]["form"]) >= 3
     client.get("/knowledge/{id}/versions/{version}", "/knowledge/ux.product.editor/versions/1?release=1", status=404)
     client.get("/maps/{view}", "/maps/ecommerce")
@@ -177,12 +185,19 @@ def verify_http():
     if latest >= 4:
         ranked.update({"Webhook": "check.integration.webhook-replay", "到店自提": "cap.order.store-pickup",
                        "电商逆向全链路": "flow.commerce.reverse-after-sale"})
+    if latest >= 5:
+        ranked.update({"营销活动全链路": "flow.marketing.campaign-lifecycle", "活动发布": "ux.campaign.release-workbench"})
+    if latest >= 6:
+        ranked.update({"用户增长全链路": "flow.growth.user-lifecycle", "搜推广告全链路": "flow.discovery.search-reco-ad-delivery"})
+    if latest >= 7:
+        ranked.update({"CPS": "cap.commercialization.cps", "开放平台接入全链路": "flow.integration.partner-journey",
+                       "虚拟交付": "flow.commerce.digital-rights-reconciliation"})
     for query, prefix in ranked.items():
         result = client.get("/search", "/search?" + urllib.parse.urlencode({"q": query}))
         ids = [i["ref"]["id"] for i in result["items"][:4]]
         assert any(id.startswith(prefix) for id in ids), (query, ids)
         print(query, "→", ", ".join(ids))
-    missing = client.get("/search", "/search?q=CPS")
+    missing = client.get("/search", "/search?q=CPS" + ("&release=4" if latest >= 7 else ""))
     assert missing["total"] == 0 and "尚待建设" in missing["gap"]
     match = client.get("/search", "/search?domain=domain.shop&terminal=terminal.ops&limit=1")
     assert match["total"] > 1 and match["nextCursor"]
@@ -196,6 +211,42 @@ def verify_http():
     client.get("/home", status=401)
     assert len(client.operations) == 16
     print("PASS HTTP: 16 OpenAPI operations, search ranking, cursor, CSRF and lifecycle")
+
+
+def verify_balanced_content(client, latest):
+    steps = {
+        5: ("marketing", "campaign-center", "ux.campaign.release-workbench",
+            {"flow.marketing.campaign-lifecycle": "fn.benefit.reconcile-intent"}),
+        6: ("membership", "segments", "ux.membership.segment-preview",
+            {"flow.discovery.search-reco-ad-delivery": "cap.discovery.budget-bid",
+             "flow.growth.user-lifecycle": "cap.membership.retention"}),
+        7: ("ecommerce", "delivery", "ux.delivery.digital-rights-desk",
+            {"flow.commercial.billing-settlement": "cap.commercialization.cps",
+             "flow.integration.partner-journey": "cap.integration.authorization",
+             "flow.commerce.digital-rights-reconciliation": "fn.commercial.approve-credit-adjustment"}),
+    }
+    for sequence, (topic, module, sample, flows) in steps.items():
+        if sequence > latest:
+            break
+        scope = f"release={sequence}"
+        path = f"/maps/{topic}?module=module.{topic}.{module}&{scope}"
+        active = client.get("/maps/{view}", path)["module"]
+        assert any(x["ref"]["id"] == sample for menu in active["menus"] for x in menu["entries"]), path
+        preview = client.get("/knowledge/{id}/versions/{version}", f"/knowledge/{sample}/versions/1?{scope}")
+        assert preview["summary"]["lifecycle"] == "DRAFT" and preview["designExample"]["form"]
+        for flow, target in flows.items():
+            path = f"/knowledge/{flow}/versions/1?release="
+            detail = client.get("/knowledge/{id}/versions/{version}", path + str(sequence))
+            assert detail["summary"]["lifecycle"] == "DRAFT"
+            assert any(e["target"]["id"] == target for e in detail["relations"]), flow
+            client.get("/knowledge/{id}/versions/{version}", path + str(sequence - 1), status=404)
+    for sequence in (4, latest):
+        plan = release_plans()[sequence - 1]
+        catalog = read(ROOT / "knowledge-data" / plan["catalog"])
+        expected = {m["key"]: len(m["refs"]) for t in catalog["topics"].values()
+                    for g in t["moduleGroups"] for m in g["modules"]}
+        visible = client.get("/maps/{view}", f"/maps/atlas?release={sequence}")["moduleGroups"]
+        assert {m["key"]: m["count"] for g in visible for m in g["modules"]} == expected, sequence
 
 
 if __name__ == "__main__":
