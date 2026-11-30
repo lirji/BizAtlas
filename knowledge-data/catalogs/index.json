@@ -1,5 +1,5 @@
 {
-  "version": "seed-24",
+  "version": "seed-25",
   "classification": {
     "terminal": [
       "terminal.ops",
@@ -1188,7 +1188,8 @@
       "related": [
         "membership",
         "ecommerce",
-        "discovery"
+        "discovery",
+        "analytics"
       ],
       "gap": "补齐授权活动、奖池配置和风控复核。",
       "domains": {
@@ -6091,6 +6092,135 @@
               "gaps": [
                 "报价、订单、合同、续约不在本批；实际阶段赢单率和业务金额口径待取样"
               ]
+            }
+          ]
+        }
+      ]
+    },
+    "analytics": {
+      "title": "数据分析",
+      "scope": "用可验证的事件和统一口径回答产品进展与运营问题，涵盖数据采集、行为转化及质量诊断。",
+      "related": [
+        "ecommerce",
+        "marketing",
+        "crm"
+      ],
+      "gap": "本批聚焦行为事件和结算漏斗；指标目录、留存、归因与实验按后续批次推进。",
+      "domains": {
+        "domain.analytics": {
+          "title": "产品分析与事件治理",
+          "definition": "管理业务事件、质量回执、数据观察口径与运营诊断。",
+          "level": "L0",
+          "status": "CATALOG",
+          "groups": [
+            {
+              "level": "L1",
+              "title": "行为事件规划与采集质量",
+              "definition": "将业务动作写成可验收的事件规范，把采集故障和用户行为变化分开。",
+              "status": "CANDIDATE",
+              "ref": "cap.analytics.event-contract@1",
+              "children": [
+                {
+                  "level": "L2",
+                  "title": "事件规范验证与差异监控",
+                  "definition": "在发布前验收事件来源、版本、字段和去重；上线后把不符合规范的数据转成可追踪问题。",
+                  "status": "CANDIDATE",
+                  "ref": "cap.analytics.event-acceptance@1",
+                  "children": [],
+                  "key": "cap.analytics.event-acceptance"
+                }
+              ],
+              "key": "cap.analytics.event-contract"
+            },
+            {
+              "level": "L1",
+              "title": "行为漏斗配置与转化诊断",
+              "definition": "用相同身份和观察时段测量逐步完成比例，对漏报、范围变化和经营问题分别排查。",
+              "status": "CANDIDATE",
+              "ref": "cap.analytics.funnel-diagnostics@1",
+              "children": [],
+              "key": "cap.analytics.funnel-diagnostics"
+            },
+            {
+              "key": "planned-analytics-retention",
+              "level": "L1",
+              "title": "用户分群与队列留存",
+              "status": "PLANNED",
+              "children": []
+            },
+            {
+              "key": "planned-analytics-experiment",
+              "level": "L1",
+              "title": "实验评估与经营归因",
+              "status": "PLANNED",
+              "children": []
+            }
+          ]
+        }
+      },
+      "moduleGroups": [
+        {
+          "title": "行为数据与运营分析",
+          "modules": [
+            {
+              "key": "module.analytics.event-governance",
+              "title": "行为埋点与事件治理",
+              "domain": "domain.analytics",
+              "refs": [
+                "cap.analytics.event-contract@1",
+                "cap.analytics.event-acceptance@1",
+                "scn.analytics.event-break@1",
+                "fn.analytics.publish-event-spec@1",
+                "model.analytics.event-funnel@1",
+                "ux.analytics.event-spec@1",
+                "flow.analytics.events-to-insight@1",
+                "check.analytics.funnel-evidence@1"
+              ],
+              "definition": "维护事件、数据权限、规范版本和受理质量，把采集问题定位到可修复的应用与发布。",
+              "objects": [
+                "事件规范、原事件、校验失败记录和采集回执",
+                "数据产品、终端研发、采集研发、运营分析"
+              ],
+              "lifecycle": [
+                "定义业务动作",
+                "样本预检",
+                "受理与质量监控"
+              ],
+              "gaps": [
+                "离线采集、用户授权变化和错误重放需真实接入验证"
+              ]
+            },
+            {
+              "key": "module.analytics.funnel",
+              "title": "路径漏斗与转化诊断",
+              "domain": "domain.analytics",
+              "refs": [
+                "cap.analytics.funnel-diagnostics@1",
+                "scn.analytics.checkout-funnel@1",
+                "fn.analytics.inspect-funnel@1",
+                "rule.analytics.ordered-closed-funnel@1",
+                "metric.analytics.checkout-step-conversion@1",
+                "case.analytics.ga4-open-closed@1",
+                "ux.analytics.checkout-funnel@1",
+                "flow.analytics.events-to-insight@1",
+                "model.analytics.event-funnel@1",
+                "check.analytics.funnel-evidence@1"
+              ],
+              "definition": "按有序行为和同一批次复盘结算路径，先验证观察口径和数据质量，再定位转化差异。",
+              "objects": [
+                "身份逻辑、入组窗口、阶段、口径版本、计算快照",
+                "业务运营、数据产品、分析师、交易系统"
+              ],
+              "lifecycle": [
+                "选择队列",
+                "核对时间与身份",
+                "比较阶段",
+                "确认业务行动"
+              ],
+              "gaps": [
+                "跨设备身份、实时与离线对账、实验因果及跨渠道 attribution 待独立研究"
+              ],
+              "researchPack": "pkg.module.analytics-funnel@1"
             }
           ]
         }

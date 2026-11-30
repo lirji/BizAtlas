@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-25",
+  "id": "pkg.module.analytics-funnel",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "行为事件与转化漏斗研究包",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "可授权的产品行为分析，覆盖事件定义、采集回执、质量监控、闭合漏斗和差异诊断。跨设备归因与实验因果另议",
+  "members": [
+    {
+      "ref": "cap.analytics.event-contract@1",
+      "role": "REQUIRED",
+      "reason": "行为事件规划与采集质量用于从事件到指标的设计核对"
+    },
+    {
+      "ref": "cap.analytics.funnel-diagnostics@1",
+      "role": "REQUIRED",
+      "reason": "行为漏斗配置与转化诊断用于从事件到指标的设计核对"
+    },
+    {
+      "ref": "cap.analytics.event-acceptance@1",
+      "role": "REQUIRED",
+      "reason": "事件规范验证与差异监控用于从事件到指标的设计核对"
+    },
+    {
+      "ref": "scn.analytics.event-break@1",
+      "role": "REQUIRED",
+      "reason": "版本切换后支付事件变少用于从事件到指标的设计核对"
+    },
+    {
+      "ref": "scn.analytics.checkout-funnel@1",
+      "role": "REQUIRED",
+      "reason": "定位结算转化漏斗的下降步骤用于从事件到指标的设计核对"
+    },
+    {
+      "ref": "fn.analytics.publish-event-spec@1",
+      "role": "REQUIRED",
+      "reason": "发布事件采集规范与预检用于从事件到指标的设计核对"
+    },
+    {
+      "ref": "fn.analytics.inspect-funnel@1",
+      "role": "REQUIRED",
+      "reason": "按同一分组下钻漏斗差异用于从事件到指标的设计核对"
+    },
+    {
+      "ref": "rule.analytics.ordered-closed-funnel@1",
+      "role": "REQUIRED",
+      "reason": "闭合漏斗的顺序、观察窗与分母用于从事件到指标的设计核对"
+    },
+    {
+      "ref": "model.analytics.event-funnel@1",
+      "role": "REQUIRED",
+      "reason": "事件、身份与漏斗口径版本模型用于从事件到指标的设计核对"
+    },
+    {
+      "ref": "metric.analytics.checkout-step-conversion@1",
+      "role": "REQUIRED",
+      "reason": "结算各步骤转化率用于从事件到指标的设计核对"
+    },
+    {
+      "ref": "case.analytics.ga4-open-closed@1",
+      "role": "REQUIRED",
+      "reason": "GA4 开放与闭合漏斗的公开实践用于从事件到指标的设计核对"
+    },
+    {
+      "ref": "flow.analytics.events-to-insight@1",
+      "role": "REQUIRED",
+      "reason": "从行为事件规范到转化复盘用于从事件到指标的设计核对"
+    },
+    {
+      "ref": "check.analytics.funnel-evidence@1",
+      "role": "REQUIRED",
+      "reason": "漏斗去重、迟到和无授权验收用于从事件到指标的设计核对"
+    },
+    {
+      "ref": "ux.analytics.checkout-funnel@1",
+      "role": "REQUIRED",
+      "reason": "结算漏斗诊断工作台用于从事件到指标的设计核对"
+    },
+    {
+      "ref": "ux.analytics.event-spec@1",
+      "role": "REQUIRED",
+      "reason": "事件规范与发布预检表单用于从事件到指标的设计核对"
+    }
+  ],
+  "relations": [
+    "rel.cap.analytics.event-contract.contains.cap.analytics.event-acceptance@1",
+    "rel.cap.analytics.event-acceptance.has-scenario.scn.analytics.event-break@1",
+    "rel.cap.analytics.funnel-diagnostics.has-scenario.scn.analytics.checkout-funnel@1",
+    "rel.scn.analytics.event-break.realized-by.fn.analytics.publish-event-spec@1",
+    "rel.scn.analytics.checkout-funnel.realized-by.fn.analytics.inspect-funnel@1",
+    "rel.rule.analytics.ordered-closed-funnel.governs.fn.analytics.inspect-funnel@1",
+    "rel.model.analytics.event-funnel.related-to.flow.analytics.events-to-insight@1",
+    "rel.metric.analytics.checkout-step-conversion.related-to.rule.analytics.ordered-closed-funnel@1",
+    "rel.ux.analytics.event-spec.related-to.fn.analytics.publish-event-spec@1",
+    "rel.ux.analytics.checkout-funnel.related-to.metric.analytics.checkout-step-conversion@1",
+    "rel.ux.analytics.checkout-funnel.related-to.fn.analytics.inspect-funnel@1",
+    "rel.case.analytics.ga4-open-closed.related-to.rule.analytics.ordered-closed-funnel@1",
+    "rel.check.analytics.funnel-evidence.related-to.flow.analytics.events-to-insight@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "跨设备身份、实时与离线对账、实验因果及跨渠道 attribution 待独立研究"
+  ],
+  "reviewTrigger": "业务边界、关键规则、页面或来源变化时复核"
+}

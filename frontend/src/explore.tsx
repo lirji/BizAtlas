@@ -39,6 +39,7 @@ export const TOPIC_ICON: Record<string, string> = {
   commercialization: "chart",
   "open-platform": "code",
   crm: "people",
+  analytics: "chart",
 };
 const QUICK = ["店铺", "商家入驻", "抽奖超时怎么办", "B端订单页面", "SKU"];
 const DIMENSIONS: Record<string, string> = {
@@ -433,6 +434,7 @@ export function DomainPage() {
                         commercialization: "商业化运营",
                         "open-platform": "开放平台",
                         crm: "CRM 客户管理",
+                        analytics: "数据分析",
                       } as Record<string, string>
                     )[t] || t}
                     <Icon name="chevron" size={13} />

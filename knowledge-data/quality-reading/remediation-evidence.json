@@ -998,6 +998,63 @@
           "evidence": "实际浏览器桌面及窄屏：R24-cap.account.identity-1440.png"
         }
       }
+    },
+    "25": {
+      "apiMatches": 482,
+      "previews": 54,
+      "prototypesInRuntime": 29,
+      "explainedInRuntime": 10,
+      "bodyRevisions": 0,
+      "tasks": {
+        "metric.analytics.checkout-step-conversion@1": {
+          "type": "METRIC",
+          "topic": "analytics",
+          "kind": "reading",
+          "evidence": "桌面和窄屏核对模拟漏斗与数值"
+        },
+        "ux.analytics.checkout-funnel@1": {
+          "type": "UX_PATTERN",
+          "topic": "analytics",
+          "kind": "prototype",
+          "evidence": "操作质量排查及支付差异原型"
+        },
+        "flow.analytics.events-to-insight@1": {
+          "type": "FLOW",
+          "topic": "analytics",
+          "kind": "flow",
+          "evidence": "窄屏操作复盘变化节点"
+        },
+        "rule.analytics.ordered-closed-funnel@1": {
+          "type": "RULE",
+          "topic": "analytics",
+          "kind": "ordinary",
+          "evidence": "浏览器窄屏抽查原正文"
+        },
+        "scn.analytics.event-break@1": {
+          "type": "SCENARIO",
+          "topic": "analytics",
+          "kind": "ordinary",
+          "evidence": "浏览器窄屏抽查原正文"
+        },
+        "cap.crm.customer-records@1": {
+          "type": "CAPABILITY",
+          "topic": "crm",
+          "kind": "ordinary",
+          "evidence": "浏览器窄屏抽查原正文"
+        },
+        "cap.consumer.home@1": {
+          "type": "CAPABILITY",
+          "topic": "c-end",
+          "kind": "ordinary",
+          "evidence": "浏览器窄屏抽查原正文"
+        },
+        "cap.integration.signature@1": {
+          "type": "CAPABILITY",
+          "topic": "open-platform",
+          "kind": "ordinary",
+          "evidence": "浏览器窄屏抽查原正文"
+        }
+      }
     }
   }
 }

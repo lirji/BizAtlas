@@ -82,6 +82,14 @@
         "ux.crm.lead-desk@1",
         "check.crm.lead-handoff-once@1"
       ]
+    },
+    "module.analytics.funnel": {
+      "depth": "D2",
+      "since": 25,
+      "anchors": [
+        "flow.analytics.events-to-insight@1",
+        "ux.analytics.checkout-funnel@1"
+      ]
     }
   },
   "flows": {
