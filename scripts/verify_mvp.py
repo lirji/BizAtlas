@@ -203,6 +203,8 @@ def verify_http():
         ranked.update({"积分账户与退款复核台": "ux.points.account-console", "积分到期": "rule.points.expiry-and-holds"})
     if latest >= 10:
         verify_reading(client, latest)
+    if latest >= 11:
+        verify_partner_reading(client, latest)
     for query, prefix in ranked.items():
         result = client.get("/search", "/search?" + urllib.parse.urlencode({"q": query}))
         ids = [i["ref"]["id"] for i in result["items"][:4]]
@@ -263,6 +265,31 @@ def verify_reading(client, latest):
                 if result["ref"]["id"] == current["summary"]["ref"]["id"]]
     assert versions == [2]
     print("PASS knowledge reading: exact version, release isolation, process projection and scoped search")
+
+
+def verify_partner_reading(client, latest):
+    route = "/maps/open-platform?module=module.open-platform.authorization"
+    current = client.get("/maps/{view}", route)["module"]
+    assert current["depth"] == "D2"
+    assert any(menu["terminal"] == "terminal.merchant" for menu in current["menus"])
+    archived = client.get("/maps/{view}", route + "&release=10")["module"]
+    assert "depth" not in archived and all(menu["terminal"] != "terminal.merchant" for menu in archived["menus"])
+    detail_route = "/knowledge/ux.integration.event-log/versions/1"
+    contract = "/knowledge/{id}/versions/{version}"
+    log = client.get(contract, f"{detail_route}?release={latest}")
+    old = client.get(contract, f"{detail_route}?release=10")
+    assert {"投递结果", "业务处理结果"} <= {field["label"] for field in log["designExample"]["fields"]}
+    assert "reading" in log and "reading" not in old and "designExample" not in old
+    t = client.get("/session/csrf")
+    export_route = (f"/maps/open-platform/system-pack?module=module.open-platform.webhook"
+                    f"&release={latest}&purpose=RESEARCH&workspace=reference")
+    pack = client.call("POST", "/maps/{topic}/system-pack", export_route,
+                       {"format": "JSON", "sections": ["UX_PATTERN", "MENU", "CHECK"]},
+                       {t["headerName"]: t["token"]})
+    assert pack["ready"] and pack["researchPack"] == "pkg.module.partner-integration@2"
+    assert any(item["summary"]["ref"]["id"] == "ux.integration.event-log" and item["detail"]["reading"]
+               for item in pack["members"])
+    print("PASS partner design: release-specific menus, structured pages, exact pack and historical reads")
 
 
 def verify_system_pack(client, latest):

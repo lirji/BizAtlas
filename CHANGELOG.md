@@ -4,6 +4,7 @@
 
 | 版本 | 变更入口 |
 | --- | --- |
+| 第 09 步 · 探索发行 11 | [开放平台授权与回调设计走查](knowledge-data/quality-reading/开放平台授权与回调设计走查.md) · [存量质量台账](knowledge-data/quality-reading/存量质量台账.md) |
 | 第 09 步 · 探索发行 10 | [存量知识质量台账](knowledge-data/quality-reading/存量质量台账.md) · [新编写与阅读规范](docs/knowledge-standard/01-知识类型与编写.md#分层阅读与内容验收) |
 | 第 09 步 · 产品体验升级 | [知识探索工作区、设计中心和复用验收](docs/product-design/全站体验验收.md) |
 | 第 09 步 · 探索发行 9 | [会员与积分中心 D2](knowledge-data/membership-points-depth/会员与积分中心设计走查.md) · [批次证据与下一批](KNOWLEDGE_PROGRESS.md#已验收批次与下一批) |

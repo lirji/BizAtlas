@@ -80,13 +80,13 @@ class SeedData implements ApplicationRunner {
         packages.forEach(digestInput::add);
         if (!design.isEmpty()) digestInput.add(design);
         String digest = HexFormat.of().formatHex(sha(digestInput.toString()));
-        boolean changed = policy.change(() -> {
+        boolean changed = policy.installSeed(() -> {
             String previous = db.receipt(sequence);
             if (digest.equals(previous)) return false;
             if (previous != null) throw new IllegalStateException("已登记的探索发行输入发生变更 " + sequence);
             create(sequence, batches, packages, catalog, sources, terms, design, digest);
             return true;
-        }, Boolean.TRUE::equals);
+        });
         var logger = LoggerFactory.getLogger(getClass());
         if (changed) logger.info("已建立研究种子探索发行 #{}", sequence);
         else logger.info("研究种子回执已存在，复用原发行 #{}", sequence);

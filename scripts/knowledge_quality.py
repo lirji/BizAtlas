@@ -47,7 +47,6 @@ def render():
                  for pack in [read(DATA / "packages" / file)]}
     edge_scope = {read(DATA / historical["catalog"])["version"]: load_seed(checks, historical)[2]
                   for historical in plans}
-    taxonomy = read(DATA / plan["catalog"])["version"]
     usage = Counter()
     neighbors = defaultdict(set)
     duplicate_summaries = Counter((c["type"], c["summary"]) for c in cards.values())
@@ -126,17 +125,17 @@ def render():
         rows.append(f"| {topic} | {table_text(module['title'])} · `{module['key']}` | "
                     f"{len(refs)}／{len(refs & authored)} | {flags} |")
     rows.extend(["", "## 研究包复用与精确闭包", "",
-                 "| 包版本 | 用途 | 直接与继承知识 | 有当前解读 | 已登记缺口 |",
+                 "| 包版本 | 用途 | 直接与继承知识 | 与当前解读相同的精确引用 | 已登记缺口 |",
                  "| --- | --- | ---: | ---: | ---: |"])
     for exact, pack in sorted(manifests.items()):
         closure = package_content(exact, manifests, archive, archived_edges, sources, edge_scope=edge_scope)
         keys = set(closure["cards"])
         rows.append(f"| {table_text(pack['title'])} · `{exact}` | {pack['kind']} | "
-                    f"{len(keys)} | {len(keys & authored) if pack['taxonomyVersion'] == taxonomy else '—'} | "
+                    f"{len(keys)} | {len(keys & authored)} | "
                     f"{len(pack['gaps'])} |")
     rows.extend(["", "## 编辑复核次序", "",
                  "先走查跨系统入口、共享页面及已具备产品设计资产的流程和规则。用后续批次覆盖每条 P1 队列，"
-                 "优先复用既有场景、案例和图形数据。开放平台授权变化与回调恢复、会员积分退款、CPS 退佣的业务闭环作为下一批联动验证。"
+                 "优先复用既有场景、案例和图形数据。下一批联动走查 CPS 退佣、增长触达及跨账期差异，补齐 B/C 端共享旅程。"
                  "同题 P2 在对应系统深化时处理。新证据经领域复核后按独立版本更新。", ""])
     return "\n".join(rows)
 

@@ -1,0 +1,154 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-11",
+  "id": "pkg.module.partner-integration",
+  "version": 2,
+  "kind": "MODULE",
+  "title": "开放平台接入与回执研究包",
+  "scope": "从入驻、应用、授权及接口到回调差异和退出",
+  "use": "RESEARCH",
+  "owner": "业务专题编辑",
+  "reviewTrigger": "业务边界、服务政策、对账证据或授权变化时复查",
+  "members": [
+    {
+      "ref": "cap.integration.developer@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.integration.app@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "flow.integration.partner-journey@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "access.integration.installation-boundaries@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "check.integration.install-revocation@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "ux.integration.access-requests@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.integration.provider@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.integration.api@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.integration.authorization@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.integration.signature@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.integration.quota@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.integration.bulk@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.integration.debug@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "check.integration.webhook-replay@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.integration.version@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.integration.governance@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "cap.integration.delivery@1",
+      "role": "REQUIRED",
+      "reason": "支持当前范围下的产品设计或可验收协作"
+    },
+    {
+      "ref": "fn.integration.reconcile-event@1",
+      "role": "REQUIRED",
+      "reason": "保留事件去重、授权补查和业务一致性核对职责。"
+    },
+    {
+      "ref": "ux.integration.event-log@1",
+      "role": "REQUIRED",
+      "reason": "提供事件、投递及真实处理分开定位的运营入口。"
+    },
+    {
+      "ref": "scn.integration.duplicate-delivery@1",
+      "role": "OPTIONAL",
+      "reason": "支持用重复投递和历史回执走查异常恢复。"
+    }
+  ],
+  "relations": [
+    "rel.check.integration.webhook-replay.references.scn.integration.duplicate-delivery@1",
+    "rel.check.integration.webhook-replay.references.fn.integration.reconcile-event@1",
+    "rel.cap.integration.developer.references.cap.integration.delivery@1",
+    "rel.cap.integration.app.references.cap.integration.developer@1",
+    "rel.cap.integration.provider.references.cap.integration.app@1",
+    "rel.cap.integration.api.references.fn.integration.reconcile-event@1",
+    "rel.cap.integration.authorization.references.cap.integration.app@1",
+    "rel.cap.integration.signature.references.cap.integration.authorization@1",
+    "rel.cap.integration.quota.references.cap.integration.api@1",
+    "rel.cap.integration.bulk.references.cap.integration.api@1",
+    "rel.cap.integration.debug.references.cap.integration.api@1",
+    "rel.cap.integration.version.references.cap.integration.api@1",
+    "rel.cap.integration.governance.references.cap.integration.authorization@1",
+    "rel.flow.integration.partner-journey.references.cap.integration.developer@1",
+    "rel.flow.integration.partner-journey.references.cap.integration.app@1",
+    "rel.flow.integration.partner-journey.references.cap.integration.authorization@1",
+    "rel.flow.integration.partner-journey.references.cap.integration.api@1",
+    "rel.flow.integration.partner-journey.references.cap.integration.signature@1",
+    "rel.flow.integration.partner-journey.references.cap.integration.quota@1",
+    "rel.flow.integration.partner-journey.references.cap.integration.bulk@1",
+    "rel.flow.integration.partner-journey.references.cap.integration.delivery@1",
+    "rel.flow.integration.partner-journey.references.check.integration.webhook-replay@1",
+    "rel.access.integration.installation-boundaries.references.cap.integration.authorization@1",
+    "rel.access.integration.installation-boundaries.references.check.integration.webhook-replay@1",
+    "rel.check.integration.install-revocation.references.flow.integration.partner-journey@1",
+    "rel.check.integration.install-revocation.references.access.integration.installation-boundaries@1",
+    "rel.ux.integration.access-requests.references.flow.integration.partner-journey@1",
+    "rel.ux.integration.access-requests.references.cap.integration.authorization@1",
+    "rel.ux.integration.access-requests.references.access.integration.installation-boundaries@1",
+    "rel.cap.integration.delivery.has-scenario.scn.integration.duplicate-delivery@1",
+    "rel.scn.integration.duplicate-delivery.realized-by.fn.integration.reconcile-event@1",
+    "rel.ux.integration.event-log.references.cap.integration.delivery@1",
+    "rel.ux.integration.event-log.references.scn.integration.duplicate-delivery@1",
+    "rel.ux.integration.event-log.references.fn.integration.reconcile-event@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "生产授权边界与回收传播时效需实际联调"
+  ]
+}

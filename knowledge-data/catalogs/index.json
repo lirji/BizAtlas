@@ -1,5 +1,5 @@
 {
-  "version": "seed-10",
+  "version": "seed-11",
   "classification": {
     "terminal": [
       "terminal.ops",
@@ -5622,7 +5622,8 @@
               ],
               "gaps": [
                 "模板应用、开发环境隔离和凭证轮换需验收"
-              ]
+              ],
+              "researchPack": "pkg.module.partner-integration@2"
             },
             {
               "key": "module.open-platform.provider",
@@ -5692,7 +5693,8 @@
               ],
               "gaps": [
                 "旧数据保留策略与撤回传播时限需制度和实测"
-              ]
+              ],
+              "researchPack": "pkg.module.partner-integration@2"
             },
             {
               "key": "module.open-platform.signature",
@@ -5760,6 +5762,25 @@
                 "scn.integration.duplicate-delivery@1",
                 "ux.integration.event-log@1",
                 "check.integration.webhook-replay@1"
+              ],
+              "researchPack": "pkg.module.partner-integration@2",
+              "definition": "将获准业务变化通知合作方，帮助运营分别核对通知送达与业务状态。",
+              "objects": [
+                "订阅与接收方",
+                "业务事件",
+                "投递尝试",
+                "差异及核对回执"
+              ],
+              "lifecycle": [
+                "登记订阅及授权",
+                "生成事件并投递",
+                "记录送达与处理结果",
+                "授权内重投或补查",
+                "确认状态并保留回执"
+              ],
+              "gaps": [
+                "对接方事件身份、顺序与重投窗口待核验",
+                "实际权限传播时限和延迟指标待联调"
               ]
             },
             {

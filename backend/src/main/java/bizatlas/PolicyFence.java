@@ -2,6 +2,8 @@ package bizatlas;
 
 import java.util.*;
 import java.util.function.Function;
+import java.util.function.Predicate;
+import java.util.function.Supplier;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
@@ -10,9 +12,11 @@ import org.springframework.transaction.support.TransactionTemplate;
 /** 授权、知识和结果披露共用一次读取栅栏。 */
 @Service
 class PolicyFence {
+    private static final int SEED_INSTALL_TIMEOUT_SECONDS = 30;
     private final AtlasMapper mapper;
     private final TransactionTemplate snapshot;
     private final TransactionTemplate writer;
+    private final TransactionTemplate seedWriter;
 
     record Access(long id, String key, String label, boolean admin) {}
     private record Checked<T>(boolean changed, T value) {}
@@ -25,6 +29,8 @@ class PolicyFence {
         snapshot.setTimeout(8);
         writer = new TransactionTemplate(transactionManager);
         writer.setTimeout(10);
+        seedWriter = new TransactionTemplate(transactionManager);
+        seedWriter.setTimeout(SEED_INSTALL_TIMEOUT_SECONDS);
     }
 
     /** 最终在主库事务内显式加共享锁做当前读，锁持有至事务结束。 */
@@ -42,12 +48,21 @@ class PolicyFence {
     }
 
     /** 所有会改变披露范围的命令先取同一把锁，并在事务提交前更新 epoch。 */
-    <T> T change(java.util.function.Supplier<T> command) {
+    <T> T change(Supplier<T> command) {
         return change(command, value -> true);
     }
 
-    <T> T change(java.util.function.Supplier<T> command, java.util.function.Predicate<T> changed) {
-        return writer.execute(status -> {
+    <T> T change(Supplier<T> command, Predicate<T> changed) {
+        return write(writer, command, changed);
+    }
+
+    /** 启动导入逐份校验累计清单，单份发行原子入库的时限独立于在线权限写入。 */
+    boolean installSeed(Supplier<Boolean> command) {
+        return Boolean.TRUE.equals(write(seedWriter, command, Boolean.TRUE::equals));
+    }
+
+    private <T> T write(TransactionTemplate transaction, Supplier<T> command, Predicate<T> changed) {
+        return transaction.execute(status -> {
             mapper.lockEpoch();
             T result = command.get();
             if (changed.test(result)) mapper.advanceEpoch();

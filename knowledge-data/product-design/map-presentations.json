@@ -56,6 +56,23 @@
       "anchors": [
         "flow.points.order-reward-reversal@1"
       ]
+    },
+    "module.open-platform.authorization": {
+      "depth": "D2",
+      "since": 11,
+      "anchors": [
+        "ux.integration.access-requests@1",
+        "check.integration.install-revocation@1"
+      ]
+    },
+    "module.open-platform.webhook": {
+      "depth": "D2",
+      "since": 11,
+      "anchors": [
+        "ux.integration.event-log@1",
+        "fn.integration.reconcile-event@1",
+        "check.integration.webhook-replay@1"
+      ]
     }
   },
   "flows": {

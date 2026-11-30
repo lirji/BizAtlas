@@ -1,6 +1,6 @@
 # BizAtlas · 知识质量与阅读体验
 
-- 当前交付基线 `a5a6481`，任务分支 `feat/bizatlas-knowledge-quality`。承接全站知识内容、编写标准、阅读组件、系统总览及证据的增量升级。原有未跟踪的 `.idea/` 保留。
-- 探索发行 10 已在本地同步。17 项跨专题解读与十二种类型正文已实现。430 项存量卡片、130 个目录模块和 30 个包版本已扫描。修正搜推广告全链路范围并保留旧发行。业务核验和下一批范围见[知识建设台账](KNOWLEDGE_PROGRESS.md#探索发行-10-的阅读升级)和[存量质量台账](knowledge-data/quality-reading/存量质量台账.md)。
-- 已通过静态知识校验、真实 MySQL 还原、17 项 HTTP 契约和隔离 MySQL 权限回归。最终浏览器复测见 `.runtime/quality-playwright-final.log`。本地验证证据与桌面、移动截图位于 `.runtime/quality-evidence/`。
-- 恢复时运行 `scripts/verify_knowledge.py`、`scripts/knowledge_quality.py`、`scripts/knowledge_progress.py`，先从开放平台授权变更与回调异常复核队列继续。下一批以单独的探索发行推进。
+- 任务分支 `feat/bizatlas-knowledge-quality`。发行 10 已提交（`e06b350`），发行 11 已完成独立验收，交付范围见[知识建设台账](KNOWLEDGE_PROGRESS.md#探索发行-11-的业务深化)。原有未跟踪的 `.idea/` 保留。
+- 发行 10 已完成本地同步和幂等重启。静态、真实 MySQL、17 项 HTTP、隔离权限回归及 22 条浏览器用例通过。截图位于 `.runtime/quality-evidence/`。
+- 发行 11 本地同步、重复同步、真实 HTTP、隔离 MySQL 及 23 条浏览器用例通过。累计种子导入曾遇到事务超时，启动导入使用独立 30 秒事务时限及原授权栅栏。证据见 `.runtime/quality-release11-test-final.log`、`.runtime/quality-release11-repeat.log` 与截图目录。
+- 后续从[存量质量台账](knowledge-data/quality-reading/存量质量台账.md)的 CPS 退佣、增长触达及跨账期差异恢复，复核可见范围和真实业务规则。

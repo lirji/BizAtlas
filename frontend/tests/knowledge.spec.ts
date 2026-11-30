@@ -431,3 +431,18 @@ test("不同知识类型采用任务导向的阅读布局", async ({ page }) => 
     await expect(page.getByRole("heading", { name: "一分钟读懂" })).toBeVisible();
   }
 });
+
+test("开放平台授权和回调可从角色菜单进入精确页面设计", async ({ page }) => {
+  await authenticate(page, "/map/open-platform?module=module.open-platform.authorization&release=11");
+  const merchant = page.getByRole("link", { name: "应用管理 / 授权范围与回执" });
+  await expect(merchant).toHaveAttribute("href", /ux\.integration\.access-requests\/1\?release=11$/);
+  await merchant.click();
+  await expect(page.getByRole("heading", { name: "页面结构预览" })).toBeVisible();
+  await expect(page.locator("#preview")).toContainText("申请与生效范围");
+  await page.goto("/knowledge/ux.integration.event-log/1?release=11");
+  await expect(page.locator("#preview")).toContainText("投递结果");
+  await expect(page.locator("#preview")).toContainText("业务处理结果");
+  await page.goto("/knowledge/ux.integration.event-log/1?release=10");
+  await expect(page.getByRole("heading", { name: "订阅交付与对账日志页", exact: true })).toBeVisible();
+  await expect(page.locator("#preview")).toHaveCount(0);
+});
