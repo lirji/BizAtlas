@@ -55,7 +55,7 @@ def verify_mysql():
     assert actual_cards == cards, "Persisted cards differ from original input"
     assert actual_edges == edges and actual_endpoints == endpoints, "Persisted relations or exact endpoints differ"
     sources = dict(db.rows("SELECT JSON_ARRAY(source_key,metadata) FROM source_record"))
-    assert sources == read(ROOT / "knowledge-data/sources/registry.json")
+    assert sources == read(ROOT / "knowledge-data" / plan["sources"])
     raw_batches = db.rows("SELECT JSON_ARRAY(payload) FROM collection_version WHERE collection_key LIKE 'seed.raw.%'")
     assert {b["batchId"]: b for b, in raw_batches} == {b["batchId"]: b for b in batches}
     assert db.query("SELECT COUNT(*) FROM release_head WHERE channel='FORMAL'") == "0"
@@ -67,7 +67,7 @@ def verify_mysql():
     assert db.query("SELECT COUNT(*) FROM release_card r JOIN release_manifest m ON m.id=r.manifest_id WHERE sequence_no=1") == "62"
     assert db.query("SELECT COUNT(*) FROM release_relation r JOIN release_manifest m ON m.id=r.manifest_id WHERE sequence_no=1") == "68"
     assert db.query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE()") == "25"
-    packs = {key(pack): pack for pack in map(read, (ROOT / "knowledge-data/packages").glob("*.json"))}
+    packs = {key(pack): pack for pack in (read(ROOT / "knowledge-data/packages" / name) for name in plan["packages"])}
     verify_packages(db, packs, endpoints)
     print(f"PASS MySQL: {len(cards)} cards / {len(edges)} relations / {len(sources)} sources round trip, {len(packs)} recursive packages")
 
@@ -126,7 +126,35 @@ def verify_http():
     candidate = client.get("/maps/{view}", "/maps/ecommerce?module=module.ecommerce.order")
     overview = candidate["module"]
     assert overview["title"] == "订单中心" and overview["menus"] and overview["counts"]["FUNCTION"] >= 5
-    assert sum(c["type"] == "SCENARIO" and c["ref"]["id"].startswith("scn.order.") for c in overview["knowledge"]) == 13
+    assert sum(c["type"] == "SCENARIO" and c["ref"]["id"].startswith("scn.order.") for c in overview["knowledge"]) >= 13
+    if latest >= 3:
+        support = {"price": "ux.pricing.pricebook-editor", "inventory": "ux.inventory.reservation-ledger",
+                   "delivery": "ux.delivery.task-console"}
+        for module, sample in support.items():
+            active = client.get("/maps/{view}", f"/maps/ecommerce?module=module.ecommerce.{module}")["module"]
+            assert active["menus"] and any(card["ref"]["id"] == sample for card in active["knowledge"])
+            detail = client.get("/knowledge/{id}", f"/knowledge/{sample}")
+            assert detail["designExample"]["form"] and detail["summary"]["lifecycle"] == "DRAFT"
+            client.get("/knowledge/{id}/versions/{version}", f"/knowledge/{sample}/versions/1?release=2", status=404)
+    if latest >= 4:
+        systems = client.get("/maps/{view}", "/maps/atlas")
+        assert len(systems["moduleGroups"]) == 8
+        assert any(m["key"] == "module.ecommerce.order" for g in systems["moduleGroups"] for m in g["modules"])
+        archived = client.get("/maps/{view}", "/maps/ecommerce?module=module.ecommerce.order&release=2")["module"]
+        order_scenarios = lambda module: sum(
+            c["type"] == "SCENARIO" and c["ref"]["id"].startswith("scn.order.") for c in module["knowledge"]
+        )
+        assert order_scenarios(archived) == 13 and "CHECK" not in archived["counts"]
+        assert order_scenarios(overview) >= 20 and overview["counts"]["CHECK"] >= 3
+        targets = {
+            "flow.commerce.order-to-settlement": "fn.pricing.create-snapshot",
+            "flow.commerce.reverse-after-sale": "fn.coupon.restore",
+        }
+        for flow, endpoint in targets.items():
+            detail = client.get("/knowledge/{id}", f"/knowledge/{flow}")
+            assert detail["summary"]["lifecycle"] == "DRAFT"
+            assert any(r["target"]["id"] == endpoint for r in detail["relations"])
+            client.get("/knowledge/{id}/versions/{version}", f"/knowledge/{flow}/versions/1?release=3", status=404)
     assert len(client.get("/knowledge/{id}", "/knowledge/ux.product.editor")["designExample"]["form"]) >= 3
     client.get("/knowledge/{id}/versions/{version}", "/knowledge/ux.product.editor/versions/1?release=1", status=404)
     client.get("/maps/{view}", "/maps/ecommerce")
@@ -146,6 +174,9 @@ def verify_http():
     assert not client.get("/knowledge/{id}/versions/{version}/diff", exact + "/diff?baseVersion=2&release=1")["changes"]
     ranked = {"店铺": "cap.shop.", "商家入驻": "cap.shop.", "SKU": "ux.product.list", "CTR": "cap.ads.",
               "抽奖超时怎么办": "scn.draw.retry", "B端订单页面": "ux.order.list", "搜推广": "cap.ads."}
+    if latest >= 4:
+        ranked.update({"Webhook": "check.integration.webhook-replay", "到店自提": "cap.order.store-pickup",
+                       "电商逆向全链路": "flow.commerce.reverse-after-sale"})
     for query, prefix in ranked.items():
         result = client.get("/search", "/search?" + urllib.parse.urlencode({"q": query}))
         ids = [i["ref"]["id"] for i in result["items"][:4]]

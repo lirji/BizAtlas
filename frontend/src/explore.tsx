@@ -8,6 +8,7 @@ import type {
   MapNode,
   MapResult,
   ModuleOverview,
+  ModuleSummary,
   Page,
   Search,
   Summary,
@@ -319,6 +320,7 @@ export function MapPage() {
   const cursor = params.get("cursor");
   const nodeKey = params.get("node");
   const moduleKey = params.get("module");
+  const pinnedRelease = params.get("release");
   const mode = params.get("view") || (nodeKey ? "tree" : "panorama");
   const read = useRead<MapResult>(
     "/maps/" +
@@ -326,7 +328,8 @@ export function MapPage() {
       "?limit=50" +
       (nodeKey ? "&parentKey=" + encodeURIComponent(nodeKey) : "") +
       (cursor ? "&cursor=" + encodeURIComponent(cursor) : "") +
-      (moduleKey ? "&module=" + encodeURIComponent(moduleKey) : ""),
+      (moduleKey ? "&module=" + encodeURIComponent(moduleKey) : "") +
+      (pinnedRelease ? "&release=" + encodeURIComponent(pinnedRelease) : ""),
   );
   return (
     <>
@@ -367,7 +370,37 @@ export function MapPage() {
               </aside>
               <div>
                 {topic === "atlas" ? (
-                  <TopicGrid topics={home.topics} />
+                  <>
+                    <nav
+                      className="segmented map-view-tabs"
+                      aria-label="地图入口"
+                    >
+                      <Link
+                        to="/map"
+                        className={mode !== "systems" ? "chosen" : ""}
+                      >
+                        业务专题
+                      </Link>
+                      <Link
+                        to="/map?view=systems"
+                        className={mode === "systems" ? "chosen" : ""}
+                      >
+                        业务系统
+                      </Link>
+                    </nav>
+                    {mode === "systems" ? (
+                      <Load state={read}>
+                        {(data) => (
+                          <SystemDirectory
+                            groups={data.moduleGroups}
+                            release={data.release?.sequence}
+                          />
+                        )}
+                      </Load>
+                    ) : (
+                      <TopicGrid topics={home.topics} />
+                    )}
+                  </>
                 ) : (
                   <>
                     <section className="subheader">
@@ -411,7 +444,13 @@ export function MapPage() {
                               <ModuleArticle
                                 module={data.module}
                                 release={data.release?.sequence}
-                                back={() => setParams({})}
+                                back={() =>
+                                  setParams(
+                                    pinnedRelease
+                                      ? { release: pinnedRelease }
+                                      : {},
+                                  )
+                                }
                               />
                             ) : (
                               <div className="module-map">
@@ -427,17 +466,7 @@ export function MapPage() {
                                           }
                                           className="module-tile"
                                         >
-                                          <span
-                                            className="map-dot"
-                                            data-state={module.status}
-                                          />
-                                          <strong>{module.title}</strong>
-                                          <small>
-                                            {module.count > 0
-                                              ? module.count + " 张可读知识"
-                                              : "待建设"}
-                                          </small>
-                                          <Icon name="chevron" size={14} />
+                                          <ModuleTileContent module={module} />
                                         </button>
                                       ))}
                                     </div>
@@ -510,6 +539,54 @@ export function MapPage() {
   );
 }
 
+function ModuleTileContent({ module }: { module: ModuleSummary }) {
+  return (
+    <>
+      <span className="map-dot" data-state={module.status} />
+      <strong>{module.title}</strong>
+      <small>{module.count ? module.count + " 张可读知识" : "待建设"}</small>
+      <Icon name="chevron" size={14} />
+    </>
+  );
+}
+
+function SystemDirectory({
+  groups,
+  release,
+}: {
+  groups: MapResult["moduleGroups"];
+  release?: number;
+}) {
+  if (!groups.length) return <Feedback message="此发行没有业务系统目录" />;
+  return (
+    <div className="module-map">
+      <h2>业务系统库</h2>
+      {groups.map((group) => (
+        <section key={group.title}>
+          <h3>{group.title}</h3>
+          <div className="module-tiles">
+            {group.modules.map((module) => (
+              <Link
+                className="module-tile"
+                key={module.key}
+                to={
+                  "/map/" +
+                  module.key.split(".")[1] +
+                  "?module=" +
+                  encodeURIComponent(module.key) +
+                  (release ? "&release=" + release : "")
+                }
+              >
+                <ModuleTileContent module={module} />
+              </Link>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  );
+}
+
 const moduleSections = [
   ["CAPABILITY", "业务能力"],
   ["SCENARIO", "业务场景"],
@@ -564,6 +641,23 @@ function ModuleArticle({
           )}
         </nav>
       )}
+      {module.knowledge.length > 0 && (
+        <nav className="module-chapters" aria-label="系统章节">
+          {moduleSections
+            .slice(4)
+            .filter(([type]) => module.counts[type])
+            .map(([type, label]) => (
+              <a key={type} href={"#module-" + type}>
+                {label}
+              </a>
+            ))}
+          {module.menus.length > 0 && <a href="#module-menus">运营菜单</a>}
+          {module.dependencies.length > 0 && (
+            <a href="#module-dependencies">上下游依赖</a>
+          )}
+          {module.gaps.length > 0 && <a href="#module-gaps">知识缺口</a>}
+        </nav>
+      )}
       {module.objects.length > 0 && (
         <section className="article-section">
           <h2>业务对象及角色</h2>
@@ -585,7 +679,7 @@ function ModuleArticle({
         </section>
       )}
       {module.menus.length > 0 && (
-        <section className="article-section">
+        <section id="module-menus" className="article-section">
           <h2>系统菜单参考</h2>
           <div className="module-menus">
             {module.menus.map((menu) => (
@@ -606,7 +700,7 @@ function ModuleArticle({
         </section>
       )}
       {module.gaps.length > 0 && (
-        <section className="article-section">
+        <section id="module-gaps" className="article-section">
           <h2>当前知识缺口</h2>
           <ul>
             {module.gaps.map((g) => (
@@ -621,7 +715,7 @@ function ModuleArticle({
         </Feedback>
       )}
       {module.dependencies.length > 0 && (
-        <section className="article-section">
+        <section id="module-dependencies" className="article-section">
           <h2>上下游依赖</h2>
           <div className="module-menus">
             {module.dependencies.map((dep) => (
@@ -718,9 +812,14 @@ export function Library() {
           <h1>业务百科</h1>
           <p>按领域查阅业务能力、场景、规则及设计参考。</p>
         </div>
-        <Link className="button" to="/terms">
-          业务术语 <Icon name="arrow" size={16} />
-        </Link>
+        <div className="module-chapters">
+          <Link className="button" to="/map?view=systems">
+            业务系统库 <Icon name="arrow" size={16} />
+          </Link>
+          <Link className="button" to="/terms">
+            业务术语 <Icon name="arrow" size={16} />
+          </Link>
+        </div>
       </div>
       <Load state={state}>
         {(data) => (

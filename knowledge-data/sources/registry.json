@@ -241,5 +241,77 @@
     "checkedOn": "2026-11-30",
     "access": "PUBLIC",
     "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.b2b-catalogs": {
+    "publisher": "Shopify",
+    "title": "Catalogs and pricing in B2B",
+    "url": "https://help.shopify.com/en/manual/b2b/catalogs",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.b2b-quantity": {
+    "publisher": "Shopify",
+    "title": "Setting up quantity rules and volume pricing in B2B",
+    "url": "https://help.shopify.com/en/manual/b2b/catalogs/quantity-pricing",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.inventory-states": {
+    "publisher": "Shopify",
+    "title": "How inventory states work",
+    "url": "https://help.shopify.com/en/manual/inventory-and-locations/fundamentals/inventory-states",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.order-routing": {
+    "publisher": "Shopify",
+    "title": "Order routing",
+    "url": "https://help.shopify.com/en/manual/fulfillment/setup/order-routing",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.store-pickup": {
+    "publisher": "Shopify",
+    "title": "Setting up pickup in store for online orders",
+    "url": "https://help.shopify.com/en/manual/fulfillment/setup/delivery-methods/pickup-in-store",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.b2b-drafts": {
+    "publisher": "Shopify",
+    "title": "Creating B2B orders using draft orders",
+    "url": "https://help.shopify.com/en/manual/b2b/checkout-and-orders/draft-orders",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.b2b-terms": {
+    "publisher": "Shopify",
+    "title": "Setting up payment terms in B2B",
+    "url": "https://help.shopify.com/en/manual/b2b/checkout-and-orders/payment-terms",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.order-editing": {
+    "publisher": "Shopify",
+    "title": "Editing orders",
+    "url": "https://help.shopify.com/en/manual/fulfillment/managing-orders/editing-orders",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
   }
 }

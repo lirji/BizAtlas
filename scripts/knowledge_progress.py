@@ -27,20 +27,27 @@ def render():
     prior_kind = Counter(c["type"] for c in baseline.values())
     claimed_e1 = sum(c["level"] == "E1" for item in cards.values() for c in item["claims"])
     claimed_e2 = sum(any(c["level"] == "E2" for c in item["claims"]) for item in cards.values())
+    modules_by_topic = {
+        key: [m for group in topic.get("moduleGroups", []) for m in group["modules"]]
+        for key, topic in catalog["topics"].items()
+    }
+    module_count = sum(map(len, modules_by_topic.values()))
+    known_count = sum(bool(m["refs"]) for modules in modules_by_topic.values() for m in modules)
     result = [
         START,
         "",
         f"当前累计 **{len(cards)} 张候选卡片**，覆盖 {len(per_topic)} 个有内容的专题。共有 {len(edges)} 条关系、"
         f"{len(sources)} 项公开来源和 {len(plans[-1]['packages'])} 个研究包。长期规模参考为 {sum(TARGETS.values()):,} 个独立知识单元。",
         f"申报 E1 的陈述 {claimed_e1} 条。含 E2 陈述的卡片 {claimed_e2} 张。菜单模板 {len(menus)} 份，"
-        f"新增兼容结构样例 {len(structured)} 份。覆盖率另用固定参考清单核算。",
+        f"可登记的结构化样例 {len(structured)} 份。{module_count} 个模块中，"
+        f"{known_count} 个有精确卡片引用，{module_count - known_count} 个待建设。业务覆盖率另用固定参考清单核算。",
         "",
-        "| 专题 | 本轮新增 | 累计候选 | 长期参考 | 有精确卡片引用的模块 | 待建设模块 |",
+        "| 专题 | 最新发行新增 | 累计候选 | 长期参考 | 有精确卡片引用的模块 | 待建设模块 |",
         "| --- | ---: | ---: | ---: | ---: | ---: |",
     ]
     for key, target in TARGETS.items():
         topic = catalog["topics"][key]
-        modules = [m for g in topic.get("moduleGroups", []) for m in g["modules"]]
+        modules = modules_by_topic[key]
         known = sum(bool(m["refs"]) for m in modules)
         result.append(f"| {topic['title']} | {per_topic[key] - initial[key]} | {per_topic[key]} | {target} | {known} | {len(modules) - known} |")
 
@@ -51,7 +58,7 @@ def render():
         "",
         "知识类型累计数量",
         "",
-        "| 类型 | 本轮新增 | 累计 |",
+        "| 类型 | 最新发行新增 | 累计 |",
         "| --- | ---: | ---: |",
     ])
     result.extend(f"| `{kind}` | {n - prior_kind[kind]} | {n} |" for kind, n in sorted(per_kind.items()))
@@ -64,7 +71,7 @@ def render():
     ])
     old_topics = read(DATA / previous_plan["catalog"])["topics"] if previous_plan else {}
     for key, topic in catalog["topics"].items():
-        modules = [m for g in topic.get("moduleGroups", []) for m in g["modules"]]
+        modules = modules_by_topic[key]
         known = "、".join(f"{m['title']}（{len(m['refs'])}）" for m in modules if m["refs"])
         missing = "、".join(m["title"] for m in modules if not m["refs"])
         pending = sum(placeholders(d["groups"]) for d in topic["domains"].values())

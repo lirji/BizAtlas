@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-3",
+  "id": "pkg.module.delivery-center",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "履约中心研究包",
+  "scope": "管理履约承诺、指派和交付回执，支持拆批、改派和到店自提。",
+  "use": "RESEARCH",
+  "owner": "电商系统专题编辑",
+  "reviewTrigger": "渠道、合约、库存承诺、权限或来源变化时复核",
+  "members": [
+    {
+      "ref": "cap.delivery.commitment@1",
+      "role": "REQUIRED",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "cap.delivery.assignment@1",
+      "role": "REQUIRED",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "cap.delivery.handover@1",
+      "role": "REQUIRED",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "scn.delivery.split-routing@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "fn.delivery.reassign-lines@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "scn.delivery.pickup-handover@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "fn.delivery.confirm-pickup@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "rule.delivery.fulfillment-remainder@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "flow.delivery.route-handover@1",
+      "role": "REQUIRED",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "metric.delivery.promise-attainment@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "model.delivery.work-item@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "ux.delivery.task-console@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "ux.delivery.pickup-desk@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "fn.inventory.reserve-release@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    }
+  ],
+  "relations": [
+    "rel.cap.delivery.commitment.contains.cap.delivery.assignment@1",
+    "rel.cap.delivery.commitment.contains.cap.delivery.handover@1",
+    "rel.cap.delivery.assignment.has-scenario.scn.delivery.split-routing@1",
+    "rel.scn.delivery.split-routing.realized-by.fn.delivery.reassign-lines@1",
+    "rel.cap.delivery.handover.has-scenario.scn.delivery.pickup-handover@1",
+    "rel.scn.delivery.pickup-handover.realized-by.fn.delivery.confirm-pickup@1",
+    "rel.rule.delivery.fulfillment-remainder.governs.fn.delivery.reassign-lines@1",
+    "rel.fn.delivery.reassign-lines.requires.fn.inventory.reserve-release@1",
+    "rel.flow.delivery.route-handover.references.scn.delivery.pickup-handover@1",
+    "rel.flow.delivery.route-handover.references.scn.delivery.split-routing@1",
+    "rel.ux.delivery.task-console.references.fn.delivery.reassign-lines@1",
+    "rel.ux.delivery.task-console.references.rule.delivery.fulfillment-remainder@1",
+    "rel.ux.delivery.pickup-desk.references.fn.delivery.confirm-pickup@1",
+    "rel.ux.delivery.pickup-desk.references.scn.delivery.pickup-handover@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "承运商返件与跨境清关待核验",
+    "线下凭证人工补录需制度确认"
+  ]
+}

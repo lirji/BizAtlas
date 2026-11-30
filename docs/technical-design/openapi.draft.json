@@ -7466,6 +7466,7 @@
             "$ref": "#/components/schemas/ReleaseContext"
           },
           "moduleGroups": {
+            "description": "全景 atlas 按业务专题聚合已有模块。专题视图按该专题的模块分组返回。模块和计数受当前发行及访问权限约束。",
             "type": "array",
             "items": {
               "type": "object",

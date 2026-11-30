@@ -109,6 +109,17 @@ class ExploreRead {
         String moduleKey = view.request.getParameter("module");
         var groups = new ArrayList<Map<String, Object>>();
         Map<String, Object> overview = null;
+        if ("atlas".equals(key)) {
+            // 全景的系统视图按专题合并既有模块，其详情仍从原专题及同一发行读取。
+            for (String code : TOPICS) {
+                var systemTopic = topics.path(code);
+                var systems = new ArrayList<Map<String, Object>>();
+                for (var group : systemTopic.path("moduleGroups")) {
+                    for (var module : group.path("modules")) systems.add(moduleSummary(view, module));
+                }
+                if (!systems.isEmpty()) groups.add(row("title", t(systemTopic, "title"), "modules", systems));
+            }
+        }
         for (var group : topic.path("moduleGroups")) {
             var modules = new ArrayList<Map<String, Object>>();
             for (var module : group.path("modules")) {

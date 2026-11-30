@@ -1270,7 +1270,8 @@ p {
   padding: 2px;
   border-radius: 6px;
 }
-.segmented button {
+.segmented button,
+.segmented a {
   border: 0;
   background: transparent;
   color: #426082;
@@ -1278,7 +1279,8 @@ p {
   border-radius: 4px;
   font-size: 12px;
 }
-.segmented button.chosen {
+.segmented button.chosen,
+.segmented a.chosen {
   background: white;
   color: var(--blue);
   font-weight: 700;
@@ -1769,11 +1771,27 @@ td a {
 }
 
 .module-metrics,
+.module-chapters,
 .module-lifecycle,
 .module-menus {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
+}
+
+.module-chapters {
+  margin: 14px 0;
+}
+
+.module-chapters > a:not(.button) {
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+.module-overview section[id] {
+  scroll-margin-top: 90px;
 }
 
 .module-metrics a,

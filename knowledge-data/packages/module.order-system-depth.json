@@ -1,0 +1,508 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-4",
+  "id": "pkg.module.order-system-depth",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "订单中心系统建设研究包",
+  "scope": "订单中心确认交易承诺，保存商品、计价和交付快照，协调付款、交付和售后回执。",
+  "use": "RESEARCH",
+  "owner": "电商系统专题编辑",
+  "reviewTrigger": "渠道、合约、库存承诺、权限或来源变化时复核",
+  "members": [
+    {
+      "ref": "cap.order.close@1",
+      "role": "REQUIRED",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "cap.order.confirm-edit@1",
+      "role": "REQUIRED",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "cap.order.follow-up@1",
+      "role": "REQUIRED",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "cap.order.lifecycle@1",
+      "role": "REQUIRED",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "cap.order.partial@1",
+      "role": "REQUIRED",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "flow.order.commitment@1",
+      "role": "REQUIRED",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "fn.inventory.reserve-release@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "fn.order.create-confirmed@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "fn.order.edit-unfulfilled@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "fn.order.inspect-state@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "fn.order.request-close@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "fn.order.split-fulfillment@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "fn.payment.query-attempt@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "fn.payment.submit-refund@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "metric.order.ship-promise@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "model.order.commitment@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "rule.order.allocation@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "rule.order.closed-late-payment@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "scn.aftersale.partial-return@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "scn.order.cancel-after-pay@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "scn.order.delivery-overdue@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "scn.order.duplicate-submit@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "scn.order.edit-address@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "scn.order.edit-items@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "scn.order.expire-unpaid@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "scn.order.fulfillment-stock-gap@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "scn.order.late-paid@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "scn.order.multi-merchant@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "scn.order.partial-ship@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "scn.order.service-query@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "scn.order.state-disagreement@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "scn.order.submit-quote@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "ux.order.exception-queue@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "ux.order.list@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "ux.order.operations-detail@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "cap.order.business-purchase@1",
+      "role": "REQUIRED",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "cap.order.store-pickup@1",
+      "role": "REQUIRED",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "scn.order.accept-b2b-quotation@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "fn.order.convert-purchase-order@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "scn.order.credit-hold@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "fn.order.confirm-credit-decision@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "scn.order.quote-expired@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "scn.order.store-pickup-ready@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "fn.order.apply-pickup-receipt@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "scn.order.store-pickup-overdue@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "scn.order.store-pickup-wrong-location@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "scn.order.archive-after-close@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "fn.order.archive-reconciled@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "rule.order.credit-not-paid@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "rule.order.pickup-cancel-race@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "access.order.role-scoped-commands@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "tech.order.versioned-receipts@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "model.order.amendment-boundary@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "metric.order.reconciliation-lag@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "metric.order.commitment-confirmation@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "check.order.purchase-credit@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "check.order.pickup-vs-cancel@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "case.order.shopify-editing@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "ux.order.b2b-purchase-review@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "ux.order.pickup-tracking@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "flow.order.b2b-purchase@1",
+      "role": "REQUIRED",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "flow.order.o2o-pickup@1",
+      "role": "REQUIRED",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "flow.commerce.order-to-settlement@1",
+      "role": "REQUIRED",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "flow.commerce.reverse-after-sale@1",
+      "role": "REQUIRED",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "model.commerce.handoff-receipt@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "check.commerce.reverse-reconcile@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "cap.product.channel-publication@1",
+      "role": "REQUIRED",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "fn.pricing.create-snapshot@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "fn.coupon.apply@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "flow.delivery.route-handover@1",
+      "role": "REQUIRED",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "fn.delivery.confirm-pickup@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "fn.aftersale.accept-return@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "fn.aftersale.confirm-inspection@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "fn.coupon.restore@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "ux.generic.list@2",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    }
+  ],
+  "relations": [
+    "rel.ux.order.list.variant-of.ux.generic.list@1",
+    "rel.cap.order.lifecycle.contains.cap.order.confirm-edit@1",
+    "rel.cap.order.lifecycle.contains.cap.order.close@1",
+    "rel.cap.order.lifecycle.contains.cap.order.partial@1",
+    "rel.cap.order.lifecycle.contains.cap.order.follow-up@1",
+    "rel.cap.order.confirm-edit.has-scenario.scn.order.submit-quote@1",
+    "rel.scn.order.submit-quote.realized-by.fn.order.create-confirmed@1",
+    "rel.cap.order.confirm-edit.has-scenario.scn.order.edit-address@1",
+    "rel.scn.order.edit-address.realized-by.fn.order.edit-unfulfilled@1",
+    "rel.cap.order.confirm-edit.has-scenario.scn.order.edit-items@1",
+    "rel.scn.order.edit-items.realized-by.fn.order.edit-unfulfilled@1",
+    "rel.cap.order.confirm-edit.has-scenario.scn.order.duplicate-submit@1",
+    "rel.scn.order.duplicate-submit.realized-by.fn.order.create-confirmed@1",
+    "rel.cap.order.close.has-scenario.scn.order.expire-unpaid@1",
+    "rel.scn.order.expire-unpaid.realized-by.fn.order.request-close@1",
+    "rel.cap.order.close.has-scenario.scn.order.cancel-after-pay@1",
+    "rel.scn.order.cancel-after-pay.realized-by.fn.order.request-close@1",
+    "rel.cap.order.close.has-scenario.scn.order.late-paid@1",
+    "rel.scn.order.late-paid.realized-by.fn.order.request-close@1",
+    "rel.cap.order.partial.has-scenario.scn.order.multi-merchant@1",
+    "rel.scn.order.multi-merchant.realized-by.fn.order.split-fulfillment@1",
+    "rel.cap.order.partial.has-scenario.scn.order.partial-ship@1",
+    "rel.scn.order.partial-ship.realized-by.fn.order.split-fulfillment@1",
+    "rel.cap.order.partial.has-scenario.scn.order.fulfillment-stock-gap@1",
+    "rel.scn.order.fulfillment-stock-gap.realized-by.fn.order.split-fulfillment@1",
+    "rel.cap.order.follow-up.has-scenario.scn.order.service-query@1",
+    "rel.scn.order.service-query.realized-by.fn.order.inspect-state@1",
+    "rel.cap.order.follow-up.has-scenario.scn.order.state-disagreement@1",
+    "rel.scn.order.state-disagreement.realized-by.fn.order.inspect-state@1",
+    "rel.cap.order.follow-up.has-scenario.scn.order.delivery-overdue@1",
+    "rel.scn.order.delivery-overdue.realized-by.fn.order.inspect-state@1",
+    "rel.rule.order.closed-late-payment.governs.scn.order.late-paid@1",
+    "rel.rule.order.allocation.governs.scn.order.multi-merchant@1",
+    "rel.rule.order.allocation.governs.scn.order.cancel-after-pay@1",
+    "rel.flow.order.commitment.references.scn.order.submit-quote@1",
+    "rel.flow.order.commitment.references.scn.order.late-paid@1",
+    "rel.flow.order.commitment.references.scn.order.partial-ship@1",
+    "rel.flow.order.commitment.references.scn.order.state-disagreement@1",
+    "rel.ux.order.operations-detail.references.cap.order.lifecycle@1",
+    "rel.ux.order.operations-detail.references.fn.order.inspect-state@1",
+    "rel.ux.order.operations-detail.references.rule.order.allocation@1",
+    "rel.ux.order.operations-detail.references.model.order.commitment@1",
+    "rel.ux.order.operations-detail.references.ux.order.list@1",
+    "rel.ux.order.exception-queue.references.scn.order.late-paid@1",
+    "rel.ux.order.exception-queue.references.scn.order.fulfillment-stock-gap@1",
+    "rel.ux.order.exception-queue.references.scn.order.delivery-overdue@1",
+    "rel.ux.order.exception-queue.references.fn.order.request-close@1",
+    "rel.scn.order.state-disagreement.requires.fn.payment.query-attempt@1",
+    "rel.scn.order.late-paid.requires.fn.payment.submit-refund@1",
+    "rel.scn.aftersale.partial-return.realized-by.fn.aftersale.accept-return@1",
+    "rel.cap.order.lifecycle.contains.cap.order.business-purchase@1",
+    "rel.cap.order.lifecycle.contains.cap.order.store-pickup@1",
+    "rel.cap.order.business-purchase.has-scenario.scn.order.accept-b2b-quotation@1",
+    "rel.scn.order.accept-b2b-quotation.realized-by.fn.order.convert-purchase-order@1",
+    "rel.fn.order.convert-purchase-order.requires.fn.pricing.create-snapshot@1",
+    "rel.cap.order.business-purchase.has-scenario.scn.order.credit-hold@1",
+    "rel.scn.order.credit-hold.realized-by.fn.order.confirm-credit-decision@1",
+    "rel.cap.order.business-purchase.has-scenario.scn.order.quote-expired@1",
+    "rel.scn.order.quote-expired.realized-by.fn.order.convert-purchase-order@1",
+    "rel.cap.order.store-pickup.has-scenario.scn.order.store-pickup-ready@1",
+    "rel.scn.order.store-pickup-ready.realized-by.fn.order.apply-pickup-receipt@1",
+    "rel.fn.order.apply-pickup-receipt.requires.fn.delivery.confirm-pickup@1",
+    "rel.cap.order.store-pickup.has-scenario.scn.order.store-pickup-overdue@1",
+    "rel.scn.order.store-pickup-overdue.realized-by.fn.order.request-close@1",
+    "rel.cap.order.store-pickup.has-scenario.scn.order.store-pickup-wrong-location@1",
+    "rel.scn.order.store-pickup-wrong-location.realized-by.fn.order.apply-pickup-receipt@1",
+    "rel.cap.order.follow-up.has-scenario.scn.order.archive-after-close@1",
+    "rel.scn.order.archive-after-close.realized-by.fn.order.archive-reconciled@1",
+    "rel.rule.order.credit-not-paid.governs.fn.order.confirm-credit-decision@1",
+    "rel.rule.order.pickup-cancel-race.governs.scn.order.store-pickup-overdue@1",
+    "rel.access.order.role-scoped-commands.references.fn.order.confirm-credit-decision@1",
+    "rel.access.order.role-scoped-commands.references.fn.delivery.confirm-pickup@1",
+    "rel.tech.order.versioned-receipts.references.fn.order.apply-pickup-receipt@1",
+    "rel.tech.order.versioned-receipts.references.scn.order.state-disagreement@1",
+    "rel.model.order.amendment-boundary.references.model.order.commitment@1",
+    "rel.metric.order.reconciliation-lag.references.tech.order.versioned-receipts@1",
+    "rel.check.order.purchase-credit.references.scn.order.accept-b2b-quotation@1",
+    "rel.check.order.purchase-credit.references.rule.order.credit-not-paid@1",
+    "rel.check.order.pickup-vs-cancel.references.rule.order.pickup-cancel-race@1",
+    "rel.case.order.shopify-editing.references.fn.order.edit-unfulfilled@1",
+    "rel.ux.order.b2b-purchase-review.references.fn.order.convert-purchase-order@1",
+    "rel.ux.order.b2b-purchase-review.references.fn.order.confirm-credit-decision@1",
+    "rel.ux.order.b2b-purchase-review.references.rule.order.credit-not-paid@1",
+    "rel.ux.order.pickup-tracking.references.fn.order.apply-pickup-receipt@1",
+    "rel.ux.order.pickup-tracking.references.rule.order.pickup-cancel-race@1",
+    "rel.ux.order.pickup-tracking.references.scn.order.store-pickup-ready@1",
+    "rel.flow.order.b2b-purchase.references.scn.order.accept-b2b-quotation@1",
+    "rel.flow.order.b2b-purchase.references.scn.order.credit-hold@1",
+    "rel.flow.order.b2b-purchase.references.scn.order.quote-expired@1",
+    "rel.flow.order.o2o-pickup.references.scn.order.store-pickup-ready@1",
+    "rel.flow.order.o2o-pickup.references.scn.order.store-pickup-overdue@1",
+    "rel.flow.order.o2o-pickup.references.scn.order.store-pickup-wrong-location@1",
+    "rel.flow.commerce.order-to-settlement.references.cap.product.channel-publication@1",
+    "rel.flow.commerce.order-to-settlement.references.fn.pricing.create-snapshot@1",
+    "rel.flow.commerce.order-to-settlement.references.fn.coupon.apply@1",
+    "rel.flow.commerce.order-to-settlement.references.fn.inventory.reserve-release@1",
+    "rel.flow.commerce.order-to-settlement.references.fn.order.create-confirmed@1",
+    "rel.flow.commerce.order-to-settlement.references.fn.payment.query-attempt@1",
+    "rel.flow.commerce.order-to-settlement.references.flow.delivery.route-handover@1",
+    "rel.flow.commerce.order-to-settlement.references.metric.order.reconciliation-lag@1",
+    "rel.flow.commerce.reverse-after-sale.references.fn.order.request-close@1",
+    "rel.flow.commerce.reverse-after-sale.references.rule.order.allocation@1",
+    "rel.flow.commerce.reverse-after-sale.references.fn.inventory.reserve-release@1",
+    "rel.flow.commerce.reverse-after-sale.references.fn.aftersale.accept-return@1",
+    "rel.flow.commerce.reverse-after-sale.references.fn.aftersale.confirm-inspection@1",
+    "rel.flow.commerce.reverse-after-sale.references.fn.payment.submit-refund@1",
+    "rel.flow.commerce.reverse-after-sale.references.fn.coupon.restore@1",
+    "rel.flow.commerce.reverse-after-sale.references.tech.order.versioned-receipts@1",
+    "rel.model.commerce.handoff-receipt.references.flow.commerce.order-to-settlement@1",
+    "rel.model.commerce.handoff-receipt.references.flow.commerce.reverse-after-sale@1",
+    "rel.check.commerce.reverse-reconcile.references.flow.commerce.reverse-after-sale@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "虚拟权益交付与撤销需要权威回执和补发政策",
+    "批量改单、合单和多次售后需要另行验收",
+    "采购授信、到店超时退款及归档时限需组织制度核验"
+  ]
+}

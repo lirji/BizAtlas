@@ -55,11 +55,17 @@ class AtlasMysqlTest {
                 SELECT COUNT(*) FROM release_card c JOIN release_manifest m ON m.id=c.manifest_id WHERE m.sequence_no=1
                 """, Integer.class));
         assertTrue(get(reader, "/home").path("topics").valueStream().allMatch(t -> t.path("count").asInt() > 0));
-        assertEquals(2, get(reader, "/home").path("release").path("sequence").asInt());
-        var center = get(reader, "/maps/ecommerce?module=module.ecommerce.order").path("module");
+        int latest = db.queryForObject("SELECT MAX(sequence_no) FROM release_manifest", Integer.class);
+        assertEquals(latest, get(reader, "/home").path("release").path("sequence").asInt());
+        var center = get(reader, "/maps/ecommerce?module=module.ecommerce.order&release=2").path("module");
         assertEquals(13L, center.path("knowledge").valueStream().filter(c ->
                 "SCENARIO".equals(c.path("type").asText()) && c.path("ref").path("id").asText().startsWith("scn.order.")).count());
         assertTrue(center.path("menus").size() > 0);
+        var active = get(reader, "/maps/ecommerce?module=module.ecommerce.order").path("module");
+        assertTrue(active.path("counts").path("CHECK").asInt() >= 3);
+        assertEquals(8, get(reader, "/maps/atlas").path("moduleGroups").size());
+        assertEquals(404, http(reader, "GET", "/knowledge/flow.commerce.reverse-after-sale/versions/1?release=3",
+                null, Map.of()).statusCode());
         assertEquals(68, db.queryForObject("""
                 SELECT COUNT(*) FROM release_relation r JOIN release_manifest m ON m.id=r.manifest_id WHERE m.sequence_no=1
                 """, Integer.class));
@@ -75,14 +81,14 @@ class AtlasMysqlTest {
         assertEquals(3, db.queryForObject("SELECT COUNT(*) FROM flyway_schema_history WHERE success", Integer.class));
         assertThrows(ApiError.Problem.class, () -> policy.revokeReader(SeedData.READER, SeedData.SPACE, SeedData.OWNER));
 
-        // 第二个发行保留同一卡片，省略该次通用列表关系，检验固定历史上下文。
+        // 构拟的后续发行保留同一卡片，省略通用列表关系，检验固定历史上下文。
         policy.change(() -> {
             db.update("""
                     INSERT INTO release_manifest(workspace_id,channel,sequence_no,taxonomy_id,author_id)
-                    SELECT workspace_id,channel,3,taxonomy_id,author_id FROM release_manifest WHERE sequence_no=2
-                    """);
-            long first = db.queryForObject("SELECT id FROM release_manifest WHERE sequence_no=2", Long.class);
-            long second = db.queryForObject("SELECT id FROM release_manifest WHERE sequence_no=3", Long.class);
+                    SELECT workspace_id,channel,?,taxonomy_id,author_id FROM release_manifest WHERE sequence_no=?
+                    """, latest + 1, latest);
+            long first = db.queryForObject("SELECT id FROM release_manifest WHERE sequence_no=?", Long.class, latest);
+            long second = db.queryForObject("SELECT id FROM release_manifest WHERE sequence_no=?", Long.class, latest + 1);
             db.update("INSERT INTO release_card SELECT ?,item_id,version_id FROM release_card WHERE manifest_id=?", second, first);
             db.update("""
                     INSERT INTO release_relation
@@ -96,7 +102,7 @@ class AtlasMysqlTest {
             return second;
         });
         var current = get(reader, path);
-        assertEquals(3, current.path("release").path("sequence").asInt());
+        assertEquals(latest + 1, current.path("release").path("sequence").asInt());
         assertFalse(inheritsLayout(current));
         assertTrue(inheritsLayout(get(reader, path + "?release=1")));
 

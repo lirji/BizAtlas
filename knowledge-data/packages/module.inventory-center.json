@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-3",
+  "id": "pkg.module.inventory-center",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "库存中心研究包",
+  "scope": "按 SKU 和库存地点维护实物、可售及占用状态，提供有界的可兑现承诺。",
+  "use": "RESEARCH",
+  "owner": "电商系统专题编辑",
+  "reviewTrigger": "渠道、合约、库存承诺、权限或来源变化时复核",
+  "members": [
+    {
+      "ref": "cap.inventory.availability@1",
+      "role": "REQUIRED",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "fn.inventory.reserve-release@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "scn.inventory.release-hold@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "cap.inventory.reservation-ledger@1",
+      "role": "REQUIRED",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "scn.inventory.expiry-vs-payment@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "fn.inventory.journal-adjustment@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "scn.inventory.count-mismatch@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "model.inventory.stock-state@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "metric.inventory.reservation-shortfall@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "check.inventory.expiry-race@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "ux.inventory.reservation-ledger@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    }
+  ],
+  "relations": [
+    "rel.cap.inventory.availability.has-scenario.scn.inventory.release-hold@1",
+    "rel.scn.inventory.release-hold.realized-by.fn.inventory.reserve-release@1",
+    "rel.cap.inventory.availability.contains.cap.inventory.reservation-ledger@1",
+    "rel.cap.inventory.reservation-ledger.has-scenario.scn.inventory.expiry-vs-payment@1",
+    "rel.scn.inventory.expiry-vs-payment.realized-by.fn.inventory.reserve-release@1",
+    "rel.cap.inventory.reservation-ledger.has-scenario.scn.inventory.count-mismatch@1",
+    "rel.scn.inventory.count-mismatch.realized-by.fn.inventory.journal-adjustment@1",
+    "rel.check.inventory.expiry-race.references.scn.inventory.expiry-vs-payment@1",
+    "rel.metric.inventory.reservation-shortfall.references.model.inventory.stock-state@1",
+    "rel.ux.inventory.reservation-ledger.references.fn.inventory.reserve-release@1",
+    "rel.ux.inventory.reservation-ledger.references.fn.inventory.journal-adjustment@1",
+    "rel.ux.inventory.reservation-ledger.references.check.inventory.expiry-race@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "预售、批号序列号和所有权隔离待扩展"
+  ]
+}

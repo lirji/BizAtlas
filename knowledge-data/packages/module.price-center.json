@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-3",
+  "id": "pkg.module.price-center",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "价格中心研究包",
+  "scope": "按适用条件与时间给出售卖价格，并保留定价依据。",
+  "use": "RESEARCH",
+  "owner": "电商系统专题编辑",
+  "reviewTrigger": "渠道、合约、库存承诺、权限或来源变化时复核",
+  "members": [
+    {
+      "ref": "cap.pricing.quotation@1",
+      "role": "REQUIRED",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "cap.pricing.price-schedule@1",
+      "role": "REQUIRED",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "cap.pricing.quote-evaluation@1",
+      "role": "REQUIRED",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "scn.pricing.overlap@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "fn.pricing.publish-schedule@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "scn.pricing.tier-break@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "fn.pricing.create-snapshot@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "rule.pricing.scope-requote@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "model.pricing.pricebook@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "flow.pricing.release-to-quote@1",
+      "role": "REQUIRED",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "ux.pricing.pricebook-editor@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    }
+  ],
+  "relations": [
+    "rel.cap.pricing.quotation.contains.cap.pricing.price-schedule@1",
+    "rel.cap.pricing.quotation.contains.cap.pricing.quote-evaluation@1",
+    "rel.cap.pricing.price-schedule.has-scenario.scn.pricing.overlap@1",
+    "rel.scn.pricing.overlap.realized-by.fn.pricing.publish-schedule@1",
+    "rel.cap.pricing.quote-evaluation.has-scenario.scn.pricing.tier-break@1",
+    "rel.scn.pricing.tier-break.realized-by.fn.pricing.create-snapshot@1",
+    "rel.rule.pricing.scope-requote.governs.fn.pricing.create-snapshot@1",
+    "rel.flow.pricing.release-to-quote.references.fn.pricing.publish-schedule@1",
+    "rel.flow.pricing.release-to-quote.references.fn.pricing.create-snapshot@1",
+    "rel.ux.pricing.pricebook-editor.references.fn.pricing.publish-schedule@1",
+    "rel.ux.pricing.pricebook-editor.references.rule.pricing.scope-requote@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "跨境税务与汇率来源按地区核验",
+    "促销与合同价格叠加需业务确认"
+  ]
+}

@@ -1,5 +1,5 @@
-# BizAtlas 步骤 09 · 规模化知识建设
+# BizAtlas 步骤 09 · 业务系统深化
 
-- MVP 0.1 已交付。当前以规模化业务知识建设为主，MVP 0.2、0.3 暂后置。长期参考 1,060 个知识单元。
-- 首轮八批已同步到本地探索发行 2。动态统计、模块走查、数据库与检索验证、实际缺口和下一批入口见 [知识建设台账](KNOWLEDGE_PROGRESS.md)。实施基线为 `a9270e4`，任务分支为 `feat/bizatlas-knowledge-expansion`。
-- 已验证当前 Java HTTP、隔离 MySQL 权限与历史场景、浏览器任务，以及既有库重复启动。恢复时先核对 `git status --short --branch`、发行清单和台账，再从电商库存与履约、支付和订单分支继续。使用 [运行说明](docs/mvp-0.1/README.md) 启动或验证。
+- 任务分支 `feat/bizatlas-order-system`，基线 `9b1bc2c`。探索发行 3–4 已逐批同步，重启复用发行 1–4。原有 IDE 文件保留。
+- 已完成价格、库存、履约、B2B/O2O 订单、正逆向协作和业务系统入口。真实 MySQL、16 项 HTTP 操作、12 项 Playwright 用例及研究包导出通过。 [知识建设台账](KNOWLEDGE_PROGRESS.md) · [订单中心系统设计走查](knowledge-data/commerce-order-depth/订单中心系统设计走查.md)
+- 恢复时先核对 Git 与当前发行。从订单虚拟交付和结算冲减、营销活动预算到权益回执的协作继续，其他链路依台账推进。 [本地运行与验证](docs/mvp-0.1/README.md)

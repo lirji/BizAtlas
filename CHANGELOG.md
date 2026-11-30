@@ -4,6 +4,7 @@
 
 | 版本 | 变更入口 |
 | --- | --- |
+| 第 09 步 · 探索发行 3–4 | [价格、库存、履约与订单深化](KNOWLEDGE_PROGRESS.md#业务系统内容深度) · [系统设计走查](knowledge-data/commerce-order-depth/订单中心系统设计走查.md) |
 | 第 09 步 · 探索发行 2 | [八专题扩展批次](KNOWLEDGE_PROGRESS.md#本轮验收与下一批) · [发行输入清单](knowledge-data/releases.json) · [模块设计参考](knowledge-data/product-design/README.md) |
 | MVP 0.1 · 第 07/08 步 | [可运行知识使用闭环、局部契约修正与运行证据](docs/mvp-0.1/README.md) |
 | V1.1 · 第 06 步 | [架构、物理模型、API、验证与变更](docs/technical-design/08-决策问题与验证.md#文件与阶段交接) |

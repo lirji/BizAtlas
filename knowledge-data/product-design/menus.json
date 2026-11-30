@@ -308,5 +308,102 @@
         "ref": "ux.search.synonym-review@1"
       }
     ]
+  },
+  {
+    "id": "menu.price.ops.versions",
+    "version": 1,
+    "module": "module.ecommerce.price",
+    "terminal": "terminal.ops",
+    "role": "价格运营",
+    "entries": [
+      {
+        "path": [
+          "定价管理",
+          "价目版本"
+        ],
+        "ref": "ux.pricing.pricebook-editor@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.inventory.ops.ledger",
+    "version": 1,
+    "module": "module.ecommerce.inventory",
+    "terminal": "terminal.ops",
+    "role": "库存运营",
+    "entries": [
+      {
+        "path": [
+          "库存管理",
+          "占用及差异"
+        ],
+        "ref": "ux.inventory.reservation-ledger@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.delivery.ops.work",
+    "version": 1,
+    "module": "module.ecommerce.delivery",
+    "terminal": "terminal.ops",
+    "role": "履约运营",
+    "entries": [
+      {
+        "path": [
+          "履约管理",
+          "分派及改派"
+        ],
+        "ref": "ux.delivery.task-console@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.delivery.merchant.pickup",
+    "version": 1,
+    "module": "module.ecommerce.delivery",
+    "terminal": "terminal.merchant",
+    "role": "门店店员",
+    "entries": [
+      {
+        "path": [
+          "门店工作台",
+          "自提核销"
+        ],
+        "ref": "ux.delivery.pickup-desk@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.order.merchant.purchase",
+    "version": 1,
+    "module": "module.ecommerce.order",
+    "terminal": "terminal.merchant",
+    "role": "企业采购运营",
+    "entries": [
+      {
+        "path": [
+          "企业订单",
+          "采购受理"
+        ],
+        "ref": "ux.order.b2b-purchase-review@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.order.consumer.pickup",
+    "version": 1,
+    "module": "module.ecommerce.order",
+    "terminal": "terminal.consumer",
+    "role": "消费者",
+    "entries": [
+      {
+        "path": [
+          "个人中心",
+          "我的订单",
+          "自提进度"
+        ],
+        "ref": "ux.order.pickup-tracking@1"
+      }
+    ]
   }
 ]

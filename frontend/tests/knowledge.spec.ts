@@ -68,7 +68,7 @@ test("店铺列表的继承、精确历史及原始字段", async ({ page }) => 
     page.getByRole("link", { name: /继承自 ux.generic.list/ }),
   ).toBeVisible();
   await page.getByRole("link", { name: "固定此版本" }).click();
-  await expect(page).toHaveURL(/release=2/);
+  await expect(page).toHaveURL(/release=[1-9]\d*/);
   await page.getByRole("link", { name: "卡片 v2", exact: true }).last().click();
   await expect(page).toHaveURL(/release=1/);
   await page.getByRole("button", { name: "原始字段", exact: true }).click();
@@ -184,13 +184,39 @@ test("订单中心聚合展示菜单、功能、状态流程和历史引用", as
   await page
     .getByRole("link", { name: "交易中心 / 订单中心 / 异常与补偿" })
     .click();
-  await expect(page).toHaveURL(/release=2/);
+  await expect(page).toHaveURL(/release=[1-9]\d*/);
   await expect(
     page.getByRole("heading", { name: "页面结构预览" }),
   ).toBeVisible();
   await expect(
     page.getByRole("columnheader", { name: "异常类型" }),
   ).toBeVisible();
+});
+
+test("业务系统库直达订单，正逆向链路可读且历史发行保持原范围", async ({
+  page,
+}) => {
+  await authenticate(page, "/map?view=systems");
+  await expect(page.getByRole("heading", { name: "业务系统库" })).toBeVisible();
+  await page.getByRole("link", { name: /^订单中心.*张可读知识/ }).click();
+  await expect(
+    page.getByRole("heading", { name: "订单中心", exact: true }),
+  ).toBeVisible();
+  const chapters = page.getByRole("navigation", { name: "系统章节" });
+  await chapters.getByRole("link", { name: "业务流程", exact: true }).click();
+  await expect(page).toHaveURL(/#module-FLOW$/);
+  await page.getByRole("link", { name: /电商逆向全链路/ }).click();
+  await expect(
+    page.getByRole("heading", { name: /电商逆向全链路/ }),
+  ).toBeVisible();
+  await expect(page.getByText(/券回补失败独立重试/)).toBeVisible();
+  await page.goto("/map/ecommerce?module=module.ecommerce.order&release=2");
+  await expect(
+    page.getByRole("heading", { name: "订单中心", exact: true }),
+  ).toBeVisible();
+  await expect(page.getByRole("link", { name: /电商逆向全链路/ })).toHaveCount(
+    0,
+  );
 });
 
 test("商品模块可打开结构化表单，专题业务流程可切换", async ({ page }) => {

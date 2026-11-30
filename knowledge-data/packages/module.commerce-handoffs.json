@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-4",
+  "id": "pkg.module.commerce-handoffs",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "电商正逆向协作研究包",
+  "scope": "从商品可售和买方承诺，到支付、履约、售后和资金差异处置，明确事件与各系统权威状态。",
+  "use": "RESEARCH",
+  "owner": "电商系统专题编辑",
+  "reviewTrigger": "渠道、合约、库存承诺、权限或来源变化时复核",
+  "members": [
+    {
+      "ref": "flow.commerce.order-to-settlement@1",
+      "role": "REQUIRED",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "flow.commerce.reverse-after-sale@1",
+      "role": "REQUIRED",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "model.commerce.handoff-receipt@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "check.commerce.reverse-reconcile@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "cap.product.channel-publication@1",
+      "role": "REQUIRED",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "fn.pricing.create-snapshot@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "fn.coupon.apply@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "fn.inventory.reserve-release@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "fn.order.create-confirmed@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "fn.payment.query-attempt@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "flow.delivery.route-handover@1",
+      "role": "REQUIRED",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "metric.order.reconciliation-lag@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "fn.order.request-close@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "rule.order.allocation@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "fn.aftersale.accept-return@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "fn.aftersale.confirm-inspection@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "fn.payment.submit-refund@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "fn.coupon.restore@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    },
+    {
+      "ref": "tech.order.versioned-receipts@1",
+      "role": "OPTIONAL",
+      "reason": "支持当前系统的实施范围及验证任务"
+    }
+  ],
+  "relations": [
+    "rel.metric.order.reconciliation-lag.references.tech.order.versioned-receipts@1",
+    "rel.flow.commerce.order-to-settlement.references.cap.product.channel-publication@1",
+    "rel.flow.commerce.order-to-settlement.references.fn.pricing.create-snapshot@1",
+    "rel.flow.commerce.order-to-settlement.references.fn.coupon.apply@1",
+    "rel.flow.commerce.order-to-settlement.references.fn.inventory.reserve-release@1",
+    "rel.flow.commerce.order-to-settlement.references.fn.order.create-confirmed@1",
+    "rel.flow.commerce.order-to-settlement.references.fn.payment.query-attempt@1",
+    "rel.flow.commerce.order-to-settlement.references.flow.delivery.route-handover@1",
+    "rel.flow.commerce.order-to-settlement.references.metric.order.reconciliation-lag@1",
+    "rel.flow.commerce.reverse-after-sale.references.fn.order.request-close@1",
+    "rel.flow.commerce.reverse-after-sale.references.rule.order.allocation@1",
+    "rel.flow.commerce.reverse-after-sale.references.fn.inventory.reserve-release@1",
+    "rel.flow.commerce.reverse-after-sale.references.fn.aftersale.accept-return@1",
+    "rel.flow.commerce.reverse-after-sale.references.fn.aftersale.confirm-inspection@1",
+    "rel.flow.commerce.reverse-after-sale.references.fn.payment.submit-refund@1",
+    "rel.flow.commerce.reverse-after-sale.references.fn.coupon.restore@1",
+    "rel.flow.commerce.reverse-after-sale.references.tech.order.versioned-receipts@1",
+    "rel.model.commerce.handoff-receipt.references.flow.commerce.order-to-settlement@1",
+    "rel.model.commerce.handoff-receipt.references.flow.commerce.reverse-after-sale@1",
+    "rel.check.commerce.reverse-reconcile.references.flow.commerce.reverse-after-sale@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "结算冲减与商户分账制度待专门研究",
+    "虚拟权益和线下收费例外待行业核验"
+  ]
+}

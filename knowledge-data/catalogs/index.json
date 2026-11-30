@@ -1,5 +1,5 @@
 {
-  "version": "seed-2",
+  "version": "seed-4",
   "classification": {
     "terminal": [
       "terminal.ops",
@@ -268,6 +268,24 @@
                   "status": "CANDIDATE",
                   "ref": "cap.order.follow-up@1",
                   "children": []
+                },
+                {
+                  "key": "node.cap.order.business-purchase",
+                  "title": "企业采购订单",
+                  "definition": "订单保存买方、采购来源及约定。合同审批、账期额度和实际资金由对应系统负责。",
+                  "level": "L2",
+                  "status": "CANDIDATE",
+                  "ref": "cap.order.business-purchase@1",
+                  "children": []
+                },
+                {
+                  "key": "node.cap.order.store-pickup",
+                  "title": "到店自提订单",
+                  "definition": "订单维护客户可见进度及取消决策，门店履约服务确认取货凭证。",
+                  "level": "L2",
+                  "status": "CANDIDATE",
+                  "ref": "cap.order.store-pickup@1",
+                  "children": []
                 }
               ]
             }
@@ -324,8 +342,8 @@
           "groups": [
             {
               "level": "L1",
-              "title": "交付履行",
-              "status": "PLANNED",
+              "title": "订单履约组织",
+              "status": "CANDIDATE",
               "children": [
                 {
                   "level": "L2",
@@ -347,9 +365,29 @@
                   "status": "PLANNED",
                   "children": [],
                   "key": "planned-2963233c804a"
+                },
+                {
+                  "key": "node.cap.delivery.assignment",
+                  "title": "多地点路由与改派",
+                  "definition": "未交运部分才可直接改派；已交运走拦截或逆向。",
+                  "level": "L2",
+                  "status": "CANDIDATE",
+                  "ref": "cap.delivery.assignment@1",
+                  "children": []
+                },
+                {
+                  "key": "node.cap.delivery.handover",
+                  "title": "门店取货及交运回执",
+                  "definition": "凭证核对属于交付，售后裁决及退款由对应域执行。",
+                  "level": "L2",
+                  "status": "CANDIDATE",
+                  "ref": "cap.delivery.handover@1",
+                  "children": []
                 }
               ],
-              "key": "planned-bb94f4a0431e"
+              "key": "planned-bb94f4a0431e",
+              "definition": "订单负责客户契约；履约负责执行任务、地点、交付及异常回执。",
+              "ref": "cap.delivery.commitment@1"
             }
           ]
         },
@@ -408,7 +446,36 @@
           "definition": "定价版本、币种、价目表及渠道价格一致性",
           "level": "L0",
           "status": "CATALOG",
-          "groups": []
+          "groups": [
+            {
+              "key": "node.cap.pricing.quotation",
+              "title": "价目与渠道报价",
+              "definition": "负责计价与理由，促销资格由营销确认，订单保留采纳时快照。",
+              "level": "L1",
+              "status": "CANDIDATE",
+              "ref": "cap.pricing.quotation@1",
+              "children": [
+                {
+                  "key": "node.cap.pricing.price-schedule",
+                  "title": "价目版本与生效",
+                  "definition": "覆盖基础价、合同价和阶梯价的发布；历史订单始终读取成交快照。",
+                  "level": "L2",
+                  "status": "CANDIDATE",
+                  "ref": "cap.pricing.price-schedule@1",
+                  "children": []
+                },
+                {
+                  "key": "node.cap.pricing.quote-evaluation",
+                  "title": "价格试算与版本冻结",
+                  "definition": "试算可过期；费用、税和促销独立展示来源。",
+                  "level": "L2",
+                  "status": "CANDIDATE",
+                  "ref": "cap.pricing.quote-evaluation@1",
+                  "children": []
+                }
+              ]
+            }
+          ]
         },
         "domain.inventory": {
           "title": "库存与可售量",
@@ -423,7 +490,17 @@
               "definition": "按 SKU、库存位置和预留规则维持可承诺数量。",
               "status": "CANDIDATE",
               "ref": "cap.inventory.availability@1",
-              "children": []
+              "children": [
+                {
+                  "key": "node.cap.inventory.reservation-ledger",
+                  "title": "库存预占台账",
+                  "definition": "实物数量由库存流水或 WMS 入出库维护；承诺编号可追溯。",
+                  "level": "L2",
+                  "status": "CANDIDATE",
+                  "ref": "cap.inventory.reservation-ledger@1",
+                  "children": []
+                }
+              ]
             }
           ]
         },
@@ -595,7 +672,38 @@
               "key": "module.ecommerce.price",
               "title": "价格中心",
               "domain": "domain.pricing",
-              "refs": []
+              "refs": [
+                "cap.pricing.quotation@1",
+                "cap.pricing.price-schedule@1",
+                "cap.pricing.quote-evaluation@1",
+                "scn.pricing.overlap@1",
+                "fn.pricing.publish-schedule@1",
+                "scn.pricing.tier-break@1",
+                "fn.pricing.create-snapshot@1",
+                "rule.pricing.scope-requote@1",
+                "model.pricing.pricebook@1",
+                "flow.pricing.release-to-quote@1",
+                "ux.pricing.pricebook-editor@1"
+              ],
+              "definition": "按适用条件与时间给出售卖价格，并保留定价依据。",
+              "objects": [
+                "价目表版本",
+                "企业地点",
+                "商品规格",
+                "价格试算"
+              ],
+              "lifecycle": [
+                "编制",
+                "重叠检测",
+                "生效",
+                "试算",
+                "冻结依据",
+                "到期或替换"
+              ],
+              "gaps": [
+                "跨境税务与汇率来源按地区核验",
+                "促销与合同价格叠加需业务确认"
+              ]
             },
             {
               "key": "module.ecommerce.inventory",
@@ -604,7 +712,34 @@
               "refs": [
                 "cap.inventory.availability@1",
                 "fn.inventory.reserve-release@1",
-                "scn.inventory.release-hold@1"
+                "scn.inventory.release-hold@1",
+                "cap.inventory.reservation-ledger@1",
+                "scn.inventory.expiry-vs-payment@1",
+                "fn.inventory.journal-adjustment@1",
+                "scn.inventory.count-mismatch@1",
+                "model.inventory.stock-state@1",
+                "metric.inventory.reservation-shortfall@1",
+                "check.inventory.expiry-race@1",
+                "ux.inventory.reservation-ledger@1"
+              ],
+              "definition": "按 SKU 和库存地点维护实物、可售及占用状态，提供有界的可兑现承诺。",
+              "objects": [
+                "库存项",
+                "可售量",
+                "占用单",
+                "调拨单",
+                "盘点差异"
+              ],
+              "lifecycle": [
+                "接收",
+                "试算可售",
+                "占用",
+                "确认或释放",
+                "发货扣减",
+                "差异对账"
+              ],
+              "gaps": [
+                "预售、批号序列号和所有权隔离待扩展"
               ]
             },
             {
@@ -663,25 +798,62 @@
                 "scn.order.submit-quote@1",
                 "ux.order.exception-queue@1",
                 "ux.order.list@1",
-                "ux.order.operations-detail@1"
+                "ux.order.operations-detail@1",
+                "cap.order.business-purchase@1",
+                "cap.order.store-pickup@1",
+                "scn.order.accept-b2b-quotation@1",
+                "fn.order.convert-purchase-order@1",
+                "scn.order.credit-hold@1",
+                "fn.order.confirm-credit-decision@1",
+                "scn.order.quote-expired@1",
+                "scn.order.store-pickup-ready@1",
+                "fn.order.apply-pickup-receipt@1",
+                "scn.order.store-pickup-overdue@1",
+                "scn.order.store-pickup-wrong-location@1",
+                "scn.order.archive-after-close@1",
+                "fn.order.archive-reconciled@1",
+                "rule.order.credit-not-paid@1",
+                "rule.order.pickup-cancel-race@1",
+                "access.order.role-scoped-commands@1",
+                "tech.order.versioned-receipts@1",
+                "model.order.amendment-boundary@1",
+                "metric.order.reconciliation-lag@1",
+                "metric.order.commitment-confirmation@1",
+                "check.order.purchase-credit@1",
+                "check.order.pickup-vs-cancel@1",
+                "case.order.shopify-editing@1",
+                "ux.order.b2b-purchase-review@1",
+                "ux.order.pickup-tracking@1",
+                "flow.order.b2b-purchase@1",
+                "flow.order.o2o-pickup@1",
+                "flow.commerce.order-to-settlement@1",
+                "flow.commerce.reverse-after-sale@1",
+                "model.commerce.handoff-receipt@1",
+                "check.commerce.reverse-reconcile@1"
               ],
-              "definition": "订单中心保存交易承诺与行级快照，并为收款、履约、售后和客服提供可追踪的协作入口。",
+              "definition": "订单中心确认交易承诺，保存商品、计价和交付快照，协调付款、交付和售后回执。",
               "objects": [
-                "消费者和客服：查询承诺及下一动作",
-                "订单头、订单行和分摊快照",
-                "商家、物流、支付及售后分别承担对应事实"
+                "交易单",
+                "行版本",
+                "报价",
+                "采购单",
+                "门店任务",
+                "支付尝试",
+                "逆向受理单"
               ],
               "lifecycle": [
-                "确认报价及下单",
-                "支付确认或补偿",
-                "分配及部分交付",
-                "主动取消与超时关闭",
-                "售后入队或承诺完成"
+                "试算与确认",
+                "支付或账期审批",
+                "生成可执行承诺",
+                "按行交付",
+                "交付确认",
+                "完结或关闭",
+                "对账与归档"
               ],
               "gaps": [
-                "B2B 询报价、采购单与赊销缺完整闭环",
-                "O2O 核销、虚拟商品交付撤销待核",
-                "批量改单、状态报表、主动客服触达页面待补"
+                "虚拟权益交付与撤销需要权威回执和补发政策",
+                "批量改单、合单和多次售后需要另行验收",
+                "采购授信、到店超时退款及归档时限需组织制度核验"
               ]
             },
             {
@@ -721,7 +893,40 @@
               "key": "module.ecommerce.delivery",
               "title": "履约中心",
               "domain": "domain.delivery",
-              "refs": []
+              "refs": [
+                "cap.delivery.commitment@1",
+                "cap.delivery.assignment@1",
+                "cap.delivery.handover@1",
+                "scn.delivery.split-routing@1",
+                "fn.delivery.reassign-lines@1",
+                "scn.delivery.pickup-handover@1",
+                "fn.delivery.confirm-pickup@1",
+                "rule.delivery.fulfillment-remainder@1",
+                "flow.delivery.route-handover@1",
+                "metric.delivery.promise-attainment@1",
+                "model.delivery.work-item@1",
+                "ux.delivery.task-console@1",
+                "ux.delivery.pickup-desk@1"
+              ],
+              "definition": "管理履约承诺、指派和交付回执，支持拆批、改派和到店自提。",
+              "objects": [
+                "履约任务",
+                "地点",
+                "路由版本",
+                "交付回执"
+              ],
+              "lifecycle": [
+                "生成任务",
+                "选址与指派",
+                "备货",
+                "交运或待自提",
+                "签收",
+                "异常处置"
+              ],
+              "gaps": [
+                "承运商返件与跨境清关待核验",
+                "线下凭证人工补录需制度确认"
+              ]
             },
             {
               "key": "module.ecommerce.after-sale",
@@ -3142,7 +3347,8 @@
                 "cap.integration.delivery@1",
                 "fn.integration.reconcile-event@1",
                 "scn.integration.duplicate-delivery@1",
-                "ux.integration.event-log@1"
+                "ux.integration.event-log@1",
+                "check.integration.webhook-replay@1"
               ]
             },
             {

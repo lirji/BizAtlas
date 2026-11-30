@@ -1,0 +1,1323 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-3",
+  "batchId": "batch.ecommerce-commerce-support",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "cap.pricing.quotation",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "价目与渠道报价",
+      "summary": "为商品、数量、客户地点和渠道给出可追溯的报价。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.pricing"
+      },
+      "scope": "多渠道零售与企业合约计价参考。币种、税、折扣顺序按业务政策验证。",
+      "owner": "电商系统专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "为商品、数量、客户地点和渠道给出可追溯的报价。",
+        "boundary": "负责计价与理由，促销资格由营销确认，订单保留采纳时快照。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "为商品、数量、客户地点和渠道给出可追溯的报价。"
+        }
+      ]
+    },
+    {
+      "id": "cap.pricing.price-schedule",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "价目版本与生效",
+      "summary": "确保适用范围和生效窗口可查询、可审批。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.pricing"
+      },
+      "scope": "多渠道零售与企业合约计价参考。币种、税、折扣顺序按业务政策验证。",
+      "owner": "电商系统专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "确保适用范围和生效窗口可查询、可审批。",
+        "boundary": "覆盖基础价、合同价和阶梯价的发布；历史订单始终读取成交快照。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "确保适用范围和生效窗口可查询、可审批。"
+        }
+      ]
+    },
+    {
+      "id": "cap.pricing.quote-evaluation",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "价格试算与版本冻结",
+      "summary": "让结算知道采用的价目版本、币种和价格组成。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.pricing"
+      },
+      "scope": "多渠道零售与企业合约计价参考。币种、税、折扣顺序按业务政策验证。",
+      "owner": "电商系统专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "让结算知道采用的价目版本、币种和价格组成。",
+        "boundary": "试算可过期；费用、税和促销独立展示来源。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "让结算知道采用的价目版本、币种和价格组成。"
+        }
+      ]
+    },
+    {
+      "id": "scn.pricing.overlap",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "发布价目时发现适用范围重叠",
+      "summary": "拦截同优先级且不可区分的生效价。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.pricing"
+      },
+      "scope": "多渠道零售与企业合约计价参考。币种、税、折扣顺序按业务政策验证。",
+      "owner": "电商系统专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "运营提交定时发布价目表",
+        "path": "按 SKU、币种、客户组、渠道及半开时间区间比对→展示重叠记录→调整范围或优先级→记录审批.",
+        "outcome": "原有效版本继续可用，审批回执说明冲突及替换点。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "拦截同优先级且不可区分的生效价。"
+        }
+      ]
+    },
+    {
+      "id": "fn.pricing.publish-schedule",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "发布定时生效价目版本",
+      "summary": "发布调度重试使用同一审批单，生效边界可回查。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.pricing"
+      },
+      "scope": "多渠道零售与企业合约计价参考。币种、税、折扣顺序按业务政策验证。",
+      "owner": "电商系统专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "价目版本、范围、时区、有效起止、审批回执",
+        "behavior": "生成有效区间并检查相同作用域，同级冲突拒绝；核对期望版本后原子切换",
+        "outcome": "回传生效状态、冲突明细、旧新版本引用。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "发布调度重试使用同一审批单，生效边界可回查。"
+        }
+      ]
+    },
+    {
+      "id": "scn.pricing.tier-break",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "企业采购变更数量跨越阶梯价",
+      "summary": "重新试算最小量、增量与数量区间，原报价仍可追溯。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.pricing",
+        "mode": [
+          "mode.b2b"
+        ]
+      },
+      "scope": "多渠道零售与企业合约计价参考。币种、税、折扣顺序按业务政策验证。",
+      "owner": "电商系统专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "买方把报价草稿从一个数量区间改到另一区间",
+        "path": "校验起订与步长→按企业地点查合约价→显示差额和时效→由采购人员重新接受",
+        "outcome": "提交使用新报价快照；过期前的历史报价仍可审计。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "重新试算最小量、增量与数量区间，原报价仍可追溯。"
+        },
+        {
+          "id": "c2",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "Shopify B2B 将进量单位、起订量和数量优惠分别配置。",
+          "evidence": [
+            {
+              "source": "src.shopify.b2b-quantity",
+              "locator": "Understanding quantity rules",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ],
+      "applicability": {
+        "mode": [
+          "mode.b2b"
+        ]
+      }
+    },
+    {
+      "id": "fn.pricing.create-snapshot",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "生成可复算的价格试算快照",
+      "summary": "返回分项、版本、计算时刻和有效期。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.pricing"
+      },
+      "scope": "多渠道零售与企业合约计价参考。币种、税、折扣顺序按业务政策验证。",
+      "owner": "电商系统专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "SKU、数量、币种、企业地点、渠道和期望交付",
+        "behavior": "匹配有效价目→计算促销与税费依约拆分→输出原因、版本和截止时间；提交阶段比较请求范围指纹",
+        "outcome": "报价标识、净额、差额确认条件以及报价缺失原因。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "返回分项、版本、计算时刻和有效期。"
+        }
+      ]
+    },
+    {
+      "id": "rule.pricing.scope-requote",
+      "version": 1,
+      "type": "RULE",
+      "title": "报价范围变化必须重算",
+      "summary": "锁价只覆盖已接受的订单行、数量及约定期限。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.pricing"
+      },
+      "scope": "多渠道零售与企业合约计价参考。币种、税、折扣顺序按业务政策验证。",
+      "owner": "电商系统专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "condition": "企业地点、数量、币种或配送条件变化",
+        "decision": "比对快照维度，超出冻结边界则重算并向买方确认差额",
+        "counterexample": "采购把数量从 9 改成 10 后复用原单价，跨越阶梯却没有重新确认。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "锁价只覆盖已接受的订单行、数量及约定期限。"
+        }
+      ]
+    },
+    {
+      "id": "model.pricing.pricebook",
+      "version": 1,
+      "type": "DOMAIN_MODEL",
+      "title": "版本化价目与报价对象",
+      "summary": "价目与成交快照保留各自身份及时间轴。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.pricing"
+      },
+      "scope": "多渠道零售与企业合约计价参考。币种、税、折扣顺序按业务政策验证。",
+      "owner": "电商系统专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "entities": "PriceBook、PriceRevision、PriceLine、Quote、QuoteLine 与 AdjustmentAllocation",
+        "identity": "价目版本在同价目递增；报价以签发方与报价编号标识；报价行引用 SKU 及选中的价目版本",
+        "invariants": "已接受的报价行保留当时币种和舍入过程；同优先级同范围的有效区间互斥。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "价目与成交快照保留各自身份及时间轴。"
+        }
+      ]
+    },
+    {
+      "id": "flow.pricing.release-to-quote",
+      "version": 1,
+      "type": "FLOW",
+      "title": "从价目发布到成交快照",
+      "summary": "串起报价审批、试算、接收与再次确认。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.pricing"
+      },
+      "scope": "多渠道零售与企业合约计价参考。币种、税、折扣顺序按业务政策验证。",
+      "owner": "电商系统专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "运营有审批后的价目草案，终点是订单持有不可变报价或明确拒绝",
+        "steps": "范围重叠检测→到期切换→客户范围匹配→逐行拆分金额→提交时核验有效期并写快照",
+        "branches": "计算后价目更新可在有效期内按锁价承诺接受；数量改变、币种不符或报价过期要求重新确认。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "串起报价审批、试算、接收与再次确认。"
+        }
+      ]
+    },
+    {
+      "id": "ux.pricing.pricebook-editor",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "价目版本发布与冲突预览",
+      "summary": "运营核对新旧价格差异和实际生效范围。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.pricing"
+      },
+      "scope": "多渠道零售与企业合约计价参考。币种、税、折扣顺序按业务政策验证。",
+      "owner": "电商系统专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "task": "运营核对新旧价格差异和实际生效范围。",
+        "navigation": "定价管理 / 价目版本 / 发布预览",
+        "layout": "版本摘要、适用范围、价格行差异、重叠清单及审批回执",
+        "elements": "价目版本、币种、适用企业地点、渠道、生效起止、受影响 SKU，按冲突严重度筛选。",
+        "actions": "校验差异→试算单 SKU→提交对应组织审批；审批后不可编辑原版本。",
+        "states": "时区不明确、相同作用域重叠或审批版本已变化时展示应修项；保留暂存草案。",
+        "permissions": "价格运营只管有权渠道；审批人需具备独立价格审批权限。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "运营核对新旧价格差异和实际生效范围。"
+        }
+      ]
+    },
+    {
+      "id": "cap.inventory.reservation-ledger",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "库存预占台账",
+      "summary": "管理库存承诺的创建、确认和释放，便于追究每次变更。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.inventory"
+      },
+      "scope": "支持独立库存台账的零售与多仓履约。允许预售时需另定指标分母与承诺规则。",
+      "owner": "电商系统专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "管理库存承诺的创建、确认和释放，便于追究每次变更。",
+        "boundary": "实物数量由库存流水或 WMS 入出库维护；承诺编号可追溯。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "管理库存承诺的创建、确认和释放，便于追究每次变更。"
+        }
+      ]
+    },
+    {
+      "id": "scn.inventory.expiry-vs-payment",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "库存预占过期碰到支付成功",
+      "summary": "支付结果和库存结果独立核对，补偿同一承诺。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.inventory"
+      },
+      "scope": "支持独立库存台账的零售与多仓履约。允许预售时需另定指标分母与承诺规则。",
+      "owner": "电商系统专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "订单预占到期的同时收到成功支付事件",
+        "path": "针对同一预占读取当前状态→尚持有则确认→已释放则重试分配或进入退款决策→记录关联支付和补偿",
+        "outcome": "不会扣减已释放数量，买方能看到库存确认中或可解释的退款结果。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "支付结果和库存结果独立核对，补偿同一承诺。"
+        }
+      ]
+    },
+    {
+      "id": "fn.inventory.journal-adjustment",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "按原因登记库存盘点差异",
+      "summary": "在不改变历史流水的情况下解释可售不足和账实差异。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.inventory"
+      },
+      "scope": "支持独立库存台账的零售与多仓履约。允许预售时需另定指标分母与承诺规则。",
+      "owner": "电商系统专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "SKU、地点、状态分区、差异量、盘点批次及理由",
+        "behavior": "以对账版本确认数量→大额差异送审批→提交唯一原因单和增减流水→回传新余额或冲突",
+        "outcome": "得到审计记录与受影响承诺范围。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "在不改变历史流水的情况下解释可售不足和账实差异。"
+        }
+      ]
+    },
+    {
+      "id": "scn.inventory.count-mismatch",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "盘点发现可售数量小于待发承诺",
+      "summary": "已确认订单保留承诺风险与运营处置入口。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.inventory"
+      },
+      "scope": "支持独立库存台账的零售与多仓履约。允许预售时需另定指标分母与承诺规则。",
+      "owner": "电商系统专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "仓库发现同一货位实存低于账面",
+        "path": "校准盘点范围并冻结高差异位置→登记调整→筛查同 SKU 未发承诺→通知履约改派或欠货处置",
+        "outcome": "盘点差异可追溯，承诺风险回到履约侧。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "已确认订单保留承诺风险与运营处置入口。"
+        }
+      ]
+    },
+    {
+      "id": "model.inventory.stock-state",
+      "version": 1,
+      "type": "DOMAIN_MODEL",
+      "title": "现货、可售、锁定与在途对象",
+      "summary": "库存余额和承诺用单独对象记录，库存回执可重算。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.inventory"
+      },
+      "scope": "支持独立库存台账的零售与多仓履约。允许预售时需另定指标分母与承诺规则。",
+      "owner": "电商系统专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "entities": "StockBalance、StockJournal、Reservation、TransferLine",
+        "identity": "余额键为所有权主体、SKU、地点与状态分区；预占令牌关联原订单行与到期时间",
+        "invariants": "在途不会计入立即可售；相同流水号只计一次；退款成功不自动恢复已出库现货。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "库存余额和承诺用单独对象记录，库存回执可重算。"
+        },
+        {
+          "id": "c2",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "Shopify 公开说明在途不进入可售，现货在其产品中由可售、已承诺及不可售构成。",
+          "evidence": [
+            {
+              "source": "src.shopify.inventory-states",
+              "locator": "Inventory states",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "metric.inventory.reservation-shortfall",
+      "version": 1,
+      "type": "METRIC",
+      "title": "库存承诺缺口率",
+      "summary": "衡量被承诺库存无法从原候选地点兑现的影响。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.inventory"
+      },
+      "scope": "支持独立库存台账的零售与多仓履约。允许预售时需另定指标分母与承诺规则。",
+      "owner": "电商系统专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "population": "当地时区日内到期或进入分拣的已确认库存承诺行",
+        "calculation": "出现一个或多个净未满足数量的承诺行数 ÷ 同群组确认承诺行数；按仓、渠道、SKU 追踪；零分母显示无样本",
+        "exclusions": "排除明确预售、已主动撤销及重复回执；改派成功单独计恢复时长。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "衡量被承诺库存无法从原候选地点兑现的影响。"
+        }
+      ]
+    },
+    {
+      "id": "check.inventory.expiry-race",
+      "version": 1,
+      "type": "CHECK",
+      "title": "预占释放与支付回执竞态验收",
+      "summary": "验证乱序回执、重复释放及后续补偿的库存影响。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.inventory"
+      },
+      "scope": "支持独立库存台账的零售与多仓履约。允许预售时需另定指标分母与承诺规则。",
+      "owner": "电商系统专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "setup": "同 SKU 可售 1，订单 A 占用 1；允许推进模拟时钟",
+        "action": "让超时释放与支付确认并发，重试释放，再使订单 B 竞争；分别回放支付先到和释放先到",
+        "assertions": "库存不为负；A/B 最多一单持有效占用；释放胜出时原 A 不复活，出现且只出现一个恢复/退款决策。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "验证乱序回执、重复释放及后续补偿的库存影响。"
+        }
+      ]
+    },
+    {
+      "id": "ux.inventory.reservation-ledger",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "库存占用与差异核对页",
+      "summary": "定位已到期与已承诺的库存占用，并登记差异。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.inventory"
+      },
+      "scope": "支持独立库存台账的零售与多仓履约。允许预售时需另定指标分母与承诺规则。",
+      "owner": "电商系统专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "task": "定位已到期与已承诺的库存占用，并登记差异。",
+        "navigation": "库存管理 / 占用及差异",
+        "layout": "当前余额与可售、占用时间线、差异记录及影响订单",
+        "elements": "SKU、地点、占用编号、承诺量、到期时刻、差异原因，默认剔除已归档。",
+        "actions": "查看权威余额→预览影响→提交盘点差异审批；不能在此重复释放。",
+        "states": "占用已关闭时展示最近回执。盘点与出库并发冲突时提示刷新，保留盘点原因。",
+        "permissions": "仓管按仓库与所有权主体编辑，运营可只读核对关联订单。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "定位已到期与已承诺的库存占用，并登记差异。"
+        }
+      ]
+    },
+    {
+      "id": "cap.delivery.commitment",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "订单履约组织",
+      "summary": "按订单行、地点及交付时间规划可执行履约，并跟踪承诺。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.delivery"
+      },
+      "scope": "实物仓配及到店自提。仓库、门店、承运商权限和时限按业务配置。",
+      "owner": "电商系统专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "按订单行、地点及交付时间规划可执行履约，并跟踪承诺。",
+        "boundary": "订单负责客户契约；履约负责执行任务、地点、交付及异常回执。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按订单行、地点及交付时间规划可执行履约，并跟踪承诺。"
+        }
+      ]
+    },
+    {
+      "id": "cap.delivery.assignment",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "多地点路由与改派",
+      "summary": "在分配约束下将行和数量分派到地点，保留依据和改派回执。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.delivery"
+      },
+      "scope": "实物仓配及到店自提。仓库、门店、承运商权限和时限按业务配置。",
+      "owner": "电商系统专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "在分配约束下将行和数量分派到地点，保留依据和改派回执。",
+        "boundary": "未交运部分才可直接改派；已交运走拦截或逆向。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "在分配约束下将行和数量分派到地点，保留依据和改派回执。"
+        }
+      ]
+    },
+    {
+      "id": "cap.delivery.handover",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "门店取货及交运回执",
+      "summary": "按任务跟踪待备、待提、交付完成和可取消条件。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.delivery"
+      },
+      "scope": "实物仓配及到店自提。仓库、门店、承运商权限和时限按业务配置。",
+      "owner": "电商系统专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "按任务跟踪待备、待提、交付完成和可取消条件。",
+        "boundary": "凭证核对属于交付，售后裁决及退款由对应域执行。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按任务跟踪待备、待提、交付完成和可取消条件。"
+        }
+      ]
+    },
+    {
+      "id": "scn.delivery.split-routing",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "单仓不齐时拆分与改派",
+      "summary": "仅对未出库且实际可改派的剩余量产生新任务。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.delivery"
+      },
+      "scope": "实物仓配及到店自提。仓库、门店、承运商权限和时限按业务配置。",
+      "owner": "电商系统专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "首选仓缺一行或缺部分数量",
+        "path": "对当前任务按仓库存与范围试算→计算承诺时差和运费→保留已出库回执→回收失败占用后改派",
+        "outcome": "同一行的所有有效任务量之和不超过剩余可履约量。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "仅对未出库且实际可改派的剩余量产生新任务。"
+        },
+        {
+          "id": "c2",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "Shopify 按顺序应用仓路由规则，可先尽量减少拆单，再按其他条件排序。",
+          "evidence": [
+            {
+              "source": "src.shopify.order-routing",
+              "locator": "How order routing works",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fn.delivery.reassign-lines",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "改派订单剩余履约行",
+      "summary": "用原任务版本和新地点承诺避免重复分派。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.delivery"
+      },
+      "scope": "实物仓配及到店自提。仓库、门店、承运商权限和时限按业务配置。",
+      "owner": "电商系统专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "订单行、剩余数量、原任务版本、拟改派地点和理由",
+        "behavior": "核对原分派状态及目标仓预约→冻结旧任务可改数量→改派成功确认两端回执；失败进入原任务补偿队列",
+        "outcome": "新任务与旧任务映射、剩余数量及新履约时限。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "用原任务版本和新地点承诺避免重复分派。"
+        }
+      ]
+    },
+    {
+      "id": "scn.delivery.pickup-handover",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "门店备货后到店自提",
+      "summary": "取货凭证对门店与履约任务单次生效。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.delivery",
+        "mode": [
+          "mode.o2o"
+        ]
+      },
+      "scope": "实物仓配及到店自提。仓库、门店、承运商权限和时限按业务配置。",
+      "owner": "电商系统专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "买方下单选门店且已完成允许交付的付款条件",
+        "path": "分配门店、备货→发待提通知→核对门店及凭证→记录签收；超时由门店回收并通知订单处理",
+        "outcome": "具有门店、签收或逾期凭证及操作时刻，重复核销返回原回执。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "取货凭证对门店与履约任务单次生效。"
+        },
+        {
+          "id": "c2",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "Shopify 自提实务显式区分备妥可取与顾客实际取走两个时点。",
+          "evidence": [
+            {
+              "source": "src.shopify.store-pickup",
+              "locator": "Fulfilling pickup in store orders",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ],
+      "applicability": {
+        "mode": [
+          "mode.o2o"
+        ]
+      }
+    },
+    {
+      "id": "fn.delivery.confirm-pickup",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "确认到店交付并生成核销回执",
+      "summary": "交付员复核本店任务和提交凭证，返回单次结果。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.delivery",
+        "mode": [
+          "mode.o2o"
+        ]
+      },
+      "scope": "实物仓配及到店自提。仓库、门店、承运商权限和时限按业务配置。",
+      "owner": "电商系统专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "门店、履约编号、脱敏取货凭证、操作者、动作指纹",
+        "behavior": "核对凭证有效性、允许交付的付款状态及待领取任务；确认一次后保存回执；超时先查询状态再重试",
+        "outcome": "取货时刻、签收结果及不能核销的原因。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "交付员复核本店任务和提交凭证，返回单次结果。"
+        }
+      ],
+      "applicability": {
+        "mode": [
+          "mode.o2o"
+        ]
+      }
+    },
+    {
+      "id": "rule.delivery.fulfillment-remainder",
+      "version": 1,
+      "type": "RULE",
+      "title": "行级余量限制拆批与改派",
+      "summary": "已有交运回执的数量只通过正式逆向流程变化。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.delivery"
+      },
+      "scope": "实物仓配及到店自提。仓库、门店、承运商权限和时限按业务配置。",
+      "owner": "电商系统专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "condition": "分派、改派或重新出库前",
+        "decision": "将已取消和已出库量从承诺数量扣除，限制未完成的有效任务量；保留各次交付回执",
+        "counterexample": "包裹已出库后，客服取消该任务并给另一仓全量分派，可能把一份承诺交付两遍。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "已有交运回执的数量只通过正式逆向流程变化。"
+        }
+      ]
+    },
+    {
+      "id": "flow.delivery.route-handover",
+      "version": 1,
+      "type": "FLOW",
+      "title": "多地点履约与自提交付流程",
+      "summary": "按订单行组织配送或自提回执。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.delivery"
+      },
+      "scope": "实物仓配及到店自提。仓库、门店、承运商权限和时限按业务配置。",
+      "owner": "电商系统专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "订单生成履约需求，终点是行级已交付、逆向或具名异常队列",
+        "steps": "路由试算→库存确认→按仓/店拆任务→备货→交运或待自提→签收→向订单同步履约结果",
+        "branches": "占用不足只重排剩余行；已出库取消走拦截或售后；到店超时结合库存回收和退款规则。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按订单行组织配送或自提回执。"
+        }
+      ]
+    },
+    {
+      "id": "metric.delivery.promise-attainment",
+      "version": 1,
+      "type": "METRIC",
+      "title": "按承诺交付达成率",
+      "summary": "用原承诺窗口复核配送与门店交付。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.delivery"
+      },
+      "scope": "实物仓配及到店自提。仓库、门店、承运商权限和时限按业务配置。",
+      "owner": "电商系统专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "population": "统计期内承诺截止的有效履约任务，按购买时当地时区",
+        "calculation": "首次有效签收或核销不晚于原承诺上限的任务数 ÷ 有效任务数；修订承诺另列，不回写旧分母",
+        "exclusions": "剔除客户在拣配前主动取消，区分已超时和仍在约定窗口内。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "用原承诺窗口复核配送与门店交付。"
+        }
+      ]
+    },
+    {
+      "id": "model.delivery.work-item",
+      "version": 1,
+      "type": "DOMAIN_MODEL",
+      "title": "订单行与履约任务对象",
+      "summary": "单笔交易可有多个执行任务，各任务留存回执。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.delivery"
+      },
+      "scope": "实物仓配及到店自提。仓库、门店、承运商权限和时限按业务配置。",
+      "owner": "电商系统专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "entities": "FulfillmentDemand、FulfillmentItem、Assignment、Package、PickupReceipt",
+        "identity": "行需求引用订单行及修订；任务编号独立；取货回执与任务和门店绑定",
+        "invariants": "任务关闭不是交易关闭；已交运不可直接重派；取消与逆向按原交付数量对账。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "单笔交易可有多个执行任务，各任务留存回执。"
+        }
+      ]
+    },
+    {
+      "id": "ux.delivery.task-console",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "履约任务分派与改派页",
+      "summary": "仓配运营预览缺货影响和可改派的订单行。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.delivery"
+      },
+      "scope": "实物仓配及到店自提。仓库、门店、承运商权限和时限按业务配置。",
+      "owner": "电商系统专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "task": "仓配运营预览缺货影响和可改派的订单行。",
+        "navigation": "履约管理 / 履约任务 / 改派",
+        "layout": "任务状态、地点库存和服务范围、行级剩余量、改派差异与回执",
+        "elements": "任务编号、原地点、目标地点、已出库及剩余数量、承诺截止；筛异常和超时。",
+        "actions": "试算候选地点→选择剩余行→确认新承诺差异→提交改派。",
+        "states": "无候选仓进入缺货队列；已出库行锁定；并发冲突刷新任务版本。",
+        "permissions": "按仓配组织授权，超出承诺或运费阈值的审批由运营主管处理。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "仓配运营预览缺货影响和可改派的订单行。"
+        }
+      ]
+    },
+    {
+      "id": "ux.delivery.pickup-desk",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "门店自提交付工作台",
+      "summary": "店员核对本店待取任务并完成单次核销。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.delivery"
+      },
+      "scope": "实物仓配及到店自提。仓库、门店、承运商权限和时限按业务配置。",
+      "owner": "电商系统专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "task": "店员核对本店待取任务并完成单次核销。",
+        "navigation": "门店工作台 / 自提订单 / 核销",
+        "layout": "任务摘要、备货状态及领取时效、核销回执",
+        "elements": "脱敏订单号、门店、状态、待取截止、条目和数量。",
+        "actions": "标记备妥、重新发送通知、验证并确认取货、查询原回执。",
+        "states": "门店错误、已领、凭证过期、付款未确认分别反馈，禁止统一当作可再核销。",
+        "permissions": "只允许店员处理所属门店，不显示其他门店的订单或完整凭证。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "店员核对本店待取任务并完成单次核销。"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.cap.pricing.quotation.contains.cap.pricing.price-schedule",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.pricing.quotation@1",
+      "target": "cap.pricing.price-schedule@1",
+      "reason": "主责域内的能力分解，业务场景在子能力中展开。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.pricing.quotation.contains.cap.pricing.quote-evaluation",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.pricing.quotation@1",
+      "target": "cap.pricing.quote-evaluation@1",
+      "reason": "主责域内的能力分解，业务场景在子能力中展开。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.pricing.price-schedule.has-scenario.scn.pricing.overlap",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.pricing.price-schedule@1",
+      "target": "scn.pricing.overlap@1",
+      "reason": "处理定时价目互斥。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.pricing.overlap.realized-by.fn.pricing.publish-schedule",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.pricing.overlap@1",
+      "target": "fn.pricing.publish-schedule@1",
+      "reason": "用明确的业务入参与回执支持该场景。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.pricing.quote-evaluation.has-scenario.scn.pricing.tier-break",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.pricing.quote-evaluation@1",
+      "target": "scn.pricing.tier-break@1",
+      "reason": "阶梯及适用来源由报价回执提供。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.pricing.tier-break.realized-by.fn.pricing.create-snapshot",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.pricing.tier-break@1",
+      "target": "fn.pricing.create-snapshot@1",
+      "reason": "用明确的业务入参与回执支持该场景。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.pricing.scope-requote.governs.fn.pricing.create-snapshot",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.pricing.scope-requote@1",
+      "target": "fn.pricing.create-snapshot@1",
+      "reason": "防止把读缓存误当长期报价承诺。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.pricing.release-to-quote.references.fn.pricing.publish-schedule",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.pricing.release-to-quote@1",
+      "target": "fn.pricing.publish-schedule@1",
+      "reason": "可核对实际生效版本。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.pricing.release-to-quote.references.fn.pricing.create-snapshot",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.pricing.release-to-quote@1",
+      "target": "fn.pricing.create-snapshot@1",
+      "reason": "成交时冻结采用的报价。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.pricing.pricebook-editor.references.fn.pricing.publish-schedule",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "ux.pricing.pricebook-editor@1",
+      "target": "fn.pricing.publish-schedule@1",
+      "reason": "页面设计引用操作、规则或上下游状态的精确版本。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.pricing.pricebook-editor.references.rule.pricing.scope-requote",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "ux.pricing.pricebook-editor@1",
+      "target": "rule.pricing.scope-requote@1",
+      "reason": "页面设计引用操作、规则或上下游状态的精确版本。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.inventory.availability.contains.cap.inventory.reservation-ledger",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.inventory.availability@1",
+      "target": "cap.inventory.reservation-ledger@1",
+      "reason": "主责域内的能力分解，业务场景在子能力中展开。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.inventory.reservation-ledger.has-scenario.scn.inventory.expiry-vs-payment",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.inventory.reservation-ledger@1",
+      "target": "scn.inventory.expiry-vs-payment@1",
+      "reason": "竞态按原有占用服务的有限状态处理。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.inventory.expiry-vs-payment.realized-by.fn.inventory.reserve-release",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.inventory.expiry-vs-payment@1",
+      "target": "fn.inventory.reserve-release@1",
+      "reason": "用明确的业务入参与回执支持该场景。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.inventory.reservation-ledger.has-scenario.scn.inventory.count-mismatch",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.inventory.reservation-ledger@1",
+      "target": "scn.inventory.count-mismatch@1",
+      "reason": "盘点差异不直接取消订单。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.inventory.count-mismatch.realized-by.fn.inventory.journal-adjustment",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.inventory.count-mismatch@1",
+      "target": "fn.inventory.journal-adjustment@1",
+      "reason": "用明确的业务入参与回执支持该场景。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.inventory.expiry-race.references.scn.inventory.expiry-vs-payment",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "check.inventory.expiry-race@1",
+      "target": "scn.inventory.expiry-vs-payment@1",
+      "reason": "锁定两种合法次序及回执结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.metric.inventory.reservation-shortfall.references.model.inventory.stock-state",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "metric.inventory.reservation-shortfall@1",
+      "target": "model.inventory.stock-state@1",
+      "reason": "用承诺行与状态判断分母。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.inventory.reservation-ledger.references.fn.inventory.reserve-release",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "ux.inventory.reservation-ledger@1",
+      "target": "fn.inventory.reserve-release@1",
+      "reason": "页面设计引用操作、规则或上下游状态的精确版本。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.inventory.reservation-ledger.references.fn.inventory.journal-adjustment",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "ux.inventory.reservation-ledger@1",
+      "target": "fn.inventory.journal-adjustment@1",
+      "reason": "页面设计引用操作、规则或上下游状态的精确版本。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.inventory.reservation-ledger.references.check.inventory.expiry-race",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "ux.inventory.reservation-ledger@1",
+      "target": "check.inventory.expiry-race@1",
+      "reason": "页面设计引用操作、规则或上下游状态的精确版本。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.delivery.commitment.contains.cap.delivery.assignment",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.delivery.commitment@1",
+      "target": "cap.delivery.assignment@1",
+      "reason": "主责域内的能力分解，业务场景在子能力中展开。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.delivery.commitment.contains.cap.delivery.handover",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.delivery.commitment@1",
+      "target": "cap.delivery.handover@1",
+      "reason": "主责域内的能力分解，业务场景在子能力中展开。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.delivery.assignment.has-scenario.scn.delivery.split-routing",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.delivery.assignment@1",
+      "target": "scn.delivery.split-routing@1",
+      "reason": "只修改可执行的行级履约任务。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.delivery.split-routing.realized-by.fn.delivery.reassign-lines",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.delivery.split-routing@1",
+      "target": "fn.delivery.reassign-lines@1",
+      "reason": "用明确的业务入参与回执支持该场景。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.delivery.handover.has-scenario.scn.delivery.pickup-handover",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.delivery.handover@1",
+      "target": "scn.delivery.pickup-handover@1",
+      "reason": "门店签收动作支撑自提。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.delivery.pickup-handover.realized-by.fn.delivery.confirm-pickup",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.delivery.pickup-handover@1",
+      "target": "fn.delivery.confirm-pickup@1",
+      "reason": "用明确的业务入参与回执支持该场景。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.delivery.fulfillment-remainder.governs.fn.delivery.reassign-lines",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.delivery.fulfillment-remainder@1",
+      "target": "fn.delivery.reassign-lines@1",
+      "reason": "核验不能重复发货的行级不变量。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.fn.delivery.reassign-lines.requires.fn.inventory.reserve-release",
+      "version": 1,
+      "type": "REQUIRES",
+      "source": "fn.delivery.reassign-lines@1",
+      "target": "fn.inventory.reserve-release@1",
+      "reason": "目标仓须有受约束库存承诺。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "strength": "HARD"
+    },
+    {
+      "id": "rel.flow.delivery.route-handover.references.scn.delivery.pickup-handover",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.delivery.route-handover@1",
+      "target": "scn.delivery.pickup-handover@1",
+      "reason": "自提与仓配采用独立执行分支。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.delivery.route-handover.references.scn.delivery.split-routing",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.delivery.route-handover@1",
+      "target": "scn.delivery.split-routing@1",
+      "reason": "多地点履约有行级改派依据。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.delivery.task-console.references.fn.delivery.reassign-lines",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "ux.delivery.task-console@1",
+      "target": "fn.delivery.reassign-lines@1",
+      "reason": "页面设计引用操作、规则或上下游状态的精确版本。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.delivery.task-console.references.rule.delivery.fulfillment-remainder",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "ux.delivery.task-console@1",
+      "target": "rule.delivery.fulfillment-remainder@1",
+      "reason": "页面设计引用操作、规则或上下游状态的精确版本。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.delivery.pickup-desk.references.fn.delivery.confirm-pickup",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "ux.delivery.pickup-desk@1",
+      "target": "fn.delivery.confirm-pickup@1",
+      "reason": "页面设计引用操作、规则或上下游状态的精确版本。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.delivery.pickup-desk.references.scn.delivery.pickup-handover",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "ux.delivery.pickup-desk@1",
+      "target": "scn.delivery.pickup-handover@1",
+      "reason": "页面设计引用操作、规则或上下游状态的精确版本。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    }
+  ]
+}

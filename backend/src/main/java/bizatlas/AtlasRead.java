@@ -88,6 +88,7 @@ class AtlasRead {
         private List<Map<String, Object>> cardList;
         private List<Map<String, Object>> edgeList;
         private Map<Long, Map<String, Object>> cardIndex;
+        private Map<String, Map<String, Object>> exactCardIndex;
         private Map<Long, Map<String, List<String>>> facetIndex;
         private List<Map<String, Object>> termRows;
         private List<Map<String, Object>> aliasRows;
@@ -180,8 +181,12 @@ class AtlasRead {
         }
 
         Map<String, Object> byExactRef(String reference) {
-            return cards().stream().filter(c -> reference.equals(c.get("id") + "@" + c.get("version")))
-                    .findFirst().orElse(null);
+            // 全部专题共用已授权的发行卡片索引，避免每个系统重复扫描整批知识。
+            if (exactCardIndex == null) {
+                exactCardIndex = cards().stream().collect(Collectors.toMap(
+                        card -> card.get("id") + "@" + card.get("version"), card -> card));
+            }
+            return exactCardIndex.get(reference);
         }
 
         List<Map<String, Object>> claims(Map<String, Object> card) {
