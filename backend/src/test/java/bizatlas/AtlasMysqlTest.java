@@ -56,16 +56,24 @@ class AtlasMysqlTest {
                 """, Integer.class));
         assertTrue(get(reader, "/home").path("topics").valueStream().allMatch(t -> t.path("count").asInt() > 0));
         int latest = db.queryForObject("SELECT MAX(sequence_no) FROM release_manifest", Integer.class);
-        assertEquals(latest, get(reader, "/home").path("release").path("sequence").asInt());
+        var home = get(reader, "/home");
+        assertEquals(latest, home.path("release").path("sequence").asInt());
         verifySystemPackAuthorization(owner, reader, latest);
         if (latest >= 12) verifyGuideWithdrawal(reader);
+        if (latest >= 23) verifyIllustrationWithdrawal(reader);
         var center = get(reader, "/maps/ecommerce?module=module.ecommerce.order&release=2").path("module");
         assertEquals(13L, center.path("knowledge").valueStream().filter(c ->
                 "SCENARIO".equals(c.path("type").asText()) && c.path("ref").path("id").asText().startsWith("scn.order.")).count());
         assertTrue(center.path("menus").size() > 0);
         var active = get(reader, "/maps/ecommerce?module=module.ecommerce.order").path("module");
         assertTrue(active.path("counts").path("CHECK").asInt() >= 3);
-        assertEquals(8, get(reader, "/maps/atlas").path("moduleGroups").size());
+        var systemGroups = get(reader, "/maps/atlas").path("moduleGroups");
+        assertEquals(home.path("topics").size(), systemGroups.size());
+        if (latest >= 24) {
+            assertTrue(systemGroups.valueStream().anyMatch(group -> "CRM 客户管理".equals(group.path("title").asText())));
+            assertEquals(9, get(reader, "/maps/atlas?release=24").path("moduleGroups").size());
+            assertEquals(8, get(reader, "/maps/atlas?release=23").path("moduleGroups").size());
+        }
         assertEquals(404, http(reader, "GET", "/knowledge/flow.commerce.reverse-after-sale/versions/1?release=3",
                 null, Map.of()).statusCode());
         assertEquals(68, db.queryForObject("""
@@ -182,6 +190,26 @@ class AtlasMysqlTest {
                     SET v.state='DRAFT' WHERE k.stable_id='fn.campaign.publish-revision'
                     """));
         }
+    }
+
+    private void verifyIllustrationWithdrawal(HttpClient reader) throws Exception {
+        String path = "/knowledge/model.coupon.funding-receipt/versions/1/illustration?release=23";
+        var initial = http(reader, "GET", path, null, Map.of());
+        assertEquals(200, initial.statusCode());
+        assertEquals("image/png", initial.headers().firstValue("Content-Type").orElseThrow());
+        policy.change(() -> db.update("""
+                UPDATE knowledge_version v JOIN knowledge_item k ON k.id=v.item_id
+                SET v.state='WITHDRAWN' WHERE k.stable_id='model.coupon.funding-receipt' AND v.version_no=1
+                """));
+        try {
+            assertEquals(404, http(reader, "GET", path, null, Map.of()).statusCode());
+        } finally {
+            policy.change(() -> db.update("""
+                    UPDATE knowledge_version v JOIN knowledge_item k ON k.id=v.item_id
+                    SET v.state='DRAFT' WHERE k.stable_id='model.coupon.funding-receipt' AND v.version_no=1
+                    """));
+        }
+        assertEquals(200, http(reader, "GET", path, null, Map.of()).statusCode());
     }
 
     private void verifySystemPackAuthorization(HttpClient owner, HttpClient reader, int latest) throws Exception {

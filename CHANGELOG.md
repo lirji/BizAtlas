@@ -4,6 +4,7 @@
 
 | 版本 | 变更入口 |
 | --- | --- |
+| 第 09 步 · 探索发行 24 | [CRM 客户、线索及商机](KNOWLEDGE_PROGRESS.md#探索发行-24-的-crm-客户管理) · [浏览器与编辑验收](knowledge-data/quality-reading/存量质量台账.md#整改验收口径) |
 | 第 09 步 · 探索发行 23 | [优惠券四项能力与投放止损](KNOWLEDGE_PROGRESS.md#探索发行-23-的优惠券投放与预算) · [原创图片及模拟结构](docs/design-system/视觉与组件规范.md#控件和可复用组件) |
 | 第 09 步 · 探索发行 18–22 | [业务正文、增强资产复用和历史阅读](KNOWLEDGE_PROGRESS.md#探索发行-1822-的存量知识与复用) · [实际验收](knowledge-data/quality-reading/存量质量台账.md#整改验收口径) |
 | 第 09 步 · 探索发行 14–17 | [正文、原型和流程整改](KNOWLEDGE_PROGRESS.md#探索发行-1417-的存量知识整改) · [实际验收](knowledge-data/quality-reading/存量质量台账.md#整改验收口径) |

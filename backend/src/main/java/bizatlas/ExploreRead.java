@@ -10,6 +10,7 @@ import tools.jackson.databind.node.ObjectNode;
 import java.io.IOException;
 import java.util.*;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static bizatlas.AtlasRead.*;
 import bizatlas.AtlasRead.View;
@@ -18,12 +19,11 @@ import static bizatlas.SeedData.*;
 /** 构造目录和全文检索读模型。专题编排与业务能力层级分别读取。 */
 @Component
 class ExploreRead {
-    private static final List<String> TOPICS = List.of("ecommerce", "marketing", "discovery", "b-end", "c-end",
+    private static final String ATLAS = "atlas";
+    private static final List<String> CORE_TOPIC_ORDER = List.of("ecommerce", "marketing", "discovery", "b-end", "c-end",
             "membership", "commercialization", "open-platform");
     private static final List<String> FEATURED = List.of("ux.shop.list", "ux.product.list", "ux.order.list", "ux.shop.review",
             "cap.shop.qualification", "scn.draw.retry");
-    private static final List<String> MAP_VIEWS = List.of("atlas", "ecommerce", "marketing", "discovery", "b-end", "c-end",
-            "membership", "commercialization", "open-platform");
     private final JsonNode flowViews;
     private final JsonNode moduleReviews;
     private final Map<String, List<String>> termLinks = new HashMap<>();
@@ -41,16 +41,21 @@ class ExploreRead {
 
     Map<String, Object> home(View view) {
         var cardsById = view.cards().stream().collect(Collectors.toMap(c -> string(c, "id"), c -> c));
+        var topics = topics(view);
+        // 以所选发行目录决定专题入口。扩展专题不会进入早期快照。
+        List<Object> views = new ArrayList<>();
+        views.add(ATLAS);
+        topics.forEach(topic -> views.add(topic.get("key")));
         return row("domains", domains(view), "featured", FEATURED.stream().map(cardsById::get)
                         .filter(Objects::nonNull).map(view::summary).toList(),
-                "views", MAP_VIEWS, "topics", topics(view), "release", view.context);
+                "views", views, "topics", topics, "release", view.context);
     }
 
     List<Map<String, Object>> domains(View view) {
         var topics = view.catalog().path("topics");
         return view.terms().stream().filter(value -> "domain".equals(value.get("dimension"))).map(d -> {
             String code = string(d, "code");
-            var ids = TOPICS.stream().filter(k -> topics.path(k).path("domains").has(code)).toList();
+            var ids = topicKeys(topics).stream().filter(key -> topics.path(key).path("domains").has(code)).toList();
             var relevant = view.cards().stream().filter(c -> code.equals(view.classification(c).get("primaryDomain"))).toList();
             return row("code", code, "title", d.get("label"), "definition", d.get("definition"),
                     "taxonomyVersion", view.context.taxonomyVersion(), "topicKeys", ids,
@@ -77,7 +82,7 @@ class ExploreRead {
 
     List<Map<String, Object>> topics(View view) {
         var catalog = view.catalog().path("topics");
-        return TOPICS.stream().filter(catalog::has).map(code -> {
+        return topicKeys(catalog).stream().map(code -> {
             var topic = catalog.path(code);
             long count = view.cards().stream().filter(c -> view.facets(c).getOrDefault("topic", List.of()).contains(code)).count();
             return row("key", code, "title", t(topic, "title"), "definition", t(topic, "scope"), "gap", t(topic, "gap"),
@@ -86,17 +91,25 @@ class ExploreRead {
         }).toList();
     }
 
+    /** MySQL 的 JSON 对象键会重排。保留基础专题顺序，并按稳定代码接纳当前发行的扩展。 */
+    private List<String> topicKeys(JsonNode topics) {
+        var extra = fields(topics).stream().map(Map.Entry::getKey)
+                .filter(key -> !CORE_TOPIC_ORDER.contains(key)).sorted();
+        return Stream.concat(CORE_TOPIC_ORDER.stream().filter(topics::has), extra).toList();
+    }
+
     Map<String, Object> map(View view, String key) {
-        if (!MAP_VIEWS.contains(key)) throw ApiError.missing();
-        var nodes = new ArrayList<Map<String, Object>>();
         var topics = view.catalog().path("topics");
-        if (key.equals("atlas")) {
+        boolean atlas = ATLAS.equals(key);
+        if (!atlas && !topics.has(key)) throw ApiError.missing();
+        var nodes = new ArrayList<Map<String, Object>>();
+        if (atlas) {
             for (var topic : topics(view)) {
                 nodes.add(row("key", topic.get("key"), "parentKey", null, "label", topic.get("title"), "nodeKind", "GROUP",
                         "definition", topic.get("definition"), "status", topic.get("status"), "hasChildren", true,
                         "topic", topic.get("key"), "gap", topic.get("gap")));
             }
-        } else if (!topics.path(key).isMissingNode()) {
+        } else {
             for (var item : fields(topics.path(key).path("domains"))) {
                 var domain = item.getValue();
                 String node = key + "." + item.getKey();
@@ -115,7 +128,7 @@ class ExploreRead {
                 : nodes.stream().filter(n -> parent.equals(n.get("parentKey"))).toList();
         var page = view.page(selected);
         // 目录声明的子项可能已撤回。仅将本发行可读的分支标为可展开。
-        if (!"atlas".equals(key)) {
+        if (!atlas) {
             Set<Object> parents = nodes.stream().map(n -> n.get("parentKey")).filter(Objects::nonNull).collect(Collectors.toSet());
             page.items().forEach(n -> n.put("hasChildren", parents.contains(n.get("key"))));
         }
@@ -123,9 +136,9 @@ class ExploreRead {
         String moduleKey = view.request.getParameter("module");
         var groups = new ArrayList<Map<String, Object>>();
         Map<String, Object> overview = null;
-        if ("atlas".equals(key)) {
+        if (atlas) {
             // 全景的系统视图按专题合并既有模块，其详情仍从原专题及同一发行读取。
-            for (String code : TOPICS) {
+            for (String code : topicKeys(topics)) {
                 var systemTopic = topics.path(code);
                 var systems = new ArrayList<Map<String, Object>>();
                 for (var group : systemTopic.path("moduleGroups")) {

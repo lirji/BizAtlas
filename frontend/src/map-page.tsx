@@ -77,7 +77,7 @@ export function MapPage() {
                   </details>
                 )}
               </header>
-              {topic === "atlas" && mode !== "systems" && <TopicGrid topics={data.topics} />}
+              {topic === "atlas" && mode !== "systems" && <TopicGrid topics={data.topics} suffix={suffix} />}
               {topic !== "atlas" && (
                 <div className="map-workspace-tabs" role="group" aria-label="地图视图">
                   {MAP_MODES.map(([key, label, icon]) => (

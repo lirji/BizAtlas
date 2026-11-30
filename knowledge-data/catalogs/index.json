@@ -1,5 +1,5 @@
 {
-  "version": "seed-23",
+  "version": "seed-24",
   "classification": {
     "terminal": [
       "terminal.ops",
@@ -4726,7 +4726,8 @@
       "related": [
         "discovery",
         "ecommerce",
-        "open-platform"
+        "open-platform",
+        "crm"
       ],
       "gap": "核验计量、计费与收入确认边界。",
       "domains": {
@@ -5908,6 +5909,187 @@
               ],
               "gaps": [
                 "地区合规、申诉时限及必要保留需工作组确认"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "crm": {
+      "title": "CRM 客户管理",
+      "scope": "从 B2B 获客走到跟进、客户档案与销售商机，覆盖身份、归属、权限、转化和回执。",
+      "related": [
+        "commercialization",
+        "membership",
+        "b-end"
+      ],
+      "gap": "本发行覆盖客户档案、线索和商机；客户公海策略、客户分层、合同与复购仍有后续建设项。",
+      "domains": {
+        "domain.crm": {
+          "title": "客户关系与销售作业",
+          "definition": "管理企业客户、销售意向、客户沟通及商机交接的运营能力。",
+          "level": "L0",
+          "status": "CATALOG",
+          "groups": [
+            {
+              "level": "L1",
+              "title": "客户档案与联系人管理",
+              "definition": "把企业、联系人和业务往来分开登记，让运营查到可信归属和历史记录。",
+              "status": "CANDIDATE",
+              "ref": "cap.crm.customer-records@1",
+              "children": [
+                {
+                  "level": "L2",
+                  "title": "客户、联系人的去重与归并",
+                  "definition": "先处理重复来源事件，再按凭证核验企业和联系人身份，保留原关联及合并审计。",
+                  "status": "CANDIDATE",
+                  "ref": "cap.crm.identity-review@1",
+                  "children": [],
+                  "key": "cap.crm.identity-review"
+                }
+              ],
+              "key": "cap.crm.customer-records"
+            },
+            {
+              "level": "L1",
+              "title": "销售线索受理与跟进",
+              "definition": "从渠道提交到合格判定跟踪每一次有效销售意向，回答谁负责、何时跟进、下一步作什么。",
+              "status": "CANDIDATE",
+              "ref": "cap.crm.lead-management@1",
+              "children": [
+                {
+                  "level": "L2",
+                  "title": "线索派发、领取与回收",
+                  "definition": "把无人处理和重复联系变成可观察的归属队列，用原回执判定谁持有线索。",
+                  "status": "CANDIDATE",
+                  "ref": "cap.crm.lead-routing@1",
+                  "children": [],
+                  "key": "cap.crm.lead-routing"
+                }
+              ],
+              "key": "cap.crm.lead-management"
+            },
+            {
+              "level": "L1",
+              "title": "销售资格判断与商机管道",
+              "definition": "记录可核验的客户需求和下一步，决定继续培育、淘汰或交接正式商机。",
+              "status": "CANDIDATE",
+              "ref": "cap.crm.pipeline-qualification@1",
+              "children": [],
+              "key": "cap.crm.pipeline-qualification"
+            },
+            {
+              "key": "planned-crm-customer-segmentation",
+              "level": "L1",
+              "title": "企业客户分层与续约经营",
+              "status": "PLANNED",
+              "children": []
+            },
+            {
+              "key": "planned-crm-contract-lifecycle",
+              "level": "L1",
+              "title": "合同生命周期与续签协作",
+              "status": "PLANNED",
+              "children": []
+            }
+          ]
+        }
+      },
+      "moduleGroups": [
+        {
+          "title": "客户档案与销售作业",
+          "modules": [
+            {
+              "key": "module.crm.customers",
+              "title": "客户与联系人档案",
+              "domain": "domain.crm",
+              "refs": [
+                "cap.crm.customer-records@1",
+                "cap.crm.identity-review@1",
+                "scn.crm.duplicate-intake@1",
+                "rule.crm.identity-matching@1",
+                "fn.crm.review-identity-match@1",
+                "model.crm.customer-lead-deal@1",
+                "ux.crm.identity-review@1",
+                "access.crm.sales-data-boundary@1"
+              ],
+              "definition": "经营一个长期客户时，用可信档案串起身份、联系人、角色和可授权浏览的关系。",
+              "objects": [
+                "企业档案、联系人、关系、来源记录、疑似匹配和归并回执",
+                "数据运营、销售、客户档案主管"
+              ],
+              "lifecycle": [
+                "导入与关联",
+                "复核疑似重复",
+                "归并及回查",
+                "受控维护"
+              ],
+              "gaps": [
+                "集团多法人及代理商映射、档案拆分后的引用修复、数据保存周期待真实团队核验"
+              ]
+            },
+            {
+              "key": "module.crm.leads",
+              "title": "销售线索与跟进",
+              "domain": "domain.crm",
+              "refs": [
+                "cap.crm.lead-management@1",
+                "cap.crm.lead-routing@1",
+                "scn.crm.overdue-follow-up@1",
+                "scn.crm.duplicate-intake@1",
+                "fn.crm.claim-or-assign@1",
+                "rule.crm.lead-recycle@1",
+                "ux.crm.lead-desk@1",
+                "access.crm.sales-data-boundary@1",
+                "flow.crm.inquiry-to-deal@1",
+                "case.crm.hubspot-lead-workspace@1",
+                "check.crm.lead-handoff-once@1",
+                "model.crm.customer-lead-deal@1",
+                "metric.crm.qualification-cohort@1",
+                "fn.crm.accept-opportunity@1"
+              ],
+              "definition": "在一次销售意向上追踪有效归属、首联和下一步，用于分派销售时间并减少重复联系。",
+              "objects": [
+                "线索、来源事件、负责人、联系记录、待办与交接回执",
+                "渠道运营、销售代表、主管、线索集成"
+              ],
+              "lifecycle": [
+                "受理并查档案",
+                "分派或公海领取",
+                "跟进与回收",
+                "资格判断及交接"
+              ],
+              "gaps": [
+                "经纪人渠道的撞单判定、离岗继任和触达许可需真实组织核验"
+              ],
+              "researchPack": "pkg.module.crm-lead-operations@1"
+            },
+            {
+              "key": "module.crm.pipeline",
+              "title": "商机管道与销售分析",
+              "domain": "domain.crm",
+              "refs": [
+                "cap.crm.pipeline-qualification@1",
+                "scn.crm.qualify-or-nurture@1",
+                "rule.crm.qualification-gate@1",
+                "fn.crm.accept-opportunity@1",
+                "ux.crm.pipeline-board@1",
+                "metric.crm.qualification-cohort@1",
+                "flow.crm.inquiry-to-deal@1"
+              ],
+              "definition": "按购买证据进入正式销售管道，并用成熟观察队列衡量获客渠道与跟进效果。",
+              "objects": [
+                "合格理由、采购事项、商机、阶段、退出理由、队列口径",
+                "销售代表、销售主管、商业化分析"
+              ],
+              "lifecycle": [
+                "从意向到合格",
+                "交接确认",
+                "跟踪商机与关键动作",
+                "复盘线索质量"
+              ],
+              "gaps": [
+                "报价、订单、合同、续约不在本批；实际阶段赢单率和业务金额口径待取样"
               ]
             }
           ]

@@ -550,19 +550,9 @@
             "required": true,
             "schema": {
               "type": "string",
-              "enum": [
-                "atlas",
-                "ecommerce",
-                "marketing",
-                "discovery",
-                "b-end",
-                "c-end",
-                "membership",
-                "commercialization",
-                "open-platform"
-              ]
+              "pattern": "^[a-z][a-z0-9-]*$"
             },
-            "description": "view"
+            "description": "atlas 或当前发行的专题代码，可从 home 获取"
           },
           {
             "name": "workspace",

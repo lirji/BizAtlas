@@ -38,6 +38,7 @@ export const TOPIC_ICON: Record<string, string> = {
   membership: "people",
   commercialization: "chart",
   "open-platform": "code",
+  crm: "people",
 };
 const QUICK = ["店铺", "商家入驻", "抽奖超时怎么办", "B端订单页面", "SKU"];
 const DIMENSIONS: Record<string, string> = {
@@ -81,7 +82,7 @@ export function SectionHead({
   );
 }
 
-export function TopicGrid({ topics }: { topics: Topic[] }) {
+export function TopicGrid({ topics, suffix = "" }: { topics: Topic[]; suffix?: string }) {
   return (
     <div className="topic-grid">
       {topics.map((topic) => (
@@ -89,11 +90,11 @@ export function TopicGrid({ topics }: { topics: Topic[] }) {
           className={
             "topic-tile " + (topic.status === "PLANNED" ? "planned-tile" : "")
           }
-          to={"/map/" + topic.key}
+          to={"/map/" + topic.key + suffix}
           key={topic.key}
         >
           <span className={"topic-icon tone-" + topic.key}>
-            <Icon name={TOPIC_ICON[topic.key]} size={22} />
+            <Icon name={TOPIC_ICON[topic.key] || "book"} size={22} />
           </span>
           <span className="tile-title">{topic.title}</span>
           <Icon name="arrow" size={15} />
@@ -431,6 +432,7 @@ export function DomainPage() {
                         membership: "用户及会员",
                         commercialization: "商业化运营",
                         "open-platform": "开放平台",
+                        crm: "CRM 客户管理",
                       } as Record<string, string>
                     )[t] || t}
                     <Icon name="chevron" size={13} />

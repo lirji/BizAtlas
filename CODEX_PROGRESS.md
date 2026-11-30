@@ -1,6 +1,6 @@
 # BizAtlas · 全领域内容扩充与多媒体表达
 
-- 任务分支 `feat/knowledge-domain-expansion`，起点 `02b96b9`。用户原有 `.idea/` 保留。
-- 按[步骤 09](ROADMAP.md)和[知识建设台账](KNOWLEDGE_PROGRESS.md)持续建设，授权范围含本地 Java、MySQL、浏览器同步及正常远程 Git 交付。
-- 发行 23 已同步并验证。新增优惠券 14 张候选、20 条关系、4 个已有能力缺口，投放值班指南、步进原型、原创图及预算演示可读。444 项精确详情、18 项 HTTP、隔离 MySQL、34 项浏览器测试通过，1 项开发预览测试由环境跳过。浏览器桌面与窄屏另抽查 6 项并实际下载两种包。日志和截图见 `.runtime/domain-expansion/`。
-- 发行 24 在编辑中，目标为 CRM 客户档案、线索跟进和商机管道。随后逐项验证目录、页面、手册、来源、漏斗、权限和研究包。
+- 当前本地探索发行 24，目录 `knowledge-square`，本轮任务分支 `feat/knowledge-domain-expansion`，起点 `02b96b9`。用户原有 `.idea/` 保留。
+- 探索发行 23 与 24 已在 Java、MySQL 和 Web 同步验收。两批新增 37 张候选，深化 5 张存量卡；优惠券补齐四个能力节点，新增 CRM 专题与三个模块。
+- 最新 467 项精确详情逐项一致。18 项 HTTP 操作、隔离 MySQL 图片撤回及权限回归、生产构建、36 项生产浏览器回归及 1 项开发组件库回归通过。两批桌面和窄屏抽查 20 项，JSON 和 Markdown 下载验证完成。证据见 `.runtime/domain-expansion/`，关键入口为 `audit-24.json`、`java-24.log`、`http-24.log` 与 `full-24-final.log`。
+- 当前内容和验证入口见[知识建设台账](KNOWLEDGE_PROGRESS.md#探索发行-24-的-crm-客户管理)。余下能力、存量复核和业务核验从[能力明细](KNOWLEDGE_PROGRESS.md#待建设能力明细)、[质量台账](knowledge-data/quality-reading/存量质量台账.md)和[建设计划](docs/15-知识生产与首批内容计划.md#专业百科的持续建设)恢复。

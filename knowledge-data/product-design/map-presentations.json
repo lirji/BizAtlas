@@ -73,6 +73,15 @@
         "fn.integration.reconcile-event@1",
         "check.integration.webhook-replay@1"
       ]
+    },
+    "module.crm.leads": {
+      "depth": "D2",
+      "since": 24,
+      "anchors": [
+        "flow.crm.inquiry-to-deal@1",
+        "ux.crm.lead-desk@1",
+        "check.crm.lead-handoff-once@1"
+      ]
     }
   },
   "flows": {

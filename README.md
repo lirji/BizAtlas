@@ -5,11 +5,11 @@ BizAtlas 是跨行业、跨业务领域、跨应用终端的业务知识百科�
 - [知识建设台账](KNOWLEDGE_PROGRESS.md) 汇总八个专题、模块缺口、实际数据和分批同步。
 - [运行 BizAtlas MVP 0.1](docs/mvp-0.1/README.md) 提供本地启动、登录、浏览器验收与实施边界。
 - [技术架构与数据库详细设计](docs/technical-design/README.md) 提供技术选型、物理模型、API、MVP 实施顺序及可复现验证。
-- [知识内容建设标准](docs/knowledge-standard/README.md) 与 [发行知识数据](knowledge-data/README.md) 提供八专题目录、当前与历史交换批次、知识包和校验入口。
+- [知识内容建设标准](docs/knowledge-standard/README.md) 与 [发行知识数据](knowledge-data/README.md) 提供当前与历史业务目录、交换批次、知识包和校验入口。
 - [第二阶段产品详细设计](docs/product-design/README.md) 汇总功能、页面、低保真、任务与验收。
 - [V1.1 设计索引](docs/00-文档索引.md) 汇总产品、知识、治理、MVP 与案例。
 - [评审响应与变更记录](docs/17-V1.1设计变更与评审响应.md) 对照第一阶段八项反馈。
 - [业务案例](examples/验证矩阵.md) 展示店铺页面设计、跨行业预约与原有模型验证。
 - [项目协作规则](AGENTS.md) 与 [任务进度](CODEX_PROGRESS.md) 是恢复入口。另有 [建设路线](ROADMAP.md)、[版本记录](CHANGELOG.md) 和 [关键决策](DECISIONS.md)。
 
-当前重点是规模化业务知识建设。MVP 0.1 已交付并可浏览八专题内容。长期按约 1,060 个独立知识单元滚动，实际建设优先看来源、关键场景、可用功能和设计参考。完整的 MVP 0.2 管理后台与 MVP 0.3 项目规划后置。当前提供从业务模块总览 [预览、下载研究知识包](docs/technical-design/07-部署测试与实施.md#系统研究包试点)，并深化重点系统与产品设计知识。
+当前重点是全领域业务知识建设。MVP 0.1 已交付，基础八专题之外继续扩展 CRM 等领域。内容按业务场景交付运营指南、产品原型、原创示意、系统协作和研发验收参考。完整的 MVP 0.2 管理后台与 MVP 0.3 项目规划后置。业务模块总览可预览、下载授权研究知识包。 [建设路线](ROADMAP.md) · [知识台账](KNOWLEDGE_PROGRESS.md) · [研究包用法](docs/technical-design/07-部署测试与实施.md#系统研究包试点)

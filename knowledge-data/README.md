@@ -1,10 +1,10 @@
 # BizAtlas 标准化知识数据
 
-[知识台账](../KNOWLEDGE_PROGRESS.md) 维护八专题的当前数量、建设缺口、验证和同步记录。[发行计划](releases.json) 指明各期的目录、来源、交换批次、包和设计样例。现有内容均为探索候选，E1 表示有公开一手资料支持的观察。正式采用需领域核验和发布判定。
+[知识台账](../KNOWLEDGE_PROGRESS.md) 维护各专题的当前数量、建设缺口、验证和同步记录。[发行计划](releases.json) 指明各期的目录、来源、交换批次、包和设计样例。现有内容均为探索候选，E1 表示有公开一手资料支持的观察。正式采用需领域核验和发布判定。
 
 | 内容 | 入口 |
 | --- | --- |
-| 八专题业务地图与模块 | [目录说明](catalogs/README.md) · [当前机器目录](catalogs/index.json) |
+| 业务地图与系统模块 | [目录说明](catalogs/README.md) · [当前机器目录](catalogs/index.json) |
 | 电商交易 | [原店铺试编](ecommerce/README.md) · [店铺、商品、订单、支付及售后](ecommerce-foundation/README.md) |
 | 电商业务系统 | [价格、库存与履约](ecommerce-commerce-support/README.md) · [订单与跨系统协作](commerce-order-depth/README.md) · [订单中心系统设计走查](commerce-order-depth/订单中心系统设计走查.md) |
 | 营销增长 | [优惠券及抽奖扩展](marketing-foundation/README.md) · [优惠券投放、预算与核销](coupon-operations/README.md) · [活动中心与权益履约](marketing-campaign-center/README.md) · [营销系统设计走查](marketing-campaign-center/营销活动中心设计走查.md) |
@@ -14,6 +14,7 @@
 | 用户及会员 | [账户生命周期](membership-foundation/README.md) · [会员与积分中心 D2](membership-points-depth/README.md) · [设计走查](membership-points-depth/会员与积分中心设计走查.md) |
 | 商业化运营 | [订阅与账单](commercial-foundation/README.md) |
 | 开放平台 | [订阅事件交付](open-platform-foundation/README.md) · [Webhook 重投验收](commerce-order-depth/README.md#webhook-重投与乱序核对验收) |
+| CRM 客户管理 | [客户档案、销售线索与商机交接](crm-sales-workspace/README.md) · [CRM 线索运营研究包](packages/module.crm-lead-operations.json) |
 | 模块菜单及页面 | [设计资产](product-design/README.md) |
 | 可复用知识包 | [清单](packages/README.md) · [解析与消费](../docs/knowledge-standard/05-知识包与AI消费.md) |
 | 来源与待核 | [来源登记](sources/registry.json) · [待追证研究](drafts/README.md) |

@@ -131,9 +131,14 @@ def verify_http():
                 headers={token["headerName"]: token["token"]})
     client.get("/session")
     home = client.get("/home")
-    assert len(home["topics"]) == 8 and home["release"]["channel"] == "EXPLORE"
-    assert all(t["count"] > 0 for t in home["topics"])
-    latest = release_plans()[-1]["sequence"]
+    plan = release_plans()[-1]
+    latest = plan["sequence"]
+    topics = read(ROOT / "knowledge-data" / plan["catalog"])["topics"]
+    core = read(ROOT / "knowledge-data/catalogs/seed-1.json")["topics"]
+    order = [key for key in core if key in topics] + sorted(topics.keys() - core.keys())
+    assert [item["key"] for item in home["topics"]] == order
+    assert home["views"] == ["atlas", *order] and home["release"]["channel"] == "EXPLORE"
+    assert all(item["count"] > 0 for item in home["topics"])
     assert home["release"]["sequence"] == latest
     candidate = client.get("/maps/{view}", "/maps/ecommerce?module=module.ecommerce.order")
     overview = candidate["module"]
@@ -150,7 +155,9 @@ def verify_http():
             client.get("/knowledge/{id}/versions/{version}", f"/knowledge/{sample}/versions/1?release=2", status=404)
     if latest >= 4:
         systems = client.get("/maps/{view}", "/maps/atlas")
-        assert len(systems["moduleGroups"]) == 8
+        assert [group["title"] for group in systems["moduleGroups"]] == [
+            topics[key]["title"] for key in order if topics[key].get("moduleGroups")
+        ]
         assert any(m["key"] == "module.ecommerce.order" for g in systems["moduleGroups"] for m in g["modules"])
         archived = client.get("/maps/{view}", "/maps/ecommerce?module=module.ecommerce.order&release=2")["module"]
         order_scenarios = lambda module: sum(
@@ -221,6 +228,18 @@ def verify_http():
         client.get(contract, path + "?release=22", status=404)
         Http().get(contract, path + "?release=23", status=401)
         ranked.update({"券预算回执": "model.coupon.funding-receipt"})
+    if latest >= 24:
+        historical_home = client.get("/home", "/home?release=23")
+        assert "crm" not in historical_home["views"]
+        client.get("/maps/{view}", "/maps/crm?release=23", status=404)
+        crm = client.get("/maps/{view}", "/maps/crm?module=module.crm.leads&release=24")
+        assert crm["module"]["title"] == "销售线索与跟进" and crm["module"]["depth"] == "D2"
+        assert crm["module"]["guides"][0]["key"] == "crm-lead-guide" and crm["module"]["menus"]
+        crm_domain = client.get("/domains/{code}", "/domains/domain.crm?release=24")
+        assert crm_domain["domain"]["topicKeys"] == ["crm"]
+        crm_flow = client.get("/knowledge/{id}", "/knowledge/flow.crm.inquiry-to-deal?release=24")["flowView"]
+        assert len(crm_flow["steps"]) == 5 and all(step["guide"]["links"] for step in crm_flow["steps"])
+        ranked.update({"CRM 客户": "model.crm.customer-lead-deal", "销售线索跟进工作台": "ux.crm.lead-desk"})
     for query, prefix in ranked.items():
         result = client.get("/search", "/search?" + urllib.parse.urlencode({"q": query}))
         ids = [i["ref"]["id"] for i in result["items"][:4]]

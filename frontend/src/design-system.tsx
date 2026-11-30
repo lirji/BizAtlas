@@ -6,6 +6,7 @@ import { refLink, useRead } from "./api";
 import { Breadcrumb, Feedback, Load, LoadingState, PageHeader, Status } from "./components/presentation";
 import { CardRows } from "./explore";
 import { DesignPreview, EvidencePanel } from "./knowledge";
+import { ReadingGuide } from "./knowledge-reader";
 import { FlowArticle } from "./map-workspaces";
 import { MenuReference } from "./menu-reference";
 import "./styles/gallery.css";
@@ -139,6 +140,7 @@ function KnowledgeSamples() {
   const flow = useRead<Detail>("/knowledge/flow.marketing.campaign-lifecycle");
   const ux = useRead<Detail>("/knowledge/ux.order.list");
   const module = useRead<MapResult>("/maps/membership?module=module.membership.points");
+  const budget = useRead<Detail>("/knowledge/model.coupon.funding-receipt/versions/1?release=23");
   const [step, setStep] = useState(0);
   const [display, setDisplay] = useState<string | null>(null);
   return (
@@ -164,6 +166,12 @@ function KnowledgeSamples() {
         <Load state={module}>{(data) => data.module?.menus.length ? (
           <MenuReference menus={data.module.menus.slice(0, 2)} release={data.release?.sequence} />
         ) : <Feedback message="此发行暂无可读菜单模板" />}</Load>
+      </section>
+      <section>
+        <h2>业务机制演示与原图</h2>
+        <Load state={budget}>{(data) => data.reading ? (
+          <ReadingGuide reading={data.reading} detail={data} />
+        ) : <Feedback message="此发行暂无预算演示" />}</Load>
       </section>
       <Load state={flow}>{(data) => (
         <div>

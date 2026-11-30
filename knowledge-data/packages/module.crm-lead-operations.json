@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-24",
+  "id": "pkg.module.crm-lead-operations",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "CRM 销售线索与商机交接研究包",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "B2B 线索受理、客户档案、销售跟进与商机交接；不预设跨组织共享、销售激励和客户触达政策",
+  "members": [
+    {
+      "ref": "cap.crm.customer-records@1",
+      "role": "REQUIRED",
+      "reason": "支持线索运营端到端设计和验收：客户档案与联系人管理"
+    },
+    {
+      "ref": "cap.crm.identity-review@1",
+      "role": "REQUIRED",
+      "reason": "支持线索运营端到端设计和验收：客户、联系人的去重与归并"
+    },
+    {
+      "ref": "cap.crm.lead-management@1",
+      "role": "REQUIRED",
+      "reason": "支持线索运营端到端设计和验收：销售线索受理与跟进"
+    },
+    {
+      "ref": "cap.crm.lead-routing@1",
+      "role": "REQUIRED",
+      "reason": "支持线索运营端到端设计和验收：线索派发、领取与回收"
+    },
+    {
+      "ref": "cap.crm.pipeline-qualification@1",
+      "role": "REQUIRED",
+      "reason": "支持线索运营端到端设计和验收：销售资格判断与商机管道"
+    },
+    {
+      "ref": "scn.crm.duplicate-intake@1",
+      "role": "REQUIRED",
+      "reason": "支持线索运营端到端设计和验收：渠道线索重复与客户身份冲突"
+    },
+    {
+      "ref": "scn.crm.overdue-follow-up@1",
+      "role": "REQUIRED",
+      "reason": "支持线索运营端到端设计和验收：线索首联超时与公海回收"
+    },
+    {
+      "ref": "scn.crm.qualify-or-nurture@1",
+      "role": "REQUIRED",
+      "reason": "支持线索运营端到端设计和验收：需求确认后转商机或延后培育"
+    },
+    {
+      "ref": "fn.crm.review-identity-match@1",
+      "role": "REQUIRED",
+      "reason": "支持线索运营端到端设计和验收：复核客户身份并归并档案"
+    },
+    {
+      "ref": "fn.crm.claim-or-assign@1",
+      "role": "REQUIRED",
+      "reason": "支持线索运营端到端设计和验收：领取与分派销售线索"
+    },
+    {
+      "ref": "fn.crm.accept-opportunity@1",
+      "role": "REQUIRED",
+      "reason": "支持线索运营端到端设计和验收：确认合格线索并交接商机"
+    },
+    {
+      "ref": "rule.crm.identity-matching@1",
+      "role": "REQUIRED",
+      "reason": "支持线索运营端到端设计和验收：CRM 客户与联系人匹配规则"
+    },
+    {
+      "ref": "rule.crm.lead-recycle@1",
+      "role": "REQUIRED",
+      "reason": "支持线索运营端到端设计和验收：首联时限、回收与人工例外"
+    },
+    {
+      "ref": "rule.crm.qualification-gate@1",
+      "role": "REQUIRED",
+      "reason": "支持线索运营端到端设计和验收：合格线索与商机交接条件"
+    },
+    {
+      "ref": "model.crm.customer-lead-deal@1",
+      "role": "REQUIRED",
+      "reason": "支持线索运营端到端设计和验收：CRM 客户、联系人、线索与商机模型"
+    },
+    {
+      "ref": "metric.crm.qualification-cohort@1",
+      "role": "REQUIRED",
+      "reason": "支持线索运营端到端设计和验收：线索成熟队列合格率"
+    },
+    {
+      "ref": "access.crm.sales-data-boundary@1",
+      "role": "REQUIRED",
+      "reason": "支持线索运营端到端设计和验收：销售团队、客户档案与公海权限"
+    },
+    {
+      "ref": "case.crm.hubspot-lead-workspace@1",
+      "role": "REQUIRED",
+      "reason": "支持线索运营端到端设计和验收：HubSpot 线索工作区的公开设计案例"
+    },
+    {
+      "ref": "check.crm.lead-handoff-once@1",
+      "role": "REQUIRED",
+      "reason": "支持线索运营端到端设计和验收：重复线索、并发领取与重复交接验收"
+    },
+    {
+      "ref": "flow.crm.inquiry-to-deal@1",
+      "role": "REQUIRED",
+      "reason": "支持线索运营端到端设计和验收：从渠道线索到商机确认"
+    },
+    {
+      "ref": "ux.crm.identity-review@1",
+      "role": "REQUIRED",
+      "reason": "支持线索运营端到端设计和验收：CRM 客户档案去重复核台"
+    },
+    {
+      "ref": "ux.crm.lead-desk@1",
+      "role": "REQUIRED",
+      "reason": "支持线索运营端到端设计和验收：销售线索跟进工作台"
+    },
+    {
+      "ref": "ux.crm.pipeline-board@1",
+      "role": "REQUIRED",
+      "reason": "支持线索运营端到端设计和验收：销售商机管道与转化分析页"
+    },
+    {
+      "ref": "cap.commercialization.lead@1",
+      "role": "REQUIRED",
+      "reason": "查看销售来源的归属和后续计费边界"
+    }
+  ],
+  "relations": [
+    "rel.cap.crm.customer-records.contains.cap.crm.identity-review@1",
+    "rel.cap.crm.lead-management.contains.cap.crm.lead-routing@1",
+    "rel.cap.crm.identity-review.has-scenario.scn.crm.duplicate-intake@1",
+    "rel.cap.crm.lead-routing.has-scenario.scn.crm.overdue-follow-up@1",
+    "rel.cap.crm.pipeline-qualification.has-scenario.scn.crm.qualify-or-nurture@1",
+    "rel.scn.crm.duplicate-intake.realized-by.fn.crm.review-identity-match@1",
+    "rel.scn.crm.overdue-follow-up.realized-by.fn.crm.claim-or-assign@1",
+    "rel.scn.crm.qualify-or-nurture.realized-by.fn.crm.accept-opportunity@1",
+    "rel.rule.crm.identity-matching.governs.fn.crm.review-identity-match@1",
+    "rel.rule.crm.lead-recycle.governs.fn.crm.claim-or-assign@1",
+    "rel.rule.crm.qualification-gate.governs.fn.crm.accept-opportunity@1",
+    "rel.ux.crm.identity-review.related-to.fn.crm.review-identity-match@1",
+    "rel.ux.crm.lead-desk.related-to.fn.crm.claim-or-assign@1",
+    "rel.ux.crm.lead-desk.related-to.fn.crm.accept-opportunity@1",
+    "rel.ux.crm.lead-desk.related-to.case.crm.hubspot-lead-workspace@1",
+    "rel.ux.crm.lead-desk.related-to.access.crm.sales-data-boundary@1",
+    "rel.ux.crm.pipeline-board.related-to.metric.crm.qualification-cohort@1",
+    "rel.metric.crm.qualification-cohort.related-to.model.crm.customer-lead-deal@1",
+    "rel.flow.crm.inquiry-to-deal.related-to.model.crm.customer-lead-deal@1",
+    "rel.flow.crm.inquiry-to-deal.related-to.check.crm.lead-handoff-once@1",
+    "rel.flow.crm.inquiry-to-deal.related-to.cap.commercialization.lead@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "经纪人渠道的撞单判定、离岗继任和触达许可需真实组织核验"
+  ],
+  "reviewTrigger": "业务边界、关键规则、页面或来源变化时复核"
+}

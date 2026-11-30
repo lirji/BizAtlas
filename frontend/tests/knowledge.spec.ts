@@ -588,6 +588,10 @@ test("开发设计系统展示真实组件及知识版本", async ({ page }) => 
   await page.getByText("跨系统泳道", { exact: true }).click();
   await expect(page.getByLabel("跨系统泳道，可横向滚动")).toBeVisible();
   await expect(page.getByRole("link", { name: /个人中心.*积分明细/ })).toBeVisible();
+  await expect(page.getByRole("radiogroup", { name: "券预算如何变化" })).toBeVisible();
+  const original = page.getByRole("img", { name: /四个框对比授权/ });
+  await original.scrollIntoViewIfNeeded();
+  await expect.poll(() => original.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBeGreaterThan(0);
   await expect(page.getByRole("link", { name: "阅读此精确版本" })).toHaveAttribute("href", /\/knowledge\/.+\/\d+\?release=\d+/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   if (evidence) await page.screenshot({ path: evidence + "/gallery-390-knowledge.png", fullPage: true });
@@ -674,5 +678,38 @@ test("优惠券预算演示可切换、对照和打开授权原图", async ({ pa
   await page.getByRole("link", { name: "查看大图 · 券预算的占用、核销与冲回" }).click();
   await expect(await popup).toHaveURL(/illustration\?workspace=.*release=23/);
   await page.setViewportSize({ width: 390, height: 900 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});
+
+test("在 CRM 专题可走查销售手册、授权流程和原型，旧发行保留原范围", async ({ page }) => {
+  await authenticate(page, "/map");
+  await page.getByRole("link", { name: /CRM 客户管理/ }).first().click();
+  await expect(page).toHaveURL(/\/map\/crm/);
+  await page.goto("/map/crm?module=module.crm.leads&release=24");
+  await expect(page.getByRole("heading", { name: "销售线索与跟进", exact: true })).toBeVisible();
+  const handbook = page.getByRole("region", { name: "业务手册" });
+  await expect(handbook.getByRole("heading", { name: "销售如何把线索办到商机确认" })).toBeVisible();
+  await handbook.getByRole("link", { name: "CRM 客户档案去重复核台" }).click();
+  await expect(page).toHaveURL(/ux\.crm\.identity-review\/1\?release=24/);
+  await page.getByRole("button", { name: "确认归并影响" }).click();
+  await page.getByRole("button", { name: "提交归并审核" }).click();
+  await expect(page.getByText("样例已受理，待审批")).toBeVisible();
+  await page.goto("/map?release=23");
+  await expect(page.getByRole("link", { name: /CRM 客户管理/ })).toHaveCount(0);
+  await page.getByRole("link", { name: /电商交易/ }).last().click();
+  await expect(page).toHaveURL(/\/map\/ecommerce\?release=23/);
+});
+
+test("CRM 转化漏斗和客户模型来自固定发行的构拟案例", async ({ page }) => {
+  await authenticate(page, "/knowledge/metric.crm.qualification-cohort/1?release=24");
+  const funnel = page.locator(".reader-funnel");
+  await expect(funnel.getByRole("meter", { name: "合格" })).toHaveAttribute("value", "20");
+  await expect(funnel.getByRole("meter", { name: "已确认商机" })).toHaveAttribute("value", "16");
+  await page.goto("/knowledge/model.crm.customer-lead-deal/1?release=24");
+  const image = page.locator(".reader-illustration img");
+  await page.setViewportSize({ width: 390, height: 900 });
+  await image.scrollIntoViewIfNeeded();
+  await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBeGreaterThan(0);
+  await expect(page.getByText("③ 商机回执", { exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });

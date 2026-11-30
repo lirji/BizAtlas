@@ -905,6 +905,99 @@
           "evidence": "实际浏览器桌面及窄屏：R23-cap.ads.delivery-1440.png"
         }
       }
+    },
+    "24": {
+      "apiMatches": 467,
+      "previews": 52,
+      "prototypesInRuntime": 27,
+      "explainedInRuntime": 9,
+      "bodyRevisions": 0,
+      "tasks": {
+        "model.crm.customer-lead-deal@1": {
+          "type": "DOMAIN_MODEL",
+          "topic": "crm",
+          "kind": "reading",
+          "evidence": "实际浏览器桌面及窄屏：R24-model.crm.customer-lead-deal-1440.png"
+        },
+        "metric.crm.qualification-cohort@1": {
+          "type": "METRIC",
+          "topic": "crm",
+          "kind": "reading",
+          "evidence": "实际浏览器桌面及窄屏：R24-metric.crm.qualification-cohort-1440.png"
+        },
+        "ux.crm.lead-desk@1": {
+          "type": "UX_PATTERN",
+          "topic": "crm",
+          "kind": "prototype",
+          "evidence": "实际浏览器桌面及窄屏：R24-ux.crm.lead-desk-1440.png"
+        },
+        "ux.crm.identity-review@1": {
+          "type": "UX_PATTERN",
+          "topic": "crm",
+          "kind": "prototype",
+          "evidence": "实际浏览器桌面及窄屏：R24-ux.crm.identity-review-1440.png"
+        },
+        "ux.crm.pipeline-board@1": {
+          "type": "UX_PATTERN",
+          "topic": "crm",
+          "kind": "prototype",
+          "evidence": "实际浏览器桌面及窄屏：R24-ux.crm.pipeline-board-1440.png"
+        },
+        "flow.crm.inquiry-to-deal@1": {
+          "type": "FLOW",
+          "topic": "crm",
+          "kind": "flow",
+          "evidence": "实际浏览器桌面及窄屏：R24-flow.crm.inquiry-to-deal-1440.png"
+        },
+        "rule.crm.identity-matching@1": {
+          "type": "RULE",
+          "topic": "crm",
+          "kind": "ordinary",
+          "evidence": "实际浏览器桌面及窄屏：R24-rule.crm.identity-matching-1440.png"
+        },
+        "cap.pricing.price-schedule@1": {
+          "type": "CAPABILITY",
+          "topic": "ecommerce",
+          "kind": "ordinary",
+          "evidence": "实际浏览器桌面及窄屏：R24-cap.pricing.price-schedule-1440.png"
+        },
+        "cap.commercialization.opportunity@1": {
+          "type": "CAPABILITY",
+          "topic": "commercialization",
+          "kind": "ordinary",
+          "evidence": "实际浏览器桌面及窄屏：R24-cap.commercialization.opportunity-1440.png"
+        },
+        "cap.backoffice.monitoring@1": {
+          "type": "CAPABILITY",
+          "topic": "b-end",
+          "kind": "ordinary",
+          "evidence": "实际浏览器桌面及窄屏：R24-cap.backoffice.monitoring-1440.png"
+        },
+        "cap.consumer.search@1": {
+          "type": "CAPABILITY",
+          "topic": "c-end",
+          "kind": "ordinary",
+          "evidence": "实际浏览器桌面及窄屏：R24-cap.consumer.search-1440.png"
+        },
+        "cap.integration.signature@1": {
+          "type": "CAPABILITY",
+          "topic": "open-platform",
+          "kind": "ordinary",
+          "evidence": "实际浏览器桌面及窄屏：R24-cap.integration.signature-1440.png"
+        },
+        "scn.search.rank@1": {
+          "type": "SCENARIO",
+          "topic": "discovery",
+          "kind": "ordinary",
+          "evidence": "实际浏览器桌面及窄屏：R24-scn.search.rank-1440.png"
+        },
+        "cap.account.identity@1": {
+          "type": "CAPABILITY",
+          "topic": "membership",
+          "kind": "ordinary",
+          "evidence": "实际浏览器桌面及窄屏：R24-cap.account.identity-1440.png"
+        }
+      }
     }
   }
 }
