@@ -45,10 +45,11 @@ springdoc:
         url: /api/v1/openapi.json
 bizatlas:
   ai:
-    provider: ${BIZATLAS_AI_PROVIDER:OFF}
+    provider: ${BIZATLAS_AI_PROVIDER:DEEPSEEK}
     base-url: ${BIZATLAS_AI_BASE_URL:}
-    model: ${BIZATLAS_AI_MODEL:}
+    model: ${BIZATLAS_AI_MODEL:deepseek-flash}
     api-key: ${BIZATLAS_AI_API_KEY:}
+    deepseek-api-key: ${DEEPSEEK_API_KEY:}
     allow-external: ${BIZATLAS_AI_ALLOW_EXTERNAL:false}
     timeout-seconds: ${BIZATLAS_AI_TIMEOUT_SECONDS:60}
     concurrency: ${BIZATLAS_AI_CONCURRENCY:2}

@@ -6371,7 +6371,7 @@
                     "provider": {
                       "enum": [
                         "OFF",
-                        "OLLAMA",
+                        "DEEPSEEK",
                         "OPENAI_COMPATIBLE"
                       ]
                     },

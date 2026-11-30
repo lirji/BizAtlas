@@ -9,9 +9,9 @@ import { RichText } from "./authored-content";
 import { TYPE } from "./explore";
 import "./styles/workspaces.css";
 
-interface Model {
+export interface Model {
   availability: "CONFIGURED" | "DISABLED" | "INVALID_CONFIGURATION" | "EXTERNAL_DISABLED";
-  provider: "OFF" | "OLLAMA" | "OPENAI_COMPATIBLE"; model: string; external: boolean;
+  provider: "OFF" | "DEEPSEEK" | "OPENAI_COMPATIBLE"; model: string; external: boolean;
 }
 interface Reference { reference: string; ref: Ref; title: string; summary: string; type: string; evidenceStatus: string }
 interface Match { topic: string; key: string; label: string; researchPack: string; references: string[] }
@@ -40,7 +40,7 @@ const groups: { kind: Finding["kind"]; label: string }[] = [
 ];
 const reasons: Record<string, string> = {
   DISABLED: "服务端尚未配置模型。当前可以查询可读知识。",
-  INVALID_CONFIGURATION: "服务端模型配置无效，请核对接口地址、提供方和模型名称。",
+  INVALID_CONFIGURATION: "服务端模型配置无效，请核对提供方、密钥和模型名称。",
   EXTERNAL_DISABLED: "当前部署的外部模型调用未获授权。",
   CONSENT_REQUIRED: "尚未确认向配置的外部模型发送本次问题与允许披露的摘要。",
   NO_EVIDENCE: "当前发行与专题没有命中的可用知识。可换更具体的关键词或调整专题。",
@@ -183,11 +183,11 @@ function AssistantForm({ catalog, model }: { catalog: Home; model: Model }) {
       <details open={model.availability !== "CONFIGURED" || undefined}>
         <summary>模型配置与连接</summary>
         <p>{model.availability === "CONFIGURED"
-          ? `${model.external ? "外部模型" : "本地模型"} · ${model.model}`
+          ? `${model.provider === "DEEPSEEK" ? "DeepSeek" : model.external ? "外部模型" : "本地模型"} · ${model.model}`
           : reasons[model.availability]}</p>
         {model.external && model.availability === "CONFIGURED" && <p>经确认后，发送本次问题与允许披露的公开产品候选摘要。</p>}
-        {model.availability !== "CONFIGURED" && <p>在服务端设置 <code>BIZATLAS_AI_PROVIDER</code>、
-          <code>BIZATLAS_AI_BASE_URL</code> 和 <code>BIZATLAS_AI_MODEL</code>，然后重启应用。需要密钥时在服务端注入。</p>}
+        {model.availability !== "CONFIGURED" && <p>DeepSeek 需要在服务端注入 <code>DEEPSEEK_API_KEY</code>，设置
+          <code>BIZATLAS_AI_ALLOW_EXTERNAL=true</code> 后重启应用。</p>}
         <Space wrap>
           <Button disabled={model.availability !== "CONFIGURED" || (model.external && !consent)}
             loading={probe.isPending} onClick={() => probe.mutate()}>检查模型连接</Button>

@@ -13,7 +13,7 @@ import static bizatlas.SeedData.row;
 class ContentTasks {
     enum Kind { GAP, QUALITY }
     record Input(Kind kind, String title, String note, String session, String turn, Integer finding) {}
-    record Generate(String type, String topic, String domain, String material) {}
+    record Generate(String type, String topic, String domain, String material, Boolean allowExternal) {}
     record Task(long id, String title, String kind, String status, String note, String draftId) {}
     private record Work(long epoch, long space, long actor, ContentTaskMapper.TaskRow task) {}
 
@@ -72,15 +72,20 @@ class ContentTasks {
             return new Work(epoch, space, actor, require(space, actor, id));
         });
         if (work.task().draftId() != null) return project(work.task());
-        if (model.status().external() || model.status().availability() != AssistantModel.Availability.CONFIGURED) {
-            throw ApiError.invalid("候选草稿生成需要已配置的本地模型");
+        var configuration = model.status();
+        if (configuration.availability() != AssistantModel.Availability.CONFIGURED) {
+            throw ApiError.invalid("候选草稿生成需要已配置且已启用的模型");
+        }
+        if (configuration.external() && !Boolean.TRUE.equals(input.allowExternal())) {
+            throw ApiError.invalid("请先确认本次允许向外部模型发送任务标题、说明与已授权材料");
         }
         Input original = json.readValue(work.task().input(), Input.class);
+        // 关联的助手回答仍须可读。外部请求仅发送编辑者本次确认的任务及资料。
         String context = original.session() == null ? "" : gap(login, workspace, original);
         DraftEditor.Content pending;
         try {
             var candidate = model.generateDraft(json.writeValueAsString(row("title", work.task().title(), "type", input.type(),
-                    "topic", input.topic(), "note", original.note(), "gap", context, "authorizedMaterial", input.material())), fields);
+                    "topic", input.topic(), "note", original.note(), "gap", configuration.external() ? "" : context, "authorizedMaterial", input.material())), fields);
             var body = new TreeMap<String, String>();
             for (String field : fields) body.put(field, candidate.path("fields").path(field).asText(""));
             pending = editor.checked(new DraftEditor.Content(work.task().title(), candidate.path("summary").asText(""),
