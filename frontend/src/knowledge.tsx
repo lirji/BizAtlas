@@ -1,3 +1,5 @@
+import { atOrBelowBreakpoint } from "./styles/theme";
+import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router";
 import { Input, Segmented, Select, Tabs } from "antd";
@@ -14,7 +16,7 @@ import type {
   Section,
   VersionEntry,
 } from "./contracts";
-import { Breadcrumb, Feedback, Icon, Load, Status } from "./main";
+import { Breadcrumb, Feedback, Icon, Load, PageHeader, Status, TableScroll } from "./components/presentation";
 import { CardRows, TYPE } from "./explore";
 import { MenuReference } from "./menu-reference";
 import { ReadingGuide, readingTitle, TypeReading } from "./knowledge-reader";
@@ -105,9 +107,7 @@ export function DesignIndex() {
   return (
     <>
       <Breadcrumb current="产品设计" />
-      <div className="page-header">
-        <div><h1>产品设计中心</h1><p>按业务系统查功能、终端菜单和可复用的页面结构。</p></div>
-      </div>
+      <PageHeader title="产品设计中心" description="按业务系统查功能、终端菜单和可复用的页面结构。" />
       <div className="design-toolbar">
         <Segmented aria-label="设计知识类型" value={kind} options={[
           { label: "页面设计", value: "UX_PATTERN" }, { label: "系统功能", value: "FUNCTION" }, { label: "菜单模板", value: "MENU" },
@@ -168,7 +168,7 @@ function DesignQuickView({ item, release, close }: { item: Summary; release?: nu
   const read = useRead<Detail>(path);
   const preview = useRef<HTMLElement>(null);
   useEffect(() => {
-    if (window.matchMedia("(max-width: 720px)").matches) preview.current?.scrollIntoView({ block: "start" });
+    if (atOrBelowBreakpoint("split")) preview.current?.scrollIntoView({ block: "start" });
   }, [item.ref.id, item.ref.version]);
   return (
     <aside ref={preview} className="design-quick" aria-label="页面字段与交互预览">
@@ -380,78 +380,27 @@ export function DetailPage() {
                   <h2>关联知识</h2>
                   <RelationGroups detail={detail} />
                 </section>
-                <section id="evidence" className="article-section">
-                  <h2>证据与来源</h2>
-                  <div className="chips">
-                    {item.channel === "EXPLORE" && <Status value="CANDIDATE" />}
-                    <Status value={item.lifecycle} />
-                    <Status value={item.evidenceStatus} />
-                    <span>卡片 v{item.ref.version}</span>
-                    <span>
-                      发行 #{detail.release.sequence} ·{" "}
-                      {detail.release.selection === "PINNED"
-                        ? "已固定"
-                        : "当前"}
-                    </span>
-                  </div>
-                <div className="classification">
-                  {Object.entries(item.classification.facets)
-                    .filter(([key]) => DIM[key])
-                    .map(([key, values]) => (
-                      <div key={key}>
-                        <span>{DIM[key]}</span>
-                        {values.map((v) =>
-                          key === "domain" ? (
-                            <Link key={v} to={"/domains/" + v}>
-                              {home.data?.domains.find((d) => d.code === v)
-                                ?.title || translate(v)}
-                            </Link>
-                          ) : (
-                            <strong key={v}>{translate(v)}</strong>
-                          ),
-                        )}
-                      </div>
-                    ))}
-                </div>
-                  <p className="muted">
-                    申报等级来自作者记录。有效证据等级随核验流程更新。
-                  </p>
-                  <div className="claim-list">
-                    {detail.claims.map((claim) => (
-                      <div className="claim" key={claim.key}>
-                        <div className="chips">
-                          <span>{CLAIM[claim.kind] || claim.kind}</span>
-                          <span>申报 {claim.declaredLevel}</span>
-                          <Status value={claim.effectiveLevel} />
+                <EvidencePanel detail={detail} id="evidence" classification={
+                  <div className="classification">
+                    {Object.entries(item.classification.facets)
+                      .filter(([key]) => DIM[key])
+                      .map(([key, values]) => (
+                        <div key={key}>
+                          <span>{DIM[key]}</span>
+                          {values.map((v) =>
+                            key === "domain" ? (
+                              <Link key={v} to={"/domains/" + v}>
+                                {home.data?.domains.find((d) => d.code === v)
+                                  ?.title || translate(v)}
+                              </Link>
+                            ) : (
+                              <strong key={v}>{translate(v)}</strong>
+                            ),
+                          )}
                         </div>
-                        <p>{claim.text}</p>
-                        {claim.evidence.map((e) => (
-                          <div
-                            className="evidence"
-                            key={e.sourceKey + e.locator}
-                          >
-                            <Icon name="book" size={16} />
-                            <div>
-                              {e.publicUrl &&
-                              /^https?:\/\//.test(e.publicUrl) ? (
-                                <a
-                                  href={e.publicUrl}
-                                  target="_blank"
-                                  rel="noreferrer"
-                                >
-                                  {e.label} ↗
-                                </a>
-                              ) : (
-                                e.label
-                              )}
-                              <small>{e.locator}</small>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    ))}
+                      ))}
                   </div>
-                </section>
+                } />
                 <section id="versions" className="article-section">
                   <h2>版本历史</h2>
                   <Versions detail={detail} />
@@ -713,19 +662,14 @@ function Compare({
   if (!entry) return <p>没有可对比的版本。</p>;
   return (
     <div className="compare">
-      <label>
-        基准版本{" "}
-        <select
-          value={selected}
-          onChange={(e) => setSelected(Number(e.target.value))}
-        >
-          {entries.map((v, i) => (
-            <option key={i} value={i}>
-              v{v.ref.version} · 发行 #{v.release.sequence}
-            </option>
-          ))}
-        </select>
-      </label>
+      <div className="compare-controls">
+        <label htmlFor="base-version">基准版本</label>
+        <Select id="base-version" virtual={false} value={selected} onChange={setSelected}
+          options={entries.map((version, index) => ({
+            value: index, label: `v${version.ref.version} · 发行 #${version.release.sequence}`,
+          }))}
+        />
+      </div>
       <Diff
         base={base}
         path={
@@ -773,7 +717,7 @@ function Diff({ base, path }: { base: string; path: string }) {
   );
 }
 
-function DesignPreview({
+export function DesignPreview({
   sample,
   title,
 }: {
@@ -858,7 +802,7 @@ function DesignPreview({
             {feedback}
           </p>
         )}
-        <div className="table-scroll">
+        <TableScroll label="页面示例列表">
           <table>
             <thead>
               <tr>
@@ -876,7 +820,7 @@ function DesignPreview({
               </tr>
             </tbody>
           </table>
-        </div>
+        </TableScroll>
         {sample.pagination && (
           <div className="preview-pagination">
             <span>
@@ -897,7 +841,7 @@ function DesignPreview({
             key: "fields",
             label: "展示字段",
             children: (
-              <div className="table-scroll">
+              <TableScroll label="展示字段">
                 <table>
                   <thead>
                     <tr>
@@ -916,14 +860,14 @@ function DesignPreview({
                     ))}
                   </tbody>
                 </table>
-              </div>
+              </TableScroll>
             ),
           },
           {
             key: "filters",
             label: "查询方式",
             children: (
-              <div className="table-scroll">
+              <TableScroll label="查询筛选">
                 <table>
                   <thead>
                     <tr>
@@ -942,7 +886,7 @@ function DesignPreview({
                     ))}
                   </tbody>
                 </table>
-              </div>
+              </TableScroll>
             ),
           },
           {
@@ -950,7 +894,7 @@ function DesignPreview({
             label: "操作与权限",
             children: (
               <>
-                <div className="table-scroll">
+                <TableScroll label="操作与交互">
                   <table>
                     <thead>
                       <tr>
@@ -969,7 +913,7 @@ function DesignPreview({
                       ))}
                     </tbody>
                   </table>
-                </div>
+                </TableScroll>
                 {sample.bulk && (
                   <p>
                     批量范围 {name(sample.bulk.selection)} ·{" "}
@@ -1023,6 +967,70 @@ function DesignPreview({
           },
         ]}
       />
+    </section>
+  );
+}
+
+export function EvidencePanel({ detail, id, classification }: {
+  detail: Detail;
+  id?: string;
+  classification?: ReactNode;
+}) {
+  const item = detail.summary;
+  return (
+    <section id={id} className="article-section">
+      <h2>证据与来源</h2>
+      <div className="chips">
+        {item.channel === "EXPLORE" && <Status value="CANDIDATE" />}
+        <Status value={item.lifecycle} />
+        <Status value={item.evidenceStatus} />
+        <span>卡片 v{item.ref.version}</span>
+        <span>
+          发行 #{detail.release.sequence} ·{" "}
+          {detail.release.selection === "PINNED"
+            ? "已固定"
+            : "当前"}
+        </span>
+      </div>
+      {classification}
+      <p className="muted">
+        申报等级来自作者记录。有效证据等级随核验流程更新。
+      </p>
+      <div className="claim-list">
+        {detail.claims.map((claim) => (
+          <div className="claim" key={claim.key}>
+            <div className="chips">
+              <span>{CLAIM[claim.kind] || claim.kind}</span>
+              <span>申报 {claim.declaredLevel}</span>
+              <Status value={claim.effectiveLevel} />
+            </div>
+            <p>{claim.text}</p>
+            {claim.evidence.map((e) => (
+              <div
+                className="evidence"
+                key={e.sourceKey + e.locator}
+              >
+                <Icon name="book" size={16} />
+                <div>
+                  {e.publicUrl &&
+                  /^https?:\/\//.test(e.publicUrl) ? (
+                    <a
+                      href={e.publicUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {e.label} ↗
+                    </a>
+                  ) : (
+                    e.label
+                  )}
+                  <small>{e.locator}</small>
+                </div>
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
     </section>
   );
 }

@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 import type { ModuleOverview } from "./contracts";
 import { refLink } from "./api";
-import { Icon } from "./main";
+import { Icon } from "./components/presentation";
 
 const TERMINAL: Record<string, string> = {
   "terminal.ops": "运营端",

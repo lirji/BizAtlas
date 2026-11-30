@@ -3,7 +3,7 @@ import { Segmented } from "antd";
 import { Link, useLocation, useSearchParams } from "react-router";
 import type { FlowStepGuide, LearningLink, ModuleGuide } from "./contracts";
 import { refLink } from "./api";
-import { Icon } from "./main";
+import { Icon } from "./components/presentation";
 
 function LearningLinks({ links, release }: { links: LearningLink[]; release?: number }) {
   const location = useLocation();

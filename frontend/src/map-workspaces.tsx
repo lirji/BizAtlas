@@ -1,10 +1,11 @@
+import { atOrBelowBreakpoint } from "./styles/theme";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { Input, Select, Segmented } from "antd";
 import { Link, useLocation } from "react-router";
 import { api, refLink, useRead } from "./api";
 import type { Detail, FlowPresentation, MapNode, MapResult, ModuleOverview, ModuleSummary, Ref, Summary } from "./contracts";
-import { Feedback, Icon, Load, Status } from "./main";
+import { Feedback, Icon, Load, Status } from "./components/presentation";
 import { StepGuide } from "./guided-reading";
 
 const KNOWLEDGE_TYPES: Record<string, string> = {
@@ -129,7 +130,7 @@ function ModuleQuickView({ module, release, params, close }: {
   const fromMap = location.pathname + location.search;
   const pane = useRef<HTMLElement>(null);
   useEffect(() => {
-    if (window.matchMedia("(max-width: 1050px)").matches) pane.current?.scrollIntoView({ block: "start" });
+    if (atOrBelowBreakpoint("module")) pane.current?.scrollIntoView({ block: "start" });
   }, [module.key]);
   return (
     <aside ref={pane} className="module-quick" aria-label="模块快速预览">
@@ -241,7 +242,7 @@ export function CapabilityExplorer({ data, topic, params, change }: {
       return next;
     });
     const frame = requestAnimationFrame(() => {
-      const target = window.matchMedia("(max-width: 640px)").matches ? "capability-active-preview" : "cap-" + selected;
+      const target = atOrBelowBreakpoint("compact") ? "capability-active-preview" : "cap-" + selected;
       document.getElementById(target)?.scrollIntoView({ block: "nearest" });
     });
     return () => cancelAnimationFrame(frame);
@@ -451,7 +452,7 @@ export function FlowArticle({ detail, spec, selectedIndex, setStep, display, set
   const rail = useRef<HTMLOListElement>(null);
   function selectFlowStep(index: number) {
     setStep(index);
-    if (window.matchMedia("(max-width: 640px)").matches) panel.current?.scrollIntoView({ block: "nearest" });
+    if (atOrBelowBreakpoint("compact")) panel.current?.scrollIntoView({ block: "nearest" });
   }
   const original = sectionText(detail, "steps");
   const separator = spec?.separator === "SEMICOLON" ? /[；;]/ : /→/;

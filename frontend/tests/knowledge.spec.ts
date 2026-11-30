@@ -508,3 +508,73 @@ test("CPS 退款走查可定位原结算与单笔跨期冲减", async ({ page })
   await expect(panel).toContainText("重复事件不能多冲减");
   await expect(panel.getByRole("link", { name: "审核并确认跨期冲减明细" })).toHaveAttribute("href", /release=13$/);
 });
+
+test("统一排版、键盘焦点与历史发行对比保持可用", async ({ page }) => {
+  await authenticate(page, "/knowledge/ux.shop.list");
+  const title = page.getByRole("heading", { level: 1 });
+  await expect(title).toHaveCSS("font-size", "28px");
+  await expect(title).toHaveCSS("font-weight", "600");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(title).toHaveCSS("font-size", "26px");
+  const compare = page.getByRole("button", { name: "对比原始字段" });
+  await page.keyboard.press("Tab");
+  await compare.focus();
+  await expect(compare).toHaveCSS("outline-style", "solid");
+  await page.keyboard.press("Enter");
+  const baseVersion = page.getByRole("combobox", { name: "基准版本" });
+  await expect(baseVersion).toBeVisible();
+  await baseVersion.press("Enter");
+  const otherRelease = page.getByRole("option", { name: /发行 #1$/, includeHidden: false }).first();
+  await expect(otherRelease).toBeAttached();
+  const diff = page.waitForResponse((response) =>
+    response.url().includes("/diff?") && new URL(response.url()).searchParams.get("baseRelease") === "1");
+  await otherRelease.click();
+  expect((await diff).ok()).toBeTruthy();
+});
+
+test("生产构建不会展示或提供设计系统入口", async ({ page }) => {
+  test.skip(process.env.BIZATLAS_DEV_GALLERY === "1", "仅用于生产预览");
+  await authenticate(page, "/dev/design-system");
+  await expect(page.getByText("未找到此页面", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "账号菜单" }).click();
+  await expect(page.getByRole("link", { name: "设计系统", exact: true })).toHaveCount(0);
+});
+
+test("开发设计系统展示真实组件及知识版本", async ({ page }) => {
+  test.skip(process.env.BIZATLAS_DEV_GALLERY !== "1", "需运行 Vite 开发服务");
+  await authenticate(page, "/dev/design-system");
+  await expect(page.getByRole("heading", { name: "BizAtlas Design System" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "字体与排版" })).toBeVisible();
+  const evidence = process.env.BIZATLAS_DESIGN_SCREENSHOTS;
+  if (evidence) await page.screenshot({ path: evidence + "/gallery-1440-tokens.png", fullPage: true });
+  await page.getByRole("tab", { name: "基础组件" }).click();
+  const trigger = page.getByRole("button", { name: "打开对话框" });
+  await trigger.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog", { name: "操作确认" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog", { name: "操作确认" })).toBeHidden();
+  await expect(trigger).toBeFocused();
+  const drawerTrigger = page.getByRole("button", { name: "打开抽屉" });
+  await drawerTrigger.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog", { name: "详情抽屉" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog", { name: "详情抽屉" })).toBeHidden();
+  await expect(drawerTrigger).toBeFocused();
+  await expect(page.getByRole("button", { name: "禁用状态" })).toBeDisabled();
+  await expect(page.getByLabel("必填校验")).toHaveAttribute("aria-invalid", "true");
+  if (evidence) await page.screenshot({ path: evidence + "/gallery-1440-components.png", fullPage: true });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("tab", { name: "知识组件" }).click();
+  await expect(page.getByRole("heading", { name: "页面结构预览" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "当前步骤详情" })).toContainText("活动版本审批");
+  await page.getByText("跨系统泳道", { exact: true }).click();
+  await expect(page.getByLabel("跨系统泳道，可横向滚动")).toBeVisible();
+  await expect(page.getByRole("link", { name: /个人中心.*积分明细/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: "阅读此精确版本" })).toHaveAttribute("href", /\/knowledge\/.+\/\d+\?release=\d+/);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  if (evidence) await page.screenshot({ path: evidence + "/gallery-390-knowledge.png", fullPage: true });
+  await page.getByRole("tab", { name: "页面模板" }).click();
+  await expect(page.getByRole("link", { name: "系统总览", exact: true })).toBeVisible();
+});

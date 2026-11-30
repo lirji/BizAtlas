@@ -1,7 +1,7 @@
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router";
 import { useRead, refLink } from "./api";
 import type { Home, MapResult, ModuleOverview } from "./contracts";
-import { Breadcrumb, Feedback, Icon, Load, Status } from "./main";
+import { Breadcrumb, Feedback, Icon, Load, Status } from "./components/presentation";
 import { CardRows, TopicGrid, TOPIC_ICON } from "./explore";
 import { MenuReference } from "./menu-reference";
 import { CapabilityExplorer, FlowExplorer, ModuleCatalog } from "./map-workspaces";

@@ -5,7 +5,7 @@ import pack from "../../knowledge-data/packages/solution.marketplace-shop.json";
 import imports from "../../fixtures/import/scenarios.json";
 import { refLink, useRead } from "./api";
 import type { Home, Search } from "./contracts";
-import { Breadcrumb, Feedback, Icon, Load, Status } from "./main";
+import { Breadcrumb, Feedback, Icon, Load, PageHeader, Status, TableScroll } from "./components/presentation";
 
 const roles: Record<string, string> = {
   REQUIRED: "必选",
@@ -32,16 +32,10 @@ export function PlanPrototype() {
   return (
     <>
       <Breadcrumb current="系统能力规划" />
-      <div className="page-header">
-        <div>
-          <span className="prototype-tag">
-            <Icon name="flask" size={16} /> 可交互设计原型
-          </span>
-          <h1>系统能力规划</h1>
-          <p>{pack.title}</p>
-        </div>
-        <span className="badge badge-draft">研究组合</span>
-      </div>
+      <PageHeader title="系统能力规划" description={pack.title}
+        eyebrow={<span className="prototype-tag"><Icon name="flask" size={16} /> 可交互设计原型</span>}
+        actions={<span className="badge badge-draft">研究组合</span>}
+      />
       <Load state={cards}>
         {(data) => {
           const visible = new Map(data.items.map((item) => [item.ref.id + "@" + item.ref.version, item]));
@@ -74,42 +68,44 @@ export function PlanPrototype() {
                     style={{ width: 130 }}
                   />
                 </div>
-                <table>
-                  <thead>
-                    <tr>
-                      <th>选用</th>
-                      <th>知识与精确版本</th>
-                      <th>用途</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {pack.members
-                      .filter((m) => group === "ALL" || m.role === group)
-                      .map((m) => (
-                        <tr key={m.ref}>
-                          <td>
-                            <Checkbox
-                              aria-label={"选用 " + name(m.ref)}
-                              checked={selected.includes(m.ref) && visible.has(m.ref)}
-                              disabled={!visible.has(m.ref)}
-                              onChange={(e) =>
-                                setSelected((values) =>
-                                  e.target.checked
-                                    ? [...values, m.ref]
-                                    : values.filter((x) => x !== m.ref),
-                                )
-                              }
-                            />
-                          </td>
-                          <td>
-                            {visible.has(m.ref) ? <Link to={refLink(visible.get(m.ref)!.ref, release)}>{name(m.ref)}</Link> : <span className="muted">{name(m.ref)}</span>}
-                            {visible.has(m.ref) && <small className="table-sub">{m.ref}</small>}
-                          </td>
-                          <td>{roles[m.role]}</td>
-                        </tr>
-                      ))}
-                  </tbody>
-                </table>
+                <TableScroll label="系统复用范围">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>选用</th>
+                        <th>知识与精确版本</th>
+                        <th>用途</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {pack.members
+                        .filter((m) => group === "ALL" || m.role === group)
+                        .map((m) => (
+                          <tr key={m.ref}>
+                            <td>
+                              <Checkbox
+                                aria-label={"选用 " + name(m.ref)}
+                                checked={selected.includes(m.ref) && visible.has(m.ref)}
+                                disabled={!visible.has(m.ref)}
+                                onChange={(e) =>
+                                  setSelected((values) =>
+                                    e.target.checked
+                                      ? [...values, m.ref]
+                                      : values.filter((x) => x !== m.ref),
+                                  )
+                                }
+                              />
+                            </td>
+                            <td>
+                              {visible.has(m.ref) ? <Link to={refLink(visible.get(m.ref)!.ref, release)}>{name(m.ref)}</Link> : <span className="muted">{name(m.ref)}</span>}
+                              {visible.has(m.ref) && <small className="table-sub">{m.ref}</small>}
+                            </td>
+                            <td>{roles[m.role]}</td>
+                          </tr>
+                        ))}
+                    </tbody>
+                  </table>
+                </TableScroll>
               </div>
               <aside className="side-info">
                 <h2>组合预览</h2>
@@ -176,15 +172,9 @@ export function WorkbenchPrototype() {
   return (
     <>
       <Breadcrumb current="知识生产工作台" />
-      <div className="page-header">
-        <div>
-          <span className="prototype-tag">
-            <Icon name="flask" size={16} /> 可交互设计原型
-          </span>
-          <h1>知识生产工作台</h1>
-          <p>按专题查询建设缺口，预览导入结果与条目修复位置。</p>
-        </div>
-      </div>
+      <PageHeader title="知识生产工作台" description="按专题查询建设缺口，预览导入结果与条目修复位置。"
+        eyebrow={<span className="prototype-tag"><Icon name="flask" size={16} /> 可交互设计原型</span>}
+      />
       <Tabs
         items={[
           {
@@ -252,24 +242,26 @@ export function WorkbenchPrototype() {
                   )}
                 </div>
                 {step ? (
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>条目</th>
-                        <th>结果</th>
-                        <th>修复定位</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {(step.items || []).map((x, i) => (
-                        <tr key={i}>
-                          <td>{i + 1}</td>
-                          <td>{x.code}</td>
-                          <td>{x.pointer || "—"}</td>
+                  <TableScroll label="导入预检结果">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>条目</th>
+                          <th>结果</th>
+                          <th>修复定位</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody>
+                        {(step.items || []).map((x, i) => (
+                          <tr key={i}>
+                            <td>{i + 1}</td>
+                            <td>{x.code}</td>
+                            <td>{x.pointer || "—"}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </TableScroll>
                 ) : (
                   <Feedback message="选择一个导入样例" />
                 )}

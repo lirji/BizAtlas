@@ -12,7 +12,8 @@ import type {
   Term,
   Topic,
 } from "./contracts";
-import { Breadcrumb, Feedback, Icon, Load, SearchBox, Status } from "./main";
+import { Breadcrumb, Feedback, Icon, Load, PageHeader, Status } from "./components/presentation";
+import { SearchBox } from "./main";
 
 export const TYPE: Record<string, string> = {
   CAPABILITY: "业务能力",
@@ -311,11 +312,7 @@ export function Library() {
   return (
     <>
       <Breadcrumb current="业务百科" />
-      <div className="page-header">
-        <div>
-          <h1>业务百科</h1>
-          <p>按领域查阅业务能力、场景、规则及设计参考。</p>
-        </div>
+      <PageHeader title="业务百科" description="按领域查阅业务能力、场景、规则及设计参考。" actions={
         <div className="module-chapters">
           <Link className="button" to="/map?view=systems">
             业务系统库 <Icon name="arrow" size={16} />
@@ -324,7 +321,7 @@ export function Library() {
             业务术语 <Icon name="arrow" size={16} />
           </Link>
         </div>
-      </div>
+      } />
       <div className="library-filters">
         <Input allowClear aria-label="搜索百科领域" placeholder="搜索领域名称、定义或标识" prefix={<Icon name="search" size={16} />}
           value={q} onChange={(event) => setParams((previous) => {
@@ -377,16 +374,10 @@ export function DomainPage() {
             current={d.title}
             parents={[{ to: "/library", label: "业务百科" }]}
           />
-          <div className="page-header">
-            <div>
-              <div className="eyebrow">
-                <Icon name="globe" size={16} /> L0 业务领域
-              </div>
-              <h1>{d.title}</h1>
-              <p>{d.definition}</p>
-            </div>
-            <Status value={d.status} />
-          </div>
+          <PageHeader title={d.title} description={d.definition}
+            eyebrow={<div className="eyebrow"><Icon name="globe" size={16} /> L0 业务领域</div>}
+            actions={<Status value={d.status} />}
+          />
           <div className="domain-content">
             <div>
               <div className="section-head">
@@ -478,12 +469,7 @@ export function SearchPage() {
   return (
     <>
       <Breadcrumb current="搜索" />
-      <div className="page-header">
-        <div>
-          <h1>搜索知识</h1>
-          <p>按术语、标题或内容查找可读知识。</p>
-        </div>
-      </div>
+      <PageHeader title="搜索知识" description="按术语、标题或内容查找可读知识。" />
       <SearchBox initial={query} context={params} />
       <Load state={read}>
         {(data) => (
@@ -607,12 +593,7 @@ export function TermsPage() {
         current="业务术语"
         parents={[{ label: "业务百科", to: "/library" }]}
       />
-      <div className="page-header">
-        <div>
-          <h1>业务术语</h1>
-          <p>查定义、英文缩写、别名及相关业务知识。</p>
-        </div>
-      </div>
+      <PageHeader title="业务术语" description="查定义、英文缩写、别名及相关业务知识。" />
       <form
         className="search-box term-search"
         onSubmit={(e) => {

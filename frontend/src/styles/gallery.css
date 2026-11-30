@@ -1,0 +1,104 @@
+.design-gallery {
+  padding-block-end: var(--space-48);
+}
+:is(.gallery-swatches, .gallery-type, .gallery-space, .gallery-radii, .gallery-template-links) {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.gallery-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-24);
+}
+.gallery-stack > section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-16);
+  min-width: 0;
+  padding: var(--space-24);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-bg-surface);
+}
+.gallery-swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 158px), 1fr));
+  gap: var(--space-12);
+}
+.gallery-swatches li,
+.gallery-space li {
+  display: flex;
+  gap: var(--space-8);
+  align-items: center;
+}
+.gallery-swatches code,
+.gallery-type small,
+.gallery-fields small {
+  display: block;
+  font-size: var(--font-size-small);
+}
+.gallery-swatches code,
+.gallery-type small {
+  color: var(--color-text-secondary);
+}
+.gallery-swatch {
+  flex: none;
+  inline-size: var(--space-36);
+  block-size: var(--space-36);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-control);
+}
+.gallery-type li {
+  display: grid;
+  gap: var(--space-4);
+  padding-block: var(--space-12);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+.gallery-type li:last-child {
+  border-bottom: 0;
+}
+.gallery-space {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 132px), 1fr));
+  gap: var(--space-8);
+}
+.gallery-space span {
+  block-size: var(--space-8);
+  background: var(--color-diagram-edge);
+  border-radius: var(--radius-full);
+}
+.gallery-radii,
+.gallery-inline,
+.gallery-template-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+.gallery-radii li {
+  border: var(--border-width) solid var(--color-border-control);
+  padding: var(--space-8) var(--space-12);
+}
+.gallery-states,
+.gallery-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 192px), 1fr));
+  gap: var(--space-12);
+}
+.gallery-fields label {
+  display: block;
+  margin-bottom: var(--space-4);
+  font-size: var(--font-size-control);
+}
+.gallery-fields .ant-select {
+  width: 100%;
+}
+.gallery-template-links {
+  padding-block: var(--space-8);
+}
+
+@media (max-width: var(--bp-phone)) {
+  .gallery-stack > section {
+    padding: var(--space-16);
+  }
+}

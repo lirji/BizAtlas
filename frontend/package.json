@@ -5,9 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "npm run check:design && tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "playwright test"
+    "test": "playwright test",
+    "check:design": "node scripts/check-design.mjs"
   },
   "dependencies": {
     "@tanstack/react-query": "5.108.4",
@@ -22,6 +23,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@vitejs/plugin-react": "^6",
+    "postcss": "8.5.34",
     "typescript": "6.0.3",
     "vite": "8.4.0"
   },
