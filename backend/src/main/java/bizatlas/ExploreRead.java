@@ -256,6 +256,18 @@ class ExploreRead {
                 "availability", count > 0 ? "READABLE" : module.path("refs").isEmpty() ? "PLANNED" : "NO_READABLE_REFERENCE");
     }
 
+    /** 项目复用总览的精确成员及当前披露规则，无须复制资料到项目表。 */
+    Map<String, Object> projectModule(View view, String topic, String key) {
+        for (var group : view.catalog().path("topics").path(topic).path("moduleGroups")) {
+            for (var module : group.path("modules")) {
+                if (!key.equals(t(module, "key"))) continue;
+                var summary = moduleSummary(view, module);
+                return number(summary, "count") == 0 ? null : moduleOverview(view, module, summary);
+            }
+        }
+        return null;
+    }
+
     /** 模块编排不复制卡片正文。计数、菜单和精确引用都随当前权限变化。 */
     private Map<String, Object> moduleOverview(View view, JsonNode module, Map<String, Object> overview) {
         var members = moduleMembers(view, module);

@@ -244,11 +244,45 @@ test("研究知识与正式状态有明确标识，受保护会话可退出", as
   ).toBeVisible();
 });
 
-test("真实数据驱动两个明确标记的交互原型", async ({ page }) => {
+test("系统规划保存选型、保留历史修订并从真实发行导出", async ({ page }) => {
   await authenticate(page, "/plan");
-  await expect(page.getByText("可交互设计原型")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "组合预览" })).toBeVisible();
-  await page.goto("/workbench");
+  const title = "构拟项目 · 导入治理 " + Date.now();
+  await page.getByLabel("项目名称").fill(title);
+  await page.getByLabel("建设目标").fill("让数据运营逐行恢复失败导入");
+  await page.getByLabel("行业", { exact: true }).fill("企业服务");
+  const systems = page.getByLabel("业务系统", { exact: true });
+  await systems.fill("导入导出");
+  await expect(page.getByRole("option", { name: /导入导出 · B 端通用能力/ })).toBeAttached();
+  await systems.press("ArrowDown");
+  await systems.press("Enter");
+  await page.getByRole("button", { name: "创建项目", exact: true }).click();
+  await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
+  const current = page.url();
+  await page.getByText("导入导出 · 待确认", { exact: true }).click();
+  await expect(page.getByRole("link", { name: "打开系统总览与知识包" })).toHaveAttribute("href", /module=module\.b-end\.exchange&release=\d+/);
+  await page.getByLabel("建设目标").fill("让数据运营先查回执，再恢复失败行");
+  const saved = page.waitForResponse((response) => response.url().endsWith("/choices") && response.status() === 200);
+  await page.getByRole("button", { name: "保存新修订" }).click();
+  expect((await (await saved).json()).revision).toBe(2);
+  await expect(page.locator("p").getByText("让数据运营先查回执，再恢复失败行", { exact: true })).toBeVisible();
+  await page.goto(current + "&revision=1");
+  await expect(page.locator("p").getByText("让数据运营逐行恢复失败导入", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "保存新修订" })).toHaveCount(0);
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "下载 JSON" }).click();
+  const data = JSON.parse(readFileSync((await (await download).path())!, "utf8"));
+  expect(data.revision).toBe(1);
+  expect(data.use).toBe("RESEARCH");
+  expect(data.systems[0].choice.module).toBe("module.b-end.exchange");
+  expect(data.systems[0].overview.references).toEqual(expect.arrayContaining([
+    expect.objectContaining({ ref: expect.objectContaining({ id: "ux.admin.import-recovery-desk", version: 1 }) }),
+  ]));
+  await page.setViewportSize({ width: 390, height: 900 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});
+
+test("知识工作台标识构拟导入回执", async ({ page }) => {
+  await authenticate(page, "/workbench");
   await page.getByRole("tab", { name: "导入预览" }).click();
   await expect(page.getByText("构拟回执")).toBeVisible();
   await expect(page.getByText("IMPORTED_DRAFT").first()).toBeVisible();
@@ -759,4 +793,16 @@ test("系统总览在窄屏保留全部导航、真实图表与空分类", async
   await systemArea(page, "知识缺口");
   await expect(page.getByText(/跨设备身份、实时与离线对账/)).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});
+
+
+test("发行 27 的导入恢复案例、原型及发行 26 隔离", async ({ page }) => {
+  await authenticate(page, "/knowledge/ux.admin.import-recovery-desk/1?release=27");
+  await expect(page.getByRole("heading", { name: "导入失败恢复工作台", exact: true })).toBeVisible();
+  await expect(page.getByRole("figure", { name: /原始回执与修订的处理范围/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "回查原结果", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "预览修订范围", exact: true }).click();
+  await expect(page.getByRole("button", { name: "预览本次修订", exact: true })).toBeVisible();
+  await page.goto("/knowledge/ux.admin.import-recovery-desk/1?release=26");
+  await expect(page.getByText(/知识、发行或目录不存在|当前不可读/).first()).toBeVisible();
 });

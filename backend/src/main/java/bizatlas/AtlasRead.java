@@ -65,6 +65,13 @@ class AtlasRead {
         });
     }
 
+    /** 项目在调用方持有权限栅栏的事务内读取固定探索发行。 */
+    View projectView(PolicyFence.Access space, String login, long epoch, long sequence) {
+        var release = mapper.release(space.id(), "EXPLORE", sequence);
+        if (release == null) throw ApiError.missing();
+        return new View(space, "EXPLORE", release, null, login, epoch, "", true);
+    }
+
     static String cardId(String id) {
         if (id.length() > 191 || !CARD_ID.matcher(id).matches()) throw ApiError.invalid("知识稳定 ID 格式无效");
         return id;

@@ -5276,7 +5276,7 @@
       "get": {
         "operationId": "listProjects",
         "summary": "访问授权项目",
-        "description": "MVP 0.3。产品追溯 U15 F06 T06 AC09。详细状态与恢复见接口与实施设计。",
+        "description": "最近 50 个个人建设项目，按创建顺序倒排。",
         "x-mvp": "0.3",
         "x-product": [
           "U15",
@@ -5290,7 +5290,10 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ReceiptList"
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PlanningRow"
+                  }
                 }
               }
             }
@@ -5324,36 +5327,15 @@
             "required": false,
             "schema": {
               "type": "string"
-            },
-            "description": "服务端校验的请求空间。缺省为个人空间"
-          },
-          {
-            "name": "cursor",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string"
-            },
-            "description": "不透明、短有效，绑定查询、授权版本及排序"
-          },
-          {
-            "name": "limit",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 50,
-              "default": 20
-            },
-            "description": "分页大小"
+            }
           }
-        ]
+        ],
+        "x-implemented": true
       },
       "post": {
         "operationId": "createProject",
         "summary": "创建建设项目",
-        "description": "MVP 0.3。产品追溯 U15 F06 T06 AC09。详细状态与恢复见接口与实施设计。",
+        "description": "固定可读的探索发行。使用客户端 UUID 创建项目；相同参数和键可以重放。",
         "x-mvp": "0.3",
         "x-product": [
           "U15",
@@ -5367,7 +5349,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Receipt"
+                  "$ref": "#/components/schemas/PlanningProject"
                 }
               }
             }
@@ -5404,8 +5386,7 @@
             "required": false,
             "schema": {
               "type": "string"
-            },
-            "description": "服务端校验的请求空间。缺省为个人空间"
+            }
           },
           {
             "name": "X-CSRF-TOKEN",
@@ -5413,8 +5394,7 @@
             "required": true,
             "schema": {
               "type": "string"
-            },
-            "description": "X-CSRF-TOKEN"
+            }
           },
           {
             "name": "Idempotency-Key",
@@ -5422,10 +5402,8 @@
             "required": true,
             "schema": {
               "type": "string",
-              "minLength": 16,
-              "maxLength": 128
-            },
-            "description": "Idempotency-Key"
+              "format": "uuid"
+            }
           }
         ],
         "requestBody": {
@@ -5433,18 +5411,19 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Command"
+                "$ref": "#/components/schemas/PlanningCreate"
               }
             }
           }
-        }
+        },
+        "x-implemented": true
       }
     },
     "/projects/{key}": {
       "get": {
         "operationId": "getProject",
         "summary": "读取项目及选择记录",
-        "description": "MVP 0.3。产品追溯 U16 F06 T06 AC09。详细状态与恢复见接口与实施设计。",
+        "description": "读取当前或指定的项目修订，依当前授权重取固定发行内容。",
         "x-mvp": "0.3",
         "x-product": [
           "U16",
@@ -5458,7 +5437,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Command"
+                  "$ref": "#/components/schemas/PlanningProject"
                 }
               }
             }
@@ -5491,9 +5470,9 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
-            },
-            "description": "key"
+              "type": "string",
+              "format": "uuid"
+            }
           },
           {
             "name": "workspace",
@@ -5501,38 +5480,26 @@
             "required": false,
             "schema": {
               "type": "string"
-            },
-            "description": "服务端校验的请求空间。缺省为个人空间"
+            }
           },
           {
-            "name": "cursor",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string"
-            },
-            "description": "不透明、短有效，绑定查询、授权版本及排序"
-          },
-          {
-            "name": "limit",
+            "name": "revision",
             "in": "query",
             "required": false,
             "schema": {
               "type": "integer",
-              "minimum": 1,
-              "maximum": 50,
-              "default": 20
-            },
-            "description": "分页大小"
+              "minimum": 1
+            }
           }
-        ]
+        ],
+        "x-implemented": true
       }
     },
     "/projects/{key}/choices": {
       "post": {
         "operationId": "saveProjectChoices",
         "summary": "条件校验与轻量选型",
-        "description": "MVP 0.3。产品追溯 U16 F06 T06 AC09 AC14。详细状态与恢复见接口与实施设计。",
+        "description": "替换项目语境与系统决定，同时保存不可变修订。If-Match 为所见修订号。",
         "x-mvp": "0.3",
         "x-product": [
           "U16",
@@ -5547,7 +5514,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Receipt"
+                  "$ref": "#/components/schemas/PlanningProject"
                 }
               }
             }
@@ -5583,18 +5550,9 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
-            },
-            "description": "key"
-          },
-          {
-            "name": "If-Match",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "description": "所见预览 ETag 或编辑版本"
+              "type": "string",
+              "format": "uuid"
+            }
           },
           {
             "name": "workspace",
@@ -5602,8 +5560,7 @@
             "required": false,
             "schema": {
               "type": "string"
-            },
-            "description": "服务端校验的请求空间。缺省为个人空间"
+            }
           },
           {
             "name": "X-CSRF-TOKEN",
@@ -5611,8 +5568,7 @@
             "required": true,
             "schema": {
               "type": "string"
-            },
-            "description": "X-CSRF-TOKEN"
+            }
           },
           {
             "name": "Idempotency-Key",
@@ -5620,10 +5576,17 @@
             "required": true,
             "schema": {
               "type": "string",
-              "minLength": 16,
-              "maxLength": 128
-            },
-            "description": "Idempotency-Key"
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
           }
         ],
         "requestBody": {
@@ -5631,11 +5594,12 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ProjectChoices"
+                "$ref": "#/components/schemas/PlanningBrief"
               }
             }
           }
-        }
+        },
+        "x-implemented": true
       }
     },
     "/projects/{key}/snapshots": {
@@ -7471,6 +7435,69 @@
           },
           "409": {
             "$ref": "#/components/responses/E409"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/projects/{key}/export": {
+      "get": {
+        "operationId": "exportPlanningProject",
+        "summary": "获取授权的项目研究方案",
+        "x-mvp": "0.3",
+        "x-implemented": true,
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "workspace",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "revision",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功回执",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanningExport"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
           },
           "503": {
             "$ref": "#/components/responses/E503"
@@ -10892,6 +10919,299 @@
           "steps",
           "branches"
         ]
+      },
+      "PlanningChoice": {
+        "type": "object",
+        "properties": {
+          "topic": {
+            "type": "string"
+          },
+          "module": {
+            "type": "string"
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "REQUIRED",
+              "RECOMMENDED",
+              "OPTIONAL",
+              "UNCONFIRMED"
+            ]
+          }
+        },
+        "required": [
+          "topic",
+          "module",
+          "decision"
+        ],
+        "additionalProperties": false
+      },
+      "PlanningBrief": {
+        "type": "object",
+        "properties": {
+          "goal": {
+            "type": "string",
+            "maxLength": 1600
+          },
+          "background": {
+            "type": "string",
+            "maxLength": 1600
+          },
+          "industry": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "mode": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "terminal": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "role": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "systems": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlanningChoice"
+            },
+            "maxItems": 12
+          }
+        },
+        "required": [
+          "goal",
+          "systems"
+        ],
+        "additionalProperties": false
+      },
+      "PlanningCreate": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 240
+          },
+          "release": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "context": {
+            "$ref": "#/components/schemas/PlanningBrief"
+          }
+        },
+        "required": [
+          "title",
+          "release",
+          "context"
+        ],
+        "additionalProperties": false
+      },
+      "PlanningRow": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "release": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "latestRevision": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "release",
+          "latestRevision"
+        ],
+        "additionalProperties": false
+      },
+      "PlanningProject": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "release": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "latestRevision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "context": {
+            "$ref": "#/components/schemas/PlanningBrief"
+          },
+          "systems": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "choice": {
+                  "$ref": "#/components/schemas/PlanningChoice"
+                },
+                "overview": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ModuleOverview"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "choice",
+                "overview"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "release",
+          "latestRevision",
+          "revision",
+          "context",
+          "systems"
+        ],
+        "additionalProperties": false
+      },
+      "PlanningExport": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "release": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "latestRevision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "context": {
+            "$ref": "#/components/schemas/PlanningBrief"
+          },
+          "systems": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "choice": {
+                  "$ref": "#/components/schemas/PlanningChoice"
+                },
+                "overview": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "counts": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "integer"
+                          }
+                        },
+                        "references": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "ref",
+                              "title",
+                              "type"
+                            ],
+                            "properties": {
+                              "ref": {
+                                "$ref": "#/components/schemas/Ref"
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "type": {
+                                "type": "string"
+                              }
+                            },
+                            "additionalProperties": false
+                          }
+                        },
+                        "gaps": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "key",
+                        "title",
+                        "counts",
+                        "references",
+                        "gaps"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "choice",
+                "overview"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "release",
+          "latestRevision",
+          "revision",
+          "context",
+          "systems"
+        ],
+        "additionalProperties": false
       }
     }
   }

@@ -54,9 +54,7 @@ const DetailPage = lazy(() =>
 const DesignIndex = lazy(() =>
   import("./knowledge").then((m) => ({ default: m.DesignIndex })),
 );
-const PlanPrototype = lazy(() =>
-  import("./prototypes").then((m) => ({ default: m.PlanPrototype })),
-);
+const ProjectPlanning = lazy(() => import("./project-planning"));
 const WorkbenchPrototype = lazy(() =>
   import("./prototypes").then((m) => ({ default: m.WorkbenchPrototype })),
 );
@@ -318,7 +316,7 @@ function Shell({ session }: { session: Session }) {
             <Route path="/search" element={<SearchPage />} />
             <Route path="/knowledge/:id/:version?" element={<DetailPage />} />
             <Route path="/design" element={<DesignIndex />} />
-            <Route path="/plan" element={<PlanPrototype />} />
+            <Route path="/plan" element={<ProjectPlanning />} />
             <Route path="/assistant" element={<AssistantWorkspace />} />
             <Route path="/manage/review/:reviewId" element={session.permissions.includes("WORKSPACE_ADMIN") ?
               <DraftWorkspace /> : <Feedback message="当前账号没有知识管理权限" />} />

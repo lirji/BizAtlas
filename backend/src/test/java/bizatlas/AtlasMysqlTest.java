@@ -15,7 +15,9 @@ import java.net.CookieManager;
 import java.net.CookiePolicy;
 import java.net.URI;
 import java.net.http.*;
+import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -93,6 +95,7 @@ class AtlasMysqlTest {
                   version IN ('001','001.1','001.2','001.3','001.4','001.5','002')
                 """, Integer.class));
         verifyDraftWorkspace(owner, reader);
+        verifyProjects(owner, reader, latest);
         verifyAssistantReadFence(reader);
         assertThrows(ApiError.Problem.class, () -> policy.revokeReader(SeedData.READER, SeedData.SPACE, SeedData.OWNER));
 
@@ -288,6 +291,34 @@ class AtlasMysqlTest {
             policy.change(() -> db.update("UPDATE source_record SET access_state='ALLOWED' WHERE source_key='src.googleads.creative-review'"));
         }
         assertEquals(200, http(owner, "POST", path, download, headers).statusCode());
+    }
+
+    private void verifyProjects(HttpClient owner, HttpClient reader, int release) throws Exception {
+        var headers = new HashMap<>(csrfHeaders(owner));
+        String key = UUID.randomUUID().toString();
+        headers.put("Idempotency-Key", key);
+        String initial = """
+                {"goal":"逐行查回执","systems":[{"topic":"b-end","module":"module.b-end.exchange","decision":"REQUIRED"}]}
+                """;
+        String create = "{\"title\":\"构拟导入治理\",\"release\":" + release + ",\"context\":" + initial + "}";
+        var created = http(owner, "POST", "/projects", create, headers);
+        assertEquals(201, created.statusCode(), created.body());
+        assertEquals(created.body(), http(owner, "POST", "/projects", create, headers).body());
+        String path = "/projects/" + key;
+        assertEquals(404, http(reader, "GET", path, null, Map.of()).statusCode());
+
+        String revision = initial.replace("逐行查回执", "先查询未知结果");
+        headers.put("Idempotency-Key", UUID.randomUUID().toString());
+        headers.put("If-Match", "1");
+        var saved = http(owner, "POST", path + "/choices", revision, headers);
+        assertEquals(200, saved.statusCode(), saved.body());
+        assertEquals(2, json.readTree(saved.body()).path("revision").asInt());
+        assertEquals(saved.body(), http(owner, "POST", path + "/choices", revision, headers).body());
+        headers.put("Idempotency-Key", UUID.randomUUID().toString());
+        assertEquals(409, http(owner, "POST", path + "/choices", initial, headers).statusCode());
+        assertEquals("逐行查回执", get(owner, path + "?revision=1").path("context").path("goal").asText());
+        assertEquals(release, get(owner, path + "/export?revision=1").path("release").asInt());
+        assertEquals(404, http(reader, "GET", path + "/export?revision=1", null, Map.of()).statusCode());
     }
 
     private Map<String, String> csrfHeaders(HttpClient client) throws Exception {
