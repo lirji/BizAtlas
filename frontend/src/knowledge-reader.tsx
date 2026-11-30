@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Segmented } from "antd";
 import type { Detail, KnowledgeReading, Section } from "./contracts";
+import { TableScroll } from "./components/presentation";
 import { FlowArticle } from "./map-workspaces";
 
 const AUDIENCES = {
@@ -11,10 +12,49 @@ const AUDIENCES = {
 type Audience = keyof typeof AUDIENCES;
 const audienceKeys: Audience[] = ["operations", "product", "engineering"];
 
-export function ReadingGuide({ reading }: { reading: KnowledgeReading }) {
+function CaseComparison({ comparison }: { comparison: NonNullable<KnowledgeReading["example"]["comparison"]> }) {
+  const [index, setIndex] = useState(0);
+  const { title, unit, columns, rows } = comparison;
+  const active = rows[index];
+  return (
+    <figure className="reader-comparison">
+      <figcaption>{title} · 模拟数据</figcaption>
+      <Segmented aria-label={title} value={index} onChange={setIndex}
+        options={rows.map((row, value) => ({ label: row.label, value }))} />
+      <div aria-live="polite">
+        <dl className="reader-comparison-values">
+          {columns.map((column, position) => <div key={column}>
+            <dt>{column}</dt><dd>{active.values[position].toLocaleString("zh-CN")} {unit}</dd>
+          </div>)}
+        </dl>
+        <p>{active.explanation}</p>
+      </div>
+      <details>
+        <summary>对照全部阶段</summary>
+        <TableScroll label={title + "各阶段"}>
+          <table className="reader-decision">
+            <thead><tr><th scope="col">阶段（{unit}）</th>{columns.map((column) => <th key={column} scope="col">{column}</th>)}</tr></thead>
+            <tbody>{rows.map((row) => <tr key={row.label}><th scope="row">{row.label}</th>
+              {row.values.map((value, position) => <td key={columns[position]}>{value.toLocaleString("zh-CN")}</td>)}</tr>)}</tbody>
+          </table>
+        </TableScroll>
+      </details>
+    </figure>
+  );
+}
+
+export function ReadingGuide({ reading, detail }: { reading: KnowledgeReading; detail: Detail }) {
   const [audience, setAudience] = useState<Audience | "all">("all");
+  const [imageFailed, setImageFailed] = useState(false);
   const { example } = reading;
   const maximum = Math.max(1, ...(example.funnel?.map((stage) => stage.value) || []));
+  const { ref } = detail.summary;
+  const assetParams = new URLSearchParams({
+    workspace: ref.workspace,
+    release: String(detail.release.sequence),
+    purpose: detail.release.channel === "FORMAL" ? "FORMAL_REVIEW" : "EXPLORATION",
+  });
+  const illustrationUrl = `/api/v1/knowledge/${encodeURIComponent(ref.id)}/versions/${ref.version}/illustration?${assetParams}`;
   return (
     <>
       <section id="reading" className="article-section reader-intro">
@@ -54,6 +94,18 @@ export function ReadingGuide({ reading }: { reading: KnowledgeReading }) {
         <p>{example.setup}</p>
         <ol>{example.steps.map((step) => <li key={step}>{step}</li>)}</ol>
         <p><strong>处理结果</strong>　{example.outcome}</p>
+        {example.illustration && <figure className="reader-illustration">
+          <figcaption>{example.illustration.title} · 原创示意</figcaption>
+          {imageFailed ? <p role="status">图片暂时无法读取，可继续查看下列业务标注。</p> :
+            <a href={illustrationUrl} target="_blank" rel="noreferrer" aria-label={`查看大图 · ${example.illustration.title}`}>
+              <img src={illustrationUrl} alt={example.illustration.alt} loading="lazy" onError={() => setImageFailed(true)} />
+            </a>}
+          <dl className="reader-terms">{example.illustration.annotations.map(({ label, text }) => (
+            <div key={label}><dt>{label}</dt><dd>{text}</dd></div>
+          ))}</dl>
+          <p className="muted">{example.illustration.scope}</p>
+        </figure>}
+        {example.comparison && <CaseComparison comparison={example.comparison} />}
         {example.funnel && <figure className="reader-funnel">
           <figcaption>转化漏斗 · 模拟数据</figcaption>
           <ol>{example.funnel.map(({ label, value }) => (

@@ -1,0 +1,662 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-23",
+  "batchId": "batch.coupon-operations",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "cap.coupon.claim-eligibility",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "领取资格与投放限制",
+      "summary": "用有效批次、渠道和用户资格决定领券，返回可追踪的通过、拒绝或待确认结果。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "平台承担固定额优惠的券实例，覆盖定向领取、结算占用、停发和原路回补；商家共担和跨币种另议",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "运营在开启投放前用命中、不命中、临界时间三个收件人预检。领取入口依次识别用户、核对批次版本与渠道、判断人数和领券次数，成功后再生成券实例与发放回执。",
+        "boundary": "领取资格和购物车使用资格分别记录。批次人数按消费者去重，单用户上限按领券政策计算。人群分群有延迟时可配置按领取时快照校验或权威回查，口径要写进活动说明。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "用有效批次、渠道和用户资格决定领券，返回可追踪的通过、拒绝或待确认结果。"
+        }
+      ]
+    },
+    {
+      "id": "cap.coupon.combine-resolution",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "叠加冲突判定与解释",
+      "summary": "识别彼此可叠加的优惠，比较合格组合，并可解释落选券及支付金额变化。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "平台承担固定额优惠的券实例，覆盖定向领取、结算占用、停发和原路回补；商家共担和跨币种另议",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "结算团队先比较适用商品、作用对象、门槛和互斥，再在合格组合里按配置比较消费者实付。单品、订单和运费使用不同基数，提交订单时冻结组合、计算顺序、行级优惠分摊和规则版本。",
+        "boundary": "试算与交易占用分开。购物车后来变化要重算，并说明落选原因；当候选金额相同按事先公布的排序作稳定选择。退款对照成交快照，发放的其它券仍由相应活动处理。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "识别彼此可叠加的优惠，比较合格组合，并可解释落选券及支付金额变化。"
+        }
+      ]
+    },
+    {
+      "id": "cap.coupon.funding-halt",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "券预算占用与停发",
+      "summary": "用资金上限限制新增承诺，分开管理停发、在途确认、核销和已领券使用政策。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "平台承担固定额优惠的券实例，覆盖定向领取、结算占用、停发和原路回补；商家共担和跨币种另议",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "运营监控可用额度和在途占用，暂停时选择渠道、时间和已领券的处理政策。渠道反馈传播完成后仍查看旧订单，按支付终态确认核销或释放并核对总预算。",
+        "boundary": "本例预算承担的是平台优惠金额，库存管的是领券张数，两者可独立耗尽。活动开关影响新的发放决策，订单、支付和券台账分别保留既有事实。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "用资金上限限制新增承诺，分开管理停发、在途确认、核销和已领券使用政策。"
+        }
+      ]
+    },
+    {
+      "id": "cap.coupon.redemption-reversal",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "券核销撤销与资格恢复",
+      "summary": "根据原核销、退款事实和退券政策生成独立撤销回执，解释资金与券实例各自结果。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "平台承担固定额优惠的券实例，覆盖定向领取、结算占用、停发和原路回补；商家共担和跨币种另议",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L3",
+        "outcome": "售后完成退款后，关联核销流水及其行级优惠分摊。按规则分别计算资金冲回与券可用资格，向消费者显示是否退券和有效期。运营可查撤销、无返还和待确认的原因。",
+        "boundary": "部分退款可以只冲回对应行的优惠成本，券仍保持已用。订单关闭还没核销时只释放占用。只有收到明确成功的退款事实才进入核销撤销，迟到回执使用同一退款引用。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "根据原核销、退款事实和退券政策生成独立撤销回执，解释资金与券实例各自结果。"
+        }
+      ]
+    },
+    {
+      "id": "rule.coupon.claim-window",
+      "version": 1,
+      "type": "RULE",
+      "title": "领券窗口、活动范围与次数校验",
+      "summary": "按生效批次判断能否领券，并将用户可恢复动作和不可恢复条件分别说明。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "平台承担固定额优惠的券实例，覆盖定向领取、结算占用、停发和原路回补；商家共担和跨币种另议",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "公开或定向渠道发起领取并带上活动批次和用户标识时，依活动时区核对当前开启状态。样例按半开区间处理领券起止时间，窗口与券实例使用有效期分别配置。",
+        "decision": "先检查批次和渠道，再查用户资格与次数，最后检查可发数量。重复的同一有效请求回原券实例。名额在并发请求间有竞争时，以一次受理后的实例回执为准。",
+        "counterexample": "消费者昨天领到了券，今天领取窗口结束，但旧券仍在使用有效期。如果关闭的是发放，消费端应说明领券截止，结算按旧券政策继续确认。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按生效批次判断能否领券，并将用户可恢复动作和不可恢复条件分别说明。"
+        },
+        {
+          "id": "c2",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "Shopify 帮助记录了按客户分群、特定客户及市场配置折扣资格的选项。",
+          "evidence": [
+            {
+              "source": "src.shopify.manage-discounts",
+              "locator": "Manage customer and market eligibility for discounts",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rule.coupon.line-allocation",
+      "version": 1,
+      "type": "RULE",
+      "title": "叠券计算与行级分摊",
+      "summary": "在合格商品范围内计算门槛与优惠，把分摊和舍入结果写入成交快照。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "平台承担固定额优惠的券实例，覆盖定向领取、结算占用、停发和原路回补；商家共担和跨币种另议",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "同一结算可能含商品优惠、订单券和运费券。先明确每个规则的作用范围、基数及组合关系，设定成交渠道、货币和计价时刻。",
+        "decision": "模拟规则允许在商品满减后对合格行净额试算订单券。按每行净额占比拆分订单券，分到最小货币单位后以固定顺序分配尾差。原订单的分摊合计须等于实际订单优惠。",
+        "counterexample": "构拟示例中合格行金额 120 元和 80 元，订单券减 30 元，分别分摊 18 元与 12 元。另有 15 元运费不计入门槛。只退 80 元商品时，试算退款基数取原成交行的 68 元。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "在合格商品范围内计算门槛与优惠，把分摊和舍入结果写入成交快照。"
+        }
+      ]
+    },
+    {
+      "id": "scn.coupon.stop-issuance",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "停投后继续办理已承诺用券",
+      "summary": "库存或预算预警时按渠道停发，区分已领、待确认与已核销的处理责任。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "平台承担固定额优惠的券实例，覆盖定向领取、结算占用、停发和原路回补；商家共担和跨币种另议",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "活动值班运营发现活动花费速度异常，需停止直播渠道新领券。其他渠道是否同步停发由预算所有者决定，客服需要答复手持旧券的消费者。",
+        "path": "记录有效批次和确认时刻，先提交渠道停发。回执未到前标为传播中，按渠道对账旧分发记录。已领券按所选政策继续使用或进入专门撤回审批。结算中按原交易意图查询支付结果。",
+        "outcome": "运营能按渠道区分已停发和待确认，用预算账辨认新增预占、已核销、已释放。传播延迟与用户投诉需回查原活动与实例，不靠改写历史状态解决。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "库存或预算预警时按渠道停发，区分已领、待确认与已核销的处理责任。"
+        },
+        {
+          "id": "c2",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "Shopify 管理后台允许停用现有折扣；其他平台的渠道停发传播以及券实例政策需独立设计。",
+          "evidence": [
+            {
+              "source": "src.shopify.manage-discounts",
+              "locator": "Deactivate a discount",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.coupon.pending-payment",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "支付未决时核对优惠占用",
+      "summary": "支付超时后以支付权威结果判断确认与释放，解释暂时无法再次使用的原因。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "平台承担固定额优惠的券实例，覆盖定向领取、结算占用、停发和原路回补；商家共担和跨币种另议",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "用户用券提交订单后没有看到成功页，再次下单时提示资格已占用。客服可持订单号核对；运营在额度趋紧时也须区分在途占用与实际成本。",
+        "path": "先查原占用或核销记录，随后查原订单支付终态。已成功则按原意图核销，明确失败则释放。渠道结果未知时进入待核，按原订单补查并保持审计。",
+        "outcome": "同一订单最多记一笔有效核销。新的购物车展示可恢复选项和待确认原因。若收不到明确终态，值班人员按渠道账单及事故流程处理。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "支付超时后以支付权威结果判断确认与释放，解释暂时无法再次使用的原因。"
+        },
+        {
+          "id": "c2",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "Shopify 文档说明订单提交后折扣码会占用使用次数，明确支付失败可释放占用，未完成的结账可能仍在占用。",
+          "evidence": [
+            {
+              "source": "src.shopify.discount-usage-faq",
+              "locator": "Why is a discount code marked as already used when the customer didn't complete an order?",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fn.coupon.close-issuance-channel",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "提交渠道停发并核对传播",
+      "summary": "以渠道和活动版本提交停发，分别回报政策截止和渠道处理结果。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "平台承担固定额优惠的券实例，覆盖定向领取、结算占用、停发和原路回补；商家共担和跨币种另议",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "活动版本、渠道范围、生效时刻、在途和已领券政策、审批人及停发原因。查可操作权限、渠道绑定和最近一次停发回执。",
+        "behavior": "运营预览影响范围、在途量和待确认客户，由审批人授权后提交。服务写入发行截止和请求编号，渠道回执按原请求归集。重复提交同一发放版本中相同范围时回查原操作。",
+        "outcome": "返回已受理、已生效或部分失败及渠道级原因。用户看到领取已截止；运营可保留旧券兑现政策并仅重试失败渠道。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "以渠道和活动版本提交停发，分别回报政策截止和渠道处理结果。"
+        }
+      ]
+    },
+    {
+      "id": "model.coupon.funding-receipt",
+      "version": 1,
+      "type": "DOMAIN_MODEL",
+      "title": "券预算回执与余额核对",
+      "summary": "以券实例、订单、资金分摊和退款引用解释可用、预占与实耗的变化。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "平台承担固定额优惠的券实例，覆盖定向领取、结算占用、停发和原路回补；商家共担和跨币种另议",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "entities": "活动版本定义预算和出资人；批次控制领取；券实例记录受益人和有效期；预占按交易意图记金额；核销把预占改为实耗；退款冲回使用单独回执。",
+        "identity": "预算账用活动版本、出资主体和币种标识，预占引用结算意图和券实例，核销引用同一预占，退款冲回引用原核销与退款明细。按订单合计时保留行级金额。",
+        "invariants": "构拟的固定总预算内，可用＋在途预占＋净实耗等于授权额度。释放减少在途，成功核销转为实耗，批准的退款冲回减少净实耗。停发只是入口政策变更，台账余额仍随这些结果变化。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "以券实例、订单、资金分摊和退款引用解释可用、预占与实耗的变化。"
+        }
+      ]
+    },
+    {
+      "id": "metric.coupon.cost-utilization",
+      "version": 1,
+      "type": "METRIC",
+      "title": "券净成本与预算利用率",
+      "summary": "用同一活动的净核销成本衡量预算使用情况，并单列占用压力和最终业务结果。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "平台承担固定额优惠的券实例，覆盖定向领取、结算占用、停发和原路回补；商家共担和跨币种另议",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "calculation": "累计净成本＝已确认平台出资核销金额－已确认平台出资冲回金额。预算利用率＝累计净成本÷当前授权预算。另列在途占用率＝未结束预占总额÷当前授权预算。",
+        "population": "按活动版本、出资人、币种和财务时区筛选核销与冲回。使用同一截止点；跨期冲回在当前账期登记并保留原账期引用。判断投放是否值得时，与对照组增量贡献及平台成本一并查看。",
+        "exclusions": "排除待确认占用和重复回执。商家出资分开，零预算显示不适用。活动同期销售额包含自然成交，不能用预算利用率推断活动带来的增量。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "用同一活动的净核销成本衡量预算使用情况，并单列占用压力和最终业务结果。"
+        }
+      ]
+    },
+    {
+      "id": "check.coupon.stop-and-reconcile",
+      "version": 1,
+      "type": "CHECK",
+      "title": "停发时的在途占用与部分退款验收",
+      "summary": "以旧券继续办理、部分退款和到账重放验收资金与券状态。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "平台承担固定额优惠的券实例，覆盖定向领取、结算占用、停发和原路回补；商家共担和跨币种另议",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "准备一批 300 元模拟预算，令订单 A 占 30 元且支付结果未知，订单 B 先完成 30 元核销，B 中一行已分摊 12 元。渠道甲仍在传播，渠道乙先收到停发确认。",
+        "action": "提交指定渠道停发，尝试在已截止入口领新券和在旧订单补查支付。令 A 明确失败释放，B 部分退款成功两次上报，并重放停发回执。",
+        "assertions": "新领取按授权截止拒绝；A 只释放一次；B 按原分摊冲回 12 元且保持券已用；余可用 282 元、在途 0 元、净实耗 18 元。渠道甲未确认要单列。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "以旧券继续办理、部分退款和到账重放验收资金与券状态。"
+        }
+      ]
+    },
+    {
+      "id": "case.coupon.shopify-use-hold",
+      "version": 1,
+      "type": "CASE",
+      "title": "Shopify 折扣码使用次数占用的公开案例",
+      "summary": "从 Shopify 官方说明学习如何排查未完成结算占用折扣次数。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "平台承担固定额优惠的券实例，覆盖定向领取、结算占用、停发和原路回补；商家共担和跨币种另议",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "消费者反馈折扣码已使用，但客服找不到匹配订单。Shopify 的帮助中心专门解释了未完成结账与使用次数上限。",
+        "observation": "官方建议先检查折扣码是否已用于现有订单，并区分支付失败和仍未结束的结账。若支付失败没有正确回传，可能留下占用；换发折扣码会产生一段独立的使用历史。",
+        "limits": "适用于该产品公开的折扣码使用次数口径。平台券预算、占用超时及人工释放需结合自家出资与支付协议，不能由此推知 Shopify 内部数据结构。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "从 Shopify 官方说明学习如何排查未完成结算占用折扣次数。"
+        },
+        {
+          "id": "c2",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "Shopify 建议查已有订单；替换折扣码具有自己的使用历史。",
+          "evidence": [
+            {
+              "source": "src.shopify.discount-usage-faq",
+              "locator": "Why is a discount code marked as already used when the customer didn't complete an order?",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ux.coupon.issuance-control",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "优惠券投放批次与停发确认台",
+      "summary": "从批次、渠道及有效承诺定位问题，预演停发范围并追溯审批及回执。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "平台承担固定额优惠的券实例，覆盖定向领取、结算占用、停发和原路回补；商家共担和跨币种另议",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "值班运营在发现预算预警时定位被影响渠道，核对存量承诺，并准备一份停发申请交给审批人。",
+        "navigation": "营销中心／优惠券／投放控制。详情链接回活动版本、核销与回补账本、渠道回执。",
+        "layout": "从上到下显示活动和预算摘要、渠道状态列表、在途和已领说明、停发审批单。小屏按上述顺序展开并保持操作上下文。",
+        "elements": "活动版本、渠道、政策截止、渠道状态、已发、在途占用、净成本、已领政策、受理编号。按渠道、状态与更新时间筛选并查接收回执。",
+        "actions": "预演影响后提交审批，批准后才能执行停发。观察传播中和失败渠道，按原请求重试并刷新账务摘要。页面显示新用户与已领用户各自提示。",
+        "states": "默认查看生效批次；无停发权限时只能看授权汇总；部分传播失败显示渠道、更新时间及下次核查入口；账务未知标待核。",
+        "permissions": "值班运营可预演和提交；审批人确认渠道和旧券政策；预算所有者可看成本明细；客服只看授权实例的兑现资格。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "从批次、渠道及有效承诺定位问题，预演停发范围并追溯审批及回执。"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.cap.coupon.lifecycle.contains.cap.coupon.claim-eligibility",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.coupon.lifecycle@1",
+      "target": "cap.coupon.claim-eligibility@1",
+      "reason": "该子能力负责用有效批次、渠道和用户资格决定领券，返回可追踪的通过、拒绝或待确认结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.coupon.lifecycle.contains.cap.coupon.combine-resolution",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.coupon.lifecycle@1",
+      "target": "cap.coupon.combine-resolution@1",
+      "reason": "该子能力负责识别彼此可叠加的优惠，比较合格组合，并可解释落选券及支付金额变化。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.coupon.lifecycle.contains.cap.coupon.funding-halt",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.coupon.lifecycle@1",
+      "target": "cap.coupon.funding-halt@1",
+      "reason": "该子能力负责用资金上限限制新增承诺，分开管理停发、在途确认、核销和已领券使用政策。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.coupon.configuration.contains.cap.coupon.redemption-reversal",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.coupon.configuration@1",
+      "target": "cap.coupon.redemption-reversal@1",
+      "reason": "该子能力负责根据原核销、退款事实和退券政策生成独立撤销回执，解释资金与券实例各自结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.coupon.funding-halt.has-scenario.scn.coupon.stop-issuance",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.coupon.funding-halt@1",
+      "target": "scn.coupon.stop-issuance@1",
+      "reason": "渠道异常停发后，运营必须继续核对旧订单与已领承诺。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.cap.coupon.redemption-reversal.has-scenario.scn.coupon.pending-payment",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.coupon.redemption-reversal@1",
+      "target": "scn.coupon.pending-payment@1",
+      "reason": "回补能力先区分仅有预占和已发生核销的订单。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.coupon.stop-issuance.realized-by.fn.coupon.close-issuance-channel",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.coupon.stop-issuance@1",
+      "target": "fn.coupon.close-issuance-channel@1",
+      "reason": "把渠道范围、截止时刻与审批写成可跟踪停发请求。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.coupon.pending-payment.realized-by.fn.coupon.restore",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.coupon.pending-payment@1",
+      "target": "fn.coupon.restore@1",
+      "reason": "只有明确失败才按原订单释放优惠占用并核对结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.coupon.claim-window.governs.cap.coupon.claim-eligibility",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.coupon.claim-window@1",
+      "target": "cap.coupon.claim-eligibility@1",
+      "reason": "用窗口、渠道和次数分别解释领券拒绝原因。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.coupon.line-allocation.governs.cap.coupon.combine-resolution",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.coupon.line-allocation@1",
+      "target": "cap.coupon.combine-resolution@1",
+      "reason": "把讨论的叠加规则具体到订单行、金额和尾差。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.coupon.line-allocation.governs.fn.coupon.restore",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.coupon.line-allocation@1",
+      "target": "fn.coupon.restore@1",
+      "reason": "部分退款时沿用原成交行优惠分摊判断冲回金额。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.coupon.issuance-control.related-to.fn.coupon.close-issuance-channel",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.coupon.issuance-control@1",
+      "target": "fn.coupon.close-issuance-channel@1",
+      "reason": "页面按受理、传播和复核状态展示停发操作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.coupon.issuance-control.related-to.model.coupon.funding-receipt",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.coupon.issuance-control@1",
+      "target": "model.coupon.funding-receipt@1",
+      "reason": "批次页用资金回执解释在途占用与净实耗。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.metric.coupon.cost-utilization.related-to.model.coupon.funding-receipt",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "metric.coupon.cost-utilization@1",
+      "target": "model.coupon.funding-receipt@1",
+      "reason": "指标从核销和冲回回执取净额，并把预占移出实耗。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.coupon.stop-and-reconcile.related-to.scn.coupon.stop-issuance",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.coupon.stop-and-reconcile@1",
+      "target": "scn.coupon.stop-issuance@1",
+      "reason": "用并行渠道和旧订单验证停发的真实边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.coupon.stop-and-reconcile.related-to.rule.coupon.line-allocation",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.coupon.stop-and-reconcile@1",
+      "target": "rule.coupon.line-allocation@1",
+      "reason": "部分退款检查只冲回本次对应的行级出资。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.case.coupon.shopify-use-hold.related-to.scn.coupon.pending-payment",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "case.coupon.shopify-use-hold@1",
+      "target": "scn.coupon.pending-payment@1",
+      "reason": "以公开产品说明辅助定位未结束结账持有用券额度的排查路径。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.coupon.lifecycle.related-to.model.coupon.funding-receipt",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.coupon.lifecycle@1",
+      "target": "model.coupon.funding-receipt@1",
+      "reason": "读者可从核销及逆向节点走到账务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.coupon.claim-eligibility.has-scenario.scn.coupon.configure",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.coupon.claim-eligibility@1",
+      "target": "scn.coupon.configure@1",
+      "reason": "预演发布条件时核对领券人群、截止点与领取上限。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": false
+    },
+    {
+      "id": "rel.cap.coupon.combine-resolution.has-scenario.scn.coupon.stack",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.coupon.combine-resolution@1",
+      "target": "scn.coupon.stack@1",
+      "reason": "结算叠券场景复用互斥、候选组合及结果解释规则。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": false
+    }
+  ]
+}

@@ -1,9 +1,15 @@
 package bizatlas;
 
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.http.CacheControl;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.*;
 
 import static bizatlas.AtlasRead.*;
@@ -69,6 +75,24 @@ class KnowledgeApi {
     @GetMapping("/knowledge/{id}/versions/{version}")
     Object knowledgeVersion(Authentication user, HttpServletRequest request, @PathVariable String id, @PathVariable String version) {
         return read.open(user.getName(), request, view -> projection.detail(view, view.card(cardId(id), version(version))));
+    }
+
+    /** 原创图沿用精确卡片与发行的读取门禁，避免独立静态地址绕开可读范围或撤回。 */
+    @GetMapping("/knowledge/{id}/versions/{version}/illustration")
+    ResponseEntity<byte[]> illustration(Authentication user, HttpServletRequest request, @PathVariable String id, @PathVariable String version) {
+        return read.open(user.getName(), request, view -> {
+            var card = view.card(cardId(id), version(version));
+            String asset = view.reading(card).path("example").path("illustration").path("assetId").asText();
+            if (!asset.matches("[a-z][a-z0-9-]{1,60}-v[1-9][0-9]{0,3}")) throw ApiError.missing();
+            var image = new ClassPathResource("seed/illustrations/" + asset + ".png");
+            if (!image.exists()) throw ApiError.missing();
+            try {
+                return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                        .contentType(MediaType.IMAGE_PNG).body(image.getContentAsByteArray());
+            } catch (IOException failure) {
+                throw new UncheckedIOException(failure);
+            }
+        });
     }
 
     @GetMapping("/knowledge/{id}/versions")

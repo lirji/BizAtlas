@@ -860,6 +860,51 @@
           "evidence": "职责与业务边界"
         }
       }
+    },
+    "23": {
+      "apiMatches": 444,
+      "previews": 49,
+      "prototypesInRuntime": 24,
+      "explainedInRuntime": 8,
+      "bodyRevisions": 0,
+      "tasks": {
+        "model.coupon.funding-receipt@1": {
+          "type": "DOMAIN_MODEL",
+          "topic": "marketing",
+          "kind": "reading",
+          "evidence": "实际浏览器桌面及窄屏：R23-model.coupon.funding-receipt-1440.png"
+        },
+        "ux.coupon.issuance-control@1": {
+          "type": "UX_PATTERN",
+          "topic": "marketing",
+          "kind": "prototype",
+          "evidence": "实际浏览器桌面及窄屏：R23-ux.coupon.issuance-control-1440.png"
+        },
+        "case.coupon.shopify-use-hold@1": {
+          "type": "CASE",
+          "topic": "marketing",
+          "kind": "ordinary",
+          "evidence": "实际浏览器桌面及窄屏：R23-case.coupon.shopify-use-hold-1440.png"
+        },
+        "cap.ecommerce.settlement@1": {
+          "type": "CAPABILITY",
+          "topic": "ecommerce",
+          "kind": "ordinary",
+          "evidence": "实际浏览器桌面及窄屏：R23-cap.ecommerce.settlement-1440.png"
+        },
+        "flow.membership.tier-recalculation@1": {
+          "type": "FLOW",
+          "topic": "membership",
+          "kind": "ordinary",
+          "evidence": "实际浏览器桌面及窄屏：R23-flow.membership.tier-recalculation-1440.png"
+        },
+        "cap.ads.delivery@1": {
+          "type": "CAPABILITY",
+          "topic": "discovery",
+          "kind": "ordinary",
+          "evidence": "实际浏览器桌面及窄屏：R23-cap.ads.delivery-1440.png"
+        }
+      }
     }
   }
 }

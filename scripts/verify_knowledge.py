@@ -280,9 +280,21 @@ def verify_design(plan, cards):
         for exact, article in read(DATA / reading_path).items():
             require(exact in cards, f"{exact}: editorial article has no active card in release {plan['sequence']}")
             check.validate(article)
+            if illustration := article["example"].get("illustration"):
+                image = DATA / "illustrations" / (illustration["assetId"] + ".png")
+                require(image.is_file() and image.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"),
+                        f"{exact}: original illustration must reference a bundled PNG")
+                annotations = illustration["annotations"]
+                require(len({note["label"] for note in annotations}) == len(annotations),
+                        f"{exact}: illustration annotation labels must be distinct")
             funnel = article["example"].get("funnel", [])
             require(all(a["value"] >= b["value"] for a, b in zip(funnel, funnel[1:])),
                     f"{exact}: illustrative funnel has increasing counts")
+            if comparison := article["example"].get("comparison"):
+                rows = comparison["rows"]
+                require(len({row["label"] for row in rows}) == len(rows)
+                        and all(len(row["values"]) == len(comparison["columns"]) for row in rows),
+                        f"{exact}: illustrative comparison must use distinct stages and aligned columns")
     menus = read(DATA / plan["design"]["menus"])
     designs = read(DATA / plan["design"]["structured"])
     schema = read(ROOT / "docs/technical-design/ux-structured.draft.schema.json")

@@ -71,6 +71,8 @@ def render():
     accepted = set(retained) - authored
     reviewed = authored | accepted
     versions = {c["id"]: exact for exact, c in previous.items()}
+    legacy = {exact for exact, card in cards.items() if card["id"] in versions}
+    pending = cards.keys() - reviewed
     execution = read(EXECUTION) if EXECUTION.exists() else {}
     current_evidence = execution.get("releases", {}).get(str(plan["sequence"]), {})
     browser_tasks = current_evidence.get("tasks", {})
@@ -81,6 +83,8 @@ def render():
         f"已对 {len(cards)} 个精确卡片、{len(modules)} 个模块和 {len(manifests)} 个研究包版本逐项做结构与关联扫描。"
         f"其中 {len(authored)} 项已深化，{len(accepted)} 项复核后保留原稿，{len(cards) - len(reviewed)} 项待复核。"
         "十二种类型支持差异化正文。",
+        f"基线存量中 {len(legacy & pending)} 项待编辑复核。基线后新增 {len(cards) - len(legacy)} 项，其中 "
+        f"{len(pending - legacy)} 项仍待逐项编辑复核。",
         "",
         "扫描采用可复算信号。正文少于 90 字只用于发现薄弱候选。案例信号来自直接可读的案例关系或该卡自身，内文是否有例子由编辑确认。"
         "无 E1 表示当前未申报公开来源观察。语义正确性、深度、是否缺例和术语是否易懂逐项由人工走查。"
@@ -116,7 +120,7 @@ def render():
             f"| UX 结构化预览／全部 UX／本轮步进原型 | {current_evidence['previews']}／{len(previews)}／{len(prototypes)} |",
             f"| 有逐步讲解的流程／本轮增加讲解 | {len(flow_notes)}／{len(flow_notes) - execution['baseline']['explainedFlows']} |",
             f"| 本批实际同步结构化原型／流程讲解 | {current_evidence['prototypesInRuntime']}／{current_evidence['explainedInRuntime']} |",
-            f"| 精确详情浏览器加载与投影比对 | {current_evidence['browserMatches']}／{len(cards)} |",
+            f"| 浏览器逐项比对／卡片总数 | {current_evidence.get('browserMatches', '—')}／{len(cards)} |",
             f"| 浏览器任务抽查整改项／同期普通页抽检 | {complete_tasks}／{len(browser_tasks) - complete_tasks} |",
             f"| 尚待编辑复核 | {len(cards) - len(reviewed)} |",
             "",
@@ -164,9 +168,10 @@ def render():
     for topic, module in modules:
         refs = set(module["refs"])
         kinds = {cards[key]["type"] for key in refs}
-        missing = [label for kind, label in (("FLOW", "流程"), ("UX_PATTERN", "页面"), ("CHECK", "验收"))
+        missing = [label for kind, label in (("FUNCTION", "功能"), ("FLOW", "流程"), ("UX_PATTERN", "页面"),
+                    ("RULE", "规则"), ("METRIC", "指标"), ("CHECK", "验收"))
                    if kind not in kinds]
-        flags = ("补或复用" + "、".join(missing) + "入口") if missing else "走查异常与运营任务"
+        flags = ("按任务核对" + "、".join(missing) + "入口") if missing else "走查异常与运营任务"
         rows.append(f"| {topic} | {table_text(module['title'])} · `{module['key']}` | "
                     f"{len(refs)}／{len(refs & authored)} | {flags} |")
     rows.extend(["", "## 研究包复用与精确闭包", "",

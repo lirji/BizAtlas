@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-23",
+  "id": "pkg.module.coupon-system",
+  "version": 2,
+  "kind": "MODULE",
+  "title": "优惠券投放与兑现研究包",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "平台承担固定额优惠的券实例，覆盖定向领取、结算占用、停发和原路回补；商家共担和跨币种另议",
+  "members": [
+    {
+      "ref": "cap.coupon.claim-eligibility@1",
+      "role": "REQUIRED",
+      "reason": "用于核对领取资格与投放限制"
+    },
+    {
+      "ref": "cap.coupon.combine-resolution@1",
+      "role": "REQUIRED",
+      "reason": "用于核对叠加冲突判定与解释"
+    },
+    {
+      "ref": "cap.coupon.funding-halt@1",
+      "role": "REQUIRED",
+      "reason": "用于核对券预算占用与停发"
+    },
+    {
+      "ref": "cap.coupon.redemption-reversal@1",
+      "role": "REQUIRED",
+      "reason": "用于核对券核销撤销与资格恢复"
+    },
+    {
+      "ref": "rule.coupon.claim-window@1",
+      "role": "REQUIRED",
+      "reason": "用于核对领券窗口、活动范围与次数校验"
+    },
+    {
+      "ref": "rule.coupon.line-allocation@1",
+      "role": "REQUIRED",
+      "reason": "用于核对叠券计算与行级分摊"
+    },
+    {
+      "ref": "scn.coupon.stop-issuance@1",
+      "role": "REQUIRED",
+      "reason": "用于核对停投后继续办理已承诺用券"
+    },
+    {
+      "ref": "scn.coupon.pending-payment@1",
+      "role": "REQUIRED",
+      "reason": "用于核对支付未决时核对优惠占用"
+    },
+    {
+      "ref": "fn.coupon.close-issuance-channel@1",
+      "role": "REQUIRED",
+      "reason": "用于核对提交渠道停发并核对传播"
+    },
+    {
+      "ref": "model.coupon.funding-receipt@1",
+      "role": "REQUIRED",
+      "reason": "用于核对券预算回执与余额核对"
+    },
+    {
+      "ref": "metric.coupon.cost-utilization@1",
+      "role": "REQUIRED",
+      "reason": "用于核对券净成本与预算利用率"
+    },
+    {
+      "ref": "check.coupon.stop-and-reconcile@1",
+      "role": "REQUIRED",
+      "reason": "用于核对停发时的在途占用与部分退款验收"
+    },
+    {
+      "ref": "case.coupon.shopify-use-hold@1",
+      "role": "REQUIRED",
+      "reason": "用于核对Shopify 折扣码使用次数占用的公开案例"
+    },
+    {
+      "ref": "ux.coupon.issuance-control@1",
+      "role": "REQUIRED",
+      "reason": "用于核对优惠券投放批次与停发确认台"
+    },
+    {
+      "ref": "flow.coupon.lifecycle@1",
+      "role": "REQUIRED",
+      "reason": "查看从领取到回补的原券流程"
+    },
+    {
+      "ref": "fn.coupon.restore@1",
+      "role": "REQUIRED",
+      "reason": "查看核销撤销与释放动作"
+    },
+    {
+      "ref": "ux.coupon.campaign-editor@1",
+      "role": "REQUIRED",
+      "reason": "对照发布前配置"
+    },
+    {
+      "ref": "ux.coupon.redemption-ledger@1",
+      "role": "REQUIRED",
+      "reason": "查询核销与回补结果"
+    }
+  ],
+  "relations": [
+    "rel.cap.coupon.funding-halt.has-scenario.scn.coupon.stop-issuance@1",
+    "rel.cap.coupon.redemption-reversal.has-scenario.scn.coupon.pending-payment@1",
+    "rel.scn.coupon.stop-issuance.realized-by.fn.coupon.close-issuance-channel@1",
+    "rel.scn.coupon.pending-payment.realized-by.fn.coupon.restore@1",
+    "rel.rule.coupon.claim-window.governs.cap.coupon.claim-eligibility@1",
+    "rel.rule.coupon.line-allocation.governs.cap.coupon.combine-resolution@1",
+    "rel.rule.coupon.line-allocation.governs.fn.coupon.restore@1",
+    "rel.ux.coupon.issuance-control.related-to.fn.coupon.close-issuance-channel@1",
+    "rel.ux.coupon.issuance-control.related-to.model.coupon.funding-receipt@1",
+    "rel.metric.coupon.cost-utilization.related-to.model.coupon.funding-receipt@1",
+    "rel.check.coupon.stop-and-reconcile.related-to.scn.coupon.stop-issuance@1",
+    "rel.check.coupon.stop-and-reconcile.related-to.rule.coupon.line-allocation@1",
+    "rel.case.coupon.shopify-use-hold.related-to.scn.coupon.pending-payment@1",
+    "rel.flow.coupon.lifecycle.related-to.model.coupon.funding-receipt@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "渠道停发与部分退款有构拟走查；旧券兑现、合作渠道传播时限同各方核验",
+    "组合优惠的出资顺序、多币种和跨期财务分录按实际业务核验",
+    "短信授权与防滥用需要真实渠道联调"
+  ],
+  "reviewTrigger": "业务边界、关键规则、页面或来源变化时复核"
+}

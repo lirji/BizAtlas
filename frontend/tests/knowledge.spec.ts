@@ -655,3 +655,24 @@ test("授权研究包下载与优惠券详情使用同一流程讲解", async ({
   const text = readFileSync((await (await markdown).path())!, "utf8");
   expect(text).toContain(coupon.detail.flowView.steps[0].guide.why);
 });
+
+test("优惠券预算演示可切换、对照和打开授权原图", async ({ page }) => {
+  const path = "/knowledge/model.coupon.funding-receipt/1";
+  await authenticate(page, path + "?release=23");
+  const comparison = page.locator(".reader-comparison");
+  const stages = comparison.getByRole("radiogroup", { name: "券预算如何变化" });
+  await expect(comparison.getByText("300 元", { exact: true })).toBeVisible();
+  await stages.getByText("B 部分退款", { exact: true }).click();
+  await expect(comparison.getByText("282 元", { exact: true })).toBeVisible();
+  await expect(comparison.getByText("18 元", { exact: true })).toBeVisible();
+  await comparison.getByText("对照全部阶段").click();
+  await expect(comparison.getByRole("row", { name: "A 支付失败 270 0 30" })).toBeVisible();
+  const image = page.locator(".reader-illustration img");
+  await image.scrollIntoViewIfNeeded();
+  await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBeGreaterThan(0);
+  const popup = page.waitForEvent("popup");
+  await page.getByRole("link", { name: "查看大图 · 券预算的占用、核销与冲回" }).click();
+  await expect(await popup).toHaveURL(/illustration\?workspace=.*release=23/);
+  await page.setViewportSize({ width: 390, height: 900 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});

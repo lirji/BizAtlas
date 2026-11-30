@@ -344,7 +344,7 @@ export function DetailPage() {
                   </div>
                   <Status value={detail.applicability} />
                 </div>
-                {detail.reading && !detail.designExample?.prototype && <ReadingGuide key={item.ref.id + "@" + item.ref.version + ":" + detail.release.sequence} reading={detail.reading} />}
+                {detail.reading && !detail.designExample?.prototype && <ReadingGuide key={item.ref.id + "@" + item.ref.version + ":" + detail.release.sequence} reading={detail.reading} detail={detail} />}
                 {detail.viewStatus === "INCOMPLETE" && (
                   <div className="gap-note" role="status">
                     当前仅显示可解析和获准读取的内容。
@@ -361,7 +361,7 @@ export function DetailPage() {
                 {ux && !detail.designExample && detail.representation !== "RAW" && (
                   <p className="preview-missing">此发行暂无结构化页面原型。下方保留可引用的页面规范和关联知识。</p>
                 )}
-                {detail.reading && detail.designExample?.prototype && <ReadingGuide key={item.ref.id + "@" + item.ref.version + ":" + detail.release.sequence} reading={detail.reading} />}
+                {detail.reading && detail.designExample?.prototype && <ReadingGuide key={item.ref.id + "@" + item.ref.version + ":" + detail.release.sequence} reading={detail.reading} detail={detail} />}
                 <section id="content" className="article-section">
                   <h2>{readingTitle(item.type)}</h2>
                   <TypeReading key={item.ref.id + "@" + item.ref.version} detail={detail} renderSection={(section) => (

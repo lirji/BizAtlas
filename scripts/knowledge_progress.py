@@ -23,6 +23,8 @@ def render():
     reading = read(DATA / design["reading"]) if design.get("reading") else {}
     teaching = read(DATA / design["teaching"]) if design.get("teaching") else {}
     retained = len(set(teaching.get("retained", {})) - reading.keys())
+    examples = [item["example"] for item in reading.values()]
+    illustrations = {example["illustration"]["assetId"] for example in examples if "illustration" in example}
     pack_versions = plans[-1]["packages"]
     pack_ids = {read(DATA / "packages" / name)["id"] for name in pack_versions}
     catalog = read(DATA / plans[-1]["catalog"])
@@ -38,23 +40,32 @@ def render():
     }
     module_count = sum(map(len, modules_by_topic.values()))
     known_count = sum(bool(m["refs"]) for modules in modules_by_topic.values() for m in modules)
+    domain_count = len({code for topic in catalog["topics"].values() for code in topic["domains"]})
+    reviewed_modules = read(DATA / "product-design/map-presentations.json")["modules"]
+    depth = Counter(review["depth"] for review in reviewed_modules.values()
+                    if review["since"] <= plans[-1]["sequence"] and set(review["anchors"]) <= cards.keys())
     result = [
         START,
         "",
         f"当前累计 **{len(cards)} 张候选卡片**，覆盖 {len(per_topic)} 个有内容的专题。共有 {len(edges)} 条关系、"
         f"{len(sources)} 项公开来源和 {len(pack_ids)} 个研究包（{len(pack_versions)} 个版本）。"
-        f"长期规模参考为 {sum(TARGETS.values()):,} 个独立知识单元。",
+        f"八专题基础规模参考为 {sum(TARGETS.values()):,} 个独立知识单元。",
         f"申报 E1 的陈述 {claimed_e1} 条。含 E2 陈述的卡片 {claimed_e2} 张。菜单模板 {len(menus)} 份，"
         f"可登记的结构化样例 {len(structured)} 份。{module_count} 个模块中，"
         f"{known_count} 个有精确卡片引用，{module_count - known_count} 个待建设。当前发行收录 {len(reading)} 项阅读解读，"
         f"{retained} 项复核后保留原稿。"
         "业务覆盖率另用固定参考清单核算。",
+        f"业务领域 {domain_count} 个，能力卡片 {per_kind['CAPABILITY']} 张，菜单项 {sum(len(m['entries']) for m in menus)} 项。"
+        f"页面知识 {per_kind['UX_PATTERN']} 张，独立案例 {per_kind['CASE']} 张，"
+        f"已登记原创图 {len(illustrations)} 张、机制演示 {sum('comparison' in example for example in examples)} 个、"
+        f"带数据的漏斗 {sum('funnel' in example for example in examples)} 个。"
+        f"有深度验收登记的模块为 D1 {depth['D1']}、D2 {depth['D2']}、D3 {depth['D3']}。",
         "",
         "| 专题 | 最新发行新增 | 累计候选 | 长期参考 | 有精确卡片引用的模块 | 待建设模块 |",
         "| --- | ---: | ---: | ---: | ---: | ---: |",
     ]
-    for key, target in TARGETS.items():
-        topic = catalog["topics"][key]
+    for key, topic in catalog["topics"].items():
+        target = TARGETS.get(key, "—")
         modules = modules_by_topic[key]
         known = sum(bool(m["refs"]) for m in modules)
         result.append(f"| {topic['title']} | {per_topic[key] - initial[key]} | {per_topic[key]} | {target} | {known} | {len(modules) - known} |")
@@ -101,6 +112,22 @@ def render():
         pending = sum(placeholders(d["groups"]) for d in topic["domains"].values())
         prior = sum(placeholders(d["groups"]) for d in old_topics.get(key, {}).get("domains", {}).values())
         result.append(f"| {topic['title']} | {known or '—'} | {missing or '—'} | {prior} → {pending} |")
+    result.extend(["", "### 待建设能力明细", "",
+                   "候选引用模块可能仍有待建子节点。节点以当前发行和稳定键定位。", ""])
+
+    def planned_paths(nodes, prefix):
+        for node in nodes:
+            path = (*prefix, node["title"])
+            if node["status"] == "PLANNED":
+                yield f"- {' / '.join(path)} · `{node['key']}`"
+            yield from planned_paths(node["children"], path)
+
+    for topic in catalog["topics"].values():
+        paths = [line for domain in topic["domains"].values()
+                 for line in planned_paths(domain["groups"], (domain["title"],))]
+        if paths:
+            result.extend(["<details>", f"<summary>{topic['title']} · {len(paths)} 个待建设节点</summary>", "",
+                           *paths, "", "</details>", ""])
     first_release = {}
     for plan in plans:
         for folder in plan["batches"]:

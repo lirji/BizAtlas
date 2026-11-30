@@ -105,6 +105,10 @@ class Http:
             if not raw:
                 return None
             content_type = response.headers.get_content_type()
+            if content_type == "image/png":
+                assert content_type in definition["content"] and raw.startswith(b"\x89PNG\r\n\x1a\n")
+                assert "no-store" in response.headers["Cache-Control"]
+                return raw
             result = raw.decode("utf-8") if content_type == "text/markdown" else json.loads(raw)
             if content_type == "text/markdown" or ("/system-pack" in request.full_url and data.get("format") == "JSON" and status == 200):
                 assert response.headers["Content-Disposition"].startswith("attachment;")
@@ -209,6 +213,14 @@ def verify_http():
         verify_teaching_views(client)
     if latest >= 13:
         verify_commercial_guides(client)
+    if latest >= 23:
+        contract = "/knowledge/{id}/versions/{version}/illustration"
+        path = "/knowledge/model.coupon.funding-receipt/versions/1/illustration"
+        assert client.get(contract, path + "?release=23") == (
+            ROOT / "knowledge-data/illustrations/coupon-funding-v1.png").read_bytes()
+        client.get(contract, path + "?release=22", status=404)
+        Http().get(contract, path + "?release=23", status=401)
+        ranked.update({"券预算回执": "model.coupon.funding-receipt"})
     for query, prefix in ranked.items():
         result = client.get("/search", "/search?" + urllib.parse.urlencode({"q": query}))
         ids = [i["ref"]["id"] for i in result["items"][:4]]
@@ -226,7 +238,7 @@ def verify_http():
     token = client.get("/session/csrf")
     client.call("DELETE", "/session", headers={token["headerName"]: token["token"]}, status=204)
     client.get("/home", status=401)
-    assert len(client.operations) == (17 if latest >= 8 else 16)
+    assert len(client.operations) == 16 + int(latest >= 8) + int(latest >= 23)
     print(f"PASS HTTP: {len(client.operations)} OpenAPI operations, search ranking, cursor, CSRF and lifecycle")
 
 

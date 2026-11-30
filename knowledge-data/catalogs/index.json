@@ -1,5 +1,5 @@
 {
-  "version": "seed-22",
+  "version": "seed-23",
   "classification": {
     "terminal": [
       "terminal.ops",
@@ -1244,19 +1244,23 @@
                   "children": [
                     {
                       "level": "L3",
-                      "title": "券核销撤销",
-                      "status": "PLANNED",
+                      "title": "券核销撤销与资格恢复",
+                      "status": "CANDIDATE",
                       "children": [],
-                      "key": "planned-9d14767117ad"
+                      "key": "planned-9d14767117ad",
+                      "definition": "根据原核销、退款事实和退券政策生成独立撤销回执，解释资金与券实例各自结果。",
+                      "ref": "cap.coupon.redemption-reversal@1"
                     }
                   ]
                 },
                 {
                   "level": "L2",
-                  "title": "领取条件",
-                  "status": "PLANNED",
+                  "title": "领取资格与投放限制",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-019efabf40f9"
+                  "key": "planned-019efabf40f9",
+                  "definition": "用有效批次、渠道和用户资格决定领券，返回可追踪的通过、拒绝或待确认结果。",
+                  "ref": "cap.coupon.claim-eligibility@1"
                 },
                 {
                   "key": "planned-da51bf3d99d9",
@@ -1269,17 +1273,21 @@
                 },
                 {
                   "level": "L2",
-                  "title": "叠加冲突",
-                  "status": "PLANNED",
+                  "title": "叠加冲突判定与解释",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-cbbedaf7afb1"
+                  "key": "planned-cbbedaf7afb1",
+                  "definition": "识别彼此可叠加的优惠，比较合格组合，并可解释落选券及支付金额变化。",
+                  "ref": "cap.coupon.combine-resolution@1"
                 },
                 {
                   "level": "L2",
-                  "title": "预算与撤回",
-                  "status": "PLANNED",
+                  "title": "券预算占用与停发",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-5d4935c9bc4a"
+                  "key": "planned-5d4935c9bc4a",
+                  "definition": "用资金上限限制新增承诺，分开管理停发、在途确认、核销和已领券使用政策。",
+                  "ref": "cap.coupon.funding-halt@1"
                 }
               ]
             },
@@ -1541,7 +1549,21 @@
                 "scn.coupon.restore@1",
                 "scn.coupon.stack@1",
                 "ux.coupon.campaign-editor@1",
-                "ux.coupon.redemption-ledger@1"
+                "ux.coupon.redemption-ledger@1",
+                "cap.coupon.claim-eligibility@1",
+                "cap.coupon.combine-resolution@1",
+                "cap.coupon.funding-halt@1",
+                "cap.coupon.redemption-reversal@1",
+                "rule.coupon.claim-window@1",
+                "rule.coupon.line-allocation@1",
+                "scn.coupon.stop-issuance@1",
+                "scn.coupon.pending-payment@1",
+                "fn.coupon.close-issuance-channel@1",
+                "model.coupon.funding-receipt@1",
+                "metric.coupon.cost-utilization@1",
+                "check.coupon.stop-and-reconcile@1",
+                "case.coupon.shopify-use-hold@1",
+                "ux.coupon.issuance-control@1"
               ],
               "definition": "把优惠配置、领取、试算、核销、回补及预算约束组织为同一条可追踪业务线。",
               "objects": [
@@ -1555,9 +1577,11 @@
                 "撤回、到期与回补"
               ],
               "gaps": [
-                "已投放活动的批量撤回及叠券财务复核缺实测样例",
-                "领取频率、短信授权与防滥用按场景细化"
-              ]
+                "渠道停发与部分退款有构拟走查；旧券兑现、合作渠道传播时限同各方核验",
+                "组合优惠的出资顺序、多币种和跨期财务分录按实际业务核验",
+                "短信授权与防滥用需要真实渠道联调"
+              ],
+              "researchPack": "pkg.module.coupon-system@2"
             },
             {
               "key": "module.marketing.red-packet",

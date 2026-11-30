@@ -288,6 +288,21 @@ export interface KnowledgeReading {
     outcome: string;
     condition: string;
     funnel?: { label: string; value: number }[];
+    comparison?: {
+      title: string;
+      unit: string;
+      columns: string[];
+      rows: { label: string; values: number[]; explanation: string }[];
+    };
+    illustration?: {
+      assetId: string;
+      title: string;
+      alt: string;
+      provenance: "ORIGINAL";
+      reuse: "AUTHORIZED_RESEARCH";
+      scope: string;
+      annotations: { label: string; text: string }[];
+    };
   };
   gaps: string[];
   routes?: { title: string; description: string }[];
