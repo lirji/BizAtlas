@@ -1,5 +1,5 @@
 {
-  "version": "seed-12",
+  "version": "seed-13",
   "classification": {
     "terminal": [
       "terminal.ops",
@@ -4974,7 +4974,12 @@
               "title": "CPS 销售分佣",
               "domain": "domain.billing",
               "refs": [
-                "cap.commercialization.cps@1"
+                "cap.commercialization.cps@1",
+                "cap.commercialization.commission@1",
+                "flow.commercial.billing-settlement@1",
+                "fn.commercial.approve-credit-adjustment@1",
+                "check.commercial.late-refund@1",
+                "model.commercial.usage-settlement@1"
               ],
               "definition": "从订单和归因证据确定有效佣金基数，支持挂起、确认和冲减。",
               "objects": [

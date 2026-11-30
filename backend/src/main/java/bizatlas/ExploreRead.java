@@ -151,7 +151,7 @@ class ExploreRead {
         for (var flow : flows) {
             var ref = (Ref) flow.get("ref");
             String exact = ref.id() + "@" + ref.version();
-            var spec = flowPresentation(view, exact);
+            var spec = flowPresentation(view, exact, false);
             if (spec != null) presentations.put(exact, spec);
         }
         return row("view", key, "version", view.context == null ? 1 : view.context.sequence(),
@@ -161,18 +161,19 @@ class ExploreRead {
     }
 
     /** 展示索引只能提供同一发行中可读的引用，具体关系继续由知识详情按权限解析。 */
-    JsonNode flowPresentation(View view, String exact) {
+    JsonNode flowPresentation(View view, String exact, boolean includeGuides) {
         var teaching = view.design().path("teaching");
         var source = teaching.path("presentations").path(exact);
         if (!source.isObject()) source = flowViews.path(exact);
         if (!source.isObject()) return null;
         var result = source.deepCopy();
-        var notes = teaching.path("flows").path(exact);
+        var notes = includeGuides ? teaching.path("flows").path(exact) : null;
         int index = 0;
         for (var step : result.path("steps")) {
             var stepObject = (ObjectNode) step;
-            var note = notes.path(index++);
-            if (note.isObject() && step.path("label").asText().equals(note.path("step").asText())) {
+            var note = notes == null ? null : notes.path(index);
+            index++;
+            if (note != null && note.isObject() && step.path("label").asText().equals(note.path("step").asText())) {
                 var links = visibleReadingLinks(view, note.path("links"));
                 if (links != null) {
                     var visible = (ObjectNode) note.deepCopy();

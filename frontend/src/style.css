@@ -2255,8 +2255,14 @@ body { background: var(--canvas); }
     grid-template-columns: minmax(210px, 35%) minmax(0, 1fr);
     gap: 16px;
   }
+  .flow-graph-panel.has-guide:not(.is-swimlane):not(.is-horizontal) .flow-sequence {
+    position: sticky;
+    top: 78px;
+    max-height: calc(100dvh - 96px);
+    overflow-y: auto;
+  }
 }
-.flow-step-detail:has(.step-guide) { background: white; padding: clamp(12px, 2vw, 20px); }
+.flow-step-detail:has(.step-guide) { background: white; padding: clamp(12px, 2vw, 20px); scroll-margin-top: 76px; }
 .flow-step-detail:has(.step-guide) h3 { font-size: clamp(17px, 2vw, 21px); }
 .flow-controls .ant-segmented-group { flex-wrap: wrap; }
 .learning-details { margin: 14px 0; }

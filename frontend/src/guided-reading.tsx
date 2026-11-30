@@ -46,6 +46,7 @@ const audienceOptions = [
 
 export function ModuleHandbook({ guides, release }: { guides: ModuleGuide[]; release?: number }) {
   const [params, setParams] = useSearchParams();
+  const location = useLocation();
   const guide = guides.find(({ key }) => key === params.get("guide")) ?? guides[0]!;
   return (
     <section className="module-handbook" aria-label="业务手册">
@@ -54,7 +55,7 @@ export function ModuleHandbook({ guides, release }: { guides: ModuleGuide[]; rel
           <button key={key} type="button" aria-pressed={key === guide.key} onClick={() => {
             const next = new URLSearchParams(params);
             next.set("guide", key);
-            setParams(next, { state: { preserveScroll: true } });
+            setParams(next, { replace: true, state: { ...location.state, preserveScroll: true } });
           }}>{title}</button>
         ))}
       </nav>}

@@ -207,6 +207,8 @@ def verify_http():
         verify_partner_reading(client, latest)
     if latest >= 12:
         verify_teaching_views(client)
+    if latest >= 13:
+        verify_commercial_guides(client)
     for query, prefix in ranked.items():
         result = client.get("/search", "/search?" + urllib.parse.urlencode({"q": query}))
         ids = [i["ref"]["id"] for i in result["items"][:4]]
@@ -237,6 +239,7 @@ def verify_exploration_views(client, latest):
     assert set(marketing["flowViews"]) <= flow_refs
     campaign_flow = marketing["flowViews"]["flow.marketing.campaign-lifecycle@1"]
     assert len(campaign_flow["steps"]) == 8 and campaign_flow["steps"][6]["lane"] == "权益中心"
+    assert all("guide" not in step for step in campaign_flow["steps"])
     old = client.get("/maps/{view}", "/maps/marketing?release=4")
     assert "flow.marketing.campaign-lifecycle@1" not in old["flowViews"]
     current = client.get("/maps/{view}", f"/maps/membership?release={latest}")
@@ -267,6 +270,22 @@ def verify_teaching_views(client):
     assert [guide["key"] for guide in current["guides"]] == ["coupon-handbook", "coupon-practice"]
     assert "guides" not in historical
     print("PASS guided reading: exact step notes, handbook chapters, links, RAW and release isolation")
+
+
+def verify_commercial_guides(client):
+    contract = "/knowledge/{id}/versions/{version}"
+    flow = "/knowledge/flow.commercial.billing-settlement/versions/1"
+    current = client.get(contract, flow + "?release=13")
+    historical = client.get(contract, flow + "?release=12")
+    steps = current["flowView"]["steps"]
+    assert len(steps) == 7 and all(step["guide"]["output"] for step in steps)
+    assert "5 元冲减" in steps[-1]["guide"]["example"] and "flowView" not in historical
+    route = "/maps/commercialization?module=module.commercialization.cps&release="
+    current = client.get("/maps/{view}", route + "13")["module"]
+    previous = client.get("/maps/{view}", route + "12")["module"]
+    assert len(current["knowledge"]) == 6 and len(previous["knowledge"]) == 1
+    assert current["guides"][0]["key"] == "cps-settlement" and "guides" not in previous
+    print("PASS commercial guides: flow inputs and outcomes, CPS exact member reuse and historical membership")
 
 
 def verify_reading(client, latest):

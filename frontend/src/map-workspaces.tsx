@@ -417,7 +417,7 @@ export function FlowExplorer({ data, params, change }: { data: MapResult; params
           </button>
         ))}
       </section>
-      {picked && <FlowDetail key={exact(picked.ref)} item={picked} release={data.release?.sequence} spec={data.flowViews?.[exact(picked.ref)]}
+      {picked && <FlowDetail key={exact(picked.ref)} item={picked} release={data.release?.sequence}
         selectedIndex={Number(params.get("step") || 0)} setStep={(index) => change({ step: String(index) }, true)}
         display={params.get("diagram")} setDisplay={(value) => change({ diagram: value === "sequence" ? null : value }, true)} />}
       {!picked && <Feedback message="此类别暂无流程知识" />}
@@ -425,13 +425,13 @@ export function FlowExplorer({ data, params, change }: { data: MapResult; params
   );
 }
 
-function FlowDetail({ item, release, spec, selectedIndex, setStep, display, setDisplay }: {
-  item: Summary; release?: number; spec?: FlowPresentation; selectedIndex: number; setStep: (index: number) => void;
+function FlowDetail({ item, release, selectedIndex, setStep, display, setDisplay }: {
+  item: Summary; release?: number; selectedIndex: number; setStep: (index: number) => void;
   display: string | null; setDisplay: (value: string) => void;
 }) {
   const state = useRead<Detail>(detailPath(item.ref, release));
   return <Load state={state}>{(detail) => (
-    <FlowArticle detail={detail} spec={spec} selectedIndex={selectedIndex}
+    <FlowArticle detail={detail} spec={detail.flowView} selectedIndex={selectedIndex}
       setStep={setStep} display={display} setDisplay={setDisplay} />
   )}</Load>;
 }
@@ -448,6 +448,7 @@ export function FlowArticle({ detail, spec, selectedIndex, setStep, display, set
   const item = detail.summary;
   const release = detail.release.sequence;
   const panel = useRef<HTMLElement>(null);
+  const rail = useRef<HTMLOListElement>(null);
   function selectFlowStep(index: number) {
     setStep(index);
     if (window.matchMedia("(max-width: 640px)").matches) panel.current?.scrollIntoView({ block: "nearest" });
@@ -476,8 +477,18 @@ export function FlowArticle({ detail, spec, selectedIndex, setStep, display, set
     { label: "原文", value: "source" },
   ];
   const view = options.some((option) => option.value === display) ? display! : "sequence";
+  useEffect(() => {
+    if (view !== "horizontal" || !rail.current) return;
+    const selection = rail.current.querySelector("button[aria-pressed=true]");
+    if (!selection) return;
+    const bounds = rail.current.getBoundingClientRect();
+    const selected = selection.getBoundingClientRect();
+    if (selected.right > bounds.right) rail.current.scrollLeft += selected.right - bounds.right + 4;
+    else if (selected.left < bounds.left) rail.current.scrollLeft += selected.left - bounds.left - 4;
+  }, [view, idx]);
   const relatedRefs = new Set(annotated?.steps[idx]?.related || []);
   const guide = annotated?.steps[idx]?.guide;
+  for (const link of guide?.links ?? []) relatedRefs.delete(link.ref);
   const related = detail.relations.map((edge) => exact(edge.source) === exact(item.ref)
     ? { ref: edge.target, title: edge.targetTitle }
     : { ref: edge.source, title: edge.sourceTitle }).filter((entry) => relatedRefs.has(exact(entry.ref)));
@@ -531,7 +542,7 @@ export function FlowArticle({ detail, spec, selectedIndex, setStep, display, set
                 </div>
               </div>
             ) : (
-              <ol className="flow-sequence" aria-label="业务流程步骤">
+              <ol ref={rail} className="flow-sequence" aria-label="业务流程步骤">
                 {steps.map((step, index) => (
                   <li key={index}>
                     <button aria-pressed={idx === index} onClick={() => selectFlowStep(index)}>
@@ -549,7 +560,7 @@ export function FlowArticle({ detail, spec, selectedIndex, setStep, display, set
               <h3>{active.label}</h3>
               {guide ? <StepGuide guide={guide} release={release} /> : <p>{active.text}</p>}
               {branchesFor(idx).map((branch) => <p className="flow-branch-text" key={branch}>{branch}</p>)}
-              {!guide && related.length > 0 && <ul>{related.map((entry) => <li key={exact(entry.ref)}>
+              {related.length > 0 && <ul>{related.map((entry) => <li key={exact(entry.ref)}>
                 <KnowledgeLink reference={entry.ref} release={release}>{entry.title}</KnowledgeLink></li>)}</ul>}
               {guide && <div className="step-guide-navigation">
                 <button className="button small" disabled={idx === 0} onClick={() => selectFlowStep(idx - 1)}>上一步</button>

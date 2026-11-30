@@ -69,7 +69,7 @@ class KnowledgeProjection {
         String exact = current.id() + "@" + current.version();
         // 解读正文随发行冻结，只投影已经通过读取权限检查的精确知识版本。
         var editorial = raw ? null : view.design().path("reading").get(exact);
-        var flow = !raw && related && "FLOW".equals(card.get("type")) ? explore.flowPresentation(view, exact) : null;
+        var flow = !raw && related && "FLOW".equals(card.get("type")) ? explore.flowPresentation(view, exact, true) : null;
         edges.forEach(e -> refs.add(current.equals(e.get("source")) ? (Ref) e.get("target") : (Ref) e.get("source")));
         return row("summary", view.summary(card), "projectionVersion", 1, "bodySchema", card.get("bodySchema"),
                 "viewStatus", body.partial() ? "INCOMPLETE" : "COMPLETE", "scope", card.get("scope"),

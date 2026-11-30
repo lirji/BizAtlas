@@ -465,6 +465,8 @@ test("营销运营可逐步说明活动审批、发放异常和成本复盘", as
   await expect(panel.getByRole("button", { name: "下一步" })).toBeDisabled();
   await page.getByText("横向流程", { exact: true }).click();
   await expect(page.locator(".flow-graph-panel.is-horizontal")).toBeVisible();
+  await expect.poll(() => page.getByRole("list", { name: "业务流程步骤" }).evaluate((rail) => rail.scrollLeft))
+    .toBeGreaterThan(0);
   await page.goto("/map/marketing?view=flow&release=11");
   await expect(panel.getByRole("heading", { name: "活动版本审批" })).toBeVisible();
   await expect(panel.getByText("模拟案例", { exact: true })).toHaveCount(0);
@@ -482,4 +484,27 @@ test("优惠券手册支持产品配置与研发验收的独立阅读路径", as
   await guide.getByText("建系统", { exact: true }).click();
   await expect(guide).toContainText("没有生成第二张可用券");
   await expect(guide.getByRole("link", { name: "按订单恢复优惠券可用状态" })).toHaveAttribute("href", /fn\.coupon\.restore\/1\?release=12$/);
+});
+
+test("抽奖运营可区分超时、发放失败与领取率分母", async ({ page }) => {
+  await authenticate(page, "/map/marketing?module=module.marketing.draw&release=13");
+  const guide = page.getByRole("region", { name: "业务手册" });
+  await expect(guide.getByRole("heading", { name: "抽奖活动配置与风险治理" })).toBeVisible();
+  await guide.getByText("学业务", { exact: true }).click();
+  await expect(guide).toContainText("客服先按原参与号查询");
+  await expect(guide).toContainText("30÷50＝60%");
+  await expect(guide.getByRole("link", { name: "抽奖权益发放异常队列" })).toHaveAttribute("href", /release=13$/);
+});
+
+test("CPS 退款走查可定位原结算与单笔跨期冲减", async ({ page }) => {
+  await authenticate(page, "/map/commercialization?module=module.commercialization.cps&release=13");
+  const guide = page.getByRole("region", { name: "业务手册" });
+  await guide.getByText("建系统", { exact: true }).click();
+  await expect(guide).toContainText("同一退款标识重放两次");
+  await expect(guide).toContainText("5 元佣金冲减");
+  await page.goto("/map/commercialization?view=flow&flow=flow.commercial.billing-settlement@1&release=13");
+  await page.getByRole("button", { name: /结算、分佣与跨期冲减.*合作方结算/ }).click();
+  const panel = page.getByRole("region", { name: "当前步骤详情" });
+  await expect(panel).toContainText("重复事件不能多冲减");
+  await expect(panel.getByRole("link", { name: "审核并确认跨期冲减明细" })).toHaveAttribute("href", /release=13$/);
 });

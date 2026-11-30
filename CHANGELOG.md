@@ -4,6 +4,7 @@
 
 | 版本 | 变更入口 |
 | --- | --- |
+| 第 09 步 · 探索发行 13 | [抽奖、CPS 与商业化阅读](KNOWLEDGE_PROGRESS.md#探索发行-13-的抽奖与商业化深化) · [业务任务验收](knowledge-data/quality-reading/业务任务走查.md) |
 | 第 09 步 · 探索发行 12 | [营销活动流程讲解和优惠券手册](KNOWLEDGE_PROGRESS.md#探索发行-12-的流程讲解与手册) · [业务任务验收](knowledge-data/quality-reading/业务任务走查.md) |
 | 第 09 步 · 探索发行 11 | [开放平台授权与回调设计走查](knowledge-data/quality-reading/开放平台授权与回调设计走查.md) · [存量质量台账](knowledge-data/quality-reading/存量质量台账.md) |
 | 第 09 步 · 探索发行 10 | [存量知识质量台账](knowledge-data/quality-reading/存量质量台账.md) · [新编写与阅读规范](docs/knowledge-standard/01-知识类型与编写.md#分层阅读与内容验收) |
