@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-14",
+  "batchId": "batch.detail-remediation-14",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "ux.account.identity-detail",
+      "version": 2,
+      "type": "UX_PATTERN",
+      "title": "账户联系方式变更页面",
+      "summary": "让本人核对和更换已绑定的登录邮箱，保留待确认状态及账户恢复入口。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "消费者账户的登录邮箱变更候选设计。手机号变更及通知地址按其独立策略处理，具体身份验证、通知和保留期限待核验。",
+      "owner": "会员专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "task": "帮助消费者在停用旧邮箱或更换长期使用的邮箱前安全更新登录方式。原绑定可用时执行自助变更，无法完成本人验证时转入账户恢复。",
+        "navigation": "消费者端 / 个人中心 / 账户安全 / 登录方式 / 更换绑定邮箱。保留返回账户安全及回查已有申请两个入口。",
+        "layout": "首屏展示已生效邮箱的脱敏值与验证入口。后续分为填写新邮箱、等待新地址确认和完成回执。安全活动按时间显示变更摘要。",
+        "elements": "当前邮箱只读脱敏，新邮箱按格式和绑定冲突校验，验证结果显示剩余有效性及下一步。保留可回查的变更回执和最近安全活动。",
+        "actions": "验证本人后提交新邮箱；新地址完成确认前允许按策略重发或撤销未完成申请。回执未知查询原申请，只有确认生效再刷新登录标识。",
+        "states": "等待新邮箱确认时仍使用旧绑定；过期按策略重发或关闭；地址冲突不返回其他账户信息。原方式不可用则走账户恢复。",
+        "permissions": "本人可读脱敏联系方式和回执。登录标识与通知地址各按独立权限和业务策略。记录操作类型、结果和回执，按要求排除原始令牌及不必要身份数据。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "将本人验证和新邮箱可达确认分开，收到生效回执后再展示新登录方式。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "OWASP 的身份系统邮箱验证指引建议在邮箱变更时重新认证、通知原地址并确认新地址。",
+          "evidence": [
+            {
+              "source": "src.owasp.email-validation",
+              "locator": "Email Change Workflows",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.ux.account.identity-detail.references.cap.account.identity",
+      "version": 2,
+      "type": "REFERENCES",
+      "source": "ux.account.identity-detail@2",
+      "target": "cap.account.identity@1",
+      "reason": "账户生命周期划定登录标识变更与恢复的职责。页面据此区分旧绑定、待确认地址和生效绑定。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.account.identity-detail.references.scn.account.change-email",
+      "version": 2,
+      "type": "REFERENCES",
+      "source": "ux.account.identity-detail@2",
+      "target": "scn.account.change-email@1",
+      "reason": "更换登录邮箱的场景把本人校验、地址确认和账户恢复连成完整路径，可据此检查页面入口与异常转向。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.account.identity-detail.references.fn.account.bind-contact",
+      "version": 2,
+      "type": "REFERENCES",
+      "source": "ux.account.identity-detail@2",
+      "target": "fn.account.bind-contact@1",
+      "reason": "绑定操作提供申请及确认结果。结果未知时页面沿用原回执，完成时才刷新登录身份。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    }
+  ]
+}

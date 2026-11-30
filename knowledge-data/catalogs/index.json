@@ -1,5 +1,5 @@
 {
-  "version": "seed-13",
+  "version": "seed-17",
   "classification": {
     "terminal": [
       "terminal.ops",
@@ -2861,7 +2861,7 @@
                   "title": "批量管理操作",
                   "definition": "批量动作按明确目标集处理并提供逐项结果。",
                   "status": "CANDIDATE",
-                  "ref": "cap.generic.bulk@2",
+                  "ref": "cap.generic.bulk@3",
                   "children": [],
                   "key": "cap.generic.bulk"
                 },
@@ -3273,7 +3273,7 @@
               "title": "批量操作",
               "domain": "domain.admin",
               "refs": [
-                "cap.generic.bulk@2",
+                "cap.generic.bulk@3",
                 "rule.generic.bulk-scope@2"
               ]
             },
@@ -3925,7 +3925,7 @@
               "title": "购物车",
               "domain": "domain.order",
               "refs": [
-                "scn.consumer.requote@1",
+                "scn.consumer.requote@2",
                 "ux.consumer.checkout@1"
               ]
             },
@@ -3935,8 +3935,8 @@
               "domain": "domain.order",
               "refs": [
                 "cap.consumer.checkout@1",
-                "fn.consumer.preview-requote@1",
-                "scn.consumer.requote@1",
+                "fn.consumer.preview-requote@2",
+                "scn.consumer.requote@2",
                 "ux.consumer.checkout@1"
               ]
             },
@@ -4402,7 +4402,7 @@
                 "cap.account.identity@1",
                 "fn.account.bind-contact@1",
                 "scn.account.change-email@1",
-                "ux.account.identity-detail@1"
+                "ux.account.identity-detail@2"
               ]
             },
             {

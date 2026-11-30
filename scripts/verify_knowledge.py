@@ -293,6 +293,18 @@ def verify_design(plan, cards):
         require(all(f["bindsTo"] in field_keys for f in sample["filters"])
                 and all(f["field"] in field_keys for f in sample.get("sort", [])), f"{sample_id}: invalid preview field")
         require(set(sample["references"]) <= cards.keys(), f"{sample_id}: unknown design reference")
+        if prototype := sample.get("prototype"):
+            actions = {action["key"] for action in sample["actions"]}
+            steps = prototype["steps"]
+            require(len({step["key"] for step in steps}) == len(steps), f"{sample_id}: duplicate prototype steps")
+            require(all(set(step["fields"]) <= field_keys and set(step["actions"]) <= actions for step in steps),
+                    f"{sample_id}: step points to a missing prototype field or action")
+            require(all(field.get("description") for field in sample["fields"]),
+                    f"{sample_id}: prototype fields need business definitions")
+            require(all(cards[action["functionRef"]]["type"] == "FUNCTION"
+                        for action in sample["actions"] if "functionRef" in action), f"{sample_id}: invalid action reference")
+            require(all(cards[metric["metricRef"]]["type"] == "METRIC" for metric in sample.get("metrics", [])),
+                    f"{sample_id}: invalid metric reference")
     seen_menus = set()
     for menu in menus:
         key = ref(menu)

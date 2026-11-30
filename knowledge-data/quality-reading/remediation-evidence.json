@@ -1,0 +1,635 @@
+{
+  "baseline": {
+    "release": 13,
+    "items": 430,
+    "reading": 44,
+    "previews": 28,
+    "explainedFlows": 3,
+    "shortOriginalBodies": 172,
+    "repeatedRelationReasons": 96
+  },
+  "releases": {
+    "14": {
+      "apiMatches": 430,
+      "previews": 32,
+      "prototypesInRuntime": 4,
+      "explainedInRuntime": 3,
+      "browserMatches": 4,
+      "bodyRevisions": 1,
+      "tasks": {
+        "ux.account.identity-detail@2": {
+          "type": "UX_PATTERN",
+          "topic": "membership",
+          "kind": "prototype",
+          "evidence": "验证本人、填写新邮箱、恢复及旧版回读"
+        },
+        "ux.consumer.checkout@1": {
+          "type": "UX_PATTERN",
+          "topic": "c-end",
+          "kind": "prototype",
+          "evidence": "回查原提交结果"
+        },
+        "ux.billing.renewal-list@1": {
+          "type": "UX_PATTERN",
+          "topic": "commercialization",
+          "kind": "prototype",
+          "evidence": "区分付款结果与权益状态"
+        },
+        "ux.search.synonym-review@1": {
+          "type": "UX_PATTERN",
+          "topic": "discovery",
+          "kind": "prototype",
+          "evidence": "对照基线与候选搜索意图"
+        }
+      }
+    },
+    "15": {
+      "apiMatches": 430,
+      "previews": 37,
+      "prototypesInRuntime": 10,
+      "explainedInRuntime": 4,
+      "browserMatches": 17,
+      "bodyRevisions": 1,
+      "tasks": {
+        "ux.account.identity-detail@2": {
+          "type": "UX_PATTERN",
+          "topic": "membership",
+          "kind": "prototype",
+          "evidence": "当前登录邮箱"
+        },
+        "ux.consumer.checkout@1": {
+          "type": "UX_PATTERN",
+          "topic": "c-end",
+          "kind": "prototype",
+          "evidence": "订单号"
+        },
+        "ux.billing.renewal-list@1": {
+          "type": "UX_PATTERN",
+          "topic": "commercialization",
+          "kind": "prototype",
+          "evidence": "结果待核对"
+        },
+        "ux.search.synonym-review@1": {
+          "type": "UX_PATTERN",
+          "topic": "discovery",
+          "kind": "prototype",
+          "evidence": "意图不符"
+        },
+        "ux.aftersale.case-detail@1": {
+          "type": "UX_PATTERN",
+          "topic": "ecommerce",
+          "kind": "prototype",
+          "evidence": "1 件已验收"
+        },
+        "ux.draw.console@1": {
+          "type": "UX_PATTERN",
+          "topic": "marketing",
+          "kind": "prototype",
+          "evidence": "发放待查"
+        },
+        "ux.generic.workbench@1": {
+          "type": "UX_PATTERN",
+          "topic": "b-end",
+          "kind": "prototype",
+          "evidence": "处理时限"
+        },
+        "ux.integration.access-requests@1": {
+          "type": "UX_PATTERN",
+          "topic": "open-platform",
+          "kind": "prototype",
+          "evidence": "批准的权限可能小于申请权限"
+        },
+        "ux.payment.difference-list@1": {
+          "type": "UX_PATTERN",
+          "topic": "ecommerce",
+          "kind": "prototype",
+          "evidence": "账单暂未到"
+        },
+        "ux.coupon.redemption-ledger@1": {
+          "type": "UX_PATTERN",
+          "topic": "marketing",
+          "kind": "prototype",
+          "evidence": "回补待查"
+        },
+        "flow.commerce.digital-rights-reconciliation@1": {
+          "type": "FLOW",
+          "topic": "ecommerce",
+          "kind": "flow",
+          "evidence": "了解权益是否已消耗"
+        },
+        "cap.integration.quota@1": {
+          "type": "CAPABILITY",
+          "topic": "open-platform",
+          "kind": "reading",
+          "evidence": "接入限制不能改写此前任务"
+        },
+        "scn.account.change-email@1": {
+          "type": "SCENARIO",
+          "topic": "membership",
+          "kind": "reading",
+          "evidence": "本人验证或新地址确认过期"
+        },
+        "fn.account.bind-contact@1": {
+          "type": "FUNCTION",
+          "topic": "membership",
+          "kind": "reading",
+          "evidence": "原变更单"
+        },
+        "rule.generic.bulk-scope@2": {
+          "type": "RULE",
+          "topic": "b-end",
+          "kind": "reading",
+          "evidence": "确认为未执行且可重试的对象"
+        },
+        "metric.search.zero-result-rate@1": {
+          "type": "METRIC",
+          "topic": "discovery",
+          "kind": "reading",
+          "evidence": "无结果率为 8%"
+        },
+        "model.inventory.stock-state@1": {
+          "type": "DOMAIN_MODEL",
+          "topic": "ecommerce",
+          "kind": "reading",
+          "evidence": "当前只能承诺 1 件"
+        }
+      }
+    },
+    "16": {
+      "apiMatches": 430,
+      "previews": 48,
+      "prototypesInRuntime": 21,
+      "explainedInRuntime": 6,
+      "browserMatches": 430,
+      "bodyRevisions": 1,
+      "tasks": {
+        "ux.account.identity-detail@2": {
+          "type": "UX_PATTERN",
+          "topic": "membership",
+          "kind": "prototype",
+          "evidence": "当前登录邮箱"
+        },
+        "ux.consumer.checkout@1": {
+          "type": "UX_PATTERN",
+          "topic": "c-end",
+          "kind": "prototype",
+          "evidence": "订单号"
+        },
+        "ux.billing.renewal-list@1": {
+          "type": "UX_PATTERN",
+          "topic": "commercialization",
+          "kind": "prototype",
+          "evidence": "结果待核对"
+        },
+        "ux.search.synonym-review@1": {
+          "type": "UX_PATTERN",
+          "topic": "discovery",
+          "kind": "prototype",
+          "evidence": "意图不符"
+        },
+        "ux.aftersale.case-detail@1": {
+          "type": "UX_PATTERN",
+          "topic": "ecommerce",
+          "kind": "prototype",
+          "evidence": "1 件已验收"
+        },
+        "ux.draw.console@1": {
+          "type": "UX_PATTERN",
+          "topic": "marketing",
+          "kind": "prototype",
+          "evidence": "发放待查"
+        },
+        "ux.generic.workbench@1": {
+          "type": "UX_PATTERN",
+          "topic": "b-end",
+          "kind": "prototype",
+          "evidence": "处理时限"
+        },
+        "ux.integration.access-requests@1": {
+          "type": "UX_PATTERN",
+          "topic": "open-platform",
+          "kind": "prototype",
+          "evidence": "批准的权限可能小于申请权限"
+        },
+        "ux.payment.difference-list@1": {
+          "type": "UX_PATTERN",
+          "topic": "ecommerce",
+          "kind": "prototype",
+          "evidence": "账单暂未到"
+        },
+        "ux.coupon.redemption-ledger@1": {
+          "type": "UX_PATTERN",
+          "topic": "marketing",
+          "kind": "prototype",
+          "evidence": "回补待查"
+        },
+        "flow.commerce.digital-rights-reconciliation@1": {
+          "type": "FLOW",
+          "topic": "ecommerce",
+          "kind": "flow",
+          "evidence": "了解权益是否已消耗"
+        },
+        "cap.integration.quota@1": {
+          "type": "CAPABILITY",
+          "topic": "open-platform",
+          "kind": "reading",
+          "evidence": "接入限制不能改写此前任务"
+        },
+        "scn.account.change-email@1": {
+          "type": "SCENARIO",
+          "topic": "membership",
+          "kind": "reading",
+          "evidence": "本人验证或新地址确认过期"
+        },
+        "fn.account.bind-contact@1": {
+          "type": "FUNCTION",
+          "topic": "membership",
+          "kind": "reading",
+          "evidence": "原变更单"
+        },
+        "rule.generic.bulk-scope@2": {
+          "type": "RULE",
+          "topic": "b-end",
+          "kind": "reading",
+          "evidence": "确认为未执行且可重试的对象"
+        },
+        "metric.search.zero-result-rate@1": {
+          "type": "METRIC",
+          "topic": "discovery",
+          "kind": "reading",
+          "evidence": "无结果率为 8%"
+        },
+        "model.inventory.stock-state@1": {
+          "type": "DOMAIN_MODEL",
+          "topic": "ecommerce",
+          "kind": "reading",
+          "evidence": "当前只能承诺 1 件"
+        },
+        "access.generic.scope@2": {
+          "type": "ACCESS_PATTERN",
+          "topic": "b-end",
+          "kind": "ordinary",
+          "evidence": "角色与操作权限"
+        },
+        "tech.ads.event-reconciliation@1": {
+          "type": "TECHNIQUE",
+          "topic": "discovery",
+          "kind": "ordinary",
+          "evidence": "技术方案与取舍"
+        },
+        "check.points.expiry-refund-race@1": {
+          "type": "CHECK",
+          "topic": "membership",
+          "kind": "ordinary",
+          "evidence": "验收检查清单"
+        },
+        "case.campaign.buy-x-get-y@1": {
+          "type": "CASE",
+          "topic": "marketing",
+          "kind": "ordinary",
+          "evidence": "案例背景与观察"
+        },
+        "ux.order.operations-detail@1": {
+          "type": "UX_PATTERN",
+          "topic": "ecommerce",
+          "kind": "prototype",
+          "evidence": "取消申请待核对"
+        },
+        "ux.generic.list@2": {
+          "type": "UX_PATTERN",
+          "topic": "b-end",
+          "kind": "prototype",
+          "evidence": "本页已选 1 项"
+        },
+        "ux.generic.detail@1": {
+          "type": "UX_PATTERN",
+          "topic": "b-end",
+          "kind": "prototype",
+          "evidence": "关联审核单"
+        },
+        "ux.generic.form@1": {
+          "type": "UX_PATTERN",
+          "topic": "b-end",
+          "kind": "prototype",
+          "evidence": "配送说明发生变更"
+        },
+        "ux.product.list@1": {
+          "type": "UX_PATTERN",
+          "topic": "b-end",
+          "kind": "prototype",
+          "evidence": "门店阻断"
+        },
+        "ux.product.channel-review@1": {
+          "type": "UX_PATTERN",
+          "topic": "ecommerce",
+          "kind": "prototype",
+          "evidence": "待补件"
+        },
+        "ux.shop.list@2": {
+          "type": "UX_PATTERN",
+          "topic": "ecommerce",
+          "kind": "prototype",
+          "evidence": "停止新增交易"
+        },
+        "ux.shop.review@2": {
+          "type": "UX_PATTERN",
+          "topic": "ecommerce",
+          "kind": "prototype",
+          "evidence": "拟要求补件"
+        },
+        "ux.shop.operations-detail@1": {
+          "type": "UX_PATTERN",
+          "topic": "ecommerce",
+          "kind": "prototype",
+          "evidence": "实体订单继续履约"
+        },
+        "ux.shop.home-editor@1": {
+          "type": "UX_PATTERN",
+          "topic": "ecommerce",
+          "kind": "prototype",
+          "evidence": "链接目标待修复"
+        },
+        "ux.draw.fulfil-queue@1": {
+          "type": "UX_PATTERN",
+          "topic": "marketing",
+          "kind": "prototype",
+          "evidence": "待回查原意图"
+        },
+        "flow.order.commitment@1": {
+          "type": "FLOW",
+          "topic": "ecommerce",
+          "kind": "flow",
+          "evidence": "区分付款成功、失败和结果未知"
+        },
+        "flow.ads.delivery-control@1": {
+          "type": "FLOW",
+          "topic": "discovery",
+          "kind": "flow",
+          "evidence": "区分审核通过、投放准入和实际展示"
+        },
+        "ux.benefit.consumer-receipt@1": {
+          "type": "UX_PATTERN",
+          "topic": "marketing",
+          "kind": "ordinary",
+          "evidence": "页面规范与继承"
+        }
+      }
+    },
+    "17": {
+      "apiMatches": 430,
+      "previews": 48,
+      "prototypesInRuntime": 21,
+      "explainedInRuntime": 6,
+      "browserMatches": 430,
+      "bodyRevisions": 7,
+      "tasks": {
+        "ux.account.identity-detail@2": {
+          "type": "UX_PATTERN",
+          "topic": "membership",
+          "kind": "prototype",
+          "evidence": "当前登录邮箱"
+        },
+        "ux.consumer.checkout@1": {
+          "type": "UX_PATTERN",
+          "topic": "c-end",
+          "kind": "prototype",
+          "evidence": "订单号"
+        },
+        "ux.billing.renewal-list@1": {
+          "type": "UX_PATTERN",
+          "topic": "commercialization",
+          "kind": "prototype",
+          "evidence": "结果待核对"
+        },
+        "ux.search.synonym-review@1": {
+          "type": "UX_PATTERN",
+          "topic": "discovery",
+          "kind": "prototype",
+          "evidence": "意图不符"
+        },
+        "ux.aftersale.case-detail@1": {
+          "type": "UX_PATTERN",
+          "topic": "ecommerce",
+          "kind": "prototype",
+          "evidence": "1 件已验收"
+        },
+        "ux.draw.console@1": {
+          "type": "UX_PATTERN",
+          "topic": "marketing",
+          "kind": "prototype",
+          "evidence": "发放待查"
+        },
+        "ux.generic.workbench@1": {
+          "type": "UX_PATTERN",
+          "topic": "b-end",
+          "kind": "prototype",
+          "evidence": "处理时限"
+        },
+        "ux.integration.access-requests@1": {
+          "type": "UX_PATTERN",
+          "topic": "open-platform",
+          "kind": "prototype",
+          "evidence": "批准的权限可能小于申请权限"
+        },
+        "ux.payment.difference-list@1": {
+          "type": "UX_PATTERN",
+          "topic": "ecommerce",
+          "kind": "prototype",
+          "evidence": "账单暂未到"
+        },
+        "ux.coupon.redemption-ledger@1": {
+          "type": "UX_PATTERN",
+          "topic": "marketing",
+          "kind": "prototype",
+          "evidence": "回补待查"
+        },
+        "flow.commerce.digital-rights-reconciliation@1": {
+          "type": "FLOW",
+          "topic": "ecommerce",
+          "kind": "flow",
+          "evidence": "了解权益是否已消耗"
+        },
+        "cap.integration.quota@1": {
+          "type": "CAPABILITY",
+          "topic": "open-platform",
+          "kind": "reading",
+          "evidence": "接入限制不能改写此前任务"
+        },
+        "scn.account.change-email@1": {
+          "type": "SCENARIO",
+          "topic": "membership",
+          "kind": "reading",
+          "evidence": "本人验证或新地址确认过期"
+        },
+        "fn.account.bind-contact@1": {
+          "type": "FUNCTION",
+          "topic": "membership",
+          "kind": "reading",
+          "evidence": "原变更单"
+        },
+        "rule.generic.bulk-scope@2": {
+          "type": "RULE",
+          "topic": "b-end",
+          "kind": "reading",
+          "evidence": "确认为未执行且可重试的对象"
+        },
+        "metric.search.zero-result-rate@1": {
+          "type": "METRIC",
+          "topic": "discovery",
+          "kind": "reading",
+          "evidence": "无结果率为 8%"
+        },
+        "model.inventory.stock-state@1": {
+          "type": "DOMAIN_MODEL",
+          "topic": "ecommerce",
+          "kind": "reading",
+          "evidence": "当前只能承诺 1 件"
+        },
+        "access.generic.scope@2": {
+          "type": "ACCESS_PATTERN",
+          "topic": "b-end",
+          "kind": "ordinary",
+          "evidence": "角色与操作权限"
+        },
+        "tech.ads.event-reconciliation@1": {
+          "type": "TECHNIQUE",
+          "topic": "discovery",
+          "kind": "ordinary",
+          "evidence": "技术方案与取舍"
+        },
+        "check.points.expiry-refund-race@1": {
+          "type": "CHECK",
+          "topic": "membership",
+          "kind": "ordinary",
+          "evidence": "验收检查清单"
+        },
+        "case.campaign.buy-x-get-y@1": {
+          "type": "CASE",
+          "topic": "marketing",
+          "kind": "ordinary",
+          "evidence": "案例背景与观察"
+        },
+        "ux.order.operations-detail@1": {
+          "type": "UX_PATTERN",
+          "topic": "ecommerce",
+          "kind": "prototype",
+          "evidence": "取消申请待核对"
+        },
+        "ux.generic.list@2": {
+          "type": "UX_PATTERN",
+          "topic": "b-end",
+          "kind": "prototype",
+          "evidence": "本页已选 1 项"
+        },
+        "ux.generic.detail@1": {
+          "type": "UX_PATTERN",
+          "topic": "b-end",
+          "kind": "prototype",
+          "evidence": "关联审核单"
+        },
+        "ux.generic.form@1": {
+          "type": "UX_PATTERN",
+          "topic": "b-end",
+          "kind": "prototype",
+          "evidence": "配送说明发生变更"
+        },
+        "ux.product.list@1": {
+          "type": "UX_PATTERN",
+          "topic": "b-end",
+          "kind": "prototype",
+          "evidence": "门店阻断"
+        },
+        "ux.product.channel-review@1": {
+          "type": "UX_PATTERN",
+          "topic": "ecommerce",
+          "kind": "prototype",
+          "evidence": "待补件"
+        },
+        "ux.shop.list@2": {
+          "type": "UX_PATTERN",
+          "topic": "ecommerce",
+          "kind": "prototype",
+          "evidence": "停止新增交易"
+        },
+        "ux.shop.review@2": {
+          "type": "UX_PATTERN",
+          "topic": "ecommerce",
+          "kind": "prototype",
+          "evidence": "拟要求补件"
+        },
+        "ux.shop.operations-detail@1": {
+          "type": "UX_PATTERN",
+          "topic": "ecommerce",
+          "kind": "prototype",
+          "evidence": "实体订单继续履约"
+        },
+        "ux.shop.home-editor@1": {
+          "type": "UX_PATTERN",
+          "topic": "ecommerce",
+          "kind": "prototype",
+          "evidence": "链接目标待修复"
+        },
+        "ux.draw.fulfil-queue@1": {
+          "type": "UX_PATTERN",
+          "topic": "marketing",
+          "kind": "prototype",
+          "evidence": "待回查原意图"
+        },
+        "flow.order.commitment@1": {
+          "type": "FLOW",
+          "topic": "ecommerce",
+          "kind": "flow",
+          "evidence": "区分付款成功、失败和结果未知"
+        },
+        "flow.ads.delivery-control@1": {
+          "type": "FLOW",
+          "topic": "discovery",
+          "kind": "flow",
+          "evidence": "区分审核通过、投放准入和实际展示"
+        },
+        "cap.generic.bulk@3": {
+          "type": "CAPABILITY",
+          "topic": "b-end",
+          "kind": "reading",
+          "evidence": "执行结果待确认"
+        },
+        "scn.generic.bulk@3": {
+          "type": "SCENARIO",
+          "topic": "b-end",
+          "kind": "reading",
+          "evidence": "确认未执行后才能"
+        },
+        "scn.generic.audit@3": {
+          "type": "SCENARIO",
+          "topic": "b-end",
+          "kind": "reading",
+          "evidence": "补偿回执"
+        },
+        "scn.generic.verify@3": {
+          "type": "SCENARIO",
+          "topic": "b-end",
+          "kind": "reading",
+          "evidence": "当前为何是待补件"
+        },
+        "scn.consumer.requote@2": {
+          "type": "SCENARIO",
+          "topic": "c-end",
+          "kind": "reading",
+          "evidence": "避免重复下单"
+        },
+        "fn.consumer.preview-requote@2": {
+          "type": "FUNCTION",
+          "topic": "c-end",
+          "kind": "reading",
+          "evidence": "在确认前对比新旧应付"
+        },
+        "ux.benefit.consumer-receipt@1": {
+          "type": "UX_PATTERN",
+          "topic": "marketing",
+          "kind": "ordinary",
+          "evidence": "页面规范与继承"
+        }
+      }
+    }
+  }
+}

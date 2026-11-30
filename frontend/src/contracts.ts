@@ -224,6 +224,10 @@ export interface Edge {
   declaredLevel: string;
 }
 export interface DesignExample {
+  prototype?: {
+    layout: "MOBILE" | "WORKSPACE" | "DASHBOARD" | "LIST";
+    steps: { key: string; label: string; description: string; fields: string[]; actions: string[] }[];
+  };
   regions?: { key: string; label: string; purpose?: string }[];
   fields?: {
     key: string;
@@ -231,6 +235,10 @@ export interface DesignExample {
     fieldType: string;
     sortable?: boolean;
     format?: string;
+    description?: string;
+    permission?: string;
+    emptyText?: string;
+    sample?: string;
   }[];
   filters?: {
     key: string;

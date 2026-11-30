@@ -1,0 +1,325 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-17",
+  "batchId": "batch.detail-remediation-17",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "cap.generic.bulk",
+      "version": 3,
+      "type": "CAPABILITY",
+      "title": "批量管理操作",
+      "summary": "把同一种管理命令施加于一组选定对象，能追查每个对象的处理结果及后续动作。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.admin",
+        "terminal": "terminal.ops"
+      },
+      "scope": "后台对象管理参考，按组织、数据范围、角色和操作类型采用",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "运营人员确认要处理的一组对象及范围，按同一类动作提交。系统提供批次编号和逐对象结果，支持核对成功、跳过、失败、执行结果待确认，以及哪些对象允许续跑。",
+        "boundary": "业务域定义哪个对象处于可操作状态、动作是否支持批次部分成功、是否存在补偿。批量能力负责选集、提交与回执，导出字段和原对象内容仍按权限控制。已成功的对象不会因为另一项失败而自动重做。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "批量动作按明确目标集处理并提供逐项结果。"
+        },
+        {
+          "id": "c2",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "确认时展示处理动作、范围和排除项。执行时再次检查当前权限与状态，无法确认原结果的对象先回查。"
+        }
+      ]
+    },
+    {
+      "id": "scn.generic.bulk",
+      "version": 3,
+      "type": "SCENARIO",
+      "title": "按筛选结果批量停用",
+      "summary": "从业务对象列表明确停用范围，按对象记录成功、失败和结果待查。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.admin",
+        "terminal": "terminal.ops"
+      },
+      "scope": "后台对象管理参考，按组织、数据范围、角色和操作类型采用",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "具有批量停用权限的运营人员，要处理当前页所选对象或当前筛选命中范围。场景适用业务允许批次内部分成功、对象停用前可检查当前状态的功能。",
+        "path": "确认筛选条件及全量／当前页范围，先看数量、阻断原因和已排除范围。将选择及动作提交后，系统重查权限、对象版本和可停用条件。结果超时的对象按原批次回查，确认未执行后才能进入可重试范围。",
+        "outcome": "成功对象保持停用，有权限的读者可查逐对象回执，未成功的对象有安全原因及下一步。构拟例中，对两条配置提交停用，一条成功则保持终态，另一条权限已变更则按拒绝反馈。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "运营先确认目标范围，再查看成功、失败及可重试项。"
+        },
+        {
+          "id": "c2",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "对于可部分成功的动作，确认页和作业回执使用同一对象范围，重试前核对原对象状态。"
+        }
+      ]
+    },
+    {
+      "id": "scn.generic.audit",
+      "version": 3,
+      "type": "SCENARIO",
+      "title": "查询批量作业审计",
+      "summary": "按原批次或对象追溯提交、执行、补偿与授权变化。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.admin",
+        "terminal": "terminal.ops"
+      },
+      "scope": "后台对象管理参考，按组织、数据范围、角色和操作类型采用",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "具有审计读取权限的复盘者收到批次号或对象号，需要解释一次批处理为何出现状态差异，或确认补偿是否作用到正确对象。",
+        "path": "以批次或对象定位提交时间、操作人和批准的范围。对照各对象的执行阶段、结果、可披露前后值以及后续补偿回执。状态未齐时查对应系统的原始证据，并保留审计中看到的来源、时间及权限范围。",
+        "outcome": "能分别说明人为提交、后台作业和后续补偿做了什么。构拟例中，发生首次成功但通知超时的对象，复盘记录用同一作业回执查证，有权限的读者可说明为何不用二次执行。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "审计角色由批次追到授权范围内的单项结果和变更依据。"
+        },
+        {
+          "id": "c2",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按提交意图和逐对象执行结果分别查证，敏感前后值按可披露范围呈现。"
+        }
+      ]
+    },
+    {
+      "id": "scn.generic.verify",
+      "version": 3,
+      "type": "SCENARIO",
+      "title": "核验材料与补件",
+      "summary": "核验已受理的材料版本，为缺项给出可执行的补件路径。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.admin"
+      },
+      "scope": "后台对象管理参考，按组织、数据范围、角色和操作类型采用",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "审核或核验人收到已受理的申请，具备该申请及相应证据的查看权限。任务适用于有明确材料清单、能够按版本识别申请变动的审核场景。",
+        "path": "按申请版本、主体与适用规则核对证据及清单。发现必备材料缺失、过期或证明范围不足时分别标记，给提交人明确可披露的补件项及下一步。旧页面保存的判断对新材料版本需要重新核验，未提交意见可保留供核对。",
+        "outcome": "审核记录带原因、责任人、时点、材料版本及后续动作。构拟例中，申请主体正确但证件缺少有效期限说明，先记录补件而不做通过，收到新版本后再作判断。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "审核人从待办领取材料，形成通过、拒绝或补件结论。"
+        },
+        {
+          "id": "c2",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "应区分补件等待、已拒绝和正式通过，并按当前证据版本确认状态。"
+        }
+      ]
+    },
+    {
+      "id": "scn.consumer.requote",
+      "version": 2,
+      "type": "SCENARIO",
+      "title": "结算恢复时确认失效报价",
+      "summary": "消费者从登录或支付异常返回结算时，理解变动并确认新的报价。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.order",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "零售 C 端自助旅程候选，比较匿名到登录的切换以及订单归属。",
+      "owner": "消费者体验专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "消费者从登录、换账号或支付异常返回结算，购物车、可售库存、运费或活动优惠发生变化。只恢复当前账号可继续使用的草稿和允许回显的输入。",
+        "path": "定位原草稿与报价身份，先核对账号归属及原付款是否已有订单。若尚不能确认原支付结果，保持原请求并回查，避免重复下单。可继续结算时读取最新商品、配送和优惠，按同币种在原商品行标注差异，待消费者确认后才更新提交承诺。",
+        "outcome": "保留当前账号仍有效的地址和一般输入，清空或隐藏其他账户的敏感项。付款未决时提供回查，报价已失效时展示前后金额及差异理由。模拟示例中，旧券失效但有可买商品时，消费者确认新报价才继续。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "仅使用消费者确认的新快照，仍有效的输入保留。"
+        },
+        {
+          "id": "c2",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "Shopify 结账期间会检查购物车对应的库存，库存不足会显示错误。",
+          "evidence": [
+            {
+              "source": "src.shopify.checkout",
+              "locator": "Shopify Checkout",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "先判断是否存在原订单和待查付款，再决定这次是状态查询还是重新试算。"
+        }
+      ]
+    },
+    {
+      "id": "fn.consumer.preview-requote",
+      "version": 2,
+      "type": "FUNCTION",
+      "title": "展示结算变化和可恢复输入",
+      "summary": "向当前消费者分行说明旧结算草稿与新报价的差别，并说明哪些输入仍可用。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.order",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "零售 C 端自助旅程候选，比较匿名到登录的切换以及订单归属。",
+      "owner": "消费者体验专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "当前账号、渠道和配送范围；当前账号获准使用的结算草稿及原报价标识；重新试算得到的最新可售、运费和优惠结果。在存在原支付请求时还需要使用原标识查询业务结果。",
+        "behavior": "先验证草稿归属，保留仍有效的可编辑输入，按同一币种比较商品行金额、库存、交付方式和优惠。用实际原因区分过期、规格不可售和配送变化。需要消费者重新确认的变化放在原行和金额摘要；不能恢复的敏感输入说明原因。",
+        "outcome": "输出变更明细、最新可确认报价、还需修正的行和返回修改入口；未确定原订单结果时提供查原提交路径。构拟例中同一商品券到期，只在同商品行及应付摘要标记优惠变化，保留仍可用配送方式。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "重新计算报价后显示差异原因和可继续的条件。"
+        },
+        {
+          "id": "c2",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "试算输出反映当前条件，只有确认之后才能形成新的下单承诺。"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.cap.generic.management.contains.cap.generic.bulk",
+      "version": 2,
+      "type": "CONTAINS",
+      "source": "cap.generic.management@1",
+      "target": "cap.generic.bulk@3",
+      "reason": "通用管理把多对象的同类处置交给批量能力统一选取范围并反馈作业结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.generic.verification.has-scenario.scn.generic.verify",
+      "version": 2,
+      "type": "HAS_SCENARIO",
+      "source": "cap.generic.verification@2",
+      "target": "scn.generic.verify@3",
+      "reason": "材料核验能力通过缺项、补件、版本复核和逐步记录决定来验收。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.cap.generic.bulk.has-scenario.scn.generic.bulk",
+      "version": 2,
+      "type": "HAS_SCENARIO",
+      "source": "cap.generic.bulk@3",
+      "target": "scn.generic.bulk@3",
+      "reason": "按筛选停用用来验证确认范围、执行权限和逐对象回执，业务域决定停用条件。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.cap.generic.audit.has-scenario.scn.generic.audit",
+      "version": 2,
+      "type": "HAS_SCENARIO",
+      "source": "cap.generic.audit@2",
+      "target": "scn.generic.audit@3",
+      "reason": "查询批量作业审计把提交意图、逐对象结果和补偿形成可追溯记录。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.rule.generic.bulk-scope.governs.scn.generic.bulk",
+      "version": 2,
+      "type": "GOVERNS",
+      "source": "rule.generic.bulk-scope@2",
+      "target": "scn.generic.bulk@3",
+      "reason": "批量停用允许部分成功时，按固定选集记录成功与拒绝，并先回查结果未知的对象。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "conditions": {
+        "bulkPolicy": [
+          "partial"
+        ]
+      }
+    },
+    {
+      "id": "rel.cap.consumer.checkout.has-scenario.scn.consumer.requote",
+      "version": 2,
+      "type": "HAS_SCENARIO",
+      "source": "cap.consumer.checkout@1",
+      "target": "scn.consumer.requote@2",
+      "reason": "购物车返回结算后需要识别旧报价失效、原付款未知及消费者重新确认，验证最新报价交付。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.consumer.requote.realized-by.fn.consumer.preview-requote",
+      "version": 2,
+      "type": "REALIZED_BY",
+      "source": "scn.consumer.requote@2",
+      "target": "fn.consumer.preview-requote@2",
+      "reason": "报价变化预览给出行级价格、配送、库存和优惠差异，支持回流后的重新确认。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.consumer.checkout.references.scn.consumer.requote",
+      "version": 2,
+      "type": "REFERENCES",
+      "source": "ux.consumer.checkout@1",
+      "target": "scn.consumer.requote@2",
+      "reason": "结算页据回流场景安排查原订单、解释新旧报价和重新确认的用户入口。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.consumer.checkout.references.fn.consumer.preview-requote",
+      "version": 2,
+      "type": "REFERENCES",
+      "source": "ux.consumer.checkout@1",
+      "target": "fn.consumer.preview-requote@2",
+      "reason": "报价预览功能定义如何在商品行和应付摘要标出差异，以及能恢复哪些输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    }
+  ]
+}

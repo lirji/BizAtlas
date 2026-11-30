@@ -8547,6 +8547,71 @@
       "StructuredDesignExample": {
         "type": "object",
         "properties": {
+          "prototype": {
+            "type": "object",
+            "properties": {
+              "layout": {
+                "type": "string",
+                "enum": [
+                  "MOBILE",
+                  "WORKSPACE",
+                  "DASHBOARD",
+                  "LIST"
+                ]
+              },
+              "steps": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 8,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "description": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                      },
+                      "uniqueItems": true
+                    },
+                    "actions": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                      },
+                      "uniqueItems": true
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "label",
+                    "description",
+                    "fields",
+                    "actions"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "layout",
+              "steps"
+            ],
+            "additionalProperties": false
+          },
           "regions": {
             "type": "array",
             "items": {
@@ -8602,6 +8667,10 @@
                 },
                 "description": {
                   "type": "string"
+                },
+                "sample": {
+                  "type": "string",
+                  "minLength": 1
                 },
                 "format": {
                   "type": "string"

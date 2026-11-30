@@ -42,6 +42,11 @@ const CLAIM: Record<string, string> = {
   PLATFORM_PRACTICE: "公开平台观察",
   HYPOTHESIS: "待检验推断",
   BUSINESS_FACT: "业务事实",
+  FACT: "事实陈述",
+  POLICY: "规则陈述",
+  INFERENCE: "推断",
+  TO_VERIFY: "待核验",
+  PROJECT_HYPOTHESIS: "项目假设",
   AI_GENERATED: "AI 草稿",
 };
 const VALUE: Record<string, string> = {
@@ -54,6 +59,14 @@ const VALUE: Record<string, string> = {
   TEXT: "文本",
   ENUM: "枚举",
   DATE_TIME: "日期与时间",
+  NUMBER: "数值",
+  BOOLEAN: "是／否",
+  REFERENCE: "业务引用",
+  VALUE: "数值卡",
+  TREND: "趋势图",
+  BAR: "条形图",
+  TABLE: "表格",
+  FOOTER: "页底操作",
   ROW: "行内",
   HEADER: "工具栏",
   BULK: "批量",
@@ -264,13 +277,11 @@ export function DetailPage() {
         );
         const toc = [
           { id: "overview", label: "知识概览" },
+          ...(ux && detail.designExample ? [{ id: "preview", label: "页面结构预览" }] : []),
           ...(detail.reading ? [
             { id: "reading", label: "一分钟读懂" }, { id: "audiences", label: "按角色阅读" },
             { id: "example", label: "模拟案例" },
           ] : []),
-          ...(ux && detail.designExample
-            ? [{ id: "preview", label: "页面结构预览" }]
-            : []),
           { id: "content", label: readingTitle(item.type) },
           ...(detail.reading ? [{ id: "reading-gaps", label: "待核验与知识缺口" }] : []),
           { id: "relations", label: "关联知识" },
@@ -303,7 +314,7 @@ export function DetailPage() {
                     )}
                   </div>
                   <h1>{item.title}</h1>
-                  {!detail.reading && <p className="lead">{item.summary}</p>}
+                  {(!detail.reading || detail.designExample?.prototype) && <p className="lead">{item.summary}</p>}
                   <div className="reading-actions">
                     <button type="button" className="button small" onClick={async () => {
                       const href = new URL(refLink(item.ref, detail.release.sequence), window.location.origin).href;
@@ -332,7 +343,7 @@ export function DetailPage() {
                   </div>
                   <Status value={detail.applicability} />
                 </div>
-                {detail.reading && <ReadingGuide key={item.ref.id + "@" + item.ref.version + ":" + detail.release.sequence} reading={detail.reading} />}
+                {detail.reading && !detail.designExample?.prototype && <ReadingGuide key={item.ref.id + "@" + item.ref.version + ":" + detail.release.sequence} reading={detail.reading} />}
                 {detail.viewStatus === "INCOMPLETE" && (
                   <div className="gap-note" role="status">
                     当前仅显示可解析和获准读取的内容。
@@ -340,11 +351,16 @@ export function DetailPage() {
                 )}
                 {detail.designExample && (
                   <DesignPreview
-                    key={item.ref.id}
+                    key={"preview:" + item.ref.id + "@" + item.ref.version + ":" + detail.release.sequence}
+                    release={detail.release.sequence}
                     sample={detail.designExample}
                     title={item.title}
                   />
                 )}
+                {ux && !detail.designExample && detail.representation !== "RAW" && (
+                  <p className="preview-missing">此发行暂无结构化页面原型。下方保留可引用的页面规范和关联知识。</p>
+                )}
+                {detail.reading && detail.designExample?.prototype && <ReadingGuide key={item.ref.id + "@" + item.ref.version + ":" + detail.release.sequence} reading={detail.reading} />}
                 <section id="content" className="article-section">
                   <h2>{readingTitle(item.type)}</h2>
                   <TypeReading key={item.ref.id + "@" + item.ref.version} detail={detail} renderSection={(section) => (
@@ -720,10 +736,13 @@ function Diff({ base, path }: { base: string; path: string }) {
 export function DesignPreview({
   sample,
   title,
+  release,
 }: {
   sample: DesignExample;
   title: string;
+  release?: number;
 }) {
+  const [selectedStep, setStep] = useState(0);
   const [selectedState, setState] = useState(0);
   const [feedback, setFeedback] = useState("");
   const {
@@ -739,12 +758,71 @@ export function DesignPreview({
   const field = (code: string) =>
     fields.find((f) => f.key === code)?.label || code;
   const name = (value: string) => VALUE[value] || value;
+  const prototype = sample.prototype;
+  const step = prototype?.steps[selectedStep];
+  const screenFields = (step?.fields || []).flatMap((key) => fields.filter((item) => item.key === key));
+  const showsDescriptions = fields.some((item) => item.description || item.permission || item.emptyText);
+  const sampleAction = actions.find((action) => action.key === feedback);
+  function designLink(exact: string) {
+    const [id, version] = exact.split("@");
+    return refLink({ id, version: Number(version) }, release);
+  }
   return (
     <section id="preview" className="article-section ux-preview">
       <div className="section-head">
         <h2>页面结构预览</h2>
         <span className="badge badge-draft">结构化设计样例</span>
       </div>
+      {step && prototype ? (
+        <div className="design-prototype">
+          <nav className="prototype-steps" aria-label="原型操作流程">
+            {prototype.steps.map((entry, index) => (
+              <button key={entry.key} type="button" className="button small" aria-pressed={selectedStep === index}
+                onClick={() => { setStep(index); setFeedback(""); }}>{entry.label}</button>
+            ))}
+          </nav>
+          <div className={`prototype-canvas is-${prototype.layout.toLowerCase()}`}>
+            <div className="prototype-screen">
+              <header><Icon name="window" size={18} /><strong>{title}</strong></header>
+              <div className="prototype-screen-body">
+                <h3>{step.label}</h3>
+                <p>{step.description}</p>
+                {prototype.layout === "LIST" ? (
+                  <TableScroll label="列表原型字段">
+                    <table>
+                      <thead><tr>{screenFields.map((input) => <th key={input.key} scope="col">{input.label}</th>)}</tr></thead>
+                      <tbody><tr>{screenFields.map((input) => <td key={input.key}>{input.sample || input.emptyText || "—"}</td>)}</tr></tbody>
+                    </table>
+                  </TableScroll>
+                ) : (
+                  <dl className="prototype-fields">
+                    {screenFields.map((input) => {
+                      const editable = form.some((control) => control.key === input.key);
+                      return <div key={input.key}><dt>{input.label}</dt>
+                        <dd>{editable && prototype.layout === "MOBILE"
+                          ? <Input readOnly aria-label={input.label} value={input.sample || ""} placeholder={name(input.fieldType)} />
+                          : input.sample || input.emptyText || name(input.fieldType)}</dd></div>;
+                    })}
+                  </dl>
+                )}
+                {step.actions.length > 0 && <div className="prototype-actions" aria-label="示意操作">
+                  {step.actions.flatMap((key) => {
+                    const action = actions.find((item) => item.key === key);
+                    if (!action) return [];
+                    return <button type="button" key={key} className="button small" aria-pressed={feedback === key}
+                      onClick={() => setFeedback(key)}>{action.label}</button>;
+                  })}
+                </div>}
+                {sampleAction && <div className="preview-feedback" role="status">
+                  {sampleAction.precondition && <p><strong>执行条件</strong> {sampleAction.precondition}</p>}
+                  {sampleAction.onSuccess && <p><strong>完成反馈</strong> {sampleAction.onSuccess}</p>}
+                </div>}
+              </div>
+            </div>
+          </div>
+          <p className="muted">候选交互原型。步骤和操作说明仅用于演示。</p>
+        </div>
+      ) : (
       <div className="preview-frame">
         <div className="preview-title">
           <Icon name="window" size={20} />
@@ -835,6 +913,7 @@ export function DesignPreview({
           </div>
         )}
       </div>
+      )}
       <Tabs
         items={[
           {
@@ -848,6 +927,7 @@ export function DesignPreview({
                       <th>字段</th>
                       <th>类型</th>
                       <th>格式</th>
+                      {showsDescriptions && <th>业务含义与边界</th>}
                     </tr>
                   </thead>
                   <tbody>
@@ -856,6 +936,11 @@ export function DesignPreview({
                         <td>{f.label}</td>
                         <td>{name(f.fieldType)}</td>
                         <td>{f.format || "—"}</td>
+                        {showsDescriptions && <td>
+                          {f.description || "—"}
+                          {f.permission && <small className="table-sub">可见范围 · {f.permission}</small>}
+                          {f.emptyText && <small className="table-sub">空值 · {f.emptyText}</small>}
+                        </td>}
                       </tr>
                     ))}
                   </tbody>
@@ -866,7 +951,7 @@ export function DesignPreview({
           {
             key: "filters",
             label: "查询方式",
-            children: (
+            children: filters.length ? (
               <TableScroll label="查询筛选">
                 <table>
                   <thead>
@@ -887,7 +972,7 @@ export function DesignPreview({
                   </tbody>
                 </table>
               </TableScroll>
-            ),
+            ) : <p className="muted">此样例未定义查询筛选。</p>,
           },
           {
             key: "actions",
@@ -901,14 +986,16 @@ export function DesignPreview({
                         <th>操作</th>
                         <th>位置</th>
                         <th>权限与条件</th>
+                        <th>完成后的反馈</th>
                       </tr>
                     </thead>
                     <tbody>
                       {actions.map((a) => (
                         <tr key={a.key}>
-                          <td>{a.label}</td>
+                          <td>{a.functionRef ? <Link to={designLink(a.functionRef)}>{a.label}</Link> : a.label}</td>
                           <td>{name(a.position)}</td>
-                          <td>{a.permission || a.precondition}</td>
+                          <td>{a.precondition || "—"}{a.permission && <small className="table-sub">{a.permission}</small>}</td>
+                          <td>{a.onSuccess || "—"}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -922,7 +1009,7 @@ export function DesignPreview({
                   </p>
                 )}
                 {rules.map((r) => (
-                  <p key={r.ref}>{r.note}</p>
+                  <p key={r.ref}><Link to={designLink(r.ref)}>查看业务规则</Link>{r.note && <> · {r.note}</>}</p>
                 ))}
               </>
             ),
@@ -939,6 +1026,7 @@ export function DesignPreview({
                       className={
                         "button small " + (selectedState === i ? "chosen" : "")
                       }
+                      aria-pressed={selectedState === i}
                       onClick={() => setState(i)}
                     >
                       {s.label}
@@ -954,16 +1042,24 @@ export function DesignPreview({
           },
           {
             key: "metrics",
-            label: "图表与表单",
-            children: (
+            label: prototype && form.length && !metrics.length ? "表单校验" : "图表与表单",
+            children: form.length || metrics.length ? (
               <>
-                {form.length || metrics.length ? (
-                  <StructuredValue value={[...form, ...metrics]} />
-                ) : (
-                  <p className="muted">该样例的指标、图表与表单待补充。</p>
-                )}
+                {form.length > 0 && <TableScroll label="表单校验">
+                  <table>
+                    <thead><tr><th>输入项</th><th>类型</th><th>必填</th><th>校验与交互</th></tr></thead>
+                    <tbody>{form.map((entry) => <tr key={entry.key}>
+                      <th scope="row">{entry.label}</th><td>{name(entry.fieldType)}</td>
+                      <td>{entry.required === undefined ? "—" : entry.required ? "是" : "否"}</td>
+                      <td>{entry.constraints?.length ? <ul>{entry.constraints.map((rule) => <li key={rule}>{rule}</li>)}</ul> : "—"}</td>
+                    </tr>)}</tbody>
+                  </table>
+                </TableScroll>}
+                {metrics.length > 0 && <ul>{metrics.map((metric) => (
+                  <li key={metric.key}><Link to={designLink(metric.metricRef)}>{metric.label}</Link>{metric.chart && <> · {name(metric.chart)}</>}</li>
+                ))}</ul>}
               </>
-            ),
+            ) : <p className="muted">此样例未定义表单校验或指标。</p>,
           },
         ]}
       />

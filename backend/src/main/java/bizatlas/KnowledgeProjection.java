@@ -84,11 +84,13 @@ class KnowledgeProjection {
         var input = originalOrder ? orderDesign : view.design().path("structured").path(ref);
         if (!input.isObject()) return null;
         var accessible = (tools.jackson.databind.node.ObjectNode) input.deepCopy();
-        for (String key : List.of("references", "rules")) {
+        // 样例标题仍可阅读，只有当前权限允许的精确指标、规则和功能引用可以打开。
+        for (var field : Map.of("references", "", "rules", "ref", "metrics", "metricRef").entrySet()) {
+            String key = field.getKey();
             if (!accessible.path(key).isArray()) continue;
             var values = accessible.putArray(key);
             for (var node : input.path(key)) {
-                String target = node.isTextual() ? node.asText() : t(node, "ref");
+                String target = field.getValue().isEmpty() ? node.asText() : t(node, field.getValue());
                 if (target != null && view.byExactRef(target) != null) values.add(node);
             }
         }

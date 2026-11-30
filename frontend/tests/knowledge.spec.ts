@@ -578,3 +578,34 @@ test("开发设计系统展示真实组件及知识版本", async ({ page }) => 
   await page.getByRole("tab", { name: "页面模板" }).click();
   await expect(page.getByRole("link", { name: "系统总览", exact: true })).toBeVisible();
 });
+
+test("账户联系方式原型说明验证、冲突和恢复，并保留旧发行页面", async ({ page }) => {
+  await authenticate(page, "/knowledge/ux.account.identity-detail");
+  const preview = page.locator("#preview");
+  await expect(preview).toHaveCount(1);
+  const steps = preview.getByRole("navigation", { name: "原型操作流程" });
+  await steps.getByRole("button", { name: "填写新邮箱", exact: true }).click();
+  await preview.getByRole("button", { name: "提交并验证新邮箱", exact: true }).click();
+  await expect(preview.getByRole("status")).toContainText("原邮箱仍可登录");
+  await preview.getByRole("tab", { name: "展示字段", exact: true }).click();
+  await expect(preview.getByRole("region", { name: "展示字段", exact: true })).toContainText("不能替代当前身份验证");
+  await preview.getByRole("tab", { name: "状态演示", exact: true }).click();
+  await preview.getByRole("button", { name: "原验证方式不可用", exact: true }).click();
+  await expect(preview).toContainText("转到账户恢复页面");
+  await page.setViewportSize({ width: 390, height: 900 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  await page.goto("/knowledge/ux.account.identity-detail/1?release=13");
+  await expect(page.getByText("安全更换账户联系方式", { exact: true })).toBeVisible();
+  await expect(preview).toHaveCount(0);
+});
+
+test("虚拟交付流程的售后节点说明退款范围并链接精确页面", async ({ page }) => {
+  await authenticate(page, "/knowledge/flow.commerce.digital-rights-reconciliation");
+  await page.getByRole("button", { name: /核对退款范围/ }).click();
+  const detail = page.getByRole("region", { name: "当前步骤详情" });
+  await expect(detail).toContainText("了解权益是否已消耗");
+  await expect(detail).toContainText("信息不足时保留申请");
+  await expect(detail.getByRole("link", { name: /售后受理与验收详情/ })).toHaveAttribute("href", /\/knowledge\/ux\.aftersale\.case-detail\/1\?release=\d+/);
+  await page.getByText("跨系统泳道", { exact: true }).click();
+  await expect(page.getByLabel("跨系统泳道，可横向滚动")).toBeVisible();
+});

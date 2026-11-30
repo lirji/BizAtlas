@@ -5,6 +5,7 @@ from collections import Counter, defaultdict
 from verify_knowledge import DATA, ROOT, load_seed, package_content, read, ref, release_plans, validators
 
 LEDGER = DATA / "quality-reading" / "存量质量台账.md"
+EXECUTION = DATA / "quality-reading" / "remediation-evidence.json"
 HISTORICAL_BASELINE = 9
 FOCUS_TYPES = ("FLOW", "RULE", "UX_PATTERN", "FUNCTION", "DOMAIN_MODEL", "METRIC")
 NEXT_READING = {
@@ -70,6 +71,9 @@ def render():
     accepted = set(retained) - authored
     reviewed = authored | accepted
     versions = {c["id"]: exact for exact, c in previous.items()}
+    execution = read(EXECUTION) if EXECUTION.exists() else {}
+    current_evidence = execution.get("releases", {}).get(str(plan["sequence"]), {})
+    browser_tasks = current_evidence.get("tasks", {})
     rows = [
         "# BizAtlas 存量知识质量台账",
         "",
@@ -89,6 +93,36 @@ def render():
         keys = set(entries)
         rows.append(f"| {topics[topic]['title']} | {len(keys)} | {len(keys & authored)} | {len(keys & accepted)} | "
                     f"{len((keys & short) - reviewed)} | {len(keys - cards_with_case - reviewed)} |")
+    if current_evidence:
+        previews = {exact for exact, card in cards.items() if card["type"] == "UX_PATTERN"}
+        prototypes = {exact for exact, sample in structured.items() if sample.get("prototype")}
+        flow_notes = teaching.get("flows", {})
+        if not set(browser_tasks) <= cards.keys():
+            raise ValueError("浏览器任务记录包含当前发行不可用版本")
+        for exact, task in browser_tasks.items():
+            if task["kind"] == "prototype" and exact not in prototypes:
+                raise ValueError(f"{exact}: 任务回执缺少对应原型")
+            if task["kind"] == "flow" and exact not in flow_notes:
+                raise ValueError(f"{exact}: 任务回执缺少对应流程讲解")
+        reading_base = execution.get("baseline", {}).get("reading", 0)
+        complete_tasks = sum(task["kind"] != "ordinary" for task in browser_tasks.values())
+        rows.extend(["", "## 整改验收口径", "",
+            "| 维度 | 当前结果 |",
+            "| --- | --- |",
+            f"| 最新可读卡片／正文与关联机器检查 | {len(cards)}／{current_evidence['apiMatches']} |",
+            f"| 编辑逐项已处理／其中无需修改 | {len(reviewed)}／{len(accepted)} |",
+            f"| 已有正文解读／较整改基线净增 | {len(authored)}／{len(authored) - reading_base} |",
+            f"| 本轮原卡正文升版 | {current_evidence['bodyRevisions']} |",
+            f"| UX 结构化预览／全部 UX／本轮步进原型 | {current_evidence['previews']}／{len(previews)}／{len(prototypes)} |",
+            f"| 有逐步讲解的流程／本轮增加讲解 | {len(flow_notes)}／{len(flow_notes) - execution['baseline']['explainedFlows']} |",
+            f"| 本批实际同步结构化原型／流程讲解 | {current_evidence['prototypesInRuntime']}／{current_evidence['explainedInRuntime']} |",
+            f"| 精确详情浏览器加载与投影比对 | {current_evidence['browserMatches']}／{len(cards)} |",
+            f"| 浏览器任务抽查整改项／同期普通页抽检 | {complete_tasks}／{len(browser_tasks) - complete_tasks} |",
+            f"| 尚待编辑复核 | {len(cards) - len(reviewed)} |",
+            "",
+            "浏览器投影比对覆盖标题、正文组件、结构化预览、阅读解读及来源区。业务任务依据实际页面核查关键内容与可操作步骤。逐项回执见 remediation-evidence.json。"
+            "普通页抽检记录只代表页面可读和布局已查，正文质量仍沿用下方复核队列。"
+        ])
     rows.extend(["", "## 卡片复核队列", "",
                  "| 专题 | 精确知识 | 类型 | 优先级 | 复核信号 | 当前状态与行动 |",
                  "| --- | --- | --- | --- | --- | --- |"])
@@ -118,6 +152,9 @@ def render():
                     status += f"，修正旧版范围（{prior}）"
             elif exact in accepted:
                 priority, status = "复核保留", table_text(retained[exact])
+            if exact in browser_tasks:
+                task = browser_tasks[exact]
+                status += "；" + ("已抽看页面" if task["kind"] == "ordinary" else "业务任务已在浏览器核对")
             pending.append((priority, exact, table_text(card["title"]), kind, "、".join(flags) or "抽查实际可用性", status))
         for priority, exact, title, kind, flags, status in sorted(pending):
             rows.append(f"| {topics[topic]['title']} | {title} · `{exact}` | {kind} | {priority} | {flags} | {status} |")

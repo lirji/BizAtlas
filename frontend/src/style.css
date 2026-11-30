@@ -2274,3 +2274,83 @@ td a {
   line-height: var(--line-height-reading);
   max-inline-size: var(--reading-measure);
 }
+
+/* 交互原型与知识详情复用设计变量，演示用的字段只读。 */
+.design-prototype {
+  display: grid;
+  gap: var(--space-12);
+  margin-block: var(--space-12);
+}
+.prototype-steps,
+.prototype-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+.prototype-steps .button[aria-pressed="true"],
+.prototype-actions .button[aria-pressed="true"] {
+  color: var(--color-text-inverse);
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+}
+.prototype-canvas {
+  padding: clamp(var(--space-12), 3vw, var(--space-24));
+  border-radius: var(--radius-panel);
+  background: var(--color-bg-subtle);
+}
+.prototype-screen {
+  margin: 0 auto;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-bg-surface);
+}
+.prototype-canvas.is-mobile .prototype-screen { max-inline-size: 376px; }
+.prototype-screen > header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  border-bottom: var(--border-width) solid var(--color-border);
+  padding: var(--space-12) var(--space-16);
+}
+.prototype-screen-body {
+  padding: var(--space-16);
+  min-width: 0;
+}
+.prototype-screen-body > p {
+  margin-top: var(--space-4);
+  color: var(--color-text-secondary);
+}
+.prototype-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 168px), 1fr));
+  gap: var(--space-8);
+  margin: var(--space-12) 0;
+}
+.prototype-canvas.is-mobile .prototype-fields { grid-template-columns: minmax(0, 1fr); }
+.prototype-fields > div {
+  padding: var(--space-8) var(--space-12);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-bg-page);
+  min-width: 0;
+}
+.prototype-fields dt { color: var(--color-text-secondary); font-size: var(--font-size-small); }
+.prototype-fields dd { margin: var(--space-4) 0 0; overflow-wrap: anywhere; }
+.prototype-canvas.is-dashboard .prototype-fields dd {
+  font-size: var(--font-size-metric);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+.prototype-canvas.is-list .table-scroll { margin-block: var(--space-12); }
+.prototype-canvas.is-list thead th { color: var(--color-text-heading); }
+.prototype-screen .preview-feedback { margin-top: var(--space-12); }
+.preview-missing {
+  margin-block: var(--space-16);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+}
+.reader-prototype-outline {
+  margin-block: var(--space-8) var(--space-16);
+  max-inline-size: var(--reading-measure);
+}
+.reader-prototype-outline .knowledge-section { padding-inline: 0; }

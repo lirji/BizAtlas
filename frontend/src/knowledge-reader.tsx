@@ -109,6 +109,18 @@ export function TypeReading({ detail, renderSection }: {
     const section = detail.sections.find((item) => item.key === key);
     return section ? [{ ...section, label }] : [];
   });
+  if (detail.designExample?.prototype) {
+    const outline = new Set(["task", "navigation", "layout", "permissions"]);
+    return <>
+      <div className="reader-prototype-outline">
+        {sections.filter((section) => outline.has(section.key)).map(renderSection)}
+      </div>
+      <details className="preview-section">
+        <summary>查看发行正文中的字段、操作与状态</summary>
+        <div className="sections">{sections.filter((section) => !outline.has(section.key)).map(renderSection)}</div>
+      </details>
+    </>;
+  }
   if (template.layout === "decision" && sections.every((s) => s.format === "TEXT" && s.provenance.kind === "OWN")) {
     return <table className="reader-decision"><thead><tr><th scope="col">判断维度</th><th scope="col">参考内容</th></tr></thead>
       <tbody>{sections.map(({ key, label, text }) => <tr key={key}><th scope="row">{label}</th><td>{text}</td></tr>)}</tbody>
