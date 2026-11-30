@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-1",
+  "id": "pkg.ai.search-discovery",
+  "version": 1,
+  "kind": "AI_DEVELOPMENT",
+  "title": "搜索推荐广告研发参考",
+  "scope": "面向 AI 提供搜索、推荐、广告机制及回退的候选资料。",
+  "use": "RESEARCH",
+  "owner": "专题编辑角色",
+  "reviewTrigger": "业务范围、许可、证据或依赖版本变化时复核",
+  "members": [
+    {
+      "ref": "cap.discovery.delivery@1",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "cap.search.retrieval@2",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "cap.search.rank@2",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "scn.search.empty@2",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "scn.search.rank@1",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "rule.search.visibility@2",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "cap.reco.discovery@2",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "scn.reco.fallback@2",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "cap.ads.delivery@1",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "scn.ads.measure@1",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "metric.ads.attributed-conversion@1",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "cap.reco.operations@1",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "cap.ads.operations@1",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    }
+  ],
+  "relations": [
+    "rel.cap.ads.delivery.has-scenario.scn.ads.measure@1",
+    "rel.cap.ads.operations.contains.cap.ads.delivery@1",
+    "rel.cap.discovery.delivery.contains.cap.search.rank@1",
+    "rel.cap.discovery.delivery.contains.cap.search.retrieval@1",
+    "rel.cap.discovery.delivery.references.cap.ads.operations@1",
+    "rel.cap.discovery.delivery.references.cap.reco.operations@1",
+    "rel.cap.reco.discovery.has-scenario.scn.reco.fallback@1",
+    "rel.cap.reco.operations.contains.cap.reco.discovery@1",
+    "rel.cap.search.rank.has-scenario.scn.search.rank@1",
+    "rel.cap.search.retrieval.has-scenario.scn.search.empty@1",
+    "rel.rule.search.visibility.governs.scn.reco.fallback@1",
+    "rel.rule.search.visibility.governs.scn.search.empty@1",
+    "rel.scn.ads.measure.references.metric.ads.attributed-conversion@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "产品、测试与模型输出需要人审，以 T04、V06 核对业务边界，以 M4 复核用途与来源"
+  ]
+}

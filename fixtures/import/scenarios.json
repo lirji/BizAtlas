@@ -1,0 +1,318 @@
+[
+  {
+    "id": "I01",
+    "purpose": "正常，卡片与同批关系闭合",
+    "steps": [
+      {
+        "file": "normal.json",
+        "status": "COMPLETED",
+        "items": [
+          {
+            "code": "IMPORTED_DRAFT",
+            "pointer": ""
+          },
+          {
+            "code": "IMPORTED_DRAFT",
+            "pointer": ""
+          },
+          {
+            "code": "IMPORTED_DRAFT",
+            "pointer": ""
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "I02",
+    "purpose": "重复内容跨批与同批回执重放",
+    "steps": [
+      {
+        "file": "normal.json",
+        "status": "COMPLETED",
+        "items": [
+          {
+            "code": "IMPORTED_DRAFT",
+            "pointer": ""
+          },
+          {
+            "code": "IMPORTED_DRAFT",
+            "pointer": ""
+          },
+          {
+            "code": "IMPORTED_DRAFT",
+            "pointer": ""
+          }
+        ]
+      },
+      {
+        "file": "normal.md",
+        "status": "COMPLETED",
+        "replayed": true,
+        "items": [
+          {
+            "code": "IMPORTED_DRAFT",
+            "pointer": ""
+          },
+          {
+            "code": "IMPORTED_DRAFT",
+            "pointer": ""
+          },
+          {
+            "code": "IMPORTED_DRAFT",
+            "pointer": ""
+          }
+        ]
+      },
+      {
+        "file": "normal.json",
+        "batchId": "batch.fixture-duplicate",
+        "status": "COMPLETED",
+        "items": [
+          {
+            "code": "DUPLICATE",
+            "pointer": ""
+          },
+          {
+            "code": "DUPLICATE",
+            "pointer": ""
+          },
+          {
+            "code": "DUPLICATE",
+            "pointer": ""
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "I03",
+    "purpose": "缺失必填输出，定位到括号内字段",
+    "steps": [
+      {
+        "file": "missing.json",
+        "status": "PARTIAL",
+        "items": [
+          {
+            "code": "IMPORTED_DRAFT",
+            "pointer": ""
+          },
+          {
+            "code": "REQUIRED_FIELD",
+            "pointer": "/cards/1/body/outcome"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "I04",
+    "purpose": "阻断悬空关系",
+    "steps": [
+      {
+        "file": "dangling.json",
+        "status": "PARTIAL",
+        "items": [
+          {
+            "code": "IMPORTED_DRAFT",
+            "pointer": ""
+          },
+          {
+            "code": "IMPORTED_DRAFT",
+            "pointer": ""
+          },
+          {
+            "code": "REFERENCE_UNAVAILABLE",
+            "pointer": "/relations/0/target"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "I05",
+    "purpose": "同一知识版本禁止冲突覆盖，旧关系保持",
+    "steps": [
+      {
+        "file": "normal.json",
+        "status": "COMPLETED",
+        "items": [
+          {
+            "code": "IMPORTED_DRAFT",
+            "pointer": ""
+          },
+          {
+            "code": "IMPORTED_DRAFT",
+            "pointer": ""
+          },
+          {
+            "code": "IMPORTED_DRAFT",
+            "pointer": ""
+          }
+        ]
+      },
+      {
+        "file": "version-conflict.json",
+        "status": "PARTIAL",
+        "items": [
+          {
+            "code": "DUPLICATE",
+            "pointer": ""
+          },
+          {
+            "code": "VERSION_CONFLICT",
+            "pointer": "/cards/1"
+          },
+          {
+            "code": "DEPENDENCY_BLOCKED",
+            "pointer": "/relations/0/target"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "I06",
+    "purpose": "无权引用，不披露被拒端点的标识",
+    "inaccessible": [
+      "fn.fixture.private@1"
+    ],
+    "steps": [
+      {
+        "file": "unauthorized.json",
+        "status": "PARTIAL",
+        "items": [
+          {
+            "code": "IMPORTED_DRAFT",
+            "pointer": ""
+          },
+          {
+            "code": "IMPORTED_DRAFT",
+            "pointer": ""
+          },
+          {
+            "code": "REFERENCE_UNAVAILABLE",
+            "pointer": "/relations/0/target"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "I07",
+    "purpose": "部分成功，依赖失败的关系继续阻断",
+    "steps": [
+      {
+        "file": "partial.json",
+        "status": "PARTIAL",
+        "items": [
+          {
+            "code": "IMPORTED_DRAFT",
+            "pointer": ""
+          },
+          {
+            "code": "REQUIRED_FIELD",
+            "pointer": "/cards/1/body/outcome"
+          },
+          {
+            "code": "DEPENDENCY_BLOCKED",
+            "pointer": "/relations/0/target"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "I08",
+    "purpose": "修复后用新 revision 重试，回执重放与防同批换载荷",
+    "steps": [
+      {
+        "file": "partial.json",
+        "status": "PARTIAL",
+        "items": [
+          {
+            "code": "IMPORTED_DRAFT",
+            "pointer": ""
+          },
+          {
+            "code": "REQUIRED_FIELD",
+            "pointer": "/cards/1/body/outcome"
+          },
+          {
+            "code": "DEPENDENCY_BLOCKED",
+            "pointer": "/relations/0/target"
+          }
+        ]
+      },
+      {
+        "file": "retry.json",
+        "status": "COMPLETED",
+        "items": [
+          {
+            "code": "DUPLICATE",
+            "pointer": ""
+          },
+          {
+            "code": "IMPORTED_DRAFT",
+            "pointer": ""
+          },
+          {
+            "code": "IMPORTED_DRAFT",
+            "pointer": ""
+          }
+        ]
+      },
+      {
+        "file": "retry.json",
+        "status": "COMPLETED",
+        "replayed": true,
+        "items": [
+          {
+            "code": "DUPLICATE",
+            "pointer": ""
+          },
+          {
+            "code": "IMPORTED_DRAFT",
+            "pointer": ""
+          },
+          {
+            "code": "IMPORTED_DRAFT",
+            "pointer": ""
+          }
+        ]
+      },
+      {
+        "file": "normal.json",
+        "batchId": "batch.fixture-partial",
+        "revision": 2,
+        "status": "COMPLETED",
+        "replayed": true,
+        "items": [
+          {
+            "code": "DUPLICATE",
+            "pointer": ""
+          },
+          {
+            "code": "IMPORTED_DRAFT",
+            "pointer": ""
+          },
+          {
+            "code": "IMPORTED_DRAFT",
+            "pointer": ""
+          }
+        ]
+      },
+      {
+        "file": "retry.json",
+        "revision": 1,
+        "status": "REJECTED",
+        "items": [
+          {
+            "code": "BATCH_CONFLICT",
+            "pointer": "/revision"
+          }
+        ]
+      }
+    ]
+  }
+]

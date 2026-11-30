@@ -1,0 +1,603 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-1",
+  "batchId": "batch.b-end",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "cap.generic.management",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "通用后台对象管理",
+      "summary": "按授权让运营定位对象、执行管理动作并追溯结果。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.admin",
+        "terminal": "terminal.ops"
+      },
+      "scope": "后台对象管理参考，按组织、数据范围、角色和操作类型采用",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "outcome": "形成受控的后台管理闭环",
+        "boundary": "业务状态机及不可逆动作决策由具体领域拥有",
+        "level": "L1"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按授权让运营定位对象、执行管理动作并追溯结果。"
+        }
+      ]
+    },
+    {
+      "id": "cap.generic.verification",
+      "version": 2,
+      "type": "CAPABILITY",
+      "title": "通用资质核验",
+      "summary": "用适用清单和可追溯材料给出核验结果，缺件时可继续补充。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.admin"
+      },
+      "scope": "后台对象管理参考，按组织、数据范围、角色和操作类型采用",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "outcome": "结论包含对象、材料版本、清单版本及待办",
+        "boundary": "不直接授予平台经营权限，主体与材料要求由具体领域决定",
+        "level": "L2"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "用适用清单和可追溯材料给出核验结果，缺件时可继续补充。"
+        }
+      ]
+    },
+    {
+      "id": "scn.generic.verify",
+      "version": 2,
+      "type": "SCENARIO",
+      "title": "核验材料与补件",
+      "summary": "审核人从待办领取材料，形成通过、拒绝或补件结论。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.admin"
+      },
+      "scope": "后台对象管理参考，按组织、数据范围、角色和操作类型采用",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "材料已受理，核验人具备对应授权",
+        "path": "核对清单与证据，缺件给明确项。材料版本变化则复核",
+        "outcome": "记录理由、责任人、时点及后续动作"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "审核人从待办领取材料，形成通过、拒绝或补件结论。"
+        }
+      ]
+    },
+    {
+      "id": "cap.generic.bulk",
+      "version": 2,
+      "type": "CAPABILITY",
+      "title": "批量管理操作",
+      "summary": "批量动作按明确目标集处理并提供逐项结果。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.admin",
+        "terminal": "terminal.ops"
+      },
+      "scope": "后台对象管理参考，按组织、数据范围、角色和操作类型采用",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "outcome": "有权限的目标得到可追溯处置结果",
+        "boundary": "领域定义合法状态、整批原子性及可用补偿",
+        "level": "L2"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "批量动作按明确目标集处理并提供逐项结果。"
+        }
+      ]
+    },
+    {
+      "id": "scn.generic.bulk",
+      "version": 2,
+      "type": "SCENARIO",
+      "title": "按筛选结果批量停用",
+      "summary": "运营先确认目标范围，再查看成功、失败及可重试项。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.admin",
+        "terminal": "terminal.ops"
+      },
+      "scope": "后台对象管理参考，按组织、数据范围、角色和操作类型采用",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "运营选择本页对象或筛选命中的完整范围",
+        "path": "展示数量及排除项。重新检查当前权限和对象状态，返回逐项反馈",
+        "outcome": "已成功对象保留终态，失败对象有安全原因与可用后续动作"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "运营先确认目标范围，再查看成功、失败及可重试项。"
+        }
+      ]
+    },
+    {
+      "id": "rule.generic.bulk-scope",
+      "version": 2,
+      "type": "RULE",
+      "title": "批量部分成功与重试规则",
+      "summary": "允许部分成功时，只对授权且条件有效的对象执行，重试仅针对可重试失败项。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.admin"
+      },
+      "scope": "后台对象管理参考，按组织、数据范围、角色和操作类型采用",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "功能明确允许部分成功，提交范围固定",
+        "decision": "逐项校验，记录已完成、不可执行、可重试或结果未知。结果未知先查询",
+        "counterexample": "把已成功对象连同超时对象重新执行，或暴露无权对象信息"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "允许部分成功时，只对授权且条件有效的对象执行，重试仅针对可重试失败项。"
+        }
+      ]
+    },
+    {
+      "id": "cap.generic.audit",
+      "version": 2,
+      "type": "CAPABILITY",
+      "title": "管理操作审计",
+      "summary": "按影响与授权追溯影响业务对象的操作及结果。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.admin"
+      },
+      "scope": "后台对象管理参考，按组织、数据范围、角色和操作类型采用",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "outcome": "按业务责任和时间追到动作、依据、目标、结果",
+        "boundary": "简易浏览遥测与审计记录有不同用途，具体保留期限待项目确认",
+        "level": "L2"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按影响与授权追溯影响业务对象的操作及结果。"
+        }
+      ]
+    },
+    {
+      "id": "scn.generic.audit",
+      "version": 2,
+      "type": "SCENARIO",
+      "title": "查询批量作业审计",
+      "summary": "审计角色由批次追到授权范围内的单项结果和变更依据。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.admin",
+        "terminal": "terminal.ops"
+      },
+      "scope": "后台对象管理参考，按组织、数据范围、角色和操作类型采用",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "复盘者持批次号或对象号，具有审计权限",
+        "path": "查看操作人、提交时间、动作、范围、结果及必要的前后值。敏感字段脱敏",
+        "outcome": "能区分用户命令、作业结果和补偿操作，理由留痕"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "审计角色由批次追到授权范围内的单项结果和变更依据。"
+        }
+      ]
+    },
+    {
+      "id": "access.generic.scope",
+      "version": 2,
+      "type": "ACCESS_PATTERN",
+      "title": "角色动作与数据范围交集",
+      "summary": "查询、详情、提交、处理和下载按当前动作权限与可访问对象求交集。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.admin"
+      },
+      "scope": "后台对象管理参考，按组织、数据范围、角色和操作类型采用",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "subjects": "运营、审核员、普通只读人、导出任务触发者",
+        "policy": "列权限与对象权限分别判断。查询分页之前过滤对象，执行与文件领取重新核验权限",
+        "denials": "对象离开管理范围时显示通用不可处理提示，不用错误明细揭示对象存在"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "查询、详情、提交、处理和下载按当前动作权限与可访问对象求交集。"
+        },
+        {
+          "id": "c2",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "Shopify 的订单及商品操作按能力拆分，导出等动作有对应权限。",
+          "evidence": [
+            {
+              "source": "src.shopify.permissions",
+              "locator": "Orders 与 Products 权限分项",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fn.generic.export",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "异步导出列表结果",
+      "summary": "把授权范围内的列和对象生成可追溯的导出作业并限制领取。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.admin"
+      },
+      "scope": "后台对象管理参考，按组织、数据范围、角色和操作类型采用",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "输入筛选快照或已选 ID、列集合与业务目的",
+        "behavior": "区分待生成、生成中、可下载、失败、过期。领取时再次校验访问范围。较大结果由作业处理",
+        "outcome": "展示明确范围、生成时间、失败原因与可重试入口，记录下载审计"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "把授权范围内的列和对象生成可追溯的导出作业并限制领取。"
+        },
+        {
+          "id": "c2",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "Shopify 支持选择订单或指定范围导出。交付方式包含下载与邮件。",
+          "evidence": [
+            {
+              "source": "src.shopify.export",
+              "locator": "Export your orders",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "Shopify 商品 CSV 可从商品管理发起，导出范围可选。",
+          "evidence": [
+            {
+              "source": "src.shopify.product-export",
+              "locator": "Export your products",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ux.generic.list",
+      "version": 2,
+      "type": "UX_PATTERN",
+      "title": "通用后台列表",
+      "summary": "以查询定位、范围明确的选择及结果恢复为核心组织后台列表。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.admin",
+        "terminal": "terminal.ops"
+      },
+      "scope": "后台对象管理参考，按组织、数据范围、角色和操作类型采用",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "在授权对象中查找、比较、打开详情并执行适用动作",
+        "navigation": "模块导航进入，返回列表恢复查询、排序与页定位",
+        "layout": "顶部筛选与当前范围，工具栏管理列、排序、导出，中部表格，下部页信息，批量结果侧栏",
+        "elements": "关键词、结构化筛选、列定义、空值格式、稳定次序、分页、跨页选择数量",
+        "actions": "清空条件、排序、切页、列显隐和顺序、详情、按当前范围导出、可选批量动作",
+        "states": "首次加载、真空、筛选无匹配、查询失败保留旧结果、批量部分失败、导出过期",
+        "permissions": "行权过滤先于分页。列设置只在允许字段中。条件改变清理或重确认选中"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "以查询定位、范围明确的选择及结果恢复为核心组织后台列表。"
+        },
+        {
+          "id": "c2",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "Shopify 订单可按业务状态等条件筛选，并保存视图以便重用。",
+          "evidence": [
+            {
+              "source": "src.shopify.filters",
+              "locator": "Filter your orders",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ux.product.list",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "商品列表",
+      "summary": "在商品业务上下文复用列表，区分商品与 SKU 的展示层级。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.product",
+        "terminal": "terminal.merchant"
+      },
+      "scope": "后台对象管理参考，按组织、数据范围、角色和操作类型采用",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "定位商品及影响上架的变体问题",
+        "navigation": "商品管理 / 商品列表，详情返回原视图",
+        "elements": "商品名、商品编号、在售状态、渠道、变体数量、可售库存口径。筛选渠道、状态与库存范围",
+        "actions": "改渠道可见性、批量上下架预检、导出允许的商品列",
+        "states": "归档态、缺库存、SKU 部分失败分别反馈",
+        "permissions": "编辑商品、控制渠道、导出分别授权，价格和库存依岗位遮蔽"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "在商品业务上下文复用列表，区分商品与 SKU 的展示层级。"
+        }
+      ]
+    },
+    {
+      "id": "ux.order.list",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "订单列表",
+      "summary": "在订单业务上下文独立呈现支付、履约、售后状态和待办。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.order",
+        "terminal": "terminal.merchant"
+      },
+      "scope": "后台对象管理参考，按组织、数据范围、角色和操作类型采用",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "定位待处理订单并选择合规操作",
+        "navigation": "订单管理 / 订单列表，详情返回原查询",
+        "elements": "订单号、渠道、付款/履约/售后状态、下单时间及币种。按三类状态分别筛选，默认下单时间倒序加单号次序",
+        "actions": "查看履约，批量预检合法对象，按范围导出",
+        "states": "部分发货、退款中、导出构建失败有单独状态",
+        "permissions": "地址、联系方式等按角色脱敏，退款和导出分别授权"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "在订单业务上下文独立呈现支付、履约、售后状态和待办。"
+        },
+        {
+          "id": "c2",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "Shopify 的订单时间和不同处理状态可以作为查找条件。",
+          "evidence": [
+            {
+              "source": "src.shopify.filters",
+              "locator": "Available order filters",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.cap.generic.management.contains.cap.generic.verification",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "local:cap.generic.management",
+      "target": "local:cap.generic.verification",
+      "reason": "下级能力产出支撑父能力目标，主归属唯一",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.generic.management.contains.cap.generic.bulk",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "local:cap.generic.management",
+      "target": "local:cap.generic.bulk",
+      "reason": "下级能力产出支撑父能力目标，主归属唯一",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.generic.management.contains.cap.generic.audit",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "local:cap.generic.management",
+      "target": "local:cap.generic.audit",
+      "reason": "下级能力产出支撑父能力目标，主归属唯一",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.generic.verification.has-scenario.scn.generic.verify",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "local:cap.generic.verification",
+      "target": "local:scn.generic.verify",
+      "reason": "该任务呈现目标能力在所列语境中的可观察结果",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.cap.generic.bulk.has-scenario.scn.generic.bulk",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "local:cap.generic.bulk",
+      "target": "local:scn.generic.bulk",
+      "reason": "该任务呈现目标能力在所列语境中的可观察结果",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.cap.generic.audit.has-scenario.scn.generic.audit",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "local:cap.generic.audit",
+      "target": "local:scn.generic.audit",
+      "reason": "该任务呈现目标能力在所列语境中的可观察结果",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.rule.generic.bulk-scope.governs.scn.generic.bulk",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "local:rule.generic.bulk-scope",
+      "target": "local:scn.generic.bulk",
+      "reason": "批量停用采用逐项校验与部分成功策略",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "conditions": {
+        "bulkPolicy": [
+          "partial"
+        ]
+      }
+    },
+    {
+      "id": "rel.ux.generic.list.references.access.generic.scope",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "local:ux.generic.list",
+      "target": "local:access.generic.scope",
+      "reason": "列表、详情与下载的授权校验",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.generic.list.references.fn.generic.export",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "local:ux.generic.list",
+      "target": "local:fn.generic.export",
+      "reason": "授权导出及状态反馈",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.generic.list.references.cap.generic.audit",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "local:ux.generic.list",
+      "target": "local:cap.generic.audit",
+      "reason": "批量动作与导出需要可追溯",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.product.list.variant-of.ux.generic.list",
+      "version": 1,
+      "type": "VARIANT_OF",
+      "source": "local:ux.product.list",
+      "target": "local:ux.generic.list",
+      "reason": "继续遵循原分页、选择和授权限制，增量应用领域字段及策略",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "conditions": {
+        "domain": [
+          "domain.product"
+        ]
+      },
+      "inherit": [
+        "/body/layout"
+      ],
+      "override": [
+        "/body/task",
+        "/body/navigation",
+        "/body/elements",
+        "/body/actions",
+        "/body/states",
+        "/body/permissions"
+      ]
+    },
+    {
+      "id": "rel.ux.order.list.variant-of.ux.generic.list",
+      "version": 1,
+      "type": "VARIANT_OF",
+      "source": "local:ux.order.list",
+      "target": "local:ux.generic.list",
+      "reason": "继续遵循原分页、选择和授权限制，增量应用领域字段及策略",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "conditions": {
+        "domain": [
+          "domain.order"
+        ]
+      },
+      "inherit": [
+        "/body/layout"
+      ],
+      "override": [
+        "/body/task",
+        "/body/navigation",
+        "/body/elements",
+        "/body/actions",
+        "/body/states",
+        "/body/permissions"
+      ]
+    }
+  ]
+}

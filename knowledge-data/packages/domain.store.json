@@ -1,0 +1,188 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-1",
+  "id": "pkg.domain.store",
+  "version": 1,
+  "kind": "DOMAIN",
+  "title": "商家与店铺领域学习包",
+  "scope": "浏览店铺从准入到退出的生命周期，研究门槛。",
+  "use": "RESEARCH",
+  "owner": "专题编辑角色",
+  "reviewTrigger": "业务范围、许可、证据或依赖版本变化时复核",
+  "members": [
+    {
+      "ref": "cap.shop.lifecycle@2",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "cap.shop.admission@2",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "cap.shop.intake@2",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "cap.shop.qualification@2",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "scn.shop.initial@2",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "scn.shop.renewal@2",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "fn.shop.submit@2",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "fn.shop.review-decision@2",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "rule.shop.evidence@2",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "cap.shop.profile@1",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "scn.shop.profile@1",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "cap.shop.operation@1",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "scn.shop.pause@1",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "fn.shop.configure@1",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "cap.shop.service@1",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "scn.shop.service@1",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "cap.shop.governance@1",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "scn.shop.appeal@1",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "cap.shop.analytics@1",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "scn.shop.analytics@1",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "metric.shop.paid-orders@1",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "fn.shop.inspect@2",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "ux.shop.list@2",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "ux.shop.review@2",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "cap.generic.verification@2",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "cap.generic.audit@2",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "ux.generic.list@2",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    }
+  ],
+  "relations": [
+    "rel.cap.shop.admission.contains.cap.shop.intake@1",
+    "rel.cap.shop.admission.contains.cap.shop.qualification@1",
+    "rel.cap.shop.admission.has-scenario.scn.shop.initial@1",
+    "rel.cap.shop.analytics.has-scenario.scn.shop.analytics@1",
+    "rel.cap.shop.governance.has-scenario.scn.shop.appeal@1",
+    "rel.cap.shop.intake.has-scenario.scn.shop.initial@1",
+    "rel.cap.shop.lifecycle.contains.cap.shop.admission@1",
+    "rel.cap.shop.lifecycle.contains.cap.shop.analytics@1",
+    "rel.cap.shop.lifecycle.contains.cap.shop.governance@1",
+    "rel.cap.shop.lifecycle.contains.cap.shop.operation@1",
+    "rel.cap.shop.lifecycle.contains.cap.shop.profile@1",
+    "rel.cap.shop.lifecycle.contains.cap.shop.service@1",
+    "rel.cap.shop.operation.has-scenario.scn.shop.pause@1",
+    "rel.cap.shop.profile.has-scenario.scn.shop.profile@1",
+    "rel.cap.shop.qualification.has-scenario.scn.shop.initial@1",
+    "rel.cap.shop.qualification.has-scenario.scn.shop.renewal@1",
+    "rel.cap.shop.qualification.requires.cap.generic.verification@1",
+    "rel.cap.shop.qualification.variant-of.cap.generic.verification@1",
+    "rel.cap.shop.service.has-scenario.scn.shop.service@1",
+    "rel.rule.shop.evidence.governs.fn.shop.review-decision@1",
+    "rel.rule.shop.evidence.governs.scn.shop.initial@1",
+    "rel.rule.shop.evidence.governs.scn.shop.renewal@1",
+    "rel.scn.shop.analytics.references.metric.shop.paid-orders@1",
+    "rel.scn.shop.initial.realized-by.fn.shop.review-decision@1",
+    "rel.scn.shop.initial.realized-by.fn.shop.submit@1",
+    "rel.scn.shop.pause.references.fn.shop.configure@1",
+    "rel.shop.admission-audit@2",
+    "rel.ux.generic.list.references.cap.generic.audit@1",
+    "rel.ux.shop.list.references.fn.shop.inspect@1",
+    "rel.ux.shop.list.references.ux.shop.review@1",
+    "rel.ux.shop.list.variant-of.ux.generic.list@1",
+    "rel.ux.shop.review.references.fn.shop.review-decision@1",
+    "rel.ux.shop.review.references.rule.shop.evidence@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "未覆盖经营地区政策及所有退出结算路径"
+  ]
+}

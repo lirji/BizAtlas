@@ -1,0 +1,335 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "taxonomyVersion",
+    "batchId",
+    "revision",
+    "cards",
+    "relations"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "taxonomyVersion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "batchId": {
+      "type": "string",
+      "pattern": "^batch\\.[a-z][a-z0-9-]*$"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "cards": {
+      "type": "array",
+      "items": {
+        "$ref": "knowledge-card.schema.json"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "relations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "version",
+          "type",
+          "source",
+          "target",
+          "reason",
+          "state",
+          "evidenceLevel"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^rel\\.[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "CONTAINS",
+              "HAS_SCENARIO",
+              "REALIZED_BY",
+              "GOVERNS",
+              "REQUIRES",
+              "RELATED_TO",
+              "CONFLICTS_WITH",
+              "ALTERNATIVE_TO",
+              "VARIANT_OF",
+              "SUPERSEDED_BY",
+              "REFERENCES"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "pattern": "^(local:[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+|[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+@[1-9][0-9]*)$"
+          },
+          "target": {
+            "type": "string",
+            "pattern": "^(local:[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+|[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+@[1-9][0-9]*)$"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "IN_REVIEW",
+              "PUBLISHED",
+              "DEPRECATED",
+              "WITHDRAWN"
+            ]
+          },
+          "conditions": {
+            "$ref": "knowledge-card.schema.json#/$defs/conditions"
+          },
+          "evidenceLevel": {
+            "type": "string",
+            "enum": [
+              "E0",
+              "E1",
+              "E2",
+              "DISPUTED"
+            ]
+          },
+          "inherit": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^/body/[a-zA-Z]+$"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "override": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^/body/[a-zA-Z]+$"
+            },
+            "minItems": 0,
+            "uniqueItems": true
+          },
+          "primary": {
+            "type": "boolean"
+          },
+          "strength": {
+            "type": "string",
+            "enum": [
+              "HARD",
+              "SOFT"
+            ]
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "source",
+                "locator",
+                "stance"
+              ],
+              "properties": {
+                "source": {
+                  "type": "string",
+                  "pattern": "^src\\.[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$"
+                },
+                "locator": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "stance": {
+                  "type": "string",
+                  "enum": [
+                    "SUPPORTS",
+                    "CONTRADICTS",
+                    "CONTEXT"
+                  ]
+                }
+              }
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "effectiveFrom": {
+            "type": "string",
+            "format": "date"
+          },
+          "effectiveUntil": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "evidenceLevel": {
+                  "enum": [
+                    "E1",
+                    "E2",
+                    "DISPUTED"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "evidence"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "HAS_SCENARIO"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "primary"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "REQUIRES"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "strength"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "VARIANT_OF"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "conditions",
+                "inherit",
+                "override"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "CONFLICTS_WITH"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "conditions"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "ALTERNATIVE_TO"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "conditions"
+              ]
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "primary"
+              ]
+            },
+            "then": {
+              "properties": {
+                "type": {
+                  "const": "HAS_SCENARIO"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "strength"
+              ]
+            },
+            "then": {
+              "properties": {
+                "type": {
+                  "const": "REQUIRES"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "inherit"
+              ]
+            },
+            "then": {
+              "properties": {
+                "type": {
+                  "const": "VARIANT_OF"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "override"
+              ]
+            },
+            "then": {
+              "properties": {
+                "type": {
+                  "const": "VARIANT_OF"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    }
+  },
+  "title": "BizAtlas knowledge exchange batch v1"
+}

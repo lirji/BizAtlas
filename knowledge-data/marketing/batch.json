@@ -1,0 +1,465 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-1",
+  "batchId": "batch.marketing",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "cap.draw.campaign",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "抽奖活动运营",
+      "summary": "把活动配置、参与、确认、履约和复盘组织成一项可运营业务。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing"
+      },
+      "scope": "需先确认活动许可、参与范围、渠道、时区和活动版本",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "outcome": "活动按明确版本和负责人推进至关闭，未完成履约仍可查",
+        "boundary": "参与资格、资金及合规需按地区、渠道和具体活动确认",
+        "level": "L1"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "把活动配置、参与、确认、履约和复盘组织成一项可运营业务。"
+        }
+      ]
+    },
+    {
+      "id": "cap.draw.participation",
+      "version": 2,
+      "type": "CAPABILITY",
+      "title": "抽奖参与与结果确认",
+      "summary": "对一次有效机会交付唯一、可追踪的参与结果。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing"
+      },
+      "scope": "需先确认活动许可、参与范围、渠道、时区和活动版本",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "outcome": "机会和参与记录可对应，结果稳定可查",
+        "boundary": "发放与领取由履约能力拥有，未确认时保持处理中",
+        "level": "L2"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "对一次有效机会交付唯一、可追踪的参与结果。"
+        }
+      ]
+    },
+    {
+      "id": "cap.draw.fulfil",
+      "version": 2,
+      "type": "CAPABILITY",
+      "title": "中奖权益履约",
+      "summary": "根据已确认中奖记录完成发放、领取或授权异常处置。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing"
+      },
+      "scope": "需先确认活动许可、参与范围、渠道、时区和活动版本",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "outcome": "每个权益有独立可追踪的处理及对账结果",
+        "boundary": "实物、积分、券或其他权益按对应交付方契约及活动条款处理",
+        "level": "L2"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "根据已确认中奖记录完成发放、领取或授权异常处置。"
+        }
+      ]
+    },
+    {
+      "id": "flow.draw.lifecycle",
+      "version": 1,
+      "type": "FLOW",
+      "title": "抽奖活动生命周期",
+      "summary": "分离活动运行阶段、参与结果和履约状态，运营可暂停新参与。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing"
+      },
+      "scope": "需先确认活动许可、参与范围、渠道、时区和活动版本",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "草稿开始，结束后进入存量履约与复盘",
+        "steps": "定义资格、时区、机会、奖池与预算。复核后排期、上线、停新参与、对账和归档",
+        "branches": "活动中途变更新建规则版本，从明确时间切换。紧急停用先切断新参与，已确认记录按原活动范围处置"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "分离活动运行阶段、参与结果和履约状态，运营可暂停新参与。"
+        }
+      ]
+    },
+    {
+      "id": "rule.draw.eligibility",
+      "version": 1,
+      "type": "RULE",
+      "title": "抽奖资格与次数限制",
+      "summary": "资格和机会绑定活动版本、参与身份及有效时间窗。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing"
+      },
+      "scope": "需先确认活动许可、参与范围、渠道、时区和活动版本",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "参与由受控入口发起，已知地区、身份、渠道、业务时区与活动版本",
+        "decision": "校验资格、机会来源、次数和时间。确认领取截止与参与截止分别显示",
+        "counterexample": "把参与窗口当作领取窗口，或把一个活动的区域限制应用到所有活动"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "资格和机会绑定活动版本、参与身份及有效时间窗。"
+        },
+        {
+          "id": "c2",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "2025 年英国活动实例区分参赛资格、玩法和特定奖项的申领截止时间。",
+          "evidence": [
+            {
+              "source": "src.mcd.rules",
+              "locator": "Eligibility 与 How to Claim，§5.3",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rule.draw.pool",
+      "version": 1,
+      "type": "RULE",
+      "title": "奖池容量与预算约束",
+      "summary": "开跑前明确奖项权重、可用库存和预算。确认结果前验证资源可承诺。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing"
+      },
+      "scope": "需先确认活动许可、参与范围、渠道、时区和活动版本",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "活动版本有已核准的奖池、概率或分配策略、预算与时段配置",
+        "decision": "区分未中、奖品耗尽与服务不可用。校验权重和耗尽策略。核对已占用、已发放与已回退。预算异常停止新增并留审计",
+        "counterexample": "在库存为零时承诺中奖，或用户提交后悄悄换用另一版规则"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "开跑前明确奖项权重、可用库存和预算。确认结果前验证资源可承诺。"
+        }
+      ]
+    },
+    {
+      "id": "scn.draw.result",
+      "version": 2,
+      "type": "SCENARIO",
+      "title": "一次抽奖确认",
+      "summary": "参与者用一个有效机会提交，得到中奖、未中奖或可查询的处理中结果。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing"
+      },
+      "scope": "需先确认活动许可、参与范围、渠道、时区和活动版本",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "用户通过资格检查并使用有效机会",
+        "path": "记录参与标识及活动版本，应用奖池约束，生成可查结果。对短时间重复参与、异常机会来源等信号进入授权核查。限制范围、负责人和恢复条件应可追溯",
+        "outcome": "成功确认结果用于后续履约。异常仍保留同一记录"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "参与者用一个有效机会提交，得到中奖、未中奖或可查询的处理中结果。"
+        }
+      ]
+    },
+    {
+      "id": "scn.draw.retry",
+      "version": 2,
+      "type": "SCENARIO",
+      "title": "抽奖超时与同次查询",
+      "summary": "请求超时后沿同一次参与记录查结果，保留未确认语义。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing"
+      },
+      "scope": "需先确认活动许可、参与范围、渠道、时区和活动版本",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "客户端等待超时，保留活动和参与标识",
+        "path": "查询既有参与。已有结果直接返回，未知进入核对，用户可回到记录页",
+        "outcome": "用原机会取得同一结果或进度，运营按日志和机会记录核对"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "请求超时后沿同一次参与记录查结果，保留未确认语义。"
+        }
+      ]
+    },
+    {
+      "id": "rule.draw.single-result",
+      "version": 2,
+      "type": "RULE",
+      "title": "抽奖结果单次确认",
+      "summary": "同一活动与参与标识只确认一次结果，重试按已有结果与状态恢复。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing"
+      },
+      "scope": "需先确认活动许可、参与范围、渠道、时区和活动版本",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "同一活动内重复提交或查状态",
+        "decision": "若已有结果则返回该记录。若回执未知先核对，不新使用机会或占奖品",
+        "counterexample": "将网络超时当作业务失败，二次扣减机会或库存"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "同一活动与参与标识只确认一次结果，重试按已有结果与状态恢复。"
+        }
+      ]
+    },
+    {
+      "id": "scn.draw.issue",
+      "version": 2,
+      "type": "SCENARIO",
+      "title": "奖品发放、失败和补偿",
+      "summary": "依据中奖记录发放权益，明确第三方回执未知的处理和人工补发限制。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing"
+      },
+      "scope": "需先确认活动许可、参与范围、渠道、时区和活动版本",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "已有中奖记录及可追溯发放目标",
+        "path": "请求发放，区分已发、已领、失败、未知与失效。未知先对账。确认失败后按授权重试或补发",
+        "outcome": "记录权益身份、发放/申领时间、失败原因和责任人，不重复兑现"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "依据中奖记录发放权益，明确第三方回执未知的处理和人工补发限制。"
+        }
+      ]
+    },
+    {
+      "id": "metric.draw.claim",
+      "version": 1,
+      "type": "METRIC",
+      "title": "奖品领取率",
+      "summary": "用同一获奖批次统计已领取比例，明确申领期尚未结束的数据。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing"
+      },
+      "scope": "需先确认活动许可、参与范围、渠道、时区和活动版本",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "population": "有效中奖记录且需申领的权益，按获奖批次与活动业务时间观察",
+        "calculation": "分子为截至观察时间已成功领取的去重权益数，分母为该批次需领取的有效权益数。运营可并列观察参与、中奖、发放、领取、有效成本等数据，各用独立口径",
+        "exclusions": "剔除测试、确认撤销及无需申领奖项。申领未到期标注未完结，零分母无数据"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "用同一获奖批次统计已领取比例，明确申领期尚未结束的数据。"
+        }
+      ]
+    },
+    {
+      "id": "ux.draw.console",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "抽奖活动运营工作台",
+      "summary": "在一个工作台配置活动、奖池及规则，并追溯发放、库存和经营表现。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "需先确认活动许可、参与范围、渠道、时区和活动版本",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "上线前配置与审核，上线后处理异常及对账",
+        "navigation": "营销运营 / 活动列表 / 抽奖详情，切换配置、中奖记录、发放异常、分析",
+        "layout": "顶部状态、配置版本与影响范围。主区按阶段呈现。待办区集中风险和未知回执",
+        "elements": "活动时区、起止时间、渠道、资格、机会、权重、库存、预算、参与人数、获奖和领取指标",
+        "actions": "预览、提交审核、暂停新参与、按记录核对、申请授权补发",
+        "states": "配置未审核、库存预警、未知回执、失败、过期及无权字段",
+        "permissions": "编辑、上线、补偿和导出分别授权，人工高风险处置走审核"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "在一个工作台配置活动、奖池及规则，并追溯发放、库存和经营表现。"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.cap.draw.campaign.contains.cap.draw.participation",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "local:cap.draw.campaign",
+      "target": "local:cap.draw.participation",
+      "reason": "下级能力产出支撑父能力目标，主归属唯一",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.draw.campaign.contains.cap.draw.fulfil",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "local:cap.draw.campaign",
+      "target": "local:cap.draw.fulfil",
+      "reason": "下级能力产出支撑父能力目标，主归属唯一",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.draw.participation.has-scenario.scn.draw.result",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "local:cap.draw.participation",
+      "target": "local:scn.draw.result",
+      "reason": "该任务呈现目标能力在所列语境中的可观察结果",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.cap.draw.participation.has-scenario.scn.draw.retry",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "local:cap.draw.participation",
+      "target": "local:scn.draw.retry",
+      "reason": "该任务呈现目标能力在所列语境中的可观察结果",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.cap.draw.fulfil.has-scenario.scn.draw.issue",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "local:cap.draw.fulfil",
+      "target": "local:scn.draw.issue",
+      "reason": "该任务呈现目标能力在所列语境中的可观察结果",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.rule.draw.eligibility.governs.scn.draw.result",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "local:rule.draw.eligibility",
+      "target": "local:scn.draw.result",
+      "reason": "活动规则约束参与资格、资源或结果",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.draw.pool.governs.scn.draw.result",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "local:rule.draw.pool",
+      "target": "local:scn.draw.result",
+      "reason": "活动规则约束参与资格、资源或结果",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.draw.single-result.governs.scn.draw.retry",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "local:rule.draw.single-result",
+      "target": "local:scn.draw.retry",
+      "reason": "活动规则约束参与资格、资源或结果",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.draw.console.references.flow.draw.lifecycle",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "local:ux.draw.console",
+      "target": "local:flow.draw.lifecycle",
+      "reason": "运营工作台按活动阶段组织",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.draw.console.references.metric.draw.claim",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "local:ux.draw.console",
+      "target": "local:metric.draw.claim",
+      "reason": "领取指标独立展示适用人群和时间",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.draw.lifecycle.references.scn.draw.issue",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "local:flow.draw.lifecycle",
+      "target": "local:scn.draw.issue",
+      "reason": "活动关闭后继续跟踪未结权益",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    }
+  ]
+}

@@ -1,0 +1,137 @@
+{
+  "src.amazon.register": {
+    "publisher": "Amazon",
+    "title": "Seller registration guide",
+    "url": "https://sell.amazon.com/sell/registration-guide",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.details": {
+    "publisher": "Shopify",
+    "title": "Managing store details",
+    "url": "https://help.shopify.com/en/manual/your-account/manage-orgs-and-stores/manage-store-details",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.pause": {
+    "publisher": "Shopify",
+    "title": "Reopening your store from the Pause and Build plan",
+    "url": "https://help.shopify.com/en/manual/your-account/manage-orgs-and-stores/manage-pricing-plan/pause-store",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.fulfil": {
+    "publisher": "Shopify",
+    "title": "Order fulfillment and shipping features",
+    "url": "https://help.shopify.com/en/manual/fulfillment/features-overview",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.dashboard": {
+    "publisher": "Shopify",
+    "title": "Analytics overview dashboard",
+    "url": "https://help.shopify.com/en/manual/reports-and-analytics/shopify-reports/overview-dashboard",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.permissions": {
+    "publisher": "Shopify",
+    "title": "Store permissions",
+    "url": "https://help.shopify.com/en/manual/your-account/users/roles/permissions/store-permissions",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.filters": {
+    "publisher": "Shopify",
+    "title": "Filtering orders",
+    "url": "https://help.shopify.com/en/manual/fulfillment/managing-orders/viewing-orders/filtering-orders",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.export": {
+    "publisher": "Shopify",
+    "title": "Exporting orders",
+    "url": "https://help.shopify.com/en/manual/fulfillment/managing-orders/exporting-orders",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.product-export": {
+    "publisher": "Shopify",
+    "title": "Exporting products",
+    "url": "https://help.shopify.com/en/manual/products/import-export/export-products",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.mcd.rules": {
+    "publisher": "McDonald’s UK",
+    "title": "Monopoly Consumer Rules 2025",
+    "url": "https://www.mcdonalds.com/gb/en-gb/terms-and-conditions/monopoly-consumer-rules-2025.html",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.google.search": {
+    "publisher": "Google Search Central",
+    "title": "How Google Search Works",
+    "url": "https://developers.google.com/search/docs/fundamentals/how-search-works",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.google.reco": {
+    "publisher": "Google for Developers",
+    "title": "Recommendation systems overview",
+    "url": "https://developers.google.com/machine-learning/recommendation/overview/types",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.google.rank": {
+    "publisher": "Google Ads",
+    "title": "About Ad Rank",
+    "url": "https://support.google.com/google-ads/answer/1722122",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.google.window": {
+    "publisher": "Google Ads",
+    "title": "About conversion windows",
+    "url": "https://support.google.com/google-ads/answer/3123169",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.google.experiment": {
+    "publisher": "Google Ads",
+    "title": "About custom experiments",
+    "url": "https://support.google.com/google-ads/answer/10683687",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-1",
+  "id": "pkg.topic.draw",
+  "version": 1,
+  "kind": "TOPIC",
+  "title": "营销抽奖研究包",
+  "scope": "演练活动、机会、奖池约束与发放补偿。",
+  "use": "RESEARCH",
+  "owner": "专题编辑角色",
+  "reviewTrigger": "业务范围、许可、证据或依赖版本变化时复核",
+  "members": [
+    {
+      "ref": "cap.draw.campaign@1",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "cap.draw.participation@2",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "cap.draw.fulfil@2",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "flow.draw.lifecycle@1",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "rule.draw.eligibility@1",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "rule.draw.pool@1",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "scn.draw.result@2",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "scn.draw.retry@2",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "rule.draw.single-result@2",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "scn.draw.issue@2",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "metric.draw.claim@1",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "ux.draw.console@1",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    }
+  ],
+  "relations": [
+    "rel.cap.draw.campaign.contains.cap.draw.fulfil@1",
+    "rel.cap.draw.campaign.contains.cap.draw.participation@1",
+    "rel.cap.draw.fulfil.has-scenario.scn.draw.issue@1",
+    "rel.cap.draw.participation.has-scenario.scn.draw.result@1",
+    "rel.cap.draw.participation.has-scenario.scn.draw.retry@1",
+    "rel.flow.draw.lifecycle.references.scn.draw.issue@1",
+    "rel.rule.draw.eligibility.governs.scn.draw.result@1",
+    "rel.rule.draw.pool.governs.scn.draw.result@1",
+    "rel.rule.draw.single-result.governs.scn.draw.retry@1",
+    "rel.ux.draw.console.references.flow.draw.lifecycle@1",
+    "rel.ux.draw.console.references.metric.draw.claim@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "库存、预算和促销资格未获领域核验"
+  ]
+}

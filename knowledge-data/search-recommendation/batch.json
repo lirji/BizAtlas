@@ -1,0 +1,560 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-1",
+  "batchId": "batch.discovery",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "cap.discovery.delivery",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "商品信息分发",
+      "summary": "通过用户明确搜索或发现入口提供可见商品，并区分付费展示。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.search"
+      },
+      "scope": "平台商品信息分发参考，按入口、授权语境、流量和观测窗口核验",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "outcome": "可解释地交付自然结果或有付费标识的展示",
+        "boundary": "搜索、推荐与广告各有目标及授权约束，跨领域编排用关系和地图",
+        "level": "L1"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "通过用户明确搜索或发现入口提供可见商品，并区分付费展示。"
+        }
+      ]
+    },
+    {
+      "id": "cap.search.retrieval",
+      "version": 2,
+      "type": "CAPABILITY",
+      "title": "商品搜索召回",
+      "summary": "把用户查询和筛选理解为可尝试匹配的要求，形成可见候选。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.search"
+      },
+      "scope": "平台商品信息分发参考，按入口、授权语境、流量和观测窗口核验",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "outcome": "识别品牌、规格、类目、别名或歧义，按语种和候选可见范围输出集合",
+        "boundary": "召回只生成候选，排序、推荐和广告独立决策",
+        "level": "L2"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "把用户查询和筛选理解为可尝试匹配的要求，形成可见候选。"
+        },
+        {
+          "id": "c2",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "Google Search 按查询返回相关信息，搜索结果类型会根据查询变化。",
+          "evidence": [
+            {
+              "source": "src.google.search",
+              "locator": "Serving search results",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cap.search.rank",
+      "version": 2,
+      "type": "CAPABILITY",
+      "title": "商品搜索排序",
+      "summary": "按查询目标、策略和约束排列已召回的自然结果。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.search"
+      },
+      "scope": "平台商品信息分发参考，按入口、授权语境、流量和观测窗口核验",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "outcome": "对可见候选形成有次序的结果并记录适用策略",
+        "boundary": "付费位按另一路决策并标识。排序故障只能降级到合法候选",
+        "level": "L2"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按查询目标、策略和约束排列已召回的自然结果。"
+        }
+      ]
+    },
+    {
+      "id": "scn.search.empty",
+      "version": 2,
+      "type": "SCENARIO",
+      "title": "无结果与可见性约束",
+      "summary": "用户查询没有合法候选时，提供修改条件或进入明确标记的替代入口。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.search"
+      },
+      "scope": "平台商品信息分发参考，按入口、授权语境、流量和观测窗口核验",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "消费者发起明确查询或应用筛选",
+        "path": "查同义改写后是否有可见结果。有建议时说明调整路径。没有合法结果时显示无结果",
+        "outcome": "不把无法访问的候选作为替代项，保留可复核的空结果原因"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "用户查询没有合法候选时，提供修改条件或进入明确标记的替代入口。"
+        }
+      ]
+    },
+    {
+      "id": "scn.search.rank",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "查询排序与回退评估",
+      "summary": "在保留可见性前提下选择对照排序或回退版本，并复核核心指标。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.search"
+      },
+      "scope": "平台商品信息分发参考，按入口、授权语境、流量和观测窗口核验",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "搜索获得候选，当前排序策略到期、故障或进入实验",
+        "path": "先按适用版本排序。失败按可解释稳定策略回退。实验明确人群、时间、主指标、停止门槛和回滚版本",
+        "outcome": "记录版本、流量、空结果和延迟。无合法候选保留空态"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "在保留可见性前提下选择对照排序或回退版本，并复核核心指标。"
+        },
+        {
+          "id": "c2",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "Google Ads 自定义实验可划分原活动与试验活动的流量和预算。该例只作为异域对照，不能证明电商搜索的归因实现。",
+          "evidence": [
+            {
+              "source": "src.google.experiment",
+              "locator": "How it works",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rule.search.visibility",
+      "version": 2,
+      "type": "RULE",
+      "title": "自然结果和回退的可见性",
+      "summary": "回退、改写、排序和推荐均沿用各自上下文已生效的可见性约束。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.search"
+      },
+      "scope": "平台商品信息分发参考，按入口、授权语境、流量和观测窗口核验",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "候选需输出到当前地区、角色、渠道及可售范围",
+        "decision": "先应用访问和业务可见约束。回退不绕开约束。上下文不足时按既定安全策略返回",
+        "counterexample": "因为向量或热门回退而展示已隐藏商品"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "回退、改写、排序和推荐均沿用各自上下文已生效的可见性约束。"
+        }
+      ]
+    },
+    {
+      "id": "cap.reco.discovery",
+      "version": 2,
+      "type": "CAPABILITY",
+      "title": "个性化商品发现",
+      "summary": "为发现入口提供合法的个性化候选，在不适用时提供明确的非个性化回退。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.reco"
+      },
+      "scope": "平台商品信息分发参考，按入口、授权语境、流量和观测窗口核验",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "outcome": "根据可用语境、候选和目标组织商品发现，结果符合有效约束",
+        "boundary": "用户主动查询与赞助投放由各自机制执行，行为授权未知需回退",
+        "level": "L2"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "为发现入口提供合法的个性化候选，在不适用时提供明确的非个性化回退。"
+        },
+        {
+          "id": "c2",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "Google 推荐系统课程介绍候选生成、评分和重排三阶段，并举例在重排考虑多样性、新鲜度等目标。",
+          "evidence": [
+            {
+              "source": "src.google.reco",
+              "locator": "Candidate generation、Scoring、Re-ranking",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.reco.fallback",
+      "version": 2,
+      "type": "SCENARIO",
+      "title": "发现页非个性化回退",
+      "summary": "当授权、候选量或服务不足时使用项目认可的非个性化发现策略。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.reco"
+      },
+      "scope": "平台商品信息分发参考，按入口、授权语境、流量和观测窗口核验",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "消费者访问发现页，个性化未授权、样本不足或服务不可用",
+        "path": "选择当前渠道的热门或编辑候选，经过相同可见校验，记录触发原因与可用策略版本",
+        "outcome": "能回溯展示范围与使用方式，合法候选为空时清晰显示空态"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "当授权、候选量或服务不足时使用项目认可的非个性化发现策略。"
+        }
+      ]
+    },
+    {
+      "id": "cap.ads.delivery",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "广告投放与计量",
+      "summary": "按预算、投放条件及候选资格交付带标识的广告，并单独记录计量与归因。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.ads"
+      },
+      "scope": "平台商品信息分发参考，按入口、授权语境、流量和观测窗口核验",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "outcome": "广告是否展示及后续计量可追溯，计量窗口和策略版本明确",
+        "boundary": "自然搜索评价、推荐效果及账务结算分别定义",
+        "level": "L2"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按预算、投放条件及候选资格交付带标识的广告，并单独记录计量与归因。"
+        },
+        {
+          "id": "c2",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "Google Ads 将广告可展示资格与有资格广告的排序作为相关但可区分的决策。",
+          "evidence": [
+            {
+              "source": "src.google.rank",
+              "locator": "About Ad Rank",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.ads.measure",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "广告投放到归因复核",
+      "summary": "沿投放配置、曝光、点击与转化事件核对有资格的归因结果。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.ads"
+      },
+      "scope": "平台商品信息分发参考，按入口、授权语境、流量和观测窗口核验",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "广告主配置素材、目标范围和预算，广告通过检查并获得展示",
+        "path": "供给资格和测量授权先判定。区分曝光计量、点击记录和转化窗口。数据迟到单独回补",
+        "outcome": "一次转化按所用归因规则归入适用触点，记录不可归因原因及策略版本"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "沿投放配置、曝光、点击与转化事件核对有资格的归因结果。"
+        }
+      ]
+    },
+    {
+      "id": "metric.ads.attributed-conversion",
+      "version": 1,
+      "type": "METRIC",
+      "title": "归因转化数",
+      "summary": "按约定时间窗、转化动作、归因模型和去重规则记录计量。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.ads"
+      },
+      "scope": "平台商品信息分发参考，按入口、授权语境、流量和观测窗口核验",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "population": "指定广告、转化类型、跨设备许可、业务时区与报表归属时间",
+        "calculation": "按被接受的转化事件及归因权重求和。报告点击后与观看后口径的选择，并区分窗口未结束的队列",
+        "exclusions": "排除无许可事件、无有效触点或超期单，归因结果不等同于因果增量"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按约定时间窗、转化动作、归因模型和去重规则记录计量。"
+        },
+        {
+          "id": "c2",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "Google Ads 转化窗口界定广告互动后可被记入的时间范围，可按转化设置配置。",
+          "evidence": [
+            {
+              "source": "src.google.window",
+              "locator": "How it works",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cap.reco.operations",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "推荐发现运营",
+      "summary": "管理推荐策略、访问边界及备选发现路径。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.reco"
+      },
+      "scope": "平台商品信息分发参考，按入口、授权语境、流量和观测窗口核验",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "outcome": "为不同发现入口提供有条件的推荐结果",
+        "boundary": "搜索与广告通过地图跨域导航",
+        "level": "L1"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "管理推荐策略、访问边界及备选发现路径。"
+        }
+      ]
+    },
+    {
+      "id": "cap.ads.operations",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "广告经营与投放管理",
+      "summary": "把广告配置、触达、归因与后续对账纳入可追踪运营范围。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.ads"
+      },
+      "scope": "平台商品信息分发参考，按入口、授权语境、流量和观测窗口核验",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "outcome": "可追踪地交付广告业务结果",
+        "boundary": "计费及结算规则留在单独的经营视图",
+        "level": "L1"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "把广告配置、触达、归因与后续对账纳入可追踪运营范围。"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.cap.discovery.delivery.contains.cap.search.retrieval",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "local:cap.discovery.delivery",
+      "target": "local:cap.search.retrieval",
+      "reason": "下级能力产出支撑父能力目标，主归属唯一",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.discovery.delivery.contains.cap.search.rank",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "local:cap.discovery.delivery",
+      "target": "local:cap.search.rank",
+      "reason": "下级能力产出支撑父能力目标，主归属唯一",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.reco.operations.contains.cap.reco.discovery",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "local:cap.reco.operations",
+      "target": "local:cap.reco.discovery",
+      "reason": "下级能力产出支撑父能力目标，主归属唯一",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.ads.operations.contains.cap.ads.delivery",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "local:cap.ads.operations",
+      "target": "local:cap.ads.delivery",
+      "reason": "下级能力产出支撑父能力目标，主归属唯一",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.search.retrieval.has-scenario.scn.search.empty",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "local:cap.search.retrieval",
+      "target": "local:scn.search.empty",
+      "reason": "该任务呈现目标能力在所列语境中的可观察结果",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.cap.search.rank.has-scenario.scn.search.rank",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "local:cap.search.rank",
+      "target": "local:scn.search.rank",
+      "reason": "该任务呈现目标能力在所列语境中的可观察结果",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.cap.reco.discovery.has-scenario.scn.reco.fallback",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "local:cap.reco.discovery",
+      "target": "local:scn.reco.fallback",
+      "reason": "该任务呈现目标能力在所列语境中的可观察结果",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.cap.ads.delivery.has-scenario.scn.ads.measure",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "local:cap.ads.delivery",
+      "target": "local:scn.ads.measure",
+      "reason": "该任务呈现目标能力在所列语境中的可观察结果",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.rule.search.visibility.governs.scn.search.empty",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "local:rule.search.visibility",
+      "target": "local:scn.search.empty",
+      "reason": "无结果仍需遵循可见范围",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.search.visibility.governs.scn.reco.fallback",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "local:rule.search.visibility",
+      "target": "local:scn.reco.fallback",
+      "reason": "非个性化回退不松绑可见范围",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.ads.measure.references.metric.ads.attributed-conversion",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "local:scn.ads.measure",
+      "target": "local:metric.ads.attributed-conversion",
+      "reason": "转化归因需要明确窗口、统计归属与模型",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.discovery.delivery.references.cap.reco.operations",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "local:cap.discovery.delivery",
+      "target": "local:cap.reco.operations",
+      "reason": "跨域导航发现路径",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.discovery.delivery.references.cap.ads.operations",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "local:cap.discovery.delivery",
+      "target": "local:cap.ads.operations",
+      "reason": "跨域导航付费触达",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    }
+  ]
+}

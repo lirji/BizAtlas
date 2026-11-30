@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-1",
+  "id": "pkg.design.management-lists",
+  "version": 1,
+  "kind": "PRODUCT_DESIGN",
+  "title": "管理列表设计参考",
+  "scope": "比较字段、交互、异常、权限与导出。",
+  "use": "RESEARCH",
+  "owner": "专题编辑角色",
+  "reviewTrigger": "业务范围、许可、证据或依赖版本变化时复核",
+  "members": [
+    {
+      "ref": "ux.generic.list@2",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "ux.shop.list@2",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "ux.product.list@1",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "ux.order.list@1",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "access.generic.scope@2",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "fn.generic.export@1",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "cap.generic.audit@2",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "rule.generic.bulk-scope@2",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    }
+  ],
+  "relations": [
+    "rel.ux.generic.list.references.access.generic.scope@1",
+    "rel.ux.generic.list.references.cap.generic.audit@1",
+    "rel.ux.generic.list.references.fn.generic.export@1",
+    "rel.ux.order.list.variant-of.ux.generic.list@1",
+    "rel.ux.product.list.variant-of.ux.generic.list@1",
+    "rel.ux.shop.list.variant-of.ux.generic.list@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "执行时需按业务角色和现有系统核验字段"
+  ]
+}

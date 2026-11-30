@@ -1,0 +1,369 @@
+"""Validate the Stage 05 knowledge files and import fixtures without product services."""
+
+import argparse
+import json
+import re
+from pathlib import Path
+
+from jsonschema import Draft202012Validator, FormatChecker
+from referencing import Registry, Resource
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT / "knowledge-data"
+FIXTURES = ROOT / "fixtures" / "import"
+SCHEMAS = ROOT / "schemas"
+
+
+def require(condition, detail):
+    if not condition:
+        raise ValueError(detail)
+
+
+def unique_keys(pairs):
+    result = {}
+    for key, value in pairs:
+        require(key not in result, f"Duplicate JSON key: {key}")
+        result[key] = value
+    return result
+
+
+def invalid_number(value):
+    raise ValueError(f"Invalid JSON number: {value}")
+
+
+def read(path):
+    text = path.read_text(encoding="utf-8")
+    if path.suffix == ".md":
+        fence = re.compile(r"^(~~~|\x60\x60\x60)json[ \t]*\r?\n(.*?)^\1[ \t]*$", re.M | re.S)
+        matches = fence.findall(text)
+        require(len(matches) == 1, f"{path}: expected exactly one JSON exchange block")
+        text = matches[0][1]
+    return json.loads(text, object_pairs_hook=unique_keys, parse_constant=invalid_number,
+                      parse_float=invalid_number)
+
+
+def ref(record):
+    return f"{record['id']}@{record['version']}"
+
+
+def resolve(edge, local):
+    return {
+        key: local.get(value.removeprefix("local:"), value)
+        if key in {"source", "target"} and value.startswith("local:") else value
+        for key, value in edge.items()
+    }
+
+
+def validators():
+    schema_files = {path.name: read(path) for path in SCHEMAS.glob("*.schema.json")}
+    registry = Registry().with_resources(
+        (name, Resource.from_contents(schema)) for name, schema in schema_files.items()
+    )
+    for schema in schema_files.values():
+        Draft202012Validator.check_schema(schema)
+    return {
+        name: Draft202012Validator(schema, registry=registry, format_checker=FormatChecker())
+        for name, schema in schema_files.items()
+    }
+
+
+def validate_conditions(conditions, vocab, context):
+    choices = {"domain": {d for topic in vocab["topics"].values() for d in topic["domains"]},
+               **vocab["classification"], "bulkPolicy": {"partial", "atomic"},
+               "grantsOperatingQualification": {True, False}}
+    for key, values in conditions.items():
+        require(key in choices, f"{context}: unknown condition key {key}")
+        require(values == "ANY" or set(values) <= set(choices[key]), f"{context}: invalid condition value")
+
+
+def validate_relationships(cards, edges, vocab):
+    allowed_types = {
+        "CONTAINS": ("CAPABILITY", "CAPABILITY"),
+        "HAS_SCENARIO": ("CAPABILITY", "SCENARIO"),
+        "REALIZED_BY": ("SCENARIO", "FUNCTION"),
+        "GOVERNS": ("RULE", {"CAPABILITY", "SCENARIO", "FUNCTION"}),
+        "REQUIRES": ({"CAPABILITY", "SCENARIO", "FUNCTION"}, {"CAPABILITY", "SCENARIO", "FUNCTION"}),
+    }
+    seen = set()
+    parents, homes, scenarios, variants, hard = {}, {}, set(), {}, {}
+    for name, edge in edges.items():
+        a, b, kind = edge["source"], edge["target"], edge["type"]
+        require(a != b and a in cards and b in cards, f"{name}: invalid endpoint")
+        require(edge["state"] == "DRAFT" and edge["evidenceLevel"] == "E0", f"{name}: seed relationship must be DRAFT/E0")
+        first, second = cards[a], cards[b]
+        first_type, second_type = first["type"], second["type"]
+        conditions = edge.get("conditions", {})
+        validate_conditions(conditions, vocab, name)
+        if edge.get("effectiveFrom") and edge.get("effectiveUntil"):
+            require(edge["effectiveFrom"] < edge["effectiveUntil"], f"{name}: invalid effective interval")
+        endpoints = tuple(sorted((a, b))) if kind in {"RELATED_TO", "CONFLICTS_WITH", "ALTERNATIVE_TO"} else (a, b)
+        identity = (kind, endpoints, tuple(sorted((k, tuple(sorted(v)) if isinstance(v, list) else v) for k, v in conditions.items())))
+        require(identity not in seen, f"{name}: duplicate relationship")
+        seen.add(identity)
+        if kind in allowed_types:
+            a_type, b_type = allowed_types[kind]
+            require(first_type in ({a_type} if isinstance(a_type, str) else a_type)
+                    and second_type in ({b_type} if isinstance(b_type, str) else b_type), f"{name}: invalid relation direction")
+        if kind == "CONTAINS":
+            require(int(second["body"]["level"][1]) == int(first["body"]["level"][1]) + 1, f"{name}: non-adjacent tree levels")
+            require(b not in parents and first["classification"]["domain"] == second["classification"]["domain"], f"{name}: invalid main parent")
+            parents[b] = a
+        if kind == "HAS_SCENARIO":
+            scenarios.add(a)
+            if edge["primary"]:
+                require(b not in homes, f"{b}: multiple primary capabilities")
+                homes[b] = a
+        if kind == "VARIANT_OF":
+            require(first_type == second_type and a not in variants, f"{name}: invalid base type or multiple bases")
+            variants[a] = b
+            if first_type == "CAPABILITY":
+                levels = first["body"]["level"], second["body"]["level"]
+                require(levels[0] == levels[1] or levels == ("L3", "L2"), f"{name}: incompatible capability levels")
+            allowed = set(second["body"]) - {"level"}
+            inherit = {p.rsplit("/", 1)[1] for p in edge["inherit"]}
+            override = {p.rsplit("/", 1)[1] for p in edge["override"]}
+            require((inherit | override) <= allowed and not inherit & override, f"{name}: invalid field allowlist")
+            require(not inherit & set(first["body"]) and override <= set(first["body"]), f"{name}: inherited field must have a single value")
+        if kind == "REQUIRES" and edge["strength"] == "HARD":
+            hard.setdefault(a, []).append(b)
+    for start, base in variants.items():
+        require(base not in variants, f"{start}: chained variants are not supported")
+    for start in hard:
+        walk_hard(hard, start, set())
+    for id, card in cards.items():
+        if card["type"] == "CAPABILITY" and card["body"]["level"] != "L1":
+            require(id in parents and id in scenarios, f"{id}: needs parent and representative scenario")
+        if card["type"] == "SCENARIO":
+            require(id in homes, f"{id}: scenario missing primary capability")
+        needed = {"CAPABILITY": "outcome", "UX_PATTERN": "layout"}.get(card["type"])
+        if needed and needed not in card["body"]:
+            base = variants.get(id)
+            require(base and needed in cards[base]["body"] and any(
+                e["type"] == "VARIANT_OF" and e["source"] == id and f"/body/{needed}" in e["inherit"]
+                for e in edges.values()), f"{id}: effective body missing {needed}")
+
+
+def walk_hard(hard, node, visiting):
+    # Seed assets use no conditional hard cycle. Future overlapping conditions require review.
+    require(node not in visiting, f"{node}: hard dependency cycle requires review")
+    for target in hard.get(node, []):
+        walk_hard(hard, target, visiting | {node})
+
+
+def load_seed(checks):
+    sources = read(DATA / "sources" / "registry.json")
+    vocab = read(DATA / "catalogs" / "index.json")
+    cards, edges = {}, {}
+    domains = {domain for topic in vocab["topics"].values() for domain in topic["domains"]}
+    for file in sorted(DATA.glob("*/batch.json")):
+        batch = read(file)
+        checks["knowledge-batch.schema.json"].validate(batch)
+        require(batch["taxonomyVersion"] == vocab["version"], f"{file}: taxonomy version")
+        rendering = file.with_name("README.md").read_text(encoding="utf-8")
+        local = {c["id"]: ref(c) for c in batch["cards"]}
+        require(len(local) == len(batch["cards"]), f"{file}: ambiguous local identifiers")
+        for card in batch["cards"]:
+            key = ref(card)
+            require(key not in cards and card["state"] == "DRAFT", f"{file}: invalid seed identity or state {key}")
+            require(f"**{key}**" in rendering and all(v in rendering for v in card["body"].values()), f"{key}: stale reading view")
+            topic = vocab["topics"][card["classification"]["topic"]]
+            allowed_domains = topic["domains"] if card["type"] == "CAPABILITY" else domains
+            require(card["classification"]["domain"] in allowed_domains, f"{key}: invalid domain")
+            classification = card["classification"]
+            related = set(classification.get("relatedDomains", []))
+            require(related <= domains and classification["domain"] not in related, f"{key}: invalid related domain")
+            for field, choices in vocab["classification"].items():
+                values = classification.get(field, [])
+                selected = [values] if isinstance(values, str) else values
+                require(set(selected) <= set(choices), f"{key}: unknown {field}")
+            validate_conditions(card.get("applicability", {}), vocab, key)
+            require(len({c["id"] for c in card["claims"]}) == len(card["claims"]), f"{key}: duplicate claim IDs")
+            for claim in card["claims"]:
+                require(claim["level"] in {"E0", "E1"}, f"{key}: candidate claims are limited to E0/E1")
+                if claim["level"] == "E1":
+                    require(any(e["stance"] == "SUPPORTS" for e in claim["evidence"]), f"{key}: E1 needs a supporting source")
+                for evidence in claim.get("evidence", []):
+                    require(evidence["source"] in sources, f"{key}: unknown source")
+            cards[key] = card
+        for edge in batch["relations"]:
+            key = ref(edge)
+            require(key not in edges, f"{key}: duplicate assertion")
+            edges[key] = resolve(edge, local)
+    validate_relationships(cards, edges, vocab)
+    verify_catalogs(vocab, cards, edges)
+    return sources, cards, edges
+
+
+def verify_catalogs(vocab, cards, edges):
+    topics = vocab["topics"]
+    parent = {e["target"]: e["source"] for e in edges.values() if e["type"] == "CONTAINS"}
+    in_catalog = set()
+
+    def check_node(node, depth, domain, parent_ref):
+        require(node["level"] == f"L{depth}", f"{node['title']}: wrong catalog depth")
+        if node["status"] == "CANDIDATE":
+            key = node["ref"]
+            card = cards[key]
+            require(card["body"]["level"] == node["level"] and card["classification"]["domain"] == domain
+                    and parent.get(key) == parent_ref, f"{key}: catalog tree contradicts seed")
+            in_catalog.add(key)
+        else:
+            require(node["status"] == "PLANNED" and "ref" not in node, f"{node['title']}: invalid placeholder")
+        for child in node["children"]:
+            check_node(child, depth + 1, domain, node.get("ref"))
+
+    for topic in topics.values():
+        require(set(topic["related"]) <= set(topics), f"{topic['title']}: unknown related topic")
+        for domain, root in topic["domains"].items():
+            require(root["level"] == "L0" and root["status"] == "CATALOG", f"{domain}: invalid catalog root")
+            for node in root["groups"]:
+                check_node(node, 1, domain, None)
+    require(in_catalog == {id for id, c in cards.items() if c["type"] == "CAPABILITY"}, "Catalog missing seed capabilities")
+
+
+def verify_baseline_audit(edges):
+    """Replay the four V1.1 qualification and audit conditions against the seeded assertion."""
+    matrix = read(ROOT / "examples" / "验证矩阵.md")
+    baseline = matrix["assertion"]
+    audit = edges["rel.shop.admission-audit@2"]
+    require(audit["type"] == baseline["type"] and audit["strength"] == baseline["strength"]
+            and audit["conditions"] == baseline["when"], "Audit applicability changed from V1.1")
+    migrated = {}
+    for old, new in (("from", "source"), ("to", "target")):
+        require(baseline[old].split("@")[0] == audit[new].split("@")[0], "Audit endpoints changed identity")
+        migrated[baseline[old]] = audit[new]
+    condition, applicable = next(iter(audit["conditions"].items()))
+    for case in matrix["cases"]:
+        selected = {migrated.get(value, value) for value in case["selected"]}
+        if condition not in case["context"]:
+            result = "unknown"
+        elif case["context"][condition] not in applicable:
+            result = "not_applicable"
+        else:
+            result = "satisfied" if audit["target"] in selected else "missing"
+        require(result == case["expectedCheck"], f"V1.1 audit: {case['name']}")
+
+
+def package_content(key, packages, cards, edges, sources, visited=frozenset()):
+    require(key not in visited and key in packages, "Missing or cyclic package reference")
+    manifest = packages[key]
+    require(manifest["use"] == "RESEARCH", "Local output only supports research assets")
+    members = {m["ref"]: cards[m["ref"]] for m in manifest["members"]}
+    require(len(members) == len(manifest["members"]), f"{key}: duplicate member")
+    relations = {r: edges[r] for r in manifest["relations"]}
+    for dep in manifest["dependsOn"]:
+        inner = package_content(dep, packages, cards, edges, sources, visited | {key})
+        members.update(inner["cards"])
+        relations.update(inner["relations"])
+    for relation in relations.values():
+        require(relation["source"] in members and relation["target"] in members, f"{key}: package is not closed")
+    for relation in edges.values():
+        needs_target = relation["type"] == "VARIANT_OF" or (
+            relation["type"] == "REQUIRES" and relation["strength"] == "HARD")
+        if relation["source"] in members and needs_target:
+            require(relation["target"] in members and ref(relation) in relations, f"{key}: missing base or hard dependency")
+    source_ids = {e["source"] for card in members.values() for claim in card["claims"] for e in claim.get("evidence", [])}
+    source_ids.update(e["source"] for relation in relations.values() for e in relation.get("evidence", []))
+    selected = {id: sources[id] for id in sorted(source_ids)}
+    require(all(s["access"] == "PUBLIC" and s["reuse"] == "PARAPHRASE_LINK_ONLY" for s in selected.values()),
+            "Local output contains a source without approved repository disclosure")
+    return {"manifest": manifest, "cards": members, "relations": relations, "sources": selected}
+
+
+def pointer(parts):
+    return "/" + "/".join(str(p).replace("~", "~0").replace("/", "~1") for p in parts)
+
+
+def result(code, path=""):
+    return {"code": code, "pointer": path}
+
+
+def check_import_case(case, card_schema):
+    """Evaluate a fixture in isolation using in-memory identities, no persistent writes."""
+    catalog, receipts = {}, {}
+    for step in case["steps"]:
+        batch = read(FIXTURES / step["file"])
+        for key in ("batchId", "revision"):
+            if key in step:
+                batch[key] = step[key]
+        id = batch["batchId"], batch["revision"]
+        if id in receipts:
+            previous, receipt = receipts[id]
+            actual = (receipt | {"replayed": True}) if previous == batch else {
+                "status": "REJECTED", "items": [result("BATCH_CONFLICT", "/revision")]}
+        else:
+            items, blocked = [], set()
+            locals = {c["id"]: ref(c) for c in batch["cards"]}
+
+            def upsert(record, location):
+                key = ref(record)
+                if key in catalog:
+                    return result("DUPLICATE") if catalog[key] == record else result("VERSION_CONFLICT", location)
+                catalog[key] = record
+                return result("IMPORTED_DRAFT")
+
+            for i, card in enumerate(batch["cards"]):
+                prefix = ("cards", i)
+                error = next(card_schema.iter_errors(card), None)
+                if error:
+                    require(error.validator == "required", f"{case['id']}: unexpected structural failure")
+                    missing = next(field for field in error.validator_value if field not in error.instance)
+                    outcome = result("REQUIRED_FIELD", pointer((*prefix, *error.absolute_path, missing)))
+                else:
+                    outcome = upsert(card, pointer(prefix))
+                if outcome["code"] not in {"IMPORTED_DRAFT", "DUPLICATE"}:
+                    blocked.add(ref(card))
+                items.append(outcome)
+            for i, raw in enumerate(batch["relations"]):
+                relation = resolve(raw, locals)
+                outcome = None
+                for endpoint in ("source", "target"):
+                    value = relation[endpoint]
+                    location = pointer(("relations", i, endpoint))
+                    if value in blocked:
+                        outcome = result("DEPENDENCY_BLOCKED", location)
+                        break
+                    if value in case.get("inaccessible", []) or value not in catalog:
+                        outcome = result("REFERENCE_UNAVAILABLE", location)
+                        break
+                items.append(outcome or upsert(relation, pointer(("relations", i))))
+            good = sum(item["code"] in {"IMPORTED_DRAFT", "DUPLICATE"} for item in items)
+            actual = {"status": "COMPLETED" if good == len(items) else ("PARTIAL" if good else "REJECTED"), "items": items}
+            receipts[id] = batch, actual
+        expected = {field: step[field] for field in ("status", "items", "replayed") if field in step}
+        require(actual == expected, f"{case['id']} {step['file']}: expected {expected}, got {actual}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--package", help="Output one checked research package by exact ID and version")
+    args = parser.parse_args()
+    checks = validators()
+    sources, cards, edges = load_seed(checks)
+    verify_baseline_audit(edges)
+    packages = {}
+    for path in sorted((DATA / "packages").glob("*.json")):
+        manifest = read(path)
+        checks["knowledge-package.schema.json"].validate(manifest)
+        require(ref(manifest) not in packages, "Duplicate package identity")
+        packages[ref(manifest)] = manifest
+    require({p["kind"] for p in packages.values()} == {
+        "DOMAIN", "MODULE", "TOPIC", "PRODUCT_DESIGN", "SOLUTION", "AI_DEVELOPMENT"
+    }, "Missing package kind")
+    for key in packages:
+        package_content(key, packages, cards, edges, sources)
+    normal = read(FIXTURES / "normal.json")
+    checks["knowledge-batch.schema.json"].validate(normal)
+    require(normal == read(FIXTURES / "normal.md"), "Markdown/JSON payload mismatch")
+    cases = read(FIXTURES / "scenarios.json")
+    for case in cases:
+        check_import_case(case, checks["knowledge-card.schema.json"])
+    if args.package:
+        print(json.dumps(package_content(args.package, packages, cards, edges, sources), ensure_ascii=False, indent=2))
+    else:
+        e1 = sum(claim["level"] == "E1" for card in cards.values() for claim in card["claims"])
+        print(f"PASS: {len(cards)} cards, {len(edges)} assertions, {e1} E1 claims, {len(packages)} packages, {len(cases)} fixture scenarios; V1.1 audit conditions and Markdown/JSON equivalence")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,1145 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-1",
+  "batchId": "batch.ecommerce",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "cap.shop.lifecycle",
+      "version": 2,
+      "type": "CAPABILITY",
+      "title": "店铺生命周期管理",
+      "summary": "平台管理店铺从申请、经营维护、治理到退出的责任与经营边界。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.shop",
+        "mode": "mode.marketplace"
+      },
+      "scope": "多商家电商设计候选，采用前核对地区、主体、经营类目及渠道",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "outcome": "申请、对客信息、可经营范围和治理历史可追溯",
+        "boundary": "维持店铺状态，不在此实现商品、支付或履约系统",
+        "level": "L1"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "平台管理店铺从申请、经营维护、治理到退出的责任与经营边界。"
+        }
+      ]
+    },
+    {
+      "id": "cap.shop.admission",
+      "version": 2,
+      "type": "CAPABILITY",
+      "title": "店铺准入管理",
+      "summary": "把一组店铺申请和材料转成可查询的准入决定。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.shop",
+        "mode": "mode.marketplace"
+      },
+      "scope": "多商家电商设计候选，采用前核对地区、主体、经营类目及渠道",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "outcome": "申请有可追溯的受理与审核结果",
+        "boundary": "材料标准由地区、品类和主体决定。通过后可能仍需经营配置",
+        "level": "L2"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "把一组店铺申请和材料转成可查询的准入决定。"
+        },
+        {
+          "id": "c2",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "Amazon 美国卖家注册流程区分店铺及商品信息登记、身份验证和账号配置。",
+          "evidence": [
+            {
+              "source": "src.amazon.register",
+              "locator": "Step 4 与 Step 5",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cap.shop.intake",
+      "version": 2,
+      "type": "CAPABILITY",
+      "title": "入驻申请受理",
+      "summary": "为提交方确认申请已接收、待补或无法受理，避免把处理进度误作审核结论。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.shop",
+        "mode": "mode.marketplace"
+      },
+      "scope": "多商家电商设计候选，采用前核对地区、主体、经营类目及渠道",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "outcome": "申请身份与受理结果可回查，清楚标出进入审核的条件",
+        "boundary": "受理说明材料完整及可读，不决策是否获得经营资格。资质决定由授权审核执行",
+        "level": "L3"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "为提交方确认申请已接收、待补或无法受理，避免把处理进度误作审核结论。"
+        }
+      ]
+    },
+    {
+      "id": "cap.shop.qualification",
+      "version": 2,
+      "type": "CAPABILITY",
+      "title": "店铺资质审核",
+      "summary": "在店铺准入上下文核验资格，沉淀通过、驳回和补件依据。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.shop",
+        "mode": "mode.marketplace",
+        "industry": "industry.retail",
+        "terminal": [
+          "terminal.merchant",
+          "terminal.ops"
+        ]
+      },
+      "scope": "多商家实物零售店铺准入或复审，按地区、申请主体与经营类目判定",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "boundary": "通用核验仅交付核验结果。品类准入、有效期与最终激活由店铺语境决定",
+        "level": "L3"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "在店铺准入上下文核验资格，沉淀通过、驳回和补件依据。"
+        }
+      ],
+      "applicability": {
+        "industry": [
+          "industry.retail"
+        ],
+        "mode": [
+          "mode.marketplace"
+        ]
+      }
+    },
+    {
+      "id": "scn.shop.initial",
+      "version": 2,
+      "type": "SCENARIO",
+      "title": "店铺初审与补件",
+      "summary": "新的入驻申请被受理后，审核员锁定材料和适用清单版本。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.shop"
+      },
+      "scope": "多商家电商设计候选，采用前核对地区、主体、经营类目及渠道",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "新申请已提交，由具备对应类目权限的审核员处理",
+        "path": "核对主体及材料。材料缺项给补件清单。符合时出通过决定。拒绝时给理由和可用后续路径",
+        "outcome": "状态变化、证据引用、审批人和通知可追溯，重复操作按最新版本回显"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "新的入驻申请被受理后，审核员锁定材料和适用清单版本。"
+        }
+      ]
+    },
+    {
+      "id": "scn.shop.renewal",
+      "version": 2,
+      "type": "SCENARIO",
+      "title": "资质复审",
+      "summary": "到期或主体、经营品类变化进入复核，保留历史决定与所涉经营范围。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.shop"
+      },
+      "scope": "多商家电商设计候选，采用前核对地区、主体、经营类目及渠道",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "有效期临近或关键字段变更触发授权复审",
+        "path": "比对前后材料，保持旧决定可查。核验未完成时按明确政策限制具体经营范围",
+        "outcome": "记录新的结论、生效时间、影响品类和恢复条件"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "到期或主体、经营品类变化进入复核，保留历史决定与所涉经营范围。"
+        }
+      ]
+    },
+    {
+      "id": "fn.shop.submit",
+      "version": 2,
+      "type": "FUNCTION",
+      "title": "提交入驻与补充材料",
+      "summary": "申请人按受理阶段提交所需材料，保留申请编号及后续待办。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.shop",
+        "terminal": "terminal.merchant"
+      },
+      "scope": "多商家电商设计候选，采用前核对地区、主体、经营类目及渠道",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "店铺申请、主体和经营类目、当前清单版本及合法附件引用",
+        "behavior": "核对申请版本与提交权限，按阶段确认新件或补件。校验失败保留授权草稿并定位字段",
+        "outcome": "返回受理号、受理状态与后续待办，允许用户以受理号查询进度"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "申请人按受理阶段提交所需材料，保留申请编号及后续待办。"
+        }
+      ]
+    },
+    {
+      "id": "fn.shop.review-decision",
+      "version": 2,
+      "type": "FUNCTION",
+      "title": "提交店铺审核决定",
+      "summary": "审核员提交带版本和理由的决定，已被他人处理时保留上下文供复核。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.shop"
+      },
+      "scope": "多商家电商设计候选，采用前核对地区、主体、经营类目及渠道",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "申请当前版本、查验材料引用、清单版本、结论、原因",
+        "behavior": "校验操作权限、申请阶段、证据可读性和并发版本。通过、拒绝或补件分别生成下一步",
+        "outcome": "决定历史归档并可安全通知，过期界面提示刷新"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "审核员提交带版本和理由的决定，已被他人处理时保留上下文供复核。"
+        }
+      ]
+    },
+    {
+      "id": "rule.shop.evidence",
+      "version": 2,
+      "type": "RULE",
+      "title": "店铺准入证据与清单锁定",
+      "summary": "清单与申请证据版本绑定。关键材料缺失时进入补件规则。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.shop"
+      },
+      "scope": "多商家电商设计候选，采用前核对地区、主体、经营类目及渠道",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "新申请或复审已选地区、主体类型和经营品类",
+        "decision": "按锁定的版本核验，若需换版登记影响与迁移原因。受限证据单独授权",
+        "counterexample": "把新清单默默追加到已送审申请，或把缺件直接作永久驳回"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "清单与申请证据版本绑定。关键材料缺失时进入补件规则。"
+        }
+      ]
+    },
+    {
+      "id": "cap.shop.profile",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "店铺信息维护",
+      "summary": "按发布边界维持对客店铺信息与仅内部可用的经营信息。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.shop"
+      },
+      "scope": "多商家电商设计候选，采用前核对地区、主体、经营类目及渠道",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "outcome": "店铺公开名称、描述、联系入口与经营主体信息分别可追溯更新",
+        "boundary": "不授予经营许可，主体变更可触发新资质核验",
+        "level": "L2"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按发布边界维持对客店铺信息与仅内部可用的经营信息。"
+        },
+        {
+          "id": "c2",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "Shopify 区分店铺联系信息、面向客户的联系方式及商家主体信息。",
+          "evidence": [
+            {
+              "source": "src.shopify.details",
+              "locator": "Store contact details 与 Business details",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "Amazon 美国注册指引把可面向客户展示的店名和登记主体区分处理。",
+          "evidence": [
+            {
+              "source": "src.amazon.register",
+              "locator": "Step 4",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.shop.profile",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "变更店铺信息与生效确认",
+      "summary": "经营者更新店铺对客信息，并在主体变更跳转复核时保留原有效状态。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.shop"
+      },
+      "scope": "多商家电商设计候选，采用前核对地区、主体、经营类目及渠道",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "已运营店铺的获授权经营者修改名称、描述、服务电话或主体资料",
+        "path": "预览顾客可见字段，检查冲突或禁用词并记录变更。主体变化进入核验，失败保留先前公开版本",
+        "outcome": "经营者可以追到待生效或已生效版本。审核材料不会出现在公开预览"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "经营者更新店铺对客信息，并在主体变更跳转复核时保留原有效状态。"
+        }
+      ]
+    },
+    {
+      "id": "cap.shop.operation",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "营业状态与经营配置",
+      "summary": "明确新交易开关、各渠道可售状态和存量义务，管理配送及客服等配置。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.shop",
+        "relatedDomains": [
+          "domain.delivery",
+          "domain.aftersale"
+        ]
+      },
+      "scope": "多商家电商设计候选，采用前核对地区、主体、经营类目及渠道",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "outcome": "经营者知道何时可接新单、哪些渠道启用、存量事项由谁负责",
+        "boundary": "欠费、处罚、主动暂停是不同原因，支付与履约的具体行为归下游系统",
+        "level": "L2"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "明确新交易开关、各渠道可售状态和存量义务，管理配送及客服等配置。"
+        },
+        {
+          "id": "c2",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "Shopify 的旧版 Pause and Build 计划允许继续访问后台并编辑商品，同时关闭结账。",
+          "evidence": [
+            {
+              "source": "src.shopify.pause",
+              "locator": "How the Pause and Build plan works",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.shop.pause",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "暂停、恢复与退出经营",
+      "summary": "启动状态变更前检查未结订单、退款、未完成服务与未处理申诉。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.shop"
+      },
+      "scope": "多商家电商设计候选，采用前核对地区、主体、经营类目及渠道",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "经营者申请暂停、恢复或退出，平台运营明确授权与生效时间",
+        "path": "预览渠道影响，分离新增订单、存量履约、售后和客服。恢复时核验资质、配置和治理限制。退出时交接存量事项",
+        "outcome": "完成状态更改并给出可追踪的受影响范围、待处理事项与负责人"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "启动状态变更前检查未结订单、退款、未完成服务与未处理申诉。"
+        }
+      ]
+    },
+    {
+      "id": "fn.shop.configure",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "维护店铺经营配置",
+      "summary": "按地点、渠道和时间维护配送、退货与客服配置，显示生效范围。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.shop"
+      },
+      "scope": "多商家电商设计候选，采用前核对地区、主体、经营类目及渠道",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "店铺、渠道、配送地点、退货地址、营业窗口、客服入口及生效点",
+        "behavior": "验证区域和时间冲突，预览不可配送或停售影响，保存变更原因。上游状态变化时重检查使能条件",
+        "outcome": "展示新旧配置及生效时间，异常时保留上一次生效配置"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按地点、渠道和时间维护配送、退货与客服配置，显示生效范围。"
+        },
+        {
+          "id": "c2",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "Shopify 提供配送地点及相应履约与管理配置。",
+          "evidence": [
+            {
+              "source": "src.shopify.fulfil",
+              "locator": "Fulfillment and shipping features",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cap.shop.service",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "店铺客户服务管理",
+      "summary": "给店铺经营者提供对客服务配置和经营问题的接收、转办与反馈路径。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.shop"
+      },
+      "scope": "多商家电商设计候选，采用前核对地区、主体、经营类目及渠道",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "outcome": "按店铺、订单及信息访问权限定位并闭合问题",
+        "boundary": "赔付结论、退款资金与平台争议裁决分别交对应领域",
+        "level": "L2"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "给店铺经营者提供对客服务配置和经营问题的接收、转办与反馈路径。"
+        }
+      ]
+    },
+    {
+      "id": "scn.shop.service",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "受理营业暂停后的顾客咨询",
+      "summary": "在关闭新下单后继续处理授权范围内的存量订单咨询。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.shop"
+      },
+      "scope": "多商家电商设计候选，采用前核对地区、主体、经营类目及渠道",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "顾客从订单详情或店铺客服入口发起咨询，店铺处于暂停",
+        "path": "识别是否存量订单。客服按授权查看最少字段，转办履约或售后，超出范围转平台队列",
+        "outcome": "顾客可查处理进度，暂停状态与存量服务的进度分别展示"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "在关闭新下单后继续处理授权范围内的存量订单咨询。"
+        }
+      ]
+    },
+    {
+      "id": "cap.shop.governance",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "店铺经营治理",
+      "summary": "按原因和权限限制经营范围，并跟踪异议、复核及解除措施。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.shop"
+      },
+      "scope": "多商家电商设计候选，采用前核对地区、主体、经营类目及渠道",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "outcome": "处置依据、限制范围、生效时间、通知、申诉及解除证据可追溯",
+        "boundary": "商品单项下架的判断归商品治理，店铺级处置不推定其条件",
+        "level": "L2"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按原因和权限限制经营范围，并跟踪异议、复核及解除措施。"
+        }
+      ]
+    },
+    {
+      "id": "scn.shop.appeal",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "经营限制申诉与解除",
+      "summary": "对店铺经营限制收集申诉证据，由有权角色确认维持、调整或解除。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.shop"
+      },
+      "scope": "多商家电商设计候选，采用前核对地区、主体、经营类目及渠道",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "经营者收到处置通知，开放对该类问题的申诉窗口",
+        "path": "提交理由及被允许的附件。独立复核重新比对。申诉期间按既有决定执行或由授权人员批准临时措施",
+        "outcome": "保留两次决定和生效范围，记录失败及再次申诉条件"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "对店铺经营限制收集申诉证据，由有权角色确认维持、调整或解除。"
+        }
+      ]
+    },
+    {
+      "id": "cap.shop.analytics",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "店铺经营分析",
+      "summary": "按店铺、渠道、区间和指标口径识别变化并下钻到授权明细。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.shop"
+      },
+      "scope": "多商家电商设计候选，采用前核对地区、主体、经营类目及渠道",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "outcome": "经营者或运营可以比较可比周期及追溯指标异常",
+        "boundary": "跨币种、退款和试验流量有明确口径，经营报表不替代结算账本",
+        "level": "L2"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按店铺、渠道、区间和指标口径识别变化并下钻到授权明细。"
+        },
+        {
+          "id": "c2",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "Shopify 提供店铺经营数据概览，支持查看多类指标及按时间查看数据。",
+          "evidence": [
+            {
+              "source": "src.shopify.dashboard",
+              "locator": "Analytics overview dashboard",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.shop.analytics",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "解释店铺经营指标波动",
+      "summary": "运营先检查统计窗口与范围，再从图表追溯变化来源。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.shop"
+      },
+      "scope": "多商家电商设计候选，采用前核对地区、主体、经营类目及渠道",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "经营人员发现某店铺近七日成交变动",
+        "path": "对比同口径时区、渠道、币种及退款归属。下钻发现缺数或权限变化时区分无数据和不可读",
+        "outcome": "生成带口径和区间的观察记录，无法证实原因时登记待排查"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "运营先检查统计窗口与范围，再从图表追溯变化来源。"
+        }
+      ]
+    },
+    {
+      "id": "metric.shop.paid-orders",
+      "version": 1,
+      "type": "METRIC",
+      "title": "店铺已支付订单数",
+      "summary": "按店铺、时间窗和授权范围统计首次完成支付的有效订单。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.shop"
+      },
+      "scope": "多商家电商设计候选，采用前核对地区、主体、经营类目及渠道",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "population": "店铺视角，按首次完成支付时间映射到组织选择的业务时区，订单号去重",
+        "calculation": "计数满足支付完成且落在区间的订单。退款作独立指标。明确测试数据过滤口径",
+        "exclusions": "排除测试单、重复事件和未付订单。数据延迟展示截止点，空样本区分未采集"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "PROJECT_HYPOTHESIS",
+          "level": "E0",
+          "text": "按店铺、时间窗和授权范围统计首次完成支付的有效订单。"
+        }
+      ]
+    },
+    {
+      "id": "fn.shop.inspect",
+      "version": 2,
+      "type": "FUNCTION",
+      "title": "查看店铺经营详情",
+      "summary": "从列表定位店铺及经营原因，按当前授权呈现资质、渠道和治理状态。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.shop",
+        "terminal": "terminal.ops"
+      },
+      "scope": "多商家电商设计候选，采用前核对地区、主体、经营类目及渠道",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "店铺编号、运营账号、查询来源及所需信息区",
+        "behavior": "加载概要和可读区块，分别检查经营状态、敏感资质与处置历史权限。详情返回保留列表上下文",
+        "outcome": "能定位当前状态及原因、相关历史或业务待办，受限区域仅显示允许反馈"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "从列表定位店铺及经营原因，按当前授权呈现资质、渠道和治理状态。"
+        }
+      ]
+    },
+    {
+      "id": "ux.shop.list",
+      "version": 2,
+      "type": "UX_PATTERN",
+      "title": "店铺管理列表",
+      "summary": "运营按组织和店铺范围管理店铺，并区分经营状态与资质状态。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.shop",
+        "terminal": "terminal.ops"
+      },
+      "scope": "多商家电商设计候选，采用前核对地区、主体、经营类目及渠道",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "定位店铺并查看经营、资格、服务或治理原因",
+        "navigation": "商家管理 / 店铺列表，详情返回原查询",
+        "elements": "店铺编号、对客店名、经营主体、经营状态、资质状态、更新日期。店名模糊、编号精确。默认更新时间倒序加编号",
+        "actions": "详情、申请记录、暂停预检、授权导出，复审由审核入口处理",
+        "states": "无结果、无访问范围、加载错误、暂停待生效、部分失败分别呈现",
+        "permissions": "主体与资质附件分权，跨页动作确认范围并逐项复核"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "运营按组织和店铺范围管理店铺，并区分经营状态与资质状态。"
+        }
+      ]
+    },
+    {
+      "id": "ux.shop.review",
+      "version": 2,
+      "type": "UX_PATTERN",
+      "title": "店铺资质审核页",
+      "summary": "审核员在同一页面对照申请、证据、规则版本和历史决定。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.shop",
+        "terminal": "terminal.ops",
+        "role": "role.reviewer"
+      },
+      "scope": "多商家电商设计候选，采用前核对地区、主体、经营类目及渠道",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "完成一项版本化资质决定",
+        "navigation": "商家管理 / 店铺资质，按申请号、商家、经营品类、提交时间、阶段查询后进入详情",
+        "layout": "左侧摘要及材料列表，主区域片段预览，右栏规则版本与审核历史，底部决定区",
+        "elements": "受理号、主体、经营品类、材料有效期、缺件项、清单版本、上次决定及原因",
+        "actions": "通过、驳回、要求补件、查看审计。未处理列表返回保持条件",
+        "states": "缺必备材料提示补件，冲突时刷新且保留未提交说明，附件无权显示通用提示",
+        "permissions": "决定权限与材料字段、附件权限分判，复审/高风险按独立审核要求"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "审核员在同一页面对照申请、证据、规则版本和历史决定。"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.cap.shop.lifecycle.contains.cap.shop.admission",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "local:cap.shop.lifecycle",
+      "target": "local:cap.shop.admission",
+      "reason": "下级能力产出支撑父能力目标，主归属唯一",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.shop.lifecycle.contains.cap.shop.profile",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "local:cap.shop.lifecycle",
+      "target": "local:cap.shop.profile",
+      "reason": "下级能力产出支撑父能力目标，主归属唯一",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.shop.lifecycle.contains.cap.shop.operation",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "local:cap.shop.lifecycle",
+      "target": "local:cap.shop.operation",
+      "reason": "下级能力产出支撑父能力目标，主归属唯一",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.shop.lifecycle.contains.cap.shop.service",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "local:cap.shop.lifecycle",
+      "target": "local:cap.shop.service",
+      "reason": "下级能力产出支撑父能力目标，主归属唯一",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.shop.lifecycle.contains.cap.shop.governance",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "local:cap.shop.lifecycle",
+      "target": "local:cap.shop.governance",
+      "reason": "下级能力产出支撑父能力目标，主归属唯一",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.shop.lifecycle.contains.cap.shop.analytics",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "local:cap.shop.lifecycle",
+      "target": "local:cap.shop.analytics",
+      "reason": "下级能力产出支撑父能力目标，主归属唯一",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.shop.admission.contains.cap.shop.intake",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "local:cap.shop.admission",
+      "target": "local:cap.shop.intake",
+      "reason": "下级能力产出支撑父能力目标，主归属唯一",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.shop.admission.contains.cap.shop.qualification",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "local:cap.shop.admission",
+      "target": "local:cap.shop.qualification",
+      "reason": "下级能力产出支撑父能力目标，主归属唯一",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.shop.qualification.has-scenario.scn.shop.initial",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "local:cap.shop.qualification",
+      "target": "local:scn.shop.initial",
+      "reason": "该任务呈现目标能力在所列语境中的可观察结果",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.cap.shop.qualification.has-scenario.scn.shop.renewal",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "local:cap.shop.qualification",
+      "target": "local:scn.shop.renewal",
+      "reason": "该任务呈现目标能力在所列语境中的可观察结果",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.cap.shop.profile.has-scenario.scn.shop.profile",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "local:cap.shop.profile",
+      "target": "local:scn.shop.profile",
+      "reason": "该任务呈现目标能力在所列语境中的可观察结果",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.cap.shop.operation.has-scenario.scn.shop.pause",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "local:cap.shop.operation",
+      "target": "local:scn.shop.pause",
+      "reason": "该任务呈现目标能力在所列语境中的可观察结果",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.cap.shop.service.has-scenario.scn.shop.service",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "local:cap.shop.service",
+      "target": "local:scn.shop.service",
+      "reason": "该任务呈现目标能力在所列语境中的可观察结果",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.cap.shop.governance.has-scenario.scn.shop.appeal",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "local:cap.shop.governance",
+      "target": "local:scn.shop.appeal",
+      "reason": "该任务呈现目标能力在所列语境中的可观察结果",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.cap.shop.analytics.has-scenario.scn.shop.analytics",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "local:cap.shop.analytics",
+      "target": "local:scn.shop.analytics",
+      "reason": "该任务呈现目标能力在所列语境中的可观察结果",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.cap.shop.admission.has-scenario.scn.shop.initial",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "local:cap.shop.admission",
+      "target": "local:scn.shop.initial",
+      "reason": "该任务呈现目标能力在所列语境中的可观察结果",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": false
+    },
+    {
+      "id": "rel.cap.shop.intake.has-scenario.scn.shop.initial",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "local:cap.shop.intake",
+      "target": "local:scn.shop.initial",
+      "reason": "该任务呈现目标能力在所列语境中的可观察结果",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": false
+    },
+    {
+      "id": "rel.scn.shop.initial.realized-by.fn.shop.submit",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "local:scn.shop.initial",
+      "target": "local:fn.shop.submit",
+      "reason": "接收初审及补件所需的材料",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.shop.initial.realized-by.fn.shop.review-decision",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "local:scn.shop.initial",
+      "target": "local:fn.shop.review-decision",
+      "reason": "提交核验结果并按清单追溯",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.shop.evidence.governs.fn.shop.review-decision",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "local:rule.shop.evidence",
+      "target": "local:fn.shop.review-decision",
+      "reason": "适用清单与关键材料限定可用动作",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.shop.evidence.governs.scn.shop.initial",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "local:rule.shop.evidence",
+      "target": "local:scn.shop.initial",
+      "reason": "初审须追溯适用清单与材料版本",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.shop.evidence.governs.scn.shop.renewal",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "local:rule.shop.evidence",
+      "target": "local:scn.shop.renewal",
+      "reason": "复审须记录新旧材料及适用规则的版本",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.shop.admission-audit",
+      "version": 2,
+      "type": "REQUIRES",
+      "source": "local:cap.shop.admission",
+      "target": "cap.generic.audit@2",
+      "reason": "当准入决定授予经营资格时，需要追溯操作主体、依据及结果",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "strength": "HARD",
+      "conditions": {
+        "grantsOperatingQualification": [
+          true
+        ]
+      }
+    },
+    {
+      "id": "rel.cap.shop.qualification.requires.cap.generic.verification",
+      "version": 1,
+      "type": "REQUIRES",
+      "source": "local:cap.shop.qualification",
+      "target": "cap.generic.verification@2",
+      "reason": "本场景使用通用核验所定义的可追溯材料与决定",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "strength": "SOFT",
+      "conditions": {
+        "mode": [
+          "mode.marketplace"
+        ]
+      }
+    },
+    {
+      "id": "rel.cap.shop.qualification.variant-of.cap.generic.verification",
+      "version": 1,
+      "type": "VARIANT_OF",
+      "source": "local:cap.shop.qualification",
+      "target": "cap.generic.verification@2",
+      "reason": "L3 核验任务保留 L2 的证据到结果不变量，自己的层级与业务影响独立",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "conditions": {
+        "mode": [
+          "mode.marketplace"
+        ],
+        "domain": [
+          "domain.shop"
+        ],
+        "industry": [
+          "industry.retail"
+        ]
+      },
+      "inherit": [
+        "/body/outcome"
+      ],
+      "override": [
+        "/body/boundary"
+      ]
+    },
+    {
+      "id": "rel.ux.shop.list.variant-of.ux.generic.list",
+      "version": 1,
+      "type": "VARIANT_OF",
+      "source": "local:ux.shop.list",
+      "target": "ux.generic.list@2",
+      "reason": "复用通用列表骨架，保留原授权与反馈原则并扩展店铺语义",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "conditions": {
+        "domain": [
+          "domain.shop"
+        ],
+        "terminal": [
+          "terminal.ops"
+        ]
+      },
+      "inherit": [
+        "/body/layout"
+      ],
+      "override": [
+        "/body/task",
+        "/body/navigation",
+        "/body/elements",
+        "/body/actions",
+        "/body/states",
+        "/body/permissions"
+      ]
+    },
+    {
+      "id": "rel.ux.shop.review.references.fn.shop.review-decision",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "local:ux.shop.review",
+      "target": "local:fn.shop.review-decision",
+      "reason": "审核动作及并发结果",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.shop.review.references.rule.shop.evidence",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "local:ux.shop.review",
+      "target": "local:rule.shop.evidence",
+      "reason": "提示所据清单、材料和补件判断",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.shop.analytics.references.metric.shop.paid-orders",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "local:scn.shop.analytics",
+      "target": "local:metric.shop.paid-orders",
+      "reason": "经营观察使用版本化的项目指标定义",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.shop.pause.references.fn.shop.configure",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "local:scn.shop.pause",
+      "target": "local:fn.shop.configure",
+      "reason": "恢复复核生效的店铺配置",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.shop.list.references.fn.shop.inspect",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "local:ux.shop.list",
+      "target": "local:fn.shop.inspect",
+      "reason": "从列表读经营详情和可见的审核或治理状态",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.shop.list.references.ux.shop.review",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "local:ux.shop.list",
+      "target": "local:ux.shop.review",
+      "reason": "从授权店铺详情进入申请记录和审核队列",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    }
+  ]
+}

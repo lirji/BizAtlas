@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-1",
+  "id": "pkg.module.store-admission",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "店铺准入与复审模块",
+  "scope": "理解入驻、材料、初审、补件和到期复审。",
+  "use": "RESEARCH",
+  "owner": "专题编辑角色",
+  "reviewTrigger": "业务范围、许可、证据或依赖版本变化时复核",
+  "members": [
+    {
+      "ref": "cap.shop.lifecycle@2",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "cap.shop.admission@2",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "cap.shop.qualification@2",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "scn.shop.initial@2",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "scn.shop.renewal@2",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "fn.shop.submit@2",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "fn.shop.review-decision@2",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "rule.shop.evidence@2",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "ux.shop.review@2",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "cap.shop.intake@2",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "cap.generic.verification@2",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    },
+    {
+      "ref": "cap.generic.audit@2",
+      "role": "REQUIRED",
+      "reason": "在所列范围内供研究与设计引用"
+    }
+  ],
+  "relations": [
+    "rel.cap.shop.admission.contains.cap.shop.intake@1",
+    "rel.cap.shop.admission.contains.cap.shop.qualification@1",
+    "rel.cap.shop.admission.has-scenario.scn.shop.initial@1",
+    "rel.cap.shop.intake.has-scenario.scn.shop.initial@1",
+    "rel.cap.shop.lifecycle.contains.cap.shop.admission@1",
+    "rel.cap.shop.qualification.has-scenario.scn.shop.initial@1",
+    "rel.cap.shop.qualification.has-scenario.scn.shop.renewal@1",
+    "rel.cap.shop.qualification.requires.cap.generic.verification@1",
+    "rel.cap.shop.qualification.variant-of.cap.generic.verification@1",
+    "rel.rule.shop.evidence.governs.fn.shop.review-decision@1",
+    "rel.rule.shop.evidence.governs.scn.shop.initial@1",
+    "rel.rule.shop.evidence.governs.scn.shop.renewal@1",
+    "rel.scn.shop.initial.realized-by.fn.shop.review-decision@1",
+    "rel.scn.shop.initial.realized-by.fn.shop.submit@1",
+    "rel.shop.admission-audit@2",
+    "rel.ux.shop.review.references.fn.shop.review-decision@1",
+    "rel.ux.shop.review.references.rule.shop.evidence@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "签发及材料规则需逐项目复核"
+  ]
+}
