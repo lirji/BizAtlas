@@ -59,7 +59,28 @@ class KnowledgeProjection {
                 "viewStatus", body.partial() ? "INCOMPLETE" : "COMPLETE", "scope", card.get("scope"),
                 "applicability", applicability(reader.node(card.get("conditions")), profile(view, card)),
                 "release", view.context, "representation", mode, "sections", sections, "claims", view.claims(card), "references", refs,
-                "relations", edges, "designExample", !raw && "ux.order.list".equals(card.get("id")) && number(card, "version") == 1 ? orderDesign : null);
+                "relations", edges, "designExample", raw ? null : designFor(view, card));
+    }
+
+    private JsonNode designFor(View view, Map<String, Object> card) {
+        String ref = card.get("id") + "@" + card.get("version");
+        boolean originalOrder = "ux.order.list@1".equals(ref);
+        var input = originalOrder ? orderDesign : view.design().path("structured").path(ref);
+        if (!input.isObject()) return null;
+        var accessible = (tools.jackson.databind.node.ObjectNode) input.deepCopy();
+        for (String key : List.of("references", "rules")) {
+            if (!accessible.path(key).isArray()) continue;
+            var values = accessible.putArray(key);
+            for (var node : input.path(key)) {
+                String target = node.isTextual() ? node.asText() : t(node, "ref");
+                if (target != null && view.byExactRef(target) != null) values.add(node);
+            }
+        }
+        for (var action : accessible.path("actions")) {
+            String target = t(action, "functionRef");
+            if (target != null && view.byExactRef(target) == null) ((tools.jackson.databind.node.ObjectNode) action).remove("functionRef");
+        }
+        return accessible;
     }
 
     private Map<String, Value> own(View view, Map<String, Object> card) {

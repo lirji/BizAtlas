@@ -10,7 +10,10 @@ services:
       MYSQL_PASSWORD: ${BIZATLAS_DB_PASSWORD:?set BIZATLAS_DB_PASSWORD}
       MYSQL_ROOT_PASSWORD: ${BIZATLAS_DB_ROOT_PASSWORD:?set BIZATLAS_DB_ROOT_PASSWORD}
       TZ: UTC
-    command: ["--default-time-zone=+00:00"]
+    command:
+      - "--default-time-zone=+00:00"
+      - "--ngram-token-size=2"
+      - "--innodb-ft-enable-stopword=ON"
     volumes:
       - mysql:/var/lib/mysql
     healthcheck:

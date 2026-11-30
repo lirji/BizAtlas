@@ -98,11 +98,43 @@ export interface MapNode {
   ref?: Ref;
   gap?: string;
 }
+export interface ModuleSummary {
+  key: string;
+  title: string;
+  domain: string;
+  status: Topic["status"];
+  count: number;
+}
+export interface ModuleOverview extends ModuleSummary {
+  definition?: string;
+  objects: string[];
+  lifecycle: string[];
+  gaps: string[];
+  counts: Record<string, number>;
+  knowledge: Summary[];
+  menus: {
+    terminal: string;
+    role: string;
+    entries: { path: string[]; title: string; ref: Ref }[];
+  }[];
+  dependencies: {
+    source: Ref;
+    sourceTitle: string;
+    target: Ref;
+    targetTitle: string;
+    reason: string;
+    strength: "HARD" | "SOFT";
+    conditions?: Record<string, "ANY" | (string | boolean)[]>;
+  }[];
+}
 export interface MapResult {
   view: string;
   version: number;
   taxonomyVersion: string;
   nodes: MapNode[];
+  moduleGroups: { title: string; modules: ModuleSummary[] }[];
+  module?: ModuleOverview;
+  flows: Summary[];
   release?: Release;
   truncated: boolean;
   nextCursor: string | null;
@@ -173,24 +205,24 @@ export interface DesignExample {
     functionRef?: string;
     onSuccess?: string;
   }[];
-  bulk: { selection: string; failureMode: string; confirmScope: boolean };
-  pagination: { mode: string; pageSize: number; pageSizes?: number[] };
-  sort: { field: string; order: string; tieBreaker?: boolean }[];
+  bulk?: { selection: string; failureMode: string; confirmScope: boolean };
+  pagination?: { mode: string; pageSize?: number };
+  sort?: { field: string; order: string; tieBreaker?: boolean }[];
   form: {
     key: string;
     label: string;
-    componentType: string;
+    fieldType: string;
     required?: boolean;
-    validation?: string;
+    constraints?: string[];
   }[];
   metrics: {
     key: string;
     label: string;
-    chartType?: string;
-    definition?: string;
+    metricRef: string;
+    chart?: "VALUE" | "TREND" | "BAR" | "TABLE";
   }[];
   states: { key: string; label: string; message: string; recovery?: string }[];
-  rules: { ref: string; note: string }[];
+  rules: { ref: string; note?: string }[];
   references: (string | Ref)[];
 }
 export interface Detail {

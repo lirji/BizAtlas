@@ -9,7 +9,6 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.DependsOn;
 import org.springframework.core.io.ClassPathResource;
-import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
@@ -50,32 +49,47 @@ class SeedData implements ApplicationRunner {
         this.readerPassword = readerPassword;
     }
 
-    /** 初始化只接收应用打包的权威种子。重复启动检查完整输入摘要。 */
+    /** 仅接收按序打包的发行计划。每个批次增量进入事务和不可变清单。 */
     @Override
     public void run(ApplicationArguments args) throws IOException {
-        var resolver = new PathMatchingResourcePatternResolver();
-        var batches = resources(resolver, "classpath*:seed/*/batch.json");
-        var packages = resources(resolver, "classpath*:seed/packages/*.json");
-        var catalog = resource("seed/catalogs/index.json");
-        var sources = resource("seed/sources/registry.json");
-        var terms = resource("terms.json");
-        validate(batches, packages);
         if (password.length() < 12 || readerPassword.length() < 12 || password.equals(readerPassword)) {
             throw new IllegalStateException("研究种子要求两个不同且至少 12 位的本地账号口令");
         }
+        var terms = resource("terms.json");
+        long sequence = 0;
+        for (var plan : resource("seed/releases.json")) {
+            if (plan.path("sequence").asLong() != ++sequence) throw new IllegalStateException("探索发行计划必须连续");
+            apply(sequence, plan, terms);
+        }
+    }
+
+    private void apply(long sequence, JsonNode plan, JsonNode terms) throws IOException {
+        var batches = new ArrayList<JsonNode>();
+        for (String batch : strings(plan.path("batches"))) batches.add(resource("seed/" + batch + "/batch.json"));
+        var packages = new ArrayList<JsonNode>();
+        for (String pack : strings(plan.path("packages"))) packages.add(resource("seed/packages/" + pack));
+        var catalog = resource("seed/" + t(plan, "catalog"));
+        var sources = resource("seed/" + t(plan, "sources"));
+        var design = json.createObjectNode();
+        for (var asset : fields(plan.path("design"))) design.set(asset.getKey(), resource("seed/" + asset.getValue().asText()));
+        validate(batches, packages);
+
+        // 保留首发摘要口径，识别已运行 0.1 环境的回执。
         var digestInput = json.createArrayNode().add(catalog).add(sources).add(terms);
         batches.forEach(digestInput::add);
         packages.forEach(digestInput::add);
+        if (!design.isEmpty()) digestInput.add(design);
         String digest = HexFormat.of().formatHex(sha(digestInput.toString()));
-        var result = policy.change(() -> {
-            // 在栅栏锁内比对回执，两个引导进程也只会建立一次发行。
-            String previous = db.receipt();
-            if (digest.equals(previous)) return null;
-            if (previous != null) throw new IllegalStateException("已有研究发行使用另一输入，须通过新发行迁移");
-            create(batches, packages, catalog, sources, terms, digest);
-            return digest;
-        }, Objects::nonNull);
-        LoggerFactory.getLogger(getClass()).info(result == null ? "研究种子回执已存在，复用原发行" : "已建立研究种子探索发行");
+        boolean changed = policy.change(() -> {
+            String previous = db.receipt(sequence);
+            if (digest.equals(previous)) return false;
+            if (previous != null) throw new IllegalStateException("已登记的探索发行输入发生变更 " + sequence);
+            create(sequence, batches, packages, catalog, sources, terms, design, digest);
+            return true;
+        }, Boolean.TRUE::equals);
+        var logger = LoggerFactory.getLogger(getClass());
+        if (changed) logger.info("已建立研究种子探索发行 #{}", sequence);
+        else logger.info("研究种子回执已存在，复用原发行 #{}", sequence);
     }
 
     private void validate(List<JsonNode> batches, List<JsonNode> packages) throws IOException {
@@ -97,13 +111,25 @@ class SeedData implements ApplicationRunner {
         }
     }
 
-    private void create(List<JsonNode> batches, List<JsonNode> packages, JsonNode catalog, JsonNode sources,
-                        JsonNode termData, String digest) {
-        long owner = insert(db::account, "login_key", OWNER, "person_key", "local-owner", "password_hash", passwords.encode(password));
-        long reader = insert(db::account, "login_key", READER, "person_key", "local-reader", "password_hash", passwords.encode(readerPassword));
-        long space = insert(db::workspace, "workspace_key", SPACE, "space_type", "REFERENCE", "name", "BizAtlas 研究知识库");
-        db.grant(row("workspace_id", space, "account_id", owner, "role_code", "ADMIN"));
-        db.grant(row("workspace_id", space, "account_id", reader, "role_code", "READER"));
+    private void create(long sequence, List<JsonNode> batches, List<JsonNode> packages, JsonNode catalog, JsonNode sources,
+                        JsonNode termData, JsonNode design, String digest) {
+        long owner;
+        long space;
+        if (sequence == 1) {
+            owner = insert(db::account, "login_key", OWNER, "person_key", "local-owner", "password_hash", passwords.encode(password));
+            long reader = insert(db::account, "login_key", READER, "person_key", "local-reader", "password_hash", passwords.encode(readerPassword));
+            space = insert(db::workspace, "workspace_key", SPACE, "space_type", "REFERENCE", "name", "BizAtlas 研究知识库");
+            db.grant(row("workspace_id", space, "account_id", owner, "role_code", "ADMIN"));
+            db.grant(row("workspace_id", space, "account_id", reader, "role_code", "READER"));
+        } else {
+            var access = policy.require(OWNER, SPACE);
+            if (!access.admin()) throw ApiError.forbidden();
+            space = access.id();
+            owner = Objects.requireNonNull(db.accountId(OWNER));
+            if (!Objects.equals(db.headSequence(space), sequence - 1)) {
+                throw new IllegalStateException("当前探索发行与计划前序不符 " + sequence);
+            }
+        }
         long taxonomy = insert(db::taxonomy, "version_key", catalog.path("version").asText());
         var termIds = new HashMap<String, Long>();
         var domainIds = new HashMap<String, Long>();
@@ -135,26 +161,43 @@ class SeedData implements ApplicationRunner {
         var sourceIds = new HashMap<String, Long>();
         for (var source : fields(sources)) {
             var metadata = source.getValue();
-            sourceIds.put(source.getKey(), insert(db::source, "workspace_id", space, "source_key", source.getKey(),
+            var existing = db.existingSource(space, source.getKey());
+            if (existing != null) verifyPayload(existing, metadata, source.getKey());
+            sourceIds.put(source.getKey(), existing == null ? insert(db::source, "workspace_id", space, "source_key", source.getKey(),
                     "revision_no", 1, "metadata", metadata.toString(), "access_state",
-                    "PUBLIC".equals(t(metadata, "access")) ? "ALLOWED" : "PENDING"));
+                    "PUBLIC".equals(t(metadata, "access")) ? "ALLOWED" : "PENDING") : id(existing));
         }
 
         long manifest = insert(db::manifest, "workspace_id", space, "channel", "EXPLORE",
-                "sequence_no", 1, "taxonomy_id", taxonomy, "author_id", owner);
+                "sequence_no", sequence, "taxonomy_id", taxonomy, "author_id", owner);
         var versions = new LinkedHashMap<String, Long>();
         var identities = new HashMap<String, Long>();
+        var existingBatches = new HashSet<String>();
         for (var batch : batches) {
+            String batchKey = t(batch, "batchId");
+            long revision = batch.path("revision").asLong();
+            var stored = db.existingCollection(space, "seed.raw." + batchKey, revision);
+            if (stored != null) {
+                verifyPayload(stored, batch, batchKey);
+                existingBatches.add(batchKey + "@" + revision);
+            }
             for (var card : batch.path("cards")) {
                 String key = t(card, "id");
-                long item = identities.computeIfAbsent(key, id -> insert(db::item, "workspace_id", space, "stable_id", id, "type_code", t(card, "type")));
-                long version = writeCard(card, item, taxonomy, owner, termIds, sourceIds);
+                long item = identities.computeIfAbsent(key, ignored -> itemId(space, key, t(card, "type")));
+                var existing = db.existingCard(item, card.path("version").asLong());
+                long version;
+                if (existing == null) {
+                    version = writeCard(card, item, taxonomy, owner, termIds, sourceIds);
+                    decision(space, "CARD", version, owner);
+                } else {
+                    verifyDigest(existing, sha(card.toString()), ref(card));
+                    version = id(existing);
+                }
                 if (versions.putIfAbsent(ref(card), version) != null) throw new IllegalStateException("重复知识版本 " + ref(card));
                 db.releaseCard(row("manifest_id", manifest, "item_id", item, "version_id", version));
-                decision(space, "CARD", version, owner);
             }
-            insert(db::collection, "workspace_id", space, "collection_key", "seed.raw." + t(batch, "batchId"), "version_no", 1,
-                    "taxonomy_id", taxonomy, "kind", "SET", "title", t(batch, "batchId"), "payload", batch.toString());
+            if (stored == null) insert(db::collection, "workspace_id", space, "collection_key", "seed.raw." + batchKey, "version_no", revision,
+                    "taxonomy_id", taxonomy, "kind", "SET", "title", batchKey, "payload", batch.toString());
         }
         var relations = new HashMap<String, Long>();
         for (var batch : batches) {
@@ -164,7 +207,10 @@ class SeedData implements ApplicationRunner {
                 String from = exact(t(edge, "source"), local);
                 String to = exact(t(edge, "target"), local);
                 var signature = sha(json.writeValueAsString(List.of(from, to, t(edge, "type"), edge.path("conditions"))));
-                long id = insert(db::relation, "workspace_id", space, "stable_id", t(edge, "id"), "version_no", edge.path("version").asLong(),
+                var existing = db.existingRelation(space, t(edge, "id"), edge.path("version").asLong());
+                long id;
+                if (existing == null) {
+                    id = insert(db::relation, "workspace_id", space, "stable_id", t(edge, "id"), "version_no", edge.path("version").asLong(),
                         "source_vid", required(versions, from), "target_vid", required(versions, to),
                         "source_endpoint", t(edge, "source"), "target_endpoint", t(edge, "target"),
                         "type_code", t(edge, "type"), "declared_state", t(edge, "state"), "declared_level", t(edge, "evidenceLevel"),
@@ -172,17 +218,34 @@ class SeedData implements ApplicationRunner {
                         "is_primary", edge.has("primary") ? edge.path("primary").asBoolean() : null, "strength", t(edge, "strength"),
                         "inherit_paths", wire(edge, "inherit"), "override_paths", wire(edge, "override"), "from_day", t(edge, "effectiveFrom"),
                         "until_day", t(edge, "effectiveUntil"), "assertion_sha", signature);
+                    evidence(edge, null, id, sourceIds);
+                    decision(space, "RELATION", id, owner);
+                } else {
+                    // 精确关系复用其原批次回执，禁止在另一个批次借用同一断言版本。
+                    if (!existingBatches.contains(t(batch, "batchId") + "@" + batch.path("revision").asLong())) {
+                        throw new IllegalStateException("已存在的关系必须通过原始批次复用 " + ref(edge));
+                    }
+                    verifyDigest(existing, signature, ref(edge));
+                    if (AtlasRead.number(existing, "sourceVid") != required(versions, from)
+                            || AtlasRead.number(existing, "targetVid") != required(versions, to)) {
+                        throw new IllegalStateException("历史关系端点不符 " + ref(edge));
+                    }
+                    id = id(existing);
+                }
                 if (relations.putIfAbsent(ref(edge), id) != null) throw new IllegalStateException("重复关系版本 " + ref(edge));
-                evidence(edge, null, id, sourceIds);
                 db.releaseRelation(row("manifest_id", manifest, "relation_id", id, "assertion_sha", signature));
-                decision(space, "RELATION", id, owner);
             }
         }
-        long catalogId = insert(db::collection, "workspace_id", space, "collection_key", "catalog.atlas", "version_no", 1,
+        long catalogId = insert(db::collection, "workspace_id", space, "collection_key", "catalog.atlas", "version_no", sequence,
                 "taxonomy_id", taxonomy, "kind", "CATALOG", "title", "八专题业务目录", "payload", catalog.toString());
         db.releaseCollection(row("manifest_id", manifest, "collection_id", catalogId));
+        if (!design.isEmpty()) {
+            long designId = insert(db::collection, "workspace_id", space, "collection_key", "design.reference", "version_no", sequence,
+                    "taxonomy_id", taxonomy, "kind", "SET", "title", "探索发行设计参考", "payload", design.toString());
+            db.releaseCollection(row("manifest_id", manifest, "collection_id", designId));
+        }
         savePackages(packages, space, taxonomy, versions, relations);
-        insert(db::collection, "workspace_id", space, "collection_key", "seed.receipt", "version_no", 1,
+        insert(db::collection, "workspace_id", space, "collection_key", "seed.receipt", "version_no", sequence,
                 "taxonomy_id", taxonomy, "kind", "SET", "title", "一次性探索初始化回执",
                 "payload", json.writeValueAsString(Map.of("digest", digest, "manifest", manifest)));
         db.head(row("workspace_id", space, "channel", "EXPLORE", "manifest_id", manifest));
@@ -229,12 +292,21 @@ class SeedData implements ApplicationRunner {
 
     private void savePackages(List<JsonNode> packs, long space, long taxonomy, Map<String, Long> cards, Map<String, Long> relations) {
         var ids = new HashMap<String, Long>();
+        var added = new HashSet<String>();
         for (var pack : packs) {
-            ids.put(ref(pack), insert(db::collection, "workspace_id", space, "collection_key", t(pack, "id"),
-                    "version_no", pack.path("version").asLong(), "taxonomy_id", taxonomy, "kind", "PACKAGE",
-                    "title", t(pack, "title"), "payload", pack.toString()));
+            var existing = db.existingCollection(space, t(pack, "id"), pack.path("version").asLong());
+            if (existing == null) {
+                ids.put(ref(pack), insert(db::collection, "workspace_id", space, "collection_key", t(pack, "id"),
+                        "version_no", pack.path("version").asLong(), "taxonomy_id", taxonomy, "kind", "PACKAGE",
+                        "title", t(pack, "title"), "payload", pack.toString()));
+                added.add(ref(pack));
+            } else {
+                verifyPayload(existing, pack, ref(pack));
+                ids.put(ref(pack), id(existing));
+            }
         }
         for (var pack : packs) {
+            if (!added.contains(ref(pack))) continue;
             long id = ids.get(ref(pack));
             int position = 0;
             for (var member : pack.path("members")) {
@@ -298,14 +370,22 @@ class SeedData implements ApplicationRunner {
         try (var input = new ClassPathResource(file).getInputStream()) { return json.readTree(input); }
     }
 
-    private List<JsonNode> resources(PathMatchingResourcePatternResolver resolver, String pattern) throws IOException {
-        var files = resolver.getResources(pattern);
-        Arrays.sort(files, Comparator.comparing(org.springframework.core.io.Resource::getDescription));
-        var nodes = new ArrayList<JsonNode>();
-        for (var file : files) {
-            try (var input = file.getInputStream()) { nodes.add(json.readTree(input)); }
+    private long itemId(long space, String key, String type) {
+        var existing = db.existingItem(space, key);
+        if (existing == null) return insert(db::item, "workspace_id", space, "stable_id", key, "type_code", type);
+        if (!type.equals(existing.get("kind"))) throw new IllegalStateException("知识身份类型发生变更 " + key);
+        return id(existing);
+    }
+
+    private long id(Map<String, Object> value) { return AtlasRead.number(value, "id"); }
+
+    private void verifyPayload(Map<String, Object> stored, JsonNode value, String key) {
+        if (!json.readTree((String) stored.get("payload")).equals(value)) throw new IllegalStateException("已冻结载荷不能改写 " + key);
+    }
+
+    private void verifyDigest(Map<String, Object> stored, byte[] value, String key) {
+        if (!HexFormat.of().formatHex(value).equalsIgnoreCase((String) stored.get("digest"))) {
+            throw new IllegalStateException("已冻结内容摘要不符 " + key);
         }
-        if (nodes.isEmpty()) throw new IllegalStateException("种子资源没有打包 " + pattern);
-        return nodes;
     }
 }

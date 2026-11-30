@@ -1,0 +1,104 @@
+"""Recompute the knowledge ledger from the current exchange release."""
+import argparse
+from collections import Counter
+
+from verify_knowledge import DATA, ROOT, load_seed, read, release_plans, validators
+
+TARGETS = dict(ecommerce=300, marketing=150, discovery=150, **{"b-end": 100, "c-end": 100},
+               membership=80, commercialization=100, **{"open-platform": 80})
+START = "<!-- BEGIN GENERATED KNOWLEDGE -->"
+END = "<!-- END GENERATED KNOWLEDGE -->"
+LEDGER = ROOT / "KNOWLEDGE_PROGRESS.md"
+
+
+def render():
+    plans = release_plans()
+    checks = validators()
+    previous_plan = plans[-2] if len(plans) > 1 else None
+    baseline = load_seed(checks, previous_plan)[1] if previous_plan else {}
+    sources, cards, edges = load_seed(checks, plans[-1])
+    design = plans[-1].get("design", {})
+    menus = read(DATA / design["menus"]) if design.get("menus") else []
+    structured = read(DATA / design["structured"]) if design.get("structured") else {}
+    catalog = read(DATA / plans[-1]["catalog"])
+    per_topic = Counter(c["classification"]["topic"] for c in cards.values())
+    initial = Counter(c["classification"]["topic"] for c in baseline.values())
+    per_kind = Counter(c["type"] for c in cards.values())
+    prior_kind = Counter(c["type"] for c in baseline.values())
+    claimed_e1 = sum(c["level"] == "E1" for item in cards.values() for c in item["claims"])
+    claimed_e2 = sum(any(c["level"] == "E2" for c in item["claims"]) for item in cards.values())
+    result = [
+        START,
+        "",
+        f"当前累计 **{len(cards)} 张候选卡片**，覆盖 {len(per_topic)} 个有内容的专题。共有 {len(edges)} 条关系、"
+        f"{len(sources)} 项公开来源和 {len(plans[-1]['packages'])} 个研究包。长期规模参考为 {sum(TARGETS.values()):,} 个独立知识单元。",
+        f"申报 E1 的陈述 {claimed_e1} 条。含 E2 陈述的卡片 {claimed_e2} 张。菜单模板 {len(menus)} 份，"
+        f"新增兼容结构样例 {len(structured)} 份。覆盖率另用固定参考清单核算。",
+        "",
+        "| 专题 | 本轮新增 | 累计候选 | 长期参考 | 有精确卡片引用的模块 | 待建设模块 |",
+        "| --- | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    for key, target in TARGETS.items():
+        topic = catalog["topics"][key]
+        modules = [m for g in topic.get("moduleGroups", []) for m in g["modules"]]
+        known = sum(bool(m["refs"]) for m in modules)
+        result.append(f"| {topic['title']} | {per_topic[key] - initial[key]} | {per_topic[key]} | {target} | {known} | {len(modules) - known} |")
+
+    def placeholders(nodes):
+        return sum(int(n["status"] == "PLANNED") + placeholders(n["children"]) for n in nodes)
+
+    result.extend([
+        "",
+        "知识类型累计数量",
+        "",
+        "| 类型 | 本轮新增 | 累计 |",
+        "| --- | ---: | ---: |",
+    ])
+    result.extend(f"| `{kind}` | {n - prior_kind[kind]} | {n} |" for kind, n in sorted(per_kind.items()))
+    result.extend([
+        "",
+        "模块与能力节点状态",
+        "",
+        "| 专题 | 已有候选内容的模块（引用数） | 待建设的模块 | 待建设能力节点（上轮 → 当前） |",
+        "| --- | --- | --- | ---: |",
+    ])
+    old_topics = read(DATA / previous_plan["catalog"])["topics"] if previous_plan else {}
+    for key, topic in catalog["topics"].items():
+        modules = [m for g in topic.get("moduleGroups", []) for m in g["modules"]]
+        known = "、".join(f"{m['title']}（{len(m['refs'])}）" for m in modules if m["refs"])
+        missing = "、".join(m["title"] for m in modules if not m["refs"])
+        pending = sum(placeholders(d["groups"]) for d in topic["domains"].values())
+        prior = sum(placeholders(d["groups"]) for d in old_topics.get(key, {}).get("domains", {}).values())
+        result.append(f"| {topic['title']} | {known or '—'} | {missing or '—'} | {prior} → {pending} |")
+    first_release = {}
+    for plan in plans:
+        for folder in plan["batches"]:
+            first_release.setdefault(folder, plan["sequence"])
+    result.extend(["", "发行清单中的交换批次", "", "| 批次 | 首次列入的发行 | 录入卡片 | 关系 |", "| --- | ---: | ---: | ---: |"])
+    for folder, sequence in first_release.items():
+        batch = read(DATA / folder / "batch.json")
+        result.append(f"| [{batch['batchId']}](knowledge-data/{folder}/batch.json) | {sequence} | {len(batch['cards'])} | {len(batch['relations'])} |")
+    result.extend(["", END])
+    return "\n".join(result)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--write", action="store_true", help="Replace the generated section in KNOWLEDGE_PROGRESS.md")
+    args = parser.parse_args()
+    current = LEDGER.read_text(encoding="utf-8")
+    left, sep, remainder = current.partition(START)
+    _, closed, right = remainder.partition(END)
+    if not sep or not closed:
+        raise ValueError("Missing generated section in " + str(LEDGER))
+    updated = left + render() + right
+    if args.write:
+        LEDGER.write_text(updated, encoding="utf-8")
+    elif updated != current:
+        raise SystemExit("Knowledge ledger differs. Run scripts/knowledge_progress.py --write.")
+    else:
+        print("PASS: knowledge ledger matches the candidate release")
+
+
+if __name__ == "__main__":
+    main()

@@ -197,7 +197,11 @@ export function DetailPage() {
                   </div>
                 )}
                 {detail.designExample && (
-                  <DesignPreview sample={detail.designExample} />
+                  <DesignPreview
+                    key={item.ref.id}
+                    sample={detail.designExample}
+                    title={item.title}
+                  />
                 )}
                 <section id="content" className="article-section">
                   <div className="section-head">
@@ -608,7 +612,13 @@ function Diff({ base, path }: { base: string; path: string }) {
   );
 }
 
-function DesignPreview({ sample }: { sample: DesignExample }) {
+function DesignPreview({
+  sample,
+  title,
+}: {
+  sample: DesignExample;
+  title: string;
+}) {
   const [selectedState, setState] = useState(0);
   const [feedback, setFeedback] = useState("");
   const field = (code: string) =>
@@ -623,8 +633,12 @@ function DesignPreview({ sample }: { sample: DesignExample }) {
       <div className="preview-frame">
         <div className="preview-title">
           <Icon name="window" size={20} />
-          <strong>订单列表</strong>
-          <span>示意控件 · 无业务订单数据</span>
+          <strong>{title}</strong>
+          <span>
+            {title === "订单列表"
+              ? "示意控件 · 无业务订单数据"
+              : "设计示意 · 候选数据"}
+          </span>
         </div>
         <div className="preview-regions">
           {sample.regions.map((r) => (
@@ -649,7 +663,7 @@ function DesignPreview({ sample }: { sample: DesignExample }) {
           ))}
         </div>
         <div className="preview-results">
-          <strong>订单结果</strong>
+          <strong>{sample.form.length ? "表单操作" : "查询结果"}</strong>
           <div>
             {sample.actions
               .filter((a) => a.position !== "ROW")
@@ -692,17 +706,19 @@ function DesignPreview({ sample }: { sample: DesignExample }) {
             </tbody>
           </table>
         </div>
-        <div className="preview-pagination">
-          <span>
-            {name(sample.pagination.mode)} · 每页 {sample.pagination.pageSize}{" "}
-            条
-          </span>
-          <span>
-            {sample.sort
-              .map((s) => field(s.field) + " " + name(s.order))
-              .join(" / ")}
-          </span>
-        </div>
+        {sample.pagination && (
+          <div className="preview-pagination">
+            <span>
+              {name(sample.pagination.mode)} · 每页 {sample.pagination.pageSize}{" "}
+              条
+            </span>
+            <span>
+              {(sample.sort || [])
+                .map((s) => field(s.field) + " " + name(s.order))
+                .join(" / ")}
+            </span>
+          </div>
+        )}
       </div>
       <Tabs
         items={[
@@ -783,11 +799,13 @@ function DesignPreview({ sample }: { sample: DesignExample }) {
                     </tbody>
                   </table>
                 </div>
-                <p>
-                  批量范围 {name(sample.bulk.selection)} ·{" "}
-                  {name(sample.bulk.failureMode)}
-                  {sample.bulk.confirmScope && " · 提交前确认范围"}
-                </p>
+                {sample.bulk && (
+                  <p>
+                    批量范围 {name(sample.bulk.selection)} ·{" "}
+                    {name(sample.bulk.failureMode)}
+                    {sample.bulk.confirmScope && " · 提交前确认范围"}
+                  </p>
+                )}
                 {sample.rules.map((r) => (
                   <p key={r.ref}>{r.note}</p>
                 ))}
@@ -829,9 +847,7 @@ function DesignPreview({ sample }: { sample: DesignExample }) {
                     value={[...sample.form, ...sample.metrics]}
                   />
                 ) : (
-                  <p className="muted">
-                    此订单列表样例尚未定义指标、图表或表单。
-                  </p>
+                  <p className="muted">该样例的指标、图表与表单待补充。</p>
                 )}
               </>
             ),

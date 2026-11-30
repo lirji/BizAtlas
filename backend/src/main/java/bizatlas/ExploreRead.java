@@ -101,10 +101,76 @@ class ExploreRead {
         }
         String parent = view.request.getParameter("parentKey");
         if (parent != null && nodes.stream().noneMatch(n -> parent.equals(n.get("key")))) throw ApiError.missing();
-        var selected = parent == null ? nodes : nodes.stream().filter(n -> parent.equals(n.get("parentKey"))).toList();
+        var selected = parent == null ? nodes.stream()
+                .sorted(Comparator.comparing(node -> node.get("parentKey") != null)).toList()
+                : nodes.stream().filter(n -> parent.equals(n.get("parentKey"))).toList();
         var page = view.page(selected);
-        return row("view", key, "version", 1, "taxonomyVersion", view.context == null ? "" : view.context.taxonomyVersion(),
-                "nodes", page.items(), "release", view.context, "truncated", page.nextCursor() != null, "nextCursor", page.nextCursor());
+        var topic = topics.path(key);
+        String moduleKey = view.request.getParameter("module");
+        var groups = new ArrayList<Map<String, Object>>();
+        Map<String, Object> overview = null;
+        for (var group : topic.path("moduleGroups")) {
+            var modules = new ArrayList<Map<String, Object>>();
+            for (var module : group.path("modules")) {
+                Map<String, Object> summary = moduleSummary(view, module);
+                modules.add(summary);
+                if (Objects.equals(summary.get("key"), moduleKey)) overview = moduleOverview(view, module, summary);
+            }
+            groups.add(row("title", t(group, "title"), "modules", modules));
+        }
+        if (moduleKey != null && overview == null) throw ApiError.missing();
+        var flows = view.cards().stream().filter(c -> "FLOW".equals(c.get("type")))
+                .filter(c -> view.facets(c).getOrDefault("topic", List.of()).contains(key))
+                .filter(view::matchesFilters).map(view::summary).toList();
+        return row("view", key, "version", view.context == null ? 1 : view.context.sequence(),
+                "taxonomyVersion", view.context == null ? "" : view.context.taxonomyVersion(),
+                "nodes", page.items(), "release", view.context, "truncated", page.nextCursor() != null, "nextCursor", page.nextCursor(),
+                "moduleGroups", groups, "module", overview, "flows", flows);
+    }
+
+    private List<Map<String, Object>> moduleMembers(View view, JsonNode module) {
+        return strings(module.path("refs")).stream().map(view::byExactRef).filter(Objects::nonNull).toList();
+    }
+
+    private Map<String, Object> moduleSummary(View view, JsonNode module) {
+        int count = moduleMembers(view, module).size();
+        return row("key", t(module, "key"), "title", t(module, "title"), "domain", t(module, "domain"),
+                "status", count == 0 ? "PLANNED" : "CANDIDATE", "count", count);
+    }
+
+    /** 模块编排不复制卡片正文。计数、菜单和精确引用都随当前权限变化。 */
+    private Map<String, Object> moduleOverview(View view, JsonNode module, Map<String, Object> overview) {
+        var members = moduleMembers(view, module);
+        Set<Long> versions = members.stream().map(card -> number(card, "vid")).collect(Collectors.toSet());
+        var roles = new ArrayList<Map<String, Object>>();
+        for (var menu : view.design().path("menus")) {
+            if (!Objects.equals(t(module, "key"), t(menu, "module"))) continue;
+            var entries = new ArrayList<Map<String, Object>>();
+            for (var entry : menu.path("entries")) {
+                var card = view.byExactRef(t(entry, "ref"));
+                if (card != null && versions.contains(number(card, "vid"))) {
+                    entries.add(row("path", strings(entry.path("path")), "title", card.get("title"), "ref", view.ref(card)));
+                }
+            }
+            if (!entries.isEmpty()) roles.add(row("terminal", t(menu, "terminal"), "role", t(menu, "role"), "entries", entries));
+        }
+        var counts = new TreeMap<String, Long>();
+        members.forEach(card -> counts.merge(string(card, "type"), 1L, Long::sum));
+        var boundaries = view.edges().stream()
+                .filter(edge -> "REQUIRES".equals(edge.get("type")))
+                .filter(edge -> versions.contains(number(edge, "sourceVid")) || versions.contains(number(edge, "targetVid")))
+                .map(edge -> {
+                    var source = view.index().get(number(edge, "sourceVid"));
+                    var target = view.index().get(number(edge, "targetVid"));
+                    return source == null || target == null ? null : row("source", view.ref(source), "sourceTitle", source.get("title"),
+                            "target", view.ref(target), "targetTitle", target.get("title"), "reason", edge.get("reason"),
+                            "strength", edge.get("strength"), "conditions", edge.get("conditions") == null ? null : view.decode(edge.get("conditions")));
+                }).filter(Objects::nonNull).toList();
+        var result = new LinkedHashMap<>(overview);
+        result.putAll(row("definition", t(module, "definition"), "objects", strings(module.path("objects")),
+                "lifecycle", strings(module.path("lifecycle")), "gaps", strings(module.path("gaps")),
+                "counts", counts, "knowledge", members.stream().map(view::summary).toList(), "menus", roles, "dependencies", boundaries));
+        return result;
     }
 
     private void addNode(View view, List<Map<String, Object>> nodes, JsonNode node, String parent, String domain, String topic) {
@@ -115,7 +181,11 @@ class ExploreRead {
             for (var child : node.path("children")) addNode(view, nodes, child, parent, domain, topic);
             return;
         }
-        String segment = ref == null ? "planned-" + HexFormat.of().formatHex(sha(t(node, "title")), 0, 6) : card.map(c -> string(c, "id")).orElseThrow();
+        String segment = t(node, "key");
+        if (segment == null) {
+            segment = ref == null ? "planned-" + HexFormat.of().formatHex(sha(t(node, "title")), 0, 6)
+                    : card.map(c -> string(c, "id")).orElseThrow();
+        }
         String key = topic + "." + domain + "." + segment;
         nodes.add(row("key", key, "parentKey", parent, "label", card.map(c -> c.get("title")).orElse(t(node, "title")),
                 "nodeKind", card.isPresent() ? "KNOWLEDGE" : "PLANNED", "ref", card.map(view::ref).orElse(null),

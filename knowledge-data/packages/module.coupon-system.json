@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-2",
+  "id": "pkg.module.coupon-system",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "优惠券系统研究包",
+  "scope": "把优惠配置、领取、试算、核销、回补及预算约束组织为同一条可追踪业务线。",
+  "use": "RESEARCH",
+  "owner": "专题编辑",
+  "reviewTrigger": "业务模式和授权、证据或规则变更时复核",
+  "members": [
+    {
+      "ref": "cap.coupon.application@1",
+      "role": "REQUIRED",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "cap.coupon.configuration@1",
+      "role": "REQUIRED",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "cap.coupon.lifecycle@1",
+      "role": "REQUIRED",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "flow.coupon.lifecycle@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "fn.coupon.apply@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "fn.coupon.publish@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "fn.coupon.restore@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "rule.coupon.stacking@1",
+      "role": "REQUIRED",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "scn.coupon.budget-exhausted@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "scn.coupon.configure@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "scn.coupon.restore@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "scn.coupon.stack@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "ux.coupon.campaign-editor@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "ux.coupon.redemption-ledger@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    }
+  ],
+  "relations": [
+    "rel.cap.coupon.application.has-scenario.scn.coupon.budget-exhausted@1",
+    "rel.cap.coupon.application.has-scenario.scn.coupon.restore@1",
+    "rel.cap.coupon.application.has-scenario.scn.coupon.stack@1",
+    "rel.cap.coupon.configuration.has-scenario.scn.coupon.configure@1",
+    "rel.cap.coupon.lifecycle.contains.cap.coupon.application@1",
+    "rel.cap.coupon.lifecycle.contains.cap.coupon.configuration@1",
+    "rel.flow.coupon.lifecycle.references.scn.coupon.configure@1",
+    "rel.flow.coupon.lifecycle.references.scn.coupon.restore@1",
+    "rel.flow.coupon.lifecycle.references.scn.coupon.stack@1",
+    "rel.rule.coupon.stacking.governs.fn.coupon.apply@1",
+    "rel.scn.coupon.budget-exhausted.realized-by.fn.coupon.apply@1",
+    "rel.scn.coupon.configure.realized-by.fn.coupon.publish@1",
+    "rel.scn.coupon.restore.realized-by.fn.coupon.restore@1",
+    "rel.scn.coupon.stack.realized-by.fn.coupon.apply@1",
+    "rel.ux.coupon.campaign-editor.references.cap.coupon.application@1",
+    "rel.ux.coupon.campaign-editor.references.cap.coupon.configuration@1",
+    "rel.ux.coupon.campaign-editor.references.fn.coupon.publish@1",
+    "rel.ux.coupon.campaign-editor.references.rule.coupon.stacking@1",
+    "rel.ux.coupon.redemption-ledger.references.cap.coupon.application@1",
+    "rel.ux.coupon.redemption-ledger.references.fn.coupon.restore@1",
+    "rel.ux.coupon.redemption-ledger.references.scn.coupon.restore@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "已投放活动的批量撤回及叠券财务复核缺实测样例",
+    "领取频率、短信授权与防滥用按场景细化"
+  ]
+}

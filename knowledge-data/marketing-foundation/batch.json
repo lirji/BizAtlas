@@ -1,0 +1,872 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-2",
+  "batchId": "batch.marketing-foundation",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "cap.coupon.lifecycle",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "优惠券管理",
+      "summary": "按活动版本完成配置、领取、试算、核销和逆向退回。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing"
+      },
+      "scope": "零售平台活动设计候选，按地区、渠道、商品和预算责任方核验规则。券面、抽奖资格与权益会计分开。",
+      "owner": "营销专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "按活动版本完成配置、领取、试算、核销和逆向退回。",
+        "boundary": "推荐券展示、财务预算及交易金额分别保留权威来源。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按活动版本完成配置、领取、试算、核销和逆向退回。"
+        }
+      ]
+    },
+    {
+      "id": "cap.coupon.configuration",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "优惠券活动创建",
+      "summary": "配置、审核并发布明确资格、优惠范围和预算承担方。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing"
+      },
+      "scope": "零售平台活动设计候选，按地区、渠道、商品和预算责任方核验规则。券面、抽奖资格与权益会计分开。",
+      "owner": "营销专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "配置、审核并发布明确资格、优惠范围和预算承担方。",
+        "boundary": "用户持有的券实例按发行版本解释。修改活动不默默修改持有实例。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "配置、审核并发布明确资格、优惠范围和预算承担方。"
+        }
+      ]
+    },
+    {
+      "id": "cap.coupon.application",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "优惠试算和核销",
+      "summary": "为本次结算计算可用组合，并将选定版本固化在订单承诺。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing"
+      },
+      "scope": "零售平台活动设计候选，按地区、渠道、商品和预算责任方核验规则。券面、抽奖资格与权益会计分开。",
+      "owner": "营销专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "为本次结算计算可用组合，并将选定版本固化在订单承诺。",
+        "boundary": "支付后核销与退款后的回补独立处理。渠道和地区差异按当期规则。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "为本次结算计算可用组合，并将选定版本固化在订单承诺。"
+        }
+      ]
+    },
+    {
+      "id": "scn.coupon.configure",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "创建限定范围的优惠券",
+      "summary": "发布实例有明确范围和版本，未发布时可修改草稿。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing"
+      },
+      "scope": "零售平台活动设计候选，按地区、渠道、商品和预算责任方核验规则。券面、抽奖资格与权益会计分开。",
+      "owner": "营销专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "运营配置门槛券，限定商品、渠道、预算及领取对象。",
+        "path": "分配预算→输入生效及到期时间→固定规则版本→模拟命中和不命中订单→审批发布。",
+        "outcome": "发布实例有明确范围和版本，未发布时可修改草稿。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "发布实例有明确范围和版本，未发布时可修改草稿。"
+        }
+      ]
+    },
+    {
+      "id": "scn.coupon.stack",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "结算时预演券的叠加与互斥",
+      "summary": "确认前能解释行级分摊和运费变化，不能应用的券保留原因。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing"
+      },
+      "scope": "零售平台活动设计候选，按地区、渠道、商品和预算责任方核验规则。券面、抽奖资格与权益会计分开。",
+      "owner": "营销专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "消费者同时选择一张商品券和一张运费券。",
+        "path": "核对资格及门槛→按优惠对象分类→判断组合规则并试算→展示覆盖金额及未采用理由。",
+        "outcome": "确认前能解释行级分摊和运费变化，不能应用的券保留原因。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "确认前能解释行级分摊和运费变化，不能应用的券保留原因。"
+        }
+      ]
+    },
+    {
+      "id": "scn.coupon.restore",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "订单关闭后恢复允许返还的优惠券",
+      "summary": "重复通知不增加可用券，已过期不延长有效期。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing"
+      },
+      "scope": "零售平台活动设计候选，按地区、渠道、商品和预算责任方核验规则。券面、抽奖资格与权益会计分开。",
+      "owner": "营销专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "订单已确认关闭，存在已锁定或已核销的券。",
+        "path": "按订单引用找券实例→判断是否已耗用、过期和允许返还→登记一次回补或不可恢复原因。",
+        "outcome": "重复通知不增加可用券，已过期不延长有效期。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "重复通知不增加可用券，已过期不延长有效期。"
+        }
+      ]
+    },
+    {
+      "id": "scn.coupon.budget-exhausted",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "预算耗尽时回退优惠报价",
+      "summary": "预算残额可追踪，消费者不会按未经确认的金额下单。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing"
+      },
+      "scope": "零售平台活动设计候选，按地区、渠道、商品和预算责任方核验规则。券面、抽奖资格与权益会计分开。",
+      "owner": "营销专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "结算预览后另一笔订单已占用剩余额度。",
+        "path": "在确认时重查可用预算→撤销失败的锁定→回显差额和其他可选优惠→等待用户重新确认。",
+        "outcome": "预算残额可追踪，消费者不会按未经确认的金额下单。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "预算残额可追踪，消费者不会按未经确认的金额下单。"
+        }
+      ]
+    },
+    {
+      "id": "fn.coupon.publish",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "校验并发布优惠券活动",
+      "summary": "以促销预算、适用对象、互斥和经营时区为依据发布活动。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "零售平台活动设计候选，按地区、渠道、商品和预算责任方核验规则。券面、抽奖资格与权益会计分开。",
+      "owner": "营销专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "起止时间、资格、渠道、门槛、预算上限及审批结果",
+        "behavior": "计算可接受的配置组合；已发行时形成新版本；检查生效与撤回的边界",
+        "outcome": "返回确认版本、审批回执或明确冲突。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "以促销预算、适用对象、互斥和经营时区为依据发布活动。"
+        }
+      ]
+    },
+    {
+      "id": "fn.coupon.apply",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "试算并锁定订单优惠",
+      "summary": "分别展示优惠对象和组合顺序，确认时锁定选定结果。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing"
+      },
+      "scope": "零售平台活动设计候选，按地区、渠道、商品和预算责任方核验规则。券面、抽奖资格与权益会计分开。",
+      "owner": "营销专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "订单草案、行级金额、候选券实例、版本及选集",
+        "behavior": "先估算后核对资格、预算和有效期，失败清理对应占用",
+        "outcome": "交付带过期时间的锁定或明确未采用原因。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "分别展示优惠对象和组合顺序，确认时锁定选定结果。"
+        },
+        {
+          "id": "c2",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "Shopify 的优惠组合按商品、订单及配送优惠分类设置。",
+          "evidence": [
+            {
+              "source": "src.shopify.discount-combinations",
+              "locator": "Combining discounts",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fn.coupon.restore",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "按订单恢复优惠券可用状态",
+      "summary": "结合券原有效期、恢复规则和实际支付结果决定回补。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing"
+      },
+      "scope": "零售平台活动设计候选，按地区、渠道、商品和预算责任方核验规则。券面、抽奖资格与权益会计分开。",
+      "owner": "营销专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "订单、券实例、核销或锁定回执、原因",
+        "behavior": "确认原事实。已恢复按原回执，超过有效期或不符合规则走解释",
+        "outcome": "输出恢复、释放、已处理或不可用原因。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "结合券原有效期、恢复规则和实际支付结果决定回补。"
+        }
+      ]
+    },
+    {
+      "id": "rule.coupon.stacking",
+      "version": 1,
+      "type": "RULE",
+      "title": "商品券、订单券与运费券组合约束",
+      "summary": "明确先后顺序、互斥、计算口径及优惠承担方。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing"
+      },
+      "scope": "零售平台活动设计候选，按地区、渠道、商品和预算责任方核验规则。券面、抽奖资格与权益会计分开。",
+      "owner": "营销专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "condition": "试算同时选中多个优惠",
+        "decision": "根据对象、活动版本、商品互斥性和预算判定，再固定分摊和拒绝理由",
+        "counterexample": "不能只按折扣金额最大的券替代明确的组合规则。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "明确先后顺序、互斥、计算口径及优惠承担方。"
+        },
+        {
+          "id": "c2",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "Shopify 的买赠优惠可设置满足指定购买条件后取得权益。",
+          "evidence": [
+            {
+              "source": "src.shopify.discounts",
+              "locator": "Discount types",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "flow.coupon.lifecycle",
+      "version": 1,
+      "type": "FLOW",
+      "title": "优惠券从发布到核销及回补",
+      "summary": "一张券实例在用户、结算和预算方之间有可追踪生命周期。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing"
+      },
+      "scope": "零售平台活动设计候选，按地区、渠道、商品和预算责任方核验规则。券面、抽奖资格与权益会计分开。",
+      "owner": "营销专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "开始于活动发布并分配预算，结束于已核销且完成逆向核对或活动到期",
+        "steps": "领取校验→有效券实例→试算锁定→确认核销→按订单结果释放或回补",
+        "branches": "预算耗尽要求重新报价，撤回与已发行承诺分开，过期规则按实例版本。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "一张券实例在用户、结算和预算方之间有可追踪生命周期。"
+        }
+      ]
+    },
+    {
+      "id": "ux.coupon.campaign-editor",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "优惠券活动配置页",
+      "summary": "隔离配置、预算、模拟试算与实际发布状态。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "零售平台活动设计候选，按地区、渠道、商品和预算责任方核验规则。券面、抽奖资格与权益会计分开。",
+      "owner": "营销专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "task": "在送审前确认券生命期、范围和预算",
+        "navigation": "平台运营端 / 营销中心 / 优惠券 / 活动配置",
+        "layout": "基础与生效信息、领取限制、优惠配置、预算、模拟结果和送审侧栏",
+        "elements": "券名称、类型、门槛、适用 SKU、地区渠道、领取上限、组合规则和预算持有人",
+        "actions": "保存草稿、预览命中、试算不命中原因、送审、复制配置与停新领预检",
+        "states": "显示类型和金额规则冲突、预算不足、审批中的变更和发布部分失败",
+        "permissions": "运营能编辑范围内草稿，审批和预算确认分权，证据及内部费用信息受限。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "隔离配置、预算、模拟试算与实际发布状态。"
+        }
+      ]
+    },
+    {
+      "id": "ux.coupon.redemption-ledger",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "优惠券核销与回补查询",
+      "summary": "区分锁定、核销、释放、返还与不可再用。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "零售平台活动设计候选，按地区、渠道、商品和预算责任方核验规则。券面、抽奖资格与权益会计分开。",
+      "owner": "营销专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "task": "按订单和活动核对发放、使用及回补记录",
+        "navigation": "平台运营端 / 营销中心 / 优惠券 / 核销与回补",
+        "layout": "筛选顶栏、明细表、回补侧栏，概要显示不同状态数量",
+        "elements": "活动、实例、原订单、变更前后状态、预算余量、时间、回执原因。按活动版本和日期做筛选",
+        "actions": "跳订单、查询原操作、复核失败与授权导出。人工回补确认资格和范围",
+        "states": "系统结果未知保留回执，预算收回或到期分别反馈",
+        "permissions": "按活动及订单授权，联系方式脱敏，核查与人工回补分权。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "区分锁定、核销、释放、返还与不可再用。"
+        }
+      ]
+    },
+    {
+      "id": "scn.draw.prize-preflight",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "上线前校对奖池预算和资格",
+      "summary": "生效批次保留模拟结果与预算责任，缺责任人或库存异常阻止上线。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing"
+      },
+      "scope": "零售平台活动设计候选，按地区、渠道、商品和预算责任方核验规则。券面、抽奖资格与权益会计分开。",
+      "owner": "营销专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "活动负责人准备从测试环境转为生效。",
+        "path": "固定活动版本与奖项数量→检查奖品供应、地区及有效期→抽样验证不可参与路径→审批后才生效。",
+        "outcome": "生效批次保留模拟结果与预算责任，缺责任人或库存异常阻止上线。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "生效批次保留模拟结果与预算责任，缺责任人或库存异常阻止上线。"
+        }
+      ]
+    },
+    {
+      "id": "scn.draw.manual-compensation",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "中奖发放失败后的补偿复核",
+      "summary": "每个中奖结果留唯一合法交付回执，未知先查询再处理。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing"
+      },
+      "scope": "零售平台活动设计候选，按地区、渠道、商品和预算责任方核验规则。券面、抽奖资格与权益会计分开。",
+      "owner": "营销专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "渠道持续未成功发放，重试已达到允许次数。",
+        "path": "查唯一中奖和原发放凭证→确认未发、处理中或返回失败→审核换渠道或人工补发→统一回写结果。",
+        "outcome": "每个中奖结果留唯一合法交付回执，未知先查询再处理。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "每个中奖结果留唯一合法交付回执，未知先查询再处理。"
+        }
+      ]
+    },
+    {
+      "id": "fn.draw.preflight",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "预检抽奖活动上线版本",
+      "summary": "用模拟结果、奖品库存、预算责任及规则版本检查是否可发布。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing"
+      },
+      "scope": "零售平台活动设计候选，按地区、渠道、商品和预算责任方核验规则。券面、抽奖资格与权益会计分开。",
+      "owner": "营销专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "活动草稿、奖项、地区渠道、时区和预算记录",
+        "behavior": "验证范围、资格及奖池一致性，标明不能自动判定的地区规则",
+        "outcome": "回执按阻断、待核和通过排序，可追溯到版本。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "用模拟结果、奖品库存、预算责任及规则版本检查是否可发布。"
+        }
+      ]
+    },
+    {
+      "id": "fn.draw.review-compensation",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "复核中奖权益补偿",
+      "summary": "人工补发前查询原中奖结果与权威发放状态。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing"
+      },
+      "scope": "零售平台活动设计候选，按地区、渠道、商品和预算责任方核验规则。券面、抽奖资格与权益会计分开。",
+      "owner": "营销专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "中奖号、原发放号、渠道证据、替代权益方案",
+        "behavior": "验证同次权益去重，保持发放处理中与失败分开，审批才生成新履约命令",
+        "outcome": "返回已核原回执、复核中或明确批准的补偿编号。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "人工补发前查询原中奖结果与权威发放状态。"
+        }
+      ]
+    },
+    {
+      "id": "ux.draw.fulfil-queue",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "抽奖权益发放异常队列",
+      "summary": "针对已确认中奖记录查发放结果、复核及补偿。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "零售平台活动设计候选，按地区、渠道、商品和预算责任方核验规则。券面、抽奖资格与权益会计分开。",
+      "owner": "营销专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "task": "确定可重试、待回执或人工补偿的获奖记录",
+        "navigation": "平台运营端 / 营销中心 / 抽奖 / 发放异常",
+        "layout": "顶部待核、处理中和已补偿统计，下方问题明细与凭证侧栏",
+        "elements": "获奖号、活动版本、奖项、渠道状态、重试时间、预算归属和负责人；按活动及错误类型过滤",
+        "actions": "查询原结果、发起复核、重新发放、终止经授权失败项、导出依据",
+        "states": "保留未确认状态；禁止在未知结果批量重发；回执先显示原发放号",
+        "permissions": "只有活动授权人能读，人工补偿需要第二岗位确认。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "针对已确认中奖记录查发放结果、复核及补偿。"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.cap.coupon.lifecycle.contains.cap.coupon.configuration",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "local:cap.coupon.lifecycle",
+      "target": "local:cap.coupon.configuration",
+      "reason": "此职责向上游能力交付边界清晰的独立业务结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.coupon.lifecycle.contains.cap.coupon.application",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "local:cap.coupon.lifecycle",
+      "target": "local:cap.coupon.application",
+      "reason": "此职责向上游能力交付边界清晰的独立业务结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.coupon.configuration.has-scenario.scn.coupon.configure",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "local:cap.coupon.configuration",
+      "target": "local:scn.coupon.configure",
+      "reason": "该场景用实际操作和可观察结果验证这项能力。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.coupon.configure.realized-by.fn.coupon.publish",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "local:scn.coupon.configure",
+      "target": "fn.coupon.publish@1",
+      "reason": "此动作提供该场景的关键结果，并记录失败后的恢复线索。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.coupon.application.has-scenario.scn.coupon.stack",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "local:cap.coupon.application",
+      "target": "local:scn.coupon.stack",
+      "reason": "该场景用实际操作和可观察结果验证这项能力。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.coupon.stack.realized-by.fn.coupon.apply",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "local:scn.coupon.stack",
+      "target": "fn.coupon.apply@1",
+      "reason": "此动作提供该场景的关键结果，并记录失败后的恢复线索。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.coupon.application.has-scenario.scn.coupon.restore",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "local:cap.coupon.application",
+      "target": "local:scn.coupon.restore",
+      "reason": "该场景用实际操作和可观察结果验证这项能力。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.coupon.restore.realized-by.fn.coupon.restore",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "local:scn.coupon.restore",
+      "target": "fn.coupon.restore@1",
+      "reason": "此动作提供该场景的关键结果，并记录失败后的恢复线索。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.coupon.application.has-scenario.scn.coupon.budget-exhausted",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "local:cap.coupon.application",
+      "target": "local:scn.coupon.budget-exhausted",
+      "reason": "该场景用实际操作和可观察结果验证这项能力。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.coupon.budget-exhausted.realized-by.fn.coupon.apply",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "local:scn.coupon.budget-exhausted",
+      "target": "fn.coupon.apply@1",
+      "reason": "此动作提供该场景的关键结果，并记录失败后的恢复线索。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.coupon.stacking.governs.fn.coupon.apply",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "local:rule.coupon.stacking",
+      "target": "local:fn.coupon.apply",
+      "reason": "核销前必须核对组合与分摊。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.coupon.restore.related-to.scn.order.expire-unpaid",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "local:scn.coupon.restore",
+      "target": "scn.order.expire-unpaid@1",
+      "reason": "订单关闭结果通知券域，回补依据券规则及版本判定。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.coupon.lifecycle.references.scn.coupon.configure",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "local:flow.coupon.lifecycle",
+      "target": "local:scn.coupon.configure",
+      "reason": "受理、正向与逆向的条件和可观察结果在场景中单列。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.coupon.lifecycle.references.scn.coupon.stack",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "local:flow.coupon.lifecycle",
+      "target": "local:scn.coupon.stack",
+      "reason": "受理、正向与逆向的条件和可观察结果在场景中单列。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.coupon.lifecycle.references.scn.coupon.restore",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "local:flow.coupon.lifecycle",
+      "target": "local:scn.coupon.restore",
+      "reason": "受理、正向与逆向的条件和可观察结果在场景中单列。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.coupon.campaign-editor.references.cap.coupon.configuration",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "local:ux.coupon.campaign-editor",
+      "target": "local:cap.coupon.configuration",
+      "reason": "页面字段、操作条件及反馈以该精确知识为阅读参考。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.coupon.campaign-editor.references.cap.coupon.application",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "local:ux.coupon.campaign-editor",
+      "target": "local:cap.coupon.application",
+      "reason": "页面字段、操作条件及反馈以该精确知识为阅读参考。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.coupon.campaign-editor.references.fn.coupon.publish",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "local:ux.coupon.campaign-editor",
+      "target": "local:fn.coupon.publish",
+      "reason": "页面字段、操作条件及反馈以该精确知识为阅读参考。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.coupon.campaign-editor.references.rule.coupon.stacking",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "local:ux.coupon.campaign-editor",
+      "target": "local:rule.coupon.stacking",
+      "reason": "页面字段、操作条件及反馈以该精确知识为阅读参考。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.coupon.redemption-ledger.references.cap.coupon.application",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "local:ux.coupon.redemption-ledger",
+      "target": "local:cap.coupon.application",
+      "reason": "页面字段、操作条件及反馈以该精确知识为阅读参考。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.coupon.redemption-ledger.references.scn.coupon.restore",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "local:ux.coupon.redemption-ledger",
+      "target": "local:scn.coupon.restore",
+      "reason": "页面字段、操作条件及反馈以该精确知识为阅读参考。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.coupon.redemption-ledger.references.fn.coupon.restore",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "local:ux.coupon.redemption-ledger",
+      "target": "local:fn.coupon.restore",
+      "reason": "页面字段、操作条件及反馈以该精确知识为阅读参考。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.draw.campaign.has-scenario.scn.draw.prize-preflight",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.draw.campaign@1",
+      "target": "local:scn.draw.prize-preflight",
+      "reason": "该场景用实际操作和可观察结果验证这项能力。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.draw.prize-preflight.realized-by.fn.draw.preflight",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "local:scn.draw.prize-preflight",
+      "target": "fn.draw.preflight@1",
+      "reason": "此动作提供该场景的关键结果，并记录失败后的恢复线索。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.draw.fulfil.has-scenario.scn.draw.manual-compensation",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.draw.fulfil@2",
+      "target": "local:scn.draw.manual-compensation",
+      "reason": "该场景用实际操作和可观察结果验证这项能力。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.draw.manual-compensation.realized-by.fn.draw.review-compensation",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "local:scn.draw.manual-compensation",
+      "target": "fn.draw.review-compensation@1",
+      "reason": "此动作提供该场景的关键结果，并记录失败后的恢复线索。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.draw.issue.requires.scn.draw.result",
+      "version": 1,
+      "type": "REQUIRES",
+      "source": "scn.draw.issue@2",
+      "target": "scn.draw.result@2",
+      "reason": "仅对已确认中奖且需要发放的参与结果交付权益，关联同次结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "strength": "HARD"
+    },
+    {
+      "id": "rel.ux.draw.fulfil-queue.references.cap.draw.fulfil",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "local:ux.draw.fulfil-queue",
+      "target": "cap.draw.fulfil@2",
+      "reason": "页面字段、操作条件及反馈以该精确知识为阅读参考。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.draw.fulfil-queue.references.fn.draw.review-compensation",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "local:ux.draw.fulfil-queue",
+      "target": "local:fn.draw.review-compensation",
+      "reason": "页面字段、操作条件及反馈以该精确知识为阅读参考。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.draw.fulfil-queue.references.scn.draw.manual-compensation",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "local:ux.draw.fulfil-queue",
+      "target": "local:scn.draw.manual-compensation",
+      "reason": "页面字段、操作条件及反馈以该精确知识为阅读参考。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    }
+  ]
+}

@@ -1,0 +1,174 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-2",
+  "batchId": "batch.discovery-foundation",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "cap.search.query-governance",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "查询治理",
+      "summary": "管理搜索词、同义词与变更后的可见性和相关性。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.search"
+      },
+      "scope": "有运营干预的检索与推荐系统参考，按语言、地区、库存及渠道评估。",
+      "owner": "搜索推荐广告专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "管理搜索词、同义词与变更后的可见性和相关性。",
+        "boundary": "词表角色有权维护查询解释，商品可见性仍来自正式业务规则。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "管理搜索词、同义词与变更后的可见性和相关性。"
+        }
+      ]
+    },
+    {
+      "id": "scn.search.synonym-check",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "上线同义词前检查无关召回",
+      "summary": "新词表版本和用例结果可查，明显歧义或越权的建议保留审查。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.search"
+      },
+      "scope": "有运营干预的检索与推荐系统参考，按语言、地区、库存及渠道评估。",
+      "owner": "搜索推荐广告专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "搜索运营添加新分类别名，可能改动跨类目结果。",
+        "path": "限定语言、站点及词义→构造正反用例→检查前列结果和无结果指标→按地区发布→建立回退版本。",
+        "outcome": "新词表版本和用例结果可查，明显歧义或越权的建议保留审查。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "新词表版本和用例结果可查，明显歧义或越权的建议保留审查。"
+        }
+      ]
+    },
+    {
+      "id": "fn.search.evaluate-synonym",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "对照评估搜索同义词变更",
+      "summary": "用同一语料和策略比较变更前后的召回与用户意图。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.search"
+      },
+      "scope": "有运营干预的检索与推荐系统参考，按语言、地区、库存及渠道评估。",
+      "owner": "搜索推荐广告专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "词表组、候选版本、正反样本、过滤策略",
+        "behavior": "按区域、语言和类目比较 Top N；保留无关命中及新缺失",
+        "outcome": "输出审核明细、回退引用及待补用例。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "用同一语料和策略比较变更前后的召回与用户意图。"
+        }
+      ]
+    },
+    {
+      "id": "ux.search.synonym-review",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "搜索同义词与结果对照页",
+      "summary": "并排比较候选词表与基线搜索结果，便于解释误召回。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.search",
+        "terminal": "terminal.ops"
+      },
+      "scope": "有运营干预的检索与推荐系统参考，按语言、地区、库存及渠道评估。",
+      "owner": "搜索推荐广告专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "task": "为运营评估查询替换策略",
+        "navigation": "运营端 / 搜索运营 / 查询治理 / 同义词审核",
+        "layout": "左侧词表及限制，右侧基线和试验结果双栏",
+        "elements": "词、语言、地区、限定类目、命中理由、数据显示时间",
+        "actions": "筛选适用地区、运行样本、标记误命中、发起审核、回看线上版本",
+        "states": "无结果与接口异常分别显示，审批变化保留编辑记录",
+        "permissions": "词表写权与线上发布分开，商品字段仍按可见范围。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "并排比较候选词表与基线搜索结果，便于解释误召回。"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.cap.search.query-governance.has-scenario.scn.search.synonym-check",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "local:cap.search.query-governance",
+      "target": "local:scn.search.synonym-check",
+      "reason": "该场景用实际操作和可观察结果验证这项能力。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.search.synonym-check.realized-by.fn.search.evaluate-synonym",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "local:scn.search.synonym-check",
+      "target": "fn.search.evaluate-synonym@1",
+      "reason": "此动作提供该场景的关键结果，并记录失败后的恢复线索。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.search.synonym-review.references.cap.search.query-governance",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "local:ux.search.synonym-review",
+      "target": "local:cap.search.query-governance",
+      "reason": "页面字段、操作条件及反馈以该精确知识为阅读参考。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.search.synonym-review.references.scn.search.synonym-check",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "local:ux.search.synonym-review",
+      "target": "local:scn.search.synonym-check",
+      "reason": "页面字段、操作条件及反馈以该精确知识为阅读参考。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.search.synonym-review.references.fn.search.evaluate-synonym",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "local:ux.search.synonym-review",
+      "target": "local:fn.search.evaluate-synonym",
+      "reason": "页面字段、操作条件及反馈以该精确知识为阅读参考。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    }
+  ]
+}

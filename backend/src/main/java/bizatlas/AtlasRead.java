@@ -92,6 +92,7 @@ class AtlasRead {
         private List<Map<String, Object>> termRows;
         private List<Map<String, Object>> aliasRows;
         private JsonNode catalog;
+        private JsonNode design;
 
         View(PolicyFence.Access space, String channel, Map<String, Object> release,
              HttpServletRequest request, String user, long epoch, String query, boolean pinned) {
@@ -168,6 +169,19 @@ class AtlasRead {
         JsonNode catalog() {
             if (catalog == null) catalog = node(mapper.catalog(manifest, space.id()));
             return catalog;
+        }
+
+        /** 预览、菜单从同一发行读取。引用只能解析到可读的精确卡片。 */
+        JsonNode decode(Object value) { return node(value); }
+
+        JsonNode design() {
+            if (design == null) design = node(mapper.design(manifest, space.id()));
+            return design;
+        }
+
+        Map<String, Object> byExactRef(String reference) {
+            return cards().stream().filter(c -> reference.equals(c.get("id") + "@" + c.get("version")))
+                    .findFirst().orElse(null);
         }
 
         List<Map<String, Object>> claims(Map<String, Object> card) {

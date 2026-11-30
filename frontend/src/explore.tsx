@@ -7,6 +7,7 @@ import type {
   Home,
   MapNode,
   MapResult,
+  ModuleOverview,
   Page,
   Search,
   Summary,
@@ -260,14 +261,22 @@ export function DesignTile({ item }: { item: Summary }) {
   );
 }
 
-export function CardRows({ items, tone }: { items: Summary[]; tone?: string }) {
+export function CardRows({
+  items,
+  tone,
+  release,
+}: {
+  items: Summary[];
+  tone?: string;
+  release?: number;
+}) {
   if (!items.length) return <Feedback message="当前范围暂无可读知识" />;
   return (
     <div className="knowledge-rows">
       {items.map((item) => (
         <Link
           className="knowledge-row"
-          to={currentLink(item.ref.id)}
+          to={release ? refLink(item.ref, release) : currentLink(item.ref.id)}
           key={item.ref.id}
         >
           <span className="row-icon">
@@ -309,12 +318,15 @@ export function MapPage() {
   const [params, setParams] = useSearchParams();
   const cursor = params.get("cursor");
   const nodeKey = params.get("node");
+  const moduleKey = params.get("module");
+  const mode = params.get("view") || (nodeKey ? "tree" : "panorama");
   const read = useRead<MapResult>(
     "/maps/" +
       topic +
       "?limit=50" +
       (nodeKey ? "&parentKey=" + encodeURIComponent(nodeKey) : "") +
-      (cursor ? "&cursor=" + encodeURIComponent(cursor) : ""),
+      (cursor ? "&cursor=" + encodeURIComponent(cursor) : "") +
+      (moduleKey ? "&module=" + encodeURIComponent(moduleKey) : ""),
   );
   return (
     <>
@@ -374,38 +386,115 @@ export function MapPage() {
                     <Load state={read}>
                       {(data) => (
                         <>
-                          {(nodeKey || cursor) && (
-                            <button
-                              className="button"
-                              onClick={() => setParams({})}
-                            >
-                              返回完整地图
-                            </button>
-                          )}
-                          <div className="map-tree">
-                            {data.nodes.length ? (
-                              <MapNodes
-                                nodes={data.nodes}
-                              release={data.release?.sequence}
-                                down={(k) => setParams({ node: k })}
+                          <div
+                            className="segmented map-view-tabs"
+                            role="group"
+                            aria-label="地图视图"
+                          >
+                            {[
+                              ["panorama", "全景地图"],
+                              ["tree", "能力树"],
+                              ["flow", "业务流程"],
+                            ].map(([key, label]) => (
+                              <button
+                                key={key}
+                                className={mode === key ? "chosen" : ""}
+                                aria-pressed={mode === key}
+                                onClick={() => setParams({ view: key })}
+                              >
+                                {label}
+                              </button>
+                            ))}
+                          </div>
+                          {mode === "panorama" &&
+                            (data.module ? (
+                              <ModuleArticle
+                                module={data.module}
+                                release={data.release?.sequence}
+                                back={() => setParams({})}
                               />
                             ) : (
-                              <Feedback message="此节点下暂无知识" />
-                            )}
-                          </div>
-                          {data.nextCursor && (
-                            <button
-                              className="button"
-                              onClick={() =>
-                                setParams((p) => {
-                                  const next = new URLSearchParams(p);
-                                  next.set("cursor", data.nextCursor!);
-                                  return next;
-                                })
-                              }
-                            >
-                              继续查看
-                            </button>
+                              <div className="module-map">
+                                {data.moduleGroups?.map((group) => (
+                                  <section key={group.title}>
+                                    <h3>{group.title}</h3>
+                                    <div className="module-tiles">
+                                      {group.modules.map((module) => (
+                                        <button
+                                          key={module.key}
+                                          onClick={() =>
+                                            setParams({ module: module.key })
+                                          }
+                                          className="module-tile"
+                                        >
+                                          <span
+                                            className="map-dot"
+                                            data-state={module.status}
+                                          />
+                                          <strong>{module.title}</strong>
+                                          <small>
+                                            {module.count > 0
+                                              ? module.count + " 张可读知识"
+                                              : "待建设"}
+                                          </small>
+                                          <Icon name="chevron" size={14} />
+                                        </button>
+                                      ))}
+                                    </div>
+                                  </section>
+                                ))}
+                                {!data.moduleGroups?.length && (
+                                  <Feedback message="此发行的目录可从能力树查看" />
+                                )}
+                              </div>
+                            ))}
+                          {mode === "flow" &&
+                            (data.flows?.length ? (
+                              <CardRows
+                                items={data.flows}
+                                release={data.release?.sequence}
+                              />
+                            ) : (
+                              <Feedback message="此专题的流程知识待建设" />
+                            ))}
+                          {mode === "tree" && (
+                            <>
+                              {(nodeKey || cursor) && (
+                                <button
+                                  className="button"
+                                  onClick={() => setParams({ view: "tree" })}
+                                >
+                                  返回完整地图
+                                </button>
+                              )}
+                              <div className="map-tree">
+                                {data.nodes.length ? (
+                                  <MapNodes
+                                    nodes={data.nodes}
+                                    release={data.release?.sequence}
+                                    down={(k) =>
+                                      setParams({ view: "tree", node: k })
+                                    }
+                                  />
+                                ) : (
+                                  <Feedback message="此节点下暂无知识" />
+                                )}
+                              </div>
+                              {data.nextCursor && (
+                                <button
+                                  className="button"
+                                  onClick={() =>
+                                    setParams((p) => {
+                                      const next = new URLSearchParams(p);
+                                      next.set("cursor", data.nextCursor!);
+                                      return next;
+                                    })
+                                  }
+                                >
+                                  继续查看
+                                </button>
+                              )}
+                            </>
                           )}
                         </>
                       )}
@@ -418,6 +507,149 @@ export function MapPage() {
         }}
       </Load>
     </>
+  );
+}
+
+const moduleSections = [
+  ["CAPABILITY", "业务能力"],
+  ["SCENARIO", "业务场景"],
+  ["FUNCTION", "系统功能清单"],
+  ["UX_PATTERN", "页面设计参考"],
+  ["RULE", "业务规则"],
+  ["FLOW", "业务流程"],
+  ["METRIC", "数据指标"],
+  ["DOMAIN_MODEL", "领域模型"],
+  ["ACCESS_PATTERN", "权限参考"],
+  ["TECHNIQUE", "技术参考"],
+  ["CHECK", "验证参考"],
+  ["CASE", "案例"],
+];
+
+function ModuleArticle({
+  module,
+  release,
+  back,
+}: {
+  module: ModuleOverview;
+  release?: number;
+  back: () => void;
+}) {
+  return (
+    <article className="module-overview">
+      <button className="button small" onClick={back}>
+        返回全景地图
+      </button>
+      <header className="module-heading">
+        <div>
+          <span className="eyebrow">业务模块</span>
+          <h2>{module.title}</h2>
+          {module.definition && <p>{module.definition}</p>}
+        </div>
+        <Status value={module.status} />
+      </header>
+      {module.knowledge.length > 0 && (
+        <nav className="module-metrics" aria-label="模块内容">
+          {moduleSections.slice(0, 4).map(([type, name]) =>
+            module.counts[type] ? (
+              <a key={type} href={"#module-" + type}>
+                <strong>{module.counts[type]}</strong>
+                <span>{name}</span>
+              </a>
+            ) : (
+              <div key={type}>
+                <strong>0</strong>
+                <span>{name}</span>
+              </div>
+            ),
+          )}
+        </nav>
+      )}
+      {module.objects.length > 0 && (
+        <section className="article-section">
+          <h2>业务对象及角色</h2>
+          <ul>
+            {module.objects.map((o) => (
+              <li key={o}>{o}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {module.lifecycle.length > 0 && (
+        <section className="article-section">
+          <h2>业务生命周期</h2>
+          <ol className="module-lifecycle">
+            {module.lifecycle.map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ol>
+        </section>
+      )}
+      {module.menus.length > 0 && (
+        <section className="article-section">
+          <h2>系统菜单参考</h2>
+          <div className="module-menus">
+            {module.menus.map((menu) => (
+              <div key={menu.terminal + menu.role}>
+                <h3>{menu.role}</h3>
+                {menu.entries.map((entry) => (
+                  <Link
+                    key={entry.path.join("/")}
+                    to={refLink(entry.ref, release)}
+                  >
+                    {entry.path.join(" / ")}
+                    <Icon name="chevron" size={14} />
+                  </Link>
+                ))}
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+      {module.gaps.length > 0 && (
+        <section className="article-section">
+          <h2>当前知识缺口</h2>
+          <ul>
+            {module.gaps.map((g) => (
+              <li key={g}>{g}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {!module.knowledge.length && (
+        <Feedback message="该模块仍待建设">
+          <Link to={"/domains/" + module.domain}>查看所属领域</Link>
+        </Feedback>
+      )}
+      {module.dependencies.length > 0 && (
+        <section className="article-section">
+          <h2>上下游依赖</h2>
+          <div className="module-menus">
+            {module.dependencies.map((dep) => (
+              <div key={dep.source.id + dep.target.id}>
+                <Link to={refLink(dep.source, release)}>{dep.sourceTitle}</Link>
+                <Icon name="arrow" size={15} />
+                <Link to={refLink(dep.target, release)}>{dep.targetTitle}</Link>
+                <small>
+                  {dep.strength === "HARD" ? "必要依赖" : "参考依赖"} ·{" "}
+                  {dep.reason}
+                </small>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+      {moduleSections
+        .filter(([type]) => module.counts[type])
+        .map(([type, label]) => (
+          <section id={"module-" + type} className="article-section" key={type}>
+            <h2>{label}</h2>
+            <CardRows
+              items={module.knowledge.filter((c) => c.type === type)}
+              release={release}
+            />
+          </section>
+        ))}
+    </article>
   );
 }
 
@@ -463,7 +695,12 @@ function MapNodes({
               )}
           </div>
           {nodes.some((n) => n.parentKey === node.key) && (
-            <MapNodes nodes={nodes} down={down} parent={node.key} release={release} />
+            <MapNodes
+              nodes={nodes}
+              down={down}
+              parent={node.key}
+              release={release}
+            />
           )}
         </li>
       ))}
@@ -550,7 +787,9 @@ export function DomainPage() {
                 />
               </div>
               <CardRows
-                items={knowledge.items.filter((x) => !filter || x.type === filter)}
+                items={knowledge.items.filter(
+                  (x) => !filter || x.type === filter,
+                )}
               />
             </div>
             <aside className="side-info">

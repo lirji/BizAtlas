@@ -1,0 +1,499 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-2",
+  "batchId": "batch.b-end-foundation",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "cap.admin.workbench",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "管理工作台",
+      "summary": "把待处理任务及异常组织成可授权、可恢复的岗位工作入口。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.admin"
+      },
+      "scope": "可复用运营后台候选，按组织、对象授权、流程责任及操作副作用配置。",
+      "owner": "后台体验专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "把待处理任务及异常组织成可授权、可恢复的岗位工作入口。",
+        "boundary": "工作台聚合业务队列和项目任务。业务域对任务的执行状态和业务规则负责。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "把待处理任务及异常组织成可授权、可恢复的岗位工作入口。"
+        }
+      ]
+    },
+    {
+      "id": "cap.admin.triage",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "岗位待办分派",
+      "summary": "根据责任队列、技能和权限分派待办并保存转移原因。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.admin"
+      },
+      "scope": "可复用运营后台候选，按组织、对象授权、流程责任及操作副作用配置。",
+      "owner": "后台体验专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "根据责任队列、技能和权限分派待办并保存转移原因。",
+        "boundary": "工作台只汇总获准读取任务，处理动作须重查业务对象权限。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "根据责任队列、技能和权限分派待办并保存转移原因。"
+        }
+      ]
+    },
+    {
+      "id": "cap.admin.import-preflight",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "批量导入校验",
+      "summary": "在变更承诺前提供输入、重复、依赖、作用范围及可恢复反馈。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.admin"
+      },
+      "scope": "可复用运营后台候选，按组织、对象授权、流程责任及操作副作用配置。",
+      "owner": "后台体验专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "在变更承诺前提供输入、重复、依赖、作用范围及可恢复反馈。",
+        "boundary": "来源许可和文件字段授权单独判定，界面不直接执行未确认的写入。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "在变更承诺前提供输入、重复、依赖、作用范围及可恢复反馈。"
+        }
+      ]
+    },
+    {
+      "id": "scn.admin.reassign-task",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "按待办队列领取和转派任务",
+      "summary": "已被领取或接收人越权的事项受阻，余项保留自己的回执。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.admin"
+      },
+      "scope": "可复用运营后台候选，按组织、对象授权、流程责任及操作副作用配置。",
+      "owner": "后台体验专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "运营班组交接待办，部分任务已被另一人领取。",
+        "path": "按可见范围筛选→选兼容任务→预校验当前状态和接收人权限→确认→逐项记录成功及冲突。",
+        "outcome": "已被领取或接收人越权的事项受阻，余项保留自己的回执。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "已被领取或接收人越权的事项受阻，余项保留自己的回执。"
+        }
+      ]
+    },
+    {
+      "id": "fn.admin.reassign-task",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "领取及转派授权待办",
+      "summary": "以当前任务版本和接收人范围确认转派，每项留审计。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.admin"
+      },
+      "scope": "可复用运营后台候选，按组织、对象授权、流程责任及操作副作用配置。",
+      "owner": "后台体验专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "任务标识与当前版本、受让人、队列、转移理由",
+        "behavior": "逐项校验并条件更新；冲突指向原处理人或刷新指引",
+        "outcome": "返回任务责任人及新的状态，未授权结果不暴露详情。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "以当前任务版本和接收人范围确认转派，每项留审计。"
+        }
+      ]
+    },
+    {
+      "id": "scn.admin.import-partial",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "修复批量导入的部分失败",
+      "summary": "每个错误能回到输入行，成功项的结果可复用，恢复后不重复创建。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.admin"
+      },
+      "scope": "可复用运营后台候选，按组织、对象授权、流程责任及操作副作用配置。",
+      "owner": "后台体验专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "运营上传一批可编辑对象，部分记录有字段错误或稳定键冲突。",
+        "path": "按行生成预览及引用计划→把成功项与待修项分组→确认作用范围→查看逐项回执→只修正未处理行。",
+        "outcome": "每个错误能回到输入行，成功项的结果可复用，恢复后不重复创建。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "每个错误能回到输入行，成功项的结果可复用，恢复后不重复创建。"
+        }
+      ]
+    },
+    {
+      "id": "fn.admin.preview-import",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "预览和冻结批量导入选集",
+      "summary": "把用户确认的行选择、映射与证据形成可恢复计划。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.admin"
+      },
+      "scope": "可复用运营后台候选，按组织、对象授权、流程责任及操作副作用配置。",
+      "owner": "后台体验专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "文件摘要、格式版本、操作者、预览版本、选集和实体目标映射",
+        "behavior": "校验去重、格式、引用和授权；冻结顺序及选择，生成逐行回执定位",
+        "outcome": "返回生效计划编号、可继续项和依赖阻断原因。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "把用户确认的行选择、映射与证据形成可恢复计划。"
+        }
+      ]
+    },
+    {
+      "id": "ux.generic.form",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "通用表单与变更确认",
+      "summary": "支持草稿、字段校验和离开恢复，边界受具体业务控制。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.admin",
+        "terminal": "terminal.ops"
+      },
+      "scope": "可复用运营后台候选，按组织、对象授权、流程责任及操作副作用配置。",
+      "owner": "后台体验专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "task": "通过受控输入提交变更请求",
+        "navigation": "从业务列表或详情进入编辑，返回原查询",
+        "layout": "分组表单、影响范围预览、错误摘要、固定底部操作栏",
+        "elements": "输入项展示可编辑性、提示、格式及是否必填。复杂选项展示依赖更新",
+        "actions": "保存草稿、强制校验、预览变化、提交和撤销草稿",
+        "states": "字段与表单级错误可定位；服务端校验失败保留输入；并发版本冲突引导比较差异",
+        "permissions": "前端按权限渲染，后端重新授权，提交角色和审批角色可分开。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "支持草稿、字段校验和离开恢复，边界受具体业务控制。"
+        }
+      ]
+    },
+    {
+      "id": "ux.generic.detail",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "通用对象详情与回查",
+      "summary": "把对象当前状态、来源版本、受限字段及可用操作组织在同一页。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.admin",
+        "terminal": "terminal.ops"
+      },
+      "scope": "可复用运营后台候选，按组织、对象授权、流程责任及操作副作用配置。",
+      "owner": "后台体验专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "task": "完成对象核对和调查并回到原列表上下文",
+        "navigation": "模块列表、异步结果和告警可进入详情",
+        "layout": "头部摘要、左中主体标签页、右侧历史，异常操作原因公开在授权范围内",
+        "elements": "稳定编号、当前和基线状态、最近更新时间、负责人、历史；字段可有单独权限",
+        "actions": "复制稳定引用、查看版本差异、跳到原任务；写命令先确认作用范围",
+        "states": "局部错误保留正常标签页，已撤回仅提供可读状态，回列表恢复查询",
+        "permissions": "行权开头校验，字段屏蔽独立，操作逐项授权。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "把对象当前状态、来源版本、受限字段及可用操作组织在同一页。"
+        }
+      ]
+    },
+    {
+      "id": "ux.generic.import-review",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "批量导入预览与失败修复页",
+      "summary": "按选集确认和逐项错误恢复组织批量导入页面。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.admin",
+        "terminal": "terminal.ops"
+      },
+      "scope": "可复用运营后台候选，按组织、对象授权、流程责任及操作副作用配置。",
+      "owner": "后台体验专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "task": "确认影响范围并定位出错字段",
+        "navigation": "运营后台 / 工作台 / 导入任务 / 批次预览",
+        "layout": "步骤条显示文件、预览、确认、回执。中间用分组表格，右侧展示原行及目标记录",
+        "elements": "行号、稳定引用、匹配结果、字段指针、可提交状态、依赖及建议；可按重复或受阻筛选",
+        "actions": "选择可提交行、确认匹配、下载受权错误报告、查原执行回执；跨页选择明确范围",
+        "states": "全失败、部分成功、短时服务故障及租约恢复分别提示。预览过期要求刷新",
+        "permissions": "原件和目标数据最小授权，受限行仅暴露通用原因。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按选集确认和逐项错误恢复组织批量导入页面。"
+        }
+      ]
+    },
+    {
+      "id": "ux.generic.workbench",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "岗位待办工作台",
+      "summary": "统一查询角色范围内的待办、认领、转派和逾期。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.admin",
+        "terminal": "terminal.ops"
+      },
+      "scope": "可复用运营后台候选，按组织、对象授权、流程责任及操作副作用配置。",
+      "owner": "后台体验专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "task": "以责任人、重要性与时限定位下一任务",
+        "navigation": "运营后台 / 工作台 / 我的任务",
+        "layout": "顶部待办计数，左侧队列，主区列表和右侧上下文",
+        "elements": "编号、队列、对象、状态、优先级、是否逾期、最近处理时间；支持按本人和可认领筛选",
+        "actions": "认领、释放、转派、查看原对象、批量同类转派",
+        "states": "冲突立即反馈，已授权旧结果不会无限缓存；过期与无权采用不同反馈",
+        "permissions": "任务可见、动作范围和业务对象可见分别验证。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "统一查询角色范围内的待办、认领、转派和逾期。"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.cap.admin.workbench.contains.cap.admin.triage",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "local:cap.admin.workbench",
+      "target": "local:cap.admin.triage",
+      "reason": "此职责向上游能力交付边界清晰的独立业务结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.admin.workbench.contains.cap.admin.import-preflight",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "local:cap.admin.workbench",
+      "target": "local:cap.admin.import-preflight",
+      "reason": "此职责向上游能力交付边界清晰的独立业务结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.admin.triage.has-scenario.scn.admin.reassign-task",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "local:cap.admin.triage",
+      "target": "local:scn.admin.reassign-task",
+      "reason": "该场景用实际操作和可观察结果验证这项能力。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.admin.reassign-task.realized-by.fn.admin.reassign-task",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "local:scn.admin.reassign-task",
+      "target": "fn.admin.reassign-task@1",
+      "reason": "此动作提供该场景的关键结果，并记录失败后的恢复线索。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.admin.import-preflight.has-scenario.scn.admin.import-partial",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "local:cap.admin.import-preflight",
+      "target": "local:scn.admin.import-partial",
+      "reason": "该场景用实际操作和可观察结果验证这项能力。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.admin.import-partial.realized-by.fn.admin.preview-import",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "local:scn.admin.import-partial",
+      "target": "fn.admin.preview-import@1",
+      "reason": "此动作提供该场景的关键结果，并记录失败后的恢复线索。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.generic.form.references.cap.generic.management",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "local:ux.generic.form",
+      "target": "cap.generic.management@1",
+      "reason": "页面字段、操作条件及反馈以该精确知识为阅读参考。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.generic.form.references.cap.generic.verification",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "local:ux.generic.form",
+      "target": "cap.generic.verification@2",
+      "reason": "页面字段、操作条件及反馈以该精确知识为阅读参考。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.generic.form.references.access.generic.scope",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "local:ux.generic.form",
+      "target": "access.generic.scope@2",
+      "reason": "页面字段、操作条件及反馈以该精确知识为阅读参考。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.generic.detail.references.cap.generic.management",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "local:ux.generic.detail",
+      "target": "cap.generic.management@1",
+      "reason": "页面字段、操作条件及反馈以该精确知识为阅读参考。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.generic.detail.references.access.generic.scope",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "local:ux.generic.detail",
+      "target": "access.generic.scope@2",
+      "reason": "页面字段、操作条件及反馈以该精确知识为阅读参考。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.generic.import-review.references.fn.admin.preview-import",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "local:ux.generic.import-review",
+      "target": "local:fn.admin.preview-import",
+      "reason": "页面字段、操作条件及反馈以该精确知识为阅读参考。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.generic.import-review.references.scn.admin.import-partial",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "local:ux.generic.import-review",
+      "target": "local:scn.admin.import-partial",
+      "reason": "页面字段、操作条件及反馈以该精确知识为阅读参考。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.generic.import-review.references.rule.generic.bulk-scope",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "local:ux.generic.import-review",
+      "target": "rule.generic.bulk-scope@2",
+      "reason": "页面字段、操作条件及反馈以该精确知识为阅读参考。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.generic.workbench.references.cap.admin.triage",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "local:ux.generic.workbench",
+      "target": "local:cap.admin.triage",
+      "reason": "页面字段、操作条件及反馈以该精确知识为阅读参考。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.generic.workbench.references.scn.admin.reassign-task",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "local:ux.generic.workbench",
+      "target": "local:scn.admin.reassign-task",
+      "reason": "页面字段、操作条件及反馈以该精确知识为阅读参考。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.generic.workbench.references.fn.admin.reassign-task",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "local:ux.generic.workbench",
+      "target": "local:fn.admin.reassign-task",
+      "reason": "页面字段、操作条件及反馈以该精确知识为阅读参考。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    }
+  ]
+}

@@ -4,6 +4,7 @@
 
 | 版本 | 变更入口 |
 | --- | --- |
+| 第 09 步 · 探索发行 2 | [八专题扩展批次](KNOWLEDGE_PROGRESS.md#本轮验收与下一批) · [发行输入清单](knowledge-data/releases.json) · [模块设计参考](knowledge-data/product-design/README.md) |
 | MVP 0.1 · 第 07/08 步 | [可运行知识使用闭环、局部契约修正与运行证据](docs/mvp-0.1/README.md) |
 | V1.1 · 第 06 步 | [架构、物理模型、API、验证与变更](docs/technical-design/08-决策问题与验证.md#文件与阶段交接) |
 | V1.1 · 第 05 步 | [内容标准、种子、知识包和文件变更](docs/knowledge-standard/07-质量验证与技术交接.md#阶段决策与文件变更) |

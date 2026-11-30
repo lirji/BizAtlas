@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-2",
+  "id": "pkg.module.backoffice-patterns",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "运营工作台与导入页面研究包",
+  "scope": "运营后台受控操作研究候选",
+  "use": "RESEARCH",
+  "owner": "专题编辑",
+  "reviewTrigger": "业务模式和授权、证据或规则变更时复核",
+  "members": [
+    {
+      "ref": "cap.admin.import-preflight@1",
+      "role": "REQUIRED",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "cap.admin.triage@1",
+      "role": "REQUIRED",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "cap.admin.workbench@1",
+      "role": "REQUIRED",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "fn.admin.preview-import@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "fn.admin.reassign-task@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "scn.admin.import-partial@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "scn.admin.reassign-task@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "ux.generic.detail@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "ux.generic.form@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "ux.generic.import-review@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "ux.generic.workbench@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    }
+  ],
+  "relations": [
+    "rel.cap.admin.import-preflight.has-scenario.scn.admin.import-partial@1",
+    "rel.cap.admin.triage.has-scenario.scn.admin.reassign-task@1",
+    "rel.cap.admin.workbench.contains.cap.admin.import-preflight@1",
+    "rel.cap.admin.workbench.contains.cap.admin.triage@1",
+    "rel.scn.admin.import-partial.realized-by.fn.admin.preview-import@1",
+    "rel.scn.admin.reassign-task.realized-by.fn.admin.reassign-task@1",
+    "rel.ux.generic.import-review.references.fn.admin.preview-import@1",
+    "rel.ux.generic.import-review.references.scn.admin.import-partial@1",
+    "rel.ux.generic.workbench.references.cap.admin.triage@1",
+    "rel.ux.generic.workbench.references.fn.admin.reassign-task@1",
+    "rel.ux.generic.workbench.references.scn.admin.reassign-task@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "需按运营岗位授权与真实导入恢复情况复核"
+  ]
+}

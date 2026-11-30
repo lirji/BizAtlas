@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-2",
+  "id": "pkg.module.draw-operations",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "抽奖运营与补偿研究包",
+  "scope": "从活动生效到抽奖参与及确认、权益交付与运营复盘构成活动能力单元。",
+  "use": "RESEARCH",
+  "owner": "专题编辑",
+  "reviewTrigger": "业务模式和授权、证据或规则变更时复核",
+  "members": [
+    {
+      "ref": "cap.draw.campaign@1",
+      "role": "REQUIRED",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "cap.draw.fulfil@2",
+      "role": "REQUIRED",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "cap.draw.participation@2",
+      "role": "REQUIRED",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "flow.draw.lifecycle@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "fn.draw.preflight@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "fn.draw.review-compensation@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "metric.draw.claim@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "rule.draw.eligibility@1",
+      "role": "REQUIRED",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "rule.draw.pool@1",
+      "role": "REQUIRED",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "rule.draw.single-result@2",
+      "role": "REQUIRED",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "scn.draw.issue@2",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "scn.draw.manual-compensation@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "scn.draw.prize-preflight@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "scn.draw.result@2",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "scn.draw.retry@2",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "ux.draw.console@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "ux.draw.fulfil-queue@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    }
+  ],
+  "relations": [
+    "rel.cap.draw.campaign.contains.cap.draw.fulfil@1",
+    "rel.cap.draw.campaign.contains.cap.draw.participation@1",
+    "rel.cap.draw.campaign.has-scenario.scn.draw.prize-preflight@1",
+    "rel.cap.draw.fulfil.has-scenario.scn.draw.issue@1",
+    "rel.cap.draw.fulfil.has-scenario.scn.draw.manual-compensation@1",
+    "rel.cap.draw.participation.has-scenario.scn.draw.result@1",
+    "rel.cap.draw.participation.has-scenario.scn.draw.retry@1",
+    "rel.flow.draw.lifecycle.references.scn.draw.issue@1",
+    "rel.rule.draw.eligibility.governs.scn.draw.result@1",
+    "rel.rule.draw.pool.governs.scn.draw.result@1",
+    "rel.rule.draw.single-result.governs.scn.draw.retry@1",
+    "rel.scn.draw.issue.requires.scn.draw.result@1",
+    "rel.scn.draw.manual-compensation.realized-by.fn.draw.review-compensation@1",
+    "rel.scn.draw.prize-preflight.realized-by.fn.draw.preflight@1",
+    "rel.ux.draw.console.references.flow.draw.lifecycle@1",
+    "rel.ux.draw.console.references.metric.draw.claim@1",
+    "rel.ux.draw.fulfil-queue.references.cap.draw.fulfil@1",
+    "rel.ux.draw.fulfil-queue.references.fn.draw.review-compensation@1",
+    "rel.ux.draw.fulfil-queue.references.scn.draw.manual-compensation@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "地区合规、中奖权益供应上限及补偿授权仍需人工复核"
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-2",
+  "id": "pkg.module.product-center",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "商品中心研究包",
+  "scope": "商品中心管理主档、规格与渠道发布，给库存、价格和交易提供可引用的商品身份。",
+  "use": "RESEARCH",
+  "owner": "专题编辑",
+  "reviewTrigger": "业务模式和授权、证据或规则变更时复核",
+  "members": [
+    {
+      "ref": "cap.product.cataloging@1",
+      "role": "REQUIRED",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "cap.product.channel-publication@1",
+      "role": "REQUIRED",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "cap.product.lifecycle@1",
+      "role": "REQUIRED",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "fn.product.change-channel@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "fn.product.validate-variants@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "model.product.sku@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "rule.product.sale-gates@1",
+      "role": "REQUIRED",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "scn.product.create-variants@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "scn.product.publish-partial@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "scn.product.stop-channel@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "ux.generic.list@2",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "ux.product.channel-review@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "ux.product.editor@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "ux.product.list@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    }
+  ],
+  "relations": [
+    "rel.cap.product.cataloging.has-scenario.scn.product.create-variants@1",
+    "rel.cap.product.channel-publication.has-scenario.scn.product.publish-partial@1",
+    "rel.cap.product.channel-publication.has-scenario.scn.product.stop-channel@1",
+    "rel.cap.product.lifecycle.contains.cap.product.cataloging@1",
+    "rel.cap.product.lifecycle.contains.cap.product.channel-publication@1",
+    "rel.rule.product.sale-gates.governs.fn.product.change-channel@1",
+    "rel.scn.product.create-variants.realized-by.fn.product.validate-variants@1",
+    "rel.scn.product.publish-partial.realized-by.fn.product.change-channel@1",
+    "rel.scn.product.stop-channel.realized-by.fn.product.change-channel@1",
+    "rel.ux.product.channel-review.references.cap.product.channel-publication@1",
+    "rel.ux.product.channel-review.references.fn.product.change-channel@1",
+    "rel.ux.product.channel-review.references.rule.product.sale-gates@1",
+    "rel.ux.product.editor.references.cap.product.cataloging@1",
+    "rel.ux.product.editor.references.fn.product.validate-variants@1",
+    "rel.ux.product.editor.references.model.product.sku@1",
+    "rel.ux.product.list.variant-of.ux.generic.list@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "品牌授权和类目迁移需要独立审核流程",
+    "商品素材、B2B 阶梯价及虚拟交付待补"
+  ]
+}

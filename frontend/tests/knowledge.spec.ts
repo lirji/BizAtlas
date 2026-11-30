@@ -33,6 +33,7 @@ test("首页进入电商地图和店铺领域", async ({ page }) => {
     page.getByRole("link", { name: /电商交易.*研究候选/ }),
   ).toHaveCount(1);
   await page.getByRole("link", { name: /电商交易.*研究候选/ }).click();
+  await page.getByRole("button", { name: "能力树", exact: true }).click();
   await page.getByRole("link", { name: "商家与店铺", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "商家与店铺", exact: true }),
@@ -43,7 +44,7 @@ test("首页进入电商地图和店铺领域", async ({ page }) => {
 });
 
 test("店铺资质审核可查场景和规则", async ({ page }) => {
-  await authenticate(page, "/map/ecommerce");
+  await authenticate(page, "/map/ecommerce?view=tree");
   await page.getByRole("link", { name: "店铺资质审核", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "店铺资质审核", exact: true }),
@@ -53,7 +54,9 @@ test("店铺资质审核可查场景和规则", async ({ page }) => {
   ).toBeVisible();
   await expect(page.getByText("L3", { exact: true })).toBeVisible();
   await page.getByRole("link", { name: "店铺初审与补件" }).click();
-  await expect(page.getByRole("link", { name: "店铺准入证据与清单锁定" })).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "店铺准入证据与清单锁定" }),
+  ).toBeVisible();
 });
 
 test("店铺列表的继承、精确历史及原始字段", async ({ page }) => {
@@ -65,6 +68,8 @@ test("店铺列表的继承、精确历史及原始字段", async ({ page }) => 
     page.getByRole("link", { name: /继承自 ux.generic.list/ }),
   ).toBeVisible();
   await page.getByRole("link", { name: "固定此版本" }).click();
+  await expect(page).toHaveURL(/release=2/);
+  await page.getByRole("link", { name: "卡片 v2", exact: true }).last().click();
   await expect(page).toHaveURL(/release=1/);
   await page.getByRole("button", { name: "原始字段", exact: true }).click();
   await expect(
@@ -127,7 +132,12 @@ test("窄屏查看待建设领域及知识缺口", async ({ page }) => {
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(390);
-  await expect(page.getByText("待建设", { exact: true }).first()).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /开发者入驻.*待建设/ }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /Webhook 事件交付.*可读知识/ }),
+  ).toBeVisible();
 });
 
 test("研究知识与正式状态有明确标识，受保护会话可退出", async ({ page }) => {
@@ -151,4 +161,55 @@ test("真实数据驱动两个明确标记的交互原型", async ({ page }) => 
   await page.getByRole("tab", { name: "导入预览" }).click();
   await expect(page.getByText("构拟回执")).toBeVisible();
   await expect(page.getByText("IMPORTED_DRAFT").first()).toBeVisible();
+});
+
+test("订单中心聚合展示菜单、功能、状态流程和历史引用", async ({ page }) => {
+  await authenticate(page, "/map/ecommerce");
+  await page.getByRole("button", { name: /订单中心.*可读知识/ }).click();
+  await expect(
+    page.getByRole("heading", { name: "订单中心", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "系统功能清单", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "系统菜单参考", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "上下游依赖", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: /账号|订单已关闭后收到成功支付/ }).first(),
+  ).toBeVisible();
+  await page
+    .getByRole("link", { name: "交易中心 / 订单中心 / 异常与补偿" })
+    .click();
+  await expect(page).toHaveURL(/release=2/);
+  await expect(
+    page.getByRole("heading", { name: "页面结构预览" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("columnheader", { name: "异常类型" }),
+  ).toBeVisible();
+});
+
+test("商品模块可打开结构化表单，专题业务流程可切换", async ({ page }) => {
+  await authenticate(page, "/map/ecommerce");
+  await page.getByRole("button", { name: /商品中心.*可读知识/ }).click();
+  await expect(
+    page.getByRole("heading", { name: "商品中心", exact: true }),
+  ).toBeVisible();
+  await page
+    .getByRole("link", { name: "商品中心 / 商品管理 / 新增编辑" })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "商品新增编辑页" }),
+  ).toBeVisible();
+  await page.getByRole("tab", { name: "图表与表单" }).click();
+  await expect(page.getByText("必须对应仍可受理的类目版本")).toBeVisible();
+  await page.goto("/map/marketing");
+  await page.getByRole("button", { name: "业务流程", exact: true }).click();
+  await expect(
+    page.getByRole("link", { name: /优惠券从发布到核销及回补/ }),
+  ).toBeVisible();
 });

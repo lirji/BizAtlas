@@ -1,0 +1,187 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-2",
+  "batchId": "batch.commercial-foundation",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "cap.billing.subscription",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "订阅与周期性计费",
+      "summary": "按订阅约定形成周期账单和权益变更记录。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing"
+      },
+      "scope": "在线服务的商业化运营参考。账务、税务、计费和授权按合同确认。",
+      "owner": "商业化专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "按订阅约定形成周期账单和权益变更记录。",
+        "boundary": "计费域提供应收和付款状态。权益域依据合同解释保留、降级或结束。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按订阅约定形成周期账单和权益变更记录。"
+        }
+      ]
+    },
+    {
+      "id": "scn.billing.renewal-pending",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "订阅续费扣款未立即确认",
+      "summary": "订阅状态、账单状态及权益生效时间分开可查。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing"
+      },
+      "scope": "在线服务的商业化运营参考。账务、税务、计费和授权按合同确认。",
+      "owner": "商业化专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "续期日生成账单，扣款返回暂时无法确认。",
+        "path": "保存待收账单→区分需动作、可重试和确认失败→通知授权责任人→按合同决定宽限期和权益变更。",
+        "outcome": "订阅状态、账单状态及权益生效时间分开可查。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "订阅状态、账单状态及权益生效时间分开可查。"
+        },
+        {
+          "id": "c2",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "Stripe 订阅配合账单产生和付款收集，并维护订阅生命周期状态。",
+          "evidence": [
+            {
+              "source": "src.stripe.subscriptions",
+              "locator": "Subscription lifecycle",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fn.billing.billing-status",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "汇总订阅续期账单状态",
+      "summary": "查询本期账单、付款与权益的关系，用于催收和客户答复。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing"
+      },
+      "scope": "在线服务的商业化运营参考。账务、税务、计费和授权按合同确认。",
+      "owner": "商业化专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "订阅、账期、账单和渠道付款标识",
+        "behavior": "交叉核对实际回执和产品约定，返回待确认需要动作及用户下一步",
+        "outcome": "形成有来源标识的续费摘要。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "查询本期账单、付款与权益的关系，用于催收和客户答复。"
+        }
+      ]
+    },
+    {
+      "id": "ux.billing.renewal-list",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "订阅续费与异常账单列表",
+      "summary": "财务按账期和付款结果区分延期、欠款与已恢复。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "在线服务的商业化运营参考。账务、税务、计费和授权按合同确认。",
+      "owner": "商业化专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "task": "定位订阅续费后仍需处理的账单",
+        "navigation": "平台运营端 / 商业化 / 订阅与计费 / 续费核对",
+        "layout": "周期指标、筛选、账单列表、订阅详情侧栏",
+        "elements": "订阅号、账期、币种、已收与应收、最近回执、续期与权益状态",
+        "actions": "查原账单、发起跟进、提示用户认证、出具授权导出摘要",
+        "states": "处理中提示下次复核时点，禁止未知时重复扣款",
+        "permissions": "财务范围与客户信息范围分开，结算策略修改独立审核。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "财务按账期和付款结果区分延期、欠款与已恢复。"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.cap.billing.subscription.has-scenario.scn.billing.renewal-pending",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "local:cap.billing.subscription",
+      "target": "local:scn.billing.renewal-pending",
+      "reason": "该场景用实际操作和可观察结果验证这项能力。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.billing.renewal-pending.realized-by.fn.billing.billing-status",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "local:scn.billing.renewal-pending",
+      "target": "fn.billing.billing-status@1",
+      "reason": "此动作提供该场景的关键结果，并记录失败后的恢复线索。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.billing.renewal-list.references.cap.billing.subscription",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "local:ux.billing.renewal-list",
+      "target": "local:cap.billing.subscription",
+      "reason": "页面字段、操作条件及反馈以该精确知识为阅读参考。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.billing.renewal-list.references.scn.billing.renewal-pending",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "local:ux.billing.renewal-list",
+      "target": "local:scn.billing.renewal-pending",
+      "reason": "页面字段、操作条件及反馈以该精确知识为阅读参考。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.billing.renewal-list.references.fn.billing.billing-status",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "local:ux.billing.renewal-list",
+      "target": "local:fn.billing.billing-status",
+      "reason": "页面字段、操作条件及反馈以该精确知识为阅读参考。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    }
+  ]
+}

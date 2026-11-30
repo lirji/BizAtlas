@@ -1,15 +1,20 @@
 # BizAtlas 标准化知识数据
 
-本目录提供 62 张可阅读和交换的试编卡、八专题目录以及六个研究包。卡片适用性以 `scope`、关系条件和出处定位为准。卡片状态均为 DRAFT。E1 是有公开来源的观察，E0 是设计建议或项目假设。正式采用需要领域核验和 V1.1 发布判定。
+[知识台账](../KNOWLEDGE_PROGRESS.md) 维护八专题的当前数量、建设缺口、验证和同步记录。[发行计划](releases.json) 指明各期的目录、来源、交换批次、包和设计样例。现有内容均为探索候选，E1 表示有公开一手资料支持的观察。正式采用需领域核验和发布判定。
 
-| 内容 | 阅读入口 | 交换载荷 |
-| --- | --- | --- |
-| 八专题能力目录 | [目录](catalogs/README.md) | [词表及目录](catalogs/index.json) |
-| 电商店铺管理 | [24 张试编卡](ecommerce/README.md) | [批次](ecommerce/batch.json) |
-| B 端列表 | [13 张试编卡](b-end/README.md) | [批次](b-end/batch.json) |
-| 营销抽奖 | [12 张试编卡](marketing/README.md) | [批次](marketing/batch.json) |
-| 搜索推荐广告 | [13 张试编卡](search-recommendation/README.md) | [批次](search-recommendation/batch.json) |
-| 知识包 | [六类清单](packages/README.md) | [解析与消费](../docs/knowledge-standard/05-知识包与AI消费.md) |
-| 来源与待追证事项 | [来源说明](sources/README.md) · [待追证研究](drafts/README.md) | [来源登记](sources/registry.json) |
+| 内容 | 入口 |
+| --- | --- |
+| 八专题业务地图与模块 | [目录说明](catalogs/README.md) · [当前机器目录](catalogs/index.json) |
+| 电商交易 | [原店铺试编](ecommerce/README.md) · [店铺、商品、订单、支付及售后](ecommerce-foundation/README.md) |
+| 营销增长 | [原抽奖试编](marketing/README.md) · [优惠券及抽奖扩展](marketing-foundation/README.md) |
+| 搜索推荐广告 | [原搜推广试编](search-recommendation/README.md) · [查询治理](discovery-foundation/README.md) |
+| B 端通用能力 | [原列表试编](b-end/README.md) · [表单、详情、导入和待办](b-end-foundation/README.md) |
+| C 端应用场景 | [结算恢复与确认](consumer-foundation/README.md) |
+| 用户及会员 | [账户生命周期](membership-foundation/README.md) |
+| 商业化运营 | [订阅与账单](commercial-foundation/README.md) |
+| 开放平台 | [订阅事件交付](open-platform-foundation/README.md) |
+| 模块菜单及页面 | [设计资产](product-design/README.md) |
+| 可复用知识包 | [清单](packages/README.md) · [解析与消费](../docs/knowledge-standard/05-知识包与AI消费.md) |
+| 来源与待核 | [来源登记](sources/registry.json) · [待追证研究](drafts/README.md) |
 
-读取批次时使用附带词表和来源登记。导入店铺批次之前须解析 B 端批次的基线版本。Markdown 阅读页由卡片内容展开，交换用 Markdown 遵守独立 [等价示例](../fixtures/import/normal.md)。原有 [业务案例](../examples/验证矩阵.md) 及 [构拟导入数据](../fixtures/import/README.md) 作为独立验证材料。
+卡片通过稳定 ID 和精确版本引用。读取最新批次应按发行计划加载词表及旧版本依赖。Markdown 阅读页由卡片内容展开。交换用 Markdown 见 [等价示例](../fixtures/import/normal.md)。

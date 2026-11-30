@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-2",
+  "id": "pkg.module.payment-center",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "支付中心研究包",
+  "scope": "支付中心提供扣款、结果核对、退款及账实对账，面向运营及财务岗位。",
+  "use": "RESEARCH",
+  "owner": "专题编辑",
+  "reviewTrigger": "业务模式和授权、证据或规则变更时复核",
+  "members": [
+    {
+      "ref": "cap.payment.lifecycle@1",
+      "role": "REQUIRED",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "cap.payment.refund-reconcile@1",
+      "role": "REQUIRED",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "cap.payment.resolve-result@1",
+      "role": "REQUIRED",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "fn.payment.query-attempt@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "fn.payment.submit-refund@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "rule.payment.refundable@1",
+      "role": "REQUIRED",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "scn.order.late-paid@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "scn.payment.partial-refund@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "scn.payment.reconcile-difference@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "scn.payment.timeout@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "ux.payment.difference-list@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    }
+  ],
+  "relations": [
+    "rel.cap.payment.lifecycle.contains.cap.payment.refund-reconcile@1",
+    "rel.cap.payment.lifecycle.contains.cap.payment.resolve-result@1",
+    "rel.cap.payment.refund-reconcile.has-scenario.scn.payment.partial-refund@1",
+    "rel.cap.payment.refund-reconcile.has-scenario.scn.payment.reconcile-difference@1",
+    "rel.cap.payment.resolve-result.has-scenario.scn.payment.timeout@1",
+    "rel.rule.payment.refundable.governs.fn.payment.submit-refund@1",
+    "rel.scn.order.late-paid.requires.fn.payment.submit-refund@1",
+    "rel.scn.payment.partial-refund.realized-by.fn.payment.submit-refund@1",
+    "rel.scn.payment.timeout.realized-by.fn.payment.query-attempt@1",
+    "rel.ux.payment.difference-list.references.cap.payment.refund-reconcile@1",
+    "rel.ux.payment.difference-list.references.cap.payment.resolve-result@1",
+    "rel.ux.payment.difference-list.references.fn.payment.query-attempt@1",
+    "rel.ux.payment.difference-list.references.scn.payment.reconcile-difference@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "预授权扣款、组合支付、分账与资金冲正按渠道场景补齐",
+    "支付对账跨帐时区和财务凭证需真实案例复核"
+  ]
+}

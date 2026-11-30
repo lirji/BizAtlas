@@ -1,0 +1,60 @@
+[
+  {
+    "sequence": 1,
+    "catalog": "catalogs/seed-1.json",
+    "sources": "sources/seed-1.json",
+    "batches": [
+      "b-end",
+      "ecommerce",
+      "marketing",
+      "search-recommendation"
+    ],
+    "packages": [
+      "ai.search-discovery.json",
+      "design.management-lists.json",
+      "domain.store.json",
+      "module.store-admission.json",
+      "solution.marketplace-shop.json",
+      "topic.draw.json"
+    ]
+  },
+  {
+    "sequence": 2,
+    "catalog": "catalogs/index.json",
+    "sources": "sources/registry.json",
+    "batches": [
+      "b-end",
+      "b-end-foundation",
+      "commercial-foundation",
+      "consumer-foundation",
+      "discovery-foundation",
+      "ecommerce",
+      "ecommerce-foundation",
+      "marketing",
+      "marketing-foundation",
+      "membership-foundation",
+      "open-platform-foundation",
+      "search-recommendation"
+    ],
+    "packages": [
+      "ai.search-discovery.json",
+      "design.management-lists.json",
+      "domain.store.json",
+      "module.aftersale-center.json",
+      "module.backoffice-patterns.json",
+      "module.coupon-system.json",
+      "module.draw-operations.json",
+      "module.order-center.json",
+      "module.payment-center.json",
+      "module.product-center.json",
+      "module.shop-operations.json",
+      "module.store-admission.json",
+      "solution.marketplace-shop.json",
+      "topic.draw.json"
+    ],
+    "design": {
+      "menus": "product-design/menus.json",
+      "structured": "product-design/structured.json"
+    }
+  }
+]

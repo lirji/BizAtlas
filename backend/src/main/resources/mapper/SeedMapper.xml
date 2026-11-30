@@ -4,7 +4,32 @@
   <select id="receipt" resultType="string">
     SELECT JSON_UNQUOTE(JSON_EXTRACT(c.payload,'$.digest')) FROM collection_version c
     JOIN workspace w ON w.id=c.workspace_id WHERE w.workspace_key='reference'
-      AND c.collection_key='seed.receipt' AND c.version_no=1
+      AND c.collection_key='seed.receipt' AND c.version_no=#{version}
+  </select>
+  <select id="headSequence" resultType="long">
+    SELECT m.sequence_no FROM release_head h JOIN release_manifest m ON h.manifest_id=m.id
+    WHERE h.workspace_id=#{space} AND h.channel='EXPLORE'
+  </select>
+  <select id="accountId" resultType="long">
+    SELECT id FROM account WHERE login_key=#{login} AND status='ACTIVE'
+  </select>
+  <select id="existingSource" resultType="map">
+    SELECT id,CAST(metadata AS CHAR) AS payload FROM source_record
+    WHERE workspace_id=#{space} AND source_key=#{key} AND revision_no=1
+  </select>
+  <select id="existingItem" resultType="map">
+    SELECT id,type_code AS kind FROM knowledge_item WHERE workspace_id=#{space} AND stable_id=#{key}
+  </select>
+  <select id="existingCard" resultType="map">
+    SELECT id,HEX(content_sha) AS digest FROM knowledge_version WHERE item_id=#{item} AND version_no=#{version}
+  </select>
+  <select id="existingRelation" resultType="map">
+    SELECT id,HEX(assertion_sha) AS digest,source_vid AS sourceVid,target_vid AS targetVid FROM relation_version
+    WHERE workspace_id=#{space} AND stable_id=#{key} AND version_no=#{version}
+  </select>
+  <select id="existingCollection" resultType="map">
+    SELECT id,CAST(payload AS CHAR) AS payload FROM collection_version
+    WHERE workspace_id=#{space} AND collection_key=#{key} AND version_no=#{version}
   </select>
   <insert id="account" useGeneratedKeys="true" keyProperty="id">
     INSERT INTO account (login_key, person_key, password_hash)
@@ -76,7 +101,8 @@
   </insert>
   <insert id="head">
     INSERT INTO release_head (workspace_id, channel, manifest_id)
-    VALUES (#{workspace_id}, #{channel}, #{manifest_id})
+    VALUES (#{workspace_id}, #{channel}, #{manifest_id}) AS selected_head
+    ON DUPLICATE KEY UPDATE manifest_id=selected_head.manifest_id
   </insert>
   <insert id="releaseCard">
     INSERT INTO release_card (manifest_id, item_id, version_id)

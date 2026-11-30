@@ -26,5 +26,6 @@ interface AtlasMapper {
     List<Map<String, Object>> evidence(@Param("version") long version);
     List<Map<String, Object>> terms(@Param("taxonomy") long taxonomy);
     List<Map<String, Object>> aliases(@Param("taxonomy") long taxonomy);
+    String design(@Param("manifest") long manifest, @Param("space") long space);
     String catalog(@Param("manifest") long manifest, @Param("space") long space);
 }

@@ -1,0 +1,187 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-2",
+  "batchId": "batch.open-platform-foundation",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "cap.integration.delivery",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "事件订阅与交付",
+      "summary": "让外部应用通过授权事件通知和补齐查询维持业务状态。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration"
+      },
+      "scope": "使用公开平台事件的外部集成设计参考。按具体租户、事件类型和许可核对。",
+      "owner": "开放平台专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "让外部应用通过授权事件通知和补齐查询维持业务状态。",
+        "boundary": "事件订阅和重放负责可观察交付，下游业务仍依据权威资源处理。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "让外部应用通过授权事件通知和补齐查询维持业务状态。"
+        }
+      ]
+    },
+    {
+      "id": "scn.integration.duplicate-delivery",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "外部订阅事件重复和乱序后对账",
+      "summary": "多次通知只关联合法事件，未对齐项进入运营队列。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration"
+      },
+      "scope": "使用公开平台事件的外部集成设计参考。按具体租户、事件类型和许可核对。",
+      "owner": "开放平台专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "合作方收到同一资源的重复或乱序状态通知。",
+        "path": "按来源与事件标识去重→比较事件与记录时间→向权威查询补齐差异→记录处理依据和重放结果。",
+        "outcome": "多次通知只关联合法事件，未对齐项进入运营队列。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "多次通知只关联合法事件，未对齐项进入运营队列。"
+        },
+        {
+          "id": "c2",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "Shopify 的 Webhook 文档说明事件可能乱序，并建议实现补齐对账。",
+          "evidence": [
+            {
+              "source": "src.shopify.webhooks",
+              "locator": "What to expect",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fn.integration.reconcile-event",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "归并事件回执与权威状态",
+      "summary": "把通知视为核对入口并记录重放结果与差异。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration"
+      },
+      "scope": "使用公开平台事件的外部集成设计参考。按具体租户、事件类型和许可核对。",
+      "owner": "开放平台专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "租户、订阅、事件标识、资源身份及观察时间",
+        "behavior": "身份及许可核对，按事件去重，对需要回补的记录查询权威状态",
+        "outcome": "返回重复、待核、已收敛或受限。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "把通知视为核对入口并记录重放结果与差异。"
+        }
+      ]
+    },
+    {
+      "id": "ux.integration.event-log",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "订阅交付与对账日志页",
+      "summary": "运营按应用、事件类别和时间回查事件回执及异常。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration",
+        "terminal": "terminal.ops"
+      },
+      "scope": "使用公开平台事件的外部集成设计参考。按具体租户、事件类型和许可核对。",
+      "owner": "开放平台专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "task": "诊断授权事件的重复、失败及补齐",
+        "navigation": "开放平台 / 接口运营 / 事件订阅 / 交付日志",
+        "layout": "应用筛选、分组列表、回执详情及补齐状态",
+        "elements": "应用号、主题、事件号、业务实体、尝试时间、回执码、处理结果",
+        "actions": "查询、查看脱敏回执、请求重放审核、查应用权限",
+        "states": "许可过期停止展示受限字段，应用频率高显示聚合与准确查询区间",
+        "permissions": "按授权应用域访问，重放再验证通知对象。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "运营按应用、事件类别和时间回查事件回执及异常。"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.cap.integration.delivery.has-scenario.scn.integration.duplicate-delivery",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "local:cap.integration.delivery",
+      "target": "local:scn.integration.duplicate-delivery",
+      "reason": "该场景用实际操作和可观察结果验证这项能力。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.integration.duplicate-delivery.realized-by.fn.integration.reconcile-event",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "local:scn.integration.duplicate-delivery",
+      "target": "fn.integration.reconcile-event@1",
+      "reason": "此动作提供该场景的关键结果，并记录失败后的恢复线索。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.integration.event-log.references.cap.integration.delivery",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "local:ux.integration.event-log",
+      "target": "local:cap.integration.delivery",
+      "reason": "页面字段、操作条件及反馈以该精确知识为阅读参考。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.integration.event-log.references.scn.integration.duplicate-delivery",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "local:ux.integration.event-log",
+      "target": "local:scn.integration.duplicate-delivery",
+      "reason": "页面字段、操作条件及反馈以该精确知识为阅读参考。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.integration.event-log.references.fn.integration.reconcile-event",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "local:ux.integration.event-log",
+      "target": "local:fn.integration.reconcile-event",
+      "reason": "页面字段、操作条件及反馈以该精确知识为阅读参考。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    }
+  ]
+}

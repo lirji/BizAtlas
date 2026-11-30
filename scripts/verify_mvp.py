@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DESIGN = ROOT / "docs/technical-design"
 sys.path.insert(0, str(DESIGN / "verification"))
 from probe_mysql import MysqlProbe, read, reconstruct, verify_packages  # noqa: E402
+from verify_knowledge import release_plans  # noqa: E402
 
 ENVFILE = ROOT / ".runtime/local.env"
 EXPECTED = read(DESIGN / "openapi.draft.json")
@@ -38,7 +39,8 @@ class LocalMysql(MysqlProbe):
 def verify_mysql():
     db = LocalMysql()
     actual_cards, actual_edges, actual_endpoints = reconstruct(db)
-    batches = [read(p) for p in (ROOT / "knowledge-data").glob("*/batch.json")]
+    plan = release_plans()[-1]
+    batches = [read(ROOT / "knowledge-data" / folder / "batch.json") for folder in plan["batches"]]
     cards = {}
     edges = {}
     endpoints = {}
@@ -58,11 +60,16 @@ def verify_mysql():
     assert {b["batchId"]: b for b, in raw_batches} == {b["batchId"]: b for b in batches}
     assert db.query("SELECT COUNT(*) FROM release_head WHERE channel='FORMAL'") == "0"
     assert db.query("SELECT COUNT(*) FROM release_head WHERE channel='EXPLORE'") == "1"
-    assert db.query("SELECT COUNT(*) FROM knowledge_version WHERE state='DRAFT'") == "62"
+    assert db.query("SELECT COUNT(*) FROM knowledge_version WHERE state='DRAFT'") == str(len(cards))
+    assert db.query("SELECT GROUP_CONCAT(sequence_no ORDER BY sequence_no) FROM release_manifest WHERE channel='EXPLORE'") == ",".join(
+        str(p["sequence"]) for p in release_plans()
+    )
+    assert db.query("SELECT COUNT(*) FROM release_card r JOIN release_manifest m ON m.id=r.manifest_id WHERE sequence_no=1") == "62"
+    assert db.query("SELECT COUNT(*) FROM release_relation r JOIN release_manifest m ON m.id=r.manifest_id WHERE sequence_no=1") == "68"
     assert db.query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE()") == "25"
     packs = {key(pack): pack for pack in map(read, (ROOT / "knowledge-data/packages").glob("*.json"))}
     verify_packages(db, packs, endpoints)
-    print("PASS MySQL: 62 cards / 68 relations / 15 sources round trip, 6 recursive packages")
+    print(f"PASS MySQL: {len(cards)} cards / {len(edges)} relations / {len(sources)} sources round trip, {len(packs)} recursive packages")
 
 
 class Http:
@@ -113,6 +120,15 @@ def verify_http():
     client.get("/session")
     home = client.get("/home")
     assert len(home["topics"]) == 8 and home["release"]["channel"] == "EXPLORE"
+    assert all(t["count"] > 0 for t in home["topics"])
+    latest = release_plans()[-1]["sequence"]
+    assert home["release"]["sequence"] == latest
+    candidate = client.get("/maps/{view}", "/maps/ecommerce?module=module.ecommerce.order")
+    overview = candidate["module"]
+    assert overview["title"] == "订单中心" and overview["menus"] and overview["counts"]["FUNCTION"] >= 5
+    assert sum(c["type"] == "SCENARIO" and c["ref"]["id"].startswith("scn.order.") for c in overview["knowledge"]) == 13
+    assert len(client.get("/knowledge/{id}", "/knowledge/ux.product.editor")["designExample"]["form"]) >= 3
+    client.get("/knowledge/{id}/versions/{version}", "/knowledge/ux.product.editor/versions/1?release=1", status=404)
     client.get("/maps/{view}", "/maps/ecommerce")
     client.get("/domains")
     assert client.get("/domains/{code}", "/domains/domain.shop")["domain"]["count"] > 0
@@ -125,7 +141,7 @@ def verify_http():
     assert pinned["release"]["selection"] == "PINNED"
     raw = client.get("/knowledge/{id}/versions/{version}", exact + "?release=1&representation=RAW")
     assert not any(s["key"] == "layout" for s in raw["sections"])
-    assert client.get("/knowledge/{id}/versions", "/knowledge/ux.shop.list/versions")["items"][0]["release"]["sequence"] == 1
+    assert client.get("/knowledge/{id}/versions", "/knowledge/ux.shop.list/versions")["items"][0]["release"]["sequence"] == latest
     assert client.get("/knowledge/{id}/versions/{version}/relations", exact + "/relations?release=1")["items"]
     assert not client.get("/knowledge/{id}/versions/{version}/diff", exact + "/diff?baseVersion=2&release=1")["changes"]
     ranked = {"店铺": "cap.shop.", "商家入驻": "cap.shop.", "SKU": "ux.product.list", "CTR": "cap.ads.",

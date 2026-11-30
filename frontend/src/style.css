@@ -1709,3 +1709,108 @@ td a {
     margin-top: 27px;
   }
 }
+
+.map-view-tabs {
+  width: fit-content;
+  margin: 0 0 16px;
+}
+
+.module-map section {
+  margin-bottom: 20px;
+}
+
+.module-map h3 {
+  margin-bottom: 9px;
+  font-size: 15px;
+}
+
+.module-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 8px;
+}
+
+.module-tile {
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr) auto 14px;
+  align-items: center;
+  gap: 7px;
+  text-align: left;
+  color: var(--blue);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface);
+  padding: 9px 10px;
+  min-height: 49px;
+  font-size: 13px;
+}
+
+.module-tile:hover {
+  border-color: #aac4df;
+  background: #f0f6fd;
+}
+
+.module-tile small,
+.module-menus small,
+.module-heading p {
+  color: var(--muted);
+}
+
+.module-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.module-heading h2 {
+  font-size: 28px;
+}
+
+.module-metrics,
+.module-lifecycle,
+.module-menus {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.module-metrics a,
+.module-metrics > div,
+.module-lifecycle li,
+.module-menus > div {
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 6px;
+}
+
+.module-metrics strong {
+  margin-right: 7px;
+  font-size: 20px;
+}
+
+.module-lifecycle {
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.module-menus {
+  flex-direction: column;
+}
+
+.module-menus h3 {
+  font-size: 14px;
+}
+
+.module-menus h3 ~ a,
+.module-menus small {
+  display: block;
+  margin-top: 4px;
+}
+
+.module-menus a svg {
+  margin-left: 5px;
+}

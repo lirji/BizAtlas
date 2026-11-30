@@ -1,0 +1,189 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-2",
+  "batchId": "batch.consumer-foundation",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "cap.consumer.checkout",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "消费者下单确认",
+      "summary": "让消费者在提交前验证商品、费用、配送承诺与当前可用优惠。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.order"
+      },
+      "scope": "零售 C 端自助旅程候选，比较匿名到登录的切换以及订单归属。",
+      "owner": "消费者体验专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "让消费者在提交前验证商品、费用、配送承诺与当前可用优惠。",
+        "boundary": "结算页保存确认语境，交易订单和渠道支付拥有各自权威状态。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "让消费者在提交前验证商品、费用、配送承诺与当前可用优惠。"
+        }
+      ]
+    },
+    {
+      "id": "scn.consumer.requote",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "结算恢复时确认失效报价",
+      "summary": "仅使用消费者确认的新快照，仍有效的输入保留。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.order",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "零售 C 端自助旅程候选，比较匿名到登录的切换以及订单归属。",
+      "owner": "消费者体验专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "消费者从登录或支付失败返回，购物车已变化。",
+        "path": "找回草稿→重新读取价格、支持配送和库存→标明变更项→确认后重新提交。",
+        "outcome": "仅使用消费者确认的新快照，仍有效的输入保留。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "仅使用消费者确认的新快照，仍有效的输入保留。"
+        },
+        {
+          "id": "c2",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "Shopify 结账期间会检查购物车对应的库存，库存不足会显示错误。",
+          "evidence": [
+            {
+              "source": "src.shopify.checkout",
+              "locator": "Shopify Checkout",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fn.consumer.preview-requote",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "展示结算变化和可恢复输入",
+      "summary": "重新计算报价后显示差异原因和可继续的条件。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.order",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "零售 C 端自助旅程候选，比较匿名到登录的切换以及订单归属。",
+      "owner": "消费者体验专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "结算草稿、当前渠道、用户范围和报价版本",
+        "behavior": "按同一币种比较行、运费和优惠；敏感字段不回显给另一账户",
+        "outcome": "聚焦有变化的条目，提供返回修改与重新确认。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "重新计算报价后显示差异原因和可继续的条件。"
+        }
+      ]
+    },
+    {
+      "id": "ux.consumer.checkout",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "消费者结算确认页",
+      "summary": "在结算变化后保护用户确认和原有输入。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.order",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "零售 C 端自助旅程候选，比较匿名到登录的切换以及订单归属。",
+      "owner": "消费者体验专题编辑",
+      "state": "DRAFT",
+      "body": {
+        "task": "核对交易承诺后有意识提交",
+        "navigation": "消费者端 / 购物车 / 结算确认",
+        "layout": "地址与交付区域、商品清单、费用与确认栏，下方更新摘要",
+        "elements": "商品名、规格、行价、总额、优惠、时效、订单备注及条款入口",
+        "actions": "更换地址、修改配送、试算优惠、确认变化、提交",
+        "states": "库存不足回到商品选择，报价变化聚焦原行；处理中保留草稿并提示继续查询",
+        "permissions": "账户只能读本人订单及授权地址，登录前后确认草稿归属。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "在结算变化后保护用户确认和原有输入。"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.cap.consumer.checkout.has-scenario.scn.consumer.requote",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "local:cap.consumer.checkout",
+      "target": "local:scn.consumer.requote",
+      "reason": "该场景用实际操作和可观察结果验证这项能力。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.consumer.requote.realized-by.fn.consumer.preview-requote",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "local:scn.consumer.requote",
+      "target": "fn.consumer.preview-requote@1",
+      "reason": "此动作提供该场景的关键结果，并记录失败后的恢复线索。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.consumer.checkout.references.cap.consumer.checkout",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "local:ux.consumer.checkout",
+      "target": "local:cap.consumer.checkout",
+      "reason": "页面字段、操作条件及反馈以该精确知识为阅读参考。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.consumer.checkout.references.scn.consumer.requote",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "local:ux.consumer.checkout",
+      "target": "local:scn.consumer.requote",
+      "reason": "页面字段、操作条件及反馈以该精确知识为阅读参考。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.consumer.checkout.references.fn.consumer.preview-requote",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "local:ux.consumer.checkout",
+      "target": "local:fn.consumer.preview-requote",
+      "reason": "页面字段、操作条件及反馈以该精确知识为阅读参考。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    }
+  ]
+}

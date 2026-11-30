@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-2",
+  "id": "pkg.module.aftersale-center",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "售后中心研究包",
+  "scope": "售后中心围绕原订单行受理问题，组织逆向验收、退款、换货及争议升级。",
+  "use": "RESEARCH",
+  "owner": "专题编辑",
+  "reviewTrigger": "业务模式和授权、证据或规则变更时复核",
+  "members": [
+    {
+      "ref": "cap.aftersale.intake@1",
+      "role": "REQUIRED",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "cap.aftersale.physical-return@1",
+      "role": "REQUIRED",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "cap.aftersale.reverse@1",
+      "role": "REQUIRED",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "fn.aftersale.accept-return@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "fn.aftersale.confirm-inspection@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "fn.payment.submit-refund@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "rule.aftersale.multi-return@1",
+      "role": "REQUIRED",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "scn.aftersale.exchange-out-of-stock@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "scn.aftersale.inspect-return@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "scn.aftersale.partial-return@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "scn.payment.partial-refund@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "ux.aftersale.case-detail@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    }
+  ],
+  "relations": [
+    "rel.cap.aftersale.intake.has-scenario.scn.aftersale.partial-return@1",
+    "rel.cap.aftersale.physical-return.has-scenario.scn.aftersale.exchange-out-of-stock@1",
+    "rel.cap.aftersale.physical-return.has-scenario.scn.aftersale.inspect-return@1",
+    "rel.cap.aftersale.reverse.contains.cap.aftersale.intake@1",
+    "rel.cap.aftersale.reverse.contains.cap.aftersale.physical-return@1",
+    "rel.rule.aftersale.multi-return.governs.fn.aftersale.accept-return@1",
+    "rel.scn.aftersale.exchange-out-of-stock.realized-by.fn.aftersale.confirm-inspection@1",
+    "rel.scn.aftersale.inspect-return.realized-by.fn.aftersale.confirm-inspection@1",
+    "rel.scn.aftersale.partial-return.realized-by.fn.aftersale.accept-return@1",
+    "rel.scn.aftersale.partial-return.related-to.scn.payment.partial-refund@1",
+    "rel.scn.payment.partial-refund.realized-by.fn.payment.submit-refund@1",
+    "rel.ux.aftersale.case-detail.references.cap.aftersale.intake@1",
+    "rel.ux.aftersale.case-detail.references.cap.aftersale.physical-return@1",
+    "rel.ux.aftersale.case-detail.references.rule.aftersale.multi-return@1",
+    "rel.ux.aftersale.case-detail.references.scn.payment.partial-refund@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "部分退款、不可逆虚拟权益和跨商家争议需独立政策与复核页面"
+  ]
+}

@@ -1,0 +1,441 @@
+{
+  "ux.product.editor@1": {
+    "regions": [
+      {
+        "key": "product",
+        "label": "基础资料",
+        "purpose": "核对类目、品牌及商品名称"
+      },
+      {
+        "key": "variant",
+        "label": "规格表格",
+        "purpose": "检查组合、编码及规格行状态"
+      },
+      {
+        "key": "preview",
+        "label": "渠道预览",
+        "purpose": "查看进入不同渠道所需的发布条件"
+      }
+    ],
+    "fields": [
+      {
+        "key": "name",
+        "label": "商品名称",
+        "fieldType": "TEXT",
+        "sortable": false
+      },
+      {
+        "key": "category",
+        "label": "类目版本",
+        "fieldType": "REFERENCE",
+        "sortable": false
+      },
+      {
+        "key": "sku",
+        "label": "库存保有单位（SKU）",
+        "fieldType": "TEXT",
+        "sortable": false
+      },
+      {
+        "key": "channel",
+        "label": "销售渠道",
+        "fieldType": "ENUM",
+        "sortable": false
+      }
+    ],
+    "filters": [],
+    "actions": [
+      {
+        "key": "draft",
+        "label": "保存草稿",
+        "position": "HEADER",
+        "permission": "product:edit",
+        "precondition": "类目仍可编辑"
+      },
+      {
+        "key": "review",
+        "label": "提交审核",
+        "position": "HEADER",
+        "permission": "product:submit",
+        "precondition": "规格、资质与素材校验通过"
+      }
+    ],
+    "form": [
+      {
+        "key": "name",
+        "label": "商品名称",
+        "fieldType": "TEXT",
+        "required": true,
+        "constraints": [
+          "去空白后不能为空"
+        ]
+      },
+      {
+        "key": "category",
+        "label": "类目版本",
+        "fieldType": "REFERENCE",
+        "required": true,
+        "constraints": [
+          "必须对应仍可受理的类目版本"
+        ]
+      },
+      {
+        "key": "sku",
+        "label": "SKU",
+        "fieldType": "TEXT",
+        "required": true,
+        "constraints": [
+          "按业务范围校验 SKU 唯一性"
+        ]
+      }
+    ],
+    "metrics": [],
+    "states": [
+      {
+        "key": "duplicate",
+        "label": "规格组合重复",
+        "message": "规格组合重复",
+        "recovery": "定位规格单元格后调整输入"
+      },
+      {
+        "key": "version-change",
+        "label": "类目版本已变更",
+        "message": "类目版本已变更",
+        "recovery": "对比新旧必填字段后确认更新"
+      }
+    ],
+    "rules": [],
+    "references": [
+      "model.product.sku@1",
+      "fn.product.validate-variants@1"
+    ]
+  },
+  "ux.order.exception-queue@1": {
+    "regions": [
+      {
+        "key": "overview",
+        "label": "异常概览",
+        "purpose": "以类型和责任队列统计待核事项"
+      },
+      {
+        "key": "table",
+        "label": "异常任务明细",
+        "purpose": "展开供核对的订单和业务事实"
+      }
+    ],
+    "fields": [
+      {
+        "key": "task",
+        "label": "任务编号",
+        "fieldType": "TEXT",
+        "sortable": false
+      },
+      {
+        "key": "kind",
+        "label": "异常类型",
+        "fieldType": "ENUM",
+        "sortable": false
+      },
+      {
+        "key": "order",
+        "label": "业务订单",
+        "fieldType": "REFERENCE",
+        "sortable": false
+      },
+      {
+        "key": "time",
+        "label": "发生时间",
+        "fieldType": "DATE_TIME",
+        "sortable": true
+      },
+      {
+        "key": "state",
+        "label": "处理状态",
+        "fieldType": "ENUM",
+        "sortable": false
+      }
+    ],
+    "filters": [
+      {
+        "key": "kind",
+        "label": "异常类型",
+        "componentType": "MULTI_SELECT",
+        "matchType": "IN",
+        "bindsTo": "kind"
+      },
+      {
+        "key": "order",
+        "label": "业务订单",
+        "componentType": "INPUT",
+        "matchType": "EXACT",
+        "bindsTo": "order"
+      },
+      {
+        "key": "time",
+        "label": "发生时间",
+        "componentType": "DATE_RANGE",
+        "matchType": "RANGE",
+        "bindsTo": "time"
+      }
+    ],
+    "actions": [
+      {
+        "key": "diagnose",
+        "label": "查看异常依据",
+        "position": "ROW",
+        "permission": "order:diagnose",
+        "precondition": "读者获准查看相关订单"
+      },
+      {
+        "key": "assign",
+        "label": "批量分派",
+        "position": "BULK",
+        "permission": "task:assign",
+        "precondition": "已预校验同类队列及责任人"
+      }
+    ],
+    "form": [],
+    "metrics": [],
+    "states": [
+      {
+        "key": "unknown",
+        "label": "外部结果待确认",
+        "message": "外部结果待确认",
+        "recovery": "查询原支付或履约回执"
+      },
+      {
+        "key": "recovered",
+        "label": "已存在补偿任务",
+        "message": "已存在补偿任务",
+        "recovery": "打开原任务核对处理状态"
+      }
+    ],
+    "rules": [],
+    "references": [
+      "rule.order.closed-late-payment@1",
+      "fn.order.request-close@1"
+    ],
+    "bulk": {
+      "selection": "FILTERED",
+      "failureMode": "PARTIAL",
+      "confirmScope": true
+    },
+    "pagination": {
+      "mode": "CURSOR",
+      "pageSize": 20
+    },
+    "sort": [
+      {
+        "field": "task",
+        "order": "ASC",
+        "tieBreaker": true
+      }
+    ]
+  },
+  "ux.coupon.campaign-editor@1": {
+    "regions": [
+      {
+        "key": "config",
+        "label": "活动条件",
+        "purpose": "明确券类型、地区及商品范围"
+      },
+      {
+        "key": "budget",
+        "label": "预算及试算",
+        "purpose": "先计算影响、再交给审批人"
+      }
+    ],
+    "fields": [
+      {
+        "key": "name",
+        "label": "活动名称",
+        "fieldType": "TEXT",
+        "sortable": false
+      },
+      {
+        "key": "threshold",
+        "label": "满减门槛",
+        "fieldType": "NUMBER",
+        "sortable": false
+      },
+      {
+        "key": "budget",
+        "label": "预算上限",
+        "fieldType": "NUMBER",
+        "sortable": false
+      },
+      {
+        "key": "start",
+        "label": "计划生效时间",
+        "fieldType": "DATE_TIME",
+        "sortable": true
+      }
+    ],
+    "filters": [],
+    "actions": [
+      {
+        "key": "simulate",
+        "label": "预演优惠",
+        "position": "HEADER",
+        "permission": "coupon:simulate",
+        "precondition": "配置已填写"
+      },
+      {
+        "key": "submit",
+        "label": "确认并送审",
+        "position": "HEADER",
+        "permission": "coupon:submit",
+        "precondition": "预算和适用范围确认"
+      }
+    ],
+    "form": [
+      {
+        "key": "name",
+        "label": "活动名称",
+        "fieldType": "TEXT",
+        "required": true,
+        "constraints": [
+          "必填并按营销空间去重"
+        ]
+      },
+      {
+        "key": "threshold",
+        "label": "使用门槛",
+        "fieldType": "NUMBER",
+        "required": true,
+        "constraints": [
+          "按照币种最小单位填写且大于零"
+        ]
+      }
+    ],
+    "metrics": [],
+    "states": [
+      {
+        "key": "conflict",
+        "label": "优惠互斥或规则冲突",
+        "message": "优惠互斥或规则冲突",
+        "recovery": "刷新规则版本并重新预演"
+      },
+      {
+        "key": "no-budget",
+        "label": "活动预算不足",
+        "message": "活动预算不足",
+        "recovery": "联系预算负责人并重新确认"
+      }
+    ],
+    "rules": [],
+    "references": [
+      "fn.coupon.publish@1",
+      "rule.coupon.stacking@1"
+    ]
+  },
+  "ux.generic.import-review@1": {
+    "regions": [
+      {
+        "key": "steps",
+        "label": "导入阶段",
+        "purpose": "提供文件、预览、确认和回执步骤"
+      },
+      {
+        "key": "rows",
+        "label": "行级预览",
+        "purpose": "按匹配、阻断和校验成功分组"
+      }
+    ],
+    "fields": [
+      {
+        "key": "line",
+        "label": "行号",
+        "fieldType": "NUMBER",
+        "sortable": false
+      },
+      {
+        "key": "ref",
+        "label": "业务引用",
+        "fieldType": "REFERENCE",
+        "sortable": false
+      },
+      {
+        "key": "result",
+        "label": "匹配结果",
+        "fieldType": "ENUM",
+        "sortable": false
+      },
+      {
+        "key": "pointer",
+        "label": "错误字段",
+        "fieldType": "TEXT",
+        "sortable": false
+      }
+    ],
+    "filters": [
+      {
+        "key": "ref",
+        "label": "业务引用",
+        "componentType": "INPUT",
+        "matchType": "EXACT",
+        "bindsTo": "ref"
+      },
+      {
+        "key": "result",
+        "label": "匹配结果",
+        "componentType": "MULTI_SELECT",
+        "matchType": "IN",
+        "bindsTo": "result"
+      }
+    ],
+    "actions": [
+      {
+        "key": "plan",
+        "label": "冻结选集",
+        "position": "HEADER",
+        "permission": "import:confirm",
+        "precondition": "预览仍有效且具备所有依赖"
+      },
+      {
+        "key": "download",
+        "label": "下载错误回执",
+        "position": "HEADER",
+        "permission": "import:download",
+        "precondition": "仅包含已授权行和字段"
+      }
+    ],
+    "form": [],
+    "metrics": [],
+    "states": [
+      {
+        "key": "blocked",
+        "label": "存在依赖阻断",
+        "message": "存在依赖阻断",
+        "recovery": "先处理缺失或不可用的引用"
+      },
+      {
+        "key": "expired",
+        "label": "预览已过期",
+        "message": "预览已过期",
+        "recovery": "保留允许的输入并刷新确认计划"
+      }
+    ],
+    "rules": [],
+    "references": [
+      "fn.admin.preview-import@1",
+      "scn.admin.import-partial@1"
+    ],
+    "bulk": {
+      "selection": "PAGE",
+      "failureMode": "PARTIAL",
+      "confirmScope": true
+    },
+    "pagination": {
+      "mode": "CURSOR",
+      "pageSize": 20
+    },
+    "sort": [
+      {
+        "field": "line",
+        "order": "ASC",
+        "tieBreaker": true
+      }
+    ]
+  }
+}

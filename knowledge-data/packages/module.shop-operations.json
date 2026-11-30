@@ -1,0 +1,241 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-2",
+  "id": "pkg.module.shop-operations",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "店铺管理研究包",
+  "scope": "管理店铺从入驻、运营到暂停和退出的经营边界，为平台和商家提供共同回查入口。",
+  "use": "RESEARCH",
+  "owner": "专题编辑",
+  "reviewTrigger": "业务模式和授权、证据或规则变更时复核",
+  "members": [
+    {
+      "ref": "cap.generic.audit@2",
+      "role": "REQUIRED",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "cap.generic.verification@2",
+      "role": "REQUIRED",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "cap.shop.admission@2",
+      "role": "REQUIRED",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "cap.shop.analytics@1",
+      "role": "REQUIRED",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "cap.shop.governance@1",
+      "role": "REQUIRED",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "cap.shop.intake@2",
+      "role": "REQUIRED",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "cap.shop.lifecycle@2",
+      "role": "REQUIRED",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "cap.shop.operation@1",
+      "role": "REQUIRED",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "cap.shop.profile@1",
+      "role": "REQUIRED",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "cap.shop.qualification@2",
+      "role": "REQUIRED",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "cap.shop.service@1",
+      "role": "REQUIRED",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "cap.shop.storefront@1",
+      "role": "REQUIRED",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "fn.shop.batch-intake@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "fn.shop.configure@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "fn.shop.inspect@2",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "fn.shop.publish-home@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "fn.shop.review-decision@2",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "fn.shop.submit@2",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "metric.shop.paid-orders@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "rule.shop.duplicate-intake@1",
+      "role": "REQUIRED",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "rule.shop.evidence@2",
+      "role": "REQUIRED",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "scn.shop.analytics@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "scn.shop.appeal@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "scn.shop.bulk-admission@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "scn.shop.initial@2",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "scn.shop.pause@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "scn.shop.profile@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "scn.shop.renewal@2",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "scn.shop.schedule-home@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "scn.shop.service@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "ux.generic.list@2",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "ux.shop.home-editor@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "ux.shop.list@2",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "ux.shop.operations-detail@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "ux.shop.review@2",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    }
+  ],
+  "relations": [
+    "rel.cap.shop.admission.contains.cap.shop.intake@1",
+    "rel.cap.shop.admission.contains.cap.shop.qualification@1",
+    "rel.cap.shop.admission.has-scenario.scn.shop.bulk-admission@1",
+    "rel.cap.shop.admission.has-scenario.scn.shop.initial@1",
+    "rel.cap.shop.analytics.has-scenario.scn.shop.analytics@1",
+    "rel.cap.shop.governance.has-scenario.scn.shop.appeal@1",
+    "rel.cap.shop.intake.has-scenario.scn.shop.initial@1",
+    "rel.cap.shop.lifecycle.contains.cap.shop.admission@1",
+    "rel.cap.shop.lifecycle.contains.cap.shop.analytics@1",
+    "rel.cap.shop.lifecycle.contains.cap.shop.governance@1",
+    "rel.cap.shop.lifecycle.contains.cap.shop.operation@1",
+    "rel.cap.shop.lifecycle.contains.cap.shop.profile@1",
+    "rel.cap.shop.lifecycle.contains.cap.shop.service@1",
+    "rel.cap.shop.lifecycle.contains.cap.shop.storefront@1",
+    "rel.cap.shop.operation.has-scenario.scn.shop.pause@1",
+    "rel.cap.shop.profile.has-scenario.scn.shop.profile@1",
+    "rel.cap.shop.qualification.has-scenario.scn.shop.initial@1",
+    "rel.cap.shop.qualification.has-scenario.scn.shop.renewal@1",
+    "rel.cap.shop.qualification.requires.cap.generic.verification@1",
+    "rel.cap.shop.qualification.variant-of.cap.generic.verification@1",
+    "rel.cap.shop.service.has-scenario.scn.shop.service@1",
+    "rel.cap.shop.storefront.has-scenario.scn.shop.schedule-home@1",
+    "rel.rule.shop.duplicate-intake.governs.scn.shop.bulk-admission@1",
+    "rel.rule.shop.evidence.governs.fn.shop.review-decision@1",
+    "rel.rule.shop.evidence.governs.scn.shop.initial@1",
+    "rel.rule.shop.evidence.governs.scn.shop.renewal@1",
+    "rel.scn.shop.analytics.references.metric.shop.paid-orders@1",
+    "rel.scn.shop.bulk-admission.realized-by.fn.shop.batch-intake@1",
+    "rel.scn.shop.initial.realized-by.fn.shop.review-decision@1",
+    "rel.scn.shop.initial.realized-by.fn.shop.submit@1",
+    "rel.scn.shop.pause.references.fn.shop.configure@1",
+    "rel.scn.shop.schedule-home.realized-by.fn.shop.publish-home@1",
+    "rel.shop.admission-audit@2",
+    "rel.ux.generic.list.references.cap.generic.audit@1",
+    "rel.ux.shop.home-editor.references.cap.shop.storefront@1",
+    "rel.ux.shop.home-editor.references.fn.shop.publish-home@1",
+    "rel.ux.shop.home-editor.references.scn.shop.schedule-home@1",
+    "rel.ux.shop.list.references.fn.shop.inspect@1",
+    "rel.ux.shop.list.references.ux.shop.review@1",
+    "rel.ux.shop.list.variant-of.ux.generic.list@1",
+    "rel.ux.shop.operations-detail.references.cap.shop.operation@1",
+    "rel.ux.shop.operations-detail.references.fn.shop.inspect@1",
+    "rel.ux.shop.operations-detail.references.rule.shop.evidence@1",
+    "rel.ux.shop.review.references.fn.shop.review-decision@1",
+    "rel.ux.shop.review.references.rule.shop.evidence@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "门店迁移和品牌授权续期缺独立状态与验收用例",
+    "台账结算、门店经营统计颗粒度需按模式核验"
+  ]
+}

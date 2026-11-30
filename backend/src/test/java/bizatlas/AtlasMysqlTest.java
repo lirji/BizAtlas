@@ -51,9 +51,26 @@ class AtlasMysqlTest {
         assertEquals(5, order.path("designExample").path("fields").size());
         assertEquals("ux.order.list", get(reader, "/search?q=B%E7%AB%AF%E8%AE%A2%E5%8D%95%E9%A1%B5%E9%9D%A2")
                 .path("items").get(0).path("ref").path("id").asText());
-        assertEquals(62, db.queryForObject("SELECT COUNT(*) FROM knowledge_version", Integer.class));
-        assertEquals(68, db.queryForObject("SELECT COUNT(*) FROM release_relation", Integer.class));
-        assertEquals(6, db.queryForObject("SELECT COUNT(*) FROM collection_version WHERE kind='PACKAGE'", Integer.class));
+        assertEquals(62, db.queryForObject("""
+                SELECT COUNT(*) FROM release_card c JOIN release_manifest m ON m.id=c.manifest_id WHERE m.sequence_no=1
+                """, Integer.class));
+        assertTrue(get(reader, "/home").path("topics").valueStream().allMatch(t -> t.path("count").asInt() > 0));
+        assertEquals(2, get(reader, "/home").path("release").path("sequence").asInt());
+        var center = get(reader, "/maps/ecommerce?module=module.ecommerce.order").path("module");
+        assertEquals(13L, center.path("knowledge").valueStream().filter(c ->
+                "SCENARIO".equals(c.path("type").asText()) && c.path("ref").path("id").asText().startsWith("scn.order.")).count());
+        assertTrue(center.path("menus").size() > 0);
+        assertEquals(68, db.queryForObject("""
+                SELECT COUNT(*) FROM release_relation r JOIN release_manifest m ON m.id=r.manifest_id WHERE m.sequence_no=1
+                """, Integer.class));
+        assertTrue(db.queryForObject("SELECT COUNT(*) FROM collection_version WHERE kind='PACKAGE'", Integer.class) > 6);
+        assertEquals(2, db.queryForObject("SELECT @@ngram_token_size", Integer.class));
+        assertEquals(1, db.queryForObject("SELECT @@session.innodb_ft_enable_stopword", Integer.class));
+        assertEquals("utf8mb4", db.queryForObject("SELECT @@character_set_connection", String.class));
+        assertTrue(db.queryForObject("""
+                SELECT COUNT(*) FROM search_document
+                WHERE MATCH(title,search_text) AGAINST('订单异常' IN BOOLEAN MODE)
+                """, Integer.class) > 0);
         assertEquals("+00:00", db.queryForObject("SELECT @@session.time_zone", String.class));
         assertEquals(3, db.queryForObject("SELECT COUNT(*) FROM flyway_schema_history WHERE success", Integer.class));
         assertThrows(ApiError.Problem.class, () -> policy.revokeReader(SeedData.READER, SeedData.SPACE, SeedData.OWNER));
@@ -62,10 +79,10 @@ class AtlasMysqlTest {
         policy.change(() -> {
             db.update("""
                     INSERT INTO release_manifest(workspace_id,channel,sequence_no,taxonomy_id,author_id)
-                    SELECT workspace_id,channel,2,taxonomy_id,author_id FROM release_manifest WHERE sequence_no=1
+                    SELECT workspace_id,channel,3,taxonomy_id,author_id FROM release_manifest WHERE sequence_no=2
                     """);
-            long first = db.queryForObject("SELECT id FROM release_manifest WHERE sequence_no=1", Long.class);
-            long second = db.queryForObject("SELECT id FROM release_manifest WHERE sequence_no=2", Long.class);
+            long first = db.queryForObject("SELECT id FROM release_manifest WHERE sequence_no=2", Long.class);
+            long second = db.queryForObject("SELECT id FROM release_manifest WHERE sequence_no=3", Long.class);
             db.update("INSERT INTO release_card SELECT ?,item_id,version_id FROM release_card WHERE manifest_id=?", second, first);
             db.update("""
                     INSERT INTO release_relation
@@ -79,7 +96,7 @@ class AtlasMysqlTest {
             return second;
         });
         var current = get(reader, path);
-        assertEquals(2, current.path("release").path("sequence").asInt());
+        assertEquals(3, current.path("release").path("sequence").asInt());
         assertFalse(inheritsLayout(current));
         assertTrue(inheritsLayout(get(reader, path + "?release=1")));
 

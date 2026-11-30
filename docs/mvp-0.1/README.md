@@ -1,5 +1,7 @@
 # BizAtlas MVP 0.1
 
+本页验收记录以探索发行 1 为基线。运行版本的最新数据见 [知识台账](../../KNOWLEDGE_PROGRESS.md)。
+
 本地开发使用 JDK 21、Maven、Node 22.12+ 和 Docker Compose。在仓库根目录运行。
 
 ```bash

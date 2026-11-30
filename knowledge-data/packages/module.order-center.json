@@ -1,0 +1,251 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-2",
+  "id": "pkg.module.order-center",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "订单中心研究包",
+  "scope": "订单中心保存交易承诺与行级快照，并为收款、履约、售后和客服提供可追踪的协作入口。",
+  "use": "RESEARCH",
+  "owner": "专题编辑",
+  "reviewTrigger": "业务模式和授权、证据或规则变更时复核",
+  "members": [
+    {
+      "ref": "cap.order.close@1",
+      "role": "REQUIRED",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "cap.order.confirm-edit@1",
+      "role": "REQUIRED",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "cap.order.follow-up@1",
+      "role": "REQUIRED",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "cap.order.lifecycle@1",
+      "role": "REQUIRED",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "cap.order.partial@1",
+      "role": "REQUIRED",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "flow.order.commitment@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "fn.inventory.reserve-release@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "fn.order.create-confirmed@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "fn.order.edit-unfulfilled@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "fn.order.inspect-state@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "fn.order.request-close@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "fn.order.split-fulfillment@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "fn.payment.query-attempt@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "fn.payment.submit-refund@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "metric.order.ship-promise@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "model.order.commitment@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "rule.order.allocation@1",
+      "role": "REQUIRED",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "rule.order.closed-late-payment@1",
+      "role": "REQUIRED",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "scn.aftersale.partial-return@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "scn.order.cancel-after-pay@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "scn.order.delivery-overdue@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "scn.order.duplicate-submit@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "scn.order.edit-address@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "scn.order.edit-items@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "scn.order.expire-unpaid@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "scn.order.fulfillment-stock-gap@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "scn.order.late-paid@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "scn.order.multi-merchant@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "scn.order.partial-ship@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "scn.order.service-query@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "scn.order.state-disagreement@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "scn.order.submit-quote@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "ux.generic.list@2",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "ux.order.exception-queue@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "ux.order.list@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    },
+    {
+      "ref": "ux.order.operations-detail@1",
+      "role": "OPTIONAL",
+      "reason": "串起核心能力、场景、可验收动作与产品参考"
+    }
+  ],
+  "relations": [
+    "rel.cap.order.close.has-scenario.scn.order.cancel-after-pay@1",
+    "rel.cap.order.close.has-scenario.scn.order.expire-unpaid@1",
+    "rel.cap.order.close.has-scenario.scn.order.late-paid@1",
+    "rel.cap.order.confirm-edit.has-scenario.scn.order.duplicate-submit@1",
+    "rel.cap.order.confirm-edit.has-scenario.scn.order.edit-address@1",
+    "rel.cap.order.confirm-edit.has-scenario.scn.order.edit-items@1",
+    "rel.cap.order.confirm-edit.has-scenario.scn.order.submit-quote@1",
+    "rel.cap.order.follow-up.has-scenario.scn.order.delivery-overdue@1",
+    "rel.cap.order.follow-up.has-scenario.scn.order.service-query@1",
+    "rel.cap.order.follow-up.has-scenario.scn.order.state-disagreement@1",
+    "rel.cap.order.lifecycle.contains.cap.order.close@1",
+    "rel.cap.order.lifecycle.contains.cap.order.confirm-edit@1",
+    "rel.cap.order.lifecycle.contains.cap.order.follow-up@1",
+    "rel.cap.order.lifecycle.contains.cap.order.partial@1",
+    "rel.cap.order.partial.has-scenario.scn.order.fulfillment-stock-gap@1",
+    "rel.cap.order.partial.has-scenario.scn.order.multi-merchant@1",
+    "rel.cap.order.partial.has-scenario.scn.order.partial-ship@1",
+    "rel.flow.order.commitment.references.scn.order.late-paid@1",
+    "rel.flow.order.commitment.references.scn.order.partial-ship@1",
+    "rel.flow.order.commitment.references.scn.order.state-disagreement@1",
+    "rel.flow.order.commitment.references.scn.order.submit-quote@1",
+    "rel.rule.order.allocation.governs.scn.order.cancel-after-pay@1",
+    "rel.rule.order.allocation.governs.scn.order.multi-merchant@1",
+    "rel.rule.order.closed-late-payment.governs.scn.order.late-paid@1",
+    "rel.scn.order.cancel-after-pay.realized-by.fn.order.request-close@1",
+    "rel.scn.order.delivery-overdue.realized-by.fn.order.inspect-state@1",
+    "rel.scn.order.duplicate-submit.realized-by.fn.order.create-confirmed@1",
+    "rel.scn.order.edit-address.realized-by.fn.order.edit-unfulfilled@1",
+    "rel.scn.order.edit-items.realized-by.fn.order.edit-unfulfilled@1",
+    "rel.scn.order.expire-unpaid.realized-by.fn.order.request-close@1",
+    "rel.scn.order.fulfillment-stock-gap.realized-by.fn.order.split-fulfillment@1",
+    "rel.scn.order.late-paid.realized-by.fn.order.request-close@1",
+    "rel.scn.order.late-paid.requires.fn.payment.submit-refund@1",
+    "rel.scn.order.multi-merchant.realized-by.fn.order.split-fulfillment@1",
+    "rel.scn.order.partial-ship.realized-by.fn.order.split-fulfillment@1",
+    "rel.scn.order.service-query.realized-by.fn.order.inspect-state@1",
+    "rel.scn.order.state-disagreement.realized-by.fn.order.inspect-state@1",
+    "rel.scn.order.state-disagreement.requires.fn.payment.query-attempt@1",
+    "rel.scn.order.submit-quote.realized-by.fn.order.create-confirmed@1",
+    "rel.ux.order.exception-queue.references.fn.order.request-close@1",
+    "rel.ux.order.exception-queue.references.scn.order.delivery-overdue@1",
+    "rel.ux.order.exception-queue.references.scn.order.fulfillment-stock-gap@1",
+    "rel.ux.order.exception-queue.references.scn.order.late-paid@1",
+    "rel.ux.order.list.variant-of.ux.generic.list@1",
+    "rel.ux.order.operations-detail.references.cap.order.lifecycle@1",
+    "rel.ux.order.operations-detail.references.fn.order.inspect-state@1",
+    "rel.ux.order.operations-detail.references.model.order.commitment@1",
+    "rel.ux.order.operations-detail.references.rule.order.allocation@1",
+    "rel.ux.order.operations-detail.references.ux.order.list@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "B2B 询报价、采购单与赊销缺完整闭环",
+    "O2O 核销、虚拟商品交付撤销待核",
+    "批量改单、状态报表、主动客服触达页面待补"
+  ]
+}

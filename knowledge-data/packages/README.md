@@ -10,3 +10,11 @@
 | [管理列表设计参考](design.management-lists.json) | 比较字段、交互、异常、权限与导出。 |
 | [多商家店铺建设参考组合](solution.marketplace-shop.json) | 限定多商家平台，预览准入、经营状态与申诉的功能路径。 |
 | [搜索推荐广告研发参考](ai.search-discovery.json) | 面向 AI 提供搜索、推荐、广告机制及回退的候选资料。 |
+
+
+## 探索发行 2 的研究包
+
+- [店铺管理](module.shop-operations.json)、[商品中心](module.product-center.json)、[订单中心](module.order-center.json)、[支付中心](module.payment-center.json)、[售后中心](module.aftersale-center.json)。
+- [优惠券系统](module.coupon-system.json)、[抽奖运营与补偿](module.draw-operations.json)、[运营工作台及导入](module.backoffice-patterns.json)。
+
+在仓库根目录使用 `python3 scripts/verify_knowledge.py --package pkg.module.order-center@1` 展开卡片、关系和公开来源。旧包使用登记词表同期的关系要求，新增包自带新增关系及必要精确依赖。

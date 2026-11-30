@@ -80,11 +80,12 @@ def insert(sql, table, **cols):
 
 
 def seed(probe):
-    batches = [read(path) for path in sorted(SOURCE.glob("*/batch.json"))]
+    baseline = read(SOURCE / "releases.json")[0]
+    batches = [read(SOURCE / folder / "batch.json") for folder in baseline["batches"]]
     cards = {ref(card): card for batch in batches for card in batch["cards"]}
-    catalog = read(SOURCE / "catalogs/index.json")
-    registry = read(SOURCE / "sources/registry.json")
-    packs = {ref(pack): pack for pack in (read(p) for p in sorted((SOURCE / "packages").glob("*.json")))}
+    catalog = read(SOURCE / baseline["catalog"])
+    registry = read(SOURCE / baseline["sources"])
+    packs = {ref(pack): pack for pack in (read(SOURCE / "packages" / name) for name in baseline["packages"])}
     sql = ["SET time_zone = '+00:00';", "START TRANSACTION;"]
     insert(sql, "account", id=1, login_key="probe-owner", person_key="fixture-owner")
     insert(sql, "workspace", id=1, workspace_key="probe", space_type="PERSONAL", personal_account_id=1, name="构拟隔离工作空间")
@@ -395,7 +396,7 @@ def main():
     subprocess.run(["docker", "run", "-d", "--rm", "--name", container, "--network", "none",
                     "--tmpfs", "/var/lib/mysql:rw,size=768m", "-e", "MYSQL_ALLOW_EMPTY_PASSWORD=yes",
                     "-e", f"MYSQL_DATABASE={SCHEMA}", args.image, "--innodb-buffer-pool-size=64M",
-                    "--ngram-token-size=2", "--innodb-ft-enable-stopword=OFF"], check=True, capture_output=True)
+                    "--ngram-token-size=2", "--innodb-ft-enable-stopword=ON"], check=True, capture_output=True)
     try:
         probe = MysqlProbe(container)
         deadline = time.monotonic() + 50

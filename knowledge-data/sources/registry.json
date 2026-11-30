@@ -133,5 +133,113 @@
     "checkedOn": "2026-11-30",
     "access": "PUBLIC",
     "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.variants": {
+    "publisher": "Shopify",
+    "title": "Variants",
+    "url": "https://help.shopify.com/en/manual/products/variants",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.order-status": {
+    "publisher": "Shopify",
+    "title": "How order statuses work",
+    "url": "https://help.shopify.com/en/manual/fulfillment/managing-orders/order-status",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.returns": {
+    "publisher": "Shopify",
+    "title": "Creating returns and exchanges",
+    "url": "https://help.shopify.com/en/manual/fulfillment/managing-orders/returns/creating-returns",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.discounts": {
+    "publisher": "Shopify",
+    "title": "Discount types",
+    "url": "https://help.shopify.com/en/manual/discounts/discount-types",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.discount-combinations": {
+    "publisher": "Shopify",
+    "title": "Combining discounts",
+    "url": "https://help.shopify.com/en/manual/discounts/discount-combinations",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.inventory": {
+    "publisher": "Shopify",
+    "title": "Setting up product inventory",
+    "url": "https://help.shopify.com/en/manual/inventory-and-locations/setup",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.stripe.payment-intents": {
+    "publisher": "Stripe",
+    "title": "How Payment Intents and Setup Intents work",
+    "url": "https://docs.stripe.com/payments/paymentintents/lifecycle",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.stripe.refunds": {
+    "publisher": "Stripe",
+    "title": "Refund and cancel payments",
+    "url": "https://docs.stripe.com/refunds",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.checkout": {
+    "publisher": "Shopify",
+    "title": "Shopify Checkout",
+    "url": "https://help.shopify.com/en/manual/checkout-settings",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.customer-accounts": {
+    "publisher": "Shopify",
+    "title": "Customer accounts",
+    "url": "https://help.shopify.com/en/manual/customers/customer-accounts",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.webhooks": {
+    "publisher": "Shopify",
+    "title": "About webhooks",
+    "url": "https://shopify.dev/docs/apps/build/webhooks",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.stripe.subscriptions": {
+    "publisher": "Stripe",
+    "title": "How subscriptions work",
+    "url": "https://docs.stripe.com/billing/subscriptions/overview",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
   }
 }

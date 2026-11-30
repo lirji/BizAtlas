@@ -727,6 +727,27 @@
               "default": 20
             },
             "description": "分页大小"
+          },
+          {
+            "name": "module",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 191
+            },
+            "description": "当前专题下的稳定模块编码。返回对应可读知识、菜单和依赖。"
+          },
+          {
+            "name": "release",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4294967295
+            },
+            "description": "固定同空间、频道及序号的浏览发行。"
           }
         ]
       }
@@ -7443,6 +7464,36 @@
           },
           "release": {
             "$ref": "#/components/schemas/ReleaseContext"
+          },
+          "moduleGroups": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string"
+                },
+                "modules": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ModuleSummary"
+                  }
+                }
+              },
+              "required": [
+                "title",
+                "modules"
+              ]
+            }
+          },
+          "module": {
+            "$ref": "#/components/schemas/ModuleOverview"
+          },
+          "flows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Summary"
+            }
           }
         },
         "required": [
@@ -7451,7 +7502,9 @@
           "taxonomyVersion",
           "nodes",
           "truncated",
-          "nextCursor"
+          "nextCursor",
+          "moduleGroups",
+          "flows"
         ]
       },
       "Home": {
@@ -8527,6 +8580,178 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "title": "UX_PATTERN 结构化正文内部增强草案",
         "minProperties": 1
+      },
+      "ModuleSummary": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "domain": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "CANDIDATE",
+              "PLANNED"
+            ]
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "domain",
+          "status",
+          "count"
+        ]
+      },
+      "ModuleOverview": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ModuleSummary"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "definition": {
+                "type": "string"
+              },
+              "objects": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "lifecycle": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "gaps": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "counts": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "knowledge": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Summary"
+                }
+              },
+              "menus": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "terminal": {
+                      "type": "string"
+                    },
+                    "role": {
+                      "type": "string"
+                    },
+                    "entries": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "ref": {
+                            "$ref": "#/components/schemas/Ref"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "title",
+                          "ref"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "terminal",
+                    "role",
+                    "entries"
+                  ]
+                }
+              },
+              "dependencies": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "source": {
+                      "$ref": "#/components/schemas/Ref"
+                    },
+                    "sourceTitle": {
+                      "type": "string"
+                    },
+                    "target": {
+                      "$ref": "#/components/schemas/Ref"
+                    },
+                    "targetTitle": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "strength": {
+                      "type": "string",
+                      "enum": [
+                        "HARD",
+                        "SOFT"
+                      ]
+                    },
+                    "conditions": {
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "source",
+                    "sourceTitle",
+                    "target",
+                    "targetTitle",
+                    "reason",
+                    "strength"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "objects",
+              "lifecycle",
+              "gaps",
+              "counts",
+              "knowledge",
+              "menus",
+              "dependencies"
+            ]
+          }
+        ]
       }
     }
   }

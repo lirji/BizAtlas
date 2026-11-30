@@ -2,11 +2,19 @@ package bizatlas;
 
 import java.util.Map;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 /** 只允许初始化器按固定列写入已验证数据。主键由数据库生成。 */
 @Mapper
 interface SeedMapper {
-    String receipt();
+    String receipt(@Param("version") long version);
+    Long headSequence(@Param("space") long space);
+    Long accountId(@Param("login") String login);
+    Map<String, Object> existingSource(@Param("space") long space, @Param("key") String key);
+    Map<String, Object> existingItem(@Param("space") long space, @Param("key") String key);
+    Map<String, Object> existingCard(@Param("item") long item, @Param("version") long version);
+    Map<String, Object> existingRelation(@Param("space") long space, @Param("key") String key, @Param("version") long version);
+    Map<String, Object> existingCollection(@Param("space") long space, @Param("key") String key, @Param("version") long version);
     int account(Map<String, Object> row);
     int workspace(Map<String, Object> row);
     int grant(Map<String, Object> row);

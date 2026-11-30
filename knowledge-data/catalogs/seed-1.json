@@ -1,0 +1,1521 @@
+{
+  "version": "seed-1",
+  "classification": {
+    "terminal": [
+      "terminal.ops",
+      "terminal.merchant",
+      "terminal.consumer",
+      "terminal.api",
+      "terminal.service"
+    ],
+    "role": [
+      "role.reviewer",
+      "role.operator",
+      "role.merchant",
+      "role.consumer",
+      "role.integration"
+    ],
+    "mode": [
+      "mode.marketplace",
+      "mode.retail",
+      "mode.subscription",
+      "mode.commission",
+      "mode.advertising"
+    ],
+    "industry": [
+      "industry.retail",
+      "industry.local-services",
+      "industry.healthcare",
+      "industry.manufacturing"
+    ]
+  },
+  "conditionKeys": [
+    "domain",
+    "terminal",
+    "mode",
+    "role",
+    "industry",
+    "bulkPolicy",
+    "grantsOperatingQualification"
+  ],
+  "topics": {
+    "ecommerce": {
+      "title": "电商交易",
+      "scope": "从供给准入到交易、交付及售后，优先验证店铺生命周期。",
+      "related": [
+        "marketing",
+        "membership",
+        "commercialization"
+      ],
+      "gap": "核验治理及经营配置，补齐逆向履约。",
+      "domains": {
+        "domain.shop": {
+          "title": "商家与店铺",
+          "definition": "供给准入及经营边界",
+          "level": "L0",
+          "status": "CATALOG",
+          "groups": [
+            {
+              "level": "L1",
+              "title": "店铺生命周期管理",
+              "definition": "平台管理店铺从申请、经营维护、治理到退出的责任与经营边界。",
+              "status": "CANDIDATE",
+              "ref": "cap.shop.lifecycle@2",
+              "children": [
+                {
+                  "level": "L2",
+                  "title": "店铺准入管理",
+                  "definition": "把一组店铺申请和材料转成可查询的准入决定。",
+                  "status": "CANDIDATE",
+                  "ref": "cap.shop.admission@2",
+                  "children": [
+                    {
+                      "level": "L3",
+                      "title": "入驻申请受理",
+                      "definition": "为提交方确认申请已接收、待补或无法受理，避免把处理进度误作审核结论。",
+                      "status": "CANDIDATE",
+                      "ref": "cap.shop.intake@2",
+                      "children": []
+                    },
+                    {
+                      "level": "L3",
+                      "title": "店铺资质审核",
+                      "definition": "在店铺准入上下文核验资格，沉淀通过、驳回和补件依据。",
+                      "status": "CANDIDATE",
+                      "ref": "cap.shop.qualification@2",
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "level": "L2",
+                  "title": "店铺信息维护",
+                  "definition": "按发布边界维持对客店铺信息与仅内部可用的经营信息。",
+                  "status": "CANDIDATE",
+                  "ref": "cap.shop.profile@1",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "营业状态与经营配置",
+                  "definition": "明确新交易开关、各渠道可售状态和存量义务，管理配送及客服等配置。",
+                  "status": "CANDIDATE",
+                  "ref": "cap.shop.operation@1",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "店铺客户服务管理",
+                  "definition": "给店铺经营者提供对客服务配置和经营问题的接收、转办与反馈路径。",
+                  "status": "CANDIDATE",
+                  "ref": "cap.shop.service@1",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "店铺经营治理",
+                  "definition": "按原因和权限限制经营范围，并跟踪异议、复核及解除措施。",
+                  "status": "CANDIDATE",
+                  "ref": "cap.shop.governance@1",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "店铺经营分析",
+                  "definition": "按店铺、渠道、区间和指标口径识别变化并下钻到授权明细。",
+                  "status": "CANDIDATE",
+                  "ref": "cap.shop.analytics@1",
+                  "children": []
+                }
+              ]
+            }
+          ]
+        },
+        "domain.product": {
+          "title": "商品及服务",
+          "definition": "可售供给及展示",
+          "level": "L0",
+          "status": "CATALOG",
+          "groups": [
+            {
+              "level": "L1",
+              "title": "商品发布管理",
+              "status": "PLANNED",
+              "children": [
+                {
+                  "level": "L2",
+                  "title": "商品建档",
+                  "status": "PLANNED",
+                  "children": [
+                    {
+                      "level": "L3",
+                      "title": "渠道下架前检",
+                      "status": "PLANNED",
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "level": "L2",
+                  "title": "变体上架",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "渠道可见性",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "违规下架",
+                  "status": "PLANNED",
+                  "children": []
+                }
+              ]
+            }
+          ]
+        },
+        "domain.order": {
+          "title": "交易订单",
+          "definition": "订单承诺及变更",
+          "level": "L0",
+          "status": "CATALOG",
+          "groups": [
+            {
+              "level": "L1",
+              "title": "订单履行管理",
+              "status": "PLANNED",
+              "children": [
+                {
+                  "level": "L2",
+                  "title": "订单确认和改单",
+                  "status": "PLANNED",
+                  "children": [
+                    {
+                      "level": "L3",
+                      "title": "未支付订单取消",
+                      "status": "PLANNED",
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "level": "L2",
+                  "title": "取消与超时",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "部分交付",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "订单查询",
+                  "status": "PLANNED",
+                  "children": []
+                }
+              ]
+            }
+          ]
+        },
+        "domain.payment": {
+          "title": "支付收退款",
+          "definition": "交易收付结果及追踪",
+          "level": "L0",
+          "status": "CATALOG",
+          "groups": [
+            {
+              "level": "L1",
+              "title": "支付处理",
+              "status": "PLANNED",
+              "children": [
+                {
+                  "level": "L2",
+                  "title": "收款确认",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "支付结果未知核对",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "退款和对账",
+                  "status": "PLANNED",
+                  "children": []
+                }
+              ]
+            }
+          ]
+        },
+        "domain.delivery": {
+          "title": "物流与交付",
+          "definition": "承诺及履约追踪",
+          "level": "L0",
+          "status": "CATALOG",
+          "groups": [
+            {
+              "level": "L1",
+              "title": "交付履行",
+              "status": "PLANNED",
+              "children": [
+                {
+                  "level": "L2",
+                  "title": "运费与承诺",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "出库交运",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "轨迹与异常签收",
+                  "status": "PLANNED",
+                  "children": []
+                }
+              ]
+            }
+          ]
+        },
+        "domain.aftersale": {
+          "title": "售后与争议服务",
+          "definition": "退换修和调解",
+          "level": "L0",
+          "status": "CATALOG",
+          "groups": [
+            {
+              "level": "L1",
+              "title": "逆向订单处理",
+              "status": "PLANNED",
+              "children": [
+                {
+                  "level": "L2",
+                  "title": "申请及凭证",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "退换货",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "退款关联",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "争议升级",
+                  "status": "PLANNED",
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "marketing": {
+      "title": "营销增长",
+      "scope": "活动配置、受众参与、权益发放、测量和治理。",
+      "related": [
+        "membership",
+        "ecommerce",
+        "discovery"
+      ],
+      "gap": "补齐授权活动、奖池配置和风控复核。",
+      "domains": {
+        "domain.marketing": {
+          "title": "营销增长",
+          "definition": "触达转化与复盘",
+          "level": "L0",
+          "status": "CATALOG",
+          "groups": [
+            {
+              "level": "L1",
+              "title": "抽奖活动运营",
+              "definition": "把活动配置、参与、确认、履约和复盘组织成一项可运营业务。",
+              "status": "CANDIDATE",
+              "ref": "cap.draw.campaign@1",
+              "children": [
+                {
+                  "level": "L2",
+                  "title": "抽奖参与与结果确认",
+                  "definition": "对一次有效机会交付唯一、可追踪的参与结果。",
+                  "status": "CANDIDATE",
+                  "ref": "cap.draw.participation@2",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "中奖权益履约",
+                  "definition": "根据已确认中奖记录完成发放、领取或授权异常处置。",
+                  "status": "CANDIDATE",
+                  "ref": "cap.draw.fulfil@2",
+                  "children": []
+                }
+              ]
+            },
+            {
+              "level": "L1",
+              "title": "优惠激励管理",
+              "status": "PLANNED",
+              "children": [
+                {
+                  "level": "L2",
+                  "title": "活动创建",
+                  "status": "PLANNED",
+                  "children": [
+                    {
+                      "level": "L3",
+                      "title": "券核销撤销",
+                      "status": "PLANNED",
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "level": "L2",
+                  "title": "领取条件",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "优惠计算",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "叠加冲突",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "预算与撤回",
+                  "status": "PLANNED",
+                  "children": []
+                }
+              ]
+            },
+            {
+              "level": "L1",
+              "title": "用户增长运营",
+              "status": "PLANNED",
+              "children": [
+                {
+                  "level": "L2",
+                  "title": "分群与准入",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "触达频控",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "转化漏斗",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "效果对照",
+                  "status": "PLANNED",
+                  "children": []
+                }
+              ]
+            }
+          ]
+        },
+        "domain.experiment": {
+          "title": "实验评估",
+          "definition": "干预效果判定",
+          "level": "L0",
+          "status": "CATALOG",
+          "groups": [
+            {
+              "level": "L1",
+              "title": "活动效果实验",
+              "status": "PLANNED",
+              "children": [
+                {
+                  "level": "L2",
+                  "title": "对照设计",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "互斥分流",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "护栏与提前停止",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "复盘",
+                  "status": "PLANNED",
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "discovery": {
+      "title": "搜索推荐广告",
+      "scope": "自然检索、个性化发现及广告分别建树，入口跨域关联。",
+      "related": [
+        "commercialization",
+        "c-end",
+        "ecommerce"
+      ],
+      "gap": "补齐真实商品词表、归因协议和实验回退。",
+      "domains": {
+        "domain.search": {
+          "title": "搜索与发现",
+          "definition": "明确意图匹配",
+          "level": "L0",
+          "status": "CATALOG",
+          "groups": [
+            {
+              "level": "L1",
+              "title": "商品信息分发",
+              "definition": "通过用户明确搜索或发现入口提供可见商品，并区分付费展示。",
+              "status": "CANDIDATE",
+              "ref": "cap.discovery.delivery@1",
+              "children": [
+                {
+                  "level": "L2",
+                  "title": "商品搜索召回",
+                  "definition": "把用户查询和筛选理解为可尝试匹配的要求，形成可见候选。",
+                  "status": "CANDIDATE",
+                  "ref": "cap.search.retrieval@2",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "商品搜索排序",
+                  "definition": "按查询目标、策略和约束排列已召回的自然结果。",
+                  "status": "CANDIDATE",
+                  "ref": "cap.search.rank@2",
+                  "children": []
+                }
+              ]
+            },
+            {
+              "level": "L1",
+              "title": "查询治理",
+              "status": "PLANNED",
+              "children": [
+                {
+                  "level": "L2",
+                  "title": "同义词复核",
+                  "status": "PLANNED",
+                  "children": [
+                    {
+                      "level": "L3",
+                      "title": "同义词生效回查",
+                      "status": "PLANNED",
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "level": "L2",
+                  "title": "意图和筛选解释",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "索引生效核对",
+                  "status": "PLANNED",
+                  "children": []
+                }
+              ]
+            }
+          ]
+        },
+        "domain.reco": {
+          "title": "推荐与分发",
+          "definition": "发现与推荐触达",
+          "level": "L0",
+          "status": "CATALOG",
+          "groups": [
+            {
+              "level": "L1",
+              "title": "推荐发现运营",
+              "definition": "管理推荐策略、访问边界及备选发现路径。",
+              "status": "CANDIDATE",
+              "ref": "cap.reco.operations@1",
+              "children": [
+                {
+                  "level": "L2",
+                  "title": "个性化商品发现",
+                  "definition": "为发现入口提供合法的个性化候选，在不适用时提供明确的非个性化回退。",
+                  "status": "CANDIDATE",
+                  "ref": "cap.reco.discovery@2",
+                  "children": []
+                }
+              ]
+            }
+          ]
+        },
+        "domain.ads": {
+          "title": "广告与商业化",
+          "definition": "付费展示与计量",
+          "level": "L0",
+          "status": "CATALOG",
+          "groups": [
+            {
+              "level": "L1",
+              "title": "广告经营与投放管理",
+              "definition": "把广告配置、触达、归因与后续对账纳入可追踪运营范围。",
+              "status": "CANDIDATE",
+              "ref": "cap.ads.operations@1",
+              "children": [
+                {
+                  "level": "L2",
+                  "title": "广告投放与计量",
+                  "definition": "按预算、投放条件及候选资格交付带标识的广告，并单独记录计量与归因。",
+                  "status": "CANDIDATE",
+                  "ref": "cap.ads.delivery@1",
+                  "children": []
+                }
+              ]
+            },
+            {
+              "level": "L1",
+              "title": "广告供给运营",
+              "status": "PLANNED",
+              "children": [
+                {
+                  "level": "L2",
+                  "title": "素材审核",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "定向配置",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "消耗预算",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "违规停投",
+                  "status": "PLANNED",
+                  "children": []
+                }
+              ]
+            }
+          ]
+        },
+        "domain.experiment": {
+          "title": "实验评估",
+          "definition": "干预效果判定",
+          "level": "L0",
+          "status": "CATALOG",
+          "groups": [
+            {
+              "level": "L1",
+              "title": "检索与推荐实验",
+              "status": "PLANNED",
+              "children": [
+                {
+                  "level": "L2",
+                  "title": "流量范围",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "对照策略",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "延迟和空结果护栏",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "回退版本",
+                  "status": "PLANNED",
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "b-end": {
+      "title": "B 端通用能力",
+      "scope": "运营对象查询、权限、审计、异步处理与运营协作。",
+      "related": [
+        "ecommerce",
+        "open-platform"
+      ],
+      "gap": "验证跨页稳定排序与批量下载撤权。",
+      "domains": {
+        "domain.admin": {
+          "title": "通用运营后台",
+          "definition": "受控日常运营",
+          "level": "L0",
+          "status": "CATALOG",
+          "groups": [
+            {
+              "level": "L1",
+              "title": "通用后台对象管理",
+              "definition": "按授权让运营定位对象、执行管理动作并追溯结果。",
+              "status": "CANDIDATE",
+              "ref": "cap.generic.management@1",
+              "children": [
+                {
+                  "level": "L2",
+                  "title": "通用资质核验",
+                  "definition": "用适用清单和可追溯材料给出核验结果，缺件时可继续补充。",
+                  "status": "CANDIDATE",
+                  "ref": "cap.generic.verification@2",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "批量管理操作",
+                  "definition": "批量动作按明确目标集处理并提供逐项结果。",
+                  "status": "CANDIDATE",
+                  "ref": "cap.generic.bulk@2",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "管理操作审计",
+                  "definition": "按影响与授权追溯影响业务对象的操作及结果。",
+                  "status": "CANDIDATE",
+                  "ref": "cap.generic.audit@2",
+                  "children": []
+                }
+              ]
+            },
+            {
+              "level": "L1",
+              "title": "管理工作台",
+              "status": "PLANNED",
+              "children": [
+                {
+                  "level": "L2",
+                  "title": "任务汇总",
+                  "status": "PLANNED",
+                  "children": [
+                    {
+                      "level": "L3",
+                      "title": "导入局部失败",
+                      "status": "PLANNED",
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "level": "L2",
+                  "title": "待办分派",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "异常巡检",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "导入校验",
+                  "status": "PLANNED",
+                  "children": []
+                }
+              ]
+            }
+          ]
+        },
+        "domain.access": {
+          "title": "权限与审计",
+          "definition": "授权与可见边界",
+          "level": "L0",
+          "status": "CATALOG",
+          "groups": [
+            {
+              "level": "L1",
+              "title": "授权管理",
+              "status": "PLANNED",
+              "children": [
+                {
+                  "level": "L2",
+                  "title": "岗位授权",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "对象范围",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "字段权限",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "授权复核和回收",
+                  "status": "PLANNED",
+                  "children": []
+                }
+              ]
+            }
+          ]
+        },
+        "domain.approval": {
+          "title": "审批协同",
+          "definition": "追踪变更决策",
+          "level": "L0",
+          "status": "CATALOG",
+          "groups": [
+            {
+              "level": "L1",
+              "title": "审批管理",
+              "status": "PLANNED",
+              "children": [
+                {
+                  "level": "L2",
+                  "title": "提交",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "转派",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "并发更新",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "撤回",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "超期提醒",
+                  "status": "PLANNED",
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "c-end": {
+      "title": "C 端应用场景",
+      "scope": "发现、决策、交易、服务及退出旅程，终端视图引用领域主树。",
+      "related": [
+        "ecommerce",
+        "discovery",
+        "membership"
+      ],
+      "gap": "补齐多端恢复与中断旅程样例。",
+      "domains": {
+        "domain.search": {
+          "title": "搜索与发现",
+          "definition": "明确意图匹配",
+          "level": "L0",
+          "status": "CATALOG",
+          "groups": [
+            {
+              "level": "L1",
+              "title": "查找与浏览",
+              "status": "PLANNED",
+              "children": [
+                {
+                  "level": "L2",
+                  "title": "关键词探索",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "分面选购",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "内容跳转",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "无结果导航",
+                  "status": "PLANNED",
+                  "children": []
+                }
+              ]
+            }
+          ]
+        },
+        "domain.order": {
+          "title": "交易订单",
+          "definition": "订单承诺及变更",
+          "level": "L0",
+          "status": "CATALOG",
+          "groups": [
+            {
+              "level": "L1",
+              "title": "消费者下单旅程",
+              "status": "PLANNED",
+              "children": [
+                {
+                  "level": "L2",
+                  "title": "意向清单",
+                  "status": "PLANNED",
+                  "children": [
+                    {
+                      "level": "L3",
+                      "title": "优惠变化确认",
+                      "status": "PLANNED",
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "level": "L2",
+                  "title": "确认承诺",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "状态追踪",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "主动取消",
+                  "status": "PLANNED",
+                  "children": []
+                }
+              ]
+            }
+          ]
+        },
+        "domain.aftersale": {
+          "title": "售后与争议服务",
+          "definition": "退换修和调解",
+          "level": "L0",
+          "status": "CATALOG",
+          "groups": [
+            {
+              "level": "L1",
+              "title": "消费者服务旅程",
+              "status": "PLANNED",
+              "children": [
+                {
+                  "level": "L2",
+                  "title": "咨询",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "发起售后",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "进度查询",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "争议反馈",
+                  "status": "PLANNED",
+                  "children": []
+                }
+              ]
+            }
+          ]
+        },
+        "domain.account": {
+          "title": "用户身份与账户",
+          "definition": "身份及访问入口",
+          "level": "L0",
+          "status": "CATALOG",
+          "groups": [
+            {
+              "level": "L1",
+              "title": "账户访问体验",
+              "status": "PLANNED",
+              "children": [
+                {
+                  "level": "L2",
+                  "title": "登录与恢复",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "授权提示",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "跨终端恢复",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "退出清理",
+                  "status": "PLANNED",
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "membership": {
+      "title": "用户及会员",
+      "scope": "账户、会员关系、权益取得及消耗，区别权限与有效期。",
+      "related": [
+        "marketing",
+        "ecommerce",
+        "c-end"
+      ],
+      "gap": "核验等级差异与权益撤销口径。",
+      "domains": {
+        "domain.account": {
+          "title": "用户身份与账户",
+          "definition": "身份及访问入口",
+          "level": "L0",
+          "status": "CATALOG",
+          "groups": [
+            {
+              "level": "L1",
+              "title": "账户生命周期",
+              "status": "PLANNED",
+              "children": [
+                {
+                  "level": "L2",
+                  "title": "注册",
+                  "status": "PLANNED",
+                  "children": [
+                    {
+                      "level": "L3",
+                      "title": "多渠道身份合并复核",
+                      "status": "PLANNED",
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "level": "L2",
+                  "title": "验证与恢复",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "解绑",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "销户",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "身份异常复核",
+                  "status": "PLANNED",
+                  "children": []
+                }
+              ]
+            }
+          ]
+        },
+        "domain.member": {
+          "title": "会员与权益",
+          "definition": "会员资格及权益兑现",
+          "level": "L0",
+          "status": "CATALOG",
+          "groups": [
+            {
+              "level": "L1",
+              "title": "会员等级运营",
+              "status": "PLANNED",
+              "children": [
+                {
+                  "level": "L2",
+                  "title": "等级计算和保级",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "资格生效",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "到期",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "降级及恢复",
+                  "status": "PLANNED",
+                  "children": []
+                }
+              ]
+            },
+            {
+              "level": "L1",
+              "title": "权益账管理",
+              "status": "PLANNED",
+              "children": [
+                {
+                  "level": "L2",
+                  "title": "发放",
+                  "status": "PLANNED",
+                  "children": [
+                    {
+                      "level": "L3",
+                      "title": "重复领取核对",
+                      "status": "PLANNED",
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "level": "L2",
+                  "title": "领取与核销",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "回滚",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "补发及到期",
+                  "status": "PLANNED",
+                  "children": []
+                }
+              ]
+            }
+          ]
+        },
+        "domain.risk": {
+          "title": "风险控制",
+          "definition": "风险识别与处置",
+          "level": "L0",
+          "status": "CATALOG",
+          "groups": [
+            {
+              "level": "L1",
+              "title": "会员风险治理",
+              "status": "PLANNED",
+              "children": [
+                {
+                  "level": "L2",
+                  "title": "异常获取",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "冒用申诉",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "冻结",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "人工释放",
+                  "status": "PLANNED",
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "commercialization": {
+      "title": "商业化运营",
+      "scope": "从商业品、付费触达及服务延伸至账单、结算和差错治理。",
+      "related": [
+        "discovery",
+        "ecommerce",
+        "open-platform"
+      ],
+      "gap": "核验计量、计费与收入确认边界。",
+      "domains": {
+        "domain.ads": {
+          "title": "广告与商业化",
+          "definition": "付费展示与计量",
+          "level": "L0",
+          "status": "CATALOG",
+          "groups": [
+            {
+              "level": "L1",
+              "title": "商业产品管理",
+              "status": "PLANNED",
+              "children": [
+                {
+                  "level": "L2",
+                  "title": "售卖规格",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "资格约束",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "套餐权益",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "订阅续费及终止",
+                  "status": "PLANNED",
+                  "children": []
+                }
+              ]
+            }
+          ]
+        },
+        "domain.billing": {
+          "title": "财务与结算",
+          "definition": "收入成本与账款对齐",
+          "level": "L0",
+          "status": "CATALOG",
+          "groups": [
+            {
+              "level": "L1",
+              "title": "结算对账",
+              "status": "PLANNED",
+              "children": [
+                {
+                  "level": "L2",
+                  "title": "计费口径",
+                  "status": "PLANNED",
+                  "children": [
+                    {
+                      "level": "L3",
+                      "title": "差错账单复核",
+                      "status": "PLANNED",
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "level": "L2",
+                  "title": "出账",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "分账",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "费用调整和退费",
+                  "status": "PLANNED",
+                  "children": []
+                }
+              ]
+            }
+          ]
+        },
+        "domain.analytics": {
+          "title": "经营分析",
+          "definition": "经营观察与决策",
+          "level": "L0",
+          "status": "CATALOG",
+          "groups": [
+            {
+              "level": "L1",
+              "title": "收入分析",
+              "status": "PLANNED",
+              "children": [
+                {
+                  "level": "L2",
+                  "title": "期间收入",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "留存复购",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "成本口径和异常归因",
+                  "status": "PLANNED",
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "open-platform": {
+      "title": "开放平台",
+      "scope": "应用授权、开发生命周期、交付保障、版本及生态治理。",
+      "related": [
+        "b-end",
+        "ecommerce"
+      ],
+      "gap": "取得应用授权、调用审核与停用策略资料。",
+      "domains": {
+        "domain.integration": {
+          "title": "开放平台与集成",
+          "definition": "外部系统受控协同",
+          "level": "L0",
+          "status": "CATALOG",
+          "groups": [
+            {
+              "level": "L1",
+              "title": "应用接入",
+              "status": "PLANNED",
+              "children": [
+                {
+                  "level": "L2",
+                  "title": "开发者入驻",
+                  "status": "PLANNED",
+                  "children": [
+                    {
+                      "level": "L3",
+                      "title": "应用版本停用",
+                      "status": "PLANNED",
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "level": "L2",
+                  "title": "应用登记",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "权限审核",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "测试发布",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "下架迁移",
+                  "status": "PLANNED",
+                  "children": []
+                }
+              ]
+            },
+            {
+              "level": "L1",
+              "title": "开放接口运营",
+              "status": "PLANNED",
+              "children": [
+                {
+                  "level": "L2",
+                  "title": "文档与样例",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "配额",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "版本提醒",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "调用诊断",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "恢复回放",
+                  "status": "PLANNED",
+                  "children": []
+                }
+              ]
+            }
+          ]
+        },
+        "domain.access": {
+          "title": "权限与审计",
+          "definition": "授权与可见边界",
+          "level": "L0",
+          "status": "CATALOG",
+          "groups": [
+            {
+              "level": "L1",
+              "title": "第三方访问管理",
+              "status": "PLANNED",
+              "children": [
+                {
+                  "level": "L2",
+                  "title": "组织授权",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "范围审批",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "撤权",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "访问审计",
+                  "status": "PLANNED",
+                  "children": []
+                }
+              ]
+            }
+          ]
+        },
+        "domain.risk": {
+          "title": "风险控制",
+          "definition": "风险识别与处置",
+          "level": "L0",
+          "status": "CATALOG",
+          "groups": [
+            {
+              "level": "L1",
+              "title": "开放生态治理",
+              "status": "PLANNED",
+              "children": [
+                {
+                  "level": "L2",
+                  "title": "识别违规接入",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "限权",
+                  "status": "PLANNED",
+                  "children": []
+                },
+                {
+                  "level": "L2",
+                  "title": "申诉恢复和通知",
+                  "status": "PLANNED",
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

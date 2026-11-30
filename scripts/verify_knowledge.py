@@ -150,15 +150,33 @@ def walk_hard(hard, node, visiting):
         walk_hard(hard, target, visiting | {node})
 
 
-def load_seed(checks):
-    sources = read(DATA / "sources" / "registry.json")
-    vocab = read(DATA / "catalogs" / "index.json")
+def release_plans():
+    plans = read(DATA / "releases.json")
+    require([plan["sequence"] for plan in plans] == list(range(1, len(plans) + 1)), "Explore release sequence must be contiguous")
+    for before, after in zip(plans, plans[1:]):
+        for kind in ("batches", "packages"):
+            require(set(before[kind]) <= set(after[kind]), f"Release {after['sequence']} dropped {kind}")
+    return plans
+
+
+def load_seed(checks, plan=None):
+    plans = release_plans()
+    plan = plans[-1] if plan is None else plan
+    sources = read(DATA / plan["sources"])
+    vocab = read(DATA / plan["catalog"])
+    vocabularies = {v["version"]: v for v in (read(DATA / release["catalog"]) for release in plans
+                                                   if release["sequence"] <= plan["sequence"])}
+    for key, metadata in sources.items():
+        require(metadata["url"].startswith("https://") and metadata["access"] == "PUBLIC"
+                and metadata["reuse"] == "PARAPHRASE_LINK_ONLY", f"{key}: unsafe repository source policy")
     cards, edges = {}, {}
     domains = {domain for topic in vocab["topics"].values() for domain in topic["domains"]}
-    for file in sorted(DATA.glob("*/batch.json")):
+    for folder in plan["batches"]:
+        file = DATA / folder / "batch.json"
         batch = read(file)
         checks["knowledge-batch.schema.json"].validate(batch)
-        require(batch["taxonomyVersion"] == vocab["version"], f"{file}: taxonomy version")
+        require(batch["taxonomyVersion"] in vocabularies, f"{file}: taxonomy version")
+        batch_vocab = vocabularies[batch["taxonomyVersion"]]
         rendering = file.with_name("README.md").read_text(encoding="utf-8")
         local = {c["id"]: ref(c) for c in batch["cards"]}
         require(len(local) == len(batch["cards"]), f"{file}: ambiguous local identifiers")
@@ -166,13 +184,13 @@ def load_seed(checks):
             key = ref(card)
             require(key not in cards and card["state"] == "DRAFT", f"{file}: invalid seed identity or state {key}")
             require(f"**{key}**" in rendering and all(v in rendering for v in card["body"].values()), f"{key}: stale reading view")
-            topic = vocab["topics"][card["classification"]["topic"]]
+            topic = batch_vocab["topics"][card["classification"]["topic"]]
             allowed_domains = topic["domains"] if card["type"] == "CAPABILITY" else domains
             require(card["classification"]["domain"] in allowed_domains, f"{key}: invalid domain")
             classification = card["classification"]
             related = set(classification.get("relatedDomains", []))
             require(related <= domains and classification["domain"] not in related, f"{key}: invalid related domain")
-            for field, choices in vocab["classification"].items():
+            for field, choices in batch_vocab["classification"].items():
                 values = classification.get(field, [])
                 selected = [values] if isinstance(values, str) else values
                 require(set(selected) <= set(choices), f"{key}: unknown {field}")
@@ -221,6 +239,45 @@ def verify_catalogs(vocab, cards, edges):
     require(in_catalog == {id for id, c in cards.items() if c["type"] == "CAPABILITY"}, "Catalog missing seed capabilities")
 
 
+def verify_design(plan, cards):
+    catalog = read(DATA / plan["catalog"])
+    modules = {}
+    for topic_key, topic in catalog["topics"].items():
+        for group in topic.get("moduleGroups", []):
+            for module in group["modules"]:
+                key = module["key"]
+                require(key.startswith(f"module.{topic_key}.") and key not in modules, f"{key}: invalid module key")
+                require(module["domain"] in topic["domains"], f"{key}: missing L0 reference")
+                require(len(set(module["refs"])) == len(module["refs"]) and set(module["refs"]) <= cards.keys(),
+                        f"{key}: missing or duplicate knowledge reference")
+                modules[key] = module
+    if "design" not in plan:
+        return
+    menus = read(DATA / plan["design"]["menus"])
+    designs = read(DATA / plan["design"]["structured"])
+    schema = read(ROOT / "docs/technical-design/ux-structured.draft.schema.json")
+    for sample_id, sample in designs.items():
+        require(cards[sample_id]["type"] == "UX_PATTERN", f"{sample_id}: preview must refer to a UX card")
+        Draft202012Validator(schema).validate(sample)
+        field_keys = {f["key"] for f in sample["fields"]}
+        require(all(f["bindsTo"] in field_keys for f in sample["filters"])
+                and all(f["field"] in field_keys for f in sample.get("sort", [])), f"{sample_id}: invalid preview field")
+        require(set(sample["references"]) <= cards.keys(), f"{sample_id}: unknown design reference")
+    seen_menus = set()
+    for menu in menus:
+        key = ref(menu)
+        require(key not in seen_menus and menu["terminal"] in catalog["classification"]["terminal"], f"{key}: invalid menu")
+        seen_menus.add(key)
+        parent = modules[menu["module"]]
+        paths = set()
+        for entry in menu["entries"]:
+            path = tuple(entry["path"])
+            require(1 <= len(path) <= 3 and all(path) and path not in paths, f"{key}: invalid menu path")
+            paths.add(path)
+            target = entry["ref"]
+            require(target in parent["refs"] and cards[target]["type"] == "UX_PATTERN", f"{key}: menu page outside module")
+
+
 def verify_baseline_audit(edges):
     """Replay the four V1.1 qualification and audit conditions against the seeded assertion."""
     matrix = read(ROOT / "examples" / "验证矩阵.md")
@@ -244,7 +301,7 @@ def verify_baseline_audit(edges):
         require(result == case["expectedCheck"], f"V1.1 audit: {case['name']}")
 
 
-def package_content(key, packages, cards, edges, sources, visited=frozenset()):
+def package_content(key, packages, cards, edges, sources, visited=frozenset(), edge_scope=None):
     require(key not in visited and key in packages, "Missing or cyclic package reference")
     manifest = packages[key]
     require(manifest["use"] == "RESEARCH", "Local output only supports research assets")
@@ -252,12 +309,13 @@ def package_content(key, packages, cards, edges, sources, visited=frozenset()):
     require(len(members) == len(manifest["members"]), f"{key}: duplicate member")
     relations = {r: edges[r] for r in manifest["relations"]}
     for dep in manifest["dependsOn"]:
-        inner = package_content(dep, packages, cards, edges, sources, visited | {key})
+        inner = package_content(dep, packages, cards, edges, sources, visited | {key}, edge_scope)
         members.update(inner["cards"])
         relations.update(inner["relations"])
     for relation in relations.values():
         require(relation["source"] in members and relation["target"] in members, f"{key}: package is not closed")
-    for relation in edges.values():
+    scoped_relations = edge_scope.get(manifest["taxonomyVersion"], edges) if edge_scope else edges
+    for relation in scoped_relations.values():
         needs_target = relation["type"] == "VARIANT_OF" or (
             relation["type"] == "REQUIRES" and relation["strength"] == "HARD")
         if relation["source"] in members and needs_target:
@@ -339,10 +397,16 @@ def main():
     parser.add_argument("--package", help="Output one checked research package by exact ID and version")
     args = parser.parse_args()
     checks = validators()
-    sources, cards, edges = load_seed(checks)
-    verify_baseline_audit(edges)
+    releases = release_plans()
+    edge_scope = {}
+    for plan in releases:
+        sources, cards, edges = load_seed(checks, plan)
+        edge_scope[read(DATA / plan["catalog"])["version"]] = edges
+        verify_baseline_audit(edges)
+        verify_design(plan, cards)
     packages = {}
-    for path in sorted((DATA / "packages").glob("*.json")):
+    for name in releases[-1]["packages"]:
+        path = DATA / "packages" / name
         manifest = read(path)
         checks["knowledge-package.schema.json"].validate(manifest)
         require(ref(manifest) not in packages, "Duplicate package identity")
@@ -350,8 +414,10 @@ def main():
     require({p["kind"] for p in packages.values()} == {
         "DOMAIN", "MODULE", "TOPIC", "PRODUCT_DESIGN", "SOLUTION", "AI_DEVELOPMENT"
     }, "Missing package kind")
+    require({p.name for p in (DATA / "packages").glob("*.json")} == set(releases[-1]["packages"]), "Unregistered package")
+    require({p.parent.name for p in DATA.glob("*/batch.json")} == set(releases[-1]["batches"]), "Unregistered batch")
     for key in packages:
-        package_content(key, packages, cards, edges, sources)
+        package_content(key, packages, cards, edges, sources, edge_scope=edge_scope)
     normal = read(FIXTURES / "normal.json")
     checks["knowledge-batch.schema.json"].validate(normal)
     require(normal == read(FIXTURES / "normal.md"), "Markdown/JSON payload mismatch")
@@ -359,7 +425,7 @@ def main():
     for case in cases:
         check_import_case(case, checks["knowledge-card.schema.json"])
     if args.package:
-        print(json.dumps(package_content(args.package, packages, cards, edges, sources), ensure_ascii=False, indent=2))
+        print(json.dumps(package_content(args.package, packages, cards, edges, sources, edge_scope=edge_scope), ensure_ascii=False, indent=2))
     else:
         e1 = sum(claim["level"] == "E1" for card in cards.values() for claim in card["claims"])
         print(f"PASS: {len(cards)} cards, {len(edges)} assertions, {e1} E1 claims, {len(packages)} packages, {len(cases)} fixture scenarios; V1.1 audit conditions and Markdown/JSON equivalence")
