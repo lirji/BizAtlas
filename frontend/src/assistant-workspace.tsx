@@ -42,6 +42,7 @@ const reasons: Record<string, string> = {
   DISABLED: "服务端尚未配置模型。当前可以查询可读知识。",
   INVALID_CONFIGURATION: "服务端模型配置无效，请核对提供方、密钥和模型名称。",
   EXTERNAL_DISABLED: "当前部署的外部模型调用未获授权。",
+  EXTERNAL_CONTEXT_RESTRICTED: "本次命中的知识缺少可外发的来源依据。你可以在此继续查阅精确知识。",
   CONSENT_REQUIRED: "尚未确认向配置的外部模型发送本次问题与允许披露的摘要。",
   NO_EVIDENCE: "当前发行与专题没有命中的可用知识。可换更具体的关键词或调整专题。",
   MODEL_UNAVAILABLE: "当前模型连接失败，已保留本次知识检索结果。",
@@ -200,7 +201,7 @@ function AssistantForm({ catalog, model }: { catalog: Home; model: Model }) {
     </section>
     <section className="workspace-panel">
       <h2>对话历史</h2>
-      <Space wrap>
+      <Space wrap className="assistant-history-controls">
         <Select aria-label="业务会话" placeholder="选择会话" value={session || undefined} disabled={busy}
           options={(sessions.data || []).map(({ id, label, archived }) => ({ value: id, label: archived ? label + " · 已归档" : label }))}
           onChange={choose} />
@@ -211,7 +212,7 @@ function AssistantForm({ catalog, model }: { catalog: Home; model: Model }) {
       {sessions.error && <Alert type="error" title={sessions.error.message} />}
       {history.error && <Alert type="error" title={history.error.message} />}
       {archive.error && <Alert type="error" title={archive.error.message} />}
-      {turns.length > 0 && <ul className="workspace-list">
+      {turns.length > 0 && <ul className="workspace-list assistant-history-list">
         {turns.map((turn) => <li key={turn.id}><Button type="link" disabled={busy} aria-pressed={selected?.id === turn.id}
           onClick={() => setShown(turn.id)}>{turn.question}</Button></li>)}
       </ul>}
@@ -221,7 +222,7 @@ function AssistantForm({ catalog, model }: { catalog: Home; model: Model }) {
       <Form form={form} layout="vertical" initialValues={{ task: "LEARN" }} onFinish={(values) => void analyze(values)}>
         <div className="workspace-columns">
           <Form.Item label="分析任务" name="task" rules={[{ required: true }]}><Select options={tasks} /></Form.Item>
-          <Form.Item label="知识专题" name="topic"><Select mode="multiple" maxCount={4} placeholder="全部可读专题" allowClear
+          <Form.Item label="知识专题" name="topic"><Select mode="multiple" maxCount={4} placeholder="全部可读专题" allowClear showSearch optionFilterProp="label"
             options={catalog.topics.map((topic) => ({ value: topic.key, label: topic.title }))} /></Form.Item>
         </div>
         <Form.Item label="业务关键词" name="keywords" rules={[{ required: true, whitespace: true }]}>

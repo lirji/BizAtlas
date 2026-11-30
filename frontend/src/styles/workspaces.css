@@ -23,6 +23,18 @@
 .workspace-table th, .workspace-table td { padding: var(--space-8) var(--space-12); border-bottom: var(--border-width) solid var(--color-border); }
 .workspace-lines { white-space: pre-line; overflow-wrap: anywhere; }
 
+.assistant-history-controls,
+.assistant-history-controls .ant-space-item,
+.assistant-history-controls .ant-select { max-width: 100%; min-width: 0; }
+.assistant-history-list .ant-btn {
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+
 .authored-text { white-space: pre-wrap; overflow-wrap: anywhere; }
 .authored-text p { margin: 0; }
 .authored-text p + p { margin-top: var(--space-8); }

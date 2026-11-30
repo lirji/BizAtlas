@@ -52,7 +52,8 @@ class BusinessAssistant {
     record Export(long snapshot, List<Ref> refs) {}
     record Probe(boolean reachable, String reason) {}
     private record ContextItem(Reference reference, String body) {}
-    private record Selection(long manifest, long epoch, Context release, List<ContextItem> items, List<Module> modules) {}
+    private record Selection(long manifest, long epoch, Context release, List<ContextItem> items, List<Module> modules,
+                             boolean externallyUsable) {}
 
     private final AtlasRead atlas;
     private final AtlasMapper mapper;
@@ -99,16 +100,18 @@ class BusinessAssistant {
                 || input.task() == null) throw ApiError.invalid("请输入问题并选择一种业务任务，问题最多 1,600 字");
         var configuration = model.status();
         boolean allowExternal = Boolean.TRUE.equals(input.allowExternal());
+        boolean retrieveOnly = Boolean.TRUE.equals(input.retrieveOnly());
+        boolean requestExternal = !retrieveOnly && configuration.external() && allowExternal
+                && configuration.availability() == AssistantModel.Availability.CONFIGURED;
         var selection = atlas.open(login, request, view -> {
-            if (configuration.external() && configuration.availability() == AssistantModel.Availability.CONFIGURED
-                    && allowExternal && !view.space.admin()) throw ApiError.forbidden();
-            return select(view, configuration.external() && allowExternal);
+            if (requestExternal && !view.space.admin()) throw ApiError.forbidden();
+            return select(view, requestExternal);
         });
         var references = selection.items().stream().map(ContextItem::reference).toList();
         if (events != null) fresh(login, request, selection, () -> events.accept("context",
                 row("release", selection.release(), "knowledge", references)));
         if (references.isEmpty()) return fallback(selection, Result.NO_MATCH, "NO_EVIDENCE", references);
-        if (Boolean.TRUE.equals(input.retrieveOnly())) {
+        if (retrieveOnly) {
             return fallback(selection, Result.RETRIEVAL_ONLY, "USER_RETRIEVAL_ONLY", references);
         }
         if (configuration.availability() != AssistantModel.Availability.CONFIGURED) {
@@ -116,6 +119,9 @@ class BusinessAssistant {
         }
         if (configuration.external() && !allowExternal) {
             return fallback(selection, Result.RETRIEVAL_ONLY, "CONSENT_REQUIRED", references);
+        }
+        if (requestExternal && !selection.externallyUsable()) {
+            return fallback(selection, Result.RETRIEVAL_ONLY, "EXTERNAL_CONTEXT_RESTRICTED", references);
         }
 
         Answer result;
@@ -225,21 +231,25 @@ class BusinessAssistant {
                 cards.putIfAbsent(neighbor, card);
             }
         }
-        if (cards.isEmpty()) return new Selection(view.manifest, view.epoch, view.context, List.of(), List.of());
+        if (cards.isEmpty()) return new Selection(view.manifest, view.epoch, view.context, List.of(), List.of(), false);
         // 来源撤回会立即缩小助手上下文，外发仅保留公开证据支持的候选摘要。
         var evidence = mapper.exportEvidence(view.space.id(), cards.keySet(), Set.of()).stream()
                 .collect(Collectors.groupingBy(item -> number(item, "cardVid")));
+        var readable = cards.entrySet().stream().filter(entry -> evidence.getOrDefault(entry.getKey(), List.of()).stream()
+                .allMatch(source -> permitted(source.get("permitted")))).toList();
+        // 外发缺少合规证据时仍返回授权的本地引用，且不构造任何待外发正文。
+        boolean disclose = external && readable.stream().anyMatch(entry -> evidence.containsKey(entry.getKey()));
         var items = new ArrayList<ContextItem>();
-        for (var entry : cards.entrySet()) {
-            var sources = evidence.getOrDefault(entry.getKey(), List.of());
-            if (sources.stream().anyMatch(source -> !permitted(source.get("permitted"))) || external && sources.isEmpty()) continue;
+        for (var entry : readable) {
+            if (disclose && !evidence.containsKey(entry.getKey())) continue;
             var card = entry.getValue();
             var reference = new Reference("K" + (items.size() + 1), view.ref(card), string(card, "title"),
                     bounded(string(card, "summary"), 300), string(card, "type"), "UNASSESSED");
             String body = external ? "" : localContext(view, card);
             items.add(new ContextItem(reference, body));
         }
-        return new Selection(view.manifest, view.epoch, view.context, List.copyOf(items), external ? List.of() : matchingModules(view, items));
+        return new Selection(view.manifest, view.epoch, view.context, List.copyOf(items),
+                disclose ? List.of() : matchingModules(view, items), disclose);
     }
 
     /** 仅从已通过证据门禁的精确引用匹配当前目录中的系统和研究包。 */
