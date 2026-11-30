@@ -35,8 +35,8 @@ start() {
 }
 
 wait_http() {
-  local url=$1 label=$2
-  for _ in $(seq 1 35); do
+  local url=$1 label=$2 attempts=${3:-35}
+  for _ in $(seq 1 "$attempts"); do
     if curl --max-time 2 -fsS "$url" >/dev/null 2>&1; then return; fi
     sleep 1
   done
@@ -66,7 +66,8 @@ case "${1:-up}" in
       cp backend/target/bizatlas-0.1.0.jar .runtime/bizatlas.jar
       start .runtime/backend.pid .runtime/backend.log java -jar .runtime/bizatlas.jar
     fi
-    wait_http http://127.0.0.1:18701/actuator/health/readiness Java
+    # 冷库初始化需要按顺序安装历史发行，留出长于已初始化实例的启动窗口。
+    wait_http http://127.0.0.1:18701/actuator/health/readiness Java 150
     start .runtime/frontend.pid .runtime/frontend.log node frontend/node_modules/vite/bin/vite.js preview --config frontend/vite.config.ts frontend
     wait_http http://127.0.0.1:15173/api/v1/openapi.json Web
     printf 'BizAtlas http://127.0.0.1:15173\n登录参数使用 scripts/mvp-local credentials 查询。\n'

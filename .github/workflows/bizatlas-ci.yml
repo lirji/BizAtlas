@@ -44,6 +44,11 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Run MySQL integration tests and browser regression
         run: scripts/mvp-local test
+      - name: Show failed startup evidence
+        if: failure()
+        run: |
+          if [ -f .runtime/backend.log ]; then tail -80 .runtime/backend.log; fi
+          if [ -f .runtime/frontend.log ]; then tail -30 .runtime/frontend.log; fi
       - name: Stop local services
         if: always()
         run: scripts/mvp-local down
