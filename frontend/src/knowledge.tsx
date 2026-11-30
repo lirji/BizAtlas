@@ -20,6 +20,7 @@ import type {
 import { Breadcrumb, Feedback, Icon, Load, PageHeader, Status, TableScroll } from "./components/presentation";
 import { CardRows, TYPE } from "./explore";
 import { MenuReference } from "./menu-reference";
+import { AuthoredSections, RichText } from "./authored-content";
 import { ReadingGuide, readingTitle, TypeReading } from "./knowledge-reader";
 
 const RELATION: Record<string, string> = {
@@ -365,8 +366,11 @@ export function DetailPage() {
                 <section id="content" className="article-section">
                   <h2>{readingTitle(item.type)}</h2>
                   <TypeReading key={item.ref.id + "@" + item.ref.version} detail={detail} renderSection={(section) => (
-                    <KnowledgeSection key={section.key} section={section} release={detail.release.sequence} />
+                    <KnowledgeSection key={section.key} section={section} release={detail.release.sequence} authored={!!detail.authoredContent} />
                   )} />
+                  {detail.authoredContent && <AuthoredSections content={detail.authoredContent}
+                    imagePath={`/knowledge/${item.ref.id}/versions/${item.ref.version}/images`}
+                    imageQuery={`?release=${detail.release.sequence}&channel=${detail.release.channel}`} />}
                   {version && <details className="preview-section" open={detail.representation === "RAW" || undefined}>
                     <summary>开发者视图</summary>
                       <div className="segmented" aria-label="正文查看方式">
@@ -471,9 +475,11 @@ function translate(value: string) {
 function KnowledgeSection({
   section,
   release,
+  authored,
 }: {
   section: Section;
   release: number;
+  authored?: boolean;
 }) {
   return (
     <div className="knowledge-section">
@@ -497,7 +503,7 @@ function KnowledgeSection({
       </div>
       {section.format === "STRUCTURED" ? (
         <StructuredValue value={section.value} />
-      ) : (
+      ) : authored ? <RichText text={section.text || ""} /> : (
         <p>{section.text}</p>
       )}
     </div>

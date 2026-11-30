@@ -320,6 +320,8 @@ function Shell({ session }: { session: Session }) {
             <Route path="/design" element={<DesignIndex />} />
             <Route path="/plan" element={<PlanPrototype />} />
             <Route path="/assistant" element={<AssistantWorkspace />} />
+            <Route path="/manage/review/:reviewId" element={session.permissions.includes("WORKSPACE_ADMIN") ?
+              <DraftWorkspace /> : <Feedback message="当前账号没有知识管理权限" />} />
             <Route path="/manage/:id?" element={session.permissions.includes("WORKSPACE_ADMIN") ?
               <DraftWorkspace /> : <Feedback message="当前账号没有知识管理权限" />} />
             {DesignSystem && <Route path="/dev/design-system" element={<DesignSystem />} />}

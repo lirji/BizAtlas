@@ -307,6 +307,25 @@ export interface KnowledgeReading {
   gaps: string[];
   routes?: { title: string; description: string }[];
 }
+export interface AuthoredBlock {
+  kind: "TEXT" | "TABLE" | "FLOW" | "CASE" | "PROTOTYPE";
+  title: string;
+  columns: string[];
+  rows: string[][];
+}
+export interface AuthoredImage {
+  id: string;
+  caption: string;
+  alt: string;
+  reuse: "ORIGINAL" | "LICENSED";
+  sourceUrl?: string;
+  permissionNote: string;
+}
+export interface AuthoredContent {
+  blocks?: AuthoredBlock[];
+  images: AuthoredImage[];
+  base?: { id: string; version: number; release: number };
+}
 export interface Detail {
   summary: Summary;
   projectionVersion: number;
@@ -323,6 +342,7 @@ export interface Detail {
   designExample?: DesignExample;
   reading?: KnowledgeReading;
   flowView?: FlowPresentation;
+  authoredContent?: AuthoredContent;
 }
 export interface VersionEntry {
   ref: Ref;

@@ -23,11 +23,13 @@ class KnowledgeApi {
     private final AtlasRead read;
     private final ExploreRead explore;
     private final KnowledgeProjection projection;
+    private final ReviewMapper reviews;
 
-    KnowledgeApi(AtlasRead read, ExploreRead explore, KnowledgeProjection projection) {
+    KnowledgeApi(AtlasRead read, ExploreRead explore, KnowledgeProjection projection, ReviewMapper reviews) {
         this.read = read;
         this.explore = explore;
         this.projection = projection;
+        this.reviews = reviews;
     }
 
     @GetMapping("/home")
@@ -92,6 +94,19 @@ class KnowledgeApi {
             } catch (IOException failure) {
                 throw new UncheckedIOException(failure);
             }
+        });
+    }
+
+    /** 网页插图按精确知识、发行和用途授权，历史撤回时一并停止披露。 */
+    @GetMapping(value = "/knowledge/{id}/versions/{version}/images/{asset}", produces = MediaType.IMAGE_PNG_VALUE)
+    ResponseEntity<byte[]> authoredImage(Authentication user, HttpServletRequest request, @PathVariable String id,
+                                        @PathVariable String version, @PathVariable String asset) {
+        return read.open(user.getName(), request, view -> {
+            var card = view.card(cardId(id), version(version));
+            var image = reviews.asset(view.space.id(), number(card, "vid"), DraftEditor.uuid(asset));
+            if (image == null) throw ApiError.missing();
+            return ResponseEntity.ok().cacheControl(CacheControl.noStore()).contentType(MediaType.IMAGE_PNG)
+                    .body(image.bytes());
         });
     }
 

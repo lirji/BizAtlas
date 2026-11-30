@@ -6,7 +6,7 @@
 | --- | --- |
 | 整体路线及阶段状态 | [阶段与交付](docs/11-项目演进路线.md#阶段与交付) |
 | 最近交付 | [步骤 07/08 · MVP 0.1](docs/mvp-0.1/README.md) |
-| 当前并行推进 | [MVP 0.2 与业务助手首批切片](docs/technical-design/07-部署测试与实施.md#mvp-02-与业务助手首批切片) · [全领域业务知识](KNOWLEDGE_PROGRESS.md) |
+| 当前并行推进 | [MVP 0.2 与 AI 闭环深化](docs/technical-design/07-部署测试与实施.md#mvp-02-与-ai-闭环深化) · [全领域业务知识](KNOWLEDGE_PROGRESS.md) |
 | 最新内容与下一批 | [CRM 客户管理](KNOWLEDGE_PROGRESS.md#探索发行-24-的-crm-客户管理) · [优惠券投放与预算](KNOWLEDGE_PROGRESS.md#探索发行-23-的-优惠券投放与预算) · [跨系统链路](KNOWLEDGE_PROGRESS.md#跨系统链路) |
 | 产品体验 | [全站探索、设计中心与真实使用验收](docs/product-design/全站体验验收.md) |
 | 产品设计与复用 | [系统研究包导出](docs/technical-design/07-部署测试与实施.md#系统研究包试点) · [MVP 0.3 知识复用设计](docs/technical-design/07-部署测试与实施.md#mvp-实施交接) |

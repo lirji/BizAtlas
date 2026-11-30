@@ -36,9 +36,9 @@ async function csrf() {
   return api<{ token: string; headerName: string }>("/session/csrf");
 }
 
-export async function mutateApi<T>(path: string, method: "POST" | "PUT", data: object | FormData): Promise<T> {
+export async function mutateApi<T>(path: string, method: "POST" | "PUT", data: object | FormData, additionalHeaders?: Record<string, string>): Promise<T> {
   const token = await csrf();
-  const headers: Record<string, string> = { [token.headerName]: token.token };
+  const headers: Record<string, string> = { ...additionalHeaders, [token.headerName]: token.token };
   if (!(data instanceof FormData)) headers["Content-Type"] = "application/json";
   return api<T>(path, { method, headers, body: data instanceof FormData ? data : JSON.stringify(data) });
 }
@@ -90,3 +90,37 @@ export const refLink = (ref: Pick<Ref, "id" | "version">, release?: number) =>
   (release ? "?release=" + release : "");
 export const currentLink = (id: string) =>
   "/knowledge/" + encodeURIComponent(id);
+
+export async function streamApi(path: string, body: object, signal: AbortSignal,
+                                onEvent: (event: string, data: unknown) => void) {
+  const token = await csrf();
+  const response = await request(path, {
+    method: "POST", signal,
+    headers: { "Content-Type": "application/json", Accept: "text/event-stream", [token.headerName]: token.token },
+    body: JSON.stringify(body),
+  });
+  if (!response.body || !response.headers.get("content-type")?.includes("text/event-stream")) {
+    throw new ApiProblem(502, "STREAM_FAILED", "生成连接未返回有效事件，请重试");
+  }
+  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+  let pending = "";
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      pending += value;
+      let delimiter: number;
+      while ((delimiter = pending.indexOf("\n\n")) >= 0) {
+        const frame = pending.slice(0, delimiter);
+        pending = pending.slice(delimiter + 2);
+        const lines = frame.split("\n");
+        const event = lines.find((line) => line.startsWith("event:"))?.slice(6).trim();
+        const data = lines.filter((line) => line.startsWith("data:")).map((line) => line.slice(5).trimStart()).join("\n");
+        if (event && data) onEvent(event, JSON.parse(data));
+      }
+    }
+  } finally {
+    await reader.cancel().catch(() => {});
+    reader.releaseLock();
+  }
+}

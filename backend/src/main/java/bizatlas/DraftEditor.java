@@ -40,7 +40,9 @@ class DraftEditor {
 
     record Base(String id, long version, long release) {}
     record Content(String title, String summary, String scope, String type, String topic, String domain,
-                   Map<String, String> fields) {}
+                   Map<String, String> fields, List<Block> blocks) {}
+    enum BlockKind { TEXT, TABLE, FLOW, CASE, PROTOTYPE }
+    record Block(BlockKind kind, String title, List<String> columns, List<List<String>> rows) {}
     record Save(long revision, Base base, Content content) {}
     record Draft(String id, long revision, Base base, Content content, List<ImageRow> images) {}
     record Listing(String workspace, List<Draft> items) {}
@@ -143,7 +145,7 @@ class DraftEditor {
         });
     }
 
-    private Draft get(Target target) {
+    Draft get(Target target) {
         DraftRow row = store.draft(target);
         if (row == null) throw ApiError.missing();
         return project(row, store.images(target));
@@ -157,23 +159,36 @@ class DraftEditor {
         return row.baseId() == null ? null : new Base(row.baseId(), row.baseVersion(), row.baseRelease());
     }
 
-    private Target target(String login, String workspace, String id) {
+    Target target(String login, String workspace, String id) {
         return new Target(admin(login, workspace).id(), accountId(login), uuid(id));
     }
 
-    private PolicyFence.Access admin(String login, String workspace) {
+    PolicyFence.Access admin(String login, String workspace) {
         var access = policy.require(login, workspace);
         if (!access.admin()) throw ApiError.forbidden();
         return access;
     }
 
-    private long accountId(String login) {
+    long accountId(String login) {
         var account = atlas.account(login);
         if (account == null) throw ApiError.forbidden();
         return number(account, "id");
     }
 
-    private Content checked(Content raw) {
+    static List<String> expectedFields(String type) {
+        if (type == null || !BODY_FIELDS.containsKey(type)) throw ApiError.invalid("请选择有效的知识类型");
+        return BODY_FIELDS.get(type).stream().sorted().toList();
+    }
+
+    /** 工作稿允许不完整，送审时必须补齐类型、摘要和适用范围。 */
+    static void requireComplete(Content content) {
+        if (content.summary().isBlank() || content.scope().isBlank()
+                || !content.fields().keySet().containsAll(BODY_FIELDS.get(content.type()))) {
+            throw ApiError.invalid("请补齐摘要、适用范围和该知识类型的全部正文字段");
+        }
+    }
+
+    Content checked(Content raw) {
         if (raw == null || raw.type() == null || !BODY_FIELDS.containsKey(raw.type())) {
             throw ApiError.invalid("请选择有效的知识类型");
         }
@@ -186,10 +201,35 @@ class DraftEditor {
             fields.put(key, checked);
         });
         return new Content(text(raw.title(), 240), optional(raw.summary(), 2000), optional(raw.scope(), 2000),
-                raw.type(), text(raw.topic(), 191), text(raw.domain(), 191), fields);
+                raw.type(), text(raw.topic(), 191), text(raw.domain(), 191), fields, checkedBlocks(raw.blocks()));
     }
 
-    private String uuid(String value) {
+    /** 限定块及单元格规模，由使用端按种类渲染为纯文本、表格或步骤。 */
+    private List<Block> checkedBlocks(List<Block> blocks) {
+        if (blocks == null) return List.of();
+        if (blocks.size() > 12) throw ApiError.invalid("每张知识最多包含 12 个扩展内容区块");
+        var result = new ArrayList<Block>();
+        for (var block : blocks) {
+            if (block == null || block.kind() == null || block.columns() == null || block.rows() == null) {
+                throw ApiError.invalid("扩展区块缺少类型、列或内容");
+            }
+            int width = block.columns().size();
+            if (width < 1 || width > 6 || block.rows().isEmpty() || block.rows().size() > 20
+                    || (block.kind() != BlockKind.TABLE && width != 1)) {
+                throw ApiError.invalid("请选择允许的列数，并填写 1 至 20 行区块内容");
+            }
+            var columns = block.columns().stream().map(column -> text(column, 80)).toList();
+            var rows = new ArrayList<List<String>>();
+            for (var row : block.rows()) {
+                if (row == null || row.size() != width) throw ApiError.invalid("所有区块行必须与列数一致");
+                rows.add(row.stream().map(cell -> text(cell, width == 1 ? 2000 : 500)).toList());
+            }
+            result.add(new Block(block.kind(), text(block.title(), 120), columns, rows));
+        }
+        return result;
+    }
+
+    static String uuid(String value) {
         if (value == null || !value.matches("[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}")) {
             throw ApiError.invalid("草稿或插图标识无效");
         }

@@ -313,12 +313,16 @@ class ExploreRead {
     }
 
     List<Map<String, Object>> terms(View view) {
+        return terms(view, view.query);
+    }
+
+    private List<Map<String, Object>> terms(View view, String query) {
         var terms = view.terms().stream().filter(t -> "term".equals(t.get("dimension")))
                 .filter(t -> {
                     String domain = view.request.getParameter("domain");
                     return domain == null || domain.equals(t.get("domain"));
                 }).map(t -> term(view, t)).toList();
-        return view.query.isEmpty() ? terms : terms.stream().filter(t -> termMatches(t, view.query)).toList();
+        return query.isEmpty() ? terms : terms.stream().filter(t -> termMatches(t, query)).toList();
     }
 
     Map<String, Object> term(View view, String code) {
@@ -341,7 +345,9 @@ class ExploreRead {
     Map<String, Object> search(View view) {
         String q = view.query;
         var terms = q.isEmpty() ? List.<Map<String, Object>>of() : terms(view);
-        var candidates = ranked(view, null, terms);
+        String topic = view.request.getParameter("topic");
+        if (topic != null && !view.catalog().path("topics").has(topic)) throw ApiError.invalid("请选择此发行收录的专题");
+        var candidates = ranked(view, topic, q, terms, false);
         var page = view.page(candidates.stream().map(view::summary).toList());
         var facets = new ArrayList<>();
         for (var dim : DIMENSIONS) {
@@ -362,22 +368,26 @@ class ExploreRead {
                         ("cps".equals(q) ? "CPS 与佣金结算尚待建设，可浏览商业化运营专题。" : "当前可读发行尚无符合该查询的知识。") : null);
     }
 
-    /** 按已授权发行、现有关键词权重和可选专题为助手筛选上下文。 */
-    List<Map<String, Object>> ranked(View view, String topic) {
-        return ranked(view, topic, view.query.isEmpty() ? List.of() : terms(view));
+    /** 复用词表和精确引用，对助手的并列业务关键词分别打分。 */
+    List<Map<String, Object>> ranked(View view, String topic, String query) {
+        var terms = terms(view, query);
+        return ranked(view, topic, query, terms, true);
     }
 
     @SuppressWarnings("unchecked")
-    private List<Map<String, Object>> ranked(View view, String topic, List<Map<String, Object>> terms) {
-        String q = view.query;
+    private List<Map<String, Object>> ranked(View view, String topic, String q, List<Map<String, Object>> terms, boolean matchStableTerm) {
         var boosted = new HashSet<String>();
         for (var term : terms) ((List<Ref>) term.get("related")).forEach(ref -> boosted.add(ref.id()));
+        // 库内登记的简写也可能作为稳定 ID 的最后一段，补齐没有直链到对象卡的历史词条。
+        boolean stableAlias = matchStableTerm && !terms.isEmpty() && q.matches("[a-z][a-z0-9-]{1,20}");
         var scores = new HashMap<String, Double>();
         return view.cards().stream().filter(view::matchesFilters)
                 .filter(card -> topic == null || view.facets(card).getOrDefault("topic", List.of()).contains(topic))
                 .filter(card -> {
-            var score = rank(view, q, card, boosted);
-            scores.put(string(card, "id"), score);
+            String id = string(card, "id");
+            double score = rank(view, q, card, boosted);
+            if (stableAlias && id.endsWith("." + q)) score += 40;
+            scores.put(id, score);
             return q.isEmpty() || score >= 1;
         }).sorted(Comparator.<Map<String, Object>>comparingDouble(c -> scores.get(string(c, "id"))).reversed()
                 .thenComparing(c -> string(c, "id"))).toList();
@@ -437,7 +447,7 @@ class ExploreRead {
         if (title.contains(q)) score += 20;
         if (text.contains(q)) score += 9;
         else if (matchesReleaseContent(view, card, q)) score += 6;
-        score += Math.min(3, ((Number) card.get("score")).doubleValue()) * 0.35;
+        if (q.equals(view.query)) score += Math.min(3, ((Number) card.get("score")).doubleValue()) * 0.35;
         if ((q.contains("抽奖") && (q.contains("超时") || q.contains("发放") || q.contains("补偿") || q.contains("权益")))
                 || q.contains("权益发放")) {
             if (id.equals("scn.draw.retry") && q.contains("超时")) score += 42;

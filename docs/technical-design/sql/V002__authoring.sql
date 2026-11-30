@@ -1,4 +1,4 @@
--- 技术设计草案，实施时以 Flyway 审核提交。时间会话固定 UTC。
+-- 内容任务和导入批次，时间会话固定 UTC。
 
 CREATE TABLE content_task (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '任务主键',
@@ -29,6 +29,9 @@ CREATE TABLE import_batch (
   execution_plan JSON NULL COMMENT '提交时冻结的完整计划，含选集、精确映射、审批决定、Schema词表、依赖及顺序',
   selection_sha BINARY(32) NULL COMMENT '提交后冻结的选择集合摘要',
   commit_key VARCHAR(128) COLLATE utf8mb4_bin NULL COMMENT '首次接受提交的命令凭据',
+  input_payload JSON NOT NULL COMMENT '冻结的逻辑交换对象，重试和逐项映射的原始输入',
+  artifact_text MEDIUMTEXT NOT NULL COMMENT '接收的 UTF-8 原文，供导入责任人审计',
+  preview_key VARCHAR(128) COLLATE utf8mb4_bin NOT NULL COMMENT '上传时的幂等命令键',
   artifact_key VARCHAR(191) COLLATE utf8mb4_bin NOT NULL COMMENT '上传原件不可变存储键',
   status VARCHAR(20) NOT NULL DEFAULT 'VALIDATING' COMMENT '阶段状态',
   lease_until DATETIME(6) NULL COMMENT '执行租约到期时间',
@@ -37,6 +40,7 @@ CREATE TABLE import_batch (
   created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) COMMENT '创建时间',
   PRIMARY KEY (id),
   UNIQUE KEY uq_import_batch (workspace_id,actor_id,batch_key,revision_no),
+  UNIQUE KEY uq_import_preview_key (workspace_id,actor_id,preview_key),
   KEY ix_import_recovery (status,lease_until,id),
   FOREIGN KEY (workspace_id) REFERENCES workspace (id),
   FOREIGN KEY (actor_id) REFERENCES account (id),

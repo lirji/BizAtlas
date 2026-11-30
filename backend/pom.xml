@@ -18,7 +18,7 @@
   <resources>
     <resource><directory>src/main/resources</directory></resource>
     <resource><directory>${project.basedir}/../schemas</directory><targetPath>exchange</targetPath></resource>
-    <resource><directory>${project.basedir}/../docs/technical-design/sql</directory><targetPath>db/migration</targetPath><includes><include>V001*.sql</include></includes></resource>
+    <resource><directory>${project.basedir}/../docs/technical-design/sql</directory><targetPath>db/migration</targetPath><includes><include>V001*.sql</include><include>V002__authoring.sql</include></includes></resource>
     <resource><directory>${project.basedir}/../docs/technical-design</directory><targetPath>contract</targetPath><includes><include>openapi.draft.json</include><include>verification/订单列表结构化示例.json</include></includes></resource>
     <resource><directory>${project.basedir}/../knowledge-data</directory><targetPath>seed</targetPath><includes><include>**/*.json</include><include>illustrations/*.png</include></includes></resource>
   </resources>

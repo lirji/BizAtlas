@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="bizatlas.ImportMapper">
+  <sql id="batch">
+    SELECT id,batch_key batchId,revision_no revision,status,CAST(input_payload AS CHAR) payload,CAST(execution_plan AS CHAR) plan,
+      LOWER(HEX(input_sha)) inputHex,LOWER(HEX(preview_sha)) previewHex,LOWER(HEX(selection_sha)) selectionHex,commit_key commitKey
+    FROM import_batch
+  </sql>
+  <sql id="fields">
+    e.id,e.position,e.item_key itemKey,e.state,LOWER(HEX(e.content_sha)) digestHex,e.error_code code,e.pointer_text pointer,e.result_ref draftId
+  </sql>
+  <select id="batch" resultType="bizatlas.ImportMapper$Batch">
+    <include refid="batch"/> WHERE workspace_id=#{space} AND actor_id=#{actor} AND batch_key=#{batch} AND revision_no=#{revision}
+  </select>
+  <select id="byCommand" resultType="bizatlas.ImportMapper$Batch">
+    <include refid="batch"/> WHERE workspace_id=#{scope.space} AND actor_id=#{scope.actor} AND preview_key=#{command}
+  </select>
+  <select id="items" resultType="bizatlas.ImportMapper$Entry">
+    SELECT <include refid="fields"/> FROM import_entry e WHERE e.batch_id=#{batch} ORDER BY e.position
+  </select>
+  <select id="prior" resultType="bizatlas.ImportMapper$Entry">
+    SELECT <include refid="fields"/> FROM import_entry e JOIN import_batch b ON b.id=e.batch_id
+    WHERE b.workspace_id=#{scope.space} AND b.actor_id=#{scope.actor} AND e.item_key=#{item} AND e.state='IMPORTED'
+    ORDER BY e.id LIMIT 1
+  </select>
+  <insert id="create" useGeneratedKeys="true" keyProperty="id">
+    INSERT INTO import_batch(workspace_id,actor_id,batch_key,revision_no,input_sha,preview_sha,preview_key,artifact_key,input_payload,artifact_text,status)
+    VALUES(#{space},#{actor},#{batch},#{revision},#{input},#{preview},#{command},#{artifact},#{payload},#{raw},'PREVIEW_READY')
+  </insert>
+  <insert id="add">
+    INSERT INTO import_entry(batch_id,item_key,position,state,content_sha,error_code,pointer_text,result_ref)
+    VALUES(#{batch},#{key},#{position},#{state},#{digest},#{code},#{pointer},#{draft})
+  </insert>
+  <update id="begin">
+    UPDATE import_batch SET status='RUNNING',commit_key=#{command},selection_sha=#{selection},execution_plan=#{plan}
+    WHERE id=#{id} AND status='PREVIEW_READY'
+  </update>
+  <update id="save">
+    UPDATE import_entry SET state=#{state},error_code=#{code},result_ref=#{draft} WHERE id=#{id} AND state='READY'
+  </update>
+  <update id="finish">
+    UPDATE import_batch SET status=#{status} WHERE id=#{id} AND status='RUNNING'
+  </update>
+</mapper>

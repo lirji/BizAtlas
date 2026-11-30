@@ -58,7 +58,8 @@ class SystemPack {
         if (!view.space.admin() || !SPACE.equals(view.space.key()) || !"RESEARCH".equals(view.request.getParameter("purpose"))) {
             throw ApiError.forbidden();
         }
-        if (view.context == null || !"PINNED".equals(view.context.selection()) || !mapper.researchRelease(view.manifest, view.space.id())) {
+        Long seedRelease = mapper.researchBase(view.manifest, view.space.id());
+        if (view.context == null || !"PINNED".equals(view.context.selection()) || seedRelease == null) {
             throw ApiError.missing();
         }
         if (request.format() == null || request.sections() == null || request.sections().isEmpty()
@@ -70,7 +71,7 @@ class SystemPack {
         var issues = EnumSet.noneOf(Issue.class);
         var packKey = t(module, "researchPack");
         var membership = new Membership(new LinkedHashSet<>(strings(module.path("refs"))), new LinkedHashSet<>(), new ArrayList<>());
-        if (packKey != null) expand(view, packKey, membership, issues, new HashSet<>(), new HashSet<>());
+        if (packKey != null) expand(view, seedRelease, packKey, membership, issues, new HashSet<>(), new HashSet<>());
         var selected = new LinkedHashMap<Long, Map<String, Object>>();
         var additions = new HashSet<Long>();
         for (String ref : membership.cards()) {
@@ -173,10 +174,10 @@ class SystemPack {
         throw ApiError.missing();
     }
 
-    private void expand(AtlasRead.View view, String key, Membership membership, Set<Issue> issues,
+    private void expand(AtlasRead.View view, long seedRelease, String key, Membership membership, Set<Issue> issues,
                         Set<String> visited, Set<String> active) {
         if (active.contains(key) || active.size() >= DEPENDENCY_HOPS || visited.size() >= REGISTERED_PACK_LIMIT
-                || !frozenPacks.getOrDefault(view.context.sequence(), Set.of()).contains(key)) {
+                || !frozenPacks.getOrDefault(seedRelease, Set.of()).contains(key)) {
             issues.add(Issue.REQUIRED_UNAVAILABLE);
             return;
         }
@@ -195,7 +196,7 @@ class SystemPack {
         }
         membership.warnings().addAll(strings(pack.path("gaps")));
         active.add(key);
-        for (var dependency : pack.path("dependsOn")) expand(view, dependency.asText(), membership, issues, visited, active);
+        for (var dependency : pack.path("dependsOn")) expand(view, seedRelease, dependency.asText(), membership, issues, visited, active);
         active.remove(key);
     }
 

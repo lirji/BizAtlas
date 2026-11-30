@@ -2,7 +2,7 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="bizatlas.AtlasMapper">
   <select id="account" resultType="map">
-    SELECT id, status, password_hash AS passwordHash FROM account WHERE login_key=#{login}
+    SELECT id, status, person_key AS personKey, password_hash AS passwordHash FROM account WHERE login_key=#{login}
   </select>
   <select id="workspaces" resultType="map">
     SELECT w.id,w.workspace_key AS `key`,w.name AS label,
@@ -117,11 +117,15 @@
     SELECT CAST(c.payload AS CHAR) FROM release_collection rc JOIN collection_version c ON c.id=rc.collection_id
     WHERE rc.manifest_id=#{manifest} AND c.workspace_id=#{space} AND c.kind='CATALOG' AND c.state&lt;&gt;'WITHDRAWN'
   </select>
-  <select id="researchRelease" resultType="boolean">
-    SELECT EXISTS(SELECT 1 FROM release_manifest m JOIN collection_version c
-      ON c.workspace_id=m.workspace_id AND c.collection_key='seed.receipt' AND c.version_no=m.sequence_no
-      WHERE m.id=#{manifest} AND m.workspace_id=#{space} AND m.channel='EXPLORE'
-        AND c.state&lt;&gt;'WITHDRAWN' AND JSON_EXTRACT(c.payload,'$.manifest')=m.id)
+  <select id="researchBase" resultType="long">
+    SELECT origin.sequence_no FROM release_manifest m JOIN collection_version c
+      ON c.workspace_id=m.workspace_id AND c.collection_key='seed.receipt' AND c.taxonomy_id=m.taxonomy_id
+      JOIN release_manifest origin ON origin.workspace_id=c.workspace_id AND origin.channel='EXPLORE'
+        AND origin.sequence_no=c.version_no AND origin.id=JSON_EXTRACT(c.payload,'$.manifest')
+      WHERE m.id=#{manifest} AND m.workspace_id=#{space} AND m.channel='EXPLORE' AND c.state&lt;&gt;'WITHDRAWN'
+        AND (m.id=origin.id OR (m.sequence_no >= 1000000000 AND EXISTS
+          (SELECT 1 FROM release_collection rc JOIN collection_version cat ON cat.id=rc.collection_id
+           WHERE rc.manifest_id=m.id AND cat.collection_key='catalog.atlas' AND cat.version_no=origin.sequence_no)))
   </select>
   <select id="researchPack" resultType="string">
     SELECT CAST(payload AS CHAR) FROM collection_version

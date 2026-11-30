@@ -171,7 +171,7 @@ def optional(record, key, value):
         record[key] = value
 
 
-def reconstruct(probe):
+def reconstruct(probe, *, seed_only=False):
     claim_evidence, edge_evidence = {}, {}
     for claim, edge, key, locator, stance in probe.rows(
         "SELECT JSON_ARRAY(e.claim_id,e.relation_id,s.source_key,e.locator,e.stance) FROM evidence_link e "
@@ -187,10 +187,11 @@ def reconstruct(probe):
         optional(claim, "evidence", claim_evidence.get(id))
         claims.setdefault(version, []).append(claim)
     cards = {}
+    scope = " WHERE k.stable_id NOT LIKE 'editor.%'" if seed_only else ""
     for row in probe.rows(
         "SELECT JSON_ARRAY(v.id,k.stable_id,v.version_no,k.type_code,v.title,v.summary,v.scope_text,v.owner_label,"
         "v.declared_state,v.body,v.wire_classification,v.applicability,v.generation) "
-        "FROM knowledge_version v JOIN knowledge_item k ON k.id=v.item_id"
+        "FROM knowledge_version v JOIN knowledge_item k ON k.id=v.item_id" + scope
     ):
         columns = ("id", "version", "type", "title", "summary", "scope", "owner", "state", "body", "classification",
                    "applicability", "generation")

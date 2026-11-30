@@ -1,0 +1,15 @@
+[
+  {"id":"concept","category":"基础概念与别名","task":"LEARN","keywords":"SKU","topics":["ecommerce"],"question":"SKU、商品和可售仓库存如何区分？用卖鞋例子说明。","expect":["model.product.sku@1"],"checks":["明确商品与销售变体的区别","仓库和库存口径列为适用条件"]},
+  {"id":"scenario","category":"业务场景","task":"LEARN","keywords":"多人举报同一帖子","topics":["community"],"question":"三个人举报同一帖但其中一条涉及新规则，审核员怎么合并？","expect":["scn.community.repeated-flags@1"],"checks":["按内容版本归并","独立理由保留"]},
+  {"id":"operations","category":"运营实践","task":"OPERATE","keywords":"券预算回执","topics":["marketing"],"question":"付款结果未知和部分退款怎么核对券预算？运营先查什么？","expect":["model.coupon.funding-receipt@1"],"checks":["待确认先回查","区分申请与实际退款","基于原回执分摊"],"model":true},
+  {"id":"menu","category":"功能菜单","task":"DESIGN","keywords":"订单列表","topics":["b-end"],"question":"运营和一线客服查订单时，需要哪些列表筛选和详情入口？","expect":["ux.order.list@1"],"checks":["角色和入口","未获授权的字段范围"]},
+  {"id":"page","category":"页面设计","task":"DESIGN","keywords":"社区内容审核工作台","topics":["community"],"question":"举报审核台要有哪些状态、页面区域和操作反馈？","expect":["ux.community.review-queue@1"],"checks":["举报版本","决策与执行回执并列","最小授权范围"],"model":true},
+  {"id":"rule","category":"业务规则","task":"DIAGNOSE","keywords":"举报结论与帖子状态","topics":["community"],"question":"一条申诉推翻审核决定，还有另一项隐藏限制，帖子是否马上恢复？","expect":["rule.community.decision-and-effect@1"],"checks":["核对独立限制","案件决定与实际恢复各自回执"],"model":true},
+  {"id":"planning","category":"系统规划","task":"PLAN","keywords":"券预算回执、结算各步骤转化率","topics":["marketing","analytics"],"question":"规划优惠券运营和结算漏斗的协作。哪些回执能用于核对，支付点击能算成功吗？","expect":["model.coupon.funding-receipt@1","metric.analytics.checkout-step-conversion@1"],"checks":["两个专题的权威事实","先固定分母和时间窗","清楚说明跨系统关联缺口"],"model":true},
+  {"id":"integration","category":"跨系统协作","task":"PLAN","keywords":"电商逆向全链路","topics":["ecommerce"],"question":"建取消、退货、退款和对账流程时，如何区分订单、库存、付款和售后的权威状态？","expect":["flow.commerce.reverse-after-sale@1"],"checks":["跨系统返回与最终状态分开","列出补偿条件"]},
+  {"id":"recovery","category":"异常补偿","task":"DIAGNOSE","keywords":"抽奖超时与同次查询","topics":["marketing"],"question":"用户点击抽奖后请求超时，怎样以同一次请求核对中奖结果和奖品发放？","expect":["scn.draw.retry@2"],"checks":["不重抽","凭原业务号回查","区分抽奖和发放"],"model":true},
+  {"id":"commercial","category":"商业化分析","task":"OPERATE","keywords":"CPS","topics":["commercialization"],"question":"如何估算 CPS 销售分佣，退款和无效转化怎样影响结算？","expect":["cap.commercialization.cps@1"],"checks":["与实际销售结果关联","退款口径待核对合同"]},
+  {"id":"metrics","category":"数据指标","task":"OPERATE","keywords":"结算各步骤转化率","topics":["analytics"],"question":"240 人进入结算，150 人提交，96 人完成支付，计算逐步和总体比率并解释窗口。","expect":["metric.analytics.checkout-step-conversion@1"],"checks":["150÷240=62.5%","96÷150=64%","96÷240=40%","以完整观察窗为准"],"model":true},
+  {"id":"engineering","category":"研发辅助","task":"DEVELOP","keywords":"漏斗去重、迟到和无授权验收","topics":["analytics"],"question":"为事件漏斗写验收用例。重复上报、迟到数据和无权限事件各怎么验证？","expect":["check.analytics.funnel-evidence@1"],"checks":["含正反用例","明确去重、时钟和权限"]},
+  {"id":"gap","category":"知识缺口","task":"DIAGNOSE","keywords":"qx7az109nq4","topics":["community"],"question":"这里没有可用资料时，应如何明确当前缺口？","expect":[],"checks":["输出无命中","没有编造知识引用"],"model":true}
+]

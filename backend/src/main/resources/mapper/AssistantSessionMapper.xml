@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="bizatlas.AssistantSessionMapper">
+  <select id="sessions" resultType="bizatlas.AssistantSessionMapper$Session">
+    SELECT id,label,archived_at IS NOT NULL archived FROM assistant_session
+    WHERE workspace_id=#{space} AND account_id=#{account}
+    ORDER BY archived_at IS NULL DESC,updated_at DESC,id LIMIT 60
+  </select>
+  <select id="session" resultType="bizatlas.AssistantSessionMapper$Session">
+    SELECT id,label,archived_at IS NOT NULL archived FROM assistant_session
+    WHERE workspace_id=#{space} AND account_id=#{account} AND id=#{id}
+  </select>
+  <select id="turns" resultType="bizatlas.AssistantSessionMapper$SavedTurn">
+    SELECT t.id,t.question,CAST(t.answer AS CHAR) answer,t.elapsed_ms elapsedMillis
+    FROM assistant_session s JOIN assistant_turn t ON t.session_id=s.id
+    WHERE s.workspace_id=#{space} AND s.account_id=#{account} AND s.id=#{id}
+    ORDER BY t.created_at DESC,t.id DESC LIMIT 30
+  </select>
+  <select id="earlier" resultType="string">
+    SELECT t.question FROM assistant_session s JOIN assistant_turn t ON t.session_id=s.id
+    WHERE s.workspace_id=#{space} AND s.account_id=#{account} AND s.id=#{id} AND s.archived_at IS NULL
+    ORDER BY t.created_at DESC,t.id DESC LIMIT 3
+  </select>
+  <insert id="create">
+    INSERT INTO assistant_session(id,workspace_id,account_id,label)
+    VALUES(#{owner.id},#{owner.space},#{owner.account},#{label})
+  </insert>
+  <update id="archive">
+    UPDATE assistant_session SET archived_at=UTC_TIMESTAMP(6) WHERE workspace_id=#{space} AND account_id=#{account} AND id=#{id}
+      AND archived_at IS NULL
+  </update>
+  <update id="touch">
+    UPDATE assistant_session SET updated_at=UTC_TIMESTAMP(6) WHERE workspace_id=#{space} AND account_id=#{account} AND id=#{id}
+      AND archived_at IS NULL
+  </update>
+  <insert id="save">
+    INSERT IGNORE INTO assistant_turn(session_id,id,question,answer,elapsed_ms)
+    SELECT id,#{turn.id},#{turn.question},#{turn.answer},#{turn.elapsedMillis} FROM assistant_session
+    WHERE workspace_id=#{owner.space} AND account_id=#{owner.account} AND id=#{owner.id} AND archived_at IS NULL
+  </insert>
+</mapper>

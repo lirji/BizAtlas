@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="bizatlas.ContentTaskMapper">
+  <sql id="taskFields">
+    SELECT id,kind,title,status,CAST(input_details AS CHAR) input,JSON_UNQUOTE(JSON_EXTRACT(result_details,'$.draftId')) draftId
+    FROM content_task WHERE workspace_id=#{space} AND assignee_id=#{actor}
+  </sql>
+  <select id="tasks" resultType="bizatlas.ContentTaskMapper$TaskRow">
+    <include refid="taskFields"/> ORDER BY id DESC LIMIT 100
+  </select>
+  <select id="task" resultType="bizatlas.ContentTaskMapper$TaskRow">
+    <include refid="taskFields"/> AND id=#{id}
+  </select>
+  <insert id="create" useGeneratedKeys="true" keyProperty="id">
+    INSERT INTO content_task(workspace_id,assignee_id,kind,title,input_details)
+    VALUES(#{space},#{actor},#{kind},#{title},#{payload})
+  </insert>
+  <update id="finish">
+    UPDATE content_task SET status='DONE',result_details=JSON_OBJECT('draftId',#{draft}),lock_version=lock_version+1
+    WHERE workspace_id=#{space} AND assignee_id=#{actor} AND id=#{id} AND status='OPEN'
+  </update>
+</mapper>

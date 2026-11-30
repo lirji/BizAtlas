@@ -88,7 +88,10 @@ class AtlasMysqlTest {
                 WHERE MATCH(title,search_text) AGAINST('订单异常' IN BOOLEAN MODE)
                 """, Integer.class) > 0);
         assertEquals("+00:00", db.queryForObject("SELECT @@session.time_zone", String.class));
-        assertEquals(4, db.queryForObject("SELECT COUNT(*) FROM flyway_schema_history WHERE success", Integer.class));
+        assertEquals(7, db.queryForObject("""
+                SELECT COUNT(*) FROM flyway_schema_history WHERE success AND
+                  version IN ('001','001.1','001.2','001.3','001.4','001.5','002')
+                """, Integer.class));
         verifyDraftWorkspace(owner, reader);
         verifyAssistantReadFence(reader);
         assertThrows(ApiError.Problem.class, () -> policy.revokeReader(SeedData.READER, SeedData.SPACE, SeedData.OWNER));

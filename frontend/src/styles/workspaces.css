@@ -22,3 +22,12 @@
 .workspace-table { border-collapse: collapse; width: 100%; text-align: left; }
 .workspace-table th, .workspace-table td { padding: var(--space-8) var(--space-12); border-bottom: var(--border-width) solid var(--color-border); }
 .workspace-lines { white-space: pre-line; overflow-wrap: anywhere; }
+
+.authored-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.authored-text p { margin: 0; }
+.authored-text p + p { margin-top: var(--space-8); }
+.authored-block td { vertical-align: top; }
+.authored-block-editor { display: grid; gap: var(--space-12); min-width: 0; border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-card); padding: var(--space-12); }
+.authored-row { display: flex; flex-wrap: wrap; gap: var(--space-8); align-items: start; }
+.authored-row > .ant-input { flex: 1 1 9rem; width: auto; }

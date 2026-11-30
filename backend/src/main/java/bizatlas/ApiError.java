@@ -27,6 +27,7 @@ class ApiError {
     static Problem forbidden() { return new Problem(HttpStatus.FORBIDDEN, "FORBIDDEN", "当前账号没有访问权限"); }
     static Problem changed() { return new Problem(HttpStatus.CONFLICT, "READ_CONTEXT_CHANGED", "发行或权限已变化，请刷新后重试"); }
     static Problem draftConflict() { return new Problem(HttpStatus.CONFLICT, "DRAFT_REVISION_CONFLICT", "草稿已更新，请核对最新保存版本后再提交"); }
+    static Problem reviewConflict() { return new Problem(HttpStatus.CONFLICT, "REVIEW_STATE_CONFLICT", "审阅状态已变化，请核对进行中的审阅后重试"); }
     static Problem unavailable() { return new Problem(HttpStatus.SERVICE_UNAVAILABLE, "READ_RETRY", "权限正在变更，请稍后重试"); }
     static Problem exportBlocked(boolean sourceRestricted) {
         return sourceRestricted ? new Problem(HttpStatus.FORBIDDEN, "EXPORT_SOURCE_RESTRICTED", "选集的来源许可不支持下载")

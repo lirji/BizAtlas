@@ -6,10 +6,6 @@
     JOIN workspace w ON w.id=c.workspace_id WHERE w.workspace_key='reference'
       AND c.collection_key='seed.receipt' AND c.version_no=#{version}
   </select>
-  <select id="headSequence" resultType="long">
-    SELECT m.sequence_no FROM release_head h JOIN release_manifest m ON h.manifest_id=m.id
-    WHERE h.workspace_id=#{space} AND h.channel='EXPLORE'
-  </select>
   <select id="accountId" resultType="long">
     SELECT id FROM account WHERE login_key=#{login} AND status='ACTIVE'
   </select>

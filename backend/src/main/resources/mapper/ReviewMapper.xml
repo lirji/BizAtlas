@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="bizatlas.ReviewMapper">
+  <sql id="reviewRow">
+    SELECT r.id,r.author_account_id author,r.draft_id draft,r.revision,CAST(r.payload AS CHAR) payload,
+      CAST(r.asset_ids AS CHAR) assetIds,r.status,r.reason,r.knowledge_version_id vid,
+      k.stable_id stableId,v.version_no version,m.sequence_no `release`,a.person_key authorPerson
+    FROM editor_review r JOIN account a ON a.id=r.author_account_id
+    LEFT JOIN knowledge_version v ON v.id=r.knowledge_version_id LEFT JOIN knowledge_item k ON k.id=v.item_id
+    LEFT JOIN release_manifest m ON m.id=r.manifest_id
+  </sql>
+  <select id="review" resultType="bizatlas.ReviewMapper$ReviewRow">
+    <include refid="reviewRow"/> WHERE r.workspace_id=#{space} AND r.id=#{id}
+  </select>
+  <select id="queue" resultType="bizatlas.ReviewMapper$ReviewRow">
+    <include refid="reviewRow"/> WHERE r.workspace_id=#{space} AND r.status IN ('SUBMITTED','APPROVED')
+    ORDER BY r.id DESC LIMIT 100
+  </select>
+  <select id="drafts" resultType="bizatlas.ReviewMapper$ReviewRow">
+    <include refid="reviewRow"/> WHERE r.workspace_id=#{scope.space} AND r.author_account_id=#{scope.actor} AND r.draft_id=#{scope.id}
+    ORDER BY r.id DESC LIMIT 30
+  </select>
+  <select id="matching" resultType="long">
+    SELECT id FROM editor_review WHERE workspace_id=#{scope.space} AND author_account_id=#{scope.actor}
+      AND draft_id=#{scope.id} AND snapshot_sha=#{sha}
+  </select>
+  <insert id="submit">
+    INSERT INTO editor_review(workspace_id,author_account_id,draft_id,revision,snapshot_sha,payload,asset_ids)
+    VALUES(#{scope.space},#{scope.actor},#{scope.id},#{revision},#{sha},#{payload},#{assets})
+  </insert>
+  <update id="transition">
+    UPDATE editor_review SET status=#{to},reason=#{reason} WHERE workspace_id=#{space} AND id=#{id} AND status=#{from}
+  </update>
+  <update id="linkRelease">
+    UPDATE editor_review SET status='RELEASED',knowledge_version_id=#{vid},manifest_id=#{manifest}
+    WHERE workspace_id=#{space} AND id=#{id} AND status='APPROVED'
+  </update>
+  <update id="withdraw">
+    UPDATE knowledge_version SET state='WITHDRAWN',lock_version=lock_version+1 WHERE id=#{vid} AND state='DRAFT'
+  </update>
+  <sql id="versionImages">
+    FROM editor_review r JOIN draft_illustration a ON a.workspace_id=r.workspace_id AND a.author_account_id=r.author_account_id
+      AND a.draft_id=r.draft_id AND JSON_CONTAINS(r.asset_ids,JSON_QUOTE(a.id))
+    WHERE r.workspace_id=#{space} AND r.knowledge_version_id=#{vid} AND r.status='RELEASED'
+  </sql>
+  <select id="assets" resultType="bizatlas.EditorMapper$ImageRow">
+    SELECT a.id,a.caption,a.alt_text alt,a.reuse_code reuse,a.source_url sourceUrl,a.permission_note permissionNote
+    <include refid="versionImages"/> ORDER BY a.created_at,a.id
+  </select>
+  <select id="asset" resultType="bizatlas.EditorMapper$Binary">
+    SELECT a.image_bytes bytes <include refid="versionImages"/> AND a.id=#{asset}
+  </select>
+  <select id="released" resultType="bizatlas.ReviewMapper$ReviewRow">
+    <include refid="reviewRow"/> WHERE r.workspace_id=#{space} AND r.knowledge_version_id=#{vid} AND r.status='RELEASED'
+  </select>
+  <select id="origin" resultType="map">
+    SELECT k.stable_id AS id,v.version_no AS version,d.base_release AS `release`
+    FROM editor_review r JOIN knowledge_draft d ON d.workspace_id=r.workspace_id AND d.author_account_id=r.author_account_id AND d.id=r.draft_id
+    JOIN knowledge_version v ON v.id=d.base_version_id AND v.state &lt;&gt; 'WITHDRAWN'
+    JOIN knowledge_item k ON k.id=v.item_id AND k.workspace_id=r.workspace_id
+    WHERE r.workspace_id=#{space} AND r.knowledge_version_id=#{vid} AND r.status='RELEASED'
+  </select>
+  <insert id="auditDecision">
+    INSERT INTO audit_event(workspace_id,actor_id,action_code,target_ref,result_ref,details)
+    VALUES(#{space},#{actor},#{action},#{draft},CAST(#{id} AS CHAR),JSON_OBJECT('reason',#{reason}))
+  </insert>
+  <select id="editorItem" resultType="long">
+    SELECT id FROM knowledge_item WHERE workspace_id=#{space} AND stable_id=#{stable}
+  </select>
+  <select id="currentMember" resultType="map">
+    SELECT v.version_no AS version,v.state,v.id AS vid FROM release_card r JOIN knowledge_version v ON v.id=r.version_id
+    WHERE r.manifest_id=#{manifest} AND r.item_id=#{item}
+  </select>
+  <select id="lastVersion" resultType="long">
+    SELECT MAX(version_no) FROM knowledge_version WHERE item_id=#{item}
+  </select>
+  <insert id="copyCards">
+    INSERT INTO release_card(manifest_id,item_id,version_id)
+    SELECT #{to},r.item_id,r.version_id FROM release_card r
+    <if test="online">JOIN knowledge_item k ON k.id=r.item_id</if>
+    WHERE r.manifest_id=#{from}
+    <if test="exclude != null">AND r.item_id &lt;&gt; #{exclude}</if>
+    <if test="online">AND k.stable_id LIKE 'editor.%'</if>
+  </insert>
+  <insert id="copyRelations">
+    INSERT INTO release_relation(manifest_id,relation_id,assertion_sha)
+    SELECT #{to},relation_id,assertion_sha FROM release_relation WHERE manifest_id=#{from}
+  </insert>
+  <insert id="copyCollections">
+    INSERT INTO release_collection(manifest_id,collection_id)
+    SELECT #{to},collection_id FROM release_collection WHERE manifest_id=#{from}
+  </insert>
+</mapper>

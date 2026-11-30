@@ -20,6 +20,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.text.Normalizer;
 import java.util.*;
+import static bizatlas.AtlasRead.number;
 import java.util.function.ToIntFunction;
 import java.util.stream.StreamSupport;
 
@@ -34,15 +35,19 @@ class SeedData implements ApplicationRunner {
     private final SeedMapper db;
     private final PolicyFence policy;
     private final ObjectMapper json;
+    private final AtlasMapper atlas;
+    private final ReleaseSnapshots snapshots;
     private final PasswordEncoder passwords;
     private final String password;
     private final String readerPassword;
 
-    SeedData(SeedMapper db, PolicyFence policy, ObjectMapper json, PasswordEncoder passwords,
+    SeedData(SeedMapper db, PolicyFence policy, AtlasMapper atlas, ReleaseSnapshots snapshots, ObjectMapper json, PasswordEncoder passwords,
              @Value("${bizatlas.seed.password}") String password,
              @Value("${bizatlas.seed.reader-password}") String readerPassword) {
         this.db = db;
         this.policy = policy;
+        this.atlas = atlas;
+        this.snapshots = snapshots;
         this.json = json;
         this.passwords = passwords;
         this.password = password;
@@ -115,6 +120,7 @@ class SeedData implements ApplicationRunner {
                         JsonNode termData, JsonNode design, String digest) {
         long owner;
         long space;
+        Map<String, Object> previousHead = null;
         if (sequence == 1) {
             owner = insert(db::account, "login_key", OWNER, "person_key", "local-owner", "password_hash", passwords.encode(password));
             long reader = insert(db::account, "login_key", READER, "person_key", "local-reader", "password_hash", passwords.encode(readerPassword));
@@ -126,7 +132,11 @@ class SeedData implements ApplicationRunner {
             if (!access.admin()) throw ApiError.forbidden();
             space = access.id();
             owner = Objects.requireNonNull(db.accountId(OWNER));
-            if (!Objects.equals(db.headSequence(space), sequence - 1)) {
+            var head = atlas.release(space, "EXPLORE", null);
+            long headSequence = number(head, "sequence");
+            if (headSequence >= ReleaseSnapshots.FIRST_ONLINE && db.receipt(sequence - 1) != null) {
+                previousHead = head;
+            } else if (headSequence != sequence - 1) {
                 throw new IllegalStateException("当前探索发行与计划前序不符 " + sequence);
             }
         }
@@ -261,7 +271,12 @@ class SeedData implements ApplicationRunner {
         insert(db::collection, "workspace_id", space, "collection_key", "seed.receipt", "version_no", sequence,
                 "taxonomy_id", taxonomy, "kind", "SET", "title", "一次性探索初始化回执",
                 "payload", json.writeValueAsString(Map.of("digest", digest, "manifest", manifest)));
-        db.head(row("workspace_id", space, "channel", "EXPLORE", "manifest_id", manifest));
+        if (previousHead != null) {
+            // 文件发行本身保留原始输入，使用端指向同时包含网页条目的新快照。
+            long oldSequence = number(previousHead, "sequence");
+            manifest = snapshots.extend(space, owner, manifest, taxonomy, oldSequence, number(previousHead, "id"), null).id();
+        }
+        snapshots.setHead(space, manifest);
     }
 
     private long writeCard(JsonNode card, long item, long taxonomy, long owner, Map<String, Long> terms, Map<String, Long> sources) {

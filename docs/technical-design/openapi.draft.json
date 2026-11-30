@@ -7885,7 +7885,9 @@
               "LEARN",
               "OPERATE",
               "DESIGN",
-              "PLAN"
+              "PLAN",
+              "DIAGNOSE",
+              "DEVELOP"
             ]
           },
           "question": {
@@ -7895,6 +7897,10 @@
           },
           "allowExternal": {
             "type": "boolean"
+          },
+          "retrieveOnly": {
+            "type": "boolean",
+            "description": "只执行授权检索和排序，跳过模型生成"
           }
         },
         "required": [
@@ -9219,13 +9225,26 @@
             "type": "string"
           },
           "code": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "pointer": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "result": {
             "$ref": "#/components/schemas/Ref"
+          },
+          "draftId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "导入后可重新打开的工作草稿 UUID"
           }
         },
         "required": [

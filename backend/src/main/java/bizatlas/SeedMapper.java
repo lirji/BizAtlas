@@ -8,7 +8,6 @@ import org.apache.ibatis.annotations.Param;
 @Mapper
 interface SeedMapper {
     String receipt(@Param("version") long version);
-    Long headSequence(@Param("space") long space);
     Long accountId(@Param("login") String login);
     Map<String, Object> existingSource(@Param("space") long space, @Param("key") String key);
     Map<String, Object> existingItem(@Param("space") long space, @Param("key") String key);

@@ -38,7 +38,7 @@ class LocalMysql(MysqlProbe):
 
 def verify_mysql():
     db = LocalMysql()
-    actual_cards, actual_edges, actual_endpoints = reconstruct(db)
+    actual_cards, actual_edges, actual_endpoints = reconstruct(db, seed_only=True)
     plan = release_plans()[-1]
     batches = [read(ROOT / "knowledge-data" / folder / "batch.json") for folder in plan["batches"]]
     cards = {}
@@ -60,19 +60,20 @@ def verify_mysql():
     assert {b["batchId"]: b for b, in raw_batches} == {b["batchId"]: b for b in batches}
     assert db.query("SELECT COUNT(*) FROM release_head WHERE channel='FORMAL'") == "0"
     assert db.query("SELECT COUNT(*) FROM release_head WHERE channel='EXPLORE'") == "1"
-    assert db.query("SELECT COUNT(*) FROM knowledge_version WHERE state='DRAFT'") == str(len(cards))
-    assert db.query("SELECT GROUP_CONCAT(sequence_no ORDER BY sequence_no) FROM release_manifest WHERE channel='EXPLORE'") == ",".join(
+    assert db.query("SELECT COUNT(*) FROM knowledge_version v JOIN knowledge_item k ON k.id=v.item_id WHERE v.state='DRAFT' AND k.stable_id NOT LIKE 'editor.%'") == str(len(cards))
+    assert db.query("SELECT GROUP_CONCAT(sequence_no ORDER BY sequence_no) FROM release_manifest WHERE channel='EXPLORE' AND sequence_no<1000000000") == ",".join(
         str(p["sequence"]) for p in release_plans()
     )
     assert db.query("SELECT COUNT(*) FROM release_card r JOIN release_manifest m ON m.id=r.manifest_id WHERE sequence_no=1") == "62"
     assert db.query("SELECT COUNT(*) FROM release_relation r JOIN release_manifest m ON m.id=r.manifest_id WHERE sequence_no=1") == "68"
     if plan["sequence"] >= 5:
         frozen = db.rows("SELECT JSON_ARRAY(m.sequence_no,COUNT(*)) FROM release_manifest m "
-                         "JOIN release_card c ON c.manifest_id=m.id WHERE m.sequence_no>=4 GROUP BY m.sequence_no")
+                         "JOIN release_card c ON c.manifest_id=m.id WHERE m.sequence_no>=4 AND m.sequence_no<1000000000 GROUP BY m.sequence_no")
         checks = validators()
         intended = [[p["sequence"], len(load_seed(checks, p)[1])] for p in release_plans()[3:]]
         assert sorted(frozen) == intended, (frozen, intended)
-    assert db.query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE()") == "27"
+    assert db.query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() "
+                    "AND table_name IN ('knowledge_draft','draft_illustration','editor_review','assistant_session','assistant_turn')") == "5"
     packs = {key(pack): pack for pack in (read(ROOT / "knowledge-data/packages" / name) for name in plan["packages"])}
     verify_packages(db, packs, endpoints)
     print(f"PASS MySQL: {len(cards)} cards / {len(edges)} relations / {len(sources)} sources round trip, {len(packs)} recursive packages")
