@@ -373,8 +373,68 @@ def verify_system_pack(client, latest):
         assert any(item["summary"]["ref"]["id"] == "ux.points.consumer-wallet" and item["includedAsDependency"]
                    for item in wallet["members"])
         client.get("/knowledge/{id}/versions/{version}", "/knowledge/ux.points.consumer-wallet/versions/1?release=8", status=404)
+    if latest >= 18:
+        verify_enhanced_reuse(client, latest, headers)
     print("PASS reuse: exact historical membership, dependency closure, sources, design, Markdown and JSON")
 
+
+
+def verify_enhanced_reuse(client, latest, headers):
+    """核对网页、检索及研究包对同一精确知识的复用及选集限制。"""
+    contract = "/maps/{topic}/system-pack"
+
+    def pack(topic, module, selected, format="JSON", release=latest):
+        path = f"/maps/{topic}/system-pack?module=module.{topic}.{module}&release={release}&purpose=RESEARCH&workspace=reference"
+        return client.call("POST", contract, path, {"format": format, "sections": selected}, headers)
+
+    def member(bundle, id):
+        return next(item["detail"] for item in bundle["members"] if item["summary"]["ref"]["id"] == id)
+
+    def search(query, release):
+        params = urllib.parse.urlencode({"q": query, "release": release, "limit": 50})
+        return client.get("/search", "/search?" + params)["items"]
+
+    account_id = "ux.account.identity-detail"
+    account = client.get("/knowledge/{id}/versions/{version}", f"/knowledge/{account_id}/versions/2?release={latest}")
+    from_pack = member(pack("membership", "account", ["CAPABILITY", "SCENARIO", "FUNCTION", "UX_PATTERN"]), account_id)
+    assert from_pack["reading"] == account["reading"] and from_pack["designExample"] == account["designExample"]
+    assert any(card["ref"] == account["summary"]["ref"] and card["readingBrief"] == account["reading"]["brief"]
+               for card in search("待确认联系地址", latest))
+    assert all(card["ref"]["version"] == 1 and "readingBrief" not in card
+               for card in search("待确认联系地址", 13) if card["ref"]["id"] == account_id)
+    assert any(card["ref"] == account["summary"]["ref"] for card in search("绑定关系切换后", latest))
+    assert all("readingBrief" not in card for card in search("导入配送说明前发现重复对象", 17)
+               if card["ref"]["id"] == "cap.admin.import-preflight")
+    assert any(card["ref"]["id"] == "cap.admin.import-preflight" for card in search("导入配送说明前发现重复对象", latest))
+    module = client.get("/maps/{view}", f"/maps/membership?module=module.membership.account&release={latest}")["module"]
+    assert any(item["ref"] == account["summary"]["ref"] and item["readingBrief"] == account["reading"]["brief"]
+               for item in module["knowledge"])
+
+    flow_id = "flow.coupon.lifecycle"
+    flow = client.get("/knowledge/{id}/versions/{version}", f"/knowledge/{flow_id}/versions/1?release={latest}")
+    full_sections = ["FLOW", "FUNCTION", "RULE", "UX_PATTERN", "SCENARIO", "CAPABILITY", "CHECK", "DOMAIN_MODEL", "METRIC", "MENU"]
+    full = pack("marketing", "coupon", full_sections)
+    assert member(full, flow_id)["flowView"]["steps"] == flow["flowView"]["steps"]
+    narrow = pack("marketing", "coupon", ["FLOW"])
+    assert member(narrow, flow_id)["flowView"]["steps"]
+    assert not any("guide" in step for step in member(narrow, flow_id)["flowView"]["steps"])
+    assert any("选集之外" in gap for gap in narrow["gaps"])
+    markdown = pack("marketing", "coupon", full_sections, "MARKDOWN")
+    assert '"flowView"' in markdown and '"guide"' in markdown
+    assert flow["flowView"]["steps"][0]["guide"]["why"] in markdown
+    historical = pack("membership", "account", ["UX_PATTERN"], release=13)
+    historical_account = member(historical, account_id)
+    assert historical_account["summary"]["ref"]["version"] == 1
+    assert not any(key in historical_account for key in ("reading", "designExample"))
+    if latest >= 22:
+        base = "/knowledge/cap.generic.management/versions/"
+        old = client.get("/knowledge/{id}/versions/{version}", base + "1?release=21")
+        updated = client.get("/knowledge/{id}/versions/{version}", base + "2?release=22")
+        assert old["summary"]["ref"]["version"] == 1 and "reading" not in old
+        assert updated["summary"]["ref"]["version"] == 2 and "最终回执" in updated["reading"]["brief"]
+        assert any("提交前检查对象版本" in edge["reason"] for edge in updated["relations"])
+        client.get("/knowledge/{id}/versions/{version}", base + "2?release=21", status=404)
+    print("PASS enhanced reuse: release-aware search, system summary, prototype and scoped flow guides in JSON/Markdown")
 
 def verify_balanced_content(client, latest):
     steps = {

@@ -1,12 +1,14 @@
 package bizatlas;
 
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
+import java.io.IOException;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.time.Instant;
@@ -27,12 +29,16 @@ class AtlasRead {
     private final AtlasMapper mapper;
     private final PolicyFence policy;
     private final ObjectMapper json;
+    private final JsonNode legacyOrderDesign;
     private final byte[] cursorKey = new byte[32];
 
-    AtlasRead(AtlasMapper mapper, PolicyFence policy, ObjectMapper json) {
+    AtlasRead(AtlasMapper mapper, PolicyFence policy, ObjectMapper json) throws IOException {
         this.mapper = mapper;
         this.policy = policy;
         this.json = json;
+        try (var stream = new ClassPathResource("contract/verification/订单列表结构化示例.json").getInputStream()) {
+            legacyOrderDesign = json.readTree(stream);
+        }
         new SecureRandom().nextBytes(cursorKey);
     }
 
@@ -137,7 +143,8 @@ class AtlasRead {
             var body = node(card.get("body"));
             return row("ref", ref(card), "type", card.get("type"), "title", card.get("title"), "summary", card.get("summary"),
                     "channel", channel, "lifecycle", card.get("lifecycle"), "evidenceStatus", "UNASSESSED",
-                    "classification", classification(card), "capabilityLevel", t(body, "level"));
+                    "classification", classification(card), "capabilityLevel", t(body, "level"),
+                    "readingBrief", t(reading(card), "brief"));
         }
 
         Map<String, Object> classification(Map<String, Object> card) {
@@ -178,6 +185,17 @@ class AtlasRead {
         JsonNode design() {
             if (design == null) design = node(mapper.design(manifest, space.id()));
             return design;
+        }
+
+        /** 发行解读以可读卡片的精确版本为键，列表、搜索和正文从同一快照取得。 */
+        JsonNode reading(Map<String, Object> card) {
+            return design().path("reading").path(card.get("id") + "@" + card.get("version"));
+        }
+
+        /** 首批订单列表样例是静态契约资产，仍按精确引用进入同一读取入口。 */
+        JsonNode designSample(Map<String, Object> card) {
+            String exact = card.get("id") + "@" + card.get("version");
+            return "ux.order.list@1".equals(exact) ? legacyOrderDesign : design().path("structured").path(exact);
         }
 
         Map<String, Object> byExactRef(String reference) {

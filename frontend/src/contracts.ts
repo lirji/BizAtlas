@@ -29,6 +29,7 @@ export interface Summary {
   type: string;
   title: string;
   summary: string;
+  readingBrief?: string;
   channel: Release["channel"];
   lifecycle: Lifecycle;
   evidenceStatus: string;

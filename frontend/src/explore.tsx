@@ -285,7 +285,7 @@ export function CardRows({
           </span>
           <span>
             <strong>{item.title}</strong>
-            <small>{item.summary}</small>
+            <small>{item.readingBrief || item.summary}</small>
           </span>
           <span className="row-meta">
             <span>{TYPE[item.type] || item.type}</span>

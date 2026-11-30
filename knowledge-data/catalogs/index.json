@@ -1,5 +1,5 @@
 {
-  "version": "seed-17",
+  "version": "seed-22",
   "classification": {
     "terminal": [
       "terminal.ops",
@@ -2845,7 +2845,7 @@
               "title": "通用后台对象管理",
               "definition": "按授权让运营定位对象、执行管理动作并追溯结果。",
               "status": "CANDIDATE",
-              "ref": "cap.generic.management@1",
+              "ref": "cap.generic.management@2",
               "children": [
                 {
                   "level": "L2",

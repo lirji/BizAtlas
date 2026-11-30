@@ -4,6 +4,7 @@
 
 | 版本 | 变更入口 |
 | --- | --- |
+| 第 09 步 · 探索发行 18–22 | [业务正文、增强资产复用和历史阅读](KNOWLEDGE_PROGRESS.md#探索发行-1822-的存量知识与复用) · [实际验收](knowledge-data/quality-reading/存量质量台账.md#整改验收口径) |
 | 第 09 步 · 探索发行 14–17 | [正文、原型和流程整改](KNOWLEDGE_PROGRESS.md#探索发行-1417-的存量知识整改) · [实际验收](knowledge-data/quality-reading/存量质量台账.md#整改验收口径) |
 | 第 09 步 · Design System | [全站 Tokens、公共组件与页面模板](docs/design-system/README.md) · [设计验收](docs/design-system/检查与验收.md) |
 | 第 09 步 · 探索发行 13 | [抽奖、CPS 与商业化阅读](KNOWLEDGE_PROGRESS.md#探索发行-13-的抽奖与商业化深化) · [业务任务验收](knowledge-data/quality-reading/业务任务走查.md) |

@@ -333,7 +333,7 @@ class ExploreRead {
         for (var term : terms) ((List<Ref>) term.get("related")).forEach(ref -> boosted.add(ref.id()));
         var scores = new HashMap<String, Double>();
         var candidates = view.cards().stream().filter(view::matchesFilters).filter(card -> {
-            var score = rank(q, card, boosted);
+            var score = rank(view, q, card, boosted);
             scores.put(string(card, "id"), score);
             return q.isEmpty() || score >= 1;
         }).sorted(Comparator.<Map<String, Object>>comparingDouble(c -> scores.get(string(c, "id"))).reversed()
@@ -363,7 +363,46 @@ class ExploreRead {
                 .findFirst().orElse(FacetLabels.label(code));
     }
 
-    private double rank(String q, Map<String, Object> card, Set<String> boosted) {
+    /** 补查冻结于发行的正文和设计。保留核心正文的排序及其历史全文索引。 */
+    private boolean matchesReleaseContent(View view, Map<String, Object> card, String query) {
+        if (matchesText(view.reading(card), query)) return true;
+        String exact = card.get("id") + "@" + card.get("version");
+        var design = view.designSample(card);
+        // 用现有呈现字段做检索，排除示意值及未经权限收窄的跨卡片链接。
+        for (var group : List.of("regions", "fields", "actions", "form", "states")) {
+            for (var item : design.path(group)) {
+                for (var key : List.of("label", "purpose", "description", "constraints", "precondition", "onSuccess", "message", "recovery")) {
+                    if (matchesText(item.path(key), query)) return true;
+                }
+            }
+        }
+        for (var step : design.path("prototype").path("steps")) {
+            if (matchesText(step.path("label"), query) || matchesText(step.path("description"), query)) return true;
+        }
+        if ("FLOW".equals(card.get("type"))) {
+            var flow = flowPresentation(view, exact, true);
+            if (flow != null) {
+                for (var step : flow.path("steps")) {
+                    if (matchesText(step.path("label"), query)) return true;
+                    var guide = step.path("guide");
+                    for (var key : List.of("why", "responsibility", "inputs", "operation", "rule", "output", "recovery", "example")) {
+                        if (matchesText(guide.path(key), query)) return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    private boolean matchesText(JsonNode value, String query) {
+        if (value.isTextual()) return normalize(value.asText()).contains(query);
+        if ((value.isArray() || value.isObject())) {
+            for (var child : value) if (matchesText(child, query)) return true;
+        }
+        return false;
+    }
+
+    private double rank(View view, String q, Map<String, Object> card, Set<String> boosted) {
         if (q.isEmpty()) return 0;
         String id = string(card, "id");
         String title = normalize(string(card, "title"));
@@ -372,6 +411,7 @@ class ExploreRead {
         if (title.equals(q)) score += 45;
         if (title.contains(q)) score += 20;
         if (text.contains(q)) score += 9;
+        else if (matchesReleaseContent(view, card, q)) score += 6;
         score += Math.min(3, ((Number) card.get("score")).doubleValue()) * 0.35;
         if ((q.contains("抽奖") && (q.contains("超时") || q.contains("发放") || q.contains("补偿") || q.contains("权益")))
                 || q.contains("权益发放")) {

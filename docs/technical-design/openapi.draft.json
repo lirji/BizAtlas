@@ -7037,6 +7037,10 @@
           "summary": {
             "type": "string"
           },
+          "readingBrief": {
+            "type": "string",
+            "description": "当前可读发行的精确知识解读摘要。正文、原型与流程仍经知识详情与导出授权解析。"
+          },
           "channel": {
             "type": "string",
             "enum": [

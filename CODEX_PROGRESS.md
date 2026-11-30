@@ -1,6 +1,11 @@
-# BizAtlas · 知识详情整改
+# BizAtlas · 存量复核与知识复用
 
-- 分支 `feat/knowledge-detail-remediation`，基线 `d0f32fb`。原有 `.idea/` 保留。设计基线见 [Design System](docs/design-system/README.md)。
-- R14–R17 已分批录入本地 Java/MySQL。430 个最新版详情已经逐卡对照发布快照与真实浏览器。41 个业务任务样本覆盖八专题和十二知识类型，其中 5 个普通页只记可读性检查。账户 v1 的 R13 真实回读已验证。
-- 当前编辑进度及尚待复核的 346 项，以 [存量质量台账](knowledge-data/quality-reading/存量质量台账.md#整改验收口径) 为准。逐项回执见 [验收证据](knowledge-data/quality-reading/remediation-evidence.json)。后续优先查原正文不足、空缺的流程与指标口径、重复的通用关系说明。
-- 运行证据在 `.runtime/detail-remediation/`。复现使用 `scripts/audit_knowledge_details.py` 对照 430 项，再用 `frontend/scripts/audit-details.mjs` 核对实际页面。图文入口为 `.runtime/detail-remediation/index.html`，全量测试日志为 `.runtime/detail-remediation/full-17.log`。
+- 任务分支 `feat/knowledge-reuse-review`，基线 `a5a4677`，原有 `.idea/` 保留。
+- 发行 17 的 430 张可读卡片中，75 项已深化、9 项保留、346 项待编辑复核。继续按 [存量质量台账](knowledge-data/quality-reading/存量质量台账.md) 分批复核。
+- 核对增强正文、原型和流程讲解在真实运行 API、系统总览、搜索及导出的表现。验证证据放在 `.runtime/reuse-review/`。
+- 发行 18 已同步本地。B 端导入、待办及消费者结算等内容已经编辑。账户页 JSON 与详情一致，优惠券五步流程已通过实际浏览器下载 JSON 和 Markdown，历史和窄选集验证通过。核验见 `.runtime/reuse-review/projection-18.log`、`ui-reuse-18.log`。
+- 发行 19 已在本地同步，430 项精确详情与发行投影一致。桌面及窄屏抽查了关单、库存缺量率、履约时效、签收回收和普通首页能力，见 `.runtime/reuse-review/sample-19.json`。
+- 发行 20 已验收增长讲解、搜索策略及广告对账原型。账户、优惠券、搜索工作台 JSON 与 Markdown 已在浏览器实际下载。发行 21 已验收订阅、线索归属、用量及跨期更正。
+- 发行 21 浏览器回归发现版本列表只显示 20 项。发行 22 的客户端补分页并复验最早发行阅读和对比。同批发布店铺准入审核与通用后台对象管理 v2。
+- 发行 22 已在本地同步。430 项精确详情经浏览器核对，五批合计 30 个桌面及窄屏抽查记录。全量 Java、MySQL、HTTP、前端构建和 33 项 Playwright 通过。店铺知识包仍有必要依赖条件待核，搜索运营知识包可以下载。
+- 重启复用原发行 18–22 回执。运行验收入口为 `.runtime/reuse-review/index.html`，重复同步与 API 日志见同目录。当前已有 146 项深化、25 项保留、259 项待复核，从 [质量台账](knowledge-data/quality-reading/存量质量台账.md) 继续企业采购、自提异常与营销配额。

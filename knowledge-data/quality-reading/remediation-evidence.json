@@ -630,6 +630,236 @@
           "evidence": "页面规范与继承"
         }
       }
+    },
+    "18": {
+      "apiMatches": 430,
+      "previews": 48,
+      "prototypesInRuntime": 21,
+      "explainedInRuntime": 6,
+      "browserMatches": 430,
+      "bodyRevisions": 7,
+      "tasks": {
+        "cap.admin.import-preflight@1": {
+          "type": "CAPABILITY",
+          "topic": "b-end",
+          "kind": "reading",
+          "evidence": "导入配送说明前发现重复对象"
+        },
+        "scn.admin.import-partial@1": {
+          "type": "SCENARIO",
+          "topic": "b-end",
+          "kind": "reading",
+          "evidence": "只补传没有导入的三行"
+        },
+        "ux.consumer.self-serve-after-sale@1": {
+          "type": "UX_PATTERN",
+          "topic": "c-end",
+          "kind": "reading",
+          "evidence": "选择哪些商品和数量可办理"
+        },
+        "cap.shop.admission@2": {
+          "type": "CAPABILITY",
+          "topic": "ecommerce",
+          "kind": "ordinary",
+          "evidence": "业务能力"
+        }
+      }
+    },
+    "19": {
+      "apiMatches": 430,
+      "previews": 48,
+      "prototypesInRuntime": 21,
+      "explainedInRuntime": 7,
+      "browserMatches": 430,
+      "bodyRevisions": 7,
+      "tasks": {
+        "cap.order.close@1": {
+          "type": "CAPABILITY",
+          "topic": "ecommerce",
+          "kind": "reading",
+          "evidence": "迟到支付展示待补偿"
+        },
+        "metric.inventory.reservation-shortfall@1": {
+          "type": "METRIC",
+          "topic": "ecommerce",
+          "kind": "reading",
+          "evidence": "3.75%"
+        },
+        "metric.order.ship-promise@1": {
+          "type": "METRIC",
+          "topic": "ecommerce",
+          "kind": "reading",
+          "evidence": "90%"
+        },
+        "flow.delivery.route-handover@1": {
+          "type": "FLOW",
+          "topic": "ecommerce",
+          "kind": "flow",
+          "evidence": "到店超时按业务口径回收库存"
+        },
+        "cap.consumer.home@1": {
+          "type": "CAPABILITY",
+          "topic": "c-end",
+          "kind": "ordinary",
+          "evidence": "业务能力"
+        }
+      }
+    },
+    "20": {
+      "apiMatches": 430,
+      "previews": 48,
+      "prototypesInRuntime": 23,
+      "explainedInRuntime": 8,
+      "browserMatches": 430,
+      "bodyRevisions": 7,
+      "tasks": {
+        "fn.search.query-replay@1": {
+          "type": "FUNCTION",
+          "topic": "discovery",
+          "kind": "reading",
+          "evidence": "固定同一索引"
+        },
+        "scn.ads.paused-but-billed@1": {
+          "type": "SCENARIO",
+          "topic": "discovery",
+          "kind": "reading",
+          "evidence": "先找暂停覆盖的分发区域"
+        },
+        "metric.points.ledger-variance@1": {
+          "type": "METRIC",
+          "topic": "membership",
+          "kind": "reading",
+          "evidence": "差异率为 2%"
+        },
+        "scn.integration.duplicate-delivery@1": {
+          "type": "SCENARIO",
+          "topic": "open-platform",
+          "kind": "reading",
+          "evidence": "已签收事件晚于售后状态收到"
+        },
+        "fn.campaign.match-receipts@1": {
+          "type": "FUNCTION",
+          "topic": "marketing",
+          "kind": "reading",
+          "evidence": "预算已消耗、权益待回执"
+        },
+        "flow.growth.user-lifecycle@1": {
+          "type": "FLOW",
+          "topic": "membership",
+          "kind": "flow",
+          "evidence": "取消许可后撤销尚未发出的消息"
+        },
+        "ux.search.strategy-workbench@1": {
+          "type": "UX_PATTERN",
+          "topic": "discovery",
+          "kind": "prototype",
+          "evidence": "分片在线回执"
+        },
+        "ux.ads.billing-reconcile@1": {
+          "type": "UX_PATTERN",
+          "topic": "discovery",
+          "kind": "prototype",
+          "evidence": "发生、送达及入账时间"
+        },
+        "rule.search.visibility@2": {
+          "type": "RULE",
+          "topic": "discovery",
+          "kind": "ordinary",
+          "evidence": "业务规则"
+        }
+      }
+    },
+    "21": {
+      "apiMatches": 430,
+      "previews": 48,
+      "prototypesInRuntime": 23,
+      "explainedInRuntime": 8,
+      "browserMatches": 430,
+      "bodyRevisions": 7,
+      "tasks": {
+        "scn.billing.renewal-pending@1": {
+          "type": "SCENARIO",
+          "topic": "commercialization",
+          "kind": "reading",
+          "evidence": "到期当天支付结果滞后"
+        },
+        "fn.billing.billing-status@1": {
+          "type": "FUNCTION",
+          "topic": "commercialization",
+          "kind": "reading",
+          "evidence": "一笔账单需要客户确认"
+        },
+        "cap.commercialization.metering@1": {
+          "type": "CAPABILITY",
+          "topic": "commercialization",
+          "kind": "reading",
+          "evidence": "迟到用量落在已关账月份"
+        },
+        "model.commercial.usage-settlement@1": {
+          "type": "DOMAIN_MODEL",
+          "topic": "commercialization",
+          "kind": "reading",
+          "evidence": "审计追查上一期的一次更正"
+        },
+        "cap.commercialization.cpc@1": {
+          "type": "CAPABILITY",
+          "topic": "commercialization",
+          "kind": "ordinary",
+          "evidence": "业务能力"
+        },
+        "cap.commercialization.opportunity@1": {
+          "type": "CAPABILITY",
+          "topic": "commercialization",
+          "kind": "ordinary",
+          "evidence": "业务能力"
+        }
+      }
+    },
+    "22": {
+      "apiMatches": 430,
+      "previews": 48,
+      "prototypesInRuntime": 23,
+      "explainedInRuntime": 8,
+      "browserMatches": 430,
+      "bodyRevisions": 8,
+      "tasks": {
+        "cap.generic.management@2": {
+          "type": "CAPABILITY",
+          "topic": "b-end",
+          "kind": "reading",
+          "evidence": "同一对象已在另一个工作台处理"
+        },
+        "cap.shop.admission@2": {
+          "type": "CAPABILITY",
+          "topic": "ecommerce",
+          "kind": "reading",
+          "evidence": "申请材料已齐但仍不能开店"
+        },
+        "scn.shop.renewal@2": {
+          "type": "SCENARIO",
+          "topic": "ecommerce",
+          "kind": "reading",
+          "evidence": "旧证照七天后到期但新材料缺项"
+        },
+        "scn.shop.appeal@1": {
+          "type": "SCENARIO",
+          "topic": "ecommerce",
+          "kind": "reading",
+          "evidence": "新证明只解决部分处置原因"
+        },
+        "scn.shop.profile@1": {
+          "type": "SCENARIO",
+          "topic": "ecommerce",
+          "kind": "ordinary",
+          "evidence": "业务情境"
+        },
+        "cap.shop.profile@1": {
+          "type": "CAPABILITY",
+          "topic": "ecommerce",
+          "kind": "ordinary",
+          "evidence": "职责与业务边界"
+        }
+      }
     }
   }
 }

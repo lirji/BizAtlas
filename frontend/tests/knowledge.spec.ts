@@ -110,8 +110,10 @@ test("店铺列表的继承、精确历史及原始字段", async ({ page }) => 
   ).toBeVisible();
   await page.getByRole("link", { name: "固定此版本" }).click();
   await expect(page).toHaveURL(/release=[1-9]\d*/);
-  await page.getByRole("link", { name: "卡片 v2", exact: true }).last().click();
-  await expect(page).toHaveURL(/release=1/);
+  await openOldHistory(page);
+  await page.locator('.version-list').getByRole("link", { name: "卡片 v2", exact: true })
+    .and(page.locator('a[href$="?release=1"]')).click();
+  await expect(page).toHaveURL(/release=1$/);
   await page.getByText("开发者视图", { exact: true }).click();
   await page.getByRole("button", { name: "原始字段", exact: true }).click();
   await expect(
@@ -516,6 +518,7 @@ test("统一排版、键盘焦点与历史发行对比保持可用", async ({ pa
   await expect(title).toHaveCSS("font-weight", "600");
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(title).toHaveCSS("font-size", "26px");
+  await openOldHistory(page);
   const compare = page.getByRole("button", { name: "对比原始字段" });
   await page.keyboard.press("Tab");
   await compare.focus();
@@ -531,6 +534,19 @@ test("统一排版、键盘焦点与历史发行对比保持可用", async ({ pa
   await otherRelease.click();
   expect((await diff).ok()).toBeTruthy();
 });
+
+async function openOldHistory(page: Page) {
+  const history = page.locator(".version-list");
+  const oldest = history.getByText("探索发行 #1", { exact: true });
+  await expect(history.getByRole("link").first()).toBeAttached();
+  const more = page.getByRole("button", { name: "加载更早发行" });
+  while (!(await oldest.isVisible())) {
+    const next = page.waitForResponse((response) => response.url().includes("/versions?cursor="));
+    await more.click();
+    expect((await next).ok()).toBeTruthy();
+    await expect(page.getByRole("button", { name: "正在加载" })).toHaveCount(0);
+  }
+}
 
 test("生产构建不会展示或提供设计系统入口", async ({ page }) => {
   test.skip(process.env.BIZATLAS_DEV_GALLERY === "1", "仅用于生产预览");
@@ -608,4 +624,34 @@ test("虚拟交付流程的售后节点说明退款范围并链接精确页面",
   await expect(detail.getByRole("link", { name: /售后受理与验收详情/ })).toHaveAttribute("href", /\/knowledge\/ux\.aftersale\.case-detail\/1\?release=\d+/);
   await page.getByText("跨系统泳道", { exact: true }).click();
   await expect(page.getByLabel("跨系统泳道，可横向滚动")).toBeVisible();
+});
+
+test("可从发行解读检索到精确账户页面，并在系统总览读到相同摘要", async ({ page }) => {
+  await authenticate(page);
+  await page.goto("/search?q=" + encodeURIComponent("待确认联系地址") + "&release=18");
+  const result = page.getByRole("link", { name: /^账户联系方式变更页面/ });
+  await expect(result).toHaveAttribute("href", "/knowledge/ux.account.identity-detail/2?release=18");
+  await expect(result).toContainText("新邮箱能收信只能证明地址可达");
+  await page.goto("/map/membership?module=module.membership.account&release=18");
+  await expect(page.getByRole("link", { name: /账户联系方式变更页面.*新邮箱能收信只能证明地址可达/ })).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 900 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});
+
+test("授权研究包下载与优惠券详情使用同一流程讲解", async ({ page }) => {
+  await authenticate(page, "/map/marketing?module=module.marketing.coupon");
+  await page.getByRole("button", { name: "导出系统知识包" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: "预览选集" }).click();
+  await expect(dialog.getByRole("heading", { name: "选集预览" })).toBeVisible();
+  const json = page.waitForEvent("download");
+  await dialog.getByRole("button", { name: "下载 JSON" }).click();
+  const bundle = JSON.parse(readFileSync((await (await json).path())!, "utf8"));
+  const coupon = bundle.members.find((item: { summary: { ref: { id: string } } }) => item.summary.ref.id === "flow.coupon.lifecycle");
+  expect(coupon.detail.flowView.steps).toHaveLength(5);
+  expect(coupon.detail.flowView.steps.every((step: { guide?: { why?: string } }) => step.guide?.why)).toBe(true);
+  const markdown = page.waitForEvent("download");
+  await dialog.getByRole("button", { name: "下载 Markdown" }).click();
+  const text = readFileSync((await (await markdown).path())!, "utf8");
+  expect(text).toContain(coupon.detail.flowView.steps[0].guide.why);
 });

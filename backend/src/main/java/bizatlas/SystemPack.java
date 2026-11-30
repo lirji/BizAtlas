@@ -101,6 +101,7 @@ class SystemPack {
 
         List<Map<String, Object>> relationViews = new ArrayList<>();
         var members = new ArrayList<Map<String, Object>>();
+        boolean omittedGuides = false;
         if (!blocked) {
             for (var edge : edges) {
                 var a = selected.get(number(edge, "sourceVid"));
@@ -119,6 +120,7 @@ class SystemPack {
                     var detail = projection.exportDetail(view, card);
                     if ("INCOMPLETE".equals(detail.get("viewStatus"))) throw ApiError.exportBlocked(false);
                     restrictDesign(detail, references);
+                    omittedGuides |= restrictFlow(detail, references);
                     item.put("detail", detail);
                     item.put("evidence", evidence.stream().filter(e -> Objects.equals(e.get("cardVid"), card.get("vid")))
                             .map(e -> {
@@ -133,7 +135,10 @@ class SystemPack {
         var header = row("key", moduleKey, "title", t(module, "title"), "definition", t(module, "definition"),
                 "objects", strings(module.path("objects")), "lifecycle", strings(module.path("lifecycle")));
         var knownGaps = new LinkedHashSet<>(strings(module.path("gaps")));
-        if (!blocked) knownGaps.addAll(membership.warnings());
+        if (!blocked) {
+            knownGaps.addAll(membership.warnings());
+            if (omittedGuides) knownGaps.add("部分流程步骤的讲解依赖选集之外的知识。扩大授权选集后可下载相应讲解。");
+        }
         var contents = row("schemaVersion", 1, "purpose", "RESEARCH", "release", view.context,
                 "module", header, "sections", request.sections().stream().sorted().toList(),
                 "researchPack", blocked ? null : packKey, "ready", !blocked, "issues", issues, "gaps", knownGaps,
@@ -263,6 +268,29 @@ class SystemPack {
             if (action.has("functionRef") && !included.contains(t(action, "functionRef"))) ((ObjectNode) action).remove("functionRef");
         }
         detail.put("designExample", copy);
+    }
+
+    /** 与页面共用已授权讲解，再收窄到本包已通过用途和来源检查的精确知识。 */
+    private boolean restrictFlow(Map<String, Object> detail, Set<String> included) {
+        if (!(detail.get("flowView") instanceof ObjectNode source)) return false;
+        var copy = source.deepCopy();
+        boolean omittedGuide = false;
+        for (var step : copy.path("steps")) {
+            if (step.has("related")) {
+                var related = strings(step.path("related"));
+                var selected = ((ObjectNode) step).putArray("related");
+                related.stream().filter(included::contains).forEach(selected::add);
+            }
+            for (var link : step.path("guide").path("links")) {
+                if (!included.contains(t(link, "ref"))) {
+                    ((ObjectNode) step).remove("guide");
+                    omittedGuide = true;
+                    break;
+                }
+            }
+        }
+        detail.put("flowView", copy);
+        return omittedGuide;
     }
 
     private static Map<String, Object> evidenceRef(Map<String, Object> row) {

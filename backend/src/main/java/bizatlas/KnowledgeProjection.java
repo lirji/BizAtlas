@@ -1,11 +1,8 @@
 package bizatlas;
 
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
 
-import java.io.IOException;
 import java.util.*;
 
 import static bizatlas.AtlasRead.*;
@@ -28,14 +25,9 @@ class KnowledgeProjection {
             Map.entry("process", "业务流程"), Map.entry("purpose", "业务目标"), Map.entry("fallback", "回退策略"));
     private final AtlasRead reader;
     private final ExploreRead explore;
-    private final JsonNode orderDesign;
-
-    KnowledgeProjection(AtlasRead reader, ExploreRead explore, ObjectMapper json) throws IOException {
+    KnowledgeProjection(AtlasRead reader, ExploreRead explore) {
         this.reader = reader;
         this.explore = explore;
-        try (var stream = new ClassPathResource("contract/verification/订单列表结构化示例.json").getInputStream()) {
-            orderDesign = json.readTree(stream);
-        }
     }
 
     record Value(JsonNode data, Ref origin, Ref base, String kind) {}
@@ -68,20 +60,18 @@ class KnowledgeProjection {
         Ref current = view.ref(card);
         String exact = current.id() + "@" + current.version();
         // 解读正文随发行冻结，只投影已经通过读取权限检查的精确知识版本。
-        var editorial = raw ? null : view.design().path("reading").get(exact);
-        var flow = !raw && related && "FLOW".equals(card.get("type")) ? explore.flowPresentation(view, exact, true) : null;
+        var editorial = raw ? null : view.reading(card);
+        var flow = !raw && "FLOW".equals(card.get("type")) ? explore.flowPresentation(view, exact, true) : null;
         edges.forEach(e -> refs.add(current.equals(e.get("source")) ? (Ref) e.get("target") : (Ref) e.get("source")));
         return row("summary", view.summary(card), "projectionVersion", 1, "bodySchema", card.get("bodySchema"),
                 "viewStatus", body.partial() ? "INCOMPLETE" : "COMPLETE", "scope", card.get("scope"),
                 "applicability", applicability(reader.node(card.get("conditions")), profile(view, card)),
                 "release", view.context, "representation", mode, "sections", sections, "claims", view.claims(card), "references", refs,
-                "relations", edges, "designExample", raw ? null : designFor(view, card), "reading", editorial, "flowView", flow);
+                "relations", edges, "designExample", raw ? null : designFor(view, card), "reading", editorial == null || editorial.isMissingNode() ? null : editorial, "flowView", flow);
     }
 
     private JsonNode designFor(View view, Map<String, Object> card) {
-        String ref = card.get("id") + "@" + card.get("version");
-        boolean originalOrder = "ux.order.list@1".equals(ref);
-        var input = originalOrder ? orderDesign : view.design().path("structured").path(ref);
+        var input = view.designSample(card);
         if (!input.isObject()) return null;
         var accessible = (tools.jackson.databind.node.ObjectNode) input.deepCopy();
         // 样例标题仍可阅读，只有当前权限允许的精确指标、规则和功能引用可以打开。

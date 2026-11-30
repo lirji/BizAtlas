@@ -3,7 +3,8 @@ import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router";
 import { Input, Segmented, Select, Tabs } from "antd";
-import { currentLink, refLink, useRead } from "./api";
+import { useInfiniteQuery } from "@tanstack/react-query";
+import { api, currentLink, refLink, useRead } from "./api";
 import type {
   Detail,
   DesignExample,
@@ -623,13 +624,23 @@ function RelationRow({
 function Versions({ detail }: { detail: Detail }) {
   const [compare, setCompare] = useState(false);
   const base = "/knowledge/" + detail.summary.ref.id;
-  const state = useRead<Page<VersionEntry>>(base + "/versions");
+  const endpoint = base + "/versions";
+  const state = useInfiniteQuery({
+    queryKey: ["knowledge-versions", endpoint],
+    initialPageParam: undefined as string | undefined,
+    queryFn: ({ pageParam, signal }) => api<Page<VersionEntry>>(
+      endpoint + (pageParam ? "?cursor=" + encodeURIComponent(pageParam) : ""), { signal },
+    ),
+    getNextPageParam: (page) => page.nextCursor || undefined,
+    retry: false,
+  });
   return (
     <Load state={state}>
-      {(data) => (
-        <>
+      {(data) => {
+        const entries = data.pages.flatMap((page) => page.items);
+        return <>
           <div className="version-list">
-            {data.items.map((entry) => (
+            {entries.map((entry) => (
               <div key={entry.ref.version + ":" + entry.release.sequence}>
                 <Icon name="branch" size={17} />
                 {entry.state === "AVAILABLE" ? (
@@ -644,6 +655,10 @@ function Versions({ detail }: { detail: Detail }) {
               </div>
             ))}
           </div>
+          {state.hasNextPage && <button className="button small"
+            disabled={state.isFetching} onClick={() => void state.fetchNextPage()}>
+            {state.isFetchingNextPage ? "正在加载" : "加载更早发行"}
+          </button>}
           <button
             className="button small"
             aria-expanded={compare}
@@ -655,11 +670,11 @@ function Versions({ detail }: { detail: Detail }) {
             <Compare
               base={base}
               detail={detail}
-              entries={data.items.filter((i) => i.state === "AVAILABLE")}
+              entries={entries.filter((i) => i.state === "AVAILABLE")}
             />
           )}
-        </>
-      )}
+        </>;
+      }}
     </Load>
   );
 }
