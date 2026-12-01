@@ -152,7 +152,7 @@
        AND JSON_UNQUOTE(JSON_EXTRACT(s.metadata,'$.access'))='PUBLIC'
        AND JSON_UNQUOTE(JSON_EXTRACT(s.metadata,'$.reuse'))='PARAPHRASE_LINK_ONLY'
        AND JSON_UNQUOTE(JSON_EXTRACT(s.metadata,'$.url')) LIKE 'https://%') AS permitted,
-      e.locator,e.stance,c.claim_key AS claimKey
+      e.locator,e.stance,c.claim_key AS claimKey,c.declared_level AS claimLevel
     FROM evidence_link e JOIN source_record s ON s.id=e.source_id
     LEFT JOIN knowledge_claim c ON c.id=e.claim_id
     WHERE

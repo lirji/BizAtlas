@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-40",
+  "id": "pkg.module.account-security",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "账户管理研究参考",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "用户可管理密码、联系标识、验证器、设备会话和退出申请。客服仅按授权协助核对。",
+  "members": [
+    {
+      "ref": "cap.account.verified-recovery@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 密码修改与账户恢复"
+    },
+    {
+      "ref": "scn.account.verified-recovery@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 密码修改与账户恢复演练"
+    },
+    {
+      "ref": "fn.account.verified-recovery.operate@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 密码修改与账户恢复操作"
+    },
+    {
+      "ref": "rule.account.verified-recovery.conditions@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 密码修改与账户恢复判断条件"
+    },
+    {
+      "ref": "cap.account.unlink-login-method@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 手机、邮箱及第三方身份绑定与解绑"
+    },
+    {
+      "ref": "scn.account.unlink-login-method@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 手机、邮箱及第三方身份绑定与解绑演练"
+    },
+    {
+      "ref": "fn.account.unlink-login-method.operate@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 手机、邮箱及第三方身份绑定与解绑操作"
+    },
+    {
+      "ref": "rule.account.unlink-login-method.conditions@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 手机、邮箱及第三方身份绑定与解绑判断条件"
+    },
+    {
+      "ref": "cap.account.close-request@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 申请销户、撤销访问和存量处理"
+    },
+    {
+      "ref": "scn.account.close-request@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 申请销户、撤销访问和存量处理演练"
+    },
+    {
+      "ref": "fn.account.close-request.operate@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 申请销户、撤销访问和存量处理操作"
+    },
+    {
+      "ref": "rule.account.close-request.conditions@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 申请销户、撤销访问和存量处理判断条件"
+    },
+    {
+      "ref": "ux.account.security-and-devices@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 C端账户安全、恢复及设备"
+    },
+    {
+      "ref": "flow.account.security-lifecycle@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 账户安全、联系方式与退出流程"
+    },
+    {
+      "ref": "case.account.lost-contact@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 停用手机号的安全恢复案例"
+    },
+    {
+      "ref": "check.account.recover-and-close-acceptance@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 账号恢复、解绑及销户验收"
+    },
+    {
+      "ref": "fn.account.session-control.operate@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 登录会话、续期、退出与下线操作"
+    },
+    {
+      "ref": "cap.account.session-control@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 登录会话、续期、退出与下线"
+    },
+    {
+      "ref": "rule.account.session-control.conditions@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 登录会话、续期、退出与下线判断条件"
+    }
+  ],
+  "relations": [
+    "rel.rule.account.session-control.conditions.governs.fn.account.session-control.operate@1",
+    "rel.cap.account.verified-recovery.has-scenario.scn.account.verified-recovery@1",
+    "rel.scn.account.verified-recovery.realized-by.fn.account.verified-recovery.operate@1",
+    "rel.rule.account.verified-recovery.conditions.governs.fn.account.verified-recovery.operate@1",
+    "rel.cap.account.unlink-login-method.has-scenario.scn.account.unlink-login-method@1",
+    "rel.scn.account.unlink-login-method.realized-by.fn.account.unlink-login-method.operate@1",
+    "rel.rule.account.unlink-login-method.conditions.governs.fn.account.unlink-login-method.operate@1",
+    "rel.cap.account.close-request.has-scenario.scn.account.close-request@1",
+    "rel.scn.account.close-request.realized-by.fn.account.close-request.operate@1",
+    "rel.rule.account.close-request.conditions.governs.fn.account.close-request.operate@1",
+    "rel.ux.account.security-and-devices.related-to.fn.account.verified-recovery.operate@1",
+    "rel.ux.account.security-and-devices.related-to.fn.account.session-control.operate@1",
+    "rel.ux.account.security-and-devices.related-to.fn.account.unlink-login-method.operate@1",
+    "rel.check.account.recover-and-close-acceptance.related-to.flow.account.security-lifecycle@1",
+    "rel.flow.account.security-lifecycle.references.case.account.lost-contact@1",
+    "rel.flow.account.security-lifecycle.references.ux.account.security-and-devices@1",
+    "rel.flow.account.security-lifecycle.references.fn.account.verified-recovery.operate@1",
+    "rel.flow.account.security-lifecycle.references.fn.account.unlink-login-method.operate@1",
+    "rel.flow.account.security-lifecycle.references.fn.account.close-request.operate@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "真实恢复容量、通知到达、依法留存及销户期限需场景和制度确认。"
+  ],
+  "reviewTrigger": "来源、企业规则或系统职责范围变化时复核"
+}

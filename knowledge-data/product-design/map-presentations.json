@@ -57,14 +57,6 @@
         "flow.points.order-reward-reversal@1"
       ]
     },
-    "module.open-platform.authorization": {
-      "depth": "D2",
-      "since": 11,
-      "anchors": [
-        "ux.integration.access-requests@1",
-        "check.integration.install-revocation@1"
-      ]
-    },
     "module.open-platform.webhook": {
       "depth": "D2",
       "since": 11,
@@ -222,14 +214,6 @@
         "scn.erp.operating-analysis@1"
       ]
     },
-    "module.erp.operating-map": {
-      "depth": "D1",
-      "since": 31,
-      "anchors": [
-        "cap.erp.operating-map@1",
-        "scn.erp.operating-map@1"
-      ]
-    },
     "module.finance.supplier-payment-bank-reconciliation": {
       "depth": "D3",
       "since": 32,
@@ -380,6 +364,36 @@
         "ux.oa.quorum-desk@1",
         "fn.oa.publish-quorum@1",
         "flow.oa.parallel-approval-decision@1"
+      ]
+    },
+    "module.membership.onboarding": {
+      "depth": "D3",
+      "since": 40,
+      "anchors": [
+        "cap.account.self-register@1",
+        "ux.account.register-entry@1",
+        "flow.account.register-to-session@1",
+        "check.account.full-entry-acceptance@1"
+      ]
+    },
+    "module.membership.account": {
+      "depth": "D2",
+      "since": 40,
+      "anchors": [
+        "cap.account.verified-recovery@1",
+        "ux.account.security-and-devices@1",
+        "flow.account.security-lifecycle@1",
+        "check.account.recover-and-close-acceptance@1"
+      ]
+    },
+    "module.membership.identity": {
+      "depth": "D2",
+      "since": 40,
+      "anchors": [
+        "cap.account.merge-conflict@1",
+        "ux.account.identity-ops@1",
+        "flow.account.identity-resolution@1",
+        "check.account.merge-review-acceptance@1"
       ]
     }
   },
@@ -1266,6 +1280,65 @@
           "from": "汇总拒绝",
           "to": "归档",
           "evidence": "查询执行和审计"
+        }
+      ]
+    },
+    "flow.account.register-to-session@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "选择入口与确认作用域",
+          "lane": "消费者／企业成员"
+        },
+        {
+          "label": "核对认证并处理风险",
+          "lane": "认证／安全"
+        },
+        {
+          "label": "创建会话、记录与通知",
+          "lane": "会话与审计"
+        },
+        {
+          "label": "查看设备、回收访问或人工恢复",
+          "lane": "用户／客服复核"
+        }
+      ],
+      "branches": [
+        {
+          "clause": 0,
+          "step": 1
+        },
+        {
+          "clause": 1,
+          "step": 1
+        },
+        {
+          "clause": 2,
+          "step": 3
+        }
+      ],
+      "transitions": [
+        {
+          "from": "已受理",
+          "to": "待验证",
+          "evidence": "选择入口与确认作用域"
+        },
+        {
+          "from": "待验证",
+          "to": "已认证",
+          "evidence": "核对认证并处理风险"
+        },
+        {
+          "from": "已认证",
+          "to": "会话有效",
+          "evidence": "创建会话、记录与通知"
+        },
+        {
+          "from": "会话有效",
+          "to": "撤销或恢复",
+          "evidence": "查看设备、回收访问或人工恢复"
         }
       ]
     }

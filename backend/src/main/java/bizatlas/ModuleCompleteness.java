@@ -1,0 +1,206 @@
+package bizatlas;
+
+import org.springframework.stereotype.Service;
+import tools.jackson.databind.JsonNode;
+
+import java.util.*;
+
+import static bizatlas.SeedData.*;
+import static bizatlas.AtlasRead.number;
+import static bizatlas.AtlasRead.string;
+
+/** 用同一发行的实际可读成员、菜单与证据审计模块，数量不代替深度走查。 */
+@Service
+final class ModuleCompleteness {
+    private static final List<String> CORE = List.of("SCENARIO", "FUNCTION", "MENU", "UX_PATTERN");
+    private static final List<String> SECTIONS = List.of("OVERVIEW", "CAPABILITY", "SCENARIO", "CASE", "FUNCTION",
+            "MENU", "UX_PATTERN", "FLOW", "RULE", "METRIC", "DOMAIN_MODEL", "ACCESS_PATTERN", "TECHNIQUE",
+            "CHECK", "DEPENDENCIES", "VISUAL", "SOURCE");
+    private static final Set<String> REFERENCE_MODULES = Set.of("module.b-end.list", "module.b-end.form", "module.b-end.detail");
+    private static final Set<String> RELATION_TYPES = Set.of("RELATED_TO", "REFERENCES", "REQUIRES", "REALIZED_BY", "HAS_SCENARIO");
+    private static final Map<String, String> REFERENCE_EXCEPTIONS = Map.of(
+            "MENU", "此模块提供跨业务页面模式。菜单和终端入口由采用它的具体系统维护。",
+            "METRIC", "此模块提供页面模式。运营指标由使用该页面的具体业务定义。");
+    private static final List<String> DESIGN = List.of("OVERVIEW", "CAPABILITY", "SCENARIO", "CASE", "FUNCTION",
+            "MENU", "UX_PATTERN", "FLOW", "RULE", "VISUAL", "SOURCE");
+    private static final List<String> ENGINEERING = List.of("METRIC", "DOMAIN_MODEL", "ACCESS_PATTERN", "TECHNIQUE", "CHECK", "DEPENDENCIES");
+
+    enum Status { UNBUILT, BASIC, PARTIAL, DESIGN_READY, ENGINEERING_READY, UNVERIFIED }
+    enum State { PRESENT, MISSING, UNASSESSED, RELATED_UNLINKED, REUSABLE_OTHER_DOMAIN, PACK_ONLY, UNREADABLE, NOT_APPLICABLE }
+    enum Pack { LINKED, UNRESOLVED, NOT_LINKED }
+    record Candidate(AtlasRead.Ref ref, String title) {}
+    record Section(String key, long count, boolean expected, State state, String note, List<Candidate> candidates) {}
+    record Evidence(long publicSources, long supportedE1, long supportedE2) {}
+    record Module(String key, String title, String topic, String topicTitle, String domain, String depth,
+                  long knowledge, int coreEmpty, long plannedRelated, long plannedInDomain, long unreadableRefs,
+                  Pack pack, Status status, Evidence evidence, List<Section> sections, List<String> gaps) {}
+    record Report(AtlasRead.Context release, int topics, long plannedNodes, List<Module> modules) {}
+    private record Citation(String source, String claim, String level, boolean supports) {}
+
+    private final ExploreRead explore;
+    private final AtlasMapper mapper;
+    private final SystemPack packs;
+
+    ModuleCompleteness(ExploreRead explore, AtlasMapper mapper, SystemPack packs) {
+        this.explore = explore;
+        this.mapper = mapper;
+        this.packs = packs;
+    }
+
+    /** 已审定的页面模式例外适用于这三个共享参考入口，并且仍向读者说明责任归属。 */
+    static Map<String, String> inapplicable(String key) {
+        return REFERENCE_MODULES.contains(key) ? REFERENCE_EXCEPTIONS : Map.of();
+    }
+
+    Report read(AtlasRead.View view) {
+        if (!view.space.admin()) throw ApiError.forbidden();
+        if (view.context == null || !"EXPLORE".equals(view.channel)) throw ApiError.missing();
+        var sources = sources(view);
+        var neighbors = neighbors(view);
+        Long seedRelease = mapper.researchBase(view.manifest, view.space.id());
+        var topics = fields(view.catalog().path("topics"));
+        var modules = new ArrayList<Module>();
+        long planned = 0;
+        for (var topic : topics) {
+            for (var domain : fields(topic.getValue().path("domains"))) {
+                planned += planned(domain.getValue().path("groups"), Set.of(), true);
+            }
+            for (var group : topic.getValue().path("moduleGroups")) {
+                for (var module : group.path("modules")) {
+                    modules.add(module(view, topic.getKey(), topic.getValue(), module, seedRelease, sources, neighbors));
+                }
+            }
+        }
+        modules.sort(Comparator.comparing(Module::topic).thenComparing(Module::key));
+        return new Report(view.context, topics.size(), planned, List.copyOf(modules));
+    }
+
+    private Module module(AtlasRead.View view, String topic, JsonNode topicConfig, JsonNode module,
+                          Long seedRelease, Map<Long, Set<Citation>> sources, Map<Long, Set<Long>> neighbors) {
+        var summary = explore.moduleSummary(view, module);
+        var overview = explore.moduleOverview(view, module, summary);
+        String key = t(module, "key");
+        String domain = t(module, "domain");
+        var members = explore.moduleMembers(view, module);
+        var versions = new HashSet<Long>();
+        var visibleRefs = new HashSet<String>();
+        var counts = new HashMap<String, Long>();
+        var sourceRefs = new HashSet<String>();
+        var e1 = new HashSet<String>();
+        var e2 = new HashSet<String>();
+        for (var card : members) {
+            long id = number(card, "vid");
+            versions.add(id);
+            visibleRefs.add(string(card, "id") + "@" + number(card, "version"));
+            String type = string(card, "type");
+            counts.merge(type, 1L, Long::sum);
+            for (var citation : sources.getOrDefault(id, Set.of())) {
+                sourceRefs.add(citation.source());
+                if (citation.supports() && "E1".equals(citation.level())) e1.add(id + ":" + citation.claim());
+                if (citation.supports() && "E2".equals(citation.level())) e2.add(id + ":" + citation.claim());
+            }
+            var example = view.reading(card).path("example");
+            if (example.has("illustration") || example.has("comparison") || example.has("funnel")
+                    || example.has("hybridBilling") || view.designSample(card).has("prototype")) counts.merge("VISUAL", 1L, Long::sum);
+        }
+        counts.put("SOURCE", (long) sourceRefs.size());
+        counts.put("OVERVIEW", overview.get("description") == null ? 0L : 1L);
+        counts.put("MENU", size(overview.get("menus")));
+        counts.put("DEPENDENCIES", size(overview.get("dependencies")));
+
+        var reusable = new TreeSet<Long>();
+        versions.forEach(vid -> reusable.addAll(neighbors.getOrDefault(vid, Set.of())));
+        reusable.removeAll(versions);
+        String packKey = t(module, "researchPack");
+        var pack = packKey == null ? null : packs.auditLink(view, seedRelease, packKey);
+        var packCards = pack == null ? List.<Map<String, Object>>of() : pack.references().stream()
+                .filter(ref -> !visibleRefs.contains(ref)).sorted().map(view::byExactRef).filter(Objects::nonNull).toList();
+        var exceptions = inapplicable(key);
+        long unreadable = module.path("refs").size() - members.size();
+        boolean unavailable = unreadable > 0 && members.isEmpty();
+        var sections = SECTIONS.stream().map(section -> section(view, section, domain, counts, reusable, exceptions, unavailable, packCards)).toList();
+        int coreEmpty = (int) sections.stream().filter(section -> CORE.contains(section.key())
+                && section.count() == 0 && section.state() != State.NOT_APPLICABLE).count();
+        String depth = (String) summary.get("depth");
+        Status status = status(members.size(), unreadable, counts, sections, depth);
+        var nodes = topicConfig.path("domains").path(domain).path("groups");
+        return new Module(key, t(module, "title"), topic, t(topicConfig, "title"), domain, depth, members.size(),
+                coreEmpty, planned(nodes, visibleRefs, false), planned(nodes, Set.of(), true), unreadable,
+                pack == null ? Pack.NOT_LINKED : pack.resolved() ? Pack.LINKED : Pack.UNRESOLVED,
+                status, new Evidence(sourceRefs.size(), e1.size(), e2.size()), sections, strings(module.path("gaps")));
+    }
+
+    private Section section(AtlasRead.View view, String key, String domain, Map<String, Long> counts,
+                            Set<Long> reusable, Map<String, String> exceptions, boolean unavailable,
+                            List<Map<String, Object>> packCards) {
+        long count = counts.getOrDefault(key, 0L);
+        boolean expected = DESIGN.contains(key) && !exceptions.containsKey(key);
+        if (count > 0) return new Section(key, count, expected, State.PRESENT, null, List.of());
+        if (exceptions.containsKey(key)) return new Section(key, 0, false, State.NOT_APPLICABLE, exceptions.get(key), List.of());
+        if (unavailable) return new Section(key, 0, expected, State.UNREADABLE, null, List.of());
+        var selections = packCards.stream().filter(card -> key.equals(card.get("type"))).limit(3).toList();
+        if (!selections.isEmpty()) return new Section(key, 0, expected, State.PACK_ONLY, null,
+                selections.stream().map(card -> new Candidate(view.ref(card), string(card, "title"))).toList());
+        var related = reusable.stream().map(view.index()::get).filter(Objects::nonNull)
+                .filter(card -> key.equals(card.get("type"))).limit(3).toList();
+        if (!related.isEmpty()) {
+            State state = related.stream().anyMatch(card -> domain.equals(view.classification(card).get("primaryDomain")))
+                    ? State.RELATED_UNLINKED : State.REUSABLE_OTHER_DOMAIN;
+            return new Section(key, 0, expected, state, null,
+                    related.stream().map(card -> new Candidate(view.ref(card), string(card, "title"))).toList());
+        }
+        return new Section(key, 0, expected, expected ? State.MISSING : State.UNASSESSED, null, List.of());
+    }
+
+    private Status status(int count, long unreadable, Map<String, Long> counts, List<Section> sections, String depth) {
+        if (unreadable > 0) return Status.UNVERIFIED;
+        if (count == 0) return Status.UNBUILT;
+        // 栏目齐备和既有深度验收须同时成立。无深度证据的模块继续保留部分覆盖。
+        boolean design = sections.stream().noneMatch(section -> section.expected() && section.count() == 0);
+        if (design && "D3".equals(depth)
+                && ENGINEERING.stream().allMatch(key -> counts.getOrDefault(key, 0L) > 0)) return Status.ENGINEERING_READY;
+        if (design && Set.of("D2", "D3").contains(Objects.requireNonNullElse(depth, ""))) return Status.DESIGN_READY;
+        return count == 1 || "D1".equals(depth) ? Status.BASIC : Status.PARTIAL;
+    }
+
+    private long planned(JsonNode nodes, Set<String> refs, boolean related) {
+        long count = 0;
+        for (var node : nodes) {
+            boolean belongs = related || refs.contains(Objects.requireNonNullElse(t(node, "ref"), ""));
+            if (belongs && "PLANNED".equals(t(node, "status"))) ++count;
+            count += planned(node.path("children"), refs, belongs);
+        }
+        return count;
+    }
+
+    private Map<Long, Set<Citation>> sources(AtlasRead.View view) {
+        var result = new HashMap<Long, Set<Citation>>();
+        if (view.index().isEmpty()) return result;
+        // 沿用研究包的证据披露规则，只汇总已授权且实际能引出的来源。
+        for (var evidence : mapper.exportEvidence(view.space.id(), view.index().keySet(), Set.of())) {
+            Object allowed = evidence.get("permitted");
+            if (Boolean.TRUE.equals(allowed) || allowed instanceof Number n && n.intValue() == 1) {
+                result.computeIfAbsent(number(evidence, "cardVid"), ignored -> new HashSet<>())
+                        .add(new Citation(evidence.get("sourceKey") + "@" + evidence.get("sourceVersion"),
+                                string(evidence, "claimKey"), string(evidence, "claimLevel"), "SUPPORTS".equals(evidence.get("stance"))));
+            }
+        }
+        return result;
+    }
+
+    private Map<Long, Set<Long>> neighbors(AtlasRead.View view) {
+        var result = new HashMap<Long, Set<Long>>();
+        for (var edge : view.edges()) {
+            if (!RELATION_TYPES.contains(edge.get("type"))) continue;
+            long source = number(edge, "sourceVid");
+            long target = number(edge, "targetVid");
+            result.computeIfAbsent(source, ignored -> new HashSet<>()).add(target);
+            result.computeIfAbsent(target, ignored -> new HashSet<>()).add(source);
+        }
+        return result;
+    }
+
+    private long size(Object values) {
+        return values instanceof Collection<?> rows ? rows.size() : 0;
+    }
+}

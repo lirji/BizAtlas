@@ -1,0 +1,141 @@
+import { useEffect, useRef, useState } from "react";
+import { Button, Input, Select } from "antd";
+import { Link, useSearchParams } from "react-router";
+import { refLink, useRead } from "./api";
+import { Feedback, Load, TableScroll } from "./components/presentation";
+import type { Ref, Release } from "./contracts";
+import "./styles/module-completeness.css";
+
+const labels = {
+  OVERVIEW: "概览", CAPABILITY: "能力", SCENARIO: "场景", CASE: "案例",
+  FUNCTION: "功能", MENU: "菜单", UX_PATTERN: "页面", FLOW: "流程",
+  RULE: "规则", METRIC: "指标", DOMAIN_MODEL: "模型", ACCESS_PATTERN: "权限",
+  TECHNIQUE: "技术", CHECK: "验收", DEPENDENCIES: "依赖", VISUAL: "可视资料", SOURCE: "公开来源",
+} as const;
+
+const statuses = {
+  UNBUILT: "尚未建设", BASIC: "基础知识", PARTIAL: "部分覆盖",
+  DESIGN_READY: "可参考产品设计", ENGINEERING_READY: "可参考系统建设", UNVERIFIED: "待核验",
+} as const;
+
+const states = {
+  PRESENT: "已有可读内容", MISSING: "必查栏目缺少可读引用", UNASSESSED: "适用性待核验",
+  RELATED_UNLINKED: "关联知识未编入模块", REUSABLE_OTHER_DOMAIN: "可跨领域复用",
+  PACK_ONLY: "研究包含有可读引用，页面待编排",
+  UNREADABLE: "当前发行或权限不可读", NOT_APPLICABLE: "不适用",
+} as const;
+type Section = {
+  key: keyof typeof labels;
+  count: number;
+  expected: boolean;
+  state: keyof typeof states;
+  note?: string;
+  candidates: { ref: Ref; title: string }[];
+};
+type CoverageModule = {
+  key: string;
+  title: string;
+  topic: string;
+  topicTitle: string;
+  domain: string;
+  depth?: "D1" | "D2" | "D3";
+  knowledge: number;
+  coreEmpty: number;
+  plannedRelated: number;
+  plannedInDomain: number;
+  unreadableRefs: number;
+  pack: "LINKED" | "UNRESOLVED" | "NOT_LINKED";
+  status: keyof typeof statuses;
+  evidence?: { publicSources: number; supportedE1: number; supportedE2: number };
+  sections: Section[];
+  gaps: string[];
+};
+type Matrix = { release: Release; topics: number; plannedNodes: number; modules: CoverageModule[] };
+
+const packs = { LINKED: "精确包已登记", UNRESOLVED: "编排引用待核", NOT_LINKED: "尚未登记独立包" };
+
+export function ModuleCompletenessWorkspace({ active }: { active: boolean }) {
+  const [params] = useSearchParams();
+  const release = params.get("release");
+  const path = "/manage/module-completeness" + (release ? "?" + new URLSearchParams({ release }) : "");
+  const query = useRead<Matrix>(path, active);
+  return <Load state={query}>{report => <MatrixTable report={report} />}</Load>;
+}
+
+function MatrixTable({ report }: { report: Matrix }) {
+  const [term, setTerm] = useState("");
+  const [topic, setTopic] = useState("");
+  const [status, setStatus] = useState("");
+  const [coreOnly, setCoreOnly] = useState(false);
+  const [selected, setSelected] = useState("");
+  const detail = useRef<HTMLElement>(null);
+  const query = term.trim().toLocaleLowerCase();
+  const modules = report.modules.filter(m => (!topic || topic === m.topic) && (!status || status === m.status)
+      && (!coreOnly || m.coreEmpty >= 2) && (!query || (m.title + " " + m.key).toLocaleLowerCase().includes(query)));
+  modules.sort((a, b) => b.coreEmpty - a.coreEmpty || a.knowledge - b.knowledge);
+  const attention = report.modules.filter(module => module.coreEmpty >= 2).length;
+  const chosen = modules.find(module => module.key === selected);
+  const chosenKey = chosen?.key;
+  useEffect(() => {
+    if (chosenKey) detail.current?.focus();
+  }, [chosenKey]);
+  const topics = [...new Map(report.modules.map(module => [module.topic, module.topicTitle])).entries()];
+  const link = (m: CoverageModule) => "/map/" + m.topic + "?" + new URLSearchParams({
+    module: m.key, release: String(report.release.sequence),
+  });
+
+  return <section className="completeness" aria-label="业务模块完整性矩阵">
+    <div className="completeness-intro">
+      <h2>业务模块完整性矩阵</h2>
+      <p>探索发行 {report.release.sequence} · {report.topics} 个专题 · {report.modules.length} 个模块 · {report.plannedNodes} 个待建能力节点</p>
+      <p>有 {attention} 个模块的场景、功能、菜单、页面四项中至少两项为空。深度按已登记的走查显示，完成度还检查适用栏目和证据。</p>
+    </div>
+    <div className="completeness-filters">
+      <Input aria-label="查找模块" placeholder="模块名称或编码" value={term} onChange={e => setTerm(e.target.value)} allowClear />
+      <Select aria-label="按业务专题筛选" value={topic} onChange={setTopic}
+        options={[{ value: "", label: "全部专题" }, ...topics.map(([value, label]) => ({ value, label }))]} />
+      <Select aria-label="按完整性状态筛选" value={status} onChange={setStatus}
+        options={[{ value: "", label: "全部完成度" }, ...Object.entries(statuses).map(([value, label]) => ({ value, label }))]} />
+      <Button aria-pressed={coreOnly} type={coreOnly ? "primary" : "default"} onClick={() => setCoreOnly(!coreOnly)}>核心多项为空</Button>
+    </div>
+    <p aria-live="polite">当前显示 {modules.length} 个模块。空栏目可展开核对。</p>
+    {modules.length ? <TableScroll label="模块各栏目内容、深度与待建节点">
+      <table className="completeness-table">
+        <thead><tr>
+          <th scope="col">业务模块</th><th scope="col">所属专题</th><th scope="col">完成度</th><th scope="col">深度</th>
+          {Object.values(labels).map(label => <th scope="col" key={label}>{label}</th>)}
+          <th scope="col">关联待建</th><th scope="col">栏目核对</th>
+        </tr></thead>
+        <tbody>{modules.map(module => <tr key={module.key}>
+          <th scope="row"><Link to={link(module)}>{module.title}</Link></th><td>{module.topicTitle}</td>
+          <td>{statuses[module.status]}</td><td>{module.depth ?? "待走查"}</td>
+          {module.sections.map(section => <td key={section.key}>
+            <span className="completeness-count" data-state={section.state}
+              title={section.note ?? states[section.state]}>{section.state === "NOT_APPLICABLE" ? "不适用" : section.count}
+            </span>
+          </td>)}
+          <td>{module.plannedRelated}</td>
+          <td><Button size="small" aria-expanded={selected === module.key}
+            aria-controls={selected === module.key ? "module-completeness-detail" : undefined}
+            onClick={() => setSelected(current => current === module.key ? "" : module.key)}>核对{module.title}</Button></td>
+        </tr>)}</tbody>
+      </table>
+    </TableScroll> : <Feedback message="当前筛选没有找到模块。" />}
+    {chosen && <section className="completeness-detail" aria-label={chosen.title + "栏目核对"}
+      id="module-completeness-detail" tabIndex={-1} ref={detail}>
+      <h3>{chosen.title}栏目核对</h3>
+      <p>{packs[chosen.pack]} · {chosen.unreadableRefs} 项目录引用当前不可读 · 所属领域 {chosen.plannedInDomain} 个待建节点</p>
+      {chosen.evidence && <p>可公开追溯的证据支持 E1 陈述 {chosen.evidence.supportedE1} 项、E2 陈述 {chosen.evidence.supportedE2} 项。</p>}
+      <ul>{chosen.sections.filter(section => section.count === 0).map(section => <li key={section.key}>
+        <strong>{labels[section.key]} · {states[section.state]}</strong>
+        {section.note && <p>{section.note}</p>}
+        {section.candidates.length > 0 && <ul>{section.candidates.map(candidate =>
+          <li key={candidate.ref.id + "@" + candidate.ref.version}>
+            <Link to={refLink(candidate.ref, report.release.sequence)}>{candidate.title}</Link>
+          </li>)}</ul>}
+      </li>)}</ul>
+      {chosen.gaps.length > 0 && <ul>{chosen.gaps.map(gap => <li key={gap}>{gap}</li>)}</ul>}
+      <Link to={link(chosen) + "&area=gaps"}>查看模块知识缺口</Link>
+    </section>}
+  </section>;
+}

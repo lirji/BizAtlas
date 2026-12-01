@@ -112,6 +112,7 @@ export interface ModuleSummary {
 }
 export interface ModuleOverview extends ModuleSummary {
   guides?: ModuleGuide[];
+  inapplicable?: Record<string, string>;
   definition?: string;
   objects: string[];
   lifecycle: string[];

@@ -1,0 +1,232 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-40",
+  "id": "pkg.module.account-entry",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "注册登录研究参考",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "支持公域自助注册、已注册用户登录与企业邀请或SSO。验证进入会话，风险、恢复和账户关联各有独立结果。",
+  "members": [
+    {
+      "ref": "cap.account.self-register@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 手机号、邮箱与账号自助注册"
+    },
+    {
+      "ref": "scn.account.self-register@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 手机号、邮箱与账号自助注册演练"
+    },
+    {
+      "ref": "fn.account.self-register.operate@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 手机号、邮箱与账号自助注册操作"
+    },
+    {
+      "ref": "rule.account.self-register.conditions@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 手机号、邮箱与账号自助注册判断条件"
+    },
+    {
+      "ref": "cap.account.sign-in@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 密码、验证码、扫码、授权与无密码登录"
+    },
+    {
+      "ref": "scn.account.sign-in@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 密码、验证码、扫码、授权与无密码登录演练"
+    },
+    {
+      "ref": "fn.account.sign-in.operate@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 密码、验证码、扫码、授权与无密码登录操作"
+    },
+    {
+      "ref": "rule.account.sign-in.conditions@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 密码、验证码、扫码、授权与无密码登录判断条件"
+    },
+    {
+      "ref": "cap.account.enterprise-invitation@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 企业邀请、身份首选与SSO"
+    },
+    {
+      "ref": "scn.account.enterprise-invitation@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 企业邀请、身份首选与SSO演练"
+    },
+    {
+      "ref": "fn.account.enterprise-invitation.operate@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 企业邀请、身份首选与SSO操作"
+    },
+    {
+      "ref": "rule.account.enterprise-invitation.conditions@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 企业邀请、身份首选与SSO判断条件"
+    },
+    {
+      "ref": "cap.account.step-up@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 新设备、风险判断和多因素核验"
+    },
+    {
+      "ref": "scn.account.step-up@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 新设备、风险判断和多因素核验演练"
+    },
+    {
+      "ref": "fn.account.step-up.operate@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 新设备、风险判断和多因素核验操作"
+    },
+    {
+      "ref": "rule.account.step-up.conditions@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 新设备、风险判断和多因素核验判断条件"
+    },
+    {
+      "ref": "cap.account.session-control@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 登录会话、续期、退出与下线"
+    },
+    {
+      "ref": "scn.account.session-control@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 登录会话、续期、退出与下线演练"
+    },
+    {
+      "ref": "fn.account.session-control.operate@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 登录会话、续期、退出与下线操作"
+    },
+    {
+      "ref": "rule.account.session-control.conditions@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 登录会话、续期、退出与下线判断条件"
+    },
+    {
+      "ref": "ux.account.register-entry@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 C端注册与协议确认"
+    },
+    {
+      "ref": "ux.account.login-entry@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 C端登录、扫码与二次验证"
+    },
+    {
+      "ref": "ux.account.registration-ops@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 B端注册渠道与失败分析台"
+    },
+    {
+      "ref": "flow.account.register-to-session@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 从注册或登录到有效会话泳道"
+    },
+    {
+      "ref": "model.account.login-subject-session@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 账号、登录挑战、主体映射与会话对象"
+    },
+    {
+      "ref": "access.account.secure-roles@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 本人、客服、安全复核的权限矩阵"
+    },
+    {
+      "ref": "tech.account.session-proof@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 登录、失效与恢复的实现参考"
+    },
+    {
+      "ref": "metric.account.registration-auth-funnel@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 注册转化率、登录成功率与验证通过率"
+    },
+    {
+      "ref": "case.account.registration-product-comparison@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 国内外登录、设备和账号恢复机制对照"
+    },
+    {
+      "ref": "check.account.full-entry-acceptance@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 注册、登录、风险和会话验收"
+    },
+    {
+      "ref": "fn.account.verified-recovery.operate@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 密码修改与账户恢复操作"
+    },
+    {
+      "ref": "cap.account.verified-recovery@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 密码修改与账户恢复"
+    },
+    {
+      "ref": "rule.account.verified-recovery.conditions@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 密码修改与账户恢复判断条件"
+    },
+    {
+      "ref": "fn.account.merge-conflict.operate@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 多渠道主体冲突与人工合并操作"
+    },
+    {
+      "ref": "cap.account.merge-conflict@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 多渠道主体冲突与人工合并"
+    },
+    {
+      "ref": "rule.account.merge-conflict.conditions@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 多渠道主体冲突与人工合并判断条件"
+    }
+  ],
+  "relations": [
+    "rel.cap.account.self-register.has-scenario.scn.account.self-register@1",
+    "rel.scn.account.self-register.realized-by.fn.account.self-register.operate@1",
+    "rel.rule.account.self-register.conditions.governs.fn.account.self-register.operate@1",
+    "rel.cap.account.sign-in.has-scenario.scn.account.sign-in@1",
+    "rel.scn.account.sign-in.realized-by.fn.account.sign-in.operate@1",
+    "rel.rule.account.sign-in.conditions.governs.fn.account.sign-in.operate@1",
+    "rel.cap.account.enterprise-invitation.has-scenario.scn.account.enterprise-invitation@1",
+    "rel.scn.account.enterprise-invitation.realized-by.fn.account.enterprise-invitation.operate@1",
+    "rel.rule.account.enterprise-invitation.conditions.governs.fn.account.enterprise-invitation.operate@1",
+    "rel.cap.account.step-up.has-scenario.scn.account.step-up@1",
+    "rel.scn.account.step-up.realized-by.fn.account.step-up.operate@1",
+    "rel.rule.account.step-up.conditions.governs.fn.account.step-up.operate@1",
+    "rel.cap.account.session-control.has-scenario.scn.account.session-control@1",
+    "rel.scn.account.session-control.realized-by.fn.account.session-control.operate@1",
+    "rel.rule.account.session-control.conditions.governs.fn.account.session-control.operate@1",
+    "rel.rule.account.verified-recovery.conditions.governs.fn.account.verified-recovery.operate@1",
+    "rel.cap.account.self-register.contains.cap.account.merge-conflict@1",
+    "rel.rule.account.merge-conflict.conditions.governs.fn.account.merge-conflict.operate@1",
+    "rel.ux.account.register-entry.related-to.fn.account.self-register.operate@1",
+    "rel.ux.account.login-entry.related-to.fn.account.sign-in.operate@1",
+    "rel.ux.account.login-entry.related-to.fn.account.step-up.operate@1",
+    "rel.ux.account.login-entry.related-to.fn.account.enterprise-invitation.operate@1",
+    "rel.ux.account.registration-ops.related-to.fn.account.self-register.operate@1",
+    "rel.check.account.full-entry-acceptance.related-to.flow.account.register-to-session@1",
+    "rel.flow.account.register-to-session.references.case.account.registration-product-comparison@1",
+    "rel.flow.account.register-to-session.references.model.account.login-subject-session@1",
+    "rel.flow.account.register-to-session.references.access.account.secure-roles@1",
+    "rel.flow.account.register-to-session.references.tech.account.session-proof@1",
+    "rel.flow.account.register-to-session.references.metric.account.registration-auth-funnel@1",
+    "rel.flow.account.register-to-session.references.ux.account.register-entry@1",
+    "rel.flow.account.register-to-session.references.ux.account.login-entry@1",
+    "rel.flow.account.register-to-session.references.ux.account.registration-ops@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "第三方渠道资格、未成年人及信用或高风险行业的证明要求需按真实业务核验。"
+  ],
+  "reviewTrigger": "来源、企业规则或系统职责范围变化时复核"
+}

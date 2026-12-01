@@ -1,0 +1,2555 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-40",
+  "batchId": "batch.account-and-auth-completeness",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "cap.account.self-register",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "手机号、邮箱与账号自助注册",
+      "summary": "先确认注册渠道、标识归属和适用协议，再产生账户与登录回执。手机号、邮箱和用户名按各自规则处理。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "支持公域自助注册、已注册用户登录与企业邀请或SSO。验证进入会话，风险、恢复和账户关联各有独立结果。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "只建立一个账户。可回查申请标识、协议版本、账号创建和会话是否确立。",
+        "boundary": "注册成功、标识验证和注册后是否免排队进入会话分别受策略控制。保留协议版本、用途和选择。避免对外暴露他人账号存在性。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "先确认注册渠道、标识归属和适用协议，再产生账户与登录回执。手机号、邮箱和用户名按各自规则处理。"
+        }
+      ]
+    },
+    {
+      "id": "scn.account.self-register",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "手机号、邮箱与账号自助注册演练",
+      "summary": "只建立一个账户。可回查申请标识、协议版本、账号创建和会话是否确立。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "支持公域自助注册、已注册用户登录与企业邀请或SSO。验证进入会话，风险、恢复和账户关联各有独立结果。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "新用户选择邮箱注册，首次邮件延迟，随后从原有效申请继续。",
+        "path": "界面按手机号或邮箱显示验证步骤。发送结果不等于用户验证。用户提交正确且有效的验证码或链接，服务确认协议及标识归属。按配置创建账号或安全引导继续登录。",
+        "outcome": "只建立一个账户。可回查申请标识、协议版本、账号创建和会话是否确立。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "只建立一个账户。可回查申请标识、协议版本、账号创建和会话是否确立。"
+        }
+      ]
+    },
+    {
+      "id": "fn.account.self-register.operate",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "手机号、邮箱与账号自助注册操作",
+      "summary": "先确认注册渠道、标识归属和适用协议，再产生账户与登录回执。手机号、邮箱和用户名按各自规则处理。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "支持公域自助注册、已注册用户登录与企业邀请或SSO。验证进入会话，风险、恢复和账户关联各有独立结果。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "注册渠道、归一化的联系方式或用户名、启用的认证方式、条款版本。",
+        "behavior": "界面按手机号或邮箱显示验证步骤。发送结果不等于用户验证。用户提交正确且有效的验证码或链接，服务确认协议及标识归属。按配置创建账号或安全引导继续登录。",
+        "outcome": "只建立一个账户。可回查申请标识、协议版本、账号创建和会话是否确立。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "先确认注册渠道、标识归属和适用协议，再产生账户与登录回执。手机号、邮箱和用户名按各自规则处理。"
+        }
+      ]
+    },
+    {
+      "id": "rule.account.self-register.conditions",
+      "version": 1,
+      "type": "RULE",
+      "title": "手机号、邮箱与账号自助注册判断条件",
+      "summary": "注册成功、标识验证和注册后是否免排队进入会话分别受策略控制。保留协议版本、用途和选择。避免对外暴露他人账号存在性。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "支持公域自助注册、已注册用户登录与企业邀请或SSO。验证进入会话，风险、恢复和账户关联各有独立结果。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "标识与挑战绑定，申请仍在有效范围并通过必要风控。",
+        "decision": "界面按手机号或邮箱显示验证步骤。发送结果不等于用户验证。用户提交正确且有效的验证码或链接，服务确认协议及标识归属。按配置创建账号或安全引导继续登录。",
+        "counterexample": "已发送验证码但用户未完成验证时继续待验证，不计作注册成功。邮箱归属未知时不立即绑定已有账号。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "注册成功、标识验证和注册后是否免排队进入会话分别受策略控制。保留协议版本、用途和选择。避免对外暴露他人账号存在性。"
+        }
+      ]
+    },
+    {
+      "id": "cap.account.sign-in",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "密码、验证码、扫码、授权与无密码登录",
+      "summary": "已注册用户按启用方式认证。扫码确认、第三方回执和本系统会话分别校验，失败可安全换方式。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "支持公域自助注册、已注册用户登录与企业邀请或SSO。验证进入会话，风险、恢复和账户关联各有独立结果。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "二维码超时不登录，授权成功只建立一次会话。网页登录可恢复到原明确目标。",
+        "boundary": "密码、一次验证码、无密码及第三方入口按渠道配置。二维码只代表原登录申请；取消、过期与第三方不可用都可回退。错误提示不披露账号归属。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "已注册用户按启用方式认证。扫码确认、第三方回执和本系统会话分别校验，失败可安全换方式。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "微信开放平台网站应用可用登录二维码取得用户授权，再把回执交给网站。",
+          "evidence": [
+            {
+              "source": "src.tencent.wechat-qr-login",
+              "locator": "网站应用微信登录 / 网页扫码授权",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.account.sign-in",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "密码、验证码、扫码、授权与无密码登录演练",
+      "summary": "二维码超时不登录，授权成功只建立一次会话。网页登录可恢复到原明确目标。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "支持公域自助注册、已注册用户登录与企业邀请或SSO。验证进入会话，风险、恢复和账户关联各有独立结果。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "消费者用手机扫码，批准前二维码已过期，随后从原浏览器重新申请。",
+        "path": "按本次登录请求确认扫码结果。过期显示刷新入口并关闭旧会话请求。密码或短信渠道各自读取有效验证结果，成功后按风险情况换发本系统会话。",
+        "outcome": "二维码超时不登录，授权成功只建立一次会话。网页登录可恢复到原明确目标。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "二维码超时不登录，授权成功只建立一次会话。网页登录可恢复到原明确目标。"
+        }
+      ]
+    },
+    {
+      "id": "fn.account.sign-in.operate",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "密码、验证码、扫码、授权与无密码登录操作",
+      "summary": "已注册用户按启用方式认证。扫码确认、第三方回执和本系统会话分别校验，失败可安全换方式。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "支持公域自助注册、已注册用户登录与企业邀请或SSO。验证进入会话，风险、恢复和账户关联各有独立结果。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "一次登录申请、入口终端、目标应用、登录方式、渠道回执及状态。",
+        "behavior": "按本次登录请求确认扫码结果。过期显示刷新入口并关闭旧会话请求。密码或短信渠道各自读取有效验证结果，成功后按风险情况换发本系统会话。",
+        "outcome": "二维码超时不登录，授权成功只建立一次会话。网页登录可恢复到原明确目标。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "已注册用户按启用方式认证。扫码确认、第三方回执和本系统会话分别校验，失败可安全换方式。"
+        }
+      ]
+    },
+    {
+      "id": "rule.account.sign-in.conditions",
+      "version": 1,
+      "type": "RULE",
+      "title": "密码、验证码、扫码、授权与无密码登录判断条件",
+      "summary": "密码、一次验证码、无密码及第三方入口按渠道配置。二维码只代表原登录申请；取消、过期与第三方不可用都可回退。错误提示不披露账号归属。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "支持公域自助注册、已注册用户登录与企业邀请或SSO。验证进入会话，风险、恢复和账户关联各有独立结果。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "认证结果、原请求与用户已确认的操作一致，重复回执只显示同一结果。",
+        "decision": "按本次登录请求确认扫码结果。过期显示刷新入口并关闭旧会话请求。密码或短信渠道各自读取有效验证结果，成功后按风险情况换发本系统会话。",
+        "counterexample": "已扫码但没有确认、已取消或已过期都保持未授权，不自动使用历史账号登录。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "密码、一次验证码、无密码及第三方入口按渠道配置。二维码只代表原登录申请；取消、过期与第三方不可用都可回退。错误提示不披露账号归属。"
+        }
+      ]
+    },
+    {
+      "id": "cap.account.enterprise-invitation",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "企业邀请、身份首选与SSO",
+      "summary": "分开验证外部企业身份、成员关系、目标租户和应用授权。入职邀请可确认范围与有效期。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "支持公域自助注册、已注册用户登录与企业邀请或SSO。验证进入会话，风险、恢复和账户关联各有独立结果。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "组织A保留独立授权和审批回执，原B会话作用域未被改写。",
+        "boundary": "企业域名或外部登录成功只是输入；只有目标组织成员且有应用许可才建立对应访问。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "分开验证外部企业身份、成员关系、目标租户和应用授权。入职邀请可确认范围与有效期。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "阿里云 IDaaS 可按账号、邮箱或指定应用账号配置SAML身份标识，未配置对应应用账户可能无法登录。",
+          "evidence": [
+            {
+              "source": "src.aliyun.idaas-saml-users",
+              "locator": "单点登录配置项 / 应用账户",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.account.enterprise-invitation",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "企业邀请、身份首选与SSO演练",
+      "summary": "组织A保留独立授权和审批回执，原B会话作用域未被改写。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "支持公域自助注册、已注册用户登录与企业邀请或SSO。验证进入会话，风险、恢复和账户关联各有独立结果。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "组织A发来分析工具邀请。员工已经拥有组织B账户，点击邀请后须回到A的受控作用域。",
+        "path": "校验邀请范围及有效期，显示目标组织和应用。企业身份服务回传后核查受信来源和同一组织成员，再检查角色。没有许可时引导企业管理员处理。",
+        "outcome": "组织A保留独立授权和审批回执，原B会话作用域未被改写。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "组织A保留独立授权和审批回执，原B会话作用域未被改写。"
+        }
+      ]
+    },
+    {
+      "id": "fn.account.enterprise-invitation.operate",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "企业邀请、身份首选与SSO操作",
+      "summary": "分开验证外部企业身份、成员关系、目标租户和应用授权。入职邀请可确认范围与有效期。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "支持公域自助注册、已注册用户登录与企业邀请或SSO。验证进入会话，风险、恢复和账户关联各有独立结果。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "企业邀请、提供方、目标租户、外部主体、员工/应用授权及有效期。",
+        "behavior": "校验邀请范围及有效期，显示目标组织和应用。企业身份服务回传后核查受信来源和同一组织成员，再检查角色。没有许可时引导企业管理员处理。",
+        "outcome": "组织A保留独立授权和审批回执，原B会话作用域未被改写。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "分开验证外部企业身份、成员关系、目标租户和应用授权。入职邀请可确认范围与有效期。"
+        }
+      ]
+    },
+    {
+      "id": "rule.account.enterprise-invitation.conditions",
+      "version": 1,
+      "type": "RULE",
+      "title": "企业邀请、身份首选与SSO判断条件",
+      "summary": "企业域名或外部登录成功只是输入；只有目标组织成员且有应用许可才建立对应访问。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "支持公域自助注册、已注册用户登录与企业邀请或SSO。验证进入会话，风险、恢复和账户关联各有独立结果。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "当前邀请未撤回、提供方已配置且对应成员拥有应用许可。",
+        "decision": "校验邀请范围及有效期，显示目标组织和应用。企业身份服务回传后核查受信来源和同一组织成员，再检查角色。没有许可时引导企业管理员处理。",
+        "counterexample": "邮件域名相同的社会账号不会自动继承企业角色，外部登录完成也不保证应用授权。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "企业域名或外部登录成功只是输入；只有目标组织成员且有应用许可才建立对应访问。"
+        }
+      ]
+    },
+    {
+      "id": "cap.account.step-up",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "新设备、风险判断和多因素核验",
+      "summary": "同一登录路径按风险和操作能力要求补充验证，区分短信、验证器、通行密钥、风险复核与人工恢复。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "支持公域自助注册、已注册用户登录与企业邀请或SSO。验证进入会话，风险、恢复和账户关联各有独立结果。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "新设备风险有回执，高风险操作没有在因素不足时执行。",
+        "boundary": "风险标签作为信号。是否限注册、要求验证、临时锁定或转人工由风险策略决定。运营保留误伤申诉，不能代客户通过第二因素。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "同一登录路径按风险和操作能力要求补充验证，区分短信、验证器、通行密钥、风险复核与人工恢复。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "NIST 在认证器指南中以 WebAuthn 的验证方绑定说明一种抗钓鱼方法。",
+          "evidence": [
+            {
+              "source": "src.nist.guide-63b-authenticators",
+              "locator": "Phishing resistance / WebAuthn",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.account.step-up",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "新设备、风险判断和多因素核验演练",
+      "summary": "新设备风险有回执，高风险操作没有在因素不足时执行。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "支持公域自助注册、已注册用户登录与企业邀请或SSO。验证进入会话，风险、恢复和账户关联各有独立结果。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "用户首次从新浏览器登录，密码认证通过，准备修改恢复手机号。",
+        "path": "提示完成相应多因素验证，给用户清楚说明原因或备选方式。未满足访问级别的登录只获得有限操作，发送非敏感安全通知。",
+        "outcome": "新设备风险有回执，高风险操作没有在因素不足时执行。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "新设备风险有回执，高风险操作没有在因素不足时执行。"
+        }
+      ]
+    },
+    {
+      "id": "fn.account.step-up.operate",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "新设备、风险判断和多因素核验操作",
+      "summary": "同一登录路径按风险和操作能力要求补充验证，区分短信、验证器、通行密钥、风险复核与人工恢复。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "支持公域自助注册、已注册用户登录与企业邀请或SSO。验证进入会话，风险、恢复和账户关联各有独立结果。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "当前认证结果、可信设备、目标操作、风险裁决、可用的验证器和策略版本。",
+        "behavior": "提示完成相应多因素验证，给用户清楚说明原因或备选方式。未满足访问级别的登录只获得有限操作，发送非敏感安全通知。",
+        "outcome": "新设备风险有回执，高风险操作没有在因素不足时执行。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "同一登录路径按风险和操作能力要求补充验证，区分短信、验证器、通行密钥、风险复核与人工恢复。"
+        }
+      ]
+    },
+    {
+      "id": "rule.account.step-up.conditions",
+      "version": 1,
+      "type": "RULE",
+      "title": "新设备、风险判断和多因素核验判断条件",
+      "summary": "风险标签作为信号。是否限注册、要求验证、临时锁定或转人工由风险策略决定。运营保留误伤申诉，不能代客户通过第二因素。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "支持公域自助注册、已注册用户登录与企业邀请或SSO。验证进入会话，风险、恢复和账户关联各有独立结果。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "高风险动作先确认所需保障等级，无法验证则退出或进入有权恢复。",
+        "decision": "提示完成相应多因素验证，给用户清楚说明原因或备选方式。未满足访问级别的登录只获得有限操作，发送非敏感安全通知。",
+        "counterexample": "未经验证的新设备不能只凭一次登录页面提示被加入信任列表。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "风险标签作为信号。是否限注册、要求验证、临时锁定或转人工由风险策略决定。运营保留误伤申诉，不能代客户通过第二因素。"
+        }
+      ]
+    },
+    {
+      "id": "cap.account.session-control",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "登录会话、续期、退出与下线",
+      "summary": "处理设备和多会话、登录有效期、授权续期、主动退出与安全撤销。设备名称与会话不等价。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "支持公域自助注册、已注册用户登录与企业邀请或SSO。验证进入会话，风险、恢复和账户关联各有独立结果。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "目标会话已无后续访问，其他按范围保留，操作员只见最小必要日志。",
+        "boundary": "续期须满足当前权限、有效窗口和撤销状态。明确单设备、一个会话或全端作用范围；后台强制下线须授权和审计。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "处理设备和多会话、登录有效期、授权续期、主动退出与安全撤销。设备名称与会话不等价。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "NIST 会话管理把退出后的失效和按等级要求的超时列为会话绑定要求。",
+          "evidence": [
+            {
+              "source": "src.nist.guide-63b-session",
+              "locator": "Session Bindings / logout and timeout",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.account.session-control",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "登录会话、续期、退出与下线演练",
+      "summary": "目标会话已无后续访问，其他按范围保留，操作员只见最小必要日志。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "支持公域自助注册、已注册用户登录与企业邀请或SSO。验证进入会话，风险、恢复和账户关联各有独立结果。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "同名手机有两个网页会话，其中一个旧会话已超时，用户在安全中心远程退出另一个。",
+        "path": "列出起始端、最近活动和会话状态。确认精确目标，完成退出回执；若旧令牌仍到达，拒绝续期并引导重新认证。",
+        "outcome": "目标会话已无后续访问，其他按范围保留，操作员只见最小必要日志。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "目标会话已无后续访问，其他按范围保留，操作员只见最小必要日志。"
+        }
+      ]
+    },
+    {
+      "id": "fn.account.session-control.operate",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "登录会话、续期、退出与下线操作",
+      "summary": "处理设备和多会话、登录有效期、授权续期、主动退出与安全撤销。设备名称与会话不等价。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "支持公域自助注册、已注册用户登录与企业邀请或SSO。验证进入会话，风险、恢复和账户关联各有独立结果。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "用户账号、会话标识、端侧类型、授权期限、撤销范围和最近活动。",
+        "behavior": "列出起始端、最近活动和会话状态。确认精确目标，完成退出回执；若旧令牌仍到达，拒绝续期并引导重新认证。",
+        "outcome": "目标会话已无后续访问，其他按范围保留，操作员只见最小必要日志。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "处理设备和多会话、登录有效期、授权续期、主动退出与安全撤销。设备名称与会话不等价。"
+        }
+      ]
+    },
+    {
+      "id": "rule.account.session-control.conditions",
+      "version": 1,
+      "type": "RULE",
+      "title": "登录会话、续期、退出与下线判断条件",
+      "summary": "续期须满足当前权限、有效窗口和撤销状态。明确单设备、一个会话或全端作用范围；后台强制下线须授权和审计。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "支持公域自助注册、已注册用户登录与企业邀请或SSO。验证进入会话，风险、恢复和账户关联各有独立结果。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "仅主体或获授权安全岗能撤销；退出后按业务需求回到已授权页面。",
+        "decision": "列出起始端、最近活动和会话状态。确认精确目标，完成退出回执；若旧令牌仍到达，拒绝续期并引导重新认证。",
+        "counterexample": "隐藏或删除页面端列表项不足以证明会话失效，需核对服务端回执。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "续期须满足当前权限、有效窗口和撤销状态。明确单设备、一个会话或全端作用范围；后台强制下线须授权和审计。"
+        }
+      ]
+    },
+    {
+      "id": "cap.account.verified-recovery",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "密码修改与账户恢复",
+      "summary": "有有效登录凭证时走密码或验证器更换，失去所需认证方式时按预先约定的恢复渠道或受控复核。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "用户可管理密码、联系标识、验证器、设备会话和退出申请。客服仅按授权协助核对。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "记录原恢复单、凭证变更、旧会话授权和通知回执。",
+        "boundary": "原手机号停用不等于可放宽恢复。先核独立凭证，必要时保留人工步骤、等待和审计。通知不传验证码或密钥。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "有有效登录凭证时走密码或验证器更换，失去所需认证方式时按预先约定的恢复渠道或受控复核。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "NIST 将账户恢复与有备用认证器时的密码替换分开，并要求对恢复发送通知。",
+          "evidence": [
+            {
+              "source": "src.nist.guide-63b-recovery",
+              "locator": "Account Recovery / Account Recovery Notification",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.account.verified-recovery",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "密码修改与账户恢复演练",
+      "summary": "记录原恢复单、凭证变更、旧会话授权和通知回执。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "用户可管理密码、联系标识、验证器、设备会话和退出申请。客服仅按授权协助核对。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "用户忘记密码且旧手机号停用，但持有尚有效的备用恢复方式。",
+        "path": "识别恢复分支，验证备用凭证、通知可信渠道，消耗一次恢复凭证，再设置新凭证与会话撤销范围。没有可核证据时维持待复核。",
+        "outcome": "记录原恢复单、凭证变更、旧会话授权和通知回执。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "记录原恢复单、凭证变更、旧会话授权和通知回执。"
+        }
+      ]
+    },
+    {
+      "id": "fn.account.verified-recovery.operate",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "密码修改与账户恢复操作",
+      "summary": "有有效登录凭证时走密码或验证器更换，失去所需认证方式时按预先约定的恢复渠道或受控复核。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "用户可管理密码、联系标识、验证器、设备会话和退出申请。客服仅按授权协助核对。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "受控恢复编号、可用因素、申诉材料、审批依据与新凭证。",
+        "behavior": "识别恢复分支，验证备用凭证、通知可信渠道，消耗一次恢复凭证，再设置新凭证与会话撤销范围。没有可核证据时维持待复核。",
+        "outcome": "记录原恢复单、凭证变更、旧会话授权和通知回执。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "有有效登录凭证时走密码或验证器更换，失去所需认证方式时按预先约定的恢复渠道或受控复核。"
+        }
+      ]
+    },
+    {
+      "id": "rule.account.verified-recovery.conditions",
+      "version": 1,
+      "type": "RULE",
+      "title": "密码修改与账户恢复判断条件",
+      "summary": "原手机号停用不等于可放宽恢复。先核独立凭证，必要时保留人工步骤、等待和审计。通知不传验证码或密钥。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "用户可管理密码、联系标识、验证器、设备会话和退出申请。客服仅按授权协助核对。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "重置与恢复按所需保障等级和企业合规处理。",
+        "decision": "识别恢复分支，验证备用凭证、通知可信渠道，消耗一次恢复凭证，再设置新凭证与会话撤销范围。没有可核证据时维持待复核。",
+        "counterexample": "用户提供他人的联系方式或客服看到设备名称均不能作为充分恢复证明。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "原手机号停用不等于可放宽恢复。先核独立凭证，必要时保留人工步骤、等待和审计。通知不传验证码或密钥。"
+        }
+      ]
+    },
+    {
+      "id": "cap.account.unlink-login-method",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "手机、邮箱及第三方身份绑定与解绑",
+      "summary": "在已有授权访问下验新标识的持有权，检查全域冲突、通知原渠道，并保留至少一种适用的登录能力。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "用户可管理密码、联系标识、验证器、设备会话和退出申请。客服仅按授权协助核对。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "设备会话与身份映射独立，手机号冲突从原账号处理，原交易仍可回查。",
+        "boundary": "解绑按前置验证和剩余认证方式。原标识由他人持有、处于回收期或同企业作用域未证明时不转移所有权。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "在已有授权访问下验新标识的持有权，检查全域冲突、通知原渠道，并保留至少一种适用的登录能力。"
+        }
+      ]
+    },
+    {
+      "id": "scn.account.unlink-login-method",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "手机、邮箱及第三方身份绑定与解绑演练",
+      "summary": "设备会话与身份映射独立，手机号冲突从原账号处理，原交易仍可回查。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "用户可管理密码、联系标识、验证器、设备会话和退出申请。客服仅按授权协助核对。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "用户拥有邮箱与第三方方式，尝试解除旧手机并改绑新号，新手机号已关联另一个账户。",
+        "path": "确认当前授权和可用备用项；发现冲突提示安全处理，引导从原有账号继续或申请复核。有效解绑保留原因与回执。",
+        "outcome": "设备会话与身份映射独立，手机号冲突从原账号处理，原交易仍可回查。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "设备会话与身份映射独立，手机号冲突从原账号处理，原交易仍可回查。"
+        }
+      ]
+    },
+    {
+      "id": "fn.account.unlink-login-method.operate",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "手机、邮箱及第三方身份绑定与解绑操作",
+      "summary": "在已有授权访问下验新标识的持有权，检查全域冲突、通知原渠道，并保留至少一种适用的登录能力。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "用户可管理密码、联系标识、验证器、设备会话和退出申请。客服仅按授权协助核对。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "被解绑的原标识、拟绑定目标、当前验证、冲突状态和通知结果。",
+        "behavior": "确认当前授权和可用备用项；发现冲突提示安全处理，引导从原有账号继续或申请复核。有效解绑保留原因与回执。",
+        "outcome": "设备会话与身份映射独立，手机号冲突从原账号处理，原交易仍可回查。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "在已有授权访问下验新标识的持有权，检查全域冲突、通知原渠道，并保留至少一种适用的登录能力。"
+        }
+      ]
+    },
+    {
+      "id": "rule.account.unlink-login-method.conditions",
+      "version": 1,
+      "type": "RULE",
+      "title": "手机、邮箱及第三方身份绑定与解绑判断条件",
+      "summary": "解绑按前置验证和剩余认证方式。原标识由他人持有、处于回收期或同企业作用域未证明时不转移所有权。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "用户可管理密码、联系标识、验证器、设备会话和退出申请。客服仅按授权协助核对。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "操作前后至少保留一种符合策略的认证路径，任何外部标识首先验证来源。",
+        "decision": "确认当前授权和可用备用项；发现冲突提示安全处理，引导从原有账号继续或申请复核。有效解绑保留原因与回执。",
+        "counterexample": "仅验证收到新号码的验证码不能夺取已有账号或合并历史权益。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "解绑按前置验证和剩余认证方式。原标识由他人持有、处于回收期或同企业作用域未证明时不转移所有权。"
+        }
+      ]
+    },
+    {
+      "id": "cap.account.close-request",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "申请销户、撤销访问和存量处理",
+      "summary": "按适用条款检查未完结订单、权益和保留责任；有权销户后回收会话和外部绑定，状态有凭证。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "用户可管理密码、联系标识、验证器、设备会话和退出申请。客服仅按授权协助核对。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "申请、限制和最终退出各有状态，历史审计按业务制度保留。",
+        "boundary": "确认退出不必然即时删除依法需保存的记录，不能替用户做超出权限的资金或订单裁决。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按适用条款检查未完结订单、权益和保留责任；有权销户后回收会话和外部绑定，状态有凭证。"
+        }
+      ]
+    },
+    {
+      "id": "scn.account.close-request",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "申请销户、撤销访问和存量处理演练",
+      "summary": "申请、限制和最终退出各有状态，历史审计按业务制度保留。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "用户可管理密码、联系标识、验证器、设备会话和退出申请。客服仅按授权协助核对。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "用户要求注销，但仍有一笔待退款订单。",
+        "path": "显示阻塞来源以及可联系岗位，退出申请保留状态。核对订单终结和用户持有权后，批准回收访问，分别记恢复窗口及数据处置回执。",
+        "outcome": "申请、限制和最终退出各有状态，历史审计按业务制度保留。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "申请、限制和最终退出各有状态，历史审计按业务制度保留。"
+        }
+      ]
+    },
+    {
+      "id": "fn.account.close-request.operate",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "申请销户、撤销访问和存量处理操作",
+      "summary": "按适用条款检查未完结订单、权益和保留责任；有权销户后回收会话和外部绑定，状态有凭证。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "用户可管理密码、联系标识、验证器、设备会话和退出申请。客服仅按授权协助核对。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "账户状态、待办、涉及权益、确认提示和有权保留清单。",
+        "behavior": "显示阻塞来源以及可联系岗位，退出申请保留状态。核对订单终结和用户持有权后，批准回收访问，分别记恢复窗口及数据处置回执。",
+        "outcome": "申请、限制和最终退出各有状态，历史审计按业务制度保留。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按适用条款检查未完结订单、权益和保留责任；有权销户后回收会话和外部绑定，状态有凭证。"
+        }
+      ]
+    },
+    {
+      "id": "rule.account.close-request.conditions",
+      "version": 1,
+      "type": "RULE",
+      "title": "申请销户、撤销访问和存量处理判断条件",
+      "summary": "确认退出不必然即时删除依法需保存的记录，不能替用户做超出权限的资金或订单裁决。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "用户可管理密码、联系标识、验证器、设备会话和退出申请。客服仅按授权协助核对。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "核心对象已按规则处理，或授权批准例外后才确认退出。",
+        "decision": "显示阻塞来源以及可联系岗位，退出申请保留状态。核对订单终结和用户持有权后，批准回收访问，分别记恢复窗口及数据处置回执。",
+        "counterexample": "接口接受销户请求不代表数据删除或退款完成。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "确认退出不必然即时删除依法需保存的记录，不能替用户做超出权限的资金或订单裁决。"
+        }
+      ]
+    },
+    {
+      "id": "cap.account.merge-conflict",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "多渠道主体冲突与人工合并",
+      "summary": "依据可信外部主体与当前内部账户确定归属。冲突预览权责、订单及权益，双方充分证明并经有权审批才合并。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按外部主体和用户授权关联身份。不同外部账号可分属不同人；合并需确认双方证据、冲突和历史资源。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L3",
+        "outcome": "未确认不合并。获准关联在一笔业务操作内保存主账号和源对象。",
+        "boundary": "登录账号变化不自动迁移交易归属。外部主体号仅在所属提供方/应用约定范围内使用；使用者可撤回待处理申请。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "依据可信外部主体与当前内部账户确定归属。冲突预览权责、订单及权益，双方充分证明并经有权审批才合并。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Keycloak 固定版本把已有账户关联做成独立的确认步骤，提交时区分用户确认与取消。",
+          "evidence": [
+            {
+              "source": "src.keycloak.first-login-link",
+              "locator": "IdpConfirmLinkAuthenticator · authenticate/action",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.account.merge-conflict",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "多渠道主体冲突与人工合并演练",
+      "summary": "未确认不合并。获准关联在一笔业务操作内保存主账号和源对象。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按外部主体和用户授权关联身份。不同外部账号可分属不同人；合并需确认双方证据、冲突和历史资源。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "邮箱A已注册，用户通过第三方第一次登录，其回执的邮箱显示A。历史账户有尚未核销权益。",
+        "path": "按提供方和不可变主体标识查询已有映射。候选同名仅显示给已授权用户或复核岗；要求独立确认已有账号和新主体，预览权益与历史，保留双侧审批。",
+        "outcome": "未确认不合并。获准关联在一笔业务操作内保存主账号和源对象。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "未确认不合并。获准关联在一笔业务操作内保存主账号和源对象。"
+        }
+      ]
+    },
+    {
+      "id": "fn.account.merge-conflict.operate",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "多渠道主体冲突与人工合并操作",
+      "summary": "依据可信外部主体与当前内部账户确定归属。冲突预览权责、订单及权益，双方充分证明并经有权审批才合并。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按外部主体和用户授权关联身份。不同外部账号可分属不同人；合并需确认双方证据、冲突和历史资源。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "提供方、外部主体、两侧内部账号、当前认证和业务冲突清单。",
+        "behavior": "按提供方和不可变主体标识查询已有映射。候选同名仅显示给已授权用户或复核岗；要求独立确认已有账号和新主体，预览权益与历史，保留双侧审批。",
+        "outcome": "未确认不合并。获准关联在一笔业务操作内保存主账号和源对象。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "依据可信外部主体与当前内部账户确定归属。冲突预览权责、订单及权益，双方充分证明并经有权审批才合并。"
+        }
+      ]
+    },
+    {
+      "id": "rule.account.merge-conflict.conditions",
+      "version": 1,
+      "type": "RULE",
+      "title": "多渠道主体冲突与人工合并判断条件",
+      "summary": "登录账号变化不自动迁移交易归属。外部主体号仅在所属提供方/应用约定范围内使用；使用者可撤回待处理申请。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按外部主体和用户授权关联身份。不同外部账号可分属不同人；合并需确认双方证据、冲突和历史资源。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "提供方信息与两侧确认有效且同一合法作用域，未解决冲突进入人工而不自动迁移。",
+        "decision": "按提供方和不可变主体标识查询已有映射。候选同名仅显示给已授权用户或复核岗；要求独立确认已有账号和新主体，预览权益与历史，保留双侧审批。",
+        "counterexample": "仅用邮箱文本匹配本地账号，会把登录成功误当同一人的权威证明。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "登录账号变化不自动迁移交易归属。外部主体号仅在所属提供方/应用约定范围内使用；使用者可撤回待处理申请。"
+        }
+      ]
+    },
+    {
+      "id": "cap.account.identity-review",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "身份异常、账号锁定和申诉复核",
+      "summary": "记录登录失败聚合、异地或异常设备、暂时限制、账号申诉和有权恢复。运营按最小必要列看受影响范围。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按外部主体和用户授权关联身份。不同外部账号可分属不同人；合并需确认双方证据、冲突和历史资源。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "账号限制、申诉、批准与操作审计分开，误伤复盘有一致分母。",
+        "boundary": "异常信号并不等同身份欺诈。限制措施和客服解封必须受职责和实际风险判定约束。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "记录登录失败聚合、异地或异常设备、暂时限制、账号申诉和有权恢复。运营按最小必要列看受影响范围。"
+        }
+      ]
+    },
+    {
+      "id": "scn.account.identity-review",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "身份异常、账号锁定和申诉复核演练",
+      "summary": "账号限制、申诉、批准与操作审计分开，误伤复盘有一致分母。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按外部主体和用户授权关联身份。不同外部账号可分属不同人；合并需确认双方证据、冲突和历史资源。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "短时间重复失败后，用户声称本人更换号码，客服收到申诉。",
+        "path": "按账号和有效时段查事件，不显示验证口令或完整Token。安全岗如果确认可用证据，批准恢复分支并通知；无充分证据保持人工复核。",
+        "outcome": "账号限制、申诉、批准与操作审计分开，误伤复盘有一致分母。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "账号限制、申诉、批准与操作审计分开，误伤复盘有一致分母。"
+        }
+      ]
+    },
+    {
+      "id": "fn.account.identity-review.operate",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "身份异常、账号锁定和申诉复核操作",
+      "summary": "记录登录失败聚合、异地或异常设备、暂时限制、账号申诉和有权恢复。运营按最小必要列看受影响范围。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按外部主体和用户授权关联身份。不同外部账号可分属不同人；合并需确认双方证据、冲突和历史资源。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "风险事件聚合、账号状态、申诉依据、有效范围、复核人员。",
+        "behavior": "按账号和有效时段查事件，不显示验证口令或完整Token。安全岗如果确认可用证据，批准恢复分支并通知；无充分证据保持人工复核。",
+        "outcome": "账号限制、申诉、批准与操作审计分开，误伤复盘有一致分母。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "记录登录失败聚合、异地或异常设备、暂时限制、账号申诉和有权恢复。运营按最小必要列看受影响范围。"
+        }
+      ]
+    },
+    {
+      "id": "rule.account.identity-review.conditions",
+      "version": 1,
+      "type": "RULE",
+      "title": "身份异常、账号锁定和申诉复核判断条件",
+      "summary": "异常信号并不等同身份欺诈。限制措施和客服解封必须受职责和实际风险判定约束。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按外部主体和用户授权关联身份。不同外部账号可分属不同人；合并需确认双方证据、冲突和历史资源。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "客服只可按权限读脱敏结果，有权审核岗决定限制变更。",
+        "decision": "按账号和有效时段查事件，不显示验证口令或完整Token。安全岗如果确认可用证据，批准恢复分支并通知；无充分证据保持人工复核。",
+        "counterexample": "不接受未经证明的截屏作为恢复充分凭证。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "异常信号并不等同身份欺诈。限制措施和客服解封必须受职责和实际风险判定约束。"
+        }
+      ]
+    },
+    {
+      "id": "ux.account.register-entry",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "C端注册与协议确认",
+      "summary": "选择手机号、邮箱或账号注册，完成归属验证和协议确认。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "支持公域自助注册、已注册用户登录与企业邀请或SSO。验证进入会话，风险、恢复和账户关联各有独立结果。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "选择手机号、邮箱或账号注册，完成归属验证和协议确认。",
+        "navigation": "我的 / 账号入口 / 注册",
+        "layout": "按当前角色显示输入、验证回执及失败恢复；身份字段按需要脱敏。",
+        "elements": "注册方式用于辨识状态和输入约束。验证状态用于查看挑战的发送和核验状态。协议版本用于追溯条款。按状态及主单标识筛选，订单和回执可回链。",
+        "actions": "申请注册验证前核对标识格式和频道经过检查，完成后显示有效时限和状态。完成注册并继续前核对有效归属证明及适用的协议版本，完成后生成账号和会话结果。",
+        "states": "验证过期或送达失败时提供换方式和重新确认入口，恢复方式为按新挑战重新验证。",
+        "permissions": "未验证状态下不披露账号拥有者，客户端显示最低必要字段。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "选择手机号、邮箱或账号注册，完成归属验证和协议确认。"
+        }
+      ]
+    },
+    {
+      "id": "ux.account.login-entry",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "C端登录、扫码与二次验证",
+      "summary": "用密码、验证码、扫码或企业入口登录，回到当前许可范围。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "支持公域自助注册、已注册用户登录与企业邀请或SSO。验证进入会话，风险、恢复和账户关联各有独立结果。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "用密码、验证码、扫码或企业入口登录，回到当前许可范围。",
+        "navigation": "我的 / 账号入口 / 登录",
+        "layout": "按当前角色显示输入、验证回执及失败恢复；身份字段按需要脱敏。",
+        "elements": "登录方式用于定位分支及来源。认证状态用于辨认待确认、已认证或风险补验。授权目标用于核对回去的业务或企业。按状态及主单标识筛选，订单和回执可回链。",
+        "actions": "打开当前登录方式前核对配置开启且同一申请有效，完成后展示账号或扫码验证入口。完成新设备补充验证前核对需要附加认证，已确认可用验证方式，完成后给出可操作和受限范围。访问企业应用前核对组织成员及应用许可已核，完成后建立目标组织会话。",
+        "states": "第三方返回失败时提供换方式，恢复方式为保留业务目标并重新选择入口。",
+        "permissions": "账号本人验证。不得把输入可校验当作认证通过。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "用密码、验证码、扫码或企业入口登录，回到当前许可范围。"
+        }
+      ]
+    },
+    {
+      "id": "ux.account.security-and-devices",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "C端账户安全、恢复及设备",
+      "summary": "查看已绑定凭证、申请恢复，并按范围退出不认识的会话。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "用户可管理密码、联系标识、验证器、设备会话和退出申请。客服仅按授权协助核对。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "查看已绑定凭证、申请恢复，并按范围退出不认识的会话。",
+        "navigation": "设置 / 账号安全 / 验证与设备",
+        "layout": "按当前角色显示输入、验证回执及失败恢复；身份字段按需要脱敏。",
+        "elements": "账号及验证方式用于明确本人及已用渠道。会话／恢复状态用于定位待验证与已失效。最近活动与撤销范围用于区分单会话和全端。按状态及主单标识筛选，订单和回执可回链。",
+        "actions": "核对备用方式并启动恢复前核对当前已被限制或有独立认证证据，完成后保留可追状态和通知。确认并远程退出目标会话前核对已再次验证且目标范围明确，完成后返回服务端撤销回执。确认解绑并保留备用方式前核对至少一种登录方式仍有效，完成后记录解绑与安全通知。",
+        "states": "联系方式已被占用时提示走原账号或人工复核，恢复方式为不会直接转移账号归属。",
+        "permissions": "本人按强度核验或使用受控恢复，默认不允许第三方代为绑定。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "查看已绑定凭证、申请恢复，并按范围退出不认识的会话。"
+        }
+      ]
+    },
+    {
+      "id": "ux.account.identity-ops",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "B端身份冲突、登录日志与申诉台",
+      "summary": "核对结构化风险事件和身份关联证据，按有权岗位处理。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按外部主体和用户授权关联身份。不同外部账号可分属不同人；合并需确认双方证据、冲突和历史资源。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "核对结构化风险事件和身份关联证据，按有权岗位处理。",
+        "navigation": "用户管理 / 账号风险 / 冲突与申诉",
+        "layout": "按当前角色显示输入、验证回执及失败恢复；身份字段按需要脱敏。",
+        "elements": "申诉或复核单用于回查登录申请和源案件。核验与处置状态用于按账号限制或合并审批过滤。最小审计信息用于核对操作类型、时间和主体。按状态及主单标识筛选，订单和回执可回链。",
+        "actions": "预览主体冲突与权益前核对已获得两个主体与权限依据，完成后保留预览和人工决定。提交身份异常复核前核对复核岗权限有效，最小凭据可回查，完成后发布核验或维持限制。",
+        "states": "证据不足时显示责任和缺失，不展示口令，恢复方式为转有权岗复核。",
+        "permissions": "客服可定位脱敏案件，安全复核岗做决定，审计查看理由。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "核对结构化风险事件和身份关联证据，按有权岗位处理。"
+        }
+      ]
+    },
+    {
+      "id": "ux.account.registration-ops",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "B端注册渠道与失败分析台",
+      "summary": "按入口、时间窗、原因码和授权范围看漏斗及异常任务。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "支持公域自助注册、已注册用户登录与企业邀请或SSO。验证进入会话，风险、恢复和账户关联各有独立结果。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "按入口、时间窗、原因码和授权范围看漏斗及异常任务。",
+        "navigation": "用户运营 / 注册登录 / 渠道与失败原因",
+        "layout": "按当前角色显示输入、验证回执及失败恢复；身份字段按需要脱敏。",
+        "elements": "渠道及端用于查看收到、验证和建档三个节点。失败原因用于筛选过期、取消、输错及未知回执。观察窗用于明确去重后事件归属。按状态及主单标识筛选，订单和回执可回链。",
+        "actions": "核对注册回执与渠道前核对报告不包含账户完整标识，完成后展示转化和失败原因。转派限制与异常工单前核对异常信号有时间和可复核的来源，完成后交给安全处理并保留通知。",
+        "states": "渠道回执迟到时按原请求查明真实状态，恢复方式为保持待确认并记录渠道异常。",
+        "permissions": "增长运营看分组统计，安全岗位按权限核对最小明细。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按入口、时间窗、原因码和授权范围看漏斗及异常任务。"
+        }
+      ]
+    },
+    {
+      "id": "flow.account.register-to-session",
+      "version": 1,
+      "type": "FLOW",
+      "title": "从注册或登录到有效会话泳道",
+      "summary": "承接手机号、邮箱、扫码、无密码与组织登录。按有效事件区分输入、验证、会话和停用。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "支持公域自助注册、已注册用户登录与企业邀请或SSO。验证进入会话，风险、恢复和账户关联各有独立结果。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "从创建注册/认证请求到有效登录、恢复或安全取消。",
+        "steps": "选择入口与确认作用域；核对认证并处理风险；创建会话、记录与通知；查看设备、回收访问或人工恢复",
+        "branches": "验证或扫码过期；申请需要额外认证；恢复依据不足。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "承接手机号、邮箱、扫码、无密码与组织登录。按有效事件区分输入、验证、会话和停用。"
+        }
+      ]
+    },
+    {
+      "id": "flow.account.security-lifecycle",
+      "version": 1,
+      "type": "FLOW",
+      "title": "账户安全、联系方式与退出流程",
+      "summary": "把验证、解绑、设备撤销、恢复和退出接到原账户判定。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "用户可管理密码、联系标识、验证器、设备会话和退出申请。客服仅按授权协助核对。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "从发起安全变更到有效确认。",
+        "steps": "确认申请人与风险；处置会话、标识或退出",
+        "branches": "标识冲突；未完成订单仍需处理。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "把验证、解绑、设备撤销、恢复和退出接到原账户判定。"
+        }
+      ]
+    },
+    {
+      "id": "flow.account.identity-resolution",
+      "version": 1,
+      "type": "FLOW",
+      "title": "外部身份匹配与冲突处置",
+      "summary": "按资料归属、双方证明和业务办结判断关联。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按外部主体和用户授权关联身份。不同外部账号可分属不同人；合并需确认双方证据、冲突和历史资源。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "从外部登录结果至关联回执。",
+        "steps": "校验外部身份与候选；核审批与合并账务边界",
+        "branches": "证据不足；原业务有未决权益。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按资料归属、双方证明和业务办结判断关联。"
+        }
+      ]
+    },
+    {
+      "id": "model.account.login-subject-session",
+      "version": 1,
+      "type": "DOMAIN_MODEL",
+      "title": "账号、登录挑战、主体映射与会话对象",
+      "summary": "账户和多终端凭证共享账号标识，应用权限及认证上下文单独确认。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "支持公域自助注册、已注册用户登录与企业邀请或SSO。验证进入会话，风险、恢复和账户关联各有独立结果。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "entities": "Account、外部主体映射、RegistrationRequest、AuthAttempt、Challenge、Session、Consent、SafetyEvent。",
+        "identity": "原主体的提供方、应用范围和稳定标识识别身份。一次挑战同一个请求，失败和状态变化带原关联号。",
+        "invariants": "账号创建用归属及唯一标识确认。重复回执不叠加成功次数。会话失效后拒绝新的受限动作，已完成交易留原痕迹。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "账户和多终端凭证共享账号标识，应用权限及认证上下文单独确认。"
+        }
+      ]
+    },
+    {
+      "id": "access.account.secure-roles",
+      "version": 1,
+      "type": "ACCESS_PATTERN",
+      "title": "本人、客服、安全复核的权限矩阵",
+      "summary": "读最少的账号状态字段，按职责控制恢复、转派和审计。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "支持公域自助注册、已注册用户登录与企业邀请或SSO。验证进入会话，风险、恢复和账户关联各有独立结果。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "subjects": "本人、企业管理员、客服安全复核、值班审计；作用域区分本账号、目标企业及有权案件。",
+        "policy": "本人可管理自己的验证器及会话。企业管理员可发邀请和授予相应组织应用。客服可看脱敏原因，安全岗复核与审批。审计仅阅可追溯脚印。",
+        "denials": "客服不能取密码、验证码或令牌，不能为他人登录。系统拒绝跨企业主体、过期授权或证据不足的恢复。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "读最少的账号状态字段，按职责控制恢复、转派和审计。"
+        }
+      ]
+    },
+    {
+      "id": "tech.account.session-proof",
+      "version": 1,
+      "type": "TECHNIQUE",
+      "title": "登录、失效与恢复的实现参考",
+      "summary": "围绕受信会话和权威回执验收身份，不把提示文字当作业务状态。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "支持公域自助注册、已注册用户登录与企业邀请或SSO。验证进入会话，风险、恢复和账户关联各有独立结果。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "fit": "明确支持短信/邮件、第三方、企业身份及有权会话管理的系统。",
+        "mechanism": "外部授权结果绑定原请求和受信提供方，在服务端核对有效状态。会话按端和作用范围撤销，记录原因码、请求标识、审计时间和授权，监测拒绝及超时。数据保护按适用规范评估。",
+        "tradeoff": "多因素和安全恢复降低风险但增加失访，要记录引导和转化。设备会话、实际认证级别和截断采集引入配置及回归成本。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "围绕受信会话和权威回执验收身份，不把提示文字当作业务状态。"
+        }
+      ]
+    },
+    {
+      "id": "metric.account.registration-auth-funnel",
+      "version": 1,
+      "type": "METRIC",
+      "title": "注册转化率、登录成功率与验证通过率",
+      "summary": "按去重申请和认证尝试分开分析，失败原因以已归类的可靠事件为准。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "支持公域自助注册、已注册用户登录与企业邀请或SSO。验证进入会话，风险、恢复和账户关联各有独立结果。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "population": "同渠道观察窗内有效注册申请200个，160个完成标识验证，120成功建档。已注册用户另有100个有效登录尝试，90个建立会话。",
+        "calculation": "建档转化120÷200=60%，验证通过160÷200=80%，登录成功90÷100=90%。发送成功率按成功送达确认条数除以合格发送请求，供应商未明确送达单列。",
+        "exclusions": "取消、重复回执、超时、风控拦截各自归因，缺失读数不能按0，不能用新注册用户做登录成功分母。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按去重申请和认证尝试分开分析，失败原因以已归类的可靠事件为准。"
+        }
+      ]
+    },
+    {
+      "id": "case.account.registration-product-comparison",
+      "version": 1,
+      "type": "CASE",
+      "title": "国内外登录、设备和账号恢复机制对照",
+      "summary": "按开放入口、组织授权、账号恢复与会话回收比较实际产品。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "支持公域自助注册、已注册用户登录与企业邀请或SSO。验证进入会话，风险、恢复和账户关联各有独立结果。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "构拟访客尝试扫码，企业员工走SSO，已注册用户丢失旧手机号。以用户注意点及回执核对为目标。",
+        "observation": "微信网站扫码有应用授权回执；阿里云按SAML应用账户映射；Keycloak的组织邀请与账户确认有独立操作。GitHub支持一次恢复码，Apple有受信设备和受控恢复，Google按各会话核对退出。",
+        "limits": "产品文档用途为研究对应路径。不同地区、版本、身份可信度和高风险动作有不同前置条件，原产品图片保持链接。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按开放入口、组织授权、账号恢复与会话回收比较实际产品。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Keycloak 文档说明组织成员和提供方的身份路由；明确邀请的组织由邀请关联。",
+          "evidence": [
+            {
+              "source": "src.keycloak.org-admin",
+              "locator": "Organizations / Authenticating members / Invitation check",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "GitHub 恢复码可用于失去第二认证方式的恢复，单个已使用码不再使用，帮助页展示其位于安全设置。",
+          "evidence": [
+            {
+              "source": "src.github.two-factor-recovery",
+              "locator": "About the recovery codes file / Password and authentication",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c4",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Apple 对可用可信设备和无可用验证方式的账户恢复分别给出路径。",
+          "evidence": [
+            {
+              "source": "src.apple.account-recovery",
+              "locator": "Use a trusted device / Start account recovery",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c5",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Google Account 说明一台设备可拥有多个会话，还能从设备页按会话确认退出。",
+          "evidence": [
+            {
+              "source": "src.google.account-devices",
+              "locator": "Review devices / What is a session",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "case.account.lost-contact",
+      "version": 1,
+      "type": "CASE",
+      "title": "停用手机号的安全恢复案例",
+      "summary": "用户在旧号码无法使用时复核已有备用验证和设备，不迁移陌生主体。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "用户可管理密码、联系标识、验证器、设备会话和退出申请。客服仅按授权协助核对。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "用户仍可登录可信浏览器并持有一个此前登记的备用验证方式，原手机号停止。",
+        "observation": "受控确认原账号、通知已核验的渠道，更新新方式并选择撤销旧会话。",
+        "limits": "风险未满足或无备用证据时人工核验。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "用户在旧号码无法使用时复核已有备用验证和设备，不迁移陌生主体。"
+        }
+      ]
+    },
+    {
+      "id": "case.account.alias-collision",
+      "version": 1,
+      "type": "CASE",
+      "title": "第三方登录同名邮箱的身份冲突案例",
+      "summary": "复核显示名和邮箱的可变性，按提供方与稳定主体准备关联。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按外部主体和用户授权关联身份。不同外部账号可分属不同人；合并需确认双方证据、冲突和历史资源。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "两个第三方服务显示同一邮件文本，内部账号有独立订单和权益。",
+        "observation": "已有账户确认和当前外部主体证明都有效，再预览业务冲突。",
+        "limits": "渠道未允许时只保留各账号，待合规与交易规则处理。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "复核显示名和邮箱的可变性，按提供方与稳定主体准备关联。"
+        }
+      ]
+    },
+    {
+      "id": "check.account.full-entry-acceptance",
+      "version": 1,
+      "type": "CHECK",
+      "title": "注册、登录、风险和会话验收",
+      "summary": "逐条核对注册转化、异常验证及会话撤销。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "支持公域自助注册、已注册用户登录与企业邀请或SSO。验证进入会话，风险、恢复和账户关联各有独立结果。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "手机号、邮箱、账号、扫码和企业邀请的构拟客户，准备正确、过期、取消、同邮箱及风险待核实例。",
+        "action": "分别完成注册、验证、登录和会话撤销，再重放注册回执、取消扫码、测试登录冲突和陌生设备的追加认证。",
+        "assertions": "已受理、已验证、已登录三状态不混用；同一申请不重建账号，撤销后不能续期，角色不可越权。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "逐条核对注册转化、异常验证及会话撤销。"
+        }
+      ]
+    },
+    {
+      "id": "check.account.recover-and-close-acceptance",
+      "version": 1,
+      "type": "CHECK",
+      "title": "账号恢复、解绑及销户验收",
+      "summary": "验证原联系方式停用、备用验证、待退款阻断和回执查询。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "用户可管理密码、联系标识、验证器、设备会话和退出申请。客服仅按授权协助核对。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "原手机不可用，已有备用验证，销户仍有退款。",
+        "action": "先使用备用方式完成流程，检查审计与通知。再发起销户，核对待退款时反馈和授权证据。",
+        "assertions": "恢复与变更结果可查，待退款未清前销户按策略保持受理，过期会话不可使用。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "验证原联系方式停用、备用验证、待退款阻断和回执查询。"
+        }
+      ]
+    },
+    {
+      "id": "check.account.merge-review-acceptance",
+      "version": 1,
+      "type": "CHECK",
+      "title": "主体关联、错绑和申诉验收",
+      "summary": "使用构拟主体检查原订单、互斥与字段可见性。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按外部主体和用户授权关联身份。不同外部账号可分属不同人；合并需确认双方证据、冲突和历史资源。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "两个内部账号收到显示相同邮箱的外部主体。",
+        "action": "先不确认已有账户，再以有权身份复核独立证据并查看原交易。重复派发申诉事件。",
+        "assertions": "默认各主体独立；不暴露完整认证材料，关联后仍可追源订单及账户动作。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "使用构拟主体检查原订单、互斥与字段可见性。"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.cap.account.identity.contains.cap.account.self-register",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.account.identity@1",
+      "target": "cap.account.self-register@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.account.self-register.has-scenario.scn.account.self-register",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.account.self-register@1",
+      "target": "scn.account.self-register@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.account.self-register.realized-by.fn.account.self-register.operate",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.account.self-register@1",
+      "target": "fn.account.self-register.operate@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.account.self-register.conditions.governs.fn.account.self-register.operate",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.account.self-register.conditions@1",
+      "target": "fn.account.self-register.operate@1",
+      "reason": "执行该操作前须核对规则的状态、输入和例外范围。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.account.identity.contains.cap.account.sign-in",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.account.identity@1",
+      "target": "cap.account.sign-in@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.account.sign-in.has-scenario.scn.account.sign-in",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.account.sign-in@1",
+      "target": "scn.account.sign-in@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.account.sign-in.realized-by.fn.account.sign-in.operate",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.account.sign-in@1",
+      "target": "fn.account.sign-in.operate@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.account.sign-in.conditions.governs.fn.account.sign-in.operate",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.account.sign-in.conditions@1",
+      "target": "fn.account.sign-in.operate@1",
+      "reason": "执行该操作前须核对规则的状态、输入和例外范围。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.account.identity.contains.cap.account.enterprise-invitation",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.account.identity@1",
+      "target": "cap.account.enterprise-invitation@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.account.enterprise-invitation.has-scenario.scn.account.enterprise-invitation",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.account.enterprise-invitation@1",
+      "target": "scn.account.enterprise-invitation@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.account.enterprise-invitation.realized-by.fn.account.enterprise-invitation.operate",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.account.enterprise-invitation@1",
+      "target": "fn.account.enterprise-invitation.operate@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.account.enterprise-invitation.conditions.governs.fn.account.enterprise-invitation.operate",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.account.enterprise-invitation.conditions@1",
+      "target": "fn.account.enterprise-invitation.operate@1",
+      "reason": "执行该操作前须核对规则的状态、输入和例外范围。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.account.identity.contains.cap.account.step-up",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.account.identity@1",
+      "target": "cap.account.step-up@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.account.step-up.has-scenario.scn.account.step-up",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.account.step-up@1",
+      "target": "scn.account.step-up@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.account.step-up.realized-by.fn.account.step-up.operate",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.account.step-up@1",
+      "target": "fn.account.step-up.operate@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.account.step-up.conditions.governs.fn.account.step-up.operate",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.account.step-up.conditions@1",
+      "target": "fn.account.step-up.operate@1",
+      "reason": "执行该操作前须核对规则的状态、输入和例外范围。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.account.identity.contains.cap.account.session-control",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.account.identity@1",
+      "target": "cap.account.session-control@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.account.session-control.has-scenario.scn.account.session-control",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.account.session-control@1",
+      "target": "scn.account.session-control@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.account.session-control.realized-by.fn.account.session-control.operate",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.account.session-control@1",
+      "target": "fn.account.session-control.operate@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.account.session-control.conditions.governs.fn.account.session-control.operate",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.account.session-control.conditions@1",
+      "target": "fn.account.session-control.operate@1",
+      "reason": "执行该操作前须核对规则的状态、输入和例外范围。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.account.identity.contains.cap.account.verified-recovery",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.account.identity@1",
+      "target": "cap.account.verified-recovery@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.account.verified-recovery.has-scenario.scn.account.verified-recovery",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.account.verified-recovery@1",
+      "target": "scn.account.verified-recovery@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.account.verified-recovery.realized-by.fn.account.verified-recovery.operate",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.account.verified-recovery@1",
+      "target": "fn.account.verified-recovery.operate@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.account.verified-recovery.conditions.governs.fn.account.verified-recovery.operate",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.account.verified-recovery.conditions@1",
+      "target": "fn.account.verified-recovery.operate@1",
+      "reason": "执行该操作前须核对规则的状态、输入和例外范围。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.account.identity.contains.cap.account.unlink-login-method",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.account.identity@1",
+      "target": "cap.account.unlink-login-method@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.account.unlink-login-method.has-scenario.scn.account.unlink-login-method",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.account.unlink-login-method@1",
+      "target": "scn.account.unlink-login-method@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.account.unlink-login-method.realized-by.fn.account.unlink-login-method.operate",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.account.unlink-login-method@1",
+      "target": "fn.account.unlink-login-method.operate@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.account.unlink-login-method.conditions.governs.fn.account.unlink-login-method.operate",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.account.unlink-login-method.conditions@1",
+      "target": "fn.account.unlink-login-method.operate@1",
+      "reason": "执行该操作前须核对规则的状态、输入和例外范围。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.account.identity.contains.cap.account.close-request",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.account.identity@1",
+      "target": "cap.account.close-request@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.account.close-request.has-scenario.scn.account.close-request",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.account.close-request@1",
+      "target": "scn.account.close-request@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.account.close-request.realized-by.fn.account.close-request.operate",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.account.close-request@1",
+      "target": "fn.account.close-request.operate@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.account.close-request.conditions.governs.fn.account.close-request.operate",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.account.close-request.conditions@1",
+      "target": "fn.account.close-request.operate@1",
+      "reason": "执行该操作前须核对规则的状态、输入和例外范围。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.account.self-register.contains.cap.account.merge-conflict",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.account.self-register@1",
+      "target": "cap.account.merge-conflict@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.account.merge-conflict.has-scenario.scn.account.merge-conflict",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.account.merge-conflict@1",
+      "target": "scn.account.merge-conflict@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.account.merge-conflict.realized-by.fn.account.merge-conflict.operate",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.account.merge-conflict@1",
+      "target": "fn.account.merge-conflict.operate@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.account.merge-conflict.conditions.governs.fn.account.merge-conflict.operate",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.account.merge-conflict.conditions@1",
+      "target": "fn.account.merge-conflict.operate@1",
+      "reason": "执行该操作前须核对规则的状态、输入和例外范围。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.account.identity.contains.cap.account.identity-review",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.account.identity@1",
+      "target": "cap.account.identity-review@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.account.identity-review.has-scenario.scn.account.identity-review",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.account.identity-review@1",
+      "target": "scn.account.identity-review@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.account.identity-review.realized-by.fn.account.identity-review.operate",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.account.identity-review@1",
+      "target": "fn.account.identity-review.operate@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.account.identity-review.conditions.governs.fn.account.identity-review.operate",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.account.identity-review.conditions@1",
+      "target": "fn.account.identity-review.operate@1",
+      "reason": "执行该操作前须核对规则的状态、输入和例外范围。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.account.register-entry.related-to.fn.account.self-register.operate",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.account.register-entry@1",
+      "target": "fn.account.self-register.operate@1",
+      "reason": "页面字段和回执核对服务于该操作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.account.login-entry.related-to.fn.account.sign-in.operate",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.account.login-entry@1",
+      "target": "fn.account.sign-in.operate@1",
+      "reason": "页面字段和回执核对服务于该操作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.account.login-entry.related-to.fn.account.step-up.operate",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.account.login-entry@1",
+      "target": "fn.account.step-up.operate@1",
+      "reason": "页面字段和回执核对服务于该操作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.account.login-entry.related-to.fn.account.enterprise-invitation.operate",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.account.login-entry@1",
+      "target": "fn.account.enterprise-invitation.operate@1",
+      "reason": "页面字段和回执核对服务于该操作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.account.security-and-devices.related-to.fn.account.verified-recovery.operate",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.account.security-and-devices@1",
+      "target": "fn.account.verified-recovery.operate@1",
+      "reason": "页面字段和回执核对服务于该操作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.account.security-and-devices.related-to.fn.account.session-control.operate",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.account.security-and-devices@1",
+      "target": "fn.account.session-control.operate@1",
+      "reason": "页面字段和回执核对服务于该操作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.account.security-and-devices.related-to.fn.account.unlink-login-method.operate",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.account.security-and-devices@1",
+      "target": "fn.account.unlink-login-method.operate@1",
+      "reason": "页面字段和回执核对服务于该操作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.account.identity-ops.related-to.fn.account.merge-conflict.operate",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.account.identity-ops@1",
+      "target": "fn.account.merge-conflict.operate@1",
+      "reason": "页面字段和回执核对服务于该操作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.account.identity-ops.related-to.fn.account.identity-review.operate",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.account.identity-ops@1",
+      "target": "fn.account.identity-review.operate@1",
+      "reason": "页面字段和回执核对服务于该操作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.account.registration-ops.related-to.fn.account.self-register.operate",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.account.registration-ops@1",
+      "target": "fn.account.self-register.operate@1",
+      "reason": "页面字段和回执核对服务于该操作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.account.registration-ops.related-to.fn.account.identity-review.operate",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.account.registration-ops@1",
+      "target": "fn.account.identity-review.operate@1",
+      "reason": "页面字段和回执核对服务于该操作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.account.full-entry-acceptance.related-to.flow.account.register-to-session",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.account.full-entry-acceptance@1",
+      "target": "flow.account.register-to-session@1",
+      "reason": "按真实职责拆分构拟验证，失败能定位到具体回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.account.recover-and-close-acceptance.related-to.flow.account.security-lifecycle",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.account.recover-and-close-acceptance@1",
+      "target": "flow.account.security-lifecycle@1",
+      "reason": "按真实职责拆分构拟验证，失败能定位到具体回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.account.merge-review-acceptance.related-to.flow.account.identity-resolution",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.account.merge-review-acceptance@1",
+      "target": "flow.account.identity-resolution@1",
+      "reason": "按真实职责拆分构拟验证，失败能定位到具体回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.account.register-to-session.references.case.account.registration-product-comparison",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.account.register-to-session@1",
+      "target": "case.account.registration-product-comparison@1",
+      "reason": "从该业务步骤核对实际字段、场景或原凭证。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.account.register-to-session.references.model.account.login-subject-session",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.account.register-to-session@1",
+      "target": "model.account.login-subject-session@1",
+      "reason": "从该业务步骤核对实际字段、场景或原凭证。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.account.register-to-session.references.access.account.secure-roles",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.account.register-to-session@1",
+      "target": "access.account.secure-roles@1",
+      "reason": "从该业务步骤核对实际字段、场景或原凭证。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.account.register-to-session.references.tech.account.session-proof",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.account.register-to-session@1",
+      "target": "tech.account.session-proof@1",
+      "reason": "从该业务步骤核对实际字段、场景或原凭证。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.account.register-to-session.references.metric.account.registration-auth-funnel",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.account.register-to-session@1",
+      "target": "metric.account.registration-auth-funnel@1",
+      "reason": "从该业务步骤核对实际字段、场景或原凭证。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.account.register-to-session.references.ux.account.register-entry",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.account.register-to-session@1",
+      "target": "ux.account.register-entry@1",
+      "reason": "从该业务步骤核对实际字段、场景或原凭证。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.account.register-to-session.references.ux.account.login-entry",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.account.register-to-session@1",
+      "target": "ux.account.login-entry@1",
+      "reason": "从该业务步骤核对实际字段、场景或原凭证。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.account.register-to-session.references.ux.account.registration-ops",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.account.register-to-session@1",
+      "target": "ux.account.registration-ops@1",
+      "reason": "从该业务步骤核对实际字段、场景或原凭证。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.account.security-lifecycle.references.case.account.lost-contact",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.account.security-lifecycle@1",
+      "target": "case.account.lost-contact@1",
+      "reason": "从该业务步骤核对实际字段、场景或原凭证。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.account.security-lifecycle.references.ux.account.security-and-devices",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.account.security-lifecycle@1",
+      "target": "ux.account.security-and-devices@1",
+      "reason": "从该业务步骤核对实际字段、场景或原凭证。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.account.security-lifecycle.references.fn.account.verified-recovery.operate",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.account.security-lifecycle@1",
+      "target": "fn.account.verified-recovery.operate@1",
+      "reason": "从该业务步骤核对实际字段、场景或原凭证。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.account.security-lifecycle.references.fn.account.unlink-login-method.operate",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.account.security-lifecycle@1",
+      "target": "fn.account.unlink-login-method.operate@1",
+      "reason": "从该业务步骤核对实际字段、场景或原凭证。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.account.security-lifecycle.references.fn.account.close-request.operate",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.account.security-lifecycle@1",
+      "target": "fn.account.close-request.operate@1",
+      "reason": "从该业务步骤核对实际字段、场景或原凭证。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.account.identity-resolution.references.case.account.alias-collision",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.account.identity-resolution@1",
+      "target": "case.account.alias-collision@1",
+      "reason": "从该业务步骤核对实际字段、场景或原凭证。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.account.identity-resolution.references.ux.account.identity-ops",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.account.identity-resolution@1",
+      "target": "ux.account.identity-ops@1",
+      "reason": "从该业务步骤核对实际字段、场景或原凭证。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.account.identity-resolution.references.fn.account.merge-conflict.operate",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.account.identity-resolution@1",
+      "target": "fn.account.merge-conflict.operate@1",
+      "reason": "从该业务步骤核对实际字段、场景或原凭证。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.account.identity-resolution.references.fn.account.identity-review.operate",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.account.identity-resolution@1",
+      "target": "fn.account.identity-review.operate@1",
+      "reason": "从该业务步骤核对实际字段、场景或原凭证。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.account.self-register.related-to.fn.account.bind-contact",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "cap.account.self-register@1",
+      "target": "fn.account.bind-contact@1",
+      "reason": "沿用已登记联系信息绑定验证的精确引用。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.account.enterprise-invitation.related-to.cap.saas.enterprise-identity",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "cap.account.enterprise-invitation@1",
+      "target": "cap.saas.enterprise-identity@1",
+      "reason": "企业成员和SaaS组织由企业身份模块维护。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.account.identity-review.related-to.cap.generic.audit",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "cap.account.identity-review@1",
+      "target": "cap.generic.audit@2",
+      "reason": "操作审计与角色使用通用审计证据。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.account.merge-conflict.related-to.cap.membership.identity",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "cap.account.merge-conflict@1",
+      "target": "cap.membership.identity@1",
+      "reason": "保留已有身份关联认知和历史交易责任。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.account.enterprise-invitation.requires.cap.saas.enterprise-identity",
+      "version": 1,
+      "type": "REQUIRES",
+      "source": "cap.account.enterprise-invitation@1",
+      "target": "cap.saas.enterprise-identity@1",
+      "reason": "企业登录需核对当前组织及应用许可。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "strength": "SOFT"
+    }
+  ]
+}

@@ -899,3 +899,48 @@ test("发行 29 的 SCM 在途台、SRM 类目资格和 OA 审批原型可直接
   await page.goto("/map?release=28");
   await expect(page.getByRole("link", { name: /SRM 供应商管理/ })).toHaveCount(0);
 });
+
+test("完整性矩阵显示历史空白、当前登记深度和不适用原因", async ({ page }) => {
+  await authenticate(page, "/workbench?release=39");
+  await page.getByRole("tab", { name: "模块完整性", exact: true }).click();
+  const matrix = page.getByRole("region", { name: "业务模块完整性矩阵" });
+  const filter = matrix.getByRole("textbox", { name: "查找模块" });
+  await filter.fill("注册登录");
+  const onboarding = matrix.getByRole("row", { name: /注册登录/ });
+  await expect(onboarding).toContainText("基础知识");
+  await onboarding.getByRole("button", { name: "核对注册登录" }).press("Enter");
+  const details = matrix.getByRole("region", { name: "注册登录栏目核对" });
+  await expect(details).toBeFocused();
+  await expect(details).toContainText("场景 · 关联知识未编入模块");
+  await expect(details.getByRole("link", { name: "更换账户登录邮箱" })).toHaveAttribute("href", /scn\.account\.change-email\/1\?release=39/);
+  await filter.fill("module.b-end.list");
+  await matrix.getByRole("row").last().getByRole("button", { name: /^核对/ }).press("Enter");
+  await expect(matrix.getByText("此模块提供跨业务页面模式。菜单和终端入口由采用它的具体系统维护。")).toBeVisible();
+
+  await page.goto("/workbench?release=40");
+  await page.getByRole("tab", { name: "模块完整性", exact: true }).click();
+  await filter.fill("注册登录");
+  await expect(onboarding).toContainText("可参考系统建设");
+  const link = onboarding.getByRole("link", { name: "注册登录" });
+  await expect(link).toHaveAttribute("href", /module=module.membership.onboarding&release=40/);
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});
+
+test("R40 注册示意、登录原型和会话流转仍按精确发行开放", async ({ page }) => {
+  await authenticate(page, "/knowledge/cap.account.self-register/1?release=40");
+  const image = page.getByRole("img", { name: /从注册申请、身份验证到账号创建和会话/ });
+  await image.scrollIntoViewIfNeeded();
+  await expect.poll(() => image.evaluate((item: HTMLImageElement) => item.naturalWidth)).toBeGreaterThan(0);
+  const comparison = page.getByRole("figure", { name: "三个独立观察指标 · 模拟数据" });
+  await comparison.getByText("对照全部阶段").click();
+  await expect(comparison.getByRole("row", { name: /注册转化/ })).toContainText("60");
+  await page.goto("/knowledge/ux.account.login-entry/1?release=40");
+  const preview = page.locator("#preview");
+  await preview.getByRole("navigation", { name: "原型操作流程" }).getByRole("button", { name: "完成新设备补充验证" }).click();
+  await preview.getByRole("button", { name: "完成新设备补充验证", exact: true }).last().click();
+  await expect(preview.getByRole("status")).toContainText("给出可操作和受限范围");
+  await page.goto("/knowledge/flow.account.register-to-session/1?release=40");
+  await page.getByText("跨系统泳道", { exact: true }).click();
+  await expect(page.getByLabel("跨系统泳道，可横向滚动")).toBeVisible();
+});

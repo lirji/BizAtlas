@@ -26,11 +26,14 @@ SPEC = "/api/v1"
 class LocalMysql(MysqlProbe):
     """Read the current project Compose service without forwarding its credentials."""
 
-    def __init__(self):
-        pass
+    def __init__(self, compose_project=None):
+        self.compose_project = compose_project
 
     def query(self, sql):
-        command = ["docker", "compose", "--env-file", str(ENVFILE), "exec", "-T", "mysql", "sh", "-c",
+        command = ["docker", "compose", "--env-file", str(ENVFILE)]
+        if self.compose_project:
+            command += ["-p", self.compose_project]
+        command += ["exec", "-T", "mysql", "sh", "-c",
                    'MYSQL_PWD="$MYSQL_PASSWORD" exec mysql -u"$MYSQL_USER" --batch --raw --skip-column-names '
                    '--default-character-set=utf8mb4 "$MYSQL_DATABASE"']
         return subprocess.run(command, cwd=ROOT, input=sql, check=True, capture_output=True, text=True).stdout.strip()
@@ -133,6 +136,23 @@ def verify_http():
     client.get("/session")
     home = client.get("/home")
     plan = release_plans()[-1]
+    latest = plan["sequence"]
+    if latest >= 40:
+        path = "/manage/module-completeness"
+        current = client.get(path)
+        previous = client.get(path, path + "?release=39")
+        assert current["release"]["sequence"] == latest and previous["release"]["sequence"] == 39
+        def onboarding(matrix):
+            return next(module for module in matrix["modules"] if module["key"] == "module.membership.onboarding")
+        assert onboarding(previous)["coreEmpty"] == 4 and onboarding(current)["coreEmpty"] == 0
+        assert onboarding(current)["status"] == "ENGINEERING_READY"
+        client.get(path, path + "?release=0", status=400)
+        reader = Http()
+        auth = reader.get("/session/csrf")
+        reader_password = dict(line.split("=", 1) for line in ENVFILE.read_text().splitlines())["BIZATLAS_READER_PASSWORD"]
+        reader.call("POST", "/session", data={"username": "reader", "password": reader_password},
+                    headers={auth["headerName"]: auth["token"]})
+        reader.get(path, status=403)
     latest = plan["sequence"]
     topics = read(ROOT / "knowledge-data" / plan["catalog"])["topics"]
     core = read(ROOT / "knowledge-data/catalogs/seed-1.json")["topics"]
@@ -270,7 +290,7 @@ def verify_http():
     token = client.get("/session/csrf")
     client.call("DELETE", "/session", headers={token["headerName"]: token["token"]}, status=204)
     client.get("/home", status=401)
-    assert len(client.operations) == 20 + int(latest >= 8) + int(latest >= 23)
+    assert len(client.operations) == 20 + int(latest >= 8) + int(latest >= 23) + int(latest >= 40)
     print(f"PASS HTTP: {len(client.operations)} OpenAPI operations, search ranking, cursor, CSRF and lifecycle")
 
 

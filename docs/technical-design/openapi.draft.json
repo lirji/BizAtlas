@@ -6210,6 +6210,63 @@
         ]
       }
     },
+    "/manage/module-completeness": {
+      "get": {
+        "operationId": "readModuleCompleteness",
+        "summary": "核对业务模块完整性",
+        "description": "仅管理工作台可读。按探索发行审计栏目，深度和核验状态独立。",
+        "responses": {
+          "200": {
+            "description": "当前空间内可访问的探索发行完整性矩阵",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModuleCompletenessMatrix"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "release",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "workspace",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
     "/manage/quality": {
       "get": {
         "operationId": "listQuality",
@@ -10517,6 +10574,250 @@
           "count"
         ]
       },
+      "ModuleCompletenessMatrix": {
+        "type": "object",
+        "required": [
+          "release",
+          "topics",
+          "plannedNodes",
+          "modules"
+        ],
+        "properties": {
+          "release": {
+            "type": "object",
+            "required": [
+              "workspace",
+              "channel",
+              "sequence",
+              "selection",
+              "taxonomyVersion"
+            ],
+            "properties": {
+              "workspace": {
+                "type": "string"
+              },
+              "channel": {
+                "type": "string",
+                "enum": [
+                  "EXPLORE"
+                ]
+              },
+              "sequence": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "selection": {
+                "type": "string"
+              },
+              "taxonomyVersion": {
+                "type": "string"
+              }
+            }
+          },
+          "topics": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "plannedNodes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "modules": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "key",
+                "title",
+                "topic",
+                "topicTitle",
+                "domain",
+                "depth",
+                "knowledge",
+                "coreEmpty",
+                "plannedRelated",
+                "plannedInDomain",
+                "unreadableRefs",
+                "pack",
+                "status",
+                "evidence",
+                "sections",
+                "gaps"
+              ],
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "topic": {
+                  "type": "string"
+                },
+                "topicTitle": {
+                  "type": "string"
+                },
+                "domain": {
+                  "type": "string"
+                },
+                "depth": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "knowledge": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "coreEmpty": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "plannedRelated": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "plannedInDomain": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "unreadableRefs": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "pack": {
+                  "type": "string",
+                  "enum": [
+                    "LINKED",
+                    "UNRESOLVED",
+                    "NOT_LINKED"
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "UNBUILT",
+                    "BASIC",
+                    "PARTIAL",
+                    "DESIGN_READY",
+                    "ENGINEERING_READY",
+                    "UNVERIFIED"
+                  ]
+                },
+                "evidence": {
+                  "type": "object",
+                  "required": [
+                    "publicSources",
+                    "supportedE1",
+                    "supportedE2"
+                  ],
+                  "properties": {
+                    "publicSources": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "supportedE1": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "supportedE2": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                },
+                "sections": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "key",
+                      "count",
+                      "expected",
+                      "state",
+                      "note",
+                      "candidates"
+                    ],
+                    "properties": {
+                      "key": {
+                        "type": "string"
+                      },
+                      "count": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "expected": {
+                        "type": "boolean"
+                      },
+                      "state": {
+                        "type": "string",
+                        "enum": [
+                          "PRESENT",
+                          "MISSING",
+                          "UNASSESSED",
+                          "RELATED_UNLINKED",
+                          "REUSABLE_OTHER_DOMAIN",
+                          "PACK_ONLY",
+                          "UNREADABLE",
+                          "NOT_APPLICABLE"
+                        ]
+                      },
+                      "note": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "candidates": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "ref",
+                            "title"
+                          ],
+                          "properties": {
+                            "ref": {
+                              "type": "object",
+                              "required": [
+                                "workspace",
+                                "id",
+                                "version"
+                              ],
+                              "properties": {
+                                "workspace": {
+                                  "type": "string"
+                                },
+                                "id": {
+                                  "type": "string"
+                                },
+                                "version": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                }
+                              }
+                            },
+                            "title": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "gaps": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
       "ModuleOverview": {
         "allOf": [
           {
@@ -10525,6 +10826,12 @@
           {
             "type": "object",
             "properties": {
+              "inapplicable": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
               "guides": {
                 "type": "array",
                 "items": {

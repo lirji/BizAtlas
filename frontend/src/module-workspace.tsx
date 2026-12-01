@@ -64,19 +64,21 @@ export function ModuleWorkspace({ module, topic, release, domain, nodes, selecti
   const byKind = useMemo(() => Map.groupBy(module.knowledge, ({ type }) => type), [module.knowledge]);
   const items = (kind: Kind) => byKind.get(kind) || [];
   const unavailable = module.availability === "NO_READABLE_REFERENCE";
+  const empty = (key: string, label: string) => <EmptySection label={label} unavailable={unavailable}
+    reason={module.inapplicable?.[key]} />;
   const title = module.definition || module.description;
   const domainPath = "/domains/" + module.domain + (release ? "?release=" + release : "");
 
   function subsection(key: string, label: string) {
     if (key === "MENU") return module.menus.length ? <section id="module-menus" className="system-panel">
       <h2>{label}</h2><MenuReference menus={module.menus} release={release} />
-    </section> : <EmptySection label={label} unavailable={unavailable} />;
+    </section> : empty(key, label);
     if (key === "DEPENDENCIES") return module.dependencies.length ? <section id="module-dependencies" className="system-panel">
       <h2>{label}</h2><SystemDependencies module={module} release={release} />
-    </section> : <EmptySection label={label} unavailable={unavailable} />;
+    </section> : empty(key, label);
     const type = key as Kind;
     const entries = items(type);
-    if (!entries.length) return <EmptySection label={label} unavailable={unavailable} />;
+    if (!entries.length) return empty(type, label);
     if (type === "FUNCTION" || type === "RULE") {
       return <section id={"module-" + type} className="system-panel">
         <h2>{label}</h2>
@@ -111,14 +113,20 @@ export function ModuleWorkspace({ module, topic, release, domain, nodes, selecti
             <h2>{sections[kind]}</h2><CardRows items={items(kind)} release={release} />
           </section> : <EmptySection key={kind} label={sections[kind]} unavailable={unavailable} />)}</div>;
       case "gaps": {
-        const missing = (Object.keys(sections) as Kind[]).filter((kind) => !count(kind));
+        const columns = { ...sections, MENU: "运营菜单" };
+        const missing = (Object.keys(columns) as (keyof typeof columns)[])
+          .filter(kind => !count(kind) && !module.inapplicable?.[kind]);
+        const inapplicable = Object.entries(module.inapplicable ?? {}).filter(([kind]) => !count(kind));
         return <section id="module-gaps" className="system-panel">
           <h2>知识缺口</h2>
           {module.gaps.length ? <ul className="system-gap-list">{module.gaps.map((gap) => <li key={gap}>{gap}</li>)}</ul> :
             <p className="muted">当前发行没有登记此系统的具体缺口。</p>}
           {missing.length > 0 && <div className="system-missing">
             <h3>{unavailable ? "当前权限下未见的分类" : "当前尚无可读知识的分类"}</h3>
-            <p>{missing.map((kind) => sections[kind]).join("、")}</p>
+            <p>{missing.map(kind => columns[kind]).join("、")}</p>
+          </div>}
+          {inapplicable.length > 0 && <div className="system-missing"><h3>不适用的栏目</h3>
+            <ul>{inapplicable.map(([kind, reason]) => <li key={kind}>{columns[kind as keyof typeof columns]} · {reason}</li>)}</ul>
           </div>}
           <Link to={domainPath}>查看所属领域与建设节点</Link>
         </section>;
@@ -167,10 +175,10 @@ export function ModuleWorkspace({ module, topic, release, domain, nodes, selecti
   </article>;
 }
 
-function EmptySection({ label, unavailable }: { label: string; unavailable: boolean }) {
+function EmptySection({ label, unavailable, reason }: { label: string; unavailable: boolean; reason?: string }) {
   return <section className="system-panel system-empty">
     <h2>{label}</h2>
-    <Feedback message={unavailable ? "此发行当前没有可读的相关资料。" : "此分类待建设。"} />
+    <Feedback message={unavailable ? "此发行当前没有可读的相关资料。" : reason ? "不适用。 " + reason : "此分类待建设。"} />
   </section>;
 }
 

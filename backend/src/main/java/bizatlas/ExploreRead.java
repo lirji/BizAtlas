@@ -231,11 +231,11 @@ class ExploreRead {
         return guides;
     }
 
-    private List<Map<String, Object>> moduleMembers(View view, JsonNode module) {
+    List<Map<String, Object>> moduleMembers(View view, JsonNode module) {
         return strings(module.path("refs")).stream().map(view::byExactRef).filter(Objects::nonNull).toList();
     }
 
-    private Map<String, Object> moduleSummary(View view, JsonNode module) {
+    Map<String, Object> moduleSummary(View view, JsonNode module) {
         var members = moduleMembers(view, module);
         int count = members.size();
         var counts = new TreeMap<String, Long>();
@@ -269,7 +269,7 @@ class ExploreRead {
     }
 
     /** 模块编排不复制卡片正文。计数、菜单和精确引用都随当前权限变化。 */
-    private Map<String, Object> moduleOverview(View view, JsonNode module, Map<String, Object> overview) {
+    Map<String, Object> moduleOverview(View view, JsonNode module, Map<String, Object> overview) {
         var members = moduleMembers(view, module);
         Set<Long> versions = members.stream().map(card -> number(card, "vid")).collect(Collectors.toSet());
         var roles = new ArrayList<Map<String, Object>>();
@@ -298,6 +298,8 @@ class ExploreRead {
         result.putAll(row("definition", t(module, "definition"), "objects", strings(module.path("objects")),
                 "lifecycle", strings(module.path("lifecycle")), "gaps", strings(module.path("gaps")),
                 "knowledge", members.stream().map(view::summary).toList(), "menus", roles, "dependencies", boundaries));
+        var inapplicable = ModuleCompleteness.inapplicable(t(module, "key"));
+        if (!inapplicable.isEmpty()) result.put("inapplicable", inapplicable);
         var guides = moduleGuides(view, module);
         if (!guides.isEmpty()) result.put("guides", guides);
         return result;

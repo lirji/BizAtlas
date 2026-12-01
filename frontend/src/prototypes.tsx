@@ -5,6 +5,7 @@ import imports from "../../fixtures/import/scenarios.json";
 import { useRead } from "./api";
 import type { Home } from "./contracts";
 import { Breadcrumb, Feedback, Icon, Load, PageHeader, Status, TableScroll } from "./components/presentation";
+import { ModuleCompletenessWorkspace } from "./module-completeness";
 
 const statuses: Record<string, string> = {
   COMPLETED: "完成",
@@ -16,6 +17,7 @@ export function WorkbenchPrototype() {
   const state = useRead<Home>("/home");
   const [caseId, setCaseId] = useState(imports[0]?.id || "");
   const [stepNo, setStep] = useState(0);
+  const [activeTab, setActiveTab] = useState("tasks");
   const fixture = imports.find((i) => i.id === caseId);
   const step = fixture?.steps[stepNo];
   return (
@@ -24,7 +26,7 @@ export function WorkbenchPrototype() {
       <PageHeader title="知识生产工作台" description="按专题查询建设缺口，预览导入结果与条目修复位置。"
         eyebrow={<span className="prototype-tag"><Icon name="flask" size={16} /> 可交互设计原型</span>}
       />
-      <Tabs
+      <Tabs activeKey={activeTab} onChange={setActiveTab}
         items={[
           {
             key: "tasks",
@@ -47,6 +49,11 @@ export function WorkbenchPrototype() {
                 )}
               </Load>
             ),
+          },
+          {
+            key: "completeness",
+            label: "模块完整性",
+            children: <ModuleCompletenessWorkspace active={activeTab === "completeness"} />,
           },
           {
             key: "imports",

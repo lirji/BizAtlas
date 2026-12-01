@@ -2482,6 +2482,120 @@
       ],
       "reviewStatus": "EXTRACTED",
       "license": "GPL-3.0，固定提交，仅释义与链接"
+    },
+    "src.github.two-factor-recovery": {
+      "product": "GitHub",
+      "publisherGroup": "GitHub",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.google.account-devices": {
+      "product": "Google Account",
+      "publisherGroup": "Google",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations",
+        "product"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.aliyun.idaas-saml-users": {
+      "product": "阿里云 IDaaS",
+      "publisherGroup": "阿里云",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "api",
+        "product",
+        "visual",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.apple.account-recovery": {
+      "product": "Apple Account",
+      "publisherGroup": "Apple",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations",
+        "product"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.tencent.wechat-qr-login": {
+      "product": "微信开放平台",
+      "publisherGroup": "腾讯",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "product",
+        "api",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.keycloak.first-login-link": {
+      "product": "Keycloak 26.3.5",
+      "publisherGroup": "Keycloak",
+      "official": true,
+      "dimensions": [
+        "open-source",
+        "engineering",
+        "implementation"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "Apache-2.0，固定提交，仅释义与链接"
+    },
+    "src.nist.guide-63b-authenticators": {
+      "product": "NIST SP 800-63B-4",
+      "publisherGroup": "NIST",
+      "official": true,
+      "dimensions": [
+        "international",
+        "rule",
+        "research"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.nist.guide-63b-recovery": {
+      "product": "NIST SP 800-63B-4",
+      "publisherGroup": "NIST",
+      "official": true,
+      "dimensions": [
+        "international",
+        "rule",
+        "research"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.nist.guide-63b-session": {
+      "product": "NIST SP 800-63B-4",
+      "publisherGroup": "NIST",
+      "official": true,
+      "dimensions": [
+        "international",
+        "rule",
+        "research"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
     }
   },
   "candidates": [

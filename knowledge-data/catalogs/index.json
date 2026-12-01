@@ -1,5 +1,5 @@
 {
-  "version": "seed-39",
+  "version": "seed-40",
   "classification": {
     "terminal": [
       "terminal.ops",
@@ -4309,46 +4309,94 @@
               "children": [
                 {
                   "level": "L2",
-                  "title": "注册",
-                  "status": "PLANNED",
+                  "title": "手机号、邮箱与账号自助注册",
+                  "status": "CANDIDATE",
                   "children": [
                     {
                       "level": "L3",
-                      "title": "多渠道身份合并复核",
-                      "status": "PLANNED",
+                      "title": "多渠道主体冲突与人工合并",
+                      "status": "CANDIDATE",
                       "children": [],
-                      "key": "planned-9b45ecd9bfdd"
+                      "key": "planned-9b45ecd9bfdd",
+                      "ref": "cap.account.merge-conflict@1",
+                      "definition": "依据可信外部主体与当前内部账户确定归属。冲突预览权责、订单及权益，双方充分证明并经有权审批才合并。"
                     }
                   ],
-                  "key": "planned-c4fb62202bad"
+                  "key": "planned-c4fb62202bad",
+                  "ref": "cap.account.self-register@1",
+                  "definition": "先确认注册渠道、标识归属和适用协议，再产生账户与登录回执。手机号、邮箱和用户名按各自规则处理。"
                 },
                 {
                   "level": "L2",
-                  "title": "验证与恢复",
-                  "status": "PLANNED",
+                  "title": "密码修改与账户恢复",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-ff3da617a665"
+                  "key": "planned-ff3da617a665",
+                  "ref": "cap.account.verified-recovery@1",
+                  "definition": "有有效登录凭证时走密码或验证器更换，失去所需认证方式时按预先约定的恢复渠道或受控复核。"
                 },
                 {
                   "level": "L2",
-                  "title": "解绑",
-                  "status": "PLANNED",
+                  "title": "手机、邮箱及第三方身份绑定与解绑",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-3ba0a291df80"
+                  "key": "planned-3ba0a291df80",
+                  "ref": "cap.account.unlink-login-method@1",
+                  "definition": "在已有授权访问下验新标识的持有权，检查全域冲突、通知原渠道，并保留至少一种适用的登录能力。"
                 },
                 {
                   "level": "L2",
-                  "title": "销户",
-                  "status": "PLANNED",
+                  "title": "申请销户、撤销访问和存量处理",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-06821ec1f728"
+                  "key": "planned-06821ec1f728",
+                  "ref": "cap.account.close-request@1",
+                  "definition": "按适用条款检查未完结订单、权益和保留责任；有权销户后回收会话和外部绑定，状态有凭证。"
                 },
                 {
                   "level": "L2",
-                  "title": "身份异常复核",
-                  "status": "PLANNED",
+                  "title": "身份异常、账号锁定和申诉复核",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-f2c3dc6ec336"
+                  "key": "planned-f2c3dc6ec336",
+                  "ref": "cap.account.identity-review@1",
+                  "definition": "记录登录失败聚合、异地或异常设备、暂时限制、账号申诉和有权恢复。运营按最小必要列看受影响范围。"
+                },
+                {
+                  "key": "account.sign-in",
+                  "level": "L2",
+                  "children": [],
+                  "title": "密码、验证码、扫码、授权与无密码登录",
+                  "status": "CANDIDATE",
+                  "ref": "cap.account.sign-in@1",
+                  "definition": "已注册用户按启用方式认证。扫码确认、第三方回执和本系统会话分别校验，失败可安全换方式。"
+                },
+                {
+                  "key": "account.enterprise-invitation",
+                  "level": "L2",
+                  "children": [],
+                  "title": "企业邀请、身份首选与SSO",
+                  "status": "CANDIDATE",
+                  "ref": "cap.account.enterprise-invitation@1",
+                  "definition": "分开验证外部企业身份、成员关系、目标租户和应用授权。入职邀请可确认范围与有效期。"
+                },
+                {
+                  "key": "account.step-up",
+                  "level": "L2",
+                  "children": [],
+                  "title": "新设备、风险判断和多因素核验",
+                  "status": "CANDIDATE",
+                  "ref": "cap.account.step-up@1",
+                  "definition": "同一登录路径按风险和操作能力要求补充验证，区分短信、验证器、通行密钥、风险复核与人工恢复。"
+                },
+                {
+                  "key": "account.session-control",
+                  "level": "L2",
+                  "children": [],
+                  "title": "登录会话、续期、退出与下线",
+                  "status": "CANDIDATE",
+                  "ref": "cap.account.session-control@1",
+                  "definition": "处理设备和多会话、登录有效期、授权续期、主动退出与安全撤销。设备名称与会话不等价。"
                 }
               ]
             },
@@ -4595,8 +4643,67 @@
               "title": "注册登录",
               "domain": "domain.account",
               "refs": [
-                "cap.account.identity@1"
-              ]
+                "cap.account.identity@1",
+                "cap.account.self-register@1",
+                "scn.account.self-register@1",
+                "fn.account.self-register.operate@1",
+                "rule.account.self-register.conditions@1",
+                "cap.account.sign-in@1",
+                "scn.account.sign-in@1",
+                "fn.account.sign-in.operate@1",
+                "rule.account.sign-in.conditions@1",
+                "cap.account.enterprise-invitation@1",
+                "scn.account.enterprise-invitation@1",
+                "fn.account.enterprise-invitation.operate@1",
+                "rule.account.enterprise-invitation.conditions@1",
+                "cap.account.step-up@1",
+                "scn.account.step-up@1",
+                "fn.account.step-up.operate@1",
+                "rule.account.step-up.conditions@1",
+                "cap.account.session-control@1",
+                "scn.account.session-control@1",
+                "fn.account.session-control.operate@1",
+                "rule.account.session-control.conditions@1",
+                "ux.account.register-entry@1",
+                "ux.account.login-entry@1",
+                "ux.account.registration-ops@1",
+                "flow.account.register-to-session@1",
+                "model.account.login-subject-session@1",
+                "access.account.secure-roles@1",
+                "tech.account.session-proof@1",
+                "metric.account.registration-auth-funnel@1",
+                "case.account.registration-product-comparison@1",
+                "check.account.full-entry-acceptance@1",
+                "fn.account.verified-recovery.operate@1",
+                "cap.account.verified-recovery@1",
+                "rule.account.verified-recovery.conditions@1",
+                "fn.account.merge-conflict.operate@1",
+                "cap.account.merge-conflict@1",
+                "rule.account.merge-conflict.conditions@1"
+              ],
+              "definition": "支持公域自助注册、已注册用户登录与企业邀请或SSO。验证进入会话，风险、恢复和账户关联各有独立结果。",
+              "objects": [
+                "账号",
+                "用户标识",
+                "联系方式",
+                "注册会话",
+                "登录挑战",
+                "外部身份",
+                "设备会话",
+                "安全事件"
+              ],
+              "lifecycle": [
+                "选择路径",
+                "验证标识和适用条款",
+                "匹配或创建账号",
+                "认证与风险判断",
+                "创建会话和通知",
+                "异常恢复与复核"
+              ],
+              "gaps": [
+                "第三方渠道资格、未成年人及信用或高风险行业的证明要求需按真实业务核验。"
+              ],
+              "researchPack": "pkg.module.account-entry@1"
             },
             {
               "key": "module.membership.account",
@@ -4606,29 +4713,87 @@
                 "cap.account.identity@1",
                 "fn.account.bind-contact@1",
                 "scn.account.change-email@1",
-                "ux.account.identity-detail@2"
-              ]
+                "ux.account.identity-detail@2",
+                "cap.account.verified-recovery@1",
+                "scn.account.verified-recovery@1",
+                "fn.account.verified-recovery.operate@1",
+                "rule.account.verified-recovery.conditions@1",
+                "cap.account.unlink-login-method@1",
+                "scn.account.unlink-login-method@1",
+                "fn.account.unlink-login-method.operate@1",
+                "rule.account.unlink-login-method.conditions@1",
+                "cap.account.close-request@1",
+                "scn.account.close-request@1",
+                "fn.account.close-request.operate@1",
+                "rule.account.close-request.conditions@1",
+                "ux.account.security-and-devices@1",
+                "flow.account.security-lifecycle@1",
+                "case.account.lost-contact@1",
+                "check.account.recover-and-close-acceptance@1",
+                "fn.account.session-control.operate@1",
+                "cap.account.session-control@1",
+                "rule.account.session-control.conditions@1"
+              ],
+              "definition": "用户可管理密码、联系标识、验证器、设备会话和退出申请。客服仅按授权协助核对。",
+              "objects": [
+                "账户",
+                "验证器",
+                "设备及会话",
+                "恢复单",
+                "解绑请求",
+                "销户记录"
+              ],
+              "lifecycle": [
+                "账户安全查看",
+                "身份再确认",
+                "恢复或联系变更",
+                "会话检查和撤销",
+                "申请退出与确认"
+              ],
+              "gaps": [
+                "真实恢复容量、通知到达、依法留存及销户期限需场景和制度确认。"
+              ],
+              "researchPack": "pkg.module.account-security@1"
             },
             {
               "key": "module.membership.identity",
               "title": "身份关联",
               "domain": "domain.account",
               "refs": [
-                "cap.membership.identity@1"
+                "cap.membership.identity@1",
+                "cap.account.merge-conflict@1",
+                "scn.account.merge-conflict@1",
+                "fn.account.merge-conflict.operate@1",
+                "rule.account.merge-conflict.conditions@1",
+                "cap.account.identity-review@1",
+                "scn.account.identity-review@1",
+                "fn.account.identity-review.operate@1",
+                "rule.account.identity-review.conditions@1",
+                "ux.account.identity-ops@1",
+                "flow.account.identity-resolution@1",
+                "case.account.alias-collision@1",
+                "check.account.merge-review-acceptance@1",
+                "access.account.secure-roles@1"
               ],
-              "definition": "核对凭证归属，建立主身份、关联轨迹及可撤销判断。",
+              "definition": "按外部主体和用户授权关联身份。不同外部账号可分属不同人；合并需确认双方证据、冲突和历史资源。",
               "objects": [
-                "用户用不同登陆方式发现历史订单分散"
+                "主账号",
+                "认证主体",
+                "主体映射",
+                "合并审批",
+                "原交易快照"
               ],
               "lifecycle": [
-                "查询各凭证",
-                "取得用户证明与许可",
-                "预览冲突",
-                "合并或人工复核"
+                "接收外部授权",
+                "校验身份来源",
+                "关联预览",
+                "双侧证明或人工复核",
+                "更新映射与回执"
               ],
               "gaps": [
-                "跨品牌、未成年人、不可撤销记录需合规核验"
-              ]
+                "跨品牌、跨租户合并、不可逆转移和第三方账号撤权需单独政策。"
+              ],
+              "researchPack": "pkg.module.account-identity-governance@1"
             },
             {
               "key": "module.membership.tags",

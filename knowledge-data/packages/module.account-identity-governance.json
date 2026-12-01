@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-40",
+  "id": "pkg.module.account-identity-governance",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "身份关联研究参考",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "按外部主体和用户授权关联身份。不同外部账号可分属不同人；合并需确认双方证据、冲突和历史资源。",
+  "members": [
+    {
+      "ref": "cap.account.merge-conflict@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 多渠道主体冲突与人工合并"
+    },
+    {
+      "ref": "scn.account.merge-conflict@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 多渠道主体冲突与人工合并演练"
+    },
+    {
+      "ref": "fn.account.merge-conflict.operate@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 多渠道主体冲突与人工合并操作"
+    },
+    {
+      "ref": "rule.account.merge-conflict.conditions@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 多渠道主体冲突与人工合并判断条件"
+    },
+    {
+      "ref": "cap.account.identity-review@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 身份异常、账号锁定和申诉复核"
+    },
+    {
+      "ref": "scn.account.identity-review@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 身份异常、账号锁定和申诉复核演练"
+    },
+    {
+      "ref": "fn.account.identity-review.operate@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 身份异常、账号锁定和申诉复核操作"
+    },
+    {
+      "ref": "rule.account.identity-review.conditions@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 身份异常、账号锁定和申诉复核判断条件"
+    },
+    {
+      "ref": "ux.account.identity-ops@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 B端身份冲突、登录日志与申诉台"
+    },
+    {
+      "ref": "flow.account.identity-resolution@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 外部身份匹配与冲突处置"
+    },
+    {
+      "ref": "case.account.alias-collision@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 第三方登录同名邮箱的身份冲突案例"
+    },
+    {
+      "ref": "check.account.merge-review-acceptance@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 主体关联、错绑和申诉验收"
+    },
+    {
+      "ref": "access.account.secure-roles@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 本人、客服、安全复核的权限矩阵"
+    }
+  ],
+  "relations": [
+    "rel.cap.account.merge-conflict.has-scenario.scn.account.merge-conflict@1",
+    "rel.scn.account.merge-conflict.realized-by.fn.account.merge-conflict.operate@1",
+    "rel.rule.account.merge-conflict.conditions.governs.fn.account.merge-conflict.operate@1",
+    "rel.cap.account.identity-review.has-scenario.scn.account.identity-review@1",
+    "rel.scn.account.identity-review.realized-by.fn.account.identity-review.operate@1",
+    "rel.rule.account.identity-review.conditions.governs.fn.account.identity-review.operate@1",
+    "rel.ux.account.identity-ops.related-to.fn.account.merge-conflict.operate@1",
+    "rel.ux.account.identity-ops.related-to.fn.account.identity-review.operate@1",
+    "rel.check.account.merge-review-acceptance.related-to.flow.account.identity-resolution@1",
+    "rel.flow.account.identity-resolution.references.case.account.alias-collision@1",
+    "rel.flow.account.identity-resolution.references.ux.account.identity-ops@1",
+    "rel.flow.account.identity-resolution.references.fn.account.merge-conflict.operate@1",
+    "rel.flow.account.identity-resolution.references.fn.account.identity-review.operate@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "跨品牌、跨租户合并、不可逆转移和第三方账号撤权需单独政策。"
+  ],
+  "reviewTrigger": "来源、企业规则或系统职责范围变化时复核"
+}

@@ -11,7 +11,7 @@ from verify_mvp import ENVFILE, Http, LocalMysql
 TYPES_TO_REVIEW = ("SCENARIO", "FUNCTION", "UX_PATTERN", "RULE", "FLOW", "METRIC", "CASE", "CHECK")
 
 
-def inventory():
+def inventory(pinned=None, compose_project=None, check_matrix=False):
     client = Http()
     password = next(line.split("=", 1)[1] for line in ENVFILE.read_text().splitlines()
                     if line.startswith("BIZATLAS_LOCAL_PASSWORD="))
@@ -19,13 +19,14 @@ def inventory():
     client.call("POST", "/session", data={"username": "owner", "password": password},
                 headers={token["headerName"]: token["token"]})
     home = client.get("/home")
-    release = home["release"]
+    head = home["release"]
+    release = head if pinned is None else client.get("/home", f"/home?release={pinned}")["release"]
     sequence = release["sequence"]
-    manifest, cards = LocalMysql().rows(
+    manifest, cards = LocalMysql(compose_project).rows(
         "SELECT JSON_ARRAY(m.sequence_no,COUNT(c.version_id)) "
-        "FROM release_head h JOIN release_manifest m ON m.id=h.manifest_id "
+        "FROM release_manifest m "
         "LEFT JOIN release_card c ON c.manifest_id=m.id "
-        "WHERE h.channel='EXPLORE' GROUP BY m.id, m.sequence_no"
+        f"WHERE m.channel='EXPLORE' AND m.sequence_no={int(sequence)} GROUP BY m.id, m.sequence_no"
     )[0]
     if manifest != sequence:
         raise ValueError("Java 发行与 MySQL 探索发行头不一致")
@@ -55,6 +56,7 @@ def inventory():
                     "missingTypes": [kind for kind in TYPES_TO_REVIEW if not detail["counts"].get(kind)],
                     "menuTemplates": len(detail["menus"]), "guides": len(detail.get("guides", [])),
                     "dependencyEdges": len(detail["dependencies"]), "statedGaps": detail["gaps"],
+                    "inapplicable": detail.get("inapplicable", {}),
                 })
         topics.append({
             "key": topic["key"], "title": topic["title"], "cards": topic["count"],
@@ -63,16 +65,39 @@ def inventory():
                              for node in nodes if node["status"] == "PLANNED"],
             "modules": modules,
         })
-    if client.get("/home")["release"] != release:
+    if client.get("/home")["release"] != head:
         raise RuntimeError("统计期间发行已变化，请按新发行重新执行")
-    return {"release": release, "mysqlManifestCards": cards, "topics": topics}
+    result = {"release": release, "mysqlManifestCards": cards, "topics": topics}
+    if check_matrix:
+        matrix = client.get("/manage/module-completeness", f"/manage/module-completeness?release={sequence}")
+        expected = {m["key"]: m for t in topics for m in t["modules"]}
+        assert matrix["release"]["sequence"] == sequence and matrix["topics"] == len(topics)
+        assert set(expected) == {m["key"] for m in matrix["modules"]}
+        assert matrix["plannedNodes"] == sum(len(t["plannedNodes"]) for t in topics)
+        for row in matrix["modules"]:
+            module = expected[row["key"]]
+            assert row["knowledge"] == sum(module["counts"].values()), row["key"]
+            by_key = {s["key"]: s for s in row["sections"]}
+            for key, count in {**module["counts"], "MENU": module["menuTemplates"],
+                               "DEPENDENCIES": module["dependencyEdges"]}.items():
+                if key in by_key:
+                    assert by_key[key]["count"] == count, (row["key"], key)
+            assert row["coreEmpty"] == sum(
+                by_key[key]["count"] == 0 and key not in module["inapplicable"]
+                for key in ("SCENARIO", "FUNCTION", "MENU", "UX_PATTERN")
+            ), row["key"]
+        result["matrix"] = matrix
+    return result
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--release", type=int)
+    parser.add_argument("--compose-project")
+    parser.add_argument("--check-matrix", action="store_true")
     args = parser.parse_args()
-    result = inventory()
+    result = inventory(args.release, args.compose_project, args.check_matrix)
     args.out.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n")
     topics = result["topics"]
     modules = [module for topic in topics for module in topic["modules"]]
@@ -81,6 +106,11 @@ def main():
     print("模块, 菜单缺口, 各类型直接引用缺口")
     print(len(modules), sum(not m["menuTemplates"] for m in modules),
           dict(Counter(kind for m in modules for kind in m["missingTypes"])))
+    if args.check_matrix:
+        rows = result["matrix"]["modules"]
+        print("核心四项中两项及以上为空", sum(m["coreEmpty"] >= 2 for m in rows))
+        print("完成度", dict(Counter(m["status"] for m in rows)))
+        print("栏目核对", dict(Counter(s["state"] for m in rows for s in m["sections"])))
 
 
 if __name__ == "__main__":

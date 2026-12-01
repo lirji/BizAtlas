@@ -1,0 +1,5776 @@
+{
+  "flows": {
+    "flow.marketing.campaign-lifecycle@1": [
+      {
+        "step": "活动版本审批",
+        "why": "运营交给审批人的应是一套可以复现的承诺。批准后即使还没上线，也要能解释消费者看到的资格、奖品和预算为什么与所审版本一致。",
+        "responsibility": "运营负责配置与送审，预算审批人确认授权范围，发布审批人确认活动规则和渠道。活动中心记录版本及回执。",
+        "inputs": "准备活动目标、时段及时区、渠道、参与限制、权益版本、奖品或名额上限、出资主体和预算金额。",
+        "operation": "运营先做资格试算和资源预检，再送审。审核人比较新旧规则、预算及配额差异，确认版本范围；渠道实际生效后查看发布回执。",
+        "rule": "审批记录绑定活动版本和审核时的配置摘要。关键配置变更后重新核验审批。如采用分渠道发布，分别跟踪生效。",
+        "output": "审过的活动版本与发布所需的审批回执。某个渠道是否上线由该渠道生效回执确认。",
+        "recovery": "预算不批、奖品配额对不上或审批摘要变化时保留草稿并提示原因。改正后再审，已生效渠道按原版本回执处理。",
+        "example": "周末活动计划发 80 份 10 元券，初始预算 800 元。送审后运营改为 120 份，旧回执不覆盖新增 40 份，页面要提示新草稿重审。",
+        "links": [
+          {
+            "ref": "ux.campaign.release-workbench@1",
+            "purpose": "运营页面"
+          },
+          {
+            "ref": "fn.campaign.publish-revision@1",
+            "purpose": "发布功能"
+          },
+          {
+            "ref": "scn.campaign.approval-fingerprint@1",
+            "purpose": "审批失效场景"
+          }
+        ]
+      },
+      {
+        "step": "可售与配额核对",
+        "why": "活动配额回答能承诺多少份。实物赠品还需要确认向该渠道和地点能交付多少件，避免运营把总库存直接当活动可用量。",
+        "responsibility": "商品提供可售范围，库存或权益资源方确认可用量，活动中心保存本次活动的配额引用。",
+        "inputs": "已选择的活动版本、资源单位、地点、渠道、活动配额及占用有效期。",
+        "operation": "先查渠道是否可售和可交付，再读取活动净可用配额。参加时由权威系统确认占用；交易取消或到期时沿该占用释放。",
+        "rule": "活动配额与实物库存各有权威来源。最后一份只能归一个成功意图，未得到结果时回查原占用。",
+        "output": "可售／不可售、活动可用数及待核对原因。实际参与产生占用编号或售罄回执。",
+        "recovery": "配额不足时停止新增承诺，保留已承诺项。支付或发放与超时释放冲突时走对账。",
+        "example": "活动还剩 1 个赠品名额，两人同时报名。先确认成功的一人拿到占用号，另一个收到售罄或待查，后台能够还原剩余配额。",
+        "links": [
+          {
+            "ref": "fn.campaign.reserve-units@1",
+            "purpose": "配额操作"
+          },
+          {
+            "ref": "scn.campaign.final-unit@1",
+            "purpose": "最后一份的验收"
+          }
+        ]
+      },
+      {
+        "step": "预算授权",
+        "why": "预算用于确认出资方允许活动承诺多少成本。先占用能防止超发，最终支出要由支付、核销或权益确认回执结算。",
+        "responsibility": "预算中心发放金额授权及占用回执；财务核对最终支出，活动运营处理授权或释放的异常。",
+        "inputs": "活动版本、出资主体、币种、金额上限、占用时点、实际扣费及回补条件。",
+        "operation": "核对活动预算与可用资金，按规则登记占用。拿到消费事实后转实际支出。取消及部分退款查询原分摊后调整。",
+        "rule": "占用、实付和可释放分别记账。参加次数不等于资金支出，同一退款使用原引用防止多次恢复。",
+        "output": "可追溯的授权与占用回执，以及拒绝、释放或转实际支出的结果。",
+        "recovery": "预算拒绝或余额不足时停止增加成本承诺；扣费结果未知先向负责方追查，再决定调整。",
+        "example": "一份券占用 10 元，用户领取时运营看到已占用。券核销后按该活动约定确认 10 元支出，未使用释放按券政策处理。",
+        "links": [
+          {
+            "ref": "rule.campaign.budget-state@1",
+            "purpose": "预算规则"
+          },
+          {
+            "ref": "scn.coupon.budget-exhausted@1",
+            "purpose": "预算耗尽场景"
+          }
+        ]
+      },
+      {
+        "step": "资格确认",
+        "why": "把谁能参加从活动页面文案变成系统可解释的判断。页面显示活动入口，只意味着用户看见了活动。",
+        "responsibility": "用户系统提供身份及分群，风控给出风险决定，活动中心把活动版本、渠道和时间与之合并。",
+        "inputs": "用户作用域、活动版本、渠道、有效时间、商品约束、频次及分群快照。",
+        "operation": "查询有效活动和受众数据，校验参与资格与风险回执，输出允许、拒绝或待复核。保留判断用的名单版和作用范围。",
+        "rule": "动态分群变化时沿约定重新校验或保留已获机会。待风控确认时暂停该参与意图的下一操作。",
+        "output": "带过期条件的资格结论，拒绝或待复核时有可供客服解释的原因。",
+        "recovery": "分群服务慢或风险回执未知时提示待复核，运营回查快照和原请求；资格明确失效时按规则拒绝。",
+        "example": "新客券对试算当天的新人开放。一位浏览时合格但领取前已首购的用户，根据已选的领取时校验策略应获得清楚的失效原因。",
+        "links": [
+          {
+            "ref": "fn.campaign.screen-eligibility@1",
+            "purpose": "资格确认功能"
+          },
+          {
+            "ref": "scn.campaign.segment-changed@1",
+            "purpose": "分群变化"
+          }
+        ]
+      },
+      {
+        "step": "登记参与意图",
+        "why": "把一次真实的点击或业务承诺绑定一个可查询的标识。客户端超时或重试时，要能找回此前状态而不重复消费机会。",
+        "responsibility": "活动中心生成或校验参与意图；消费者端保留查询入口；订单或抽奖接收同一意图引用。",
+        "inputs": "资格结论、活动版本、用户作用域、机会编号、请求内容及渠道。",
+        "operation": "把一次有效意图与参与结果关联，重复提交时比较参数与已有决定。相同请求返回原状态，参数不同提示核对或重新选择。",
+        "rule": "同活动版本、同用户和同机会号对应一个决定；同一获得结果再绑定一个发放意图。",
+        "output": "稳定的参与编号和当前业务状态，消费者端可继续查结果。",
+        "recovery": "超时保留待确认状态并使用原编号查回执，冲突按机会范围拒绝或提示重选。",
+        "example": "用户点了两次「参与」且第一次网络断开。第二次查询原参与编号，后台只占用一个机会。",
+        "links": [
+          {
+            "ref": "rule.campaign.opportunity-id@1",
+            "purpose": "重复参与规则"
+          },
+          {
+            "ref": "ux.benefit.consumer-receipt@1",
+            "purpose": "消费者回执页面"
+          }
+        ]
+      },
+      {
+        "step": "确认业务结果",
+        "why": "活动必须等交易系统或抽奖服务给出可追溯结果，才能承诺下一步发放。参与申请已接收只代表流程开始。",
+        "responsibility": "订单按交易规则确认，抽奖服务记录确定的结果。活动中心保存对应权威业务回执。",
+        "inputs": "原参与意图、活动及规则版本、占用引用和订单或抽奖结果标识。",
+        "operation": "向实际责任方核对确认成功、未获得或失败，按原意图回写。前台展示结果来源、当前状态和查询入口。",
+        "rule": "结果未知时先查原意图及责任系统。不因响应超时再下单、再抽一次或改写已有结果。",
+        "output": "明确的交易或抽奖结论，以及用于权益发放的确认引用。",
+        "recovery": "回执超时转待查。确认无资格或交易失败后按原占用处理释放；号码冲突进入差异队列。",
+        "example": "用户收到“开奖处理中”，运营先查询原结果记录。一旦发现已确认中奖，按这个结果继续发放。",
+        "links": [
+          {
+            "ref": "fn.order.create-confirmed@1",
+            "purpose": "订单确认"
+          },
+          {
+            "ref": "cap.draw.fulfil@2",
+            "purpose": "抽奖交付"
+          },
+          {
+            "ref": "rule.campaign.opportunity-id@1",
+            "purpose": "重复参与规则"
+          }
+        ]
+      },
+      {
+        "step": "权益履约",
+        "why": "把已经承诺的奖励变为消费者可以查询和使用的权益。运营需要知道是否发出、能否领取、是否已用，以及哪个系统确认了结果。",
+        "responsibility": "权益中心记录发放意图与提供方回执；消费者查看或领取；运营在获准范围内核对与补偿。",
+        "inputs": "原参与结果、权益版本、发放意图、提供方、授权原因及原请求指纹。",
+        "operation": "处理权益发放、领取和核销。先按原意图查提供方，成功补记回执；明确失败且仍有授权时，使用原意图继续处理。",
+        "rule": "领取、核销和撤销分状态记录。消费者已使用后能否撤销由权益政策确定。活动暂停不自动取消已确认的承诺。",
+        "output": "可领、已用、撤销、待补偿或转人工等可追溯结果；消费者可以看原回执。",
+        "recovery": "回执丢失时登记待确认，先对账既有发放。确定未发且许可仍有效才重试，已用争议走授权复核。",
+        "example": "权益提供方实际发出一张 10 元券，但返回超时。按原意图查到券实例后补记成功，用户看到同一张券。",
+        "links": [
+          {
+            "ref": "fn.benefit.reconcile-intent@1",
+            "purpose": "发放与回查"
+          },
+          {
+            "ref": "ux.benefit.consumer-receipt@1",
+            "purpose": "消费者回执页面"
+          },
+          {
+            "ref": "check.campaign.partial-outcomes@1",
+            "purpose": "并发与补偿验收"
+          }
+        ]
+      },
+      {
+        "step": "对账与复盘",
+        "why": "关活动只终止新参与。复盘要先对齐真正发出、已使用和发生支出的事实，再解释预算和库存差异。",
+        "responsibility": "营销运营查看差异队列，权益、预算和库存各自核对原回执，财务确认支出。",
+        "inputs": "活动版本、观测窗口及时区、参与意图、奖励项、库存／预算／权益回执和退款原引用。",
+        "operation": "按活动版本和奖励项聚合，分出待确认、实付、仍占用和已释放，按责任系统指派。核销率用同一成熟窗口内确认数据。",
+        "rule": "未确认的回执不计入已兑现；核销率分母只取符合窗口的已确认可核销权益，撤销和无须核销的另列。",
+        "output": "差异处理状态、实际成本、剩余占用、指标口径和可回到原单的复盘结果。",
+        "recovery": "发现超期占用时核对原权益和资金授权，可释放才处理。已关闭活动的在途与差异仍保留。",
+        "example": "观测期内有 70 份确认可核销权益，49 份净核销，核销率 70%。另有 3 份发放待确认，运营先核对回执，再按规则归属窗口。",
+        "links": [
+          {
+            "ref": "fn.campaign.match-receipts@1",
+            "purpose": "对账功能"
+          },
+          {
+            "ref": "ux.campaign.variance-console@1",
+            "purpose": "运营核对页面"
+          },
+          {
+            "ref": "metric.campaign.confirmed-redemption-rate@1",
+            "purpose": "核销指标"
+          }
+        ]
+      }
+    ],
+    "flow.coupon.lifecycle@1": [
+      {
+        "step": "领取校验",
+        "why": "先判断用户能否获得券，避免发出后来无法解释的券实例。",
+        "responsibility": "券服务核对活动；用户系统提供当次身份和人群条件。",
+        "inputs": "活动发布回执、领取窗口、资格及预算上限。",
+        "operation": "填写条件后先用命中和不命中的用户试领；上线领取时按有效规则判定。",
+        "rule": "领取窗口、使用窗口、领券限制与预算分别配置。",
+        "output": "领取许可或条件不满足的清楚说明。",
+        "recovery": "资格或预算未知时保留待查；额度用完停止新增领取。",
+        "example": "活动仅限新客领 1 张，已首购用户尝试领取时看到资格不符。",
+        "links": [
+          {
+            "ref": "scn.coupon.configure@1",
+            "purpose": "运营配置场景"
+          },
+          {
+            "ref": "ux.coupon.campaign-editor@1",
+            "purpose": "配置页面"
+          }
+        ]
+      },
+      {
+        "step": "形成券实例",
+        "why": "为用户固定一张可查有效期、用途和版本的券。",
+        "responsibility": "券服务生成实例，用户从权益或结算入口查询。",
+        "inputs": "可领取决策、券规则版本、用户及原领取请求。",
+        "operation": "保存券实例和规则版本，在客户端提示范围、时间与门槛。",
+        "rule": "草稿变更与已发实例分开，旧实例处理沿原规则及适用政策。",
+        "output": "可用券实例或已处理回执。",
+        "recovery": "短时查询超时使用原领取请求核对，再决定能否重试。",
+        "example": "用户上午领取券，下午运营修改新批次门槛。客服可从原实例查到上午的规则版本。",
+        "links": [
+          {
+            "ref": "fn.coupon.publish@1",
+            "purpose": "发布版本"
+          },
+          {
+            "ref": "flow.coupon.lifecycle@1",
+            "purpose": "查看券的生命周期"
+          }
+        ]
+      },
+      {
+        "step": "试算与锁定",
+        "why": "结算需要告诉用户哪些优惠能用，以及准备按什么金额提交。",
+        "responsibility": "券服务校验范围和预算；交易系统保存订单确认的金额及分摊。",
+        "inputs": "购物车行金额、有效券、渠道和活动版本。",
+        "operation": "核对商品、时段、预算和组合规则。试算成功后在确认时锁定选集，记录失效时间与分摊。",
+        "rule": "试算是一笔估算，确认时重新核对可用预算及优惠条件。",
+        "output": "可确认的锁定凭证和金额，或重新报价及未采用原因。",
+        "recovery": "额度被其他订单占用时清理失败锁定，等待用户确认更新后的金额。",
+        "example": "220 元合格商品应用满 200 减 30，试算 190 元；确认时额度不足，先解释差额再请用户重选。",
+        "links": [
+          {
+            "ref": "fn.coupon.apply@1",
+            "purpose": "试算与锁定"
+          },
+          {
+            "ref": "rule.coupon.stacking@1",
+            "purpose": "叠券规则"
+          },
+          {
+            "ref": "scn.coupon.budget-exhausted@1",
+            "purpose": "预算耗尽场景"
+          }
+        ]
+      },
+      {
+        "step": "确认核销",
+        "why": "把交易已经使用的优惠与原订单绑定，便于核对和退款。",
+        "responsibility": "订单提供确认事实，券服务保存核销及其引用。",
+        "inputs": "订单行、优惠锁定记录和券实例。",
+        "operation": "按权威订单事实核销，记录原行级金额与承担方；客服从台账追到交易。",
+        "rule": "同一交易与券组合只确认一次。支付或订单未知时先查原结果。",
+        "output": "券核销状态、原订单引用和核销回执。",
+        "recovery": "未确认时查询原记录，已完成时重复收到通知应返回既有结果。",
+        "example": "订单成功但券状态仍显示锁定，按订单引用补查后记录原券核销。",
+        "links": [
+          {
+            "ref": "ux.coupon.redemption-ledger@1",
+            "purpose": "核销与回补页面"
+          },
+          {
+            "ref": "fn.coupon.apply@1",
+            "purpose": "试算与锁定"
+          }
+        ]
+      },
+      {
+        "step": "释放或回补",
+        "why": "关闭或退款之后区分尚未使用的锁定和已经发生的优惠。",
+        "responsibility": "订单、售后提供结果，券服务按原实例决定释放或回补。",
+        "inputs": "真实关闭／退款回执、原实例、锁定或核销记录与过期条件。",
+        "operation": "未用锁定按原占用释放；已核销实例先检查返还政策、部分退款和有效期再登记处理。",
+        "rule": "同一退款处理一次，过期不自动延期，预算分摊沿原订单。",
+        "output": "已释放、已回补或不可恢复的具体原因。",
+        "recovery": "订单仍在确认时先等待或回查，资金差异交对账，已过期给出解释。",
+        "example": "已过期券遇到退款，台账保留不可恢复原因；重复退款通知不增加可用券。",
+        "links": [
+          {
+            "ref": "fn.coupon.restore@1",
+            "purpose": "释放与回补"
+          },
+          {
+            "ref": "ux.coupon.redemption-ledger@1",
+            "purpose": "核销与回补页面"
+          }
+        ]
+      }
+    ],
+    "flow.commercial.billing-settlement@1": [
+      {
+        "step": "合同与费率生效",
+        "why": "先确定客户购买的产品、计费单位及售价，保证后续计量可以重现报价。",
+        "responsibility": "商业产品及财务维护合同和费率，售卖域引用已生效的版本。",
+        "inputs": "可销售品类、客户范围、币种、费率版本、计量单位。",
+        "operation": "核对合同类型及有效期，在受理时记录条件和费率快照。",
+        "rule": "实际计量对应合同时间、币种和费率，晚到更正仍可回到当时约定。",
+        "output": "有效计费条件与合同版追溯号。",
+        "recovery": "版本冲突或合同未生效时阻断报价确认，提示需要获准的版本。",
+        "example": "顾客购买按量套餐时记录 1.00 元/单位的生效版，随后同类新套餐调价也可追溯原版。",
+        "links": [
+          {
+            "ref": "flow.commercial.billing-settlement@1",
+            "purpose": "商业化结算流程"
+          },
+          {
+            "ref": "model.commercial.usage-settlement@1",
+            "purpose": "结算及调整模型"
+          }
+        ]
+      },
+      {
+        "step": "售卖建立业务承诺",
+        "why": "把商业报价落到可交付的订阅、订单或合作合同，形成后续履约与账单的业务依据。",
+        "responsibility": "售卖与订阅域确认受理，财务及履约使用同一业务引用。",
+        "inputs": "报价及合同版、客户主体、商品或订阅、计划生效时间。",
+        "operation": "确认业务承诺，然后生成订单或订阅回执；高风险变更按合同重新核准。",
+        "rule": "重复受理查询原确认；受理回执与履约和现金结果分别解释。",
+        "output": "可追溯的订单、订阅或合同身份。",
+        "recovery": "待确认时回查原请求，避免重复创建；撤销后处理在途履约。",
+        "example": "客户重复提交订阅时返回已有订阅编号和当前待交付信息。",
+        "links": [
+          {
+            "ref": "fn.billing.billing-status@1",
+            "purpose": "订阅状态核对"
+          },
+          {
+            "ref": "flow.commercial.billing-settlement@1",
+            "purpose": "商业化结算流程"
+          }
+        ]
+      },
+      {
+        "step": "记录商业履约",
+        "why": "计费与结算需要确定资源、服务或权益是否实际交付。直接把订购当履约容易提前收费。",
+        "responsibility": "对应履约方保存资源或权益上架、交付与变更，计量按需查阅。",
+        "inputs": "合同或订单、交付对象、数量、有效范围与授权策略。",
+        "operation": "记录交付开始、完成和失败，保留权威交付回执。",
+        "rule": "有些产品按承诺计费，有些依据实际使用或履约，本页示例以合同触发条件解释。",
+        "output": "套餐权益、资源交付或仍待确认的结果。",
+        "recovery": "交付延迟时查原记录，未确认的费用按合同处理。",
+        "example": "已下单使用包但开通回执未知，客服先核对原履约事实，页面可显示处理中。",
+        "links": [
+          {
+            "ref": "flow.commercial.billing-settlement@1",
+            "purpose": "商业化结算流程"
+          },
+          {
+            "ref": "model.commercial.usage-settlement@1",
+            "purpose": "结算及调整模型"
+          }
+        ]
+      },
+      {
+        "step": "收集有效计量",
+        "why": "计量把用量、投放或有效销售转换成可审的计费依据。各渠道的源事件身份、单位及有效条件可以不同。",
+        "responsibility": "业务系统报告权威事件，计量服务去重并核对窗口，运营解释异常。",
+        "inputs": "租户、业务事件身份、业务时间、计量器、数量及原对象。",
+        "operation": "收集事件，按合同判断可计费，较晚到达时保存原发生时间和账期归属。",
+        "rule": "使用、推广点击与合格成交各有规则；同一可计费事件只计一次。",
+        "output": "合格计量明细、排除原因或进入补核的记录。",
+        "recovery": "事件重复时保留去重依据；迟到跨期进入更正队列。",
+        "example": "同一用量上报两次只形成一条候选计量，迟到记录可见原周期。",
+        "links": [
+          {
+            "ref": "model.commercial.usage-settlement@1",
+            "purpose": "结算及调整模型"
+          },
+          {
+            "ref": "cap.commercialization.cps@1",
+            "purpose": "销售分佣边界"
+          }
+        ]
+      },
+      {
+        "step": "核对汇总与出账",
+        "why": "将可计费事件按规定窗口和费率汇总，给客户明细和可复查的总额。",
+        "responsibility": "财务准备账单与复核周期，计量方提供原明细和排除原因。",
+        "inputs": "费率历史、合格计量、账期、币种、待核或有争议的数据。",
+        "operation": "按周期汇总并校对明细，确认后出账。关账后需要更正时保留原行并登记新调整。",
+        "rule": "账单金额、支付收现与合作方结算分开核对；本期调整保留来源。",
+        "output": "账单和各行可追到原事件，明确截止和调整范围。",
+        "recovery": "争议额留痕，无法确认的事件按规则挂起或在后续期更正。",
+        "example": "账单已出具后收到一笔迟到用量，运营看到原计量日期和后续调整日期。",
+        "links": [
+          {
+            "ref": "model.commercial.usage-settlement@1",
+            "purpose": "结算及调整模型"
+          },
+          {
+            "ref": "check.commercial.late-refund@1",
+            "purpose": "部分退款验收"
+          }
+        ]
+      },
+      {
+        "step": "确认现金回执",
+        "why": "支付结果回答钱有没有收或退，票据及计费记录需要与真实资金事实对账。",
+        "responsibility": "支付和资金系统确认到账或退款，财务与客服读取授权摘要。",
+        "inputs": "账单及支付引用、币种、已收与应付金额、渠道回执。",
+        "operation": "查原资金凭证，分别展示已确认、待确认与需要用户操作的账单。",
+        "rule": "账单出具和现金到账发生在不同时间，超时先回查原支付。",
+        "output": "付款或退款回执，以及差异待办。",
+        "recovery": "未知时按原支付流水核查，避免重复扣款；争议保留受理状态。",
+        "example": "用户确认扣款但订阅页显示等待，运营先查资金回执，再修正展示状态。",
+        "links": [
+          {
+            "ref": "ux.billing.renewal-list@1",
+            "purpose": "账单异常查询"
+          },
+          {
+            "ref": "fn.billing.billing-status@1",
+            "purpose": "支付状态核对"
+          }
+        ]
+      },
+      {
+        "step": "结算、分佣与跨期冲减",
+        "why": "合作方结算需要按合同确认自己的净额，还要解释退款或晚到用量如何改变后续账期。",
+        "responsibility": "结算和财务核对净额，交易、支付及计量提供权威依据。",
+        "inputs": "原结算行、合同与费率版本、净额、售后或用量证据、批准。",
+        "operation": "按合格基数确认分成，退款或差错到达时按批准范围追加调整，分开标记现金待办。",
+        "rule": "关账后调整沿原行，重复事件不能多冲减。有争议金额按授权处置。",
+        "output": "原期与调整期各有清晰记录，能够复查净额及现金差异。",
+        "recovery": "部分退款判断可调整额度；发现差异以原意图核对和复核。",
+        "example": "已付佣金对应的 50 元有效基数退款，在假定 10% 费率下后续期新增 5 元冲减。",
+        "links": [
+          {
+            "ref": "cap.commercialization.cps@1",
+            "purpose": "销售分佣边界"
+          },
+          {
+            "ref": "fn.commercial.approve-credit-adjustment@1",
+            "purpose": "跨期冲减功能"
+          },
+          {
+            "ref": "check.commercial.late-refund@1",
+            "purpose": "部分退款验收"
+          }
+        ]
+      }
+    ],
+    "flow.commerce.digital-rights-reconciliation@1": [
+      {
+        "step": "确认权益版本",
+        "why": "确定真正卖的是哪个服务版本",
+        "responsibility": "商品中心",
+        "inputs": "商品发布记录和数字交付政策",
+        "operation": "确认权益包、适用范围和履约方式",
+        "rule": "版本必须能追溯到发布快照",
+        "output": "可销售的权益版本",
+        "recovery": "版本无法确认则回商品中心核对",
+        "example": "运营选择课程适用期限和使用范围",
+        "links": [
+          {
+            "ref": "cap.delivery.digital-entitlement@1",
+            "purpose": "理解权益与实物交付的边界"
+          }
+        ]
+      },
+      {
+        "step": "固定订单行承诺",
+        "why": "保存用户当时购得的内容及适用政策",
+        "responsibility": "订单中心",
+        "inputs": "用户确认的商品、订单行、价格及数字履约规则",
+        "operation": "将权益版本和退款边界固化到该订单行",
+        "rule": "混合订单分别保存实体和虚拟行的履约责任",
+        "output": "带可查承诺的数字订单行",
+        "recovery": "试算或可售变化时回买家重新确认",
+        "example": "课程行和教材行各有自己的承诺",
+        "links": [
+          {
+            "ref": "ux.consumer.checkout@1",
+            "purpose": "查看结算页如何呈现履约与报价变化"
+          }
+        ]
+      },
+      {
+        "step": "发放权益并回执",
+        "why": "交付可由用户查询和使用的权益",
+        "responsibility": "权限服务",
+        "inputs": "已具备交付资格的原订单行及权益版本",
+        "operation": "按原意图授予权益并返回可查询回执",
+        "rule": "重复确认必须关联同一权益结果",
+        "output": "授予回执或待查记录",
+        "recovery": "响应不明时查询原授予意图",
+        "example": "已开通但通知延迟时查询原授予",
+        "links": [
+          {
+            "ref": "ux.delivery.digital-rights-desk@1",
+            "purpose": "核对运营如何查询原授予和撤销"
+          }
+        ]
+      },
+      {
+        "step": "确认数字交付",
+        "why": "把数字权益状态落实到履约记录",
+        "responsibility": "履约中心",
+        "inputs": "原授予回执和订单行",
+        "operation": "按数字订单行登记交付结论并展示确认时间",
+        "rule": "业务结果须有权威回执才计入成功",
+        "output": "可追溯的交付记录",
+        "recovery": "通知丢失时对照原授予并补盘点",
+        "example": "课程显示已开通，教材依旧待发货",
+        "links": [
+          {
+            "ref": "cap.delivery.digital-entitlement@1",
+            "purpose": "理解数字履约的确认职责"
+          }
+        ]
+      },
+      {
+        "step": "核对退款范围",
+        "why": "了解权益是否已消耗以及是否适合退款",
+        "responsibility": "售后中心",
+        "inputs": "退款请求、原授予及使用记录",
+        "operation": "查使用历史与政策，决定本行可撤销和可退款的范围",
+        "rule": "已消费权益按明确政策处理争议或部分退款",
+        "output": "带依据的售后结论",
+        "recovery": "信息不足时保留申请并发起核验",
+        "example": "课程未观看，先进入授权撤销审核",
+        "links": [
+          {
+            "ref": "ux.aftersale.case-detail@1",
+            "purpose": "在售后详情中区分处理、凭证及资金状态"
+          }
+        ]
+      },
+      {
+        "step": "撤销原权益",
+        "why": "避免退款后仍保留原消费资格",
+        "responsibility": "权限服务",
+        "inputs": "已批准的撤销范围与原授权标识",
+        "operation": "失效原资格并记录撤销结果",
+        "rule": "操作针对原授予，不影响其他订单行的独立权益",
+        "output": "已撤销或待查回执",
+        "recovery": "已经消费或状态不明时回查并交授权人员判断",
+        "example": "仅撤销课程访问，保留实体物流",
+        "links": [
+          {
+            "ref": "ux.delivery.digital-rights-desk@1",
+            "purpose": "查看权益撤销的操作限制和回执"
+          }
+        ]
+      },
+      {
+        "step": "登记退款和冲减",
+        "why": "核对资金结果并保存跨期来源",
+        "responsibility": "支付与结算",
+        "inputs": "退款批准结果、原支付标识、原账单和撤销结果",
+        "operation": "登记退款回执并按账期关联调整",
+        "rule": "已出账时用新增关联调整追溯原账单",
+        "output": "退款、冲减和对账记录",
+        "recovery": "回执未知先核对原交易；账单差异交财务复核",
+        "example": "课程退款计入下期冲减，原账单继续可查",
+        "links": [
+          {
+            "ref": "ux.settlement.variance-desk@1",
+            "purpose": "查看结算差异与冲减审批"
+          }
+        ]
+      }
+    ],
+    "flow.order.commitment@1": [
+      {
+        "step": "确认成交快照",
+        "responsibility": "交易",
+        "why": "确认用户接受的金额、商品和履约条件",
+        "inputs": "试算、地址、商品行与用户确认",
+        "operation": "记录确认的价格和交付承诺",
+        "rule": "关键条款变化需重新取得确认",
+        "output": "可查询的订单确认快照",
+        "recovery": "库存或价格变化时重试算并要求确认",
+        "example": "商品价格变化后保留前后报价",
+        "links": [
+          {
+            "ref": "ux.consumer.checkout@1",
+            "purpose": "查看结算处理入口"
+          }
+        ]
+      },
+      {
+        "step": "核对支付结果",
+        "responsibility": "支付",
+        "why": "区分付款成功、失败和结果未知",
+        "inputs": "原订单付款请求及渠道回执",
+        "operation": "按原付款标识查询",
+        "rule": "支付结果来自已确认回执",
+        "output": "支付结论或待查责任",
+        "recovery": "未知走原支付回查，关闭后成功进入补偿",
+        "example": "订单付款等待确认时继续查原交易",
+        "links": [
+          {
+            "ref": "ux.payment.difference-list@1",
+            "purpose": "区分渠道未知和账单延迟"
+          }
+        ]
+      },
+      {
+        "step": "派发交付任务",
+        "responsibility": "履约",
+        "why": "让不同订单行取得对应的交付动作",
+        "inputs": "原订单行与履约方式",
+        "operation": "按仓、门店或数字交付团队派任务",
+        "rule": "已确认义务才进入对应履约流程",
+        "output": "带原行身份的履约任务",
+        "recovery": "部分缺货按行回到承诺处理",
+        "example": "配送和线上权益分别交付",
+        "links": [
+          {
+            "ref": "ux.delivery.task-console@1",
+            "purpose": "阅读任务分派页"
+          }
+        ]
+      },
+      {
+        "step": "跟进部分交付",
+        "responsibility": "履约与客服",
+        "why": "明确已完成行与仍需处理的剩余义务",
+        "inputs": "原任务、交运和消费回执",
+        "operation": "登记已交付行，核对等待和异常",
+        "rule": "实体与数字行不得互相覆盖结果",
+        "output": "可逐行查询的进度",
+        "recovery": "已出库取消进入拦截或售后核验",
+        "example": "两行订单中只有一行签收",
+        "links": [
+          {
+            "ref": "ux.order.operations-detail@1",
+            "purpose": "查看订单多状态"
+          }
+        ]
+      },
+      {
+        "step": "汇总完成与售后",
+        "responsibility": "订单与售后",
+        "why": "让消费者知道哪些交易义务结束并能打开售后",
+        "inputs": "已完成、取消或保留的行级义务",
+        "operation": "核对处理完毕再关闭，并保留售后入口",
+        "rule": "结束不代表不再允许合规售后",
+        "output": "汇总结果及售后原单",
+        "recovery": "已关闭后收到支付等迟到事件，转相应补偿",
+        "example": "订单关闭后发现付款入账，进入退款核对",
+        "links": [
+          {
+            "ref": "ux.aftersale.case-detail@1",
+            "purpose": "区分售后受理和资金回执"
+          }
+        ]
+      }
+    ],
+    "flow.ads.delivery-control@1": [
+      {
+        "step": "配置计划并送审",
+        "responsibility": "广告主及运营",
+        "why": "把投放预算、目标和创意落实到本次提交",
+        "inputs": "计划预算与创意版本",
+        "operation": "预检投放范围，记录本次创意并提交",
+        "rule": "待审内容与原上线内容使用可回读版本",
+        "output": "送审回执以及待审核范围",
+        "recovery": "发现同一计划改动时保留原已生效版本",
+        "example": "替换落地素材后对新版本单独送审",
+        "links": [
+          {
+            "ref": "ux.ads.creative-review-desk@1",
+            "purpose": "查看创意送审与材料范围"
+          }
+        ]
+      },
+      {
+        "step": "核对审核与实际投放",
+        "responsibility": "审核与投放",
+        "why": "区分审核通过、投放准入和实际展示",
+        "inputs": "审核结论、预算与实际执行回执",
+        "operation": "对投放版本检查同版本的审核与预算",
+        "rule": "过时审核结果不得切换新提交版本",
+        "output": "带策略版本的投放状态",
+        "recovery": "预算信息过期按限投策略处理，避免把停止申请当成已停止",
+        "example": "旧创意通过而新创意待审，仍按旧结果跟进",
+        "links": [
+          {
+            "ref": "rule.ads.effective-serving@1",
+            "purpose": "阅读投放准入与状态判断"
+          }
+        ]
+      },
+      {
+        "step": "核对流水并结束",
+        "responsibility": "计量与财务",
+        "why": "解释账面费用与迟到事件的归属",
+        "inputs": "投放、曝光和计量的原始身份及正式账单",
+        "operation": "按有效事件时间对账，记录修订决定",
+        "rule": "已出账的更改保留调整来源",
+        "output": "差异复核结果与调整记录",
+        "recovery": "停投后收到迟到事件按原事件时间确认，缺依据则待查",
+        "example": "事件在停投后送达，但实际发生在停投前",
+        "links": [
+          {
+            "ref": "ux.ads.billing-reconcile@1",
+            "purpose": "定位事件与广告费用差异"
+          }
+        ]
+      }
+    ],
+    "flow.delivery.route-handover@1": [
+      {
+        "step": "试算可履约地点",
+        "responsibility": "订单与履约",
+        "why": "找出在承诺范围内能执行的地点",
+        "inputs": "订单行、数量、地址及可用交付方案",
+        "operation": "比较仓或门店、运力和时间窗",
+        "rule": "试算只确认候选，不代表已经占住库存",
+        "output": "候选地点及预计时点",
+        "recovery": "无可行地点时退回交易侧确认变化",
+        "example": "构拟两个仓均可送达，门店自提范围需另查",
+        "links": [
+          {
+            "ref": "cap.delivery.assignment@1",
+            "purpose": "查看改派边界"
+          }
+        ]
+      },
+      {
+        "step": "确认库存承诺",
+        "responsibility": "库存",
+        "why": "取得可实际执行的库存及数量依据",
+        "inputs": "候选地点、可售数量及原任务约束",
+        "operation": "按行和地点核对占用，记录生效范围",
+        "rule": "只按确认数量承诺；库存不可确认时不得派发对应部分",
+        "output": "库存占用及待补量",
+        "recovery": "占用不足只重排剩余量",
+        "example": "构拟甲仓只确认两件，第三件需再核对",
+        "links": [
+          {
+            "ref": "cap.inventory.reservation-ledger@1",
+            "purpose": "查看预占和释放的记录口径"
+          }
+        ]
+      },
+      {
+        "step": "按仓或店分配任务",
+        "responsibility": "履约",
+        "why": "让每项剩余义务有单独的执行地点和时间",
+        "inputs": "已确认数量、地点及拟送达方式",
+        "operation": "按仓、门店和方式拆任务并关联原订单行",
+        "rule": "后续改派只针对未交运的数量",
+        "output": "带定位和原行引用的任务",
+        "recovery": "地点承诺变化，检查能否换地或需重新确认",
+        "example": "构拟两件由仓配送，一件由门店自提",
+        "links": [
+          {
+            "ref": "ux.delivery.task-console@1",
+            "purpose": "查看任务分派操作"
+          }
+        ]
+      },
+      {
+        "step": "备齐任务商品",
+        "responsibility": "仓储或门店",
+        "why": "确认交付前商品和实际数量具备",
+        "inputs": "任务、规格和库存锁定记录",
+        "operation": "按任务拣货，更新已备可交数量",
+        "rule": "发现少货时不把计划数量当作已备",
+        "output": "备货确认或异常",
+        "recovery": "部分短缺保留已备量，只核对剩余缺口",
+        "example": "构拟门店扫描规格后发现一件破损",
+        "links": [
+          {
+            "ref": "model.delivery.work-item@1",
+            "purpose": "核对任务与实际备货对象"
+          }
+        ]
+      },
+      {
+        "step": "交运或提供取货机会",
+        "responsibility": "仓储与门店",
+        "why": "把可交货品移交物流或预留给消费者",
+        "inputs": "备货确认、运单或门店取货及有效期",
+        "operation": "校验交接对象，然后登记交运或待取",
+        "rule": "交运及待取都不能代替最终签收",
+        "output": "运单或可查取货任务",
+        "recovery": "已交运的取消尝试先走拦截或售后",
+        "example": "构拟消费者消息带门店和有效时段",
+        "links": [
+          {
+            "ref": "ux.delivery.pickup-desk@1",
+            "purpose": "核对门店交付入口"
+          }
+        ]
+      },
+      {
+        "step": "确认签收或取货",
+        "responsibility": "物流或门店",
+        "why": "以实际发生的交付关闭对应数量",
+        "inputs": "交付任务、合法凭证、实交商品或数量",
+        "operation": "核对签收结果或门店凭证并留痕",
+        "rule": "重复签收或领取复用原回执；空结果待查",
+        "output": "实际交付回执",
+        "recovery": "到店超时按业务口径回收库存并完成后续判断",
+        "example": "构拟顾客错过取货时段，客服核对实际情况",
+        "links": [
+          {
+            "ref": "cap.delivery.handover@1",
+            "purpose": "查看超时和签收边界"
+          }
+        ]
+      },
+      {
+        "step": "同步订单与异常处理",
+        "responsibility": "履约与订单",
+        "why": "确认剩余义务并给查询方可追溯结果",
+        "inputs": "原订单行、各任务及真实交付或异常回执",
+        "operation": "汇总已完成、待确认、取消量，通知订单侧",
+        "rule": "只认权威结果，同一回执不重复计数量",
+        "output": "可查订单行进度及明确异常归属",
+        "recovery": "同步失败按原回执回查，异常移交责任队列",
+        "example": "构拟不同任务跨时段回传，订单页仍按行确认",
+        "links": [
+          {
+            "ref": "cap.order.follow-up@1",
+            "purpose": "查看订单查询和异常跟进"
+          }
+        ]
+      }
+    ],
+    "flow.growth.user-lifecycle@1": [
+      {
+        "step": "记录渠道来源",
+        "responsibility": "渠道",
+        "why": "保留进入路径以便后续解释增长效果",
+        "inputs": "可追踪入口及匿名或账号范围",
+        "operation": "登记来源、进入时间和可引用会话",
+        "rule": "多渠道归因按已确定口径分配",
+        "output": "渠道进入记录",
+        "recovery": "来源缺失单独计未知",
+        "example": "构拟用户先从活动页访问再直接登录",
+        "links": [
+          {
+            "ref": "cap.marketing.new-users@1",
+            "purpose": "了解新人活动入口"
+          }
+        ]
+      },
+      {
+        "step": "注册或关联账号",
+        "responsibility": "账号",
+        "why": "识别后续行为对应的人和账户范围",
+        "inputs": "已记录渠道、注册或关联条件",
+        "operation": "确认账户关系，保留原历史引用",
+        "rule": "合并前先检查历史奖励和原事件",
+        "output": "登记关联及结果",
+        "recovery": "关联冲突转人工或保留独立记录",
+        "example": "构拟旧用户用原账号登录",
+        "links": [
+          {
+            "ref": "cap.membership.identity@1",
+            "purpose": "核对标识与会员关系"
+          }
+        ]
+      },
+      {
+        "step": "定义激活动作",
+        "responsibility": "分析",
+        "why": "确定行为达到用户体验产品价值的口径",
+        "inputs": "人、合格行为及观察窗口",
+        "operation": "在固定窗口按人去重并登记激活",
+        "rule": "注册完成和激活可以是不同事件",
+        "output": "可复核的激活名单和分母",
+        "recovery": "迟到数据保留原窗并记录重算",
+        "example": "构拟完成首次预约即记激活",
+        "links": [
+          {
+            "ref": "metric.growth.cohort-repeat@1",
+            "purpose": "区分激活观察与后续回访"
+          }
+        ]
+      },
+      {
+        "step": "确认会员及权益资格",
+        "responsibility": "会员",
+        "why": "识别用户在当前活动规则下具备的资格",
+        "inputs": "账户、会员状态和权益计划",
+        "operation": "提供有效会员或权益资格观察",
+        "rule": "会员资格并不代表活动已经发放",
+        "output": "资格结果及其时点",
+        "recovery": "资格不清回查记录",
+        "example": "构拟活动仅向某等级会员开放",
+        "links": [
+          {
+            "ref": "cap.membership.life@1",
+            "purpose": "查会员状态变化"
+          }
+        ]
+      },
+      {
+        "step": "读取分群及许可",
+        "responsibility": "活动",
+        "why": "按有效人群条件和许可控制活动参与",
+        "inputs": "资格、活动版本、人群和许可快照",
+        "operation": "核对资格与许可条件并记录原因",
+        "rule": "名单和许可均需能回溯到参与时点",
+        "output": "参与决定和原因",
+        "recovery": "资格与名单冲突时待核对",
+        "example": "构拟人群内容在日报刷新前后变化",
+        "links": [
+          {
+            "ref": "scn.campaign.segment-changed@1",
+            "purpose": "核实人群变动后的参与条件"
+          }
+        ]
+      },
+      {
+        "step": "确认权益发放",
+        "responsibility": "权益",
+        "why": "判断承诺是否真正兑现",
+        "inputs": "活动参与标识、权益意图及规则版本",
+        "operation": "按原发放意图查权益和实际结果",
+        "rule": "发放结果未知时保留原意图",
+        "output": "发放回执或待确认状态",
+        "recovery": "按原意图核对后决定恢复",
+        "example": "构拟消息超时但奖品已生效",
+        "links": [
+          {
+            "ref": "cap.benefit.delivery-ledger@1",
+            "purpose": "查发放回执和异常补偿"
+          }
+        ]
+      },
+      {
+        "step": "触达送达",
+        "responsibility": "触达",
+        "why": "将活动或任务反馈送达当前允许的用户",
+        "inputs": "触达策略、目标和许可状态",
+        "operation": "发送之前复核许可，保存渠道回执",
+        "rule": "取消许可后撤销尚未发出的消息",
+        "output": "送达、取消或失败回执",
+        "recovery": "失败按渠道限制处理并保留回执",
+        "example": "构拟用户在待发队列撤回许可",
+        "links": [
+          {
+            "ref": "cap.membership.retention@1",
+            "purpose": "了解留存触达的作用范围"
+          }
+        ]
+      },
+      {
+        "step": "核实后续有效行为",
+        "responsibility": "分析",
+        "why": "以真实行为验证回访和留存",
+        "inputs": "窗口规则、人群及去重后的实际行为",
+        "operation": "核实有效行为，记录样本窗和是否重算",
+        "rule": "触达点击与有效留存分别观察",
+        "output": "按人和观察窗可复算的结果",
+        "recovery": "迟到仍记原观察窗并保留重算版本",
+        "example": "构拟送达后用户无实际回访",
+        "links": [
+          {
+            "ref": "metric.growth.cohort-repeat@1",
+            "purpose": "查看计算对象和统计口径"
+          }
+        ]
+      }
+    ],
+    "flow.crm.inquiry-to-deal@1": [
+      {
+        "step": "受理线索",
+        "why": "先建立独立受理事实。",
+        "responsibility": "渠道负责提交来源，CRM 给原受理号。",
+        "inputs": "渠道、表单编号和授权范围。",
+        "operation": "用渠道与外部提交号登记一笔受理。",
+        "rule": "同一次提交重放保持同号。",
+        "output": "已受理或说明拒绝原因。",
+        "recovery": "重试回原接收编号，字段冲突保留待核。",
+        "example": "网站记录 W-11 重复回调三次，仍只写一笔。",
+        "links": [
+          {
+            "ref": "scn.crm.duplicate-intake@1",
+            "purpose": "核对双来源"
+          }
+        ]
+      },
+      {
+        "step": "核对档案",
+        "why": "销售知道当前客户是谁以及是否已有跟进。",
+        "responsibility": "客户运营核对档案，销售确认购买事项。",
+        "inputs": "原来源号、企业档案与联系人证据。",
+        "operation": "对照身份凭证，匹配同一联系人及已跟进意向。",
+        "rule": "共享电话或域名不直接依此归并。",
+        "output": "已有档案或待复核候选。",
+        "recovery": "弱匹配进入复核台，保留原事件。",
+        "example": "展会数据与官网邮箱一致，展会来源继续保留。",
+        "links": [
+          {
+            "ref": "rule.crm.identity-matching@1",
+            "purpose": "核对匹配规则"
+          },
+          {
+            "ref": "ux.crm.identity-review@1",
+            "purpose": "看去重复核台"
+          }
+        ]
+      },
+      {
+        "step": "派发跟进",
+        "why": "避免线索无人处理或多人重复联系。",
+        "responsibility": "销售运营负责分派规则，主管负责例外。",
+        "inputs": "有效线索、接单状态、数据权限及在岗窗口。",
+        "operation": "评估已知客户负责人和区域，进行派发或允许公海领取。",
+        "rule": "一个线索只有一条有效归属，先确认再创建待办。",
+        "output": "负责人、首联时限和归属回执。",
+        "recovery": "无人可接进入公海，通知失败重投原任务。",
+        "example": "两位销售抢同一意向，仅一人取得原归属。",
+        "links": [
+          {
+            "ref": "fn.crm.claim-or-assign@1",
+            "purpose": "查看归属操作"
+          },
+          {
+            "ref": "access.crm.sales-data-boundary@1",
+            "purpose": "检查字段权限"
+          }
+        ]
+      },
+      {
+        "step": "评估意向",
+        "why": "区分真实购买事项和有待培育的普通意向。",
+        "responsibility": "销售收集需求与下一步，主管可审核。",
+        "inputs": "跟进记录、采购场景及已知时间窗口。",
+        "operation": "查重复商机，确认试点、关键联系人和后续约定。",
+        "rule": "仅留下联系方式不足以判定合格。",
+        "output": "确认合格、培育或无效及理由。",
+        "recovery": "客户尚未成熟可设置复访，授权失效时不发消息。",
+        "example": "一厂拟本季试点，二厂明年预算仍需维护。",
+        "links": [
+          {
+            "ref": "rule.crm.qualification-gate@1",
+            "purpose": "查看资格条件"
+          },
+          {
+            "ref": "scn.crm.qualify-or-nurture@1",
+            "purpose": "对照两个采购地点"
+          }
+        ]
+      },
+      {
+        "step": "商机确认",
+        "why": "用已建商机回执确认交接结束。",
+        "responsibility": "商机管道拥有创建结果，CRM 记录原线索和来源。",
+        "inputs": "购买事项标识、跟进线索、授权接收团队。",
+        "operation": "提交稳定交接请求，拿到商机号对应原线索。",
+        "rule": "待确认不算交接成功；重复查询原结果。",
+        "output": "商机号或待确认及明确拒绝理由。",
+        "recovery": "超时按原请求补查，成功后登记确认时间。",
+        "example": "首次回执超时，补查返回已存在的 D-031。",
+        "links": [
+          {
+            "ref": "fn.crm.accept-opportunity@1",
+            "purpose": "查看商机交接"
+          },
+          {
+            "ref": "check.crm.lead-handoff-once@1",
+            "purpose": "验证重复交接"
+          }
+        ]
+      }
+    ],
+    "flow.analytics.events-to-insight@1": [
+      {
+        "step": "定义事件",
+        "why": "确定经营上想解释什么。",
+        "responsibility": "运营和数据产品",
+        "inputs": "结算旅程与触发问题。",
+        "operation": "确认进入、提交及付款各有哪个权威事件。",
+        "rule": "支付点击不作为支付成功。",
+        "output": "事件规范版本。",
+        "recovery": "发现动作定义冲突时邀请权威系统确认。",
+        "example": "支付完成以交易回执为准。",
+        "links": [
+          {
+            "ref": "fn.analytics.publish-event-spec@1",
+            "purpose": "核对版本和预检"
+          }
+        ]
+      },
+      {
+        "step": "实施采集",
+        "why": "让每次采集可判定来源及授权。",
+        "responsibility": "终端与交易研发",
+        "inputs": "规范版本、权限和样本。",
+        "operation": "按来源上报并保存事件 ID。",
+        "rule": "只携带许可字段，原事件重试复用 ID。",
+        "output": "上报记录与原链路关联。",
+        "recovery": "发送失败按原号重试。",
+        "example": "同一订单执行两次发送，使用同一事件号。",
+        "links": [
+          {
+            "ref": "ux.analytics.event-spec@1",
+            "purpose": "查看事件配置页面"
+          }
+        ]
+      },
+      {
+        "step": "对照受理",
+        "why": "找出丢失、拒绝与晚到。",
+        "responsibility": "采集运营",
+        "inputs": "上报及聚合回执。",
+        "operation": "按来源、版本、失败原因对照。",
+        "rule": "未授权载荷不进指标。",
+        "output": "受理状态和异常定位。",
+        "recovery": "补上规范映射再回查晚到事件。",
+        "example": "升级页缺事件映射造成漏报。",
+        "links": [
+          {
+            "ref": "scn.analytics.event-break@1",
+            "purpose": "查看漏报排查场景"
+          }
+        ]
+      },
+      {
+        "step": "冻结口径",
+        "why": "保证分母可复算。",
+        "responsibility": "数据产品和分析研发",
+        "inputs": "有效事件、身份和观察窗。",
+        "operation": "固定入组及有序状态，产生快照。",
+        "rule": "每人按入组规则一次，窗口内才能流转。",
+        "output": "快照版本和阶段人数。",
+        "recovery": "迟到按原发生时间更正。",
+        "example": "24 小时队列达到完整后比较。",
+        "links": [
+          {
+            "ref": "rule.analytics.ordered-closed-funnel@1",
+            "purpose": "核对有序和分母"
+          }
+        ]
+      },
+      {
+        "step": "复盘变化",
+        "why": "把统计结果变为运营行动。",
+        "responsibility": "运营分析",
+        "inputs": "快照、质量和业务回执。",
+        "operation": "比较阶段数，核实异常再定位业务。",
+        "rule": "相关性与因果实验分别说明。",
+        "output": "归因未知、差异说明和下一项验证。",
+        "recovery": "更正后保存先后结果，通知报表读者。",
+        "example": "240 人入组，96 人完成支付。",
+        "links": [
+          {
+            "ref": "metric.analytics.checkout-step-conversion@1",
+            "purpose": "走查漏斗和算例"
+          }
+        ]
+      }
+    ],
+    "flow.wms.inbound-handoffs@1": [
+      {
+        "step": "下发入库通知",
+        "why": "仓库需要知道谁在何时送什么。",
+        "responsibility": "采购",
+        "inputs": "确认的采购交付行",
+        "operation": "发预计到货、单位与批次条件",
+        "rule": "保留原采购与行版本",
+        "output": "交付通知",
+        "recovery": "无可用采购行，转人工确认身份",
+        "example": "构拟 100 件预计到货",
+        "links": [
+          {
+            "ref": "cap.wms.receiving@1",
+            "purpose": "流程边界"
+          }
+        ]
+      },
+      {
+        "step": "登记实收数量",
+        "why": "将采购承诺与物理到货分开。",
+        "responsibility": "收货岗",
+        "inputs": "送货凭证、物品以及单位",
+        "operation": "扫描行和托盘并登记差异",
+        "rule": "重复操作回查原命令",
+        "output": "实收与欠交回执",
+        "recovery": "超收转隔离或拒收审批",
+        "example": "构拟 实收 96、欠 4",
+        "links": [
+          {
+            "ref": "fn.wms.capture-receipt@1",
+            "purpose": "登记操作"
+          },
+          {
+            "ref": "scn.wms.partial-receipt@1",
+            "purpose": "分批示例"
+          }
+        ]
+      },
+      {
+        "step": "核定放行范围",
+        "why": "可上架范围来自本批质量结论。",
+        "responsibility": "质检岗",
+        "inputs": "实收批次与检查条件",
+        "operation": "确认通过、隔离、退回或复验",
+        "rule": "先检查审批与既有放行记录",
+        "output": "质检记录与上架任务",
+        "recovery": "未通过保持隔离",
+        "example": "构拟 90 放行、6 隔离",
+        "links": [
+          {
+            "ref": "fn.wms.release-inspected-lot@1",
+            "purpose": "放行动作"
+          },
+          {
+            "ref": "rule.wms.receipt-vs-available@1",
+            "purpose": "可用口径"
+          }
+        ]
+      },
+      {
+        "step": "确认库存位置",
+        "why": "作业计划要对应实物最终位置。",
+        "responsibility": "上架岗",
+        "inputs": "授权上架任务及库位",
+        "operation": "扫描托盘，回查移动回执",
+        "rule": "库位规则和库存状态都须符合",
+        "output": "仓内位置与迁移回执",
+        "recovery": "库位已满转派，超时回查",
+        "example": "构拟 90 件进入存放区",
+        "links": [
+          {
+            "ref": "fn.wms.confirm-physical-location@1",
+            "purpose": "移动确认"
+          },
+          {
+            "ref": "check.wms.partial-and-quarantined@1",
+            "purpose": "回放"
+          }
+        ]
+      }
+    ],
+    "flow.erp.procure-pay-handoffs@1": [
+      {
+        "step": "确认采购条款",
+        "why": "确定数量、币种和当次价格。",
+        "responsibility": "采购岗",
+        "inputs": "采购订单与可用条款",
+        "operation": "批准订单并下发逐行交接",
+        "rule": "采购改价保留独立版本",
+        "output": "采购行",
+        "recovery": "采购待审时暂停匹配",
+        "example": "构拟订 100 件、单价 10 元",
+        "links": [
+          {
+            "ref": "cap.erp.procure-pay@1",
+            "purpose": "范围"
+          }
+        ]
+      },
+      {
+        "step": "核对并过账收货",
+        "why": "用实物结果判断当前可用于应付的数量。",
+        "responsibility": "收货与采购",
+        "inputs": "入库收货凭证与采购行",
+        "operation": "对同款、同单位的数量过账",
+        "rule": "保留原仓储回执，冲回另记",
+        "output": "有效产品收货凭证",
+        "recovery": "库存与过账不符交仓储核对",
+        "example": "构拟实收 60 件",
+        "links": [
+          {
+            "ref": "cap.erp.accept-posted-receipt@1",
+            "purpose": "收货过账"
+          },
+          {
+            "ref": "fn.erp.post-physical-receipt@1",
+            "purpose": "操作"
+          }
+        ]
+      },
+      {
+        "step": "预览发票差异",
+        "why": "价格和数量的失败原因分开。",
+        "responsibility": "应付会计",
+        "inputs": "发票、收货余额和采购价",
+        "operation": "按单位币种统一口径，列出缺项",
+        "rule": "价格依据版本与容差",
+        "output": "当前差异与匹配分配",
+        "recovery": "收货不足暂停相应部分",
+        "example": "构拟发票 60 件，净单价 10.30 元",
+        "links": [
+          {
+            "ref": "fn.erp.preview-invoice-matching@1",
+            "purpose": "匹配动作"
+          },
+          {
+            "ref": "rule.erp.invoice-receipt-remaining@1",
+            "purpose": "差异门槛"
+          }
+        ]
+      },
+      {
+        "step": "处理差异并回执",
+        "why": "决定是否接受或等待外部更正。",
+        "responsibility": "财务复核岗",
+        "inputs": "差异单、来源及审批条件",
+        "operation": "保留原审批与新凭证并复算",
+        "rule": "回查影响范围和原账期",
+        "output": "已匹配或继续待核",
+        "recovery": "有冲回先核对有效匹配余额",
+        "example": "构拟财务暂拒绝超差 3%",
+        "links": [
+          {
+            "ref": "fn.erp.route-and-retry-match@1",
+            "purpose": "差异处置"
+          },
+          {
+            "ref": "check.erp.concurrent-matching-limit@1",
+            "purpose": "验收"
+          }
+        ]
+      }
+    ],
+    "flow.scm.transfer-handoffs@1": [
+      {
+        "step": "释放调拨量",
+        "why": "平衡目的仓需求和起仓可调数。",
+        "responsibility": "库存计划岗",
+        "inputs": "缺货计划和起仓余额",
+        "operation": "锁定本次释放行",
+        "rule": "按路线和货品复核单位",
+        "output": "起仓待发指令",
+        "recovery": "无可分配量回到计划",
+        "example": "构拟申请 50 件，确认发运计划 45 件",
+        "links": [
+          {
+            "ref": "fn.scm.release-transfer-line@1",
+            "purpose": "精确依据"
+          }
+        ]
+      },
+      {
+        "step": "登记目的仓实收",
+        "why": "实收对照原发运批。",
+        "responsibility": "目的仓",
+        "inputs": "起仓已发回执和实物点收",
+        "operation": "记实收 42 件",
+        "rule": "按批次扣在途",
+        "output": "目的仓接收回执",
+        "recovery": "超收先查发运编号",
+        "example": "剩 3 件在途",
+        "links": [
+          {
+            "ref": "fn.scm.post-transfer-receipt@1",
+            "purpose": "精确依据"
+          }
+        ]
+      },
+      {
+        "step": "确认差异责任",
+        "why": "保留未到达和正式差异的分界。",
+        "responsibility": "调拨协调员",
+        "inputs": "运输交接记录、原发运和目的仓实收",
+        "operation": "记录差异责任及处理期限",
+        "rule": "仅按审批做核减",
+        "output": "差异处置回执",
+        "recovery": "缺证继续待追查",
+        "example": "3 件仍需承运方证据",
+        "links": [
+          {
+            "ref": "fn.scm.resolve-short-in-transit@1",
+            "purpose": "精确依据"
+          }
+        ]
+      }
+    ],
+    "flow.srm.qualification-handoffs@1": [
+      {
+        "step": "邀请授权联系人",
+        "why": "让表示企业身份的人员填报。",
+        "responsibility": "采购经办",
+        "inputs": "潜在供应商、采购类目、企业标识",
+        "operation": "建立限定邀请",
+        "rule": "同登记主体先查是否已有记录",
+        "output": "准入申请和经办邀请",
+        "recovery": "邀请超时可重发并使旧令牌失效",
+        "example": "构拟 S-19 申请包材类目",
+        "links": [
+          {
+            "ref": "fn.srm.invite-company-contact@1",
+            "purpose": "精确依据"
+          }
+        ]
+      },
+      {
+        "step": "确认类目和材料",
+        "why": "采购权限要落到明确法人和类目。",
+        "responsibility": "资质审核",
+        "inputs": "申请、证书及适用范围",
+        "operation": "核对资料并审批",
+        "rule": "按证件版本及时间窗确认",
+        "output": "有效资格回执",
+        "recovery": "缺件返回给申请人",
+        "example": "甲公司包装盒仅甲公司可用",
+        "links": [
+          {
+            "ref": "fn.srm.approve-category-qualification@1",
+            "purpose": "精确依据"
+          }
+        ]
+      },
+      {
+        "step": "复核变化影响",
+        "why": "到期或限制须能定位存量责任。",
+        "responsibility": "采购与资质岗",
+        "inputs": "到期证书与未结订单",
+        "operation": "确认资格状态和未结处置",
+        "rule": "分开处理新订单和已承诺单据",
+        "output": "范围变更与影响记录",
+        "recovery": "新证据复审后恢复",
+        "example": "物流资格到期，包材继续可用",
+        "links": [
+          {
+            "ref": "fn.srm.review-suspension-impact@1",
+            "purpose": "精确依据"
+          }
+        ]
+      }
+    ],
+    "flow.oa.expense-approval-handoffs@1": [
+      {
+        "step": "提交当前费用版本",
+        "why": "向审批人提供明确的费用事由、金额和承担对象。",
+        "responsibility": "费用申请人",
+        "inputs": "申请修订、费用中心、币种和金额",
+        "operation": "提交并冻结本次路由",
+        "rule": "规则版本随实例保存",
+        "output": "审批实例及首个待办",
+        "recovery": "费用中心不明先补全",
+        "example": "构拟提交 2,800 元",
+        "links": [
+          {
+            "ref": "fn.oa.freeze-expense-route@1",
+            "purpose": "精确依据"
+          }
+        ]
+      },
+      {
+        "step": "处理审批和代理",
+        "why": "当前授权范围决定能否表决。",
+        "responsibility": "部门与财务岗",
+        "inputs": "固定路由、待办和代理凭证",
+        "operation": "按条件依序确认",
+        "rule": "本人申请回避，超范围重新指派",
+        "output": "审批意见及下一状态",
+        "recovery": "授权到期换当前有权人",
+        "example": "代理上限构拟 3,000 元",
+        "links": [
+          {
+            "ref": "fn.oa.apply-acting-approval@1",
+            "purpose": "精确依据"
+          }
+        ]
+      },
+      {
+        "step": "确认撤回或执行结果",
+        "why": "用状态收据厘清批准和履行。",
+        "responsibility": "员工与财务执行",
+        "inputs": "已结束的实例、撤回信息及下游回执",
+        "operation": "核对实际状态再进更正",
+        "rule": "下游权威回执独立保存",
+        "output": "撤回回执、执行状态或更正引用",
+        "recovery": "状态未知先回查，不产生第二付款请求",
+        "example": "撤回胜出，原待办关闭",
+        "links": [
+          {
+            "ref": "fn.oa.withdraw-expense-instance@1",
+            "purpose": "精确依据"
+          }
+        ]
+      }
+    ],
+    "flow.finance.procure-payment-bank-handoffs@1": [
+      {
+        "step": "采购申请与下单",
+        "why": "先确认采购有业务和供应商依据。",
+        "responsibility": "采购 / SRM",
+        "inputs": "采购申请与资质决定。",
+        "operation": "系统检查供应商处于适用品类和组织批准状态，确认采购数量和合同。",
+        "rule": "冻结资质需回到 SRM 决定。",
+        "output": "ERP 采购行与有效准入引用。",
+        "recovery": "退回未通过资质或按组织补齐。",
+        "example": "构拟采购 100 件。",
+        "links": [
+          {
+            "ref": "cap.srm.qualification-control@1",
+            "purpose": "供应商资质"
+          },
+          {
+            "ref": "cap.erp.procure-pay@1",
+            "purpose": "采购承诺"
+          }
+        ]
+      },
+      {
+        "step": "确认实物收货",
+        "why": "实物事实的权威来自仓储。",
+        "responsibility": "WMS / ERP",
+        "inputs": "采购行与到货记录。",
+        "operation": "收货、检验、记录可过账量并回传修订。",
+        "rule": "退回或更正引用原单。",
+        "output": "有效收货或退货凭证。",
+        "recovery": "失败时保留原收货号重试，待同步不进入应付。",
+        "example": "构拟先通过 60 件。",
+        "links": [
+          {
+            "ref": "cap.wms.receiving@1",
+            "purpose": "仓库收货"
+          },
+          {
+            "ref": "fn.erp.post-physical-receipt@1",
+            "purpose": "ERP 过账"
+          }
+        ]
+      },
+      {
+        "step": "复核并确认应付",
+        "why": "核对原采购、收货和票据行。",
+        "responsibility": "应付会计",
+        "inputs": "票据、收货凭证、分支策略。",
+        "operation": "比较当前可分配余量，必要时挂起差异。",
+        "rule": "企业策略决定应付来源；已收货路径需要有效凭证。",
+        "output": "应付单以及可付款金额或待补证状态。",
+        "recovery": "数量偏差退回采购和仓库。",
+        "example": "构拟应付凭证 3,000 元。",
+        "links": [
+          {
+            "ref": "ux.erp.ap-hold-workbench@1",
+            "purpose": "差异复核台"
+          },
+          {
+            "ref": "case.erp.cross-product-invoice-controls@1",
+            "purpose": "各产品规则"
+          }
+        ]
+      },
+      {
+        "step": "执行并追踪付款",
+        "why": "支付指令、银行结果和应付分配须可分别追溯。",
+        "responsibility": "出纳 / 银行",
+        "inputs": "审批后付款单、已批准账户的脱敏引用。",
+        "operation": "重验余量后提交，银行超时查原指令，再由接入结果确认。",
+        "rule": "未知状态先查证原银行指令。",
+        "output": "已确认付款或待查证记录。",
+        "recovery": "只有明确处置后才可开启新的付款请求。",
+        "example": "构拟批准付款 1,200 元。",
+        "links": [
+          {
+            "ref": "ux.finance.ap-payment-preparation@1",
+            "purpose": "付款台"
+          },
+          {
+            "ref": "fn.finance.resolve-unknown-bank-result@1",
+            "purpose": "原指令查证"
+          }
+        ]
+      },
+      {
+        "step": "银行流水勾对",
+        "why": "两侧对应凭证共同证明清账。",
+        "responsibility": "对账专员",
+        "inputs": "银行流水、付款凭证、原账户与参考。",
+        "operation": "导入验证后核对依据，保存勾对或派交未达，必要时撤销误配。",
+        "rule": "同额多笔须补证，手续费单独归类。",
+        "output": "勾对快照、未达记录和审计。",
+        "recovery": "迟到回单按权限补证，确认后修正未达。",
+        "example": "构拟有 15 元单独银行费。",
+        "links": [
+          {
+            "ref": "ux.finance.bank-clearance-desk@1",
+            "purpose": "勾对原型"
+          },
+          {
+            "ref": "check.finance.bank-uncertainty-and-reversal@1",
+            "purpose": "失败与撤销验收"
+          }
+        ]
+      }
+    ],
+    "flow.wms.outbound-and-return@1": [
+      {
+        "step": "锁定波次与分配",
+        "why": "把可执行需求分给仓库。",
+        "responsibility": "仓库计划员",
+        "inputs": "出库需求行。",
+        "operation": "校验库存并释放波次。",
+        "rule": "保留隔离批次和当前占用。",
+        "output": "待拣。",
+        "recovery": "变更以当前版本重算。",
+        "example": "需求100件，当前可发60件。",
+        "links": [
+          {
+            "ref": "fn.wms.release-picking-wave@1",
+            "purpose": "波次释放"
+          }
+        ]
+      },
+      {
+        "step": "实拣与复核集货",
+        "why": "真实扫描确定货品及批次。",
+        "responsibility": "拣货员 / 复核员",
+        "inputs": "库位、物料、装箱。",
+        "operation": "扫箱、复核，短拣派工。",
+        "rule": "只准已复核商品装车。",
+        "output": "待交接。",
+        "recovery": "坏箱改箱并保留原记录。",
+        "example": "装车前复核60件。",
+        "links": [
+          {
+            "ref": "ux.wms.wave-pick-review@1",
+            "purpose": "波次操作台"
+          }
+        ]
+      },
+      {
+        "step": "装车并等待签认",
+        "why": "实物和承运证据各有来源。",
+        "responsibility": "仓库交接员 / 承运人",
+        "inputs": "装车批、实交箱。",
+        "operation": "扫描装车并向承运方发起签认。",
+        "rule": "同箱同版仅一次有效交接。",
+        "output": "承运已接收或待核。",
+        "recovery": "回执迟到按原号回查。",
+        "example": "首次请求超时，同一原号查到承运已收60。",
+        "links": [
+          {
+            "ref": "ux.wms.loading-handoff-desk@1",
+            "purpose": "回执跟踪"
+          }
+        ]
+      },
+      {
+        "step": "退回实收和隔离",
+        "why": "库存只按实际退回过账。",
+        "responsibility": "仓库退货员",
+        "inputs": "原交接、逆向授权、实物箱。",
+        "operation": "点收、记质量和隔离。",
+        "rule": "未实收退回不增加库存。",
+        "output": "原行保留，退货2件在隔离。",
+        "recovery": "错箱待主管确认。",
+        "example": "拒收5件，先回2件。",
+        "links": [
+          {
+            "ref": "fn.wms.inspect-return-at-dock@1",
+            "purpose": "退回实收"
+          },
+          {
+            "ref": "check.wms.duplicate-handoff-and-return@1",
+            "purpose": "重复验收"
+          }
+        ]
+      }
+    ],
+    "flow.tms.warehouse-to-freight@1": [
+      {
+        "step": "装车与计划交接",
+        "why": "运输只接仓库实际实交。",
+        "responsibility": "仓库 / 调度",
+        "inputs": "WMS 装车批与出库行。",
+        "operation": "核对接货及分派；保留车次和各站点承诺。",
+        "rule": "仓库实装与承运受理分别保存。",
+        "output": "有效交接60件。",
+        "recovery": "原交接回执晚到时查询原号。",
+        "example": "原需求另有40件待补。",
+        "links": [
+          {
+            "ref": "ux.wms.loading-handoff-desk@1",
+            "purpose": "装车台"
+          },
+          {
+            "ref": "ux.tms.dispatch-and-trace@1",
+            "purpose": "调度派车"
+          }
+        ]
+      },
+      {
+        "step": "提货并跟踪在途",
+        "why": "实物流和渠道轨迹用于了解在途及责任。",
+        "responsibility": "承运 / 调度",
+        "inputs": "接单与运输节点。",
+        "operation": "上报提货、预计到达与异常并保存事件时间。",
+        "rule": "乱序可补历史，状态保持有效版本。",
+        "output": "车辆到达待收货人确认。",
+        "recovery": "延误、丢失或回执冲突需补证。",
+        "example": "晚到提货事件保留两种时间。",
+        "links": [
+          {
+            "ref": "fn.tms.reconcile-tracking-events@1",
+            "purpose": "轨迹去重"
+          }
+        ]
+      },
+      {
+        "step": "收货人确认分批签收与拒收",
+        "why": "逐行点收保存准确数量及证据。",
+        "responsibility": "收货员 / 司机",
+        "inputs": "原行、货箱、签收人、拒收理由。",
+        "operation": "先签35，后签20并拒5；检查现有回单。",
+        "rule": "签收与拒收合计不超实交；旧记录修订留痕。",
+        "output": "签55、拒5。",
+        "recovery": "同一回单重复仅重放。",
+        "example": "运单不通过整体轨迹替代点收行。",
+        "links": [
+          {
+            "ref": "ux.tms.receiver-proof-mobile@1",
+            "purpose": "回单移动端"
+          },
+          {
+            "ref": "rule.tms.line-receipt-amount@1",
+            "purpose": "守恒依据"
+          }
+        ]
+      },
+      {
+        "step": "跟踪逆向与实收",
+        "why": "拒收后与原库存、运输结果分别处理。",
+        "responsibility": "调度 / 退货仓",
+        "inputs": "原行、退回计划、实际箱。",
+        "operation": "确认逆向接货；仓库实收2件并质检隔离，其余3件在途。",
+        "rule": "拦截未确认时仍允许查看原运输状态。",
+        "output": "逆向已收2、在途3。",
+        "recovery": "核对错箱/短少，损坏后补证。",
+        "example": "退回不会自动冲减费用或生成退款。",
+        "links": [
+          {
+            "ref": "fn.tms.assign-reverse-case@1",
+            "purpose": "逆向处理"
+          },
+          {
+            "ref": "fn.wms.inspect-return-at-dock@1",
+            "purpose": "回库点收"
+          }
+        ]
+      },
+      {
+        "step": "运费确认并移交财务",
+        "why": "合同及服务证据共同决定可核费用。",
+        "responsibility": "物流对账 / 应付",
+        "inputs": "合同快照、承运账单、审批和回单。",
+        "operation": "基础费500+等待80，争议40单列；批准后转应付。",
+        "rule": "付款审批和银行勾对沿已有财务模块。",
+        "output": "可核580，争议40。",
+        "recovery": "缺证费目留复核，重复账单按原费目查。",
+        "example": "构拟首轮可核率93.55%。",
+        "links": [
+          {
+            "ref": "ux.tms.carrier-freight-audit@1",
+            "purpose": "费用原型"
+          },
+          {
+            "ref": "cap.finance.supplier-payment-bank@1",
+            "purpose": "付款及对账"
+          }
+        ]
+      }
+    ],
+    "flow.erp.o2c-sales-handoffs@1": [
+      {
+        "step": "确认商机与报价",
+        "why": "明确买方、层级价格及生效条件。",
+        "responsibility": "CRM 销售",
+        "inputs": "已核实客户与购买事项。",
+        "operation": "按版本编制报价和合同。",
+        "rule": "仅有效签约版本提交订单。",
+        "output": "可执行订单来源。",
+        "recovery": "过期需复审。",
+        "example": "100件报价对应单价100元。",
+        "links": [
+          {
+            "ref": "ux.crm.enterprise-quote-contract@1",
+            "purpose": "报价原型"
+          }
+        ]
+      },
+      {
+        "step": "复核授信与承诺",
+        "why": "控制未结风险。",
+        "responsibility": "ERP / 审批",
+        "inputs": "合同版本和当前额度。",
+        "operation": "同步最新余额并提交例外。",
+        "rule": "冻结状态不能直接提前出库。",
+        "output": "批准或挂起。",
+        "recovery": "重提与刷新保留原风险原因。",
+        "example": "预计占用12,800，超800。",
+        "links": [
+          {
+            "ref": "ux.erp.sales-credit-and-delivery@1",
+            "purpose": "授信工作台"
+          }
+        ]
+      },
+      {
+        "step": "交付与签收",
+        "why": "实际凭证决定可引用量。",
+        "responsibility": "WMS / TMS",
+        "inputs": "订单快照、装车与签收行。",
+        "operation": "先出60件，签55拒5，后发40全部签收。",
+        "rule": "出库签认、验收和拒收各自独立。",
+        "output": "有效签收95件。",
+        "recovery": "拒收回运引用原批。",
+        "example": "首批可核应收55件。",
+        "links": [
+          {
+            "ref": "ux.wms.loading-handoff-desk@1",
+            "purpose": "装车"
+          },
+          {
+            "ref": "ux.tms.receiver-proof-mobile@1",
+            "purpose": "签收"
+          },
+          {
+            "ref": "rule.erp.delivered-invoice-basis@1",
+            "purpose": "应收量"
+          }
+        ]
+      }
+    ],
+    "flow.finance.order-to-cash@1": [
+      {
+        "step": "核实客户与商机",
+        "why": "确定购买事项和签约主体。",
+        "responsibility": "CRM 销售",
+        "inputs": "企业档案和销售商机。",
+        "operation": "核对授权联系人与原活动。",
+        "rule": "销售推进和签约独立。",
+        "output": "报价可发起。",
+        "recovery": "同名客户先复核。",
+        "example": "构拟同一设备采购事项。",
+        "links": [
+          {
+            "ref": "cap.crm.pipeline-qualification@1",
+            "purpose": "商机口径"
+          }
+        ]
+      },
+      {
+        "step": "确认报价、合同及授信",
+        "why": "冻结价格、履约与额度条件。",
+        "responsibility": "销售与信用岗",
+        "inputs": "报价批准、合同、核算组织和额度。",
+        "operation": "签署、试算暴露并审批超额。",
+        "rule": "授权按版本和到期批准。",
+        "output": "订单可确认或冻结。",
+        "recovery": "无权修订保留原价。",
+        "example": "构拟额度12,000，预计12,800。",
+        "links": [
+          {
+            "ref": "ux.crm.enterprise-quote-contract@1",
+            "purpose": "报价合同"
+          },
+          {
+            "ref": "ux.erp.sales-credit-and-delivery@1",
+            "purpose": "授信承诺"
+          }
+        ]
+      },
+      {
+        "step": "销售订单与分批交付",
+        "why": "实际履约凭证交应收。",
+        "responsibility": "ERP / WMS / TMS",
+        "inputs": "已确认订单及交期。",
+        "operation": "仓库实交60、客户签55拒5；第二批签40。",
+        "rule": "交运、签收和退回分别回链。",
+        "output": "达到构拟验收95件。",
+        "recovery": "退货有独立实收。",
+        "example": "原100件失效5件按合同处置。",
+        "links": [
+          {
+            "ref": "flow.erp.o2c-sales-handoffs@1",
+            "purpose": "销售交付"
+          },
+          {
+            "ref": "flow.tms.warehouse-to-freight@1",
+            "purpose": "运输回执"
+          }
+        ]
+      },
+      {
+        "step": "确认业务应收及开票范围",
+        "why": "可选量和财务确认需明确政策。",
+        "responsibility": "应收会计",
+        "inputs": "有效签收、合同价、开票条件。",
+        "operation": "先复核两批5,500及4,000，开票依单据和制度。",
+        "rule": "应收、发票、收入与现金分别有依据。",
+        "output": "两张可核应收。",
+        "recovery": "更正以原单出差异。",
+        "example": "首批按55件生成。",
+        "links": [
+          {
+            "ref": "fn.finance.prepare-accepted-delivery-ar@1",
+            "purpose": "应收复核"
+          }
+        ]
+      },
+      {
+        "step": "核对到账并分配收款",
+        "why": "一笔资金在多个单据分配仍是单一现金。",
+        "responsibility": "出纳 / 应收会计",
+        "inputs": "银行确认到账和最新应收。",
+        "operation": "先核预收2000，另收4000分配3000及1000。",
+        "rule": "重放同一银行流水不再入账。",
+        "output": "已确认现金6,000。",
+        "recovery": "跨期或缺少凭证保留未分配。",
+        "example": "折让前未收3,500。",
+        "links": [
+          {
+            "ref": "ux.finance.customer-receipt-allocation-desk@1",
+            "purpose": "多单核销"
+          }
+        ]
+      },
+      {
+        "step": "处理差异、账龄和经营分析",
+        "why": "解释实际收到、仍欠和非现金调整。",
+        "responsibility": "对账 / 销售运营",
+        "inputs": "发票余额、已核款、折让审批及截止。",
+        "operation": "登记首批折让300，按期确认200+3000=3200，逾期转工作队列。",
+        "rule": "账龄以截止期有效余额，净回款与毛利单独查。",
+        "output": "对账、经营指标与跟进责任。",
+        "recovery": "有权限后重算或复核坏账。",
+        "example": "累计净回款率65.22%。",
+        "links": [
+          {
+            "ref": "ux.finance.customer-statement-difference-desk@1",
+            "purpose": "对账与逾期"
+          },
+          {
+            "ref": "metric.finance.o2c-cash-and-aging@1",
+            "purpose": "经营指标"
+          }
+        ]
+      }
+    ],
+    "flow.p2m.plan-to-manufacture@1": [
+      {
+        "step": "确认需求和BOM版本",
+        "why": "冻结适用版本",
+        "responsibility": "销售计划／PLM",
+        "inputs": "订单60已包含于预测100",
+        "operation": "取生效BOM与工艺路线",
+        "rule": "不能重算已下达原版本",
+        "output": "需求100、BOM R3",
+        "recovery": "临时版本偏差走有权变更",
+        "example": "成品20可用",
+        "links": [
+          {
+            "ref": "fn.p2m.bom-route.execute@1",
+            "purpose": "版本锁定"
+          },
+          {
+            "ref": "cap.erp.order-delivery-commitment@1",
+            "purpose": "复用销售承诺"
+          }
+        ]
+      },
+      {
+        "step": "生成净需求及排程",
+        "why": "先物料再资源",
+        "responsibility": "ERP／APS",
+        "inputs": "160需求、130可用及确认到期；240分钟",
+        "operation": "查看30缺口；审查替代料及改排",
+        "rule": "缺料或超负荷不能当成承诺",
+        "output": "80待发布、计划分批60与20",
+        "recovery": "改排回写承诺差异",
+        "example": "4分钟每件",
+        "links": [
+          {
+            "ref": "fn.p2m.mps-mrp.execute@1",
+            "purpose": "MRP"
+          },
+          {
+            "ref": "fn.p2m.capacity.execute@1",
+            "purpose": "产能"
+          }
+        ]
+      },
+      {
+        "step": "齐套领料及工序报工",
+        "why": "把在制和资产状态分开",
+        "responsibility": "MES／WMS／EAM",
+        "inputs": "领料批、上序产出、设备有效班次",
+        "operation": "仓库过账领退、车间分次报工",
+        "rule": "重复按原事件回查",
+        "output": "165领、5退、净耗160",
+        "recovery": "设备停机则挂起，维修确认重排",
+        "example": "回执超时防重",
+        "links": [
+          {
+            "ref": "fn.p2m.kitting.execute@1",
+            "purpose": "齐套"
+          },
+          {
+            "ref": "fn.p2m.reporting.execute@1",
+            "purpose": "工序"
+          }
+        ]
+      },
+      {
+        "step": "检验、隔离与返工复检",
+        "why": "将生产完成与可用区分",
+        "responsibility": "QMS",
+        "inputs": "首检74合格、6异常",
+        "operation": "冻结6，返工4，复检3，批准报废3",
+        "rule": "保留原检验和批准",
+        "output": "放行77、报废3",
+        "recovery": "仍不合格留隔离，走质量裁决",
+        "example": "复检通过才放行",
+        "links": [
+          {
+            "ref": "fn.p2m.inspection.execute@1",
+            "purpose": "检验"
+          },
+          {
+            "ref": "fn.p2m.defect.execute@1",
+            "purpose": "处置"
+          }
+        ]
+      },
+      {
+        "step": "入库、成本归集与关闭",
+        "why": "数量与凭证可回查",
+        "responsibility": "WMS／ERP财务",
+        "inputs": "放行及实收、报废、领退与费用",
+        "operation": "分两次入良品库，核成本和WIP",
+        "rule": "无待判工艺与实物差异才关闭",
+        "output": "77入库，成本归集2400",
+        "recovery": "凭证迟到走差异或重新开工授权",
+        "example": "构拟成本2400÷77",
+        "links": [
+          {
+            "ref": "fn.p2m.close-cost.execute@1",
+            "purpose": "关闭和成本"
+          },
+          {
+            "ref": "cap.erp.general-ledger@1",
+            "purpose": "R2R接续"
+          }
+        ]
+      }
+    ],
+    "flow.saas.trial-to-retention@1": [
+      {
+        "step": "核验企业并注册试用",
+        "why": "建立租户与组织身份",
+        "responsibility": "平台运营／企业管理员",
+        "inputs": "管理员及企业申请",
+        "operation": "验证、创建受理、确认试用",
+        "rule": "同租户重试查询原编号",
+        "output": "企业主体和试用期限",
+        "recovery": "资源未齐保持待补",
+        "example": "匿名构拟试用",
+        "links": [
+          {
+            "ref": "fn.saas.tenant-lifecycle.operate@1",
+            "purpose": "租户交接"
+          },
+          {
+            "ref": "fn.saas.enterprise-identity.operate@1",
+            "purpose": "企业授权"
+          }
+        ]
+      },
+      {
+        "step": "配置套餐、权益和席位",
+        "why": "授权与计费可分别核验",
+        "responsibility": "套餐运营／企业管理员",
+        "inputs": "套餐版本与席位",
+        "operation": "发布权益并核实际可用性",
+        "rule": "业务功能需角色与权益均有效",
+        "output": "20席位及权益版本",
+        "recovery": "授权未生效先查原版本",
+        "example": "20席中18已分配",
+        "links": [
+          {
+            "ref": "fn.saas.plan-entitlements.operate@1",
+            "purpose": "套餐权益"
+          },
+          {
+            "ref": "fn.saas.enterprise-identity.operate@1",
+            "purpose": "席位与角色"
+          }
+        ]
+      },
+      {
+        "step": "汇集用量、出账与收款",
+        "why": "保留三类账单行与原事件",
+        "responsibility": "计费／财务",
+        "inputs": "月内有效调用30,000",
+        "operation": "试算并核对账单、支付和调整",
+        "rule": "重复事件和迟到按原周处理",
+        "output": "预计1339元",
+        "recovery": "误计确认后独立贷项",
+        "example": "299+1000+40",
+        "links": [
+          {
+            "ref": "fn.saas.metered-pricing.operate@1",
+            "purpose": "计费口径"
+          },
+          {
+            "ref": "fn.saas.invoice-and-refund.operate@1",
+            "purpose": "账单核验"
+          }
+        ]
+      },
+      {
+        "step": "试用转付费与续费运营",
+        "why": "把使用、合同、支付分开",
+        "responsibility": "客户成功／财务",
+        "inputs": "有效账户群和授权行为",
+        "operation": "评审激活；触发续费；确认宽限",
+        "rule": "健康分不自动停服",
+        "output": "跟进计划、已付或欠费",
+        "recovery": "宽限结束按策略暂停，到账后按策略恢复",
+        "example": "24/40激活、12/40付费",
+        "links": [
+          {
+            "ref": "fn.saas.subscription-change.operate@1",
+            "purpose": "订阅状态"
+          },
+          {
+            "ref": "fn.saas.customer-success.operate@1",
+            "purpose": "客户成功"
+          }
+        ]
+      },
+      {
+        "step": "迁移或退出及撤权",
+        "why": "保障有权数据交接",
+        "responsibility": "租户管理员／技术运营",
+        "inputs": "有权导出与到期依据",
+        "operation": "核对导出、应用撤权、停复与审计",
+        "rule": "先做保留核验，禁止无权跨租户操作",
+        "output": "审计回执及最终停用",
+        "recovery": "迁移未确认保留原始范围",
+        "example": "旧版授权回收",
+        "links": [
+          {
+            "ref": "fn.saas.app-market.operate@1",
+            "purpose": "应用"
+          },
+          {
+            "ref": "fn.saas.service-governance.operate@1",
+            "purpose": "运维审计"
+          }
+        ]
+      }
+    ],
+    "flow.r2r.record-to-report@1": [
+      {
+        "step": "收集源凭证与确定截止",
+        "why": "明确主体、期间、币种",
+        "responsibility": "业务子账岗",
+        "inputs": "P2P、O2C、P2M回执",
+        "operation": "锁定截止取数并核实未达",
+        "rule": "未到凭证标原因",
+        "output": "源清单",
+        "recovery": "请求业务补凭证",
+        "example": "构拟制造2400",
+        "links": [
+          {
+            "ref": "fn.r2r.reconcile-cost@1",
+            "purpose": "来源凭证"
+          }
+        ]
+      },
+      {
+        "step": "对账、试算与差异批准",
+        "why": "逐条把差异落实到原单",
+        "responsibility": "总账／成本会计",
+        "inputs": "源2400与账2350",
+        "operation": "批准50更正并重验试算",
+        "rule": "上下游均须核对",
+        "output": "差异0／已复核",
+        "recovery": "缺证保留未结",
+        "example": "银行未达独立记录",
+        "links": [
+          {
+            "ref": "fn.r2r.reconcile-cost@1",
+            "purpose": "差异规则"
+          },
+          {
+            "ref": "case.r2r.product-compare@1",
+            "purpose": "产品对照"
+          }
+        ]
+      },
+      {
+        "step": "关期、生成报表与审计",
+        "why": "保留批准版本和更正链",
+        "responsibility": "财务主管",
+        "inputs": "对账清单和试算结果",
+        "operation": "关期并生成精确报表快照",
+        "rule": "已锁更正走有权流程",
+        "output": "冻结报告",
+        "recovery": "后续新证据走更正",
+        "example": "保留报表v1和v2",
+        "links": [
+          {
+            "ref": "fn.r2r.lock-and-report@1",
+            "purpose": "关期报告"
+          },
+          {
+            "ref": "ux.r2r.month-close-desk@1",
+            "purpose": "工作台"
+          }
+        ]
+      }
+    ],
+    "flow.oa.parallel-approval-decision@1": [
+      {
+        "step": "版本发布与实例冻结",
+        "why": "保流程和适用组织",
+        "responsibility": "流程管理员",
+        "inputs": "模板与审批名单",
+        "operation": "冻结版本、角色、阈值及异常策略",
+        "rule": "旧实例不采用新模板",
+        "output": "实例已创建",
+        "recovery": "缺角色进入待人工配置",
+        "example": "V3原实例",
+        "links": [
+          {
+            "ref": "fn.oa.publish-quorum@1",
+            "purpose": "版本流程"
+          }
+        ]
+      },
+      {
+        "step": "分派、收集并汇总意见",
+        "why": "区分状态与意见",
+        "responsibility": "审批人",
+        "inputs": "各有权审批人和最新任务版本",
+        "operation": "提交2同意1拒绝，检查剩余任务",
+        "rule": "会签必须全部同意",
+        "output": "拒绝决定",
+        "recovery": "迟到意见按原版本回查",
+        "example": "同意数2完成数3",
+        "links": [
+          {
+            "ref": "rule.oa.approval-not-completion@1",
+            "purpose": "门槛"
+          },
+          {
+            "ref": "case.oa.quorum-differences@1",
+            "purpose": "产品差异"
+          }
+        ]
+      },
+      {
+        "step": "查询执行和审计",
+        "why": "反馈真实执行状态",
+        "responsibility": "申请人／业务域",
+        "inputs": "独立的业务授权及回执",
+        "operation": "已拒绝不发执行，审计可回查",
+        "rule": "重放不能多生成决定",
+        "output": "归档原意见和应用回执",
+        "recovery": "若操作超时按原编号查证",
+        "example": "未付款",
+        "links": [
+          {
+            "ref": "ux.oa.quorum-desk@1",
+            "purpose": "原型"
+          }
+        ]
+      }
+    ],
+    "flow.account.register-to-session@1": [
+      {
+        "step": "选择入口与确认作用域",
+        "why": "明确身份来源",
+        "responsibility": "消费者／企业成员",
+        "inputs": "渠道、企业与原目标",
+        "operation": "读取相应表单和协议",
+        "rule": "区分账户权威来源",
+        "output": "已受理原请求",
+        "recovery": "外部失败可选择备用方式",
+        "example": "企业邀请含目标组织",
+        "links": [
+          {
+            "ref": "fn.account.self-register.operate@1",
+            "purpose": "注册"
+          },
+          {
+            "ref": "fn.account.enterprise-invitation.operate@1",
+            "purpose": "企业"
+          }
+        ]
+      },
+      {
+        "step": "核对认证并处理风险",
+        "why": "校验挑战、授权和用户决策",
+        "responsibility": "认证／安全",
+        "inputs": "验证、扫码或无密码结果",
+        "operation": "读取可靠回执，按风险补强",
+        "rule": "失败或过期进入恢复",
+        "output": "已验证或待核",
+        "recovery": "保留流程位置和错误原因",
+        "example": "过期扫码不可继续",
+        "links": [
+          {
+            "ref": "fn.account.sign-in.operate@1",
+            "purpose": "登录"
+          },
+          {
+            "ref": "fn.account.step-up.operate@1",
+            "purpose": "补强"
+          }
+        ]
+      },
+      {
+        "step": "创建会话、记录与通知",
+        "why": "保留认证后访问范围",
+        "responsibility": "会话与审计",
+        "inputs": "有效认证、组织授权和必要策略",
+        "operation": "建立会话，记录当前授权及安全通知",
+        "rule": "同一次回执只创建一次",
+        "output": "收到有效登录／同意",
+        "recovery": "服务不明优先回查",
+        "example": "同设备可以多会话",
+        "links": [
+          {
+            "ref": "fn.account.session-control.operate@1",
+            "purpose": "会话"
+          },
+          {
+            "ref": "ux.account.registration-ops@1",
+            "purpose": "运营入口"
+          }
+        ]
+      },
+      {
+        "step": "查看设备、回收访问或人工恢复",
+        "why": "让用户可独立处置安全异常",
+        "responsibility": "用户／客服复核",
+        "inputs": "实际会话、备用方法和原案件",
+        "operation": "按权威状态处理撤销、恢复或申诉",
+        "rule": "风险未解除不自动恢复范围",
+        "output": "当前会话或有效撤销",
+        "recovery": "异常交有权岗并通知",
+        "example": "新设备或停用号码",
+        "links": [
+          {
+            "ref": "fn.account.verified-recovery.operate@1",
+            "purpose": "账户恢复"
+          },
+          {
+            "ref": "fn.account.identity-review.operate@1",
+            "purpose": "风险复核"
+          }
+        ]
+      }
+    ],
+    "flow.account.security-lifecycle@1": [
+      {
+        "step": "确认申请人与风险",
+        "why": "避免冒用",
+        "responsibility": "本人／安全岗",
+        "inputs": "账户、访问和新旧凭证",
+        "operation": "验证有效因素并识别异常",
+        "rule": "始终核对来源",
+        "output": "已核验或待证",
+        "recovery": "提供受控备选",
+        "example": "账号归属有证据",
+        "links": [
+          {
+            "ref": "fn.account.verified-recovery.operate@1",
+            "purpose": "恢复"
+          }
+        ]
+      },
+      {
+        "step": "处置会话、标识或退出",
+        "why": "状态有明确作用范围",
+        "responsibility": "账户／客服",
+        "inputs": "授权、回执及待办",
+        "operation": "确认作用范围再执行",
+        "rule": "退出不等于所有费用已结",
+        "output": "变更及审计可查",
+        "recovery": "申请纠正需查原回执",
+        "example": "待退款阻塞销户",
+        "links": [
+          {
+            "ref": "fn.account.close-request.operate@1",
+            "purpose": "销户"
+          },
+          {
+            "ref": "fn.account.unlink-login-method.operate@1",
+            "purpose": "绑定"
+          }
+        ]
+      }
+    ],
+    "flow.account.identity-resolution@1": [
+      {
+        "step": "校验外部身份与候选",
+        "why": "按外部主体绑定提供方",
+        "responsibility": "第三方／身份服务",
+        "inputs": "两个账户及来源",
+        "operation": "核对标识和受信范围",
+        "rule": "不按邮箱自动合并",
+        "output": "候选确认与风险",
+        "recovery": "回退至原登录方式",
+        "example": "新第三方结果",
+        "links": [
+          {
+            "ref": "fn.account.merge-conflict.operate@1",
+            "purpose": "合并复核"
+          }
+        ]
+      },
+      {
+        "step": "核审批与合并账务边界",
+        "why": "必要时人工确认冲突",
+        "responsibility": "业务复核岗",
+        "inputs": "权益及有权证据",
+        "operation": "批准后保存原账户及回执",
+        "rule": "权益保留原业务依据",
+        "output": "已处理或待证",
+        "recovery": "证据不足保持独立",
+        "example": "原交易一直保留",
+        "links": [
+          {
+            "ref": "fn.account.identity-review.operate@1",
+            "purpose": "申诉"
+          }
+        ]
+      }
+    ]
+  },
+  "modules": {
+    "module.marketing.campaign-center": [
+      {
+        "key": "campaign-operations",
+        "title": "营销活动中心业务手册",
+        "chapters": [
+          {
+            "key": "goal",
+            "title": "先理解活动如何运转",
+            "audience": "business",
+            "paragraphs": [
+              "活动中心管规则、版本、渠道和参与记录。商品与库存说明资源能否交付，预算中心确认花钱的权限，用户与风控判断资格，交易或抽奖确认结果，权益中心交付奖励。一个“活动成功”需要先说明是渠道上线、参与成功还是已经核销。",
+              "日常先看三类风险。尚未上线查审批和预检。运行中查可用配额、预算占用和资格拒绝。结束后查消费者已获权益、回执差异和最终支出。"
+            ],
+            "links": [
+              {
+                "ref": "flow.marketing.campaign-lifecycle@1",
+                "purpose": "查看完整流程"
+              },
+              {
+                "ref": "rule.campaign.budget-state@1",
+                "purpose": "预算规则"
+              },
+              {
+                "ref": "fn.benefit.reconcile-intent@1",
+                "purpose": "发放与回查"
+              }
+            ]
+          },
+          {
+            "key": "controls",
+            "title": "配置、审批与渠道发布",
+            "audience": "product",
+            "paragraphs": [
+              "在活动预检页用活动号检索版本。为运营保留时区、渠道、奖励、资格版本、预算币种和占用阈值。资格预览要同时展示命中和不命中的示例，预算与库存应带决定来源。",
+              "审批通过的版本可以进入发布校验。预算或条件变化时说明为何要重新审批。界面分开显示编辑草稿、审批决定和各渠道实际上线。"
+            ],
+            "links": [
+              {
+                "ref": "ux.campaign.release-workbench@1",
+                "purpose": "运营页面"
+              },
+              {
+                "ref": "scn.campaign.approval-fingerprint@1",
+                "purpose": "审批失效场景"
+              },
+              {
+                "ref": "fn.campaign.publish-revision@1",
+                "purpose": "发布功能"
+              }
+            ],
+            "example": "发布前运营把预算从 800 元提高到 1,200 元，预检页显示差异，并保留旧回执供比较。"
+          },
+          {
+            "key": "live",
+            "title": "在途处理与暂停",
+            "audience": "business",
+            "paragraphs": [
+              "发现资源偏差或风控风险时按渠道停止新参与。检查此刻前已承诺但未发权益的参与意图，逐一核对原结果和发放回执。对超时显示待确认，并提供原参与编号给客服。",
+              "决定是否补发之前问两个问题。提供方是否确实未发，当前授权是否仍有效。消费者可从权益回执查看处理结果。已发或已用权益按各自政策确认，避免把关闭入口当作撤销。"
+            ],
+            "links": [
+              {
+                "ref": "scn.campaign.pause-outstanding@1",
+                "purpose": "暂停后的存量场景"
+              },
+              {
+                "ref": "fn.benefit.reconcile-intent@1",
+                "purpose": "发放与回查"
+              },
+              {
+                "ref": "ux.benefit.consumer-receipt@1",
+                "purpose": "消费者回执页面"
+              }
+            ]
+          },
+          {
+            "key": "measure",
+            "title": "对账与指标",
+            "audience": "business",
+            "paragraphs": [
+              "对账按活动版本、观测期和奖励项汇集。资金列分实际支出、仍占用和已释放，库存核对占用、已用与回补。迟到回执进入差异，复盘时注明数据截至哪个时间点。",
+              "核销率统计实际已经确认可核销的权益，并在同一个观测截止点内计算净确认核销。无样本显示无样本，待确认、撤销和无须核销分别列出。"
+            ],
+            "links": [
+              {
+                "ref": "ux.campaign.variance-console@1",
+                "purpose": "运营核对页面"
+              },
+              {
+                "ref": "fn.campaign.match-receipts@1",
+                "purpose": "对账功能"
+              },
+              {
+                "ref": "metric.campaign.confirmed-redemption-rate@1",
+                "purpose": "核销指标"
+              }
+            ],
+            "example": "70 份符合窗口的确认可核销权益中，49 份净核销。核销率为 70%，3 份待确认先进入差异队列。"
+          },
+          {
+            "key": "delivery",
+            "title": "数据交接与工程验收",
+            "audience": "engineering",
+            "paragraphs": [
+              "活动版本、参与意图、权益意图、预算与库存回执分别保留身份。重复请求先按原作用域和参数比较，再返回已有决定。对账能沿一个参与意图找到各域承诺和最终结果。",
+              "验收准备最后 1 个配额、两位用户、权益方响应丢失和后台暂停。观察最多产生一笔有效参与，暂停后拒绝新请求，原权益仍可查，重复补发和库存释放均能逐项解释。发放失败的重试和撤销政策由接入方确认。"
+            ],
+            "links": [
+              {
+                "ref": "rule.campaign.opportunity-id@1",
+                "purpose": "重复参与规则"
+              },
+              {
+                "ref": "model.campaign.ledger@1",
+                "purpose": "业务对象与约束"
+              },
+              {
+                "ref": "check.campaign.partial-outcomes@1",
+                "purpose": "并发与补偿验收"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "module.marketing.coupon": [
+      {
+        "key": "coupon-handbook",
+        "title": "优惠券系统业务手册",
+        "chapters": [
+          {
+            "key": "overview",
+            "title": "优惠券解决什么问题",
+            "audience": "business",
+            "paragraphs": [
+              "优惠券把促销优惠限定到特定人群、商品、渠道或时间。运营可以针对首次购买、复购或某件商品设计条件，再按核销结果观察投入与效果。消费者需要在提交订单前理解优惠后的金额和不能用券的原因。",
+              "常见券面包括门槛金额满减与折扣，也可以面向运费。可配置的种类、可用范围和叠加政策由平台决定。业务上要区分活动规则模板、用户已领的券实例、下单时的锁定和确认使用的核销回执。"
+            ],
+            "links": [
+              {
+                "ref": "scn.coupon.configure@1",
+                "purpose": "运营配置场景"
+              },
+              {
+                "ref": "flow.coupon.lifecycle@1",
+                "purpose": "查看券的生命周期"
+              },
+              {
+                "ref": "rule.coupon.stacking@1",
+                "purpose": "叠券规则"
+              }
+            ],
+            "example": "样例券面“满 200 元减 30 元”仅对指定商品。合格商品 220 元时可试算为 190 元，运费和其他优惠按本例假设未计。"
+          },
+          {
+            "key": "lifecycle",
+            "title": "券从发布到回补",
+            "audience": "business",
+            "paragraphs": [
+              "运营把领取时间、使用时间、适用商品、领取人群和预算组成活动版本，试出命中与未命中两种订单，再审批发布。用户领取后产生可查券实例，结算试算后锁定，交易确认后按合同核销。",
+              "若订单关闭，先查是否已使用。尚未用的锁定按原标识释放，使用过的券按退款事实和返还政策处理。已发行承诺和活动撤回分别核对。"
+            ],
+            "links": [
+              {
+                "ref": "flow.coupon.lifecycle@1",
+                "purpose": "查看券的生命周期"
+              },
+              {
+                "ref": "fn.coupon.restore@1",
+                "purpose": "释放与回补"
+              },
+              {
+                "ref": "ux.coupon.redemption-ledger@1",
+                "purpose": "核销与回补页面"
+              }
+            ]
+          },
+          {
+            "key": "publish",
+            "title": "运营如何配置和验收",
+            "audience": "product",
+            "paragraphs": [
+              "券活动配置页把领取和使用条件分开填写。记录时区、商品范围、最低消费、预算、每人上限与渠道。用一笔低于门槛、一笔刚好达标、一笔商品范围错误的订单试算，展示命中原因和预计优惠。",
+              "进入发布前再次检查生效版本和预算授权。运营可看预检失败的原因和草稿；审批岗位能对照范围变化。消费者端详情与结算文案应和活动条件一致。"
+            ],
+            "links": [
+              {
+                "ref": "scn.coupon.configure@1",
+                "purpose": "运营配置场景"
+              },
+              {
+                "ref": "ux.coupon.campaign-editor@1",
+                "purpose": "配置页面"
+              },
+              {
+                "ref": "fn.coupon.publish@1",
+                "purpose": "发布操作"
+              }
+            ]
+          },
+          {
+            "key": "settlement",
+            "title": "结算如何解释叠券和金额变化",
+            "audience": "product",
+            "paragraphs": [
+              "把商品、订单和运费优惠对应到各自计算对象。展示每张券的可用性、选中组合和未采用原因。订单确认时记录优惠的分摊和原规则版本，方便售后解释退款金额。",
+              "遇预算在试算后用尽，或购物车商品变化，重新算价格并清理原失败锁定。展示新金额与原因，待用户重新确认；报价时看到的优惠仍需在确认节点核实。"
+            ],
+            "links": [
+              {
+                "ref": "fn.coupon.apply@1",
+                "purpose": "试算与锁定"
+              },
+              {
+                "ref": "rule.coupon.stacking@1",
+                "purpose": "叠券规则"
+              },
+              {
+                "ref": "scn.coupon.budget-exhausted@1",
+                "purpose": "预算耗尽场景"
+              }
+            ],
+            "example": "220 元试算使用 30 元券。另一个订单占用最后额度，确认时提示券已不可用，重新展示 220 元等可选方案与原因。"
+          },
+          {
+            "key": "analysis",
+            "title": "核对实际使用与活动成本",
+            "audience": "business",
+            "paragraphs": [
+              "按活动版本和发放区间读领取实例、试算、核销及回补台账。区分资金占用和实际支出。观察是否有很多人领取却少核销，先检查门槛、范围和到期时间，再结合交易数据解释。",
+              "可以用同一观测窗口比较净核销率。分母使用已确认且可核销的券实例，延迟核销及退款回补另行注明。促销归因、成本承担和毛利还需要与财务和分析团队对齐。"
+            ],
+            "links": [
+              {
+                "ref": "ux.coupon.redemption-ledger@1",
+                "purpose": "核销与回补页面"
+              },
+              {
+                "ref": "rule.campaign.budget-state@1",
+                "purpose": "预算规则"
+              },
+              {
+                "ref": "metric.campaign.confirmed-redemption-rate@1",
+                "purpose": "核销指标"
+              }
+            ]
+          },
+          {
+            "key": "engineering",
+            "title": "锁定、退款和可追溯设计",
+            "audience": "engineering",
+            "paragraphs": [
+              "券实例、锁定及核销使用不同的业务身份。保存原订单行金额和优惠分摊、活动版本、占用过期时间，便于重现当时决策。重复通知沿原标识查结果，退款获准后记录一次释放或回补。",
+              "验收至少覆盖确认时预算不足、部分退款、旧券过期和返还通知重放。新的商家、地区或活动先核对门槛口径、叠加顺序、退款规则以及取整。"
+            ],
+            "links": [
+              {
+                "ref": "fn.coupon.apply@1",
+                "purpose": "试算与锁定"
+              },
+              {
+                "ref": "fn.coupon.restore@1",
+                "purpose": "释放与回补"
+              },
+              {
+                "ref": "scn.coupon.budget-exhausted@1",
+                "purpose": "预算耗尽场景"
+              },
+              {
+                "ref": "ux.coupon.redemption-ledger@1",
+                "purpose": "核销与回补页面"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "key": "coupon-practice",
+        "title": "从满减试算到退款回补",
+        "chapters": [
+          {
+            "key": "simulation",
+            "title": "模拟订单怎么走",
+            "audience": "business",
+            "paragraphs": [
+              "一笔订单有 220 元合格商品，已领取满 200 减 30 券。看见 190 元试算结果后，用户确认订单。结算把券、分摊和费用承诺与订单关联，客服按原订单查核销。",
+              "若确认之前预算已用完，业务过程停在重新报价。若确认并核销后用户退款，则进入售后逆向处理。两条结果需要各自看回执，再说明能否恢复券。"
+            ],
+            "links": [
+              {
+                "ref": "flow.coupon.lifecycle@1",
+                "purpose": "查看券的生命周期"
+              },
+              {
+                "ref": "fn.coupon.apply@1",
+                "purpose": "试算与锁定"
+              },
+              {
+                "ref": "scn.coupon.budget-exhausted@1",
+                "purpose": "预算耗尽场景"
+              }
+            ],
+            "example": "比较“购物车试算成功但最终未下单”和“已核销后部分退款”两条请求。前者处理占用，后者核对返还政策与原分摊。"
+          },
+          {
+            "key": "refund",
+            "title": "退款工单和验收步骤",
+            "audience": "engineering",
+            "paragraphs": [
+              "先根据退款单找订单行及原券。核对券状态、有效期与返还规则，保存释放、回补或不可恢复原因。过期返还、跨商品分摊和出资责任按规则确定。",
+              "重放同一退款回执，验证没有生成第二张可用券；用已过期的实例检查客服读到明确原因。保留两个方向的原引用供人工核对。"
+            ],
+            "links": [
+              {
+                "ref": "fn.coupon.restore@1",
+                "purpose": "释放与回补"
+              },
+              {
+                "ref": "ux.coupon.redemption-ledger@1",
+                "purpose": "核销与回补页面"
+              },
+              {
+                "ref": "scn.coupon.restore@1",
+                "purpose": "订单关闭场景"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "key": "coupon-operations",
+        "title": "优惠券投放与止损值班指南",
+        "chapters": [
+          {
+            "key": "claim",
+            "title": "选渠道、对象和门槛",
+            "audience": "business",
+            "paragraphs": [
+              "配置窗口、渠道、参与人数及每人上限，保留规则版本。先用新客、老客以及门槛两侧三个用例预演，再看资格拒绝与余额不足是否有具体反馈。",
+              "活动报价需要解释门槛看的是哪些商品。用户达到条件但组合互斥时，要看到当前组合及落选原因。"
+            ],
+            "links": [
+              {
+                "ref": "rule.coupon.claim-window@1",
+                "purpose": "查看资格判断"
+              },
+              {
+                "ref": "rule.coupon.line-allocation@1",
+                "purpose": "比较分摊与反例"
+              }
+            ]
+          },
+          {
+            "key": "stop",
+            "title": "停发和继续兑现旧券",
+            "audience": "product",
+            "paragraphs": [
+              "值班先预演渠道和影响人群，再确认活动时区、生效点与已领合法承诺。渠道没有回执时使用传播中提示，按原请求查询。",
+              "对照 Shopify 官方管理说明中的渠道与停用入口时，可关注活动启停和受众配置。BizAtlas 原型展示候选工作流，实际渠道政策需要验证。"
+            ],
+            "links": [
+              {
+                "ref": "ux.coupon.issuance-control@1",
+                "purpose": "操作停发确认原型"
+              },
+              {
+                "ref": "scn.coupon.stop-issuance@1",
+                "purpose": "查看渠道停发和在途处理"
+              }
+            ]
+          },
+          {
+            "key": "ledger",
+            "title": "用回执回答为什么超预算",
+            "audience": "engineering",
+            "paragraphs": [
+              "模拟 300 元授权，双订单加总 60 元预占。确认一笔核销，释放另一笔，再按部分退款行冲回。验收时核对净实耗和在途字段，回放同一退款不会产生第二笔冲回。"
+            ],
+            "links": [
+              {
+                "ref": "model.coupon.funding-receipt@1",
+                "purpose": "步进核对预占与成本"
+              },
+              {
+                "ref": "check.coupon.stop-and-reconcile@1",
+                "purpose": "执行端到端验收"
+              },
+              {
+                "ref": "metric.coupon.cost-utilization@1",
+                "purpose": "按出资口径分析"
+              },
+              {
+                "ref": "case.coupon.shopify-use-hold@1",
+                "purpose": "查看官方产品案例和适用限制"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "key": "coupon-source-comparison",
+        "title": "按证据复核优惠组合与渠道投放",
+        "chapters": [
+          {
+            "key": "operations",
+            "title": "给活动准备三种试单",
+            "audience": "business",
+            "paragraphs": [
+              "先准备刚好达标、差一点和商品排除三种购物车，再核对直播场次实际挂载与端侧展示。用精确发布版本追溯异常。"
+            ],
+            "links": [
+              {
+                "ref": "ux.coupon.combination-preview@1",
+                "purpose": "运营试算原型"
+              },
+              {
+                "ref": "case.coupon.jingmai-live-channel@1",
+                "purpose": "挂载流程参考"
+              }
+            ]
+          },
+          {
+            "key": "product",
+            "title": "比较配置对象和失败反馈",
+            "audience": "product",
+            "paragraphs": [
+              "覆盖新旧价格、渠道、资格、候选规则、支付下限和互斥原因。看整单降价也要看实施过程中排除哪些商品。"
+            ],
+            "links": [
+              {
+                "ref": "case.coupon.product-stacking-observation@1",
+                "purpose": "国内外规则差异"
+              },
+              {
+                "ref": "case.coupon.baymard-checkout-observations@1",
+                "purpose": "购物车公开用户观察"
+              }
+            ]
+          },
+          {
+            "key": "verification",
+            "title": "把规则写成可执行验收",
+            "audience": "engineering",
+            "paragraphs": [
+              "用精确金额边界和旧回执测试。未支付取消、已付款退款和券实例再发分别保留回执。"
+            ],
+            "links": [
+              {
+                "ref": "check.coupon.threshold-preview-invariants@1",
+                "purpose": "结合真实代码的构拟用例"
+              },
+              {
+                "ref": "case.coupon.mall-scope-and-timeout@1",
+                "purpose": "开放实现回补边界"
+              },
+              {
+                "ref": "case.coupon.saleor-reject-and-order-promo@1",
+                "purpose": "结账拒绝语义"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "module.marketing.draw": [
+      {
+        "key": "draw-operations",
+        "title": "抽奖活动配置与风险治理",
+        "chapters": [
+          {
+            "key": "design",
+            "title": "定义抽奖机会与奖励承诺",
+            "audience": "business",
+            "paragraphs": [
+              "开始时先说明谁可以参加、一次机会从哪里来、参加截止和领取截止分别何时。活动带来的是一次可按规则确认的机会，只有结果已确定才能判断用户中了什么以及下一步如何领取。",
+              "奖池同时约束奖项、分配策略、实体或虚拟资源及成本。按活动版本变更规则，区分未中、奖品耗尽和服务不可用。概率披露、特定地区的参与限制和领取条件要由业务核对。"
+            ],
+            "links": [
+              {
+                "ref": "flow.draw.lifecycle@1",
+                "purpose": "活动生命周期"
+              },
+              {
+                "ref": "rule.draw.eligibility@1",
+                "purpose": "资格和次数规则"
+              },
+              {
+                "ref": "rule.draw.pool@1",
+                "purpose": "奖池和预算约束"
+              }
+            ]
+          },
+          {
+            "key": "configure",
+            "title": "配置工作台与上线检查",
+            "audience": "product",
+            "paragraphs": [
+              "在工作台按活动版本、时区、渠道及有效期查看配置。表单分别设置资格次数、奖项数量、权重、预算和领取条件。预览要说明某种身份为什么可以参与，以及预算、库存或地区问题是阻断还是等待核验。",
+              "审核和发布动作使用对应权限。应通过一个允许参与、一个超次数、一个奖品耗尽和一个渠道地区限制的样本。缺少授权或供应信息时显示缺口，不承诺发奖。"
+            ],
+            "links": [
+              {
+                "ref": "ux.draw.console@1",
+                "purpose": "运营工作台"
+              },
+              {
+                "ref": "fn.draw.preflight@1",
+                "purpose": "上线预检"
+              },
+              {
+                "ref": "rule.draw.eligibility@1",
+                "purpose": "资格和次数规则"
+              }
+            ],
+            "example": "奖池只剩一份赠品时，先用两次并发参与模拟胜出和失败。运营查的是现行版本的可交付配额及回执。"
+          },
+          {
+            "key": "recovery",
+            "title": "中奖超时与人工补偿",
+            "audience": "business",
+            "paragraphs": [
+              "用户看见加载超时后，客服先按原参与号查询。同一次参与如果已经有结果就直接展示。奖品未发或渠道尚未知时，在发放异常队列查看原发放号、渠道回执及可补偿条件。",
+              "确认未发且允许补偿时提交审批，可能换渠道或人工交付。若仍可能成功，保留处理中继续查证。暂停新参与后继续处理已经确认中奖的用户。"
+            ],
+            "links": [
+              {
+                "ref": "scn.draw.retry@2",
+                "purpose": "超时回查场景"
+              },
+              {
+                "ref": "rule.draw.single-result@2",
+                "purpose": "查询原决定的规则"
+              },
+              {
+                "ref": "ux.draw.fulfil-queue@1",
+                "purpose": "发放异常页面"
+              },
+              {
+                "ref": "fn.draw.review-compensation@1",
+                "purpose": "补偿复核功能"
+              }
+            ]
+          },
+          {
+            "key": "analysis",
+            "title": "领取率与实际支出",
+            "audience": "business",
+            "paragraphs": [
+              "单独统计参与、确认中奖、已发、需申领和已领取。领取率分母仅包含同批次有效且需申领权益。未到观察截止的批次标注未完结，撤销、测试及无需申领的权益按口径排除。",
+              "成本核对已确认交付、预算占用和退款或撤销。领取率变化要结合发放异常、地域限制和领取截止解释。"
+            ],
+            "links": [
+              {
+                "ref": "metric.draw.claim@1",
+                "purpose": "领取率口径"
+              },
+              {
+                "ref": "rule.campaign.budget-state@1",
+                "purpose": "资金状态"
+              }
+            ],
+            "example": "一个获奖批次有 50 项需申领权益和 10 项自动到账。按同一截止点，30 项已领取样例给出 30÷50＝60%。"
+          },
+          {
+            "key": "verify",
+            "title": "研发验收与异常状态",
+            "audience": "engineering",
+            "paragraphs": [
+              "以活动版本、机会号、中奖结果及原发放号分别保存判断和处理结果。单次机会生成一个决定。同一次结果的多次渠道尝试要能追到同一业务意图，人工补发保留审核和新旧渠道回执。",
+              "模拟客户端超时、奖品提供方已发但回执丢失、运营暂停以及预算不足。检查消费者能查原结果，发放未知时没有重发，授权批准后仍能追到每笔合法交付。"
+            ],
+            "links": [
+              {
+                "ref": "rule.draw.single-result@2",
+                "purpose": "查询原决定的规则"
+              },
+              {
+                "ref": "fn.draw.review-compensation@1",
+                "purpose": "补偿复核功能"
+              },
+              {
+                "ref": "check.campaign.partial-outcomes@1",
+                "purpose": "并发与秒停验收"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "module.commercialization.cps": [
+      {
+        "key": "cps-settlement",
+        "title": "CPS 从推广归因到退佣",
+        "chapters": [
+          {
+            "key": "concept",
+            "title": "有效成交怎样变成佣金",
+            "audience": "business",
+            "paragraphs": [
+              "CPS 按合同认可的成交计佣。点击、推广标识和归因窗口可以说明订单由谁带来，成交、退款和金额由交易及支付确认。可计佣基数、时点和费率查合同，待核对时保留预计或挂起。",
+              "运营按订单及推广方对比归因、成交、退货窗口和已确认佣金。出现两条候选归因时根据合约策略确认一条或转争议，保留输入和决定。"
+            ],
+            "links": [
+              {
+                "ref": "cap.commercialization.cps@1",
+                "purpose": "销售分佣边界"
+              },
+              {
+                "ref": "cap.commercialization.commission@1",
+                "purpose": "佣金管理能力"
+              },
+              {
+                "ref": "flow.commercial.billing-settlement@1",
+                "purpose": "商业化结算流程"
+              }
+            ],
+            "example": "模拟一条合格订单净基数 200 元，按假设合同费率 10% 预计佣金 20 元。超过退货观察期并符合合同确认条件后才确认。"
+          },
+          {
+            "key": "operations",
+            "title": "做一份能追溯的对账界面",
+            "audience": "product",
+            "paragraphs": [
+              "对账页按推广方、合同版、订单行、归因状态、核对窗口及结算账期筛选。展示计佣基数、费率、待确认／已确认／已付、原退款与调整行。把退款原因及现金处理状态分开展示。",
+              "给运营提供查原归因、查看合同快照、跟进争议和提交冲减审批的入口。审批确认影响范围，调整回执与原账建立引用。"
+            ],
+            "links": [
+              {
+                "ref": "cap.commercialization.commission@1",
+                "purpose": "佣金管理能力"
+              },
+              {
+                "ref": "model.commercial.usage-settlement@1",
+                "purpose": "结算及调整模型"
+              },
+              {
+                "ref": "fn.commercial.approve-credit-adjustment@1",
+                "purpose": "跨期冲减功能"
+              }
+            ]
+          },
+          {
+            "key": "refund",
+            "title": "结算后的退款怎么逆向处理",
+            "audience": "engineering",
+            "paragraphs": [
+              "退款事实经过确认后，找到原订单行、归因、费率版及结算行。根据合同计算可调整净额，确定调整账期。已出账的历史可保留原值并添加调整行，有现金待办时另跟踪支付回执。",
+              "用同一退款标识重放两次，验证只确认一笔冲减。金额进正确账期，能追到原行和授权审批，现金进度单独解释。是否冲减、退货窗和部分退款分摊据合同核验。"
+            ],
+            "links": [
+              {
+                "ref": "fn.commercial.approve-credit-adjustment@1",
+                "purpose": "跨期冲减功能"
+              },
+              {
+                "ref": "check.commercial.late-refund@1",
+                "purpose": "部分退款验收"
+              },
+              {
+                "ref": "model.commercial.usage-settlement@1",
+                "purpose": "结算及调整模型"
+              }
+            ],
+            "example": "示例订单已结算，部分退款减少了合格基数 50 元。若合同继续适用 10% 费率，后续账期新增 5 元佣金冲减；实际现金结算状态单独对账。"
+          }
+        ]
+      }
+    ],
+    "module.crm.leads": [
+      {
+        "key": "crm-lead-guide",
+        "title": "销售如何把线索办到商机确认",
+        "chapters": [
+          {
+            "key": "intake",
+            "title": "核对客户与重复来源",
+            "audience": "business",
+            "paragraphs": [
+              "每日先看重复待核、未分配和首联超时。网站和展会都提交时，按原事件一笔笔确认，只有明确是同一客户和事项才把两次来源接到同一线索。",
+              "查看 HubSpot 官方帮助的去重与工作区资料时，关注入口和订阅范围；本专题的匹配和公海规则按企业设计。"
+            ],
+            "links": [
+              {
+                "ref": "scn.crm.duplicate-intake@1",
+                "purpose": "阅读两条渠道线索如何核对"
+              },
+              {
+                "ref": "ux.crm.identity-review@1",
+                "purpose": "查看字段对照原型"
+              },
+              {
+                "ref": "model.crm.customer-lead-deal@1",
+                "purpose": "用原创图厘清客户、线索与商机"
+              }
+            ]
+          },
+          {
+            "key": "work",
+            "title": "用队列解决首联超时",
+            "audience": "product",
+            "paragraphs": [
+              "展示负责人、到期、下一步和最近沟通，把公海可查看的摘要和已授权对象字段分开。调岗或超时回收时保留原联系承诺及历史。"
+            ],
+            "links": [
+              {
+                "ref": "ux.crm.lead-desk@1",
+                "purpose": "操作三步工作台"
+              },
+              {
+                "ref": "rule.crm.lead-recycle@1",
+                "purpose": "比较回收判断"
+              },
+              {
+                "ref": "case.crm.hubspot-lead-workspace@1",
+                "purpose": "从来源打开官方界面参考"
+              }
+            ]
+          },
+          {
+            "key": "close",
+            "title": "处理重复交接和质量复盘",
+            "audience": "engineering",
+            "paragraphs": [
+              "先定义何时算合格及何时算商机确认。超时回查原交接；已存在相同购买事项时关联原商机。对比成熟期相同的渠道队列，分别看联系、合格、已交接和待确认。"
+            ],
+            "links": [
+              {
+                "ref": "flow.crm.inquiry-to-deal@1",
+                "purpose": "查看五步泳道"
+              },
+              {
+                "ref": "metric.crm.qualification-cohort@1",
+                "purpose": "查看计算案例与漏斗"
+              },
+              {
+                "ref": "check.crm.lead-handoff-once@1",
+                "purpose": "验证归属、权限和交接"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "module.analytics.funnel": [
+      {
+        "key": "checkout-funnel",
+        "title": "运营如何复盘一次结算转化波动",
+        "chapters": [
+          {
+            "key": "prepare",
+            "title": "先检查入组和分母",
+            "audience": "business",
+            "paragraphs": [
+              "固定第一步、去重用户和观察窗。点击支付与支付确认应使用不同事件，验证该批是否完成观察。"
+            ],
+            "links": [
+              {
+                "ref": "rule.analytics.ordered-closed-funnel@1",
+                "purpose": "读闭合漏斗规则"
+              },
+              {
+                "ref": "metric.analytics.checkout-step-conversion@1",
+                "purpose": "查看模拟漏斗和算例"
+              }
+            ]
+          },
+          {
+            "key": "check",
+            "title": "排除采集故障再解释变化",
+            "audience": "product",
+            "paragraphs": [
+              "对照应用版本、事件回执和交易侧成功量。数据漏报时展示影响及更正时点，权限及采样原样说明。"
+            ],
+            "links": [
+              {
+                "ref": "scn.analytics.event-break@1",
+                "purpose": "回查版本异常"
+              },
+              {
+                "ref": "ux.analytics.checkout-funnel@1",
+                "purpose": "操作工作台原型"
+              }
+            ]
+          },
+          {
+            "key": "replay",
+            "title": "用四组样本验收并复算",
+            "audience": "engineering",
+            "paragraphs": [
+              "安排有序、重复、缺首步和无授权样本。用原发生时刻回算迟到事件，保留前后计算版本。"
+            ],
+            "links": [
+              {
+                "ref": "check.analytics.funnel-evidence@1",
+                "purpose": "读取验收输入与预期"
+              },
+              {
+                "ref": "model.analytics.event-funnel@1",
+                "purpose": "对照事件和快照"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "module.community.moderation": [
+      {
+        "key": "flag-to-appeal",
+        "title": "社区审核员如何处理举报与申诉",
+        "chapters": [
+          {
+            "key": "triage",
+            "title": "合并举报前先看内容版本",
+            "audience": "business",
+            "paragraphs": [
+              "选择待处理队列和负责版区。将同版本重复举报归并，新的规则线索继续保留。作者改帖后仍能回看举报基线。"
+            ],
+            "links": [
+              {
+                "ref": "scn.community.repeated-flags@1",
+                "purpose": "多人举报场景"
+              },
+              {
+                "ref": "case.community.discourse-review@1",
+                "purpose": "查阅 Discourse 公开资料"
+              }
+            ]
+          },
+          {
+            "key": "decision",
+            "title": "决定与执行结果分别管理",
+            "audience": "product",
+            "paragraphs": [
+              "用版本、规则和证据作决定；处置发出后回查实际生效。无回执时显示待核对。"
+            ],
+            "links": [
+              {
+                "ref": "ux.community.review-queue@1",
+                "purpose": "审核台参考"
+              },
+              {
+                "ref": "rule.community.decision-and-effect@1",
+                "purpose": "可见性规则"
+              }
+            ]
+          },
+          {
+            "key": "appeal",
+            "title": "复核撤销时核对是否还有其他限制",
+            "audience": "engineering",
+            "paragraphs": [
+              "先更新被推翻的决定并计算剩余限制。对重复回调与缺失回执使用原决定号回查与修复。"
+            ],
+            "links": [
+              {
+                "ref": "scn.community.appeal-reversal@1",
+                "purpose": "复核案例"
+              },
+              {
+                "ref": "check.community.flag-appeal@1",
+                "purpose": "验收用例"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "module.ecommerce.payment": [
+      {
+        "key": "confirm-money",
+        "title": "收款核对岗从付款回跳走到收款确认",
+        "chapters": [
+          {
+            "key": "receipt",
+            "title": "先查权威收款",
+            "audience": "business",
+            "paragraphs": [
+              "客户回跳只能用于解释过程。用订单号和原交易检查渠道状态，仍处理中时避免重复付款。"
+            ],
+            "links": [
+              {
+                "ref": "cap.payment.authoritative-confirmation@1",
+                "purpose": "收款确认职责"
+              },
+              {
+                "ref": "scn.payment.authoritative-confirmation@1",
+                "purpose": "付款页回跳构拟"
+              }
+            ]
+          },
+          {
+            "key": "design",
+            "title": "有证据的状态分别呈现",
+            "audience": "product",
+            "paragraphs": [
+              "在待确认视图展示应收、币种、查询来源、最后更新和下一步。金额不等时保持业务待核。"
+            ],
+            "links": [
+              {
+                "ref": "ux.payment.original-receipt-desk@1",
+                "purpose": "核对工作台"
+              },
+              {
+                "ref": "rule.payment.evidence-before-fulfillment@1",
+                "purpose": "收款门槛"
+              }
+            ]
+          },
+          {
+            "key": "replay",
+            "title": "并发取消与回调回放",
+            "audience": "engineering",
+            "paragraphs": [
+              "先造渠道未知，再并发关闭与支付成功。收款和订单的两个状态必须解释最终去向。"
+            ],
+            "links": [
+              {
+                "ref": "cap.order.cancel-awaiting-payment@1",
+                "purpose": "取消能力"
+              },
+              {
+                "ref": "fn.payment.query-attempt@1",
+                "purpose": "原交易回查"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "module.ecommerce.after-sale": [
+      {
+        "key": "refund-receipts",
+        "title": "售后资金岗处理分笔退款与并行争议",
+        "chapters": [
+          {
+            "key": "decision",
+            "title": "核对可退使用量",
+            "audience": "business",
+            "paragraphs": [
+              "先查原收款和已确认退款，再计算待确认占用。交易争议转入有权团队，避免双赔。"
+            ],
+            "links": [
+              {
+                "ref": "cap.aftersale.refund-linkage@1",
+                "purpose": "退款职责"
+              },
+              {
+                "ref": "cap.aftersale.escalation@1",
+                "purpose": "争议升级"
+              }
+            ]
+          },
+          {
+            "key": "workspace",
+            "title": "展示分渠道回执",
+            "audience": "product",
+            "paragraphs": [
+              "分笔表显示申请、渠道处理、回执编号和可执行动作。未知状态只有回查权限，不开放再提交。"
+            ],
+            "links": [
+              {
+                "ref": "ux.aftersale.split-refund-desk@1",
+                "purpose": "分渠道工作台"
+              },
+              {
+                "ref": "case.aftersale.credit-card-wallet-refund@1",
+                "purpose": "金额示例"
+              }
+            ]
+          },
+          {
+            "key": "verify",
+            "title": "迟到成功不得再退款",
+            "audience": "engineering",
+            "paragraphs": [
+              "已退、待确认和可提余额都按同一渠道键动账。重复调用和回执乱序时核对各分笔上限。"
+            ],
+            "links": [
+              {
+                "ref": "rule.payment.refundable@1",
+                "purpose": "额度规则"
+              },
+              {
+                "ref": "fn.aftersale.backcheck-original-refund@1",
+                "purpose": "原退款回查"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "module.discovery.creative": [
+      {
+        "key": "creative-review",
+        "title": "审核员处理素材修订和乱序回执",
+        "chapters": [
+          {
+            "key": "version",
+            "title": "冻结送审范围",
+            "audience": "business",
+            "paragraphs": [
+              "修改目的地后先找到当前版本，按渠道检查旧版能否继续。"
+            ],
+            "links": [
+              {
+                "ref": "cap.ads.creative-revision-review@1",
+                "purpose": "能力范围"
+              },
+              {
+                "ref": "scn.ads.creative-revision-review@1",
+                "purpose": "构拟样例"
+              }
+            ]
+          },
+          {
+            "key": "form",
+            "title": "计划和审核决定独立显示",
+            "audience": "product",
+            "paragraphs": [
+              "用审核台区分原版本、审核决定和投放资格。"
+            ],
+            "links": [
+              {
+                "ref": "ux.ads.creative-review-desk@1",
+                "purpose": "审核台"
+              },
+              {
+                "ref": "rule.ads.creative-result-identity@1",
+                "purpose": "规则"
+              }
+            ]
+          },
+          {
+            "key": "replay",
+            "title": "复现旧回执晚到",
+            "audience": "engineering",
+            "paragraphs": [
+              "回放旧版通过和新版拒绝，检验当前送审结果及授权边界。"
+            ],
+            "links": [
+              {
+                "ref": "fn.ads.creative-review-queue@1",
+                "purpose": "回查动作"
+              },
+              {
+                "ref": "fn.ads.delivery-diagnostics@1",
+                "purpose": "投放资格"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "module.discovery.budget-bid": [
+      {
+        "key": "usage-reconciliation",
+        "title": "广告运营核对超额、计费和待入账",
+        "chapters": [
+          {
+            "key": "source",
+            "title": "先对齐出账口径",
+            "audience": "business",
+            "paragraphs": [
+              "核对账户、账期与预算参数，再对账确认差额。"
+            ],
+            "links": [
+              {
+                "ref": "cap.ads.budget-vs-billed-cost@1",
+                "purpose": "预算语义"
+              },
+              {
+                "ref": "case.ads.google-average-budget-vs-billing@1",
+                "purpose": "公开产品实例"
+              }
+            ]
+          },
+          {
+            "key": "explain",
+            "title": "用分列保留三个金额",
+            "audience": "product",
+            "paragraphs": [
+              "保持预算、服务消耗和确认费用的展示边界。"
+            ],
+            "links": [
+              {
+                "ref": "ux.ads.billing-difference-desk@1",
+                "purpose": "差异台"
+              },
+              {
+                "ref": "rule.ads.eligible-billable-spend-window@1",
+                "purpose": "确认规则"
+              }
+            ]
+          },
+          {
+            "key": "late",
+            "title": "重算时保留来源变化",
+            "audience": "engineering",
+            "paragraphs": [
+              "重试仍查询原报告窗口，拒绝把晚到事件加到两个周期。"
+            ],
+            "links": [
+              {
+                "ref": "fn.ads.inspect-unsettled-usage@1",
+                "purpose": "回查动作"
+              },
+              {
+                "ref": "scn.ads.budget-vs-billed-cost@1",
+                "purpose": "差额场景"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "module.wms.receiving": [
+      {
+        "key": "inbound-walkthrough",
+        "title": "仓库班组入库与上架操作手册",
+        "chapters": [
+          {
+            "key": "arrival",
+            "title": "收货员登记差异",
+            "audience": "business",
+            "paragraphs": [
+              "先看采购和交货凭证，再登记实收，说明欠交或超量的责任及原记录。"
+            ],
+            "links": [
+              {
+                "ref": "scn.wms.receiving@1",
+                "purpose": "构拟案例"
+              },
+              {
+                "ref": "fn.wms.capture-receipt@1",
+                "purpose": "收货操作"
+              }
+            ]
+          },
+          {
+            "key": "inspection",
+            "title": "产品设计查验不同状态",
+            "audience": "product",
+            "paragraphs": [
+              "收货和质检共享行身份，在页上展示位置、可执行动作以及当前原因。"
+            ],
+            "links": [
+              {
+                "ref": "ux.wms.receipt-and-quality-desk@1",
+                "purpose": "工作台"
+              },
+              {
+                "ref": "rule.wms.receipt-vs-available@1",
+                "purpose": "规则"
+              }
+            ]
+          },
+          {
+            "key": "movement",
+            "title": "研发核定事件权威",
+            "audience": "engineering",
+            "paragraphs": [
+              "用实物移出和移入的回执，验收同一命令重放与满位转派。"
+            ],
+            "links": [
+              {
+                "ref": "flow.wms.inbound-handoffs@1",
+                "purpose": "状态交接"
+              },
+              {
+                "ref": "check.wms.partial-and-quarantined@1",
+                "purpose": "测试"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "module.erp.procure-pay": [
+      {
+        "key": "procure-pay-manual",
+        "title": "应付岗位怎样完成三单匹配",
+        "chapters": [
+          {
+            "key": "prepare",
+            "title": "找准采购行与收货凭证",
+            "audience": "business",
+            "paragraphs": [
+              "确认批准采购版本和本次实际收货。实物仍在隔离时，按企业规则确认是否具备有效收货凭证。"
+            ],
+            "links": [
+              {
+                "ref": "cap.erp.accept-posted-receipt@1",
+                "purpose": "过账口径"
+              },
+              {
+                "ref": "flow.wms.inbound-handoffs@1",
+                "purpose": "仓储回执路径"
+              }
+            ]
+          },
+          {
+            "key": "match",
+            "title": "在应付工作台查看可解释差异",
+            "audience": "product",
+            "paragraphs": [
+              "工作台优先分开显示数量、净价及异常冲回。计划付款仍要按授权条件判断。"
+            ],
+            "links": [
+              {
+                "ref": "ux.erp.invoice-match-review@1",
+                "purpose": "字段与交互"
+              },
+              {
+                "ref": "rule.erp.invoice-receipt-remaining@1",
+                "purpose": "双门槛"
+              }
+            ]
+          },
+          {
+            "key": "resolve",
+            "title": "验收重复发票及冲回",
+            "audience": "engineering",
+            "paragraphs": [
+              "两张发票占同一余量时只允许有效分配；回放冲回后重新查引用，保持历史。"
+            ],
+            "links": [
+              {
+                "ref": "check.erp.concurrent-matching-limit@1",
+                "purpose": "构拟验收"
+              },
+              {
+                "ref": "flow.erp.procure-pay-handoffs@1",
+                "purpose": "跨系统流程"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "key": "enterprise-ap-review",
+        "title": "采购应付差异处理与来源对照",
+        "chapters": [
+          {
+            "key": "compare",
+            "title": "确定什么凭证可以做应付",
+            "audience": "product",
+            "paragraphs": [
+              "区分按订单、有效收货、服务验收和获批预付的入口。必要时先观察各产品版本及政策，再定义公司策略。"
+            ],
+            "links": [
+              {
+                "ref": "case.erp.cross-product-invoice-controls@1",
+                "purpose": "比较四产品"
+              },
+              {
+                "ref": "case.erp.erpnext-previous-document-checks@1",
+                "purpose": "核对固定版本"
+              }
+            ]
+          },
+          {
+            "key": "operations",
+            "title": "挂起后如何重新提交",
+            "audience": "business",
+            "paragraphs": [
+              "选择差异原因，确认责任岗，待最新收货或订单更正后刷新，复核轨迹与未结量都保留。"
+            ],
+            "links": [
+              {
+                "ref": "ux.erp.ap-hold-workbench@1",
+                "purpose": "操作原型"
+              },
+              {
+                "ref": "rule.erp.prepayment-and-receipt-branch@1",
+                "purpose": "匹配分支"
+              }
+            ]
+          },
+          {
+            "key": "test",
+            "title": "并发与逆向修订验收",
+            "audience": "engineering",
+            "paragraphs": [
+              "用退货和采购行版本变化演练。两个复核不会创建两条活跃决定，金额和数量按行验证。"
+            ],
+            "links": [
+              {
+                "ref": "check.erp.receipt-hold-release-on-revision@1",
+                "purpose": "并发与冲回断言"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "module.scm.transfer": [
+      {
+        "key": "transfer-manual",
+        "title": "调拨协调员如何核对发运与在途差异",
+        "chapters": [
+          {
+            "key": "track",
+            "title": "按一条调拨行追到目的仓",
+            "audience": "business",
+            "paragraphs": [
+              "先找调拨方向和发运批，分别核对在途尾量与未发余量。"
+            ],
+            "links": [
+              {
+                "ref": "flow.scm.transfer-handoffs@1",
+                "purpose": "查看适用步骤及边界"
+              }
+            ]
+          },
+          {
+            "key": "desk",
+            "title": "定位待处理责任与原凭证",
+            "audience": "product",
+            "paragraphs": [
+              "把运输证据、发运凭证和目的仓收货链接并排，让协调员核对短量。"
+            ],
+            "links": [
+              {
+                "ref": "ux.scm.transfer-desk@1",
+                "purpose": "查看适用步骤及边界"
+              }
+            ]
+          },
+          {
+            "key": "test",
+            "title": "校验重复扫描与尾量",
+            "audience": "engineering",
+            "paragraphs": [
+              "从两台设备尝试提交同一笔尾量，然后验证调拨、库存和回执视图的一致性。"
+            ],
+            "links": [
+              {
+                "ref": "check.scm.partial-receipt-race@1",
+                "purpose": "查看适用步骤及边界"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "module.srm.qualification": [
+      {
+        "key": "qualification-manual",
+        "title": "采购怎样使用供应商类目资格",
+        "chapters": [
+          {
+            "key": "risk",
+            "title": "先问采购主体和类目",
+            "audience": "business",
+            "paragraphs": [
+              "收到候选申请先搜企业标识，确定给谁供应什么。"
+            ],
+            "links": [
+              {
+                "ref": "flow.srm.qualification-handoffs@1",
+                "purpose": "查看适用步骤及边界"
+              }
+            ]
+          },
+          {
+            "key": "review",
+            "title": "用资格台处理补件",
+            "audience": "product",
+            "paragraphs": [
+              "复审界面要并排显示原证件、当前证据、所影响类目与明确责任。"
+            ],
+            "links": [
+              {
+                "ref": "ux.srm.qualification-desk@1",
+                "purpose": "查看适用步骤及边界"
+              }
+            ]
+          },
+          {
+            "key": "checks",
+            "title": "检查多类目和恢复窗口",
+            "audience": "engineering",
+            "paragraphs": [
+              "验证部分资格到期不会误停全部采购，恢复后能解释历史时点。"
+            ],
+            "links": [
+              {
+                "ref": "check.srm.revoke-and-requalify@1",
+                "purpose": "查看适用步骤及边界"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "module.oa.expense-approval": [
+      {
+        "key": "expense-approval-manual",
+        "title": "费用经办与审批人怎样核对版本和授权",
+        "chapters": [
+          {
+            "key": "prepare",
+            "title": "核实费用修订和所属范围",
+            "audience": "business",
+            "paragraphs": [
+              "金额、费用中心及币种需要在申请前明确，提交后为会签固定上下文。"
+            ],
+            "links": [
+              {
+                "ref": "flow.oa.expense-approval-handoffs@1",
+                "purpose": "查看适用步骤及边界"
+              }
+            ]
+          },
+          {
+            "key": "delegate",
+            "title": "定位代理限制与回执",
+            "audience": "product",
+            "paragraphs": [
+              "同一页提示原分配人、实际操作人、期限与额度，保留前一版本阅读。"
+            ],
+            "links": [
+              {
+                "ref": "ux.oa.expense-approval-desk@1",
+                "purpose": "查看适用步骤及边界"
+              }
+            ]
+          },
+          {
+            "key": "race",
+            "title": "并发撤回和批准走查",
+            "audience": "engineering",
+            "paragraphs": [
+              "两人在同一旧状态操作，逐个校验回执、任务关闭和下游行为。"
+            ],
+            "links": [
+              {
+                "ref": "check.oa.withdraw-versus-act@1",
+                "purpose": "查看适用步骤及边界"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "module.erp.operating-map": [
+      {
+        "key": "erp-landscape",
+        "title": "ERP 企业经营全景手册",
+        "chapters": [
+          {
+            "key": "scope",
+            "title": "先识别企业如何经营",
+            "audience": "business",
+            "paragraphs": [
+              "按贸易、自产或混合模式判断销售与生产的必要性，再定义货权、业务主体、开票主体、ERP 和记账边界。"
+            ],
+            "links": [
+              {
+                "ref": "cap.erp.operating-map@1",
+                "purpose": "核对模块范围与责任"
+              }
+            ]
+          },
+          {
+            "key": "chain",
+            "title": "采购如何连到库存与财务",
+            "audience": "product",
+            "paragraphs": [
+              "采购量代表承诺。仓库把实物到货和拒收传给 ERP，后续应付是否引用有效收货取决于产品与公司策略。"
+            ],
+            "links": [
+              {
+                "ref": "cap.erp.procure-pay@1",
+                "purpose": "采购既有实现"
+              },
+              {
+                "ref": "cap.erp.inventory@1",
+                "purpose": "库存与盘点边界"
+              }
+            ]
+          },
+          {
+            "key": "sales",
+            "title": "销售、生产和经营分析",
+            "audience": "engineering",
+            "paragraphs": [
+              "销售行保留交付条件。自产时以工单快照和库存凭证证明完工。关账前核对经营报表重算的期间与粒度。"
+            ],
+            "links": [
+              {
+                "ref": "cap.erp.sales@1",
+                "purpose": "销售确认与交付"
+              },
+              {
+                "ref": "cap.erp.manufacturing@1",
+                "purpose": "生产工单"
+              },
+              {
+                "ref": "cap.erp.operating-analysis@1",
+                "purpose": "经营指标口径"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "module.finance.supplier-payment-bank-reconciliation": [
+      {
+        "key": "finance-supplier-bank",
+        "title": "企业付款与银行对账操作手册",
+        "chapters": [
+          {
+            "key": "prepare",
+            "title": "从已确认应付选择拟付范围",
+            "audience": "business",
+            "paragraphs": [
+              "按主体、币别、到期日和批准账户筛选。提交前重查每张单据余额，有超额或在途重复先挂起，付款按原指令查询。"
+            ],
+            "links": [
+              {
+                "ref": "ux.finance.ap-payment-preparation@1",
+                "purpose": "应付付款台"
+              },
+              {
+                "ref": "rule.finance.payment-allocation-limit@1",
+                "purpose": "额度规则"
+              }
+            ]
+          },
+          {
+            "key": "review",
+            "title": "从银行原始数据核对两侧余额",
+            "audience": "product",
+            "paragraphs": [
+              "为银行文件模板新增列映射之前，识别账户、日期、银行参考号和方向；同额多笔走人工证据，支付和勾对状态分开展示。"
+            ],
+            "links": [
+              {
+                "ref": "ux.finance.bank-clearance-desk@1",
+                "purpose": "勾对原型"
+              },
+              {
+                "ref": "case.finance.payment-bank-product-variants@1",
+                "purpose": "产品差异"
+              }
+            ]
+          },
+          {
+            "key": "recovery",
+            "title": "出错后的状态与逆向回执",
+            "audience": "engineering",
+            "paragraphs": [
+              "应付和引擎各保留分配版本。超时不能直接换请求号，误勾对撤销不触发付款，需锁定行分配后核对跨期回执。"
+            ],
+            "links": [
+              {
+                "ref": "model.finance.payment-clearance@1",
+                "purpose": "对象及不变量"
+              },
+              {
+                "ref": "check.finance.bank-uncertainty-and-reversal@1",
+                "purpose": "失败恢复验收"
+              },
+              {
+                "ref": "flow.finance.procure-payment-bank-handoffs@1",
+                "purpose": "跨系统泳道"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "module.wms.outbound": [
+      {
+        "key": "wms-outbound",
+        "title": "波次出库与装车交接操作手册",
+        "chapters": [
+          {
+            "key": "pick",
+            "title": "先核需求与实拣",
+            "audience": "business",
+            "paragraphs": [
+              "计划员按仓库、区域和截单时间释放任务。拣货员以原订单追到批次和箱码。缺货从短拣复核台决定补拣、改位或保留。"
+            ],
+            "links": [
+              {
+                "ref": "ux.wms.wave-pick-review@1",
+                "purpose": "拣配台"
+              },
+              {
+                "ref": "rule.wms.outbound-short-pick@1",
+                "purpose": "补拣规则"
+              }
+            ]
+          },
+          {
+            "key": "dock",
+            "title": "证据齐备才能交运",
+            "audience": "product",
+            "paragraphs": [
+              "仓库判断实装，承运方确认接收。受理延迟时同一交接号重查；设计上同时保留两种凭证。"
+            ],
+            "links": [
+              {
+                "ref": "ux.wms.loading-handoff-desk@1",
+                "purpose": "装车签认台"
+              },
+              {
+                "ref": "flow.wms.outbound-and-return@1",
+                "purpose": "跨岗交接"
+              }
+            ]
+          },
+          {
+            "key": "reverse",
+            "title": "从原装车行验收退回",
+            "audience": "engineering",
+            "paragraphs": [
+              "从原装车行核对已授权和已退数量，重复的签认与退货回执依据业务键返回上次结果。"
+            ],
+            "links": [
+              {
+                "ref": "model.wms.outbound-handoff@1",
+                "purpose": "对象"
+              },
+              {
+                "ref": "check.wms.duplicate-handoff-and-return@1",
+                "purpose": "重复与逆向验收"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "module.tms.shipment-and-freight": [
+      {
+        "key": "tms-end-to-end",
+        "title": "运输调度、分批签收与费用复核手册",
+        "chapters": [
+          {
+            "key": "dispatch",
+            "title": "编排车次及上报在途",
+            "audience": "business",
+            "paragraphs": [
+              "调度按仓库交接数量派车，送货途中遇到延误先核对轨迹来源及接收时间。错误或晚到事件可查原请求。"
+            ],
+            "links": [
+              {
+                "ref": "ux.tms.dispatch-and-trace@1",
+                "purpose": "调度工作台"
+              },
+              {
+                "ref": "case.tms.transport-product-evidence@1",
+                "purpose": "来源差异"
+              }
+            ]
+          },
+          {
+            "key": "receipt",
+            "title": "分批签收并指派拒收",
+            "audience": "product",
+            "paragraphs": [
+              "司机和收货员用回单号、运单行、签收和拒收量核对每次点收。仓库点到实际逆向实物时再进入隔离。"
+            ],
+            "links": [
+              {
+                "ref": "ux.tms.receiver-proof-mobile@1",
+                "purpose": "移动端回单"
+              },
+              {
+                "ref": "rule.tms.line-receipt-amount@1",
+                "purpose": "签收数量校验"
+              },
+              {
+                "ref": "rule.tms.reverse-warehouse-evidence@1",
+                "purpose": "逆向"
+              }
+            ]
+          },
+          {
+            "key": "freight",
+            "title": "复算运费并移交应付",
+            "audience": "engineering",
+            "paragraphs": [
+              "按费率版本和原执行证据复算，只把确认费目转应付。定期分析未达、账单差异及早晚到达，保留统计时点。"
+            ],
+            "links": [
+              {
+                "ref": "ux.tms.carrier-freight-audit@1",
+                "purpose": "承运核对台"
+              },
+              {
+                "ref": "check.tms.partial-proof-and-freight-replay@1",
+                "purpose": "跨岗验收"
+              },
+              {
+                "ref": "flow.tms.warehouse-to-freight@1",
+                "purpose": "泳道图"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "module.erp.sales": [
+      {
+        "key": "o2c-sales",
+        "title": "企业报价、授信和交付手册",
+        "chapters": [
+          {
+            "key": "commercial",
+            "title": "核对客户与合同",
+            "audience": "business",
+            "paragraphs": [
+              "从已确认商机取客户和联系人，比较阶梯价及折扣审批。签约和变更按生效版本取得下单范围。"
+            ],
+            "links": [
+              {
+                "ref": "ux.crm.enterprise-quote-contract@1",
+                "purpose": "报价与合同"
+              }
+            ]
+          },
+          {
+            "key": "check",
+            "title": "查信用申请与冻结",
+            "audience": "product",
+            "paragraphs": [
+              "额度、到期状态和授权例外明确保存。只有审批及最新余额都满足才释放。"
+            ],
+            "links": [
+              {
+                "ref": "ux.erp.sales-credit-and-delivery@1",
+                "purpose": "信用/交付台"
+              },
+              {
+                "ref": "rule.erp.credit-hold-revalidation@1",
+                "purpose": "暴露规则"
+              }
+            ]
+          },
+          {
+            "key": "close",
+            "title": "交接签收与应收证据",
+            "audience": "engineering",
+            "paragraphs": [
+              "跨系统用行级回执去重，退货或取消用原出库。签收量、开票及应收状态分别查询。"
+            ],
+            "links": [
+              {
+                "ref": "flow.erp.o2c-sales-handoffs@1",
+                "purpose": "责任流转"
+              },
+              {
+                "ref": "check.erp.sales-credit-and-partial-delivery@1",
+                "purpose": "验收"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "module.finance.customer-receivables": [
+      {
+        "key": "customer-o2c",
+        "title": "客户应收、核销与对账操作手册",
+        "chapters": [
+          {
+            "key": "ar",
+            "title": "识别应收来源和截止期",
+            "audience": "business",
+            "paragraphs": [
+              "查看有效合同、签收、计价和分批依据。收入确认、发票及状态转移保留各自证据。"
+            ],
+            "links": [
+              {
+                "ref": "flow.finance.order-to-cash@1",
+                "purpose": "整条泳道"
+              },
+              {
+                "ref": "fn.finance.prepare-accepted-delivery-ar@1",
+                "purpose": "应收操作"
+              }
+            ]
+          },
+          {
+            "key": "receipt",
+            "title": "从到账到分配",
+            "audience": "product",
+            "paragraphs": [
+              "先证实银行实际到账，再将预收或后续款分配。已有同额或重复原流水进入复核。"
+            ],
+            "links": [
+              {
+                "ref": "ux.finance.customer-receipt-allocation-desk@1",
+                "purpose": "核销原型"
+              },
+              {
+                "ref": "rule.finance.customer-fund-allocation-limits@1",
+                "purpose": "余额上限"
+              }
+            ]
+          },
+          {
+            "key": "closing",
+            "title": "解释折让和期末",
+            "audience": "engineering",
+            "paragraphs": [
+              "拒收、库存、折让、退款采用各权威结果。按截止时点对账、保留不一致以及逾期跟进。"
+            ],
+            "links": [
+              {
+                "ref": "ux.finance.customer-statement-difference-desk@1",
+                "purpose": "对账原型"
+              },
+              {
+                "ref": "check.finance.o2c-receipt-and-late-statement@1",
+                "purpose": "研发验收"
+              },
+              {
+                "ref": "metric.finance.o2c-cash-and-aging@1",
+                "purpose": "经营公式"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "module.b-end.approval-routing": [
+      {
+        "key": "approval-guard",
+        "title": "审批任务、转派与撤回操作手册",
+        "chapters": [
+          {
+            "key": "submit",
+            "title": "保留审批材料和版本",
+            "audience": "business",
+            "paragraphs": [
+              "申请人核对业务范围。提交后按原审批号查询，变更后重新走授权。"
+            ],
+            "links": [
+              {
+                "ref": "cap.approval.routing@1",
+                "purpose": "流程入口"
+              },
+              {
+                "ref": "ux.approval.routing-and-conflict-desk@1",
+                "purpose": "任务台"
+              }
+            ]
+          },
+          {
+            "key": "race",
+            "title": "处理冲突及未知执行",
+            "audience": "engineering",
+            "paragraphs": [
+              "按处理人、版本和业务主键完成。已批准后的业务结果由领域系统确认。"
+            ],
+            "links": [
+              {
+                "ref": "rule.approval.version-and-owner@1",
+                "purpose": "并发约束"
+              },
+              {
+                "ref": "check.approval.concurrent-decision-and-overdue@1",
+                "purpose": "测试"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "module.erp.production-planning": [
+      {
+        "key": "p2m-duty",
+        "title": "主生产计划与齐套操作手册",
+        "chapters": [
+          {
+            "key": "step1",
+            "title": "识别当前单与职责",
+            "audience": "business",
+            "paragraphs": [
+              "冻结需求与 BOM 版本，先算物料净缺口，再用人员、设备和日历验证能否交期。"
+            ],
+            "links": [
+              {
+                "ref": "cap.p2m.plan@1",
+                "purpose": "能力"
+              },
+              {
+                "ref": "ux.p2m.mrp-desk@1",
+                "purpose": "操作台"
+              }
+            ]
+          },
+          {
+            "key": "step2",
+            "title": "处理正常单据与差异",
+            "audience": "product",
+            "paragraphs": [
+              "预览物料净需求前核对核对订单60已计入预测100，完成后生成80和缺料30。确认可用排程前核对短缺和资源方案均已审批，完成后写入首日60、次日20。"
+            ],
+            "links": [
+              {
+                "ref": "fn.p2m.bom-route.execute@1",
+                "purpose": "BOM与工艺"
+              },
+              {
+                "ref": "fn.p2m.mps-mrp.execute@1",
+                "purpose": "预测与MRP"
+              },
+              {
+                "ref": "fn.p2m.capacity.execute@1",
+                "purpose": "产能改排"
+              }
+            ]
+          },
+          {
+            "key": "step3",
+            "title": "用原回执复查",
+            "audience": "engineering",
+            "paragraphs": [
+              "供给未确认时列出原未到承诺，恢复方式为保留内外供应方案再重算。"
+            ],
+            "links": [
+              {
+                "ref": "check.p2m.closed-lot@1",
+                "purpose": "构拟验收"
+              },
+              {
+                "ref": "case.p2m.product-comparison@1",
+                "purpose": "资料对照"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "module.manufacturing.shop-floor": [
+      {
+        "key": "p2m-duty",
+        "title": "生产计划到完工操作手册",
+        "chapters": [
+          {
+            "key": "step1",
+            "title": "识别当前单与职责",
+            "audience": "business",
+            "paragraphs": [
+              "同一工单协调物料、在制、报工与完工，以有权验收和仓库过账形成最终实物凭证。"
+            ],
+            "links": [
+              {
+                "ref": "cap.p2m.floor@1",
+                "purpose": "能力"
+              },
+              {
+                "ref": "ux.p2m.floor-desk@1",
+                "purpose": "操作台"
+              }
+            ]
+          },
+          {
+            "key": "step2",
+            "title": "处理正常单据与差异",
+            "audience": "product",
+            "paragraphs": [
+              "核实领退料回执前核对领退料有原行和仓库批准，完成后形成160枚净耗。核对并提交工序实绩前核对已核前序、停机和原编号，完成后返回工时和在制状态。"
+            ],
+            "links": [
+              {
+                "ref": "fn.p2m.kitting.execute@1",
+                "purpose": "物料"
+              },
+              {
+                "ref": "fn.p2m.reporting.execute@1",
+                "purpose": "工序"
+              },
+              {
+                "ref": "fn.p2m.close-cost.execute@1",
+                "purpose": "完工与成本"
+              },
+              {
+                "ref": "flow.p2m.plan-to-manufacture@1",
+                "purpose": "跨系统流程"
+              }
+            ]
+          },
+          {
+            "key": "step3",
+            "title": "用原回执复查",
+            "audience": "engineering",
+            "paragraphs": [
+              "报工回执超时时提示同编号先查询，恢复方式为按原编号补传，禁止重复计数。"
+            ],
+            "links": [
+              {
+                "ref": "check.p2m.closed-lot@1",
+                "purpose": "构拟验收"
+              },
+              {
+                "ref": "case.p2m.product-comparison@1",
+                "purpose": "资料对照"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "module.manufacturing.quality-disposition": [
+      {
+        "key": "p2m-duty",
+        "title": "制造检验与批次处置手册",
+        "chapters": [
+          {
+            "key": "step1",
+            "title": "识别当前单与职责",
+            "audience": "business",
+            "paragraphs": [
+              "用检验标准版本和样本记录决定检验批状态，依据批准处置放行、返工、返修或报废。"
+            ],
+            "links": [
+              {
+                "ref": "cap.p2m.quality@1",
+                "purpose": "能力"
+              },
+              {
+                "ref": "ux.p2m.quality-desk@1",
+                "purpose": "操作台"
+              }
+            ]
+          },
+          {
+            "key": "step2",
+            "title": "处理正常单据与差异",
+            "audience": "product",
+            "paragraphs": [
+              "提交检验与隔离结论前核对测具和样本版本已核，完成后依据检验状态冻结6件。复核返工和报废结果前核对4件有返工回执及复检，完成后出具77放行、3报废。"
+            ],
+            "links": [
+              {
+                "ref": "fn.p2m.inspection.execute@1",
+                "purpose": "质检"
+              },
+              {
+                "ref": "fn.p2m.defect.execute@1",
+                "purpose": "处置"
+              }
+            ]
+          },
+          {
+            "key": "step3",
+            "title": "用原回执复查",
+            "audience": "engineering",
+            "paragraphs": [
+              "误把待检作可用时展示仓储拦截原因，恢复方式为以有效放行重算，不覆盖原检验。"
+            ],
+            "links": [
+              {
+                "ref": "check.p2m.closed-lot@1",
+                "purpose": "构拟验收"
+              },
+              {
+                "ref": "case.p2m.product-comparison@1",
+                "purpose": "资料对照"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "module.saas.tenant-service": [
+      {
+        "key": "saas-role-handbook",
+        "title": "企业租户与授权操作手册",
+        "chapters": [
+          {
+            "key": "pick",
+            "title": "识别对象和岗位",
+            "audience": "business",
+            "paragraphs": [
+              "企业注册、身份确认后建立独立租户，试用、开通、暂停、迁移、恢复和注销各有可查状态。"
+            ],
+            "links": [
+              {
+                "ref": "cap.saas.tenant@1",
+                "purpose": "能力"
+              },
+              {
+                "ref": "ux.saas.tenant-console@1",
+                "purpose": "操作台"
+              }
+            ]
+          },
+          {
+            "key": "design",
+            "title": "用有效凭证推进业务",
+            "audience": "product",
+            "paragraphs": [
+              "核对开通并查询原任务前核对资源与管理员身份已核，完成后写入可用或保持资源待补。分配企业角色和席位前核对属于当前企业且有未分配容量，完成后记录角色和席位两种回执。复核配额和运维访问前核对当前账号的租户范围经过授权，完成后显示原请求与访问期限。"
+            ],
+            "links": [
+              {
+                "ref": "fn.saas.tenant-lifecycle.operate@1",
+                "purpose": "租户开通"
+              },
+              {
+                "ref": "fn.saas.enterprise-identity.operate@1",
+                "purpose": "企业授权"
+              },
+              {
+                "ref": "fn.saas.service-governance.operate@1",
+                "purpose": "隔离"
+              },
+              {
+                "ref": "flow.saas.trial-to-retention@1",
+                "purpose": "跨系统流程"
+              }
+            ]
+          },
+          {
+            "key": "confirm",
+            "title": "按权限和原事件复查",
+            "audience": "engineering",
+            "paragraphs": [
+              "重复开通时展示原受理编号，恢复方式为查询原任务后按缺项补开。"
+            ],
+            "links": [
+              {
+                "ref": "check.saas.bill-boundary@1",
+                "purpose": "构拟验收"
+              },
+              {
+                "ref": "case.saas.product-boundaries@1",
+                "purpose": "产品差异"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "module.saas.customer-operations": [
+      {
+        "key": "saas-role-handbook",
+        "title": "客户成功与生态运营手册",
+        "chapters": [
+          {
+            "key": "pick",
+            "title": "识别对象和岗位",
+            "audience": "business",
+            "paragraphs": [
+              "将激活行为、客户价值、续费风险与服务健康形成可复查的运营动作。"
+            ],
+            "links": [
+              {
+                "ref": "cap.saas.operations@1",
+                "purpose": "能力"
+              },
+              {
+                "ref": "ux.saas.customer-success-console@1",
+                "purpose": "操作台"
+              }
+            ]
+          },
+          {
+            "key": "design",
+            "title": "用有效凭证推进业务",
+            "audience": "product",
+            "paragraphs": [
+              "确认激活与续费跟进前核对评分数据在授权范围且账期已核，完成后打开企业采用及续费行动。查看当前应用授权前核对租户管理员提供版本和回执，完成后记录作用域变化及是否继续旧版本。"
+            ],
+            "links": [
+              {
+                "ref": "fn.saas.customer-success.operate@1",
+                "purpose": "客户成功"
+              },
+              {
+                "ref": "fn.saas.app-market.operate@1",
+                "purpose": "市场与授权"
+              }
+            ]
+          },
+          {
+            "key": "confirm",
+            "title": "按权限和原事件复查",
+            "audience": "engineering",
+            "paragraphs": [
+              "客户使用数据缺失时提示归因或权限限制，恢复方式为补有效行为或等待实际确认。"
+            ],
+            "links": [
+              {
+                "ref": "check.saas.bill-boundary@1",
+                "purpose": "构拟验收"
+              },
+              {
+                "ref": "case.saas.product-boundaries@1",
+                "purpose": "产品差异"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "module.commercialization.metering": [
+      {
+        "key": "saas-role-handbook",
+        "title": "订阅计费与财务操作手册",
+        "chapters": [
+          {
+            "key": "pick",
+            "title": "识别对象和岗位",
+            "audience": "business",
+            "paragraphs": [
+              "把固定周期、已承诺席位、实际用量、阶梯、基础套餐与超额组合记录到行。"
+            ],
+            "links": [
+              {
+                "ref": "cap.saas.metered-pricing@1",
+                "purpose": "能力"
+              },
+              {
+                "ref": "ux.saas.invoice-console@1",
+                "purpose": "操作台"
+              }
+            ]
+          },
+          {
+            "key": "design",
+            "title": "用有效凭证推进业务",
+            "audience": "product",
+            "paragraphs": [
+              "预览套餐和账单费目前核对确认席位、有效调用与价格版本，完成后显示分项及合计1339元。复核调整和退款依据前核对确认误计事件和已付款累计，完成后保留原票与2元独立更正。"
+            ],
+            "links": [
+              {
+                "ref": "fn.saas.metered-pricing.operate@1",
+                "purpose": "计费"
+              },
+              {
+                "ref": "fn.saas.invoice-and-refund.operate@1",
+                "purpose": "账单更正"
+              }
+            ]
+          },
+          {
+            "key": "confirm",
+            "title": "按权限和原事件复查",
+            "audience": "engineering",
+            "paragraphs": [
+              "重复或迟到事件时标记差异来源和生效周期，恢复方式为回查原事件并生成独立更正。"
+            ],
+            "links": [
+              {
+                "ref": "check.saas.bill-boundary@1",
+                "purpose": "构拟验收"
+              },
+              {
+                "ref": "case.saas.product-boundaries@1",
+                "purpose": "产品差异"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "module.finance.period-close": [
+      {
+        "key": "operations-handbook",
+        "title": "财务月结与管理报表操作手册",
+        "chapters": [
+          {
+            "key": "intro",
+            "title": "先确定负责角色与版本",
+            "audience": "business",
+            "paragraphs": [
+              "将原始凭证、成本、子账对账及期末锁定串联，报表按版本可回查已批准差异。"
+            ],
+            "links": [
+              {
+                "ref": "cap.r2r.month-close@1",
+                "purpose": "能力地图"
+              },
+              {
+                "ref": "ux.r2r.month-close-desk@1",
+                "purpose": "角色工作台"
+              }
+            ]
+          },
+          {
+            "key": "cases",
+            "title": "用原单据处理差异",
+            "audience": "product",
+            "paragraphs": [
+              "核对业务子账与总账前核对来源凭证和主体版本已核，完成后列明制造差额和批准动作。复核试算后冻结账期前核对所有关键差异有授权凭证，完成后新报表快照可查。"
+            ],
+            "links": [
+              {
+                "ref": "flow.r2r.record-to-report@1",
+                "purpose": "跨角色步骤"
+              }
+            ]
+          },
+          {
+            "key": "replay",
+            "title": "核对审计及历史",
+            "audience": "engineering",
+            "paragraphs": [
+              "关账前有50差异、批准后差异归零；未授权不得改原表、凭证或历史期间。"
+            ],
+            "links": [
+              {
+                "ref": "check.r2r.cost-delta@1",
+                "purpose": "构拟验收"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "module.oa.parallel-approval": [
+      {
+        "key": "operations-handbook",
+        "title": "OA 会签与版本控制操作手册",
+        "chapters": [
+          {
+            "key": "intro",
+            "title": "先确定负责角色与版本",
+            "audience": "business",
+            "paragraphs": [
+              "区分并行路径、参与人任务、意见聚合与业务执行；流程配置按生效版本可追溯。"
+            ],
+            "links": [
+              {
+                "ref": "cap.oa.parallel-policy@1",
+                "purpose": "能力地图"
+              },
+              {
+                "ref": "ux.oa.quorum-desk@1",
+                "purpose": "角色工作台"
+              }
+            ]
+          },
+          {
+            "key": "cases",
+            "title": "用原单据处理差异",
+            "audience": "product",
+            "paragraphs": [
+              "复核会签与业务回执前核对已核权限、名单和意见，完成后保留拒绝及原凭证。"
+            ],
+            "links": [
+              {
+                "ref": "flow.oa.parallel-approval-decision@1",
+                "purpose": "跨角色步骤"
+              }
+            ]
+          },
+          {
+            "key": "replay",
+            "title": "核对审计及历史",
+            "audience": "engineering",
+            "paragraphs": [
+              "原V3仍拒绝，合法意见仅计一次，无越权同意或重复业务回执。"
+            ],
+            "links": [
+              {
+                "ref": "check.oa.quorum-callback@1",
+                "purpose": "构拟验收"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "module.membership.onboarding": [
+      {
+        "key": "account-entry",
+        "title": "注册登录操作手册",
+        "chapters": [
+          {
+            "key": "discover",
+            "title": "确认对象、范围和职责",
+            "audience": "business",
+            "paragraphs": [
+              "支持公域自助注册、已注册用户登录与企业邀请或SSO。验证进入会话，风险、恢复和账户关联各有独立结果。"
+            ],
+            "links": [
+              {
+                "ref": "cap.account.self-register@1",
+                "purpose": "查看业务能力"
+              },
+              {
+                "ref": "ux.account.register-entry@1",
+                "purpose": "查看岗位页面"
+              }
+            ]
+          },
+          {
+            "key": "operate",
+            "title": "按输入和回执处理",
+            "audience": "product",
+            "paragraphs": [
+              "申请注册验证前核对标识格式和频道经过检查，完成后显示有效时限和状态。完成注册并继续前核对有效归属证明及适用的协议版本，完成后生成账号和会话结果。"
+            ],
+            "links": [
+              {
+                "ref": "flow.account.register-to-session@1",
+                "purpose": "查看流程"
+              }
+            ]
+          },
+          {
+            "key": "verify",
+            "title": "处理异常和复核结果",
+            "audience": "engineering",
+            "paragraphs": [
+              "验证过期或送达失败时提供换方式和重新确认入口，恢复方式为按新挑战重新验证。"
+            ],
+            "links": [
+              {
+                "ref": "check.account.full-entry-acceptance@1",
+                "purpose": "查看构拟验收"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "module.membership.account": [
+      {
+        "key": "account-security",
+        "title": "账户管理操作手册",
+        "chapters": [
+          {
+            "key": "discover",
+            "title": "确认对象、范围和职责",
+            "audience": "business",
+            "paragraphs": [
+              "用户可管理密码、联系标识、验证器、设备会话和退出申请。客服仅按授权协助核对。"
+            ],
+            "links": [
+              {
+                "ref": "cap.account.verified-recovery@1",
+                "purpose": "查看业务能力"
+              },
+              {
+                "ref": "ux.account.security-and-devices@1",
+                "purpose": "查看岗位页面"
+              }
+            ]
+          },
+          {
+            "key": "operate",
+            "title": "按输入和回执处理",
+            "audience": "product",
+            "paragraphs": [
+              "核对备用方式并启动恢复前核对当前已被限制或有独立认证证据，完成后保留可追状态和通知。确认并远程退出目标会话前核对已再次验证且目标范围明确，完成后返回服务端撤销回执。确认解绑并保留备用方式前核对至少一种登录方式仍有效，完成后记录解绑与安全通知。"
+            ],
+            "links": [
+              {
+                "ref": "flow.account.security-lifecycle@1",
+                "purpose": "查看流程"
+              }
+            ]
+          },
+          {
+            "key": "verify",
+            "title": "处理异常和复核结果",
+            "audience": "engineering",
+            "paragraphs": [
+              "联系方式已被占用时提示走原账号或人工复核，恢复方式为不会直接转移账号归属。"
+            ],
+            "links": [
+              {
+                "ref": "check.account.recover-and-close-acceptance@1",
+                "purpose": "查看构拟验收"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "module.membership.identity": [
+      {
+        "key": "account-identity-governance",
+        "title": "身份关联操作手册",
+        "chapters": [
+          {
+            "key": "discover",
+            "title": "确认对象、范围和职责",
+            "audience": "business",
+            "paragraphs": [
+              "按外部主体和用户授权关联身份。不同外部账号可分属不同人；合并需确认双方证据、冲突和历史资源。"
+            ],
+            "links": [
+              {
+                "ref": "cap.account.merge-conflict@1",
+                "purpose": "查看业务能力"
+              },
+              {
+                "ref": "ux.account.identity-ops@1",
+                "purpose": "查看岗位页面"
+              }
+            ]
+          },
+          {
+            "key": "operate",
+            "title": "按输入和回执处理",
+            "audience": "product",
+            "paragraphs": [
+              "预览主体冲突与权益前核对已获得两个主体与权限依据，完成后保留预览和人工决定。提交身份异常复核前核对复核岗权限有效，最小凭据可回查，完成后发布核验或维持限制。"
+            ],
+            "links": [
+              {
+                "ref": "flow.account.identity-resolution@1",
+                "purpose": "查看流程"
+              }
+            ]
+          },
+          {
+            "key": "verify",
+            "title": "处理异常和复核结果",
+            "audience": "engineering",
+            "paragraphs": [
+              "证据不足时显示责任和缺失，不展示口令，恢复方式为转有权岗复核。"
+            ],
+            "links": [
+              {
+                "ref": "check.account.merge-review-acceptance@1",
+                "purpose": "查看构拟验收"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "presentations": {
+    "flow.coupon.lifecycle@1": {
+      "kind": "LIFECYCLE",
+      "separator": "ARROW",
+      "steps": [
+        {
+          "label": "领取校验",
+          "lane": "用户与券服务"
+        },
+        {
+          "label": "形成券实例",
+          "lane": "券服务"
+        },
+        {
+          "label": "试算与锁定",
+          "lane": "交易与券服务"
+        },
+        {
+          "label": "确认核销",
+          "lane": "订单与券服务"
+        },
+        {
+          "label": "释放或回补",
+          "lane": "售后与券服务"
+        }
+      ],
+      "branches": []
+    },
+    "flow.commercial.billing-settlement@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "steps": [
+        {
+          "label": "合同与费率生效",
+          "lane": "合同与费率"
+        },
+        {
+          "label": "售卖建立业务承诺",
+          "lane": "销售与订阅"
+        },
+        {
+          "label": "记录商业履约",
+          "lane": "权益履约"
+        },
+        {
+          "label": "收集有效计量",
+          "lane": "计量服务"
+        },
+        {
+          "label": "核对汇总与出账",
+          "lane": "财务出账"
+        },
+        {
+          "label": "确认现金回执",
+          "lane": "支付"
+        },
+        {
+          "label": "结算、分佣与跨期冲减",
+          "lane": "合作方结算"
+        }
+      ],
+      "branches": []
+    },
+    "flow.commerce.digital-rights-reconciliation@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "确认权益版本",
+          "lane": "商品中心"
+        },
+        {
+          "label": "固定订单行承诺",
+          "lane": "订单中心"
+        },
+        {
+          "label": "发放权益并回执",
+          "lane": "权限服务"
+        },
+        {
+          "label": "确认数字交付",
+          "lane": "履约中心"
+        },
+        {
+          "label": "核对退款范围",
+          "lane": "售后中心"
+        },
+        {
+          "label": "撤销原权益",
+          "lane": "权限服务"
+        },
+        {
+          "label": "登记退款和冲减",
+          "lane": "支付与结算"
+        }
+      ],
+      "branches": []
+    },
+    "flow.order.commitment@1": {
+      "kind": "LIFECYCLE",
+      "separator": "ARROW",
+      "primary": false,
+      "steps": [
+        {
+          "label": "确认成交快照",
+          "lane": "交易"
+        },
+        {
+          "label": "核对支付结果",
+          "lane": "支付"
+        },
+        {
+          "label": "派发交付任务",
+          "lane": "履约"
+        },
+        {
+          "label": "跟进部分交付",
+          "lane": "履约与客服"
+        },
+        {
+          "label": "汇总完成与售后",
+          "lane": "订单与售后"
+        }
+      ],
+      "branches": []
+    },
+    "flow.ads.delivery-control@1": {
+      "kind": "LIFECYCLE",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "配置计划并送审",
+          "lane": "广告主及运营"
+        },
+        {
+          "label": "核对审核与实际投放",
+          "lane": "审核与投放"
+        },
+        {
+          "label": "核对流水并结束",
+          "lane": "计量与财务"
+        }
+      ],
+      "branches": []
+    },
+    "flow.delivery.route-handover@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "ARROW",
+      "primary": false,
+      "steps": [
+        {
+          "label": "试算可履约地点",
+          "lane": "订单与履约"
+        },
+        {
+          "label": "确认库存承诺",
+          "lane": "库存"
+        },
+        {
+          "label": "按仓或店分配任务",
+          "lane": "履约"
+        },
+        {
+          "label": "备齐任务商品",
+          "lane": "仓储或门店"
+        },
+        {
+          "label": "交运或提供取货机会",
+          "lane": "仓储与门店"
+        },
+        {
+          "label": "确认签收或取货",
+          "lane": "物流或门店"
+        },
+        {
+          "label": "同步订单与异常处理",
+          "lane": "履约与订单"
+        }
+      ],
+      "branches": []
+    },
+    "flow.growth.user-lifecycle@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "记录渠道来源",
+          "lane": "渠道"
+        },
+        {
+          "label": "注册或关联账号",
+          "lane": "账号"
+        },
+        {
+          "label": "定义激活动作",
+          "lane": "分析"
+        },
+        {
+          "label": "确认会员及权益资格",
+          "lane": "会员"
+        },
+        {
+          "label": "读取分群及许可",
+          "lane": "活动"
+        },
+        {
+          "label": "确认权益发放",
+          "lane": "权益"
+        },
+        {
+          "label": "触达送达",
+          "lane": "触达"
+        },
+        {
+          "label": "核实后续有效行为",
+          "lane": "分析"
+        }
+      ],
+      "branches": []
+    },
+    "flow.crm.inquiry-to-deal@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": true,
+      "steps": [
+        {
+          "label": "受理线索",
+          "lane": "渠道"
+        },
+        {
+          "label": "核对档案",
+          "lane": "客户档案"
+        },
+        {
+          "label": "派发跟进",
+          "lane": "销售运营"
+        },
+        {
+          "label": "评估意向",
+          "lane": "销售代表"
+        },
+        {
+          "label": "商机确认",
+          "lane": "商机"
+        }
+      ],
+      "branches": []
+    },
+    "flow.analytics.events-to-insight@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": true,
+      "steps": [
+        {
+          "label": "定义事件",
+          "lane": "运营"
+        },
+        {
+          "label": "实施采集",
+          "lane": "终端或交易"
+        },
+        {
+          "label": "对照受理",
+          "lane": "采集"
+        },
+        {
+          "label": "冻结口径",
+          "lane": "数据产品"
+        },
+        {
+          "label": "复盘变化",
+          "lane": "分析"
+        }
+      ],
+      "branches": []
+    },
+    "flow.community.flag-review-appeal@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": true,
+      "steps": [
+        {
+          "label": "受理并冻结举报对象",
+          "lane": "社区用户"
+        },
+        {
+          "label": "按规则和职权指派",
+          "lane": "审核台"
+        },
+        {
+          "label": "记录决定并申请处置",
+          "lane": "内容服务"
+        },
+        {
+          "label": "核对结果并通知",
+          "lane": "运营通知"
+        },
+        {
+          "label": "复核与撤销",
+          "lane": "复核人员"
+        }
+      ],
+      "branches": []
+    },
+    "flow.wms.inbound-handoffs@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": true,
+      "steps": [
+        {
+          "label": "下发入库通知",
+          "lane": "采购"
+        },
+        {
+          "label": "登记实收数量",
+          "lane": "收货岗"
+        },
+        {
+          "label": "核定放行范围",
+          "lane": "质检岗"
+        },
+        {
+          "label": "确认库存位置",
+          "lane": "上架岗"
+        }
+      ],
+      "branches": []
+    },
+    "flow.erp.procure-pay-handoffs@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": true,
+      "steps": [
+        {
+          "label": "确认采购条款",
+          "lane": "采购岗"
+        },
+        {
+          "label": "核对并过账收货",
+          "lane": "收货与采购"
+        },
+        {
+          "label": "预览发票差异",
+          "lane": "应付会计"
+        },
+        {
+          "label": "处理差异并回执",
+          "lane": "财务复核岗"
+        }
+      ],
+      "branches": []
+    },
+    "flow.scm.transfer-handoffs@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": true,
+      "steps": [
+        {
+          "label": "释放调拨量",
+          "lane": "库存计划岗"
+        },
+        {
+          "label": "登记目的仓实收",
+          "lane": "目的仓"
+        },
+        {
+          "label": "确认差异责任",
+          "lane": "调拨协调员"
+        }
+      ],
+      "branches": []
+    },
+    "flow.srm.qualification-handoffs@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": true,
+      "steps": [
+        {
+          "label": "邀请授权联系人",
+          "lane": "采购经办"
+        },
+        {
+          "label": "确认类目和材料",
+          "lane": "资质审核"
+        },
+        {
+          "label": "复核变化影响",
+          "lane": "采购与资质岗"
+        }
+      ],
+      "branches": []
+    },
+    "flow.oa.expense-approval-handoffs@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": true,
+      "steps": [
+        {
+          "label": "提交当前费用版本",
+          "lane": "费用申请人"
+        },
+        {
+          "label": "处理审批和代理",
+          "lane": "部门与财务岗"
+        },
+        {
+          "label": "确认撤回或执行结果",
+          "lane": "员工与财务执行"
+        }
+      ],
+      "branches": []
+    },
+    "flow.finance.procure-payment-bank-handoffs@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": true,
+      "steps": [
+        {
+          "label": "采购申请与下单",
+          "lane": "采购 / SRM"
+        },
+        {
+          "label": "确认实物收货",
+          "lane": "WMS / ERP"
+        },
+        {
+          "label": "复核并确认应付",
+          "lane": "应付会计"
+        },
+        {
+          "label": "执行并追踪付款",
+          "lane": "出纳 / 银行"
+        },
+        {
+          "label": "银行流水勾对",
+          "lane": "对账专员"
+        }
+      ],
+      "branches": []
+    },
+    "flow.account.security-lifecycle@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "确认申请人与风险",
+          "lane": "本人／安全岗"
+        },
+        {
+          "label": "处置会话、标识或退出",
+          "lane": "账户／客服"
+        }
+      ],
+      "branches": []
+    },
+    "flow.account.identity-resolution@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "校验外部身份与候选",
+          "lane": "第三方／身份服务"
+        },
+        {
+          "label": "核审批与合并账务边界",
+          "lane": "业务复核岗"
+        }
+      ],
+      "branches": []
+    }
+  },
+  "retained": {
+    "scn.campaign.approval-fingerprint@1": "已说明关键配置变化、重新审批、核对实际生效的完整路径，放入版本审批节点作为证据。",
+    "scn.campaign.segment-changed@1": "已写明按名单版本和有效期给出结论，资格回退策略所需条件明确，原文足以支撑场景判断。",
+    "scn.campaign.final-unit@1": "已有最后一份并发、售罄或待查，以及支付与释放竞态的验收描述，复用到配额节点。",
+    "check.campaign.partial-outcomes@1": "已有可执行的并发、暂停、失回执、重复补发和释放断言，沿用为活动手册研发验收。",
+    "scn.coupon.configure@1": "覆盖配置、目标人群、预算、时间、正反试领及审批。手册补配置解释，保留原场景。",
+    "scn.coupon.restore@1": "原文已区分锁定、核销及过期返还，并有重复通知的明确结果，作为逆向验收条件。",
+    "scn.draw.retry@2": "具备按原机会查询、未知进核对、用户返回记录页的清晰路径，作为超时处理场景复用。",
+    "rule.draw.single-result@2": "条件、原决定与错误重试反例完整，以手册验收补足上下文。",
+    "scn.draw.prize-preflight@1": "包含供应、地区、生效和阻断校验。作为运营预检的具体场景保留。",
+    "check.commercial.late-refund@1": "已有原账、两次退款重放、迟到用量、跨期及现金分轴的断言，第二批复用既有解读。",
+    "access.generic.scope@2": "已逐项核对角色、动作、对象、列权限和领取时复核，拒绝规则明确避免泄露。简洁规则适合与导出、批量操作及审计场景并用。",
+    "cap.backoffice.workflow@1": "符合 D1。涵盖定义版本、节点等待、并行汇合、补偿和领域状态权威，明确动态加签和跨团队时限需真实走查。",
+    "cap.consumer.list@1": "符合 D1。记录了渠道可见性、筛选排序、分页及返回恢复的完整任务，虚拟列表和跨区域排序已标出验证缺口。",
+    "cap.consumer.search@1": "符合 D1。查询、纠错、分面、排序和无结果恢复有连续路径，广告标识、库存和权限边界明确，弱网及混排仍待实机检查。",
+    "cap.consumer.notifications@1": "符合 D1。区分消息送达、已读、原对象授权和业务确认，营销许可与履约通知有明确边界。",
+    "cap.pricing.price-schedule@1": "符合 D1 的价格版本职责。含生效时间、基础价及合同和阶梯边界，历史读取成交快照。具体审批和页面可读取已发布的价目编辑样例。",
+    "cap.pricing.quote-evaluation@1": "保留。试算与成交价明确区分，币种、价税和活动的来源分开，过期需重新确认，详细场景由结算页和报价参考承接。",
+    "cap.integration.api@1": "符合 D1。选接口、版本、授权、分页、测试与变更通知都已有说明，明确合同目录与业务写入结果的边界。地区可见范围仍需核实。",
+    "check.search.exact-term-guard@1": "可直接执行。固定双索引，有精确词、非可见商品与恢复延迟三项独立结果，业务验证不再扩写。",
+    "case.campaign.buy-x-get-y@1": "原案例准确限定为 Shopify，已有购买和选赠边界及候选差异。保留可查公开观察，避免把平台约束扩为通用规则。",
+    "cap.commercialization.cpa@1": "符合 D1。行动定义、去重、审核、收费与争议已连贯，审核和跨渠道条件仍待真实合同样本。",
+    "cap.commercialization.cpc@1": "符合 D1。明确点击候选、计费确认、费用行及独立成交归因，保留具体合约争议范围。",
+    "cap.commercialization.cpm@1": "符合 D1。已分清候选、渲染和可计费展示，计费聚合路径、可见面积及跨屏待核项足够清楚。",
+    "cap.commercialization.opportunity@1": "符合 D1。线索、商机、赢单、订单和收款区分明确，已有跟进角色及预测条件。",
+    "scn.shop.profile@1": "已有对客可预览字段、经营主体变化触发验证和失败保留旧版本的明确场景。公开预览与审核附件权限边界清楚，可配合页面参照。",
+    "scn.shop.service@1": "已有营业暂停触发、识别存量单、最少字段查阅、领域转办及接管。保留清晰的客户查询结果和业务归属。",
+    "cap.crm.quote-contract-handoff@1": "审阅合同版本、签署与实际履约互不覆盖。保留“仅已验证商机可发起”的项目边界。",
+    "fn.crm.confirm-quote-contract-version@1": "核对下单的三个输入与可审计输出。变更仅作用于未履约范围。",
+    "rule.crm.accept-live-quote@1": "用49件反例检查阶梯价、有效期和审批。商业报价与执行条件明确。",
+    "ux.crm.enterprise-quote-contract@1": "检查询价/有效/过期筛选以及确认、修订的条件和回执。",
+    "cap.erp.order-delivery-commitment@1": "核对分别查询原订单、实发、签收、拒收与更正。符合 WMS/TMS 权威边界。",
+    "fn.erp.evaluate-order-credit@1": "用重放、到期和额度变化核对审批范围，不把授权决定写成收款。",
+    "fn.erp.reconcile-partial-sales-delivery@1": "复查每个量的输入。晚到只匹配原批，不需要增加新的发运。",
+    "rule.erp.credit-hold-revalidation@1": "按12000限额和12800预计占用核对超额800，已有占用避免重计。",
+    "rule.erp.delivered-invoice-basis@1": "复核原文关于按订单及按交付两种做法。候选的55件只适用本例。",
+    "check.erp.sales-credit-and-partial-delivery@1": "验收给定的第二批40件全部签收，累计95，重复事件无额外额度。",
+    "case.erp.sales-o2c-product-comparison@1": "核对产品名、配置条件、固定提交和原文定位。法律财务边界保留。",
+    "model.erp.order-to-delivery-commitment@1": "复核关系粒度、信用主键、合同与更正的版本引用。",
+    "metric.erp.o2c-delivery-acceptance@1": "用95/100计算95%，核对原承诺分母与后续修订口径。",
+    "ux.erp.sales-credit-and-delivery@1": "原型有差额、挂起回执及复核字段，角色可分别追踪来源。",
+    "flow.erp.o2c-sales-handoffs@1": "泳道每步的证据、补偿及原单已逐段检查。",
+    "scn.crm.quote-contract-handoff@1": "构拟场景已核对版本Q2冻结及未履约修订的边界。客户签约证据另行取得。",
+    "scn.erp.customer-credit-release@1": "复算2,800+10,000=12,800，超过额度800。保留特批不等于回款的角色口径。",
+    "scn.erp.order-delivery-commitment@1": "60实交中55签收5拒，第二批40签收，累计95件并保留拒收记录。",
+    "cap.crm.customer-records@1": "通读角色、公司与线索的各自边界。两种签约主体分别引用档案；合同不反改客户身份，保留原稿。",
+    "cap.crm.identity-review@1": "核对同域名集团不等于同一买方。合并前后授权、旧号和来源可回查，保留原稿。",
+    "cap.crm.lead-management@1": "核对分配源和报价责任。线索不能证明交易，广告归因保持独立，保留原稿。",
+    "cap.crm.lead-routing@1": "检查领取原子性、资格和到期；销售协同沿团队范围，保留原稿。",
+    "cap.crm.pipeline-qualification@1": "以独立购买事项判断商机与确认时点。合同与到账分别引用，保留原稿。",
+    "scn.crm.duplicate-intake@1": "官网与展会两来源回执可查且用总机低置信反例；顺序符合去重流程，保留原稿。",
+    "scn.crm.overdue-follow-up@1": "对比离岗与已约回电，异常及数据边界明确，保留原稿。",
+    "scn.crm.qualify-or-nurture@1": "试点与远期预算分成两个事项，重复转商机返回原号，保留原稿。",
+    "fn.crm.review-identity-match@1": "核查同名异企场景、版本校验、映射和审计回执，保留原稿。",
+    "fn.crm.claim-or-assign@1": "复核领取竞争与通知重试不更改归属，保留原稿。",
+    "fn.crm.accept-opportunity@1": "保留未知交接查原号以及商机成功后写线索状态，保留原稿。",
+    "rule.crm.identity-matching@1": "集团共享域名留人工复核。产品事实只按配置范围引用，保留原稿。",
+    "rule.crm.lead-recycle@1": "核对周末与承诺回电反例，工作日历和业务许可分别展示，保留原稿。",
+    "rule.crm.qualification-gate@1": "复核白皮书下载与真实商机的对照，不从一次触达推断成交，保留原稿。",
+    "check.crm.lead-handoff-once@1": "检查并发持有、重复商机号与跨团队隐藏，原稿满足验收说明。",
+    "cap.finance.confirm-b2b-receivable@1": "核对业务应收确认、发票、收入及现金日期独立。来源是特定金蝶适用条件。",
+    "cap.finance.allocate-customer-receipt@1": "检查同客户同主体的预收、分配和异常角色。不重复创建银行现金。",
+    "cap.finance.resolve-customer-statement@1": "核对折让与实物退回凭证、关账期间及原始在库变更分开。",
+    "cap.finance.customer-dunning-aging@1": "区分对账、账龄、催收、财务核销。坏账仍需审批及企业规则。",
+    "fn.finance.prepare-accepted-delivery-ar@1": "首批五十五件而非六十件，选量明确源凭证、计价、财务期间。",
+    "fn.finance.allocate-b2b-payment@1": "逐行复核，同时约束未分配现金和未结应收，复核源流水重复。",
+    "fn.finance.resolve-b2b-ar-difference@1": "对比纯价差、更正、退款和退货，确认无新现金或库存。",
+    "fn.finance.schedule-approved-dunning@1": "指定应收、合规审批和客户沟通角色，未分配和争议优先复查。",
+    "rule.finance.customer-fund-allocation-limits@1": "复核ERPNext代码余额约束；本例4000分3000和1000，重放不变。",
+    "rule.finance.customer-return-discount-split@1": "用原应收减两次现金分配及折让核对200元未收，非现金调整保留审批。",
+    "rule.finance.ar-as-of-period@1": "核对业务日期、到账与分配日并保留期末快照。没有跨期自动回写。",
+    "model.finance.customer-ar-allocation@1": "应收、原流水、分配和更正的身份和并发不变量逐项核对。",
+    "metric.finance.o2c-cash-and-aging@1": "6000/9200=65.22%，毛利仍需成本及收入证据，不能套用应收。",
+    "check.finance.o2c-receipt-and-late-statement@1": "逐步复算预收2000与后续到账4000合计6000，现金与折让分开；200+3000=3200。检查重复及跨期。",
+    "case.finance.o2c-ar-product-variants@1": "原文位置、代码版本、各自配置和非适用场景已核对。",
+    "ux.finance.customer-receipt-allocation-desk@1": "验证到账和两票的操作输入、挂起反馈、并发刷新及分配输出。",
+    "ux.finance.customer-statement-difference-desk@1": "验证截止、差异、坏账和跨期状态可解释，销售与财务职责各自明确。",
+    "flow.finance.order-to-cash@1": "按客户、合同、履约到核销追踪同一构拟案例，角色、时间和异常已检查。",
+    "scn.finance.enterprise-o2c-solution@1": "检查一期与二期依赖、可选审批与银行、岗位和准入证据。",
+    "scn.finance.customer-o2c@1": "三项分开复算。5500+4000-6000-300=3200，原件数95。",
+    "scn.finance.confirm-b2b-receivable@1": "首批60交运55验收、5拒收，55×100=5500。时点和签收来源另记。",
+    "scn.finance.allocate-customer-receipt@1": "预收单与合并到账占用分别验证。折让前未结500和3000。",
+    "scn.finance.resolve-customer-statement@1": "审核纯价格差只减少应收、不产生实物或现金，保留授权。",
+    "scn.finance.customer-dunning-aging@1": "构拟下月才拿到回单，原月末快照保持，审核客户沟通与催收责任。",
+    "cap.approval.submit-snapshot@1": "已检查不在审批表里修改业务主状态。 对应流程在原申请范围下操作。",
+    "scn.approval.submit-snapshot@1": "已按构拟角色核对：一次有效提交与可追溯材料。",
+    "cap.approval.delegate-task@1": "已检查申请范围不随转派改变。 对应流程在原申请范围下操作。",
+    "scn.approval.delegate-task@1": "已按构拟角色核对：同一待办只一人有效，旧人只读历史。",
+    "cap.approval.concurrent-resolve@1": "已检查会签和代理规则单独配置。 对应流程在原申请范围下操作。",
+    "scn.approval.concurrent-resolve@1": "已按构拟角色核对：原动作留痕，只有当前版本的有权决定可生效。",
+    "cap.approval.withdraw-request@1": "已检查业务已执行时只允许按实际职责更正。 对应流程在原申请范围下操作。",
+    "scn.approval.withdraw-request@1": "已按构拟角色核对：未执行时撤回可查，已执行时另有冲正或修订。",
+    "cap.approval.overdue-reminder@1": "已检查超期本身不触发业务批准。 对应流程在原申请范围下操作。",
+    "scn.approval.overdue-reminder@1": "已按构拟角色核对：保留通知号及升级时点，ERP订单仍维持冻结。",
+    "cap.approval.routing@1": "复核业务权威留在所属系统。飞书的干预记录作为公开产品观察保留。",
+    "fn.approval.reconcile-application-route@1": "按案例复核当前人的权限、材料及版本；更正走业务回执。",
+    "rule.approval.version-and-owner@1": "并发、转派与撤回的同版约束已核对，超期只触发通知。",
+    "check.approval.concurrent-decision-and-overdue@1": "核对旧人拒绝、重放催办、有效版本唯一和 ERP 继续冻结。",
+    "ux.approval.routing-and-conflict-desk@1": "原型可查看授权、已批准待执行和最新版本；转派和撤回都有反馈。",
+    "scn.approval.routing@1": "用超额800元构拟审批核对授权、挂起和业务执行是三个不同结果；不把批准当到账。",
+    "scn.erp.sales@1": "复算30已发、70未交；客户签收作为独立证据才用于验收口径，原分批基础稿可留。",
+    "cap.finance.ap-allocation@1": "复核此卡专用于供应商应付，和本轮客户应收共用分配结构，资金方向不得串用。",
+    "scn.finance.ap-allocation@1": "3,000减1,200后为1,800，第二单仍欠1,200。原稿正确且角色可区分。",
+    "scn.finance.bank-clearance@1": "两笔1200同额只有一笔可证，另有15手续费单列，保持可核条件。",
+    "rule.finance.payment-allocation-limit@1": "复算3,000-1,200-800=1,000，待执行占用依原政策范围。原稿可用于对照应收分配。",
+    "fn.finance.confirm-or-reverse-bank-match@1": "复核撤销只更新勾对，原付款及分配不重建。流程能关联原行为。",
+    "scn.wms.outbound@1": "核对100件订单60实交与40待补；运输引用实际交接，原稿可复用。",
+    "cap.wms.dock-handoff@1": "仓库过账和承运签认两套证据，迟到用原编号，保留原稿。",
+    "scn.wms.dock-handoff@1": "复核超时60件不重建运单，可回查并复用原装车回执。",
+    "cap.wms.outbound-return-bin@1": "退回实际实收与质检放行不同，原稿未用运输拒收自动增库存。",
+    "scn.wms.outbound-return-bin@1": "拒收5-回仓2=在途3，质检隔离回触，保留原稿。",
+    "fn.wms.confirm-dock-handoff@1": "检查同箱在两个有效装车批重复的反例和承运受理回执，保留原稿。",
+    "rule.wms.outbound-short-pick@1": "实拣55不足以按60签认，缺拣动作释放不可执行占用，保留原稿。",
+    "model.wms.outbound-handoff@1": "核对按原订单、装车批与箱号追溯，退回与一次有效发运分别记账。",
+    "cap.tms.partial-proof-of-delivery@1": "核对收货员、司机的原回单、数量和角色证据，原稿保留。",
+    "scn.tms.partial-proof-of-delivery@1": "两张互不重叠的有效回单35+20=55，拒收5。O2C 使用原证据保留。",
+    "check.tms.partial-proof-and-freight-replay@1": "回查55签收、拒5以及580元费用分离。运费不可当客户到账，原稿范围清楚。",
+    "cap.p2m.plan@1": "逐项核对 销售需求、主生产计划和物料计划 的范围和实例。生成需求归因、缺料原因及可下达时段。",
+    "cap.p2m.quality@1": "逐项核对 检验、隔离与制造批追溯 的范围和实例。从成品批回到原材料、设备工序、检验和处置人。",
+    "cap.p2m.bom-route@1": "逐项核对 物料、BOM 和工艺路线版本 的范围和实例。可追溯回执：工单保留 R3、160枚、路线 OP10→OP20。",
+    "scn.p2m.bom-route@1": "逐项核对 物料、BOM 和工艺路线版本演练 的范围和实例。工单保留 R3、160枚、路线 OP10→OP20。",
+    "fn.p2m.bom-route.execute@1": "逐项核对 物料、BOM 和工艺路线版本操作 的范围和实例。工单保留 R3、160枚、路线 OP10→OP20。",
+    "rule.p2m.bom-route.boundary@1": "逐项核对 物料、BOM 和工艺路线版本放行规则 的范围和实例。R4虽已批准，未到生效日仍不能覆盖 R3 或沿用不适配工装。",
+    "cap.p2m.mps-mrp@1": "逐项核对 预测冲减、MPS 与 MRP 展开 的范围和实例。可追溯回执：产生生产建议80、配件采购建议30，保留归因。",
+    "scn.p2m.mps-mrp@1": "逐项核对 预测冲减、MPS 与 MRP 展开演练 的范围和实例。产生生产建议80、配件采购建议30，保留归因。",
+    "fn.p2m.mps-mrp.execute@1": "逐项核对 预测冲减、MPS 与 MRP 展开操作 的范围和实例。产生生产建议80、配件采购建议30，保留归因。",
+    "rule.p2m.mps-mrp.boundary@1": "逐项核对 预测冲减、MPS 与 MRP 展开放行规则 的范围和实例。未确认在途30不能作为可用，原料缺口变为60。",
+    "cap.p2m.capacity@1": "逐项核对 有限产能试排与改排 的范围和实例。可追溯回执：当日60、次日20形成可追溯排程；发布前保留两案。",
+    "scn.p2m.capacity@1": "逐项核对 有限产能试排与改排演练 的范围和实例。当日60、次日20形成可追溯排程；发布前保留两案。",
+    "fn.p2m.capacity.execute@1": "逐项核对 有限产能试排与改排操作 的范围和实例。当日60、次日20形成可追溯排程；发布前保留两案。",
+    "rule.p2m.capacity.boundary@1": "逐项核对 有限产能试排与改排放行规则 的范围和实例。将320分钟排在240分钟内会虚报承诺；缺料即使有资源也不下达。",
+    "cap.p2m.kitting@1": "逐项核对 齐套检查、领料与退料 的范围和实例。可追溯回执：165−5=160枚。重复消息只认原领退行，不扩大可用库存。",
+    "scn.p2m.kitting@1": "逐项核对 齐套检查、领料与退料演练 的范围和实例。165−5=160枚。重复消息只认原领退行，不扩大可用库存。",
+    "fn.p2m.kitting.execute@1": "逐项核对 齐套检查、领料与退料操作 的范围和实例。165−5=160枚。重复消息只认原领退行，不扩大可用库存。",
+    "rule.p2m.kitting.boundary@1": "逐项核对 齐套检查、领料与退料放行规则 的范围和实例。发出165到车间后不可直接把多领5抹掉，须回查实物和退料回执。",
+    "cap.p2m.reporting@1": "逐项核对 工序报工、在制品和设备事件 的范围和实例。可追溯回执：单一报工序列记录80件和有效工时，当前工作中心状态可查。",
+    "scn.p2m.reporting@1": "逐项核对 工序报工、在制品和设备事件演练 的范围和实例。单一报工序列记录80件和有效工时，当前工作中心状态可查。",
+    "fn.p2m.reporting.execute@1": "逐项核对 工序报工、在制品和设备事件操作 的范围和实例。单一报工序列记录80件和有效工时，当前工作中心状态可查。",
+    "rule.p2m.reporting.boundary@1": "逐项核对 工序报工、在制品和设备事件放行规则 的范围和实例。前序有效数不足时拒绝把补传报工计两次，先处理在制差异。",
+    "cap.p2m.close-cost@1": "逐项核对 完工入库、工单关闭与成本归集 的范围和实例。可追溯回执：实物77件入库，3件报废，成本归集2400元。若本例批准报废损失全由良品承担，则 2400/77≈31.17元。",
+    "scn.p2m.close-cost@1": "逐项核对 完工入库、工单关闭与成本归集演练 的范围和实例。实物77件入库，3件报废，成本归集2400元。若本例批准报废损失全由良品承担，则 2400/77≈31.17元。",
+    "fn.p2m.close-cost.execute@1": "逐项核对 完工入库、工单关闭与成本归集操作 的范围和实例。实物77件入库，3件报废，成本归集2400元。若本例批准报废损失全由良品承担，则 2400/77≈31.17元。",
+    "rule.p2m.close-cost.boundary@1": "逐项核对 完工入库、工单关闭与成本归集放行规则 的范围和实例。80件报工不是80件入库；报废3件不能由于返工重复累计。",
+    "cap.p2m.inspection@1": "逐项核对 来料、过程与成品检验 的范围和实例。可追溯回执：仓库只收实物和放行回执，6件保持隔离可查。",
+    "scn.p2m.inspection@1": "逐项核对 来料、过程与成品检验演练 的范围和实例。仓库只收实物和放行回执，6件保持隔离可查。",
+    "fn.p2m.inspection.execute@1": "逐项核对 来料、过程与成品检验操作 的范围和实例。仓库只收实物和放行回执，6件保持隔离可查。",
+    "rule.p2m.inspection.boundary@1": "逐项核对 来料、过程与成品检验放行规则 的范围和实例。同一精确批次重复提交不产生另一次有效放行；检验人不能绕过隔离。",
+    "cap.p2m.defect@1": "逐项核对 不合格隔离、返工复检与报废 的范围和实例。可追溯回执：最终77件放行、3件报废，所有回执按原6件隔离单回链。",
+    "scn.p2m.defect@1": "逐项核对 不合格隔离、返工复检与报废演练 的范围和实例。最终77件放行、3件报废，所有回执按原6件隔离单回链。",
+    "fn.p2m.defect.execute@1": "逐项核对 不合格隔离、返工复检与报废操作 的范围和实例。最终77件放行、3件报废，所有回执按原6件隔离单回链。",
+    "rule.p2m.defect.boundary@1": "逐项核对 不合格隔离、返工复检与报废放行规则 的范围和实例。4件返工不代表4件都放行；直到3件复检成功，库存才从74变为77。",
+    "ux.p2m.mrp-desk@1": "逐项核对 需求、齐套与有限产能台 的范围和实例。供给未确认时列出原未到承诺，恢复方式为保留内外供应方案再重算。",
+    "ux.p2m.floor-desk@1": "逐项核对 工序报工与领退料台 的范围和实例。报工回执超时时提示同编号先查询，恢复方式为按原编号补传，禁止重复计数。",
+    "ux.p2m.quality-desk@1": "逐项核对 检验隔离与返工复检台 的范围和实例。误把待检作可用时展示仓储拦截原因，恢复方式为以有效放行重算，不覆盖原检验。",
+    "flow.p2m.plan-to-manufacture@1": "逐项核对 销售需求到完工入库与成本的跨系统泳道 的范围和实例。缺料改排；设备停机保留原回执；隔离返工或报废；未齐套或未复检不得进入相应下一阶段。",
+    "model.p2m.receipts@1": "逐项核对 工单、批次和工序回执模型 的范围和实例。80=77放行+3报废+0在制，且领退净额与ERP归集按日期和单位核对；负数冲回引用原回执。",
+    "metric.p2m.yield-efficiency@1": "逐项核对 生产效率、设备利用与一次良品率 的范围和实例。返工重复采样不进入初检分母第二次；计划停机是否扣除、报废损失归属及制造效率分母由企业批准。",
+    "check.p2m.closed-lot@1": "逐项核对 按原凭证重放缺料、返工与完工关闭 的范围和实例。缺料30、净耗160、一次良率92.5%、最终77/80、报废3、关闭前在制0，重复及无权放行均不动余额。",
+    "case.p2m.product-comparison@1": "逐项核对 金蝶、ERPNext、Odoo 与 SAP 的制造控制比较 的范围和实例。企业公布个例的单位成本归集方式未作普遍推导。Odoo培训截图只定位工作台量测字段，未复制。MES/QMS模块独立采购边界需按实施比对。",
+    "cap.erp.master-data@1": "确认原稿以组织与基础单位作跨单引用。制造版必须增加生效约束，原卡仍做通用主资料入口。",
+    "scn.erp.master-data@1": "箱→件用1:10快照，更换包装后旧单仍按旧换算核实，可复用于BOM单位但需独立物料版本。",
+    "scn.erp.inventory@1": "账100实98的期间动作必须先追回退库时点。保留原稿，不把盘点差异与迟到凭证合并扣减。",
+    "scn.erp.manufacturing@1": "40待交减10可用等于30待制，结论只认可检验及入库。新增80件样本保持独立。",
+    "scn.erp.general-ledger@1": "关联跨期票据与原收货。暂估和更正受企业会计规则约束，原稿已有条件。",
+    "cap.erp.operating-analysis@1": "制造成本和销售毛利须用同组织、期间和粒度。保留原先采购、库存、销售凭证关系。",
+    "scn.erp.operating-analysis@1": "毛利和损益差异由发票行、退货和估值重算说明。回溯归因缺失仍待复核。",
+    "cap.wms.receiving@1": "确认仓库负责实物已到与上架回执，工单报告与质量放行分别是上游。保留通用入口。",
+    "scn.wms.receiving@1": "实收96等于已上架90加隔离6，采购欠交4不进入仓内。对照了库存样例原数。",
+    "cap.wms.quality-hold-release@1": "原物料批、隔离库位、批准量和库存移动都具备语义；放行数量须精确到状态与批次。",
+    "scn.wms.quality-hold-release@1": "原实收100其中94放行6待检，能复用不合格批按原号复验，未放行不得上架。",
+    "rule.wms.receipt-vs-available@1": "复验配置要求上架时的可用量90，排除隔离6及未收4，仍须扣占用。",
+    "cap.saas.tenant@1": "逐项核对 SaaS 租户、部门与服务状态 的范围和实例。租户、商家客户、组织和身份关系可追溯。",
+    "cap.saas.operations@1": "逐项核对 SaaS 客户成功与平台服务治理 的范围和实例。客户成功按账户回查承诺、用量、风险和复盘。",
+    "cap.saas.tenant-lifecycle@1": "逐项核对 企业注册、试用开通与安全退出 的范围和实例。结果记录。开户状态、渠道回执、数据交接及注销审批可关联。",
+    "scn.saas.tenant-lifecycle@1": "逐项核对 企业注册、试用开通与安全退出演练 的范围和实例。开户状态、渠道回执、数据交接及注销审批可关联。",
+    "fn.saas.tenant-lifecycle.operate@1": "逐项核对 企业注册、试用开通与安全退出操作 的范围和实例。开户状态、渠道回执、数据交接及注销审批可关联。",
+    "rule.saas.tenant-lifecycle.conditions@1": "逐项核对 企业注册、试用开通与安全退出业务条件 的范围和实例。账单付款后资源仍未就绪，保留进度与客服处理，不创建同名新租户。",
+    "cap.saas.enterprise-identity@1": "逐项核对 企业组织、邀请、SSO 与席位授权 的范围和实例。结果记录。18＋2=20已分配，越权成员没有业务访问。",
+    "scn.saas.enterprise-identity@1": "逐项核对 企业组织、邀请、SSO 与席位授权演练 的范围和实例。18＋2=20已分配，越权成员没有业务访问。",
+    "fn.saas.enterprise-identity.operate@1": "逐项核对 企业组织、邀请、SSO 与席位授权操作 的范围和实例。18＋2=20已分配，越权成员没有业务访问。",
+    "rule.saas.enterprise-identity.conditions@1": "逐项核对 企业组织、邀请、SSO 与席位授权业务条件 的范围和实例。员工登录成功且在另一企业有权限，也不能读取当前租户的对象。",
+    "cap.saas.service-governance@1": "逐项核对 租户隔离、配额与服务审计 的范围和实例。结果记录。配额限制、计费调整、服务监控与审计各有状态。",
+    "scn.saas.service-governance@1": "逐项核对 租户隔离、配额与服务审计演练 的范围和实例。配额限制、计费调整、服务监控与审计各有状态。",
+    "fn.saas.service-governance.operate@1": "逐项核对 租户隔离、配额与服务审计操作 的范围和实例。配额限制、计费调整、服务监控与审计各有状态。",
+    "rule.saas.service-governance.conditions@1": "逐项核对 租户隔离、配额与服务审计业务条件 的范围和实例。使用一人拥有多个租户的同一身份查询时，不能用角色名称直接推导数据范围。",
+    "cap.saas.commercial-product@1": "逐项核对 SaaS 商业产品与套餐管理 的范围和实例。产品运营发布批准的业务快照，企业管理员能追已购版本。",
+    "cap.saas.billing-settlement@1": "逐项核对 SaaS 结算、账单与用量对账 的范围和实例。原价、原数量、付款和调整可逐行核对。",
+    "cap.saas.plan-entitlements@1": "逐项核对 套餐、产品版本与功能权益 的范围和实例。结果记录。订单看价格生效，企业管理员看实际授权与待生效安排。",
+    "scn.saas.plan-entitlements@1": "逐项核对 套餐、产品版本与功能权益演练 的范围和实例。订单看价格生效，企业管理员看实际授权与待生效安排。",
+    "fn.saas.plan-entitlements.operate@1": "逐项核对 套餐、产品版本与功能权益操作 的范围和实例。订单看价格生效，企业管理员看实际授权与待生效安排。",
+    "rule.saas.plan-entitlements.conditions@1": "逐项核对 套餐、产品版本与功能权益业务条件 的范围和实例。付款成功而授权 API 超时，保持权益待生效，按原任务查询，不向客户承诺立即可用。",
+    "cap.saas.subscription-change@1": "逐项核对 试用转付费、账期变更、续费与取消 的范围和实例。结果记录。老账单不可覆写，变更与续费的事实可独立回查。",
+    "scn.saas.subscription-change@1": "逐项核对 试用转付费、账期变更、续费与取消演练 的范围和实例。老账单不可覆写，变更与续费的事实可独立回查。",
+    "fn.saas.subscription-change.operate@1": "逐项核对 试用转付费、账期变更、续费与取消操作 的范围和实例。老账单不可覆写，变更与续费的事实可独立回查。",
+    "rule.saas.subscription-change.conditions@1": "逐项核对 试用转付费、账期变更、续费与取消业务条件 的范围和实例。续费已失败且权益仍在宽限期，不能用一个已取消状态覆盖账务和可用性。",
+    "cap.saas.renewal-product-policy@1": "逐项核对 订阅续费、宽限与终止政策 的范围和实例。套餐的续费与终止政策能引用当前订阅，退费及已用余额有可查上期账单。",
+    "scn.saas.renewal-product-policy@1": "逐项核对 续费失败后的政策核对 的范围和实例。宽限期内仍有效，届时按已授政策决定暂停。",
+    "cap.saas.metered-pricing@1": "逐项核对 周期、席位、有效用量与阶梯计费 的范围和实例。结果记录。混合月费1339元，三行可逐条比较和复算。",
+    "scn.saas.metered-pricing@1": "逐项核对 周期、席位、有效用量与阶梯计费演练 的范围和实例。混合月费1339元，三行可逐条比较和复算。",
+    "fn.saas.metered-pricing.operate@1": "逐项核对 周期、席位、有效用量与阶梯计费操作 的范围和实例。混合月费1339元，三行可逐条比较和复算。",
+    "rule.saas.metered-pricing.conditions@1": "逐项核对 周期、席位、有效用量与阶梯计费业务条件 的范围和实例。重复的1000调用不另收费；包含量内无超额，费率不得脚本式按最新覆盖历史。",
+    "cap.saas.invoice-and-refund@1": "逐项核对 账单确认、欠费、更正和退款 的范围和实例。结果记录。原票1339保留，独立更正2，净额1337，付款及应收可回查。",
+    "scn.saas.invoice-and-refund@1": "逐项核对 账单确认、欠费、更正和退款演练 的范围和实例。原票1339保留，独立更正2，净额1337，付款及应收可回查。",
+    "fn.saas.invoice-and-refund.operate@1": "逐项核对 账单确认、欠费、更正和退款操作 的范围和实例。原票1339保留，独立更正2，净额1337，付款及应收可回查。",
+    "rule.saas.invoice-and-refund.conditions@1": "逐项核对 账单确认、欠费、更正和退款业务条件 的范围和实例。把欠费时的服务暂停动作等同于退款或冲收入，会导致账实不同。",
+    "cap.saas.credit-or-refund@1": "逐项核对 计费差错、补偿贷项和现金退款 的范围和实例。账单原始版本和裁决均可回查，并可追应收以及退款实际回执。",
+    "scn.saas.credit-or-refund@1": "逐项核对 错误用量被扣费后的复核 的范围和实例。同一原事件不二次更正，票面和调整均可读取。",
+    "cap.saas.customer-success@1": "逐项核对 试用激活、客户成功、续费和流失 的范围和实例。结果记录。激活率60%、以试用为分母的转付费30%；续费率用当期可续租户数另算。",
+    "scn.saas.customer-success@1": "逐项核对 试用激活、客户成功、续费和流失演练 的范围和实例。激活率60%、以试用为分母的转付费30%；续费率用当期可续租户数另算。",
+    "fn.saas.customer-success.operate@1": "逐项核对 试用激活、客户成功、续费和流失操作 的范围和实例。激活率60%、以试用为分母的转付费30%；续费率用当期可续租户数另算。",
+    "rule.saas.customer-success.conditions@1": "逐项核对 试用激活、客户成功、续费和流失业务条件 的范围和实例。把 12 个付费除以全部平台注册用户，会错用分母比较试用质量。",
+    "cap.saas.app-market@1": "逐项核对 应用市场、插件和企业生态 的范围和实例。结果记录。同一租户只有批准的版本和权限范围可以调用。",
+    "scn.saas.app-market@1": "逐项核对 应用市场、插件和企业生态演练 的范围和实例。同一租户只有批准的版本和权限范围可以调用。",
+    "fn.saas.app-market.operate@1": "逐项核对 应用市场、插件和企业生态操作 的范围和实例。同一租户只有批准的版本和权限范围可以调用。",
+    "rule.saas.app-market.conditions@1": "逐项核对 应用市场、插件和企业生态业务条件 的范围和实例。平台购买回执不能代替客户的敏感数据访问许可。",
+    "ux.saas.tenant-console@1": "逐项核对 租户开通、企业权限与审计台 的范围和实例。重复开通时展示原受理编号，恢复方式为查询原任务后按缺项补开。",
+    "ux.saas.invoice-console@1": "逐项核对 套餐试算与账单明细台 的范围和实例。重复或迟到事件时标记差异来源和生效周期，恢复方式为回查原事件并生成独立更正。",
+    "ux.saas.customer-success-console@1": "逐项核对 客户健康、服务风险与应用授权台 的范围和实例。客户使用数据缺失时提示归因或权限限制，恢复方式为补有效行为或等待实际确认。",
+    "flow.saas.trial-to-retention@1": "逐项核对 企业注册到续费或退出的 SaaS 协作流程 的范围和实例。资源待齐；价格或用量差异；续费失败；退出时迁移尚未确认。",
+    "model.saas.tenant-rights-ledger@1": "逐项核对 租户、权益、账单与用量对象模型 的范围和实例。授权可撤销，旧账单只读；同一小时重放原有效调用不二次计费。",
+    "metric.saas.activation-retention@1": "逐项核对 SaaS 激活、付费转化、续费与流失 的范围和实例。测试租户、批次尚未结束、重复付款以及仅为内部迁移的中断按单列策略处理。",
+    "check.saas.bill-boundary@1": "逐项核对 席位、用量、重复与分段账单验收 的范围和实例。默认1339，当包含量为1299，超3次收0.01；无权限不得访问，原账单与调整可追。",
+    "case.saas.product-boundaries@1": "逐项核对 飞书、Keycloak、Stripe 与 Microsoft 的 SaaS 能力边界 的范围和实例。各平台示例为此版本可见能力；管理员 UI、合规审计、套餐价格与 SLA 的跨平台合同仍待实际客户及实施核验。",
+    "cap.integration.developer@1": "入驻负责主体和联系人。市场安装仍需要企业授权，原边界清楚。",
+    "cap.integration.provider@1": "委托有租户边界，服务商不能共用访问范围。能复用于企业SaaS客户成功与交付。",
+    "cap.integration.signature@1": "来源检查、当前权限和幂等应各自检查，未把签名有效等同应用权限。保留原稿。",
+    "cap.integration.governance@1": "限权影响具体范围；历史数据与下架后的处置按审计和退出策略。保留。",
+    "cap.integration.delivery@1": "订阅通知的成功不能覆盖消费者实际服务状态。回查对象与重放另设责任。",
+    "cap.backoffice.user-management@1": "核对邀请、任职、角色和临时授权。离岗应收回访问并交接待办，原卡可复用。",
+    "cap.backoffice.notifications@1": "催续费提醒送达和客户付款是两个结果。原稿已有模板、去重和访问边界。",
+    "cap.backoffice.configuration@1": "灰度和回滚用于套餐配置时保留版本与影响范围，旧计价快照不复用最新版本。",
+    "cap.backoffice.dashboard@1": "客户成功看板下钻须同一分母与窗口，原稿提供时间及权限验证边界。",
+    "cap.backoffice.monitoring@1": "利用聚合告警监控 SaaS 服务恢复，确认服务已复原不替代具体账单和任务查证。",
+    "cap.generic.audit@2": "复核通用操作要保留授予访问的依据与结果，普通浏览日志不足以替代授权审计。",
+    "cap.r2r.source-voucher@1": "逐项编辑。有责任人与原对象的差异清单，修订及冲销可回查。",
+    "scn.r2r.source-voucher@1": "逐项编辑。差异0，保留被调整的期间和批准回执。",
+    "cap.r2r.lock-report@1": "逐项编辑。历史报表、批准差异以及重开更正具有独立版本。",
+    "scn.r2r.lock-report@1": "逐项编辑。账期状态、报告版本及更正原因可追溯。",
+    "fn.r2r.reconcile-cost@1": "逐项编辑。待补记、待授权、已复核，均保留差异原因及原凭证。",
+    "fn.r2r.lock-and-report@1": "逐项编辑。已锁期间的原报表只读。差异复开需重走试算和提交。",
+    "rule.r2r.cutoff@1": "逐项编辑。把未解释的50填入临时平账科目，并用借贷相等跳过报批会破坏可追溯性。",
+    "ux.r2r.month-close-desk@1": "逐项编辑。已锁期间时查看批准前后版本，恢复方式为走更正或有权重开，保留原表。",
+    "case.r2r.product-compare@1": "逐项编辑。Odoo 来源是年结，不能直接推定所有月结任务。ERPNext 结转例用于区分机制。报表编制与科目政策以实际核算为准。",
+    "flow.r2r.record-to-report@1": "逐项编辑。凭证缺失；已锁之后收到原期补单。",
+    "check.r2r.cost-delta@1": "逐项编辑。关账前有50差异、批准后差异归零；未授权不得改原表、凭证或历史期间。",
+    "cap.oa.parallel-policy@1": "逐项编辑。能回放同意、反对、加签和结论，再核对业务执行结果。",
+    "cap.oa.quorum@1": "逐项编辑。申请人可回查哪一票、哪一分支导致继续、拒绝或回退。",
+    "scn.oa.quorum@1": "逐项编辑。会签拒绝且只出一个业务决定，附件仍归原版本。",
+    "fn.oa.publish-quorum@1": "逐项编辑。显示批次任务、票面状态、汇总结论及业务服务回执。",
+    "rule.oa.approval-not-completion@1": "逐项编辑。监听到三个任务完成就发付款执行会越过拒绝与授权。",
+    "ux.oa.quorum-desk@1": "逐项编辑。审批人缺失时显示缺失的岗位，恢复方式为有权补配并重新核对，禁止静默放行。",
+    "case.oa.quorum-differences@1": "逐项编辑。产品截图仅研究交互。本文未复现具体 SaaS 计划或引擎集成。",
+    "flow.oa.parallel-approval-decision@1": "逐项编辑。审批人缺失；旧版本和重复意见。",
+    "check.oa.quorum-callback@1": "逐项编辑。原V3仍拒绝，合法意见仅计一次，无越权同意或重复业务回执。",
+    "scn.finance.supplier-payment-bank@1": "银行回单、应付分配及勾对状态分别核对。月结允许未达清单保留责任与截止。",
+    "rule.finance.bank-match-ambiguity@1": "同日同额无参考号保持待查；手续费另有凭证。不用两笔款实现差额平衡。",
+    "rule.finance.statement-deduplication@1": "同账号稳定流水号可去重，但两笔同金额真实款不可合并截断报表。",
+    "model.finance.payment-clearance@1": "付款及勾对分别依各自权威主键；未明结果保留同一业务指令。",
+    "metric.finance.open-bank-items-rate@1": "复算 4/40=10%，未达超龄2条另列，零分母显示无数据。",
+    "cap.backoffice.task@1": "通用任务结案仍需单独核对审批及业务执行。保留有归属、期限和交接依据的边界。",
+    "scn.admin.unconfirmed-queue-source@1": "原系统离线时保留最后已知5条待办。恢复按来源任务键归并。",
+    "cap.admin.task-workbench-rollup@1": "并行审批工作台汇总基于权威任务版本，重复通知不会两次生成任务或决定。",
+    "cap.account.identity@1": "核对账户生命周期的稳定主体、登录凭证和会员权益边界。联系信息变更要求主体确认，从换绑操作和恢复验收回查。",
+    "cap.membership.identity@1": "核对主身份与交易归属的区别，保留跨品牌、未成年人及不可撤销记录的核验限制。第三方首登冲突和原业务留痕由单独案例复核。",
+    "scn.account.self-register@1": "核对业务范围及正反例。只建立一个账户。可回查申请标识、协议版本、账号创建和会话是否确立。",
+    "fn.account.self-register.operate@1": "核对业务范围及正反例。只建立一个账户。可回查申请标识、协议版本、账号创建和会话是否确立。",
+    "rule.account.self-register.conditions@1": "核对业务范围及正反例。已发送验证码但用户未完成验证时继续待验证，不计作注册成功。邮箱归属未知时不立即绑定已有账号。",
+    "cap.account.sign-in@1": "核对业务范围及正反例。二维码超时不登录，授权成功只建立一次会话。网页登录可恢复到原明确目标。",
+    "scn.account.sign-in@1": "核对业务范围及正反例。二维码超时不登录，授权成功只建立一次会话。网页登录可恢复到原明确目标。",
+    "fn.account.sign-in.operate@1": "核对业务范围及正反例。二维码超时不登录，授权成功只建立一次会话。网页登录可恢复到原明确目标。",
+    "rule.account.sign-in.conditions@1": "核对业务范围及正反例。已扫码但没有确认、已取消或已过期都保持未授权，不自动使用历史账号登录。",
+    "cap.account.enterprise-invitation@1": "核对业务范围及正反例。组织A保留独立授权和审批回执，原B会话作用域未被改写。",
+    "scn.account.enterprise-invitation@1": "核对业务范围及正反例。组织A保留独立授权和审批回执，原B会话作用域未被改写。",
+    "fn.account.enterprise-invitation.operate@1": "核对业务范围及正反例。组织A保留独立授权和审批回执，原B会话作用域未被改写。",
+    "rule.account.enterprise-invitation.conditions@1": "核对业务范围及正反例。邮件域名相同的社会账号不会自动继承企业角色，外部登录完成也不保证应用授权。",
+    "cap.account.step-up@1": "核对业务范围及正反例。新设备风险有回执，高风险操作没有在因素不足时执行。",
+    "scn.account.step-up@1": "核对业务范围及正反例。新设备风险有回执，高风险操作没有在因素不足时执行。",
+    "fn.account.step-up.operate@1": "核对业务范围及正反例。新设备风险有回执，高风险操作没有在因素不足时执行。",
+    "rule.account.step-up.conditions@1": "核对业务范围及正反例。未经验证的新设备不能只凭一次登录页面提示被加入信任列表。",
+    "cap.account.session-control@1": "核对业务范围及正反例。目标会话已无后续访问，其他按范围保留，操作员只见最小必要日志。",
+    "scn.account.session-control@1": "核对业务范围及正反例。目标会话已无后续访问，其他按范围保留，操作员只见最小必要日志。",
+    "fn.account.session-control.operate@1": "核对业务范围及正反例。目标会话已无后续访问，其他按范围保留，操作员只见最小必要日志。",
+    "rule.account.session-control.conditions@1": "核对业务范围及正反例。隐藏或删除页面端列表项不足以证明会话失效，需核对服务端回执。",
+    "cap.account.verified-recovery@1": "核对业务范围及正反例。记录原恢复单、凭证变更、旧会话授权和通知回执。",
+    "scn.account.verified-recovery@1": "核对业务范围及正反例。记录原恢复单、凭证变更、旧会话授权和通知回执。",
+    "fn.account.verified-recovery.operate@1": "核对业务范围及正反例。记录原恢复单、凭证变更、旧会话授权和通知回执。",
+    "rule.account.verified-recovery.conditions@1": "核对业务范围及正反例。用户提供他人的联系方式或客服看到设备名称均不能作为充分恢复证明。",
+    "cap.account.unlink-login-method@1": "核对业务范围及正反例。设备会话与身份映射独立，手机号冲突从原账号处理，原交易仍可回查。",
+    "scn.account.unlink-login-method@1": "核对业务范围及正反例。设备会话与身份映射独立，手机号冲突从原账号处理，原交易仍可回查。",
+    "fn.account.unlink-login-method.operate@1": "核对业务范围及正反例。设备会话与身份映射独立，手机号冲突从原账号处理，原交易仍可回查。",
+    "rule.account.unlink-login-method.conditions@1": "核对业务范围及正反例。仅验证收到新号码的验证码不能夺取已有账号或合并历史权益。",
+    "cap.account.close-request@1": "核对业务范围及正反例。申请、限制和最终退出各有状态，历史审计按业务制度保留。",
+    "scn.account.close-request@1": "核对业务范围及正反例。申请、限制和最终退出各有状态，历史审计按业务制度保留。",
+    "fn.account.close-request.operate@1": "核对业务范围及正反例。申请、限制和最终退出各有状态，历史审计按业务制度保留。",
+    "rule.account.close-request.conditions@1": "核对业务范围及正反例。接口接受销户请求不代表数据删除或退款完成。",
+    "cap.account.merge-conflict@1": "核对业务范围及正反例。未确认不合并。获准关联在一笔业务操作内保存主账号和源对象。",
+    "scn.account.merge-conflict@1": "核对业务范围及正反例。未确认不合并。获准关联在一笔业务操作内保存主账号和源对象。",
+    "fn.account.merge-conflict.operate@1": "核对业务范围及正反例。未确认不合并。获准关联在一笔业务操作内保存主账号和源对象。",
+    "rule.account.merge-conflict.conditions@1": "核对业务范围及正反例。仅用邮箱文本匹配本地账号，会把登录成功误当同一人的权威证明。",
+    "cap.account.identity-review@1": "核对业务范围及正反例。账号限制、申诉、批准与操作审计分开，误伤复盘有一致分母。",
+    "scn.account.identity-review@1": "核对业务范围及正反例。账号限制、申诉、批准与操作审计分开，误伤复盘有一致分母。",
+    "fn.account.identity-review.operate@1": "核对业务范围及正反例。账号限制、申诉、批准与操作审计分开，误伤复盘有一致分母。",
+    "rule.account.identity-review.conditions@1": "核对业务范围及正反例。不接受未经证明的截屏作为恢复充分凭证。",
+    "ux.account.register-entry@1": "核对业务范围及正反例。验证过期或送达失败时提供换方式和重新确认入口，恢复方式为按新挑战重新验证。",
+    "ux.account.login-entry@1": "核对业务范围及正反例。第三方返回失败时提供换方式，恢复方式为保留业务目标并重新选择入口。",
+    "ux.account.security-and-devices@1": "核对业务范围及正反例。联系方式已被占用时提示走原账号或人工复核，恢复方式为不会直接转移账号归属。",
+    "ux.account.identity-ops@1": "核对业务范围及正反例。证据不足时显示责任和缺失，不展示口令，恢复方式为转有权岗复核。",
+    "ux.account.registration-ops@1": "核对业务范围及正反例。渠道回执迟到时按原请求查明真实状态，恢复方式为保持待确认并记录渠道异常。",
+    "flow.account.register-to-session@1": "核对业务范围及正反例。验证或扫码过期；申请需要额外认证；恢复依据不足。",
+    "flow.account.security-lifecycle@1": "核对业务范围及正反例。标识冲突；未完成订单仍需处理。",
+    "flow.account.identity-resolution@1": "核对业务范围及正反例。证据不足；原业务有未决权益。",
+    "model.account.login-subject-session@1": "核对业务范围及正反例。账号创建用归属及唯一标识确认。重复回执不叠加成功次数。会话失效后拒绝新的受限动作，已完成交易留原痕迹。",
+    "tech.account.session-proof@1": "核对业务范围及正反例。多因素和安全恢复降低风险但增加失访，要记录引导和转化。设备会话、实际认证级别和截断采集引入配置及回归成本。",
+    "metric.account.registration-auth-funnel@1": "核对业务范围及正反例。取消、重复回执、超时、风控拦截各自归因，缺失读数不能按0，不能用新注册用户做登录成功分母。",
+    "case.account.registration-product-comparison@1": "核对业务范围及正反例。产品文档用途为研究对应路径。不同地区、版本、身份可信度和高风险动作有不同前置条件，原产品图片保持链接。",
+    "case.account.lost-contact@1": "核对业务范围及正反例。风险未满足或无备用证据时人工核验。",
+    "case.account.alias-collision@1": "核对业务范围及正反例。渠道未允许时只保留各账号，待合规与交易规则处理。",
+    "check.account.full-entry-acceptance@1": "核对业务范围及正反例。已受理、已验证、已登录三状态不混用；同一申请不重建账号，撤销后不能续期，角色不可越权。",
+    "check.account.recover-and-close-acceptance@1": "核对业务范围及正反例。恢复与变更结果可查，待退款未清前销户按策略保持受理，过期会话不可使用。",
+    "check.account.merge-review-acceptance@1": "核对业务范围及正反例。默认各主体独立；不暴露完整认证材料，关联后仍可追源订单及账户动作。"
+  }
+}

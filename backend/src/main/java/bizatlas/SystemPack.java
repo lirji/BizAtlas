@@ -26,6 +26,7 @@ class SystemPack {
     enum Issue { OPTIONAL_UNAVAILABLE, REQUIRED_UNAVAILABLE, UNKNOWN_CONDITION, SOURCE_RESTRICTED, SELECTION_EMPTY, LIMIT_EXCEEDED }
     record Request(Format format, Set<Section> sections) {}
     record Result(byte[] bytes, MediaType type, String filename) {}
+    record LinkAudit(boolean resolved, Set<String> references) {}
     private record Membership(Set<String> cards, Set<String> required, List<String> warnings) {}
 
     private static final int CARD_LIMIT = 200;
@@ -172,6 +173,16 @@ class SystemPack {
             for (var node : group.path("modules")) if (moduleKey.equals(t(node, "key"))) return node;
         }
         throw ApiError.missing();
+    }
+
+    /** 模块审计沿用实际导出的固定发行和包依赖规则，避免仅凭包编码判为可用。 */
+    LinkAudit auditLink(AtlasRead.View view, Long seedRelease, String key) {
+        if (seedRelease == null) return new LinkAudit(false, Set.of());
+        var membership = new Membership(new LinkedHashSet<>(), new LinkedHashSet<>(), new ArrayList<>());
+        var issues = EnumSet.noneOf(Issue.class);
+        expand(view, seedRelease, key, membership, issues, new HashSet<>(), new HashSet<>());
+        boolean resolved = issues.isEmpty() && membership.required().stream().allMatch(ref -> view.byExactRef(ref) != null);
+        return new LinkAudit(resolved, Set.copyOf(membership.cards()));
     }
 
     private void expand(AtlasRead.View view, long seedRelease, String key, Membership membership, Set<Issue> issues,
