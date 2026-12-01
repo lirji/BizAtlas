@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-41",
+  "id": "pkg.module.reuse-bulk",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "批量操作研究参考",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "批量操作预检与逐行结果。预览范围只是候选，执行端按当前权限与业务状态再次确认，失败行可逐条重试。",
+  "members": [
+    {
+      "ref": "cap.operation.bulk@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 批量操作预检与逐行结果"
+    },
+    {
+      "ref": "scn.operation.bulk@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 批量操作预检与逐行结果演练"
+    },
+    {
+      "ref": "fn.operation.bulk.operate@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 批量操作预检与逐行结果操作"
+    },
+    {
+      "ref": "rule.operation.bulk.conditions@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 批量操作预检与逐行结果判断条件"
+    },
+    {
+      "ref": "ux.operation.bulk.workspace@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 批量操作预检与逐行结果工作页"
+    },
+    {
+      "ref": "flow.operation.bulk.lifecycle@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 批量操作预检与逐行结果流程"
+    },
+    {
+      "ref": "case.operation.bulk.case@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 批量操作预检与逐行结果构拟案例"
+    },
+    {
+      "ref": "check.operation.bulk.acceptance@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 批量操作预检与逐行结果验收"
+    }
+  ],
+  "relations": [
+    "rel.cap.operation.bulk.has-scenario.scn.operation.bulk@1",
+    "rel.scn.operation.bulk.realized-by.fn.operation.bulk.operate@1",
+    "rel.rule.operation.bulk.conditions.governs.fn.operation.bulk.operate@1",
+    "rel.ux.operation.bulk.workspace.related-to.fn.operation.bulk.operate@1",
+    "rel.check.operation.bulk.acceptance.related-to.flow.operation.bulk.lifecycle@1",
+    "rel.flow.operation.bulk.lifecycle.references.case.operation.bulk.case@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "组织实际配置、可接入渠道及处理责任需以企业权限、协议和业务记录核验。"
+  ],
+  "reviewTrigger": "来源、企业规则或系统职责范围变化时复核"
+}

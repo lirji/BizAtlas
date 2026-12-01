@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-41",
+  "id": "pkg.module.reuse-configuration",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "配置中心研究参考",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "配置变更、灰度与回退。允许修改草稿的角色不能自动发布到全量。当前配置版本有变化时重新核对差异。",
+  "members": [
+    {
+      "ref": "cap.operation.configuration@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 配置变更、灰度与回退"
+    },
+    {
+      "ref": "scn.operation.configuration@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 配置变更、灰度与回退演练"
+    },
+    {
+      "ref": "fn.operation.configuration.operate@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 配置变更、灰度与回退操作"
+    },
+    {
+      "ref": "rule.operation.configuration.conditions@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 配置变更、灰度与回退判断条件"
+    },
+    {
+      "ref": "ux.operation.configuration.workspace@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 配置变更、灰度与回退工作页"
+    },
+    {
+      "ref": "flow.operation.configuration.lifecycle@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 配置变更、灰度与回退流程"
+    },
+    {
+      "ref": "case.operation.configuration.case@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 配置变更、灰度与回退构拟案例"
+    },
+    {
+      "ref": "check.operation.configuration.acceptance@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 配置变更、灰度与回退验收"
+    }
+  ],
+  "relations": [
+    "rel.cap.operation.configuration.has-scenario.scn.operation.configuration@1",
+    "rel.scn.operation.configuration.realized-by.fn.operation.configuration.operate@1",
+    "rel.rule.operation.configuration.conditions.governs.fn.operation.configuration.operate@1",
+    "rel.ux.operation.configuration.workspace.related-to.fn.operation.configuration.operate@1",
+    "rel.check.operation.configuration.acceptance.related-to.flow.operation.configuration.lifecycle@1",
+    "rel.flow.operation.configuration.lifecycle.references.case.operation.configuration.case@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "组织实际配置、可接入渠道及处理责任需以企业权限、协议和业务记录核验。"
+  ],
+  "reviewTrigger": "来源、企业规则或系统职责范围变化时复核"
+}

@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-41",
+  "id": "pkg.module.reuse-tags",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "用户标签研究参考",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "用户标签定义与生效。跨系统标签须用命名空间和稳定编码。标签成员关系是证据之一，触达仍按渠道订阅。",
+  "members": [
+    {
+      "ref": "cap.operation.tags@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 用户标签定义与生效"
+    },
+    {
+      "ref": "scn.operation.tags@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 用户标签定义与生效演练"
+    },
+    {
+      "ref": "fn.operation.tags.operate@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 用户标签定义与生效操作"
+    },
+    {
+      "ref": "rule.operation.tags.conditions@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 用户标签定义与生效判断条件"
+    },
+    {
+      "ref": "ux.operation.tags.workspace@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 用户标签定义与生效工作页"
+    },
+    {
+      "ref": "flow.operation.tags.lifecycle@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 用户标签定义与生效流程"
+    },
+    {
+      "ref": "case.operation.tags.case@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 用户标签定义与生效构拟案例"
+    },
+    {
+      "ref": "check.operation.tags.acceptance@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 用户标签定义与生效验收"
+    }
+  ],
+  "relations": [
+    "rel.cap.operation.tags.has-scenario.scn.operation.tags@1",
+    "rel.scn.operation.tags.realized-by.fn.operation.tags.operate@1",
+    "rel.rule.operation.tags.conditions.governs.fn.operation.tags.operate@1",
+    "rel.ux.operation.tags.workspace.related-to.fn.operation.tags.operate@1",
+    "rel.check.operation.tags.acceptance.related-to.flow.operation.tags.lifecycle@1",
+    "rel.flow.operation.tags.lifecycle.references.case.operation.tags.case@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "组织实际配置、可接入渠道及处理责任需以企业权限、协议和业务记录核验。"
+  ],
+  "reviewTrigger": "来源、企业规则或系统职责范围变化时复核"
+}

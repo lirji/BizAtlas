@@ -395,6 +395,186 @@
         "flow.account.identity-resolution@1",
         "check.account.merge-review-acceptance@1"
       ]
+    },
+    "module.b-end.organization": {
+      "depth": "D2",
+      "since": 41,
+      "anchors": [
+        "cap.operation.organization@1",
+        "ux.operation.organization.workspace@1",
+        "flow.operation.organization.lifecycle@1",
+        "check.operation.organization.acceptance@1"
+      ]
+    },
+    "module.b-end.user-management": {
+      "depth": "D2",
+      "since": 41,
+      "anchors": [
+        "cap.operation.user-management@1",
+        "ux.operation.user-management.workspace@1",
+        "flow.operation.user-management.lifecycle@1",
+        "check.operation.user-management.acceptance@1"
+      ]
+    },
+    "module.b-end.role-permissions": {
+      "depth": "D2",
+      "since": 41,
+      "anchors": [
+        "cap.operation.role-permissions@1",
+        "ux.operation.role-permissions.workspace@1",
+        "flow.operation.role-permissions.lifecycle@1",
+        "check.operation.role-permissions.acceptance@1"
+      ]
+    },
+    "module.b-end.review": {
+      "depth": "D2",
+      "since": 41,
+      "anchors": [
+        "cap.operation.review@1",
+        "ux.operation.review.workspace@1",
+        "flow.operation.review.lifecycle@1",
+        "check.operation.review.acceptance@1"
+      ]
+    },
+    "module.b-end.workflow": {
+      "depth": "D2",
+      "since": 41,
+      "anchors": [
+        "cap.operation.workflow@1",
+        "ux.operation.workflow.workspace@1",
+        "flow.operation.workflow.lifecycle@1",
+        "check.operation.workflow.acceptance@1"
+      ]
+    },
+    "module.b-end.task": {
+      "depth": "D2",
+      "since": 41,
+      "anchors": [
+        "cap.operation.task@1",
+        "ux.operation.task.workspace@1",
+        "flow.operation.task.lifecycle@1",
+        "check.operation.task.acceptance@1"
+      ]
+    },
+    "module.b-end.notifications": {
+      "depth": "D2",
+      "since": 41,
+      "anchors": [
+        "cap.operation.notifications@1",
+        "ux.operation.notifications.workspace@1",
+        "flow.operation.notifications.lifecycle@1",
+        "check.operation.notifications.acceptance@1"
+      ]
+    },
+    "module.b-end.configuration": {
+      "depth": "D2",
+      "since": 41,
+      "anchors": [
+        "cap.operation.configuration@1",
+        "ux.operation.configuration.workspace@1",
+        "flow.operation.configuration.lifecycle@1",
+        "check.operation.configuration.acceptance@1"
+      ]
+    },
+    "module.b-end.bulk": {
+      "depth": "D2",
+      "since": 41,
+      "anchors": [
+        "cap.operation.bulk@1",
+        "ux.operation.bulk.workspace@1",
+        "flow.operation.bulk.lifecycle@1",
+        "check.operation.bulk.acceptance@1"
+      ]
+    },
+    "module.b-end.exchange": {
+      "depth": "D2",
+      "since": 41,
+      "anchors": [
+        "cap.operation.exchange@1",
+        "ux.operation.exchange.workspace@1",
+        "flow.operation.exchange.lifecycle@1",
+        "check.operation.exchange.acceptance@1"
+      ]
+    },
+    "module.b-end.audit": {
+      "depth": "D2",
+      "since": 41,
+      "anchors": [
+        "cap.operation.audit@1",
+        "ux.operation.audit.workspace@1",
+        "flow.operation.audit.lifecycle@1",
+        "check.operation.audit.acceptance@1"
+      ]
+    },
+    "module.b-end.monitoring": {
+      "depth": "D2",
+      "since": 41,
+      "anchors": [
+        "cap.operation.monitoring@1",
+        "ux.operation.monitoring.workspace@1",
+        "flow.operation.monitoring.lifecycle@1",
+        "check.operation.monitoring.acceptance@1"
+      ]
+    },
+    "module.b-end.file-management": {
+      "depth": "D2",
+      "since": 41,
+      "anchors": [
+        "cap.operation.file-management@1",
+        "ux.operation.file-management.workspace@1",
+        "flow.operation.file-management.lifecycle@1",
+        "check.operation.file-management.acceptance@1"
+      ]
+    },
+    "module.membership.tags": {
+      "depth": "D2",
+      "since": 41,
+      "anchors": [
+        "cap.operation.tags@1",
+        "ux.operation.tags.workspace@1",
+        "flow.operation.tags.lifecycle@1",
+        "check.operation.tags.acceptance@1"
+      ]
+    },
+    "module.membership.profile": {
+      "depth": "D2",
+      "since": 41,
+      "anchors": [
+        "cap.operation.profile@1",
+        "ux.operation.profile.workspace@1",
+        "flow.operation.profile.lifecycle@1",
+        "check.operation.profile.acceptance@1"
+      ]
+    },
+    "module.membership.segments": {
+      "depth": "D2",
+      "since": 41,
+      "anchors": [
+        "cap.operation.segments@1",
+        "ux.operation.segments.workspace@1",
+        "flow.operation.segments.lifecycle@1",
+        "check.operation.segments.acceptance@1"
+      ]
+    },
+    "module.membership.tier": {
+      "depth": "D2",
+      "since": 41,
+      "anchors": [
+        "cap.operation.tier@1",
+        "ux.operation.tier.workspace@1",
+        "flow.operation.tier.lifecycle@1",
+        "check.operation.tier.acceptance@1"
+      ]
+    },
+    "module.membership.benefit": {
+      "depth": "D2",
+      "since": 41,
+      "anchors": [
+        "cap.operation.benefit@1",
+        "ux.operation.benefit.workspace@1",
+        "flow.operation.benefit.lifecycle@1",
+        "check.operation.benefit.acceptance@1"
+      ]
     }
   },
   "flows": {
@@ -1339,6 +1519,48 @@
           "from": "会话有效",
           "to": "撤销或恢复",
           "evidence": "查看设备、回收访问或人工恢复"
+        }
+      ]
+    },
+    "flow.operation.workflow.lifecycle@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "核对原对象与范围",
+          "lane": "流程管理员"
+        },
+        {
+          "label": "执行流程版本、等待与异常恢复",
+          "lane": "流程管理员"
+        },
+        {
+          "label": "核对权威业务回执",
+          "lane": "业务复核"
+        }
+      ],
+      "branches": [
+        {
+          "clause": 0,
+          "step": 1
+        }
+      ],
+      "transitions": [
+        {
+          "from": "待核对",
+          "to": "执行中",
+          "evidence": "核对原对象与范围"
+        },
+        {
+          "from": "执行中",
+          "to": "待确认",
+          "evidence": "执行流程版本、等待与异常恢复"
+        },
+        {
+          "from": "待确认",
+          "to": "回执已核",
+          "evidence": "核对权威业务回执"
         }
       ]
     }

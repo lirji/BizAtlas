@@ -944,3 +944,22 @@ test("R40 注册示意、登录原型和会话流转仍按精确发行开放", a
   await page.getByText("跨系统泳道", { exact: true }).click();
   await expect(page.getByLabel("跨系统泳道，可横向滚动")).toBeVisible();
 });
+
+test("R41 临时授权示意、决策表及工作流恢复原型可操作", async ({ page }) => {
+  await authenticate(page, "/knowledge/cap.operation.role-permissions/1?release=41");
+  const image = page.getByRole("img", { name: /授权范围预检、批准、实际生效和期满回收/ });
+  await image.scrollIntoViewIfNeeded();
+  await expect.poll(() => image.evaluate((item: HTMLImageElement) => item.naturalWidth)).toBeGreaterThan(0);
+  const comparison = page.getByRole("figure", { name: "区域代班的构拟权限决策 · 模拟数据" });
+  await comparison.getByRole("radiogroup").getByText("代班到期", { exact: true }).click();
+  await expect(comparison).toContainText("停止代班授予");
+  await page.goto("/knowledge/ux.operation.workflow.workspace/1?release=41");
+  const preview = page.locator("#preview");
+  await expect(preview.getByRole("navigation", { name: "原型操作流程" })).toBeVisible();
+  await preview.getByRole("tab", { name: "状态演示" }).click();
+  await preview.getByRole("button", { name: "授权、版本或回执待确认" }).click();
+  await expect(preview).toContainText("历史实例按旧规则继续");
+  await page.goto("/knowledge/flow.operation.workflow.lifecycle/1?release=41");
+  await page.getByText("跨系统泳道", { exact: true }).click();
+  await expect(page.getByLabel("跨系统泳道，可横向滚动")).toBeVisible();
+});

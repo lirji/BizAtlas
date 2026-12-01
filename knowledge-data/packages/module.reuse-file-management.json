@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-41",
+  "id": "pkg.module.reuse-file-management",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "文件管理研究参考",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "文件版本、分享与受控恢复。内容版本、分享授权和机器处理结果独立保存。未确认用途授权不出现在公共素材清单。",
+  "members": [
+    {
+      "ref": "cap.operation.file-management@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 文件版本、分享与受控恢复"
+    },
+    {
+      "ref": "scn.operation.file-management@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 文件版本、分享与受控恢复演练"
+    },
+    {
+      "ref": "fn.operation.file-management.operate@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 文件版本、分享与受控恢复操作"
+    },
+    {
+      "ref": "rule.operation.file-management.conditions@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 文件版本、分享与受控恢复判断条件"
+    },
+    {
+      "ref": "ux.operation.file-management.workspace@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 文件版本、分享与受控恢复工作页"
+    },
+    {
+      "ref": "flow.operation.file-management.lifecycle@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 文件版本、分享与受控恢复流程"
+    },
+    {
+      "ref": "case.operation.file-management.case@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 文件版本、分享与受控恢复构拟案例"
+    },
+    {
+      "ref": "check.operation.file-management.acceptance@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 文件版本、分享与受控恢复验收"
+    }
+  ],
+  "relations": [
+    "rel.cap.operation.file-management.has-scenario.scn.operation.file-management@1",
+    "rel.scn.operation.file-management.realized-by.fn.operation.file-management.operate@1",
+    "rel.rule.operation.file-management.conditions.governs.fn.operation.file-management.operate@1",
+    "rel.ux.operation.file-management.workspace.related-to.fn.operation.file-management.operate@1",
+    "rel.check.operation.file-management.acceptance.related-to.flow.operation.file-management.lifecycle@1",
+    "rel.flow.operation.file-management.lifecycle.references.case.operation.file-management.case@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "授权来源、隔离策略和备份恢复仍等真实系统核验。"
+  ],
+  "reviewTrigger": "来源、企业规则或系统职责范围变化时复核"
+}

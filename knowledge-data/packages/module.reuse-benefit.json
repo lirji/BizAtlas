@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-41",
+  "id": "pkg.module.reuse-benefit",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "会员权益研究参考",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "权益台账、占用核销与回滚。领取、占用、核销、释放及到期各有对应事件，迟到回执按原权益实例去重与复核。",
+  "members": [
+    {
+      "ref": "cap.operation.benefit@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 权益台账、占用核销与回滚"
+    },
+    {
+      "ref": "scn.operation.benefit@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 权益台账、占用核销与回滚演练"
+    },
+    {
+      "ref": "fn.operation.benefit.operate@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 权益台账、占用核销与回滚操作"
+    },
+    {
+      "ref": "rule.operation.benefit.conditions@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 权益台账、占用核销与回滚判断条件"
+    },
+    {
+      "ref": "cap.operation.benefit.issue-ledger@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 发放与重复登记"
+    },
+    {
+      "ref": "scn.operation.benefit.issue-ledger@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 发放与重复登记演练"
+    },
+    {
+      "ref": "cap.operation.benefit.hold-and-confirm@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 领取、占用与核销"
+    },
+    {
+      "ref": "scn.operation.benefit.hold-and-confirm@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 领取、占用与核销演练"
+    },
+    {
+      "ref": "cap.operation.benefit.restore-used@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 取消、退货和权益回滚"
+    },
+    {
+      "ref": "scn.operation.benefit.restore-used@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 取消、退货和权益回滚演练"
+    },
+    {
+      "ref": "cap.operation.benefit.reissue-expiration@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 权益到期或授权补发"
+    },
+    {
+      "ref": "scn.operation.benefit.reissue-expiration@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 权益到期或授权补发演练"
+    },
+    {
+      "ref": "ux.operation.benefit.workspace@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 权益台账、占用核销与回滚工作页"
+    },
+    {
+      "ref": "flow.operation.benefit.lifecycle@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 权益台账、占用核销与回滚流程"
+    },
+    {
+      "ref": "case.operation.benefit.case@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 权益台账、占用核销与回滚构拟案例"
+    },
+    {
+      "ref": "check.operation.benefit.acceptance@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 权益台账、占用核销与回滚验收"
+    }
+  ],
+  "relations": [
+    "rel.cap.operation.benefit.has-scenario.scn.operation.benefit@1",
+    "rel.scn.operation.benefit.realized-by.fn.operation.benefit.operate@1",
+    "rel.rule.operation.benefit.conditions.governs.fn.operation.benefit.operate@1",
+    "rel.cap.operation.benefit.contains.cap.operation.benefit.issue-ledger@1",
+    "rel.cap.operation.benefit.issue-ledger.has-scenario.scn.operation.benefit.issue-ledger@1",
+    "rel.scn.operation.benefit.issue-ledger.realized-by.fn.operation.benefit.operate@1",
+    "rel.cap.operation.benefit.contains.cap.operation.benefit.hold-and-confirm@1",
+    "rel.cap.operation.benefit.hold-and-confirm.has-scenario.scn.operation.benefit.hold-and-confirm@1",
+    "rel.scn.operation.benefit.hold-and-confirm.realized-by.fn.operation.benefit.operate@1",
+    "rel.cap.operation.benefit.contains.cap.operation.benefit.restore-used@1",
+    "rel.cap.operation.benefit.restore-used.has-scenario.scn.operation.benefit.restore-used@1",
+    "rel.scn.operation.benefit.restore-used.realized-by.fn.operation.benefit.operate@1",
+    "rel.cap.operation.benefit.contains.cap.operation.benefit.reissue-expiration@1",
+    "rel.cap.operation.benefit.reissue-expiration.has-scenario.scn.operation.benefit.reissue-expiration@1",
+    "rel.scn.operation.benefit.reissue-expiration.realized-by.fn.operation.benefit.operate@1",
+    "rel.ux.operation.benefit.workspace.related-to.fn.operation.benefit.operate@1",
+    "rel.check.operation.benefit.acceptance.related-to.flow.operation.benefit.lifecycle@1",
+    "rel.flow.operation.benefit.lifecycle.references.case.operation.benefit.case@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "行业权益、责任、退款规则及成本核算需要实际协议和样本。"
+  ],
+  "reviewTrigger": "来源、企业规则或系统职责范围变化时复核"
+}

@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-41",
+  "id": "pkg.module.reuse-role-permissions",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "角色与数据权限研究参考",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "岗位授权与数据范围。可以分配的角色不能超出管理员自己的分配许可。撤销时重算合并权限，保留生效版本和回执。",
+  "members": [
+    {
+      "ref": "cap.operation.role-permissions@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 岗位授权与数据范围"
+    },
+    {
+      "ref": "scn.operation.role-permissions@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 岗位授权与数据范围演练"
+    },
+    {
+      "ref": "fn.operation.role-permissions.operate@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 岗位授权与数据范围操作"
+    },
+    {
+      "ref": "rule.operation.role-permissions.conditions@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 岗位授权与数据范围判断条件"
+    },
+    {
+      "ref": "cap.operation.role-permissions.position-grants@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 岗位授权审批"
+    },
+    {
+      "ref": "scn.operation.role-permissions.position-grants@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 岗位授权审批演练"
+    },
+    {
+      "ref": "cap.operation.role-permissions.object-scope@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 对象和行访问范围"
+    },
+    {
+      "ref": "scn.operation.role-permissions.object-scope@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 对象和行访问范围演练"
+    },
+    {
+      "ref": "cap.operation.role-permissions.field-level@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 字段脱敏与导出权"
+    },
+    {
+      "ref": "scn.operation.role-permissions.field-level@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 字段脱敏与导出权演练"
+    },
+    {
+      "ref": "cap.operation.role-permissions.grant-review@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 授权续期复核和回收"
+    },
+    {
+      "ref": "scn.operation.role-permissions.grant-review@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 授权续期复核和回收演练"
+    },
+    {
+      "ref": "ux.operation.role-permissions.workspace@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 岗位授权与数据范围工作页"
+    },
+    {
+      "ref": "flow.operation.role-permissions.lifecycle@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 岗位授权与数据范围流程"
+    },
+    {
+      "ref": "case.operation.role-permissions.case@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 岗位授权与数据范围构拟案例"
+    },
+    {
+      "ref": "check.operation.role-permissions.acceptance@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 岗位授权与数据范围验收"
+    },
+    {
+      "ref": "case.operation.role-permissions.product-comparison@1",
+      "role": "REQUIRED",
+      "reason": "按实际产品比较业务范围与差异"
+    }
+  ],
+  "relations": [
+    "rel.cap.operation.role-permissions.has-scenario.scn.operation.role-permissions@1",
+    "rel.scn.operation.role-permissions.realized-by.fn.operation.role-permissions.operate@1",
+    "rel.rule.operation.role-permissions.conditions.governs.fn.operation.role-permissions.operate@1",
+    "rel.cap.operation.role-permissions.contains.cap.operation.role-permissions.position-grants@1",
+    "rel.cap.operation.role-permissions.position-grants.has-scenario.scn.operation.role-permissions.position-grants@1",
+    "rel.scn.operation.role-permissions.position-grants.realized-by.fn.operation.role-permissions.operate@1",
+    "rel.cap.operation.role-permissions.contains.cap.operation.role-permissions.object-scope@1",
+    "rel.cap.operation.role-permissions.object-scope.has-scenario.scn.operation.role-permissions.object-scope@1",
+    "rel.scn.operation.role-permissions.object-scope.realized-by.fn.operation.role-permissions.operate@1",
+    "rel.cap.operation.role-permissions.contains.cap.operation.role-permissions.field-level@1",
+    "rel.cap.operation.role-permissions.field-level.has-scenario.scn.operation.role-permissions.field-level@1",
+    "rel.scn.operation.role-permissions.field-level.realized-by.fn.operation.role-permissions.operate@1",
+    "rel.cap.operation.role-permissions.contains.cap.operation.role-permissions.grant-review@1",
+    "rel.cap.operation.role-permissions.grant-review.has-scenario.scn.operation.role-permissions.grant-review@1",
+    "rel.scn.operation.role-permissions.grant-review.realized-by.fn.operation.role-permissions.operate@1",
+    "rel.ux.operation.role-permissions.workspace.related-to.fn.operation.role-permissions.operate@1",
+    "rel.check.operation.role-permissions.acceptance.related-to.flow.operation.role-permissions.lifecycle@1",
+    "rel.flow.operation.role-permissions.lifecycle.references.case.operation.role-permissions.case@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "跨法人委托和稀有的字段联动权限须用实际权限样本复核。"
+  ],
+  "reviewTrigger": "来源、企业规则或系统职责范围变化时复核"
+}

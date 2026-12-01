@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-41",
+  "id": "pkg.module.reuse-review",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "审核管理研究参考",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "审批审查与退回补料。审批岗位只能对当前有效待办决定；支付、过账等业务后续动作有独立回执。",
+  "members": [
+    {
+      "ref": "cap.operation.review@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 审批审查与退回补料"
+    },
+    {
+      "ref": "scn.operation.review@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 审批审查与退回补料演练"
+    },
+    {
+      "ref": "fn.operation.review.operate@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 审批审查与退回补料操作"
+    },
+    {
+      "ref": "rule.operation.review.conditions@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 审批审查与退回补料判断条件"
+    },
+    {
+      "ref": "ux.operation.review.workspace@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 审批审查与退回补料工作页"
+    },
+    {
+      "ref": "flow.operation.review.lifecycle@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 审批审查与退回补料流程"
+    },
+    {
+      "ref": "case.operation.review.case@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 审批审查与退回补料构拟案例"
+    },
+    {
+      "ref": "check.operation.review.acceptance@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 审批审查与退回补料验收"
+    }
+  ],
+  "relations": [
+    "rel.cap.operation.review.has-scenario.scn.operation.review@1",
+    "rel.scn.operation.review.realized-by.fn.operation.review.operate@1",
+    "rel.rule.operation.review.conditions.governs.fn.operation.review.operate@1",
+    "rel.ux.operation.review.workspace.related-to.fn.operation.review.operate@1",
+    "rel.check.operation.review.acceptance.related-to.flow.operation.review.lifecycle@1",
+    "rel.flow.operation.review.lifecycle.references.case.operation.review.case@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "真实审批职责和业务自审例外需要按组织核验。"
+  ],
+  "reviewTrigger": "来源、企业规则或系统职责范围变化时复核"
+}

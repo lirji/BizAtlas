@@ -1,5 +1,5 @@
 {
-  "version": "seed-40",
+  "version": "seed-41",
   "classification": {
     "terminal": [
       "terminal.ops",
@@ -2985,7 +2985,17 @@
                   "definition": "批量动作按明确目标集处理并提供逐项结果。",
                   "status": "CANDIDATE",
                   "ref": "cap.generic.bulk@3",
-                  "children": [],
+                  "children": [
+                    {
+                      "key": "operation.bulk",
+                      "level": "L3",
+                      "children": [],
+                      "title": "批量操作预检与逐行结果",
+                      "status": "CANDIDATE",
+                      "ref": "cap.operation.bulk@1",
+                      "definition": "批量操作预检与逐行结果。预览范围只是候选，执行端按当前权限与业务状态再次确认，失败行可逐条重试。"
+                    }
+                  ],
                   "key": "cap.generic.bulk"
                 },
                 {
@@ -2994,7 +3004,17 @@
                   "definition": "按影响与授权追溯影响业务对象的操作及结果。",
                   "status": "CANDIDATE",
                   "ref": "cap.generic.audit@2",
-                  "children": [],
+                  "children": [
+                    {
+                      "key": "operation.audit",
+                      "level": "L3",
+                      "children": [],
+                      "title": "审计检索、访问与受控导出",
+                      "status": "CANDIDATE",
+                      "ref": "cap.operation.audit@1",
+                      "definition": "审计检索、访问与受控导出。审计范围受企业与应用的角色影响，导出记录应保留字段掩码、有效期限及授予依据。"
+                    }
+                  ],
                   "key": "cap.generic.audit"
                 }
               ],
@@ -3052,7 +3072,17 @@
                   "definition": "在变更承诺前提供输入、重复、依赖、作用范围及可恢复反馈。",
                   "status": "CANDIDATE",
                   "ref": "cap.admin.import-preflight@1",
-                  "children": []
+                  "children": [
+                    {
+                      "key": "operation.exchange",
+                      "level": "L3",
+                      "children": [],
+                      "title": "导入映射、差错恢复与证据",
+                      "status": "CANDIDATE",
+                      "ref": "cap.operation.exchange@1",
+                      "definition": "导入映射、差错恢复与证据。同一来源的不同记录用稳定行键区分。覆盖策略应明确既有字段是保留、替换还是清空。"
+                    }
+                  ]
                 }
               ]
             },
@@ -3063,7 +3093,17 @@
               "level": "L1",
               "status": "CANDIDATE",
               "ref": "cap.backoffice.task@1",
-              "children": []
+              "children": [
+                {
+                  "key": "operation.task",
+                  "level": "L2",
+                  "children": [],
+                  "title": "跨系统待办认领与回收",
+                  "status": "CANDIDATE",
+                  "ref": "cap.operation.task@1",
+                  "definition": "跨系统待办认领与回收。有并发认领时仅一个有效责任人；源系统动作未确认时显示等待回执。"
+                }
+              ]
             },
             {
               "key": "node.cap.backoffice.notifications",
@@ -3072,7 +3112,17 @@
               "level": "L1",
               "status": "CANDIDATE",
               "ref": "cap.backoffice.notifications@1",
-              "children": []
+              "children": [
+                {
+                  "key": "operation.notifications",
+                  "level": "L2",
+                  "children": [],
+                  "title": "消息订阅、回执与重发",
+                  "status": "CANDIDATE",
+                  "ref": "cap.operation.notifications@1",
+                  "definition": "消息订阅、回执与重发。受理、已发送、送达、已读四类状态来自各自证据，渠道不支持时保留未知。"
+                }
+              ]
             },
             {
               "key": "node.cap.backoffice.configuration",
@@ -3081,7 +3131,17 @@
               "level": "L1",
               "status": "CANDIDATE",
               "ref": "cap.backoffice.configuration@1",
-              "children": []
+              "children": [
+                {
+                  "key": "operation.configuration",
+                  "level": "L2",
+                  "children": [],
+                  "title": "配置变更、灰度与回退",
+                  "status": "CANDIDATE",
+                  "ref": "cap.operation.configuration@1",
+                  "definition": "配置变更、灰度与回退。允许修改草稿的角色不能自动发布到全量。当前配置版本有变化时重新核对差异。"
+                }
+              ]
             },
             {
               "key": "node.cap.backoffice.monitoring",
@@ -3090,7 +3150,26 @@
               "level": "L1",
               "status": "CANDIDATE",
               "ref": "cap.backoffice.monitoring@1",
-              "children": []
+              "children": [
+                {
+                  "key": "operation.monitoring",
+                  "level": "L2",
+                  "children": [],
+                  "title": "告警评估、数据缺失和处置",
+                  "status": "CANDIDATE",
+                  "ref": "cap.operation.monitoring@1",
+                  "definition": "告警评估、数据缺失和处置。不同指标独立配置缺数策略，值班确认并不结束技术恢复。"
+                }
+              ]
+            },
+            {
+              "key": "operation.file-management",
+              "level": "L1",
+              "children": [],
+              "title": "文件版本、分享与受控恢复",
+              "status": "CANDIDATE",
+              "ref": "cap.operation.file-management@1",
+              "definition": "文件版本、分享与受控恢复。内容版本、分享授权和机器处理结果独立保存。未确认用途授权不出现在公共素材清单。"
             }
           ]
         },
@@ -3102,39 +3181,49 @@
           "groups": [
             {
               "level": "L1",
-              "title": "授权管理",
-              "status": "PLANNED",
+              "title": "岗位授权与数据范围",
+              "status": "CANDIDATE",
               "children": [
                 {
                   "level": "L2",
-                  "title": "岗位授权",
-                  "status": "PLANNED",
+                  "title": "岗位授权审批",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-7ada02ec7f47"
+                  "key": "planned-7ada02ec7f47",
+                  "ref": "cap.operation.role-permissions.position-grants@1",
+                  "definition": "检查申请所需角色的权属、范围和有效期限。"
                 },
                 {
                   "level": "L2",
-                  "title": "对象范围",
-                  "status": "PLANNED",
+                  "title": "对象和行访问范围",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-cc36a1a0b15f"
+                  "key": "planned-cc36a1a0b15f",
+                  "ref": "cap.operation.role-permissions.object-scope@1",
+                  "definition": "按照所属部门、本人负责对象或委托范围判断数据可读。"
                 },
                 {
                   "level": "L2",
-                  "title": "字段权限",
-                  "status": "PLANNED",
+                  "title": "字段脱敏与导出权",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-62ed71b6fcdc"
+                  "key": "planned-62ed71b6fcdc",
+                  "ref": "cap.operation.role-permissions.field-level@1",
+                  "definition": "按字段定义和场景决定明文、脱敏或不返回。"
                 },
                 {
                   "level": "L2",
-                  "title": "授权复核和回收",
-                  "status": "PLANNED",
+                  "title": "授权续期复核和回收",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-fee1bfa7fd61"
+                  "key": "planned-fee1bfa7fd61",
+                  "ref": "cap.operation.role-permissions.grant-review@1",
+                  "definition": "确认持续需要的授权，并回收离职、调岗或逾期的临时授权。"
                 }
               ],
-              "key": "planned-e26e22b18772"
+              "key": "planned-e26e22b18772",
+              "ref": "cap.operation.role-permissions@1",
+              "definition": "岗位授权与数据范围。可以分配的角色不能超出管理员自己的分配许可。撤销时重算合并权限，保留生效版本和回执。"
             },
             {
               "key": "node.cap.backoffice.organization",
@@ -3143,7 +3232,17 @@
               "level": "L1",
               "status": "CANDIDATE",
               "ref": "cap.backoffice.organization@1",
-              "children": []
+              "children": [
+                {
+                  "key": "operation.organization",
+                  "level": "L2",
+                  "children": [],
+                  "title": "部门调整与资源承接",
+                  "status": "CANDIDATE",
+                  "ref": "cap.operation.organization@1",
+                  "definition": "部门调整与资源承接。部门调整时，继承经审批的管理范围；新增范围必须由有分配权的岗位确认。"
+                }
+              ]
             },
             {
               "key": "node.cap.backoffice.user-management",
@@ -3152,7 +3251,17 @@
               "level": "L1",
               "status": "CANDIDATE",
               "ref": "cap.backoffice.user-management@1",
-              "children": []
+              "children": [
+                {
+                  "key": "operation.user-management",
+                  "level": "L2",
+                  "children": [],
+                  "title": "成员离职与授权回收",
+                  "status": "CANDIDATE",
+                  "ref": "cap.operation.user-management@1",
+                  "definition": "成员离职与授权回收。停用、授权回收与资源转交分别返回结果。一项成功不能代表全部完成。"
+                }
+              ]
             }
           ]
         },
@@ -3224,7 +3333,17 @@
               "level": "L1",
               "status": "CANDIDATE",
               "ref": "cap.backoffice.review@1",
-              "children": []
+              "children": [
+                {
+                  "key": "operation.review",
+                  "level": "L2",
+                  "children": [],
+                  "title": "审批审查与退回补料",
+                  "status": "CANDIDATE",
+                  "ref": "cap.operation.review@1",
+                  "definition": "审批审查与退回补料。审批岗位只能对当前有效待办决定；支付、过账等业务后续动作有独立回执。"
+                }
+              ]
             },
             {
               "key": "node.cap.backoffice.workflow",
@@ -3233,7 +3352,17 @@
               "level": "L1",
               "status": "CANDIDATE",
               "ref": "cap.backoffice.workflow@1",
-              "children": []
+              "children": [
+                {
+                  "key": "operation.workflow",
+                  "level": "L2",
+                  "children": [],
+                  "title": "流程版本、等待与异常恢复",
+                  "status": "CANDIDATE",
+                  "ref": "cap.operation.workflow@1",
+                  "definition": "流程版本、等待与异常恢复。流程版本、一项外部动作和原业务主键各自固定，恢复前须查目标系统实际结果。"
+                }
+              ]
             }
           ]
         },
@@ -3291,58 +3420,137 @@
               "title": "组织架构",
               "domain": "domain.access",
               "refs": [
-                "cap.backoffice.organization@1"
+                "cap.backoffice.organization@1",
+                "cap.operation.organization@1",
+                "scn.operation.organization@1",
+                "fn.operation.organization.operate@1",
+                "rule.operation.organization.conditions@1",
+                "ux.operation.organization.workspace@1",
+                "flow.operation.organization.lifecycle@1",
+                "case.operation.organization.case@1",
+                "check.operation.organization.acceptance@1"
               ],
-              "definition": "控制组织身份、父子关系和数据视图继承，让历史业务可审计。",
+              "definition": "部门调整与资源承接。部门调整时，继承经审批的管理范围；新增范围必须由有分配权的岗位确认。",
               "objects": [
-                "后台管理员为连锁新增组织或调整区域归属"
+                "原部门ID",
+                "目标上级",
+                "生效时间"
               ],
               "lifecycle": [
-                "创建或迁移",
-                "检查管理范围及循环",
-                "同步可见性",
-                "复核历史归属"
+                "核对原对象与范围",
+                "执行部门调整与资源承接",
+                "核对权威业务回执",
+                "处理异常或完成"
               ],
               "gaps": [
-                "跨法人委托与组织树合并待验证"
-              ]
+                "组织实际配置、可接入渠道及处理责任需以企业权限、协议和业务记录核验。"
+              ],
+              "researchPack": "pkg.module.reuse-organization@1"
             },
             {
               "key": "module.b-end.user-management",
               "title": "后台用户管理",
               "domain": "domain.access",
               "refs": [
-                "cap.backoffice.user-management@1"
+                "cap.backoffice.user-management@1",
+                "cap.operation.user-management@1",
+                "scn.operation.user-management@1",
+                "fn.operation.user-management.operate@1",
+                "rule.operation.user-management.conditions@1",
+                "ux.operation.user-management.workspace@1",
+                "flow.operation.user-management.lifecycle@1",
+                "case.operation.user-management.case@1",
+                "check.operation.user-management.acceptance@1"
               ],
-              "definition": "管理邀请、任职、角色绑定、临时授权和离岗回收。",
+              "definition": "成员离职与授权回收。停用、授权回收与资源转交分别返回结果。一项成功不能代表全部完成。",
               "objects": [
-                "组织管理员给员工分配岗位或收回访问"
+                "成员ID",
+                "离职时间",
+                "资源接收人"
               ],
               "lifecycle": [
-                "邀请绑定",
-                "核对组织",
-                "选角色和有效期",
-                "停用及交接"
+                "核对原对象与范围",
+                "执行成员离职与授权回收",
+                "核对权威业务回执",
+                "处理异常或完成"
               ],
               "gaps": [
-                "跨组织兼职、紧急授权和回收延迟待核验"
-              ]
+                "组织实际配置、可接入渠道及处理责任需以企业权限、协议和业务记录核验。"
+              ],
+              "researchPack": "pkg.module.reuse-user-management@1"
             },
             {
               "key": "module.b-end.role-permissions",
               "title": "角色与数据权限",
               "domain": "domain.access",
               "refs": [
-                "access.generic.scope@2"
-              ]
+                "access.generic.scope@2",
+                "cap.operation.role-permissions@1",
+                "scn.operation.role-permissions@1",
+                "fn.operation.role-permissions.operate@1",
+                "rule.operation.role-permissions.conditions@1",
+                "cap.operation.role-permissions.position-grants@1",
+                "scn.operation.role-permissions.position-grants@1",
+                "cap.operation.role-permissions.object-scope@1",
+                "scn.operation.role-permissions.object-scope@1",
+                "cap.operation.role-permissions.field-level@1",
+                "scn.operation.role-permissions.field-level@1",
+                "cap.operation.role-permissions.grant-review@1",
+                "scn.operation.role-permissions.grant-review@1",
+                "ux.operation.role-permissions.workspace@1",
+                "flow.operation.role-permissions.lifecycle@1",
+                "case.operation.role-permissions.case@1",
+                "check.operation.role-permissions.acceptance@1",
+                "case.operation.role-permissions.product-comparison@1"
+              ],
+              "definition": "岗位授权与数据范围。可以分配的角色不能超出管理员自己的分配许可。撤销时重算合并权限，保留生效版本和回执。",
+              "objects": [
+                "岗位角色",
+                "目标对象",
+                "数据及字段范围"
+              ],
+              "lifecycle": [
+                "核对原对象与范围",
+                "执行岗位授权与数据范围",
+                "核对权威业务回执",
+                "处理异常或完成"
+              ],
+              "gaps": [
+                "跨法人委托和稀有的字段联动权限须用实际权限样本复核。"
+              ],
+              "researchPack": "pkg.module.reuse-role-permissions@1"
             },
             {
               "key": "module.b-end.audit",
               "title": "日志审计",
               "domain": "domain.admin",
               "refs": [
-                "cap.generic.audit@2"
-              ]
+                "cap.generic.audit@2",
+                "cap.operation.audit@1",
+                "scn.operation.audit@1",
+                "fn.operation.audit.operate@1",
+                "rule.operation.audit.conditions@1",
+                "ux.operation.audit.workspace@1",
+                "flow.operation.audit.lifecycle@1",
+                "case.operation.audit.case@1",
+                "check.operation.audit.acceptance@1"
+              ],
+              "definition": "审计检索、访问与受控导出。审计范围受企业与应用的角色影响，导出记录应保留字段掩码、有效期限及授予依据。",
+              "objects": [
+                "操作人",
+                "事件时间与时区",
+                "对象ID"
+              ],
+              "lifecycle": [
+                "核对原对象与范围",
+                "执行审计检索、访问与受控导出",
+                "核对权威业务回执",
+                "处理异常或完成"
+              ],
+              "gaps": [
+                "保留期限和必要告知以组织适用制度和合规确认执行。"
+              ],
+              "researchPack": "pkg.module.reuse-audit@1"
             },
             {
               "key": "module.b-end.approval-routing",
@@ -3388,6 +3596,37 @@
                 "跨组织会签、复杂加签、供应商/离职代理权限及合规证据继续补样本。"
               ],
               "researchPack": "pkg.module.approval-routing@1"
+            },
+            {
+              "key": "module.b-end.file-management",
+              "title": "文件管理",
+              "domain": "domain.admin",
+              "refs": [
+                "cap.operation.file-management@1",
+                "scn.operation.file-management@1",
+                "fn.operation.file-management.operate@1",
+                "rule.operation.file-management.conditions@1",
+                "ux.operation.file-management.workspace@1",
+                "flow.operation.file-management.lifecycle@1",
+                "case.operation.file-management.case@1",
+                "check.operation.file-management.acceptance@1"
+              ],
+              "definition": "文件版本、分享与受控恢复。内容版本、分享授权和机器处理结果独立保存。未确认用途授权不出现在公共素材清单。",
+              "objects": [
+                "文件ID",
+                "版本",
+                "分享对象及有效期"
+              ],
+              "lifecycle": [
+                "核对原对象与范围",
+                "执行文件版本、分享与受控恢复",
+                "核对权威业务回执",
+                "处理异常或完成"
+              ],
+              "gaps": [
+                "授权来源、隔离策略和备份恢复仍等真实系统核验。"
+              ],
+              "researchPack": "pkg.module.reuse-file-management@1"
             }
           ]
         },
@@ -3424,44 +3663,65 @@
               "domain": "domain.approval",
               "refs": [
                 "cap.backoffice.review@1",
-                "ux.backoffice.approval-inbox@1"
+                "ux.backoffice.approval-inbox@1",
+                "cap.operation.review@1",
+                "scn.operation.review@1",
+                "fn.operation.review.operate@1",
+                "rule.operation.review.conditions@1",
+                "ux.operation.review.workspace@1",
+                "flow.operation.review.lifecycle@1",
+                "case.operation.review.case@1",
+                "check.operation.review.acceptance@1"
               ],
-              "definition": "管理审核待办、材料版本、加签或驳回、结果归档。",
+              "definition": "审批审查与退回补料。审批岗位只能对当前有效待办决定；支付、过账等业务后续动作有独立回执。",
               "objects": [
-                "审核员收到带资料的变更或人工申请"
+                "审批单",
+                "版本",
+                "当前处理人"
               ],
               "lifecycle": [
-                "承接提交",
-                "冻结材料",
-                "校验审核权限",
-                "批准或驳回",
-                "返回可追溯结果"
+                "核对原对象与范围",
+                "执行审批审查与退回补料",
+                "核对权威业务回执",
+                "处理异常或完成"
               ],
               "gaps": [
-                "转审规则、回退后版本、职务冲突需制度确认"
-              ]
+                "真实审批职责和业务自审例外需要按组织核验。"
+              ],
+              "researchPack": "pkg.module.reuse-review@1"
             },
             {
               "key": "module.b-end.workflow",
               "title": "工作流",
               "domain": "domain.approval",
               "refs": [
-                "cap.backoffice.workflow@1"
+                "cap.backoffice.workflow@1",
+                "cap.operation.workflow@1",
+                "scn.operation.workflow@1",
+                "fn.operation.workflow.operate@1",
+                "rule.operation.workflow.conditions@1",
+                "ux.operation.workflow.workspace@1",
+                "flow.operation.workflow.lifecycle@1",
+                "case.operation.workflow.case@1",
+                "check.operation.workflow.acceptance@1",
+                "case.operation.workflow.product-comparison@1"
               ],
-              "definition": "按定义版本和流程实例跟踪节点、人工交互和暂停恢复。",
+              "definition": "流程版本、等待与异常恢复。流程版本、一项外部动作和原业务主键各自固定，恢复前须查目标系统实际结果。",
               "objects": [
-                "运营负责人配置可重试的多阶段办理过程"
+                "实例ID",
+                "定义版本",
+                "故障步骤"
               ],
               "lifecycle": [
-                "确定版本",
-                "触发实例",
-                "处理任务和并行汇合",
-                "异常补偿",
-                "归档"
+                "核对原对象与范围",
+                "执行流程版本、等待与异常恢复",
+                "核对权威业务回执",
+                "处理异常或完成"
               ],
               "gaps": [
-                "动态加签与跨团队时限尚需真实样本"
-              ]
+                "组织实际配置、可接入渠道及处理责任需以企业权限、协议和业务记录核验。"
+              ],
+              "researchPack": "pkg.module.reuse-workflow@1"
             },
             {
               "key": "module.b-end.bulk",
@@ -3469,8 +3729,32 @@
               "domain": "domain.admin",
               "refs": [
                 "cap.generic.bulk@3",
-                "rule.generic.bulk-scope@2"
-              ]
+                "rule.generic.bulk-scope@2",
+                "cap.operation.bulk@1",
+                "scn.operation.bulk@1",
+                "fn.operation.bulk.operate@1",
+                "rule.operation.bulk.conditions@1",
+                "ux.operation.bulk.workspace@1",
+                "flow.operation.bulk.lifecycle@1",
+                "case.operation.bulk.case@1",
+                "check.operation.bulk.acceptance@1"
+              ],
+              "definition": "批量操作预检与逐行结果。预览范围只是候选，执行端按当前权限与业务状态再次确认，失败行可逐条重试。",
+              "objects": [
+                "对象ID清单",
+                "过滤快照",
+                "授权范围"
+              ],
+              "lifecycle": [
+                "核对原对象与范围",
+                "执行批量操作预检与逐行结果",
+                "核对权威业务回执",
+                "处理异常或完成"
+              ],
+              "gaps": [
+                "组织实际配置、可接入渠道及处理责任需以企业权限、协议和业务记录核验。"
+              ],
+              "researchPack": "pkg.module.reuse-bulk@1"
             },
             {
               "key": "module.b-end.exchange",
@@ -3483,8 +3767,32 @@
                 "cap.admin.partial-import-recovery@1",
                 "fn.admin.retry-uncommitted-import-rows@1",
                 "ux.admin.import-recovery-desk@1",
-                "scn.admin.import-recovery-revision@1"
-              ]
+                "scn.admin.import-recovery-revision@1",
+                "cap.operation.exchange@1",
+                "scn.operation.exchange@1",
+                "fn.operation.exchange.operate@1",
+                "rule.operation.exchange.conditions@1",
+                "ux.operation.exchange.workspace@1",
+                "flow.operation.exchange.lifecycle@1",
+                "case.operation.exchange.case@1",
+                "check.operation.exchange.acceptance@1"
+              ],
+              "definition": "导入映射、差错恢复与证据。同一来源的不同记录用稳定行键区分。覆盖策略应明确既有字段是保留、替换还是清空。",
+              "objects": [
+                "文件版本",
+                "字段映射",
+                "源行键"
+              ],
+              "lifecycle": [
+                "核对原对象与范围",
+                "执行导入映射、差错恢复与证据",
+                "核对权威业务回执",
+                "处理异常或完成"
+              ],
+              "gaps": [
+                "组织实际配置、可接入渠道及处理责任需以企业权限、协议和业务记录核验。"
+              ],
+              "researchPack": "pkg.module.reuse-exchange@1"
             }
           ]
         },
@@ -3496,64 +3804,97 @@
               "title": "任务中心",
               "domain": "domain.admin",
               "refs": [
-                "cap.backoffice.task@1"
+                "cap.backoffice.task@1",
+                "cap.operation.task@1",
+                "scn.operation.task@1",
+                "fn.operation.task.operate@1",
+                "rule.operation.task.conditions@1",
+                "ux.operation.task.workspace@1",
+                "flow.operation.task.lifecycle@1",
+                "case.operation.task.case@1",
+                "check.operation.task.acceptance@1"
               ],
-              "definition": "让任务有处理人、截止时间、交接依据和独立解决结论。",
+              "definition": "跨系统待办认领与回收。有并发认领时仅一个有效责任人；源系统动作未确认时显示等待回执。",
               "objects": [
-                "运营或值班人员需要接手未分配的差异任务"
+                "业务单ID",
+                "来源",
+                "责任岗位"
               ],
               "lifecycle": [
-                "生成待办",
-                "领取及指派",
-                "处理",
-                "异议复开或结案"
+                "核对原对象与范围",
+                "执行跨系统待办认领与回收",
+                "核对权威业务回执",
+                "处理异常或完成"
               ],
               "gaps": [
-                "重复路由、排班和催办频率待核验"
-              ]
+                "组织实际配置、可接入渠道及处理责任需以企业权限、协议和业务记录核验。"
+              ],
+              "researchPack": "pkg.module.reuse-task@1"
             },
             {
               "key": "module.b-end.notifications",
               "title": "消息中心",
               "domain": "domain.admin",
               "refs": [
-                "cap.backoffice.notifications@1"
+                "cap.backoffice.notifications@1",
+                "cap.operation.notifications@1",
+                "scn.operation.notifications@1",
+                "fn.operation.notifications.operate@1",
+                "rule.operation.notifications.conditions@1",
+                "ux.operation.notifications.workspace@1",
+                "flow.operation.notifications.lifecycle@1",
+                "case.operation.notifications.case@1",
+                "check.operation.notifications.acceptance@1",
+                "case.operation.notifications.product-comparison@1"
               ],
-              "definition": "按事件、模板和接收范围去重，记录送达、展示和已读。",
+              "definition": "消息订阅、回执与重发。受理、已发送、送达、已读四类状态来自各自证据，渠道不支持时保留未知。",
               "objects": [
-                "自动化任务结束，需通知被授权的接收者"
+                "通知键",
+                "订阅状态",
+                "渠道回执"
               ],
               "lifecycle": [
-                "确认触发条件",
-                "匹配模板和用户范围",
-                "投递",
-                "查询或重试"
+                "核对原对象与范围",
+                "执行消息订阅、回执与重发",
+                "核对权威业务回执",
+                "处理异常或完成"
               ],
               "gaps": [
-                "免打扰、紧急绕过、翻译和存档要核验"
-              ]
+                "组织实际配置、可接入渠道及处理责任需以企业权限、协议和业务记录核验。"
+              ],
+              "researchPack": "pkg.module.reuse-notifications@1"
             },
             {
               "key": "module.b-end.configuration",
               "title": "配置中心",
               "domain": "domain.admin",
               "refs": [
-                "cap.backoffice.configuration@1"
+                "cap.backoffice.configuration@1",
+                "cap.operation.configuration@1",
+                "scn.operation.configuration@1",
+                "fn.operation.configuration.operate@1",
+                "rule.operation.configuration.conditions@1",
+                "ux.operation.configuration.workspace@1",
+                "flow.operation.configuration.lifecycle@1",
+                "case.operation.configuration.case@1",
+                "check.operation.configuration.acceptance@1"
               ],
-              "definition": "提供差异预览、类型校验、发布与撤回，记录实际读取版本。",
+              "definition": "配置变更、灰度与回退。允许修改草稿的角色不能自动发布到全量。当前配置版本有变化时重新核对差异。",
               "objects": [
-                "运营或管理员调整授权范围内的业务配置"
+                "参数键",
+                "适用范围",
+                "观测窗口"
               ],
               "lifecycle": [
-                "修改草稿",
-                "试验影响范围",
-                "审批",
-                "逐范围生效",
-                "确认或回滚"
+                "核对原对象与范围",
+                "执行配置变更、灰度与回退",
+                "核对权威业务回执",
+                "处理异常或完成"
               ],
               "gaps": [
-                "跨租户默认继承和热更新窗口待验证"
-              ]
+                "组织实际配置、可接入渠道及处理责任需以企业权限、协议和业务记录核验。"
+              ],
+              "researchPack": "pkg.module.reuse-configuration@1"
             },
             {
               "key": "module.b-end.dashboard",
@@ -3582,23 +3923,32 @@
               "title": "监控预警",
               "domain": "domain.admin",
               "refs": [
-                "cap.backoffice.monitoring@1"
+                "cap.backoffice.monitoring@1",
+                "cap.operation.monitoring@1",
+                "scn.operation.monitoring@1",
+                "fn.operation.monitoring.operate@1",
+                "rule.operation.monitoring.conditions@1",
+                "ux.operation.monitoring.workspace@1",
+                "flow.operation.monitoring.lifecycle@1",
+                "case.operation.monitoring.case@1",
+                "check.operation.monitoring.acceptance@1"
               ],
-              "definition": "对同一异常聚合告警，保留影响边界、值班人和恢复回执。",
+              "definition": "告警评估、数据缺失和处置。不同指标独立配置缺数策略，值班确认并不结束技术恢复。",
               "objects": [
-                "值班人员收到超时",
-                "延迟或账实偏差告警"
+                "监测项",
+                "观察窗",
+                "最近数据时间"
               ],
               "lifecycle": [
-                "采集信号",
-                "去重告警",
-                "定位与分派",
-                "处理",
-                "确认恢复"
+                "核对原对象与范围",
+                "执行告警评估、数据缺失和处置",
+                "核对权威业务回执",
+                "处理异常或完成"
               ],
               "gaps": [
-                "阈值与告警抑制需可回放样本"
-              ]
+                "组织实际配置、可接入渠道及处理责任需以企业权限、协议和业务记录核验。"
+              ],
+              "researchPack": "pkg.module.reuse-monitoring@1"
             }
           ]
         }
@@ -4419,49 +4769,59 @@
           "groups": [
             {
               "level": "L1",
-              "title": "会员等级运营",
-              "status": "PLANNED",
+              "title": "等级评估、资格期限与恢复",
+              "status": "CANDIDATE",
               "children": [
                 {
                   "level": "L2",
-                  "title": "等级计算和保级",
-                  "status": "PLANNED",
+                  "title": "合格余额与保级",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-67de4c3f6cbb"
+                  "key": "planned-67de4c3f6cbb",
+                  "ref": "cap.operation.tier.qualifying-balance@1",
+                  "definition": "用已确认事件和规则版本计算保级，给出差额与观察时点。"
                 },
                 {
                   "level": "L2",
-                  "title": "资格生效",
-                  "status": "PLANNED",
+                  "title": "等级资格生效",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-abf6a37d5acd"
+                  "key": "planned-abf6a37d5acd",
+                  "ref": "cap.operation.tier.tier-effective@1",
+                  "definition": "等级变化有明确生效时间，关联权益发放处理。"
                 },
                 {
                   "level": "L2",
-                  "title": "到期",
-                  "status": "PLANNED",
+                  "title": "等级资格到期",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-1f29b74ad60c"
+                  "key": "planned-1f29b74ad60c",
+                  "ref": "cap.operation.tier.tier-expiration@1",
+                  "definition": "区分评估到期日、权益到期日和宽限期。"
                 },
                 {
                   "level": "L2",
-                  "title": "降级及恢复",
-                  "status": "PLANNED",
+                  "title": "降级和补录恢复",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-372a2917a0bc"
+                  "key": "planned-372a2917a0bc",
+                  "ref": "cap.operation.tier.tier-recalculation@1",
+                  "definition": "迟到或更正交易触发可复核的等级重算。"
                 }
               ],
-              "key": "planned-0e166a1ab045"
+              "key": "planned-0e166a1ab045",
+              "ref": "cap.operation.tier@1",
+              "definition": "等级评估、资格期限与恢复。有效等级由当前评估期与规则计算。迟到事件进入复核或重算，保留之前的结果。"
             },
             {
               "level": "L1",
-              "title": "权益账管理",
-              "status": "PLANNED",
+              "title": "权益台账、占用核销与回滚",
+              "status": "CANDIDATE",
               "children": [
                 {
                   "level": "L2",
-                  "title": "发放",
-                  "status": "PLANNED",
+                  "title": "发放与重复登记",
+                  "status": "CANDIDATE",
                   "children": [
                     {
                       "level": "L3",
@@ -4471,31 +4831,41 @@
                       "key": "planned-774a57640e07"
                     }
                   ],
-                  "key": "planned-02dede2858a3"
+                  "key": "planned-02dede2858a3",
+                  "ref": "cap.operation.benefit.issue-ledger@1",
+                  "definition": "用发放计划、资格来源和唯一实例防止重复登记。"
                 },
                 {
                   "level": "L2",
-                  "title": "领取与核销",
-                  "status": "PLANNED",
+                  "title": "领取、占用与核销",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-2901ebc6133c"
+                  "key": "planned-2901ebc6133c",
+                  "ref": "cap.operation.benefit.hold-and-confirm@1",
+                  "definition": "将选择、预占、履约确认的结果独立保存。"
                 },
                 {
                   "level": "L2",
-                  "title": "回滚",
-                  "status": "PLANNED",
+                  "title": "取消、退货和权益回滚",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-6518e21a8e5f"
+                  "key": "planned-6518e21a8e5f",
+                  "ref": "cap.operation.benefit.restore-used@1",
+                  "definition": "查原核销和退款确认，按条件释放或回滚有效权益。"
                 },
                 {
                   "level": "L2",
-                  "title": "补发及到期",
-                  "status": "PLANNED",
+                  "title": "权益到期或授权补发",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-4c1a99e0806c"
+                  "key": "planned-4c1a99e0806c",
+                  "ref": "cap.operation.benefit.reissue-expiration@1",
+                  "definition": "补发是有独立批准和原实例关系的新业务动作。"
                 }
               ],
-              "key": "planned-dda817f040b1"
+              "key": "planned-dda817f040b1",
+              "ref": "cap.operation.benefit@1",
+              "definition": "权益台账、占用核销与回滚。领取、占用、核销、释放及到期各有对应事件，迟到回执按原权益实例去重与复核。"
             },
             {
               "key": "node.cap.membership.tags",
@@ -4504,7 +4874,17 @@
               "level": "L1",
               "status": "CANDIDATE",
               "ref": "cap.membership.tags@1",
-              "children": []
+              "children": [
+                {
+                  "key": "operation.tags",
+                  "level": "L2",
+                  "children": [],
+                  "title": "用户标签定义与生效",
+                  "status": "CANDIDATE",
+                  "ref": "cap.operation.tags@1",
+                  "definition": "用户标签定义与生效。跨系统标签须用命名空间和稳定编码。标签成员关系是证据之一，触达仍按渠道订阅。"
+                }
+              ]
             },
             {
               "key": "node.cap.membership.profile",
@@ -4513,7 +4893,17 @@
               "level": "L1",
               "status": "CANDIDATE",
               "ref": "cap.membership.profile@1",
-              "children": []
+              "children": [
+                {
+                  "key": "operation.profile",
+                  "level": "L2",
+                  "children": [],
+                  "title": "会员画像事实与用途核查",
+                  "status": "CANDIDATE",
+                  "ref": "cap.operation.profile@1",
+                  "definition": "会员画像事实与用途核查。画像属性和动态标签都要保留口径和观测期。用途变化需重新核查。"
+                }
+              ]
             },
             {
               "key": "node.cap.membership.segments",
@@ -4522,7 +4912,17 @@
               "level": "L1",
               "status": "CANDIDATE",
               "ref": "cap.membership.segments@1",
-              "children": []
+              "children": [
+                {
+                  "key": "operation.segments",
+                  "level": "L2",
+                  "children": [],
+                  "title": "分群预览、固定快照与动态资格",
+                  "status": "CANDIDATE",
+                  "ref": "cap.operation.segments@1",
+                  "definition": "分群预览、固定快照与动态资格。按业务任务选择静态或动态；分群变更记录测试条件、人数和差异原因。"
+                }
+              ]
             },
             {
               "key": "node.cap.membership.tier",
@@ -4800,42 +5200,64 @@
               "title": "用户标签",
               "domain": "domain.member",
               "refs": [
-                "cap.membership.tags@1"
+                "cap.membership.tags@1",
+                "cap.operation.tags@1",
+                "scn.operation.tags@1",
+                "fn.operation.tags.operate@1",
+                "rule.operation.tags.conditions@1",
+                "ux.operation.tags.workspace@1",
+                "flow.operation.tags.lifecycle@1",
+                "case.operation.tags.case@1",
+                "check.operation.tags.acceptance@1"
               ],
-              "definition": "为标签记录定义、来源、有效期和解释允许范围。",
+              "definition": "用户标签定义与生效。跨系统标签须用命名空间和稳定编码。标签成员关系是证据之一，触达仍按渠道订阅。",
               "objects": [
-                "会员运营定义一类可下钻行为标签"
+                "标签ID",
+                "来源和版本",
+                "生效及失效时间"
               ],
               "lifecycle": [
-                "注册标签",
-                "验证来源",
-                "计算及抽样",
-                "过期或下线"
+                "核对原对象与范围",
+                "执行用户标签定义与生效",
+                "核对权威业务回执",
+                "处理异常或完成"
               ],
               "gaps": [
-                "跨租户、删改同步和敏感标签审核需补"
-              ]
+                "组织实际配置、可接入渠道及处理责任需以企业权限、协议和业务记录核验。"
+              ],
+              "researchPack": "pkg.module.reuse-tags@1"
             },
             {
               "key": "module.membership.profile",
               "title": "用户画像",
               "domain": "domain.member",
               "refs": [
-                "cap.membership.profile@1"
+                "cap.membership.profile@1",
+                "cap.operation.profile@1",
+                "scn.operation.profile@1",
+                "fn.operation.profile.operate@1",
+                "rule.operation.profile.conditions@1",
+                "ux.operation.profile.workspace@1",
+                "flow.operation.profile.lifecycle@1",
+                "case.operation.profile.case@1",
+                "check.operation.profile.acceptance@1"
               ],
-              "definition": "组织有效特征、数据来源及选择退出状态，支持可解释的用户视图。",
+              "definition": "会员画像事实与用途核查。画像属性和动态标签都要保留口径和观测期。用途变化需重新核查。",
               "objects": [
-                "分析师需要理解会员行为和触达倾向"
+                "会员ID",
+                "属性定义",
+                "数据来源及时间"
               ],
               "lifecycle": [
-                "核对用户范围",
-                "聚合准许特征",
-                "标记更新时间与置信",
-                "更正和过期"
+                "核对原对象与范围",
+                "执行会员画像事实与用途核查",
+                "核对权威业务回执",
+                "处理异常或完成"
               ],
               "gaps": [
-                "特征漂移、审核可用性和跨域责任需补"
-              ]
+                "组织实际配置、可接入渠道及处理责任需以企业权限、协议和业务记录核验。"
+              ],
+              "researchPack": "pkg.module.reuse-profile@1"
             },
             {
               "key": "module.membership.segments",
@@ -4843,22 +5265,33 @@
               "domain": "domain.member",
               "refs": [
                 "cap.membership.segments@1",
-                "ux.membership.segment-preview@1"
+                "ux.membership.segment-preview@1",
+                "cap.operation.segments@1",
+                "scn.operation.segments@1",
+                "fn.operation.segments.operate@1",
+                "rule.operation.segments.conditions@1",
+                "ux.operation.segments.workspace@1",
+                "flow.operation.segments.lifecycle@1",
+                "case.operation.segments.case@1",
+                "check.operation.segments.acceptance@1",
+                "case.operation.segments.product-comparison@1"
               ],
-              "definition": "让名单成员可重现，并在资格场景提供快照和撤回凭证。",
+              "definition": "分群预览、固定快照与动态资格。按业务任务选择静态或动态；分群变更记录测试条件、人数和差异原因。",
               "objects": [
-                "营销运营准备一批定向权益"
+                "版本",
+                "观察窗口",
+                "用途许可"
               ],
               "lifecycle": [
-                "创建规则",
-                "估算规模",
-                "抽样",
-                "固定快照或约定动态更新",
-                "撤离"
+                "核对原对象与范围",
+                "执行分群预览、固定快照与动态资格",
+                "核对权威业务回执",
+                "处理异常或完成"
               ],
               "gaps": [
-                "动态进出、跨渠道去重与隐私政策需验证"
-              ]
+                "组织实际配置、可接入渠道及处理责任需以企业权限、协议和业务记录核验。"
+              ],
+              "researchPack": "pkg.module.reuse-segments@1"
             }
           ]
         },
@@ -4871,29 +5304,40 @@
               "domain": "domain.member",
               "refs": [
                 "cap.membership.tier@1",
-                "flow.membership.tier-recalculation@1"
+                "flow.membership.tier-recalculation@1",
+                "cap.operation.tier@1",
+                "scn.operation.tier@1",
+                "fn.operation.tier.operate@1",
+                "rule.operation.tier.conditions@1",
+                "cap.operation.tier.qualifying-balance@1",
+                "scn.operation.tier.qualifying-balance@1",
+                "cap.operation.tier.tier-effective@1",
+                "scn.operation.tier.tier-effective@1",
+                "cap.operation.tier.tier-expiration@1",
+                "scn.operation.tier.tier-expiration@1",
+                "cap.operation.tier.tier-recalculation@1",
+                "scn.operation.tier.tier-recalculation@1",
+                "ux.operation.tier.workspace@1",
+                "flow.operation.tier.lifecycle@1",
+                "case.operation.tier.case@1",
+                "check.operation.tier.acceptance@1"
               ],
-              "definition": "会员等级负责根据有效成长值、有效期和资格规则计算会员等级，提供升降级回执供权益体系读取。",
+              "definition": "等级评估、资格期限与恢复。有效等级由当前评估期与规则计算。迟到事件进入复核或重算，保留之前的结果。",
               "objects": [
-                "会员运营",
-                "会员",
-                "客服",
-                "成长值事件",
-                "等级规则",
-                "等级决定",
-                "权益发放回执"
+                "等级组",
+                "合格数值",
+                "期限及事件流水"
               ],
               "lifecycle": [
-                "规则生效",
-                "纳入有效成长事件",
-                "重新评估",
-                "升降级",
-                "权益履约",
-                "复核或保级"
+                "核对原对象与范围",
+                "执行等级评估、资格期限与恢复",
+                "核对权威业务回执",
+                "处理异常或完成"
               ],
               "gaps": [
-                "不同品牌和付费等级叠加、保护期到期和跨计划迁移需要核验"
-              ]
+                "组织实际配置、可接入渠道及处理责任需以企业权限、协议和业务记录核验。"
+              ],
+              "researchPack": "pkg.module.reuse-tier@1"
             },
             {
               "key": "module.membership.paid",
@@ -4999,22 +5443,40 @@
               "title": "会员权益",
               "domain": "domain.member",
               "refs": [
-                "cap.membership.benefit@1"
+                "cap.membership.benefit@1",
+                "cap.operation.benefit@1",
+                "scn.operation.benefit@1",
+                "fn.operation.benefit.operate@1",
+                "rule.operation.benefit.conditions@1",
+                "cap.operation.benefit.issue-ledger@1",
+                "scn.operation.benefit.issue-ledger@1",
+                "cap.operation.benefit.hold-and-confirm@1",
+                "scn.operation.benefit.hold-and-confirm@1",
+                "cap.operation.benefit.restore-used@1",
+                "scn.operation.benefit.restore-used@1",
+                "cap.operation.benefit.reissue-expiration@1",
+                "scn.operation.benefit.reissue-expiration@1",
+                "ux.operation.benefit.workspace@1",
+                "flow.operation.benefit.lifecycle@1",
+                "case.operation.benefit.case@1",
+                "check.operation.benefit.acceptance@1"
               ],
-              "definition": "把等级、生效期限与可领权益对应并允许查询当前使用状态。",
+              "definition": "权益台账、占用核销与回滚。领取、占用、核销、释放及到期各有对应事件，迟到回执按原权益实例去重与复核。",
               "objects": [
-                "会员升级",
-                "开通付费或领取周期权益"
+                "权益实例ID",
+                "原订单",
+                "当前状态及有效期"
               ],
               "lifecycle": [
-                "验证资格",
-                "预生成意图",
-                "发放",
-                "在期限内使用或归还"
+                "核对原对象与范围",
+                "执行权益台账、占用核销与回滚",
+                "核对权威业务回执",
+                "处理异常或完成"
               ],
               "gaps": [
-                "等级降级后既领权益与跨渠道互斥待核验"
-              ]
+                "行业权益、责任、退款规则及成本核算需要实际协议和样本。"
+              ],
+              "researchPack": "pkg.module.reuse-benefit@1"
             },
             {
               "key": "module.membership.life",

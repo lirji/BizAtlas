@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-41",
+  "id": "pkg.module.reuse-profile",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "用户画像研究参考",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "会员画像事实与用途核查。画像属性和动态标签都要保留口径和观测期。用途变化需重新核查。",
+  "members": [
+    {
+      "ref": "cap.operation.profile@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 会员画像事实与用途核查"
+    },
+    {
+      "ref": "scn.operation.profile@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 会员画像事实与用途核查演练"
+    },
+    {
+      "ref": "fn.operation.profile.operate@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 会员画像事实与用途核查操作"
+    },
+    {
+      "ref": "rule.operation.profile.conditions@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 会员画像事实与用途核查判断条件"
+    },
+    {
+      "ref": "ux.operation.profile.workspace@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 会员画像事实与用途核查工作页"
+    },
+    {
+      "ref": "flow.operation.profile.lifecycle@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 会员画像事实与用途核查流程"
+    },
+    {
+      "ref": "case.operation.profile.case@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 会员画像事实与用途核查构拟案例"
+    },
+    {
+      "ref": "check.operation.profile.acceptance@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 会员画像事实与用途核查验收"
+    }
+  ],
+  "relations": [
+    "rel.cap.operation.profile.has-scenario.scn.operation.profile@1",
+    "rel.scn.operation.profile.realized-by.fn.operation.profile.operate@1",
+    "rel.rule.operation.profile.conditions.governs.fn.operation.profile.operate@1",
+    "rel.ux.operation.profile.workspace.related-to.fn.operation.profile.operate@1",
+    "rel.check.operation.profile.acceptance.related-to.flow.operation.profile.lifecycle@1",
+    "rel.flow.operation.profile.lifecycle.references.case.operation.profile.case@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "组织实际配置、可接入渠道及处理责任需以企业权限、协议和业务记录核验。"
+  ],
+  "reviewTrigger": "来源、企业规则或系统职责范围变化时复核"
+}

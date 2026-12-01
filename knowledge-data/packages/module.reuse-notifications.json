@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-41",
+  "id": "pkg.module.reuse-notifications",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "消息中心研究参考",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "消息订阅、回执与重发。受理、已发送、送达、已读四类状态来自各自证据，渠道不支持时保留未知。",
+  "members": [
+    {
+      "ref": "cap.operation.notifications@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 消息订阅、回执与重发"
+    },
+    {
+      "ref": "scn.operation.notifications@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 消息订阅、回执与重发演练"
+    },
+    {
+      "ref": "fn.operation.notifications.operate@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 消息订阅、回执与重发操作"
+    },
+    {
+      "ref": "rule.operation.notifications.conditions@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 消息订阅、回执与重发判断条件"
+    },
+    {
+      "ref": "ux.operation.notifications.workspace@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 消息订阅、回执与重发工作页"
+    },
+    {
+      "ref": "flow.operation.notifications.lifecycle@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 消息订阅、回执与重发流程"
+    },
+    {
+      "ref": "case.operation.notifications.case@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 消息订阅、回执与重发构拟案例"
+    },
+    {
+      "ref": "check.operation.notifications.acceptance@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 消息订阅、回执与重发验收"
+    },
+    {
+      "ref": "case.operation.notifications.product-comparison@1",
+      "role": "REQUIRED",
+      "reason": "按实际产品比较业务范围与差异"
+    }
+  ],
+  "relations": [
+    "rel.cap.operation.notifications.has-scenario.scn.operation.notifications@1",
+    "rel.scn.operation.notifications.realized-by.fn.operation.notifications.operate@1",
+    "rel.rule.operation.notifications.conditions.governs.fn.operation.notifications.operate@1",
+    "rel.ux.operation.notifications.workspace.related-to.fn.operation.notifications.operate@1",
+    "rel.check.operation.notifications.acceptance.related-to.flow.operation.notifications.lifecycle@1",
+    "rel.flow.operation.notifications.lifecycle.references.case.operation.notifications.case@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "组织实际配置、可接入渠道及处理责任需以企业权限、协议和业务记录核验。"
+  ],
+  "reviewTrigger": "来源、企业规则或系统职责范围变化时复核"
+}

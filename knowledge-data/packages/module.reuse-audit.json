@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-41",
+  "id": "pkg.module.reuse-audit",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "日志审计研究参考",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "审计检索、访问与受控导出。审计范围受企业与应用的角色影响，导出记录应保留字段掩码、有效期限及授予依据。",
+  "members": [
+    {
+      "ref": "cap.operation.audit@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 审计检索、访问与受控导出"
+    },
+    {
+      "ref": "scn.operation.audit@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 审计检索、访问与受控导出演练"
+    },
+    {
+      "ref": "fn.operation.audit.operate@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 审计检索、访问与受控导出操作"
+    },
+    {
+      "ref": "rule.operation.audit.conditions@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 审计检索、访问与受控导出判断条件"
+    },
+    {
+      "ref": "ux.operation.audit.workspace@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 审计检索、访问与受控导出工作页"
+    },
+    {
+      "ref": "flow.operation.audit.lifecycle@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 审计检索、访问与受控导出流程"
+    },
+    {
+      "ref": "case.operation.audit.case@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 审计检索、访问与受控导出构拟案例"
+    },
+    {
+      "ref": "check.operation.audit.acceptance@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 审计检索、访问与受控导出验收"
+    }
+  ],
+  "relations": [
+    "rel.cap.operation.audit.has-scenario.scn.operation.audit@1",
+    "rel.scn.operation.audit.realized-by.fn.operation.audit.operate@1",
+    "rel.rule.operation.audit.conditions.governs.fn.operation.audit.operate@1",
+    "rel.ux.operation.audit.workspace.related-to.fn.operation.audit.operate@1",
+    "rel.check.operation.audit.acceptance.related-to.flow.operation.audit.lifecycle@1",
+    "rel.flow.operation.audit.lifecycle.references.case.operation.audit.case@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "保留期限和必要告知以组织适用制度和合规确认执行。"
+  ],
+  "reviewTrigger": "来源、企业规则或系统职责范围变化时复核"
+}

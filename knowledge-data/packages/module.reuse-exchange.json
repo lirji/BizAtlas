@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-41",
+  "id": "pkg.module.reuse-exchange",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "导入导出研究参考",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "导入映射、差错恢复与证据。同一来源的不同记录用稳定行键区分。覆盖策略应明确既有字段是保留、替换还是清空。",
+  "members": [
+    {
+      "ref": "cap.operation.exchange@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 导入映射、差错恢复与证据"
+    },
+    {
+      "ref": "scn.operation.exchange@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 导入映射、差错恢复与证据演练"
+    },
+    {
+      "ref": "fn.operation.exchange.operate@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 导入映射、差错恢复与证据操作"
+    },
+    {
+      "ref": "rule.operation.exchange.conditions@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 导入映射、差错恢复与证据判断条件"
+    },
+    {
+      "ref": "ux.operation.exchange.workspace@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 导入映射、差错恢复与证据工作页"
+    },
+    {
+      "ref": "flow.operation.exchange.lifecycle@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 导入映射、差错恢复与证据流程"
+    },
+    {
+      "ref": "case.operation.exchange.case@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 导入映射、差错恢复与证据构拟案例"
+    },
+    {
+      "ref": "check.operation.exchange.acceptance@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 导入映射、差错恢复与证据验收"
+    }
+  ],
+  "relations": [
+    "rel.cap.operation.exchange.has-scenario.scn.operation.exchange@1",
+    "rel.scn.operation.exchange.realized-by.fn.operation.exchange.operate@1",
+    "rel.rule.operation.exchange.conditions.governs.fn.operation.exchange.operate@1",
+    "rel.ux.operation.exchange.workspace.related-to.fn.operation.exchange.operate@1",
+    "rel.check.operation.exchange.acceptance.related-to.flow.operation.exchange.lifecycle@1",
+    "rel.flow.operation.exchange.lifecycle.references.case.operation.exchange.case@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "组织实际配置、可接入渠道及处理责任需以企业权限、协议和业务记录核验。"
+  ],
+  "reviewTrigger": "来源、企业规则或系统职责范围变化时复核"
+}
