@@ -1,0 +1,591 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-39",
+  "batchId": "batch.r2r-month-close",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "cap.r2r.month-close",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "月结、明细对账与账期锁定",
+      "summary": "将原始凭证、成本、子账对账及期末锁定串联，报表按版本可回查已批准差异。",
+      "classification": {
+        "topic": "finance",
+        "domain": "domain.enterprise-finance",
+        "terminal": "terminal.ops"
+      },
+      "scope": "记录到报告。以单主体、单本币和月末管理关账为范围，衔接来源凭证、分类账、成本差异、总账、试算和报表。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "关闭账期并保存可复核试算和管理报表。",
+        "boundary": "普通单主体单本币月结，沿企业批准的管理账时点与月结表。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "将原始凭证、成本、子账对账及期末锁定串联，报表按版本可回查已批准差异。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "金蝶总账月结按账簿检查条件和必需业务凭证，再执行并显示结账结果。",
+          "evidence": [
+            {
+              "source": "src.kingdee.gl-period-close",
+              "locator": "期末结账条件与结账结果",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cap.r2r.source-voucher",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "业务单据、制造成本与子账对账",
+      "summary": "从源业务行到凭证校核截止时点、属期、主体和借贷。",
+      "classification": {
+        "topic": "finance",
+        "domain": "domain.enterprise-finance",
+        "terminal": "terminal.ops"
+      },
+      "scope": "记录到报告。以单主体、单本币和月末管理关账为范围，衔接来源凭证、分类账、成本差异、总账、试算和报表。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "有责任人与原对象的差异清单，修订及冲销可回查。",
+        "boundary": "制造成本、应收和银行匹配从不同系统来，差异归责而非平差。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "从源业务行到凭证校核截止时点、属期、主体和借贷。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "金蝶按借贷发生额聚合对比，并能从明细查看原凭证及业务单据。",
+          "evidence": [
+            {
+              "source": "src.kingdee.gl-business-reconcile",
+              "locator": "5 业务说明 · 发生额/明细对账",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.r2r.source-voucher",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "制造费2,400与总账2,350差50",
+      "summary": "按同工单和期间比对已过账明细。",
+      "classification": {
+        "topic": "finance",
+        "domain": "domain.enterprise-finance",
+        "terminal": "terminal.ops"
+      },
+      "scope": "记录到报告。以单主体、单本币和月末管理关账为范围，衔接来源凭证、分类账、成本差异、总账、试算和报表。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "本例制造权威成本2400，财务截止入账2350，其中50缺少核准费用凭证。",
+        "path": "先定位原制造工单和未届报账的50，获得授权、提交差异凭证，再确认总账和子账2400一致。",
+        "outcome": "差异0，保留被调整的期间和批准回执。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按同工单和期间比对已过账明细。"
+        }
+      ]
+    },
+    {
+      "id": "cap.r2r.lock-report",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "试算平衡、账期锁与管理报表",
+      "summary": "构建试算说明、跨科目检查及管理报表，最后按特定账期和主体锁住过账。",
+      "classification": {
+        "topic": "finance",
+        "domain": "domain.enterprise-finance",
+        "terminal": "terminal.ops"
+      },
+      "scope": "记录到报告。以单主体、单本币和月末管理关账为范围，衔接来源凭证、分类账、成本差异、总账、试算和报表。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "历史报表、批准差异以及重开更正具有独立版本。",
+        "boundary": "会计锁账与法定财务报告的最终签署留给对应负责人。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "构建试算说明、跨科目检查及管理报表，最后按特定账期和主体锁住过账。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Odoo 19 会计允许设置锁定日期，并为具有权限的角色配置有时限的例外。",
+          "evidence": [
+            {
+              "source": "src.odoo.year-end-close-v19",
+              "locator": "Lock everything date / exception",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.r2r.lock-report",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "关账后收到上月的补单",
+      "summary": "禁止静默改写已审批报表。",
+      "classification": {
+        "topic": "finance",
+        "domain": "domain.enterprise-finance",
+        "terminal": "terminal.ops"
+      },
+      "scope": "记录到报告。以单主体、单本币和月末管理关账为范围，衔接来源凭证、分类账、成本差异、总账、试算和报表。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "已封账的月份收到新的供应商凭证。",
+        "path": "核对应计与原业务单，再按授权选当前期更正或独立重开。重开后补走试算及报告，保留原快照。",
+        "outcome": "账期状态、报告版本及更正原因可追溯。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "禁止静默改写已审批报表。"
+        }
+      ]
+    },
+    {
+      "id": "fn.r2r.reconcile-cost",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "复核制造成本、应收与银行分类账",
+      "summary": "按结账任务定位金额差异和来源。",
+      "classification": {
+        "topic": "finance",
+        "domain": "domain.enterprise-finance",
+        "terminal": "terminal.ops"
+      },
+      "scope": "记录到报告。以单主体、单本币和月末管理关账为范围，衔接来源凭证、分类账、成本差异、总账、试算和报表。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "法人、期间、业务子账行、总账过账、账套和标准币种。",
+        "behavior": "按有效凭证比对。制造差50须问原成本来源，应收3200与未核款不混用，未达银行逐笔对账。",
+        "outcome": "待补记、待授权、已复核，均保留差异原因及原凭证。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按结账任务定位金额差异和来源。"
+        }
+      ]
+    },
+    {
+      "id": "fn.r2r.lock-and-report",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "冻结账期并发布管理报表快照",
+      "summary": "保存报表参数、试算复核及出表回执。",
+      "classification": {
+        "topic": "finance",
+        "domain": "domain.enterprise-finance",
+        "terminal": "terminal.ops"
+      },
+      "scope": "记录到报告。以单主体、单本币和月末管理关账为范围，衔接来源凭证、分类账、成本差异、总账、试算和报表。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "期间、账簿、试算、核准差异、资产负债表、利润、现金流数据源。",
+        "behavior": "先校验借贷、科目与亏盈，再生成管理报表快照；授权者锁账，复核人查报告版本。",
+        "outcome": "已锁期间的原报表只读。差异复开需重走试算和提交。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "保存报表参数、试算复核及出表回执。"
+        }
+      ]
+    },
+    {
+      "id": "rule.r2r.cutoff",
+      "version": 1,
+      "type": "RULE",
+      "title": "试算相等及差异裁决是独立门槛",
+      "summary": "总借贷相等后仍需核子账、业务截止和解释性差异。",
+      "classification": {
+        "topic": "finance",
+        "domain": "domain.enterprise-finance",
+        "terminal": "terminal.ops"
+      },
+      "scope": "记录到报告。以单主体、单本币和月末管理关账为范围，衔接来源凭证、分类账、成本差异、总账、试算和报表。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "同一主体、本币及期末状态，已完成对账可见。",
+        "decision": "原构拟总账2350与子账2400，即使借贷平衡仍挂50。明确批准单并回写原科目，然后重新试算。",
+        "counterexample": "把未解释的50填入临时平账科目，并用借贷相等跳过报批会破坏可追溯性。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "总借贷相等后仍需核子账、业务截止和解释性差异。"
+        }
+      ]
+    },
+    {
+      "id": "ux.r2r.month-close-desk",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "月结、差异归因与报表工作台",
+      "summary": "财务主管集中查看进度、待解释差异和报告版本。",
+      "classification": {
+        "topic": "finance",
+        "domain": "domain.enterprise-finance",
+        "terminal": "terminal.ops"
+      },
+      "scope": "记录到报告。以单主体、单本币和月末管理关账为范围，衔接来源凭证、分类账、成本差异、总账、试算和报表。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "检查当前主体的月结前置和批准证据。",
+        "navigation": "财务结账 / 月结任务 / 差异与报表",
+        "layout": "顶部以期间和账簿筛选，左栏任务，右栏凭证差异和比对、已锁报表。",
+        "elements": "会计期间用于定位财务截止。关账状态用于定位未完成差异。制造差额用于复核原工单与账务。按状态及主单标识筛选，订单和回执可回链。",
+        "actions": "核对业务子账与总账前核对来源凭证和主体版本已核，完成后列明制造差额和批准动作。复核试算后冻结账期前核对所有关键差异有授权凭证，完成后新报表快照可查。",
+        "states": "已锁期间时查看批准前后版本，恢复方式为走更正或有权重开，保留原表。",
+        "permissions": "会计处理差异，主管锁账和审批，审计查看分录和版本。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "财务主管集中查看进度、待解释差异和报告版本。"
+        }
+      ]
+    },
+    {
+      "id": "case.r2r.product-compare",
+      "version": 1,
+      "type": "CASE",
+      "title": "金蝶、ERPNext 和 Odoo 的账期控制比较",
+      "summary": "比较按账簿检查、损益结转与日期锁的关系。",
+      "classification": {
+        "topic": "finance",
+        "domain": "domain.enterprise-finance",
+        "terminal": "terminal.ops"
+      },
+      "scope": "记录到报告。以单主体、单本币和月末管理关账为范围，衔接来源凭证、分类账、成本差异、总账、试算和报表。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "复核月结的报表可信度并追原始凭证。",
+        "observation": "金蝶提供账簿结账检查和发生额明细对账。ERPNext v15 区分损益结转、按单据关期和冻结日期。Odoo 19 分日期锁和可授权例外。",
+        "limits": "Odoo 来源是年结，不能直接推定所有月结任务。ERPNext 结转例用于区分机制。报表编制与科目政策以实际核算为准。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "比较按账簿检查、损益结转与日期锁的关系。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "ERPNext v15 指南区分结转凭证、会计期间单据限制和冻结日期。",
+          "evidence": [
+            {
+              "source": "src.frappe.closing-accounting-books-in-erpnext",
+              "locator": "Control / Purpose",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "金蝶发生额差异可定位单据未生成凭证或错误科目等原因。",
+          "evidence": [
+            {
+              "source": "src.kingdee.gl-business-reconcile",
+              "locator": "明细对账与差异分析",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c4",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "ERPNext v15 根据公司、适用单据类型和区间判定关闭，在范围内拒绝创建该单据。",
+          "evidence": [
+            {
+              "source": "src.erpnext.code-accounting-period",
+              "locator": "L107–145 validate_accounting_period_on_doc_save",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "flow.r2r.record-to-report",
+      "version": 1,
+      "type": "FLOW",
+      "title": "凭证、总账、结账与管理报表泳道",
+      "summary": "勾连采购、应收、制造、资金凭证，校验后形成可重新生成的报表。",
+      "classification": {
+        "topic": "finance",
+        "domain": "domain.enterprise-finance",
+        "terminal": "terminal.ops"
+      },
+      "scope": "记录到报告。以单主体、单本币和月末管理关账为范围，衔接来源凭证、分类账、成本差异、总账、试算和报表。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "期末清点至批准的管理报告发布。",
+        "steps": "收集源凭证与确定截止；对账、试算与差异批准；关期、生成报表与审计",
+        "branches": "凭证缺失；已锁之后收到原期补单。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "勾连采购、应收、制造、资金凭证，校验后形成可重新生成的报表。"
+        }
+      ]
+    },
+    {
+      "id": "check.r2r.cost-delta",
+      "version": 1,
+      "type": "CHECK",
+      "title": "月结差异、试算和锁期验证",
+      "summary": "用制造单及两类账簿做问题复查。",
+      "classification": {
+        "topic": "finance",
+        "domain": "domain.enterprise-finance",
+        "terminal": "terminal.ops"
+      },
+      "scope": "记录到报告。以单主体、单本币和月末管理关账为范围，衔接来源凭证、分类账、成本差异、总账、试算和报表。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "制造成本2400，账凭2350，原账平衡。",
+        "action": "补批准50，复核期间、借贷、应收和银行未达，关账后模拟有权更正。",
+        "assertions": "关账前有50差异、批准后差异归零；未授权不得改原表、凭证或历史期间。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "用制造单及两类账簿做问题复查。"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.cap.r2r.month-close.contains.cap.r2r.source-voucher",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.r2r.month-close@1",
+      "target": "cap.r2r.source-voucher@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.r2r.source-voucher.has-scenario.scn.r2r.source-voucher",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.r2r.source-voucher@1",
+      "target": "scn.r2r.source-voucher@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.cap.r2r.month-close.contains.cap.r2r.lock-report",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.r2r.month-close@1",
+      "target": "cap.r2r.lock-report@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.r2r.lock-report.has-scenario.scn.r2r.lock-report",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.r2r.lock-report@1",
+      "target": "scn.r2r.lock-report@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.r2r.source-voucher.realized-by.fn.r2r.reconcile-cost",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.r2r.source-voucher@1",
+      "target": "fn.r2r.reconcile-cost@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.r2r.lock-report.realized-by.fn.r2r.lock-and-report",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.r2r.lock-report@1",
+      "target": "fn.r2r.lock-and-report@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.r2r.cutoff.governs.fn.r2r.reconcile-cost",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.r2r.cutoff@1",
+      "target": "fn.r2r.reconcile-cost@1",
+      "reason": "执行该操作前须核对规则的状态、输入和例外范围。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.r2r.month-close-desk.related-to.fn.r2r.reconcile-cost",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.r2r.month-close-desk@1",
+      "target": "fn.r2r.reconcile-cost@1",
+      "reason": "页面字段和回执核对服务于该操作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.r2r.month-close-desk.related-to.fn.r2r.lock-and-report",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.r2r.month-close-desk@1",
+      "target": "fn.r2r.lock-and-report@1",
+      "reason": "页面字段和回执核对服务于该操作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.r2r.cost-delta.related-to.flow.r2r.record-to-report",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.r2r.cost-delta@1",
+      "target": "flow.r2r.record-to-report@1",
+      "reason": "按真实职责拆分构拟验证，失败能定位到具体回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.r2r.month-close.related-to.flow.p2m.plan-to-manufacture",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "cap.r2r.month-close@1",
+      "target": "flow.p2m.plan-to-manufacture@1",
+      "reason": "制造成本来源和实物结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.r2r.month-close.related-to.cap.finance.customer-o2c",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "cap.r2r.month-close@1",
+      "target": "cap.finance.customer-o2c@1",
+      "reason": "辨明应收和现金。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.r2r.month-close.related-to.cap.finance.bank-clearance",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "cap.r2r.month-close@1",
+      "target": "cap.finance.bank-clearance@1",
+      "reason": "银行未达凭证单列。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.r2r.month-close.related-to.cap.erp.general-ledger",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "cap.r2r.month-close@1",
+      "target": "cap.erp.general-ledger@1",
+      "reason": "复用总账业务对象与原凭证。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.r2r.month-close.requires.cap.p2m.close-cost",
+      "version": 1,
+      "type": "REQUIRES",
+      "source": "cap.r2r.month-close@1",
+      "target": "cap.p2m.close-cost@1",
+      "reason": "制造业务须把成本和批准的差异移交到总账。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "strength": "SOFT"
+    },
+    {
+      "id": "rel.cap.r2r.month-close.related-to.flow.r2r.record-to-report",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "cap.r2r.month-close@1",
+      "target": "flow.r2r.record-to-report@1",
+      "reason": "步骤引导回到各环节的原始凭证与责任。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    }
+  ]
+}

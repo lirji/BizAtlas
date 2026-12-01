@@ -1,5 +1,5 @@
 {
-  "version": "seed-38",
+  "version": "seed-39",
   "classification": {
     "terminal": [
       "terminal.ops",
@@ -7494,6 +7494,25 @@
               "status": "CANDIDATE",
               "ref": "cap.oa.expense-approval-control@1",
               "definition": "让审批人针对此次明确金额、币种和项目的申请版本表决，并追踪下游执行。"
+            },
+            {
+              "key": "oa.parallel-policy",
+              "level": "L1",
+              "children": [
+                {
+                  "key": "oa.quorum",
+                  "level": "L2",
+                  "children": [],
+                  "title": "并行会签、或签、加签和责任归属",
+                  "status": "CANDIDATE",
+                  "ref": "cap.oa.quorum@1",
+                  "definition": "冻结适用审批人和意见口径，并在有权变更时保存原任务、参与人及分支的责任。"
+                }
+              ],
+              "title": "OA 审批分支、会签和流程版本",
+              "status": "CANDIDATE",
+              "ref": "cap.oa.parallel-policy@1",
+              "definition": "区分并行路径、参与人任务、意见聚合与业务执行；流程配置按生效版本可追溯。"
             }
           ]
         }
@@ -7543,6 +7562,41 @@
                 "各公司授权矩阵、票据隐私、跨币种条件、紧急越级、司库和财年预算待试点核对。"
               ],
               "researchPack": "pkg.module.oa-expense-approval@1"
+            },
+            {
+              "key": "module.oa.parallel-approval",
+              "title": "OA/BPM 会签与流程版本",
+              "domain": "domain.office-expense-approval",
+              "refs": [
+                "cap.oa.parallel-policy@1",
+                "cap.oa.quorum@1",
+                "scn.oa.quorum@1",
+                "fn.oa.publish-quorum@1",
+                "rule.oa.approval-not-completion@1",
+                "ux.oa.quorum-desk@1",
+                "case.oa.quorum-differences@1",
+                "flow.oa.parallel-approval-decision@1",
+                "check.oa.quorum-callback@1"
+              ],
+              "definition": "审批配置区分参与人与业务决定。限定并行会签、或签、加签及竞态回执。",
+              "objects": [
+                "流程定义版本",
+                "意见",
+                "任务分支",
+                "参与人快照",
+                "业务回执"
+              ],
+              "lifecycle": [
+                "配置发布",
+                "分派",
+                "审批汇总",
+                "并发核对",
+                "业务回执"
+              ],
+              "gaps": [
+                "真实组织代理制度、跨法人审批和运行吞吐待样本。"
+              ],
+              "researchPack": "pkg.module.oa-parallel@1"
             }
           ]
         }
@@ -7640,6 +7694,34 @@
               "status": "CANDIDATE",
               "ref": "cap.finance.customer-o2c@1",
               "definition": "业务应收、发票、已到账现金及分配、对账和收入分别记录，按关系回到合同及行级验收。"
+            },
+            {
+              "key": "r2r.month-close",
+              "level": "L1",
+              "children": [
+                {
+                  "key": "r2r.source-voucher",
+                  "level": "L2",
+                  "children": [],
+                  "title": "业务单据、制造成本与子账对账",
+                  "status": "CANDIDATE",
+                  "ref": "cap.r2r.source-voucher@1",
+                  "definition": "从源业务行到凭证校核截止时点、属期、主体和借贷。"
+                },
+                {
+                  "key": "r2r.lock-report",
+                  "level": "L2",
+                  "children": [],
+                  "title": "试算平衡、账期锁与管理报表",
+                  "status": "CANDIDATE",
+                  "ref": "cap.r2r.lock-report@1",
+                  "definition": "构建试算说明、跨科目检查及管理报表，最后按特定账期和主体锁住过账。"
+                }
+              ],
+              "title": "月结、明细对账与账期锁定",
+              "status": "CANDIDATE",
+              "ref": "cap.r2r.month-close@1",
+              "definition": "将原始凭证、成本、子账对账及期末锁定串联，报表按版本可回查已批准差异。"
             }
           ]
         }
@@ -7754,6 +7836,45 @@
                 "银行接口、真实客户回单、税票与收入判断、集团与跨币种收款、坏账会计及税务处理分别核验。"
               ],
               "researchPack": "pkg.module.finance-customer-o2c@1"
+            },
+            {
+              "key": "module.finance.period-close",
+              "title": "R2R 月结、分类账与报表",
+              "domain": "domain.enterprise-finance",
+              "refs": [
+                "cap.r2r.month-close@1",
+                "cap.r2r.source-voucher@1",
+                "scn.r2r.source-voucher@1",
+                "cap.r2r.lock-report@1",
+                "scn.r2r.lock-report@1",
+                "fn.r2r.reconcile-cost@1",
+                "fn.r2r.lock-and-report@1",
+                "rule.r2r.cutoff@1",
+                "ux.r2r.month-close-desk@1",
+                "case.r2r.product-compare@1",
+                "flow.r2r.record-to-report@1",
+                "check.r2r.cost-delta@1"
+              ],
+              "definition": "记录到报告。以单主体、单本币和月末管理关账为范围，衔接来源凭证、分类账、成本差异、总账、试算和报表。",
+              "objects": [
+                "关账任务",
+                "业务子账",
+                "凭证",
+                "差异",
+                "账期锁",
+                "报表快照"
+              ],
+              "lifecycle": [
+                "关账准备",
+                "对账",
+                "差异审批",
+                "结账锁定",
+                "报表与更正"
+              ],
+              "gaps": [
+                "正式会计适用、集团合并、多币种和法定现金流穿透待真实财务核验。"
+              ],
+              "researchPack": "pkg.module.r2r-close@1"
             }
           ]
         }

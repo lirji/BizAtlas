@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-39",
+  "id": "pkg.module.r2r-close",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "财务月结与管理报表",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "记录到报告。以单主体、单本币和月末管理关账为范围，衔接来源凭证、分类账、成本差异、总账、试算和报表。",
+  "members": [
+    {
+      "ref": "cap.r2r.month-close@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 月结、明细对账与账期锁定"
+    },
+    {
+      "ref": "cap.r2r.source-voucher@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 业务单据、制造成本与子账对账"
+    },
+    {
+      "ref": "scn.r2r.source-voucher@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 制造费2,400与总账2,350差50"
+    },
+    {
+      "ref": "cap.r2r.lock-report@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 试算平衡、账期锁与管理报表"
+    },
+    {
+      "ref": "scn.r2r.lock-report@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 关账后收到上月的补单"
+    },
+    {
+      "ref": "fn.r2r.reconcile-cost@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 复核制造成本、应收与银行分类账"
+    },
+    {
+      "ref": "fn.r2r.lock-and-report@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 冻结账期并发布管理报表快照"
+    },
+    {
+      "ref": "rule.r2r.cutoff@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 试算相等及差异裁决是独立门槛"
+    },
+    {
+      "ref": "ux.r2r.month-close-desk@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 月结、差异归因与报表工作台"
+    },
+    {
+      "ref": "case.r2r.product-compare@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 金蝶、ERPNext 和 Odoo 的账期控制比较"
+    },
+    {
+      "ref": "flow.r2r.record-to-report@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 凭证、总账、结账与管理报表泳道"
+    },
+    {
+      "ref": "check.r2r.cost-delta@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 月结差异、试算和锁期验证"
+    }
+  ],
+  "relations": [
+    "rel.cap.r2r.month-close.contains.cap.r2r.source-voucher@1",
+    "rel.cap.r2r.source-voucher.has-scenario.scn.r2r.source-voucher@1",
+    "rel.cap.r2r.month-close.contains.cap.r2r.lock-report@1",
+    "rel.cap.r2r.lock-report.has-scenario.scn.r2r.lock-report@1",
+    "rel.scn.r2r.source-voucher.realized-by.fn.r2r.reconcile-cost@1",
+    "rel.scn.r2r.lock-report.realized-by.fn.r2r.lock-and-report@1",
+    "rel.rule.r2r.cutoff.governs.fn.r2r.reconcile-cost@1",
+    "rel.ux.r2r.month-close-desk.related-to.fn.r2r.reconcile-cost@1",
+    "rel.ux.r2r.month-close-desk.related-to.fn.r2r.lock-and-report@1",
+    "rel.check.r2r.cost-delta.related-to.flow.r2r.record-to-report@1",
+    "rel.cap.r2r.month-close.related-to.flow.r2r.record-to-report@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "正式会计适用、集团合并、多币种和法定现金流穿透待真实财务核验。"
+  ],
+  "reviewTrigger": "来源、企业规则或系统职责范围变化时复核"
+}

@@ -361,6 +361,26 @@
         "fn.saas.metered-pricing.operate@1",
         "fn.saas.invoice-and-refund.operate@1"
       ]
+    },
+    "module.finance.period-close": {
+      "depth": "D2",
+      "since": 39,
+      "anchors": [
+        "cap.r2r.month-close@1",
+        "ux.r2r.month-close-desk@1",
+        "fn.r2r.reconcile-cost@1",
+        "flow.r2r.record-to-report@1"
+      ]
+    },
+    "module.oa.parallel-approval": {
+      "depth": "D2",
+      "since": 39,
+      "anchors": [
+        "cap.oa.parallel-policy@1",
+        "ux.oa.quorum-desk@1",
+        "fn.oa.publish-quorum@1",
+        "flow.oa.parallel-approval-decision@1"
+      ]
     }
   },
   "flows": {
@@ -1159,6 +1179,93 @@
           "from": "付费有效",
           "to": "期末退出",
           "evidence": "迁移或退出及撤权"
+        }
+      ]
+    },
+    "flow.r2r.record-to-report@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": true,
+      "steps": [
+        {
+          "label": "收集源凭证与确定截止",
+          "lane": "业务子账岗"
+        },
+        {
+          "label": "对账、试算与差异批准",
+          "lane": "总账／成本会计"
+        },
+        {
+          "label": "关期、生成报表与审计",
+          "lane": "财务主管"
+        }
+      ],
+      "branches": [
+        {
+          "clause": 0,
+          "step": 0
+        },
+        {
+          "clause": 1,
+          "step": 2
+        }
+      ],
+      "transitions": [
+        {
+          "from": "待对账",
+          "to": "待关账",
+          "evidence": "对账、试算与差异批准"
+        },
+        {
+          "from": "待关账",
+          "to": "已关账",
+          "evidence": "关期、生成报表与审计"
+        }
+      ]
+    },
+    "flow.oa.parallel-approval-decision@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": true,
+      "steps": [
+        {
+          "label": "版本发布与实例冻结",
+          "lane": "流程管理员"
+        },
+        {
+          "label": "分派、收集并汇总意见",
+          "lane": "审批人"
+        },
+        {
+          "label": "查询执行和审计",
+          "lane": "申请人／业务域"
+        }
+      ],
+      "branches": [
+        {
+          "clause": 0,
+          "step": 0
+        },
+        {
+          "clause": 1,
+          "step": 1
+        }
+      ],
+      "transitions": [
+        {
+          "from": "申请创建",
+          "to": "处理中",
+          "evidence": "版本发布与实例冻结"
+        },
+        {
+          "from": "处理中",
+          "to": "汇总拒绝",
+          "evidence": "分派、收集并汇总意见"
+        },
+        {
+          "from": "汇总拒绝",
+          "to": "归档",
+          "evidence": "查询执行和审计"
         }
       ]
     }

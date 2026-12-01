@@ -1,0 +1,409 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-39",
+  "batchId": "batch.oa-parallel-approval",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "cap.oa.parallel-policy",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "OA 审批分支、会签和流程版本",
+      "summary": "区分并行路径、参与人任务、意见聚合与业务执行；流程配置按生效版本可追溯。",
+      "classification": {
+        "topic": "oa",
+        "domain": "domain.office-expense-approval",
+        "terminal": "terminal.ops"
+      },
+      "scope": "审批配置区分参与人与业务决定。限定并行会签、或签、加签及竞态回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "能回放同意、反对、加签和结论，再核对业务执行结果。",
+        "boundary": "开支或采购例外申请。法务、财务及部门权限按真实组织配置。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "区分并行路径、参与人任务、意见聚合与业务执行；流程配置按生效版本可追溯。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "飞书产品审批方式区分所有人同意的会签与任意审批人同意的或签。",
+          "evidence": [
+            {
+              "source": "src.feishu.approval-design-policy",
+              "locator": "管理员设计审批流程 / 审批方式",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cap.oa.quorum",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "并行会签、或签、加签和责任归属",
+      "summary": "冻结适用审批人和意见口径，并在有权变更时保存原任务、参与人及分支的责任。",
+      "classification": {
+        "topic": "oa",
+        "domain": "domain.office-expense-approval",
+        "terminal": "terminal.ops"
+      },
+      "scope": "审批配置区分参与人与业务决定。限定并行会签、或签、加签及竞态回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "申请人可回查哪一票、哪一分支导致继续、拒绝或回退。",
+        "boundary": "原始审核人与代理必须拆分，空审批人配置有人工处理路径。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "冻结适用审批人和意见口径，并在有权变更时保存原任务、参与人及分支的责任。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Flowable 可为任务按名单并行或串行生成多个实例，并可自定义提前结束条件。",
+          "evidence": [
+            {
+              "source": "src.flowable.mi-variable-aggregation",
+              "locator": "Multi-Instance / Completion condition",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.oa.quorum",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "完成三票中只有两票同意",
+      "summary": "完成与同意是两种度量。",
+      "classification": {
+        "topic": "oa",
+        "domain": "domain.office-expense-approval",
+        "terminal": "terminal.ops"
+      },
+      "scope": "审批配置区分参与人与业务决定。限定并行会签、或签、加签及竞态回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "开支例外走采购、财务及部门三个审核，要求全票同意。",
+        "path": "采购及部门同意、财务拒绝。若收到旧版本或重复的同意，校验任务和意见后不改变结果。",
+        "outcome": "会签拒绝且只出一个业务决定，附件仍归原版本。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "完成与同意是两种度量。"
+        }
+      ]
+    },
+    {
+      "id": "fn.oa.publish-quorum",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "发布审批版本与复核决策",
+      "summary": "预览受影响参与人、条件、排序和分支合并方式。",
+      "classification": {
+        "topic": "oa",
+        "domain": "domain.office-expense-approval",
+        "terminal": "terminal.ops"
+      },
+      "scope": "审批配置区分参与人与业务决定。限定并行会签、或签、加签及竞态回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "版本、适用组织、审批人清单、角色、意见规则、加签政策。",
+        "behavior": "新版本只用于新申请；当前实例带原审核名单和态。审批意见汇总后发布唯一决定。",
+        "outcome": "显示批次任务、票面状态、汇总结论及业务服务回执。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "预览受影响参与人、条件、排序和分支合并方式。"
+        }
+      ]
+    },
+    {
+      "id": "rule.oa.approval-not-completion",
+      "version": 1,
+      "type": "RULE",
+      "title": "完成、同意和业务执行分别确认",
+      "summary": "按审批配置汇总有效意见，不把完成人数当同意票数。",
+      "classification": {
+        "topic": "oa",
+        "domain": "domain.office-expense-approval",
+        "terminal": "terminal.ops"
+      },
+      "scope": "审批配置区分参与人与业务决定。限定并行会签、或签、加签及竞态回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "同一申请和流程版本，三个有效参与人。",
+        "decision": "需要全票同意时，2同意1拒绝给拒绝；允许提前同意的配置必须处理剩余任务及旧意见。",
+        "counterexample": "监听到三个任务完成就发付款执行会越过拒绝与授权。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按审批配置汇总有效意见，不把完成人数当同意票数。"
+        }
+      ]
+    },
+    {
+      "id": "ux.oa.quorum-desk",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "审批编排与会签处理台",
+      "summary": "显示已冻结的申请、分支、原始审批人和实际代理。",
+      "classification": {
+        "topic": "oa",
+        "domain": "domain.office-expense-approval",
+        "terminal": "terminal.ops"
+      },
+      "scope": "审批配置区分参与人与业务决定。限定并行会签、或签、加签及竞态回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "复核发布版本和已执行/待执行结果。",
+        "navigation": "OA 流程 / 模板与审批 / 会签与意见",
+        "layout": "左栏模板及实例版本，右栏参与人、意见及业务回执。",
+        "elements": "流程版本用于辨认当前生效规则。审批结果用于过滤完成、同意、驳回及业务回执。责任节点用于调阅代审、加签及理由。按状态及主单标识筛选，订单和回执可回链。",
+        "actions": "复核会签与业务回执前核对已核权限、名单和意见，完成后保留拒绝及原凭证。",
+        "states": "审批人缺失时显示缺失的岗位，恢复方式为有权补配并重新核对，禁止静默放行。",
+        "permissions": "流程管理员配置，审批人确认意见，业务域自行确认执行与权限。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "显示已冻结的申请、分支、原始审批人和实际代理。"
+        }
+      ]
+    },
+    {
+      "id": "case.oa.quorum-differences",
+      "version": 1,
+      "type": "CASE",
+      "title": "飞书审批与 Flowable 多实例对照",
+      "summary": "比较业务决定和工作流结束信号。",
+      "classification": {
+        "topic": "oa",
+        "domain": "domain.office-expense-approval",
+        "terminal": "terminal.ops"
+      },
+      "scope": "审批配置区分参与人与业务决定。限定并行会签、或签、加签及竞态回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "三个审批人均处理，但两人同意一人拒绝。",
+        "observation": "飞书按会签需要全同意，或签是任一同意；Flowable 默认按实例完成，可自定义提前结束。必须设计业务意见及后续状态。",
+        "limits": "产品截图仅研究交互。本文未复现具体 SaaS 计划或引擎集成。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "比较业务决定和工作流结束信号。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "飞书低代码用待处理节点和可展收的并行分支呈现多人责任和流程走向。",
+          "evidence": [
+            {
+              "source": "src.feishu.parallel-approval-visual",
+              "locator": "聚合展示多人审批场景状态",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Flowable 公开文档描述满足完成条件时可能终止剩余实例。",
+          "evidence": [
+            {
+              "source": "src.flowable.bpmn-constructs",
+              "locator": "Multi-instance / completionCondition",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "flow.oa.parallel-approval-decision",
+      "version": 1,
+      "type": "FLOW",
+      "title": "并行审批的分派、汇总与结果回执",
+      "summary": "保留配置、分支任务状态、审批意见与业务执行回执。",
+      "classification": {
+        "topic": "oa",
+        "domain": "domain.office-expense-approval",
+        "terminal": "terminal.ops"
+      },
+      "scope": "审批配置区分参与人与业务决定。限定并行会签、或签、加签及竞态回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "从有权发布模板到读取原业务结果。",
+        "steps": "版本发布与实例冻结；分派、收集并汇总意见；查询执行和审计",
+        "branches": "审批人缺失；旧版本和重复意见。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "保留配置、分支任务状态、审批意见与业务执行回执。"
+        }
+      ]
+    },
+    {
+      "id": "check.oa.quorum-callback",
+      "version": 1,
+      "type": "CHECK",
+      "title": "会签拒绝、重复和改版验收",
+      "summary": "同一采购申请保持原版本和权限。",
+      "classification": {
+        "topic": "oa",
+        "domain": "domain.office-expense-approval",
+        "terminal": "terminal.ops"
+      },
+      "scope": "审批配置区分参与人与业务决定。限定并行会签、或签、加签及竞态回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "三个参与人要求全部同意，财务拒绝。",
+        "action": "其中一票重复发送、另一个账号代签，管理员同时发布V4。",
+        "assertions": "原V3仍拒绝，合法意见仅计一次，无越权同意或重复业务回执。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "同一采购申请保持原版本和权限。"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.cap.oa.parallel-policy.contains.cap.oa.quorum",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.oa.parallel-policy@1",
+      "target": "cap.oa.quorum@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.oa.quorum.has-scenario.scn.oa.quorum",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.oa.quorum@1",
+      "target": "scn.oa.quorum@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.oa.quorum.realized-by.fn.oa.publish-quorum",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.oa.quorum@1",
+      "target": "fn.oa.publish-quorum@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.oa.approval-not-completion.governs.fn.oa.publish-quorum",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.oa.approval-not-completion@1",
+      "target": "fn.oa.publish-quorum@1",
+      "reason": "执行该操作前须核对规则的状态、输入和例外范围。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.oa.quorum-desk.related-to.fn.oa.publish-quorum",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.oa.quorum-desk@1",
+      "target": "fn.oa.publish-quorum@1",
+      "reason": "页面字段和回执核对服务于该操作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.oa.quorum-callback.related-to.flow.oa.parallel-approval-decision",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.oa.quorum-callback@1",
+      "target": "flow.oa.parallel-approval-decision@1",
+      "reason": "按真实职责拆分构拟验证，失败能定位到具体回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.oa.parallel-policy.related-to.cap.approval.routing",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "cap.oa.parallel-policy@1",
+      "target": "cap.approval.routing@1",
+      "reason": "复用提交、转派、撤回和超期。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.oa.parallel-policy.related-to.cap.oa.expense-approval-control",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "cap.oa.parallel-policy@1",
+      "target": "cap.oa.expense-approval-control@1",
+      "reason": "复用真实费用及预算政策责任。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.oa.parallel-policy.related-to.flow.oa.parallel-approval-decision",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "cap.oa.parallel-policy@1",
+      "target": "flow.oa.parallel-approval-decision@1",
+      "reason": "步骤引导回到各环节的原始凭证与责任。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
-# BizAtlas · 订单到收款与知识质量
+# BizAtlas · P2M、SaaS 与接续链路
 
-- 任务分支 `feat/o2c-quality-balance`，基线 `1fb9e59`，销售侧 R35 提交 `0b6e0d8`，财务侧及审批 R36 随本次提交。本地主库已同步 R35/R36。保留原有 `.idea/`。
-- [运行与交付记录](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#订单到收款与审批协同) 记载附件 15 与工作台 #15–#16 的实现、证据和质量同口径表。[知识台账](KNOWLEDGE_PROGRESS.md) 维护存量。[建设路线](docs/delivery/bizatlas-v1/DELIVERY_PLAN.md#企业经营的六条端到端链路) 维护下一批。
-- 已通过静态、OpenAPI、真实 MySQL、Java 6 项、Playwright 43 项、60 页窄屏、规划和四格式导出、MCP 与 DeepSeek 构拟案例核对。本地证据及发布回执保存在 `.runtime/o2c/`。按任务分支与远程 `main` 的实际提交核对 GitHub CI。
-- 下一主线 P2M 已登记 #17–#18。并行 SaaS 已登记 #19–#20。正式领域证据及应用条件仍按交付记录取证。
+- 任务分支 `feat/p2m-saas-knowledge`，基线 `49fac3f`。本地主库已安装 R37–R39，R37 提交 `bcb4f23`，R38 提交 `c07e4cd`，R39 随本提交。保留已有 `.idea/`。
+- [本轮交付记录](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#p2msaas-与接续链路) 汇总 #17–#20、制造与 SaaS、R2R 与 OA/BPM 接续批、业务原始证据及验收。[知识台账](KNOWLEDGE_PROGRESS.md) 维护数量与精确版本，[路线](docs/delivery/bizatlas-v1/DELIVERY_PLAN.md#企业经营的六条端到端链路) 维护后续范围。
+- 已通过 MySQL、Java、HTTP、Playwright、117 页窄屏、两张原创图、混合计费交互、规划与四格式导出、MCP 及 DeepSeek 构拟复算。证据、发布回执和 CI 结果存于 `.runtime/p2m-saas/`，按远程 `main` 的实际提交复核。
+- 下一步从工作台 #21–#28 进入财务、OA/BPM、客户服务与 ITSM、H2R。专业样本和正式领域核验按交付记录继续。

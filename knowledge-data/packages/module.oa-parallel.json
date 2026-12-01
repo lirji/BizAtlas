@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-39",
+  "id": "pkg.module.oa-parallel",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "OA 会签与版本控制",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "审批配置区分参与人与业务决定。限定并行会签、或签、加签及竞态回执。",
+  "members": [
+    {
+      "ref": "cap.oa.parallel-policy@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 OA 审批分支、会签和流程版本"
+    },
+    {
+      "ref": "cap.oa.quorum@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 并行会签、或签、加签和责任归属"
+    },
+    {
+      "ref": "scn.oa.quorum@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 完成三票中只有两票同意"
+    },
+    {
+      "ref": "fn.oa.publish-quorum@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 发布审批版本与复核决策"
+    },
+    {
+      "ref": "rule.oa.approval-not-completion@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 完成、同意和业务执行分别确认"
+    },
+    {
+      "ref": "ux.oa.quorum-desk@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 审批编排与会签处理台"
+    },
+    {
+      "ref": "case.oa.quorum-differences@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 飞书审批与 Flowable 多实例对照"
+    },
+    {
+      "ref": "flow.oa.parallel-approval-decision@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 并行审批的分派、汇总与结果回执"
+    },
+    {
+      "ref": "check.oa.quorum-callback@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 会签拒绝、重复和改版验收"
+    }
+  ],
+  "relations": [
+    "rel.cap.oa.parallel-policy.contains.cap.oa.quorum@1",
+    "rel.cap.oa.quorum.has-scenario.scn.oa.quorum@1",
+    "rel.scn.oa.quorum.realized-by.fn.oa.publish-quorum@1",
+    "rel.rule.oa.approval-not-completion.governs.fn.oa.publish-quorum@1",
+    "rel.ux.oa.quorum-desk.related-to.fn.oa.publish-quorum@1",
+    "rel.check.oa.quorum-callback.related-to.flow.oa.parallel-approval-decision@1",
+    "rel.cap.oa.parallel-policy.related-to.flow.oa.parallel-approval-decision@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "真实组织代理制度、跨法人审批和运行吞吐待样本。"
+  ],
+  "reviewTrigger": "来源、企业规则或系统职责范围变化时复核"
+}

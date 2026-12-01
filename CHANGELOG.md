@@ -4,6 +4,7 @@
 
 | 版本 | 变更入口 |
 | --- | --- |
+| V1.0 P2M、SaaS 与接续链路 · 探索发行 37–39 | [制造、SaaS、月结和会签](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#p2msaas-与接续链路) · [六条链路和后续任务](docs/delivery/bizatlas-v1/DELIVERY_PLAN.md#企业经营的六条端到端链路) |
 | V1.0 订单到收款 · 探索发行 35、36 | [企业销售、应收、审批与存量复核](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#订单到收款与审批协同) · [运行及后续建设](docs/delivery/bizatlas-v1/DELIVERY_PLAN.md#企业经营的六条端到端链路) |
 | V1.0 企业经营链路 · 探索发行 33、34 | [仓储运输与存量整改](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#企业经营链路与仓运交付) · [链路验收标准](docs/knowledge-standard/08-多来源业务研究.md#跨领域链路的交付门槛) |
 | V1.0 全领域扩展 · 探索发行 31、32 | [ERP 全景与企业付款对账](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#全领域扩展首批) · [长期领域任务池](docs/delivery/bizatlas-v1/DELIVERY_PLAN.md#全领域知识扩展) |

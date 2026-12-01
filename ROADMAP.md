@@ -8,7 +8,7 @@
 | 最近交付 | [步骤 07/08 · MVP 0.1](docs/mvp-0.1/README.md) |
 | V1.0 建设任务池 · 第二阶段 | [优先级、依赖与验收](docs/delivery/bizatlas-v1/DELIVERY_PLAN.md) · [运行盘点与实施状态](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md) |
 | 全领域扩展 | [六阶段路线与领域任务池](docs/delivery/bizatlas-v1/DELIVERY_PLAN.md#全领域知识扩展) · [首批回执](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#全领域扩展首批) |
-| 企业经营链路 | [六条链路与后续建设](docs/delivery/bizatlas-v1/DELIVERY_PLAN.md#企业经营的六条端到端链路) · [订单到收款 R35/R36](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#订单到收款与审批协同) · [仓储运输 R33/R34](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#企业经营链路与仓运交付) |
+| 企业经营链路 | [六条链路与后续建设](docs/delivery/bizatlas-v1/DELIVERY_PLAN.md#企业经营的六条端到端链路) · [P2M、SaaS、月结和会签 R37–39](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#p2msaas-与接续链路) · [订单到收款 R35/R36](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#订单到收款与审批协同) · [仓储运输 R33/R34](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#企业经营链路与仓运交付) |
 | 多来源业务研究 | [来源覆盖、优惠券试点与应用范围](docs/delivery/bizatlas-v1/source-research/README.md) |
 | 当前并行推进 | [MVP 0.2 与 AI 闭环深化](docs/technical-design/07-部署测试与实施.md#mvp-02-与-ai-闭环深化) · [全领域业务知识](KNOWLEDGE_PROGRESS.md) |
 | 最新内容与下一批 | [履约与导入恢复](KNOWLEDGE_PROGRESS.md#探索发行-27-的履约与导入恢复) · [优惠券投放与预算](KNOWLEDGE_PROGRESS.md#探索发行-23-的-优惠券投放与预算) · [跨系统链路](KNOWLEDGE_PROGRESS.md#跨系统链路) |
