@@ -3528,6 +3528,92 @@
       ],
       "reviewStatus": "EXTRACTED",
       "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.tencentads.creation-controls": {
+      "product": "腾讯广告投放端 · 2024 培训版",
+      "publisherGroup": "腾讯广告营销学堂",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "help",
+        "operations",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.oceanengine.marketing-agreement": {
+      "product": "巨量营销平台 · 公开协议",
+      "publisherGroup": "巨量引擎",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "terms",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.googleads.served-vs-billed": {
+      "product": "Google Ads",
+      "publisherGroup": "Google",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.tiktokads.location-202610": {
+      "product": "TikTok Ads Manager · 2026-10",
+      "publisherGroup": "TikTok for Business",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.tiktokads.frequency-controls": {
+      "product": "TikTok Ads Manager · 2026-02",
+      "publisherGroup": "TikTok for Business",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.tiktokads.audience-controls": {
+      "product": "TikTok Ads Manager",
+      "publisherGroup": "TikTok for Business",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.googleads.target-cpa": {
+      "product": "Google Ads",
+      "publisherGroup": "Google",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
     }
   },
   "candidates": [

@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-49",
+  "id": "pkg.module.ads.two-region-delivery",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "定向投放系统设计与研究",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "优化师按账户资格、目标地区、人群排除和可用频控发布广告，按各区域回执核对实际停投。",
+  "members": [
+    {
+      "ref": "scn.ads.two-region-delivery.preflight@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "scn.ads.two-region-delivery.pause@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "fn.ads.two-region-delivery.preflight@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "fn.ads.two-region-delivery.pause@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "rule.ads.two-region-delivery.preflight@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "rule.ads.two-region-delivery.pause@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "ux.ads.two-region-delivery.preflight@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "ux.ads.two-region-delivery.pause@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "flow.ads.two-region-delivery@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "model.ads.two-region-delivery@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "check.ads.two-region-delivery@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "metric.ads.two-region-delivery@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "case.ads.two-region-delivery.platform-practice@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.ads.targeting-change-review@1",
+      "role": "REQUIRED",
+      "reason": "依适用条件复用的上游和邻接任务"
+    },
+    {
+      "ref": "scn.ads.targeting-change-review@1",
+      "role": "REQUIRED",
+      "reason": "依适用条件复用的上游和邻接任务"
+    },
+    {
+      "ref": "metric.ads.attributed-conversion@1",
+      "role": "REQUIRED",
+      "reason": "依适用条件复用的上游和邻接任务"
+    }
+  ],
+  "relations": [
+    "rel.cap.ads.targeting-change-review.has-scenario.scn.ads.two-region-delivery.preflight@1",
+    "rel.scn.ads.two-region-delivery.preflight.realized-by.fn.ads.two-region-delivery.preflight@1",
+    "rel.rule.ads.two-region-delivery.preflight.governs.fn.ads.two-region-delivery.preflight@1",
+    "rel.ux.ads.two-region-delivery.preflight.related-to.fn.ads.two-region-delivery.preflight@1",
+    "rel.cap.ads.targeting-change-review.has-scenario.scn.ads.two-region-delivery.pause@1",
+    "rel.scn.ads.two-region-delivery.pause.realized-by.fn.ads.two-region-delivery.pause@1",
+    "rel.rule.ads.two-region-delivery.pause.governs.fn.ads.two-region-delivery.pause@1",
+    "rel.ux.ads.two-region-delivery.pause.related-to.fn.ads.two-region-delivery.pause@1",
+    "rel.fn.ads.two-region-delivery.preflight.related-to.fn.ads.two-region-delivery.pause@1",
+    "rel.flow.ads.two-region-delivery.related-to.model.ads.two-region-delivery@1",
+    "rel.check.ads.two-region-delivery.related-to.flow.ads.two-region-delivery@1",
+    "rel.metric.ads.two-region-delivery.related-to.flow.ads.two-region-delivery@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "真实地区信号精度、人群同步窗口、不同活动的频控维度和停投延迟待授权验证。"
+  ],
+  "reviewTrigger": "来源、授权、边界或实际流程变化时复核"
+}

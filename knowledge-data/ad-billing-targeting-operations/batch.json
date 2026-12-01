@@ -1,0 +1,1099 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-49",
+  "batchId": "batch.ad-billing-targeting-operations",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "case.ads.invoice-reconciliation.platform-practice",
+      "version": 1,
+      "type": "CASE",
+      "title": "从服务费到广告实计与调账的产品口径",
+      "summary": "比较计费事件、出价目标和账单差异的不同职责。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按账号、币种、合同版本、服务账期解释监测成本、实际计费和后续调账。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "构拟。两区广告账户下各计划保留生效版本。财务用唯一事件和账单凭证重算。",
+        "observation": "巨量协议按产品展示确定实际计费方式。Google Ads 分列服务成本与实计成本。Target CPA 只描述寻价目标。统一模型要保留目标、应计事件和有效账单凭证。",
+        "limits": "合同和真实账单未获取。仅在合同明示按有效转化收费时启用 CPA 计费；税额、返点、汇率和渠道赔付维持待证。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "比较计费事件、出价目标和账单差异的不同职责。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "协议描述预付以及 CPC、oCPC、CPM、oCPM 等模式，具体以该投放产品页面为准。",
+          "evidence": [
+            {
+              "source": "src.oceanengine.marketing-agreement",
+              "locator": "第五条 5.1（1）—（3）",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Google Ads 预算帮助将投放产生的服务成本与考虑无效活动等调整后的实计成本分开。",
+          "evidence": [
+            {
+              "source": "src.googleads.served-vs-billed",
+              "locator": "Daily costs / Served cost 与 Billed cost",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c4",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Google Ads 的 Target CPA 是自动出价目标，个别转化的成本可以高于或低于目标。",
+          "evidence": [
+            {
+              "source": "src.googleads.target-cpa",
+              "locator": "How it works",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.ads.invoice-reconciliation.event-review",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "月末重复点击与迟到无效确认",
+      "summary": "账单每行可追溯服务日、结算日、重复和无效的处置证据。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按账号、币种、合同版本、服务账期解释监测成本、实际计费和后续调账。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "广告财务接手 A19 账期。在途事件已进入监测，重复的点击被渠道再次投递，另一笔跨月认定无效。",
+        "path": "按账户和原始事件键去重，保留原投放、地区、计费策略版本及服务日。按合同计费事件重算未结算金额，对不能匹配的行排到人工核对，无跨渠道共用事件键。",
+        "outcome": "账单每行可追溯服务日、结算日、重复和无效的处置证据。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "账单每行可追溯服务日、结算日、重复和无效的处置证据。"
+        }
+      ]
+    },
+    {
+      "id": "fn.ads.invoice-reconciliation.event-review",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "复核可计费事件",
+      "summary": "账单每行可追溯服务日、结算日、重复和无效的处置证据。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按账号、币种、合同版本、服务账期解释监测成本、实际计费和后续调账。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "账户、广告、合同版本、币种、事件键、服务日、结算期间",
+        "behavior": "按账户和原始事件键去重，保留原投放、地区、计费策略版本及服务日。按合同计费事件重算未结算金额，对不能匹配的行排到人工核对，无跨渠道共用事件键。",
+        "outcome": "账单每行可追溯服务日、结算日、重复和无效的处置证据。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "账单每行可追溯服务日、结算日、重复和无效的处置证据。"
+        }
+      ]
+    },
+    {
+      "id": "rule.ads.invoice-reconciliation.event-review",
+      "version": 1,
+      "type": "RULE",
+      "title": "月末重复点击与迟到无效确认的办理条件",
+      "summary": "相同事件键同载荷归并；不同载荷挂起。迟到认定仍可追原扣款。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按账号、币种、合同版本、服务账期解释监测成本、实际计费和后续调账。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "同一事件重复或已收到有权渠道无效确认。",
+        "decision": "相同事件键同载荷归并；不同载荷挂起。迟到认定仍可追原扣款。",
+        "counterexample": "CPA 优化目标相同的两个计划可能按不同事件计费。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "相同事件键同载荷归并；不同载荷挂起。迟到认定仍可追原扣款。"
+        }
+      ]
+    },
+    {
+      "id": "ux.ads.invoice-reconciliation.event-review",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "原事件与计费凭证明细",
+      "summary": "账单每行可追溯服务日、结算日、重复和无效的处置证据。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按账号、币种、合同版本、服务账期解释监测成本、实际计费和后续调账。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "账单每行可追溯服务日、结算日、重复和无效的处置证据。",
+        "navigation": "广告平台 / 财务 / 事件与账单凭证",
+        "layout": "表格按服务日分组，右栏对照合同版本、原事件和计费凭证；区分未确认与不可计费。",
+        "elements": "原事件与版本用于连接渠道原始回执。实计回执用于只显示授权的币种和金额。差异分类用于相同键异内容需要人工复核。",
+        "actions": "回查事件键。显示原事件、计费主体和冲正凭证。",
+        "states": "原事件未匹配。渠道明细未到或缺标识。等待窗口后按渠道批号对账。",
+        "permissions": "广告财务只读本账户原始金额，优化师只能读授权聚合。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "账单每行可追溯服务日、结算日、重复和无效的处置证据。"
+        }
+      ]
+    },
+    {
+      "id": "scn.ads.invoice-reconciliation.adjust",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "已关账后收到无效流量凭证",
+      "summary": "原账单快照可重放，下期只处理一次调整。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按账号、币种、合同版本、服务账期解释监测成本、实际计费和后续调账。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "十一月已锁账，十二月收到渠道同一点击无效认定及一条重复调整通知。",
+        "path": "从现有消耗差异台打开原账单；对账时将预算节奏、渠道计费、坏账和退款分开。复核人批准后凭原行和渠道调整单号追加下一开放账期的负向记录。",
+        "outcome": "原账单快照可重放，下期只处理一次调整。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "原账单快照可重放，下期只处理一次调整。"
+        }
+      ]
+    },
+    {
+      "id": "fn.ads.invoice-reconciliation.adjust",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "核对并登记下期冲回",
+      "summary": "原账单快照可重放，下期只处理一次调整。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按账号、币种、合同版本、服务账期解释监测成本、实际计费和后续调账。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "原账单行、渠道调整单、原金额、调整金额、原账期、新账期",
+        "behavior": "从现有消耗差异台打开原账单；对账时将预算节奏、渠道计费、坏账和退款分开。复核人批准后凭原行和渠道调整单号追加下一开放账期的负向记录。",
+        "outcome": "原账单快照可重放，下期只处理一次调整。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "原账单快照可重放，下期只处理一次调整。"
+        }
+      ]
+    },
+    {
+      "id": "rule.ads.invoice-reconciliation.adjust",
+      "version": 1,
+      "type": "RULE",
+      "title": "已关账后收到无效流量凭证的办理条件",
+      "summary": "保留历史原额，在开放期挂冲正。未有凭证的等待或提复核，不自动变更应付。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按账号、币种、合同版本、服务账期解释监测成本、实际计费和后续调账。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "原期已结账且有有效的渠道贷项或合同证据。",
+        "decision": "保留历史原额，在开放期挂冲正。未有凭证的等待或提复核，不自动变更应付。",
+        "counterexample": "收到重复调整单只能附同一已入账凭证；订单退款本身不能触发广告减记。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "保留历史原额，在开放期挂冲正。未有凭证的等待或提复核，不自动变更应付。"
+        }
+      ]
+    },
+    {
+      "id": "ux.ads.invoice-reconciliation.adjust",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "广告账期、差异及冲回复核",
+      "summary": "原账单快照可重放，下期只处理一次调整。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按账号、币种、合同版本、服务账期解释监测成本、实际计费和后续调账。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "原账单快照可重放，下期只处理一次调整。",
+        "navigation": "商业投放 / 预算对账 / 账期与冲回",
+        "layout": "顶部双账期和币种筛选，中间并排显示服务成本和实计，抽屉保留原行、调整证据、审批与过账回执。",
+        "elements": "原账单与期次用于供劳务明细回查。负向调整用于标示对哪笔应计冲回。新开放账期用于按财务账期归集。",
+        "actions": "查看原期与新期。显示冻结原账单和新期调整差额。复核并记账。返回唯一冲回凭证与账期。",
+        "states": "原账期已锁。禁止改写已结账账单。查询开放会计期间后登记更正。渠道凭证待定。当前没有可审批凭证。保留待查单和账单差额。",
+        "permissions": "对账员可提交，财务复核员可签批，同一账户的授权有效期单独校验。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "原账单快照可重放，下期只处理一次调整。"
+        }
+      ]
+    },
+    {
+      "id": "model.ads.invoice-reconciliation",
+      "version": 1,
+      "type": "DOMAIN_MODEL",
+      "title": "广告服务事件与跨期调整",
+      "summary": "服务事件、实计、账单和信用调整各自保留权威记录。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按账号、币种、合同版本、服务账期解释监测成本、实际计费和后续调账。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "entities": "服务事件由计量系统记录；计费明细由渠道计费权威确认；账单快照由账务锁账；冲正引用原明细和渠道确认。",
+        "identity": "事件用渠道、账户、计费事件键去重；调整用渠道、账户、调整单号；账单行唯一且包含币种、服务日、结算归属和策略版本。",
+        "invariants": "关账后原快照保持；同一无效回执不会重复冲回。迟到转化可更新归因统计，只有具合同依据的调整可变更应付。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "服务事件、实计、账单和信用调整各自保留权威记录。"
+        }
+      ]
+    },
+    {
+      "id": "flow.ads.invoice-reconciliation",
+      "version": 1,
+      "type": "FLOW",
+      "title": "广告服务事件与跨期调整协作流程",
+      "summary": "服务事件、实计、账单和信用调整各自保留权威记录。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按账号、币种、合同版本、服务账期解释监测成本、实际计费和后续调账。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "从接收广告服务事件到确认应付及处理已锁期调整。",
+        "steps": "接收事件；对账关期；跨期冲回",
+        "branches": "异载荷隔离；渠道迟到保留查证；凭证缺失保持未核；待核计费明细；R49 模拟原账期冻结"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "服务事件、实计、账单和信用调整各自保留权威记录。"
+        }
+      ]
+    },
+    {
+      "id": "check.ads.invoice-reconciliation",
+      "version": 1,
+      "type": "CHECK",
+      "title": "广告账期与无效流量冲回演练",
+      "summary": "原期 100.00，次期只出现一行 −2.50，重送 E81 不产生第二笔费用。无权账户读不到明细。订单取消与渠道无效按不同原因分列。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按账号、币种、合同版本、服务账期解释监测成本、实际计费和后续调账。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "构拟。十一月已开账 100.00 元，其中点击 E81 计 2.50 元；十二月渠道确认无效，两次送达调整 A21。",
+        "action": "重送 E81，再在十二月提交同一 A21 两次；用另一个账户读取明细，核对关账前与跨期后的差异。",
+        "assertions": "原期 100.00，次期只出现一行 −2.50，重送 E81 不产生第二笔费用。无权账户读不到明细。订单取消与渠道无效按不同原因分列。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "原期 100.00，次期只出现一行 −2.50，重送 E81 不产生第二笔费用。无权账户读不到明细。订单取消与渠道无效按不同原因分列。"
+        }
+      ]
+    },
+    {
+      "id": "metric.ads.invoice-reconciliation",
+      "version": 1,
+      "type": "METRIC",
+      "title": "已关账广告计费差额率",
+      "summary": "用相同账期、币种和口径定位对账差额。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按账号、币种、合同版本、服务账期解释监测成本、实际计费和后续调账。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "population": "分母是原期已确认渠道费用，分子绝对差额。",
+        "calculation": "差额率=|渠道确认总额−本方待核总额|/渠道确认总额；为零额返回无分母。",
+        "exclusions": "未获凭证的服务费用、税、混合币种与确认期之外的冲正单列。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "用相同账期、币种和口径定位对账差额。"
+        }
+      ]
+    },
+    {
+      "id": "case.ads.two-region-delivery.platform-practice",
+      "version": 1,
+      "type": "CASE",
+      "title": "两地区投放与人群排除公开产品对照",
+      "summary": "把地点、排除人群和频控三种配置拆成可验证能力。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.ads",
+        "terminal": "terminal.ops"
+      },
+      "scope": "优化师按账户资格、目标地区、人群排除和可用频控发布广告，按各区域回执核对实际停投。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "构拟华东华南，有账号层不投名单、共享预算及一个可配频控的目标。",
+        "observation": "腾讯投放教材提供排除已转化及自定义人群；TikTok 的地点纳入和人群排除分开，后者的账户预填也存在覆盖。频控入口按目标和购买方式核实。",
+        "limits": "无真实投放、隐私合作或账户权限。内部硬门禁是设计候选，前台渠道的可覆盖默认项保持原行为边界。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "把地点、排除人群和频控三种配置拆成可验证能力。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "腾讯广告教材将地域、自定义定向/排除人群、排除已转化用户及预算分开配置。",
+          "evidence": [
+            {
+              "source": "src.tencentads.creation-controls",
+              "locator": "第 16 页 3、定向设置；4、出价与预算",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "TikTok Ads Manager 表明地区信号并不保证准确，并使用目标地区纳入，未支持地区或邮编排除。",
+          "evidence": [
+            {
+              "source": "src.tiktokads.location-202610",
+              "locator": "About location targeting；Notes",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c4",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "TikTok 的账号级自定义或相似人群排除可以预填，建活动时有覆盖路径。",
+          "evidence": [
+            {
+              "source": "src.tiktokads.audience-controls",
+              "locator": "Steps 3–4；campaign creation notice",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c5",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "TikTok 频控按目标是否支持出现在广告组 Bidding and optimization。",
+          "evidence": [
+            {
+              "source": "src.tiktokads.frequency-controls",
+              "locator": "Availability；How to set frequency cap",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.ads.two-region-delivery.preflight",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "两地区共预算时发布计划",
+      "summary": "发布前看到可投地区、排除来源、到期预算或频控不可用的理由。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.ads",
+        "terminal": "terminal.ops"
+      },
+      "scope": "优化师按账户资格、目标地区、人群排除和可用频控发布广告，按各区域回执核对实际停投。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "优化师拟保留华东、华南两个地域，将已转化人群排除，单位仍有活动级候选短时扩量方案。",
+        "path": "先核对广告主的资质和运营授权；在平台能力表确认地域纳入、可用排除和频控粒度。计算地理合并后的许可名单，按身份数据版本解释硬排除，列出共享预算剩余和竞价策略版本。",
+        "outcome": "发布前看到可投地区、排除来源、到期预算或频控不可用的理由。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "发布前看到可投地区、排除来源、到期预算或频控不可用的理由。"
+        }
+      ]
+    },
+    {
+      "id": "fn.ads.two-region-delivery.preflight",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "预演定向、共享预算与出价",
+      "summary": "发布前看到可投地区、排除来源、到期预算或频控不可用的理由。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.ads",
+        "terminal": "terminal.ops"
+      },
+      "scope": "优化师按账户资格、目标地区、人群排除和可用频控发布广告，按各区域回执核对实际停投。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "账户、计划和组版本、目标地区、名单版本、出价类型、预算范围",
+        "behavior": "先核对广告主的资质和运营授权；在平台能力表确认地域纳入、可用排除和频控粒度。计算地理合并后的许可名单，按身份数据版本解释硬排除，列出共享预算剩余和竞价策略版本。",
+        "outcome": "发布前看到可投地区、排除来源、到期预算或频控不可用的理由。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "发布前看到可投地区、排除来源、到期预算或频控不可用的理由。"
+        }
+      ]
+    },
+    {
+      "id": "rule.ads.two-region-delivery.preflight",
+      "version": 1,
+      "type": "RULE",
+      "title": "两地区共预算时发布计划的办理条件",
+      "summary": "本地候选先校验资格和明确硬门禁，再检查预算和频控，最后参与竞价。平台默认列表与强制排除分别显示。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.ads",
+        "terminal": "terminal.ops"
+      },
+      "scope": "优化师按账户资格、目标地区、人群排除和可用频控发布广告，按各区域回执核对实际停投。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "地区、人群及频控在计划层、账户层或单元层同时配置。",
+        "decision": "本地候选先校验资格和明确硬门禁，再检查预算和频控，最后参与竞价。平台默认列表与强制排除分别显示。",
+        "counterexample": "渠道只支持正向地点时，以显式地点纳入来拆组。无法等价表达则待人工确认，不静默扩大范围。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "本地候选先校验资格和明确硬门禁，再检查预算和频控，最后参与竞价。平台默认列表与强制排除分别显示。"
+        }
+      ]
+    },
+    {
+      "id": "ux.ads.two-region-delivery.preflight",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "双地区定向、出价策略与发布预演",
+      "summary": "发布前看到可投地区、排除来源、到期预算或频控不可用的理由。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.ads",
+        "terminal": "terminal.ops"
+      },
+      "scope": "优化师按账户资格、目标地区、人群排除和可用频控发布广告，按各区域回执核对实际停投。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "发布前看到可投地区、排除来源、到期预算或频控不可用的理由。",
+        "navigation": "商业投放 / 广告组 / 定向与频控",
+        "layout": "左栏展示账户和广告组，从属配置并排；右栏对比华东、华南投放范围、上限来源和不可投原因。",
+        "elements": "投放地区用于核对实际相交后的许可地区。排除名单版本用于判断可覆盖默认和硬门禁。目标、出价及预算用于核对能否参加竞价和本期共享预算。",
+        "actions": "预演有效投放范围。给出两地区的参与、屏蔽和不支持理由。",
+        "states": "地区排除不支持。渠道要求显式包含。调整到可验证的允许地区或不上线。",
+        "permissions": "优化师改草稿与预演；账户管理员批准硬排除和投放权限。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "发布前看到可投地区、排除来源、到期预算或频控不可用的理由。"
+        }
+      ]
+    },
+    {
+      "id": "scn.ads.two-region-delivery.pause",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "华南停投确认前频控有晚到事件",
+      "summary": "每区保留停投意图、确认的生效时刻和晚到差异。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.ads",
+        "terminal": "terminal.ops"
+      },
+      "scope": "优化师按账户资格、目标地区、人群排除和可用频控发布广告，按各区域回执核对实际停投。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "值班确认华南的停投指令已接收，华东正常。事件显示值班前的曝光在停投后才被收到。",
+        "path": "按投放请求的决策时间、实际送达时间、事件收到时间区分晚到与停止后的新投放。查询华南每入口实际生效版本与尾曝光；失败保持抑制并升级值班，华东的可用投放另行核验。",
+        "outcome": "每区保留停投意图、确认的生效时刻和晚到差异。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "每区保留停投意图、确认的生效时刻和晚到差异。"
+        }
+      ]
+    },
+    {
+      "id": "fn.ads.two-region-delivery.pause",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "确认地区停投并核对曝光",
+      "summary": "每区保留停投意图、确认的生效时刻和晚到差异。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.ads",
+        "terminal": "terminal.ops"
+      },
+      "scope": "优化师按账户资格、目标地区、人群排除和可用频控发布广告，按各区域回执核对实际停投。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "停投号、区域、目标路由、配置版本、事件三个时刻、频控窗口",
+        "behavior": "按投放请求的决策时间、实际送达时间、事件收到时间区分晚到与停止后的新投放。查询华南每入口实际生效版本与尾曝光；失败保持抑制并升级值班，华东的可用投放另行核验。",
+        "outcome": "每区保留停投意图、确认的生效时刻和晚到差异。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "每区保留停投意图、确认的生效时刻和晚到差异。"
+        }
+      ]
+    },
+    {
+      "id": "rule.ads.two-region-delivery.pause",
+      "version": 1,
+      "type": "RULE",
+      "title": "华南停投确认前频控有晚到事件的办理条件",
+      "summary": "停投受理为待确认。收到各路由生效回执并验证无生效后新增送达后才确认全区停投。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.ads",
+        "terminal": "terminal.ops"
+      },
+      "scope": "优化师按账户资格、目标地区、人群排除和可用频控发布广告，按各区域回执核对实际停投。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "经营决定停投或消耗、资格、频控触发拦截。",
+        "decision": "停投受理为待确认。收到各路由生效回执并验证无生效后新增送达后才确认全区停投。",
+        "counterexample": "看到新报表数据不必然意味着新投放；有可信的生效后新曝光则不能关闭故障。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "停投受理为待确认。收到各路由生效回执并验证无生效后新增送达后才确认全区停投。"
+        }
+      ]
+    },
+    {
+      "id": "ux.ads.two-region-delivery.pause",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "区域停投与频控延迟复核台",
+      "summary": "每区保留停投意图、确认的生效时刻和晚到差异。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.ads",
+        "terminal": "terminal.ops"
+      },
+      "scope": "优化师按账户资格、目标地区、人群排除和可用频控发布广告，按各区域回执核对实际停投。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "每区保留停投意图、确认的生效时刻和晚到差异。",
+        "navigation": "商业投放 / 投放监控 / 地区停投回执",
+        "layout": "顶部按区域和暂停号筛选。时间轴显示客户端受理、各路由生效和尾曝光，另列未知状态及处置。",
+        "elements": "路由与生效版用于定位尚未确认的区域。投放和到达时刻用于区分延后数据与新展示。停投回执用于保存待办和最终证据。",
+        "actions": "查询并比对停投。逐路由显示待确认、异常或已证实。",
+        "states": "频控计数延迟。频控服务失去新鲜度。按活动风险保持抑制并登记影响。回执延迟。一条区域路由仍未证实。继续抑制该路由并查最后有效版本。",
+        "permissions": "值班只处理负责区域；账户合规负责人批准全局白名单变化。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "每区保留停投意图、确认的生效时刻和晚到差异。"
+        }
+      ]
+    },
+    {
+      "id": "model.ads.two-region-delivery",
+      "version": 1,
+      "type": "DOMAIN_MODEL",
+      "title": "区域投放决策与停投回执",
+      "summary": "投放端按版本化的有效策略给出每区域广告可服务或停止的证据。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.ads",
+        "terminal": "terminal.ops"
+      },
+      "scope": "优化师按账户资格、目标地区、人群排除和可用频控发布广告，按各区域回执核对实际停投。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "entities": "账户资格和访问在账户层；有效投放规则在计划或组；预算由财务控制账；执行路由写生效回执；计量写曝光和到达时间。",
+        "identity": "区域回执键为指令、配置版本、区域、路由。频控按受授权标识、活动范围和窗口。预算扣减引用决策键。",
+        "invariants": "明确限制先于出价；待确认地区不得恢复；晚到计量不能逆转已确认的停投。不把不同渠道地域识别能力当同一种保证。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "投放端按版本化的有效策略给出每区域广告可服务或停止的证据。"
+        }
+      ]
+    },
+    {
+      "id": "flow.ads.two-region-delivery",
+      "version": 1,
+      "type": "FLOW",
+      "title": "区域投放决策与停投回执协作流程",
+      "summary": "投放端按版本化的有效策略给出每区域广告可服务或停止的证据。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.ads",
+        "terminal": "terminal.ops"
+      },
+      "scope": "优化师按账户资格、目标地区、人群排除和可用频控发布广告，按各区域回执核对实际停投。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "从优化师预演双地区计划，到线路停止和报表迟到解释。",
+        "steps": "预演；投放；分区停用",
+        "branches": "不能等价则待证；计数不可用按风险抑制；仅受理继续查；定向 v6；区域投放回执"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "投放端按版本化的有效策略给出每区域广告可服务或停止的证据。"
+        }
+      ]
+    },
+    {
+      "id": "check.ads.two-region-delivery",
+      "version": 1,
+      "type": "CHECK",
+      "title": "双地区定向、共享预算与停投演练",
+      "summary": "余额不足的后一个请求不能承诺 15 元，硬排除优先；不支持的渠道阻止配置发布；只把早发晚到归为报表延迟；华东在授权且未限额时可继续，华南需逐路由确认。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.ads",
+        "terminal": "terminal.ops"
+      },
+      "scope": "优化师按账户资格、目标地区、人群排除和可用频控发布广告，按各区域回执核对实际停投。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "构拟。共享余额 40 元，华南禁投一个子区域，账号名单含已转化人群。华南暂停后有一笔晚到曝光。",
+        "action": "预演两个地区及一个不支持排除的渠道。在通过后模拟先消耗 30 后请求 15 元；下发华南停投并重放早发晚到和停投后新曝光两种事件。",
+        "assertions": "余额不足的后一个请求不能承诺 15 元，硬排除优先；不支持的渠道阻止配置发布；只把早发晚到归为报表延迟；华东在授权且未限额时可继续，华南需逐路由确认。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "余额不足的后一个请求不能承诺 15 元，硬排除优先；不支持的渠道阻止配置发布；只把早发晚到归为报表延迟；华东在授权且未限额时可继续，华南需逐路由确认。"
+        }
+      ]
+    },
+    {
+      "id": "metric.ads.two-region-delivery",
+      "version": 1,
+      "type": "METRIC",
+      "title": "分区停投确认耗时",
+      "summary": "用停止意图至有权执行回执衡量，分开记录计量迟到。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.ads",
+        "terminal": "terminal.ops"
+      },
+      "scope": "优化师按账户资格、目标地区、人群排除和可用频控发布广告，按各区域回执核对实际停投。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "population": "每个已接受的指令和执行区域算一条记录。",
+        "calculation": "区域确认耗时 = 最晚必需路径生效 − 指令接收；输出 p95 与未确认件数。",
+        "exclusions": "撤销指令、模拟探针与未知区域须单列。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "用停止意图至有权执行回执衡量，分开记录计量迟到。"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.cap.ads.delivery.has-scenario.scn.ads.invoice-reconciliation.event-review",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.ads.delivery@1",
+      "target": "scn.ads.invoice-reconciliation.event-review@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.ads.invoice-reconciliation.event-review.realized-by.fn.ads.invoice-reconciliation.event-review",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.ads.invoice-reconciliation.event-review@1",
+      "target": "fn.ads.invoice-reconciliation.event-review@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.ads.invoice-reconciliation.event-review.governs.fn.ads.invoice-reconciliation.event-review",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.ads.invoice-reconciliation.event-review@1",
+      "target": "fn.ads.invoice-reconciliation.event-review@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.ads.invoice-reconciliation.event-review.related-to.fn.ads.invoice-reconciliation.event-review",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.ads.invoice-reconciliation.event-review@1",
+      "target": "fn.ads.invoice-reconciliation.event-review@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.ads.delivery.has-scenario.scn.ads.invoice-reconciliation.adjust",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.ads.delivery@1",
+      "target": "scn.ads.invoice-reconciliation.adjust@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.ads.invoice-reconciliation.adjust.realized-by.fn.ads.invoice-reconciliation.adjust",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.ads.invoice-reconciliation.adjust@1",
+      "target": "fn.ads.invoice-reconciliation.adjust@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.ads.invoice-reconciliation.adjust.governs.fn.ads.invoice-reconciliation.adjust",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.ads.invoice-reconciliation.adjust@1",
+      "target": "fn.ads.invoice-reconciliation.adjust@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.ads.invoice-reconciliation.adjust.related-to.fn.ads.invoice-reconciliation.adjust",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.ads.invoice-reconciliation.adjust@1",
+      "target": "fn.ads.invoice-reconciliation.adjust@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.fn.ads.invoice-reconciliation.event-review.related-to.fn.ads.invoice-reconciliation.adjust",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "fn.ads.invoice-reconciliation.event-review@1",
+      "target": "fn.ads.invoice-reconciliation.adjust@1",
+      "reason": "上一个岗位的凭证是后续处理与排查的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.ads.invoice-reconciliation.related-to.model.ads.invoice-reconciliation",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.ads.invoice-reconciliation@1",
+      "target": "model.ads.invoice-reconciliation@1",
+      "reason": "流程按对象的稳定标识和权威来源来判断成功与恢复。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.ads.invoice-reconciliation.related-to.flow.ads.invoice-reconciliation",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.ads.invoice-reconciliation@1",
+      "target": "flow.ads.invoice-reconciliation@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.metric.ads.invoice-reconciliation.related-to.flow.ads.invoice-reconciliation",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "metric.ads.invoice-reconciliation@1",
+      "target": "flow.ads.invoice-reconciliation@1",
+      "reason": "按流程回执而非操作按钮或到达通知计算指标。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.ads.targeting-change-review.has-scenario.scn.ads.two-region-delivery.preflight",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.ads.targeting-change-review@1",
+      "target": "scn.ads.two-region-delivery.preflight@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.ads.two-region-delivery.preflight.realized-by.fn.ads.two-region-delivery.preflight",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.ads.two-region-delivery.preflight@1",
+      "target": "fn.ads.two-region-delivery.preflight@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.ads.two-region-delivery.preflight.governs.fn.ads.two-region-delivery.preflight",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.ads.two-region-delivery.preflight@1",
+      "target": "fn.ads.two-region-delivery.preflight@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.ads.two-region-delivery.preflight.related-to.fn.ads.two-region-delivery.preflight",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.ads.two-region-delivery.preflight@1",
+      "target": "fn.ads.two-region-delivery.preflight@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.ads.targeting-change-review.has-scenario.scn.ads.two-region-delivery.pause",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.ads.targeting-change-review@1",
+      "target": "scn.ads.two-region-delivery.pause@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.ads.two-region-delivery.pause.realized-by.fn.ads.two-region-delivery.pause",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.ads.two-region-delivery.pause@1",
+      "target": "fn.ads.two-region-delivery.pause@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.ads.two-region-delivery.pause.governs.fn.ads.two-region-delivery.pause",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.ads.two-region-delivery.pause@1",
+      "target": "fn.ads.two-region-delivery.pause@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.ads.two-region-delivery.pause.related-to.fn.ads.two-region-delivery.pause",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.ads.two-region-delivery.pause@1",
+      "target": "fn.ads.two-region-delivery.pause@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.fn.ads.two-region-delivery.preflight.related-to.fn.ads.two-region-delivery.pause",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "fn.ads.two-region-delivery.preflight@1",
+      "target": "fn.ads.two-region-delivery.pause@1",
+      "reason": "上一个岗位的凭证是后续处理与排查的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.ads.two-region-delivery.related-to.model.ads.two-region-delivery",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.ads.two-region-delivery@1",
+      "target": "model.ads.two-region-delivery@1",
+      "reason": "流程按对象的稳定标识和权威来源来判断成功与恢复。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.ads.two-region-delivery.related-to.flow.ads.two-region-delivery",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.ads.two-region-delivery@1",
+      "target": "flow.ads.two-region-delivery@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.metric.ads.two-region-delivery.related-to.flow.ads.two-region-delivery",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "metric.ads.two-region-delivery@1",
+      "target": "flow.ads.two-region-delivery@1",
+      "reason": "按流程回执而非操作按钮或到达通知计算指标。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.ads.two-region-delivery.related-to.flow.ads.invoice-reconciliation",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.ads.two-region-delivery@1",
+      "target": "flow.ads.invoice-reconciliation@1",
+      "reason": "停投只改变后续投放资格，既有服务事件和后续计费继续对账。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    }
+  ]
+}

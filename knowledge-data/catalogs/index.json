@@ -1,5 +1,5 @@
 {
-  "version": "seed-48",
+  "version": "seed-49",
   "classification": {
     "terminal": [
       "terminal.ops",
@@ -3186,7 +3186,12 @@
               "title": "广告主",
               "domain": "domain.ads",
               "refs": [
-                "cap.discovery.advertiser@1"
+                "cap.discovery.advertiser@1",
+                "scn.ads.two-region-delivery.preflight@1",
+                "fn.ads.two-region-delivery.preflight@1",
+                "ux.ads.two-region-delivery.preflight@1",
+                "rule.ads.two-region-delivery.preflight@1",
+                "ux.ads.invoice-reconciliation.event-review@1"
               ],
               "definition": "核对投放主体、授权和账务关联，允许管理经确认的广告活动。",
               "objects": [
@@ -3292,7 +3297,10 @@
                 "flow.completeness.ad-group.handoff@1",
                 "metric.completeness.ad-group.measure@1",
                 "check.completeness.ad-group.acceptance@1",
-                "case.completeness.ad-group.comparison@1"
+                "case.completeness.ad-group.comparison@1",
+                "ux.ads.two-region-delivery.preflight@1",
+                "flow.ads.two-region-delivery@1",
+                "check.ads.two-region-delivery@1"
               ],
               "definition": "按在投计划、广告单元和创意修订管理受众、预算来源、审查与实际投放资格。适用于有审批和回执的内部投放台。",
               "objects": [
@@ -3351,22 +3359,40 @@
                 "metric.ads.attributed-conversion@1",
                 "scn.ads.measure@1",
                 "cap.ads.targeting-change-review@1",
-                "scn.ads.targeting-change-review@1"
+                "scn.ads.targeting-change-review@1",
+                "case.ads.two-region-delivery.platform-practice@1",
+                "scn.ads.two-region-delivery.preflight@1",
+                "fn.ads.two-region-delivery.preflight@1",
+                "rule.ads.two-region-delivery.preflight@1",
+                "ux.ads.two-region-delivery.preflight@1",
+                "scn.ads.two-region-delivery.pause@1",
+                "fn.ads.two-region-delivery.pause@1",
+                "rule.ads.two-region-delivery.pause@1",
+                "ux.ads.two-region-delivery.pause@1",
+                "model.ads.two-region-delivery@1",
+                "flow.ads.two-region-delivery@1",
+                "check.ads.two-region-delivery@1",
+                "metric.ads.two-region-delivery@1"
               ],
-              "definition": "管理广告从配置到触达、归因与结算对齐，保留商业化范围和验证口径。",
+              "definition": "优化师按账户资格、目标地区、人群排除和可用频控发布广告，按各区域回执核对实际停投。",
               "objects": [
-                "广告主、广告计划与投放条件",
-                "广告运营、产品、计量和财务角色"
+                "广告账户",
+                "定向版本",
+                "预算占用",
+                "频控窗口",
+                "区域回执"
               ],
               "lifecycle": [
-                "配置与审核",
-                "预算及投放",
-                "记录触达及转化",
-                "归因、复核与账单对齐"
+                "草拟",
+                "待验证",
+                "待生效",
+                "部分生效",
+                "停止确认"
               ],
               "gaps": [
-                "计划、广告单元、创意及预算专题需要实证功能、独立页面和角色菜单"
-              ]
+                "真实地区信号精度、人群同步窗口、不同活动的频控维度和停投延迟待授权验证。"
+              ],
+              "researchPack": "pkg.module.ads.two-region-delivery@1"
             },
             {
               "key": "module.discovery.budget-bid",
@@ -3379,7 +3405,14 @@
                 "fn.ads.inspect-unsettled-usage@1",
                 "rule.ads.eligible-billable-spend-window@1",
                 "ux.ads.billing-difference-desk@1",
-                "case.ads.google-average-budget-vs-billing@1"
+                "case.ads.google-average-budget-vs-billing@1",
+                "scn.ads.two-region-delivery.preflight@1",
+                "fn.ads.two-region-delivery.preflight@1",
+                "ux.ads.two-region-delivery.preflight@1",
+                "rule.ads.two-region-delivery.preflight@1",
+                "check.ads.two-region-delivery@1",
+                "flow.ads.invoice-reconciliation@1",
+                "case.ads.invoice-reconciliation.platform-practice@1"
               ],
               "definition": "区分资金预算、竞价意图、授权消耗和账单确认，支持暂停与复盘。",
               "objects": [
@@ -3402,24 +3435,41 @@
               "domain": "domain.billing",
               "refs": [
                 "model.discovery.delivery-event@1",
-                "metric.ads.attributed-conversion@1"
+                "metric.ads.attributed-conversion@1",
+                "ux.ads.billing-difference-desk@1",
+                "case.ads.invoice-reconciliation.platform-practice@1",
+                "scn.ads.invoice-reconciliation.event-review@1",
+                "fn.ads.invoice-reconciliation.event-review@1",
+                "rule.ads.invoice-reconciliation.event-review@1",
+                "ux.ads.invoice-reconciliation.event-review@1",
+                "scn.ads.invoice-reconciliation.adjust@1",
+                "fn.ads.invoice-reconciliation.adjust@1",
+                "rule.ads.invoice-reconciliation.adjust@1",
+                "ux.ads.invoice-reconciliation.adjust@1",
+                "model.ads.invoice-reconciliation@1",
+                "flow.ads.invoice-reconciliation@1",
+                "check.ads.invoice-reconciliation@1",
+                "metric.ads.invoice-reconciliation@1"
               ],
-              "definition": "按投放模式核实是否可计费，将事件计量和账单结算衔接。",
+              "definition": "按账号、币种、合同版本、服务账期解释监测成本、实际计费和后续调账。",
               "objects": [
-                "广告请求",
-                "有效曝光或点击",
-                "计费模式",
-                "差异事件"
+                "原始事件",
+                "有效计费明细",
+                "账单行",
+                "冲回凭证",
+                "申诉单"
               ],
               "lifecycle": [
-                "读取计费合同",
-                "判定有效事件",
-                "归并费用",
-                "核对账单"
+                "已观测",
+                "待计费",
+                "已计费",
+                "已结账",
+                "下期更正"
               ],
               "gaps": [
-                "计费与广告账务凭证将在商业化批次补齐"
-              ]
+                "客户合同、本地开票与额外计费方式、账单出具日和退款到账规则待实单取证。"
+              ],
+              "researchPack": "pkg.module.ads.invoice-reconciliation@1"
             },
             {
               "key": "module.discovery.attribution",
@@ -6896,7 +6946,10 @@
                 "scn.saas.credit-or-refund@1",
                 "ux.saas.invoice-console@1",
                 "check.saas.bill-boundary@1",
-                "case.saas.hybrid-bill@1"
+                "case.saas.hybrid-bill@1",
+                "ux.ads.invoice-reconciliation.adjust@1",
+                "model.ads.invoice-reconciliation@1",
+                "check.ads.invoice-reconciliation@1"
               ],
               "definition": "普通人民币订阅产品的周期、席位、调用计费；按有效账期、合格用量和价格版本核对出账及退款。",
               "objects": [

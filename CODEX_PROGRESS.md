@@ -1,5 +1,5 @@
-# BizAtlas · 完整业务模块和薄弱知识深化
+# BizAtlas · 核心模块收尾与真实业务应用验收
 
-- 分支 `feat/module-journey-depth`，起点 `1f0bd25`。本机 Java/MySQL 最新探索发行 R48。#55–#75 已按精确版本验收。结果和核验边界见 [R46–48 运行交付](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#r4648-完整模块与用户旅程)。
-- [建设任务池](docs/delivery/bizatlas-v1/DELIVERY_PLAN.md#工作台后续批次) 是未完成建设的入口。工作台已登记 #100–#113，回查广告计费和定向投放、个人中心和通知、新人、成长与邀请。领域核验另按现有工作台和研究条件推进。
-- 可复验的本机记录在 `.runtime/module-journey-depth/`。重点读取 `release-48-api.json`、`browser-48.json`、`task-receipts-46.json` 至 `task-receipts-48.json`、`verify-main-48.log`、`deep-browser-48.log` 及 `next-workbench.json`。Git 交付以任务提交、Actions 结果和远程 main 实际指针确认。保留本机 `.idea/`。
+- 分支 `feat/core-business-validation`，起点 `83ca86e`。R48 交付证据见 [R46–48 运行交付](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#r4648-完整模块与用户旅程)。已有 `.idea/` 为用户本机未跟踪文件。
+- 沿 [V1.0 工作台](docs/delivery/bizatlas-v1/DELIVERY_PLAN.md#工作台后续批次) 先交付 #100–#103 广告计费/定向/预算，再做 #104–#107 个人中心与通知、#108–#113 新人/成长/邀请。随后以约 30 个代表性系统任务验收并登记未通过项。范围限现有模块，运行验收限本地 Java/MySQL、浏览器、规划、AI、研究包和 MCP。
+- R49 广告批次已完成本地运行和 #100–#103 回执。当前推进 R50。任务资料及运行证据写入 `.runtime/core-business-validation/`，R48 工作台批次 UUID 见 `.runtime/module-journey-depth/next-workbench.json`。恢复先核对本地发行、任务回执及 Git。

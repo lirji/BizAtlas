@@ -855,6 +855,34 @@
         "scn.growth.mature@1",
         "scn.growth.guardrail@1"
       ]
+    },
+    "module.discovery.billing": {
+      "depth": "D3",
+      "since": 49,
+      "anchors": [
+        "check.ads.invoice-reconciliation@1",
+        "ux.ads.invoice-reconciliation.event-review@1",
+        "ux.ads.invoice-reconciliation.adjust@1",
+        "flow.ads.invoice-reconciliation@1",
+        "model.ads.invoice-reconciliation@1",
+        "rule.ads.invoice-reconciliation.event-review@1",
+        "rule.ads.invoice-reconciliation.adjust@1",
+        "metric.ads.invoice-reconciliation@1"
+      ]
+    },
+    "module.discovery.delivery": {
+      "depth": "D2",
+      "since": 49,
+      "anchors": [
+        "check.ads.two-region-delivery@1",
+        "ux.ads.two-region-delivery.preflight@1",
+        "ux.ads.two-region-delivery.pause@1",
+        "flow.ads.two-region-delivery@1",
+        "model.ads.two-region-delivery@1",
+        "rule.ads.two-region-delivery.preflight@1",
+        "rule.ads.two-region-delivery.pause@1",
+        "metric.ads.two-region-delivery@1"
+      ]
     }
   },
   "flows": {
@@ -2113,6 +2141,70 @@
           "from": "成团放行",
           "to": "对账关闭",
           "evidence": "按原订单履约或处理按行售后"
+        }
+      ]
+    },
+    "flow.ads.invoice-reconciliation@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "接收事件",
+          "lane": "计量"
+        },
+        {
+          "label": "对账关期",
+          "lane": "拟结算财务"
+        },
+        {
+          "label": "跨期冲回",
+          "lane": "财务复核"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "接收事件",
+          "to": "对账关期",
+          "evidence": "待核计费明细"
+        },
+        {
+          "from": "对账关期",
+          "to": "跨期冲回",
+          "evidence": "R49 模拟原账期冻结"
+        }
+      ]
+    },
+    "flow.ads.two-region-delivery@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "预演",
+          "lane": "优化师"
+        },
+        {
+          "label": "投放",
+          "lane": "执行路由"
+        },
+        {
+          "label": "分区停用",
+          "lane": "投放值班"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "预演",
+          "to": "投放",
+          "evidence": "定向 v6"
+        },
+        {
+          "from": "投放",
+          "to": "分区停用",
+          "evidence": "区域投放回执"
         }
       ]
     }

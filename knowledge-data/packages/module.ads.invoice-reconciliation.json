@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-49",
+  "id": "pkg.module.ads.invoice-reconciliation",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "广告计费系统设计与研究",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "按账号、币种、合同版本、服务账期解释监测成本、实际计费和后续调账。",
+  "members": [
+    {
+      "ref": "scn.ads.invoice-reconciliation.event-review@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "scn.ads.invoice-reconciliation.adjust@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "fn.ads.invoice-reconciliation.event-review@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "fn.ads.invoice-reconciliation.adjust@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "rule.ads.invoice-reconciliation.event-review@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "rule.ads.invoice-reconciliation.adjust@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "ux.ads.invoice-reconciliation.event-review@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "ux.ads.invoice-reconciliation.adjust@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "flow.ads.invoice-reconciliation@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "model.ads.invoice-reconciliation@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "check.ads.invoice-reconciliation@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "metric.ads.invoice-reconciliation@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "case.ads.invoice-reconciliation.platform-practice@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.ads.delivery@1",
+      "role": "REQUIRED",
+      "reason": "依适用条件复用的上游和邻接任务"
+    },
+    {
+      "ref": "model.discovery.delivery-event@1",
+      "role": "REQUIRED",
+      "reason": "依适用条件复用的上游和邻接任务"
+    },
+    {
+      "ref": "ux.ads.billing-difference-desk@1",
+      "role": "REQUIRED",
+      "reason": "依适用条件复用的上游和邻接任务"
+    }
+  ],
+  "relations": [
+    "rel.cap.ads.delivery.has-scenario.scn.ads.invoice-reconciliation.event-review@1",
+    "rel.scn.ads.invoice-reconciliation.event-review.realized-by.fn.ads.invoice-reconciliation.event-review@1",
+    "rel.rule.ads.invoice-reconciliation.event-review.governs.fn.ads.invoice-reconciliation.event-review@1",
+    "rel.ux.ads.invoice-reconciliation.event-review.related-to.fn.ads.invoice-reconciliation.event-review@1",
+    "rel.cap.ads.delivery.has-scenario.scn.ads.invoice-reconciliation.adjust@1",
+    "rel.scn.ads.invoice-reconciliation.adjust.realized-by.fn.ads.invoice-reconciliation.adjust@1",
+    "rel.rule.ads.invoice-reconciliation.adjust.governs.fn.ads.invoice-reconciliation.adjust@1",
+    "rel.ux.ads.invoice-reconciliation.adjust.related-to.fn.ads.invoice-reconciliation.adjust@1",
+    "rel.fn.ads.invoice-reconciliation.event-review.related-to.fn.ads.invoice-reconciliation.adjust@1",
+    "rel.flow.ads.invoice-reconciliation.related-to.model.ads.invoice-reconciliation@1",
+    "rel.check.ads.invoice-reconciliation.related-to.flow.ads.invoice-reconciliation@1",
+    "rel.metric.ads.invoice-reconciliation.related-to.flow.ads.invoice-reconciliation@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "客户合同、本地开票与额外计费方式、账单出具日和退款到账规则待实单取证。"
+  ],
+  "reviewTrigger": "来源、授权、边界或实际流程变化时复核"
+}
