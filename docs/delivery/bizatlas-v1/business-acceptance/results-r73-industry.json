@@ -1,0 +1,2708 @@
+{
+  "protocol": {
+    "exactEvidence": true,
+    "frozenRelease": 69,
+    "currentRelease": 73,
+    "naturalRegression": [
+      "short",
+      "brief",
+      "natural"
+    ],
+    "generationIsSeparate": true
+  },
+  "suites": {
+    "original": {
+      "baseline": {
+        "release": 69,
+        "corpusSHA256": "88459749cc8eea024b98ba2cda2154bc8d94af8fb81108db860270b3e4da6065",
+        "hits": 6,
+        "total": 12,
+        "p95Millis": 703,
+        "cases": [
+          {
+            "id": "HO01",
+            "expectedModule": "module.discovery.delivery",
+            "modules": [
+              "module.discovery.delivery",
+              "module.finance.supplier-payment-bank-reconciliation",
+              "module.discovery.campaign",
+              "module.membership.points"
+            ],
+            "refs": [
+              "scn.ads.paused-but-billed@1",
+              "scn.ads.two-region-delivery.pause@1",
+              "ux.finance.bank-clearance-desk@1",
+              "model.ads.two-region-delivery@1",
+              "scn.points.purchase-credit@1",
+              "access.finance.bank.reconciliation-revision@1"
+            ],
+            "firstEvidenceRank": 2,
+            "millis": 703
+          },
+          {
+            "id": "HO02",
+            "expectedModule": "module.discovery.synonyms",
+            "modules": [
+              "module.discovery.synonyms",
+              "module.discovery.search-ops",
+              "module.discovery.experiment",
+              "module.discovery.retrieval"
+            ],
+            "refs": [
+              "rule.search.directional-expansion@1",
+              "ux.search.synonym-change-review@1",
+              "ux.search.synonym-review@1",
+              "rule.search.protected-query-order@1",
+              "ux.search.lexicon-release-receipts@1",
+              "fn.search.query-replay@1"
+            ],
+            "firstEvidenceRank": 2,
+            "millis": 663
+          },
+          {
+            "id": "HO03",
+            "expectedModule": "module.b-end.exchange",
+            "modules": [
+              "module.b-end.exchange"
+            ],
+            "refs": [
+              "ux.generic.import-review@1",
+              "ux.admin.import-recovery-desk@1",
+              "ux.operation.exchange.workspace@1",
+              "flow.operation.exchange.lifecycle@1",
+              "rule.operation.exchange.conditions@1",
+              "check.operation.exchange.acceptance@1"
+            ],
+            "firstEvidenceRank": 2,
+            "millis": 666
+          },
+          {
+            "id": "HO04",
+            "expectedModule": "module.marketing.invite",
+            "modules": [
+              "module.marketing.invite",
+              "module.membership.onboarding"
+            ],
+            "refs": [
+              "ux.growth.referral-reward.bind@1",
+              "cap.marketing.invite@1",
+              "scn.growth.referral-reward.settle@1",
+              "case.growth.referral-reward.platform-practice@1",
+              "rule.account.step-up.conditions@1",
+              "cap.consumer.sharing@1"
+            ],
+            "firstEvidenceRank": null,
+            "millis": 397
+          },
+          {
+            "id": "HO05",
+            "expectedModule": "module.membership.points",
+            "modules": [
+              "module.membership.points",
+              "module.commercialization.commission",
+              "module.marketing.coupon"
+            ],
+            "refs": [
+              "case.points.refund-kind-and-expiry@1",
+              "check.completeness.commission-reconciliation.acceptance@1",
+              "check.coupon.stop-and-reconcile@1",
+              "scn.points.partial-refund-adjustment@1",
+              "rule.points.expiry-and-holds@1",
+              "cap.membership.points@1"
+            ],
+            "firstEvidenceRank": 5,
+            "millis": 395
+          },
+          {
+            "id": "HO06",
+            "expectedModule": "module.ecommerce.store",
+            "modules": [
+              "module.membership.tier"
+            ],
+            "refs": [
+              "ux.operation.tier.workspace@1",
+              "flow.operation.tier.lifecycle@1",
+              "flow.membership.growth-operator-receipts@1",
+              "check.membership.growth-operator-receipts@1",
+              "check.operation.tier.acceptance@1",
+              "rule.membership.growth-operator-receipts@1"
+            ],
+            "firstEvidenceRank": null,
+            "millis": 461
+          },
+          {
+            "id": "HO07",
+            "expectedModule": "module.open-platform.webhook",
+            "modules": [
+              "module.b-end.role-permissions",
+              "module.saas.customer-operations",
+              "module.membership.onboarding",
+              "module.open-platform.webhook"
+            ],
+            "refs": [
+              "model.account.login-subject-session@1",
+              "ux.saas.customer-success-console@1",
+              "rule.saas.app-market.conditions@1",
+              "ux.integration.event-log@1",
+              "case.operation.role-permissions.product-comparison@1",
+              "cap.operation.role-permissions@1"
+            ],
+            "firstEvidenceRank": null,
+            "millis": 332
+          },
+          {
+            "id": "HO08",
+            "expectedModule": "module.erp.inventory",
+            "modules": [
+              "module.erp.inventory",
+              "module.b-end.notifications"
+            ],
+            "refs": [
+              "scn.erp.count-movement-source@1",
+              "scn.erp.inventory@1",
+              "ux.operation.notifications.workspace@1",
+              "ux.erp.count-movement-source@1",
+              "metric.completeness.erp-inventory-ledger.measure@1",
+              "cap.completeness.erp-inventory-ledger@1"
+            ],
+            "firstEvidenceRank": 4,
+            "millis": 342
+          },
+          {
+            "id": "HO09",
+            "expectedModule": "module.commercialization.cpa",
+            "modules": [
+              "module.crm.leads",
+              "module.marketing.group-buy",
+              "module.marketing.new-users",
+              "module.marketing.analysis"
+            ],
+            "refs": [
+              "scn.crm.duplicate-intake@1",
+              "metric.groupbuy.funnel-and-resources@1",
+              "check.crm.lead-handoff-once@1",
+              "scn.groupbuy.prepare-3-person-campaign@1",
+              "ux.growth.first-order-entry.configure@1",
+              "access.growth.first-order-role@1"
+            ],
+            "firstEvidenceRank": null,
+            "millis": 445
+          },
+          {
+            "id": "HO10",
+            "expectedModule": "module.manufacturing.quality-disposition",
+            "modules": [
+              "module.wms.outbound",
+              "module.erp.inventory"
+            ],
+            "refs": [
+              "flow.wms.outbound-and-return@1",
+              "cap.completeness.erp-inventory-ledger@1",
+              "cap.wms.outbound@1",
+              "check.wms.duplicate-handoff-and-return@1",
+              "ux.wms.loading-handoff-desk@1",
+              "ux.wms.wave-pick-review@1"
+            ],
+            "firstEvidenceRank": null,
+            "millis": 365
+          },
+          {
+            "id": "HO11",
+            "expectedModule": "module.commercialization.offer",
+            "modules": [
+              "module.commercialization.commission",
+              "module.open-platform.webhook"
+            ],
+            "refs": [
+              "ux.completeness.commission-reconciliation.workspace@1",
+              "cap.completeness.commission-reconciliation@1",
+              "fn.completeness.commission-reconciliation.review@1",
+              "scn.completeness.commission-reconciliation@1",
+              "check.integration.webhook.retry-strategy@1",
+              "cap.commercialization.commission@1"
+            ],
+            "firstEvidenceRank": null,
+            "millis": 475
+          },
+          {
+            "id": "HO12",
+            "expectedModule": "module.community.moderation",
+            "modules": [
+              "module.community.moderation"
+            ],
+            "refs": [
+              "scn.community.evidence-visibility@1",
+              "check.community.evidence-visibility@1",
+              "fn.community.evidence-visibility@1",
+              "cap.community.moderation@1",
+              "access.community.evidence-visibility@1",
+              "rule.community.evidence-visibility@1"
+            ],
+            "firstEvidenceRank": 2,
+            "millis": 479
+          }
+        ]
+      },
+      "candidate": {
+        "release": 69,
+        "corpusSHA256": "88459749cc8eea024b98ba2cda2154bc8d94af8fb81108db860270b3e4da6065",
+        "hits": 9,
+        "total": 12,
+        "p95Millis": 556,
+        "cases": [
+          {
+            "id": "HO01",
+            "expectedModule": "module.discovery.delivery",
+            "modules": [
+              "module.discovery.delivery",
+              "module.discovery.campaign",
+              "module.finance.supplier-payment-bank-reconciliation",
+              "module.membership.points"
+            ],
+            "refs": [
+              "scn.ads.paused-but-billed@1",
+              "scn.ads.two-region-delivery.pause@1",
+              "ux.finance.bank-clearance-desk@1",
+              "model.ads.two-region-delivery@1",
+              "scn.points.purchase-credit@1",
+              "fn.ads.two-region-delivery.pause@1"
+            ],
+            "firstEvidenceRank": 2,
+            "millis": 556
+          },
+          {
+            "id": "HO02",
+            "expectedModule": "module.discovery.synonyms",
+            "modules": [
+              "module.discovery.synonyms",
+              "module.discovery.search-ops",
+              "module.discovery.experiment"
+            ],
+            "refs": [
+              "rule.search.directional-expansion@1",
+              "ux.search.synonym-change-review@1",
+              "ux.search.synonym-review@1",
+              "rule.search.protected-query-order@1",
+              "ux.search.lexicon-release-receipts@1",
+              "cap.search.query-governance@1"
+            ],
+            "firstEvidenceRank": 2,
+            "millis": 513
+          },
+          {
+            "id": "HO03",
+            "expectedModule": "module.b-end.exchange",
+            "modules": [
+              "module.b-end.exchange"
+            ],
+            "refs": [
+              "ux.generic.import-review@1",
+              "ux.admin.import-recovery-desk@1",
+              "ux.operation.exchange.workspace@1",
+              "flow.operation.exchange.lifecycle@1",
+              "rule.operation.exchange.conditions@1",
+              "scn.admin.import-partial@1"
+            ],
+            "firstEvidenceRank": 2,
+            "millis": 512
+          },
+          {
+            "id": "HO04",
+            "expectedModule": "module.marketing.invite",
+            "modules": [
+              "module.marketing.invite",
+              "module.marketing.benefit-center"
+            ],
+            "refs": [
+              "ux.growth.referral-reward.bind@1",
+              "ux.growth.referral-reward.settle@1",
+              "fn.growth.referral-reward.settle@1",
+              "scn.growth.referral-reward.settle@1",
+              "fn.growth.referral-reward.bind@1",
+              "cap.marketing.invite@1"
+            ],
+            "firstEvidenceRank": 2,
+            "millis": 221
+          },
+          {
+            "id": "HO05",
+            "expectedModule": "module.membership.points",
+            "modules": [
+              "module.membership.points",
+              "module.commercialization.commission",
+              "module.marketing.coupon"
+            ],
+            "refs": [
+              "case.points.refund-kind-and-expiry@1",
+              "check.completeness.commission-reconciliation.acceptance@1",
+              "check.coupon.stop-and-reconcile@1",
+              "scn.points.partial-refund-adjustment@1",
+              "rule.points.expiry-and-holds@1",
+              "check.points.refund-kind-and-expiry@1"
+            ],
+            "firstEvidenceRank": 5,
+            "millis": 251
+          },
+          {
+            "id": "HO06",
+            "expectedModule": "module.ecommerce.store",
+            "modules": [
+              "module.ecommerce.store"
+            ],
+            "refs": [
+              "rule.shop.exit-open-orders@1",
+              "ux.shop.operations-detail@1",
+              "ux.shop.exit-open-orders@1",
+              "ux.shop.review@2",
+              "ux.shop.home-editor@1",
+              "flow.shop.exit-open-orders@1"
+            ],
+            "firstEvidenceRank": 3,
+            "millis": 212
+          },
+          {
+            "id": "HO07",
+            "expectedModule": "module.open-platform.webhook",
+            "modules": [
+              "module.b-end.role-permissions",
+              "module.saas.customer-operations",
+              "module.membership.onboarding",
+              "module.open-platform.webhook"
+            ],
+            "refs": [
+              "model.account.login-subject-session@1",
+              "ux.saas.customer-success-console@1",
+              "rule.saas.app-market.conditions@1",
+              "ux.integration.event-log@1",
+              "case.operation.role-permissions.product-comparison@1",
+              "cap.operation.role-permissions@1"
+            ],
+            "firstEvidenceRank": null,
+            "millis": 125
+          },
+          {
+            "id": "HO08",
+            "expectedModule": "module.erp.inventory",
+            "modules": [
+              "module.erp.inventory",
+              "module.b-end.notifications"
+            ],
+            "refs": [
+              "scn.erp.count-movement-source@1",
+              "scn.erp.inventory@1",
+              "ux.operation.notifications.workspace@1",
+              "ux.erp.count-movement-source@1",
+              "metric.completeness.erp-inventory-ledger.measure@1",
+              "fn.erp.count-movement-source@1"
+            ],
+            "firstEvidenceRank": 4,
+            "millis": 142
+          },
+          {
+            "id": "HO09",
+            "expectedModule": "module.commercialization.cpa",
+            "modules": [
+              "module.commercialization.cpa",
+              "module.commercialization.metering"
+            ],
+            "refs": [
+              "rule.commercial.cpa-ops@1",
+              "ux.commercial.cpa-ops@1",
+              "flow.commercial.cpa-ops@1",
+              "check.commercial.cpa-ops@1",
+              "cap.commercialization.cpa@1",
+              "scn.commercial.cpa-ops@1"
+            ],
+            "firstEvidenceRank": 1,
+            "millis": 147
+          },
+          {
+            "id": "HO10",
+            "expectedModule": "module.manufacturing.quality-disposition",
+            "modules": [
+              "module.manufacturing.quality-disposition"
+            ],
+            "refs": [
+              "ux.p2m.quality-desk@1",
+              "fn.p2m.inspection.execute@1",
+              "fn.p2m.defect.execute@1",
+              "rule.p2m.defect.boundary@1",
+              "scn.p2m.defect@1",
+              "cap.p2m.defect@1"
+            ],
+            "firstEvidenceRank": null,
+            "millis": 121
+          },
+          {
+            "id": "HO11",
+            "expectedModule": "module.commercialization.offer",
+            "modules": [
+              "module.commercialization.commission",
+              "module.open-platform.webhook"
+            ],
+            "refs": [
+              "ux.completeness.commission-reconciliation.workspace@1",
+              "cap.completeness.commission-reconciliation@1",
+              "fn.completeness.commission-reconciliation.review@1",
+              "scn.completeness.commission-reconciliation@1",
+              "check.integration.webhook.retry-strategy@1",
+              "cap.commercialization.commission@1"
+            ],
+            "firstEvidenceRank": null,
+            "millis": 156
+          },
+          {
+            "id": "HO12",
+            "expectedModule": "module.community.moderation",
+            "modules": [
+              "module.community.moderation"
+            ],
+            "refs": [
+              "scn.community.evidence-visibility@1",
+              "check.community.evidence-visibility@1",
+              "fn.community.evidence-visibility@1",
+              "cap.community.moderation@1",
+              "access.community.evidence-visibility@1",
+              "scn.community.repeated-flags@1"
+            ],
+            "firstEvidenceRank": 2,
+            "millis": 153
+          }
+        ]
+      },
+      "current": {
+        "release": 73,
+        "corpusSHA256": "88459749cc8eea024b98ba2cda2154bc8d94af8fb81108db860270b3e4da6065",
+        "hits": 9,
+        "total": 12,
+        "p95Millis": 1165,
+        "cases": [
+          {
+            "id": "HO01",
+            "expectedModule": "module.discovery.delivery",
+            "modules": [
+              "module.discovery.delivery",
+              "module.local-life.reservation-redemption",
+              "module.discovery.campaign",
+              "module.finance.supplier-payment-bank-reconciliation"
+            ],
+            "refs": [
+              "scn.ads.paused-but-billed@1",
+              "scn.ads.two-region-delivery.pause@1",
+              "ux.finance.bank-clearance-desk@1",
+              "ux.local-life.reservation-redemption.reconcile@1",
+              "rule.local-life.reservation-redemption.reconcile@1",
+              "fn.ads.two-region-delivery.pause@1"
+            ],
+            "firstEvidenceRank": 2,
+            "millis": 1165
+          },
+          {
+            "id": "HO02",
+            "expectedModule": "module.discovery.synonyms",
+            "modules": [
+              "module.discovery.synonyms",
+              "module.discovery.search-ops",
+              "module.discovery.experiment"
+            ],
+            "refs": [
+              "rule.search.directional-expansion@1",
+              "ux.search.synonym-change-review@1",
+              "ux.search.synonym-review@1",
+              "rule.search.protected-query-order@1",
+              "ux.search.lexicon-release-receipts@1",
+              "cap.search.query-governance@1"
+            ],
+            "firstEvidenceRank": 2,
+            "millis": 1019
+          },
+          {
+            "id": "HO03",
+            "expectedModule": "module.b-end.exchange",
+            "modules": [
+              "module.b-end.exchange"
+            ],
+            "refs": [
+              "ux.generic.import-review@1",
+              "ux.admin.import-recovery-desk@1",
+              "ux.operation.exchange.workspace@1",
+              "flow.operation.exchange.lifecycle@1",
+              "rule.operation.exchange.conditions@1",
+              "scn.admin.import-partial@1"
+            ],
+            "firstEvidenceRank": 2,
+            "millis": 1020
+          },
+          {
+            "id": "HO04",
+            "expectedModule": "module.marketing.invite",
+            "modules": [
+              "module.marketing.invite",
+              "module.marketing.benefit-center"
+            ],
+            "refs": [
+              "ux.growth.referral-reward.bind@1",
+              "ux.growth.referral-reward.settle@1",
+              "fn.growth.referral-reward.settle@1",
+              "scn.growth.referral-reward.settle@1",
+              "fn.growth.referral-reward.bind@1",
+              "cap.marketing.invite@1"
+            ],
+            "firstEvidenceRank": 2,
+            "millis": 301
+          },
+          {
+            "id": "HO05",
+            "expectedModule": "module.membership.points",
+            "modules": [
+              "module.membership.points",
+              "module.commercialization.commission",
+              "module.marketing.coupon"
+            ],
+            "refs": [
+              "case.points.refund-kind-and-expiry@1",
+              "check.completeness.commission-reconciliation.acceptance@1",
+              "check.coupon.stop-and-reconcile@1",
+              "scn.points.partial-refund-adjustment@1",
+              "rule.points.expiry-and-holds@1",
+              "check.points.refund-kind-and-expiry@1"
+            ],
+            "firstEvidenceRank": 5,
+            "millis": 449
+          },
+          {
+            "id": "HO06",
+            "expectedModule": "module.ecommerce.store",
+            "modules": [
+              "module.ecommerce.store"
+            ],
+            "refs": [
+              "rule.shop.exit-open-orders@1",
+              "ux.shop.operations-detail@1",
+              "ux.shop.exit-open-orders@1",
+              "ux.shop.review@2",
+              "ux.shop.home-editor@1",
+              "flow.shop.exit-open-orders@1"
+            ],
+            "firstEvidenceRank": 3,
+            "millis": 305
+          },
+          {
+            "id": "HO07",
+            "expectedModule": "module.open-platform.webhook",
+            "modules": [
+              "module.b-end.role-permissions",
+              "module.saas.customer-operations",
+              "module.membership.onboarding",
+              "module.open-platform.webhook"
+            ],
+            "refs": [
+              "model.account.login-subject-session@1",
+              "ux.saas.customer-success-console@1",
+              "rule.saas.app-market.conditions@1",
+              "ux.integration.event-log@1",
+              "case.operation.role-permissions.product-comparison@1",
+              "cap.operation.role-permissions@1"
+            ],
+            "firstEvidenceRank": null,
+            "millis": 208
+          },
+          {
+            "id": "HO08",
+            "expectedModule": "module.erp.inventory",
+            "modules": [
+              "module.erp.inventory",
+              "module.b-end.notifications"
+            ],
+            "refs": [
+              "scn.erp.count-movement-source@1",
+              "scn.erp.inventory@1",
+              "ux.operation.notifications.workspace@1",
+              "ux.erp.count-movement-source@1",
+              "metric.completeness.erp-inventory-ledger.measure@1",
+              "fn.erp.count-movement-source@1"
+            ],
+            "firstEvidenceRank": 4,
+            "millis": 283
+          },
+          {
+            "id": "HO09",
+            "expectedModule": "module.commercialization.cpa",
+            "modules": [
+              "module.commercialization.cpa",
+              "module.commercialization.metering"
+            ],
+            "refs": [
+              "rule.commercial.cpa-ops@1",
+              "ux.commercial.cpa-ops@1",
+              "flow.commercial.cpa-ops@1",
+              "check.commercial.cpa-ops@1",
+              "cap.commercialization.cpa@1",
+              "scn.commercial.cpa-ops@1"
+            ],
+            "firstEvidenceRank": 1,
+            "millis": 277
+          },
+          {
+            "id": "HO10",
+            "expectedModule": "module.manufacturing.quality-disposition",
+            "modules": [
+              "module.manufacturing.quality-disposition"
+            ],
+            "refs": [
+              "ux.p2m.quality-desk@1",
+              "fn.p2m.inspection.execute@1",
+              "fn.p2m.defect.execute@1",
+              "rule.p2m.defect.boundary@1",
+              "scn.p2m.defect@1",
+              "cap.p2m.defect@1"
+            ],
+            "firstEvidenceRank": null,
+            "millis": 216
+          },
+          {
+            "id": "HO11",
+            "expectedModule": "module.commercialization.offer",
+            "modules": [
+              "module.commercialization.commission",
+              "module.open-platform.webhook"
+            ],
+            "refs": [
+              "ux.completeness.commission-reconciliation.workspace@1",
+              "cap.completeness.commission-reconciliation@1",
+              "fn.completeness.commission-reconciliation.review@1",
+              "scn.completeness.commission-reconciliation@1",
+              "check.integration.webhook.retry-strategy@1",
+              "cap.commercialization.commission@1"
+            ],
+            "firstEvidenceRank": null,
+            "millis": 497
+          },
+          {
+            "id": "HO12",
+            "expectedModule": "module.community.moderation",
+            "modules": [
+              "module.community.moderation"
+            ],
+            "refs": [
+              "scn.community.evidence-visibility@1",
+              "check.community.evidence-visibility@1",
+              "fn.community.evidence-visibility@1",
+              "cap.community.moderation@1",
+              "access.community.evidence-visibility@1",
+              "scn.community.repeated-flags@1"
+            ],
+            "firstEvidenceRank": 2,
+            "millis": 497
+          }
+        ]
+      }
+    },
+    "previousHoldout": {
+      "baseline": {
+        "release": 69,
+        "corpusSHA256": "ee76aaa20740cb7ee2f61f4940374735b2822df22f108c65060dc084839a9e23",
+        "hits": 7,
+        "total": 12,
+        "p95Millis": 328,
+        "cases": [
+          {
+            "id": "V01",
+            "expectedModule": "module.ecommerce.payment",
+            "modules": [
+              "module.ecommerce.payment",
+              "module.c-end.payment-result",
+              "module.marketing.group-buy"
+            ],
+            "refs": [
+              "ux.payment.original-receipt-desk@1",
+              "rule.payment.evidence-before-fulfillment@1",
+              "ux.payment.difference-list@1",
+              "rule.payment.refundable@1",
+              "check.payment.replayed-and-mismatched@1",
+              "case.aftersale.credit-card-wallet-refund@1"
+            ],
+            "firstEvidenceRank": 2,
+            "millis": 257
+          },
+          {
+            "id": "V02",
+            "expectedModule": "module.ecommerce.review",
+            "modules": [],
+            "refs": [
+              "ux.ecommerce.review-operator-receipts@1",
+              "check.ecommerce.review-operator-receipts@1",
+              "fn.ecommerce.review-operator-receipts@1",
+              "scn.ecommerce.review-operator-receipts@1",
+              "rule.ecommerce.review-operator-receipts@1",
+              "cap.ecommerce.review@1"
+            ],
+            "firstEvidenceRank": 2,
+            "millis": 328
+          },
+          {
+            "id": "V03",
+            "expectedModule": "module.marketing.benefit-center",
+            "modules": [
+              "module.finance.supplier-payment-bank-reconciliation",
+              "module.marketing.campaign-center",
+              "module.marketing.group-buy"
+            ],
+            "refs": [
+              "rule.draw.single-result@2",
+              "scn.draw.retry@2",
+              "fn.finance.resolve-unknown-bank-result@1",
+              "rule.campaign.opportunity-id@1",
+              "rule.groupbuy.state-winner-and-ownership@1",
+              "cap.draw.participation@2"
+            ],
+            "firstEvidenceRank": null,
+            "millis": 312
+          },
+          {
+            "id": "V04",
+            "expectedModule": "module.discovery.experiment",
+            "modules": [
+              "module.marketing.analysis",
+              "module.marketing.campaign-center",
+              "module.marketing.invite",
+              "module.scm.transfer"
+            ],
+            "refs": [
+              "rule.crm.identity-matching@1",
+              "ux.open-platform.bulk-operator-receipts@1",
+              "metric.growth.net-increment-campaign@1",
+              "rule.growth.lift-guardrails@1",
+              "rule.scm.limit-receipt-to-shipped@1",
+              "fn.crm.review-identity-match@1"
+            ],
+            "firstEvidenceRank": null,
+            "millis": 312
+          },
+          {
+            "id": "V05",
+            "expectedModule": "module.b-end.approval-routing",
+            "modules": [
+              "module.b-end.approval-routing",
+              "module.b-end.bulk",
+              "module.b-end.review",
+              "module.ecommerce.order"
+            ],
+            "refs": [
+              "ux.operation.bulk.workspace@1",
+              "ux.consumer.self-serve-after-sale@1",
+              "ux.order.b2b-purchase-review@1",
+              "ux.approval.routing-and-conflict-desk@1",
+              "ux.operation.review.workspace@1",
+              "fn.approval.reconcile-application-route@1"
+            ],
+            "firstEvidenceRank": null,
+            "millis": 230
+          },
+          {
+            "id": "V06",
+            "expectedModule": "module.c-end.cart",
+            "modules": [
+              "module.membership.onboarding",
+              "module.marketing.flash-sale",
+              "module.c-end.payment-result"
+            ],
+            "refs": [
+              "ux.completeness.flash-sale-stock.workspace@1",
+              "scn.account.self-register@1",
+              "cap.completeness.flash-sale-stock@1",
+              "fn.account.self-register.operate@1",
+              "fn.consumer.resume-payment-attempt@1",
+              "cap.account.self-register@1"
+            ],
+            "firstEvidenceRank": null,
+            "millis": 156
+          },
+          {
+            "id": "V07",
+            "expectedModule": "module.open-platform.quota",
+            "modules": [
+              "module.membership.account",
+              "module.membership.identity",
+              "module.membership.onboarding",
+              "module.open-platform.app",
+              "module.open-platform.authorization",
+              "module.open-platform.debug"
+            ],
+            "refs": [
+              "flow.integration.partner-journey@1",
+              "case.account.alias-collision@1",
+              "rule.account.sign-in.conditions@1",
+              "scn.account.unlink-login-method@1",
+              "cap.integration.bulk@1",
+              "cap.account.unlink-login-method@1"
+            ],
+            "firstEvidenceRank": null,
+            "millis": 263
+          },
+          {
+            "id": "V08",
+            "expectedModule": "module.crm.quotation-contract",
+            "modules": [
+              "module.crm.quotation-contract"
+            ],
+            "refs": [
+              "rule.crm.accept-live-quote@1",
+              "ux.crm.enterprise-quote-contract@1",
+              "flow.commercialization.opportunity-operator-receipts@1",
+              "ux.commercialization.opportunity-operator-receipts@1",
+              "check.commerce.price.channel-requote@1",
+              "ux.pricing.pricebook-editor@1"
+            ],
+            "firstEvidenceRank": 1,
+            "millis": 246
+          },
+          {
+            "id": "V09",
+            "expectedModule": "module.wms.receiving",
+            "modules": [
+              "module.finance.customer-receivables",
+              "module.c-end.orders",
+              "module.erp.inventory",
+              "module.wms.receiving"
+            ],
+            "refs": [
+              "check.completeness.erp-inventory-ledger.acceptance@1",
+              "cap.consumer.shipment-progress@1",
+              "check.wms.partial-and-quarantined@1",
+              "cap.catalog.policy-delist@1",
+              "case.finance.receivables.open-item-vs-ledger@1",
+              "access.finance.receivables.open-item-scope@1"
+            ],
+            "firstEvidenceRank": 3,
+            "millis": 210
+          },
+          {
+            "id": "V10",
+            "expectedModule": "module.erp.production-planning",
+            "modules": [
+              "module.erp.production-planning",
+              "module.ecommerce.order",
+              "module.discovery.ad-group",
+              "module.discovery.delivery"
+            ],
+            "refs": [
+              "fn.p2m.capacity.execute@1",
+              "check.ads.two-region-delivery@1",
+              "ux.p2m.mrp-desk@1",
+              "rule.p2m.capacity.boundary@1",
+              "scn.order.delivery-overdue@1",
+              "cap.order.follow-up@1"
+            ],
+            "firstEvidenceRank": 4,
+            "millis": 218
+          },
+          {
+            "id": "V11",
+            "expectedModule": "module.finance.supplier-payment-bank-reconciliation",
+            "modules": [
+              "module.finance.supplier-payment-bank-reconciliation"
+            ],
+            "refs": [
+              "case.finance.payment-bank-product-variants@1",
+              "rule.finance.statement-deduplication@1",
+              "check.finance.bank-uncertainty-and-reversal@1",
+              "scn.finance.bank-clearance@1",
+              "fn.finance.resolve-unknown-bank-result@1",
+              "cap.finance.bank-clearance@1"
+            ],
+            "firstEvidenceRank": 2,
+            "millis": 226
+          },
+          {
+            "id": "V12",
+            "expectedModule": "module.saas.customer-operations",
+            "modules": [
+              "module.saas.customer-operations"
+            ],
+            "refs": [
+              "ux.saas.customer-success-console@1",
+              "rule.saas.customer-success.conditions@1",
+              "cap.saas.operations@1",
+              "case.saas.operations.renewal-decision@1",
+              "flow.saas.operations.renewal-decision@1",
+              "cap.saas.app-market@1"
+            ],
+            "firstEvidenceRank": 2,
+            "millis": 234
+          }
+        ]
+      },
+      "candidate": {
+        "release": 69,
+        "corpusSHA256": "ee76aaa20740cb7ee2f61f4940374735b2822df22f108c65060dc084839a9e23",
+        "hits": 7,
+        "total": 12,
+        "p95Millis": 212,
+        "cases": [
+          {
+            "id": "V01",
+            "expectedModule": "module.ecommerce.payment",
+            "modules": [
+              "module.ecommerce.payment",
+              "module.c-end.payment-result",
+              "module.marketing.group-buy"
+            ],
+            "refs": [
+              "ux.payment.original-receipt-desk@1",
+              "rule.payment.evidence-before-fulfillment@1",
+              "ux.payment.difference-list@1",
+              "rule.payment.refundable@1",
+              "check.payment.replayed-and-mismatched@1",
+              "case.aftersale.credit-card-wallet-refund@1"
+            ],
+            "firstEvidenceRank": 2,
+            "millis": 160
+          },
+          {
+            "id": "V02",
+            "expectedModule": "module.ecommerce.review",
+            "modules": [],
+            "refs": [
+              "ux.ecommerce.review-operator-receipts@1",
+              "check.ecommerce.review-operator-receipts@1",
+              "fn.ecommerce.review-operator-receipts@1",
+              "scn.ecommerce.review-operator-receipts@1",
+              "rule.ecommerce.review-operator-receipts@1",
+              "flow.ecommerce.review-operator-receipts@1"
+            ],
+            "firstEvidenceRank": 2,
+            "millis": 193
+          },
+          {
+            "id": "V03",
+            "expectedModule": "module.marketing.benefit-center",
+            "modules": [
+              "module.finance.supplier-payment-bank-reconciliation",
+              "module.marketing.campaign-center",
+              "module.marketing.group-buy"
+            ],
+            "refs": [
+              "rule.draw.single-result@2",
+              "scn.draw.retry@2",
+              "fn.finance.resolve-unknown-bank-result@1",
+              "rule.campaign.opportunity-id@1",
+              "rule.groupbuy.state-winner-and-ownership@1",
+              "cap.draw.participation@2"
+            ],
+            "firstEvidenceRank": null,
+            "millis": 203
+          },
+          {
+            "id": "V04",
+            "expectedModule": "module.discovery.experiment",
+            "modules": [
+              "module.marketing.analysis",
+              "module.marketing.campaign-center",
+              "module.marketing.invite",
+              "module.scm.transfer"
+            ],
+            "refs": [
+              "rule.crm.identity-matching@1",
+              "ux.open-platform.bulk-operator-receipts@1",
+              "metric.growth.net-increment-campaign@1",
+              "rule.growth.lift-guardrails@1",
+              "rule.scm.limit-receipt-to-shipped@1",
+              "fn.crm.review-identity-match@1"
+            ],
+            "firstEvidenceRank": null,
+            "millis": 152
+          },
+          {
+            "id": "V05",
+            "expectedModule": "module.b-end.approval-routing",
+            "modules": [
+              "module.b-end.review",
+              "module.b-end.approval-routing",
+              "module.b-end.bulk",
+              "module.ecommerce.order"
+            ],
+            "refs": [
+              "ux.operation.bulk.workspace@1",
+              "ux.consumer.self-serve-after-sale@1",
+              "ux.order.b2b-purchase-review@1",
+              "ux.approval.routing-and-conflict-desk@1",
+              "ux.operation.review.workspace@1",
+              "fn.operation.review.operate@1"
+            ],
+            "firstEvidenceRank": null,
+            "millis": 179
+          },
+          {
+            "id": "V06",
+            "expectedModule": "module.c-end.cart",
+            "modules": [
+              "module.membership.onboarding",
+              "module.marketing.flash-sale",
+              "module.c-end.payment-result"
+            ],
+            "refs": [
+              "ux.completeness.flash-sale-stock.workspace@1",
+              "scn.account.self-register@1",
+              "cap.completeness.flash-sale-stock@1",
+              "fn.account.self-register.operate@1",
+              "fn.consumer.resume-payment-attempt@1",
+              "cap.account.self-register@1"
+            ],
+            "firstEvidenceRank": null,
+            "millis": 140
+          },
+          {
+            "id": "V07",
+            "expectedModule": "module.open-platform.quota",
+            "modules": [
+              "module.membership.onboarding",
+              "module.membership.account",
+              "module.membership.identity",
+              "module.open-platform.app",
+              "module.open-platform.authorization",
+              "module.open-platform.debug"
+            ],
+            "refs": [
+              "flow.integration.partner-journey@1",
+              "case.account.alias-collision@1",
+              "rule.account.sign-in.conditions@1",
+              "scn.account.unlink-login-method@1",
+              "cap.integration.bulk@1",
+              "fn.account.sign-in.operate@1"
+            ],
+            "firstEvidenceRank": null,
+            "millis": 167
+          },
+          {
+            "id": "V08",
+            "expectedModule": "module.crm.quotation-contract",
+            "modules": [
+              "module.crm.quotation-contract",
+              "module.crm.leads"
+            ],
+            "refs": [
+              "ux.crm.enterprise-quote-contract@1",
+              "rule.crm.accept-live-quote@1",
+              "flow.crm.quote.review-to-contract@1",
+              "flow.crm.inquiry-to-deal@1",
+              "scn.crm.quote-contract-handoff@1",
+              "cap.crm.quote-contract-handoff@1"
+            ],
+            "firstEvidenceRank": 2,
+            "millis": 141
+          },
+          {
+            "id": "V09",
+            "expectedModule": "module.wms.receiving",
+            "modules": [
+              "module.wms.receiving",
+              "module.erp.inventory"
+            ],
+            "refs": [
+              "ux.wms.receipt-and-quality-desk@1",
+              "check.wms.partial-and-quarantined@1",
+              "flow.wms.inbound-handoffs@1",
+              "metric.wms.inbound-delay@1",
+              "rule.wms.receipt-vs-available@1",
+              "cap.completeness.erp-inventory-ledger@1"
+            ],
+            "firstEvidenceRank": 2,
+            "millis": 143
+          },
+          {
+            "id": "V10",
+            "expectedModule": "module.erp.production-planning",
+            "modules": [
+              "module.erp.production-planning",
+              "module.discovery.ad-group",
+              "module.discovery.delivery",
+              "module.ecommerce.order"
+            ],
+            "refs": [
+              "fn.p2m.capacity.execute@1",
+              "check.ads.two-region-delivery@1",
+              "ux.p2m.mrp-desk@1",
+              "rule.p2m.capacity.boundary@1",
+              "scn.order.delivery-overdue@1",
+              "scn.p2m.capacity@1"
+            ],
+            "firstEvidenceRank": 4,
+            "millis": 212
+          },
+          {
+            "id": "V11",
+            "expectedModule": "module.finance.supplier-payment-bank-reconciliation",
+            "modules": [
+              "module.finance.supplier-payment-bank-reconciliation"
+            ],
+            "refs": [
+              "case.finance.payment-bank-product-variants@1",
+              "rule.finance.statement-deduplication@1",
+              "check.finance.bank-uncertainty-and-reversal@1",
+              "scn.finance.bank-clearance@1",
+              "fn.finance.resolve-unknown-bank-result@1",
+              "fn.finance.import-bank-statement@1"
+            ],
+            "firstEvidenceRank": 2,
+            "millis": 142
+          },
+          {
+            "id": "V12",
+            "expectedModule": "module.saas.customer-operations",
+            "modules": [
+              "module.saas.customer-operations"
+            ],
+            "refs": [
+              "ux.saas.customer-success-console@1",
+              "rule.saas.customer-success.conditions@1",
+              "cap.saas.operations@1",
+              "case.saas.operations.renewal-decision@1",
+              "flow.saas.operations.renewal-decision@1",
+              "cap.saas.customer-success@1"
+            ],
+            "firstEvidenceRank": 2,
+            "millis": 125
+          }
+        ]
+      },
+      "current": {
+        "release": 73,
+        "corpusSHA256": "ee76aaa20740cb7ee2f61f4940374735b2822df22f108c65060dc084839a9e23",
+        "hits": 7,
+        "total": 12,
+        "p95Millis": 383,
+        "cases": [
+          {
+            "id": "V01",
+            "expectedModule": "module.ecommerce.payment",
+            "modules": [
+              "module.ecommerce.payment",
+              "module.c-end.payment-result",
+              "module.marketing.group-buy"
+            ],
+            "refs": [
+              "ux.payment.original-receipt-desk@1",
+              "rule.payment.evidence-before-fulfillment@1",
+              "ux.payment.difference-list@1",
+              "rule.payment.refundable@1",
+              "check.payment.replayed-and-mismatched@1",
+              "case.aftersale.credit-card-wallet-refund@1"
+            ],
+            "firstEvidenceRank": 2,
+            "millis": 287
+          },
+          {
+            "id": "V02",
+            "expectedModule": "module.ecommerce.review",
+            "modules": [],
+            "refs": [
+              "ux.ecommerce.review-operator-receipts@1",
+              "check.ecommerce.review-operator-receipts@1",
+              "fn.ecommerce.review-operator-receipts@1",
+              "scn.ecommerce.review-operator-receipts@1",
+              "rule.ecommerce.review-operator-receipts@1",
+              "flow.ecommerce.review-operator-receipts@1"
+            ],
+            "firstEvidenceRank": 2,
+            "millis": 315
+          },
+          {
+            "id": "V03",
+            "expectedModule": "module.marketing.benefit-center",
+            "modules": [
+              "module.finance.supplier-payment-bank-reconciliation",
+              "module.marketing.campaign-center",
+              "module.marketing.group-buy"
+            ],
+            "refs": [
+              "rule.draw.single-result@2",
+              "scn.draw.retry@2",
+              "fn.finance.resolve-unknown-bank-result@1",
+              "rule.campaign.opportunity-id@1",
+              "rule.groupbuy.state-winner-and-ownership@1",
+              "cap.draw.participation@2"
+            ],
+            "firstEvidenceRank": null,
+            "millis": 383
+          },
+          {
+            "id": "V04",
+            "expectedModule": "module.discovery.experiment",
+            "modules": [
+              "module.marketing.analysis",
+              "module.marketing.campaign-center",
+              "module.marketing.invite",
+              "module.scm.transfer"
+            ],
+            "refs": [
+              "rule.crm.identity-matching@1",
+              "ux.open-platform.bulk-operator-receipts@1",
+              "metric.growth.net-increment-campaign@1",
+              "rule.growth.lift-guardrails@1",
+              "rule.scm.limit-receipt-to-shipped@1",
+              "fn.crm.review-identity-match@1"
+            ],
+            "firstEvidenceRank": null,
+            "millis": 340
+          },
+          {
+            "id": "V05",
+            "expectedModule": "module.b-end.approval-routing",
+            "modules": [
+              "module.b-end.review",
+              "module.b-end.approval-routing",
+              "module.b-end.bulk",
+              "module.ecommerce.order"
+            ],
+            "refs": [
+              "ux.operation.bulk.workspace@1",
+              "ux.consumer.self-serve-after-sale@1",
+              "ux.order.b2b-purchase-review@1",
+              "ux.approval.routing-and-conflict-desk@1",
+              "ux.operation.review.workspace@1",
+              "fn.operation.review.operate@1"
+            ],
+            "firstEvidenceRank": null,
+            "millis": 224
+          },
+          {
+            "id": "V06",
+            "expectedModule": "module.c-end.cart",
+            "modules": [
+              "module.membership.onboarding",
+              "module.marketing.flash-sale",
+              "module.c-end.payment-result"
+            ],
+            "refs": [
+              "ux.completeness.flash-sale-stock.workspace@1",
+              "scn.account.self-register@1",
+              "cap.completeness.flash-sale-stock@1",
+              "fn.account.self-register.operate@1",
+              "fn.consumer.resume-payment-attempt@1",
+              "cap.account.self-register@1"
+            ],
+            "firstEvidenceRank": null,
+            "millis": 218
+          },
+          {
+            "id": "V07",
+            "expectedModule": "module.open-platform.quota",
+            "modules": [
+              "module.membership.onboarding",
+              "module.membership.account",
+              "module.membership.identity",
+              "module.open-platform.app",
+              "module.open-platform.authorization",
+              "module.open-platform.debug"
+            ],
+            "refs": [
+              "flow.integration.partner-journey@1",
+              "case.account.alias-collision@1",
+              "rule.account.sign-in.conditions@1",
+              "scn.account.unlink-login-method@1",
+              "cap.integration.bulk@1",
+              "fn.account.sign-in.operate@1"
+            ],
+            "firstEvidenceRank": null,
+            "millis": 190
+          },
+          {
+            "id": "V08",
+            "expectedModule": "module.crm.quotation-contract",
+            "modules": [
+              "module.crm.quotation-contract",
+              "module.crm.leads"
+            ],
+            "refs": [
+              "ux.crm.enterprise-quote-contract@1",
+              "rule.crm.accept-live-quote@1",
+              "flow.crm.quote.review-to-contract@1",
+              "flow.crm.inquiry-to-deal@1",
+              "scn.crm.quote-contract-handoff@1",
+              "cap.crm.quote-contract-handoff@1"
+            ],
+            "firstEvidenceRank": 2,
+            "millis": 188
+          },
+          {
+            "id": "V09",
+            "expectedModule": "module.wms.receiving",
+            "modules": [
+              "module.wms.receiving",
+              "module.erp.inventory"
+            ],
+            "refs": [
+              "ux.wms.receipt-and-quality-desk@1",
+              "check.wms.partial-and-quarantined@1",
+              "flow.wms.inbound-handoffs@1",
+              "metric.wms.inbound-delay@1",
+              "rule.wms.receipt-vs-available@1",
+              "cap.completeness.erp-inventory-ledger@1"
+            ],
+            "firstEvidenceRank": 2,
+            "millis": 198
+          },
+          {
+            "id": "V10",
+            "expectedModule": "module.erp.production-planning",
+            "modules": [
+              "module.erp.production-planning",
+              "module.discovery.ad-group",
+              "module.discovery.delivery",
+              "module.ecommerce.order"
+            ],
+            "refs": [
+              "fn.p2m.capacity.execute@1",
+              "check.ads.two-region-delivery@1",
+              "ux.p2m.mrp-desk@1",
+              "rule.p2m.capacity.boundary@1",
+              "scn.order.delivery-overdue@1",
+              "scn.p2m.capacity@1"
+            ],
+            "firstEvidenceRank": 4,
+            "millis": 196
+          },
+          {
+            "id": "V11",
+            "expectedModule": "module.finance.supplier-payment-bank-reconciliation",
+            "modules": [
+              "module.finance.supplier-payment-bank-reconciliation"
+            ],
+            "refs": [
+              "case.finance.payment-bank-product-variants@1",
+              "rule.finance.statement-deduplication@1",
+              "check.finance.bank-uncertainty-and-reversal@1",
+              "scn.finance.bank-clearance@1",
+              "fn.finance.resolve-unknown-bank-result@1",
+              "fn.finance.import-bank-statement@1"
+            ],
+            "firstEvidenceRank": 2,
+            "millis": 252
+          },
+          {
+            "id": "V12",
+            "expectedModule": "module.saas.customer-operations",
+            "modules": [
+              "module.saas.customer-operations"
+            ],
+            "refs": [
+              "ux.saas.customer-success-console@1",
+              "rule.saas.customer-success.conditions@1",
+              "cap.saas.operations@1",
+              "case.saas.operations.renewal-decision@1",
+              "flow.saas.operations.renewal-decision@1",
+              "cap.saas.customer-success@1"
+            ],
+            "firstEvidenceRank": 2,
+            "millis": 184
+          }
+        ]
+      }
+    },
+    "newHoldout": {
+      "baseline": {
+        "release": 69,
+        "corpusSHA256": "1214c97de4934a81e52adcc0825f1239d1b8af08498f854165f3584cc39e631e",
+        "hits": 5,
+        "total": 12,
+        "p95Millis": 714,
+        "cases": [
+          {
+            "id": "W01",
+            "expectedModule": "module.ecommerce.inventory",
+            "modules": [
+              "module.ecommerce.payment",
+              "module.c-end.payment-result",
+              "module.marketing.group-buy"
+            ],
+            "refs": [
+              "check.payment.replayed-and-mismatched@1",
+              "rule.payment.evidence-before-fulfillment@1",
+              "rule.payment.refundable@1",
+              "check.commerce.payment.refund-receipts@1",
+              "cap.payment.authoritative-confirmation@1",
+              "scn.payment.authoritative-confirmation@1"
+            ],
+            "firstEvidenceRank": null,
+            "millis": 691
+          },
+          {
+            "id": "W02",
+            "expectedModule": "module.ecommerce.after-sale",
+            "modules": [
+              "module.ecommerce.after-sale",
+              "module.ecommerce.order"
+            ],
+            "refs": [
+              "ux.aftersale.case-detail@1",
+              "ux.aftersale.split-refund-desk@1",
+              "flow.commerce.digital-rights-reconciliation@1",
+              "rule.payment.refundable@1",
+              "rule.aftersale.multi-return@1",
+              "case.aftersale.credit-card-wallet-refund@1"
+            ],
+            "firstEvidenceRank": 5,
+            "millis": 691
+          },
+          {
+            "id": "W03",
+            "expectedModule": "module.ecommerce.delivery",
+            "modules": [],
+            "refs": [
+              "check.delivery.digital-refund-replay@1",
+              "scn.delivery.digital-refund-revocation@1",
+              "scn.delivery.digital-mixed-order@1",
+              "ux.delivery.digital-rights-desk@1",
+              "fn.delivery.resolve-digital-grant@1",
+              "cap.delivery.digital-entitlement@1"
+            ],
+            "firstEvidenceRank": 1,
+            "millis": 714
+          },
+          {
+            "id": "W04",
+            "expectedModule": "module.marketing.coupon",
+            "modules": [
+              "module.c-end.checkout",
+              "module.ecommerce.catalog",
+              "module.c-end.cart",
+              "module.ecommerce.cart"
+            ],
+            "refs": [
+              "fn.consumer.preview-requote@2",
+              "ux.product.channel-review@1",
+              "scn.consumer.requote@2",
+              "ux.catalog.channel-release-audit@1",
+              "ux.consumer.checkout@1",
+              "cap.completeness.cart-recovery@1"
+            ],
+            "firstEvidenceRank": null,
+            "millis": 280
+          },
+          {
+            "id": "W05",
+            "expectedModule": "module.marketing.draw",
+            "modules": [
+              "module.marketing.group-buy",
+              "module.marketing.campaign-center",
+              "module.marketing.flash-sale",
+              "module.marketing.red-packet"
+            ],
+            "refs": [
+              "check.draw.prize-inventory-risk@1",
+              "case.draw.prize-inventory-risk@1",
+              "scn.reward.claim-with-cash-or-credit@1",
+              "fn.draw.preflight@1",
+              "scn.campaign.final-unit@1",
+              "cap.campaign.resource-quota@1"
+            ],
+            "firstEvidenceRank": 1,
+            "millis": 324
+          },
+          {
+            "id": "W06",
+            "expectedModule": "module.c-end.orders",
+            "modules": [
+              "module.c-end.feedback",
+              "module.c-end.orders",
+              "module.c-end.profile",
+              "module.ecommerce.order"
+            ],
+            "refs": [
+              "scn.consumer.partial-parcel-and-return@1",
+              "scn.consumer.shipment-progress@1",
+              "rule.consumer.profile-service.overview@1",
+              "rule.order.pickup-cancel-race@1",
+              "scn.delivery.freight-promise@1",
+              "cap.completeness.consumer-feedback@1"
+            ],
+            "firstEvidenceRank": null,
+            "millis": 308
+          },
+          {
+            "id": "W07",
+            "expectedModule": "module.membership.paid",
+            "modules": [
+              "module.membership.onboarding",
+              "module.membership.profile",
+              "module.membership.tags",
+              "module.open-platform.app"
+            ],
+            "refs": [
+              "case.module-assembly.app-release.comparison@1",
+              "ux.membership.paid-operator-receipts@1",
+              "cap.membership.tags@1",
+              "check.membership.paid-operator-receipts@1",
+              "case.account.resend-and-order-resume.practice@1",
+              "cap.membership.profile@1"
+            ],
+            "firstEvidenceRank": 4,
+            "millis": 282
+          },
+          {
+            "id": "W08",
+            "expectedModule": "module.open-platform.authorization",
+            "modules": [
+              "module.b-end.role-permissions"
+            ],
+            "refs": [
+              "rule.integration.governance.scope-review@1",
+              "flow.operation.role-permissions.lifecycle@1",
+              "ux.operation.role-permissions.workspace@1",
+              "check.integration.provider.mandate-and-revoke@1",
+              "fn.operation.role-permissions.operate@1",
+              "cap.integration.limit-authorized-scope@1"
+            ],
+            "firstEvidenceRank": null,
+            "millis": 220
+          },
+          {
+            "id": "W09",
+            "expectedModule": "module.scm.transfer",
+            "modules": [
+              "module.scm.transfer",
+              "module.erp.inventory"
+            ],
+            "refs": [
+              "scn.scm.transfer-exception@1",
+              "cap.scm.transfer-control@1",
+              "model.scm.transfer-record@1",
+              "rule.erp.count-movement-source@1",
+              "flow.scm.transfer-handoffs@1",
+              "cap.scm.transfer-exception@1"
+            ],
+            "firstEvidenceRank": null,
+            "millis": 201
+          },
+          {
+            "id": "W10",
+            "expectedModule": "module.hrm.employee-transition",
+            "modules": [
+              "module.b-end.workbench",
+              "module.b-end.exchange"
+            ],
+            "refs": [
+              "ux.b-end.workbench-operator-receipts@1",
+              "ux.generic.workbench@1",
+              "ux.admin.import-recovery-desk@1",
+              "fn.b-end.workbench-operator-receipts@1",
+              "scn.admin.unconfirmed-queue-source@1",
+              "cap.admin.task-workbench-rollup@1"
+            ],
+            "firstEvidenceRank": null,
+            "millis": 190
+          },
+          {
+            "id": "W11",
+            "expectedModule": "module.support.case-routing",
+            "modules": [
+              "module.support.case-routing",
+              "module.b-end.notifications",
+              "module.c-end.notifications"
+            ],
+            "refs": [
+              "check.consumer.order-notice-recovery@1",
+              "model.support.case-ownership-clock@1",
+              "ux.support.agent-case-workspace@1",
+              "check.support.case-routing@1",
+              "scn.support.case-followup@1",
+              "access.support.ticket-disclosure@1"
+            ],
+            "firstEvidenceRank": 4,
+            "millis": 184
+          },
+          {
+            "id": "W12",
+            "expectedModule": "module.discovery.billing",
+            "modules": [
+              "module.commercialization.metering",
+              "module.discovery.billing"
+            ],
+            "refs": [
+              "case.commercial.cpc-ops.practice@1",
+              "ux.ads.invoice-reconciliation.event-review@1",
+              "check.commercial.cpc-ops@1",
+              "ux.commercial.cpc-ops@1",
+              "ux.saas.invoice-console@1",
+              "check.commercial.rate-unit-comparison@1"
+            ],
+            "firstEvidenceRank": null,
+            "millis": 169
+          }
+        ]
+      },
+      "candidate": {
+        "release": 69,
+        "corpusSHA256": "1214c97de4934a81e52adcc0825f1239d1b8af08498f854165f3584cc39e631e",
+        "hits": 5,
+        "total": 12,
+        "p95Millis": 191,
+        "cases": [
+          {
+            "id": "W01",
+            "expectedModule": "module.ecommerce.inventory",
+            "modules": [
+              "module.ecommerce.payment",
+              "module.c-end.payment-result",
+              "module.marketing.group-buy"
+            ],
+            "refs": [
+              "check.payment.replayed-and-mismatched@1",
+              "rule.payment.evidence-before-fulfillment@1",
+              "rule.payment.refundable@1",
+              "check.commerce.payment.refund-receipts@1",
+              "cap.payment.authoritative-confirmation@1",
+              "scn.payment.authoritative-confirmation@1"
+            ],
+            "firstEvidenceRank": null,
+            "millis": 154
+          },
+          {
+            "id": "W02",
+            "expectedModule": "module.ecommerce.after-sale",
+            "modules": [
+              "module.ecommerce.after-sale",
+              "module.ecommerce.order"
+            ],
+            "refs": [
+              "ux.aftersale.case-detail@1",
+              "ux.aftersale.split-refund-desk@1",
+              "flow.commerce.digital-rights-reconciliation@1",
+              "rule.payment.refundable@1",
+              "rule.aftersale.multi-return@1",
+              "case.aftersale.credit-card-wallet-refund@1"
+            ],
+            "firstEvidenceRank": 5,
+            "millis": 166
+          },
+          {
+            "id": "W03",
+            "expectedModule": "module.ecommerce.delivery",
+            "modules": [
+              "module.ecommerce.order"
+            ],
+            "refs": [
+              "check.delivery.digital-refund-replay@1",
+              "scn.delivery.digital-refund-revocation@1",
+              "scn.delivery.digital-mixed-order@1",
+              "ux.delivery.digital-rights-desk@1",
+              "fn.delivery.resolve-digital-grant@1",
+              "flow.commerce.digital-rights-reconciliation@1"
+            ],
+            "firstEvidenceRank": 1,
+            "millis": 191
+          },
+          {
+            "id": "W04",
+            "expectedModule": "module.marketing.coupon",
+            "modules": [
+              "module.c-end.checkout",
+              "module.ecommerce.catalog",
+              "module.c-end.cart",
+              "module.ecommerce.cart"
+            ],
+            "refs": [
+              "fn.consumer.preview-requote@2",
+              "ux.product.channel-review@1",
+              "scn.consumer.requote@2",
+              "ux.catalog.channel-release-audit@1",
+              "ux.consumer.checkout@1",
+              "cap.consumer.checkout@1"
+            ],
+            "firstEvidenceRank": null,
+            "millis": 141
+          },
+          {
+            "id": "W05",
+            "expectedModule": "module.marketing.draw",
+            "modules": [
+              "module.marketing.group-buy",
+              "module.marketing.campaign-center",
+              "module.marketing.flash-sale",
+              "module.marketing.red-packet"
+            ],
+            "refs": [
+              "check.draw.prize-inventory-risk@1",
+              "case.draw.prize-inventory-risk@1",
+              "scn.reward.claim-with-cash-or-credit@1",
+              "fn.draw.preflight@1",
+              "scn.campaign.final-unit@1",
+              "cap.campaign.resource-quota@1"
+            ],
+            "firstEvidenceRank": 1,
+            "millis": 173
+          },
+          {
+            "id": "W06",
+            "expectedModule": "module.c-end.orders",
+            "modules": [
+              "module.c-end.orders",
+              "module.c-end.feedback",
+              "module.c-end.profile",
+              "module.ecommerce.order"
+            ],
+            "refs": [
+              "scn.consumer.partial-parcel-and-return@1",
+              "scn.consumer.shipment-progress@1",
+              "rule.consumer.profile-service.overview@1",
+              "rule.order.pickup-cancel-race@1",
+              "scn.delivery.freight-promise@1",
+              "fn.consumer.read-split-delivery@1"
+            ],
+            "firstEvidenceRank": null,
+            "millis": 134
+          },
+          {
+            "id": "W07",
+            "expectedModule": "module.membership.paid",
+            "modules": [
+              "module.membership.onboarding",
+              "module.membership.tags",
+              "module.open-platform.app"
+            ],
+            "refs": [
+              "case.module-assembly.app-release.comparison@1",
+              "ux.membership.paid-operator-receipts@1",
+              "cap.membership.tags@1",
+              "check.membership.paid-operator-receipts@1",
+              "case.account.resend-and-order-resume.practice@1",
+              "flow.membership.paid-operator-receipts@1"
+            ],
+            "firstEvidenceRank": 4,
+            "millis": 151
+          },
+          {
+            "id": "W08",
+            "expectedModule": "module.open-platform.authorization",
+            "modules": [
+              "module.b-end.role-permissions"
+            ],
+            "refs": [
+              "rule.integration.governance.scope-review@1",
+              "flow.operation.role-permissions.lifecycle@1",
+              "ux.operation.role-permissions.workspace@1",
+              "check.integration.provider.mandate-and-revoke@1",
+              "fn.operation.role-permissions.operate@1",
+              "rule.operation.role-permissions.conditions@1"
+            ],
+            "firstEvidenceRank": null,
+            "millis": 157
+          },
+          {
+            "id": "W09",
+            "expectedModule": "module.scm.transfer",
+            "modules": [
+              "module.scm.transfer",
+              "module.erp.inventory"
+            ],
+            "refs": [
+              "scn.scm.transfer-exception@1",
+              "cap.scm.transfer-control@1",
+              "model.scm.transfer-record@1",
+              "rule.erp.count-movement-source@1",
+              "flow.scm.transfer-handoffs@1",
+              "fn.scm.post-transfer-receipt@1"
+            ],
+            "firstEvidenceRank": null,
+            "millis": 152
+          },
+          {
+            "id": "W10",
+            "expectedModule": "module.hrm.employee-transition",
+            "modules": [
+              "module.b-end.workbench",
+              "module.b-end.exchange"
+            ],
+            "refs": [
+              "ux.b-end.workbench-operator-receipts@1",
+              "ux.generic.workbench@1",
+              "ux.admin.import-recovery-desk@1",
+              "fn.b-end.workbench-operator-receipts@1",
+              "scn.admin.unconfirmed-queue-source@1",
+              "rule.b-end.workbench-operator-receipts@1"
+            ],
+            "firstEvidenceRank": null,
+            "millis": 121
+          },
+          {
+            "id": "W11",
+            "expectedModule": "module.support.case-routing",
+            "modules": [
+              "module.support.case-routing",
+              "module.b-end.notifications",
+              "module.c-end.notifications"
+            ],
+            "refs": [
+              "check.consumer.order-notice-recovery@1",
+              "model.support.case-ownership-clock@1",
+              "ux.support.agent-case-workspace@1",
+              "check.support.case-routing@1",
+              "scn.support.case-followup@1",
+              "flow.support.case-routing@1"
+            ],
+            "firstEvidenceRank": 4,
+            "millis": 134
+          },
+          {
+            "id": "W12",
+            "expectedModule": "module.discovery.billing",
+            "modules": [
+              "module.commercialization.metering",
+              "module.discovery.billing"
+            ],
+            "refs": [
+              "case.commercial.cpc-ops.practice@1",
+              "ux.ads.invoice-reconciliation.event-review@1",
+              "check.commercial.cpc-ops@1",
+              "ux.commercial.cpc-ops@1",
+              "ux.saas.invoice-console@1",
+              "flow.commercial.cpc-ops@1"
+            ],
+            "firstEvidenceRank": null,
+            "millis": 129
+          }
+        ]
+      },
+      "current": {
+        "release": 73,
+        "corpusSHA256": "1214c97de4934a81e52adcc0825f1239d1b8af08498f854165f3584cc39e631e",
+        "hits": 5,
+        "total": 12,
+        "p95Millis": 275,
+        "cases": [
+          {
+            "id": "W01",
+            "expectedModule": "module.ecommerce.inventory",
+            "modules": [
+              "module.ecommerce.payment",
+              "module.c-end.payment-result",
+              "module.marketing.group-buy"
+            ],
+            "refs": [
+              "check.payment.replayed-and-mismatched@1",
+              "rule.payment.evidence-before-fulfillment@1",
+              "rule.payment.refundable@1",
+              "check.commerce.payment.refund-receipts@1",
+              "cap.payment.authoritative-confirmation@1",
+              "scn.payment.authoritative-confirmation@1"
+            ],
+            "firstEvidenceRank": null,
+            "millis": 224
+          },
+          {
+            "id": "W02",
+            "expectedModule": "module.ecommerce.after-sale",
+            "modules": [
+              "module.ecommerce.after-sale",
+              "module.ecommerce.order"
+            ],
+            "refs": [
+              "ux.aftersale.case-detail@1",
+              "ux.aftersale.split-refund-desk@1",
+              "flow.commerce.digital-rights-reconciliation@1",
+              "rule.payment.refundable@1",
+              "rule.aftersale.multi-return@1",
+              "case.aftersale.credit-card-wallet-refund@1"
+            ],
+            "firstEvidenceRank": 5,
+            "millis": 235
+          },
+          {
+            "id": "W03",
+            "expectedModule": "module.ecommerce.delivery",
+            "modules": [
+              "module.ecommerce.order"
+            ],
+            "refs": [
+              "check.delivery.digital-refund-replay@1",
+              "scn.delivery.digital-refund-revocation@1",
+              "scn.delivery.digital-mixed-order@1",
+              "ux.delivery.digital-rights-desk@1",
+              "fn.delivery.resolve-digital-grant@1",
+              "flow.commerce.digital-rights-reconciliation@1"
+            ],
+            "firstEvidenceRank": 1,
+            "millis": 192
+          },
+          {
+            "id": "W04",
+            "expectedModule": "module.marketing.coupon",
+            "modules": [
+              "module.c-end.checkout",
+              "module.ecommerce.catalog",
+              "module.c-end.cart",
+              "module.ecommerce.cart"
+            ],
+            "refs": [
+              "fn.consumer.preview-requote@2",
+              "ux.product.channel-review@1",
+              "scn.consumer.requote@2",
+              "ux.catalog.channel-release-audit@1",
+              "ux.consumer.checkout@1",
+              "cap.consumer.checkout@1"
+            ],
+            "firstEvidenceRank": null,
+            "millis": 132
+          },
+          {
+            "id": "W05",
+            "expectedModule": "module.marketing.draw",
+            "modules": [
+              "module.marketing.group-buy",
+              "module.marketing.campaign-center",
+              "module.marketing.flash-sale",
+              "module.marketing.red-packet"
+            ],
+            "refs": [
+              "check.draw.prize-inventory-risk@1",
+              "case.draw.prize-inventory-risk@1",
+              "scn.reward.claim-with-cash-or-credit@1",
+              "fn.draw.preflight@1",
+              "scn.campaign.final-unit@1",
+              "cap.campaign.resource-quota@1"
+            ],
+            "firstEvidenceRank": 1,
+            "millis": 251
+          },
+          {
+            "id": "W06",
+            "expectedModule": "module.c-end.orders",
+            "modules": [
+              "module.c-end.orders",
+              "module.c-end.feedback",
+              "module.c-end.profile",
+              "module.ecommerce.order"
+            ],
+            "refs": [
+              "scn.consumer.partial-parcel-and-return@1",
+              "scn.consumer.shipment-progress@1",
+              "rule.consumer.profile-service.overview@1",
+              "rule.order.pickup-cancel-race@1",
+              "scn.delivery.freight-promise@1",
+              "fn.consumer.read-split-delivery@1"
+            ],
+            "firstEvidenceRank": null,
+            "millis": 275
+          },
+          {
+            "id": "W07",
+            "expectedModule": "module.membership.paid",
+            "modules": [
+              "module.membership.onboarding",
+              "module.membership.tags",
+              "module.open-platform.app"
+            ],
+            "refs": [
+              "case.module-assembly.app-release.comparison@1",
+              "ux.membership.paid-operator-receipts@1",
+              "cap.membership.tags@1",
+              "check.membership.paid-operator-receipts@1",
+              "case.account.resend-and-order-resume.practice@1",
+              "flow.membership.paid-operator-receipts@1"
+            ],
+            "firstEvidenceRank": 4,
+            "millis": 190
+          },
+          {
+            "id": "W08",
+            "expectedModule": "module.open-platform.authorization",
+            "modules": [
+              "module.b-end.role-permissions"
+            ],
+            "refs": [
+              "rule.integration.governance.scope-review@1",
+              "flow.operation.role-permissions.lifecycle@1",
+              "ux.operation.role-permissions.workspace@1",
+              "check.integration.provider.mandate-and-revoke@1",
+              "fn.operation.role-permissions.operate@1",
+              "rule.operation.role-permissions.conditions@1"
+            ],
+            "firstEvidenceRank": null,
+            "millis": 201
+          },
+          {
+            "id": "W09",
+            "expectedModule": "module.scm.transfer",
+            "modules": [
+              "module.scm.transfer",
+              "module.erp.inventory"
+            ],
+            "refs": [
+              "scn.scm.transfer-exception@1",
+              "cap.scm.transfer-control@1",
+              "model.scm.transfer-record@1",
+              "rule.erp.count-movement-source@1",
+              "flow.scm.transfer-handoffs@1",
+              "fn.scm.post-transfer-receipt@1"
+            ],
+            "firstEvidenceRank": null,
+            "millis": 171
+          },
+          {
+            "id": "W10",
+            "expectedModule": "module.hrm.employee-transition",
+            "modules": [
+              "module.b-end.workbench",
+              "module.b-end.exchange"
+            ],
+            "refs": [
+              "ux.b-end.workbench-operator-receipts@1",
+              "ux.generic.workbench@1",
+              "ux.admin.import-recovery-desk@1",
+              "fn.b-end.workbench-operator-receipts@1",
+              "scn.admin.unconfirmed-queue-source@1",
+              "rule.b-end.workbench-operator-receipts@1"
+            ],
+            "firstEvidenceRank": null,
+            "millis": 219
+          },
+          {
+            "id": "W11",
+            "expectedModule": "module.support.case-routing",
+            "modules": [
+              "module.support.case-routing",
+              "module.b-end.notifications",
+              "module.c-end.notifications"
+            ],
+            "refs": [
+              "check.consumer.order-notice-recovery@1",
+              "model.support.case-ownership-clock@1",
+              "ux.support.agent-case-workspace@1",
+              "check.support.case-routing@1",
+              "scn.support.case-followup@1",
+              "flow.support.case-routing@1"
+            ],
+            "firstEvidenceRank": 4,
+            "millis": 199
+          },
+          {
+            "id": "W12",
+            "expectedModule": "module.discovery.billing",
+            "modules": [
+              "module.commercialization.metering",
+              "module.discovery.billing"
+            ],
+            "refs": [
+              "case.commercial.cpc-ops.practice@1",
+              "ux.ads.invoice-reconciliation.event-review@1",
+              "check.commercial.cpc-ops@1",
+              "ux.commercial.cpc-ops@1",
+              "ux.saas.invoice-console@1",
+              "flow.commercial.cpc-ops@1"
+            ],
+            "firstEvidenceRank": null,
+            "millis": 196
+          }
+        ]
+      }
+    }
+  },
+  "embedding": {
+    "release": 69,
+    "corpusSHA256": "1214c97de4934a81e52adcc0825f1239d1b8af08498f854165f3584cc39e631e",
+    "model": "nomic-embed-text",
+    "cards": 2066,
+    "buildMillis": 30183,
+    "javaP95Millis": 191,
+    "vectorP95Millis": 65,
+    "hits": {
+      "lexical": 5,
+      "vector": 1,
+      "hybrid": 3
+    },
+    "cases": [
+      {
+        "id": "W01",
+        "hits": {
+          "lexical": false,
+          "vector": false,
+          "hybrid": false
+        },
+        "refs": {
+          "lexical": [
+            "check.payment.replayed-and-mismatched@1",
+            "rule.payment.evidence-before-fulfillment@1",
+            "rule.payment.refundable@1",
+            "check.commerce.payment.refund-receipts@1",
+            "cap.payment.authoritative-confirmation@1",
+            "scn.payment.authoritative-confirmation@1"
+          ],
+          "vector": [
+            "case.crm.pipeline.object-and-revenue-stage@1",
+            "flow.operation.task.lifecycle@1",
+            "cap.generic.bulk@3",
+            "rule.order.closed-late-payment@1",
+            "ux.consumer.order-parcel-service@1",
+            "cap.coupon.redemption-reversal@1"
+          ],
+          "hybrid": [
+            "rule.payment.refundable@1",
+            "case.crm.pipeline.object-and-revenue-stage@1",
+            "check.payment.replayed-and-mismatched@1",
+            "flow.operation.task.lifecycle@1",
+            "rule.payment.evidence-before-fulfillment@1",
+            "cap.generic.bulk@3"
+          ]
+        },
+        "vectorMillis": 65
+      },
+      {
+        "id": "W02",
+        "hits": {
+          "lexical": true,
+          "vector": false,
+          "hybrid": false
+        },
+        "refs": {
+          "lexical": [
+            "ux.aftersale.case-detail@1",
+            "ux.aftersale.split-refund-desk@1",
+            "flow.commerce.digital-rights-reconciliation@1",
+            "rule.payment.refundable@1",
+            "rule.aftersale.multi-return@1",
+            "case.aftersale.credit-card-wallet-refund@1"
+          ],
+          "vector": [
+            "case.hrm.transition-practices@1",
+            "case.ads.two-region-delivery.platform-practice@1",
+            "cap.erp.invoice-three-way-match@1",
+            "flow.commerce.payment.refund-receipts@1",
+            "scn.delivery.carrier-ack-missing@1",
+            "flow.commercial.lead-ops@1"
+          ],
+          "hybrid": [
+            "case.hrm.transition-practices@1",
+            "ux.aftersale.case-detail@1",
+            "case.ads.two-region-delivery.platform-practice@1",
+            "ux.aftersale.split-refund-desk@1",
+            "cap.erp.invoice-three-way-match@1",
+            "flow.commerce.digital-rights-reconciliation@1"
+          ]
+        },
+        "vectorMillis": 29
+      },
+      {
+        "id": "W03",
+        "hits": {
+          "lexical": true,
+          "vector": false,
+          "hybrid": true
+        },
+        "refs": {
+          "lexical": [
+            "check.delivery.digital-refund-replay@1",
+            "scn.delivery.digital-refund-revocation@1",
+            "scn.delivery.digital-mixed-order@1",
+            "ux.delivery.digital-rights-desk@1",
+            "fn.delivery.resolve-digital-grant@1",
+            "flow.commerce.digital-rights-reconciliation@1"
+          ],
+          "vector": [
+            "cap.order.partial@1",
+            "cap.wms.outbound-return-bin@1",
+            "scn.delivery.carrier-ack-missing@1",
+            "scn.draw.issue@2",
+            "ux.search.experiment-plan@1",
+            "case.order.shopify-editing@1"
+          ],
+          "hybrid": [
+            "cap.order.partial@1",
+            "check.delivery.digital-refund-replay@1",
+            "cap.wms.outbound-return-bin@1",
+            "scn.delivery.digital-refund-revocation@1",
+            "scn.delivery.carrier-ack-missing@1",
+            "scn.delivery.digital-mixed-order@1"
+          ]
+        },
+        "vectorMillis": 28
+      },
+      {
+        "id": "W04",
+        "hits": {
+          "lexical": false,
+          "vector": false,
+          "hybrid": false
+        },
+        "refs": {
+          "lexical": [
+            "fn.consumer.preview-requote@2",
+            "ux.product.channel-review@1",
+            "scn.consumer.requote@2",
+            "ux.catalog.channel-release-audit@1",
+            "ux.consumer.checkout@1",
+            "cap.consumer.checkout@1"
+          ],
+          "vector": [
+            "fn.consumer.preview-requote@2",
+            "cap.order.cancel-awaiting-payment@1",
+            "scn.coupon.stack@1",
+            "case.order.shopify-editing@1",
+            "case.integration.developer.registrations@1",
+            "cap.erp.procure-pay@1"
+          ],
+          "hybrid": [
+            "fn.consumer.preview-requote@2",
+            "cap.order.cancel-awaiting-payment@1",
+            "ux.product.channel-review@1",
+            "scn.consumer.requote@2",
+            "scn.coupon.stack@1",
+            "case.order.shopify-editing@1"
+          ]
+        },
+        "vectorMillis": 28
+      },
+      {
+        "id": "W05",
+        "hits": {
+          "lexical": true,
+          "vector": false,
+          "hybrid": true
+        },
+        "refs": {
+          "lexical": [
+            "check.draw.prize-inventory-risk@1",
+            "case.draw.prize-inventory-risk@1",
+            "scn.reward.claim-with-cash-or-credit@1",
+            "fn.draw.preflight@1",
+            "scn.campaign.final-unit@1",
+            "cap.campaign.resource-quota@1"
+          ],
+          "vector": [
+            "scn.payment.timeout@1",
+            "scn.benefit.daily-claim-ledger-difference@1",
+            "cap.growth.compare-contribution@1",
+            "rule.consumer.parcel-dispute-evidence@1",
+            "scn.operation.benefit@1",
+            "scn.growth.task-reward.progress@1"
+          ],
+          "hybrid": [
+            "check.draw.prize-inventory-risk@1",
+            "scn.payment.timeout@1",
+            "case.draw.prize-inventory-risk@1",
+            "scn.benefit.daily-claim-ledger-difference@1",
+            "cap.growth.compare-contribution@1",
+            "scn.reward.claim-with-cash-or-credit@1"
+          ]
+        },
+        "vectorMillis": 28
+      },
+      {
+        "id": "W06",
+        "hits": {
+          "lexical": false,
+          "vector": false,
+          "hybrid": false
+        },
+        "refs": {
+          "lexical": [
+            "scn.consumer.partial-parcel-and-return@1",
+            "scn.consumer.shipment-progress@1",
+            "rule.consumer.profile-service.overview@1",
+            "rule.order.pickup-cancel-race@1",
+            "scn.delivery.freight-promise@1",
+            "fn.consumer.read-split-delivery@1"
+          ],
+          "vector": [
+            "cap.wms.putaway-validation@1",
+            "scn.draw.prize-preflight@1",
+            "scn.delivery.delivery-proof-disputed@1",
+            "model.product.sku@1",
+            "flow.commerce.catalog.channel-review-receipt@1",
+            "flow.wms.inbound-handoffs@1"
+          ],
+          "hybrid": [
+            "cap.wms.putaway-validation@1",
+            "scn.consumer.partial-parcel-and-return@1",
+            "scn.consumer.shipment-progress@1",
+            "scn.draw.prize-preflight@1",
+            "rule.consumer.profile-service.overview@1",
+            "scn.delivery.delivery-proof-disputed@1"
+          ]
+        },
+        "vectorMillis": 28
+      },
+      {
+        "id": "W07",
+        "hits": {
+          "lexical": true,
+          "vector": true,
+          "hybrid": true
+        },
+        "refs": {
+          "lexical": [
+            "case.module-assembly.app-release.comparison@1",
+            "ux.membership.paid-operator-receipts@1",
+            "cap.membership.tags@1",
+            "check.membership.paid-operator-receipts@1",
+            "case.account.resend-and-order-resume.practice@1",
+            "flow.membership.paid-operator-receipts@1"
+          ],
+          "vector": [
+            "ux.membership.paid-operator-receipts@1",
+            "fn.membership.paid-operator-receipts@1",
+            "scn.membership.paid-operator-receipts@1",
+            "check.membership.paid-operator-receipts@1",
+            "scn.account.step-up@1",
+            "cap.crm.lead-routing@1"
+          ],
+          "hybrid": [
+            "ux.membership.paid-operator-receipts@1",
+            "check.membership.paid-operator-receipts@1",
+            "flow.membership.paid-operator-receipts@1",
+            "case.module-assembly.app-release.comparison@1",
+            "fn.membership.paid-operator-receipts@1",
+            "cap.membership.tags@1"
+          ]
+        },
+        "vectorMillis": 31
+      },
+      {
+        "id": "W08",
+        "hits": {
+          "lexical": false,
+          "vector": false,
+          "hybrid": false
+        },
+        "refs": {
+          "lexical": [
+            "rule.integration.governance.scope-review@1",
+            "flow.operation.role-permissions.lifecycle@1",
+            "ux.operation.role-permissions.workspace@1",
+            "check.integration.provider.mandate-and-revoke@1",
+            "fn.operation.role-permissions.operate@1",
+            "rule.operation.role-permissions.conditions@1"
+          ],
+          "vector": [
+            "cap.integration.third-party-access-review@1",
+            "flow.integration.provider.mandate-and-revoke@1",
+            "rule.account.unlink-login-method.conditions@1",
+            "rule.crm.qualification-gate@1",
+            "ux.account.security-and-devices@1",
+            "case.support.case-routing-practices@1"
+          ],
+          "hybrid": [
+            "cap.integration.third-party-access-review@1",
+            "rule.integration.governance.scope-review@1",
+            "flow.integration.provider.mandate-and-revoke@1",
+            "flow.operation.role-permissions.lifecycle@1",
+            "rule.account.unlink-login-method.conditions@1",
+            "ux.operation.role-permissions.workspace@1"
+          ]
+        },
+        "vectorMillis": 29
+      },
+      {
+        "id": "W09",
+        "hits": {
+          "lexical": false,
+          "vector": false,
+          "hybrid": false
+        },
+        "refs": {
+          "lexical": [
+            "scn.scm.transfer-exception@1",
+            "cap.scm.transfer-control@1",
+            "model.scm.transfer-record@1",
+            "rule.erp.count-movement-source@1",
+            "flow.scm.transfer-handoffs@1",
+            "fn.scm.post-transfer-receipt@1"
+          ],
+          "vector": [
+            "case.growth.first-order-entry.platform-practice@1",
+            "flow.commerce.payment.refund-receipts@1",
+            "case.delivery.partial-handover-simulation@1",
+            "scn.delivery.carrier-ack-missing@1",
+            "case.account.alias-collision@1",
+            "cap.catalog.variant-channel-activation@1"
+          ],
+          "hybrid": [
+            "cap.scm.transfer-control@1",
+            "case.growth.first-order-entry.platform-practice@1",
+            "scn.scm.transfer-exception@1",
+            "flow.commerce.payment.refund-receipts@1",
+            "case.delivery.partial-handover-simulation@1",
+            "model.scm.transfer-record@1"
+          ]
+        },
+        "vectorMillis": 34
+      },
+      {
+        "id": "W10",
+        "hits": {
+          "lexical": false,
+          "vector": false,
+          "hybrid": false
+        },
+        "refs": {
+          "lexical": [
+            "ux.b-end.workbench-operator-receipts@1",
+            "ux.generic.workbench@1",
+            "ux.admin.import-recovery-desk@1",
+            "fn.b-end.workbench-operator-receipts@1",
+            "scn.admin.unconfirmed-queue-source@1",
+            "rule.b-end.workbench-operator-receipts@1"
+          ],
+          "vector": [
+            "cap.saas.enterprise-identity@1",
+            "scn.erp.operating-map@1",
+            "case.crm.pipeline.object-and-revenue-stage@1",
+            "rule.saas.enterprise-identity.conditions@1",
+            "rule.srm.evaluate-category-time-window@1",
+            "case.tms.lesaffre-handoffs@1"
+          ],
+          "hybrid": [
+            "cap.saas.enterprise-identity@1",
+            "ux.b-end.workbench-operator-receipts@1",
+            "scn.erp.operating-map@1",
+            "ux.generic.workbench@1",
+            "case.crm.pipeline.object-and-revenue-stage@1",
+            "ux.admin.import-recovery-desk@1"
+          ]
+        },
+        "vectorMillis": 43
+      },
+      {
+        "id": "W11",
+        "hits": {
+          "lexical": true,
+          "vector": false,
+          "hybrid": false
+        },
+        "refs": {
+          "lexical": [
+            "check.consumer.order-notice-recovery@1",
+            "model.support.case-ownership-clock@1",
+            "ux.support.agent-case-workspace@1",
+            "check.support.case-routing@1",
+            "scn.support.case-followup@1",
+            "flow.support.case-routing@1"
+          ],
+          "vector": [
+            "rule.ads.invoice-reconciliation.adjust@1",
+            "check.integration.provider.mandate-and-revoke@1",
+            "case.operation.task.case@1",
+            "check.crm.customer.scoped-merge-and-segment@1",
+            "scn.operation.task@1",
+            "check.operation.task.acceptance@1"
+          ],
+          "hybrid": [
+            "check.consumer.order-notice-recovery@1",
+            "rule.ads.invoice-reconciliation.adjust@1",
+            "check.integration.provider.mandate-and-revoke@1",
+            "model.support.case-ownership-clock@1",
+            "case.operation.task.case@1",
+            "ux.support.agent-case-workspace@1"
+          ]
+        },
+        "vectorMillis": 35
+      },
+      {
+        "id": "W12",
+        "hits": {
+          "lexical": false,
+          "vector": false,
+          "hybrid": false
+        },
+        "refs": {
+          "lexical": [
+            "case.commercial.cpc-ops.practice@1",
+            "ux.ads.invoice-reconciliation.event-review@1",
+            "check.commercial.cpc-ops@1",
+            "ux.commercial.cpc-ops@1",
+            "ux.saas.invoice-console@1",
+            "flow.commercial.cpc-ops@1"
+          ],
+          "vector": [
+            "case.ecommerce.governance-operator-receipts.practice@1",
+            "scn.commercial.lead-ops@1",
+            "check.commercial.lead-ops@1",
+            "cap.integration.bulk@1",
+            "ux.commercial.lead-ops@1",
+            "fn.erp.post-physical-receipt@1"
+          ],
+          "hybrid": [
+            "case.commercial.cpc-ops.practice@1",
+            "case.ecommerce.governance-operator-receipts.practice@1",
+            "scn.commercial.lead-ops@1",
+            "ux.ads.invoice-reconciliation.event-review@1",
+            "check.commercial.cpc-ops@1",
+            "check.commercial.lead-ops@1"
+          ]
+        },
+        "vectorMillis": 28
+      }
+    ]
+  },
+  "generation": {
+    "model": "qwen3:8b",
+    "external": false,
+    "release": 73,
+    "cases": [
+      {
+        "area": "汽车",
+        "question": "同一车型只有一台车，两人约同一时段，首个预约成功后车又停用。如何改约和记到店？",
+        "status": "RETRIEVAL_ONLY",
+        "reason": "INVALID_MODEL_RESPONSE",
+        "usage": null,
+        "millis": 18444,
+        "exact": {
+          "K1": "check.automotive.test-drive@1",
+          "K2": "flow.automotive.test-drive@1"
+        },
+        "referencesVerified": false,
+        "findings": []
+      },
+      {
+        "area": "本地生活",
+        "question": "同单两张服务券，首张核销响应超时，第二张误核且撤销成功。怎么核对期末状态和资金？",
+        "status": "GENERATED",
+        "reason": null,
+        "usage": {
+          "inputTokens": 1405,
+          "outputTokens": 298
+        },
+        "millis": 24347,
+        "exact": {
+          "K1": "check.local-life.reservation-redemption@1",
+          "K2": "flow.local-life.reservation-redemption@1"
+        },
+        "referencesVerified": true,
+        "findings": [
+          {
+            "kind": "COMBINATION",
+            "text": "A1超时核销仅保留一次有效记录，A2误核撤销后保留原记录及回执，需分别核对资金路径",
+            "references": [
+              "K1",
+              "K2"
+            ]
+          },
+          {
+            "kind": "SUGGESTION",
+            "text": "通过经营主体+券行+外部核销号三维度比对，确认核销/撤销结果与渠道一致性",
+            "references": [
+              "K1"
+            ]
+          },
+          {
+            "kind": "TO_VERIFY",
+            "text": "跨店核销的撤销时效边界需业务确认，是否触发独立反馈机制",
+            "references": [
+              "K1"
+            ]
+          },
+          {
+            "kind": "GAP",
+            "text": "未明确A2撤销后资金是否反冲原订单，需核对结算差异项归属期间",
+            "references": [
+              "K1"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "权威渠道确认生成核销回执后，部分使用场景仍保留另一张券的可用性",
+            "references": [
+              "K1",
+              "K2"
+            ]
+          },
+          {
+            "kind": "TO_VERIFY",
+            "text": "超时未完成核销的第二张券是否触发重传机制，需验证系统行为",
+            "references": [
+              "K1"
+            ]
+          },
+          {
+            "kind": "SUGGESTION",
+            "text": "建议通过原业务键和核销记录回读，确认误操作撤销的时限有效性",
+            "references": [
+              "K1"
+            ]
+          },
+          {
+            "kind": "GAP",
+            "text": "缺乏明确的跨渠道撤销时效定义，可能影响资金归属期间判定",
+            "references": [
+              "K1"
+            ]
+          }
+        ]
+      },
+      {
+        "area": "零售",
+        "question": "发运十件，七件合格、一件需隔离、两件少到。请核算可售范围并说明顾客能否到店提货。",
+        "status": "GENERATED",
+        "reason": null,
+        "usage": {
+          "inputTokens": 1650,
+          "outputTokens": 347
+        },
+        "millis": 33813,
+        "exact": {
+          "K1": "check.retail.store-transfer@1",
+          "K2": "flow.retail.store-transfer@1"
+        },
+        "referencesVerified": true,
+        "findings": [
+          {
+            "kind": "COMBINATION",
+            "text": "可售范围为7件（合格件），隔离件不可售，少到件需追责。顾客能否提货取决于订单是否在系统中标记为可提，但需注意少到件尚未到店，可能影响实际提货数量。",
+            "references": [
+              "K1",
+              "K2"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "系统需准确读取订单的可提状态，重复扫码仅回读原凭证，确保未到货件不被误计入可提范围。",
+            "references": [
+              "K1"
+            ]
+          },
+          {
+            "kind": "SUGGESTION",
+            "text": "建议核对原发运记录与在途数量，明确少到件是否已触发总部补货流程，避免客户因缺货产生纠纷。",
+            "references": [
+              "K1"
+            ]
+          },
+          {
+            "kind": "TO_VERIFY",
+            "text": "需确认隔离件是否已登记并脱离可提流程，确保系统内隔离状态与实际库存一致。",
+            "references": [
+              "K1"
+            ]
+          },
+          {
+            "kind": "GAP",
+            "text": "资料未明确少到件是否影响顾客自提权限，需进一步确认业务规则中缺货与可提状态的关联性。",
+            "references": [
+              "K1"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "跨门店调拨时，若本店承诺不足，需减少可调量并记录原因，避免少到件被误认为已到店。",
+            "references": [
+              "K2"
+            ]
+          },
+          {
+            "kind": "TO_VERIFY",
+            "text": "需验证系统是否在顾客查询时区分‘可提’与‘待补’状态，防止少到件被错误显示为可提。",
+            "references": [
+              "K1",
+              "K2"
+            ]
+          }
+        ]
+      }
+    ],
+    "manualReview": {
+      "汽车": "生成协议返回无效响应，按既有保护回退至检索。",
+      "本地生活": "能说明 A1 一次有效及 A2 撤销回执。遗漏撤销成功后的券状态、退款独立及余额的权威核对，还将超时说成发生在第二张券。未达到业务验收。",
+      "零售": "正确区分 7 件合格、1 件隔离、2 件少到。说明须具备可提状态，但未明确订单分配的权威行和数量条件。未达到完整业务验收。"
+    }
+  }
+}

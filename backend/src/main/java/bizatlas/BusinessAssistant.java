@@ -231,18 +231,21 @@ class BusinessAssistant {
             }
         }
         Set<Long> direct = Set.copyOf(cards.keySet());
+        var related = new LinkedHashMap<Long, Map<String, Object>>();
         for (var edge : view.edges()) {
-            if (cards.size() >= CONTEXT_LIMIT) break;
             if (edge.get("conditions") != null && !view.decode(edge.get("conditions")).isEmpty()) continue;
             long source = number(edge, "sourceVid");
             long target = number(edge, "targetVid");
             long neighbor = direct.contains(source) ? target : direct.contains(target) ? source : 0;
             var card = view.index().get(neighbor);
-            if (card != null && view.matchesFilters(card)
+            if (card != null && !direct.contains(neighbor) && view.matchesFilters(card)
                     && (selectedTopics.isEmpty() || view.facets(card).getOrDefault("topic", List.of()).stream().anyMatch(selectedTopics::contains))) {
-                cards.putIfAbsent(neighbor, card);
+                related.putIfAbsent(neighbor, card);
             }
         }
+        var extra = view.query.isBlank() ? KnowledgeDiscovery.rankRelated(view, query, preferred, related.values())
+                : related.values();
+        extra.stream().limit(CONTEXT_LIMIT - cards.size()).forEach(card -> cards.putIfAbsent(number(card, "vid"), card));
         if (cards.isEmpty()) return new Selection(view.manifest, view.epoch, view.context, List.of(), List.of(), false);
         // 来源撤回会立即缩小助手上下文，外发仅保留公开证据支持的候选摘要。
         var evidence = mapper.exportEvidence(view.space.id(), cards.keySet(), Set.of()).stream()

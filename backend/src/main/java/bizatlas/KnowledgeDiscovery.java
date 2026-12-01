@@ -22,6 +22,18 @@ final class KnowledgeDiscovery {
 
     private KnowledgeDiscovery() {}
 
+    /** 最后一个引用位优先呈现与当前问题匹配的关联证据，稳定保留同分候选的原顺序。 */
+    static List<Map<String, Object>> rankRelated(AtlasRead.View view, String query, List<String> preferred,
+                                                Collection<Map<String, Object>> neighbors) {
+        String text = String.join(" ", expressions(query));
+        var terms = tokens(text);
+        var phrases = tokens(text, 3);
+        return neighbors.stream()
+                .map(card -> new EvidenceMatch(card, evidenceWeight(view, card, terms, phrases, preferred)))
+                .sorted(Comparator.comparingInt(EvidenceMatch::score).reversed())
+                .map(EvidenceMatch::card).toList();
+    }
+
     static List<String> expressions(String query) {
         return Arrays.stream(CLAUSES.split(normalize(query), 20)).map(String::strip)
                 .filter(part -> !part.isEmpty() && !EXCLUDED.matcher(part).find()).limit(10).toList();

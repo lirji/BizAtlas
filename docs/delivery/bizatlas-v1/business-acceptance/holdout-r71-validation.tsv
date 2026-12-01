@@ -1,0 +1,13 @@
+id	task	question	module	proof_ids
+W01	DEVELOP	预占过期后别的客户已拿走最后一件，第一笔款后来才确认。仓库能不能因为收款成功再扣一次？	ecommerce.inventory	check.inventory.expiry-race,rule.commerce.inventory.claim-after-expiry
+W02	OPERATE	套装里只收回来两个退货件，第三件仓库没有验收。订单的退款卡住了，客服应从哪里区分已退、待退和补查？	ecommerce.after-sale	check.aftersale.split-refund-stall,rule.aftersale.multi-return
+W03	DEVELOP	客户退款提交后，兑换方说数字权益昨天已经用了。怎样确认原记录以及只撤回未消耗的部分？	ecommerce.delivery	check.delivery.digital-refund-replay
+W04	DESIGN	活动券发布前试算时，运费和不参加活动的商品把金额凑到了门槛。结算页根据哪个口径说明不能用？	marketing.coupon	rule.coupon.threshold-basis,check.coupon.threshold-preview-invariants
+W05	OPERATE	活动页显示中奖了，系统又收到一个相同的确认请求。奖品库存只剩一份，该怎样证明只兑现了一次？	marketing.draw	rule.draw.single-result,check.draw.prize-inventory-risk
+W06	OPERATE	线上订单被拆到了两个包裹，用户在咨询时显示其中一个到了。怎样查真实签收并保留另外那件的状态？	c-end.orders	check.consumer.parcel-service-walkthrough,rule.consumer.order-scope-origin
+W07	OPERATE	老会员先买了续期，高一级的产品发布后原有效期还没用完。运营需要查哪个权益时钟？	membership.paid	rule.membership.paid-operator-receipts,check.membership.paid-operator-receipts
+W08	DEVELOP	合作方正在把应用的安装权交给其他店铺，旧店的使用许可后来被撤了。怎样检查当前授权与旧记录的范围？	open-platform.authorization	rule.module-assembly.installation-grant.conditions,check.module-assembly.installation-grant.acceptance
+W09	OPERATE	两边仓库都扫码了同一批调拨，目的仓实际少收了三件。库存管理怎样找到剩余在途并避免按两次收到？	scm.transfer	rule.scm.limit-receipt-to-shipped,check.scm.partial-receipt-race
+W10	DESIGN	公司把离岗时间推迟，原计划的停用通知晚到，此时还有一台借用设备没交还。工作台按哪条修订办理？	hrm.employee-transition	rule.hrm.separation,check.hrm.transition-receipts
+W11	OPERATE	原工单已结束，客户补材料时同一邮件投递了两次，值班员又换了。怎样只创建一次续单并保持历史服务计时？	support.case-routing	rule.support.case-followup,check.support.case-routing
+W12	OPERATE	投放报告里有很多点击，平台给的账单已经扣除一部分重复的。财务应如何对原事件及更正的期别？	discovery.billing	rule.ads.invoice-reconciliation.adjust,check.ads.invoice-reconciliation
