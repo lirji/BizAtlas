@@ -248,6 +248,16 @@
         "model.finance.payment-clearance@1",
         "check.finance.bank-uncertainty-and-reversal@1"
       ]
+    },
+    "module.wms.outbound": {
+      "depth": "D2",
+      "since": 33,
+      "anchors": [
+        "ux.wms.wave-pick-review@1",
+        "ux.wms.loading-handoff-desk@1",
+        "flow.wms.outbound-and-return@1",
+        "check.wms.duplicate-handoff-and-return@1"
+      ]
     }
   },
   "flows": {
@@ -660,6 +670,65 @@
         }
       ],
       "primary": true
+    },
+    "flow.wms.outbound-and-return@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": true,
+      "steps": [
+        {
+          "label": "锁定波次与分配",
+          "lane": "仓库计划员"
+        },
+        {
+          "label": "实拣与复核集货",
+          "lane": "拣货员 / 复核员"
+        },
+        {
+          "label": "装车并等待签认",
+          "lane": "仓库交接员 / 承运人"
+        },
+        {
+          "label": "退回实收和隔离",
+          "lane": "仓库退货员"
+        }
+      ],
+      "branches": [
+        {
+          "clause": 0,
+          "step": 1
+        },
+        {
+          "clause": 1,
+          "step": 2
+        },
+        {
+          "clause": 2,
+          "step": 3
+        }
+      ],
+      "transitions": [
+        {
+          "from": "待拣",
+          "to": "待交接",
+          "evidence": "实拣与复核集货"
+        },
+        {
+          "from": "待交接",
+          "to": "签认待核",
+          "evidence": "装车并等待签认"
+        },
+        {
+          "from": "签认待核",
+          "to": "回执查证",
+          "evidence": "承运回执延迟则按原交接号查证"
+        },
+        {
+          "from": "逆向在途",
+          "to": "已实收待检",
+          "evidence": "退回实收和隔离"
+        }
+      ]
     }
   }
 }

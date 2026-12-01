@@ -27,6 +27,7 @@ final class ProjectAdvisor {
             Map.entry("module.discovery.creative", List.of("创意审核", "广告创意")),
             Map.entry("module.discovery.budget-bid", List.of("预算出价", "广告扣费")),
             Map.entry("module.wms.receiving", List.of("仓库收货", "仓储入库", "到货质检", "wms")),
+            Map.entry("module.wms.outbound", List.of("仓库出库", "WMS 出库", "波次拣货", "装车交接")),
             Map.entry("module.erp.procure-pay", List.of("三单匹配", "采购应付", "发票匹配", "erp")),
             Map.entry("module.erp.operating-map", List.of("ERP 全景", "企业资源管理", "ERP 基础资料")),
             Map.entry("module.finance.supplier-payment-bank-reconciliation", List.of("供应商付款", "应付付款", "银行对账", "银行流水勾对")),

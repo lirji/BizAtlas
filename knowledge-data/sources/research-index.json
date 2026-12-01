@@ -1486,6 +1486,151 @@
       ],
       "reviewStatus": "EXTRACTED",
       "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.kingdee.sales-outbound": {
+      "product": "金蝶云星空",
+      "publisherGroup": "金蝶",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "help",
+        "operations",
+        "product",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.kingdee.planned-sales-delivery": {
+      "product": "金蝶云星空",
+      "publisherGroup": "金蝶",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "help",
+        "operations",
+        "product"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.odoo.v19-wave": {
+      "product": "Odoo 19",
+      "publisherGroup": "Odoo",
+      "official": true,
+      "dimensions": [
+        "international",
+        "product",
+        "help",
+        "operations",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.odoo.v19-delivery-steps": {
+      "product": "Odoo 19",
+      "publisherGroup": "Odoo",
+      "official": true,
+      "dimensions": [
+        "international",
+        "product",
+        "help",
+        "operations",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.openboxes.outbound-send": {
+      "product": "OpenBoxes",
+      "publisherGroup": "OpenBoxes",
+      "official": true,
+      "dimensions": [
+        "international",
+        "product",
+        "help",
+        "operations",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.openboxes.outbound-detail": {
+      "product": "OpenBoxes",
+      "publisherGroup": "OpenBoxes",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.frappe.pick-list": {
+      "product": "ERPNext",
+      "publisherGroup": "Frappe",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations",
+        "product"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.frappe.delivery-note": {
+      "product": "ERPNext",
+      "publisherGroup": "Frappe",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations",
+        "product"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.frappe.sales-return": {
+      "product": "ERPNext",
+      "publisherGroup": "Frappe",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations",
+        "product"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.erpnext.code-pick-list": {
+      "product": "ERPNext",
+      "publisherGroup": "Frappe",
+      "official": true,
+      "dimensions": [
+        "open-source",
+        "engineering",
+        "implementation"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "GPL-3.0，固定提交，仅释义与链接"
+    },
+    "src.erpnext.code-delivery-note": {
+      "product": "ERPNext",
+      "publisherGroup": "Frappe",
+      "official": true,
+      "dimensions": [
+        "open-source",
+        "engineering",
+        "implementation"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "GPL-3.0，固定提交，仅释义与链接"
     }
   },
   "candidates": [

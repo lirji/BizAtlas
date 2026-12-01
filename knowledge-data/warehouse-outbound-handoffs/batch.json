@@ -1,0 +1,993 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-33",
+  "batchId": "batch.warehouse-outbound-handoffs",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "cap.wms.outbound",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "按需求行组织仓库出库",
+      "summary": "以出库需求、库存分配、拣配、复核和实交构成仓内工作顺序，支持分批、缺货和退回。",
+      "classification": {
+        "topic": "wms",
+        "domain": "domain.warehouse-outbound",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向多订单批量出库和分车交接的企业实物仓。仓库维护出库实物，承运方确认接货，运输与财务各自处理后续凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "每段可以按原始订单行及箱号追踪实际交接量、留存的库存与下游接收结果。",
+        "boundary": "拣货与库存有效性由 WMS/库存服务权威；出库记账按企业配置。承运方的实收直接影响交接状态。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "以出库需求、库存分配、拣配、复核和实交构成仓内工作顺序，支持分批、缺货和退回。"
+        }
+      ]
+    },
+    {
+      "id": "scn.wms.outbound",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "同一订单先发六十件",
+      "summary": "库存不足时保留欠量，分充足和缺拣两个任务。",
+      "classification": {
+        "topic": "wms",
+        "domain": "domain.warehouse-outbound",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向多订单批量出库和分车交接的企业实物仓。仓库维护出库实物，承运方确认接货，运输与财务各自处理后续凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "订单要求交付100件，已复核并可装车60件。",
+        "path": "按物料和单位分配，仓库扫描、复核后装车，承运人确认实交60件，另保留40件等待库存或订单修订。",
+        "outcome": "发运批60件，待补发40件，运输任务只引用实际交接的行。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "库存不足时保留欠量，分充足和缺拣两个任务。"
+        }
+      ]
+    },
+    {
+      "id": "cap.wms.wave-allocation",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "波次分配与库位拣选",
+      "summary": "按截单时间、温区、拣选区域及优先级组织波次，校验批次、实拣与欠量。",
+      "classification": {
+        "topic": "wms",
+        "domain": "domain.warehouse-outbound",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向多订单批量出库和分车交接的企业实物仓。仓库维护出库实物，承运方确认接货，运输与财务各自处理后续凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "把订单需求拆成具体库位和箱号的执行任务，缺货回到计划员、复核差异回到仓内。",
+        "boundary": "波次可跨订单，出库过账和交付承诺仍按各订单行。对货位替换保留审批与前后快照。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按截单时间、温区、拣选区域及优先级组织波次，校验批次、实拣与欠量。"
+        }
+      ]
+    },
+    {
+      "id": "scn.wms.wave-allocation",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "扫描发现分配的库位缺五件",
+      "summary": "按原订单行保留任务欠量，换库位或补拣需同步已占用量。",
+      "classification": {
+        "topic": "wms",
+        "domain": "domain.warehouse-outbound",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向多订单批量出库和分车交接的企业实物仓。仓库维护出库实物，承运方确认接货，运输与财务各自处理后续凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "拣货员在分配库位只找到55件，另一个库位有5件可由计划员调配。",
+        "path": "登记短拣，调配后重算剩余需求并生成补拣任务，复核时比较全部扫描凭证。",
+        "outcome": "同一原订单行的实拣为60件，短拣及补拣轨迹齐全。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按原订单行保留任务欠量，换库位或补拣需同步已占用量。"
+        }
+      ]
+    },
+    {
+      "id": "cap.wms.dock-handoff",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "装车清点与承运交接",
+      "summary": "按已复核箱或托盘清点实交，保存装车批及承运确认并发出可重试的回执。",
+      "classification": {
+        "topic": "wms",
+        "domain": "domain.warehouse-outbound",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向多订单批量出库和分车交接的企业实物仓。仓库维护出库实物，承运方确认接货，运输与财务各自处理后续凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "下游按交接版本启动运输。重复扫描和回执延迟可以定位，不会额外扣库存或创建重复运单。",
+        "boundary": "承运签认和仓库过账保留两个结果；出仓未签认由交接岗核对原请求和现场凭证。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按已复核箱或托盘清点实交，保存装车批及承运确认并发出可重试的回执。"
+        }
+      ]
+    },
+    {
+      "id": "scn.wms.dock-handoff",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "仓库装车后承运回执晚到",
+      "summary": "原装车批在等待签认，主管核实承运凭证后用同一业务键补传。",
+      "classification": {
+        "topic": "wms",
+        "domain": "domain.warehouse-outbound",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向多订单批量出库和分车交接的企业实物仓。仓库维护出库实物，承运方确认接货，运输与财务各自处理后续凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "装车60件已记录，TMS网络超时。",
+        "path": "保留装车批，查询同一交接号，补录签认依据，按回执键重放；未装车箱撤回原分配。",
+        "outcome": "下游仅一笔有效运输交接，货物可以沿原箱号追溯。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "原装车批在等待签认，主管核实承运凭证后用同一业务键补传。"
+        }
+      ]
+    },
+    {
+      "id": "cap.wms.outbound-return-bin",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "出库退运实收与隔离",
+      "summary": "按原出库和逆向授权单接收退回箱，复核实物、封签、质量和入库归属。",
+      "classification": {
+        "topic": "wms",
+        "domain": "domain.warehouse-outbound",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向多订单批量出库和分车交接的企业实物仓。仓库维护出库实物，承运方确认接货，运输与财务各自处理后续凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "把承运退回和仓库确认实收分开，只有经复核放行的数量进入可用库存。",
+        "boundary": "门店拒收由收货方提供原因；退款、费用或责任由对应财务与客服岗位确认。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按原出库和逆向授权单接收退回箱，复核实物、封签、质量和入库归属。"
+        }
+      ]
+    },
+    {
+      "id": "scn.wms.outbound-return-bin",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "部分拒收后仅退回两件",
+      "summary": "按实际收到的两件入待检，未退回部分仍保持逆向在途。",
+      "classification": {
+        "topic": "wms",
+        "domain": "domain.warehouse-outbound",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向多订单批量出库和分车交接的企业实物仓。仓库维护出库实物，承运方确认接货，运输与财务各自处理后续凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "五件拒收，其中两件先回仓，三件尚未到站。",
+        "path": "保留原交运行、包裹和拒收证据，仓库扫描两件、核对质量并入隔离位，三件继续跟踪。",
+        "outcome": "退回已收两件，原发运不抹除，库存可用数量取质检放行结果。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按实际收到的两件入待检，未退回部分仍保持逆向在途。"
+        }
+      ]
+    },
+    {
+      "id": "fn.wms.release-picking-wave",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "分组释放出库波次",
+      "summary": "按已核准需求与仓库可拣库存分配行级任务。",
+      "classification": {
+        "topic": "wms",
+        "domain": "domain.warehouse-outbound",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向多订单批量出库和分车交接的企业实物仓。仓库维护出库实物，承运方确认接货，运输与财务各自处理后续凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "订单行、交付窗口、优先级、物料及库位状态。",
+        "behavior": "保留原需求，按截单时间和拣选区域分组；释放时校验最新可拣量和行版本。",
+        "outcome": "任务进入待拣，欠量有原因和负责人。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按已核准需求与仓库可拣库存分配行级任务。"
+        }
+      ]
+    },
+    {
+      "id": "fn.wms.review-pick-and-pack",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "记录实拣并复核集货",
+      "summary": "核对批次、箱码及数量，短拣触发复核或补拣。",
+      "classification": {
+        "topic": "wms",
+        "domain": "domain.warehouse-outbound",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向多订单批量出库和分车交接的企业实物仓。仓库维护出库实物，承运方确认接货，运输与财务各自处理后续凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "任务、库存批次、实扫条码、包装箱号、异常原因。",
+        "behavior": "扫描时区分第一次、重复和跨任务箱码；差额交计划员决定，复核人确认实际可装数量。",
+        "outcome": "保存箱内物料、单位、校验状态和盈亏原因。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "核对批次、箱码及数量，短拣触发复核或补拣。"
+        }
+      ]
+    },
+    {
+      "id": "fn.wms.confirm-dock-handoff",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "确认装车及承运接收",
+      "summary": "保存实交箱清单和受理结果，按同一交接号补传。",
+      "classification": {
+        "topic": "wms",
+        "domain": "domain.warehouse-outbound",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向多订单批量出库和分车交接的企业实物仓。仓库维护出库实物，承运方确认接货，运输与财务各自处理后续凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "复核箱、装车批、承运身份、签认回执、订单行。",
+        "behavior": "验证仓内箱已复核，同一箱不得在两个有效装车批重复交运；发运和签认分别记录。",
+        "outcome": "生成唯一有效交接回执，未被接受的行继续待核。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "保存实交箱清单和受理结果，按同一交接号补传。"
+        }
+      ]
+    },
+    {
+      "id": "fn.wms.inspect-return-at-dock",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "退回实收并按质量分流",
+      "summary": "退货在库确认后，以实收量和检验结果进入隔离、可用或报损申请。",
+      "classification": {
+        "topic": "wms",
+        "domain": "domain.warehouse-outbound",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向多订单批量出库和分车交接的企业实物仓。仓库维护出库实物，承运方确认接货，运输与财务各自处理后续凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "原装车、逆向授权及回运箱、当前实物、质检结论。",
+        "behavior": "扫描箱码核对原单；检测重复及超退；保存实收责任并按检验将箱分流。",
+        "outcome": "生成退回实收与处理回执，未退回量保留为悬项。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "退货在库确认后，以实收量和检验结果进入隔离、可用或报损申请。"
+        }
+      ]
+    },
+    {
+      "id": "rule.wms.outbound-amount-bound",
+      "version": 1,
+      "type": "RULE",
+      "title": "发运与逆向数量使用原订单及装车行",
+      "summary": "在同一计量单位下，实交与退回各自使用有效凭证和未处理量，修正必须回链。",
+      "classification": {
+        "topic": "wms",
+        "domain": "domain.warehouse-outbound",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向多订单批量出库和分车交接的企业实物仓。仓库维护出库实物，承运方确认接货，运输与财务各自处理后续凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "发运目标已确认且支持部分交付，逆向记录引用原装车行及最新有效版本。",
+        "decision": "实交 ≤ 已复核可装量。待补发 = 合同剩余需求 − 已有效发运。可退余额 = 原有效实交 − 已实收的同类退回。每一动作按行版本重新校验。",
+        "counterexample": "两条重复确认各报60件仍只认原实交60；拒收5件只实收2件时，3件继续逆向在途。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "在同一计量单位下，实交与退回各自使用有效凭证和未处理量，修正必须回链。"
+        }
+      ]
+    },
+    {
+      "id": "rule.wms.outbound-short-pick",
+      "version": 1,
+      "type": "RULE",
+      "title": "短拣、补拣与取消分配",
+      "summary": "短拣按本波次与原始订单行记录差额，已拣部分复核后可发。",
+      "classification": {
+        "topic": "wms",
+        "domain": "domain.warehouse-outbound",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向多订单批量出库和分车交接的企业实物仓。仓库维护出库实物，承运方确认接货，运输与财务各自处理后续凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "出现缺拣、批次不符或被隔离，执行业务允许分批或改单。",
+        "decision": "计划员选择换位、补拣或保留欠量，先释放无法执行的占用；取消欠量需业务授权和原订单修订。",
+        "counterexample": "实际仅拣55件时不能用系统分配的60件签认；隔离批次须由授权质检释放。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "短拣按本波次与原始订单行记录差额，已拣部分复核后可发。"
+        }
+      ]
+    },
+    {
+      "id": "model.wms.outbound-handoff",
+      "version": 1,
+      "type": "DOMAIN_MODEL",
+      "title": "出库任务、装车事件和退回实收的对象关系",
+      "summary": "订单行到装车箱再到承运回执保留可核对关联。",
+      "classification": {
+        "topic": "wms",
+        "domain": "domain.warehouse-outbound",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向多订单批量出库和分车交接的企业实物仓。仓库维护出库实物，承运方确认接货，运输与财务各自处理后续凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "entities": "需求行分配出拣货任务；拣货任务通过扫描组成装箱明细；装车清单指向已复核箱；退回引用原交接明细。",
+        "identity": "按组织仓库、原需求行、装车批和箱号定位。消息幂等键包含来源、交接行和业务修订。",
+        "invariants": "失效修订保留来源。部分签认更新有效行；同一实际装车不得重复减库存，实收退回量单独管理。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "订单行到装车箱再到承运回执保留可核对关联。"
+        }
+      ]
+    },
+    {
+      "id": "metric.wms.first-pass-pack-verification",
+      "version": 1,
+      "type": "METRIC",
+      "title": "首轮拣配复核通过率",
+      "summary": "以有效出库行统计首轮复核通过及短拣、错批、错箱。",
+      "classification": {
+        "topic": "wms",
+        "domain": "domain.warehouse-outbound",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向多订单批量出库和分车交接的企业实物仓。仓库维护出库实物，承运方确认接货，运输与财务各自处理后续凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "population": "统计当班首次进入复核的有效订单行，按仓库、波次及单位分组。",
+        "calculation": "通过率 = 首次通过行数 ÷ 首次送复核行数。构拟120行中114行首轮通过，结果95%。",
+        "exclusions": "纯重放和已撤任务排除，同一订单的后续批次按独立发运行。报告同时给欠货原因和样本量。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "以有效出库行统计首轮复核通过及短拣、错批、错箱。"
+        }
+      ]
+    },
+    {
+      "id": "check.wms.duplicate-handoff-and-return",
+      "version": 1,
+      "type": "CHECK",
+      "title": "验收短拣、交接重放与退回实收",
+      "summary": "用特定数量检验分批装车、签认超时和重复退回。",
+      "classification": {
+        "topic": "wms",
+        "domain": "domain.warehouse-outbound",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向多订单批量出库和分车交接的企业实物仓。仓库维护出库实物，承运方确认接货，运输与财务各自处理后续凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "构拟100件需求，首车已复核60件，拒收5件后先退2件，重复送交签认和实收。",
+        "action": "制造签认超时，再查原交接号后重放。并发扫码同一箱，后录两件退回并重新投递回执。",
+        "assertions": "仅一笔60件有效实交，仍有40件待补发，拒收5件中的逆向在途保持3件，退回2件只入隔离一次。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "用特定数量检验分批装车、签认超时和重复退回。"
+        }
+      ]
+    },
+    {
+      "id": "case.wms.outbound-product-comparison",
+      "version": 1,
+      "type": "CASE",
+      "title": "国内外仓库产品的出库与欠量处理差异",
+      "summary": "用同一问题对比订单拆批、分步拣配、发运与来源单据。",
+      "classification": {
+        "topic": "wms",
+        "domain": "domain.warehouse-outbound",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向多订单批量出库和分车交接的企业实物仓。仓库维护出库实物，承运方确认接货，运输与财务各自处理后续凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "一张订单只拣齐部分库存，需要确定何时产生发运凭证和后续如何保留欠量。",
+        "observation": "金蝶按交货计划及地点可拆单，销售出库单携带承运商与运输单号。Odoo 19 三阶段包含拣选、打包和发货，批拣短缺可创建后续批次。OpenBoxes 将发运前清点、装箱和交付凭证组织在出库调拨页面。ERPNext 提交拣货后可形成部分出库，源码校验拣货行物料一致。",
+        "limits": "结论适用于所读功能。中国外仓账套扣减时点、波次调度算法、设备级扫码回写和第三方承运通知需按实际部署核验。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "用同一问题对比订单拆批、分步拣配、发运与来源单据。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "金蝶公开手册同时维护承运商、运输单号以及独立的到货确认，启用出货比例控制时限制出库量。",
+          "evidence": [
+            {
+              "source": "src.kingdee.sales-outbound",
+              "locator": "2 字段说明 / 3 到货确认 / 4 销售出库数量控制",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "金蝶手册允许按不同地点和数量下推不同的发货通知或销售出库单。",
+          "evidence": [
+            {
+              "source": "src.kingdee.planned-sales-delivery",
+              "locator": "按交货计划出货 > 按发货地点分单",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c4",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Odoo 19 区分需求、预留和实拣，创建欠货批次时未确认的调拨可能移出原批次。",
+          "evidence": [
+            {
+              "source": "src.odoo.v19-wave",
+              "locator": "Batch picking > Operations / Create backorder",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c5",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Odoo 19 可配置拣选、打包和发运三个分步作业。",
+          "evidence": [
+            {
+              "source": "src.odoo.v19-delivery-steps",
+              "locator": "Three-step delivery > Process a three-step delivery",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c6",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "OpenBoxes 发运页展示来源仓、目标仓、数量、批次、库位、接收人与包装层次，可下载交接单据。",
+          "evidence": [
+            {
+              "source": "src.openboxes.outbound-send",
+              "locator": "Outbound movement > Send",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c7",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "OpenBoxes 详情分别展示需求、批准、拣选及发出数量和部分收货状态。",
+          "evidence": [
+            {
+              "source": "src.openboxes.outbound-detail",
+              "locator": "Outbound Shipment Detail Page > Detail Box",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c8",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "ERPNext 提交拣货单后可以生成交货单，扫码用于核对实际物料。",
+          "evidence": [
+            {
+              "source": "src.frappe.pick-list",
+              "locator": "Pick List > Scan Mode and creating Delivery Note",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c9",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "ERPNext 允许一张订单产生多张分批交货单，提交影响库存和订单未交量。",
+          "evidence": [
+            {
+              "source": "src.frappe.delivery-note",
+              "locator": "Delivery Note > Partial Deliveries / After Submitting",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c10",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "固定提交包含校验实拣货品和基于拣货来源生成交货单的实现。",
+          "evidence": [
+            {
+              "source": "src.erpnext.code-pick-list",
+              "locator": "L311 起及 L1584 create_delivery_note",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c11",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "ERPNext 固定提交检查交货单引用的拣货行物料，并在提交环节更新前序单状态与库存处理。",
+          "evidence": [
+            {
+              "source": "src.erpnext.code-delivery-note",
+              "locator": "L404–426 和 L533–568",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c12",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "ERPNext 把退货入库和贷项区分，货已通过退回出库单入库时避免再次更新库存。",
+          "evidence": [
+            {
+              "source": "src.frappe.sales-return",
+              "locator": "Sales Return > Choose the correct return method",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ux.wms.wave-pick-review",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "波次拣配与缺货复核台",
+      "summary": "仓库计划员和复核员从原订单行确认配量、短拣与集货。",
+      "classification": {
+        "topic": "wms",
+        "domain": "domain.warehouse-outbound",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向多订单批量出库和分车交接的企业实物仓。仓库维护出库实物，承运方确认接货，运输与财务各自处理后续凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "查看波次完成度与欠量，处理补拣并保留原始扫描。",
+        "navigation": "仓内作业 / 波次出库 / 短拣和复核",
+        "layout": "左侧波次和订单筛选，主体为需求、已分配、实拣及差额，提供箱码钻取。",
+        "elements": "波次与订单行用于关联需求、任务和出库行。拣配状态用于定位待拣、短拣、已确认。原需求／实拣／差额用于统一到库存基本单位并展示相应来源。库位、批号与箱码用于识别隔离、缺货和换位。按状态及主单标识筛选，订单和回执可回链。",
+        "actions": "释放拣货任务前核对库存仍可用且波次版本有效，完成后记录待拣任务与库存分配。复核集货箱前核对扫描实物且零差或已审批差异，完成后保留实际复核数量和箱码。",
+        "states": "当前波次短拣时显示缺少的物料和实拣记录，恢复方式为计划员选择补拣、换位或挂起。分配版本变化时暂停当前提交，恢复方式为刷新并合并原始扫描。",
+        "permissions": "按仓库范围查询。拣货人提交实扫，复核员确认差异。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "仓库计划员和复核员从原订单行确认配量、短拣与集货。"
+        }
+      ]
+    },
+    {
+      "id": "ux.wms.loading-handoff-desk",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "装车签认与回执补传台",
+      "summary": "记录实装箱、承运签认及逆向确认。",
+      "classification": {
+        "topic": "wms",
+        "domain": "domain.warehouse-outbound",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向多订单批量出库和分车交接的企业实物仓。仓库维护出库实物，承运方确认接货，运输与财务各自处理后续凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "交接员查看可装车箱、签认和履约回写，异常时查同一交接号。",
+        "navigation": "出库交接 / 装车 / 签认与补传",
+        "layout": "上部显示月台、承运方和停靠时间，正文分待装、实装及待签认，回执区保留证据与逆向行。",
+        "elements": "装车批与交接号用于用一次真实交接定位重试。签认状态用于区分等待签认、已接收与待补证。实装／承运确认用于支持箱码和件数钻取。下游回执号用于确认承运处理过此行和版本。按状态及主单标识筛选，订单和回执可回链。",
+        "actions": "核对实装并申请签认前核对装车箱已复核并绑定承运方，完成后保存实交箱和交接业务键。按原交接号补传前核对运输结果未知且已回查原请求，完成后保存原回执或最新核对意见。提交退回实收前核对原出库行与本次实物可核对，完成后记录实收到隔离位及逆向余额。",
+        "states": "回执未到时仍保留实装凭证和原请求，恢复方式为按同一交接号查证。同箱重复扫码时提示关联装车批，恢复方式为核对已处理回执或补证。",
+        "permissions": "仓库按月台和货主权限操作，签认归承运授权身份，主管审批逆向分流。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "记录实装箱、承运签认及逆向确认。"
+        }
+      ]
+    },
+    {
+      "id": "flow.wms.outbound-and-return",
+      "version": 1,
+      "type": "FLOW",
+      "title": "仓内拣配到装车与退回实收泳道",
+      "summary": "在同一构拟订单上核对作业权威、交接状态和差额。",
+      "classification": {
+        "topic": "wms",
+        "domain": "domain.warehouse-outbound",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向多订单批量出库和分车交接的企业实物仓。仓库维护出库实物，承运方确认接货，运输与财务各自处理后续凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "始于订单需求，终于记录承运接收或已发货品退回实收。",
+        "steps": "锁定波次与分配；实拣与复核集货；装车并等待签认；退回实收和隔离",
+        "branches": "短拣进入补拣或保留欠量；承运回执延迟则按原交接号查证；逆向实收未到则保持在途。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "在同一构拟订单上核对作业权威、交接状态和差额。"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.cap.wms.outbound.has-scenario.scn.wms.outbound",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.wms.outbound@1",
+      "target": "scn.wms.outbound@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.cap.wms.outbound.contains.cap.wms.wave-allocation",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.wms.outbound@1",
+      "target": "cap.wms.wave-allocation@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.wms.wave-allocation.has-scenario.scn.wms.wave-allocation",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.wms.wave-allocation@1",
+      "target": "scn.wms.wave-allocation@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.cap.wms.outbound.contains.cap.wms.dock-handoff",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.wms.outbound@1",
+      "target": "cap.wms.dock-handoff@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.wms.dock-handoff.has-scenario.scn.wms.dock-handoff",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.wms.dock-handoff@1",
+      "target": "scn.wms.dock-handoff@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.cap.wms.outbound.contains.cap.wms.outbound-return-bin",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.wms.outbound@1",
+      "target": "cap.wms.outbound-return-bin@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.wms.outbound-return-bin.has-scenario.scn.wms.outbound-return-bin",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.wms.outbound-return-bin@1",
+      "target": "scn.wms.outbound-return-bin@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.wms.wave-allocation.realized-by.fn.wms.release-picking-wave",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.wms.wave-allocation@1",
+      "target": "fn.wms.release-picking-wave@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.wms.wave-allocation.realized-by.fn.wms.review-pick-and-pack",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.wms.wave-allocation@1",
+      "target": "fn.wms.review-pick-and-pack@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.wms.dock-handoff.realized-by.fn.wms.confirm-dock-handoff",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.wms.dock-handoff@1",
+      "target": "fn.wms.confirm-dock-handoff@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.wms.outbound-return-bin.realized-by.fn.wms.inspect-return-at-dock",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.wms.outbound-return-bin@1",
+      "target": "fn.wms.inspect-return-at-dock@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.wms.outbound-amount-bound.governs.fn.wms.confirm-dock-handoff",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.wms.outbound-amount-bound@1",
+      "target": "fn.wms.confirm-dock-handoff@1",
+      "reason": "执行该操作前须核对规则的状态、输入和例外范围。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.wms.outbound-short-pick.governs.fn.wms.review-pick-and-pack",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.wms.outbound-short-pick@1",
+      "target": "fn.wms.review-pick-and-pack@1",
+      "reason": "执行该操作前须核对规则的状态、输入和例外范围。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.wms.duplicate-handoff-and-return.related-to.fn.wms.confirm-dock-handoff",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.wms.duplicate-handoff-and-return@1",
+      "target": "fn.wms.confirm-dock-handoff@1",
+      "reason": "按真实职责拆分构拟验证，失败能定位到具体回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.wms.wave-pick-review.related-to.fn.wms.release-picking-wave",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.wms.wave-pick-review@1",
+      "target": "fn.wms.release-picking-wave@1",
+      "reason": "页面字段和回执核对服务于该操作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.wms.wave-pick-review.related-to.fn.wms.review-pick-and-pack",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.wms.wave-pick-review@1",
+      "target": "fn.wms.review-pick-and-pack@1",
+      "reason": "页面字段和回执核对服务于该操作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.wms.loading-handoff-desk.related-to.fn.wms.confirm-dock-handoff",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.wms.loading-handoff-desk@1",
+      "target": "fn.wms.confirm-dock-handoff@1",
+      "reason": "页面字段和回执核对服务于该操作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.wms.loading-handoff-desk.related-to.fn.wms.inspect-return-at-dock",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.wms.loading-handoff-desk@1",
+      "target": "fn.wms.inspect-return-at-dock@1",
+      "reason": "页面字段和回执核对服务于该操作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.wms.outbound-and-return.references.cap.wms.outbound",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.wms.outbound-and-return@1",
+      "target": "cap.wms.outbound@1",
+      "reason": "按泳道核对操作及数量的责任。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.wms.outbound-and-return.references.ux.wms.wave-pick-review",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.wms.outbound-and-return@1",
+      "target": "ux.wms.wave-pick-review@1",
+      "reason": "按泳道核对操作及数量的责任。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.wms.outbound-and-return.references.ux.wms.loading-handoff-desk",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.wms.outbound-and-return@1",
+      "target": "ux.wms.loading-handoff-desk@1",
+      "reason": "按泳道核对操作及数量的责任。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.wms.outbound-and-return.references.check.wms.duplicate-handoff-and-return",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.wms.outbound-and-return@1",
+      "target": "check.wms.duplicate-handoff-and-return@1",
+      "reason": "按泳道核对操作及数量的责任。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.wms.outbound.related-to.cap.delivery.warehouse-carrier-transfer",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "cap.wms.outbound@1",
+      "target": "cap.delivery.warehouse-carrier-transfer@1",
+      "reason": "复用电商履约交接概念，WMS 保存企业仓内拣配、装车与逆向实物。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.wms.outbound-return-bin.related-to.cap.wms.quality-hold-release",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "cap.wms.outbound-return-bin@1",
+      "target": "cap.wms.quality-hold-release@1",
+      "reason": "退回品实收后复用质检隔离、放行和可用量边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    }
+  ]
+}

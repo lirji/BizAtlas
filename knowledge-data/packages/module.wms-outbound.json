@@ -1,0 +1,147 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-33",
+  "id": "pkg.module.wms-outbound",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "WMS 波次出库与装车交接研究包",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "面向多订单批量出库和分车交接的企业实物仓。仓库维护出库实物，承运方确认接货，运输与财务各自处理后续凭证。",
+  "members": [
+    {
+      "ref": "cap.wms.outbound@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 按需求行组织仓库出库"
+    },
+    {
+      "ref": "scn.wms.outbound@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 同一订单先发六十件"
+    },
+    {
+      "ref": "cap.wms.wave-allocation@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 波次分配与库位拣选"
+    },
+    {
+      "ref": "scn.wms.wave-allocation@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 扫描发现分配的库位缺五件"
+    },
+    {
+      "ref": "cap.wms.dock-handoff@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 装车清点与承运交接"
+    },
+    {
+      "ref": "scn.wms.dock-handoff@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 仓库装车后承运回执晚到"
+    },
+    {
+      "ref": "cap.wms.outbound-return-bin@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 出库退运实收与隔离"
+    },
+    {
+      "ref": "scn.wms.outbound-return-bin@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 部分拒收后仅退回两件"
+    },
+    {
+      "ref": "fn.wms.release-picking-wave@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 分组释放出库波次"
+    },
+    {
+      "ref": "fn.wms.review-pick-and-pack@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 记录实拣并复核集货"
+    },
+    {
+      "ref": "fn.wms.confirm-dock-handoff@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 确认装车及承运接收"
+    },
+    {
+      "ref": "fn.wms.inspect-return-at-dock@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 退回实收并按质量分流"
+    },
+    {
+      "ref": "rule.wms.outbound-amount-bound@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 发运与逆向数量使用原订单及装车行"
+    },
+    {
+      "ref": "rule.wms.outbound-short-pick@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 短拣、补拣与取消分配"
+    },
+    {
+      "ref": "model.wms.outbound-handoff@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 出库任务、装车事件和退回实收的对象关系"
+    },
+    {
+      "ref": "metric.wms.first-pass-pack-verification@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 首轮拣配复核通过率"
+    },
+    {
+      "ref": "check.wms.duplicate-handoff-and-return@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 验收短拣、交接重放与退回实收"
+    },
+    {
+      "ref": "case.wms.outbound-product-comparison@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 国内外仓库产品的出库与欠量处理差异"
+    },
+    {
+      "ref": "ux.wms.wave-pick-review@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 波次拣配与缺货复核台"
+    },
+    {
+      "ref": "ux.wms.loading-handoff-desk@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 装车签认与回执补传台"
+    },
+    {
+      "ref": "flow.wms.outbound-and-return@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 仓内拣配到装车与退回实收泳道"
+    }
+  ],
+  "relations": [
+    "rel.cap.wms.outbound.has-scenario.scn.wms.outbound@1",
+    "rel.cap.wms.outbound.contains.cap.wms.wave-allocation@1",
+    "rel.cap.wms.wave-allocation.has-scenario.scn.wms.wave-allocation@1",
+    "rel.cap.wms.outbound.contains.cap.wms.dock-handoff@1",
+    "rel.cap.wms.dock-handoff.has-scenario.scn.wms.dock-handoff@1",
+    "rel.cap.wms.outbound.contains.cap.wms.outbound-return-bin@1",
+    "rel.cap.wms.outbound-return-bin.has-scenario.scn.wms.outbound-return-bin@1",
+    "rel.scn.wms.wave-allocation.realized-by.fn.wms.release-picking-wave@1",
+    "rel.scn.wms.wave-allocation.realized-by.fn.wms.review-pick-and-pack@1",
+    "rel.scn.wms.dock-handoff.realized-by.fn.wms.confirm-dock-handoff@1",
+    "rel.scn.wms.outbound-return-bin.realized-by.fn.wms.inspect-return-at-dock@1",
+    "rel.rule.wms.outbound-amount-bound.governs.fn.wms.confirm-dock-handoff@1",
+    "rel.rule.wms.outbound-short-pick.governs.fn.wms.review-pick-and-pack@1",
+    "rel.check.wms.duplicate-handoff-and-return.related-to.fn.wms.confirm-dock-handoff@1",
+    "rel.ux.wms.wave-pick-review.related-to.fn.wms.release-picking-wave@1",
+    "rel.ux.wms.wave-pick-review.related-to.fn.wms.review-pick-and-pack@1",
+    "rel.ux.wms.loading-handoff-desk.related-to.fn.wms.confirm-dock-handoff@1",
+    "rel.ux.wms.loading-handoff-desk.related-to.fn.wms.inspect-return-at-dock@1",
+    "rel.flow.wms.outbound-and-return.references.cap.wms.outbound@1",
+    "rel.flow.wms.outbound-and-return.references.ux.wms.wave-pick-review@1",
+    "rel.flow.wms.outbound-and-return.references.ux.wms.loading-handoff-desk@1",
+    "rel.flow.wms.outbound-and-return.references.check.wms.duplicate-handoff-and-return@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "整托拆零、自动化设备、监管品交接和跨法人货权需按部署核验。"
+  ],
+  "reviewTrigger": "来源、企业规则或系统职责范围变化时复核"
+}

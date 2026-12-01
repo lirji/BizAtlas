@@ -1,5 +1,5 @@
 {
-  "version": "seed-32",
+  "version": "seed-33",
   "classification": {
     "terminal": [
       "terminal.ops",
@@ -3038,10 +3038,12 @@
                 },
                 {
                   "level": "L2",
-                  "title": "异常巡检",
-                  "status": "PLANNED",
+                  "title": "异常巡检与回执排查",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-7f81037f31a4"
+                  "key": "planned-7f81037f31a4",
+                  "ref": "cap.admin.exception-inspection@1",
+                  "definition": "按超期、重复及争议筛选可追溯到来源单据的异步作业，按权限分派给责任岗。"
                 },
                 {
                   "key": "planned-8a78703f2f1c",
@@ -3266,7 +3268,10 @@
                 "fn.admin.retry-uncommitted-import-rows@1",
                 "ux.admin.import-recovery-desk@1",
                 "scn.admin.unconfirmed-queue-source@1",
-                "scn.admin.import-recovery-revision@1"
+                "scn.admin.import-recovery-revision@1",
+                "cap.admin.exception-inspection@1",
+                "scn.admin.exception-inspection@1",
+                "fn.admin.route-delayed-receipt@1"
               ]
             },
             {
@@ -6432,12 +6437,12 @@
     },
     "wms": {
       "title": "WMS 仓储管理",
-      "scope": "面向收货、质检和上架协作的实物仓。采购、仓内位置和可用量各自由授权的系统记录，具体质检与可售策略按企业确认。",
+      "scope": "企业仓储从预约到货、质检上架到订单分配、拣配、出库交运及逆向点收。分清仓内实物、库存台账和承运回执的权威归属。",
       "related": [
         "ecommerce",
         "erp"
       ],
-      "gap": "优先核对当前专题首批支持的业务范围。",
+      "gap": "入库与出库已具备限定场景设计。盘点差异、库内优化、自动化设备接入及监管品待建设。",
       "domains": {
         "domain.wms-inbound": {
           "title": "WMS 仓储管理",
@@ -6481,6 +6486,51 @@
               "status": "CANDIDATE",
               "ref": "cap.wms.receiving@1",
               "definition": "把到货、实收、质检、上架和库存回执按职责分开。"
+            }
+          ]
+        },
+        "domain.warehouse-outbound": {
+          "title": "WMS 仓储管理",
+          "definition": "面向多订单批量出库和分车交接的企业实物仓。仓库维护出库实物，承运方确认接货，运输与财务各自处理后续凭证。",
+          "level": "L0",
+          "status": "CATALOG",
+          "groups": [
+            {
+              "key": "wms.outbound",
+              "level": "L1",
+              "children": [
+                {
+                  "key": "wms.wave-allocation",
+                  "level": "L2",
+                  "children": [],
+                  "title": "波次分配与库位拣选",
+                  "status": "CANDIDATE",
+                  "ref": "cap.wms.wave-allocation@1",
+                  "definition": "按截单时间、温区、拣选区域及优先级组织波次，校验批次、实拣与欠量。"
+                },
+                {
+                  "key": "wms.dock-handoff",
+                  "level": "L2",
+                  "children": [],
+                  "title": "装车清点与承运交接",
+                  "status": "CANDIDATE",
+                  "ref": "cap.wms.dock-handoff@1",
+                  "definition": "按已复核箱或托盘清点实交，保存装车批及承运确认并发出可重试的回执。"
+                },
+                {
+                  "key": "wms.outbound-return-bin",
+                  "level": "L2",
+                  "children": [],
+                  "title": "出库退运实收与隔离",
+                  "status": "CANDIDATE",
+                  "ref": "cap.wms.outbound-return-bin@1",
+                  "definition": "按原出库和逆向授权单接收退回箱，复核实物、封签、质量和入库归属。"
+                }
+              ],
+              "title": "按需求行组织仓库出库",
+              "status": "CANDIDATE",
+              "ref": "cap.wms.outbound@1",
+              "definition": "以出库需求、库存分配、拣配、复核和实交构成仓内工作顺序，支持分批、缺货和退回。"
             }
           ]
         }
@@ -6535,6 +6585,56 @@
                 "库位放行后何时形成对销售可用量以库存策略确认。"
               ],
               "researchPack": "pkg.module.wms-inbound@1"
+            },
+            {
+              "key": "module.wms.outbound",
+              "title": "WMS 波次出库与装车交接",
+              "domain": "domain.warehouse-outbound",
+              "refs": [
+                "cap.wms.outbound@1",
+                "scn.wms.outbound@1",
+                "cap.wms.wave-allocation@1",
+                "scn.wms.wave-allocation@1",
+                "cap.wms.dock-handoff@1",
+                "scn.wms.dock-handoff@1",
+                "cap.wms.outbound-return-bin@1",
+                "scn.wms.outbound-return-bin@1",
+                "fn.wms.release-picking-wave@1",
+                "fn.wms.review-pick-and-pack@1",
+                "fn.wms.confirm-dock-handoff@1",
+                "fn.wms.inspect-return-at-dock@1",
+                "rule.wms.outbound-amount-bound@1",
+                "rule.wms.outbound-short-pick@1",
+                "model.wms.outbound-handoff@1",
+                "metric.wms.first-pass-pack-verification@1",
+                "check.wms.duplicate-handoff-and-return@1",
+                "case.wms.outbound-product-comparison@1",
+                "ux.wms.wave-pick-review@1",
+                "ux.wms.loading-handoff-desk@1",
+                "flow.wms.outbound-and-return@1"
+              ],
+              "definition": "面向多订单批量出库和分车交接的企业实物仓。仓库维护出库实物，承运方确认接货，运输与财务各自处理后续凭证。",
+              "objects": [
+                "出库需求行",
+                "库位批次",
+                "拣货任务",
+                "集货箱",
+                "装车清单",
+                "交接事件",
+                "逆向实收"
+              ],
+              "lifecycle": [
+                "分配库存",
+                "按波次拣货",
+                "复核集货",
+                "装车交接",
+                "发运回写",
+                "逆向点收"
+              ],
+              "gaps": [
+                "整托拆零、自动化设备、监管品交接和跨法人货权需按部署核验。"
+              ],
+              "researchPack": "pkg.module.wms-outbound@1"
             }
           ]
         }

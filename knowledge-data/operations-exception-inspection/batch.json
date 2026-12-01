@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-33",
+  "batchId": "batch.operations-exception-inspection",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "cap.admin.exception-inspection",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "异常巡检与回执排查",
+      "summary": "按超期、重复及争议筛选可追溯到来源单据的异步作业，按权限分派给责任岗。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.admin",
+        "terminal": "terminal.ops"
+      },
+      "scope": "在 B 端运营工作台识别晚到、重复、职责不明确的跨业务回执。业务状态回写仍由源系统负责。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "统一展示可重新查询、需业务补证和已经处理的状态。",
+        "boundary": "工作台能查询、分派和记录复核，实际装车或库存结果由 WMS 核对。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按超期、重复及争议筛选可追溯到来源单据的异步作业，按权限分派给责任岗。"
+        }
+      ]
+    },
+    {
+      "id": "scn.admin.exception-inspection",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "装车回执迟到进入运营巡检",
+      "summary": "保留承运回执未到和业务动作原号，由责任人查证。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.admin",
+        "terminal": "terminal.ops"
+      },
+      "scope": "在 B 端运营工作台识别晚到、重复、职责不明确的跨业务回执。业务状态回写仍由源系统负责。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "运营收到已装车但没有承运确认的告警。",
+        "path": "按组织、责任和期限筛选，定位原装车批，请仓库和承运对证，按同一业务键查原结果。",
+        "outcome": "查询证明单次接收后消除重复待办，现场证据不足时保持待查证。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "保留承运回执未到和业务动作原号，由责任人查证。"
+        }
+      ]
+    },
+    {
+      "id": "fn.admin.route-delayed-receipt",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "分派超期异步回执",
+      "summary": "按来源和责任队列定位，并记录查证决策。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.admin",
+        "terminal": "terminal.ops"
+      },
+      "scope": "在 B 端运营工作台识别晚到、重复、职责不明确的跨业务回执。业务状态回写仍由源系统负责。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "来源业务键、回执快照、截止时间、队列授权。",
+        "behavior": "对原始请求回查，超时列需补证的字段和责任岗，回执重放沿原编号。",
+        "outcome": "保留进度和确认依据，不重复操作原业务。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按来源和责任队列定位，并记录查证决策。"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.cap.admin.workbench.contains.cap.admin.exception-inspection",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.admin.workbench@1",
+      "target": "cap.admin.exception-inspection@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.admin.exception-inspection.has-scenario.scn.admin.exception-inspection",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.admin.exception-inspection@1",
+      "target": "scn.admin.exception-inspection@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.admin.exception-inspection.realized-by.fn.admin.route-delayed-receipt",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.admin.exception-inspection@1",
+      "target": "fn.admin.route-delayed-receipt@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.admin.exception-inspection.references.ux.wms.loading-handoff-desk",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.admin.exception-inspection@1",
+      "target": "ux.wms.loading-handoff-desk@1",
+      "reason": "使用实际出库交接原型验证从通用巡检回到来源。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    }
+  ]
+}
