@@ -1,0 +1,2033 @@
+{
+  "release": 55,
+  "taskCount": 30,
+  "reviewableInScope": 30,
+  "browserRead": 30,
+  "planning": 30,
+  "researchPacks": 30,
+  "mcp": 30,
+  "assistantShortWithCurrentProof": 30,
+  "storeConditionalMcp": true,
+  "workbench": [
+    {
+      "id": 122,
+      "module": "module.membership.onboarding",
+      "release": 53,
+      "ref": "scn.account.resend-and-order-resume@1"
+    },
+    {
+      "id": 123,
+      "module": "module.membership.onboarding",
+      "release": 53,
+      "ref": "check.account.resend-and-order-resume@1"
+    },
+    {
+      "id": 124,
+      "module": "module.ecommerce.store",
+      "release": 53,
+      "ref": "scn.shop.exit-open-orders@1"
+    },
+    {
+      "id": 125,
+      "module": "module.ecommerce.store",
+      "release": 53,
+      "ref": "check.shop.exit-open-orders@1"
+    },
+    {
+      "id": 126,
+      "module": "module.b-end.approval-routing",
+      "release": 53,
+      "ref": "flow.approval.withdrawal-and-correction@1"
+    },
+    {
+      "id": 127,
+      "module": "module.b-end.approval-routing",
+      "release": 53,
+      "ref": "check.approval.withdrawal-and-correction@1"
+    },
+    {
+      "id": 128,
+      "module": "module.open-platform.webhook",
+      "release": 53,
+      "ref": "rule.integration.revoked-replay@1"
+    },
+    {
+      "id": 129,
+      "module": "module.open-platform.webhook",
+      "release": 53,
+      "ref": "check.integration.revoked-replay@1"
+    },
+    {
+      "id": 130,
+      "module": "module.erp.inventory",
+      "release": 53,
+      "ref": "check.erp.count-movement-source@1"
+    },
+    {
+      "id": 131,
+      "module": "module.erp.inventory",
+      "release": 53,
+      "ref": "ux.erp.count-movement-source@1"
+    },
+    {
+      "id": 132,
+      "module": "module.community.moderation",
+      "release": 53,
+      "ref": "access.community.evidence-visibility@1"
+    },
+    {
+      "id": 133,
+      "module": "module.community.moderation",
+      "release": 53,
+      "ref": "check.community.evidence-visibility@1"
+    },
+    {
+      "id": 134,
+      "module": "module.marketing.new-users",
+      "release": 54,
+      "ref": "check.discovery.natural-business-questions@1"
+    },
+    {
+      "id": 135,
+      "module": "module.marketing.new-users",
+      "release": 54,
+      "ref": "tech.discovery.authorized-module-retrieval@1"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "BA01",
+      "conclusion": "REVIEWABLE_IN_SCOPE",
+      "modules": [
+        "membership.onboarding",
+        "membership.account"
+      ],
+      "evidence": {
+        "验证码,重试": [
+          "fn.account.resend-and-order-resume@1"
+        ],
+        "会话,撤销": [
+          "cap.account.session-control@1",
+          "fn.account.session-control.operate@1",
+          "rule.account.session-control.conditions@1",
+          "check.account.full-entry-acceptance@1",
+          "fn.account.verified-recovery.operate@1",
+          "rule.account.verified-recovery.conditions@1",
+          "scn.account.resend-and-order-resume@1",
+          "fn.account.resend-and-order-resume@1"
+        ],
+        "找回|恢复,本人": [
+          "ux.account.login-entry@1",
+          "access.account.secure-roles@1",
+          "ux.consumer.profile-service.overview@1",
+          "scn.account.change-email@1",
+          "ux.account.identity-detail@2",
+          "ux.account.security-and-devices@1",
+          "model.consumer.profile-service@1"
+        ]
+      },
+      "artifacts": [
+        "ACCESS_PATTERN",
+        "CAPABILITY",
+        "CASE",
+        "CHECK",
+        "DOMAIN_MODEL",
+        "FLOW",
+        "FUNCTION",
+        "MENU",
+        "METRIC",
+        "RULE",
+        "SCENARIO",
+        "UX_PATTERN"
+      ],
+      "browser": "fn.account.resend-and-order-resume@1",
+      "planning": [
+        "membership.onboarding",
+        "membership.account"
+      ],
+      "researchPacks": 2,
+      "assistant": [
+        "check.account.full-entry-acceptance@1"
+      ],
+      "mcp": true,
+      "remainingScope": {
+        "membership.onboarding": [
+          "第三方渠道资格、未成年人及信用或高风险行业的证明要求需按真实业务核验。",
+          "部分流程步骤的讲解依赖选集之外的知识。扩大授权选集后可下载相应讲解。"
+        ],
+        "membership.account": [
+          "真实恢复容量、通知到达、依法留存及销户期限需场景和制度确认。"
+        ]
+      }
+    },
+    {
+      "id": "BA02",
+      "conclusion": "REVIEWABLE_IN_SCOPE",
+      "modules": [
+        "marketing.coupon"
+      ],
+      "evidence": {
+        "预算,停发": [
+          "scn.coupon.stop-issuance@1",
+          "model.coupon.funding-receipt@1",
+          "check.coupon.stop-and-reconcile@1",
+          "ux.coupon.issuance-control@1"
+        ],
+        "核销,部分退款": [
+          "flow.coupon.lifecycle@1",
+          "fn.coupon.restore@1",
+          "scn.coupon.restore@1",
+          "cap.coupon.redemption-reversal@1",
+          "model.coupon.funding-receipt@1",
+          "check.coupon.stop-and-reconcile@1"
+        ],
+        "券,回补": [
+          "flow.coupon.lifecycle@1",
+          "scn.coupon.restore@1",
+          "ux.coupon.redemption-ledger@1",
+          "model.coupon.funding-receipt@1",
+          "ux.coupon.issuance-control@1",
+          "case.coupon.mall-scope-and-timeout@1"
+        ]
+      },
+      "artifacts": [
+        "CAPABILITY",
+        "CASE",
+        "CHECK",
+        "DOMAIN_MODEL",
+        "FLOW",
+        "FUNCTION",
+        "MENU",
+        "METRIC",
+        "RULE",
+        "SCENARIO",
+        "UX_PATTERN"
+      ],
+      "browser": "scn.coupon.stop-issuance@1",
+      "planning": [
+        "marketing.coupon"
+      ],
+      "researchPacks": 1,
+      "assistant": [
+        "check.coupon.stop-and-reconcile@1",
+        "flow.coupon.lifecycle@1",
+        "scn.coupon.restore@1"
+      ],
+      "mcp": true,
+      "remainingScope": {
+        "marketing.coupon": [
+          "渠道停发与部分退款有构拟走查；旧券兑现、合作渠道传播时限同各方核验",
+          "组合优惠的出资顺序、多币种和跨期财务分录按实际业务核验",
+          "短信授权与防滥用需要真实渠道联调",
+          "跨日多方分摊、退款账期、税额和直播店铺当前私有页面尚需真实业务凭证及授权。",
+          "范围含组合试算、直播投放、结账反馈与开源回补观察。跨期资金、已付款退款和国内平台真实交易效果仍待业务核验。"
+        ]
+      }
+    },
+    {
+      "id": "BA03",
+      "conclusion": "REVIEWABLE_IN_SCOPE",
+      "modules": [
+        "discovery.search-ops",
+        "discovery.synonyms"
+      ],
+      "evidence": {
+        "型号,同义词": [
+          "case.search.synonym-platform-semantics@1"
+        ],
+        "词表,回滚": [
+          "ux.search.query-diagnostics@1",
+          "flow.search.policy-release@1",
+          "ux.search.strategy-workbench@1"
+        ],
+        "索引,生效": [
+          "ux.search.query-diagnostics@1",
+          "fn.search.release-policy@1",
+          "flow.search.policy-release@1",
+          "ux.search.lexicon-release-receipts@1",
+          "fn.search.inspect-live-lexicon@1",
+          "rule.search.lexicon-live-gate@1",
+          "cap.search.synonym-effectiveness@1",
+          "scn.search.synonym-index-drift@1"
+        ]
+      },
+      "artifacts": [
+        "CAPABILITY",
+        "CASE",
+        "CHECK",
+        "DOMAIN_MODEL",
+        "FLOW",
+        "FUNCTION",
+        "MENU",
+        "METRIC",
+        "RULE",
+        "SCENARIO",
+        "UX_PATTERN"
+      ],
+      "browser": "case.search.synonym-platform-semantics@1",
+      "planning": [
+        "discovery.search-ops",
+        "discovery.synonyms"
+      ],
+      "researchPacks": 2,
+      "assistant": [
+        "flow.search.policy-release@1",
+        "ux.search.query-diagnostics@1",
+        "ux.search.strategy-workbench@1"
+      ],
+      "mcp": true,
+      "remainingScope": {
+        "discovery.search-ops": [
+          "行业词库和判定样本需要积累",
+          "灰度门槛、流量分组和索引传播时限需按部署环境核验",
+          "个性化和语义召回策略待深入",
+          "部分流程步骤的讲解依赖选集之外的知识。扩大授权选集后可下载相应讲解。"
+        ],
+        "discovery.synonyms": [
+          "真实行业词库样本、词源权利及上线时限待独立核验。"
+        ]
+      }
+    },
+    {
+      "id": "BA04",
+      "conclusion": "REVIEWABLE_IN_SCOPE",
+      "modules": [
+        "discovery.delivery",
+        "discovery.billing",
+        "discovery.budget-bid"
+      ],
+      "evidence": {
+        "共享预算,停投": [
+          "check.ads.two-region-delivery@1"
+        ],
+        "频控,排除": [
+          "case.ads.two-region-delivery.platform-practice@1",
+          "scn.ads.two-region-delivery.preflight@1",
+          "fn.ads.two-region-delivery.preflight@1",
+          "rule.ads.two-region-delivery.preflight@1",
+          "ux.ads.two-region-delivery.preflight@1",
+          "check.ads.two-region-delivery@1"
+        ],
+        "冲回,账期": [
+          "ux.ads.invoice-reconciliation.adjust@1",
+          "flow.ads.invoice-reconciliation@1",
+          "check.ads.invoice-reconciliation@1"
+        ]
+      },
+      "artifacts": [
+        "CAPABILITY",
+        "CASE",
+        "CHECK",
+        "DOMAIN_MODEL",
+        "FLOW",
+        "FUNCTION",
+        "MENU",
+        "METRIC",
+        "RULE",
+        "SCENARIO",
+        "UX_PATTERN"
+      ],
+      "browser": "check.ads.two-region-delivery@1",
+      "planning": [
+        "discovery.delivery",
+        "discovery.billing",
+        "discovery.budget-bid"
+      ],
+      "researchPacks": 3,
+      "assistant": [
+        "check.ads.invoice-reconciliation@1",
+        "flow.ads.invoice-reconciliation@1"
+      ],
+      "mcp": true,
+      "remainingScope": {
+        "discovery.delivery": [
+          "真实地区信号精度、人群同步窗口、不同活动的频控维度和停投延迟待授权验证。"
+        ],
+        "discovery.billing": [
+          "客户合同、本地开票与额外计费方式、账单出具日和退款到账规则待实单取证。"
+        ],
+        "discovery.budget-bid": [
+          "渠道超额容忍及日月时区需核验",
+          "部分流程步骤的讲解依赖选集之外的知识。扩大授权选集后可下载相应讲解。"
+        ]
+      }
+    },
+    {
+      "id": "BA05",
+      "conclusion": "REVIEWABLE_IN_SCOPE",
+      "modules": [
+        "c-end.profile"
+      ],
+      "evidence": {
+        "券,积分": [
+          "scn.consumer.profile-service.overview@1",
+          "fn.consumer.profile-service.overview@1",
+          "rule.consumer.profile-service.overview@1",
+          "ux.consumer.profile-service.overview@1",
+          "model.consumer.profile-service@1",
+          "check.consumer.profile-service@1"
+        ],
+        "账户,授权": [
+          "rule.consumer.profile-service.authorized-support@1",
+          "ux.consumer.profile-service.authorized-support@1",
+          "model.consumer.profile-service@1",
+          "check.consumer.profile-service@1",
+          "access.consumer.profile-order-grants@1",
+          "cap.consumer.order-grant-prompt@1"
+        ],
+        "退款,原单": [
+          "ux.consumer.order-parcel-service@1",
+          "scn.consumer.profile-service.overview@1",
+          "fn.consumer.profile-service.overview@1",
+          "rule.consumer.profile-service.overview@1",
+          "check.consumer.profile-service@1"
+        ]
+      },
+      "artifacts": [
+        "ACCESS_PATTERN",
+        "CAPABILITY",
+        "CASE",
+        "CHECK",
+        "DOMAIN_MODEL",
+        "FLOW",
+        "FUNCTION",
+        "MENU",
+        "METRIC",
+        "RULE",
+        "SCENARIO",
+        "UX_PATTERN"
+      ],
+      "browser": "scn.consumer.profile-service.overview@1",
+      "planning": [
+        "c-end.profile"
+      ],
+      "researchPacks": 1,
+      "assistant": [
+        "check.consumer.profile-service@1",
+        "model.consumer.profile-service@1",
+        "rule.consumer.profile-service.overview@1",
+        "scn.consumer.profile-service.overview@1"
+      ],
+      "mcp": true,
+      "remainingScope": {
+        "c-end.profile": [
+          "真实宿主 App 菜单、会员计划协议、家庭账户、身份合并及敏感数据保留政策待验证。"
+        ]
+      }
+    },
+    {
+      "id": "BA06",
+      "conclusion": "REVIEWABLE_IN_SCOPE",
+      "modules": [
+        "c-end.notifications",
+        "c-end.orders"
+      ],
+      "evidence": {
+        "撤回,邮件": [
+          "case.consumer.order-notice-recovery.platform-practice@1",
+          "rule.consumer.order-notice-recovery.inbox@1",
+          "model.consumer.order-notice-recovery@1",
+          "flow.consumer.order-notice-recovery@1",
+          "check.consumer.order-notice-recovery@1"
+        ],
+        "晚到,原单|原对象": [
+          "ux.consumer.order-notice-recovery.inbox@1",
+          "check.consumer.order-notice-recovery@1"
+        ],
+        "去重,退款": [
+          "check.consumer.order-notice-recovery@1"
+        ]
+      },
+      "artifacts": [
+        "CAPABILITY",
+        "CASE",
+        "CHECK",
+        "DOMAIN_MODEL",
+        "FLOW",
+        "FUNCTION",
+        "MENU",
+        "METRIC",
+        "RULE",
+        "SCENARIO",
+        "UX_PATTERN"
+      ],
+      "browser": "case.consumer.order-notice-recovery.platform-practice@1",
+      "planning": [
+        "c-end.notifications",
+        "c-end.orders"
+      ],
+      "researchPacks": 2,
+      "assistant": [
+        "check.consumer.order-notice-recovery@1",
+        "flow.consumer.order-notice-recovery@1",
+        "rule.consumer.order-notice-recovery.inbox@1"
+      ],
+      "mcp": true,
+      "remainingScope": {
+        "c-end.notifications": [
+          "真实通道送达和撤回、系统订阅设置、会员提醒义务和地区发送时限仍待核。",
+          "部分流程步骤的讲解依赖选集之外的知识。扩大授权选集后可下载相应讲解。"
+        ],
+        "c-end.orders": [
+          "合单、跨店权限和旧单留存政策待核验",
+          "部分流程步骤的讲解依赖选集之外的知识。扩大授权选集后可下载相应讲解。"
+        ]
+      }
+    },
+    {
+      "id": "BA07",
+      "conclusion": "REVIEWABLE_IN_SCOPE",
+      "modules": [
+        "marketing.new-users",
+        "marketing.coupon"
+      ],
+      "evidence": {
+        "同一,券": [
+          "cap.coupon.redemption-reversal@1",
+          "case.growth.first-order-entry.platform-practice@1",
+          "scn.growth.first-order-entry.claim@1",
+          "fn.growth.first-order-entry.claim@1",
+          "rule.growth.first-order-entry.claim@1",
+          "ux.growth.first-order-entry.claim@1",
+          "scn.growth.first-order-entry.configure@1",
+          "check.growth.first-order-entry@1"
+        ],
+        "部分退款,有效": [
+          "cap.coupon.redemption-reversal@1",
+          "check.growth.first-order-entry@1",
+          "flow.coupon.lifecycle@1",
+          "fn.coupon.restore@1",
+          "scn.coupon.restore@1",
+          "model.coupon.funding-receipt@1"
+        ],
+        "预算,核销": [
+          "model.growth.first-order-entry@1",
+          "flow.growth.first-order-entry@1",
+          "check.growth.first-order-entry@1",
+          "cap.coupon.lifecycle@1",
+          "flow.coupon.lifecycle@1",
+          "ux.coupon.redemption-ledger@1",
+          "cap.coupon.funding-halt@1",
+          "scn.coupon.stop-issuance@1"
+        ]
+      },
+      "artifacts": [
+        "CAPABILITY",
+        "CASE",
+        "CHECK",
+        "DOMAIN_MODEL",
+        "FLOW",
+        "FUNCTION",
+        "MENU",
+        "METRIC",
+        "RULE",
+        "SCENARIO",
+        "UX_PATTERN"
+      ],
+      "browser": "cap.coupon.redemption-reversal@1",
+      "planning": [
+        "marketing.new-users",
+        "marketing.coupon"
+      ],
+      "researchPacks": 2,
+      "assistant": [
+        "check.growth.first-order-entry@1",
+        "flow.growth.first-order-entry@1",
+        "scn.growth.first-order-entry.claim@1",
+        "ux.growth.first-order-entry.claim@1"
+      ],
+      "mcp": true,
+      "remainingScope": {
+        "marketing.new-users": [
+          "平台级和店铺级首单口径、身份合并权限、各渠道撤销及促销成本需实际商家核验。"
+        ],
+        "marketing.coupon": [
+          "渠道停发与部分退款有构拟走查；旧券兑现、合作渠道传播时限同各方核验",
+          "组合优惠的出资顺序、多币种和跨期财务分录按实际业务核验",
+          "短信授权与防滥用需要真实渠道联调",
+          "跨日多方分摊、退款账期、税额和直播店铺当前私有页面尚需真实业务凭证及授权。",
+          "范围含组合试算、直播投放、结账反馈与开源回补观察。跨期资金、已付款退款和国内平台真实交易效果仍待业务核验。"
+        ]
+      }
+    },
+    {
+      "id": "BA08",
+      "conclusion": "REVIEWABLE_IN_SCOPE",
+      "modules": [
+        "marketing.task"
+      ],
+      "evidence": {
+        "周期,迟到": [
+          "cap.marketing.checkin@1",
+          "case.growth.task-reward.platform-practice@1",
+          "rule.growth.task-reward.progress@1",
+          "model.growth.task-reward@1",
+          "check.growth.task-reward@1",
+          "metric.growth.task-reward@1"
+        ],
+        "贡献,撤销": [
+          "scn.growth.task-reward.operator@1",
+          "fn.growth.task-reward.operator@1",
+          "model.growth.task-reward@1",
+          "check.growth.task-reward@1",
+          "metric.growth.task-reward@1"
+        ],
+        "发放,意图": [
+          "cap.benefit.delivery-ledger@1",
+          "check.growth.task-reward@1"
+        ]
+      },
+      "artifacts": [
+        "CAPABILITY",
+        "CASE",
+        "CHECK",
+        "DOMAIN_MODEL",
+        "FLOW",
+        "FUNCTION",
+        "MENU",
+        "METRIC",
+        "RULE",
+        "SCENARIO",
+        "UX_PATTERN"
+      ],
+      "browser": "cap.marketing.checkin@1",
+      "planning": [
+        "marketing.task"
+      ],
+      "researchPacks": 1,
+      "assistant": [
+        "check.growth.task-reward@1",
+        "scn.growth.task-reward.operator@1"
+      ],
+      "mcp": true,
+      "remainingScope": {
+        "marketing.task": [
+          "真实渠道时间水位、周期时区、退款后已用奖励政策及会员权益合规边界待核。"
+        ]
+      }
+    },
+    {
+      "id": "BA09",
+      "conclusion": "REVIEWABLE_IN_SCOPE",
+      "modules": [
+        "marketing.invite",
+        "marketing.benefit-center"
+      ],
+      "evidence": {
+        "首次,绑定": [
+          "scn.growth.referral-reward.bind@1",
+          "fn.growth.referral-reward.bind@1",
+          "rule.growth.referral-reward.bind@1",
+          "check.growth.referral-reward@1"
+        ],
+        "冷却,退款": [
+          "scn.growth.referral-reward.settle@1",
+          "fn.growth.referral-reward.settle@1",
+          "check.growth.referral-reward@1",
+          "metric.growth.referral-reward@1"
+        ],
+        "双边|双方,回执|幂等": [
+          "ux.growth.referral-reward.bind@1",
+          "ux.growth.referral-reward.settle@1",
+          "model.growth.referral-reward@1"
+        ]
+      },
+      "artifacts": [
+        "CAPABILITY",
+        "CASE",
+        "CHECK",
+        "DOMAIN_MODEL",
+        "FLOW",
+        "FUNCTION",
+        "MENU",
+        "METRIC",
+        "RULE",
+        "SCENARIO",
+        "UX_PATTERN"
+      ],
+      "browser": "scn.growth.referral-reward.bind@1",
+      "planning": [
+        "marketing.invite",
+        "marketing.benefit-center"
+      ],
+      "researchPacks": 2,
+      "assistant": [
+        "check.growth.referral-reward@1",
+        "scn.growth.referral-reward.bind@1",
+        "scn.growth.referral-reward.settle@1"
+      ],
+      "mcp": true,
+      "remainingScope": {
+        "marketing.invite": [
+          "渠道归因隐私和反作弊阈值、企业开票及已用权益处理约定待域内核验。"
+        ],
+        "marketing.benefit-center": [
+          "正式凭证保留期限、特殊券回收和资金授权待领域核验。"
+        ]
+      }
+    },
+    {
+      "id": "BA10",
+      "conclusion": "REVIEWABLE_IN_SCOPE",
+      "modules": [
+        "membership.points"
+      ],
+      "evidence": {
+        "积分,批次": [
+          "fn.points.credit-from-order@1",
+          "scn.points.redeem-held-reward@1",
+          "fn.points.reserve-and-settle@1",
+          "rule.points.expiry-and-holds@1",
+          "model.points.account-ledger@1",
+          "check.points.expiry-refund-race@1",
+          "ux.points.account-console@1"
+        ],
+        "兑换,过期|到期": [
+          "cap.membership.points@1",
+          "rule.points.expiry-and-holds@1",
+          "flow.points.order-reward-reversal@1",
+          "check.points.expiry-refund-race@1",
+          "ux.points.consumer-wallet@1"
+        ],
+        "退款,流水": [
+          "cap.membership.points@1",
+          "scn.points.partial-refund-adjustment@1",
+          "fn.points.refund-reconciliation@1",
+          "model.points.account-ledger@1",
+          "flow.points.order-reward-reversal@1",
+          "check.points.expiry-refund-race@1",
+          "ux.points.account-console@1",
+          "ux.points.consumer-wallet@1"
+        ]
+      },
+      "artifacts": [
+        "ACCESS_PATTERN",
+        "CAPABILITY",
+        "CHECK",
+        "DOMAIN_MODEL",
+        "FLOW",
+        "FUNCTION",
+        "MENU",
+        "METRIC",
+        "RULE",
+        "SCENARIO",
+        "UX_PATTERN"
+      ],
+      "browser": "fn.points.credit-from-order@1",
+      "planning": [
+        "membership.points"
+      ],
+      "researchPacks": 1,
+      "assistant": [
+        "cap.membership.points@1",
+        "check.points.expiry-refund-race@1",
+        "flow.points.order-reward-reversal@1",
+        "scn.points.redeem-held-reward@1"
+      ],
+      "mcp": true,
+      "remainingScope": {
+        "membership.points": [
+          "积分与现金共付、跨主体清算及退出计划需核验",
+          "余额不足时的负数、追欠或损失处理按合同决定",
+          "需要验证门店离线渠道恢复及规则重算上限"
+        ]
+      }
+    },
+    {
+      "id": "BA11",
+      "conclusion": "REVIEWABLE_IN_SCOPE",
+      "modules": [
+        "membership.tier",
+        "membership.benefit"
+      ],
+      "evidence": {
+        "等级,退款|退货": [
+          "cap.operation.tier@1",
+          "scn.operation.tier@1",
+          "fn.operation.tier.operate@1",
+          "rule.operation.tier.conditions@1",
+          "case.operation.tier.case@1",
+          "check.operation.tier.acceptance@1",
+          "case.operation.benefit.case@1"
+        ],
+        "等级,资格": [
+          "cap.membership.tier@1",
+          "cap.operation.tier@1",
+          "scn.operation.tier@1",
+          "fn.operation.tier.operate@1",
+          "rule.operation.tier.conditions@1",
+          "ux.operation.tier.workspace@1",
+          "flow.operation.tier.lifecycle@1",
+          "case.operation.tier.case@1"
+        ],
+        "权益,续发|失效|去重发放": [
+          "flow.membership.tier-recalculation@1"
+        ]
+      },
+      "artifacts": [
+        "CAPABILITY",
+        "CASE",
+        "CHECK",
+        "DOMAIN_MODEL",
+        "FLOW",
+        "FUNCTION",
+        "MENU",
+        "RULE",
+        "SCENARIO",
+        "UX_PATTERN"
+      ],
+      "browser": "cap.operation.tier@1",
+      "planning": [
+        "membership.tier",
+        "membership.benefit"
+      ],
+      "researchPacks": 2,
+      "assistant": [
+        "cap.operation.tier@1",
+        "check.operation.tier.acceptance@1",
+        "flow.membership.tier-recalculation@1"
+      ],
+      "mcp": true,
+      "remainingScope": {
+        "membership.tier": [
+          "组织实际配置、可接入渠道及处理责任需以企业权限、协议和业务记录核验。"
+        ],
+        "membership.benefit": [
+          "行业权益、责任、退款规则及成本核算需要实际协议和样本。"
+        ]
+      }
+    },
+    {
+      "id": "BA12",
+      "conclusion": "REVIEWABLE_IN_SCOPE",
+      "modules": [
+        "ecommerce.store",
+        "ecommerce.merchant"
+      ],
+      "evidence": {
+        "资质,审核": [
+          "cap.shop.intake@2",
+          "cap.shop.qualification@2",
+          "ux.shop.list@2",
+          "ux.shop.review@2"
+        ],
+        "停业|冻结,订单": [
+          "scn.shop.exit-open-orders@1",
+          "rule.shop.exit-open-orders@1",
+          "ux.shop.exit-open-orders@1",
+          "check.shop.exit-open-orders@1"
+        ],
+        "保证金,退回|结算": [
+          "scn.shop.exit-open-orders@1",
+          "fn.shop.exit-open-orders@1",
+          "rule.shop.exit-open-orders@1",
+          "ux.shop.exit-open-orders@1",
+          "flow.shop.exit-open-orders@1",
+          "check.shop.exit-open-orders@1"
+        ]
+      },
+      "artifacts": [
+        "CAPABILITY",
+        "CASE",
+        "CHECK",
+        "FLOW",
+        "FUNCTION",
+        "MENU",
+        "METRIC",
+        "RULE",
+        "SCENARIO",
+        "UX_PATTERN"
+      ],
+      "browser": "cap.shop.intake@2",
+      "planning": [
+        "ecommerce.store",
+        "ecommerce.merchant"
+      ],
+      "researchPacks": 2,
+      "assistant": [
+        "check.shop.exit-open-orders@1",
+        "flow.shop.exit-open-orders@1",
+        "scn.shop.exit-open-orders@1"
+      ],
+      "mcp": true,
+      "remainingScope": {
+        "ecommerce.store": [
+          "门店迁移和品牌授权续期缺独立状态与验收用例",
+          "台账结算、门店经营统计颗粒度需按模式核验",
+          "本次研究场景审核授予经营资格"
+        ],
+        "ecommerce.merchant": [
+          "本次研究场景审核授予经营资格"
+        ]
+      }
+    },
+    {
+      "id": "BA13",
+      "conclusion": "REVIEWABLE_IN_SCOPE",
+      "modules": [
+        "ecommerce.cart",
+        "c-end.checkout"
+      ],
+      "evidence": {
+        "失效,恢复": [
+          "cap.ecommerce.cart@1",
+          "scn.consumer.requote@2",
+          "cap.completeness.cart-recovery@1",
+          "ux.completeness.cart-recovery.workspace@1",
+          "flow.completeness.cart-recovery.handoff@1",
+          "flow.consumer.storefront-to-service@1"
+        ],
+        "商品,重新选择|可售|替代": [
+          "cap.ecommerce.cart@1",
+          "fn.consumer.preview-requote@2",
+          "scn.consumer.requote@2",
+          "ux.completeness.cart-recovery.workspace@1"
+        ],
+        "结算,确认": [
+          "fn.consumer.preview-requote@2",
+          "scn.consumer.requote@2",
+          "cap.completeness.cart-recovery@1",
+          "scn.completeness.cart-recovery@1",
+          "fn.completeness.cart-recovery.review@1",
+          "rule.completeness.cart-recovery.control@1",
+          "ux.completeness.cart-recovery.workspace@1",
+          "check.completeness.cart-recovery.acceptance@1"
+        ]
+      },
+      "artifacts": [
+        "CAPABILITY",
+        "CASE",
+        "CHECK",
+        "FLOW",
+        "FUNCTION",
+        "MENU",
+        "METRIC",
+        "RULE",
+        "SCENARIO",
+        "UX_PATTERN"
+      ],
+      "browser": "cap.ecommerce.cart@1",
+      "planning": [
+        "ecommerce.cart",
+        "c-end.checkout"
+      ],
+      "researchPacks": 2,
+      "assistant": [
+        "cap.completeness.cart-recovery@1",
+        "check.completeness.cart-recovery.acceptance@1",
+        "flow.completeness.cart-recovery.handoff@1",
+        "rule.completeness.cart-recovery.control@1",
+        "scn.completeness.cart-recovery@1",
+        "ux.completeness.cart-recovery.workspace@1"
+      ],
+      "mcp": true,
+      "remainingScope": {
+        "ecommerce.cart": [
+          "主流 App 登录内购物车及合并购买逻辑暂缺授权样本。京东网页帮助仅核对缺货问答，不沿用页面中的历史付款时限。",
+          "赠品是否自动补发、企业账号购物车、跨设备合并及预售须独立验收。"
+        ],
+        "c-end.checkout": [
+          "渠道税费与限售例外需要实单核验。",
+          "部分流程步骤的讲解依赖选集之外的知识。扩大授权选集后可下载相应讲解。"
+        ]
+      }
+    },
+    {
+      "id": "BA14",
+      "conclusion": "REVIEWABLE_IN_SCOPE",
+      "modules": [
+        "ecommerce.after-sale",
+        "ecommerce.payment"
+      ],
+      "evidence": {
+        "分渠道|两路,退款": [
+          "ux.aftersale.split-refund-desk@1",
+          "case.aftersale.credit-card-wallet-refund@1"
+        ],
+        "原,回执": [
+          "scn.payment.partial-refund@1",
+          "flow.commerce.digital-rights-reconciliation@1",
+          "scn.aftersale.refund-linkage@1",
+          "scn.aftersale.escalation@1",
+          "rule.payment.refundable@1",
+          "ux.aftersale.split-refund-desk@1",
+          "case.aftersale.credit-card-wallet-refund@1",
+          "cap.payment.refund-reconcile@1"
+        ],
+        "重试,退款": [
+          "cap.aftersale.refund-linkage@1",
+          "scn.aftersale.refund-linkage@1",
+          "fn.aftersale.backcheck-original-refund@1"
+        ]
+      },
+      "artifacts": [
+        "CAPABILITY",
+        "CASE",
+        "CHECK",
+        "FLOW",
+        "FUNCTION",
+        "MENU",
+        "RULE",
+        "SCENARIO",
+        "UX_PATTERN"
+      ],
+      "browser": "ux.aftersale.split-refund-desk@1",
+      "planning": [
+        "ecommerce.after-sale",
+        "ecommerce.payment"
+      ],
+      "researchPacks": 2,
+      "assistant": [
+        "flow.commerce.digital-rights-reconciliation@1",
+        "scn.aftersale.escalation@1",
+        "scn.aftersale.refund-linkage@1"
+      ],
+      "mcp": true,
+      "remainingScope": {
+        "ecommerce.after-sale": [
+          "部分退款、不可逆虚拟权益和跨商家争议需独立政策与复核页面",
+          "部分流程步骤的讲解依赖选集之外的知识。扩大授权选集后可下载相应讲解。"
+        ],
+        "ecommerce.payment": [
+          "预授权扣款、组合支付、分账与资金冲正按渠道场景补齐",
+          "支付对账跨帐时区和财务凭证需真实案例复核"
+        ]
+      }
+    },
+    {
+      "id": "BA15",
+      "conclusion": "REVIEWABLE_IN_SCOPE",
+      "modules": [
+        "b-end.approval-routing"
+      ],
+      "evidence": {
+        "转派,撤回": [
+          "scn.approval.routing@1",
+          "rule.approval.version-and-owner@1",
+          "ux.approval.routing-and-conflict-desk@1",
+          "fn.approval.withdrawal-and-correction@1",
+          "rule.approval.withdrawal-and-correction@1",
+          "flow.approval.withdrawal-and-correction@1",
+          "check.approval.withdrawal-and-correction@1"
+        ],
+        "并发,版本": [
+          "check.approval.concurrent-decision-and-overdue@1",
+          "rule.approval.withdrawal-and-correction@1"
+        ],
+        "超期,回执|处理": [
+          "rule.approval.version-and-owner@1",
+          "check.approval.concurrent-decision-and-overdue@1",
+          "rule.approval.withdrawal-and-correction@1",
+          "flow.approval.withdrawal-and-correction@1",
+          "check.approval.withdrawal-and-correction@1"
+        ]
+      },
+      "artifacts": [
+        "CAPABILITY",
+        "CASE",
+        "CHECK",
+        "FLOW",
+        "FUNCTION",
+        "MENU",
+        "RULE",
+        "SCENARIO",
+        "UX_PATTERN"
+      ],
+      "browser": "scn.approval.routing@1",
+      "planning": [
+        "b-end.approval-routing"
+      ],
+      "researchPacks": 1,
+      "assistant": [
+        "check.approval.concurrent-decision-and-overdue@1",
+        "check.approval.withdrawal-and-correction@1",
+        "flow.approval.withdrawal-and-correction@1",
+        "ux.approval.routing-and-conflict-desk@1"
+      ],
+      "mcp": true,
+      "remainingScope": {
+        "b-end.approval-routing": [
+          "跨组织会签、复杂加签、供应商/离职代理权限及合规证据继续补样本。"
+        ]
+      }
+    },
+    {
+      "id": "BA16",
+      "conclusion": "REVIEWABLE_IN_SCOPE",
+      "modules": [
+        "b-end.exchange"
+      ],
+      "evidence": {
+        "预览,失败": [
+          "ux.generic.import-review@1",
+          "cap.admin.partial-import-recovery@1",
+          "ux.admin.import-recovery-desk@1",
+          "scn.admin.import-recovery-revision@1",
+          "ux.operation.exchange.workspace@1"
+        ],
+        "行,重试": [
+          "cap.admin.partial-import-recovery@1",
+          "fn.admin.retry-uncommitted-import-rows@1",
+          "ux.admin.import-recovery-desk@1",
+          "scn.admin.import-recovery-revision@1",
+          "scn.operation.exchange@1",
+          "fn.operation.exchange.operate@1",
+          "rule.operation.exchange.conditions@1",
+          "ux.operation.exchange.workspace@1"
+        ],
+        "导出,权限|撤权": [
+          "ux.operation.exchange.workspace@1"
+        ]
+      },
+      "artifacts": [
+        "CAPABILITY",
+        "CASE",
+        "CHECK",
+        "FLOW",
+        "FUNCTION",
+        "MENU",
+        "RULE",
+        "SCENARIO",
+        "UX_PATTERN"
+      ],
+      "browser": "ux.generic.import-review@1",
+      "planning": [
+        "b-end.exchange"
+      ],
+      "researchPacks": 1,
+      "assistant": [
+        "cap.admin.partial-import-recovery@1",
+        "scn.admin.import-recovery-revision@1",
+        "scn.operation.exchange@1",
+        "ux.generic.import-review@1"
+      ],
+      "mcp": true,
+      "remainingScope": {
+        "b-end.exchange": [
+          "组织实际配置、可接入渠道及处理责任需以企业权限、协议和业务记录核验。"
+        ]
+      }
+    },
+    {
+      "id": "BA17",
+      "conclusion": "REVIEWABLE_IN_SCOPE",
+      "modules": [
+        "commercialization.cps",
+        "commercialization.commission",
+        "commercialization.statement"
+      ],
+      "evidence": {
+        "退款,冲减|冲回": [
+          "cap.commercialization.cps@1",
+          "cap.commercialization.commission@1",
+          "fn.commercial.approve-credit-adjustment@1",
+          "check.commercial.late-refund@1",
+          "scn.completeness.commission-reconciliation@1",
+          "ux.completeness.commission-reconciliation.workspace@1",
+          "rule.completeness.commission-reconciliation.control@1",
+          "check.completeness.commission-reconciliation.acceptance@1"
+        ],
+        "佣金,归属": [
+          "fn.commercial.approve-credit-adjustment@1",
+          "check.commercial.late-refund@1",
+          "scn.completeness.commission-reconciliation@1",
+          "ux.completeness.commission-reconciliation.workspace@1",
+          "check.completeness.commission-reconciliation.acceptance@1",
+          "rule.commercial.cps-ops@1",
+          "ux.commercial.cps-ops@1",
+          "cap.completeness.commission-reconciliation@1"
+        ],
+        "跨期,账单": [
+          "model.commercial.usage-settlement@1",
+          "case.completeness.commission-reconciliation.comparison@1"
+        ]
+      },
+      "artifacts": [
+        "CAPABILITY",
+        "CASE",
+        "CHECK",
+        "DOMAIN_MODEL",
+        "FLOW",
+        "FUNCTION",
+        "MENU",
+        "METRIC",
+        "RULE",
+        "SCENARIO",
+        "UX_PATTERN"
+      ],
+      "browser": "cap.commercialization.cps@1",
+      "planning": [
+        "commercialization.cps",
+        "commercialization.commission",
+        "commercialization.statement"
+      ],
+      "researchPacks": 3,
+      "assistant": [
+        "cap.completeness.commission-reconciliation@1",
+        "check.commercial.late-refund@1",
+        "check.completeness.commission-reconciliation.acceptance@1",
+        "scn.completeness.commission-reconciliation@1"
+      ],
+      "mcp": true,
+      "remainingScope": {
+        "commercialization.cps": [
+          "重复归因、未收款赊销和税费分摊需合同核验",
+          "部分流程步骤的讲解依赖选集之外的知识。扩大授权选集后可下载相应讲解。"
+        ],
+        "commercialization.commission": [
+          "精选联盟新旧规则的售后期条文和推广方式费率优先级需实际公示正文与账户账单核对。",
+          "税费、跨币种、已过售后期和跨期追回应由财务与渠道合约复核。"
+        ],
+        "commercialization.statement": [
+          "部分流程步骤的讲解依赖选集之外的知识。扩大授权选集后可下载相应讲解。"
+        ]
+      }
+    },
+    {
+      "id": "BA18",
+      "conclusion": "REVIEWABLE_IN_SCOPE",
+      "modules": [
+        "open-platform.developer",
+        "open-platform.app",
+        "open-platform.authorization"
+      ],
+      "evidence": {
+        "授权,撤回|撤销": [
+          "cap.integration.developer@1",
+          "flow.integration.partner-journey@1",
+          "ux.integration.access-requests@1",
+          "check.integration.install-revocation@1",
+          "access.integration.installation-boundaries@1",
+          "case.integration.app-transition.platform-practice@1",
+          "rule.integration.app-transition.migration@1",
+          "cap.integration.provider@1"
+        ],
+        "迁移,版本": [
+          "ux.integration.app-transition.intake@1",
+          "scn.integration.app-transition.migration@1",
+          "fn.integration.app-transition.migration@1",
+          "ux.integration.app-transition.migration@1",
+          "model.integration.app-transition@1",
+          "check.integration.app-transition@1",
+          "metric.integration.app-transition@1",
+          "cap.integration.version@1"
+        ],
+        "下架,申诉": [
+          "check.integration.app-transition@1"
+        ]
+      },
+      "artifacts": [
+        "ACCESS_PATTERN",
+        "CAPABILITY",
+        "CASE",
+        "CHECK",
+        "DOMAIN_MODEL",
+        "FLOW",
+        "FUNCTION",
+        "MENU",
+        "METRIC",
+        "RULE",
+        "SCENARIO",
+        "UX_PATTERN"
+      ],
+      "browser": "cap.integration.developer@1",
+      "planning": [
+        "open-platform.developer",
+        "open-platform.app",
+        "open-platform.authorization"
+      ],
+      "researchPacks": 3,
+      "assistant": [
+        "cap.integration.developer@1",
+        "check.integration.app-transition@1",
+        "check.integration.install-revocation@1",
+        "flow.integration.partner-journey@1"
+      ],
+      "mcp": true,
+      "remainingScope": {
+        "open-platform.developer": [
+          "旧版本合同、平台适用通知期限、财政订单和消息保存义务须商户领域核实。真实第三方入驻和升级未试点。"
+        ],
+        "open-platform.app": [
+          "生产凭据轮换窗口、地区审批资料和平台套餐需要实际样本。",
+          "生产授权边界与回收传播时效需实际联调"
+        ],
+        "open-platform.authorization": [
+          "旧数据保留、撤回生效时限及跨组织代理授权需核验。",
+          "生产授权边界与回收传播时效需实际联调"
+        ]
+      }
+    },
+    {
+      "id": "BA19",
+      "conclusion": "REVIEWABLE_IN_SCOPE",
+      "modules": [
+        "open-platform.webhook"
+      ],
+      "evidence": {
+        "重投|重放,乱序": [
+          "scn.integration.duplicate-delivery@1",
+          "fn.integration.revoked-replay@1"
+        ],
+        "订阅,权限|授权": [
+          "cap.integration.delivery@1",
+          "fn.integration.reconcile-event@1",
+          "ux.integration.event-log@1",
+          "flow.integration.partner-journey@1",
+          "scn.integration.revoked-replay@1",
+          "fn.integration.revoked-replay@1",
+          "rule.integration.revoked-replay@1",
+          "ux.integration.access-requests@1"
+        ],
+        "事件,回执": [
+          "ux.integration.event-log@1",
+          "check.integration.webhook-replay@1",
+          "flow.integration.partner-journey@1",
+          "access.integration.installation-boundaries@1",
+          "fn.integration.revoked-replay@1",
+          "check.integration.install-revocation@1",
+          "cap.integration.signature@1",
+          "cap.integration.version@1"
+        ]
+      },
+      "artifacts": [
+        "ACCESS_PATTERN",
+        "CAPABILITY",
+        "CASE",
+        "CHECK",
+        "FLOW",
+        "FUNCTION",
+        "MENU",
+        "RULE",
+        "SCENARIO",
+        "UX_PATTERN"
+      ],
+      "browser": "scn.integration.duplicate-delivery@1",
+      "planning": [
+        "open-platform.webhook"
+      ],
+      "researchPacks": 1,
+      "assistant": [
+        "access.integration.installation-boundaries@1",
+        "check.integration.webhook-replay@1",
+        "rule.integration.revoked-replay@1",
+        "scn.integration.revoked-replay@1",
+        "ux.integration.event-log@1"
+      ],
+      "mcp": true,
+      "remainingScope": {
+        "open-platform.webhook": [
+          "对接方事件身份、顺序与重投窗口待核验",
+          "实际权限传播时限和延迟指标待联调",
+          "生产授权边界与回收传播时效需实际联调"
+        ]
+      }
+    },
+    {
+      "id": "BA20",
+      "conclusion": "REVIEWABLE_IN_SCOPE",
+      "modules": [
+        "crm.leads",
+        "crm.customers",
+        "crm.pipeline"
+      ],
+      "evidence": {
+        "线索,重复": [
+          "rule.crm.lead-recycle@1",
+          "access.crm.sales-data-boundary@1",
+          "check.crm.lead-handoff-once@1",
+          "metric.crm.qualification-cohort@1",
+          "fn.crm.review-identity-match@1",
+          "ux.crm.identity-review@1",
+          "cap.commercialization.lead@1"
+        ],
+        "并发,领取": [
+          "check.crm.lead-handoff-once@1"
+        ],
+        "商机,交接": [
+          "cap.crm.lead-management@1",
+          "ux.crm.lead-desk@1",
+          "flow.crm.inquiry-to-deal@1",
+          "check.crm.lead-handoff-once@1",
+          "model.crm.customer-lead-deal@1",
+          "metric.crm.qualification-cohort@1",
+          "fn.crm.accept-opportunity@1",
+          "scn.crm.qualify-or-nurture@1"
+        ]
+      },
+      "artifacts": [
+        "ACCESS_PATTERN",
+        "CAPABILITY",
+        "CASE",
+        "CHECK",
+        "DOMAIN_MODEL",
+        "FLOW",
+        "FUNCTION",
+        "MENU",
+        "METRIC",
+        "RULE",
+        "SCENARIO",
+        "UX_PATTERN"
+      ],
+      "browser": "rule.crm.lead-recycle@1",
+      "planning": [
+        "crm.leads",
+        "crm.customers",
+        "crm.pipeline"
+      ],
+      "researchPacks": 3,
+      "assistant": [
+        "check.crm.lead-handoff-once@1",
+        "flow.crm.inquiry-to-deal@1",
+        "model.crm.customer-lead-deal@1"
+      ],
+      "mcp": true,
+      "remainingScope": {
+        "crm.leads": [
+          "经纪人渠道的撞单判定、离岗继任和触达许可需真实组织核验"
+        ],
+        "crm.customers": [
+          "集团多法人及代理商映射、档案拆分后的引用修复、数据保存周期待真实团队核验"
+        ],
+        "crm.pipeline": [
+          "报价、订单、合同、续约不在本批；实际阶段赢单率和业务金额口径待取样",
+          "部分流程步骤的讲解依赖选集之外的知识。扩大授权选集后可下载相应讲解。"
+        ]
+      }
+    },
+    {
+      "id": "BA21",
+      "conclusion": "REVIEWABLE_IN_SCOPE",
+      "modules": [
+        "crm.quotation-contract",
+        "erp.sales"
+      ],
+      "evidence": {
+        "报价,版本": [
+          "scn.crm.quote-contract-handoff@1",
+          "fn.crm.confirm-quote-contract-version@1",
+          "rule.crm.accept-live-quote@1",
+          "ux.crm.enterprise-quote-contract@1",
+          "case.erp.sales-o2c-product-comparison@1",
+          "model.erp.order-to-delivery-commitment@1"
+        ],
+        "合同,签约|确认": [
+          "cap.crm.quote-contract-handoff@1",
+          "rule.crm.accept-live-quote@1",
+          "ux.crm.enterprise-quote-contract@1",
+          "cap.erp.sales@1",
+          "scn.erp.sales@1",
+          "cap.erp.customer-credit-release@1",
+          "rule.erp.credit-hold-revalidation@1",
+          "case.erp.sales-o2c-product-comparison@1"
+        ],
+        "分批,签收|交付": [
+          "case.erp.sales-o2c-product-comparison@1",
+          "ux.erp.sales-credit-and-delivery@1",
+          "cap.wms.outbound@1",
+          "cap.tms.shipment-freight@1",
+          "case.tms.transport-product-evidence@1",
+          "case.tms.lesaffre-handoffs@1",
+          "flow.tms.warehouse-to-freight@1"
+        ]
+      },
+      "artifacts": [
+        "CAPABILITY",
+        "CASE",
+        "CHECK",
+        "DOMAIN_MODEL",
+        "FLOW",
+        "FUNCTION",
+        "MENU",
+        "METRIC",
+        "RULE",
+        "SCENARIO",
+        "UX_PATTERN"
+      ],
+      "browser": "scn.crm.quote-contract-handoff@1",
+      "planning": [
+        "crm.quotation-contract",
+        "erp.sales"
+      ],
+      "researchPacks": 2,
+      "assistant": [
+        "cap.crm.quote-contract-handoff@1",
+        "fn.crm.confirm-quote-contract-version@1",
+        "rule.crm.accept-live-quote@1",
+        "scn.crm.quote-contract-handoff@1",
+        "ux.crm.enterprise-quote-contract@1"
+      ],
+      "mcp": true,
+      "remainingScope": {
+        "crm.quotation-contract": [
+          "电子签名、合同法律适用及企业模板需专人核验。"
+        ],
+        "erp.sales": [
+          "集团共用额度、跨币种与特殊价税协议待核。收款和折让归企业应收链路。",
+          "电子签名、合同法律适用及企业模板需专人核验。",
+          "整托拆零、自动化设备、监管品交接和跨法人货权需按部署核验。",
+          "限定国内公路同币种且保留逐行签收。多式联运、温控、真实承运接口SLA、赔付与税务各自补证。",
+          "本期为单公司、本币、普通供应商付款。预付款、跨境、银企直联验签、实付退汇会计政策、跨组织结算与月末关账待单独核验。",
+          "税、公司容差、预付及更多业务变体须按实施证据核对。企业付款与银行对账单独维护。",
+          "多法人共用供应商、合同签章、可持续性审查和跨国税务要求按实际采购制度补充。",
+          "仓、货主、上架可售策略和质量判定待实际业务核验。",
+          "跨法人调拨、所有权转移、在途损失计价与第三方物流赔付需按合同另做方案。"
+        ]
+      }
+    },
+    {
+      "id": "BA22",
+      "conclusion": "REVIEWABLE_IN_SCOPE",
+      "modules": [
+        "erp.procure-pay"
+      ],
+      "evidence": {
+        "并发|并行,匹配": [
+          "check.erp.receipt-hold-release-on-revision@1"
+        ],
+        "收货,冲回": [
+          "cap.erp.accept-posted-receipt@1",
+          "scn.erp.accept-posted-receipt@1",
+          "cap.erp.invoice-discrepancy-resolution@1",
+          "check.erp.concurrent-matching-limit@1",
+          "case.erp.erpnext-previous-document-checks@1"
+        ],
+        "应付,冻结|暂挂|待复核": [
+          "case.erp.cross-product-invoice-controls@1",
+          "rule.erp.prepayment-and-receipt-branch@1"
+        ]
+      },
+      "artifacts": [
+        "CAPABILITY",
+        "CASE",
+        "CHECK",
+        "DOMAIN_MODEL",
+        "FLOW",
+        "FUNCTION",
+        "MENU",
+        "METRIC",
+        "RULE",
+        "SCENARIO",
+        "UX_PATTERN"
+      ],
+      "browser": "check.erp.receipt-hold-release-on-revision@1",
+      "planning": [
+        "erp.procure-pay"
+      ],
+      "researchPacks": 1,
+      "assistant": [
+        "case.erp.cross-product-invoice-controls@1",
+        "check.erp.concurrent-matching-limit@1",
+        "check.erp.receipt-hold-release-on-revision@1",
+        "rule.erp.prepayment-and-receipt-branch@1"
+      ],
+      "mcp": true,
+      "remainingScope": {
+        "erp.procure-pay": [
+          "付款执行、预付款、寄售及成本归集需要分别定义。",
+          "匹配容差、换算精度、汇率与税口径以财务政策确认。",
+          "税、公司容差、预付及更多业务变体须按实施证据核对。企业付款与银行对账单独维护。",
+          "多法人共用供应商、合同签章、可持续性审查和跨国税务要求按实际采购制度补充。",
+          "仓、货主、上架可售策略和质量判定待实际业务核验。"
+        ]
+      }
+    },
+    {
+      "id": "BA23",
+      "conclusion": "REVIEWABLE_IN_SCOPE",
+      "modules": [
+        "erp.inventory",
+        "wms.receiving"
+      ],
+      "evidence": {
+        "盘点,差异": [
+          "scn.erp.inventory@1",
+          "cap.completeness.erp-inventory-ledger@1",
+          "fn.completeness.erp-inventory-ledger.review@1",
+          "ux.completeness.erp-inventory-ledger.workspace@1",
+          "flow.completeness.erp-inventory-ledger.handoff@1",
+          "metric.completeness.erp-inventory-ledger.measure@1",
+          "check.completeness.erp-inventory-ledger.acceptance@1",
+          "rule.erp.count-movement-source@1"
+        ],
+        "冻结|在途,原单": [
+          "scn.erp.count-movement-source@1",
+          "fn.erp.count-movement-source@1",
+          "rule.erp.count-movement-source@1",
+          "ux.erp.count-movement-source@1",
+          "check.erp.count-movement-source@1"
+        ],
+        "库存,回执": [
+          "flow.wms.inbound-handoffs@1",
+          "rule.wms.receipt-vs-available@1",
+          "cap.completeness.erp-inventory-ledger@1",
+          "scn.completeness.erp-inventory-ledger@1",
+          "fn.completeness.erp-inventory-ledger.review@1",
+          "ux.completeness.erp-inventory-ledger.workspace@1",
+          "check.completeness.erp-inventory-ledger.acceptance@1",
+          "case.completeness.erp-inventory-ledger.comparison@1"
+        ]
+      },
+      "artifacts": [
+        "CAPABILITY",
+        "CASE",
+        "CHECK",
+        "DOMAIN_MODEL",
+        "FLOW",
+        "FUNCTION",
+        "MENU",
+        "METRIC",
+        "RULE",
+        "SCENARIO",
+        "UX_PATTERN"
+      ],
+      "browser": "scn.erp.inventory@1",
+      "planning": [
+        "erp.inventory",
+        "wms.receiving"
+      ],
+      "researchPacks": 2,
+      "assistant": [
+        "cap.completeness.erp-inventory-ledger@1",
+        "case.completeness.erp-inventory-ledger.comparison@1",
+        "check.completeness.erp-inventory-ledger.acceptance@1",
+        "flow.completeness.erp-inventory-ledger.handoff@1",
+        "scn.completeness.erp-inventory-ledger@1"
+      ],
+      "mcp": true,
+      "remainingScope": {
+        "erp.inventory": [
+          "实际委外、滚动盘点、多计量单位及跨组织转移需查获授权样本。成本策略及会计分录属领域核验。",
+          "部分流程步骤的讲解依赖选集之外的知识。扩大授权选集后可下载相应讲解。"
+        ],
+        "wms.receiving": [
+          "承运交接及采购退回依协议复核。",
+          "库位放行后何时形成对销售可用量以库存策略确认。",
+          "仓、货主、上架可售策略和质量判定待实际业务核验。"
+        ]
+      }
+    },
+    {
+      "id": "BA24",
+      "conclusion": "REVIEWABLE_IN_SCOPE",
+      "modules": [
+        "scm.transfer"
+      ],
+      "evidence": {
+        "分批|尾量,实收": [
+          "check.scm.partial-receipt-race@1",
+          "ux.scm.transfer-desk@1",
+          "flow.scm.transfer-handoffs@1"
+        ],
+        "短少,在途": [
+          "scn.scm.transfer-exception@1",
+          "ux.scm.transfer-desk@1"
+        ],
+        "重复|重发,扫描|收货": [
+          "check.scm.partial-receipt-race@1"
+        ]
+      },
+      "artifacts": [
+        "CAPABILITY",
+        "CASE",
+        "CHECK",
+        "DOMAIN_MODEL",
+        "FLOW",
+        "FUNCTION",
+        "MENU",
+        "METRIC",
+        "RULE",
+        "SCENARIO",
+        "UX_PATTERN"
+      ],
+      "browser": "check.scm.partial-receipt-race@1",
+      "planning": [
+        "scm.transfer"
+      ],
+      "researchPacks": 1,
+      "assistant": [
+        "check.scm.partial-receipt-race@1",
+        "flow.scm.transfer-handoffs@1",
+        "scn.scm.transfer-exception@1",
+        "ux.scm.transfer-desk@1"
+      ],
+      "mcp": true,
+      "remainingScope": {
+        "scm.transfer": [
+          "跨法人调拨、所有权转移、在途损失计价与第三方物流赔付需按合同另做方案。"
+        ]
+      }
+    },
+    {
+      "id": "BA25",
+      "conclusion": "REVIEWABLE_IN_SCOPE",
+      "modules": [
+        "wms.outbound"
+      ],
+      "evidence": {
+        "短拣,交接": [
+          "flow.wms.outbound-and-return@1"
+        ],
+        "重复|重放,装车": [
+          "scn.wms.dock-handoff@1",
+          "fn.wms.confirm-dock-handoff@1",
+          "fn.wms.inspect-return-at-dock@1",
+          "rule.wms.outbound-amount-bound@1",
+          "model.wms.outbound-handoff@1",
+          "ux.wms.loading-handoff-desk@1"
+        ],
+        "退回,实收": [
+          "cap.wms.outbound@1",
+          "cap.wms.outbound-return-bin@1",
+          "fn.wms.inspect-return-at-dock@1",
+          "rule.wms.outbound-amount-bound@1",
+          "model.wms.outbound-handoff@1",
+          "check.wms.duplicate-handoff-and-return@1",
+          "ux.wms.loading-handoff-desk@1",
+          "flow.wms.outbound-and-return@1"
+        ]
+      },
+      "artifacts": [
+        "CAPABILITY",
+        "CASE",
+        "CHECK",
+        "DOMAIN_MODEL",
+        "FLOW",
+        "FUNCTION",
+        "MENU",
+        "METRIC",
+        "RULE",
+        "SCENARIO",
+        "UX_PATTERN"
+      ],
+      "browser": "flow.wms.outbound-and-return@1",
+      "planning": [
+        "wms.outbound"
+      ],
+      "researchPacks": 1,
+      "assistant": [
+        "check.wms.duplicate-handoff-and-return@1",
+        "flow.wms.outbound-and-return@1",
+        "rule.wms.outbound-amount-bound@1",
+        "scn.wms.dock-handoff@1"
+      ],
+      "mcp": true,
+      "remainingScope": {
+        "wms.outbound": [
+          "整托拆零、自动化设备、监管品交接和跨法人货权需按部署核验。"
+        ]
+      }
+    },
+    {
+      "id": "BA26",
+      "conclusion": "REVIEWABLE_IN_SCOPE",
+      "modules": [
+        "saas.tenant-service",
+        "commercialization.subscription",
+        "commercialization.metering"
+      ],
+      "evidence": {
+        "租户,授权|隔离": [
+          "rule.saas.tenant-lifecycle.conditions@1",
+          "cap.saas.enterprise-identity@1",
+          "cap.saas.service-governance@1",
+          "scn.saas.service-governance@1",
+          "fn.saas.service-governance.operate@1",
+          "rule.saas.service-governance.conditions@1",
+          "ux.saas.tenant-console@1",
+          "model.saas.tenant-rights-ledger@1"
+        ],
+        "席位,用量": [
+          "flow.saas.trial-to-retention@1",
+          "fn.saas.metered-pricing.operate@1",
+          "ux.saas.invoice-console@1",
+          "case.saas.hybrid-bill@1"
+        ],
+        "分段,账单": [
+          "case.saas.hybrid-bill@1",
+          "ux.commercial.cpm-ops@1"
+        ]
+      },
+      "artifacts": [
+        "CAPABILITY",
+        "CASE",
+        "CHECK",
+        "DOMAIN_MODEL",
+        "FLOW",
+        "FUNCTION",
+        "MENU",
+        "RULE",
+        "SCENARIO",
+        "UX_PATTERN"
+      ],
+      "browser": "rule.saas.tenant-lifecycle.conditions@1",
+      "planning": [
+        "saas.tenant-service",
+        "commercialization.subscription",
+        "commercialization.metering"
+      ],
+      "researchPacks": 3,
+      "assistant": [
+        "flow.saas.trial-to-retention@1",
+        "rule.saas.service-governance.conditions@1",
+        "scn.saas.service-governance@1"
+      ],
+      "mcp": true,
+      "remainingScope": {
+        "saas.tenant-service": [
+          "专属化交付、跨地域数据迁移、退出留存和监管要求待样本。",
+          "部分流程步骤的讲解依赖选集之外的知识。扩大授权选集后可下载相应讲解。"
+        ],
+        "commercialization.subscription": [
+          "正式税票、实收及会计规则待企业财务；实付定价按原合同。",
+          "部分流程步骤的讲解依赖选集之外的知识。扩大授权选集后可下载相应讲解。"
+        ],
+        "commercialization.metering": [
+          "正式税票、实收及会计规则待企业财务；实付定价按原合同。",
+          "部分流程步骤的讲解依赖选集之外的知识。扩大授权选集后可下载相应讲解。"
+        ]
+      }
+    },
+    {
+      "id": "BA27",
+      "conclusion": "REVIEWABLE_IN_SCOPE",
+      "modules": [
+        "analytics.funnel",
+        "analytics.event-governance"
+      ],
+      "evidence": {
+        "漏斗,去重": [
+          "ux.analytics.checkout-funnel@1"
+        ],
+        "迟到|延迟,原事件时间|发生在窗口|按发生|时间窗": [
+          "ux.analytics.checkout-funnel@1",
+          "flow.analytics.events-to-insight@1",
+          "check.analytics.funnel-evidence@1"
+        ],
+        "授权,匿名|身份": [
+          "fn.analytics.inspect-funnel@1",
+          "rule.analytics.ordered-closed-funnel@1",
+          "metric.analytics.checkout-step-conversion@1",
+          "model.analytics.event-funnel@1"
+        ]
+      },
+      "artifacts": [
+        "CAPABILITY",
+        "CASE",
+        "CHECK",
+        "DOMAIN_MODEL",
+        "FLOW",
+        "FUNCTION",
+        "MENU",
+        "METRIC",
+        "RULE",
+        "SCENARIO",
+        "UX_PATTERN"
+      ],
+      "browser": "ux.analytics.checkout-funnel@1",
+      "planning": [
+        "analytics.funnel",
+        "analytics.event-governance"
+      ],
+      "researchPacks": 2,
+      "assistant": [
+        "check.analytics.funnel-evidence@1",
+        "flow.analytics.events-to-insight@1",
+        "rule.analytics.ordered-closed-funnel@1"
+      ],
+      "mcp": true,
+      "remainingScope": {
+        "analytics.funnel": [
+          "跨设备身份、实时与离线对账、实验因果及跨渠道 attribution 待独立研究"
+        ],
+        "analytics.event-governance": [
+          "离线采集、用户授权变化和错误重放需真实接入验证",
+          "部分流程步骤的讲解依赖选集之外的知识。扩大授权选集后可下载相应讲解。"
+        ]
+      }
+    },
+    {
+      "id": "BA28",
+      "conclusion": "REVIEWABLE_IN_SCOPE",
+      "modules": [
+        "finance.period-close"
+      ],
+      "evidence": {
+        "结账,锁定|锁期": [
+          "cap.r2r.month-close@1",
+          "ux.r2r.month-close-desk@1"
+        ],
+        "凭证,对账": [
+          "cap.r2r.month-close@1",
+          "fn.r2r.reconcile-cost@1",
+          "case.r2r.product-compare@1",
+          "flow.r2r.record-to-report@1"
+        ],
+        "差异,成本": [
+          "cap.r2r.month-close@1",
+          "cap.r2r.source-voucher@1",
+          "scn.r2r.source-voucher@1",
+          "fn.r2r.reconcile-cost@1",
+          "check.r2r.cost-delta@1"
+        ]
+      },
+      "artifacts": [
+        "CAPABILITY",
+        "CASE",
+        "CHECK",
+        "FLOW",
+        "FUNCTION",
+        "MENU",
+        "RULE",
+        "SCENARIO",
+        "UX_PATTERN"
+      ],
+      "browser": "cap.r2r.month-close@1",
+      "planning": [
+        "finance.period-close"
+      ],
+      "researchPacks": 1,
+      "assistant": [
+        "cap.r2r.month-close@1",
+        "check.r2r.cost-delta@1",
+        "flow.r2r.record-to-report@1",
+        "scn.r2r.source-voucher@1"
+      ],
+      "mcp": true,
+      "remainingScope": {
+        "finance.period-close": [
+          "正式会计适用、集团合并、多币种和法定现金流穿透待真实财务核验。"
+        ]
+      }
+    },
+    {
+      "id": "BA29",
+      "conclusion": "REVIEWABLE_IN_SCOPE",
+      "modules": [
+        "erp.production-planning",
+        "manufacturing.shop-floor",
+        "manufacturing.quality-disposition"
+      ],
+      "evidence": {
+        "齐套,缺料": [
+          "fn.p2m.capacity.execute@1",
+          "rule.p2m.capacity.boundary@1",
+          "flow.p2m.plan-to-manufacture@1"
+        ],
+        "工单,报工|产量": [
+          "fn.p2m.reporting.execute@1",
+          "rule.p2m.close-cost.boundary@1",
+          "ux.p2m.floor-desk@1",
+          "model.p2m.receipts@1"
+        ],
+        "返工,复检": [
+          "cap.p2m.floor@1",
+          "flow.p2m.plan-to-manufacture@1",
+          "scn.p2m.defect@1",
+          "fn.p2m.defect.execute@1",
+          "rule.p2m.defect.boundary@1",
+          "ux.p2m.quality-desk@1"
+        ]
+      },
+      "artifacts": [
+        "CAPABILITY",
+        "CASE",
+        "CHECK",
+        "DOMAIN_MODEL",
+        "FLOW",
+        "FUNCTION",
+        "MENU",
+        "METRIC",
+        "RULE",
+        "SCENARIO",
+        "UX_PATTERN"
+      ],
+      "browser": "fn.p2m.capacity.execute@1",
+      "planning": [
+        "erp.production-planning",
+        "manufacturing.shop-floor",
+        "manufacturing.quality-disposition"
+      ],
+      "researchPacks": 3,
+      "assistant": [
+        "flow.p2m.plan-to-manufacture@1",
+        "scn.p2m.defect@1"
+      ],
+      "mcp": true,
+      "remainingScope": {
+        "erp.production-planning": [
+          "高低层提前期、跨厂和联合产出需企业样本。"
+        ],
+        "manufacturing.shop-floor": [
+          "设备实时协议、委外、连续过程、序列追溯与标准成本差异需生产试点。",
+          "部分流程步骤的讲解依赖选集之外的知识。扩大授权选集后可下载相应讲解。"
+        ],
+        "manufacturing.quality-disposition": [
+          "AQL、仪器校准、行业合规及真实缺陷判定需质量工程师核验。"
+        ]
+      }
+    },
+    {
+      "id": "BA30",
+      "conclusion": "REVIEWABLE_IN_SCOPE",
+      "modules": [
+        "community.moderation"
+      ],
+      "evidence": {
+        "举报,复核": [
+          "rule.community.decision-and-effect@1",
+          "flow.community.flag-review-appeal@1",
+          "model.community.moderation-case@1",
+          "ux.community.review-queue@1",
+          "check.community.flag-appeal@1",
+          "scn.community.evidence-visibility@1",
+          "rule.community.evidence-visibility@1",
+          "access.community.evidence-visibility@1"
+        ],
+        "下架|撤回,恢复|重新": [
+          "cap.community.appeal@1",
+          "scn.community.appeal-reversal@1",
+          "scn.community.evidence-visibility@1"
+        ],
+        "证据,权限|授权": [
+          "scn.community.evidence-visibility@1",
+          "rule.community.evidence-visibility@1",
+          "access.community.evidence-visibility@1",
+          "check.community.evidence-visibility@1"
+        ]
+      },
+      "artifacts": [
+        "ACCESS_PATTERN",
+        "CAPABILITY",
+        "CASE",
+        "CHECK",
+        "DOMAIN_MODEL",
+        "FLOW",
+        "FUNCTION",
+        "MENU",
+        "METRIC",
+        "RULE",
+        "SCENARIO",
+        "UX_PATTERN"
+      ],
+      "browser": "rule.community.decision-and-effect@1",
+      "planning": [
+        "community.moderation"
+      ],
+      "researchPacks": 1,
+      "assistant": [
+        "access.community.evidence-visibility@1",
+        "check.community.evidence-visibility@1",
+        "check.community.flag-appeal@1",
+        "flow.community.flag-review-appeal@1",
+        "ux.community.review-queue@1"
+      ],
+      "mcp": true,
+      "remainingScope": {
+        "community.moderation": [
+          "直播实时复核、跨地区运营权限、未成年场景和监管义务需要独立研究。"
+        ]
+      }
+    }
+  ]
+}

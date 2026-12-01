@@ -82,7 +82,7 @@ test("全站矩阵可核对每个适用空栏及空白原因", async ({ page }) 
   await select.click();
   await select.fill("案例为空");
   await select.press("Enter");
-  await expect(matrix.getByText("案例为空", { exact: true })).toBeVisible();
+  await expect(matrix.getByTitle("案例为空", { exact: true })).toBeVisible();
   await matrix.getByLabel("查找模块").fill("module.discovery.query-intent");
   await matrix.getByRole("button", { name: /^核对/ }).click();
   await expect(matrix.locator("#module-completeness-detail")).toContainText("案例 · 必查栏目缺少可读引用");

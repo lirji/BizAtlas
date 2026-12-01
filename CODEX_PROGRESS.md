@@ -1,5 +1,5 @@
-# BizAtlas · 核心模块收尾与业务应用验收
+# BizAtlas · 全站缺口收尾与自然语言检索
 
-- 当前授权任务在 `feat/core-business-validation`，起点 `83ca86e`。本机 Java/MySQL 已安装探索发行 R52。#100–#113 已验收。证据、范围和数值见 [R49–52 批次回执](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#r4952-核心模块业务闭环)。
-- [30 题逐项走查](docs/delivery/bizatlas-v1/business-acceptance/README.md) 确认 24 题可形成限定方案、6 题有具体缺口。#122–#135 已登记。继续沿 [工作台任务池](docs/delivery/bizatlas-v1/DELIVERY_PLAN.md#工作台后续批次) 核对原业务凭证和剩余节点，正式领域核验延续现有入口。
-- 本地证据在 `.runtime/core-business-validation/`，包括分期矩阵、精确卡片回读、浏览器、MCP、方案导出及双向任务回执。自动回归与远程交付以该目录日志、实际 Git 提交、远端 main 和 GitHub CI 为准。原目录有用户未跟踪的 `.idea/`。
+- 同起点 `897ca53` 的 R53–55 按 [V1.0 工作台](docs/delivery/bizatlas-v1/DELIVERY_PLAN.md#工作台后续批次) 交付。权威结果在 [R53–55 运行记录](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#r5355-逐栏目收尾与自然语言检索)。
+- R55 已同步本机 Java/MySQL。核对原 30 题、工作台 #122–#135、162 个模块的浏览器 Tab 及 1,660 项可读正文。术语检索和真实词面问题的证据、逐栏目矩阵、工作台批次在交付记录中索引。本地详细证据在 `.runtime/knowledge-discovery-and-closure/`。
+- 后续沿现有树处理逐栏目待办和编辑复核，先查单知识模块、已授权证据与关联候选。保留商品召回专项流程、BA22 问法和外部模型生成质量的未决。原目录的 `.idea/` 为用户文件。最新 Git 与 CI 状态从远程 `main` 的实际提交及跑次回查。

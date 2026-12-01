@@ -110,9 +110,9 @@ def export_matrix(matrix, destination):
                 key = section["key"]
                 refs = "、".join(f"{item['ref']['id']}@{item['ref']['version']}" for item in section["candidates"])
                 writer.writerow((*intro, tabs.get(key, "研发参考"), SECTIONS[key], int(section["expected"]), section["count"],
-                                 section["state"], section["note"] or REASONS.get(section["state"], ""), refs))
+                                 section["state"], section["note"] or REASONS.get(section["state"], "—"), refs or "—"))
             writer.writerow((*intro, "知识缺口", "已知边界与待取证", 1, len(module["gaps"]), "RECORDED",
-                             " / ".join(module["gaps"]), ""))
+                             " / ".join(module["gaps"]) or "—", "—"))
 
 
 def main():

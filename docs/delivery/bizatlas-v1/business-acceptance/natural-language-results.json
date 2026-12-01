@@ -1,0 +1,5954 @@
+{
+  "before-r52": {
+    "release": 52,
+    "stats": {
+      "short": {
+        "cases": 30,
+        "anyModule": 7,
+        "allModules": 7,
+        "firstProof": 6,
+        "meanReciprocalRank": 0.136,
+        "p95Millis": 169
+      },
+      "brief": {
+        "cases": 30,
+        "anyModule": 4,
+        "allModules": 2,
+        "firstProof": 4,
+        "meanReciprocalRank": 0.089,
+        "p95Millis": 181
+      },
+      "natural": {
+        "cases": 34,
+        "anyModule": 1,
+        "allModules": 1,
+        "firstProof": 1,
+        "meanReciprocalRank": 0.029,
+        "p95Millis": 183
+      }
+    },
+    "questions": [
+      {
+        "id": "BA01",
+        "kind": "short",
+        "modules": [
+          "membership.onboarding"
+        ],
+        "covered": [
+          "membership.onboarding"
+        ],
+        "refs": [
+          "ux.account.registration-ops@1",
+          "flow.account.register-to-session@1",
+          "fn.account.identity-review.operate@1",
+          "fn.account.self-register.operate@1"
+        ],
+        "firstProof": null,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 150
+      },
+      {
+        "id": "BA01",
+        "kind": "brief",
+        "modules": [
+          "membership.onboarding",
+          "membership.account"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 155
+      },
+      {
+        "id": "BA02",
+        "kind": "short",
+        "modules": [
+          "marketing.coupon"
+        ],
+        "covered": [
+          "marketing.coupon"
+        ],
+        "refs": [
+          "ux.coupon.campaign-editor@1",
+          "ux.coupon.issuance-control@1",
+          "ux.coupon.redemption-ledger@1",
+          "flow.coupon.lifecycle@1",
+          "scn.coupon.configure@1",
+          "scn.coupon.restore@1"
+        ],
+        "firstProof": 3,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 172
+      },
+      {
+        "id": "BA02",
+        "kind": "brief",
+        "modules": [
+          "marketing.coupon"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 186
+      },
+      {
+        "id": "BA03",
+        "kind": "short",
+        "modules": [
+          "discovery.search-ops"
+        ],
+        "covered": [
+          "discovery.search-ops"
+        ],
+        "refs": [
+          "cap.discovery.search-ops@1",
+          "flow.search.policy-release@1",
+          "ux.search.query-diagnostics@1",
+          "ux.search.strategy-workbench@1",
+          "scn.search.zero-result-investigation@1",
+          "cap.search.query-governance@1"
+        ],
+        "firstProof": 2,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 169
+      },
+      {
+        "id": "BA03",
+        "kind": "brief",
+        "modules": [
+          "discovery.search-ops",
+          "discovery.synonyms"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 148
+      },
+      {
+        "id": "BA04",
+        "kind": "short",
+        "modules": [
+          "discovery.delivery"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 92
+      },
+      {
+        "id": "BA04",
+        "kind": "brief",
+        "modules": [
+          "discovery.delivery",
+          "discovery.billing",
+          "discovery.budget-bid"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 127
+      },
+      {
+        "id": "BA05",
+        "kind": "short",
+        "modules": [
+          "c-end.profile"
+        ],
+        "covered": [
+          "c-end.profile"
+        ],
+        "refs": [
+          "case.consumer.profile-service.platform-practice@1",
+          "check.consumer.profile-service@1",
+          "flow.consumer.profile-service@1",
+          "model.consumer.profile-service@1",
+          "flow.consumer.order-notice-recovery@1",
+          "metric.consumer.profile-service@1"
+        ],
+        "firstProof": 4,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 126
+      },
+      {
+        "id": "BA05",
+        "kind": "brief",
+        "modules": [
+          "c-end.profile"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 181
+      },
+      {
+        "id": "BA06",
+        "kind": "short",
+        "modules": [
+          "c-end.notifications"
+        ],
+        "covered": [],
+        "refs": [
+          "ux.account.identity-detail@2",
+          "cap.account.identity@1",
+          "fn.account.bind-contact@1",
+          "scn.account.change-email@1"
+        ],
+        "firstProof": null,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 146
+      },
+      {
+        "id": "BA06",
+        "kind": "brief",
+        "modules": [
+          "c-end.notifications",
+          "c-end.orders"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 138
+      },
+      {
+        "id": "BA07",
+        "kind": "short",
+        "modules": [
+          "marketing.new-users"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 89
+      },
+      {
+        "id": "BA07",
+        "kind": "brief",
+        "modules": [
+          "marketing.new-users",
+          "marketing.coupon"
+        ],
+        "covered": [
+          "marketing.new-users"
+        ],
+        "refs": [
+          "check.benefit.unknown-claim-with-redeemed-proof@1",
+          "scn.benefit.grant-unknown@1",
+          "check.growth.first-order-entry@1",
+          "check.growth.referral-reward@1",
+          "cap.benefit.delivery-ledger@1",
+          "ux.benefit.issuer-reconciliation-desk@1"
+        ],
+        "firstProof": 3,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 121
+      },
+      {
+        "id": "BA08",
+        "kind": "short",
+        "modules": [
+          "marketing.task"
+        ],
+        "covered": [
+          "marketing.task"
+        ],
+        "refs": [
+          "check.growth.task-reward@1",
+          "cap.marketing.task@1",
+          "fn.growth.task-reward.operator@1",
+          "fn.growth.task-reward.progress@1",
+          "scn.growth.task-reward.operator@1",
+          "scn.growth.task-reward.progress@1"
+        ],
+        "firstProof": 1,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 107
+      },
+      {
+        "id": "BA08",
+        "kind": "brief",
+        "modules": [
+          "marketing.task"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 109
+      },
+      {
+        "id": "BA09",
+        "kind": "short",
+        "modules": [
+          "marketing.invite"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 74
+      },
+      {
+        "id": "BA09",
+        "kind": "brief",
+        "modules": [
+          "marketing.invite",
+          "marketing.benefit-center"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 85
+      },
+      {
+        "id": "BA10",
+        "kind": "short",
+        "modules": [
+          "membership.points"
+        ],
+        "covered": [
+          "membership.points"
+        ],
+        "refs": [
+          "flow.points.order-reward-reversal@1",
+          "scn.points.purchase-credit@1",
+          "cap.membership.points@1",
+          "check.points.expiry-refund-race@1",
+          "model.points.account-ledger@1",
+          "fn.points.credit-from-order@1"
+        ],
+        "firstProof": 1,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 85
+      },
+      {
+        "id": "BA10",
+        "kind": "brief",
+        "modules": [
+          "membership.points"
+        ],
+        "covered": [
+          "membership.points"
+        ],
+        "refs": [
+          "cap.membership.points@1",
+          "check.erp.sales-credit-and-partial-delivery@1",
+          "fn.admin.preview-import@1",
+          "cap.groupbuy.campaign-policy@1",
+          "scn.groupbuy.prepare-3-person-campaign@1",
+          "cap.marketing.group-buy@1"
+        ],
+        "firstProof": 1,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 117
+      },
+      {
+        "id": "BA11",
+        "kind": "short",
+        "modules": [
+          "membership.tier"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 82
+      },
+      {
+        "id": "BA11",
+        "kind": "brief",
+        "modules": [
+          "membership.tier",
+          "membership.benefit"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 109
+      },
+      {
+        "id": "BA12",
+        "kind": "short",
+        "modules": [
+          "ecommerce.store"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 89
+      },
+      {
+        "id": "BA12",
+        "kind": "brief",
+        "modules": [
+          "ecommerce.store",
+          "ecommerce.merchant"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 116
+      },
+      {
+        "id": "BA13",
+        "kind": "short",
+        "modules": [
+          "ecommerce.cart"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 113
+      },
+      {
+        "id": "BA13",
+        "kind": "brief",
+        "modules": [
+          "ecommerce.cart",
+          "c-end.checkout"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 129
+      },
+      {
+        "id": "BA14",
+        "kind": "short",
+        "modules": [
+          "ecommerce.after-sale"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 135
+      },
+      {
+        "id": "BA14",
+        "kind": "brief",
+        "modules": [
+          "ecommerce.after-sale",
+          "ecommerce.payment"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 129
+      },
+      {
+        "id": "BA15",
+        "kind": "short",
+        "modules": [
+          "b-end.approval-routing"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 100
+      },
+      {
+        "id": "BA15",
+        "kind": "brief",
+        "modules": [
+          "b-end.approval-routing"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 88
+      },
+      {
+        "id": "BA16",
+        "kind": "short",
+        "modules": [
+          "b-end.exchange"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 83
+      },
+      {
+        "id": "BA16",
+        "kind": "brief",
+        "modules": [
+          "b-end.exchange"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 103
+      },
+      {
+        "id": "BA17",
+        "kind": "short",
+        "modules": [
+          "commercialization.cps"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 83
+      },
+      {
+        "id": "BA17",
+        "kind": "brief",
+        "modules": [
+          "commercialization.cps",
+          "commercialization.commission",
+          "commercialization.statement"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 110
+      },
+      {
+        "id": "BA18",
+        "kind": "short",
+        "modules": [
+          "open-platform.developer"
+        ],
+        "covered": [
+          "open-platform.developer"
+        ],
+        "refs": [
+          "flow.integration.partner-journey@1",
+          "cap.module-assembly.app-release@1",
+          "cap.module-assembly.installation-grant@1",
+          "check.integration.install-revocation@1",
+          "check.module-assembly.app-release.acceptance@1",
+          "check.module-assembly.installation-grant.acceptance@1"
+        ],
+        "firstProof": 1,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 106
+      },
+      {
+        "id": "BA18",
+        "kind": "brief",
+        "modules": [
+          "open-platform.developer",
+          "open-platform.app",
+          "open-platform.authorization"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 107
+      },
+      {
+        "id": "BA19",
+        "kind": "short",
+        "modules": [
+          "open-platform.webhook"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 89
+      },
+      {
+        "id": "BA19",
+        "kind": "brief",
+        "modules": [
+          "open-platform.webhook"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 100
+      },
+      {
+        "id": "BA20",
+        "kind": "short",
+        "modules": [
+          "crm.leads"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 82
+      },
+      {
+        "id": "BA20",
+        "kind": "brief",
+        "modules": [
+          "crm.leads",
+          "crm.customers",
+          "crm.pipeline"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 99
+      },
+      {
+        "id": "BA21",
+        "kind": "short",
+        "modules": [
+          "crm.quotation-contract"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 89
+      },
+      {
+        "id": "BA21",
+        "kind": "brief",
+        "modules": [
+          "crm.quotation-contract",
+          "erp.sales"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 126
+      },
+      {
+        "id": "BA22",
+        "kind": "short",
+        "modules": [
+          "erp.procure-pay"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 87
+      },
+      {
+        "id": "BA22",
+        "kind": "brief",
+        "modules": [
+          "erp.procure-pay"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 112
+      },
+      {
+        "id": "BA23",
+        "kind": "short",
+        "modules": [
+          "erp.inventory"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 110
+      },
+      {
+        "id": "BA23",
+        "kind": "brief",
+        "modules": [
+          "erp.inventory",
+          "wms.receiving"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 78
+      },
+      {
+        "id": "BA24",
+        "kind": "short",
+        "modules": [
+          "scm.transfer"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 106
+      },
+      {
+        "id": "BA24",
+        "kind": "brief",
+        "modules": [
+          "scm.transfer"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 149
+      },
+      {
+        "id": "BA25",
+        "kind": "short",
+        "modules": [
+          "wms.outbound"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 100
+      },
+      {
+        "id": "BA25",
+        "kind": "brief",
+        "modules": [
+          "wms.outbound"
+        ],
+        "covered": [
+          "wms.outbound"
+        ],
+        "refs": [
+          "flow.wms.outbound-and-return@1",
+          "fn.wms.inspect-return-at-dock@1",
+          "check.wms.duplicate-handoff-and-return@1",
+          "model.wms.outbound-handoff@1",
+          "cap.completeness.erp-inventory-ledger@1",
+          "fn.wms.confirm-dock-handoff@1"
+        ],
+        "firstProof": 1,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 155
+      },
+      {
+        "id": "BA26",
+        "kind": "short",
+        "modules": [
+          "saas.tenant-service"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 107
+      },
+      {
+        "id": "BA26",
+        "kind": "brief",
+        "modules": [
+          "saas.tenant-service",
+          "commercialization.subscription",
+          "commercialization.metering"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 141
+      },
+      {
+        "id": "BA27",
+        "kind": "short",
+        "modules": [
+          "analytics.funnel"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 98
+      },
+      {
+        "id": "BA27",
+        "kind": "brief",
+        "modules": [
+          "analytics.funnel",
+          "analytics.event-governance"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 169
+      },
+      {
+        "id": "BA28",
+        "kind": "short",
+        "modules": [
+          "finance.period-close"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 92
+      },
+      {
+        "id": "BA28",
+        "kind": "brief",
+        "modules": [
+          "finance.period-close"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 91
+      },
+      {
+        "id": "BA29",
+        "kind": "short",
+        "modules": [
+          "erp.production-planning"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 104
+      },
+      {
+        "id": "BA29",
+        "kind": "brief",
+        "modules": [
+          "erp.production-planning",
+          "manufacturing.shop-floor",
+          "manufacturing.quality-disposition"
+        ],
+        "covered": [
+          "manufacturing.quality-disposition"
+        ],
+        "refs": [
+          "fn.p2m.defect.execute@1",
+          "rule.p2m.defect.boundary@1",
+          "scn.p2m.defect@1",
+          "cap.p2m.defect@1",
+          "ux.p2m.quality-desk@1"
+        ],
+        "firstProof": 3,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 116
+      },
+      {
+        "id": "BA30",
+        "kind": "short",
+        "modules": [
+          "community.moderation"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 106
+      },
+      {
+        "id": "BA30",
+        "kind": "brief",
+        "modules": [
+          "community.moderation"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 103
+      },
+      {
+        "id": "BA01",
+        "kind": "natural",
+        "modules": [
+          "membership.onboarding"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 107
+      },
+      {
+        "id": "BA02",
+        "kind": "natural",
+        "modules": [
+          "marketing.coupon"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 91
+      },
+      {
+        "id": "BA03",
+        "kind": "natural",
+        "modules": [
+          "discovery.search-ops"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 96
+      },
+      {
+        "id": "BA04",
+        "kind": "natural",
+        "modules": [
+          "discovery.delivery"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 64
+      },
+      {
+        "id": "BA05",
+        "kind": "natural",
+        "modules": [
+          "c-end.profile"
+        ],
+        "covered": [
+          "c-end.profile"
+        ],
+        "refs": [
+          "scn.consumer.profile-service.overview@1",
+          "cap.consumer.order-return@1",
+          "cap.consumer.profile@1",
+          "fn.consumer.profile-service.overview@1"
+        ],
+        "firstProof": 1,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 123
+      },
+      {
+        "id": "BA06",
+        "kind": "natural",
+        "modules": [
+          "c-end.notifications"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 120
+      },
+      {
+        "id": "BA07",
+        "kind": "natural",
+        "modules": [
+          "marketing.new-users"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 148
+      },
+      {
+        "id": "BA08",
+        "kind": "natural",
+        "modules": [
+          "marketing.task"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 183
+      },
+      {
+        "id": "BA09",
+        "kind": "natural",
+        "modules": [
+          "marketing.invite"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 183
+      },
+      {
+        "id": "BA10",
+        "kind": "natural",
+        "modules": [
+          "membership.points"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 158
+      },
+      {
+        "id": "BA11",
+        "kind": "natural",
+        "modules": [
+          "membership.tier"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 100
+      },
+      {
+        "id": "BA12",
+        "kind": "natural",
+        "modules": [
+          "ecommerce.store"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 138
+      },
+      {
+        "id": "BA13",
+        "kind": "natural",
+        "modules": [
+          "ecommerce.cart"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 122
+      },
+      {
+        "id": "BA14",
+        "kind": "natural",
+        "modules": [
+          "ecommerce.after-sale"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 104
+      },
+      {
+        "id": "BA15",
+        "kind": "natural",
+        "modules": [
+          "b-end.approval-routing"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 138
+      },
+      {
+        "id": "BA16",
+        "kind": "natural",
+        "modules": [
+          "b-end.exchange"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 131
+      },
+      {
+        "id": "BA17",
+        "kind": "natural",
+        "modules": [
+          "commercialization.cps"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 186
+      },
+      {
+        "id": "BA18",
+        "kind": "natural",
+        "modules": [
+          "open-platform.developer"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 121
+      },
+      {
+        "id": "BA19",
+        "kind": "natural",
+        "modules": [
+          "open-platform.webhook"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 150
+      },
+      {
+        "id": "BA20",
+        "kind": "natural",
+        "modules": [
+          "crm.leads"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 111
+      },
+      {
+        "id": "BA21",
+        "kind": "natural",
+        "modules": [
+          "crm.quotation-contract"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 123
+      },
+      {
+        "id": "BA22",
+        "kind": "natural",
+        "modules": [
+          "erp.procure-pay"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 93
+      },
+      {
+        "id": "BA23",
+        "kind": "natural",
+        "modules": [
+          "erp.inventory"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 126
+      },
+      {
+        "id": "BA24",
+        "kind": "natural",
+        "modules": [
+          "scm.transfer"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 113
+      },
+      {
+        "id": "BA25",
+        "kind": "natural",
+        "modules": [
+          "wms.outbound"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 132
+      },
+      {
+        "id": "BA26",
+        "kind": "natural",
+        "modules": [
+          "saas.tenant-service"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 116
+      },
+      {
+        "id": "BA27",
+        "kind": "natural",
+        "modules": [
+          "analytics.funnel"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 122
+      },
+      {
+        "id": "BA28",
+        "kind": "natural",
+        "modules": [
+          "finance.period-close"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 111
+      },
+      {
+        "id": "BA29",
+        "kind": "natural",
+        "modules": [
+          "erp.production-planning"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 92
+      },
+      {
+        "id": "BA30",
+        "kind": "natural",
+        "modules": [
+          "community.moderation"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 98
+      },
+      {
+        "id": "EX01",
+        "kind": "natural",
+        "modules": [
+          "marketing.new-users",
+          "marketing.task",
+          "marketing.invite",
+          "marketing.risk",
+          "marketing.analysis"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 93
+      },
+      {
+        "id": "EX02",
+        "kind": "natural",
+        "modules": [
+          "commercialization.cpc",
+          "commercialization.cpm",
+          "commercialization.cpa"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 103
+      },
+      {
+        "id": "EX03",
+        "kind": "natural",
+        "modules": [
+          "ecommerce.store",
+          "ecommerce.merchant"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 84
+      },
+      {
+        "id": "EX04",
+        "kind": "natural",
+        "modules": [
+          "c-end.orders"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 93
+      }
+    ]
+  },
+  "updated-r52": {
+    "release": 52,
+    "stats": {
+      "short": {
+        "cases": 30,
+        "anyModule": 30,
+        "allModules": 30,
+        "firstProof": 29,
+        "meanReciprocalRank": 0.699,
+        "p95Millis": 407
+      },
+      "brief": {
+        "cases": 30,
+        "anyModule": 30,
+        "allModules": 30,
+        "firstProof": 30,
+        "meanReciprocalRank": 0.596,
+        "p95Millis": 445
+      },
+      "natural": {
+        "cases": 34,
+        "anyModule": 30,
+        "allModules": 30,
+        "firstProof": 27,
+        "meanReciprocalRank": 0.547,
+        "p95Millis": 141
+      }
+    },
+    "questions": [
+      {
+        "id": "BA01",
+        "kind": "short",
+        "modules": [
+          "membership.onboarding"
+        ],
+        "covered": [
+          "membership.onboarding"
+        ],
+        "refs": [
+          "check.account.full-entry-acceptance@1",
+          "flow.account.register-to-session@1",
+          "scn.account.sign-in@1",
+          "scn.account.self-register@1",
+          "rule.account.self-register.conditions@1",
+          "cap.account.self-register@1"
+        ],
+        "firstProof": null,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 407
+      },
+      {
+        "id": "BA01",
+        "kind": "brief",
+        "modules": [
+          "membership.onboarding",
+          "membership.account"
+        ],
+        "covered": [
+          "membership.onboarding",
+          "membership.account"
+        ],
+        "refs": [
+          "flow.account.security-lifecycle@1",
+          "flow.account.register-to-session@1",
+          "check.account.recover-and-close-acceptance@1",
+          "check.account.full-entry-acceptance@1",
+          "rule.account.verified-recovery.conditions@1",
+          "access.account.secure-roles@1"
+        ],
+        "firstProof": 6,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 445
+      },
+      {
+        "id": "BA02",
+        "kind": "short",
+        "modules": [
+          "marketing.coupon"
+        ],
+        "covered": [
+          "marketing.coupon"
+        ],
+        "refs": [
+          "flow.coupon.lifecycle@1",
+          "scn.coupon.configure@1",
+          "scn.coupon.restore@1",
+          "check.coupon.stop-and-reconcile@1",
+          "check.coupon.threshold-preview-invariants@1",
+          "cap.coupon.application@1"
+        ],
+        "firstProof": 1,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 406
+      },
+      {
+        "id": "BA02",
+        "kind": "brief",
+        "modules": [
+          "marketing.coupon"
+        ],
+        "covered": [
+          "marketing.coupon"
+        ],
+        "refs": [
+          "flow.coupon.lifecycle@1",
+          "check.aftersale.split-refund-stall@1",
+          "check.coupon.stop-and-reconcile@1",
+          "scn.payment.partial-refund@1",
+          "ux.coupon.redemption-ledger@1",
+          "cap.payment.refund-reconcile@1"
+        ],
+        "firstProof": 1,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 354
+      },
+      {
+        "id": "BA03",
+        "kind": "short",
+        "modules": [
+          "discovery.search-ops"
+        ],
+        "covered": [
+          "discovery.search-ops"
+        ],
+        "refs": [
+          "flow.search.policy-release@1",
+          "ux.search.query-diagnostics@1",
+          "ux.search.strategy-workbench@1",
+          "cap.discovery.search-ops@1",
+          "check.search.exact-term-guard@1",
+          "scn.search.zero-result-investigation@1"
+        ],
+        "firstProof": 1,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 206
+      },
+      {
+        "id": "BA03",
+        "kind": "brief",
+        "modules": [
+          "discovery.search-ops",
+          "discovery.synonyms"
+        ],
+        "covered": [
+          "discovery.search-ops",
+          "discovery.synonyms"
+        ],
+        "refs": [
+          "check.search.exact-term-guard@1",
+          "check.search.synonym-design-walkthrough@1",
+          "flow.search.policy-release@1",
+          "flow.search.lexicon-change-and-recovery@1",
+          "ux.search.synonym-review@1",
+          "rule.search.manual-placement@1"
+        ],
+        "firstProof": 3,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 311
+      },
+      {
+        "id": "BA04",
+        "kind": "short",
+        "modules": [
+          "discovery.delivery"
+        ],
+        "covered": [
+          "discovery.delivery"
+        ],
+        "refs": [
+          "check.ads.invoice-reconciliation@1",
+          "scn.ads.measure@1",
+          "flow.discovery.search-reco-ad-delivery@2",
+          "flow.ads.invoice-reconciliation@1",
+          "flow.ads.two-region-delivery@1",
+          "cap.ads.delivery@1"
+        ],
+        "firstProof": 1,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 369
+      },
+      {
+        "id": "BA04",
+        "kind": "brief",
+        "modules": [
+          "discovery.delivery",
+          "discovery.billing",
+          "discovery.budget-bid"
+        ],
+        "covered": [
+          "discovery.delivery",
+          "discovery.billing",
+          "discovery.budget-bid"
+        ],
+        "refs": [
+          "check.ads.two-region-delivery@1",
+          "flow.ads.invoice-reconciliation@1",
+          "flow.ads.delivery-control@1",
+          "flow.ads.two-region-delivery@1",
+          "check.ads.invoice-reconciliation@1",
+          "check.ads.revision-and-pause@1"
+        ],
+        "firstProof": 1,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 569
+      },
+      {
+        "id": "BA05",
+        "kind": "short",
+        "modules": [
+          "c-end.profile"
+        ],
+        "covered": [
+          "c-end.profile"
+        ],
+        "refs": [
+          "flow.consumer.profile-service@1",
+          "check.consumer.profile-service@1",
+          "scn.consumer.profile-service.overview@1",
+          "model.consumer.profile-service@1",
+          "rule.consumer.profile-service.overview@1",
+          "cap.consumer.order-return@1"
+        ],
+        "firstProof": 3,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 544
+      },
+      {
+        "id": "BA05",
+        "kind": "brief",
+        "modules": [
+          "c-end.profile"
+        ],
+        "covered": [
+          "c-end.profile"
+        ],
+        "refs": [
+          "check.consumer.parcel-service-walkthrough@1",
+          "check.consumer.profile-service@1",
+          "scn.aftersale.partial-return@1",
+          "model.consumer.profile-service@1",
+          "scn.consumer.partial-parcel-and-return@1",
+          "cap.aftersale.intake@1"
+        ],
+        "firstProof": 4,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 383
+      },
+      {
+        "id": "BA06",
+        "kind": "short",
+        "modules": [
+          "c-end.notifications"
+        ],
+        "covered": [
+          "c-end.notifications"
+        ],
+        "refs": [
+          "check.consumer.order-notice-recovery@1",
+          "flow.consumer.order-notice-recovery@1",
+          "scn.consumer.order-notice-recovery.inbox@1",
+          "rule.consumer.order-notice-recovery.inbox@1",
+          "flow.consumer.storefront-to-service@1",
+          "cap.consumer.notifications@1"
+        ],
+        "firstProof": 1,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 217
+      },
+      {
+        "id": "BA06",
+        "kind": "brief",
+        "modules": [
+          "c-end.notifications",
+          "c-end.orders"
+        ],
+        "covered": [
+          "c-end.notifications",
+          "c-end.orders"
+        ],
+        "refs": [
+          "check.consumer.parcel-service-walkthrough@1",
+          "check.consumer.order-notice-recovery@1",
+          "scn.consumer.partial-parcel-and-return@1",
+          "scn.consumer.order-notice-recovery.inbox@1",
+          "flow.consumer.storefront-to-service@1",
+          "cap.consumer.notifications@1"
+        ],
+        "firstProof": 2,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 319
+      },
+      {
+        "id": "BA07",
+        "kind": "short",
+        "modules": [
+          "marketing.new-users"
+        ],
+        "covered": [
+          "marketing.new-users"
+        ],
+        "refs": [
+          "flow.growth.first-order-entry@1",
+          "check.growth.first-order-entry@1",
+          "ux.growth.first-order-entry.claim@1",
+          "cap.marketing.new-users@1",
+          "scn.growth.first-order-entry.configure@1",
+          "scn.growth.first-order-entry.claim@1"
+        ],
+        "firstProof": 1,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 276
+      },
+      {
+        "id": "BA07",
+        "kind": "brief",
+        "modules": [
+          "marketing.new-users",
+          "marketing.coupon"
+        ],
+        "covered": [
+          "marketing.new-users",
+          "marketing.coupon"
+        ],
+        "refs": [
+          "scn.payment.partial-refund@1",
+          "check.growth.first-order-entry@1",
+          "check.coupon.stop-and-reconcile@1",
+          "check.aftersale.split-refund-stall@1",
+          "rule.growth.first-order-entry.claim@1",
+          "cap.payment.refund-reconcile@1"
+        ],
+        "firstProof": 2,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 243
+      },
+      {
+        "id": "BA08",
+        "kind": "short",
+        "modules": [
+          "marketing.task"
+        ],
+        "covered": [
+          "marketing.task"
+        ],
+        "refs": [
+          "check.growth.task-reward@1",
+          "scn.growth.task-reward.operator@1",
+          "scn.growth.task-reward.progress@1",
+          "flow.growth.task-reward@1",
+          "rule.growth.task-reward.operator@1",
+          "cap.marketing.task@1"
+        ],
+        "firstProof": 1,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 168
+      },
+      {
+        "id": "BA08",
+        "kind": "brief",
+        "modules": [
+          "marketing.task"
+        ],
+        "covered": [
+          "marketing.task"
+        ],
+        "refs": [
+          "check.growth.task-reward@1",
+          "scn.growth.task-reward.operator@1",
+          "scn.growth.task-reward.progress@1",
+          "rule.growth.task-reward.operator@1",
+          "rule.growth.task-reward.progress@1",
+          "cap.marketing.task@1"
+        ],
+        "firstProof": 1,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 218
+      },
+      {
+        "id": "BA09",
+        "kind": "short",
+        "modules": [
+          "marketing.invite"
+        ],
+        "covered": [
+          "marketing.invite"
+        ],
+        "refs": [
+          "check.growth.referral-reward@1",
+          "flow.growth.referral-reward@1",
+          "scn.growth.referral-reward.settle@1",
+          "scn.growth.referral-reward.bind@1",
+          "cap.marketing.invite@1",
+          "cap.consumer.sharing@1"
+        ],
+        "firstProof": 1,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 163
+      },
+      {
+        "id": "BA09",
+        "kind": "brief",
+        "modules": [
+          "marketing.invite",
+          "marketing.benefit-center"
+        ],
+        "covered": [
+          "marketing.invite",
+          "marketing.benefit-center"
+        ],
+        "refs": [
+          "check.benefit.unknown-claim-with-redeemed-proof@1",
+          "check.growth.referral-reward@1",
+          "ux.growth.referral-reward.settle@1",
+          "scn.growth.referral-reward.bind@1",
+          "scn.benefit.grant-unknown@1",
+          "cap.benefit.delivery-ledger@1"
+        ],
+        "firstProof": 2,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 243
+      },
+      {
+        "id": "BA10",
+        "kind": "short",
+        "modules": [
+          "membership.points"
+        ],
+        "covered": [
+          "membership.points"
+        ],
+        "refs": [
+          "flow.points.order-reward-reversal@1",
+          "scn.points.purchase-credit@1",
+          "check.points.expiry-refund-race@1",
+          "scn.points.redeem-held-reward@1",
+          "flow.membership.tier-recalculation@1",
+          "cap.membership.points@1"
+        ],
+        "firstProof": 1,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 175
+      },
+      {
+        "id": "BA10",
+        "kind": "brief",
+        "modules": [
+          "membership.points"
+        ],
+        "covered": [
+          "membership.points"
+        ],
+        "refs": [
+          "flow.points.order-reward-reversal@1",
+          "check.points.expiry-refund-race@1",
+          "model.points.account-ledger@1",
+          "scn.points.purchase-credit@1",
+          "ux.points.consumer-wallet@1",
+          "cap.membership.points@1"
+        ],
+        "firstProof": 1,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 198
+      },
+      {
+        "id": "BA11",
+        "kind": "short",
+        "modules": [
+          "membership.tier"
+        ],
+        "covered": [
+          "membership.tier"
+        ],
+        "refs": [
+          "check.operation.benefit.acceptance@1",
+          "flow.membership.tier-recalculation@1",
+          "check.growth.first-order-entry@1",
+          "check.operation.tier.acceptance@1",
+          "flow.operation.benefit.lifecycle@1",
+          "cap.operation.tier@1"
+        ],
+        "firstProof": 2,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 91
+      },
+      {
+        "id": "BA11",
+        "kind": "brief",
+        "modules": [
+          "membership.tier",
+          "membership.benefit"
+        ],
+        "covered": [
+          "membership.tier",
+          "membership.benefit"
+        ],
+        "refs": [
+          "check.operation.benefit.acceptance@1",
+          "check.operation.tier.acceptance@1",
+          "scn.payment.partial-refund@1",
+          "scn.operation.benefit.restore-used@1",
+          "flow.membership.tier-recalculation@1",
+          "cap.operation.benefit.restore-used@1"
+        ],
+        "firstProof": 5,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 149
+      },
+      {
+        "id": "BA12",
+        "kind": "short",
+        "modules": [
+          "ecommerce.store"
+        ],
+        "covered": [
+          "ecommerce.store"
+        ],
+        "refs": [
+          "scn.shop.bulk-admission@1",
+          "ux.shop.home-editor@1",
+          "cap.shop.admission@2",
+          "scn.shop.profile@1",
+          "fn.shop.batch-intake@1",
+          "cap.shop.intake@2"
+        ],
+        "firstProof": 6,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 98
+      },
+      {
+        "id": "BA12",
+        "kind": "brief",
+        "modules": [
+          "ecommerce.store",
+          "ecommerce.merchant"
+        ],
+        "covered": [
+          "ecommerce.store",
+          "ecommerce.merchant"
+        ],
+        "refs": [
+          "ux.shop.list@2",
+          "scn.shop.bulk-admission@1",
+          "scn.shop.service@1",
+          "cap.shop.admission@2",
+          "ux.shop.operations-detail@1",
+          "cap.shop.intake@2"
+        ],
+        "firstProof": 1,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 100
+      },
+      {
+        "id": "BA13",
+        "kind": "short",
+        "modules": [
+          "ecommerce.cart"
+        ],
+        "covered": [
+          "ecommerce.cart"
+        ],
+        "refs": [
+          "check.completeness.cart-recovery.acceptance@1",
+          "flow.completeness.cart-recovery.handoff@1",
+          "rule.completeness.cart-recovery.control@1",
+          "scn.completeness.cart-recovery@1",
+          "ux.completeness.cart-recovery.workspace@1",
+          "cap.completeness.cart-recovery@1"
+        ],
+        "firstProof": 6,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 109
+      },
+      {
+        "id": "BA13",
+        "kind": "brief",
+        "modules": [
+          "ecommerce.cart",
+          "c-end.checkout"
+        ],
+        "covered": [
+          "ecommerce.cart",
+          "c-end.checkout"
+        ],
+        "refs": [
+          "check.completeness.cart-recovery.acceptance@1",
+          "scn.consumer.requote@2",
+          "scn.catalog.policy-delist@1",
+          "flow.completeness.cart-recovery.handoff@1",
+          "ux.consumer.checkout@1",
+          "cap.catalog.policy-delist@1"
+        ],
+        "firstProof": 2,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 130
+      },
+      {
+        "id": "BA14",
+        "kind": "short",
+        "modules": [
+          "ecommerce.after-sale"
+        ],
+        "covered": [
+          "ecommerce.after-sale"
+        ],
+        "refs": [
+          "scn.aftersale.escalation@1",
+          "check.aftersale.split-refund-stall@1",
+          "rule.aftersale.multi-return@1",
+          "scn.aftersale.refund-linkage@1",
+          "flow.commerce.digital-rights-reconciliation@1",
+          "cap.aftersale.escalation@1"
+        ],
+        "firstProof": 4,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 103
+      },
+      {
+        "id": "BA14",
+        "kind": "brief",
+        "modules": [
+          "ecommerce.after-sale",
+          "ecommerce.payment"
+        ],
+        "covered": [
+          "ecommerce.after-sale",
+          "ecommerce.payment"
+        ],
+        "refs": [
+          "check.aftersale.split-refund-stall@1",
+          "scn.order.late-paid@1",
+          "scn.aftersale.refund-linkage@1",
+          "scn.payment.partial-refund@1",
+          "flow.commerce.digital-rights-reconciliation@1",
+          "cap.aftersale.refund-linkage@1"
+        ],
+        "firstProof": 3,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 106
+      },
+      {
+        "id": "BA15",
+        "kind": "short",
+        "modules": [
+          "b-end.approval-routing"
+        ],
+        "covered": [
+          "b-end.approval-routing"
+        ],
+        "refs": [
+          "check.approval.concurrent-decision-and-overdue@1",
+          "ux.approval.routing-and-conflict-desk@1",
+          "scn.approval.routing@1",
+          "scn.approval.delegate-task@1",
+          "cap.approval.delegate-task@1",
+          "cap.approval.routing@1"
+        ],
+        "firstProof": 1,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 101
+      },
+      {
+        "id": "BA15",
+        "kind": "brief",
+        "modules": [
+          "b-end.approval-routing"
+        ],
+        "covered": [
+          "b-end.approval-routing"
+        ],
+        "refs": [
+          "ux.approval.routing-and-conflict-desk@1",
+          "flow.oa.expense-approval-handoffs@1",
+          "scn.approval.concurrent-resolve@1",
+          "scn.approval.delegate-task@1",
+          "cap.approval.routing@1",
+          "cap.approval.concurrent-resolve@1"
+        ],
+        "firstProof": 1,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 107
+      },
+      {
+        "id": "BA16",
+        "kind": "short",
+        "modules": [
+          "b-end.exchange"
+        ],
+        "covered": [
+          "b-end.exchange"
+        ],
+        "refs": [
+          "check.operation.exchange.acceptance@1",
+          "flow.operation.exchange.lifecycle@1",
+          "scn.admin.import-recovery-revision@1",
+          "scn.operation.exchange@1",
+          "ux.generic.import-review@1",
+          "cap.admin.partial-import-recovery@1"
+        ],
+        "firstProof": 5,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 80
+      },
+      {
+        "id": "BA16",
+        "kind": "brief",
+        "modules": [
+          "b-end.exchange"
+        ],
+        "covered": [
+          "b-end.exchange"
+        ],
+        "refs": [
+          "check.operation.exchange.acceptance@1",
+          "scn.operation.exchange@1",
+          "scn.admin.import-recovery-revision@1",
+          "flow.operation.exchange.lifecycle@1",
+          "case.operation.exchange.case@1",
+          "cap.admin.partial-import-recovery@1"
+        ],
+        "firstProof": 6,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 113
+      },
+      {
+        "id": "BA17",
+        "kind": "short",
+        "modules": [
+          "commercialization.cps"
+        ],
+        "covered": [
+          "commercialization.cps"
+        ],
+        "refs": [
+          "check.completeness.commission-reconciliation.acceptance@1",
+          "scn.completeness.commission-reconciliation@1",
+          "check.commercial.late-refund@1",
+          "flow.commercial.billing-settlement@1",
+          "ux.completeness.commission-reconciliation.workspace@1",
+          "cap.completeness.commission-reconciliation@1"
+        ],
+        "firstProof": 2,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 96
+      },
+      {
+        "id": "BA17",
+        "kind": "brief",
+        "modules": [
+          "commercialization.cps",
+          "commercialization.commission",
+          "commercialization.statement"
+        ],
+        "covered": [
+          "commercialization.cps",
+          "commercialization.commission",
+          "commercialization.statement"
+        ],
+        "refs": [
+          "check.completeness.commission-reconciliation.acceptance@1",
+          "flow.completeness.commission-reconciliation.handoff@1",
+          "scn.completeness.commission-reconciliation@1",
+          "flow.commerce.digital-rights-reconciliation@1",
+          "ux.completeness.commission-reconciliation.workspace@1",
+          "cap.completeness.commission-reconciliation@1"
+        ],
+        "firstProof": 3,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 106
+      },
+      {
+        "id": "BA18",
+        "kind": "short",
+        "modules": [
+          "open-platform.developer"
+        ],
+        "covered": [
+          "open-platform.developer"
+        ],
+        "refs": [
+          "flow.integration.partner-journey@1",
+          "check.integration.app-transition@1",
+          "cap.integration.app-entry@1",
+          "check.integration.install-revocation@1",
+          "cap.integration.developer@1",
+          "cap.integration.developer-review@1"
+        ],
+        "firstProof": 1,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 97
+      },
+      {
+        "id": "BA18",
+        "kind": "brief",
+        "modules": [
+          "open-platform.developer",
+          "open-platform.app",
+          "open-platform.authorization"
+        ],
+        "covered": [
+          "open-platform.developer",
+          "open-platform.app",
+          "open-platform.authorization"
+        ],
+        "refs": [
+          "check.integration.app-transition@1",
+          "ux.integration.access-requests@1",
+          "flow.integration.app-transition@1",
+          "flow.integration.partner-journey@1",
+          "rule.integration.app-transition.migration@1",
+          "cap.module-assembly.app-release@1"
+        ],
+        "firstProof": 1,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 113
+      },
+      {
+        "id": "BA19",
+        "kind": "short",
+        "modules": [
+          "open-platform.webhook"
+        ],
+        "covered": [
+          "open-platform.webhook"
+        ],
+        "refs": [
+          "check.integration.webhook-replay@1",
+          "ux.integration.event-log@1",
+          "flow.integration.partner-journey@1",
+          "scn.integration.duplicate-delivery@1",
+          "cap.integration.delivery@1",
+          "access.integration.installation-boundaries@1"
+        ],
+        "firstProof": 1,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 148
+      },
+      {
+        "id": "BA19",
+        "kind": "brief",
+        "modules": [
+          "open-platform.webhook"
+        ],
+        "covered": [
+          "open-platform.webhook"
+        ],
+        "refs": [
+          "check.integration.webhook-replay@1",
+          "scn.integration.duplicate-delivery@1",
+          "ux.integration.event-log@1",
+          "flow.integration.partner-journey@1",
+          "fn.integration.reconcile-event@1",
+          "access.integration.installation-boundaries@1"
+        ],
+        "firstProof": 1,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 122
+      },
+      {
+        "id": "BA20",
+        "kind": "short",
+        "modules": [
+          "crm.leads"
+        ],
+        "covered": [
+          "crm.leads"
+        ],
+        "refs": [
+          "check.crm.lead-handoff-once@1",
+          "flow.crm.inquiry-to-deal@1",
+          "scn.crm.overdue-follow-up@1",
+          "scn.crm.duplicate-intake@1",
+          "model.crm.customer-lead-deal@1",
+          "cap.crm.identity-review@1"
+        ],
+        "firstProof": 1,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 98
+      },
+      {
+        "id": "BA20",
+        "kind": "brief",
+        "modules": [
+          "crm.leads",
+          "crm.customers",
+          "crm.pipeline"
+        ],
+        "covered": [
+          "crm.leads",
+          "crm.customers",
+          "crm.pipeline"
+        ],
+        "refs": [
+          "model.crm.customer-lead-deal@1",
+          "check.crm.lead-handoff-once@1",
+          "ux.crm.pipeline-board@1",
+          "cap.commercialization.lead@1",
+          "scn.crm.duplicate-intake@1",
+          "cap.commercialization.cpa@1"
+        ],
+        "firstProof": 2,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 180
+      },
+      {
+        "id": "BA21",
+        "kind": "short",
+        "modules": [
+          "crm.quotation-contract"
+        ],
+        "covered": [
+          "crm.quotation-contract"
+        ],
+        "refs": [
+          "ux.crm.enterprise-quote-contract@1",
+          "cap.crm.quote-contract-handoff@1",
+          "scn.crm.quote-contract-handoff@1",
+          "rule.crm.accept-live-quote@1",
+          "fn.crm.confirm-quote-contract-version@1",
+          "cap.crm.customer-records@1"
+        ],
+        "firstProof": 1,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 183
+      },
+      {
+        "id": "BA21",
+        "kind": "brief",
+        "modules": [
+          "crm.quotation-contract",
+          "erp.sales"
+        ],
+        "covered": [
+          "crm.quotation-contract",
+          "erp.sales"
+        ],
+        "refs": [
+          "cap.erp.sales@1",
+          "ux.crm.enterprise-quote-contract@1",
+          "scn.erp.sales@1",
+          "cap.crm.quote-contract-handoff@1",
+          "ux.erp.sales-credit-and-delivery@1",
+          "scn.crm.quote-contract-handoff@1"
+        ],
+        "firstProof": 2,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 170
+      },
+      {
+        "id": "BA22",
+        "kind": "short",
+        "modules": [
+          "erp.procure-pay"
+        ],
+        "covered": [
+          "erp.procure-pay"
+        ],
+        "refs": [
+          "flow.erp.procure-pay-handoffs@1",
+          "check.erp.receipt-hold-release-on-revision@1",
+          "check.erp.concurrent-matching-limit@1",
+          "rule.erp.prepayment-and-receipt-branch@1",
+          "case.erp.cross-product-invoice-controls@1",
+          "cap.completeness.erp-inventory-ledger@1"
+        ],
+        "firstProof": 2,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 91
+      },
+      {
+        "id": "BA22",
+        "kind": "brief",
+        "modules": [
+          "erp.procure-pay"
+        ],
+        "covered": [
+          "erp.procure-pay"
+        ],
+        "refs": [
+          "flow.erp.procure-pay-handoffs@1",
+          "check.erp.receipt-hold-release-on-revision@1",
+          "check.erp.concurrent-matching-limit@1",
+          "cap.erp.accept-posted-receipt@1",
+          "rule.erp.prepayment-and-receipt-branch@1",
+          "cap.completeness.erp-inventory-ledger@1"
+        ],
+        "firstProof": 2,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 109
+      },
+      {
+        "id": "BA23",
+        "kind": "short",
+        "modules": [
+          "erp.inventory"
+        ],
+        "covered": [
+          "erp.inventory"
+        ],
+        "refs": [
+          "check.completeness.erp-inventory-ledger.acceptance@1",
+          "flow.completeness.erp-inventory-ledger.handoff@1",
+          "rule.completeness.erp-inventory-ledger.control@1",
+          "scn.completeness.erp-inventory-ledger@1",
+          "case.completeness.erp-inventory-ledger.comparison@1",
+          "cap.completeness.erp-inventory-ledger@1"
+        ],
+        "firstProof": 6,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 69
+      },
+      {
+        "id": "BA23",
+        "kind": "brief",
+        "modules": [
+          "erp.inventory",
+          "wms.receiving"
+        ],
+        "covered": [
+          "erp.inventory",
+          "wms.receiving"
+        ],
+        "refs": [
+          "check.completeness.erp-inventory-ledger.acceptance@1",
+          "flow.wms.inbound-handoffs@1",
+          "flow.completeness.erp-inventory-ledger.handoff@1",
+          "check.wms.partial-and-quarantined@1",
+          "cap.erp.inventory@1",
+          "cap.completeness.erp-inventory-ledger@1"
+        ],
+        "firstProof": 2,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 102
+      },
+      {
+        "id": "BA24",
+        "kind": "short",
+        "modules": [
+          "scm.transfer"
+        ],
+        "covered": [
+          "scm.transfer"
+        ],
+        "refs": [
+          "flow.scm.transfer-handoffs@1",
+          "ux.scm.transfer-desk@1",
+          "check.scm.partial-receipt-race@1",
+          "scn.scm.transfer-control@1",
+          "scn.scm.transfer-exception@1",
+          "cap.scm.transfer-control@1"
+        ],
+        "firstProof": 1,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 89
+      },
+      {
+        "id": "BA24",
+        "kind": "brief",
+        "modules": [
+          "scm.transfer"
+        ],
+        "covered": [
+          "scm.transfer"
+        ],
+        "refs": [
+          "flow.scm.transfer-handoffs@1",
+          "check.scm.partial-receipt-race@1",
+          "ux.scm.transfer-desk@1",
+          "rule.scm.limit-receipt-to-shipped@1",
+          "scn.scm.transfer-exception@1",
+          "cap.scm.transfer-exception@1"
+        ],
+        "firstProof": 1,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 119
+      },
+      {
+        "id": "BA25",
+        "kind": "short",
+        "modules": [
+          "wms.outbound"
+        ],
+        "covered": [
+          "wms.outbound"
+        ],
+        "refs": [
+          "flow.wms.outbound-and-return@1",
+          "check.wms.duplicate-handoff-and-return@1",
+          "scn.wms.dock-handoff@1",
+          "rule.wms.outbound-short-pick@1",
+          "rule.wms.outbound-amount-bound@1",
+          "cap.completeness.erp-inventory-ledger@1"
+        ],
+        "firstProof": 1,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 86
+      },
+      {
+        "id": "BA25",
+        "kind": "brief",
+        "modules": [
+          "wms.outbound"
+        ],
+        "covered": [
+          "wms.outbound"
+        ],
+        "refs": [
+          "check.wms.duplicate-handoff-and-return@1",
+          "check.wms.partial-and-quarantined@1",
+          "flow.wms.outbound-and-return@1",
+          "flow.wms.inbound-handoffs@1",
+          "model.wms.outbound-handoff@1",
+          "cap.completeness.erp-inventory-ledger@1"
+        ],
+        "firstProof": 3,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 133
+      },
+      {
+        "id": "BA26",
+        "kind": "short",
+        "modules": [
+          "saas.tenant-service"
+        ],
+        "covered": [
+          "saas.tenant-service"
+        ],
+        "refs": [
+          "flow.saas.trial-to-retention@1",
+          "scn.saas.service-governance@1",
+          "rule.saas.service-governance.conditions@1",
+          "cap.saas.tenant@1",
+          "scn.saas.tenant-lifecycle@1",
+          "cap.saas.operations@1"
+        ],
+        "firstProof": 1,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 85
+      },
+      {
+        "id": "BA26",
+        "kind": "brief",
+        "modules": [
+          "saas.tenant-service",
+          "commercialization.subscription",
+          "commercialization.metering"
+        ],
+        "covered": [
+          "saas.tenant-service",
+          "commercialization.subscription",
+          "commercialization.metering"
+        ],
+        "refs": [
+          "rule.saas.service-governance.conditions@1",
+          "check.saas.bill-boundary@1",
+          "rule.saas.subscription-change.conditions@1",
+          "flow.saas.trial-to-retention@1",
+          "rule.saas.metered-pricing.conditions@1",
+          "case.saas.hybrid-bill@1"
+        ],
+        "firstProof": 4,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 100
+      },
+      {
+        "id": "BA27",
+        "kind": "short",
+        "modules": [
+          "analytics.funnel"
+        ],
+        "covered": [
+          "analytics.funnel"
+        ],
+        "refs": [
+          "check.analytics.funnel-evidence@1",
+          "flow.analytics.events-to-insight@1",
+          "cap.analytics.funnel-diagnostics@1",
+          "scn.analytics.checkout-funnel@1",
+          "rule.analytics.ordered-closed-funnel@1",
+          "case.analytics.ga4-open-closed@1"
+        ],
+        "firstProof": 1,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 87
+      },
+      {
+        "id": "BA27",
+        "kind": "brief",
+        "modules": [
+          "analytics.funnel",
+          "analytics.event-governance"
+        ],
+        "covered": [
+          "analytics.funnel",
+          "analytics.event-governance"
+        ],
+        "refs": [
+          "check.analytics.funnel-evidence@1",
+          "cap.analytics.funnel-diagnostics@1",
+          "scn.analytics.event-break@1",
+          "flow.analytics.events-to-insight@1",
+          "model.analytics.event-funnel@1",
+          "cap.analytics.event-acceptance@1"
+        ],
+        "firstProof": 1,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 115
+      },
+      {
+        "id": "BA28",
+        "kind": "short",
+        "modules": [
+          "finance.period-close"
+        ],
+        "covered": [
+          "finance.period-close"
+        ],
+        "refs": [
+          "check.r2r.cost-delta@1",
+          "flow.r2r.record-to-report@1",
+          "cap.r2r.lock-report@1",
+          "scn.r2r.lock-report@1",
+          "scn.r2r.source-voucher@1",
+          "cap.r2r.month-close@1"
+        ],
+        "firstProof": 5,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 83
+      },
+      {
+        "id": "BA28",
+        "kind": "brief",
+        "modules": [
+          "finance.period-close"
+        ],
+        "covered": [
+          "finance.period-close"
+        ],
+        "refs": [
+          "check.r2r.cost-delta@1",
+          "flow.r2r.record-to-report@1",
+          "ux.r2r.month-close-desk@1",
+          "rule.ads.invoice-reconciliation.adjust@1",
+          "check.p2m.closed-lot@1",
+          "cap.r2r.month-close@1"
+        ],
+        "firstProof": 3,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 109
+      },
+      {
+        "id": "BA29",
+        "kind": "short",
+        "modules": [
+          "erp.production-planning"
+        ],
+        "covered": [
+          "erp.production-planning"
+        ],
+        "refs": [
+          "scn.p2m.mps-mrp@1",
+          "scn.p2m.defect@1",
+          "flow.p2m.plan-to-manufacture@1",
+          "rule.p2m.mps-mrp.boundary@1",
+          "scn.p2m.inspection@1",
+          "cap.p2m.defect@1"
+        ],
+        "firstProof": 2,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 83
+      },
+      {
+        "id": "BA29",
+        "kind": "brief",
+        "modules": [
+          "erp.production-planning",
+          "manufacturing.shop-floor",
+          "manufacturing.quality-disposition"
+        ],
+        "covered": [
+          "erp.production-planning",
+          "manufacturing.shop-floor",
+          "manufacturing.quality-disposition"
+        ],
+        "refs": [
+          "cap.p2m.plan@1",
+          "ux.p2m.quality-desk@1",
+          "check.p2m.closed-lot@1",
+          "scn.p2m.mps-mrp@1",
+          "rule.p2m.defect.boundary@1",
+          "cap.p2m.floor@1"
+        ],
+        "firstProof": 6,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 88
+      },
+      {
+        "id": "BA30",
+        "kind": "short",
+        "modules": [
+          "community.moderation"
+        ],
+        "covered": [
+          "community.moderation"
+        ],
+        "refs": [
+          "check.community.flag-appeal@1",
+          "flow.community.flag-review-appeal@1",
+          "ux.community.review-queue@1",
+          "scn.community.appeal-reversal@1",
+          "scn.community.repeated-flags@1",
+          "cap.community.appeal@1"
+        ],
+        "firstProof": 2,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 91
+      },
+      {
+        "id": "BA30",
+        "kind": "brief",
+        "modules": [
+          "community.moderation"
+        ],
+        "covered": [
+          "community.moderation"
+        ],
+        "refs": [
+          "flow.community.flag-review-appeal@1",
+          "ux.community.review-queue@1",
+          "check.community.flag-appeal@1",
+          "cap.community.moderation@1",
+          "rule.community.decision-and-effect@1",
+          "cap.community.appeal@1"
+        ],
+        "firstProof": 1,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 108
+      },
+      {
+        "id": "BA01",
+        "kind": "natural",
+        "modules": [
+          "membership.onboarding"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 93
+      },
+      {
+        "id": "BA02",
+        "kind": "natural",
+        "modules": [
+          "marketing.coupon"
+        ],
+        "covered": [
+          "marketing.coupon"
+        ],
+        "refs": [
+          "ux.coupon.redemption-ledger@1",
+          "flow.coupon.lifecycle@1",
+          "ux.coupon.campaign-editor@1",
+          "ux.coupon.issuance-control@1",
+          "rule.coupon.claim-window@1",
+          "scn.coupon.configure@1"
+        ],
+        "firstProof": 1,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 93
+      },
+      {
+        "id": "BA03",
+        "kind": "natural",
+        "modules": [
+          "discovery.search-ops"
+        ],
+        "covered": [
+          "discovery.search-ops"
+        ],
+        "refs": [
+          "ux.search.synonym-review@1",
+          "ux.search.synonym-change-review@1",
+          "rule.search.lexicon-live-gate@1",
+          "ux.search.lexicon-release-receipts@1",
+          "rule.search.directional-expansion@1",
+          "fn.search.query-replay@1"
+        ],
+        "firstProof": null,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 110
+      },
+      {
+        "id": "BA04",
+        "kind": "natural",
+        "modules": [
+          "discovery.delivery"
+        ],
+        "covered": [],
+        "refs": [
+          "ux.ads.invoice-reconciliation.adjust@1",
+          "ux.ads.billing-difference-desk@1",
+          "ux.ads.invoice-reconciliation.event-review@1",
+          "flow.ads.invoice-reconciliation@1",
+          "rule.ads.invoice-reconciliation.adjust@1",
+          "check.ads.invoice-reconciliation@1"
+        ],
+        "firstProof": 1,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 86
+      },
+      {
+        "id": "BA05",
+        "kind": "natural",
+        "modules": [
+          "c-end.profile"
+        ],
+        "covered": [
+          "c-end.profile"
+        ],
+        "refs": [
+          "ux.consumer.profile-service.overview@1",
+          "ux.aftersale.case-detail@1",
+          "ux.consumer.profile-service.authorized-support@1",
+          "scn.delivery.digital-refund-revocation@1",
+          "check.consumer.profile-service@1",
+          "access.consumer.profile-order-grants@1"
+        ],
+        "firstProof": 3,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 111
+      },
+      {
+        "id": "BA06",
+        "kind": "natural",
+        "modules": [
+          "c-end.notifications"
+        ],
+        "covered": [
+          "c-end.notifications"
+        ],
+        "refs": [
+          "rule.consumer.order-notice-recovery.inbox@1",
+          "ux.consumer.order-notice-recovery.inbox@1",
+          "ux.consumer.order-notice-recovery.audit@1",
+          "rule.consumer.order-notice-recovery.audit@1",
+          "check.consumer.order-notice-recovery@1",
+          "flow.consumer.order-notice-recovery@1"
+        ],
+        "firstProof": 1,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 105
+      },
+      {
+        "id": "BA07",
+        "kind": "natural",
+        "modules": [
+          "marketing.new-users"
+        ],
+        "covered": [
+          "marketing.new-users"
+        ],
+        "refs": [
+          "fn.growth.first-order-entry.claim@1",
+          "ux.product.list@1",
+          "scn.growth.first-order-entry.claim@1",
+          "ux.product.channel-review@1",
+          "ux.growth.first-order-entry.claim@1",
+          "cap.marketing.new-users@1"
+        ],
+        "firstProof": 3,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 97
+      },
+      {
+        "id": "BA08",
+        "kind": "natural",
+        "modules": [
+          "marketing.task"
+        ],
+        "covered": [
+          "marketing.task"
+        ],
+        "refs": [
+          "check.growth.task-reward@1",
+          "rule.growth.task-reward.progress@1",
+          "flow.growth.task-reward@1",
+          "rule.growth.task-reward.operator@1",
+          "model.growth.task-reward@1",
+          "flow.growth.first-order-entry@1"
+        ],
+        "firstProof": 1,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 84
+      },
+      {
+        "id": "BA09",
+        "kind": "natural",
+        "modules": [
+          "marketing.invite"
+        ],
+        "covered": [
+          "marketing.invite"
+        ],
+        "refs": [
+          "ux.growth.referral-reward.settle@1",
+          "ux.growth.referral-reward.bind@1",
+          "fn.growth.referral-reward.settle@1",
+          "fn.growth.referral-reward.bind@1",
+          "scn.growth.referral-reward.settle@1",
+          "cap.marketing.invite@1"
+        ],
+        "firstProof": 1,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 101
+      },
+      {
+        "id": "BA10",
+        "kind": "natural",
+        "modules": [
+          "membership.points"
+        ],
+        "covered": [
+          "membership.points"
+        ],
+        "refs": [
+          "ux.points.consumer-wallet@1",
+          "rule.points.expiry-and-holds@1",
+          "ux.points.account-console@1",
+          "flow.points.order-reward-reversal@1",
+          "metric.points.ledger-variance@1",
+          "check.points.expiry-refund-race@1"
+        ],
+        "firstProof": 2,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 82
+      },
+      {
+        "id": "BA11",
+        "kind": "natural",
+        "modules": [
+          "membership.tier"
+        ],
+        "covered": [
+          "membership.tier"
+        ],
+        "refs": [
+          "ux.operation.benefit.workspace@1",
+          "flow.membership.tier-recalculation@1",
+          "ux.aftersale.split-refund-desk@1",
+          "rule.operation.benefit.conditions@1",
+          "ux.operation.tier.workspace@1",
+          "cap.operation.tier@1"
+        ],
+        "firstProof": 2,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 112
+      },
+      {
+        "id": "BA12",
+        "kind": "natural",
+        "modules": [
+          "ecommerce.store"
+        ],
+        "covered": [
+          "ecommerce.store"
+        ],
+        "refs": [
+          "scn.shop.bulk-admission@1",
+          "ux.shop.home-editor@1",
+          "cap.shop.admission@2",
+          "ux.shop.list@2",
+          "fn.shop.batch-intake@1",
+          "cap.shop.intake@2"
+        ],
+        "firstProof": 4,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 106
+      },
+      {
+        "id": "BA13",
+        "kind": "natural",
+        "modules": [
+          "ecommerce.cart"
+        ],
+        "covered": [
+          "ecommerce.cart"
+        ],
+        "refs": [
+          "ux.completeness.cart-recovery.workspace@1",
+          "ux.product.channel-review@1",
+          "fn.completeness.cart-recovery.review@1",
+          "ux.product.list@1",
+          "scn.completeness.cart-recovery@1",
+          "cap.completeness.cart-recovery@1"
+        ],
+        "firstProof": 6,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 118
+      },
+      {
+        "id": "BA14",
+        "kind": "natural",
+        "modules": [
+          "ecommerce.after-sale"
+        ],
+        "covered": [
+          "ecommerce.after-sale"
+        ],
+        "refs": [
+          "rule.aftersale.multi-return@1",
+          "check.aftersale.split-refund-stall@1",
+          "rule.payment.refundable@1",
+          "flow.commerce.digital-rights-reconciliation@1",
+          "scn.aftersale.escalation@1",
+          "cap.aftersale.escalation@1"
+        ],
+        "firstProof": 4,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 98
+      },
+      {
+        "id": "BA15",
+        "kind": "natural",
+        "modules": [
+          "b-end.approval-routing"
+        ],
+        "covered": [
+          "b-end.approval-routing"
+        ],
+        "refs": [
+          "rule.approval.version-and-owner@1",
+          "check.approval.concurrent-decision-and-overdue@1",
+          "ux.approval.routing-and-conflict-desk@1",
+          "cap.approval.delegate-task@1",
+          "cap.approval.routing@1",
+          "scn.approval.delegate-task@1"
+        ],
+        "firstProof": 1,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 102
+      },
+      {
+        "id": "BA16",
+        "kind": "natural",
+        "modules": [
+          "b-end.exchange"
+        ],
+        "covered": [
+          "b-end.exchange"
+        ],
+        "refs": [
+          "ux.admin.import-recovery-desk@1",
+          "ux.generic.import-review@1",
+          "ux.operation.exchange.workspace@1",
+          "rule.operation.exchange.conditions@1",
+          "flow.operation.exchange.lifecycle@1",
+          "check.operation.exchange.acceptance@1"
+        ],
+        "firstProof": 1,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 94
+      },
+      {
+        "id": "BA17",
+        "kind": "natural",
+        "modules": [
+          "commercialization.cps"
+        ],
+        "covered": [
+          "commercialization.cps"
+        ],
+        "refs": [
+          "ux.completeness.commission-reconciliation.workspace@1",
+          "rule.completeness.commission-reconciliation.control@1",
+          "scn.completeness.commission-reconciliation@1",
+          "check.completeness.commission-reconciliation.acceptance@1",
+          "fn.commercial.approve-credit-adjustment@1",
+          "cap.completeness.commission-reconciliation@1"
+        ],
+        "firstProof": 3,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 140
+      },
+      {
+        "id": "BA18",
+        "kind": "natural",
+        "modules": [
+          "open-platform.developer"
+        ],
+        "covered": [
+          "open-platform.developer"
+        ],
+        "refs": [
+          "rule.integration.app-transition.migration@1",
+          "scn.integration.app-transition.migration@1",
+          "cap.integration.developer@1",
+          "cap.integration.transition-retirement@1",
+          "fn.integration.app-transition.migration@1"
+        ],
+        "firstProof": 2,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 104
+      },
+      {
+        "id": "BA19",
+        "kind": "natural",
+        "modules": [
+          "open-platform.webhook"
+        ],
+        "covered": [
+          "open-platform.webhook"
+        ],
+        "refs": [
+          "check.integration.webhook-replay@1",
+          "flow.integration.partner-journey@1",
+          "scn.integration.duplicate-delivery@1",
+          "cap.integration.delivery@1",
+          "fn.integration.reconcile-event@1",
+          "access.integration.installation-boundaries@1"
+        ],
+        "firstProof": 1,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 121
+      },
+      {
+        "id": "BA20",
+        "kind": "natural",
+        "modules": [
+          "crm.leads"
+        ],
+        "covered": [
+          "crm.leads"
+        ],
+        "refs": [
+          "ux.crm.lead-desk@1",
+          "flow.crm.inquiry-to-deal@1",
+          "scn.crm.duplicate-intake@1",
+          "model.crm.customer-lead-deal@1",
+          "cap.crm.lead-management@1",
+          "cap.crm.identity-review@1"
+        ],
+        "firstProof": 1,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 125
+      },
+      {
+        "id": "BA21",
+        "kind": "natural",
+        "modules": [
+          "crm.quotation-contract"
+        ],
+        "covered": [
+          "crm.quotation-contract"
+        ],
+        "refs": [
+          "ux.crm.enterprise-quote-contract@1",
+          "fn.crm.confirm-quote-contract-version@1",
+          "scn.crm.quote-contract-handoff@1",
+          "cap.crm.quote-contract-handoff@1",
+          "rule.crm.accept-live-quote@1",
+          "cap.crm.customer-records@1"
+        ],
+        "firstProof": 1,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 140
+      },
+      {
+        "id": "BA22",
+        "kind": "natural",
+        "modules": [
+          "erp.procure-pay"
+        ],
+        "covered": [
+          "erp.procure-pay"
+        ],
+        "refs": [
+          "ux.erp.invoice-match-review@1",
+          "flow.erp.procure-pay-handoffs@1",
+          "rule.erp.invoice-receipt-remaining@1",
+          "ux.erp.ap-hold-workbench@1",
+          "case.erp.d365-invoice-matching@1",
+          "cap.completeness.erp-inventory-ledger@1"
+        ],
+        "firstProof": null,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 120
+      },
+      {
+        "id": "BA23",
+        "kind": "natural",
+        "modules": [
+          "erp.inventory"
+        ],
+        "covered": [
+          "erp.inventory"
+        ],
+        "refs": [
+          "ux.completeness.erp-inventory-ledger.workspace@1",
+          "ux.erp.invoice-match-review@1",
+          "ux.wms.receipt-and-quality-desk@1",
+          "rule.completeness.erp-inventory-ledger.control@1",
+          "ux.erp.ap-hold-workbench@1",
+          "fn.completeness.erp-inventory-ledger.review@1"
+        ],
+        "firstProof": 6,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 123
+      },
+      {
+        "id": "BA24",
+        "kind": "natural",
+        "modules": [
+          "scm.transfer"
+        ],
+        "covered": [
+          "scm.transfer"
+        ],
+        "refs": [
+          "ux.scm.transfer-desk@1",
+          "flow.scm.transfer-handoffs@1",
+          "check.scm.partial-receipt-race@1",
+          "rule.scm.limit-receipt-to-shipped@1",
+          "metric.scm.due-transfer-shortage@1",
+          "fn.scm.resolve-short-in-transit@1"
+        ],
+        "firstProof": 1,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 133
+      },
+      {
+        "id": "BA25",
+        "kind": "natural",
+        "modules": [
+          "wms.outbound"
+        ],
+        "covered": [
+          "wms.outbound"
+        ],
+        "refs": [
+          "flow.wms.outbound-and-return@1",
+          "check.wms.duplicate-handoff-and-return@1",
+          "cap.wms.dock-handoff@1",
+          "scn.wms.dock-handoff@1",
+          "model.wms.outbound-handoff@1",
+          "cap.completeness.erp-inventory-ledger@1"
+        ],
+        "firstProof": 1,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 124
+      },
+      {
+        "id": "BA26",
+        "kind": "natural",
+        "modules": [
+          "saas.tenant-service"
+        ],
+        "covered": [
+          "saas.tenant-service"
+        ],
+        "refs": [
+          "rule.saas.subscription-change.conditions@1",
+          "flow.saas.trial-to-retention@1",
+          "cap.saas.subscription-change@1",
+          "rule.saas.enterprise-identity.conditions@1",
+          "fn.saas.subscription-change.operate@1",
+          "cap.saas.renewal-product-policy@1"
+        ],
+        "firstProof": 2,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 126
+      },
+      {
+        "id": "BA27",
+        "kind": "natural",
+        "modules": [
+          "analytics.funnel"
+        ],
+        "covered": [
+          "analytics.funnel"
+        ],
+        "refs": [
+          "fn.analytics.inspect-funnel@1",
+          "ux.account.identity-ops@1",
+          "ux.analytics.checkout-funnel@1",
+          "cap.membership.identity@1",
+          "scn.analytics.checkout-funnel@1",
+          "cap.account.merge-conflict@1"
+        ],
+        "firstProof": 1,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 113
+      },
+      {
+        "id": "BA28",
+        "kind": "natural",
+        "modules": [
+          "finance.period-close"
+        ],
+        "covered": [
+          "finance.period-close"
+        ],
+        "refs": [
+          "ux.r2r.month-close-desk@1",
+          "cap.r2r.month-close@1",
+          "flow.r2r.record-to-report@1",
+          "rule.r2r.cutoff@1",
+          "check.r2r.cost-delta@1",
+          "cap.r2r.lock-report@1"
+        ],
+        "firstProof": 1,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 127
+      },
+      {
+        "id": "BA29",
+        "kind": "natural",
+        "modules": [
+          "erp.production-planning"
+        ],
+        "covered": [
+          "erp.production-planning"
+        ],
+        "refs": [
+          "rule.p2m.bom-route.boundary@1",
+          "rule.p2m.defect.boundary@1",
+          "check.p2m.closed-lot@1",
+          "rule.p2m.capacity.boundary@1",
+          "rule.p2m.inspection.boundary@1",
+          "flow.p2m.plan-to-manufacture@1"
+        ],
+        "firstProof": 4,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 141
+      },
+      {
+        "id": "BA30",
+        "kind": "natural",
+        "modules": [
+          "community.moderation"
+        ],
+        "covered": [
+          "community.moderation"
+        ],
+        "refs": [
+          "ux.community.review-queue@1",
+          "flow.community.flag-review-appeal@1",
+          "rule.community.decision-and-effect@1",
+          "cap.community.moderation@1",
+          "model.community.moderation-case@1",
+          "cap.community.appeal@1"
+        ],
+        "firstProof": 2,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 105
+      },
+      {
+        "id": "EX01",
+        "kind": "natural",
+        "modules": [
+          "marketing.new-users",
+          "marketing.task",
+          "marketing.invite",
+          "marketing.risk",
+          "marketing.analysis"
+        ],
+        "covered": [
+          "marketing.new-users",
+          "marketing.task",
+          "marketing.invite",
+          "marketing.risk",
+          "marketing.analysis"
+        ],
+        "refs": [
+          "ux.growth.campaign-increment-review@1",
+          "ux.growth.referral-reward.settle@1",
+          "ux.growth.first-order-entry.claim@1",
+          "ux.growth.task-reward.operator@1",
+          "fn.growth.compare-effective-contribution@1",
+          "check.growth.mature-orders-and-budget-gate@1"
+        ],
+        "firstProof": null,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 112
+      },
+      {
+        "id": "EX02",
+        "kind": "natural",
+        "modules": [
+          "commercialization.cpc",
+          "commercialization.cpm",
+          "commercialization.cpa"
+        ],
+        "covered": [
+          "commercialization.cpc",
+          "commercialization.cpm",
+          "commercialization.cpa"
+        ],
+        "refs": [
+          "cap.commercialization.cpm@1",
+          "cap.commercialization.cpc@1",
+          "cap.commercialization.cpa@1",
+          "model.discovery.delivery-event@1",
+          "cap.discovery.budget-bid@1",
+          "cap.commercialization.lead@1"
+        ],
+        "firstProof": null,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 137
+      },
+      {
+        "id": "EX03",
+        "kind": "natural",
+        "modules": [
+          "ecommerce.store",
+          "ecommerce.merchant"
+        ],
+        "covered": [],
+        "refs": [],
+        "firstProof": null,
+        "missingReason": "NO_EVIDENCE",
+        "millis": 142
+      },
+      {
+        "id": "EX04",
+        "kind": "natural",
+        "modules": [
+          "c-end.orders"
+        ],
+        "covered": [],
+        "refs": [
+          "rule.catalog.product-variant-gates@1",
+          "rule.product.sale-gates@1",
+          "model.product.sku@1",
+          "cap.product.lifecycle@1",
+          "scn.product.stop-channel@1",
+          "cap.product.channel-publication@1"
+        ],
+        "firstProof": null,
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 140
+      }
+    ]
+  },
+  "updated-r55": {
+    "release": 55,
+    "stats": {
+      "short": {
+        "cases": 30,
+        "anyModule": 30,
+        "allModules": 30,
+        "firstProof": 28,
+        "meanReciprocalRank": 0.663,
+        "p95Millis": 433,
+        "withCurrentProof": 30
+      },
+      "brief": {
+        "cases": 30,
+        "anyModule": 30,
+        "allModules": 30,
+        "firstProof": 29,
+        "meanReciprocalRank": 0.524,
+        "p95Millis": 398,
+        "withCurrentProof": 30
+      },
+      "natural": {
+        "cases": 34,
+        "anyModule": 34,
+        "allModules": 34,
+        "firstProof": 26,
+        "meanReciprocalRank": 0.516,
+        "p95Millis": 357,
+        "withCurrentProof": 29
+      }
+    },
+    "questions": [
+      {
+        "id": "BA01",
+        "kind": "short",
+        "modules": [
+          "membership.onboarding"
+        ],
+        "covered": [
+          "membership.onboarding"
+        ],
+        "refs": [
+          "check.account.full-entry-acceptance@1",
+          "flow.account.register-to-session@1",
+          "scn.account.sign-in@1",
+          "check.account.resend-and-order-resume@1",
+          "scn.account.self-register@1",
+          "cap.account.self-register@1"
+        ],
+        "firstProof": null,
+        "currentProof": 1,
+        "displayedModules": [
+          "membership.onboarding"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 435
+      },
+      {
+        "id": "BA01",
+        "kind": "brief",
+        "modules": [
+          "membership.onboarding",
+          "membership.account"
+        ],
+        "covered": [
+          "membership.onboarding",
+          "membership.account"
+        ],
+        "refs": [
+          "flow.account.security-lifecycle@1",
+          "scn.account.resend-and-order-resume@1",
+          "check.account.recover-and-close-acceptance@1",
+          "flow.account.register-to-session@1",
+          "rule.account.verified-recovery.conditions@1",
+          "cap.account.sign-in@1"
+        ],
+        "firstProof": null,
+        "currentProof": 2,
+        "displayedModules": [
+          "membership.onboarding",
+          "membership.account"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 436
+      },
+      {
+        "id": "BA02",
+        "kind": "short",
+        "modules": [
+          "marketing.coupon"
+        ],
+        "covered": [
+          "marketing.coupon"
+        ],
+        "refs": [
+          "flow.coupon.lifecycle@1",
+          "scn.coupon.configure@1",
+          "scn.coupon.restore@1",
+          "check.coupon.stop-and-reconcile@1",
+          "check.coupon.threshold-preview-invariants@1",
+          "cap.coupon.application@1"
+        ],
+        "firstProof": 1,
+        "currentProof": 1,
+        "displayedModules": [
+          "marketing.coupon"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 433
+      },
+      {
+        "id": "BA02",
+        "kind": "brief",
+        "modules": [
+          "marketing.coupon"
+        ],
+        "covered": [
+          "marketing.coupon"
+        ],
+        "refs": [
+          "flow.coupon.lifecycle@1",
+          "check.aftersale.split-refund-stall@1",
+          "check.coupon.stop-and-reconcile@1",
+          "scn.payment.partial-refund@1",
+          "ux.coupon.redemption-ledger@1",
+          "cap.payment.refund-reconcile@1"
+        ],
+        "firstProof": 1,
+        "currentProof": 1,
+        "displayedModules": [
+          "marketing.coupon",
+          "ecommerce.after-sale"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 381
+      },
+      {
+        "id": "BA03",
+        "kind": "short",
+        "modules": [
+          "discovery.search-ops"
+        ],
+        "covered": [
+          "discovery.search-ops"
+        ],
+        "refs": [
+          "flow.search.policy-release@1",
+          "ux.search.query-diagnostics@1",
+          "ux.search.strategy-workbench@1",
+          "cap.discovery.search-ops@1",
+          "check.search.exact-term-guard@1",
+          "scn.search.zero-result-investigation@1"
+        ],
+        "firstProof": 1,
+        "currentProof": 1,
+        "displayedModules": [
+          "discovery.search-ops",
+          "discovery.synonyms"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 341
+      },
+      {
+        "id": "BA03",
+        "kind": "brief",
+        "modules": [
+          "discovery.search-ops",
+          "discovery.synonyms"
+        ],
+        "covered": [
+          "discovery.search-ops",
+          "discovery.synonyms"
+        ],
+        "refs": [
+          "check.search.exact-term-guard@1",
+          "check.search.synonym-design-walkthrough@1",
+          "flow.search.policy-release@1",
+          "flow.search.lexicon-change-and-recovery@1",
+          "ux.search.synonym-review@1",
+          "rule.search.manual-placement@1"
+        ],
+        "firstProof": 3,
+        "currentProof": 3,
+        "displayedModules": [
+          "discovery.search-ops",
+          "discovery.synonyms",
+          "discovery.retrieval"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 398
+      },
+      {
+        "id": "BA04",
+        "kind": "short",
+        "modules": [
+          "discovery.delivery"
+        ],
+        "covered": [
+          "discovery.delivery"
+        ],
+        "refs": [
+          "check.ads.invoice-reconciliation@1",
+          "scn.ads.measure@1",
+          "flow.discovery.search-reco-ad-delivery@2",
+          "flow.ads.invoice-reconciliation@1",
+          "flow.ads.two-region-delivery@1",
+          "cap.ads.delivery@1"
+        ],
+        "firstProof": 1,
+        "currentProof": 1,
+        "displayedModules": [
+          "discovery.campaign",
+          "discovery.delivery",
+          "discovery.billing",
+          "commercialization.metering",
+          "discovery.ad-group",
+          "discovery.attribution"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 179
+      },
+      {
+        "id": "BA04",
+        "kind": "brief",
+        "modules": [
+          "discovery.delivery",
+          "discovery.billing",
+          "discovery.budget-bid"
+        ],
+        "covered": [
+          "discovery.delivery",
+          "discovery.billing",
+          "discovery.budget-bid"
+        ],
+        "refs": [
+          "check.ads.two-region-delivery@1",
+          "flow.ads.invoice-reconciliation@1",
+          "flow.ads.delivery-control@1",
+          "flow.ads.two-region-delivery@1",
+          "check.ads.invoice-reconciliation@1",
+          "check.ads.revision-and-pause@1"
+        ],
+        "firstProof": 1,
+        "currentProof": 1,
+        "displayedModules": [
+          "discovery.billing",
+          "discovery.budget-bid",
+          "discovery.campaign",
+          "discovery.delivery",
+          "discovery.ad-group",
+          "commercialization.metering"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 312
+      },
+      {
+        "id": "BA05",
+        "kind": "short",
+        "modules": [
+          "c-end.profile"
+        ],
+        "covered": [
+          "c-end.profile"
+        ],
+        "refs": [
+          "flow.consumer.profile-service@1",
+          "check.consumer.profile-service@1",
+          "scn.consumer.profile-service.overview@1",
+          "model.consumer.profile-service@1",
+          "rule.consumer.profile-service.overview@1",
+          "cap.consumer.order-return@1"
+        ],
+        "firstProof": 3,
+        "currentProof": 2,
+        "displayedModules": [
+          "c-end.profile",
+          "membership.account"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 284
+      },
+      {
+        "id": "BA05",
+        "kind": "brief",
+        "modules": [
+          "c-end.profile"
+        ],
+        "covered": [
+          "c-end.profile"
+        ],
+        "refs": [
+          "check.consumer.parcel-service-walkthrough@1",
+          "check.consumer.profile-service@1",
+          "scn.aftersale.partial-return@1",
+          "model.consumer.profile-service@1",
+          "scn.consumer.partial-parcel-and-return@1",
+          "cap.aftersale.intake@1"
+        ],
+        "firstProof": 4,
+        "currentProof": 2,
+        "displayedModules": [
+          "c-end.orders",
+          "c-end.profile",
+          "ecommerce.after-sale",
+          "membership.account",
+          "ecommerce.order"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 184
+      },
+      {
+        "id": "BA06",
+        "kind": "short",
+        "modules": [
+          "c-end.notifications"
+        ],
+        "covered": [
+          "c-end.notifications"
+        ],
+        "refs": [
+          "check.consumer.order-notice-recovery@1",
+          "flow.consumer.order-notice-recovery@1",
+          "scn.consumer.order-notice-recovery.inbox@1",
+          "rule.consumer.order-notice-recovery.inbox@1",
+          "flow.consumer.storefront-to-service@1",
+          "cap.consumer.notifications@1"
+        ],
+        "firstProof": 1,
+        "currentProof": 1,
+        "displayedModules": [
+          "c-end.notifications",
+          "b-end.notifications",
+          "c-end.feedback",
+          "c-end.cart",
+          "c-end.home",
+          "c-end.list"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 165
+      },
+      {
+        "id": "BA06",
+        "kind": "brief",
+        "modules": [
+          "c-end.notifications",
+          "c-end.orders"
+        ],
+        "covered": [
+          "c-end.notifications",
+          "c-end.orders"
+        ],
+        "refs": [
+          "check.consumer.parcel-service-walkthrough@1",
+          "check.consumer.order-notice-recovery@1",
+          "scn.consumer.partial-parcel-and-return@1",
+          "scn.consumer.order-notice-recovery.inbox@1",
+          "flow.consumer.storefront-to-service@1",
+          "cap.consumer.notifications@1"
+        ],
+        "firstProof": 2,
+        "currentProof": 2,
+        "displayedModules": [
+          "c-end.notifications",
+          "c-end.orders",
+          "c-end.feedback",
+          "b-end.notifications",
+          "c-end.cart",
+          "c-end.home"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 186
+      },
+      {
+        "id": "BA07",
+        "kind": "short",
+        "modules": [
+          "marketing.new-users"
+        ],
+        "covered": [
+          "marketing.new-users"
+        ],
+        "refs": [
+          "flow.growth.first-order-entry@1",
+          "check.growth.first-order-entry@1",
+          "check.discovery.natural-business-questions@1",
+          "ux.growth.first-order-entry.claim@1",
+          "cap.marketing.new-users@1",
+          "scn.growth.first-order-entry.claim@1"
+        ],
+        "firstProof": 1,
+        "currentProof": 1,
+        "displayedModules": [
+          "marketing.new-users",
+          "membership.benefit"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 142
+      },
+      {
+        "id": "BA07",
+        "kind": "brief",
+        "modules": [
+          "marketing.new-users",
+          "marketing.coupon"
+        ],
+        "covered": [
+          "marketing.new-users",
+          "marketing.coupon"
+        ],
+        "refs": [
+          "scn.payment.partial-refund@1",
+          "check.growth.first-order-entry@1",
+          "check.coupon.stop-and-reconcile@1",
+          "check.aftersale.split-refund-stall@1",
+          "rule.growth.first-order-entry.claim@1",
+          "cap.payment.refund-reconcile@1"
+        ],
+        "firstProof": 2,
+        "currentProof": 2,
+        "displayedModules": [
+          "ecommerce.after-sale",
+          "marketing.new-users",
+          "marketing.coupon",
+          "marketing.invite",
+          "membership.benefit"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 159
+      },
+      {
+        "id": "BA08",
+        "kind": "short",
+        "modules": [
+          "marketing.task"
+        ],
+        "covered": [
+          "marketing.task"
+        ],
+        "refs": [
+          "check.growth.task-reward@1",
+          "scn.growth.task-reward.operator@1",
+          "scn.growth.task-reward.progress@1",
+          "flow.growth.task-reward@1",
+          "rule.growth.task-reward.operator@1",
+          "cap.marketing.task@1"
+        ],
+        "firstProof": 1,
+        "currentProof": 1,
+        "displayedModules": [
+          "marketing.task"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 144
+      },
+      {
+        "id": "BA08",
+        "kind": "brief",
+        "modules": [
+          "marketing.task"
+        ],
+        "covered": [
+          "marketing.task"
+        ],
+        "refs": [
+          "check.growth.task-reward@1",
+          "scn.growth.task-reward.operator@1",
+          "scn.growth.task-reward.progress@1",
+          "rule.growth.task-reward.operator@1",
+          "rule.growth.task-reward.progress@1",
+          "cap.marketing.task@1"
+        ],
+        "firstProof": 1,
+        "currentProof": 1,
+        "displayedModules": [
+          "marketing.task",
+          "marketing.checkin"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 131
+      },
+      {
+        "id": "BA09",
+        "kind": "short",
+        "modules": [
+          "marketing.invite"
+        ],
+        "covered": [
+          "marketing.invite"
+        ],
+        "refs": [
+          "check.growth.referral-reward@1",
+          "flow.growth.referral-reward@1",
+          "scn.growth.referral-reward.settle@1",
+          "scn.growth.referral-reward.bind@1",
+          "cap.marketing.invite@1",
+          "cap.consumer.sharing@1"
+        ],
+        "firstProof": 1,
+        "currentProof": 1,
+        "displayedModules": [
+          "marketing.invite"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 167
+      },
+      {
+        "id": "BA09",
+        "kind": "brief",
+        "modules": [
+          "marketing.invite",
+          "marketing.benefit-center"
+        ],
+        "covered": [
+          "marketing.invite",
+          "marketing.benefit-center"
+        ],
+        "refs": [
+          "check.benefit.unknown-claim-with-redeemed-proof@1",
+          "check.growth.referral-reward@1",
+          "ux.growth.referral-reward.settle@1",
+          "scn.growth.referral-reward.bind@1",
+          "scn.benefit.grant-unknown@1",
+          "cap.benefit.delivery-ledger@1"
+        ],
+        "firstProof": 2,
+        "currentProof": 2,
+        "displayedModules": [
+          "marketing.benefit-center",
+          "marketing.invite",
+          "marketing.campaign-center",
+          "marketing.new-users",
+          "marketing.red-packet",
+          "marketing.task"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 182
+      },
+      {
+        "id": "BA10",
+        "kind": "short",
+        "modules": [
+          "membership.points"
+        ],
+        "covered": [
+          "membership.points"
+        ],
+        "refs": [
+          "flow.points.order-reward-reversal@1",
+          "scn.points.purchase-credit@1",
+          "check.points.expiry-refund-race@1",
+          "scn.points.redeem-held-reward@1",
+          "flow.membership.tier-recalculation@1",
+          "cap.membership.points@1"
+        ],
+        "firstProof": 1,
+        "currentProof": 1,
+        "displayedModules": [
+          "membership.points",
+          "membership.tier"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 155
+      },
+      {
+        "id": "BA10",
+        "kind": "brief",
+        "modules": [
+          "membership.points"
+        ],
+        "covered": [
+          "membership.points"
+        ],
+        "refs": [
+          "flow.points.order-reward-reversal@1",
+          "check.points.expiry-refund-race@1",
+          "model.points.account-ledger@1",
+          "scn.points.purchase-credit@1",
+          "ux.points.consumer-wallet@1",
+          "cap.membership.points@1"
+        ],
+        "firstProof": 1,
+        "currentProof": 1,
+        "displayedModules": [
+          "membership.points"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 198
+      },
+      {
+        "id": "BA11",
+        "kind": "short",
+        "modules": [
+          "membership.tier"
+        ],
+        "covered": [
+          "membership.tier"
+        ],
+        "refs": [
+          "check.operation.benefit.acceptance@1",
+          "flow.membership.tier-recalculation@1",
+          "check.growth.first-order-entry@1",
+          "check.operation.tier.acceptance@1",
+          "flow.operation.benefit.lifecycle@1",
+          "cap.operation.tier@1"
+        ],
+        "firstProof": 2,
+        "currentProof": 2,
+        "displayedModules": [
+          "membership.benefit",
+          "membership.tier",
+          "marketing.new-users",
+          "membership.points"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 130
+      },
+      {
+        "id": "BA11",
+        "kind": "brief",
+        "modules": [
+          "membership.tier",
+          "membership.benefit"
+        ],
+        "covered": [
+          "membership.tier",
+          "membership.benefit"
+        ],
+        "refs": [
+          "check.operation.benefit.acceptance@1",
+          "check.operation.tier.acceptance@1",
+          "scn.payment.partial-refund@1",
+          "scn.operation.benefit.restore-used@1",
+          "flow.membership.tier-recalculation@1",
+          "cap.operation.benefit.restore-used@1"
+        ],
+        "firstProof": 5,
+        "currentProof": 2,
+        "displayedModules": [
+          "membership.benefit",
+          "membership.tier",
+          "ecommerce.after-sale",
+          "membership.points"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 152
+      },
+      {
+        "id": "BA12",
+        "kind": "short",
+        "modules": [
+          "ecommerce.store"
+        ],
+        "covered": [
+          "ecommerce.store"
+        ],
+        "refs": [
+          "flow.shop.exit-open-orders@1",
+          "ux.shop.home-editor@1",
+          "check.shop.exit-open-orders@1",
+          "scn.shop.exit-open-orders@1",
+          "scn.shop.profile@1",
+          "cap.shop.lifecycle@2"
+        ],
+        "firstProof": null,
+        "currentProof": 1,
+        "displayedModules": [
+          "ecommerce.store",
+          "ecommerce.merchant"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 134
+      },
+      {
+        "id": "BA12",
+        "kind": "brief",
+        "modules": [
+          "ecommerce.store",
+          "ecommerce.merchant"
+        ],
+        "covered": [
+          "ecommerce.store",
+          "ecommerce.merchant"
+        ],
+        "refs": [
+          "check.shop.exit-open-orders@1",
+          "scn.shop.exit-open-orders@1",
+          "flow.shop.exit-open-orders@1",
+          "ux.shop.exit-open-orders@1",
+          "ux.shop.list@2",
+          "cap.shop.lifecycle@2"
+        ],
+        "firstProof": 5,
+        "currentProof": 1,
+        "displayedModules": [
+          "ecommerce.store",
+          "ecommerce.merchant"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 123
+      },
+      {
+        "id": "BA13",
+        "kind": "short",
+        "modules": [
+          "ecommerce.cart"
+        ],
+        "covered": [
+          "ecommerce.cart"
+        ],
+        "refs": [
+          "check.completeness.cart-recovery.acceptance@1",
+          "flow.completeness.cart-recovery.handoff@1",
+          "rule.completeness.cart-recovery.control@1",
+          "scn.completeness.cart-recovery@1",
+          "ux.completeness.cart-recovery.workspace@1",
+          "cap.completeness.cart-recovery@1"
+        ],
+        "firstProof": 6,
+        "currentProof": 1,
+        "displayedModules": [
+          "ecommerce.cart",
+          "c-end.cart",
+          "c-end.product"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 86
+      },
+      {
+        "id": "BA13",
+        "kind": "brief",
+        "modules": [
+          "ecommerce.cart",
+          "c-end.checkout"
+        ],
+        "covered": [
+          "ecommerce.cart",
+          "c-end.checkout"
+        ],
+        "refs": [
+          "check.completeness.cart-recovery.acceptance@1",
+          "scn.consumer.requote@2",
+          "scn.catalog.policy-delist@1",
+          "flow.completeness.cart-recovery.handoff@1",
+          "ux.consumer.checkout@1",
+          "cap.catalog.policy-delist@1"
+        ],
+        "firstProof": 2,
+        "currentProof": 1,
+        "displayedModules": [
+          "c-end.cart",
+          "ecommerce.cart",
+          "c-end.checkout",
+          "ecommerce.catalog"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 143
+      },
+      {
+        "id": "BA14",
+        "kind": "short",
+        "modules": [
+          "ecommerce.after-sale"
+        ],
+        "covered": [
+          "ecommerce.after-sale"
+        ],
+        "refs": [
+          "scn.aftersale.escalation@1",
+          "check.aftersale.split-refund-stall@1",
+          "rule.aftersale.multi-return@1",
+          "scn.aftersale.refund-linkage@1",
+          "flow.commerce.digital-rights-reconciliation@1",
+          "cap.aftersale.escalation@1"
+        ],
+        "firstProof": 4,
+        "currentProof": 1,
+        "displayedModules": [
+          "ecommerce.after-sale",
+          "ecommerce.order"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 98
+      },
+      {
+        "id": "BA14",
+        "kind": "brief",
+        "modules": [
+          "ecommerce.after-sale",
+          "ecommerce.payment"
+        ],
+        "covered": [
+          "ecommerce.after-sale",
+          "ecommerce.payment"
+        ],
+        "refs": [
+          "check.aftersale.split-refund-stall@1",
+          "scn.order.late-paid@1",
+          "scn.aftersale.refund-linkage@1",
+          "scn.payment.partial-refund@1",
+          "flow.commerce.digital-rights-reconciliation@1",
+          "cap.aftersale.refund-linkage@1"
+        ],
+        "firstProof": 3,
+        "currentProof": 3,
+        "displayedModules": [
+          "ecommerce.after-sale",
+          "ecommerce.payment",
+          "ecommerce.order"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 142
+      },
+      {
+        "id": "BA15",
+        "kind": "short",
+        "modules": [
+          "b-end.approval-routing"
+        ],
+        "covered": [
+          "b-end.approval-routing"
+        ],
+        "refs": [
+          "flow.approval.withdrawal-and-correction@1",
+          "check.approval.concurrent-decision-and-overdue@1",
+          "scn.approval.withdrawal-and-correction@1",
+          "ux.approval.routing-and-conflict-desk@1",
+          "check.approval.withdrawal-and-correction@1",
+          "cap.approval.routing@1"
+        ],
+        "firstProof": 2,
+        "currentProof": 1,
+        "displayedModules": [
+          "b-end.approval-routing"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 105
+      },
+      {
+        "id": "BA15",
+        "kind": "brief",
+        "modules": [
+          "b-end.approval-routing"
+        ],
+        "covered": [
+          "b-end.approval-routing"
+        ],
+        "refs": [
+          "flow.approval.withdrawal-and-correction@1",
+          "scn.approval.withdrawal-and-correction@1",
+          "ux.approval.routing-and-conflict-desk@1",
+          "flow.oa.expense-approval-handoffs@1",
+          "scn.approval.concurrent-resolve@1",
+          "cap.approval.concurrent-resolve@1"
+        ],
+        "firstProof": 3,
+        "currentProof": 1,
+        "displayedModules": [
+          "b-end.approval-routing",
+          "oa.expense-approval"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 151
+      },
+      {
+        "id": "BA16",
+        "kind": "short",
+        "modules": [
+          "b-end.exchange"
+        ],
+        "covered": [
+          "b-end.exchange"
+        ],
+        "refs": [
+          "check.operation.exchange.acceptance@1",
+          "flow.operation.exchange.lifecycle@1",
+          "scn.admin.import-recovery-revision@1",
+          "scn.operation.exchange@1",
+          "ux.generic.import-review@1",
+          "cap.admin.partial-import-recovery@1"
+        ],
+        "firstProof": 5,
+        "currentProof": 3,
+        "displayedModules": [
+          "b-end.exchange"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 97
+      },
+      {
+        "id": "BA16",
+        "kind": "brief",
+        "modules": [
+          "b-end.exchange"
+        ],
+        "covered": [
+          "b-end.exchange"
+        ],
+        "refs": [
+          "check.operation.exchange.acceptance@1",
+          "scn.operation.exchange@1",
+          "scn.admin.import-recovery-revision@1",
+          "flow.operation.exchange.lifecycle@1",
+          "case.operation.exchange.case@1",
+          "cap.admin.partial-import-recovery@1"
+        ],
+        "firstProof": 6,
+        "currentProof": 2,
+        "displayedModules": [
+          "b-end.exchange"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 108
+      },
+      {
+        "id": "BA17",
+        "kind": "short",
+        "modules": [
+          "commercialization.cps"
+        ],
+        "covered": [
+          "commercialization.cps"
+        ],
+        "refs": [
+          "check.commercial.cps-ops@1",
+          "check.completeness.commission-reconciliation.acceptance@1",
+          "flow.commercial.cps-ops@1",
+          "scn.completeness.commission-reconciliation@1",
+          "check.commercial.late-refund@1",
+          "cap.completeness.commission-reconciliation@1"
+        ],
+        "firstProof": 4,
+        "currentProof": 2,
+        "displayedModules": [
+          "commercialization.cps",
+          "commercialization.commission",
+          "commercialization.metering"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 87
+      },
+      {
+        "id": "BA17",
+        "kind": "brief",
+        "modules": [
+          "commercialization.cps",
+          "commercialization.commission",
+          "commercialization.statement"
+        ],
+        "covered": [
+          "commercialization.cps",
+          "commercialization.commission",
+          "commercialization.statement"
+        ],
+        "refs": [
+          "check.completeness.commission-reconciliation.acceptance@1",
+          "flow.completeness.commission-reconciliation.handoff@1",
+          "scn.completeness.commission-reconciliation@1",
+          "flow.commerce.digital-rights-reconciliation@1",
+          "ux.completeness.commission-reconciliation.workspace@1",
+          "cap.completeness.commission-reconciliation@1"
+        ],
+        "firstProof": 3,
+        "currentProof": 1,
+        "displayedModules": [
+          "commercialization.commission",
+          "commercialization.cps",
+          "commercialization.statement",
+          "ecommerce.after-sale",
+          "ecommerce.order"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 128
+      },
+      {
+        "id": "BA18",
+        "kind": "short",
+        "modules": [
+          "open-platform.developer"
+        ],
+        "covered": [
+          "open-platform.developer"
+        ],
+        "refs": [
+          "flow.integration.partner-journey@1",
+          "check.integration.app-transition@1",
+          "cap.integration.app-entry@1",
+          "check.integration.install-revocation@1",
+          "cap.integration.developer@1",
+          "cap.integration.developer-review@1"
+        ],
+        "firstProof": 1,
+        "currentProof": 1,
+        "displayedModules": [
+          "open-platform.developer",
+          "open-platform.app",
+          "open-platform.authorization",
+          "open-platform.debug",
+          "open-platform.webhook"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 104
+      },
+      {
+        "id": "BA18",
+        "kind": "brief",
+        "modules": [
+          "open-platform.developer",
+          "open-platform.app",
+          "open-platform.authorization"
+        ],
+        "covered": [
+          "open-platform.developer",
+          "open-platform.app",
+          "open-platform.authorization"
+        ],
+        "refs": [
+          "check.integration.app-transition@1",
+          "ux.integration.access-requests@1",
+          "flow.integration.app-transition@1",
+          "flow.integration.partner-journey@1",
+          "rule.integration.app-transition.migration@1",
+          "cap.module-assembly.app-release@1"
+        ],
+        "firstProof": 1,
+        "currentProof": 1,
+        "displayedModules": [
+          "open-platform.developer",
+          "open-platform.app",
+          "open-platform.authorization",
+          "open-platform.debug",
+          "open-platform.webhook"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 128
+      },
+      {
+        "id": "BA19",
+        "kind": "short",
+        "modules": [
+          "open-platform.webhook"
+        ],
+        "covered": [
+          "open-platform.webhook"
+        ],
+        "refs": [
+          "check.integration.webhook-replay@1",
+          "scn.integration.revoked-replay@1",
+          "ux.integration.event-log@1",
+          "check.integration.revoked-replay@1",
+          "rule.integration.revoked-replay@1",
+          "access.integration.installation-boundaries@1"
+        ],
+        "firstProof": 1,
+        "currentProof": 1,
+        "displayedModules": [
+          "open-platform.webhook",
+          "open-platform.debug",
+          "open-platform.app",
+          "open-platform.authorization",
+          "open-platform.developer"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 78
+      },
+      {
+        "id": "BA19",
+        "kind": "brief",
+        "modules": [
+          "open-platform.webhook"
+        ],
+        "covered": [
+          "open-platform.webhook"
+        ],
+        "refs": [
+          "check.integration.webhook-replay@1",
+          "scn.integration.duplicate-delivery@1",
+          "fn.integration.revoked-replay@1",
+          "check.integration.revoked-replay@1",
+          "rule.integration.revoked-replay@1",
+          "access.integration.installation-boundaries@1"
+        ],
+        "firstProof": 1,
+        "currentProof": 1,
+        "displayedModules": [
+          "open-platform.webhook",
+          "open-platform.debug",
+          "open-platform.app",
+          "open-platform.authorization",
+          "open-platform.developer"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 129
+      },
+      {
+        "id": "BA20",
+        "kind": "short",
+        "modules": [
+          "crm.leads"
+        ],
+        "covered": [
+          "crm.leads"
+        ],
+        "refs": [
+          "check.crm.lead-handoff-once@1",
+          "flow.crm.inquiry-to-deal@1",
+          "scn.crm.overdue-follow-up@1",
+          "scn.crm.duplicate-intake@1",
+          "model.crm.customer-lead-deal@1",
+          "cap.crm.identity-review@1"
+        ],
+        "firstProof": 1,
+        "currentProof": 1,
+        "displayedModules": [
+          "crm.leads"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 91
+      },
+      {
+        "id": "BA20",
+        "kind": "brief",
+        "modules": [
+          "crm.leads",
+          "crm.customers",
+          "crm.pipeline"
+        ],
+        "covered": [
+          "crm.leads",
+          "crm.customers",
+          "crm.pipeline"
+        ],
+        "refs": [
+          "model.crm.customer-lead-deal@1",
+          "check.crm.lead-handoff-once@1",
+          "ux.crm.pipeline-board@1",
+          "scn.crm.duplicate-intake@1",
+          "flow.crm.inquiry-to-deal@1",
+          "cap.crm.identity-review@1"
+        ],
+        "firstProof": 2,
+        "currentProof": 1,
+        "displayedModules": [
+          "crm.leads",
+          "crm.customers",
+          "commercialization.lead",
+          "crm.pipeline"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 144
+      },
+      {
+        "id": "BA21",
+        "kind": "short",
+        "modules": [
+          "crm.quotation-contract"
+        ],
+        "covered": [
+          "crm.quotation-contract"
+        ],
+        "refs": [
+          "ux.crm.enterprise-quote-contract@1",
+          "cap.crm.quote-contract-handoff@1",
+          "scn.crm.quote-contract-handoff@1",
+          "rule.crm.accept-live-quote@1",
+          "fn.crm.confirm-quote-contract-version@1",
+          "cap.crm.customer-records@1"
+        ],
+        "firstProof": 1,
+        "currentProof": 1,
+        "displayedModules": [
+          "crm.quotation-contract"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 90
+      },
+      {
+        "id": "BA21",
+        "kind": "brief",
+        "modules": [
+          "crm.quotation-contract",
+          "erp.sales"
+        ],
+        "covered": [
+          "crm.quotation-contract",
+          "erp.sales"
+        ],
+        "refs": [
+          "cap.erp.sales@1",
+          "ux.crm.enterprise-quote-contract@1",
+          "scn.erp.sales@1",
+          "cap.crm.quote-contract-handoff@1",
+          "ux.erp.sales-credit-and-delivery@1",
+          "scn.crm.quote-contract-handoff@1"
+        ],
+        "firstProof": 2,
+        "currentProof": 1,
+        "displayedModules": [
+          "crm.quotation-contract",
+          "erp.sales"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 131
+      },
+      {
+        "id": "BA22",
+        "kind": "short",
+        "modules": [
+          "erp.procure-pay"
+        ],
+        "covered": [
+          "erp.procure-pay"
+        ],
+        "refs": [
+          "flow.erp.procure-pay-handoffs@1",
+          "check.erp.receipt-hold-release-on-revision@1",
+          "check.erp.concurrent-matching-limit@1",
+          "rule.erp.prepayment-and-receipt-branch@1",
+          "case.erp.cross-product-invoice-controls@1",
+          "cap.completeness.erp-inventory-ledger@1"
+        ],
+        "firstProof": 2,
+        "currentProof": 2,
+        "displayedModules": [
+          "erp.procure-pay",
+          "erp.operating-map",
+          "erp.inventory"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 87
+      },
+      {
+        "id": "BA22",
+        "kind": "brief",
+        "modules": [
+          "erp.procure-pay"
+        ],
+        "covered": [
+          "erp.procure-pay"
+        ],
+        "refs": [
+          "flow.erp.procure-pay-handoffs@1",
+          "check.erp.receipt-hold-release-on-revision@1",
+          "check.erp.concurrent-matching-limit@1",
+          "cap.erp.accept-posted-receipt@1",
+          "rule.erp.prepayment-and-receipt-branch@1",
+          "cap.completeness.erp-inventory-ledger@1"
+        ],
+        "firstProof": 2,
+        "currentProof": 2,
+        "displayedModules": [
+          "erp.procure-pay",
+          "erp.inventory",
+          "erp.operating-map"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 89
+      },
+      {
+        "id": "BA23",
+        "kind": "short",
+        "modules": [
+          "erp.inventory"
+        ],
+        "covered": [
+          "erp.inventory"
+        ],
+        "refs": [
+          "check.completeness.erp-inventory-ledger.acceptance@1",
+          "flow.completeness.erp-inventory-ledger.handoff@1",
+          "rule.completeness.erp-inventory-ledger.control@1",
+          "scn.completeness.erp-inventory-ledger@1",
+          "case.completeness.erp-inventory-ledger.comparison@1",
+          "cap.completeness.erp-inventory-ledger@1"
+        ],
+        "firstProof": 6,
+        "currentProof": 1,
+        "displayedModules": [
+          "erp.inventory"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 88
+      },
+      {
+        "id": "BA23",
+        "kind": "brief",
+        "modules": [
+          "erp.inventory",
+          "wms.receiving"
+        ],
+        "covered": [
+          "erp.inventory",
+          "wms.receiving"
+        ],
+        "refs": [
+          "check.completeness.erp-inventory-ledger.acceptance@1",
+          "flow.wms.inbound-handoffs@1",
+          "scn.erp.count-movement-source@1",
+          "check.wms.partial-and-quarantined@1",
+          "flow.completeness.erp-inventory-ledger.handoff@1",
+          "cap.completeness.erp-inventory-ledger@1"
+        ],
+        "firstProof": 2,
+        "currentProof": 1,
+        "displayedModules": [
+          "erp.inventory",
+          "wms.receiving"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 99
+      },
+      {
+        "id": "BA24",
+        "kind": "short",
+        "modules": [
+          "scm.transfer"
+        ],
+        "covered": [
+          "scm.transfer"
+        ],
+        "refs": [
+          "flow.scm.transfer-handoffs@1",
+          "ux.scm.transfer-desk@1",
+          "check.scm.partial-receipt-race@1",
+          "scn.scm.transfer-control@1",
+          "scn.scm.transfer-exception@1",
+          "cap.scm.transfer-control@1"
+        ],
+        "firstProof": 1,
+        "currentProof": 1,
+        "displayedModules": [
+          "scm.transfer",
+          "erp.inventory"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 102
+      },
+      {
+        "id": "BA24",
+        "kind": "brief",
+        "modules": [
+          "scm.transfer"
+        ],
+        "covered": [
+          "scm.transfer"
+        ],
+        "refs": [
+          "flow.scm.transfer-handoffs@1",
+          "check.scm.partial-receipt-race@1",
+          "ux.scm.transfer-desk@1",
+          "rule.scm.limit-receipt-to-shipped@1",
+          "scn.scm.transfer-exception@1",
+          "cap.scm.transfer-exception@1"
+        ],
+        "firstProof": 1,
+        "currentProof": 1,
+        "displayedModules": [
+          "scm.transfer",
+          "erp.inventory"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 108
+      },
+      {
+        "id": "BA25",
+        "kind": "short",
+        "modules": [
+          "wms.outbound"
+        ],
+        "covered": [
+          "wms.outbound"
+        ],
+        "refs": [
+          "flow.wms.outbound-and-return@1",
+          "check.wms.duplicate-handoff-and-return@1",
+          "scn.wms.dock-handoff@1",
+          "rule.wms.outbound-short-pick@1",
+          "rule.wms.outbound-amount-bound@1",
+          "cap.completeness.erp-inventory-ledger@1"
+        ],
+        "firstProof": 1,
+        "currentProof": 1,
+        "displayedModules": [
+          "wms.outbound",
+          "erp.inventory"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 98
+      },
+      {
+        "id": "BA25",
+        "kind": "brief",
+        "modules": [
+          "wms.outbound"
+        ],
+        "covered": [
+          "wms.outbound"
+        ],
+        "refs": [
+          "check.wms.duplicate-handoff-and-return@1",
+          "check.wms.partial-and-quarantined@1",
+          "flow.wms.outbound-and-return@1",
+          "flow.wms.inbound-handoffs@1",
+          "model.wms.outbound-handoff@1",
+          "cap.completeness.erp-inventory-ledger@1"
+        ],
+        "firstProof": 3,
+        "currentProof": 1,
+        "displayedModules": [
+          "wms.outbound",
+          "wms.receiving",
+          "erp.inventory"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 122
+      },
+      {
+        "id": "BA26",
+        "kind": "short",
+        "modules": [
+          "saas.tenant-service"
+        ],
+        "covered": [
+          "saas.tenant-service"
+        ],
+        "refs": [
+          "flow.saas.trial-to-retention@1",
+          "scn.saas.service-governance@1",
+          "rule.saas.service-governance.conditions@1",
+          "cap.saas.tenant@1",
+          "scn.saas.tenant-lifecycle@1",
+          "cap.saas.operations@1"
+        ],
+        "firstProof": 1,
+        "currentProof": 1,
+        "displayedModules": [
+          "saas.tenant-service",
+          "saas.customer-operations"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 103
+      },
+      {
+        "id": "BA26",
+        "kind": "brief",
+        "modules": [
+          "saas.tenant-service",
+          "commercialization.subscription",
+          "commercialization.metering"
+        ],
+        "covered": [
+          "saas.tenant-service",
+          "commercialization.subscription",
+          "commercialization.metering"
+        ],
+        "refs": [
+          "rule.saas.service-governance.conditions@1",
+          "check.saas.bill-boundary@1",
+          "rule.saas.subscription-change.conditions@1",
+          "flow.saas.trial-to-retention@1",
+          "rule.saas.metered-pricing.conditions@1",
+          "case.saas.hybrid-bill@1"
+        ],
+        "firstProof": 4,
+        "currentProof": 1,
+        "displayedModules": [
+          "commercialization.metering",
+          "saas.tenant-service",
+          "commercialization.subscription"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 152
+      },
+      {
+        "id": "BA27",
+        "kind": "short",
+        "modules": [
+          "analytics.funnel"
+        ],
+        "covered": [
+          "analytics.funnel"
+        ],
+        "refs": [
+          "check.analytics.funnel-evidence@1",
+          "flow.analytics.events-to-insight@1",
+          "cap.analytics.funnel-diagnostics@1",
+          "scn.analytics.checkout-funnel@1",
+          "rule.analytics.ordered-closed-funnel@1",
+          "case.analytics.ga4-open-closed@1"
+        ],
+        "firstProof": 1,
+        "currentProof": 1,
+        "displayedModules": [
+          "analytics.funnel"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 101
+      },
+      {
+        "id": "BA27",
+        "kind": "brief",
+        "modules": [
+          "analytics.funnel",
+          "analytics.event-governance"
+        ],
+        "covered": [
+          "analytics.funnel",
+          "analytics.event-governance"
+        ],
+        "refs": [
+          "check.analytics.funnel-evidence@1",
+          "cap.analytics.funnel-diagnostics@1",
+          "scn.analytics.event-break@1",
+          "flow.analytics.events-to-insight@1",
+          "model.analytics.event-funnel@1",
+          "cap.analytics.event-acceptance@1"
+        ],
+        "firstProof": 1,
+        "currentProof": 1,
+        "displayedModules": [
+          "analytics.event-governance",
+          "analytics.funnel"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 125
+      },
+      {
+        "id": "BA28",
+        "kind": "short",
+        "modules": [
+          "finance.period-close"
+        ],
+        "covered": [
+          "finance.period-close"
+        ],
+        "refs": [
+          "check.r2r.cost-delta@1",
+          "flow.r2r.record-to-report@1",
+          "cap.r2r.lock-report@1",
+          "scn.r2r.lock-report@1",
+          "scn.r2r.source-voucher@1",
+          "cap.r2r.month-close@1"
+        ],
+        "firstProof": 5,
+        "currentProof": 1,
+        "displayedModules": [
+          "finance.period-close"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 79
+      },
+      {
+        "id": "BA28",
+        "kind": "brief",
+        "modules": [
+          "finance.period-close"
+        ],
+        "covered": [
+          "finance.period-close"
+        ],
+        "refs": [
+          "check.r2r.cost-delta@1",
+          "flow.r2r.record-to-report@1",
+          "ux.r2r.month-close-desk@1",
+          "rule.ads.invoice-reconciliation.adjust@1",
+          "check.p2m.closed-lot@1",
+          "cap.r2r.month-close@1"
+        ],
+        "firstProof": 3,
+        "currentProof": 1,
+        "displayedModules": [
+          "finance.period-close",
+          "discovery.billing",
+          "manufacturing.shop-floor"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 100
+      },
+      {
+        "id": "BA29",
+        "kind": "short",
+        "modules": [
+          "erp.production-planning"
+        ],
+        "covered": [
+          "erp.production-planning"
+        ],
+        "refs": [
+          "scn.p2m.mps-mrp@1",
+          "scn.p2m.defect@1",
+          "flow.p2m.plan-to-manufacture@1",
+          "rule.p2m.mps-mrp.boundary@1",
+          "scn.p2m.inspection@1",
+          "cap.p2m.defect@1"
+        ],
+        "firstProof": 2,
+        "currentProof": 2,
+        "displayedModules": [
+          "manufacturing.quality-disposition",
+          "erp.production-planning",
+          "manufacturing.shop-floor"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 83
+      },
+      {
+        "id": "BA29",
+        "kind": "brief",
+        "modules": [
+          "erp.production-planning",
+          "manufacturing.shop-floor",
+          "manufacturing.quality-disposition"
+        ],
+        "covered": [
+          "erp.production-planning",
+          "manufacturing.shop-floor",
+          "manufacturing.quality-disposition"
+        ],
+        "refs": [
+          "cap.p2m.plan@1",
+          "ux.p2m.quality-desk@1",
+          "check.p2m.closed-lot@1",
+          "scn.p2m.mps-mrp@1",
+          "rule.p2m.defect.boundary@1",
+          "cap.p2m.floor@1"
+        ],
+        "firstProof": 6,
+        "currentProof": 2,
+        "displayedModules": [
+          "erp.production-planning",
+          "manufacturing.quality-disposition",
+          "manufacturing.shop-floor"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 118
+      },
+      {
+        "id": "BA30",
+        "kind": "short",
+        "modules": [
+          "community.moderation"
+        ],
+        "covered": [
+          "community.moderation"
+        ],
+        "refs": [
+          "check.community.flag-appeal@1",
+          "check.community.evidence-visibility@1",
+          "flow.community.flag-review-appeal@1",
+          "access.community.evidence-visibility@1",
+          "ux.community.review-queue@1",
+          "fn.community.evidence-visibility@1"
+        ],
+        "firstProof": 3,
+        "currentProof": 1,
+        "displayedModules": [
+          "community.moderation"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 96
+      },
+      {
+        "id": "BA30",
+        "kind": "brief",
+        "modules": [
+          "community.moderation"
+        ],
+        "covered": [
+          "community.moderation"
+        ],
+        "refs": [
+          "scn.community.evidence-visibility@1",
+          "flow.community.flag-review-appeal@1",
+          "check.community.evidence-visibility@1",
+          "ux.community.review-queue@1",
+          "check.community.flag-appeal@1",
+          "access.community.evidence-visibility@1"
+        ],
+        "firstProof": 2,
+        "currentProof": 1,
+        "displayedModules": [
+          "community.moderation"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 109
+      },
+      {
+        "id": "BA01",
+        "kind": "natural",
+        "modules": [
+          "membership.onboarding"
+        ],
+        "covered": [
+          "membership.onboarding"
+        ],
+        "refs": [
+          "ux.consumer.profile-service.overview@1",
+          "ux.account.login-entry@1",
+          "fn.account.session-control.operate@1",
+          "fn.account.sign-in.operate@1",
+          "ux.account.identity-detail@2",
+          "access.consumer.profile-order-grants@1"
+        ],
+        "firstProof": 2,
+        "currentProof": 1,
+        "displayedModules": [
+          "membership.account",
+          "membership.onboarding",
+          "c-end.profile",
+          "c-end.notifications"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 101
+      },
+      {
+        "id": "BA02",
+        "kind": "natural",
+        "modules": [
+          "marketing.coupon"
+        ],
+        "covered": [
+          "marketing.coupon"
+        ],
+        "refs": [
+          "ux.coupon.redemption-ledger@1",
+          "flow.coupon.lifecycle@1",
+          "ux.coupon.campaign-editor@1",
+          "ux.coupon.issuance-control@1",
+          "rule.coupon.claim-window@1",
+          "scn.coupon.configure@1"
+        ],
+        "firstProof": 1,
+        "currentProof": 1,
+        "displayedModules": [
+          "marketing.coupon",
+          "marketing.red-packet"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 113
+      },
+      {
+        "id": "BA03",
+        "kind": "natural",
+        "modules": [
+          "discovery.search-ops"
+        ],
+        "covered": [
+          "discovery.search-ops"
+        ],
+        "refs": [
+          "ux.search.synonym-review@1",
+          "ux.search.synonym-change-review@1",
+          "rule.search.lexicon-live-gate@1",
+          "ux.search.lexicon-release-receipts@1",
+          "rule.search.directional-expansion@1",
+          "fn.search.query-replay@1"
+        ],
+        "firstProof": null,
+        "currentProof": 3,
+        "displayedModules": [
+          "discovery.synonyms",
+          "discovery.search-ops",
+          "discovery.experiment",
+          "discovery.retrieval"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 107
+      },
+      {
+        "id": "BA04",
+        "kind": "natural",
+        "modules": [
+          "discovery.delivery"
+        ],
+        "covered": [
+          "discovery.delivery"
+        ],
+        "refs": [
+          "ux.ads.invoice-reconciliation.adjust@1",
+          "check.ads.two-region-delivery@1",
+          "ux.ads.billing-difference-desk@1",
+          "ux.ads.two-region-delivery.preflight@1",
+          "ux.ads.invoice-reconciliation.event-review@1",
+          "flow.ads.two-region-delivery@1"
+        ],
+        "firstProof": 1,
+        "currentProof": 1,
+        "displayedModules": [
+          "discovery.billing",
+          "discovery.delivery",
+          "discovery.ad-group",
+          "commercialization.metering"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 134
+      },
+      {
+        "id": "BA05",
+        "kind": "natural",
+        "modules": [
+          "c-end.profile"
+        ],
+        "covered": [
+          "c-end.profile"
+        ],
+        "refs": [
+          "ux.consumer.profile-service.overview@1",
+          "ux.aftersale.case-detail@1",
+          "ux.consumer.profile-service.authorized-support@1",
+          "scn.delivery.digital-refund-revocation@1",
+          "check.consumer.profile-service@1",
+          "access.consumer.profile-order-grants@1"
+        ],
+        "firstProof": 3,
+        "currentProof": 1,
+        "displayedModules": [
+          "c-end.profile",
+          "ecommerce.after-sale",
+          "membership.account",
+          "c-end.notifications",
+          "membership.onboarding"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 151
+      },
+      {
+        "id": "BA06",
+        "kind": "natural",
+        "modules": [
+          "c-end.notifications"
+        ],
+        "covered": [
+          "c-end.notifications"
+        ],
+        "refs": [
+          "rule.consumer.order-notice-recovery.inbox@1",
+          "ux.consumer.order-notice-recovery.inbox@1",
+          "ux.consumer.order-notice-recovery.audit@1",
+          "rule.consumer.order-notice-recovery.audit@1",
+          "check.consumer.order-notice-recovery@1",
+          "flow.consumer.order-notice-recovery@1"
+        ],
+        "firstProof": 1,
+        "currentProof": 1,
+        "displayedModules": [
+          "c-end.notifications",
+          "b-end.notifications"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 139
+      },
+      {
+        "id": "BA07",
+        "kind": "natural",
+        "modules": [
+          "marketing.new-users"
+        ],
+        "covered": [
+          "marketing.new-users"
+        ],
+        "refs": [
+          "fn.growth.first-order-entry.claim@1",
+          "ux.product.list@1",
+          "scn.growth.first-order-entry.claim@1",
+          "ux.product.channel-review@1",
+          "ux.growth.first-order-entry.claim@1",
+          "cap.marketing.new-users@1"
+        ],
+        "firstProof": 3,
+        "currentProof": 1,
+        "displayedModules": [
+          "marketing.new-users",
+          "ecommerce.catalog",
+          "membership.benefit"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 82
+      },
+      {
+        "id": "BA08",
+        "kind": "natural",
+        "modules": [
+          "marketing.task"
+        ],
+        "covered": [
+          "marketing.task"
+        ],
+        "refs": [
+          "check.growth.task-reward@1",
+          "rule.growth.task-reward.progress@1",
+          "flow.growth.task-reward@1",
+          "rule.growth.task-reward.operator@1",
+          "model.growth.task-reward@1",
+          "flow.growth.first-order-entry@1"
+        ],
+        "firstProof": 1,
+        "currentProof": 1,
+        "displayedModules": [
+          "marketing.task",
+          "marketing.benefit-center",
+          "marketing.new-users",
+          "membership.benefit"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 102
+      },
+      {
+        "id": "BA09",
+        "kind": "natural",
+        "modules": [
+          "marketing.invite"
+        ],
+        "covered": [
+          "marketing.invite"
+        ],
+        "refs": [
+          "ux.growth.referral-reward.settle@1",
+          "ux.growth.referral-reward.bind@1",
+          "fn.growth.referral-reward.settle@1",
+          "fn.growth.referral-reward.bind@1",
+          "scn.growth.referral-reward.settle@1",
+          "cap.marketing.invite@1"
+        ],
+        "firstProof": 1,
+        "currentProof": 1,
+        "displayedModules": [
+          "marketing.invite",
+          "marketing.benefit-center"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 109
+      },
+      {
+        "id": "BA10",
+        "kind": "natural",
+        "modules": [
+          "membership.points"
+        ],
+        "covered": [
+          "membership.points"
+        ],
+        "refs": [
+          "ux.points.consumer-wallet@1",
+          "rule.points.expiry-and-holds@1",
+          "ux.points.account-console@1",
+          "flow.points.order-reward-reversal@1",
+          "metric.points.ledger-variance@1",
+          "check.points.expiry-refund-race@1"
+        ],
+        "firstProof": 2,
+        "currentProof": 1,
+        "displayedModules": [
+          "membership.points"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 102
+      },
+      {
+        "id": "BA11",
+        "kind": "natural",
+        "modules": [
+          "membership.tier"
+        ],
+        "covered": [
+          "membership.tier"
+        ],
+        "refs": [
+          "ux.operation.benefit.workspace@1",
+          "flow.membership.tier-recalculation@1",
+          "ux.aftersale.split-refund-desk@1",
+          "rule.operation.benefit.conditions@1",
+          "ux.operation.tier.workspace@1",
+          "cap.operation.tier@1"
+        ],
+        "firstProof": 2,
+        "currentProof": 2,
+        "displayedModules": [
+          "membership.tier",
+          "membership.benefit",
+          "ecommerce.after-sale",
+          "membership.points"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 134
+      },
+      {
+        "id": "BA12",
+        "kind": "natural",
+        "modules": [
+          "ecommerce.store"
+        ],
+        "covered": [
+          "ecommerce.store"
+        ],
+        "refs": [
+          "ux.shop.exit-open-orders@1",
+          "flow.shop.exit-open-orders@1",
+          "check.shop.exit-open-orders@1",
+          "ux.shop.home-editor@1",
+          "fn.shop.exit-open-orders@1",
+          "rule.shop.exit-open-orders@1"
+        ],
+        "firstProof": null,
+        "currentProof": 1,
+        "displayedModules": [
+          "ecommerce.store",
+          "ecommerce.merchant"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 105
+      },
+      {
+        "id": "BA13",
+        "kind": "natural",
+        "modules": [
+          "ecommerce.cart"
+        ],
+        "covered": [
+          "ecommerce.cart"
+        ],
+        "refs": [
+          "ux.completeness.cart-recovery.workspace@1",
+          "ux.product.channel-review@1",
+          "fn.completeness.cart-recovery.review@1",
+          "ux.product.list@1",
+          "scn.completeness.cart-recovery@1",
+          "cap.completeness.cart-recovery@1"
+        ],
+        "firstProof": 6,
+        "currentProof": 1,
+        "displayedModules": [
+          "c-end.cart",
+          "ecommerce.cart",
+          "ecommerce.catalog",
+          "c-end.product"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 106
+      },
+      {
+        "id": "BA14",
+        "kind": "natural",
+        "modules": [
+          "ecommerce.after-sale"
+        ],
+        "covered": [
+          "ecommerce.after-sale"
+        ],
+        "refs": [
+          "rule.aftersale.multi-return@1",
+          "check.aftersale.split-refund-stall@1",
+          "rule.payment.refundable@1",
+          "flow.commerce.digital-rights-reconciliation@1",
+          "scn.aftersale.escalation@1",
+          "cap.aftersale.escalation@1"
+        ],
+        "firstProof": 4,
+        "currentProof": 3,
+        "displayedModules": [
+          "ecommerce.after-sale",
+          "ecommerce.order"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 106
+      },
+      {
+        "id": "BA15",
+        "kind": "natural",
+        "modules": [
+          "b-end.approval-routing"
+        ],
+        "covered": [
+          "b-end.approval-routing"
+        ],
+        "refs": [
+          "flow.approval.withdrawal-and-correction@1",
+          "rule.approval.version-and-owner@1",
+          "check.approval.concurrent-decision-and-overdue@1",
+          "check.approval.withdrawal-and-correction@1",
+          "rule.approval.withdrawal-and-correction@1",
+          "fn.approval.reconcile-application-route@1"
+        ],
+        "firstProof": 2,
+        "currentProof": 1,
+        "displayedModules": [
+          "b-end.approval-routing"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 109
+      },
+      {
+        "id": "BA16",
+        "kind": "natural",
+        "modules": [
+          "b-end.exchange"
+        ],
+        "covered": [
+          "b-end.exchange"
+        ],
+        "refs": [
+          "ux.admin.import-recovery-desk@1",
+          "ux.generic.import-review@1",
+          "ux.operation.exchange.workspace@1",
+          "rule.operation.exchange.conditions@1",
+          "flow.operation.exchange.lifecycle@1",
+          "check.operation.exchange.acceptance@1"
+        ],
+        "firstProof": 1,
+        "currentProof": 1,
+        "displayedModules": [
+          "b-end.exchange"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 247
+      },
+      {
+        "id": "BA17",
+        "kind": "natural",
+        "modules": [
+          "commercialization.cps"
+        ],
+        "covered": [
+          "commercialization.cps"
+        ],
+        "refs": [
+          "ux.completeness.commission-reconciliation.workspace@1",
+          "rule.completeness.commission-reconciliation.control@1",
+          "ux.commercial.cps-ops@1",
+          "rule.commercial.cps-ops@1",
+          "scn.completeness.commission-reconciliation@1",
+          "cap.completeness.commission-reconciliation@1"
+        ],
+        "firstProof": 5,
+        "currentProof": 1,
+        "displayedModules": [
+          "commercialization.cps",
+          "commercialization.commission"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 384
+      },
+      {
+        "id": "BA18",
+        "kind": "natural",
+        "modules": [
+          "open-platform.developer"
+        ],
+        "covered": [
+          "open-platform.developer"
+        ],
+        "refs": [
+          "rule.integration.app-transition.migration@1",
+          "scn.integration.app-transition.migration@1",
+          "cap.integration.developer@1",
+          "cap.integration.transition-retirement@1",
+          "fn.integration.app-transition.migration@1"
+        ],
+        "firstProof": 2,
+        "currentProof": 1,
+        "displayedModules": [
+          "open-platform.developer"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 315
+      },
+      {
+        "id": "BA19",
+        "kind": "natural",
+        "modules": [
+          "open-platform.webhook"
+        ],
+        "covered": [
+          "open-platform.webhook"
+        ],
+        "refs": [
+          "rule.integration.revoked-replay@1",
+          "check.integration.webhook-replay@1",
+          "flow.integration.partner-journey@1",
+          "check.integration.revoked-replay@1",
+          "scn.integration.revoked-replay@1",
+          "access.integration.installation-boundaries@1"
+        ],
+        "firstProof": 2,
+        "currentProof": 1,
+        "displayedModules": [
+          "open-platform.webhook",
+          "open-platform.debug",
+          "open-platform.app",
+          "open-platform.authorization",
+          "open-platform.developer"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 357
+      },
+      {
+        "id": "BA20",
+        "kind": "natural",
+        "modules": [
+          "crm.leads"
+        ],
+        "covered": [
+          "crm.leads"
+        ],
+        "refs": [
+          "ux.crm.lead-desk@1",
+          "flow.crm.inquiry-to-deal@1",
+          "scn.crm.duplicate-intake@1",
+          "model.crm.customer-lead-deal@1",
+          "cap.crm.lead-management@1",
+          "cap.crm.identity-review@1"
+        ],
+        "firstProof": 1,
+        "currentProof": 1,
+        "displayedModules": [
+          "crm.leads"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 307
+      },
+      {
+        "id": "BA21",
+        "kind": "natural",
+        "modules": [
+          "crm.quotation-contract"
+        ],
+        "covered": [
+          "crm.quotation-contract"
+        ],
+        "refs": [
+          "ux.crm.enterprise-quote-contract@1",
+          "fn.crm.confirm-quote-contract-version@1",
+          "scn.crm.quote-contract-handoff@1",
+          "cap.crm.quote-contract-handoff@1",
+          "rule.crm.accept-live-quote@1",
+          "cap.crm.customer-records@1"
+        ],
+        "firstProof": 1,
+        "currentProof": 1,
+        "displayedModules": [
+          "crm.quotation-contract"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 305
+      },
+      {
+        "id": "BA22",
+        "kind": "natural",
+        "modules": [
+          "erp.procure-pay"
+        ],
+        "covered": [
+          "erp.procure-pay"
+        ],
+        "refs": [
+          "ux.erp.invoice-match-review@1",
+          "flow.erp.procure-pay-handoffs@1",
+          "rule.erp.invoice-receipt-remaining@1",
+          "ux.erp.ap-hold-workbench@1",
+          "case.erp.d365-invoice-matching@1",
+          "cap.completeness.erp-inventory-ledger@1"
+        ],
+        "firstProof": null,
+        "currentProof": null,
+        "displayedModules": [
+          "erp.procure-pay",
+          "erp.operating-map",
+          "erp.inventory"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 304
+      },
+      {
+        "id": "BA23",
+        "kind": "natural",
+        "modules": [
+          "erp.inventory"
+        ],
+        "covered": [
+          "erp.inventory"
+        ],
+        "refs": [
+          "rule.erp.count-movement-source@1",
+          "ux.erp.invoice-match-review@1",
+          "ux.wms.receipt-and-quality-desk@1",
+          "ux.erp.count-movement-source@1",
+          "ux.erp.ap-hold-workbench@1",
+          "check.erp.count-movement-source@1"
+        ],
+        "firstProof": null,
+        "currentProof": 1,
+        "displayedModules": [
+          "erp.inventory",
+          "erp.procure-pay",
+          "wms.receiving",
+          "erp.operating-map"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 178
+      },
+      {
+        "id": "BA24",
+        "kind": "natural",
+        "modules": [
+          "scm.transfer"
+        ],
+        "covered": [
+          "scm.transfer"
+        ],
+        "refs": [
+          "ux.scm.transfer-desk@1",
+          "flow.scm.transfer-handoffs@1",
+          "check.scm.partial-receipt-race@1",
+          "rule.scm.limit-receipt-to-shipped@1",
+          "metric.scm.due-transfer-shortage@1",
+          "fn.scm.resolve-short-in-transit@1"
+        ],
+        "firstProof": 1,
+        "currentProof": 1,
+        "displayedModules": [
+          "scm.transfer",
+          "erp.inventory"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 160
+      },
+      {
+        "id": "BA25",
+        "kind": "natural",
+        "modules": [
+          "wms.outbound"
+        ],
+        "covered": [
+          "wms.outbound"
+        ],
+        "refs": [
+          "flow.wms.outbound-and-return@1",
+          "check.wms.duplicate-handoff-and-return@1",
+          "cap.wms.dock-handoff@1",
+          "scn.wms.dock-handoff@1",
+          "model.wms.outbound-handoff@1",
+          "cap.completeness.erp-inventory-ledger@1"
+        ],
+        "firstProof": 1,
+        "currentProof": 1,
+        "displayedModules": [
+          "wms.outbound",
+          "erp.inventory"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 131
+      },
+      {
+        "id": "BA26",
+        "kind": "natural",
+        "modules": [
+          "saas.tenant-service"
+        ],
+        "covered": [
+          "saas.tenant-service"
+        ],
+        "refs": [
+          "rule.saas.subscription-change.conditions@1",
+          "flow.saas.trial-to-retention@1",
+          "cap.saas.subscription-change@1",
+          "rule.saas.enterprise-identity.conditions@1",
+          "fn.saas.subscription-change.operate@1",
+          "cap.saas.renewal-product-policy@1"
+        ],
+        "firstProof": 2,
+        "currentProof": 2,
+        "displayedModules": [
+          "commercialization.subscription",
+          "saas.tenant-service",
+          "commercialization.product"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 157
+      },
+      {
+        "id": "BA27",
+        "kind": "natural",
+        "modules": [
+          "analytics.funnel"
+        ],
+        "covered": [
+          "analytics.funnel"
+        ],
+        "refs": [
+          "fn.analytics.inspect-funnel@1",
+          "ux.account.identity-ops@1",
+          "ux.analytics.checkout-funnel@1",
+          "cap.membership.identity@1",
+          "scn.analytics.checkout-funnel@1",
+          "cap.account.merge-conflict@1"
+        ],
+        "firstProof": 1,
+        "currentProof": 1,
+        "displayedModules": [
+          "analytics.funnel",
+          "membership.identity",
+          "membership.onboarding"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 150
+      },
+      {
+        "id": "BA28",
+        "kind": "natural",
+        "modules": [
+          "finance.period-close"
+        ],
+        "covered": [
+          "finance.period-close"
+        ],
+        "refs": [
+          "ux.r2r.month-close-desk@1",
+          "cap.r2r.month-close@1",
+          "flow.r2r.record-to-report@1",
+          "rule.r2r.cutoff@1",
+          "check.r2r.cost-delta@1",
+          "cap.r2r.lock-report@1"
+        ],
+        "firstProof": 1,
+        "currentProof": 1,
+        "displayedModules": [
+          "finance.period-close"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 119
+      },
+      {
+        "id": "BA29",
+        "kind": "natural",
+        "modules": [
+          "erp.production-planning"
+        ],
+        "covered": [
+          "erp.production-planning"
+        ],
+        "refs": [
+          "rule.p2m.bom-route.boundary@1",
+          "rule.p2m.defect.boundary@1",
+          "check.p2m.closed-lot@1",
+          "rule.p2m.capacity.boundary@1",
+          "rule.p2m.inspection.boundary@1",
+          "flow.p2m.plan-to-manufacture@1"
+        ],
+        "firstProof": 4,
+        "currentProof": 2,
+        "displayedModules": [
+          "erp.production-planning",
+          "manufacturing.quality-disposition",
+          "manufacturing.shop-floor"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 145
+      },
+      {
+        "id": "BA30",
+        "kind": "natural",
+        "modules": [
+          "community.moderation"
+        ],
+        "covered": [
+          "community.moderation"
+        ],
+        "refs": [
+          "ux.community.review-queue@1",
+          "flow.community.flag-review-appeal@1",
+          "scn.community.evidence-visibility@1",
+          "rule.community.decision-and-effect@1",
+          "rule.community.evidence-visibility@1",
+          "access.community.evidence-visibility@1"
+        ],
+        "firstProof": 2,
+        "currentProof": 1,
+        "displayedModules": [
+          "community.moderation"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 142
+      },
+      {
+        "id": "EX01",
+        "kind": "natural",
+        "modules": [
+          "marketing.new-users",
+          "marketing.task",
+          "marketing.invite",
+          "marketing.risk",
+          "marketing.analysis"
+        ],
+        "covered": [
+          "marketing.new-users",
+          "marketing.task",
+          "marketing.invite",
+          "marketing.risk",
+          "marketing.analysis"
+        ],
+        "refs": [
+          "ux.growth.campaign-increment-review@1",
+          "ux.growth.referral-reward.settle@1",
+          "ux.growth.first-order-entry.claim@1",
+          "ux.growth.task-reward.operator@1",
+          "fn.growth.compare-effective-contribution@1",
+          "check.growth.mature-orders-and-budget-gate@1"
+        ],
+        "firstProof": null,
+        "currentProof": null,
+        "displayedModules": [
+          "marketing.analysis",
+          "marketing.risk",
+          "marketing.invite",
+          "marketing.new-users",
+          "marketing.task",
+          "marketing.campaign-center"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 139
+      },
+      {
+        "id": "EX02",
+        "kind": "natural",
+        "modules": [
+          "commercialization.cpc",
+          "commercialization.cpm",
+          "commercialization.cpa"
+        ],
+        "covered": [
+          "commercialization.cpc",
+          "commercialization.cpm",
+          "commercialization.cpa"
+        ],
+        "refs": [
+          "check.commercial.cpm-ops@1",
+          "check.commercial.cpc-ops@1",
+          "check.commercial.cpa-ops@1",
+          "cap.commercialization.cpm@1",
+          "case.commercial.cpc-ops.practice@1",
+          "scn.commercial.cpm-ops@1"
+        ],
+        "firstProof": null,
+        "currentProof": null,
+        "displayedModules": [
+          "commercialization.cpm",
+          "commercialization.cpc",
+          "commercialization.cpa",
+          "commercialization.metering"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 109
+      },
+      {
+        "id": "EX03",
+        "kind": "natural",
+        "modules": [
+          "ecommerce.store",
+          "ecommerce.merchant"
+        ],
+        "covered": [
+          "ecommerce.store",
+          "ecommerce.merchant"
+        ],
+        "refs": [
+          "flow.shop.exit-open-orders@1",
+          "scn.shop.exit-open-orders@1",
+          "ux.shop.exit-open-orders@1",
+          "check.shop.exit-open-orders@1",
+          "rule.shop.exit-open-orders@1",
+          "cap.shop.lifecycle@2"
+        ],
+        "firstProof": null,
+        "currentProof": null,
+        "displayedModules": [
+          "ecommerce.store",
+          "ecommerce.merchant"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 134
+      },
+      {
+        "id": "EX04",
+        "kind": "natural",
+        "modules": [
+          "c-end.orders"
+        ],
+        "covered": [
+          "c-end.orders"
+        ],
+        "refs": [
+          "check.consumer.parcel-service-walkthrough@1",
+          "rule.catalog.product-variant-gates@1",
+          "cap.consumer.orders@1",
+          "rule.product.sale-gates@1",
+          "flow.consumer.storefront-to-service@1",
+          "scn.consumer.partial-parcel-and-return@1"
+        ],
+        "firstProof": null,
+        "currentProof": null,
+        "displayedModules": [
+          "c-end.orders",
+          "ecommerce.catalog",
+          "c-end.cart",
+          "c-end.feedback",
+          "c-end.home",
+          "c-end.list"
+        ],
+        "missingReason": "USER_RETRIEVAL_ONLY",
+        "millis": 118
+      }
+    ]
+  }
+}
