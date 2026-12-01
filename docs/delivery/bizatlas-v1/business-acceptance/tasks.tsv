@@ -1,0 +1,31 @@
+id	系统任务	范围与输入	首选模块	组合模块	必须从知识解释的决策
+BA01	注册登录	设计从注册登录到会话恢复的同站商城。验证码被重复提交，会话被撤销后用户回到原订单。	membership.onboarding	membership.account	验证码,重试;会话,撤销;找回|恢复,本人
+BA02	优惠券	建设单店优惠券系统。发布一张满减券，核销后部分退款，随后运营暂停投放，已有承诺仍需处理。	marketing.coupon		预算,停发;核销,部分退款;券,回补
+BA03	搜索运营	设计搜索运营和同义词后台。验证通用词放量不破坏精确型号，区域词表未生效时回滚。	discovery.search-ops	discovery.synonyms	型号,同义词;词表,回滚;索引,生效
+BA04	广告投放平台	建设广告计划、定向投放、广告计费和预算与出价。两个区域共享限额，一地停投后仍收到早于停投的事件，上一期另有无效计费调整。	discovery.delivery	discovery.billing,discovery.budget-bid	共享预算,停投;频控,排除;冲回,账期
+BA05	个人中心	设计个人中心和账户管理。拆包订单部分退款，两分冻结，客服撤权后要继续提供安全帮助。	c-end.profile		券,积分;账户,授权;退款,原单
+BA06	消息通知	设计消息通知及消费者订单管理。撤回站内消息后旧邮件仍在，用户要用安全路径读最新退款。	c-end.notifications	c-end.orders	撤回,邮件;晚到,原单|原对象;去重,退款
+BA07	新人专区与首单增长	设计新人专区、优惠券与资金归属。同一人双入口申请一券，发放超时，另核对部分退款后首单转化。	marketing.new-users	marketing.coupon	同一,券;部分退款,有效;预算,核销
+BA08	成长任务	设计成长任务和签到。三笔订单达标，一笔迟到且后续撤销。向用户展示能否领，运营要查发奖状态。	marketing.task		周期,迟到;贡献,撤销;发放,意图
+BA09	邀请裂变	设计邀请裂变与权益中心。两个邀请码竞争有效绑定；冷却期退款及一方发放未知时查原归属。	marketing.invite	marketing.benefit-center	首次,绑定;冷却,退款;双边|双方,回执|幂等
+BA10	会员积分	建设会员积分体系。消费、冻结、到期和退款乱序，客户端及运营要查原积分批次。	membership.points		积分,批次;兑换,过期|到期;退款,流水
+BA11	会员中心与等级	设计会员等级、会员权益及会员中心。退货后重新评估等级、确认旧权益有效期，用户可查原因。	membership.tier	membership.benefit	等级,退款|退货;等级,资格;权益,续发|失效|去重发放
+BA12	多商家店铺	建设多商家的店铺管理。店铺提交资质、获准营业，暂停后处理未完订单与保证金退回。	ecommerce.store	ecommerce.merchant	资质,审核;停业|冻结,订单;保证金,退回|结算
+BA13	购物车恢复	建设购物车与结算页。商品迁区不可达，一件促销失效后保留其余商品并从原结算恢复。	ecommerce.cart	c-end.checkout	失效,恢复;商品,重新选择|可售|替代;结算,确认
+BA14	售后与支付	建设售后中心及支付中心。两路退款其中一路尚未确认，允许按原订单继续跟进。	ecommerce.after-sale	ecommerce.payment	分渠道|两路,退款;原,回执;重试,退款
+BA15	审批转派与并发	建设审批提交、转派与并发复核。原处理人与接手人同时提交，审批人还可能同时撤回。	b-end.approval-routing		转派,撤回;并发,版本;超期,回执|处理
+BA16	后台导入导出	建设导入导出。文件含无效行和已导入行，保留成功项并让其他岗位安全下载差异。	b-end.exchange		预览,失败;行,重试;导出,权限|撤权
+BA17	CPS佣金结算	建设 CPS 销售分佣、佣金管理与账单对账。已付款活动中的订单部分退款后，需要定位下一期冲减。	commercialization.cps	commercialization.commission,commercialization.statement	退款,冲减|冲回;佣金,归属;跨期,账单
+BA18	开放平台接入	建设开发者入驻、应用管理与应用授权。过期授权应拒绝读取；应用版本下架后要给开发者迁移期限及申诉。	open-platform.developer	open-platform.app,open-platform.authorization	授权,撤回|撤销;迁移,版本;下架,申诉
+BA19	Webhook订阅交付	建设 Webhook 事件交付。收到重复及乱序回执，重新投递之前确认权限且可查事件原版本。	open-platform.webhook		重投|重放,乱序;订阅,权限|授权;事件,回执
+BA20	CRM销售管理	建设客户与联系人档案、销售线索与跟进和商机管道与销售分析。重复来源两人领取只交接一次。	crm.leads	crm.customers,crm.pipeline	线索,重复;并发,领取;商机,交接
+BA21	企业报价至销售订单	设计企业报价与合同交接、销售订单与交付。客户回签旧报价；按当前签约版本控制分批交付和拒收。	crm.quotation-contract	erp.sales	报价,版本;合同,签约|确认;分批,签收|交付
+BA22	ERP采购到应付	设计采购收货与应付匹配。部分到货且两张票并行匹配，收货冲回后重新冻结应付。	erp.procure-pay		并发|并行,匹配;收货,冲回;应付,冻结|暂挂|待复核
+BA23	ERP库存盘点	设计库存账与盘点。盘点与在途收发同时发生，总账入库与 WMS 确认需回查同一单。	erp.inventory	wms.receiving	盘点,差异;冻结|在途,原单;库存,回执
+BA24	供应链跨仓调拨	设计跨仓调拨与在途跟踪。调拨100件，首批实收70，剩余短少，重复扫描不能增加实收。	scm.transfer		分批|尾量,实收;短少,在途;重复|重发,扫描|收货
+BA25	WMS波次与装车	设计 WMS 波次出库与装车交接。短拣、重试装车、退回实收，追踪仓末端和交接回执。	wms.outbound		短拣,交接;重复|重放,装车;退回,实收
+BA26	SaaS租户与订阅	设计租户生命周期与企业权限、订阅服务和计费管理。租户加席位与用量并行，升级后取消，双租户隔离和账单分段。	saas.tenant-service	commercialization.subscription,commercialization.metering	租户,授权|隔离;席位,用量;分段,账单
+BA27	用户行为漏斗	设计行为埋点与事件治理、路径漏斗与转化诊断。同一人支付事件迟到，未授权身份不纳入合并。	analytics.funnel	analytics.event-governance	漏斗,去重;迟到|延迟,原事件时间|发生在窗口|按发生|时间窗;授权,匿名|身份
+BA28	单主体管理月结	设计 R2R 月结、分类账与报表。锁期后收到成本差异，财务按原凭证复核并保留旧报表。	finance.period-close		结账,锁定|锁期;凭证,对账;差异,成本
+BA29	MRP到MES与QMS	建设主生产计划与 MRP、MES 生产执行和 QMS 质量检验和处置。订单缺料、返工后复检，计划版不能被现场覆盖。	erp.production-planning	manufacturing.shop-floor,manufacturing.quality-disposition	齐套,缺料;工单,报工|产量;返工,复检
+BA30	内容治理	设计社区内容审核与复核。被举报内容撤回，经复核可恢复，普通用户不应读内部证据。	community.moderation		举报,复核;下架|撤回,恢复|重新;证据,权限|授权

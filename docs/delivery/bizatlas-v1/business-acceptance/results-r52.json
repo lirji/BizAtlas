@@ -1,0 +1,1537 @@
+{
+  "release": 52,
+  "counts": {
+    "tasks": 30,
+    "designReady": 24,
+    "browser": 30,
+    "plan": 29,
+    "export": 29,
+    "assistantDirect": 6,
+    "assistantExactTitle": 30,
+    "mcp": 30
+  },
+  "tasks": [
+    {
+      "id": "BA01",
+      "status": "PARTIAL",
+      "findings": "会话撤销按单设备或全端区分，回原业务前重新验证本次会话。",
+      "remaining": "验证码重复提交后，节流与原订单恢复的组合验收仍缺，规划未联上账户管理。",
+      "evidence": {
+        "会话,撤销": [
+          "cap.account.session-control@1",
+          "fn.account.session-control.operate@1",
+          "rule.account.session-control.conditions@1"
+        ],
+        "找回|恢复,本人": [
+          "ux.account.login-entry@1",
+          "access.account.secure-roles@1",
+          "scn.account.change-email@1"
+        ]
+      },
+      "visibleWeb": true,
+      "primary": "membership.onboarding",
+      "read": "cap.account.session-control@1",
+      "planning": {
+        "membership.onboarding": [
+          "cap.account.identity@1",
+          "cap.account.self-register@1",
+          "cap.account.sign-in@1"
+        ]
+      },
+      "missingSystems": [
+        "membership.account"
+      ],
+      "packIssues": {},
+      "missingArtifacts": [],
+      "businessProofGaps": [
+        "验证码,重试"
+      ],
+      "assistant": [],
+      "assistantWithExactTitle": [
+        "cap.account.session-control@1",
+        "fn.account.session-control.operate@1",
+        "rule.account.session-control.conditions@1"
+      ],
+      "mcp": true,
+      "followups": [
+        122,
+        123
+      ]
+    },
+    {
+      "id": "BA02",
+      "status": "DESIGN_READY",
+      "findings": "使用有效批次停发，渠道未证实则保留传播中；原券回补按订单行分摊，预算继续对账。",
+      "remaining": "",
+      "evidence": {
+        "预算,停发": [
+          "scn.coupon.stop-issuance@1",
+          "model.coupon.funding-receipt@1",
+          "check.coupon.stop-and-reconcile@1"
+        ],
+        "核销,部分退款": [
+          "flow.coupon.lifecycle@1",
+          "fn.coupon.restore@1",
+          "scn.coupon.restore@1"
+        ],
+        "券,回补": [
+          "flow.coupon.lifecycle@1",
+          "scn.coupon.restore@1",
+          "ux.coupon.redemption-ledger@1"
+        ]
+      },
+      "visibleWeb": true,
+      "primary": "marketing.coupon",
+      "read": "scn.coupon.stop-issuance@1",
+      "planning": {
+        "marketing.coupon": [
+          "cap.coupon.application@1",
+          "cap.coupon.configuration@1",
+          "cap.coupon.lifecycle@1"
+        ]
+      },
+      "missingSystems": [],
+      "packIssues": {},
+      "missingArtifacts": [],
+      "businessProofGaps": [],
+      "assistant": [
+        "flow.coupon.lifecycle@1",
+        "scn.coupon.restore@1",
+        "ux.coupon.issuance-control@1",
+        "ux.coupon.redemption-ledger@1"
+      ],
+      "assistantWithExactTitle": [
+        "flow.coupon.lifecycle@1",
+        "scn.coupon.restore@1",
+        "ux.coupon.issuance-control@1",
+        "ux.coupon.redemption-ledger@1"
+      ],
+      "mcp": true,
+      "followups": []
+    },
+    {
+      "id": "BA03",
+      "status": "DESIGN_READY",
+      "findings": "同义词回放保留精确型号和可售条件，按发布回执确认每个索引并隔离失效区。",
+      "remaining": "",
+      "evidence": {
+        "型号,同义词": [
+          "case.search.synonym-platform-semantics@1"
+        ],
+        "词表,回滚": [
+          "ux.search.query-diagnostics@1",
+          "flow.search.policy-release@1",
+          "ux.search.strategy-workbench@1"
+        ],
+        "索引,生效": [
+          "ux.search.query-diagnostics@1",
+          "fn.search.release-policy@1",
+          "flow.search.policy-release@1"
+        ]
+      },
+      "visibleWeb": true,
+      "primary": "discovery.search-ops",
+      "read": "case.search.synonym-platform-semantics@1",
+      "planning": {
+        "discovery.search-ops": [
+          "cap.discovery.search-ops@1",
+          "cap.search.change-control@1",
+          "cap.search.query-governance@1"
+        ],
+        "discovery.synonyms": [
+          "cap.search.query-governance@1",
+          "cap.search.synonym-approval@1",
+          "cap.search.synonym-effectiveness@1"
+        ]
+      },
+      "missingSystems": [],
+      "packIssues": {},
+      "missingArtifacts": [],
+      "businessProofGaps": [],
+      "assistant": [
+        "flow.search.policy-release@1",
+        "ux.search.query-diagnostics@1",
+        "ux.search.strategy-workbench@1"
+      ],
+      "assistantWithExactTitle": [
+        "flow.search.policy-release@1",
+        "ux.search.query-diagnostics@1",
+        "ux.search.strategy-workbench@1"
+      ],
+      "mcp": true,
+      "followups": []
+    },
+    {
+      "id": "BA04",
+      "status": "DESIGN_READY",
+      "findings": "华南停投按送达时刻区分迟到与真新增，跨期无效调账保持十一月 100.00 元，新期只冲回 2.50 元。",
+      "remaining": "",
+      "evidence": {
+        "共享预算,停投": [
+          "check.ads.two-region-delivery@1"
+        ],
+        "频控,排除": [
+          "case.ads.two-region-delivery.platform-practice@1",
+          "scn.ads.two-region-delivery.preflight@1",
+          "fn.ads.two-region-delivery.preflight@1"
+        ],
+        "冲回,账期": [
+          "ux.ads.invoice-reconciliation.adjust@1",
+          "flow.ads.invoice-reconciliation@1",
+          "check.ads.invoice-reconciliation@1"
+        ]
+      },
+      "visibleWeb": true,
+      "primary": "discovery.delivery",
+      "read": "check.ads.two-region-delivery@1",
+      "planning": {
+        "discovery.delivery": [
+          "cap.ads.delivery@1",
+          "cap.ads.operations@1",
+          "cap.ads.targeting-change-review@1"
+        ],
+        "discovery.billing": [
+          "model.discovery.delivery-event@1",
+          "metric.ads.attributed-conversion@1",
+          "ux.ads.billing-difference-desk@1"
+        ],
+        "discovery.budget-bid": [
+          "cap.discovery.budget-bid@1",
+          "cap.ads.budget-vs-billed-cost@1",
+          "scn.ads.budget-vs-billed-cost@1"
+        ]
+      },
+      "missingSystems": [],
+      "packIssues": {},
+      "missingArtifacts": [],
+      "businessProofGaps": [],
+      "assistant": [],
+      "assistantWithExactTitle": [
+        "check.ads.two-region-delivery@1",
+        "fn.ads.two-region-delivery.preflight@1",
+        "ux.ads.two-region-delivery.preflight@1"
+      ],
+      "mcp": true,
+      "followups": []
+    },
+    {
+      "id": "BA05",
+      "status": "DESIGN_READY",
+      "findings": "本人从拆包售后回个人中心，退款、券与积分各读原凭证。客服撤权后使用通用帮助入口。",
+      "remaining": "",
+      "evidence": {
+        "券,积分": [
+          "scn.consumer.profile-service.overview@1",
+          "fn.consumer.profile-service.overview@1",
+          "rule.consumer.profile-service.overview@1"
+        ],
+        "账户,授权": [
+          "rule.consumer.profile-service.authorized-support@1",
+          "ux.consumer.profile-service.authorized-support@1",
+          "model.consumer.profile-service@1"
+        ],
+        "退款,原单": [
+          "ux.consumer.order-parcel-service@1",
+          "scn.consumer.profile-service.overview@1",
+          "fn.consumer.profile-service.overview@1"
+        ]
+      },
+      "visibleWeb": true,
+      "primary": "c-end.profile",
+      "read": "scn.consumer.profile-service.overview@1",
+      "planning": {
+        "c-end.profile": [
+          "cap.consumer.profile@1",
+          "cap.account.verified-recovery@1",
+          "cap.consumer.account-continuity@1"
+        ]
+      },
+      "missingSystems": [],
+      "packIssues": {},
+      "missingArtifacts": [],
+      "businessProofGaps": [],
+      "assistant": [
+        "check.consumer.profile-service@1",
+        "model.consumer.profile-service@1"
+      ],
+      "assistantWithExactTitle": [
+        "check.consumer.profile-service@1",
+        "model.consumer.profile-service@1"
+      ],
+      "mcp": true,
+      "followups": []
+    },
+    {
+      "id": "BA06",
+      "status": "DESIGN_READY",
+      "findings": "旧版退款推送作为历史摘要，已发送的邮件与站内撤回独立，授权后回原业务 v6。",
+      "remaining": "",
+      "evidence": {
+        "撤回,邮件": [
+          "case.consumer.order-notice-recovery.platform-practice@1",
+          "rule.consumer.order-notice-recovery.inbox@1",
+          "model.consumer.order-notice-recovery@1"
+        ],
+        "晚到,原单|原对象": [
+          "ux.consumer.order-notice-recovery.inbox@1",
+          "check.consumer.order-notice-recovery@1"
+        ],
+        "去重,退款": [
+          "check.consumer.order-notice-recovery@1"
+        ]
+      },
+      "visibleWeb": true,
+      "primary": "c-end.notifications",
+      "read": "case.consumer.order-notice-recovery.platform-practice@1",
+      "planning": {
+        "c-end.notifications": [
+          "cap.consumer.notifications@1",
+          "ux.consumer.order-parcel-service@1",
+          "ux.consumer.profile-service.overview@1"
+        ],
+        "c-end.orders": [
+          "cap.consumer.orders@1",
+          "cap.consumer.shipment-progress@1",
+          "cap.consumer.cancel-order-intent@1"
+        ]
+      },
+      "missingSystems": [],
+      "packIssues": {},
+      "missingArtifacts": [],
+      "businessProofGaps": [],
+      "assistant": [],
+      "assistantWithExactTitle": [
+        "case.consumer.order-notice-recovery.platform-practice@1"
+      ],
+      "mcp": true,
+      "followups": []
+    },
+    {
+      "id": "BA07",
+      "status": "DESIGN_READY",
+      "findings": "两入口得同一 V-L21 和一笔预算占用。部分退款仍计作有效首单，全退按活动版重判资格。",
+      "remaining": "",
+      "evidence": {
+        "同一,券": [
+          "cap.coupon.redemption-reversal@1",
+          "case.growth.first-order-entry.platform-practice@1",
+          "scn.growth.first-order-entry.claim@1"
+        ],
+        "部分退款,有效": [
+          "cap.coupon.redemption-reversal@1",
+          "check.growth.first-order-entry@1",
+          "flow.coupon.lifecycle@1"
+        ],
+        "预算,核销": [
+          "model.growth.first-order-entry@1",
+          "flow.growth.first-order-entry@1",
+          "check.growth.first-order-entry@1"
+        ]
+      },
+      "visibleWeb": true,
+      "primary": "marketing.new-users",
+      "read": "cap.coupon.redemption-reversal@1",
+      "planning": {
+        "marketing.new-users": [
+          "cap.marketing.new-users@1",
+          "cap.coupon.claim-eligibility@1",
+          "cap.coupon.redemption-reversal@1"
+        ],
+        "marketing.coupon": [
+          "cap.coupon.application@1",
+          "cap.coupon.configuration@1",
+          "cap.coupon.lifecycle@1"
+        ]
+      },
+      "missingSystems": [],
+      "packIssues": {},
+      "missingArtifacts": [],
+      "businessProofGaps": [],
+      "assistant": [],
+      "assistantWithExactTitle": [
+        "cap.coupon.redemption-reversal@1"
+      ],
+      "mcp": true,
+      "followups": []
+    },
+    {
+      "id": "BA08",
+      "status": "DESIGN_READY",
+      "findings": "三笔贡献按发生窗口重算，迟到只计一次。退款发生时分别处置待发、结果未知和已用奖励。",
+      "remaining": "",
+      "evidence": {
+        "周期,迟到": [
+          "cap.marketing.checkin@1",
+          "case.growth.task-reward.platform-practice@1",
+          "rule.growth.task-reward.progress@1"
+        ],
+        "贡献,撤销": [
+          "scn.growth.task-reward.operator@1",
+          "fn.growth.task-reward.operator@1",
+          "model.growth.task-reward@1"
+        ],
+        "发放,意图": [
+          "cap.benefit.delivery-ledger@1",
+          "check.growth.task-reward@1"
+        ]
+      },
+      "visibleWeb": true,
+      "primary": "marketing.task",
+      "read": "cap.marketing.checkin@1",
+      "planning": {
+        "marketing.task": [
+          "cap.marketing.task@1",
+          "cap.marketing.checkin@1",
+          "cap.benefit.delivery-ledger@1"
+        ]
+      },
+      "missingSystems": [],
+      "packIssues": {},
+      "missingArtifacts": [],
+      "businessProofGaps": [],
+      "assistant": [
+        "check.growth.task-reward@1",
+        "fn.growth.task-reward.operator@1",
+        "scn.growth.task-reward.operator@1"
+      ],
+      "assistantWithExactTitle": [
+        "check.growth.task-reward@1",
+        "fn.growth.task-reward.operator@1",
+        "scn.growth.task-reward.operator@1"
+      ],
+      "mcp": true,
+      "followups": []
+    },
+    {
+      "id": "BA09",
+      "status": "DESIGN_READY",
+      "findings": "匿名 REF-A 不取得归属，REF-B 经合法绑定胜出。冷却期退款解占，双边奖励分别回查和补偿。",
+      "remaining": "",
+      "evidence": {
+        "首次,绑定": [
+          "scn.growth.referral-reward.bind@1",
+          "fn.growth.referral-reward.bind@1",
+          "rule.growth.referral-reward.bind@1"
+        ],
+        "冷却,退款": [
+          "scn.growth.referral-reward.settle@1",
+          "fn.growth.referral-reward.settle@1",
+          "check.growth.referral-reward@1"
+        ],
+        "双边|双方,回执|幂等": [
+          "ux.growth.referral-reward.bind@1",
+          "ux.growth.referral-reward.settle@1",
+          "model.growth.referral-reward@1"
+        ]
+      },
+      "visibleWeb": true,
+      "primary": "marketing.invite",
+      "read": "scn.growth.referral-reward.bind@1",
+      "planning": {
+        "marketing.invite": [
+          "cap.marketing.invite@1",
+          "cap.benefit.delivery-ledger@1",
+          "metric.growth.net-increment-campaign@1"
+        ],
+        "marketing.benefit-center": [
+          "cap.benefit.delivery-ledger@1",
+          "cap.coupon.redemption-reversal@1",
+          "fn.benefit.reconcile-intent@1"
+        ]
+      },
+      "missingSystems": [],
+      "packIssues": {},
+      "missingArtifacts": [],
+      "businessProofGaps": [],
+      "assistant": [],
+      "assistantWithExactTitle": [
+        "fn.growth.referral-reward.bind@1",
+        "fn.growth.referral-reward.settle@1",
+        "rule.growth.referral-reward.bind@1",
+        "scn.growth.referral-reward.bind@1",
+        "ux.growth.referral-reward.bind@1"
+      ],
+      "mcp": true,
+      "followups": []
+    },
+    {
+      "id": "BA10",
+      "status": "DESIGN_READY",
+      "findings": "积分按批次拆分可用、冻结、兑换和到期，退款关联原订单交易键，兼顾重复回执。",
+      "remaining": "",
+      "evidence": {
+        "积分,批次": [
+          "fn.points.credit-from-order@1",
+          "scn.points.redeem-held-reward@1",
+          "fn.points.reserve-and-settle@1"
+        ],
+        "兑换,过期|到期": [
+          "cap.membership.points@1",
+          "rule.points.expiry-and-holds@1",
+          "flow.points.order-reward-reversal@1"
+        ],
+        "退款,流水": [
+          "cap.membership.points@1",
+          "scn.points.partial-refund-adjustment@1",
+          "fn.points.refund-reconciliation@1"
+        ]
+      },
+      "visibleWeb": true,
+      "primary": "membership.points",
+      "read": "fn.points.credit-from-order@1",
+      "planning": {
+        "membership.points": [
+          "cap.membership.points@1",
+          "cap.membership.tier@1",
+          "cap.membership.growth@1"
+        ]
+      },
+      "missingSystems": [],
+      "packIssues": {},
+      "missingArtifacts": [],
+      "businessProofGaps": [],
+      "assistant": [
+        "cap.membership.points@1",
+        "check.points.expiry-refund-race@1",
+        "flow.points.order-reward-reversal@1",
+        "fn.points.credit-from-order@1",
+        "model.points.account-ledger@1"
+      ],
+      "assistantWithExactTitle": [
+        "cap.membership.points@1",
+        "check.points.expiry-refund-race@1",
+        "flow.points.order-reward-reversal@1",
+        "fn.points.credit-from-order@1",
+        "model.points.account-ledger@1"
+      ],
+      "mcp": true,
+      "followups": []
+    },
+    {
+      "id": "BA11",
+      "status": "DESIGN_READY",
+      "findings": "等级按交易及规则版重算，退货后读取新决定。旧已核销权益不按新决定覆盖，续发凭新的等级决定去重。",
+      "remaining": "",
+      "evidence": {
+        "等级,退款|退货": [
+          "cap.operation.tier@1",
+          "scn.operation.tier@1",
+          "fn.operation.tier.operate@1"
+        ],
+        "等级,资格": [
+          "cap.membership.tier@1",
+          "cap.operation.tier@1",
+          "scn.operation.tier@1"
+        ],
+        "权益,续发|失效|去重发放": [
+          "flow.membership.tier-recalculation@1"
+        ]
+      },
+      "visibleWeb": true,
+      "primary": "membership.tier",
+      "read": "cap.operation.tier@1",
+      "planning": {
+        "membership.tier": [
+          "cap.membership.tier@1",
+          "cap.operation.tier@1",
+          "cap.operation.tier.qualifying-balance@1"
+        ],
+        "membership.benefit": [
+          "cap.membership.benefit@1",
+          "cap.operation.benefit@1",
+          "cap.operation.benefit.issue-ledger@1"
+        ]
+      },
+      "missingSystems": [],
+      "packIssues": {},
+      "missingArtifacts": [],
+      "businessProofGaps": [],
+      "assistant": [],
+      "assistantWithExactTitle": [
+        "cap.operation.tier@1",
+        "flow.operation.tier.lifecycle@1",
+        "fn.operation.tier.operate@1",
+        "ux.operation.tier.workspace@1"
+      ],
+      "mcp": true,
+      "followups": []
+    },
+    {
+      "id": "BA12",
+      "status": "PARTIAL",
+      "findings": "资质审批和获准营业可从地图继续读；停业和存量订单分离。",
+      "remaining": "整包依赖条件未确认，保证金退回、未结订单和纠纷处置缺少组合验收。",
+      "evidence": {
+        "资质,审核": [
+          "cap.shop.intake@2",
+          "cap.shop.qualification@2",
+          "ux.shop.list@2"
+        ]
+      },
+      "visibleWeb": true,
+      "primary": "ecommerce.store",
+      "read": "cap.shop.intake@2",
+      "planning": {
+        "ecommerce.store": [
+          "cap.shop.admission@2",
+          "cap.shop.analytics@1",
+          "cap.shop.governance@1"
+        ],
+        "ecommerce.merchant": [
+          "cap.shop.admission@2",
+          "fn.shop.batch-intake@1",
+          "scn.shop.bulk-admission@1"
+        ]
+      },
+      "missingSystems": [],
+      "packIssues": {
+        "ecommerce.store": [
+          "UNKNOWN_CONDITION"
+        ],
+        "ecommerce.merchant": [
+          "UNKNOWN_CONDITION"
+        ]
+      },
+      "missingArtifacts": [
+        "FLOW",
+        "CHECK"
+      ],
+      "businessProofGaps": [
+        "停业|冻结,订单",
+        "保证金,退回|结算"
+      ],
+      "assistant": [],
+      "assistantWithExactTitle": [
+        "cap.shop.intake@2"
+      ],
+      "mcp": true,
+      "followups": [
+        124,
+        125
+      ]
+    },
+    {
+      "id": "BA13",
+      "status": "DESIGN_READY",
+      "findings": "购物车重新检查商品可售、价格与权益，失效单行从当前草稿替代，其余交易对象保持可继续。",
+      "remaining": "",
+      "evidence": {
+        "失效,恢复": [
+          "cap.ecommerce.cart@1",
+          "scn.consumer.requote@2",
+          "cap.completeness.cart-recovery@1"
+        ],
+        "商品,重新选择|可售|替代": [
+          "cap.ecommerce.cart@1",
+          "fn.consumer.preview-requote@2",
+          "scn.consumer.requote@2"
+        ],
+        "结算,确认": [
+          "fn.consumer.preview-requote@2",
+          "scn.consumer.requote@2",
+          "cap.completeness.cart-recovery@1"
+        ]
+      },
+      "visibleWeb": true,
+      "primary": "ecommerce.cart",
+      "read": "cap.ecommerce.cart@1",
+      "planning": {
+        "ecommerce.cart": [
+          "cap.ecommerce.cart@1",
+          "cap.completeness.cart-recovery@1",
+          "fn.consumer.preview-requote@2"
+        ],
+        "c-end.checkout": [
+          "cap.consumer.checkout@1",
+          "cap.consumer.shipment-progress@1",
+          "cap.consumer.quote-change-ack@1"
+        ]
+      },
+      "missingSystems": [],
+      "packIssues": {},
+      "missingArtifacts": [],
+      "businessProofGaps": [],
+      "assistant": [],
+      "assistantWithExactTitle": [
+        "cap.completeness.cart-recovery@1",
+        "cap.ecommerce.cart@1"
+      ],
+      "mcp": true,
+      "followups": []
+    },
+    {
+      "id": "BA14",
+      "status": "DESIGN_READY",
+      "findings": "按原支付拆分退款，未知渠道沿同一退款号查询，已到账的一路保留独立凭证。",
+      "remaining": "",
+      "evidence": {
+        "分渠道|两路,退款": [
+          "ux.aftersale.split-refund-desk@1",
+          "case.aftersale.credit-card-wallet-refund@1"
+        ],
+        "原,回执": [
+          "scn.payment.partial-refund@1",
+          "flow.commerce.digital-rights-reconciliation@1",
+          "scn.aftersale.refund-linkage@1"
+        ],
+        "重试,退款": [
+          "cap.aftersale.refund-linkage@1",
+          "scn.aftersale.refund-linkage@1",
+          "fn.aftersale.backcheck-original-refund@1"
+        ]
+      },
+      "visibleWeb": true,
+      "primary": "ecommerce.after-sale",
+      "read": "ux.aftersale.split-refund-desk@1",
+      "planning": {
+        "ecommerce.after-sale": [
+          "cap.aftersale.intake@1",
+          "cap.aftersale.physical-return@1",
+          "cap.aftersale.reverse@1"
+        ],
+        "ecommerce.payment": [
+          "cap.payment.lifecycle@1",
+          "cap.payment.refund-reconcile@1",
+          "cap.payment.resolve-result@1"
+        ]
+      },
+      "missingSystems": [],
+      "packIssues": {},
+      "missingArtifacts": [],
+      "businessProofGaps": [],
+      "assistant": [],
+      "assistantWithExactTitle": [
+        "fn.aftersale.backcheck-original-refund@1",
+        "ux.aftersale.split-refund-desk@1"
+      ],
+      "mcp": true,
+      "followups": []
+    },
+    {
+      "id": "BA15",
+      "status": "PARTIAL",
+      "findings": "转派、超期、撤回和提交均按最新授权与版本，旧处理人结果保留审计，业务仍看 ERP 回执。",
+      "remaining": "审批转派研究包缺一条包含撤回、下游执行与业务更正的流程。",
+      "evidence": {
+        "转派,撤回": [
+          "scn.approval.routing@1",
+          "rule.approval.version-and-owner@1",
+          "ux.approval.routing-and-conflict-desk@1"
+        ],
+        "并发,版本": [
+          "check.approval.concurrent-decision-and-overdue@1"
+        ],
+        "超期,回执|处理": [
+          "rule.approval.version-and-owner@1",
+          "check.approval.concurrent-decision-and-overdue@1"
+        ]
+      },
+      "visibleWeb": true,
+      "primary": "b-end.approval-routing",
+      "read": "scn.approval.routing@1",
+      "planning": {
+        "b-end.approval-routing": [
+          "cap.approval.routing@1",
+          "cap.approval.submit-snapshot@1",
+          "cap.approval.delegate-task@1"
+        ]
+      },
+      "missingSystems": [],
+      "packIssues": {},
+      "missingArtifacts": [
+        "FLOW"
+      ],
+      "businessProofGaps": [],
+      "assistant": [],
+      "assistantWithExactTitle": [
+        "scn.approval.routing@1"
+      ],
+      "mcp": true,
+      "followups": [
+        126,
+        127
+      ]
+    },
+    {
+      "id": "BA16",
+      "status": "DESIGN_READY",
+      "findings": "预览和执行分开，成功行应保留，失败可按原行和修订重试；导出阶段再核作用范围。",
+      "remaining": "",
+      "evidence": {
+        "预览,失败": [
+          "ux.generic.import-review@1",
+          "cap.admin.partial-import-recovery@1",
+          "ux.admin.import-recovery-desk@1"
+        ],
+        "行,重试": [
+          "cap.admin.partial-import-recovery@1",
+          "fn.admin.retry-uncommitted-import-rows@1",
+          "ux.admin.import-recovery-desk@1"
+        ],
+        "导出,权限|撤权": [
+          "ux.operation.exchange.workspace@1"
+        ]
+      },
+      "visibleWeb": true,
+      "primary": "b-end.exchange",
+      "read": "ux.generic.import-review@1",
+      "planning": {
+        "b-end.exchange": [
+          "cap.admin.import-preflight@1",
+          "cap.admin.partial-import-recovery@1",
+          "cap.operation.exchange@1"
+        ]
+      },
+      "missingSystems": [],
+      "packIssues": {},
+      "missingArtifacts": [],
+      "businessProofGaps": [],
+      "assistant": [],
+      "assistantWithExactTitle": [
+        "ux.generic.import-review@1"
+      ],
+      "mcp": true,
+      "followups": []
+    },
+    {
+      "id": "BA17",
+      "status": "DESIGN_READY",
+      "findings": "按原订单和推广归因算净佣金，确认过的期次保持原数，部分退款按原行进入下一期间冲减。",
+      "remaining": "",
+      "evidence": {
+        "退款,冲减|冲回": [
+          "cap.commercialization.cps@1",
+          "cap.commercialization.commission@1",
+          "fn.commercial.approve-credit-adjustment@1"
+        ],
+        "佣金,归属": [
+          "fn.commercial.approve-credit-adjustment@1",
+          "check.commercial.late-refund@1",
+          "scn.completeness.commission-reconciliation@1"
+        ],
+        "跨期,账单": [
+          "model.commercial.usage-settlement@1",
+          "case.completeness.commission-reconciliation.comparison@1"
+        ]
+      },
+      "visibleWeb": true,
+      "primary": "commercialization.cps",
+      "read": "cap.commercialization.cps@1",
+      "planning": {
+        "commercialization.cps": [
+          "cap.commercialization.cps@1",
+          "cap.commercialization.commission@1",
+          "flow.commercial.billing-settlement@1"
+        ],
+        "commercialization.commission": [
+          "cap.commercialization.commission@1",
+          "cap.commercialization.cps@1",
+          "cap.completeness.commission-reconciliation@1"
+        ],
+        "commercialization.statement": [
+          "scn.billing.renewal-pending@1",
+          "ux.billing.renewal-list@1",
+          "fn.commercial.approve-credit-adjustment@1"
+        ]
+      },
+      "missingSystems": [],
+      "packIssues": {},
+      "missingArtifacts": [],
+      "businessProofGaps": [],
+      "assistant": [],
+      "assistantWithExactTitle": [
+        "cap.commercialization.commission@1",
+        "cap.commercialization.cps@1",
+        "cap.completeness.commission-reconciliation@1"
+      ],
+      "mcp": true,
+      "followups": []
+    },
+    {
+      "id": "BA18",
+      "status": "DESIGN_READY",
+      "findings": "机构审核、沙盒、应用版本、API 版本和租户授权分别确认；下架后按原处置申诉，未批准租户保持原范围。",
+      "remaining": "",
+      "evidence": {
+        "授权,撤回|撤销": [
+          "cap.integration.developer@1",
+          "flow.integration.partner-journey@1",
+          "ux.integration.access-requests@1"
+        ],
+        "迁移,版本": [
+          "ux.integration.app-transition.intake@1",
+          "scn.integration.app-transition.migration@1",
+          "fn.integration.app-transition.migration@1"
+        ],
+        "下架,申诉": [
+          "check.integration.app-transition@1"
+        ]
+      },
+      "visibleWeb": true,
+      "primary": "open-platform.developer",
+      "read": "cap.integration.developer@1",
+      "planning": {
+        "open-platform.developer": [
+          "cap.integration.developer@1",
+          "cap.integration.app-entry@1",
+          "cap.integration.developer-review@1"
+        ],
+        "open-platform.app": [
+          "cap.integration.app@1",
+          "cap.module-assembly.app-release@1",
+          "flow.integration.partner-journey@1"
+        ],
+        "open-platform.authorization": [
+          "cap.integration.authorization@1",
+          "cap.module-assembly.installation-grant@1",
+          "ux.integration.access-requests@1"
+        ]
+      },
+      "missingSystems": [],
+      "packIssues": {},
+      "missingArtifacts": [],
+      "businessProofGaps": [],
+      "assistant": [
+        "check.integration.install-revocation@1",
+        "flow.integration.partner-journey@1"
+      ],
+      "assistantWithExactTitle": [
+        "check.integration.install-revocation@1",
+        "flow.integration.partner-journey@1"
+      ],
+      "mcp": true,
+      "followups": []
+    },
+    {
+      "id": "BA19",
+      "status": "PARTIAL",
+      "findings": "回执乱序时按事件与权威资源查询；重投必须经过申请审核，保留原始载荷版本。",
+      "remaining": "Webhook 包未返回可执行的订阅撤权、重放许可和去重顺序规则。",
+      "evidence": {
+        "重投|重放,乱序": [
+          "scn.integration.duplicate-delivery@1"
+        ],
+        "订阅,权限|授权": [
+          "cap.integration.delivery@1",
+          "fn.integration.reconcile-event@1",
+          "ux.integration.event-log@1"
+        ],
+        "事件,回执": [
+          "ux.integration.event-log@1",
+          "check.integration.webhook-replay@1",
+          "flow.integration.partner-journey@1"
+        ]
+      },
+      "visibleWeb": true,
+      "primary": "open-platform.webhook",
+      "read": "scn.integration.duplicate-delivery@1",
+      "planning": {
+        "open-platform.webhook": [
+          "cap.integration.delivery@1",
+          "fn.integration.reconcile-event@1",
+          "scn.integration.duplicate-delivery@1"
+        ]
+      },
+      "missingSystems": [],
+      "packIssues": {},
+      "missingArtifacts": [
+        "RULE"
+      ],
+      "businessProofGaps": [],
+      "assistant": [],
+      "assistantWithExactTitle": [
+        "cap.integration.delivery@1",
+        "check.integration.webhook-replay@1",
+        "fn.integration.reconcile-event@1",
+        "scn.integration.duplicate-delivery@1",
+        "ux.integration.event-log@1"
+      ],
+      "mcp": true,
+      "followups": [
+        128,
+        129
+      ]
+    },
+    {
+      "id": "BA20",
+      "status": "DESIGN_READY",
+      "findings": "原渠道事件去重，并发领取只给一人，商机交接未知时按原来源重查。",
+      "remaining": "",
+      "evidence": {
+        "线索,重复": [
+          "rule.crm.lead-recycle@1",
+          "access.crm.sales-data-boundary@1",
+          "check.crm.lead-handoff-once@1"
+        ],
+        "并发,领取": [
+          "check.crm.lead-handoff-once@1"
+        ],
+        "商机,交接": [
+          "cap.crm.lead-management@1",
+          "ux.crm.lead-desk@1",
+          "flow.crm.inquiry-to-deal@1"
+        ]
+      },
+      "visibleWeb": true,
+      "primary": "crm.leads",
+      "read": "rule.crm.lead-recycle@1",
+      "planning": {
+        "crm.leads": [
+          "cap.crm.lead-management@1",
+          "cap.crm.lead-routing@1",
+          "scn.crm.overdue-follow-up@1"
+        ],
+        "crm.customers": [
+          "cap.crm.customer-records@1",
+          "cap.crm.identity-review@1",
+          "scn.crm.duplicate-intake@1"
+        ],
+        "crm.pipeline": [
+          "cap.crm.pipeline-qualification@1",
+          "scn.crm.qualify-or-nurture@1",
+          "rule.crm.qualification-gate@1"
+        ]
+      },
+      "missingSystems": [],
+      "packIssues": {},
+      "missingArtifacts": [],
+      "businessProofGaps": [],
+      "assistant": [],
+      "assistantWithExactTitle": [
+        "cap.commercialization.lead@1",
+        "flow.crm.inquiry-to-deal@1",
+        "rule.crm.lead-recycle@1"
+      ],
+      "mcp": true,
+      "followups": []
+    },
+    {
+      "id": "BA21",
+      "status": "DESIGN_READY",
+      "findings": "合同与报价有独立版本，未审批修订不覆盖冻结承诺，拒收回签原订单行。",
+      "remaining": "",
+      "evidence": {
+        "报价,版本": [
+          "scn.crm.quote-contract-handoff@1",
+          "fn.crm.confirm-quote-contract-version@1",
+          "rule.crm.accept-live-quote@1"
+        ],
+        "合同,签约|确认": [
+          "cap.crm.quote-contract-handoff@1",
+          "rule.crm.accept-live-quote@1",
+          "ux.crm.enterprise-quote-contract@1"
+        ],
+        "分批,签收|交付": [
+          "case.erp.sales-o2c-product-comparison@1",
+          "ux.erp.sales-credit-and-delivery@1",
+          "cap.wms.outbound@1"
+        ]
+      },
+      "visibleWeb": true,
+      "primary": "crm.quotation-contract",
+      "read": "scn.crm.quote-contract-handoff@1",
+      "planning": {
+        "crm.quotation-contract": [
+          "cap.crm.quote-contract-handoff@1",
+          "scn.crm.quote-contract-handoff@1",
+          "fn.crm.confirm-quote-contract-version@1"
+        ],
+        "erp.sales": [
+          "cap.erp.sales@1",
+          "cap.erp.customer-credit-release@1",
+          "cap.erp.order-delivery-commitment@1"
+        ]
+      },
+      "missingSystems": [],
+      "packIssues": {},
+      "missingArtifacts": [],
+      "businessProofGaps": [],
+      "assistant": [],
+      "assistantWithExactTitle": [
+        "cap.crm.quote-contract-handoff@1",
+        "fn.crm.confirm-quote-contract-version@1",
+        "scn.crm.quote-contract-handoff@1"
+      ],
+      "mcp": true,
+      "followups": []
+    },
+    {
+      "id": "BA22",
+      "status": "DESIGN_READY",
+      "findings": "收货冲回将可匹配 60 件调整到 55 件，必要时重新挂起应付，重复审批只回一条凭证。",
+      "remaining": "",
+      "evidence": {
+        "并发|并行,匹配": [
+          "check.erp.receipt-hold-release-on-revision@1"
+        ],
+        "收货,冲回": [
+          "cap.erp.accept-posted-receipt@1",
+          "scn.erp.accept-posted-receipt@1",
+          "cap.erp.invoice-discrepancy-resolution@1"
+        ],
+        "应付,冻结|暂挂|待复核": [
+          "case.erp.cross-product-invoice-controls@1",
+          "rule.erp.prepayment-and-receipt-branch@1"
+        ]
+      },
+      "visibleWeb": true,
+      "primary": "erp.procure-pay",
+      "read": "check.erp.receipt-hold-release-on-revision@1",
+      "planning": {
+        "erp.procure-pay": [
+          "cap.erp.procure-pay@1",
+          "cap.erp.accept-posted-receipt@1",
+          "cap.erp.invoice-three-way-match@1"
+        ]
+      },
+      "missingSystems": [],
+      "packIssues": {},
+      "missingArtifacts": [],
+      "businessProofGaps": [],
+      "assistant": [],
+      "assistantWithExactTitle": [
+        "check.erp.receipt-hold-release-on-revision@1"
+      ],
+      "mcp": true,
+      "followups": []
+    },
+    {
+      "id": "BA23",
+      "status": "PARTIAL",
+      "findings": "盘点需要冻结时点、差异理由和批准后的调整凭证。",
+      "remaining": "在途收发、库存总账与仓储原单需要同键对比，缺盘点时碰撞的组合验收。",
+      "evidence": {
+        "盘点,差异": [
+          "scn.erp.inventory@1",
+          "cap.completeness.erp-inventory-ledger@1",
+          "fn.completeness.erp-inventory-ledger.review@1"
+        ],
+        "库存,回执": [
+          "flow.wms.inbound-handoffs@1",
+          "rule.wms.receipt-vs-available@1",
+          "cap.completeness.erp-inventory-ledger@1"
+        ]
+      },
+      "visibleWeb": true,
+      "primary": "erp.inventory",
+      "read": "scn.erp.inventory@1",
+      "planning": {
+        "erp.inventory": [
+          "cap.erp.inventory@1",
+          "cap.completeness.erp-inventory-ledger@1",
+          "scn.erp.inventory@1"
+        ],
+        "wms.receiving": [
+          "cap.wms.receiving@1",
+          "cap.wms.partial-receipt@1",
+          "cap.wms.quality-hold-release@1"
+        ]
+      },
+      "missingSystems": [],
+      "packIssues": {},
+      "missingArtifacts": [],
+      "businessProofGaps": [
+        "冻结|在途,原单"
+      ],
+      "assistant": [],
+      "assistantWithExactTitle": [
+        "cap.completeness.erp-inventory-ledger@1",
+        "scn.erp.inventory@1"
+      ],
+      "mcp": true,
+      "followups": [
+        130,
+        131
+      ]
+    },
+    {
+      "id": "BA24",
+      "status": "DESIGN_READY",
+      "findings": "发运 100 件、实收 70 件后在途 30 件。按发运批次登记两设备的并发尾量，第二次查原回执，实收封顶 100 件。",
+      "remaining": "",
+      "evidence": {
+        "分批|尾量,实收": [
+          "check.scm.partial-receipt-race@1",
+          "ux.scm.transfer-desk@1",
+          "flow.scm.transfer-handoffs@1"
+        ],
+        "短少,在途": [
+          "scn.scm.transfer-exception@1",
+          "ux.scm.transfer-desk@1"
+        ],
+        "重复|重发,扫描|收货": [
+          "check.scm.partial-receipt-race@1"
+        ]
+      },
+      "visibleWeb": true,
+      "primary": "scm.transfer",
+      "read": "check.scm.partial-receipt-race@1",
+      "planning": {
+        "scm.transfer": [
+          "cap.scm.transfer-control@1",
+          "cap.scm.transfer-exception@1",
+          "scn.scm.transfer-control@1"
+        ]
+      },
+      "missingSystems": [],
+      "packIssues": {},
+      "missingArtifacts": [],
+      "businessProofGaps": [],
+      "assistant": [],
+      "assistantWithExactTitle": [
+        "check.scm.partial-receipt-race@1"
+      ],
+      "mcp": true,
+      "followups": []
+    },
+    {
+      "id": "BA25",
+      "status": "DESIGN_READY",
+      "findings": "核对短拣及欠量，装车重放查询原交接号，已退回但未实收的箱体仍在途。",
+      "remaining": "",
+      "evidence": {
+        "短拣,交接": [
+          "flow.wms.outbound-and-return@1"
+        ],
+        "重复|重放,装车": [
+          "scn.wms.dock-handoff@1",
+          "fn.wms.confirm-dock-handoff@1",
+          "fn.wms.inspect-return-at-dock@1"
+        ],
+        "退回,实收": [
+          "cap.wms.outbound@1",
+          "cap.wms.outbound-return-bin@1",
+          "fn.wms.inspect-return-at-dock@1"
+        ]
+      },
+      "visibleWeb": true,
+      "primary": "wms.outbound",
+      "read": "flow.wms.outbound-and-return@1",
+      "planning": {
+        "wms.outbound": [
+          "cap.wms.outbound@1",
+          "cap.wms.wave-allocation@1",
+          "cap.wms.dock-handoff@1"
+        ]
+      },
+      "missingSystems": [],
+      "packIssues": {},
+      "missingArtifacts": [],
+      "businessProofGaps": [],
+      "assistant": [],
+      "assistantWithExactTitle": [
+        "cap.wms.outbound@1",
+        "check.wms.duplicate-handoff-and-return@1",
+        "flow.wms.outbound-and-return@1",
+        "ux.wms.loading-handoff-desk@1"
+      ],
+      "mcp": true,
+      "followups": []
+    },
+    {
+      "id": "BA26",
+      "status": "DESIGN_READY",
+      "findings": "双租户分别审批和准备资源，套餐、席位及用量入同一分段账单，退出后依凭证迁移和撤权。",
+      "remaining": "",
+      "evidence": {
+        "租户,授权|隔离": [
+          "rule.saas.tenant-lifecycle.conditions@1",
+          "cap.saas.enterprise-identity@1",
+          "cap.saas.service-governance@1"
+        ],
+        "席位,用量": [
+          "flow.saas.trial-to-retention@1",
+          "fn.saas.metered-pricing.operate@1",
+          "ux.saas.invoice-console@1"
+        ],
+        "分段,账单": [
+          "case.saas.hybrid-bill@1"
+        ]
+      },
+      "visibleWeb": true,
+      "primary": "saas.tenant-service",
+      "read": "rule.saas.tenant-lifecycle.conditions@1",
+      "planning": {
+        "saas.tenant-service": [
+          "cap.saas.tenant@1",
+          "cap.saas.tenant-lifecycle@1",
+          "cap.saas.enterprise-identity@1"
+        ],
+        "commercialization.subscription": [
+          "cap.billing.subscription@1",
+          "cap.saas.subscription-change@1",
+          "fn.billing.billing-status@1"
+        ],
+        "commercialization.metering": [
+          "cap.commercialization.metering@1",
+          "cap.saas.billing-settlement@1",
+          "cap.saas.metered-pricing@1"
+        ]
+      },
+      "missingSystems": [],
+      "packIssues": {},
+      "missingArtifacts": [],
+      "businessProofGaps": [],
+      "assistant": [],
+      "assistantWithExactTitle": [
+        "flow.saas.trial-to-retention@1",
+        "rule.saas.tenant-lifecycle.conditions@1"
+      ],
+      "mcp": true,
+      "followups": []
+    },
+    {
+      "id": "BA27",
+      "status": "DESIGN_READY",
+      "findings": "对原发生窗内的迟到支付复算，闭合漏斗按先后顺序去重；无授权身份保持匿名，支付独立查源单。",
+      "remaining": "",
+      "evidence": {
+        "漏斗,去重": [
+          "ux.analytics.checkout-funnel@1"
+        ],
+        "迟到|延迟,原事件时间|发生在窗口|按发生|时间窗": [
+          "ux.analytics.checkout-funnel@1",
+          "flow.analytics.events-to-insight@1",
+          "check.analytics.funnel-evidence@1"
+        ],
+        "授权,匿名|身份": [
+          "fn.analytics.inspect-funnel@1",
+          "rule.analytics.ordered-closed-funnel@1",
+          "metric.analytics.checkout-step-conversion@1"
+        ]
+      },
+      "visibleWeb": true,
+      "primary": "analytics.funnel",
+      "read": "ux.analytics.checkout-funnel@1",
+      "planning": {
+        "analytics.funnel": [
+          "cap.analytics.funnel-diagnostics@1",
+          "scn.analytics.checkout-funnel@1",
+          "fn.analytics.inspect-funnel@1"
+        ],
+        "analytics.event-governance": [
+          "cap.analytics.event-contract@1",
+          "cap.analytics.event-acceptance@1",
+          "scn.analytics.event-break@1"
+        ]
+      },
+      "missingSystems": [],
+      "packIssues": {},
+      "missingArtifacts": [],
+      "businessProofGaps": [],
+      "assistant": [],
+      "assistantWithExactTitle": [
+        "fn.analytics.inspect-funnel@1",
+        "metric.analytics.checkout-step-conversion@1",
+        "ux.analytics.checkout-funnel@1"
+      ],
+      "mcp": true,
+      "followups": []
+    },
+    {
+      "id": "BA28",
+      "status": "DESIGN_READY",
+      "findings": "先完成制造、对账和成本差异审批再锁期，下一期更正可回溯原凭证，旧管理报表保留。",
+      "remaining": "",
+      "evidence": {
+        "结账,锁定|锁期": [
+          "cap.r2r.month-close@1",
+          "ux.r2r.month-close-desk@1"
+        ],
+        "凭证,对账": [
+          "cap.r2r.month-close@1",
+          "fn.r2r.reconcile-cost@1",
+          "case.r2r.product-compare@1"
+        ],
+        "差异,成本": [
+          "cap.r2r.month-close@1",
+          "cap.r2r.source-voucher@1",
+          "scn.r2r.source-voucher@1"
+        ]
+      },
+      "visibleWeb": true,
+      "primary": "finance.period-close",
+      "read": "cap.r2r.month-close@1",
+      "planning": {
+        "finance.period-close": [
+          "cap.r2r.month-close@1",
+          "cap.r2r.source-voucher@1",
+          "cap.r2r.lock-report@1"
+        ]
+      },
+      "missingSystems": [],
+      "packIssues": {},
+      "missingArtifacts": [],
+      "businessProofGaps": [],
+      "assistant": [],
+      "assistantWithExactTitle": [
+        "cap.r2r.month-close@1",
+        "check.r2r.cost-delta@1",
+        "ux.r2r.month-close-desk@1"
+      ],
+      "mcp": true,
+      "followups": []
+    },
+    {
+      "id": "BA29",
+      "status": "DESIGN_READY",
+      "findings": "保留冻结计划、齐套缺料和有限产能，现场工单报工独立，返工经过质检后再入库。",
+      "remaining": "",
+      "evidence": {
+        "齐套,缺料": [
+          "fn.p2m.capacity.execute@1",
+          "rule.p2m.capacity.boundary@1",
+          "flow.p2m.plan-to-manufacture@1"
+        ],
+        "工单,报工|产量": [
+          "fn.p2m.reporting.execute@1",
+          "rule.p2m.close-cost.boundary@1",
+          "ux.p2m.floor-desk@1"
+        ],
+        "返工,复检": [
+          "cap.p2m.floor@1",
+          "flow.p2m.plan-to-manufacture@1",
+          "scn.p2m.defect@1"
+        ]
+      },
+      "visibleWeb": true,
+      "primary": "erp.production-planning",
+      "read": "fn.p2m.capacity.execute@1",
+      "planning": {
+        "erp.production-planning": [
+          "cap.p2m.plan@1",
+          "cap.p2m.bom-route@1",
+          "cap.p2m.mps-mrp@1"
+        ],
+        "manufacturing.shop-floor": [
+          "cap.p2m.floor@1",
+          "cap.p2m.kitting@1",
+          "cap.p2m.reporting@1"
+        ],
+        "manufacturing.quality-disposition": [
+          "cap.p2m.quality@1",
+          "cap.p2m.inspection@1",
+          "cap.p2m.defect@1"
+        ]
+      },
+      "missingSystems": [],
+      "packIssues": {},
+      "missingArtifacts": [],
+      "businessProofGaps": [],
+      "assistant": [],
+      "assistantWithExactTitle": [
+        "fn.p2m.capacity.execute@1",
+        "rule.p2m.capacity.boundary@1"
+      ],
+      "mcp": true,
+      "followups": []
+    },
+    {
+      "id": "BA30",
+      "status": "PARTIAL",
+      "findings": "复核可撤回原处置，其他限制继续生效，按内容状态确认恢复。",
+      "remaining": "面向普通用户与独立复核员的证据字段、展示与拒绝路径需形成独立权限参考。",
+      "evidence": {
+        "举报,复核": [
+          "rule.community.decision-and-effect@1",
+          "flow.community.flag-review-appeal@1",
+          "model.community.moderation-case@1"
+        ],
+        "下架|撤回,恢复|重新": [
+          "cap.community.appeal@1",
+          "scn.community.appeal-reversal@1"
+        ]
+      },
+      "visibleWeb": true,
+      "primary": "community.moderation",
+      "read": "rule.community.decision-and-effect@1",
+      "planning": {
+        "community.moderation": [
+          "cap.community.moderation@1",
+          "cap.community.appeal@1",
+          "scn.community.repeated-flags@1"
+        ]
+      },
+      "missingSystems": [],
+      "packIssues": {},
+      "missingArtifacts": [],
+      "businessProofGaps": [
+        "证据,权限|授权"
+      ],
+      "assistant": [],
+      "assistantWithExactTitle": [
+        "rule.community.decision-and-effect@1"
+      ],
+      "mcp": true,
+      "followups": [
+        132,
+        133
+      ]
+    }
+  ],
+  "workbench": {
+    "BA01": {
+      "tasks": [
+        122,
+        123
+      ],
+      "batch": "3f468d76-7619-513b-8d85-fa76c930145b",
+      "module": "module.membership.onboarding",
+      "finding": "验证码重复提交后，节流与原订单恢复的组合验收仍缺，规划未联上账户管理。"
+    },
+    "BA12": {
+      "tasks": [
+        124,
+        125
+      ],
+      "batch": "c806783d-1be9-5962-b00c-239a131488c5",
+      "module": "module.ecommerce.store",
+      "finding": "整包依赖条件未确认，保证金退回、未结订单和纠纷处置缺少组合验收。"
+    },
+    "BA15": {
+      "tasks": [
+        126,
+        127
+      ],
+      "batch": "4a8b09b0-eb21-5355-93db-d0858750d0ce",
+      "module": "module.b-end.approval-routing",
+      "finding": "审批转派研究包缺一条包含撤回、下游执行与业务更正的流程。"
+    },
+    "BA19": {
+      "tasks": [
+        128,
+        129
+      ],
+      "batch": "09ea893d-14d9-5dc7-92e6-c16e285b66a6",
+      "module": "module.open-platform.webhook",
+      "finding": "Webhook 包未返回可执行的订阅撤权、重放许可和去重顺序规则。"
+    },
+    "BA23": {
+      "tasks": [
+        130,
+        131
+      ],
+      "batch": "88bb4e4b-b132-5b31-b45c-5108b52e4e89",
+      "module": "module.erp.inventory",
+      "finding": "在途收发、库存总账与仓储原单需要同键对比，缺盘点时碰撞的组合验收。"
+    },
+    "BA30": {
+      "tasks": [
+        132,
+        133
+      ],
+      "batch": "d85d3a10-9c3f-5497-9ada-a1423aea54f1",
+      "module": "module.community.moderation",
+      "finding": "面向普通用户与独立复核员的证据字段、展示与拒绝路径需形成独立权限参考。"
+    },
+    "F02": {
+      "tasks": [
+        134,
+        135
+      ],
+      "batch": "f6502049-a06a-5259-988f-4cde66339085",
+      "module": "module.marketing.new-users",
+      "finding": "用 BA04 和 BA06–BA09 的短任务名验证本地 AI 检索。对比精确标题，记录不同表达及任务首条证据可回溯的召回结果。"
+    }
+  }
+}

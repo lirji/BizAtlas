@@ -1,5 +1,5 @@
-# BizAtlas · 核心模块收尾与真实业务应用验收
+# BizAtlas · 核心模块收尾与业务应用验收
 
-- 分支 `feat/core-business-validation`，起点 `83ca86e`。R48 交付证据见 [R46–48 运行交付](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#r4648-完整模块与用户旅程)。已有 `.idea/` 为用户本机未跟踪文件。
-- 沿 [V1.0 工作台](docs/delivery/bizatlas-v1/DELIVERY_PLAN.md#工作台后续批次) 先交付 #100–#103 广告计费/定向/预算，再做 #104–#107 个人中心与通知、#108–#113 新人/成长/邀请。随后以约 30 个代表性系统任务验收并登记未通过项。范围限现有模块，运行验收限本地 Java/MySQL、浏览器、规划、AI、研究包和 MCP。
-- R49 广告批次已完成本地运行和 #100–#103 回执。R50 已完成 #104–#107 本地回执，R51 已完成 #108–#113 和三个场景本地验证。初步 30 任务走查正在复核，并沿工作台补开放平台版本与可直接复用的栏目。任务资料及运行证据写入 `.runtime/core-business-validation/`，R48 工作台批次 UUID 见 `.runtime/module-journey-depth/next-workbench.json`。恢复先核对本地发行、任务回执及 Git。
+- 当前授权任务在 `feat/core-business-validation`，起点 `83ca86e`。本机 Java/MySQL 已安装探索发行 R52。#100–#113 已验收。证据、范围和数值见 [R49–52 批次回执](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#r4952-核心模块业务闭环)。
+- [30 题逐项走查](docs/delivery/bizatlas-v1/business-acceptance/README.md) 确认 24 题可形成限定方案、6 题有具体缺口。#122–#135 已登记。继续沿 [工作台任务池](docs/delivery/bizatlas-v1/DELIVERY_PLAN.md#工作台后续批次) 核对原业务凭证和剩余节点，正式领域核验延续现有入口。
+- 本地证据在 `.runtime/core-business-validation/`，包括分期矩阵、精确卡片回读、浏览器、MCP、方案导出及双向任务回执。自动回归与远程交付以该目录日志、实际 Git 提交、远端 main 和 GitHub CI 为准。原目录有用户未跟踪的 `.idea/`。

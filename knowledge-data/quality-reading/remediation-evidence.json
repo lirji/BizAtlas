@@ -1094,6 +1094,87 @@
           "evidence": "R48 打开精确流程和状态流转，核对成团、失败和晚到实付三条边。"
         }
       }
+    },
+    "52": {
+      "apiMatches": 1539,
+      "previews": 159,
+      "prototypesInRuntime": 126,
+      "explainedInRuntime": 70,
+      "bodyRevisions": 0,
+      "tasks": {
+        "ux.ads.invoice-reconciliation.adjust@1": {
+          "type": "UX_PATTERN",
+          "topic": "discovery",
+          "kind": "prototype",
+          "evidence": "账期冲回原型切到复核并记账，回读 ADJ-21。"
+        },
+        "ux.ads.two-region-delivery.preflight@1": {
+          "type": "UX_PATTERN",
+          "topic": "discovery",
+          "kind": "prototype",
+          "evidence": "打开两地区预演，检查 List-12 和共享预算字段。"
+        },
+        "check.ads.invoice-reconciliation@1": {
+          "type": "CHECK",
+          "topic": "discovery",
+          "kind": "ordinary",
+          "evidence": "390px 打开两账期原创图，源账单与冲回金额可读。"
+        },
+        "ux.consumer.profile-service.overview@1": {
+          "type": "UX_PATTERN",
+          "topic": "c-end",
+          "kind": "prototype",
+          "evidence": "390px 查看券与积分来源，CV8 核销独立于积分。"
+        },
+        "ux.consumer.order-notice-recovery.inbox@1": {
+          "type": "UX_PATTERN",
+          "topic": "c-end",
+          "kind": "prototype",
+          "evidence": "390px 按旧消息的查看最新进展进入原单说明。"
+        },
+        "check.consumer.order-notice-recovery@1": {
+          "type": "CHECK",
+          "topic": "c-end",
+          "kind": "ordinary",
+          "evidence": "390px 回读 C103 原单状态和撤回消息的原创图。"
+        },
+        "ux.growth.first-order-entry.claim@1": {
+          "type": "UX_PATTERN",
+          "topic": "marketing",
+          "kind": "prototype",
+          "evidence": "390px 从不同入口的资格状态查询原凭证 V-L21。"
+        },
+        "ux.growth.task-reward.progress@1": {
+          "type": "UX_PATTERN",
+          "topic": "marketing",
+          "kind": "prototype",
+          "evidence": "390px 打开 G-3 的待成熟和领奖说明。"
+        },
+        "ux.growth.referral-reward.settle@1": {
+          "type": "UX_PATTERN",
+          "topic": "marketing",
+          "kind": "prototype",
+          "evidence": "操作奖赏复核页，读取 REF-B 与待确认状态。"
+        },
+        "check.growth.first-order-entry@1": {
+          "type": "CHECK",
+          "topic": "marketing",
+          "kind": "ordinary",
+          "evidence": "390px 加载新人资格、原意图及退款图。"
+        },
+        "ux.integration.app-transition.migration@1": {
+          "type": "UX_PATTERN",
+          "topic": "open-platform",
+          "kind": "prototype",
+          "evidence": "打开迁移与申诉动作，核对 AP-7 与租户状态。"
+        },
+        "flow.growth.first-order-entry@1": {
+          "type": "FLOW",
+          "topic": "marketing",
+          "kind": "flow",
+          "evidence": "检查营销、预算和交易之间的核验与占用、下单与逆向状态。"
+        }
+      }
     }
   }
 }
