@@ -11442,8 +11442,7 @@
                               "target",
                               "targetTitle",
                               "reason",
-                              "strength",
-                              "conditions"
+                              "strength"
                             ],
                             "additionalProperties": false
                           }

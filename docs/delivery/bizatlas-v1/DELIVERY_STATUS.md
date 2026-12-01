@@ -85,3 +85,35 @@ C01 首个主题选用 WMS 入库。可比较到货确认、收货缓冲、质�
 主库已同步探索发行 29，并验证重启时复用既有发行。Java/MySQL 的 625 张有效卡与清单相符，原始归档、关系、公开来源和 40 个研究包版本可回读。发行 28 的 583 条和发行 29 的 625 条逐条比对正文及适用资产。120 张新卡和 15 张深化卡均完成窄屏阅读检查。浏览器用例覆盖新领域手册、菜单、构拟对照图、规划推荐和批次恢复。最新盘点有 100 个模块缺可读菜单。首轮主库验证发现 MySQL 全文索引可将未知编码中的数字当作命中。修复后只用全文分数调整已有命中项的排名，22 项 HTTP 验收与 13 项检索题集通过。
 
 本地主库已登记 MCP 反馈任务 #1–#4，分别对应 WMS 与优惠券。恢复入口在建设工作台，登记保留已引用的知识、需确认的范围和相关责任角色。
+
+## 全领域扩展首批
+
+启动基线为探索发行 30。已发布候选知识 636 张，重点系统的横向来源与业务深度继续按[多来源研究待办](source-research/README.md#接下来的实际取证)逐步复核。两批优先复用已有的 ERP 收货过账、WMS 质检、SRM 准入和 SCM 调拨，没有重复创建这些能力。
+
+| 批次 | 可走查结果 | 业务依据和待核范围 |
+| --- | --- | --- |
+| C01-04 · R31 | 新增 20 张知识、28 条关系。ERP 全景新增 7 个 D1 模块入口，采购应付在现有手册上新增来源比较、固定源码、挂起复核原型和部分收货冲回验收。新增全景包，采购研究包升至第 2 版 | 普通物料采购讨论订单、有效收货及开票条件。服务里程碑、税、容差、跨法人和成本仍待领域证据。[ERP 正文](../../../knowledge-data/erp-business-landscape/README.md) |
+| C01-05 · R32 | 新增 24 张知识、25 条关系、1 个有内容的企业财务专题。限定普通本币供应商付款及银行对账达到 D3 候选设计深度。提供流程泳道、三类角色菜单与原型、两个独立分配模型、未达指标和错配补偿 | 部分付款、同额、无回单和撤销已用构拟数据读懂并检查。预付、银企直联、跨币种、税和月结仍待实际授权和组织规则。[付款与银行对账](../../../knowledge-data/enterprise-payables-and-bank/README.md) |
+| 行业组合 | 贸易和轻制造的采购到资金对账。系统规划使用一期采购、资质、收货及应付，二期付款、未达及银行勾对。跨仓补货按需接已有 SCM | 组合保留建设阶段、必选和选装、岗位交接、数据来源、场景及验收。[解决方案知识包](../../../knowledge-data/packages/solution.enterprise-procure-to-bank.json) |
+
+### 来源与适用条件
+
+来源覆盖由 `scripts/audit_source_coverage.py --release 32` 按精确引用统计。来源数按发布者的不同产品计或按已提取的原文去重。视觉列只统计产品文档等已用于来源分析的界面，往商家产品复制图片需另行核对许可。
+
+| 研究模块 | 国内产品 | 海外产品 | 开源实现 | 操作资料 | 视觉资料 | 真实公开案例 | 证据缺口 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| ERP 采购收货与应付匹配 | 1 | 4 | 1 | 7 | 1 | 0 | 广义 ERP 的现场经营案例、特殊采购条款与生产、销售流程尚待实证 |
+| 企业付款与银行对账 | 3 | 2 | 1 | 9 | 1 | 1 | 银行协议、授权生产回执及实际未达样本待取证 |
+
+- **采购应付。** 金蝶公开手册允许不同采购单据下推应付，Odoo 19 按配置从订购量或收货量建草稿，后续修改可标出差异。ERPNext v15 比较上游单据组织、供应商、商品与单位，按配置检查费率及票据重复。SAP S/4HANA 2025 是发票校验功能范围证据。产品行为和设计建议在卡片中逐项区分。[金蝶采购管理](https://help.open.kingdee.com/dokuwiki_std/doku.php?id=%E9%87%87%E8%B4%AD%E7%AE%A1%E7%90%86) · [Odoo 19 开票控制](https://www.odoo.com/documentation/19.0/applications/inventory_and_mrp/purchase/manage_deals/control_bills.html) · [ERPNext 固定提交](https://github.com/frappe/erpnext/blob/9bab8ce692fe3e63094e61a65f9ea0fefd0c0095/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L533)
+- **企业资金。** 金蝶付款单区分应付核销和银行勾对，用友公开的 NC Cloud NCC20201026 文档列出匹配、取消和余额调节。ERPNext 固定代码实际检查最新未结额度和勾对剩余。国家电投案例用于理解公开的财务共享应用分工，资料未公开异常数据或经营归因。[金蝶银行存款对账](https://help.open.kingdee.com/dokuwiki/doku.php?id=%E9%93%B6%E8%A1%8C%E5%AD%98%E6%AC%BE%E5%AF%B9%E8%B4%A6) · [用友银行对账](https://ismcloud.yonyou.com/files/NCCloudBankBanlanceOfAccount.pdf) · [ERPNext 银行流水分配](https://github.com/frappe/erpnext/blob/9bab8ce692fe3e63094e61a65f9ea0fefd0c0095/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L164)
+- **复用设计。** 采购承诺、仓库实收、应付、付款和银行流水分开保存权威状态。应付分配与清账分配的可用余额分别校验。以构拟发票 3,000 元、实付 1,200 元和独立手续费 15 元检验原型。原创图和示例只说明这套模拟业务，真实银行接口及正式 E2 核验仍需实际证据。
+
+### 验收据点
+
+- 沿原有 R30 隔离库安装 R31 和 R32。R31 的 656 张卡片及 R32 的 680 张卡片逐条核对正文、精确版本、关系与展示资产。44 张新增卡片全走查窄屏，桌面走查 ERP 和财务手册、角色菜单、三步勾对原型的键盘操作、来源、两个原创图和跨系统泳道。
+- 采购、应付、仓库、供应商准入与跨仓调拨以真实 Java 规划 API 验证推荐、未选依赖、排除冲突和导出。导出契约允许没有适用条件的依赖省略对应字段。通过既有研究包接口回读 R31 Markdown、R32 JSON。只读 MCP 使用实际认证取到财务模块、方案精确正文及研究包，R31 拒绝读取 R32 的新增卡片。
+- 运行证据保存在 `.runtime/domain-expansion/`。历史和当前逐卡结果为 `details-31.json`、`details-32.json`，另有 `sources-31.json`、`sources-32.json`、`browser-visits.json`、`plan-export.json` 及 `mcp-proof.jsonl`。
+- 本地主库保留历史发行和工作资料，同步至 R32。Java 与 MySQL 回读 689 张归档版本、908 条历史关系、114 项来源及 45 个研究包版本，22 项 HTTP 契约检查通过。当前探索清单为 680 张卡片、880 条关系、17 个专题和 149 个模块，仍有 115 个待建设能力节点。构拟项目在网页上下载 JSON、Markdown、PRD 和 Codex 提示词，均含方案及原型精确引用。
+- 建设工作台记录 #11–#14，覆盖 WMS 波次与部分发货、出库退回、TMS 分批签收、拒收和应付运费。优先核对承运回执的权威状态与费用触发条件，参考金蝶到货确认字段、Odoo 批拣缺货补单和 ERPNext 部分交付。[金蝶销售出库单](https://help.open.kingdee.com/dokuwiki_std/doku.php?id=%E9%94%80%E5%94%AE%E5%87%BA%E5%BA%93%E5%8D%95) · [Odoo 批量拣货](https://www.odoo.com/documentation/19.0/applications/inventory_and_mrp/inventory/warehouses_storage/advanced_operations_warehouse/batch_transfer.html) · [ERPNext 交货单](https://docs.frappe.io/erpnext/delivery-note)
+- 本地工程回归通过 6 项 Java 测试（包含独立 MySQL 冷库安装与发布回归），Playwright 43 项通过。仅开发环境图库用例按生产预览条件跳过。设计静态检查、前端生产构建、Markdown/JSON 等价检查及 OpenAPI 验证通过。

@@ -29,6 +29,7 @@ final class ProjectAdvisor {
             Map.entry("module.wms.receiving", List.of("仓库收货", "仓储入库", "到货质检", "wms")),
             Map.entry("module.erp.procure-pay", List.of("三单匹配", "采购应付", "发票匹配", "erp")),
             Map.entry("module.erp.operating-map", List.of("ERP 全景", "企业资源管理", "ERP 基础资料")),
+            Map.entry("module.finance.supplier-payment-bank-reconciliation", List.of("供应商付款", "应付付款", "银行对账", "银行流水勾对")),
             Map.entry("module.scm.transfer", List.of("跨仓调拨", "仓间调拨", "在途短少", "scm")),
             Map.entry("module.srm.qualification", List.of("供应商准入", "资质到期", "供应商资格", "srm")),
             Map.entry("module.oa.expense-approval", List.of("费用审批", "差旅审批", "审批委派", "oa")));

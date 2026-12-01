@@ -1,5 +1,5 @@
 {
-  "version": "seed-31",
+  "version": "seed-32",
   "classification": {
     "terminal": [
       "terminal.ops",
@@ -6549,7 +6549,8 @@
         "ecommerce",
         "scm",
         "srm",
-        "crm"
+        "crm",
+        "finance"
       ],
       "gap": "采购及应付复核已具备限定场景设计。销售、生产、库存估值、总账和经营分析已建立基础认知，跨期间和跨法人需实证深化。",
       "domains": {
@@ -7176,6 +7177,117 @@
                 "各公司授权矩阵、票据隐私、跨币种条件、紧急越级、司库和财年预算待试点核对。"
               ],
               "researchPack": "pkg.module.oa-expense-approval@1"
+            }
+          ]
+        }
+      ]
+    },
+    "finance": {
+      "title": "企业财务与资金管理",
+      "scope": "面向应付、出纳、复核和系统实施岗位，管理确认后供应商应付、付款分配和银行对账。业务归属与电商平台商家结算分开。",
+      "related": [
+        "erp",
+        "scm",
+        "srm",
+        "wms",
+        "ecommerce",
+        "oa"
+      ],
+      "gap": "已建设普通供应商部分付款、银行勾对和未达处理。应收账龄、总账关账与资金预测待独立研究。",
+      "domains": {
+        "domain.enterprise-finance": {
+          "title": "企业财务与资金管理",
+          "definition": "面向应付、出纳、复核和系统实施岗位，管理确认后供应商应付、付款分配和银行对账。业务归属与电商平台商家结算分开。",
+          "level": "L0",
+          "status": "CATALOG",
+          "groups": [
+            {
+              "key": "finance.supplier-payment-bank",
+              "level": "L1",
+              "children": [
+                {
+                  "key": "finance.ap-allocation",
+                  "level": "L2",
+                  "children": [],
+                  "title": "供应商部分付款与应付分配",
+                  "status": "CANDIDATE",
+                  "ref": "cap.finance.ap-allocation@1",
+                  "definition": "批准付款前重新核对供应商、账户及最新余额，提交后以分配行追踪付款覆盖的每笔应付。"
+                },
+                {
+                  "key": "finance.bank-clearance",
+                  "level": "L2",
+                  "children": [],
+                  "title": "银行流水勾对和未达复核",
+                  "status": "CANDIDATE",
+                  "ref": "cap.finance.bank-clearance@1",
+                  "definition": "按账户、期间与银行回执识别候选，勾对确认关联原银行流水和账面凭证，未达项有时点及责任。"
+                }
+              ],
+              "title": "应付、付款与银行清账的全链路",
+              "status": "CANDIDATE",
+              "ref": "cap.finance.supplier-payment-bank@1",
+              "definition": "财务分开跟踪供应商应付的分配结果、付款执行结果与银行流水的勾对状态，可追踪在途和未达。"
+            }
+          ]
+        }
+      },
+      "moduleGroups": [
+        {
+          "title": "主要系统",
+          "modules": [
+            {
+              "key": "module.finance.supplier-payment-bank-reconciliation",
+              "title": "企业付款与银行对账",
+              "domain": "domain.enterprise-finance",
+              "refs": [
+                "cap.finance.supplier-payment-bank@1",
+                "scn.finance.supplier-payment-bank@1",
+                "cap.finance.ap-allocation@1",
+                "scn.finance.ap-allocation@1",
+                "cap.finance.bank-clearance@1",
+                "scn.finance.bank-clearance@1",
+                "fn.finance.preview-payment-allocation@1",
+                "fn.finance.import-bank-statement@1",
+                "fn.finance.confirm-or-reverse-bank-match@1",
+                "fn.finance.resolve-unknown-bank-result@1",
+                "rule.finance.payment-allocation-limit@1",
+                "rule.finance.bank-match-ambiguity@1",
+                "rule.finance.statement-deduplication@1",
+                "model.finance.payment-clearance@1",
+                "check.finance.bank-uncertainty-and-reversal@1",
+                "metric.finance.open-bank-items-rate@1",
+                "case.finance.payment-bank-product-variants@1",
+                "case.finance.erpnext-clearance-allocation@1",
+                "case.case.finance.spic-financial-sharing@1",
+                "ux.finance.ap-payment-preparation@1",
+                "ux.finance.bank-clearance-desk@1",
+                "ux.finance.bank-result-diagnostics@1",
+                "flow.finance.procure-payment-bank-handoffs@1",
+                "scn.finance.enterprise-procure-pay-solution@1"
+              ],
+              "definition": "面向应付、出纳、复核和系统实施岗位，管理确认后供应商应付、付款分配和银行对账。业务归属与电商平台商家结算分开。",
+              "objects": [
+                "已确认应付",
+                "付款申请与执行单",
+                "应付分配行",
+                "银行流水",
+                "勾对分配",
+                "未达项"
+              ],
+              "lifecycle": [
+                "确认付款范围",
+                "批准付款",
+                "处理银行结果",
+                "分配应付",
+                "导入银行流水",
+                "勾对或留未达",
+                "复核更正"
+              ],
+              "gaps": [
+                "本期为单公司、本币、普通供应商付款。预付款、跨境、银企直联验签、实付退汇会计政策、跨组织结算与月末关账待单独核验。"
+              ],
+              "researchPack": "pkg.module.finance-supplier-payment-bank@1"
             }
           ]
         }

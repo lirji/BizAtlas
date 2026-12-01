@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-32",
+  "id": "pkg.solution.enterprise-procure-to-bank",
+  "version": 1,
+  "kind": "SOLUTION",
+  "title": "企业 ERP 采购、供应商付款与银行对账建设组合",
+  "scope": "普通本币采购、独立 WMS 与供应商准入，适用于贸易和轻制造研究。",
+  "use": "RESEARCH",
+  "owner": "专题编辑角色",
+  "reviewTrigger": "银行与财务流程、企业实际授权或上游模块发生变化时复核",
+  "members": [
+    {
+      "ref": "scn.finance.enterprise-procure-pay-solution@1",
+      "role": "REQUIRED",
+      "reason": "建设阶段、选型和验收建议"
+    },
+    {
+      "ref": "flow.finance.procure-payment-bank-handoffs@1",
+      "role": "REQUIRED",
+      "reason": "跨系统责任与回执"
+    },
+    {
+      "ref": "ux.finance.bank-clearance-desk@1",
+      "role": "REQUIRED",
+      "reason": "复用现有财务页面设计"
+    },
+    {
+      "ref": "cap.erp.procure-pay@1",
+      "role": "REQUIRED",
+      "reason": "采购应付入口"
+    },
+    {
+      "ref": "cap.wms.receiving@1",
+      "role": "REQUIRED",
+      "reason": "权威物理收货"
+    },
+    {
+      "ref": "cap.srm.qualification-control@1",
+      "role": "REQUIRED",
+      "reason": "供应商组织与品类校验"
+    }
+  ],
+  "relations": [
+    "rel.cap.finance.supplier-payment-bank.has-scenario.scn.finance.supplier-payment-bank@1",
+    "rel.cap.finance.supplier-payment-bank.contains.cap.finance.ap-allocation@1",
+    "rel.cap.finance.supplier-payment-bank.contains.cap.finance.bank-clearance@1",
+    "rel.flow.finance.procure-payment-bank-handoffs.references.cap.finance.supplier-payment-bank@1",
+    "rel.flow.finance.procure-payment-bank-handoffs.references.case.case.finance.spic-financial-sharing@1",
+    "rel.cap.finance.supplier-payment-bank.requires.cap.erp.procure-pay@1",
+    "rel.flow.finance.procure-payment-bank-handoffs.related-to.cap.scm.transfer-control@1",
+    "rel.cap.finance.supplier-payment-bank.has-scenario.scn.finance.enterprise-procure-pay-solution@1",
+    "rel.scn.finance.enterprise-procure-pay-solution.references.flow.finance.procure-payment-bank-handoffs@1"
+  ],
+  "dependsOn": [
+    "pkg.module.erp-procure-pay@2",
+    "pkg.module.wms-inbound@1",
+    "pkg.module.srm-qualification@1",
+    "pkg.module.finance-supplier-payment-bank@1"
+  ],
+  "gaps": [
+    "SCM 跨仓调拨为依业务选装能力，复用现有研究包。银行接口、税、跨币种和集团政策由用户场景进一步核对。"
+  ]
+}

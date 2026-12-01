@@ -9,6 +9,7 @@
 | [营销抽奖研究包](topic.draw.json) | 演练活动、机会、奖池约束与发放补偿。 |
 | [管理列表设计参考](design.management-lists.json) | 比较字段、交互、异常、权限与导出。 |
 | [多商家店铺建设参考组合](solution.marketplace-shop.json) | 限定多商家平台，预览准入、经营状态与申诉的功能路径。 |
+| [企业 ERP 采购与资金对账建设组合](solution.enterprise-procure-to-bank.json) | 复用 ERP、SRM、WMS、付款与银行对账精确版本，提供分期和岗位验收。 |
 | [搜索推荐广告研发参考](ai.search-discovery.json) | 面向 AI 提供搜索、推荐、广告机制及回退的候选资料。 |
 
 

@@ -237,6 +237,17 @@
         "cap.erp.operating-map@1",
         "scn.erp.operating-map@1"
       ]
+    },
+    "module.finance.supplier-payment-bank-reconciliation": {
+      "depth": "D3",
+      "since": 32,
+      "anchors": [
+        "ux.finance.ap-payment-preparation@1",
+        "ux.finance.bank-clearance-desk@1",
+        "flow.finance.procure-payment-bank-handoffs@1",
+        "model.finance.payment-clearance@1",
+        "check.finance.bank-uncertainty-and-reversal@1"
+      ]
     }
   },
   "flows": {

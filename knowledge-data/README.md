@@ -16,6 +16,7 @@
 | 开放平台 | [订阅事件交付](open-platform-foundation/README.md) · [Webhook 重投验收](commerce-order-depth/README.md#webhook-重投与乱序核对验收) |
 | CRM 客户管理 | [客户档案、销售线索与商机交接](crm-sales-workspace/README.md) · [CRM 线索运营研究包](packages/module.crm-lead-operations.json) |
 | 数据分析 | [事件治理与结算漏斗](analytics-events-funnel/README.md) · [行为事件与漏斗研究包](packages/module.analytics-funnel.json) |
+| 企业经营 | [ERP 全景与采购应付复核](erp-business-landscape/README.md) · [供应商付款与银行对账](enterprise-payables-and-bank/README.md) · [建设方案组合](packages/solution.enterprise-procure-to-bank.json) |
 | 模块菜单及页面 | [设计资产](product-design/README.md) |
 | 可复用知识包 | [清单](packages/README.md) · [解析与消费](../docs/knowledge-standard/05-知识包与AI消费.md) |
 | 来源与待核 | [来源登记与研究](sources/README.md) · [待追证研究](drafts/README.md) |

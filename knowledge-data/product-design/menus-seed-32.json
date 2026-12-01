@@ -1,0 +1,1104 @@
+[
+  {
+    "id": "menu.ecommerce.store.ops",
+    "version": 1,
+    "module": "module.ecommerce.store",
+    "terminal": "terminal.ops",
+    "role": "平台店铺运营",
+    "entries": [
+      {
+        "path": [
+          "商家与店铺",
+          "店铺管理",
+          "店铺列表"
+        ],
+        "ref": "ux.shop.list@2"
+      },
+      {
+        "path": [
+          "商家与店铺",
+          "店铺管理",
+          "店铺详情"
+        ],
+        "ref": "ux.shop.operations-detail@1"
+      },
+      {
+        "path": [
+          "商家与店铺",
+          "准入治理",
+          "资质审核"
+        ],
+        "ref": "ux.shop.review@2"
+      }
+    ]
+  },
+  {
+    "id": "menu.ecommerce.store.merchant",
+    "version": 1,
+    "module": "module.ecommerce.store",
+    "terminal": "terminal.merchant",
+    "role": "商家经营人员",
+    "entries": [
+      {
+        "path": [
+          "店铺管理",
+          "门面管理",
+          "店铺装修"
+        ],
+        "ref": "ux.shop.home-editor@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.ecommerce.catalog.merchant",
+    "version": 1,
+    "module": "module.ecommerce.catalog",
+    "terminal": "terminal.merchant",
+    "role": "商家商品运营",
+    "entries": [
+      {
+        "path": [
+          "商品中心",
+          "商品管理",
+          "商品列表"
+        ],
+        "ref": "ux.product.list@1"
+      },
+      {
+        "path": [
+          "商品中心",
+          "商品管理",
+          "新增编辑"
+        ],
+        "ref": "ux.product.editor@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.ecommerce.catalog.ops",
+    "version": 1,
+    "module": "module.ecommerce.catalog",
+    "terminal": "terminal.ops",
+    "role": "平台商品审核",
+    "entries": [
+      {
+        "path": [
+          "商品中心",
+          "商品治理",
+          "渠道审核"
+        ],
+        "ref": "ux.product.channel-review@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.ecommerce.order.ops",
+    "version": 1,
+    "module": "module.ecommerce.order",
+    "terminal": "terminal.ops",
+    "role": "平台交易运营",
+    "entries": [
+      {
+        "path": [
+          "交易中心",
+          "订单中心",
+          "订单列表"
+        ],
+        "ref": "ux.order.list@1"
+      },
+      {
+        "path": [
+          "交易中心",
+          "订单中心",
+          "订单详情"
+        ],
+        "ref": "ux.order.operations-detail@1"
+      },
+      {
+        "path": [
+          "交易中心",
+          "订单中心",
+          "异常与补偿"
+        ],
+        "ref": "ux.order.exception-queue@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.ecommerce.payment.ops",
+    "version": 1,
+    "module": "module.ecommerce.payment",
+    "terminal": "terminal.ops",
+    "role": "支付财务复核",
+    "entries": [
+      {
+        "path": [
+          "资金中心",
+          "支付对账",
+          "差异处理"
+        ],
+        "ref": "ux.payment.difference-list@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.ecommerce.after-sale.ops",
+    "version": 1,
+    "module": "module.ecommerce.after-sale",
+    "terminal": "terminal.ops",
+    "role": "平台售后运营",
+    "entries": [
+      {
+        "path": [
+          "服务中心",
+          "售后中心",
+          "售后详情"
+        ],
+        "ref": "ux.aftersale.case-detail@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.marketing.coupon.ops",
+    "version": 1,
+    "module": "module.marketing.coupon",
+    "terminal": "terminal.ops",
+    "role": "优惠活动运营",
+    "entries": [
+      {
+        "path": [
+          "营销中心",
+          "优惠券",
+          "活动配置"
+        ],
+        "ref": "ux.coupon.campaign-editor@1"
+      },
+      {
+        "path": [
+          "营销中心",
+          "优惠券",
+          "核销与回补"
+        ],
+        "ref": "ux.coupon.redemption-ledger@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.marketing.draw.ops",
+    "version": 1,
+    "module": "module.marketing.draw",
+    "terminal": "terminal.ops",
+    "role": "抽奖运营",
+    "entries": [
+      {
+        "path": [
+          "营销中心",
+          "抽奖",
+          "发放异常"
+        ],
+        "ref": "ux.draw.fulfil-queue@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.b-end.workbench.ops",
+    "version": 1,
+    "module": "module.b-end.workbench",
+    "terminal": "terminal.ops",
+    "role": "运营班组",
+    "entries": [
+      {
+        "path": [
+          "运营后台",
+          "工作台",
+          "我的任务"
+        ],
+        "ref": "ux.generic.workbench@1"
+      },
+      {
+        "path": [
+          "运营后台",
+          "导入任务",
+          "批次预览"
+        ],
+        "ref": "ux.generic.import-review@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.c-end.checkout.consumer",
+    "version": 1,
+    "module": "module.c-end.checkout",
+    "terminal": "terminal.consumer",
+    "role": "消费者",
+    "entries": [
+      {
+        "path": [
+          "购物车",
+          "结算确认"
+        ],
+        "ref": "ux.consumer.checkout@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.membership.account.consumer",
+    "version": 2,
+    "module": "module.membership.account",
+    "terminal": "terminal.consumer",
+    "role": "账户本人",
+    "entries": [
+      {
+        "path": [
+          "个人中心",
+          "账户安全",
+          "登录方式"
+        ],
+        "ref": "ux.account.identity-detail@2"
+      }
+    ]
+  },
+  {
+    "id": "menu.commercialization.subscription.ops",
+    "version": 1,
+    "module": "module.commercialization.subscription",
+    "terminal": "terminal.ops",
+    "role": "订阅财务运营",
+    "entries": [
+      {
+        "path": [
+          "商业化",
+          "订阅与计费",
+          "续费核对"
+        ],
+        "ref": "ux.billing.renewal-list@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.open-platform.webhook.ops",
+    "version": 1,
+    "module": "module.open-platform.webhook",
+    "terminal": "terminal.ops",
+    "role": "接入运营",
+    "entries": [
+      {
+        "path": [
+          "开放平台",
+          "事件订阅",
+          "交付日志"
+        ],
+        "ref": "ux.integration.event-log@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.discovery.synonyms.ops",
+    "version": 1,
+    "module": "module.discovery.synonyms",
+    "terminal": "terminal.ops",
+    "role": "搜索运营人员",
+    "entries": [
+      {
+        "path": [
+          "搜索运营",
+          "查询治理",
+          "同义词审核"
+        ],
+        "ref": "ux.search.synonym-review@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.price.ops.versions",
+    "version": 1,
+    "module": "module.ecommerce.price",
+    "terminal": "terminal.ops",
+    "role": "价格运营",
+    "entries": [
+      {
+        "path": [
+          "定价管理",
+          "价目版本"
+        ],
+        "ref": "ux.pricing.pricebook-editor@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.inventory.ops.ledger",
+    "version": 1,
+    "module": "module.ecommerce.inventory",
+    "terminal": "terminal.ops",
+    "role": "库存运营",
+    "entries": [
+      {
+        "path": [
+          "库存管理",
+          "占用及差异"
+        ],
+        "ref": "ux.inventory.reservation-ledger@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.delivery.ops.work",
+    "version": 1,
+    "module": "module.ecommerce.delivery",
+    "terminal": "terminal.ops",
+    "role": "履约运营",
+    "entries": [
+      {
+        "path": [
+          "履约管理",
+          "分派及改派"
+        ],
+        "ref": "ux.delivery.task-console@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.delivery.merchant.pickup",
+    "version": 1,
+    "module": "module.ecommerce.delivery",
+    "terminal": "terminal.merchant",
+    "role": "门店店员",
+    "entries": [
+      {
+        "path": [
+          "门店工作台",
+          "自提核销"
+        ],
+        "ref": "ux.delivery.pickup-desk@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.order.merchant.purchase",
+    "version": 1,
+    "module": "module.ecommerce.order",
+    "terminal": "terminal.merchant",
+    "role": "企业采购运营",
+    "entries": [
+      {
+        "path": [
+          "企业订单",
+          "采购受理"
+        ],
+        "ref": "ux.order.b2b-purchase-review@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.order.consumer.pickup",
+    "version": 1,
+    "module": "module.ecommerce.order",
+    "terminal": "terminal.consumer",
+    "role": "消费者",
+    "entries": [
+      {
+        "path": [
+          "个人中心",
+          "我的订单",
+          "自提进度"
+        ],
+        "ref": "ux.order.pickup-tracking@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.campaign.release.ops",
+    "version": 1,
+    "module": "module.marketing.campaign-center",
+    "terminal": "terminal.ops",
+    "role": "活动运营",
+    "entries": [
+      {
+        "path": [
+          "营销活动",
+          "发布管理"
+        ],
+        "ref": "ux.campaign.release-workbench@1"
+      },
+      {
+        "path": [
+          "营销活动",
+          "差异处理"
+        ],
+        "ref": "ux.campaign.variance-console@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.campaign.finance.ops",
+    "version": 1,
+    "module": "module.marketing.campaign-center",
+    "terminal": "terminal.ops",
+    "role": "财务核对",
+    "entries": [
+      {
+        "path": [
+          "营销财务",
+          "活动差异"
+        ],
+        "ref": "ux.campaign.variance-console@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.benefit.consumer",
+    "version": 1,
+    "module": "module.marketing.benefit-center",
+    "terminal": "terminal.consumer",
+    "role": "消费者",
+    "entries": [
+      {
+        "path": [
+          "个人中心",
+          "我的权益"
+        ],
+        "ref": "ux.benefit.consumer-receipt@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.query.diagnostics",
+    "version": 1,
+    "module": "module.discovery.search-ops",
+    "terminal": "terminal.ops",
+    "role": "搜索运营",
+    "entries": [
+      {
+        "path": [
+          "搜索运营",
+          "查询诊断"
+        ],
+        "ref": "ux.search.query-diagnostics@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.approval.inbox",
+    "version": 1,
+    "module": "module.b-end.review",
+    "terminal": "terminal.ops",
+    "role": "审核人",
+    "entries": [
+      {
+        "path": [
+          "工作台",
+          "审核待办"
+        ],
+        "ref": "ux.backoffice.approval-inbox@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.consumer.after-sale",
+    "version": 1,
+    "module": "module.c-end.after-sale",
+    "terminal": "terminal.consumer",
+    "role": "消费者",
+    "entries": [
+      {
+        "path": [
+          "我的订单",
+          "售后服务"
+        ],
+        "ref": "ux.consumer.self-serve-after-sale@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.membership.segment-preview",
+    "version": 1,
+    "module": "module.membership.segments",
+    "terminal": "terminal.ops",
+    "role": "会员运营",
+    "entries": [
+      {
+        "path": [
+          "用户运营",
+          "会员分群"
+        ],
+        "ref": "ux.membership.segment-preview@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.settlement.reconciliation",
+    "version": 1,
+    "module": "module.ecommerce.settlement",
+    "terminal": "terminal.ops",
+    "role": "结算复核人员",
+    "entries": [
+      {
+        "path": [
+          "财务结算",
+          "差异核对"
+        ],
+        "ref": "ux.settlement.variance-desk@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.integration.access-requests",
+    "version": 1,
+    "module": "module.open-platform.app",
+    "terminal": "terminal.ops",
+    "role": "平台审核与商家管理",
+    "entries": [
+      {
+        "path": [
+          "开放平台",
+          "应用授权"
+        ],
+        "ref": "ux.integration.access-requests@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.delivery.digital-rights",
+    "version": 1,
+    "module": "module.ecommerce.delivery",
+    "terminal": "terminal.ops",
+    "role": "数字履约运营",
+    "entries": [
+      {
+        "path": [
+          "履约管理",
+          "数字权益"
+        ],
+        "ref": "ux.delivery.digital-rights-desk@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.search.policy.ops",
+    "version": 1,
+    "module": "module.discovery.search-ops",
+    "terminal": "terminal.ops",
+    "role": "搜索策略运营与审批",
+    "entries": [
+      {
+        "path": [
+          "搜索运营",
+          "策略版本"
+        ],
+        "ref": "ux.search.strategy-workbench@1"
+      },
+      {
+        "path": [
+          "搜索运营",
+          "查询诊断"
+        ],
+        "ref": "ux.search.query-diagnostics@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.ads.advertiser",
+    "version": 1,
+    "module": "module.discovery.campaign",
+    "terminal": "terminal.merchant",
+    "role": "广告主与代理运营",
+    "entries": [
+      {
+        "path": [
+          "投放管理",
+          "广告计划"
+        ],
+        "ref": "ux.ads.campaign-workbench@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.ads.platform",
+    "version": 1,
+    "module": "module.discovery.campaign",
+    "terminal": "terminal.ops",
+    "role": "平台审核及财务复核",
+    "entries": [
+      {
+        "path": [
+          "广告治理",
+          "创意审核"
+        ],
+        "ref": "ux.ads.creative-review-desk@1"
+      },
+      {
+        "path": [
+          "财务对账",
+          "投放差异"
+        ],
+        "ref": "ux.ads.billing-reconcile@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.points.ops",
+    "version": 1,
+    "module": "module.membership.points",
+    "terminal": "terminal.ops",
+    "role": "会员运营、客服与财务复核",
+    "entries": [
+      {
+        "path": [
+          "会员运营",
+          "积分账务"
+        ],
+        "ref": "ux.points.account-console@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.points.consumer",
+    "version": 1,
+    "module": "module.membership.points",
+    "terminal": "terminal.consumer",
+    "role": "会员消费者",
+    "entries": [
+      {
+        "path": [
+          "个人中心",
+          "积分明细"
+        ],
+        "ref": "ux.points.consumer-wallet@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.integration.merchant-authorizations",
+    "version": 1,
+    "module": "module.open-platform.authorization",
+    "terminal": "terminal.merchant",
+    "role": "商家应用管理员",
+    "entries": [
+      {
+        "path": [
+          "应用管理",
+          "授权范围与回执"
+        ],
+        "ref": "ux.integration.access-requests@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.marketing.coupon.control",
+    "version": 1,
+    "module": "module.marketing.coupon",
+    "terminal": "terminal.ops",
+    "role": "渠道值班运营和审批",
+    "entries": [
+      {
+        "path": [
+          "营销中心",
+          "优惠券",
+          "投放控制"
+        ],
+        "ref": "ux.coupon.issuance-control@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.crm.customers.ops",
+    "version": 1,
+    "module": "module.crm.customers",
+    "terminal": "terminal.ops",
+    "role": "数据运营",
+    "entries": [
+      {
+        "path": [
+          "销售工作台",
+          "CRM 客户档案去重复核台"
+        ],
+        "ref": "ux.crm.identity-review@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.crm.leads.ops",
+    "version": 1,
+    "module": "module.crm.leads",
+    "terminal": "terminal.ops",
+    "role": "销售与销售主管",
+    "entries": [
+      {
+        "path": [
+          "销售工作台",
+          "销售线索跟进工作台"
+        ],
+        "ref": "ux.crm.lead-desk@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.crm.pipeline.ops",
+    "version": 1,
+    "module": "module.crm.pipeline",
+    "terminal": "terminal.ops",
+    "role": "销售主管",
+    "entries": [
+      {
+        "path": [
+          "销售工作台",
+          "销售商机管道与转化分析页"
+        ],
+        "ref": "ux.crm.pipeline-board@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.analytics.event-governance.ops",
+    "version": 1,
+    "module": "module.analytics.event-governance",
+    "terminal": "terminal.ops",
+    "role": "数据产品经理",
+    "entries": [
+      {
+        "path": [
+          "数据分析",
+          "事件管理",
+          "规范配置"
+        ],
+        "ref": "ux.analytics.event-spec@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.analytics.funnel.ops",
+    "version": 1,
+    "module": "module.analytics.funnel",
+    "terminal": "terminal.ops",
+    "role": "运营分析",
+    "entries": [
+      {
+        "path": [
+          "数据分析",
+          "路径分析",
+          "结算漏斗"
+        ],
+        "ref": "ux.analytics.checkout-funnel@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.community.moderation.ops",
+    "version": 1,
+    "module": "module.community.moderation",
+    "terminal": "terminal.ops",
+    "role": "社区审核运营",
+    "entries": [
+      {
+        "path": [
+          "社区治理",
+          "举报队列"
+        ],
+        "ref": "ux.community.review-queue@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.b-end.import-recovery",
+    "version": 1,
+    "module": "module.b-end.exchange",
+    "title": "导入运维",
+    "role": "数据运营",
+    "terminal": "terminal.ops",
+    "scope": "构拟后台，实际权限由导入任务配置约束",
+    "entries": [
+      {
+        "path": [
+          "数据作业",
+          "导入失败恢复"
+        ],
+        "ref": "ux.admin.import-recovery-desk@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.catalog.channel-release-audit",
+    "version": 1,
+    "module": "module.ecommerce.catalog",
+    "title": "商品渠道发布检查台",
+    "role": "商品运营",
+    "terminal": "terminal.ops",
+    "scope": "商品操作员只能变更已授权渠道。违规处置由治理岗独立决定。",
+    "entries": [
+      {
+        "path": [
+          "商品运营",
+          "发布与下架",
+          "渠道检查"
+        ],
+        "ref": "ux.catalog.channel-release-audit@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.payment.original-receipt-desk",
+    "version": 1,
+    "module": "module.ecommerce.payment",
+    "title": "订单收款差异核对台",
+    "role": "资金运营",
+    "terminal": "terminal.ops",
+    "scope": "限资金岗可访问完整渠道回执，客服显示脱敏摘要。",
+    "entries": [
+      {
+        "path": [
+          "交易运营",
+          "收款差异",
+          "原交易核对"
+        ],
+        "ref": "ux.payment.original-receipt-desk@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.aftersale.split-refund-desk",
+    "version": 1,
+    "module": "module.ecommerce.after-sale",
+    "title": "分渠道退款核对台",
+    "role": "售后资金岗",
+    "terminal": "terminal.ops",
+    "scope": "需要售后与资金记录的独立访问授权，普通客服只看摘要。",
+    "entries": [
+      {
+        "path": [
+          "售后运营",
+          "退款处理",
+          "渠道回执"
+        ],
+        "ref": "ux.aftersale.split-refund-desk@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.ads.creative-revision-console",
+    "version": 1,
+    "module": "module.discovery.creative",
+    "title": "广告创意版本与复审台",
+    "role": "广告审核岗",
+    "terminal": "terminal.ops",
+    "scope": "只能查看受分配的广告账户及相应素材版本。",
+    "entries": [
+      {
+        "path": [
+          "商业投放",
+          "素材管理",
+          "版本复审"
+        ],
+        "ref": "ux.ads.creative-review-desk@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.ads.billing-difference-desk",
+    "version": 1,
+    "module": "module.discovery.budget-bid",
+    "title": "广告预算与消耗差异台",
+    "role": "广告财务运营",
+    "terminal": "terminal.ops",
+    "scope": "计费回执限有广告财务角色的账户人员。",
+    "entries": [
+      {
+        "path": [
+          "商业投放",
+          "预算对账",
+          "消耗差异"
+        ],
+        "ref": "ux.ads.billing-difference-desk@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.wms.receipt-and-quality-desk",
+    "version": 1,
+    "module": "module.wms.receiving",
+    "title": "仓储收货与隔离工作台",
+    "role": "仓储主管",
+    "terminal": "terminal.ops",
+    "scope": "收货、质检与库位确认分别绑定岗位与仓权。",
+    "entries": [
+      {
+        "path": [
+          "仓库运营",
+          "入库管理",
+          "收货质检"
+        ],
+        "ref": "ux.wms.receipt-and-quality-desk@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.erp.invoice-match-review",
+    "version": 1,
+    "module": "module.erp.procure-pay",
+    "title": "ERP 采购三单匹配与差异工作台",
+    "role": "应付会计",
+    "terminal": "terminal.ops",
+    "scope": "应付岗看发票及权限内的原凭证。价格和超差批准按职责另行检查。",
+    "entries": [
+      {
+        "path": [
+          "应付账款",
+          "供应商发票",
+          "匹配差异"
+        ],
+        "ref": "ux.erp.invoice-match-review@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.scm.transfer-desk",
+    "version": 1,
+    "module": "module.scm.transfer",
+    "title": "跨仓调拨差异台",
+    "role": "调拨协调员",
+    "terminal": "terminal.ops",
+    "scope": "仓管仅可处理授权仓库的作业，协调员可看授权路线差异，库存核减由审批人授权。",
+    "entries": [
+      {
+        "path": [
+          "供应链运营",
+          "跨仓调拨",
+          "在途差异"
+        ],
+        "ref": "ux.scm.transfer-desk@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.srm.qualification-desk",
+    "version": 1,
+    "module": "module.srm.qualification",
+    "title": "供应商类目资格复核台",
+    "role": "供应商资质审核员",
+    "terminal": "terminal.ops",
+    "scope": "供应商联系人查看并更新自己的申请，内部审批人员按法人及类目范围工作。采购可读批准后的有效资格。",
+    "entries": [
+      {
+        "path": [
+          "供应商管理",
+          "准入与资质",
+          "资格复核"
+        ],
+        "ref": "ux.srm.qualification-desk@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.oa.expense-approval-desk",
+    "version": 1,
+    "module": "module.oa.expense-approval",
+    "title": "费用会签与授权代理工作台",
+    "role": "费用审批人",
+    "terminal": "terminal.ops",
+    "scope": "员工可读自己的申请历史，审批人只读分配给本岗位且在授权范围内的事项，预算及财务操作者按独立权限查询。",
+    "entries": [
+      {
+        "path": [
+          "办公协同",
+          "费用审批",
+          "我的待办"
+        ],
+        "ref": "ux.oa.expense-approval-desk@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.coupon.combination-preview",
+    "version": 1,
+    "module": "module.marketing.coupon",
+    "title": "优惠组合发布前试算台",
+    "role": "营销运营",
+    "terminal": "terminal.ops",
+    "scope": "运营只检视权限内的活动及模拟输入。批准与改价权限通过对应角色另行核对。",
+    "entries": [
+      {
+        "path": [
+          "营销中心",
+          "优惠券",
+          "组合试算"
+        ],
+        "ref": "ux.coupon.combination-preview@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.erp.ap-hold-workbench",
+    "version": 1,
+    "module": "module.erp.procure-pay",
+    "title": "采购应付差异复核台",
+    "role": "应付会计 / 采购复核员",
+    "terminal": "terminal.ops",
+    "scope": "基于组织和职责限定查询、转派和确认，记录时间与原因。",
+    "entries": [
+      {
+        "path": [
+          "应付协同",
+          "发票匹配",
+          "挂起与复核"
+        ],
+        "ref": "ux.erp.ap-hold-workbench@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.finance.ap-payment-preparation",
+    "version": 1,
+    "module": "module.finance.supplier-payment-bank-reconciliation",
+    "title": "应付付款分配台",
+    "role": "应付会计 / 出纳",
+    "terminal": "terminal.ops",
+    "scope": "按企业主体、账户范围和付款角色分离；账户默认脱敏，只有获授权用户可复核。",
+    "entries": [
+      {
+        "path": [
+          "应付管理",
+          "到期应付",
+          "付款分配"
+        ],
+        "ref": "ux.finance.ap-payment-preparation@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.finance.bank-clearance-desk",
+    "version": 1,
+    "module": "module.finance.supplier-payment-bank-reconciliation",
+    "title": "银行流水勾对台",
+    "role": "银行对账专员 / 财务复核员",
+    "terminal": "terminal.ops",
+    "scope": "以授权账号和币别读取银行数据，导入、确认和撤销按岗位独立授权。",
+    "entries": [
+      {
+        "path": [
+          "资金管理",
+          "银行对账",
+          "流水勾对"
+        ],
+        "ref": "ux.finance.bank-clearance-desk@1"
+      }
+    ]
+  },
+  {
+    "id": "menu.finance.bank-result-diagnostics",
+    "version": 1,
+    "module": "module.finance.supplier-payment-bank-reconciliation",
+    "title": "付款回执对接诊断页",
+    "role": "资金接口维护 / 运维复核",
+    "terminal": "terminal.api",
+    "scope": "渠道维护可查看脱敏回执，财务专岗负责确认和应用结果。",
+    "entries": [
+      {
+        "path": [
+          "资金接口",
+          "付款回执",
+          "查询与诊断"
+        ],
+        "ref": "ux.finance.bank-result-diagnostics@1"
+      }
+    ]
+  }
+]

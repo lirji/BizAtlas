@@ -1,0 +1,168 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-32",
+  "id": "pkg.module.finance-supplier-payment-bank",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "供应商付款与银行对账研究包",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "面向应付、出纳、复核和系统实施岗位，管理确认后供应商应付、付款分配和银行对账。业务归属与电商平台商家结算分开。",
+  "members": [
+    {
+      "ref": "cap.finance.supplier-payment-bank@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 应付、付款与银行清账的全链路"
+    },
+    {
+      "ref": "scn.finance.supplier-payment-bank@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 批量付款后如何发现未达和错配"
+    },
+    {
+      "ref": "cap.finance.ap-allocation@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 供应商部分付款与应付分配"
+    },
+    {
+      "ref": "scn.finance.ap-allocation@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 一笔付款分配给多张应付"
+    },
+    {
+      "ref": "cap.finance.bank-clearance@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 银行流水勾对和未达复核"
+    },
+    {
+      "ref": "scn.finance.bank-clearance@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 相同金额多笔流水时如何勾对"
+    },
+    {
+      "ref": "fn.finance.preview-payment-allocation@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 预览付款分配并锁定申请范围"
+    },
+    {
+      "ref": "fn.finance.import-bank-statement@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 导入并核对银行流水批次"
+    },
+    {
+      "ref": "fn.finance.confirm-or-reverse-bank-match@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 确认或撤销银行流水勾对"
+    },
+    {
+      "ref": "fn.finance.resolve-unknown-bank-result@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 付款未知状态的银行查证"
+    },
+    {
+      "ref": "rule.finance.payment-allocation-limit@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 付款分配以最新未结额和审批范围为限"
+    },
+    {
+      "ref": "rule.finance.bank-match-ambiguity@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 同额候选和手续费的勾对条件"
+    },
+    {
+      "ref": "rule.finance.statement-deduplication@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 银行流水导入重放与疑似重复复核"
+    },
+    {
+      "ref": "model.finance.payment-clearance@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 付款、应付分配及银行勾对的最小模型"
+    },
+    {
+      "ref": "check.finance.bank-uncertainty-and-reversal@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 验收付款回执迟到、重复导入和撤销勾对"
+    },
+    {
+      "ref": "metric.finance.open-bank-items-rate@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 银行未达率与超龄待处理量"
+    },
+    {
+      "ref": "case.finance.payment-bank-product-variants@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 国内外产品如何区分应付核销与银行对账"
+    },
+    {
+      "ref": "case.finance.erpnext-clearance-allocation@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 ERPNext 付款余额与勾对分配源码样本"
+    },
+    {
+      "ref": "case.case.finance.spic-financial-sharing@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 公开案例 · 国家电投财务共享"
+    },
+    {
+      "ref": "ux.finance.ap-payment-preparation@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 应付付款分配台"
+    },
+    {
+      "ref": "ux.finance.bank-clearance-desk@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 银行流水勾对台"
+    },
+    {
+      "ref": "ux.finance.bank-result-diagnostics@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 付款回执对接诊断页"
+    },
+    {
+      "ref": "flow.finance.procure-payment-bank-handoffs@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 企业从采购申请到付款与银行对账泳道"
+    },
+    {
+      "ref": "scn.finance.enterprise-procure-pay-solution@1",
+      "role": "REQUIRED",
+      "reason": "系统规划、知识包和 MCP 可沿模块取到建设方案"
+    }
+  ],
+  "relations": [
+    "rel.cap.finance.supplier-payment-bank.has-scenario.scn.finance.supplier-payment-bank@1",
+    "rel.cap.finance.supplier-payment-bank.contains.cap.finance.ap-allocation@1",
+    "rel.cap.finance.ap-allocation.has-scenario.scn.finance.ap-allocation@1",
+    "rel.cap.finance.supplier-payment-bank.contains.cap.finance.bank-clearance@1",
+    "rel.cap.finance.bank-clearance.has-scenario.scn.finance.bank-clearance@1",
+    "rel.scn.finance.ap-allocation.realized-by.fn.finance.preview-payment-allocation@1",
+    "rel.scn.finance.bank-clearance.realized-by.fn.finance.import-bank-statement@1",
+    "rel.scn.finance.bank-clearance.realized-by.fn.finance.confirm-or-reverse-bank-match@1",
+    "rel.scn.finance.ap-allocation.realized-by.fn.finance.resolve-unknown-bank-result@1",
+    "rel.rule.finance.payment-allocation-limit.governs.fn.finance.preview-payment-allocation@1",
+    "rel.rule.finance.bank-match-ambiguity.governs.fn.finance.confirm-or-reverse-bank-match@1",
+    "rel.rule.finance.statement-deduplication.governs.fn.finance.import-bank-statement@1",
+    "rel.check.finance.bank-uncertainty-and-reversal.related-to.fn.finance.confirm-or-reverse-bank-match@1",
+    "rel.ux.finance.ap-payment-preparation.related-to.fn.finance.preview-payment-allocation@1",
+    "rel.ux.finance.ap-payment-preparation.related-to.fn.finance.resolve-unknown-bank-result@1",
+    "rel.ux.finance.bank-clearance-desk.related-to.fn.finance.import-bank-statement@1",
+    "rel.ux.finance.bank-clearance-desk.related-to.fn.finance.confirm-or-reverse-bank-match@1",
+    "rel.ux.finance.bank-result-diagnostics.related-to.fn.finance.resolve-unknown-bank-result@1",
+    "rel.flow.finance.procure-payment-bank-handoffs.references.cap.finance.supplier-payment-bank@1",
+    "rel.flow.finance.procure-payment-bank-handoffs.references.case.case.finance.spic-financial-sharing@1",
+    "rel.cap.finance.supplier-payment-bank.requires.cap.erp.procure-pay@1",
+    "rel.flow.finance.procure-payment-bank-handoffs.related-to.cap.scm.transfer-control@1",
+    "rel.rule.finance.bank-match-ambiguity.references.case.finance.erpnext-clearance-allocation@1",
+    "rel.cap.finance.supplier-payment-bank.has-scenario.scn.finance.enterprise-procure-pay-solution@1",
+    "rel.scn.finance.enterprise-procure-pay-solution.references.flow.finance.procure-payment-bank-handoffs@1"
+  ],
+  "dependsOn": [
+    "pkg.module.erp-procure-pay@2",
+    "pkg.module.scm-transfer@1"
+  ],
+  "gaps": [
+    "本期为单公司、本币、普通供应商付款。预付款、跨境、银企直联验签、实付退汇会计政策、跨组织结算与月末关账待单独核验。"
+  ],
+  "reviewTrigger": "来源、企业规则或系统职责范围变化时复核"
+}
