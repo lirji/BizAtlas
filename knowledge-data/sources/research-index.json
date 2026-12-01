@@ -3823,6 +3823,328 @@
       ],
       "reviewStatus": "EXTRACTED",
       "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.tencent.sms-frequency-options": {
+      "product": "腾讯云短信控制台",
+      "publisherGroup": "腾讯云",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.twilio.verify-validity": {
+      "product": "Twilio Verify",
+      "publisherGroup": "Twilio",
+      "official": true,
+      "dimensions": [
+        "international",
+        "api",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.youzan.deposit-release-account": {
+      "product": "有赞放心购",
+      "publisherGroup": "有赞",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "rule",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.youzan.refunds-deposit-boundary": {
+      "product": "有赞微商城",
+      "publisherGroup": "有赞",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.shopify.payments-reserve-review": {
+      "product": "Shopify Payments",
+      "publisherGroup": "Shopify",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.microsoft.approval-reassign-withdraw": {
+      "product": "Power Automate",
+      "publisherGroup": "Microsoft",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.github.webhook-redelivery-console": {
+      "product": "GitHub Webhooks",
+      "publisherGroup": "GitHub",
+      "official": true,
+      "dimensions": [
+        "international",
+        "api",
+        "operations",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.stripe.webhook-event-ordering": {
+      "product": "Stripe Webhooks",
+      "publisherGroup": "Stripe",
+      "official": true,
+      "dimensions": [
+        "international",
+        "api",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.frappe.stock-reconcile-posting-time": {
+      "product": "ERPNext",
+      "publisherGroup": "Frappe",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.microsoft.inventory-count-recordings": {
+      "product": "Dynamics 365 Business Central",
+      "publisherGroup": "Microsoft",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.tiktok.bidding-meter": {
+      "product": "TikTok Ads Manager",
+      "publisherGroup": "TikTok",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.tiktok.adgroup-attribution-window": {
+      "product": "TikTok Ads Manager",
+      "publisherGroup": "TikTok",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.youzan.ad-balance-statement": {
+      "product": "有赞微商城",
+      "publisherGroup": "有赞",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.youzan.salesman-commission-settle": {
+      "product": "有赞销售员",
+      "publisherGroup": "有赞",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.youzan.recruiting-commission-reversal": {
+      "product": "有赞招商推广",
+      "publisherGroup": "有赞",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "rule",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.googleads.crm-qualified-converted-leads": {
+      "product": "Google Ads",
+      "publisherGroup": "Google",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.googleadmanager.inventory-forecast": {
+      "product": "Google Ad Manager",
+      "publisherGroup": "Google",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.googleadmanager.reservation-approval": {
+      "product": "Google Ad Manager",
+      "publisherGroup": "Google",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.stripe.pricing-version-archive": {
+      "product": "Stripe Billing",
+      "publisherGroup": "Stripe",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.stripe.period-revenue-proration": {
+      "product": "Stripe Revenue Recognition",
+      "publisherGroup": "Stripe",
+      "official": true,
+      "dimensions": [
+        "international",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.douyin.free-quota-console": {
+      "product": "抖音开放平台",
+      "publisherGroup": "抖音开放平台",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.shopify.graphql-query-cost": {
+      "product": "Shopify Admin API",
+      "publisherGroup": "Shopify",
+      "official": true,
+      "dimensions": [
+        "international",
+        "api",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.shopify.admin-bulk-row-results": {
+      "product": "Shopify GraphQL Admin API",
+      "publisherGroup": "Shopify",
+      "official": true,
+      "dimensions": [
+        "international",
+        "api",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.frappe.data-import-validation": {
+      "product": "ERPNext",
+      "publisherGroup": "Frappe",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "open-source",
+        "operations",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "GPL-3.0，固定提交，仅释义与链接"
+    },
+    "src.microsoft.powerbi-tile-source-permissions": {
+      "product": "Power BI",
+      "publisherGroup": "Microsoft",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "visual",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.ant.action-at-object": {
+      "product": "Ant Design",
+      "publisherGroup": "Ant Design",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "product",
+        "open-source",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "GPL-3.0，固定提交，仅释义与链接"
     }
   },
   "candidates": [

@@ -6609,8 +6609,9 @@
           },
           {
             "name": "q",
+            "description": "可选的检索关键词。留空时从业务问题提取查询。",
             "in": "query",
-            "required": true,
+            "required": false,
             "schema": {
               "type": "string",
               "minLength": 1,
@@ -11087,6 +11088,10 @@
               "JSON",
               "MARKDOWN"
             ]
+          },
+          "grantsOperatingQualification": {
+            "type": "boolean",
+            "description": "店铺或商家管理的研究场景是否授予经营资格。省略时保留未知条件。"
           },
           "sections": {
             "type": "array",

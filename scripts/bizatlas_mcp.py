@@ -17,7 +17,8 @@ TEXT = {"type": "string", "minLength": 1, "maxLength": 200}
 CURSOR = {"type": "string", "minLength": 1, "maxLength": 240}
 SYSTEM = {"topic": CODE, "module": CODE, "release": POSITIVE}
 EXACT = {"card": CODE, "version": POSITIVE, "release": POSITIVE}
-SECTIONS = ("CAPABILITY", "SCENARIO", "FUNCTION", "UX_PATTERN", "RULE", "FLOW", "METRIC", "CHECK", "CASE", "MENU")
+SECTIONS = ("CAPABILITY", "SCENARIO", "FUNCTION", "UX_PATTERN", "RULE", "FLOW", "METRIC", "DOMAIN_MODEL",
+            "ACCESS_PATTERN", "TECHNIQUE", "CHECK", "CASE", "MENU")
 
 
 def tool(name, description, properties, required=()):
@@ -26,7 +27,7 @@ def tool(name, description, properties, required=()):
 
 
 DEFINITIONS = [
-    tool("search_knowledge", "按关键词搜索可读探索知识，返回精确引用及分页。", {"query": TEXT, "topic": CODE, "release": POSITIVE, "cursor": CURSOR}, ("query",)),
+    tool("search_knowledge", "用关键词或业务描述搜索可读探索知识，返回精确引用及分页。", {"query": TEXT, "topic": CODE, "release": POSITIVE, "cursor": CURSOR}, ("query",)),
     tool("list_domains", "读取发行的业务领域和候选状态。", {"release": POSITIVE}),
     tool("get_business_system", "按专题和系统键查可读场景、功能、菜单、页面、规则、流程及依赖。", SYSTEM, ("topic", "module", "release")),
     tool("get_capability_map", "浏览指定发行的能力树和系统键。专题省略时读全景。", {"topic": CODE, "release": POSITIVE, "cursor": CURSOR}),
@@ -34,7 +35,7 @@ DEFINITIONS = [
     tool("get_related_knowledge", "读取同一发行中精确版本的一跳可读关系。", {**EXACT, "cursor": CURSOR}, tuple(EXACT)),
     tool("analyze_knowledge_gaps", "从系统总览读取缺口与缺少直接引用的知识类型。", SYSTEM, ("topic", "module", "release")),
     tool("export_knowledge_package", "获取授权研究知识包及精确引用。预览结果带授权、依赖与来源问题。", {
-        **SYSTEM, "preview": {"type": "boolean"},
+        **SYSTEM, "preview": {"type": "boolean"}, "grantsOperatingQualification": {"type": "boolean"},
         "sections": {"type": "array", "minItems": 1, "uniqueItems": True, "items": {"type": "string", "enum": list(SECTIONS)}},
     }, ("topic", "module", "release", "sections")),
 ]
@@ -130,8 +131,10 @@ def lookup(atlas, name, args):
     path = "/maps/" + args["topic"]
     target = {"module": args["module"], "release": release}
     if name == "export_knowledge_package":
+        grants = args.get("grantsOperatingQualification")
+        scope = {} if grants is None else {"grantsOperatingQualification": grants}
         return atlas.read(path + "/system-pack", target,
-                          {"format": "PREVIEW" if args.get("preview", True) else "JSON", "sections": args["sections"]})
+                          {"format": "PREVIEW" if args.get("preview", True) else "JSON", "sections": args["sections"], **scope})
     result = atlas.read(path, {**target, "limit": 1})
     module = result["module"]
     if name == "analyze_knowledge_gaps":

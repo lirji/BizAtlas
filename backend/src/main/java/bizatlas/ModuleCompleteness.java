@@ -126,10 +126,14 @@ final class ModuleCompleteness {
         var exceptions = inapplicable(key);
         long unreadable = module.path("refs").size() - members.size();
         boolean unavailable = unreadable > 0 && members.isEmpty();
-        var sections = SECTIONS.stream().map(section -> section(view, section, domain, counts, reusable, exceptions, unavailable, packCards)).toList();
+        String depth = (String) summary.get("depth");
+        var expected = new HashSet<>(DESIGN);
+        // D3 已承诺研发可复用。D1/D2 尚未确定的研发栏目需要保留实际适用性判断。
+        if ("D3".equals(depth)) expected.addAll(ENGINEERING);
+        var sections = SECTIONS.stream().map(section -> section(view, section, domain, counts, reusable, exceptions,
+                expected.contains(section) && !exceptions.containsKey(section), unavailable, packCards)).toList();
         int coreEmpty = (int) sections.stream().filter(section -> CORE.contains(section.key())
                 && section.count() == 0 && section.state() != State.NOT_APPLICABLE).count();
-        String depth = (String) summary.get("depth");
         Status status = status(members.size(), unreadable, counts, sections, depth);
         var nodes = topicConfig.path("domains").path(domain).path("groups");
         return new Module(key, t(module, "title"), topic, t(topicConfig, "title"), domain, depth, members.size(),
@@ -179,10 +183,9 @@ final class ModuleCompleteness {
     }
 
     private Section section(AtlasRead.View view, String key, String domain, Map<String, Long> counts,
-                            Set<Long> reusable, Map<String, String> exceptions, boolean unavailable,
+                            Set<Long> reusable, Map<String, String> exceptions, boolean expected, boolean unavailable,
                             List<Map<String, Object>> packCards) {
         long count = counts.getOrDefault(key, 0L);
-        boolean expected = DESIGN.contains(key) && !exceptions.containsKey(key);
         if (count > 0) return new Section(key, count, expected, State.PRESENT, null, List.of());
         if (exceptions.containsKey(key)) return new Section(key, 0, false, State.NOT_APPLICABLE, exceptions.get(key), List.of());
         if (unavailable) return new Section(key, 0, expected, State.UNREADABLE, null, List.of());
@@ -204,7 +207,8 @@ final class ModuleCompleteness {
         if (unreadable > 0) return Status.UNVERIFIED;
         if (count == 0) return Status.UNBUILT;
         // 栏目齐备和既有深度验收须同时成立。无深度证据的模块继续保留部分覆盖。
-        boolean design = sections.stream().noneMatch(section -> section.expected() && section.count() == 0);
+        boolean design = sections.stream().noneMatch(section -> DESIGN.contains(section.key())
+                && section.expected() && section.count() == 0);
         if (design && "D3".equals(depth)
                 && ENGINEERING.stream().allMatch(key -> counts.getOrDefault(key, 0L) > 0)) return Status.ENGINEERING_READY;
         if (design && Set.of("D2", "D3").contains(Objects.requireNonNullElse(depth, ""))) return Status.DESIGN_READY;

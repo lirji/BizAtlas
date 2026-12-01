@@ -24,11 +24,12 @@ class SystemPack {
     enum Format { PREVIEW, JSON, MARKDOWN }
     enum Section { CAPABILITY, SCENARIO, FUNCTION, UX_PATTERN, RULE, FLOW, METRIC, DOMAIN_MODEL, ACCESS_PATTERN, TECHNIQUE, CHECK, CASE, MENU }
     enum Issue { OPTIONAL_UNAVAILABLE, REQUIRED_UNAVAILABLE, UNKNOWN_CONDITION, SOURCE_RESTRICTED, SELECTION_EMPTY, LIMIT_EXCEEDED }
-    record Request(Format format, Set<Section> sections) {}
+    record Request(Format format, Set<Section> sections, Boolean grantsOperatingQualification) {}
     record Result(byte[] bytes, MediaType type, String filename) {}
     record LinkAudit(boolean resolved, Set<String> references) {}
     private record Membership(Set<String> cards, Set<String> required, List<String> warnings) {}
 
+    private static final Set<String> QUALIFICATION_MODULES = Set.of("module.ecommerce.store", "module.ecommerce.merchant");
     private static final int CARD_LIMIT = 200;
     private static final int REGISTERED_PACK_LIMIT = 24;
     private static final int DEPENDENCY_HOPS = 8;
@@ -69,6 +70,8 @@ class SystemPack {
         }
 
         var module = module(view, topic, moduleKey);
+        Boolean grants = request.grantsOperatingQualification();
+        if (grants != null && !QUALIFICATION_MODULES.contains(moduleKey)) throw ApiError.invalid("该模块不使用经营资格研究条件");
         var issues = EnumSet.noneOf(Issue.class);
         var packKey = t(module, "researchPack");
         var membership = new Membership(new LinkedHashSet<>(strings(module.path("refs"))), new LinkedHashSet<>(), new ArrayList<>());
@@ -84,7 +87,7 @@ class SystemPack {
             }
         }
         var menus = menus(view, moduleKey, request.sections(), selected, additions, issues);
-        close(view, selected, additions, issues);
+        close(view, selected, additions, issues, grants);
         if (selected.isEmpty()) issues.add(Issue.SELECTION_EMPTY);
 
         var edges = view.edges().stream().filter(e -> selected.containsKey(number(e, "sourceVid"))
@@ -110,6 +113,9 @@ class SystemPack {
                 var b = selected.get(number(edge, "targetVid"));
                 var relative = projection.relation(view, edge, a, b, a);
                 relative.put("lifecycle", edge.get("lifecycle"));
+                if (grants != null && "REQUIRES".equals(edge.get("type"))) {
+                    relative.put("applicability", projection.exportApplicability(view, edge, a, grants));
+                }
                 var sources = evidence.stream().filter(e -> Objects.equals(e.get("relationId"), edge.get("rid")))
                         .map(SystemPack::evidenceRef).toList();
                 relative.put("evidence", sources);
@@ -139,6 +145,7 @@ class SystemPack {
         var knownGaps = new LinkedHashSet<>(strings(module.path("gaps")));
         if (!blocked) {
             knownGaps.addAll(membership.warnings());
+            if (grants != null) knownGaps.add(grants ? "本次研究场景审核授予经营资格" : "本次研究场景审核仅核对资料");
             if (omittedGuides) knownGaps.add("部分流程步骤的讲解依赖选集之外的知识。扩大授权选集后可下载相应讲解。");
         }
         var contents = row("schemaVersion", 1, "purpose", "RESEARCH", "release", view.context,
@@ -236,14 +243,14 @@ class SystemPack {
 
     /** 先通过权威条件识别需要的精确依赖，未知条件及撤回边阻止包披露。 */
     private void close(AtlasRead.View view, LinkedHashMap<Long, Map<String, Object>> selected,
-                       Set<Long> additions, Set<Issue> issues) {
+                       Set<Long> additions, Set<Issue> issues, Boolean grants) {
         var dependencies = mapper.exportDependencies(view.manifest, view.space.id()).stream()
                 .collect(Collectors.groupingBy(e -> number(e, "sourceVid")));
         var pending = new ArrayDeque<>(selected.keySet());
         while (!pending.isEmpty() && selected.size() <= CARD_LIMIT) {
             var source = pending.removeFirst();
             for (var dep : dependencies.getOrDefault(source, List.of())) {
-                String status = projection.exportApplicability(view, dep, selected.get(source));
+                String status = projection.exportApplicability(view, dep, selected.get(source), grants);
                 if ("NO_MATCH".equals(status)) continue;
                 if ("UNKNOWN".equals(status)) {
                     issues.add(Issue.UNKNOWN_CONDITION);

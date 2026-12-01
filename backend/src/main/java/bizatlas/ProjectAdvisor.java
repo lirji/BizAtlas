@@ -15,42 +15,7 @@ final class ProjectAdvisor {
     private static final Pattern EXCLUSION = Pattern.compile("不需要|不包含|不支持|不考虑|无需|不做|排除|不含|不接入");
     private static final String RETRIEVAL_MODULE = "module.discovery.retrieval";
     private static final String RETRIEVAL_SHORT_TERM = "召回";
-    private static final Map<String, List<String>> ALIASES = Map.ofEntries(
-            Map.entry("module.ecommerce.merchant", List.of("多商家", "多卖家", "商户入驻")),
-            Map.entry("module.ecommerce.store", List.of("多商家", "多门店", "独立店铺")),
-            Map.entry("module.ecommerce.catalog", List.of("商品", "虚拟商品", "商品上架")),
-            Map.entry("module.ecommerce.order", List.of("下单", "交易订单", "电商系统")),
-            Map.entry("module.ecommerce.inventory", List.of("实物库存", "库存预占")),
-            Map.entry("module.ecommerce.payment", List.of("收款", "支付回执", "电商系统")),
-            Map.entry("module.ecommerce.after-sale", List.of("部分退款", "退货", "售后")),
-            Map.entry("module.marketing.benefit-center", List.of("虚拟商品", "虚拟权益", "发放权益")),
-            Map.entry("module.marketing.campaign-center", List.of("营销活动", "活动运营")),
-            Map.entry("module.discovery.campaign", List.of("广告投放", "广告计划")),
-            Map.entry("module.discovery.creative", List.of("创意审核", "广告创意")),
-            Map.entry("module.discovery.budget-bid", List.of("预算出价", "广告扣费")),
-            Map.entry(RETRIEVAL_MODULE, List.of(RETRIEVAL_SHORT_TERM, "检索召回", "搜索召回", "多路召回")),
-            Map.entry("module.wms.receiving", List.of("仓库收货", "仓储入库", "到货质检", "wms")),
-            Map.entry("module.wms.outbound", List.of("仓库出库", "WMS 出库", "波次拣货", "装车交接")),
-            Map.entry("module.erp.procure-pay", List.of("三单匹配", "采购应付", "发票匹配", "erp")),
-            Map.entry("module.crm.quotation-contract", List.of("企业报价", "合同报价", "签约版本")),
-            Map.entry("module.erp.sales", List.of("账期销售", "企业销售订单", "分批交付")),
-            Map.entry("module.erp.production-planning", List.of("主生产计划", "生产排程", "mrp", "物料齐套")),
-            Map.entry("module.manufacturing.shop-floor", List.of("mes", "生产报工", "工序工单", "在制品")),
-            Map.entry("module.manufacturing.quality-disposition", List.of("qms", "制造质检", "返工复检", "质量追溯")),
-            Map.entry("module.erp.operating-map", List.of("ERP 全景", "企业资源管理", "ERP 基础资料")),
-            Map.entry("module.finance.customer-receivables", List.of("应收确认", "客户收款", "预收款", "收款核销", "客户对账")),
-            Map.entry("module.finance.period-close", List.of("财务月结", "记录到报告", "账期锁定", "总账试算")),
-            Map.entry("module.finance.supplier-payment-bank-reconciliation", List.of("供应商付款", "应付付款", "银行对账", "银行流水勾对")),
-            Map.entry("module.tms.shipment-and-freight", List.of("tms", "分批签收", "承运商对账", "运费对账", "拒收退运")),
-            Map.entry("module.scm.transfer", List.of("跨仓调拨", "仓间调拨", "在途短少", "scm")),
-            Map.entry("module.srm.qualification", List.of("供应商准入", "资质到期", "供应商资格", "srm")),
-            Map.entry("module.oa.expense-approval", List.of("费用审批", "差旅审批", "审批委派", "oa")),
-            Map.entry("module.oa.parallel-approval", List.of("并行会签", "流程版本", "审批加签")),
-            Map.entry("module.b-end.approval-routing", List.of("审批转派", "审批撤回", "审批并发")),
-            Map.entry("module.saas.tenant-service", List.of("企业租户", "多租户", "租户开通", "企业席位")),
-            Map.entry("module.saas.customer-operations", List.of("客户成功", "试用转化", "应用市场")),
-            Map.entry("module.commercialization.metering", List.of("席位计费", "混合计费", "用量计费")),
-            Map.entry("module.commercialization.subscription", List.of("试用转付费", "续费与取消", "订阅变更")));
+
 
     record Evidence(AtlasRead.Ref ref, String title) {}
     record Candidate(ProjectPlans.Choice choice, String title, String scope, List<String> matched, List<Evidence> evidence, List<String> gaps) {}
@@ -60,7 +25,7 @@ final class ProjectAdvisor {
     private record Module(String topic, String key, String title, String scope, List<Map<String, Object>> members, List<String> gaps) {
         ProjectPlans.Choice choice(ProjectPlans.Decision decision) { return new ProjectPlans.Choice(topic, key, decision); }
         List<String> vocabulary() {
-            var words = new LinkedHashSet<>(ALIASES.getOrDefault(key, List.of()));
+            var words = new LinkedHashSet<>(BusinessVocabulary.aliases(key));
             words.add(title);
             return List.copyOf(words);
         }

@@ -14,7 +14,7 @@ export interface Model {
   provider: "OFF" | "DEEPSEEK" | "OPENAI_COMPATIBLE"; model: string; external: boolean;
 }
 interface Reference { reference: string; ref: Ref; title: string; summary: string; type: string; evidenceStatus: string }
-interface Match { topic: string; key: string; label: string; researchPack: string; references: string[] }
+interface Match { topic: string; key: string; label: string; researchPack?: string; references: string[] }
 interface Finding { kind: "COMBINATION" | "SUGGESTION" | "TO_VERIFY" | "GAP"; text: string; references: string[] }
 interface Answer {
   status: "GENERATED" | "RETRIEVAL_ONLY" | "NO_MATCH"; reason?: string; release: Release;
@@ -27,7 +27,7 @@ interface Turn { id: string; question: string; answer?: Answer; elapsedMillis: n
 interface History { session: Conversation; turns: Turn[] }
 interface PartialAnswer { release: Release; knowledge: Reference[]; findings: Finding[] }
 const sessionsPath = "/assistant/sessions";
-interface Question { task: Task; topic?: string[]; keywords: string; question: string }
+interface Question { task: Task; topic?: string[]; keywords?: string; question: string }
 const tasks: { value: Task; label: string }[] = [
   { value: "LEARN", label: "业务学习" }, { value: "OPERATE", label: "运营实践" },
   { value: "DESIGN", label: "产品设计" }, { value: "PLAN", label: "系统规划" },
@@ -124,8 +124,10 @@ function AssistantForm({ catalog, model }: { catalog: Home; model: Model }) {
         setParams({ session: activeSession });
         void queryClient.invalidateQueries({ queryKey: [sessionsPath] });
       }
-      const quoted = new URLSearchParams({ q: values.keywords.trim(), release: String(catalog.release!.sequence),
+      const quoted = new URLSearchParams({ release: String(catalog.release!.sequence),
         session: activeSession });
+      const keywords = values.keywords?.trim();
+      if (keywords) quoted.set("q", keywords);
       values.topic?.forEach((topic) => quoted.append("topic", topic));
       let done = false;
       await streamApi(endpoint + "?" + quoted, {
@@ -225,8 +227,8 @@ function AssistantForm({ catalog, model }: { catalog: Home; model: Model }) {
           <Form.Item label="知识专题" name="topic"><Select mode="multiple" maxCount={4} placeholder="全部可读专题" allowClear showSearch optionFilterProp="label"
             options={catalog.topics.map((topic) => ({ value: topic.key, label: topic.title }))} /></Form.Item>
         </div>
-        <Form.Item label="业务关键词" name="keywords" rules={[{ required: true, whitespace: true }]}>
-          <Input maxLength={200} placeholder="可用顿号分隔关键词，例如 券预算回执、结算漏斗" />
+        <Form.Item label="业务关键词" name="keywords">
+          <Input maxLength={200} placeholder="可选。留空时直接用下方业务问题找知识" />
         </Form.Item>
         <Form.Item label="业务问题" name="question" rules={[{ required: true, whitespace: true }]}>
           <Input.TextArea maxLength={1600} showCount rows={4} placeholder="描述你想了解的业务、角色和需要解决的问题" />
@@ -318,7 +320,7 @@ function AnswerView({ answer, elapsed }: { answer: Answer; elapsed: number }) {
       <h2>匹配的系统与研究包</h2>
       <ul className="workspace-list">{answer.modules.map((module) => <li key={module.key}>
         <Link to={`/map/${module.topic}?module=${module.key}&release=${answer.release.sequence}`}>{module.label}</Link>
-        <span>{module.references.map((ref) => "[" + ref + "]").join(" ")} · {module.researchPack}</span>
+        <span>{module.references.map((ref) => "[" + ref + "]").join(" ")}{module.researchPack && ` · ${module.researchPack}`}</span>
       </li>)}</ul>
     </section>}
     {answer.knowledge.some(({ type }) => structuredTypes.has(type)) && <details className="preview-section">

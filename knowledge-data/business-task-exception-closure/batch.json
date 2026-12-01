@@ -1,0 +1,1476 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-53",
+  "batchId": "batch.business-task-exception-closure",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "scn.account.resend-and-order-resume",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "验证码重复提交后恢复原订单",
+      "summary": "本人可以续办原单，旧会话仍不可读。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "从短信挑战重复提交和会话撤销恢复到原单。认证挑战、当前会话、原订单归属和受控返回目标分别查回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "顾客在订单 O21 登录时双击发送，成功后用另一设备撤销当前会话。",
+        "path": "保留同一意图与倒计时，按受限重试取回受理状态。只有当前挑战有效且未核销才能换取会话。回订单前从会话权威校验当前主体、撤销版本及目标订单归属。挑战过期时新建挑战，保留可授权的原目标。",
+        "outcome": "本人可以续办原单，旧会话仍不可读。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "本人可以续办原单，旧会话仍不可读。"
+        }
+      ]
+    },
+    {
+      "id": "fn.account.resend-and-order-resume",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "复用验证码重试回执并安全续办",
+      "summary": "保留验证码重试、登录及原订单的独立回执。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "从短信挑战重复提交和会话撤销恢复到原单。认证挑战、当前会话、原订单归属和受控返回目标分别查回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "挑战号、目的、站点、原单令牌、当前会话、所有者",
+        "behavior": "区分发送重试、校验请求重放与新挑战，避免重复创建会话。会话被撤销后引导再次登录并按目标白名单核验本人。",
+        "outcome": "保留验证码重试、登录及原订单的独立回执。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "保留验证码重试、登录及原订单的独立回执。"
+        }
+      ]
+    },
+    {
+      "id": "rule.account.resend-and-order-resume",
+      "version": 1,
+      "type": "RULE",
+      "title": "验证码重试及会话续办条件",
+      "summary": "发码节流不替代校验次数。成功校验才产生会话。旧会话一律拒绝。本人重新认证后须再验订单。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "从短信挑战重复提交和会话撤销恢复到原单。认证挑战、当前会话、原订单归属和受控返回目标分别查回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "处于发码等待、校验未知或会话已撤销",
+        "decision": "发码节流不替代校验次数。成功校验才产生会话。旧会话一律拒绝。本人重新认证后须再验订单。",
+        "counterexample": "仅匹配订单尾号或验证码短信已发送都不能直接承诺登录成功。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "发码节流不替代校验次数。成功校验才产生会话。旧会话一律拒绝。本人重新认证后须再验订单。"
+        }
+      ]
+    },
+    {
+      "id": "case.account.resend-and-order-resume.practice",
+      "version": 1,
+      "type": "CASE",
+      "title": "发码频率与挑战有效期对照",
+      "summary": "腾讯云限制短信发送频率。Twilio 在有效期且尚未成功验证时仍返回同一验证码。接入系统分别配置发送限制、验证限制与会话生命周期。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "从短信挑战重复提交和会话撤销恢复到原单。认证挑战、当前会话、原订单归属和受控返回目标分别查回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "以国内短信发送控制及 Verify 的有效挑战复做相同输入。",
+        "observation": "腾讯云限制短信发送频率。Twilio 在有效期且尚未成功验证时仍返回同一验证码。接入系统分别配置发送限制、验证限制与会话生命周期。",
+        "limits": "各地区、渠道和套餐的阈值从实际目标产品取证。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "腾讯云限制短信发送频率。Twilio 在有效期且尚未成功验证时仍返回同一验证码。接入系统分别配置发送限制、验证限制与会话生命周期。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "腾讯云短信控制台允许配置对同一号码的发送频率限制。",
+          "evidence": [
+            {
+              "source": "src.tencent.sms-frequency-options",
+              "locator": "应用管理 / 配置基础信息 / 发送频率限制",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Twilio Verify 在挑战有效期内重复请求仍可能得到同一 token，直到验证成功。",
+          "evidence": [
+            {
+              "source": "src.twilio.verify-validity",
+              "locator": "Code Validity Period",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "check.account.resend-and-order-resume",
+      "version": 1,
+      "type": "CHECK",
+      "title": "两次发码及撤销后恢复验收",
+      "summary": "同键只回一个受理回执，过期码失败；原会话不可读。只有本人可续办，复用受控目标且无订单存在性泄露。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "从短信挑战重复提交和会话撤销恢复到原单。认证挑战、当前会话、原订单归属和受控返回目标分别查回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "构拟 O21 的用户 A 连点两次发码，网络使首次返回未知；测试刚过期的旧码。",
+        "action": "模拟同一请求重复和不同挑战、另一设备撤销。重新验证时同时尝试 A 本人和 B 探查 O21。",
+        "assertions": "同键只回一个受理回执，过期码失败；原会话不可读。只有本人可续办，复用受控目标且无订单存在性泄露。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "同键只回一个受理回执，过期码失败；原会话不可读。只有本人可续办，复用受控目标且无订单存在性泄露。"
+        }
+      ]
+    },
+    {
+      "id": "scn.shop.exit-open-orders",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "店铺停业后的订单与保证金退回",
+      "summary": "停业状态可证实，订单、未完成退款与保证金各有凭证。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.shop",
+        "terminal": "terminal.ops"
+      },
+      "scope": "暂停新增经营后按存量订单、退款、担保赔付和保证金分别收尾。核对通知、原渠道、另行批准的划转与退出回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "商家申请退出；O1 待发，O2 退款确认未到，O3 处于消费者争议期，保证金余额 1,000 元。",
+        "path": "按店铺及生效时间停新单，商家与平台交接存量履约和售后工单。财务对账已入账订单退款走资金余额，投诉由客服处理，保证金退回按业务承诺条件检查；逾期待授权管理员复核。",
+        "outcome": "停业状态可证实，订单、未完成退款与保证金各有凭证。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "停业状态可证实，订单、未完成退款与保证金各有凭证。"
+        }
+      ]
+    },
+    {
+      "id": "fn.shop.exit-open-orders",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "退出条件核对与保证金退回",
+      "summary": "退出只在未结义务解除和保证金核准后收尾，退款保持原路径和独立进度。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.shop",
+        "terminal": "terminal.ops"
+      },
+      "scope": "暂停新增经营后按存量订单、退款、担保赔付和保证金分别收尾。核对通知、原渠道、另行批准的划转与退出回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "店铺版本、保障计划、原订单、消费争议、待结算凭证、保证金台账",
+        "behavior": "按退出清单分别审核条件。每项绑定原凭证和责任岗。跨渠道回执未知保持待核；保证金退回到合同规定的账户后再追出款。",
+        "outcome": "退出只在未结义务解除和保证金核准后收尾，退款保持原路径和独立进度。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "退出只在未结义务解除和保证金核准后收尾，退款保持原路径和独立进度。"
+        }
+      ]
+    },
+    {
+      "id": "rule.shop.exit-open-orders",
+      "version": 1,
+      "type": "RULE",
+      "title": "店铺退出资金处理条件",
+      "summary": "保持存量服务能力，普通已入账订单退款优先查原余额，专项担保赔付按协议与证据复核。只有有效清单结清且资金复核后退回保证金。尚有拒付时保持原权威回执。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.shop",
+        "terminal": "terminal.ops"
+      },
+      "scope": "暂停新增经营后按存量订单、退款、担保赔付和保证金分别收尾。核对通知、原渠道、另行批准的划转与退出回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "已停业且有存量订单、售后、有效争议期或未清账项",
+        "decision": "保持存量服务能力，普通已入账订单退款优先查原余额，专项担保赔付按协议与证据复核。只有有效清单结清且资金复核后退回保证金。尚有拒付时保持原权威回执。",
+        "counterexample": "不能按停业按钮或商品全部下架推算保证金可退。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "保持存量服务能力，普通已入账订单退款优先查原余额，专项担保赔付按协议与证据复核。只有有效清单结清且资金复核后退回保证金。尚有拒付时保持原权威回执。"
+        }
+      ]
+    },
+    {
+      "id": "case.shop.exit-open-orders.practice",
+      "version": 1,
+      "type": "CASE",
+      "title": "专项保证金与收单准备金比较",
+      "summary": "有赞放心购专项金按保障标识的订单及维权条件退到店铺余额，普通已入账订单退款查店铺余额。Shopify Payments 可能按收款交易比例留准备金，并在 Payments 的 Payouts 记录释放。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.shop",
+        "terminal": "terminal.ops"
+      },
+      "scope": "暂停新增经营后按存量订单、退款、担保赔付和保证金分别收尾。核对通知、原渠道、另行批准的划转与退出回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "有赞放心购与 Shopify Payments 各用自己的资金和已知条件。",
+        "observation": "有赞放心购专项金按保障标识的订单及维权条件退到店铺余额，普通已入账订单退款查店铺余额。Shopify Payments 可能按收款交易比例留准备金，并在 Payments 的 Payouts 记录释放。",
+        "limits": "不能混用准备金与商家缴纳保证金的计量或返还规则；真实协议及争议期限待核验。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "有赞放心购专项金按保障标识的订单及维权条件退到店铺余额，普通已入账订单退款查店铺余额。Shopify Payments 可能按收款交易比例留准备金，并在 Payments 的 Payouts 记录释放。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "有赞放心购退出以适用标识订单完结及维权条件确认后退至店铺余额。",
+          "evidence": [
+            {
+              "source": "src.youzan.deposit-release-account",
+              "locator": "保证金说明表 / 有赞放心购保证金",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "有赞说明已入账订单的普通退款由店铺余额退。",
+          "evidence": [
+            {
+              "source": "src.youzan.refunds-deposit-boundary",
+              "locator": "订单退款能否用保证金的钱退回",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c4",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Shopify Payments 准备金可从收款中暂留，Finance > Payouts 可查准备金与释放交易。",
+          "evidence": [
+            {
+              "source": "src.shopify.payments-reserve-review",
+              "locator": "Understanding reserves；View your reserve transactions",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ux.shop.exit-open-orders",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "商家退出、未结义务与保证金复核",
+      "summary": "退出只在未结义务解除和保证金核准后收尾，退款保持原路径和独立进度。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.shop",
+        "terminal": "terminal.ops"
+      },
+      "scope": "暂停新增经营后按存量订单、退款、担保赔付和保证金分别收尾。核对通知、原渠道、另行批准的划转与退出回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "退出只在未结义务解除和保证金核准后收尾，退款保持原路径和独立进度。",
+        "navigation": "商家管理 / 退出经营 / 未结与保证金",
+        "layout": "顶部查看停止范围，按存量履约、退款争议和资金表分区。各组展示状态、责任人、凭证和可执行下一步。",
+        "elements": "店铺与停业回执用于分开渠道与时间。原订单及争议用于各看权威单据。保证金退回用于原账户和批准版本。",
+        "actions": "检查退出影响。显示原单和保证金可退条件。核对退回回执。记录原退回动作和入账状态。",
+        "states": "存在未结义务。资金继续保留。去原订单或争议工单继续处理。",
+        "permissions": "商家只可读本店，平台财务可复核授权账户，退出与财务审核按各自权限。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "退出只在未结义务解除和保证金核准后收尾，退款保持原路径和独立进度。"
+        }
+      ]
+    },
+    {
+      "id": "flow.shop.exit-open-orders",
+      "version": 1,
+      "type": "FLOW",
+      "title": "店铺停业后的订单与保证金退回协作流程",
+      "summary": "退出只在未结义务解除和保证金核准后收尾，退款保持原路径和独立进度。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.shop",
+        "terminal": "terminal.ops"
+      },
+      "scope": "暂停新增经营后按存量订单、退款、担保赔付和保证金分别收尾。核对通知、原渠道、另行批准的划转与退出回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "商家申请退出；O1 待发，O2 退款确认未到，O3 处于消费者争议期，保证金余额 1,000 元。",
+        "steps": "暂停新经营；清存量义务；确认退回",
+        "branches": "状态未知不宣布停止；争议保留待复核；未到账沿原单回查；停止回执；结清清单"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "退出只在未结义务解除和保证金核准后收尾，退款保持原路径和独立进度。"
+        }
+      ]
+    },
+    {
+      "id": "check.shop.exit-open-orders",
+      "version": 1,
+      "type": "CHECK",
+      "title": "未完订单、争议与保证金退回验收",
+      "summary": "新增订单被阻断，存量服务和原退款独立可查，保证金先锁定，全部解除后一次退回；80 元普通退款不直接抵押金。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.shop",
+        "terminal": "terminal.ops"
+      },
+      "scope": "暂停新增经营后按存量订单、退款、担保赔付和保证金分别收尾。核对通知、原渠道、另行批准的划转与退出回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "构拟 1,000 元保证金，O1 待发，O2 有 80 元原订单退款，O3 尚有退款争议。",
+        "action": "停业后让原单继续履约；将 O2 两次退款回执去重；关闭 O3 后满足约定窗口，查同一保证金退出单。",
+        "assertions": "新增订单被阻断，存量服务和原退款独立可查，保证金先锁定，全部解除后一次退回；80 元普通退款不直接抵押金。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "新增订单被阻断，存量服务和原退款独立可查，保证金先锁定，全部解除后一次退回；80 元普通退款不直接抵押金。"
+        }
+      ]
+    },
+    {
+      "id": "scn.approval.withdrawal-and-correction",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "审批转派和撤回同时发生",
+      "summary": "能说明谁在处理、哪个决定生效、哪些执行仍待查询。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.approval",
+        "terminal": "terminal.ops"
+      },
+      "scope": "转派、申请人撤回、审批决定、下游执行及业务更正按各自版本和原单处理。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "申请人和原审批人同时操作，接手人先取得同一单修订 v2。",
+        "path": "读取原申请、当前承办人和版本；匹配权限后条件提交。只有当前有效动作产生回执，ERP 按决定键执行。撤回已执行只能登记更正，不覆盖历史审批。",
+        "outcome": "能说明谁在处理、哪个决定生效、哪些执行仍待查询。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "能说明谁在处理、哪个决定生效、哪些执行仍待查询。"
+        }
+      ]
+    },
+    {
+      "id": "fn.approval.withdrawal-and-correction",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "查审批及执行并登记原单更正",
+      "summary": "转派、撤回和下游回执各有原号。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.approval",
+        "terminal": "terminal.ops"
+      },
+      "scope": "转派、申请人撤回、审批决定、下游执行及业务更正按各自版本和原单处理。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "申请修订、委派快照、ERP 原单、动作键和执行结果",
+        "behavior": "已经执行时跳转可授权的业务更正，等待执行时按原键查证。",
+        "outcome": "转派、撤回和下游回执各有原号。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "转派、撤回和下游回执各有原号。"
+        }
+      ]
+    },
+    {
+      "id": "rule.approval.withdrawal-and-correction",
+      "version": 1,
+      "type": "RULE",
+      "title": "审批过程和业务更正条件",
+      "summary": "只处理当前承办和待审版本，已结束后用明确授权的更正动作。过期按通知策略升级，保留超期回执。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.approval",
+        "terminal": "terminal.ops"
+      },
+      "scope": "转派、申请人撤回、审批决定、下游执行及业务更正按各自版本和原单处理。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "审批转派与撤回并发，或者已有下游执行回执",
+        "decision": "只处理当前承办和待审版本，已结束后用明确授权的更正动作。过期按通知策略升级，保留超期回执。",
+        "counterexample": "复写旧审批或自动取消已出账业务会丢失原轨迹。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "只处理当前承办和待审版本，已结束后用明确授权的更正动作。过期按通知策略升级，保留超期回执。"
+        }
+      ]
+    },
+    {
+      "id": "case.approval.withdrawal-and-correction.practice",
+      "version": 1,
+      "type": "CASE",
+      "title": "转派及申请撤回的角色边界",
+      "summary": "Power Automate 收件人可转派。发起人使用 Sent 中取消，然后可以更改新流程的审批人。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.approval",
+        "terminal": "terminal.ops"
+      },
+      "scope": "转派、申请人撤回、审批决定、下游执行及业务更正按各自版本和原单处理。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "公开界面分别用承办和请求者视角核实。",
+        "observation": "Power Automate 收件人可转派。发起人使用 Sent 中取消，然后可以更改新流程的审批人。",
+        "limits": "此界面动作不推导业务执行或账务自动反转。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "Power Automate 收件人可转派。发起人使用 Sent 中取消，然后可以更改新流程的审批人。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Power Automate 分别提供接收审批后的转派和发起者的已发请求取消。",
+          "evidence": [
+            {
+              "source": "src.microsoft.approval-reassign-withdraw",
+              "locator": "Reassign an approval；Cancel an approval",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "flow.approval.withdrawal-and-correction",
+      "version": 1,
+      "type": "FLOW",
+      "title": "审批转派和撤回同时发生协作流程",
+      "summary": "转派、撤回和下游回执各有原号。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.approval",
+        "terminal": "terminal.ops"
+      },
+      "scope": "转派、申请人撤回、审批决定、下游执行及业务更正按各自版本和原单处理。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "申请人和原审批人同时操作，接手人先取得同一单修订 v2。",
+        "steps": "提交并转派；撤回或决定；执行或更正",
+        "branches": "冲突查当前；超期另办；未知保持查询；v2 和原决定记录；决定回执"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "转派、撤回和下游回执各有原号。"
+        }
+      ]
+    },
+    {
+      "id": "check.approval.withdrawal-and-correction",
+      "version": 1,
+      "type": "CHECK",
+      "title": "转派撤回和执行更正验收",
+      "summary": "待审中只有生效版本可撤，执行成功后用原凭证建业务更正，未知先查原执行号，超期续用独立回执。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.approval",
+        "terminal": "terminal.ops"
+      },
+      "scope": "转派、申请人撤回、审批决定、下游执行及业务更正按各自版本和原单处理。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "构拟申请 AP2，原处理人 A，转派 B 后形成 v2；ERP 授信可能已执行。",
+        "action": "同时提交同一版本，重试，随后模拟撤回。分别回放待审、已执行和未知。",
+        "assertions": "待审中只有生效版本可撤，执行成功后用原凭证建业务更正，未知先查原执行号，超期续用独立回执。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "待审中只有生效版本可撤，执行成功后用原凭证建业务更正，未知先查原执行号，超期续用独立回执。"
+        }
+      ]
+    },
+    {
+      "id": "scn.integration.revoked-replay",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "Webhook 订阅撤权与乱序重投",
+      "summary": "停用或撤权后不能将历史载荷重发，状态不倒退。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration",
+        "terminal": "terminal.ops"
+      },
+      "scope": "用同一事件、事件版本、安装授权和目的地确定能否继续交付。订阅配置、每次投递和业务处理结果分别回查。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "订阅版本 v4 有两次失败交付，消息 E8 到达晚于 E9，重放前安装授权已撤销。",
+        "path": "用事件稳定标识去重，旧版本仅更新审计和交付尝试。提交重放时核对租户、订阅状态、原事件版本、事件类型和接收目的。权威对象以最新许可查询为准。",
+        "outcome": "停用或撤权后不能将历史载荷重发，状态不倒退。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "停用或撤权后不能将历史载荷重发，状态不倒退。"
+        }
+      ]
+    },
+    {
+      "id": "fn.integration.revoked-replay",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "核验重新投递授权及原事件",
+      "summary": "拒绝有清楚原因和原失败回执，允许重投也不重复生效。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration",
+        "terminal": "terminal.ops"
+      },
+      "scope": "用同一事件、事件版本、安装授权和目的地确定能否继续交付。订阅配置、每次投递和业务处理结果分别回查。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "原事件标识、版本、订阅、租户、重放请求、服务器回执",
+        "behavior": "读取收件范围和授权是否仍有效；允许时对同一事件和目的地创建可查尝试。对乱序按对象版本判断，事件无版本时查询权威对象。",
+        "outcome": "拒绝有清楚原因和原失败回执，允许重投也不重复生效。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "拒绝有清楚原因和原失败回执，允许重投也不重复生效。"
+        }
+      ]
+    },
+    {
+      "id": "rule.integration.revoked-replay",
+      "version": 1,
+      "type": "RULE",
+      "title": "Webhook 订阅撤权后的重放规则",
+      "summary": "必须重新检查有效授权和目标的可读范围。启用时可传原载荷与版本；停用或撤权拒绝重放且留审计。重复事件不重复执行；过序或无法比较时查权威。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration",
+        "terminal": "terminal.ops"
+      },
+      "scope": "用同一事件、事件版本、安装授权和目的地确定能否继续交付。订阅配置、每次投递和业务处理结果分别回查。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "重放请求进入投递前，原订阅、租户和目标事件均能定位",
+        "decision": "必须重新检查有效授权和目标的可读范围。启用时可传原载荷与版本；停用或撤权拒绝重放且留审计。重复事件不重复执行；过序或无法比较时查权威。",
+        "counterexample": "已完成早期投递不能证明今天仍可发送相同内容。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "必须重新检查有效授权和目标的可读范围。启用时可传原载荷与版本；停用或撤权拒绝重放且留审计。重复事件不重复执行；过序或无法比较时查权威。"
+        }
+      ]
+    },
+    {
+      "id": "case.integration.revoked-replay.practice",
+      "version": 1,
+      "type": "CASE",
+      "title": "Webhook 人工重投与本地事件顺序对照",
+      "summary": "GitHub Apps Recent deliveries 支持选 GUID 并手动 Redeliver。Stripe 不承诺按生成顺序交付，消费方从 API 查询必要的权威对象。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration",
+        "terminal": "terminal.ops"
+      },
+      "scope": "用同一事件、事件版本、安装授权和目的地确定能否继续交付。订阅配置、每次投递和业务处理结果分别回查。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "从产品控制台和 API 文档分别核对尝试窗口与消费者处理责任。",
+        "observation": "GitHub Apps Recent deliveries 支持选 GUID 并手动 Redeliver。Stripe 不承诺按生成顺序交付，消费方从 API 查询必要的权威对象。",
+        "limits": "平台准入与保留期按实际契约；本候选的撤权判定是本系统设计规则。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "GitHub Apps Recent deliveries 支持选 GUID 并手动 Redeliver。Stripe 不承诺按生成顺序交付，消费方从 API 查询必要的权威对象。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "GitHub Apps 提供最近三天的交付列表，选择 delivery GUID 后可人工重投。",
+          "evidence": [
+            {
+              "source": "src.github.webhook-redelivery-console",
+              "locator": "GitHub Apps / Advanced / Recent deliveries",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Stripe 不保证事件生成顺序与送达顺序一致。",
+          "evidence": [
+            {
+              "source": "src.stripe.webhook-event-ordering",
+              "locator": "Event ordering",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "check.integration.revoked-replay",
+      "version": 1,
+      "type": "CHECK",
+      "title": "撤权、重复与旧载荷复核验收",
+      "summary": "业务维持 v3；重复只影响尝试次数；撤权后无对外尝试，仅授权审计员能核查历史。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration",
+        "terminal": "terminal.ops"
+      },
+      "scope": "用同一事件、事件版本、安装授权和目的地确定能否继续交付。订阅配置、每次投递和业务处理结果分别回查。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "构拟 E8 v2 晚于 E9 v3，后续撤权 S-4。",
+        "action": "用两次重复 E9、一次迟到 E8 重算；撤权后发起重投，查看历史原载荷版本。",
+        "assertions": "业务维持 v3；重复只影响尝试次数；撤权后无对外尝试，仅授权审计员能核查历史。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "业务维持 v3；重复只影响尝试次数；撤权后无对外尝试，仅授权审计员能核查历史。"
+        }
+      ]
+    },
+    {
+      "id": "scn.erp.count-movement-source",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "冻结盘点期间在途收发与原单对照",
+      "summary": "原单与 WMS 凭证可逐行回查，盘点调整与后续收货各有合法结果。",
+      "classification": {
+        "topic": "erp",
+        "domain": "domain.erp-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "在盘点冻结时点对齐 WMS 批次、在途调拨、库存总账及原业务单，审批数量修正与账务调整。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "W1 冻结时系统账 100；盲盘 98；调拨 T1 的 10 件尚在途，时间错配单 IN12 比冻结晚到但原发生时刻在后。",
+        "path": "冻结保存仓、库位、SKU、单位和时点快照。盘点以冻结数为基准；在途仍按调拨权威状态分列。迟到的 WMS 过账按原发生时点归因；清点差额按原单签审批，不和正常收发合并。",
+        "outcome": "原单与 WMS 凭证可逐行回查，盘点调整与后续收货各有合法结果。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "原单与 WMS 凭证可逐行回查，盘点调整与后续收货各有合法结果。"
+        }
+      ]
+    },
+    {
+      "id": "fn.erp.count-movement-source",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "按原单核对冻结盘点和库存凭证",
+      "summary": "冻结 100、实盘 98 的差额 −2，T1 在途 10 独立，晚确认的原单可查。",
+      "classification": {
+        "topic": "erp",
+        "domain": "domain.erp-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "在盘点冻结时点对齐 WMS 批次、在途调拨、库存总账及原业务单，审批数量修正与账务调整。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "冻结快照、仓库库位、签收时刻与到达时刻、原调拨及总账号",
+        "behavior": "对盘点和正常收发分别对账；只有批准后的差额进入库存调整，按体系出具会计凭证。",
+        "outcome": "冻结 100、实盘 98 的差额 −2，T1 在途 10 独立，晚确认的原单可查。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "冻结 100、实盘 98 的差额 −2，T1 在途 10 独立，晚确认的原单可查。"
+        }
+      ]
+    },
+    {
+      "id": "rule.erp.count-movement-source",
+      "version": 1,
+      "type": "RULE",
+      "title": "库存冻结时点与在途原单规则",
+      "summary": "按生效的业务时刻归窗口并保留到达时刻；在途不是目的仓实收。相同原单只入账一次，未可靠匹配时保留差异，不能用页头余额覆盖原库存。",
+      "classification": {
+        "topic": "erp",
+        "domain": "domain.erp-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "在盘点冻结时点对齐 WMS 批次、在途调拨、库存总账及原业务单，审批数量修正与账务调整。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "出现盘点窗口内到货、迟到扫描、调拨短少或计量单位不同",
+        "decision": "按生效的业务时刻归窗口并保留到达时刻；在途不是目的仓实收。相同原单只入账一次，未可靠匹配时保留差异，不能用页头余额覆盖原库存。",
+        "counterexample": "相同 SKU 不代表同仓同批，迟到不代表冻结前或盘点差错。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按生效的业务时刻归窗口并保留到达时刻；在途不是目的仓实收。相同原单只入账一次，未可靠匹配时保留差异，不能用页头余额覆盖原库存。"
+        }
+      ]
+    },
+    {
+      "id": "case.erp.count-movement-source.practice",
+      "version": 1,
+      "type": "CASE",
+      "title": "数量快照与物理盘点录入比较",
+      "summary": "ERPNext 可按过账日期和时点取仓库库存。Business Central 独立维护盘点单与记录，按物料、变体、地点与货位匹配并拒绝重复匹配。",
+      "classification": {
+        "topic": "erp",
+        "domain": "domain.erp-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "在盘点冻结时点对齐 WMS 批次、在途调拨、库存总账及原业务单，审批数量修正与账务调整。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "按库位及过账时点查盘点差异。",
+        "observation": "ERPNext 可按过账日期和时点取仓库库存。Business Central 独立维护盘点单与记录，按物料、变体、地点与货位匹配并拒绝重复匹配。",
+        "limits": "制造追溯、单位和本地财务结算按企业政策另核。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "ERPNext 可按过账日期和时点取仓库库存。Business Central 独立维护盘点单与记录，按物料、变体、地点与货位匹配并拒绝重复匹配。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "ERPNext 从仓按过账日期时间取得余额和估值。",
+          "evidence": [
+            {
+              "source": "src.frappe.stock-reconcile-posting-time",
+              "locator": "3.1 Fetch Items from a Warehouse",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Business Central 按物料、变体、地点与货位匹配盘点记录，多个匹配会中止处理。",
+          "evidence": [
+            {
+              "source": "src.microsoft.inventory-count-recordings",
+              "locator": "Match physical inventory recording lines",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ux.erp.count-movement-source",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "盘点冻结、在途及库存凭证核对",
+      "summary": "冻结 100、实盘 98 的差额 −2，T1 在途 10 独立，晚确认的原单可查。",
+      "classification": {
+        "topic": "erp",
+        "domain": "domain.erp-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "在盘点冻结时点对齐 WMS 批次、在途调拨、库存总账及原业务单，审批数量修正与账务调整。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "冻结 100、实盘 98 的差额 −2，T1 在途 10 独立，晚确认的原单可查。",
+        "navigation": "库存管理 / 盘点工作台 / 按原单核对",
+        "layout": "冻结快照与实盘并列，展开 WMS 和调拨回执。页脚经授权送审及读取差额。",
+        "elements": "冻结快照用于对齐当前盘点范围与时点。在途原单及回执用于归因正常收发。差异用于读原实盘核销和审批。",
+        "actions": "核对盘点与原单。查看已收、在途、冻结及差异凭证。",
+        "states": "原凭证待确认。库位或时点不一致。保留追证任务，禁止无依据过账。",
+        "permissions": "仓管查看自己的库位，财务只核所属公司及凭证，交叉审批保留操作日志。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "冻结 100、实盘 98 的差额 −2，T1 在途 10 独立，晚确认的原单可查。"
+        }
+      ]
+    },
+    {
+      "id": "check.erp.count-movement-source",
+      "version": 1,
+      "type": "CHECK",
+      "title": "冻结时点、总账和 WMS 原单验收",
+      "summary": "冻结保持 100，盘亏 −2 只入账一次；冻结后实收 10 使期末 108。待收不重复入账，先后时刻都可复做。",
+      "classification": {
+        "topic": "erp",
+        "domain": "domain.erp-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "在盘点冻结时点对齐 WMS 批次、在途调拨、库存总账及原业务单，审批数量修正与账务调整。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "构拟冻结 100、实盘 98、在途 10。冻结后 WMS 确认 T1 收货，接口重复回调。",
+        "action": "按原单、数量、时点和单位核对总账与 WMS。先审批盘亏，再让正常收货过账。",
+        "assertions": "冻结保持 100，盘亏 −2 只入账一次；冻结后实收 10 使期末 108。待收不重复入账，先后时刻都可复做。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "冻结保持 100，盘亏 −2 只入账一次；冻结后实收 10 使期末 108。待收不重复入账，先后时刻都可复做。"
+        }
+      ]
+    },
+    {
+      "id": "scn.community.evidence-visibility",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "举报人证据与复核恢复",
+      "summary": "权限撤销后旧链接也无权访问，公开结果和内部证据分离。",
+      "classification": {
+        "topic": "community",
+        "domain": "domain.community",
+        "terminal": "terminal.ops"
+      },
+      "scope": "内容举报、分派、审核和申诉恢复时逐次检查证据权限。被举报人、举报人、公众及独立复核人的可见字段有明确边界。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "内容 C8 曾被下架，作者申诉，举报人 R9 附内部素材，作者从邮件直接打开证据链接。",
+        "path": "先确认案件主体、当前角色、可见字段及访问目的。公众只看公开内容状态；作者只看可披露理由和申诉进度；举报人看自己回执；独立复核员可在任务范围内查必要证据。恢复内容前查其他有效限制。",
+        "outcome": "权限撤销后旧链接也无权访问，公开结果和内部证据分离。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "权限撤销后旧链接也无权访问，公开结果和内部证据分离。"
+        }
+      ]
+    },
+    {
+      "id": "fn.community.evidence-visibility",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "复核查看权限并披露最少证据",
+      "summary": "读到必要字段或收到一致拒绝，无跨举报人和跨案件证据信息。",
+      "classification": {
+        "topic": "community",
+        "domain": "domain.community",
+        "terminal": "terminal.ops"
+      },
+      "scope": "内容举报、分派、审核和申诉恢复时逐次检查证据权限。被举报人、举报人、公众及独立复核人的可见字段有明确边界。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "案件、内容状态、工单、当前角色和证据用途",
+        "behavior": "比对任务分派，按字段审核出具公开理由或内部证据。每次查看和导出重新检查，保留访问审计。",
+        "outcome": "读到必要字段或收到一致拒绝，无跨举报人和跨案件证据信息。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "读到必要字段或收到一致拒绝，无跨举报人和跨案件证据信息。"
+        }
+      ]
+    },
+    {
+      "id": "rule.community.evidence-visibility",
+      "version": 1,
+      "type": "RULE",
+      "title": "审核及申诉证据分级规则",
+      "summary": "按当前任务及最小披露校验权限；无权时给通用拒绝，不披露存在性。正式授权复核才可查原材料，禁止披露举报者身份。",
+      "classification": {
+        "topic": "community",
+        "domain": "domain.community",
+        "terminal": "terminal.ops"
+      },
+      "scope": "内容举报、分派、审核和申诉恢复时逐次检查证据权限。被举报人、举报人、公众及独立复核人的可见字段有明确边界。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "新举报、复核、公开结果或限制解除时出现证据访问请求",
+        "decision": "按当前任务及最小披露校验权限；无权时给通用拒绝，不披露存在性。正式授权复核才可查原材料，禁止披露举报者身份。",
+        "counterexample": "内容恢复不意味着可以公开原私信、证据或举报者身份。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按当前任务及最小披露校验权限；无权时给通用拒绝，不披露存在性。正式授权复核才可查原材料，禁止披露举报者身份。"
+        }
+      ]
+    },
+    {
+      "id": "access.community.evidence-visibility",
+      "version": 1,
+      "type": "ACCESS_PATTERN",
+      "title": "内容治理证据的角色及字段权限",
+      "summary": "按案件任务和最小字段约束证据访问。",
+      "classification": {
+        "topic": "community",
+        "domain": "domain.community",
+        "terminal": "terminal.ops"
+      },
+      "scope": "内容举报、分派、审核和申诉恢复时逐次检查证据权限。被举报人、举报人、公众及独立复核人的可见字段有明确边界。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "subjects": "公众、被举报人、举报人、独立复核员及审计岗。",
+        "policy": "公众可看公开状态，作者读允许理由，举报人读本人回执；复核员经分派查看本案须用证据，审计仅查授权访问轨迹。",
+        "denials": "拒绝从通知深链绕权、跨案件读、回显举报人身份及撤权后的访问。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按案件任务和最小字段约束证据访问。"
+        }
+      ]
+    },
+    {
+      "id": "check.community.evidence-visibility",
+      "version": 1,
+      "type": "CHECK",
+      "title": "证据权限、申诉恢复及拒绝验收",
+      "summary": "公众只读已公开状态；作者和举报人分别只读自己的结果；复核员可查授权证据，撤权后拒绝且不泄露存在性。",
+      "classification": {
+        "topic": "community",
+        "domain": "domain.community",
+        "terminal": "terminal.ops"
+      },
+      "scope": "内容举报、分派、审核和申诉恢复时逐次检查证据权限。被举报人、举报人、公众及独立复核人的可见字段有明确边界。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "构拟 C8/R9 有原举报、公开理由和身份字段，随后复核解除限制。",
+        "action": "分别用普通用户、作者、举报人、独立复核员打开同一链接，并撤销复核员任务再读。",
+        "assertions": "公众只读已公开状态；作者和举报人分别只读自己的结果；复核员可查授权证据，撤权后拒绝且不泄露存在性。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "公众只读已公开状态；作者和举报人分别只读自己的结果；复核员可查授权证据，撤权后拒绝且不泄露存在性。"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.cap.account.sign-in.has-scenario.scn.account.resend-and-order-resume",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.account.sign-in@1",
+      "target": "scn.account.resend-and-order-resume@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.account.resend-and-order-resume.realized-by.fn.account.resend-and-order-resume",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.account.resend-and-order-resume@1",
+      "target": "fn.account.resend-and-order-resume@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.account.resend-and-order-resume.governs.fn.account.resend-and-order-resume",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.account.resend-and-order-resume@1",
+      "target": "fn.account.resend-and-order-resume@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.account.resend-and-order-resume.related-to.case.account.resend-and-order-resume.practice",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.account.resend-and-order-resume@1",
+      "target": "case.account.resend-and-order-resume.practice@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.account.resend-and-order-resume.related-to.check.account.resend-and-order-resume",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "scn.account.resend-and-order-resume@1",
+      "target": "check.account.resend-and-order-resume@1",
+      "reason": "可用原场景输入复做正向与失败分支并对照权威凭证。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.shop.lifecycle.has-scenario.scn.shop.exit-open-orders",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.shop.lifecycle@2",
+      "target": "scn.shop.exit-open-orders@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.shop.exit-open-orders.realized-by.fn.shop.exit-open-orders",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.shop.exit-open-orders@1",
+      "target": "fn.shop.exit-open-orders@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.shop.exit-open-orders.governs.fn.shop.exit-open-orders",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.shop.exit-open-orders@1",
+      "target": "fn.shop.exit-open-orders@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.shop.exit-open-orders.related-to.fn.shop.exit-open-orders",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.shop.exit-open-orders@1",
+      "target": "fn.shop.exit-open-orders@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.shop.exit-open-orders.related-to.rule.shop.exit-open-orders",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.shop.exit-open-orders@1",
+      "target": "rule.shop.exit-open-orders@1",
+      "reason": "下游操作按原规则和当次回执判断能否执行。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.shop.exit-open-orders.related-to.flow.shop.exit-open-orders",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.shop.exit-open-orders@1",
+      "target": "flow.shop.exit-open-orders@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.shop.exit-open-orders.related-to.check.shop.exit-open-orders",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "scn.shop.exit-open-orders@1",
+      "target": "check.shop.exit-open-orders@1",
+      "reason": "可用原场景输入复做正向与失败分支并对照权威凭证。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.approval.routing.has-scenario.scn.approval.withdrawal-and-correction",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.approval.routing@1",
+      "target": "scn.approval.withdrawal-and-correction@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.approval.withdrawal-and-correction.realized-by.fn.approval.withdrawal-and-correction",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.approval.withdrawal-and-correction@1",
+      "target": "fn.approval.withdrawal-and-correction@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.approval.withdrawal-and-correction.governs.fn.approval.withdrawal-and-correction",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.approval.withdrawal-and-correction@1",
+      "target": "fn.approval.withdrawal-and-correction@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.approval.withdrawal-and-correction.related-to.rule.approval.withdrawal-and-correction",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.approval.withdrawal-and-correction@1",
+      "target": "rule.approval.withdrawal-and-correction@1",
+      "reason": "下游操作按原规则和当次回执判断能否执行。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.approval.withdrawal-and-correction.related-to.flow.approval.withdrawal-and-correction",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.approval.withdrawal-and-correction@1",
+      "target": "flow.approval.withdrawal-and-correction@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.approval.withdrawal-and-correction.related-to.check.approval.withdrawal-and-correction",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "scn.approval.withdrawal-and-correction@1",
+      "target": "check.approval.withdrawal-and-correction@1",
+      "reason": "可用原场景输入复做正向与失败分支并对照权威凭证。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.integration.delivery.has-scenario.scn.integration.revoked-replay",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.integration.delivery@1",
+      "target": "scn.integration.revoked-replay@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.integration.revoked-replay.realized-by.fn.integration.revoked-replay",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.integration.revoked-replay@1",
+      "target": "fn.integration.revoked-replay@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.integration.revoked-replay.governs.fn.integration.revoked-replay",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.integration.revoked-replay@1",
+      "target": "fn.integration.revoked-replay@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.integration.revoked-replay.related-to.case.integration.revoked-replay.practice",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.integration.revoked-replay@1",
+      "target": "case.integration.revoked-replay.practice@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.integration.revoked-replay.related-to.check.integration.revoked-replay",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "scn.integration.revoked-replay@1",
+      "target": "check.integration.revoked-replay@1",
+      "reason": "可用原场景输入复做正向与失败分支并对照权威凭证。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.erp.inventory.has-scenario.scn.erp.count-movement-source",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.erp.inventory@1",
+      "target": "scn.erp.count-movement-source@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.erp.count-movement-source.realized-by.fn.erp.count-movement-source",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.erp.count-movement-source@1",
+      "target": "fn.erp.count-movement-source@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.erp.count-movement-source.governs.fn.erp.count-movement-source",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.erp.count-movement-source@1",
+      "target": "fn.erp.count-movement-source@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.erp.count-movement-source.related-to.fn.erp.count-movement-source",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.erp.count-movement-source@1",
+      "target": "fn.erp.count-movement-source@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.erp.count-movement-source.related-to.ux.erp.count-movement-source",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.erp.count-movement-source@1",
+      "target": "ux.erp.count-movement-source@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.erp.count-movement-source.related-to.check.erp.count-movement-source",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "scn.erp.count-movement-source@1",
+      "target": "check.erp.count-movement-source@1",
+      "reason": "可用原场景输入复做正向与失败分支并对照权威凭证。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.community.moderation.has-scenario.scn.community.evidence-visibility",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.community.moderation@1",
+      "target": "scn.community.evidence-visibility@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.community.evidence-visibility.realized-by.fn.community.evidence-visibility",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.community.evidence-visibility@1",
+      "target": "fn.community.evidence-visibility@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.community.evidence-visibility.governs.fn.community.evidence-visibility",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.community.evidence-visibility@1",
+      "target": "fn.community.evidence-visibility@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.access.community.evidence-visibility.related-to.scn.community.evidence-visibility",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "access.community.evidence-visibility@1",
+      "target": "scn.community.evidence-visibility@1",
+      "reason": "页面按此权限判断对象范围及可回显字段。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.access.community.evidence-visibility.related-to.fn.community.evidence-visibility",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "access.community.evidence-visibility@1",
+      "target": "fn.community.evidence-visibility@1",
+      "reason": "页面按此权限判断对象范围及可回显字段。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.access.community.evidence-visibility.related-to.rule.community.evidence-visibility",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "access.community.evidence-visibility@1",
+      "target": "rule.community.evidence-visibility@1",
+      "reason": "页面按此权限判断对象范围及可回显字段。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.community.evidence-visibility.related-to.access.community.evidence-visibility",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.community.evidence-visibility@1",
+      "target": "access.community.evidence-visibility@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.community.evidence-visibility.related-to.check.community.evidence-visibility",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "scn.community.evidence-visibility@1",
+      "target": "check.community.evidence-visibility@1",
+      "reason": "可用原场景输入复做正向与失败分支并对照权威凭证。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    }
+  ]
+}

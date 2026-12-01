@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Checkbox, Modal } from "antd";
+import { Checkbox, Modal, Radio } from "antd";
 import { Link } from "react-router";
 import { refLink, researchPackRequest, useRead } from "./api";
 import type { Edge, ModuleOverview, Session, Summary } from "./contracts";
@@ -38,6 +38,7 @@ export function SystemPackExport({
   const [preview, setPreview] = useState<Preview>();
   const [feedback, setFeedback] = useState("");
   const [busy, setBusy] = useState(false);
+  const [grants, setGrants] = useState<boolean>();
   if (!session?.permissions.includes("WORKSPACE_ADMIN")) return null;
 
   const endpoint = "/maps/" + encodeURIComponent(topic) + "/system-pack?" + new URLSearchParams({
@@ -52,7 +53,7 @@ export function SystemPackExport({
     setFeedback("");
     if (format === "PREVIEW") setPreview(undefined);
     try {
-      const response = await researchPackRequest(endpoint, { format, sections: selected });
+      const response = await researchPackRequest(endpoint, { format, sections: selected, grantsOperatingQualification: grants });
       if (format === "PREVIEW") {
         setPreview(await response.json());
         return;
@@ -106,6 +107,16 @@ export function SystemPackExport({
             ))}
           </div>
         </fieldset>
+        {(module.key === "module.ecommerce.store" || module.key === "module.ecommerce.merchant") && (
+          <fieldset className="pack-options" disabled={busy}>
+            <legend>本次审核是否授予经营资格</legend>
+            <Radio.Group value={grants} onChange={(event) => {
+              setGrants(event.target.value);
+              setPreview(undefined);
+              setFeedback("");
+            }} options={[{ value: true, label: "授予经营资格" }, { value: false, label: "仅核对资料" }]} />
+          </fieldset>
+        )}
         <div className="pack-actions">
           <button className={"button" + (!preview?.ready ? " primary" : "")} disabled={busy || !selected.length} onClick={() => generate("PREVIEW")}>
             {busy ? "处理中" : "预览选集"}

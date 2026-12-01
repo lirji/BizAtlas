@@ -16,7 +16,7 @@ import static bizatlas.SeedData.*;
 /** 业务问答只读取已发行的授权知识。模型生成与数据库读取分开，返回前复核披露范围。 */
 @Service
 class BusinessAssistant {
-    private static final int DIRECT_LIMIT = 4;
+    private static final int DIRECT_LIMIT = 5;
     private static final int CONTEXT_LIMIT = 6;
     private static final String INSTRUCTIONS = """
             你是 BizAtlas 的中文业务分析助手。仅输出一个 JSON 对象，格式为
@@ -105,7 +105,7 @@ class BusinessAssistant {
                 && configuration.availability() == AssistantModel.Availability.CONFIGURED;
         var selection = atlas.open(login, request, view -> {
             if (requestExternal && !view.space.admin()) throw ApiError.forbidden();
-            return select(view, requestExternal);
+            return select(view, requestExternal, input, earlier);
         });
         var references = selection.items().stream().map(ContextItem::reference).toList();
         if (events != null) fresh(login, request, selection, () -> events.accept("context",
@@ -181,8 +181,7 @@ class BusinessAssistant {
         });
     }
 
-    private Selection select(View view, boolean external) {
-        if (view.query.isBlank()) throw ApiError.invalid("请填写用于知识检索的业务关键词");
+    private Selection select(View view, boolean external, Question input, List<String> earlier) {
         if (!"EXPLORE".equals(view.channel) || view.context == null) throw ApiError.missing();
         String[] requested = view.request.getParameterValues("topic");
         var selectedTopics = new LinkedHashSet<String>();
@@ -193,20 +192,32 @@ class BusinessAssistant {
                 selectedTopics.add(topic);
             }
         }
-        var expressions = Arrays.stream(view.query.split("[、，,;；]+")).map(String::strip)
-                .filter(q -> !q.isEmpty()).limit(4).toList();
-        if (expressions.isEmpty()) throw ApiError.invalid("请填写检索关键词");
+        String query = view.query.isBlank() ? normalize(input.question()) : view.query;
         var scopes = selectedTopics.isEmpty() ? Collections.<String>singletonList(null) : List.copyOf(selectedTopics);
+        List<String> preferred = switch (input.task()) {
+            case DESIGN -> List.of("UX_PATTERN", "FUNCTION", "SCENARIO", "RULE", "CHECK");
+            case OPERATE -> List.of("UX_PATTERN", "RULE", "FLOW", "METRIC", "CHECK");
+            case DEVELOP, DIAGNOSE -> List.of("CHECK", "RULE", "FLOW", "DOMAIN_MODEL", "ACCESS_PATTERN");
+            default -> List.of("CHECK", "FLOW", "SCENARIO", "RULE", "UX_PATTERN");
+        };
         var ranks = new ArrayList<List<Map<String, Object>>>();
-        for (String q : expressions) {
-            for (String scope : scopes) {
-                ranks.add(explore.ranked(view, scope, q).stream().limit(DIRECT_LIMIT).toList());
+        var intentModules = new LinkedHashSet<String>();
+        for (String scope : scopes) {
+            var literal = new LinkedHashMap<Long, Map<String, Object>>();
+            for (String expression : KnowledgeDiscovery.expressions(query).stream().limit(4).toList()) {
+                if (expression.length() > 200) continue;
+                for (var card : explore.ranked(view, scope, expression).stream().limit(CONTEXT_LIMIT).toList()) {
+                    literal.putIfAbsent(number(card, "vid"), card);
+                }
             }
-        }
-        if (selectedTopics.isEmpty() && expressions.size() == 1 && !ranks.getFirst().isEmpty()
-                && normalize(string(ranks.getFirst().getFirst(), "title")).contains(view.query)) {
-            view.facets(ranks.getFirst().getFirst()).getOrDefault("topic", List.of()).stream().findFirst().ifPresent(selectedTopics::add);
-            if (!selectedTopics.isEmpty()) ranks.set(0, explore.ranked(view, selectedTopics.getFirst(), view.query));
+            var ranked = KnowledgeDiscovery.rank(view, scope, query, List.copyOf(literal.values()), preferred, CONTEXT_LIMIT);
+            // 只对没有独立主题的指代追问使用上一条用户问题，且仍应用本轮专题及权限。
+            if (ranked.cards().isEmpty() && view.query.isBlank() && !earlier.isEmpty()
+                    && query.matches("(?s).*(?:它|这[个类种]|上[面述]|刚才).*")) {
+                ranked = KnowledgeDiscovery.rank(view, scope, normalize(earlier.getLast()), List.of(), preferred, CONTEXT_LIMIT);
+            }
+            ranks.add(ranked.cards());
+            intentModules.addAll(ranked.modules());
         }
 
         // 并列检索按轮次混排，避免首个专题用尽全部候选位置。
@@ -227,7 +238,8 @@ class BusinessAssistant {
             long target = number(edge, "targetVid");
             long neighbor = direct.contains(source) ? target : direct.contains(target) ? source : 0;
             var card = view.index().get(neighbor);
-            if (card != null && (selectedTopics.isEmpty() || view.facets(card).getOrDefault("topic", List.of()).stream().anyMatch(selectedTopics::contains))) {
+            if (card != null && view.matchesFilters(card)
+                    && (selectedTopics.isEmpty() || view.facets(card).getOrDefault("topic", List.of()).stream().anyMatch(selectedTopics::contains))) {
                 cards.putIfAbsent(neighbor, card);
             }
         }
@@ -249,11 +261,11 @@ class BusinessAssistant {
             items.add(new ContextItem(reference, body));
         }
         return new Selection(view.manifest, view.epoch, view.context, List.copyOf(items),
-                disclose ? List.of() : matchingModules(view, items), disclose);
+                disclose ? List.of() : matchingModules(view, items, intentModules), disclose);
     }
 
     /** 仅从已通过证据门禁的精确引用匹配当前目录中的系统和研究包。 */
-    private List<Module> matchingModules(View view, List<ContextItem> items) {
+    private List<Module> matchingModules(View view, List<ContextItem> items, Set<String> intentModules) {
         var refs = items.stream().map(ContextItem::reference).collect(Collectors.toMap(
                 ref -> ref.ref().id() + "@" + ref.ref().version(), Reference::reference));
         if (refs.isEmpty()) return List.of();
@@ -261,13 +273,15 @@ class BusinessAssistant {
         for (var topic : fields(view.catalog().path("topics"))) {
             for (var group : topic.getValue().path("moduleGroups")) for (var module : group.path("modules")) {
                 var shared = strings(module.path("refs")).stream().filter(refs::containsKey).map(refs::get).toList();
-                if (shared.size() >= 2 && module.has("researchPack")) {
-                    matches.add(new Module(topic.getKey(), t(module, "key"), t(module, "title"), t(module, "researchPack"), shared));
+                String key = t(module, "key");
+                if (!shared.isEmpty() && (intentModules.contains(key) || module.has("researchPack"))) {
+                    matches.add(new Module(topic.getKey(), key, t(module, "title"), t(module, "researchPack"), shared));
                 }
             }
         }
-        return matches.stream().sorted(Comparator.<Module>comparingInt(module -> module.references().size()).reversed()
-                .thenComparing(Module::key)).limit(3).toList();
+        return matches.stream().sorted(Comparator.<Module>comparingInt(module -> intentModules.contains(module.key()) ? 0 : 1)
+                .thenComparing(Comparator.<Module>comparingInt(module -> module.references().size()).reversed())
+                .thenComparing(Module::key)).limit(CONTEXT_LIMIT).toList();
     }
 
     /** 模型同时读取正文、页面字段和插图文字标注，保留已知来源性质与可用长度。 */

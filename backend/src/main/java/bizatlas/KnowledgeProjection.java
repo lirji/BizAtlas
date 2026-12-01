@@ -182,8 +182,11 @@ class KnowledgeProjection {
                 "conditions", cond.isMissingNode() ? null : cond, "declaredLevel", edge.get("declaredLevel"));
     }
 
-    String exportApplicability(View view, Map<String, Object> edge, Map<String, Object> card) {
-        return applicability(reader.node(edge.get("conditions")), profile(view, card));
+    String exportApplicability(View view, Map<String, Object> edge, Map<String, Object> card, Boolean grants) {
+        var known = profile(view, card);
+        // 研究场景的事实只补充明确声明的经营资格条件，不改变访问授权。
+        if (grants != null) known.put("grantsOperatingQualification", List.of(grants.toString()));
+        return applicability(reader.node(edge.get("conditions")), known);
     }
 
     private Map<String, List<String>> profile(View view, Map<String, Object> card) {

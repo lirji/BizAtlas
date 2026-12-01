@@ -967,6 +967,149 @@
         "rule.integration.app-transition.migration@1",
         "metric.integration.app-transition@1"
       ]
+    },
+    "module.commercialization.cpc": {
+      "depth": "D2",
+      "since": 54,
+      "anchors": [
+        "check.commercial.cpc-ops@1",
+        "scn.commercial.cpc-ops@1",
+        "fn.commercial.cpc-ops@1",
+        "rule.commercial.cpc-ops@1",
+        "case.commercial.cpc-ops.practice@1",
+        "ux.commercial.cpc-ops@1",
+        "flow.commercial.cpc-ops@1"
+      ]
+    },
+    "module.commercialization.cpm": {
+      "depth": "D2",
+      "since": 54,
+      "anchors": [
+        "check.commercial.cpm-ops@1",
+        "scn.commercial.cpm-ops@1",
+        "fn.commercial.cpm-ops@1",
+        "rule.commercial.cpm-ops@1",
+        "case.commercial.cpm-ops.practice@1",
+        "ux.commercial.cpm-ops@1",
+        "flow.commercial.cpm-ops@1"
+      ]
+    },
+    "module.commercialization.cpa": {
+      "depth": "D2",
+      "since": 54,
+      "anchors": [
+        "check.commercial.cpa-ops@1",
+        "scn.commercial.cpa-ops@1",
+        "fn.commercial.cpa-ops@1",
+        "rule.commercial.cpa-ops@1",
+        "case.commercial.cpa-ops.practice@1",
+        "ux.commercial.cpa-ops@1",
+        "flow.commercial.cpa-ops@1"
+      ]
+    },
+    "module.commercialization.lead": {
+      "depth": "D2",
+      "since": 54,
+      "anchors": [
+        "check.commercial.lead-ops@1",
+        "scn.commercial.lead-ops@1",
+        "fn.commercial.lead-ops@1",
+        "rule.commercial.lead-ops@1",
+        "case.commercial.lead-ops.practice@1",
+        "ux.commercial.lead-ops@1",
+        "flow.commercial.lead-ops@1"
+      ]
+    },
+    "module.commercialization.placement": {
+      "depth": "D2",
+      "since": 54,
+      "anchors": [
+        "check.commercial.placement-ops@1",
+        "scn.commercial.placement-ops@1",
+        "fn.commercial.placement-ops@1",
+        "rule.commercial.placement-ops@1",
+        "case.commercial.placement-ops.practice@1",
+        "ux.commercial.placement-ops@1",
+        "flow.commercial.placement-ops@1"
+      ]
+    },
+    "module.commercialization.offer": {
+      "depth": "D2",
+      "since": 54,
+      "anchors": [
+        "check.commercial.offer-ops@1",
+        "scn.commercial.offer-ops@1",
+        "fn.commercial.offer-ops@1",
+        "rule.commercial.offer-ops@1",
+        "case.commercial.offer-ops.practice@1",
+        "ux.commercial.offer-ops@1",
+        "flow.commercial.offer-ops@1"
+      ]
+    },
+    "module.commercialization.cps": {
+      "depth": "D2",
+      "since": 54,
+      "anchors": [
+        "check.commercial.cps-ops@1",
+        "scn.commercial.cps-ops@1",
+        "fn.commercial.cps-ops@1",
+        "rule.commercial.cps-ops@1",
+        "case.commercial.cps-ops.practice@1",
+        "ux.commercial.cps-ops@1",
+        "flow.commercial.cps-ops@1"
+      ]
+    },
+    "module.commercialization.revenue": {
+      "depth": "D2",
+      "since": 54,
+      "anchors": [
+        "check.commercial.revenue-ops@1",
+        "scn.commercial.revenue-ops@1",
+        "fn.commercial.revenue-ops@1",
+        "rule.commercial.revenue-ops@1",
+        "case.commercial.revenue-ops.practice@1",
+        "ux.commercial.revenue-ops@1",
+        "flow.commercial.revenue-ops@1"
+      ]
+    },
+    "module.open-platform.quota": {
+      "depth": "D2",
+      "since": 55,
+      "anchors": [
+        "check.open-platform.quota-operator-receipts@1",
+        "scn.open-platform.quota-operator-receipts@1",
+        "fn.open-platform.quota-operator-receipts@1",
+        "rule.open-platform.quota-operator-receipts@1",
+        "case.open-platform.quota-operator-receipts.practice@1",
+        "ux.open-platform.quota-operator-receipts@1",
+        "flow.open-platform.quota-operator-receipts@1"
+      ]
+    },
+    "module.open-platform.bulk": {
+      "depth": "D2",
+      "since": 55,
+      "anchors": [
+        "check.open-platform.bulk-operator-receipts@1",
+        "scn.open-platform.bulk-operator-receipts@1",
+        "fn.open-platform.bulk-operator-receipts@1",
+        "rule.open-platform.bulk-operator-receipts@1",
+        "case.open-platform.bulk-operator-receipts.practice@1",
+        "ux.open-platform.bulk-operator-receipts@1",
+        "flow.open-platform.bulk-operator-receipts@1"
+      ]
+    },
+    "module.b-end.dashboard": {
+      "depth": "D2",
+      "since": 55,
+      "anchors": [
+        "check.b-end.dashboard-operator-receipts@1",
+        "scn.b-end.dashboard-operator-receipts@1",
+        "fn.b-end.dashboard-operator-receipts@1",
+        "rule.b-end.dashboard-operator-receipts@1",
+        "case.b-end.dashboard-operator-receipts.practice@1",
+        "ux.b-end.dashboard-operator-receipts@1",
+        "flow.b-end.dashboard-operator-receipts@1"
+      ]
     }
   },
   "flows": {
@@ -2481,6 +2624,350 @@
           "from": "逐租户迁移",
           "to": "停用或恢复",
           "evidence": "shop-01 完成"
+        }
+      ]
+    },
+    "flow.shop.exit-open-orders@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "暂停新经营",
+          "lane": "店铺运营"
+        },
+        {
+          "label": "清存量义务",
+          "lane": "客服与订单"
+        },
+        {
+          "label": "确认退回",
+          "lane": "财务"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "暂停新经营",
+          "to": "清存量义务",
+          "evidence": "停止回执"
+        },
+        {
+          "from": "清存量义务",
+          "to": "确认退回",
+          "evidence": "结清清单"
+        }
+      ]
+    },
+    "flow.approval.withdrawal-and-correction@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "提交并转派",
+          "lane": "审批管理员"
+        },
+        {
+          "label": "撤回或决定",
+          "lane": "申请人与审批人"
+        },
+        {
+          "label": "执行或更正",
+          "lane": "ERP 负责人"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "提交并转派",
+          "to": "撤回或决定",
+          "evidence": "v2 和原决定记录"
+        },
+        {
+          "from": "撤回或决定",
+          "to": "执行或更正",
+          "evidence": "决定回执"
+        }
+      ]
+    },
+    "flow.commercial.cpc-ops@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "核原事件",
+          "lane": "计费值班"
+        },
+        {
+          "label": "复核后调账",
+          "lane": "财务"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "核原事件",
+          "to": "复核后调账",
+          "evidence": "C1 只一条"
+        }
+      ]
+    },
+    "flow.commercial.cpm-ops@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "停投回执",
+          "lane": "广告值班"
+        },
+        {
+          "label": "账务复算",
+          "lane": "财务"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "停投回执",
+          "to": "账务复算",
+          "evidence": "14:00 停投"
+        }
+      ]
+    },
+    "flow.commercial.cpa-ops@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "校验行动",
+          "lane": "线索与风控"
+        },
+        {
+          "label": "归因与复核",
+          "lane": "效果运营"
+        },
+        {
+          "label": "确认或冲减",
+          "lane": "财务"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "校验行动",
+          "to": "归因与复核",
+          "evidence": "一条有效行动"
+        },
+        {
+          "from": "归因与复核",
+          "to": "确认或冲减",
+          "evidence": "甲获归因"
+        }
+      ]
+    },
+    "flow.commercial.lead-ops@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "分配",
+          "lane": "线索运营"
+        },
+        {
+          "label": "跟进与回传",
+          "lane": "销售与效果运营"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "分配",
+          "to": "跟进与回传",
+          "evidence": "一次分配"
+        }
+      ]
+    },
+    "flow.commercial.placement-ops@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "预测",
+          "lane": "刊例运营"
+        },
+        {
+          "label": "预留",
+          "lane": "排期审批"
+        },
+        {
+          "label": "释放和开播",
+          "lane": "资源值班"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "预测",
+          "to": "预留",
+          "evidence": "100,000"
+        },
+        {
+          "from": "预留",
+          "to": "释放和开播",
+          "evidence": "A 60,000"
+        }
+      ]
+    },
+    "flow.commercial.offer-ops@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "定义价格",
+          "lane": "产品运营"
+        },
+        {
+          "label": "旧合同复核",
+          "lane": "订阅运营"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "定义价格",
+          "to": "旧合同复核",
+          "evidence": "新价 v2"
+        }
+      ]
+    },
+    "flow.commercial.cps-ops@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "核退款",
+          "lane": "推广运营"
+        },
+        {
+          "label": "审批复算",
+          "lane": "财务"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "核退款",
+          "to": "审批复算",
+          "evidence": "R7 待调整"
+        }
+      ]
+    },
+    "flow.commercial.revenue-ops@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "关联原单",
+          "lane": "经营分析"
+        },
+        {
+          "label": "确认及解释",
+          "lane": "会计"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "关联原单",
+          "to": "确认及解释",
+          "evidence": "R1 收入候选"
+        }
+      ]
+    },
+    "flow.open-platform.quota-operator-receipts@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "分类",
+          "lane": "支持值班"
+        },
+        {
+          "label": "受控恢复",
+          "lane": "应用负责人"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "分类",
+          "to": "受控恢复",
+          "evidence": "固定周期/速率/撤权"
+        }
+      ]
+    },
+    "flow.open-platform.bulk-operator-receipts@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "受理",
+          "lane": "生态开发者"
+        },
+        {
+          "label": "恢复",
+          "lane": "平台数据运营"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "受理",
+          "to": "恢复",
+          "evidence": "批次受理"
+        }
+      ]
+    },
+    "flow.b-end.dashboard-operator-receipts@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "定位指标",
+          "lane": "主管"
+        },
+        {
+          "label": "找原单",
+          "lane": "运营专员"
+        },
+        {
+          "label": "操作回执",
+          "lane": "运营主管"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "定位指标",
+          "to": "找原单",
+          "evidence": "有条件钻取入口"
+        },
+        {
+          "from": "找原单",
+          "to": "操作回执",
+          "evidence": "状态和处理人"
         }
       ]
     }

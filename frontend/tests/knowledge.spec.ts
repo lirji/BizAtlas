@@ -31,6 +31,64 @@ async function systemArea(page: Page, area: string, section?: string) {
   if (section) await page.getByRole("tab", { name: new RegExp("^" + section) }).click();
 }
 
+test("业务助手从自然问句找新人系统并保留精确引用", async ({ page }) => {
+  await authenticate(page, "/assistant");
+  await page.getByLabel("业务问题", { exact: true }).fill("我想做一个新人增长系统，需要哪些业务功能？");
+  await expect(page.getByLabel("业务关键词", { exact: true })).toHaveValue("");
+  await page.getByRole("button", { name: /检索业务知识|分析业务问题/ }).click();
+  await expect(page.getByRole("heading", { name: "知识检索结果" })).toBeVisible();
+  await expect(page.locator('a[href*="module=module.marketing.new-users&release="]').first()).toBeVisible();
+  await expect(page.locator('a[href*="module=module.marketing.invite&release="]').first()).toBeVisible();
+  await expect(page.locator('a[href*="/knowledge/"][href*="?release="]').first()).toBeVisible();
+});
+
+test("计费问句能打开各个计费系统入口", async ({ page }) => {
+  await authenticate(page, "/assistant");
+  await page.getByLabel("业务问题", { exact: true }).fill("广告按点击计费和千次展示计费，报出 CPA 很高到底哪个指标扣钱？");
+  await page.getByRole("button", { name: /检索业务知识|分析业务问题/ }).click();
+  await expect(page.getByRole("heading", { name: "匹配的系统与研究包" })).toBeVisible();
+  for (const method of ["cpc", "cpm", "cpa"]) {
+    await expect(page.locator('a[href*="module=module.commercialization.' + method + '&release="]')).toBeVisible();
+  }
+});
+
+test("店铺研究包对经营资格保留未知、适用及不适用", async ({ page }) => {
+  await authenticate(page, "/map/ecommerce?module=module.ecommerce.store&release=53");
+  await page.getByRole("button", { name: "导出系统知识包" }).click();
+  const dialog = page.getByRole("dialog");
+  const preview = dialog.getByRole("button", { name: "预览选集" });
+  await preview.click();
+  await expect(dialog.getByText("必要依赖的适用条件尚未确定。")).toBeVisible();
+  await dialog.getByRole("radio", { name: "仅核对资料" }).check();
+  await preview.click();
+  await expect(dialog.getByRole("heading", { name: "选集预览" })).toBeVisible();
+  await dialog.getByRole("radio", { name: "授予经营资格" }).check();
+  const qualified = page.waitForResponse((response) => response.url().includes("/system-pack") && response.ok());
+  await preview.click();
+  const pack = await (await qualified).json();
+  expect(pack.members).toEqual(expect.arrayContaining([expect.objectContaining({
+    includedAsDependency: true,
+    summary: expect.objectContaining({ ref: expect.objectContaining({ id: "cap.generic.audit", version: 2 }) }),
+  })]));
+});
+
+test("全站矩阵可核对每个适用空栏及空白原因", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await authenticate(page, "/workbench?release=55");
+  await page.getByRole("tab", { name: "模块完整性", exact: true }).click();
+  const matrix = page.getByRole("region", { name: "业务模块完整性矩阵" });
+  await expect(matrix).toContainText(/适用栏目为空的模块 \d+ 个/);
+  const select = matrix.getByRole("combobox", { name: "按适用空白栏目筛选" });
+  await select.click();
+  await select.fill("案例为空");
+  await select.press("Enter");
+  await expect(matrix.getByText("案例为空", { exact: true })).toBeVisible();
+  await matrix.getByLabel("查找模块").fill("module.discovery.query-intent");
+  await matrix.getByRole("button", { name: /^核对/ }).click();
+  await expect(matrix.locator("#module-completeness-detail")).toContainText("案例 · 必查栏目缺少可读引用");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});
+
 test("SaaS 混合计费按有效用量和席位实时复算", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await authenticate(page, "/knowledge/case.saas.hybrid-bill/1?release=38");

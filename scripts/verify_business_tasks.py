@@ -63,14 +63,15 @@ def evidence_excerpt(detail, terms):
 
 def run(release, config):
     @lru_cache(maxsize=None)
-    def pack(module):
+    def pack(module, grants):
         client = login(config)
         topic = module.split(".")[0]
         route = f"/maps/{topic}/system-pack?" + urlencode(
             dict(module=f"module.{module}", release=release, purpose="RESEARCH", workspace="reference"))
-        result = post(client, "/maps/{topic}/system-pack", route, {"format": "PREVIEW", "sections": SECTIONS})
+        scope = {} if grants is None else {"grantsOperatingQualification": grants}
+        result = post(client, "/maps/{topic}/system-pack", route, {"format": "PREVIEW", "sections": SECTIONS, **scope})
         if result["ready"]:
-            result = post(client, "/maps/{topic}/system-pack", route, {"format": "JSON", "sections": SECTIONS})
+            result = post(client, "/maps/{topic}/system-pack", route, {"format": "JSON", "sections": SECTIONS, **scope})
         else:
             # 依赖门禁阻止整包导出时仍可读取已授权单项，保留整包不能用的原因。
             if not result["members"]:
@@ -89,7 +90,9 @@ def run(release, config):
         number, title, brief, primary, neighbors, clauses = task
         client = login(config)
         names = [primary, *neighbors]
-        packs = [pack(name) for name in names]
+        # BA12 的原始需求明确写了获准营业，选集据此判定该场景的条件。
+        grants = True if release >= 53 and number == "BA12" else None
+        packs = [pack(name, grants) for name in names]
         members = {exact(item["summary"]["ref"]): item for research in packs for item in research["members"]}
         sections = {item["summary"]["type"] for item in members.values()}
         if any(research["menus"] for research in packs):
@@ -162,7 +165,11 @@ def inspect_mcp(release, config, receipts, out):
         if row["reading"]:
             stable, version = row["reading"].split("@")
             knowledge = enqueue("get_knowledge", {"card": stable, "version": int(version)})
-        probes.append((module, knowledge))
+        pack = None
+        if release >= 53 and row["id"] == "BA12":
+            pack = enqueue("export_knowledge_package", {"module": f"module.{primary}", "topic": primary.split(".")[0],
+                           "sections": list(SECTIONS), "preview": False, "grantsOperatingQualification": True})
+        probes.append((module, knowledge, pack))
     completed = subprocess.run([sys.executable, str(ROOT / "scripts/bizatlas_mcp.py")], check=True, timeout=200,
                                input="\n".join(map(json.dumps, requests)) + "\n", text=True, capture_output=True,
                                env={**os.environ, "BIZATLAS_MCP_ORIGIN": ORIGIN, "BIZATLAS_MCP_USERNAME": "owner",
@@ -176,7 +183,7 @@ def inspect_mcp(release, config, receipts, out):
             return {}
         return json.loads(response["content"][0]["text"])
 
-    for row, (module, knowledge) in zip(receipts, probes, strict=True):
+    for row, (module, knowledge, pack) in zip(receipts, probes, strict=True):
         system = payload(module)
         text = payload(knowledge)
         reference = (text.get("summary") or {}).get("ref")
@@ -184,6 +191,12 @@ def inspect_mcp(release, config, receipts, out):
             row["primary"] in json.dumps(system, ensure_ascii=False)
             and reference is not None and exact(reference) == row["reading"] and bool(text.get("sections"))
         )
+        if pack is not None:
+            export = payload(pack)
+            if "payload" in export:
+                export = export["payload"]
+            row["mcpConditionalPack"] = "cap.generic.audit" in json.dumps(export, ensure_ascii=False)
+            assert row["mcpConditionalPack"], row["id"]
 
 
 def main():

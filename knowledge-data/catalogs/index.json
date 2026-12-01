@@ -1,5 +1,5 @@
 {
-  "version": "seed-52",
+  "version": "seed-55",
   "classification": {
     "terminal": [
       "terminal.ops",
@@ -655,7 +655,16 @@
               "refs": [
                 "cap.shop.admission@2",
                 "fn.shop.batch-intake@1",
-                "scn.shop.bulk-admission@1"
+                "scn.shop.bulk-admission@1",
+                "scn.shop.exit-open-orders@1",
+                "fn.shop.exit-open-orders@1",
+                "rule.shop.exit-open-orders@1",
+                "case.shop.exit-open-orders.practice@1",
+                "ux.shop.exit-open-orders@1",
+                "flow.shop.exit-open-orders@1",
+                "check.shop.exit-open-orders@1",
+                "scn.shop.pause@1",
+                "ux.shop.review@2"
               ]
             },
             {
@@ -694,9 +703,16 @@
                 "ux.shop.home-editor@1",
                 "ux.shop.list@2",
                 "ux.shop.operations-detail@1",
-                "ux.shop.review@2"
+                "ux.shop.review@2",
+                "scn.shop.exit-open-orders@1",
+                "fn.shop.exit-open-orders@1",
+                "rule.shop.exit-open-orders@1",
+                "case.shop.exit-open-orders.practice@1",
+                "ux.shop.exit-open-orders@1",
+                "flow.shop.exit-open-orders@1",
+                "check.shop.exit-open-orders@1"
               ],
-              "definition": "管理店铺从入驻、运营到暂停和退出的经营边界，为平台和商家提供共同回查入口。",
+              "definition": "暂停新增经营后按存量订单、退款、担保赔付和保证金分别收尾。核对通知、原渠道、另行批准的划转与退出回执。",
               "objects": [
                 "主体：商家及授权经营人",
                 "店铺：经营点与渠道",
@@ -2021,7 +2037,9 @@
                 "model.growth.first-order-entry@1",
                 "flow.growth.first-order-entry@1",
                 "check.growth.first-order-entry@1",
-                "metric.growth.first-order-entry@1"
+                "metric.growth.first-order-entry@1",
+                "check.discovery.natural-business-questions@1",
+                "tech.discovery.authorized-module-retrieval@1"
               ],
               "definition": "以同店有效首单和券履约推动新客转化；顾客通过专区、商详或邀请入口拿到可用的同一权益。",
               "objects": [
@@ -4272,9 +4290,15 @@
                 "fn.approval.reconcile-application-route@1",
                 "rule.approval.version-and-owner@1",
                 "check.approval.concurrent-decision-and-overdue@1",
-                "ux.approval.routing-and-conflict-desk@1"
+                "ux.approval.routing-and-conflict-desk@1",
+                "scn.approval.withdrawal-and-correction@1",
+                "fn.approval.withdrawal-and-correction@1",
+                "rule.approval.withdrawal-and-correction@1",
+                "case.approval.withdrawal-and-correction.practice@1",
+                "flow.approval.withdrawal-and-correction@1",
+                "check.approval.withdrawal-and-correction@1"
               ],
-              "definition": "通用审批协同，覆盖提交、再次确认、转派、超期、并发和撤回。业务权威状态由批准后的领域执行回执维护。",
+              "definition": "转派、申请人撤回、审批决定、下游执行及业务更正按各自版本和原单处理。",
               "objects": [
                 "审批实例",
                 "版本与表单快照",
@@ -4338,7 +4362,14 @@
               "title": "列表管理",
               "domain": "domain.admin",
               "refs": [
-                "ux.generic.list@2"
+                "ux.generic.list@2",
+                "cap.backoffice.dashboard@1",
+                "scn.b-end.dashboard-operator-receipts@1",
+                "fn.b-end.dashboard-operator-receipts@1",
+                "rule.b-end.dashboard-operator-receipts@1",
+                "case.b-end.dashboard-operator-receipts.practice@1",
+                "flow.b-end.dashboard-operator-receipts@1",
+                "check.b-end.dashboard-operator-receipts@1"
               ]
             },
             {
@@ -4346,7 +4377,14 @@
               "title": "表单管理",
               "domain": "domain.admin",
               "refs": [
-                "ux.generic.form@1"
+                "ux.generic.form@1",
+                "cap.admin.import-preflight@1",
+                "scn.open-platform.bulk-operator-receipts@1",
+                "fn.open-platform.bulk-operator-receipts@1",
+                "rule.open-platform.bulk-operator-receipts@1",
+                "case.open-platform.bulk-operator-receipts.practice@1",
+                "flow.open-platform.bulk-operator-receipts@1",
+                "check.open-platform.bulk-operator-receipts@1"
               ]
             },
             {
@@ -4354,7 +4392,14 @@
               "title": "详情页面",
               "domain": "domain.admin",
               "refs": [
-                "ux.generic.detail@1"
+                "ux.generic.detail@1",
+                "cap.backoffice.dashboard@1",
+                "scn.b-end.dashboard-operator-receipts@1",
+                "fn.b-end.dashboard-operator-receipts@1",
+                "rule.b-end.dashboard-operator-receipts@1",
+                "case.b-end.dashboard-operator-receipts.practice@1",
+                "flow.b-end.dashboard-operator-receipts@1",
+                "check.b-end.dashboard-operator-receipts@1"
               ]
             },
             {
@@ -4605,9 +4650,19 @@
               "title": "数据看板",
               "domain": "domain.analytics",
               "refs": [
-                "cap.backoffice.dashboard@1"
+                "cap.backoffice.dashboard@1",
+                "ux.generic.list@2",
+                "ux.generic.form@1",
+                "ux.generic.detail@1",
+                "scn.b-end.dashboard-operator-receipts@1",
+                "fn.b-end.dashboard-operator-receipts@1",
+                "rule.b-end.dashboard-operator-receipts@1",
+                "case.b-end.dashboard-operator-receipts.practice@1",
+                "ux.b-end.dashboard-operator-receipts@1",
+                "flow.b-end.dashboard-operator-receipts@1",
+                "check.b-end.dashboard-operator-receipts@1"
               ],
-              "definition": "按指标定义、时间窗和授权范围统一展示异常与明细入口。",
+              "definition": "指标异常从看板钻取到岗位原单，核对原单、版本、权威回执及失败恢复。",
               "objects": [
                 "主管发现指标变化需要查对应明细"
               ],
@@ -6042,9 +6097,15 @@
                 "rule.account.verified-recovery.conditions@1",
                 "fn.account.merge-conflict.operate@1",
                 "cap.account.merge-conflict@1",
-                "rule.account.merge-conflict.conditions@1"
+                "rule.account.merge-conflict.conditions@1",
+                "ux.consumer.profile-service.overview@1",
+                "scn.account.resend-and-order-resume@1",
+                "fn.account.resend-and-order-resume@1",
+                "rule.account.resend-and-order-resume@1",
+                "case.account.resend-and-order-resume.practice@1",
+                "check.account.resend-and-order-resume@1"
               ],
-              "definition": "支持公域自助注册、已注册用户登录与企业邀请或SSO。验证进入会话，风险、恢复和账户关联各有独立结果。",
+              "definition": "从短信挑战重复提交和会话撤销恢复到原单。认证挑战、当前会话、原订单归属和受控返回目标分别查回执。",
               "objects": [
                 "账号",
                 "用户标识",
@@ -6531,17 +6592,21 @@
               "children": [
                 {
                   "level": "L2",
-                  "title": "售卖规格",
-                  "status": "PLANNED",
+                  "title": "商业产品售卖规格",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-537b6ea044fa"
+                  "key": "planned-537b6ea044fa",
+                  "definition": "按服务、价格和权利范围发布有效售卖版本。",
+                  "ref": "cap.commercial.offer-version@1"
                 },
                 {
                   "level": "L2",
-                  "title": "资格约束",
-                  "status": "PLANNED",
+                  "title": "商业产品资格约束",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-960900b61b29"
+                  "key": "planned-960900b61b29",
+                  "definition": "售卖时检查账户类型、渠道、现有合同与适用时段。",
+                  "ref": "cap.commercial.sale-eligibility@1"
                 },
                 {
                   "level": "L2",
@@ -6604,10 +6669,12 @@
                   "children": [
                     {
                       "level": "L3",
-                      "title": "差错账单复核",
-                      "status": "PLANNED",
+                      "title": "差错账单独立复核",
+                      "status": "CANDIDATE",
                       "children": [],
-                      "key": "planned-275ff5e542a0"
+                      "key": "planned-275ff5e542a0",
+                      "definition": "复核计量、原行和更正授权并记录对账单。",
+                      "ref": "cap.commercial.adjustment-review@1"
                     }
                   ],
                   "key": "planned-457f059d5e46",
@@ -6625,10 +6692,12 @@
                 },
                 {
                   "level": "L2",
-                  "title": "分账",
-                  "status": "PLANNED",
+                  "title": "结算分账复核",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-75e4992e5259"
+                  "key": "planned-75e4992e5259",
+                  "definition": "逐分佣或服务费用核对合同口径、原订单和出款回执。",
+                  "ref": "cap.commercial.split-receipt@1"
                 },
                 {
                   "level": "L2",
@@ -6745,15 +6814,17 @@
           "groups": [
             {
               "level": "L1",
-              "title": "收入分析",
-              "status": "PLANNED",
+              "title": "经营收入分析",
+              "status": "CANDIDATE",
               "children": [
                 {
                   "level": "L2",
-                  "title": "期间收入",
-                  "status": "PLANNED",
+                  "title": "期间收入确认准备",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-3104d8d5876e"
+                  "key": "planned-3104d8d5876e",
+                  "definition": "按服务时间和下游账务意见执行期间分析。",
+                  "ref": "cap.commercial.revenue-period@1"
                 },
                 {
                   "level": "L2",
@@ -6764,13 +6835,17 @@
                 },
                 {
                   "level": "L2",
-                  "title": "成本口径和异常归因",
-                  "status": "PLANNED",
+                  "title": "成本偏差与归因",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-756fd41b12ff"
+                  "key": "planned-756fd41b12ff",
+                  "definition": "用费用原行、规则和业务对象追差。",
+                  "ref": "cap.commercial.cost-delta-evidence@1"
                 }
               ],
-              "key": "planned-be49f0213f8a"
+              "key": "planned-be49f0213f8a",
+              "definition": "按主体、合同、服务期间和成本归属解释经营收入。",
+              "ref": "cap.commercial.revenue-reconciliation@1"
             },
             {
               "key": "node.cap.commercialization.revenue",
@@ -6828,9 +6903,16 @@
                 "scn.completeness.commission-reconciliation@1",
                 "ux.completeness.commission-reconciliation.workspace@1",
                 "rule.completeness.commission-reconciliation.control@1",
-                "check.completeness.commission-reconciliation.acceptance@1"
+                "check.completeness.commission-reconciliation.acceptance@1",
+                "scn.commercial.cps-ops@1",
+                "fn.commercial.cps-ops@1",
+                "rule.commercial.cps-ops@1",
+                "case.commercial.cps-ops.practice@1",
+                "ux.commercial.cps-ops@1",
+                "flow.commercial.cps-ops@1",
+                "check.commercial.cps-ops@1"
               ],
-              "definition": "从订单和归因证据确定有效佣金基数，支持挂起、确认和冲减。",
+              "definition": "CPS 售后冲减与分佣结算，核对原单、版本、权威回执及失败恢复。",
               "objects": [
                 "卖方与推广方按有效成交结算佣金"
               ],
@@ -6850,9 +6932,18 @@
               "title": "CPA 按行动计费",
               "domain": "domain.billing",
               "refs": [
-                "cap.commercialization.cpa@1"
+                "cap.commercialization.cpa@1",
+                "metric.ads.attributed-conversion@1",
+                "flow.commercial.billing-settlement@1",
+                "scn.commercial.cpa-ops@1",
+                "fn.commercial.cpa-ops@1",
+                "rule.commercial.cpa-ops@1",
+                "case.commercial.cpa-ops.practice@1",
+                "ux.commercial.cpa-ops@1",
+                "flow.commercial.cpa-ops@1",
+                "check.commercial.cpa-ops@1"
               ],
-              "definition": "核对动作定义、归因窗、唯一性与审核结论，形成收费依据。",
+              "definition": "CPA 有效行动与归因冲突，核对原单、版本、权威回执及失败恢复。",
               "objects": [
                 "合作方收到注册",
                 "有效线索或激活事件"
@@ -6873,9 +6964,18 @@
               "title": "CPC 按点击计费",
               "domain": "domain.billing",
               "refs": [
-                "cap.commercialization.cpc@1"
+                "cap.commercialization.cpc@1",
+                "flow.commercial.billing-settlement@1",
+                "fn.commercial.approve-credit-adjustment@1",
+                "scn.commercial.cpc-ops@1",
+                "fn.commercial.cpc-ops@1",
+                "rule.commercial.cpc-ops@1",
+                "case.commercial.cpc-ops.practice@1",
+                "ux.commercial.cpc-ops@1",
+                "flow.commercial.cpc-ops@1",
+                "check.commercial.cpc-ops@1"
               ],
-              "definition": "按业务事件审查有效点击、重复和无效范围，并保留费用依据。",
+              "definition": "CPC 重复点击与关账申诉，核对原单、版本、权威回执及失败恢复。",
               "objects": [
                 "广告被受众点击并送达合约有效的落地页"
               ],
@@ -6895,9 +6995,17 @@
               "title": "CPM 按千次展示计费",
               "domain": "domain.billing",
               "refs": [
-                "cap.commercialization.cpm@1"
+                "cap.commercialization.cpm@1",
+                "flow.commercial.billing-settlement@1",
+                "scn.commercial.cpm-ops@1",
+                "fn.commercial.cpm-ops@1",
+                "rule.commercial.cpm-ops@1",
+                "case.commercial.cpm-ops.practice@1",
+                "ux.commercial.cpm-ops@1",
+                "flow.commercial.cpm-ops@1",
+                "check.commercial.cpm-ops@1"
               ],
-              "definition": "按校验后曝光及费率汇总费用，保留可见和去重口径。",
+              "definition": "CPM 曝光回执及额度停止，核对原单、版本、权威回执及失败恢复。",
               "objects": [
                 "广告在收费版位累计符合约定的曝光"
               ],
@@ -6916,9 +7024,19 @@
               "title": "销售线索",
               "domain": "domain.sales",
               "refs": [
-                "cap.commercialization.lead@1"
+                "cap.commercialization.lead@1",
+                "ux.crm.lead-desk@1",
+                "flow.crm.inquiry-to-deal@1",
+                "check.crm.lead-handoff-once@1",
+                "scn.commercial.lead-ops@1",
+                "fn.commercial.lead-ops@1",
+                "rule.commercial.lead-ops@1",
+                "case.commercial.lead-ops.practice@1",
+                "ux.commercial.lead-ops@1",
+                "flow.commercial.lead-ops@1",
+                "check.commercial.lead-ops@1"
               ],
-              "definition": "让线索来源、重复、所有人和跟进时限可核对。",
+              "definition": "线索分配、去重与营销回传，核对原单、版本、权威回执及失败恢复。",
               "objects": [
                 "渠道收集有明确联系方式许可的商业兴趣"
               ],
@@ -6937,7 +7055,16 @@
               "title": "商机转化",
               "domain": "domain.sales",
               "refs": [
-                "cap.commercialization.opportunity@1"
+                "cap.commercialization.opportunity@1",
+                "scn.commercial.lead-ops@1",
+                "fn.commercial.lead-ops@1",
+                "rule.commercial.lead-ops@1",
+                "case.commercial.lead-ops.practice@1",
+                "ux.commercial.lead-ops@1",
+                "flow.commercial.lead-ops@1",
+                "check.commercial.lead-ops@1",
+                "ux.crm.lead-desk@1",
+                "flow.crm.inquiry-to-deal@1"
               ],
               "definition": "记录商机责任、方案、报价、输赢及交接到订单的依据。",
               "objects": [
@@ -6959,9 +7086,17 @@
               "title": "商业化资源位",
               "domain": "domain.ads",
               "refs": [
-                "cap.commercialization.placement@1"
+                "cap.commercialization.placement@1",
+                "flow.ads.two-region-delivery@1",
+                "scn.commercial.placement-ops@1",
+                "fn.commercial.placement-ops@1",
+                "rule.commercial.placement-ops@1",
+                "case.commercial.placement-ops.practice@1",
+                "ux.commercial.placement-ops@1",
+                "flow.commercial.placement-ops@1",
+                "check.commercial.placement-ops@1"
               ],
-              "definition": "登记版位合同、占用、排期和交付时段，允许冲突处理。",
+              "definition": "广告资源位预测、预留与释放，核对原单、版本、权威回执及失败恢复。",
               "objects": [
                 "销售确认可出售的广告位",
                 "专题位或流量权益"
@@ -6994,7 +7129,16 @@
                 "fn.saas.plan-entitlements.operate@1",
                 "rule.saas.plan-entitlements.conditions@1",
                 "cap.saas.renewal-product-policy@1",
-                "scn.saas.renewal-product-policy@1"
+                "scn.saas.renewal-product-policy@1",
+                "scn.commercial.offer-ops@1",
+                "fn.commercial.offer-ops@1",
+                "rule.commercial.offer-ops@1",
+                "case.commercial.offer-ops.practice@1",
+                "ux.commercial.offer-ops@1",
+                "flow.commercial.offer-ops@1",
+                "check.commercial.offer-ops@1",
+                "cap.commercial.offer-version@1",
+                "cap.commercial.sale-eligibility@1"
               ],
               "definition": "定义明确的可售服务、交付对象、计量及权限条件。",
               "objects": [
@@ -7018,9 +7162,18 @@
               "title": "套餐管理",
               "domain": "domain.billing",
               "refs": [
-                "cap.commercialization.offer@1"
+                "cap.commercialization.offer@1",
+                "scn.saas.plan-entitlements@1",
+                "cap.saas.commercial-product@1",
+                "scn.commercial.offer-ops@1",
+                "fn.commercial.offer-ops@1",
+                "rule.commercial.offer-ops@1",
+                "case.commercial.offer-ops.practice@1",
+                "ux.commercial.offer-ops@1",
+                "flow.commercial.offer-ops@1",
+                "check.commercial.offer-ops@1"
               ],
-              "definition": "管理套餐组合、定价版本和迁移前后权益差异。",
+              "definition": "套餐价格换版、资格与历史续费，核对原单、版本、权威回执及失败恢复。",
               "objects": [
                 "客户想切换订阅套餐或增加额度"
               ],
@@ -7047,7 +7200,11 @@
                 "cap.saas.subscription-change@1",
                 "scn.saas.subscription-change@1",
                 "fn.saas.subscription-change.operate@1",
-                "rule.saas.subscription-change.conditions@1"
+                "rule.saas.subscription-change.conditions@1",
+                "case.commercial.offer-ops.practice@1",
+                "flow.commercial.offer-ops@1",
+                "case.commercial.revenue-ops.practice@1",
+                "flow.commercial.revenue-ops@1"
               ],
               "definition": "普通企业试用、付费开通、变更、续费、暂停和取消，精确区分订阅、账单和服务权益回执。",
               "gaps": [
@@ -7071,7 +7228,14 @@
                 "flow.completeness.commission-reconciliation.handoff@1",
                 "metric.completeness.commission-reconciliation.measure@1",
                 "check.completeness.commission-reconciliation.acceptance@1",
-                "case.completeness.commission-reconciliation.comparison@1"
+                "case.completeness.commission-reconciliation.comparison@1",
+                "scn.commercial.cps-ops@1",
+                "fn.commercial.cps-ops@1",
+                "rule.commercial.cps-ops@1",
+                "case.commercial.cps-ops.practice@1",
+                "ux.commercial.cps-ops@1",
+                "flow.commercial.cps-ops@1",
+                "check.commercial.cps-ops@1"
               ],
               "definition": "按合同版本和原订单行对预计、确认、已支付和待收回佣金逐笔对账。本例为境内同币种、比例佣金和实付净基数候选设计。",
               "objects": [
@@ -7116,7 +7280,13 @@
                 "case.saas.hybrid-bill@1",
                 "ux.ads.invoice-reconciliation.adjust@1",
                 "model.ads.invoice-reconciliation@1",
-                "check.ads.invoice-reconciliation@1"
+                "check.ads.invoice-reconciliation@1",
+                "case.commercial.cpc-ops.practice@1",
+                "ux.commercial.cpc-ops@1",
+                "case.commercial.cpm-ops.practice@1",
+                "ux.commercial.cpm-ops@1",
+                "case.commercial.cpa-ops.practice@1",
+                "ux.commercial.cpa-ops@1"
               ],
               "definition": "普通人民币订阅产品的周期、席位、调用计费；按有效账期、合格用量和价格版本核对出账及退款。",
               "objects": [
@@ -7147,7 +7317,24 @@
                 "flow.commercial.billing-settlement@1",
                 "scn.completeness.commission-reconciliation@1",
                 "ux.completeness.commission-reconciliation.workspace@1",
-                "rule.completeness.commission-reconciliation.control@1"
+                "rule.completeness.commission-reconciliation.control@1",
+                "scn.commercial.cps-ops@1",
+                "fn.commercial.cps-ops@1",
+                "rule.commercial.cps-ops@1",
+                "case.commercial.cps-ops.practice@1",
+                "ux.commercial.cps-ops@1",
+                "flow.commercial.cps-ops@1",
+                "check.commercial.cps-ops@1",
+                "scn.commercial.revenue-ops@1",
+                "fn.commercial.revenue-ops@1",
+                "rule.commercial.revenue-ops@1",
+                "case.commercial.revenue-ops.practice@1",
+                "ux.commercial.revenue-ops@1",
+                "flow.commercial.revenue-ops@1",
+                "check.commercial.revenue-ops@1",
+                "cap.commercialization.metering@1",
+                "cap.commercial.adjustment-review@1",
+                "cap.commercial.split-receipt@1"
               ]
             },
             {
@@ -7155,9 +7342,21 @@
               "title": "收入分析",
               "domain": "domain.analytics",
               "refs": [
-                "cap.commercialization.revenue@1"
+                "cap.commercialization.revenue@1",
+                "flow.commercial.billing-settlement@1",
+                "model.commercial.usage-settlement@1",
+                "scn.commercial.revenue-ops@1",
+                "fn.commercial.revenue-ops@1",
+                "rule.commercial.revenue-ops@1",
+                "case.commercial.revenue-ops.practice@1",
+                "ux.commercial.revenue-ops@1",
+                "flow.commercial.revenue-ops@1",
+                "check.commercial.revenue-ops@1",
+                "cap.commercial.revenue-reconciliation@1",
+                "cap.commercial.revenue-period@1",
+                "cap.commercial.cost-delta-evidence@1"
               ],
-              "definition": "提供可回到原计费与调整的收入分析，分开观察应收、实收、佣金和退款。",
+              "definition": "收款、期间收入与成本偏差，核对原单、版本、权威回执及失败恢复。",
               "objects": [
                 "经营团队希望按产品",
                 "渠道和周期解释收入波动"
@@ -7265,13 +7464,6 @@
                 },
                 {
                   "level": "L2",
-                  "title": "配额",
-                  "status": "PLANNED",
-                  "children": [],
-                  "key": "planned-e284fc927a94"
-                },
-                {
-                  "level": "L2",
                   "title": "版本提醒",
                   "status": "PLANNED",
                   "children": [],
@@ -7349,7 +7541,17 @@
               "level": "L1",
               "status": "CANDIDATE",
               "ref": "cap.integration.quota@1",
-              "children": []
+              "children": [
+                {
+                  "level": "L2",
+                  "title": "应用配额与恢复回执",
+                  "status": "CANDIDATE",
+                  "children": [],
+                  "key": "planned-e284fc927a94",
+                  "definition": "按应用、授权范围、资源计量和恢复机制管理开放额度。",
+                  "ref": "cap.integration.scope-quota@1"
+                }
+              ]
             },
             {
               "key": "node.cap.integration.bulk",
@@ -7724,9 +7926,19 @@
               "title": "接口限流",
               "domain": "domain.integration",
               "refs": [
-                "cap.integration.quota@1"
+                "cap.integration.quota@1",
+                "check.integration.install-revocation@1",
+                "ux.integration.event-log@1",
+                "scn.open-platform.quota-operator-receipts@1",
+                "fn.open-platform.quota-operator-receipts@1",
+                "rule.open-platform.quota-operator-receipts@1",
+                "case.open-platform.quota-operator-receipts.practice@1",
+                "ux.open-platform.quota-operator-receipts@1",
+                "flow.open-platform.quota-operator-receipts@1",
+                "check.open-platform.quota-operator-receipts@1",
+                "cap.integration.scope-quota@1"
               ],
-              "definition": "发布限流范围与恢复视窗，引导调用方等待、合并或排队。",
+              "definition": "应用配额不足后的分级排队与复核，核对原单、版本、权威回执及失败恢复。",
               "objects": [
                 "应用或商家出现突发用量与密集重试"
               ],
@@ -7746,7 +7958,14 @@
               "domain": "domain.integration",
               "refs": [
                 "cap.integration.delivery@1",
-                "fn.integration.reconcile-event@1"
+                "fn.integration.reconcile-event@1",
+                "scn.integration.revoked-replay@1",
+                "fn.integration.revoked-replay@1",
+                "rule.integration.revoked-replay@1",
+                "case.integration.revoked-replay.practice@1",
+                "check.integration.revoked-replay@1",
+                "flow.integration.partner-journey@1",
+                "ux.integration.event-log@1"
               ]
             },
             {
@@ -7760,10 +7979,15 @@
                 "ux.integration.event-log@1",
                 "check.integration.webhook-replay@1",
                 "flow.integration.partner-journey@1",
-                "access.integration.installation-boundaries@1"
+                "access.integration.installation-boundaries@1",
+                "scn.integration.revoked-replay@1",
+                "fn.integration.revoked-replay@1",
+                "rule.integration.revoked-replay@1",
+                "case.integration.revoked-replay.practice@1",
+                "check.integration.revoked-replay@1"
               ],
               "researchPack": "pkg.module.partner-integration@2",
-              "definition": "将获准业务变化通知合作方，帮助运营分别核对通知送达与业务状态。",
+              "definition": "用同一事件、事件版本、安装授权和目的地确定能否继续交付。订阅配置、每次投递和业务处理结果分别回查。",
               "objects": [
                 "订阅与接收方",
                 "业务事件",
@@ -7787,9 +8011,19 @@
               "title": "批量接入",
               "domain": "domain.integration",
               "refs": [
-                "cap.integration.bulk@1"
+                "cap.integration.bulk@1",
+                "scn.admin.import-recovery-revision@1",
+                "ux.admin.import-recovery-desk@1",
+                "flow.operation.exchange.lifecycle@1",
+                "scn.open-platform.bulk-operator-receipts@1",
+                "fn.open-platform.bulk-operator-receipts@1",
+                "rule.open-platform.bulk-operator-receipts@1",
+                "case.open-platform.bulk-operator-receipts.practice@1",
+                "ux.open-platform.bulk-operator-receipts@1",
+                "flow.open-platform.bulk-operator-receipts@1",
+                "check.open-platform.bulk-operator-receipts@1"
               ],
-              "definition": "接收批次、提供逐条回执并允许仅重试未完成项目。",
+              "definition": "开放平台批处理的逐行核对与续办，核对原单、版本、权威回执及失败恢复。",
               "objects": [
                 "合作方提交大量订单或商品同步请求"
               ],
@@ -7848,7 +8082,17 @@
               "title": "调用日志与监控",
               "domain": "domain.integration",
               "refs": [
-                "ux.integration.event-log@1"
+                "ux.integration.event-log@1",
+                "scn.open-platform.quota-operator-receipts@1",
+                "fn.open-platform.quota-operator-receipts@1",
+                "rule.open-platform.quota-operator-receipts@1",
+                "case.open-platform.quota-operator-receipts.practice@1",
+                "ux.open-platform.quota-operator-receipts@1",
+                "flow.open-platform.quota-operator-receipts@1",
+                "check.open-platform.quota-operator-receipts@1",
+                "cap.integration.delivery@1",
+                "scn.integration.duplicate-delivery@1",
+                "fn.integration.reconcile-event@1"
               ]
             },
             {
@@ -8307,7 +8551,7 @@
               "key": "module.community.moderation",
               "title": "社区内容审核与复核",
               "domain": "domain.community",
-              "definition": "从成员举报、审核分流到可见性回执与申诉，分别运营积压、判定和处置结果。",
+              "definition": "内容举报、分派、审核和申诉恢复时逐次检查证据权限。被举报人、举报人、公众及独立复核人的可见字段有明确边界。",
               "refs": [
                 "cap.community.moderation@1",
                 "cap.community.appeal@1",
@@ -8320,7 +8564,12 @@
                 "ux.community.review-queue@1",
                 "metric.community.moderation-arrivals@1",
                 "case.community.discourse-review@1",
-                "check.community.flag-appeal@1"
+                "check.community.flag-appeal@1",
+                "scn.community.evidence-visibility@1",
+                "fn.community.evidence-visibility@1",
+                "rule.community.evidence-visibility@1",
+                "access.community.evidence-visibility@1",
+                "check.community.evidence-visibility@1"
               ],
               "objects": [
                 "内容版本",
@@ -8948,9 +9197,16 @@
                 "flow.completeness.erp-inventory-ledger.handoff@1",
                 "metric.completeness.erp-inventory-ledger.measure@1",
                 "check.completeness.erp-inventory-ledger.acceptance@1",
-                "case.completeness.erp-inventory-ledger.comparison@1"
+                "case.completeness.erp-inventory-ledger.comparison@1",
+                "check.scm.partial-receipt-race@1",
+                "scn.erp.count-movement-source@1",
+                "fn.erp.count-movement-source@1",
+                "rule.erp.count-movement-source@1",
+                "case.erp.count-movement-source.practice@1",
+                "ux.erp.count-movement-source@1",
+                "check.erp.count-movement-source@1"
               ],
-              "definition": "ERP 按法人、仓库、物料、单位和过账时间汇总库存量值，连接采购入库、生产领料、销售出库及盘点，仓内执行由 WMS 留痕。",
+              "definition": "在盘点冻结时点对齐 WMS 批次、在途调拨、库存总账及原业务单，审批数量修正与账务调整。",
               "objects": [
                 "法人、仓库及物料",
                 "事务来源及关账",

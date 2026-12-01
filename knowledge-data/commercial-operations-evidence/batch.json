@@ -1,0 +1,2831 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-54",
+  "batchId": "batch.commercial-operations-evidence",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "scn.commercial.cpc-ops",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "CPC 重复点击与关账申诉",
+      "summary": "构拟：单个有效点击 C1 为 2 元，C2 的 −2 元为独立调整。查得到原事件、原账摘要、审核与抵扣凭证。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "CPC 重复点击与关账申诉，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "广告主对 CPC 活动日账提出异议。三条事件中 C1 被重发，C2 经审核确认无效。单价 2 元，原账已锁。",
+        "path": "优化师出示有效点击和活动计量版本。计费先按原事件键排重，再由风控标记 C2。财务按次日贷项回链原账。",
+        "outcome": "构拟：单个有效点击 C1 为 2 元，C2 的 −2 元为独立调整。查得到原事件、原账摘要、审核与抵扣凭证。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "构拟：单个有效点击 C1 为 2 元，C2 的 −2 元为独立调整。查得到原事件、原账摘要、审核与抵扣凭证。"
+        }
+      ]
+    },
+    {
+      "id": "fn.commercial.cpc-ops",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "办理CPC 重复点击与关账申诉",
+      "summary": "构拟：单个有效点击 C1 为 2 元，C2 的 −2 元为独立调整。查得到原事件、原账摘要、审核与抵扣凭证。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "CPC 重复点击与关账申诉，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "点击与去重键、计费版与单价、原账及调整",
+        "behavior": "优化师出示有效点击和活动计量版本。计费先按原事件键排重，再由风控标记 C2。财务按次日贷项回链原账。",
+        "outcome": "构拟：单个有效点击 C1 为 2 元，C2 的 −2 元为独立调整。查得到原事件、原账摘要、审核与抵扣凭证。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "构拟：单个有效点击 C1 为 2 元，C2 的 −2 元为独立调整。查得到原事件、原账摘要、审核与抵扣凭证。"
+        }
+      ]
+    },
+    {
+      "id": "rule.commercial.cpc-ops",
+      "version": 1,
+      "type": "RULE",
+      "title": "CPC 重复点击与关账申诉判断条件",
+      "summary": "活动付款事件为有效点击。重复收到同一点击只重放回执；关账后只准追加有权调整，保留发生时间与调整期间。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "CPC 重复点击与关账申诉，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "广告主对 CPC 活动日账提出异议。三条事件中 C1 被重发，C2 经审核确认无效。单价 2 元，原账已锁。",
+        "decision": "活动付款事件为有效点击。重复收到同一点击只重放回执；关账后只准追加有权调整，保留发生时间与调整期间。",
+        "counterexample": "不能由页面浏览、转换数或点击日志接收次数直接扣款。报表与账单不同步时查账务权威，不重新计费。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "活动付款事件为有效点击。重复收到同一点击只重放回执；关账后只准追加有权调整，保留发生时间与调整期间。"
+        }
+      ]
+    },
+    {
+      "id": "case.commercial.cpc-ops.practice",
+      "version": 1,
+      "type": "CASE",
+      "title": "点击计费事件及投放资产对照",
+      "summary": "TikTok CPC 以点击计费。有赞公开账项列出广告投放金余额及账单入口。投放事件和商家余额分别查证，原账调整由渠道对账流程决定。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "CPC 重复点击与关账申诉，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "核对广告渠道选定的计费事件与商家账单。",
+        "observation": "TikTok CPC 以点击计费。有赞公开账项列出广告投放金余额及账单入口。投放事件和商家余额分别查证，原账调整由渠道对账流程决定。",
+        "limits": "点击有效性、申诉周期和本例单价以实际合同为准。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "TikTok CPC 以点击计费。有赞公开账项列出广告投放金余额及账单入口。投放事件和商家余额分别查证，原账调整由渠道对账流程决定。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "TikTok CPC 按点击出价和计费。",
+          "evidence": [
+            {
+              "source": "src.tiktok.bidding-meter",
+              "locator": "Cost per Click (CPC)",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "有赞提供投放相关资金或账单分类。",
+          "evidence": [
+            {
+              "source": "src.youzan.ad-balance-statement",
+              "locator": "店铺资产 / 投放相关资金",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ux.commercial.cpc-ops",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "CPC 重复点击与关账申诉工作台",
+      "summary": "构拟：单个有效点击 C1 为 2 元，C2 的 −2 元为独立调整。查得到原事件、原账摘要、审核与抵扣凭证。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "CPC 重复点击与关账申诉，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "构拟：单个有效点击 C1 为 2 元，C2 的 −2 元为独立调整。查得到原事件、原账摘要、审核与抵扣凭证。",
+        "navigation": "商业化 / 计费核对 / CPC 事件与申诉",
+        "layout": "左侧按交易键定位原记录，右侧逐个核对业务输入、处置依据和下游回执。",
+        "elements": "点击与去重键用于每次可计事件唯一身份。计费版与单价用于按发生时版本追溯。原账及调整用于检查当期或隔期调整归属。",
+        "actions": "核对并发起复核。构拟：单个有效点击 C1 为 2 元，C2 的 −2 元为独立调整。查得到原事件、原账摘要、审核与抵扣凭证。。",
+        "states": "待核。原凭证、适用版本或有权回执不足。不能由页面浏览、转换数或点击日志接收次数直接扣款。报表与账单不同步时查账务权威，不重新计费。。",
+        "permissions": "投放值班与对账员可读取被授权的主体及出单范围。会产生账变或投放承诺的动作需要经有权岗位批准。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "构拟：单个有效点击 C1 为 2 元，C2 的 −2 元为独立调整。查得到原事件、原账摘要、审核与抵扣凭证。"
+        }
+      ]
+    },
+    {
+      "id": "flow.commercial.cpc-ops",
+      "version": 1,
+      "type": "FLOW",
+      "title": "CPC 重复点击与关账申诉协作流程",
+      "summary": "构拟：单个有效点击 C1 为 2 元，C2 的 −2 元为独立调整。查得到原事件、原账摘要、审核与抵扣凭证。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "CPC 重复点击与关账申诉，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "广告主对 CPC 活动日账提出异议。三条事件中 C1 被重发，C2 经审核确认无效。单价 2 元，原账已锁。",
+        "steps": "核原事件；复核后调账",
+        "branches": "未核继续调查；金额不一致待核；C1 只一条"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "构拟：单个有效点击 C1 为 2 元，C2 的 −2 元为独立调整。查得到原事件、原账摘要、审核与抵扣凭证。"
+        }
+      ]
+    },
+    {
+      "id": "check.commercial.cpc-ops",
+      "version": 1,
+      "type": "CHECK",
+      "title": "CPC 重复点击与关账申诉验收",
+      "summary": "构拟：单个有效点击 C1 为 2 元，C2 的 −2 元为独立调整。查得到原事件、原账摘要、审核与抵扣凭证。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "CPC 重复点击与关账申诉，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "广告主对 CPC 活动日账提出异议。三条事件中 C1 被重发，C2 经审核确认无效。单价 2 元，原账已锁。",
+        "action": "优化师出示有效点击和活动计量版本。计费先按原事件键排重，再由风控标记 C2。财务按次日贷项回链原账。",
+        "assertions": "构拟：单个有效点击 C1 为 2 元，C2 的 −2 元为独立调整。查得到原事件、原账摘要、审核与抵扣凭证。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "构拟：单个有效点击 C1 为 2 元，C2 的 −2 元为独立调整。查得到原事件、原账摘要、审核与抵扣凭证。"
+        }
+      ]
+    },
+    {
+      "id": "scn.commercial.cpm-ops",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "CPM 曝光回执及额度停止",
+      "summary": "看到账务为 24 元、有效数 1,200，迟到旧曝光另可回查。停止后真正的新展示进异常单。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "CPM 曝光回执及额度停止，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "构拟活动 1,250 次事件，50 次重复，曝光单价 20 元/千次。停投后陆续收到旧批次。",
+        "path": "投放运营先比曝光服务时刻与停投生效回执，再把服务事件和计费汇总分开。确认有效 1,200 次，按单位换算 24 元。",
+        "outcome": "看到账务为 24 元、有效数 1,200，迟到旧曝光另可回查。停止后真正的新展示进异常单。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "看到账务为 24 元、有效数 1,200，迟到旧曝光另可回查。停止后真正的新展示进异常单。"
+        }
+      ]
+    },
+    {
+      "id": "fn.commercial.cpm-ops",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "办理CPM 曝光回执及额度停止",
+      "summary": "看到账务为 24 元、有效数 1,200，迟到旧曝光另可回查。停止后真正的新展示进异常单。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "CPM 曝光回执及额度停止，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "费率及计量单位、路由生效点、有效次数及账单",
+        "behavior": "投放运营先比曝光服务时刻与停投生效回执，再把服务事件和计费汇总分开。确认有效 1,200 次，按单位换算 24 元。",
+        "outcome": "看到账务为 24 元、有效数 1,200，迟到旧曝光另可回查。停止后真正的新展示进异常单。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "看到账务为 24 元、有效数 1,200，迟到旧曝光另可回查。停止后真正的新展示进异常单。"
+        }
+      ]
+    },
+    {
+      "id": "rule.commercial.cpm-ops",
+      "version": 1,
+      "type": "RULE",
+      "title": "CPM 曝光回执及额度停止判断条件",
+      "summary": "费率 × 有效展示 / 1,000，先保存计量明细和合同舍入方法，CPM 与选择目标转化的 oCPM 均要明确实际结算单位。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "CPM 曝光回执及额度停止，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "构拟活动 1,250 次事件，50 次重复，曝光单价 20 元/千次。停投后陆续收到旧批次。",
+        "decision": "费率 × 有效展示 / 1,000，先保存计量明细和合同舍入方法，CPM 与选择目标转化的 oCPM 均要明确实际结算单位。",
+        "counterexample": "若停投后仍有新服务，保留路由告警及财务待核。避免为每一个零头分段向上取整，实际舍入查合同。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "费率 × 有效展示 / 1,000，先保存计量明细和合同舍入方法，CPM 与选择目标转化的 oCPM 均要明确实际结算单位。"
+        }
+      ]
+    },
+    {
+      "id": "case.commercial.cpm-ops.practice",
+      "version": 1,
+      "type": "CASE",
+      "title": "标准 CPM 与优化 CPM 的投放目标",
+      "summary": "TikTok CPM 与 oCPM 说明展示单位，即使竞价优化面向预期行动，也独立核对计费单。Google Ad Manager 以预测估计可供展示量。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "CPM 曝光回执及额度停止，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "对照曝光购买单位和投放优化指标。",
+        "observation": "TikTok CPM 与 oCPM 说明展示单位，即使竞价优化面向预期行动，也独立核对计费单。Google Ad Manager 以预测估计可供展示量。",
+        "limits": "展示口径、舍入以及是否保证购买依合同确认。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "TikTok CPM 与 oCPM 说明展示单位，即使竞价优化面向预期行动，也独立核对计费单。Google Ad Manager 以预测估计可供展示量。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "标准 CPM 和 oCPM 均以展示为计费基础，oCPM 按预期行动等优化。",
+          "evidence": [
+            {
+              "source": "src.tiktok.bidding-meter",
+              "locator": "Cost per Mille/Thousand Impressions；Optimized Cost per Mille",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Google Ad Manager 提供按行项目配置预估可用展示的工具。",
+          "evidence": [
+            {
+              "source": "src.googleadmanager.inventory-forecast",
+              "locator": "Check available inventory",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ux.commercial.cpm-ops",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "CPM 曝光回执及额度停止工作台",
+      "summary": "看到账务为 24 元、有效数 1,200，迟到旧曝光另可回查。停止后真正的新展示进异常单。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "CPM 曝光回执及额度停止，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "看到账务为 24 元、有效数 1,200，迟到旧曝光另可回查。停止后真正的新展示进异常单。",
+        "navigation": "商业化 / 计费核对 / CPM 曝光复算",
+        "layout": "左侧按交易键定位原记录，右侧逐个核对业务输入、处置依据和下游回执。",
+        "elements": "费率及计量单位用于使用千次有效展示单位。路由生效点用于查旧曝光晚到还是停后新投。有效次数及账单用于显示量价和折算。",
+        "actions": "核对并发起复核。看到账务为 24 元、有效数 1,200，迟到旧曝光另可回查。停止后真正的新展示进异常单。。",
+        "states": "待核。原凭证、适用版本或有权回执不足。若停投后仍有新服务，保留路由告警及财务待核。避免为每一个零头分段向上取整，实际舍入查合同。。",
+        "permissions": "广告值班与财务可读取被授权的主体及出单范围。会产生账变或投放承诺的动作需要经有权岗位批准。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "看到账务为 24 元、有效数 1,200，迟到旧曝光另可回查。停止后真正的新展示进异常单。"
+        }
+      ]
+    },
+    {
+      "id": "flow.commercial.cpm-ops",
+      "version": 1,
+      "type": "FLOW",
+      "title": "CPM 曝光回执及额度停止协作流程",
+      "summary": "看到账务为 24 元、有效数 1,200，迟到旧曝光另可回查。停止后真正的新展示进异常单。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "CPM 曝光回执及额度停止，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "构拟活动 1,250 次事件，50 次重复，曝光单价 20 元/千次。停投后陆续收到旧批次。",
+        "steps": "停投回执；账务复算",
+        "branches": "仅受理继续查；新展示走异常；14:00 停投"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "看到账务为 24 元、有效数 1,200，迟到旧曝光另可回查。停止后真正的新展示进异常单。"
+        }
+      ]
+    },
+    {
+      "id": "check.commercial.cpm-ops",
+      "version": 1,
+      "type": "CHECK",
+      "title": "CPM 曝光回执及额度停止验收",
+      "summary": "看到账务为 24 元、有效数 1,200，迟到旧曝光另可回查。停止后真正的新展示进异常单。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "CPM 曝光回执及额度停止，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "构拟活动 1,250 次事件，50 次重复，曝光单价 20 元/千次。停投后陆续收到旧批次。",
+        "action": "投放运营先比曝光服务时刻与停投生效回执，再把服务事件和计费汇总分开。确认有效 1,200 次，按单位换算 24 元。",
+        "assertions": "看到账务为 24 元、有效数 1,200，迟到旧曝光另可回查。停止后真正的新展示进异常单。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "看到账务为 24 元、有效数 1,200，迟到旧曝光另可回查。停止后真正的新展示进异常单。"
+        }
+      ]
+    },
+    {
+      "id": "scn.commercial.cpa-ops",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "CPA 有效行动与归因冲突",
+      "summary": "L57 仅一次有效，乙超窗口，甲取得归因。对账中显示回传、被归因、合同可结和异常证据分别来自哪个服务。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "CPA 有效行动与归因冲突，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "售卖合同约定 40 元/实名有效线索。L57 两次回传，触达甲和乙各一次，乙更晚但已超窗口。次日客服判定一份投诉。",
+        "path": "先查合同要求和资格流水，按业务行动键排重；再按活动已生效的归因口径判断候选点击。合格事件归当期；复核投诉才能触发冲减。",
+        "outcome": "L57 仅一次有效，乙超窗口，甲取得归因。对账中显示回传、被归因、合同可结和异常证据分别来自哪个服务。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "L57 仅一次有效，乙超窗口，甲取得归因。对账中显示回传、被归因、合同可结和异常证据分别来自哪个服务。"
+        }
+      ]
+    },
+    {
+      "id": "fn.commercial.cpa-ops",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "办理CPA 有效行动与归因冲突",
+      "summary": "L57 仅一次有效，乙超窗口，甲取得归因。对账中显示回传、被归因、合同可结和异常证据分别来自哪个服务。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "CPA 有效行动与归因冲突，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "行动定义及标识、归因窗口和版本、去重和复核原凭证",
+        "behavior": "先查合同要求和资格流水，按业务行动键排重；再按活动已生效的归因口径判断候选点击。合格事件归当期；复核投诉才能触发冲减。",
+        "outcome": "L57 仅一次有效，乙超窗口，甲取得归因。对账中显示回传、被归因、合同可结和异常证据分别来自哪个服务。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "L57 仅一次有效，乙超窗口，甲取得归因。对账中显示回传、被归因、合同可结和异常证据分别来自哪个服务。"
+        }
+      ]
+    },
+    {
+      "id": "rule.commercial.cpa-ops",
+      "version": 1,
+      "type": "RULE",
+      "title": "CPA 有效行动与归因冲突判断条件",
+      "summary": "先根据合同判断为有效行动，再按固定活动版选择合法候选。优化目标、观察转化与向广告主收费是三层证据。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "CPA 有效行动与归因冲突，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "售卖合同约定 40 元/实名有效线索。L57 两次回传，触达甲和乙各一次，乙更晚但已超窗口。次日客服判定一份投诉。",
+        "decision": "先根据合同判断为有效行动，再按固定活动版选择合法候选。优化目标、观察转化与向广告主收费是三层证据。",
+        "counterexample": "只有回传成功或选择目标 CPA 不推出本事件按 CPA 收费。跨期改归因保留原决策及调整证据。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "先根据合同判断为有效行动，再按固定活动版选择合法候选。优化目标、观察转化与向广告主收费是三层证据。"
+        }
+      ]
+    },
+    {
+      "id": "case.commercial.cpa-ops.practice",
+      "version": 1,
+      "type": "CASE",
+      "title": "有资质线索和归因窗口对照",
+      "summary": "Google Ads 将线索经过 CRM 资格判断和已达销售步骤分别设为目标。TikTok 广告组配置影响转化归因窗口。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "CPA 有效行动与归因冲突，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "广告、销售和财务按不同权威判断行动。",
+        "observation": "Google Ads 将线索经过 CRM 资格判断和已达销售步骤分别设为目标。TikTok 广告组配置影响转化归因窗口。",
+        "limits": "构拟 CPA 合同以单价及合格条件为假设，不据此认定这两个平台收费。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "Google Ads 将线索经过 CRM 资格判断和已达销售步骤分别设为目标。TikTok 广告组配置影响转化归因窗口。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Google Ads 分开线索资格与成交阶段的广告报告目标。",
+          "evidence": [
+            {
+              "source": "src.googleads.crm-qualified-converted-leads",
+              "locator": "How it works / Qualified lead and converted lead",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "TikTok 广告组可配置点击和浏览归因，并说明发布后的修改限制。",
+          "evidence": [
+            {
+              "source": "src.tiktok.adgroup-attribution-window",
+              "locator": "Attribution settings at the ad group level",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c4",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "TikTok 将 oCPM 按展示计费，即使优化目标是行动。",
+          "evidence": [
+            {
+              "source": "src.tiktok.bidding-meter",
+              "locator": "Bidding methods",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ux.commercial.cpa-ops",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "CPA 有效行动与归因冲突工作台",
+      "summary": "L57 仅一次有效，乙超窗口，甲取得归因。对账中显示回传、被归因、合同可结和异常证据分别来自哪个服务。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "CPA 有效行动与归因冲突，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "L57 仅一次有效，乙超窗口，甲取得归因。对账中显示回传、被归因、合同可结和异常证据分别来自哪个服务。",
+        "navigation": "商业化 / 效果计费 / 归因与行动复核",
+        "layout": "左侧按交易键定位原记录，右侧逐个核对业务输入、处置依据和下游回执。",
+        "elements": "行动定义及标识用于确保为有效线索和合同内单据。归因窗口和版本用于绑定点击、浏览独立窗口。去重和复核原凭证用于标明排除原因及账变。",
+        "actions": "核对并发起复核。L57 仅一次有效，乙超窗口，甲取得归因。对账中显示回传、被归因、合同可结和异常证据分别来自哪个服务。。",
+        "states": "待核。原凭证、适用版本或有权回执不足。只有回传成功或选择目标 CPA 不推出本事件按 CPA 收费。跨期改归因保留原决策及调整证据。。",
+        "permissions": "获客运营与结算员可读取被授权的主体及出单范围。会产生账变或投放承诺的动作需要经有权岗位批准。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "L57 仅一次有效，乙超窗口，甲取得归因。对账中显示回传、被归因、合同可结和异常证据分别来自哪个服务。"
+        }
+      ]
+    },
+    {
+      "id": "flow.commercial.cpa-ops",
+      "version": 1,
+      "type": "FLOW",
+      "title": "CPA 有效行动与归因冲突协作流程",
+      "summary": "L57 仅一次有效，乙超窗口，甲取得归因。对账中显示回传、被归因、合同可结和异常证据分别来自哪个服务。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "CPA 有效行动与归因冲突，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "售卖合同约定 40 元/实名有效线索。L57 两次回传，触达甲和乙各一次，乙更晚但已超窗口。次日客服判定一份投诉。",
+        "steps": "校验行动；归因与复核；确认或冲减",
+        "branches": "无证据待复核；乙排除；未知待核；一条有效行动；甲获归因"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "L57 仅一次有效，乙超窗口，甲取得归因。对账中显示回传、被归因、合同可结和异常证据分别来自哪个服务。"
+        }
+      ]
+    },
+    {
+      "id": "check.commercial.cpa-ops",
+      "version": 1,
+      "type": "CHECK",
+      "title": "CPA 有效行动与归因冲突验收",
+      "summary": "L57 仅一次有效，乙超窗口，甲取得归因。对账中显示回传、被归因、合同可结和异常证据分别来自哪个服务。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "CPA 有效行动与归因冲突，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "售卖合同约定 40 元/实名有效线索。L57 两次回传，触达甲和乙各一次，乙更晚但已超窗口。次日客服判定一份投诉。",
+        "action": "先查合同要求和资格流水，按业务行动键排重；再按活动已生效的归因口径判断候选点击。合格事件归当期；复核投诉才能触发冲减。",
+        "assertions": "L57 仅一次有效，乙超窗口，甲取得归因。对账中显示回传、被归因、合同可结和异常证据分别来自哪个服务。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "L57 仅一次有效，乙超窗口，甲取得归因。对账中显示回传、被归因、合同可结和异常证据分别来自哪个服务。"
+        }
+      ]
+    },
+    {
+      "id": "scn.commercial.lead-ops",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "线索分配、去重与营销回传",
+      "summary": "只有一次有效分配，团队只读有权线索，客户意向绑定最新独立备注；营销平台能回查资格与成交阶段。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.sales",
+        "terminal": "terminal.ops"
+      },
+      "scope": "线索分配、去重与营销回传，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "活动收两份“李某”申请，联系方式合并授权相同，A 区代理人已经领取第一条。第二条后补企业需求和意向金额。",
+        "path": "统一投递到 CRM，先按授权范围内的原提交及已存在客户确定唯一归并对象，新增适用信息留来源。判定合格后由 CRM 输出独立回传状态。",
+        "outcome": "只有一次有效分配，团队只读有权线索，客户意向绑定最新独立备注；营销平台能回查资格与成交阶段。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "只有一次有效分配，团队只读有权线索，客户意向绑定最新独立备注；营销平台能回查资格与成交阶段。"
+        }
+      ]
+    },
+    {
+      "id": "fn.commercial.lead-ops",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "办理线索分配、去重与营销回传",
+      "summary": "只有一次有效分配，团队只读有权线索，客户意向绑定最新独立备注；营销平台能回查资格与成交阶段。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.sales",
+        "terminal": "terminal.ops"
+      },
+      "scope": "线索分配、去重与营销回传，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "原投递及资格来源、用途授权及合并维度、负责人及跟进阶段",
+        "behavior": "统一投递到 CRM，先按授权范围内的原提交及已存在客户确定唯一归并对象，新增适用信息留来源。判定合格后由 CRM 输出独立回传状态。",
+        "outcome": "只有一次有效分配，团队只读有权线索，客户意向绑定最新独立备注；营销平台能回查资格与成交阶段。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "只有一次有效分配，团队只读有权线索，客户意向绑定最新独立备注；营销平台能回查资格与成交阶段。"
+        }
+      ]
+    },
+    {
+      "id": "rule.commercial.lead-ops",
+      "version": 1,
+      "type": "RULE",
+      "title": "线索分配、去重与营销回传判断条件",
+      "summary": "归并要合法可追溯且允许撤销，保留两次营销触点。领取用归并后的 CRM 键，线索合格和成交用不同事件。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.sales",
+        "terminal": "terminal.ops"
+      },
+      "scope": "线索分配、去重与营销回传，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "活动收两份“李某”申请，联系方式合并授权相同，A 区代理人已经领取第一条。第二条后补企业需求和意向金额。",
+        "decision": "归并要合法可追溯且允许撤销，保留两次营销触点。领取用归并后的 CRM 键，线索合格和成交用不同事件。",
+        "counterexample": "邮箱或昵称相似但权限未确定时分开留待核，销售经理处理分配冲突。撤回授权按适用业务维持限制。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "归并要合法可追溯且允许撤销，保留两次营销触点。领取用归并后的 CRM 键，线索合格和成交用不同事件。"
+        }
+      ]
+    },
+    {
+      "id": "case.commercial.lead-ops.practice",
+      "version": 1,
+      "type": "CASE",
+      "title": "渠道有效线索与 CRM 跟进",
+      "summary": "Google 提供合格及成交目标。TikTok 按广告组可见窗口解释同一提交的广告归因。CRM 资格与广告归因分别可回查。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.sales",
+        "terminal": "terminal.ops"
+      },
+      "scope": "线索分配、去重与营销回传，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "从广告点击、表单原单到线下资格、机会成交。",
+        "observation": "Google 提供合格及成交目标。TikTok 按广告组可见窗口解释同一提交的广告归因。CRM 资格与广告归因分别可回查。",
+        "limits": "不采用跨人员的真实标识，合法处理和归并证据要专门批准。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "Google 提供合格及成交目标。TikTok 按广告组可见窗口解释同一提交的广告归因。CRM 资格与广告归因分别可回查。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Google Ads 可测量在 CRM 等线下系统确认过的资格与已达下游步骤。",
+          "evidence": [
+            {
+              "source": "src.googleads.crm-qualified-converted-leads",
+              "locator": "How it works / CRM qualification and conversion steps",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "TikTok 归因受活动使用的点击及浏览窗口约束。",
+          "evidence": [
+            {
+              "source": "src.tiktok.adgroup-attribution-window",
+              "locator": "Attribution settings",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ux.commercial.lead-ops",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "线索分配、去重与营销回传工作台",
+      "summary": "只有一次有效分配，团队只读有权线索，客户意向绑定最新独立备注；营销平台能回查资格与成交阶段。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.sales",
+        "terminal": "terminal.ops"
+      },
+      "scope": "线索分配、去重与营销回传，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "只有一次有效分配，团队只读有权线索，客户意向绑定最新独立备注；营销平台能回查资格与成交阶段。",
+        "navigation": "商业化 / 销售线索 / 回传与重复分配",
+        "layout": "左侧按交易键定位原记录，右侧逐个核对业务输入、处置依据和下游回执。",
+        "elements": "原投递及资格来源用于定位平台投递和 CRM 审查原凭证。用途授权及合并维度用于只在合法范围内归并。负责人及跟进阶段用于锁定合法处理及下游回执。",
+        "actions": "核对并发起复核。只有一次有效分配，团队只读有权线索，客户意向绑定最新独立备注；营销平台能回查资格与成交阶段。。",
+        "states": "待核。原凭证、适用版本或有权回执不足。邮箱或昵称相似但权限未确定时分开留待核，销售经理处理分配冲突。撤回授权按适用业务维持限制。。",
+        "permissions": "CRM 线索运营可读取被授权的主体及出单范围。会产生账变或投放承诺的动作需要经有权岗位批准。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "只有一次有效分配，团队只读有权线索，客户意向绑定最新独立备注；营销平台能回查资格与成交阶段。"
+        }
+      ]
+    },
+    {
+      "id": "flow.commercial.lead-ops",
+      "version": 1,
+      "type": "FLOW",
+      "title": "线索分配、去重与营销回传协作流程",
+      "summary": "只有一次有效分配，团队只读有权线索，客户意向绑定最新独立备注；营销平台能回查资格与成交阶段。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.sales",
+        "terminal": "terminal.ops"
+      },
+      "scope": "线索分配、去重与营销回传，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "活动收两份“李某”申请，联系方式合并授权相同，A 区代理人已经领取第一条。第二条后补企业需求和意向金额。",
+        "steps": "分配；跟进与回传",
+        "branches": "跨区待审；撤销后停止；一次分配"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "只有一次有效分配，团队只读有权线索，客户意向绑定最新独立备注；营销平台能回查资格与成交阶段。"
+        }
+      ]
+    },
+    {
+      "id": "check.commercial.lead-ops",
+      "version": 1,
+      "type": "CHECK",
+      "title": "线索分配、去重与营销回传验收",
+      "summary": "只有一次有效分配，团队只读有权线索，客户意向绑定最新独立备注；营销平台能回查资格与成交阶段。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.sales",
+        "terminal": "terminal.ops"
+      },
+      "scope": "线索分配、去重与营销回传，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "活动收两份“李某”申请，联系方式合并授权相同，A 区代理人已经领取第一条。第二条后补企业需求和意向金额。",
+        "action": "统一投递到 CRM，先按授权范围内的原提交及已存在客户确定唯一归并对象，新增适用信息留来源。判定合格后由 CRM 输出独立回传状态。",
+        "assertions": "只有一次有效分配，团队只读有权线索，客户意向绑定最新独立备注；营销平台能回查资格与成交阶段。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "只有一次有效分配，团队只读有权线索，客户意向绑定最新独立备注；营销平台能回查资格与成交阶段。"
+        }
+      ]
+    },
+    {
+      "id": "scn.commercial.placement-ops",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "广告资源位预测、预留与释放",
+      "summary": "A 已预留仍待素材，B 最多 40,000。取消 A 则释放其未交付、可退回的容量，实际曝光及已承诺量分别查证。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.ads",
+        "terminal": "terminal.ops"
+      },
+      "scope": "广告资源位预测、预留与释放，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "构拟同一资源位预测可分配 100,000 次。订单 A 申请 60,000，B 申请 50,000；A 审批后素材审查仍待确认。",
+        "path": "刊例运营按位置、日期、定向版本预测，保存预测时点。排期批准时在同一资源范围复查并占用 60,000；B 选换期或缩量。素材和订单交付分别复核。",
+        "outcome": "A 已预留仍待素材，B 最多 40,000。取消 A 则释放其未交付、可退回的容量，实际曝光及已承诺量分别查证。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "A 已预留仍待素材，B 最多 40,000。取消 A 则释放其未交付、可退回的容量，实际曝光及已承诺量分别查证。"
+        }
+      ]
+    },
+    {
+      "id": "fn.commercial.placement-ops",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "办理广告资源位预测、预留与释放",
+      "summary": "A 已预留仍待素材，B 最多 40,000。取消 A 则释放其未交付、可退回的容量，实际曝光及已承诺量分别查证。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.ads",
+        "terminal": "terminal.ops"
+      },
+      "scope": "广告资源位预测、预留与释放，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "资源位、日期与受众、预测与已占量、素材与交付日志",
+        "behavior": "刊例运营按位置、日期、定向版本预测，保存预测时点。排期批准时在同一资源范围复查并占用 60,000；B 选换期或缩量。素材和订单交付分别复核。",
+        "outcome": "A 已预留仍待素材，B 最多 40,000。取消 A 则释放其未交付、可退回的容量，实际曝光及已承诺量分别查证。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "A 已预留仍待素材，B 最多 40,000。取消 A 则释放其未交付、可退回的容量，实际曝光及已承诺量分别查证。"
+        }
+      ]
+    },
+    {
+      "id": "rule.commercial.placement-ops",
+      "version": 1,
+      "type": "RULE",
+      "title": "广告资源位预测、预留与释放判断条件",
+      "summary": "预测只辅助报价与容量风险判断，获批预留比较同口径承诺，临时预留到期可释放，已交付不得恢复为未占用。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.ads",
+        "terminal": "terminal.ops"
+      },
+      "scope": "广告资源位预测、预留与释放，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "构拟同一资源位预测可分配 100,000 次。订单 A 申请 60,000，B 申请 50,000；A 审批后素材审查仍待确认。",
+        "decision": "预测只辅助报价与容量风险判断，获批预留比较同口径承诺，临时预留到期可释放，已交付不得恢复为未占用。",
+        "counterexample": "如果并发批准或预测变动，按可靠容量记录决定 B 的可售份额并保留不足回执。不同购买模式需要独立规则。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "预测只辅助报价与容量风险判断，获批预留比较同口径承诺，临时预留到期可释放，已交付不得恢复为未占用。"
+        }
+      ]
+    },
+    {
+      "id": "case.commercial.placement-ops.practice",
+      "version": 1,
+      "type": "CASE",
+      "title": "Google Ad Manager 排期与 TikTok 购买单位",
+      "summary": "Google Ad Manager 提供预测和审批订单的操作，TikTok 公布多种购买计费单位。两个产品的容量与收费不能套用同一条件。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.ads",
+        "terminal": "terminal.ops"
+      },
+      "scope": "广告资源位预测、预留与释放，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "对照媒介库存预估、审批及计量的独立步骤。",
+        "observation": "Google Ad Manager 提供预测和审批订单的操作，TikTok 公布多种购买计费单位。两个产品的容量与收费不能套用同一条件。",
+        "limits": "库存延迟、超售权及是否保证展示须从账户和合同取得。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "Google Ad Manager 提供预测和审批订单的操作，TikTok 公布多种购买计费单位。两个产品的容量与收费不能套用同一条件。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Google Ad Manager 用预估来检查可用资源，不同线目标和定向会改变结果。",
+          "evidence": [
+            {
+              "source": "src.googleadmanager.inventory-forecast",
+              "locator": "Forecast and available impressions",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Google Ad Manager 对订单支持审批，审批及素材各有条件。",
+          "evidence": [
+            {
+              "source": "src.googleadmanager.reservation-approval",
+              "locator": "Required criteria when approving an order",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c4",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "TikTok 购买方式按可用计量单位与投放目标披露。",
+          "evidence": [
+            {
+              "source": "src.tiktok.bidding-meter",
+              "locator": "Bidding methods",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ux.commercial.placement-ops",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "广告资源位预测、预留与释放工作台",
+      "summary": "A 已预留仍待素材，B 最多 40,000。取消 A 则释放其未交付、可退回的容量，实际曝光及已承诺量分别查证。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.ads",
+        "terminal": "terminal.ops"
+      },
+      "scope": "广告资源位预测、预留与释放，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "A 已预留仍待素材，B 最多 40,000。取消 A 则释放其未交付、可退回的容量，实际曝光及已承诺量分别查证。",
+        "navigation": "商业化 / 库存与排期 / 预测、预留与素材",
+        "layout": "左侧按交易键定位原记录，右侧逐个核对业务输入、处置依据和下游回执。",
+        "elements": "资源位、日期与受众用于预估的等价范围。预测与已占量用于区别报价和获批占用。素材与交付日志用于区别资源预留和在投。",
+        "actions": "核对并发起复核。A 已预留仍待素材，B 最多 40,000。取消 A 则释放其未交付、可退回的容量，实际曝光及已承诺量分别查证。。",
+        "states": "待核。原凭证、适用版本或有权回执不足。如果并发批准或预测变动，按可靠容量记录决定 B 的可售份额并保留不足回执。不同购买模式需要独立规则。。",
+        "permissions": "资源位运营与广告审核可读取被授权的主体及出单范围。会产生账变或投放承诺的动作需要经有权岗位批准。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "A 已预留仍待素材，B 最多 40,000。取消 A 则释放其未交付、可退回的容量，实际曝光及已承诺量分别查证。"
+        }
+      ]
+    },
+    {
+      "id": "flow.commercial.placement-ops",
+      "version": 1,
+      "type": "FLOW",
+      "title": "广告资源位预测、预留与释放协作流程",
+      "summary": "A 已预留仍待素材，B 最多 40,000。取消 A 则释放其未交付、可退回的容量，实际曝光及已承诺量分别查证。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.ads",
+        "terminal": "terminal.ops"
+      },
+      "scope": "广告资源位预测、预留与释放，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "构拟同一资源位预测可分配 100,000 次。订单 A 申请 60,000，B 申请 50,000；A 审批后素材审查仍待确认。",
+        "steps": "预测；预留；释放和开播",
+        "branches": "不一致重新估；B 改期或缩量；已交付不复原；100,000；A 60,000"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "A 已预留仍待素材，B 最多 40,000。取消 A 则释放其未交付、可退回的容量，实际曝光及已承诺量分别查证。"
+        }
+      ]
+    },
+    {
+      "id": "check.commercial.placement-ops",
+      "version": 1,
+      "type": "CHECK",
+      "title": "广告资源位预测、预留与释放验收",
+      "summary": "A 已预留仍待素材，B 最多 40,000。取消 A 则释放其未交付、可退回的容量，实际曝光及已承诺量分别查证。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.ads",
+        "terminal": "terminal.ops"
+      },
+      "scope": "广告资源位预测、预留与释放，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "构拟同一资源位预测可分配 100,000 次。订单 A 申请 60,000，B 申请 50,000；A 审批后素材审查仍待确认。",
+        "action": "刊例运营按位置、日期、定向版本预测，保存预测时点。排期批准时在同一资源范围复查并占用 60,000；B 选换期或缩量。素材和订单交付分别复核。",
+        "assertions": "A 已预留仍待素材，B 最多 40,000。取消 A 则释放其未交付、可退回的容量，实际曝光及已承诺量分别查证。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "A 已预留仍待素材，B 最多 40,000。取消 A 则释放其未交付、可退回的容量，实际曝光及已承诺量分别查证。"
+        }
+      ]
+    },
+    {
+      "id": "scn.commercial.offer-ops",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "套餐价格换版、资格与历史续费",
+      "summary": "新客符合条件时买到 v2，S1 原合同未迁移仍按 v1，S2 资格不符。已锁账券和税仅随原单逆向。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "套餐价格换版、资格与历史续费，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "套餐 P 包含三个席位。新价 v2 300 元，现有用户 S1 的 v1 240 元，下期改价尚未批准，且 S2 缺渠道资格。",
+        "path": "产品运营确认 SKU、席位和渠道，创建新生效价格后切换公开入口。历史续费按版本及迁移通知，配置停卖和取消分别处理。",
+        "outcome": "新客符合条件时买到 v2，S1 原合同未迁移仍按 v1，S2 资格不符。已锁账券和税仅随原单逆向。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "新客符合条件时买到 v2，S1 原合同未迁移仍按 v1，S2 资格不符。已锁账券和税仅随原单逆向。"
+        }
+      ]
+    },
+    {
+      "id": "fn.commercial.offer-ops",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "办理套餐价格换版、资格与历史续费",
+      "summary": "新客符合条件时买到 v2，S1 原合同未迁移仍按 v1，S2 资格不符。已锁账券和税仅随原单逆向。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "套餐价格换版、资格与历史续费，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "产品、价格 ID 与周期、区域、渠道与资格、归档和续费条款",
+        "behavior": "产品运营确认 SKU、席位和渠道，创建新生效价格后切换公开入口。历史续费按版本及迁移通知，配置停卖和取消分别处理。",
+        "outcome": "新客符合条件时买到 v2，S1 原合同未迁移仍按 v1，S2 资格不符。已锁账券和税仅随原单逆向。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "新客符合条件时买到 v2，S1 原合同未迁移仍按 v1，S2 资格不符。已锁账券和税仅随原单逆向。"
+        }
+      ]
+    },
+    {
+      "id": "rule.commercial.offer-ops",
+      "version": 1,
+      "type": "RULE",
+      "title": "套餐价格换版、资格与历史续费判断条件",
+      "summary": "已出单价格和有效资格留快照，新价格只在明确生效边界使用。归档决定是否继续新售，存量订阅另看合同。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "套餐价格换版、资格与历史续费，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "套餐 P 包含三个席位。新价 v2 300 元，现有用户 S1 的 v1 240 元，下期改价尚未批准，且 S2 缺渠道资格。",
+        "decision": "已出单价格和有效资格留快照，新价格只在明确生效边界使用。归档决定是否继续新售，存量订阅另看合同。",
+        "counterexample": "价格创建超时先按版本核对，重复回执只显示原记录。误选版本要另行批准，不能改历史单。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "已出单价格和有效资格留快照，新价格只在明确生效边界使用。归档决定是否继续新售，存量订阅另看合同。"
+        }
+      ]
+    },
+    {
+      "id": "case.commercial.offer-ops.practice",
+      "version": 1,
+      "type": "CASE",
+      "title": "Stripe 产品价格与店铺资产入口",
+      "summary": "Stripe 价格金额变更通过创建新 Price，归档决定新交易可用性。国内商家从店铺资产及收支看实际账项。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "套餐价格换版、资格与历史续费，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "以售卖配置、账单核对和视角差异复做新老订阅。",
+        "observation": "Stripe 价格金额变更通过创建新 Price，归档决定新交易可用性。国内商家从店铺资产及收支看实际账项。",
+        "limits": "税种、资格、优惠券和迁移通知由已签合同与采购地区约束。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "Stripe 价格金额变更通过创建新 Price，归档决定新交易可用性。国内商家从店铺资产及收支看实际账项。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Stripe 已有 Price 金额不可直接改，先创建新价格。归档价格与既有订阅行为分开讨论。",
+          "evidence": [
+            {
+              "source": "src.stripe.pricing-version-archive",
+              "locator": "Edit a price；Archive a price",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "有赞在店铺资产提供可查资金和账务入口。",
+          "evidence": [
+            {
+              "source": "src.youzan.ad-balance-statement",
+              "locator": "店铺资产 / 资金及账务入口",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ux.commercial.offer-ops",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "套餐价格换版、资格与历史续费工作台",
+      "summary": "新客符合条件时买到 v2，S1 原合同未迁移仍按 v1，S2 资格不符。已锁账券和税仅随原单逆向。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "套餐价格换版、资格与历史续费，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "新客符合条件时买到 v2，S1 原合同未迁移仍按 v1，S2 资格不符。已锁账券和税仅随原单逆向。",
+        "navigation": "商业化 / 商业产品 / 套餐与价格版本",
+        "layout": "左侧按交易键定位原记录，右侧逐个核对业务输入、处置依据和下游回执。",
+        "elements": "产品、价格 ID 与周期用于区分商品定义和价格版本。区域、渠道与资格用于检查是否可售。归档和续费条款用于查询历史合同决定。",
+        "actions": "核对并发起复核。新客符合条件时买到 v2，S1 原合同未迁移仍按 v1，S2 资格不符。已锁账券和税仅随原单逆向。。",
+        "states": "待核。原凭证、适用版本或有权回执不足。价格创建超时先按版本核对，重复回执只显示原记录。误选版本要另行批准，不能改历史单。。",
+        "permissions": "产品与订阅运营可读取被授权的主体及出单范围。会产生账变或投放承诺的动作需要经有权岗位批准。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "新客符合条件时买到 v2，S1 原合同未迁移仍按 v1，S2 资格不符。已锁账券和税仅随原单逆向。"
+        }
+      ]
+    },
+    {
+      "id": "flow.commercial.offer-ops",
+      "version": 1,
+      "type": "FLOW",
+      "title": "套餐价格换版、资格与历史续费协作流程",
+      "summary": "新客符合条件时买到 v2，S1 原合同未迁移仍按 v1，S2 资格不符。已锁账券和税仅随原单逆向。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "套餐价格换版、资格与历史续费，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "套餐 P 包含三个席位。新价 v2 300 元，现有用户 S1 的 v1 240 元，下期改价尚未批准，且 S2 缺渠道资格。",
+        "steps": "定义价格；旧合同复核",
+        "branches": "无效不发布；新购按资格失败；新价 v2"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "新客符合条件时买到 v2，S1 原合同未迁移仍按 v1，S2 资格不符。已锁账券和税仅随原单逆向。"
+        }
+      ]
+    },
+    {
+      "id": "check.commercial.offer-ops",
+      "version": 1,
+      "type": "CHECK",
+      "title": "套餐价格换版、资格与历史续费验收",
+      "summary": "新客符合条件时买到 v2，S1 原合同未迁移仍按 v1，S2 资格不符。已锁账券和税仅随原单逆向。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "套餐价格换版、资格与历史续费，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "套餐 P 包含三个席位。新价 v2 300 元，现有用户 S1 的 v1 240 元，下期改价尚未批准，且 S2 缺渠道资格。",
+        "action": "产品运营确认 SKU、席位和渠道，创建新生效价格后切换公开入口。历史续费按版本及迁移通知，配置停卖和取消分别处理。",
+        "assertions": "新客符合条件时买到 v2，S1 原合同未迁移仍按 v1，S2 资格不符。已锁账券和税仅随原单逆向。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "新客符合条件时买到 v2，S1 原合同未迁移仍按 v1，S2 资格不符。已锁账券和税仅随原单逆向。"
+        }
+      ]
+    },
+    {
+      "id": "scn.commercial.cps-ops",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "CPS 售后冲减与分佣结算",
+      "summary": "同一退款对每个佣金分量只产生一次处理回执，并显示上游退款与各分量差异。若合同超期不可调，则解释为合同外并保留凭证。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "CPS 售后冲减与分佣结算，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "构拟推广订单满 100 元，佣金 12 元。订单退款提交恰好跨过结算边界，同一退款通知重复。",
+        "path": "查渠道推广动作、订单及佣金账。按协议对未结算佣金重算；已结算时判断是否支持追索、是否退平台费用，沿原凭证复核并生成独立调整。",
+        "outcome": "同一退款对每个佣金分量只产生一次处理回执，并显示上游退款与各分量差异。若合同超期不可调，则解释为合同外并保留凭证。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "同一退款对每个佣金分量只产生一次处理回执，并显示上游退款与各分量差异。若合同超期不可调，则解释为合同外并保留凭证。"
+        }
+      ]
+    },
+    {
+      "id": "fn.commercial.cps-ops",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "办理CPS 售后冲减与分佣结算",
+      "summary": "同一退款对每个佣金分量只产生一次处理回执，并显示上游退款与各分量差异。若合同超期不可调，则解释为合同外并保留凭证。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "CPS 售后冲减与分佣结算，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "推广关系和人群、结算单与原账行、退款及商业条件",
+        "behavior": "查渠道推广动作、订单及佣金账。按协议对未结算佣金重算；已结算时判断是否支持追索、是否退平台费用，沿原凭证复核并生成独立调整。",
+        "outcome": "同一退款对每个佣金分量只产生一次处理回执，并显示上游退款与各分量差异。若合同超期不可调，则解释为合同外并保留凭证。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "同一退款对每个佣金分量只产生一次处理回执，并显示上游退款与各分量差异。若合同超期不可调，则解释为合同外并保留凭证。"
+        }
+      ]
+    },
+    {
+      "id": "rule.commercial.cps-ops",
+      "version": 1,
+      "type": "RULE",
+      "title": "CPS 售后冲减与分佣结算判断条件",
+      "summary": "退款和已发佣金依渠道合同走不同状态。平台费若有单独权责也分开计，不抹掉原结算行。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "CPS 售后冲减与分佣结算，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "构拟推广订单满 100 元，佣金 12 元。订单退款提交恰好跨过结算边界，同一退款通知重复。",
+        "decision": "退款和已发佣金依渠道合同走不同状态。平台费若有单独权责也分开计，不抹掉原结算行。",
+        "counterexample": "陌生订单、重复回执或归属冲突保持待核。不可用另一个推广产品的追索条款覆盖本合同。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "退款和已发佣金依渠道合同走不同状态。平台费若有单独权责也分开计，不抹掉原结算行。"
+        }
+      ]
+    },
+    {
+      "id": "case.commercial.cps-ops.practice",
+      "version": 1,
+      "type": "CASE",
+      "title": "有赞两种推广的跨期退款差异",
+      "summary": "有赞销售员规则举例某些场景结算后退款不影响佣金；有赞招商推广的规则列出结算后追回招商佣金的途径及平台费用的独立处理。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "CPS 售后冲减与分佣结算，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "用维权窗口快照与各条费用原凭证对账。",
+        "observation": "有赞销售员规则举例某些场景结算后退款不影响佣金；有赞招商推广的规则列出结算后追回招商佣金的途径及平台费用的独立处理。",
+        "limits": "不同商品、产品与规则版本不混用。真实合同、退款窗和支付证据待领域核验。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "有赞销售员规则举例某些场景结算后退款不影响佣金；有赞招商推广的规则列出结算后追回招商佣金的途径及平台费用的独立处理。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "有赞销售员规则区分订单完成与维权结束两类结算及售后影响。",
+          "evidence": [
+            {
+              "source": "src.youzan.salesman-commission-settle",
+              "locator": "结算方式与退款对佣金的影响",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "有赞招商推广公开材料区分已结算招商佣金追回与平台服务费。",
+          "evidence": [
+            {
+              "source": "src.youzan.recruiting-commission-reversal",
+              "locator": "维权处理 / 结算后退款",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ux.commercial.cps-ops",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "CPS 售后冲减与分佣结算工作台",
+      "summary": "同一退款对每个佣金分量只产生一次处理回执，并显示上游退款与各分量差异。若合同超期不可调，则解释为合同外并保留凭证。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "CPS 售后冲减与分佣结算，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "同一退款对每个佣金分量只产生一次处理回执，并显示上游退款与各分量差异。若合同超期不可调，则解释为合同外并保留凭证。",
+        "navigation": "商业化 / 佣金结算 / 售后冲回凭证",
+        "layout": "左侧按交易键定位原记录，右侧逐个核对业务输入、处置依据和下游回执。",
+        "elements": "推广关系和人群用于定位各角色佣金归属。结算单与原账行用于逐分佣成分查回执。退款及商业条件用于知道扣回或不可退依据。",
+        "actions": "核对并发起复核。同一退款对每个佣金分量只产生一次处理回执，并显示上游退款与各分量差异。若合同超期不可调，则解释为合同外并保留凭证。。",
+        "states": "待核。原凭证、适用版本或有权回执不足。陌生订单、重复回执或归属冲突保持待核。不可用另一个推广产品的追索条款覆盖本合同。。",
+        "permissions": "推广与财务复核可读取被授权的主体及出单范围。会产生账变或投放承诺的动作需要经有权岗位批准。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "同一退款对每个佣金分量只产生一次处理回执，并显示上游退款与各分量差异。若合同超期不可调，则解释为合同外并保留凭证。"
+        }
+      ]
+    },
+    {
+      "id": "flow.commercial.cps-ops",
+      "version": 1,
+      "type": "FLOW",
+      "title": "CPS 售后冲减与分佣结算协作流程",
+      "summary": "同一退款对每个佣金分量只产生一次处理回执，并显示上游退款与各分量差异。若合同超期不可调，则解释为合同外并保留凭证。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "CPS 售后冲减与分佣结算，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "构拟推广订单满 100 元，佣金 12 元。订单退款提交恰好跨过结算边界，同一退款通知重复。",
+        "steps": "核退款；审批复算",
+        "branches": "不符登记未决；不可追回保持原行；R7 待调整"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "同一退款对每个佣金分量只产生一次处理回执，并显示上游退款与各分量差异。若合同超期不可调，则解释为合同外并保留凭证。"
+        }
+      ]
+    },
+    {
+      "id": "check.commercial.cps-ops",
+      "version": 1,
+      "type": "CHECK",
+      "title": "CPS 售后冲减与分佣结算验收",
+      "summary": "同一退款对每个佣金分量只产生一次处理回执，并显示上游退款与各分量差异。若合同超期不可调，则解释为合同外并保留凭证。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "CPS 售后冲减与分佣结算，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "构拟推广订单满 100 元，佣金 12 元。订单退款提交恰好跨过结算边界，同一退款通知重复。",
+        "action": "查渠道推广动作、订单及佣金账。按协议对未结算佣金重算；已结算时判断是否支持追索、是否退平台费用，沿原凭证复核并生成独立调整。",
+        "assertions": "同一退款对每个佣金分量只产生一次处理回执，并显示上游退款与各分量差异。若合同超期不可调，则解释为合同外并保留凭证。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "同一退款对每个佣金分量只产生一次处理回执，并显示上游退款与各分量差异。若合同超期不可调，则解释为合同外并保留凭证。"
+        }
+      ]
+    },
+    {
+      "id": "scn.commercial.revenue-ops",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "收款、期间收入与成本偏差",
+      "summary": "月初即使回款 300 元，7 月按假设确认 100 元并递延 200 元；退款后用变更凭证重算未履约部分与需要冲回的确认额，20 元成本单独追查。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.analytics",
+        "terminal": "terminal.ops"
+      },
+      "scope": "收款、期间收入与成本偏差，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "构拟 7 月 1 日收三个月 300 元，8 月 10 日退款 60 元，合同调整保留原项。同日投放凭单成本增加 20 元。",
+        "path": "按服务周期切月份，分别汇总合同发票、现金收付、递延与确认收入。退款按原因确认范围，成本查费用账与适用分摊，再说明当期毛利差。",
+        "outcome": "月初即使回款 300 元，7 月按假设确认 100 元并递延 200 元；退款后用变更凭证重算未履约部分与需要冲回的确认额，20 元成本单独追查。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "月初即使回款 300 元，7 月按假设确认 100 元并递延 200 元；退款后用变更凭证重算未履约部分与需要冲回的确认额，20 元成本单独追查。"
+        }
+      ]
+    },
+    {
+      "id": "fn.commercial.revenue-ops",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "办理收款、期间收入与成本偏差",
+      "summary": "月初即使回款 300 元，7 月按假设确认 100 元并递延 200 元；退款后用变更凭证重算未履约部分与需要冲回的确认额，20 元成本单独追查。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.analytics",
+        "terminal": "terminal.ops"
+      },
+      "scope": "收款、期间收入与成本偏差，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "发票及回款原证明、服务区间与确认策略、退款及成本原单",
+        "behavior": "按服务周期切月份，分别汇总合同发票、现金收付、递延与确认收入。退款按原因确认范围，成本查费用账与适用分摊，再说明当期毛利差。",
+        "outcome": "月初即使回款 300 元，7 月按假设确认 100 元并递延 200 元；退款后用变更凭证重算未履约部分与需要冲回的确认额，20 元成本单独追查。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "月初即使回款 300 元，7 月按假设确认 100 元并递延 200 元；退款后用变更凭证重算未履约部分与需要冲回的确认额，20 元成本单独追查。"
+        }
+      ]
+    },
+    {
+      "id": "rule.commercial.revenue-ops",
+      "version": 1,
+      "type": "RULE",
+      "title": "收款、期间收入与成本偏差判断条件",
+      "summary": "先明确合同生效、服务期与财务政策，再划期间；收入、现金和费用按不同台账，以订单、合同和发票桥接。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.analytics",
+        "terminal": "terminal.ops"
+      },
+      "scope": "收款、期间收入与成本偏差，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "构拟 7 月 1 日收三个月 300 元，8 月 10 日退款 60 元，合同调整保留原项。同日投放凭单成本增加 20 元。",
+        "decision": "先明确合同生效、服务期与财务政策，再划期间；收入、现金和费用按不同台账，以订单、合同和发票桥接。",
+        "counterexample": "账款尚未实收也可能存在已确认服务；如果规则、币种和税种不一致，报差异和未决，不计算未经核实的毛利。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "先明确合同生效、服务期与财务政策，再划期间；收入、现金和费用按不同台账，以订单、合同和发票桥接。"
+        }
+      ]
+    },
+    {
+      "id": "case.commercial.revenue-ops.practice",
+      "version": 1,
+      "type": "CASE",
+      "title": "Stripe 订阅期间收入与国内店铺账务",
+      "summary": "Stripe 订阅例子按服务期摊开并记录递延收入；有赞店铺资产按交易及收支类别查看资金。两个口径之间需要账单和合同的关系。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.analytics",
+        "terminal": "terminal.ops"
+      },
+      "scope": "收款、期间收入与成本偏差，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "以定期服务、发票以及现金的三个时间视角比对。",
+        "observation": "Stripe 订阅例子按服务期摊开并记录递延收入；有赞店铺资产按交易及收支类别查看资金。两个口径之间需要账单和合同的关系。",
+        "limits": "八月冲减范围需由正式会计政策和合同确认。本例用于核对路径。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "Stripe 订阅例子按服务期摊开并记录递延收入；有赞店铺资产按交易及收支类别查看资金。两个口径之间需要账单和合同的关系。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Stripe Revenue Recognition 将订阅发票行按服务期间确认，月中变更存在相应分摊。",
+          "evidence": [
+            {
+              "source": "src.stripe.period-revenue-proration",
+              "locator": "Subscriptions and invoice line items；Proration",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "有赞资金明细支持从店铺交易与营销相关资金分类追查流入流出。",
+          "evidence": [
+            {
+              "source": "src.youzan.ad-balance-statement",
+              "locator": "店铺资产 / 资金账户",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ux.commercial.revenue-ops",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "收款、期间收入与成本偏差工作台",
+      "summary": "月初即使回款 300 元，7 月按假设确认 100 元并递延 200 元；退款后用变更凭证重算未履约部分与需要冲回的确认额，20 元成本单独追查。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.analytics",
+        "terminal": "terminal.ops"
+      },
+      "scope": "收款、期间收入与成本偏差，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "月初即使回款 300 元，7 月按假设确认 100 元并递延 200 元；退款后用变更凭证重算未履约部分与需要冲回的确认额，20 元成本单独追查。",
+        "navigation": "商业化 / 经营报表 / 期间收入与成本差异",
+        "layout": "左侧按交易键定位原记录，右侧逐个核对业务输入、处置依据和下游回执。",
+        "elements": "发票及回款原证明用于分别连接现金与商业承诺。服务区间与确认策略用于查月度归属及已关账。退款及成本原单用于归属偏差与需复核方式。",
+        "actions": "核对并发起复核。月初即使回款 300 元，7 月按假设确认 100 元并递延 200 元；退款后用变更凭证重算未履约部分与需要冲回的确认额，20 元成本单独追查。。",
+        "states": "待核。原凭证、适用版本或有权回执不足。账款尚未实收也可能存在已确认服务；如果规则、币种和税种不一致，报差异和未决，不计算未经核实的毛利。。",
+        "permissions": "经营分析与关账会计可读取被授权的主体及出单范围。会产生账变或投放承诺的动作需要经有权岗位批准。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "月初即使回款 300 元，7 月按假设确认 100 元并递延 200 元；退款后用变更凭证重算未履约部分与需要冲回的确认额，20 元成本单独追查。"
+        }
+      ]
+    },
+    {
+      "id": "flow.commercial.revenue-ops",
+      "version": 1,
+      "type": "FLOW",
+      "title": "收款、期间收入与成本偏差协作流程",
+      "summary": "月初即使回款 300 元，7 月按假设确认 100 元并递延 200 元；退款后用变更凭证重算未履约部分与需要冲回的确认额，20 元成本单独追查。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.analytics",
+        "terminal": "terminal.ops"
+      },
+      "scope": "收款、期间收入与成本偏差，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "构拟 7 月 1 日收三个月 300 元，8 月 10 日退款 60 元，合同调整保留原项。同日投放凭单成本增加 20 元。",
+        "steps": "关联原单；确认及解释",
+        "branches": "未知合同待问；已关期以授权分录处理；R1 收入候选"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "月初即使回款 300 元，7 月按假设确认 100 元并递延 200 元；退款后用变更凭证重算未履约部分与需要冲回的确认额，20 元成本单独追查。"
+        }
+      ]
+    },
+    {
+      "id": "check.commercial.revenue-ops",
+      "version": 1,
+      "type": "CHECK",
+      "title": "收款、期间收入与成本偏差验收",
+      "summary": "月初即使回款 300 元，7 月按假设确认 100 元并递延 200 元；退款后用变更凭证重算未履约部分与需要冲回的确认额，20 元成本单独追查。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.analytics",
+        "terminal": "terminal.ops"
+      },
+      "scope": "收款、期间收入与成本偏差，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "构拟 7 月 1 日收三个月 300 元，8 月 10 日退款 60 元，合同调整保留原项。同日投放凭单成本增加 20 元。",
+        "action": "按服务周期切月份，分别汇总合同发票、现金收付、递延与确认收入。退款按原因确认范围，成本查费用账与适用分摊，再说明当期毛利差。",
+        "assertions": "月初即使回款 300 元，7 月按假设确认 100 元并递延 200 元；退款后用变更凭证重算未履约部分与需要冲回的确认额，20 元成本单独追查。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "月初即使回款 300 元，7 月按假设确认 100 元并递延 200 元；退款后用变更凭证重算未履约部分与需要冲回的确认额，20 元成本单独追查。"
+        }
+      ]
+    },
+    {
+      "id": "cap.commercial.offer-version",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "商业产品售卖规格",
+      "summary": "按服务、价格和权利范围发布有效售卖版本。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.ads",
+        "terminal": "terminal.ops"
+      },
+      "scope": "定义明确的可售服务、交付对象、计量及权限条件。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "留存公开版与历史订单快照。",
+        "boundary": "存量迁移需授权单据。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按服务、价格和权利范围发布有效售卖版本。"
+        }
+      ]
+    },
+    {
+      "id": "cap.commercial.sale-eligibility",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "商业产品资格约束",
+      "summary": "售卖时检查账户类型、渠道、现有合同与适用时段。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.ads",
+        "terminal": "terminal.ops"
+      },
+      "scope": "定义明确的可售服务、交付对象、计量及权限条件。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "在下单前回执已满足及不足资格。",
+        "boundary": "不因营销展示直接给购买权。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "售卖时检查账户类型、渠道、现有合同与适用时段。"
+        }
+      ]
+    },
+    {
+      "id": "cap.commercial.adjustment-review",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "差错账单独立复核",
+      "summary": "复核计量、原行和更正授权并记录对账单。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "账单对账",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L3",
+        "outcome": "用独立批准和记账回执确认完成。",
+        "boundary": "跨期更正保留原账。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "复核计量、原行和更正授权并记录对账单。"
+        }
+      ]
+    },
+    {
+      "id": "cap.commercial.split-receipt",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "结算分账复核",
+      "summary": "逐分佣或服务费用核对合同口径、原订单和出款回执。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "账单对账",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "某项未知时仍保持其原凭证和未决。",
+        "boundary": "一道退款不能推定所有分量可追回。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "逐分佣或服务费用核对合同口径、原订单和出款回执。"
+        }
+      ]
+    },
+    {
+      "id": "cap.commercial.revenue-reconciliation",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "经营收入分析",
+      "summary": "按主体、合同、服务期间和成本归属解释经营收入。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.analytics",
+        "terminal": "terminal.ops"
+      },
+      "scope": "收款、期间收入与成本偏差，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "关联应收、现金、递延、收入和费用依据。",
+        "boundary": "会计及监管口径使用企业真实批准版本。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按主体、合同、服务期间和成本归属解释经营收入。"
+        }
+      ]
+    },
+    {
+      "id": "cap.commercial.revenue-period",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "期间收入确认准备",
+      "summary": "按服务时间和下游账务意见执行期间分析。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.analytics",
+        "terminal": "terminal.ops"
+      },
+      "scope": "收款、期间收入与成本偏差，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "明确入表、递延、冲回和未决分层。",
+        "boundary": "内部经营账和法定报表独立批准。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按服务时间和下游账务意见执行期间分析。"
+        }
+      ]
+    },
+    {
+      "id": "cap.commercial.cost-delta-evidence",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "成本偏差与归因",
+      "summary": "用费用原行、规则和业务对象追差。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.analytics",
+        "terminal": "terminal.ops"
+      },
+      "scope": "收款、期间收入与成本偏差，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "输出可查的量、价与异常解释。",
+        "boundary": "未核成本不计入已证实毛利。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "用费用原行、规则和业务对象追差。"
+        }
+      ]
+    },
+    {
+      "id": "check.discovery.natural-business-questions",
+      "version": 1,
+      "type": "CHECK",
+      "title": "自然业务问法与首条证据走查",
+      "summary": "按问法类型复查命中的业务范围及实质证据。无相关证据时保留缺口，核对没有错误承诺或越权引用。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "从新人增长及其他已有业务系统的任务表达检索可引用知识，按可访问发行与用途走查。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "固定既有 30 题以及不同岗位表达。新人增长应能关联身份、首单、任务、裂变和营销分析。",
+        "action": "用任务短名、原需求和新问法分别执行本地检索。回查任务键、精确证据、首条排名和延迟。输入多个明确计费方式并核对歧义问题。",
+        "assertions": "按问法类型复查命中的业务范围及实质证据。无相关证据时保留缺口，核对没有错误承诺或越权引用。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按问法类型复查命中的业务范围及实质证据。无相关证据时保留缺口，核对没有错误承诺或越权引用。"
+        }
+      ]
+    },
+    {
+      "id": "tech.discovery.authorized-module-retrieval",
+      "version": 1,
+      "type": "TECHNIQUE",
+      "title": "自然业务问句的授权内模块检索",
+      "summary": "先解析目标与模块，再对现有发行中精确证据排序，关系只扩展当前可读成员。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "从新人增长及其他已有业务系统的任务表达检索可引用知识，按可访问发行与用途走查。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "fit": "沿实际业务问题入口复用领域词表、模块定义与精确关系。保留已有精确卡名路线。独立测量任务首条证据、候选模块覆盖、排序和延迟。",
+        "tradeoff": "别名和词组对通用短文本有效，新表达及领域歧义靠失败样本观察。准确证据不足时保留待确认，不按知识总量强配。",
+        "mechanism": "固定同一发行的测例及验收证据。改动检索阶段和知识发行分别复验，验证待授权引用与空结果，记录 p95。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "先解析目标与模块，再对现有发行中精确证据排序，关系只扩展当前可读成员。"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.cap.commercialization.cpc.has-scenario.scn.commercial.cpc-ops",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.commercialization.cpc@1",
+      "target": "scn.commercial.cpc-ops@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.commercial.cpc-ops.realized-by.fn.commercial.cpc-ops",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.commercial.cpc-ops@1",
+      "target": "fn.commercial.cpc-ops@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.commercial.cpc-ops.governs.fn.commercial.cpc-ops",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.commercial.cpc-ops@1",
+      "target": "fn.commercial.cpc-ops@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.commercial.cpc-ops.related-to.fn.commercial.cpc-ops",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.commercial.cpc-ops@1",
+      "target": "fn.commercial.cpc-ops@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.commercial.cpc-ops.related-to.rule.commercial.cpc-ops",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.commercial.cpc-ops@1",
+      "target": "rule.commercial.cpc-ops@1",
+      "reason": "下游操作按原规则和当次回执判断能否执行。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.commercial.cpc-ops.related-to.flow.commercial.cpc-ops",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.commercial.cpc-ops@1",
+      "target": "flow.commercial.cpc-ops@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.commercial.cpc-ops.related-to.check.commercial.cpc-ops",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "scn.commercial.cpc-ops@1",
+      "target": "check.commercial.cpc-ops@1",
+      "reason": "可用原场景输入复做正向与失败分支并对照权威凭证。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.commercialization.cpm.has-scenario.scn.commercial.cpm-ops",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.commercialization.cpm@1",
+      "target": "scn.commercial.cpm-ops@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.commercial.cpm-ops.realized-by.fn.commercial.cpm-ops",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.commercial.cpm-ops@1",
+      "target": "fn.commercial.cpm-ops@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.commercial.cpm-ops.governs.fn.commercial.cpm-ops",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.commercial.cpm-ops@1",
+      "target": "fn.commercial.cpm-ops@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.commercial.cpm-ops.related-to.fn.commercial.cpm-ops",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.commercial.cpm-ops@1",
+      "target": "fn.commercial.cpm-ops@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.commercial.cpm-ops.related-to.rule.commercial.cpm-ops",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.commercial.cpm-ops@1",
+      "target": "rule.commercial.cpm-ops@1",
+      "reason": "下游操作按原规则和当次回执判断能否执行。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.commercial.cpm-ops.related-to.flow.commercial.cpm-ops",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.commercial.cpm-ops@1",
+      "target": "flow.commercial.cpm-ops@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.commercial.cpm-ops.related-to.check.commercial.cpm-ops",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "scn.commercial.cpm-ops@1",
+      "target": "check.commercial.cpm-ops@1",
+      "reason": "可用原场景输入复做正向与失败分支并对照权威凭证。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.commercialization.cpa.has-scenario.scn.commercial.cpa-ops",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.commercialization.cpa@1",
+      "target": "scn.commercial.cpa-ops@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.commercial.cpa-ops.realized-by.fn.commercial.cpa-ops",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.commercial.cpa-ops@1",
+      "target": "fn.commercial.cpa-ops@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.commercial.cpa-ops.governs.fn.commercial.cpa-ops",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.commercial.cpa-ops@1",
+      "target": "fn.commercial.cpa-ops@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.commercial.cpa-ops.related-to.fn.commercial.cpa-ops",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.commercial.cpa-ops@1",
+      "target": "fn.commercial.cpa-ops@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.commercial.cpa-ops.related-to.rule.commercial.cpa-ops",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.commercial.cpa-ops@1",
+      "target": "rule.commercial.cpa-ops@1",
+      "reason": "下游操作按原规则和当次回执判断能否执行。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.commercial.cpa-ops.related-to.flow.commercial.cpa-ops",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.commercial.cpa-ops@1",
+      "target": "flow.commercial.cpa-ops@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.commercial.cpa-ops.related-to.check.commercial.cpa-ops",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "scn.commercial.cpa-ops@1",
+      "target": "check.commercial.cpa-ops@1",
+      "reason": "可用原场景输入复做正向与失败分支并对照权威凭证。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.commercialization.lead.has-scenario.scn.commercial.lead-ops",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.commercialization.lead@1",
+      "target": "scn.commercial.lead-ops@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.commercial.lead-ops.realized-by.fn.commercial.lead-ops",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.commercial.lead-ops@1",
+      "target": "fn.commercial.lead-ops@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.commercial.lead-ops.governs.fn.commercial.lead-ops",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.commercial.lead-ops@1",
+      "target": "fn.commercial.lead-ops@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.commercial.lead-ops.related-to.fn.commercial.lead-ops",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.commercial.lead-ops@1",
+      "target": "fn.commercial.lead-ops@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.commercial.lead-ops.related-to.rule.commercial.lead-ops",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.commercial.lead-ops@1",
+      "target": "rule.commercial.lead-ops@1",
+      "reason": "下游操作按原规则和当次回执判断能否执行。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.commercial.lead-ops.related-to.flow.commercial.lead-ops",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.commercial.lead-ops@1",
+      "target": "flow.commercial.lead-ops@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.commercial.lead-ops.related-to.check.commercial.lead-ops",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "scn.commercial.lead-ops@1",
+      "target": "check.commercial.lead-ops@1",
+      "reason": "可用原场景输入复做正向与失败分支并对照权威凭证。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.commercial.cpa-ops.related-to.flow.commercial.lead-ops",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.commercial.cpa-ops@1",
+      "target": "flow.commercial.lead-ops@1",
+      "reason": "媒体接收回执和销售团队在 CRM 生成的合格证据分开核对。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.commercialization.placement.has-scenario.scn.commercial.placement-ops",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.commercialization.placement@1",
+      "target": "scn.commercial.placement-ops@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.commercial.placement-ops.realized-by.fn.commercial.placement-ops",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.commercial.placement-ops@1",
+      "target": "fn.commercial.placement-ops@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.commercial.placement-ops.governs.fn.commercial.placement-ops",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.commercial.placement-ops@1",
+      "target": "fn.commercial.placement-ops@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.commercial.placement-ops.related-to.fn.commercial.placement-ops",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.commercial.placement-ops@1",
+      "target": "fn.commercial.placement-ops@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.commercial.placement-ops.related-to.rule.commercial.placement-ops",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.commercial.placement-ops@1",
+      "target": "rule.commercial.placement-ops@1",
+      "reason": "下游操作按原规则和当次回执判断能否执行。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.commercial.placement-ops.related-to.flow.commercial.placement-ops",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.commercial.placement-ops@1",
+      "target": "flow.commercial.placement-ops@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.commercial.placement-ops.related-to.check.commercial.placement-ops",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "scn.commercial.placement-ops@1",
+      "target": "check.commercial.placement-ops@1",
+      "reason": "可用原场景输入复做正向与失败分支并对照权威凭证。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.commercialization.offer.has-scenario.scn.commercial.offer-ops",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.commercialization.offer@1",
+      "target": "scn.commercial.offer-ops@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.commercial.offer-ops.realized-by.fn.commercial.offer-ops",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.commercial.offer-ops@1",
+      "target": "fn.commercial.offer-ops@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.commercial.offer-ops.governs.fn.commercial.offer-ops",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.commercial.offer-ops@1",
+      "target": "fn.commercial.offer-ops@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.commercial.offer-ops.related-to.fn.commercial.offer-ops",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.commercial.offer-ops@1",
+      "target": "fn.commercial.offer-ops@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.commercial.offer-ops.related-to.rule.commercial.offer-ops",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.commercial.offer-ops@1",
+      "target": "rule.commercial.offer-ops@1",
+      "reason": "下游操作按原规则和当次回执判断能否执行。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.commercial.offer-ops.related-to.flow.commercial.offer-ops",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.commercial.offer-ops@1",
+      "target": "flow.commercial.offer-ops@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.commercial.offer-ops.related-to.check.commercial.offer-ops",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "scn.commercial.offer-ops@1",
+      "target": "check.commercial.offer-ops@1",
+      "reason": "可用原场景输入复做正向与失败分支并对照权威凭证。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.commercialization.cps.has-scenario.scn.commercial.cps-ops",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.commercialization.cps@1",
+      "target": "scn.commercial.cps-ops@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.commercial.cps-ops.realized-by.fn.commercial.cps-ops",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.commercial.cps-ops@1",
+      "target": "fn.commercial.cps-ops@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.commercial.cps-ops.governs.fn.commercial.cps-ops",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.commercial.cps-ops@1",
+      "target": "fn.commercial.cps-ops@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.commercial.cps-ops.related-to.fn.commercial.cps-ops",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.commercial.cps-ops@1",
+      "target": "fn.commercial.cps-ops@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.commercial.cps-ops.related-to.rule.commercial.cps-ops",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.commercial.cps-ops@1",
+      "target": "rule.commercial.cps-ops@1",
+      "reason": "下游操作按原规则和当次回执判断能否执行。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.commercial.cps-ops.related-to.flow.commercial.cps-ops",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.commercial.cps-ops@1",
+      "target": "flow.commercial.cps-ops@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.commercial.cps-ops.related-to.check.commercial.cps-ops",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "scn.commercial.cps-ops@1",
+      "target": "check.commercial.cps-ops@1",
+      "reason": "可用原场景输入复做正向与失败分支并对照权威凭证。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.commercialization.revenue.has-scenario.scn.commercial.revenue-ops",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.commercialization.revenue@1",
+      "target": "scn.commercial.revenue-ops@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.commercial.revenue-ops.realized-by.fn.commercial.revenue-ops",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.commercial.revenue-ops@1",
+      "target": "fn.commercial.revenue-ops@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.commercial.revenue-ops.governs.fn.commercial.revenue-ops",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.commercial.revenue-ops@1",
+      "target": "fn.commercial.revenue-ops@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.commercial.revenue-ops.related-to.fn.commercial.revenue-ops",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.commercial.revenue-ops@1",
+      "target": "fn.commercial.revenue-ops@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.commercial.revenue-ops.related-to.rule.commercial.revenue-ops",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.commercial.revenue-ops@1",
+      "target": "rule.commercial.revenue-ops@1",
+      "reason": "下游操作按原规则和当次回执判断能否执行。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.commercial.revenue-ops.related-to.flow.commercial.revenue-ops",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.commercial.revenue-ops@1",
+      "target": "flow.commercial.revenue-ops@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.commercial.revenue-ops.related-to.check.commercial.revenue-ops",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "scn.commercial.revenue-ops@1",
+      "target": "check.commercial.revenue-ops@1",
+      "reason": "可用原场景输入复做正向与失败分支并对照权威凭证。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.saas.commercial-product.contains.cap.commercial.offer-version",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.saas.commercial-product@1",
+      "target": "cap.commercial.offer-version@1",
+      "reason": "上位能力负责同一对象的全程，子能力有独立可查询的工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.commercial.offer-version.has-scenario.scn.commercial.offer-ops",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.commercial.offer-version@1",
+      "target": "scn.commercial.offer-ops@1",
+      "reason": "使用同一岗位场景验证该职责的输入和可追溯结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": false
+    },
+    {
+      "id": "rel.cap.saas.commercial-product.contains.cap.commercial.sale-eligibility",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.saas.commercial-product@1",
+      "target": "cap.commercial.sale-eligibility@1",
+      "reason": "上位能力负责同一对象的全程，子能力有独立可查询的工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.commercial.sale-eligibility.has-scenario.scn.commercial.offer-ops",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.commercial.sale-eligibility@1",
+      "target": "scn.commercial.offer-ops@1",
+      "reason": "使用同一岗位场景验证该职责的输入和可追溯结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": false
+    },
+    {
+      "id": "rel.cap.saas.metered-pricing.contains.cap.commercial.adjustment-review",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.saas.metered-pricing@1",
+      "target": "cap.commercial.adjustment-review@1",
+      "reason": "上位能力负责同一对象的全程，子能力有独立可查询的工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.commercial.adjustment-review.has-scenario.scn.commercial.cps-ops",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.commercial.adjustment-review@1",
+      "target": "scn.commercial.cps-ops@1",
+      "reason": "使用同一岗位场景验证该职责的输入和可追溯结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": false
+    },
+    {
+      "id": "rel.cap.saas.billing-settlement.contains.cap.commercial.split-receipt",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.saas.billing-settlement@1",
+      "target": "cap.commercial.split-receipt@1",
+      "reason": "上位能力负责同一对象的全程，子能力有独立可查询的工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.commercial.split-receipt.has-scenario.scn.commercial.cps-ops",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.commercial.split-receipt@1",
+      "target": "scn.commercial.cps-ops@1",
+      "reason": "使用同一岗位场景验证该职责的输入和可追溯结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": false
+    },
+    {
+      "id": "rel.cap.commercial.revenue-reconciliation.has-scenario.scn.commercial.revenue-ops",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.commercial.revenue-reconciliation@1",
+      "target": "scn.commercial.revenue-ops@1",
+      "reason": "使用同一岗位场景验证该职责的输入和可追溯结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": false
+    },
+    {
+      "id": "rel.cap.commercial.revenue-reconciliation.contains.cap.commercial.revenue-period",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.commercial.revenue-reconciliation@1",
+      "target": "cap.commercial.revenue-period@1",
+      "reason": "上位能力负责同一对象的全程，子能力有独立可查询的工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.commercial.revenue-period.has-scenario.scn.commercial.revenue-ops",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.commercial.revenue-period@1",
+      "target": "scn.commercial.revenue-ops@1",
+      "reason": "使用同一岗位场景验证该职责的输入和可追溯结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": false
+    },
+    {
+      "id": "rel.cap.commercial.revenue-reconciliation.contains.cap.commercial.cost-delta-evidence",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.commercial.revenue-reconciliation@1",
+      "target": "cap.commercial.cost-delta-evidence@1",
+      "reason": "上位能力负责同一对象的全程，子能力有独立可查询的工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.commercial.cost-delta-evidence.has-scenario.scn.commercial.revenue-ops",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.commercial.cost-delta-evidence@1",
+      "target": "scn.commercial.revenue-ops@1",
+      "reason": "使用同一岗位场景验证该职责的输入和可追溯结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": false
+    },
+    {
+      "id": "rel.check.discovery.natural-business-questions.related-to.cap.marketing.new-users",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.discovery.natural-business-questions@1",
+      "target": "cap.marketing.new-users@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.discovery.natural-business-questions.related-to.tech.discovery.authorized-module-retrieval",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.discovery.natural-business-questions@1",
+      "target": "tech.discovery.authorized-module-retrieval@1",
+      "reason": "用同一发行冻结短名、原题和换说专项数据。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    }
+  ]
+}

@@ -1,0 +1,950 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-55",
+  "batchId": "batch.operator-exceptions-and-evidence",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "scn.open-platform.quota-operator-receipts",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "应用配额不足后的分级排队与复核",
+      "summary": "同 scope 共享的已核实额度与通道实时恢复速率分别显示；已撤权不恢复；同原意图返回当前回执。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration",
+        "terminal": "terminal.ops"
+      },
+      "scope": "应用配额不足后的分级排队与复核，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "合作应用 K3 在业务高峰对两个不同接口调用，发现同一 scope 的剩余当日额度只有 20 次。门店查单待回执，另有低优先级报表查询。",
+        "path": "值班查看应用、授权范围、调用分组及剩余，确认是额度见底、瞬时限速还是已撤权。先暂停非关键取数，检查关键原单的可查询状态。申请提额需要负责人批准，持续展示恢复原因。",
+        "outcome": "同 scope 共享的已核实额度与通道实时恢复速率分别显示；已撤权不恢复；同原意图返回当前回执。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "同 scope 共享的已核实额度与通道实时恢复速率分别显示；已撤权不恢复；同原意图返回当前回执。"
+        }
+      ]
+    },
+    {
+      "id": "fn.open-platform.quota-operator-receipts",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "办理应用配额不足后的分级排队与复核",
+      "summary": "同 scope 共享的已核实额度与通道实时恢复速率分别显示；已撤权不恢复；同原意图返回当前回执。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration",
+        "terminal": "terminal.ops"
+      },
+      "scope": "应用配额不足后的分级排队与复核，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "应用与授权范围、配额剩余及更新时间、排队原因与下游回执",
+        "behavior": "值班查看应用、授权范围、调用分组及剩余，确认是额度见底、瞬时限速还是已撤权。先暂停非关键取数，检查关键原单的可查询状态。申请提额需要负责人批准，持续展示恢复原因。",
+        "outcome": "同 scope 共享的已核实额度与通道实时恢复速率分别显示；已撤权不恢复；同原意图返回当前回执。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "同 scope 共享的已核实额度与通道实时恢复速率分别显示；已撤权不恢复；同原意图返回当前回执。"
+        }
+      ]
+    },
+    {
+      "id": "rule.open-platform.quota-operator-receipts",
+      "version": 1,
+      "type": "RULE",
+      "title": "应用配额不足后的分级排队与复核判断条件",
+      "summary": "先确认平台和合同范围。业务选优先级和告警的前提是额度有合法来源，撤权不得复用占额或旧凭证。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration",
+        "terminal": "terminal.ops"
+      },
+      "scope": "应用配额不足后的分级排队与复核，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "合作应用 K3 在业务高峰对两个不同接口调用，发现同一 scope 的剩余当日额度只有 20 次。门店查单待回执，另有低优先级报表查询。",
+        "decision": "先确认平台和合同范围。业务选优先级和告警的前提是额度有合法来源，撤权不得复用占额或旧凭证。",
+        "counterexample": "入口只报告“限流”时保留原错误码和延迟，分类前不自行调高额度。下游写入未知先查原意图。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "先确认平台和合同范围。业务选优先级和告警的前提是额度有合法来源，撤权不得复用占额或旧凭证。"
+        }
+      ]
+    },
+    {
+      "id": "case.open-platform.quota-operator-receipts.practice",
+      "version": 1,
+      "type": "CASE",
+      "title": "抖音免费配额与 Shopify 查询成本",
+      "summary": "抖音文档通过应用详情的配额管理看免费额度，并按资源说明刷新；Shopify GraphQL Admin API 的限制允许按查询成本消耗并随恢复速率补回。两类界面都需要区分权限与额度。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration",
+        "terminal": "terminal.ops"
+      },
+      "scope": "应用配额不足后的分级排队与复核，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "以同一应用多个动作耗尽资源的情境对照两类限制。",
+        "observation": "抖音文档通过应用详情的配额管理看免费额度，并按资源说明刷新；Shopify GraphQL Admin API 的限制允许按查询成本消耗并随恢复速率补回。两类界面都需要区分权限与额度。",
+        "limits": "接口、账户和套餐的实时阈值及计费按实际批准版本取证。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "抖音文档通过应用详情的配额管理看免费额度，并按资源说明刷新；Shopify GraphQL Admin API 的限制允许按查询成本消耗并随恢复速率补回。两类界面都需要区分权限与额度。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "抖音管理中心可按应用查看免费配额。",
+          "evidence": [
+            {
+              "source": "src.douyin.free-quota-console",
+              "locator": "免费配额数在哪里查看；免费额度用完如何更新",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Shopify GraphQL Admin API 的限额按照查询成本模型计量。",
+          "evidence": [
+            {
+              "source": "src.shopify.graphql-query-cost",
+              "locator": "GraphQL Admin API rate limits / Calculated query cost",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ux.open-platform.quota-operator-receipts",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "应用配额不足后的分级排队与复核工作台",
+      "summary": "同 scope 共享的已核实额度与通道实时恢复速率分别显示；已撤权不恢复；同原意图返回当前回执。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration",
+        "terminal": "terminal.ops"
+      },
+      "scope": "应用配额不足后的分级排队与复核，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "同 scope 共享的已核实额度与通道实时恢复速率分别显示；已撤权不恢复；同原意图返回当前回执。",
+        "navigation": "开发者中心 / 应用运行 / 配额与调用回执",
+        "layout": "左侧按交易键定位原记录，右侧逐个核对业务输入、处置依据和下游回执。",
+        "elements": "应用与授权范围用于定位共享额度权威。配额剩余及更新时间用于区分固定配额和连续速度。排队原因与下游回执用于阻止误重试和重复订单。",
+        "actions": "核对并发起复核。同 scope 共享的已核实额度与通道实时恢复速率分别显示；已撤权不恢复；同原意图返回当前回执。。",
+        "states": "待核。原凭证、适用版本或有权回执不足。入口只报告“限流”时保留原错误码和延迟，分类前不自行调高额度。下游写入未知先查原意图。。",
+        "permissions": "开放平台应用负责人和支持值班可读取被授权的主体及出单范围。会产生账变或投放承诺的动作需要经有权岗位批准。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "同 scope 共享的已核实额度与通道实时恢复速率分别显示；已撤权不恢复；同原意图返回当前回执。"
+        }
+      ]
+    },
+    {
+      "id": "flow.open-platform.quota-operator-receipts",
+      "version": 1,
+      "type": "FLOW",
+      "title": "应用配额不足后的分级排队与复核协作流程",
+      "summary": "同 scope 共享的已核实额度与通道实时恢复速率分别显示；已撤权不恢复；同原意图返回当前回执。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration",
+        "terminal": "terminal.ops"
+      },
+      "scope": "应用配额不足后的分级排队与复核，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "合作应用 K3 在业务高峰对两个不同接口调用，发现同一 scope 的剩余当日额度只有 20 次。门店查单待回执，另有低优先级报表查询。",
+        "steps": "分类；受控恢复",
+        "branches": "未知时不放行；失权维持停止；固定周期/速率/撤权"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "同 scope 共享的已核实额度与通道实时恢复速率分别显示；已撤权不恢复；同原意图返回当前回执。"
+        }
+      ]
+    },
+    {
+      "id": "check.open-platform.quota-operator-receipts",
+      "version": 1,
+      "type": "CHECK",
+      "title": "应用配额不足后的分级排队与复核验收",
+      "summary": "同 scope 共享的已核实额度与通道实时恢复速率分别显示；已撤权不恢复；同原意图返回当前回执。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration",
+        "terminal": "terminal.ops"
+      },
+      "scope": "应用配额不足后的分级排队与复核，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "合作应用 K3 在业务高峰对两个不同接口调用，发现同一 scope 的剩余当日额度只有 20 次。门店查单待回执，另有低优先级报表查询。",
+        "action": "值班查看应用、授权范围、调用分组及剩余，确认是额度见底、瞬时限速还是已撤权。先暂停非关键取数，检查关键原单的可查询状态。申请提额需要负责人批准，持续展示恢复原因。",
+        "assertions": "同 scope 共享的已核实额度与通道实时恢复速率分别显示；已撤权不恢复；同原意图返回当前回执。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "同 scope 共享的已核实额度与通道实时恢复速率分别显示；已撤权不恢复；同原意图返回当前回执。"
+        }
+      ]
+    },
+    {
+      "id": "scn.open-platform.bulk-operator-receipts",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "开放平台批处理的逐行核对与续办",
+      "summary": "恢复批次引用原批次和失败行，已成功不重复写。当前授权拒绝时输出受限回执，不以内部分片状态推定业务完成。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration",
+        "terminal": "terminal.ops"
+      },
+      "scope": "开放平台批处理的逐行核对与续办，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "导入 6 条构拟业务变更。批次超时，只收到前两条成功、第三条校验拒绝；另三条状态未知，服务凭证已轮换。",
+        "path": "用原批次、已授权的商家、行标识和业务对象核对逐行账。第三条纠正材料后用原意图续办；后三条先查权威状态，再决定是否续办。只展示该应用可处理的回执字段。",
+        "outcome": "恢复批次引用原批次和失败行，已成功不重复写。当前授权拒绝时输出受限回执，不以内部分片状态推定业务完成。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "恢复批次引用原批次和失败行，已成功不重复写。当前授权拒绝时输出受限回执，不以内部分片状态推定业务完成。"
+        }
+      ]
+    },
+    {
+      "id": "fn.open-platform.bulk-operator-receipts",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "办理开放平台批处理的逐行核对与续办",
+      "summary": "恢复批次引用原批次和失败行，已成功不重复写。当前授权拒绝时输出受限回执，不以内部分片状态推定业务完成。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration",
+        "terminal": "terminal.ops"
+      },
+      "scope": "开放平台批处理的逐行核对与续办，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "批次号及输入版、逐行状态与原单、当前应用授权",
+        "behavior": "用原批次、已授权的商家、行标识和业务对象核对逐行账。第三条纠正材料后用原意图续办；后三条先查权威状态，再决定是否续办。只展示该应用可处理的回执字段。",
+        "outcome": "恢复批次引用原批次和失败行，已成功不重复写。当前授权拒绝时输出受限回执，不以内部分片状态推定业务完成。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "恢复批次引用原批次和失败行，已成功不重复写。当前授权拒绝时输出受限回执，不以内部分片状态推定业务完成。"
+        }
+      ]
+    },
+    {
+      "id": "rule.open-platform.bulk-operator-receipts",
+      "version": 1,
+      "type": "RULE",
+      "title": "开放平台批处理的逐行核对与续办判断条件",
+      "summary": "批次完成信号和逐行响应必须分别核对。同一业务对象与原意图状态以权威写入服务确认，权限随当前授权生效。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration",
+        "terminal": "terminal.ops"
+      },
+      "scope": "开放平台批处理的逐行核对与续办，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "导入 6 条构拟业务变更。批次超时，只收到前两条成功、第三条校验拒绝；另三条状态未知，服务凭证已轮换。",
+        "decision": "批次完成信号和逐行响应必须分别核对。同一业务对象与原意图状态以权威写入服务确认，权限随当前授权生效。",
+        "counterexample": "批次状态未知时暂停写入，先核对逐行回执，保存结果的下载期限，只允许受控补办。文件校验错误和领域拒绝单列。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "批次完成信号和逐行响应必须分别核对。同一业务对象与原意图状态以权威写入服务确认，权限随当前授权生效。"
+        }
+      ]
+    },
+    {
+      "id": "case.open-platform.bulk-operator-receipts.practice",
+      "version": 1,
+      "type": "CASE",
+      "title": "Shopify 异步导入与 ERPNext 模板导入",
+      "summary": "Shopify 批量 mutation 完成可取结果文件，某些失败可取部分结果。ERPNext Data Import 提供模板、校验反馈和导入日志。内外批次分别管理权限和最终业务回执。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration",
+        "terminal": "terminal.ops"
+      },
+      "scope": "开放平台批处理的逐行核对与续办，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "公开操作中比较上传、状态变化、失败文件和逐行回执。",
+        "observation": "Shopify 批量 mutation 完成可取结果文件，某些失败可取部分结果。ERPNext Data Import 提供模板、校验反馈和导入日志。内外批次分别管理权限和最终业务回执。",
+        "limits": "结果下载期限与行重放许可取决于实际 API 版本和角色，无真实批次数据。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "Shopify 批量 mutation 完成可取结果文件，某些失败可取部分结果。ERPNext Data Import 提供模板、校验反馈和导入日志。内外批次分别管理权限和最终业务回执。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Shopify 异步批量操作可返回全量结果或在部分失败时返回部分结果。",
+          "evidence": [
+            {
+              "source": "src.shopify.admin-bulk-row-results",
+              "locator": "Retrieve the results",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "ERPNext 的导入流程区分模板校验和导入日志。",
+          "evidence": [
+            {
+              "source": "src.frappe.data-import-validation",
+              "locator": "Importing Data / Import Log",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ux.open-platform.bulk-operator-receipts",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "开放平台批处理的逐行核对与续办工作台",
+      "summary": "恢复批次引用原批次和失败行，已成功不重复写。当前授权拒绝时输出受限回执，不以内部分片状态推定业务完成。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration",
+        "terminal": "terminal.ops"
+      },
+      "scope": "开放平台批处理的逐行核对与续办，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "恢复批次引用原批次和失败行，已成功不重复写。当前授权拒绝时输出受限回执，不以内部分片状态推定业务完成。",
+        "navigation": "开放平台 / 批次与导入 / 失败行复核和续办",
+        "layout": "左侧按交易键定位原记录，右侧逐个核对业务输入、处置依据和下游回执。",
+        "elements": "批次号及输入版用于逐行对应上传文件和操作版本。逐行状态与原单用于区分已提交、拒绝和未知。当前应用授权用于重新验证适用商家及对象。",
+        "actions": "核对并发起复核。恢复批次引用原批次和失败行，已成功不重复写。当前授权拒绝时输出受限回执，不以内部分片状态推定业务完成。。",
+        "states": "待核。原凭证、适用版本或有权回执不足。批次状态未知时暂停写入，先核对逐行回执，保存结果的下载期限，只允许受控补办。文件校验错误和领域拒绝单列。。",
+        "permissions": "生态开发者和平台数据运营可读取被授权的主体及出单范围。会产生账变或投放承诺的动作需要经有权岗位批准。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "恢复批次引用原批次和失败行，已成功不重复写。当前授权拒绝时输出受限回执，不以内部分片状态推定业务完成。"
+        }
+      ]
+    },
+    {
+      "id": "flow.open-platform.bulk-operator-receipts",
+      "version": 1,
+      "type": "FLOW",
+      "title": "开放平台批处理的逐行核对与续办协作流程",
+      "summary": "恢复批次引用原批次和失败行，已成功不重复写。当前授权拒绝时输出受限回执，不以内部分片状态推定业务完成。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration",
+        "terminal": "terminal.ops"
+      },
+      "scope": "开放平台批处理的逐行核对与续办，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "导入 6 条构拟业务变更。批次超时，只收到前两条成功、第三条校验拒绝；另三条状态未知，服务凭证已轮换。",
+        "steps": "受理；恢复",
+        "branches": "越权行拒绝；无权限观察受限；批次受理"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "恢复批次引用原批次和失败行，已成功不重复写。当前授权拒绝时输出受限回执，不以内部分片状态推定业务完成。"
+        }
+      ]
+    },
+    {
+      "id": "check.open-platform.bulk-operator-receipts",
+      "version": 1,
+      "type": "CHECK",
+      "title": "开放平台批处理的逐行核对与续办验收",
+      "summary": "恢复批次引用原批次和失败行，已成功不重复写。当前授权拒绝时输出受限回执，不以内部分片状态推定业务完成。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration",
+        "terminal": "terminal.ops"
+      },
+      "scope": "开放平台批处理的逐行核对与续办，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "导入 6 条构拟业务变更。批次超时，只收到前两条成功、第三条校验拒绝；另三条状态未知，服务凭证已轮换。",
+        "action": "用原批次、已授权的商家、行标识和业务对象核对逐行账。第三条纠正材料后用原意图续办；后三条先查权威状态，再决定是否续办。只展示该应用可处理的回执字段。",
+        "assertions": "恢复批次引用原批次和失败行，已成功不重复写。当前授权拒绝时输出受限回执，不以内部分片状态推定业务完成。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "恢复批次引用原批次和失败行，已成功不重复写。当前授权拒绝时输出受限回执，不以内部分片状态推定业务完成。"
+        }
+      ]
+    },
+    {
+      "id": "scn.b-end.dashboard-operator-receipts",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "指标异常从看板钻取到岗位原单",
+      "summary": "从看板到原单保留范围和口径，缺权限时给出申请渠道，部分数据失败保留未知和最近可信时点。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.analytics",
+        "terminal": "terminal.ops"
+      },
+      "scope": "指标异常从看板钻取到岗位原单，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "同一团队“本期未结退款”显示 25 笔，其中 3 笔未经审核。主管按渠道查看，代理只获准自己门店；前一天的瓦片刷新仍在等待。",
+        "path": "先看指标定义、时间和刷新状态，再钻到经过权限裁剪的列表和原单；详情按原事件查审核，转派或补充材料表单回显新旧版本和服务器确认。",
+        "outcome": "从看板到原单保留范围和口径，缺权限时给出申请渠道，部分数据失败保留未知和最近可信时点。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "从看板到原单保留范围和口径，缺权限时给出申请渠道，部分数据失败保留未知和最近可信时点。"
+        }
+      ]
+    },
+    {
+      "id": "fn.b-end.dashboard-operator-receipts",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "办理指标异常从看板钻取到岗位原单",
+      "summary": "从看板到原单保留范围和口径，缺权限时给出申请渠道，部分数据失败保留未知和最近可信时点。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.analytics",
+        "terminal": "terminal.ops"
+      },
+      "scope": "指标异常从看板钻取到岗位原单，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "指标版本与时间窗、主体、渠道与权限、原单与回执",
+        "behavior": "先看指标定义、时间和刷新状态，再钻到经过权限裁剪的列表和原单；详情按原事件查审核，转派或补充材料表单回显新旧版本和服务器确认。",
+        "outcome": "从看板到原单保留范围和口径，缺权限时给出申请渠道，部分数据失败保留未知和最近可信时点。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "从看板到原单保留范围和口径，缺权限时给出申请渠道，部分数据失败保留未知和最近可信时点。"
+        }
+      ]
+    },
+    {
+      "id": "rule.b-end.dashboard-operator-receipts",
+      "version": 1,
+      "type": "RULE",
+      "title": "指标异常从看板钻取到岗位原单判断条件",
+      "summary": "钻取入口从服务端重新核准主体与时间窗；原单可见权限以所属系统为准。异常办理成功必须有可回查的提交版本。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.analytics",
+        "terminal": "terminal.ops"
+      },
+      "scope": "指标异常从看板钻取到岗位原单，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "同一团队“本期未结退款”显示 25 笔，其中 3 笔未经审核。主管按渠道查看，代理只获准自己门店；前一天的瓦片刷新仍在等待。",
+        "decision": "钻取入口从服务端重新核准主体与时间窗；原单可见权限以所属系统为准。异常办理成功必须有可回查的提交版本。",
+        "counterexample": "分享链接打开后按接收人授权查询。范围变化、源报表被移除、数据延迟时解释影响并支持按最近可信时点核查。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "钻取入口从服务端重新核准主体与时间窗；原单可见权限以所属系统为准。异常办理成功必须有可回查的提交版本。"
+        }
+      ]
+    },
+    {
+      "id": "case.b-end.dashboard-operator-receipts.practice",
+      "version": 1,
+      "type": "CASE",
+      "title": "Power BI 的看板入口与 Ant Design 对象操作",
+      "summary": "Power BI 瓦片会指向原报表或自定义位置，动作受权限和类型影响。Ant Design 用围绕目标对象的直接操作解释交互。看板决定导航上下文，业务系统确认具体操作及权限。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.analytics",
+        "terminal": "terminal.ops"
+      },
+      "scope": "指标异常从看板钻取到岗位原单，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "以同一异常从指标、列表到原单处置。",
+        "observation": "Power BI 瓦片会指向原报表或自定义位置，动作受权限和类型影响。Ant Design 用围绕目标对象的直接操作解释交互。看板决定导航上下文，业务系统确认具体操作及权限。",
+        "limits": "实际数仓刷新、各岗位目录权限和审批回执另需授权取证。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "Power BI 瓦片会指向原报表或自定义位置，动作受权限和类型影响。Ant Design 用围绕目标对象的直接操作解释交互。看板决定导航上下文，业务系统确认具体操作及权限。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Power BI 瓦片操作选项随类型与权限变化，可能跳原来源或自定义位置。",
+          "evidence": [
+            {
+              "source": "src.microsoft.powerbi-tile-source-permissions",
+              "locator": "Interact with tiles；Select a tile；Considerations",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Ant Design 在对象附近提供直接编辑的交互示例。",
+          "evidence": [
+            {
+              "source": "src.ant.action-at-object",
+              "locator": "直截了当 / 行内编辑",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ux.b-end.dashboard-operator-receipts",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "指标异常从看板钻取到岗位原单工作台",
+      "summary": "从看板到原单保留范围和口径，缺权限时给出申请渠道，部分数据失败保留未知和最近可信时点。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.analytics",
+        "terminal": "terminal.ops"
+      },
+      "scope": "指标异常从看板钻取到岗位原单，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "从看板到原单保留范围和口径，缺权限时给出申请渠道，部分数据失败保留未知和最近可信时点。",
+        "navigation": "运营工作台 / 指标追踪 / 异常、钻取及复核",
+        "layout": "左侧按交易键定位原记录，右侧逐个核对业务输入、处置依据和下游回执。",
+        "elements": "指标版本与时间窗用于唯一口径和实际刷新。主体、渠道与权限用于只读获准范围。原单与回执用于证明跳转和最新审批。",
+        "actions": "核对并发起复核。从看板到原单保留范围和口径，缺权限时给出申请渠道，部分数据失败保留未知和最近可信时点。。",
+        "states": "待核。原凭证、适用版本或有权回执不足。分享链接打开后按接收人授权查询。范围变化、源报表被移除、数据延迟时解释影响并支持按最近可信时点核查。。",
+        "permissions": "运营主管及受权的运营专员可读取被授权的主体及出单范围。会产生账变或投放承诺的动作需要经有权岗位批准。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "从看板到原单保留范围和口径，缺权限时给出申请渠道，部分数据失败保留未知和最近可信时点。"
+        }
+      ]
+    },
+    {
+      "id": "flow.b-end.dashboard-operator-receipts",
+      "version": 1,
+      "type": "FLOW",
+      "title": "指标异常从看板钻取到岗位原单协作流程",
+      "summary": "从看板到原单保留范围和口径，缺权限时给出申请渠道，部分数据失败保留未知和最近可信时点。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.analytics",
+        "terminal": "terminal.ops"
+      },
+      "scope": "指标异常从看板钻取到岗位原单，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "同一团队“本期未结退款”显示 25 笔，其中 3 笔未经审核。主管按渠道查看，代理只获准自己门店；前一天的瓦片刷新仍在等待。",
+        "steps": "定位指标；找原单；操作回执",
+        "branches": "未知数据不归零；权限变化提示申请；冲突重新回读；有条件钻取入口；状态和处理人"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "从看板到原单保留范围和口径，缺权限时给出申请渠道，部分数据失败保留未知和最近可信时点。"
+        }
+      ]
+    },
+    {
+      "id": "check.b-end.dashboard-operator-receipts",
+      "version": 1,
+      "type": "CHECK",
+      "title": "指标异常从看板钻取到岗位原单验收",
+      "summary": "从看板到原单保留范围和口径，缺权限时给出申请渠道，部分数据失败保留未知和最近可信时点。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.analytics",
+        "terminal": "terminal.ops"
+      },
+      "scope": "指标异常从看板钻取到岗位原单，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "同一团队“本期未结退款”显示 25 笔，其中 3 笔未经审核。主管按渠道查看，代理只获准自己门店；前一天的瓦片刷新仍在等待。",
+        "action": "先看指标定义、时间和刷新状态，再钻到经过权限裁剪的列表和原单；详情按原事件查审核，转派或补充材料表单回显新旧版本和服务器确认。",
+        "assertions": "从看板到原单保留范围和口径，缺权限时给出申请渠道，部分数据失败保留未知和最近可信时点。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "从看板到原单保留范围和口径，缺权限时给出申请渠道，部分数据失败保留未知和最近可信时点。"
+        }
+      ]
+    },
+    {
+      "id": "cap.integration.scope-quota",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "应用配额与恢复回执",
+      "summary": "按应用、授权范围、资源计量和恢复机制管理开放额度。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration",
+        "terminal": "terminal.ops"
+      },
+      "scope": "应用配额不足后的分级排队与复核，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "有权应用可回查额度、异常和恢复状态。",
+        "boundary": "瞬时限速、固定配额与权限不互替。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按应用、授权范围、资源计量和恢复机制管理开放额度。"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.cap.integration.quota.has-scenario.scn.open-platform.quota-operator-receipts",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.integration.quota@1",
+      "target": "scn.open-platform.quota-operator-receipts@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.open-platform.quota-operator-receipts.realized-by.fn.open-platform.quota-operator-receipts",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.open-platform.quota-operator-receipts@1",
+      "target": "fn.open-platform.quota-operator-receipts@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.open-platform.quota-operator-receipts.governs.fn.open-platform.quota-operator-receipts",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.open-platform.quota-operator-receipts@1",
+      "target": "fn.open-platform.quota-operator-receipts@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.open-platform.quota-operator-receipts.related-to.fn.open-platform.quota-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.open-platform.quota-operator-receipts@1",
+      "target": "fn.open-platform.quota-operator-receipts@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.open-platform.quota-operator-receipts.related-to.rule.open-platform.quota-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.open-platform.quota-operator-receipts@1",
+      "target": "rule.open-platform.quota-operator-receipts@1",
+      "reason": "下游操作按原规则和当次回执判断能否执行。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.open-platform.quota-operator-receipts.related-to.flow.open-platform.quota-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.open-platform.quota-operator-receipts@1",
+      "target": "flow.open-platform.quota-operator-receipts@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.open-platform.quota-operator-receipts.related-to.check.open-platform.quota-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "scn.open-platform.quota-operator-receipts@1",
+      "target": "check.open-platform.quota-operator-receipts@1",
+      "reason": "可用原场景输入复做正向与失败分支并对照权威凭证。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.integration.bulk.has-scenario.scn.open-platform.bulk-operator-receipts",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.integration.bulk@1",
+      "target": "scn.open-platform.bulk-operator-receipts@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.open-platform.bulk-operator-receipts.realized-by.fn.open-platform.bulk-operator-receipts",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.open-platform.bulk-operator-receipts@1",
+      "target": "fn.open-platform.bulk-operator-receipts@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.open-platform.bulk-operator-receipts.governs.fn.open-platform.bulk-operator-receipts",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.open-platform.bulk-operator-receipts@1",
+      "target": "fn.open-platform.bulk-operator-receipts@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.open-platform.bulk-operator-receipts.related-to.fn.open-platform.bulk-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.open-platform.bulk-operator-receipts@1",
+      "target": "fn.open-platform.bulk-operator-receipts@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.open-platform.bulk-operator-receipts.related-to.rule.open-platform.bulk-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.open-platform.bulk-operator-receipts@1",
+      "target": "rule.open-platform.bulk-operator-receipts@1",
+      "reason": "下游操作按原规则和当次回执判断能否执行。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.open-platform.bulk-operator-receipts.related-to.flow.open-platform.bulk-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.open-platform.bulk-operator-receipts@1",
+      "target": "flow.open-platform.bulk-operator-receipts@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.open-platform.bulk-operator-receipts.related-to.check.open-platform.bulk-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "scn.open-platform.bulk-operator-receipts@1",
+      "target": "check.open-platform.bulk-operator-receipts@1",
+      "reason": "可用原场景输入复做正向与失败分支并对照权威凭证。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.backoffice.dashboard.has-scenario.scn.b-end.dashboard-operator-receipts",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.backoffice.dashboard@1",
+      "target": "scn.b-end.dashboard-operator-receipts@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.b-end.dashboard-operator-receipts.realized-by.fn.b-end.dashboard-operator-receipts",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.b-end.dashboard-operator-receipts@1",
+      "target": "fn.b-end.dashboard-operator-receipts@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.b-end.dashboard-operator-receipts.governs.fn.b-end.dashboard-operator-receipts",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.b-end.dashboard-operator-receipts@1",
+      "target": "fn.b-end.dashboard-operator-receipts@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.b-end.dashboard-operator-receipts.related-to.fn.b-end.dashboard-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.b-end.dashboard-operator-receipts@1",
+      "target": "fn.b-end.dashboard-operator-receipts@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.b-end.dashboard-operator-receipts.related-to.rule.b-end.dashboard-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.b-end.dashboard-operator-receipts@1",
+      "target": "rule.b-end.dashboard-operator-receipts@1",
+      "reason": "下游操作按原规则和当次回执判断能否执行。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.b-end.dashboard-operator-receipts.related-to.flow.b-end.dashboard-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.b-end.dashboard-operator-receipts@1",
+      "target": "flow.b-end.dashboard-operator-receipts@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.b-end.dashboard-operator-receipts.related-to.check.b-end.dashboard-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "scn.b-end.dashboard-operator-receipts@1",
+      "target": "check.b-end.dashboard-operator-receipts@1",
+      "reason": "可用原场景输入复做正向与失败分支并对照权威凭证。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.integration.quota.contains.cap.integration.scope-quota",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.integration.quota@1",
+      "target": "cap.integration.scope-quota@1",
+      "reason": "上位能力负责同一对象的全程，子能力有独立可查询的工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.integration.scope-quota.has-scenario.scn.open-platform.quota-operator-receipts",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.integration.scope-quota@1",
+      "target": "scn.open-platform.quota-operator-receipts@1",
+      "reason": "以额度见底、应用已撤权和恢复前查原单验证。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": false
+    }
+  ]
+}

@@ -366,6 +366,9 @@ class ExploreRead {
         String topic = view.request.getParameter("topic");
         if (topic != null && !view.catalog().path("topics").has(topic)) throw ApiError.invalid("请选择此发行收录的专题");
         var candidates = ranked(view, topic, q, terms, false);
+        if (candidates.isEmpty() && q.length() >= 4) {
+            candidates = KnowledgeDiscovery.rank(view, topic, q, List.of(), List.of(), 32).cards();
+        }
         var page = view.page(candidates.stream().map(view::summary).toList());
         var facets = new ArrayList<>();
         for (var dim : DIMENSIONS) {

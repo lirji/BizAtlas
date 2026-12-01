@@ -61,6 +61,8 @@ type CoverageModule = {
 type Matrix = { release: Release; topics: number; plannedNodes: number; modules: CoverageModule[] };
 
 const packs = { LINKED: "精确包已登记", UNRESOLVED: "编排引用待核", NOT_LINKED: "尚未登记独立包" };
+const emptyStates = new Set<Section["state"]>(["MISSING", "RELATED_UNLINKED", "REUSABLE_OTHER_DOMAIN", "PACK_ONLY"]);
+const isApplicableGap = (section: Section) => section.expected && emptyStates.has(section.state);
 
 export function ModuleCompletenessWorkspace({ active }: { active: boolean }) {
   const [params] = useSearchParams();
@@ -75,16 +77,22 @@ function MatrixTable({ report }: { report: Matrix }) {
   const [topic, setTopic] = useState("");
   const [status, setStatus] = useState("");
   const [concern, setConcern] = useState("");
+  const [emptyColumn, setEmptyColumn] = useState("");
   const [coreOnly, setCoreOnly] = useState(false);
   const [selected, setSelected] = useState("");
   const detail = useRef<HTMLElement>(null);
   const query = term.trim().toLocaleLowerCase();
+  const blankCounts = new Map(report.modules.map(module => [module.key, module.sections.filter(isApplicableGap).length]));
   const modules = report.modules.filter(m => (!topic || topic === m.topic) && (!status || status === m.status)
       && (!concern || m.findings.some(finding => finding.concern === concern
         || concern === "editor" && finding.basis === "EDITOR_REVIEW"))
+      && (!emptyColumn || m.sections.some(section => isApplicableGap(section)
+        && (emptyColumn === "any" || emptyColumn === section.key)))
       && (!coreOnly || m.coreEmpty >= 2) && (!query || (m.title + " " + m.key).toLocaleLowerCase().includes(query)));
-  modules.sort((a, b) => b.coreEmpty - a.coreEmpty || a.knowledge - b.knowledge);
+  modules.sort((a, b) => (blankCounts.get(b.key) ?? 0) - (blankCounts.get(a.key) ?? 0) || a.knowledge - b.knowledge);
   const attention = report.modules.filter(module => module.coreEmpty >= 2).length;
+  const anyBlank = [...blankCounts.values()].filter(count => count > 0).length;
+  const multipleBlanks = [...blankCounts.values()].filter(count => count > 1).length;
   const chosen = modules.find(module => module.key === selected);
   const chosenKey = chosen?.key;
   useEffect(() => {
@@ -99,7 +107,7 @@ function MatrixTable({ report }: { report: Matrix }) {
     <div className="completeness-intro">
       <h2>业务模块完整性矩阵</h2>
       <p>探索发行 {report.release.sequence} · {report.topics} 个专题 · {report.modules.length} 个模块 · {report.plannedNodes} 个待建能力节点</p>
-      <p>有 {attention} 个模块的场景、功能、菜单、页面四项中至少两项为空。深度按已登记的走查显示，完成度还检查适用栏目和证据。</p>
+      <p>适用栏目为空的模块 {anyBlank} 个，其中两项及以上 {multipleBlanks} 个。场景、功能、菜单、页面四项中至少两项为空的模块 {attention} 个。</p>
       <p>有 {report.modules.filter(module => module.findings.length).length} 个模块有薄弱项线索或编辑走查记录。展开模块可核对依据。</p>
     </div>
     <div className="completeness-filters">
@@ -111,6 +119,9 @@ function MatrixTable({ report }: { report: Matrix }) {
       <Select aria-label="按薄弱项筛选" value={concern} onChange={setConcern}
         options={[{ value: "", label: "全部薄弱项" }, { value: "editor", label: "已有编辑走查" },
           ...Object.entries(concerns).map(([value, label]) => ({ value, label }))]} />
+      <Select aria-label="按适用空白栏目筛选" value={emptyColumn} onChange={setEmptyColumn} showSearch optionFilterProp="label"
+        options={[{ value: "", label: "所有栏目状态" }, { value: "any", label: "任一适用栏目为空" },
+          ...Object.entries(labels).map(([value, label]) => ({ value, label: `${label}为空` }))]} />
       <Button aria-pressed={coreOnly} type={coreOnly ? "primary" : "default"} onClick={() => setCoreOnly(!coreOnly)}>核心多项为空</Button>
     </div>
     <p aria-live="polite">当前显示 {modules.length} 个模块。空栏目可展开核对。</p>
@@ -133,7 +144,8 @@ function MatrixTable({ report }: { report: Matrix }) {
           <td>{statuses[module.status]}</td><td>{module.depth ?? "待走查"}</td>
           {module.sections.map(section => <td key={section.key}>
             <span className="completeness-count" data-state={section.state}
-              title={section.note ?? states[section.state]}>{section.state === "NOT_APPLICABLE" ? "不适用" : section.count}
+              title={section.note ?? states[section.state]}>{section.state === "NOT_APPLICABLE" ? "不适用"
+                : section.state === "UNASSESSED" ? "待核" : section.state === "UNREADABLE" ? "不可读" : section.count}
             </span>
           </td>)}
           <td>{module.plannedRelated}</td>
