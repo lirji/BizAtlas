@@ -13,10 +13,12 @@ jobs:
     timeout-minutes: 20
     env:
       BIZATLAS_AI_PROVIDER: "OFF"
+      BIZATLAS_PROFILE: acceptance
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -31,8 +33,11 @@ jobs:
         with:
           python-version: "3.12"
       - name: Validate release, knowledge and OpenAPI
+        env:
+          BIZATLAS_HISTORY_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
           python -m pip install jsonschema==4.25.1 openapi-spec-validator==0.7.2
+          python scripts/verify_seed_history.py "${BIZATLAS_HISTORY_BASE}"
           python scripts/verify_knowledge.py
           python -m openapi_spec_validator docs/technical-design/openapi.draft.json
       - name: Build and start local services
@@ -47,8 +52,8 @@ jobs:
       - name: Show failed startup evidence
         if: failure()
         run: |
-          if [ -f .runtime/backend.log ]; then tail -80 .runtime/backend.log; fi
-          if [ -f .runtime/frontend.log ]; then tail -30 .runtime/frontend.log; fi
+          if [ -f .runtime/acceptance/backend.log ]; then tail -80 .runtime/acceptance/backend.log; fi
+          if [ -f .runtime/acceptance/frontend.log ]; then tail -30 .runtime/acceptance/frontend.log; fi
       - name: Stop local services
         if: always()
         run: scripts/mvp-local down

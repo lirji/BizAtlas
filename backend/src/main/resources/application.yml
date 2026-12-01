@@ -55,5 +55,6 @@ bizatlas:
     concurrency: ${BIZATLAS_AI_CONCURRENCY:2}
   seed:
     enabled: ${BIZATLAS_ENABLE_SEED:false}
+    install-timeout-seconds: ${BIZATLAS_SEED_INSTALL_TIMEOUT_SECONDS:120}
     password: ${BIZATLAS_LOCAL_PASSWORD:}
     reader-password: ${BIZATLAS_READER_PASSWORD:}

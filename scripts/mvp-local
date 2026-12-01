@@ -15,7 +15,56 @@ set -a
 source "$envfile"
 set +a
 
-compose() { docker compose --env-file "$envfile" "$@"; }
+profile=${BIZATLAS_PROFILE:-daily}
+case "$profile" in
+  daily)
+    instance_dir=.runtime
+    project=bizatlas-local
+    export BIZATLAS_DB_PORT=${BIZATLAS_DB_PORT:-33307}
+    export BIZATLAS_DOCKER_SUBNET=${BIZATLAS_DOCKER_SUBNET:-10.254.182.0/28}
+    db_name=${BIZATLAS_DB_NAME:-bizatlas}
+    api_port=18701
+    web_port=15173
+    ;;
+  dev|acceptance)
+    instance_dir=.runtime/$profile
+    project=bizatlas-$profile
+    db_name=bizatlas
+    if [[ "$profile" == dev ]]; then
+      export BIZATLAS_DB_PORT=33311 BIZATLAS_DOCKER_SUBNET=10.254.189.0/28
+      api_port=18711
+      web_port=15183
+    else
+      export BIZATLAS_DB_PORT=33312 BIZATLAS_DOCKER_SUBNET=10.254.190.0/28
+      api_port=18712
+      web_port=15184
+    fi
+    # 避免非日常实例继承工作库连接或外发模型配置。
+    unset BIZATLAS_JDBC_URL
+    export BIZATLAS_AI_PROVIDER=OFF
+    ;;
+  *)
+    printf '%s\n' 'BIZATLAS_PROFILE 可用值为 daily、dev、acceptance。' >&2
+    exit 2
+    ;;
+esac
+[[ "$db_name" =~ ^[a-zA-Z0-9_]{1,64}$ ]] || { printf '%s\n' '无效的本机数据库名称。' >&2; exit 2; }
+mkdir -p "$instance_dir"
+web_dist="$PWD/$instance_dir/web-dist"
+export BIZATLAS_PORT=$api_port
+export BIZATLAS_API_ORIGIN="http://127.0.0.1:$api_port"
+export BIZATLAS_WEB_ORIGIN="http://127.0.0.1:$web_port"
+export BIZATLAS_JDBC_URL="${BIZATLAS_JDBC_URL:-jdbc:mysql://127.0.0.1:$BIZATLAS_DB_PORT/$db_name?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&preserveInstants=true}"
+
+compose() { docker compose --env-file "$envfile" -p "$project" "$@"; }
+mysql_query() {
+  compose exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_PASSWORD" exec mysql -u"$MYSQL_USER" --batch --skip-column-names "$1"' sh "$db_name"
+}
+seed_conflict() {
+  if grep -F '已登记的探索发行输入发生变更 ' "$instance_dir/backend.log" >&2 2>/dev/null; then
+    printf '%s\n' '发行摘要冲突。现有发行已保留，可先运行 status 和 backup 核对实例。' >&2
+  fi
+}
 maven() {
   if [[ -n "${BIZATLAS_MAVEN_SETTINGS:-}" ]]; then
     mvn -s "$BIZATLAS_MAVEN_SETTINGS" -gs "$BIZATLAS_MAVEN_SETTINGS" -f backend/pom.xml "$@"
@@ -38,9 +87,15 @@ wait_http() {
   local url=$1 label=$2 attempts=${3:-35}
   for _ in $(seq 1 "$attempts"); do
     if curl --max-time 2 -fsS "$url" >/dev/null 2>&1; then return; fi
+    if [[ "$label" == Java && -s "$instance_dir/backend.pid" ]] &&
+       ! kill -0 "$(cat "$instance_dir/backend.pid")" 2>/dev/null; then
+      seed_conflict
+      printf 'Java 启动退出。日志在 %s/backend.log\n' "$instance_dir" >&2
+      return 1
+    fi
     sleep 1
   done
-  printf '%s 启动超时。日志在 .runtime/\n' "$label" >&2
+  printf '%s 启动超时。日志在 %s/\n' "$label" "$instance_dir" >&2
   return 1
 }
 
@@ -55,56 +110,124 @@ stop() {
 
 case "${1:-up}" in
   up)
-    compose up -d --wait
+    compose up -d --wait mysql
     export BIZATLAS_ENABLE_SEED=true BIZATLAS_SECURE_COOKIE=false
-    export BIZATLAS_JDBC_URL="${BIZATLAS_JDBC_URL:-jdbc:mysql://127.0.0.1:${BIZATLAS_DB_PORT:-33307}/bizatlas?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&preserveInstants=true}"
     maven -q -DskipTests package
-    npm --prefix frontend ci
-    npm --prefix frontend run build
-    if [[ ! -s .runtime/backend.pid ]] || ! kill -0 "$(cat .runtime/backend.pid)" 2>/dev/null; then
-      # 正在运行的应用使用独立副本，重打包不会改写其类加载路径。
-      cp backend/target/bizatlas-0.1.0.jar .runtime/bizatlas.jar
-      start .runtime/backend.pid .runtime/backend.log java -jar .runtime/bizatlas.jar
+    if [[ ! -s "$instance_dir/backend.pid" ]] || ! kill -0 "$(cat "$instance_dir/backend.pid")" 2>/dev/null; then
+      # 每个实例从独立副本加载，构建过程不影响运行中的 Java 类路径。
+      cp backend/target/bizatlas-0.1.0.jar "$instance_dir/bizatlas.jar"
+      start "$instance_dir/backend.pid" "$instance_dir/backend.log" java -jar "$instance_dir/bizatlas.jar"
     fi
-    # 冷库按顺序安装历史发行。R67 本机空库初始化约五分钟，就绪仍由健康探针判定。
-    wait_http http://127.0.0.1:18701/actuator/health/readiness Java 360
-    start .runtime/frontend.pid .runtime/frontend.log node frontend/node_modules/vite/bin/vite.js preview --config frontend/vite.config.ts frontend
-    wait_http http://127.0.0.1:15173/api/v1/openapi.json Web
-    printf 'BizAtlas http://127.0.0.1:15173\n登录参数使用 scripts/mvp-local credentials 查询。\n'
+    wait_http "$BIZATLAS_API_ORIGIN/actuator/health/readiness" Java "${BIZATLAS_READY_ATTEMPTS:-480}"
+    if [[ ! -s "$instance_dir/frontend.pid" ]] || ! kill -0 "$(cat "$instance_dir/frontend.pid")" 2>/dev/null; then
+      npm --prefix frontend ci
+      npm --prefix frontend run build -- --outDir "$web_dist" --emptyOutDir
+      start "$instance_dir/frontend.pid" "$instance_dir/frontend.log" node frontend/node_modules/vite/bin/vite.js preview \
+        --bypass-lock --port "$web_port" --outDir "$web_dist" --config frontend/vite.config.ts frontend
+    fi
+    wait_http "$BIZATLAS_WEB_ORIGIN/api/v1/openapi.json" Web
+    "$0" status --require-current
+    ;;
+  status)
+    printf 'BizAtlas %s · %s · API %s · MySQL %s/%s（端口 %s）\n' \
+      "$profile" "$BIZATLAS_WEB_ORIGIN" "$BIZATLAS_API_ORIGIN" "$project" "$db_name" "$BIZATLAS_DB_PORT"
+    web_status=0
+    if database_status=$(mysql_query 2>/dev/null <<'SQL'
+SELECT CONCAT('数据库 ', h.channel, ' R', m.sequence_no)
+FROM release_head h JOIN release_manifest m ON m.id=h.manifest_id WHERE h.channel='EXPLORE';
+SELECT CONCAT('种子回执 R', version_no, ' · ', LEFT(JSON_UNQUOTE(JSON_EXTRACT(payload,'$.digest')),16))
+FROM collection_version WHERE collection_key='seed.receipt' ORDER BY version_no DESC LIMIT 1;
+SQL
+    ); then
+      printf '%s\n' "$database_status"
+    else
+      printf '%s\n' '数据库未运行或尚未初始化。'
+      web_status=1
+    fi
+    if curl --max-time 2 -fsS "$BIZATLAS_API_ORIGIN/actuator/health/readiness" >/dev/null 2>&1; then
+      # 用实际网页代理和选定 MySQL 库的发行头核对本机入口。
+      database_head=${database_status%%$'\n'*}
+      python3 scripts/local_release_status.py "${database_head##* }" "${2:-}" || web_status=$?
+    else
+      seed_conflict
+      printf '%s\n' '应用未就绪。'
+      web_status=1
+    fi
+    if [[ "${2:-}" == --require-current ]]; then exit "$web_status"; fi
     ;;
   credentials)
     printf 'owner %s\nreader %s\n' "$BIZATLAS_LOCAL_PASSWORD" "$BIZATLAS_READER_PASSWORD"
     ;;
   restart)
-    stop .runtime/frontend.pid 'node frontend/node_modules/vite/bin/vite.js'
-    stop .runtime/backend.pid '.runtime/bizatlas.jar'
-    for _ in $(seq 1 10); do
-      if ! curl --max-time 1 -fsS http://127.0.0.1:18701/actuator/health >/dev/null 2>&1; then break; fi
+    stop "$instance_dir/frontend.pid" "node frontend/node_modules/vite/bin/vite.js"
+    stop "$instance_dir/backend.pid" "$instance_dir/bizatlas.jar"
+    for _ in $(seq 1 30); do
+      if ! curl --max-time 1 -fsS "$BIZATLAS_API_ORIGIN/actuator/health" >/dev/null 2>&1; then break; fi
       sleep 1
     done
     exec "$0" up
     ;;
   down)
-    stop .runtime/frontend.pid 'node frontend/node_modules/vite/bin/vite.js'
-    stop .runtime/backend.pid '.runtime/bizatlas.jar'
-    compose stop
+    stop "$instance_dir/frontend.pid" "node frontend/node_modules/vite/bin/vite.js"
+    stop "$instance_dir/backend.pid" "$instance_dir/bizatlas.jar"
+    compose stop mysql
+    ;;
+  backup)
+    mkdir -p .runtime/backups
+    backup=$(mktemp ".runtime/backups/$profile-$db_name-$(date -u +%Y%m%dT%H%M%SZ)-XXXXXX")
+    if compose exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_PASSWORD" exec mysqldump -u"$MYSQL_USER" --single-transaction --no-tablespaces --set-gtid-purged=OFF --hex-blob "$1"' sh "$db_name" | gzip > "$backup"; then
+      mv "$backup" "$backup.sql.gz"
+      printf '%s\n' "$backup.sql.gz"
+    else
+      printf '备份失败。保留未完成文件 %s 以便排查。\n' "$backup" >&2
+      exit 1
+    fi
+    ;;
+  restore-check)
+    # 演练使用新项目及卷，SQL 账号在该实例中只对初始化库有权限。
+    artifact=${2:-}
+    [[ -f "$artifact" ]] && gzip -t "$artifact" || { printf '%s\n' '请提供有效的本机 SQL gzip 备份。' >&2; exit 2; }
+    (
+      export BIZATLAS_DB_PORT=${BIZATLAS_RESTORE_DB_PORT:-33313}
+      export BIZATLAS_DOCKER_SUBNET=${BIZATLAS_RESTORE_SUBNET:-10.254.191.0/28}
+      project="bizatlas-restore-$$-$RANDOM"
+      if docker volume inspect "${project}_mysql" >/dev/null 2>&1; then
+        printf '%s\n' '恢复演练的临时卷已存在，已停止。' >&2
+        exit 1
+      fi
+      db_name=bizatlas
+      trap 'compose down --volumes >/dev/null' EXIT
+      compose up -d --wait mysql
+      gzip -dc "$artifact" | mysql_query
+      mysql_query <<'SQL'
+SELECT CONCAT('恢复 ', h.channel, ' R', m.sequence_no)
+FROM release_head h JOIN release_manifest m ON m.id=h.manifest_id;
+SELECT CONCAT('恢复项目 ', COUNT(*)) FROM project;
+SELECT CONCAT('恢复工作台任务 ', COUNT(*)) FROM content_task;
+SQL
+    )
     ;;
   test)
+    if [[ "$profile" != acceptance ]]; then
+      exec env BIZATLAS_PROFILE=acceptance "$0" test
+    fi
+    if ! curl --max-time 2 -fsS "$BIZATLAS_WEB_ORIGIN/api/v1/openapi.json" >/dev/null 2>&1; then "$0" up; fi
     (
-      # 测试包含撤回与历史切换，使用独立库。保留用户本地知识库。
+      # 后端撤回测试与浏览器验收分别使用独立 MySQL，且不依赖日常实例。
       export BIZATLAS_DB_PORT=${BIZATLAS_TEST_DB_PORT:-33308}
       export BIZATLAS_DOCKER_SUBNET=${BIZATLAS_TEST_SUBNET:-10.254.183.0/28}
-      export BIZATLAS_JDBC_URL="jdbc:mysql://127.0.0.1:${BIZATLAS_DB_PORT}/bizatlas?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&preserveInstants=true"
+      export BIZATLAS_JDBC_URL="jdbc:mysql://127.0.0.1:$BIZATLAS_DB_PORT/bizatlas?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&preserveInstants=true"
       export BIZATLAS_ENABLE_SEED=true BIZATLAS_SECURE_COOKIE=false BIZATLAS_TEST_MYSQL=true
       test_project="bizatlas-test-$$"
-      trap 'compose -p "$test_project" down --volumes >/dev/null' EXIT
-      compose -p "$test_project" up -d --wait
+      project=$test_project
+      trap 'compose down --volumes >/dev/null' EXIT
+      compose up -d --wait mysql
       maven -q test
     )
     npm --prefix frontend run test
     ;;
   *)
-    printf '用法 %s {up|restart|down|credentials|test}\n' "$0" >&2
+    printf '用法 %s {up|restart|down|status|backup|credentials|test|restore-check 备份路径}\n' "$0" >&2
     exit 2
     ;;
 esac

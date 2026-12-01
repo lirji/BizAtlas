@@ -4,6 +4,7 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
@@ -12,7 +13,6 @@ import org.springframework.transaction.support.TransactionTemplate;
 /** 授权、知识和结果披露共用一次读取栅栏。 */
 @Service
 class PolicyFence {
-    private static final int SEED_INSTALL_TIMEOUT_SECONDS = 30;
     private final AtlasMapper mapper;
     private final TransactionTemplate snapshot;
     private final TransactionTemplate writer;
@@ -21,7 +21,8 @@ class PolicyFence {
     record Access(long id, String key, String label, boolean admin) {}
     private record Checked<T>(boolean changed, T value) {}
 
-    PolicyFence(AtlasMapper mapper, PlatformTransactionManager transactionManager) {
+    PolicyFence(AtlasMapper mapper, PlatformTransactionManager transactionManager,
+                @Value("${bizatlas.seed.install-timeout-seconds}") int seedInstallTimeoutSeconds) {
         this.mapper = mapper;
         snapshot = new TransactionTemplate(transactionManager);
         snapshot.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
@@ -30,7 +31,8 @@ class PolicyFence {
         writer = new TransactionTemplate(transactionManager);
         writer.setTimeout(10);
         seedWriter = new TransactionTemplate(transactionManager);
-        seedWriter.setTimeout(SEED_INSTALL_TIMEOUT_SECONDS);
+        // 累计清单需要逐一确认旧版本引用，发行事务使用独立且仍有上限的预算。
+        seedWriter.setTimeout(seedInstallTimeoutSeconds);
     }
 
     /** 最终在主库事务内显式加共享锁做当前读，锁持有至事务结束。 */

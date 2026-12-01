@@ -88,7 +88,8 @@ class SeedData implements ApplicationRunner {
         boolean changed = policy.installSeed(() -> {
             String previous = db.receipt(sequence);
             if (digest.equals(previous)) return false;
-            if (previous != null) throw new IllegalStateException("已登记的探索发行输入发生变更 " + sequence);
+            if (previous != null) throw new IllegalStateException("已登记的探索发行输入发生变更 R" + sequence
+                    + "，数据库摘要 " + previous + "，当前构建摘要 " + digest);
             create(sequence, batches, packages, catalog, sources, terms, design, digest);
             return true;
         });

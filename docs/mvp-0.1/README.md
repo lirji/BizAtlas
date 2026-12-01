@@ -13,6 +13,8 @@ scripts/mvp-local credentials
 
 当前 API 规范可在 [OpenAPI JSON](http://127.0.0.1:18701/api/v1/openapi.json) 读取。完整阶段草案仍保存在 [OpenAPI](../technical-design/openapi.draft.json)。
 
+开发试装、验收、自动化测试与日常使用的配置以及发行、备份和恢复命令见 [本机实例和发行](local-runtime.md)。
+
 ## 交付与验证
 
 | 切片 | 已落地 | 运行证据 |

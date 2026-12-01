@@ -19,7 +19,9 @@ from verify_knowledge import load_seed, release_plans, validators  # noqa: E402
 
 ENVFILE = ROOT / ".runtime/local.env"
 EXPECTED = read(DESIGN / "openapi.draft.json")
-ORIGIN = os.environ.get("BIZATLAS_VERIFY_ORIGIN", "http://127.0.0.1:18701")
+PROFILE = os.environ.get("BIZATLAS_PROFILE", "daily")
+VERIFY_PORTS = {"daily": 18701, "dev": 18711, "acceptance": 18712}
+ORIGIN = os.environ.get("BIZATLAS_VERIFY_ORIGIN", f"http://127.0.0.1:{VERIFY_PORTS[PROFILE]}")
 SPEC = "/api/v1"
 
 
@@ -27,15 +29,18 @@ class LocalMysql(MysqlProbe):
     """Read the current project Compose service without forwarding its credentials."""
 
     def __init__(self, compose_project=None):
-        self.compose_project = compose_project
+        default_project = "bizatlas-local" if PROFILE == "daily" else f"bizatlas-{PROFILE}"
+        self.compose_project = compose_project or os.environ.get("COMPOSE_PROJECT_NAME", default_project)
+        configured = (line.partition("=") for line in ENVFILE.read_text().splitlines())
+        daily_db = next((value for key, _, value in configured if key == "BIZATLAS_DB_NAME"), "bizatlas")
+        self.database = os.environ.get("BIZATLAS_VERIFY_DB_NAME",
+                                       daily_db if PROFILE == "daily" and not compose_project else "bizatlas")
 
     def query(self, sql):
-        command = ["docker", "compose", "--env-file", str(ENVFILE)]
-        if self.compose_project:
-            command += ["-p", self.compose_project]
+        command = ["docker", "compose", "--env-file", str(ENVFILE), "-p", self.compose_project]
         command += ["exec", "-T", "mysql", "sh", "-c",
                    'MYSQL_PWD="$MYSQL_PASSWORD" exec mysql -u"$MYSQL_USER" --batch --raw --skip-column-names '
-                   '--default-character-set=utf8mb4 "$MYSQL_DATABASE"']
+                   '--default-character-set=utf8mb4 "$1"', "sh", self.database]
         return subprocess.run(command, cwd=ROOT, input=sql, check=True, capture_output=True, text=True).stdout.strip()
 
 
