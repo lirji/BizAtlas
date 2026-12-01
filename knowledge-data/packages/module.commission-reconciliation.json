@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-44",
+  "id": "pkg.module.commission-reconciliation",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "佣金管理研究参考",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "按合同版本和原订单行对预计、确认、已支付和待收回佣金逐笔对账。本例为境内同币种、比例佣金和实付净基数候选设计。",
+  "members": [
+    {
+      "ref": "cap.completeness.commission-reconciliation@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 部分退款佣金冲减与结算对账"
+    },
+    {
+      "ref": "scn.completeness.commission-reconciliation@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 部分退款佣金冲减与结算对账场景"
+    },
+    {
+      "ref": "fn.completeness.commission-reconciliation.review@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 部分退款佣金冲减与结算对账操作"
+    },
+    {
+      "ref": "rule.completeness.commission-reconciliation.control@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 部分退款佣金冲减与结算对账规则"
+    },
+    {
+      "ref": "ux.completeness.commission-reconciliation.workspace@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 部分退款佣金冲减与结算对账页面"
+    },
+    {
+      "ref": "flow.completeness.commission-reconciliation.handoff@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 部分退款佣金冲减与结算对账流程"
+    },
+    {
+      "ref": "metric.completeness.commission-reconciliation.measure@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 资金回执未匹配率"
+    },
+    {
+      "ref": "check.completeness.commission-reconciliation.acceptance@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 部分退款佣金冲减与结算对账验收"
+    },
+    {
+      "ref": "case.completeness.commission-reconciliation.comparison@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 部分退款佣金冲减与结算对账的产品差异及构拟案例"
+    },
+    {
+      "ref": "cap.commercialization.cps@1",
+      "role": "REQUIRED",
+      "reason": "用于追查操作上游或原规则边界。"
+    },
+    {
+      "ref": "check.commercial.late-refund@1",
+      "role": "REQUIRED",
+      "reason": "用于追查操作上游或原规则边界。"
+    }
+  ],
+  "relations": [
+    "rel.cap.completeness.commission-reconciliation.has-scenario.scn.completeness.commission-reconciliation@1",
+    "rel.scn.completeness.commission-reconciliation.realized-by.fn.completeness.commission-reconciliation.review@1",
+    "rel.rule.completeness.commission-reconciliation.control.governs.fn.completeness.commission-reconciliation.review@1",
+    "rel.ux.completeness.commission-reconciliation.workspace.related-to.fn.completeness.commission-reconciliation.review@1",
+    "rel.check.completeness.commission-reconciliation.acceptance.related-to.flow.completeness.commission-reconciliation.handoff@1",
+    "rel.cap.completeness.commission-reconciliation.references.case.completeness.commission-reconciliation.comparison@1",
+    "rel.cap.completeness.commission-reconciliation.references.flow.completeness.commission-reconciliation.handoff@1",
+    "rel.fn.completeness.commission-reconciliation.review.references.metric.completeness.commission-reconciliation.measure@1",
+    "rel.cap.completeness.commission-reconciliation.references.cap.commercialization.cps@1",
+    "rel.cap.completeness.commission-reconciliation.references.check.commercial.late-refund@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "精选联盟新旧规则的售后期条文和推广方式费率优先级需实际公示正文与账户账单核对。",
+    "税费、跨币种、已过售后期和跨期追回应由财务与渠道合约复核。"
+  ],
+  "reviewTrigger": "来源、企业规则或系统职责范围变化时复核"
+}

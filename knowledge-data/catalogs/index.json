@@ -1,5 +1,5 @@
 {
-  "version": "seed-43",
+  "version": "seed-44",
   "classification": {
     "terminal": [
       "terminal.ops",
@@ -4428,7 +4428,17 @@
               "level": "L1",
               "status": "CANDIDATE",
               "ref": "cap.consumer.feedback@1",
-              "children": []
+              "children": [
+                {
+                  "key": "completeness.consumer-feedback",
+                  "level": "L2",
+                  "children": [],
+                  "title": "消费者反馈提报、分流与进度追踪",
+                  "status": "CANDIDATE",
+                  "ref": "cap.completeness.consumer-feedback@1",
+                  "definition": "用户提交后能明确谁处理、是否需要补充以及在何处查看结果；客服区分一般反馈与退款申请。"
+                }
+              ]
             }
           ]
         }
@@ -4744,22 +4754,36 @@
               "title": "用户反馈",
               "domain": "domain.support",
               "refs": [
-                "cap.consumer.feedback@1"
+                "cap.consumer.feedback@1",
+                "cap.consumer.notifications@1",
+                "scn.consumer.shipment-progress@1",
+                "cap.completeness.consumer-feedback@1",
+                "scn.completeness.consumer-feedback@1",
+                "fn.completeness.consumer-feedback.review@1",
+                "rule.completeness.consumer-feedback.control@1",
+                "ux.completeness.consumer-feedback.workspace@1",
+                "flow.completeness.consumer-feedback.handoff@1",
+                "metric.completeness.consumer-feedback.measure@1",
+                "check.completeness.consumer-feedback.acceptance@1",
+                "case.completeness.consumer-feedback.comparison@1"
               ],
-              "definition": "在最小必要范围采集问题和受理编号，让用户查看处理轨迹。",
+              "definition": "用户从订单、商品或帮助进入反馈，按用户任务分流到物流查询、正式售后或产品问题。反馈仅保存处理需要物料及用户可读回执。",
               "objects": [
-                "消费者在支付",
-                "订单或内容服务遇到问题"
+                "问题类型",
+                "关联对象",
+                "描述与附件",
+                "反馈编号与进度"
               ],
               "lifecycle": [
-                "选问题范围",
-                "提交和确认",
-                "按责任域分派",
-                "查看处理结论"
+                "带上下文选择问题",
+                "预览并提交",
+                "追踪及专线承接"
               ],
               "gaps": [
-                "敏感附件、联系方式、撤回和保存窗口需核验"
-              ]
+                "京东登录内工单、微信服务答复、退款客服 SLA 与各地区保留或删除政策需实测。",
+                "官方公开图仅作链接定位，原创原型采用构拟订单和无个人信息示例。"
+              ],
+              "researchPack": "pkg.module.consumer-feedback@1"
             }
           ]
         }
@@ -5857,7 +5881,17 @@
               "level": "L1",
               "status": "CANDIDATE",
               "ref": "cap.commercialization.commission@1",
-              "children": []
+              "children": [
+                {
+                  "key": "completeness.commission-reconciliation",
+                  "level": "L2",
+                  "children": [],
+                  "title": "部分退款佣金冲减与结算对账",
+                  "status": "CANDIDATE",
+                  "ref": "cap.completeness.commission-reconciliation@1",
+                  "definition": "结算专员能将部分退款冲减追到同一原佣金、合同费率和支付回执，知道什么时候生成调整，什么时候应待人工核对。"
+                }
+              ]
             },
             {
               "key": "node.cap.commercialization.metering",
@@ -6198,23 +6232,36 @@
               "title": "佣金管理",
               "domain": "domain.billing",
               "refs": [
-                "cap.commercialization.commission@1"
+                "cap.commercialization.commission@1",
+                "cap.commercialization.cps@1",
+                "check.commercial.late-refund@1",
+                "cap.completeness.commission-reconciliation@1",
+                "scn.completeness.commission-reconciliation@1",
+                "fn.completeness.commission-reconciliation.review@1",
+                "rule.completeness.commission-reconciliation.control@1",
+                "ux.completeness.commission-reconciliation.workspace@1",
+                "flow.completeness.commission-reconciliation.handoff@1",
+                "metric.completeness.commission-reconciliation.measure@1",
+                "check.completeness.commission-reconciliation.acceptance@1",
+                "case.completeness.commission-reconciliation.comparison@1"
               ],
-              "definition": "按合同版本、计费对象和净基数记录预计、确认和已付佣金。",
+              "definition": "按合同版本和原订单行对预计、确认、已支付和待收回佣金逐笔对账。本例为境内同币种、比例佣金和实付净基数候选设计。",
               "objects": [
-                "经营方结算渠道的销售",
-                "服务分成或阶梯收益"
+                "订单及归属",
+                "结算与协议",
+                "退款已确认额",
+                "预计与实际回收"
               ],
               "lifecycle": [
-                "固定费率",
-                "匹配合约",
-                "比较正逆向基数",
-                "确认并支付",
-                "修正"
+                "核对原计佣",
+                "复算冲减",
+                "执行后对账"
               ],
               "gaps": [
-                "多级分成、地区税务及终止后的结算样本待核"
-              ]
+                "精选联盟新旧规则的售后期条文和推广方式费率优先级需实际公示正文与账户账单核对。",
+                "税费、跨币种、已过售后期和跨期追回应由财务与渠道合约复核。"
+              ],
+              "researchPack": "pkg.module.commission-reconciliation@1"
             },
             {
               "key": "module.commercialization.metering",
@@ -6389,13 +6436,6 @@
                 },
                 {
                   "level": "L2",
-                  "title": "调用诊断",
-                  "status": "PLANNED",
-                  "children": [],
-                  "key": "planned-d1f65229b052"
-                },
-                {
-                  "level": "L2",
                   "title": "恢复回放",
                   "status": "PLANNED",
                   "children": [],
@@ -6484,7 +6524,17 @@
               "level": "L1",
               "status": "CANDIDATE",
               "ref": "cap.integration.debug@1",
-              "children": []
+              "children": [
+                {
+                  "level": "L2",
+                  "title": "测试环境调用诊断与原回执追踪",
+                  "status": "CANDIDATE",
+                  "children": [],
+                  "key": "planned-d1f65229b052",
+                  "ref": "cap.completeness.api-debugging@1",
+                  "definition": "平台支持能用环境、接口版本与请求编号定位失败，区分到达、受理、执行及回调，避免对未知结果重复写入。"
+                }
+              ]
             },
             {
               "key": "node.cap.integration.version",
@@ -6880,21 +6930,37 @@
               "refs": [
                 "cap.integration.debug@1",
                 "flow.integration.partner-journey@1",
-                "check.integration.webhook-replay@1"
+                "check.integration.webhook-replay@1",
+                "scn.integration.duplicate-delivery@1",
+                "fn.integration.reconcile-event@1",
+                "access.integration.installation-boundaries@1",
+                "cap.completeness.api-debugging@1",
+                "scn.completeness.api-debugging@1",
+                "fn.completeness.api-debugging.review@1",
+                "rule.completeness.api-debugging.control@1",
+                "ux.completeness.api-debugging.workspace@1",
+                "flow.completeness.api-debugging.handoff@1",
+                "metric.completeness.api-debugging.measure@1",
+                "check.completeness.api-debugging.acceptance@1",
+                "case.completeness.api-debugging.comparison@1"
               ],
-              "definition": "用脱敏请求、版本、失败码和回执指引复现问题。",
+              "definition": "受授权的合作方在测试空间核验接口版本、应用权限和脱敏诊断结果。对写操作超时及异步回调查询原业务结果。",
               "objects": [
-                "开发者核对一个失败调用或回调"
+                "环境与测试店",
+                "接口修订",
+                "请求与业务标识",
+                "回执链"
               ],
               "lifecycle": [
-                "选择环境",
-                "输入合法测试数据",
-                "读取调用与回调结果",
-                "记录差异"
+                "选择授权范围",
+                "定位当前请求",
+                "核对原状态"
               ],
               "gaps": [
-                "跨环境脱敏、测试数据寿命和导出许可需核验"
-              ]
+                "抖店测试店铺条文入口已定位，正文需带公开文档渲染或开发账号复查。",
+                "驻留时长、供应商生产调试权和日志再授权仍待核查。"
+              ],
+              "researchPack": "pkg.module.api-debugging@1"
             },
             {
               "key": "module.open-platform.calls",
@@ -7703,7 +7769,17 @@
                 {
                   "key": "erp.inventory",
                   "level": "L2",
-                  "children": [],
+                  "children": [
+                    {
+                      "key": "completeness.erp-inventory-ledger",
+                      "level": "L3",
+                      "children": [],
+                      "title": "库存收发事务、盘点与原单对账",
+                      "status": "CANDIDATE",
+                      "ref": "cap.completeness.erp-inventory-ledger@1",
+                      "definition": "库存会计用收发明细追查账面结存与实盘差异，识别迟到收货回执和库存量值过账之间的责任断点。"
+                    }
+                  ],
                   "title": "库存账与盘点",
                   "status": "CANDIDATE",
                   "ref": "cap.erp.inventory@1",
@@ -7967,26 +8043,37 @@
               "domain": "domain.erp-operations",
               "refs": [
                 "cap.erp.inventory@1",
-                "scn.erp.inventory@1"
+                "scn.erp.inventory@1",
+                "flow.erp.procure-pay-handoffs@1",
+                "flow.wms.inbound-handoffs@1",
+                "rule.wms.receipt-vs-available@1",
+                "flow.wms.outbound-and-return@1",
+                "cap.completeness.erp-inventory-ledger@1",
+                "scn.completeness.erp-inventory-ledger@1",
+                "fn.completeness.erp-inventory-ledger.review@1",
+                "rule.completeness.erp-inventory-ledger.control@1",
+                "ux.completeness.erp-inventory-ledger.workspace@1",
+                "flow.completeness.erp-inventory-ledger.handoff@1",
+                "metric.completeness.erp-inventory-ledger.measure@1",
+                "check.completeness.erp-inventory-ledger.acceptance@1",
+                "case.completeness.erp-inventory-ledger.comparison@1"
               ],
-              "definition": "库存账按组织、仓库、物料和适用批次记录收发存，支持核对数量和价值。",
+              "definition": "ERP 按法人、仓库、物料、单位和过账时间汇总库存量值，连接采购入库、生产领料、销售出库及盘点，仓内执行由 WMS 留痕。",
               "objects": [
-                "库存流水",
-                "批次",
-                "计量单位",
-                "盘点单",
-                "成本层"
+                "法人、仓库及物料",
+                "事务来源及关账",
+                "盘点与账面差",
+                "例外回执"
               ],
               "lifecycle": [
-                "库存变化",
-                "计量",
-                "实物盘点",
-                "审批差异",
-                "调整记账"
+                "校验账面快照",
+                "判定待过账凭证",
+                "批准差异并回链"
               ],
               "gaps": [
-                "在制品、寄售、库存价值重算及 WMS 库位级状态待展开。"
-              ]
+                "实际委外、滚动盘点、多计量单位及跨组织转移需查获授权样本。成本策略及会计分录属领域核验。"
+              ],
+              "researchPack": "pkg.module.erp-inventory-ledger@1"
             },
             {
               "key": "module.erp.manufacturing",

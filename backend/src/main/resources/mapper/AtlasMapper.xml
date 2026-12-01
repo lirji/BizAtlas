@@ -146,6 +146,7 @@
   <select id="exportEvidence" resultType="map">
     SELECT c.version_id AS cardVid, e.relation_id AS relationId,
       s.source_key AS sourceKey, s.revision_no AS sourceVersion,
+      JSON_UNQUOTE(JSON_EXTRACT(s.metadata,'$.publisher')) AS publisher,
       JSON_UNQUOTE(JSON_EXTRACT(s.metadata,'$.title')) AS label,
       JSON_UNQUOTE(JSON_EXTRACT(s.metadata,'$.url')) AS publicUrl,
       (s.workspace_id=#{space} AND s.access_state='ALLOWED'

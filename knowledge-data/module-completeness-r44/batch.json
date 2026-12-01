@@ -1,0 +1,1658 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-44",
+  "batchId": "batch.module-completeness-r44",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "cap.completeness.api-debugging",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "测试环境调用诊断与原回执追踪",
+      "summary": "平台支持能用环境、接口版本与请求编号定位失败，区分到达、受理、执行及回调，避免对未知结果重复写入。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration",
+        "terminal": "terminal.ops"
+      },
+      "scope": "受授权的合作方在测试空间核验接口版本、应用权限和脱敏诊断结果。对写操作超时及异步回调查询原业务结果。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "两次查询均指向同一发货单。测试日志不会显示令牌、用户地址或真实账号数据，旧版本错误可独立筛选。",
+        "boundary": "隔离测试店与生产店。诊断日志仅保留脱敏字段。调试记录应绑定环境、应用版本及调用作用域；执行状态由原业务系统确认。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "平台支持能用环境、接口版本与请求编号定位失败，区分到达、受理、执行及回调，避免对未知结果重复写入。"
+        }
+      ]
+    },
+    {
+      "id": "scn.completeness.api-debugging",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "测试环境调用诊断与原回执追踪场景",
+      "summary": "平台支持能用环境、接口版本与请求编号定位失败，区分到达、受理、执行及回调，避免对未知结果重复写入。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration",
+        "terminal": "terminal.ops"
+      },
+      "scope": "受授权的合作方在测试空间核验接口版本、应用权限和脱敏诊断结果。对写操作超时及异步回调查询原业务结果。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "构拟。同一测试应用在沙箱调用库存查询成功，提交发货单后网关超时，回调还未收到。开发者误选作废的接口修订。",
+        "path": "选择测试店和接口修订，预览可用作用域和脱敏后的输入。。用环境、请求编号、业务键和时间筛选历史，分别查看网关、执行和回调状态。。确认发货单已受理后只跟踪回调；确实未执行时按原幂等键及接口规则决定重试。",
+        "outcome": "两次查询均指向同一发货单。测试日志不会显示令牌、用户地址或真实账号数据，旧版本错误可独立筛选。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "平台支持能用环境、接口版本与请求编号定位失败，区分到达、受理、执行及回调，避免对未知结果重复写入。"
+        }
+      ]
+    },
+    {
+      "id": "fn.completeness.api-debugging.review",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "测试环境调用诊断与原回执追踪操作",
+      "summary": "平台支持能用环境、接口版本与请求编号定位失败，区分到达、受理、执行及回调，避免对未知结果重复写入。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration",
+        "terminal": "terminal.ops"
+      },
+      "scope": "受授权的合作方在测试空间核验接口版本、应用权限和脱敏诊断结果。对写操作超时及异步回调查询原业务结果。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "环境与测试店、接口修订、请求与业务标识、回执链",
+        "behavior": "选择测试店和接口修订，预览可用作用域和脱敏后的输入。。用环境、请求编号、业务键和时间筛选历史，分别查看网关、执行和回调状态。。确认发货单已受理后只跟踪回调；确实未执行时按原幂等键及接口规则决定重试。",
+        "outcome": "两次查询均指向同一发货单。测试日志不会显示令牌、用户地址或真实账号数据，旧版本错误可独立筛选。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "平台支持能用环境、接口版本与请求编号定位失败，区分到达、受理、执行及回调，避免对未知结果重复写入。"
+        }
+      ]
+    },
+    {
+      "id": "rule.completeness.api-debugging.control",
+      "version": 1,
+      "type": "RULE",
+      "title": "测试环境调用诊断与原回执追踪规则",
+      "summary": "隔离测试店与生产店。诊断日志仅保留脱敏字段。调试记录应绑定环境、应用版本及调用作用域；执行状态由原业务系统确认。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration",
+        "terminal": "terminal.ops"
+      },
+      "scope": "受授权的合作方在测试空间核验接口版本、应用权限和脱敏诊断结果。对写操作超时及异步回调查询原业务结果。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "构拟。同一测试应用在沙箱调用库存查询成功，提交发货单后网关超时，回调还未收到。开发者误选作废的接口修订。",
+        "decision": "隔离测试店与生产店。诊断日志仅保留脱敏字段。调试记录应绑定环境、应用版本及调用作用域；执行状态由原业务系统确认。",
+        "counterexample": "未找到相关回执时显示可回查的请求编号、查证责任及等待状态。生产作用域不可从测试店继承；错误版本仅允许选回已授权版本。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "隔离测试店与生产店。诊断日志仅保留脱敏字段。调试记录应绑定环境、应用版本及调用作用域；执行状态由原业务系统确认。"
+        }
+      ]
+    },
+    {
+      "id": "ux.completeness.api-debugging.workspace",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "测试环境调用诊断与原回执追踪页面",
+      "summary": "平台支持能用环境、接口版本与请求编号定位失败，区分到达、受理、执行及回调，避免对未知结果重复写入。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration",
+        "terminal": "terminal.ops"
+      },
+      "scope": "受授权的合作方在测试空间核验接口版本、应用权限和脱敏诊断结果。对写操作超时及异步回调查询原业务结果。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "平台支持能用环境、接口版本与请求编号定位失败，区分到达、受理、执行及回调，避免对未知结果重复写入。",
+        "navigation": "合作方中心 / 开发测试 / 调用历史与诊断",
+        "layout": "首屏先展示环境与测试店和回执链。对照区展示变化原因及上游凭证；失败保留用户已输入内容和可继续的操作。",
+        "elements": "环境与测试店用于切换前说明数据与权限范围。接口修订用于定位失败时使用的版本。请求与业务标识用于分开定位接口响应和业务结果。回执链用于查看到达、执行、回调及脱敏摘要。按状态及主单标识筛选，订单和回执可回链。",
+        "actions": "选择授权范围前核对测试店 T08、app A1、接口修订，完成后权限通过后才能提交脱敏样例。定位当前请求前核对req-16，发货单 S72，完成后网关超时，执行结果未知，显示查原发货单。核对原状态前核对发货单及订阅回执，完成后显示一条原发货结果和回调记录。",
+        "states": "回执待确认时未找到相关回执时显示可回查的请求编号、查证责任及等待状态。生产作用域不可从测试店继承；错误版本仅允许选回已授权版本。，恢复方式为从原记录重查并保留处理历史。",
+        "permissions": "合作方开发与平台支持仅在已授权对象上查看和执行职责内操作。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "平台支持能用环境、接口版本与请求编号定位失败，区分到达、受理、执行及回调，避免对未知结果重复写入。"
+        }
+      ]
+    },
+    {
+      "id": "flow.completeness.api-debugging.handoff",
+      "version": 1,
+      "type": "FLOW",
+      "title": "测试环境调用诊断与原回执追踪流程",
+      "summary": "平台支持能用环境、接口版本与请求编号定位失败，区分到达、受理、执行及回调，避免对未知结果重复写入。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration",
+        "terminal": "terminal.ops"
+      },
+      "scope": "受授权的合作方在测试空间核验接口版本、应用权限和脱敏诊断结果。对写操作超时及异步回调查询原业务结果。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "从选择授权范围到核对原状态及其回执。",
+        "steps": "选择授权范围；定位当前请求；核对原状态",
+        "branches": "未找到相关回执时显示可回查的请求编号、查证责任及等待状态。生产作用域不可从测试店继承；错误版本仅允许选回已授权版本。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "平台支持能用环境、接口版本与请求编号定位失败，区分到达、受理、执行及回调，避免对未知结果重复写入。"
+        }
+      ]
+    },
+    {
+      "id": "metric.completeness.api-debugging.measure",
+      "version": 1,
+      "type": "METRIC",
+      "title": "原单确认率",
+      "summary": "原单确认率的读数口径",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration",
+        "terminal": "terminal.ops"
+      },
+      "scope": "受授权的合作方在测试空间核验接口版本、应用权限和脱敏诊断结果。对写操作超时及异步回调查询原业务结果。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "population": "网关超时且产生待确认的授权测试请求",
+        "calculation": "已确认执行或明确未执行的请求 / 待确认请求",
+        "exclusions": "仅统计有稳定业务键的请求，按接口修订报表"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "原单确认率的读数口径"
+        }
+      ]
+    },
+    {
+      "id": "check.completeness.api-debugging.acceptance",
+      "version": 1,
+      "type": "CHECK",
+      "title": "测试环境调用诊断与原回执追踪验收",
+      "summary": "两次查询均指向同一发货单。测试日志不会显示令牌、用户地址或真实账号数据，旧版本错误可独立筛选。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration",
+        "terminal": "terminal.ops"
+      },
+      "scope": "受授权的合作方在测试空间核验接口版本、应用权限和脱敏诊断结果。对写操作超时及异步回调查询原业务结果。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "构拟。同一测试应用在沙箱调用库存查询成功，提交发货单后网关超时，回调还未收到。开发者误选作废的接口修订。",
+        "action": "选择测试店和接口修订，预览可用作用域和脱敏后的输入。。用环境、请求编号、业务键和时间筛选历史，分别查看网关、执行和回调状态。。确认发货单已受理后只跟踪回调；确实未执行时按原幂等键及接口规则决定重试。。复测：未找到相关回执时显示可回查的请求编号、查证责任及等待状态。生产作用域不可从测试店继承；错误版本仅允许选回已授权版本。",
+        "assertions": "两次查询均指向同一发货单。测试日志不会显示令牌、用户地址或真实账号数据，旧版本错误可独立筛选。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "两次查询均指向同一发货单。测试日志不会显示令牌、用户地址或真实账号数据，旧版本错误可独立筛选。"
+        }
+      ]
+    },
+    {
+      "id": "case.completeness.api-debugging.comparison",
+      "version": 1,
+      "type": "CASE",
+      "title": "测试环境调用诊断与原回执追踪的产品差异及构拟案例",
+      "summary": "Shopify 的资料说清测试环境与真实交易边界；GitHub 的交付操作给出回执查找和重投范围。测试台要同时区分环境选择与回执历史。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration",
+        "terminal": "terminal.ops"
+      },
+      "scope": "受授权的合作方在测试空间核验接口版本、应用权限和脱敏诊断结果。对写操作超时及异步回调查询原业务结果。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "构拟。同一测试应用在沙箱调用库存查询成功，提交发货单后网关超时，回调还未收到。开发者误选作废的接口修订。",
+        "observation": "两次查询均指向同一发货单。测试日志不会显示令牌、用户地址或真实账号数据，旧版本错误可独立筛选。",
+        "limits": "抖店测试店铺条文入口已定位，正文需带公开文档渲染或开发账号复查。；驻留时长、供应商生产调试权和日志再授权仍待核查。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "Shopify 的资料说清测试环境与真实交易边界；GitHub 的交付操作给出回执查找和重投范围。测试台要同时区分环境选择与回执历史。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Shopify 的 dev store 与真实商店隔离，测试订单可使用测试支付，实际交易受限。",
+          "evidence": [
+            {
+              "source": "src.shopify.dev-store-test",
+              "locator": "Requirements、Limitations",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "GitHub Docs 允许在近期三天的交付记录中重新投递事件。",
+          "evidence": [
+            {
+              "source": "src.github.redelivery-timebox",
+              "locator": "Redeliver webhooks；Recent Deliveries",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cap.completeness.commission-reconciliation",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "部分退款佣金冲减与结算对账",
+      "summary": "结算专员能将部分退款冲减追到同一原佣金、合同费率和支付回执，知道什么时候生成调整，什么时候应待人工核对。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按合同版本和原订单行对预计、确认、已支付和待收回佣金逐笔对账。本例为境内同币种、比例佣金和实付净基数候选设计。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "500×8%=40.00，退款 120×8%=9.60，目标净佣金 30.40。原已付 40.00 仍有 9.60 待回收，重复通知不多扣。",
+        "boundary": "出款、退款、计佣调整和实际回收各有权威记录。同一退款凭证和原佣金只生成一笔调整，累计退款不超可计佣净额。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "结算专员能将部分退款冲减追到同一原佣金、合同费率和支付回执，知道什么时候生成调整，什么时候应待人工核对。"
+        }
+      ]
+    },
+    {
+      "id": "scn.completeness.commission-reconciliation",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "部分退款佣金冲减与结算对账场景",
+      "summary": "结算专员能将部分退款冲减追到同一原佣金、合同费率和支付回执，知道什么时候生成调整，什么时候应待人工核对。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按合同版本和原订单行对预计、确认、已支付和待收回佣金逐笔对账。本例为境内同币种、比例佣金和实付净基数候选设计。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "构拟。可计佣实付 500 元，协议费率 8%，已付佣金 40 元。之后确认可计佣部分退款 120 元。出款渠道还未确认冲回。",
+        "path": "按订单行和推广归属找到原结算期、协议版本、有效实付和已支付佣金。。以确认退款回执和可计佣部分重算，按原费率生成调整建议。标记重复或退款尚未成功。。核对原批次、调整批次和资金渠道。已关账时通过批准的调整凭证承接。",
+        "outcome": "500×8%=40.00，退款 120×8%=9.60，目标净佣金 30.40。原已付 40.00 仍有 9.60 待回收，重复通知不多扣。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "结算专员能将部分退款冲减追到同一原佣金、合同费率和支付回执，知道什么时候生成调整，什么时候应待人工核对。"
+        }
+      ]
+    },
+    {
+      "id": "fn.completeness.commission-reconciliation.review",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "部分退款佣金冲减与结算对账操作",
+      "summary": "结算专员能将部分退款冲减追到同一原佣金、合同费率和支付回执，知道什么时候生成调整，什么时候应待人工核对。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按合同版本和原订单行对预计、确认、已支付和待收回佣金逐笔对账。本例为境内同币种、比例佣金和实付净基数候选设计。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "订单及归属、结算与协议、退款已确认额、预计与实际回收",
+        "behavior": "按订单行和推广归属找到原结算期、协议版本、有效实付和已支付佣金。。以确认退款回执和可计佣部分重算，按原费率生成调整建议。标记重复或退款尚未成功。。核对原批次、调整批次和资金渠道。已关账时通过批准的调整凭证承接。",
+        "outcome": "500×8%=40.00，退款 120×8%=9.60，目标净佣金 30.40。原已付 40.00 仍有 9.60 待回收，重复通知不多扣。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "结算专员能将部分退款冲减追到同一原佣金、合同费率和支付回执，知道什么时候生成调整，什么时候应待人工核对。"
+        }
+      ]
+    },
+    {
+      "id": "rule.completeness.commission-reconciliation.control",
+      "version": 1,
+      "type": "RULE",
+      "title": "部分退款佣金冲减与结算对账规则",
+      "summary": "出款、退款、计佣调整和实际回收各有权威记录。同一退款凭证和原佣金只生成一笔调整，累计退款不超可计佣净额。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按合同版本和原订单行对预计、确认、已支付和待收回佣金逐笔对账。本例为境内同币种、比例佣金和实付净基数候选设计。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "构拟。可计佣实付 500 元，协议费率 8%，已付佣金 40 元。之后确认可计佣部分退款 120 元。出款渠道还未确认冲回。",
+        "decision": "出款、退款、计佣调整和实际回收各有权威记录。同一退款凭证和原佣金只生成一笔调整，累计退款不超可计佣净额。",
+        "counterexample": "渠道余额不足或回执遲到时保留待回收差异。已关账、跨币种、最低佣金与跨期追回按合同和财务政策复核。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "出款、退款、计佣调整和实际回收各有权威记录。同一退款凭证和原佣金只生成一笔调整，累计退款不超可计佣净额。"
+        }
+      ]
+    },
+    {
+      "id": "ux.completeness.commission-reconciliation.workspace",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "部分退款佣金冲减与结算对账页面",
+      "summary": "结算专员能将部分退款冲减追到同一原佣金、合同费率和支付回执，知道什么时候生成调整，什么时候应待人工核对。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按合同版本和原订单行对预计、确认、已支付和待收回佣金逐笔对账。本例为境内同币种、比例佣金和实付净基数候选设计。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "结算专员能将部分退款冲减追到同一原佣金、合同费率和支付回执，知道什么时候生成调整，什么时候应待人工核对。",
+        "navigation": "渠道商业化 / 佣金结算 / 对账与调整",
+        "layout": "首屏先展示订单及归属和预计与实际回收。对照区展示变化原因及上游凭证；失败保留用户已输入内容和可继续的操作。",
+        "elements": "订单及归属用于筛选渠道、推广方和订单行。结算与协议用于查原期间和条款快照。退款已确认额用于定位确认回执及原可计佣行。预计与实际回收用于分别显示净佣金和资金差异。按状态及主单标识筛选，订单和回执可回链。",
+        "actions": "核对原计佣前核对L-20、P7、8%，完成后原佣金 40.00 元。复算冲减前核对退款 R3，确认 120 元，完成后调整 -9.60 元，目标净佣金 30.40 元。执行后对账前核对原已付 40 元；渠道冲回未知，完成后应收回 9.60 元，实际出款匹配待完成。",
+        "states": "回执待确认时渠道余额不足或回执遲到时保留待回收差异。已关账、跨币种、最低佣金与跨期追回按合同和财务政策复核。，恢复方式为从原记录重查并保留处理历史。",
+        "permissions": "渠道结算专员与财务复核员仅在已授权对象上查看和执行职责内操作。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "结算专员能将部分退款冲减追到同一原佣金、合同费率和支付回执，知道什么时候生成调整，什么时候应待人工核对。"
+        }
+      ]
+    },
+    {
+      "id": "flow.completeness.commission-reconciliation.handoff",
+      "version": 1,
+      "type": "FLOW",
+      "title": "部分退款佣金冲减与结算对账流程",
+      "summary": "结算专员能将部分退款冲减追到同一原佣金、合同费率和支付回执，知道什么时候生成调整，什么时候应待人工核对。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按合同版本和原订单行对预计、确认、已支付和待收回佣金逐笔对账。本例为境内同币种、比例佣金和实付净基数候选设计。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "从核对原计佣到执行后对账及其回执。",
+        "steps": "核对原计佣；复算冲减；执行后对账",
+        "branches": "渠道余额不足或回执遲到时保留待回收差异。已关账、跨币种、最低佣金与跨期追回按合同和财务政策复核。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "结算专员能将部分退款冲减追到同一原佣金、合同费率和支付回执，知道什么时候生成调整，什么时候应待人工核对。"
+        }
+      ]
+    },
+    {
+      "id": "metric.completeness.commission-reconciliation.measure",
+      "version": 1,
+      "type": "METRIC",
+      "title": "资金回执未匹配率",
+      "summary": "资金回执未匹配率的读数口径",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按合同版本和原订单行对预计、确认、已支付和待收回佣金逐笔对账。本例为境内同币种、比例佣金和实付净基数候选设计。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "population": "已批准冲减且在约定对账期间的明细",
+        "calculation": "未关联有效资金回执明细 / 已批准冲减明细",
+        "exclusions": "待审批、重复事件和测试账号各自排除"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "资金回执未匹配率的读数口径"
+        }
+      ]
+    },
+    {
+      "id": "check.completeness.commission-reconciliation.acceptance",
+      "version": 1,
+      "type": "CHECK",
+      "title": "部分退款佣金冲减与结算对账验收",
+      "summary": "500×8%=40.00，退款 120×8%=9.60，目标净佣金 30.40。原已付 40.00 仍有 9.60 待回收，重复通知不多扣。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按合同版本和原订单行对预计、确认、已支付和待收回佣金逐笔对账。本例为境内同币种、比例佣金和实付净基数候选设计。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "构拟。可计佣实付 500 元，协议费率 8%，已付佣金 40 元。之后确认可计佣部分退款 120 元。出款渠道还未确认冲回。",
+        "action": "按订单行和推广归属找到原结算期、协议版本、有效实付和已支付佣金。。以确认退款回执和可计佣部分重算，按原费率生成调整建议。标记重复或退款尚未成功。。核对原批次、调整批次和资金渠道。已关账时通过批准的调整凭证承接。。复测：渠道余额不足或回执遲到时保留待回收差异。已关账、跨币种、最低佣金与跨期追回按合同和财务政策复核。",
+        "assertions": "500×8%=40.00，退款 120×8%=9.60，目标净佣金 30.40。原已付 40.00 仍有 9.60 待回收，重复通知不多扣。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "500×8%=40.00，退款 120×8%=9.60，目标净佣金 30.40。原已付 40.00 仍有 9.60 待回收，重复通知不多扣。"
+        }
+      ]
+    },
+    {
+      "id": "case.completeness.commission-reconciliation.comparison",
+      "version": 1,
+      "type": "CASE",
+      "title": "部分退款佣金冲减与结算对账的产品差异及构拟案例",
+      "summary": "Stripe 的转账冲回承接资金动作，Play Console 展示特定分成模型的退款比例。两者都不足以确定渠道合作合同的退货窗和佣金政策，平台账仍需合同与权威凭证。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按合同版本和原订单行对预计、确认、已支付和待收回佣金逐笔对账。本例为境内同币种、比例佣金和实付净基数候选设计。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "构拟。可计佣实付 500 元，协议费率 8%，已付佣金 40 元。之后确认可计佣部分退款 120 元。出款渠道还未确认冲回。",
+        "observation": "500×8%=40.00，退款 120×8%=9.60，目标净佣金 30.40。原已付 40.00 仍有 9.60 待回收，重复通知不多扣。",
+        "limits": "精选联盟新旧规则的售后期条文和推广方式费率优先级需实际公示正文与账户账单核对。；税费、跨币种、已过售后期和跨期追回应由财务与渠道合约复核。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "Stripe 的转账冲回承接资金动作，Play Console 展示特定分成模型的退款比例。两者都不足以确定渠道合作合同的退货窗和佣金政策，平台账仍需合同与权威凭证。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Stripe Connect 的转账冲回受剩余可回收数额约束，可另指定退回相关 application fee。",
+          "evidence": [
+            {
+              "source": "src.stripe.partial-transfer-reversal",
+              "locator": "amount；refund_application_fee",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Play Console 部分退款示例按比例调整开发者收益和服务费。",
+          "evidence": [
+            {
+              "source": "src.googleplay.partial-order-refunds",
+              "locator": "Orders；Issue a partial refund",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cap.completeness.erp-inventory-ledger",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "库存收发事务、盘点与原单对账",
+      "summary": "库存会计用收发明细追查账面结存与实盘差异，识别迟到收货回执和库存量值过账之间的责任断点。",
+      "classification": {
+        "topic": "erp",
+        "domain": "domain.erp-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "ERP 按法人、仓库、物料、单位和过账时间汇总库存量值，连接采购入库、生产领料、销售出库及盘点，仓内执行由 WMS 留痕。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L3",
+        "outcome": "当前同口径差 -2 件。4 件隔离到货不算本例已过账可用库存。重复实收回执只匹配原行，审批后原单据仍可钻取。",
+        "boundary": "盘点必须固定物料、仓库、批次、单位和截止时间。晚到收货、隔离状态、历史过账和库存成本按不同权威状态确认。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "库存会计用收发明细追查账面结存与实盘差异，识别迟到收货回执和库存量值过账之间的责任断点。"
+        }
+      ]
+    },
+    {
+      "id": "scn.completeness.erp-inventory-ledger",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "库存收发事务、盘点与原单对账场景",
+      "summary": "库存会计用收发明细追查账面结存与实盘差异，识别迟到收货回执和库存量值过账之间的责任断点。",
+      "classification": {
+        "topic": "erp",
+        "domain": "domain.erp-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "ERP 按法人、仓库、物料、单位和过账时间汇总库存量值，连接采购入库、生产领料、销售出库及盘点，仓内执行由 WMS 留痕。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "构拟。某法人 M105 期初 100 件，采购收货过账 +20，生产领料 -30。清点 88 件，账面 90 件。另有 WMS 晚到的 4 件实际到仓，仍在检验隔离。",
+        "path": "按法人、仓库、批次、事务类型和过账时点查原采购、领料和库存事务。。核对同一截止时间的实盘、质检隔离和迟到实物凭证。分开查询是否已过账、是否可售。。明确适用关账期间和差异原因，再按批准凭证调整并复核收发账。",
+        "outcome": "当前同口径差 -2 件。4 件隔离到货不算本例已过账可用库存。重复实收回执只匹配原行，审批后原单据仍可钻取。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "库存会计用收发明细追查账面结存与实盘差异，识别迟到收货回执和库存量值过账之间的责任断点。"
+        }
+      ]
+    },
+    {
+      "id": "fn.completeness.erp-inventory-ledger.review",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "库存收发事务、盘点与原单对账操作",
+      "summary": "库存会计用收发明细追查账面结存与实盘差异，识别迟到收货回执和库存量值过账之间的责任断点。",
+      "classification": {
+        "topic": "erp",
+        "domain": "domain.erp-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "ERP 按法人、仓库、物料、单位和过账时间汇总库存量值，连接采购入库、生产领料、销售出库及盘点，仓内执行由 WMS 留痕。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "法人、仓库及物料、事务来源及关账、盘点与账面差、例外回执",
+        "behavior": "按法人、仓库、批次、事务类型和过账时点查原采购、领料和库存事务。。核对同一截止时间的实盘、质检隔离和迟到实物凭证。分开查询是否已过账、是否可售。。明确适用关账期间和差异原因，再按批准凭证调整并复核收发账。",
+        "outcome": "当前同口径差 -2 件。4 件隔离到货不算本例已过账可用库存。重复实收回执只匹配原行，审批后原单据仍可钻取。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "库存会计用收发明细追查账面结存与实盘差异，识别迟到收货回执和库存量值过账之间的责任断点。"
+        }
+      ]
+    },
+    {
+      "id": "rule.completeness.erp-inventory-ledger.control",
+      "version": 1,
+      "type": "RULE",
+      "title": "库存收发事务、盘点与原单对账规则",
+      "summary": "盘点必须固定物料、仓库、批次、单位和截止时间。晚到收货、隔离状态、历史过账和库存成本按不同权威状态确认。",
+      "classification": {
+        "topic": "erp",
+        "domain": "domain.erp-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "ERP 按法人、仓库、物料、单位和过账时间汇总库存量值，连接采购入库、生产领料、销售出库及盘点，仓内执行由 WMS 留痕。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "构拟。某法人 M105 期初 100 件，采购收货过账 +20，生产领料 -30。清点 88 件，账面 90 件。另有 WMS 晚到的 4 件实际到仓，仍在检验隔离。",
+        "decision": "盘点必须固定物料、仓库、批次、单位和截止时间。晚到收货、隔离状态、历史过账和库存成本按不同权威状态确认。",
+        "counterexample": "若截止后才发现 4 件需要计入原范围，先核对过账期及审批，重算盘点基准并关联晚到凭证。跨期调整保留变更与依据。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "盘点必须固定物料、仓库、批次、单位和截止时间。晚到收货、隔离状态、历史过账和库存成本按不同权威状态确认。"
+        }
+      ]
+    },
+    {
+      "id": "ux.completeness.erp-inventory-ledger.workspace",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "库存收发事务、盘点与原单对账页面",
+      "summary": "库存会计用收发明细追查账面结存与实盘差异，识别迟到收货回执和库存量值过账之间的责任断点。",
+      "classification": {
+        "topic": "erp",
+        "domain": "domain.erp-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "ERP 按法人、仓库、物料、单位和过账时间汇总库存量值，连接采购入库、生产领料、销售出库及盘点，仓内执行由 WMS 留痕。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "库存会计用收发明细追查账面结存与实盘差异，识别迟到收货回执和库存量值过账之间的责任断点。",
+        "navigation": "ERP / 库存管理 / 收发事务及盘点差异",
+        "layout": "首屏先展示法人、仓库及物料和例外回执。对照区展示变化原因及上游凭证；失败保留用户已输入内容和可继续的操作。",
+        "elements": "法人、仓库及物料用于限制作用域并统一库存单位。事务来源及关账用于区分入库、领料、实盘和过账时点。盘点与账面差用于并列显示同截止时间实盘与账面。例外回执用于回查原 WMS、质检与批次凭证。按状态及主单标识筛选，订单和回执可回链。",
+        "actions": "校验账面快照前核对M105 共用货号；库存单位件，完成后100+20−30=90 件。判定待过账凭证前核对实盘 88；隔离 4，关联收货单，完成后形成差 2 件的待查记录；隔离 4 单列。批准差异并回链前核对来源单、过账期、单位版本，完成后批准后有效账面 88，历史仍查到原三笔。",
+        "states": "回执待确认时若截止后才发现 4 件需要计入原范围，先核对过账期及审批，重算盘点基准并关联晚到凭证。跨期调整保留变更与依据。，恢复方式为从原记录重查并保留处理历史。",
+        "permissions": "库存会计与仓储主管仅在已授权对象上查看和执行职责内操作。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "库存会计用收发明细追查账面结存与实盘差异，识别迟到收货回执和库存量值过账之间的责任断点。"
+        }
+      ]
+    },
+    {
+      "id": "flow.completeness.erp-inventory-ledger.handoff",
+      "version": 1,
+      "type": "FLOW",
+      "title": "库存收发事务、盘点与原单对账流程",
+      "summary": "库存会计用收发明细追查账面结存与实盘差异，识别迟到收货回执和库存量值过账之间的责任断点。",
+      "classification": {
+        "topic": "erp",
+        "domain": "domain.erp-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "ERP 按法人、仓库、物料、单位和过账时间汇总库存量值，连接采购入库、生产领料、销售出库及盘点，仓内执行由 WMS 留痕。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "从校验账面快照到批准差异并回链及其回执。",
+        "steps": "校验账面快照；判定待过账凭证；批准差异并回链",
+        "branches": "若截止后才发现 4 件需要计入原范围，先核对过账期及审批，重算盘点基准并关联晚到凭证。跨期调整保留变更与依据。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "库存会计用收发明细追查账面结存与实盘差异，识别迟到收货回执和库存量值过账之间的责任断点。"
+        }
+      ]
+    },
+    {
+      "id": "metric.completeness.erp-inventory-ledger.measure",
+      "version": 1,
+      "type": "METRIC",
+      "title": "未解释盘点差异率",
+      "summary": "未解释盘点差异率的读数口径",
+      "classification": {
+        "topic": "erp",
+        "domain": "domain.erp-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "ERP 按法人、仓库、物料、单位和过账时间汇总库存量值，连接采购入库、生产领料、销售出库及盘点，仓内执行由 WMS 留痕。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "population": "在有效盘点单中有量差的明细行",
+        "calculation": "超过 SLA 未归因的差异行 / 有差异的行",
+        "exclusions": "仓库、时区、库管单位及库存状态一致后计算"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "未解释盘点差异率的读数口径"
+        }
+      ]
+    },
+    {
+      "id": "check.completeness.erp-inventory-ledger.acceptance",
+      "version": 1,
+      "type": "CHECK",
+      "title": "库存收发事务、盘点与原单对账验收",
+      "summary": "当前同口径差 -2 件。4 件隔离到货不算本例已过账可用库存。重复实收回执只匹配原行，审批后原单据仍可钻取。",
+      "classification": {
+        "topic": "erp",
+        "domain": "domain.erp-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "ERP 按法人、仓库、物料、单位和过账时间汇总库存量值，连接采购入库、生产领料、销售出库及盘点，仓内执行由 WMS 留痕。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "构拟。某法人 M105 期初 100 件，采购收货过账 +20，生产领料 -30。清点 88 件，账面 90 件。另有 WMS 晚到的 4 件实际到仓，仍在检验隔离。",
+        "action": "按法人、仓库、批次、事务类型和过账时点查原采购、领料和库存事务。。核对同一截止时间的实盘、质检隔离和迟到实物凭证。分开查询是否已过账、是否可售。。明确适用关账期间和差异原因，再按批准凭证调整并复核收发账。。复测：若截止后才发现 4 件需要计入原范围，先核对过账期及审批，重算盘点基准并关联晚到凭证。跨期调整保留变更与依据。",
+        "assertions": "当前同口径差 -2 件。4 件隔离到货不算本例已过账可用库存。重复实收回执只匹配原行，审批后原单据仍可钻取。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "当前同口径差 -2 件。4 件隔离到货不算本例已过账可用库存。重复实收回执只匹配原行，审批后原单据仍可钻取。"
+        }
+      ]
+    },
+    {
+      "id": "case.completeness.erp-inventory-ledger.comparison",
+      "version": 1,
+      "type": "CASE",
+      "title": "库存收发事务、盘点与原单对账的产品差异及构拟案例",
+      "summary": "金蝶手册提供 ERP 操作分区和可查单据，ERPNext 在盘点处理中并列数量和金额，Odoo 从库存移动历史承接凭证。系统需明确本地库管与财务过账的责任。",
+      "classification": {
+        "topic": "erp",
+        "domain": "domain.erp-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "ERP 按法人、仓库、物料、单位和过账时间汇总库存量值，连接采购入库、生产领料、销售出库及盘点，仓内执行由 WMS 留痕。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "构拟。某法人 M105 期初 100 件，采购收货过账 +20，生产领料 -30。清点 88 件，账面 90 件。另有 WMS 晚到的 4 件实际到仓，仍在检验隔离。",
+        "observation": "当前同口径差 -2 件。4 件隔离到货不算本例已过账可用库存。重复实收回执只匹配原行，审批后原单据仍可钻取。",
+        "limits": "实际委外、滚动盘点、多计量单位及跨组织转移需查获授权样本。成本策略及会计分录属领域核验。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "金蝶手册提供 ERP 操作分区和可查单据，ERPNext 在盘点处理中并列数量和金额，Odoo 从库存移动历史承接凭证。系统需明确本地库管与财务过账的责任。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "金蝶云手册把即时库存和物料收发明细列为独立查询，并列出采购、销售和生产的收发职责。",
+          "evidence": [
+            {
+              "source": "src.kingdee.stock-ledger-menu",
+              "locator": "库存管理；物料收发明细表；即时库存",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "ERPNext 按过账日期和时间记录实盘前的量值及差异；持续盘存设置下价值差进差异科目。",
+          "evidence": [
+            {
+              "source": "src.frappe.reconciliation-ledger",
+              "locator": "Stock Reconciliation；Before reconciliation",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c4",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Odoo 19 应用盘点调整后，库存移动历史生成可追溯记录。",
+          "evidence": [
+            {
+              "source": "src.odoo.adjust-stock-move",
+              "locator": "Apply inventory adjustments；Moves History",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cap.completeness.consumer-feedback",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "消费者反馈提报、分流与进度追踪",
+      "summary": "用户提交后能明确谁处理、是否需要补充以及在何处查看结果；客服区分一般反馈与退款申请。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.support",
+        "terminal": "terminal.ops"
+      },
+      "scope": "用户从订单、商品或帮助进入反馈，按用户任务分流到物流查询、正式售后或产品问题。反馈仅保存处理需要物料及用户可读回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "超时重试只产生一个回执 F073。用户看得到第二包裹状态，也能在需退货时开启独立售后流程。",
+        "boundary": "状态、附件和消息只对反馈主体及授权处理人可读。一般反馈与售后诉求有不同凭证、状态及责任。重复提交匹配原反馈且提供回执。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "用户提交后能明确谁处理、是否需要补充以及在何处查看结果；客服区分一般反馈与退款申请。"
+        }
+      ]
+    },
+    {
+      "id": "scn.completeness.consumer-feedback",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "消费者反馈提报、分流与进度追踪场景",
+      "summary": "用户提交后能明确谁处理、是否需要补充以及在何处查看结果；客服区分一般反馈与退款申请。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.support",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "用户从订单、商品或帮助进入反馈，按用户任务分流到物流查询、正式售后或产品问题。反馈仅保存处理需要物料及用户可读回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "构拟。消费者在已发货订单页点击反馈，想确认第二件商品为何未送达，添加的截图误含地址。第一次提交时页面网络超时。",
+        "path": "从订单取配送上下文，先提供分包进度和正式售后入口，再允许提交一般反馈。。默认只带有权订单和描述。附件预览可裁掉地址；超时后查询原提交。。向用户展示受理、补材料、转交和结案结果。需退款则跳转有权订单的正式售后。",
+        "outcome": "超时重试只产生一个回执 F073。用户看得到第二包裹状态，也能在需退货时开启独立售后流程。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "用户提交后能明确谁处理、是否需要补充以及在何处查看结果；客服区分一般反馈与退款申请。"
+        }
+      ]
+    },
+    {
+      "id": "fn.completeness.consumer-feedback.review",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "消费者反馈提报、分流与进度追踪操作",
+      "summary": "用户提交后能明确谁处理、是否需要补充以及在何处查看结果；客服区分一般反馈与退款申请。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.support",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "用户从订单、商品或帮助进入反馈，按用户任务分流到物流查询、正式售后或产品问题。反馈仅保存处理需要物料及用户可读回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "问题类型、关联对象、描述与附件、反馈编号与进度",
+        "behavior": "从订单取配送上下文，先提供分包进度和正式售后入口，再允许提交一般反馈。。默认只带有权订单和描述。附件预览可裁掉地址；超时后查询原提交。。向用户展示受理、补材料、转交和结案结果。需退款则跳转有权订单的正式售后。",
+        "outcome": "超时重试只产生一个回执 F073。用户看得到第二包裹状态，也能在需退货时开启独立售后流程。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "用户提交后能明确谁处理、是否需要补充以及在何处查看结果；客服区分一般反馈与退款申请。"
+        }
+      ]
+    },
+    {
+      "id": "rule.completeness.consumer-feedback.control",
+      "version": 1,
+      "type": "RULE",
+      "title": "消费者反馈提报、分流与进度追踪规则",
+      "summary": "状态、附件和消息只对反馈主体及授权处理人可读。一般反馈与售后诉求有不同凭证、状态及责任。重复提交匹配原反馈且提供回执。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.support",
+        "terminal": "terminal.ops"
+      },
+      "scope": "用户从订单、商品或帮助进入反馈，按用户任务分流到物流查询、正式售后或产品问题。反馈仅保存处理需要物料及用户可读回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "构拟。消费者在已发货订单页点击反馈，想确认第二件商品为何未送达，添加的截图误含地址。第一次提交时页面网络超时。",
+        "decision": "状态、附件和消息只对反馈主体及授权处理人可读。一般反馈与售后诉求有不同凭证、状态及责任。重复提交匹配原反馈且提供回执。",
+        "counterexample": "附件预览失败时可移除并保留描述。跨用户订单不可带入。答复通知投递失败仍可通过我的反馈查询。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "状态、附件和消息只对反馈主体及授权处理人可读。一般反馈与售后诉求有不同凭证、状态及责任。重复提交匹配原反馈且提供回执。"
+        }
+      ]
+    },
+    {
+      "id": "ux.completeness.consumer-feedback.workspace",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "消费者反馈提报、分流与进度追踪页面",
+      "summary": "用户提交后能明确谁处理、是否需要补充以及在何处查看结果；客服区分一般反馈与退款申请。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.support",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "用户从订单、商品或帮助进入反馈，按用户任务分流到物流查询、正式售后或产品问题。反馈仅保存处理需要物料及用户可读回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "用户提交后能明确谁处理、是否需要补充以及在何处查看结果；客服区分一般反馈与退款申请。",
+        "navigation": "我的 / 帮助与反馈 / 提交及我的反馈",
+        "layout": "首屏先展示问题类型和反馈编号与进度。对照区展示变化原因及上游凭证；失败保留用户已输入内容和可继续的操作。",
+        "elements": "问题类型用于先分物流、售后和产品意见。关联对象用于仅展示经授权的原单。描述与附件用于说明必要内容并预览图片。反馈编号与进度用于恢复原结果和后续入口。按状态及主单标识筛选，订单和回执可回链。",
+        "actions": "带上下文选择问题前核对O73，已收 1 件，另 1 件运输中，完成后用户可先看第二份履约，减少重复反馈。预览并提交前核对问题类目、去敏截图、提交键，完成后反馈 F073 受理一次，允许补充材料。追踪及专线承接前核对反馈受理号、可披露答复，完成后查看进度时看到原反馈和售后独立编号。",
+        "states": "回执待确认时附件预览失败时可移除并保留描述。跨用户订单不可带入。答复通知投递失败仍可通过我的反馈查询。，恢复方式为从原记录重查并保留处理历史。",
+        "permissions": "消费者与服务运营仅在已授权对象上查看和执行职责内操作。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "用户提交后能明确谁处理、是否需要补充以及在何处查看结果；客服区分一般反馈与退款申请。"
+        }
+      ]
+    },
+    {
+      "id": "flow.completeness.consumer-feedback.handoff",
+      "version": 1,
+      "type": "FLOW",
+      "title": "消费者反馈提报、分流与进度追踪流程",
+      "summary": "用户提交后能明确谁处理、是否需要补充以及在何处查看结果；客服区分一般反馈与退款申请。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.support",
+        "terminal": "terminal.ops"
+      },
+      "scope": "用户从订单、商品或帮助进入反馈，按用户任务分流到物流查询、正式售后或产品问题。反馈仅保存处理需要物料及用户可读回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "从带上下文选择问题到追踪及专线承接及其回执。",
+        "steps": "带上下文选择问题；预览并提交；追踪及专线承接",
+        "branches": "附件预览失败时可移除并保留描述。跨用户订单不可带入。答复通知投递失败仍可通过我的反馈查询。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "用户提交后能明确谁处理、是否需要补充以及在何处查看结果；客服区分一般反馈与退款申请。"
+        }
+      ]
+    },
+    {
+      "id": "metric.completeness.consumer-feedback.measure",
+      "version": 1,
+      "type": "METRIC",
+      "title": "首次受理回执可查率",
+      "summary": "首次受理回执可查率的读数口径",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.support",
+        "terminal": "terminal.ops"
+      },
+      "scope": "用户从订单、商品或帮助进入反馈，按用户任务分流到物流查询、正式售后或产品问题。反馈仅保存处理需要物料及用户可读回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "population": "观察期用户已确认发送的反馈",
+        "calculation": "能通过原入口查回执的反馈 / 已确认提交",
+        "exclusions": "与首次答复时长和正式售后达成率分开"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "首次受理回执可查率的读数口径"
+        }
+      ]
+    },
+    {
+      "id": "check.completeness.consumer-feedback.acceptance",
+      "version": 1,
+      "type": "CHECK",
+      "title": "消费者反馈提报、分流与进度追踪验收",
+      "summary": "超时重试只产生一个回执 F073。用户看得到第二包裹状态，也能在需退货时开启独立售后流程。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.support",
+        "terminal": "terminal.ops"
+      },
+      "scope": "用户从订单、商品或帮助进入反馈，按用户任务分流到物流查询、正式售后或产品问题。反馈仅保存处理需要物料及用户可读回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "构拟。消费者在已发货订单页点击反馈，想确认第二件商品为何未送达，添加的截图误含地址。第一次提交时页面网络超时。",
+        "action": "从订单取配送上下文，先提供分包进度和正式售后入口，再允许提交一般反馈。。默认只带有权订单和描述。附件预览可裁掉地址；超时后查询原提交。。向用户展示受理、补材料、转交和结案结果。需退款则跳转有权订单的正式售后。。复测：附件预览失败时可移除并保留描述。跨用户订单不可带入。答复通知投递失败仍可通过我的反馈查询。",
+        "assertions": "超时重试只产生一个回执 F073。用户看得到第二包裹状态，也能在需退货时开启独立售后流程。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "超时重试只产生一个回执 F073。用户看得到第二包裹状态，也能在需退货时开启独立售后流程。"
+        }
+      ]
+    },
+    {
+      "id": "case.completeness.consumer-feedback.comparison",
+      "version": 1,
+      "type": "CASE",
+      "title": "消费者反馈提报、分流与进度追踪的产品差异及构拟案例",
+      "summary": "京东把订单驱动自助服务分流，Apple 公开退款过程与开发者反馈使用不同入口及材料。C 端「我的反馈」优先让用户知道当前流程及下一步，再补材料。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.support",
+        "terminal": "terminal.ops"
+      },
+      "scope": "用户从订单、商品或帮助进入反馈，按用户任务分流到物流查询、正式售后或产品问题。反馈仅保存处理需要物料及用户可读回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "构拟。消费者在已发货订单页点击反馈，想确认第二件商品为何未送达，添加的截图误含地址。第一次提交时页面网络超时。",
+        "observation": "超时重试只产生一个回执 F073。用户看得到第二包裹状态，也能在需退货时开启独立售后流程。",
+        "limits": "京东登录内工单、微信服务答复、退款客服 SLA 与各地区保留或删除政策需实测。；官方公开图仅作链接定位，原创原型采用构拟订单和无个人信息示例。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "京东把订单驱动自助服务分流，Apple 公开退款过程与开发者反馈使用不同入口及材料。C 端「我的反馈」优先让用户知道当前流程及下一步，再补材料。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "京东公开自助页并列订单进度、催单及按服务场景的入口。",
+          "evidence": [
+            {
+              "source": "src.jd.customer-self-service",
+              "locator": "自助服务；查询订单与我要催单",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Apple 的购买退款按原因和原购买条目提交，后续提供另一个状态查询路径。",
+          "evidence": [
+            {
+              "source": "src.apple.report-problem-refund",
+              "locator": "Request a refund；Check the status",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c4",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Apple 的技术反馈工具支持按设备补充诊断信息，公开指南说明许可和跨设备续写。",
+          "evidence": [
+            {
+              "source": "src.apple.feedback-assistant-flow",
+              "locator": "Getting started；Using the Feedback Assistant app",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.cap.integration.debug.contains.cap.completeness.api-debugging",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.integration.debug@1",
+      "target": "cap.completeness.api-debugging@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.completeness.api-debugging.has-scenario.scn.completeness.api-debugging",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.completeness.api-debugging@1",
+      "target": "scn.completeness.api-debugging@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.completeness.api-debugging.realized-by.fn.completeness.api-debugging.review",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.completeness.api-debugging@1",
+      "target": "fn.completeness.api-debugging.review@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.completeness.api-debugging.control.governs.fn.completeness.api-debugging.review",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.completeness.api-debugging.control@1",
+      "target": "fn.completeness.api-debugging.review@1",
+      "reason": "执行该操作前须核对规则的状态、输入和例外范围。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.completeness.api-debugging.workspace.related-to.fn.completeness.api-debugging.review",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.completeness.api-debugging.workspace@1",
+      "target": "fn.completeness.api-debugging.review@1",
+      "reason": "页面字段和回执核对服务于该操作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.completeness.api-debugging.acceptance.related-to.flow.completeness.api-debugging.handoff",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.completeness.api-debugging.acceptance@1",
+      "target": "flow.completeness.api-debugging.handoff@1",
+      "reason": "按真实职责拆分构拟验证，失败能定位到具体回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.completeness.api-debugging.references.case.completeness.api-debugging.comparison",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.completeness.api-debugging@1",
+      "target": "case.completeness.api-debugging.comparison@1",
+      "reason": "按可实际读取的产品资料对照相同业务决策。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.completeness.api-debugging.references.flow.completeness.api-debugging.handoff",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.completeness.api-debugging@1",
+      "target": "flow.completeness.api-debugging.handoff@1",
+      "reason": "通过角色、输入及回执走查该能力。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.fn.completeness.api-debugging.review.references.metric.completeness.api-debugging.measure",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "fn.completeness.api-debugging.review@1",
+      "target": "metric.completeness.api-debugging.measure@1",
+      "reason": "操作记录提供指标分母及失败分类。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.completeness.api-debugging.references.cap.integration.debug",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.completeness.api-debugging@1",
+      "target": "cap.integration.debug@1",
+      "reason": "保留原业务职责，按模块操作需要引用既有精确内容。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.completeness.api-debugging.references.scn.integration.duplicate-delivery",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.completeness.api-debugging@1",
+      "target": "scn.integration.duplicate-delivery@1",
+      "reason": "保留原业务职责，按模块操作需要引用既有精确内容。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.completeness.api-debugging.references.fn.integration.reconcile-event",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.completeness.api-debugging@1",
+      "target": "fn.integration.reconcile-event@1",
+      "reason": "保留原业务职责，按模块操作需要引用既有精确内容。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.completeness.api-debugging.references.access.integration.installation-boundaries",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.completeness.api-debugging@1",
+      "target": "access.integration.installation-boundaries@1",
+      "reason": "保留原业务职责，按模块操作需要引用既有精确内容。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.commercialization.commission.contains.cap.completeness.commission-reconciliation",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.commercialization.commission@1",
+      "target": "cap.completeness.commission-reconciliation@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.completeness.commission-reconciliation.has-scenario.scn.completeness.commission-reconciliation",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.completeness.commission-reconciliation@1",
+      "target": "scn.completeness.commission-reconciliation@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.completeness.commission-reconciliation.realized-by.fn.completeness.commission-reconciliation.review",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.completeness.commission-reconciliation@1",
+      "target": "fn.completeness.commission-reconciliation.review@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.completeness.commission-reconciliation.control.governs.fn.completeness.commission-reconciliation.review",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.completeness.commission-reconciliation.control@1",
+      "target": "fn.completeness.commission-reconciliation.review@1",
+      "reason": "执行该操作前须核对规则的状态、输入和例外范围。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.completeness.commission-reconciliation.workspace.related-to.fn.completeness.commission-reconciliation.review",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.completeness.commission-reconciliation.workspace@1",
+      "target": "fn.completeness.commission-reconciliation.review@1",
+      "reason": "页面字段和回执核对服务于该操作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.completeness.commission-reconciliation.acceptance.related-to.flow.completeness.commission-reconciliation.handoff",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.completeness.commission-reconciliation.acceptance@1",
+      "target": "flow.completeness.commission-reconciliation.handoff@1",
+      "reason": "按真实职责拆分构拟验证，失败能定位到具体回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.completeness.commission-reconciliation.references.case.completeness.commission-reconciliation.comparison",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.completeness.commission-reconciliation@1",
+      "target": "case.completeness.commission-reconciliation.comparison@1",
+      "reason": "按可实际读取的产品资料对照相同业务决策。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.completeness.commission-reconciliation.references.flow.completeness.commission-reconciliation.handoff",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.completeness.commission-reconciliation@1",
+      "target": "flow.completeness.commission-reconciliation.handoff@1",
+      "reason": "通过角色、输入及回执走查该能力。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.fn.completeness.commission-reconciliation.review.references.metric.completeness.commission-reconciliation.measure",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "fn.completeness.commission-reconciliation.review@1",
+      "target": "metric.completeness.commission-reconciliation.measure@1",
+      "reason": "操作记录提供指标分母及失败分类。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.completeness.commission-reconciliation.references.cap.commercialization.cps",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.completeness.commission-reconciliation@1",
+      "target": "cap.commercialization.cps@1",
+      "reason": "保留原业务职责，按模块操作需要引用既有精确内容。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.completeness.commission-reconciliation.references.check.commercial.late-refund",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.completeness.commission-reconciliation@1",
+      "target": "check.commercial.late-refund@1",
+      "reason": "保留原业务职责，按模块操作需要引用既有精确内容。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.erp.inventory.contains.cap.completeness.erp-inventory-ledger",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.erp.inventory@1",
+      "target": "cap.completeness.erp-inventory-ledger@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.completeness.erp-inventory-ledger.has-scenario.scn.completeness.erp-inventory-ledger",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.completeness.erp-inventory-ledger@1",
+      "target": "scn.completeness.erp-inventory-ledger@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.completeness.erp-inventory-ledger.realized-by.fn.completeness.erp-inventory-ledger.review",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.completeness.erp-inventory-ledger@1",
+      "target": "fn.completeness.erp-inventory-ledger.review@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.completeness.erp-inventory-ledger.control.governs.fn.completeness.erp-inventory-ledger.review",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.completeness.erp-inventory-ledger.control@1",
+      "target": "fn.completeness.erp-inventory-ledger.review@1",
+      "reason": "执行该操作前须核对规则的状态、输入和例外范围。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.completeness.erp-inventory-ledger.workspace.related-to.fn.completeness.erp-inventory-ledger.review",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.completeness.erp-inventory-ledger.workspace@1",
+      "target": "fn.completeness.erp-inventory-ledger.review@1",
+      "reason": "页面字段和回执核对服务于该操作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.completeness.erp-inventory-ledger.acceptance.related-to.flow.completeness.erp-inventory-ledger.handoff",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.completeness.erp-inventory-ledger.acceptance@1",
+      "target": "flow.completeness.erp-inventory-ledger.handoff@1",
+      "reason": "按真实职责拆分构拟验证，失败能定位到具体回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.completeness.erp-inventory-ledger.references.case.completeness.erp-inventory-ledger.comparison",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.completeness.erp-inventory-ledger@1",
+      "target": "case.completeness.erp-inventory-ledger.comparison@1",
+      "reason": "按可实际读取的产品资料对照相同业务决策。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.completeness.erp-inventory-ledger.references.flow.completeness.erp-inventory-ledger.handoff",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.completeness.erp-inventory-ledger@1",
+      "target": "flow.completeness.erp-inventory-ledger.handoff@1",
+      "reason": "通过角色、输入及回执走查该能力。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.fn.completeness.erp-inventory-ledger.review.references.metric.completeness.erp-inventory-ledger.measure",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "fn.completeness.erp-inventory-ledger.review@1",
+      "target": "metric.completeness.erp-inventory-ledger.measure@1",
+      "reason": "操作记录提供指标分母及失败分类。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.completeness.erp-inventory-ledger.references.scn.erp.inventory",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.completeness.erp-inventory-ledger@1",
+      "target": "scn.erp.inventory@1",
+      "reason": "保留原业务职责，按模块操作需要引用既有精确内容。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.completeness.erp-inventory-ledger.references.flow.erp.procure-pay-handoffs",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.completeness.erp-inventory-ledger@1",
+      "target": "flow.erp.procure-pay-handoffs@1",
+      "reason": "保留原业务职责，按模块操作需要引用既有精确内容。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.completeness.erp-inventory-ledger.references.flow.wms.inbound-handoffs",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.completeness.erp-inventory-ledger@1",
+      "target": "flow.wms.inbound-handoffs@1",
+      "reason": "保留原业务职责，按模块操作需要引用既有精确内容。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.completeness.erp-inventory-ledger.references.rule.wms.receipt-vs-available",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.completeness.erp-inventory-ledger@1",
+      "target": "rule.wms.receipt-vs-available@1",
+      "reason": "保留原业务职责，按模块操作需要引用既有精确内容。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.completeness.erp-inventory-ledger.references.flow.wms.outbound-and-return",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.completeness.erp-inventory-ledger@1",
+      "target": "flow.wms.outbound-and-return@1",
+      "reason": "保留原业务职责，按模块操作需要引用既有精确内容。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.consumer.feedback.contains.cap.completeness.consumer-feedback",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.consumer.feedback@1",
+      "target": "cap.completeness.consumer-feedback@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.completeness.consumer-feedback.has-scenario.scn.completeness.consumer-feedback",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.completeness.consumer-feedback@1",
+      "target": "scn.completeness.consumer-feedback@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.completeness.consumer-feedback.realized-by.fn.completeness.consumer-feedback.review",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.completeness.consumer-feedback@1",
+      "target": "fn.completeness.consumer-feedback.review@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.completeness.consumer-feedback.control.governs.fn.completeness.consumer-feedback.review",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.completeness.consumer-feedback.control@1",
+      "target": "fn.completeness.consumer-feedback.review@1",
+      "reason": "执行该操作前须核对规则的状态、输入和例外范围。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.completeness.consumer-feedback.workspace.related-to.fn.completeness.consumer-feedback.review",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.completeness.consumer-feedback.workspace@1",
+      "target": "fn.completeness.consumer-feedback.review@1",
+      "reason": "页面字段和回执核对服务于该操作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.completeness.consumer-feedback.acceptance.related-to.flow.completeness.consumer-feedback.handoff",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.completeness.consumer-feedback.acceptance@1",
+      "target": "flow.completeness.consumer-feedback.handoff@1",
+      "reason": "按真实职责拆分构拟验证，失败能定位到具体回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.completeness.consumer-feedback.references.case.completeness.consumer-feedback.comparison",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.completeness.consumer-feedback@1",
+      "target": "case.completeness.consumer-feedback.comparison@1",
+      "reason": "按可实际读取的产品资料对照相同业务决策。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.completeness.consumer-feedback.references.flow.completeness.consumer-feedback.handoff",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.completeness.consumer-feedback@1",
+      "target": "flow.completeness.consumer-feedback.handoff@1",
+      "reason": "通过角色、输入及回执走查该能力。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.fn.completeness.consumer-feedback.review.references.metric.completeness.consumer-feedback.measure",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "fn.completeness.consumer-feedback.review@1",
+      "target": "metric.completeness.consumer-feedback.measure@1",
+      "reason": "操作记录提供指标分母及失败分类。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.completeness.consumer-feedback.references.cap.consumer.notifications",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.completeness.consumer-feedback@1",
+      "target": "cap.consumer.notifications@1",
+      "reason": "保留原业务职责，按模块操作需要引用既有精确内容。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.completeness.consumer-feedback.references.scn.consumer.shipment-progress",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.completeness.consumer-feedback@1",
+      "target": "scn.consumer.shipment-progress@1",
+      "reason": "保留原业务职责，按模块操作需要引用既有精确内容。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    }
+  ]
+}

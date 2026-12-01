@@ -40,4 +40,10 @@ class ContentTaskApi {
                                @RequestBody ContentTasks.Generate input) {
         return tasks.generate(user.getName(), workspace, id, input);
     }
+
+    @PostMapping("/{id}/complete")
+    ContentTasks.Task complete(Authentication user, @RequestParam(required = false) String workspace, @PathVariable long id,
+                               @RequestBody ContentTasks.Complete input) {
+        return tasks.complete(user.getName(), workspace, id, input);
+    }
 }

@@ -24,6 +24,12 @@ const states = {
   PACK_ONLY: "研究包含有可读引用，页面待编排",
   UNREADABLE: "当前发行或权限不可读", NOT_APPLICABLE: "不适用",
 } as const;
+const concerns = {
+  SINGLE_REFERENCE: "仅一项可读知识", SCENARIO_COVERAGE: "场景覆盖", FUNCTION_DETAIL: "功能深度",
+  DESIGN_DETAIL: "菜单与页面", RULE_AND_EXCEPTION: "规则与异常", CASE_AND_VALUE: "运营案例与价值",
+  VISUAL_SUPPORT: "图表与交互", SOURCE_DIVERSITY: "来源广度", ASSEMBLY: "模块编排",
+  DISPLAY: "API 与页面", DOMAIN_REVIEW: "领域核验",
+} as const;
 type Section = {
   key: keyof typeof labels;
   count: number;
@@ -49,6 +55,8 @@ type CoverageModule = {
   evidence?: { publicSources: number; supportedE1: number; supportedE2: number };
   sections: Section[];
   gaps: string[];
+  findings: { concern: keyof typeof concerns; basis: "RELEASE_SIGNAL" | "EDITOR_REVIEW";
+    note: string; references: { ref: Ref; title: string }[] }[];
 };
 type Matrix = { release: Release; topics: number; plannedNodes: number; modules: CoverageModule[] };
 
@@ -66,11 +74,14 @@ function MatrixTable({ report }: { report: Matrix }) {
   const [term, setTerm] = useState("");
   const [topic, setTopic] = useState("");
   const [status, setStatus] = useState("");
+  const [concern, setConcern] = useState("");
   const [coreOnly, setCoreOnly] = useState(false);
   const [selected, setSelected] = useState("");
   const detail = useRef<HTMLElement>(null);
   const query = term.trim().toLocaleLowerCase();
   const modules = report.modules.filter(m => (!topic || topic === m.topic) && (!status || status === m.status)
+      && (!concern || m.findings.some(finding => finding.concern === concern
+        || concern === "editor" && finding.basis === "EDITOR_REVIEW"))
       && (!coreOnly || m.coreEmpty >= 2) && (!query || (m.title + " " + m.key).toLocaleLowerCase().includes(query)));
   modules.sort((a, b) => b.coreEmpty - a.coreEmpty || a.knowledge - b.knowledge);
   const attention = report.modules.filter(module => module.coreEmpty >= 2).length;
@@ -89,6 +100,7 @@ function MatrixTable({ report }: { report: Matrix }) {
       <h2>业务模块完整性矩阵</h2>
       <p>探索发行 {report.release.sequence} · {report.topics} 个专题 · {report.modules.length} 个模块 · {report.plannedNodes} 个待建能力节点</p>
       <p>有 {attention} 个模块的场景、功能、菜单、页面四项中至少两项为空。深度按已登记的走查显示，完成度还检查适用栏目和证据。</p>
+      <p>有 {report.modules.filter(module => module.findings.length).length} 个模块有薄弱项线索或编辑走查记录。展开模块可核对依据。</p>
     </div>
     <div className="completeness-filters">
       <Input aria-label="查找模块" placeholder="模块名称或编码" value={term} onChange={e => setTerm(e.target.value)} allowClear />
@@ -96,6 +108,9 @@ function MatrixTable({ report }: { report: Matrix }) {
         options={[{ value: "", label: "全部专题" }, ...topics.map(([value, label]) => ({ value, label }))]} />
       <Select aria-label="按完整性状态筛选" value={status} onChange={setStatus}
         options={[{ value: "", label: "全部完成度" }, ...Object.entries(statuses).map(([value, label]) => ({ value, label }))]} />
+      <Select aria-label="按薄弱项筛选" value={concern} onChange={setConcern}
+        options={[{ value: "", label: "全部薄弱项" }, { value: "editor", label: "已有编辑走查" },
+          ...Object.entries(concerns).map(([value, label]) => ({ value, label }))]} />
       <Button aria-pressed={coreOnly} type={coreOnly ? "primary" : "default"} onClick={() => setCoreOnly(!coreOnly)}>核心多项为空</Button>
     </div>
     <p aria-live="polite">当前显示 {modules.length} 个模块。空栏目可展开核对。</p>
@@ -130,6 +145,23 @@ function MatrixTable({ report }: { report: Matrix }) {
       <h3>{chosen.title}栏目核对</h3>
       <p>{packs[chosen.pack]} · {chosen.unreadableRefs} 项目录引用当前不可读 · 所属领域 {chosen.plannedInDomain} 个待建节点</p>
       {chosen.evidence && <p>可公开追溯的证据支持 E1 陈述 {chosen.evidence.supportedE1} 项、E2 陈述 {chosen.evidence.supportedE2} 项。</p>}
+      {chosen.findings.length > 0 && <>
+        <h4>薄弱项复查</h4>
+        <ul>{chosen.findings.map(finding => <li key={finding.concern}>
+          <strong>{concerns[finding.concern]} · {finding.basis === "EDITOR_REVIEW" ? "编辑走查" : "发行线索"}</strong>
+          <p>{finding.note}</p>
+          {finding.references.length > 0 && <ul>{finding.references.map(candidate =>
+            <li key={candidate.ref.id + "@" + candidate.ref.version}>
+              <Link to={refLink(candidate.ref, report.release.sequence)}>{candidate.title}</Link>
+            </li>)}</ul>}
+          <Link to={"/manage/tasks?" + new URLSearchParams({
+            title: chosen.title + " · " + concerns[finding.concern],
+            note: "R" + report.release.sequence + " · " + chosen.key + "。" + finding.note
+              + finding.references.map(candidate => " " + candidate.ref.id + "@" + candidate.ref.version).join(""),
+            kind: chosen.coreEmpty >= 2 ? "GAP" : "QUALITY",
+          })}>登记{concerns[finding.concern]}任务</Link>
+        </li>)}</ul>
+      </>}
       <ul>{chosen.sections.filter(section => section.count === 0).map(section => <li key={section.key}>
         <strong>{labels[section.key]} · {states[section.state]}</strong>
         {section.note && <p>{section.note}</p>}

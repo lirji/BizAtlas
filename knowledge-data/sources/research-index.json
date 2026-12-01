@@ -2976,6 +2976,123 @@
       ],
       "reviewStatus": "EXTRACTED",
       "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.shopify.dev-store-test": {
+      "product": "Shopify Dev Dashboard",
+      "publisherGroup": "Shopify",
+      "official": true,
+      "dimensions": [
+        "international",
+        "operations",
+        "product"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.github.redelivery-timebox": {
+      "product": "GitHub Docs · Webhooks",
+      "publisherGroup": "GitHub",
+      "official": true,
+      "dimensions": [
+        "international",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.stripe.partial-transfer-reversal": {
+      "product": "Stripe Connect API",
+      "publisherGroup": "Stripe",
+      "official": true,
+      "dimensions": [
+        "international",
+        "api"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.googleplay.partial-order-refunds": {
+      "product": "Play Console",
+      "publisherGroup": "Google",
+      "official": true,
+      "dimensions": [
+        "international",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.kingdee.stock-ledger-menu": {
+      "product": "金蝶云产品手册 · 库存管理",
+      "publisherGroup": "金蝶",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "operations",
+        "help"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.frappe.reconciliation-ledger": {
+      "product": "ERPNext · 序列批次条款 v15 起",
+      "publisherGroup": "Frappe",
+      "official": true,
+      "dimensions": [
+        "international",
+        "operations",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.odoo.adjust-stock-move": {
+      "product": "Odoo 19.0",
+      "publisherGroup": "Odoo",
+      "official": true,
+      "dimensions": [
+        "international",
+        "operations",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.jd.customer-self-service": {
+      "product": "京东网页帮助中心",
+      "publisherGroup": "京东",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "operations",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.apple.report-problem-refund": {
+      "product": "Apple Support · 2026-09-17",
+      "publisherGroup": "Apple",
+      "official": true,
+      "dimensions": [
+        "international",
+        "operations",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.apple.feedback-assistant-flow": {
+      "product": "Apple Feedback Assistant",
+      "publisherGroup": "Apple",
+      "official": true,
+      "dimensions": [
+        "international",
+        "operations",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
     }
   },
   "candidates": [

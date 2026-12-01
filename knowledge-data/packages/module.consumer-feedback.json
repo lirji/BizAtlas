@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-44",
+  "id": "pkg.module.consumer-feedback",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "用户反馈研究参考",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "用户从订单、商品或帮助进入反馈，按用户任务分流到物流查询、正式售后或产品问题。反馈仅保存处理需要物料及用户可读回执。",
+  "members": [
+    {
+      "ref": "cap.completeness.consumer-feedback@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 消费者反馈提报、分流与进度追踪"
+    },
+    {
+      "ref": "scn.completeness.consumer-feedback@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 消费者反馈提报、分流与进度追踪场景"
+    },
+    {
+      "ref": "fn.completeness.consumer-feedback.review@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 消费者反馈提报、分流与进度追踪操作"
+    },
+    {
+      "ref": "rule.completeness.consumer-feedback.control@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 消费者反馈提报、分流与进度追踪规则"
+    },
+    {
+      "ref": "ux.completeness.consumer-feedback.workspace@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 消费者反馈提报、分流与进度追踪页面"
+    },
+    {
+      "ref": "flow.completeness.consumer-feedback.handoff@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 消费者反馈提报、分流与进度追踪流程"
+    },
+    {
+      "ref": "metric.completeness.consumer-feedback.measure@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 首次受理回执可查率"
+    },
+    {
+      "ref": "check.completeness.consumer-feedback.acceptance@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 消费者反馈提报、分流与进度追踪验收"
+    },
+    {
+      "ref": "case.completeness.consumer-feedback.comparison@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 消费者反馈提报、分流与进度追踪的产品差异及构拟案例"
+    },
+    {
+      "ref": "cap.consumer.notifications@1",
+      "role": "REQUIRED",
+      "reason": "用于追查操作上游或原规则边界。"
+    },
+    {
+      "ref": "scn.consumer.shipment-progress@1",
+      "role": "REQUIRED",
+      "reason": "用于追查操作上游或原规则边界。"
+    }
+  ],
+  "relations": [
+    "rel.cap.completeness.consumer-feedback.has-scenario.scn.completeness.consumer-feedback@1",
+    "rel.scn.completeness.consumer-feedback.realized-by.fn.completeness.consumer-feedback.review@1",
+    "rel.rule.completeness.consumer-feedback.control.governs.fn.completeness.consumer-feedback.review@1",
+    "rel.ux.completeness.consumer-feedback.workspace.related-to.fn.completeness.consumer-feedback.review@1",
+    "rel.check.completeness.consumer-feedback.acceptance.related-to.flow.completeness.consumer-feedback.handoff@1",
+    "rel.cap.completeness.consumer-feedback.references.case.completeness.consumer-feedback.comparison@1",
+    "rel.cap.completeness.consumer-feedback.references.flow.completeness.consumer-feedback.handoff@1",
+    "rel.fn.completeness.consumer-feedback.review.references.metric.completeness.consumer-feedback.measure@1",
+    "rel.cap.completeness.consumer-feedback.references.cap.consumer.notifications@1",
+    "rel.cap.completeness.consumer-feedback.references.scn.consumer.shipment-progress@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "京东登录内工单、微信服务答复、退款客服 SLA 与各地区保留或删除政策需实测。",
+    "官方公开图仅作链接定位，原创原型采用构拟订单和无个人信息示例。"
+  ],
+  "reviewTrigger": "来源、企业规则或系统职责范围变化时复核"
+}

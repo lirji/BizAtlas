@@ -2,14 +2,15 @@ import { useRef, useState } from "react";
 import { Alert, Button, Checkbox, Form, Input, Select, Space } from "antd";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, useSearchParams } from "react-router";
-import { mutateApi, useRead } from "./api";
+import { mutateApi, refLink, useRead } from "./api";
 import { Feedback, Load, PageHeader } from "./components/presentation";
-import type { Home, MapResult } from "./contracts";
+import type { Home, MapResult, Ref } from "./contracts";
 import type { Model } from "./assistant-workspace";
 import { TYPE } from "./explore";
 
 type Target = { type: string; topic: string; domain: string };
-interface Task { id: number; title: string; kind: string; status: string; note?: string; draftId?: string; batch?: string; target?: Target }
+interface Task { id: number; title: string; kind: string; status: string; note?: string; draftId?: string; batch?: string; target?: Target;
+  delivery?: { release: number; module: string; ref: Ref } }
 interface BatchInput { topic: string; domain: string; note?: string; items: { title: string; type: string }[] }
 const MAX_BATCH_SIZE = 8;
 const typeOptions = Object.entries(TYPE).map(([value, label]) => ({ value, label }));
@@ -21,6 +22,9 @@ export function ContentTaskWorkspace() {
   const session = params.get("session");
   const turn = params.get("turn");
   const finding = params.get("finding");
+  const taskTitle = params.get("title")?.slice(0, 240) ?? "";
+  const taskNote = params.get("note")?.slice(0, 2000) ?? "";
+  const taskKind = !session && params.get("kind") === "QUALITY" ? "QUALITY" : "GAP";
   const history = useRead<Task[]>(tasksPath);
   const home = useRead<Home>("/home");
   const model = useRead<Model>("/assistant/model");
@@ -40,7 +44,8 @@ export function ContentTaskWorkspace() {
     <section className="workspace-panel">
       <h2>登记任务</h2>
       {session && <p>本任务关联已保存的助手回答。生成草稿前会重新检查回答引用的访问权限。</p>}
-      <Form layout="vertical" initialValues={{ kind: "GAP" }} onFinish={(values) => create.mutate(values)}>
+      <Form key={taskTitle + taskNote + taskKind} layout="vertical"
+        initialValues={{ kind: taskKind, title: taskTitle, note: taskNote }} onFinish={(values) => create.mutate(values)}>
         <Form.Item name="title" label="任务标题" rules={[{ required: true, whitespace: true }]}><Input maxLength={240} /></Form.Item>
         <Form.Item name="kind" label="任务类型" rules={[{ required: true }]}><Select disabled={!!session}
           options={[{ value: "GAP", label: "补齐知识缺口" }, { value: "QUALITY", label: "质量整改" }]} /></Form.Item>
@@ -56,11 +61,12 @@ export function ContentTaskWorkspace() {
     <section className="workspace-panel">
       <h2>我的任务</h2>
       <Load state={history}>{(items) => items.length ? <ul className="workspace-list">{items.map((task) => <li key={task.id}>
-        <div><strong>{task.title}</strong><p>{task.kind === "QUALITY" ? "质量整改" : "待建设知识"} · {task.draftId ? "已生成工作草稿" : "待处理"}</p>
+        <div><strong>{task.title}</strong><p>{task.kind === "QUALITY" ? "质量整改" : "待建设知识"} · {task.delivery ? "已登记探索发行交付" : task.draftId ? "已生成工作草稿" : "待处理"}</p>
           {task.note && <p>{task.note}</p>}</div>
         <Space wrap>
           {task.batch && params.get("batch") !== task.batch && <Link to={"/manage/tasks?batch=" + encodeURIComponent(task.batch)}>查看所属批次</Link>}
-          {task.draftId ? <Link to={`/manage/${task.draftId}`}>打开工作草稿</Link> :
+          {task.delivery && <Link to={refLink(task.delivery.ref, task.delivery.release)}>查看 R{task.delivery.release} 交付</Link>}
+          {task.draftId ? <Link to={`/manage/${task.draftId}`}>打开工作草稿</Link> : !task.delivery &&
             <Button aria-pressed={chosen === task.id} onClick={() => setChosen(task.id)}>生成候选草稿</Button>}
         </Space>
       </li>)}</ul> : <Feedback message="当前还没有建设任务。" />}</Load>
@@ -229,7 +235,7 @@ function BatchProgress({ batch, model, onClose }: { batch: string; model: Model;
     mutationFn: async (tasks: Task[]) => {
       setActivity({});
       for (const task of tasks) {
-        if (task.draftId || !task.target) continue;
+        if (task.draftId || task.delivery || !task.target) continue;
         setActivity((current) => ({ ...current, [task.id]: "正在起草" }));
         try {
           const saved = await mutateApi<Task>(`${tasksPath}/${task.id}/generate`, "POST",
@@ -253,13 +259,15 @@ function BatchProgress({ batch, model, onClose }: { batch: string; model: Model;
     <h2>候选草稿批次</h2>
     <Button onClick={onClose} disabled={generate.isPending}>返回登记</Button>
     <Load state={history}>{(tasks) => <>
-      <p role="status">已生成 {tasks.filter((task) => task.draftId).length} / {tasks.length}</p>
+      <p role="status">已生成 {tasks.filter((task) => task.draftId).length} / {tasks.length}
+        {tasks.some((task) => task.delivery) && ` · 已登记探索发行交付 ${tasks.filter((task) => task.delivery).length} 项`}</p>
       <ul className="workspace-list">{tasks.map((task) => <li key={task.id}>
         <div><strong>{task.title}</strong>
-          <p>{task.target && TYPE[task.target.type]} · {task.draftId ? "待人工编辑" : activity[task.id] || "待生成"}</p></div>
+          <p>{task.target && TYPE[task.target.type]} · {task.delivery ? "已登记探索发行交付" : task.draftId ? "待人工编辑" : activity[task.id] || "待生成"}</p></div>
+        {task.delivery && <Link to={refLink(task.delivery.ref, task.delivery.release)}>查看 R{task.delivery.release} 交付</Link>}
         {task.draftId && <Link to={`/manage/${task.draftId}`}>打开工作草稿</Link>}
       </li>)}</ul>
-      {tasks.some((task) => !task.draftId) && <Space orientation="vertical">
+      {tasks.some((task) => !task.draftId && !task.delivery) && <Space orientation="vertical">
         <label htmlFor="batch-material">本次获准外发的共用研究资料</label>
         <Input.TextArea id="batch-material" rows={3} maxLength={5000} value={material} disabled={generate.isPending}
           onChange={(event) => setMaterial(event.target.value)} />

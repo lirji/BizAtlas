@@ -647,6 +647,46 @@
         "flow.completeness.bundle-gift.handoff@1",
         "check.completeness.bundle-gift.acceptance@1"
       ]
+    },
+    "module.open-platform.debug": {
+      "depth": "D2",
+      "since": 44,
+      "anchors": [
+        "cap.completeness.api-debugging@1",
+        "ux.completeness.api-debugging.workspace@1",
+        "flow.completeness.api-debugging.handoff@1",
+        "check.completeness.api-debugging.acceptance@1"
+      ]
+    },
+    "module.commercialization.commission": {
+      "depth": "D2",
+      "since": 44,
+      "anchors": [
+        "cap.completeness.commission-reconciliation@1",
+        "ux.completeness.commission-reconciliation.workspace@1",
+        "flow.completeness.commission-reconciliation.handoff@1",
+        "check.completeness.commission-reconciliation.acceptance@1"
+      ]
+    },
+    "module.erp.inventory": {
+      "depth": "D2",
+      "since": 44,
+      "anchors": [
+        "cap.completeness.erp-inventory-ledger@1",
+        "ux.completeness.erp-inventory-ledger.workspace@1",
+        "flow.completeness.erp-inventory-ledger.handoff@1",
+        "check.completeness.erp-inventory-ledger.acceptance@1"
+      ]
+    },
+    "module.c-end.feedback": {
+      "depth": "D2",
+      "since": 44,
+      "anchors": [
+        "cap.completeness.consumer-feedback@1",
+        "ux.completeness.consumer-feedback.workspace@1",
+        "flow.completeness.consumer-feedback.handoff@1",
+        "check.completeness.consumer-feedback.acceptance@1"
+      ]
     }
   },
   "flows": {

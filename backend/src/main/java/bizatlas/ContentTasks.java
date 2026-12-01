@@ -15,6 +15,7 @@ class ContentTasks {
     enum Kind { GAP, QUALITY }
     private static final int MAX_BATCH_SIZE = 8;
     private static final Pattern REQUEST_ID = Pattern.compile("[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}");
+    private static final Pattern MODULE_ID = Pattern.compile("module\\.[a-z][a-z0-9-]*(?:\\.[a-z][a-z0-9-]*)+");
 
     record Input(Kind kind, String title, String note, String session, String turn, Integer finding) {}
     record Target(String type, String topic, String domain) {}
@@ -24,7 +25,10 @@ class ContentTasks {
         Input input() { return new Input(kind, title, note, session, turn, finding); }
     }
     record Generate(String type, String topic, String domain, String material, Boolean allowExternal) {}
-    record Task(long id, String title, String kind, String status, String note, String draftId, String batch, Target target) {}
+    record Complete(Long release, String module, String card, Long version) {}
+    record Receipt(long release, String module, AtlasRead.Ref ref) {}
+    record Task(long id, String title, String kind, String status, String note, String draftId, String batch, Target target,
+                Receipt delivery) {}
     private record Work(long epoch, long space, long actor, ContentTaskMapper.TaskRow task) {}
 
     private final ContentTaskMapper tasks;
@@ -32,16 +36,18 @@ class ContentTasks {
     private final AssistantHistory history;
     private final AssistantModel model;
     private final AtlasMapper atlas;
+    private final AtlasRead read;
     private final PolicyFence policy;
     private final ObjectMapper json;
 
     ContentTasks(ContentTaskMapper tasks, DraftEditor editor, AssistantHistory history, AssistantModel model,
-                 AtlasMapper atlas, PolicyFence policy, ObjectMapper json) {
+                 AtlasMapper atlas, AtlasRead read, PolicyFence policy, ObjectMapper json) {
         this.tasks = tasks;
         this.editor = editor;
         this.history = history;
         this.model = model;
         this.atlas = atlas;
+        this.read = read;
         this.policy = policy;
         this.json = json;
     }
@@ -140,6 +146,7 @@ class ContentTasks {
         if (stored.target() != null && !stored.target().equals(new Target(input.type(), input.topic(), input.domain()))) {
             throw ApiError.invalid("请使用该批次登记的分类与知识类型");
         }
+        if (work.task().delivery() != null) throw ApiError.changed();
         if (work.task().draftId() != null) return project(work.task());
         var configuration = model.status();
         if (configuration.availability() != AssistantModel.Availability.CONFIGURED) {
@@ -169,11 +176,56 @@ class ContentTasks {
             long space = editor.admin(login, workspace).id();
             long actor = editor.accountId(login);
             var current = require(space, actor, id);
+            if (current.delivery() != null) throw ApiError.changed();
             if (current.draftId() != null) return project(current);
             String draft = UUID.randomUUID().toString();
             editor.save(login, workspace, draft, new DraftEditor.Save(0, null, pending));
             if (tasks.finish(space, actor, id, draft) != 1) throw ApiError.changed();
             return project(require(space, actor, id));
+        }, ignored -> false);
+    }
+
+    /** 人工交付可登记探索发行的精确成员，和既有 AI 工作草稿分别保留。 */
+    Task complete(String login, String workspace, long id, Complete input) {
+        if (input == null || input.release() == null || input.version() == null || input.card() == null
+                || input.module() == null || input.module().length() > 191 || !MODULE_ID.matcher(input.module()).matches()) {
+            throw ApiError.invalid("请选择发行、模块及交付知识的精确版本");
+        }
+        long sequence = AtlasRead.version(input.release().toString());
+        String exact = AtlasRead.cardId(input.card()) + "@" + AtlasRead.version(input.version().toString());
+        return policy.change(() -> {
+            var space = editor.admin(login, workspace);
+            long actor = editor.accountId(login);
+            var current = require(space.id(), actor, id);
+            var task = project(current);
+            if (!Set.of("OPEN", "DONE").contains(task.status())) throw ApiError.changed();
+            var view = read.projectView(space, login, atlas.epoch(), sequence);
+            var card = view.byExactRef(exact);
+            if (card == null) throw ApiError.missing();
+            String topic = input.module().split("\\.", 3)[1];
+            if (!view.facets(card).getOrDefault("topic", List.of()).contains(topic)) {
+                throw ApiError.invalid("交付知识必须符合任务登记的分类和类型");
+            }
+            Target target = task.target();
+            if (target != null && (!target.type().equals(card.get("type")) || !target.topic().equals(topic)
+                    || !target.domain().equals(view.classification(card).get("primaryDomain")))) {
+                throw ApiError.invalid("交付知识必须符合任务登记的分类和类型");
+            }
+            boolean member = false;
+            for (var group : view.catalog().path("topics").path(topic).path("moduleGroups")) {
+                for (var module : group.path("modules")) {
+                    if (input.module().equals(SeedData.t(module, "key")) && SeedData.strings(module.path("refs")).contains(exact)) {
+                        member = true;
+                    }
+                }
+            }
+            if (!member) throw ApiError.invalid("知识版本必须已编入目标模块");
+            var receipt = new Receipt(sequence, input.module(), view.ref(card));
+            if (receipt.equals(task.delivery())) return task;
+            if (task.delivery() != null || tasks.recordDelivery(space.id(), actor, id, json.writeValueAsString(receipt)) != 1) {
+                throw ApiError.changed();
+            }
+            return project(require(space.id(), actor, id));
         }, ignored -> false);
     }
 
@@ -199,6 +251,7 @@ class ContentTasks {
 
     private Task project(ContentTaskMapper.TaskRow row) {
         var input = json.readValue(row.input(), Stored.class);
-        return new Task(row.id(), row.title(), row.kind(), row.status(), input.note(), row.draftId(), input.batch(), input.target());
+        Receipt delivery = row.delivery() == null ? null : json.readValue(row.delivery(), Receipt.class);
+        return new Task(row.id(), row.title(), row.kind(), row.status(), input.note(), row.draftId(), input.batch(), input.target(), delivery);
     }
 }

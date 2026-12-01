@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-44",
+  "id": "pkg.module.erp-inventory-ledger",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "库存账与盘点研究参考",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "ERP 按法人、仓库、物料、单位和过账时间汇总库存量值，连接采购入库、生产领料、销售出库及盘点，仓内执行由 WMS 留痕。",
+  "members": [
+    {
+      "ref": "cap.completeness.erp-inventory-ledger@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 库存收发事务、盘点与原单对账"
+    },
+    {
+      "ref": "scn.completeness.erp-inventory-ledger@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 库存收发事务、盘点与原单对账场景"
+    },
+    {
+      "ref": "fn.completeness.erp-inventory-ledger.review@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 库存收发事务、盘点与原单对账操作"
+    },
+    {
+      "ref": "rule.completeness.erp-inventory-ledger.control@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 库存收发事务、盘点与原单对账规则"
+    },
+    {
+      "ref": "ux.completeness.erp-inventory-ledger.workspace@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 库存收发事务、盘点与原单对账页面"
+    },
+    {
+      "ref": "flow.completeness.erp-inventory-ledger.handoff@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 库存收发事务、盘点与原单对账流程"
+    },
+    {
+      "ref": "metric.completeness.erp-inventory-ledger.measure@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 未解释盘点差异率"
+    },
+    {
+      "ref": "check.completeness.erp-inventory-ledger.acceptance@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 库存收发事务、盘点与原单对账验收"
+    },
+    {
+      "ref": "case.completeness.erp-inventory-ledger.comparison@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 库存收发事务、盘点与原单对账的产品差异及构拟案例"
+    },
+    {
+      "ref": "scn.erp.inventory@1",
+      "role": "REQUIRED",
+      "reason": "用于追查操作上游或原规则边界。"
+    },
+    {
+      "ref": "flow.erp.procure-pay-handoffs@1",
+      "role": "REQUIRED",
+      "reason": "用于追查操作上游或原规则边界。"
+    },
+    {
+      "ref": "flow.wms.inbound-handoffs@1",
+      "role": "REQUIRED",
+      "reason": "用于追查操作上游或原规则边界。"
+    },
+    {
+      "ref": "rule.wms.receipt-vs-available@1",
+      "role": "REQUIRED",
+      "reason": "用于追查操作上游或原规则边界。"
+    },
+    {
+      "ref": "flow.wms.outbound-and-return@1",
+      "role": "REQUIRED",
+      "reason": "用于追查操作上游或原规则边界。"
+    }
+  ],
+  "relations": [
+    "rel.cap.completeness.erp-inventory-ledger.has-scenario.scn.completeness.erp-inventory-ledger@1",
+    "rel.scn.completeness.erp-inventory-ledger.realized-by.fn.completeness.erp-inventory-ledger.review@1",
+    "rel.rule.completeness.erp-inventory-ledger.control.governs.fn.completeness.erp-inventory-ledger.review@1",
+    "rel.ux.completeness.erp-inventory-ledger.workspace.related-to.fn.completeness.erp-inventory-ledger.review@1",
+    "rel.check.completeness.erp-inventory-ledger.acceptance.related-to.flow.completeness.erp-inventory-ledger.handoff@1",
+    "rel.cap.completeness.erp-inventory-ledger.references.case.completeness.erp-inventory-ledger.comparison@1",
+    "rel.cap.completeness.erp-inventory-ledger.references.flow.completeness.erp-inventory-ledger.handoff@1",
+    "rel.fn.completeness.erp-inventory-ledger.review.references.metric.completeness.erp-inventory-ledger.measure@1",
+    "rel.cap.completeness.erp-inventory-ledger.references.scn.erp.inventory@1",
+    "rel.cap.completeness.erp-inventory-ledger.references.flow.erp.procure-pay-handoffs@1",
+    "rel.cap.completeness.erp-inventory-ledger.references.flow.wms.inbound-handoffs@1",
+    "rel.cap.completeness.erp-inventory-ledger.references.rule.wms.receipt-vs-available@1",
+    "rel.cap.completeness.erp-inventory-ledger.references.flow.wms.outbound-and-return@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "实际委外、滚动盘点、多计量单位及跨组织转移需查获授权样本。成本策略及会计分录属领域核验。"
+  ],
+  "reviewTrigger": "来源、企业规则或系统职责范围变化时复核"
+}

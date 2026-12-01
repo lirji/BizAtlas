@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-44",
+  "id": "pkg.module.api-debugging",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "在线调试研究参考",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "受授权的合作方在测试空间核验接口版本、应用权限和脱敏诊断结果。对写操作超时及异步回调查询原业务结果。",
+  "members": [
+    {
+      "ref": "cap.completeness.api-debugging@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 测试环境调用诊断与原回执追踪"
+    },
+    {
+      "ref": "scn.completeness.api-debugging@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 测试环境调用诊断与原回执追踪场景"
+    },
+    {
+      "ref": "fn.completeness.api-debugging.review@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 测试环境调用诊断与原回执追踪操作"
+    },
+    {
+      "ref": "rule.completeness.api-debugging.control@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 测试环境调用诊断与原回执追踪规则"
+    },
+    {
+      "ref": "ux.completeness.api-debugging.workspace@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 测试环境调用诊断与原回执追踪页面"
+    },
+    {
+      "ref": "flow.completeness.api-debugging.handoff@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 测试环境调用诊断与原回执追踪流程"
+    },
+    {
+      "ref": "metric.completeness.api-debugging.measure@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 原单确认率"
+    },
+    {
+      "ref": "check.completeness.api-debugging.acceptance@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 测试环境调用诊断与原回执追踪验收"
+    },
+    {
+      "ref": "case.completeness.api-debugging.comparison@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 测试环境调用诊断与原回执追踪的产品差异及构拟案例"
+    },
+    {
+      "ref": "cap.integration.debug@1",
+      "role": "REQUIRED",
+      "reason": "用于追查操作上游或原规则边界。"
+    },
+    {
+      "ref": "scn.integration.duplicate-delivery@1",
+      "role": "REQUIRED",
+      "reason": "用于追查操作上游或原规则边界。"
+    },
+    {
+      "ref": "fn.integration.reconcile-event@1",
+      "role": "REQUIRED",
+      "reason": "用于追查操作上游或原规则边界。"
+    },
+    {
+      "ref": "access.integration.installation-boundaries@1",
+      "role": "REQUIRED",
+      "reason": "用于追查操作上游或原规则边界。"
+    }
+  ],
+  "relations": [
+    "rel.cap.completeness.api-debugging.has-scenario.scn.completeness.api-debugging@1",
+    "rel.scn.completeness.api-debugging.realized-by.fn.completeness.api-debugging.review@1",
+    "rel.rule.completeness.api-debugging.control.governs.fn.completeness.api-debugging.review@1",
+    "rel.ux.completeness.api-debugging.workspace.related-to.fn.completeness.api-debugging.review@1",
+    "rel.check.completeness.api-debugging.acceptance.related-to.flow.completeness.api-debugging.handoff@1",
+    "rel.cap.completeness.api-debugging.references.case.completeness.api-debugging.comparison@1",
+    "rel.cap.completeness.api-debugging.references.flow.completeness.api-debugging.handoff@1",
+    "rel.fn.completeness.api-debugging.review.references.metric.completeness.api-debugging.measure@1",
+    "rel.cap.completeness.api-debugging.references.cap.integration.debug@1",
+    "rel.cap.completeness.api-debugging.references.scn.integration.duplicate-delivery@1",
+    "rel.cap.completeness.api-debugging.references.fn.integration.reconcile-event@1",
+    "rel.cap.completeness.api-debugging.references.access.integration.installation-boundaries@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "抖店测试店铺条文入口已定位，正文需带公开文档渲染或开发账号复查。",
+    "驻留时长、供应商生产调试权和日志再授权仍待核查。"
+  ],
+  "reviewTrigger": "来源、企业规则或系统职责范围变化时复核"
+}

@@ -28,14 +28,18 @@ final class ModuleCompleteness {
     enum Status { UNBUILT, BASIC, PARTIAL, DESIGN_READY, ENGINEERING_READY, UNVERIFIED }
     enum State { PRESENT, MISSING, UNASSESSED, RELATED_UNLINKED, REUSABLE_OTHER_DOMAIN, PACK_ONLY, UNREADABLE, NOT_APPLICABLE }
     enum Pack { LINKED, UNRESOLVED, NOT_LINKED }
+    enum Concern { SINGLE_REFERENCE, SCENARIO_COVERAGE, FUNCTION_DETAIL, DESIGN_DETAIL, RULE_AND_EXCEPTION,
+        CASE_AND_VALUE, VISUAL_SUPPORT, SOURCE_DIVERSITY, ASSEMBLY, DISPLAY, DOMAIN_REVIEW }
+    enum Basis { RELEASE_SIGNAL, EDITOR_REVIEW }
     record Candidate(AtlasRead.Ref ref, String title) {}
     record Section(String key, long count, boolean expected, State state, String note, List<Candidate> candidates) {}
     record Evidence(long publicSources, long supportedE1, long supportedE2) {}
+    record Finding(Concern concern, Basis basis, String note, List<Candidate> references) {}
     record Module(String key, String title, String topic, String topicTitle, String domain, String depth,
                   long knowledge, int coreEmpty, long plannedRelated, long plannedInDomain, long unreadableRefs,
-                  Pack pack, Status status, Evidence evidence, List<Section> sections, List<String> gaps) {}
+                  Pack pack, Status status, Evidence evidence, List<Section> sections, List<String> gaps, List<Finding> findings) {}
     record Report(AtlasRead.Context release, int topics, long plannedNodes, List<Module> modules) {}
-    private record Citation(String source, String claim, String level, boolean supports) {}
+    private record Citation(String source, String publisher, String claim, String level, boolean supports) {}
 
     private final ExploreRead explore;
     private final AtlasMapper mapper;
@@ -86,6 +90,7 @@ final class ModuleCompleteness {
         var visibleRefs = new HashSet<String>();
         var counts = new HashMap<String, Long>();
         var sourceRefs = new HashSet<String>();
+        var publishers = new HashSet<String>();
         var e1 = new HashSet<String>();
         var e2 = new HashSet<String>();
         for (var card : members) {
@@ -96,8 +101,11 @@ final class ModuleCompleteness {
             counts.merge(type, 1L, Long::sum);
             for (var citation : sources.getOrDefault(id, Set.of())) {
                 sourceRefs.add(citation.source());
-                if (citation.supports() && "E1".equals(citation.level())) e1.add(id + ":" + citation.claim());
-                if (citation.supports() && "E2".equals(citation.level())) e2.add(id + ":" + citation.claim());
+                if (citation.supports()) {
+                    if (citation.publisher() != null && !citation.publisher().isBlank()) publishers.add(citation.publisher());
+                    if ("E1".equals(citation.level())) e1.add(id + ":" + citation.claim());
+                    if ("E2".equals(citation.level())) e2.add(id + ":" + citation.claim());
+                }
             }
             var example = view.reading(card).path("example");
             if (example.has("illustration") || example.has("comparison") || example.has("funnel")
@@ -127,7 +135,47 @@ final class ModuleCompleteness {
         return new Module(key, t(module, "title"), topic, t(topicConfig, "title"), domain, depth, members.size(),
                 coreEmpty, planned(nodes, visibleRefs, false), planned(nodes, Set.of(), true), unreadable,
                 pack == null ? Pack.NOT_LINKED : pack.resolved() ? Pack.LINKED : Pack.UNRESOLVED,
-                status, new Evidence(sourceRefs.size(), e1.size(), e2.size()), sections, strings(module.path("gaps")));
+                status, new Evidence(sourceRefs.size(), e1.size(), e2.size()), sections, strings(module.path("gaps")),
+                findings(view, key, members.size(), publishers, sections, visibleRefs));
+    }
+
+    /** 数量和可见性只给出复查线索。已非空栏目的内容充分性由带精确引用的编辑走查维护。 */
+    private List<Finding> findings(AtlasRead.View view, String key, int count, Set<String> publishers,
+                                   List<Section> sections, Set<String> visibleRefs) {
+        var result = new ArrayList<Finding>();
+        var editorial = new HashSet<Concern>();
+        for (var assessment : view.design().path("teaching").path("completeness").path(key)) {
+            var refs = strings(assessment.path("refs"));
+            if (refs.isEmpty() || !visibleRefs.containsAll(refs)) continue;
+            var concern = Concern.valueOf(t(assessment, "concern"));
+            editorial.add(concern);
+            result.add(new Finding(concern, Basis.EDITOR_REVIEW, t(assessment, "note"), refs.stream()
+                    .map(view::byExactRef).map(card -> new Candidate(view.ref(card), string(card, "title"))).toList()));
+        }
+        if (count == 0) return List.copyOf(result);
+        if (count == 1) signal(result, editorial, Concern.SINGLE_REFERENCE, "本发行只有一项可读知识，请按模块职责核对关键任务。");
+        if (publishers.size() <= 1) signal(result, editorial, Concern.SOURCE_DIVERSITY,
+                publishers.isEmpty() ? "当前未找到直接支持陈述的可披露来源。" : "当前直接证据集中在同一发布方，核对是否需要互补来源。");
+        for (var section : sections) {
+            if (section.state() == State.RELATED_UNLINKED || section.state() == State.REUSABLE_OTHER_DOMAIN || section.state() == State.PACK_ONLY) {
+                signal(result, editorial, Concern.ASSEMBLY, "栏目核对列出了可查候选。先确认其业务职责及引用的适用范围。");
+            }
+            if (section.state() != State.MISSING) continue;
+            switch (section.key()) {
+                case "SCENARIO" -> signal(result, editorial, Concern.SCENARIO_COVERAGE, "缺少可查业务场景，用实际角色和触发条件复查。");
+                case "FUNCTION" -> signal(result, editorial, Concern.FUNCTION_DETAIL, "缺少可查系统功能，用操作、归属和结果复查。");
+                case "MENU", "UX_PATTERN" -> signal(result, editorial, Concern.DESIGN_DETAIL, "缺少岗位菜单或页面，用入口、字段及反馈复查。");
+                case "RULE" -> signal(result, editorial, Concern.RULE_AND_EXCEPTION, "缺少可查判断规则，用正常及异常路径复查。");
+                case "CASE" -> signal(result, editorial, Concern.CASE_AND_VALUE, "缺少可查业务案例，用运营任务和结果复查。");
+                case "VISUAL" -> signal(result, editorial, Concern.VISUAL_SUPPORT, "缺少可查图、数据对照或交互原型，复查哪些任务难以理解。");
+                default -> { }
+            }
+        }
+        return List.copyOf(result);
+    }
+
+    private void signal(List<Finding> result, Set<Concern> registered, Concern concern, String note) {
+        if (registered.add(concern)) result.add(new Finding(concern, Basis.RELEASE_SIGNAL, note, List.of()));
     }
 
     private Section section(AtlasRead.View view, String key, String domain, Map<String, Long> counts,
@@ -182,7 +230,8 @@ final class ModuleCompleteness {
             if (Boolean.TRUE.equals(allowed) || allowed instanceof Number n && n.intValue() == 1) {
                 result.computeIfAbsent(number(evidence, "cardVid"), ignored -> new HashSet<>())
                         .add(new Citation(evidence.get("sourceKey") + "@" + evidence.get("sourceVersion"),
-                                string(evidence, "claimKey"), string(evidence, "claimLevel"), "SUPPORTS".equals(evidence.get("stance"))));
+                                string(evidence, "publisher"), string(evidence, "claimKey"), string(evidence, "claimLevel"),
+                                "SUPPORTS".equals(evidence.get("stance"))));
             }
         }
         return result;

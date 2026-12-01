@@ -333,7 +333,7 @@ def verify_design(plan, cards):
 
 
 def verify_teaching(teaching, cards, modules):
-    require(set(teaching) <= {"flows", "modules", "retained", "presentations"}, "Unknown teaching entry")
+    require(set(teaching) <= {"flows", "modules", "retained", "presentations", "completeness"}, "Unknown teaching entry")
     schemas = read(ROOT / "docs/technical-design/openapi.draft.json")["components"]
     presentations = read(DATA / "product-design/map-presentations.json")["flows"]
 
@@ -377,6 +377,18 @@ def verify_teaching(teaching, cards, modules):
             check("ModuleGuide", {**guide, "chapters": [links(chapter, module) for chapter in chapters]})
     for exact, reason in teaching.get("retained", {}).items():
         require(exact in cards and isinstance(reason, str) and bool(reason.strip()), f"{exact}: invalid review record")
+    concerns = schemas["schemas"]["ModuleCompletenessFinding"]["properties"]["concern"]["enum"]
+    for key, findings in teaching.get("completeness", {}).items():
+        require(key in modules and isinstance(findings, list) and bool(findings), f"{key}: invalid module assessment")
+        seen = set()
+        for finding in findings:
+            require(set(finding) == {"concern", "note", "refs"} and finding["concern"] in concerns
+                    and finding["concern"] not in seen and isinstance(finding["note"], str) and bool(finding["note"].strip()),
+                    f"{key}: invalid or repeated module finding")
+            refs = finding["refs"]
+            require(isinstance(refs, list) and bool(refs) and len(refs) == len(set(refs))
+                    and set(refs) <= set(modules[key]["refs"]) & cards.keys(), f"{key}: finding needs exact readable module members")
+            seen.add(finding["concern"])
 
 
 def verify_map_presentations(cards, edges, plans):

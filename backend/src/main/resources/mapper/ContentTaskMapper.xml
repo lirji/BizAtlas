@@ -2,7 +2,8 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="bizatlas.ContentTaskMapper">
   <sql id="taskFields">
-    SELECT id,kind,title,status,CAST(input_details AS CHAR) input,JSON_UNQUOTE(JSON_EXTRACT(result_details,'$.draftId')) draftId
+    SELECT id,kind,title,status,CAST(input_details AS CHAR) input,JSON_UNQUOTE(JSON_EXTRACT(result_details,'$.draftId')) draftId,
+      JSON_UNQUOTE(JSON_EXTRACT(result_details,'$.delivery')) delivery
     FROM content_task WHERE workspace_id=#{space} AND assignee_id=#{actor}
   </sql>
   <select id="tasks" resultType="bizatlas.ContentTaskMapper$TaskRow">
@@ -21,5 +22,13 @@
   <update id="finish">
     UPDATE content_task SET status='DONE',result_details=JSON_OBJECT('draftId',#{draft}),lock_version=lock_version+1
     WHERE workspace_id=#{space} AND assignee_id=#{actor} AND id=#{id} AND status='OPEN'
+  </update>
+  <update id="recordDelivery">
+    UPDATE content_task
+    SET status='DONE',
+      result_details=JSON_SET(COALESCE(result_details,JSON_OBJECT()),'$.delivery',CAST(#{receipt} AS JSON)),
+      lock_version=lock_version+1
+    WHERE workspace_id=#{space} AND assignee_id=#{actor} AND id=#{id}
+      AND status IN ('OPEN','DONE') AND JSON_EXTRACT(result_details,'$.delivery') IS NULL
   </update>
 </mapper>

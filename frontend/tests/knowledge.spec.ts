@@ -988,3 +988,24 @@ test("R42 ERP 全景编入原采购参考，并呈现物料组织投用原型与
   await expect(comparison).toContainText("60 件");
   await expect(comparison).toContainText("50 件");
 });
+
+test("薄弱项保留非空栏目的编辑证据，并将问题带入建设任务", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await authenticate(page, "/workbench?release=44");
+  await page.getByRole("tab", { name: "模块完整性", exact: true }).click();
+  const matrix = page.getByRole("region", { name: "业务模块完整性矩阵" });
+  const concern = matrix.getByRole("combobox", { name: "按薄弱项筛选" });
+  await concern.click();
+  await concern.press("ArrowDown");
+  await concern.press("Enter");
+  await matrix.getByLabel("查找模块").fill("module.discovery.synonyms");
+  await matrix.getByRole("button", { name: /^核对/ }).click();
+  const detail = matrix.locator("#module-completeness-detail");
+  await expect(detail).toBeFocused();
+  await expect(detail.getByText("规则与异常 · 编辑走查")).toBeVisible();
+  await expect(detail.getByRole("link", { name: "搜索同义词与结果对照页" })).toHaveAttribute("href", /release=44/);
+  await detail.getByRole("link", { name: "登记规则与异常任务" }).click();
+  await expect(page.getByLabel("任务标题")).toHaveValue(/规则与异常/);
+  await expect(page.getByLabel("建设说明")).toHaveValue(/R44.*module\.discovery\.synonyms/);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});

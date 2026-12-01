@@ -7785,6 +7785,106 @@
           }
         }
       }
+    },
+    "/manage/content-tasks/{id}/complete": {
+      "post": {
+        "operationId": "recordContentTaskDelivery",
+        "summary": "登记建设任务的探索发行交付",
+        "description": "当前任务负责人在有管理权限的空间登记可读的精确模块成员。重复登记同一凭证返回原结果。",
+        "x-mvp": "0.2",
+        "x-product": [],
+        "x-implemented": true,
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "workspace",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "release",
+                  "module",
+                  "card",
+                  "version"
+                ],
+                "properties": {
+                  "release": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "module": {
+                    "type": "string"
+                  },
+                  "card": {
+                    "type": "string"
+                  },
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "交付登记",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContentTaskState"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -10642,7 +10742,8 @@
                 "status",
                 "evidence",
                 "sections",
-                "gaps"
+                "gaps",
+                "findings"
               ],
               "properties": {
                 "key": {
@@ -10811,6 +10912,12 @@
                   "type": "array",
                   "items": {
                     "type": "string"
+                  }
+                },
+                "findings": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ModuleCompletenessFinding"
                   }
                 }
               }
@@ -12022,6 +12129,16 @@
                 "type": "null"
               }
             ]
+          },
+          "delivery": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ContentTaskDelivery"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -12082,6 +12199,84 @@
           "domain",
           "items"
         ],
+        "additionalProperties": false
+      },
+      "ModuleCompletenessFinding": {
+        "type": "object",
+        "required": [
+          "concern",
+          "basis",
+          "note",
+          "references"
+        ],
+        "properties": {
+          "concern": {
+            "type": "string",
+            "enum": [
+              "SINGLE_REFERENCE",
+              "SCENARIO_COVERAGE",
+              "FUNCTION_DETAIL",
+              "DESIGN_DETAIL",
+              "RULE_AND_EXCEPTION",
+              "CASE_AND_VALUE",
+              "VISUAL_SUPPORT",
+              "SOURCE_DIVERSITY",
+              "ASSEMBLY",
+              "DISPLAY",
+              "DOMAIN_REVIEW"
+            ]
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "RELEASE_SIGNAL",
+              "EDITOR_REVIEW"
+            ]
+          },
+          "note": {
+            "type": "string"
+          },
+          "references": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "ref",
+                "title"
+              ],
+              "properties": {
+                "ref": {
+                  "$ref": "#/components/schemas/Ref"
+                },
+                "title": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "ContentTaskDelivery": {
+        "type": "object",
+        "required": [
+          "release",
+          "module",
+          "ref"
+        ],
+        "properties": {
+          "release": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "module": {
+            "type": "string"
+          },
+          "ref": {
+            "$ref": "#/components/schemas/Ref"
+          }
+        },
         "additionalProperties": false
       }
     }
