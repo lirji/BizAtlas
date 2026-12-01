@@ -1,5 +1,5 @@
 {
-  "version": "seed-34",
+  "version": "seed-35",
   "classification": {
     "terminal": [
       "terminal.ops",
@@ -6111,9 +6111,11 @@
             {
               "key": "planned-crm-contract-lifecycle",
               "level": "L1",
-              "title": "合同生命周期与续签协作",
-              "status": "PLANNED",
-              "children": []
+              "title": "企业报价、合同变更与续签交接",
+              "status": "CANDIDATE",
+              "children": [],
+              "ref": "cap.crm.quote-contract-handoff@1",
+              "definition": "已验证商机形成报价，报价确认后冻结签署版本、行价及生效条件，并给订单保留精确来源。"
             }
           ]
         }
@@ -6214,6 +6216,37 @@
               "gaps": [
                 "报价、订单、合同、续约不在本批；实际阶段赢单率和业务金额口径待取样"
               ]
+            },
+            {
+              "key": "module.crm.quotation-contract",
+              "title": "企业报价与合同交接",
+              "domain": "domain.crm",
+              "refs": [
+                "cap.crm.quote-contract-handoff@1",
+                "scn.crm.quote-contract-handoff@1",
+                "fn.crm.confirm-quote-contract-version@1",
+                "rule.crm.accept-live-quote@1",
+                "ux.crm.enterprise-quote-contract@1"
+              ],
+              "definition": "接收已确认的购买事项，管理报价、承诺、合同和变更的有权版本。",
+              "objects": [
+                "商机",
+                "报价版本",
+                "签署合同",
+                "变更单",
+                "续签提醒"
+              ],
+              "lifecycle": [
+                "出报价",
+                "审批",
+                "确认合同",
+                "移交订单",
+                "变更续签"
+              ],
+              "gaps": [
+                "电子签名、合同法律适用及企业模板需专人核验。"
+              ],
+              "researchPack": "pkg.module.crm-quote-contract@1"
             }
           ]
         }
@@ -6727,7 +6760,26 @@
                 {
                   "key": "erp.sales",
                   "level": "L2",
-                  "children": [],
+                  "children": [
+                    {
+                      "key": "erp.customer-credit-release",
+                      "level": "L3",
+                      "children": [],
+                      "title": "客户授信、账期及超额释放",
+                      "status": "CANDIDATE",
+                      "ref": "cap.erp.customer-credit-release@1",
+                      "definition": "按主体、客户额度和已占用处理订单授信。已批准例外固定上限、范围及窗口，逾期政策单独判定。"
+                    },
+                    {
+                      "key": "erp.order-delivery-commitment",
+                      "level": "L3",
+                      "children": [],
+                      "title": "销售订单分批履约与变更",
+                      "status": "CANDIDATE",
+                      "ref": "cap.erp.order-delivery-commitment@1",
+                      "definition": "保留订单行合同快照、交期、账期和部分交付策略，按仓库及客户权威回执更新承诺。"
+                    }
+                  ],
                   "title": "销售订单与交付",
                   "status": "CANDIDATE",
                   "ref": "cap.erp.sales@1",
@@ -6893,26 +6945,43 @@
               "domain": "domain.erp-operations",
               "refs": [
                 "cap.erp.sales@1",
-                "scn.erp.sales@1"
+                "scn.erp.sales@1",
+                "cap.erp.customer-credit-release@1",
+                "scn.erp.customer-credit-release@1",
+                "cap.erp.order-delivery-commitment@1",
+                "scn.erp.order-delivery-commitment@1",
+                "fn.erp.evaluate-order-credit@1",
+                "fn.erp.reconcile-partial-sales-delivery@1",
+                "rule.erp.credit-hold-revalidation@1",
+                "rule.erp.delivered-invoice-basis@1",
+                "check.erp.sales-credit-and-partial-delivery@1",
+                "case.erp.sales-o2c-product-comparison@1",
+                "model.erp.order-to-delivery-commitment@1",
+                "metric.erp.o2c-delivery-acceptance@1",
+                "ux.erp.sales-credit-and-delivery@1",
+                "flow.erp.o2c-sales-handoffs@1"
               ],
-              "definition": "销售侧把报价或合同转为可承诺的交付行，跟踪出库、开票、应收和退回。",
+              "definition": "普通本币 B2B 物料销售，CRM 商机和有效报价/合同交接订单。授信、订单承诺与分批交付归各权威系统。",
               "objects": [
-                "客户订单",
-                "价格条款",
-                "发货单",
-                "销售退回",
-                "应收引用"
+                "报价行和版本",
+                "客户合同版本",
+                "客户信用额度",
+                "销售订单行",
+                "签收和拒收",
+                "交付更正"
               ],
               "lifecycle": [
-                "报价",
-                "确认销售订单",
-                "分批出库",
-                "开票与收款",
-                "退货或关闭"
+                "报价确认",
+                "签订或修订合同",
+                "信用检查",
+                "订单确认",
+                "分批交付",
+                "签收与异常"
               ],
               "gaps": [
-                "信用占用、跨仓履约、退货折让和渠道归属待 D2。"
-              ]
+                "集团共用额度、跨币种与特殊价税协议待核。收款和折让归企业应收链路。"
+              ],
+              "researchPack": "pkg.module.erp-sales-o2c@1"
             },
             {
               "key": "module.erp.inventory",

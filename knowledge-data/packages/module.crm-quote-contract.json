@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-35",
+  "id": "pkg.module.crm-quote-contract",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "企业报价、合同与订单交接研究包",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "接收已确认的购买事项，管理报价、承诺、合同和变更的有权版本。",
+  "members": [
+    {
+      "ref": "cap.crm.quote-contract-handoff@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 企业报价、合同变更与续签交接"
+    },
+    {
+      "ref": "scn.crm.quote-contract-handoff@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 从商机确认报价再修订合同"
+    },
+    {
+      "ref": "fn.crm.confirm-quote-contract-version@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 确认报价与合同适用版本"
+    },
+    {
+      "ref": "rule.crm.accept-live-quote@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 报价确认以有效范围和经批准版本为准"
+    },
+    {
+      "ref": "ux.crm.enterprise-quote-contract@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 企业报价与合同版本台"
+    }
+  ],
+  "relations": [
+    "rel.cap.crm.quote-contract-handoff.has-scenario.scn.crm.quote-contract-handoff@1",
+    "rel.scn.crm.quote-contract-handoff.realized-by.fn.crm.confirm-quote-contract-version@1",
+    "rel.rule.crm.accept-live-quote.governs.fn.crm.confirm-quote-contract-version@1",
+    "rel.ux.crm.enterprise-quote-contract.related-to.fn.crm.confirm-quote-contract-version@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "电子签名、合同法律适用及企业模板需专人核验。"
+  ],
+  "reviewTrigger": "来源、企业规则或系统职责范围变化时复核"
+}

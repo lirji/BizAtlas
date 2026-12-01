@@ -190,14 +190,6 @@
         "scn.erp.master-data@1"
       ]
     },
-    "module.erp.sales": {
-      "depth": "D1",
-      "since": 31,
-      "anchors": [
-        "cap.erp.sales@1",
-        "scn.erp.sales@1"
-      ]
-    },
     "module.erp.inventory": {
       "depth": "D1",
       "since": 31,
@@ -269,6 +261,25 @@
         "flow.tms.warehouse-to-freight@1",
         "model.tms.shipment-delivery-fee@1",
         "check.tms.partial-proof-and-freight-replay@1"
+      ]
+    },
+    "module.erp.sales": {
+      "depth": "D2",
+      "since": 35,
+      "anchors": [
+        "ux.erp.sales-credit-and-delivery@1",
+        "check.erp.sales-credit-and-partial-delivery@1",
+        "flow.erp.o2c-sales-handoffs@1",
+        "model.erp.order-to-delivery-commitment@1"
+      ]
+    },
+    "module.crm.quotation-contract": {
+      "depth": "D2",
+      "since": 35,
+      "anchors": [
+        "ux.crm.enterprise-quote-contract@1",
+        "rule.crm.accept-live-quote@1",
+        "scn.crm.quote-contract-handoff@1"
       ]
     }
   },
@@ -802,6 +813,56 @@
           "from": "待费用复核",
           "to": "争议挂起",
           "evidence": "附加费缺证暂挂，保留原账单和后续复核"
+        }
+      ]
+    },
+    "flow.erp.o2c-sales-handoffs@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": true,
+      "steps": [
+        {
+          "label": "确认商机与报价",
+          "lane": "CRM 销售"
+        },
+        {
+          "label": "复核授信与承诺",
+          "lane": "ERP / 审批"
+        },
+        {
+          "label": "交付与签收",
+          "lane": "WMS / TMS"
+        }
+      ],
+      "branches": [
+        {
+          "clause": 0,
+          "step": 0
+        },
+        {
+          "clause": 1,
+          "step": 1
+        },
+        {
+          "clause": 2,
+          "step": 2
+        }
+      ],
+      "transitions": [
+        {
+          "from": "报价确认",
+          "to": "待授信",
+          "evidence": "确认商机与报价"
+        },
+        {
+          "from": "待授信",
+          "to": "交付处理中",
+          "evidence": "复核授信与承诺"
+        },
+        {
+          "from": "交付处理中",
+          "to": "可交应收复核",
+          "evidence": "交付与签收"
         }
       ]
     }

@@ -1,0 +1,1307 @@
+{
+  "src.amazon.register": {
+    "publisher": "Amazon",
+    "title": "Seller registration guide",
+    "url": "https://sell.amazon.com/sell/registration-guide",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.details": {
+    "publisher": "Shopify",
+    "title": "Managing store details",
+    "url": "https://help.shopify.com/en/manual/your-account/manage-orgs-and-stores/manage-store-details",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.pause": {
+    "publisher": "Shopify",
+    "title": "Reopening your store from the Pause and Build plan",
+    "url": "https://help.shopify.com/en/manual/your-account/manage-orgs-and-stores/manage-pricing-plan/pause-store",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.fulfil": {
+    "publisher": "Shopify",
+    "title": "Order fulfillment and shipping features",
+    "url": "https://help.shopify.com/en/manual/fulfillment/features-overview",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.dashboard": {
+    "publisher": "Shopify",
+    "title": "Analytics overview dashboard",
+    "url": "https://help.shopify.com/en/manual/reports-and-analytics/shopify-reports/overview-dashboard",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.permissions": {
+    "publisher": "Shopify",
+    "title": "Store permissions",
+    "url": "https://help.shopify.com/en/manual/your-account/users/roles/permissions/store-permissions",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.filters": {
+    "publisher": "Shopify",
+    "title": "Filtering orders",
+    "url": "https://help.shopify.com/en/manual/fulfillment/managing-orders/viewing-orders/filtering-orders",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.export": {
+    "publisher": "Shopify",
+    "title": "Exporting orders",
+    "url": "https://help.shopify.com/en/manual/fulfillment/managing-orders/exporting-orders",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.product-export": {
+    "publisher": "Shopify",
+    "title": "Exporting products",
+    "url": "https://help.shopify.com/en/manual/products/import-export/export-products",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.mcd.rules": {
+    "publisher": "McDonald’s UK",
+    "title": "Monopoly Consumer Rules 2025",
+    "url": "https://www.mcdonalds.com/gb/en-gb/terms-and-conditions/monopoly-consumer-rules-2025.html",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.google.search": {
+    "publisher": "Google Search Central",
+    "title": "How Google Search Works",
+    "url": "https://developers.google.com/search/docs/fundamentals/how-search-works",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.google.reco": {
+    "publisher": "Google for Developers",
+    "title": "Recommendation systems overview",
+    "url": "https://developers.google.com/machine-learning/recommendation/overview/types",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.google.rank": {
+    "publisher": "Google Ads",
+    "title": "About Ad Rank",
+    "url": "https://support.google.com/google-ads/answer/1722122",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.google.window": {
+    "publisher": "Google Ads",
+    "title": "About conversion windows",
+    "url": "https://support.google.com/google-ads/answer/3123169",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.google.experiment": {
+    "publisher": "Google Ads",
+    "title": "About custom experiments",
+    "url": "https://support.google.com/google-ads/answer/10683687",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.variants": {
+    "publisher": "Shopify",
+    "title": "Variants",
+    "url": "https://help.shopify.com/en/manual/products/variants",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.order-status": {
+    "publisher": "Shopify",
+    "title": "How order statuses work",
+    "url": "https://help.shopify.com/en/manual/fulfillment/managing-orders/order-status",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.returns": {
+    "publisher": "Shopify",
+    "title": "Creating returns and exchanges",
+    "url": "https://help.shopify.com/en/manual/fulfillment/managing-orders/returns/creating-returns",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.discounts": {
+    "publisher": "Shopify",
+    "title": "Discount types",
+    "url": "https://help.shopify.com/en/manual/discounts/discount-types",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.discount-combinations": {
+    "publisher": "Shopify",
+    "title": "Combining discounts",
+    "url": "https://help.shopify.com/en/manual/discounts/discount-combinations",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.inventory": {
+    "publisher": "Shopify",
+    "title": "Setting up product inventory",
+    "url": "https://help.shopify.com/en/manual/inventory-and-locations/setup",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.stripe.payment-intents": {
+    "publisher": "Stripe",
+    "title": "How Payment Intents and Setup Intents work",
+    "url": "https://docs.stripe.com/payments/paymentintents/lifecycle",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.stripe.refunds": {
+    "publisher": "Stripe",
+    "title": "Refund and cancel payments",
+    "url": "https://docs.stripe.com/refunds",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.checkout": {
+    "publisher": "Shopify",
+    "title": "Shopify Checkout",
+    "url": "https://help.shopify.com/en/manual/checkout-settings",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.customer-accounts": {
+    "publisher": "Shopify",
+    "title": "Customer accounts",
+    "url": "https://help.shopify.com/en/manual/customers/customer-accounts",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.webhooks": {
+    "publisher": "Shopify",
+    "title": "About webhooks",
+    "url": "https://shopify.dev/docs/apps/build/webhooks",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.stripe.subscriptions": {
+    "publisher": "Stripe",
+    "title": "How subscriptions work",
+    "url": "https://docs.stripe.com/billing/subscriptions/overview",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.b2b-catalogs": {
+    "publisher": "Shopify",
+    "title": "Catalogs and pricing in B2B",
+    "url": "https://help.shopify.com/en/manual/b2b/catalogs",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.b2b-quantity": {
+    "publisher": "Shopify",
+    "title": "Setting up quantity rules and volume pricing in B2B",
+    "url": "https://help.shopify.com/en/manual/b2b/catalogs/quantity-pricing",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.inventory-states": {
+    "publisher": "Shopify",
+    "title": "How inventory states work",
+    "url": "https://help.shopify.com/en/manual/inventory-and-locations/fundamentals/inventory-states",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.order-routing": {
+    "publisher": "Shopify",
+    "title": "Order routing",
+    "url": "https://help.shopify.com/en/manual/fulfillment/setup/order-routing",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.store-pickup": {
+    "publisher": "Shopify",
+    "title": "Setting up pickup in store for online orders",
+    "url": "https://help.shopify.com/en/manual/fulfillment/setup/delivery-methods/pickup-in-store",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.b2b-drafts": {
+    "publisher": "Shopify",
+    "title": "Creating B2B orders using draft orders",
+    "url": "https://help.shopify.com/en/manual/b2b/checkout-and-orders/draft-orders",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.b2b-terms": {
+    "publisher": "Shopify",
+    "title": "Setting up payment terms in B2B",
+    "url": "https://help.shopify.com/en/manual/b2b/checkout-and-orders/payment-terms",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.order-editing": {
+    "publisher": "Shopify",
+    "title": "Editing orders",
+    "url": "https://help.shopify.com/en/manual/fulfillment/managing-orders/editing-orders",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.buy-x-get-y": {
+    "publisher": "Shopify",
+    "title": "Buy X get Y discounts",
+    "url": "https://help.shopify.com/en/manual/discounts/discount-types/buy-x-get-y",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.segment-filters": {
+    "publisher": "Shopify",
+    "title": "Shopify-based customer segment filters",
+    "url": "https://help.shopify.com/en/manual/customers/customer-segmentation/reference-guide/shopify-segments",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.googleads.advertiser-verification": {
+    "publisher": "Google",
+    "title": "Tasks required for Advertiser verification",
+    "url": "https://support.google.com/adspolicy/answer/15577076",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.googleads.average-budgets": {
+    "publisher": "Google",
+    "title": "About average daily budgets",
+    "url": "https://support.google.com/google-ads/answer/6385083",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.self-serve-returns": {
+    "publisher": "Shopify",
+    "title": "Setting up self-serve returns and cancellations",
+    "url": "https://help.shopify.com/en/manual/fulfillment/managing-orders/returns/self-serve-returns/setup",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.digital-products": {
+    "publisher": "Shopify",
+    "title": "Digital Products app",
+    "url": "https://help.shopify.com/en/manual/products/digital-service-product/digital-downloads",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.stripe.invoice-credit-notes": {
+    "publisher": "Stripe",
+    "title": "Issue credit notes",
+    "url": "https://docs.stripe.com/invoicing/dashboard/credit-notes",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.stripe.usage-recording": {
+    "publisher": "Stripe",
+    "title": "Record usage for billing",
+    "url": "https://docs.stripe.com/billing/subscriptions/usage-based/recording-usage",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.app-auth": {
+    "publisher": "Shopify",
+    "title": "About app authentication",
+    "url": "https://shopify.dev/docs/apps/build/authentication-authorization",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.bulk-queries": {
+    "publisher": "Shopify",
+    "title": "Perform bulk operations with the GraphQL Admin API",
+    "url": "https://shopify.dev/docs/apps/build/apis/graphql-admin/bulk-operations/queries",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.api-limits": {
+    "publisher": "Shopify",
+    "title": "API rate limits",
+    "url": "https://shopify.dev/docs/api/usage/limits",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.algolia.synonym-directions": {
+    "publisher": "Algolia",
+    "title": "Synonyms",
+    "url": "https://www.algolia.com/doc/guides/managing-results/optimize-search-results/adding-synonyms",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.algolia.query-alternatives": {
+    "publisher": "Algolia",
+    "title": "How to use the Query Alternatives view in the Algolia Dashboard",
+    "url": "https://support.algolia.com/hc/en-us/articles/37652380644625-How-to-use-the-Query-Alternatives-view-in-the-Algolia-Dashboard",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.googleads.creative-review": {
+    "publisher": "Google Ads",
+    "title": "About the ad review process",
+    "url": "https://support.google.com/google-ads/answer/1722120/about-the-ad-review-process",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.square.manage-loyalty-points": {
+    "publisher": "Square",
+    "title": "Manage Loyalty Points",
+    "url": "https://developer.squareup.com/docs/loyalty-api/loyalty-points",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.square.create-loyalty-reward": {
+    "publisher": "Square",
+    "title": "Create loyalty reward",
+    "url": "https://developer.squareup.com/reference/square/loyalty-api/create-loyalty-reward",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.owasp.email-validation": {
+    "publisher": "OWASP Cheat Sheet Series",
+    "title": "Email Validation and Verification in Identity Systems",
+    "url": "https://cheatsheetseries.owasp.org/cheatsheets/Email_Validation_and_Verification_Cheat_Sheet.html",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.discount-usage-faq": {
+    "publisher": "Shopify",
+    "title": "Discount codes FAQ",
+    "url": "https://help.shopify.com/en/manual/discounts/discounts-faq",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.manage-discounts": {
+    "publisher": "Shopify",
+    "title": "Managing and editing discounts",
+    "url": "https://help.shopify.com/en/manual/discounts/managing-discounts",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.hubspot.lead-management": {
+    "publisher": "HubSpot",
+    "title": "Manage leads",
+    "url": "https://knowledge.hubspot.com/records/manage-leads",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.hubspot.record-deduplication": {
+    "publisher": "HubSpot",
+    "title": "Deduplicate records in HubSpot",
+    "url": "https://knowledge.hubspot.com/records/deduplication-of-records",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.hubspot.object-pipelines": {
+    "publisher": "HubSpot",
+    "title": "Set up and manage object pipelines",
+    "url": "https://knowledge.hubspot.com/object-settings/set-up-and-customize-pipelines",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.hubspot.lead-record": {
+    "publisher": "HubSpot",
+    "title": "View and edit individual lead records",
+    "url": "https://knowledge.hubspot.com/records/view-a-lead-record",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.google.analytics-funnel": {
+    "publisher": "Google Analytics",
+    "title": "[GA4] Funnel exploration",
+    "url": "https://support.google.com/analytics/answer/9327974",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.snowplow.event-spec": {
+    "publisher": "Snowplow",
+    "title": "Define an event specification",
+    "url": "https://docs.snowplow.io/docs/event-studio/tracking-plans/event-specifications/",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.discourse.mod-content": {
+    "publisher": "Discourse",
+    "title": "Discourse Moderation Guide – Part 3: Managing Content",
+    "url": "https://meta.discourse.org/t/discourse-moderation-guide-part-3-managing-content/406266",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.discourse.post-flags": {
+    "publisher": "Discourse",
+    "title": "Understanding post flags in Discourse",
+    "url": "https://meta.discourse.org/t/understanding-post-flags-in-discourse/275",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-11-30",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.shopify.variant-publication": {
+    "publisher": "Shopify",
+    "title": "Product and variant publishing",
+    "url": "https://shopify.dev/docs/apps/build/sales-channels/product-publishing",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.stripe.intent-lifecycle": {
+    "publisher": "Stripe",
+    "title": "Payment and Setup Intents lifecycle",
+    "url": "https://docs.stripe.com/payments/paymentintents/lifecycle",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.stripe.refund-states": {
+    "publisher": "Stripe",
+    "title": "Refunds and cancellations",
+    "url": "https://docs.stripe.com/refunds",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.googleads.campaign-configuration": {
+    "publisher": "Google Ads",
+    "title": "Campaigns overview",
+    "url": "https://developers.google.com/google-ads/api/docs/campaigns/overview",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.googleads.spend-limits": {
+    "publisher": "Google Ads",
+    "title": "About spending limits",
+    "url": "https://support.google.com/google-ads/answer/10486637",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.odoo.v19.three-step-receipt": {
+    "publisher": "Odoo",
+    "title": "Odoo 19.0 Three-step receipt",
+    "url": "https://www.odoo.com/documentation/19.0/applications/inventory_and_mrp/inventory/management/shipments_deliveries/receipts_three_steps.html",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.d365.inbound-load": {
+    "publisher": "Microsoft",
+    "title": "Dynamics 365 warehouse inbound load handling",
+    "url": "https://learn.microsoft.com/en-us/dynamics365/supply-chain/warehousing/inbound-load-handling",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.d365.purchase-receipt": {
+    "publisher": "Microsoft",
+    "title": "Dynamics 365 Product receipt against purchase orders",
+    "url": "https://learn.microsoft.com/en-us/dynamics365/supply-chain/procurement/product-receipt-against-purchase-orders",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.d365.three-way-match": {
+    "publisher": "Microsoft",
+    "title": "Dynamics 365 Accounts payable invoice matching",
+    "url": "https://learn.microsoft.com/en-us/dynamics365/finance/accounts-payable/accounts-payable-invoice-matching",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.ms.bc-transfer": {
+    "publisher": "Microsoft",
+    "title": "Transfer items between locations",
+    "url": "https://learn.microsoft.com/en-gb/dynamics365/business-central/inventory-how-transfer-between-locations",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.ms.d365-vendor-onboarding": {
+    "publisher": "Microsoft",
+    "title": "Onboard vendors",
+    "url": "https://learn.microsoft.com/en-us/dynamics365/supply-chain/procurement/vendor-onboarding",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.ms.power-automate-approval": {
+    "publisher": "Microsoft",
+    "title": "Get started with Power Automate approvals",
+    "url": "https://learn.microsoft.com/en-us/power-automate/get-started-approvals",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.youzan.coupon-combinations": {
+    "publisher": "有赞",
+    "title": "优惠券叠加使用说明",
+    "url": "https://help.youzan.com/displaylist/detail_4_4-2-68355",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.youzan.coupon-editor": {
+    "publisher": "有赞",
+    "title": "优惠券使用教程",
+    "url": "https://help.youzan.com/displaylist/detail_53_53-2-276162",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.jd.jingmai-live-coupon": {
+    "publisher": "京东",
+    "title": "京麦麦数字人直播·标准版（操作手册）",
+    "url": "https://cloudmarket-product.s3.cn-north-1.jdcloud-oss.com/market/object/46cac9adf256e91b4269d9591308486f20230613112241660.pdf#page=17",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.mall.coupon-cart": {
+    "publisher": "mall",
+    "title": "mall 结账可用优惠券服务",
+    "url": "https://github.com/macrozheng/mall/blob/dcaa93b3150352e5044708d7211b5bed0af4509f/mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberCouponServiceImpl.java#L115-L168",
+    "kind": "OPEN_SOURCE",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.mall.coupon-timeout": {
+    "publisher": "mall",
+    "title": "mall 订单超时取消服务",
+    "url": "https://github.com/macrozheng/mall/blob/dcaa93b3150352e5044708d7211b5bed0af4509f/mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java#L268-L293",
+    "kind": "OPEN_SOURCE",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.mall.coupon-ui": {
+    "publisher": "mall",
+    "title": "mall-admin-web 券领取记录页",
+    "url": "https://github.com/macrozheng/mall-admin-web/blob/81fc17e5a19f452bd854b106a9d59fa1ed5c7eac/src/views/sms/coupon/history.vue#L169-L220",
+    "kind": "OPEN_SOURCE",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.saleor.promotion-mode": {
+    "publisher": "Saleor",
+    "title": "Promotions",
+    "url": "https://docs.saleor.io/developer/discounts/promotions",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.saleor.coupon-tests": {
+    "publisher": "Saleor",
+    "title": "Saleor 结账增加券码的集成测试",
+    "url": "https://github.com/saleor/saleor/blob/d2f08adcb5a3ab90d29ca2b7a4ea35bcadcc2947/saleor/graphql/checkout/tests/mutations/test_checkout_add_promo_code.py#L582-L605",
+    "kind": "OPEN_SOURCE",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.saleor.promo-errors": {
+    "publisher": "Saleor",
+    "title": "PromoCodeRejectionReason · API 3.23.43",
+    "url": "https://docs.saleor.io/api-reference/discounts/enums/promo-code-rejection-reason",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.saleor.coupon-pr": {
+    "publisher": "Saleor",
+    "title": "PR #19749 · 结账拒绝原因演进",
+    "url": "https://github.com/saleor/saleor/pull/19749",
+    "kind": "OPEN_SOURCE",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.baymard.coupon-observation": {
+    "publisher": "Baymard Institute",
+    "title": "Checkout Optimization: Minimize Form Fields",
+    "url": "https://baymard.com/research-articles/checkout-flow-average-form-fields",
+    "kind": "THIRD_PARTY_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.baymard.coupon-confirmation": {
+    "publisher": "Baymard Institute",
+    "title": "Checkout UX: Avoid “Apply” Buttons",
+    "url": "https://baymard.com/research-articles/checkout-usability-apply-buttons",
+    "kind": "THIRD_PARTY_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.kingdee.purchase": {
+    "publisher": "金蝶",
+    "title": "采购管理",
+    "url": "https://help.open.kingdee.com/dokuwiki_std/doku.php?id=%E9%87%87%E8%B4%AD%E7%AE%A1%E7%90%86",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.kingdee.ap": {
+    "publisher": "金蝶",
+    "title": "应付款管理",
+    "url": "https://help.open.kingdee.com/dokuwiki_std/doku.php?id=%E5%BA%94%E4%BB%98%E6%AC%BE%E7%AE%A1%E7%90%86",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.kingdee.ap-form": {
+    "publisher": "金蝶",
+    "title": "应付单",
+    "url": "https://help.open.kingdee.com/dokuwiki/doku.php?id=%E5%BA%94%E4%BB%98%E5%8D%95",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.odoo.v19-bill-control": {
+    "publisher": "Odoo",
+    "title": "Odoo 19 · 采购开票控制与三单匹配",
+    "url": "https://www.odoo.com/documentation/19.0/applications/inventory_and_mrp/purchase/manage_deals/control_bills.html",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.sap.s4-2025-invoice": {
+    "publisher": "SAP",
+    "title": "SAP S/4HANA 2025 功能范围 · 发票校验",
+    "url": "https://help.sap.com/doc/e2048712f0ab45e791e6d15ba5e20c68/2025/en-US/FSD_OP2025_latest.pdf#page=168",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.frappe.purchase-receipt": {
+    "publisher": "Frappe",
+    "title": "ERPNext · Purchase Receipt",
+    "url": "https://docs.frappe.io/erpnext/purchase-receipt",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.frappe.purchase-invoice": {
+    "publisher": "Frappe",
+    "title": "ERPNext · Purchase Invoice",
+    "url": "https://docs.frappe.io/erpnext/purchase-invoice",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.erpnext.code-purchase-invoice": {
+    "publisher": "Frappe",
+    "title": "ERPNext v15 · PurchaseInvoice.validate_with_previous_doc",
+    "url": "https://github.com/frappe/erpnext/blob/9bab8ce692fe3e63094e61a65f9ea0fefd0c0095/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L533",
+    "kind": "OPEN_SOURCE",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.erpnext.code-purchase-receipt": {
+    "publisher": "Frappe",
+    "title": "ERPNext v15 · PurchaseReceipt.on_submit",
+    "url": "https://github.com/frappe/erpnext/blob/9bab8ce692fe3e63094e61a65f9ea0fefd0c0095/erpnext/stock/doctype/purchase_receipt/purchase_receipt.py#L401",
+    "kind": "OPEN_SOURCE",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.frappe.sales-order": {
+    "publisher": "Frappe",
+    "title": "ERPNext · Sales Order",
+    "url": "https://docs.frappe.io/erpnext/sales-order",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.frappe.stock-reconciliation": {
+    "publisher": "Frappe",
+    "title": "ERPNext · Stock Reconciliation",
+    "url": "https://docs.frappe.io/erpnext/stock-reconciliation",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.odoo.v19-bom": {
+    "publisher": "Odoo",
+    "title": "Odoo 19 · 物料清单",
+    "url": "https://www.odoo.com/documentation/19.0/applications/inventory_and_mrp/manufacturing/basic_setup/bill_configuration.html",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.frappe.work-order": {
+    "publisher": "Frappe",
+    "title": "ERPNext · Work Order",
+    "url": "https://docs.frappe.io/erpnext/work-order",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.frappe.gross-profit-report-differences": {
+    "publisher": "Frappe",
+    "title": "ERPNext · Gross Profit report differences",
+    "url": "https://docs.frappe.io/erpnext/gross-profit-report-differences",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.frappe.accounting-entries": {
+    "publisher": "Frappe",
+    "title": "ERPNext · Accounting Entries",
+    "url": "https://docs.frappe.io/erpnext/accounting-entries",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.frappe.item": {
+    "publisher": "Frappe",
+    "title": "ERPNext · Item",
+    "url": "https://docs.frappe.io/erpnext/item",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.kingdee.payment-voucher": {
+    "publisher": "金蝶",
+    "title": "付款单",
+    "url": "https://help.open.kingdee.com/dokuwiki/doku.php?id=%E4%BB%98%E6%AC%BE%E5%8D%95",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.kingdee.bank-match": {
+    "publisher": "金蝶",
+    "title": "银行存款对账",
+    "url": "https://help.open.kingdee.com/dokuwiki/doku.php?id=%E9%93%B6%E8%A1%8C%E5%AD%98%E6%AC%BE%E5%AF%B9%E8%B4%A6",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.kingdee.bank-statement": {
+    "publisher": "金蝶",
+    "title": "银行对账单",
+    "url": "https://help.open.kingdee.com/dokuwiki_std/doku.php?id=%E9%93%B6%E8%A1%8C%E5%AF%B9%E8%B4%A6%E5%8D%95",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.kingdee.cashier": {
+    "publisher": "金蝶",
+    "title": "出纳管理",
+    "url": "https://help.open.kingdee.com/dokuwiki_std/doku.php?id=%E5%87%BA%E7%BA%B3%E7%AE%A1%E7%90%86",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.frappe.payment-entry": {
+    "publisher": "Frappe",
+    "title": "ERPNext · Payment Entry",
+    "url": "https://docs.frappe.io/erpnext/payment-entry",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.frappe.bank-reconciliation": {
+    "publisher": "Frappe",
+    "title": "ERPNext · Bank Reconciliation",
+    "url": "https://docs.frappe.io/erpnext/bank-reconciliation",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.frappe.payment-reconciliation": {
+    "publisher": "Frappe",
+    "title": "ERPNext · Payment Reconciliation",
+    "url": "https://docs.frappe.io/erpnext/payment-reconciliation",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.erpnext.code-payment-entry": {
+    "publisher": "Frappe",
+    "title": "ERPNext v15 · PaymentEntry.validate_allocated_amount_with_latest_data",
+    "url": "https://github.com/frappe/erpnext/blob/9bab8ce692fe3e63094e61a65f9ea0fefd0c0095/erpnext/accounts/doctype/payment_entry/payment_entry.py#L397",
+    "kind": "OPEN_SOURCE",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.erpnext.code-bank-transaction": {
+    "publisher": "Frappe",
+    "title": "ERPNext v15 · BankTransaction.allocate_payment_entries",
+    "url": "https://github.com/frappe/erpnext/blob/9bab8ce692fe3e63094e61a65f9ea0fefd0c0095/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L164",
+    "kind": "OPEN_SOURCE",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.odoo.v19-payments": {
+    "publisher": "Odoo",
+    "title": "Odoo 19 · Payments and bank reconciliation",
+    "url": "https://raw.githubusercontent.com/odoo/documentation/19.0/content/applications/finance/accounting/payments.rst",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.yonyou.ncc-bank": {
+    "publisher": "用友",
+    "title": "NC Cloud 银行对账 · NCC20201026",
+    "url": "https://ismcloud.yonyou.com/files/NCCloudBankBanlanceOfAccount.pdf",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.kingdee.spic-2020": {
+    "publisher": "金蝶",
+    "title": "金蝶 2020 年 ESG 报告 · 国家电投财务共享案例",
+    "url": "https://investor.kingdee.com/static/financialReportsEn/2020%20Environmental%2C%20Social%20and%20Governance%20Report.pdf#page=25",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.kingdee.sales-outbound": {
+    "publisher": "金蝶",
+    "title": "销售出库单",
+    "url": "https://help.open.kingdee.com/dokuwiki_std/doku.php?id=%E9%94%80%E5%94%AE%E5%87%BA%E5%BA%93%E5%8D%95",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.kingdee.planned-sales-delivery": {
+    "publisher": "金蝶",
+    "title": "按交货计划出货",
+    "url": "https://help.open.kingdee.com/dokuwiki/doku.php?id=%E6%8C%89%E4%BA%A4%E8%B4%A7%E8%AE%A1%E5%88%92%E5%87%BA%E8%B4%A7",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.odoo.v19-wave": {
+    "publisher": "Odoo",
+    "title": "Odoo 19 · Batch picking",
+    "url": "https://www.odoo.com/documentation/19.0/applications/inventory_and_mrp/inventory/warehouses_storage/advanced_operations_warehouse/batch_transfer.html",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.odoo.v19-delivery-steps": {
+    "publisher": "Odoo",
+    "title": "Odoo 19 · Three-step delivery",
+    "url": "https://www.odoo.com/documentation/19.0/applications/inventory_and_mrp/inventory/shipping_receiving/daily_operations/delivery_three_steps.html",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.openboxes.outbound-send": {
+    "publisher": "OpenBoxes",
+    "title": "OpenBoxes · Outbound movement Send",
+    "url": "https://help.openboxes.com/article/77-outbound-shipment-page-by-page-send",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.openboxes.outbound-detail": {
+    "publisher": "OpenBoxes",
+    "title": "OpenBoxes · Outbound Shipment Detail Page",
+    "url": "https://help.openboxes.com/article/304-outbound-shipment-detail-page",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.frappe.pick-list": {
+    "publisher": "Frappe",
+    "title": "ERPNext · Pick List",
+    "url": "https://docs.frappe.io/erpnext/pick-list",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.frappe.delivery-note": {
+    "publisher": "Frappe",
+    "title": "ERPNext · Delivery Note",
+    "url": "https://docs.frappe.io/erpnext/delivery-note",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.frappe.sales-return": {
+    "publisher": "Frappe",
+    "title": "ERPNext · Sales Return",
+    "url": "https://docs.frappe.io/erpnext/sales-return",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.erpnext.code-pick-list": {
+    "publisher": "Frappe",
+    "title": "ERPNext v15 · PickList.validate_picked_items / create_delivery_note",
+    "url": "https://github.com/frappe/erpnext/blob/9bab8ce692fe3e63094e61a65f9ea0fefd0c0095/erpnext/stock/doctype/pick_list/pick_list.py#L311",
+    "kind": "OPEN_SOURCE",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.erpnext.code-delivery-note": {
+    "publisher": "Frappe",
+    "title": "ERPNext v15 · DeliveryNote.validate_against_pick_list_items / on_submit",
+    "url": "https://github.com/frappe/erpnext/blob/9bab8ce692fe3e63094e61a65f9ea0fefd0c0095/erpnext/stock/doctype/delivery_note/delivery_note.py#L404",
+    "kind": "OPEN_SOURCE",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.otms.one-tms": {
+    "publisher": "oTMS",
+    "title": "oneTMS 运输管理功能",
+    "url": "https://www.otms.com/otms-products/one-tms/",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.otms.fap": {
+    "publisher": "oTMS",
+    "title": "oTMS 附加增值模块 · FAP 对账",
+    "url": "https://www.otms.com/products/product-feature/value-added-modules/",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.otms.lesaffre": {
+    "publisher": "oTMS",
+    "title": "乐斯福运输可视化案例",
+    "url": "https://www.otms.com/otms-cases/lesaffre/",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.sf.csim-routing": {
+    "publisher": "顺丰",
+    "title": "丰桥平台 API 接口规范 · 路由推送",
+    "url": "https://qiao.sf-express.com/doc/download/SF-CSIM-API.pdf#page=59",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.sap.tm-cost-confirmation": {
+    "publisher": "SAP",
+    "title": "SAP S/4HANA 2025 FPS01 · Freight Cost Confirmation and Posting",
+    "url": "https://help.sap.com/docs/PRODUCT_ID/e3dc5400c1cc41d1bc0ae0e7fd9aa5a2/e20847867fbd47519282074a954ffd24.html",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.sap.tm-doc-flow": {
+    "publisher": "SAP",
+    "title": "SAP S/4HANA 2025 FPS01 · TM Document Flow and Status",
+    "url": "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/25a41481f62e469ba0e61015a0d39d20/54f4280200204b2ca15bef3c72d7767d.html",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.sap.tm-invoice-dispute": {
+    "publisher": "SAP",
+    "title": "SAP S/4HANA 2025 FPS02 · Dispute Management for Invoice Submission",
+    "url": "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/e3dc5400c1cc41d1bc0ae0e7fd9aa5a2/50bf24543408376ee10000000a44176d.html?q=resource",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.frappe.delivery-trip": {
+    "publisher": "Frappe",
+    "title": "ERPNext · Delivery Trip",
+    "url": "https://docs.frappe.io/erpnext/delivery-trip",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.erpnext.code-delivery-trip": {
+    "publisher": "Frappe",
+    "title": "ERPNext v15 · DeliveryTrip.validate_delivery_notes_not_on_other_trips",
+    "url": "https://github.com/frappe/erpnext/blob/9bab8ce692fe3e63094e61a65f9ea0fefd0c0095/erpnext/stock/doctype/delivery_trip/delivery_trip.py#L115",
+    "kind": "OPEN_SOURCE",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.openboxes.shipment-events": {
+    "publisher": "OpenBoxes",
+    "title": "OpenBoxes · Shipping Events",
+    "url": "https://help.openboxes.com/article/494-shipment-events",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.kingdee.sales-pricing": {
+    "publisher": "金蝶",
+    "title": "销售管理系统参数",
+    "url": "https://help.open.kingdee.com/dokuwiki/doku.php?id=%E9%94%80%E5%94%AE%E7%AE%A1%E7%90%86%E7%B3%BB%E7%BB%9F%E5%8F%82%E6%95%B0",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.kingdee.credit-parameters": {
+    "publisher": "金蝶",
+    "title": "信用管理系统参数",
+    "url": "https://help.open.kingdee.com/dokuwiki/doku.php?id=%E4%BF%A1%E7%94%A8%E7%AE%A1%E7%90%86%E7%B3%BB%E7%BB%9F%E5%8F%82%E6%95%B0",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.kingdee.sales-order": {
+    "publisher": "金蝶",
+    "title": "销售订单",
+    "url": "https://help.open.kingdee.com/dokuwiki_std/doku.php?id=%E9%94%80%E5%94%AE%E8%AE%A2%E5%8D%95",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.odoo.v19-sales-invoicing": {
+    "publisher": "Odoo",
+    "title": "Odoo 19 · Invoicing policies",
+    "url": "https://www.odoo.com/documentation/19.0/applications/sales/sales/invoicing/invoicing_policy.html",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.odoo.v19-sales-quotes": {
+    "publisher": "Odoo",
+    "title": "Odoo 19 · Sales quotations",
+    "url": "https://www.odoo.com/documentation/19.0/applications/sales/sales/sales_quotations.html",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.hubspot.deals-line-items": {
+    "publisher": "HubSpot",
+    "title": "HubSpot Deals Object · quote and line item associations",
+    "url": "https://developers.hubspot.com/blog/a-developers-guide-to-hubspot-crm-objects-deals-object",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.frappe.quotation": {
+    "publisher": "Frappe",
+    "title": "ERPNext · Quotation",
+    "url": "https://docs.frappe.io/erpnext/quotation",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.frappe.credit-limit": {
+    "publisher": "Frappe",
+    "title": "ERPNext · Credit Limit",
+    "url": "https://docs.frappe.io/erpnext/credit-limit",
+    "kind": "OFFICIAL_PUBLIC",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.erpnext.code-sales-order": {
+    "publisher": "Frappe",
+    "title": "ERPNext v15 · SalesOrder.check_credit_limit and make_sales_invoice",
+    "url": "https://github.com/frappe/erpnext/blob/9bab8ce692fe3e63094e61a65f9ea0fefd0c0095/erpnext/selling/doctype/sales_order/sales_order.py#L519",
+    "kind": "OPEN_SOURCE",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  },
+  "src.erpnext.code-quotation": {
+    "publisher": "Frappe",
+    "title": "ERPNext v15 · Quotation._make_sales_order",
+    "url": "https://github.com/frappe/erpnext/blob/9bab8ce692fe3e63094e61a65f9ea0fefd0c0095/erpnext/selling/doctype/quotation/quotation.py#L418",
+    "kind": "OPEN_SOURCE",
+    "checkedOn": "2026-12-01",
+    "access": "PUBLIC",
+    "reuse": "PARAPHRASE_LINK_ONLY"
+  }
+}

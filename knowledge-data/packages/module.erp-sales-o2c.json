@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-35",
+  "id": "pkg.module.erp-sales-o2c",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "销售承诺、授信与分批交付研究包",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "普通本币 B2B 物料销售，CRM 商机和有效报价/合同交接订单。授信、订单承诺与分批交付归各权威系统。",
+  "members": [
+    {
+      "ref": "cap.erp.customer-credit-release@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 客户授信、账期及超额释放"
+    },
+    {
+      "ref": "scn.erp.customer-credit-release@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 已有占用导致本次订单超额八百元"
+    },
+    {
+      "ref": "cap.erp.order-delivery-commitment@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 销售订单分批履约与变更"
+    },
+    {
+      "ref": "scn.erp.order-delivery-commitment@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 首车六十件中五件拒收"
+    },
+    {
+      "ref": "fn.erp.evaluate-order-credit@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 校验授信并提交释放复核"
+    },
+    {
+      "ref": "fn.erp.reconcile-partial-sales-delivery@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 汇总有效交付与订单行余量"
+    },
+    {
+      "ref": "rule.erp.credit-hold-revalidation@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 额度变化按版本重新评估且同一承诺只占用一次"
+    },
+    {
+      "ref": "rule.erp.delivered-invoice-basis@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 销售单、签收和应收凭证的数量口径"
+    },
+    {
+      "ref": "check.erp.sales-credit-and-partial-delivery@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 验收授信冻结、签收重放和订单行更正"
+    },
+    {
+      "ref": "case.erp.sales-o2c-product-comparison@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 企业报价、授信与分批开票的产品差异"
+    },
+    {
+      "ref": "model.erp.order-to-delivery-commitment@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 合同版本、销售承诺和履约回执对象关系"
+    },
+    {
+      "ref": "metric.erp.o2c-delivery-acceptance@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 按承诺口径的有效验收率"
+    },
+    {
+      "ref": "ux.erp.sales-credit-and-delivery@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 销售授信与分批交付台"
+    },
+    {
+      "ref": "flow.erp.o2c-sales-handoffs@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 从客户商机到有效交付凭证泳道"
+    }
+  ],
+  "relations": [
+    "rel.cap.erp.customer-credit-release.has-scenario.scn.erp.customer-credit-release@1",
+    "rel.cap.erp.order-delivery-commitment.has-scenario.scn.erp.order-delivery-commitment@1",
+    "rel.scn.erp.customer-credit-release.realized-by.fn.erp.evaluate-order-credit@1",
+    "rel.scn.erp.order-delivery-commitment.realized-by.fn.erp.reconcile-partial-sales-delivery@1",
+    "rel.rule.erp.credit-hold-revalidation.governs.fn.erp.evaluate-order-credit@1",
+    "rel.rule.erp.delivered-invoice-basis.governs.fn.erp.reconcile-partial-sales-delivery@1",
+    "rel.check.erp.sales-credit-and-partial-delivery.related-to.fn.erp.reconcile-partial-sales-delivery@1",
+    "rel.ux.erp.sales-credit-and-delivery.related-to.fn.erp.evaluate-order-credit@1",
+    "rel.ux.erp.sales-credit-and-delivery.related-to.fn.erp.reconcile-partial-sales-delivery@1",
+    "rel.flow.erp.o2c-sales-handoffs.references.ux.erp.sales-credit-and-delivery@1",
+    "rel.cap.erp.order-delivery-commitment.requires.cap.wms.outbound@1",
+    "rel.cap.erp.order-delivery-commitment.requires.cap.tms.shipment-freight@1"
+  ],
+  "dependsOn": [
+    "pkg.module.crm-quote-contract@1",
+    "pkg.module.wms-outbound@1",
+    "pkg.module.tms-delivery-freight@1"
+  ],
+  "gaps": [
+    "集团共用额度、跨币种与特殊价税协议待核。收款和折让归企业应收链路。"
+  ],
+  "reviewTrigger": "来源、企业规则或系统职责范围变化时复核"
+}
