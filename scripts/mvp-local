@@ -66,8 +66,8 @@ case "${1:-up}" in
       cp backend/target/bizatlas-0.1.0.jar .runtime/bizatlas.jar
       start .runtime/backend.pid .runtime/backend.log java -jar .runtime/bizatlas.jar
     fi
-    # 冷库初始化需要按顺序安装历史发行，留出长于已初始化实例的启动窗口。
-    wait_http http://127.0.0.1:18701/actuator/health/readiness Java 150
+    # 冷库按顺序安装历史发行。R67 本机空库初始化约五分钟，就绪仍由健康探针判定。
+    wait_http http://127.0.0.1:18701/actuator/health/readiness Java 360
     start .runtime/frontend.pid .runtime/frontend.log node frontend/node_modules/vite/bin/vite.js preview --config frontend/vite.config.ts frontend
     wait_http http://127.0.0.1:15173/api/v1/openapi.json Web
     printf 'BizAtlas http://127.0.0.1:15173\n登录参数使用 scripts/mvp-local credentials 查询。\n'
