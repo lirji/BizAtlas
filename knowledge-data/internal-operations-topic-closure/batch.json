@@ -1,0 +1,806 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-66",
+  "batchId": "batch.internal-operations-topic-closure",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "case.saas.tenant.late-payment-entitlement",
+      "version": 1,
+      "type": "CASE",
+      "title": "账单恢复、实时权益与过期租户复核",
+      "summary": "比较订阅价格、开票状态、当前租户功能权益与使用者角色。",
+      "classification": {
+        "topic": "saas",
+        "domain": "domain.saas-tenancy",
+        "terminal": "terminal.ops"
+      },
+      "scope": "租户组织管理、收费、实际功能权限和服务使用分别持有权威。发票异常时先查真实支付回执，再核许可及服务范围。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "构拟租户 A 升级后账单已开，支付消息迟到；另一个租户 B 的服务窗即将到期。",
+        "observation": "Stripe 有独立订阅、发票和支付尝试；当前状态及有效权益用来分配功能。Odoo 自动支付未确认可形成合同异常并暂停部分自动操作，恢复前先实际查支付。",
+        "limits": "每个套餐是否允许宽限、导出或限功能，取决于具体合同、状态与公司政策。这是构拟多租户验收。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "比较订阅价格、开票状态、当前租户功能权益与使用者角色。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "订阅状态、是否支付和功能权益各有约束。",
+          "evidence": [
+            {
+              "source": "src.stripe.subscription-entitlement-states",
+              "locator": "Subscription lifecycle / Provision access to your product；Handle unpaid subscriptions",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Odoo 合同异常可暂停自动任务，人工确认支付后再恢复。",
+          "evidence": [
+            {
+              "source": "src.odoo.subscriptions-payment-exception",
+              "locator": "What happens if an automatic payment fails",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "access.saas.tenant.payment-and-feature-grants",
+      "version": 1,
+      "type": "ACCESS_PATTERN",
+      "title": "租户管理员、帐务和支持的分离权限",
+      "summary": "按当前租户、角色、获授权功能、可见数据和处理时限分别限制。",
+      "classification": {
+        "topic": "saas",
+        "domain": "domain.saas-tenancy",
+        "terminal": "terminal.ops"
+      },
+      "scope": "租户组织管理、收费、实际功能权限和服务使用分别持有权威。发票异常时先查真实支付回执，再核许可及服务范围。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "subjects": "租户管理员、对应账单经办与审核、平台客户成功、经过批准的短期支持账号。",
+        "policy": "账务岗查已分配租户账单，功能访问看当前组织角色和套餐权限。支持操作保留事由、对象、有效期及审核。",
+        "denials": "无法跨租户查看用户、发票或优惠。不依据较旧的支付成功推迟撤回新权益。管理员不可默认冒充任意成员。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按当前租户、角色、获授权功能、可见数据和处理时限分别限制。"
+        }
+      ]
+    },
+    {
+      "id": "tech.saas.entitlement-billing-fence",
+      "version": 1,
+      "type": "TECHNIQUE",
+      "title": "租户、计费时段和功能授权的版本化恢复",
+      "summary": "避免因付费重传和较晚事件使已终止套餐再次对外可用。",
+      "classification": {
+        "topic": "saas",
+        "domain": "domain.saas-tenancy",
+        "terminal": "terminal.ops"
+      },
+      "scope": "租户组织管理、收费、实际功能权限和服务使用分别持有权威。发票异常时先查真实支付回执，再核许可及服务范围。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "fit": "两个租户同一产品，某账单支付回执迟到，并发开通、撤回或成员失权。",
+        "mechanism": "以租户及账单周期、订阅修订和功能权限保存权威状态。重复回执按原发票识别，重新读取当前应付及权益版本。仅确认适用功能和成员权限交集，释放使用门禁前复核。",
+        "tradeoff": "独立版本和回执增加追溯复杂度。限用方案需明确定义，从未知账单和旧记录恢复必须按当前合同及实际支付许可。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "避免因付费重传和较晚事件使已终止套餐再次对外可用。"
+        }
+      ]
+    },
+    {
+      "id": "metric.saas.eligible-tenant-conversion",
+      "version": 1,
+      "type": "METRIC",
+      "title": "成熟试用租户的核实付费转化",
+      "summary": "按固定试用开窗与完成时点观察可开户租户的初次有效付费。",
+      "classification": {
+        "topic": "saas",
+        "domain": "domain.saas-tenancy",
+        "terminal": "terminal.ops"
+      },
+      "scope": "租户组织管理、收费、实际功能权限和服务使用分别持有权威。发票异常时先查真实支付回执，再核许可及服务范围。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "population": "起始日进入有效试用、具备合法经营与可读证据、窗口已完整观察的租户。以租户去重。",
+        "calculation": "分子为窗口内首笔权威支付和有效开通均已达到的租户；分母为全部成熟合资格租户。例 80 家中 24 家，转化率 30%。",
+        "exclusions": "排除无权使用的测试租户及尚未观察到窗口结尾者；已付但开通未确认的仍需核对，保留单独结果。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按固定试用开窗与完成时点观察可开户租户的初次有效付费。"
+        }
+      ]
+    },
+    {
+      "id": "check.saas.entitlement-billing-fence",
+      "version": 1,
+      "type": "CHECK",
+      "title": "两个租户及同一账单重放的实际权限验收",
+      "summary": "A 只有一次本周期的记账和适用功能开通；B 不扩权且有权审计可查历史。没有租户数据串读。",
+      "classification": {
+        "topic": "saas",
+        "domain": "domain.saas-tenancy",
+        "terminal": "terminal.ops"
+      },
+      "scope": "租户组织管理、收费、实际功能权限和服务使用分别持有权威。发票异常时先查真实支付回执，再核许可及服务范围。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "A 升级发票曾失败，后实际确认支付。B 已撤回但延迟收到早期成功。当前操作者无 B 权限。",
+        "action": "从租户控制台以当前组织核真实账单和功能，重放一次 A 收款并复看 B 的失败权限。到期后查历史及当前动作。",
+        "assertions": "A 只有一次本周期的记账和适用功能开通；B 不扩权且有权审计可查历史。没有租户数据串读。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "A 只有一次本周期的记账和适用功能开通；B 不扩权且有权审计可查历史。没有租户数据串读。"
+        }
+      ]
+    },
+    {
+      "id": "case.saas.operations.renewal-decision",
+      "version": 1,
+      "type": "CASE",
+      "title": "续期报价、收款异常与客户成功说明",
+      "summary": "用实际支付及产品使用证据判断续订，保留对客户的解释渠道。",
+      "classification": {
+        "topic": "saas",
+        "domain": "domain.saas-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "客户成功促进正常使用与续约。销售处理候选续期条款，客服查当前权限与账单异常，业务回执独立于沟通状态。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "企业试用中租户完成了首个工作流，续期自动支付暂无法确认。另一租户希望调整席位。",
+        "observation": "Odoo 续期可产生独立报价并保留关联历史，自动支付异常单独处理。Stripe 可按到期、重试或取消状态区分收费与产品权益。",
+        "limits": "运营触达许可、席位政策、过期行为和财务时点需依据真实合同。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "用实际支付及产品使用证据判断续订，保留对客户的解释渠道。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "续期报价与原销售单的订阅历史相连。",
+          "evidence": [
+            {
+              "source": "src.odoo.subscriptions-renewal-quote",
+              "locator": "Create a renewal manually；Sales History",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "根据不同收款策略与到期、重试和取消时点判断状态。",
+          "evidence": [
+            {
+              "source": "src.stripe.subscription-entitlement-states",
+              "locator": "Handle unpaid subscriptions；Cancel the subscription",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "flow.saas.operations.renewal-decision",
+      "version": 1,
+      "type": "FLOW",
+      "title": "从使用回顾、续期谈判到支付待确认",
+      "summary": "销售和客户成功都能查原租户和每个办结条件。",
+      "classification": {
+        "topic": "saas",
+        "domain": "domain.saas-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "客户成功促进正常使用与续约。销售处理候选续期条款，客服查当前权限与账单异常，业务回执独立于沟通状态。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "续订观察窗口到期前，客户确认有一项权益需调整。",
+        "steps": "识别续订范围；核准和确认",
+        "branches": "已过期的非受权范围无法通过销售页面变为可用。；待续订清单"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "销售和客户成功都能查原租户和每个办结条件。"
+        }
+      ]
+    },
+    {
+      "id": "check.saas.operations.renewal-decision",
+      "version": 1,
+      "type": "CHECK",
+      "title": "销售续订确认与权威收款时间分开",
+      "summary": "只有批准且有付款或合同回执时续期，旧行为留证，客户成功运营不越权看无关租户。",
+      "classification": {
+        "topic": "saas",
+        "domain": "domain.saas-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "客户成功促进正常使用与续约。销售处理候选续期条款，客服查当前权限与账单异常，业务回执独立于沟通状态。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "构拟租户要求增席，旧自动扣款结果未明确，新的企业报价已经给客户查看。",
+        "action": "先定位旧周期及支付结果，审阅新条款，不从报价状态重复扣费。读当前权益、账单和历史草案。",
+        "assertions": "只有批准且有付款或合同回执时续期，旧行为留证，客户成功运营不越权看无关租户。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "只有批准且有付款或合同回执时续期，旧行为留证，客户成功运营不越权看无关租户。"
+        }
+      ]
+    },
+    {
+      "id": "case.community.moderation.visibility-account-scope",
+      "version": 1,
+      "type": "CASE",
+      "title": "评论留审和账户处置的范围差异",
+      "summary": "区分特定作品下的待审评论、公开可见、跨对象账号封禁和保留报告。",
+      "classification": {
+        "topic": "community",
+        "domain": "domain.community",
+        "terminal": "terminal.ops"
+      },
+      "scope": "发布、公开展示、内容举报、账户处置和申诉是可独立追查的状态。权限不足时隐藏证据及非受权对象。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "两个举报指向同一评论，管理员另收到同一作者跨作品的事件。另一条评论曾被作者撤回。",
+        "observation": "YouTube 可在单视频暂停或关闭评论，并用留审策略决定发表。GitLab 管理员可处理举报或执行账户封禁，封禁时账户数据并未被删除。产品设计要分别定义用户处置和内容可见性。",
+        "limits": "实际复核岗位、版权与隐私授权、证据保留、禁言和正式申诉影响需另核。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "区分特定作品下的待审评论、公开可见、跨对象账号封禁和保留报告。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "按视频和规则对评论进行留审及可见性控制。",
+          "evidence": [
+            {
+              "source": "src.youtube.comments-display-controls",
+              "locator": "Comment settings for videos；Can I review comments",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "可按举报或账号动作分别处理，封禁保留数据。",
+          "evidence": [
+            {
+              "source": "src.gitlab.admin-abuse-review",
+              "locator": "Resolving abuse reports；Blocking users",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.community.moderation.withdrawn-comment-and-late-decision",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "撤回评论后收到后续审核通过或重复举报",
+      "summary": "保持内容状态与个人资料各自的治理权威。",
+      "classification": {
+        "topic": "community",
+        "domain": "domain.community",
+        "terminal": "terminal.ops"
+      },
+      "scope": "发布、公开展示、内容举报、账户处置和申诉是可独立追查的状态。权限不足时隐藏证据及非受权对象。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "作者撤回评论，同一证据的第二份举报被迟到处理。",
+        "path": "按内容修订及作者授权核历史，归并重复举报。若取出旧审核，通过当前的可见性动作核能否恢复。",
+        "outcome": "已撤回内容保持不公开，账号处置需要独立依据。报告、作者通知和修订历史有权可查。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "保持内容状态与个人资料各自的治理权威。"
+        }
+      ]
+    },
+    {
+      "id": "check.community.moderation.withdrawn-comment-and-late-decision",
+      "version": 1,
+      "type": "CHECK",
+      "title": "多次举报、作者撤回和独立权限复查",
+      "summary": "公共入口看不到 C2，C3 仍按规则正常显示。报告有权可读，权限受限时无法读取无关原内容。",
+      "classification": {
+        "topic": "community",
+        "domain": "domain.community",
+        "terminal": "terminal.ops"
+      },
+      "scope": "发布、公开展示、内容举报、账户处置和申诉是可独立追查的状态。权限不足时隐藏证据及非受权对象。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "有 C2 评论一条，撤回后审核过期，另有同作者 C3；账号权限尚无正式处置。",
+        "action": "以同事件去重、读作者确认的删除及原审核决定。三个角色分别验证公开、作者及审核材料，再查独立账号证据。",
+        "assertions": "公共入口看不到 C2，C3 仍按规则正常显示。报告有权可读，权限受限时无法读取无关原内容。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "公共入口看不到 C2，C3 仍按规则正常显示。报告有权可读，权限受限时无法读取无关原内容。"
+        }
+      ]
+    },
+    {
+      "id": "cap.community.publishing-and-interaction-scope",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "内容发布与互动治理",
+      "summary": "管理作者发布、内容变更、互动审核与用于复核的权限证据。",
+      "classification": {
+        "topic": "community",
+        "domain": "domain.community",
+        "terminal": "terminal.ops"
+      },
+      "scope": "发布、公开展示、内容举报、账户处置和申诉是可独立追查的状态。权限不足时隐藏证据及非受权对象。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "读者可查当前公开范围、撤回状态、原因及申诉。",
+        "boundary": "账号处置、复核角色与原内容可见性分别决定，非适用的历史不外显。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "管理作者发布、内容变更、互动审核与用于复核的权限证据。"
+        }
+      ]
+    },
+    {
+      "id": "case.oa.expense.withdraw-and-transfer",
+      "version": 1,
+      "type": "CASE",
+      "title": "在途审批与已结束审批的撤回和转交",
+      "summary": "区分模板修订、在途转交、结束后新提交，以及已完成的下游业务。",
+      "classification": {
+        "topic": "oa",
+        "domain": "domain.office-expense-approval",
+        "terminal": "terminal.ops"
+      },
+      "scope": "过账前由有权人审查审批范围、委托有效期、回调及原单。模板更新不替换在途实例。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "报销 A 待交接，审批模板已经升级；B 很早已结束并触发后续账务，用户希望撤回。",
+        "observation": "飞书 FAQ 说明撤回结束实例，重新提交会有新审批，流程更新后旧实例按原流程走。管理员帮助将转交限定审批中并保留干预操作记录。",
+        "limits": "产品设置、节点负责人、是否可业务撤销、总账动作与正式权限按企业核验。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "区分模板修订、在途转交、结束后新提交，以及已完成的下游业务。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "撤回后新发原审批，已存在实例继续原模板。",
+          "evidence": [
+            {
+              "source": "src.feishu.approval-instance-reopen",
+              "locator": "主动撤回；后台设置修改后的流转",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "有权管理员仅转交审批中单据并留原因和操作日志。",
+          "evidence": [
+            {
+              "source": "src.feishu.approval-pending-transfer",
+              "locator": "转交审批；查看操作记录",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.oa.expense.change-after-approval",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "新版本流程与审批回调竞争",
+      "summary": "保留两份原单和实际账务状态。",
+      "classification": {
+        "topic": "oa",
+        "domain": "domain.office-expense-approval",
+        "terminal": "terminal.ops"
+      },
+      "scope": "过账前由有权人审查审批范围、委托有效期、回调及原单。模板更新不替换在途实例。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "审批 A 请求在撤回与转交之间竞争，B 已有付款审批完成。",
+        "path": "审批 A 根据权威时序选择撤回或在途合法操作。审批 B 另起受权撤销或更正，核资金未重复。",
+        "outcome": "每笔实例有唯一最终回执，付款后动作由下游原账确认。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "保留两份原单和实际账务状态。"
+        }
+      ]
+    },
+    {
+      "id": "check.oa.expense.change-after-approval",
+      "version": 1,
+      "type": "CHECK",
+      "title": "两份审批的转交、重新提交与账务恢复",
+      "summary": "先确定 A 是否可转交，已撤回的旧动作无效。B 的既有原单仍可看，调整需独立授权及实际业务状态。",
+      "classification": {
+        "topic": "oa",
+        "domain": "domain.office-expense-approval",
+        "terminal": "terminal.ops"
+      },
+      "scope": "过账前由有权人审查审批范围、委托有效期、回调及原单。模板更新不替换在途实例。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "A 还在审批中，B 已审批通过并送到财务，旧主管同时从通知点击通过。",
+        "action": "复看当前角色和原审批版本，模拟 A 的回执竞争。以当前企业政策处理 B 并查原资金凭证。",
+        "assertions": "先确定 A 是否可转交，已撤回的旧动作无效。B 的既有原单仍可看，调整需独立授权及实际业务状态。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "先确定 A 是否可转交，已撤回的旧动作无效。B 的既有原单仍可看，调整需独立授权及实际业务状态。"
+        }
+      ]
+    },
+    {
+      "id": "fn.erp.receipt.gl-preflight",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "检查结账和原凭证范围",
+      "summary": "选当前有权账簿和期间，先核未过账、对账差和凭证条件。",
+      "classification": {
+        "topic": "erp",
+        "domain": "domain.erp-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "选当前有权账簿和期间，先核未过账、对账差和凭证条件。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "原业务单、授权范围、账簿期间及验收目标。",
+        "behavior": "展开当前账簿、未过账凭证与正式差异列表。",
+        "outcome": "显示诸项结果，阻断当前未满足条件的账簿，留原凭证及批准的更正编号。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "选当前有权账簿和期间，先核未过账、对账差和凭证条件。"
+        }
+      ]
+    },
+    {
+      "id": "ux.erp.receipt.gl-preflight",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "总账期末结账的账簿预检台",
+      "summary": "选当前有权账簿和期间，先核未过账、对账差和凭证条件。",
+      "classification": {
+        "topic": "erp",
+        "domain": "domain.erp-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "选当前有权账簿和期间，先核未过账、对账差和凭证条件。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "选当前有权账簿和期间，先核未过账、对账差和凭证条件。",
+        "navigation": "总账 / 期末结账 / 待办预检",
+        "layout": "左侧定位原报表或账簿，右侧显示该岗位需要处理的责任及异常。",
+        "elements": "账簿和当前期间用于按实际法人及会计日历显示。未过账和子账差异用于定位触发检查的业务行。批准及下游财务凭证用于保留原凭证和修订。",
+        "actions": "检查结账和原凭证范围。显示诸项结果，阻断当前未满足条件的账簿，留原凭证及批准的更正编号。。",
+        "states": "差异待复核。有未达或当前权限不允许处理该项。。保留账簿原状态，逐条点回授权内子账或凭证。复核后再重新预检。。",
+        "permissions": "财务按法人、账簿和期间分权；账簿预检不赋予关账审批。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "选当前有权账簿和期间，先核未过账、对账差和凭证条件。"
+        }
+      ]
+    },
+    {
+      "id": "fn.erp.receipt.analysis-source",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "展开差异、原报表和来源",
+      "summary": "按成本口径、实际报表截面和账务范围读差异，不重写原报告。",
+      "classification": {
+        "topic": "erp",
+        "domain": "domain.erp-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按成本口径、实际报表截面和账务范围读差异，不重写原报告。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "原业务单、授权范围、账簿期间及验收目标。",
+        "behavior": "对照主要度量，区分源状态与报表审核。",
+        "outcome": "产生独立差异单。获准后可查看原凭证及次期修订，旧报告保留。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按成本口径、实际报表截面和账务范围读差异，不重写原报告。"
+        }
+      ]
+    },
+    {
+      "id": "ux.erp.receipt.analysis-source",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "经营快照与子账差异追溯台",
+      "summary": "按成本口径、实际报表截面和账务范围读差异，不重写原报告。",
+      "classification": {
+        "topic": "erp",
+        "domain": "domain.erp-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按成本口径、实际报表截面和账务范围读差异，不重写原报告。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "按成本口径、实际报表截面和账务范围读差异，不重写原报告。",
+        "navigation": "经营分析 / 报表和差异 / 追源明细",
+        "layout": "左侧定位原报表或账簿，右侧显示该岗位需要处理的责任及异常。",
+        "elements": "组织、报告和快照用于保存复验账期、货币与过滤条件。指标与会计差异用于说明口径、期差或缺原单。核对来源及后续修订用于打开有权源单或转责任人。",
+        "actions": "展开差异、原报表和来源。产生独立差异单。获准后可查看原凭证及次期修订，旧报告保留。。",
+        "states": "差异待复核。有未达或当前权限不允许处理该项。。看不到来源时保留差异量与原因，提交具备授权的会计复核岗位。。",
+        "permissions": "按管理组织授权报表及明细，需要凭证权限时显示受限和原链接。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按成本口径、实际报表截面和账务范围读差异，不重写原报告。"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.access.saas.tenant.payment-and-feature-grants.related-to.case.saas.tenant.late-payment-entitlement",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "access.saas.tenant.payment-and-feature-grants@1",
+      "target": "case.saas.tenant.late-payment-entitlement@1",
+      "reason": "页面按此权限判断对象范围及可回显字段。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.access.saas.tenant.payment-and-feature-grants.related-to.ux.saas.tenant-console",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "access.saas.tenant.payment-and-feature-grants@1",
+      "target": "ux.saas.tenant-console@1",
+      "reason": "页面按此权限判断对象范围及可回显字段。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.tech.saas.entitlement-billing-fence.related-to.case.saas.tenant.late-payment-entitlement",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "tech.saas.entitlement-billing-fence@1",
+      "target": "case.saas.tenant.late-payment-entitlement@1",
+      "reason": "对照实际计费产品及授权状态，验证晚到和反向过程。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.metric.saas.eligible-tenant-conversion.related-to.case.saas.tenant.late-payment-entitlement",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "metric.saas.eligible-tenant-conversion@1",
+      "target": "case.saas.tenant.late-payment-entitlement@1",
+      "reason": "账单失败和延迟开通可用产品对照来解释统计。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.saas.entitlement-billing-fence.related-to.tech.saas.entitlement-billing-fence",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.saas.entitlement-billing-fence@1",
+      "target": "tech.saas.entitlement-billing-fence@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.saas.operations.renewal-decision.related-to.flow.saas.operations.renewal-decision",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.saas.operations.renewal-decision@1",
+      "target": "flow.saas.operations.renewal-decision@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.community.moderation.has-scenario.scn.community.moderation.withdrawn-comment-and-late-decision",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.community.moderation@1",
+      "target": "scn.community.moderation.withdrawn-comment-and-late-decision@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.check.community.moderation.withdrawn-comment-and-late-decision.related-to.case.community.moderation.visibility-account-scope",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.community.moderation.withdrawn-comment-and-late-decision@1",
+      "target": "case.community.moderation.visibility-account-scope@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.community.publishing-and-interaction-scope.related-to.scn.community.moderation.withdrawn-comment-and-late-decision",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "cap.community.publishing-and-interaction-scope@1",
+      "target": "scn.community.moderation.withdrawn-comment-and-late-decision@1",
+      "reason": "按作品、评论版次及账户职责验证当前治理能力。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.oa.expense-approval-control.has-scenario.scn.oa.expense.change-after-approval",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.oa.expense-approval-control@1",
+      "target": "scn.oa.expense.change-after-approval@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.check.oa.expense.change-after-approval.related-to.case.oa.expense.withdraw-and-transfer",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.oa.expense.change-after-approval@1",
+      "target": "case.oa.expense.withdraw-and-transfer@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.erp.general-ledger.realized-by.fn.erp.receipt.gl-preflight",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.erp.general-ledger@1",
+      "target": "fn.erp.receipt.gl-preflight@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.erp.receipt.gl-preflight.related-to.fn.erp.receipt.gl-preflight",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.erp.receipt.gl-preflight@1",
+      "target": "fn.erp.receipt.gl-preflight@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.erp.operating-analysis.realized-by.fn.erp.receipt.analysis-source",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.erp.operating-analysis@1",
+      "target": "fn.erp.receipt.analysis-source@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.erp.receipt.analysis-source.related-to.fn.erp.receipt.analysis-source",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.erp.receipt.analysis-source@1",
+      "target": "fn.erp.receipt.analysis-source@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    }
+  ]
+}

@@ -107,6 +107,67 @@ test("会员退款演练分别显示积分退回、到期和回收", async ({ pa
   await expect(comparison).toContainText("由原发放来源冲回");
 });
 
+test("店铺品牌续期原型保留历史订单履约", async ({ page }) => {
+  await authenticate(page, "/knowledge/ux.ecommerce.brand-operator-receipts/1?release=62");
+  const preview = page.locator("#preview");
+  await expect(preview).toContainText("3 单履约");
+  await preview.getByRole("button", { name: "预检品牌续期范围", exact: true }).last().click();
+  await expect(preview.getByRole("status")).toContainText("历史订单仍能查并续办");
+});
+
+test("签名校验演练区分验证成功、授权撤回及处理去重", async ({ page }) => {
+  await authenticate(page, "/knowledge/check.open-platform.signature-operator-receipts/1?release=63");
+  const comparison = page.getByRole("figure", { name: "验证、授权和业务处理结果 · 模拟数据" });
+  await expect(comparison).toContainText("按实际事件标识一次处理");
+  const choices = comparison.getByRole("radiogroup");
+  await choices.getByText("相同事件的重复", { exact: true }).click();
+  await expect(comparison).toContainText("保留独立尝试，读原结果");
+  await choices.getByText("签署有效但已撤回授权", { exact: true }).click();
+  await expect(comparison).toContainText("保留拒绝范围或原因");
+});
+
+test("事件治理表区分重复购买、空标识和退款", async ({ page }) => {
+  await authenticate(page, "/knowledge/check.analytics.events.purchase-contract/1?release=64");
+  const comparison = page.getByRole("figure", { name: "事件校验和报表记录数 · 模拟数据" });
+  await expect(comparison).toContainText("实际唯一交易");
+  const choices = comparison.getByRole("radiogroup");
+  await choices.getByText("空标识待核", { exact: true }).click();
+  await expect(comparison).toContainText("进入数据治理");
+  await choices.getByText("合法退款", { exact: true }).click();
+  await expect(comparison).toContainText("作为退款事实保留");
+});
+
+test("ERP 主数据预检能复核 BOM 分配与已下达历史", async ({ page }) => {
+  await authenticate(page, "/knowledge/ux.erp.master-data-operator-receipts/1?release=65");
+  const preview = page.locator("#preview");
+  await expect(preview).toContainText("5 项中 1 个未批准");
+  await preview.getByRole("button", { name: "预检组织与 BOM 依赖", exact: true }).last().click();
+  await expect(preview.getByRole("status")).toContainText("老工单能查原料与历史单位");
+});
+
+test("租户续期回执图和权益算例可在移动端读取", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await authenticate(page, "/knowledge/check.saas.entitlement-billing-fence/1?release=66");
+  const figure = page.getByRole("img", { name: /租户 A 仅开通一次/ });
+  await figure.scrollIntoViewIfNeeded();
+  await expect(figure).toHaveJSProperty("naturalWidth", 1080);
+  const comparison = page.getByRole("figure", { name: "按当前权限核对功能是否可用 · 模拟数据" });
+  await comparison.getByRole("radiogroup").getByText("B 的旧付费回执", { exact: true }).click();
+  await expect(comparison).toContainText("当前订阅或角色失效");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});
+
+test("SaaS 分段账单对照增席和重复计量", async ({ page }) => {
+  await authenticate(page, "/knowledge/check.saas.seat-usage-invoice-replay/1?release=67");
+  const comparison = page.getByRole("figure", { name: "同周期内席位及用量事件的分段金额 · 模拟数据" });
+  const choices = comparison.getByRole("radiogroup");
+  await choices.getByText("加席后构拟", { exact: true }).click();
+  await expect(comparison).toContainText("合计 1439 元");
+  await choices.getByText("重传同一用量事件", { exact: true }).click();
+  await expect(comparison).toContainText("原计量提交已入账，只回读");
+  await expect(comparison).toContainText("100 元");
+});
+
 test("业务助手从自然问句找新人系统并保留精确引用", async ({ page }) => {
   await authenticate(page, "/assistant");
   await page.getByLabel("业务问题", { exact: true }).fill("我想做一个新人增长系统，需要哪些业务功能？");

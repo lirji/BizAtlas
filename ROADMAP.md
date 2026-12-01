@@ -5,7 +5,7 @@
 | 需要查看的内容 | 对应文档 |
 | --- | --- |
 | 整体路线及阶段状态 | [阶段与交付](docs/11-项目演进路线.md#阶段与交付) |
-| 最近交付 | [整专题收尾 · R56–61](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#r5661-整专题收尾) · [30 题及独立盲测](docs/delivery/bizatlas-v1/business-acceptance/README.md#r61-原题与独立盲测) · [后续补齐任务池](docs/delivery/bizatlas-v1/DELIVERY_PLAN.md#业务模块完整性补齐) |
+| 最近交付 | [整专题收尾 · R56–67](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#r5661-整专题收尾) · [原 389 项工作台回执](docs/delivery/bizatlas-v1/topic-closure-r67.json) · [30 题及独立盲测](docs/delivery/bizatlas-v1/business-acceptance/README.md#r67-最终业务复验) |
 | V1.0 建设任务池 · 第二阶段 | [优先级、依赖与验收](docs/delivery/bizatlas-v1/DELIVERY_PLAN.md) · [运行盘点与实施状态](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md) |
 | 全领域扩展 | [六阶段路线与领域任务池](docs/delivery/bizatlas-v1/DELIVERY_PLAN.md#全领域知识扩展) · [首批回执](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#全领域扩展首批) |
 | 企业经营链路 | [六条链路与后续建设](docs/delivery/bizatlas-v1/DELIVERY_PLAN.md#企业经营的六条端到端链路) · [P2M、SaaS、月结和会签 R37–39](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#p2msaas-与接续链路) · [订单到收款 R35/R36](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#订单到收款与审批协同) · [仓储运输 R33/R34](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#企业经营链路与仓运交付) |

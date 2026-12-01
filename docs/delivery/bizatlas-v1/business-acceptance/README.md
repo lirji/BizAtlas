@@ -96,3 +96,9 @@ uv run --no-project --with jsonschema --with 'openapi-spec-validator>=0.7,<0.8' 
 uv run --no-project --with jsonschema --with 'openapi-spec-validator>=0.7,<0.8' \
   python scripts/verify_retrieval_holdout.py --release 61 --out .runtime/holdout-r61.json
 ```
+
+## R67 最终业务复验
+
+30 项原业务任务均用锁定发行的正文、必要规则、系统规划、研究包和 MCP 精确回执复做，并在浏览器打开原知识。三种原始问法分别按当期判定口径命中 30/30。BA22 仍用采购部分收货、两张发票和冲回冻结的联合验收。R66 的 BA26 任务描述能定位三个必要系统，返回结果缺少登记在验收条款中的精确证据。R67 加入两个租户、期中加席、计量重传及期末取消的联合验收，按同一条任务描述重测。示例分段账单 1,439 元，重复用量不会再计费。 [新增精确知识](../../../../knowledge-data/saas-billing-replay-followup/README.md)
+
+同一份 12 题独立问卷在 R55 和 R67 均为 4/12。命中的是 HO02、HO03、HO08、HO12。该组请求 p95 分别为 235 与 494 毫秒，复跑时处于本机历史查询及当前发行回扫的不同负载。R67 对原题任务短名、描述和自然换说的本机检索请求 p95 为 266、272、197 毫秒。测试按某一发行返回精确引用，当前只执行本地检索，模型用量为空。外部模型的生成质量、延迟与费用待具备实际调用条件后验收。 [逐题、精确证据与盲测回执](results-r67-topic-closure.json)

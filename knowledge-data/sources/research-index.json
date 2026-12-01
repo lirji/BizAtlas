@@ -4564,6 +4564,606 @@
       ],
       "reviewStatus": "EXTRACTED",
       "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.douyin.brand-expiry-controls": {
+      "product": "抖音电商",
+      "publisherGroup": "抖音电商",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "help",
+        "operations",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.amazon.brand-registry-owner-roles": {
+      "product": "Amazon",
+      "publisherGroup": "Amazon",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.youzan.order-review-main-and-followup": {
+      "product": "有赞",
+      "publisherGroup": "有赞",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "help",
+        "operations",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.youzan.low-rating-channel-appeal": {
+      "product": "有赞",
+      "publisherGroup": "有赞",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.shopify.purchase-transfer-receipts": {
+      "product": "Shopify",
+      "publisherGroup": "Shopify",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.frappe.receipt-stock-or-payable": {
+      "product": "ERPNext",
+      "publisherGroup": "ERPNext",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.shopify.taxonomy-attribute-propagation": {
+      "product": "Shopify",
+      "publisherGroup": "Shopify",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.shopify.search-filter-attribute-source": {
+      "product": "Shopify",
+      "publisherGroup": "Shopify",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.google.merchant-review-cool-down": {
+      "product": "Google Merchant Center",
+      "publisherGroup": "Google Merchant Center",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.google.merchant-display-approval-split": {
+      "product": "Google Merchant Center",
+      "publisherGroup": "Google Merchant Center",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.shopify.sales-report-adjustment-timing": {
+      "product": "Shopify",
+      "publisherGroup": "Shopify",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.stripe.automatic-payout-membership": {
+      "product": "Stripe",
+      "publisherGroup": "Stripe",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "api",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.github.webhook-ingress-validation": {
+      "product": "GitHub",
+      "publisherGroup": "GitHub",
+      "official": true,
+      "dimensions": [
+        "international",
+        "api",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.github.webhook-manual-redelivery": {
+      "product": "GitHub",
+      "publisherGroup": "GitHub",
+      "official": true,
+      "dimensions": [
+        "international",
+        "api",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.github.api-retirement-headers": {
+      "product": "GitHub",
+      "publisherGroup": "GitHub",
+      "official": true,
+      "dimensions": [
+        "international",
+        "api",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.stripe.webhook-overlap-and-retry": {
+      "product": "Stripe",
+      "publisherGroup": "Stripe",
+      "official": true,
+      "dimensions": [
+        "international",
+        "api",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.shopify.api-fall-forward": {
+      "product": "Shopify",
+      "publisherGroup": "Shopify",
+      "official": true,
+      "dimensions": [
+        "international",
+        "api",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.shopify.webhook-configuration-difference": {
+      "product": "Shopify",
+      "publisherGroup": "Shopify",
+      "official": true,
+      "dimensions": [
+        "international",
+        "api",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.shopify.declared-granted-approved-scopes": {
+      "product": "Shopify",
+      "publisherGroup": "Shopify",
+      "official": true,
+      "dimensions": [
+        "international",
+        "api",
+        "operations",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.douyin.app-installation-approval": {
+      "product": "抖店开放平台",
+      "publisherGroup": "抖店开放平台",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "api",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.douyin.app-different-distribution": {
+      "product": "抖店开放平台",
+      "publisherGroup": "抖店开放平台",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "api",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.youzan.customer-segments-rfm": {
+      "product": "有赞",
+      "publisherGroup": "有赞",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "help",
+        "operations",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.youzan.segment-update-times": {
+      "product": "有赞",
+      "publisherGroup": "有赞",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.hubspot.merge-object-records": {
+      "product": "HubSpot",
+      "publisherGroup": "HubSpot",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.hubspot.pipeline-object-stages": {
+      "product": "HubSpot",
+      "publisherGroup": "HubSpot",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.hubspot.quote-review-thresholds": {
+      "product": "HubSpot",
+      "publisherGroup": "HubSpot",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.google.ga4-purchase-event-identity": {
+      "product": "Google Analytics",
+      "publisherGroup": "Google Analytics",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.google.ga4-inclusion-and-return": {
+      "product": "Google Analytics",
+      "publisherGroup": "Google Analytics",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.google.ga4-funnel-open-and-closed": {
+      "product": "Google Analytics",
+      "publisherGroup": "Google Analytics",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.dbt.model-contract-enforcement": {
+      "product": "dbt",
+      "publisherGroup": "dbt",
+      "official": true,
+      "dimensions": [
+        "international",
+        "operations",
+        "api"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.kingdee.distributed-master-controls": {
+      "product": "金蝶云星空",
+      "publisherGroup": "金蝶云星空",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.kingdee.ledger-closing-preflight": {
+      "product": "金蝶云星空",
+      "publisherGroup": "金蝶云星空",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.frappe.immutable-reversal-and-repost": {
+      "product": "ERPNext",
+      "publisherGroup": "ERPNext",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.frappe.production-plan-booking": {
+      "product": "ERPNext",
+      "publisherGroup": "ERPNext",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.frappe.locked-production-schedule": {
+      "product": "ERPNext",
+      "publisherGroup": "ERPNext",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.frappe.quality-inspection-stops": {
+      "product": "ERPNext",
+      "publisherGroup": "ERPNext",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.odoo.quality-measure-alerts": {
+      "product": "Odoo",
+      "publisherGroup": "Odoo",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.odoo.quality-decision-ownership": {
+      "product": "Odoo",
+      "publisherGroup": "Odoo",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.microsoft.reconciliation-source-and-worksheet": {
+      "product": "Microsoft Dynamics 365",
+      "publisherGroup": "Microsoft Dynamics 365",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.microsoft.bank-reverse-order-of-effects": {
+      "product": "Microsoft Dynamics 365",
+      "publisherGroup": "Microsoft Dynamics 365",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.microsoft.ledger-vs-open-transaction": {
+      "product": "Microsoft Dynamics 365",
+      "publisherGroup": "Microsoft Dynamics 365",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.microsoft.tms-freight-reconciliation-scope": {
+      "product": "Microsoft Dynamics 365",
+      "publisherGroup": "Microsoft Dynamics 365",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.microsoft.freight-process-discrepancy": {
+      "product": "Microsoft Dynamics 365",
+      "publisherGroup": "Microsoft Dynamics 365",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.odoo.subscriptions-payment-exception": {
+      "product": "Odoo",
+      "publisherGroup": "Odoo",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.odoo.subscriptions-renewal-quote": {
+      "product": "Odoo",
+      "publisherGroup": "Odoo",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.stripe.subscription-entitlement-states": {
+      "product": "Stripe",
+      "publisherGroup": "Stripe",
+      "official": true,
+      "dimensions": [
+        "international",
+        "api",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.gitlab.admin-abuse-review": {
+      "product": "GitLab",
+      "publisherGroup": "GitLab",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.feishu.approval-instance-reopen": {
+      "product": "飞书",
+      "publisherGroup": "飞书",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.feishu.approval-pending-transfer": {
+      "product": "飞书",
+      "publisherGroup": "飞书",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "help",
+        "operations",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
     }
   },
   "candidates": [

@@ -175,11 +175,16 @@
       ]
     },
     "module.erp.master-data": {
-      "depth": "D1",
-      "since": 31,
+      "depth": "D2",
+      "since": 65,
       "anchors": [
-        "cap.erp.master-data@1",
-        "scn.erp.master-data@1"
+        "check.erp.master-data-operator-receipts@1",
+        "scn.erp.master-data-operator-receipts@1",
+        "fn.erp.master-data-operator-receipts@1",
+        "rule.erp.master-data-operator-receipts@1",
+        "case.erp.master-data-operator-receipts.practice@1",
+        "ux.erp.master-data-operator-receipts@1",
+        "flow.erp.master-data-operator-receipts@1"
       ]
     },
     "module.erp.manufacturing": {
@@ -1381,6 +1386,116 @@
         "case.membership.retention-operator-receipts.practice@1",
         "ux.membership.retention-operator-receipts@1",
         "flow.membership.retention-operator-receipts@1"
+      ]
+    },
+    "module.ecommerce.brand": {
+      "depth": "D2",
+      "since": 62,
+      "anchors": [
+        "check.ecommerce.brand-operator-receipts@1",
+        "scn.ecommerce.brand-operator-receipts@1",
+        "fn.ecommerce.brand-operator-receipts@1",
+        "rule.ecommerce.brand-operator-receipts@1",
+        "case.ecommerce.brand-operator-receipts.practice@1",
+        "ux.ecommerce.brand-operator-receipts@1",
+        "flow.ecommerce.brand-operator-receipts@1"
+      ]
+    },
+    "module.ecommerce.review": {
+      "depth": "D2",
+      "since": 62,
+      "anchors": [
+        "check.ecommerce.review-operator-receipts@1",
+        "scn.ecommerce.review-operator-receipts@1",
+        "fn.ecommerce.review-operator-receipts@1",
+        "rule.ecommerce.review-operator-receipts@1",
+        "case.ecommerce.review-operator-receipts.practice@1",
+        "ux.ecommerce.review-operator-receipts@1",
+        "flow.ecommerce.review-operator-receipts@1"
+      ]
+    },
+    "module.ecommerce.supply": {
+      "depth": "D2",
+      "since": 62,
+      "anchors": [
+        "check.ecommerce.supply-operator-receipts@1",
+        "scn.ecommerce.supply-operator-receipts@1",
+        "fn.ecommerce.supply-operator-receipts@1",
+        "rule.ecommerce.supply-operator-receipts@1",
+        "case.ecommerce.supply-operator-receipts.practice@1",
+        "ux.ecommerce.supply-operator-receipts@1",
+        "flow.ecommerce.supply-operator-receipts@1"
+      ]
+    },
+    "module.ecommerce.governance": {
+      "depth": "D2",
+      "since": 62,
+      "anchors": [
+        "check.ecommerce.governance-operator-receipts@1",
+        "scn.ecommerce.governance-operator-receipts@1",
+        "fn.ecommerce.governance-operator-receipts@1",
+        "rule.ecommerce.governance-operator-receipts@1",
+        "case.ecommerce.governance-operator-receipts.practice@1",
+        "ux.ecommerce.governance-operator-receipts@1",
+        "flow.ecommerce.governance-operator-receipts@1"
+      ]
+    },
+    "module.ecommerce.analysis": {
+      "depth": "D2",
+      "since": 62,
+      "anchors": [
+        "check.ecommerce.analysis-operator-receipts@1",
+        "scn.ecommerce.analysis-operator-receipts@1",
+        "fn.ecommerce.analysis-operator-receipts@1",
+        "rule.ecommerce.analysis-operator-receipts@1",
+        "case.ecommerce.analysis-operator-receipts.practice@1",
+        "ux.ecommerce.analysis-operator-receipts@1",
+        "flow.ecommerce.analysis-operator-receipts@1"
+      ]
+    },
+    "module.ecommerce.category": {
+      "depth": "D2",
+      "since": 62,
+      "anchors": [
+        "check.commerce.category-migration@1",
+        "case.commerce.category-versions@1",
+        "rule.commerce.category-versions@1",
+        "flow.commerce.category-migration@1",
+        "ux.product.editor@1"
+      ]
+    },
+    "module.open-platform.signature": {
+      "depth": "D2",
+      "since": 63,
+      "anchors": [
+        "check.open-platform.signature-operator-receipts@1",
+        "scn.open-platform.signature-operator-receipts@1",
+        "fn.open-platform.signature-operator-receipts@1",
+        "rule.open-platform.signature-operator-receipts@1",
+        "case.open-platform.signature-operator-receipts.practice@1",
+        "ux.open-platform.signature-operator-receipts@1",
+        "flow.open-platform.signature-operator-receipts@1"
+      ]
+    },
+    "module.open-platform.governance": {
+      "depth": "D2",
+      "since": 63,
+      "anchors": [
+        "check.integration.governance.scope-review@1",
+        "ux.integration.governance.scope-review@1",
+        "flow.integration.governance.scope-review@1",
+        "case.integration.governance.restricted-data@1",
+        "rule.integration.governance.scope-review@1"
+      ]
+    },
+    "module.analytics.event-governance": {
+      "depth": "D2",
+      "since": 64,
+      "anchors": [
+        "check.analytics.events.purchase-contract@1",
+        "rule.analytics.events.purchase-contract@1",
+        "case.analytics.events.purchase-contract@1",
+        "ux.analytics.event-spec@1"
       ]
     }
   },
@@ -3722,6 +3837,598 @@
           "from": "核对口径",
           "to": "办理召回",
           "evidence": "分母和未成熟标记"
+        }
+      ]
+    },
+    "flow.ecommerce.brand-operator-receipts@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "校验资质",
+          "lane": "店铺运营"
+        },
+        {
+          "label": "限制新售",
+          "lane": "渠道治理"
+        },
+        {
+          "label": "续期复查",
+          "lane": "资质审核人"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "校验资质",
+          "to": "限制新售",
+          "evidence": "过期影响清单"
+        },
+        {
+          "from": "限制新售",
+          "to": "续期复查",
+          "evidence": "编辑及商品范围回执"
+        }
+      ]
+    },
+    "flow.ecommerce.review-operator-receipts@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "生成评价",
+          "lane": "消费者"
+        },
+        {
+          "label": "撤回或申诉",
+          "lane": "作者与评价运营"
+        },
+        {
+          "label": "复查公开结果",
+          "lane": "内容运营"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "生成评价",
+          "to": "撤回或申诉",
+          "evidence": "公开或默认状态"
+        },
+        {
+          "from": "撤回或申诉",
+          "to": "复查公开结果",
+          "evidence": "撤下/申诉案号"
+        }
+      ]
+    },
+    "flow.ecommerce.supply-operator-receipts@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "下单及在途",
+          "lane": "采购"
+        },
+        {
+          "label": "收货质检",
+          "lane": "仓库与质检"
+        },
+        {
+          "label": "核供应商账单",
+          "lane": "应付与采购"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "下单及在途",
+          "to": "收货质检",
+          "evidence": "在途余量"
+        },
+        {
+          "from": "收货质检",
+          "to": "核供应商账单",
+          "evidence": "6 件验收、2 件拒收"
+        }
+      ]
+    },
+    "flow.ecommerce.governance-operator-receipts@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "识别命中范围",
+          "lane": "安全运营"
+        },
+        {
+          "label": "修正并复核",
+          "lane": "商家运营及治理"
+        },
+        {
+          "label": "核实恢复",
+          "lane": "渠道运营"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "识别命中范围",
+          "to": "修正并复核",
+          "evidence": "独立案件"
+        },
+        {
+          "from": "修正并复核",
+          "to": "核实恢复",
+          "evidence": "待复核"
+        }
+      ]
+    },
+    "flow.ecommerce.analysis-operator-receipts@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "发生及明细",
+          "lane": "经营分析"
+        },
+        {
+          "label": "反向及校正",
+          "lane": "售后与数据"
+        },
+        {
+          "label": "到账解释",
+          "lane": "支付及财务"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "发生及明细",
+          "to": "反向及校正",
+          "evidence": "销售 450"
+        },
+        {
+          "from": "反向及校正",
+          "to": "到账解释",
+          "evidence": "冲减 120"
+        }
+      ]
+    },
+    "flow.commerce.category-migration@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "解析变更",
+          "lane": "类目运营"
+        },
+        {
+          "label": "灰度出货",
+          "lane": "商品运营"
+        },
+        {
+          "label": "验证检索",
+          "lane": "搜索运营"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "解析变更",
+          "to": "灰度出货",
+          "evidence": "映射完成及变更审批"
+        },
+        {
+          "from": "灰度出货",
+          "to": "验证检索",
+          "evidence": "渠道回读确认"
+        }
+      ]
+    },
+    "flow.commerce.payment.refund-receipts@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "退款受理",
+          "lane": "支付服务"
+        },
+        {
+          "label": "回读结算",
+          "lane": "财务运营"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "退款受理",
+          "to": "回读结算",
+          "evidence": "渠道退款有可追踪成功回执"
+        }
+      ]
+    },
+    "flow.commerce.support.transfer-receipts@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "验证原单",
+          "lane": "客服"
+        },
+        {
+          "label": "升级与回访",
+          "lane": "受权客服及渠道"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "验证原单",
+          "to": "升级与回访",
+          "evidence": "确认授权与工单状态"
+        }
+      ]
+    },
+    "flow.commerce.catalog.channel-review-receipt@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "查目标渠道",
+          "lane": "渠道运营"
+        },
+        {
+          "label": "核准位置",
+          "lane": "商家发布人"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "查目标渠道",
+          "to": "核准位置",
+          "evidence": "商品和权限版本有效"
+        }
+      ]
+    },
+    "flow.commerce.inventory.stock-to-receipt@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "定位同一预占",
+          "lane": "库存值守"
+        },
+        {
+          "label": "重建或冲回",
+          "lane": "履约及支付"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "定位同一预占",
+          "to": "重建或冲回",
+          "evidence": "库存及回执可确认"
+        }
+      ]
+    },
+    "flow.commerce.settlement.payout-receipts@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "确认原收款",
+          "lane": "财务运营"
+        },
+        {
+          "label": "冲减并核账",
+          "lane": "财务复核人"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "确认原收款",
+          "to": "冲减并核账",
+          "evidence": "读取到有效退款回执且本期允许入账"
+        }
+      ]
+    },
+    "flow.consumer.search.filter-empty-to-quote@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "定位原查询",
+          "lane": "消费者"
+        },
+        {
+          "label": "确认结算输入",
+          "lane": "消费者与结算"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "定位原查询",
+          "to": "确认结算输入",
+          "evidence": "消费者明确选择候选"
+        }
+      ]
+    },
+    "flow.open-platform.signature-operator-receipts@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "核对应用",
+          "lane": "接入值班"
+        },
+        {
+          "label": "提交入队",
+          "lane": "事件交付服务"
+        },
+        {
+          "label": "恢复与复核",
+          "lane": "应用接入运营"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "核对应用",
+          "to": "提交入队",
+          "evidence": "可验签接收或拒绝"
+        },
+        {
+          "from": "提交入队",
+          "to": "恢复与复核",
+          "evidence": "同一事件入持久队列"
+        }
+      ]
+    },
+    "flow.integration.api.version-pinning@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "接口预发",
+          "lane": "接口管理"
+        },
+        {
+          "label": "并行验证",
+          "lane": "开发者及测试岗"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "接口预发",
+          "to": "并行验证",
+          "evidence": "文档和示例可读"
+        }
+      ]
+    },
+    "flow.integration.provider.mandate-and-revoke@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "确认委托",
+          "lane": "商家及服务商"
+        },
+        {
+          "label": "停用与交接",
+          "lane": "商家授权岗"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "确认委托",
+          "to": "停用与交接",
+          "evidence": "获准用途和范围"
+        }
+      ]
+    },
+    "flow.integration.governance.scope-review@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "说明范围",
+          "lane": "生态运营"
+        },
+        {
+          "label": "复核与恢复",
+          "lane": "独立复核岗"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "说明范围",
+          "to": "复核与恢复",
+          "evidence": "限制决策及通知"
+        }
+      ]
+    },
+    "flow.crm.customer.scoped-merge-and-segment@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "核主档",
+          "lane": "销售运营"
+        },
+        {
+          "label": "复核可触达",
+          "lane": "客户成功"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "核主档",
+          "to": "复核可触达",
+          "evidence": "合并或集团关系"
+        }
+      ]
+    },
+    "flow.crm.quote.review-to-contract@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "修报价",
+          "lane": "销售"
+        },
+        {
+          "label": "接受及签署",
+          "lane": "买方与合同岗"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "修报价",
+          "to": "接受及签署",
+          "evidence": "审核回执"
+        }
+      ]
+    },
+    "flow.erp.master-data-operator-receipts@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "选择组织",
+          "lane": "主数据管理员"
+        },
+        {
+          "label": "生效和复查",
+          "lane": "计划控制岗"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "选择组织",
+          "to": "生效和复查",
+          "evidence": "候选分配单"
+        }
+      ]
+    },
+    "flow.erp.analysis.close-source-chain@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "冻结报表切片",
+          "lane": "管理会计"
+        },
+        {
+          "label": "调整及重算",
+          "lane": "子账及财务复核"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "冻结报表切片",
+          "to": "调整及重算",
+          "evidence": "差异工作清单"
+        }
+      ]
+    },
+    "flow.erp.manufacturing.schedule-lock@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "重新预览",
+          "lane": "生产计划岗"
+        },
+        {
+          "label": "正式修订",
+          "lane": "计划和车间"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "重新预览",
+          "to": "正式修订",
+          "evidence": "需补缺口 30"
+        }
+      ]
+    },
+    "flow.manufacturing.quality.failed-lot@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "隔离当前批",
+          "lane": "质检与库存"
+        },
+        {
+          "label": "复检与决定",
+          "lane": "质量复核及计划"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "隔离当前批",
+          "to": "复检与决定",
+          "evidence": "隔离 3、合格 7"
+        }
+      ]
+    },
+    "flow.saas.operations.renewal-decision@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "识别续订范围",
+          "lane": "客户成功"
+        },
+        {
+          "label": "核准和确认",
+          "lane": "销售与账务"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "识别续订范围",
+          "to": "核准和确认",
+          "evidence": "待续订清单"
         }
       ]
     }

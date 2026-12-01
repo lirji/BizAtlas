@@ -1,0 +1,2709 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-62",
+  "batchId": "batch.ecommerce-topic-closure",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "scn.ecommerce.brand-operator-receipts",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "品牌授权到期时的新售与旧订单履约",
+      "summary": "资质过期标明范围和恢复条件，历史订单仍能查并续办。过期授权无法被另一个店铺继承。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.product",
+        "terminal": "terminal.ops"
+      },
+      "scope": "品牌授权到期时的新售与旧订单履约，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "授权经销店已有 3 张待发货订单，品牌授权到期并收到经营限制。店铺、品牌和商品历史记录仍可查。",
+        "path": "分别找到注册权利、授权方与被授权企业、渠道范围和使用时段。以渠道回执限制新增、编辑和新售；把历史履约及售后继续分给原岗位。续期后先做品牌、店铺和商品范围复查，再核本次恢复。",
+        "outcome": "资质过期标明范围和恢复条件，历史订单仍能查并续办。过期授权无法被另一个店铺继承。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "资质过期标明范围和恢复条件，历史订单仍能查并续办。过期授权无法被另一个店铺继承。"
+        }
+      ]
+    },
+    {
+      "id": "fn.ecommerce.brand-operator-receipts",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "办理品牌授权到期时的新售与旧订单履约",
+      "summary": "资质过期标明范围和恢复条件，历史订单仍能查并续办。过期授权无法被另一个店铺继承。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.product",
+        "terminal": "terminal.ops"
+      },
+      "scope": "品牌授权到期时的新售与旧订单履约，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "品牌及商标记录、授权链及受托方、受理结果及影响范围",
+        "behavior": "分别找到注册权利、授权方与被授权企业、渠道范围和使用时段。以渠道回执限制新增、编辑和新售；把历史履约及售后继续分给原岗位。续期后先做品牌、店铺和商品范围复查，再核本次恢复。",
+        "outcome": "资质过期标明范围和恢复条件，历史订单仍能查并续办。过期授权无法被另一个店铺继承。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "资质过期标明范围和恢复条件，历史订单仍能查并续办。过期授权无法被另一个店铺继承。"
+        }
+      ]
+    },
+    {
+      "id": "rule.ecommerce.brand-operator-receipts",
+      "version": 1,
+      "type": "RULE",
+      "title": "品牌授权到期时的新售与旧订单履约判断条件",
+      "summary": "按门店、品牌、渠道和规则版本确定权限。运营只可查看其获准字段。已售和已付款对应原履约及售后职责。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.product",
+        "terminal": "terminal.ops"
+      },
+      "scope": "品牌授权到期时的新售与旧订单履约，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "授权经销店已有 3 张待发货订单，品牌授权到期并收到经营限制。店铺、品牌和商品历史记录仍可查。",
+        "decision": "按门店、品牌、渠道和规则版本确定权限。运营只可查看其获准字段。已售和已付款对应原履约及售后职责。",
+        "counterexample": "待审和审核通过可见状态分开，误把审批完成当全渠道恢复时，仍用原商品清单查受影响范围。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按门店、品牌、渠道和规则版本确定权限。运营只可查看其获准字段。已售和已付款对应原履约及售后职责。"
+        }
+      ]
+    },
+    {
+      "id": "case.ecommerce.brand-operator-receipts.practice",
+      "version": 1,
+      "type": "CASE",
+      "title": "抖店资质处置和 Amazon Brand Registry 角色对照",
+      "summary": "抖店公告按主体、品牌和行业资质分别处理，既有已付订单仍继续履约。Amazon 由权利人完成 Brand Registry 注册，再为代理人分配角色。两个产品中的品牌运营、权利保护和店铺可售范围各有独立边界。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.product",
+        "terminal": "terminal.ops"
+      },
+      "scope": "品牌授权到期时的新售与旧订单履约，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "分别查品牌权利、商品经营资格和代理操作。",
+        "observation": "抖店公告按主体、品牌和行业资质分别处理，既有已付订单仍继续履约。Amazon 由权利人完成 Brand Registry 注册，再为代理人分配角色。两个产品中的品牌运营、权利保护和店铺可售范围各有独立边界。",
+        "limits": "渠道市场、门店类型和平台规则以相应版本为准，真实授权链和商标范围需经合规岗位核对。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "抖店公告按主体、品牌和行业资质分别处理，既有已付订单仍继续履约。Amazon 由权利人完成 Brand Registry 注册，再为代理人分配角色。两个产品中的品牌运营、权利保护和店铺可售范围各有独立边界。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "公告将品牌过期下的新建编辑限制、后续下架和已产生订单区分。",
+          "evidence": [
+            {
+              "source": "src.douyin.brand-expiry-controls",
+              "locator": "处置手段 / 品牌资质；常见问题 / 已产生的订单",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "公开 FAQ 将品牌登记交给商标权利人，授权代理可作为额外用户加入。",
+          "evidence": [
+            {
+              "source": "src.amazon.brand-registry-owner-roles",
+              "locator": "FAQs: full requirements；Can I provide others with access",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ux.ecommerce.brand-operator-receipts",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "品牌授权到期时的新售与旧订单履约工作台",
+      "summary": "资质过期标明范围和恢复条件，历史订单仍能查并续办。过期授权无法被另一个店铺继承。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.product",
+        "terminal": "terminal.ops"
+      },
+      "scope": "品牌授权到期时的新售与旧订单履约，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "资质过期标明范围和恢复条件，历史订单仍能查并续办。过期授权无法被另一个店铺继承。",
+        "navigation": "商家治理 / 品牌管理 / 授权到期与续期",
+        "layout": "左侧按交易键定位原记录，右侧逐个核对业务输入、处置依据和下游回执。",
+        "elements": "品牌及商标记录用于校验权利主体和经营范围。授权链及受托方用于核对期限和当前店铺主体。受理结果及影响范围用于分开新售与已支付订单。",
+        "actions": "预检品牌续期范围。当前门店、原授权链、品牌范围及新版授权材料已定位。 资质过期标明范围和恢复条件，历史订单仍能查并续办。过期授权无法被另一个店铺继承。。",
+        "states": "待核。原凭证、适用版本或有权回执不足。待审和审核通过可见状态分开，误把审批完成当全渠道恢复时，仍用原商品清单查受影响范围。。",
+        "permissions": "品牌资质运营可读取被授权的主体及出单范围。会产生账变或投放承诺的动作需要经有权岗位批准。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "资质过期标明范围和恢复条件，历史订单仍能查并续办。过期授权无法被另一个店铺继承。"
+        }
+      ]
+    },
+    {
+      "id": "flow.ecommerce.brand-operator-receipts",
+      "version": 1,
+      "type": "FLOW",
+      "title": "品牌授权到期时的新售与旧订单履约协作流程",
+      "summary": "资质过期标明范围和恢复条件，历史订单仍能查并续办。过期授权无法被另一个店铺继承。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.product",
+        "terminal": "terminal.ops"
+      },
+      "scope": "品牌授权到期时的新售与旧订单履约，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "授权经销店已有 3 张待发货订单，品牌授权到期并收到经营限制。店铺、品牌和商品历史记录仍可查。",
+        "steps": "校验资质；限制新售；续期复查",
+        "branches": "资料缺失保留待核；拒绝影响其他品牌；恢复未回执继续待核；过期影响清单；编辑及商品范围回执"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "资质过期标明范围和恢复条件，历史订单仍能查并续办。过期授权无法被另一个店铺继承。"
+        }
+      ]
+    },
+    {
+      "id": "check.ecommerce.brand-operator-receipts",
+      "version": 1,
+      "type": "CHECK",
+      "title": "品牌授权到期时的新售与旧订单履约验收",
+      "summary": "资质过期标明范围和恢复条件，历史订单仍能查并续办。过期授权无法被另一个店铺继承。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.product",
+        "terminal": "terminal.ops"
+      },
+      "scope": "品牌授权到期时的新售与旧订单履约，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "授权经销店已有 3 张待发货订单，品牌授权到期并收到经营限制。店铺、品牌和商品历史记录仍可查。",
+        "action": "分别找到注册权利、授权方与被授权企业、渠道范围和使用时段。以渠道回执限制新增、编辑和新售；把历史履约及售后继续分给原岗位。续期后先做品牌、店铺和商品范围复查，再核本次恢复。",
+        "assertions": "资质过期标明范围和恢复条件，历史订单仍能查并续办。过期授权无法被另一个店铺继承。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "资质过期标明范围和恢复条件，历史订单仍能查并续办。过期授权无法被另一个店铺继承。"
+        }
+      ]
+    },
+    {
+      "id": "scn.ecommerce.review-operator-receipts",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "有交易支持的评价、追评与跨渠道申诉",
+      "summary": "默认评价不计已评分笔数，主评与追评按实际规则撤下。公开资料做脱敏。对同一申诉保留渠道案号和审理回执。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.reputation",
+        "terminal": "terminal.ops"
+      },
+      "scope": "有交易支持的评价、追评与跨渠道申诉，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "构拟订单 O8 有主评、追评和商家说明，作者拟删除主评。另一条默认评价没有打分，外卖渠道一条差评待申诉。",
+        "path": "先核评价事件、订单行及作者。有权人按规则提交修改或删除，对照追评与公开缓存是否同步。商家回复和平台申诉分开，渠道不开放申诉的按其入口说明。复查评分分母和移除内容传播。",
+        "outcome": "默认评价不计已评分笔数，主评与追评按实际规则撤下。公开资料做脱敏。对同一申诉保留渠道案号和审理回执。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "默认评价不计已评分笔数，主评与追评按实际规则撤下。公开资料做脱敏。对同一申诉保留渠道案号和审理回执。"
+        }
+      ]
+    },
+    {
+      "id": "fn.ecommerce.review-operator-receipts",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "办理有交易支持的评价、追评与跨渠道申诉",
+      "summary": "默认评价不计已评分笔数，主评与追评按实际规则撤下。公开资料做脱敏。对同一申诉保留渠道案号和审理回执。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.reputation",
+        "terminal": "terminal.ops"
+      },
+      "scope": "有交易支持的评价、追评与跨渠道申诉，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "主评、追评及版本、交易凭证及本人权限、回复或申诉归属",
+        "behavior": "先核评价事件、订单行及作者。有权人按规则提交修改或删除，对照追评与公开缓存是否同步。商家回复和平台申诉分开，渠道不开放申诉的按其入口说明。复查评分分母和移除内容传播。",
+        "outcome": "默认评价不计已评分笔数，主评与追评按实际规则撤下。公开资料做脱敏。对同一申诉保留渠道案号和审理回执。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "默认评价不计已评分笔数，主评与追评按实际规则撤下。公开资料做脱敏。对同一申诉保留渠道案号和审理回执。"
+        }
+      ]
+    },
+    {
+      "id": "rule.ecommerce.review-operator-receipts",
+      "version": 1,
+      "type": "RULE",
+      "title": "有交易支持的评价、追评与跨渠道申诉判断条件",
+      "summary": "主评、追评、内容回复和渠道申诉分别持久身份与状态。数据查询区分匿名展示与受权取证。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.reputation",
+        "terminal": "terminal.ops"
+      },
+      "scope": "有交易支持的评价、追评与跨渠道申诉，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "构拟订单 O8 有主评、追评和商家说明，作者拟删除主评。另一条默认评价没有打分，外卖渠道一条差评待申诉。",
+        "decision": "主评、追评、内容回复和渠道申诉分别持久身份与状态。数据查询区分匿名展示与受权取证。",
+        "counterexample": "作者撤回后失效公开缓存。审理失败说明结果和证据门槛，不能通过商家后台直接删除有效买家评价。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "主评、追评、内容回复和渠道申诉分别持久身份与状态。数据查询区分匿名展示与受权取证。"
+        }
+      ]
+    },
+    {
+      "id": "case.ecommerce.review-operator-receipts.practice",
+      "version": 1,
+      "type": "CASE",
+      "title": "有赞自营订单与外卖渠道评价的能力差异",
+      "summary": "有赞微商城等使用主动或默认评价，适用版本中撤回主评会连带追评，默认评价无评分。有赞差评助手对商家申诉有渠道差异，文档列美团外卖可由该后台提交，列举的其他渠道暂不支持。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.reputation",
+        "terminal": "terminal.ops"
+      },
+      "scope": "有交易支持的评价、追评与跨渠道申诉，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "核对主评、追评、默认评价和渠道申诉。",
+        "observation": "有赞微商城等使用主动或默认评价，适用版本中撤回主评会连带追评，默认评价无评分。有赞差评助手对商家申诉有渠道差异，文档列美团外卖可由该后台提交，列举的其他渠道暂不支持。",
+        "limits": "各渠道的时限、店铺版本、审批与处罚规则需复核，未经授权的后台明细或真实订单仅可由有权位置查。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "有赞微商城等使用主动或默认评价，适用版本中撤回主评会连带追评，默认评价无评分。有赞差评助手对商家申诉有渠道差异，文档列美团外卖可由该后台提交，列举的其他渠道暂不支持。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "默认评价无评分；主评删除后追评同时删除，主动评价与追加评价有修改次数和期限。",
+          "evidence": [
+            {
+              "source": "src.youzan.order-review-main-and-followup",
+              "locator": "订单评价使用教程 / 功能说明与常见问题 3–5",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "有赞差评助手对开放申诉的渠道作单独说明。",
+          "evidence": [
+            {
+              "source": "src.youzan.low-rating-channel-appeal",
+              "locator": "功能说明 / 差评申诉",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ux.ecommerce.review-operator-receipts",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "有交易支持的评价、追评与跨渠道申诉工作台",
+      "summary": "默认评价不计已评分笔数，主评与追评按实际规则撤下。公开资料做脱敏。对同一申诉保留渠道案号和审理回执。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.reputation",
+        "terminal": "terminal.ops"
+      },
+      "scope": "有交易支持的评价、追评与跨渠道申诉，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "默认评价不计已评分笔数，主评与追评按实际规则撤下。公开资料做脱敏。对同一申诉保留渠道案号和审理回执。",
+        "navigation": "订单 / 评价管理 / 回复与跨渠道申诉",
+        "layout": "左侧按交易键定位原记录，右侧逐个核对业务输入、处置依据和下游回执。",
+        "elements": "主评、追评及版本用于定位需撤下的关联内容。交易凭证及本人权限用于判断主评、追评和申诉主体。回复或申诉归属用于区分商家回复和平台裁定。",
+        "actions": "核验可处理的评价及渠道申诉。已验证交易来源、评价角色、原评价版本及渠道能力。 默认评价不计已评分笔数，主评与追评按实际规则撤下。公开资料做脱敏。对同一申诉保留渠道案号和审理回执。。",
+        "states": "待核。原凭证、适用版本或有权回执不足。作者撤回后失效公开缓存。审理失败说明结果和证据门槛，不能通过商家后台直接删除有效买家评价。。",
+        "permissions": "评价运营与消费者可读取被授权的主体及出单范围。会产生账变或投放承诺的动作需要经有权岗位批准。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "默认评价不计已评分笔数，主评与追评按实际规则撤下。公开资料做脱敏。对同一申诉保留渠道案号和审理回执。"
+        }
+      ]
+    },
+    {
+      "id": "flow.ecommerce.review-operator-receipts",
+      "version": 1,
+      "type": "FLOW",
+      "title": "有交易支持的评价、追评与跨渠道申诉协作流程",
+      "summary": "默认评价不计已评分笔数，主评与追评按实际规则撤下。公开资料做脱敏。对同一申诉保留渠道案号和审理回执。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.reputation",
+        "terminal": "terminal.ops"
+      },
+      "scope": "有交易支持的评价、追评与跨渠道申诉，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "构拟订单 O8 有主评、追评和商家说明，作者拟删除主评。另一条默认评价没有打分，外卖渠道一条差评待申诉。",
+        "steps": "生成评价；撤回或申诉；复查公开结果",
+        "branches": "重复发送查原评价；失败保留当前版本；漏同步回原事件补偿；公开或默认状态；撤下/申诉案号"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "默认评价不计已评分笔数，主评与追评按实际规则撤下。公开资料做脱敏。对同一申诉保留渠道案号和审理回执。"
+        }
+      ]
+    },
+    {
+      "id": "check.ecommerce.review-operator-receipts",
+      "version": 1,
+      "type": "CHECK",
+      "title": "有交易支持的评价、追评与跨渠道申诉验收",
+      "summary": "默认评价不计已评分笔数，主评与追评按实际规则撤下。公开资料做脱敏。对同一申诉保留渠道案号和审理回执。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.reputation",
+        "terminal": "terminal.ops"
+      },
+      "scope": "有交易支持的评价、追评与跨渠道申诉，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "构拟订单 O8 有主评、追评和商家说明，作者拟删除主评。另一条默认评价没有打分，外卖渠道一条差评待申诉。",
+        "action": "先核评价事件、订单行及作者。有权人按规则提交修改或删除，对照追评与公开缓存是否同步。商家回复和平台申诉分开，渠道不开放申诉的按其入口说明。复查评分分母和移除内容传播。",
+        "assertions": "默认评价不计已评分笔数，主评与追评按实际规则撤下。公开资料做脱敏。对同一申诉保留渠道案号和审理回执。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "默认评价不计已评分笔数，主评与追评按实际规则撤下。公开资料做脱敏。对同一申诉保留渠道案号和审理回执。"
+        }
+      ]
+    },
+    {
+      "id": "scn.ecommerce.supply-operator-receipts",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "供应商分批到货、拒收及实收可用量",
+      "summary": "实际先可售 6 件（仍需受库位和质检规则限制），2 件拒收不自增，2 件仍为待到，提前账单保留异常需复核。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.supply",
+        "terminal": "terminal.ops"
+      },
+      "scope": "供应商分批到货、拒收及实收可用量，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "订 10 件，先收到 8 件且 2 件破损拒收，另 2 件在途。供应商账单已到，仓库保留卸货记录与本次收货凭证。",
+        "path": "采购查承诺量和剩余，仓库按每批物流和实物分别验收、拒收及送检。账务核对订单行、收货行、检验结论及发票；用原收货发起退回或更正。",
+        "outcome": "实际先可售 6 件（仍需受库位和质检规则限制），2 件拒收不自增，2 件仍为待到，提前账单保留异常需复核。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "实际先可售 6 件（仍需受库位和质检规则限制），2 件拒收不自增，2 件仍为待到，提前账单保留异常需复核。"
+        }
+      ]
+    },
+    {
+      "id": "fn.ecommerce.supply-operator-receipts",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "办理供应商分批到货、拒收及实收可用量",
+      "summary": "实际先可售 6 件（仍需受库位和质检规则限制），2 件拒收不自增，2 件仍为待到，提前账单保留异常需复核。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.supply",
+        "terminal": "terminal.ops"
+      },
+      "scope": "供应商分批到货、拒收及实收可用量，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "采购单行及发货批次、验收、拒收与可售、账单和收货匹配",
+        "behavior": "采购查承诺量和剩余，仓库按每批物流和实物分别验收、拒收及送检。账务核对订单行、收货行、检验结论及发票；用原收货发起退回或更正。",
+        "outcome": "实际先可售 6 件（仍需受库位和质检规则限制），2 件拒收不自增，2 件仍为待到，提前账单保留异常需复核。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "实际先可售 6 件（仍需受库位和质检规则限制），2 件拒收不自增，2 件仍为待到，提前账单保留异常需复核。"
+        }
+      ]
+    },
+    {
+      "id": "rule.ecommerce.supply-operator-receipts",
+      "version": 1,
+      "type": "RULE",
+      "title": "供应商分批到货、拒收及实收可用量判断条件",
+      "summary": "分别记录商业承诺、在途、实收、不可售和独立应付。收货、冲回或纠正均要关联源行。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.supply",
+        "terminal": "terminal.ops"
+      },
+      "scope": "供应商分批到货、拒收及实收可用量，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "订 10 件，先收到 8 件且 2 件破损拒收，另 2 件在途。供应商账单已到，仓库保留卸货记录与本次收货凭证。",
+        "decision": "分别记录商业承诺、在途、实收、不可售和独立应付。收货、冲回或纠正均要关联源行。",
+        "counterexample": "库位失效和收货超量进入待核，重复输送回执按同一批次回读，退货禁止改写原已入账数量。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "分别记录商业承诺、在途、实收、不可售和独立应付。收货、冲回或纠正均要关联源行。"
+        }
+      ]
+    },
+    {
+      "id": "case.ecommerce.supply-operator-receipts.practice",
+      "version": 1,
+      "type": "CASE",
+      "title": "Shopify 调拨收货和 ERPNext 采购收货结果",
+      "summary": "Shopify 的采购订单可建立关联调拨以处理实物批次，拒收不加入可用库存。ERPNext 的采购收货可为可接收及欠质数量选择不同仓库，采购发票记录应付款。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.supply",
+        "terminal": "terminal.ops"
+      },
+      "scope": "供应商分批到货、拒收及实收可用量，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "对照合同、现场货物及应付确认的责任。",
+        "observation": "Shopify 的采购订单可建立关联调拨以处理实物批次，拒收不加入可用库存。ERPNext 的采购收货可为可接收及欠质数量选择不同仓库，采购发票记录应付款。",
+        "limits": "无法从公开流程推定特定合同对拒收、补货、预付、账期或计税的处理。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "Shopify 的采购订单可建立关联调拨以处理实物批次，拒收不加入可用库存。ERPNext 的采购收货可为可接收及欠质数量选择不同仓库，采购发票记录应付款。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "采购订单记商业约定，关联调拨中收货并区分接受、拒收、撤销。",
+          "evidence": [
+            {
+              "source": "src.shopify.purchase-transfer-receipts",
+              "locator": "Receive inventory from a purchase order；Managing linked purchase orders and inventory transfers",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "一个订单可多次收货，已收、质检、拒收与发票相互独立。",
+          "evidence": [
+            {
+              "source": "src.frappe.receipt-stock-or-payable",
+              "locator": "Understand where Purchase Receipt fits；Handle partial and short receipts",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ux.ecommerce.supply-operator-receipts",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "供应商分批到货、拒收及实收可用量工作台",
+      "summary": "实际先可售 6 件（仍需受库位和质检规则限制），2 件拒收不自增，2 件仍为待到，提前账单保留异常需复核。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.supply",
+        "terminal": "terminal.ops"
+      },
+      "scope": "供应商分批到货、拒收及实收可用量，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "实际先可售 6 件（仍需受库位和质检规则限制），2 件拒收不自增，2 件仍为待到，提前账单保留异常需复核。",
+        "navigation": "商品供应 / 采购到货 / 分批收货与质量",
+        "layout": "左侧按交易键定位原记录，右侧逐个核对业务输入、处置依据和下游回执。",
+        "elements": "采购单行及发货批次用于查订单承诺和剩余。验收、拒收与可售用于根据实际收货结果更新。账单和收货匹配用于防止发票驱动库存。",
+        "actions": "按批预览收货结果。订单行、实际到货、合格和拒收数量均可核对。 实际先可售 6 件（仍需受库位和质检规则限制），2 件拒收不自增，2 件仍为待到，提前账单保留异常需复核。。",
+        "states": "待核。原凭证、适用版本或有权回执不足。库位失效和收货超量进入待核，重复输送回执按同一批次回读，退货禁止改写原已入账数量。。",
+        "permissions": "采购、仓库和应付可读取被授权的主体及出单范围。会产生账变或投放承诺的动作需要经有权岗位批准。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "实际先可售 6 件（仍需受库位和质检规则限制），2 件拒收不自增，2 件仍为待到，提前账单保留异常需复核。"
+        }
+      ]
+    },
+    {
+      "id": "flow.ecommerce.supply-operator-receipts",
+      "version": 1,
+      "type": "FLOW",
+      "title": "供应商分批到货、拒收及实收可用量协作流程",
+      "summary": "实际先可售 6 件（仍需受库位和质检规则限制），2 件拒收不自增，2 件仍为待到，提前账单保留异常需复核。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.supply",
+        "terminal": "terminal.ops"
+      },
+      "scope": "供应商分批到货、拒收及实收可用量，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "订 10 件，先收到 8 件且 2 件破损拒收，另 2 件在途。供应商账单已到，仓库保留卸货记录与本次收货凭证。",
+        "steps": "下单及在途；收货质检；核供应商账单",
+        "branches": "未到单独追货；错更按原收货冲回；下批以新凭证再匹配；在途余量；6 件验收、2 件拒收"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "实际先可售 6 件（仍需受库位和质检规则限制），2 件拒收不自增，2 件仍为待到，提前账单保留异常需复核。"
+        }
+      ]
+    },
+    {
+      "id": "check.ecommerce.supply-operator-receipts",
+      "version": 1,
+      "type": "CHECK",
+      "title": "供应商分批到货、拒收及实收可用量验收",
+      "summary": "实际先可售 6 件（仍需受库位和质检规则限制），2 件拒收不自增，2 件仍为待到，提前账单保留异常需复核。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.supply",
+        "terminal": "terminal.ops"
+      },
+      "scope": "供应商分批到货、拒收及实收可用量，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "订 10 件，先收到 8 件且 2 件破损拒收，另 2 件在途。供应商账单已到，仓库保留卸货记录与本次收货凭证。",
+        "action": "采购查承诺量和剩余，仓库按每批物流和实物分别验收、拒收及送检。账务核对订单行、收货行、检验结论及发票；用原收货发起退回或更正。",
+        "assertions": "实际先可售 6 件（仍需受库位和质检规则限制），2 件拒收不自增，2 件仍为待到，提前账单保留异常需复核。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "实际先可售 6 件（仍需受库位和质检规则限制），2 件拒收不自增，2 件仍为待到，提前账单保留异常需复核。"
+        }
+      ]
+    },
+    {
+      "id": "scn.ecommerce.governance-operator-receipts",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "账号处置、商品复核与渠道恢复",
+      "summary": "治理记录含命中商品、主体、规则及人工决定。有权恢复仅适用复核通过的范围，另一处置仍保持隔离。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.risk",
+        "terminal": "terminal.ops"
+      },
+      "scope": "账号处置、商品复核与渠道恢复，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "两个商品同时被下架，一条来自店铺资质过期，另一条供稿价格与落地页不同。还有一张待服务的旧订单。",
+        "path": "运营先读当前政策和案件对象，区分店铺及商品条目。修好材料或申诉后记录旧规则和纠正依据。冷却期仅展示下一步可查时间，恢复由渠道有权回执触发，旧订单继续核对履约和售后。",
+        "outcome": "治理记录含命中商品、主体、规则及人工决定。有权恢复仅适用复核通过的范围，另一处置仍保持隔离。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "治理记录含命中商品、主体、规则及人工决定。有权恢复仅适用复核通过的范围，另一处置仍保持隔离。"
+        }
+      ]
+    },
+    {
+      "id": "fn.ecommerce.governance-operator-receipts",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "办理账号处置、商品复核与渠道恢复",
+      "summary": "治理记录含命中商品、主体、规则及人工决定。有权恢复仅适用复核通过的范围，另一处置仍保持隔离。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.risk",
+        "terminal": "terminal.ops"
+      },
+      "scope": "账号处置、商品复核与渠道恢复，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "处置编号与作用范围、整改内容或申诉、审批和本次发布证据",
+        "behavior": "运营先读当前政策和案件对象，区分店铺及商品条目。修好材料或申诉后记录旧规则和纠正依据。冷却期仅展示下一步可查时间，恢复由渠道有权回执触发，旧订单继续核对履约和售后。",
+        "outcome": "治理记录含命中商品、主体、规则及人工决定。有权恢复仅适用复核通过的范围，另一处置仍保持隔离。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "治理记录含命中商品、主体、规则及人工决定。有权恢复仅适用复核通过的范围，另一处置仍保持隔离。"
+        }
+      ]
+    },
+    {
+      "id": "rule.ecommerce.governance-operator-receipts",
+      "version": 1,
+      "type": "RULE",
+      "title": "账号处置、商品复核与渠道恢复判断条件",
+      "summary": "状态按渠道、商品和账号分别算，复核有异步和冷却窗口。保存当时的政策版本、回执和时间，原单仍能查到。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.risk",
+        "terminal": "terminal.ops"
+      },
+      "scope": "账号处置、商品复核与渠道恢复，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "两个商品同时被下架，一条来自店铺资质过期，另一条供稿价格与落地页不同。还有一张待服务的旧订单。",
+        "decision": "状态按渠道、商品和账号分别算，复核有异步和冷却窗口。保存当时的政策版本、回执和时间，原单仍能查到。",
+        "counterexample": "账号已恢复但单品条件未定时保持单品受限。过期链接和缓存只展示当时状态，恢复前重新查询。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "状态按渠道、商品和账号分别算，复核有异步和冷却窗口。保存当时的政策版本、回执和时间，原单仍能查到。"
+        }
+      ]
+    },
+    {
+      "id": "case.ecommerce.governance-operator-receipts.practice",
+      "version": 1,
+      "type": "CASE",
+      "title": "抖店资质处置和 Google Merchant Center 复核",
+      "summary": "抖店公告分资质类型处理，对既有已支付订单保持履约。Google Merchant Center 对账号或商品可提供整改或异议复核，部分情况有冷却期；商家隐藏状态与平台批准分开。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.risk",
+        "terminal": "terminal.ops"
+      },
+      "scope": "账号处置、商品复核与渠道恢复，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "对照主体限制、单品合规审核和显示时点。",
+        "observation": "抖店公告分资质类型处理，对既有已支付订单保持履约。Google Merchant Center 对账号或商品可提供整改或异议复核，部分情况有冷却期；商家隐藏状态与平台批准分开。",
+        "limits": "控制权、是否能申诉和响应窗口取决于渠道账号、地区和实际事件，正式争议按专业岗位处理。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "抖店公告分资质类型处理，对既有已支付订单保持履约。Google Merchant Center 对账号或商品可提供整改或异议复核，部分情况有冷却期；商家隐藏状态与平台批准分开。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "资质审批复核影响符合规则的商品上架，已支付订单可以继续履约。",
+          "evidence": [
+            {
+              "source": "src.douyin.brand-expiry-controls",
+              "locator": "处置手段；商家操作指引",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "修复与提出异议有不同入口；实际能否提交由问题及冷却状态决定。",
+          "evidence": [
+            {
+              "source": "src.google.merchant-review-cool-down",
+              "locator": "Product-level issues；Account-level issues",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c4",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "商家能控制可见开关，渠道控制商品批准状态。",
+          "evidence": [
+            {
+              "source": "src.google.merchant-display-approval-split",
+              "locator": "How visibility and status work",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ux.ecommerce.governance-operator-receipts",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "账号处置、商品复核与渠道恢复工作台",
+      "summary": "治理记录含命中商品、主体、规则及人工决定。有权恢复仅适用复核通过的范围，另一处置仍保持隔离。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.risk",
+        "terminal": "terminal.ops"
+      },
+      "scope": "账号处置、商品复核与渠道恢复，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "治理记录含命中商品、主体、规则及人工决定。有权恢复仅适用复核通过的范围，另一处置仍保持隔离。",
+        "navigation": "监管案件 / 整改与申诉 / 恢复复核",
+        "layout": "左侧按交易键定位原记录，右侧逐个核对业务输入、处置依据和下游回执。",
+        "elements": "处置编号与作用范围用于组织案件并找到源证据。整改内容或申诉用于建立可核查复核依据。审批和本次发布证据用于确认确实重新可卖。",
+        "actions": "核对处置边界并发起复核。案件已定位，整改材料或异议说明齐备，当前渠道开放复核。 治理记录含命中商品、主体、规则及人工决定。有权恢复仅适用复核通过的范围，另一处置仍保持隔离。。",
+        "states": "待核。原凭证、适用版本或有权回执不足。账号已恢复但单品条件未定时保持单品受限。过期链接和缓存只展示当时状态，恢复前重新查询。。",
+        "permissions": "平台治理和商家运营可读取被授权的主体及出单范围。会产生账变或投放承诺的动作需要经有权岗位批准。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "治理记录含命中商品、主体、规则及人工决定。有权恢复仅适用复核通过的范围，另一处置仍保持隔离。"
+        }
+      ]
+    },
+    {
+      "id": "flow.ecommerce.governance-operator-receipts",
+      "version": 1,
+      "type": "FLOW",
+      "title": "账号处置、商品复核与渠道恢复协作流程",
+      "summary": "治理记录含命中商品、主体、规则及人工决定。有权恢复仅适用复核通过的范围，另一处置仍保持隔离。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.risk",
+        "terminal": "terminal.ops"
+      },
+      "scope": "账号处置、商品复核与渠道恢复，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "两个商品同时被下架，一条来自店铺资质过期，另一条供稿价格与落地页不同。还有一张待服务的旧订单。",
+        "steps": "识别命中范围；修正并复核；核实恢复",
+        "branches": "重复回执回原记录；冷却期间留工单；并行失败仍保留；独立案件；待复核"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "治理记录含命中商品、主体、规则及人工决定。有权恢复仅适用复核通过的范围，另一处置仍保持隔离。"
+        }
+      ]
+    },
+    {
+      "id": "check.ecommerce.governance-operator-receipts",
+      "version": 1,
+      "type": "CHECK",
+      "title": "账号处置、商品复核与渠道恢复验收",
+      "summary": "治理记录含命中商品、主体、规则及人工决定。有权恢复仅适用复核通过的范围，另一处置仍保持隔离。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.risk",
+        "terminal": "terminal.ops"
+      },
+      "scope": "账号处置、商品复核与渠道恢复，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "两个商品同时被下架，一条来自店铺资质过期，另一条供稿价格与落地页不同。还有一张待服务的旧订单。",
+        "action": "运营先读当前政策和案件对象，区分店铺及商品条目。修好材料或申诉后记录旧规则和纠正依据。冷却期仅展示下一步可查时间，恢复由渠道有权回执触发，旧订单继续核对履约和售后。",
+        "assertions": "治理记录含命中商品、主体、规则及人工决定。有权恢复仅适用复核通过的范围，另一处置仍保持隔离。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "治理记录含命中商品、主体、规则及人工决定。有权恢复仅适用复核通过的范围，另一处置仍保持隔离。"
+        }
+      ]
+    },
+    {
+      "id": "scn.ecommerce.analysis-operator-receipts",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "订单净销售、逆向时点及资金到账对照",
+      "summary": "经营观察 6 月正项 450 元和 7 月冲减 120 元，结算视角按到账批次核到账 323 元。核对差额后保留原报表导出和对账批次。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.analytics",
+        "terminal": "terminal.ops"
+      },
+      "scope": "订单净销售、逆向时点及资金到账对照，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "构拟单 6 月产生原销售 500 元，折扣后 450 元，7 月冲减 120 元。自动到账批次净入银行 323 元，含本例订单 330 元和 7 元通道费。",
+        "path": "经营按日和渠道看原销售、折扣、反向及时区；报表追到订单调整行。财务另选到账批次和纳入的交易，拆出手续费差与期差，再按原交易及回执解释差异。",
+        "outcome": "经营观察 6 月正项 450 元和 7 月冲减 120 元，结算视角按到账批次核到账 323 元。核对差额后保留原报表导出和对账批次。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "经营观察 6 月正项 450 元和 7 月冲减 120 元，结算视角按到账批次核到账 323 元。核对差额后保留原报表导出和对账批次。"
+        }
+      ]
+    },
+    {
+      "id": "fn.ecommerce.analysis-operator-receipts",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "办理订单净销售、逆向时点及资金到账对照",
+      "summary": "经营观察 6 月正项 450 元和 7 月冲减 120 元，结算视角按到账批次核到账 323 元。核对差额后保留原报表导出和对账批次。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.analytics",
+        "terminal": "terminal.ops"
+      },
+      "scope": "订单净销售、逆向时点及资金到账对照，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "订单期间、渠道及视图、撤销、退款与交易标识、到账批次、资金明细",
+        "behavior": "经营按日和渠道看原销售、折扣、反向及时区；报表追到订单调整行。财务另选到账批次和纳入的交易，拆出手续费差与期差，再按原交易及回执解释差异。",
+        "outcome": "经营观察 6 月正项 450 元和 7 月冲减 120 元，结算视角按到账批次核到账 323 元。核对差额后保留原报表导出和对账批次。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "经营观察 6 月正项 450 元和 7 月冲减 120 元，结算视角按到账批次核到账 323 元。核对差额后保留原报表导出和对账批次。"
+        }
+      ]
+    },
+    {
+      "id": "rule.ecommerce.analysis-operator-receipts",
+      "version": 1,
+      "type": "RULE",
+      "title": "订单净销售、逆向时点及资金到账对照判断条件",
+      "summary": "报表按业务定义、日期及数据范围读取。支付或退款回执、结算和通道差异不并入重复销售。如果报表达不到造数完整度标出需核。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.analytics",
+        "terminal": "terminal.ops"
+      },
+      "scope": "订单净销售、逆向时点及资金到账对照，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "构拟单 6 月产生原销售 500 元，折扣后 450 元，7 月冲减 120 元。自动到账批次净入银行 323 元，含本例订单 330 元和 7 元通道费。",
+        "decision": "报表按业务定义、日期及数据范围读取。支付或退款回执、结算和通道差异不并入重复销售。如果报表达不到造数完整度标出需核。",
+        "counterexample": "退款缺原交易、币种不同或汇兑证据不足时保留差错，按业务日与账单周期分别处理。月底数据重算保留原导出。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "报表按业务定义、日期及数据范围读取。支付或退款回执、结算和通道差异不并入重复销售。如果报表达不到造数完整度标出需核。"
+        }
+      ]
+    },
+    {
+      "id": "case.ecommerce.analysis-operator-receipts.practice",
+      "version": 1,
+      "type": "CASE",
+      "title": "Shopify 销售报表及 Stripe 自动到账明细",
+      "summary": "Shopify 销售报表可按时间、商品和渠道查原销售及调整，Stripe 自动到账可查询所含交易和费用，手工出款需商户自己从交易史核验。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.analytics",
+        "terminal": "terminal.ops"
+      },
+      "scope": "订单净销售、逆向时点及资金到账对照，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "识别商业销售确立、交易调整和到账批次。",
+        "observation": "Shopify 销售报表可按时间、商品和渠道查原销售及调整，Stripe 自动到账可查询所含交易和费用，手工出款需商户自己从交易史核验。",
+        "limits": "坐席和财务查到的真实字段受渠道套餐及数据授权约束。附表为经营构拟数字，不用于会计确认。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "Shopify 销售报表可按时间、商品和渠道查原销售及调整，Stripe 自动到账可查询所含交易和费用，手工出款需商户自己从交易史核验。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Shopify 对订单销售、后续调整和付款到账区分，销售按商品或渠道展示。",
+          "evidence": [
+            {
+              "source": "src.shopify.sales-report-adjustment-timing",
+              "locator": "Common sales report terms；Understanding sales reports and data",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "可按自动到账查关联余额交易，手工到账需要自核原交易范围。",
+          "evidence": [
+            {
+              "source": "src.stripe.automatic-payout-membership",
+              "locator": "Find the Payout ID；Reconciliation for manual payouts",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ux.ecommerce.analysis-operator-receipts",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "订单净销售、逆向时点及资金到账对照工作台",
+      "summary": "经营观察 6 月正项 450 元和 7 月冲减 120 元，结算视角按到账批次核到账 323 元。核对差额后保留原报表导出和对账批次。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.analytics",
+        "terminal": "terminal.ops"
+      },
+      "scope": "订单净销售、逆向时点及资金到账对照，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "经营观察 6 月正项 450 元和 7 月冲减 120 元，结算视角按到账批次核到账 323 元。核对差额后保留原报表导出和对账批次。",
+        "navigation": "经营分析 / 订单调整与收款 / 按交易查差异",
+        "layout": "左侧按交易键定位原记录，右侧逐个核对业务输入、处置依据和下游回执。",
+        "elements": "订单期间、渠道及视图用于区分发生与回款时间。撤销、退款与交易标识用于追原始行和变更版本。到账批次、资金明细用于汇总费和渠道差异。",
+        "actions": "展开销售与到账差异。报表时间、币种、订单行及到账批次已选定。 经营观察 6 月正项 450 元和 7 月冲减 120 元，结算视角按到账批次核到账 323 元。核对差额后保留原报表导出和对账批次。。",
+        "states": "待核。原凭证、适用版本或有权回执不足。退款缺原交易、币种不同或汇兑证据不足时保留差错，按业务日与账单周期分别处理。月底数据重算保留原导出。。",
+        "permissions": "店铺经营分析及结算可读取被授权的主体及出单范围。会产生账变或投放承诺的动作需要经有权岗位批准。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "经营观察 6 月正项 450 元和 7 月冲减 120 元，结算视角按到账批次核到账 323 元。核对差额后保留原报表导出和对账批次。"
+        }
+      ]
+    },
+    {
+      "id": "flow.ecommerce.analysis-operator-receipts",
+      "version": 1,
+      "type": "FLOW",
+      "title": "订单净销售、逆向时点及资金到账对照协作流程",
+      "summary": "经营观察 6 月正项 450 元和 7 月冲减 120 元，结算视角按到账批次核到账 323 元。核对差额后保留原报表导出和对账批次。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.analytics",
+        "terminal": "terminal.ops"
+      },
+      "scope": "订单净销售、逆向时点及资金到账对照，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "构拟单 6 月产生原销售 500 元，折扣后 450 元，7 月冲减 120 元。自动到账批次净入银行 323 元，含本例订单 330 元和 7 元通道费。",
+        "steps": "发生及明细；反向及校正；到账解释",
+        "branches": "迟到查原订单；旧原单留链接；跨币种差单独处理；销售 450；冲减 120"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "经营观察 6 月正项 450 元和 7 月冲减 120 元，结算视角按到账批次核到账 323 元。核对差额后保留原报表导出和对账批次。"
+        }
+      ]
+    },
+    {
+      "id": "check.ecommerce.analysis-operator-receipts",
+      "version": 1,
+      "type": "CHECK",
+      "title": "订单净销售、逆向时点及资金到账对照验收",
+      "summary": "经营观察 6 月正项 450 元和 7 月冲减 120 元，结算视角按到账批次核到账 323 元。核对差额后保留原报表导出和对账批次。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.analytics",
+        "terminal": "terminal.ops"
+      },
+      "scope": "订单净销售、逆向时点及资金到账对照，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "构拟单 6 月产生原销售 500 元，折扣后 450 元，7 月冲减 120 元。自动到账批次净入银行 323 元，含本例订单 330 元和 7 元通道费。",
+        "action": "经营按日和渠道看原销售、折扣、反向及时区；报表追到订单调整行。财务另选到账批次和纳入的交易，拆出手续费差与期差，再按原交易及回执解释差异。",
+        "assertions": "经营观察 6 月正项 450 元和 7 月冲减 120 元，结算视角按到账批次核到账 323 元。核对差额后保留原报表导出和对账批次。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "经营观察 6 月正项 450 元和 7 月冲减 120 元，结算视角按到账批次核到账 323 元。核对差额后保留原报表导出和对账批次。"
+        }
+      ]
+    },
+    {
+      "id": "case.commerce.category-versions",
+      "version": 1,
+      "type": "CASE",
+      "title": "下游筛选与渠道属性的类目迁移",
+      "summary": "对照类目数据层和在线筛选层的影响。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.product",
+        "terminal": "terminal.ops"
+      },
+      "scope": "商品类目变更先确认存量属性、SKU 标识和历史成交，先预览下游再分批提交。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "两件商品同用色值条目，类目从衬衫迁移到成套服装，涉及属性必填项与筛选。",
+        "observation": "Shopify 标准类目的元字段可挂接变体选项，属性条目名称在复用处更新。Search & Discovery 按类目属性生成过滤，其呈现还依赖主题或 API。Google 商品受供稿数据规范校验。",
+        "limits": "实际商品编码、已售快照、历史指标和搜索缓存需在各渠道的测试店核验。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "对照类目数据层和在线筛选层的影响。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "类目元字段与变体选项相接，引用同一值的变体随条目更新。",
+          "evidence": [
+            {
+              "source": "src.shopify.taxonomy-attribute-propagation",
+              "locator": "Category metafields / Edit category metafield entries",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "在线筛选按产品或类目相关属性配置，需支持的发布渠道。",
+          "evidence": [
+            {
+              "source": "src.shopify.search-filter-attribute-source",
+              "locator": "Standard product attributes；Category metafield filters",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c4",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "商品也可因数据不符合数据规范而不能投放展示。",
+          "evidence": [
+            {
+              "source": "src.google.merchant-display-approval-split",
+              "locator": "Status / Not approved",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rule.commerce.category-versions",
+      "version": 1,
+      "type": "RULE",
+      "title": "类目版本迁移时的属性映射与发布条件",
+      "summary": "先计算目标类目必填项、单位和枚举映射。角色确认影响商品、筛选、库存及索引后分段提交。历史成交字段与 SKU 保持在原版本。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.product",
+        "terminal": "terminal.ops"
+      },
+      "scope": "商品类目变更先确认存量属性、SKU 标识和历史成交，先预览下游再分批提交。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "商品不是新建，历史订单已引用其 SKU 快照，拟把现货移到另一类目。",
+        "decision": "先计算目标类目必填项、单位和枚举映射。角色确认影响商品、筛选、库存及索引后分段提交。历史成交字段与 SKU 保持在原版本。",
+        "counterexample": "存在无损映射失败时阻断切换；新分类与旧内容并行查阅期保留范围，识别搜索索引是否重建完成。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "先计算目标类目必填项、单位和枚举映射。角色确认影响商品、筛选、库存及索引后分段提交。历史成交字段与 SKU 保持在原版本。"
+        }
+      ]
+    },
+    {
+      "id": "flow.commerce.category-migration",
+      "version": 1,
+      "type": "FLOW",
+      "title": "维护类目到商品发布的版本交接",
+      "summary": "可还原类目规则、属性映射和目录发布状态。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.product",
+        "terminal": "terminal.ops"
+      },
+      "scope": "商品类目变更先确认存量属性、SKU 标识和历史成交，先预览下游再分批提交。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "商品运营发起目标类目变更。",
+        "steps": "解析变更；灰度出货；验证检索",
+        "branches": "没有明确映射时保留原类目；渠道重建完成前不宣称切换成功。；映射完成及变更审批；渠道回读确认"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "可还原类目规则、属性映射和目录发布状态。"
+        }
+      ]
+    },
+    {
+      "id": "check.commerce.category-migration",
+      "version": 1,
+      "type": "CHECK",
+      "title": "类目迁移后 SKU 和历史属性复核",
+      "summary": "批准的 7 个渠道均可定位，未批准的 5 个保持原类目，历史订单记录原 SKU 与属性快照。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.product",
+        "terminal": "terminal.ops"
+      },
+      "scope": "商品类目变更先确认存量属性、SKU 标识和历史成交，先预览下游再分批提交。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "构拟 12 个 SKU 拟跨类目，7 个可无损映射、5 个缺目标类目尺码或单位。",
+        "action": "先导出旧 SKU 和报表，再按批准范围把 7 个切到新版本；检查 5 个未提交。逐一回读过滤和历史订单。",
+        "assertions": "批准的 7 个渠道均可定位，未批准的 5 个保持原类目，历史订单记录原 SKU 与属性快照。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "批准的 7 个渠道均可定位，未批准的 5 个保持原类目，历史订单记录原 SKU 与属性快照。"
+        }
+      ]
+    },
+    {
+      "id": "case.commerce.catalog.channel-state",
+      "version": 1,
+      "type": "CASE",
+      "title": "一个 SKU 在两个渠道的批准与显示差异",
+      "summary": "区分渠道可见性、发布审批及店铺侧可售策略。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.product",
+        "terminal": "terminal.ops"
+      },
+      "scope": "发布按商品和渠道复核可见、可售、新订单及历史承诺，当前商品编号和修订可核对。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "同一 SKU 已提交展示。审核通过的自营页面先隐藏，外部渠道还有一条未批准记录；库存仍有 5 件。",
+        "observation": "Google Merchant Center 将商家设置的可见性与渠道批准分开。抖店资质处置示例把新增或修改、后续下架和已付订单区分开。",
+        "limits": "实际上架宽限、可售计算及数据状态以已有渠道规则和库存策略为准。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "区分渠道可见性、发布审批及店铺侧可售策略。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "商品是否允许展示与商家是否展示分别呈现。",
+          "evidence": [
+            {
+              "source": "src.google.merchant-display-approval-split",
+              "locator": "How visibility and status work；Visibility",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "处置当前商品的经营资格，历史已付订单继续履约。",
+          "evidence": [
+            {
+              "source": "src.douyin.brand-expiry-controls",
+              "locator": "品牌资质过期；常见问题",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "check.commerce.catalog.channel-state",
+      "version": 1,
+      "type": "CHECK",
+      "title": "同商品不同渠道限售及旧履约共存验收",
+      "summary": "两渠道都不能从当前页面新买，但原因不同；旧订单可以看原承诺及有权履约。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.product",
+        "terminal": "terminal.ops"
+      },
+      "scope": "发布按商品和渠道复核可见、可售、新订单及历史承诺，当前商品编号和修订可核对。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "同一 SKU 的 A 渠道已批准但隐藏，B 渠道不批准；还有一张已付款未发货原单。",
+        "action": "从渠道检查台回查两条发布记录、店铺权利和 SKU 状态，核对唯一存量履约单可以继续。",
+        "assertions": "两渠道都不能从当前页面新买，但原因不同；旧订单可以看原承诺及有权履约。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "两渠道都不能从当前页面新买，但原因不同；旧订单可以看原承诺及有权履约。"
+        }
+      ]
+    },
+    {
+      "id": "rule.commerce.inventory.claim-after-expiry",
+      "version": 1,
+      "type": "RULE",
+      "title": "预占过期和确认收款乱序后复核余量",
+      "summary": "先锁定并核对新权威状态。若仍有可用库存，经同一幂等定位重新建立可交付承诺；若无余量，待岗复核补货、替代或按原尝试退款。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.inventory",
+        "terminal": "terminal.ops"
+      },
+      "scope": "用同一 SKU 与库位的实存、预占、在途和拒收复核可售，区分资金成功和物品可交付。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "订单预占已释放，并发时另一订单已把最后一件库存转为待出。渠道迟到一条成功扣款。",
+        "decision": "先锁定并核对新权威状态。若仍有可用库存，经同一幂等定位重新建立可交付承诺；若无余量，待岗复核补货、替代或按原尝试退款。",
+        "counterexample": "无法确认扣款、仓位或旧释放状态时保留未决。不能因早期预占曾经成功而超卖。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "先锁定并核对新权威状态。若仍有可用库存，经同一幂等定位重新建立可交付承诺；若无余量，待岗复核补货、替代或按原尝试退款。"
+        }
+      ]
+    },
+    {
+      "id": "case.commerce.inventory.availability-at-intake",
+      "version": 1,
+      "type": "CASE",
+      "title": "收货拒收、在途和值守可售量",
+      "summary": "区分实物签收、拒收和货物可用。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.inventory",
+        "terminal": "terminal.ops"
+      },
+      "scope": "用同一 SKU 与库位的实存、预占、在途和拒收复核可售，区分资金成功和物品可交付。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "一单 10 件分批到 8 件，合格 6、拒收 2，余 2 待到。",
+        "observation": "Shopify 关联调拨区分接受、拒收和取消。ERPNext 用合格仓、拒收仓及质检形成实收记录，后续退货引用原收货。设计上由当前库存权威提供可用余额。",
+        "limits": "是否立即在商城销售还受商家、库位、质检策略限制，案例输入为构拟。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "区分实物签收、拒收和货物可用。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "拒收记录保留在调拨，且不会增加可用库存。",
+          "evidence": [
+            {
+              "source": "src.shopify.purchase-transfer-receipts",
+              "locator": "Receive inventory from a purchase order",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "拒收有独立仓位，未收部分可继续保持订单开放。",
+          "evidence": [
+            {
+              "source": "src.frappe.receipt-stock-or-payable",
+              "locator": "Important fields / Rejected Warehouse；Handle partial and short receipts",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "check.commerce.inventory.intake-vs-reservation",
+      "version": 1,
+      "type": "CHECK",
+      "title": "原实收与过期预占不共用成功条件",
+      "summary": "只从合格且确认可用的货量建立待出；在途和拒收对本次增加为零。收款与履约分别回查，当前售罄时进入失败补偿。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.inventory",
+        "terminal": "terminal.ops"
+      },
+      "scope": "用同一 SKU 与库位的实存、预占、在途和拒收复核可售，区分资金成功和物品可交付。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "10 件订单首批 6 件合格，2 件拒收，另 2 件未到。一个可售位置在第一笔超时后被新单引用。",
+        "action": "读取库存预占原单和版本，用首次成功之后的迟到支付测试权威阶段。按剩余可用量决定重新占用或退回款项。",
+        "assertions": "只从合格且确认可用的货量建立待出；在途和拒收对本次增加为零。收款与履约分别回查，当前售罄时进入失败补偿。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "只从合格且确认可用的货量建立待出；在途和拒收对本次增加为零。收款与履约分别回查，当前售罄时进入失败补偿。"
+        }
+      ]
+    },
+    {
+      "id": "case.commerce.payment.balance-match",
+      "version": 1,
+      "type": "CASE",
+      "title": "原订单同次退款与支付结算批次",
+      "summary": "比较运营售后和支付对账可见的不同结果。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.payment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "渠道资金尝试按原订单和退款分开核对，完整比较重复退款、折扣、币种及最终回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "商户已核准退 120 元，资金原交易还未在自动出款批次出现。",
+        "observation": "Shopify 的销售调整按业务日期反映，Stripe 自动出款明细对照余额交易。设计上待退款、支付渠道通知和银行到账用独立凭证，不用管理台文字判断资金已退。",
+        "limits": "切勿把本例日期、到账时滞和渠道费用当作真实承诺。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "比较运营售后和支付对账可见的不同结果。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Sales report 的经营调整与已收到资金不是同一度量。",
+          "evidence": [
+            {
+              "source": "src.shopify.sales-report-adjustment-timing",
+              "locator": "Understanding sales reports and data",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "自动出款按与该出款关联的余额交易列出组成。",
+          "evidence": [
+            {
+              "source": "src.stripe.automatic-payout-membership",
+              "locator": "List BalanceTransactions",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "flow.commerce.payment.refund-receipts",
+      "version": 1,
+      "type": "FLOW",
+      "title": "已退款、余额与到账冲减三种回执",
+      "summary": "解释退款处理中的状态和后来对账。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.payment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "渠道资金尝试按原订单和退款分开核对，完整比较重复退款、折扣、币种及最终回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "售后同意退款且原支付可定位。",
+        "steps": "退款受理；回读结算",
+        "branches": "原记录失效分次核对，待处理中凭证不等于资金已退。；渠道退款有可追踪成功回执"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "解释退款处理中的状态和后来对账。"
+        }
+      ]
+    },
+    {
+      "id": "check.commerce.payment.refund-receipts",
+      "version": 1,
+      "type": "CHECK",
+      "title": "售后通过以后原退款重试、冲减及待到账验收",
+      "summary": "同一请求最多退 120 元；待受理、渠道已退和银行出款需各自权威回执。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.payment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "渠道资金尝试按原订单和退款分开核对，完整比较重复退款、折扣、币种及最终回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "订单原付 450 元，退款请求 120 元提交成功后网络断开，银行到账批次暂缺退款记录。",
+        "action": "以原退款号并行重试两次，再区分是否有渠道成功，检查订单余量，回查下一批账。",
+        "assertions": "同一请求最多退 120 元；待受理、渠道已退和银行出款需各自权威回执。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "同一请求最多退 120 元；待受理、渠道已退和银行出款需各自权威回执。"
+        }
+      ]
+    },
+    {
+      "id": "case.commerce.price.channel-market",
+      "version": 1,
+      "type": "CASE",
+      "title": "商品落地价、供稿价与报价快照",
+      "summary": "比较渠道审核和在线交易各自的价格版本。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.pricing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "报价绑定主体、渠道、数量阶梯和有效期，样例比较仅价格变化和需重新下单的情况。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "同一件商品 109 元，渠道旧供稿 99 元。另有一车两件在下单之前跨到下一价格时段。",
+        "observation": "Google Merchant Center 的复核建议比对供稿与落地页价格及可用性。Shopify 报表将原销售和后续修订分开。构拟方案以权威报价和订单快照确认成交。",
+        "limits": "不同门店、税率和币种不直接混算；批量改价的权限、合同及地区规则需核实。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "比较渠道审核和在线交易各自的价格版本。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "渠道复核要求供稿与落地页的价格和库存准确对应。",
+          "evidence": [
+            {
+              "source": "src.google.merchant-review-cool-down",
+              "locator": "Preparing for review / Verify product data",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "销售报表将售后调整与首次创建订单时的销售区分使用。",
+          "evidence": [
+            {
+              "source": "src.shopify.sales-report-adjustment-timing",
+              "locator": "Common sales report terms",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "check.commerce.price.channel-requote",
+      "version": 1,
+      "type": "CHECK",
+      "title": "购物车跨报价版本后呈现前后价并确认",
+      "summary": "当前新单 218 元需重新确认，差 20 元；历史订单仍为 198 元。没有新同意或当前报价则阻断提交。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.pricing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "报价绑定主体、渠道、数量阶梯和有效期，样例比较仅价格变化和需重新下单的情况。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "构拟 2 件，原价 99 元，当前价 109 元，还未落订单。另有一笔已付 198 元订单。",
+        "action": "按当前用户和渠道重新试算，只在用户看过价差后提交；回查已付单的成交数据和报价凭证。",
+        "assertions": "当前新单 218 元需重新确认，差 20 元；历史订单仍为 198 元。没有新同意或当前报价则阻断提交。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "当前新单 218 元需重新确认，差 20 元；历史订单仍为 198 元。没有新同意或当前报价则阻断提交。"
+        }
+      ]
+    },
+    {
+      "id": "scn.commerce.settlement.later-adjustment",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "历史账期已锁后的退款冲减",
+      "summary": "保留已出结算单，按新期间可查地冲减。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "结算岗位把支付、退回、平台费用和出款分开保留，差额确认必有据，历史批次保持原版本。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "上个月已结算，退单在本月实际成功。渠道账簿已有退款，银行还未完成出款。",
+        "path": "按原退款号、原结算单、账期和币种核对是否已冲；建立后续调整单，审查费用或期差，等待对应批次到账。",
+        "outcome": "旧账期回读无变化，新账期能通过调整单追原单；待到账日期单列。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "保留已出结算单，按新期间可查地冲减。"
+        }
+      ]
+    },
+    {
+      "id": "rule.commerce.settlement.later-adjustment",
+      "version": 1,
+      "type": "RULE",
+      "title": "自动和手工出款的证据与核对条件",
+      "summary": "冻结原对账明细并记录退款权威日期。自动归集按批次及余额交易核实；手工款需选择经确认的交易范围。核准后以独立冲减记录记入当前允许周期。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "结算岗位把支付、退回、平台费用和出款分开保留，差额确认必有据，历史批次保持原版本。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "平台原已支付，退单在发布原期间之后获正式确认。",
+        "decision": "冻结原对账明细并记录退款权威日期。自动归集按批次及余额交易核实；手工款需选择经确认的交易范围。核准后以独立冲减记录记入当前允许周期。",
+        "counterexample": "部分退款、更正、资金重试或通道费独立建明细。没有唯一的源凭证先挂差异，不重复冲减。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "冻结原对账明细并记录退款权威日期。自动归集按批次及余额交易核实；手工款需选择经确认的交易范围。核准后以独立冲减记录记入当前允许周期。"
+        }
+      ]
+    },
+    {
+      "id": "case.commerce.settlement.payout-trace",
+      "version": 1,
+      "type": "CASE",
+      "title": "销售调节项与出款明细的核对案例",
+      "summary": "即使金额一致仍应核对凭证主体、币种及期间。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "结算岗位把支付、退回、平台费用和出款分开保留，差额确认必有据，历史批次保持原版本。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "构拟账期锁定后退款 120 元，原交易 450 元，当前到账批次 323 元并含 7 元渠道费。",
+        "observation": "Stripe 自动出款能查入选项目，手工出款无平台原交易直接分组。Shopify 销售报表单列订单调整与发生时间。",
+        "limits": "构拟账单无实际入账依据，税费和会计日需取得正式政策。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "即使金额一致仍应核对凭证主体、币种及期间。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "自动出款可回读所含交易，手工出款需要商户自行划定范围。",
+          "evidence": [
+            {
+              "source": "src.stripe.automatic-payout-membership",
+              "locator": "Payout reconciliation / Reconciliation for manual payouts",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "销售报表看具体订单，不等同资金搬运批次。",
+          "evidence": [
+            {
+              "source": "src.shopify.sales-report-adjustment-timing",
+              "locator": "Understanding sales reports and data",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "check.commerce.settlement.payout-trace",
+      "version": 1,
+      "type": "CHECK",
+      "title": "已锁账期、退款与到账责任回读",
+      "summary": "原单保留，重复消息只建一次冲减；当期净出款 323 元持有独立交易组成。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "结算岗位把支付、退回、平台费用和出款分开保留，差额确认必有据，历史批次保持原版本。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "原支付 450 元，原期间已结束。后续退款 120 元与出款费 7 元，本期有重复送来的退款回执。",
+        "action": "回看旧结算单，按退款键核本期冲减，查看结算差异台和自动出款明细；把手工付款留待凭证。",
+        "assertions": "原单保留，重复消息只建一次冲减；当期净出款 323 元持有独立交易组成。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "原单保留，重复消息只建一次冲减；当期净出款 323 元持有独立交易组成。"
+        }
+      ]
+    },
+    {
+      "id": "case.commerce.support.disclosure",
+      "version": 1,
+      "type": "CASE",
+      "title": "私有订单续办与渠道评价升级",
+      "summary": "按资料的实际用途区分客服账号校验、投诉和渠道受理。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.support",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按原订单、渠道和授权分派客服，仅有权时回读买家资料与差错原因，留交接和恢复凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "买家从聊天链接进入，出现未签收和评价不能处理。受托客服无权看买家姓名及地址。",
+        "observation": "Shopify 订单状态可以根据登录及订单验证展示不同信息。有赞差评助手仅在列明的外卖渠道支持特定申诉。值班先确认归属，按渠道号升级。",
+        "limits": "账户验证、申诉时限、录音取证权限需现场核对，构拟客服账号无访问真实资料。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按资料的实际用途区分客服账号校验、投诉和渠道受理。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "私有订单资料在未获充分验证时有展示限制。",
+          "evidence": [
+            {
+              "source": "src.shopify.order-status-sharing-scope",
+              "locator": "Protecting order status page information",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "差评申诉能力受第三方渠道限制。",
+          "evidence": [
+            {
+              "source": "src.youzan.low-rating-channel-appeal",
+              "locator": "功能说明 / 差评申诉",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rule.commerce.support.disclosure",
+      "version": 1,
+      "type": "RULE",
+      "title": "客服最小披露、转派与回源",
+      "summary": "先查原订单权威和当前授予权限，回传脱敏片段与下一步。需要升级时把理由和非敏感原编号交给受权岗位，渠道申诉用独立回执。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.support",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按原订单、渠道和授权分派客服，仅有权时回读买家资料与差错原因，留交接和恢复凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "工单最初来源于已转发链接，本次服务由外包客服接手，原收货人未完成主体核验。",
+        "decision": "先查原订单权威和当前授予权限，回传脱敏片段与下一步。需要升级时把理由和非敏感原编号交给受权岗位，渠道申诉用独立回执。",
+        "counterexample": "账号关联状态有冲突时暂存并只展示公开帮助入口、待证主题和安全联系方式，禁止导出个人地址。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "先查原订单权威和当前授予权限，回传脱敏片段与下一步。需要升级时把理由和非敏感原编号交给受权岗位，渠道申诉用独立回执。"
+        }
+      ]
+    },
+    {
+      "id": "flow.commerce.support.transfer-receipts",
+      "version": 1,
+      "type": "FLOW",
+      "title": "客服交接、渠道核验及回访",
+      "summary": "按原业务对象和授权处理工单。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.support",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按原订单、渠道和授权分派客服，仅有权时回读买家资料与差错原因，留交接和恢复凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "订单未签收经聊天转发进入客服。",
+        "steps": "验证原单；升级与回访",
+        "branches": "评判来自有权渠道或原订单，不能从前台评论推断。；确认授权与工单状态"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按原业务对象和授权处理工单。"
+        }
+      ]
+    },
+    {
+      "id": "check.commerce.support.transfer-receipts",
+      "version": 1,
+      "type": "CHECK",
+      "title": "聊天转单时验证原订单及投诉渠道",
+      "summary": "只有获准岗位回看授权字段，非本人只能得到授权摘要；渠道分开走查，不重复提交旧申诉。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.support",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按原订单、渠道和授权分派客服，仅有权时回读买家资料与差错原因，留交接和恢复凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "不同身份重开同一聊天链接；有一个外卖渠道支持申诉，另一个在当前后台不支持。",
+        "action": "选择本人、获准客服和未授权操作者分别读取。验证工单转派后最小读权限和申诉结果。",
+        "assertions": "只有获准岗位回看授权字段，非本人只能得到授权摘要；渠道分开走查，不重复提交旧申诉。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "只有获准岗位回看授权字段，非本人只能得到授权摘要；渠道分开走查，不重复提交旧申诉。"
+        }
+      ]
+    },
+    {
+      "id": "scn.commerce.support.authority-transfer",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "换班后承接原订单客服工单",
+      "summary": "限制访问到当前有权工单事实。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.support",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按原订单、渠道和授权分派客服，仅有权时回读买家资料与差错原因，留交接和恢复凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "用户从客服向物流移交，前次客服的临时授权已过期。",
+        "path": "根据当前岗位、对象与授权检查范围，再确认转派或引导用户补证。",
+        "outcome": "当前坐席和接收岗位能复看同一工单回执；越权终端无法看到原订单私有资料。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "限制访问到当前有权工单事实。"
+        }
+      ]
+    },
+    {
+      "id": "fn.commerce.support.transfer-receipts",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "披露前复核当前客服及原单",
+      "summary": "以当前授权确定字段，必要时提交转派。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.support",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按原订单、渠道和授权分派客服，仅有权时回读买家资料与差错原因，留交接和恢复凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "原订单引用、当前客服范围、渠道工单及客户验证结果。",
+        "behavior": "校验当前话术和原单权限，明确允许看、需要本人补证或转派。只输出有权摘要和受理号。",
+        "outcome": "接手人能以工单号读到当前授权范围，未授权岗位没有姓名、地址或支付信息。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "以当前授权确定字段，必要时提交转派。"
+        }
+      ]
+    },
+    {
+      "id": "ux.commerce.support.transfer-desk",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "工单交接与私有订单回查",
+      "summary": "确认能否代客户办理并带回可查的渠道回执。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.support",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按原订单、渠道和授权分派客服，仅有权时回读买家资料与差错原因，留交接和恢复凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "确认能否代客户办理并带回可查的渠道回执。",
+        "navigation": "客户服务 / 工单 / 订单核验与转派",
+        "layout": "左侧保留工单与摘要，右侧标记每个字段的允许范围和待核条件。",
+        "elements": "原工单号用于定位已分配工单。订单身份核验用于明确是本人还是受委托岗位。披露范围用于只展示当前可授权字段。",
+        "actions": "按当前授权确认并转派。只传必要工单和授权摘要，实际处置可等待渠道票据。。",
+        "states": "授权待核。客户身份或目标岗位许可不足。保留原工单，指引本人完成验证，不展示私有字段。。",
+        "permissions": "只有工单范围内的有权岗可读原对象。原始身份凭证由其授权服务管理。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "确认能否代客户办理并带回可查的渠道回执。"
+        }
+      ]
+    },
+    {
+      "id": "flow.commerce.catalog.channel-review-receipt",
+      "version": 1,
+      "type": "FLOW",
+      "title": "商品上下架的逐渠道状态迁移",
+      "summary": "按同一 SKU 继续售后及核对新交易条件。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.product",
+        "terminal": "terminal.ops"
+      },
+      "scope": "发布按商品和渠道复核可见、可售、新订单及历史承诺，当前商品编号和修订可核对。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "SKU 原渠道仍有待交付订单。",
+        "steps": "查目标渠道；核准位置",
+        "branches": "隐藏或失效后保留历史原单；待审核沿原渠道查状态。；商品和权限版本有效"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按同一 SKU 继续售后及核对新交易条件。"
+        }
+      ]
+    },
+    {
+      "id": "flow.commerce.inventory.stock-to-receipt",
+      "version": 1,
+      "type": "FLOW",
+      "title": "库存承诺、支付及释放的核对轨迹",
+      "summary": "有库存才能重建履约，对迟到收款保留独立退款。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.inventory",
+        "terminal": "terminal.ops"
+      },
+      "scope": "用同一 SKU 与库位的实存、预占、在途和拒收复核可售，区分资金成功和物品可交付。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "预占到期后收到成功回执。",
+        "steps": "定位同一预占；重建或冲回",
+        "branches": "超卖和重复退款都需要幂等保护，只有有权回执才结束。；库存及回执可确认"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "有库存才能重建履约，对迟到收款保留独立退款。"
+        }
+      ]
+    },
+    {
+      "id": "flow.commerce.settlement.payout-receipts",
+      "version": 1,
+      "type": "FLOW",
+      "title": "结算差异台用旧单反向说明本期调整",
+      "summary": "保持已经批准的结算单与之后的资金回执。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "结算岗位把支付、退回、平台费用和出款分开保留，差额确认必有据，历史批次保持原版本。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "渠道成功收款后原期间已经锁定，稍后收到一条退款结果。",
+        "steps": "确认原收款；冲减并核账",
+        "branches": "跨期负项保留原已结算信息，冲减或通道费用必须可查。；读取到有效退款回执且本期允许入账"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "保持已经批准的结算单与之后的资金回执。"
+        }
+      ]
+    },
+    {
+      "id": "flow.consumer.search.filter-empty-to-quote",
+      "version": 1,
+      "type": "FLOW",
+      "title": "找准型号、恢复筛选与回读成交资格",
+      "summary": "让型号和候选在返回列表或改价情况下仍可追溯。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.search",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "只记录从目标型号和条件筛选到明确报价的消费者找货过程，支持空结果恢复和安全转结算。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "从手机搜索型号 M2，选深蓝和当天配送后为空；移除配送条件后有商品，结算页面的券仍可能失效。",
+        "steps": "定位原查询；确认结算输入",
+        "branches": "搜索结果不能兑现价格与物流承诺；用户同意后按当前有效候选提交。；消费者明确选择候选"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "让型号和候选在返回列表或改价情况下仍可追溯。"
+        }
+      ]
+    },
+    {
+      "id": "check.consumer.cart.resume-cross-session",
+      "version": 1,
+      "type": "CHECK",
+      "title": "从旧购物车继续时失效优惠、新价和不变已付款记录",
+      "summary": "只受理一次最新允许订单。旧车数量与购物意图保留，已失效权益不可提交，已支付历史仍可查询。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.order",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "继续原购物车时核对当前用户、有效优惠、数量及仓位。对旧会话保存购买意图，重新确认变化的价格和履约。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "构拟旧车 M2 两件 99 元，优惠失效和商品改价后，用户在另一个终端重新打开，第一终端正尝试提交。另有已付款历史订单。",
+        "action": "读取两端同一份购物意图，按当前账号与商品行重报价。取消旧首单动作，展示差价，只有用户确认的当前版本可提交；用已付凭证查历史。",
+        "assertions": "只受理一次最新允许订单。旧车数量与购物意图保留，已失效权益不可提交，已支付历史仍可查询。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "只受理一次最新允许订单。旧车数量与购物意图保留，已失效权益不可提交，已支付历史仍可查询。"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.cap.ecommerce.brand.has-scenario.scn.ecommerce.brand-operator-receipts",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.ecommerce.brand@1",
+      "target": "scn.ecommerce.brand-operator-receipts@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.ecommerce.brand-operator-receipts.realized-by.fn.ecommerce.brand-operator-receipts",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.ecommerce.brand-operator-receipts@1",
+      "target": "fn.ecommerce.brand-operator-receipts@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.ecommerce.brand-operator-receipts.governs.fn.ecommerce.brand-operator-receipts",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.ecommerce.brand-operator-receipts@1",
+      "target": "fn.ecommerce.brand-operator-receipts@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.ecommerce.brand-operator-receipts.related-to.fn.ecommerce.brand-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.ecommerce.brand-operator-receipts@1",
+      "target": "fn.ecommerce.brand-operator-receipts@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.ecommerce.brand-operator-receipts.related-to.rule.ecommerce.brand-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.ecommerce.brand-operator-receipts@1",
+      "target": "rule.ecommerce.brand-operator-receipts@1",
+      "reason": "下游操作按原规则和当次回执判断能否执行。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.ecommerce.brand-operator-receipts.related-to.flow.ecommerce.brand-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.ecommerce.brand-operator-receipts@1",
+      "target": "flow.ecommerce.brand-operator-receipts@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.ecommerce.brand-operator-receipts.related-to.check.ecommerce.brand-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "scn.ecommerce.brand-operator-receipts@1",
+      "target": "check.ecommerce.brand-operator-receipts@1",
+      "reason": "可用原场景输入复做正向与失败分支并对照权威凭证。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.ecommerce.review.has-scenario.scn.ecommerce.review-operator-receipts",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.ecommerce.review@1",
+      "target": "scn.ecommerce.review-operator-receipts@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.ecommerce.review-operator-receipts.realized-by.fn.ecommerce.review-operator-receipts",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.ecommerce.review-operator-receipts@1",
+      "target": "fn.ecommerce.review-operator-receipts@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.ecommerce.review-operator-receipts.governs.fn.ecommerce.review-operator-receipts",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.ecommerce.review-operator-receipts@1",
+      "target": "fn.ecommerce.review-operator-receipts@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.ecommerce.review-operator-receipts.related-to.fn.ecommerce.review-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.ecommerce.review-operator-receipts@1",
+      "target": "fn.ecommerce.review-operator-receipts@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.ecommerce.review-operator-receipts.related-to.rule.ecommerce.review-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.ecommerce.review-operator-receipts@1",
+      "target": "rule.ecommerce.review-operator-receipts@1",
+      "reason": "下游操作按原规则和当次回执判断能否执行。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.ecommerce.review-operator-receipts.related-to.flow.ecommerce.review-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.ecommerce.review-operator-receipts@1",
+      "target": "flow.ecommerce.review-operator-receipts@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.ecommerce.review-operator-receipts.related-to.check.ecommerce.review-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "scn.ecommerce.review-operator-receipts@1",
+      "target": "check.ecommerce.review-operator-receipts@1",
+      "reason": "可用原场景输入复做正向与失败分支并对照权威凭证。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.ecommerce.supply.has-scenario.scn.ecommerce.supply-operator-receipts",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.ecommerce.supply@1",
+      "target": "scn.ecommerce.supply-operator-receipts@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.ecommerce.supply-operator-receipts.realized-by.fn.ecommerce.supply-operator-receipts",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.ecommerce.supply-operator-receipts@1",
+      "target": "fn.ecommerce.supply-operator-receipts@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.ecommerce.supply-operator-receipts.governs.fn.ecommerce.supply-operator-receipts",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.ecommerce.supply-operator-receipts@1",
+      "target": "fn.ecommerce.supply-operator-receipts@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.ecommerce.supply-operator-receipts.related-to.fn.ecommerce.supply-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.ecommerce.supply-operator-receipts@1",
+      "target": "fn.ecommerce.supply-operator-receipts@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.ecommerce.supply-operator-receipts.related-to.rule.ecommerce.supply-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.ecommerce.supply-operator-receipts@1",
+      "target": "rule.ecommerce.supply-operator-receipts@1",
+      "reason": "下游操作按原规则和当次回执判断能否执行。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.ecommerce.supply-operator-receipts.related-to.flow.ecommerce.supply-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.ecommerce.supply-operator-receipts@1",
+      "target": "flow.ecommerce.supply-operator-receipts@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.ecommerce.supply-operator-receipts.related-to.check.ecommerce.supply-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "scn.ecommerce.supply-operator-receipts@1",
+      "target": "check.ecommerce.supply-operator-receipts@1",
+      "reason": "可用原场景输入复做正向与失败分支并对照权威凭证。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.shop.governance.has-scenario.scn.ecommerce.governance-operator-receipts",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.shop.governance@1",
+      "target": "scn.ecommerce.governance-operator-receipts@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.ecommerce.governance-operator-receipts.realized-by.fn.ecommerce.governance-operator-receipts",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.ecommerce.governance-operator-receipts@1",
+      "target": "fn.ecommerce.governance-operator-receipts@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.ecommerce.governance-operator-receipts.governs.fn.ecommerce.governance-operator-receipts",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.ecommerce.governance-operator-receipts@1",
+      "target": "fn.ecommerce.governance-operator-receipts@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.ecommerce.governance-operator-receipts.related-to.fn.ecommerce.governance-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.ecommerce.governance-operator-receipts@1",
+      "target": "fn.ecommerce.governance-operator-receipts@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.ecommerce.governance-operator-receipts.related-to.rule.ecommerce.governance-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.ecommerce.governance-operator-receipts@1",
+      "target": "rule.ecommerce.governance-operator-receipts@1",
+      "reason": "下游操作按原规则和当次回执判断能否执行。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.ecommerce.governance-operator-receipts.related-to.flow.ecommerce.governance-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.ecommerce.governance-operator-receipts@1",
+      "target": "flow.ecommerce.governance-operator-receipts@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.ecommerce.governance-operator-receipts.related-to.check.ecommerce.governance-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "scn.ecommerce.governance-operator-receipts@1",
+      "target": "check.ecommerce.governance-operator-receipts@1",
+      "reason": "可用原场景输入复做正向与失败分支并对照权威凭证。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.shop.analytics.has-scenario.scn.ecommerce.analysis-operator-receipts",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.shop.analytics@1",
+      "target": "scn.ecommerce.analysis-operator-receipts@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.ecommerce.analysis-operator-receipts.realized-by.fn.ecommerce.analysis-operator-receipts",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.ecommerce.analysis-operator-receipts@1",
+      "target": "fn.ecommerce.analysis-operator-receipts@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.ecommerce.analysis-operator-receipts.governs.fn.ecommerce.analysis-operator-receipts",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.ecommerce.analysis-operator-receipts@1",
+      "target": "fn.ecommerce.analysis-operator-receipts@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.ecommerce.analysis-operator-receipts.related-to.fn.ecommerce.analysis-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.ecommerce.analysis-operator-receipts@1",
+      "target": "fn.ecommerce.analysis-operator-receipts@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.ecommerce.analysis-operator-receipts.related-to.rule.ecommerce.analysis-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.ecommerce.analysis-operator-receipts@1",
+      "target": "rule.ecommerce.analysis-operator-receipts@1",
+      "reason": "下游操作按原规则和当次回执判断能否执行。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.ecommerce.analysis-operator-receipts.related-to.flow.ecommerce.analysis-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.ecommerce.analysis-operator-receipts@1",
+      "target": "flow.ecommerce.analysis-operator-receipts@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.ecommerce.analysis-operator-receipts.related-to.check.ecommerce.analysis-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "scn.ecommerce.analysis-operator-receipts@1",
+      "target": "check.ecommerce.analysis-operator-receipts@1",
+      "reason": "可用原场景输入复做正向与失败分支并对照权威凭证。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.commerce.category-versions.governs.fn.product.validate-variants",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.commerce.category-versions@1",
+      "target": "fn.product.validate-variants@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.commerce.category-migration.related-to.flow.commerce.category-migration",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.commerce.category-migration@1",
+      "target": "flow.commerce.category-migration@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.commerce.catalog.channel-state.related-to.case.commerce.catalog.channel-state",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.commerce.catalog.channel-state@1",
+      "target": "case.commerce.catalog.channel-state@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.commerce.inventory.claim-after-expiry.governs.fn.inventory.reserve-release",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.commerce.inventory.claim-after-expiry@1",
+      "target": "fn.inventory.reserve-release@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.commerce.inventory.intake-vs-reservation.related-to.rule.commerce.inventory.claim-after-expiry",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.commerce.inventory.intake-vs-reservation@1",
+      "target": "rule.commerce.inventory.claim-after-expiry@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.commerce.payment.refund-receipts.related-to.flow.commerce.payment.refund-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.commerce.payment.refund-receipts@1",
+      "target": "flow.commerce.payment.refund-receipts@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.commerce.price.channel-requote.related-to.ux.pricing.pricebook-editor",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.commerce.price.channel-requote@1",
+      "target": "ux.pricing.pricebook-editor@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.ecommerce.settlement.has-scenario.scn.commerce.settlement.later-adjustment",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.ecommerce.settlement@1",
+      "target": "scn.commerce.settlement.later-adjustment@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.rule.commerce.settlement.later-adjustment.governs.fn.commercial.approve-credit-adjustment",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.commerce.settlement.later-adjustment@1",
+      "target": "fn.commercial.approve-credit-adjustment@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.commerce.settlement.payout-trace.related-to.rule.commerce.settlement.later-adjustment",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.commerce.settlement.payout-trace@1",
+      "target": "rule.commerce.settlement.later-adjustment@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.commerce.support.disclosure.governs.fn.consumer.profile-service.authorized-support",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.commerce.support.disclosure@1",
+      "target": "fn.consumer.profile-service.authorized-support@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.commerce.support.transfer-receipts.related-to.flow.commerce.support.transfer-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.commerce.support.transfer-receipts@1",
+      "target": "flow.commerce.support.transfer-receipts@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.ecommerce.support.has-scenario.scn.commerce.support.authority-transfer",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.ecommerce.support@1",
+      "target": "scn.commerce.support.authority-transfer@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.commerce.support.authority-transfer.realized-by.fn.commerce.support.transfer-receipts",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.commerce.support.authority-transfer@1",
+      "target": "fn.commerce.support.transfer-receipts@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.commerce.support.transfer-desk.related-to.fn.commerce.support.transfer-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.commerce.support.transfer-desk@1",
+      "target": "fn.commerce.support.transfer-receipts@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.consumer.cart.resume-cross-session.related-to.ux.completeness.cart-recovery.workspace",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.consumer.cart.resume-cross-session@1",
+      "target": "ux.completeness.cart-recovery.workspace@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    }
+  ]
+}

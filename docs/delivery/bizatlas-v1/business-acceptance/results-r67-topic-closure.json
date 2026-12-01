@@ -1,0 +1,2953 @@
+{
+  "release": 67,
+  "reviewedBusinessTasks": [
+    {
+      "id": "BA01",
+      "primary": "membership.onboarding",
+      "modules": [
+        "membership.onboarding",
+        "membership.account"
+      ],
+      "packSections": [
+        "ACCESS_PATTERN",
+        "CAPABILITY",
+        "CASE",
+        "CHECK",
+        "DOMAIN_MODEL",
+        "FLOW",
+        "FUNCTION",
+        "MENU",
+        "METRIC",
+        "RULE",
+        "SCENARIO",
+        "UX_PATTERN"
+      ],
+      "reading": "fn.account.resend-and-order-resume@1",
+      "mcp": true,
+      "proof": {
+        "验证码,重试": [
+          "fn.account.resend-and-order-resume@1"
+        ],
+        "会话,撤销": [
+          "cap.account.session-control@1",
+          "fn.account.session-control.operate@1",
+          "rule.account.session-control.conditions@1",
+          "check.account.full-entry-acceptance@1",
+          "fn.account.verified-recovery.operate@1",
+          "rule.account.verified-recovery.conditions@1",
+          "scn.account.resend-and-order-resume@1",
+          "fn.account.resend-and-order-resume@1"
+        ],
+        "找回|恢复,本人": [
+          "ux.account.login-entry@1",
+          "access.account.secure-roles@1",
+          "ux.consumer.profile-service.overview@1",
+          "scn.account.change-email@1",
+          "ux.account.identity-detail@2",
+          "ux.account.security-and-devices@1",
+          "model.consumer.profile-service@1"
+        ]
+      }
+    },
+    {
+      "id": "BA02",
+      "primary": "marketing.coupon",
+      "modules": [
+        "marketing.coupon"
+      ],
+      "packSections": [
+        "CAPABILITY",
+        "CASE",
+        "CHECK",
+        "DOMAIN_MODEL",
+        "FLOW",
+        "FUNCTION",
+        "MENU",
+        "METRIC",
+        "RULE",
+        "SCENARIO",
+        "UX_PATTERN"
+      ],
+      "reading": "scn.coupon.stop-issuance@1",
+      "mcp": true,
+      "proof": {
+        "预算,停发": [
+          "scn.coupon.stop-issuance@1",
+          "model.coupon.funding-receipt@1",
+          "check.coupon.stop-and-reconcile@1",
+          "ux.coupon.issuance-control@1"
+        ],
+        "核销,部分退款": [
+          "flow.coupon.lifecycle@1",
+          "fn.coupon.restore@1",
+          "scn.coupon.restore@1",
+          "cap.coupon.redemption-reversal@1",
+          "model.coupon.funding-receipt@1",
+          "check.coupon.stop-and-reconcile@1"
+        ],
+        "券,回补": [
+          "flow.coupon.lifecycle@1",
+          "scn.coupon.restore@1",
+          "ux.coupon.redemption-ledger@1",
+          "model.coupon.funding-receipt@1",
+          "ux.coupon.issuance-control@1",
+          "case.coupon.mall-scope-and-timeout@1"
+        ]
+      }
+    },
+    {
+      "id": "BA03",
+      "primary": "discovery.search-ops",
+      "modules": [
+        "discovery.search-ops",
+        "discovery.synonyms"
+      ],
+      "packSections": [
+        "CAPABILITY",
+        "CASE",
+        "CHECK",
+        "DOMAIN_MODEL",
+        "FLOW",
+        "FUNCTION",
+        "MENU",
+        "METRIC",
+        "RULE",
+        "SCENARIO",
+        "UX_PATTERN"
+      ],
+      "reading": "case.search.synonym-platform-semantics@1",
+      "mcp": true,
+      "proof": {
+        "型号,同义词": [
+          "case.search.synonym-platform-semantics@1"
+        ],
+        "词表,回滚": [
+          "ux.search.query-diagnostics@1",
+          "flow.search.policy-release@1",
+          "ux.search.strategy-workbench@1"
+        ],
+        "索引,生效": [
+          "ux.search.query-diagnostics@1",
+          "fn.search.release-policy@1",
+          "flow.search.policy-release@1",
+          "ux.search.lexicon-release-receipts@1",
+          "fn.search.inspect-live-lexicon@1",
+          "rule.search.lexicon-live-gate@1",
+          "check.discovery.query-intent-operator-receipts@1",
+          "cap.search.synonym-effectiveness@1"
+        ]
+      }
+    },
+    {
+      "id": "BA04",
+      "primary": "discovery.delivery",
+      "modules": [
+        "discovery.delivery",
+        "discovery.billing",
+        "discovery.budget-bid"
+      ],
+      "packSections": [
+        "ACCESS_PATTERN",
+        "CAPABILITY",
+        "CASE",
+        "CHECK",
+        "DOMAIN_MODEL",
+        "FLOW",
+        "FUNCTION",
+        "MENU",
+        "METRIC",
+        "RULE",
+        "SCENARIO",
+        "UX_PATTERN"
+      ],
+      "reading": "check.ads.two-region-delivery@1",
+      "mcp": true,
+      "proof": {
+        "共享预算,停投": [
+          "check.ads.two-region-delivery@1"
+        ],
+        "频控,排除": [
+          "case.ads.two-region-delivery.platform-practice@1",
+          "scn.ads.two-region-delivery.preflight@1",
+          "fn.ads.two-region-delivery.preflight@1",
+          "rule.ads.two-region-delivery.preflight@1",
+          "ux.ads.two-region-delivery.preflight@1",
+          "check.ads.two-region-delivery@1"
+        ],
+        "冲回,账期": [
+          "ux.ads.invoice-reconciliation.adjust@1",
+          "flow.ads.invoice-reconciliation@1",
+          "check.ads.invoice-reconciliation@1"
+        ]
+      }
+    },
+    {
+      "id": "BA05",
+      "primary": "c-end.profile",
+      "modules": [
+        "c-end.profile"
+      ],
+      "packSections": [
+        "ACCESS_PATTERN",
+        "CAPABILITY",
+        "CASE",
+        "CHECK",
+        "DOMAIN_MODEL",
+        "FLOW",
+        "FUNCTION",
+        "MENU",
+        "METRIC",
+        "RULE",
+        "SCENARIO",
+        "UX_PATTERN"
+      ],
+      "reading": "scn.consumer.profile-service.overview@1",
+      "mcp": true,
+      "proof": {
+        "券,积分": [
+          "scn.consumer.profile-service.overview@1",
+          "fn.consumer.profile-service.overview@1",
+          "rule.consumer.profile-service.overview@1",
+          "ux.consumer.profile-service.overview@1",
+          "model.consumer.profile-service@1",
+          "check.consumer.profile-service@1"
+        ],
+        "账户,授权": [
+          "rule.consumer.profile-service.authorized-support@1",
+          "ux.consumer.profile-service.authorized-support@1",
+          "model.consumer.profile-service@1",
+          "check.consumer.profile-service@1",
+          "access.consumer.profile-order-grants@1",
+          "cap.consumer.order-grant-prompt@1"
+        ],
+        "退款,原单": [
+          "ux.consumer.order-parcel-service@1",
+          "scn.consumer.profile-service.overview@1",
+          "fn.consumer.profile-service.overview@1",
+          "rule.consumer.profile-service.overview@1",
+          "check.consumer.profile-service@1"
+        ]
+      }
+    },
+    {
+      "id": "BA06",
+      "primary": "c-end.notifications",
+      "modules": [
+        "c-end.notifications",
+        "c-end.orders"
+      ],
+      "packSections": [
+        "CAPABILITY",
+        "CASE",
+        "CHECK",
+        "DOMAIN_MODEL",
+        "FLOW",
+        "FUNCTION",
+        "MENU",
+        "METRIC",
+        "RULE",
+        "SCENARIO",
+        "UX_PATTERN"
+      ],
+      "reading": "case.consumer.order-notice-recovery.platform-practice@1",
+      "mcp": true,
+      "proof": {
+        "撤回,邮件": [
+          "case.consumer.order-notice-recovery.platform-practice@1",
+          "rule.consumer.order-notice-recovery.inbox@1",
+          "model.consumer.order-notice-recovery@1",
+          "flow.consumer.order-notice-recovery@1",
+          "check.consumer.order-notice-recovery@1"
+        ],
+        "晚到,原单|原对象": [
+          "ux.consumer.order-notice-recovery.inbox@1",
+          "check.consumer.order-notice-recovery@1"
+        ],
+        "去重,退款": [
+          "check.consumer.order-notice-recovery@1"
+        ]
+      }
+    },
+    {
+      "id": "BA07",
+      "primary": "marketing.new-users",
+      "modules": [
+        "marketing.new-users",
+        "marketing.coupon"
+      ],
+      "packSections": [
+        "ACCESS_PATTERN",
+        "CAPABILITY",
+        "CASE",
+        "CHECK",
+        "DOMAIN_MODEL",
+        "FLOW",
+        "FUNCTION",
+        "MENU",
+        "METRIC",
+        "RULE",
+        "SCENARIO",
+        "UX_PATTERN"
+      ],
+      "reading": "cap.coupon.redemption-reversal@1",
+      "mcp": true,
+      "proof": {
+        "同一,券": [
+          "cap.coupon.redemption-reversal@1",
+          "case.growth.first-order-entry.platform-practice@1",
+          "scn.growth.first-order-entry.claim@1",
+          "fn.growth.first-order-entry.claim@1",
+          "rule.growth.first-order-entry.claim@1",
+          "ux.growth.first-order-entry.claim@1",
+          "scn.growth.first-order-entry.configure@1",
+          "check.growth.first-order-entry@1"
+        ],
+        "部分退款,有效": [
+          "cap.coupon.redemption-reversal@1",
+          "check.growth.first-order-entry@1",
+          "flow.coupon.lifecycle@1",
+          "fn.coupon.restore@1",
+          "scn.coupon.restore@1",
+          "model.coupon.funding-receipt@1"
+        ],
+        "预算,核销": [
+          "model.growth.first-order-entry@1",
+          "flow.growth.first-order-entry@1",
+          "check.growth.first-order-entry@1",
+          "cap.coupon.lifecycle@1",
+          "flow.coupon.lifecycle@1",
+          "ux.coupon.redemption-ledger@1",
+          "cap.coupon.funding-halt@1",
+          "scn.coupon.stop-issuance@1"
+        ]
+      }
+    },
+    {
+      "id": "BA08",
+      "primary": "marketing.task",
+      "modules": [
+        "marketing.task"
+      ],
+      "packSections": [
+        "CAPABILITY",
+        "CASE",
+        "CHECK",
+        "DOMAIN_MODEL",
+        "FLOW",
+        "FUNCTION",
+        "MENU",
+        "METRIC",
+        "RULE",
+        "SCENARIO",
+        "UX_PATTERN"
+      ],
+      "reading": "cap.marketing.checkin@1",
+      "mcp": true,
+      "proof": {
+        "周期,迟到": [
+          "cap.marketing.checkin@1",
+          "case.growth.task-reward.platform-practice@1",
+          "rule.growth.task-reward.progress@1",
+          "model.growth.task-reward@1",
+          "check.growth.task-reward@1",
+          "metric.growth.task-reward@1"
+        ],
+        "贡献,撤销": [
+          "scn.growth.task-reward.operator@1",
+          "fn.growth.task-reward.operator@1",
+          "model.growth.task-reward@1",
+          "check.growth.task-reward@1",
+          "metric.growth.task-reward@1"
+        ],
+        "发放,意图": [
+          "cap.benefit.delivery-ledger@1",
+          "check.growth.task-reward@1"
+        ]
+      }
+    },
+    {
+      "id": "BA09",
+      "primary": "marketing.invite",
+      "modules": [
+        "marketing.invite",
+        "marketing.benefit-center"
+      ],
+      "packSections": [
+        "CAPABILITY",
+        "CASE",
+        "CHECK",
+        "DOMAIN_MODEL",
+        "FLOW",
+        "FUNCTION",
+        "MENU",
+        "METRIC",
+        "RULE",
+        "SCENARIO",
+        "UX_PATTERN"
+      ],
+      "reading": "scn.growth.referral-reward.bind@1",
+      "mcp": true,
+      "proof": {
+        "首次,绑定": [
+          "scn.growth.referral-reward.bind@1",
+          "fn.growth.referral-reward.bind@1",
+          "rule.growth.referral-reward.bind@1",
+          "check.growth.referral-reward@1"
+        ],
+        "冷却,退款": [
+          "scn.growth.referral-reward.settle@1",
+          "fn.growth.referral-reward.settle@1",
+          "check.growth.referral-reward@1",
+          "metric.growth.referral-reward@1"
+        ],
+        "双边|双方,回执|幂等": [
+          "ux.growth.referral-reward.bind@1",
+          "ux.growth.referral-reward.settle@1",
+          "model.growth.referral-reward@1"
+        ]
+      }
+    },
+    {
+      "id": "BA10",
+      "primary": "membership.points",
+      "modules": [
+        "membership.points"
+      ],
+      "packSections": [
+        "ACCESS_PATTERN",
+        "CAPABILITY",
+        "CASE",
+        "CHECK",
+        "DOMAIN_MODEL",
+        "FLOW",
+        "FUNCTION",
+        "MENU",
+        "METRIC",
+        "RULE",
+        "SCENARIO",
+        "UX_PATTERN"
+      ],
+      "reading": "fn.points.credit-from-order@1",
+      "mcp": true,
+      "proof": {
+        "积分,批次": [
+          "fn.points.credit-from-order@1",
+          "scn.points.redeem-held-reward@1",
+          "fn.points.reserve-and-settle@1",
+          "rule.points.expiry-and-holds@1",
+          "model.points.account-ledger@1",
+          "check.points.expiry-refund-race@1",
+          "ux.points.account-console@1",
+          "case.points.refund-kind-and-expiry@1"
+        ],
+        "兑换,过期|到期": [
+          "cap.membership.points@1",
+          "rule.points.expiry-and-holds@1",
+          "flow.points.order-reward-reversal@1",
+          "check.points.expiry-refund-race@1",
+          "ux.points.consumer-wallet@1",
+          "case.points.refund-kind-and-expiry@1",
+          "check.points.refund-kind-and-expiry@1"
+        ],
+        "退款,流水": [
+          "cap.membership.points@1",
+          "scn.points.partial-refund-adjustment@1",
+          "fn.points.refund-reconciliation@1",
+          "model.points.account-ledger@1",
+          "flow.points.order-reward-reversal@1",
+          "check.points.expiry-refund-race@1",
+          "ux.points.account-console@1",
+          "ux.points.consumer-wallet@1"
+        ]
+      }
+    },
+    {
+      "id": "BA11",
+      "primary": "membership.tier",
+      "modules": [
+        "membership.tier",
+        "membership.benefit"
+      ],
+      "packSections": [
+        "CAPABILITY",
+        "CASE",
+        "CHECK",
+        "DOMAIN_MODEL",
+        "FLOW",
+        "FUNCTION",
+        "MENU",
+        "RULE",
+        "SCENARIO",
+        "UX_PATTERN"
+      ],
+      "reading": "cap.operation.tier@1",
+      "mcp": true,
+      "proof": {
+        "等级,退款|退货": [
+          "cap.operation.tier@1",
+          "scn.operation.tier@1",
+          "fn.operation.tier.operate@1",
+          "rule.operation.tier.conditions@1",
+          "case.operation.tier.case@1",
+          "check.operation.tier.acceptance@1",
+          "case.operation.benefit.case@1"
+        ],
+        "等级,资格": [
+          "cap.membership.tier@1",
+          "cap.operation.tier@1",
+          "scn.operation.tier@1",
+          "fn.operation.tier.operate@1",
+          "rule.operation.tier.conditions@1",
+          "ux.operation.tier.workspace@1",
+          "flow.operation.tier.lifecycle@1",
+          "case.operation.tier.case@1"
+        ],
+        "权益,续发|失效|去重发放": [
+          "flow.membership.tier-recalculation@1"
+        ]
+      }
+    },
+    {
+      "id": "BA12",
+      "primary": "ecommerce.store",
+      "modules": [
+        "ecommerce.store",
+        "ecommerce.merchant"
+      ],
+      "packSections": [
+        "CAPABILITY",
+        "CASE",
+        "CHECK",
+        "FLOW",
+        "FUNCTION",
+        "MENU",
+        "METRIC",
+        "RULE",
+        "SCENARIO",
+        "UX_PATTERN"
+      ],
+      "reading": "cap.shop.intake@2",
+      "mcp": true,
+      "proof": {
+        "资质,审核": [
+          "cap.shop.intake@2",
+          "cap.shop.qualification@2",
+          "ux.shop.list@2",
+          "ux.shop.review@2"
+        ],
+        "停业|冻结,订单": [
+          "scn.shop.exit-open-orders@1",
+          "rule.shop.exit-open-orders@1",
+          "ux.shop.exit-open-orders@1",
+          "check.shop.exit-open-orders@1"
+        ],
+        "保证金,退回|结算": [
+          "scn.shop.exit-open-orders@1",
+          "fn.shop.exit-open-orders@1",
+          "rule.shop.exit-open-orders@1",
+          "ux.shop.exit-open-orders@1",
+          "flow.shop.exit-open-orders@1",
+          "check.shop.exit-open-orders@1"
+        ]
+      }
+    },
+    {
+      "id": "BA13",
+      "primary": "ecommerce.cart",
+      "modules": [
+        "ecommerce.cart",
+        "c-end.checkout"
+      ],
+      "packSections": [
+        "CAPABILITY",
+        "CASE",
+        "CHECK",
+        "FLOW",
+        "FUNCTION",
+        "MENU",
+        "METRIC",
+        "RULE",
+        "SCENARIO",
+        "UX_PATTERN"
+      ],
+      "reading": "cap.ecommerce.cart@1",
+      "mcp": true,
+      "proof": {
+        "失效,恢复": [
+          "cap.ecommerce.cart@1",
+          "scn.consumer.requote@2",
+          "cap.completeness.cart-recovery@1",
+          "ux.completeness.cart-recovery.workspace@1",
+          "flow.completeness.cart-recovery.handoff@1",
+          "flow.consumer.storefront-to-service@1",
+          "check.consumer.shelf-walkthrough@1"
+        ],
+        "商品,重新选择|可售|替代": [
+          "cap.ecommerce.cart@1",
+          "fn.consumer.preview-requote@2",
+          "scn.consumer.requote@2",
+          "ux.completeness.cart-recovery.workspace@1"
+        ],
+        "结算,确认": [
+          "fn.consumer.preview-requote@2",
+          "scn.consumer.requote@2",
+          "cap.completeness.cart-recovery@1",
+          "scn.completeness.cart-recovery@1",
+          "fn.completeness.cart-recovery.review@1",
+          "rule.completeness.cart-recovery.control@1",
+          "ux.completeness.cart-recovery.workspace@1",
+          "check.completeness.cart-recovery.acceptance@1"
+        ]
+      }
+    },
+    {
+      "id": "BA14",
+      "primary": "ecommerce.after-sale",
+      "modules": [
+        "ecommerce.after-sale",
+        "ecommerce.payment"
+      ],
+      "packSections": [
+        "CAPABILITY",
+        "CASE",
+        "CHECK",
+        "FLOW",
+        "FUNCTION",
+        "MENU",
+        "RULE",
+        "SCENARIO",
+        "UX_PATTERN"
+      ],
+      "reading": "ux.aftersale.split-refund-desk@1",
+      "mcp": true,
+      "proof": {
+        "分渠道|两路,退款": [
+          "ux.aftersale.split-refund-desk@1",
+          "case.aftersale.credit-card-wallet-refund@1"
+        ],
+        "原,回执": [
+          "scn.payment.partial-refund@1",
+          "flow.commerce.digital-rights-reconciliation@1",
+          "scn.aftersale.refund-linkage@1",
+          "scn.aftersale.escalation@1",
+          "rule.payment.refundable@1",
+          "ux.aftersale.split-refund-desk@1",
+          "case.aftersale.credit-card-wallet-refund@1",
+          "cap.payment.refund-reconcile@1"
+        ],
+        "重试,退款": [
+          "cap.aftersale.refund-linkage@1",
+          "scn.aftersale.refund-linkage@1",
+          "fn.aftersale.backcheck-original-refund@1",
+          "flow.commerce.reverse-after-sale@1",
+          "check.commerce.payment.refund-receipts@1"
+        ]
+      }
+    },
+    {
+      "id": "BA15",
+      "primary": "b-end.approval-routing",
+      "modules": [
+        "b-end.approval-routing"
+      ],
+      "packSections": [
+        "CAPABILITY",
+        "CASE",
+        "CHECK",
+        "FLOW",
+        "FUNCTION",
+        "MENU",
+        "RULE",
+        "SCENARIO",
+        "UX_PATTERN"
+      ],
+      "reading": "scn.approval.routing@1",
+      "mcp": true,
+      "proof": {
+        "转派,撤回": [
+          "scn.approval.routing@1",
+          "rule.approval.version-and-owner@1",
+          "ux.approval.routing-and-conflict-desk@1",
+          "fn.approval.withdrawal-and-correction@1",
+          "rule.approval.withdrawal-and-correction@1",
+          "flow.approval.withdrawal-and-correction@1",
+          "check.approval.withdrawal-and-correction@1"
+        ],
+        "并发,版本": [
+          "check.approval.concurrent-decision-and-overdue@1",
+          "rule.approval.withdrawal-and-correction@1"
+        ],
+        "超期,回执|处理": [
+          "rule.approval.version-and-owner@1",
+          "check.approval.concurrent-decision-and-overdue@1",
+          "rule.approval.withdrawal-and-correction@1",
+          "flow.approval.withdrawal-and-correction@1",
+          "check.approval.withdrawal-and-correction@1"
+        ]
+      }
+    },
+    {
+      "id": "BA16",
+      "primary": "b-end.exchange",
+      "modules": [
+        "b-end.exchange"
+      ],
+      "packSections": [
+        "CAPABILITY",
+        "CASE",
+        "CHECK",
+        "FLOW",
+        "FUNCTION",
+        "MENU",
+        "RULE",
+        "SCENARIO",
+        "UX_PATTERN"
+      ],
+      "reading": "ux.generic.import-review@1",
+      "mcp": true,
+      "proof": {
+        "预览,失败": [
+          "ux.generic.import-review@1",
+          "cap.admin.partial-import-recovery@1",
+          "ux.admin.import-recovery-desk@1",
+          "scn.admin.import-recovery-revision@1",
+          "ux.operation.exchange.workspace@1"
+        ],
+        "行,重试": [
+          "cap.admin.partial-import-recovery@1",
+          "fn.admin.retry-uncommitted-import-rows@1",
+          "ux.admin.import-recovery-desk@1",
+          "scn.admin.import-recovery-revision@1",
+          "scn.operation.exchange@1",
+          "fn.operation.exchange.operate@1",
+          "rule.operation.exchange.conditions@1",
+          "ux.operation.exchange.workspace@1"
+        ],
+        "导出,权限|撤权": [
+          "ux.operation.exchange.workspace@1"
+        ]
+      }
+    },
+    {
+      "id": "BA17",
+      "primary": "commercialization.cps",
+      "modules": [
+        "commercialization.cps",
+        "commercialization.commission",
+        "commercialization.statement"
+      ],
+      "packSections": [
+        "CAPABILITY",
+        "CASE",
+        "CHECK",
+        "DOMAIN_MODEL",
+        "FLOW",
+        "FUNCTION",
+        "MENU",
+        "METRIC",
+        "RULE",
+        "SCENARIO",
+        "UX_PATTERN"
+      ],
+      "reading": "cap.commercialization.cps@1",
+      "mcp": true,
+      "proof": {
+        "退款,冲减|冲回": [
+          "cap.commercialization.cps@1",
+          "cap.commercialization.commission@1",
+          "fn.commercial.approve-credit-adjustment@1",
+          "check.commercial.late-refund@1",
+          "scn.completeness.commission-reconciliation@1",
+          "ux.completeness.commission-reconciliation.workspace@1",
+          "rule.completeness.commission-reconciliation.control@1",
+          "check.completeness.commission-reconciliation.acceptance@1"
+        ],
+        "佣金,归属": [
+          "fn.commercial.approve-credit-adjustment@1",
+          "check.commercial.late-refund@1",
+          "scn.completeness.commission-reconciliation@1",
+          "ux.completeness.commission-reconciliation.workspace@1",
+          "check.completeness.commission-reconciliation.acceptance@1",
+          "rule.commercial.cps-ops@1",
+          "ux.commercial.cps-ops@1",
+          "cap.completeness.commission-reconciliation@1"
+        ],
+        "跨期,账单": [
+          "model.commercial.usage-settlement@1",
+          "case.completeness.commission-reconciliation.comparison@1"
+        ]
+      }
+    },
+    {
+      "id": "BA18",
+      "primary": "open-platform.developer",
+      "modules": [
+        "open-platform.developer",
+        "open-platform.app",
+        "open-platform.authorization"
+      ],
+      "packSections": [
+        "ACCESS_PATTERN",
+        "CAPABILITY",
+        "CASE",
+        "CHECK",
+        "DOMAIN_MODEL",
+        "FLOW",
+        "FUNCTION",
+        "MENU",
+        "METRIC",
+        "RULE",
+        "SCENARIO",
+        "UX_PATTERN"
+      ],
+      "reading": "cap.integration.developer@1",
+      "mcp": true,
+      "proof": {
+        "授权,撤回|撤销": [
+          "cap.integration.developer@1",
+          "flow.integration.partner-journey@1",
+          "ux.integration.access-requests@1",
+          "check.integration.install-revocation@1",
+          "access.integration.installation-boundaries@1",
+          "case.integration.app-transition.platform-practice@1",
+          "rule.integration.app-transition.migration@1",
+          "check.integration.developer.registration-or-retirement@1"
+        ],
+        "迁移,版本": [
+          "ux.integration.app-transition.intake@1",
+          "scn.integration.app-transition.migration@1",
+          "fn.integration.app-transition.migration@1",
+          "ux.integration.app-transition.migration@1",
+          "model.integration.app-transition@1",
+          "check.integration.app-transition@1",
+          "metric.integration.app-transition@1",
+          "check.integration.developer.registration-or-retirement@1"
+        ],
+        "下架,申诉": [
+          "check.integration.app-transition@1"
+        ]
+      }
+    },
+    {
+      "id": "BA19",
+      "primary": "open-platform.webhook",
+      "modules": [
+        "open-platform.webhook"
+      ],
+      "packSections": [
+        "ACCESS_PATTERN",
+        "CAPABILITY",
+        "CASE",
+        "CHECK",
+        "FLOW",
+        "FUNCTION",
+        "MENU",
+        "RULE",
+        "SCENARIO",
+        "UX_PATTERN"
+      ],
+      "reading": "scn.integration.duplicate-delivery@1",
+      "mcp": true,
+      "proof": {
+        "重投|重放,乱序": [
+          "scn.integration.duplicate-delivery@1",
+          "fn.integration.revoked-replay@1"
+        ],
+        "订阅,权限|授权": [
+          "cap.integration.delivery@1",
+          "fn.integration.reconcile-event@1",
+          "ux.integration.event-log@1",
+          "flow.integration.partner-journey@1",
+          "scn.integration.revoked-replay@1",
+          "fn.integration.revoked-replay@1",
+          "rule.integration.revoked-replay@1",
+          "ux.integration.access-requests@1"
+        ],
+        "事件,回执": [
+          "ux.integration.event-log@1",
+          "check.integration.webhook-replay@1",
+          "flow.integration.partner-journey@1",
+          "access.integration.installation-boundaries@1",
+          "fn.integration.revoked-replay@1",
+          "check.integration.webhook.retry-strategy@1",
+          "check.integration.install-revocation@1",
+          "cap.integration.signature@1"
+        ]
+      }
+    },
+    {
+      "id": "BA20",
+      "primary": "crm.leads",
+      "modules": [
+        "crm.leads",
+        "crm.customers",
+        "crm.pipeline"
+      ],
+      "packSections": [
+        "ACCESS_PATTERN",
+        "CAPABILITY",
+        "CASE",
+        "CHECK",
+        "DOMAIN_MODEL",
+        "FLOW",
+        "FUNCTION",
+        "MENU",
+        "METRIC",
+        "RULE",
+        "SCENARIO",
+        "UX_PATTERN"
+      ],
+      "reading": "rule.crm.lead-recycle@1",
+      "mcp": true,
+      "proof": {
+        "线索,重复": [
+          "rule.crm.lead-recycle@1",
+          "access.crm.sales-data-boundary@1",
+          "check.crm.lead-handoff-once@1",
+          "metric.crm.qualification-cohort@1",
+          "fn.crm.review-identity-match@1",
+          "ux.crm.identity-review@1",
+          "cap.commercialization.lead@1"
+        ],
+        "并发,领取": [
+          "check.crm.lead-handoff-once@1"
+        ],
+        "商机,交接": [
+          "cap.crm.lead-management@1",
+          "ux.crm.lead-desk@1",
+          "flow.crm.inquiry-to-deal@1",
+          "check.crm.lead-handoff-once@1",
+          "model.crm.customer-lead-deal@1",
+          "metric.crm.qualification-cohort@1",
+          "fn.crm.accept-opportunity@1",
+          "scn.crm.qualify-or-nurture@1"
+        ]
+      }
+    },
+    {
+      "id": "BA21",
+      "primary": "crm.quotation-contract",
+      "modules": [
+        "crm.quotation-contract",
+        "erp.sales"
+      ],
+      "packSections": [
+        "CAPABILITY",
+        "CASE",
+        "CHECK",
+        "DOMAIN_MODEL",
+        "FLOW",
+        "FUNCTION",
+        "MENU",
+        "METRIC",
+        "RULE",
+        "SCENARIO",
+        "UX_PATTERN"
+      ],
+      "reading": "scn.crm.quote-contract-handoff@1",
+      "mcp": true,
+      "proof": {
+        "报价,版本": [
+          "scn.crm.quote-contract-handoff@1",
+          "fn.crm.confirm-quote-contract-version@1",
+          "rule.crm.accept-live-quote@1",
+          "ux.crm.enterprise-quote-contract@1",
+          "case.crm.quote.accepted-version-and-approval@1",
+          "check.crm.quote.review-to-contract@1",
+          "case.erp.sales-o2c-product-comparison@1",
+          "model.erp.order-to-delivery-commitment@1"
+        ],
+        "合同,签约|确认": [
+          "cap.crm.quote-contract-handoff@1",
+          "rule.crm.accept-live-quote@1",
+          "ux.crm.enterprise-quote-contract@1",
+          "flow.crm.inquiry-to-deal@1",
+          "cap.erp.sales@1",
+          "scn.erp.sales@1",
+          "cap.erp.customer-credit-release@1",
+          "rule.erp.credit-hold-revalidation@1"
+        ],
+        "分批,签收|交付": [
+          "case.erp.sales-o2c-product-comparison@1",
+          "ux.erp.sales-credit-and-delivery@1",
+          "cap.wms.outbound@1",
+          "cap.tms.shipment-freight@1",
+          "case.tms.transport-product-evidence@1",
+          "case.tms.lesaffre-handoffs@1",
+          "flow.tms.warehouse-to-freight@1"
+        ]
+      }
+    },
+    {
+      "id": "BA22",
+      "primary": "erp.procure-pay",
+      "modules": [
+        "erp.procure-pay"
+      ],
+      "packSections": [
+        "CAPABILITY",
+        "CASE",
+        "CHECK",
+        "DOMAIN_MODEL",
+        "FLOW",
+        "FUNCTION",
+        "MENU",
+        "METRIC",
+        "RULE",
+        "SCENARIO",
+        "UX_PATTERN"
+      ],
+      "reading": "check.erp.receipt-hold-release-on-revision@1",
+      "mcp": true,
+      "proof": {
+        "并发|并行,匹配": [
+          "check.erp.receipt-hold-release-on-revision@1",
+          "check.erp.partial-receipt-two-invoices-restart@1"
+        ],
+        "收货,冲回": [
+          "cap.erp.accept-posted-receipt@1",
+          "scn.erp.accept-posted-receipt@1",
+          "cap.erp.invoice-discrepancy-resolution@1",
+          "check.erp.concurrent-matching-limit@1",
+          "case.erp.erpnext-previous-document-checks@1",
+          "ux.erp.ap-hold-workbench@1",
+          "check.erp.partial-receipt-two-invoices-restart@1"
+        ],
+        "应付,冻结|暂挂|待复核": [
+          "case.erp.cross-product-invoice-controls@1",
+          "rule.erp.prepayment-and-receipt-branch@1",
+          "check.erp.partial-receipt-two-invoices-restart@1"
+        ]
+      }
+    },
+    {
+      "id": "BA23",
+      "primary": "erp.inventory",
+      "modules": [
+        "erp.inventory",
+        "wms.receiving"
+      ],
+      "packSections": [
+        "CAPABILITY",
+        "CASE",
+        "CHECK",
+        "DOMAIN_MODEL",
+        "FLOW",
+        "FUNCTION",
+        "MENU",
+        "METRIC",
+        "RULE",
+        "SCENARIO",
+        "UX_PATTERN"
+      ],
+      "reading": "scn.erp.inventory@1",
+      "mcp": true,
+      "proof": {
+        "盘点,差异": [
+          "scn.erp.inventory@1",
+          "cap.completeness.erp-inventory-ledger@1",
+          "fn.completeness.erp-inventory-ledger.review@1",
+          "ux.completeness.erp-inventory-ledger.workspace@1",
+          "flow.completeness.erp-inventory-ledger.handoff@1",
+          "metric.completeness.erp-inventory-ledger.measure@1",
+          "check.completeness.erp-inventory-ledger.acceptance@1",
+          "rule.erp.count-movement-source@1"
+        ],
+        "冻结|在途,原单": [
+          "scn.erp.count-movement-source@1",
+          "fn.erp.count-movement-source@1",
+          "rule.erp.count-movement-source@1",
+          "ux.erp.count-movement-source@1",
+          "check.erp.count-movement-source@1"
+        ],
+        "库存,回执": [
+          "flow.wms.inbound-handoffs@1",
+          "rule.wms.receipt-vs-available@1",
+          "cap.completeness.erp-inventory-ledger@1",
+          "scn.completeness.erp-inventory-ledger@1",
+          "fn.completeness.erp-inventory-ledger.review@1",
+          "ux.completeness.erp-inventory-ledger.workspace@1",
+          "check.completeness.erp-inventory-ledger.acceptance@1",
+          "case.completeness.erp-inventory-ledger.comparison@1"
+        ]
+      }
+    },
+    {
+      "id": "BA24",
+      "primary": "scm.transfer",
+      "modules": [
+        "scm.transfer"
+      ],
+      "packSections": [
+        "CAPABILITY",
+        "CASE",
+        "CHECK",
+        "DOMAIN_MODEL",
+        "FLOW",
+        "FUNCTION",
+        "MENU",
+        "METRIC",
+        "RULE",
+        "SCENARIO",
+        "UX_PATTERN"
+      ],
+      "reading": "check.scm.partial-receipt-race@1",
+      "mcp": true,
+      "proof": {
+        "分批|尾量,实收": [
+          "check.scm.partial-receipt-race@1",
+          "ux.scm.transfer-desk@1",
+          "flow.scm.transfer-handoffs@1"
+        ],
+        "短少,在途": [
+          "scn.scm.transfer-exception@1",
+          "ux.scm.transfer-desk@1"
+        ],
+        "重复|重发,扫描|收货": [
+          "check.scm.partial-receipt-race@1"
+        ]
+      }
+    },
+    {
+      "id": "BA25",
+      "primary": "wms.outbound",
+      "modules": [
+        "wms.outbound"
+      ],
+      "packSections": [
+        "CAPABILITY",
+        "CASE",
+        "CHECK",
+        "DOMAIN_MODEL",
+        "FLOW",
+        "FUNCTION",
+        "MENU",
+        "METRIC",
+        "RULE",
+        "SCENARIO",
+        "UX_PATTERN"
+      ],
+      "reading": "flow.wms.outbound-and-return@1",
+      "mcp": true,
+      "proof": {
+        "短拣,交接": [
+          "flow.wms.outbound-and-return@1"
+        ],
+        "重复|重放,装车": [
+          "scn.wms.dock-handoff@1",
+          "fn.wms.confirm-dock-handoff@1",
+          "fn.wms.inspect-return-at-dock@1",
+          "rule.wms.outbound-amount-bound@1",
+          "model.wms.outbound-handoff@1",
+          "ux.wms.loading-handoff-desk@1"
+        ],
+        "退回,实收": [
+          "cap.wms.outbound@1",
+          "cap.wms.outbound-return-bin@1",
+          "fn.wms.inspect-return-at-dock@1",
+          "rule.wms.outbound-amount-bound@1",
+          "model.wms.outbound-handoff@1",
+          "check.wms.duplicate-handoff-and-return@1",
+          "ux.wms.loading-handoff-desk@1",
+          "flow.wms.outbound-and-return@1"
+        ]
+      }
+    },
+    {
+      "id": "BA26",
+      "primary": "saas.tenant-service",
+      "modules": [
+        "saas.tenant-service",
+        "commercialization.subscription",
+        "commercialization.metering"
+      ],
+      "packSections": [
+        "ACCESS_PATTERN",
+        "CAPABILITY",
+        "CASE",
+        "CHECK",
+        "DOMAIN_MODEL",
+        "FLOW",
+        "FUNCTION",
+        "MENU",
+        "METRIC",
+        "RULE",
+        "SCENARIO",
+        "UX_PATTERN"
+      ],
+      "reading": "rule.saas.tenant-lifecycle.conditions@1",
+      "mcp": true,
+      "proof": {
+        "租户,授权|隔离": [
+          "rule.saas.tenant-lifecycle.conditions@1",
+          "cap.saas.enterprise-identity@1",
+          "cap.saas.service-governance@1",
+          "scn.saas.service-governance@1",
+          "fn.saas.service-governance.operate@1",
+          "rule.saas.service-governance.conditions@1",
+          "ux.saas.tenant-console@1",
+          "model.saas.tenant-rights-ledger@1"
+        ],
+        "席位,用量": [
+          "flow.saas.trial-to-retention@1",
+          "case.saas.hybrid-bill@1",
+          "check.saas.seat-usage-invoice-replay@1",
+          "fn.saas.metered-pricing.operate@1",
+          "ux.saas.invoice-console@1"
+        ],
+        "分段,账单": [
+          "case.saas.hybrid-bill@1",
+          "check.saas.seat-usage-invoice-replay@1",
+          "ux.commercial.cpm-ops@1"
+        ]
+      }
+    },
+    {
+      "id": "BA27",
+      "primary": "analytics.funnel",
+      "modules": [
+        "analytics.funnel",
+        "analytics.event-governance"
+      ],
+      "packSections": [
+        "CAPABILITY",
+        "CASE",
+        "CHECK",
+        "DOMAIN_MODEL",
+        "FLOW",
+        "FUNCTION",
+        "MENU",
+        "METRIC",
+        "RULE",
+        "SCENARIO",
+        "UX_PATTERN"
+      ],
+      "reading": "rule.analytics.ordered-closed-funnel@1",
+      "mcp": true,
+      "proof": {
+        "漏斗,去重": [
+          "rule.analytics.ordered-closed-funnel@1",
+          "ux.analytics.checkout-funnel@1",
+          "check.analytics.funnel-evidence@1"
+        ],
+        "迟到|延迟,原事件时间|发生在窗口|按发生|时间窗": [
+          "ux.analytics.checkout-funnel@1",
+          "flow.analytics.events-to-insight@1",
+          "check.analytics.funnel-evidence@1"
+        ],
+        "授权,匿名|身份": [
+          "fn.analytics.inspect-funnel@1",
+          "rule.analytics.ordered-closed-funnel@1",
+          "metric.analytics.checkout-step-conversion@1",
+          "model.analytics.event-funnel@1",
+          "check.analytics.funnel-evidence@1"
+        ]
+      }
+    },
+    {
+      "id": "BA28",
+      "primary": "finance.period-close",
+      "modules": [
+        "finance.period-close"
+      ],
+      "packSections": [
+        "CAPABILITY",
+        "CASE",
+        "CHECK",
+        "FLOW",
+        "FUNCTION",
+        "MENU",
+        "RULE",
+        "SCENARIO",
+        "UX_PATTERN"
+      ],
+      "reading": "cap.r2r.month-close@1",
+      "mcp": true,
+      "proof": {
+        "结账,锁定|锁期": [
+          "cap.r2r.month-close@1",
+          "ux.r2r.month-close-desk@1"
+        ],
+        "凭证,对账": [
+          "cap.r2r.month-close@1",
+          "fn.r2r.reconcile-cost@1",
+          "case.r2r.product-compare@1",
+          "flow.r2r.record-to-report@1"
+        ],
+        "差异,成本": [
+          "cap.r2r.month-close@1",
+          "cap.r2r.source-voucher@1",
+          "scn.r2r.source-voucher@1",
+          "fn.r2r.reconcile-cost@1",
+          "check.r2r.cost-delta@1"
+        ]
+      }
+    },
+    {
+      "id": "BA29",
+      "primary": "erp.production-planning",
+      "modules": [
+        "erp.production-planning",
+        "manufacturing.shop-floor",
+        "manufacturing.quality-disposition"
+      ],
+      "packSections": [
+        "ACCESS_PATTERN",
+        "CAPABILITY",
+        "CASE",
+        "CHECK",
+        "DOMAIN_MODEL",
+        "FLOW",
+        "FUNCTION",
+        "MENU",
+        "METRIC",
+        "RULE",
+        "SCENARIO",
+        "UX_PATTERN"
+      ],
+      "reading": "fn.p2m.capacity.execute@1",
+      "mcp": true,
+      "proof": {
+        "齐套,缺料": [
+          "fn.p2m.capacity.execute@1",
+          "rule.p2m.capacity.boundary@1",
+          "flow.p2m.plan-to-manufacture@1"
+        ],
+        "工单,报工|产量": [
+          "fn.p2m.reporting.execute@1",
+          "rule.p2m.close-cost.boundary@1",
+          "ux.p2m.floor-desk@1",
+          "model.p2m.receipts@1",
+          "case.manufacturing.floor.material-quality-and-close@1",
+          "access.manufacturing.floor.worksite-close@1"
+        ],
+        "返工,复检": [
+          "cap.p2m.floor@1",
+          "flow.p2m.plan-to-manufacture@1",
+          "scn.p2m.defect@1",
+          "fn.p2m.defect.execute@1",
+          "rule.p2m.defect.boundary@1",
+          "ux.p2m.quality-desk@1"
+        ]
+      }
+    },
+    {
+      "id": "BA30",
+      "primary": "community.moderation",
+      "modules": [
+        "community.moderation"
+      ],
+      "packSections": [
+        "ACCESS_PATTERN",
+        "CAPABILITY",
+        "CASE",
+        "CHECK",
+        "DOMAIN_MODEL",
+        "FLOW",
+        "FUNCTION",
+        "MENU",
+        "METRIC",
+        "RULE",
+        "SCENARIO",
+        "UX_PATTERN"
+      ],
+      "reading": "rule.community.decision-and-effect@1",
+      "mcp": true,
+      "proof": {
+        "举报,复核": [
+          "rule.community.decision-and-effect@1",
+          "flow.community.flag-review-appeal@1",
+          "model.community.moderation-case@1",
+          "ux.community.review-queue@1",
+          "check.community.flag-appeal@1",
+          "scn.community.evidence-visibility@1",
+          "rule.community.evidence-visibility@1",
+          "access.community.evidence-visibility@1"
+        ],
+        "下架|撤回,恢复|重新": [
+          "cap.community.appeal@1",
+          "scn.community.appeal-reversal@1",
+          "scn.community.evidence-visibility@1",
+          "scn.community.moderation.withdrawn-comment-and-late-decision@1"
+        ],
+        "证据,权限|授权": [
+          "scn.community.evidence-visibility@1",
+          "rule.community.evidence-visibility@1",
+          "access.community.evidence-visibility@1",
+          "check.community.evidence-visibility@1",
+          "case.community.moderation.visibility-account-scope@1",
+          "scn.community.moderation.withdrawn-comment-and-late-decision@1",
+          "check.community.moderation.withdrawn-comment-and-late-decision@1"
+        ]
+      }
+    }
+  ],
+  "browser": {
+    "release": 67,
+    "tasks": [
+      {
+        "id": "BA01",
+        "title": "注册登录",
+        "width": 1440,
+        "reading": "fn.account.resend-and-order-resume@1",
+        "read": true
+      },
+      {
+        "id": "BA02",
+        "title": "优惠券",
+        "width": 1440,
+        "reading": "scn.coupon.stop-issuance@1",
+        "read": true
+      },
+      {
+        "id": "BA03",
+        "title": "搜索运营",
+        "width": 1440,
+        "reading": "case.search.synonym-platform-semantics@1",
+        "read": true
+      },
+      {
+        "id": "BA04",
+        "title": "定向投放",
+        "width": 1440,
+        "reading": "check.ads.two-region-delivery@1",
+        "read": true
+      },
+      {
+        "id": "BA05",
+        "title": "个人中心",
+        "width": 390,
+        "reading": "scn.consumer.profile-service.overview@1",
+        "read": true
+      },
+      {
+        "id": "BA06",
+        "title": "消息通知",
+        "width": 390,
+        "reading": "case.consumer.order-notice-recovery.platform-practice@1",
+        "read": true
+      },
+      {
+        "id": "BA07",
+        "title": "新人专区",
+        "width": 390,
+        "reading": "cap.coupon.redemption-reversal@1",
+        "read": true
+      },
+      {
+        "id": "BA08",
+        "title": "成长任务",
+        "width": 1440,
+        "reading": "cap.marketing.checkin@1",
+        "read": true
+      },
+      {
+        "id": "BA09",
+        "title": "邀请裂变",
+        "width": 1440,
+        "reading": "scn.growth.referral-reward.bind@1",
+        "read": true
+      },
+      {
+        "id": "BA10",
+        "title": "积分体系",
+        "width": 1440,
+        "reading": "fn.points.credit-from-order@1",
+        "read": true
+      },
+      {
+        "id": "BA11",
+        "title": "会员等级",
+        "width": 1440,
+        "reading": "cap.operation.tier@1",
+        "read": true
+      },
+      {
+        "id": "BA12",
+        "title": "店铺管理",
+        "width": 1440,
+        "reading": "cap.shop.intake@2",
+        "read": true
+      },
+      {
+        "id": "BA13",
+        "title": "购物车",
+        "width": 1440,
+        "reading": "cap.ecommerce.cart@1",
+        "read": true
+      },
+      {
+        "id": "BA14",
+        "title": "售后中心",
+        "width": 1440,
+        "reading": "ux.aftersale.split-refund-desk@1",
+        "read": true
+      },
+      {
+        "id": "BA15",
+        "title": "审批提交、转派与并发复核",
+        "width": 1440,
+        "reading": "scn.approval.routing@1",
+        "read": true
+      },
+      {
+        "id": "BA16",
+        "title": "导入导出",
+        "width": 1440,
+        "reading": "ux.generic.import-review@1",
+        "read": true
+      },
+      {
+        "id": "BA17",
+        "title": "CPS 销售分佣",
+        "width": 1440,
+        "reading": "cap.commercialization.cps@1",
+        "read": true
+      },
+      {
+        "id": "BA18",
+        "title": "开发者入驻",
+        "width": 1440,
+        "reading": "cap.integration.developer@1",
+        "read": true
+      },
+      {
+        "id": "BA19",
+        "title": "Webhook 事件交付",
+        "width": 1440,
+        "reading": "scn.integration.duplicate-delivery@1",
+        "read": true
+      },
+      {
+        "id": "BA20",
+        "title": "销售线索与跟进",
+        "width": 1440,
+        "reading": "rule.crm.lead-recycle@1",
+        "read": true
+      },
+      {
+        "id": "BA21",
+        "title": "企业报价与合同交接",
+        "width": 1440,
+        "reading": "scn.crm.quote-contract-handoff@1",
+        "read": true
+      },
+      {
+        "id": "BA22",
+        "title": "采购收货与应付匹配",
+        "width": 1440,
+        "reading": "check.erp.receipt-hold-release-on-revision@1",
+        "read": true
+      },
+      {
+        "id": "BA23",
+        "title": "库存账与盘点",
+        "width": 1440,
+        "reading": "scn.erp.inventory@1",
+        "read": true
+      },
+      {
+        "id": "BA24",
+        "title": "跨仓调拨与在途跟踪",
+        "width": 1440,
+        "reading": "check.scm.partial-receipt-race@1",
+        "read": true
+      },
+      {
+        "id": "BA25",
+        "title": "WMS 波次出库与装车交接",
+        "width": 1440,
+        "reading": "flow.wms.outbound-and-return@1",
+        "read": true
+      },
+      {
+        "id": "BA26",
+        "title": "租户生命周期与企业权限",
+        "width": 1440,
+        "reading": "rule.saas.tenant-lifecycle.conditions@1",
+        "read": true
+      },
+      {
+        "id": "BA27",
+        "title": "路径漏斗与转化诊断",
+        "width": 1440,
+        "reading": "rule.analytics.ordered-closed-funnel@1",
+        "read": true
+      },
+      {
+        "id": "BA28",
+        "title": "R2R 月结、分类账与报表",
+        "width": 1440,
+        "reading": "cap.r2r.month-close@1",
+        "read": true
+      },
+      {
+        "id": "BA29",
+        "title": "主生产计划与 MRP",
+        "width": 1440,
+        "reading": "fn.p2m.capacity.execute@1",
+        "read": true
+      },
+      {
+        "id": "BA30",
+        "title": "社区内容审核与复核",
+        "width": 1440,
+        "reading": "rule.community.decision-and-effect@1",
+        "read": true
+      }
+    ]
+  },
+  "originalQuestionHits": {
+    "short": 30,
+    "brief": 30,
+    "natural": 30
+  },
+  "missingOriginalQuestionProof": {
+    "short": [],
+    "brief": [],
+    "natural": []
+  },
+  "stats": {
+    "short": {
+      "cases": 30,
+      "anyModule": 30,
+      "allModules": 30,
+      "firstProof": 28,
+      "meanReciprocalRank": 0.611,
+      "p95Millis": 266,
+      "withCurrentProof": 30
+    },
+    "brief": {
+      "cases": 30,
+      "anyModule": 30,
+      "allModules": 30,
+      "firstProof": 27,
+      "meanReciprocalRank": 0.505,
+      "p95Millis": 272,
+      "withCurrentProof": 30
+    },
+    "natural": {
+      "cases": 34,
+      "anyModule": 34,
+      "allModules": 34,
+      "firstProof": 25,
+      "meanReciprocalRank": 0.501,
+      "p95Millis": 197,
+      "withCurrentProof": 30
+    }
+  },
+  "originalNaturalQuestions": [
+    {
+      "id": "BA01",
+      "kind": "natural",
+      "query": "用户收到的短信码点了两次，登录掉线重新验证后怎么回刚才那笔订单？",
+      "task": "DESIGN",
+      "modules": [
+        "membership.onboarding"
+      ],
+      "covered": [
+        "membership.onboarding"
+      ],
+      "refs": [
+        "ux.consumer.profile-service.overview@1",
+        "ux.account.login-entry@1",
+        "fn.account.session-control.operate@1",
+        "fn.account.sign-in.operate@1",
+        "ux.account.identity-detail@2",
+        "access.consumer.profile-order-grants@1"
+      ],
+      "firstProof": 2,
+      "currentProof": 1,
+      "displayedModules": [
+        "membership.account",
+        "membership.onboarding",
+        "c-end.profile",
+        "c-end.notifications"
+      ],
+      "inRelease": true,
+      "missingReason": "USER_RETRIEVAL_ONLY",
+      "missingOnR52": [
+        "验证码,重试"
+      ],
+      "millis": 192,
+      "usage": null
+    },
+    {
+      "id": "BA02",
+      "kind": "natural",
+      "query": "满减券已经给顾客了，活动临时叫停，之前用券的人退了一件该怎么核销和回补？",
+      "task": "OPERATE",
+      "modules": [
+        "marketing.coupon"
+      ],
+      "covered": [
+        "marketing.coupon"
+      ],
+      "refs": [
+        "ux.coupon.redemption-ledger@1",
+        "flow.coupon.lifecycle@1",
+        "ux.coupon.campaign-editor@1",
+        "ux.coupon.issuance-control@1",
+        "rule.coupon.claim-window@1",
+        "scn.coupon.configure@1"
+      ],
+      "firstProof": 1,
+      "currentProof": 1,
+      "displayedModules": [
+        "marketing.coupon",
+        "marketing.red-packet"
+      ],
+      "inRelease": true,
+      "missingReason": "USER_RETRIEVAL_ONLY",
+      "missingOnR52": [],
+      "millis": 195,
+      "usage": null
+    },
+    {
+      "id": "BA03",
+      "kind": "natural",
+      "query": "搜索把两个家电型号当成同义词了，只坏了一个地区，怎么确认词表上线并撤回？",
+      "task": "OPERATE",
+      "modules": [
+        "discovery.search-ops"
+      ],
+      "covered": [
+        "discovery.search-ops"
+      ],
+      "refs": [
+        "ux.search.synonym-review@1",
+        "ux.search.synonym-change-review@1",
+        "rule.search.lexicon-live-gate@1",
+        "ux.search.lexicon-release-receipts@1",
+        "rule.search.directional-expansion@1",
+        "fn.search.query-replay@1"
+      ],
+      "firstProof": null,
+      "currentProof": 3,
+      "displayedModules": [
+        "discovery.synonyms",
+        "discovery.search-ops",
+        "discovery.experiment",
+        "discovery.retrieval"
+      ],
+      "inRelease": true,
+      "missingReason": "USER_RETRIEVAL_ONLY",
+      "missingOnR52": [],
+      "millis": 178,
+      "usage": null
+    },
+    {
+      "id": "BA04",
+      "kind": "natural",
+      "query": "两地广告共享一个钱袋，华南停止后报表还有新增。定向和广告账单该怎么查？",
+      "task": "OPERATE",
+      "modules": [
+        "discovery.delivery"
+      ],
+      "covered": [
+        "discovery.delivery"
+      ],
+      "refs": [
+        "ux.ads.invoice-reconciliation.adjust@1",
+        "check.ads.two-region-delivery@1",
+        "ux.ads.billing-difference-desk@1",
+        "ux.ads.two-region-delivery.preflight@1",
+        "ux.ads.invoice-reconciliation.event-review@1",
+        "access.ads.charge-ledger-role@1"
+      ],
+      "firstProof": 1,
+      "currentProof": 1,
+      "displayedModules": [
+        "discovery.billing",
+        "discovery.delivery",
+        "discovery.ad-group",
+        "commercialization.metering"
+      ],
+      "inRelease": true,
+      "missingReason": "USER_RETRIEVAL_ONLY",
+      "missingOnR52": [],
+      "millis": 162,
+      "usage": null
+    },
+    {
+      "id": "BA05",
+      "kind": "natural",
+      "query": "顾客从售后跳到我的账户想看原单、券和积分，客服权限刚撤销，页面该怎么做？",
+      "task": "DESIGN",
+      "modules": [
+        "c-end.profile"
+      ],
+      "covered": [
+        "c-end.profile"
+      ],
+      "refs": [
+        "ux.consumer.profile-service.overview@1",
+        "ux.aftersale.case-detail@1",
+        "ux.consumer.profile-service.authorized-support@1",
+        "scn.delivery.digital-refund-revocation@1",
+        "check.consumer.profile-service@1",
+        "access.consumer.profile-order-grants@1"
+      ],
+      "firstProof": 3,
+      "currentProof": 1,
+      "displayedModules": [
+        "c-end.profile",
+        "ecommerce.after-sale",
+        "membership.account",
+        "c-end.notifications",
+        "membership.onboarding"
+      ],
+      "inRelease": true,
+      "missingReason": "USER_RETRIEVAL_ONLY",
+      "missingOnR52": [],
+      "millis": 151,
+      "usage": null
+    },
+    {
+      "id": "BA06",
+      "kind": "natural",
+      "query": "退款旧邮件客户点开还是处理中，最新消息已经到账，撤回来得及吗？顾客去哪儿看？",
+      "task": "OPERATE",
+      "modules": [
+        "c-end.notifications"
+      ],
+      "covered": [
+        "c-end.notifications"
+      ],
+      "refs": [
+        "rule.consumer.order-notice-recovery.inbox@1",
+        "ux.consumer.order-notice-recovery.inbox@1",
+        "ux.consumer.order-notice-recovery.audit@1",
+        "rule.consumer.order-notice-recovery.audit@1",
+        "check.consumer.order-notice-recovery@1",
+        "flow.consumer.order-notice-recovery@1"
+      ],
+      "firstProof": 1,
+      "currentProof": 1,
+      "displayedModules": [
+        "c-end.notifications",
+        "b-end.notifications"
+      ],
+      "inRelease": true,
+      "missingReason": "USER_RETRIEVAL_ONLY",
+      "missingOnR52": [],
+      "millis": 173,
+      "usage": null
+    },
+    {
+      "id": "BA07",
+      "kind": "natural",
+      "query": "同一个新客从商品和分享两个入口都点了新人券，怎么只发一次还能统计首购转化？",
+      "task": "DESIGN",
+      "modules": [
+        "marketing.new-users"
+      ],
+      "covered": [
+        "marketing.new-users"
+      ],
+      "refs": [
+        "fn.growth.first-order-entry.claim@1",
+        "ux.product.list@1",
+        "scn.growth.first-order-entry.claim@1",
+        "ux.product.channel-review@1",
+        "ux.growth.first-order-entry.claim@1",
+        "access.growth.first-order-role@1"
+      ],
+      "firstProof": 3,
+      "currentProof": 1,
+      "displayedModules": [
+        "marketing.new-users",
+        "ecommerce.catalog",
+        "membership.benefit"
+      ],
+      "inRelease": true,
+      "missingReason": "USER_RETRIEVAL_ONLY",
+      "missingOnR52": [],
+      "millis": 164,
+      "usage": null
+    },
+    {
+      "id": "BA08",
+      "kind": "natural",
+      "query": "任务领奖之前有一个订单事件晚到还重复，然后订单退款。怎么领成长打卡奖励？",
+      "task": "DEVELOP",
+      "modules": [
+        "marketing.task"
+      ],
+      "covered": [
+        "marketing.task"
+      ],
+      "refs": [
+        "check.growth.task-reward@1",
+        "rule.growth.task-reward.progress@1",
+        "flow.growth.task-reward@1",
+        "rule.growth.task-reward.operator@1",
+        "model.growth.task-reward@1",
+        "flow.growth.first-order-entry@1"
+      ],
+      "firstProof": 1,
+      "currentProof": 1,
+      "displayedModules": [
+        "marketing.task",
+        "marketing.benefit-center",
+        "marketing.new-users",
+        "membership.benefit"
+      ],
+      "inRelease": true,
+      "missingReason": "USER_RETRIEVAL_ONLY",
+      "missingOnR52": [],
+      "millis": 160,
+      "usage": null
+    },
+    {
+      "id": "BA09",
+      "kind": "natural",
+      "query": "两位老客推荐好友，两个邀请码都点了，首单又在等待期退款，奖励发给谁？",
+      "task": "DESIGN",
+      "modules": [
+        "marketing.invite"
+      ],
+      "covered": [
+        "marketing.invite"
+      ],
+      "refs": [
+        "ux.growth.referral-reward.settle@1",
+        "ux.growth.referral-reward.bind@1",
+        "fn.growth.referral-reward.settle@1",
+        "fn.growth.referral-reward.bind@1",
+        "scn.growth.referral-reward.settle@1",
+        "cap.marketing.invite@1"
+      ],
+      "firstProof": 1,
+      "currentProof": 1,
+      "displayedModules": [
+        "marketing.invite",
+        "marketing.benefit-center"
+      ],
+      "inRelease": true,
+      "missingReason": "USER_RETRIEVAL_ONLY",
+      "missingOnR52": [],
+      "millis": 157,
+      "usage": null
+    },
+    {
+      "id": "BA10",
+      "kind": "natural",
+      "query": "用户说积分到期前抵扣过，现在订单退了。怎么按积分台账找原来那笔？",
+      "task": "OPERATE",
+      "modules": [
+        "membership.points"
+      ],
+      "covered": [
+        "membership.points"
+      ],
+      "refs": [
+        "ux.points.consumer-wallet@1",
+        "rule.points.expiry-and-holds@1",
+        "ux.points.account-console@1",
+        "flow.points.order-reward-reversal@1",
+        "metric.points.ledger-variance@1",
+        "check.points.expiry-refund-race@1"
+      ],
+      "firstProof": 2,
+      "currentProof": 1,
+      "displayedModules": [
+        "membership.points",
+        "marketing.red-packet"
+      ],
+      "inRelease": true,
+      "missingReason": "USER_RETRIEVAL_ONLY",
+      "missingOnR52": [],
+      "millis": 168,
+      "usage": null
+    },
+    {
+      "id": "BA11",
+      "kind": "natural",
+      "query": "有人买完升了会员等级，退货又掉级。已经用掉的等级权益以及续发怎么查？",
+      "task": "OPERATE",
+      "modules": [
+        "membership.tier"
+      ],
+      "covered": [
+        "membership.tier"
+      ],
+      "refs": [
+        "ux.operation.benefit.workspace@1",
+        "flow.membership.tier-recalculation@1",
+        "ux.aftersale.split-refund-desk@1",
+        "rule.operation.benefit.conditions@1",
+        "ux.operation.tier.workspace@1",
+        "cap.operation.tier@1"
+      ],
+      "firstProof": 2,
+      "currentProof": 2,
+      "displayedModules": [
+        "membership.tier",
+        "membership.benefit",
+        "ecommerce.after-sale",
+        "membership.points"
+      ],
+      "inRelease": true,
+      "missingReason": "USER_RETRIEVAL_ONLY",
+      "missingOnR52": [],
+      "millis": 169,
+      "usage": null
+    },
+    {
+      "id": "BA12",
+      "kind": "natural",
+      "query": "多商家平台有一家要退店，保证金、未发货和还在争议的单怎么分别收尾？",
+      "task": "OPERATE",
+      "modules": [
+        "ecommerce.store"
+      ],
+      "covered": [
+        "ecommerce.store"
+      ],
+      "refs": [
+        "ux.shop.exit-open-orders@1",
+        "flow.shop.exit-open-orders@1",
+        "check.shop.exit-open-orders@1",
+        "ux.shop.home-editor@1",
+        "fn.shop.exit-open-orders@1",
+        "rule.shop.exit-open-orders@1"
+      ],
+      "firstProof": null,
+      "currentProof": 1,
+      "displayedModules": [
+        "ecommerce.store",
+        "ecommerce.merchant"
+      ],
+      "inRelease": true,
+      "missingReason": "USER_RETRIEVAL_ONLY",
+      "missingOnR52": [
+        "停业|冻结,订单",
+        "保证金,退回|结算"
+      ],
+      "millis": 137,
+      "usage": null
+    },
+    {
+      "id": "BA13",
+      "kind": "natural",
+      "query": "收货地址改了，有一件购物车商品不能买了，怎么让顾客接着买其他的？",
+      "task": "DESIGN",
+      "modules": [
+        "ecommerce.cart"
+      ],
+      "covered": [
+        "ecommerce.cart"
+      ],
+      "refs": [
+        "ux.completeness.cart-recovery.workspace@1",
+        "ux.product.channel-review@1",
+        "fn.completeness.cart-recovery.review@1",
+        "ux.product.list@1",
+        "scn.completeness.cart-recovery@1",
+        "cap.completeness.cart-recovery@1"
+      ],
+      "firstProof": 6,
+      "currentProof": 1,
+      "displayedModules": [
+        "c-end.cart",
+        "ecommerce.cart",
+        "ecommerce.catalog",
+        "c-end.product"
+      ],
+      "inRelease": true,
+      "missingReason": "USER_RETRIEVAL_ONLY",
+      "missingOnR52": [],
+      "millis": 197,
+      "usage": null
+    },
+    {
+      "id": "BA14",
+      "kind": "natural",
+      "query": "同一订单两路支付，一路退钱没回执。我们怎么按原交易继续查售后？",
+      "task": "DEVELOP",
+      "modules": [
+        "ecommerce.after-sale"
+      ],
+      "covered": [
+        "ecommerce.after-sale"
+      ],
+      "refs": [
+        "rule.aftersale.multi-return@1",
+        "check.aftersale.split-refund-stall@1",
+        "rule.payment.refundable@1",
+        "flow.commerce.digital-rights-reconciliation@1",
+        "scn.aftersale.escalation@1",
+        "cap.aftersale.escalation@1"
+      ],
+      "firstProof": 4,
+      "currentProof": 3,
+      "displayedModules": [
+        "ecommerce.after-sale",
+        "ecommerce.order"
+      ],
+      "inRelease": true,
+      "missingReason": "USER_RETRIEVAL_ONLY",
+      "missingOnR52": [],
+      "millis": 189,
+      "usage": null
+    },
+    {
+      "id": "BA15",
+      "kind": "natural",
+      "query": "审批转派给新人以后原处理人仍点通过，提交人又撤回，谁有权继续推进？",
+      "task": "DEVELOP",
+      "modules": [
+        "b-end.approval-routing"
+      ],
+      "covered": [
+        "b-end.approval-routing"
+      ],
+      "refs": [
+        "flow.approval.withdrawal-and-correction@1",
+        "rule.approval.version-and-owner@1",
+        "check.approval.concurrent-decision-and-overdue@1",
+        "check.approval.withdrawal-and-correction@1",
+        "rule.approval.withdrawal-and-correction@1",
+        "fn.approval.reconcile-application-route@1"
+      ],
+      "firstProof": 2,
+      "currentProof": 1,
+      "displayedModules": [
+        "b-end.approval-routing"
+      ],
+      "inRelease": true,
+      "missingReason": "USER_RETRIEVAL_ONLY",
+      "missingOnR52": [],
+      "millis": 134,
+      "usage": null
+    },
+    {
+      "id": "BA16",
+      "kind": "natural",
+      "query": "我有一张导入失败行明细，里面夹了已导入的行，怎么修一部分然后重跑？",
+      "task": "OPERATE",
+      "modules": [
+        "b-end.exchange"
+      ],
+      "covered": [
+        "b-end.exchange"
+      ],
+      "refs": [
+        "ux.admin.import-recovery-desk@1",
+        "ux.generic.import-review@1",
+        "ux.operation.exchange.workspace@1",
+        "rule.operation.exchange.conditions@1",
+        "flow.operation.exchange.lifecycle@1",
+        "check.operation.exchange.acceptance@1"
+      ],
+      "firstProof": 1,
+      "currentProof": 1,
+      "displayedModules": [
+        "b-end.exchange"
+      ],
+      "inRelease": true,
+      "missingReason": "USER_RETRIEVAL_ONLY",
+      "missingOnR52": [],
+      "millis": 173,
+      "usage": null
+    },
+    {
+      "id": "BA17",
+      "kind": "natural",
+      "query": "带货佣金已经结账，顾客后来只退了一部分，怎么在下一期冲减 CPS？",
+      "task": "OPERATE",
+      "modules": [
+        "commercialization.cps"
+      ],
+      "covered": [
+        "commercialization.cps"
+      ],
+      "refs": [
+        "ux.completeness.commission-reconciliation.workspace@1",
+        "rule.completeness.commission-reconciliation.control@1",
+        "ux.commercial.cps-ops@1",
+        "rule.commercial.cps-ops@1",
+        "scn.completeness.commission-reconciliation@1",
+        "cap.completeness.commission-reconciliation@1"
+      ],
+      "firstProof": 5,
+      "currentProof": 1,
+      "displayedModules": [
+        "commercialization.cps",
+        "commercialization.commission"
+      ],
+      "inRelease": true,
+      "missingReason": "USER_RETRIEVAL_ONLY",
+      "missingOnR52": [],
+      "millis": 175,
+      "usage": null
+    },
+    {
+      "id": "BA18",
+      "kind": "natural",
+      "query": "新第三方应用的店铺授权过期了，旧版被下架时怎么让开发者升级或申诉？",
+      "task": "DESIGN",
+      "modules": [
+        "open-platform.developer"
+      ],
+      "covered": [
+        "open-platform.developer"
+      ],
+      "refs": [
+        "rule.integration.app-transition.migration@1",
+        "scn.integration.app-transition.migration@1",
+        "cap.integration.appeal-and-notify@1",
+        "cap.integration.contract-examples@1",
+        "cap.integration.developer@1",
+        "cap.integration.failed-delivery-recovery@1"
+      ],
+      "firstProof": 2,
+      "currentProof": 1,
+      "displayedModules": [
+        "open-platform.developer"
+      ],
+      "inRelease": true,
+      "missingReason": "USER_RETRIEVAL_ONLY",
+      "missingOnR52": [],
+      "millis": 187,
+      "usage": null
+    },
+    {
+      "id": "BA19",
+      "kind": "natural",
+      "query": "Webhook 同一个事件来了两次，还有旧回调在后面。对方取消订阅后能不能重放？",
+      "task": "DEVELOP",
+      "modules": [
+        "open-platform.webhook"
+      ],
+      "covered": [
+        "open-platform.webhook"
+      ],
+      "refs": [
+        "rule.integration.revoked-replay@1",
+        "check.integration.webhook-replay@1",
+        "check.integration.webhook.retry-strategy@1",
+        "flow.integration.partner-journey@1",
+        "check.integration.revoked-replay@1",
+        "access.integration.installation-boundaries@1"
+      ],
+      "firstProof": 2,
+      "currentProof": 1,
+      "displayedModules": [
+        "open-platform.webhook",
+        "open-platform.debug",
+        "open-platform.app",
+        "open-platform.authorization",
+        "open-platform.developer"
+      ],
+      "inRelease": true,
+      "missingReason": "USER_RETRIEVAL_ONLY",
+      "missingOnR52": [],
+      "millis": 178,
+      "usage": null
+    },
+    {
+      "id": "BA20",
+      "kind": "natural",
+      "query": "CRM 有两个渠道提交了同一个客户，两个销售同时抢，线索认领怎么避免撞单？",
+      "task": "OPERATE",
+      "modules": [
+        "crm.leads"
+      ],
+      "covered": [
+        "crm.leads"
+      ],
+      "refs": [
+        "ux.crm.lead-desk@1",
+        "flow.crm.inquiry-to-deal@1",
+        "scn.crm.duplicate-intake@1",
+        "model.crm.customer-lead-deal@1",
+        "cap.crm.lead-management@1",
+        "cap.crm.identity-review@1"
+      ],
+      "firstProof": 1,
+      "currentProof": 1,
+      "displayedModules": [
+        "crm.leads",
+        "crm.quotation-contract"
+      ],
+      "inRelease": true,
+      "missingReason": "USER_RETRIEVAL_ONLY",
+      "missingOnR52": [],
+      "millis": 177,
+      "usage": null
+    },
+    {
+      "id": "BA21",
+      "kind": "natural",
+      "query": "客户回签的是旧的企业报价，仓库先送一批又被拒收几件，怎么从合同找到正确版本？",
+      "task": "DESIGN",
+      "modules": [
+        "crm.quotation-contract"
+      ],
+      "covered": [
+        "crm.quotation-contract"
+      ],
+      "refs": [
+        "ux.crm.enterprise-quote-contract@1",
+        "fn.crm.confirm-quote-contract-version@1",
+        "scn.crm.quote-contract-handoff@1",
+        "cap.crm.quote-contract-handoff@1",
+        "rule.crm.accept-live-quote@1",
+        "cap.crm.customer-records@1"
+      ],
+      "firstProof": 1,
+      "currentProof": 1,
+      "displayedModules": [
+        "crm.quotation-contract"
+      ],
+      "inRelease": true,
+      "missingReason": "USER_RETRIEVAL_ONLY",
+      "missingOnR52": [],
+      "millis": 165,
+      "usage": null
+    },
+    {
+      "id": "BA22",
+      "kind": "natural",
+      "query": "同一批采购收货还没收齐就来了两张票，三单匹配后冲回收货需要怎么恢复？",
+      "task": "OPERATE",
+      "modules": [
+        "erp.procure-pay"
+      ],
+      "covered": [
+        "erp.procure-pay"
+      ],
+      "refs": [
+        "check.erp.partial-receipt-two-invoices-restart@1",
+        "ux.erp.invoice-match-review@1",
+        "flow.erp.procure-pay-handoffs@1",
+        "ux.erp.ap-hold-workbench@1",
+        "rule.erp.invoice-receipt-remaining@1",
+        "cap.completeness.erp-inventory-ledger@1"
+      ],
+      "firstProof": null,
+      "currentProof": 1,
+      "displayedModules": [
+        "erp.procure-pay",
+        "erp.operating-map",
+        "erp.inventory"
+      ],
+      "inRelease": true,
+      "missingReason": "USER_RETRIEVAL_ONLY",
+      "missingOnR52": [],
+      "millis": 159,
+      "usage": null
+    },
+    {
+      "id": "BA23",
+      "kind": "natural",
+      "query": "ERP库存盘点开始时还有货在路上，WMS 一边出入库，我们要怎么查冻结时点和原单？",
+      "task": "OPERATE",
+      "modules": [
+        "erp.inventory"
+      ],
+      "covered": [
+        "erp.inventory"
+      ],
+      "refs": [
+        "rule.erp.count-movement-source@1",
+        "ux.erp.invoice-match-review@1",
+        "ux.wms.receipt-and-quality-desk@1",
+        "ux.erp.count-movement-source@1",
+        "ux.erp.ap-hold-workbench@1",
+        "check.erp.count-movement-source@1"
+      ],
+      "firstProof": null,
+      "currentProof": 1,
+      "displayedModules": [
+        "erp.inventory",
+        "erp.procure-pay",
+        "wms.receiving",
+        "erp.operating-map"
+      ],
+      "inRelease": true,
+      "missingReason": "USER_RETRIEVAL_ONLY",
+      "missingOnR52": [
+        "冻结|在途,原单"
+      ],
+      "millis": 166,
+      "usage": null
+    },
+    {
+      "id": "BA24",
+      "kind": "natural",
+      "query": "跨仓调拨发了100件，只收到了70件，手持设备重复扫描同一尾量该怎么处理？",
+      "task": "OPERATE",
+      "modules": [
+        "scm.transfer"
+      ],
+      "covered": [
+        "scm.transfer"
+      ],
+      "refs": [
+        "ux.scm.transfer-desk@1",
+        "flow.scm.transfer-handoffs@1",
+        "check.scm.partial-receipt-race@1",
+        "rule.scm.limit-receipt-to-shipped@1",
+        "metric.scm.due-transfer-shortage@1",
+        "fn.scm.resolve-short-in-transit@1"
+      ],
+      "firstProof": 1,
+      "currentProof": 1,
+      "displayedModules": [
+        "scm.transfer",
+        "erp.inventory"
+      ],
+      "inRelease": true,
+      "missingReason": "USER_RETRIEVAL_ONLY",
+      "missingOnR52": [],
+      "millis": 164,
+      "usage": null
+    },
+    {
+      "id": "BA25",
+      "kind": "natural",
+      "query": "仓库波次与装车时少拣了几件，交接重试以后承运人又退回一车，怎么对实收？",
+      "task": "OPERATE",
+      "modules": [
+        "wms.outbound"
+      ],
+      "covered": [
+        "wms.outbound"
+      ],
+      "refs": [
+        "flow.wms.outbound-and-return@1",
+        "check.wms.duplicate-handoff-and-return@1",
+        "cap.wms.dock-handoff@1",
+        "scn.wms.dock-handoff@1",
+        "model.wms.outbound-handoff@1",
+        "cap.completeness.erp-inventory-ledger@1"
+      ],
+      "firstProof": 1,
+      "currentProof": 1,
+      "displayedModules": [
+        "wms.outbound",
+        "erp.inventory"
+      ],
+      "inRelease": true,
+      "missingReason": "USER_RETRIEVAL_ONLY",
+      "missingOnR52": [],
+      "millis": 151,
+      "usage": null
+    },
+    {
+      "id": "BA26",
+      "kind": "natural",
+      "query": "两个企业租户能并行加席位和产生用量，SaaS 续费与取消会不会串账？",
+      "task": "DEVELOP",
+      "modules": [
+        "saas.tenant-service"
+      ],
+      "covered": [
+        "saas.tenant-service"
+      ],
+      "refs": [
+        "rule.saas.subscription-change.conditions@1",
+        "check.saas.seat-usage-invoice-replay@1",
+        "check.commercialization.subscription-operator-receipts@1",
+        "flow.saas.trial-to-retention@1",
+        "cap.saas.subscription-change@1",
+        "cap.saas.renewal-product-policy@1"
+      ],
+      "firstProof": 4,
+      "currentProof": 2,
+      "displayedModules": [
+        "commercialization.subscription",
+        "saas.tenant-service",
+        "commercialization.product",
+        "saas.customer-operations"
+      ],
+      "inRelease": true,
+      "missingReason": "USER_RETRIEVAL_ONLY",
+      "missingOnR52": [],
+      "millis": 134,
+      "usage": null
+    },
+    {
+      "id": "BA27",
+      "kind": "natural",
+      "query": "流失漏斗里有人付款晚传，没同意身份关联的访客还要跟注册用户合并吗？",
+      "task": "DESIGN",
+      "modules": [
+        "analytics.funnel"
+      ],
+      "covered": [
+        "analytics.funnel"
+      ],
+      "refs": [
+        "fn.analytics.inspect-funnel@1",
+        "ux.account.identity-ops@1",
+        "ux.analytics.checkout-funnel@1",
+        "cap.membership.identity@1",
+        "scn.analytics.checkout-funnel@1",
+        "cap.account.merge-conflict@1"
+      ],
+      "firstProof": 1,
+      "currentProof": 1,
+      "displayedModules": [
+        "analytics.funnel",
+        "membership.identity",
+        "membership.onboarding"
+      ],
+      "inRelease": true,
+      "missingReason": "USER_RETRIEVAL_ONLY",
+      "missingOnR52": [],
+      "millis": 138,
+      "usage": null
+    },
+    {
+      "id": "BA28",
+      "kind": "natural",
+      "query": "财务月结已经锁期，发现上月成本对账差 50 元，已发出的报表和补单怎么处理？",
+      "task": "OPERATE",
+      "modules": [
+        "finance.period-close"
+      ],
+      "covered": [
+        "finance.period-close"
+      ],
+      "refs": [
+        "ux.r2r.month-close-desk@1",
+        "cap.r2r.month-close@1",
+        "flow.r2r.record-to-report@1",
+        "rule.r2r.cutoff@1",
+        "check.r2r.cost-delta@1",
+        "cap.r2r.lock-report@1"
+      ],
+      "firstProof": 1,
+      "currentProof": 1,
+      "displayedModules": [
+        "finance.period-close"
+      ],
+      "inRelease": true,
+      "missingReason": "USER_RETRIEVAL_ONLY",
+      "missingOnR52": [],
+      "millis": 188,
+      "usage": null
+    },
+    {
+      "id": "BA29",
+      "kind": "natural",
+      "query": "MRP 齐套不足，MES 工单已报工，QMS 那批货返工后要再检。不应覆盖冻结计划。",
+      "task": "DEVELOP",
+      "modules": [
+        "erp.production-planning"
+      ],
+      "covered": [
+        "erp.production-planning"
+      ],
+      "refs": [
+        "rule.p2m.bom-route.boundary@1",
+        "check.manufacturing.quality.failed-lot@1",
+        "check.p2m.closed-lot@1",
+        "check.erp.production-planning.wait-and-replan@1",
+        "rule.p2m.defect.boundary@1",
+        "flow.erp.manufacturing.schedule-lock@1"
+      ],
+      "firstProof": null,
+      "currentProof": 5,
+      "displayedModules": [
+        "erp.production-planning",
+        "manufacturing.quality-disposition",
+        "manufacturing.shop-floor"
+      ],
+      "inRelease": true,
+      "missingReason": "USER_RETRIEVAL_ONLY",
+      "missingOnR52": [],
+      "millis": 193,
+      "usage": null
+    },
+    {
+      "id": "BA30",
+      "kind": "natural",
+      "query": "社区举报复核后恢复了内容，别人能看到举报人和内部审核证据吗？",
+      "task": "OPERATE",
+      "modules": [
+        "community.moderation"
+      ],
+      "covered": [
+        "community.moderation"
+      ],
+      "refs": [
+        "ux.community.review-queue@1",
+        "flow.community.flag-review-appeal@1",
+        "scn.community.evidence-visibility@1",
+        "rule.community.decision-and-effect@1",
+        "rule.community.evidence-visibility@1",
+        "access.community.evidence-visibility@1"
+      ],
+      "firstProof": 2,
+      "currentProof": 1,
+      "displayedModules": [
+        "community.moderation"
+      ],
+      "inRelease": true,
+      "missingReason": "USER_RETRIEVAL_ONLY",
+      "missingOnR52": [
+        "证据,权限|授权"
+      ],
+      "millis": 169,
+      "usage": null
+    }
+  ],
+  "originalBriefSaas": {
+    "id": "BA26",
+    "kind": "brief",
+    "query": "设计租户生命周期与企业权限、订阅服务和计费管理。租户加席位与用量并行，升级后取消，双租户隔离和账单分段。",
+    "task": "PLAN",
+    "modules": [
+      "saas.tenant-service",
+      "commercialization.subscription",
+      "commercialization.metering"
+    ],
+    "covered": [
+      "saas.tenant-service",
+      "commercialization.subscription",
+      "commercialization.metering"
+    ],
+    "refs": [
+      "check.saas.seat-usage-invoice-replay@1",
+      "check.saas.bill-boundary@1",
+      "rule.saas.subscription-change.conditions@1",
+      "rule.saas.metered-pricing.conditions@1",
+      "check.commercialization.subscription-operator-receipts@1",
+      "flow.commercialization.subscription-operator-receipts@1"
+    ],
+    "firstProof": null,
+    "currentProof": 1,
+    "displayedModules": [
+      "commercialization.subscription",
+      "commercialization.metering",
+      "saas.tenant-service"
+    ],
+    "inRelease": true,
+    "missingReason": "USER_RETRIEVAL_ONLY",
+    "missingOnR52": [],
+    "millis": 171,
+    "usage": null
+  },
+  "frozenHoldout": [
+    {
+      "release": 55,
+      "corpusSHA256": "88459749cc8eea024b98ba2cda2154bc8d94af8fb81108db860270b3e4da6065",
+      "hits": 4,
+      "total": 12,
+      "p95Millis": 235,
+      "cases": [
+        {
+          "id": "HO01",
+          "expectedModule": "module.discovery.delivery",
+          "modules": [],
+          "refs": [],
+          "firstEvidenceRank": null,
+          "millis": 161
+        },
+        {
+          "id": "HO02",
+          "expectedModule": "module.discovery.synonyms",
+          "modules": [
+            "module.discovery.synonyms",
+            "module.discovery.search-ops",
+            "module.discovery.experiment",
+            "module.discovery.retrieval"
+          ],
+          "refs": [
+            "rule.search.directional-expansion@1",
+            "ux.search.synonym-change-review@1",
+            "ux.search.synonym-review@1",
+            "rule.search.protected-query-order@1",
+            "ux.search.lexicon-release-receipts@1",
+            "fn.search.query-replay@1"
+          ],
+          "firstEvidenceRank": 2,
+          "millis": 204
+        },
+        {
+          "id": "HO03",
+          "expectedModule": "module.b-end.exchange",
+          "modules": [
+            "module.b-end.exchange"
+          ],
+          "refs": [
+            "ux.generic.import-review@1",
+            "ux.admin.import-recovery-desk@1",
+            "ux.operation.exchange.workspace@1",
+            "flow.operation.exchange.lifecycle@1",
+            "rule.operation.exchange.conditions@1",
+            "check.operation.exchange.acceptance@1"
+          ],
+          "firstEvidenceRank": 2,
+          "millis": 201
+        },
+        {
+          "id": "HO04",
+          "expectedModule": "module.marketing.invite",
+          "modules": [],
+          "refs": [],
+          "firstEvidenceRank": null,
+          "millis": 182
+        },
+        {
+          "id": "HO05",
+          "expectedModule": "module.membership.points",
+          "modules": [
+            "module.membership.points"
+          ],
+          "refs": [
+            "scn.points.partial-refund-adjustment@1",
+            "cap.membership.points@1",
+            "fn.points.refund-reconciliation@1"
+          ],
+          "firstEvidenceRank": null,
+          "millis": 138
+        },
+        {
+          "id": "HO06",
+          "expectedModule": "module.ecommerce.store",
+          "modules": [],
+          "refs": [],
+          "firstEvidenceRank": null,
+          "millis": 137
+        },
+        {
+          "id": "HO07",
+          "expectedModule": "module.open-platform.webhook",
+          "modules": [],
+          "refs": [],
+          "firstEvidenceRank": null,
+          "millis": 169
+        },
+        {
+          "id": "HO08",
+          "expectedModule": "module.erp.inventory",
+          "modules": [
+            "module.erp.inventory"
+          ],
+          "refs": [
+            "ux.erp.count-movement-source@1",
+            "scn.erp.count-movement-source@1",
+            "fn.erp.count-movement-source@1",
+            "cap.erp.inventory@1",
+            "check.erp.count-movement-source@1",
+            "rule.erp.count-movement-source@1"
+          ],
+          "firstEvidenceRank": 1,
+          "millis": 165
+        },
+        {
+          "id": "HO09",
+          "expectedModule": "module.commercialization.cpa",
+          "modules": [
+            "module.crm.leads"
+          ],
+          "refs": [
+            "scn.crm.duplicate-intake@1",
+            "case.commercial.lead-ops.practice@1",
+            "cap.crm.identity-review@1",
+            "fn.crm.review-identity-match@1"
+          ],
+          "firstEvidenceRank": null,
+          "millis": 201
+        },
+        {
+          "id": "HO10",
+          "expectedModule": "module.manufacturing.quality-disposition",
+          "modules": [],
+          "refs": [],
+          "firstEvidenceRank": null,
+          "millis": 187
+        },
+        {
+          "id": "HO11",
+          "expectedModule": "module.commercialization.offer",
+          "modules": [],
+          "refs": [],
+          "firstEvidenceRank": null,
+          "millis": 235
+        },
+        {
+          "id": "HO12",
+          "expectedModule": "module.community.moderation",
+          "modules": [
+            "module.community.moderation"
+          ],
+          "refs": [
+            "scn.community.evidence-visibility@1",
+            "access.community.evidence-visibility@1",
+            "cap.community.moderation@1",
+            "fn.community.evidence-visibility@1",
+            "check.community.evidence-visibility@1"
+          ],
+          "firstEvidenceRank": 2,
+          "millis": 226
+        }
+      ]
+    },
+    {
+      "release": 67,
+      "corpusSHA256": "88459749cc8eea024b98ba2cda2154bc8d94af8fb81108db860270b3e4da6065",
+      "hits": 4,
+      "total": 12,
+      "p95Millis": 494,
+      "cases": [
+        {
+          "id": "HO01",
+          "expectedModule": "module.discovery.delivery",
+          "modules": [],
+          "refs": [],
+          "firstEvidenceRank": null,
+          "millis": 492
+        },
+        {
+          "id": "HO02",
+          "expectedModule": "module.discovery.synonyms",
+          "modules": [
+            "module.discovery.synonyms",
+            "module.discovery.search-ops",
+            "module.discovery.experiment",
+            "module.discovery.retrieval"
+          ],
+          "refs": [
+            "rule.search.directional-expansion@1",
+            "ux.search.synonym-change-review@1",
+            "ux.search.synonym-review@1",
+            "rule.search.protected-query-order@1",
+            "ux.search.lexicon-release-receipts@1",
+            "fn.search.query-replay@1"
+          ],
+          "firstEvidenceRank": 2,
+          "millis": 494
+        },
+        {
+          "id": "HO03",
+          "expectedModule": "module.b-end.exchange",
+          "modules": [
+            "module.b-end.exchange"
+          ],
+          "refs": [
+            "ux.generic.import-review@1",
+            "ux.admin.import-recovery-desk@1",
+            "ux.operation.exchange.workspace@1",
+            "flow.operation.exchange.lifecycle@1",
+            "rule.operation.exchange.conditions@1",
+            "check.operation.exchange.acceptance@1"
+          ],
+          "firstEvidenceRank": 2,
+          "millis": 493
+        },
+        {
+          "id": "HO04",
+          "expectedModule": "module.marketing.invite",
+          "modules": [],
+          "refs": [],
+          "firstEvidenceRank": null,
+          "millis": 218
+        },
+        {
+          "id": "HO05",
+          "expectedModule": "module.membership.points",
+          "modules": [
+            "module.membership.points"
+          ],
+          "refs": [
+            "case.points.refund-kind-and-expiry@1",
+            "scn.points.partial-refund-adjustment@1",
+            "case.membership.growth-operator-receipts.practice@1",
+            "cap.membership.points@1",
+            "check.points.refund-kind-and-expiry@1",
+            "fn.points.refund-reconciliation@1"
+          ],
+          "firstEvidenceRank": null,
+          "millis": 154
+        },
+        {
+          "id": "HO06",
+          "expectedModule": "module.ecommerce.store",
+          "modules": [],
+          "refs": [],
+          "firstEvidenceRank": null,
+          "millis": 190
+        },
+        {
+          "id": "HO07",
+          "expectedModule": "module.open-platform.webhook",
+          "modules": [],
+          "refs": [],
+          "firstEvidenceRank": null,
+          "millis": 158
+        },
+        {
+          "id": "HO08",
+          "expectedModule": "module.erp.inventory",
+          "modules": [
+            "module.erp.inventory"
+          ],
+          "refs": [
+            "ux.erp.count-movement-source@1",
+            "scn.erp.count-movement-source@1",
+            "fn.erp.count-movement-source@1",
+            "cap.erp.inventory@1",
+            "check.erp.count-movement-source@1",
+            "rule.erp.count-movement-source@1"
+          ],
+          "firstEvidenceRank": 1,
+          "millis": 157
+        },
+        {
+          "id": "HO09",
+          "expectedModule": "module.commercialization.cpa",
+          "modules": [
+            "module.crm.leads"
+          ],
+          "refs": [
+            "scn.crm.duplicate-intake@1",
+            "case.commercial.lead-ops.practice@1",
+            "cap.crm.identity-review@1",
+            "fn.crm.review-identity-match@1"
+          ],
+          "firstEvidenceRank": null,
+          "millis": 223
+        },
+        {
+          "id": "HO10",
+          "expectedModule": "module.manufacturing.quality-disposition",
+          "modules": [],
+          "refs": [],
+          "firstEvidenceRank": null,
+          "millis": 208
+        },
+        {
+          "id": "HO11",
+          "expectedModule": "module.commercialization.offer",
+          "modules": [],
+          "refs": [],
+          "firstEvidenceRank": null,
+          "millis": 134
+        },
+        {
+          "id": "HO12",
+          "expectedModule": "module.community.moderation",
+          "modules": [
+            "module.community.moderation"
+          ],
+          "refs": [
+            "scn.community.evidence-visibility@1",
+            "access.community.evidence-visibility@1",
+            "cap.community.moderation@1",
+            "fn.community.evidence-visibility@1",
+            "check.community.evidence-visibility@1"
+          ],
+          "firstEvidenceRank": 2,
+          "millis": 130
+        }
+      ]
+    }
+  ]
+}
