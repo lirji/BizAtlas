@@ -277,6 +277,15 @@ export interface DesignExample {
   rules?: { ref: string; note?: string }[];
   references?: (string | Ref)[];
 }
+export interface HybridBillingExample {
+  baseFeeCents: number;
+  includedCalls: number;
+  overageUnit: number;
+  overageUnitFeeCents: number;
+  seats: number;
+  seatFeeCents: number;
+  calls: number;
+}
 export interface KnowledgeReading {
   brief: string;
   audiences: Record<"operations" | "product" | "engineering", { title: string; text: string }[]>;
@@ -287,6 +296,7 @@ export interface KnowledgeReading {
     steps: string[];
     outcome: string;
     condition: string;
+    hybridBilling?: HybridBillingExample;
     funnel?: { label: string; value: number }[];
     comparison?: {
       title: string;

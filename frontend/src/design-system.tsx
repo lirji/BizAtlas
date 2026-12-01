@@ -172,6 +172,7 @@ function KnowledgeSamples() {
         <Load state={budget}>{(data) => data.reading ? (
           <ReadingGuide reading={data.reading} detail={data} />
         ) : <Feedback message="此发行暂无预算演示" />}</Load>
+        <Link to="/knowledge/case.saas.hybrid-bill/1?release=38">查看 SaaS 混合计费试算</Link>
       </section>
       <Load state={flow}>{(data) => (
         <div>

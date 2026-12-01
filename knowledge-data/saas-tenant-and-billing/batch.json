@@ -1,0 +1,2381 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-38",
+  "batchId": "batch.saas-tenant-and-billing",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "cap.saas.tenant",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "SaaS 租户、部门与服务状态",
+      "summary": "企业注册、身份确认后建立独立租户，试用、开通、暂停、迁移、恢复和注销各有可查状态。",
+      "classification": {
+        "topic": "saas",
+        "domain": "domain.saas-tenancy",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向企业客户的租户、身份权限、套餐和服务生命周期。租户与财务商品保留独立对象及回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "租户、商家客户、组织和身份关系可追溯。",
+        "boundary": "一个客户可有多个租户，测试和生产独立；共享服务仍校验数据范围。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "企业注册、身份确认后建立独立租户，试用、开通、暂停、迁移、恢复和注销各有可查状态。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Azure 指南把租户视为客户或用户组，并指出共享组件必须隔离不同租户的资源。",
+          "evidence": [
+            {
+              "source": "src.azure.multitenant-architecture",
+              "locator": "What is a tenant / multitenant architecture",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cap.saas.operations",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "SaaS 客户成功与平台服务治理",
+      "summary": "将激活行为、客户价值、续费风险与服务健康形成可复查的运营动作。",
+      "classification": {
+        "topic": "saas",
+        "domain": "domain.saas-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "承接企业客户活跃度、续费、流失干预、服务质量与市场应用。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "客户成功按账户回查承诺、用量、风险和复盘。",
+        "boundary": "健康评分是线索；合同、账单、监控和支持工单各自权威。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "将激活行为、客户价值、续费风险与服务健康形成可复查的运营动作。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "HubSpot 可用属性以及已跟踪的行为给公司或联系人评分。",
+          "evidence": [
+            {
+              "source": "src.hubspot.health-score-customer-success",
+              "locator": "Create a health score",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cap.saas.tenant-lifecycle",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "企业注册、试用开通与安全退出",
+      "summary": "在确认企业管理员身份后开通租户，记录资源准备、交付、停复用、迁移和退出。",
+      "classification": {
+        "topic": "saas",
+        "domain": "domain.saas-tenancy",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向企业客户的租户、身份权限、套餐和服务生命周期。租户与财务商品保留独立对象及回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "结果记录。开户状态、渠道回执、数据交接及注销审批可关联。",
+        "boundary": "暂停策略与合同有关。注销前按授权导出、核留存，再撤销用户、应用、会话及资源。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "在确认企业管理员身份后开通租户，记录资源准备、交付、停复用、迁移和退出。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Microsoft Marketplace 指定手工激活流程中服务提供商完成账户配置后调用激活。",
+          "evidence": [
+            {
+              "source": "src.microsoft.marketplace-saas-lifecycle",
+              "locator": "Manual activation / Activate Subscription",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.saas.tenant-lifecycle",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "企业注册、试用开通与安全退出演练",
+      "summary": "开户状态、渠道回执、数据交接及注销审批可关联。",
+      "classification": {
+        "topic": "saas",
+        "domain": "domain.saas-tenancy",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向企业客户的租户、身份权限、套餐和服务生命周期。租户与财务商品保留独立对象及回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "客户购买后检查初始化任务，因租户资源模板执行超时，渠道订单仍待激活。",
+        "path": "按租户与主任务查询已创建资源；保证重试只补缺项；管理员收到可用回执后将服务改为有效。转出迁移核对目标校验和，原租户只读直至签署交接。",
+        "outcome": "开户状态、渠道回执、数据交接及注销审批可关联。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "开户状态、渠道回执、数据交接及注销审批可关联。"
+        }
+      ]
+    },
+    {
+      "id": "fn.saas.tenant-lifecycle.operate",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "企业注册、试用开通与安全退出操作",
+      "summary": "在确认企业管理员身份后开通租户，记录资源准备、交付、停复用、迁移和退出。",
+      "classification": {
+        "topic": "saas",
+        "domain": "domain.saas-tenancy",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向企业客户的租户、身份权限、套餐和服务生命周期。租户与财务商品保留独立对象及回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "企业申请、管理员身份、租户主键、渠道订单、资源回执、目标签收。",
+        "behavior": "按租户与主任务查询已创建资源；保证重试只补缺项；管理员收到可用回执后将服务改为有效。转出迁移核对目标校验和，原租户只读直至签署交接。",
+        "outcome": "开户状态、渠道回执、数据交接及注销审批可关联。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "在确认企业管理员身份后开通租户，记录资源准备、交付、停复用、迁移和退出。"
+        }
+      ]
+    },
+    {
+      "id": "rule.saas.tenant-lifecycle.conditions",
+      "version": 1,
+      "type": "RULE",
+      "title": "企业注册、试用开通与安全退出业务条件",
+      "summary": "暂停策略与合同有关。注销前按授权导出、核留存，再撤销用户、应用、会话及资源。",
+      "classification": {
+        "topic": "saas",
+        "domain": "domain.saas-tenancy",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向企业客户的租户、身份权限、套餐和服务生命周期。租户与财务商品保留独立对象及回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "只有资源准备与授权绑定都满足条件后才宣布开通。",
+        "decision": "按租户与主任务查询已创建资源；保证重试只补缺项；管理员收到可用回执后将服务改为有效。转出迁移核对目标校验和，原租户只读直至签署交接。",
+        "counterexample": "账单付款后资源仍未就绪，保留进度与客服处理，不创建同名新租户。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "暂停策略与合同有关。注销前按授权导出、核留存，再撤销用户、应用、会话及资源。"
+        }
+      ]
+    },
+    {
+      "id": "cap.saas.enterprise-identity",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "企业组织、邀请、SSO 与席位授权",
+      "summary": "身份登录、组织成员、功能权益、岗位角色、资源范围和计费席位分开登记。",
+      "classification": {
+        "topic": "saas",
+        "domain": "domain.saas-tenancy",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向企业客户的租户、身份权限、套餐和服务生命周期。租户与财务商品保留独立对象及回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "结果记录。18＋2=20已分配，越权成员没有业务访问。",
+        "boundary": "同一身份可分属多公司。切租户先重取授权；离岗回收访问并移交任务。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "身份登录、组织成员、功能权益、岗位角色、资源范围和计费席位分开登记。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "飞书管理员可在费用中心按付费版本为现有成员分配席位；成员加入与付费席位分配有独立管理入口。",
+          "evidence": [
+            {
+              "source": "src.feishu.seat-assignment",
+              "locator": "费用中心 → 我的产品 → 席位分配",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.saas.enterprise-identity",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "企业组织、邀请、SSO 与席位授权演练",
+      "summary": "18＋2=20已分配，越权成员没有业务访问。",
+      "classification": {
+        "topic": "saas",
+        "domain": "domain.saas-tenancy",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向企业客户的租户、身份权限、套餐和服务生命周期。租户与财务商品保留独立对象及回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "企业买了20个席位，邀请22人，18人已有权限，管理员需确认哪些人可消耗席位。",
+        "path": "核对企业邀请、SSO来源和目标组织；分配岗位、资源及2个席位；剩余2邀请保持待分配并提示增购；退出事件撤回会话与角色。",
+        "outcome": "18＋2=20已分配，越权成员没有业务访问。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "18＋2=20已分配，越权成员没有业务访问。"
+        }
+      ]
+    },
+    {
+      "id": "fn.saas.enterprise-identity.operate",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "企业组织、邀请、SSO 与席位授权操作",
+      "summary": "身份登录、组织成员、功能权益、岗位角色、资源范围和计费席位分开登记。",
+      "classification": {
+        "topic": "saas",
+        "domain": "domain.saas-tenancy",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向企业客户的租户、身份权限、套餐和服务生命周期。租户与财务商品保留独立对象及回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "租户、组织、员工、邀请、SSO 连接、角色版本和席位确认。",
+        "behavior": "核对企业邀请、SSO来源和目标组织；分配岗位、资源及2个席位；剩余2邀请保持待分配并提示增购；退出事件撤回会话与角色。",
+        "outcome": "18＋2=20已分配，越权成员没有业务访问。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "身份登录、组织成员、功能权益、岗位角色、资源范围和计费席位分开登记。"
+        }
+      ]
+    },
+    {
+      "id": "rule.saas.enterprise-identity.conditions",
+      "version": 1,
+      "type": "RULE",
+      "title": "企业组织、邀请、SSO 与席位授权业务条件",
+      "summary": "同一身份可分属多公司。切租户先重取授权；离岗回收访问并移交任务。",
+      "classification": {
+        "topic": "saas",
+        "domain": "domain.saas-tenancy",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向企业客户的租户、身份权限、套餐和服务生命周期。租户与财务商品保留独立对象及回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "通过身份校验后仍需要企业成员关系、角色及套餐权益同时有效。",
+        "decision": "核对企业邀请、SSO来源和目标组织；分配岗位、资源及2个席位；剩余2邀请保持待分配并提示增购；退出事件撤回会话与角色。",
+        "counterexample": "员工登录成功且在另一企业有权限，也不能读取当前租户的对象。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "同一身份可分属多公司。切租户先重取授权；离岗回收访问并移交任务。"
+        }
+      ]
+    },
+    {
+      "id": "cap.saas.service-governance",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "租户隔离、配额与服务审计",
+      "summary": "为租户设定资源配额、日志可见范围、服务监控及带期限的运维访问。",
+      "classification": {
+        "topic": "saas",
+        "domain": "domain.saas-tenancy",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向企业客户的租户、身份权限、套餐和服务生命周期。租户与财务商品保留独立对象及回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "结果记录。配额限制、计费调整、服务监控与审计各有状态。",
+        "boundary": "配额是运行约束，计费基于有效用量。值班人只能读其许可租户和授权时间，跨租户管理动作需审计。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "为租户设定资源配额、日志可见范围、服务监控及带期限的运维访问。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "AWS 将租户隔离定义为限制每个租户只访问属于自身范围的资源。",
+          "evidence": [
+            {
+              "source": "src.aws.tenant-isolation",
+              "locator": "Tenant isolation",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.saas.service-governance",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "租户隔离、配额与服务审计演练",
+      "summary": "配额限制、计费调整、服务监控与审计各有状态。",
+      "classification": {
+        "topic": "saas",
+        "domain": "domain.saas-tenancy",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向企业客户的租户、身份权限、套餐和服务生命周期。租户与财务商品保留独立对象及回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "租户达到部署配额，计量系统还在受理前一个账期的迟到事件。",
+        "path": "运行侧按租户及资源类型拦截新创建，提示剩余额度和升级入口；计量按原事实日期核对迟到更正。记录授权人、真实对象、执行结果和失败原因。",
+        "outcome": "配额限制、计费调整、服务监控与审计各有状态。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "配额限制、计费调整、服务监控与审计各有状态。"
+        }
+      ]
+    },
+    {
+      "id": "fn.saas.service-governance.operate",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "租户隔离、配额与服务审计操作",
+      "summary": "为租户设定资源配额、日志可见范围、服务监控及带期限的运维访问。",
+      "classification": {
+        "topic": "saas",
+        "domain": "domain.saas-tenancy",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向企业客户的租户、身份权限、套餐和服务生命周期。租户与财务商品保留独立对象及回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "租户、配额类型、周期、授权单、请求对象归属、计量事件及租户SLA。",
+        "behavior": "运行侧按租户及资源类型拦截新创建，提示剩余额度和升级入口；计量按原事实日期核对迟到更正。记录授权人、真实对象、执行结果和失败原因。",
+        "outcome": "配额限制、计费调整、服务监控与审计各有状态。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "为租户设定资源配额、日志可见范围、服务监控及带期限的运维访问。"
+        }
+      ]
+    },
+    {
+      "id": "rule.saas.service-governance.conditions",
+      "version": 1,
+      "type": "RULE",
+      "title": "租户隔离、配额与服务审计业务条件",
+      "summary": "配额是运行约束，计费基于有效用量。值班人只能读其许可租户和授权时间，跨租户管理动作需审计。",
+      "classification": {
+        "topic": "saas",
+        "domain": "domain.saas-tenancy",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向企业客户的租户、身份权限、套餐和服务生命周期。租户与财务商品保留独立对象及回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "单租户隔离检查贯穿开发者调用、导出、作业和资源。",
+        "decision": "运行侧按租户及资源类型拦截新创建，提示剩余额度和升级入口；计量按原事实日期核对迟到更正。记录授权人、真实对象、执行结果和失败原因。",
+        "counterexample": "使用一人拥有多个租户的同一身份查询时，不能用角色名称直接推导数据范围。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "配额是运行约束，计费基于有效用量。值班人只能读其许可租户和授权时间，跨租户管理动作需审计。"
+        }
+      ]
+    },
+    {
+      "id": "cap.saas.commercial-product",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "SaaS 商业产品与套餐管理",
+      "summary": "以商用产品为权威管理售卖版本、功能、资格和续费政策。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.ads",
+        "terminal": "terminal.ops"
+      },
+      "scope": "商业产品套餐版本及功能权益，复用既有售卖能力并保留企业授权边界。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "产品运营发布批准的业务快照，企业管理员能追已购版本。",
+        "boundary": "规格、资格与价格依采购渠道，应用权益的实际生效另由服务回执证明。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "以商用产品为权威管理售卖版本、功能、资格和续费政策。"
+        }
+      ]
+    },
+    {
+      "id": "cap.saas.billing-settlement",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "SaaS 结算、账单与用量对账",
+      "summary": "将合同周期、合格事件、席位与价格快照落到账单、对账和更正。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "普通人民币订阅产品的周期、席位、调用计费；按有效账期、合格用量和价格版本核对出账及退款。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "原价、原数量、付款和调整可逐行核对。",
+        "boundary": "分账和税票属于单独的业务口径，先完成本币单租户的账单复核。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "将合同周期、合格事件、席位与价格快照落到账单、对账和更正。"
+        }
+      ]
+    },
+    {
+      "id": "cap.saas.plan-entitlements",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "套餐、产品版本与功能权益",
+      "summary": "按套餐版本、功能项、配额、适用对象和起止时间生成应授权范围。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.ads",
+        "terminal": "terminal.ops"
+      },
+      "scope": "商业产品套餐版本及功能权益，复用既有售卖能力并保留企业授权边界。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "结果记录。订单看价格生效，企业管理员看实际授权与待生效安排。",
+        "boundary": "商品和计费价格版本与应用可实际使用的权益分别有状态，过期/降级按规则回收。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按套餐版本、功能项、配额、适用对象和起止时间生成应授权范围。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Stripe 可把功能映射到产品，并按活跃权益变化通知后续开通或撤销。",
+          "evidence": [
+            {
+              "source": "src.stripe.active-entitlements",
+              "locator": "Add your features to products / Active Entitlements",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.saas.plan-entitlements",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "套餐、产品版本与功能权益演练",
+      "summary": "订单看价格生效，企业管理员看实际授权与待生效安排。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.ads",
+        "terminal": "terminal.ops"
+      },
+      "scope": "商业产品套餐版本及功能权益，复用既有售卖能力并保留企业授权边界。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "基础版下期升级，当前只有基础报表权限，专业版增加高级报表。",
+        "path": "运营试算生效与优惠；预览涉及功能、限额与席位；付款或批准回执到后生成权益版本；消费端验证版本可用。",
+        "outcome": "订单看价格生效，企业管理员看实际授权与待生效安排。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "订单看价格生效，企业管理员看实际授权与待生效安排。"
+        }
+      ]
+    },
+    {
+      "id": "fn.saas.plan-entitlements.operate",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "套餐、产品版本与功能权益操作",
+      "summary": "按套餐版本、功能项、配额、适用对象和起止时间生成应授权范围。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.ads",
+        "terminal": "terminal.ops"
+      },
+      "scope": "商业产品套餐版本及功能权益，复用既有售卖能力并保留企业授权边界。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "套餐版本、功能、价格、租户、授权依据和应用生效回执。",
+        "behavior": "运营试算生效与优惠；预览涉及功能、限额与席位；付款或批准回执到后生成权益版本；消费端验证版本可用。",
+        "outcome": "订单看价格生效，企业管理员看实际授权与待生效安排。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按套餐版本、功能项、配额、适用对象和起止时间生成应授权范围。"
+        }
+      ]
+    },
+    {
+      "id": "rule.saas.plan-entitlements.conditions",
+      "version": 1,
+      "type": "RULE",
+      "title": "套餐、产品版本与功能权益业务条件",
+      "summary": "商品和计费价格版本与应用可实际使用的权益分别有状态，过期/降级按规则回收。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.ads",
+        "terminal": "terminal.ops"
+      },
+      "scope": "商业产品套餐版本及功能权益，复用既有售卖能力并保留企业授权边界。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "选定版本及生效日后，价格、权益和调用限额在各自域更新。",
+        "decision": "运营试算生效与优惠；预览涉及功能、限额与席位；付款或批准回执到后生成权益版本；消费端验证版本可用。",
+        "counterexample": "付款成功而授权 API 超时，保持权益待生效，按原任务查询，不向客户承诺立即可用。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "商品和计费价格版本与应用可实际使用的权益分别有状态，过期/降级按规则回收。"
+        }
+      ]
+    },
+    {
+      "id": "cap.saas.subscription-change",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "试用转付费、账期变更、续费与取消",
+      "summary": "试用到期先核同意和付款依据；升级降级、席位变化、失败续费及取消按约定生效。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "普通企业试用、付费开通、变更、续费、暂停和取消，精确区分订阅、账单和服务权益回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "结果记录。老账单不可覆写，变更与续费的事实可独立回查。",
+        "boundary": "订阅状态、支付回执、权益和退款有独立生命周期。当前取消或期末取消必须明确。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "试用到期先核同意和付款依据；升级降级、席位变化、失败续费及取消按约定生效。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "固定版本 Stripe API 支持按比例产生差价以及指定不分摊，并可以预览变更结果。",
+          "evidence": [
+            {
+              "source": "src.stripe.subscription-update-basil",
+              "locator": "Update a subscription > proration_behavior",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.saas.subscription-change",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "试用转付费、账期变更、续费与取消演练",
+      "summary": "老账单不可覆写，变更与续费的事实可独立回查。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "普通企业试用、付费开通、变更、续费、暂停和取消，精确区分订阅、账单和服务权益回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "企业用20席，当30天账期正中升级至24席，后续发生续费扣款失败。",
+        "path": "先展示升4席按剩余15天占比50元/席的预览费用100元；确认后记录生效日、旧段和新段。失败到期通知管理员，按合同宽限，宽限后可受控暂停。取消时单列到期回收和剩余费用。",
+        "outcome": "老账单不可覆写，变更与续费的事实可独立回查。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "老账单不可覆写，变更与续费的事实可独立回查。"
+        }
+      ]
+    },
+    {
+      "id": "fn.saas.subscription-change.operate",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "试用转付费、账期变更、续费与取消操作",
+      "summary": "试用到期先核同意和付款依据；升级降级、席位变化、失败续费及取消按约定生效。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "普通企业试用、付费开通、变更、续费、暂停和取消，精确区分订阅、账单和服务权益回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "订阅、试用到期时点、账期、席位、在用价格和生效方式。",
+        "behavior": "先展示升4席按剩余15天占比50元/席的预览费用100元；确认后记录生效日、旧段和新段。失败到期通知管理员，按合同宽限，宽限后可受控暂停。取消时单列到期回收和剩余费用。",
+        "outcome": "老账单不可覆写，变更与续费的事实可独立回查。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "试用到期先核同意和付款依据；升级降级、席位变化、失败续费及取消按约定生效。"
+        }
+      ]
+    },
+    {
+      "id": "rule.saas.subscription-change.conditions",
+      "version": 1,
+      "type": "RULE",
+      "title": "试用转付费、账期变更、续费与取消业务条件",
+      "summary": "订阅状态、支付回执、权益和退款有独立生命周期。当前取消或期末取消必须明确。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "普通企业试用、付费开通、变更、续费、暂停和取消，精确区分订阅、账单和服务权益回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "本构拟算例按合同约定线性分摊；实际依渠道、模板、税与账单时点。",
+        "decision": "先展示升4席按剩余15天占比50元/席的预览费用100元；确认后记录生效日、旧段和新段。失败到期通知管理员，按合同宽限，宽限后可受控暂停。取消时单列到期回收和剩余费用。",
+        "counterexample": "续费已失败且权益仍在宽限期，不能用一个已取消状态覆盖账务和可用性。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "订阅状态、支付回执、权益和退款有独立生命周期。当前取消或期末取消必须明确。"
+        }
+      ]
+    },
+    {
+      "id": "cap.saas.renewal-product-policy",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "订阅续费、宽限与终止政策",
+      "summary": "配置商品续费失败宽限、服务恢复凭证和取消生效时间。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.ads",
+        "terminal": "terminal.ops"
+      },
+      "scope": "商业产品套餐版本及功能权益，复用既有售卖能力并保留企业授权边界。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "套餐的续费与终止政策能引用当前订阅，退费及已用余额有可查上期账单。",
+        "boundary": "费率或权益变更只改后续受影响期间；宽限期与退款资格依采购渠道。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "配置商品续费失败宽限、服务恢复凭证和取消生效时间。"
+        }
+      ]
+    },
+    {
+      "id": "scn.saas.renewal-product-policy",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "续费失败后的政策核对",
+      "summary": "构拟渠道在宽限期内保留现有服务。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.ads",
+        "terminal": "terminal.ops"
+      },
+      "scope": "商业产品套餐版本及功能权益，复用既有售卖能力并保留企业授权边界。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "续费失败且合同允许宽限。",
+        "path": "查订阅当前窗口、催付凭证和已有政策，保留有效期限。",
+        "outcome": "宽限期内仍有效，届时按已授政策决定暂停。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "构拟渠道在宽限期内保留现有服务。"
+        }
+      ]
+    },
+    {
+      "id": "cap.saas.metered-pricing",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "周期、席位、有效用量与阶梯计费",
+      "summary": "把固定周期、已承诺席位、实际用量、阶梯、基础套餐与超额组合记录到行。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "普通人民币订阅产品的周期、席位、调用计费；按有效账期、合格用量和价格版本核对出账及退款。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "结果记录。混合月费1339元，三行可逐条比较和复算。",
+        "boundary": "定义用量单位、是否重复、阶梯方式和舍入；配额上限与收费基数分别读取。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "把固定周期、已承诺席位、实际用量、阶梯、基础套餐与超额组合记录到行。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Lago 固定提交逐档限制可计费单位，将档位内数量与档位价格相乘后汇总。",
+          "evidence": [
+            {
+              "source": "src.lago.graduated",
+              "locator": "L33–57 compute_projected_amount",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.saas.metered-pricing",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "周期、席位、有效用量与阶梯计费演练",
+      "summary": "混合月费1339元，三行可逐条比较和复算。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "普通人民币订阅产品的周期、席位、调用计费；按有效账期、合格用量和价格版本核对出账及退款。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "299元包含10000次，20席每席50元，实际有效调用30000次，超额每千次2元。",
+        "path": "按价格版本分别计算299、1000与40。按增量阶梯比较额外用量中分段乘价；按量档时以达档单价对全量重算。",
+        "outcome": "混合月费1339元，三行可逐条比较和复算。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "混合月费1339元，三行可逐条比较和复算。"
+        }
+      ]
+    },
+    {
+      "id": "fn.saas.metered-pricing.operate",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "周期、席位、有效用量与阶梯计费操作",
+      "summary": "把固定周期、已承诺席位、实际用量、阶梯、基础套餐与超额组合记录到行。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "普通人民币订阅产品的周期、席位、调用计费；按有效账期、合格用量和价格版本核对出账及退款。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "基础月费、付费席位快照、一次事件的有效调用、分段规则和舍入。",
+        "behavior": "按价格版本分别计算299、1000与40。按增量阶梯比较额外用量中分段乘价；按量档时以达档单价对全量重算。",
+        "outcome": "混合月费1339元，三行可逐条比较和复算。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "把固定周期、已承诺席位、实际用量、阶梯、基础套餐与超额组合记录到行。"
+        }
+      ]
+    },
+    {
+      "id": "rule.saas.metered-pricing.conditions",
+      "version": 1,
+      "type": "RULE",
+      "title": "周期、席位、有效用量与阶梯计费业务条件",
+      "summary": "定义用量单位、是否重复、阶梯方式和舍入；配额上限与收费基数分别读取。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "普通人民币订阅产品的周期、席位、调用计费；按有效账期、合格用量和价格版本核对出账及退款。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "同租户、同周期、同计价版本，量价按已确认配置。",
+        "decision": "按价格版本分别计算299、1000与40。按增量阶梯比较额外用量中分段乘价；按量档时以达档单价对全量重算。",
+        "counterexample": "重复的1000调用不另收费；包含量内无超额，费率不得脚本式按最新覆盖历史。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "定义用量单位、是否重复、阶梯方式和舍入；配额上限与收费基数分别读取。"
+        }
+      ]
+    },
+    {
+      "id": "cap.saas.invoice-and-refund",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "账单确认、欠费、更正和退款",
+      "summary": "按已确认账期冻结费目和价格，支付、催缴、财务贷项及现金退款分别核对。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "普通人民币订阅产品的周期、席位、调用计费；按有效账期、合格用量和价格版本核对出账及退款。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "结果记录。原票1339保留，独立更正2，净额1337，付款及应收可回查。",
+        "boundary": "生成草稿可复算，确认后更正需留源单；退款受授权和已付未退金额限制。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按已确认账期冻结费目和价格，支付、催缴、财务贷项及现金退款分别核对。"
+        }
+      ]
+    },
+    {
+      "id": "scn.saas.invoice-and-refund",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "账单确认、欠费、更正和退款演练",
+      "summary": "原票1339保留，独立更正2，净额1337，付款及应收可回查。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "普通人民币订阅产品的周期、席位、调用计费；按有效账期、合格用量和价格版本核对出账及退款。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "账单已确认1339元，发现有1000重复调用，构拟按策略用2元贷项更正。",
+        "path": "先用原事件去重验证差错，确认调整申请，按政策给下期抵扣或退款。未支付仍在欠费，不把贷项写作银行回款。",
+        "outcome": "原票1339保留，独立更正2，净额1337，付款及应收可回查。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "原票1339保留，独立更正2，净额1337，付款及应收可回查。"
+        }
+      ]
+    },
+    {
+      "id": "fn.saas.invoice-and-refund.operate",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "账单确认、欠费、更正和退款操作",
+      "summary": "按已确认账期冻结费目和价格，支付、催缴、财务贷项及现金退款分别核对。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "普通人民币订阅产品的周期、席位、调用计费；按有效账期、合格用量和价格版本核对出账及退款。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "账单行、价档、计量原事件、支付流水、更正及授权。",
+        "behavior": "先用原事件去重验证差错，确认调整申请，按政策给下期抵扣或退款。未支付仍在欠费，不把贷项写作银行回款。",
+        "outcome": "原票1339保留，独立更正2，净额1337，付款及应收可回查。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按已确认账期冻结费目和价格，支付、催缴、财务贷项及现金退款分别核对。"
+        }
+      ]
+    },
+    {
+      "id": "rule.saas.invoice-and-refund.conditions",
+      "version": 1,
+      "type": "RULE",
+      "title": "账单确认、欠费、更正和退款业务条件",
+      "summary": "生成草稿可复算，确认后更正需留源单；退款受授权和已付未退金额限制。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "普通人民币订阅产品的周期、席位、调用计费；按有效账期、合格用量和价格版本核对出账及退款。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "只调整核实且未被原处理覆盖的用量；已付款净余额及账期条件已核。",
+        "decision": "先用原事件去重验证差错，确认调整申请，按政策给下期抵扣或退款。未支付仍在欠费，不把贷项写作银行回款。",
+        "counterexample": "把欠费时的服务暂停动作等同于退款或冲收入，会导致账实不同。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "生成草稿可复算，确认后更正需留源单；退款受授权和已付未退金额限制。"
+        }
+      ]
+    },
+    {
+      "id": "cap.saas.credit-or-refund",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "计费差错、补偿贷项和现金退款",
+      "summary": "核实误计用量或重复订阅，分开后续抵扣、未付款更正与已付款退款。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "普通人民币订阅产品的周期、席位、调用计费；按有效账期、合格用量和价格版本核对出账及退款。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "账单原始版本和裁决均可回查，并可追应收以及退款实际回执。",
+        "boundary": "同一更正只处理一次；源支付退款不能超已实收未退余额。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "核实误计用量或重复订阅，分开后续抵扣、未付款更正与已付款退款。"
+        }
+      ]
+    },
+    {
+      "id": "scn.saas.credit-or-refund",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "错误用量被扣费后的复核",
+      "summary": "将重复千次产生的2元与原票关联。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "普通人民币订阅产品的周期、席位、调用计费；按有效账期、合格用量和价格版本核对出账及退款。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "发现金额1339中有重复用量。",
+        "path": "账单原票保留，按实际已付状态决定后期抵扣或退款。",
+        "outcome": "同一原事件不二次更正，票面和调整均可读取。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "将重复千次产生的2元与原票关联。"
+        }
+      ]
+    },
+    {
+      "id": "cap.saas.customer-success",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "试用激活、客户成功、续费和流失",
+      "summary": "按租户和获客批跟踪首个价值动作、活跃、客户健康、续费风险及回访。",
+      "classification": {
+        "topic": "saas",
+        "domain": "domain.saas-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "承接企业客户活跃度、续费、流失干预、服务质量与市场应用。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "结果记录。激活率60%、以试用为分母的转付费30%；续费率用当期可续租户数另算。",
+        "boundary": "触达和评分按合同、授权和角色。黑箱评分不应自动取消服务或变更价格。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按租户和获客批跟踪首个价值动作、活跃、客户健康、续费风险及回访。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "HubSpot 支持按属性值、事件活动为客户成功账户设置健康分。",
+          "evidence": [
+            {
+              "source": "src.hubspot.health-score-customer-success",
+              "locator": "Health score configuration",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.saas.customer-success",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "试用激活、客户成功、续费和流失演练",
+      "summary": "激活率60%、以试用为分母的转付费30%；续费率用当期可续租户数另算。",
+      "classification": {
+        "topic": "saas",
+        "domain": "domain.saas-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "承接企业客户活跃度、续费、流失干预、服务质量与市场应用。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "同批40个试用租户，24完成首次有效报表发布，12个在30天内付费。",
+        "path": "按试用到付费窗口定义分母，按合同到期和近30天用量下钻；对低使用且即将续费的客户创建跟进，记录复盘动作、商务决定和原因。",
+        "outcome": "激活率60%、以试用为分母的转付费30%；续费率用当期可续租户数另算。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "激活率60%、以试用为分母的转付费30%；续费率用当期可续租户数另算。"
+        }
+      ]
+    },
+    {
+      "id": "fn.saas.customer-success.operate",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "试用激活、客户成功、续费和流失操作",
+      "summary": "按租户和获客批跟踪首个价值动作、活跃、客户健康、续费风险及回访。",
+      "classification": {
+        "topic": "saas",
+        "domain": "domain.saas-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "承接企业客户活跃度、续费、流失干预、服务质量与市场应用。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "租户、试用 cohort、价值行为、合同到期、工单趋势、续费决定。",
+        "behavior": "按试用到付费窗口定义分母，按合同到期和近30天用量下钻；对低使用且即将续费的客户创建跟进，记录复盘动作、商务决定和原因。",
+        "outcome": "激活率60%、以试用为分母的转付费30%；续费率用当期可续租户数另算。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按租户和获客批跟踪首个价值动作、活跃、客户健康、续费风险及回访。"
+        }
+      ]
+    },
+    {
+      "id": "rule.saas.customer-success.conditions",
+      "version": 1,
+      "type": "RULE",
+      "title": "试用激活、客户成功、续费和流失业务条件",
+      "summary": "触达和评分按合同、授权和角色。黑箱评分不应自动取消服务或变更价格。",
+      "classification": {
+        "topic": "saas",
+        "domain": "domain.saas-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "承接企业客户活跃度、续费、流失干预、服务质量与市场应用。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "仅用有权租户且样本窗结束才纳入结果，退款、补购和迁移另有事件。",
+        "decision": "按试用到付费窗口定义分母，按合同到期和近30天用量下钻；对低使用且即将续费的客户创建跟进，记录复盘动作、商务决定和原因。",
+        "counterexample": "把 12 个付费除以全部平台注册用户，会错用分母比较试用质量。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "触达和评分按合同、授权和角色。黑箱评分不应自动取消服务或变更价格。"
+        }
+      ]
+    },
+    {
+      "id": "cap.saas.app-market",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "应用市场、插件和企业生态",
+      "summary": "以开发者、审核、安装授权、升级、撤权和数据交接编排企业生态。",
+      "classification": {
+        "topic": "saas",
+        "domain": "domain.saas-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "承接企业客户活跃度、续费、流失干预、服务质量与市场应用。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "结果记录。同一租户只有批准的版本和权限范围可以调用。",
+        "boundary": "复用开放平台实际授权和事件交付。市场挂牌、购买、当前租户授权及安装状态不能合写。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "以开发者、审核、安装授权、升级、撤权和数据交接编排企业生态。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Microsoft Marketplace 公开流程通过购买、开通与取消的独立事件和接口交接服务。",
+          "evidence": [
+            {
+              "source": "src.microsoft.marketplace-saas-lifecycle",
+              "locator": "Lifecycle / subscribe, activate and unsubscribe",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.saas.app-market",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "应用市场、插件和企业生态演练",
+      "summary": "同一租户只有批准的版本和权限范围可以调用。",
+      "classification": {
+        "topic": "saas",
+        "domain": "domain.saas-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "承接企业客户活跃度、续费、流失干预、服务质量与市场应用。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "供应商应用已在市场发布，新版本新增导出作用域，某客户拒绝升权。",
+        "path": "审核版本和推出范围；租户管理员查看改动并选择合理权限；旧版在受支持期限维持授权；下线通知、核对开放任务，再撤销安装。",
+        "outcome": "同一租户只有批准的版本和权限范围可以调用。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "同一租户只有批准的版本和权限范围可以调用。"
+        }
+      ]
+    },
+    {
+      "id": "fn.saas.app-market.operate",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "应用市场、插件和企业生态操作",
+      "summary": "以开发者、审核、安装授权、升级、撤权和数据交接编排企业生态。",
+      "classification": {
+        "topic": "saas",
+        "domain": "domain.saas-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "承接企业客户活跃度、续费、流失干预、服务质量与市场应用。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "应用版本、开发者、租户许可、最小调用范围、账单和审计。",
+        "behavior": "审核版本和推出范围；租户管理员查看改动并选择合理权限；旧版在受支持期限维持授权；下线通知、核对开放任务，再撤销安装。",
+        "outcome": "同一租户只有批准的版本和权限范围可以调用。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "以开发者、审核、安装授权、升级、撤权和数据交接编排企业生态。"
+        }
+      ]
+    },
+    {
+      "id": "rule.saas.app-market.conditions",
+      "version": 1,
+      "type": "RULE",
+      "title": "应用市场、插件和企业生态业务条件",
+      "summary": "复用开放平台实际授权和事件交付。市场挂牌、购买、当前租户授权及安装状态不能合写。",
+      "classification": {
+        "topic": "saas",
+        "domain": "domain.saas-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "承接企业客户活跃度、续费、流失干预、服务质量与市场应用。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "应用权利以租户同意、当前权限与有效期限为准。",
+        "decision": "审核版本和推出范围；租户管理员查看改动并选择合理权限；旧版在受支持期限维持授权；下线通知、核对开放任务，再撤销安装。",
+        "counterexample": "平台购买回执不能代替客户的敏感数据访问许可。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "复用开放平台实际授权和事件交付。市场挂牌、购买、当前租户授权及安装状态不能合写。"
+        }
+      ]
+    },
+    {
+      "id": "ux.saas.tenant-console",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "租户开通、企业权限与审计台",
+      "summary": "平台运营、租户管理员核对资源回执、角色和席位。",
+      "classification": {
+        "topic": "saas",
+        "domain": "domain.saas-tenancy",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向企业客户的租户、身份权限、套餐和服务生命周期。租户与财务商品保留独立对象及回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "看租户作用域、成员和试用或开通的审批结果。",
+        "navigation": "企业服务 / 租户与组织 / 开通与授权",
+        "layout": "左栏租户和组织，右栏成员/角色、已付与已分配席位、资源审计。",
+        "elements": "租户标识用于辨识企业和目标账套。开通状态用于过滤已激活和资源准备中。已购／已分配席位用于核对未分配容量。权限和审计用于追查SSO、对象及操作来源。按状态及主单标识筛选，订单和回执可回链。",
+        "actions": "核对开通并查询原任务前核对资源与管理员身份已核，完成后写入可用或保持资源待补。分配企业角色和席位前核对属于当前企业且有未分配容量，完成后记录角色和席位两种回执。复核配额和运维访问前核对当前账号的租户范围经过授权，完成后显示原请求与访问期限。",
+        "states": "重复开通时展示原受理编号，恢复方式为查询原任务后按缺项补开。",
+        "permissions": "平台仅管理许可租户。普通员工在本租户仅有授权功能。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "平台运营、租户管理员核对资源回执、角色和席位。"
+        }
+      ]
+    },
+    {
+      "id": "ux.saas.invoice-console",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "套餐试算与账单明细台",
+      "summary": "产品运营与财务从账单行核对价格版本、用量有效性和更正。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "普通人民币订阅产品的周期、席位、调用计费；按有效账期、合格用量和价格版本核对出账及退款。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "预览月费，批准当前账单及更正。",
+        "navigation": "订阅财务 / 计费和账单 / 试算与更正",
+        "layout": "顶部筛租户和账期，按基础、席位、超额三类展示来源，侧边回放事件和退款依据。",
+        "elements": "计费周期用于定位价格与统计时间。账单状态用于区分草稿、待支付及已支付。有效用量用于核对调用事件去重与包含量。价格快照用于查看基础、席位与超额三个明细。按状态及主单标识筛选，订单和回执可回链。",
+        "actions": "预览套餐和账单费目前核对确认席位、有效调用与价格版本，完成后显示分项及合计1339元。复核调整和退款依据前核对确认误计事件和已付款累计，完成后保留原票与2元独立更正。",
+        "states": "重复或迟到事件时标记差异来源和生效周期，恢复方式为回查原事件并生成独立更正。",
+        "permissions": "财务确认账单、退款。企业管理员仅看本租户账单，普通用户仅看已授功能。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "产品运营与财务从账单行核对价格版本、用量有效性和更正。"
+        }
+      ]
+    },
+    {
+      "id": "ux.saas.customer-success-console",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "客户健康、服务风险与应用授权台",
+      "summary": "客户成功和技术运营按租户、服务周期看风险、支持和应用变化。",
+      "classification": {
+        "topic": "saas",
+        "domain": "domain.saas-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "承接企业客户活跃度、续费、流失干预、服务质量与市场应用。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "按企业授权追踪采用、续费、服务表现和应用范围。",
+        "navigation": "企业运营 / 客户组合 / 激活与续费",
+        "layout": "顶部客户分组与到期窗口，下方价值进度、可用功能、工单和市场应用。",
+        "elements": "客户与租户用于判断客户和账户归属。状态及健康用于筛账户触发的续费风险。价值动作用于回查首报表发布与数据窗口。服务质量与应用用于定位支持单、告警、应用权限。按状态及主单标识筛选，订单和回执可回链。",
+        "actions": "确认激活与续费跟进前核对评分数据在授权范围且账期已核，完成后打开企业采用及续费行动。查看当前应用授权前核对租户管理员提供版本和回执，完成后记录作用域变化及是否继续旧版本。",
+        "states": "客户使用数据缺失时提示归因或权限限制，恢复方式为补有效行为或等待实际确认。",
+        "permissions": "工作台不授予下载别家账户或账单的权限，运营按职责阅览。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "客户成功和技术运营按租户、服务周期看风险、支持和应用变化。"
+        }
+      ]
+    },
+    {
+      "id": "flow.saas.trial-to-retention",
+      "version": 1,
+      "type": "FLOW",
+      "title": "企业注册到续费或退出的 SaaS 协作流程",
+      "summary": "将租户、企业权限、计量、账单和客户运营的原始事实连成可核对链路。",
+      "classification": {
+        "topic": "saas",
+        "domain": "domain.saas-tenancy",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向企业客户的租户、身份权限、套餐和服务生命周期。租户与财务商品保留独立对象及回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "企业注册到续费或安全退出，覆盖开通、暂停和异常恢复。",
+        "steps": "核验企业并注册试用；配置套餐、权益和席位；汇集用量、出账与收款；试用转付费与续费运营；迁移或退出及撤权",
+        "branches": "资源待齐；价格或用量差异；续费失败；退出时迁移尚未确认。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "将租户、企业权限、计量、账单和客户运营的原始事实连成可核对链路。"
+        }
+      ]
+    },
+    {
+      "id": "model.saas.tenant-rights-ledger",
+      "version": 1,
+      "type": "DOMAIN_MODEL",
+      "title": "租户、权益、账单与用量对象模型",
+      "summary": "租户成员、套餐购买、功能权益、计量与账单状态都可单独核对。",
+      "classification": {
+        "topic": "saas",
+        "domain": "domain.saas-tenancy",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向企业客户的租户、身份权限、套餐和服务生命周期。租户与财务商品保留独立对象及回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "entities": "租户、组织、成员、角色、权益版本、席位承诺、事件、账期、发票、到账、退款凭证。",
+        "identity": "用可信租户、原事件标识、批次与计费周期查证；角色授权还需当前目标资源归属。",
+        "invariants": "授权可撤销，旧账单只读；同一小时重放原有效调用不二次计费。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "租户成员、套餐购买、功能权益、计量与账单状态都可单独核对。"
+        }
+      ]
+    },
+    {
+      "id": "metric.saas.activation-retention",
+      "version": 1,
+      "type": "METRIC",
+      "title": "SaaS 激活、付费转化、续费与流失",
+      "summary": "先固定客户分群与窗口，再比较健康、续费和服务事件。",
+      "classification": {
+        "topic": "saas",
+        "domain": "domain.saas-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "承接企业客户活跃度、续费、流失干预、服务质量与市场应用。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "population": "以本月同批且已完成30天观察的40个试用租户为分母，一租户计一次。",
+        "calculation": "24个发布首个有效报表得激活率60%，12个通过账单付费得转化30%。续费率为当期有效续费租户数/当期可续租户数；流失率细分客户流失和经常性收入流失。",
+        "exclusions": "测试租户、批次尚未结束、重复付款以及仅为内部迁移的中断按单列策略处理。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "先固定客户分群与窗口，再比较健康、续费和服务事件。"
+        }
+      ]
+    },
+    {
+      "id": "check.saas.bill-boundary",
+      "version": 1,
+      "type": "CHECK",
+      "title": "席位、用量、重复与分段账单验收",
+      "summary": "验算附件报价和临界状态，验证租户权限和回执隔离。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "普通人民币订阅产品的周期、席位、调用计费；按有效账期、合格用量和价格版本核对出账及退款。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "月费299元、含10000次、20席各50元、超额2元每千次。",
+        "action": "改为30,000、10,000、10,003次并复算；重复递送事件；用一个身份切到另一个租户拒绝读取源账单；验证席位半期多4席100元。",
+        "assertions": "默认1339，当包含量为1299，超3次收0.01；无权限不得访问，原账单与调整可追。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "验算附件报价和临界状态，验证租户权限和回执隔离。"
+        }
+      ]
+    },
+    {
+      "id": "case.saas.hybrid-bill",
+      "version": 1,
+      "type": "CASE",
+      "title": "SaaS 六种计费模式与混合试算",
+      "summary": "比较周期、席位、用量、阶梯、功能套餐和混合月账的业务依据。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "普通人民币订阅产品的周期、席位、调用计费；按有效账期、合格用量和价格版本核对出账及退款。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "同一租户同一人民币账期，基础299元、20席每席50元、30000调用、含10000调用、每千超额2元。",
+        "observation": "纯周期看账期；席位看已承诺数量；按量看合格事件；阶梯区分渐进和全量达档；套餐由权益组合决定；混合结果为299＋1000＋40=1339。构拟另以1200单位制作对照，前1000每单位2分，后200每单位1分，分段价22元，达档全量价12元。",
+        "limits": "按比例计费与整桶计费仅选择一种；本示例按比例，在超额费用明细以人民币分四舍五入。税、折扣、赔付和跨月调整不计在试算。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "比较周期、席位、用量、阶梯、功能套餐和混合月账的业务依据。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Lago 分段计价预测按每档的可用数量减少待价数量，合计已穿越档位。",
+          "evidence": [
+            {
+              "source": "src.lago.graduated",
+              "locator": "L41–57 档位容量与逐档相加",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Lago 按量档选定档位后对全部基数应用达档价。",
+          "evidence": [
+            {
+              "source": "src.lago.volume",
+              "locator": "L15–27, L54–61 匹配档位并乘用量",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c4",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Stripe 提供订阅变更比例费用预览，变更结算时点与适用条件相关。",
+          "evidence": [
+            {
+              "source": "src.stripe.subscription-update-basil",
+              "locator": "Update a subscription > preview/prorate",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "case.saas.product-boundaries",
+      "version": 1,
+      "type": "CASE",
+      "title": "飞书、Keycloak、Stripe 与 Microsoft 的 SaaS 能力边界",
+      "summary": "根据实际产品区分成员、席位、功能权益、商业购买与部署。",
+      "classification": {
+        "topic": "saas",
+        "domain": "domain.saas-tenancy",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向企业客户的租户、身份权限、套餐和服务生命周期。租户与财务商品保留独立对象及回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "企业单点登录、买20席并开通一个企业级报表 SaaS。",
+        "observation": "飞书通过费用中心分席；Keycloak 组织邀请与身份提供商绑定形成成员；Stripe 将功能映射到产品并通知授权；Microsoft 手工激活待服务商确认资源已就绪。Azure与AWS分别描述多租户对象和隔离要求。",
+        "limits": "各平台示例为此版本可见能力；管理员 UI、合规审计、套餐价格与 SLA 的跨平台合同仍待实际客户及实施核验。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "根据实际产品区分成员、席位、功能权益、商业购买与部署。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "飞书项目支持按人员、部门和互联企业配置席位规则，企业费用管理和客户成功可在各自范围协作。",
+          "evidence": [
+            {
+              "source": "src.feishu.project-enterprise-ops",
+              "locator": "飞书项目企业管理 / 席位预分配与客户成功",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Keycloak 26.8.1 支持组织邀请和上下文声明，登录的组织成果与应用权益是分离对象。",
+          "evidence": [
+            {
+              "source": "src.keycloak.org-admin",
+              "locator": "Organizations > Inviting users and mapping organization claims",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c4",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Microsoft Marketplace 手工激活需要服务交付方确认配置完成。",
+          "evidence": [
+            {
+              "source": "src.microsoft.marketplace-saas-lifecycle",
+              "locator": "Manual activation of SaaS plans",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c5",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "同一个 SaaS 实现可按客户或一组用户定义租户，再确定哪些组件共享。",
+          "evidence": [
+            {
+              "source": "src.azure.multitenant-architecture",
+              "locator": "Defining tenants",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.cap.saas.tenant.contains.cap.saas.tenant-lifecycle",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.saas.tenant@1",
+      "target": "cap.saas.tenant-lifecycle@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.saas.tenant-lifecycle.has-scenario.scn.saas.tenant-lifecycle",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.saas.tenant-lifecycle@1",
+      "target": "scn.saas.tenant-lifecycle@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.saas.tenant-lifecycle.realized-by.fn.saas.tenant-lifecycle.operate",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.saas.tenant-lifecycle@1",
+      "target": "fn.saas.tenant-lifecycle.operate@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.saas.tenant-lifecycle.conditions.governs.fn.saas.tenant-lifecycle.operate",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.saas.tenant-lifecycle.conditions@1",
+      "target": "fn.saas.tenant-lifecycle.operate@1",
+      "reason": "执行该操作前须核对规则的状态、输入和例外范围。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.saas.tenant.contains.cap.saas.enterprise-identity",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.saas.tenant@1",
+      "target": "cap.saas.enterprise-identity@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.saas.enterprise-identity.has-scenario.scn.saas.enterprise-identity",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.saas.enterprise-identity@1",
+      "target": "scn.saas.enterprise-identity@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.saas.enterprise-identity.realized-by.fn.saas.enterprise-identity.operate",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.saas.enterprise-identity@1",
+      "target": "fn.saas.enterprise-identity.operate@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.saas.enterprise-identity.conditions.governs.fn.saas.enterprise-identity.operate",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.saas.enterprise-identity.conditions@1",
+      "target": "fn.saas.enterprise-identity.operate@1",
+      "reason": "执行该操作前须核对规则的状态、输入和例外范围。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.saas.tenant.contains.cap.saas.service-governance",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.saas.tenant@1",
+      "target": "cap.saas.service-governance@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.saas.service-governance.has-scenario.scn.saas.service-governance",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.saas.service-governance@1",
+      "target": "scn.saas.service-governance@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.saas.service-governance.realized-by.fn.saas.service-governance.operate",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.saas.service-governance@1",
+      "target": "fn.saas.service-governance.operate@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.saas.service-governance.conditions.governs.fn.saas.service-governance.operate",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.saas.service-governance.conditions@1",
+      "target": "fn.saas.service-governance.operate@1",
+      "reason": "执行该操作前须核对规则的状态、输入和例外范围。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.saas.commercial-product.contains.cap.saas.plan-entitlements",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.saas.commercial-product@1",
+      "target": "cap.saas.plan-entitlements@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.saas.plan-entitlements.has-scenario.scn.saas.plan-entitlements",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.saas.plan-entitlements@1",
+      "target": "scn.saas.plan-entitlements@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.saas.plan-entitlements.realized-by.fn.saas.plan-entitlements.operate",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.saas.plan-entitlements@1",
+      "target": "fn.saas.plan-entitlements.operate@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.saas.plan-entitlements.conditions.governs.fn.saas.plan-entitlements.operate",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.saas.plan-entitlements.conditions@1",
+      "target": "fn.saas.plan-entitlements.operate@1",
+      "reason": "执行该操作前须核对规则的状态、输入和例外范围。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.saas.subscription-change.has-scenario.scn.saas.subscription-change",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.saas.subscription-change@1",
+      "target": "scn.saas.subscription-change@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.saas.subscription-change.realized-by.fn.saas.subscription-change.operate",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.saas.subscription-change@1",
+      "target": "fn.saas.subscription-change.operate@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.saas.subscription-change.conditions.governs.fn.saas.subscription-change.operate",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.saas.subscription-change.conditions@1",
+      "target": "fn.saas.subscription-change.operate@1",
+      "reason": "执行该操作前须核对规则的状态、输入和例外范围。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.saas.commercial-product.contains.cap.saas.renewal-product-policy",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.saas.commercial-product@1",
+      "target": "cap.saas.renewal-product-policy@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.saas.renewal-product-policy.has-scenario.scn.saas.renewal-product-policy",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.saas.renewal-product-policy@1",
+      "target": "scn.saas.renewal-product-policy@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.cap.saas.renewal-product-policy.related-to.cap.saas.subscription-change",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "cap.saas.renewal-product-policy@1",
+      "target": "cap.saas.subscription-change@1",
+      "reason": "商品政策由运营发布，订阅记录当次执行及原状态。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.saas.billing-settlement.contains.cap.saas.metered-pricing",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.saas.billing-settlement@1",
+      "target": "cap.saas.metered-pricing@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.saas.metered-pricing.has-scenario.scn.saas.metered-pricing",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.saas.metered-pricing@1",
+      "target": "scn.saas.metered-pricing@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.saas.metered-pricing.realized-by.fn.saas.metered-pricing.operate",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.saas.metered-pricing@1",
+      "target": "fn.saas.metered-pricing.operate@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.saas.metered-pricing.conditions.governs.fn.saas.metered-pricing.operate",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.saas.metered-pricing.conditions@1",
+      "target": "fn.saas.metered-pricing.operate@1",
+      "reason": "执行该操作前须核对规则的状态、输入和例外范围。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.saas.billing-settlement.contains.cap.saas.invoice-and-refund",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.saas.billing-settlement@1",
+      "target": "cap.saas.invoice-and-refund@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.saas.invoice-and-refund.has-scenario.scn.saas.invoice-and-refund",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.saas.invoice-and-refund@1",
+      "target": "scn.saas.invoice-and-refund@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.saas.invoice-and-refund.realized-by.fn.saas.invoice-and-refund.operate",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.saas.invoice-and-refund@1",
+      "target": "fn.saas.invoice-and-refund.operate@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.saas.invoice-and-refund.conditions.governs.fn.saas.invoice-and-refund.operate",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.saas.invoice-and-refund.conditions@1",
+      "target": "fn.saas.invoice-and-refund.operate@1",
+      "reason": "执行该操作前须核对规则的状态、输入和例外范围。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.saas.billing-settlement.contains.cap.saas.credit-or-refund",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.saas.billing-settlement@1",
+      "target": "cap.saas.credit-or-refund@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.saas.credit-or-refund.has-scenario.scn.saas.credit-or-refund",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.saas.credit-or-refund@1",
+      "target": "scn.saas.credit-or-refund@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.cap.saas.credit-or-refund.related-to.cap.saas.invoice-and-refund",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "cap.saas.credit-or-refund@1",
+      "target": "cap.saas.invoice-and-refund@1",
+      "reason": "具体退款、更正和欠费分支由账单状态及财务原凭证决定。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.saas.operations.contains.cap.saas.customer-success",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.saas.operations@1",
+      "target": "cap.saas.customer-success@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.saas.customer-success.has-scenario.scn.saas.customer-success",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.saas.customer-success@1",
+      "target": "scn.saas.customer-success@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.saas.customer-success.realized-by.fn.saas.customer-success.operate",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.saas.customer-success@1",
+      "target": "fn.saas.customer-success.operate@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.saas.customer-success.conditions.governs.fn.saas.customer-success.operate",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.saas.customer-success.conditions@1",
+      "target": "fn.saas.customer-success.operate@1",
+      "reason": "执行该操作前须核对规则的状态、输入和例外范围。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.saas.operations.contains.cap.saas.app-market",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.saas.operations@1",
+      "target": "cap.saas.app-market@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.saas.app-market.has-scenario.scn.saas.app-market",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.saas.app-market@1",
+      "target": "scn.saas.app-market@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.saas.app-market.realized-by.fn.saas.app-market.operate",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.saas.app-market@1",
+      "target": "fn.saas.app-market.operate@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.saas.app-market.conditions.governs.fn.saas.app-market.operate",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.saas.app-market.conditions@1",
+      "target": "fn.saas.app-market.operate@1",
+      "reason": "执行该操作前须核对规则的状态、输入和例外范围。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.saas.tenant-console.related-to.fn.saas.tenant-lifecycle.operate",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.saas.tenant-console@1",
+      "target": "fn.saas.tenant-lifecycle.operate@1",
+      "reason": "页面字段和回执核对服务于该操作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.saas.tenant-console.related-to.fn.saas.enterprise-identity.operate",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.saas.tenant-console@1",
+      "target": "fn.saas.enterprise-identity.operate@1",
+      "reason": "页面字段和回执核对服务于该操作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.saas.tenant-console.related-to.fn.saas.service-governance.operate",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.saas.tenant-console@1",
+      "target": "fn.saas.service-governance.operate@1",
+      "reason": "页面字段和回执核对服务于该操作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.saas.invoice-console.related-to.fn.saas.metered-pricing.operate",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.saas.invoice-console@1",
+      "target": "fn.saas.metered-pricing.operate@1",
+      "reason": "页面字段和回执核对服务于该操作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.saas.invoice-console.related-to.fn.saas.invoice-and-refund.operate",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.saas.invoice-console@1",
+      "target": "fn.saas.invoice-and-refund.operate@1",
+      "reason": "页面字段和回执核对服务于该操作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.saas.customer-success-console.related-to.fn.saas.customer-success.operate",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.saas.customer-success-console@1",
+      "target": "fn.saas.customer-success.operate@1",
+      "reason": "页面字段和回执核对服务于该操作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.saas.customer-success-console.related-to.fn.saas.app-market.operate",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.saas.customer-success-console@1",
+      "target": "fn.saas.app-market.operate@1",
+      "reason": "页面字段和回执核对服务于该操作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.saas.bill-boundary.related-to.flow.saas.trial-to-retention",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.saas.bill-boundary@1",
+      "target": "flow.saas.trial-to-retention@1",
+      "reason": "按真实职责拆分构拟验证，失败能定位到具体回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.saas.tenant.related-to.cap.backoffice.organization",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "cap.saas.tenant@1",
+      "target": "cap.backoffice.organization@1",
+      "reason": "复用企业组织的层级和稳定快照。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.saas.enterprise-identity.related-to.cap.backoffice.user-management",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "cap.saas.enterprise-identity@1",
+      "target": "cap.backoffice.user-management@1",
+      "reason": "复用身份、岗位及离岗。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.saas.trial-to-retention.related-to.model.saas.tenant-rights-ledger",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.saas.trial-to-retention@1",
+      "target": "model.saas.tenant-rights-ledger@1",
+      "reason": "用对象回执连接业务链路。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.saas.trial-to-retention.related-to.case.saas.hybrid-bill",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.saas.trial-to-retention@1",
+      "target": "case.saas.hybrid-bill@1",
+      "reason": "账单口径可以从原例和价档查证。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.saas.trial-to-retention.related-to.case.saas.product-boundaries",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.saas.trial-to-retention@1",
+      "target": "case.saas.product-boundaries@1",
+      "reason": "逐项看到产品适用边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.saas.trial-to-retention.related-to.metric.saas.activation-retention",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.saas.trial-to-retention@1",
+      "target": "metric.saas.activation-retention@1",
+      "reason": "客户成功必须固定业务分母。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.saas.app-market.related-to.cap.integration.authorization",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "cap.saas.app-market@1",
+      "target": "cap.integration.authorization@1",
+      "reason": "市场沿用应用范围批准及撤权。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.saas.tenant.related-to.cap.saas.plan-entitlements",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "cap.saas.tenant@1",
+      "target": "cap.saas.plan-entitlements@1",
+      "reason": "开户后按套餐版本和真实授权结果检查功能。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.saas.tenant.related-to.cap.saas.subscription-change",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "cap.saas.tenant@1",
+      "target": "cap.saas.subscription-change@1",
+      "reason": "试用与付费依订阅回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.saas.tenant.related-to.cap.saas.metered-pricing",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "cap.saas.tenant@1",
+      "target": "cap.saas.metered-pricing@1",
+      "reason": "用合法租户归属和实际调用映射计费。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.saas.operations.related-to.cap.saas.tenant",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "cap.saas.operations@1",
+      "target": "cap.saas.tenant@1",
+      "reason": "客户成功回看自身客户的实际租户状态。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.saas.invoice-and-refund.related-to.cap.finance.allocate-customer-receipt",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "cap.saas.invoice-and-refund@1",
+      "target": "cap.finance.allocate-customer-receipt@1",
+      "reason": "复用到账与应收分配各有凭证的企业财务边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.saas.tenant.requires.cap.saas.plan-entitlements",
+      "version": 1,
+      "type": "REQUIRES",
+      "source": "cap.saas.tenant@1",
+      "target": "cap.saas.plan-entitlements@1",
+      "reason": "只有已生效的套餐功能配置才能授给租户。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "strength": "SOFT"
+    },
+    {
+      "id": "rel.cap.saas.tenant.requires.cap.saas.invoice-and-refund",
+      "version": 1,
+      "type": "REQUIRES",
+      "source": "cap.saas.tenant@1",
+      "target": "cap.saas.invoice-and-refund@1",
+      "reason": "生成账单和核销需要财务侧确认。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "strength": "SOFT"
+    },
+    {
+      "id": "rel.cap.saas.tenant.requires.cap.saas.subscription-change",
+      "version": 1,
+      "type": "REQUIRES",
+      "source": "cap.saas.tenant@1",
+      "target": "cap.saas.subscription-change@1",
+      "reason": "续费和取消均依赖权威订阅状态。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "strength": "SOFT"
+    }
+  ]
+}

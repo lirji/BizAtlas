@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-38",
+  "id": "pkg.module.saas-customer-operations",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "客户成功和企业生态",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "承接企业客户活跃度、续费、流失干预、服务质量与市场应用。",
+  "members": [
+    {
+      "ref": "cap.saas.operations@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 SaaS 客户成功与平台服务治理"
+    },
+    {
+      "ref": "cap.saas.customer-success@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 试用激活、客户成功、续费和流失"
+    },
+    {
+      "ref": "scn.saas.customer-success@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 试用激活、客户成功、续费和流失演练"
+    },
+    {
+      "ref": "fn.saas.customer-success.operate@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 试用激活、客户成功、续费和流失操作"
+    },
+    {
+      "ref": "rule.saas.customer-success.conditions@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 试用激活、客户成功、续费和流失业务条件"
+    },
+    {
+      "ref": "cap.saas.app-market@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 应用市场、插件和企业生态"
+    },
+    {
+      "ref": "scn.saas.app-market@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 应用市场、插件和企业生态演练"
+    },
+    {
+      "ref": "fn.saas.app-market.operate@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 应用市场、插件和企业生态操作"
+    },
+    {
+      "ref": "rule.saas.app-market.conditions@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 应用市场、插件和企业生态业务条件"
+    },
+    {
+      "ref": "ux.saas.customer-success-console@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 客户健康、服务风险与应用授权台"
+    },
+    {
+      "ref": "metric.saas.activation-retention@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 SaaS 激活、付费转化、续费与流失"
+    }
+  ],
+  "relations": [
+    "rel.cap.saas.operations.contains.cap.saas.customer-success@1",
+    "rel.cap.saas.customer-success.has-scenario.scn.saas.customer-success@1",
+    "rel.scn.saas.customer-success.realized-by.fn.saas.customer-success.operate@1",
+    "rel.rule.saas.customer-success.conditions.governs.fn.saas.customer-success.operate@1",
+    "rel.cap.saas.operations.contains.cap.saas.app-market@1",
+    "rel.cap.saas.app-market.has-scenario.scn.saas.app-market@1",
+    "rel.scn.saas.app-market.realized-by.fn.saas.app-market.operate@1",
+    "rel.rule.saas.app-market.conditions.governs.fn.saas.app-market.operate@1",
+    "rel.ux.saas.customer-success-console.related-to.fn.saas.customer-success.operate@1",
+    "rel.ux.saas.customer-success-console.related-to.fn.saas.app-market.operate@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "客户数据的合规留存、SLA赔付、上架分成需商业合同。"
+  ],
+  "reviewTrigger": "来源、企业规则或系统职责范围变化时复核"
+}

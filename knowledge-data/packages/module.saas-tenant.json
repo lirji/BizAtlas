@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-38",
+  "id": "pkg.module.saas-tenant",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "企业租户与角色权限",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "面向企业客户的租户、身份权限、套餐和服务生命周期。租户与财务商品保留独立对象及回执。",
+  "members": [
+    {
+      "ref": "cap.saas.tenant@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 SaaS 租户、部门与服务状态"
+    },
+    {
+      "ref": "cap.saas.tenant-lifecycle@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 企业注册、试用开通与安全退出"
+    },
+    {
+      "ref": "scn.saas.tenant-lifecycle@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 企业注册、试用开通与安全退出演练"
+    },
+    {
+      "ref": "fn.saas.tenant-lifecycle.operate@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 企业注册、试用开通与安全退出操作"
+    },
+    {
+      "ref": "rule.saas.tenant-lifecycle.conditions@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 企业注册、试用开通与安全退出业务条件"
+    },
+    {
+      "ref": "cap.saas.enterprise-identity@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 企业组织、邀请、SSO 与席位授权"
+    },
+    {
+      "ref": "scn.saas.enterprise-identity@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 企业组织、邀请、SSO 与席位授权演练"
+    },
+    {
+      "ref": "fn.saas.enterprise-identity.operate@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 企业组织、邀请、SSO 与席位授权操作"
+    },
+    {
+      "ref": "rule.saas.enterprise-identity.conditions@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 企业组织、邀请、SSO 与席位授权业务条件"
+    },
+    {
+      "ref": "cap.saas.service-governance@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 租户隔离、配额与服务审计"
+    },
+    {
+      "ref": "scn.saas.service-governance@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 租户隔离、配额与服务审计演练"
+    },
+    {
+      "ref": "fn.saas.service-governance.operate@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 租户隔离、配额与服务审计操作"
+    },
+    {
+      "ref": "rule.saas.service-governance.conditions@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 租户隔离、配额与服务审计业务条件"
+    },
+    {
+      "ref": "ux.saas.tenant-console@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 租户开通、企业权限与审计台"
+    },
+    {
+      "ref": "flow.saas.trial-to-retention@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 企业注册到续费或退出的 SaaS 协作流程"
+    },
+    {
+      "ref": "model.saas.tenant-rights-ledger@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 租户、权益、账单与用量对象模型"
+    },
+    {
+      "ref": "case.saas.product-boundaries@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 飞书、Keycloak、Stripe 与 Microsoft 的 SaaS 能力边界"
+    }
+  ],
+  "relations": [
+    "rel.cap.saas.tenant.contains.cap.saas.tenant-lifecycle@1",
+    "rel.cap.saas.tenant-lifecycle.has-scenario.scn.saas.tenant-lifecycle@1",
+    "rel.scn.saas.tenant-lifecycle.realized-by.fn.saas.tenant-lifecycle.operate@1",
+    "rel.rule.saas.tenant-lifecycle.conditions.governs.fn.saas.tenant-lifecycle.operate@1",
+    "rel.cap.saas.tenant.contains.cap.saas.enterprise-identity@1",
+    "rel.cap.saas.enterprise-identity.has-scenario.scn.saas.enterprise-identity@1",
+    "rel.scn.saas.enterprise-identity.realized-by.fn.saas.enterprise-identity.operate@1",
+    "rel.rule.saas.enterprise-identity.conditions.governs.fn.saas.enterprise-identity.operate@1",
+    "rel.cap.saas.tenant.contains.cap.saas.service-governance@1",
+    "rel.cap.saas.service-governance.has-scenario.scn.saas.service-governance@1",
+    "rel.scn.saas.service-governance.realized-by.fn.saas.service-governance.operate@1",
+    "rel.rule.saas.service-governance.conditions.governs.fn.saas.service-governance.operate@1",
+    "rel.ux.saas.tenant-console.related-to.fn.saas.tenant-lifecycle.operate@1",
+    "rel.ux.saas.tenant-console.related-to.fn.saas.enterprise-identity.operate@1",
+    "rel.ux.saas.tenant-console.related-to.fn.saas.service-governance.operate@1",
+    "rel.flow.saas.trial-to-retention.related-to.model.saas.tenant-rights-ledger@1",
+    "rel.flow.saas.trial-to-retention.related-to.case.saas.product-boundaries@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "专属化交付、跨地域数据迁移、退出留存和监管要求待样本。"
+  ],
+  "reviewTrigger": "来源、企业规则或系统职责范围变化时复核"
+}

@@ -1,5 +1,5 @@
 {
-  "version": "seed-37",
+  "version": "seed-38",
   "classification": {
     "terminal": [
       "terminal.ops",
@@ -4919,8 +4919,8 @@
           "groups": [
             {
               "level": "L1",
-              "title": "商业产品管理",
-              "status": "PLANNED",
+              "title": "SaaS 商业产品与套餐管理",
+              "status": "CANDIDATE",
               "children": [
                 {
                   "level": "L2",
@@ -4938,20 +4938,26 @@
                 },
                 {
                   "level": "L2",
-                  "title": "套餐权益",
-                  "status": "PLANNED",
+                  "title": "套餐、产品版本与功能权益",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-0b6f91ac20c0"
+                  "key": "planned-0b6f91ac20c0",
+                  "ref": "cap.saas.plan-entitlements@1",
+                  "definition": "按套餐版本、功能项、配额、适用对象和起止时间生成应授权范围。"
                 },
                 {
                   "level": "L2",
-                  "title": "订阅续费及终止",
-                  "status": "PLANNED",
+                  "title": "订阅续费、宽限与终止政策",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-744c11278c41"
+                  "key": "planned-744c11278c41",
+                  "ref": "cap.saas.renewal-product-policy@1",
+                  "definition": "配置商品续费失败宽限、服务恢复凭证和取消生效时间。"
                 }
               ],
-              "key": "planned-2e03e8d0819e"
+              "key": "planned-2e03e8d0819e",
+              "ref": "cap.saas.commercial-product@1",
+              "definition": "以商用产品为权威管理售卖版本、功能、资格和续费政策。"
             },
             {
               "key": "node.cap.commercialization.placement",
@@ -4981,13 +4987,13 @@
           "groups": [
             {
               "level": "L1",
-              "title": "结算对账",
-              "status": "PLANNED",
+              "title": "SaaS 结算、账单与用量对账",
+              "status": "CANDIDATE",
               "children": [
                 {
                   "level": "L2",
-                  "title": "计费口径",
-                  "status": "PLANNED",
+                  "title": "周期、席位、有效用量与阶梯计费",
+                  "status": "CANDIDATE",
                   "children": [
                     {
                       "level": "L3",
@@ -4997,14 +5003,18 @@
                       "key": "planned-275ff5e542a0"
                     }
                   ],
-                  "key": "planned-457f059d5e46"
+                  "key": "planned-457f059d5e46",
+                  "ref": "cap.saas.metered-pricing@1",
+                  "definition": "把固定周期、已承诺席位、实际用量、阶梯、基础套餐与超额组合记录到行。"
                 },
                 {
                   "level": "L2",
-                  "title": "出账",
-                  "status": "PLANNED",
+                  "title": "账单确认、欠费、更正和退款",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-30e459e81e28"
+                  "key": "planned-30e459e81e28",
+                  "ref": "cap.saas.invoice-and-refund@1",
+                  "definition": "按已确认账期冻结费目和价格，支付、催缴、财务贷项及现金退款分别核对。"
                 },
                 {
                   "level": "L2",
@@ -5015,13 +5025,17 @@
                 },
                 {
                   "level": "L2",
-                  "title": "费用调整和退费",
-                  "status": "PLANNED",
+                  "title": "计费差错、补偿贷项和现金退款",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-9c932eaa36bc"
+                  "key": "planned-9c932eaa36bc",
+                  "ref": "cap.saas.credit-or-refund@1",
+                  "definition": "核实误计用量或重复订阅，分开后续抵扣、未付款更正与已付款退款。"
                 }
               ],
-              "key": "planned-928f9ade4eb5"
+              "key": "planned-928f9ade4eb5",
+              "ref": "cap.saas.billing-settlement@1",
+              "definition": "将合同周期、合格事件、席位与价格快照落到账单、对账和更正。"
             },
             {
               "key": "node.cap.billing.subscription",
@@ -5094,6 +5108,15 @@
               "status": "CANDIDATE",
               "ref": "cap.commercialization.metering@1",
               "children": []
+            },
+            {
+              "key": "saas.subscription-change",
+              "level": "L1",
+              "children": [],
+              "title": "试用转付费、账期变更、续费与取消",
+              "status": "CANDIDATE",
+              "ref": "cap.saas.subscription-change@1",
+              "definition": "试用到期先核同意和付款依据；升级降级、席位变化、失败续费及取消按约定生效。"
             }
           ]
         },
@@ -5343,7 +5366,14 @@
               "title": "商业产品",
               "domain": "domain.ads",
               "refs": [
-                "cap.commercialization.product@1"
+                "cap.commercialization.product@1",
+                "cap.saas.commercial-product@1",
+                "cap.saas.plan-entitlements@1",
+                "scn.saas.plan-entitlements@1",
+                "fn.saas.plan-entitlements.operate@1",
+                "rule.saas.plan-entitlements.conditions@1",
+                "cap.saas.renewal-product-policy@1",
+                "scn.saas.renewal-product-policy@1"
               ],
               "definition": "定义明确的可售服务、交付对象、计量及权限条件。",
               "objects": [
@@ -5359,7 +5389,8 @@
               ],
               "gaps": [
                 "产品版本迁移、复杂折扣及停售后的已有权益需核验"
-              ]
+              ],
+              "researchPack": "pkg.module.saas-plan@1"
             },
             {
               "key": "module.commercialization.offer",
@@ -5391,8 +5422,17 @@
                 "cap.billing.subscription@1",
                 "fn.billing.billing-status@1",
                 "scn.billing.renewal-pending@1",
-                "ux.billing.renewal-list@1"
-              ]
+                "ux.billing.renewal-list@1",
+                "cap.saas.subscription-change@1",
+                "scn.saas.subscription-change@1",
+                "fn.saas.subscription-change.operate@1",
+                "rule.saas.subscription-change.conditions@1"
+              ],
+              "definition": "普通企业试用、付费开通、变更、续费、暂停和取消，精确区分订阅、账单和服务权益回执。",
+              "gaps": [
+                "正式税票、实收及会计规则待企业财务；实付定价按原合同。"
+              ],
+              "researchPack": "pkg.module.saas-subscription@1"
             },
             {
               "key": "module.commercialization.commission",
@@ -5425,9 +5465,23 @@
                 "cap.commercialization.metering@1",
                 "flow.commercial.billing-settlement@1",
                 "model.commercial.usage-settlement@1",
-                "check.commercial.late-refund@1"
+                "check.commercial.late-refund@1",
+                "cap.saas.billing-settlement@1",
+                "cap.saas.metered-pricing@1",
+                "scn.saas.metered-pricing@1",
+                "fn.saas.metered-pricing.operate@1",
+                "rule.saas.metered-pricing.conditions@1",
+                "cap.saas.invoice-and-refund@1",
+                "scn.saas.invoice-and-refund@1",
+                "fn.saas.invoice-and-refund.operate@1",
+                "rule.saas.invoice-and-refund.conditions@1",
+                "cap.saas.credit-or-refund@1",
+                "scn.saas.credit-or-refund@1",
+                "ux.saas.invoice-console@1",
+                "check.saas.bill-boundary@1",
+                "case.saas.hybrid-bill@1"
               ],
-              "definition": "维护计量事件、消费数量和计账窗口，允许更正迟到事件。",
+              "definition": "普通人民币订阅产品的周期、席位、调用计费；按有效账期、合格用量和价格版本核对出账及退款。",
               "objects": [
                 "订阅服务记录客户可计费的用量"
               ],
@@ -5439,8 +5493,9 @@
                 "迟到更正"
               ],
               "gaps": [
-                "采样精度、不同周期、取消和计费版本需用例验证"
-              ]
+                "正式税票、实收及会计规则待企业财务；实付定价按原合同。"
+              ],
+              "researchPack": "pkg.module.saas-commercial-billing@1"
             },
             {
               "key": "module.commercialization.statement",
@@ -8025,6 +8080,187 @@
                 "AQL、仪器校准、行业合规及真实缺陷判定需质量工程师核验。"
               ],
               "researchPack": "pkg.module.p2m-quality@1"
+            }
+          ]
+        }
+      ]
+    },
+    "saas": {
+      "title": "SaaS 企业服务",
+      "scope": "面向企业客户的租户、身份权限、套餐和服务生命周期。租户与财务商品保留独立对象及回执。",
+      "related": [
+        "b-end",
+        "commercialization",
+        "open-platform",
+        "finance"
+      ],
+      "gap": "优先核对当前专题首批支持的业务范围。",
+      "domains": {
+        "domain.saas-tenancy": {
+          "title": "SaaS 企业服务",
+          "definition": "面向企业客户的租户、身份权限、套餐和服务生命周期。租户与财务商品保留独立对象及回执。",
+          "level": "L0",
+          "status": "CATALOG",
+          "groups": [
+            {
+              "key": "saas.tenant",
+              "level": "L1",
+              "children": [
+                {
+                  "key": "saas.tenant-lifecycle",
+                  "level": "L2",
+                  "children": [],
+                  "title": "企业注册、试用开通与安全退出",
+                  "status": "CANDIDATE",
+                  "ref": "cap.saas.tenant-lifecycle@1",
+                  "definition": "在确认企业管理员身份后开通租户，记录资源准备、交付、停复用、迁移和退出。"
+                },
+                {
+                  "key": "saas.enterprise-identity",
+                  "level": "L2",
+                  "children": [],
+                  "title": "企业组织、邀请、SSO 与席位授权",
+                  "status": "CANDIDATE",
+                  "ref": "cap.saas.enterprise-identity@1",
+                  "definition": "身份登录、组织成员、功能权益、岗位角色、资源范围和计费席位分开登记。"
+                },
+                {
+                  "key": "saas.service-governance",
+                  "level": "L2",
+                  "children": [],
+                  "title": "租户隔离、配额与服务审计",
+                  "status": "CANDIDATE",
+                  "ref": "cap.saas.service-governance@1",
+                  "definition": "为租户设定资源配额、日志可见范围、服务监控及带期限的运维访问。"
+                }
+              ],
+              "title": "SaaS 租户、部门与服务状态",
+              "status": "CANDIDATE",
+              "ref": "cap.saas.tenant@1",
+              "definition": "企业注册、身份确认后建立独立租户，试用、开通、暂停、迁移、恢复和注销各有可查状态。"
+            }
+          ]
+        },
+        "domain.saas-operations": {
+          "title": "SaaS 平台运营",
+          "definition": "承接企业客户活跃度、续费、流失干预、服务质量与市场应用。",
+          "level": "L0",
+          "status": "CATALOG",
+          "groups": [
+            {
+              "key": "saas.operations",
+              "level": "L1",
+              "children": [
+                {
+                  "key": "saas.customer-success",
+                  "level": "L2",
+                  "children": [],
+                  "title": "试用激活、客户成功、续费和流失",
+                  "status": "CANDIDATE",
+                  "ref": "cap.saas.customer-success@1",
+                  "definition": "按租户和获客批跟踪首个价值动作、活跃、客户健康、续费风险及回访。"
+                },
+                {
+                  "key": "saas.app-market",
+                  "level": "L2",
+                  "children": [],
+                  "title": "应用市场、插件和企业生态",
+                  "status": "CANDIDATE",
+                  "ref": "cap.saas.app-market@1",
+                  "definition": "以开发者、审核、安装授权、升级、撤权和数据交接编排企业生态。"
+                }
+              ],
+              "title": "SaaS 客户成功与平台服务治理",
+              "status": "CANDIDATE",
+              "ref": "cap.saas.operations@1",
+              "definition": "将激活行为、客户价值、续费风险与服务健康形成可复查的运营动作。"
+            }
+          ]
+        }
+      },
+      "moduleGroups": [
+        {
+          "title": "主要系统",
+          "modules": [
+            {
+              "key": "module.saas.tenant-service",
+              "title": "租户生命周期与企业权限",
+              "domain": "domain.saas-tenancy",
+              "refs": [
+                "cap.saas.tenant@1",
+                "cap.saas.tenant-lifecycle@1",
+                "scn.saas.tenant-lifecycle@1",
+                "fn.saas.tenant-lifecycle.operate@1",
+                "rule.saas.tenant-lifecycle.conditions@1",
+                "cap.saas.enterprise-identity@1",
+                "scn.saas.enterprise-identity@1",
+                "fn.saas.enterprise-identity.operate@1",
+                "rule.saas.enterprise-identity.conditions@1",
+                "cap.saas.service-governance@1",
+                "scn.saas.service-governance@1",
+                "fn.saas.service-governance.operate@1",
+                "rule.saas.service-governance.conditions@1",
+                "ux.saas.tenant-console@1",
+                "flow.saas.trial-to-retention@1",
+                "model.saas.tenant-rights-ledger@1",
+                "case.saas.product-boundaries@1"
+              ],
+              "definition": "面向企业客户的租户、身份权限、套餐和服务生命周期。租户与财务商品保留独立对象及回执。",
+              "objects": [
+                "租户",
+                "机构与成员",
+                "席位分配",
+                "权益版本",
+                "迁移和注销"
+              ],
+              "lifecycle": [
+                "企业注册",
+                "试用",
+                "开通",
+                "暂停恢复",
+                "迁移或退出"
+              ],
+              "gaps": [
+                "专属化交付、跨地域数据迁移、退出留存和监管要求待样本。"
+              ],
+              "researchPack": "pkg.module.saas-tenant@1"
+            },
+            {
+              "key": "module.saas.customer-operations",
+              "title": "客户成功、服务治理与应用市场",
+              "domain": "domain.saas-operations",
+              "refs": [
+                "cap.saas.operations@1",
+                "cap.saas.customer-success@1",
+                "scn.saas.customer-success@1",
+                "fn.saas.customer-success.operate@1",
+                "rule.saas.customer-success.conditions@1",
+                "cap.saas.app-market@1",
+                "scn.saas.app-market@1",
+                "fn.saas.app-market.operate@1",
+                "rule.saas.app-market.conditions@1",
+                "ux.saas.customer-success-console@1",
+                "metric.saas.activation-retention@1"
+              ],
+              "definition": "承接企业客户活跃度、续费、流失干预、服务质量与市场应用。",
+              "objects": [
+                "健康评分",
+                "续费计划",
+                "服务目标",
+                "应用清单",
+                "授权回执"
+              ],
+              "lifecycle": [
+                "激活",
+                "价值复盘",
+                "续费预警",
+                "扩容",
+                "流失与退出"
+              ],
+              "gaps": [
+                "客户数据的合规留存、SLA赔付、上架分成需商业合同。"
+              ],
+              "researchPack": "pkg.module.saas-customer-operations@1"
             }
           ]
         }

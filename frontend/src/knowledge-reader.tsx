@@ -3,6 +3,7 @@ import { Segmented } from "antd";
 import type { Detail, KnowledgeReading, Section } from "./contracts";
 import { TableScroll } from "./components/presentation";
 import { FlowArticle } from "./map-workspaces";
+import { HybridBillingCalculator } from "./knowledge-billing-example";
 
 const AUDIENCES = {
   operations: "运营",
@@ -106,6 +107,9 @@ export function ReadingGuide({ reading, detail }: { reading: KnowledgeReading; d
           <p className="muted">{example.illustration.scope}</p>
         </figure>}
         {example.comparison && <CaseComparison comparison={example.comparison} />}
+        {example.hybridBilling && (
+          <HybridBillingCalculator key={JSON.stringify(example.hybridBilling)} example={example.hybridBilling} />
+        )}
         {example.funnel && <figure className="reader-funnel">
           <figcaption>转化漏斗 · 模拟数据</figcaption>
           <ol>{example.funnel.map(({ label, value }) => (

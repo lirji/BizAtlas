@@ -41,7 +41,11 @@ final class ProjectAdvisor {
             Map.entry("module.scm.transfer", List.of("跨仓调拨", "仓间调拨", "在途短少", "scm")),
             Map.entry("module.srm.qualification", List.of("供应商准入", "资质到期", "供应商资格", "srm")),
             Map.entry("module.oa.expense-approval", List.of("费用审批", "差旅审批", "审批委派", "oa")),
-            Map.entry("module.b-end.approval-routing", List.of("审批转派", "审批撤回", "审批并发")));
+            Map.entry("module.b-end.approval-routing", List.of("审批转派", "审批撤回", "审批并发")),
+            Map.entry("module.saas.tenant-service", List.of("企业租户", "多租户", "租户开通", "企业席位")),
+            Map.entry("module.saas.customer-operations", List.of("客户成功", "试用转化", "应用市场")),
+            Map.entry("module.commercialization.metering", List.of("席位计费", "混合计费", "用量计费")),
+            Map.entry("module.commercialization.subscription", List.of("试用转付费", "续费与取消", "订阅变更")));
 
     record Evidence(AtlasRead.Ref ref, String title) {}
     record Candidate(ProjectPlans.Choice choice, String title, String scope, List<String> matched, List<Evidence> evidence, List<String> gaps) {}

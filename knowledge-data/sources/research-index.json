@@ -2239,6 +2239,145 @@
       ],
       "reviewStatus": "EXTRACTED",
       "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.feishu.seat-assignment": {
+      "product": "飞书",
+      "publisherGroup": "飞书",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "product",
+        "operations",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.feishu.project-enterprise-ops": {
+      "product": "飞书项目",
+      "publisherGroup": "飞书",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "product",
+        "operations",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.azure.multitenant-architecture": {
+      "product": "Azure Architecture Center",
+      "publisherGroup": "Microsoft",
+      "official": true,
+      "dimensions": [
+        "international",
+        "engineering",
+        "research"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.aws.tenant-isolation": {
+      "product": "AWS SaaS",
+      "publisherGroup": "AWS",
+      "official": true,
+      "dimensions": [
+        "international",
+        "engineering",
+        "research"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.keycloak.org-admin": {
+      "product": "Keycloak 26.8.1",
+      "publisherGroup": "Keycloak",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations",
+        "product"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.stripe.subscription-update-basil": {
+      "product": "Stripe Billing",
+      "publisherGroup": "Stripe",
+      "official": true,
+      "dimensions": [
+        "international",
+        "commercial",
+        "rule",
+        "product"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.stripe.active-entitlements": {
+      "product": "Stripe Billing",
+      "publisherGroup": "Stripe",
+      "official": true,
+      "dimensions": [
+        "international",
+        "operations",
+        "visual",
+        "product"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.microsoft.marketplace-saas-lifecycle": {
+      "product": "Microsoft Marketplace",
+      "publisherGroup": "Microsoft",
+      "official": true,
+      "dimensions": [
+        "international",
+        "api",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.hubspot.health-score-customer-success": {
+      "product": "HubSpot Service Hub",
+      "publisherGroup": "HubSpot",
+      "official": true,
+      "dimensions": [
+        "international",
+        "operations",
+        "product",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.lago.graduated": {
+      "product": "Lago",
+      "publisherGroup": "Lago",
+      "official": true,
+      "dimensions": [
+        "open-source",
+        "implementation",
+        "engineering"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "AGPL-3.0，固定提交，仅释义和链接"
+    },
+    "src.lago.volume": {
+      "product": "Lago",
+      "publisherGroup": "Lago",
+      "official": true,
+      "dimensions": [
+        "open-source",
+        "implementation",
+        "engineering"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "AGPL-3.0，固定提交，仅释义和链接"
     }
   },
   "candidates": [

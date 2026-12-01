@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-38",
+  "id": "pkg.solution.saas-enterprise",
+  "version": 1,
+  "kind": "SOLUTION",
+  "title": "SaaS 企业服务建设方案",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "面向企业客户的租户、身份权限、套餐和服务生命周期。租户与财务商品保留独立对象及回执。",
+  "members": [
+    {
+      "ref": "flow.saas.trial-to-retention@1",
+      "role": "REQUIRED",
+      "reason": "企业注册到续费或退出的 SaaS 协作流程"
+    },
+    {
+      "ref": "model.saas.tenant-rights-ledger@1",
+      "role": "REQUIRED",
+      "reason": "租户、权益、账单与用量对象模型"
+    },
+    {
+      "ref": "metric.saas.activation-retention@1",
+      "role": "REQUIRED",
+      "reason": "SaaS 激活、付费转化、续费与流失"
+    },
+    {
+      "ref": "check.saas.bill-boundary@1",
+      "role": "REQUIRED",
+      "reason": "席位、用量、重复与分段账单验收"
+    },
+    {
+      "ref": "case.saas.hybrid-bill@1",
+      "role": "REQUIRED",
+      "reason": "SaaS 六种计费模式与混合试算"
+    },
+    {
+      "ref": "case.saas.product-boundaries@1",
+      "role": "REQUIRED",
+      "reason": "飞书、Keycloak、Stripe 与 Microsoft 的 SaaS 能力边界"
+    },
+    {
+      "ref": "ux.saas.tenant-console@1",
+      "role": "REQUIRED",
+      "reason": "租户开通、企业权限与审计台"
+    },
+    {
+      "ref": "ux.saas.invoice-console@1",
+      "role": "REQUIRED",
+      "reason": "套餐试算与账单明细台"
+    },
+    {
+      "ref": "ux.saas.customer-success-console@1",
+      "role": "REQUIRED",
+      "reason": "客户健康、服务风险与应用授权台"
+    }
+  ],
+  "relations": [],
+  "dependsOn": [
+    "pkg.module.saas-tenant@1",
+    "pkg.module.saas-customer-operations@1",
+    "pkg.module.saas-commercial-billing@1",
+    "pkg.module.saas-subscription@1",
+    "pkg.module.saas-plan@1"
+  ],
+  "gaps": [
+    "跨地域数据迁移、真实席位合同、税票、退款和SLA赔付待领域核验。"
+  ],
+  "reviewTrigger": "价格、身份、数据隔离或授权策略变化时复核"
+}

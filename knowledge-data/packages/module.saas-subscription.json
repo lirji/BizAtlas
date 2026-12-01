@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-38",
+  "id": "pkg.module.saas-subscription",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "试用、付费和续费",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "普通企业试用、付费开通、变更、续费、暂停和取消，精确区分订阅、账单和服务权益回执。",
+  "members": [
+    {
+      "ref": "cap.saas.subscription-change@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 试用转付费、账期变更、续费与取消"
+    },
+    {
+      "ref": "scn.saas.subscription-change@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 试用转付费、账期变更、续费与取消演练"
+    },
+    {
+      "ref": "fn.saas.subscription-change.operate@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 试用转付费、账期变更、续费与取消操作"
+    },
+    {
+      "ref": "rule.saas.subscription-change.conditions@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 试用转付费、账期变更、续费与取消业务条件"
+    }
+  ],
+  "relations": [
+    "rel.cap.saas.subscription-change.has-scenario.scn.saas.subscription-change@1",
+    "rel.scn.saas.subscription-change.realized-by.fn.saas.subscription-change.operate@1",
+    "rel.rule.saas.subscription-change.conditions.governs.fn.saas.subscription-change.operate@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "正式税票、实收及会计规则待企业财务；实付定价按原合同。"
+  ],
+  "reviewTrigger": "来源、企业规则或系统职责范围变化时复核"
+}

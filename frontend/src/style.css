@@ -2155,6 +2155,19 @@ td a {
 .reader-comparison-values { display: flex; flex-wrap: wrap; gap: var(--space-8); }
 .reader-comparison-values > div { flex: 1 1 auto; padding: var(--space-8) var(--space-12); background: var(--color-bg-subtle); }
 .reader-comparison-values dd { margin: 0; font-weight: var(--font-weight-semibold); font-variant-numeric: tabular-nums; }
+.reader-billing-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+  margin-bottom: var(--space-12);
+}
+.reader-billing-inputs label {
+  display: grid;
+  gap: var(--space-4);
+  flex: 1 1 max-content;
+}
+.reader-billing-inputs .ant-input-number { width: 100%; }
+.reader-billing .reader-comparison-values { margin-top: var(--space-12); }
 .reader-illustration { margin: var(--space-16) 0; }
 .reader-illustration figcaption { margin-bottom: var(--space-8); font-weight: var(--font-weight-semibold); }
 .reader-illustration img { display: block; width: 100%; height: auto; border: var(--border-width) solid var(--color-border); border-radius: var(--radius-card); }

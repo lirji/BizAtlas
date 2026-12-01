@@ -31,6 +31,29 @@ async function systemArea(page: Page, area: string, section?: string) {
   if (section) await page.getByRole("tab", { name: new RegExp("^" + section) }).click();
 }
 
+test("SaaS 混合计费按有效用量和席位实时复算", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await authenticate(page, "/knowledge/case.saas.hybrid-bill/1?release=38");
+  const calculation = page.getByRole("figure", { name: "SaaS 混合计费试算 · 模拟数据" });
+  const total = calculation.getByText("每月预计费用");
+  const calls = calculation.getByRole("spinbutton", { name: "当月有效调用次数" });
+  const seats = calculation.getByRole("spinbutton", { name: "企业付费席位数" });
+  const price = calculation.getByRole("spinbutton", { name: "每席月费（元）" });
+  await expect(total).toContainText("1,339.00");
+  await calls.fill("10000");
+  await expect(total).toContainText("1,299.00");
+  await calls.fill("10003");
+  await expect(total).toContainText("1,299.01");
+  await seats.fill("0");
+  await expect(total).toContainText("299.01");
+  await price.clear();
+  await expect(calculation.getByText("填写席位、单价和调用次数即可更新试算。")).toBeVisible();
+  await expect(total).toHaveCount(0);
+  await calculation.getByRole("button", { name: "恢复示例" }).press("Enter");
+  await expect(total).toContainText("1,339.00");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});
+
 test("搜索运营总览可预览选集并下载带精确版本的 Markdown 和 JSON", async ({ page }) => {
   await authenticate(page, "/map/discovery?module=module.discovery.search-ops");
   await expect(page.getByRole("heading", { name: "搜索运营", exact: true, level: 1 })).toBeVisible();

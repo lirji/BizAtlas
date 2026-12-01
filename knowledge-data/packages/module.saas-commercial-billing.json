@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-38",
+  "id": "pkg.module.saas-commercial-billing",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "混合计费、账单与退费",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "普通人民币订阅产品的周期、席位、调用计费；按有效账期、合格用量和价格版本核对出账及退款。",
+  "members": [
+    {
+      "ref": "cap.saas.billing-settlement@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 SaaS 结算、账单与用量对账"
+    },
+    {
+      "ref": "cap.saas.metered-pricing@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 周期、席位、有效用量与阶梯计费"
+    },
+    {
+      "ref": "scn.saas.metered-pricing@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 周期、席位、有效用量与阶梯计费演练"
+    },
+    {
+      "ref": "fn.saas.metered-pricing.operate@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 周期、席位、有效用量与阶梯计费操作"
+    },
+    {
+      "ref": "rule.saas.metered-pricing.conditions@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 周期、席位、有效用量与阶梯计费业务条件"
+    },
+    {
+      "ref": "cap.saas.invoice-and-refund@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 账单确认、欠费、更正和退款"
+    },
+    {
+      "ref": "scn.saas.invoice-and-refund@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 账单确认、欠费、更正和退款演练"
+    },
+    {
+      "ref": "fn.saas.invoice-and-refund.operate@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 账单确认、欠费、更正和退款操作"
+    },
+    {
+      "ref": "rule.saas.invoice-and-refund.conditions@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 账单确认、欠费、更正和退款业务条件"
+    },
+    {
+      "ref": "cap.saas.credit-or-refund@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 计费差错、补偿贷项和现金退款"
+    },
+    {
+      "ref": "scn.saas.credit-or-refund@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 错误用量被扣费后的复核"
+    },
+    {
+      "ref": "ux.saas.invoice-console@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 套餐试算与账单明细台"
+    },
+    {
+      "ref": "check.saas.bill-boundary@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 席位、用量、重复与分段账单验收"
+    },
+    {
+      "ref": "case.saas.hybrid-bill@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 SaaS 六种计费模式与混合试算"
+    }
+  ],
+  "relations": [
+    "rel.cap.saas.billing-settlement.contains.cap.saas.metered-pricing@1",
+    "rel.cap.saas.metered-pricing.has-scenario.scn.saas.metered-pricing@1",
+    "rel.scn.saas.metered-pricing.realized-by.fn.saas.metered-pricing.operate@1",
+    "rel.rule.saas.metered-pricing.conditions.governs.fn.saas.metered-pricing.operate@1",
+    "rel.cap.saas.billing-settlement.contains.cap.saas.invoice-and-refund@1",
+    "rel.cap.saas.invoice-and-refund.has-scenario.scn.saas.invoice-and-refund@1",
+    "rel.scn.saas.invoice-and-refund.realized-by.fn.saas.invoice-and-refund.operate@1",
+    "rel.rule.saas.invoice-and-refund.conditions.governs.fn.saas.invoice-and-refund.operate@1",
+    "rel.cap.saas.billing-settlement.contains.cap.saas.credit-or-refund@1",
+    "rel.cap.saas.credit-or-refund.has-scenario.scn.saas.credit-or-refund@1",
+    "rel.cap.saas.credit-or-refund.related-to.cap.saas.invoice-and-refund@1",
+    "rel.ux.saas.invoice-console.related-to.fn.saas.metered-pricing.operate@1",
+    "rel.ux.saas.invoice-console.related-to.fn.saas.invoice-and-refund.operate@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "正式税票、实收及会计规则待企业财务；实付定价按原合同。"
+  ],
+  "reviewTrigger": "来源、企业规则或系统职责范围变化时复核"
+}

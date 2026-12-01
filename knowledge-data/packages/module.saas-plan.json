@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-38",
+  "id": "pkg.module.saas-plan",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "套餐权益和终止政策",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "商业产品套餐版本及功能权益，复用既有售卖能力并保留企业授权边界。",
+  "members": [
+    {
+      "ref": "cap.saas.commercial-product@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 SaaS 商业产品与套餐管理"
+    },
+    {
+      "ref": "cap.saas.plan-entitlements@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 套餐、产品版本与功能权益"
+    },
+    {
+      "ref": "scn.saas.plan-entitlements@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 套餐、产品版本与功能权益演练"
+    },
+    {
+      "ref": "fn.saas.plan-entitlements.operate@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 套餐、产品版本与功能权益操作"
+    },
+    {
+      "ref": "rule.saas.plan-entitlements.conditions@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 套餐、产品版本与功能权益业务条件"
+    },
+    {
+      "ref": "cap.saas.renewal-product-policy@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 订阅续费、宽限与终止政策"
+    },
+    {
+      "ref": "scn.saas.renewal-product-policy@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 续费失败后的政策核对"
+    }
+  ],
+  "relations": [
+    "rel.cap.saas.commercial-product.contains.cap.saas.plan-entitlements@1",
+    "rel.cap.saas.plan-entitlements.has-scenario.scn.saas.plan-entitlements@1",
+    "rel.scn.saas.plan-entitlements.realized-by.fn.saas.plan-entitlements.operate@1",
+    "rel.rule.saas.plan-entitlements.conditions.governs.fn.saas.plan-entitlements.operate@1",
+    "rel.cap.saas.commercial-product.contains.cap.saas.renewal-product-policy@1",
+    "rel.cap.saas.renewal-product-policy.has-scenario.scn.saas.renewal-product-policy@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "产品版本迁移、复杂折扣及停售后的已有权益需核验"
+  ],
+  "reviewTrigger": "来源、企业规则或系统职责范围变化时复核"
+}

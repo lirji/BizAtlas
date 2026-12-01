@@ -8629,6 +8629,21 @@
                 "type": "string",
                 "minLength": 1
               },
+              "hybridBilling": {
+                "type": "object",
+                "description": "构拟人民币月度混合计费。所有价格以分保存，超额按次数比例计价并对该明细舍入。",
+                "additionalProperties": false,
+                "required": ["baseFeeCents", "includedCalls", "overageUnit", "overageUnitFeeCents", "seats", "seatFeeCents", "calls"],
+                "properties": {
+                  "baseFeeCents": { "type": "integer", "minimum": 0, "maximum": 1000000 },
+                  "includedCalls": { "type": "integer", "minimum": 0, "maximum": 100000000 },
+                  "overageUnit": { "type": "integer", "minimum": 1, "maximum": 100000000 },
+                  "overageUnitFeeCents": { "type": "integer", "minimum": 0, "maximum": 1000000 },
+                  "seats": { "type": "integer", "minimum": 0, "maximum": 10000 },
+                  "seatFeeCents": { "type": "integer", "minimum": 0, "maximum": 1000000 },
+                  "calls": { "type": "integer", "minimum": 0, "maximum": 100000000 }
+                }
+              },
               "illustration": {
                 "type": "object",
                 "additionalProperties": false,

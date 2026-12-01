@@ -331,6 +331,36 @@
         "fn.p2m.inspection.execute@1",
         "fn.p2m.defect.execute@1"
       ]
+    },
+    "module.saas.tenant-service": {
+      "depth": "D3",
+      "since": 38,
+      "anchors": [
+        "cap.saas.tenant@1",
+        "ux.saas.tenant-console@1",
+        "fn.saas.tenant-lifecycle.operate@1",
+        "fn.saas.enterprise-identity.operate@1"
+      ]
+    },
+    "module.saas.customer-operations": {
+      "depth": "D2",
+      "since": 38,
+      "anchors": [
+        "cap.saas.operations@1",
+        "ux.saas.customer-success-console@1",
+        "fn.saas.customer-success.operate@1",
+        "fn.saas.app-market.operate@1"
+      ]
+    },
+    "module.commercialization.metering": {
+      "depth": "D2",
+      "since": 38,
+      "anchors": [
+        "cap.saas.metered-pricing@1",
+        "ux.saas.invoice-console@1",
+        "fn.saas.metered-pricing.operate@1",
+        "fn.saas.invoice-and-refund.operate@1"
+      ]
     }
   },
   "flows": {
@@ -1052,6 +1082,83 @@
           "from": "分批放行及报废",
           "to": "工单关闭",
           "evidence": "入库、成本归集与关闭"
+        }
+      ]
+    },
+    "flow.saas.trial-to-retention@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": true,
+      "steps": [
+        {
+          "label": "核验企业并注册试用",
+          "lane": "平台运营／企业管理员"
+        },
+        {
+          "label": "配置套餐、权益和席位",
+          "lane": "套餐运营／企业管理员"
+        },
+        {
+          "label": "汇集用量、出账与收款",
+          "lane": "计费／财务"
+        },
+        {
+          "label": "试用转付费与续费运营",
+          "lane": "客户成功／财务"
+        },
+        {
+          "label": "迁移或退出及撤权",
+          "lane": "租户管理员／技术运营"
+        }
+      ],
+      "branches": [
+        {
+          "clause": 0,
+          "step": 0
+        },
+        {
+          "clause": 1,
+          "step": 2
+        },
+        {
+          "clause": 2,
+          "step": 3
+        },
+        {
+          "clause": 3,
+          "step": 4
+        }
+      ],
+      "transitions": [
+        {
+          "from": "已申请",
+          "to": "试用可用",
+          "evidence": "核验企业并注册试用"
+        },
+        {
+          "from": "试用可用",
+          "to": "付费有效",
+          "evidence": "配置套餐、权益和席位"
+        },
+        {
+          "from": "付费有效",
+          "to": "欠费宽限",
+          "evidence": "续费失败"
+        },
+        {
+          "from": "欠费宽限",
+          "to": "服务暂停",
+          "evidence": "试用转付费与续费运营"
+        },
+        {
+          "from": "服务暂停",
+          "to": "恢复服务",
+          "evidence": "汇集用量、出账与收款"
+        },
+        {
+          "from": "付费有效",
+          "to": "期末退出",
+          "evidence": "迁移或退出及撤权"
         }
       ]
     }
