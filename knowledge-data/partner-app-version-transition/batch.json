@@ -1,0 +1,774 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-52",
+  "batchId": "batch.partner-app-version-transition",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "case.integration.app-transition.platform-practice",
+      "version": 1,
+      "type": "CASE",
+      "title": "主体迁移、应用版本和安装权限的产品差异",
+      "summary": "对照开发者主体、应用发布、API 版本和租户安装边界。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按真实主体和批准范围开放测试及应用安装，逐租户办理突增权限、旧版迁移、暂停和撤权。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "构拟同一服务商在两个店铺供货，在旧版接口停止前发布已测试的新应用版本；另一个店铺申请新增授权。",
+        "observation": "抖音取证重点是认证主体和服务商类型。Shopify 开发者需要分开核对应用发布和 API 可访问版本。GitHub 的暂停安装和撤回用户授权分别办理。",
+        "limits": "不从这些平台的动作推导统一时限或应用申诉政策，候选规则需目标平台负责人签审。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "对照开发者主体、应用发布、API 版本和租户安装边界。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "抖音按自研开发者、系统服务商等类型审核主体并决定基础和专属能力。",
+          "evidence": [
+            {
+              "source": "src.douyin.developer-entitlement",
+              "locator": "开放平台用户类型说明 / 自研开发者与系统服务商",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "抖音迁移指引说明按认证主体迁移，多主体账号可能依主体拆成不同账号。",
+          "evidence": [
+            {
+              "source": "src.douyin.platform-migration",
+              "locator": "新旧迁移指引 / 认证主体与账号拆分",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c4",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Shopify 把应用配置及扩展打成应用版本，允许先创建未发布版；发布替换在用版本并可能需要传播时间，也可重新发布既有版本。",
+          "evidence": [
+            {
+              "source": "src.shopify.app-version-activation",
+              "locator": "Release an app version；Release an existing app version",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c5",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Shopify 的 API 版本和应用版本独立；请求或 Webhook 选定版本不再可访问时按其版本策略落到最老可访问稳定版。",
+          "evidence": [
+            {
+              "source": "src.shopify.api-version-fall-forward",
+              "locator": "Release schedule；Making requests to an API version；APIs versioned table",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c6",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "GitHub 单个安装暂停后仍保留安装关系，限制该安装读取本资源，个人账户对应授权并未随这次暂停自动撤回。",
+          "evidence": [
+            {
+              "source": "src.github.app-suspend-installation",
+              "locator": "Blocking access / Suspend",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.integration.app-transition.intake",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "开发主体审核与测试发布",
+      "summary": "能够证明主体、环境、版本及店铺均对应合法授权，可独立复查旧活动。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按真实主体和批准范围开放测试及应用安装，逐租户办理突增权限、旧版迁移、暂停和撤权。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "认证主体 A 与主体 B 的测试环境历史共用应用；运营准备审核 A 的资料及一个最小权限版本。",
+        "path": "审核主体、应用用途和环境，分别记录机构审批和店铺授权。沙盒使用合成数据并冻结配置版，测试成功单独回执。组织曾批准读取订单，新版需要额外字段时提交增量复核。",
+        "outcome": "能够证明主体、环境、版本及店铺均对应合法授权，可独立复查旧活动。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "能够证明主体、环境、版本及店铺均对应合法授权，可独立复查旧活动。"
+        }
+      ]
+    },
+    {
+      "id": "fn.integration.app-transition.intake",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "核对主体资料、沙盒及批准范围",
+      "summary": "能够证明主体、环境、版本及店铺均对应合法授权，可独立复查旧活动。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按真实主体和批准范围开放测试及应用安装，逐租户办理突增权限、旧版迁移、暂停和撤权。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "主体、应用类型、环境、版本、用途、样本和安装授权",
+        "behavior": "审核主体、应用用途和环境，分别记录机构审批和店铺授权。沙盒使用合成数据并冻结配置版，测试成功单独回执。组织曾批准读取订单，新版需要额外字段时提交增量复核。",
+        "outcome": "能够证明主体、环境、版本及店铺均对应合法授权，可独立复查旧活动。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "能够证明主体、环境、版本及店铺均对应合法授权，可独立复查旧活动。"
+        }
+      ]
+    },
+    {
+      "id": "rule.integration.app-transition.intake",
+      "version": 1,
+      "type": "RULE",
+      "title": "开发主体审核与测试发布的办理条件",
+      "summary": "批主体不推出增量权限已批；申请与租户确认均关联具体版本和字段目的。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按真实主体和批准范围开放测试及应用安装，逐租户办理突增权限、旧版迁移、暂停和撤权。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "新的主体、环境或敏感字段触发独立审批。",
+        "decision": "批主体不推出增量权限已批；申请与租户确认均关联具体版本和字段目的。",
+        "counterexample": "批准 A 的沙盒证据不能拿去授权 B 的生产订单。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "批主体不推出增量权限已批；申请与租户确认均关联具体版本和字段目的。"
+        }
+      ]
+    },
+    {
+      "id": "ux.integration.app-transition.intake",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "开发者入驻、用途及测试发布",
+      "summary": "能够证明主体、环境、版本及店铺均对应合法授权，可独立复查旧活动。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按真实主体和批准范围开放测试及应用安装，逐租户办理突增权限、旧版迁移、暂停和撤权。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "能够证明主体、环境、版本及店铺均对应合法授权，可独立复查旧活动。",
+        "navigation": "开发者中心 / 应用入驻 / 资质与测试发布",
+        "layout": "先确认主体，再提交用途和权限，最后对照沙盒结果与生产生效。审批记录按用途和租户可审。",
+        "elements": "认证主体与类型用于防止迁移时串用。店铺授权与新增能力用于按二次批准版本显示。沙盒与准备状态用于说明允许发布的具体成果。",
+        "actions": "查看测试与授权。列出可用与待确认权限及测试证据。",
+        "states": "主体不符。申请来自另一个认证主体。回材料补证，不迁移该租户数据。",
+        "permissions": "开发者与审核人分别可见自己提交或有权处理的主体、店铺范围。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "能够证明主体、环境、版本及店铺均对应合法授权，可独立复查旧活动。"
+        }
+      ]
+    },
+    {
+      "id": "scn.integration.app-transition.migration",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "应用版本下架、迁移与申诉",
+      "summary": "能解释迁移完成与否、历史事件来源、租户停用及恢复权限。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按真实主体和批准范围开放测试及应用安装，逐租户办理突增权限、旧版迁移、暂停和撤权。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "版本 A1 在两个租户使用，平台准备停用旧版，A2 已验证。shop-02 对新字段尚未批准，并发出现申诉和仍按 A1 推送的事件。",
+        "path": "先按租户列计划停用、影响对象、通知截止及降级选择。上线前核对新旧版本调用和事件回执。对未确认租户保留已获准的只读或停止方案，审批恢复前保留限制；受理申诉仅能查看原处置和提交新证据。",
+        "outcome": "能解释迁移完成与否、历史事件来源、租户停用及恢复权限。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "能解释迁移完成与否、历史事件来源、租户停用及恢复权限。"
+        }
+      ]
+    },
+    {
+      "id": "fn.integration.app-transition.migration",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "按租户复核版本下架、迁移和申诉",
+      "summary": "能解释迁移完成与否、历史事件来源、租户停用及恢复权限。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按真实主体和批准范围开放测试及应用安装，逐租户办理突增权限、旧版迁移、暂停和撤权。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "原应用版和 API 版、租户、变更授权、通知回执、事件版本、申诉工单",
+        "behavior": "先按租户列计划停用、影响对象、通知截止及降级选择。上线前核对新旧版本调用和事件回执。对未确认租户保留已获准的只读或停止方案，审批恢复前保留限制；受理申诉仅能查看原处置和提交新证据。",
+        "outcome": "能解释迁移完成与否、历史事件来源、租户停用及恢复权限。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "能解释迁移完成与否、历史事件来源、租户停用及恢复权限。"
+        }
+      ]
+    },
+    {
+      "id": "rule.integration.app-transition.migration",
+      "version": 1,
+      "type": "RULE",
+      "title": "应用版本下架、迁移与申诉的办理条件",
+      "summary": "明确停用对象和原因，迁移发布逐租户确认，对未知回执维持限制。申诉经复核批准且确认原授权仍有效后可恢复允许部分。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按真实主体和批准范围开放测试及应用安装，逐租户办理突增权限、旧版迁移、暂停和撤权。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "旧版即将停用或受风险限制，需要分清调用、商店展示和已经安装的访问。",
+        "decision": "明确停用对象和原因，迁移发布逐租户确认，对未知回执维持限制。申诉经复核批准且确认原授权仍有效后可恢复允许部分。",
+        "counterexample": "重新发布旧应用版未必恢复旧 API，更不能替商家重新批准已撤回权限。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "明确停用对象和原因，迁移发布逐租户确认，对未知回执维持限制。申诉经复核批准且确认原授权仍有效后可恢复允许部分。"
+        }
+      ]
+    },
+    {
+      "id": "ux.integration.app-transition.migration",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "应用版本迁移与处置复核",
+      "summary": "能解释迁移完成与否、历史事件来源、租户停用及恢复权限。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按真实主体和批准范围开放测试及应用安装，逐租户办理突增权限、旧版迁移、暂停和撤权。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "能解释迁移完成与否、历史事件来源、租户停用及恢复权限。",
+        "navigation": "开放平台 / 版本与生态治理 / 迁移回执及申诉",
+        "layout": "屏左为新旧版本、可访问范围和生效时间，右边分租户核对授权、实读、事件及工单。",
+        "elements": "应用版本与 API 版本用于读取两条时序。租户授权材料用于对不同租户分别核对。通知与申诉用于说明拒绝或可恢复理由。",
+        "actions": "核对迁移与申诉。显示已确认、继续限制及复核证据。",
+        "states": "新授权未知。应用已发布但单租户无授权回执。维持此前许可并通知补办，不扩大读取。",
+        "permissions": "生态复核、值班可读受分配租户的状态，开发者只能读本应用可公开处置；恢复和批准人保留审批记录。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "能解释迁移完成与否、历史事件来源、租户停用及恢复权限。"
+        }
+      ]
+    },
+    {
+      "id": "model.integration.app-transition",
+      "version": 1,
+      "type": "DOMAIN_MODEL",
+      "title": "开发者主体、版本与迁移协作",
+      "summary": "开发者认证、租户权限和版本运行分开归责，把下架和申诉追到原单。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按真实主体和批准范围开放测试及应用安装，逐租户办理突增权限、旧版迁移、暂停和撤权。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "entities": "平台管理主体、应用和可用版本；租户所有人决定授权；调用与订阅服务给实际版本；生态支持处置及申诉。",
+        "identity": "使用认证主体、应用键、租户安装键、应用和 API 版本、通知和处置凭证。旧版历史可回读而能力按当前授权判定。",
+        "invariants": "已审核不等于测试、发布或商户批准；迁移以目标租户实际回执确认，过期授权同时约束旧版和新版。保持待审与恢复状态。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "开发者认证、租户权限和版本运行分开归责，把下架和申诉追到原单。"
+        }
+      ]
+    },
+    {
+      "id": "flow.integration.app-transition",
+      "version": 1,
+      "type": "FLOW",
+      "title": "开发者主体、版本与迁移协作协作流程",
+      "summary": "开发者认证、租户权限和版本运行分开归责，把下架和申诉追到原单。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按真实主体和批准范围开放测试及应用安装，逐租户办理突增权限、旧版迁移、暂停和撤权。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "从主体申请到试用、逐租户迁移、停用及获准恢复。",
+        "steps": "核验与沙盒；逐租户迁移；停用或恢复",
+        "branches": "不符转补证；授权未知时维持限制；未知则待核验；试用回执；shop-01 完成"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "开发者认证、租户权限和版本运行分开归责，把下架和申诉追到原单。"
+        }
+      ]
+    },
+    {
+      "id": "check.integration.app-transition",
+      "version": 1,
+      "type": "CHECK",
+      "title": "开放平台入驻、撤权与版本下架走查",
+      "summary": "shop-01 的 A2 独立确认，shop-02 保持原适用范围；撤权导致存量访问被拒，应用下架和申诉分别有处理权责，旧事件及原通知仍可按授权审计。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按真实主体和批准范围开放测试及应用安装，逐租户办理突增权限、旧版迁移、暂停和撤权。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "构拟两个商家安装 A1。A2 需要增加权限，只有 shop-01 批准，shop-02 提交申诉。",
+        "action": "变更主体、重试发版、给其中一个商店撤权、接收旧版本回执，再核对迁移、权限、通知和申诉状态。",
+        "assertions": "shop-01 的 A2 独立确认，shop-02 保持原适用范围；撤权导致存量访问被拒，应用下架和申诉分别有处理权责，旧事件及原通知仍可按授权审计。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "shop-01 的 A2 独立确认，shop-02 保持原适用范围；撤权导致存量访问被拒，应用下架和申诉分别有处理权责，旧事件及原通知仍可按授权审计。"
+        }
+      ]
+    },
+    {
+      "id": "metric.integration.app-transition",
+      "version": 1,
+      "type": "METRIC",
+      "title": "版本迁移确认率",
+      "summary": "度量合规的版本迁移实际完成情况。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按真实主体和批准范围开放测试及应用安装，逐租户办理突增权限、旧版迁移、暂停和撤权。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "population": "以指定退出窗口内应迁移的合法安装为分母。",
+        "calculation": "以有该租户批准及实际新版本回执的安装数为分子，按版本、截止日、失败原因统计。",
+        "exclusions": "已退出、迁移待定、授予未知分别报告。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "度量合规的版本迁移实际完成情况。"
+        }
+      ]
+    },
+    {
+      "id": "cap.integration.app-entry",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "开放平台应用接入",
+      "summary": "协调已认证主体验证应用用途、沙盒及租户授权。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按真实主体和批准范围开放测试及应用安装，逐租户办理突增权限、旧版迁移、暂停和撤权。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "输出可以追责的入驻、试用和上线结果。",
+        "boundary": "不合并应用与 API 版本，也不替商户决定授权。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "协调已认证主体验证应用用途、沙盒及租户授权。"
+        }
+      ]
+    },
+    {
+      "id": "cap.integration.developer-review",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "开发者入驻审核",
+      "summary": "核对认证主体、开发者类型、应用用途与允许环境。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按真实主体和批准范围开放测试及应用安装，逐租户办理突增权限、旧版迁移、暂停和撤权。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "按主体返回申请和审核回执。",
+        "boundary": "入驻通过后继续申请具体应用权限。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "核对认证主体、开发者类型、应用用途与允许环境。"
+        }
+      ]
+    },
+    {
+      "id": "cap.integration.test-release",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "沙盒测试与发布",
+      "summary": "版本化沙盒测试证据, 域内验证测试与生产环境。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按真实主体和批准范围开放测试及应用安装，逐租户办理突增权限、旧版迁移、暂停和撤权。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "给出测试成功、待核与可发布目标。",
+        "boundary": "租户权限由后续安装授权。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "版本化沙盒测试证据, 域内验证测试与生产环境。"
+        }
+      ]
+    },
+    {
+      "id": "cap.integration.transition-retirement",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "下架与分租户迁移",
+      "summary": "按租户核对通知、授权、新版回执和旧版退出。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按真实主体和批准范围开放测试及应用安装，逐租户办理突增权限、旧版迁移、暂停和撤权。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "证据齐备后退出旧版，未决户保留限制。",
+        "boundary": "平台时限、恢复或宽限以实际批准为准。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按租户核对通知、授权、新版回执和旧版退出。"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.cap.integration.developer.has-scenario.scn.integration.app-transition.intake",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.integration.developer@1",
+      "target": "scn.integration.app-transition.intake@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.integration.app-transition.intake.realized-by.fn.integration.app-transition.intake",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.integration.app-transition.intake@1",
+      "target": "fn.integration.app-transition.intake@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.integration.app-transition.intake.governs.fn.integration.app-transition.intake",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.integration.app-transition.intake@1",
+      "target": "fn.integration.app-transition.intake@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.integration.app-transition.intake.related-to.fn.integration.app-transition.intake",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.integration.app-transition.intake@1",
+      "target": "fn.integration.app-transition.intake@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.integration.developer.has-scenario.scn.integration.app-transition.migration",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.integration.developer@1",
+      "target": "scn.integration.app-transition.migration@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.integration.app-transition.migration.realized-by.fn.integration.app-transition.migration",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.integration.app-transition.migration@1",
+      "target": "fn.integration.app-transition.migration@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.integration.app-transition.migration.governs.fn.integration.app-transition.migration",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.integration.app-transition.migration@1",
+      "target": "fn.integration.app-transition.migration@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.integration.app-transition.migration.related-to.fn.integration.app-transition.migration",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.integration.app-transition.migration@1",
+      "target": "fn.integration.app-transition.migration@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.fn.integration.app-transition.intake.related-to.fn.integration.app-transition.migration",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "fn.integration.app-transition.intake@1",
+      "target": "fn.integration.app-transition.migration@1",
+      "reason": "上一个岗位的凭证是后续处理与排查的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.integration.app-transition.related-to.model.integration.app-transition",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.integration.app-transition@1",
+      "target": "model.integration.app-transition@1",
+      "reason": "流程按对象的稳定标识和权威来源来判断成功与恢复。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.integration.app-transition.related-to.flow.integration.app-transition",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.integration.app-transition@1",
+      "target": "flow.integration.app-transition@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.metric.integration.app-transition.related-to.flow.integration.app-transition",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "metric.integration.app-transition@1",
+      "target": "flow.integration.app-transition@1",
+      "reason": "按流程回执而非操作按钮或到达通知计算指标。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.integration.app-entry.contains.cap.integration.developer-review",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.integration.app-entry@1",
+      "target": "cap.integration.developer-review@1",
+      "reason": "上位能力负责同一对象的全程，子能力有独立可查询的工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.integration.developer-review.has-scenario.scn.integration.app-transition.intake",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.integration.developer-review@1",
+      "target": "scn.integration.app-transition.intake@1",
+      "reason": "使用现有构拟任务检查权责及回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": false
+    },
+    {
+      "id": "rel.cap.integration.developer-review.related-to.ux.integration.app-transition.intake",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "cap.integration.developer-review@1",
+      "target": "ux.integration.app-transition.intake@1",
+      "reason": "同一页面提供可查业务动作及适用范围。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.integration.app-entry.contains.cap.integration.test-release",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.integration.app-entry@1",
+      "target": "cap.integration.test-release@1",
+      "reason": "上位能力负责同一对象的全程，子能力有独立可查询的工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.integration.test-release.has-scenario.scn.integration.app-transition.intake",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.integration.test-release@1",
+      "target": "scn.integration.app-transition.intake@1",
+      "reason": "使用现有构拟任务检查权责及回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": false
+    },
+    {
+      "id": "rel.cap.integration.test-release.related-to.ux.integration.app-transition.intake",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "cap.integration.test-release@1",
+      "target": "ux.integration.app-transition.intake@1",
+      "reason": "同一页面提供可查业务动作及适用范围。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.integration.app-entry.contains.cap.integration.transition-retirement",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.integration.app-entry@1",
+      "target": "cap.integration.transition-retirement@1",
+      "reason": "上位能力负责同一对象的全程，子能力有独立可查询的工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.integration.transition-retirement.has-scenario.scn.integration.app-transition.migration",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.integration.transition-retirement@1",
+      "target": "scn.integration.app-transition.migration@1",
+      "reason": "使用现有构拟任务检查权责及回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": false
+    },
+    {
+      "id": "rel.cap.integration.transition-retirement.related-to.ux.integration.app-transition.migration",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "cap.integration.transition-retirement@1",
+      "target": "ux.integration.app-transition.migration@1",
+      "reason": "同一页面提供可查业务动作及适用范围。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    }
+  ]
+}

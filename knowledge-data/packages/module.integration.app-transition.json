@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-52",
+  "id": "pkg.module.integration.app-transition",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "开发者入驻系统设计与研究",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "按真实主体和批准范围开放测试及应用安装，逐租户办理突增权限、旧版迁移、暂停和撤权。",
+  "members": [
+    {
+      "ref": "scn.integration.app-transition.intake@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "scn.integration.app-transition.migration@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "fn.integration.app-transition.intake@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "fn.integration.app-transition.migration@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "rule.integration.app-transition.intake@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "rule.integration.app-transition.migration@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "ux.integration.app-transition.intake@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "ux.integration.app-transition.migration@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "flow.integration.app-transition@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "model.integration.app-transition@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "check.integration.app-transition@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "metric.integration.app-transition@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "case.integration.app-transition.platform-practice@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.integration.developer@1",
+      "role": "REQUIRED",
+      "reason": "依适用条件复用的上游和邻接任务"
+    },
+    {
+      "ref": "flow.integration.partner-journey@1",
+      "role": "REQUIRED",
+      "reason": "依适用条件复用的上游和邻接任务"
+    },
+    {
+      "ref": "ux.integration.access-requests@1",
+      "role": "REQUIRED",
+      "reason": "依适用条件复用的上游和邻接任务"
+    },
+    {
+      "ref": "check.integration.install-revocation@1",
+      "role": "REQUIRED",
+      "reason": "依适用条件复用的上游和邻接任务"
+    },
+    {
+      "ref": "access.integration.installation-boundaries@1",
+      "role": "REQUIRED",
+      "reason": "依适用条件复用的上游和邻接任务"
+    }
+  ],
+  "relations": [
+    "rel.cap.integration.developer.has-scenario.scn.integration.app-transition.intake@1",
+    "rel.scn.integration.app-transition.intake.realized-by.fn.integration.app-transition.intake@1",
+    "rel.rule.integration.app-transition.intake.governs.fn.integration.app-transition.intake@1",
+    "rel.ux.integration.app-transition.intake.related-to.fn.integration.app-transition.intake@1",
+    "rel.cap.integration.developer.has-scenario.scn.integration.app-transition.migration@1",
+    "rel.scn.integration.app-transition.migration.realized-by.fn.integration.app-transition.migration@1",
+    "rel.rule.integration.app-transition.migration.governs.fn.integration.app-transition.migration@1",
+    "rel.ux.integration.app-transition.migration.related-to.fn.integration.app-transition.migration@1",
+    "rel.fn.integration.app-transition.intake.related-to.fn.integration.app-transition.migration@1",
+    "rel.flow.integration.app-transition.related-to.model.integration.app-transition@1",
+    "rel.check.integration.app-transition.related-to.flow.integration.app-transition@1",
+    "rel.metric.integration.app-transition.related-to.flow.integration.app-transition@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "旧版本合同、平台适用通知期限、财政订单和消息保存义务须商户领域核实。真实第三方入驻和升级未试点。"
+  ],
+  "reviewTrigger": "来源、授权、边界或实际流程变化时复核"
+}

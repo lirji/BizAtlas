@@ -953,6 +953,20 @@
         "rule.growth.referral-reward.settle@1",
         "metric.growth.referral-reward@1"
       ]
+    },
+    "module.open-platform.developer": {
+      "depth": "D2",
+      "since": 52,
+      "anchors": [
+        "check.integration.app-transition@1",
+        "ux.integration.app-transition.intake@1",
+        "ux.integration.app-transition.migration@1",
+        "flow.integration.app-transition@1",
+        "model.integration.app-transition@1",
+        "rule.integration.app-transition.intake@1",
+        "rule.integration.app-transition.migration@1",
+        "metric.integration.app-transition@1"
+      ]
     }
   },
   "flows": {
@@ -2435,6 +2449,38 @@
           "from": "有效绑定",
           "to": "成熟、发奖或撤销",
           "evidence": "REF-B归因"
+        }
+      ]
+    },
+    "flow.integration.app-transition@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "核验与沙盒",
+          "lane": "生态审核"
+        },
+        {
+          "label": "逐租户迁移",
+          "lane": "租户与开发者"
+        },
+        {
+          "label": "停用或恢复",
+          "lane": "平台值班与复核人"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "核验与沙盒",
+          "to": "逐租户迁移",
+          "evidence": "试用回执"
+        },
+        {
+          "from": "逐租户迁移",
+          "to": "停用或恢复",
+          "evidence": "shop-01 完成"
         }
       ]
     }

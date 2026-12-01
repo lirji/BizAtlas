@@ -1,5 +1,5 @@
 {
-  "version": "seed-51",
+  "version": "seed-52",
   "classification": {
     "terminal": [
       "terminal.ops",
@@ -6824,7 +6824,11 @@
                 "flow.commercial.billing-settlement@1",
                 "fn.commercial.approve-credit-adjustment@1",
                 "check.commercial.late-refund@1",
-                "model.commercial.usage-settlement@1"
+                "model.commercial.usage-settlement@1",
+                "scn.completeness.commission-reconciliation@1",
+                "ux.completeness.commission-reconciliation.workspace@1",
+                "rule.completeness.commission-reconciliation.control@1",
+                "check.completeness.commission-reconciliation.acceptance@1"
               ],
               "definition": "从订单和归因证据确定有效佣金基数，支持挂起、确认和冲减。",
               "objects": [
@@ -7139,7 +7143,11 @@
                 "ux.billing.renewal-list@1",
                 "fn.commercial.approve-credit-adjustment@1",
                 "model.commercial.usage-settlement@1",
-                "check.commercial.late-refund@1"
+                "check.commercial.late-refund@1",
+                "flow.commercial.billing-settlement@1",
+                "scn.completeness.commission-reconciliation@1",
+                "ux.completeness.commission-reconciliation.workspace@1",
+                "rule.completeness.commission-reconciliation.control@1"
               ]
             },
             {
@@ -7186,13 +7194,13 @@
           "groups": [
             {
               "level": "L1",
-              "title": "应用接入",
-              "status": "PLANNED",
+              "title": "开放平台应用接入",
+              "status": "CANDIDATE",
               "children": [
                 {
                   "level": "L2",
-                  "title": "开发者入驻",
-                  "status": "PLANNED",
+                  "title": "开发者入驻审核",
+                  "status": "CANDIDATE",
                   "children": [
                     {
                       "level": "L3",
@@ -7202,7 +7210,9 @@
                       "key": "planned-d8343a93e78e"
                     }
                   ],
-                  "key": "planned-ec5e46247a78"
+                  "key": "planned-ec5e46247a78",
+                  "definition": "核对认证主体、开发者类型、应用用途与允许环境。",
+                  "ref": "cap.integration.developer-review@1"
                 },
                 {
                   "level": "L2",
@@ -7220,20 +7230,26 @@
                 },
                 {
                   "level": "L2",
-                  "title": "测试发布",
-                  "status": "PLANNED",
+                  "title": "沙盒测试与发布",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-97f6ddc9c245"
+                  "key": "planned-97f6ddc9c245",
+                  "definition": "版本化沙盒测试证据, 域内验证测试与生产环境。",
+                  "ref": "cap.integration.test-release@1"
                 },
                 {
                   "level": "L2",
-                  "title": "下架迁移",
-                  "status": "PLANNED",
+                  "title": "下架与分租户迁移",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-eaa18348f7f8"
+                  "key": "planned-eaa18348f7f8",
+                  "definition": "按租户核对通知、授权、新版回执和旧版退出。",
+                  "ref": "cap.integration.transition-retirement@1"
                 }
               ],
-              "key": "planned-91097ffc7bd5"
+              "key": "planned-91097ffc7bd5",
+              "definition": "协调已认证主体验证应用用途、沙盒及租户授权。",
+              "ref": "cap.integration.app-entry@1"
             },
             {
               "level": "L1",
@@ -7502,22 +7518,50 @@
               "title": "开发者入驻",
               "domain": "domain.integration",
               "refs": [
-                "cap.integration.developer@1"
+                "cap.integration.developer@1",
+                "flow.integration.partner-journey@1",
+                "ux.integration.access-requests@1",
+                "check.integration.install-revocation@1",
+                "access.integration.installation-boundaries@1",
+                "case.integration.app-transition.platform-practice@1",
+                "scn.integration.app-transition.intake@1",
+                "fn.integration.app-transition.intake@1",
+                "rule.integration.app-transition.intake@1",
+                "ux.integration.app-transition.intake@1",
+                "scn.integration.app-transition.migration@1",
+                "fn.integration.app-transition.migration@1",
+                "rule.integration.app-transition.migration@1",
+                "ux.integration.app-transition.migration@1",
+                "model.integration.app-transition@1",
+                "flow.integration.app-transition@1",
+                "check.integration.app-transition@1",
+                "metric.integration.app-transition@1",
+                "cap.integration.app-entry@1",
+                "cap.integration.developer-review@1",
+                "cap.integration.test-release@1",
+                "cap.integration.transition-retirement@1"
               ],
-              "definition": "登记开发主体、授权联系人和服务范围，保留审核与退出反馈。",
+              "definition": "按真实主体和批准范围开放测试及应用安装，逐租户办理突增权限、旧版迁移、暂停和撤权。",
               "objects": [
-                "企业开发者申请接入租户业务数据"
+                "开发者主体",
+                "应用与版本",
+                "权限申请",
+                "租户安装授权",
+                "迁移批次",
+                "处置工单"
               ],
               "lifecycle": [
-                "登记主体",
-                "提交审核",
-                "登记应用和环境",
-                "获取必要访问",
-                "撤回或退出"
+                "资料审核",
+                "沙盒",
+                "待发布",
+                "租户生效",
+                "迁移或限制",
+                "停用或恢复"
               ],
               "gaps": [
-                "地区材料、数据接触及代理人要求需业务确认"
-              ]
+                "旧版本合同、平台适用通知期限、财政订单和消息保存义务须商户领域核实。真实第三方入驻和升级未试点。"
+              ],
+              "researchPack": "pkg.module.integration.app-transition@1"
             },
             {
               "key": "module.open-platform.app",
@@ -7562,7 +7606,12 @@
               "title": "服务商管理",
               "domain": "domain.integration",
               "refs": [
-                "cap.integration.provider@1"
+                "cap.integration.provider@1",
+                "scn.integration.app-transition.intake@1",
+                "fn.integration.app-transition.intake@1",
+                "ux.integration.app-transition.intake@1",
+                "rule.integration.app-transition.intake@1",
+                "case.integration.app-transition.platform-practice@1"
               ],
               "definition": "记录服务商能力、合同、委托关系与交付状态，能核对撤回。",
               "objects": [
@@ -7584,7 +7633,12 @@
               "title": "接口管理",
               "domain": "domain.integration",
               "refs": [
-                "cap.integration.api@1"
+                "cap.integration.api@1",
+                "scn.integration.app-transition.migration@1",
+                "fn.integration.app-transition.migration@1",
+                "ux.integration.app-transition.migration@1",
+                "case.integration.app-transition.platform-practice@1",
+                "check.integration.app-transition@1"
               ],
               "definition": "按版本明确输入、输出、授权、去重、分页及可重试错误。",
               "objects": [
@@ -7802,7 +7856,13 @@
               "title": "接口版本",
               "domain": "domain.integration",
               "refs": [
-                "cap.integration.version@1"
+                "cap.integration.version@1",
+                "scn.integration.app-transition.migration@1",
+                "fn.integration.app-transition.migration@1",
+                "ux.integration.app-transition.migration@1",
+                "case.integration.app-transition.platform-practice@1",
+                "flow.integration.app-transition@1",
+                "check.integration.app-transition@1"
               ],
               "definition": "标记兼容版本、变更影响和迁移回执，帮助应用选择升级时机。",
               "objects": [
@@ -7824,7 +7884,12 @@
               "title": "生态治理",
               "domain": "domain.risk",
               "refs": [
-                "cap.integration.governance@1"
+                "cap.integration.governance@1",
+                "scn.integration.app-transition.migration@1",
+                "fn.integration.app-transition.migration@1",
+                "ux.integration.app-transition.migration@1",
+                "rule.integration.app-transition.migration@1",
+                "check.integration.app-transition@1"
               ],
               "definition": "记录风险范围、处置决定、客户通知和解除条件并保有审计。",
               "objects": [
@@ -8908,7 +8973,12 @@
               "domain": "domain.erp-operations",
               "refs": [
                 "cap.erp.manufacturing@1",
-                "scn.erp.manufacturing@1"
+                "scn.erp.manufacturing@1",
+                "scn.p2m.mps-mrp@1",
+                "fn.p2m.mps-mrp.execute@1",
+                "fn.p2m.kitting.execute@1",
+                "ux.p2m.mrp-desk@1",
+                "ux.p2m.floor-desk@1"
               ],
               "definition": "自营生产依据物料清单和需求计划执行工单，追踪领退料、完工和质量。",
               "objects": [
@@ -8936,7 +9006,12 @@
               "domain": "domain.erp-operations",
               "refs": [
                 "cap.erp.general-ledger@1",
-                "scn.erp.general-ledger@1"
+                "scn.erp.general-ledger@1",
+                "scn.r2r.lock-report@1",
+                "fn.r2r.lock-and-report@1",
+                "ux.r2r.month-close-desk@1",
+                "flow.r2r.record-to-report@1",
+                "check.r2r.cost-delta@1"
               ],
               "definition": "总账按核算主体及期间接收来源凭证，跨期更正和关账时间有明确责任与依据。",
               "objects": [
@@ -8963,7 +9038,11 @@
               "domain": "domain.erp-operations",
               "refs": [
                 "cap.erp.operating-analysis@1",
-                "scn.erp.operating-analysis@1"
+                "scn.erp.operating-analysis@1",
+                "scn.r2r.source-voucher@1",
+                "fn.r2r.reconcile-cost@1",
+                "ux.r2r.month-close-desk@1",
+                "check.r2r.cost-delta@1"
               ],
               "definition": "从源单向上聚合采购、销售、库存和成本，解释期间、粒度与口径对经营指标的影响。",
               "objects": [
