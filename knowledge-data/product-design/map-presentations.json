@@ -301,6 +301,36 @@
         "rule.approval.version-and-owner@1",
         "check.approval.concurrent-decision-and-overdue@1"
       ]
+    },
+    "module.erp.production-planning": {
+      "depth": "D2",
+      "since": 37,
+      "anchors": [
+        "cap.p2m.plan@1",
+        "ux.p2m.mrp-desk@1",
+        "fn.p2m.bom-route.execute@1",
+        "fn.p2m.mps-mrp.execute@1"
+      ]
+    },
+    "module.manufacturing.shop-floor": {
+      "depth": "D3",
+      "since": 37,
+      "anchors": [
+        "cap.p2m.floor@1",
+        "ux.p2m.floor-desk@1",
+        "fn.p2m.kitting.execute@1",
+        "fn.p2m.reporting.execute@1"
+      ]
+    },
+    "module.manufacturing.quality-disposition": {
+      "depth": "D2",
+      "since": 37,
+      "anchors": [
+        "cap.p2m.quality@1",
+        "ux.p2m.quality-desk@1",
+        "fn.p2m.inspection.execute@1",
+        "fn.p2m.defect.execute@1"
+      ]
     }
   },
   "flows": {
@@ -954,6 +984,74 @@
           "from": "差异待核",
           "to": "期末保留差异",
           "evidence": "跨期差异保留原截止快照"
+        }
+      ]
+    },
+    "flow.p2m.plan-to-manufacture@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": true,
+      "steps": [
+        {
+          "label": "确认需求和BOM版本",
+          "lane": "销售计划／PLM"
+        },
+        {
+          "label": "生成净需求及排程",
+          "lane": "ERP／APS"
+        },
+        {
+          "label": "齐套领料及工序报工",
+          "lane": "MES／WMS／EAM"
+        },
+        {
+          "label": "检验、隔离与返工复检",
+          "lane": "QMS"
+        },
+        {
+          "label": "入库、成本归集与关闭",
+          "lane": "WMS／ERP财务"
+        }
+      ],
+      "branches": [
+        {
+          "clause": 0,
+          "step": 1
+        },
+        {
+          "clause": 1,
+          "step": 2
+        },
+        {
+          "clause": 2,
+          "step": 3
+        }
+      ],
+      "transitions": [
+        {
+          "from": "计划确认",
+          "to": "工单下达",
+          "evidence": "生成净需求及排程"
+        },
+        {
+          "from": "工单下达",
+          "to": "在制与待检",
+          "evidence": "齐套领料及工序报工"
+        },
+        {
+          "from": "在制与待检",
+          "to": "质量隔离",
+          "evidence": "检验、隔离与返工复检"
+        },
+        {
+          "from": "质量隔离",
+          "to": "分批放行及报废",
+          "evidence": "隔离返工或报废"
+        },
+        {
+          "from": "分批放行及报废",
+          "to": "工单关闭",
+          "evidence": "入库、成本归集与关闭"
         }
       ]
     }

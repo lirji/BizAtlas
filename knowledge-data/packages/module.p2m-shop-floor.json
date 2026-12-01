@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-37",
+  "id": "pkg.module.p2m-shop-floor",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "生产执行与完工",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "以离散装配的工单、工序、在制、完工与质量为主，关联 ERP、WMS、PLM、APS、EAM 和财务。",
+  "members": [
+    {
+      "ref": "cap.p2m.floor@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 工单和工序实绩"
+    },
+    {
+      "ref": "cap.p2m.kitting@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 齐套检查、领料与退料"
+    },
+    {
+      "ref": "scn.p2m.kitting@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 齐套检查、领料与退料演练"
+    },
+    {
+      "ref": "fn.p2m.kitting.execute@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 齐套检查、领料与退料操作"
+    },
+    {
+      "ref": "rule.p2m.kitting.boundary@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 齐套检查、领料与退料放行规则"
+    },
+    {
+      "ref": "cap.p2m.reporting@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 工序报工、在制品和设备事件"
+    },
+    {
+      "ref": "scn.p2m.reporting@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 工序报工、在制品和设备事件演练"
+    },
+    {
+      "ref": "fn.p2m.reporting.execute@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 工序报工、在制品和设备事件操作"
+    },
+    {
+      "ref": "rule.p2m.reporting.boundary@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 工序报工、在制品和设备事件放行规则"
+    },
+    {
+      "ref": "cap.p2m.close-cost@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 完工入库、工单关闭与成本归集"
+    },
+    {
+      "ref": "scn.p2m.close-cost@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 完工入库、工单关闭与成本归集演练"
+    },
+    {
+      "ref": "fn.p2m.close-cost.execute@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 完工入库、工单关闭与成本归集操作"
+    },
+    {
+      "ref": "rule.p2m.close-cost.boundary@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 完工入库、工单关闭与成本归集放行规则"
+    },
+    {
+      "ref": "ux.p2m.floor-desk@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 工序报工与领退料台"
+    },
+    {
+      "ref": "flow.p2m.plan-to-manufacture@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 销售需求到完工入库与成本的跨系统泳道"
+    },
+    {
+      "ref": "model.p2m.receipts@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 工单、批次和工序回执模型"
+    },
+    {
+      "ref": "metric.p2m.yield-efficiency@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 生产效率、设备利用与一次良品率"
+    },
+    {
+      "ref": "check.p2m.closed-lot@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 按原凭证重放缺料、返工与完工关闭"
+    }
+  ],
+  "relations": [
+    "rel.cap.p2m.floor.contains.cap.p2m.kitting@1",
+    "rel.cap.p2m.kitting.has-scenario.scn.p2m.kitting@1",
+    "rel.scn.p2m.kitting.realized-by.fn.p2m.kitting.execute@1",
+    "rel.rule.p2m.kitting.boundary.governs.fn.p2m.kitting.execute@1",
+    "rel.cap.p2m.floor.contains.cap.p2m.reporting@1",
+    "rel.cap.p2m.reporting.has-scenario.scn.p2m.reporting@1",
+    "rel.scn.p2m.reporting.realized-by.fn.p2m.reporting.execute@1",
+    "rel.rule.p2m.reporting.boundary.governs.fn.p2m.reporting.execute@1",
+    "rel.cap.p2m.floor.contains.cap.p2m.close-cost@1",
+    "rel.cap.p2m.close-cost.has-scenario.scn.p2m.close-cost@1",
+    "rel.scn.p2m.close-cost.realized-by.fn.p2m.close-cost.execute@1",
+    "rel.rule.p2m.close-cost.boundary.governs.fn.p2m.close-cost.execute@1",
+    "rel.ux.p2m.floor-desk.related-to.fn.p2m.kitting.execute@1",
+    "rel.ux.p2m.floor-desk.related-to.fn.p2m.reporting.execute@1",
+    "rel.check.p2m.closed-lot.related-to.flow.p2m.plan-to-manufacture@1",
+    "rel.flow.p2m.plan-to-manufacture.related-to.metric.p2m.yield-efficiency@1",
+    "rel.flow.p2m.plan-to-manufacture.related-to.model.p2m.receipts@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "设备实时协议、委外、连续过程、序列追溯与标准成本差异需生产试点。"
+  ],
+  "reviewTrigger": "来源、企业规则或系统职责范围变化时复核"
+}

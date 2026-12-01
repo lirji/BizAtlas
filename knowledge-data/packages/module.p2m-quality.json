@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-37",
+  "id": "pkg.module.p2m-quality",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "质量检验与处置",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "来料、过程与成品检验、隔离、异常处置和追溯，授权优先于可用库存。",
+  "members": [
+    {
+      "ref": "cap.p2m.quality@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 检验、隔离与制造批追溯"
+    },
+    {
+      "ref": "cap.p2m.inspection@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 来料、过程与成品检验"
+    },
+    {
+      "ref": "scn.p2m.inspection@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 来料、过程与成品检验演练"
+    },
+    {
+      "ref": "fn.p2m.inspection.execute@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 来料、过程与成品检验操作"
+    },
+    {
+      "ref": "rule.p2m.inspection.boundary@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 来料、过程与成品检验放行规则"
+    },
+    {
+      "ref": "cap.p2m.defect@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 不合格隔离、返工复检与报废"
+    },
+    {
+      "ref": "scn.p2m.defect@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 不合格隔离、返工复检与报废演练"
+    },
+    {
+      "ref": "fn.p2m.defect.execute@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 不合格隔离、返工复检与报废操作"
+    },
+    {
+      "ref": "rule.p2m.defect.boundary@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 不合格隔离、返工复检与报废放行规则"
+    },
+    {
+      "ref": "ux.p2m.quality-desk@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 检验隔离与返工复检台"
+    }
+  ],
+  "relations": [
+    "rel.cap.p2m.quality.contains.cap.p2m.inspection@1",
+    "rel.cap.p2m.inspection.has-scenario.scn.p2m.inspection@1",
+    "rel.scn.p2m.inspection.realized-by.fn.p2m.inspection.execute@1",
+    "rel.rule.p2m.inspection.boundary.governs.fn.p2m.inspection.execute@1",
+    "rel.cap.p2m.quality.contains.cap.p2m.defect@1",
+    "rel.cap.p2m.defect.has-scenario.scn.p2m.defect@1",
+    "rel.scn.p2m.defect.realized-by.fn.p2m.defect.execute@1",
+    "rel.rule.p2m.defect.boundary.governs.fn.p2m.defect.execute@1",
+    "rel.ux.p2m.quality-desk.related-to.fn.p2m.inspection.execute@1",
+    "rel.ux.p2m.quality-desk.related-to.fn.p2m.defect.execute@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "AQL、仪器校准、行业合规及真实缺陷判定需质量工程师核验。"
+  ],
+  "reviewTrigger": "来源、企业规则或系统职责范围变化时复核"
+}

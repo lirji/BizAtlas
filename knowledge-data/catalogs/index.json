@@ -1,5 +1,5 @@
 {
-  "version": "seed-36",
+  "version": "seed-37",
   "classification": {
     "terminal": [
       "terminal.ops",
@@ -6883,6 +6883,43 @@
               "status": "CANDIDATE",
               "ref": "cap.erp.operating-map@1",
               "definition": "ERP 用统一主数据关联业务承诺、实体交接和财务记录，支持企业协同。部署可由一个套件或多系统组合完成。"
+            },
+            {
+              "key": "p2m.plan",
+              "level": "L1",
+              "children": [
+                {
+                  "key": "p2m.bom-route",
+                  "level": "L2",
+                  "children": [],
+                  "title": "物料、BOM 和工艺路线版本",
+                  "status": "CANDIDATE",
+                  "ref": "cap.p2m.bom-route@1",
+                  "definition": "锁定物料代码、单位换算、BOM 子件版本、作业顺序及资源资格。"
+                },
+                {
+                  "key": "p2m.mps-mrp",
+                  "level": "L2",
+                  "children": [],
+                  "title": "预测冲减、MPS 与 MRP 展开",
+                  "status": "CANDIDATE",
+                  "ref": "cap.p2m.mps-mrp@1",
+                  "definition": "先确认各期成品槽位，再逐层按用量、可用数和到货期算原料净缺口。"
+                },
+                {
+                  "key": "p2m.capacity",
+                  "level": "L2",
+                  "children": [],
+                  "title": "有限产能试排与改排",
+                  "status": "CANDIDATE",
+                  "ref": "cap.p2m.capacity@1",
+                  "definition": "按工作中心、设备门槛、人员资格与工作日历试排，影响承诺的更改走审批。"
+                }
+              ],
+              "title": "销售需求、主生产计划和物料计划",
+              "status": "CANDIDATE",
+              "ref": "cap.p2m.plan@1",
+              "definition": "冻结需求与 BOM 版本，先算物料净缺口，再用人员、设备和日历验证能否交期。"
             }
           ]
         }
@@ -7148,6 +7185,47 @@
               "gaps": [
                 "跨币种集团口径、实仓历史与成本重算需后续验证。"
               ]
+            },
+            {
+              "key": "module.erp.production-planning",
+              "title": "主生产计划与 MRP",
+              "domain": "domain.erp-operations",
+              "refs": [
+                "cap.p2m.plan@1",
+                "cap.p2m.bom-route@1",
+                "scn.p2m.bom-route@1",
+                "fn.p2m.bom-route.execute@1",
+                "rule.p2m.bom-route.boundary@1",
+                "cap.p2m.mps-mrp@1",
+                "scn.p2m.mps-mrp@1",
+                "fn.p2m.mps-mrp.execute@1",
+                "rule.p2m.mps-mrp.boundary@1",
+                "cap.p2m.capacity@1",
+                "scn.p2m.capacity@1",
+                "fn.p2m.capacity.execute@1",
+                "rule.p2m.capacity.boundary@1",
+                "ux.p2m.mrp-desk@1",
+                "case.p2m.product-comparison@1"
+              ],
+              "definition": "将销售承诺与预测转成可解释的物料、资源与投产计划，订单变更回写 ERP，不覆盖已下达版本。",
+              "objects": [
+                "需求快照",
+                "有效BOM",
+                "计划订单",
+                "齐套清单",
+                "工作中心时段"
+              ],
+              "lifecycle": [
+                "版本准备",
+                "需求冲减",
+                "物料展开",
+                "能力试排",
+                "发布工单"
+              ],
+              "gaps": [
+                "高低层提前期、跨厂和联合产出需企业样本。"
+              ],
+              "researchPack": "pkg.module.p2m-production-planning@1"
             }
           ]
         }
@@ -7765,6 +7843,188 @@
                 "限定国内公路同币种且保留逐行签收。多式联运、温控、真实承运接口SLA、赔付与税务各自补证。"
               ],
               "researchPack": "pkg.module.tms-delivery-freight@1"
+            }
+          ]
+        }
+      ]
+    },
+    "manufacturing": {
+      "title": "生产制造",
+      "scope": "以离散装配的工单、工序、在制、完工与质量为主，关联 ERP、WMS、PLM、APS、EAM 和财务。",
+      "related": [
+        "erp",
+        "wms",
+        "finance"
+      ],
+      "gap": "优先核对当前专题首批支持的业务范围。",
+      "domains": {
+        "domain.mes": {
+          "title": "生产制造",
+          "definition": "以离散装配的工单、工序、在制、完工与质量为主，关联 ERP、WMS、PLM、APS、EAM 和财务。",
+          "level": "L0",
+          "status": "CATALOG",
+          "groups": [
+            {
+              "key": "p2m.floor",
+              "level": "L1",
+              "children": [
+                {
+                  "key": "p2m.kitting",
+                  "level": "L2",
+                  "children": [],
+                  "title": "齐套检查、领料与退料",
+                  "status": "CANDIDATE",
+                  "ref": "cap.p2m.kitting@1",
+                  "definition": "核对物料需用日、保留与拣货实交，按工单行、批次和原凭证处理领退。"
+                },
+                {
+                  "key": "p2m.reporting",
+                  "level": "L2",
+                  "children": [],
+                  "title": "工序报工、在制品和设备事件",
+                  "status": "CANDIDATE",
+                  "ref": "cap.p2m.reporting@1",
+                  "definition": "按前序产出、工作中心、工位批跟踪工序、工时、在制与异常，保留失败恢复。"
+                },
+                {
+                  "key": "p2m.close-cost",
+                  "level": "L2",
+                  "children": [],
+                  "title": "完工入库、工单关闭与成本归集",
+                  "status": "CANDIDATE",
+                  "ref": "cap.p2m.close-cost@1",
+                  "definition": "只给合格放行数量入可用库，根据净材料、工时和制造费用核对工单关闭。"
+                }
+              ],
+              "title": "工单和工序实绩",
+              "status": "CANDIDATE",
+              "ref": "cap.p2m.floor@1",
+              "definition": "同一工单协调物料、在制、报工与完工，以有权验收和仓库过账形成最终实物凭证。"
+            }
+          ]
+        },
+        "domain.qms": {
+          "title": "质量管理",
+          "definition": "来料、过程与成品检验、隔离、异常处置和追溯，授权优先于可用库存。",
+          "level": "L0",
+          "status": "CATALOG",
+          "groups": [
+            {
+              "key": "p2m.quality",
+              "level": "L1",
+              "children": [
+                {
+                  "key": "p2m.inspection",
+                  "level": "L2",
+                  "children": [],
+                  "title": "来料、过程与成品检验",
+                  "status": "CANDIDATE",
+                  "ref": "cap.p2m.inspection@1",
+                  "definition": "分开检验节点、样本计划、量测项目和放行适用范围。"
+                },
+                {
+                  "key": "p2m.defect",
+                  "level": "L2",
+                  "children": [],
+                  "title": "不合格隔离、返工复检与报废",
+                  "status": "CANDIDATE",
+                  "ref": "cap.p2m.defect@1",
+                  "definition": "锁定异常数量和责任，不合格经批准走返工、返修、报废或经核准让步。"
+                }
+              ],
+              "title": "检验、隔离与制造批追溯",
+              "status": "CANDIDATE",
+              "ref": "cap.p2m.quality@1",
+              "definition": "用检验标准版本和样本记录决定检验批状态，依据批准处置放行、返工、返修或报废。"
+            }
+          ]
+        }
+      },
+      "moduleGroups": [
+        {
+          "title": "主要系统",
+          "modules": [
+            {
+              "key": "module.manufacturing.shop-floor",
+              "title": "MES 生产执行",
+              "domain": "domain.mes",
+              "refs": [
+                "cap.p2m.floor@1",
+                "cap.p2m.kitting@1",
+                "scn.p2m.kitting@1",
+                "fn.p2m.kitting.execute@1",
+                "rule.p2m.kitting.boundary@1",
+                "cap.p2m.reporting@1",
+                "scn.p2m.reporting@1",
+                "fn.p2m.reporting.execute@1",
+                "rule.p2m.reporting.boundary@1",
+                "cap.p2m.close-cost@1",
+                "scn.p2m.close-cost@1",
+                "fn.p2m.close-cost.execute@1",
+                "rule.p2m.close-cost.boundary@1",
+                "ux.p2m.floor-desk@1",
+                "flow.p2m.plan-to-manufacture@1",
+                "model.p2m.receipts@1",
+                "metric.p2m.yield-efficiency@1",
+                "check.p2m.closed-lot@1"
+              ],
+              "definition": "以离散装配的工单、工序、在制、完工与质量为主，关联 ERP、WMS、PLM、APS、EAM 和财务。",
+              "objects": [
+                "工单工序",
+                "领退料凭证",
+                "报工",
+                "在制品",
+                "合格入库"
+              ],
+              "lifecycle": [
+                "下达",
+                "齐套",
+                "工序报工",
+                "待检",
+                "完工",
+                "关闭"
+              ],
+              "gaps": [
+                "设备实时协议、委外、连续过程、序列追溯与标准成本差异需生产试点。"
+              ],
+              "researchPack": "pkg.module.p2m-shop-floor@1"
+            },
+            {
+              "key": "module.manufacturing.quality-disposition",
+              "title": "QMS 质量检验和处置",
+              "domain": "domain.qms",
+              "refs": [
+                "cap.p2m.quality@1",
+                "cap.p2m.inspection@1",
+                "scn.p2m.inspection@1",
+                "fn.p2m.inspection.execute@1",
+                "rule.p2m.inspection.boundary@1",
+                "cap.p2m.defect@1",
+                "scn.p2m.defect@1",
+                "fn.p2m.defect.execute@1",
+                "rule.p2m.defect.boundary@1",
+                "ux.p2m.quality-desk@1"
+              ],
+              "definition": "来料、过程与成品检验、隔离、异常处置和追溯，授权优先于可用库存。",
+              "objects": [
+                "检验计划",
+                "检验批",
+                "冻结量",
+                "不合格单",
+                "复检和处置"
+              ],
+              "lifecycle": [
+                "待检",
+                "检验",
+                "隔离",
+                "处置审批",
+                "复检",
+                "放行"
+              ],
+              "gaps": [
+                "AQL、仪器校准、行业合规及真实缺陷判定需质量工程师核验。"
+              ],
+              "researchPack": "pkg.module.p2m-quality@1"
             }
           ]
         }

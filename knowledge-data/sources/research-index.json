@@ -2072,6 +2072,173 @@
       ],
       "reviewStatus": "EXTRACTED",
       "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.frappe.production-plan": {
+      "product": "ERPNext",
+      "publisherGroup": "Frappe",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations",
+        "product"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.frappe.job-card": {
+      "product": "ERPNext",
+      "publisherGroup": "Frappe",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations",
+        "product"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.erpnext.code-production-plan": {
+      "product": "ERPNext",
+      "publisherGroup": "Frappe",
+      "official": true,
+      "dimensions": [
+        "open-source",
+        "engineering",
+        "implementation"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "GPL-3.0，固定提交，仅释义与链接"
+    },
+    "src.erpnext.code-job-card": {
+      "product": "ERPNext",
+      "publisherGroup": "Frappe",
+      "official": true,
+      "dimensions": [
+        "open-source",
+        "engineering",
+        "implementation"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "GPL-3.0，固定提交，仅释义与链接"
+    },
+    "src.odoo.v19-mps": {
+      "product": "Odoo 19",
+      "publisherGroup": "Odoo",
+      "official": true,
+      "dimensions": [
+        "international",
+        "product",
+        "operations",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.odoo.v19-work-centers": {
+      "product": "Odoo 19",
+      "publisherGroup": "Odoo",
+      "official": true,
+      "dimensions": [
+        "international",
+        "product",
+        "operations",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.odoo.v19-quality-points": {
+      "product": "Odoo 19",
+      "publisherGroup": "Odoo",
+      "official": true,
+      "dimensions": [
+        "international",
+        "product",
+        "operations",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.kingdee.production-order": {
+      "product": "金蝶云星空",
+      "publisherGroup": "金蝶",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "help",
+        "operations",
+        "product",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.kingdee.operation-report": {
+      "product": "金蝶云星空",
+      "publisherGroup": "金蝶",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "help",
+        "operations",
+        "product",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.sap.manufacturing-ppds": {
+      "product": "SAP S/4HANA",
+      "publisherGroup": "SAP",
+      "official": true,
+      "dimensions": [
+        "international",
+        "product",
+        "engineering"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.sse.manufacturing-letter": {
+      "product": "制造企业公开问询回复",
+      "publisherGroup": "上海证券交易所",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "real-case",
+        "operations",
+        "research"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.odoo.v19-maintenance-equipment": {
+      "product": "Odoo 19",
+      "publisherGroup": "Odoo",
+      "official": true,
+      "dimensions": [
+        "international",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.odoo.quality-training-ui": {
+      "product": "Odoo Quality",
+      "publisherGroup": "Odoo",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "visual",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
     }
   },
   "candidates": [

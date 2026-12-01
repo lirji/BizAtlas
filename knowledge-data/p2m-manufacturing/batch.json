@@ -1,0 +1,1952 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-37",
+  "batchId": "batch.p2m-manufacturing",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "cap.p2m.plan",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "销售需求、主生产计划和物料计划",
+      "summary": "冻结需求与 BOM 版本，先算物料净缺口，再用人员、设备和日历验证能否交期。",
+      "classification": {
+        "topic": "erp",
+        "domain": "domain.erp-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "将销售承诺与预测转成可解释的物料、资源与投产计划，订单变更回写 ERP，不覆盖已下达版本。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "生成需求归因、缺料原因及可下达时段。",
+        "boundary": "单厂离散装配，包括标准件、替代、生效版本和已承诺来料。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "冻结需求与 BOM 版本，先算物料净缺口，再用人员、设备和日历验证能否交期。"
+        }
+      ]
+    },
+    {
+      "id": "cap.p2m.floor",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "工单和工序实绩",
+      "summary": "同一工单协调物料、在制、报工与完工，以有权验收和仓库过账形成最终实物凭证。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.mes",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以离散装配的工单、工序、在制、完工与质量为主，关联 ERP、WMS、PLM、APS、EAM 和财务。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "能查每次领退、工序、完工质量及交接。",
+        "boundary": "班组采用单工序单资源时间窗，局部乱序通过原回执恢复。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "同一工单协调物料、在制、报工与完工，以有权验收和仓库过账形成最终实物凭证。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "ERPNext Job Card 从工单派给工位，汇总各道工序实绩，可按卡移拨物料并发起在制检验。",
+          "evidence": [
+            {
+              "source": "src.frappe.job-card",
+              "locator": "Job Card / Track the Manufacturing Progress",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cap.p2m.quality",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "检验、隔离与制造批追溯",
+      "summary": "用检验标准版本和样本记录决定检验批状态，依据批准处置放行、返工、返修或报废。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.qms",
+        "terminal": "terminal.ops"
+      },
+      "scope": "来料、过程与成品检验、隔离、异常处置和追溯，授权优先于可用库存。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "从成品批回到原材料、设备工序、检验和处置人。",
+        "boundary": "来料、在制及成品设置不同检验点，需核实专业抽样及检验设备。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "用检验标准版本和样本记录决定检验批状态，依据批准处置放行、返工、返修或报废。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Odoo 19 支持把制造质量控制点绑定到指定工序，从而生成该工序的检查。",
+          "evidence": [
+            {
+              "source": "src.odoo.v19-quality-points",
+              "locator": "Create QCP > Work Order Operation",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cap.p2m.bom-route",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "物料、BOM 和工艺路线版本",
+      "summary": "锁定物料代码、单位换算、BOM 子件版本、作业顺序及资源资格。",
+      "classification": {
+        "topic": "erp",
+        "domain": "domain.erp-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "将销售承诺与预测转成可解释的物料、资源与投产计划，订单变更回写 ERP，不覆盖已下达版本。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "可追溯回执：工单保留 R3、160枚、路线 OP10→OP20。",
+        "boundary": "已下达工单冻结版本，新版本或替代料需新的适用判断和审批。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "锁定物料代码、单位换算、BOM 子件版本、作业顺序及资源资格。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "金蝶生产订单携带产品检验要求，BOM权重可影响联产品字段的默认值。",
+          "evidence": [
+            {
+              "source": "src.kingdee.production-order",
+              "locator": "表体字段与产品检验",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.p2m.bom-route",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "物料、BOM 和工艺路线版本演练",
+      "summary": "工单保留 R3、160枚、路线 OP10→OP20。",
+      "classification": {
+        "topic": "erp",
+        "domain": "domain.erp-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "将销售承诺与预测转成可解释的物料、资源与投产计划，订单变更回写 ERP，不覆盖已下达版本。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "80件装配件按 BOM-R3 每件2枚配件，R4 次周才生效。",
+        "path": "PLM发批准生效回执；ERP按有效期展开2×80；制造工程师评估替代料并将规则映射到可用工序、人员资格及工装。",
+        "outcome": "工单保留 R3、160枚、路线 OP10→OP20。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "工单保留 R3、160枚、路线 OP10→OP20。"
+        }
+      ]
+    },
+    {
+      "id": "fn.p2m.bom-route.execute",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "物料、BOM 和工艺路线版本操作",
+      "summary": "锁定物料代码、单位换算、BOM 子件版本、作业顺序及资源资格。",
+      "classification": {
+        "topic": "erp",
+        "domain": "domain.erp-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "将销售承诺与预测转成可解释的物料、资源与投产计划，订单变更回写 ERP，不覆盖已下达版本。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "制造物料、基础单位、BOM版本、生效起止、替代优先级、工序与资源。",
+        "behavior": "PLM发批准生效回执；ERP按有效期展开2×80；制造工程师评估替代料并将规则映射到可用工序、人员资格及工装。",
+        "outcome": "工单保留 R3、160枚、路线 OP10→OP20。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "锁定物料代码、单位换算、BOM 子件版本、作业顺序及资源资格。"
+        }
+      ]
+    },
+    {
+      "id": "rule.p2m.bom-route.boundary",
+      "version": 1,
+      "type": "RULE",
+      "title": "物料、BOM 和工艺路线版本放行规则",
+      "summary": "已下达工单冻结版本，新版本或替代料需新的适用判断和审批。",
+      "classification": {
+        "topic": "erp",
+        "domain": "domain.erp-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "将销售承诺与预测转成可解释的物料、资源与投产计划，订单变更回写 ERP，不覆盖已下达版本。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "计划日处在冻结版本的生效区间，单位换算和替代限量已批准。",
+        "decision": "PLM发批准生效回执；ERP按有效期展开2×80；制造工程师评估替代料并将规则映射到可用工序、人员资格及工装。",
+        "counterexample": "R4虽已批准，未到生效日仍不能覆盖 R3 或沿用不适配工装。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "已下达工单冻结版本，新版本或替代料需新的适用判断和审批。"
+        }
+      ]
+    },
+    {
+      "id": "cap.p2m.mps-mrp",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "预测冲减、MPS 与 MRP 展开",
+      "summary": "先确认各期成品槽位，再逐层按用量、可用数和到货期算原料净缺口。",
+      "classification": {
+        "topic": "erp",
+        "domain": "domain.erp-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "将销售承诺与预测转成可解释的物料、资源与投产计划，订单变更回写 ERP，不覆盖已下达版本。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "可追溯回执：产生生产建议80、配件采购建议30，保留归因。",
+        "boundary": "预测和订单是否重叠按企业规则，安全库存和已占用量单列。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "先确认各期成品槽位，再逐层按用量、可用数和到货期算原料净缺口。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Odoo 19 的 MPS 用可调整需求预测推导补货建议，并提供安全库存及最小补货规则。",
+          "evidence": [
+            {
+              "source": "src.odoo.v19-mps",
+              "locator": "Master production schedule > Forecasted Demand, Starting Stock",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.p2m.mps-mrp",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "预测冲减、MPS 与 MRP 展开演练",
+      "summary": "产生生产建议80、配件采购建议30，保留归因。",
+      "classification": {
+        "topic": "erp",
+        "domain": "domain.erp-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "将销售承诺与预测转成可解释的物料、资源与投产计划，订单变更回写 ERP，不覆盖已下达版本。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "当期预测100中已含已确认销售订单60，成品20可用，无其他成品到货或安全库存目标。",
+        "path": "冲减预测余40与订单60合计100，减成品20形成80；有效BOM需求160；库存100及确认到期30可用，发布30缺口待采购或改排。",
+        "outcome": "产生生产建议80、配件采购建议30，保留归因。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "产生生产建议80、配件采购建议30，保留归因。"
+        }
+      ]
+    },
+    {
+      "id": "fn.p2m.mps-mrp.execute",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "预测冲减、MPS 与 MRP 展开操作",
+      "summary": "先确认各期成品槽位，再逐层按用量、可用数和到货期算原料净缺口。",
+      "classification": {
+        "topic": "erp",
+        "domain": "domain.erp-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "将销售承诺与预测转成可解释的物料、资源与投产计划，订单变更回写 ERP，不覆盖已下达版本。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "需求来源行、预测期、库存时点、锁定占用、到期收货和净需求批号。",
+        "behavior": "冲减预测余40与订单60合计100，减成品20形成80；有效BOM需求160；库存100及确认到期30可用，发布30缺口待采购或改排。",
+        "outcome": "产生生产建议80、配件采购建议30，保留归因。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "先确认各期成品槽位，再逐层按用量、可用数和到货期算原料净缺口。"
+        }
+      ]
+    },
+    {
+      "id": "rule.p2m.mps-mrp.boundary",
+      "version": 1,
+      "type": "RULE",
+      "title": "预测冲减、MPS 与 MRP 展开放行规则",
+      "summary": "预测和订单是否重叠按企业规则，安全库存和已占用量单列。",
+      "classification": {
+        "topic": "erp",
+        "domain": "domain.erp-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "将销售承诺与预测转成可解释的物料、资源与投产计划，订单变更回写 ERP，不覆盖已下达版本。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "只有同组织同单位且承诺到货早于需用期才计供给。",
+        "decision": "冲减预测余40与订单60合计100，减成品20形成80；有效BOM需求160；库存100及确认到期30可用，发布30缺口待采购或改排。",
+        "counterexample": "未确认在途30不能作为可用，原料缺口变为60。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "预测和订单是否重叠按企业规则，安全库存和已占用量单列。"
+        }
+      ]
+    },
+    {
+      "id": "cap.p2m.capacity",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "有限产能试排与改排",
+      "summary": "按工作中心、设备门槛、人员资格与工作日历试排，影响承诺的更改走审批。",
+      "classification": {
+        "topic": "erp",
+        "domain": "domain.erp-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "将销售承诺与预测转成可解释的物料、资源与投产计划，订单变更回写 ERP，不覆盖已下达版本。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "可追溯回执：当日60、次日20形成可追溯排程；发布前保留两案。",
+        "boundary": "APS排程只产新计划，ERP接收确认才能替代未下达范围。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按工作中心、设备门槛、人员资格与工作日历试排，影响承诺的更改走审批。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "SAP S/4HANA PP/DS 的文档范围包括内外部供给建议、资源计划和详细订单时段。",
+          "evidence": [
+            {
+              "source": "src.sap.manufacturing-ppds",
+              "locator": "Production Planning and Detailed Scheduling (PP/DS)",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.p2m.capacity",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "有限产能试排与改排演练",
+      "summary": "当日60、次日20形成可追溯排程；发布前保留两案。",
+      "classification": {
+        "topic": "erp",
+        "domain": "domain.erp-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "将销售承诺与预测转成可解释的物料、资源与投产计划，订单变更回写 ERP，不覆盖已下达版本。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "瓶颈工序4分钟每件，工作中心当天剩240分钟，仅够60件。",
+        "path": "流入料齐套后试排60件；停机的设备时段先移除；对余20件评估合格替代线或次日，遇承诺影响请求销售确认。",
+        "outcome": "当日60、次日20形成可追溯排程；发布前保留两案。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "当日60、次日20形成可追溯排程；发布前保留两案。"
+        }
+      ]
+    },
+    {
+      "id": "fn.p2m.capacity.execute",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "有限产能试排与改排操作",
+      "summary": "按工作中心、设备门槛、人员资格与工作日历试排，影响承诺的更改走审批。",
+      "classification": {
+        "topic": "erp",
+        "domain": "domain.erp-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "将销售承诺与预测转成可解释的物料、资源与投产计划，订单变更回写 ERP，不覆盖已下达版本。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "工作中心日历、资源资格、工序定额、冻结计划、WIP 和缺料回执。",
+        "behavior": "流入料齐套后试排60件；停机的设备时段先移除；对余20件评估合格替代线或次日，遇承诺影响请求销售确认。",
+        "outcome": "当日60、次日20形成可追溯排程；发布前保留两案。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按工作中心、设备门槛、人员资格与工作日历试排，影响承诺的更改走审批。"
+        }
+      ]
+    },
+    {
+      "id": "rule.p2m.capacity.boundary",
+      "version": 1,
+      "type": "RULE",
+      "title": "有限产能试排与改排放行规则",
+      "summary": "APS排程只产新计划，ERP接收确认才能替代未下达范围。",
+      "classification": {
+        "topic": "erp",
+        "domain": "domain.erp-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "将销售承诺与预测转成可解释的物料、资源与投产计划，订单变更回写 ERP，不覆盖已下达版本。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "换线时间已扣，本例4分钟内没有并行作业。",
+        "decision": "流入料齐套后试排60件；停机的设备时段先移除；对余20件评估合格替代线或次日，遇承诺影响请求销售确认。",
+        "counterexample": "将320分钟排在240分钟内会虚报承诺；缺料即使有资源也不下达。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "APS排程只产新计划，ERP接收确认才能替代未下达范围。"
+        }
+      ]
+    },
+    {
+      "id": "cap.p2m.kitting",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "齐套检查、领料与退料",
+      "summary": "核对物料需用日、保留与拣货实交，按工单行、批次和原凭证处理领退。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.mes",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以离散装配的工单、工序、在制、完工与质量为主，关联 ERP、WMS、PLM、APS、EAM 和财务。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "可追溯回执：165−5=160枚。重复消息只认原领退行，不扩大可用库存。",
+        "boundary": "WMS 确认实物过账，MES记录工序实耗，ERP按核准配置决定倒冲。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "核对物料需用日、保留与拣货实交，按工单行、批次和原凭证处理领退。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "该历史企业披露以工单BOM生成领料需求，仓库审核领用，库存到齐后处理未领部分。",
+          "evidence": [
+            {
+              "source": "src.sse.manufacturing-letter",
+              "locator": "第8-2-3-126页 · 生产成本归集分配",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.p2m.kitting",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "齐套检查、领料与退料演练",
+      "summary": "165−5=160枚。重复消息只认原领退行，不扩大可用库存。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.mes",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以离散装配的工单、工序、在制、完工与质量为主，关联 ERP、WMS、PLM、APS、EAM 和财务。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "到货后需求160枚，实际领165枚，工单结束可用余料5枚。",
+        "path": "用仓库领料回执放行工序，停线前对实耗与剩余；退回5枚经过同批号盘点、仓库过账，再校对净耗。",
+        "outcome": "165−5=160枚。重复消息只认原领退行，不扩大可用库存。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "165−5=160枚。重复消息只认原领退行，不扩大可用库存。"
+        }
+      ]
+    },
+    {
+      "id": "fn.p2m.kitting.execute",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "齐套检查、领料与退料操作",
+      "summary": "核对物料需用日、保留与拣货实交，按工单行、批次和原凭证处理领退。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.mes",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以离散装配的工单、工序、在制、完工与质量为主，关联 ERP、WMS、PLM、APS、EAM 和财务。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "物料需求行、批号、可用性、拣货过账、原领料和退料的数量单位。",
+        "behavior": "用仓库领料回执放行工序，停线前对实耗与剩余；退回5枚经过同批号盘点、仓库过账，再校对净耗。",
+        "outcome": "165−5=160枚。重复消息只认原领退行，不扩大可用库存。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "核对物料需用日、保留与拣货实交，按工单行、批次和原凭证处理领退。"
+        }
+      ]
+    },
+    {
+      "id": "rule.p2m.kitting.boundary",
+      "version": 1,
+      "type": "RULE",
+      "title": "齐套检查、领料与退料放行规则",
+      "summary": "WMS 确认实物过账，MES记录工序实耗，ERP按核准配置决定倒冲。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.mes",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以离散装配的工单、工序、在制、完工与质量为主，关联 ERP、WMS、PLM、APS、EAM 和财务。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "仅在授权差异范围内多领；冻结或不合格批不纳入齐套。",
+        "decision": "用仓库领料回执放行工序，停线前对实耗与剩余；退回5枚经过同批号盘点、仓库过账，再校对净耗。",
+        "counterexample": "发出165到车间后不可直接把多领5抹掉，须回查实物和退料回执。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "WMS 确认实物过账，MES记录工序实耗，ERP按核准配置决定倒冲。"
+        }
+      ]
+    },
+    {
+      "id": "cap.p2m.reporting",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "工序报工、在制品和设备事件",
+      "summary": "按前序产出、工作中心、工位批跟踪工序、工时、在制与异常，保留失败恢复。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.mes",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以离散装配的工单、工序、在制、完工与质量为主，关联 ERP、WMS、PLM、APS、EAM 和财务。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "可追溯回执：单一报工序列记录80件和有效工时，当前工作中心状态可查。",
+        "boundary": "设备告警由 EAM 负责处置，MES接维修确认前不得把停机当作可排时间。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按前序产出、工作中心、工位批跟踪工序、工时、在制与异常，保留失败恢复。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "ERPNext v15 提交工序卡会检查转料、当前和后续工序，再汇总工单实绩。",
+          "evidence": [
+            {
+              "source": "src.erpnext.code-job-card",
+              "locator": "JobCard.on_submit L801–806 / update_work_order L938–966",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.p2m.reporting",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "工序报工、在制品和设备事件演练",
+      "summary": "单一报工序列记录80件和有效工时，当前工作中心状态可查。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.mes",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以离散装配的工单、工序、在制、完工与质量为主，关联 ERP、WMS、PLM、APS、EAM 和财务。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "下达80件，首轮生产80件，操作员中途报设备停机后原报工提交超时。",
+        "path": "班组按前序合格量和工序码查回执，再按同一编号补传；停机时将工序挂起，维修确认后批准复工。",
+        "outcome": "单一报工序列记录80件和有效工时，当前工作中心状态可查。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "单一报工序列记录80件和有效工时，当前工作中心状态可查。"
+        }
+      ]
+    },
+    {
+      "id": "fn.p2m.reporting.execute",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "工序报工、在制品和设备事件操作",
+      "summary": "按前序产出、工作中心、工位批跟踪工序、工时、在制与异常，保留失败恢复。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.mes",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以离散装配的工单、工序、在制、完工与质量为主，关联 ERP、WMS、PLM、APS、EAM 和财务。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "工单、工序顺序、工位批、工时、完工数量、停机原因、原回执。",
+        "behavior": "班组按前序合格量和工序码查回执，再按同一编号补传；停机时将工序挂起，维修确认后批准复工。",
+        "outcome": "单一报工序列记录80件和有效工时，当前工作中心状态可查。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按前序产出、工作中心、工位批跟踪工序、工时、在制与异常，保留失败恢复。"
+        }
+      ]
+    },
+    {
+      "id": "rule.p2m.reporting.boundary",
+      "version": 1,
+      "type": "RULE",
+      "title": "工序报工、在制品和设备事件放行规则",
+      "summary": "设备告警由 EAM 负责处置，MES接维修确认前不得把停机当作可排时间。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.mes",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以离散装配的工单、工序、在制、完工与质量为主，关联 ERP、WMS、PLM、APS、EAM 和财务。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "工序执行合法且数量不超过上游有效转入和业务允许差异。",
+        "decision": "班组按前序合格量和工序码查回执，再按同一编号补传；停机时将工序挂起，维修确认后批准复工。",
+        "counterexample": "前序有效数不足时拒绝把补传报工计两次，先处理在制差异。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "设备告警由 EAM 负责处置，MES接维修确认前不得把停机当作可排时间。"
+        }
+      ]
+    },
+    {
+      "id": "cap.p2m.close-cost",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "完工入库、工单关闭与成本归集",
+      "summary": "只给合格放行数量入可用库，根据净材料、工时和制造费用核对工单关闭。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.mes",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以离散装配的工单、工序、在制、完工与质量为主，关联 ERP、WMS、PLM、APS、EAM 和财务。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "可追溯回执：实物77件入库，3件报废，成本归集2400元。若本例批准报废损失全由良品承担，则 2400/77≈31.17元。",
+        "boundary": "样例用实际直接归集，报废是否计入产品、标准成本差异和会计科目依企业。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "只给合格放行数量入可用库，根据净材料、工时和制造费用核对工单关闭。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "金蝶工序汇报手册给出了按工序汇报后办理入库，以及直接返修和有独立路线的返修方式。",
+          "evidence": [
+            {
+              "source": "src.kingdee.operation-report",
+              "locator": "业务流程/返修业务流程",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.p2m.close-cost",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "完工入库、工单关闭与成本归集演练",
+      "summary": "实物77件入库，3件报废，成本归集2400元。若本例批准报废损失全由良品承担，则 2400/77≈31.17元。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.mes",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以离散装配的工单、工序、在制、完工与质量为主，关联 ERP、WMS、PLM、APS、EAM 和财务。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "80件首检过74，返工4后有3通过，另2直接报废和1返工报废。",
+        "path": "复核77件放行、3件报废、无在制。仓库分两次实收74和3。净耗160枚×9元，直接人工640元，制造费用320元，另列报废批准。",
+        "outcome": "实物77件入库，3件报废，成本归集2400元。若本例批准报废损失全由良品承担，则 2400/77≈31.17元。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "实物77件入库，3件报废，成本归集2400元。若本例批准报废损失全由良品承担，则 2400/77≈31.17元。"
+        }
+      ]
+    },
+    {
+      "id": "fn.p2m.close-cost.execute",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "完工入库、工单关闭与成本归集操作",
+      "summary": "只给合格放行数量入可用库，根据净材料、工时和制造费用核对工单关闭。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.mes",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以离散装配的工单、工序、在制、完工与质量为主，关联 ERP、WMS、PLM、APS、EAM 和财务。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "质检放行、入库和报废回执、领退净额、人工和费用凭证、结算周期。",
+        "behavior": "复核77件放行、3件报废、无在制。仓库分两次实收74和3。净耗160枚×9元，直接人工640元，制造费用320元，另列报废批准。",
+        "outcome": "实物77件入库，3件报废，成本归集2400元。若本例批准报废损失全由良品承担，则 2400/77≈31.17元。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "只给合格放行数量入可用库，根据净材料、工时和制造费用核对工单关闭。"
+        }
+      ]
+    },
+    {
+      "id": "rule.p2m.close-cost.boundary",
+      "version": 1,
+      "type": "RULE",
+      "title": "完工入库、工单关闭与成本归集放行规则",
+      "summary": "样例用实际直接归集，报废是否计入产品、标准成本差异和会计科目依企业。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.mes",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以离散装配的工单、工序、在制、完工与质量为主，关联 ERP、WMS、PLM、APS、EAM 和财务。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "入库量<=有效放行；成本差异锁定到期间和原工单，关闭前不存在未裁决WIP。",
+        "decision": "复核77件放行、3件报废、无在制。仓库分两次实收74和3。净耗160枚×9元，直接人工640元，制造费用320元，另列报废批准。",
+        "counterexample": "80件报工不是80件入库；报废3件不能由于返工重复累计。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "样例用实际直接归集，报废是否计入产品、标准成本差异和会计科目依企业。"
+        }
+      ]
+    },
+    {
+      "id": "cap.p2m.inspection",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "来料、过程与成品检验",
+      "summary": "分开检验节点、样本计划、量测项目和放行适用范围。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.qms",
+        "terminal": "terminal.ops"
+      },
+      "scope": "来料、过程与成品检验、隔离、异常处置和追溯，授权优先于可用库存。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "可追溯回执：仓库只收实物和放行回执，6件保持隔离可查。",
+        "boundary": "抽样异常仅在授权和批准方案下处理，留存读数、仪器及样本批，不默认扩大到全批。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "分开检验节点、样本计划、量测项目和放行适用范围。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Odoo 19 可按操作触发检查，包含特定工单操作。",
+          "evidence": [
+            {
+              "source": "src.odoo.v19-quality-points",
+              "locator": "Quality control point > Operations",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.p2m.inspection",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "来料、过程与成品检验演练",
+      "summary": "仓库只收实物和放行回执，6件保持隔离可查。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.qms",
+        "terminal": "terminal.ops"
+      },
+      "scope": "来料、过程与成品检验、隔离、异常处置和追溯，授权优先于可用库存。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "新到配件30枚且装配批80件。装配终检首轮74合格6异常。",
+        "path": "来料按供方批检查；工序量测追原测值与仪器；终检记录74合格，冻结6件并产生不合格单。",
+        "outcome": "仓库只收实物和放行回执，6件保持隔离可查。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "仓库只收实物和放行回执，6件保持隔离可查。"
+        }
+      ]
+    },
+    {
+      "id": "fn.p2m.inspection.execute",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "来料、过程与成品检验操作",
+      "summary": "分开检验节点、样本计划、量测项目和放行适用范围。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.qms",
+        "terminal": "terminal.ops"
+      },
+      "scope": "来料、过程与成品检验、隔离、异常处置和追溯，授权优先于可用库存。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "收货批、工位批、原料及成品批、检验规格、读数、有效测具。",
+        "behavior": "来料按供方批检查；工序量测追原测值与仪器；终检记录74合格，冻结6件并产生不合格单。",
+        "outcome": "仓库只收实物和放行回执，6件保持隔离可查。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "分开检验节点、样本计划、量测项目和放行适用范围。"
+        }
+      ]
+    },
+    {
+      "id": "rule.p2m.inspection.boundary",
+      "version": 1,
+      "type": "RULE",
+      "title": "来料、过程与成品检验放行规则",
+      "summary": "抽样异常仅在授权和批准方案下处理，留存读数、仪器及样本批，不默认扩大到全批。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.qms",
+        "terminal": "terminal.ops"
+      },
+      "scope": "来料、过程与成品检验、隔离、异常处置和追溯，授权优先于可用库存。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "计划版本适用于当前物料及工序，量测若无有效器具则保留待核。",
+        "decision": "来料按供方批检查；工序量测追原测值与仪器；终检记录74合格，冻结6件并产生不合格单。",
+        "counterexample": "同一精确批次重复提交不产生另一次有效放行；检验人不能绕过隔离。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "抽样异常仅在授权和批准方案下处理，留存读数、仪器及样本批，不默认扩大到全批。"
+        }
+      ]
+    },
+    {
+      "id": "cap.p2m.defect",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "不合格隔离、返工复检与报废",
+      "summary": "锁定异常数量和责任，不合格经批准走返工、返修、报废或经核准让步。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.qms",
+        "terminal": "terminal.ops"
+      },
+      "scope": "来料、过程与成品检验、隔离、异常处置和追溯，授权优先于可用库存。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "可追溯回执：最终77件放行、3件报废，所有回执按原6件隔离单回链。",
+        "boundary": "返工恢复原规格，返修处理方式和是否接收由合同/质量制度定；让步不是默认。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "锁定异常数量和责任，不合格经批准走返工、返修、报废或经核准让步。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "金蝶产品手册区分简单返修的原工序处理与复杂返修的单独工艺路线。",
+          "evidence": [
+            {
+              "source": "src.kingdee.operation-report",
+              "locator": "返修业务流程",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.p2m.defect",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "不合格隔离、返工复检与报废演练",
+      "summary": "最终77件放行、3件报废，所有回执按原6件隔离单回链。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.qms",
+        "terminal": "terminal.ops"
+      },
+      "scope": "来料、过程与成品检验、隔离、异常处置和追溯，授权优先于可用库存。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "6件异常，隔离确认后4件返工，2件直接报废。",
+        "path": "4件返工后复检3件通过、1件仍不良批准报废。生成变更链和报废凭证，仓储回读最终裁决。",
+        "outcome": "最终77件放行、3件报废，所有回执按原6件隔离单回链。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "最终77件放行、3件报废，所有回执按原6件隔离单回链。"
+        }
+      ]
+    },
+    {
+      "id": "fn.p2m.defect.execute",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "不合格隔离、返工复检与报废操作",
+      "summary": "锁定异常数量和责任，不合格经批准走返工、返修、报废或经核准让步。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.qms",
+        "terminal": "terminal.ops"
+      },
+      "scope": "来料、过程与成品检验、隔离、异常处置和追溯，授权优先于可用库存。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "不合格编号、冻结数量、返工路线、成本授权、复检和报废审批。",
+        "behavior": "4件返工后复检3件通过、1件仍不良批准报废。生成变更链和报废凭证，仓储回读最终裁决。",
+        "outcome": "最终77件放行、3件报废，所有回执按原6件隔离单回链。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "锁定异常数量和责任，不合格经批准走返工、返修、报废或经核准让步。"
+        }
+      ]
+    },
+    {
+      "id": "rule.p2m.defect.boundary",
+      "version": 1,
+      "type": "RULE",
+      "title": "不合格隔离、返工复检与报废放行规则",
+      "summary": "返工恢复原规格，返修处理方式和是否接收由合同/质量制度定；让步不是默认。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.qms",
+        "terminal": "terminal.ops"
+      },
+      "scope": "来料、过程与成品检验、隔离、异常处置和追溯，授权优先于可用库存。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "隔离余量只被有效裁决消耗，复检通过或批准其他处置才释放。",
+        "decision": "4件返工后复检3件通过、1件仍不良批准报废。生成变更链和报废凭证，仓储回读最终裁决。",
+        "counterexample": "4件返工不代表4件都放行；直到3件复检成功，库存才从74变为77。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "返工恢复原规格，返修处理方式和是否接收由合同/质量制度定；让步不是默认。"
+        }
+      ]
+    },
+    {
+      "id": "ux.p2m.mrp-desk",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "需求、齐套与有限产能台",
+      "summary": "计划员从净需求批跟进缺料与瓶颈，审核员核对例外再下达。",
+      "classification": {
+        "topic": "erp",
+        "domain": "domain.erp-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "将销售承诺与预测转成可解释的物料、资源与投产计划，订单变更回写 ERP，不覆盖已下达版本。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "查看各期需求、到货和设备时间的差异。",
+        "navigation": "生产计划 / MPS 与 MRP / 缺料与改排",
+        "layout": "左侧按工厂、周、物料筛选，右侧是净额、供给来源、资源可用与调整前后。",
+        "elements": "计划版本用于追溯冻结时点。缺料状态用于筛选需用日前未补数量。资源窗口用于核对日产约束。按状态及主单标识筛选，订单和回执可回链。",
+        "actions": "预览物料净需求前核对核对订单60已计入预测100，完成后生成80和缺料30。确认可用排程前核对短缺和资源方案均已审批，完成后写入首日60、次日20。",
+        "states": "供给未确认时列出原未到承诺，恢复方式为保留内外供应方案再重算。",
+        "permissions": "计划员可模拟，主管发布，仓库与采购只确认各自货源。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "计划员从净需求批跟进缺料与瓶颈，审核员核对例外再下达。"
+        }
+      ]
+    },
+    {
+      "id": "ux.p2m.floor-desk",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "工序报工与领退料台",
+      "summary": "班组核上道转入，仓管回填实际领退，计划可查工单完成。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.mes",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以离散装配的工单、工序、在制、完工与质量为主，关联 ERP、WMS、PLM、APS、EAM 和财务。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "核对工序在制和原事件回执。",
+        "navigation": "车间执行 / 工单工序 / 实绩与物料",
+        "layout": "顶部工单和工序，左栏转入、领退、右栏工时和设备异常、质检卡。",
+        "elements": "工单与工序用于定位当前工位批。报工状态用于筛选原回执缺失项。领退净额用于复核料账。按状态及主单标识筛选，订单和回执可回链。",
+        "actions": "核实领退料回执前核对领退料有原行和仓库批准，完成后形成160枚净耗。核对并提交工序实绩前核对已核前序、停机和原编号，完成后返回工时和在制状态。",
+        "states": "报工回执超时时提示同编号先查询，恢复方式为按原编号补传，禁止重复计数。",
+        "permissions": "操作者仅报分配工序，仓储确认实物，班组处理授权差异。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "班组核上道转入，仓管回填实际领退，计划可查工单完成。"
+        }
+      ]
+    },
+    {
+      "id": "ux.p2m.quality-desk",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "检验隔离与返工复检台",
+      "summary": "质检按批记录读数、冻结、返工复检与最终放行。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.qms",
+        "terminal": "terminal.ops"
+      },
+      "scope": "来料、过程与成品检验、隔离、异常处置和追溯，授权优先于可用库存。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "核对检验与不合格数量闭合。",
+        "navigation": "质量管理 / 检验与不合格 / 隔离和复检",
+        "layout": "左侧检验批与原工单，右侧量测结果、处置和入库回执。",
+        "elements": "检验批用于追工序批与原物料。处置状态用于按隔离与复检状态筛选。有效放行量用于复核分批入库。按状态及主单标识筛选，订单和回执可回链。",
+        "actions": "提交检验与隔离结论前核对测具和样本版本已核，完成后依据检验状态冻结6件。复核返工和报废结果前核对4件有返工回执及复检，完成后出具77放行、3报废。",
+        "states": "误把待检作可用时展示仓储拦截原因，恢复方式为以有效放行重算，不覆盖原检验。",
+        "permissions": "检验记录和终局裁决分权，仓库仅使用核准放行。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "质检按批记录读数、冻结、返工复检与最终放行。"
+        }
+      ]
+    },
+    {
+      "id": "flow.p2m.plan-to-manufacture",
+      "version": 1,
+      "type": "FLOW",
+      "title": "销售需求到完工入库与成本的跨系统泳道",
+      "summary": "串起 ERP/MRP、PLM、APS、MES、QMS、WMS 与财务的凭证。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.mes",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以离散装配的工单、工序、在制、完工与质量为主，关联 ERP、WMS、PLM、APS、EAM 和财务。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "销售预测与订单进入计划，至成本关闭、质检追溯结束。",
+        "steps": "确认需求和BOM版本；生成净需求及排程；齐套领料及工序报工；检验、隔离与返工复检；入库、成本归集与关闭",
+        "branches": "缺料改排；设备停机保留原回执；隔离返工或报废；未齐套或未复检不得进入相应下一阶段。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "串起 ERP/MRP、PLM、APS、MES、QMS、WMS 与财务的凭证。"
+        }
+      ]
+    },
+    {
+      "id": "model.p2m.receipts",
+      "version": 1,
+      "type": "DOMAIN_MODEL",
+      "title": "工单、批次和工序回执模型",
+      "summary": "区分工单计划、操作实绩、质检裁决及库存过账；各系统拥有自己的事实。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.mes",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以离散装配的工单、工序、在制、完工与质量为主，关联 ERP、WMS、PLM、APS、EAM 和财务。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "entities": "计划版本、工单行、工序运行、料批、检验批、不合格裁决、仓库出入凭证、成本项目。",
+        "identity": "原业务单号、行号、工序及事件版本识别报工，质检以批次、样本、版本追溯。",
+        "invariants": "80=77放行+3报废+0在制，且领退净额与ERP归集按日期和单位核对；负数冲回引用原回执。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "区分工单计划、操作实绩、质检裁决及库存过账；各系统拥有自己的事实。"
+        }
+      ]
+    },
+    {
+      "id": "metric.p2m.yield-efficiency",
+      "version": 1,
+      "type": "METRIC",
+      "title": "生产效率、设备利用与一次良品率",
+      "summary": "按工单、班次、工作中心和同一计量单位保留各自分母。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.mes",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以离散装配的工单、工序、在制、完工与质量为主，关联 ERP、WMS、PLM、APS、EAM 和财务。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "population": "同一装配批80件，设备可用240分钟，当日被有效占用204分钟；首检截至当天规格74合格。",
+        "calculation": "首检一次良品率74÷80=92.5%，最终合格率77÷80=96.25%。资源利用率204÷240=85%。工单端到端周期从下达到最后有效入库；设备OEE需另定义计划生产时间、理想节拍和产出。",
+        "exclusions": "返工重复采样不进入初检分母第二次；计划停机是否扣除、报废损失归属及制造效率分母由企业批准。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按工单、班次、工作中心和同一计量单位保留各自分母。"
+        }
+      ]
+    },
+    {
+      "id": "check.p2m.closed-lot",
+      "version": 1,
+      "type": "CHECK",
+      "title": "按原凭证重放缺料、返工与完工关闭",
+      "summary": "用同一个工单验证数量、归属、重复消息和统计。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.mes",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以离散装配的工单、工序、在制、完工与质量为主，关联 ERP、WMS、PLM、APS、EAM 和财务。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "需求100、成品20、有效BOM每件2，资源240分钟。实际80件。",
+        "action": "回放领165退5、首检74合格、4返工后3合格、3报废。复送一笔报工，撤回无权质量放行；两次入库合计77再关闭。",
+        "assertions": "缺料30、净耗160、一次良率92.5%、最终77/80、报废3、关闭前在制0，重复及无权放行均不动余额。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "用同一个工单验证数量、归属、重复消息和统计。"
+        }
+      ]
+    },
+    {
+      "id": "case.p2m.product-comparison",
+      "version": 1,
+      "type": "CASE",
+      "title": "金蝶、ERPNext、Odoo 与 SAP 的制造控制比较",
+      "summary": "分别比较计划来源、详细产能、工序实绩和质检放行。",
+      "classification": {
+        "topic": "erp",
+        "domain": "domain.erp-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "将销售承诺与预测转成可解释的物料、资源与投产计划，订单变更回写 ERP，不覆盖已下达版本。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "同一个80件构拟装配件计划。需要先看缺料，再看资源与工序质量。",
+        "observation": "ERPNext 从销售或材料请求取项，可生成工单和材料请求；Odoo MPS 从预测给补货建议，并用工作中心日历规划工单；SAP PP/DS 明确资源详细排程；金蝶工序报告配置返修规则；Odoo QCP支持指定工序。公开企业个案展示车间与仓库按领料单分责。",
+        "limits": "企业公布个例的单位成本归集方式未作普遍推导。Odoo培训截图只定位工作台量测字段，未复制。MES/QMS模块独立采购边界需按实施比对。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "分别比较计划来源、详细产能、工序实绩和质检放行。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "ERPNext 从销售订单或材料请求形成计划，提交后提供工单与物料请求入口。",
+          "evidence": [
+            {
+              "source": "src.frappe.production-plan",
+              "locator": "Production Plan / After submitting",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "ERPNext v15 通过来源选择分支取项，且关闭或完成的计划不再生成工单建议。",
+          "evidence": [
+            {
+              "source": "src.erpnext.code-production-plan",
+              "locator": "L314–321 / L764–792",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c4",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Odoo 工作中心以工作时段及资源参与工单计划，并可关联维护设备。",
+          "evidence": [
+            {
+              "source": "src.odoo.v19-work-centers",
+              "locator": "Work centers > Working hours and planning",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c5",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Odoo Maintenance 管理工作中心相关设备，供生产侧查询维护时段。",
+          "evidence": [
+            {
+              "source": "src.odoo.v19-maintenance-equipment",
+              "locator": "Equipment → Work Centers",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c6",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "官方培训材料展示制造量测需要配置质量控制点、操作和容差。",
+          "evidence": [
+            {
+              "source": "src.odoo.quality-training-ui",
+              "locator": "官方质量培训第92页 · 工序量测",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.cap.p2m.plan.contains.cap.p2m.bom-route",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.p2m.plan@1",
+      "target": "cap.p2m.bom-route@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.p2m.bom-route.has-scenario.scn.p2m.bom-route",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.p2m.bom-route@1",
+      "target": "scn.p2m.bom-route@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.p2m.bom-route.realized-by.fn.p2m.bom-route.execute",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.p2m.bom-route@1",
+      "target": "fn.p2m.bom-route.execute@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.p2m.bom-route.boundary.governs.fn.p2m.bom-route.execute",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.p2m.bom-route.boundary@1",
+      "target": "fn.p2m.bom-route.execute@1",
+      "reason": "执行该操作前须核对规则的状态、输入和例外范围。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.p2m.plan.contains.cap.p2m.mps-mrp",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.p2m.plan@1",
+      "target": "cap.p2m.mps-mrp@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.p2m.mps-mrp.has-scenario.scn.p2m.mps-mrp",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.p2m.mps-mrp@1",
+      "target": "scn.p2m.mps-mrp@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.p2m.mps-mrp.realized-by.fn.p2m.mps-mrp.execute",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.p2m.mps-mrp@1",
+      "target": "fn.p2m.mps-mrp.execute@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.p2m.mps-mrp.boundary.governs.fn.p2m.mps-mrp.execute",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.p2m.mps-mrp.boundary@1",
+      "target": "fn.p2m.mps-mrp.execute@1",
+      "reason": "执行该操作前须核对规则的状态、输入和例外范围。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.p2m.plan.contains.cap.p2m.capacity",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.p2m.plan@1",
+      "target": "cap.p2m.capacity@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.p2m.capacity.has-scenario.scn.p2m.capacity",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.p2m.capacity@1",
+      "target": "scn.p2m.capacity@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.p2m.capacity.realized-by.fn.p2m.capacity.execute",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.p2m.capacity@1",
+      "target": "fn.p2m.capacity.execute@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.p2m.capacity.boundary.governs.fn.p2m.capacity.execute",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.p2m.capacity.boundary@1",
+      "target": "fn.p2m.capacity.execute@1",
+      "reason": "执行该操作前须核对规则的状态、输入和例外范围。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.p2m.floor.contains.cap.p2m.kitting",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.p2m.floor@1",
+      "target": "cap.p2m.kitting@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.p2m.kitting.has-scenario.scn.p2m.kitting",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.p2m.kitting@1",
+      "target": "scn.p2m.kitting@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.p2m.kitting.realized-by.fn.p2m.kitting.execute",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.p2m.kitting@1",
+      "target": "fn.p2m.kitting.execute@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.p2m.kitting.boundary.governs.fn.p2m.kitting.execute",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.p2m.kitting.boundary@1",
+      "target": "fn.p2m.kitting.execute@1",
+      "reason": "执行该操作前须核对规则的状态、输入和例外范围。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.p2m.floor.contains.cap.p2m.reporting",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.p2m.floor@1",
+      "target": "cap.p2m.reporting@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.p2m.reporting.has-scenario.scn.p2m.reporting",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.p2m.reporting@1",
+      "target": "scn.p2m.reporting@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.p2m.reporting.realized-by.fn.p2m.reporting.execute",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.p2m.reporting@1",
+      "target": "fn.p2m.reporting.execute@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.p2m.reporting.boundary.governs.fn.p2m.reporting.execute",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.p2m.reporting.boundary@1",
+      "target": "fn.p2m.reporting.execute@1",
+      "reason": "执行该操作前须核对规则的状态、输入和例外范围。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.p2m.floor.contains.cap.p2m.close-cost",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.p2m.floor@1",
+      "target": "cap.p2m.close-cost@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.p2m.close-cost.has-scenario.scn.p2m.close-cost",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.p2m.close-cost@1",
+      "target": "scn.p2m.close-cost@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.p2m.close-cost.realized-by.fn.p2m.close-cost.execute",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.p2m.close-cost@1",
+      "target": "fn.p2m.close-cost.execute@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.p2m.close-cost.boundary.governs.fn.p2m.close-cost.execute",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.p2m.close-cost.boundary@1",
+      "target": "fn.p2m.close-cost.execute@1",
+      "reason": "执行该操作前须核对规则的状态、输入和例外范围。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.p2m.quality.contains.cap.p2m.inspection",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.p2m.quality@1",
+      "target": "cap.p2m.inspection@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.p2m.inspection.has-scenario.scn.p2m.inspection",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.p2m.inspection@1",
+      "target": "scn.p2m.inspection@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.p2m.inspection.realized-by.fn.p2m.inspection.execute",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.p2m.inspection@1",
+      "target": "fn.p2m.inspection.execute@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.p2m.inspection.boundary.governs.fn.p2m.inspection.execute",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.p2m.inspection.boundary@1",
+      "target": "fn.p2m.inspection.execute@1",
+      "reason": "执行该操作前须核对规则的状态、输入和例外范围。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.p2m.quality.contains.cap.p2m.defect",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.p2m.quality@1",
+      "target": "cap.p2m.defect@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.p2m.defect.has-scenario.scn.p2m.defect",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.p2m.defect@1",
+      "target": "scn.p2m.defect@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.p2m.defect.realized-by.fn.p2m.defect.execute",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.p2m.defect@1",
+      "target": "fn.p2m.defect.execute@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.p2m.defect.boundary.governs.fn.p2m.defect.execute",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.p2m.defect.boundary@1",
+      "target": "fn.p2m.defect.execute@1",
+      "reason": "执行该操作前须核对规则的状态、输入和例外范围。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.p2m.mrp-desk.related-to.fn.p2m.mps-mrp.execute",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.p2m.mrp-desk@1",
+      "target": "fn.p2m.mps-mrp.execute@1",
+      "reason": "页面字段和回执核对服务于该操作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.p2m.mrp-desk.related-to.fn.p2m.capacity.execute",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.p2m.mrp-desk@1",
+      "target": "fn.p2m.capacity.execute@1",
+      "reason": "页面字段和回执核对服务于该操作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.p2m.floor-desk.related-to.fn.p2m.kitting.execute",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.p2m.floor-desk@1",
+      "target": "fn.p2m.kitting.execute@1",
+      "reason": "页面字段和回执核对服务于该操作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.p2m.floor-desk.related-to.fn.p2m.reporting.execute",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.p2m.floor-desk@1",
+      "target": "fn.p2m.reporting.execute@1",
+      "reason": "页面字段和回执核对服务于该操作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.p2m.quality-desk.related-to.fn.p2m.inspection.execute",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.p2m.quality-desk@1",
+      "target": "fn.p2m.inspection.execute@1",
+      "reason": "页面字段和回执核对服务于该操作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.p2m.quality-desk.related-to.fn.p2m.defect.execute",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.p2m.quality-desk@1",
+      "target": "fn.p2m.defect.execute@1",
+      "reason": "页面字段和回执核对服务于该操作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.p2m.closed-lot.related-to.flow.p2m.plan-to-manufacture",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.p2m.closed-lot@1",
+      "target": "flow.p2m.plan-to-manufacture@1",
+      "reason": "按真实职责拆分构拟验证，失败能定位到具体回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.p2m.plan.related-to.cap.erp.manufacturing",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "cap.p2m.plan@1",
+      "target": "cap.erp.manufacturing@1",
+      "reason": "复用原制造能力，扩展计划业务职责。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.p2m.plan.related-to.cap.erp.master-data",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "cap.p2m.plan@1",
+      "target": "cap.erp.master-data@1",
+      "reason": "物料版本继承已有ERP主数据。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.p2m.floor.related-to.cap.p2m.plan",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "cap.p2m.floor@1",
+      "target": "cap.p2m.plan@1",
+      "reason": "车间下达必须引用ERP已批准的有效计划。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.p2m.floor.related-to.cap.p2m.quality",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "cap.p2m.floor@1",
+      "target": "cap.p2m.quality@1",
+      "reason": "完工待检只有质量裁决后可以入可用库存。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.p2m.floor.related-to.cap.wms.receiving",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "cap.p2m.floor@1",
+      "target": "cap.wms.receiving@1",
+      "reason": "仓库确认实物过账与上架。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.p2m.floor.related-to.cap.erp.general-ledger",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "cap.p2m.floor@1",
+      "target": "cap.erp.general-ledger@1",
+      "reason": "制造归集为凭证及总账提供原始依据。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.p2m.quality.related-to.cap.wms.outbound-return-bin",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "cap.p2m.quality@1",
+      "target": "cap.wms.outbound-return-bin@1",
+      "reason": "复用隔离和实物处置的既有仓库能力。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.p2m.plan-to-manufacture.related-to.case.p2m.product-comparison",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.p2m.plan-to-manufacture@1",
+      "target": "case.p2m.product-comparison@1",
+      "reason": "从业务差异反查适用条件和来源。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.p2m.plan-to-manufacture.related-to.metric.p2m.yield-efficiency",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.p2m.plan-to-manufacture@1",
+      "target": "metric.p2m.yield-efficiency@1",
+      "reason": "用一致口径检验产出和效率。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.p2m.plan-to-manufacture.related-to.model.p2m.receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.p2m.plan-to-manufacture@1",
+      "target": "model.p2m.receipts@1",
+      "reason": "各环节从精确对象和回执衔接。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.p2m.floor.requires.cap.p2m.plan",
+      "version": 1,
+      "type": "REQUIRES",
+      "source": "cap.p2m.floor@1",
+      "target": "cap.p2m.plan@1",
+      "reason": "下达工单前核对已发布的计划版本。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "strength": "SOFT"
+    },
+    {
+      "id": "rel.cap.p2m.floor.requires.cap.p2m.quality",
+      "version": 1,
+      "type": "REQUIRES",
+      "source": "cap.p2m.floor@1",
+      "target": "cap.p2m.quality@1",
+      "reason": "有效质量放行决定是否可入库。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "strength": "SOFT"
+    },
+    {
+      "id": "rel.cap.p2m.floor.requires.cap.wms.receiving",
+      "version": 1,
+      "type": "REQUIRES",
+      "source": "cap.p2m.floor@1",
+      "target": "cap.wms.receiving@1",
+      "reason": "实物完成以仓库过账为准。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "strength": "SOFT"
+    }
+  ]
+}

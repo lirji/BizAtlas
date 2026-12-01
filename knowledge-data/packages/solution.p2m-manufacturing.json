@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-37",
+  "id": "pkg.solution.p2m-manufacturing",
+  "version": 1,
+  "kind": "SOLUTION",
+  "title": "P2M 计划到生产建设方案",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "以离散装配的工单、工序、在制、完工与质量为主，关联 ERP、WMS、PLM、APS、EAM 和财务。",
+  "members": [
+    {
+      "ref": "flow.p2m.plan-to-manufacture@1",
+      "role": "REQUIRED",
+      "reason": "销售需求到完工入库与成本的跨系统泳道"
+    },
+    {
+      "ref": "model.p2m.receipts@1",
+      "role": "REQUIRED",
+      "reason": "工单、批次和工序回执模型"
+    },
+    {
+      "ref": "metric.p2m.yield-efficiency@1",
+      "role": "REQUIRED",
+      "reason": "生产效率、设备利用与一次良品率"
+    },
+    {
+      "ref": "check.p2m.closed-lot@1",
+      "role": "REQUIRED",
+      "reason": "按原凭证重放缺料、返工与完工关闭"
+    },
+    {
+      "ref": "case.p2m.product-comparison@1",
+      "role": "REQUIRED",
+      "reason": "金蝶、ERPNext、Odoo 与 SAP 的制造控制比较"
+    },
+    {
+      "ref": "ux.p2m.mrp-desk@1",
+      "role": "REQUIRED",
+      "reason": "需求、齐套与有限产能台"
+    },
+    {
+      "ref": "ux.p2m.floor-desk@1",
+      "role": "REQUIRED",
+      "reason": "工序报工与领退料台"
+    },
+    {
+      "ref": "ux.p2m.quality-desk@1",
+      "role": "REQUIRED",
+      "reason": "检验隔离与返工复检台"
+    }
+  ],
+  "relations": [],
+  "dependsOn": [
+    "pkg.module.p2m-production-planning@1",
+    "pkg.module.p2m-shop-floor@1",
+    "pkg.module.p2m-quality@1"
+  ],
+  "gaps": [
+    "有限产能高级求解、工程变更联调与设备维护回执另行取证。"
+  ],
+  "reviewTrigger": "工段、场地、物料与质量政策变化时审查"
+}

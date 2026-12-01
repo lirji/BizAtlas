@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-37",
+  "id": "pkg.module.p2m-production-planning",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "主生产计划与 MRP",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "将销售承诺与预测转成可解释的物料、资源与投产计划，订单变更回写 ERP，不覆盖已下达版本。",
+  "members": [
+    {
+      "ref": "cap.p2m.plan@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 销售需求、主生产计划和物料计划"
+    },
+    {
+      "ref": "cap.p2m.bom-route@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 物料、BOM 和工艺路线版本"
+    },
+    {
+      "ref": "scn.p2m.bom-route@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 物料、BOM 和工艺路线版本演练"
+    },
+    {
+      "ref": "fn.p2m.bom-route.execute@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 物料、BOM 和工艺路线版本操作"
+    },
+    {
+      "ref": "rule.p2m.bom-route.boundary@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 物料、BOM 和工艺路线版本放行规则"
+    },
+    {
+      "ref": "cap.p2m.mps-mrp@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 预测冲减、MPS 与 MRP 展开"
+    },
+    {
+      "ref": "scn.p2m.mps-mrp@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 预测冲减、MPS 与 MRP 展开演练"
+    },
+    {
+      "ref": "fn.p2m.mps-mrp.execute@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 预测冲减、MPS 与 MRP 展开操作"
+    },
+    {
+      "ref": "rule.p2m.mps-mrp.boundary@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 预测冲减、MPS 与 MRP 展开放行规则"
+    },
+    {
+      "ref": "cap.p2m.capacity@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 有限产能试排与改排"
+    },
+    {
+      "ref": "scn.p2m.capacity@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 有限产能试排与改排演练"
+    },
+    {
+      "ref": "fn.p2m.capacity.execute@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 有限产能试排与改排操作"
+    },
+    {
+      "ref": "rule.p2m.capacity.boundary@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 有限产能试排与改排放行规则"
+    },
+    {
+      "ref": "ux.p2m.mrp-desk@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 需求、齐套与有限产能台"
+    },
+    {
+      "ref": "case.p2m.product-comparison@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 金蝶、ERPNext、Odoo 与 SAP 的制造控制比较"
+    }
+  ],
+  "relations": [
+    "rel.cap.p2m.plan.contains.cap.p2m.bom-route@1",
+    "rel.cap.p2m.bom-route.has-scenario.scn.p2m.bom-route@1",
+    "rel.scn.p2m.bom-route.realized-by.fn.p2m.bom-route.execute@1",
+    "rel.rule.p2m.bom-route.boundary.governs.fn.p2m.bom-route.execute@1",
+    "rel.cap.p2m.plan.contains.cap.p2m.mps-mrp@1",
+    "rel.cap.p2m.mps-mrp.has-scenario.scn.p2m.mps-mrp@1",
+    "rel.scn.p2m.mps-mrp.realized-by.fn.p2m.mps-mrp.execute@1",
+    "rel.rule.p2m.mps-mrp.boundary.governs.fn.p2m.mps-mrp.execute@1",
+    "rel.cap.p2m.plan.contains.cap.p2m.capacity@1",
+    "rel.cap.p2m.capacity.has-scenario.scn.p2m.capacity@1",
+    "rel.scn.p2m.capacity.realized-by.fn.p2m.capacity.execute@1",
+    "rel.rule.p2m.capacity.boundary.governs.fn.p2m.capacity.execute@1",
+    "rel.ux.p2m.mrp-desk.related-to.fn.p2m.mps-mrp.execute@1",
+    "rel.ux.p2m.mrp-desk.related-to.fn.p2m.capacity.execute@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "高低层提前期、跨厂和联合产出需企业样本。"
+  ],
+  "reviewTrigger": "来源、企业规则或系统职责范围变化时复核"
+}
