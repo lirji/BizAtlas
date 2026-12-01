@@ -1266,6 +1266,28 @@ test("R42 ERP 全景编入原采购参考，并呈现物料组织投用原型与
   await expect(comparison).toContainText("50 件");
 });
 
+test("R68 和 R69 的交接原型按发行可用，旧发行继续保留原范围", async ({ page }) => {
+  await authenticate(page, "/knowledge/ux.hrm.transition-desk/1?release=68");
+  const preview = page.locator("#preview");
+  await expect(preview.getByRole("navigation", { name: "原型操作流程" })).toBeVisible();
+  await preview.getByRole("navigation", { name: "原型操作流程" })
+    .getByRole("button", { name: "核对交接回执", exact: true }).press("Enter");
+  await expect(preview.locator(".prototype-canvas")).toContainText("当前法人范围");
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/knowledge/ux.support.agent-case-workspace/1?release=69");
+  await preview.getByRole("navigation", { name: "原型操作流程" })
+    .getByRole("button", { name: "预检续单", exact: true }).click();
+  await expect(preview.locator(".prototype-canvas")).toContainText("原单已关闭");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+
+  await page.goto("/knowledge/check.support.case-routing/1?release=69");
+  await expect(page.getByRole("figure", { name: "CS-42 两种合同暂停策略 · 模拟数据" })).toBeVisible();
+  await page.goto("/map?release=68");
+  await expect(page.getByRole("link", { name: /人力资源管理/ }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: /客户服务与工单/ })).toHaveCount(0);
+});
+
 test("薄弱项保留非空栏目的编辑证据，并将问题带入建设任务", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await authenticate(page, "/workbench?release=44");

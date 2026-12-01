@@ -1,0 +1,208 @@
+{
+  "modules": [
+    {
+      "release": 68,
+      "module": "module.hrm.employee-transition",
+      "depth": "D2",
+      "status": "DESIGN_READY",
+      "menus": 2,
+      "researchReferences": 21,
+      "check": "check.hrm.transition-receipts@1",
+      "unassessed": [],
+      "planningEvidence": 3,
+      "sources": [
+        "飞书",
+        "Microsoft",
+        "Frappe"
+      ],
+      "priorRelease": 67
+    },
+    {
+      "release": 69,
+      "module": "module.support.case-routing",
+      "depth": "D2",
+      "status": "DESIGN_READY",
+      "menus": 2,
+      "researchReferences": 21,
+      "check": "check.support.case-routing@1",
+      "unassessed": [
+        "TECHNIQUE"
+      ],
+      "planningEvidence": 3,
+      "sources": [
+        "飞书",
+        "Microsoft",
+        "Zendesk",
+        "Chatwoot"
+      ],
+      "priorRelease": 68
+    },
+    {
+      "release": 69,
+      "module": "module.oa.parallel-approval",
+      "depth": "D3",
+      "status": "ENGINEERING_READY",
+      "menus": 1,
+      "researchReferences": 17,
+      "check": "check.oa.quorum-execution-version@1",
+      "unassessed": [],
+      "planningEvidence": 3,
+      "sources": [],
+      "priorRelease": 68
+    }
+  ],
+  "mcp": 6,
+  "matrix": {
+    "67": {
+      "modules": 162,
+      "topics": 20,
+      "unassessed": 537,
+      "unassessedBySection": {
+        "METRIC": 76,
+        "ACCESS_PATTERN": 117,
+        "TECHNIQUE": 140,
+        "DEPENDENCIES": 123,
+        "DOMAIN_MODEL": 81
+      },
+      "D2": 126,
+      "D3": 10,
+      "engineeringReady": 10,
+      "emptyModules": 0,
+      "single": 0,
+      "plannedNodes": 0
+    },
+    "68": {
+      "modules": 163,
+      "topics": 21,
+      "unassessed": 536,
+      "unassessedBySection": {
+        "METRIC": 76,
+        "ACCESS_PATTERN": 117,
+        "TECHNIQUE": 140,
+        "DEPENDENCIES": 122,
+        "DOMAIN_MODEL": 81
+      },
+      "D2": 127,
+      "D3": 10,
+      "engineeringReady": 10,
+      "emptyModules": 0,
+      "single": 0,
+      "plannedNodes": 0
+    },
+    "69": {
+      "modules": 164,
+      "topics": 22,
+      "unassessed": 531,
+      "unassessedBySection": {
+        "METRIC": 75,
+        "ACCESS_PATTERN": 116,
+        "TECHNIQUE": 140,
+        "DEPENDENCIES": 120,
+        "DOMAIN_MODEL": 80
+      },
+      "D2": 127,
+      "D3": 11,
+      "engineeringReady": 11,
+      "emptyModules": 0,
+      "single": 0,
+      "plannedNodes": 0
+    },
+    "originalUnassessedTransitions": [
+      {
+        "module": "module.crm.customers",
+        "section": "DEPENDENCIES",
+        "state": "PRESENT",
+        "count": 1
+      },
+      {
+        "module": "module.oa.expense-approval",
+        "section": "DEPENDENCIES",
+        "state": "PRESENT",
+        "count": 1
+      },
+      {
+        "module": "module.oa.parallel-approval",
+        "section": "METRIC",
+        "state": "PRESENT",
+        "count": 1
+      },
+      {
+        "module": "module.oa.parallel-approval",
+        "section": "DOMAIN_MODEL",
+        "state": "PRESENT",
+        "count": 2
+      },
+      {
+        "module": "module.oa.parallel-approval",
+        "section": "ACCESS_PATTERN",
+        "state": "PRESENT",
+        "count": 1
+      },
+      {
+        "module": "module.oa.parallel-approval",
+        "section": "TECHNIQUE",
+        "state": "PRESENT",
+        "count": 1
+      },
+      {
+        "module": "module.oa.parallel-approval",
+        "section": "DEPENDENCIES",
+        "state": "PRESENT",
+        "count": 2
+      }
+    ]
+  },
+  "retrievalAtRelease69": {
+    "original": {
+      "release": 69,
+      "corpusSHA256": "88459749cc8eea024b98ba2cda2154bc8d94af8fb81108db860270b3e4da6065",
+      "hits": 6,
+      "total": 12,
+      "p95Millis": 703
+    },
+    "diagnostic": {
+      "release": 69,
+      "corpusSHA256": "0fd54d60619ec9d001f7fc8032842c265b5b104f7e1f752cce1169c115717a39",
+      "hits": 6,
+      "total": 12,
+      "p95Millis": 1195
+    },
+    "final": {
+      "release": 69,
+      "corpusSHA256": "ee76aaa20740cb7ee2f61f4940374735b2822df22f108c65060dc084839a9e23",
+      "hits": 7,
+      "total": 12,
+      "p95Millis": 328
+    }
+  },
+  "originalTasksAtRelease69": {
+    "short": {
+      "cases": 30,
+      "anyModule": 30,
+      "allModules": 30,
+      "firstProof": 28,
+      "meanReciprocalRank": 0.611,
+      "p95Millis": 339,
+      "withCurrentProof": 30
+    },
+    "brief": {
+      "cases": 30,
+      "anyModule": 30,
+      "allModules": 30,
+      "firstProof": 27,
+      "meanReciprocalRank": 0.533,
+      "p95Millis": 416,
+      "withCurrentProof": 30
+    },
+    "natural": {
+      "cases": 34,
+      "anyModule": 34,
+      "allModules": 34,
+      "firstProof": 25,
+      "meanReciprocalRank": 0.501,
+      "p95Millis": 211,
+      "withCurrentProof": 30
+    }
+  },
+  "scope": "实际 Java 与隔离 MySQL 探索发行，MCP 和 AI 使用本机。业务场景及数值为构拟演练。"
+}

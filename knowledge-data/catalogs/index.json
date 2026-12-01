@@ -1,5 +1,5 @@
 {
-  "version": "seed-67",
+  "version": "seed-69",
   "classification": {
     "terminal": [
       "terminal.ops",
@@ -10156,7 +10156,14 @@
                 "ux.oa.quorum-desk@1",
                 "case.oa.quorum-differences@1",
                 "flow.oa.parallel-approval-decision@1",
-                "check.oa.quorum-callback@1"
+                "check.oa.quorum-callback@1",
+                "model.oa.expense-approval-record@1",
+                "check.oa.withdraw-versus-act@1",
+                "model.oa.quorum-execution@1",
+                "access.oa.quorum-action-boundary@1",
+                "tech.oa.quorum-callback-replay@1",
+                "metric.oa.quorum-business-ack-coverage@1",
+                "check.oa.quorum-execution-version@1"
               ],
               "definition": "审批配置区分参与人与业务决定。限定并行会签、或签、加签及竞态回执。",
               "objects": [
@@ -10176,7 +10183,7 @@
               "gaps": [
                 "真实组织代理制度、跨法人审批和运行吞吐待样本。"
               ],
-              "researchPack": "pkg.module.oa-parallel@1"
+              "researchPack": "pkg.module.oa-quorum-execution-version@1"
             }
           ]
         }
@@ -10995,6 +11002,234 @@
                 "客户数据的合规留存、SLA赔付、上架分成需商业合同。"
               ],
               "researchPack": "pkg.module.saas-customer-operations@1"
+            }
+          ]
+        }
+      ]
+    },
+    "hrm": {
+      "title": "人力资源管理",
+      "scope": "HRM 维护雇佣关系与组织安排，帮助企业从录用、入职、调岗到离职交接。此批深入调岗和离职，复用 OA 决策、账号授权和资产交接；考勤、薪酬、劳动法律效力和各地保留期限待专业核验。",
+      "related": [
+        "oa",
+        "b-end",
+        "erp"
+      ],
+      "gap": "优先核对当前专题首批支持的业务范围。",
+      "domains": {
+        "domain.hrm-employment": {
+          "title": "人力资源管理",
+          "definition": "HRM 维护雇佣关系与组织安排，帮助企业从录用、入职、调岗到离职交接。此批深入调岗和离职，复用 OA 决策、账号授权和资产交接；考勤、薪酬、劳动法律效力和各地保留期限待专业核验。",
+          "level": "L0",
+          "status": "CATALOG",
+          "groups": [
+            {
+              "key": "node.cap.hrm.employee-transition",
+              "children": [
+                {
+                  "key": "node.cap.hrm.separation",
+                  "children": [
+                    {
+                      "key": "node.cap.hrm.separation-receipts",
+                      "children": [],
+                      "level": "L3",
+                      "title": "核对补偿与迟到的系统回执",
+                      "definition": "分别查目录、资源和实物接收的权威完成信号。",
+                      "ref": "cap.hrm.separation-receipts@1",
+                      "status": "CANDIDATE"
+                    }
+                  ],
+                  "level": "L2",
+                  "title": "执行离职的访问停用与交接",
+                  "definition": "在适用时点触发账号停用，另行验证资源接手、审批待办和资产归还。",
+                  "ref": "cap.hrm.separation@1",
+                  "status": "CANDIDATE"
+                },
+                {
+                  "key": "node.cap.hrm.mover",
+                  "children": [],
+                  "level": "L2",
+                  "title": "按岗位异动切换访问范围",
+                  "definition": "调岗生效时按新旧岗位计算授权差集，分别登记移除和新增。",
+                  "ref": "cap.hrm.mover@1",
+                  "status": "CANDIDATE"
+                }
+              ],
+              "level": "L1",
+              "title": "管理员工生命周期变化",
+              "definition": "以雇佣关系及法人范围管理员工状态变化，明确人事确认与履约。",
+              "ref": "cap.hrm.employee-transition@1",
+              "status": "CANDIDATE"
+            }
+          ]
+        }
+      },
+      "moduleGroups": [
+        {
+          "title": "主要系统",
+          "modules": [
+            {
+              "key": "module.hrm.employee-transition",
+              "title": "员工异动与离职交接",
+              "domain": "domain.hrm-employment",
+              "refs": [
+                "cap.hrm.employee-transition@1",
+                "cap.hrm.separation@1",
+                "cap.hrm.mover@1",
+                "cap.hrm.separation-receipts@1",
+                "case.hrm.transition-practices@1",
+                "scn.hrm.mover@1",
+                "fn.hrm.mover@1",
+                "rule.hrm.mover@1",
+                "scn.hrm.separation@1",
+                "fn.hrm.separation@1",
+                "rule.hrm.separation@1",
+                "ux.hrm.transition-desk@1",
+                "ux.hrm.separation-desk@1",
+                "model.hrm.transition-receipts@1",
+                "access.hrm.transition-boundaries@1",
+                "flow.hrm.transition-receipts@1",
+                "tech.hrm.transition-reconcile@1",
+                "metric.hrm.mandatory-handover-on-time@1",
+                "check.hrm.transition-receipts@1"
+              ],
+              "definition": "HRM 维护雇佣关系与组织安排，帮助企业从录用、入职、调岗到离职交接。此批深入调岗和离职，复用 OA 决策、账号授权和资产交接；考勤、薪酬、劳动法律效力和各地保留期限待专业核验。",
+              "objects": [
+                "雇佣关系",
+                "异动修订",
+                "生效时点",
+                "资源清单",
+                "责任人",
+                "目录访问回执",
+                "资产归还凭单"
+              ],
+              "lifecycle": [
+                "登记",
+                "待生效",
+                "执行中",
+                "待补偿",
+                "已核销",
+                "撤销"
+              ],
+              "gaps": [
+                "不同用工类型的审批主体、通知及离职生效规则需本地专业核验。",
+                "特权会话、代管数据、设备折旧与薪酬切算由各权威系统定义。"
+              ],
+              "researchPack": "pkg.module.hrm-employee-transition@1"
+            }
+          ]
+        }
+      ]
+    },
+    "support": {
+      "title": "客户服务与工单",
+      "scope": "客户服务将邮件、在线消息或人工提出的问题转成可追踪服务请求。服务团队管理责任、承诺时效与处理过程，区分企业自营、共享服务及外包坐席数据范围。本批覆盖一线到专家的工单改派与结案续办。",
+      "related": [
+        "crm",
+        "ecommerce",
+        "b-end"
+      ],
+      "gap": "优先核对当前专题首批支持的业务范围。",
+      "domains": {
+        "domain.support-operations": {
+          "title": "客户服务与工单",
+          "definition": "客户服务将邮件、在线消息或人工提出的问题转成可追踪服务请求。服务团队管理责任、承诺时效与处理过程，区分企业自营、共享服务及外包坐席数据范围。本批覆盖一线到专家的工单改派与结案续办。",
+          "level": "L0",
+          "status": "CATALOG",
+          "groups": [
+            {
+              "key": "node.cap.support.case-routing",
+              "children": [
+                {
+                  "key": "node.cap.support.queue-assignment",
+                  "children": [
+                    {
+                      "key": "node.cap.support.case-clock",
+                      "children": [],
+                      "level": "L3",
+                      "title": "跟踪有效服务时钟",
+                      "definition": "按合同版本和营业日历记录响应与解决时限。",
+                      "ref": "cap.support.case-clock@1",
+                      "status": "CANDIDATE"
+                    }
+                  ],
+                  "level": "L2",
+                  "title": "受理、分流和队列接手",
+                  "definition": "根据服务组织、类别、技能和当前队列权限划派。",
+                  "ref": "cap.support.queue-assignment@1",
+                  "status": "CANDIDATE"
+                },
+                {
+                  "key": "node.cap.support.case-closure",
+                  "children": [],
+                  "level": "L2",
+                  "title": "答复、结案和关闭后续办",
+                  "definition": "区分已经答复、等待客户、已解决和关闭状态。",
+                  "ref": "cap.support.case-closure@1",
+                  "status": "CANDIDATE"
+                }
+              ],
+              "level": "L1",
+              "title": "管理客户服务请求",
+              "definition": "把多个渠道的诉求归集为工单，追踪问题、处理人、时效和最终回复。",
+              "ref": "cap.support.case-routing@1",
+              "status": "CANDIDATE"
+            }
+          ]
+        }
+      },
+      "moduleGroups": [
+        {
+          "title": "主要系统",
+          "modules": [
+            {
+              "key": "module.support.case-routing",
+              "title": "客服工单路由与服务时效",
+              "domain": "domain.support-operations",
+              "refs": [
+                "case.support.case-routing-practices@1",
+                "cap.support.case-routing@1",
+                "cap.support.queue-assignment@1",
+                "cap.support.case-closure@1",
+                "cap.support.case-clock@1",
+                "scn.support.queue-assignment@1",
+                "fn.support.queue-assignment@1",
+                "rule.support.queue-assignment@1",
+                "scn.support.case-followup@1",
+                "fn.support.case-followup@1",
+                "rule.support.case-followup@1",
+                "ux.support.agent-case-workspace@1",
+                "ux.support.supervisor-case-workspace@1",
+                "model.support.case-ownership-clock@1",
+                "access.support.ticket-disclosure@1",
+                "flow.support.case-routing@1",
+                "metric.support.first-response-within-sla@1",
+                "check.support.case-routing@1"
+              ],
+              "definition": "客户服务将邮件、在线消息或人工提出的问题转成可追踪服务请求。服务团队管理责任、承诺时效与处理过程，区分企业自营、共享服务及外包坐席数据范围。本批覆盖一线到专家的工单改派与结案续办。",
+              "objects": [
+                "请求者",
+                "工单",
+                "进线消息",
+                "队列",
+                "责任人",
+                "服务时钟实例",
+                "后续工单"
+              ],
+              "lifecycle": [
+                "新建",
+                "待分派",
+                "处理中",
+                "等待客户",
+                "已解决",
+                "已关闭",
+                "关联续单"
+              ],
+              "gaps": [
+                "跨租户外包席位、企业日历、服务合同、渠道附件与隐私策略待真实客户验证。",
+                "智能分派、呼叫中心排班、现场派工与退款执行未纳入本批。"
+              ],
+              "researchPack": "pkg.module.support-case-routing@1"
             }
           ]
         }

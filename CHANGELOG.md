@@ -4,6 +4,7 @@
 
 | 版本 | 变更入口 |
 | --- | --- |
+| V1.0 领域扩展与存量深化 · 探索发行 68–69 | [员工异动、客服工单及 OA 会签](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#r6869-员工异动客服工单与-oa-会签) · [本地检索复验](docs/delivery/bizatlas-v1/business-acceptance/README.md#r67-后的检索复验) |
 | V1.0 原工作台任务收尾 · 探索发行 62–67 | [电商、开放平台、客户经营、数据、企业经营及 SaaS 收尾](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#r6266-电商至企业经营收尾) · [全站矩阵](docs/delivery/bizatlas-v1/module-completeness-r67.tsv) · [业务与自然检索复验](docs/delivery/bizatlas-v1/business-acceptance/README.md#r67-最终业务复验) |
 | V1.0 整专题收尾 · 探索发行 56–61 | [商业化、搜推广告、营销增长、B 端、C 端和会员专项](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#r5661-整专题收尾) · [BA22 及独立盲测](docs/delivery/bizatlas-v1/business-acceptance/README.md#r61-原题与独立盲测) |
 | V1.0 逐栏目收尾与业务应用 · 探索发行 53–55 | [六题补齐、商业化和开放平台后台工作台](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#r5355-逐栏目收尾与自然语言检索) · [自然业务检索与最新验收](docs/delivery/bizatlas-v1/business-acceptance/README.md#r5355-原题复验) |

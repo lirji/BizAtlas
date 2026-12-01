@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-69",
+  "id": "pkg.module.oa-quorum-execution-version",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "并行会签与下游回执研发研究包",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "限定并行会签与有条件业务回执。表决实例、原单修订及下游执行各自独立。",
+  "members": [
+    {
+      "ref": "cap.oa.parallel-policy@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "model.oa.quorum-execution@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "access.oa.quorum-action-boundary@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "tech.oa.quorum-callback-replay@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "metric.oa.quorum-business-ack-coverage@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "check.oa.quorum-execution-version@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "flow.oa.parallel-approval-decision@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "ux.oa.quorum-desk@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "rule.oa.approval-not-completion@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.oa.expense-approval-control@1",
+      "role": "REQUIRED",
+      "reason": "依适用条件复用的上游和邻接任务"
+    },
+    {
+      "ref": "model.oa.expense-approval-record@1",
+      "role": "REQUIRED",
+      "reason": "依适用条件复用的上游和邻接任务"
+    },
+    {
+      "ref": "check.oa.withdraw-versus-act@1",
+      "role": "OPTIONAL",
+      "reason": "依适用条件复用的上游和邻接任务"
+    }
+  ],
+  "relations": [
+    "rel.access.oa.quorum-action-boundary.related-to.model.oa.quorum-execution@1",
+    "rel.access.oa.quorum-action-boundary.related-to.ux.oa.quorum-desk@1",
+    "rel.tech.oa.quorum-callback-replay.related-to.model.oa.quorum-execution@1",
+    "rel.metric.oa.quorum-business-ack-coverage.related-to.tech.oa.quorum-callback-replay@1",
+    "rel.cap.oa.parallel-policy.requires.cap.oa.expense-approval-control@1",
+    "rel.check.oa.quorum-execution-version.related-to.tech.oa.quorum-callback-replay@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "真实组织代理制度、跨法人审批和运行吞吐待样本。"
+  ],
+  "reviewTrigger": "来源、授权、边界或实际流程变化时复核"
+}

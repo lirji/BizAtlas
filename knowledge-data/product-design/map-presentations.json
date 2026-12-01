@@ -354,14 +354,27 @@
       ]
     },
     "module.oa.parallel-approval": {
-      "depth": "D2",
-      "since": 39,
+      "depth": "D3",
+      "since": 69,
       "anchors": [
-        "cap.oa.parallel-policy@1",
-        "ux.oa.quorum-desk@1",
-        "fn.oa.publish-quorum@1",
-        "flow.oa.parallel-approval-decision@1"
-      ]
+        "check.oa.quorum-execution-version@1",
+        "model.oa.quorum-execution@1",
+        "access.oa.quorum-action-boundary@1",
+        "tech.oa.quorum-callback-replay@1",
+        "metric.oa.quorum-business-ack-coverage@1",
+        "flow.oa.parallel-approval-decision@1",
+        "rule.oa.approval-not-completion@1"
+      ],
+      "previous": {
+        "depth": "D2",
+        "since": 39,
+        "anchors": [
+          "cap.oa.parallel-policy@1",
+          "ux.oa.quorum-desk@1",
+          "fn.oa.publish-quorum@1",
+          "flow.oa.parallel-approval-decision@1"
+        ]
+      }
     },
     "module.membership.onboarding": {
       "depth": "D3",
@@ -1496,6 +1509,36 @@
         "rule.analytics.events.purchase-contract@1",
         "case.analytics.events.purchase-contract@1",
         "ux.analytics.event-spec@1"
+      ]
+    },
+    "module.hrm.employee-transition": {
+      "depth": "D2",
+      "since": 68,
+      "anchors": [
+        "check.hrm.transition-receipts@1",
+        "ux.hrm.transition-desk@1",
+        "ux.hrm.separation-desk@1",
+        "flow.hrm.transition-receipts@1",
+        "rule.hrm.mover@1",
+        "rule.hrm.separation@1",
+        "model.hrm.transition-receipts@1",
+        "access.hrm.transition-boundaries@1",
+        "metric.hrm.mandatory-handover-on-time@1"
+      ]
+    },
+    "module.support.case-routing": {
+      "depth": "D2",
+      "since": 69,
+      "anchors": [
+        "check.support.case-routing@1",
+        "ux.support.agent-case-workspace@1",
+        "ux.support.supervisor-case-workspace@1",
+        "flow.support.case-routing@1",
+        "rule.support.queue-assignment@1",
+        "rule.support.case-followup@1",
+        "model.support.case-ownership-clock@1",
+        "metric.support.first-response-within-sla@1",
+        "access.support.ticket-disclosure@1"
       ]
     }
   },
@@ -4429,6 +4472,88 @@
           "from": "识别续订范围",
           "to": "核准和确认",
           "evidence": "待续订清单"
+        }
+      ]
+    },
+    "flow.hrm.transition-receipts@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "冻结当前修订",
+          "lane": "HR"
+        },
+        {
+          "label": "停用或改变访问",
+          "lane": "IT 目录"
+        },
+        {
+          "label": "接手业务与归还",
+          "lane": "主管及资产"
+        },
+        {
+          "label": "核销及保留异常",
+          "lane": "HR 审核"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "冻结当前修订",
+          "to": "停用或改变访问",
+          "evidence": "修订到点生效"
+        },
+        {
+          "from": "停用或改变访问",
+          "to": "接手业务与归还",
+          "evidence": "目录结果与交接清单分别回读"
+        },
+        {
+          "from": "接手业务与归还",
+          "to": "核销及保留异常",
+          "evidence": "按同一版本核对各权威回执"
+        }
+      ]
+    },
+    "flow.support.case-routing@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "受理并去重",
+          "lane": "一线坐席"
+        },
+        {
+          "label": "分派与接手",
+          "lane": "主管及专家"
+        },
+        {
+          "label": "答复与停表",
+          "lane": "有权坐席"
+        },
+        {
+          "label": "关闭后续办",
+          "lane": "主管及客服"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "受理并去重",
+          "to": "分派与接手",
+          "evidence": "核对受理及当前队列"
+        },
+        {
+          "from": "分派与接手",
+          "to": "答复与停表",
+          "evidence": "接手后允许在范围内办理"
+        },
+        {
+          "from": "答复与停表",
+          "to": "关闭后续办",
+          "evidence": "按关单状态处理新消息"
         }
       ]
     }

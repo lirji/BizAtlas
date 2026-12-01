@@ -18,9 +18,11 @@ def inventory(pinned=None, compose_project=None, check_matrix=False):
     token = client.get("/session/csrf")
     client.call("POST", "/session", data={"username": "owner", "password": password},
                 headers={token["headerName"]: token["token"]})
-    home = client.get("/home")
-    head = home["release"]
-    release = head if pinned is None else client.get("/home", f"/home?release={pinned}")["release"]
+    current = client.get("/home")
+    head = current["release"]
+    # 专题可在后续发行新增。历史盘点须使用该发行自己的专题目录。
+    home = current if pinned is None else client.get("/home", f"/home?release={pinned}")
+    release = home["release"]
     sequence = release["sequence"]
     manifest, cards = LocalMysql(compose_project).rows(
         "SELECT JSON_ARRAY(m.sequence_no,COUNT(c.version_id)) "

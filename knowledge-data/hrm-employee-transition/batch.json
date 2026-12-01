@@ -1,0 +1,813 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-68",
+  "batchId": "batch.hrm-employee-transition",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "cap.hrm.employee-transition",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "管理员工生命周期变化",
+      "summary": "以雇佣关系及法人范围管理员工状态变化，明确人事确认与履约。",
+      "classification": {
+        "topic": "hrm",
+        "domain": "domain.hrm-employment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "HRM 维护雇佣关系与组织安排，帮助企业从录用、入职、调岗到离职交接。此批深入调岗和离职，复用 OA 决策、账号授权和资产交接；考勤、薪酬、劳动法律效力和各地保留期限待专业核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "有生效版本和可核销跨岗位清单。",
+        "boundary": "招聘、入职、调岗、离职构成不同任务，本批聚焦调岗与离职。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "以雇佣关系及法人范围管理员工状态变化，明确人事确认与履约。"
+        }
+      ]
+    },
+    {
+      "id": "cap.hrm.separation",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "执行离职的访问停用与交接",
+      "summary": "在适用时点触发账号停用，另行验证资源接手、审批待办和资产归还。",
+      "classification": {
+        "topic": "hrm",
+        "domain": "domain.hrm-employment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "HRM 维护雇佣关系与组织安排，帮助企业从录用、入职、调岗到离职交接。此批深入调岗和离职，复用 OA 决策、账号授权和资产交接；考勤、薪酬、劳动法律效力和各地保留期限待专业核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "阻断失效访问，保留未结任务和实际回执。",
+        "boundary": "具体用工条件和时点由有权人事核定。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "在适用时点触发账号停用，另行验证资源接手、审批待办和资产归还。"
+        }
+      ]
+    },
+    {
+      "id": "cap.hrm.mover",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "按岗位异动切换访问范围",
+      "summary": "调岗生效时按新旧岗位计算授权差集，分别登记移除和新增。",
+      "classification": {
+        "topic": "hrm",
+        "domain": "domain.hrm-employment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "HRM 维护雇佣关系与组织安排，帮助企业从录用、入职、调岗到离职交接。此批深入调岗和离职，复用 OA 决策、账号授权和资产交接；考勤、薪酬、劳动法律效力和各地保留期限待专业核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "旧范围回收、新范围按最小权限确认。",
+        "boundary": "待岗、兼岗及特权例外需有单独到期批准。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "调岗生效时按新旧岗位计算授权差集，分别登记移除和新增。"
+        }
+      ]
+    },
+    {
+      "id": "cap.hrm.separation-receipts",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "核对补偿与迟到的系统回执",
+      "summary": "分别查目录、资源和实物接收的权威完成信号。",
+      "classification": {
+        "topic": "hrm",
+        "domain": "domain.hrm-employment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "HRM 维护雇佣关系与组织安排，帮助企业从录用、入职、调岗到离职交接。此批深入调岗和离职，复用 OA 决策、账号授权和资产交接；考勤、薪酬、劳动法律效力和各地保留期限待专业核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L3",
+        "outcome": "失败项可补偿，旧回执不能覆盖当前事件。",
+        "boundary": "人事只看完成证据及责任人。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "分别查目录、资源和实物接收的权威完成信号。"
+        }
+      ]
+    },
+    {
+      "id": "case.hrm.transition-practices",
+      "version": 1,
+      "type": "CASE",
+      "title": "飞书、Entra 与 Frappe HR 的离职分工",
+      "summary": "组织成员暂停、目录执行和任务清单是三类职责。",
+      "classification": {
+        "topic": "hrm",
+        "domain": "domain.hrm-employment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "HRM 维护雇佣关系与组织安排，帮助企业从录用、入职、调岗到离职交接。此批深入调岗和离职，复用 OA 决策、账号授权和资产交接；考勤、薪酬、劳动法律效力和各地保留期限待专业核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "产品经理为区域子公司设计跨系统交接，比较何时承认各步骤完成。",
+        "observation": "飞书管理员处理成员停用与资料转移；Entra 有按生命周期触发的访问任务；Frappe HR 将活动逐项派给用户或角色。",
+        "limits": "这些能力按各自产品、版本及配置适用。任何一个步骤完成都不能证明劳动关系、第三方会话或实物到账。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "组织成员暂停、目录执行和任务清单是三类职责。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "飞书允许先暂停登录、移交资源后再办理组织离职，审批待办按角色和条件转交。",
+          "evidence": [
+            {
+              "source": "src.feishu.member-departure",
+              "locator": "暂停账号、操作离职、审批角色",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Entra 区分最后工作日执行的停用和移组、离职后的许可证或账号清理。",
+          "evidence": [
+            {
+              "source": "src.microsoft.entra-lifecycle-templates",
+              "locator": "Offboard an employee / Post-Offboarding of an employee",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c4",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "固定提交中，提交会建立项目，活动连到任务并按设定用户或角色分派，项目完成度生成交接状态。",
+          "evidence": [
+            {
+              "source": "src.frappe.hr-boarding-controller",
+              "locator": "on_submit / create_task_and_notify_user / update_employee_boarding_status",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.hrm.mover",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "跨部门调岗，岗位权限到点切换",
+      "summary": "原部门角色被回收，新部门按批准权限开通。",
+      "classification": {
+        "topic": "hrm",
+        "domain": "domain.hrm-employment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "HRM 维护雇佣关系与组织安排，帮助企业从录用、入职、调岗到离职交接。此批深入调岗和离职，复用 OA 决策、账号授权和资产交接；考勤、薪酬、劳动法律效力和各地保留期限待专业核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "区域销售调岗至产品支持，原客户名单权限仍可使用到切换前。",
+        "path": "冻结旧岗位与新岗位的有效范围，列出保留、回收及新授；生效后向目录分派并逐项采集结果。",
+        "outcome": "临时兼岗的许可单独审查及到期，未核到的高风险旧访问转待补偿。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "原部门角色被回收，新部门按批准权限开通。"
+        }
+      ]
+    },
+    {
+      "id": "fn.hrm.mover",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "预检岗位差集并确认生效",
+      "summary": "生成独立旧权回收和新权开通的任务行。",
+      "classification": {
+        "topic": "hrm",
+        "domain": "domain.hrm-employment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "HRM 维护雇佣关系与组织安排，帮助企业从录用、入职、调岗到离职交接。此批深入调岗和离职，复用 OA 决策、账号授权和资产交接；考勤、薪酬、劳动法律效力和各地保留期限待专业核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "法人、雇佣号、原及目标岗位、有效时点、修订号、兼岗到期。",
+        "behavior": "展示授权差集。按当前修订生效时交易，不按收到申请的时间执行；失败项记录责任人与重试资格。",
+        "outcome": "回收与授予各有权威回执，其他法人数据保持隔离。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "生成独立旧权回收和新权开通的任务行。"
+        }
+      ]
+    },
+    {
+      "id": "rule.hrm.mover",
+      "version": 1,
+      "type": "RULE",
+      "title": "调岗新旧授权独立批准",
+      "summary": "在生效时按权限差集生成回收和新增。旧范围在仅有兼岗批准及到期时保留。",
+      "classification": {
+        "topic": "hrm",
+        "domain": "domain.hrm-employment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "HRM 维护雇佣关系与组织安排，帮助企业从录用、入职、调岗到离职交接。此批深入调岗和离职，复用 OA 决策、账号授权和资产交接；考勤、薪酬、劳动法律效力和各地保留期限待专业核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "调岗版本已核准，目标岗位资料有效。",
+        "decision": "在生效时按权限差集生成回收和新增。旧范围在仅有兼岗批准及到期时保留。",
+        "counterexample": "同名部门或同人不同法人不能共用授予，已撤销版本不再新增。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "在生效时按权限差集生成回收和新增。旧范围在仅有兼岗批准及到期时保留。"
+        }
+      ]
+    },
+    {
+      "id": "scn.hrm.separation",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "员工离职时保留可接续的交接事项",
+      "summary": "访问按时阻断，未完成交接进入各责任队列。",
+      "classification": {
+        "topic": "hrm",
+        "domain": "domain.hrm-employment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "HRM 维护雇佣关系与组织安排，帮助企业从录用、入职、调岗到离职交接。此批深入调岗和离职，复用 OA 决策、账号授权和资产交接；考勤、薪酬、劳动法律效力和各地保留期限待专业核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "构拟员工 E-103 的离岗时点为 18:00，名下有一份文档、一道审批与一台设备。",
+        "path": "主管确认接手人，IAM 停用和回读，资源系统确认接手，库房扫描设备编号。按适用策略另核会话处置。",
+        "outcome": "审批、资料或设备任一未确认则保留待补偿，目录成功独立可见。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "访问按时阻断，未完成交接进入各责任队列。"
+        }
+      ]
+    },
+    {
+      "id": "fn.hrm.separation",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "签派离职清单并逐项核销",
+      "summary": "分开核销账号、业务资料、审批和实物。",
+      "classification": {
+        "topic": "hrm",
+        "domain": "domain.hrm-employment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "HRM 维护雇佣关系与组织安排，帮助企业从录用、入职、调岗到离职交接。此批深入调岗和离职，复用 OA 决策、账号授权和资产交接；考勤、薪酬、劳动法律效力和各地保留期限待专业核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "离职生效版本、法人、雇佣号、资产编号、资源归属、接收角色。",
+        "behavior": "核准后按生效时间派单；回执未知先查权威系统，用同一业务键补办单个失败步骤。",
+        "outcome": "账号禁用有目录回执，撤权到期不自动批准访问，未归还资产须有责任人。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "分开核销账号、业务资料、审批和实物。"
+        }
+      ]
+    },
+    {
+      "id": "rule.hrm.separation",
+      "version": 1,
+      "type": "RULE",
+      "title": "离职与逐项交接的状态门禁",
+      "summary": "以目录当前有效状态确认访问处理。交接仅在接收人或资产系统确认同一项时核销，缺项保持未结。",
+      "classification": {
+        "topic": "hrm",
+        "domain": "domain.hrm-employment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "HRM 维护雇佣关系与组织安排，帮助企业从录用、入职、调岗到离职交接。此批深入调岗和离职，复用 OA 决策、账号授权和资产交接；考勤、薪酬、劳动法律效力和各地保留期限待专业核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "核准离职已生效或有紧急授权时。",
+        "decision": "以目录当前有效状态确认访问处理。交接仅在接收人或资产系统确认同一项时核销，缺项保持未结。",
+        "counterexample": "消息已送达、审批已通过、账号已停用均不足以证明资产已归还或下游会话已失效。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "以目录当前有效状态确认访问处理。交接仅在接收人或资产系统确认同一项时核销，缺项保持未结。"
+        }
+      ]
+    },
+    {
+      "id": "ux.hrm.transition-desk",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "人事异动排程与核销台",
+      "summary": "按法人和生效版本核对调岗及离岗进度。",
+      "classification": {
+        "topic": "hrm",
+        "domain": "domain.hrm-employment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "HRM 维护雇佣关系与组织安排，帮助企业从录用、入职、调岗到离职交接。此批深入调岗和离职，复用 OA 决策、账号授权和资产交接；考勤、薪酬、劳动法律效力和各地保留期限待专业核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "按法人和生效版本核对调岗及离岗进度。",
+        "navigation": "人员管理 / 入转调离 / 异动排程",
+        "layout": "列表先查任务归属及生效版本，详情分栏展示人事确认和各系统回执。",
+        "elements": "异动版本用于追溯已核准版本。状态用于区分待生效、待补偿和已核销。生效时点用于确定权威动作应执行的时点。",
+        "actions": "预检岗位差集。回收、保留和授予分别显示。核对交接回执。待补偿由当前责任岗位继续处理。",
+        "states": "修订失效。另一操作者已更新时点。重新读取当前修订，取消旧调度。",
+        "permissions": "HR 按所属法人查看人员字段，可改调度前的人事版本；目录与资产执行仍由各岗位确认。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按法人和生效版本核对调岗及离岗进度。"
+        }
+      ]
+    },
+    {
+      "id": "ux.hrm.separation-desk",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "主管与 IT 离职交接台",
+      "summary": "按分派任务核对接手人、资源归属和目录执行回执。",
+      "classification": {
+        "topic": "hrm",
+        "domain": "domain.hrm-employment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "HRM 维护雇佣关系与组织安排，帮助企业从录用、入职、调岗到离职交接。此批深入调岗和离职，复用 OA 决策、账号授权和资产交接；考勤、薪酬、劳动法律效力和各地保留期限待专业核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "按分派任务核对接手人、资源归属和目录执行回执。",
+        "navigation": "组织协同 / 离职交接 / 我的待办",
+        "layout": "列表先查任务归属及生效版本，详情分栏展示人事确认和各系统回执。",
+        "elements": "任务标识用于区分各权威回执。回执状态用于筛选结果未知及失败项目。主管接手人用于按授权接手资料与待办。",
+        "actions": "指定当前接手人。保留旧负责人、目标负责人和交接事件。查询权威回执。已证实的回执核销，未知项目仍保留。",
+        "states": "目录结果未知。请求超时或无当前版本回执。查当前目录实际状态，再决定同键重试。",
+        "permissions": "主管可见本人负责的办理状态，IT 仅见账号及资源键；劳动附件不进入交接待办。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按分派任务核对接手人、资源归属和目录执行回执。"
+        }
+      ]
+    },
+    {
+      "id": "model.hrm.transition-receipts",
+      "version": 1,
+      "type": "DOMAIN_MODEL",
+      "title": "雇佣关系、异动修订与交接任务模型",
+      "summary": "雇佣关系版本触发独立交接任务，目录主体、资源或资产各有关系。",
+      "classification": {
+        "topic": "hrm",
+        "domain": "domain.hrm-employment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "HRM 维护雇佣关系与组织安排，帮助企业从录用、入职、调岗到离职交接。此批深入调岗和离职，复用 OA 决策、账号授权和资产交接；考勤、薪酬、劳动法律效力和各地保留期限待专业核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "entities": "企业法人 1:N 雇佣关系；雇佣关系 1:N 异动修订；有效修订 1:N 交接项；交接项 1:N 尝试及证据。",
+        "identity": "以法人、雇佣关系 ID 和异动修订关联。交接项由目标系统、对象及动作类型确定，保存目标系统实际回执。",
+        "invariants": "各法人分开管理。历史版本只读。人事已核准、账号已停用与资料已接手不能共用状态。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "雇佣关系版本触发独立交接任务，目录主体、资源或资产各有关系。"
+        }
+      ]
+    },
+    {
+      "id": "access.hrm.transition-boundaries",
+      "version": 1,
+      "type": "ACCESS_PATTERN",
+      "title": "HR、主管与系统办理者的访问范围",
+      "summary": "限制人事附件、岗位、账号和资产的分发范围。",
+      "classification": {
+        "topic": "hrm",
+        "domain": "domain.hrm-employment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "HRM 维护雇佣关系与组织安排，帮助企业从录用、入职、调岗到离职交接。此批深入调岗和离职，复用 OA 决策、账号授权和资产交接；考勤、薪酬、劳动法律效力和各地保留期限待专业核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "subjects": "法人 HR、直属主管、IT 目录经办与资产保管员。",
+        "policy": "HR 可读所辖雇佣关系与修订；主管只读本部门办理单；IT 仅取账号与动作；资产岗只取待归还设备。",
+        "denials": "隔壁法人、已撤销角色及仅负责其他资源的人不能读离职事由、附件或无关资产。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "限制人事附件、岗位、账号和资产的分发范围。"
+        }
+      ]
+    },
+    {
+      "id": "flow.hrm.transition-receipts",
+      "version": 1,
+      "type": "FLOW",
+      "title": "员工调岗和离职的四方交接",
+      "summary": "可追溯生效、访问、资源和资产各自的完成点。",
+      "classification": {
+        "topic": "hrm",
+        "domain": "domain.hrm-employment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "HRM 维护雇佣关系与组织安排，帮助企业从录用、入职、调岗到离职交接。此批深入调岗和离职，复用 OA 决策、账号授权和资产交接；考勤、薪酬、劳动法律效力和各地保留期限待专业核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "已核准员工事件到逐项核销。",
+        "steps": "冻结当前修订；停用或改变访问；接手业务与归还；核销及保留异常",
+        "branches": "取消旧调度，记录撤销依据；超时先查状态，再同键重试；资源接收未确认继续催办；跨法人或旧修订回执只作历史；修订到点生效；目录结果与交接清单分别回读；按同一版本核对各权威回执"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "可追溯生效、访问、资源和资产各自的完成点。"
+        }
+      ]
+    },
+    {
+      "id": "tech.hrm.transition-reconcile",
+      "version": 1,
+      "type": "TECHNIQUE",
+      "title": "按生效修订核销异动与执行回执",
+      "summary": "收到旧修订或迟到回执时保留历史并按当前状态恢复。",
+      "classification": {
+        "topic": "hrm",
+        "domain": "domain.hrm-employment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "HRM 维护雇佣关系与组织安排，帮助企业从录用、入职、调岗到离职交接。此批深入调岗和离职，复用 OA 决策、账号授权和资产交接；考勤、薪酬、劳动法律效力和各地保留期限待专业核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "fit": "跨 HR、目录和资产，存在生效更改、临时兼岗及异常回执。",
+        "mechanism": "以法人、异动修订、对象和操作键幂等；执行前读当前版本，未知先查目标。误停时由有权人重新批准恢复并验证当前权限。",
+        "tradeoff": "逐系统读回与补偿增加状态数量；对高风险权限优先同步核对，资产和文件可独立追踪。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "收到旧修订或迟到回执时保留历史并按当前状态恢复。"
+        }
+      ]
+    },
+    {
+      "id": "metric.hrm.mandatory-handover-on-time",
+      "version": 1,
+      "type": "METRIC",
+      "title": "到期必办交接项完成率",
+      "summary": "同一观察窗内，按权威回执到账时点计算到期事项完成比例。",
+      "classification": {
+        "topic": "hrm",
+        "domain": "domain.hrm-employment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "HRM 维护雇佣关系与组织安排，帮助企业从录用、入职、调岗到离职交接。此批深入调岗和离职，复用 OA 决策、账号授权和资产交接；考勤、薪酬、劳动法律效力和各地保留期限待专业核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "population": "观察窗内到期且未被有效撤销的必需交接项，每雇佣关系修订及任务去重。",
+        "calculation": "12 项到期、9 项时限内由权威系统确认，完成率为 75%。未完成项另按目录、资源和资产分组。",
+        "exclusions": "排除未到期和已有效撤回的任务；到期未回执计入分母。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "同一观察窗内，按权威回执到账时点计算到期事项完成比例。"
+        }
+      ]
+    },
+    {
+      "id": "check.hrm.transition-receipts",
+      "version": 1,
+      "type": "CHECK",
+      "title": "调岗及离职的时点、权限和资产验收",
+      "summary": "只能执行当前生效修订，重放不新增任务；账号当日停用，设备仍待补偿。同名 B 法人资料不泄露，调岗旧角色与新角色结果独立。",
+      "classification": {
+        "topic": "hrm",
+        "domain": "domain.hrm-employment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "HRM 维护雇佣关系与组织安排，帮助企业从录用、入职、调岗到离职交接。此批深入调岗和离职，复用 OA 决策、账号授权和资产交接；考勤、薪酬、劳动法律效力和各地保留期限待专业核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "构拟 v1 把 E-103 的离岗设在 17:00，已批准 v2 改为 18:00。18:00 时目录回执有效，但手提设备尚未归还。另有同名 B 法人雇员。",
+        "action": "触发旧 v1、执行且重放 v2；核主管接手、资产未还及 IT 岗无权看人事附件。再用构拟调岗检查新旧角色差集。",
+        "assertions": "只能执行当前生效修订，重放不新增任务；账号当日停用，设备仍待补偿。同名 B 法人资料不泄露，调岗旧角色与新角色结果独立。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "只能执行当前生效修订，重放不新增任务；账号当日停用，设备仍待补偿。同名 B 法人资料不泄露，调岗旧角色与新角色结果独立。"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.cap.hrm.employee-transition.contains.cap.hrm.separation",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.hrm.employee-transition@1",
+      "target": "cap.hrm.separation@1",
+      "reason": "上位能力负责同一对象的全程，子能力有独立可查询的工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.hrm.employee-transition.contains.cap.hrm.mover",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.hrm.employee-transition@1",
+      "target": "cap.hrm.mover@1",
+      "reason": "上位能力负责同一对象的全程，子能力有独立可查询的工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.hrm.separation.contains.cap.hrm.separation-receipts",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.hrm.separation@1",
+      "target": "cap.hrm.separation-receipts@1",
+      "reason": "上位能力负责同一对象的全程，子能力有独立可查询的工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.hrm.mover.has-scenario.scn.hrm.mover",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.hrm.mover@1",
+      "target": "scn.hrm.mover@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.hrm.mover.realized-by.fn.hrm.mover",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.hrm.mover@1",
+      "target": "fn.hrm.mover@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.hrm.mover.governs.fn.hrm.mover",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.hrm.mover@1",
+      "target": "fn.hrm.mover@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.hrm.separation.has-scenario.scn.hrm.separation",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.hrm.separation@1",
+      "target": "scn.hrm.separation@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.cap.hrm.separation-receipts.has-scenario.scn.hrm.separation",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.hrm.separation-receipts@1",
+      "target": "scn.hrm.separation@1",
+      "reason": "同一离职练习检查实际系统回执与补办。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": false
+    },
+    {
+      "id": "rel.scn.hrm.separation.realized-by.fn.hrm.separation",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.hrm.separation@1",
+      "target": "fn.hrm.separation@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.hrm.separation.governs.fn.hrm.separation",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.hrm.separation@1",
+      "target": "fn.hrm.separation@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.hrm.transition-desk.related-to.fn.hrm.mover",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.hrm.transition-desk@1",
+      "target": "fn.hrm.mover@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.hrm.transition-desk.related-to.fn.hrm.separation",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.hrm.transition-desk@1",
+      "target": "fn.hrm.separation@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.hrm.separation-desk.related-to.fn.hrm.separation",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.hrm.separation-desk@1",
+      "target": "fn.hrm.separation@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.access.hrm.transition-boundaries.related-to.ux.hrm.transition-desk",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "access.hrm.transition-boundaries@1",
+      "target": "ux.hrm.transition-desk@1",
+      "reason": "页面按此权限判断对象范围及可回显字段。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.access.hrm.transition-boundaries.related-to.ux.hrm.separation-desk",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "access.hrm.transition-boundaries@1",
+      "target": "ux.hrm.separation-desk@1",
+      "reason": "页面按此权限判断对象范围及可回显字段。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.access.hrm.transition-boundaries.related-to.model.hrm.transition-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "access.hrm.transition-boundaries@1",
+      "target": "model.hrm.transition-receipts@1",
+      "reason": "页面按此权限判断对象范围及可回显字段。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.hrm.transition-receipts.related-to.model.hrm.transition-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.hrm.transition-receipts@1",
+      "target": "model.hrm.transition-receipts@1",
+      "reason": "各执行记录定位同一有效异动，但各系统分别判断完成。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.tech.hrm.transition-reconcile.related-to.flow.hrm.transition-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "tech.hrm.transition-reconcile@1",
+      "target": "flow.hrm.transition-receipts@1",
+      "reason": "执行及复核按业务步骤保留原修订与对应结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.metric.hrm.mandatory-handover-on-time.related-to.flow.hrm.transition-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "metric.hrm.mandatory-handover-on-time@1",
+      "target": "flow.hrm.transition-receipts@1",
+      "reason": "指标复算使用各目标系统回执与实际任务截止点。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.hrm.transition-receipts.related-to.flow.hrm.transition-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.hrm.transition-receipts@1",
+      "target": "flow.hrm.transition-receipts@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.hrm.separation.requires.cap.oa.parallel-policy",
+      "version": 1,
+      "type": "REQUIRES",
+      "source": "cap.hrm.separation@1",
+      "target": "cap.oa.parallel-policy@1",
+      "reason": "本案例由 OA 负责批准版本与待办，HR 只读取有效决策。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "strength": "SOFT"
+    },
+    {
+      "id": "rel.cap.hrm.mover.related-to.fn.oa.withdraw-expense-instance",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "cap.hrm.mover@1",
+      "target": "fn.oa.withdraw-expense-instance@1",
+      "reason": "借鉴原单执行结果与撤回竞态回读，岗位变动由 HR 持有。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    }
+  ]
+}

@@ -1,0 +1,979 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-69",
+  "batchId": "batch.customer-support-work-orders",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "case.support.case-routing-practices",
+      "version": 1,
+      "type": "CASE",
+      "title": "服务台工单、SLA 暂停与关闭续办的产品差异",
+      "summary": "工单受理、计时和原单后续处理使用各自业务对象。",
+      "classification": {
+        "topic": "support",
+        "domain": "domain.support-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "客户服务将邮件、在线消息或人工提出的问题转成可追踪服务请求。服务团队管理责任、承诺时效与处理过程，区分企业自营、共享服务及外包坐席数据范围。本批覆盖一线到专家的工单改派与结案续办。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "主管安排一线和专家队列，并决定客户重新联系后承接方式。",
+        "observation": "飞书服务台可由客服代建和指定接单或按技能分派。Dynamics 支持按配置暂停指标实例。Zendesk 关闭后用新工单续办。Chatwoot 的开源会话模型具有不同的开关语义。",
+        "limits": "只对照指定产品及范围。会话状态和工单状态不同，等待能否停表及再次受理取决于真实合同与渠道。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "工单受理、计时和原单后续处理使用各自业务对象。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "飞书服务台支持客服代建并指定接单或按技能分配。",
+          "evidence": [
+            {
+              "source": "src.feishu.service-ticket-center",
+              "locator": "工单创建方式 / 客服代创建",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Dynamics 可按地区与日历应用相应 SLA，配置的挂起状态让 KPI 实例暂停。",
+          "evidence": [
+            {
+              "source": "src.microsoft.customer-service-sla",
+              "locator": "Apply SLA automatically / On-hold status",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c4",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "已关闭工单的后续回复可形成引用原单的新工单。",
+          "evidence": [
+            {
+              "source": "src.zendesk.closed-ticket-follow-up",
+              "locator": "Creating a follow-up for a closed ticket",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c5",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "固定提交中会话的切换从开到已解决或返回打开，待处理及稍后状态可转为打开。",
+          "evidence": [
+            {
+              "source": "src.chatwoot.conversation-status",
+              "locator": "Conversation.toggle_status / bot_handoff!",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cap.support.case-routing",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "管理客户服务请求",
+      "summary": "把多个渠道的诉求归集为工单，追踪问题、处理人、时效和最终回复。",
+      "classification": {
+        "topic": "support",
+        "domain": "domain.support-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "客户服务将邮件、在线消息或人工提出的问题转成可追踪服务请求。服务团队管理责任、承诺时效与处理过程，区分企业自营、共享服务及外包坐席数据范围。本批覆盖一线到专家的工单改派与结案续办。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "客户可接续同一问题，服务团队能复盘处理。",
+        "boundary": "CRM 客户主档、交易履约及售后资金记录各自持有权威。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "把多个渠道的诉求归集为工单，追踪问题、处理人、时效和最终回复。"
+        }
+      ]
+    },
+    {
+      "id": "cap.support.queue-assignment",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "受理、分流和队列接手",
+      "summary": "根据服务组织、类别、技能和当前队列权限划派。",
+      "classification": {
+        "topic": "support",
+        "domain": "domain.support-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "客户服务将邮件、在线消息或人工提出的问题转成可追踪服务请求。服务团队管理责任、承诺时效与处理过程，区分企业自营、共享服务及外包坐席数据范围。本批覆盖一线到专家的工单改派与结案续办。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "在接手确认后转移责任，超时由主管处理。",
+        "boundary": "分流决定不扩大读取权限。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "根据服务组织、类别、技能和当前队列权限划派。"
+        }
+      ]
+    },
+    {
+      "id": "cap.support.case-closure",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "答复、结案和关闭后续办",
+      "summary": "区分已经答复、等待客户、已解决和关闭状态。",
+      "classification": {
+        "topic": "support",
+        "domain": "domain.support-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "客户服务将邮件、在线消息或人工提出的问题转成可追踪服务请求。服务团队管理责任、承诺时效与处理过程，区分企业自营、共享服务及外包坐席数据范围。本批覆盖一线到专家的工单改派与结案续办。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "保留原记录，能按政策续办。",
+        "boundary": "退款、保修等实际动作以业务系统处理结果为准。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "区分已经答复、等待客户、已解决和关闭状态。"
+        }
+      ]
+    },
+    {
+      "id": "cap.support.case-clock",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "跟踪有效服务时钟",
+      "summary": "按合同版本和营业日历记录响应与解决时限。",
+      "classification": {
+        "topic": "support",
+        "domain": "domain.support-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "客户服务将邮件、在线消息或人工提出的问题转成可追踪服务请求。服务团队管理责任、承诺时效与处理过程，区分企业自营、共享服务及外包坐席数据范围。本批覆盖一线到专家的工单改派与结案续办。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L3",
+        "outcome": "停表原因和有效耗时可独立复算。",
+        "boundary": "沟通转接不自动暂停合同计时。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按合同版本和营业日历记录响应与解决时限。"
+        }
+      ]
+    },
+    {
+      "id": "scn.support.queue-assignment",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "客服工单转给有权限的专家队列",
+      "summary": "一线在专家正式接受前仍负责，内部笔记控制在服务队列。",
+      "classification": {
+        "topic": "support",
+        "domain": "domain.support-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "客户服务将邮件、在线消息或人工提出的问题转成可追踪服务请求。服务团队管理责任、承诺时效与处理过程，区分企业自营、共享服务及外包坐席数据范围。本批覆盖一线到专家的工单改派与结案续办。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "构拟工单 CS-42 先到一线，需专家查产品权限；同时从两个渠道收到同一事件。",
+        "path": "按渠道事件去重，确认组织、请求者和分类，保存转出意向与接手回执，从原单继续计时。",
+        "outcome": "专家接手后责任有版本变化，失败后不出现无人拥有的工单。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "一线在专家正式接受前仍负责，内部笔记控制在服务队列。"
+        }
+      ]
+    },
+    {
+      "id": "fn.support.queue-assignment",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "按责任版本发起和核对队列交接",
+      "summary": "发送待接手请求，接手确认后发布责任回执。",
+      "classification": {
+        "topic": "support",
+        "domain": "domain.support-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "客户服务将邮件、在线消息或人工提出的问题转成可追踪服务请求。服务团队管理责任、承诺时效与处理过程，区分企业自营、共享服务及外包坐席数据范围。本批覆盖一线到专家的工单改派与结案续办。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "工单、组织、当前队列、目标队列、转交理由、当前归属修订。",
+        "behavior": "先查当前归属及有权目标，已确认的重复操作返回原回执。待接手超时由原队列补办或升级。",
+        "outcome": "仅当前责任人改变；业务正文、内部笔记和服务时钟不被意外重置。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "发送待接手请求，接手确认后发布责任回执。"
+        }
+      ]
+    },
+    {
+      "id": "rule.support.queue-assignment",
+      "version": 1,
+      "type": "RULE",
+      "title": "当前责任生效时才可更新工单",
+      "summary": "接手前保留原队列，接手成功记录新归属修订；旧责任下迟到回复需提示刷新。",
+      "classification": {
+        "topic": "support",
+        "domain": "domain.support-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "客户服务将邮件、在线消息或人工提出的问题转成可追踪服务请求。服务团队管理责任、承诺时效与处理过程，区分企业自营、共享服务及外包坐席数据范围。本批覆盖一线到专家的工单改派与结案续办。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "单据在当前组织范围内，转出人与目标队列有完整授予。",
+        "decision": "接手前保留原队列，接手成功记录新归属修订；旧责任下迟到回复需提示刷新。",
+        "counterexample": "队列能领取消息不意味着可查请求者完整档案，身份或范围不明先核权限。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "接手前保留原队列，接手成功记录新归属修订；旧责任下迟到回复需提示刷新。"
+        }
+      ]
+    },
+    {
+      "id": "scn.support.case-followup",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "客户结案后补发证据并再次请求处理",
+      "summary": "根据工单当前状态决定原单重新打开或创建关联单。",
+      "classification": {
+        "topic": "support",
+        "domain": "domain.support-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "客户服务将邮件、在线消息或人工提出的问题转成可追踪服务请求。服务团队管理责任、承诺时效与处理过程，区分企业自营、共享服务及外包坐席数据范围。本批覆盖一线到专家的工单改派与结案续办。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "客户刚提交新材料，而原单已经由结案策略关闭。",
+        "path": "核实身份及关单状态，复用仅允许的摘要，建立后续单并发出独立受理回执。",
+        "outcome": "原工单时间和结案记录保留，新单与旧单形成可追溯关系。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "根据工单当前状态决定原单重新打开或创建关联单。"
+        }
+      ]
+    },
+    {
+      "id": "fn.support.case-followup",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "发送公开答复并办理关单续接",
+      "summary": "把公开答复、内部备注和后续工单链接分别存证。",
+      "classification": {
+        "topic": "support",
+        "domain": "domain.support-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "客户服务将邮件、在线消息或人工提出的问题转成可追踪服务请求。服务团队管理责任、承诺时效与处理过程，区分企业自营、共享服务及外包坐席数据范围。本批覆盖一线到专家的工单改派与结案续办。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "工单状态、请求者、原事件 ID、公开或内部可见范围、合同计时规则。",
+        "behavior": "等待客户时按配置停表。解决后仍可在允许范围由回复重新打开；关闭后一次事件只建立一张关联单。",
+        "outcome": "会话和原业务单保持原状态，一线能查询续单及下一次响应时限。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "把公开答复、内部备注和后续工单链接分别存证。"
+        }
+      ]
+    },
+    {
+      "id": "rule.support.case-followup",
+      "version": 1,
+      "type": "RULE",
+      "title": "等待客户、解决与关闭分开计时",
+      "summary": "只有约定的等待客户状态可暂停解决时钟。受保护的关闭后回复创建续单，避免修改旧审计结果。",
+      "classification": {
+        "topic": "support",
+        "domain": "domain.support-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "客户服务将邮件、在线消息或人工提出的问题转成可追踪服务请求。服务团队管理责任、承诺时效与处理过程，区分企业自营、共享服务及外包坐席数据范围。本批覆盖一线到专家的工单改派与结案续办。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "工单使用已明确的服务合同、营业日历与允许暂停原因。",
+        "decision": "只有约定的等待客户状态可暂停解决时钟。受保护的关闭后回复创建续单，避免修改旧审计结果。",
+        "counterexample": "转派或内部讨论不能自动停时，合同没有暂停规则时继续计时。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "只有约定的等待客户状态可暂停解决时钟。受保护的关闭后回复创建续单，避免修改旧审计结果。"
+        }
+      ]
+    },
+    {
+      "id": "ux.support.agent-case-workspace",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "坐席工单与续办台",
+      "summary": "处理公开答复、补材料和后续单。",
+      "classification": {
+        "topic": "support",
+        "domain": "domain.support-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "客户服务将邮件、在线消息或人工提出的问题转成可追踪服务请求。服务团队管理责任、承诺时效与处理过程，区分企业自营、共享服务及外包坐席数据范围。本批覆盖一线到专家的工单改派与结案续办。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "处理公开答复、补材料和后续单。",
+        "navigation": "客户服务 / 我的工单 / 工单详情",
+        "layout": "左侧队列及归属，右侧详情显示客户可见消息、内部记录和当前时钟。",
+        "elements": "工单号用于回到同一事件。工单状态用于选择等待客户及已关闭。消息范围用于区分公开回复和内部记载。",
+        "actions": "预览公开回复。实际发送成功后回填事件号。预检续单。关联 CS-42 并建立独立受理记录。",
+        "states": "受理范围失效。当前已转出或请求者身份不同。刷新状态或转主管复核，隐藏私密笔记。",
+        "permissions": "坐席只能读允许队列和请求范围的数据；对外回复不能带内部备注。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "处理公开答复、补材料和后续单。"
+        }
+      ]
+    },
+    {
+      "id": "ux.support.supervisor-case-workspace",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "主管队列与时效异常台",
+      "summary": "核对待接手、迟到结果和停表时段。",
+      "classification": {
+        "topic": "support",
+        "domain": "domain.support-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "客户服务将邮件、在线消息或人工提出的问题转成可追踪服务请求。服务团队管理责任、承诺时效与处理过程，区分企业自营、共享服务及外包坐席数据范围。本批覆盖一线到专家的工单改派与结案续办。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "核对待接手、迟到结果和停表时段。",
+        "navigation": "客户服务 / 队列管理 / 逾期及接手",
+        "layout": "左侧队列及归属，右侧详情显示客户可见消息、内部记录和当前时钟。",
+        "elements": "队列用于指定当前处理责任。接手状态用于选择待接手与拒绝。有效耗时用于核对合同版本及未停耗时。",
+        "actions": "检查改派。生成接手任务并保留原责任。核对接手结果。重复回执只查询同一版本。",
+        "states": "接手超时。目标没有接受。由旧责任队列继续承担并升级给主管。",
+        "permissions": "主管审查当前服务组织业务及 SLA，可改派，仍不能访问其他组织的数据。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "核对待接手、迟到结果和停表时段。"
+        }
+      ]
+    },
+    {
+      "id": "model.support.case-ownership-clock",
+      "version": 1,
+      "type": "DOMAIN_MODEL",
+      "title": "工单、处理责任与时钟模型",
+      "summary": "工单事件、责任及服务计时有独立标识。",
+      "classification": {
+        "topic": "support",
+        "domain": "domain.support-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "客户服务将邮件、在线消息或人工提出的问题转成可追踪服务请求。服务团队管理责任、承诺时效与处理过程，区分企业自营、共享服务及外包坐席数据范围。本批覆盖一线到专家的工单改派与结案续办。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "entities": "服务组织 1:N 工单；工单有消息、责任变更和时钟实例；已关闭原单可关联后续工单。",
+        "identity": "外部消息按组织、渠道及事件号唯一；工单归属按工单 ID 与责任版本；计时按 SLA 指标及合约版本。",
+        "invariants": "原单与续单同一组织，经请求者与可见范围校验。原工单关闭后的处理回执不能被新的 SLA 覆盖。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "工单事件、责任及服务计时有独立标识。"
+        }
+      ]
+    },
+    {
+      "id": "access.support.ticket-disclosure",
+      "version": 1,
+      "type": "ACCESS_PATTERN",
+      "title": "跨岗工单披露与当前责任",
+      "summary": "当前服务组织、队列和字段权限均有效才披露原记录。",
+      "classification": {
+        "topic": "support",
+        "domain": "domain.support-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "客户服务将邮件、在线消息或人工提出的问题转成可追踪服务请求。服务团队管理责任、承诺时效与处理过程，区分企业自营、共享服务及外包坐席数据范围。本批覆盖一线到专家的工单改派与结案续办。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "subjects": "原坐席、目标专家、服务主管、认证客户。",
+        "policy": "客户只读本人公开消息。专家接手后得受理范围内的摘要及业务引用。主管有理由才看额外的投递与审计元数据。",
+        "denials": "禁止将内部备注、其他组织的附件及未授权交易资料随续单自动转发。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "当前服务组织、队列和字段权限均有效才披露原记录。"
+        }
+      ]
+    },
+    {
+      "id": "flow.support.case-routing",
+      "version": 1,
+      "type": "FLOW",
+      "title": "受理、队列接手和关单续办泳道",
+      "summary": "沿原工单、当前责任和权威时钟验证处理。",
+      "classification": {
+        "topic": "support",
+        "domain": "domain.support-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "客户服务将邮件、在线消息或人工提出的问题转成可追踪服务请求。服务团队管理责任、承诺时效与处理过程，区分企业自营、共享服务及外包坐席数据范围。本批覆盖一线到专家的工单改派与结案续办。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "从进线消息到下一次独立受理。",
+        "steps": "受理并去重；分派与接手；答复与停表；关闭后续办",
+        "branches": "结果未知先查事件键；候选队列迟到时升级；暂停过期或缺证从真实时点重算；撤权时限制摘要及附件；核对受理及当前队列；接手后允许在范围内办理；按关单状态处理新消息"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "沿原工单、当前责任和权威时钟验证处理。"
+        }
+      ]
+    },
+    {
+      "id": "metric.support.first-response-within-sla",
+      "version": 1,
+      "type": "METRIC",
+      "title": "首响 SLA 达成率",
+      "summary": "按合同版本、有效工单及首条公开回复计首响。",
+      "classification": {
+        "topic": "support",
+        "domain": "domain.support-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "客户服务将邮件、在线消息或人工提出的问题转成可追踪服务请求。服务团队管理责任、承诺时效与处理过程，区分企业自营、共享服务及外包坐席数据范围。本批覆盖一线到专家的工单改派与结案续办。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "population": "观察窗内到期的应答工单，按组织和工单 ID 去重，分别保留合同版本。",
+        "calculation": "40 单到达测试时限，31 单在各自阈值前收到有效首次公开人工回复，达成率 77.5%。",
+        "exclusions": "测试单和合并前重复事件排除。机器人回执、内部备注及未响应单不能计为已达成。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按合同版本、有效工单及首条公开回复计首响。"
+        }
+      ]
+    },
+    {
+      "id": "check.support.case-routing",
+      "version": 1,
+      "type": "CHECK",
+      "title": "改派、停表与关闭后续单的联合验收",
+      "summary": "原工单有效耗时 75 分钟，只有一次责任交接，关闭后只生成一张关联单；客户能查看公开答复，不能读取内部备注。",
+      "classification": {
+        "topic": "support",
+        "domain": "domain.support-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "客户服务将邮件、在线消息或人工提出的问题转成可追踪服务请求。服务团队管理责任、承诺时效与处理过程，区分企业自营、共享服务及外包坐席数据范围。本批覆盖一线到专家的工单改派与结案续办。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "构拟 CS-42 在 09:00 开始，09:30 等待客户，10:00 恢复，10:45 解决。停表按合同仅允许等待客户。专家接手前一线仍处理。",
+        "action": "重放改派回执，检查当前责任和两个可见范围。关闭后重复发送同一事件；查新单和原单状态及有效耗时。",
+        "assertions": "原工单有效耗时 75 分钟，只有一次责任交接，关闭后只生成一张关联单；客户能查看公开答复，不能读取内部备注。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "原工单有效耗时 75 分钟，只有一次责任交接，关闭后只生成一张关联单；客户能查看公开答复，不能读取内部备注。"
+        }
+      ]
+    },
+    {
+      "id": "model.oa.quorum-execution",
+      "version": 1,
+      "type": "DOMAIN_MODEL",
+      "title": "会签实例、意见和下游回执的版本关系",
+      "summary": "在途实例保存参与人快照、汇聚规则和所批准的原单修订。",
+      "classification": {
+        "topic": "oa",
+        "domain": "domain.office-expense-approval",
+        "terminal": "terminal.ops"
+      },
+      "scope": "限定并行会签与有条件业务回执。表决实例、原单修订及下游执行各自独立。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "entities": "原单 1:N 修订，原单修订 1:N 审批发起；每次发起固定规则版本、并行分支、参与者快照、任务与意见；执行记录引用有效决定以及原单修订。",
+        "identity": "实例 ID、任务 ID、意见序列及决定修订各相互可证。下游去重以业务动作、原对象修订和有效决定作为键。",
+        "invariants": "任务完成、同意、阈值已达和下游已执行分别持久化。当前部署版本不能替换在途的参与规则。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "在途实例保存参与人快照、汇聚规则和所批准的原单修订。"
+        }
+      ]
+    },
+    {
+      "id": "access.oa.quorum-action-boundary",
+      "version": 1,
+      "type": "ACCESS_PATTERN",
+      "title": "会签配置、表决与下游执行的权限隔离",
+      "summary": "发布、投票和实际执行按不同角色及对象权限办理。",
+      "classification": {
+        "topic": "oa",
+        "domain": "domain.office-expense-approval",
+        "terminal": "terminal.ops"
+      },
+      "scope": "限定并行会签与有条件业务回执。表决实例、原单修订及下游执行各自独立。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "subjects": "流程管理员、受指派人、法定授权代理、业务执行岗和审计岗。",
+        "policy": "配置岗发布新版本但不能代投；实际表决保留原审批人和代理的有效范围。执行岗按当前许可办理已批准的原单修订。",
+        "denials": "无任务人、过期代理和已撤回版本不可表决；有权阅读聚合结果不自动赋予查阅其他人的私密意见。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "发布、投票和实际执行按不同角色及对象权限办理。"
+        }
+      ]
+    },
+    {
+      "id": "tech.oa.quorum-callback-replay",
+      "version": 1,
+      "type": "TECHNIQUE",
+      "title": "会签决定与下游回执的幂等恢复",
+      "summary": "迟到投票和重复回调不得改写有效决定或重复执行业务动作。",
+      "classification": {
+        "topic": "oa",
+        "domain": "domain.office-expense-approval",
+        "terminal": "terminal.ops"
+      },
+      "scope": "限定并行会签与有条件业务回执。表决实例、原单修订及下游执行各自独立。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "fit": "并行会签可加签、撤回或改版，下游处理可能超时并有重复通知。",
+        "mechanism": "使用实例和任务的状态版本竞争有效意见，保存决定使用的原单及规则修订。对有效决定与发出记录保证同一事务或等效可恢复机制；结果未知时按执行键查原业务回执，再决定补办。拒绝及撤回不发送执行事件。",
+        "tradeoff": "保存参与快照与投递记录增加成本，但能界定权威源。若外部不支持幂等，未知结果移人工对账，由本方记录停止自动再次执行。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "迟到投票和重复回调不得改写有效决定或重复执行业务动作。"
+        }
+      ]
+    },
+    {
+      "id": "metric.oa.quorum-business-ack-coverage",
+      "version": 1,
+      "type": "METRIC",
+      "title": "已批准会签的业务回执覆盖率",
+      "summary": "以已达批准阈值且确实要求执行的单据统计回执。",
+      "classification": {
+        "topic": "oa",
+        "domain": "domain.office-expense-approval",
+        "terminal": "terminal.ops"
+      },
+      "scope": "限定并行会签与有条件业务回执。表决实例、原单修订及下游执行各自独立。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "population": "观察窗内按原单修订和有效决定去重，统计应执行的获批实例。按原单类型分组，注明追踪截至时点。",
+        "calculation": "构拟 20 个应执行决定中 17 个有权威回执，覆盖率 85%。其余 3 个公开为回执未知或失败。",
+        "exclusions": "拒绝、有效撤回、无执行要求和重复尝试排除。收到网络响应但未确认业务结果不算完成。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "以已达批准阈值且确实要求执行的单据统计回执。"
+        }
+      ]
+    },
+    {
+      "id": "check.oa.quorum-execution-version",
+      "version": 1,
+      "type": "CHECK",
+      "title": "会签改版、迟到意见与费用执行回执验收",
+      "summary": "有效决定明确关联 V7/V3，重复投票或超时不产生额外业务执行。被拒绝与已撤回的测试单保持无执行。",
+      "classification": {
+        "topic": "oa",
+        "domain": "domain.office-expense-approval",
+        "terminal": "terminal.ops"
+      },
+      "scope": "限定并行会签与有条件业务回执。表决实例、原单修订及下游执行各自独立。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "构拟原单 V7 和会签规则 V3 已发起；三人两票通过。随后发布 V4 要求三票。V3 有一票迟到，下游首次返回超时。",
+        "action": "按 V3 收第二张有效同意，重复投票与已撤销代理尝试；核 V4 只用于新单。模拟下游已执行但响应超时，在当前有效授权下按原业务键回查。",
+        "assertions": "有效决定明确关联 V7/V3，重复投票或超时不产生额外业务执行。被拒绝与已撤回的测试单保持无执行。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "有效决定明确关联 V7/V3，重复投票或超时不产生额外业务执行。被拒绝与已撤回的测试单保持无执行。"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.cap.support.case-routing.contains.cap.support.queue-assignment",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.support.case-routing@1",
+      "target": "cap.support.queue-assignment@1",
+      "reason": "上位能力负责同一对象的全程，子能力有独立可查询的工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.support.case-routing.contains.cap.support.case-closure",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.support.case-routing@1",
+      "target": "cap.support.case-closure@1",
+      "reason": "上位能力负责同一对象的全程，子能力有独立可查询的工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.support.queue-assignment.contains.cap.support.case-clock",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.support.queue-assignment@1",
+      "target": "cap.support.case-clock@1",
+      "reason": "上位能力负责同一对象的全程，子能力有独立可查询的工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.support.queue-assignment.has-scenario.scn.support.queue-assignment",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.support.queue-assignment@1",
+      "target": "scn.support.queue-assignment@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.cap.support.case-clock.has-scenario.scn.support.queue-assignment",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.support.case-clock@1",
+      "target": "scn.support.queue-assignment@1",
+      "reason": "改派时钟继续按同一工单合同。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": false
+    },
+    {
+      "id": "rel.scn.support.queue-assignment.realized-by.fn.support.queue-assignment",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.support.queue-assignment@1",
+      "target": "fn.support.queue-assignment@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.support.queue-assignment.governs.fn.support.queue-assignment",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.support.queue-assignment@1",
+      "target": "fn.support.queue-assignment@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.support.case-closure.has-scenario.scn.support.case-followup",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.support.case-closure@1",
+      "target": "scn.support.case-followup@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.support.case-followup.realized-by.fn.support.case-followup",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.support.case-followup@1",
+      "target": "fn.support.case-followup@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.support.case-followup.governs.fn.support.case-followup",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.support.case-followup@1",
+      "target": "fn.support.case-followup@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.support.agent-case-workspace.related-to.fn.support.case-followup",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.support.agent-case-workspace@1",
+      "target": "fn.support.case-followup@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.support.supervisor-case-workspace.related-to.fn.support.queue-assignment",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.support.supervisor-case-workspace@1",
+      "target": "fn.support.queue-assignment@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.access.support.ticket-disclosure.related-to.ux.support.agent-case-workspace",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "access.support.ticket-disclosure@1",
+      "target": "ux.support.agent-case-workspace@1",
+      "reason": "页面按此权限判断对象范围及可回显字段。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.access.support.ticket-disclosure.related-to.ux.support.supervisor-case-workspace",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "access.support.ticket-disclosure@1",
+      "target": "ux.support.supervisor-case-workspace@1",
+      "reason": "页面按此权限判断对象范围及可回显字段。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.access.support.ticket-disclosure.related-to.model.support.case-ownership-clock",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "access.support.ticket-disclosure@1",
+      "target": "model.support.case-ownership-clock@1",
+      "reason": "页面按此权限判断对象范围及可回显字段。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.support.case-routing.related-to.model.support.case-ownership-clock",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.support.case-routing@1",
+      "target": "model.support.case-ownership-clock@1",
+      "reason": "工单标识、责任版本与时间轴贯穿受理、转派和续单。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.metric.support.first-response-within-sla.related-to.flow.support.case-routing",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "metric.support.first-response-within-sla@1",
+      "target": "flow.support.case-routing@1",
+      "reason": "用实际客户收到的公开回复时点复算。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.support.case-routing.related-to.flow.support.case-routing",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.support.case-routing@1",
+      "target": "flow.support.case-routing@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.support.queue-assignment.requires.cap.crm.customer-records",
+      "version": 1,
+      "type": "REQUIRES",
+      "source": "cap.support.queue-assignment@1",
+      "target": "cap.crm.customer-records@1",
+      "reason": "客户主档提供授权的主体信息，服务工单在自己的权限内处理请求。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "strength": "SOFT"
+    },
+    {
+      "id": "rel.fn.support.case-followup.related-to.access.consumer.profile-order-grants",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "fn.support.case-followup@1",
+      "target": "access.consumer.profile-order-grants@1",
+      "reason": "遇到订单取证按原有业务授权规则查询，避免将原交易证据直接复制给工单参与者。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.access.oa.quorum-action-boundary.related-to.model.oa.quorum-execution",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "access.oa.quorum-action-boundary@1",
+      "target": "model.oa.quorum-execution@1",
+      "reason": "页面按此权限判断对象范围及可回显字段。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.access.oa.quorum-action-boundary.related-to.ux.oa.quorum-desk",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "access.oa.quorum-action-boundary@1",
+      "target": "ux.oa.quorum-desk@1",
+      "reason": "页面按此权限判断对象范围及可回显字段。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.tech.oa.quorum-callback-replay.related-to.model.oa.quorum-execution",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "tech.oa.quorum-callback-replay@1",
+      "target": "model.oa.quorum-execution@1",
+      "reason": "对每次决定、执行键及下游回执作精确映射。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.metric.oa.quorum-business-ack-coverage.related-to.tech.oa.quorum-callback-replay",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "metric.oa.quorum-business-ack-coverage@1",
+      "target": "tech.oa.quorum-callback-replay@1",
+      "reason": "指标以真实业务回执为准，区分网络接收与实际结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.oa.parallel-policy.requires.cap.oa.expense-approval-control",
+      "version": 1,
+      "type": "REQUIRES",
+      "source": "cap.oa.parallel-policy@1",
+      "target": "cap.oa.expense-approval-control@1",
+      "reason": "这一本期费用执行走查需有源单修订，审批只确认权限和决定，不写财务执行结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "strength": "SOFT"
+    },
+    {
+      "id": "rel.check.oa.quorum-execution-version.related-to.tech.oa.quorum-callback-replay",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.oa.quorum-execution-version@1",
+      "target": "tech.oa.quorum-callback-replay@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    }
+  ]
+}

@@ -5164,6 +5164,91 @@
       ],
       "reviewStatus": "EXTRACTED",
       "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.feishu.member-departure": {
+      "product": "飞书",
+      "publisherGroup": "飞书",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.microsoft.entra-lifecycle-templates": {
+      "product": "Microsoft Entra ID Governance",
+      "publisherGroup": "Microsoft",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations",
+        "engineering"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.frappe.hr-boarding-controller": {
+      "product": "Frappe HR",
+      "publisherGroup": "Frappe",
+      "official": true,
+      "dimensions": [
+        "open-source",
+        "implementation",
+        "engineering"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "GPL-3.0，固定提交，仅释义与链接"
+    },
+    "src.feishu.service-ticket-center": {
+      "product": "飞书服务台",
+      "publisherGroup": "飞书",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.microsoft.customer-service-sla": {
+      "product": "Dynamics 365 Customer Service",
+      "publisherGroup": "Microsoft",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.zendesk.closed-ticket-follow-up": {
+      "product": "Zendesk Support",
+      "publisherGroup": "Zendesk",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.chatwoot.conversation-status": {
+      "product": "Chatwoot",
+      "publisherGroup": "Chatwoot",
+      "official": true,
+      "dimensions": [
+        "open-source",
+        "implementation",
+        "engineering"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "该文件位于非 enterprise 路径，MIT Expat；仅释义与链接。"
     }
   },
   "candidates": [

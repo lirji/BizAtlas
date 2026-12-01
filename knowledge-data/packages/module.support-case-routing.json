@@ -1,0 +1,146 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-69",
+  "id": "pkg.module.support-case-routing",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "通用客户服务工单与时效研究包",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "客户服务将邮件、在线消息或人工提出的问题转成可追踪服务请求。服务团队管理责任、承诺时效与处理过程，区分企业自营、共享服务及外包坐席数据范围。本批覆盖一线到专家的工单改派与结案续办。",
+  "members": [
+    {
+      "ref": "case.support.case-routing-practices@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.support.case-routing@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.support.queue-assignment@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.support.case-closure@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.support.case-clock@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "scn.support.queue-assignment@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "fn.support.queue-assignment@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "rule.support.queue-assignment@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "scn.support.case-followup@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "fn.support.case-followup@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "rule.support.case-followup@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "ux.support.agent-case-workspace@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "ux.support.supervisor-case-workspace@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "model.support.case-ownership-clock@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "access.support.ticket-disclosure@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "flow.support.case-routing@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "metric.support.first-response-within-sla@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "check.support.case-routing@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "access.consumer.profile-order-grants@1",
+      "role": "REQUIRED",
+      "reason": "依适用条件复用的上游和邻接任务"
+    },
+    {
+      "ref": "check.commerce.support.transfer-receipts@1",
+      "role": "REQUIRED",
+      "reason": "依适用条件复用的上游和邻接任务"
+    },
+    {
+      "ref": "cap.crm.customer-records@1",
+      "role": "REQUIRED",
+      "reason": "依适用条件复用的上游和邻接任务"
+    }
+  ],
+  "relations": [
+    "rel.cap.support.case-routing.contains.cap.support.queue-assignment@1",
+    "rel.cap.support.case-routing.contains.cap.support.case-closure@1",
+    "rel.cap.support.queue-assignment.contains.cap.support.case-clock@1",
+    "rel.cap.support.queue-assignment.has-scenario.scn.support.queue-assignment@1",
+    "rel.cap.support.case-clock.has-scenario.scn.support.queue-assignment@1",
+    "rel.scn.support.queue-assignment.realized-by.fn.support.queue-assignment@1",
+    "rel.rule.support.queue-assignment.governs.fn.support.queue-assignment@1",
+    "rel.cap.support.case-closure.has-scenario.scn.support.case-followup@1",
+    "rel.scn.support.case-followup.realized-by.fn.support.case-followup@1",
+    "rel.rule.support.case-followup.governs.fn.support.case-followup@1",
+    "rel.ux.support.agent-case-workspace.related-to.fn.support.case-followup@1",
+    "rel.ux.support.supervisor-case-workspace.related-to.fn.support.queue-assignment@1",
+    "rel.access.support.ticket-disclosure.related-to.ux.support.agent-case-workspace@1",
+    "rel.access.support.ticket-disclosure.related-to.ux.support.supervisor-case-workspace@1",
+    "rel.access.support.ticket-disclosure.related-to.model.support.case-ownership-clock@1",
+    "rel.flow.support.case-routing.related-to.model.support.case-ownership-clock@1",
+    "rel.metric.support.first-response-within-sla.related-to.flow.support.case-routing@1",
+    "rel.check.support.case-routing.related-to.flow.support.case-routing@1",
+    "rel.cap.support.queue-assignment.requires.cap.crm.customer-records@1",
+    "rel.fn.support.case-followup.related-to.access.consumer.profile-order-grants@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "跨租户外包席位、企业日历、服务合同、渠道附件与隐私策略待真实客户验证。",
+    "智能分派、呼叫中心排班、现场派工与退款执行未纳入本批。"
+  ],
+  "reviewTrigger": "来源、授权、边界或实际流程变化时复核"
+}

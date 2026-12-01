@@ -410,19 +410,24 @@ def verify_map_presentations(cards, edges, plans):
             require(transition["evidence"] in body["steps"] or transition["evidence"] in body["branches"],
                     f"{exact}: state transition needs an exact excerpt")
     for module, review in data["modules"].items():
-        plan = next(p for p in plans if p["sequence"] == review["since"])
-        catalog = read(DATA / plan["catalog"])
-        modules = {m["key"]: set(m["refs"]) for topic in catalog["topics"].values()
-                   for group in topic.get("moduleGroups", []) for m in group["modules"]}
-        require(module in modules and set(review["anchors"]) <= modules[module],
-                f"{module}: review must match the source release and module")
-        if review["since"] >= 46 and review["depth"] in {"D2", "D3"}:
-            teaching = read(DATA / plan["design"]["teaching"])
-            task_refs = {link["ref"] for guide in teaching.get("modules", {}).get(module, [])
-                         for chapter in guide["chapters"] if chapter["key"] == "acceptance"
-                         for link in chapter["links"]}
-            require(any(exact in task_refs and cards[exact]["type"] == "CHECK" for exact in review["anchors"]),
-                    f"{module}: D2/D3 needs the scoped task and its exact check in the module guide")
+        while review:
+            plan = next(p for p in plans if p["sequence"] == review["since"])
+            catalog = read(DATA / plan["catalog"])
+            modules = {m["key"]: set(m["refs"]) for topic in catalog["topics"].values()
+                       for group in topic.get("moduleGroups", []) for m in group["modules"]}
+            require(module in modules and set(review["anchors"]) <= modules[module],
+                    f"{module}: review must match the source release and module")
+            if review["since"] >= 46 and review["depth"] in {"D2", "D3"}:
+                teaching = read(DATA / plan["design"]["teaching"])
+                task_refs = {link["ref"] for guide in teaching.get("modules", {}).get(module, [])
+                             for chapter in guide["chapters"] if chapter["key"] == "acceptance"
+                             for link in chapter["links"]}
+                require(any(exact in task_refs and cards[exact]["type"] == "CHECK" for exact in review["anchors"]),
+                        f"{module}: D2/D3 needs the scoped task and its exact check in the module guide")
+            previous = review.get("previous")
+            require(previous is None or previous["since"] < review["since"],
+                    f"{module}: historical reviews must predate the current review")
+            review = previous
 
 
 def verify_baseline_audit(edges):

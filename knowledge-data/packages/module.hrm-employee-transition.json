@@ -1,0 +1,148 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-68",
+  "id": "pkg.module.hrm-employee-transition",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "员工异动与离职交接研究包",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "HRM 维护雇佣关系与组织安排，帮助企业从录用、入职、调岗到离职交接。此批深入调岗和离职，复用 OA 决策、账号授权和资产交接；考勤、薪酬、劳动法律效力和各地保留期限待专业核验。",
+  "members": [
+    {
+      "ref": "cap.hrm.employee-transition@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.hrm.separation@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.hrm.mover@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.hrm.separation-receipts@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "case.hrm.transition-practices@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "scn.hrm.mover@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "fn.hrm.mover@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "rule.hrm.mover@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "scn.hrm.separation@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "fn.hrm.separation@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "rule.hrm.separation@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "ux.hrm.transition-desk@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "ux.hrm.separation-desk@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "model.hrm.transition-receipts@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "access.hrm.transition-boundaries@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "flow.hrm.transition-receipts@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "tech.hrm.transition-reconcile@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "metric.hrm.mandatory-handover-on-time@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "check.hrm.transition-receipts@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.oa.parallel-policy@1",
+      "role": "REQUIRED",
+      "reason": "依适用条件复用的上游和邻接任务"
+    },
+    {
+      "ref": "fn.oa.withdraw-expense-instance@1",
+      "role": "REQUIRED",
+      "reason": "依适用条件复用的上游和邻接任务"
+    }
+  ],
+  "relations": [
+    "rel.cap.hrm.employee-transition.contains.cap.hrm.separation@1",
+    "rel.cap.hrm.employee-transition.contains.cap.hrm.mover@1",
+    "rel.cap.hrm.separation.contains.cap.hrm.separation-receipts@1",
+    "rel.cap.hrm.mover.has-scenario.scn.hrm.mover@1",
+    "rel.scn.hrm.mover.realized-by.fn.hrm.mover@1",
+    "rel.rule.hrm.mover.governs.fn.hrm.mover@1",
+    "rel.cap.hrm.separation.has-scenario.scn.hrm.separation@1",
+    "rel.cap.hrm.separation-receipts.has-scenario.scn.hrm.separation@1",
+    "rel.scn.hrm.separation.realized-by.fn.hrm.separation@1",
+    "rel.rule.hrm.separation.governs.fn.hrm.separation@1",
+    "rel.ux.hrm.transition-desk.related-to.fn.hrm.mover@1",
+    "rel.ux.hrm.transition-desk.related-to.fn.hrm.separation@1",
+    "rel.ux.hrm.separation-desk.related-to.fn.hrm.separation@1",
+    "rel.access.hrm.transition-boundaries.related-to.ux.hrm.transition-desk@1",
+    "rel.access.hrm.transition-boundaries.related-to.ux.hrm.separation-desk@1",
+    "rel.access.hrm.transition-boundaries.related-to.model.hrm.transition-receipts@1",
+    "rel.flow.hrm.transition-receipts.related-to.model.hrm.transition-receipts@1",
+    "rel.tech.hrm.transition-reconcile.related-to.flow.hrm.transition-receipts@1",
+    "rel.metric.hrm.mandatory-handover-on-time.related-to.flow.hrm.transition-receipts@1",
+    "rel.check.hrm.transition-receipts.related-to.flow.hrm.transition-receipts@1",
+    "rel.cap.hrm.separation.requires.cap.oa.parallel-policy@1",
+    "rel.cap.hrm.mover.related-to.fn.oa.withdraw-expense-instance@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "不同用工类型的审批主体、通知及离职生效规则需本地专业核验。",
+    "特权会话、代管数据、设备折旧与薪酬切算由各权威系统定义。"
+  ],
+  "reviewTrigger": "来源、授权、边界或实际流程变化时复核"
+}

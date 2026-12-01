@@ -250,14 +250,22 @@ class ExploreRead {
             definition = members.stream().filter(card -> "CAPABILITY".equals(card.get("type"))).findFirst()
                     .map(card -> string(card, "summary")).orElseGet(() -> string(members.getFirst(), "summary"));
         }
-        var depth = moduleReviews.path(key);
-        boolean reviewed = view.context != null && count > 0 && depth.isObject()
-                && view.context.sequence() >= depth.path("since").asLong()
-                && strings(depth.path("anchors")).stream().allMatch(anchor -> view.byExactRef(anchor) != null);
+        String depth = view.context == null || count == 0 ? null : reviewedDepth(view, moduleReviews.path(key));
         return row("key", key, "title", t(module, "title"), "domain", t(module, "domain"),
                 "status", count == 0 ? "PLANNED" : "CANDIDATE", "count", count, "description", definition, "counts", counts,
-                "depth", reviewed ? t(depth, "depth") : null,
+                "depth", depth,
                 "availability", count > 0 ? "READABLE" : module.path("refs").isEmpty() ? "PLANNED" : "NO_READABLE_REFERENCE");
+    }
+
+    /** 深度升版后，历史发行继续使用当期可读的验收，而当前发行按新证据判断。 */
+    private String reviewedDepth(View view, JsonNode review) {
+        for (var candidate = review; candidate.isObject(); candidate = candidate.path("previous")) {
+            if (view.context.sequence() >= candidate.path("since").asLong()
+                    && strings(candidate.path("anchors")).stream().allMatch(anchor -> view.byExactRef(anchor) != null)) {
+                return t(candidate, "depth");
+            }
+        }
+        return null;
     }
 
     /** 项目复用总览的精确成员及当前披露规则，无须复制资料到项目表。 */
