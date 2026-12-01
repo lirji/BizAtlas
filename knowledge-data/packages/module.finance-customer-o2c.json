@@ -1,0 +1,177 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-36",
+  "id": "pkg.module.finance-customer-o2c",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "企业应收、核销与对账研究包",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "同一核算主体、本币企业销售应收，包含收款、核销、折让、逾期与对账。法定确认条件由适用准则、合同和财务政策判断。",
+  "members": [
+    {
+      "ref": "cap.finance.customer-o2c@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 从销售履约到客户收款"
+    },
+    {
+      "ref": "scn.finance.customer-o2c@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 分两批交付后仍有三千二百元应收"
+    },
+    {
+      "ref": "cap.finance.confirm-b2b-receivable@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 签收依据、应收确认与开票"
+    },
+    {
+      "ref": "scn.finance.confirm-b2b-receivable@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 首车实交六十件，仅五十五件进入候选应收"
+    },
+    {
+      "ref": "cap.finance.allocate-customer-receipt@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 预收、部分与合并收款核销"
+    },
+    {
+      "ref": "scn.finance.allocate-customer-receipt@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 预收冲首单、后续到账分配两单"
+    },
+    {
+      "ref": "cap.finance.resolve-customer-statement@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 客户对账、拒收、退货与折让"
+    },
+    {
+      "ref": "scn.finance.resolve-customer-statement@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 首批交易批准三百元价差折让"
+    },
+    {
+      "ref": "cap.finance.customer-dunning-aging@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 账龄、催收、争议与坏账待批"
+    },
+    {
+      "ref": "scn.finance.customer-dunning-aging@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 跨月到账时回看期末对账"
+    },
+    {
+      "ref": "fn.finance.prepare-accepted-delivery-ar@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 从有效签收生成应收复核单"
+    },
+    {
+      "ref": "fn.finance.allocate-b2b-payment@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 确认预收并分配到一张或多张应收单"
+    },
+    {
+      "ref": "fn.finance.resolve-b2b-ar-difference@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 复核客户对账、拒收和非现金调整"
+    },
+    {
+      "ref": "fn.finance.schedule-approved-dunning@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 发起催收与坏账审批"
+    },
+    {
+      "ref": "rule.finance.customer-fund-allocation-limits@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 收款分配同时受现金余额和应收余量约束"
+    },
+    {
+      "ref": "rule.finance.customer-return-discount-split@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 退货、销售折让与现金退款各留凭证"
+    },
+    {
+      "ref": "rule.finance.ar-as-of-period@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 跨期对账按截止已生效明细复算"
+    },
+    {
+      "ref": "model.finance.customer-ar-allocation@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 应收、银行流水与核销更正的精确标识"
+    },
+    {
+      "ref": "metric.finance.o2c-cash-and-aging@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 应收余额、回款率与账龄经营看板"
+    },
+    {
+      "ref": "check.finance.o2c-receipt-and-late-statement@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 验收预收、部分/合并核销、折让、逾期和余额"
+    },
+    {
+      "ref": "case.finance.o2c-ar-product-variants@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 应收、分配、抵销和收入条件的产品差异"
+    },
+    {
+      "ref": "ux.finance.customer-receipt-allocation-desk@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 应收确认与多单收款核销台"
+    },
+    {
+      "ref": "ux.finance.customer-statement-difference-desk@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 客户对账、折让与逾期复核台"
+    },
+    {
+      "ref": "flow.finance.order-to-cash@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 企业订单到收款全链路泳道"
+    },
+    {
+      "ref": "scn.finance.enterprise-o2c-solution@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 企业订单到收款建设方案"
+    }
+  ],
+  "relations": [
+    "rel.cap.finance.customer-o2c.has-scenario.scn.finance.customer-o2c@1",
+    "rel.cap.finance.customer-o2c.contains.cap.finance.confirm-b2b-receivable@1",
+    "rel.cap.finance.confirm-b2b-receivable.has-scenario.scn.finance.confirm-b2b-receivable@1",
+    "rel.cap.finance.customer-o2c.contains.cap.finance.allocate-customer-receipt@1",
+    "rel.cap.finance.allocate-customer-receipt.has-scenario.scn.finance.allocate-customer-receipt@1",
+    "rel.cap.finance.customer-o2c.contains.cap.finance.resolve-customer-statement@1",
+    "rel.cap.finance.resolve-customer-statement.has-scenario.scn.finance.resolve-customer-statement@1",
+    "rel.cap.finance.customer-o2c.contains.cap.finance.customer-dunning-aging@1",
+    "rel.cap.finance.customer-dunning-aging.has-scenario.scn.finance.customer-dunning-aging@1",
+    "rel.scn.finance.confirm-b2b-receivable.realized-by.fn.finance.prepare-accepted-delivery-ar@1",
+    "rel.scn.finance.allocate-customer-receipt.realized-by.fn.finance.allocate-b2b-payment@1",
+    "rel.scn.finance.resolve-customer-statement.realized-by.fn.finance.resolve-b2b-ar-difference@1",
+    "rel.scn.finance.customer-dunning-aging.realized-by.fn.finance.schedule-approved-dunning@1",
+    "rel.rule.finance.customer-fund-allocation-limits.governs.fn.finance.allocate-b2b-payment@1",
+    "rel.rule.finance.customer-return-discount-split.governs.fn.finance.resolve-b2b-ar-difference@1",
+    "rel.rule.finance.ar-as-of-period.governs.fn.finance.schedule-approved-dunning@1",
+    "rel.check.finance.o2c-receipt-and-late-statement.related-to.fn.finance.allocate-b2b-payment@1",
+    "rel.ux.finance.customer-receipt-allocation-desk.related-to.fn.finance.prepare-accepted-delivery-ar@1",
+    "rel.ux.finance.customer-receipt-allocation-desk.related-to.fn.finance.allocate-b2b-payment@1",
+    "rel.ux.finance.customer-statement-difference-desk.related-to.fn.finance.resolve-b2b-ar-difference@1",
+    "rel.ux.finance.customer-statement-difference-desk.related-to.fn.finance.schedule-approved-dunning@1",
+    "rel.flow.finance.order-to-cash.references.cap.finance.customer-o2c@1",
+    "rel.flow.finance.order-to-cash.references.ux.finance.customer-receipt-allocation-desk@1",
+    "rel.flow.finance.order-to-cash.references.ux.finance.customer-statement-difference-desk@1",
+    "rel.flow.finance.order-to-cash.references.check.finance.o2c-receipt-and-late-statement@1",
+    "rel.flow.finance.order-to-cash.references.case.finance.o2c-ar-product-variants@1",
+    "rel.cap.finance.customer-o2c.requires.cap.erp.order-delivery-commitment@1",
+    "rel.cap.finance.customer-o2c.has-scenario.scn.finance.enterprise-o2c-solution@1",
+    "rel.scn.finance.enterprise-o2c-solution.references.flow.finance.order-to-cash@1"
+  ],
+  "dependsOn": [
+    "pkg.module.erp-sales-o2c@1",
+    "pkg.module.finance-supplier-payment-bank@1"
+  ],
+  "gaps": [
+    "银行接口、真实客户回单、税票与收入判断、集团与跨币种收款、坏账会计及税务处理分别核验。"
+  ],
+  "reviewTrigger": "来源、企业规则或系统职责范围变化时复核"
+}

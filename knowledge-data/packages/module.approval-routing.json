@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-36",
+  "id": "pkg.module.approval-routing",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "企业协同审批提交及版本冲突研究包",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "通用审批协同，覆盖提交、再次确认、转派、超期、并发和撤回。业务权威状态由批准后的领域执行回执维护。",
+  "members": [
+    {
+      "ref": "cap.approval.routing@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 审批提交、代理与业务回执"
+    },
+    {
+      "ref": "scn.approval.routing@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 客户信用超额需要审批而业务状态仍挂起"
+    },
+    {
+      "ref": "cap.approval.submit-snapshot@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 审批提交与材料快照"
+    },
+    {
+      "ref": "scn.approval.submit-snapshot@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 同一授信申请重复提交"
+    },
+    {
+      "ref": "cap.approval.delegate-task@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 审批任务转派与责任回收"
+    },
+    {
+      "ref": "scn.approval.delegate-task@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 审批人离岗由有权人员接手"
+    },
+    {
+      "ref": "cap.approval.concurrent-resolve@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 并发更新及审批版本冲突"
+    },
+    {
+      "ref": "scn.approval.concurrent-resolve@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 两位处理人同时操作同一任务"
+    },
+    {
+      "ref": "cap.approval.withdraw-request@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 撤回审批及执行中回查"
+    },
+    {
+      "ref": "scn.approval.withdraw-request@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 撤回与批准同时抵达"
+    },
+    {
+      "ref": "cap.approval.overdue-reminder@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 审批超期提醒与升级跟进"
+    },
+    {
+      "ref": "scn.approval.overdue-reminder@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 授信审批超时但已有约定补件"
+    },
+    {
+      "ref": "fn.approval.reconcile-application-route@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 提交、转派及更正决策版本"
+    },
+    {
+      "ref": "rule.approval.version-and-owner@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 当前任务版本与处理人都必须有权"
+    },
+    {
+      "ref": "check.approval.concurrent-decision-and-overdue@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 验收转派、撤回和超期响应"
+    },
+    {
+      "ref": "ux.approval.routing-and-conflict-desk@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 审批任务转派与冲突复核台"
+    }
+  ],
+  "relations": [
+    "rel.cap.approval.routing.has-scenario.scn.approval.routing@1",
+    "rel.cap.approval.routing.contains.cap.approval.submit-snapshot@1",
+    "rel.cap.approval.submit-snapshot.has-scenario.scn.approval.submit-snapshot@1",
+    "rel.cap.approval.routing.contains.cap.approval.delegate-task@1",
+    "rel.cap.approval.delegate-task.has-scenario.scn.approval.delegate-task@1",
+    "rel.cap.approval.routing.contains.cap.approval.concurrent-resolve@1",
+    "rel.cap.approval.concurrent-resolve.has-scenario.scn.approval.concurrent-resolve@1",
+    "rel.cap.approval.routing.contains.cap.approval.withdraw-request@1",
+    "rel.cap.approval.withdraw-request.has-scenario.scn.approval.withdraw-request@1",
+    "rel.cap.approval.routing.contains.cap.approval.overdue-reminder@1",
+    "rel.cap.approval.overdue-reminder.has-scenario.scn.approval.overdue-reminder@1",
+    "rel.scn.approval.routing.realized-by.fn.approval.reconcile-application-route@1",
+    "rel.rule.approval.version-and-owner.governs.fn.approval.reconcile-application-route@1",
+    "rel.check.approval.concurrent-decision-and-overdue.related-to.fn.approval.reconcile-application-route@1",
+    "rel.ux.approval.routing-and-conflict-desk.related-to.fn.approval.reconcile-application-route@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "跨组织会签、复杂加签、供应商/离职代理权限及合规证据继续补样本。"
+  ],
+  "reviewTrigger": "来源、企业规则或系统职责范围变化时复核"
+}

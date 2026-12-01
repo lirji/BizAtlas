@@ -1892,6 +1892,186 @@
       ],
       "reviewStatus": "EXTRACTED",
       "license": "GPL-3.0，固定提交，仅释义与链接"
+    },
+    "src.kingdee.customer-ar": {
+      "product": "金蝶云星空",
+      "publisherGroup": "金蝶",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "help",
+        "operations",
+        "product"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.kingdee.customer-quick-clearing": {
+      "product": "金蝶云星空",
+      "publisherGroup": "金蝶",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "help",
+        "operations",
+        "product"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.kingdee.customer-statement": {
+      "product": "金蝶云星空",
+      "publisherGroup": "金蝶",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "help",
+        "operations",
+        "product"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.frappe.accounts-receivable-and-payable": {
+      "product": "ERPNext",
+      "publisherGroup": "Frappe",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations",
+        "product"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.frappe.dunning": {
+      "product": "ERPNext",
+      "publisherGroup": "Frappe",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations",
+        "product"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.frappe.accounting-for-bad-debts": {
+      "product": "ERPNext",
+      "publisherGroup": "Frappe",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations",
+        "product"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.frappe.sales-invoice": {
+      "product": "ERPNext",
+      "publisherGroup": "Frappe",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations",
+        "product"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.frappe.allocating-credit-note-and-payment": {
+      "product": "ERPNext",
+      "publisherGroup": "Frappe",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations",
+        "product"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.erpnext.code-payment-reconciliation": {
+      "product": "ERPNext",
+      "publisherGroup": "Frappe",
+      "official": true,
+      "dimensions": [
+        "open-source",
+        "engineering",
+        "implementation"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "GPL-3.0，固定提交，仅释义与链接"
+    },
+    "src.odoo.v19-credit-notes": {
+      "product": "Odoo 19",
+      "publisherGroup": "Odoo",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "rule",
+        "product",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.sap.partial-residual": {
+      "product": "SAP S/4HANA Cloud",
+      "publisherGroup": "SAP",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "rule",
+        "product"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.mof.revenue-obligation": {
+      "product": "财政部公开准则执行通知",
+      "publisherGroup": "中华人民共和国财政部",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "rule"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.feishu.approval-admin": {
+      "product": "飞书审批",
+      "publisherGroup": "飞书",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "help",
+        "operations",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.flowable.bpmn-constructs": {
+      "product": "Flowable BPMN",
+      "publisherGroup": "Flowable",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "engineering",
+        "product"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
     }
   },
   "candidates": [

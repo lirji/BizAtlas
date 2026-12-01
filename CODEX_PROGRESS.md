@@ -1,5 +1,6 @@
-# BizAtlas · 企业经营业务链路深化
+# BizAtlas · 订单到收款与知识质量
 
-- 任务分支 `feat/enterprise-logistics-chains`，基线 `6bae855`。保留原有未跟踪 `.idea/`。
-- R33 WMS 出库装车及 R34 TMS 签收、逆向和运费对账已同步本地主库。逐卡、浏览器、规划、知识包、AI 与只读 MCP 回执见[实施状态](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#企业经营链路与仓运交付)，证据位于 `.runtime/logistics-chains/`。
-- 工作台 #11–#14 的知识交付见上述回执。下一批从 #15–#16 的[订单到收款链路](docs/delivery/bizatlas-v1/DELIVERY_PLAN.md#企业经营的六条端到端链路)恢复，同时按台账推进旧知识复核和真实承运证据。
+- 任务分支 `feat/o2c-quality-balance`，基线 `1fb9e59`，销售侧 R35 提交 `0b6e0d8`，财务侧及审批 R36 随本次提交。本地主库已同步 R35/R36。保留原有 `.idea/`。
+- [运行与交付记录](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#订单到收款与审批协同) 记载附件 15 与工作台 #15–#16 的实现、证据和质量同口径表。[知识台账](KNOWLEDGE_PROGRESS.md) 维护存量。[建设路线](docs/delivery/bizatlas-v1/DELIVERY_PLAN.md#企业经营的六条端到端链路) 维护下一批。
+- 已通过静态、OpenAPI、真实 MySQL、Java 6 项、Playwright 43 项、60 页窄屏、规划和四格式导出、MCP 与 DeepSeek 构拟案例核对。本地证据及发布回执保存在 `.runtime/o2c/`。按任务分支与远程 `main` 的实际提交核对 GitHub CI。
+- 下一主线 P2M 已登记 #17–#18。并行 SaaS 已登记 #19–#20。正式领域证据及应用条件仍按交付记录取证。

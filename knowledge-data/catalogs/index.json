@@ -1,5 +1,5 @@
 {
-  "version": "seed-35",
+  "version": "seed-36",
   "classification": {
     "terminal": [
       "terminal.ops",
@@ -3164,46 +3164,58 @@
           "groups": [
             {
               "level": "L1",
-              "title": "审批管理",
-              "status": "PLANNED",
+              "title": "审批提交、代理与业务回执",
+              "status": "CANDIDATE",
               "children": [
                 {
                   "level": "L2",
-                  "title": "提交",
-                  "status": "PLANNED",
+                  "title": "审批提交与材料快照",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-08a85f4ab4ba"
+                  "key": "planned-08a85f4ab4ba",
+                  "ref": "cap.approval.submit-snapshot@1",
+                  "definition": "使用原业务键和修订建立申请，冻结所审资料与权限。"
                 },
                 {
                   "level": "L2",
-                  "title": "转派",
-                  "status": "PLANNED",
+                  "title": "审批任务转派与责任回收",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-605f140d972e"
+                  "key": "planned-605f140d972e",
+                  "ref": "cap.approval.delegate-task@1",
+                  "definition": "只允许有权转派，由有效接手人继续原任务。"
                 },
                 {
                   "level": "L2",
-                  "title": "并发更新",
-                  "status": "PLANNED",
+                  "title": "并发更新及审批版本冲突",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-368f214b2e05"
+                  "key": "planned-368f214b2e05",
+                  "ref": "cap.approval.concurrent-resolve@1",
+                  "definition": "提交操作比较版本，当前任务只确认一个有效决定。"
                 },
                 {
                   "level": "L2",
-                  "title": "撤回",
-                  "status": "PLANNED",
+                  "title": "撤回审批及执行中回查",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-6b5819895525"
+                  "key": "planned-6b5819895525",
+                  "ref": "cap.approval.withdraw-request@1",
+                  "definition": "按现态判断能否撤回，已完成的业务审批转更正路径。"
                 },
                 {
                   "level": "L2",
-                  "title": "超期提醒",
-                  "status": "PLANNED",
+                  "title": "审批超期提醒与升级跟进",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-4e872d073245"
+                  "key": "planned-4e872d073245",
+                  "ref": "cap.approval.overdue-reminder@1",
+                  "definition": "按规则和工作日历生成可追溯提醒。"
                 }
               ],
-              "key": "planned-3d12505f9433"
+              "key": "planned-3d12505f9433",
+              "ref": "cap.approval.routing@1",
+              "definition": "用审批版本串起提交、分派、并发决定、撤回及超期。授权决定与实际业务执行分开追踪。"
             },
             {
               "key": "node.cap.backoffice.review",
@@ -3331,6 +3343,51 @@
               "refs": [
                 "cap.generic.audit@2"
               ]
+            },
+            {
+              "key": "module.b-end.approval-routing",
+              "title": "审批提交、转派与并发复核",
+              "domain": "domain.approval",
+              "refs": [
+                "cap.approval.routing@1",
+                "scn.approval.routing@1",
+                "cap.approval.submit-snapshot@1",
+                "scn.approval.submit-snapshot@1",
+                "cap.approval.delegate-task@1",
+                "scn.approval.delegate-task@1",
+                "cap.approval.concurrent-resolve@1",
+                "scn.approval.concurrent-resolve@1",
+                "cap.approval.withdraw-request@1",
+                "scn.approval.withdraw-request@1",
+                "cap.approval.overdue-reminder@1",
+                "scn.approval.overdue-reminder@1",
+                "fn.approval.reconcile-application-route@1",
+                "rule.approval.version-and-owner@1",
+                "check.approval.concurrent-decision-and-overdue@1",
+                "ux.approval.routing-and-conflict-desk@1"
+              ],
+              "definition": "通用审批协同，覆盖提交、再次确认、转派、超期、并发和撤回。业务权威状态由批准后的领域执行回执维护。",
+              "objects": [
+                "审批实例",
+                "版本与表单快照",
+                "待办任务",
+                "转派记录",
+                "撤回通知",
+                "超期记录",
+                "业务回执"
+              ],
+              "lifecycle": [
+                "提交",
+                "分配",
+                "催办或转派",
+                "有权决定",
+                "取消或执行",
+                "复核回执"
+              ],
+              "gaps": [
+                "跨组织会签、复杂加签、供应商/离职代理权限及合规证据继续补样本。"
+              ],
+              "researchPack": "pkg.module.approval-routing@1"
             }
           ]
         },
@@ -7369,7 +7426,7 @@
         "ecommerce",
         "oa"
       ],
-      "gap": "已建设普通供应商部分付款、银行勾对和未达处理。应收账龄、总账关账与资金预测待独立研究。",
+      "gap": "普通本币企业应收、预收与部分收款以及供应商应付、付款与银行勾对已有候选设计。集团财务、税、银行实接、全面月结与报告仍待建设。",
       "domains": {
         "domain.enterprise-finance": {
           "title": "企业财务与资金管理",
@@ -7404,6 +7461,52 @@
               "status": "CANDIDATE",
               "ref": "cap.finance.supplier-payment-bank@1",
               "definition": "财务分开跟踪供应商应付的分配结果、付款执行结果与银行流水的勾对状态，可追踪在途和未达。"
+            },
+            {
+              "key": "finance.customer-o2c",
+              "level": "L1",
+              "children": [
+                {
+                  "key": "finance.confirm-b2b-receivable",
+                  "level": "L2",
+                  "children": [],
+                  "title": "签收依据、应收确认与开票",
+                  "status": "CANDIDATE",
+                  "ref": "cap.finance.confirm-b2b-receivable@1",
+                  "definition": "按合同、关联履约凭证及财务政策确认业务应收。会计收入、发票和到账有各自的判断与时间。"
+                },
+                {
+                  "key": "finance.allocate-customer-receipt",
+                  "level": "L2",
+                  "children": [],
+                  "title": "预收、部分与合并收款核销",
+                  "status": "CANDIDATE",
+                  "ref": "cap.finance.allocate-customer-receipt@1",
+                  "definition": "把银行到账作为资金事实，按当前应收和账户分配。预收在入账后保留未分配余额。"
+                },
+                {
+                  "key": "finance.resolve-customer-statement",
+                  "level": "L2",
+                  "children": [],
+                  "title": "客户对账、拒收、退货与折让",
+                  "status": "CANDIDATE",
+                  "ref": "cap.finance.resolve-customer-statement@1",
+                  "definition": "按客户、主体、币种和截止期逐行对账，区分退回实物、价格折让、退款和收款未分配。"
+                },
+                {
+                  "key": "finance.customer-dunning-aging",
+                  "level": "L2",
+                  "children": [],
+                  "title": "账龄、催收、争议与坏账待批",
+                  "status": "CANDIDATE",
+                  "ref": "cap.finance.customer-dunning-aging@1",
+                  "definition": "截止时点分期开列未结应收、已逾期、争议及已核销凭证，保留沟通和审批轨迹。"
+                }
+              ],
+              "title": "从销售履约到客户收款",
+              "status": "CANDIDATE",
+              "ref": "cap.finance.customer-o2c@1",
+              "definition": "业务应收、发票、已到账现金及分配、对账和收入分别记录，按关系回到合同及行级验收。"
             }
           ]
         }
@@ -7464,6 +7567,60 @@
                 "本期为单公司、本币、普通供应商付款。预付款、跨境、银企直联验签、实付退汇会计政策、跨组织结算与月末关账待单独核验。"
               ],
               "researchPack": "pkg.module.finance-supplier-payment-bank@1"
+            },
+            {
+              "key": "module.finance.customer-receivables",
+              "title": "企业应收、收款核销与对账",
+              "domain": "domain.enterprise-finance",
+              "refs": [
+                "cap.finance.customer-o2c@1",
+                "scn.finance.customer-o2c@1",
+                "cap.finance.confirm-b2b-receivable@1",
+                "scn.finance.confirm-b2b-receivable@1",
+                "cap.finance.allocate-customer-receipt@1",
+                "scn.finance.allocate-customer-receipt@1",
+                "cap.finance.resolve-customer-statement@1",
+                "scn.finance.resolve-customer-statement@1",
+                "cap.finance.customer-dunning-aging@1",
+                "scn.finance.customer-dunning-aging@1",
+                "fn.finance.prepare-accepted-delivery-ar@1",
+                "fn.finance.allocate-b2b-payment@1",
+                "fn.finance.resolve-b2b-ar-difference@1",
+                "fn.finance.schedule-approved-dunning@1",
+                "rule.finance.customer-fund-allocation-limits@1",
+                "rule.finance.customer-return-discount-split@1",
+                "rule.finance.ar-as-of-period@1",
+                "model.finance.customer-ar-allocation@1",
+                "metric.finance.o2c-cash-and-aging@1",
+                "check.finance.o2c-receipt-and-late-statement@1",
+                "case.finance.o2c-ar-product-variants@1",
+                "ux.finance.customer-receipt-allocation-desk@1",
+                "ux.finance.customer-statement-difference-desk@1",
+                "flow.finance.order-to-cash@1",
+                "scn.finance.enterprise-o2c-solution@1"
+              ],
+              "definition": "同一核算主体、本币企业销售应收，包含收款、核销、折让、逾期与对账。法定确认条件由适用准则、合同和财务政策判断。",
+              "objects": [
+                "合同履约条件",
+                "应收单及发票",
+                "到账凭证",
+                "预收",
+                "核销分配",
+                "折让与退款凭证",
+                "账龄及客户对账单"
+              ],
+              "lifecycle": [
+                "确认应收",
+                "确认并分配到账",
+                "对账",
+                "差异与逾期",
+                "批准更正",
+                "关账跟踪"
+              ],
+              "gaps": [
+                "银行接口、真实客户回单、税票与收入判断、集团与跨币种收款、坏账会计及税务处理分别核验。"
+              ],
+              "researchPack": "pkg.module.finance-customer-o2c@1"
             }
           ]
         }

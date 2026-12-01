@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-36",
+  "id": "pkg.solution.enterprise-o2c",
+  "version": 1,
+  "kind": "SOLUTION",
+  "title": "企业订单到收款建设方案",
+  "scope": "普通本币企业物料销售，客户授信、分批交付、预收、折让与对账。",
+  "use": "RESEARCH",
+  "owner": "专题编辑角色",
+  "reviewTrigger": "合同、核算制度、银行权限及交付结果发生变化时复核",
+  "members": [
+    {
+      "ref": "scn.finance.enterprise-o2c-solution@1",
+      "role": "REQUIRED",
+      "reason": "实施分期及角色权限"
+    },
+    {
+      "ref": "flow.finance.order-to-cash@1",
+      "role": "REQUIRED",
+      "reason": "证据与权威来源"
+    },
+    {
+      "ref": "check.finance.o2c-receipt-and-late-statement@1",
+      "role": "REQUIRED",
+      "reason": "业务量及金额验证"
+    },
+    {
+      "ref": "cap.erp.order-delivery-commitment@1",
+      "role": "REQUIRED",
+      "reason": "分批交付"
+    }
+  ],
+  "relations": [],
+  "dependsOn": [
+    "pkg.module.finance-customer-o2c@1"
+  ],
+  "gaps": [
+    "真实合同、银行回单字段、收入确认、税、坏账与跨币种需要授权业务样本。"
+  ]
+}

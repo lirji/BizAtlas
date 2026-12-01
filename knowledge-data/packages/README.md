@@ -11,6 +11,9 @@
 | [多商家店铺建设参考组合](solution.marketplace-shop.json) | 限定多商家平台，预览准入、经营状态与申诉的功能路径。 |
 | [企业 ERP 采购与资金对账建设组合](solution.enterprise-procure-to-bank.json) | 复用 ERP、SRM、WMS、付款与银行对账精确版本，提供分期和岗位验收。 |
 | [仓储运输一体化建设方案](solution.warehouse-transport.json) | 复用仓库、运输、供应链调拨与本币财务，包含分批签收、逆向和运费证据。 |
+| [企业订单到收款建设方案](solution.enterprise-o2c.json) | 从 CRM 报价、ERP 授信和仓运回单推导业务应收、部分及合并核销、折让和对账，含岗位菜单、验收和前置依赖。 |
+| [企业报价与合同](module.crm-quote-contract.json) · [授信与分批交付](module.erp-sales-o2c.json) · [客户应收与收款](module.finance-customer-o2c.json) | 按系统引用可冻结的版本、业务规则、功能、岗位页面和适用边界。 |
+| [通用审批流转](module.approval-routing.json) | 复用提交快照、审批转派、并发检查、撤回、回执和超期治理。 |
 | [搜索推荐广告研发参考](ai.search-discovery.json) | 面向 AI 提供搜索、推荐、广告机制及回退的候选资料。 |
 
 

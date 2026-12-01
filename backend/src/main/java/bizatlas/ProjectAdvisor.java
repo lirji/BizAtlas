@@ -32,11 +32,13 @@ final class ProjectAdvisor {
             Map.entry("module.crm.quotation-contract", List.of("企业报价", "合同报价", "签约版本")),
             Map.entry("module.erp.sales", List.of("账期销售", "企业销售订单", "分批交付")),
             Map.entry("module.erp.operating-map", List.of("ERP 全景", "企业资源管理", "ERP 基础资料")),
+            Map.entry("module.finance.customer-receivables", List.of("应收确认", "客户收款", "预收款", "收款核销", "客户对账")),
             Map.entry("module.finance.supplier-payment-bank-reconciliation", List.of("供应商付款", "应付付款", "银行对账", "银行流水勾对")),
             Map.entry("module.tms.shipment-and-freight", List.of("tms", "分批签收", "承运商对账", "运费对账", "拒收退运")),
             Map.entry("module.scm.transfer", List.of("跨仓调拨", "仓间调拨", "在途短少", "scm")),
             Map.entry("module.srm.qualification", List.of("供应商准入", "资质到期", "供应商资格", "srm")),
-            Map.entry("module.oa.expense-approval", List.of("费用审批", "差旅审批", "审批委派", "oa")));
+            Map.entry("module.oa.expense-approval", List.of("费用审批", "差旅审批", "审批委派", "oa")),
+            Map.entry("module.b-end.approval-routing", List.of("审批转派", "审批撤回", "审批并发")));
 
     record Evidence(AtlasRead.Ref ref, String title) {}
     record Candidate(ProjectPlans.Choice choice, String title, String scope, List<String> matched, List<Evidence> evidence, List<String> gaps) {}

@@ -18,6 +18,7 @@
 | 数据分析 | [事件治理与结算漏斗](analytics-events-funnel/README.md) · [行为事件与漏斗研究包](packages/module.analytics-funnel.json) |
 | 企业经营 | [ERP 全景与采购应付复核](erp-business-landscape/README.md) · [供应商付款与银行对账](enterprise-payables-and-bank/README.md) · [建设方案组合](packages/solution.enterprise-procure-to-bank.json) |
 | 仓储运输 | [WMS 波次出库](warehouse-outbound-handoffs/README.md) · [TMS 签收、逆向与运费对账](transport-delivery-and-freight/README.md) · [仓运一体化方案](packages/solution.warehouse-transport.json) |
+| 订单到收款与通用审批 | [企业报价、授信与分批交付](o2c-sales-commitment/README.md) · [企业应收、收款与经营对账](o2c-receivable-settlement/README.md) · [企业 O2C 方案](packages/solution.enterprise-o2c.json) · [通用审批流转](collaboration-approval-routing/README.md) |
 | 模块菜单及页面 | [设计资产](product-design/README.md) |
 | 可复用知识包 | [清单](packages/README.md) · [解析与消费](../docs/knowledge-standard/05-知识包与AI消费.md) |
 | 来源与待核 | [来源登记与研究](sources/README.md) · [待追证研究](drafts/README.md) |

@@ -281,6 +281,26 @@
         "rule.crm.accept-live-quote@1",
         "scn.crm.quote-contract-handoff@1"
       ]
+    },
+    "module.finance.customer-receivables": {
+      "depth": "D3",
+      "since": 36,
+      "anchors": [
+        "ux.finance.customer-receipt-allocation-desk@1",
+        "ux.finance.customer-statement-difference-desk@1",
+        "flow.finance.order-to-cash@1",
+        "model.finance.customer-ar-allocation@1",
+        "check.finance.o2c-receipt-and-late-statement@1"
+      ]
+    },
+    "module.b-end.approval-routing": {
+      "depth": "D2",
+      "since": 36,
+      "anchors": [
+        "ux.approval.routing-and-conflict-desk@1",
+        "rule.approval.version-and-owner@1",
+        "check.approval.concurrent-decision-and-overdue@1"
+      ]
     }
   },
   "flows": {
@@ -863,6 +883,77 @@
           "from": "交付处理中",
           "to": "可交应收复核",
           "evidence": "交付与签收"
+        }
+      ]
+    },
+    "flow.finance.order-to-cash@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": true,
+      "steps": [
+        {
+          "label": "核实客户与商机",
+          "lane": "CRM 销售"
+        },
+        {
+          "label": "确认报价、合同及授信",
+          "lane": "销售与信用岗"
+        },
+        {
+          "label": "销售订单与分批交付",
+          "lane": "ERP / WMS / TMS"
+        },
+        {
+          "label": "确认业务应收及开票范围",
+          "lane": "应收会计"
+        },
+        {
+          "label": "核对到账并分配收款",
+          "lane": "出纳 / 应收会计"
+        },
+        {
+          "label": "处理差异、账龄和经营分析",
+          "lane": "对账 / 销售运营"
+        }
+      ],
+      "branches": [
+        {
+          "clause": 0,
+          "step": 1
+        },
+        {
+          "clause": 1,
+          "step": 2
+        },
+        {
+          "clause": 2,
+          "step": 4
+        },
+        {
+          "clause": 3,
+          "step": 5
+        }
+      ],
+      "transitions": [
+        {
+          "from": "授权待核",
+          "to": "可按合同交付",
+          "evidence": "确认报价、合同及授信"
+        },
+        {
+          "from": "已验收",
+          "to": "应收待复核",
+          "evidence": "确认业务应收及开票范围"
+        },
+        {
+          "from": "收到部分款项",
+          "to": "仍有未核余额",
+          "evidence": "核对到账并分配收款"
+        },
+        {
+          "from": "差异待核",
+          "to": "期末保留差异",
+          "evidence": "跨期差异保留原截止快照"
         }
       ]
     }
