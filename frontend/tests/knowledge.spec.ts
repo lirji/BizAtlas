@@ -806,3 +806,73 @@ test("发行 27 的导入恢复案例、原型及发行 26 隔离", async ({ pag
   await page.goto("/knowledge/ux.admin.import-recovery-desk/1?release=26");
   await expect(page.getByText(/知识、发行或目录不存在|当前不可读/).first()).toBeVisible();
 });
+
+
+test("发行 28 的 WMS 图表及 ERP 业务手册可从真实知识打开", async ({ page }) => {
+  await authenticate(page, "/knowledge/flow.wms.inbound-handoffs/1?release=28");
+  const diagram = page.getByRole("img", { name: /实收 96 件/ });
+  await diagram.scrollIntoViewIfNeeded();
+  await expect(diagram).toBeVisible();
+  await expect.poll(() => diagram.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(1000);
+  await page.goto("/map/erp?module=module.erp.procure-pay&release=28");
+  await page.getByText(/运营手册与学习指南/).click();
+  await expect(page.getByRole("region", { name: "业务手册" })).toContainText("应付岗位怎样完成三单匹配");
+  await systemArea(page, "功能与设计", "运营菜单");
+  const menus = page.locator("#module-menus");
+  await menus.getByRole("link", { name: /应付账款.*匹配差异/ }).click();
+  await expect(page).toHaveURL(/ux\.erp\.invoice-match-review\/1\?release=28/);
+  await expect(page.getByRole("heading", { name: "页面结构预览" })).toBeVisible();
+});
+
+test("按目标推荐系统并显示与排除范围冲突的精确依赖", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await authenticate(page, "/plan");
+  await page.getByLabel("建设目标").fill("采购应付三单匹配，排除仓库收货");
+  await page.getByRole("button", { name: "分析目标并推荐系统" }).click();
+  const region = page.getByRole("region", { name: "系统推荐结果" });
+  await expect(region).toContainText("与排除范围冲突");
+  await expect(region.getByRole("link", { name: /收货/ }).last()).toHaveAttribute("href", /release=\d+/);
+  await region.getByText(/采购收货与应付匹配 · 命中/).click();
+  await region.getByRole("button", { name: "采纳采购收货与应付匹配" }).click();
+  await expect(page.getByText(/选型决定 · 采购收货与应付匹配/)).toBeVisible();
+  await page.getByLabel("建设目标").fill("仓库收货");
+  await expect(region).toBeHidden();
+});
+
+test("建设批次可用持久化链接恢复并逐项显示状态", async ({ page }) => {
+  await authenticate(page, "/manage/tasks");
+  const topic = page.getByRole("combobox", { name: "批次专题" });
+  await topic.fill("搜索推荐广告");
+  await expect(page.getByRole("option", { name: "搜索推荐广告", exact: true })).toBeAttached();
+  await topic.press("ArrowDown");
+  await topic.press("Enter");
+  await page.getByText(/发行 \d+ 的目录缺口/).click();
+  await page.getByText("模块类型覆盖", { exact: true }).click();
+  await page.getByRole("button", { name: "加入查询理解缺项", exact: true }).click();
+  await expect(page.getByLabel("知识标题 1", { exact: true })).toHaveValue("查询理解 · 业务场景");
+  const response = page.waitForResponse((reply) => reply.url().endsWith("/manage/content-tasks/batches") && reply.request().method() === "POST");
+  await page.getByRole("button", { name: "登记批次", exact: true }).click();
+  const saved = await response;
+  expect(saved.status()).toBe(200);
+  const tasks = await saved.json();
+  const region = page.getByRole("region", { name: "批次进度" });
+  await expect(region).toContainText("查询理解 · 业务场景");
+  await expect(region).toContainText("已生成 0 / " + tasks.length);
+  await expect(region.getByRole("button", { name: "生成剩余草稿" })).toBeDisabled();
+  await page.reload();
+  await expect(region).toContainText("查询理解 · 功能");
+});
+
+
+test("发行 29 的 SCM 在途台、SRM 类目资格和 OA 审批原型可直接打开", async ({ page }) => {
+  await authenticate(page, "/map/scm?module=module.scm.transfer&release=29");
+  await page.getByText(/运营手册与学习指南/).click();
+  await expect(page.getByRole("region", { name: "业务手册" })).toContainText("调拨协调员如何核对发运与在途差异");
+  await page.goto("/knowledge/flow.srm.qualification-handoffs/1?release=29");
+  await expect(page.getByRole("figure", { name: "构拟资格范围矩阵 · 模拟数据" })).toBeVisible();
+  await page.goto("/knowledge/ux.oa.expense-approval-desk/1?release=29");
+  await expect(page.getByRole("heading", { name: "页面结构预览" })).toBeVisible();
+  await expect(page.getByText("授权范围与到期", { exact: true }).first()).toBeVisible();
+  await page.goto("/map?release=28");
+  await expect(page.getByRole("link", { name: /SRM 供应商管理/ })).toHaveCount(0);
+});

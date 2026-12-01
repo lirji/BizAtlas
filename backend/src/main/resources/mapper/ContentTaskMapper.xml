@@ -8,6 +8,9 @@
   <select id="tasks" resultType="bizatlas.ContentTaskMapper$TaskRow">
     <include refid="taskFields"/> ORDER BY id DESC LIMIT 100
   </select>
+  <select id="batch" resultType="bizatlas.ContentTaskMapper$TaskRow">
+    <include refid="taskFields"/> AND JSON_UNQUOTE(JSON_EXTRACT(input_details,'$.batch'))=#{batch} ORDER BY id
+  </select>
   <select id="task" resultType="bizatlas.ContentTaskMapper$TaskRow">
     <include refid="taskFields"/> AND id=#{id}
   </select>

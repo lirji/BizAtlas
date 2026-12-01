@@ -23,6 +23,18 @@ class ContentTaskApi {
         return tasks.create(user.getName(), workspace, input);
     }
 
+    @PostMapping("/batches")
+    List<ContentTasks.Task> createBatch(Authentication user, @RequestParam(required = false) String workspace,
+                                        @RequestHeader("Idempotency-Key") String request, @RequestBody ContentTasks.Batch input) {
+        return tasks.createBatch(user.getName(), workspace, request, input);
+    }
+
+    @GetMapping("/batches/{batch}")
+    List<ContentTasks.Task> batch(Authentication user, @RequestParam(required = false) String workspace,
+                                  @PathVariable String batch) {
+        return tasks.readBatch(user.getName(), workspace, batch);
+    }
+
     @PostMapping("/{id}/generate")
     ContentTasks.Task generate(Authentication user, @RequestParam(required = false) String workspace, @PathVariable long id,
                                @RequestBody ContentTasks.Generate input) {

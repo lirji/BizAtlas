@@ -26,6 +26,12 @@ class ProjectPlanApi {
         return plans.create(user.getName(), workspace, request, input);
     }
 
+    @PostMapping("/recommendations")
+    ProjectAdvisor.Advice recommend(Authentication user, @RequestParam(required = false) String workspace,
+                                    @RequestBody ProjectPlans.Recommend input) {
+        return plans.recommend(user.getName(), workspace, input);
+    }
+
     @GetMapping("/{key}")
     ProjectPlans.Plan read(Authentication user, @RequestParam(required = false) String workspace,
                            @PathVariable String key, @RequestParam(required = false) Integer revision) {

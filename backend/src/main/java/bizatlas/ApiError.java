@@ -26,6 +26,7 @@ class ApiError {
     static Problem invalid(String message) { return new Problem(HttpStatus.BAD_REQUEST, "INVALID_ARGUMENT", message); }
     static Problem forbidden() { return new Problem(HttpStatus.FORBIDDEN, "FORBIDDEN", "当前账号没有访问权限"); }
     static Problem changed() { return new Problem(HttpStatus.CONFLICT, "READ_CONTEXT_CHANGED", "发行或权限已变化，请刷新后重试"); }
+    static Problem batchConflict() { return new Problem(HttpStatus.CONFLICT, "BATCH_REQUEST_CONFLICT", "同一批次请求标识已用于其他内容"); }
     static Problem draftConflict() { return new Problem(HttpStatus.CONFLICT, "DRAFT_REVISION_CONFLICT", "草稿已更新，请核对最新保存版本后再提交"); }
     static Problem projectConflict() { return new Problem(HttpStatus.CONFLICT, "PROJECT_REVISION_CONFLICT", "项目修订已变化，请查看最新方案后重试"); }
     static Problem reviewConflict() { return new Problem(HttpStatus.CONFLICT, "REVIEW_STATE_CONFLICT", "审阅状态已变化，请核对进行中的审阅后重试"); }

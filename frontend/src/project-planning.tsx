@@ -19,6 +19,14 @@ const designTypes = ["CAPABILITY", "SCENARIO", "FUNCTION", "UX_PATTERN", "RULE",
 type Decision = typeof decisions[number]["value"];
 interface Choice { topic: string; module: string; decision: Decision }
 interface Brief { goal: string; background?: string; industry?: string; mode?: string; terminal?: string; role?: string; systems: Choice[] }
+type Evidence = Pick<Summary, "ref" | "title">;
+interface Advice {
+  release: number;
+  candidates: { choice: Choice; title: string; scope: string; matched: string[]; evidence: Evidence[]; gaps: string[] }[];
+  dependencies: { source: Evidence; target: Evidence; candidates: Choice[]; reason: string; strength: "HARD" | "SOFT";
+    conditions?: Record<string, unknown>; conflictsWithScope: boolean }[];
+  excluded: string[];
+}
 interface ProjectRow { key: string; title: string; release: number; latestRevision: number }
 interface Project extends ProjectRow {
   revision: number;
@@ -27,7 +35,7 @@ interface Project extends ProjectRow {
 }
 interface ProjectExport extends Omit<Project, "systems"> {
   systems: { choice: Choice; overview?: {
-    key: string; title: string; counts: Record<string, number>; references: Pick<Summary, "ref" | "type" | "title">[]; gaps: string[];
+    key: string; title: string; counts: Record<string, number>; references: Pick<Summary, "ref" | "type" | "title">[]; gaps: string[]; dependencies: ModuleOverview["dependencies"];
   } }[];
 }
 interface FormValues extends Omit<Brief, "systems"> {
@@ -36,6 +44,12 @@ interface FormValues extends Omit<Brief, "systems"> {
   decisions?: Record<string, Decision>;
 }
 type Format = "JSON" | "MARKDOWN" | "PRD" | "CODEX";
+
+function toBrief({ title, selected, decisions, ...context }: FormValues): Brief {
+  return { ...context, systems: (selected || []).map((key) => ({
+    module: key, topic: key.split(".")[1], decision: decisions?.[key] || "UNCONFIRMED",
+  })) };
+}
 
 function idempotencyKey(previous: { payload: string; key: string } | undefined, payload: object) {
   const body = JSON.stringify(payload);
@@ -77,11 +91,9 @@ function ProjectEditor({ release, project, onSaved }: { release: number; project
   const selected = Form.useWatch("selected", form) ?? [];
   const request = useRef<{ payload: string; key: string } | undefined>(undefined);
   const save = useMutation({
-    mutationFn: ({ title, selected, decisions, ...context }: FormValues) => {
-      const brief = { ...context, systems: (selected || []).map((key) => ({
-        module: key, topic: key.split(".")[1], decision: decisions?.[key] || "UNCONFIRMED",
-      })) };
-      const body = project ? brief : { title, release, context: brief };
+    mutationFn: (values: FormValues) => {
+      const brief = toBrief(values);
+      const body = project ? brief : { title: values.title, release, context: brief };
       request.current = idempotencyKey(request.current, body);
       return project ? mutateApi<Project>(projectsPath + "/" + project.key + "/choices", "POST", body,
         { "If-Match": String(project.revision), "Idempotency-Key": request.current.key }) :
@@ -93,6 +105,16 @@ function ProjectEditor({ release, project, onSaved }: { release: number; project
       onSaved(saved);
     },
   });
+  const recommend = useMutation({
+    mutationFn: (values: FormValues) =>
+      mutateApi<Advice>(projectsPath + "/recommendations", "POST", { release, context: toBrief(values) }),
+  });
+  const accept = (choice: Choice) => {
+    const chosen = form.getFieldValue("selected") ?? [];
+    if (chosen.length >= 12 || chosen.includes(choice.module)) return;
+    form.setFieldValue("selected", [...chosen, choice.module]);
+    form.setFieldValue(["decisions", choice.module], choice.decision);
+  };
   const initial = project && {
     ...project.context, selected: project.context.systems.map(({ module }) => module),
     decisions: Object.fromEntries(project.context.systems.map(({ module, decision }) => [module, decision])),
@@ -104,7 +126,10 @@ function ProjectEditor({ release, project, onSaved }: { release: number; project
       const systems = catalog.moduleGroups.flatMap(({ title, modules }) => modules.filter(({ count }) => count > 0)
         .map(({ key, title: name }) => ({ value: key, label: name + " · " + title })));
       const unavailable = selected.filter((module) => !systems.some(({ value }) => module === value));
-      return <Form form={form} layout="vertical" initialValues={initial} onFinish={(values) => save.mutate(values)}>
+      return <Form form={form} layout="vertical" initialValues={initial} onFinish={(values) => save.mutate(values)}
+        onValuesChange={(changed) => {
+          if (Object.keys(changed).some((key) => ["goal", "background", "industry", "mode", "terminal", "role"].includes(key))) recommend.reset();
+        }}>
         {!project && <Form.Item name="title" label="项目名称" rules={[{ required: true, whitespace: true }]}><Input maxLength={240} /></Form.Item>}
         <Form.Item name="goal" label="建设目标" rules={[{ required: true, whitespace: true }]}><Input.TextArea maxLength={1600} rows={3} /></Form.Item>
         <Form.Item name="background" label="业务背景"><Input.TextArea maxLength={1600} rows={2} /></Form.Item>
@@ -114,6 +139,12 @@ function ProjectEditor({ release, project, onSaved }: { release: number; project
           <Form.Item name="terminal" label="应用终端"><Input maxLength={100} /></Form.Item>
           <Form.Item name="role" label="主要角色"><Input maxLength={100} /></Form.Item>
         </div>
+        <Button loading={recommend.isPending} onClick={() => {
+          void form.validateFields(["goal"]).then(() => recommend.mutate(form.getFieldsValue()), () => undefined);
+        }}>分析目标并推荐系统</Button>
+        {recommend.error && <Alert type="error" title={recommend.error.message} />}
+        {recommend.data && <Recommendations advice={recommend.data} selected={selected}
+          labels={Object.fromEntries(systems.map(({ value, label }) => [value, label]))} accept={accept} />}
         <Form.Item name="selected" label="业务系统" help="可输入系统或专题名称，最多选择 12 项。">
           <Select mode="multiple" maxCount={12} showSearch optionFilterProp="label"
             options={[...systems, ...unavailable.map((value) => ({ value, label: "不可用 · " + value }))]} />
@@ -130,6 +161,39 @@ function ProjectEditor({ release, project, onSaved }: { release: number; project
         </Space>
       </Form>;
     }}</Load>
+  </section>;
+}
+
+function Recommendations({ advice, selected, labels, accept }: {
+  advice: Advice; selected: string[]; labels: Record<string, string>; accept: (choice: Choice) => void;
+}) {
+  const link = ({ ref, title }: Evidence) => <Link to={refLink(ref, advice.release)}>{title}</Link>;
+  const canAdd = (choice: Choice) => labels[choice.module] && !selected.includes(choice.module) && selected.length < 12;
+  return <section className="preview-section" aria-label="系统推荐结果">
+    <h3>发行 {advice.release} 的系统推荐</h3>
+    <p>依据探索发行中的候选知识，请核对适用范围与依赖后采纳。</p>
+    {advice.candidates.length === 0 && <Feedback message="未匹配可读系统，可补充业务对象或选择系统后再分析。" />}
+    {advice.excluded.length > 0 && <p>需求中排除的系统 · {advice.excluded.join("、")}</p>}
+    {advice.candidates.map(({ choice, title, scope, matched, evidence, gaps }) => <details key={choice.module}>
+      <summary>{title} · 命中 {matched.join("、")} · {decisionLabels[choice.decision]}</summary>
+      {scope && <p>{scope}</p>}
+      <ul>{evidence.map((item) => <li key={item.ref.id}>{link(item)}</li>)}
+        {gaps.map((gap) => <li key={gap}>{gap}</li>)}</ul>
+      {canAdd(choice) && <Button onClick={() => accept(choice)}>采纳{title}</Button>}
+    </details>)}
+    {advice.dependencies.length > 0 && <div>
+      <h4>待确认的跨系统依赖</h4>
+      <ul>{advice.dependencies.map((edge, index) => <li key={edge.source.ref.id + edge.target.ref.id + index}>
+        {link(edge.source)} → {link(edge.target)} · {edge.strength === "HARD" ? "强依赖" : "弱依赖"}
+        {edge.conflictsWithScope && " · 与排除范围冲突"}
+        <p>{edge.reason}</p>
+        {edge.conditions && Object.keys(edge.conditions).length > 0 &&
+          <p>适用条件 · {Object.entries(edge.conditions).map(([key, value]) =>
+            key + " " + (Array.isArray(value) ? value.join("、") : String(value))).join("，")}</p>}
+        {edge.candidates.filter(canAdd).map((choice) =>
+          <Button key={choice.module} onClick={() => accept(choice)}>纳入待确认 · {labels[choice.module]}</Button>)}
+      </li>)}</ul>
+    </div>}
   </section>;
 }
 
@@ -204,6 +268,11 @@ function markdown(project: ProjectExport, format: Exclude<Format, "JSON">) {
   const intro = format === "CODEX"
     ? "请依据下列目标和固定发行中的系统总览开展方案设计。先读取授权知识包并注明精确引用。列出功能、菜单、页面、上下游、异常和验收。把待确认事项留给业务负责人。"
     : format === "PRD" ? "研究版产品需求。功能、交互、规则、依赖和验收沿所选系统的精确知识继续核对。" : "研究方案";
+  const phases = [
+    { title: "第一阶段 · 必选系统", decision: "REQUIRED" },
+    { title: "第二阶段 · 推荐系统", decision: "RECOMMENDED" },
+    { title: "后续评估 · 可选或待确认", decision: "OTHER" },
+  ];
   return [
     "# " + project.title, "", intro, "", "## 建设目标", "", project.context.goal,
     "", "## 业务背景", "", project.context.background || "待补充", "",
@@ -218,6 +287,10 @@ function markdown(project: ProjectExport, format: Exclude<Format, "JSON">) {
         "### " + overview.title + " · " + decisionLabels[choice.decision], "", "[系统总览与研究包](" + path + ")", "",
         ...overview.references.map((item) => "- " + (TYPE[item.type] || item.type) + " · [" + item.title + "](" +
           refLink(item.ref, project.release) + ") · " + item.ref.id + "@" + item.ref.version),
+        ...overview.dependencies.map(({ source, sourceTitle, target, targetTitle, strength, reason, conditions }) =>
+          "- " + (strength === "HARD" ? "强依赖" : "弱依赖") + " · [" + sourceTitle + "](" + refLink(source, project.release) +
+          ") → [" + targetTitle + "](" + refLink(target, project.release) + ") · " + reason +
+          (conditions && Object.keys(conditions).length ? " · 适用条件待确认 " + JSON.stringify(conditions) : "")),
         ...overview.gaps.map((gap) => "- 已登记缺口 · " + gap), "",
       ];
     }),

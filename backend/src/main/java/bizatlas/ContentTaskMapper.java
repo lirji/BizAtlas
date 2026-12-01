@@ -12,6 +12,7 @@ interface ContentTaskMapper {
     record TaskRow(long id, String kind, String title, String status, String input, String draftId) {}
 
     List<TaskRow> tasks(@Param("space") long space, @Param("actor") long actor);
+    List<TaskRow> batch(@Param("space") long space, @Param("actor") long actor, @Param("batch") String batch);
     TaskRow task(@Param("space") long space, @Param("actor") long actor, @Param("id") long id);
     int create(Map<String, Object> values);
     int finish(@Param("space") long space, @Param("actor") long actor, @Param("id") long id, @Param("draft") String draft);

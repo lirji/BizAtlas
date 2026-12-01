@@ -4,6 +4,7 @@ import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;
 
 import java.util.*;
+import java.util.regex.Pattern;
 
 import static bizatlas.AtlasRead.number;
 import static bizatlas.SeedData.row;
@@ -12,9 +13,18 @@ import static bizatlas.SeedData.row;
 @Service
 class ContentTasks {
     enum Kind { GAP, QUALITY }
+    private static final int MAX_BATCH_SIZE = 8;
+    private static final Pattern REQUEST_ID = Pattern.compile("[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}");
+
     record Input(Kind kind, String title, String note, String session, String turn, Integer finding) {}
+    record Target(String type, String topic, String domain) {}
+    record Item(String title, String type) {}
+    record Batch(Kind kind, String note, String topic, String domain, List<Item> items) {}
+    private record Stored(Kind kind, String title, String note, String session, String turn, Integer finding, String batch, Target target) {
+        Input input() { return new Input(kind, title, note, session, turn, finding); }
+    }
     record Generate(String type, String topic, String domain, String material, Boolean allowExternal) {}
-    record Task(long id, String title, String kind, String status, String note, String draftId) {}
+    record Task(long id, String title, String kind, String status, String note, String draftId, String batch, Target target) {}
     private record Work(long epoch, long space, long actor, ContentTaskMapper.TaskRow task) {}
 
     private final ContentTaskMapper tasks;
@@ -42,20 +52,77 @@ class ContentTasks {
     }
 
     Task create(String login, String workspace, Input input) {
-        if (input == null || input.kind() == null || input.title() == null || input.title().isBlank()
-                || input.title().strip().length() > 240 || input.note() != null && input.note().length() > 2000) {
-            throw ApiError.invalid("请填写任务标题和类型，说明最多 2,000 字");
-        }
+        checkInput(input);
         // 保存可重新授权的会话引用。助手内容只在当前仍可读时读取。
         if (input.session() != null) gap(login, workspace, input);
         return policy.change(() -> {
             long space = editor.admin(login, workspace).id();
             long actor = editor.accountId(login);
-            var values = row("space", space, "actor", actor, "kind", input.kind().name(), "title", input.title().strip(),
-                    "payload", json.writeValueAsString(input));
-            tasks.create(values);
-            return project(require(space, actor, number(values, "id")));
+            return insert(space, actor, new Stored(input.kind(), input.title().strip(), input.note(),
+                    input.session(), input.turn(), input.finding(), null, null));
         }, ignored -> false);
+    }
+
+    /** 一批研究任务先原子登记，再各自调用模型。失败重试时沿用原子任务和已生成的草稿。 */
+    List<Task> createBatch(String login, String workspace, String request, Batch batch) {
+        if (request == null || !REQUEST_ID.matcher(request).matches() || batch == null || batch.items() == null
+                || batch.items().size() < 2 || batch.items().size() > MAX_BATCH_SIZE) {
+            throw ApiError.invalid("批量登记需包含 2 至 8 项知识及有效请求标识");
+        }
+        var specs = new ArrayList<Stored>();
+        var titles = new HashSet<String>();
+        for (Item item : batch.items()) {
+            if (item == null) throw ApiError.invalid("批量任务项无效");
+            var input = new Input(batch.kind(), item.title(), batch.note(), null, null, null);
+            checkInput(input);
+            DraftEditor.expectedFields(item.type());
+            if (!titles.add(item.title().strip().toLowerCase(Locale.ROOT))) throw ApiError.invalid("同一批次内的标题必须各不相同");
+            specs.add(new Stored(input.kind(), item.title().strip(), input.note(), null, null, null,
+                    request, new Target(item.type(), batch.topic(), batch.domain())));
+        }
+        return policy.change(() -> {
+            long space = editor.admin(login, workspace).id();
+            long actor = editor.accountId(login);
+            var previous = tasks.batch(space, actor, request);
+            if (!previous.isEmpty()) {
+                if (!previous.stream().map(row -> json.readValue(row.input(), Stored.class)).toList().equals(specs)) {
+                    throw ApiError.batchConflict();
+                }
+                return previous.stream().map(this::project).toList();
+            }
+            checkClassification(space, batch.topic(), batch.domain());
+            return specs.stream().map(spec -> insert(space, actor, spec)).toList();
+        }, ignored -> false);
+    }
+
+    /** 仅恢复当前负责人的持久化批次状态。授权资料由编辑者在重试时重新提供。 */
+    List<Task> readBatch(String login, String workspace, String request) {
+        if (!REQUEST_ID.matcher(request).matches()) throw ApiError.missing();
+        return policy.protect(epoch -> {
+            var rows = tasks.batch(editor.admin(login, workspace).id(), editor.accountId(login), request);
+            if (rows.isEmpty()) throw ApiError.missing();
+            return rows.stream().map(this::project).toList();
+        });
+    }
+
+    private Task insert(long space, long actor, Stored input) {
+        var values = row("space", space, "actor", actor, "kind", input.kind().name(), "title", input.title(),
+                "payload", json.writeValueAsString(input));
+        tasks.create(values);
+        return project(require(space, actor, number(values, "id")));
+    }
+
+    private void checkInput(Input input) {
+        if (input == null || input.kind() == null || input.title() == null || input.title().isBlank()
+                || input.title().strip().length() > 240 || input.note() != null && input.note().length() > 2000) {
+            throw ApiError.invalid("请填写任务标题和类型，说明最多 2,000 字");
+        }
+    }
+
+    private void checkClassification(long space, String topic, String domain) {
+        var release = atlas.release(space, "EXPLORE", null);
+        if (topic == null || domain == null || release == null || !json.readTree(atlas.catalog(number(release, "id"), space))
+                .path("topics").path(topic).path("domains").has(domain)) throw ApiError.invalid("请选择当前发行的分类");
     }
 
     Task generate(String login, String workspace, long id, Generate input) {
@@ -66,11 +133,13 @@ class ContentTasks {
         Work work = policy.protect(epoch -> {
             long space = editor.admin(login, workspace).id();
             long actor = editor.accountId(login);
-            var release = atlas.release(space, "EXPLORE", null);
-            if (release == null || !json.readTree(atlas.catalog(number(release, "id"), space)).path("topics")
-                    .path(input.topic()).path("domains").has(input.domain())) throw ApiError.invalid("请选择当前发行的分类");
+            checkClassification(space, input.topic(), input.domain());
             return new Work(epoch, space, actor, require(space, actor, id));
         });
+        Stored stored = json.readValue(work.task().input(), Stored.class);
+        if (stored.target() != null && !stored.target().equals(new Target(input.type(), input.topic(), input.domain()))) {
+            throw ApiError.invalid("请使用该批次登记的分类与知识类型");
+        }
         if (work.task().draftId() != null) return project(work.task());
         var configuration = model.status();
         if (configuration.availability() != AssistantModel.Availability.CONFIGURED) {
@@ -79,7 +148,7 @@ class ContentTasks {
         if (configuration.external() && !Boolean.TRUE.equals(input.allowExternal())) {
             throw ApiError.invalid("请先确认本次允许向外部模型发送任务标题、说明与已授权材料");
         }
-        Input original = json.readValue(work.task().input(), Input.class);
+        Input original = stored.input();
         // 关联的助手回答仍须可读。外部请求仅发送编辑者本次确认的任务及资料。
         String context = original.session() == null ? "" : gap(login, workspace, original);
         DraftEditor.Content pending;
@@ -129,7 +198,7 @@ class ContentTasks {
     }
 
     private Task project(ContentTaskMapper.TaskRow row) {
-        var input = json.readValue(row.input(), Input.class);
-        return new Task(row.id(), row.title(), row.kind(), row.status(), input.note(), row.draftId());
+        var input = json.readValue(row.input(), Stored.class);
+        return new Task(row.id(), row.title(), row.kind(), row.status(), input.note(), row.draftId(), input.batch(), input.target());
     }
 }

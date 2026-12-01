@@ -22,6 +22,7 @@ class ProjectPlans {
     record Choice(String topic, String module, Decision decision) {}
     record Brief(String goal, String background, String industry, String mode, String terminal, String role, List<Choice> systems) {}
     record Create(String title, long release, Brief context) {}
+    record Recommend(long release, Brief context) {}
     record Row(String key, String title, long release, int latestRevision) {}
     record PlannedSystem(Choice choice, Map<String, Object> overview) {}
     record Plan(String key, String title, long release, int revision, int latestRevision, Brief context, List<PlannedSystem> systems) {}
@@ -46,6 +47,18 @@ class ProjectPlans {
     List<Row> list(String login, String workspace) {
         return policy.protect(epoch -> plans.list(access(login, workspace).scope(), MAX_PROJECTS_PER_LIST).stream()
                 .map(p -> new Row(p.key(), p.title(), p.release(), p.revision())).toList());
+    }
+
+    /** 推荐只读取项目相同用途的发行，不保存或替用户确认选型。 */
+    ProjectAdvisor.Advice recommend(String login, String workspace, Recommend input) {
+        if (input == null || input.release() < 1 || input.release() > 4_294_967_295L) {
+            throw ApiError.invalid("请选择固定的探索发行");
+        }
+        var brief = checked(input.context());
+        return policy.protect(epoch -> {
+            var access = access(login, workspace);
+            return ProjectAdvisor.recommend(knowledge.projectView(access.workspace(), login, epoch, input.release()), input.release(), brief);
+        });
     }
 
     /** 采用客户端稳定请求 ID 创建，使同一操作在响应丢失后可以安全重放。 */
@@ -125,7 +138,7 @@ class ProjectPlans {
         var references = ((List<?>) overview.get("knowledge")).stream().map(Map.class::cast)
                 .map(card -> row("ref", card.get("ref"), "title", card.get("title"), "type", card.get("type"))).toList();
         return row("key", overview.get("key"), "title", overview.get("title"), "counts", overview.get("counts"),
-                "references", references, "gaps", overview.get("gaps"));
+                "references", references, "gaps", overview.get("gaps"), "dependencies", overview.get("dependencies"));
     }
 
     private void validateSystems(AtlasRead.View view, Brief brief) {

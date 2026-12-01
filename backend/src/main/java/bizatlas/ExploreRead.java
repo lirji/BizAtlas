@@ -459,7 +459,6 @@ class ExploreRead {
         if (title.contains(q)) score += 20;
         if (text.contains(q)) score += 9;
         else if (matchesReleaseContent(view, card, q)) score += 6;
-        if (q.equals(view.query)) score += Math.min(3, ((Number) card.get("score")).doubleValue()) * 0.35;
         if ((q.contains("抽奖") && (q.contains("超时") || q.contains("发放") || q.contains("补偿") || q.contains("权益")))
                 || q.contains("权益发放")) {
             if (id.equals("scn.draw.retry") && q.contains("超时")) score += 42;
@@ -470,6 +469,8 @@ class ExploreRead {
             if (id.equals("ux.order.list")) score += 50;
             if (id.equals("ux.generic.list")) score += 25;
         }
+        // 全文索引的 ngram 可能命中未知编码里的数字。它可排序已有命中，不能独立构成问答依据。
+        if (score > 0 && q.equals(view.query)) score += Math.min(3, ((Number) card.get("score")).doubleValue()) * 0.35;
         return score;
     }
 }

@@ -5419,6 +5419,82 @@
         "x-implemented": true
       }
     },
+    "/projects/recommendations": {
+      "post": {
+        "operationId": "recommendProject",
+        "summary": "按目标推荐业务系统",
+        "description": "使用本地文本匹配与可读的精确关系。返回研究候选、依赖适用条件和与显式排除范围的冲突，无副作用。",
+        "x-mvp": "0.3",
+        "x-product": [
+          "U15",
+          "F06",
+          "T06",
+          "AC09"
+        ],
+        "x-implemented": true,
+        "parameters": [
+          {
+            "name": "workspace",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功回执",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanningAdvice"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanningRecommend"
+              }
+            }
+          }
+        }
+      }
+    },
     "/projects/{key}": {
       "get": {
         "operationId": "getProject",
@@ -7498,6 +7574,154 @@
           },
           "404": {
             "$ref": "#/components/responses/E404"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/manage/content-tasks/batches": {
+      "post": {
+        "operationId": "createContentTaskBatch",
+        "summary": "登记知识建设批次",
+        "description": "当前负责人使用同一请求 UUID 和相同输入可恢复批次。一次登记 2 至 8 条子任务，已登记条目进入现有草稿流程。",
+        "x-mvp": "0.2",
+        "x-product": [],
+        "x-implemented": true,
+        "parameters": [
+          {
+            "name": "workspace",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-CSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功回执",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ContentTaskState"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContentTaskBatch"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/manage/content-tasks/batches/{batch}": {
+      "get": {
+        "operationId": "readContentTaskBatch",
+        "summary": "读取建设批次进度",
+        "description": "当前负责人读取登记信息及各草稿标识。共用研究材料由当次编辑者明确授权后发送。",
+        "x-mvp": "0.2",
+        "x-product": [],
+        "x-implemented": true,
+        "parameters": [
+          {
+            "name": "workspace",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "batch",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功回执",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ContentTaskState"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
           },
           "503": {
             "$ref": "#/components/responses/E503"
@@ -11177,6 +11401,52 @@
                           "items": {
                             "type": "string"
                           }
+                        },
+                        "dependencies": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "source": {
+                                "$ref": "#/components/schemas/Ref"
+                              },
+                              "sourceTitle": {
+                                "type": "string"
+                              },
+                              "target": {
+                                "$ref": "#/components/schemas/Ref"
+                              },
+                              "targetTitle": {
+                                "type": "string"
+                              },
+                              "reason": {
+                                "type": "string"
+                              },
+                              "strength": {
+                                "type": "string",
+                                "enum": [
+                                  "HARD",
+                                  "SOFT"
+                                ]
+                              },
+                              "conditions": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "source",
+                              "sourceTitle",
+                              "target",
+                              "targetTitle",
+                              "reason",
+                              "strength",
+                              "conditions"
+                            ],
+                            "additionalProperties": false
+                          }
                         }
                       },
                       "required": [
@@ -11184,7 +11454,8 @@
                         "title",
                         "counts",
                         "references",
-                        "gaps"
+                        "gaps",
+                        "dependencies"
                       ],
                       "additionalProperties": false
                     },
@@ -11210,6 +11481,285 @@
           "revision",
           "context",
           "systems"
+        ],
+        "additionalProperties": false
+      },
+      "PlanningRecommend": {
+        "type": "object",
+        "properties": {
+          "release": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4294967295
+          },
+          "context": {
+            "$ref": "#/components/schemas/PlanningBrief"
+          }
+        },
+        "required": [
+          "release",
+          "context"
+        ],
+        "additionalProperties": false
+      },
+      "PlanningEvidence": {
+        "type": "object",
+        "properties": {
+          "ref": {
+            "$ref": "#/components/schemas/Ref"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ref",
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "PlanningAdvice": {
+        "type": "object",
+        "properties": {
+          "release": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4294967295
+          },
+          "candidates": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "choice": {
+                  "$ref": "#/components/schemas/PlanningChoice"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "matched": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "evidence": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PlanningEvidence"
+                  }
+                },
+                "gaps": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "scope": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "choice",
+                "title",
+                "matched",
+                "evidence",
+                "gaps",
+                "scope"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "dependencies": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "source": {
+                  "$ref": "#/components/schemas/PlanningEvidence"
+                },
+                "target": {
+                  "$ref": "#/components/schemas/PlanningEvidence"
+                },
+                "candidates": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PlanningChoice"
+                  }
+                },
+                "reason": {
+                  "type": "string"
+                },
+                "strength": {
+                  "type": "string",
+                  "enum": [
+                    "HARD",
+                    "SOFT"
+                  ]
+                },
+                "conditions": {
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                },
+                "conflictsWithScope": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "source",
+                "target",
+                "candidates",
+                "reason",
+                "strength",
+                "conditions",
+                "conflictsWithScope"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "excluded": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "release",
+          "candidates",
+          "dependencies",
+          "excluded"
+        ],
+        "additionalProperties": false
+      },
+      "ContentTaskTarget": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "topic": {
+            "type": "string"
+          },
+          "domain": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "topic",
+          "domain"
+        ],
+        "additionalProperties": false
+      },
+      "ContentTaskState": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "title": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "GAP",
+              "QUALITY"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "draftId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "batch": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "target": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ContentTaskTarget"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "kind",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "ContentTaskBatch": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "GAP",
+              "QUALITY"
+            ]
+          },
+          "topic": {
+            "type": "string"
+          },
+          "domain": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 240
+                },
+                "type": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "title",
+                "type"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 2,
+            "maxItems": 8
+          }
+        },
+        "required": [
+          "kind",
+          "topic",
+          "domain",
+          "items"
         ],
         "additionalProperties": false
       }
