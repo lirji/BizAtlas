@@ -104,10 +104,17 @@ function MatrixTable({ report }: { report: Matrix }) {
         <thead><tr>
           <th scope="col">业务模块</th><th scope="col">所属专题</th><th scope="col">完成度</th><th scope="col">深度</th>
           {Object.values(labels).map(label => <th scope="col" key={label}>{label}</th>)}
-          <th scope="col">关联待建</th><th scope="col">栏目核对</th>
+          <th scope="col">关联待建</th>
         </tr></thead>
         <tbody>{modules.map(module => <tr key={module.key}>
-          <th scope="row"><Link to={link(module)}>{module.title}</Link></th><td>{module.topicTitle}</td>
+          <th scope="row">
+            <div className="completeness-module-title">
+              <Link to={link(module)}>{module.title}</Link>
+              <Button size="small" aria-label={"核对" + module.title} aria-expanded={selected === module.key}
+                aria-controls={selected === module.key ? "module-completeness-detail" : undefined}
+                onClick={() => setSelected(current => current === module.key ? "" : module.key)}>核对</Button>
+            </div>
+          </th><td>{module.topicTitle}</td>
           <td>{statuses[module.status]}</td><td>{module.depth ?? "待走查"}</td>
           {module.sections.map(section => <td key={section.key}>
             <span className="completeness-count" data-state={section.state}
@@ -115,9 +122,6 @@ function MatrixTable({ report }: { report: Matrix }) {
             </span>
           </td>)}
           <td>{module.plannedRelated}</td>
-          <td><Button size="small" aria-expanded={selected === module.key}
-            aria-controls={selected === module.key ? "module-completeness-detail" : undefined}
-            onClick={() => setSelected(current => current === module.key ? "" : module.key)}>核对{module.title}</Button></td>
         </tr>)}</tbody>
       </table>
     </TableScroll> : <Feedback message="当前筛选没有找到模块。" />}

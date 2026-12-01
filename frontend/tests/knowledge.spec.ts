@@ -904,6 +904,7 @@ test("完整性矩阵显示历史空白、当前登记深度和不适用原因",
   await authenticate(page, "/workbench?release=39");
   await page.getByRole("tab", { name: "模块完整性", exact: true }).click();
   const matrix = page.getByRole("region", { name: "业务模块完整性矩阵" });
+  await expect(page.getByText("可交互设计原型", { exact: true })).toBeHidden();
   const filter = matrix.getByRole("textbox", { name: "查找模块" });
   await filter.fill("注册登录");
   const onboarding = matrix.getByRole("row", { name: /注册登录/ });
@@ -924,6 +925,12 @@ test("完整性矩阵显示历史空白、当前登记深度和不适用原因",
   const link = onboarding.getByRole("link", { name: "注册登录" });
   await expect(link).toHaveAttribute("href", /module=module.membership.onboarding&release=40/);
   await page.setViewportSize({ width: 390, height: 844 });
+  const table = matrix.getByRole("region", { name: "模块各栏目内容、深度与待建节点" });
+  await table.evaluate(element => { element.scrollLeft = element.scrollWidth; });
+  const tableBox = await table.boundingBox();
+  const linkBox = await link.boundingBox();
+  expect(linkBox!.x).toBeGreaterThanOrEqual(tableBox!.x);
+  expect(linkBox!.x + linkBox!.width).toBeLessThanOrEqual(tableBox!.x + tableBox!.width);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });
 

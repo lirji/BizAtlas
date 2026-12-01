@@ -4,7 +4,12 @@
 .completeness-filters .ant-input-affix-wrapper { flex: 1 1 16ch; }
 .completeness-filters .ant-select { min-width: 12ch; }
 .completeness-table :is(th, td) { white-space: nowrap; text-align: center; }
-.completeness-table th[scope="row"] { text-align: start; }
+.completeness .table-scroll { max-block-size: 52vh; }
+.completeness-table thead th { position: sticky; inset-block-start: 0; z-index: var(--z-content); background: var(--color-bg-subtle); }
+.completeness-table th:first-child { position: sticky; inset-inline-start: 0; text-align: start; }
+.completeness-table thead th:first-child { z-index: var(--z-sticky); }
+.completeness-table th[scope="row"] { z-index: var(--z-content); background: var(--color-bg-surface); white-space: normal; }
+.completeness-module-title { display: grid; justify-items: start; gap: var(--space-4); inline-size: clamp(11ch, 14vw, 24ch); }
 .completeness-count { display: inline-block; padding: var(--space-4) var(--space-8); border-radius: var(--radius-sm); }
 .completeness-count[data-state="PRESENT"] { background: var(--color-primary-light); }
 .completeness-count[data-state="MISSING"] { color: var(--color-text-heading); background: var(--color-bg-subtle); font-weight: var(--font-weight-semibold); }

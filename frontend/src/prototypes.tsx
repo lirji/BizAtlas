@@ -23,8 +23,9 @@ export function WorkbenchPrototype() {
   return (
     <>
       <Breadcrumb current="知识生产工作台" />
-      <PageHeader title="知识生产工作台" description="按专题查询建设缺口，预览导入结果与条目修复位置。"
-        eyebrow={<span className="prototype-tag"><Icon name="flask" size={16} /> 可交互设计原型</span>}
+      <PageHeader title="知识生产工作台"
+        description={activeTab === "imports" ? "预览构拟导入结果与条目修复位置。" : "按专题查询模块建设进度和知识缺口。"}
+        eyebrow={activeTab === "imports" ? <span className="prototype-tag"><Icon name="flask" size={16} /> 可交互设计原型</span> : undefined}
       />
       <Tabs activeKey={activeTab} onChange={setActiveTab}
         items={[
