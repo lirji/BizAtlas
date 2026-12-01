@@ -1,0 +1,699 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-28",
+  "batchId": "batch.advertising-operations-controls",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "cap.ads.supply-operations",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "广告供给运营",
+      "summary": "把广告计划、审核、预算、运行和停投组织成可查的跨岗位过程。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.ads",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用自助广告投放中的计划、广告单元、素材审核及投后运营。渠道规则、合同赔偿及真实归因按业务和版本核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "运营建立计划，创建广告单元与素材版本，选择投放范围和优化目标。投放前分别核对投放资格、审核、预算、账户及时间窗。投中对可消费余额和异常做独立处置。",
+        "boundary": "广告层设置投放对象、单元级范围，账户级存在独立许可和限制。审核通过只表示特定版本满足投放资格判断的一个条件。点击或转化归因交给投后系统。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "把广告计划、审核、预算、运行和停投组织成可查的跨岗位过程。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Google Ads API 的 campaign 可以组织多个广告组并承载预算、出价策略与部分定向设置。",
+          "evidence": [
+            {
+              "source": "src.googleads.campaign-configuration",
+              "locator": "Campaign hierarchy and campaign budget",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.ads.supply-operations",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "一个计划启动但部分广告单元不展示",
+      "summary": "定位计划、单元、素材和结算限制的交集。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.ads",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用自助广告投放中的计划、广告单元、素材审核及投后运营。渠道规则、合同赔偿及真实归因按业务和版本核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "构拟。两个单元共享计划预算，第一个无有效素材，第二个达到排期但账户疑似受限。",
+        "path": "按账户、计划、单元和素材层级读状态。区分哪层控制配额、哪层禁止投放，处理后回查真实曝光与扣费。",
+        "outcome": "允许启动的单元独立进入投放；受限单元保留限制原因、责任岗位和本次版本。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "定位计划、单元、素材和结算限制的交集。"
+        }
+      ]
+    },
+    {
+      "id": "cap.ads.creative-revision-review",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "素材版本审核与复审",
+      "summary": "以提交版本和可复查政策处理审核，防止旧审核结果批准新素材。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.ads",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用自助广告投放中的计划、广告单元、素材审核及投后运营。渠道规则、合同赔偿及真实归因按业务和版本核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "创建创意版本并冻结着陆页、标题、素材摘要与分类。审核员核对当前政策，独立保存通过、限制、拒绝及原因。运营修改后提交新版本，停用旧版本按渠道规则判断。",
+        "boundary": "审核决定和产生曝光分别处理。已通过的旧版本不能为新文本、图片或目的地背书。申诉景况多时一次只引用一个决定。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "以提交版本和可复查政策处理审核，防止旧审核结果批准新素材。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Google Ads 说明创建或编辑广告及素材会触发审核，审核涉及广告内容及所指向页面。",
+          "evidence": [
+            {
+              "source": "src.googleads.creative-review",
+              "locator": "How ad review works",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.ads.creative-revision-review",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "已审核创意更换落地页",
+      "summary": "将新版本交给审核，继续保护旧回执和投放政策。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.ads",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用自助广告投放中的计划、广告单元、素材审核及投后运营。渠道规则、合同赔偿及真实归因按业务和版本核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "构拟。广告当前通过审核，商家改了目的地，但两代审核回执交错到达。",
+        "path": "保存作为变更的版本，重走适用审核。依据返回的版本键，只更新对应素材状态。是否继续投旧版取决于冻结的投放政策。",
+        "outcome": "新版本保持待审核，旧决定仍可解释。重复或旧回执不会把新版本改成可投。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "将新版本交给审核，继续保护旧回执和投放政策。"
+        }
+      ]
+    },
+    {
+      "id": "cap.ads.targeting-change-review",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "定向配置与范围预检",
+      "summary": "对比国家地区、受众、设备和排除范围的版本，避免扩量超出意图。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.ads",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用自助广告投放中的计划、广告单元、素材审核及投后运营。渠道规则、合同赔偿及真实归因按业务和版本核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "广告运营在保存前核对账户和计划层的默认范围、单元覆盖和排除条件。模拟观察潜在人群上下界，保留修改原因和生效时间。",
+        "boundary": "排除规则应说明优先层与合并条件。预估覆盖不是保量，对缺少权威分群结果时当前任务应标记未知。受众数据与隐私政策由产品按授权范围提供。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "对比国家地区、受众、设备和排除范围的版本，避免扩量超出意图。"
+        }
+      ]
+    },
+    {
+      "id": "scn.ads.targeting-change-review",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "计划含两地，单元排除一地",
+      "summary": "核对排除结果，并在列表中标识适用范围。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.ads",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用自助广告投放中的计划、广告单元、素材审核及投后运营。渠道规则、合同赔偿及真实归因按业务和版本核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "构拟。计划目标为甲地和乙地，某单元限甲地并排除边界商圈。",
+        "path": "根据明确的来源与层级计算适用范围，再用条件检查查出空集合。记录排除从何处继承、用户能在哪个层级修改。",
+        "outcome": "仅修改当前单元配置。无法解释范围时不送审，避免把整项计划停投。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "核对排除结果，并在列表中标识适用范围。"
+        }
+      ]
+    },
+    {
+      "id": "cap.ads.budget-vs-billed-cost",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "广告消耗预算与计费差异",
+      "summary": "分别查看预算、已服务费用、计费确认额与待对账费用。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.ads",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用自助广告投放中的计划、广告单元、素材审核及投后运营。渠道规则、合同赔偿及真实归因按业务和版本核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "预算岗按账户或计划授权额度观察使用。运行中区分近实时服务费用、对账确认的可计费金额及退量更正；容量告警按周期、时区、币种和计费政策确定阈值。",
+        "boundary": "目标出价、平均日预算、账期上限和当前可花余额是不同的业务量。统计延迟或未知增长不直接覆盖账单，先记录原口径。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "分别查看预算、已服务费用、计费确认额与待对账费用。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Google Ads 为适用的多数计划分别定义平均每日预算与日、月计费上限。",
+          "evidence": [
+            {
+              "source": "src.googleads.spend-limits",
+              "locator": "Daily spending limit and monthly spending limit",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.ads.budget-vs-billed-cost",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "花费报表与服务事件汇总不一致",
+      "summary": "按账期核对范围与迟到事件后再解释差额。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.ads",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用自助广告投放中的计划、广告单元、素材审核及投后运营。渠道规则、合同赔偿及真实归因按业务和版本核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "构拟。计划日预算 100，事件累计服务量对应 112 元，当前可计费回执只有 94 元。",
+        "path": "先读计划采用平均预算还是硬上限，再对齐版本和时区，拆未确认、无效点击及期后更正。暂停与否按实际阈值及政策决定。",
+        "outcome": "已确认 94 与待核对 18 分开解释。后续持原期间键核对，不凭事件报表直接改账。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按账期核对范围与迟到事件后再解释差额。"
+        }
+      ]
+    },
+    {
+      "id": "cap.ads.policy-pause-recovery",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "违规停投和恢复确认",
+      "summary": "保存风险决定与投放状态，按范围确认停止和恢复的实际回执。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.ads",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用自助广告投放中的计划、广告单元、素材审核及投后运营。渠道规则、合同赔偿及真实归因按业务和版本核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "治理岗按资格和规则版本确定账户、计划、单元或素材限制。投放服务接受带决定与版本键的动作。运营查是否实际停投及位置，复核获准后读取其它限制再恢复。",
+        "boundary": "停投不自动消除已产生费用，仍需计费对账。旧回执不可覆盖新命令，恢复成功需要确认实际运行资格，不能只看一个配置勾选。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "保存风险决定与投放状态，按范围确认停止和恢复的实际回执。"
+        }
+      ]
+    },
+    {
+      "id": "scn.ads.policy-pause-recovery",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "违规停投后余额正常但仍不可恢复",
+      "summary": "检查独立限制，避免复核通过便误恢复同时受限素材。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.ads",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用自助广告投放中的计划、广告单元、素材审核及投后运营。渠道规则、合同赔偿及真实归因按业务和版本核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "构拟。素材因描述违规被停投，申诉推翻原决定，但投放账户其后被暂停。",
+        "path": "撤销原素材限制，保留账户限制，分别记录审核和投放服务回执。",
+        "outcome": "恢复动作跳过账户限制下的所有目标，余额不变，操作员看到仍有权威阻断原因。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "检查独立限制，避免复核通过便误恢复同时受限素材。"
+        }
+      ]
+    },
+    {
+      "id": "fn.ads.inspect-unsettled-usage",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "对照服务消耗与账期计费",
+      "summary": "按一个计费周期和币种定位投放消耗差异。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.ads",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用自助广告投放中的计划、广告单元、素材审核及投后运营。渠道规则、合同赔偿及真实归因按业务和版本核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "预算计划和引用关系、计费账期、服务原事件与迟到更正。",
+        "behavior": "统一时区及币种后比较预算、待核计费和确认计费。待核费用需明确原因，目前不能用于认定已出账。",
+        "outcome": "按计划回传实际消耗，显示差额及预计核对时点。共享预算在账户维度单独对账。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按一个计费周期和币种定位投放消耗差异。"
+        }
+      ]
+    },
+    {
+      "id": "rule.ads.creative-result-identity",
+      "version": 1,
+      "type": "RULE",
+      "title": "素材审核结果按创意版本归属",
+      "summary": "审核回执必须匹配其送审版本，修改生成另一本状态。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.ads",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用自助广告投放中的计划、广告单元、素材审核及投后运营。渠道规则、合同赔偿及真实归因按业务和版本核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "有广告素材修改、重投或申诉，并且两个或更多审核结果乱序到达。",
+        "decision": "以账户、创意和送审版本为身份。决定何时撤换旧版本按渠道规则，独立核对当前账户和排期。",
+        "counterexample": "构拟。v2 被送审后收到 v1 通过，v2 仍待审核，不能复制通过结果。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "审核回执必须匹配其送审版本，修改生成另一本状态。"
+        }
+      ]
+    },
+    {
+      "id": "rule.ads.eligible-billable-spend-window",
+      "version": 1,
+      "type": "RULE",
+      "title": "消耗按账期、币种和来源比较",
+      "summary": "报表差额引用相同的账期、币种和计费确认口径。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.ads",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用自助广告投放中的计划、广告单元、素材审核及投后运营。渠道规则、合同赔偿及真实归因按业务和版本核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "要判断余额预警或预算超用，进入同一时间窗的服务费与确认费用已经可查。",
+        "decision": "先标明预算是否平均值，查适用上限与周期，再比已确认可计费和稽核中的差额。拒付与无效流量冲回分列。",
+        "counterexample": "构拟。113 元服务费用包含 14 元未确认，不能把 113 元当作 100 元硬限额下实付超额。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "报表差额引用相同的账期、币种和计费确认口径。"
+        }
+      ]
+    },
+    {
+      "id": "check.ads.late-review-versions",
+      "version": 1,
+      "type": "CHECK",
+      "title": "宣传素材双版本审核回执回放",
+      "summary": "运营能辨别新旧素材及退回原因。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.ads",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用自助广告投放中的计划、广告单元、素材审核及投后运营。渠道规则、合同赔偿及真实归因按业务和版本核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "构拟。v1 已审核送出，v2 已改目的地并送审，v2 当前待审核。",
+        "action": "先返回 v1 通过，再返回 v2 拒绝，最后重放一次 v1 通过。",
+        "assertions": "v1 历史不变，v2 保持拒绝，诉求指向 v2 的规则和目标，权限外人员不可再启用。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "运营能辨别新旧素材及退回原因。"
+        }
+      ]
+    },
+    {
+      "id": "ux.ads.billing-difference-desk",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "广告预算与消耗差异台",
+      "summary": "把服务成本、已确认计费与待核差额拆给不同团队处理。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.ads",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用自助广告投放中的计划、广告单元、素材审核及投后运营。渠道规则、合同赔偿及真实归因按业务和版本核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "按计划、账期和币种定位服务费用与可计费回执差异。",
+        "navigation": "商业投放 / 预算对账 / 消耗差异",
+        "layout": "上方筛选计划与账期，下方按日期展示服务费与结算回执，右侧展示分笔和来源。",
+        "elements": "归属账期用于对齐事件与渠道账单时间。确认状态用于区分服务与实际计费。预算定义用于先识别平均值与绝对上限。按状态及主单标识筛选，订单和回执可回链。",
+        "actions": "核对原期间前核对发生服务费用与计费差异，完成后显示差额构成与未核证据。查看预算作用范围前核对存在共享预算，完成后列出预算下的计划和最新版本。",
+        "states": "数据延迟时部分服务费尚未对账，恢复方式为以原事件日跟进后续计费。",
+        "permissions": "计费回执限有广告财务角色的账户人员。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "把服务成本、已确认计费与待核差额拆给不同团队处理。"
+        }
+      ]
+    },
+    {
+      "id": "case.ads.google-average-budget-vs-billing",
+      "version": 1,
+      "type": "CASE",
+      "title": "Google Ads 平均日预算与账期上限",
+      "summary": "该具名产品提供平均日预算和实际计费上限的不同口径。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.ads",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用自助广告投放中的计划、广告单元、素材审核及投后运营。渠道规则、合同赔偿及真实归因按业务和版本核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "财务运营看每日账单前，需要知道所选产品如何解释日预算。此条观察限 Google Ads 官方帮助所述活动范围。",
+        "observation": "Google Ads 文档用平均每日预算计算适用的日与月费用上限，同时对部分活动和预算变更另有说明。运营应先核对活动种类。",
+        "limits": "不同渠道和活动类型的系数与政策存在差异。构拟示例采用 100、112、94 解释数据状态，数值不作为厂商真实数据。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "该具名产品提供平均日预算和实际计费上限的不同口径。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Google Ads 文档说明适用的多数活动具有分别计算的日、月计费限制。",
+          "evidence": [
+            {
+              "source": "src.googleads.spend-limits",
+              "locator": "About spending limits and Daily spending limit",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.cap.ads.supply-operations.has-scenario.scn.ads.supply-operations",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.ads.supply-operations@1",
+      "target": "scn.ads.supply-operations@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.cap.ads.supply-operations.contains.cap.ads.creative-revision-review",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.ads.supply-operations@1",
+      "target": "cap.ads.creative-revision-review@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.ads.creative-revision-review.has-scenario.scn.ads.creative-revision-review",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.ads.creative-revision-review@1",
+      "target": "scn.ads.creative-revision-review@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.cap.ads.supply-operations.contains.cap.ads.targeting-change-review",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.ads.supply-operations@1",
+      "target": "cap.ads.targeting-change-review@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.ads.targeting-change-review.has-scenario.scn.ads.targeting-change-review",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.ads.targeting-change-review@1",
+      "target": "scn.ads.targeting-change-review@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.cap.ads.supply-operations.contains.cap.ads.budget-vs-billed-cost",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.ads.supply-operations@1",
+      "target": "cap.ads.budget-vs-billed-cost@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.ads.budget-vs-billed-cost.has-scenario.scn.ads.budget-vs-billed-cost",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.ads.budget-vs-billed-cost@1",
+      "target": "scn.ads.budget-vs-billed-cost@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.cap.ads.supply-operations.contains.cap.ads.policy-pause-recovery",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.ads.supply-operations@1",
+      "target": "cap.ads.policy-pause-recovery@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.ads.policy-pause-recovery.has-scenario.scn.ads.policy-pause-recovery",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.ads.policy-pause-recovery@1",
+      "target": "scn.ads.policy-pause-recovery@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.ads.supply-operations.realized-by.fn.ads.delivery-diagnostics",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.ads.supply-operations@1",
+      "target": "fn.ads.delivery-diagnostics@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.ads.policy-pause-recovery.realized-by.fn.ads.delivery-diagnostics",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.ads.policy-pause-recovery@1",
+      "target": "fn.ads.delivery-diagnostics@1",
+      "reason": "用层级资格回查解释恢复未生效。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.ads.creative-revision-review.realized-by.fn.ads.creative-review-queue",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.ads.creative-revision-review@1",
+      "target": "fn.ads.creative-review-queue@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.ads.budget-vs-billed-cost.realized-by.fn.ads.inspect-unsettled-usage",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.ads.budget-vs-billed-cost@1",
+      "target": "fn.ads.inspect-unsettled-usage@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.ads.creative-result-identity.governs.fn.ads.creative-review-queue",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.ads.creative-result-identity@1",
+      "target": "fn.ads.creative-review-queue@1",
+      "reason": "执行该操作前须核对规则的状态、输入和例外范围。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.ads.eligible-billable-spend-window.governs.fn.ads.inspect-unsettled-usage",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.ads.eligible-billable-spend-window@1",
+      "target": "fn.ads.inspect-unsettled-usage@1",
+      "reason": "执行该操作前须核对规则的状态、输入和例外范围。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.ads.late-review-versions.related-to.fn.ads.creative-review-queue",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.ads.late-review-versions@1",
+      "target": "fn.ads.creative-review-queue@1",
+      "reason": "按真实职责拆分构拟验证，失败能定位到具体回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.ads.creative-review-desk.related-to.fn.ads.creative-review-queue",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.ads.creative-review-desk@1",
+      "target": "fn.ads.creative-review-queue@1",
+      "reason": "页面字段和回执核对服务于该操作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.ads.billing-difference-desk.related-to.fn.ads.inspect-unsettled-usage",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.ads.billing-difference-desk@1",
+      "target": "fn.ads.inspect-unsettled-usage@1",
+      "reason": "页面字段和回执核对服务于该操作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    }
+  ]
+}

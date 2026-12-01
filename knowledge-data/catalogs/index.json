@@ -1,5 +1,5 @@
 {
-  "version": "seed-27",
+  "version": "seed-29",
   "classification": {
     "terminal": [
       "terminal.ops",
@@ -177,19 +177,23 @@
                   "children": [
                     {
                       "level": "L3",
-                      "title": "渠道下架前检",
-                      "status": "PLANNED",
+                      "title": "商品渠道下架前检",
+                      "status": "CANDIDATE",
                       "children": [],
-                      "key": "planned-5734b698146f"
+                      "key": "planned-5734b698146f",
+                      "ref": "cap.catalog.delist-precheck@1",
+                      "definition": "按渠道和 SKU 找出下架影响并保存核对快照。"
                     }
                   ]
                 },
                 {
                   "level": "L2",
-                  "title": "变体上架",
-                  "status": "PLANNED",
+                  "title": "商品变体按渠道上架",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-02f3cb63ef28"
+                  "key": "planned-02f3cb63ef28",
+                  "ref": "cap.catalog.variant-channel-activation@1",
+                  "definition": "在商品和渠道规则支持时按规格开放销量、呈现回执。"
                 },
                 {
                   "key": "planned-bac60f18e134",
@@ -202,10 +206,12 @@
                 },
                 {
                   "level": "L2",
-                  "title": "违规下架",
-                  "status": "PLANNED",
+                  "title": "违规下架与跨渠道执行",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-4f7044007cf5"
+                  "key": "planned-4f7044007cf5",
+                  "ref": "cap.catalog.policy-delist@1",
+                  "definition": "按裁决对象和渠道范围隔离商品，监督执行与申诉的各自结果。"
                 }
               ]
             },
@@ -244,10 +250,12 @@
                   "children": [
                     {
                       "level": "L3",
-                      "title": "未支付订单取消",
-                      "status": "PLANNED",
+                      "title": "未支付订单取消与资源释放",
+                      "status": "CANDIDATE",
                       "children": [],
-                      "key": "planned-d58a6719eb9b"
+                      "key": "planned-d58a6719eb9b",
+                      "ref": "cap.order.cancel-awaiting-payment@1",
+                      "definition": "关闭支付窗口前核对收款状态，取消成功后按原占用标识释放资源。"
                     }
                   ]
                 },
@@ -325,10 +333,12 @@
               "children": [
                 {
                   "level": "L2",
-                  "title": "收款确认",
-                  "status": "PLANNED",
+                  "title": "收款确认与重复回执归并",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-ea4b610ffdd1"
+                  "key": "planned-ea4b610ffdd1",
+                  "ref": "cap.payment.authoritative-confirmation@1",
+                  "definition": "以同一渠道交易及有效金额核对订单是否已收款。"
                 },
                 {
                   "key": "planned-205740a84cfc",
@@ -365,10 +375,12 @@
               "children": [
                 {
                   "level": "L2",
-                  "title": "运费与承诺",
-                  "status": "PLANNED",
+                  "title": "运费试算与履约承诺确认",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-c10c295b5dc9"
+                  "key": "planned-c10c295b5dc9",
+                  "ref": "cap.delivery.freight-promise@1",
+                  "definition": "对地址、仓、配送规格及分包分别试算运费和到达承诺。"
                 },
                 {
                   "level": "L2",
@@ -456,17 +468,21 @@
                 },
                 {
                   "level": "L2",
-                  "title": "退款关联",
-                  "status": "PLANNED",
+                  "title": "售后退款与原收款关联",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-b835b4be94eb"
+                  "key": "planned-b835b4be94eb",
+                  "ref": "cap.aftersale.refund-linkage@1",
+                  "definition": "把分件退款的申请、渠道执行及金额余额关联到原收款。"
                 },
                 {
                   "level": "L2",
-                  "title": "争议升级",
-                  "status": "PLANNED",
+                  "title": "售后争议升级与证据接力",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-77d9e799cdec"
+                  "key": "planned-77d9e799cdec",
+                  "ref": "cap.aftersale.escalation@1",
+                  "definition": "把异议、履约凭证与原裁决交给有权限的下一处理角色。"
                 }
               ]
             }
@@ -705,7 +721,16 @@
                 "scn.product.stop-channel@1",
                 "ux.product.channel-review@1",
                 "ux.product.editor@1",
-                "ux.product.list@1"
+                "ux.product.list@1",
+                "cap.catalog.delist-precheck@1",
+                "scn.catalog.delist-precheck@1",
+                "cap.catalog.variant-channel-activation@1",
+                "scn.catalog.variant-channel-activation@1",
+                "cap.catalog.policy-delist@1",
+                "scn.catalog.policy-delist@1",
+                "fn.catalog.review-channel-delist@1",
+                "rule.catalog.product-variant-gates@1",
+                "ux.catalog.channel-release-audit@1"
               ],
               "definition": "商品中心管理主档、规格与渠道发布，给库存、价格和交易提供可引用的商品身份。",
               "objects": [
@@ -948,7 +973,9 @@
                 "model.commerce.handoff-receipt@1",
                 "check.commerce.reverse-reconcile@1",
                 "fn.commercial.approve-credit-adjustment@1",
-                "flow.commerce.digital-rights-reconciliation@1"
+                "flow.commerce.digital-rights-reconciliation@1",
+                "cap.order.cancel-awaiting-payment@1",
+                "scn.order.cancel-awaiting-payment@1"
               ],
               "definition": "订单中心确认交易承诺，保存商品、计价和交付快照，协调付款、交付和售后回执。",
               "objects": [
@@ -991,7 +1018,12 @@
                 "scn.payment.partial-refund@1",
                 "scn.payment.reconcile-difference@1",
                 "scn.payment.timeout@1",
-                "ux.payment.difference-list@1"
+                "ux.payment.difference-list@1",
+                "cap.payment.authoritative-confirmation@1",
+                "scn.payment.authoritative-confirmation@1",
+                "rule.payment.evidence-before-fulfillment@1",
+                "check.payment.replayed-and-mismatched@1",
+                "ux.payment.original-receipt-desk@1"
               ],
               "definition": "支付中心提供扣款、结果核对、退款及账实对账，面向运营及财务岗位。",
               "objects": [
@@ -1038,7 +1070,9 @@
                 "cap.delivery.tracking-delivery-exception@1",
                 "case.delivery.partial-handover-simulation@1",
                 "scn.delivery.carrier-ack-missing@1",
-                "scn.delivery.delivery-proof-disputed@1"
+                "scn.delivery.delivery-proof-disputed@1",
+                "cap.delivery.freight-promise@1",
+                "scn.delivery.freight-promise@1"
               ],
               "definition": "管理履约承诺、指派和交付回执，支持拆批、改派和到店自提。",
               "objects": [
@@ -1078,7 +1112,16 @@
                 "scn.payment.partial-refund@1",
                 "ux.aftersale.case-detail@1",
                 "flow.commerce.digital-rights-reconciliation@1",
-                "scn.delivery.digital-refund-revocation@1"
+                "scn.delivery.digital-refund-revocation@1",
+                "cap.aftersale.refund-linkage@1",
+                "scn.aftersale.refund-linkage@1",
+                "cap.aftersale.escalation@1",
+                "scn.aftersale.escalation@1",
+                "fn.aftersale.backcheck-original-refund@1",
+                "rule.payment.refundable@1",
+                "check.aftersale.split-refund-stall@1",
+                "ux.aftersale.split-refund-desk@1",
+                "case.aftersale.credit-card-wallet-refund@1"
               ],
               "definition": "售后中心围绕原订单行受理问题，组织逆向验收、退款、换货及争议升级。",
               "objects": [
@@ -2203,38 +2246,48 @@
             {
               "level": "L1",
               "title": "广告供给运营",
-              "status": "PLANNED",
+              "status": "CANDIDATE",
               "children": [
                 {
                   "level": "L2",
-                  "title": "素材审核",
-                  "status": "PLANNED",
+                  "title": "素材版本审核与复审",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-2cc7d6c49d24"
+                  "key": "planned-2cc7d6c49d24",
+                  "ref": "cap.ads.creative-revision-review@1",
+                  "definition": "以提交版本和可复查政策处理审核，防止旧审核结果批准新素材。"
                 },
                 {
                   "level": "L2",
-                  "title": "定向配置",
-                  "status": "PLANNED",
+                  "title": "定向配置与范围预检",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-cf2e347c380a"
+                  "key": "planned-cf2e347c380a",
+                  "ref": "cap.ads.targeting-change-review@1",
+                  "definition": "对比国家地区、受众、设备和排除范围的版本，避免扩量超出意图。"
                 },
                 {
                   "level": "L2",
-                  "title": "消耗预算",
-                  "status": "PLANNED",
+                  "title": "广告消耗预算与计费差异",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-3262509becd8"
+                  "key": "planned-3262509becd8",
+                  "ref": "cap.ads.budget-vs-billed-cost@1",
+                  "definition": "分别查看预算、已服务费用、计费确认额与待对账费用。"
                 },
                 {
                   "level": "L2",
-                  "title": "违规停投",
-                  "status": "PLANNED",
+                  "title": "违规停投和恢复确认",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-9a826260d804"
+                  "key": "planned-9a826260d804",
+                  "ref": "cap.ads.policy-pause-recovery@1",
+                  "definition": "保存风险决定与投放状态，按范围确认停止和恢复的实际回执。"
                 }
               ],
-              "key": "planned-e38762dc0425"
+              "key": "planned-e38762dc0425",
+              "ref": "cap.ads.supply-operations@1",
+              "definition": "把广告计划、审核、预算、运行和停投组织成可查的跨岗位过程。"
             },
             {
               "key": "node.cap.discovery.advertiser",
@@ -2678,7 +2731,17 @@
                 "cap.ads.delivery@1",
                 "cap.ads.operations@1",
                 "metric.ads.attributed-conversion@1",
-                "scn.ads.measure@1"
+                "scn.ads.measure@1",
+                "cap.ads.supply-operations@1",
+                "scn.ads.supply-operations@1",
+                "cap.ads.creative-revision-review@1",
+                "scn.ads.creative-revision-review@1",
+                "cap.ads.targeting-change-review@1",
+                "scn.ads.targeting-change-review@1",
+                "cap.ads.budget-vs-billed-cost@1",
+                "scn.ads.budget-vs-billed-cost@1",
+                "cap.ads.policy-pause-recovery@1",
+                "scn.ads.policy-pause-recovery@1"
               ],
               "definition": "广告投放将广告主配置、创意审核、投放准入、出价用量和效果报告连接起来，支持自助运营与平台治理。",
               "objects": [
@@ -2735,7 +2798,13 @@
               "title": "广告创意",
               "domain": "domain.ads",
               "refs": [
-                "cap.discovery.creative@1"
+                "cap.discovery.creative@1",
+                "cap.ads.creative-revision-review@1",
+                "scn.ads.creative-revision-review@1",
+                "fn.ads.creative-review-queue@1",
+                "rule.ads.creative-result-identity@1",
+                "check.ads.late-review-versions@1",
+                "ux.ads.creative-review-desk@1"
               ],
               "definition": "每个创意发布版本都能追溯到素材、声明、落地页与审核结论。",
               "objects": [
@@ -2761,7 +2830,9 @@
                 "cap.ads.delivery@1",
                 "cap.ads.operations@1",
                 "metric.ads.attributed-conversion@1",
-                "scn.ads.measure@1"
+                "scn.ads.measure@1",
+                "cap.ads.targeting-change-review@1",
+                "scn.ads.targeting-change-review@1"
               ],
               "definition": "管理广告从配置到触达、归因与结算对齐，保留商业化范围和验证口径。",
               "objects": [
@@ -2783,7 +2854,13 @@
               "title": "预算与出价",
               "domain": "domain.ads",
               "refs": [
-                "cap.discovery.budget-bid@1"
+                "cap.discovery.budget-bid@1",
+                "cap.ads.budget-vs-billed-cost@1",
+                "scn.ads.budget-vs-billed-cost@1",
+                "fn.ads.inspect-unsettled-usage@1",
+                "rule.ads.eligible-billable-spend-window@1",
+                "ux.ads.billing-difference-desk@1",
+                "case.ads.google-average-budget-vs-billing@1"
               ],
               "definition": "区分资金预算、竞价意图、授权消耗和账单确认，支持暂停与复盘。",
               "objects": [
@@ -6336,6 +6413,487 @@
                 "直播实时复核、跨地区运营权限、未成年场景和监管义务需要独立研究。"
               ],
               "researchPack": "pkg.module.community-review@1"
+            }
+          ]
+        }
+      ]
+    },
+    "wms": {
+      "title": "WMS 仓储管理",
+      "scope": "面向收货、质检和上架协作的实物仓。采购、仓内位置和可用量各自由授权的系统记录，具体质检与可售策略按企业确认。",
+      "related": [
+        "ecommerce",
+        "erp"
+      ],
+      "gap": "优先核对当前专题首批支持的业务范围。",
+      "domains": {
+        "domain.wms-inbound": {
+          "title": "WMS 仓储管理",
+          "definition": "面向收货、质检和上架协作的实物仓。采购、仓内位置和可用量各自由授权的系统记录，具体质检与可售策略按企业确认。",
+          "level": "L0",
+          "status": "CATALOG",
+          "groups": [
+            {
+              "key": "wms.receiving",
+              "level": "L1",
+              "children": [
+                {
+                  "key": "wms.partial-receipt",
+                  "level": "L2",
+                  "children": [],
+                  "title": "采购行部分收货与差异登记",
+                  "status": "CANDIDATE",
+                  "ref": "cap.wms.partial-receipt@1",
+                  "definition": "记录实到数量及单位，保留剩余交付或差异处置责任。"
+                },
+                {
+                  "key": "wms.quality-hold-release",
+                  "level": "L2",
+                  "children": [],
+                  "title": "入库质检隔离与放行",
+                  "status": "CANDIDATE",
+                  "ref": "cap.wms.quality-hold-release@1",
+                  "definition": "按物品、批次和实物数量控制待检、通过和拒绝的库存边界。"
+                },
+                {
+                  "key": "wms.putaway-validation",
+                  "level": "L2",
+                  "children": [],
+                  "title": "确认上架库位与差异回传",
+                  "status": "CANDIDATE",
+                  "ref": "cap.wms.putaway-validation@1",
+                  "definition": "以实际扫描确认托盘或批次的来源位置、目标库位与数量。"
+                }
+              ],
+              "title": "仓储实物入库",
+              "status": "CANDIDATE",
+              "ref": "cap.wms.receiving@1",
+              "definition": "把到货、实收、质检、上架和库存回执按职责分开。"
+            }
+          ]
+        }
+      },
+      "moduleGroups": [
+        {
+          "title": "主要系统",
+          "modules": [
+            {
+              "key": "module.wms.receiving",
+              "title": "仓储入库与质检",
+              "domain": "domain.wms-inbound",
+              "refs": [
+                "cap.wms.receiving@1",
+                "scn.wms.receiving@1",
+                "cap.wms.partial-receipt@1",
+                "scn.wms.partial-receipt@1",
+                "cap.wms.quality-hold-release@1",
+                "scn.wms.quality-hold-release@1",
+                "cap.wms.putaway-validation@1",
+                "scn.wms.putaway-validation@1",
+                "fn.wms.capture-receipt@1",
+                "fn.wms.release-inspected-lot@1",
+                "fn.wms.confirm-physical-location@1",
+                "rule.wms.receipt-vs-available@1",
+                "model.wms.receiving-work@1",
+                "check.wms.partial-and-quarantined@1",
+                "metric.wms.inbound-delay@1",
+                "case.wms.odoo-separated-stock-stages@1",
+                "ux.wms.receipt-and-quality-desk@1",
+                "flow.wms.inbound-handoffs@1"
+              ],
+              "definition": "面向收货、质检和上架协作的实物仓。采购、仓内位置和可用量各自由授权的系统记录，具体质检与可售策略按企业确认。",
+              "objects": [
+                "到货通知",
+                "收货行",
+                "隔离库存",
+                "质检决定",
+                "上架任务",
+                "库位移动回执"
+              ],
+              "lifecycle": [
+                "到货预约",
+                "核对实收",
+                "抽检或豁免",
+                "放行或隔离",
+                "上架确认",
+                "回传收货及在库"
+              ],
+              "gaps": [
+                "承运交接及采购退回依协议复核。",
+                "库位放行后何时形成对销售可用量以库存策略确认。"
+              ],
+              "researchPack": "pkg.module.wms-inbound@1"
+            }
+          ]
+        }
+      ]
+    },
+    "erp": {
+      "title": "ERP 企业资源管理",
+      "scope": "面向采购、仓储和应付岗位的采购入库到付款前匹配。ERP 维护采购承诺与财务过账，仓储服务维护物理数量。容差、税和部分结算按企业政策核验。",
+      "related": [
+        "wms",
+        "commercialization",
+        "ecommerce"
+      ],
+      "gap": "优先核对当前专题首批支持的业务范围。",
+      "domains": {
+        "domain.erp-procurement": {
+          "title": "ERP 企业资源管理",
+          "definition": "面向采购、仓储和应付岗位的采购入库到付款前匹配。ERP 维护采购承诺与财务过账，仓储服务维护物理数量。容差、税和部分结算按企业政策核验。",
+          "level": "L0",
+          "status": "CATALOG",
+          "groups": [
+            {
+              "key": "erp.procure-pay",
+              "level": "L1",
+              "children": [
+                {
+                  "key": "erp.accept-posted-receipt",
+                  "level": "L2",
+                  "children": [],
+                  "title": "采购行收货过账与冲回",
+                  "status": "CANDIDATE",
+                  "ref": "cap.erp.accept-posted-receipt@1",
+                  "definition": "记录可用于应付匹配的有效收货凭证以及业务更正。"
+                },
+                {
+                  "key": "erp.invoice-three-way-match",
+                  "level": "L2",
+                  "children": [],
+                  "title": "供应商发票三单匹配",
+                  "status": "CANDIDATE",
+                  "ref": "cap.erp.invoice-three-way-match@1",
+                  "definition": "以采购单、有效收货、发票行核对价格与数量差异。"
+                },
+                {
+                  "key": "erp.invoice-discrepancy-resolution",
+                  "level": "L2",
+                  "children": [],
+                  "title": "应付差异复核及重新匹配",
+                  "status": "CANDIDATE",
+                  "ref": "cap.erp.invoice-discrepancy-resolution@1",
+                  "definition": "按差异原因转给责任岗，基于新的有效凭证重新匹配。"
+                }
+              ],
+              "title": "采购到付款前控制",
+              "status": "CANDIDATE",
+              "ref": "cap.erp.procure-pay@1",
+              "definition": "采购行、收货凭证和供应商发票互相关联，在差异未解决前保留付款条件。"
+            }
+          ]
+        }
+      },
+      "moduleGroups": [
+        {
+          "title": "主要系统",
+          "modules": [
+            {
+              "key": "module.erp.procure-pay",
+              "title": "采购收货与应付匹配",
+              "domain": "domain.erp-procurement",
+              "refs": [
+                "cap.erp.procure-pay@1",
+                "scn.erp.procure-pay@1",
+                "cap.erp.accept-posted-receipt@1",
+                "scn.erp.accept-posted-receipt@1",
+                "cap.erp.invoice-three-way-match@1",
+                "scn.erp.invoice-three-way-match@1",
+                "cap.erp.invoice-discrepancy-resolution@1",
+                "scn.erp.invoice-discrepancy-resolution@1",
+                "fn.erp.post-physical-receipt@1",
+                "fn.erp.preview-invoice-matching@1",
+                "fn.erp.route-and-retry-match@1",
+                "rule.erp.invoice-receipt-remaining@1",
+                "model.erp.purchase-receipt-invoice@1",
+                "check.erp.concurrent-matching-limit@1",
+                "metric.erp.first-match-pass-rate@1",
+                "case.erp.d365-invoice-matching@1",
+                "ux.erp.invoice-match-review@1",
+                "flow.erp.procure-pay-handoffs@1"
+              ],
+              "definition": "面向采购、仓储和应付岗位的采购入库到付款前匹配。ERP 维护采购承诺与财务过账，仓储服务维护物理数量。容差、税和部分结算按企业政策核验。",
+              "objects": [
+                "采购单行",
+                "产品收货凭证",
+                "供应商发票行",
+                "匹配差异",
+                "审核记录"
+              ],
+              "lifecycle": [
+                "采购确认",
+                "登记实收",
+                "确认收货过账",
+                "发票匹配",
+                "复核差异",
+                "应付就绪"
+              ],
+              "gaps": [
+                "付款执行、预付款、寄售及成本归集需要分别定义。",
+                "匹配容差、换算精度、汇率与税口径以财务政策确认。"
+              ],
+              "researchPack": "pkg.module.erp-procure-pay@1"
+            }
+          ]
+        }
+      ]
+    },
+    "scm": {
+      "title": "SCM 供应链协同",
+      "scope": "以同企业两个仓库之间有在途阶段的实物调拨为范围。总部看欠量与到达承诺，起仓负责发运，目的仓负责收货，差异按原发运凭证核对。",
+      "related": [
+        "wms",
+        "erp",
+        "ecommerce"
+      ],
+      "gap": "优先核对当前专题首批支持的业务范围。",
+      "domains": {
+        "domain.supply-transfer": {
+          "title": "SCM 供应链协同",
+          "definition": "以同企业两个仓库之间有在途阶段的实物调拨为范围。总部看欠量与到达承诺，起仓负责发运，目的仓负责收货，差异按原发运凭证核对。",
+          "level": "L0",
+          "status": "CATALOG",
+          "groups": [
+            {
+              "key": "lifecycle",
+              "level": "L1",
+              "children": [
+                {
+                  "key": "exception",
+                  "level": "L2",
+                  "children": [],
+                  "title": "处理部分到仓和在途差异",
+                  "status": "CANDIDATE",
+                  "ref": "cap.scm.transfer-exception@1",
+                  "definition": "把在途尾量与已查明损失分开，避免收了部分就整单完成。"
+                }
+              ],
+              "title": "管理有在途阶段的库间调拨",
+              "status": "CANDIDATE",
+              "ref": "cap.scm.transfer-control@1",
+              "definition": "让起仓发货、目的仓实收和总部的缺货承诺共享同一调拨行。"
+            }
+          ]
+        }
+      },
+      "moduleGroups": [
+        {
+          "title": "主要系统",
+          "modules": [
+            {
+              "key": "module.scm.transfer",
+              "title": "跨仓调拨与在途跟踪",
+              "domain": "domain.supply-transfer",
+              "refs": [
+                "cap.scm.transfer-control@1",
+                "scn.scm.transfer-control@1",
+                "cap.scm.transfer-exception@1",
+                "scn.scm.transfer-exception@1",
+                "fn.scm.release-transfer-line@1",
+                "fn.scm.post-transfer-receipt@1",
+                "fn.scm.resolve-short-in-transit@1",
+                "rule.scm.limit-receipt-to-shipped@1",
+                "check.scm.partial-receipt-race@1",
+                "model.scm.transfer-record@1",
+                "metric.scm.due-transfer-shortage@1",
+                "case.scm.official-comparison@1",
+                "ux.scm.transfer-desk@1",
+                "flow.scm.transfer-handoffs@1"
+              ],
+              "definition": "以同企业两个仓库之间有在途阶段的实物调拨为范围。总部看欠量与到达承诺，起仓负责发运，目的仓负责收货，差异按原发运凭证核对。",
+              "objects": [
+                "调拨单行",
+                "起运凭证",
+                "在途余额",
+                "目的仓收货凭证",
+                "差异单"
+              ],
+              "lifecycle": [
+                "确认需求",
+                "释放起仓任务",
+                "发运记在途",
+                "目的仓收货",
+                "尾量或差异结案"
+              ],
+              "gaps": [
+                "跨法人调拨、所有权转移、在途损失计价与第三方物流赔付需按合同另做方案。"
+              ],
+              "researchPack": "pkg.module.scm-transfer@1"
+            }
+          ]
+        }
+      ]
+    },
+    "srm": {
+      "title": "SRM 供应商管理",
+      "scope": "面向企业采购与供应商联系人，覆盖准入资料、类目资格、补件和授权生效。采购执行通过有范围与版本的资格回执判断是否可派单。",
+      "related": [
+        "scm",
+        "erp",
+        "open-platform"
+      ],
+      "gap": "优先核对当前专题首批支持的业务范围。",
+      "domains": {
+        "domain.supplier-qualification": {
+          "title": "SRM 供应商管理",
+          "definition": "面向企业采购与供应商联系人，覆盖准入资料、类目资格、补件和授权生效。采购执行通过有范围与版本的资格回执判断是否可派单。",
+          "level": "L0",
+          "status": "CATALOG",
+          "groups": [
+            {
+              "key": "lifecycle",
+              "level": "L1",
+              "children": [
+                {
+                  "key": "exception",
+                  "level": "L2",
+                  "children": [],
+                  "title": "处理资质过期、补件与范围变更",
+                  "status": "CANDIDATE",
+                  "ref": "cap.srm.qualification-exception@1",
+                  "definition": "只影响发生变更的资格范围，并追踪已经存在的采购合同与未履行单据。"
+                }
+              ],
+              "title": "按范围管理供应商准入",
+              "status": "CANDIDATE",
+              "ref": "cap.srm.qualification-control@1",
+              "definition": "入驻完成时记录具体采购主体、类目、资格证明和有效期。"
+            }
+          ]
+        }
+      },
+      "moduleGroups": [
+        {
+          "title": "主要系统",
+          "modules": [
+            {
+              "key": "module.srm.qualification",
+              "title": "供应商准入与资格管理",
+              "domain": "domain.supplier-qualification",
+              "refs": [
+                "cap.srm.qualification-control@1",
+                "scn.srm.qualification-control@1",
+                "cap.srm.qualification-exception@1",
+                "scn.srm.qualification-exception@1",
+                "fn.srm.invite-company-contact@1",
+                "fn.srm.approve-category-qualification@1",
+                "fn.srm.review-suspension-impact@1",
+                "rule.srm.evaluate-category-time-window@1",
+                "check.srm.revoke-and-requalify@1",
+                "model.srm.qualification-record@1",
+                "metric.srm.qualification-first-pass@1",
+                "case.srm.official-comparison@1",
+                "ux.srm.qualification-desk@1",
+                "flow.srm.qualification-handoffs@1"
+              ],
+              "definition": "面向企业采购与供应商联系人，覆盖准入资料、类目资格、补件和授权生效。采购执行通过有范围与版本的资格回执判断是否可派单。",
+              "objects": [
+                "主体标识",
+                "邀请记录",
+                "企业材料版本",
+                "类目资格",
+                "审核决定",
+                "采购启用回执"
+              ],
+              "lifecycle": [
+                "登记候选",
+                "邀请经办人",
+                "核对材料和类目",
+                "补件或复审",
+                "授权生效",
+                "暂停或到期"
+              ],
+              "gaps": [
+                "多法人共用供应商、合同签章、可持续性审查和跨国税务要求按实际采购制度补充。"
+              ],
+              "researchPack": "pkg.module.srm-qualification@1"
+            }
+          ]
+        }
+      ]
+    },
+    "oa": {
+      "title": "OA 企业协同",
+      "scope": "以企业日常费用申请为例，覆盖申请单版本、条件路由、请假代理、撤回竞态和审批后的下游回执。实际付款和财务入账仍由各自权威系统处理。",
+      "related": [
+        "b-end",
+        "erp"
+      ],
+      "gap": "优先核对当前专题首批支持的业务范围。",
+      "domains": {
+        "domain.office-expense-approval": {
+          "title": "OA 企业协同",
+          "definition": "以企业日常费用申请为例，覆盖申请单版本、条件路由、请假代理、撤回竞态和审批后的下游回执。实际付款和财务入账仍由各自权威系统处理。",
+          "level": "L0",
+          "status": "CATALOG",
+          "groups": [
+            {
+              "key": "lifecycle",
+              "level": "L1",
+              "children": [
+                {
+                  "key": "exception",
+                  "level": "L2",
+                  "children": [],
+                  "title": "处理代理窗口、撤回与冲突",
+                  "status": "CANDIDATE",
+                  "ref": "cap.oa.expense-approval-exception@1",
+                  "definition": "授权人临时请假时允许规定范围的代理处理，并保证原审批历史可复盘。"
+                }
+              ],
+              "title": "管理费用申请及按条件审批",
+              "status": "CANDIDATE",
+              "ref": "cap.oa.expense-approval-control@1",
+              "definition": "让审批人针对此次明确金额、币种和项目的申请版本表决，并追踪下游执行。"
+            }
+          ]
+        }
+      },
+      "moduleGroups": [
+        {
+          "title": "主要系统",
+          "modules": [
+            {
+              "key": "module.oa.expense-approval",
+              "title": "费用审批与授权委派",
+              "domain": "domain.office-expense-approval",
+              "refs": [
+                "cap.oa.expense-approval-control@1",
+                "scn.oa.expense-approval-control@1",
+                "cap.oa.expense-approval-exception@1",
+                "scn.oa.expense-approval-exception@1",
+                "fn.oa.freeze-expense-route@1",
+                "fn.oa.apply-acting-approval@1",
+                "fn.oa.withdraw-expense-instance@1",
+                "rule.oa.delegate-within-approved-window@1",
+                "check.oa.withdraw-versus-act@1",
+                "model.oa.expense-approval-record@1",
+                "metric.oa.expense-approval-p90@1",
+                "case.oa.official-comparison@1",
+                "ux.oa.expense-approval-desk@1",
+                "flow.oa.expense-approval-handoffs@1"
+              ],
+              "definition": "以企业日常费用申请为例，覆盖申请单版本、条件路由、请假代理、撤回竞态和审批后的下游回执。实际付款和财务入账仍由各自权威系统处理。",
+              "objects": [
+                "费用申请版本",
+                "审批实例",
+                "待办任务",
+                "代理授权",
+                "费用承诺",
+                "执行回执"
+              ],
+              "lifecycle": [
+                "起草",
+                "提交",
+                "顺序或并行会签",
+                "退回补正或撤回",
+                "审批通过",
+                "下游确认"
+              ],
+              "gaps": [
+                "各公司授权矩阵、票据隐私、跨币种条件、紧急越级、司库和财年预算待试点核对。"
+              ],
+              "researchPack": "pkg.module.oa-expense-approval@1"
             }
           ]
         }

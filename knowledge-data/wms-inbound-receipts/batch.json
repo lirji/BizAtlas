@@ -1,0 +1,741 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-28",
+  "batchId": "batch.wms-inbound-receipts",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "cap.wms.receiving",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "仓储实物入库",
+      "summary": "把到货、实收、质检、上架和库存回执按职责分开。",
+      "classification": {
+        "topic": "wms",
+        "domain": "domain.wms-inbound",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向收货、质检和上架协作的实物仓。采购、仓内位置和可用量各自由授权的系统记录，具体质检与可售策略按企业确认。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "收货岗按供应商送货单与采购行匹配，复核商品、数量与单位；库存落在实际接收区。按质量条件生成放行或隔离任务，上架员扫码目标库位并回传结果。",
+        "boundary": "到货可能未登记，登记数量可能暂不可用，库存可售不应直接取采购下单量。上架与应付确认分别回传至负责域。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "把到货、实收、质检、上架和库存回执按职责分开。"
+        }
+      ]
+    },
+    {
+      "id": "scn.wms.receiving",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "计划 100 件，实到 96 件且 6 件须隔离",
+      "summary": "采购欠交、仓内隔离与可售余额分别登记。",
+      "classification": {
+        "topic": "wms",
+        "domain": "domain.wms-inbound",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向收货、质检和上架协作的实物仓。采购、仓内位置和可用量各自由授权的系统记录，具体质检与可售策略按企业确认。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "构拟。采购订购 100 件，首车 96 件，收货岗发现 6 件混入另一包装批次。",
+        "path": "登记实收 96，保持 4 件欠交。90 件经授权放行上架，6 件移入隔离；复核质量结果后另做放行或退货。",
+        "outcome": "收货单显示实收 96，隔离 6，已上架 90，采购仍有 4 件待关闭或补交。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "采购欠交、仓内隔离与可售余额分别登记。"
+        }
+      ]
+    },
+    {
+      "id": "cap.wms.partial-receipt",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "采购行部分收货与差异登记",
+      "summary": "记录实到数量及单位，保留剩余交付或差异处置责任。",
+      "classification": {
+        "topic": "wms",
+        "domain": "domain.wms-inbound",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向收货、质检和上架协作的实物仓。采购、仓内位置和可用量各自由授权的系统记录，具体质检与可售策略按企业确认。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "收货岗校验入库通知可登记的行和余量；允许分批时按本次件数生成收货回执。超收或混件归入差异，使用关联任务明确拒收、补交、授权超收或结清。",
+        "boundary": "同一收货操作重复不能增加实收。计划数量、实收数量和采购认可数量使用独立口径，收货岗不能擅自补齐短缺。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "记录实到数量及单位，保留剩余交付或差异处置责任。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Dynamics 365 的仓储入库说明区分数量登记与正式采购收货过账。",
+          "evidence": [
+            {
+              "source": "src.d365.inbound-load",
+              "locator": "Post registered product quantities",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.wms.partial-receipt",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "第二车重复登记和多到 2 件",
+      "summary": "重放原登记不改数量，超量按授权决定。",
+      "classification": {
+        "topic": "wms",
+        "domain": "domain.wms-inbound",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向收货、质检和上架协作的实物仓。采购、仓内位置和可用量各自由授权的系统记录，具体质检与可售策略按企业确认。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "构拟。第一车 60 件已收，第二车 42 件送达，同一手持操作因弱网重放；采购未授权超收。",
+        "path": "根据本次登记标识回看是否已登记。对 40 件核对采购行余量，2 件按隔离或拒收制度处理。",
+        "outcome": "采购认可合计不超过 100。超收两件有单独原因和库区记录。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "重放原登记不改数量，超量按授权决定。"
+        }
+      ]
+    },
+    {
+      "id": "cap.wms.quality-hold-release",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "入库质检隔离与放行",
+      "summary": "按物品、批次和实物数量控制待检、通过和拒绝的库存边界。",
+      "classification": {
+        "topic": "wms",
+        "domain": "domain.wms-inbound",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向收货、质检和上架协作的实物仓。采购、仓内位置和可用量各自由授权的系统记录，具体质检与可售策略按企业确认。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "按物品、供应商和批次选择质检规则，生成对照留样与可访问记录。将待判数量保留在隔离库位或不可用状态，只对已放行部分生成上架任务。",
+        "boundary": "放行必须指出当前批次和数量，不得把已经隔离的其它数量一起解锁。退回、报废和复检需要各自授权及库存移动凭证。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按物品、批次和实物数量控制待检、通过和拒绝的库存边界。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Odoo 19 的三步收货示例将接收区、质量区与仓库存放区作为分开的移动步骤。",
+          "evidence": [
+            {
+              "source": "src.odoo.v19.three-step-receipt",
+              "locator": "Receive in three steps / quality control transfer",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.wms.quality-hold-release",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "100 件到货，6 件样本需要复验",
+      "summary": "只让已经放行且在策略范围内的数量形成上架任务。",
+      "classification": {
+        "topic": "wms",
+        "domain": "domain.wms-inbound",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向收货、质检和上架协作的实物仓。采购、仓内位置和可用量各自由授权的系统记录，具体质检与可售策略按企业确认。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "构拟。已完成收货 100 件，94 件获放行，6 件因外观疑问进隔离待检。",
+        "path": "对 94 件生成上架任务。质检员保存 6 件的抽检结果及隔离位置，再向采购通知待复核数量。",
+        "outcome": "94 与 6 有独立回执，维修、退货或复验均引用原质检批次。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "只让已经放行且在策略范围内的数量形成上架任务。"
+        }
+      ]
+    },
+    {
+      "id": "cap.wms.putaway-validation",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "确认上架库位与差异回传",
+      "summary": "以实际扫描确认托盘或批次的来源位置、目标库位与数量。",
+      "classification": {
+        "topic": "wms",
+        "domain": "domain.wms-inbound",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向收货、质检和上架协作的实物仓。采购、仓内位置和可用量各自由授权的系统记录，具体质检与可售策略按企业确认。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "上架岗扫描托盘、已释放批次、来源和目标库位。系统核对存储限制并提交移动动作，返回实际数量与位置版本。变化回执推送给库存岗。",
+        "boundary": "库位满载时不将上架显示完成，应保留原位和转派记录。已过账移动的更正采用可审计反向移动，重试不能复制库存。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "以实际扫描确认托盘或批次的来源位置、目标库位与数量。"
+        }
+      ]
+    },
+    {
+      "id": "scn.wms.putaway-validation",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "推荐库位满载时重新分派",
+      "summary": "重新分派位置而且能核对原库存位置。",
+      "classification": {
+        "topic": "wms",
+        "domain": "domain.wms-inbound",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向收货、质检和上架协作的实物仓。采购、仓内位置和可用量各自由授权的系统记录，具体质检与可售策略按企业确认。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "构拟。被放行的托盘 40 件等待上架，推荐库位已满。",
+        "path": "确认原托盘仍在待上架区，申请替代库位，校验温区和容量。扫描新位置，回查本次移动动作的数量。",
+        "outcome": "上架从原区移出 40 件到新位置，未建立额外库存。原派发记录仍可查询。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "重新分派位置而且能核对原库存位置。"
+        }
+      ]
+    },
+    {
+      "id": "fn.wms.capture-receipt",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "登记实物收货与数量差异",
+      "summary": "从采购行保留本次实收、剩余、异常并给出收货回执。",
+      "classification": {
+        "topic": "wms",
+        "domain": "domain.wms-inbound",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向收货、质检和上架协作的实物仓。采购、仓内位置和可用量各自由授权的系统记录，具体质检与可售策略按企业确认。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "采购行、送货单、商品批次、到货数量、入库单位、操作标识和用户角色。",
+        "behavior": "以批准的单位换算与余量校验每行。正常、超收和疑似重复分别反馈，记录实收库区和失败原因。",
+        "outcome": "返回逐行实收、已转质检、待解决差异及采购余量，重复同标识用原结果。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "从采购行保留本次实收、剩余、异常并给出收货回执。"
+        }
+      ]
+    },
+    {
+      "id": "fn.wms.release-inspected-lot",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "保存检验结论及放行范围",
+      "summary": "核对实收批次、可执行数量和规则版本，按范围打开上架入口。",
+      "classification": {
+        "topic": "wms",
+        "domain": "domain.wms-inbound",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向收货、质检和上架协作的实物仓。采购、仓内位置和可用量各自由授权的系统记录，具体质检与可售策略按企业确认。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "收货单、当前库存状态、质检规则、样本编号、判定记录和放行授权。",
+        "behavior": "登记合格、不合格、待复验。对放行部分生成上架任务，对风险范围保留隔离。交叉核对先前放行数量。",
+        "outcome": "返回质检回执与对应上架任务。失败时保留待检与原库存位置。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "核对实收批次、可执行数量和规则版本，按范围打开上架入口。"
+        }
+      ]
+    },
+    {
+      "id": "fn.wms.confirm-physical-location",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "扫描确认仓内上架移动",
+      "summary": "同时验证实物、批次、库位限制与原任务。",
+      "classification": {
+        "topic": "wms",
+        "domain": "domain.wms-inbound",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向收货、质检和上架协作的实物仓。采购、仓内位置和可用量各自由授权的系统记录，具体质检与可售策略按企业确认。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "任务号、托盘/批次、实物数量、当前库位、建议和实际目的库位、操作命令。",
+        "behavior": "先验证隔离状态、库位温区和容量，作业员扫实际位置。超时按命令查询，目标满载转派。",
+        "outcome": "写移动回执与当前库位，接收方按版本更新库存视图。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "同时验证实物、批次、库位限制与原任务。"
+        }
+      ]
+    },
+    {
+      "id": "rule.wms.receipt-vs-available",
+      "version": 1,
+      "type": "RULE",
+      "title": "实收、质检放行和销售可用的界线",
+      "summary": "量按实物、仓内状态和销售策略分别计算。",
+      "classification": {
+        "topic": "wms",
+        "domain": "domain.wms-inbound",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向收货、质检和上架协作的实物仓。采购、仓内位置和可用量各自由授权的系统记录，具体质检与可售策略按企业确认。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "仓内已登记数量，批次正在隔离、已放行或已上架，且是否可被销售预留的政策已知。",
+        "decision": "先列实收和位置，再按当前状态和业务策略得出销售可用量。可用量按选定库存策略并扣除其它承诺，更正回执保留原键。",
+        "counterexample": "构拟。实收 96，其中 6 隔离且 90 已完成上架，配置要求上架才可卖。不能报 96 可用或按采购 100 报库存。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "量按实物、仓内状态和销售策略分别计算。"
+        }
+      ]
+    },
+    {
+      "id": "model.wms.receiving-work",
+      "version": 1,
+      "type": "DOMAIN_MODEL",
+      "title": "仓储收货、检验与库位移动模型",
+      "summary": "收货行、质检决定和库存移动由原业务键关联。",
+      "classification": {
+        "topic": "wms",
+        "domain": "domain.wms-inbound",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向收货、质检和上架协作的实物仓。采购、仓内位置和可用量各自由授权的系统记录，具体质检与可售策略按企业确认。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "entities": "采购行提供交付承诺，收货行记录实物，检验决定绑定具体批次数量，本次上架以移动回执确认。",
+        "identity": "收货身份采用仓+货主+收货动作，质量用批次和判定版本，移动用任务和执行命令；回写采购时带原订单行号。",
+        "invariants": "一笔实物移动同时明确来源、目标和数量。隔离、在库和销售可用属于不同状态视图。各范围均能凭原回执回查。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "收货行、质检决定和库存移动由原业务键关联。"
+        }
+      ]
+    },
+    {
+      "id": "check.wms.partial-and-quarantined",
+      "version": 1,
+      "type": "CHECK",
+      "title": "部分收货、隔离与替代库位验收",
+      "summary": "验证重复收货、隔离下不可出库以及实际位置。",
+      "classification": {
+        "topic": "wms",
+        "domain": "domain.wms-inbound",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向收货、质检和上架协作的实物仓。采购、仓内位置和可用量各自由授权的系统记录，具体质检与可售策略按企业确认。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "构拟。采购 100 件到货 96 件，待检 6 件，90 已放行。第一个库位容量不足。",
+        "action": "重放本次收货动作两次，尝试将隔离量进入上架。把放行托盘重新指派到可用库位，扫描上架。",
+        "assertions": "实收仍 96，采购缺 4，隔离仍 6，已上架 90。已放行与未放行不得混搭，三种回执可回查。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "验证重复收货、隔离下不可出库以及实际位置。"
+        }
+      ]
+    },
+    {
+      "id": "metric.wms.inbound-delay",
+      "version": 1,
+      "type": "METRIC",
+      "title": "应入库数量、隔离占比和入库耗时",
+      "summary": "以到货批次或收货行衡量入库率与等待，隔离量单独观察。",
+      "classification": {
+        "topic": "wms",
+        "domain": "domain.wms-inbound",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向收货、质检和上架协作的实物仓。采购、仓内位置和可用量各自由授权的系统记录，具体质检与可售策略按企业确认。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "calculation": "收货履约率等于在窗口内实收累计量除以计划到货量。隔离率等于待检及隔离量除以实收量。上架等待按同一行从收货登记到上架确认耗时计算 P50/P95。",
+        "population": "仓、货主、商品类型、单位、预约日期、收货班次、是否质检及处理结果。",
+        "exclusions": "未结案收货行的上架耗时单列，不能记零。不同单位先换算。构拟 96 除以 100 为 96%；隔离 6 除以 96 为 6.25%。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "以到货批次或收货行衡量入库率与等待，隔离量单独观察。"
+        }
+      ]
+    },
+    {
+      "id": "case.wms.odoo-separated-stock-stages",
+      "version": 1,
+      "type": "CASE",
+      "title": "Odoo 19 多步收货观察",
+      "summary": "具名产品以三个不同的库存位置管理接收、质量和存放。",
+      "classification": {
+        "topic": "wms",
+        "domain": "domain.wms-inbound",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向收货、质检和上架协作的实物仓。采购、仓内位置和可用量各自由授权的系统记录，具体质检与可售策略按企业确认。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "Odoo Inventory 的三步收货配置可用于有独立检验区的仓。配置适用仓库后，从已确认采购单进入收货。",
+        "observation": "操作员先验证收货将货物转入接收区，再执行内部转运到质检区；另一次库存移动将货物送入存放位置。",
+        "limits": "该观察适用 Odoo 19 指定配置。是否判定合格、入账、可预留和可卖仍应核对实际系统部署。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "具名产品以三个不同的库存位置管理接收、质量和存放。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Odoo 19 的示例将接收、到质检区、转入库存作为连续但分开的步骤。",
+          "evidence": [
+            {
+              "source": "src.odoo.v19.three-step-receipt",
+              "locator": "Process a receipt / transfer to Quality Control / transfer to stock",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ux.wms.receipt-and-quality-desk",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "仓储收货与隔离工作台",
+      "summary": "一个作业视图查看采购余量、实收、待检、已放行和上架结果。",
+      "classification": {
+        "topic": "wms",
+        "domain": "domain.wms-inbound",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向收货、质检和上架协作的实物仓。采购、仓内位置和可用量各自由授权的系统记录，具体质检与可售策略按企业确认。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "当收货行有差异，定位岗位、已核对数量和可执行动作。",
+        "navigation": "仓库运营 / 入库管理 / 收货质检",
+        "layout": "上方筛选采购号和仓位，下方按收货行列出计划、实收、隔离、允许运动范围和回执链接。",
+        "elements": "采购/收货行用于联系采购行与实物。持有状态用于区分待检、隔离与放行。当前与目标库位用于从任务辨别真实库位。按状态及主单标识筛选，订单和回执可回链。",
+        "actions": "登记实际收货前核对采购行可收且身份可验证，完成后写入本次实物接收回执。确认质检放行前核对质检记录、批次与数量已核对，完成后放行部分获得上架任务。核对上架位置前核对核对留置、隔离或满位，完成后返回实际库存移动回执。",
+        "states": "部分到货时采购存在缺交余额，恢复方式为跟踪剩余或对差异做独立决定。尚待判断时隔离数量暂受限，恢复方式为查当前批次质量结果及下一操作岗。",
+        "permissions": "收货、质检与库位确认分别绑定岗位与仓权。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "一个作业视图查看采购余量、实收、待检、已放行和上架结果。"
+        }
+      ]
+    },
+    {
+      "id": "flow.wms.inbound-handoffs",
+      "version": 1,
+      "type": "FLOW",
+      "title": "采购到仓、质检隔离与上架回传",
+      "summary": "用权威回执串联采购、收货、质检和库存的各自状态。",
+      "classification": {
+        "topic": "wms",
+        "domain": "domain.wms-inbound",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向收货、质检和上架协作的实物仓。采购、仓内位置和可用量各自由授权的系统记录，具体质检与可售策略按企业确认。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "从可执行的采购交付通知到上架回执确认，隔离未释量另跟质量处理。",
+        "steps": "下发入库通知；登记实收数量；核定放行范围；确认库存位置",
+        "branches": "超收、混批及站位不明均保留行回执。收货入账与销售可用分开回传。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "用权威回执串联采购、收货、质检和库存的各自状态。"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.cap.wms.receiving.has-scenario.scn.wms.receiving",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.wms.receiving@1",
+      "target": "scn.wms.receiving@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.cap.wms.receiving.contains.cap.wms.partial-receipt",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.wms.receiving@1",
+      "target": "cap.wms.partial-receipt@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.wms.partial-receipt.has-scenario.scn.wms.partial-receipt",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.wms.partial-receipt@1",
+      "target": "scn.wms.partial-receipt@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.cap.wms.receiving.contains.cap.wms.quality-hold-release",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.wms.receiving@1",
+      "target": "cap.wms.quality-hold-release@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.wms.quality-hold-release.has-scenario.scn.wms.quality-hold-release",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.wms.quality-hold-release@1",
+      "target": "scn.wms.quality-hold-release@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.cap.wms.receiving.contains.cap.wms.putaway-validation",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.wms.receiving@1",
+      "target": "cap.wms.putaway-validation@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.wms.putaway-validation.has-scenario.scn.wms.putaway-validation",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.wms.putaway-validation@1",
+      "target": "scn.wms.putaway-validation@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.wms.partial-receipt.realized-by.fn.wms.capture-receipt",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.wms.partial-receipt@1",
+      "target": "fn.wms.capture-receipt@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.wms.quality-hold-release.realized-by.fn.wms.release-inspected-lot",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.wms.quality-hold-release@1",
+      "target": "fn.wms.release-inspected-lot@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.wms.putaway-validation.realized-by.fn.wms.confirm-physical-location",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.wms.putaway-validation@1",
+      "target": "fn.wms.confirm-physical-location@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.wms.receipt-vs-available.governs.fn.wms.release-inspected-lot",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.wms.receipt-vs-available@1",
+      "target": "fn.wms.release-inspected-lot@1",
+      "reason": "执行该操作前须核对规则的状态、输入和例外范围。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.wms.partial-and-quarantined.related-to.fn.wms.confirm-physical-location",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.wms.partial-and-quarantined@1",
+      "target": "fn.wms.confirm-physical-location@1",
+      "reason": "按真实职责拆分构拟验证，失败能定位到具体回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.wms.receipt-and-quality-desk.related-to.fn.wms.capture-receipt",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.wms.receipt-and-quality-desk@1",
+      "target": "fn.wms.capture-receipt@1",
+      "reason": "页面字段和回执核对服务于该操作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.wms.receipt-and-quality-desk.related-to.fn.wms.release-inspected-lot",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.wms.receipt-and-quality-desk@1",
+      "target": "fn.wms.release-inspected-lot@1",
+      "reason": "页面字段和回执核对服务于该操作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.wms.receipt-and-quality-desk.related-to.fn.wms.confirm-physical-location",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.wms.receipt-and-quality-desk@1",
+      "target": "fn.wms.confirm-physical-location@1",
+      "reason": "页面字段和回执核对服务于该操作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.wms.inbound-handoffs.related-to.model.wms.receiving-work",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.wms.inbound-handoffs@1",
+      "target": "model.wms.receiving-work@1",
+      "reason": "各节点的行键与版本来自所列领域对象。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.case.wms.odoo-separated-stock-stages.related-to.flow.wms.inbound-handoffs",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "case.wms.odoo-separated-stock-stages@1",
+      "target": "flow.wms.inbound-handoffs@1",
+      "reason": "具名产品展示了可比较的仓内阶段差异。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.wms.putaway-validation.related-to.cap.inventory.availability",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "cap.wms.putaway-validation@1",
+      "target": "cap.inventory.availability@1",
+      "reason": "仓内货物的真实位置和隔离状态可作为销售库存策略的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    }
+  ]
+}

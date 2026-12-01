@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-29",
+  "id": "pkg.module.oa-expense-approval",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "费用审批与授权委派研究包",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "以企业日常费用申请为例，覆盖申请单版本、条件路由、请假代理、撤回竞态和审批后的下游回执。实际付款和财务入账仍由各自权威系统处理。",
+  "members": [
+    {
+      "ref": "cap.oa.expense-approval-control@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 管理费用申请及按条件审批"
+    },
+    {
+      "ref": "scn.oa.expense-approval-control@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 差旅追加费用进入财务会签"
+    },
+    {
+      "ref": "cap.oa.expense-approval-exception@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 处理代理窗口、撤回与冲突"
+    },
+    {
+      "ref": "scn.oa.expense-approval-exception@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 代理表决与员工撤回同时发生"
+    },
+    {
+      "ref": "fn.oa.freeze-expense-route@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 提交费用申请并解析审批路由"
+    },
+    {
+      "ref": "fn.oa.apply-acting-approval@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 按授权范围处理审批待办"
+    },
+    {
+      "ref": "fn.oa.withdraw-expense-instance@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 撤回并核对执行侧回执"
+    },
+    {
+      "ref": "rule.oa.delegate-within-approved-window@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 代理审批受时间、事项和金额约束"
+    },
+    {
+      "ref": "check.oa.withdraw-versus-act@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 撤回、代理表决与下游重试验收"
+    },
+    {
+      "ref": "model.oa.expense-approval-record@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 费用申请、实例任务与代理授权模型"
+    },
+    {
+      "ref": "metric.oa.expense-approval-p90@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 费用审批 P90 办结耗时"
+    },
+    {
+      "ref": "case.oa.official-comparison@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 Power Automate 审批方式观察"
+    },
+    {
+      "ref": "ux.oa.expense-approval-desk@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 费用会签与授权代理工作台"
+    },
+    {
+      "ref": "flow.oa.expense-approval-handoffs@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 费用申请审批、授权委派与撤回"
+    }
+  ],
+  "relations": [
+    "rel.cap.oa.expense-approval-control.has-scenario.scn.oa.expense-approval-control@1",
+    "rel.cap.oa.expense-approval-control.contains.cap.oa.expense-approval-exception@1",
+    "rel.cap.oa.expense-approval-exception.has-scenario.scn.oa.expense-approval-exception@1",
+    "rel.scn.oa.expense-approval-control.realized-by.fn.oa.freeze-expense-route@1",
+    "rel.scn.oa.expense-approval-control.realized-by.fn.oa.apply-acting-approval@1",
+    "rel.scn.oa.expense-approval-exception.realized-by.fn.oa.withdraw-expense-instance@1",
+    "rel.rule.oa.delegate-within-approved-window.governs.fn.oa.withdraw-expense-instance@1",
+    "rel.check.oa.withdraw-versus-act.related-to.fn.oa.withdraw-expense-instance@1",
+    "rel.case.oa.official-comparison.related-to.cap.oa.expense-approval-control@1",
+    "rel.ux.oa.expense-approval-desk.related-to.fn.oa.apply-acting-approval@1",
+    "rel.ux.oa.expense-approval-desk.related-to.fn.oa.withdraw-expense-instance@1",
+    "rel.flow.oa.expense-approval-handoffs.related-to.fn.oa.freeze-expense-route@1",
+    "rel.flow.oa.expense-approval-handoffs.related-to.fn.oa.apply-acting-approval@1",
+    "rel.flow.oa.expense-approval-handoffs.related-to.fn.oa.withdraw-expense-instance@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "各公司授权矩阵、票据隐私、跨币种条件、紧急越级、司库和财年预算待试点核对。"
+  ],
+  "reviewTrigger": "来源、企业规则或系统职责范围变化时复核"
+}

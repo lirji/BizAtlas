@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-29",
+  "id": "pkg.module.scm-transfer",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "跨仓调拨与在途跟踪研究包",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "以同企业两个仓库之间有在途阶段的实物调拨为范围。总部看欠量与到达承诺，起仓负责发运，目的仓负责收货，差异按原发运凭证核对。",
+  "members": [
+    {
+      "ref": "cap.scm.transfer-control@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 管理有在途阶段的库间调拨"
+    },
+    {
+      "ref": "scn.scm.transfer-control@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 调拨前先核对起仓余额"
+    },
+    {
+      "ref": "cap.scm.transfer-exception@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 处理部分到仓和在途差异"
+    },
+    {
+      "ref": "scn.scm.transfer-exception@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 45 件发出但目的仓只收到 42 件"
+    },
+    {
+      "ref": "fn.scm.release-transfer-line@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 按可调量释放起仓作业"
+    },
+    {
+      "ref": "fn.scm.post-transfer-receipt@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 按原发运批次登记目的仓收货"
+    },
+    {
+      "ref": "fn.scm.resolve-short-in-transit@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 登记及处理在途短少"
+    },
+    {
+      "ref": "rule.scm.limit-receipt-to-shipped@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 累计实收以发运在途余额为上限"
+    },
+    {
+      "ref": "check.scm.partial-receipt-race@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 分批到仓和重复扫描验收"
+    },
+    {
+      "ref": "model.scm.transfer-record@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 调拨单行、发运批和目的仓收货模型"
+    },
+    {
+      "ref": "metric.scm.due-transfer-shortage@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 到期调拨短量率"
+    },
+    {
+      "ref": "case.scm.official-comparison@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 Business Central 在途调拨观察"
+    },
+    {
+      "ref": "ux.scm.transfer-desk@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 跨仓调拨差异台"
+    },
+    {
+      "ref": "flow.scm.transfer-handoffs@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 跨仓调拨发运、实收和差异流转"
+    }
+  ],
+  "relations": [
+    "rel.cap.scm.transfer-control.has-scenario.scn.scm.transfer-control@1",
+    "rel.cap.scm.transfer-control.contains.cap.scm.transfer-exception@1",
+    "rel.cap.scm.transfer-exception.has-scenario.scn.scm.transfer-exception@1",
+    "rel.scn.scm.transfer-control.realized-by.fn.scm.release-transfer-line@1",
+    "rel.scn.scm.transfer-control.realized-by.fn.scm.post-transfer-receipt@1",
+    "rel.scn.scm.transfer-exception.realized-by.fn.scm.resolve-short-in-transit@1",
+    "rel.rule.scm.limit-receipt-to-shipped.governs.fn.scm.resolve-short-in-transit@1",
+    "rel.check.scm.partial-receipt-race.related-to.fn.scm.resolve-short-in-transit@1",
+    "rel.case.scm.official-comparison.related-to.cap.scm.transfer-control@1",
+    "rel.ux.scm.transfer-desk.related-to.fn.scm.post-transfer-receipt@1",
+    "rel.ux.scm.transfer-desk.related-to.fn.scm.resolve-short-in-transit@1",
+    "rel.flow.scm.transfer-handoffs.related-to.fn.scm.release-transfer-line@1",
+    "rel.flow.scm.transfer-handoffs.related-to.fn.scm.post-transfer-receipt@1",
+    "rel.flow.scm.transfer-handoffs.related-to.fn.scm.resolve-short-in-transit@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "跨法人调拨、所有权转移、在途损失计价与第三方物流赔付需按合同另做方案。"
+  ],
+  "reviewTrigger": "来源、企业规则或系统职责范围变化时复核"
+}

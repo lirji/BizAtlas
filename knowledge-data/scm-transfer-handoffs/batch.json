@@ -1,0 +1,571 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-29",
+  "batchId": "batch.scm-transfer-handoffs",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "cap.scm.transfer-control",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "管理有在途阶段的库间调拨",
+      "summary": "让起仓发货、目的仓实收和总部的缺货承诺共享同一调拨行。",
+      "classification": {
+        "topic": "scm",
+        "domain": "domain.supply-transfer",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以同企业两个仓库之间有在途阶段的实物调拨为范围。总部看欠量与到达承诺，起仓负责发运，目的仓负责收货，差异按原发运凭证核对。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "计划员能分别判断尚未发运、已经发运、已经到仓和待处置差异。",
+        "boundary": "适用于单个法人自有库存移动。运费和出入账计价另由 ERP 处理。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "让起仓发货、目的仓实收和总部的缺货承诺共享同一调拨行。"
+        }
+      ]
+    },
+    {
+      "id": "scn.scm.transfer-control",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "调拨前先核对起仓余额",
+      "summary": "目的仓急缺 35 件，总部按路线和起仓可发数安排。",
+      "classification": {
+        "topic": "scm",
+        "domain": "domain.supply-transfer",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以同企业两个仓库之间有在途阶段的实物调拨为范围。总部看欠量与到达承诺，起仓负责发运，目的仓负责收货，差异按原发运凭证核对。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "目的仓计划员提调拨需求，起仓仍有销售订单待出库。",
+        "path": "先核对可调数量和货物所有权；用确认量生成提单；起仓拣货、发运逐次出具回执。",
+        "outcome": "目的仓按预计到达计划接货，保留未发余额。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "目的仓急缺 35 件，总部按路线和起仓可发数安排。"
+        }
+      ]
+    },
+    {
+      "id": "cap.scm.transfer-exception",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "处理部分到仓和在途差异",
+      "summary": "把在途尾量与已查明损失分开，避免收了部分就整单完成。",
+      "classification": {
+        "topic": "scm",
+        "domain": "domain.supply-transfer",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以同企业两个仓库之间有在途阶段的实物调拨为范围。总部看欠量与到达承诺，起仓负责发运，目的仓负责收货，差异按原发运凭证核对。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "差异记录关联运输交接证据和目的仓实收，只有具备权限的人才能结案。",
+        "boundary": "仓储不能替承运商承认赔付；已收部分更正不覆盖原发运凭证。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "把在途尾量与已查明损失分开，避免收了部分就整单完成。"
+        }
+      ]
+    },
+    {
+      "id": "scn.scm.transfer-exception",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "45 件发出但目的仓只收到 42 件",
+      "summary": "先记目的仓实际点收，再确认剩余 3 件的运输状态。",
+      "classification": {
+        "topic": "scm",
+        "domain": "domain.supply-transfer",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以同企业两个仓库之间有在途阶段的实物调拨为范围。总部看欠量与到达承诺，起仓负责发运，目的仓负责收货，差异按原发运凭证核对。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "发车记录与设备接收回执齐全，目的仓按箱清点发现短少。",
+        "path": "按发运批次登记实收 42 件；对剩余 3 件建立差异并通知起仓；待认定仍在途、重送或损失。",
+        "outcome": "采购、库存和总部门户显示同一差异责任，保持在途追踪。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "先记目的仓实际点收，再确认剩余 3 件的运输状态。"
+        }
+      ]
+    },
+    {
+      "id": "fn.scm.release-transfer-line",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "按可调量释放起仓作业",
+      "summary": "每条调拨行明确调出与调入位置、计量单位和到达要求。",
+      "classification": {
+        "topic": "scm",
+        "domain": "domain.supply-transfer",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以同企业两个仓库之间有在途阶段的实物调拨为范围。总部看欠量与到达承诺，起仓负责发运，目的仓负责收货，差异按原发运凭证核对。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "输入来源仓、目的仓、SKU、数量、单位及需要到达日。",
+        "behavior": "先查起仓可分配余量和路线。缺货行可减少本次释放量，保持原始申请量。",
+        "outcome": "返回释放量、未发量及其原因。目标仓看同一行的预计到达。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "每条调拨行明确调出与调入位置、计量单位和到达要求。"
+        }
+      ]
+    },
+    {
+      "id": "fn.scm.post-transfer-receipt",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "按原发运批次登记目的仓收货",
+      "summary": "先将实际到仓量入目的仓，再保留未结在途。",
+      "classification": {
+        "topic": "scm",
+        "domain": "domain.supply-transfer",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以同企业两个仓库之间有在途阶段的实物调拨为范围。总部看欠量与到达承诺，起仓负责发运，目的仓负责收货，差异按原发运凭证核对。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "输入调拨行、指定发运批次、箱批号、清点数量和码头接收时间。",
+        "behavior": "从指定发运的在途余额扣减并追加收货凭证。隔离货先进入待处置区，由目的仓质量岗决定。",
+        "outcome": "成功回执含目的仓收货号、实收量及发运批次在途余额。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "先将实际到仓量入目的仓，再保留未结在途。"
+        }
+      ]
+    },
+    {
+      "id": "fn.scm.resolve-short-in-transit",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "登记及处理在途短少",
+      "summary": "区分暂未到达与已有证据的损失，跟踪运输和库存负责人的确认。",
+      "classification": {
+        "topic": "scm",
+        "domain": "domain.supply-transfer",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以同企业两个仓库之间有在途阶段的实物调拨为范围。总部看欠量与到达承诺，起仓负责发运，目的仓负责收货，差异按原发运凭证核对。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "输入原发运、已登记收货、运输交接证据、差异理由、责任岗和期望日期。",
+        "behavior": "在途差异成立后按核准结论处理。选择重送则关联新的发运任务，选择认定差异则引用批准。",
+        "outcome": "返回差异编号、处置状态、责任人和末次凭证。旧事实仍可核对。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "区分暂未到达与已有证据的损失，跟踪运输和库存负责人的确认。"
+        }
+      ]
+    },
+    {
+      "id": "rule.scm.limit-receipt-to-shipped",
+      "version": 1,
+      "type": "RULE",
+      "title": "累计实收以发运在途余额为上限",
+      "summary": "任意并发收货不能消耗同一发运余额两次。",
+      "classification": {
+        "topic": "scm",
+        "domain": "domain.supply-transfer",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以同企业两个仓库之间有在途阶段的实物调拨为范围。总部看欠量与到达承诺，起仓负责发运，目的仓负责收货，差异按原发运凭证核对。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "同一调拨行的一次有效发运已产生在途数量，过磅或点收按相同单位换算。",
+        "decision": "可记收的数量为该发运累计净发出减去既有有效实收和已核减量。超收先保留现场记录和差异。",
+        "counterexample": "构拟发出 45 件，已收 42 件。又扫入 4 件应先核对发运批次，其中至少 1 件缺乏本批在途依据。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "任意并发收货不能消耗同一发运余额两次。"
+        }
+      ]
+    },
+    {
+      "id": "check.scm.partial-receipt-race",
+      "version": 1,
+      "type": "CHECK",
+      "title": "分批到仓和重复扫描验收",
+      "summary": "以仓库两台设备并发扫同批尾量验证回执唯一性。",
+      "classification": {
+        "topic": "scm",
+        "domain": "domain.supply-transfer",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以同企业两个仓库之间有在途阶段的实物调拨为范围。总部看欠量与到达承诺，起仓负责发运，目的仓负责收货，差异按原发运凭证核对。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "构拟发出 45 件且已确认收货 42 件，尾量为 3。两位仓管同时打开相同发运记录。",
+        "action": "两台设备都登记 3 件并提交，其中一个客户端因网络超时重发。再用另一发运批次扫描。",
+        "assertions": "本批实收最多到 45 件且只有一个有效尾量回执，重发可回查旧结果。其他批次独立处理。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "以仓库两台设备并发扫同批尾量验证回执唯一性。"
+        }
+      ]
+    },
+    {
+      "id": "model.scm.transfer-record",
+      "version": 1,
+      "type": "DOMAIN_MODEL",
+      "title": "调拨单行、发运批和目的仓收货模型",
+      "summary": "用行和发运批组织多个仓库记录，按事件留存余额变化。",
+      "classification": {
+        "topic": "scm",
+        "domain": "domain.supply-transfer",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以同企业两个仓库之间有在途阶段的实物调拨为范围。总部看欠量与到达承诺，起仓负责发运，目的仓负责收货，差异按原发运凭证核对。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "entities": "调拨单行表达目的和数量，发运批记录起仓实际交接，收货记录记录每次目的仓实收，在途差异有独立处置编号。",
+        "identity": "跨仓传递调拨行标识与发运批号，手持设备重试使用同一操作标识。",
+        "invariants": "发运、实收与调整均引用同一发运批。历史收货不可被更新覆盖，冲回独立记录。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "用行和发运批组织多个仓库记录，按事件留存余额变化。"
+        }
+      ]
+    },
+    {
+      "id": "metric.scm.due-transfer-shortage",
+      "version": 1,
+      "type": "METRIC",
+      "title": "到期调拨短量率",
+      "summary": "以应到调拨行比较实收短量，保留窗口和单位。",
+      "classification": {
+        "topic": "scm",
+        "domain": "domain.supply-transfer",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以同企业两个仓库之间有在途阶段的实物调拨为范围。总部看欠量与到达承诺，起仓负责发运，目的仓负责收货，差异按原发运凭证核对。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "population": "统计期内到达承诺已到期的有效调拨行。按路线、仓库和同类计量单位拆分。",
+        "calculation": "按行计为到期且有效实收小于净承诺量的行数除以到期有效行数。构拟 40 行到期、5 行欠量，短量行率 12.5%。",
+        "exclusions": "取消行排除。待仓库修正和运输延迟同时保留标签，已处理的历史报告按观测时间回看。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "以应到调拨行比较实收短量，保留窗口和单位。"
+        }
+      ]
+    },
+    {
+      "id": "case.scm.official-comparison",
+      "version": 1,
+      "type": "CASE",
+      "title": "Business Central 在途调拨观察",
+      "summary": "在调拨单模式中分开发运和收货过程，保留在途与更正。",
+      "classification": {
+        "topic": "scm",
+        "domain": "domain.supply-transfer",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以同企业两个仓库之间有在途阶段的实物调拨为范围。总部看欠量与到达承诺，起仓负责发运，目的仓负责收货，差异按原发运凭证核对。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "采用带在途地点的库存调拨单。源地和目的地仓库采用独立作业流程。",
+        "observation": "起仓先过账发运，货物进入在途，目的仓再接收。公开说明对未收货的已过账发运提供纠正行。",
+        "limits": "只说明具名产品流程。跨公司账与直接调拨模式的差异不从该页面推导。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "在调拨单模式中分开发运和收货过程，保留在途与更正。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Business Central 的调拨单允许源地点分步发运、目的地点收货，并在该配置下跟踪在途数量。对于尚未收货的发运，文档描述了生成更正行的撤销动作。",
+          "evidence": [
+            {
+              "source": "src.ms.bc-transfer",
+              "locator": "Transfer orders / Undo a transfer shipment",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ux.scm.transfer-desk",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "跨仓调拨差异台",
+      "summary": "从同一调拨行比对源仓发出、在途余量和目的仓收货。",
+      "classification": {
+        "topic": "scm",
+        "domain": "domain.supply-transfer",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以同企业两个仓库之间有在途阶段的实物调拨为范围。总部看欠量与到达承诺，起仓负责发运，目的仓负责收货，差异按原发运凭证核对。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "找到超期和数量不平的调拨行，区分迟到、短少及批次认错。",
+        "navigation": "供应链运营 / 跨仓调拨 / 在途差异",
+        "layout": "上方筛路线和目的仓，主表列数量和承诺日，右侧凭证对照具体发运批。",
+        "elements": "调拨行及发运批用于定位在途余额对应的发运。差异状态用于区分待运输回复和已审批结案。发出／实收／在途用于核对同单位的数量。按状态及主单标识筛选，订单和回执可回链。",
+        "actions": "登记接收前核对有发运批和仓库点收记录，完成后显示已登记数量及本批余额。提交差异处置前核对差异证据和责任岗都已填写，完成后保留决定及跟进期限。",
+        "states": "目的仓未收齐时保留在途尾量，恢复方式为联络仓储及承运方。余额已变时禁止覆盖他人确认，恢复方式为重读发运回执再判断。",
+        "permissions": "仓管仅可处理授权仓库的作业，协调员可看授权路线差异，库存核减由审批人授权。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "从同一调拨行比对源仓发出、在途余量和目的仓收货。"
+        }
+      ]
+    },
+    {
+      "id": "flow.scm.transfer-handoffs",
+      "version": 1,
+      "type": "FLOW",
+      "title": "跨仓调拨发运、实收和差异流转",
+      "summary": "按发运批追踪实物在途与企业内库存去向。",
+      "classification": {
+        "topic": "scm",
+        "domain": "domain.supply-transfer",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以同企业两个仓库之间有在途阶段的实物调拨为范围。总部看欠量与到达承诺，起仓负责发运，目的仓负责收货，差异按原发运凭证核对。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "从目的仓短缺或补货计划触发，到有效收货及在途差异处置完成。",
+        "steps": "释放调拨量；登记目的仓实收；确认差异责任",
+        "branches": "缺路线时退回补参数。不同批次不能混记。目的仓暂未收到的数量保持在途，认定损失后另出调整凭证。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按发运批追踪实物在途与企业内库存去向。"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.cap.scm.transfer-control.has-scenario.scn.scm.transfer-control",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.scm.transfer-control@1",
+      "target": "scn.scm.transfer-control@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.cap.scm.transfer-control.contains.cap.scm.transfer-exception",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.scm.transfer-control@1",
+      "target": "cap.scm.transfer-exception@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.scm.transfer-exception.has-scenario.scn.scm.transfer-exception",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.scm.transfer-exception@1",
+      "target": "scn.scm.transfer-exception@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.scm.transfer-control.realized-by.fn.scm.release-transfer-line",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.scm.transfer-control@1",
+      "target": "fn.scm.release-transfer-line@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.scm.transfer-control.realized-by.fn.scm.post-transfer-receipt",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.scm.transfer-control@1",
+      "target": "fn.scm.post-transfer-receipt@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.scm.transfer-exception.realized-by.fn.scm.resolve-short-in-transit",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.scm.transfer-exception@1",
+      "target": "fn.scm.resolve-short-in-transit@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.scm.limit-receipt-to-shipped.governs.fn.scm.resolve-short-in-transit",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.scm.limit-receipt-to-shipped@1",
+      "target": "fn.scm.resolve-short-in-transit@1",
+      "reason": "执行该操作前须核对规则的状态、输入和例外范围。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.scm.partial-receipt-race.related-to.fn.scm.resolve-short-in-transit",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.scm.partial-receipt-race@1",
+      "target": "fn.scm.resolve-short-in-transit@1",
+      "reason": "按真实职责拆分构拟验证，失败能定位到具体回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.case.scm.official-comparison.related-to.cap.scm.transfer-control",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "case.scm.official-comparison@1",
+      "target": "cap.scm.transfer-control@1",
+      "reason": "此具名产品观察可用于比较范围内的业内流程，但实施条件以本组织制度为准。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.scm.transfer-desk.related-to.fn.scm.post-transfer-receipt",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.scm.transfer-desk@1",
+      "target": "fn.scm.post-transfer-receipt@1",
+      "reason": "页面字段和回执核对服务于该操作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.scm.transfer-desk.related-to.fn.scm.resolve-short-in-transit",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.scm.transfer-desk@1",
+      "target": "fn.scm.resolve-short-in-transit@1",
+      "reason": "页面字段和回执核对服务于该操作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.scm.transfer-handoffs.related-to.fn.scm.release-transfer-line",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.scm.transfer-handoffs@1",
+      "target": "fn.scm.release-transfer-line@1",
+      "reason": "跨岗位交接时核对该动作及其权威结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.scm.transfer-handoffs.related-to.fn.scm.post-transfer-receipt",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.scm.transfer-handoffs@1",
+      "target": "fn.scm.post-transfer-receipt@1",
+      "reason": "跨岗位交接时核对该动作及其权威结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.scm.transfer-handoffs.related-to.fn.scm.resolve-short-in-transit",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.scm.transfer-handoffs@1",
+      "target": "fn.scm.resolve-short-in-transit@1",
+      "reason": "跨岗位交接时核对该动作及其权威结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.fn.scm.release-transfer-line.related-to.flow.wms.inbound-handoffs",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "fn.scm.release-transfer-line@1",
+      "target": "flow.wms.inbound-handoffs@1",
+      "reason": "目的仓复用点收、隔离、实际入位的操作和实物回执，调拨保留独立在途账。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    }
+  ]
+}

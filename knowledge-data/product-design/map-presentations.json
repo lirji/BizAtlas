@@ -98,6 +98,89 @@
         "flow.community.flag-review-appeal@1",
         "ux.community.review-queue@1"
       ]
+    },
+    "module.ecommerce.catalog": {
+      "depth": "D2",
+      "since": 28,
+      "anchors": [
+        "ux.product.channel-review@1"
+      ]
+    },
+    "module.ecommerce.payment": {
+      "depth": "D2",
+      "since": 28,
+      "anchors": [
+        "ux.payment.original-receipt-desk@1",
+        "check.payment.replayed-and-mismatched@1"
+      ]
+    },
+    "module.ecommerce.after-sale": {
+      "depth": "D2",
+      "since": 28,
+      "anchors": [
+        "ux.aftersale.split-refund-desk@1",
+        "check.aftersale.split-refund-stall@1"
+      ]
+    },
+    "module.discovery.creative": {
+      "depth": "D2",
+      "since": 28,
+      "anchors": [
+        "ux.ads.creative-review-desk@1",
+        "check.ads.late-review-versions@1"
+      ]
+    },
+    "module.discovery.budget-bid": {
+      "depth": "D2",
+      "since": 28,
+      "anchors": [
+        "ux.ads.billing-difference-desk@1"
+      ]
+    },
+    "module.wms.receiving": {
+      "depth": "D2",
+      "since": 28,
+      "anchors": [
+        "flow.wms.inbound-handoffs@1",
+        "ux.wms.receipt-and-quality-desk@1",
+        "check.wms.partial-and-quarantined@1"
+      ]
+    },
+    "module.erp.procure-pay": {
+      "depth": "D2",
+      "since": 28,
+      "anchors": [
+        "flow.erp.procure-pay-handoffs@1",
+        "ux.erp.invoice-match-review@1",
+        "check.erp.concurrent-matching-limit@1"
+      ]
+    },
+    "module.scm.transfer": {
+      "depth": "D2",
+      "since": 29,
+      "anchors": [
+        "ux.scm.transfer-desk@1",
+        "check.scm.partial-receipt-race@1",
+        "flow.scm.transfer-handoffs@1"
+      ]
+    },
+    "module.srm.qualification": {
+      "depth": "D2",
+      "since": 29,
+      "anchors": [
+        "ux.srm.qualification-desk@1",
+        "check.srm.revoke-and-requalify@1",
+        "flow.srm.qualification-handoffs@1"
+      ]
+    },
+    "module.oa.expense-approval": {
+      "depth": "D2",
+      "since": 29,
+      "anchors": [
+        "ux.oa.expense-approval-desk@1",
+        "check.oa.withdraw-versus-act@1",
+        "flow.oa.expense-approval-handoffs@1"
+      ]
     }
   },
   "flows": {

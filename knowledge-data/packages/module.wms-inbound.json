@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-28",
+  "id": "pkg.module.wms-inbound",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "仓储入库与质检研究包",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "面向收货、质检和上架协作的实物仓。采购、仓内位置和可用量各自由授权的系统记录，具体质检与可售策略按企业确认。",
+  "members": [
+    {
+      "ref": "cap.wms.receiving@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 仓储实物入库"
+    },
+    {
+      "ref": "scn.wms.receiving@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 计划 100 件，实到 96 件且 6 件须隔离"
+    },
+    {
+      "ref": "cap.wms.partial-receipt@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 采购行部分收货与差异登记"
+    },
+    {
+      "ref": "scn.wms.partial-receipt@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 第二车重复登记和多到 2 件"
+    },
+    {
+      "ref": "cap.wms.quality-hold-release@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 入库质检隔离与放行"
+    },
+    {
+      "ref": "scn.wms.quality-hold-release@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 100 件到货，6 件样本需要复验"
+    },
+    {
+      "ref": "cap.wms.putaway-validation@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 确认上架库位与差异回传"
+    },
+    {
+      "ref": "scn.wms.putaway-validation@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 推荐库位满载时重新分派"
+    },
+    {
+      "ref": "fn.wms.capture-receipt@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 登记实物收货与数量差异"
+    },
+    {
+      "ref": "fn.wms.release-inspected-lot@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 保存检验结论及放行范围"
+    },
+    {
+      "ref": "fn.wms.confirm-physical-location@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 扫描确认仓内上架移动"
+    },
+    {
+      "ref": "rule.wms.receipt-vs-available@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 实收、质检放行和销售可用的界线"
+    },
+    {
+      "ref": "model.wms.receiving-work@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 仓储收货、检验与库位移动模型"
+    },
+    {
+      "ref": "check.wms.partial-and-quarantined@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 部分收货、隔离与替代库位验收"
+    },
+    {
+      "ref": "metric.wms.inbound-delay@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 应入库数量、隔离占比和入库耗时"
+    },
+    {
+      "ref": "case.wms.odoo-separated-stock-stages@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 Odoo 19 多步收货观察"
+    },
+    {
+      "ref": "ux.wms.receipt-and-quality-desk@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 仓储收货与隔离工作台"
+    },
+    {
+      "ref": "flow.wms.inbound-handoffs@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 采购到仓、质检隔离与上架回传"
+    }
+  ],
+  "relations": [
+    "rel.cap.wms.receiving.has-scenario.scn.wms.receiving@1",
+    "rel.cap.wms.receiving.contains.cap.wms.partial-receipt@1",
+    "rel.cap.wms.partial-receipt.has-scenario.scn.wms.partial-receipt@1",
+    "rel.cap.wms.receiving.contains.cap.wms.quality-hold-release@1",
+    "rel.cap.wms.quality-hold-release.has-scenario.scn.wms.quality-hold-release@1",
+    "rel.cap.wms.receiving.contains.cap.wms.putaway-validation@1",
+    "rel.cap.wms.putaway-validation.has-scenario.scn.wms.putaway-validation@1",
+    "rel.scn.wms.partial-receipt.realized-by.fn.wms.capture-receipt@1",
+    "rel.scn.wms.quality-hold-release.realized-by.fn.wms.release-inspected-lot@1",
+    "rel.scn.wms.putaway-validation.realized-by.fn.wms.confirm-physical-location@1",
+    "rel.rule.wms.receipt-vs-available.governs.fn.wms.release-inspected-lot@1",
+    "rel.check.wms.partial-and-quarantined.related-to.fn.wms.confirm-physical-location@1",
+    "rel.ux.wms.receipt-and-quality-desk.related-to.fn.wms.capture-receipt@1",
+    "rel.ux.wms.receipt-and-quality-desk.related-to.fn.wms.release-inspected-lot@1",
+    "rel.ux.wms.receipt-and-quality-desk.related-to.fn.wms.confirm-physical-location@1",
+    "rel.flow.wms.inbound-handoffs.related-to.model.wms.receiving-work@1",
+    "rel.case.wms.odoo-separated-stock-stages.related-to.flow.wms.inbound-handoffs@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "仓、货主、上架可售策略和质量判定待实际业务核验。"
+  ],
+  "reviewTrigger": "来源、企业规则或系统职责范围变化时复核"
+}

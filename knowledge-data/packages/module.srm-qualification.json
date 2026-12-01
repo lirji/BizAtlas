@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-29",
+  "id": "pkg.module.srm-qualification",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "供应商准入与资格管理研究包",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "面向企业采购与供应商联系人，覆盖准入资料、类目资格、补件和授权生效。采购执行通过有范围与版本的资格回执判断是否可派单。",
+  "members": [
+    {
+      "ref": "cap.srm.qualification-control@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 按范围管理供应商准入"
+    },
+    {
+      "ref": "scn.srm.qualification-control@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 新供应商先获得包装材料类目资格"
+    },
+    {
+      "ref": "cap.srm.qualification-exception@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 处理资质过期、补件与范围变更"
+    },
+    {
+      "ref": "scn.srm.qualification-exception@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 危险性较高的采购类目资质即将到期"
+    },
+    {
+      "ref": "fn.srm.invite-company-contact@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 定向邀请供应商经办人资料填报"
+    },
+    {
+      "ref": "fn.srm.approve-category-qualification@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 按类目批准限定范围的资格"
+    },
+    {
+      "ref": "fn.srm.review-suspension-impact@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 复核到期资格及在途订单影响"
+    },
+    {
+      "ref": "rule.srm.evaluate-category-time-window@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 按主体、类目与时点判断资格"
+    },
+    {
+      "ref": "check.srm.revoke-and-requalify@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 部分资质到期与恢复验收"
+    },
+    {
+      "ref": "model.srm.qualification-record@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 供应商资格、资料及主体模型"
+    },
+    {
+      "ref": "metric.srm.qualification-first-pass@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 供应商准入首轮完备率"
+    },
+    {
+      "ref": "case.srm.official-comparison@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 Dynamics 365 供应商注册观察"
+    },
+    {
+      "ref": "ux.srm.qualification-desk@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 供应商类目资格复核台"
+    },
+    {
+      "ref": "flow.srm.qualification-handoffs@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 供应商登记、类目批准及资质复审"
+    }
+  ],
+  "relations": [
+    "rel.cap.srm.qualification-control.has-scenario.scn.srm.qualification-control@1",
+    "rel.cap.srm.qualification-control.contains.cap.srm.qualification-exception@1",
+    "rel.cap.srm.qualification-exception.has-scenario.scn.srm.qualification-exception@1",
+    "rel.scn.srm.qualification-control.realized-by.fn.srm.invite-company-contact@1",
+    "rel.scn.srm.qualification-control.realized-by.fn.srm.approve-category-qualification@1",
+    "rel.scn.srm.qualification-exception.realized-by.fn.srm.review-suspension-impact@1",
+    "rel.rule.srm.evaluate-category-time-window.governs.fn.srm.review-suspension-impact@1",
+    "rel.check.srm.revoke-and-requalify.related-to.fn.srm.review-suspension-impact@1",
+    "rel.case.srm.official-comparison.related-to.cap.srm.qualification-control@1",
+    "rel.ux.srm.qualification-desk.related-to.fn.srm.approve-category-qualification@1",
+    "rel.ux.srm.qualification-desk.related-to.fn.srm.review-suspension-impact@1",
+    "rel.flow.srm.qualification-handoffs.related-to.fn.srm.invite-company-contact@1",
+    "rel.flow.srm.qualification-handoffs.related-to.fn.srm.approve-category-qualification@1",
+    "rel.flow.srm.qualification-handoffs.related-to.fn.srm.review-suspension-impact@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "多法人共用供应商、合同签章、可持续性审查和跨国税务要求按实际采购制度补充。"
+  ],
+  "reviewTrigger": "来源、企业规则或系统职责范围变化时复核"
+}

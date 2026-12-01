@@ -1,0 +1,1119 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-28",
+  "batchId": "batch.commerce-decision-recovery",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "cap.catalog.delist-precheck",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "商品渠道下架前检",
+      "summary": "按渠道和 SKU 找出下架影响并保存核对快照。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.product",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用具有商品中心、多个售卖渠道及渠道可见性回执的实物和数字商品。渠道政策、已有订单服务和预约商品是否可见由项目确认。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L3",
+        "outcome": "商品运营提交下架时核对渠道、地区、规格和生效时点。汇总活动引用、在途订单、订阅、预售库存和渠道权限，各依赖标记阻断、通知或无需动作，再据此选择全量或局部下架。",
+        "boundary": "已付款订单的履约权利仍由订单售后按条款维护。外部数据库暂未回执需回查。遇到紧急违规限制转独立决策流程，不能用常规等待一律阻止紧急处置。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按渠道和 SKU 找出下架影响并保存核对快照。"
+        }
+      ]
+    },
+    {
+      "id": "scn.catalog.delist-precheck",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "撤下一个渠道前检查存量承诺",
+      "summary": "拆开可编辑渠道清单、前台可见性和已有订单影响。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.product",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用具有商品中心、多个售卖渠道及渠道可见性回执的实物和数字商品。渠道政策、已有订单服务和预约商品是否可见由项目确认。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "构拟。运营准备停卖蓝色 M 码的北区商城，发现该规格同时出现在直播加购和已付款订单。",
+        "path": "先核对直播规则、承诺量与下架生效时间，再给直播岗转移商品资源。履约岗保留已付单的原购买版本和交付承诺。",
+        "outcome": "在前检快照中记录直播资源回收和在途订单总数，获得确认后仅下架北区商城。渠道未确认时保留待回查。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "拆开可编辑渠道清单、前台可见性和已有订单影响。"
+        }
+      ]
+    },
+    {
+      "id": "cap.catalog.variant-channel-activation",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "商品变体按渠道上架",
+      "summary": "在商品和渠道规则支持时按规格开放销量、呈现回执。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.product",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用具有商品中心、多个售卖渠道及渠道可见性回执的实物和数字商品。渠道政策、已有订单服务和预约商品是否可见由项目确认。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "以商品、规格和渠道三元组执行上架。运营核对父商品在该渠道的发布状态、规格合规、价格、门店可用和交付模板。发布后对目录版本以及前台可见结果各自回读。",
+        "boundary": "发布状态与库存可售不同。父商品不可见时即使规格标记已发布也待核对。预售、服务型商品和无库存展示是否允许按渠道配置。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "在商品和渠道规则支持时按规格开放销量、呈现回执。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Shopify 的发布模型同时检查商品与变体在对应销售上下文的发布状态。",
+          "evidence": [
+            {
+              "source": "src.shopify.variant-publication",
+              "locator": "Variant-level publishing / Visibility rules",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.catalog.variant-channel-activation",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "同一商品分批开放颜色规格",
+      "summary": "先让通过前检的规格对指定渠道生效。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.product",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用具有商品中心、多个售卖渠道及渠道可见性回执的实物和数字商品。渠道政策、已有订单服务和预约商品是否可见由项目确认。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "构拟。主商品已在零售商城发布，黑色通过审查，银色包装信息待审核。",
+        "path": "仅选择黑色规格发布。对比调用结果与前台商品选择器。如果黑色已发布但无可售，转库存与配送排查。",
+        "outcome": "银色保持待发布。已发布的黑色仍需要可售条件才能结算。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "先让通过前检的规格对指定渠道生效。"
+        }
+      ]
+    },
+    {
+      "id": "cap.catalog.policy-delist",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "违规下架与跨渠道执行",
+      "summary": "按裁决对象和渠道范围隔离商品，监督执行与申诉的各自结果。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.product",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用具有商品中心、多个售卖渠道及渠道可见性回执的实物和数字商品。渠道政策、已有订单服务和预约商品是否可见由项目确认。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "治理岗提交带规则版本、风险范围和生效期限的决定。商品中心冻结对应规格在受影响渠道的呈现，将处理结果回传。处罚台记录申请、已生效、未生效和申诉更正的时间线。",
+        "boundary": "治理授权、是否紧急、处置层级与历史订单义务由独立政策决定。撤销原裁决不覆盖其他并存限制，保留历史记录。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按裁决对象和渠道范围隔离商品，监督执行与申诉的各自结果。"
+        }
+      ]
+    },
+    {
+      "id": "scn.catalog.policy-delist",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "违规限制推翻后按范围恢复",
+      "summary": "确认不存在叠加限制后再对可恢复渠道执行。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.product",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用具有商品中心、多个售卖渠道及渠道可见性回执的实物和数字商品。渠道政策、已有订单服务和预约商品是否可见由项目确认。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "构拟。一个规格因材料问题被停卖。复核确认材料有效，另一个渠道仍有独立资质限制。",
+        "path": "按原决定单撤销材料限制，逐渠道核对仍生效的决定与状态。新的恢复动作只覆盖合规渠道。",
+        "outcome": "恢复及仍受限渠道有各自回执，业务人员可解释范围差异。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "确认不存在叠加限制后再对可恢复渠道执行。"
+        }
+      ]
+    },
+    {
+      "id": "cap.order.cancel-awaiting-payment",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "未支付订单取消与资源释放",
+      "summary": "关闭支付窗口前核对收款状态，取消成功后按原占用标识释放资源。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.order",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用下单后存在支付等待窗口的订单。异步支付及取消规则须核对渠道能力、用户条款和订单政策。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L3",
+        "outcome": "由用户或订单超时策略产生取消请求。先锁定该次订单修订，检查支付单状态并向渠道确认旧尝试能否取消。确认无成功资金后关闭订单、释放库存和活动占用，再通知用户。",
+        "boundary": "收款成功回执与取消并发时按权威支付结果和订单命令顺序裁决。支付仍未知时进入待核对，不视为失败。晚到有效资金按逆向流程处理。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "关闭支付窗口前核对收款状态，取消成功后按原占用标识释放资源。"
+        }
+      ]
+    },
+    {
+      "id": "scn.order.cancel-awaiting-payment",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "取消与成功收款回执同时到达",
+      "summary": "让订单状态、库存释放和收款凭证可复查。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.order",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用下单后存在支付等待窗口的订单。异步支付及取消规则须核对渠道能力、用户条款和订单政策。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "构拟。订单等待付款接近超时，支付确认回执比过期任务晚到。",
+        "path": "以原支付标识查询渠道。若已成功，保留资金凭证，转晚到支付处理，切勿重新扣款；若明确取消或失败，关闭订单并按原占用编号释放。",
+        "outcome": "两条命令只产生一条有效状态推进，库存释放与已付单分开核对。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "让订单状态、库存释放和收款凭证可复查。"
+        }
+      ]
+    },
+    {
+      "id": "cap.payment.authoritative-confirmation",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "收款确认与重复回执归并",
+      "summary": "以同一渠道交易及有效金额核对订单是否已收款。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.payment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用订单与支付渠道分离且可查权威交易回执的收款。涉及授权、捕获与退款的状态按接入渠道分别约定。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "用户回跳只触发查询。支付中心按企业、渠道账户、交易号、币种和应收金额确认回执。对同一交易的回调、查询和对账到达分别记录并归并，确认符合订单金额后才发布收款确认。",
+        "boundary": "处理中、需要验证、授权待捕获均应按渠道语义展示。渠道返回成功但金额、币种或商户不匹配，先挂异常并停止自动履约。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "以同一渠道交易及有效金额核对订单是否已收款。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Stripe 将处理中与最终支付成功作为不同的 PaymentIntent 状态。",
+          "evidence": [
+            {
+              "source": "src.stripe.intent-lifecycle",
+              "locator": "Lifecycle",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.payment.authoritative-confirmation",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "付款成功页先出现但渠道仍处理中",
+      "summary": "前台展示待确认并按原交易查询，防止重复付款或履约。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.payment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用订单与支付渠道分离且可查权威交易回执的收款。涉及授权、捕获与退款的状态按接入渠道分别约定。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "构拟。客户在网银页返回，浏览器认为已完成，后端查询返回处理中。",
+        "path": "保护同一支付单，提示稍后看结果。读取渠道信号并验证币种及金额，不重新创建付款；在最终确认后用原交易键推进订单。",
+        "outcome": "渠道确认成功、失败或持续未知分别得到独立可核对状态。重复事件不会二次释放订单。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "前台展示待确认并按原交易查询，防止重复付款或履约。"
+        }
+      ]
+    },
+    {
+      "id": "cap.delivery.freight-promise",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "运费试算与履约承诺确认",
+      "summary": "对地址、仓、配送规格及分包分别试算运费和到达承诺。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.delivery",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用结算时查询配送承诺且由仓库或外部履约服务执行的实物配送。可送范围、超时和改派补偿按合同及履约策略确定。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "结算用地址版本、品类、重量、分包方式、时窗和报价版本生成承诺。用户确认时检查变动，确定付款的费用和承诺，并下发给履约。",
+        "boundary": "报价超时或不可达时保留结算条件并要求重新试算。因后续仓库异常产生的改派或补发要单独告知是否改变消费者承诺和价格。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "对地址、仓、配送规格及分包分别试算运费和到达承诺。"
+        }
+      ]
+    },
+    {
+      "id": "scn.delivery.freight-promise",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "同单两个包裹承诺不同",
+      "summary": "分包产生两段配送承诺，结算展示费用分摊和最晚到达。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.delivery",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用结算时查询配送承诺且由仓库或外部履约服务执行的实物配送。可送范围、超时和改派补偿按合同及履约策略确定。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "构拟。同一单含常温件和温控件，温控仓不支持原地址。",
+        "path": "保留常温件候选，总价区分待确认。用户可改地址或移除温控件再试算；若商家允许合并，重新给到承诺，不直接复用旧总价。",
+        "outcome": "生成的新报价只覆盖可达的履约组合，订单可回看当次运费与日期。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "分包产生两段配送承诺，结算展示费用分摊和最晚到达。"
+        }
+      ]
+    },
+    {
+      "id": "cap.aftersale.refund-linkage",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "售后退款与原收款关联",
+      "summary": "把分件退款的申请、渠道执行及金额余额关联到原收款。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.aftersale",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用可关联原订单和收款流水的分件售后。可退款范围、退款时限及调解权限按渠道、支付合同和业务政策核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "售后审核后确定订单行实付分摊、可退份额、优惠恢复及多个收款来源。资金方凭清单向各原支付记录发退款，用逆向标识记录请求、处理中、成功失败或被冲回。",
+        "boundary": "金额按币种和已确认额度核对。退款中不得再提交相同意图；渠道失败后也先回查流水，再选择重试或经授权改用其他方式。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "把分件退款的申请、渠道执行及金额余额关联到原收款。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Stripe 文档区分退款请求进入处理、资金退回和退款失败，并允许对支付按部分金额退款。",
+          "evidence": [
+            {
+              "source": "src.stripe.refund-states",
+              "locator": "Refund requests and refund statuses",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.aftersale.refund-linkage",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "分件退款跨卡与储值两条支付",
+      "summary": "单项回执未知时保留已确认成功金额，并按原渠道查剩余。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.aftersale",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用可关联原订单和收款流水的分件售后。可退款范围、退款时限及调解权限按渠道、支付合同和业务政策核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "构拟。一件商品实付 80 元，由储值 30 元及银行卡 50 元承担。储值已退，银行卡回执超时。",
+        "path": "挂起银行卡 50 元待查，展示储值到账。读取同一原支付及退款号，银行卡未确认期间保持冻结 50 元可退额度。",
+        "outcome": "两个渠道相加最多退 80 元。银行卡确认失败后按渠道规则重试或人工授权，已经退款的储值不重发。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "单项回执未知时保留已确认成功金额，并按原渠道查剩余。"
+        }
+      ]
+    },
+    {
+      "id": "cap.aftersale.escalation",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "售后争议升级与证据接力",
+      "summary": "把异议、履约凭证与原裁决交给有权限的下一处理角色。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.aftersale",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用可关联原订单和收款流水的分件售后。可退款范围、退款时限及调解权限按渠道、支付合同和业务政策核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "客服核对可升级类型、证据期限和原工单，生成升级单并选择平台复核或资金争议渠道。新接手人看到原裁决、对象版本与已披露证据，选择维持、修改或撤销。",
+        "boundary": "治理复核、支付渠道拒付和消费者投诉是不同权威程序。遇到并行请求先标识冲突，处理可能双退的路径并核对不同角色可见范围。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "把异议、履约凭证与原裁决交给有权限的下一处理角色。"
+        }
+      ]
+    },
+    {
+      "id": "scn.aftersale.escalation",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "签收争议同时触发售后和支付申诉",
+      "summary": "把并行争议指派给负责岗，避免按两个渠道重复补偿。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.aftersale",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用可关联原订单和收款流水的分件售后。可退款范围、退款时限及调解权限按渠道、支付合同和业务政策核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "构拟。消费者反馈未收到商品，已提交平台售后，随后又收到支付渠道的争议信号。",
+        "path": "客服记录同一原支付和包裹编号，向经过授权的争议岗移交证据。已退款金额先与渠道对账，未查清前保持复核状态。",
+        "outcome": "两个程序的决定和实际资金动作各有记录。重复退款会被额度与原回执检查拦截。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "把并行争议指派给负责岗，避免按两个渠道重复补偿。"
+        }
+      ]
+    },
+    {
+      "id": "fn.catalog.review-channel-delist",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "核对商品渠道发布及下架回执",
+      "summary": "按规格与渠道预览影响、对照规则和核验结果。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.product",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用具有商品中心、多个售卖渠道及渠道可见性回执的实物和数字商品。渠道政策、已有订单服务和预约商品是否可见由项目确认。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "商品、规格、发布渠道、申请类型、现有活动与已付款订单引用。",
+        "behavior": "读取当前渠道可见性并展示依赖，按允许的目标范围提交。超时按发布动作号回读，给出哪些渠道仍需核对。",
+        "outcome": "返回逐渠道状态、受影响后续动作、原有效版本及操作审计。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按规格与渠道预览影响、对照规则和核验结果。"
+        }
+      ]
+    },
+    {
+      "id": "rule.catalog.product-variant-gates",
+      "version": 1,
+      "type": "RULE",
+      "title": "商品、规格与渠道可售分开判定",
+      "summary": "只有当前渠道具备可见性与可售条件的规格才允许结算。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.product",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用具有商品中心、多个售卖渠道及渠道可见性回执的实物和数字商品。渠道政策、已有订单服务和预约商品是否可见由项目确认。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "父商品和规格通过当前渠道发布检查。当前域下价格、库存及交付条件适用且有效。",
+        "decision": "满足可见性才列出规格，进一步满足可售才允许提交购买。缺少关键状态时标记待核，采用配置允许的解释提示。",
+        "counterexample": "构拟。父商品可见、蓝色变体发布成功但区域库存为零，页面可展示蓝色但结算必须受可售限制。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "只有当前渠道具备可见性与可售条件的规格才允许结算。"
+        }
+      ]
+    },
+    {
+      "id": "rule.payment.evidence-before-fulfillment",
+      "version": 1,
+      "type": "RULE",
+      "title": "权威收款回执门槛",
+      "summary": "订单只凭匹配金额、币种和渠道单据的确认推进已支付。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.payment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用订单与支付渠道分离且可查权威交易回执的收款。涉及授权、捕获与退款的状态按接入渠道分别约定。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "用户回跳、渠道回调、主动回查或账单至少一个候选信号到达。",
+        "decision": "验证原支付身份和金额，保留原流水及证据。相同有效回执只推进一次，待确认或不匹配不能触发履约。",
+        "counterexample": "构拟。订单应收 90 元，渠道返回 80 元成功，不允许把单句成功文案直接写成订单已全额收款。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "订单只凭匹配金额、币种和渠道单据的确认推进已支付。"
+        }
+      ]
+    },
+    {
+      "id": "fn.aftersale.backcheck-original-refund",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "回查原退款与已用额度",
+      "summary": "接续原逆向意图，按渠道列出正在处理、已到账及待解决份额。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.aftersale",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用可关联原订单和收款流水的分件售后。可退款范围、退款时限及调解权限按渠道、支付合同和业务政策核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "原支付交易、售后决定、退款幂等编号、分账及各渠道当前退款记录。",
+        "behavior": "展示额度原子分配及结果。未知时查询原退款，只有确认失败且旧操作不可再生效才允许重试。",
+        "outcome": "返回逐渠道已去向金额、恢复操作和原因。重复点击只刷新同一退款状态。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "接续原逆向意图，按渠道列出正在处理、已到账及待解决份额。"
+        }
+      ]
+    },
+    {
+      "id": "check.payment.replayed-and-mismatched",
+      "version": 1,
+      "type": "CHECK",
+      "title": "收款回执重复与不一致检验",
+      "summary": "用重复通知、旧修订和金额差异核对订单只推进一次。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.payment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用订单与支付渠道分离且可查权威交易回执的收款。涉及授权、捕获与退款的状态按接入渠道分别约定。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "构拟。待付款订单 120 元，支付单可通过后端回查。提供同交易号的不同金额样本。",
+        "action": "先发送浏览器跳转，再让正确回执、重复回执、过时处理中回执乱序抵达。另建同单错误币种回执。",
+        "assertions": "正确事件仅推进一次。旧状态不覆盖已收款，错误币种不触发履约，形成独立资金差异回执。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "用重复通知、旧修订和金额差异核对订单只推进一次。"
+        }
+      ]
+    },
+    {
+      "id": "check.aftersale.split-refund-stall",
+      "version": 1,
+      "type": "CHECK",
+      "title": "两路退款一方处理中时的恢复",
+      "summary": "检验退款处理中、回执重复及补偿防超退。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.aftersale",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用可关联原订单和收款流水的分件售后。可退款范围、退款时限及调解权限按渠道、支付合同和业务政策核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "构拟。80 元售后退款拆储值 30、银行卡 50。储值确认，银行卡超时。",
+        "action": "并发提交两次同一售后退款，重复读取原银行卡交易，再模拟迟到成功。",
+        "assertions": "储值只退一次，银行卡处理中保留额度预留，最终确认后总退款 80 上限不变。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "检验退款处理中、回执重复及补偿防超退。"
+        }
+      ]
+    },
+    {
+      "id": "ux.catalog.channel-release-audit",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "商品渠道发布检查台",
+      "summary": "按规格展示渠道可见性、上架条件、下架影响和待回查。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.product",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用具有商品中心、多个售卖渠道及渠道可见性回执的实物和数字商品。渠道政策、已有订单服务和预约商品是否可见由项目确认。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "运营先选规格和渠道，再核对可见、可售及历史订单影响。",
+        "navigation": "商品运营 / 发布与下架 / 渠道检查",
+        "layout": "左侧列出范围，右侧分别展示商品快照、规则提示、执行回执和回查入口。",
+        "elements": "渠道用于区分价格、合规和销售范围。可见性回执用于确认当前渠道状态。业务影响用于核对活动资源与已付订单。按状态及主单标识筛选，订单和回执可回链。",
+        "actions": "预览上下架影响前核对选定渠道与规格，完成后展示依赖与结果边界。回查原发布动作前核对当前存在待确认状态，完成后以原动作号读取渠道回执。",
+        "states": "前检待确认时还有活动资源引用，恢复方式为联系活动负责人确认是否变更。执行未确认时渠道未返回最终态，恢复方式为回查原动作并保留原记录。",
+        "permissions": "商品操作员只能变更已授权渠道。违规处置由治理岗独立决定。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按规格展示渠道可见性、上架条件、下架影响和待回查。"
+        }
+      ]
+    },
+    {
+      "id": "ux.payment.original-receipt-desk",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "订单收款差异核对台",
+      "summary": "从收款差异反查原订单、金额、渠道回执和通知进度。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.payment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用订单与支付渠道分离且可查权威交易回执的收款。涉及授权、捕获与退款的状态按接入渠道分别约定。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "操作员找出迟到、重复或金额币种不一致的交易，给订单岗反馈。",
+        "navigation": "交易运营 / 收款差异 / 原交易核对",
+        "layout": "左侧筛选待确认，主表展示应收与已确认，详情显示收款与订单的各自时间线。",
+        "elements": "订单与原交易用于从业务对象定位收款凭证。处理状态用于区分处理中、已确认与差异。金额与币种用于比较应收与实际渠道回执。按状态及主单标识筛选，订单和回执可回链。",
+        "actions": "回查原交易前核对用户回跳且当前未确认，完成后展示渠道结果或继续待查。登记资金差异前核对金额或币种不一致，完成后交给资金岗位复核。",
+        "states": "处理中时未有资金完成回执，恢复方式为保持原支付单并回查。金额不一致时暂不能确认全额收款，恢复方式为对账后处理异常。",
+        "permissions": "限资金岗可访问完整渠道回执，客服显示脱敏摘要。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "从收款差异反查原订单、金额、渠道回执和通知进度。"
+        }
+      ]
+    },
+    {
+      "id": "ux.aftersale.split-refund-desk",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "分渠道退款核对台",
+      "summary": "显示分笔状态、剩余额度及等待原因，可按原退款号回查。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.aftersale",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用可关联原订单和收款流水的分件售后。可退款范围、退款时限及调解权限按渠道、支付合同和业务政策核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "按售后编号定位部分到账及待查，避免把未确认渠道当作失败。",
+        "navigation": "售后运营 / 退款处理 / 渠道回执",
+        "layout": "顶部消费原账，下面为分渠道列表和受保护的回执详情。",
+        "elements": "售后及原支付用于定位逆向与原交易。渠道退款状态用于区分成功、待查和失败。可申请余额用于区分已退款与预留金额。按状态及主单标识筛选，订单和回执可回链。",
+        "actions": "查询同一退款前核对有渠道结果未知，完成后展示原退款回执。核对可退范围前核对准备创建新退款意图，完成后展示可用额度及预留。",
+        "states": "等待渠道时退款已经提交，恢复方式为沿原渠道回查。已经退款时已得到资金回执，恢复方式为保留回执并回写售后。",
+        "permissions": "需要售后与资金记录的独立访问授权，普通客服只看摘要。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "显示分笔状态、剩余额度及等待原因，可按原退款号回查。"
+        }
+      ]
+    },
+    {
+      "id": "case.aftersale.credit-card-wallet-refund",
+      "version": 1,
+      "type": "CASE",
+      "title": "构拟案例｜两路退款一方迟到",
+      "summary": "储值已退，银行卡未知，审核先核对原退款再处理剩余额度。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.aftersale",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用可关联原订单和收款流水的分件售后。可退款范围、退款时限及调解权限按渠道、支付合同和业务政策核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "构拟。退款金额 80 元，储值 30 元，原银行卡付 50 元。银行卡提交后没有收到回执。",
+        "observation": "两条原支付分别管理退款。第一步记录储值到账。第二步把银行卡 50 元放在待回查预留，晚到成功后让该笔结案。",
+        "limits": "案例的份额、时效和金额为模拟。不同币种与实际退款限额按合同和渠道约定。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "储值已退，银行卡未知，审核先核对原退款再处理剩余额度。"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.cap.product.cataloging.contains.cap.catalog.delist-precheck",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.product.cataloging@1",
+      "target": "cap.catalog.delist-precheck@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.catalog.delist-precheck.has-scenario.scn.catalog.delist-precheck",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.catalog.delist-precheck@1",
+      "target": "scn.catalog.delist-precheck@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.cap.product.lifecycle.contains.cap.catalog.variant-channel-activation",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.product.lifecycle@1",
+      "target": "cap.catalog.variant-channel-activation@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.catalog.variant-channel-activation.has-scenario.scn.catalog.variant-channel-activation",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.catalog.variant-channel-activation@1",
+      "target": "scn.catalog.variant-channel-activation@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.cap.product.lifecycle.contains.cap.catalog.policy-delist",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.product.lifecycle@1",
+      "target": "cap.catalog.policy-delist@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.catalog.policy-delist.has-scenario.scn.catalog.policy-delist",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.catalog.policy-delist@1",
+      "target": "scn.catalog.policy-delist@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.cap.order.confirm-edit.contains.cap.order.cancel-awaiting-payment",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.order.confirm-edit@1",
+      "target": "cap.order.cancel-awaiting-payment@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.order.cancel-awaiting-payment.has-scenario.scn.order.cancel-awaiting-payment",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.order.cancel-awaiting-payment@1",
+      "target": "scn.order.cancel-awaiting-payment@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.cap.payment.lifecycle.contains.cap.payment.authoritative-confirmation",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.payment.lifecycle@1",
+      "target": "cap.payment.authoritative-confirmation@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.payment.authoritative-confirmation.has-scenario.scn.payment.authoritative-confirmation",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.payment.authoritative-confirmation@1",
+      "target": "scn.payment.authoritative-confirmation@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.cap.delivery.commitment.contains.cap.delivery.freight-promise",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.delivery.commitment@1",
+      "target": "cap.delivery.freight-promise@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.delivery.freight-promise.has-scenario.scn.delivery.freight-promise",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.delivery.freight-promise@1",
+      "target": "scn.delivery.freight-promise@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.cap.aftersale.reverse.contains.cap.aftersale.refund-linkage",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.aftersale.reverse@1",
+      "target": "cap.aftersale.refund-linkage@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.aftersale.refund-linkage.has-scenario.scn.aftersale.refund-linkage",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.aftersale.refund-linkage@1",
+      "target": "scn.aftersale.refund-linkage@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.cap.aftersale.reverse.contains.cap.aftersale.escalation",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.aftersale.reverse@1",
+      "target": "cap.aftersale.escalation@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.aftersale.escalation.has-scenario.scn.aftersale.escalation",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.aftersale.escalation@1",
+      "target": "scn.aftersale.escalation@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.catalog.delist-precheck.realized-by.fn.catalog.review-channel-delist",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.catalog.delist-precheck@1",
+      "target": "fn.catalog.review-channel-delist@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.catalog.variant-channel-activation.realized-by.fn.catalog.review-channel-delist",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.catalog.variant-channel-activation@1",
+      "target": "fn.catalog.review-channel-delist@1",
+      "reason": "上架与下架都需核对同一渠道及规格的当前发布状态。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.catalog.policy-delist.realized-by.fn.catalog.review-channel-delist",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.catalog.policy-delist@1",
+      "target": "fn.catalog.review-channel-delist@1",
+      "reason": "治理的结果由原渠道动作回执确认，决定由治理岗维护。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.catalog.product-variant-gates.governs.fn.catalog.review-channel-delist",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.catalog.product-variant-gates@1",
+      "target": "fn.catalog.review-channel-delist@1",
+      "reason": "执行该操作前须核对规则的状态、输入和例外范围。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.payment.authoritative-confirmation.realized-by.fn.payment.query-attempt",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.payment.authoritative-confirmation@1",
+      "target": "fn.payment.query-attempt@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.order.cancel-awaiting-payment.requires.fn.payment.query-attempt",
+      "version": 1,
+      "type": "REQUIRES",
+      "source": "cap.order.cancel-awaiting-payment@1",
+      "target": "fn.payment.query-attempt@1",
+      "reason": "取消前需确认未有成功资金或确认转入晚到支付处理。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "strength": "HARD"
+    },
+    {
+      "id": "rel.rule.payment.evidence-before-fulfillment.governs.fn.payment.query-attempt",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.payment.evidence-before-fulfillment@1",
+      "target": "fn.payment.query-attempt@1",
+      "reason": "执行该操作前须核对规则的状态、输入和例外范围。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.aftersale.refund-linkage.realized-by.fn.aftersale.backcheck-original-refund",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.aftersale.refund-linkage@1",
+      "target": "fn.aftersale.backcheck-original-refund@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.payment.refundable.governs.fn.aftersale.backcheck-original-refund",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.payment.refundable@1",
+      "target": "fn.aftersale.backcheck-original-refund@1",
+      "reason": "执行该操作前须核对规则的状态、输入和例外范围。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.aftersale.refund-linkage.requires.fn.payment.query-attempt",
+      "version": 1,
+      "type": "REQUIRES",
+      "source": "cap.aftersale.refund-linkage@1",
+      "target": "fn.payment.query-attempt@1",
+      "reason": "退款对象以原渠道交易的已确认收款记录为准。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "strength": "HARD"
+    },
+    {
+      "id": "rel.check.payment.replayed-and-mismatched.related-to.fn.payment.query-attempt",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.payment.replayed-and-mismatched@1",
+      "target": "fn.payment.query-attempt@1",
+      "reason": "按真实职责拆分构拟验证，失败能定位到具体回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.aftersale.split-refund-stall.related-to.fn.aftersale.backcheck-original-refund",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.aftersale.split-refund-stall@1",
+      "target": "fn.aftersale.backcheck-original-refund@1",
+      "reason": "按真实职责拆分构拟验证，失败能定位到具体回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.catalog.channel-release-audit.related-to.fn.catalog.review-channel-delist",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.catalog.channel-release-audit@1",
+      "target": "fn.catalog.review-channel-delist@1",
+      "reason": "页面字段和回执核对服务于该操作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.payment.original-receipt-desk.related-to.fn.payment.query-attempt",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.payment.original-receipt-desk@1",
+      "target": "fn.payment.query-attempt@1",
+      "reason": "页面字段和回执核对服务于该操作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.aftersale.split-refund-desk.related-to.fn.aftersale.backcheck-original-refund",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.aftersale.split-refund-desk@1",
+      "target": "fn.aftersale.backcheck-original-refund@1",
+      "reason": "页面字段和回执核对服务于该操作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.case.aftersale.credit-card-wallet-refund.related-to.rule.payment.refundable",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "case.aftersale.credit-card-wallet-refund@1",
+      "target": "rule.payment.refundable@1",
+      "reason": "用两条渠道的实付与待确认构拟核对额度公式。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    }
+  ]
+}

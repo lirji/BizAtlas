@@ -1,0 +1,571 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-29",
+  "batchId": "batch.srm-supplier-qualification",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "cap.srm.qualification-control",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "按范围管理供应商准入",
+      "summary": "入驻完成时记录具体采购主体、类目、资格证明和有效期。",
+      "classification": {
+        "topic": "srm",
+        "domain": "domain.supplier-qualification",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向企业采购与供应商联系人，覆盖准入资料、类目资格、补件和授权生效。采购执行通过有范围与版本的资格回执判断是否可派单。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "采购下单前查得到供应商是否适用本公司和本类目。",
+        "boundary": "供应商主档职责不替代 ERP 结算账户或财务付款核验。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "入驻完成时记录具体采购主体、类目、资格证明和有效期。"
+        }
+      ]
+    },
+    {
+      "id": "scn.srm.qualification-control",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "新供应商先获得包装材料类目资格",
+      "summary": "邀请联系人提供本次采购主体需要的资料，未申请的类目保留未授权。",
+      "classification": {
+        "topic": "srm",
+        "domain": "domain.supplier-qualification",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向企业采购与供应商联系人，覆盖准入资料、类目资格、补件和授权生效。采购执行通过有范围与版本的资格回执判断是否可派单。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "采购希望把包装厂加入两个包装材料子类，不需要开放物流承运类。",
+        "path": "建准入申请并邀请联系人；核对版本和类目依据；批准后写入资格有效期和适用公司。",
+        "outcome": "采购发送订单前拉取精确资格而非全局状态。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "邀请联系人提供本次采购主体需要的资料，未申请的类目保留未授权。"
+        }
+      ]
+    },
+    {
+      "id": "cap.srm.qualification-exception",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "处理资质过期、补件与范围变更",
+      "summary": "只影响发生变更的资格范围，并追踪已经存在的采购合同与未履行单据。",
+      "classification": {
+        "topic": "srm",
+        "domain": "domain.supplier-qualification",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向企业采购与供应商联系人，覆盖准入资料、类目资格、补件和授权生效。采购执行通过有范围与版本的资格回执判断是否可派单。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "可在补件后恢复相应资格，过期到恢复的时间段可以审计。",
+        "boundary": "已产生的采购承诺按实际合同处理，资格暂停不会取消订单。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "只影响发生变更的资格范围，并追踪已经存在的采购合同与未履行单据。"
+        }
+      ]
+    },
+    {
+      "id": "scn.srm.qualification-exception",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "危险性较高的采购类目资质即将到期",
+      "summary": "按受影响类目阻止新选用，已批准的其它材料类继续用。",
+      "classification": {
+        "topic": "srm",
+        "domain": "domain.supplier-qualification",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向企业采购与供应商联系人，覆盖准入资料、类目资格、补件和授权生效。采购执行通过有范围与版本的资格回执判断是否可派单。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "准入复核发现一项许可有效期将至，供应商同时承担其他普通子类采购。",
+        "path": "按证件与资格关联找受影响的子类；通知联系人补件，过期执行限制；新版本复审后按规则恢复。",
+        "outcome": "跨期查询显示准确的资格和未关闭订单影响。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按受影响类目阻止新选用，已批准的其它材料类继续用。"
+        }
+      ]
+    },
+    {
+      "id": "fn.srm.invite-company-contact",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "定向邀请供应商经办人资料填报",
+      "summary": "控制外部联系人只访问被授权的一份准入申请。",
+      "classification": {
+        "topic": "srm",
+        "domain": "domain.supplier-qualification",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向企业采购与供应商联系人，覆盖准入资料、类目资格、补件和授权生效。采购执行通过有范围与版本的资格回执判断是否可派单。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "输入采购主体、登记标识、拟采类目与受邀联系人。",
+        "behavior": "核对同主体候选记录以复用主档，生成限定申请、联系人和时限的邀请。",
+        "outcome": "返回邀请状态、有效期和可重发条件。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "控制外部联系人只访问被授权的一份准入申请。"
+        }
+      ]
+    },
+    {
+      "id": "fn.srm.approve-category-qualification",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "按类目批准限定范围的资格",
+      "summary": "将资料版本和审批结论绑定到明确的公司、子类及有效期。",
+      "classification": {
+        "topic": "srm",
+        "domain": "domain.supplier-qualification",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向企业采购与供应商联系人，覆盖准入资料、类目资格、补件和授权生效。采购执行通过有范围与版本的资格回执判断是否可派单。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "输入申请、类目范围、当前证件版本和审阅意见。",
+        "behavior": "资格审核员确认资料适用性。只有申请通过且所有必要证据齐全才提交资格生效。",
+        "outcome": "写入有范围的资格回执，采购可独立查询。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "将资料版本和审批结论绑定到明确的公司、子类及有效期。"
+        }
+      ]
+    },
+    {
+      "id": "fn.srm.review-suspension-impact",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "复核到期资格及在途订单影响",
+      "summary": "暂停新采购授权前列明已提交订单、采购合同和待补的证明。",
+      "classification": {
+        "topic": "srm",
+        "domain": "domain.supplier-qualification",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向企业采购与供应商联系人，覆盖准入资料、类目资格、补件和授权生效。采购执行通过有范围与版本的资格回执判断是否可派单。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "输入到期或退回原因、材料版本、被影响资格与未结单据引用。",
+        "behavior": "生成受影响清单，按类目与主体发通知。补件后进入确认流程，已有承诺交采购按合同处理。",
+        "outcome": "输出审核决定、影响范围、剩余待核责任和可生效日期。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "暂停新采购授权前列明已提交订单、采购合同和待补的证明。"
+        }
+      ]
+    },
+    {
+      "id": "rule.srm.evaluate-category-time-window",
+      "version": 1,
+      "type": "RULE",
+      "title": "按主体、类目与时点判断资格",
+      "summary": "一张有效证件或一个供应商状态无法代表所有采购权限。",
+      "classification": {
+        "topic": "srm",
+        "domain": "domain.supplier-qualification",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向企业采购与供应商联系人，覆盖准入资料、类目资格、补件和授权生效。采购执行通过有范围与版本的资格回执判断是否可派单。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "在向某供应商发送新订单前，已明确下单主体、类目和业务时点。",
+        "decision": "须存在当前生效的适用公司和类目资格，且其证据未暂停或过期。找不到唯一可用资格时进入待核。",
+        "counterexample": "甲公司包装盒资格有效不代表乙公司能下同类订单。物流许可到期也不能据此封禁包装盒采购。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "一张有效证件或一个供应商状态无法代表所有采购权限。"
+        }
+      ]
+    },
+    {
+      "id": "check.srm.revoke-and-requalify",
+      "version": 1,
+      "type": "CHECK",
+      "title": "部分资质到期与恢复验收",
+      "summary": "模拟同主体两个类目，一项过期再补件，核对历史与现时读取。",
+      "classification": {
+        "topic": "srm",
+        "domain": "domain.supplier-qualification",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向企业采购与供应商联系人，覆盖准入资料、类目资格、补件和授权生效。采购执行通过有范围与版本的资格回执判断是否可派单。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "供应商 S-19 对包材和承运分别通过。模拟承运许可到期，且有一张未完成承运单。",
+        "action": "查询两类新订单许可，登记新证件并复核，重放相同确认，再读取暂停期间的历史。",
+        "assertions": "包材继续可选，承运新单在暂停期被拦，未完单需人工处置。恢复产生新版本，历史仍能解释暂停。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "模拟同主体两个类目，一项过期再补件，核对历史与现时读取。"
+        }
+      ]
+    },
+    {
+      "id": "model.srm.qualification-record",
+      "version": 1,
+      "type": "DOMAIN_MODEL",
+      "title": "供应商资格、资料及主体模型",
+      "summary": "同一主档能够表达多个法人和类目的独立许可状态。",
+      "classification": {
+        "topic": "srm",
+        "domain": "domain.supplier-qualification",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向企业采购与供应商联系人，覆盖准入资料、类目资格、补件和授权生效。采购执行通过有范围与版本的资格回执判断是否可派单。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "entities": "供应商登记主体持有标识，联系人关联受邀申请，资料有版本，类目资格以采购主体、供应商及范围为自然键。",
+        "identity": "外部统一登记号结合司法辖区核对，内部主档提供稳定标识。资格、证据与审核使用独立版本。",
+        "invariants": "证件不能替代资格决定。资格生效范围与审批证据一并可追溯，不因补件覆盖前版。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "同一主档能够表达多个法人和类目的独立许可状态。"
+        }
+      ]
+    },
+    {
+      "id": "metric.srm.qualification-first-pass",
+      "version": 1,
+      "type": "METRIC",
+      "title": "供应商准入首轮完备率",
+      "summary": "按第一轮有效申请统计材料齐全且资格可出结论的比例。",
+      "classification": {
+        "topic": "srm",
+        "domain": "domain.supplier-qualification",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向企业采购与供应商联系人，覆盖准入资料、类目资格、补件和授权生效。采购执行通过有范围与版本的资格回执判断是否可派单。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "population": "本周首次提交进入审核并过完审核窗口的准入申请，按采购主体与类目组分层。",
+        "calculation": "首轮无退回并取得可判断结论的申请数除以满足观察条件的申请数。构拟 24 份，18 份符合，指标为 75%。",
+        "exclusions": "同一次退回补件仍属于原申请，测试邀请和撤销的未提交申请排除。审批拒绝单独统计。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按第一轮有效申请统计材料齐全且资格可出结论的比例。"
+        }
+      ]
+    },
+    {
+      "id": "case.srm.official-comparison",
+      "version": 1,
+      "type": "CASE",
+      "title": "Dynamics 365 供应商注册观察",
+      "summary": "公开产品区分潜在供应商申请、经办人填报和供应商主档创建。",
+      "classification": {
+        "topic": "srm",
+        "domain": "domain.supplier-qualification",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向企业采购与供应商联系人，覆盖准入资料、类目资格、补件和授权生效。采购执行通过有范围与版本的资格回执判断是否可派单。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "参照 Dynamics 365 Supply Chain Management 的具名供应商入驻流程。",
+        "observation": "采购先看潜在申请，获邀经办人录入资料，申请经过审批才产生主档。账号是否保留后续协作权限与组织配置有关。",
+        "limits": "不同国家地区、采购主体和门户权限按项目配置核对，不能从公开说明直接判定企业材料齐全。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "公开产品区分潜在供应商申请、经办人填报和供应商主档创建。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Dynamics 365 将潜在供应商申请、经办人邀请、补录资料、审核以及通过后创建供应商记录作为分开的环节。",
+          "evidence": [
+            {
+              "source": "src.ms.d365-vendor-onboarding",
+              "locator": "Prospective vendor registration / Vendor requests",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ux.srm.qualification-desk",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "供应商类目资格复核台",
+      "summary": "按采购主体与证据到期日定位补件，核对采购影响。",
+      "classification": {
+        "topic": "srm",
+        "domain": "domain.supplier-qualification",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向企业采购与供应商联系人，覆盖准入资料、类目资格、补件和授权生效。采购执行通过有范围与版本的资格回执判断是否可派单。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "按类目决定通过、退回补件或暂时限制，并记录理由。",
+        "navigation": "供应商管理 / 准入与资质 / 资格复核",
+        "layout": "列表筛采购主体、类目和有效状态，侧栏按证件版本比对。",
+        "elements": "供应商及采购主体用于定位许可和数据范围。资格状态用于筛选待补件及暂停。证据批次和有效期用于限定审批引用及展示期限。按状态及主单标识筛选，订单和回执可回链。",
+        "actions": "确认类目资格前核对证件与类目范围已核对，完成后输出可查询资格回执。登记资格影响前核对已有明确信息或补件理由，完成后生成待确认采购影响清单。",
+        "states": "材料缺项时保留本轮审核结论，恢复方式为明确缺件和补交截止。证明已到期时限制适用类目，恢复方式为发起复审并跟进已下单据。",
+        "permissions": "供应商联系人查看并更新自己的申请，内部审批人员按法人及类目范围工作。采购可读批准后的有效资格。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按采购主体与证据到期日定位补件，核对采购影响。"
+        }
+      ]
+    },
+    {
+      "id": "flow.srm.qualification-handoffs",
+      "version": 1,
+      "type": "FLOW",
+      "title": "供应商登记、类目批准及资质复审",
+      "summary": "将外部主体资料与每次准入决定和已有订单影响连起来。",
+      "classification": {
+        "topic": "srm",
+        "domain": "domain.supplier-qualification",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向企业采购与供应商联系人，覆盖准入资料、类目资格、补件和授权生效。采购执行通过有范围与版本的资格回执判断是否可派单。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "从采购登记候选主体到类目生效、暂停或重新生效。",
+        "steps": "邀请授权联系人；确认类目和材料；复核变化影响",
+        "branches": "邀请过期重新发放。证件到期通知责任人。主体归并、冻结或范围扩大需单独审查，不能复制旧结果。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "将外部主体资料与每次准入决定和已有订单影响连起来。"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.cap.srm.qualification-control.has-scenario.scn.srm.qualification-control",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.srm.qualification-control@1",
+      "target": "scn.srm.qualification-control@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.cap.srm.qualification-control.contains.cap.srm.qualification-exception",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.srm.qualification-control@1",
+      "target": "cap.srm.qualification-exception@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.srm.qualification-exception.has-scenario.scn.srm.qualification-exception",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.srm.qualification-exception@1",
+      "target": "scn.srm.qualification-exception@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.srm.qualification-control.realized-by.fn.srm.invite-company-contact",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.srm.qualification-control@1",
+      "target": "fn.srm.invite-company-contact@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.srm.qualification-control.realized-by.fn.srm.approve-category-qualification",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.srm.qualification-control@1",
+      "target": "fn.srm.approve-category-qualification@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.srm.qualification-exception.realized-by.fn.srm.review-suspension-impact",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.srm.qualification-exception@1",
+      "target": "fn.srm.review-suspension-impact@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.srm.evaluate-category-time-window.governs.fn.srm.review-suspension-impact",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.srm.evaluate-category-time-window@1",
+      "target": "fn.srm.review-suspension-impact@1",
+      "reason": "执行该操作前须核对规则的状态、输入和例外范围。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.srm.revoke-and-requalify.related-to.fn.srm.review-suspension-impact",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.srm.revoke-and-requalify@1",
+      "target": "fn.srm.review-suspension-impact@1",
+      "reason": "按真实职责拆分构拟验证，失败能定位到具体回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.case.srm.official-comparison.related-to.cap.srm.qualification-control",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "case.srm.official-comparison@1",
+      "target": "cap.srm.qualification-control@1",
+      "reason": "此具名产品观察可用于比较范围内的业内流程，但实施条件以本组织制度为准。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.srm.qualification-desk.related-to.fn.srm.approve-category-qualification",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.srm.qualification-desk@1",
+      "target": "fn.srm.approve-category-qualification@1",
+      "reason": "页面字段和回执核对服务于该操作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.srm.qualification-desk.related-to.fn.srm.review-suspension-impact",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.srm.qualification-desk@1",
+      "target": "fn.srm.review-suspension-impact@1",
+      "reason": "页面字段和回执核对服务于该操作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.srm.qualification-handoffs.related-to.fn.srm.invite-company-contact",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.srm.qualification-handoffs@1",
+      "target": "fn.srm.invite-company-contact@1",
+      "reason": "跨岗位交接时核对该动作及其权威结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.srm.qualification-handoffs.related-to.fn.srm.approve-category-qualification",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.srm.qualification-handoffs@1",
+      "target": "fn.srm.approve-category-qualification@1",
+      "reason": "跨岗位交接时核对该动作及其权威结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.srm.qualification-handoffs.related-to.fn.srm.review-suspension-impact",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.srm.qualification-handoffs@1",
+      "target": "fn.srm.review-suspension-impact@1",
+      "reason": "跨岗位交接时核对该动作及其权威结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.fn.srm.invite-company-contact.related-to.flow.erp.procure-pay-handoffs",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "fn.srm.invite-company-contact@1",
+      "target": "flow.erp.procure-pay-handoffs@1",
+      "reason": "ERP 继续负责订单、产品收货和发票流程。资格状态是采购选用证据，不能替代发票凭证。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    }
+  ]
+}
