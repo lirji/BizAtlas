@@ -1,0 +1,1675 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-51",
+  "batchId": "batch.first-order-achievement-referral",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "case.growth.first-order-entry.platform-practice",
+      "version": 1,
+      "type": "CASE",
+      "title": "首单识别与三类落地页的产品差异",
+      "summary": "比较店铺有效购买次数和已有客户档案对首单的影响。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以同店有效首单和券履约推动新客转化；顾客通过专区、商详或邀请入口拿到可用的同一权益。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "构拟同一个 U21 从首次见到店铺、识别身份到用券下单；增加一次全退和一次部分退款反例。",
+        "observation": "有赞新人券、主推商品和多福利的入口不同。Shopify 文档针对已建档的分群折扣，不能直接用同一条件在访客结账时识别。",
+        "limits": "实际用户身份口径、页面试验和商家结算未验证。候选系统按店铺和经授权的同一主身份判断。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "比较店铺有效购买次数和已有客户档案对首单的影响。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "有赞说明新人专享券按店铺有效购买次数为零识别，储值、礼品卡及全退不计入，部分退款仍计入。专区组件识别新客且一次展示一张券。",
+          "evidence": [
+            {
+              "source": "src.youzan.new-customer-link-landing",
+              "locator": "三种福利怎么选落地页？新人券、首单商品与活动页",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Shopify 折扣帮助说明该客户分群折扣只面向已有客户记录，首次结账的顾客尚无档案，首单完成后才进入分群。",
+          "evidence": [
+            {
+              "source": "src.shopify.first-checkout-segment",
+              "locator": "Can I send discount codes to a select group of customers? / Note",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.growth.first-order-entry.claim",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "两个入口重复申请新人券",
+      "summary": "两个入口共用券 V-L21，结果未知只回查，顾客能理解不可用原因和能买哪些商品。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以同店有效首单和券履约推动新客转化；顾客通过专区、商详或邀请入口拿到可用的同一权益。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "U21 浏览小程序首页后从分享链接获知可领券，首次领券响应超时，切换入口再次申请。",
+        "path": "登录后绑定同店资格快照，载入门槛、可用商品、期限与重试入口。以同一活动权益及主身份检查原领取；渠道未知时查原意图，拿到原券后跳入适用商品，结算时再做权威判断。",
+        "outcome": "两个入口共用券 V-L21，结果未知只回查，顾客能理解不可用原因和能买哪些商品。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "两个入口共用券 V-L21，结果未知只回查，顾客能理解不可用原因和能买哪些商品。"
+        }
+      ]
+    },
+    {
+      "id": "fn.growth.first-order-entry.claim",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "办理两个入口重复申请新人券",
+      "summary": "两个入口共用券 V-L21，结果未知只回查，顾客能理解不可用原因和能买哪些商品。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以同店有效首单和券履约推动新客转化；顾客通过专区、商详或邀请入口拿到可用的同一权益。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "资格状态、已领取权益及活动与顾客权限",
+        "behavior": "登录后绑定同店资格快照，载入门槛、可用商品、期限与重试入口。以同一活动权益及主身份检查原领取；渠道未知时查原意图，拿到原券后跳入适用商品，结算时再做权威判断。",
+        "outcome": "两个入口共用券 V-L21，结果未知只回查，顾客能理解不可用原因和能买哪些商品。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "两个入口共用券 V-L21，结果未知只回查，顾客能理解不可用原因和能买哪些商品。"
+        }
+      ]
+    },
+    {
+      "id": "rule.growth.first-order-entry.claim",
+      "version": 1,
+      "type": "RULE",
+      "title": "两个入口重复申请新人券的办理条件",
+      "summary": "入口用于归因；同一已确认的发放意图只绑定同一券。已下单或归属不能核证则按规则停在确定状态。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以同店有效首单和券履约推动新客转化；顾客通过专区、商详或邀请入口拿到可用的同一权益。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "同一个人同一店铺，在活动允许期内从不同入口申请。",
+        "decision": "入口用于归因；同一已确认的发放意图只绑定同一券。已下单或归属不能核证则按规则停在确定状态。",
+        "counterexample": "减少冷却时间或重新登录不应使原意图获得额外额度。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "入口用于归因；同一已确认的发放意图只绑定同一券。已下单或归属不能核证则按规则停在确定状态。"
+        }
+      ]
+    },
+    {
+      "id": "ux.growth.first-order-entry.claim",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "新人专区资格、领券与核销回执",
+      "summary": "两个入口共用券 V-L21，结果未知只回查，顾客能理解不可用原因和能买哪些商品。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "以同店有效首单和券履约推动新客转化；顾客通过专区、商详或邀请入口拿到可用的同一权益。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "两个入口共用券 V-L21，结果未知只回查，顾客能理解不可用原因和能买哪些商品。",
+        "navigation": "首页 / 新人专区 / 首单权益",
+        "layout": "移动首屏先展示新人资格和门槛，一张可领券与适用商品。处理中保留查询，非新客直接回已领取权益或购物。",
+        "elements": "资格状态用于展示店铺和资格版本。已领取权益用于复用领券成功凭证。使用条件用于展示有效期、范围和门槛。",
+        "actions": "查询原权益。显示原券和适用商品，保持同一意图。",
+        "states": "发放处理中。券系统还没确认结果。只回查，不重复承诺额度。资格未通过。已存在有效购买。解释店铺口径，打开已有订单。",
+        "permissions": "仅本人读取券与已认证资格。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "两个入口共用券 V-L21，结果未知只回查，顾客能理解不可用原因和能买哪些商品。"
+        }
+      ]
+    },
+    {
+      "id": "scn.growth.first-order-entry.configure",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "首单规则与预算上线复核",
+      "summary": "输出版本化活动、有效入口、预算占用和生效回执。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以同店有效首单和券履约推动新客转化；顾客通过专区、商详或邀请入口拿到可用的同一权益。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "增长运营要上线单店首单券。首页、商详、邀请链接使用不同归因，但营销预算由同一店铺承担。",
+        "path": "配置活动期、店铺、券和指定商品、允许来源、有效订单口径、是否可叠加与预算所有人。复核人预演资格、已承诺券、预算和全退后规则；停活动保存已发券适用性。",
+        "outcome": "输出版本化活动、有效入口、预算占用和生效回执。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "输出版本化活动、有效入口、预算占用和生效回执。"
+        }
+      ]
+    },
+    {
+      "id": "fn.growth.first-order-entry.configure",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "办理首单规则与预算上线复核",
+      "summary": "输出版本化活动、有效入口、预算占用和生效回执。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以同店有效首单和券履约推动新客转化；顾客通过专区、商详或邀请入口拿到可用的同一权益。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "资格与退款政策、预算及所有人及活动与顾客权限",
+        "behavior": "配置活动期、店铺、券和指定商品、允许来源、有效订单口径、是否可叠加与预算所有人。复核人预演资格、已承诺券、预算和全退后规则；停活动保存已发券适用性。",
+        "outcome": "输出版本化活动、有效入口、预算占用和生效回执。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "输出版本化活动、有效入口、预算占用和生效回执。"
+        }
+      ]
+    },
+    {
+      "id": "rule.growth.first-order-entry.configure",
+      "version": 1,
+      "type": "RULE",
+      "title": "首单规则与预算上线复核的办理条件",
+      "summary": "统一归属和权益键。参数变更只应用新意图；既有承诺按原条款履约或走审批处理。额度不足须拒绝新承诺。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以同店有效首单和券履约推动新客转化；顾客通过专区、商详或邀请入口拿到可用的同一权益。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "计划对多个入口开放且使用共享的权益额度。",
+        "decision": "统一归属和权益键。参数变更只应用新意图；既有承诺按原条款履约或走审批处理。额度不足须拒绝新承诺。",
+        "counterexample": "关闭活动不删除既有券、核销及退款记录。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "统一归属和权益键。参数变更只应用新意图；既有承诺按原条款履约或走审批处理。额度不足须拒绝新承诺。"
+        }
+      ]
+    },
+    {
+      "id": "ux.growth.first-order-entry.configure",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "新人首单活动配置与资金预演",
+      "summary": "输出版本化活动、有效入口、预算占用和生效回执。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以同店有效首单和券履约推动新客转化；顾客通过专区、商详或邀请入口拿到可用的同一权益。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "输出版本化活动、有效入口、预算占用和生效回执。",
+        "navigation": "营销 / 获客增长 / 新人首单活动",
+        "layout": "左侧选择共享活动，右侧依次显示入口、资格、券、资金与上线回执。",
+        "elements": "资格与退款政策用于复活资格需要明确政策。预算及所有人用于区分面值占用和实际费用。活动版本用于关联生效回执。",
+        "actions": "预演发布。复核两个入口及重复领取回执。",
+        "states": "预算不足。已承诺加新申请超出可用。保留已承诺券，暂停新领取。",
+        "permissions": "运营提报，财务复核，批准角色有权发布。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "输出版本化活动、有效入口、预算占用和生效回执。"
+        }
+      ]
+    },
+    {
+      "id": "model.growth.first-order-entry",
+      "version": 1,
+      "type": "DOMAIN_MODEL",
+      "title": "新人资格、权益及首单归属",
+      "summary": "资格判断、奖励承诺、订单首单和权益核销以各自的稳定凭证连接。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以同店有效首单和券履约推动新客转化；顾客通过专区、商详或邀请入口拿到可用的同一权益。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "entities": "用户中心给主身份；交易中心按店铺输出有效购买；营销维护活动版本及资格；权益服务确认券发放与核销；商家预算台账认成本。",
+        "identity": "资格按店铺、主身份、活动版本留判断；发放幂等按店铺与主身份及可领取权益世代；核销按券实例与订单的锁定键。",
+        "invariants": "并发发放只产生一项承诺，未知结果先查原意图；退款由订单和支付确认，按合同规则归还权益、释放冻结并单独记录是否恢复新人资格。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "资格判断、奖励承诺、订单首单和权益核销以各自的稳定凭证连接。"
+        }
+      ]
+    },
+    {
+      "id": "flow.growth.first-order-entry",
+      "version": 1,
+      "type": "FLOW",
+      "title": "新人资格、权益及首单归属协作流程",
+      "summary": "资格判断、奖励承诺、订单首单和权益核销以各自的稳定凭证连接。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以同店有效首单和券履约推动新客转化；顾客通过专区、商详或邀请入口拿到可用的同一权益。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "从进入专区、获得资格与同一领取，到首单核销、退款和指标回查。",
+        "steps": "识别顾客；核验与占用；下单与逆向",
+        "branches": "验证未知不上报资格；超时可查同一意图；全退按活动政策复核；身份回执；权益意图与预算占用"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "资格判断、奖励承诺、订单首单和权益核销以各自的稳定凭证连接。"
+        }
+      ]
+    },
+    {
+      "id": "check.growth.first-order-entry",
+      "version": 1,
+      "type": "CHECK",
+      "title": "两个入口并发领取及首单逆向验收",
+      "summary": "原券 V-L21 和预算占用各一笔。部分退款仍计作有效首单；全退样本按构拟政策复核资格，是否退券及补贴冲回依各自账。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以同店有效首单和券履约推动新客转化；顾客通过专区、商详或邀请入口拿到可用的同一权益。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "构拟 U21 在店 S1 无历史有效购买。券额度 10 元，同一券对应两次请求，首单金额 100 元。",
+        "action": "小程序和邀请入口同时领券，模拟一次发放超时，回查同一权益；核销后模拟一次部分退款和另一个全退样本。",
+        "assertions": "原券 V-L21 和预算占用各一笔。部分退款仍计作有效首单；全退样本按构拟政策复核资格，是否退券及补贴冲回依各自账。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "原券 V-L21 和预算占用各一笔。部分退款仍计作有效首单；全退样本按构拟政策复核资格，是否退券及补贴冲回依各自账。"
+        }
+      ]
+    },
+    {
+      "id": "metric.growth.first-order-entry",
+      "version": 1,
+      "type": "METRIC",
+      "title": "成熟新客首单转化率",
+      "summary": "使业务目标、时间窗和真实结果能由证据复算。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以同店有效首单和券履约推动新客转化；顾客通过专区、商详或邀请入口拿到可用的同一权益。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "population": "同店、同活动窗口内具资格的去重顾客。",
+        "calculation": "分子是达成首单且退款观察期结束仍有效的顾客。先给观察中和成熟两个数字，再用可比对照估计增量。",
+        "exclusions": "跨店、机器人、测试订单与未成熟窗口分别报告。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "使业务目标、时间窗和真实结果能由证据复算。"
+        }
+      ]
+    },
+    {
+      "id": "case.growth.task-reward.platform-practice",
+      "version": 1,
+      "type": "CASE",
+      "title": "签到、周期达标与进度回滚差异",
+      "summary": "对照候选任务、运营入口和配置限定的回滚。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "把可验证的同店交易或签到贡献转成成长进度及奖励，覆盖延迟、撤销和领奖恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "构拟任务 G-3，周期内三笔有效订单达标，一笔退款，一事件延迟到达。",
+        "observation": "有赞材料用于识别运营入口。Talon.One 工具把目标、周期、参考时区和完成后回滚参数拆开，回执由 API 效果返回。",
+        "limits": "进度可能已经产生消费权益。没取得真实任务日志和发奖条款，不推定允许负分或无条件扣回。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "对照候选任务、运营入口和配置限定的回滚。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "有赞 CRM 营销中心在日常互动和积分场景分别提供签到、任务、积分商城入口。",
+          "evidence": [
+            {
+              "source": "src.youzan.crm-marketing-tools",
+              "locator": "按目标先选哪类工具",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Talon.One Achievement 有目标、周期和参考时区，可在部分类型下配置达标后允许回滚。",
+          "evidence": [
+            {
+              "source": "src.talon.achievement-configuration",
+              "locator": "Create Achievement；recurrence type；Time zone",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c4",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Talon.One 的取消或重开会话可触发进度回滚效果，完成后回滚只适用于明确配置支持的任务类型。",
+          "evidence": [
+            {
+              "source": "src.talon.rollback-effect",
+              "locator": "rollbackIncreasedAchievementProgress 和 rollbackIncreasedAchievementProgressPerItem",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.growth.task-reward.progress",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "成长任务缺事件和延迟补记",
+      "summary": "同一事件只贡献一次，顾客明白缺哪条或为何等待。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "把可验证的同店交易或签到贡献转成成长进度及奖励，覆盖延迟、撤销和领奖恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "U21 看到 G-3 任务只有两笔贡献，第三笔源订单发生在周期内但事件尚未消费。",
+        "path": "查同周期和订单贡献，显示预计核对时间；后到事件只在原发生窗口内重新计算，避免用消息到达时间越期。达到成熟条件后显示可领，随后查权益原发放。",
+        "outcome": "同一事件只贡献一次，顾客明白缺哪条或为何等待。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "同一事件只贡献一次，顾客明白缺哪条或为何等待。"
+        }
+      ]
+    },
+    {
+      "id": "fn.growth.task-reward.progress",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "办理成长任务缺事件和延迟补记",
+      "summary": "同一事件只贡献一次，顾客明白缺哪条或为何等待。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "把可验证的同店交易或签到贡献转成成长进度及奖励，覆盖延迟、撤销和领奖恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "任务和周期、已确认贡献及活动与顾客权限",
+        "behavior": "查同周期和订单贡献，显示预计核对时间；后到事件只在原发生窗口内重新计算，避免用消息到达时间越期。达到成熟条件后显示可领，随后查权益原发放。",
+        "outcome": "同一事件只贡献一次，顾客明白缺哪条或为何等待。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "同一事件只贡献一次，顾客明白缺哪条或为何等待。"
+        }
+      ]
+    },
+    {
+      "id": "rule.growth.task-reward.progress",
+      "version": 1,
+      "type": "RULE",
+      "title": "成长任务缺事件和延迟补记的办理条件",
+      "summary": "事件发生时刻决定周期，恢复用原单及版本；成熟前不提供已承诺奖励说明。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "把可验证的同店交易或签到贡献转成成长进度及奖励，覆盖延迟、撤销和领奖恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "迟到、重复或顺序反转均有可能。",
+        "decision": "事件发生时刻决定周期，恢复用原单及版本；成熟前不提供已承诺奖励说明。",
+        "counterexample": "客户截图可支持申诉，不能单独替代真实订单事件。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "事件发生时刻决定周期，恢复用原单及版本；成熟前不提供已承诺奖励说明。"
+        }
+      ]
+    },
+    {
+      "id": "ux.growth.task-reward.progress",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "任务进度与奖励领取",
+      "summary": "同一事件只贡献一次，顾客明白缺哪条或为何等待。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "把可验证的同店交易或签到贡献转成成长进度及奖励，覆盖延迟、撤销和领奖恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "同一事件只贡献一次，顾客明白缺哪条或为何等待。",
+        "navigation": "我的 / 成长任务 / 任务详情",
+        "layout": "手机端先显示待完成、待成熟和已发区间；贡献行保留可分享的解释及申请核查入口。",
+        "elements": "任务和周期用于切换至历史也保留统计。已确认贡献用于按原单记录去重。发奖状态用于区分可领和已到账。",
+        "actions": "查看贡献和领奖。显示贡献、原因和原发放回执。",
+        "states": "订单事件仍缺。当前没有权威记录。提交已脱敏的原单查询。",
+        "permissions": "本人查看自己的任务和订单号。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "同一事件只贡献一次，顾客明白缺哪条或为何等待。"
+        }
+      ]
+    },
+    {
+      "id": "scn.growth.task-reward.operator",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "成长任务复核、撤销与补发",
+      "summary": "原任务进度可重算，补偿和人工处置都有回执。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "把可验证的同店交易或签到贡献转成成长进度及奖励，覆盖延迟、撤销和领奖恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "运营在奖励进队列后收到原订单退款。此前接收的一条发奖请求仍未得到受理结果。",
+        "path": "查贡献正/负向事件及奖励账本。待发奖励撤销，结果未知先查询同一发放，已发奖励只在授权且未用时尝试回收。已用转人工和预算差异队列。",
+        "outcome": "原任务进度可重算，补偿和人工处置都有回执。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "原任务进度可重算，补偿和人工处置都有回执。"
+        }
+      ]
+    },
+    {
+      "id": "fn.growth.task-reward.operator",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "办理成长任务复核、撤销与补发",
+      "summary": "原任务进度可重算，补偿和人工处置都有回执。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "把可验证的同店交易或签到贡献转成成长进度及奖励，覆盖延迟、撤销和领奖恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "周期和规则版本、原单与贡献及活动与顾客权限",
+        "behavior": "查贡献正/负向事件及奖励账本。待发奖励撤销，结果未知先查询同一发放，已发奖励只在授权且未用时尝试回收。已用转人工和预算差异队列。",
+        "outcome": "原任务进度可重算，补偿和人工处置都有回执。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "原任务进度可重算，补偿和人工处置都有回执。"
+        }
+      ]
+    },
+    {
+      "id": "rule.growth.task-reward.operator",
+      "version": 1,
+      "type": "RULE",
+      "title": "成长任务复核、撤销与补发的办理条件",
+      "summary": "任务回撤与权益回收分开处理，原活动协议决定是否允许回收。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "把可验证的同店交易或签到贡献转成成长进度及奖励，覆盖延迟、撤销和领奖恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "有效贡献被退款或风控撤回。",
+        "decision": "任务回撤与权益回收分开处理，原活动协议决定是否允许回收。",
+        "counterexample": "发奖失败时以原意图重试，避免重新创建第二次奖励。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "任务回撤与权益回收分开处理，原活动协议决定是否允许回收。"
+        }
+      ]
+    },
+    {
+      "id": "ux.growth.task-reward.operator",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "任务配置、贡献明细与发奖诊断",
+      "summary": "原任务进度可重算，补偿和人工处置都有回执。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "把可验证的同店交易或签到贡献转成成长进度及奖励，覆盖延迟、撤销和领奖恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "原任务进度可重算，补偿和人工处置都有回执。",
+        "navigation": "会员运营 / 任务中心 / 配置与发奖诊断",
+        "layout": "任务配置和用户贡献分屏，支持任务、周期、事件和权益意图筛选。",
+        "elements": "周期和规则版本用于保留时区、计数及退款窗口。原单与贡献用于按来源和版本定位。奖励原意图用于追踪发奖及补偿。",
+        "actions": "对账贡献与发奖。返回冲回贡献、奖励所处状态和补办路径。",
+        "states": "奖励已经消费。自动回收受限。提交有权限的人工处理。",
+        "permissions": "运营查所属活动，回收已发权益须具财务或权益权限。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "原任务进度可重算，补偿和人工处置都有回执。"
+        }
+      ]
+    },
+    {
+      "id": "model.growth.task-reward",
+      "version": 1,
+      "type": "DOMAIN_MODEL",
+      "title": "任务贡献与奖励的独立回执",
+      "summary": "任务使用权威贡献计数，奖品库存、权益发放和退款各自有回执。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "把可验证的同店交易或签到贡献转成成长进度及奖励，覆盖延迟、撤销和领奖恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "entities": "任务版本、周期实例、贡献与反向贡献、达标记录、成熟时刻、唯一领奖意图。",
+        "identity": "贡献按任务版本、周期、主体及业务事件去重；撤销引用原贡献；发奖按达标批次和奖励档唯一。",
+        "invariants": "迟到进入原周期；反向贡献抵消原计数，奖励未知先查原意图，已用按政策及预算走人工。重跑保持贡献及发奖不重。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "任务使用权威贡献计数，奖品库存、权益发放和退款各自有回执。"
+        }
+      ]
+    },
+    {
+      "id": "flow.growth.task-reward",
+      "version": 1,
+      "type": "FLOW",
+      "title": "任务贡献与奖励的独立回执协作流程",
+      "summary": "任务使用权威贡献计数，奖品库存、权益发放和退款各自有回执。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "把可验证的同店交易或签到贡献转成成长进度及奖励，覆盖延迟、撤销和领奖恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "从配置成长任务到达标、成熟、确认发奖或冲回。",
+        "steps": "发布任务；积累并达标；发奖或撤销",
+        "branches": "预算不足暂停；缺事件查原单；已使用走授权人工；生效回执；当前进度和冻结状态"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "任务使用权威贡献计数，奖品库存、权益发放和退款各自有回执。"
+        }
+      ]
+    },
+    {
+      "id": "check.growth.task-reward",
+      "version": 1,
+      "type": "CHECK",
+      "title": "成长任务迟到、撤销和发奖验收",
+      "summary": "第三笔仅一项贡献，撤销追原订单；发奖前可撤，未知结果继续查原意图，已用转人工，三项不能共用一个状态。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "把可验证的同店交易或签到贡献转成成长进度及奖励，覆盖延迟、撤销和领奖恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "构拟同店任务 G-3 三笔有效订单达标，一事件晚到并重送，随后退款。",
+        "action": "以发生时刻回放事件；分别在发奖前、发奖未知、以及已用后退款，核对阶段与审批。",
+        "assertions": "第三笔仅一项贡献，撤销追原订单；发奖前可撤，未知结果继续查原意图，已用转人工，三项不能共用一个状态。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "第三笔仅一项贡献，撤销追原订单；发奖前可撤，未知结果继续查原意图，已用转人工，三项不能共用一个状态。"
+        }
+      ]
+    },
+    {
+      "id": "metric.growth.task-reward",
+      "version": 1,
+      "type": "METRIC",
+      "title": "成熟奖励兑现率",
+      "summary": "使业务目标、时间窗和真实结果能由证据复算。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "把可验证的同店交易或签到贡献转成成长进度及奖励，覆盖延迟、撤销和领奖恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "population": "周期内已成熟且仍符合任务的顾客及奖档。",
+        "calculation": "兑现率=实际确认发奖数/应发数；迟到贡献、撤销和未收回奖励成本并列。",
+        "exclusions": "跨周期和未成熟不入分母。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "使业务目标、时间窗和真实结果能由证据复算。"
+        }
+      ]
+    },
+    {
+      "id": "case.growth.referral-reward.platform-practice",
+      "version": 1,
+      "type": "CASE",
+      "title": "邀请归属、触发和双边权益的产品对照",
+      "summary": "对照邀请业务模板与会话关闭的兑换凭证。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "用有效邀请和真实后续激活获得可归因新客，奖励发放以约定冷却期、预算和原业务证据为准。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "构拟两个邀请人争夺 U21 的首个有效关系。其中第一个点击未通过身份验证。",
+        "observation": "有赞页面要求先定奖励触发类型。Talon.One 用规则和闭合会话解释何时已兑换。候选系统明确绑定、有效激活、等待成熟、发放和逆向凭证。",
+        "limits": "当前没有真实受邀转化、渠道衰减或现金合同，不估计反作弊阈值和收益。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "对照邀请业务模板与会话关闭的兑换凭证。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "有赞邀请有礼提供好友入会、领券下单或下单的达成模板，分别配置邀请人与被邀人奖励。",
+          "evidence": [
+            {
+              "source": "src.youzan.invite-rewards",
+              "locator": "入口与适用范围；操作与配置核对",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Talon.One 将邀请人与被邀请人作为不同对象，规则触发兑换并关闭会话后记录邀请码已兑换。",
+          "evidence": [
+            {
+              "source": "src.talon.referral-entity",
+              "locator": "Referrals / Note",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c4",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Talon.One API 提供取消时的邀请及奖励使用回滚效果，需要按实际会话和效果核实。",
+          "evidence": [
+            {
+              "source": "src.talon.rollback-effect",
+              "locator": "rollbackReferral；rollbackUseReward",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.growth.referral-reward.bind",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "双邀请来源与有效绑定",
+      "summary": "候选方案以首次有效 REF-B 归因，匿名 REF-A 保留漏斗统计但不能改变待发权益。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "用有效邀请和真实后续激活获得可归因新客，奖励发放以约定冷却期、预算和原业务证据为准。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "U21 先匿名点击 REF-A，后打开 REF-B 并在活动内完成授权，两个分享链接持有人都查询奖励。",
+        "path": "按活动有效范围查同一被邀主身份，剔除自邀、无授权、重复绑定和过窗。选择首次有效记录并冻结归属，展示双方可读的阶段与到期日。",
+        "outcome": "候选方案以首次有效 REF-B 归因，匿名 REF-A 保留漏斗统计但不能改变待发权益。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "候选方案以首次有效 REF-B 归因，匿名 REF-A 保留漏斗统计但不能改变待发权益。"
+        }
+      ]
+    },
+    {
+      "id": "fn.growth.referral-reward.bind",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "办理双邀请来源与有效绑定",
+      "summary": "候选方案以首次有效 REF-B 归因，匿名 REF-A 保留漏斗统计但不能改变待发权益。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "用有效邀请和真实后续激活获得可归因新客，奖励发放以约定冷却期、预算和原业务证据为准。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "邀请码、激活条件及活动与顾客权限",
+        "behavior": "按活动有效范围查同一被邀主身份，剔除自邀、无授权、重复绑定和过窗。选择首次有效记录并冻结归属，展示双方可读的阶段与到期日。",
+        "outcome": "候选方案以首次有效 REF-B 归因，匿名 REF-A 保留漏斗统计但不能改变待发权益。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "候选方案以首次有效 REF-B 归因，匿名 REF-A 保留漏斗统计但不能改变待发权益。"
+        }
+      ]
+    },
+    {
+      "id": "rule.growth.referral-reward.bind",
+      "version": 1,
+      "type": "RULE",
+      "title": "双邀请来源与有效绑定的办理条件",
+      "summary": "首次合法有效绑定胜出；关联已发时不允许最后点击覆盖。归因窗及云端设备信息由授权活动政策控制。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "用有效邀请和真实后续激活获得可归因新客，奖励发放以约定冷却期、预算和原业务证据为准。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "同一主体可能从多个渠道收到邀请。",
+        "decision": "首次合法有效绑定胜出；关联已发时不允许最后点击覆盖。归因窗及云端设备信息由授权活动政策控制。",
+        "counterexample": "打开或转发链接仅算访问，不能转成受邀人或奖励资格。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "首次合法有效绑定胜出；关联已发时不允许最后点击覆盖。归因窗及云端设备信息由授权活动政策控制。"
+        }
+      ]
+    },
+    {
+      "id": "ux.growth.referral-reward.bind",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "邀请分享、被邀激活与奖励进度",
+      "summary": "候选方案以首次有效 REF-B 归因，匿名 REF-A 保留漏斗统计但不能改变待发权益。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "用有效邀请和真实后续激活获得可归因新客，奖励发放以约定冷却期、预算和原业务证据为准。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "候选方案以首次有效 REF-B 归因，匿名 REF-A 保留漏斗统计但不能改变待发权益。",
+        "navigation": "我的 / 邀请有礼 / 奖励进度",
+        "layout": "手机页展示活动条件、本人待发和可用券；被邀者能看到自己的资格与原单，邀请人只读匿名进度。",
+        "elements": "邀请码用于跟踪授权的来源。激活条件用于区分入会、领券、有效首购。本人奖励回执用于双边阶段分别展示。",
+        "actions": "查看有效邀请。显示自己阶段、说明和可查询的奖励凭证。",
+        "states": "资格未通过。可能超窗、老客或关系冲突。提示本人补证，不展示对方订单。",
+        "permissions": "邀请人不得读被邀原单或手机号。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "候选方案以首次有效 REF-B 归因，匿名 REF-A 保留漏斗统计但不能改变待发权益。"
+        }
+      ]
+    },
+    {
+      "id": "scn.growth.referral-reward.settle",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "邀请冷却、财务责任和撤销",
+      "summary": "冷却期前不会重复承诺，原单截止和两份奖励、冲回及成本归属可复算。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "用有效邀请和真实后续激活获得可归因新客，奖励发放以约定冷却期、预算和原业务证据为准。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "U21 完成首购后进入冷却，随后退款可能影响归属奖励。账上已为邀请人预留面值，未决状态待值班。",
+        "path": "运营查脱敏绑定、原激活事件和成熟时刻。未发奖励终止并解占，发放未知查原意图，已用或部分退款按批准政策走财务差异。两边券应各有确认。",
+        "outcome": "冷却期前不会重复承诺，原单截止和两份奖励、冲回及成本归属可复算。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "冷却期前不会重复承诺，原单截止和两份奖励、冲回及成本归属可复算。"
+        }
+      ]
+    },
+    {
+      "id": "fn.growth.referral-reward.settle",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "办理邀请冷却、财务责任和撤销",
+      "summary": "冷却期前不会重复承诺，原单截止和两份奖励、冲回及成本归属可复算。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "用有效邀请和真实后续激活获得可归因新客，奖励发放以约定冷却期、预算和原业务证据为准。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "有效绑定、真实激活及活动与顾客权限",
+        "behavior": "运营查脱敏绑定、原激活事件和成熟时刻。未发奖励终止并解占，发放未知查原意图，已用或部分退款按批准政策走财务差异。两边券应各有确认。",
+        "outcome": "冷却期前不会重复承诺，原单截止和两份奖励、冲回及成本归属可复算。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "冷却期前不会重复承诺，原单截止和两份奖励、冲回及成本归属可复算。"
+        }
+      ]
+    },
+    {
+      "id": "rule.growth.referral-reward.settle",
+      "version": 1,
+      "type": "RULE",
+      "title": "邀请冷却、财务责任和撤销的办理条件",
+      "summary": "先查激活是否仍有效，再看各自权益使用状态。每个角色的券、成本所有人与撤销键独立，现金另用交易能力。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "用有效邀请和真实后续激活获得可归因新客，奖励发放以约定冷却期、预算和原业务证据为准。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "有效首购后进入等待，到账前后收到退款或异常认定。",
+        "decision": "先查激活是否仍有效，再看各自权益使用状态。每个角色的券、成本所有人与撤销键独立，现金另用交易能力。",
+        "counterexample": "只有一个权益收到失败回执时，请求全量重发会产生另一方的重复奖励。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "先查激活是否仍有效，再看各自权益使用状态。每个角色的券、成本所有人与撤销键独立，现金另用交易能力。"
+        }
+      ]
+    },
+    {
+      "id": "ux.growth.referral-reward.settle",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "邀请关系、归因和奖励履约复核",
+      "summary": "冷却期前不会重复承诺，原单截止和两份奖励、冲回及成本归属可复算。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "用有效邀请和真实后续激活获得可归因新客，奖励发放以约定冷却期、预算和原业务证据为准。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "冷却期前不会重复承诺，原单截止和两份奖励、冲回及成本归属可复算。",
+        "navigation": "营销 / 邀请有礼 / 归属与奖励对账",
+        "layout": "按活动、被邀状态、冷却时间筛选，授权展开两个奖励回执和成本所有人。",
+        "elements": "有效绑定用于只公开脱敏关系。真实激活用于以退货及有效购买回执判定。奖励及成本用于区分双方额度。",
+        "actions": "复核归属和发奖。返回待发、解除占用、已确认或人工对账。",
+        "states": "自邀或待审。不满足候选规则。进入风控复核，避免发放。",
+        "permissions": "增长运营可读所属活动，财务调整需审计。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "冷却期前不会重复承诺，原单截止和两份奖励、冲回及成本归属可复算。"
+        }
+      ]
+    },
+    {
+      "id": "model.growth.referral-reward",
+      "version": 1,
+      "type": "DOMAIN_MODEL",
+      "title": "邀请归因与双边奖励回执",
+      "summary": "邀请归属、有效激活、奖励及财务确认均保留不同的权威记录。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "用有效邀请和真实后续激活获得可归因新客，奖励发放以约定冷却期、预算和原业务证据为准。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "entities": "访问归属渠道，活动服务绑定关系，交易服务确认有效激活，权益系统确认双方奖励，预算台账确认成本。",
+        "identity": "绑定按活动和被邀主身份唯一；激活按规则版本和源业务凭证；双方奖励按归属键、角色和奖档分别幂等。",
+        "invariants": "匿名点击不替代归属；成熟前退款取消待发；已用权益按活动规则人工复核。重复送达不改变冻结归属。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "邀请归属、有效激活、奖励及财务确认均保留不同的权威记录。"
+        }
+      ]
+    },
+    {
+      "id": "flow.growth.referral-reward",
+      "version": 1,
+      "type": "FLOW",
+      "title": "邀请归因与双边奖励回执协作流程",
+      "summary": "邀请归属、有效激活、奖励及财务确认均保留不同的权威记录。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "用有效邀请和真实后续激活获得可归因新客，奖励发放以约定冷却期、预算和原业务证据为准。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "从获得邀请流量到绑定、激活、冷却、奖励与补偿。",
+        "steps": "打开邀请；有效绑定；成熟、发奖或撤销",
+        "branches": "无身份先待验；冲突转人工；已用人工复核；访问凭证；REF-B归因"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "邀请归属、有效激活、奖励及财务确认均保留不同的权威记录。"
+        }
+      ]
+    },
+    {
+      "id": "check.growth.referral-reward",
+      "version": 1,
+      "type": "CHECK",
+      "title": "有效邀请、首购冷却及退款验收",
+      "summary": "只有 REF-B 冻结归属；冷却前退款停止待发并释放各自占用；发放未知查原意图；已用按政策核查，不直接记现金。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "用有效邀请和真实后续激活获得可归因新客，奖励发放以约定冷却期、预算和原业务证据为准。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "构拟两邀请链接 REF-A 和 REF-B；U21 在第二个入口授权下单。奖励为商家出资双边券。",
+        "action": "模拟首次绑定、点击回流、退款前后和单方发放超时；另外用自邀与跨店场景拒绝。",
+        "assertions": "只有 REF-B 冻结归属；冷却前退款停止待发并释放各自占用；发放未知查原意图；已用按政策核查，不直接记现金。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "只有 REF-B 冻结归属；冷却前退款停止待发并释放各自占用；发放未知查原意图；已用按政策核查，不直接记现金。"
+        }
+      ]
+    },
+    {
+      "id": "metric.growth.referral-reward",
+      "version": 1,
+      "type": "METRIC",
+      "title": "成熟邀请有效转化率",
+      "summary": "使业务目标、时间窗和真实结果能由证据复算。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "用有效邀请和真实后续激活获得可归因新客，奖励发放以约定冷却期、预算和原业务证据为准。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "population": "去重且具合法绑定的被邀顾客。",
+        "calculation": "满足活动触发并经过冷却期的被邀人/具合法绑定的被邀人。双边费用按核销与有效激活归因。",
+        "exclusions": "访问未绑定、超窗、自邀、已退款失效分别记录。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "使业务目标、时间窗和真实结果能由证据复算。"
+        }
+      ]
+    },
+    {
+      "id": "cap.membership.repeated-claim-check",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "跨入口重复领取核对",
+      "summary": "同一奖励承诺从两个入口发起，在实际权益回执中辨别同一意图、未知和确有多发。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.member",
+        "terminal": "terminal.ops"
+      },
+      "scope": "权益台账、占用核销与回滚。领取、占用、核销、释放及到期各有对应事件，迟到回执按原权益实例去重与复核。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L3",
+        "outcome": "按用户、权益用途、原领取和来源版本出具核验单。",
+        "boundary": "会员账保留源意图与补偿回执，交易、退款和身份仍由各自系统确认。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "同一奖励承诺从两个入口发起，在实际权益回执中辨别同一意图、未知和确有多发。"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.cap.marketing.new-users.has-scenario.scn.growth.first-order-entry.claim",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.marketing.new-users@1",
+      "target": "scn.growth.first-order-entry.claim@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.growth.first-order-entry.claim.realized-by.fn.growth.first-order-entry.claim",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.growth.first-order-entry.claim@1",
+      "target": "fn.growth.first-order-entry.claim@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.growth.first-order-entry.claim.governs.fn.growth.first-order-entry.claim",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.growth.first-order-entry.claim@1",
+      "target": "fn.growth.first-order-entry.claim@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.growth.first-order-entry.claim.related-to.fn.growth.first-order-entry.claim",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.growth.first-order-entry.claim@1",
+      "target": "fn.growth.first-order-entry.claim@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.marketing.new-users.has-scenario.scn.growth.first-order-entry.configure",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.marketing.new-users@1",
+      "target": "scn.growth.first-order-entry.configure@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.growth.first-order-entry.configure.realized-by.fn.growth.first-order-entry.configure",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.growth.first-order-entry.configure@1",
+      "target": "fn.growth.first-order-entry.configure@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.growth.first-order-entry.configure.governs.fn.growth.first-order-entry.configure",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.growth.first-order-entry.configure@1",
+      "target": "fn.growth.first-order-entry.configure@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.growth.first-order-entry.configure.related-to.fn.growth.first-order-entry.configure",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.growth.first-order-entry.configure@1",
+      "target": "fn.growth.first-order-entry.configure@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.fn.growth.first-order-entry.claim.related-to.fn.growth.first-order-entry.configure",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "fn.growth.first-order-entry.claim@1",
+      "target": "fn.growth.first-order-entry.configure@1",
+      "reason": "上一个岗位的凭证是后续处理与排查的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.growth.first-order-entry.related-to.model.growth.first-order-entry",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.growth.first-order-entry@1",
+      "target": "model.growth.first-order-entry@1",
+      "reason": "流程按对象的稳定标识和权威来源来判断成功与恢复。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.growth.first-order-entry.related-to.flow.growth.first-order-entry",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.growth.first-order-entry@1",
+      "target": "flow.growth.first-order-entry@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.metric.growth.first-order-entry.related-to.flow.growth.first-order-entry",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "metric.growth.first-order-entry@1",
+      "target": "flow.growth.first-order-entry@1",
+      "reason": "按流程回执而非操作按钮或到达通知计算指标。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.marketing.task.has-scenario.scn.growth.task-reward.progress",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.marketing.task@1",
+      "target": "scn.growth.task-reward.progress@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.growth.task-reward.progress.realized-by.fn.growth.task-reward.progress",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.growth.task-reward.progress@1",
+      "target": "fn.growth.task-reward.progress@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.growth.task-reward.progress.governs.fn.growth.task-reward.progress",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.growth.task-reward.progress@1",
+      "target": "fn.growth.task-reward.progress@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.growth.task-reward.progress.related-to.fn.growth.task-reward.progress",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.growth.task-reward.progress@1",
+      "target": "fn.growth.task-reward.progress@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.marketing.task.has-scenario.scn.growth.task-reward.operator",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.marketing.task@1",
+      "target": "scn.growth.task-reward.operator@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.growth.task-reward.operator.realized-by.fn.growth.task-reward.operator",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.growth.task-reward.operator@1",
+      "target": "fn.growth.task-reward.operator@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.growth.task-reward.operator.governs.fn.growth.task-reward.operator",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.growth.task-reward.operator@1",
+      "target": "fn.growth.task-reward.operator@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.growth.task-reward.operator.related-to.fn.growth.task-reward.operator",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.growth.task-reward.operator@1",
+      "target": "fn.growth.task-reward.operator@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.fn.growth.task-reward.progress.related-to.fn.growth.task-reward.operator",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "fn.growth.task-reward.progress@1",
+      "target": "fn.growth.task-reward.operator@1",
+      "reason": "上一个岗位的凭证是后续处理与排查的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.growth.task-reward.related-to.model.growth.task-reward",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.growth.task-reward@1",
+      "target": "model.growth.task-reward@1",
+      "reason": "流程按对象的稳定标识和权威来源来判断成功与恢复。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.growth.task-reward.related-to.flow.growth.task-reward",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.growth.task-reward@1",
+      "target": "flow.growth.task-reward@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.metric.growth.task-reward.related-to.flow.growth.task-reward",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "metric.growth.task-reward@1",
+      "target": "flow.growth.task-reward@1",
+      "reason": "按流程回执而非操作按钮或到达通知计算指标。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.marketing.invite.has-scenario.scn.growth.referral-reward.bind",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.marketing.invite@1",
+      "target": "scn.growth.referral-reward.bind@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.growth.referral-reward.bind.realized-by.fn.growth.referral-reward.bind",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.growth.referral-reward.bind@1",
+      "target": "fn.growth.referral-reward.bind@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.growth.referral-reward.bind.governs.fn.growth.referral-reward.bind",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.growth.referral-reward.bind@1",
+      "target": "fn.growth.referral-reward.bind@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.growth.referral-reward.bind.related-to.fn.growth.referral-reward.bind",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.growth.referral-reward.bind@1",
+      "target": "fn.growth.referral-reward.bind@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.marketing.invite.has-scenario.scn.growth.referral-reward.settle",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.marketing.invite@1",
+      "target": "scn.growth.referral-reward.settle@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.growth.referral-reward.settle.realized-by.fn.growth.referral-reward.settle",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.growth.referral-reward.settle@1",
+      "target": "fn.growth.referral-reward.settle@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.growth.referral-reward.settle.governs.fn.growth.referral-reward.settle",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.growth.referral-reward.settle@1",
+      "target": "fn.growth.referral-reward.settle@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.growth.referral-reward.settle.related-to.fn.growth.referral-reward.settle",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.growth.referral-reward.settle@1",
+      "target": "fn.growth.referral-reward.settle@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.fn.growth.referral-reward.bind.related-to.fn.growth.referral-reward.settle",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "fn.growth.referral-reward.bind@1",
+      "target": "fn.growth.referral-reward.settle@1",
+      "reason": "上一个岗位的凭证是后续处理与排查的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.growth.referral-reward.related-to.model.growth.referral-reward",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.growth.referral-reward@1",
+      "target": "model.growth.referral-reward@1",
+      "reason": "流程按对象的稳定标识和权威来源来判断成功与恢复。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.growth.referral-reward.related-to.flow.growth.referral-reward",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.growth.referral-reward@1",
+      "target": "flow.growth.referral-reward@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.metric.growth.referral-reward.related-to.flow.growth.referral-reward",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "metric.growth.referral-reward@1",
+      "target": "flow.growth.referral-reward@1",
+      "reason": "按流程回执而非操作按钮或到达通知计算指标。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.growth.first-order-entry.related-to.flow.growth.task-reward",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.growth.first-order-entry@1",
+      "target": "flow.growth.task-reward@1",
+      "reason": "有效首单的源回执，可按不同规则计入原成长任务周期。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.growth.first-order-entry.related-to.flow.growth.referral-reward",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.growth.first-order-entry@1",
+      "target": "flow.growth.referral-reward@1",
+      "reason": "新人资格和邀请归属都引用同一源订单，分别验证规则、预算和履约。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.operation.benefit.issue-ledger.contains.cap.membership.repeated-claim-check",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.operation.benefit.issue-ledger@1",
+      "target": "cap.membership.repeated-claim-check@1",
+      "reason": "上位能力负责同一对象的全程，子能力有独立可查询的工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.membership.repeated-claim-check.has-scenario.scn.growth.first-order-entry.claim",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.membership.repeated-claim-check@1",
+      "target": "scn.growth.first-order-entry.claim@1",
+      "reason": "复用双入口超时场景，会员权益按原意图回查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": false
+    },
+    {
+      "id": "rel.cap.membership.repeated-claim-check.related-to.model.growth.first-order-entry",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "cap.membership.repeated-claim-check@1",
+      "target": "model.growth.first-order-entry@1",
+      "reason": "客户、活动、资格、权益实例和核销单保留权威依据。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    }
+  ]
+}

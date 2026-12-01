@@ -3676,6 +3676,92 @@
       ],
       "reviewStatus": "EXTRACTED",
       "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.youzan.new-customer-link-landing": {
+      "product": "有赞微商城 · 新人专享券",
+      "publisherGroup": "有赞",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.shopify.first-checkout-segment": {
+      "product": "Shopify 折扣",
+      "publisherGroup": "Shopify",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.youzan.crm-marketing-tools": {
+      "product": "有赞 CRM 营销中心",
+      "publisherGroup": "有赞",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "help",
+        "operations",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.talon.achievement-configuration": {
+      "product": "Talon.One Campaign Manager",
+      "publisherGroup": "Talon.One",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.talon.rollback-effect": {
+      "product": "Talon.One Integration API",
+      "publisherGroup": "Talon.One",
+      "official": true,
+      "dimensions": [
+        "international",
+        "api",
+        "implementation"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.youzan.invite-rewards": {
+      "product": "有赞微商城 · 邀请有礼",
+      "publisherGroup": "有赞",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "help",
+        "operations",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.talon.referral-entity": {
+      "product": "Talon.One Integration API",
+      "publisherGroup": "Talon.One",
+      "official": true,
+      "dimensions": [
+        "international",
+        "api",
+        "implementation"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
     }
   },
   "candidates": [

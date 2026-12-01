@@ -1,5 +1,5 @@
 {
-  "version": "seed-50",
+  "version": "seed-51",
   "classification": {
     "terminal": [
       "terminal.ops",
@@ -2004,21 +2004,46 @@
               "title": "新人专区",
               "domain": "domain.marketing",
               "refs": [
-                "cap.marketing.new-users@1"
+                "cap.marketing.new-users@1",
+                "cap.coupon.claim-eligibility@1",
+                "cap.coupon.redemption-reversal@1",
+                "cap.benefit.delivery-ledger@1",
+                "fn.benefit.compare-authority-and-repair@1",
+                "case.growth.first-order-entry.platform-practice@1",
+                "scn.growth.first-order-entry.claim@1",
+                "fn.growth.first-order-entry.claim@1",
+                "rule.growth.first-order-entry.claim@1",
+                "ux.growth.first-order-entry.claim@1",
+                "scn.growth.first-order-entry.configure@1",
+                "fn.growth.first-order-entry.configure@1",
+                "rule.growth.first-order-entry.configure@1",
+                "ux.growth.first-order-entry.configure@1",
+                "model.growth.first-order-entry@1",
+                "flow.growth.first-order-entry@1",
+                "check.growth.first-order-entry@1",
+                "metric.growth.first-order-entry@1"
               ],
-              "definition": "统一活动入口展示新用户资格、首购权益和当前使用状态。",
+              "definition": "以同店有效首单和券履约推动新客转化；顾客通过专区、商详或邀请入口拿到可用的同一权益。",
               "objects": [
-                "增长运营和首次符合条件的用户"
+                "活动版",
+                "新客身份",
+                "资格判定",
+                "权益意图",
+                "首单",
+                "补贴预算"
               ],
               "lifecycle": [
-                "确认新客规则",
-                "读取首购事实",
-                "展示可用权益",
-                "下单复核资格"
+                "浏览",
+                "待验资格",
+                "资格通过",
+                "待发或已发",
+                "待使用",
+                "已核销或取消"
               ],
               "gaps": [
-                "账户合并、跨渠道首次购买和异常回补待核验"
-              ]
+                "平台级和店铺级首单口径、身份合并权限、各渠道撤销及促销成本需实际商家核验。"
+              ],
+              "researchPack": "pkg.module.growth.first-order-entry@1"
             }
           ]
         },
@@ -2030,7 +2055,12 @@
               "title": "签到",
               "domain": "domain.marketing",
               "refs": [
-                "cap.marketing.checkin@1"
+                "cap.marketing.checkin@1",
+                "scn.growth.task-reward.progress@1",
+                "fn.growth.task-reward.progress@1",
+                "ux.growth.task-reward.progress@1",
+                "rule.growth.task-reward.progress@1",
+                "check.growth.task-reward@1"
               ],
               "definition": "保留每个有效业务日的签到回执，达到条件时生成奖励意图。",
               "objects": [
@@ -2051,44 +2081,87 @@
               "title": "成长任务",
               "domain": "domain.marketing",
               "refs": [
-                "cap.marketing.task@1"
+                "cap.marketing.task@1",
+                "cap.marketing.checkin@1",
+                "cap.benefit.delivery-ledger@1",
+                "case.growth.task-reward.platform-practice@1",
+                "scn.growth.task-reward.progress@1",
+                "fn.growth.task-reward.progress@1",
+                "rule.growth.task-reward.progress@1",
+                "ux.growth.task-reward.progress@1",
+                "scn.growth.task-reward.operator@1",
+                "fn.growth.task-reward.operator@1",
+                "rule.growth.task-reward.operator@1",
+                "ux.growth.task-reward.operator@1",
+                "model.growth.task-reward@1",
+                "flow.growth.task-reward@1",
+                "check.growth.task-reward@1",
+                "metric.growth.task-reward@1"
               ],
-              "definition": "以事件证明任务进度，支持待确认、已达标与已领取。",
+              "definition": "把可验证的同店交易或签到贡献转成成长进度及奖励，覆盖延迟、撤销和领奖恢复。",
               "objects": [
-                "增长运营设置任务后用户完成行为"
+                "任务版本",
+                "参与周期",
+                "贡献记录",
+                "成长进度",
+                "奖励意图",
+                "退款凭证"
               ],
               "lifecycle": [
-                "领取任务",
-                "记录有效行为",
-                "进度达标",
-                "发放并回查"
+                "进行中",
+                "达标待成熟",
+                "可领取",
+                "发放中",
+                "已发或已撤销"
               ],
               "gaps": [
-                "跨用户代理行为和任务资格回退待验证"
-              ]
+                "真实渠道时间水位、周期时区、退款后已用奖励政策及会员权益合规边界待核。"
+              ],
+              "researchPack": "pkg.module.growth.task-reward@1"
             },
             {
               "key": "module.marketing.invite",
               "title": "邀请裂变",
               "domain": "domain.marketing",
               "refs": [
-                "cap.marketing.invite@1"
+                "cap.marketing.invite@1",
+                "cap.benefit.delivery-ledger@1",
+                "metric.growth.net-increment-campaign@1",
+                "rule.growth.first-order-entry.claim@1",
+                "case.growth.referral-reward.platform-practice@1",
+                "scn.growth.referral-reward.bind@1",
+                "fn.growth.referral-reward.bind@1",
+                "rule.growth.referral-reward.bind@1",
+                "ux.growth.referral-reward.bind@1",
+                "scn.growth.referral-reward.settle@1",
+                "fn.growth.referral-reward.settle@1",
+                "rule.growth.referral-reward.settle@1",
+                "ux.growth.referral-reward.settle@1",
+                "model.growth.referral-reward@1",
+                "flow.growth.referral-reward@1",
+                "check.growth.referral-reward@1",
+                "metric.growth.referral-reward@1"
               ],
-              "definition": "把邀请关系、被邀请方激活条件和奖励事务关联起来。",
+              "definition": "用有效邀请和真实后续激活获得可归因新客，奖励发放以约定冷却期、预算和原业务证据为准。",
               "objects": [
-                "运营",
-                "邀请人与受邀用户"
+                "邀请链接",
+                "被邀主体",
+                "归因绑定",
+                "激活事件",
+                "奖励意图",
+                "撤销凭证"
               ],
               "lifecycle": [
-                "生成邀请凭证",
-                "授权触达",
-                "绑定合格激活",
-                "去重与风险复核",
-                "兑现"
+                "访问",
+                "待验证绑定",
+                "已归属",
+                "激活待成熟",
+                "已发或终止"
               ],
               "gaps": [
-                "跨渠道冲突、奖励税务和退出时撤回条件需另核验"
-              ]
+                "渠道归因隐私和反作弊阈值、企业开票及已用权益处理约定待域内核验。"
+              ],
+              "researchPack": "pkg.module.growth.referral-reward@1"
             }
           ]
         },
@@ -2100,7 +2173,12 @@
               "title": "活动资源位",
               "domain": "domain.marketing",
               "refs": [
-                "cap.marketing.placement@1"
+                "cap.marketing.placement@1",
+                "scn.growth.first-order-entry.claim@1",
+                "fn.growth.first-order-entry.claim@1",
+                "ux.growth.first-order-entry.claim@1",
+                "rule.growth.first-order-entry.claim@1",
+                "case.growth.first-order-entry.platform-practice@1"
               ],
               "definition": "按渠道、可见范围和时段编排活动露出并保留实际生效记录。",
               "objects": [
@@ -2329,7 +2407,10 @@
                 "check.benefit.unknown-claim-with-redeemed-proof@1",
                 "cap.coupon.redemption-reversal@1",
                 "scn.coupon.pending-payment@1",
-                "rule.coupon.line-allocation@1"
+                "rule.coupon.line-allocation@1",
+                "model.growth.first-order-entry@1",
+                "model.growth.task-reward@1",
+                "ux.growth.referral-reward.settle@1"
               ],
               "definition": "沿原权益意图办理发放、查询、撤销、对账和异常补偿，区分活动中心与实际渠道凭证。",
               "objects": [
@@ -5705,10 +5786,12 @@
                   "children": [
                     {
                       "level": "L3",
-                      "title": "重复领取核对",
-                      "status": "PLANNED",
+                      "title": "跨入口重复领取核对",
+                      "status": "CANDIDATE",
                       "children": [],
-                      "key": "planned-774a57640e07"
+                      "key": "planned-774a57640e07",
+                      "definition": "同一奖励承诺从两个入口发起，在实际权益回执中辨别同一意图、未知和确有多发。",
+                      "ref": "cap.membership.repeated-claim-check@1"
                     }
                   ],
                   "key": "planned-02dede2858a3",
@@ -6305,7 +6388,12 @@
               "title": "成长值",
               "domain": "domain.member",
               "refs": [
-                "cap.membership.growth@1"
+                "cap.membership.growth@1",
+                "scn.growth.task-reward.progress@1",
+                "fn.growth.task-reward.progress@1",
+                "ux.growth.task-reward.progress@1",
+                "model.growth.task-reward@1",
+                "check.growth.task-reward@1"
               ],
               "definition": "按行为和规则计算等级成长轨迹，展示调整与重算依据。",
               "objects": [
@@ -6342,7 +6430,13 @@
                 "ux.operation.benefit.workspace@1",
                 "flow.operation.benefit.lifecycle@1",
                 "case.operation.benefit.case@1",
-                "check.operation.benefit.acceptance@1"
+                "check.operation.benefit.acceptance@1",
+                "scn.growth.first-order-entry.claim@1",
+                "model.growth.first-order-entry@1",
+                "check.growth.first-order-entry@1",
+                "model.growth.task-reward@1",
+                "rule.growth.referral-reward.settle@1",
+                "cap.membership.repeated-claim-check@1"
               ],
               "definition": "权益台账、占用核销与回滚。领取、占用、核销、释放及到期各有对应事件，迟到回执按原权益实例去重与复核。",
               "objects": [
@@ -6390,7 +6484,10 @@
               "title": "用户留存与召回",
               "domain": "domain.member",
               "refs": [
-                "cap.membership.retention@1"
+                "cap.membership.retention@1",
+                "case.growth.task-reward.platform-practice@1",
+                "metric.growth.referral-reward@1",
+                "ux.growth.referral-reward.settle@1"
               ],
               "definition": "识别沉默、选择合法召回渠道并衡量回访和取消授权。",
               "objects": [

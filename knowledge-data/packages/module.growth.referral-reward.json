@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-51",
+  "id": "pkg.module.growth.referral-reward",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "邀请裂变系统设计与研究",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "用有效邀请和真实后续激活获得可归因新客，奖励发放以约定冷却期、预算和原业务证据为准。",
+  "members": [
+    {
+      "ref": "scn.growth.referral-reward.bind@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "scn.growth.referral-reward.settle@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "fn.growth.referral-reward.bind@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "fn.growth.referral-reward.settle@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "rule.growth.referral-reward.bind@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "rule.growth.referral-reward.settle@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "ux.growth.referral-reward.bind@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "ux.growth.referral-reward.settle@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "flow.growth.referral-reward@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "model.growth.referral-reward@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "check.growth.referral-reward@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "metric.growth.referral-reward@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "case.growth.referral-reward.platform-practice@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.marketing.invite@1",
+      "role": "REQUIRED",
+      "reason": "依适用条件复用的上游和邻接任务"
+    },
+    {
+      "ref": "cap.benefit.delivery-ledger@1",
+      "role": "REQUIRED",
+      "reason": "依适用条件复用的上游和邻接任务"
+    },
+    {
+      "ref": "metric.growth.net-increment-campaign@1",
+      "role": "REQUIRED",
+      "reason": "依适用条件复用的上游和邻接任务"
+    },
+    {
+      "ref": "rule.growth.first-order-entry.claim@1",
+      "role": "REQUIRED",
+      "reason": "依适用条件复用的上游和邻接任务"
+    }
+  ],
+  "relations": [
+    "rel.cap.marketing.invite.has-scenario.scn.growth.referral-reward.bind@1",
+    "rel.scn.growth.referral-reward.bind.realized-by.fn.growth.referral-reward.bind@1",
+    "rel.rule.growth.referral-reward.bind.governs.fn.growth.referral-reward.bind@1",
+    "rel.ux.growth.referral-reward.bind.related-to.fn.growth.referral-reward.bind@1",
+    "rel.cap.marketing.invite.has-scenario.scn.growth.referral-reward.settle@1",
+    "rel.scn.growth.referral-reward.settle.realized-by.fn.growth.referral-reward.settle@1",
+    "rel.rule.growth.referral-reward.settle.governs.fn.growth.referral-reward.settle@1",
+    "rel.ux.growth.referral-reward.settle.related-to.fn.growth.referral-reward.settle@1",
+    "rel.fn.growth.referral-reward.bind.related-to.fn.growth.referral-reward.settle@1",
+    "rel.flow.growth.referral-reward.related-to.model.growth.referral-reward@1",
+    "rel.check.growth.referral-reward.related-to.flow.growth.referral-reward@1",
+    "rel.metric.growth.referral-reward.related-to.flow.growth.referral-reward@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "渠道归因隐私和反作弊阈值、企业开票及已用权益处理约定待域内核验。"
+  ],
+  "reviewTrigger": "来源、授权、边界或实际流程变化时复核"
+}

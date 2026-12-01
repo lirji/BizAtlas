@@ -911,6 +911,48 @@
         "rule.consumer.order-notice-recovery.audit@1",
         "metric.consumer.order-notice-recovery@1"
       ]
+    },
+    "module.marketing.new-users": {
+      "depth": "D3",
+      "since": 51,
+      "anchors": [
+        "check.growth.first-order-entry@1",
+        "ux.growth.first-order-entry.claim@1",
+        "ux.growth.first-order-entry.configure@1",
+        "flow.growth.first-order-entry@1",
+        "model.growth.first-order-entry@1",
+        "rule.growth.first-order-entry.claim@1",
+        "rule.growth.first-order-entry.configure@1",
+        "metric.growth.first-order-entry@1"
+      ]
+    },
+    "module.marketing.task": {
+      "depth": "D2",
+      "since": 51,
+      "anchors": [
+        "check.growth.task-reward@1",
+        "ux.growth.task-reward.progress@1",
+        "ux.growth.task-reward.operator@1",
+        "flow.growth.task-reward@1",
+        "model.growth.task-reward@1",
+        "rule.growth.task-reward.progress@1",
+        "rule.growth.task-reward.operator@1",
+        "metric.growth.task-reward@1"
+      ]
+    },
+    "module.marketing.invite": {
+      "depth": "D2",
+      "since": 51,
+      "anchors": [
+        "check.growth.referral-reward@1",
+        "ux.growth.referral-reward.bind@1",
+        "ux.growth.referral-reward.settle@1",
+        "flow.growth.referral-reward@1",
+        "model.growth.referral-reward@1",
+        "rule.growth.referral-reward.bind@1",
+        "rule.growth.referral-reward.settle@1",
+        "metric.growth.referral-reward@1"
+      ]
     }
   },
   "flows": {
@@ -2297,6 +2339,102 @@
           "from": "分发与撤回",
           "to": "回源核对",
           "evidence": "站内和邮件各记历史"
+        }
+      ]
+    },
+    "flow.growth.first-order-entry@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "识别顾客",
+          "lane": "用户中心"
+        },
+        {
+          "label": "核验与占用",
+          "lane": "活动与预算"
+        },
+        {
+          "label": "下单与逆向",
+          "lane": "交易及权益"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "识别顾客",
+          "to": "核验与占用",
+          "evidence": "身份回执"
+        },
+        {
+          "from": "核验与占用",
+          "to": "下单与逆向",
+          "evidence": "权益意图与预算占用"
+        }
+      ]
+    },
+    "flow.growth.task-reward@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "发布任务",
+          "lane": "运营"
+        },
+        {
+          "label": "积累并达标",
+          "lane": "任务服务"
+        },
+        {
+          "label": "发奖或撤销",
+          "lane": "权益与财务"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "发布任务",
+          "to": "积累并达标",
+          "evidence": "生效回执"
+        },
+        {
+          "from": "积累并达标",
+          "to": "发奖或撤销",
+          "evidence": "当前进度和冻结状态"
+        }
+      ]
+    },
+    "flow.growth.referral-reward@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "打开邀请",
+          "lane": "渠道"
+        },
+        {
+          "label": "有效绑定",
+          "lane": "增长与用户"
+        },
+        {
+          "label": "成熟、发奖或撤销",
+          "lane": "交易权益财务"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "打开邀请",
+          "to": "有效绑定",
+          "evidence": "访问凭证"
+        },
+        {
+          "from": "有效绑定",
+          "to": "成熟、发奖或撤销",
+          "evidence": "REF-B归因"
         }
       ]
     }

@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-51",
+  "id": "pkg.module.growth.task-reward",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "成长任务系统设计与研究",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "把可验证的同店交易或签到贡献转成成长进度及奖励，覆盖延迟、撤销和领奖恢复。",
+  "members": [
+    {
+      "ref": "scn.growth.task-reward.progress@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "scn.growth.task-reward.operator@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "fn.growth.task-reward.progress@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "fn.growth.task-reward.operator@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "rule.growth.task-reward.progress@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "rule.growth.task-reward.operator@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "ux.growth.task-reward.progress@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "ux.growth.task-reward.operator@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "flow.growth.task-reward@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "model.growth.task-reward@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "check.growth.task-reward@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "metric.growth.task-reward@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "case.growth.task-reward.platform-practice@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.marketing.task@1",
+      "role": "REQUIRED",
+      "reason": "依适用条件复用的上游和邻接任务"
+    },
+    {
+      "ref": "cap.marketing.checkin@1",
+      "role": "REQUIRED",
+      "reason": "依适用条件复用的上游和邻接任务"
+    },
+    {
+      "ref": "cap.benefit.delivery-ledger@1",
+      "role": "REQUIRED",
+      "reason": "依适用条件复用的上游和邻接任务"
+    }
+  ],
+  "relations": [
+    "rel.cap.marketing.task.has-scenario.scn.growth.task-reward.progress@1",
+    "rel.scn.growth.task-reward.progress.realized-by.fn.growth.task-reward.progress@1",
+    "rel.rule.growth.task-reward.progress.governs.fn.growth.task-reward.progress@1",
+    "rel.ux.growth.task-reward.progress.related-to.fn.growth.task-reward.progress@1",
+    "rel.cap.marketing.task.has-scenario.scn.growth.task-reward.operator@1",
+    "rel.scn.growth.task-reward.operator.realized-by.fn.growth.task-reward.operator@1",
+    "rel.rule.growth.task-reward.operator.governs.fn.growth.task-reward.operator@1",
+    "rel.ux.growth.task-reward.operator.related-to.fn.growth.task-reward.operator@1",
+    "rel.fn.growth.task-reward.progress.related-to.fn.growth.task-reward.operator@1",
+    "rel.flow.growth.task-reward.related-to.model.growth.task-reward@1",
+    "rel.check.growth.task-reward.related-to.flow.growth.task-reward@1",
+    "rel.metric.growth.task-reward.related-to.flow.growth.task-reward@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "真实渠道时间水位、周期时区、退款后已用奖励政策及会员权益合规边界待核。"
+  ],
+  "reviewTrigger": "来源、授权、边界或实际流程变化时复核"
+}

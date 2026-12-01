@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-51",
+  "id": "pkg.module.growth.first-order-entry",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "新人专区系统设计与研究",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "以同店有效首单和券履约推动新客转化；顾客通过专区、商详或邀请入口拿到可用的同一权益。",
+  "members": [
+    {
+      "ref": "scn.growth.first-order-entry.claim@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "scn.growth.first-order-entry.configure@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "fn.growth.first-order-entry.claim@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "fn.growth.first-order-entry.configure@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "rule.growth.first-order-entry.claim@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "rule.growth.first-order-entry.configure@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "ux.growth.first-order-entry.claim@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "ux.growth.first-order-entry.configure@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "flow.growth.first-order-entry@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "model.growth.first-order-entry@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "check.growth.first-order-entry@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "metric.growth.first-order-entry@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "case.growth.first-order-entry.platform-practice@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.marketing.new-users@1",
+      "role": "REQUIRED",
+      "reason": "依适用条件复用的上游和邻接任务"
+    },
+    {
+      "ref": "cap.coupon.claim-eligibility@1",
+      "role": "REQUIRED",
+      "reason": "依适用条件复用的上游和邻接任务"
+    },
+    {
+      "ref": "cap.coupon.redemption-reversal@1",
+      "role": "REQUIRED",
+      "reason": "依适用条件复用的上游和邻接任务"
+    },
+    {
+      "ref": "cap.benefit.delivery-ledger@1",
+      "role": "REQUIRED",
+      "reason": "依适用条件复用的上游和邻接任务"
+    },
+    {
+      "ref": "fn.benefit.compare-authority-and-repair@1",
+      "role": "REQUIRED",
+      "reason": "依适用条件复用的上游和邻接任务"
+    }
+  ],
+  "relations": [
+    "rel.cap.marketing.new-users.has-scenario.scn.growth.first-order-entry.claim@1",
+    "rel.scn.growth.first-order-entry.claim.realized-by.fn.growth.first-order-entry.claim@1",
+    "rel.rule.growth.first-order-entry.claim.governs.fn.growth.first-order-entry.claim@1",
+    "rel.ux.growth.first-order-entry.claim.related-to.fn.growth.first-order-entry.claim@1",
+    "rel.cap.marketing.new-users.has-scenario.scn.growth.first-order-entry.configure@1",
+    "rel.scn.growth.first-order-entry.configure.realized-by.fn.growth.first-order-entry.configure@1",
+    "rel.rule.growth.first-order-entry.configure.governs.fn.growth.first-order-entry.configure@1",
+    "rel.ux.growth.first-order-entry.configure.related-to.fn.growth.first-order-entry.configure@1",
+    "rel.fn.growth.first-order-entry.claim.related-to.fn.growth.first-order-entry.configure@1",
+    "rel.flow.growth.first-order-entry.related-to.model.growth.first-order-entry@1",
+    "rel.check.growth.first-order-entry.related-to.flow.growth.first-order-entry@1",
+    "rel.metric.growth.first-order-entry.related-to.flow.growth.first-order-entry@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "平台级和店铺级首单口径、身份合并权限、各渠道撤销及促销成本需实际商家核验。"
+  ],
+  "reviewTrigger": "来源、授权、边界或实际流程变化时复核"
+}
