@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-70",
+  "id": "pkg.solution.automotive-test-drive",
+  "version": 1,
+  "kind": "SOLUTION",
+  "title": "汽车线索与试驾预约行业解决方案",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "以车型兴趣至门店试驾、到店和向报价交接为核心，连接车型与车辆、组织渠道、营销、订购、支付、交付及车主服务。整车金融、直营与经销合同、事故及牌证适用条件待行业核验。",
+  "members": [
+    {
+      "ref": "check.automotive.test-drive@1",
+      "role": "REQUIRED",
+      "reason": "走查行业核心任务和异常"
+    },
+    {
+      "ref": "flow.automotive.test-drive@1",
+      "role": "REQUIRED",
+      "reason": "跨系统交付阶段及权威交接"
+    },
+    {
+      "ref": "cap.crm.lead-management@1",
+      "role": "REQUIRED",
+      "reason": "只将获得同意的试驾意向交 CRM 去重跟进。"
+    },
+    {
+      "ref": "cap.payment.authoritative-confirmation@1",
+      "role": "OPTIONAL",
+      "reason": "推荐：第二阶段订购使用独立权威付款结果。"
+    },
+    {
+      "ref": "cap.support.case-routing@1",
+      "role": "OPTIONAL",
+      "reason": "推荐：试驾异常或车主服务交给授权工单。"
+    },
+    {
+      "ref": "cap.commercialization.cps@1",
+      "role": "OPTIONAL",
+      "reason": "可选渠道佣金仅按合同定义的有效线索或销售回执计算。"
+    }
+  ],
+  "relations": [],
+  "dependsOn": [
+    "pkg.module.automotive-test-drive@1"
+  ],
+  "gaps": [
+    "车辆保险责任、驾照校验与保留依据、销售归属、金融及交付条款需授权行业样本。",
+    "买车权益、车辆交付与维修都需各自行业批次。"
+  ],
+  "reviewTrigger": "各经营主体、资金/许可、资源状态或渠道适用条件变化时复核"
+}

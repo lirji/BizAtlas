@@ -1,0 +1,901 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-73",
+  "batchId": "batch.chain-retail-store-transfer",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "cap.retail.store-transfer",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "连锁门店跨店调拨及可提货确认",
+      "summary": "让总部配货、门店可售、自提承诺和缺货异常有各自权威单据。",
+      "classification": {
+        "topic": "retail",
+        "domain": "domain.retail-store-transfer",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以连锁零售门店的缺货、补货、部分到货和履约承诺为核心。围绕总部商品与经营、品牌直营或加盟、门店 POS、会员、收款、调拨及结算形成组合。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "用经营主体、门店、SKU、调拨行、发运凭证和接收事件组成可核对业务键。",
+        "boundary": "以连锁零售门店的缺货、补货、部分到货和履约承诺为核心。围绕总部商品与经营、品牌直营或加盟、门店 POS、会员、收款、调拨及结算形成组合。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "让总部配货、门店可售、自提承诺和缺货异常有各自权威单据。"
+        }
+      ]
+    },
+    {
+      "id": "case.retail.store-transfer.sources",
+      "version": 1,
+      "type": "CASE",
+      "title": "连锁门店跨店调拨及可提货确认的产品与实现对照",
+      "summary": "比较国内零售店间调拨、海外 POS 发运点收及开源在途处理。",
+      "classification": {
+        "topic": "retail",
+        "domain": "domain.retail-store-transfer",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以连锁零售门店的缺货、补货、部分到货和履约承诺为核心。围绕总部商品与经营、品牌直营或加盟、门店 POS、会员、收款、调拨及结算形成组合。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "让总部配货、门店可售、自提承诺和缺货异常有各自权威单据。",
+        "observation": "有赞说明依据门店调出、在途与调入区分普通店间和快速调拨。Shopify POS 由后台建单，门店在支持的套餐及权限下扫码发运和接收。ERPNext 源码根据原出库调拨识别是否走在途及对接入库。产品语义各受配置与合同限制。",
+        "limits": "以连锁零售门店的缺货、补货、部分到货和履约承诺为核心。围绕总部商品与经营、品牌直营或加盟、门店 POS、会员、收款、调拨及结算形成组合。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "比较国内零售店间调拨、海外 POS 发运点收及开源在途处理。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "有赞普通店间调拨分别出库、在途和收货。快速调拨可按场景自动做出入库。",
+          "evidence": [
+            {
+              "source": "src.youzan.retail-store-transfer",
+              "locator": "一、功能介绍；调拨规则；调入确认到货",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Shopify POS Pro 按权限在门店发运或收货，调拨建单由后台发起。",
+          "evidence": [
+            {
+              "source": "src.shopify.pos-store-transfer",
+              "locator": "Requirements / Considerations / Receive incoming transfers",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c4",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "ERPNext 根据关联原出库单的在途标记判断该收货是否来自在途转移。",
+          "evidence": [
+            {
+              "source": "src.frappe.transfer-goods-in-transit",
+              "locator": "MaterialTransfer / outgoing_stock_entry / add_to_transit",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cap.retail.store-transfer.supply",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "总部按门店销量和在途配货",
+      "summary": "调拨草案有原要货单引用及每行的批准量。未发运的额度不能显示为目的店已入库。",
+      "classification": {
+        "topic": "retail",
+        "domain": "domain.retail-store-transfer",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以连锁零售门店的缺货、补货、部分到货和履约承诺为核心。围绕总部商品与经营、品牌直营或加盟、门店 POS、会员、收款、调拨及结算形成组合。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "调拨草案有原要货单引用及每行的批准量。未发运的额度不能显示为目的店已入库。",
+        "boundary": "以连锁零售门店的缺货、补货、部分到货和履约承诺为核心。围绕总部商品与经营、品牌直营或加盟、门店 POS、会员、收款、调拨及结算形成组合。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "调拨草案有原要货单引用及每行的批准量。未发运的额度不能显示为目的店已入库。"
+        }
+      ]
+    },
+    {
+      "id": "scn.retail.store-transfer.supply",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "总部按门店销量和在途配货场景",
+      "summary": "调拨草案有原要货单引用及每行的批准量。未发运的额度不能显示为目的店已入库。",
+      "classification": {
+        "topic": "retail",
+        "domain": "domain.retail-store-transfer",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以连锁零售门店的缺货、补货、部分到货和履约承诺为核心。围绕总部商品与经营、品牌直营或加盟、门店 POS、会员、收款、调拨及结算形成组合。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "构拟东街店活动前售完 X-10，西街店有库存，总部还查到一批在途。",
+        "path": "按店、SKU、已承诺量和未发在途评估缺口。需要总部审批时先定配货范围，把批准量和实际发运分别展示。",
+        "outcome": "调拨草案有原要货单引用及每行的批准量。未发运的额度不能显示为目的店已入库。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "调拨草案有原要货单引用及每行的批准量。未发运的额度不能显示为目的店已入库。"
+        }
+      ]
+    },
+    {
+      "id": "fn.retail.store-transfer.supply",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "总部按门店销量和在途配货的操作",
+      "summary": "调拨草案有原要货单引用及每行的批准量。未发运的额度不能显示为目的店已入库。",
+      "classification": {
+        "topic": "retail",
+        "domain": "domain.retail-store-transfer",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以连锁零售门店的缺货、补货、部分到货和履约承诺为核心。围绕总部商品与经营、品牌直营或加盟、门店 POS、会员、收款、调拨及结算形成组合。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "要货单、目标门店、要货与可发",
+        "behavior": "按店、SKU、已承诺量和未发在途评估缺口。需要总部审批时先定配货范围，把批准量和实际发运分别展示。",
+        "outcome": "调拨草案有原要货单引用及每行的批准量。未发运的额度不能显示为目的店已入库。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "调拨草案有原要货单引用及每行的批准量。未发运的额度不能显示为目的店已入库。"
+        }
+      ]
+    },
+    {
+      "id": "rule.retail.store-transfer.supply",
+      "version": 1,
+      "type": "RULE",
+      "title": "总部按门店销量和在途配货的办理规则",
+      "summary": "调拨草案有原要货单引用及每行的批准量。未发运的额度不能显示为目的店已入库。",
+      "classification": {
+        "topic": "retail",
+        "domain": "domain.retail-store-transfer",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以连锁零售门店的缺货、补货、部分到货和履约承诺为核心。围绕总部商品与经营、品牌直营或加盟、门店 POS、会员、收款、调拨及结算形成组合。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "出入门店有效且货品权限归属匹配，跨法人时应走已核准配销与财务规则。",
+        "decision": "调拨草案有原要货单引用及每行的批准量。未发运的额度不能显示为目的店已入库。",
+        "counterexample": "本店承诺不足时减少可调量并记录原因。历史批次仍按原审批及发运数据追查。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "调拨草案有原要货单引用及每行的批准量。未发运的额度不能显示为目的店已入库。"
+        }
+      ]
+    },
+    {
+      "id": "ux.retail.store-transfer.supply",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "总部按门店销量和在途配货工作台",
+      "summary": "调拨草案有原要货单引用及每行的批准量。未发运的额度不能显示为目的店已入库。",
+      "classification": {
+        "topic": "retail",
+        "domain": "domain.retail-store-transfer",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以连锁零售门店的缺货、补货、部分到货和履约承诺为核心。围绕总部商品与经营、品牌直营或加盟、门店 POS、会员、收款、调拨及结算形成组合。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "调拨草案有原要货单引用及每行的批准量。未发运的额度不能显示为目的店已入库。",
+        "navigation": "门店运营 / 补货计划 / 要货及分配",
+        "layout": "先查看当前业务对象和可办范围，然后在详情内核对操作前置、版本和结果回执。",
+        "elements": "要货单用于映射一次真实需求。目标门店用于检索经营归属。要货与可发用于检查剩余可用量。",
+        "actions": "预检分配。输出可分配量和在途占用明细。",
+        "states": "待核对。本店承诺不足时减少可调量并记录原因。历史批次仍按原审批及发运数据追查。。保留原业务键并读权威状态，再选择允许的动作。。",
+        "permissions": "总部只能处理自己经营范围内的门店与商品。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "调拨草案有原要货单引用及每行的批准量。未发运的额度不能显示为目的店已入库。"
+        }
+      ]
+    },
+    {
+      "id": "cap.retail.store-transfer.receive",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "门店扫码点收和差异确认",
+      "summary": "实收的合格件才进入可售。坏件进入隔离或退回，少到数量仍是差异或在途。重发同一扫码回读原凭证。",
+      "classification": {
+        "topic": "retail",
+        "domain": "domain.retail-store-transfer",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以连锁零售门店的缺货、补货、部分到货和履约承诺为核心。围绕总部商品与经营、品牌直营或加盟、门店 POS、会员、收款、调拨及结算形成组合。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "实收的合格件才进入可售。坏件进入隔离或退回，少到数量仍是差异或在途。重发同一扫码回读原凭证。",
+        "boundary": "以连锁零售门店的缺货、补货、部分到货和履约承诺为核心。围绕总部商品与经营、品牌直营或加盟、门店 POS、会员、收款、调拨及结算形成组合。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "实收的合格件才进入可售。坏件进入隔离或退回，少到数量仍是差异或在途。重发同一扫码回读原凭证。"
+        }
+      ]
+    },
+    {
+      "id": "scn.retail.store-transfer.receive",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "门店扫码点收和差异确认场景",
+      "summary": "实收的合格件才进入可售。坏件进入隔离或退回，少到数量仍是差异或在途。重发同一扫码回读原凭证。",
+      "classification": {
+        "topic": "retail",
+        "domain": "domain.retail-store-transfer",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以连锁零售门店的缺货、补货、部分到货和履约承诺为核心。围绕总部商品与经营、品牌直营或加盟、门店 POS、会员、收款、调拨及结算形成组合。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "源店已真实发运 10 件，目的店看到实际到货 8 件，其中 1 件破损。",
+        "path": "核对原发运、尺码、条码及收货行。分别登记可接受、隔离和少到；读取权威点收回执后核对在途可用量。",
+        "outcome": "实收的合格件才进入可售。坏件进入隔离或退回，少到数量仍是差异或在途。重发同一扫码回读原凭证。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "实收的合格件才进入可售。坏件进入隔离或退回，少到数量仍是差异或在途。重发同一扫码回读原凭证。"
+        }
+      ]
+    },
+    {
+      "id": "fn.retail.store-transfer.receive",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "门店扫码点收和差异确认的操作",
+      "summary": "实收的合格件才进入可售。坏件进入隔离或退回，少到数量仍是差异或在途。重发同一扫码回读原凭证。",
+      "classification": {
+        "topic": "retail",
+        "domain": "domain.retail-store-transfer",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以连锁零售门店的缺货、补货、部分到货和履约承诺为核心。围绕总部商品与经营、品牌直营或加盟、门店 POS、会员、收款、调拨及结算形成组合。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "原发运凭证、收货状态、合格、隔离和在途",
+        "behavior": "核对原发运、尺码、条码及收货行。分别登记可接受、隔离和少到；读取权威点收回执后核对在途可用量。",
+        "outcome": "实收的合格件才进入可售。坏件进入隔离或退回，少到数量仍是差异或在途。重发同一扫码回读原凭证。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "实收的合格件才进入可售。坏件进入隔离或退回，少到数量仍是差异或在途。重发同一扫码回读原凭证。"
+        }
+      ]
+    },
+    {
+      "id": "rule.retail.store-transfer.receive",
+      "version": 1,
+      "type": "RULE",
+      "title": "门店扫码点收和差异确认的办理规则",
+      "summary": "实收的合格件才进入可售。坏件进入隔离或退回，少到数量仍是差异或在途。重发同一扫码回读原凭证。",
+      "classification": {
+        "topic": "retail",
+        "domain": "domain.retail-store-transfer",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以连锁零售门店的缺货、补货、部分到货和履约承诺为核心。围绕总部商品与经营、品牌直营或加盟、门店 POS、会员、收款、调拨及结算形成组合。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "门店有本地点的收货许可。收货行关联相同批准版本的发运凭证、数量和时间。",
+        "decision": "实收的合格件才进入可售。坏件进入隔离或退回，少到数量仍是差异或在途。重发同一扫码回读原凭证。",
+        "counterexample": "源店账显示已发不等于目的店已经收到。条码不符先隔离并通知总部，不能全量确认。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "实收的合格件才进入可售。坏件进入隔离或退回，少到数量仍是差异或在途。重发同一扫码回读原凭证。"
+        }
+      ]
+    },
+    {
+      "id": "ux.retail.store-transfer.receive",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "门店扫码点收和差异确认工作台",
+      "summary": "实收的合格件才进入可售。坏件进入隔离或退回，少到数量仍是差异或在途。重发同一扫码回读原凭证。",
+      "classification": {
+        "topic": "retail",
+        "domain": "domain.retail-store-transfer",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以连锁零售门店的缺货、补货、部分到货和履约承诺为核心。围绕总部商品与经营、品牌直营或加盟、门店 POS、会员、收款、调拨及结算形成组合。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "实收的合格件才进入可售。坏件进入隔离或退回，少到数量仍是差异或在途。重发同一扫码回读原凭证。",
+        "navigation": "门店库存 / 调拨收货 / 差异点收",
+        "layout": "先查看当前业务对象和可办范围，然后在详情内核对操作前置、版本和结果回执。",
+        "elements": "原发运凭证用于追溯出库法人和数量。收货状态用于查部分到货及重复扫码。合格、隔离和在途用于分开计算权威账。",
+        "actions": "确认实收。返回 7 可用、1 隔离、2 差异。查看差异原单。显示原凭证和待核原因。",
+        "states": "待核对。源店账显示已发不等于目的店已经收到。条码不符先隔离并通知总部，不能全量确认。。保留原业务键并读权威状态，再选择允许的动作。。",
+        "permissions": "店员操作当前店点收，只有获授权经理可审核损耗和跨店赔付。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "实收的合格件才进入可售。坏件进入隔离或退回，少到数量仍是差异或在途。重发同一扫码回读原凭证。"
+        }
+      ]
+    },
+    {
+      "id": "cap.retail.store-transfer.pickup",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "顾客查询当前可提或改期",
+      "summary": "顾客看见哪些行已可提、哪些待补和承诺时点。原订单支付、退款和预约均可追。",
+      "classification": {
+        "topic": "retail",
+        "domain": "domain.retail-store-transfer",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以连锁零售门店的缺货、补货、部分到货和履约承诺为核心。围绕总部商品与经营、品牌直营或加盟、门店 POS、会员、收款、调拨及结算形成组合。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "顾客看见哪些行已可提、哪些待补和承诺时点。原订单支付、退款和预约均可追。",
+        "boundary": "以连锁零售门店的缺货、补货、部分到货和履约承诺为核心。围绕总部商品与经营、品牌直营或加盟、门店 POS、会员、收款、调拨及结算形成组合。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "顾客看见哪些行已可提、哪些待补和承诺时点。原订单支付、退款和预约均可追。"
+        }
+      ]
+    },
+    {
+      "id": "scn.retail.store-transfer.pickup",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "顾客查询当前可提或改期场景",
+      "summary": "顾客看见哪些行已可提、哪些待补和承诺时点。原订单支付、退款和预约均可追。",
+      "classification": {
+        "topic": "retail",
+        "domain": "domain.retail-store-transfer",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以连锁零售门店的缺货、补货、部分到货和履约承诺为核心。围绕总部商品与经营、品牌直营或加盟、门店 POS、会员、收款、调拨及结算形成组合。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "顾客看见库存已调往自提门店，但订单里某个尺码未到。",
+        "path": "按顾客订单、实际可提行和营业时间查询，确认不足时给候选时段或取消申请。凭证仅在已确认可提后使用。",
+        "outcome": "顾客看见哪些行已可提、哪些待补和承诺时点。原订单支付、退款和预约均可追。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "顾客看见哪些行已可提、哪些待补和承诺时点。原订单支付、退款和预约均可追。"
+        }
+      ]
+    },
+    {
+      "id": "fn.retail.store-transfer.pickup",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "顾客查询当前可提或改期的操作",
+      "summary": "顾客看见哪些行已可提、哪些待补和承诺时点。原订单支付、退款和预约均可追。",
+      "classification": {
+        "topic": "retail",
+        "domain": "domain.retail-store-transfer",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以连锁零售门店的缺货、补货、部分到货和履约承诺为核心。围绕总部商品与经营、品牌直营或加盟、门店 POS、会员、收款、调拨及结算形成组合。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "自提单、承诺状态、可提时间",
+        "behavior": "按顾客订单、实际可提行和营业时间查询，确认不足时给候选时段或取消申请。凭证仅在已确认可提后使用。",
+        "outcome": "顾客看见哪些行已可提、哪些待补和承诺时点。原订单支付、退款和预约均可追。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "顾客看见哪些行已可提、哪些待补和承诺时点。原订单支付、退款和预约均可追。"
+        }
+      ]
+    },
+    {
+      "id": "rule.retail.store-transfer.pickup",
+      "version": 1,
+      "type": "RULE",
+      "title": "顾客查询当前可提或改期的办理规则",
+      "summary": "顾客看见哪些行已可提、哪些待补和承诺时点。原订单支付、退款和预约均可追。",
+      "classification": {
+        "topic": "retail",
+        "domain": "domain.retail-store-transfer",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以连锁零售门店的缺货、补货、部分到货和履约承诺为核心。围绕总部商品与经营、品牌直营或加盟、门店 POS、会员、收款、调拨及结算形成组合。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "当前用户拥有订单，门店有确认可供该订单的库存及可提任务。",
+        "decision": "顾客看见哪些行已可提、哪些待补和承诺时点。原订单支付、退款和预约均可追。",
+        "counterexample": "到店前已改约或仍在途时展示待确认，不向顾客展示调拨员工或其他客户资料。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "顾客看见哪些行已可提、哪些待补和承诺时点。原订单支付、退款和预约均可追。"
+        }
+      ]
+    },
+    {
+      "id": "ux.retail.store-transfer.pickup",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "顾客查询当前可提或改期工作台",
+      "summary": "顾客看见哪些行已可提、哪些待补和承诺时点。原订单支付、退款和预约均可追。",
+      "classification": {
+        "topic": "retail",
+        "domain": "domain.retail-store-transfer",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "以连锁零售门店的缺货、补货、部分到货和履约承诺为核心。围绕总部商品与经营、品牌直营或加盟、门店 POS、会员、收款、调拨及结算形成组合。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "顾客看见哪些行已可提、哪些待补和承诺时点。原订单支付、退款和预约均可追。",
+        "navigation": "我的订单 / 门店自提 / 自提进度",
+        "layout": "先查看当前业务对象和可办范围，然后在详情内核对操作前置、版本和结果回执。",
+        "elements": "自提单用于定位本人的原承诺。承诺状态用于区分可提和待补。可提时间用于只展示门店确认时段。",
+        "actions": "核对可提行。显示当前营业时段和行级结果。",
+        "states": "待核对。到店前已改约或仍在途时展示待确认，不向顾客展示调拨员工或其他客户资料。。保留原业务键并读权威状态，再选择允许的动作。。",
+        "permissions": "顾客只看自己订单，不能进入店铺进销存界面。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "顾客看见哪些行已可提、哪些待补和承诺时点。原订单支付、退款和预约均可追。"
+        }
+      ]
+    },
+    {
+      "id": "model.retail.store-transfer",
+      "version": 1,
+      "type": "DOMAIN_MODEL",
+      "title": "连锁门店跨店调拨及可提货确认的业务对象与权威状态",
+      "summary": "调拨和自提彼此联系但各自有权威对象和状态。",
+      "classification": {
+        "topic": "retail",
+        "domain": "domain.retail-store-transfer",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以连锁零售门店的缺货、补货、部分到货和履约承诺为核心。围绕总部商品与经营、品牌直营或加盟、门店 POS、会员、收款、调拨及结算形成组合。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "entities": "要货单关联配货计划、源店发运及多次目的店收货，SKU 及地点锁定；合格实收生成可分配库存，订单自提任务引用已分配行。",
+        "identity": "用经营主体、门店、SKU、调拨行、发运凭证和接收事件组成可核对业务键。",
+        "invariants": "调拨批准量约束发运，发运量约束收货。拒收及损耗不得重复分配。库存可售、渠道订单和真实自提各有独立结果。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "调拨和自提彼此联系但各自有权威对象和状态。"
+        }
+      ]
+    },
+    {
+      "id": "metric.retail.store-transfer",
+      "version": 1,
+      "type": "METRIC",
+      "title": "发运后合格到店率",
+      "summary": "按批次保留发运、合格、隔离和未确认数量。",
+      "classification": {
+        "topic": "retail",
+        "domain": "domain.retail-store-transfer",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以连锁零售门店的缺货、补货、部分到货和履约承诺为核心。围绕总部商品与经营、品牌直营或加盟、门店 POS、会员、收款、调拨及结算形成组合。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "population": "在同一可观察窗口内，按实际已发运的行和数量分母，分店与 SKU 统计。",
+        "calculation": "构拟发运 10 件，7 件合格、1 件隔离、2 件暂缺，合格到店率 70%，另查逐件差异。",
+        "exclusions": "排除授权撤回前未实际发运的行和重复回执；末批迟到按原单补对账。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按批次保留发运、合格、隔离和未确认数量。"
+        }
+      ]
+    },
+    {
+      "id": "flow.retail.store-transfer",
+      "version": 1,
+      "type": "FLOW",
+      "title": "连锁门店跨店调拨及可提货确认的跨岗位流程",
+      "summary": "让总部配货、门店可售、自提承诺和缺货异常有各自权威单据。",
+      "classification": {
+        "topic": "retail",
+        "domain": "domain.retail-store-transfer",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以连锁零售门店的缺货、补货、部分到货和履约承诺为核心。围绕总部商品与经营、品牌直营或加盟、门店 POS、会员、收款、调拨及结算形成组合。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "以连锁零售门店的缺货、补货、部分到货和履约承诺为核心。围绕总部商品与经营、品牌直营或加盟、门店 POS、会员、收款、调拨及结算形成组合。",
+        "steps": "总部按门店销量和在途配货；门店扫码点收和差异确认；顾客查询当前可提或改期",
+        "branches": "本店承诺不足时减少可调量并记录原因。历史批次仍按原审批及发运数据追查。；源店账显示已发不等于目的店已经收到。条码不符先隔离并通知总部，不能全量确认。；到店前已改约或仍在途时展示待确认，不向顾客展示调拨员工或其他客户资料。；调拨草案有原要货单引用及每行的批准量。未发运的额度不能显示为目的店已入库。；实收的合格件才进入可售。坏件进入隔离或退回，少到数量仍是差异或在途。重发同一扫码回读原凭证。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "让总部配货、门店可售、自提承诺和缺货异常有各自权威单据。"
+        }
+      ]
+    },
+    {
+      "id": "access.retail.store-transfer",
+      "version": 1,
+      "type": "ACCESS_PATTERN",
+      "title": "连锁门店跨店调拨及可提货确认的终端与可见范围",
+      "summary": "总部、门店和顾客各按组织和业务对象获得允许范围。",
+      "classification": {
+        "topic": "retail",
+        "domain": "domain.retail-store-transfer",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以连锁零售门店的缺货、补货、部分到货和履约承诺为核心。围绕总部商品与经营、品牌直营或加盟、门店 POS、会员、收款、调拨及结算形成组合。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "subjects": "总部商品与补货运营；目的店门店库存岗；自提客户",
+        "policy": "总部只能处理自己经营范围内的门店与商品。；店员操作当前店点收，只有获授权经理可审核损耗和跨店赔付。；顾客只看自己订单，不能进入店铺进销存界面。",
+        "denials": "禁止收货岗写已付款、以在途商品确认可提或跨法人核销资金。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "总部、门店和顾客各按组织和业务对象获得允许范围。"
+        }
+      ]
+    },
+    {
+      "id": "check.retail.store-transfer",
+      "version": 1,
+      "type": "CHECK",
+      "title": "连锁发运、部分到货和顾客自提验收",
+      "summary": "仓内可售仅 7 件，隔离不出售，缺件仍需追。订单准确读取本行可提状态，重复扫码只回读。",
+      "classification": {
+        "topic": "retail",
+        "domain": "domain.retail-store-transfer",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以连锁零售门店的缺货、补货、部分到货和履约承诺为核心。围绕总部商品与经营、品牌直营或加盟、门店 POS、会员、收款、调拨及结算形成组合。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "构拟已发 10、实际合格 7、隔离 1、少到 2，顾客已有一个原自提单。",
+        "action": "重复一次点收，比较扫码回执和在途中数量，分别走可提与待补两种顾客反馈。验证跨门店账号读取和原变更回溯。",
+        "assertions": "仓内可售仅 7 件，隔离不出售，缺件仍需追。订单准确读取本行可提状态，重复扫码只回读。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "仓内可售仅 7 件，隔离不出售，缺件仍需追。订单准确读取本行可提状态，重复扫码只回读。"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.cap.retail.store-transfer.contains.cap.retail.store-transfer.supply",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.retail.store-transfer@1",
+      "target": "cap.retail.store-transfer.supply@1",
+      "reason": "上位能力负责同一对象的全程，子能力有独立可查询的工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.retail.store-transfer.supply.has-scenario.scn.retail.store-transfer.supply",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.retail.store-transfer.supply@1",
+      "target": "scn.retail.store-transfer.supply@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.retail.store-transfer.supply.realized-by.fn.retail.store-transfer.supply",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.retail.store-transfer.supply@1",
+      "target": "fn.retail.store-transfer.supply@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.retail.store-transfer.supply.governs.fn.retail.store-transfer.supply",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.retail.store-transfer.supply@1",
+      "target": "fn.retail.store-transfer.supply@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.retail.store-transfer.supply.related-to.fn.retail.store-transfer.supply",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.retail.store-transfer.supply@1",
+      "target": "fn.retail.store-transfer.supply@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.retail.store-transfer.contains.cap.retail.store-transfer.receive",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.retail.store-transfer@1",
+      "target": "cap.retail.store-transfer.receive@1",
+      "reason": "上位能力负责同一对象的全程，子能力有独立可查询的工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.retail.store-transfer.receive.has-scenario.scn.retail.store-transfer.receive",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.retail.store-transfer.receive@1",
+      "target": "scn.retail.store-transfer.receive@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.retail.store-transfer.receive.realized-by.fn.retail.store-transfer.receive",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.retail.store-transfer.receive@1",
+      "target": "fn.retail.store-transfer.receive@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.retail.store-transfer.receive.governs.fn.retail.store-transfer.receive",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.retail.store-transfer.receive@1",
+      "target": "fn.retail.store-transfer.receive@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.retail.store-transfer.receive.related-to.fn.retail.store-transfer.receive",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.retail.store-transfer.receive@1",
+      "target": "fn.retail.store-transfer.receive@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.retail.store-transfer.contains.cap.retail.store-transfer.pickup",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.retail.store-transfer@1",
+      "target": "cap.retail.store-transfer.pickup@1",
+      "reason": "上位能力负责同一对象的全程，子能力有独立可查询的工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.retail.store-transfer.pickup.has-scenario.scn.retail.store-transfer.pickup",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.retail.store-transfer.pickup@1",
+      "target": "scn.retail.store-transfer.pickup@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.retail.store-transfer.pickup.realized-by.fn.retail.store-transfer.pickup",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.retail.store-transfer.pickup@1",
+      "target": "fn.retail.store-transfer.pickup@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.retail.store-transfer.pickup.governs.fn.retail.store-transfer.pickup",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.retail.store-transfer.pickup@1",
+      "target": "fn.retail.store-transfer.pickup@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.retail.store-transfer.pickup.related-to.fn.retail.store-transfer.pickup",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.retail.store-transfer.pickup@1",
+      "target": "fn.retail.store-transfer.pickup@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.model.retail.store-transfer.related-to.flow.retail.store-transfer",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "model.retail.store-transfer@1",
+      "target": "flow.retail.store-transfer@1",
+      "reason": "用同一业务流转核对角色范围、状态和权威回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.metric.retail.store-transfer.related-to.flow.retail.store-transfer",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "metric.retail.store-transfer@1",
+      "target": "flow.retail.store-transfer@1",
+      "reason": "用同一业务流转核对角色范围、状态和权威回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.access.retail.store-transfer.related-to.flow.retail.store-transfer",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "access.retail.store-transfer@1",
+      "target": "flow.retail.store-transfer@1",
+      "reason": "用同一业务流转核对角色范围、状态和权威回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.retail.store-transfer.related-to.flow.retail.store-transfer",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.retail.store-transfer@1",
+      "target": "flow.retail.store-transfer@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.retail.store-transfer.requires.cap.scm.transfer-control",
+      "version": 1,
+      "type": "REQUIRES",
+      "source": "cap.retail.store-transfer@1",
+      "target": "cap.scm.transfer-control@1",
+      "reason": "沿用发运、在途、签收和剩余数量的权威协同。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "strength": "SOFT"
+    },
+    {
+      "id": "rel.flow.retail.store-transfer.related-to.cap.shop.lifecycle",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.retail.store-transfer@1",
+      "target": "cap.shop.lifecycle@2",
+      "reason": "明确直营或加盟门店范围的有效期及经营权。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.retail.store-transfer.related-to.cap.payment.authoritative-confirmation",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.retail.store-transfer@1",
+      "target": "cap.payment.authoritative-confirmation@1",
+      "reason": "以支付权威结果和允许的自提作为发货条件。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    }
+  ]
+}

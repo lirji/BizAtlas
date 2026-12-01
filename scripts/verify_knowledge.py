@@ -264,11 +264,21 @@ def verify_design(plan, cards):
                 require(len(set(module["refs"])) == len(module["refs"]) and set(module["refs"]) <= cards.keys(),
                         f"{key}: missing or duplicate knowledge reference")
                 if pack_ref := module.get("researchPack"):
-                    require(pack_ref in research_packages and research_packages[pack_ref]["kind"] == "MODULE",
+                    package = research_packages.get(pack_ref)
+                    require(package and package["kind"] in {"MODULE", "SOLUTION"},
                             f"{key}: research pack is not registered in this release")
-                    members = {member["ref"] for member in research_packages[pack_ref]["members"]}
+                    members = {member["ref"] for member in package["members"]}
                     require(members <= cards.keys() and members.intersection(module["refs"]),
                             f"{key}: research pack does not match the release and module")
+                    if package["kind"] == "SOLUTION":
+                        # 行业方案需要一个同发行的核心模块包，以精确的必选成员连接业务模块。
+                        anchors = {member["ref"] for member in package["members"] if member["role"] == "REQUIRED"}
+                        anchors.intersection_update(module["refs"])
+                        dependencies = [research_packages[dependency] for dependency in package.get("dependsOn", [])
+                                        if dependency in research_packages]
+                        require(any(dependency["kind"] == "MODULE"
+                                    and any(member["ref"] in anchors for member in dependency["members"])
+                                    for dependency in dependencies), f"{key}: industry solution needs its core module pack")
                 modules[key] = module
     if "design" not in plan:
         return

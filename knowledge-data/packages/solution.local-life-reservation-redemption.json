@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-71",
+  "id": "pkg.solution.local-life-reservation-redemption",
+  "version": 1,
+  "kind": "SOLUTION",
+  "title": "到店服务预约与核销行业解决方案",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "以本地生活预约类到店服务为主链，贯通平台供给、门店可用时段、顾客预约、团购订单券、实际服务、核销及对账。实施时明确门店营销、即时配送、评价、退款和结算里各自权威系统。",
+  "members": [
+    {
+      "ref": "check.local-life.reservation-redemption@1",
+      "role": "REQUIRED",
+      "reason": "走查行业核心任务和异常"
+    },
+    {
+      "ref": "flow.local-life.reservation-redemption@1",
+      "role": "REQUIRED",
+      "reason": "跨系统交付阶段及权威交接"
+    },
+    {
+      "ref": "cap.benefit.delivery-ledger@1",
+      "role": "REQUIRED",
+      "reason": "渠道券权益及逆向动作保留独立回执。"
+    },
+    {
+      "ref": "cap.shop.lifecycle@2",
+      "role": "REQUIRED",
+      "reason": "门店营业与服务资格由商户主档控制。"
+    },
+    {
+      "ref": "cap.payment.authoritative-confirmation@1",
+      "role": "OPTIONAL",
+      "reason": "推荐：支付和资金确认采用原交易权威流水。"
+    },
+    {
+      "ref": "cap.support.case-routing@1",
+      "role": "OPTIONAL",
+      "reason": "推荐：使用异常进入客服独立定位与受理。"
+    },
+    {
+      "ref": "cap.marketing.group-buy@1",
+      "role": "OPTIONAL",
+      "reason": "活动拼团成团可选，明确等待成团与服务券生效关系。"
+    }
+  ],
+  "relations": [],
+  "dependsOn": [
+    "pkg.module.local-life-reservation-redemption@1"
+  ],
+  "gaps": [
+    "门店定价、平台合同、发票、跨商户服务、到店反欺诈和实际结算数据待专业核验。",
+    "餐饮桌台点单、即时配送、部分退款与评价为后续可选批次。"
+  ],
+  "reviewTrigger": "各经营主体、资金/许可、资源状态或渠道适用条件变化时复核"
+}

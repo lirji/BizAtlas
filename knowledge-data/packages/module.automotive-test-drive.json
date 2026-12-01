@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-70",
+  "id": "pkg.module.automotive-test-drive",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "汽车客户预约试驾系统研究包",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "以车型兴趣至门店试驾、到店和向报价交接为核心，连接车型与车辆、组织渠道、营销、订购、支付、交付及车主服务。整车金融、直营与经销合同、事故及牌证适用条件待行业核验。",
+  "members": [
+    {
+      "ref": "cap.automotive.test-drive@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "case.automotive.test-drive.sources@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.automotive.test-drive.request@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "scn.automotive.test-drive.request@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "fn.automotive.test-drive.request@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "rule.automotive.test-drive.request@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "ux.automotive.test-drive.request@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.automotive.test-drive.operate@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "scn.automotive.test-drive.operate@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "fn.automotive.test-drive.operate@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "rule.automotive.test-drive.operate@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "ux.automotive.test-drive.operate@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "model.automotive.test-drive@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "metric.automotive.test-drive@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "flow.automotive.test-drive@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "access.automotive.test-drive@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "check.automotive.test-drive@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.crm.lead-management@1",
+      "role": "REQUIRED",
+      "reason": "依适用条件复用的上游和邻接任务"
+    },
+    {
+      "ref": "cap.payment.authoritative-confirmation@1",
+      "role": "OPTIONAL",
+      "reason": "依适用条件复用的上游和邻接任务"
+    },
+    {
+      "ref": "cap.support.case-routing@1",
+      "role": "OPTIONAL",
+      "reason": "依适用条件复用的上游和邻接任务"
+    }
+  ],
+  "relations": [
+    "rel.cap.automotive.test-drive.contains.cap.automotive.test-drive.request@1",
+    "rel.cap.automotive.test-drive.request.has-scenario.scn.automotive.test-drive.request@1",
+    "rel.scn.automotive.test-drive.request.realized-by.fn.automotive.test-drive.request@1",
+    "rel.rule.automotive.test-drive.request.governs.fn.automotive.test-drive.request@1",
+    "rel.ux.automotive.test-drive.request.related-to.fn.automotive.test-drive.request@1",
+    "rel.cap.automotive.test-drive.contains.cap.automotive.test-drive.operate@1",
+    "rel.cap.automotive.test-drive.operate.has-scenario.scn.automotive.test-drive.operate@1",
+    "rel.scn.automotive.test-drive.operate.realized-by.fn.automotive.test-drive.operate@1",
+    "rel.rule.automotive.test-drive.operate.governs.fn.automotive.test-drive.operate@1",
+    "rel.ux.automotive.test-drive.operate.related-to.fn.automotive.test-drive.operate@1",
+    "rel.model.automotive.test-drive.related-to.flow.automotive.test-drive@1",
+    "rel.metric.automotive.test-drive.related-to.flow.automotive.test-drive@1",
+    "rel.access.automotive.test-drive.related-to.flow.automotive.test-drive@1",
+    "rel.check.automotive.test-drive.related-to.flow.automotive.test-drive@1",
+    "rel.cap.automotive.test-drive.requires.cap.crm.lead-management@1",
+    "rel.flow.automotive.test-drive.related-to.cap.payment.authoritative-confirmation@1",
+    "rel.flow.automotive.test-drive.related-to.cap.support.case-routing@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "车辆保险责任、驾照校验与保留依据、销售归属、金融及交付条款需授权行业样本。",
+    "买车权益、车辆交付与维修都需各自行业批次。"
+  ],
+  "reviewTrigger": "来源、授权、边界或实际流程变化时复核"
+}

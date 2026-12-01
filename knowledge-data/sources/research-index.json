@@ -5249,6 +5249,117 @@
       ],
       "reviewStatus": "EXTRACTED",
       "license": "该文件位于非 enterprise 路径，MIT Expat；仅释义与链接。"
+    },
+    "src.tesla.cn-test-drive": {
+      "product": "Tesla 中国",
+      "publisherGroup": "Tesla",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "product",
+        "operations",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.salesforce.auto-standard-objects": {
+      "product": "Salesforce Automotive Cloud",
+      "publisherGroup": "Salesforce",
+      "official": true,
+      "dimensions": [
+        "international",
+        "api",
+        "engineering"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.oca.resource-booking": {
+      "product": "OCA Resource Booking",
+      "publisherGroup": "Odoo Community Association",
+      "official": true,
+      "dimensions": [
+        "open-source",
+        "implementation",
+        "engineering"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "resource_booking 模块 AGPL-3，记录实现行为，保留原链接。"
+    },
+    "src.douyin.life-verify-certificate": {
+      "product": "抖音生活服务",
+      "publisherGroup": "抖音",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "api",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.douyin.life-cancel-certificate": {
+      "product": "抖音生活服务",
+      "publisherGroup": "抖音",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "api",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.square.bookings-availability": {
+      "product": "Square Bookings",
+      "publisherGroup": "Block",
+      "official": true,
+      "dimensions": [
+        "international",
+        "api",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.youzan.retail-store-transfer": {
+      "product": "有赞零售",
+      "publisherGroup": "有赞",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "help",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.shopify.pos-store-transfer": {
+      "product": "Shopify POS",
+      "publisherGroup": "Shopify",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.frappe.transfer-goods-in-transit": {
+      "product": "ERPNext",
+      "publisherGroup": "Frappe",
+      "official": true,
+      "dimensions": [
+        "open-source",
+        "implementation",
+        "engineering"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "GPL-3.0，固定提交，仅释义与链接"
     }
   },
   "candidates": [

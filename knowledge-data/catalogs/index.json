@@ -1,5 +1,5 @@
 {
-  "version": "seed-69",
+  "version": "seed-73",
   "classification": {
     "terminal": [
       "terminal.ops",
@@ -710,7 +710,11 @@
                 "case.shop.exit-open-orders.practice@1",
                 "ux.shop.exit-open-orders@1",
                 "flow.shop.exit-open-orders@1",
-                "check.shop.exit-open-orders@1"
+                "check.shop.exit-open-orders@1",
+                "model.shop.operating-identity@1",
+                "access.shop.operational-data-boundary@1",
+                "tech.shop.qualification-revision@1",
+                "check.shop.operating-identity@1"
               ],
               "definition": "暂停新增经营后按存量订单、退款、担保赔付和保证金分别收尾。核对通知、原渠道、另行批准的划转与退出回执。",
               "objects": [
@@ -7247,7 +7251,10 @@
                 "case.commercial.cps-ops.practice@1",
                 "ux.commercial.cps-ops@1",
                 "flow.commercial.cps-ops@1",
-                "check.commercial.cps-ops@1"
+                "check.commercial.cps-ops@1",
+                "metric.commercial.cps-net-settlement@1",
+                "access.commercial.cps-settlement-roles@1",
+                "tech.commercial.cps-replay-reconcile@1"
               ],
               "definition": "CPS 售后冲减与分佣结算，核对原单、版本、权威回执及失败恢复。",
               "objects": [
@@ -8739,7 +8746,8 @@
                 "check.crm.lead-handoff-once@1",
                 "model.crm.customer-lead-deal@1",
                 "metric.crm.qualification-cohort@1",
-                "fn.crm.accept-opportunity@1"
+                "fn.crm.accept-opportunity@1",
+                "tech.crm.lead-ownership-replay@1"
               ],
               "definition": "在一次销售意向上追踪有效归属、首联和下一步，用于分派销售时间并减少重复联系。",
               "objects": [
@@ -11204,7 +11212,8 @@
                 "access.support.ticket-disclosure@1",
                 "flow.support.case-routing@1",
                 "metric.support.first-response-within-sla@1",
-                "check.support.case-routing@1"
+                "check.support.case-routing@1",
+                "tech.support.case-followup-replay@1"
               ],
               "definition": "客户服务将邮件、在线消息或人工提出的问题转成可追踪服务请求。服务团队管理责任、承诺时效与处理过程，区分企业自营、共享服务及外包坐席数据范围。本批覆盖一线到专家的工单改派与结案续办。",
               "objects": [
@@ -11230,6 +11239,347 @@
                 "智能分派、呼叫中心排班、现场派工与退款执行未纳入本批。"
               ],
               "researchPack": "pkg.module.support-case-routing@1"
+            }
+          ]
+        }
+      ]
+    },
+    "automotive": {
+      "title": "汽车交易与营销",
+      "scope": "以车型兴趣至门店试驾、到店和向报价交接为核心，连接车型与车辆、组织渠道、营销、订购、支付、交付及车主服务。整车金融、直营与经销合同、事故及牌证适用条件待行业核验。",
+      "related": [
+        "crm",
+        "ecommerce",
+        "commercialization",
+        "support"
+      ],
+      "gap": "优先核对当前专题首批支持的业务范围。",
+      "domains": {
+        "domain.automotive-test-drive": {
+          "title": "汽车交易与营销",
+          "definition": "以车型兴趣至门店试驾、到店和向报价交接为核心，连接车型与车辆、组织渠道、营销、订购、支付、交付及车主服务。整车金融、直营与经销合同、事故及牌证适用条件待行业核验。",
+          "level": "L0",
+          "status": "CATALOG",
+          "groups": [
+            {
+              "key": "node.cap.automotive.test-drive",
+              "children": [
+                {
+                  "key": "node.cap.automotive.test-drive.request",
+                  "children": [],
+                  "level": "L2",
+                  "title": "选择车型、门店和候选时段",
+                  "definition": "创建预约时仅使用本次已授权联系方式，返回明确确认或待店确认，并提供同一请求的状态查询。",
+                  "ref": "cap.automotive.test-drive.request@1",
+                  "status": "CANDIDATE"
+                },
+                {
+                  "key": "node.cap.automotive.test-drive.operate",
+                  "children": [],
+                  "level": "L2",
+                  "title": "门店核车、改约与到店交接",
+                  "definition": "每台试驾车的时间窗排他使用。改约有独立修订，取消或拒绝后释放旧资源。只以实际完成记录计试驾，客户有效同意后才交接线索。",
+                  "ref": "cap.automotive.test-drive.operate@1",
+                  "status": "CANDIDATE"
+                }
+              ],
+              "level": "L1",
+              "title": "汽车客户预约试驾",
+              "definition": "令购车意向在授权门店转为预约，确认实际车辆及接待资源后，保留到店与交易交接。",
+              "ref": "cap.automotive.test-drive@1",
+              "status": "CANDIDATE"
+            }
+          ]
+        }
+      },
+      "moduleGroups": [
+        {
+          "title": "主要系统",
+          "modules": [
+            {
+              "key": "module.automotive.test-drive",
+              "title": "汽车线索与试驾预约",
+              "domain": "domain.automotive-test-drive",
+              "refs": [
+                "cap.automotive.test-drive@1",
+                "case.automotive.test-drive.sources@1",
+                "cap.automotive.test-drive.request@1",
+                "scn.automotive.test-drive.request@1",
+                "fn.automotive.test-drive.request@1",
+                "rule.automotive.test-drive.request@1",
+                "ux.automotive.test-drive.request@1",
+                "cap.automotive.test-drive.operate@1",
+                "scn.automotive.test-drive.operate@1",
+                "fn.automotive.test-drive.operate@1",
+                "rule.automotive.test-drive.operate@1",
+                "ux.automotive.test-drive.operate@1",
+                "model.automotive.test-drive@1",
+                "metric.automotive.test-drive@1",
+                "flow.automotive.test-drive@1",
+                "access.automotive.test-drive@1",
+                "check.automotive.test-drive@1"
+              ],
+              "definition": "以车型兴趣至门店试驾、到店和向报价交接为核心，连接车型与车辆、组织渠道、营销、订购、支付、交付及车主服务。整车金融、直营与经销合同、事故及牌证适用条件待行业核验。",
+              "objects": [
+                "车型定义",
+                "门店及经销主体",
+                "试驾车辆",
+                "客户和线索",
+                "时段及资源预占",
+                "试驾结果",
+                "报价交接"
+              ],
+              "lifecycle": [
+                "请求",
+                "待确认",
+                "已预约",
+                "改约或等待备选",
+                "到店",
+                "试驾完成或未到店",
+                "已交接"
+              ],
+              "gaps": [
+                "车辆保险责任、驾照校验与保留依据、销售归属、金融及交付条款需授权行业样本。",
+                "买车权益、车辆交付与维修都需各自行业批次。"
+              ],
+              "researchPack": "pkg.solution.automotive-test-drive@1"
+            }
+          ]
+        }
+      ]
+    },
+    "local-life": {
+      "title": "本地生活服务",
+      "scope": "以本地生活预约类到店服务为主链，贯通平台供给、门店可用时段、顾客预约、团购订单券、实际服务、核销及对账。实施时明确门店营销、即时配送、评价、退款和结算里各自权威系统。",
+      "related": [
+        "ecommerce",
+        "marketing",
+        "support",
+        "crm"
+      ],
+      "gap": "优先核对当前专题首批支持的业务范围。",
+      "domains": {
+        "domain.local-life-reservation-redemption": {
+          "title": "本地生活服务",
+          "definition": "以本地生活预约类到店服务为主链，贯通平台供给、门店可用时段、顾客预约、团购订单券、实际服务、核销及对账。实施时明确门店营销、即时配送、评价、退款和结算里各自权威系统。",
+          "level": "L0",
+          "status": "CATALOG",
+          "groups": [
+            {
+              "key": "node.cap.local-life.reservation-redemption",
+              "children": [
+                {
+                  "key": "node.cap.local-life.reservation-redemption.booking",
+                  "children": [],
+                  "level": "L2",
+                  "title": "消费者选择门店及服务时段",
+                  "definition": "用户查到当前预约、门店、服务时长及改约入口。预约不会改变已付、券核销和实际履约记录。",
+                  "ref": "cap.local-life.reservation-redemption.booking@1",
+                  "status": "CANDIDATE"
+                },
+                {
+                  "key": "node.cap.local-life.reservation-redemption.redeem",
+                  "children": [],
+                  "level": "L2",
+                  "title": "门店到店验券与异常恢复",
+                  "definition": "权威渠道确认后才生成已核销回执。部分使用仍保留另一张券。误核销撤回有自己的权威回执及结算差异项。",
+                  "ref": "cap.local-life.reservation-redemption.redeem@1",
+                  "status": "CANDIDATE"
+                },
+                {
+                  "key": "node.cap.local-life.reservation-redemption.reconcile",
+                  "children": [],
+                  "level": "L2",
+                  "title": "核销、撤销与账务结果勾对",
+                  "definition": "日终净已核销只计当前有效凭证。退款、渠道佣金及资金到账使用独立的支付和结算编号。",
+                  "ref": "cap.local-life.reservation-redemption.reconcile@1",
+                  "status": "CANDIDATE"
+                }
+              ],
+              "level": "L1",
+              "title": "本地生活到店预约至核销",
+              "definition": "顾客在授权门店预约、到店并履约，店员始终按券明细和权威结果确认。",
+              "ref": "cap.local-life.reservation-redemption@1",
+              "status": "CANDIDATE"
+            }
+          ]
+        }
+      },
+      "moduleGroups": [
+        {
+          "title": "主要系统",
+          "modules": [
+            {
+              "key": "module.local-life.reservation-redemption",
+              "title": "到店服务预约与核销",
+              "domain": "domain.local-life-reservation-redemption",
+              "refs": [
+                "cap.local-life.reservation-redemption@1",
+                "case.local-life.reservation-redemption.sources@1",
+                "cap.local-life.reservation-redemption.booking@1",
+                "scn.local-life.reservation-redemption.booking@1",
+                "fn.local-life.reservation-redemption.booking@1",
+                "rule.local-life.reservation-redemption.booking@1",
+                "ux.local-life.reservation-redemption.booking@1",
+                "cap.local-life.reservation-redemption.redeem@1",
+                "scn.local-life.reservation-redemption.redeem@1",
+                "fn.local-life.reservation-redemption.redeem@1",
+                "rule.local-life.reservation-redemption.redeem@1",
+                "ux.local-life.reservation-redemption.redeem@1",
+                "cap.local-life.reservation-redemption.reconcile@1",
+                "scn.local-life.reservation-redemption.reconcile@1",
+                "fn.local-life.reservation-redemption.reconcile@1",
+                "rule.local-life.reservation-redemption.reconcile@1",
+                "ux.local-life.reservation-redemption.reconcile@1",
+                "model.local-life.reservation-redemption@1",
+                "metric.local-life.reservation-redemption@1",
+                "flow.local-life.reservation-redemption@1",
+                "access.local-life.reservation-redemption@1",
+                "check.local-life.reservation-redemption@1"
+              ],
+              "definition": "以本地生活预约类到店服务为主链，贯通平台供给、门店可用时段、顾客预约、团购订单券、实际服务、核销及对账。实施时明确门店营销、即时配送、评价、退款和结算里各自权威系统。",
+              "objects": [
+                "商家",
+                "门店映射",
+                "服务商品和可约时段",
+                "预约",
+                "订单券",
+                "核销批次",
+                "误核销撤销与结算"
+              ],
+              "lifecycle": [
+                "候选时段",
+                "已确认",
+                "已到店",
+                "待核销或结果未知",
+                "已核销",
+                "撤销待确认或复核",
+                "对账"
+              ],
+              "gaps": [
+                "门店定价、平台合同、发票、跨商户服务、到店反欺诈和实际结算数据待专业核验。",
+                "餐饮桌台点单、即时配送、部分退款与评价为后续可选批次。"
+              ],
+              "researchPack": "pkg.solution.local-life-reservation-redemption@1"
+            }
+          ]
+        }
+      ]
+    },
+    "retail": {
+      "title": "连锁零售",
+      "scope": "以连锁零售门店的缺货、补货、部分到货和履约承诺为核心。围绕总部商品与经营、品牌直营或加盟、门店 POS、会员、收款、调拨及结算形成组合。",
+      "related": [
+        "ecommerce",
+        "scm",
+        "wms",
+        "membership",
+        "finance"
+      ],
+      "gap": "优先核对当前专题首批支持的业务范围。",
+      "domains": {
+        "domain.retail-store-transfer": {
+          "title": "连锁零售",
+          "definition": "以连锁零售门店的缺货、补货、部分到货和履约承诺为核心。围绕总部商品与经营、品牌直营或加盟、门店 POS、会员、收款、调拨及结算形成组合。",
+          "level": "L0",
+          "status": "CATALOG",
+          "groups": [
+            {
+              "key": "node.cap.retail.store-transfer",
+              "children": [
+                {
+                  "key": "node.cap.retail.store-transfer.supply",
+                  "children": [],
+                  "level": "L2",
+                  "title": "总部按门店销量和在途配货",
+                  "definition": "调拨草案有原要货单引用及每行的批准量。未发运的额度不能显示为目的店已入库。",
+                  "ref": "cap.retail.store-transfer.supply@1",
+                  "status": "CANDIDATE"
+                },
+                {
+                  "key": "node.cap.retail.store-transfer.receive",
+                  "children": [],
+                  "level": "L2",
+                  "title": "门店扫码点收和差异确认",
+                  "definition": "实收的合格件才进入可售。坏件进入隔离或退回，少到数量仍是差异或在途。重发同一扫码回读原凭证。",
+                  "ref": "cap.retail.store-transfer.receive@1",
+                  "status": "CANDIDATE"
+                },
+                {
+                  "key": "node.cap.retail.store-transfer.pickup",
+                  "children": [],
+                  "level": "L2",
+                  "title": "顾客查询当前可提或改期",
+                  "definition": "顾客看见哪些行已可提、哪些待补和承诺时点。原订单支付、退款和预约均可追。",
+                  "ref": "cap.retail.store-transfer.pickup@1",
+                  "status": "CANDIDATE"
+                }
+              ],
+              "level": "L1",
+              "title": "连锁门店跨店调拨及可提货确认",
+              "definition": "让总部配货、门店可售、自提承诺和缺货异常有各自权威单据。",
+              "ref": "cap.retail.store-transfer@1",
+              "status": "CANDIDATE"
+            }
+          ]
+        }
+      },
+      "moduleGroups": [
+        {
+          "title": "主要系统",
+          "modules": [
+            {
+              "key": "module.retail.store-transfer",
+              "title": "连锁门店补货调拨与到店自提",
+              "domain": "domain.retail-store-transfer",
+              "refs": [
+                "cap.retail.store-transfer@1",
+                "case.retail.store-transfer.sources@1",
+                "cap.retail.store-transfer.supply@1",
+                "scn.retail.store-transfer.supply@1",
+                "fn.retail.store-transfer.supply@1",
+                "rule.retail.store-transfer.supply@1",
+                "ux.retail.store-transfer.supply@1",
+                "cap.retail.store-transfer.receive@1",
+                "scn.retail.store-transfer.receive@1",
+                "fn.retail.store-transfer.receive@1",
+                "rule.retail.store-transfer.receive@1",
+                "ux.retail.store-transfer.receive@1",
+                "cap.retail.store-transfer.pickup@1",
+                "scn.retail.store-transfer.pickup@1",
+                "fn.retail.store-transfer.pickup@1",
+                "rule.retail.store-transfer.pickup@1",
+                "ux.retail.store-transfer.pickup@1",
+                "model.retail.store-transfer@1",
+                "metric.retail.store-transfer@1",
+                "flow.retail.store-transfer@1",
+                "access.retail.store-transfer@1",
+                "check.retail.store-transfer@1"
+              ],
+              "definition": "以连锁零售门店的缺货、补货、部分到货和履约承诺为核心。围绕总部商品与经营、品牌直营或加盟、门店 POS、会员、收款、调拨及结算形成组合。",
+              "objects": [
+                "总部与门店",
+                "商品 SKU 与经营地点",
+                "要货单",
+                "调拨单",
+                "发运和实收凭证",
+                "在途差异",
+                "门店自提承诺"
+              ],
+              "lifecycle": [
+                "提出需求",
+                "批准待配货",
+                "已发运",
+                "部分收货",
+                "差异待处理",
+                "已收货",
+                "可提或重新承诺"
+              ],
+              "gaps": [
+                "加盟店跨法人的存货权属、配销价、税、账期和库存损耗核销需授权合作凭证。",
+                "餐饮桌台、熟食效期、称重和离线收银待后续按行业取证。"
+              ],
+              "researchPack": "pkg.solution.retail-store-transfer@1"
             }
           ]
         }

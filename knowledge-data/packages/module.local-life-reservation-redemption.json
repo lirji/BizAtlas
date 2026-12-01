@@ -1,0 +1,174 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-71",
+  "id": "pkg.module.local-life-reservation-redemption",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "本地生活到店预约至核销系统研究包",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "以本地生活预约类到店服务为主链，贯通平台供给、门店可用时段、顾客预约、团购订单券、实际服务、核销及对账。实施时明确门店营销、即时配送、评价、退款和结算里各自权威系统。",
+  "members": [
+    {
+      "ref": "cap.local-life.reservation-redemption@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "case.local-life.reservation-redemption.sources@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.local-life.reservation-redemption.booking@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "scn.local-life.reservation-redemption.booking@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "fn.local-life.reservation-redemption.booking@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "rule.local-life.reservation-redemption.booking@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "ux.local-life.reservation-redemption.booking@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.local-life.reservation-redemption.redeem@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "scn.local-life.reservation-redemption.redeem@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "fn.local-life.reservation-redemption.redeem@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "rule.local-life.reservation-redemption.redeem@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "ux.local-life.reservation-redemption.redeem@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.local-life.reservation-redemption.reconcile@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "scn.local-life.reservation-redemption.reconcile@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "fn.local-life.reservation-redemption.reconcile@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "rule.local-life.reservation-redemption.reconcile@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "ux.local-life.reservation-redemption.reconcile@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "model.local-life.reservation-redemption@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "metric.local-life.reservation-redemption@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "flow.local-life.reservation-redemption@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "access.local-life.reservation-redemption@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "check.local-life.reservation-redemption@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.benefit.delivery-ledger@1",
+      "role": "REQUIRED",
+      "reason": "依适用条件复用的上游和邻接任务"
+    },
+    {
+      "ref": "cap.shop.lifecycle@2",
+      "role": "REQUIRED",
+      "reason": "依适用条件复用的上游和邻接任务"
+    },
+    {
+      "ref": "cap.payment.authoritative-confirmation@1",
+      "role": "OPTIONAL",
+      "reason": "依适用条件复用的上游和邻接任务"
+    },
+    {
+      "ref": "cap.support.case-routing@1",
+      "role": "OPTIONAL",
+      "reason": "依适用条件复用的上游和邻接任务"
+    }
+  ],
+  "relations": [
+    "rel.cap.local-life.reservation-redemption.contains.cap.local-life.reservation-redemption.booking@1",
+    "rel.cap.local-life.reservation-redemption.booking.has-scenario.scn.local-life.reservation-redemption.booking@1",
+    "rel.scn.local-life.reservation-redemption.booking.realized-by.fn.local-life.reservation-redemption.booking@1",
+    "rel.rule.local-life.reservation-redemption.booking.governs.fn.local-life.reservation-redemption.booking@1",
+    "rel.ux.local-life.reservation-redemption.booking.related-to.fn.local-life.reservation-redemption.booking@1",
+    "rel.cap.local-life.reservation-redemption.contains.cap.local-life.reservation-redemption.redeem@1",
+    "rel.cap.local-life.reservation-redemption.redeem.has-scenario.scn.local-life.reservation-redemption.redeem@1",
+    "rel.scn.local-life.reservation-redemption.redeem.realized-by.fn.local-life.reservation-redemption.redeem@1",
+    "rel.rule.local-life.reservation-redemption.redeem.governs.fn.local-life.reservation-redemption.redeem@1",
+    "rel.ux.local-life.reservation-redemption.redeem.related-to.fn.local-life.reservation-redemption.redeem@1",
+    "rel.cap.local-life.reservation-redemption.contains.cap.local-life.reservation-redemption.reconcile@1",
+    "rel.cap.local-life.reservation-redemption.reconcile.has-scenario.scn.local-life.reservation-redemption.reconcile@1",
+    "rel.scn.local-life.reservation-redemption.reconcile.realized-by.fn.local-life.reservation-redemption.reconcile@1",
+    "rel.rule.local-life.reservation-redemption.reconcile.governs.fn.local-life.reservation-redemption.reconcile@1",
+    "rel.ux.local-life.reservation-redemption.reconcile.related-to.fn.local-life.reservation-redemption.reconcile@1",
+    "rel.model.local-life.reservation-redemption.related-to.flow.local-life.reservation-redemption@1",
+    "rel.metric.local-life.reservation-redemption.related-to.flow.local-life.reservation-redemption@1",
+    "rel.access.local-life.reservation-redemption.related-to.flow.local-life.reservation-redemption@1",
+    "rel.check.local-life.reservation-redemption.related-to.flow.local-life.reservation-redemption@1",
+    "rel.cap.local-life.reservation-redemption.requires.cap.benefit.delivery-ledger@1",
+    "rel.cap.local-life.reservation-redemption.requires.cap.shop.lifecycle@1",
+    "rel.flow.local-life.reservation-redemption.related-to.cap.payment.authoritative-confirmation@1",
+    "rel.flow.local-life.reservation-redemption.related-to.cap.support.case-routing@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "门店定价、平台合同、发票、跨商户服务、到店反欺诈和实际结算数据待专业核验。",
+    "餐饮桌台点单、即时配送、部分退款与评价为后续可选批次。"
+  ],
+  "reviewTrigger": "来源、授权、边界或实际流程变化时复核"
+}

@@ -1540,6 +1540,95 @@
         "metric.support.first-response-within-sla@1",
         "access.support.ticket-disclosure@1"
       ]
+    },
+    "module.automotive.test-drive": {
+      "depth": "D2",
+      "since": 70,
+      "anchors": [
+        "check.automotive.test-drive@1",
+        "cap.automotive.test-drive@1",
+        "case.automotive.test-drive.sources@1",
+        "cap.automotive.test-drive.request@1",
+        "scn.automotive.test-drive.request@1",
+        "fn.automotive.test-drive.request@1",
+        "rule.automotive.test-drive.request@1",
+        "ux.automotive.test-drive.request@1",
+        "cap.automotive.test-drive.operate@1",
+        "scn.automotive.test-drive.operate@1",
+        "fn.automotive.test-drive.operate@1",
+        "rule.automotive.test-drive.operate@1",
+        "ux.automotive.test-drive.operate@1",
+        "model.automotive.test-drive@1",
+        "metric.automotive.test-drive@1",
+        "flow.automotive.test-drive@1",
+        "access.automotive.test-drive@1"
+      ]
+    },
+    "module.local-life.reservation-redemption": {
+      "depth": "D2",
+      "since": 71,
+      "anchors": [
+        "check.local-life.reservation-redemption@1",
+        "cap.local-life.reservation-redemption@1",
+        "case.local-life.reservation-redemption.sources@1",
+        "cap.local-life.reservation-redemption.booking@1",
+        "scn.local-life.reservation-redemption.booking@1",
+        "fn.local-life.reservation-redemption.booking@1",
+        "rule.local-life.reservation-redemption.booking@1",
+        "ux.local-life.reservation-redemption.booking@1",
+        "cap.local-life.reservation-redemption.redeem@1",
+        "scn.local-life.reservation-redemption.redeem@1",
+        "fn.local-life.reservation-redemption.redeem@1",
+        "rule.local-life.reservation-redemption.redeem@1",
+        "ux.local-life.reservation-redemption.redeem@1",
+        "cap.local-life.reservation-redemption.reconcile@1",
+        "scn.local-life.reservation-redemption.reconcile@1",
+        "fn.local-life.reservation-redemption.reconcile@1",
+        "rule.local-life.reservation-redemption.reconcile@1",
+        "ux.local-life.reservation-redemption.reconcile@1",
+        "model.local-life.reservation-redemption@1",
+        "metric.local-life.reservation-redemption@1",
+        "flow.local-life.reservation-redemption@1",
+        "access.local-life.reservation-redemption@1"
+      ]
+    },
+    "module.ecommerce.store": {
+      "depth": "D3",
+      "since": 72,
+      "anchors": [
+        "check.shop.operating-identity@1",
+        "model.shop.operating-identity@1",
+        "access.shop.operational-data-boundary@1",
+        "tech.shop.qualification-revision@1"
+      ]
+    },
+    "module.retail.store-transfer": {
+      "depth": "D2",
+      "since": 73,
+      "anchors": [
+        "check.retail.store-transfer@1",
+        "cap.retail.store-transfer@1",
+        "case.retail.store-transfer.sources@1",
+        "cap.retail.store-transfer.supply@1",
+        "scn.retail.store-transfer.supply@1",
+        "fn.retail.store-transfer.supply@1",
+        "rule.retail.store-transfer.supply@1",
+        "ux.retail.store-transfer.supply@1",
+        "cap.retail.store-transfer.receive@1",
+        "scn.retail.store-transfer.receive@1",
+        "fn.retail.store-transfer.receive@1",
+        "rule.retail.store-transfer.receive@1",
+        "ux.retail.store-transfer.receive@1",
+        "cap.retail.store-transfer.pickup@1",
+        "scn.retail.store-transfer.pickup@1",
+        "fn.retail.store-transfer.pickup@1",
+        "rule.retail.store-transfer.pickup@1",
+        "ux.retail.store-transfer.pickup@1",
+        "model.retail.store-transfer@1",
+        "metric.retail.store-transfer@1",
+        "flow.retail.store-transfer@1",
+        "access.retail.store-transfer@1"
+      ]
     }
   },
   "flows": {
@@ -4554,6 +4643,93 @@
           "from": "答复与停表",
           "to": "关闭后续办",
           "evidence": "按关单状态处理新消息"
+        }
+      ]
+    },
+    "flow.automotive.test-drive@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "选择车型、门店和候选时段",
+          "lane": "意向车主"
+        },
+        {
+          "label": "门店核车、改约与到店交接",
+          "lane": "经销商试驾顾问"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "选择车型、门店和候选时段",
+          "to": "门店核车、改约与到店交接",
+          "evidence": "创建预约时仅使用本次已授权联系方式，返回明确确认或待店确认，并提供同一请求的状态查询。"
+        }
+      ]
+    },
+    "flow.local-life.reservation-redemption@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "消费者选择门店及服务时段",
+          "lane": "顾客"
+        },
+        {
+          "label": "门店到店验券与异常恢复",
+          "lane": "门店核销员"
+        },
+        {
+          "label": "核销、撤销与账务结果勾对",
+          "lane": "商户运营与账务"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "消费者选择门店及服务时段",
+          "to": "门店到店验券与异常恢复",
+          "evidence": "用户查到当前预约、门店、服务时长及改约入口。预约不会改变已付、券核销和实际履约记录。"
+        },
+        {
+          "from": "门店到店验券与异常恢复",
+          "to": "核销、撤销与账务结果勾对",
+          "evidence": "权威渠道确认后才生成已核销回执。部分使用仍保留另一张券。误核销撤回有自己的权威回执及结算差异项。"
+        }
+      ]
+    },
+    "flow.retail.store-transfer@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "总部按门店销量和在途配货",
+          "lane": "总部商品与补货运营"
+        },
+        {
+          "label": "门店扫码点收和差异确认",
+          "lane": "目的店门店库存岗"
+        },
+        {
+          "label": "顾客查询当前可提或改期",
+          "lane": "自提客户"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "总部按门店销量和在途配货",
+          "to": "门店扫码点收和差异确认",
+          "evidence": "调拨草案有原要货单引用及每行的批准量。未发运的额度不能显示为目的店已入库。"
+        },
+        {
+          "from": "门店扫码点收和差异确认",
+          "to": "顾客查询当前可提或改期",
+          "evidence": "实收的合格件才进入可售。坏件进入隔离或退回，少到数量仍是差异或在途。重发同一扫码回读原凭证。"
         }
       ]
     }

@@ -1,0 +1,374 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-72",
+  "batchId": "batch.industry-reuse-quality",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "model.shop.operating-identity",
+      "version": 1,
+      "type": "DOMAIN_MODEL",
+      "title": "经营主体、店铺与渠道门店映射模型",
+      "summary": "一个受理版本只核准一个明确经营范围。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.shop",
+        "terminal": "terminal.ops"
+      },
+      "scope": "限定平台经营店铺的经营主体、渠道门店映射、经营资格决定与停用后的必要历史回读。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "entities": "经营主体有多个店铺；店铺与渠道门店编号通过生效映射关联；资格决定引用申请和锁定证据版本；配置版本独立。",
+        "identity": "内部店铺 ID 用于历史订单定位，外部门店号按平台及经营主体分域。店铺合并或搬迁保留两套旧映射有效期。",
+        "invariants": "渠道名称与展示发布不能变更历史交易归属。换主体需重新授予经营和数据范围，禁止把老主体资金归到新店。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "一个受理版本只核准一个明确经营范围。"
+        }
+      ]
+    },
+    {
+      "id": "access.shop.operational-data-boundary",
+      "version": 1,
+      "type": "ACCESS_PATTERN",
+      "title": "店铺招商、店员与平台运营的访问边界",
+      "summary": "商户能维护自己的草稿和营业入口，审核岗有权查本次合法证据，客服根据独立授权回读历史订单。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.shop",
+        "terminal": "terminal.ops"
+      },
+      "scope": "限定平台经营店铺的经营主体、渠道门店映射、经营资格决定与停用后的必要历史回读。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "subjects": "商家管理员、店员、区域审核人、平台支持。",
+        "policy": "按主体、店铺、渠道和动作校验当前授权，关闭经营后仅保留经过核定的售后与账务访问。",
+        "denials": "禁止旧店员向新店转出客户资料；暂停接单不得用作无授权读取原证件的理由。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "商户能维护自己的草稿和营业入口，审核岗有权查本次合法证据，客服根据独立授权回读历史订单。"
+        }
+      ]
+    },
+    {
+      "id": "tech.shop.qualification-revision",
+      "version": 1,
+      "type": "TECHNIQUE",
+      "title": "店铺经营和历史可读性分开的版本恢复",
+      "summary": "内外门店映射、经营资格和前台可见状态各自带修订，避免停店导致历史交易或核销不可追。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.shop",
+        "terminal": "terminal.ops"
+      },
+      "scope": "限定平台经营店铺的经营主体、渠道门店映射、经营资格决定与停用后的必要历史回读。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "fit": "同一门店跨渠道运营，资质到期或店铺停业，仍有原生效期间的订单和客诉。",
+        "mechanism": "按当前申请和授权提交经营决定，使用主体及渠道映射的有效期间解析历史订单。重放晚到准入结果先校验当前决定版本；失效动作只回审计与差异。",
+        "tradeoff": "保存旧映射和证据版本增加读回成本，但可分开判断当前经营与历史处理权。受限附件继续按访问策略过滤。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "内外门店映射、经营资格和前台可见状态各自带修订，避免停店导致历史交易或核销不可追。"
+        }
+      ]
+    },
+    {
+      "id": "check.shop.operating-identity",
+      "version": 1,
+      "type": "CHECK",
+      "title": "跨渠道停业和历史单核对",
+      "summary": "A 停接且有权客服能查原单，B 仍展示待核状态。旧批准不恢复当前经营资格，渠道编号不改变旧单归属，新团队不能查询未授权客户。",
+      "classification": {
+        "topic": "ecommerce",
+        "domain": "domain.shop",
+        "terminal": "terminal.ops"
+      },
+      "scope": "限定平台经营店铺的经营主体、渠道门店映射、经营资格决定与停用后的必要历史回读。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "构拟店铺原经营者甲在两个渠道办店，原订单尚有售后。渠道 A 停接，渠道 B 正在复审；甲将另一店委托给新团队。",
+        "action": "分别回读两渠道的当前经营状态、旧订单权限及资质版本。模拟旧批准晚到、下游已接收同一事件，以及新团队查询旧主体的订单。",
+        "assertions": "A 停接且有权客服能查原单，B 仍展示待核状态。旧批准不恢复当前经营资格，渠道编号不改变旧单归属，新团队不能查询未授权客户。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "A 停接且有权客服能查原单，B 仍展示待核状态。旧批准不恢复当前经营资格，渠道编号不改变旧单归属，新团队不能查询未授权客户。"
+        }
+      ]
+    },
+    {
+      "id": "tech.crm.lead-ownership-replay",
+      "version": 1,
+      "type": "TECHNIQUE",
+      "title": "渠道线索归并和当前负责人回读",
+      "summary": "以来源身份与当前客户连接并行核对，旧认领回执不能覆盖改派。",
+      "classification": {
+        "topic": "crm",
+        "domain": "domain.crm",
+        "terminal": "terminal.ops"
+      },
+      "scope": "通用销售线索接手、重复认领和来自行业渠道的脱敏授权。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "fit": "官网及合作渠道同时进入，已有主客户但新来源单独授权，需要避免重复触达。",
+        "mechanism": "以工作空间和渠道外部回执作幂等，保留一个当前负责人及每次请求版本。用当前联系人许可和队列版本核对触达；仅记录拒绝回执时保持原负责人与最小披露。",
+        "tradeoff": "不能凭邮箱相同跨团队自动合并，需要明确可见范围和人工裁决。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "以来源身份与当前客户连接并行核对，旧认领回执不能覆盖改派。"
+        }
+      ]
+    },
+    {
+      "id": "tech.support.case-followup-replay",
+      "version": 1,
+      "type": "TECHNIQUE",
+      "title": "工单、渠道消息和关单续单的幂等恢复",
+      "summary": "原事件唯一，关单时与迟到回复用当前状态裁决。",
+      "classification": {
+        "topic": "support",
+        "domain": "domain.support-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "客服工单在改派、已关闭续办及 SLA 独立计时中的技术恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "fit": "同一渠道重复通知，受理同时遇到接手、已关闭和旧计时更新。",
+        "mechanism": "按服务组织、渠道及事件键去重。读取工单与责任版本，已关闭确定时写入唯一续单及原单引用，授权复核后输出公开字段。未知发送结果先查消息凭证，不重置旧时钟。",
+        "tradeoff": "续单和派发可有独立重试；内部消息永不自动继承到客户可见结果，须验证迁移策略。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "原事件唯一，关单时与迟到回复用当前状态裁决。"
+        }
+      ]
+    },
+    {
+      "id": "metric.commercial.cps-net-settlement",
+      "version": 1,
+      "type": "METRIC",
+      "title": "净有效 CPS 佣金和冲减率",
+      "summary": "当期成交确认与退款冲回按有效分摊及最终渠道归属统计。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "限定按订单成交确认的渠道佣金，跨服务、车型或有效线索收费须再按合同选型。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "population": "观察期内已确认可结算的原订单行，按渠道、活动、合同版本及币种分组；冻结分母并保留迟到追踪截止时间。",
+        "calculation": "构拟确认 20 笔为 500 元，结算后有效冲减 50 元，净佣金 450 元，冲减率 10%。退款先按原订单行合同归属核算。",
+        "exclusions": "撤销中的未确认退款另报。排除测试交易、重复回执和别币种金额的直接相加。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "当期成交确认与退款冲回按有效分摊及最终渠道归属统计。"
+        }
+      ]
+    },
+    {
+      "id": "access.commercial.cps-settlement-roles",
+      "version": 1,
+      "type": "ACCESS_PATTERN",
+      "title": "推广、商家和财务查不同佣金依据",
+      "summary": "各参与方只见适用明细并按权限制单、对账或申诉。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "限定按订单成交确认的渠道佣金，跨服务、车型或有效线索收费须再按合同选型。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "subjects": "渠道推广者、商户运营、平台风控与财务。",
+        "policy": "推广者看本人归因和结算摘要，财务以有权账单及原事件复算。订单详情只对有权主体开放。",
+        "denials": "未经授权不得导出消费者完整身份，不得由渠道自行修改权威成交或退款。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "各参与方只见适用明细并按权限制单、对账或申诉。"
+        }
+      ]
+    },
+    {
+      "id": "tech.commercial.cps-replay-reconcile",
+      "version": 1,
+      "type": "TECHNIQUE",
+      "title": "成交佣金以原合同和订单行冲减",
+      "summary": "锁定有效归因和版本，返回可复算佣金回执。",
+      "classification": {
+        "topic": "commercialization",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "限定按订单成交确认的渠道佣金，跨服务、车型或有效线索收费须再按合同选型。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "fit": "异步成交、部分退款及退款晚于原结算，外部渠道重复投递。",
+        "mechanism": "以归因主体、订单行和有效归属版本生成结算待办。退款通过原行分摊和事件键确认金额，在允许期间开冲减回执，重放按原编号读回。",
+        "tradeoff": "持有原合同和归因快照以审计。跨期、退款未知或争议走对账，禁止把冲减隐式写回已出原账。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "锁定有效归因和版本，返回可复算佣金回执。"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.access.shop.operational-data-boundary.related-to.model.shop.operating-identity",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "access.shop.operational-data-boundary@1",
+      "target": "model.shop.operating-identity@1",
+      "reason": "页面按此权限判断对象范围及可回显字段。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.access.shop.operational-data-boundary.related-to.rule.shop.evidence",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "access.shop.operational-data-boundary@1",
+      "target": "rule.shop.evidence@2",
+      "reason": "页面按此权限判断对象范围及可回显字段。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.tech.shop.qualification-revision.related-to.model.shop.operating-identity",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "tech.shop.qualification-revision@1",
+      "target": "model.shop.operating-identity@1",
+      "reason": "跨渠道映射、申请和决定版本是恢复的定位键。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.shop.operating-identity.related-to.tech.shop.qualification-revision",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.shop.operating-identity@1",
+      "target": "tech.shop.qualification-revision@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.tech.crm.lead-ownership-replay.related-to.check.crm.lead-handoff-once",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "tech.crm.lead-ownership-replay@1",
+      "target": "check.crm.lead-handoff-once@1",
+      "reason": "用两并发认领和既有归属核对结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.crm.lead-routing.requires.cap.crm.customer-records",
+      "version": 1,
+      "type": "REQUIRES",
+      "source": "cap.crm.lead-routing@1",
+      "target": "cap.crm.customer-records@1",
+      "reason": "客户标识和独立授权来自原主档。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "strength": "SOFT"
+    },
+    {
+      "id": "rel.tech.support.case-followup-replay.related-to.check.support.case-routing",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "tech.support.case-followup-replay@1",
+      "target": "check.support.case-routing@1",
+      "reason": "使用 R69 已有的改派、停表与关单联合案例落验。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.access.commercial.cps-settlement-roles.related-to.check.commercial.cps-ops",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "access.commercial.cps-settlement-roles@1",
+      "target": "check.commercial.cps-ops@1",
+      "reason": "页面按此权限判断对象范围及可回显字段。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.access.commercial.cps-settlement-roles.related-to.metric.commercial.cps-net-settlement",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "access.commercial.cps-settlement-roles@1",
+      "target": "metric.commercial.cps-net-settlement@1",
+      "reason": "页面按此权限判断对象范围及可回显字段。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.tech.commercial.cps-replay-reconcile.related-to.check.commercial.cps-ops",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "tech.commercial.cps-replay-reconcile@1",
+      "target": "check.commercial.cps-ops@1",
+      "reason": "验证落账与冲减均追到同一合同和权威交易。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.commercialization.cps.requires.cap.payment.refund-reconcile",
+      "version": 1,
+      "type": "REQUIRES",
+      "source": "cap.commercialization.cps@1",
+      "target": "cap.payment.refund-reconcile@1",
+      "reason": "只有支付权威退款结果可用于冲减已归佣金。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "strength": "SOFT"
+    }
+  ]
+}

@@ -1288,6 +1288,25 @@ test("R68 和 R69 的交接原型按发行可用，旧发行继续保留原范�
   await expect(page.getByRole("link", { name: /客户服务与工单/ })).toHaveCount(0);
 });
 
+test("三个行业方案的岗位原型及可复算案例按发行打开", async ({ page }) => {
+  await authenticate(page, "/knowledge/ux.automotive.test-drive.request/1?release=70");
+  const preview = page.locator("#preview");
+  const steps = preview.getByRole("navigation", { name: "原型操作流程" });
+  await steps.getByRole("button", { name: "查看预约结果", exact: true }).press("Enter");
+  await expect(preview.locator(".prototype-canvas")).toContainText("稳定请求编号");
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/knowledge/ux.local-life.reservation-redemption.redeem/1?release=71");
+  await steps.getByRole("button", { name: "回读与检查撤销", exact: true }).click();
+  await expect(preview.locator(".prototype-canvas")).toContainText("原核销凭证");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+
+  await page.goto("/knowledge/check.retail.store-transfer/1?release=73");
+  await expect(page.getByRole("figure", { name: "构拟 10 件分批签收 · 模拟数据" })).toBeVisible();
+  await page.goto("/map?release=69");
+  await expect(page.getByRole("link", { name: /汽车交易与营销|本地生活服务|连锁零售/ })).toHaveCount(0);
+});
+
 test("薄弱项保留非空栏目的编辑证据，并将问题带入建设任务", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await authenticate(page, "/workbench?release=44");

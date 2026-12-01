@@ -1,0 +1,58 @@
+{
+  "release": 73,
+  "modules": [
+    {
+      "module": "module.automotive.test-drive",
+      "pack": "pkg.solution.automotive-test-drive@1",
+      "check": "check.automotive.test-drive@1",
+      "menus": 2,
+      "researchReferences": 21,
+      "sources": 4,
+      "planningReferences": 3,
+      "assistantReferences": [
+        "rule.automotive.test-drive.operate@1",
+        "check.automotive.test-drive@1",
+        "flow.automotive.test-drive@1",
+        "fn.automotive.test-drive.operate@1",
+        "scn.automotive.test-drive.operate@1",
+        "cap.automotive.test-drive.operate@1"
+      ]
+    },
+    {
+      "module": "module.local-life.reservation-redemption",
+      "pack": "pkg.solution.local-life-reservation-redemption@1",
+      "check": "check.local-life.reservation-redemption@1",
+      "menus": 3,
+      "researchReferences": 27,
+      "sources": 5,
+      "planningReferences": 3,
+      "assistantReferences": [
+        "check.local-life.reservation-redemption@1",
+        "rule.local-life.reservation-redemption.redeem@1",
+        "flow.local-life.reservation-redemption@1",
+        "model.local-life.reservation-redemption@1",
+        "cap.local-life.reservation-redemption.redeem@1",
+        "fn.local-life.reservation-redemption.redeem@1"
+      ]
+    },
+    {
+      "module": "module.retail.store-transfer",
+      "pack": "pkg.solution.retail-store-transfer@1",
+      "check": "check.retail.store-transfer@1",
+      "menus": 3,
+      "researchReferences": 26,
+      "sources": 4,
+      "planningReferences": 3,
+      "assistantReferences": [
+        "flow.retail.store-transfer@1",
+        "check.retail.store-transfer@1",
+        "model.retail.store-transfer@1",
+        "rule.retail.store-transfer.receive@1",
+        "case.retail.store-transfer.sources@1",
+        "access.retail.store-transfer@1"
+      ]
+    }
+  ],
+  "mcpRequests": 9,
+  "store": "ENGINEERING_READY"
+}

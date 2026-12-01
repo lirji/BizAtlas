@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-73",
+  "id": "pkg.solution.retail-store-transfer",
+  "version": 1,
+  "kind": "SOLUTION",
+  "title": "连锁门店补货调拨与到店自提行业解决方案",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "以连锁零售门店的缺货、补货、部分到货和履约承诺为核心。围绕总部商品与经营、品牌直营或加盟、门店 POS、会员、收款、调拨及结算形成组合。",
+  "members": [
+    {
+      "ref": "check.retail.store-transfer@1",
+      "role": "REQUIRED",
+      "reason": "走查行业核心任务和异常"
+    },
+    {
+      "ref": "flow.retail.store-transfer@1",
+      "role": "REQUIRED",
+      "reason": "跨系统交付阶段及权威交接"
+    },
+    {
+      "ref": "cap.scm.transfer-control@1",
+      "role": "REQUIRED",
+      "reason": "沿用发运、在途、签收和剩余数量的权威协同。"
+    },
+    {
+      "ref": "cap.shop.lifecycle@2",
+      "role": "OPTIONAL",
+      "reason": "推荐：明确直营或加盟门店范围的有效期及经营权。"
+    },
+    {
+      "ref": "cap.payment.authoritative-confirmation@1",
+      "role": "OPTIONAL",
+      "reason": "推荐：以支付权威结果和允许的自提作为发货条件。"
+    },
+    {
+      "ref": "cap.commercialization.cps@1",
+      "role": "OPTIONAL",
+      "reason": "如配置渠道推广，在合同授权下单独处理成交与退款。"
+    }
+  ],
+  "relations": [],
+  "dependsOn": [
+    "pkg.module.retail-store-transfer@1"
+  ],
+  "gaps": [
+    "加盟店跨法人的存货权属、配销价、税、账期和库存损耗核销需授权合作凭证。",
+    "餐饮桌台、熟食效期、称重和离线收银待后续按行业取证。"
+  ],
+  "reviewTrigger": "各经营主体、资金/许可、资源状态或渠道适用条件变化时复核"
+}

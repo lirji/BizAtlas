@@ -1,0 +1,168 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-73",
+  "id": "pkg.module.retail-store-transfer",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "连锁门店跨店调拨及可提货确认系统研究包",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "以连锁零售门店的缺货、补货、部分到货和履约承诺为核心。围绕总部商品与经营、品牌直营或加盟、门店 POS、会员、收款、调拨及结算形成组合。",
+  "members": [
+    {
+      "ref": "cap.retail.store-transfer@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "case.retail.store-transfer.sources@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.retail.store-transfer.supply@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "scn.retail.store-transfer.supply@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "fn.retail.store-transfer.supply@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "rule.retail.store-transfer.supply@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "ux.retail.store-transfer.supply@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.retail.store-transfer.receive@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "scn.retail.store-transfer.receive@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "fn.retail.store-transfer.receive@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "rule.retail.store-transfer.receive@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "ux.retail.store-transfer.receive@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.retail.store-transfer.pickup@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "scn.retail.store-transfer.pickup@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "fn.retail.store-transfer.pickup@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "rule.retail.store-transfer.pickup@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "ux.retail.store-transfer.pickup@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "model.retail.store-transfer@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "metric.retail.store-transfer@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "flow.retail.store-transfer@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "access.retail.store-transfer@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "check.retail.store-transfer@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.scm.transfer-control@1",
+      "role": "REQUIRED",
+      "reason": "依适用条件复用的上游和邻接任务"
+    },
+    {
+      "ref": "cap.shop.lifecycle@2",
+      "role": "OPTIONAL",
+      "reason": "依适用条件复用的上游和邻接任务"
+    },
+    {
+      "ref": "cap.payment.authoritative-confirmation@1",
+      "role": "OPTIONAL",
+      "reason": "依适用条件复用的上游和邻接任务"
+    }
+  ],
+  "relations": [
+    "rel.cap.retail.store-transfer.contains.cap.retail.store-transfer.supply@1",
+    "rel.cap.retail.store-transfer.supply.has-scenario.scn.retail.store-transfer.supply@1",
+    "rel.scn.retail.store-transfer.supply.realized-by.fn.retail.store-transfer.supply@1",
+    "rel.rule.retail.store-transfer.supply.governs.fn.retail.store-transfer.supply@1",
+    "rel.ux.retail.store-transfer.supply.related-to.fn.retail.store-transfer.supply@1",
+    "rel.cap.retail.store-transfer.contains.cap.retail.store-transfer.receive@1",
+    "rel.cap.retail.store-transfer.receive.has-scenario.scn.retail.store-transfer.receive@1",
+    "rel.scn.retail.store-transfer.receive.realized-by.fn.retail.store-transfer.receive@1",
+    "rel.rule.retail.store-transfer.receive.governs.fn.retail.store-transfer.receive@1",
+    "rel.ux.retail.store-transfer.receive.related-to.fn.retail.store-transfer.receive@1",
+    "rel.cap.retail.store-transfer.contains.cap.retail.store-transfer.pickup@1",
+    "rel.cap.retail.store-transfer.pickup.has-scenario.scn.retail.store-transfer.pickup@1",
+    "rel.scn.retail.store-transfer.pickup.realized-by.fn.retail.store-transfer.pickup@1",
+    "rel.rule.retail.store-transfer.pickup.governs.fn.retail.store-transfer.pickup@1",
+    "rel.ux.retail.store-transfer.pickup.related-to.fn.retail.store-transfer.pickup@1",
+    "rel.model.retail.store-transfer.related-to.flow.retail.store-transfer@1",
+    "rel.metric.retail.store-transfer.related-to.flow.retail.store-transfer@1",
+    "rel.access.retail.store-transfer.related-to.flow.retail.store-transfer@1",
+    "rel.check.retail.store-transfer.related-to.flow.retail.store-transfer@1",
+    "rel.cap.retail.store-transfer.requires.cap.scm.transfer-control@1",
+    "rel.flow.retail.store-transfer.related-to.cap.shop.lifecycle@1",
+    "rel.flow.retail.store-transfer.related-to.cap.payment.authoritative-confirmation@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "加盟店跨法人的存货权属、配销价、税、账期和库存损耗核销需授权合作凭证。",
+    "餐饮桌台、熟食效期、称重和离线收银待后续按行业取证。"
+  ],
+  "reviewTrigger": "来源、授权、边界或实际流程变化时复核"
+}
