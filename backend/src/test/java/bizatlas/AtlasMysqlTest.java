@@ -16,6 +16,7 @@ import java.net.CookiePolicy;
 import java.net.URI;
 import java.net.http.*;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.*;
@@ -319,6 +320,28 @@ class AtlasMysqlTest {
         assertEquals("逐行查回执", get(owner, path + "?revision=1").path("context").path("goal").asText());
         assertEquals(release, get(owner, path + "/export?revision=1").path("release").asInt());
         assertEquals(404, http(reader, "GET", path + "/export?revision=1", null, Map.of()).statusCode());
+        if (release >= 46) verifyRecallRecommendations(owner, release);
+    }
+
+    private void verifyRecallRecommendations(HttpClient owner, int release) throws Exception {
+        String module = "module.discovery.retrieval";
+        for (String goal : List.of("召回", "搜索召回", "召回老客", "商品召回", "排除召回", "召回，必须召回老客")) {
+            var body = json.writeValueAsString(Map.of("release", release, "context", Map.of("goal", goal, "systems", List.of())));
+            var response = http(owner, "POST", "/projects/recommendations", body, csrfHeaders(owner));
+            assertEquals(200, response.statusCode());
+            var result = json.readTree(response.body());
+            var matched = result.path("candidates").valueStream()
+                    .filter(row -> module.equals(row.path("choice").path("module").asText())).findFirst();
+            if (List.of("召回", "搜索召回", "召回，必须召回老客").contains(goal)) {
+                var choice = matched.orElseThrow();
+                assertEquals("RECOMMENDED", choice.path("choice").path("decision").asText());
+                assertFalse(choice.path("evidence").isEmpty());
+            } else {
+                assertTrue(matched.isEmpty(), goal);
+            }
+            if ("排除召回".equals(goal)) assertTrue(result.path("excluded").valueStream()
+                    .anyMatch(value -> "召回策略".equals(value.asText())));
+        }
     }
 
     private Map<String, String> csrfHeaders(HttpClient client) throws Exception {

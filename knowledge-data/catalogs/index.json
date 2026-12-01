@@ -1,5 +1,5 @@
 {
-  "version": "seed-45",
+  "version": "seed-46",
   "classification": {
     "terminal": [
       "terminal.ops",
@@ -2239,18 +2239,22 @@
               "children": [
                 {
                   "level": "L2",
-                  "title": "同义词复核",
-                  "status": "PLANNED",
+                  "title": "同义词方向审批与品牌冲突复核",
+                  "status": "CANDIDATE",
                   "children": [
                     {
                       "level": "L3",
-                      "title": "同义词生效回查",
-                      "status": "PLANNED",
+                      "title": "同义词线上生效与索引探测",
+                      "status": "CANDIDATE",
                       "children": [],
-                      "key": "planned-52f1777e03ec"
+                      "key": "planned-52f1777e03ec",
+                      "definition": "核对提交、索引分析器和真实读请求是否已经切到同一有效版本。",
+                      "ref": "cap.search.synonym-effectiveness@1"
                     }
                   ],
-                  "key": "planned-3c4937e8d1a3"
+                  "key": "planned-3c4937e8d1a3",
+                  "definition": "开展词向、同音词和型号保护成对校验，审批挂到经回放的具体词表、索引及站点。",
+                  "ref": "cap.search.synonym-approval@1"
                 },
                 {
                   "level": "L2",
@@ -2263,10 +2267,12 @@
                 },
                 {
                   "level": "L2",
-                  "title": "索引生效核对",
-                  "status": "PLANNED",
+                  "title": "索引变更与查询生效核对",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-c6012d96e8e5"
+                  "key": "planned-c6012d96e8e5",
+                  "definition": "追查索引能正常检索但新商品、过滤字段或词表版本未生效的责任点。",
+                  "ref": "cap.search.index-propagation@1"
                 }
               ]
             },
@@ -2518,39 +2524,49 @@
           "groups": [
             {
               "level": "L1",
-              "title": "检索与推荐实验",
-              "status": "PLANNED",
+              "title": "站内检索与推荐策略实验",
+              "status": "CANDIDATE",
               "children": [
                 {
                   "level": "L2",
-                  "title": "流量范围",
-                  "status": "PLANNED",
+                  "title": "流量资格、互斥与固定分配",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-24269cdbd184"
+                  "key": "planned-24269cdbd184",
+                  "definition": "给一次实验确定资格、随机单位、分配比例及排他层。",
+                  "ref": "cap.search.experiment-assignment@1"
                 },
                 {
                   "level": "L2",
-                  "title": "对照策略",
-                  "status": "PLANNED",
+                  "title": "对照快照与变更指纹",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-835600fe3cac"
+                  "key": "planned-835600fe3cac",
+                  "definition": "冻结基线、变体和目标指标，区分实验因素与同时发布的库存/词表变化。",
+                  "ref": "cap.search.experiment-control@1"
                 },
                 {
                   "level": "L2",
-                  "title": "延迟和空结果护栏",
-                  "status": "PLANNED",
+                  "title": "样本完整性、无结果与延迟护栏",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-637f305fe2e1"
+                  "key": "planned-637f305fe2e1",
+                  "definition": "先检查分组和曝光完整性，再按预注册口径读取无结果及延迟护栏。",
+                  "ref": "cap.search.experiment-guardrails@1"
                 },
                 {
                   "level": "L2",
-                  "title": "回退版本",
-                  "status": "PLANNED",
+                  "title": "停试、路由回退及恢复确认",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-76c22d48204d"
+                  "key": "planned-76c22d48204d",
+                  "definition": "停止新分配后按原版恢复读路径并核对滞后实例。",
+                  "ref": "cap.search.experiment-recovery@1"
                 }
               ],
-              "key": "planned-edea02cf5107"
+              "key": "planned-edea02cf5107",
+              "definition": "将站内搜索和推荐变更绑定随机分配、唯一曝光口径、护栏、回退和结论。",
+              "ref": "cap.search.controlled-experiment@1"
             },
             {
               "key": "node.cap.discovery.experiment",
@@ -2607,7 +2623,33 @@
                 "cap.search.query-governance@1",
                 "fn.search.evaluate-synonym@1",
                 "scn.search.synonym-check@1",
-                "ux.search.synonym-review@1"
+                "ux.search.synonym-review@1",
+                "scn.search.zero-result-investigation@1",
+                "fn.search.query-replay@1",
+                "metric.search.zero-result-rate@1",
+                "rule.search.directional-expansion@1",
+                "scn.search.synonym-sku-conflict@1",
+                "fn.search.synonym-exception-review@1",
+                "ux.search.synonym-change-review@1",
+                "rule.search.lexicon-live-gate@1",
+                "case.search.synonym-platform-semantics@1"
+              ],
+              "definition": "搜索运营把热词、空结果和申诉分给词表、可售、分类和索引岗位，追查原因与版本。",
+              "objects": [
+                "原词",
+                "语种",
+                "站点",
+                "影响",
+                "责任队列"
+              ],
+              "lifecycle": [
+                "聚合",
+                "分类",
+                "复核",
+                "验收"
+              ],
+              "gaps": [
+                "未获取真实热词和投诉分布。"
               ]
             },
             {
@@ -2638,20 +2680,33 @@
               "title": "分词与纠错",
               "domain": "domain.search",
               "refs": [
-                "cap.discovery.spelling@1"
+                "cap.discovery.spelling@1",
+                "ux.search.query-diagnostics@1",
+                "fn.search.query-replay@1",
+                "rule.search.directional-expansion@1",
+                "scn.search.spelling-correction-choice@1",
+                "fn.search.decide-typo-route@1",
+                "ux.search.typo-sample-queue@1",
+                "rule.search.protected-query-order@1",
+                "case.search.synonym-platform-semantics@1",
+                "flow.search.lexicon-change-and-recovery@1"
               ],
-              "definition": "给出可信纠错和可回退原词，保护精确型号。",
+              "definition": "对拼写替换、低置信建议与精确识别给出不同决策，支持原词查询和撤回误纠。",
               "objects": [
-                "用户输入错别字或相邻连写型号"
+                "原词",
+                "建议词",
+                "理由",
+                "型号保护",
+                "有效版本"
               ],
               "lifecycle": [
-                "生成候选",
-                "保护业务词",
-                "回放查准与查询量",
-                "展示可撤销纠错"
+                "候选",
+                "保护判断",
+                "给建议或应用",
+                "纠错回执"
               ],
               "gaps": [
-                "少量词、地区词典和误纠投诉样本待验证"
+                "实际置信阈值和分词词表需用站点样本核证。"
               ]
             },
             {
@@ -2662,8 +2717,44 @@
                 "cap.search.query-governance@1",
                 "fn.search.evaluate-synonym@1",
                 "scn.search.synonym-check@1",
-                "ux.search.synonym-review@1"
-              ]
+                "ux.search.synonym-review@1",
+                "rule.search.directional-expansion@1",
+                "fn.search.release-policy@1",
+                "flow.search.policy-release@1",
+                "check.search.exact-term-guard@1",
+                "cap.search.synonym-approval@1",
+                "scn.search.synonym-sku-conflict@1",
+                "fn.search.synonym-exception-review@1",
+                "rule.search.protected-query-order@1",
+                "ux.search.synonym-change-review@1",
+                "cap.search.synonym-effectiveness@1",
+                "scn.search.synonym-index-drift@1",
+                "fn.search.inspect-live-lexicon@1",
+                "rule.search.lexicon-live-gate@1",
+                "ux.search.lexicon-release-receipts@1",
+                "flow.search.lexicon-change-and-recovery@1",
+                "case.search.synonym-platform-semantics@1",
+                "check.search.synonym-design-walkthrough@1"
+              ],
+              "definition": "保留原查询、方向、对象和线上版本，对同义词提报、复核、发布及回滚给出可回查回执。",
+              "objects": [
+                "词表组",
+                "语言及站点",
+                "歧义查询",
+                "发布批次",
+                "探测回执"
+              ],
+              "lifecycle": [
+                "待复核",
+                "回放通过",
+                "已审批待生效",
+                "生效或漂移",
+                "退回或回滚"
+              ],
+              "gaps": [
+                "真实行业词库样本、词源权利及上线时限待独立核验。"
+              ],
+              "researchPack": "pkg.module.synonym-operations@1"
             },
             {
               "key": "module.discovery.retrieval",
@@ -2683,7 +2774,8 @@
                 "flow.completeness.retrieval-diagnostics.handoff@1",
                 "metric.completeness.retrieval-diagnostics.measure@1",
                 "check.completeness.retrieval-diagnostics.acceptance@1",
-                "case.completeness.retrieval-diagnostics.comparison@1"
+                "case.completeness.retrieval-diagnostics.comparison@1",
+                "check.search.planning-recall-vocabulary@1"
               ],
               "definition": "定位候选在哪一路、哪个裁决阶段消失，操作在授权地区和实验配置内执行。",
               "objects": [
@@ -2735,7 +2827,13 @@
                 "cap.search.retrieval@2",
                 "scn.search.empty@2",
                 "fn.search.evaluate-synonym@1",
-                "ux.search.synonym-review@1"
+                "ux.search.synonym-review@1",
+                "cap.search.index-propagation@1",
+                "scn.search.fresh-index-mismatch@1",
+                "ux.search.lexicon-release-receipts@1",
+                "fn.search.inspect-live-lexicon@1",
+                "flow.search.lexicon-change-and-recovery@1",
+                "rule.search.lexicon-live-gate@1"
               ],
               "definition": "搜索运营定位真实查询的理解、召回与排序问题，受控修改词表和运营策略，并追踪发布后的相关性与可见性。",
               "objects": [
@@ -3163,22 +3261,53 @@
               "title": "对照实验",
               "domain": "domain.experiment",
               "refs": [
-                "cap.discovery.experiment@1"
+                "cap.discovery.experiment@1",
+                "fn.search.release-policy@1",
+                "metric.search.zero-result-rate@1",
+                "rule.search.directional-expansion@1",
+                "cap.search.controlled-experiment@1",
+                "cap.search.experiment-assignment@1",
+                "scn.search.experiment-overlap@1",
+                "fn.search.validate-experiment-traffic@1",
+                "cap.search.experiment-control@1",
+                "scn.search.experiment-control-drift@1",
+                "fn.search.lock-experiment-comparison@1",
+                "ux.search.experiment-plan@1",
+                "cap.search.experiment-guardrails@1",
+                "scn.search.experiment-invalid-sample@1",
+                "fn.search.check-experiment-integrity@1",
+                "rule.search.predeclared-stopping-rule@1",
+                "cap.search.experiment-recovery@1",
+                "scn.search.experiment-rollback-lag@1",
+                "fn.search.stop-and-prove-rollback@1",
+                "metric.search.experiment-integrity@1",
+                "model.search.experiment-release-contract@1",
+                "ux.search.experiment-stop-dashboard@1",
+                "case.search.experiment-system-comparison@1",
+                "flow.search.experiment-decision-flow@1",
+                "check.search.experiment-module-walkthrough@1"
               ],
-              "definition": "维护互斥分流、护栏及实验结论，使自然流量与广告表现可解释。",
+              "definition": "对站内商品搜索和推荐策略做固定分流、对照、护栏及停止回退。广告随出价学习和共享预算的实验另需专门设计。",
               "objects": [
-                "增长分析员比较新排序规则的因果效果"
+                "实验版本",
+                "随机单位及互斥层",
+                "对照快照",
+                "首次曝光",
+                "护栏事件",
+                "回退回执"
               ],
               "lifecycle": [
-                "设定主指标",
-                "按分组单位分流",
-                "核对流量污染",
-                "监控护栏",
-                "解读结论"
+                "草拟方案",
+                "预检分流",
+                "曝光",
+                "观察或停试",
+                "回退与复验",
+                "认定结果或留待研究"
               ],
               "gaps": [
-                "跨端粘性、共享广告学习及样本量需独立研究"
-              ]
+                "实名登录与匿名粘性需合规核验；广告竞价干预和跨渠道学习未走查。"
+              ],
+              "researchPack": "pkg.module.site-search-experiments@1"
             }
           ]
         }

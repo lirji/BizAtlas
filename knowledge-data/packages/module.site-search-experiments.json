@@ -1,0 +1,158 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-46",
+  "id": "pkg.module.site-search-experiments",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "站内搜索与推荐实验运营及回退",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "对站内商品搜索和推荐策略做固定分流、对照、护栏及停止回退。广告随出价学习和共享预算的实验另需专门设计。",
+  "members": [
+    {
+      "ref": "cap.search.controlled-experiment@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.search.experiment-assignment@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "scn.search.experiment-overlap@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "fn.search.validate-experiment-traffic@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.search.experiment-control@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "scn.search.experiment-control-drift@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "fn.search.lock-experiment-comparison@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "ux.search.experiment-plan@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.search.experiment-guardrails@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "scn.search.experiment-invalid-sample@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "fn.search.check-experiment-integrity@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "rule.search.predeclared-stopping-rule@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.search.experiment-recovery@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "scn.search.experiment-rollback-lag@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "fn.search.stop-and-prove-rollback@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "metric.search.experiment-integrity@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "model.search.experiment-release-contract@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "ux.search.experiment-stop-dashboard@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "case.search.experiment-system-comparison@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "flow.search.experiment-decision-flow@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "check.search.experiment-module-walkthrough@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.discovery.experiment@1",
+      "role": "REQUIRED",
+      "reason": "依适用条件复用的上游和邻接任务"
+    },
+    {
+      "ref": "fn.search.release-policy@1",
+      "role": "REQUIRED",
+      "reason": "依适用条件复用的上游和邻接任务"
+    },
+    {
+      "ref": "metric.search.zero-result-rate@1",
+      "role": "REQUIRED",
+      "reason": "依适用条件复用的上游和邻接任务"
+    }
+  ],
+  "relations": [
+    "rel.cap.search.controlled-experiment.contains.cap.search.experiment-assignment@1",
+    "rel.cap.search.experiment-assignment.has-scenario.scn.search.experiment-overlap@1",
+    "rel.scn.search.experiment-overlap.realized-by.fn.search.validate-experiment-traffic@1",
+    "rel.cap.search.controlled-experiment.contains.cap.search.experiment-control@1",
+    "rel.cap.search.experiment-control.has-scenario.scn.search.experiment-control-drift@1",
+    "rel.scn.search.experiment-control-drift.realized-by.fn.search.lock-experiment-comparison@1",
+    "rel.ux.search.experiment-plan.related-to.fn.search.validate-experiment-traffic@1",
+    "rel.ux.search.experiment-plan.related-to.fn.search.lock-experiment-comparison@1",
+    "rel.cap.search.controlled-experiment.contains.cap.search.experiment-guardrails@1",
+    "rel.cap.search.experiment-guardrails.has-scenario.scn.search.experiment-invalid-sample@1",
+    "rel.scn.search.experiment-invalid-sample.realized-by.fn.search.check-experiment-integrity@1",
+    "rel.rule.search.predeclared-stopping-rule.governs.fn.search.check-experiment-integrity@1",
+    "rel.cap.search.controlled-experiment.contains.cap.search.experiment-recovery@1",
+    "rel.cap.search.experiment-recovery.has-scenario.scn.search.experiment-rollback-lag@1",
+    "rel.scn.search.experiment-rollback-lag.realized-by.fn.search.stop-and-prove-rollback@1",
+    "rel.ux.search.experiment-stop-dashboard.related-to.fn.search.check-experiment-integrity@1",
+    "rel.ux.search.experiment-stop-dashboard.related-to.fn.search.stop-and-prove-rollback@1",
+    "rel.check.search.experiment-module-walkthrough.related-to.flow.search.experiment-decision-flow@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "实名登录与匿名粘性需合规核验；广告竞价干预和跨渠道学习未走查。"
+  ],
+  "reviewTrigger": "来源、授权、边界或实际流程变化时复核"
+}

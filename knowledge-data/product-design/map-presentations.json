@@ -737,6 +737,31 @@
         "flow.completeness.flash-sale-stock.handoff@1",
         "check.completeness.flash-sale-stock.acceptance@1"
       ]
+    },
+    "module.discovery.synonyms": {
+      "depth": "D2",
+      "since": 46,
+      "anchors": [
+        "check.search.synonym-design-walkthrough@1",
+        "cap.search.synonym-approval@1",
+        "ux.search.synonym-change-review@1",
+        "ux.search.lexicon-release-receipts@1",
+        "flow.search.lexicon-change-and-recovery@1",
+        "rule.search.protected-query-order@1"
+      ]
+    },
+    "module.discovery.experiment": {
+      "depth": "D2",
+      "since": 46,
+      "anchors": [
+        "check.search.experiment-module-walkthrough@1",
+        "cap.search.controlled-experiment@1",
+        "ux.search.experiment-plan@1",
+        "ux.search.experiment-stop-dashboard@1",
+        "flow.search.experiment-decision-flow@1",
+        "rule.search.predeclared-stopping-rule@1",
+        "model.search.experiment-release-contract@1"
+      ]
     }
   },
   "flows": {
@@ -1723,6 +1748,126 @@
           "from": "待确认",
           "to": "回执已核",
           "evidence": "核对权威业务回执"
+        }
+      ]
+    },
+    "flow.search.lexicon-change-and-recovery@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "发现",
+          "lane": "搜索运营"
+        },
+        {
+          "label": "待审",
+          "lane": "审核员"
+        },
+        {
+          "label": "灰度",
+          "lane": "发布负责人"
+        },
+        {
+          "label": "已证实",
+          "lane": "值班"
+        },
+        {
+          "label": "已回退",
+          "lane": "值班和审核"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "发现",
+          "to": "待审",
+          "evidence": "确认归属词库问题"
+        },
+        {
+          "from": "待审",
+          "to": "灰度",
+          "evidence": "精确词保护回放通过"
+        },
+        {
+          "from": "灰度",
+          "to": "已证实",
+          "evidence": "目标全部探针通过"
+        },
+        {
+          "from": "灰度",
+          "to": "已回退",
+          "evidence": "存在混版或护栏触发"
+        },
+        {
+          "from": "已证实",
+          "to": "已回退",
+          "evidence": "上线后发生型号错配"
+        },
+        {
+          "from": "已回退",
+          "to": "待审",
+          "evidence": "新修订重新审批"
+        }
+      ]
+    },
+    "flow.search.experiment-decision-flow@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "待预检",
+          "lane": "业务产品"
+        },
+        {
+          "label": "已分流",
+          "lane": "流量管理"
+        },
+        {
+          "label": "监测中",
+          "lane": "数据分析"
+        },
+        {
+          "label": "回退中",
+          "lane": "搜索值班"
+        },
+        {
+          "label": "归档",
+          "lane": "实验负责人"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "待预检",
+          "to": "已分流",
+          "evidence": "互斥和对照通过"
+        },
+        {
+          "from": "已分流",
+          "to": "监测中",
+          "evidence": "取得独立曝光回执"
+        },
+        {
+          "from": "监测中",
+          "to": "回退中",
+          "evidence": "预定护栏触发或批准人工止损"
+        },
+        {
+          "from": "监测中",
+          "to": "归档",
+          "evidence": "观察期结束且有效"
+        },
+        {
+          "from": "回退中",
+          "to": "归档",
+          "evidence": "恢复读回已核验"
+        },
+        {
+          "from": "回退中",
+          "to": "回退中",
+          "evidence": "仍有目标滞后，继续回查"
         }
       ]
     }

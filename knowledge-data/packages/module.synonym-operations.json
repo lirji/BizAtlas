@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-46",
+  "id": "pkg.module.synonym-operations",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "同义词审核、线上查询与回退",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "保留原查询、方向、对象和线上版本，对同义词提报、复核、发布及回滚给出可回查回执。",
+  "members": [
+    {
+      "ref": "cap.search.synonym-approval@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "scn.search.synonym-sku-conflict@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "fn.search.synonym-exception-review@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "rule.search.protected-query-order@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "ux.search.synonym-change-review@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.search.synonym-effectiveness@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "scn.search.synonym-index-drift@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "fn.search.inspect-live-lexicon@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "rule.search.lexicon-live-gate@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "ux.search.lexicon-release-receipts@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "flow.search.lexicon-change-and-recovery@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "case.search.synonym-platform-semantics@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "check.search.synonym-design-walkthrough@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "rule.search.directional-expansion@1",
+      "role": "REQUIRED",
+      "reason": "依适用条件复用的上游和邻接任务"
+    },
+    {
+      "ref": "fn.search.release-policy@1",
+      "role": "REQUIRED",
+      "reason": "依适用条件复用的上游和邻接任务"
+    },
+    {
+      "ref": "scn.search.synonym-check@1",
+      "role": "REQUIRED",
+      "reason": "依适用条件复用的上游和邻接任务"
+    },
+    {
+      "ref": "ux.search.synonym-review@1",
+      "role": "REQUIRED",
+      "reason": "依适用条件复用的上游和邻接任务"
+    },
+    {
+      "ref": "check.search.exact-term-guard@1",
+      "role": "REQUIRED",
+      "reason": "依适用条件复用的上游和邻接任务"
+    }
+  ],
+  "relations": [
+    "rel.cap.search.synonym-approval.has-scenario.scn.search.synonym-sku-conflict@1",
+    "rel.scn.search.synonym-sku-conflict.realized-by.fn.search.synonym-exception-review@1",
+    "rel.rule.search.protected-query-order.governs.fn.search.synonym-exception-review@1",
+    "rel.ux.search.synonym-change-review.related-to.fn.search.synonym-exception-review@1",
+    "rel.cap.search.synonym-approval.contains.cap.search.synonym-effectiveness@1",
+    "rel.cap.search.synonym-effectiveness.has-scenario.scn.search.synonym-index-drift@1",
+    "rel.scn.search.synonym-index-drift.realized-by.fn.search.inspect-live-lexicon@1",
+    "rel.rule.search.lexicon-live-gate.governs.fn.search.inspect-live-lexicon@1",
+    "rel.ux.search.lexicon-release-receipts.related-to.fn.search.inspect-live-lexicon@1",
+    "rel.check.search.synonym-design-walkthrough.related-to.flow.search.lexicon-change-and-recovery@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "真实行业词库样本、词源权利及上线时限待独立核验。"
+  ],
+  "reviewTrigger": "来源、授权、边界或实际流程变化时复核"
+}

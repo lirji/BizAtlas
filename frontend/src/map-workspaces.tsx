@@ -512,7 +512,7 @@ export function FlowArticle({ detail, spec, selectedIndex, setStep, display, set
       ) : view === "states" && transitions.length ? (
         <section className="state-graph" aria-label="状态流转图">
           <h3>可确认的状态流转</h3>
-          {transitions.map((edge) => <div key={edge.to} className="state-transition">
+          {transitions.map((edge) => <div key={JSON.stringify([edge.from, edge.to, edge.evidence])} className="state-transition">
             <strong>{edge.from}</strong><span>{edge.evidence}<Icon name="arrow" size={16} /></span><strong>{edge.to}</strong>
           </div>)}
           <p>只显示此流程正文可确认的状态和触发条件。</p>

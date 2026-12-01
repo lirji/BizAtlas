@@ -1,0 +1,1599 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-46",
+  "batchId": "batch.search-policy-and-experiments",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "cap.search.synonym-approval",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "同义词方向审批与品牌冲突复核",
+      "summary": "开展词向、同音词和型号保护成对校验，审批挂到经回放的具体词表、索引及站点。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.search",
+        "terminal": "terminal.ops"
+      },
+      "scope": "保留原查询、方向、对象和线上版本，对同义词提报、复核、发布及回滚给出可回查回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "向发布员交出可回放、可追责的通过或退回记录。",
+        "boundary": "覆盖商品名与型号；受限商品继续由商品可售裁决。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "开展词向、同音词和型号保护成对校验，审批挂到经回放的具体词表、索引及站点。"
+        }
+      ]
+    },
+    {
+      "id": "scn.search.synonym-sku-conflict",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "通用名扩展后选错指定型号",
+      "summary": "品牌型号不得因通用等价组改为同类商品。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.search",
+        "terminal": "terminal.ops"
+      },
+      "scope": "保留原查询、方向、对象和线上版本，对同义词提报、复核、发布及回滚给出可回查回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "家电运营看到泛词无结果，同时收到 X-160 配件被 X-1600 挤出的投诉。",
+        "path": "同一东区索引快照跑“挂烫机”和“X-160”。验证泛词只影响对应类目；精确词命中 X-160，排除 X-1600。将必须精确的型号标为保护词。",
+        "outcome": "一个方向可进入审批，反向及型号退回并留用例。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "品牌型号不得因通用等价组改为同类商品。"
+        }
+      ]
+    },
+    {
+      "id": "fn.search.synonym-exception-review",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "审核歧义词单与受影响词",
+      "summary": "输出按验证行可解释的扩展、拒绝、保留原词与审批状态。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.search",
+        "terminal": "terminal.ops"
+      },
+      "scope": "保留原查询、方向、对象和线上版本，对同义词提报、复核、发布及回滚给出可回查回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "回放版本、词向、类目、地域、语言、保护样本、Top5预期及基线索引句柄",
+        "behavior": "逐行对照原词和扩展词的可售结果；高风险审查另列品牌型号。批量审查可先保留有效行，审批绑定有效摘要。",
+        "outcome": "得到批准名单及失败词。版本变化后原批次保留审计，重放后重新送审。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "输出按验证行可解释的扩展、拒绝、保留原词与审批状态。"
+        }
+      ]
+    },
+    {
+      "id": "rule.search.protected-query-order",
+      "version": 1,
+      "type": "RULE",
+      "title": "保护词优先于同义改写与纠错",
+      "summary": "先判保护与适用语种维度，再处理合法同义方向或低置信提示。保留原词及改写理由供操作员复现。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.search",
+        "terminal": "terminal.ops"
+      },
+      "scope": "保留原查询、方向、对象和线上版本，对同义词提报、复核、发布及回滚给出可回查回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "用户原词可定位 SKU 或存在品牌、规格和明显邻近编号；维护员拟对同一词设同义或纠错。",
+        "decision": "先判保护与适用语种维度，再处理合法同义方向或低置信提示。保留原词及改写理由供操作员复现。",
+        "counterexample": "直接归并 X-160 与 X-1600 后即使召回总数增加，仍判为指定型号回归。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "先判保护与适用语种维度，再处理合法同义方向或低置信提示。保留原词及改写理由供操作员复现。"
+        }
+      ]
+    },
+    {
+      "id": "ux.search.synonym-change-review",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "同义词变更与精确词复核台",
+      "summary": "在一页发现冲突，确认该改动是否可以安全送审。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.search",
+        "terminal": "terminal.ops"
+      },
+      "scope": "保留原查询、方向、对象和线上版本，对同义词提报、复核、发布及回滚给出可回查回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "在一页发现冲突，确认该改动是否可以安全送审。",
+        "navigation": "搜索运营 / 词库治理 / 待审核变更",
+        "layout": "三栏工作台：左边按地区和语种筛选变更，中央对照原词与改写命中，右边保留审批意见与原版指针。自动测试失败行固定在顶部，避免被新增命中掩盖。",
+        "elements": "站点与语言用于限定改写及数据权限。词向和保护词用于分别展示建议语义和反向影响。索引及词表快照用于保证基线和新版同时可复做。样本结论用于连接到误召回及保留原词的证据。",
+        "actions": "记录并送审。审核号绑定词表摘要，留退回原因。",
+        "states": "保护词冲突。指定型号出现越界命中。保留原词并下钻对应样本，不批该行。样本版本已变化。索引号已改变。保留差异，按新快照重放。",
+        "permissions": "营运可提报和回放，二人复核的发布岗位才可批准生产配置。不能跨站点读原始查询。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "在一页发现冲突，确认该改动是否可以安全送审。"
+        }
+      ]
+    },
+    {
+      "id": "cap.search.synonym-effectiveness",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "同义词线上生效与索引探测",
+      "summary": "核对提交、索引分析器和真实读请求是否已经切到同一有效版本。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.search",
+        "terminal": "terminal.ops"
+      },
+      "scope": "保留原查询、方向、对象和线上版本，对同义词提报、复核、发布及回滚给出可回查回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L3",
+        "outcome": "按站点列出已生效、待确认、回滚及复验结果。",
+        "boundary": "同义词审核记录保持原样，运行回执以生效探测和可查索引为准。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "核对提交、索引分析器和真实读请求是否已经切到同一有效版本。"
+        }
+      ]
+    },
+    {
+      "id": "scn.search.synonym-index-drift",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "发布已受理但一个索引仍旧",
+      "summary": "兼顾健康探测、灰度路径及原版止损。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.search",
+        "terminal": "terminal.ops"
+      },
+      "scope": "保留原查询、方向、对象和线上版本，对同义词提报、复核、发布及回滚给出可回查回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "变更 L18 已送达两个区域。北区分析词表为 L18，东区仍读到 L17。",
+        "path": "查看各目标索引和生效批号；跑一组泛词、原词及硬过滤探针。东区停止扩量，并按原稳定词表回退该区域。",
+        "outcome": "北区可继续受策略管理；东区回填原版后等待成功读回。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "兼顾健康探测、灰度路径及原版止损。"
+        }
+      ]
+    },
+    {
+      "id": "fn.search.inspect-live-lexicon",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "查询线上词表回执与重放结果",
+      "summary": "让值班人区分配置写入和在线生效。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.search",
+        "terminal": "terminal.ops"
+      },
+      "scope": "保留原查询、方向、对象和线上版本，对同义词提报、复核、发布及回滚给出可回查回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "发布摘要、期望版、站点路由、目标索引、分析器、原词与前五结果",
+        "behavior": "查询逐目标生效回执并执行探针。将超时与明确不一致分列。二次查验晚到回执时仍核对原发布摘要。",
+        "outcome": "可追溯的期望/实际快照和探针结果，包含最近验证时间。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "让值班人区分配置写入和在线生效。"
+        }
+      ]
+    },
+    {
+      "id": "rule.search.lexicon-live-gate",
+      "version": 1,
+      "type": "RULE",
+      "title": "发布与读回按目标逐个确认",
+      "summary": "只有该地区索引、分析器和保护词探针结果同版才可扩量。回滚写回最近已知通过版本并重新查验；进行中保留待确认责任人。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.search",
+        "terminal": "terminal.ops"
+      },
+      "scope": "保留原查询、方向、对象和线上版本，对同义词提报、复核、发布及回滚给出可回查回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "至少一个地区或索引接收了变更。",
+        "decision": "只有该地区索引、分析器和保护词探针结果同版才可扩量。回滚写回最近已知通过版本并重新查验；进行中保留待确认责任人。",
+        "counterexample": "配置平台返回成功，但目标索引仍使用旧词，不能标记全量生效。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "只有该地区索引、分析器和保护词探针结果同版才可扩量。回滚写回最近已知通过版本并重新查验；进行中保留待确认责任人。"
+        }
+      ]
+    },
+    {
+      "id": "ux.search.lexicon-release-receipts",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "词表生效监控与回滚记录",
+      "summary": "遇到发布延迟时定位受影响索引及可回退版。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.search",
+        "terminal": "terminal.ops"
+      },
+      "scope": "保留原查询、方向、对象和线上版本，对同义词提报、复核、发布及回滚给出可回查回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "遇到发布延迟时定位受影响索引及可回退版。",
+        "navigation": "搜索运营 / 发布管理 / 生效与探测",
+        "layout": "按目标索引的表格加详情抽屉，顶部显示可否继续放量与理由。",
+        "elements": "环境与地区用于决定流量侧的验证入口。期望与实读版用于比较两侧版本并展示最近探针时刻。保护词与通配样本用于从原查询对比结果并跳回审批。回滚回执用于确定补偿已执行并读回原配置。",
+        "actions": "查看同一批目标回执。显示漂移及最近稳定版。重放有效性探针。显示查询前后结果与失败目标。",
+        "states": "回执超时。执行状态未知。挂起扩量；按原发布号回查。同一批出现混版。至少一个地区读回旧版。保留通过地区，隔离异常目标并复验。",
+        "permissions": "值班可读取脱敏用例和执行受批回退。跨地区敏感查询不在该页面明文展开。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "遇到发布延迟时定位受影响索引及可回退版。"
+        }
+      ]
+    },
+    {
+      "id": "flow.search.lexicon-change-and-recovery",
+      "version": 1,
+      "type": "FLOW",
+      "title": "同义词审核、灰度与回滚",
+      "summary": "明确审批、受理、证实生效和恢复的责任。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.search",
+        "terminal": "terminal.ops"
+      },
+      "scope": "保留原查询、方向、对象和线上版本，对同义词提报、复核、发布及回滚给出可回查回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "从搜索误召回提报开始，到批准版本生效或回退复验。",
+        "steps": "发现；待审；灰度；已证实；已回退",
+        "branches": "审核拒绝停在原版本；生效部分不扩量；回退失败保留异常限制；确认归属词库问题；精确词保护回放通过；目标全部探针通过；存在混版或护栏触发；上线后发生型号错配；新修订重新审批"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "明确审批、受理、证实生效和恢复的责任。"
+        }
+      ]
+    },
+    {
+      "id": "cap.search.index-propagation",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "索引变更与查询生效核对",
+      "summary": "追查索引能正常检索但新商品、过滤字段或词表版本未生效的责任点。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.search",
+        "terminal": "terminal.ops"
+      },
+      "scope": "搜索运营定位真实查询的理解、召回与排序问题，受控修改词表和运营策略，并追踪发布后的相关性与可见性。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "按目录记录、别名指向和节点快照解释不一致。",
+        "boundary": "不把同义词发布回执当数据同步完成证明。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "追查索引能正常检索但新商品、过滤字段或词表版本未生效的责任点。"
+        }
+      ]
+    },
+    {
+      "id": "scn.search.fresh-index-mismatch",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "索引换版漏同步许可字段",
+      "summary": "在新索引命中商品却被可售门禁剔除时保留安全结果。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.search",
+        "terminal": "terminal.ops"
+      },
+      "scope": "搜索运营定位真实查询的理解、召回与排序问题，受控修改词表和运营策略，并追踪发布后的相关性与可见性。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "同一 SKU 在原版按站点可卖，候选索引同步缺地区资格，运营收到无结果告警。",
+        "path": "拉原始商品和可售授权记录；按索引别名比对缺字段与变更号，观察安全失败；回退别名或修批后重新跑区域探针。",
+        "outcome": "未获可信许可的数据不出现在新索引的对客结果。使用回执定位目录更新而非盲改词表。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "在新索引命中商品却被可售门禁剔除时保留安全结果。"
+        }
+      ]
+    },
+    {
+      "id": "scn.search.spelling-correction-choice",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "是拼写错误还是指定型号",
+      "summary": "为低置信改写保留原词并公开解释选择。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.search",
+        "terminal": "terminal.ops"
+      },
+      "scope": "对拼写替换、低置信建议与精确识别给出不同决策，支持原词查询和撤回误纠。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "顾客输入“冲电器”或者“AC-67A”。系统发现候选但不同查询意图。",
+        "path": "确认热词和原输入的关系。普通高置信词可用改写并保留原词入口；新型号、品牌或低置信只给建议或搜索原词。查不到时说明未获结果原因并回到同一筛选。",
+        "outcome": "用户知道当前用哪个词搜索；误纠可复现，型号不会被错误替换。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "为低置信改写保留原词并公开解释选择。"
+        }
+      ]
+    },
+    {
+      "id": "fn.search.decide-typo-route",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "决定是否使用纠错词",
+      "summary": "根据词形、型号和置信策略输出可解释的查询文本。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.search",
+        "terminal": "terminal.ops"
+      },
+      "scope": "对拼写替换、低置信建议与精确识别给出不同决策，支持原词查询和撤回误纠。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "原词、候选改写、保留词表、置信类别和是否主动采纳",
+        "behavior": "查精确格式，再执行候选纠错策略；按用词决定结果标示，不将纠错与同义叠加为不可解释替换。",
+        "outcome": "展示生效文本、原因、返回原词或反馈入口。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "根据词形、型号和置信策略输出可解释的查询文本。"
+        }
+      ]
+    },
+    {
+      "id": "ux.search.typo-sample-queue",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "误纠审查与原词回放",
+      "summary": "回放用户原词并排看误纠，对异常词建立保护规则。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.search",
+        "terminal": "terminal.ops"
+      },
+      "scope": "对拼写替换、低置信建议与精确识别给出不同决策，支持原词查询和撤回误纠。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "回放用户原词并排看误纠，对异常词建立保护规则。",
+        "navigation": "查询治理 / 拼写纠错 / 异常样本",
+        "layout": "列表按结果状态筛选，详情上下对照原词和建议词，保留原筛选。",
+        "elements": "原词和原筛选用于还原问题出现的场景。建议和结果来源用于能让用户选择是否采纳。保护理由用于可被后续审核引用。",
+        "actions": "对照回放。显示原词/建议的两个结果集合。",
+        "states": "疑似指定型号。继续用原词并提供反馈。收录确认用例后回看已生效版。",
+        "permissions": "样本及标签按授权范围查看，只有审核员可批准护词。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "回放用户原词并排看误纠，对异常词建立保护规则。"
+        }
+      ]
+    },
+    {
+      "id": "case.search.synonym-platform-semantics",
+      "version": 1,
+      "type": "CASE",
+      "title": "四种同义词变更的可查结果",
+      "summary": "对照国内查询分析、Elastic 分析器生效回执以及 Algolia 对纠错与同义词的分离。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.search",
+        "terminal": "terminal.ops"
+      },
+      "scope": "保留原查询、方向、对象和线上版本，对同义词提报、复核、发布及回滚给出可回查回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "构拟。保持相同库存、范围和时间，引入一个泛词、一个保护型号、两个目标索引。",
+        "observation": "阿里云案例可查查询分析节点与默认索引设置。Elastic 同义词 API 返回重载信息。Algolia 明确不会在同义词上再套拼写容错。三者对应不同的可观察证据。",
+        "limits": "未用获授权行业词库、站点权限和生产索引采集样本，实际灰度窗口与副作用待验证。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "对照国内查询分析、Elastic 分析器生效回执以及 Algolia 对纠错与同义词的分离。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "OpenSearch 行业算法版可以用测试查询比较原词与改写结果，通过后可把自定义查询分析设为索引默认。",
+          "evidence": [
+            {
+              "source": "src.aliyun.industry-synonym-test",
+              "locator": "搜索测试、查看查询分析过程及设为默认",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "更新同义词集会使关联搜索分析器重载，API 返回相关重载结果；refresh 参数文档标记 Stack 9.1+。",
+          "evidence": [
+            {
+              "source": "src.elastic.synonym-put-refresh",
+              "locator": "自动重载、response、refresh",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c4",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Algolia 不对同义词再应用拼写容错，据文档以免连带误召回。",
+          "evidence": [
+            {
+              "source": "src.algolia.typos-with-synonyms",
+              "locator": "2026-07-17 更新说明",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c5",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "OpenSearch 行业算法版按置信度决定执行改写还是保留原词。",
+          "evidence": [
+            {
+              "source": "src.aliyun.industry-spelling",
+              "locator": "功能介绍、纠错置信度",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "check.search.synonym-design-walkthrough",
+      "version": 1,
+      "type": "CHECK",
+      "title": "同义词后台设计交接与错配演练",
+      "summary": "审批与运行回执可独立定位。精确型号和地区限制始终保留。北区实读 L18、东区 L17 时显示部分生效。东区回退成 L17 后用探针复验。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.search",
+        "terminal": "terminal.ops"
+      },
+      "scope": "保留原查询、方向、对象和线上版本，对同义词提报、复核、发布及回滚给出可回查回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "以版本 L17、候选 L18、泛词、指定型号、两地区索引开始。",
+        "action": "填审核词向和岗位权限；模拟保护词失败、丢失发布应答与东区未生效。按正反样本核对，决定是否扩量、回退并重新查询。",
+        "assertions": "审批与运行回执可独立定位。精确型号和地区限制始终保留。北区实读 L18、东区 L17 时显示部分生效。东区回退成 L17 后用探针复验。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "审批与运行回执可独立定位。精确型号和地区限制始终保留。北区实读 L18、东区 L17 时显示部分生效。东区回退成 L17 后用探针复验。"
+        }
+      ]
+    },
+    {
+      "id": "cap.search.controlled-experiment",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "站内检索与推荐策略实验",
+      "summary": "将站内搜索和推荐变更绑定随机分配、唯一曝光口径、护栏、回退和结论。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.experiment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "对站内商品搜索和推荐策略做固定分流、对照、护栏及停止回退。广告随出价学习和共享预算的实验另需专门设计。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "归档可复查的实验设计、有效观察及停止证据。",
+        "boundary": "适用于站内检索与推荐策略，不覆盖共享竞价预算互扰的实验。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "将站内搜索和推荐变更绑定随机分配、唯一曝光口径、护栏、回退和结论。"
+        }
+      ]
+    },
+    {
+      "id": "cap.search.experiment-assignment",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "流量资格、互斥与固定分配",
+      "summary": "给一次实验确定资格、随机单位、分配比例及排他层。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.experiment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "对站内商品搜索和推荐策略做固定分流、对照、护栏及停止回退。广告随出价学习和共享预算的实验另需专门设计。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "重放同账号可见同组，曝光和排除都有记录。",
+        "boundary": "未授权的跨设备标识不拼接。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "给一次实验确定资格、随机单位、分配比例及排他层。"
+        }
+      ]
+    },
+    {
+      "id": "scn.search.experiment-overlap",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "新客同时被同一查询策略的另一个实验选中",
+      "summary": "避免相同因子产生两个试验结果。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.experiment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "对站内商品搜索和推荐策略做固定分流、对照、护栏及停止回退。广告随出价学习和共享预算的实验另需专门设计。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "冷启动改排序，计划拿同一站点的新客，系统发现投放词表也在试验改变同一查询因子。",
+        "path": "确认站点和登录/匿名随机单位；固定先后与互斥。允许独立因子在已论证条件下分层，无法隔离时推迟后一个。",
+        "outcome": "预检给出冲突实验、被排除 cohort 和唯一分配键，重复请求同组。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "避免相同因子产生两个试验结果。"
+        }
+      ]
+    },
+    {
+      "id": "fn.search.validate-experiment-traffic",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "预检随机单位和互斥范围",
+      "summary": "在审批前解释流量使用及样本重叠。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.experiment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "对站内商品搜索和推荐策略做固定分流、对照、护栏及停止回退。广告随出价学习和共享预算的实验另需专门设计。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "实验快照、地区、终端、随机单位、候选配置、互斥层和灰度名单",
+        "behavior": "对比正式流量与只用来验效果的名单；不将调试名单纳入真实实验分母。同用户改端按已授权标识及实验策略处置。",
+        "outcome": "报告通过、互斥拒绝和可继续的人群，并保留按单位查分配。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "在审批前解释流量使用及样本重叠。"
+        }
+      ]
+    },
+    {
+      "id": "cap.search.experiment-control",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "对照快照与变更指纹",
+      "summary": "冻结基线、变体和目标指标，区分实验因素与同时发布的库存/词表变化。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.experiment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "对站内商品搜索和推荐策略做固定分流、对照、护栏及停止回退。广告随出价学习和共享预算的实验另需专门设计。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "交出在相同业务分母下可复现实验配置差异。",
+        "boundary": "多个同时变更需更换解释或按独立因子实验。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "冻结基线、变体和目标指标，区分实验因素与同时发布的库存/词表变化。"
+        }
+      ]
+    },
+    {
+      "id": "scn.search.experiment-control-drift",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "对照索引在中途改过同义词",
+      "summary": "存量样本保留原比较条件，暂停有污染的后续归因。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.experiment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "对站内商品搜索和推荐策略做固定分流、对照、护栏及停止回退。广告随出价学习和共享预算的实验另需专门设计。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "基线索引 I31 日常发布词表 L28，实验组仍用 L27。",
+        "path": "关联两组索引、词表、曝光时间及配置指纹；识别污染开始后停止归因，要求同步重启实验或按预先划定的独立窗复核。",
+        "outcome": "混版区间标注无效，重启保留原实验结论状态；历史曝光继续可查。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "存量样本保留原比较条件，暂停有污染的后续归因。"
+        }
+      ]
+    },
+    {
+      "id": "fn.search.lock-experiment-comparison",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "冻结可比较的对照和变体",
+      "summary": "按版本和唯一改动确认比较范围。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.experiment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "对站内商品搜索和推荐策略做固定分流、对照、护栏及停止回退。广告随出价学习和共享预算的实验另需专门设计。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "基线索引、候选索引、路由、词表、排序、资格与事件分母",
+        "behavior": "保存快照差异。监控两侧线上读回是否与批准摘要相同，改变主因子时重新审批。",
+        "outcome": "快照持久化，实际曝光附有效指纹，实验漂移以时间定位。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按版本和唯一改动确认比较范围。"
+        }
+      ]
+    },
+    {
+      "id": "ux.search.experiment-plan",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "实验方案、受众与对照设置",
+      "summary": "发起一个能解释、能暂停、能重放的实验。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.experiment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "对站内商品搜索和推荐策略做固定分流、对照、护栏及停止回退。广告随出价学习和共享预算的实验另需专门设计。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "发起一个能解释、能暂停、能重放的实验。",
+        "navigation": "实验管理 / 试验台 / 草拟与预检",
+        "layout": "先选择作用范围和随机单位，再对照两侧差异；发布按钮按护栏、截止与回退版状态禁用。",
+        "elements": "作用范围与随机单位用于确保同单位可重放且样本可解释。互斥层与调试名单用于避免两个实验改变同查询因子。对照与变体读回指纹用于绑定基线与唯一差异。主指标、护栏及分析窗用于发布前声明决策阈值及实际统计分母。回退目标与负责人用于定义异常后的原版本与复查责任。",
+        "actions": "预检资格与互斥。返回冲突实验及排除人数口径。保存对照快照。见不可变的版本对照及审批任务。",
+        "states": "存在互斥冲突。对同一变化因子无法隔离。缩小受众或顺延其中一个。实际版本漂移。在线读取不匹配批准版本。暂停解释该窗并定位变更号。",
+        "permissions": "仅批准角色可启停，分析员以最小授权读取汇总及可披露条件。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "发起一个能解释、能暂停、能重放的实验。"
+        }
+      ]
+    },
+    {
+      "id": "cap.search.experiment-guardrails",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "样本完整性、无结果与延迟护栏",
+      "summary": "先检查分组和曝光完整性，再按预注册口径读取无结果及延迟护栏。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.experiment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "对站内商品搜索和推荐策略做固定分流、对照、护栏及停止回退。广告随出价学习和共享预算的实验另需专门设计。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "出具有资格解释、需停止或样本异常待分析的明确结论。",
+        "boundary": "业务阈值、样本量算法、观察窗由有权分析岗位确认。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "先检查分组和曝光完整性，再按预注册口径读取无结果及延迟护栏。"
+        }
+      ]
+    },
+    {
+      "id": "scn.search.experiment-invalid-sample",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "候选点击上升但分配比与空结果异常",
+      "summary": "在效果看似变好时判断是否应停止。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.experiment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "对站内商品搜索和推荐策略做固定分流、对照、护栏及停止回退。广告随出价学习和共享预算的实验另需专门设计。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "构拟 50:50。首次有效曝光对照 6000、变体 4000。变体无结果 440/4000 达 11%，对照 360/6000 为 6%。",
+        "path": "核对分配事件和实际曝光是否按同一随机单位；识别是否仅处理成功的请求入日志。再按预先设的护栏判停并保存异常。",
+        "outcome": "不认定收益，停新增变体请求并查询回退完成。实际是否 SRM 以预注册检验结果为准。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "在效果看似变好时判断是否应停止。"
+        }
+      ]
+    },
+    {
+      "id": "fn.search.check-experiment-integrity",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "核对分配、曝光与护栏",
+      "summary": "按版本、查询入口和生效窗拆出样本与服务风险。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.experiment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "对站内商品搜索和推荐策略做固定分流、对照、护栏及停止回退。广告随出价学习和共享预算的实验另需专门设计。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "分配单位、真实曝光、空结果、错误、延迟摘要、裁决阈值及预期比例",
+        "behavior": "先对齐同一单位与观察窗；将无结果和失败分开，按查询量分母看服务风险。样本缺失、偏比或版本漂移需要暂停效果宣告。",
+        "outcome": "有归属的告警和执行策略，可按原曝光和请求条件复查。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按版本、查询入口和生效窗拆出样本与服务风险。"
+        }
+      ]
+    },
+    {
+      "id": "rule.search.predeclared-stopping-rule",
+      "version": 1,
+      "type": "RULE",
+      "title": "先过样本条件再判收益与停试",
+      "summary": "按随机单位检验样本比例和曝光缺失；异常时结论冻结。预定服务护栏越线触发停止或回退，不需要等待收益达到显著。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.experiment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "对站内商品搜索和推荐策略做固定分流、对照、护栏及停止回退。广告随出价学习和共享预算的实验另需专门设计。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "新老配置存在可比的计划，样本和护栏在启用前已声明。",
+        "decision": "按随机单位检验样本比例和曝光缺失；异常时结论冻结。预定服务护栏越线触发停止或回退，不需要等待收益达到显著。",
+        "counterexample": "用 8% 上升的点击替代 50:50 偏比、超时和无结果增加，是无效比较。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按随机单位检验样本比例和曝光缺失；异常时结论冻结。预定服务护栏越线触发停止或回退，不需要等待收益达到显著。"
+        }
+      ]
+    },
+    {
+      "id": "cap.search.experiment-recovery",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "停试、路由回退及恢复确认",
+      "summary": "停止新分配后按原版恢复读路径并核对滞后实例。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.experiment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "对站内商品搜索和推荐策略做固定分流、对照、护栏及停止回退。广告随出价学习和共享预算的实验另需专门设计。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "保留完成回退的时间、权威版本、异常和审计。",
+        "boundary": "静态发布、裁决事件和读端回执有独立身份。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "停止新分配后按原版恢复读路径并核对滞后实例。"
+        }
+      ]
+    },
+    {
+      "id": "scn.search.experiment-rollback-lag",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "关闭实验后分片仍命中旧路由",
+      "summary": "区分回退申请成功与全部恢复。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.experiment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "对站内商品搜索和推荐策略做固定分流、对照、护栏及停止回退。广告随出价学习和共享预算的实验另需专门设计。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "B1已恢复；某入口的旧路由仍给变体访客，报警仍增加。",
+        "path": "冻结新变体；用同一个实验版本和原读入口复查线上路由。重复回退申请匹配原记录，不切到未批准的基线。",
+        "outcome": "健康路由读回 B1；异常地域单列待修，直到原均值与样本探针回稳。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "区分回退申请成功与全部恢复。"
+        }
+      ]
+    },
+    {
+      "id": "fn.search.stop-and-prove-rollback",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "暂停实验并核验实际回退",
+      "summary": "按目标入口证明恢复连续，无新变体曝光。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.experiment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "对站内商品搜索和推荐策略做固定分流、对照、护栏及停止回退。广告随出价学习和共享预算的实验另需专门设计。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "停止任务 ID、实际期望版、站点路由、最后一次变体暴露和探针结果",
+        "behavior": "停止分配并发各目标回退，读取当前路由和相同原词；待确认时保持基线保护并追查晚到回执。",
+        "outcome": "保存停试原因、有效最后窗口、各目标恢复证据与仍挂起事项。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按目标入口证明恢复连续，无新变体曝光。"
+        }
+      ]
+    },
+    {
+      "id": "metric.search.experiment-integrity",
+      "version": 1,
+      "type": "METRIC",
+      "title": "实验覆盖、空结果与延迟护栏口径",
+      "summary": "曝光完整性按随机单位，空结果和延迟按合格查询观察。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.experiment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "对站内商品搜索和推荐策略做固定分流、对照、护栏及停止回退。广告随出价学习和共享预算的实验另需专门设计。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "population": "实验开始后固定站点、有效人群及已声明时间窗；分流质量用唯一随机单位，服务护栏用合法请求。",
+        "calculation": "分配比按组唯一单位，分配到曝光转化按同组交集。无结果率为成功响应中合法无结果次数除以成功查询次数。延迟需统一 P95 的起止时点。",
+        "exclusions": "调试白名单、重试重放、未生效版本与时间窗外分列。异常时输出不可比较原因和比对样本。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "曝光完整性按随机单位，空结果和延迟按合格查询观察。"
+        }
+      ]
+    },
+    {
+      "id": "model.search.experiment-release-contract",
+      "version": 1,
+      "type": "DOMAIN_MODEL",
+      "title": "实验分配、曝光与路由回执模型",
+      "summary": "实验版本、随机单位、查询响应和控制面回执分别保留。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.experiment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "对站内商品搜索和推荐策略做固定分流、对照、护栏及停止回退。广告随出价学习和共享预算的实验另需专门设计。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "entities": "ExperimentRevision、Assignment、Exposure、QueryOutcome、GuardrailDecision、RollbackReceipt。",
+        "identity": "assignment 按实验、互斥层和随机单位唯一；曝光带请求ID及发行指纹；回退按原实验版本与目标入口定位。",
+        "invariants": "实验已停不得新增变体分配。配置允许与实际读取分别记录；回退必须读回。样本不完整时禁止从结果推导推广批准。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "实验版本、随机单位、查询响应和控制面回执分别保留。"
+        }
+      ]
+    },
+    {
+      "id": "ux.search.experiment-stop-dashboard",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "实验监控和止损复盘台",
+      "summary": "解释为什么停止、哪些入口已回退以及样本能否用于结论。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.experiment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "对站内商品搜索和推荐策略做固定分流、对照、护栏及停止回退。广告随出价学习和共享预算的实验另需专门设计。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "解释为什么停止、哪些入口已回退以及样本能否用于结论。",
+        "navigation": "实验管理 / 上线监控 / 护栏和回退",
+        "layout": "上区先表明可用性及异常；主区按实验组列分母、空结果、延迟；回退历史按站点和最后查证时间呈现。",
+        "elements": "分配与曝光完整性用于切换随机单位、分组口径和统计窗。空结果与延迟用于分列错误、零结果和P95。预期与线上版本用于查停试和真实读回。裁决及回执用于说明何时由谁复验、是否能下结论。",
+        "actions": "查看统计口径与污染。显示合格样本和异常分层。按值班权限停止并查回退。显示原请求和逐入口确认，不把提交当完成。",
+        "states": "样本无法解释。效果图保留但禁止结论。查看分配、曝光缺失和版本差异。路由仍旧。保留待确认入口。对相同请求重复读回，避免循环切换。",
+        "permissions": "停试与审查分别登记，点击、付款、广告的明细按主体权限脱敏。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "解释为什么停止、哪些入口已回退以及样本能否用于结论。"
+        }
+      ]
+    },
+    {
+      "id": "case.search.experiment-system-comparison",
+      "version": 1,
+      "type": "CASE",
+      "title": "搜索实验配置、分流校验与经营解读",
+      "summary": "国内外产品对照实验目标可配置性、灰度入口与样本质量。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.experiment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "对站内商品搜索和推荐策略做固定分流、对照、护栏及停止回退。广告随出价学习和共享预算的实验另需专门设计。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "构拟以新客搜索为例，比较供应商入口所需材料，再用比例异常和无结果超限场景走查。",
+        "observation": "OpenSearch 曝光归属通过业务流量区分参数；Algolia 将对照、变体、流量和时长放到统一创建界面；PlayFab 将异常比例作为结果可信性检查。",
+        "limits": "供应商可读材料和构拟数据支持候选设计，正式 sample size、端到端分组算法及误差置信区间需领域复核。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "国内外产品对照实验目标可配置性、灰度入口与样本质量。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "OpenSearch 场景和流量区分字段进入 SDK/API 请求，白名单可定向到指定实验。",
+          "evidence": [
+            {
+              "source": "src.aliyun.opensearch-ab-exp",
+              "locator": "流量分配参数与试验白名单",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Algolia 仪表板创建步骤包含对照、试验配置、流量比例和时长。",
+          "evidence": [
+            {
+              "source": "src.algolia.ab-unified-202607",
+              "locator": "2026-07-27 统一创建台",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c4",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "PlayFab 文档将 SRM 作为样本质量检查，发现异常时不能据此得出效果结论。",
+          "evidence": [
+            {
+              "source": "src.microsoft.playfab-srm",
+              "locator": "Sample Ratio Mismatch",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "flow.search.experiment-decision-flow",
+      "version": 1,
+      "type": "FLOW",
+      "title": "从实验审批到止损与结论",
+      "summary": "把正常结束与样本异常、护栏停试、回退复验分开。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.experiment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "对站内商品搜索和推荐策略做固定分流、对照、护栏及停止回退。广告随出价学习和共享预算的实验另需专门设计。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "从运营准备比较词表或排序开始，到达到可信结论或完成撤回。",
+        "steps": "待预检；已分流；监测中；回退中；归档",
+        "branches": "样本偏比或版本漂移冻结结果；护栏越线进入回退；满足预定观察窗可进入结论；互斥和对照通过；取得独立曝光回执；预定护栏触发或批准人工止损；观察期结束且有效；恢复读回已核验；仍有目标滞后，继续回查"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "把正常结束与样本异常、护栏停试、回退复验分开。"
+        }
+      ]
+    },
+    {
+      "id": "check.search.experiment-module-walkthrough",
+      "version": 1,
+      "type": "CHECK",
+      "title": "能否从资料设计、上线并安全停止一次实验",
+      "summary": "先报告偏比和污染，再停新分流。个别入口仍旧时不得写已关闭；重放回退无第二次副作用。能独立解释无结果分母、条件和原版引用。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.experiment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "对站内商品搜索和推荐策略做固定分流、对照、护栏及停止回退。广告随出价学习和共享预算的实验另需专门设计。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "商品搜索 B1 与 T2，预期 50:50，推出同义词候选；准备互斥、混组、异常比例和废止路由构拟回执。",
+        "action": "按方案页面配置随机单位，关联合格流量；模拟 6000:4000 和 11% 无结果，核对读回指纹并暂停，再按入口确认回退。",
+        "assertions": "先报告偏比和污染，再停新分流。个别入口仍旧时不得写已关闭；重放回退无第二次副作用。能独立解释无结果分母、条件和原版引用。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "先报告偏比和污染，再停新分流。个别入口仍旧时不得写已关闭；重放回退无第二次副作用。能独立解释无结果分母、条件和原版引用。"
+        }
+      ]
+    },
+    {
+      "id": "check.search.planning-recall-vocabulary",
+      "version": 1,
+      "type": "CHECK",
+      "title": "系统规划中的召回词义验收",
+      "summary": "独立短词及限定搜索语境才命中召回策略，结果带可读引用。“召回老客”保持营销语义，明示排除走排除结果。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.search",
+        "terminal": "terminal.ops"
+      },
+      "scope": "定位候选在哪一路、哪个裁决阶段消失，操作在授权地区和实验配置内执行。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "当前探索发行有可读的召回策略模块，规划输入分别为“召回”“搜索召回”“多路召回”“召回老客”和“排除召回”。",
+        "action": "在同一发行提交不同目标，比较返回模块、命中词、选型状态、排除结果、证据引用和无关主题。",
+        "assertions": "独立短词及限定搜索语境才命中召回策略，结果带可读引用。“召回老客”保持营销语义，明示排除走排除结果。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "独立短词及限定搜索语境才命中召回策略，结果带可读引用。“召回老客”保持营销语义，明示排除走排除结果。"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.cap.search.query-governance.contains.cap.search.synonym-approval",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.search.query-governance@1",
+      "target": "cap.search.synonym-approval@1",
+      "reason": "上位能力负责同一对象的全程，子能力有独立可查询的工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.search.synonym-approval.has-scenario.scn.search.synonym-sku-conflict",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.search.synonym-approval@1",
+      "target": "scn.search.synonym-sku-conflict@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.search.synonym-sku-conflict.realized-by.fn.search.synonym-exception-review",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.search.synonym-sku-conflict@1",
+      "target": "fn.search.synonym-exception-review@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.search.protected-query-order.governs.fn.search.synonym-exception-review",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.search.protected-query-order@1",
+      "target": "fn.search.synonym-exception-review@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.search.synonym-change-review.related-to.fn.search.synonym-exception-review",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.search.synonym-change-review@1",
+      "target": "fn.search.synonym-exception-review@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.search.synonym-approval.contains.cap.search.synonym-effectiveness",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.search.synonym-approval@1",
+      "target": "cap.search.synonym-effectiveness@1",
+      "reason": "上位能力负责同一对象的全程，子能力有独立可查询的工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.search.synonym-effectiveness.has-scenario.scn.search.synonym-index-drift",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.search.synonym-effectiveness@1",
+      "target": "scn.search.synonym-index-drift@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.search.synonym-index-drift.realized-by.fn.search.inspect-live-lexicon",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.search.synonym-index-drift@1",
+      "target": "fn.search.inspect-live-lexicon@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.search.lexicon-live-gate.governs.fn.search.inspect-live-lexicon",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.search.lexicon-live-gate@1",
+      "target": "fn.search.inspect-live-lexicon@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.search.lexicon-release-receipts.related-to.fn.search.inspect-live-lexicon",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.search.lexicon-release-receipts@1",
+      "target": "fn.search.inspect-live-lexicon@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.search.query-governance.contains.cap.search.index-propagation",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.search.query-governance@1",
+      "target": "cap.search.index-propagation@1",
+      "reason": "上位能力负责同一对象的全程，子能力有独立可查询的工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.search.index-propagation.has-scenario.scn.search.fresh-index-mismatch",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.search.index-propagation@1",
+      "target": "scn.search.fresh-index-mismatch@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.cap.discovery.spelling.has-scenario.scn.search.spelling-correction-choice",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.discovery.spelling@1",
+      "target": "scn.search.spelling-correction-choice@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.search.spelling-correction-choice.realized-by.fn.search.decide-typo-route",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.search.spelling-correction-choice@1",
+      "target": "fn.search.decide-typo-route@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.search.typo-sample-queue.related-to.fn.search.decide-typo-route",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.search.typo-sample-queue@1",
+      "target": "fn.search.decide-typo-route@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.search.synonym-design-walkthrough.related-to.flow.search.lexicon-change-and-recovery",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.search.synonym-design-walkthrough@1",
+      "target": "flow.search.lexicon-change-and-recovery@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.search.controlled-experiment.contains.cap.search.experiment-assignment",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.search.controlled-experiment@1",
+      "target": "cap.search.experiment-assignment@1",
+      "reason": "上位能力负责同一对象的全程，子能力有独立可查询的工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.search.experiment-assignment.has-scenario.scn.search.experiment-overlap",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.search.experiment-assignment@1",
+      "target": "scn.search.experiment-overlap@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.search.experiment-overlap.realized-by.fn.search.validate-experiment-traffic",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.search.experiment-overlap@1",
+      "target": "fn.search.validate-experiment-traffic@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.search.controlled-experiment.contains.cap.search.experiment-control",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.search.controlled-experiment@1",
+      "target": "cap.search.experiment-control@1",
+      "reason": "上位能力负责同一对象的全程，子能力有独立可查询的工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.search.experiment-control.has-scenario.scn.search.experiment-control-drift",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.search.experiment-control@1",
+      "target": "scn.search.experiment-control-drift@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.search.experiment-control-drift.realized-by.fn.search.lock-experiment-comparison",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.search.experiment-control-drift@1",
+      "target": "fn.search.lock-experiment-comparison@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.search.experiment-plan.related-to.fn.search.validate-experiment-traffic",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.search.experiment-plan@1",
+      "target": "fn.search.validate-experiment-traffic@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.search.experiment-plan.related-to.fn.search.lock-experiment-comparison",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.search.experiment-plan@1",
+      "target": "fn.search.lock-experiment-comparison@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.search.controlled-experiment.contains.cap.search.experiment-guardrails",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.search.controlled-experiment@1",
+      "target": "cap.search.experiment-guardrails@1",
+      "reason": "上位能力负责同一对象的全程，子能力有独立可查询的工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.search.experiment-guardrails.has-scenario.scn.search.experiment-invalid-sample",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.search.experiment-guardrails@1",
+      "target": "scn.search.experiment-invalid-sample@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.search.experiment-invalid-sample.realized-by.fn.search.check-experiment-integrity",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.search.experiment-invalid-sample@1",
+      "target": "fn.search.check-experiment-integrity@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.search.predeclared-stopping-rule.governs.fn.search.check-experiment-integrity",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.search.predeclared-stopping-rule@1",
+      "target": "fn.search.check-experiment-integrity@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.search.controlled-experiment.contains.cap.search.experiment-recovery",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.search.controlled-experiment@1",
+      "target": "cap.search.experiment-recovery@1",
+      "reason": "上位能力负责同一对象的全程，子能力有独立可查询的工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.search.experiment-recovery.has-scenario.scn.search.experiment-rollback-lag",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.search.experiment-recovery@1",
+      "target": "scn.search.experiment-rollback-lag@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.search.experiment-rollback-lag.realized-by.fn.search.stop-and-prove-rollback",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.search.experiment-rollback-lag@1",
+      "target": "fn.search.stop-and-prove-rollback@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.search.experiment-stop-dashboard.related-to.fn.search.check-experiment-integrity",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.search.experiment-stop-dashboard@1",
+      "target": "fn.search.check-experiment-integrity@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.search.experiment-stop-dashboard.related-to.fn.search.stop-and-prove-rollback",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.search.experiment-stop-dashboard@1",
+      "target": "fn.search.stop-and-prove-rollback@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.search.experiment-module-walkthrough.related-to.flow.search.experiment-decision-flow",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.search.experiment-module-walkthrough@1",
+      "target": "flow.search.experiment-decision-flow@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.search.planning-recall-vocabulary.related-to.cap.search.retrieval",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.search.planning-recall-vocabulary@1",
+      "target": "cap.search.retrieval@2",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    }
+  ]
+}

@@ -3198,6 +3198,92 @@
       ],
       "reviewStatus": "EXTRACTED",
       "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.aliyun.industry-synonym-test": {
+      "product": "阿里云 OpenSearch 行业算法版",
+      "publisherGroup": "阿里云",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "product",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.aliyun.industry-spelling": {
+      "product": "阿里云 OpenSearch 行业算法版",
+      "publisherGroup": "阿里云",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "api",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.elastic.synonym-put-refresh": {
+      "product": "Elasticsearch 8.10+ / refresh 9.1+",
+      "publisherGroup": "Elastic",
+      "official": true,
+      "dimensions": [
+        "international",
+        "api",
+        "implementation"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.algolia.typos-with-synonyms": {
+      "product": "Algolia Search · 2026-07-17",
+      "publisherGroup": "Algolia",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.aliyun.opensearch-ab-exp": {
+      "product": "阿里云 OpenSearch 行业算法版",
+      "publisherGroup": "阿里云",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "product",
+        "api",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.algolia.ab-unified-202607": {
+      "product": "Algolia Dashboard · 2026-07",
+      "publisherGroup": "Algolia",
+      "official": true,
+      "dimensions": [
+        "international",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.microsoft.playfab-srm": {
+      "product": "PlayFab Experiments",
+      "publisherGroup": "Microsoft",
+      "official": true,
+      "dimensions": [
+        "international",
+        "engineering",
+        "research"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
     }
   },
   "candidates": [

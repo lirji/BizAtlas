@@ -416,6 +416,13 @@ def verify_map_presentations(cards, edges, plans):
                    for group in topic.get("moduleGroups", []) for m in group["modules"]}
         require(module in modules and set(review["anchors"]) <= modules[module],
                 f"{module}: review must match the source release and module")
+        if review["since"] >= 46 and review["depth"] in {"D2", "D3"}:
+            teaching = read(DATA / plan["design"]["teaching"])
+            task_refs = {link["ref"] for guide in teaching.get("modules", {}).get(module, [])
+                         for chapter in guide["chapters"] if chapter["key"] == "acceptance"
+                         for link in chapter["links"]}
+            require(any(exact in task_refs and cards[exact]["type"] == "CHECK" for exact in review["anchors"]),
+                    f"{module}: D2/D3 needs the scoped task and its exact check in the module guide")
 
 
 def verify_baseline_audit(edges):

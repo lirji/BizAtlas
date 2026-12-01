@@ -13,6 +13,8 @@ final class ProjectAdvisor {
     private static final int MAX_RESULTS = 12;
     private static final Pattern CLAUSES = Pattern.compile("[，,。；;！？\r\n]+");
     private static final Pattern EXCLUSION = Pattern.compile("不需要|不包含|不支持|不考虑|无需|不做|排除|不含|不接入");
+    private static final String RETRIEVAL_MODULE = "module.discovery.retrieval";
+    private static final String RETRIEVAL_SHORT_TERM = "召回";
     private static final Map<String, List<String>> ALIASES = Map.ofEntries(
             Map.entry("module.ecommerce.merchant", List.of("多商家", "多卖家", "商户入驻")),
             Map.entry("module.ecommerce.store", List.of("多商家", "多门店", "独立店铺")),
@@ -26,6 +28,7 @@ final class ProjectAdvisor {
             Map.entry("module.discovery.campaign", List.of("广告投放", "广告计划")),
             Map.entry("module.discovery.creative", List.of("创意审核", "广告创意")),
             Map.entry("module.discovery.budget-bid", List.of("预算出价", "广告扣费")),
+            Map.entry(RETRIEVAL_MODULE, List.of(RETRIEVAL_SHORT_TERM, "检索召回", "搜索召回", "多路召回")),
             Map.entry("module.wms.receiving", List.of("仓库收货", "仓储入库", "到货质检", "wms")),
             Map.entry("module.wms.outbound", List.of("仓库出库", "WMS 出库", "波次拣货", "装车交接")),
             Map.entry("module.erp.procure-pay", List.of("三单匹配", "采购应付", "发票匹配", "erp")),
@@ -61,6 +64,12 @@ final class ProjectAdvisor {
             words.add(title);
             return List.copyOf(words);
         }
+
+        /** 保留独立搜索短词，避免把商品召回或召回老客当成搜索选型。 */
+        boolean matches(List<String> clauses, String term) {
+            return RETRIEVAL_MODULE.equals(key) && RETRIEVAL_SHORT_TERM.equals(term)
+                    ? clauses.stream().map(String::strip).anyMatch(term::equals) : mentions(clauses, term);
+        }
     }
 
     private ProjectAdvisor() {}
@@ -82,8 +91,8 @@ final class ProjectAdvisor {
         var excluded = new LinkedHashSet<String>();
         var matched = new ArrayList<Candidate>();
         for (Module module : modules) {
-            var terms = module.vocabulary().stream().filter(term -> mentions(positive, term)).toList();
-            boolean mentionsExclusion = module.vocabulary().stream().anyMatch(term -> mentions(negative, term));
+            var terms = module.vocabulary().stream().filter(term -> module.matches(positive, term)).toList();
+            boolean mentionsExclusion = module.vocabulary().stream().anyMatch(term -> module.matches(negative, term));
             if (terms.isEmpty()) {
                 if (mentionsExclusion) excluded.add(module.key());
                 continue;
@@ -93,7 +102,7 @@ final class ProjectAdvisor {
             var evidence = module.members().stream()
                     .sorted(Comparator.comparing(card -> !"CAPABILITY".equals(card.get("type"))))
                     .limit(3).map(card -> evidence(view, card)).toList();
-            var decision = mentionsExclusion ? UNCONFIRMED : classify(positive, terms);
+            var decision = mentionsExclusion ? UNCONFIRMED : classify(module, positive, terms);
             matched.add(new Candidate(module.choice(decision), module.title(), module.scope(), terms, evidence, gaps));
         }
         matched.sort(Comparator.<Candidate>comparingInt(item -> item.matched().size()).reversed().thenComparing(Candidate::title));
@@ -105,8 +114,8 @@ final class ProjectAdvisor {
         return new Advice(release, top, dependencies, modules.stream().filter(m -> excluded.contains(m.key())).map(Module::title).toList());
     }
 
-    private static ProjectPlans.Decision classify(List<String> clauses, List<String> matches) {
-        var related = clauses.stream().filter(clause -> matches.stream().anyMatch(term -> mentions(List.of(clause), term))).toList();
+    private static ProjectPlans.Decision classify(Module module, List<String> clauses, List<String> matches) {
+        var related = clauses.stream().filter(clause -> matches.stream().anyMatch(term -> module.matches(List.of(clause), term))).toList();
         if (related.stream().anyMatch(clause -> clause.contains("必须") || clause.contains("必选"))) return REQUIRED;
         if (related.stream().anyMatch(clause -> clause.contains("可选") || clause.contains("以后再做"))) return OPTIONAL;
         return RECOMMENDED;
