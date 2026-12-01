@@ -1,0 +1,2499 @@
+{
+  "baselineRelease": 55,
+  "latestRelease": 61,
+  "releases": {
+    "55": {
+      "cards": 1660,
+      "anyApplicableBlank": 73,
+      "twoApplicableBlank": 60,
+      "coreFourMultiEmpty": 19,
+      "thin": 11,
+      "planned": 29,
+      "pendingEditorial": 384,
+      "d2": 94,
+      "d3": 10,
+      "unassessed": 607,
+      "emptyBySection": {
+        "ACCESS_PATTERN": 7,
+        "CAPABILITY": 2,
+        "CASE": 46,
+        "CHECK": 1,
+        "DEPENDENCIES": 2,
+        "FLOW": 44,
+        "FUNCTION": 19,
+        "MENU": 37,
+        "METRIC": 1,
+        "RULE": 36,
+        "SCENARIO": 17,
+        "SOURCE": 20,
+        "TECHNIQUE": 7,
+        "UX_PATTERN": 18,
+        "VISUAL": 29
+      },
+      "closedCumulative": 0,
+      "openOriginal": 389
+    },
+    "56": {
+      "cards": 1687,
+      "anyApplicableBlank": 73,
+      "twoApplicableBlank": 60,
+      "coreFourMultiEmpty": 19,
+      "thin": 11,
+      "planned": 28,
+      "pendingEditorial": 382,
+      "d2": 98,
+      "d3": 10,
+      "unassessed": 606,
+      "emptyBySection": {
+        "ACCESS_PATTERN": 7,
+        "CAPABILITY": 2,
+        "CASE": 46,
+        "CHECK": 1,
+        "DEPENDENCIES": 2,
+        "FLOW": 44,
+        "FUNCTION": 19,
+        "MENU": 37,
+        "METRIC": 1,
+        "RULE": 36,
+        "SCENARIO": 17,
+        "SOURCE": 20,
+        "TECHNIQUE": 7,
+        "UX_PATTERN": 18,
+        "VISUAL": 29
+      },
+      "browserChecks": 2592,
+      "topic": "commercialization",
+      "modules": [
+        {
+          "module": "module.commercialization.commission",
+          "depth": "D2",
+          "members": 19,
+          "menus": 1,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.commercialization.cpa",
+          "depth": "D2",
+          "members": 11,
+          "menus": 1,
+          "assistant": [
+            "check.commercial.rate-unit-comparison@1"
+          ],
+          "remaining": []
+        },
+        {
+          "module": "module.commercialization.cpc",
+          "depth": "D2",
+          "members": 11,
+          "menus": 1,
+          "assistant": [
+            "check.commercial.rate-unit-comparison@1"
+          ],
+          "remaining": []
+        },
+        {
+          "module": "module.commercialization.cpm",
+          "depth": "D2",
+          "members": 10,
+          "menus": 1,
+          "assistant": [
+            "check.commercial.rate-unit-comparison@1"
+          ],
+          "remaining": []
+        },
+        {
+          "module": "module.commercialization.cps",
+          "depth": "D2",
+          "members": 17,
+          "menus": 1,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.commercialization.lead",
+          "depth": "D2",
+          "members": 11,
+          "menus": 1,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.commercialization.metering",
+          "depth": "D2",
+          "members": 28,
+          "menus": 1,
+          "assistant": [
+            "check.commercial.rate-unit-comparison@1"
+          ],
+          "remaining": []
+        },
+        {
+          "module": "module.commercialization.offer",
+          "depth": "D2",
+          "members": 10,
+          "menus": 1,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.commercialization.opportunity",
+          "depth": "D2",
+          "members": 17,
+          "menus": 2,
+          "assistant": [
+            "check.commercialization.opportunity-operator-receipts@1"
+          ],
+          "remaining": []
+        },
+        {
+          "module": "module.commercialization.placement",
+          "depth": "D2",
+          "members": 9,
+          "menus": 1,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.commercialization.product",
+          "depth": "D2",
+          "members": 18,
+          "menus": 1,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.commercialization.revenue",
+          "depth": "D2",
+          "members": 21,
+          "menus": 2,
+          "assistant": [
+            "check.commercial.retention-cohort@1"
+          ],
+          "remaining": []
+        },
+        {
+          "module": "module.commercialization.statement",
+          "depth": "D2",
+          "members": 28,
+          "menus": 1,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.commercialization.subscription",
+          "depth": "D2",
+          "members": 19,
+          "menus": 2,
+          "assistant": [
+            "check.commercialization.subscription-operator-receipts@1"
+          ],
+          "remaining": []
+        }
+      ],
+      "closed": [
+        {
+          "id": 483,
+          "module": "module.commercialization.cpa",
+          "ref": "check.commercial.cpa-ops@1"
+        },
+        {
+          "id": 484,
+          "module": "module.commercialization.cpa",
+          "ref": "scn.commercial.cpa-ops@1"
+        },
+        {
+          "id": 485,
+          "module": "module.commercialization.cpc",
+          "ref": "check.commercial.cpc-ops@1"
+        },
+        {
+          "id": 486,
+          "module": "module.commercialization.cpc",
+          "ref": "scn.commercial.cpc-ops@1"
+        },
+        {
+          "id": 487,
+          "module": "module.commercialization.cpm",
+          "ref": "check.commercial.cpm-ops@1"
+        },
+        {
+          "id": 488,
+          "module": "module.commercialization.cpm",
+          "ref": "scn.commercial.cpm-ops@1"
+        },
+        {
+          "id": 489,
+          "module": "module.commercialization.lead",
+          "ref": "check.commercial.lead-ops@1"
+        },
+        {
+          "id": 490,
+          "module": "module.commercialization.lead",
+          "ref": "scn.commercial.lead-ops@1"
+        },
+        {
+          "id": 491,
+          "module": "module.commercialization.opportunity",
+          "ref": "check.commercialization.opportunity-operator-receipts@1"
+        },
+        {
+          "id": 492,
+          "module": "module.commercialization.opportunity",
+          "ref": "scn.commercialization.opportunity-operator-receipts@1"
+        },
+        {
+          "id": 493,
+          "module": "module.commercialization.placement",
+          "ref": "check.commercial.placement-ops@1"
+        },
+        {
+          "id": 494,
+          "module": "module.commercialization.placement",
+          "ref": "scn.commercial.placement-ops@1"
+        },
+        {
+          "id": 495,
+          "module": "module.commercialization.revenue",
+          "ref": "check.commercial.retention-cohort@1"
+        },
+        {
+          "id": 496,
+          "module": "module.commercialization.revenue",
+          "ref": "scn.commercial.retention-cohort@1"
+        },
+        {
+          "id": 497,
+          "module": "module.commercialization.subscription",
+          "ref": "check.commercialization.subscription-operator-receipts@1"
+        },
+        {
+          "id": 498,
+          "module": "module.commercialization.subscription",
+          "ref": "scn.commercialization.subscription-operator-receipts@1"
+        }
+      ],
+      "unclosedThisTopic": [],
+      "mcpCalls": 21,
+      "closedCumulative": 16,
+      "openOriginal": 373
+    },
+    "57": {
+      "cards": 1732,
+      "anyApplicableBlank": 61,
+      "twoApplicableBlank": 50,
+      "coreFourMultiEmpty": 13,
+      "thin": 7,
+      "planned": 28,
+      "pendingEditorial": 380,
+      "d2": 104,
+      "d3": 10,
+      "unassessed": 592,
+      "emptyBySection": {
+        "ACCESS_PATTERN": 6,
+        "CAPABILITY": 1,
+        "CASE": 37,
+        "CHECK": 1,
+        "DEPENDENCIES": 1,
+        "FLOW": 35,
+        "FUNCTION": 13,
+        "MENU": 29,
+        "METRIC": 1,
+        "RULE": 30,
+        "SCENARIO": 12,
+        "SOURCE": 15,
+        "TECHNIQUE": 6,
+        "UX_PATTERN": 12,
+        "VISUAL": 22
+      },
+      "browserChecks": 2592,
+      "topic": "discovery",
+      "modules": [
+        {
+          "module": "module.discovery.ad-group",
+          "depth": "D2",
+          "members": 16,
+          "menus": 1,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.discovery.advertiser",
+          "depth": null,
+          "members": 9,
+          "menus": 1,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.discovery.attribution",
+          "depth": "D2",
+          "members": 11,
+          "menus": 1,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.discovery.billing",
+          "depth": "D3",
+          "members": 23,
+          "menus": 2,
+          "assistant": [
+            "tech.ads.locked-event-ledger-replay@1"
+          ],
+          "remaining": []
+        },
+        {
+          "module": "module.discovery.budget-bid",
+          "depth": "D2",
+          "members": 14,
+          "menus": 1,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.discovery.campaign",
+          "depth": "D2",
+          "members": 38,
+          "menus": 2,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.discovery.cold-start",
+          "depth": "D2",
+          "members": 12,
+          "menus": 1,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.discovery.creative",
+          "depth": "D2",
+          "members": 9,
+          "menus": 1,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.discovery.delivery",
+          "depth": "D2",
+          "members": 19,
+          "menus": 2,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.discovery.experiment",
+          "depth": "D2",
+          "members": 25,
+          "menus": 2,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.discovery.personalization",
+          "depth": "D2",
+          "members": 11,
+          "menus": 1,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.discovery.product-profile",
+          "depth": "D2",
+          "members": 9,
+          "menus": 1,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.discovery.query-intent",
+          "depth": "D2",
+          "members": 10,
+          "menus": 1,
+          "assistant": [
+            "check.discovery.query-intent-operator-receipts@1"
+          ],
+          "remaining": []
+        },
+        {
+          "module": "module.discovery.query-terms",
+          "depth": null,
+          "members": 16,
+          "menus": 1,
+          "assistant": [
+            "check.discovery.query-intent-operator-receipts@1"
+          ],
+          "remaining": []
+        },
+        {
+          "module": "module.discovery.ranking",
+          "depth": "D2",
+          "members": 10,
+          "menus": 1,
+          "assistant": [
+            "check.discovery.ranking-operator-receipts@1"
+          ],
+          "remaining": []
+        },
+        {
+          "module": "module.discovery.retrieval",
+          "depth": "D2",
+          "members": 15,
+          "menus": 1,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.discovery.scoring",
+          "depth": "D2",
+          "members": 9,
+          "menus": 1,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.discovery.search-ops",
+          "depth": "D2",
+          "members": 29,
+          "menus": 2,
+          "assistant": [
+            "check.discovery.query-intent-operator-receipts@1"
+          ],
+          "remaining": []
+        },
+        {
+          "module": "module.discovery.spelling",
+          "depth": null,
+          "members": 11,
+          "menus": 1,
+          "assistant": [
+            "check.discovery.query-intent-operator-receipts@1"
+          ],
+          "remaining": []
+        },
+        {
+          "module": "module.discovery.synonyms",
+          "depth": "D2",
+          "members": 21,
+          "menus": 3,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.discovery.user-profile",
+          "depth": "D2",
+          "members": 10,
+          "menus": 1,
+          "assistant": [
+            "check.discovery.user-profile-operator-receipts@1"
+          ],
+          "remaining": []
+        }
+      ],
+      "closed": [
+        {
+          "id": 503,
+          "module": "module.discovery.ad-group",
+          "ref": "check.completeness.ad-group.acceptance@1"
+        },
+        {
+          "id": 504,
+          "module": "module.discovery.ad-group",
+          "ref": "scn.completeness.ad-group@1"
+        },
+        {
+          "id": 321,
+          "module": "module.discovery.advertiser",
+          "ref": "ux.ads.two-region-delivery.preflight@1"
+        },
+        {
+          "id": 322,
+          "module": "module.discovery.advertiser",
+          "ref": "flow.ads.two-region-delivery@1"
+        },
+        {
+          "id": 323,
+          "module": "module.discovery.advertiser",
+          "ref": "case.ads.two-region-delivery.platform-practice@1"
+        },
+        {
+          "id": 324,
+          "module": "module.discovery.advertiser",
+          "ref": "check.ads.two-region-delivery@1"
+        },
+        {
+          "id": 505,
+          "module": "module.discovery.attribution",
+          "ref": "check.completeness.ad-attribution.acceptance@1"
+        },
+        {
+          "id": 506,
+          "module": "module.discovery.attribution",
+          "ref": "scn.completeness.ad-attribution@1"
+        },
+        {
+          "id": 286,
+          "module": "module.discovery.billing",
+          "ref": "cap.ads.effective-event-billing@1"
+        },
+        {
+          "id": 287,
+          "module": "module.discovery.billing",
+          "ref": "tech.ads.locked-event-ledger-replay@1"
+        },
+        {
+          "id": 288,
+          "module": "module.discovery.billing",
+          "ref": "access.ads.charge-ledger-role@1"
+        },
+        {
+          "id": 289,
+          "module": "module.discovery.billing",
+          "ref": "flow.ads.invoice-reconciliation@1"
+        },
+        {
+          "id": 290,
+          "module": "module.discovery.billing",
+          "ref": "check.ads.invoice-reconciliation@1"
+        },
+        {
+          "id": 507,
+          "module": "module.discovery.budget-bid",
+          "ref": "check.ads.two-region-delivery@1"
+        },
+        {
+          "id": 508,
+          "module": "module.discovery.budget-bid",
+          "ref": "scn.ads.budget-vs-billed-cost@1"
+        },
+        {
+          "id": 359,
+          "module": "module.discovery.creative",
+          "ref": "flow.ads.delivery-control@1"
+        },
+        {
+          "id": 360,
+          "module": "module.discovery.creative",
+          "ref": "case.ads.two-region-delivery.platform-practice@1"
+        },
+        {
+          "id": 361,
+          "module": "module.discovery.creative",
+          "ref": "check.ads.late-review-versions@1"
+        },
+        {
+          "id": 509,
+          "module": "module.discovery.delivery",
+          "ref": "check.ads.two-region-delivery@1"
+        },
+        {
+          "id": 510,
+          "module": "module.discovery.delivery",
+          "ref": "scn.ads.two-region-delivery.pause@1"
+        },
+        {
+          "id": 242,
+          "module": "module.discovery.personalization",
+          "ref": "fn.discovery.personalization-operator-receipts@1"
+        },
+        {
+          "id": 246,
+          "module": "module.discovery.personalization",
+          "ref": "rule.discovery.personalization-operator-receipts@1"
+        },
+        {
+          "id": 245,
+          "module": "module.discovery.personalization",
+          "ref": "case.discovery.personalization-operator-receipts.practice@1"
+        },
+        {
+          "id": 244,
+          "module": "module.discovery.personalization",
+          "ref": "flow.discovery.personalization-operator-receipts@1"
+        },
+        {
+          "id": 247,
+          "module": "module.discovery.personalization",
+          "ref": "check.discovery.personalization-operator-receipts@1"
+        },
+        {
+          "id": 243,
+          "module": "module.discovery.personalization",
+          "ref": "ux.discovery.personalization-operator-receipts@1"
+        },
+        {
+          "id": 165,
+          "module": "module.discovery.product-profile",
+          "ref": "fn.discovery.product-profile-operator-receipts@1"
+        },
+        {
+          "id": 164,
+          "module": "module.discovery.product-profile",
+          "ref": "scn.discovery.product-profile-operator-receipts@1"
+        },
+        {
+          "id": 168,
+          "module": "module.discovery.product-profile",
+          "ref": "case.discovery.product-profile-operator-receipts.practice@1"
+        },
+        {
+          "id": 167,
+          "module": "module.discovery.product-profile",
+          "ref": "flow.discovery.product-profile-operator-receipts@1"
+        },
+        {
+          "id": 169,
+          "module": "module.discovery.product-profile",
+          "ref": "check.discovery.product-profile-operator-receipts@1"
+        },
+        {
+          "id": 166,
+          "module": "module.discovery.product-profile",
+          "ref": "ux.discovery.product-profile-operator-receipts@1"
+        },
+        {
+          "id": 172,
+          "module": "module.discovery.query-intent",
+          "ref": "fn.discovery.query-intent-operator-receipts@1"
+        },
+        {
+          "id": 171,
+          "module": "module.discovery.query-intent",
+          "ref": "scn.discovery.query-intent-operator-receipts@1"
+        },
+        {
+          "id": 174,
+          "module": "module.discovery.query-intent",
+          "ref": "case.discovery.query-intent-operator-receipts.practice@1"
+        },
+        {
+          "id": 173,
+          "module": "module.discovery.query-intent",
+          "ref": "flow.discovery.query-intent-operator-receipts@1"
+        },
+        {
+          "id": 175,
+          "module": "module.discovery.query-intent",
+          "ref": "check.discovery.query-intent-operator-receipts@1"
+        },
+        {
+          "id": 170,
+          "module": "module.discovery.query-intent",
+          "ref": "ux.discovery.query-intent-operator-receipts@1"
+        },
+        {
+          "id": 362,
+          "module": "module.discovery.query-terms",
+          "ref": "ux.discovery.query-intent-operator-receipts@1"
+        },
+        {
+          "id": 363,
+          "module": "module.discovery.query-terms",
+          "ref": "flow.discovery.query-intent-operator-receipts@1"
+        },
+        {
+          "id": 364,
+          "module": "module.discovery.query-terms",
+          "ref": "check.discovery.query-intent-operator-receipts@1"
+        },
+        {
+          "id": 177,
+          "module": "module.discovery.ranking",
+          "ref": "fn.discovery.ranking-operator-receipts@1"
+        },
+        {
+          "id": 176,
+          "module": "module.discovery.ranking",
+          "ref": "scn.discovery.ranking-operator-receipts@1"
+        },
+        {
+          "id": 179,
+          "module": "module.discovery.ranking",
+          "ref": "case.discovery.ranking-operator-receipts.practice@1"
+        },
+        {
+          "id": 180,
+          "module": "module.discovery.ranking",
+          "ref": "flow.discovery.ranking-operator-receipts@1"
+        },
+        {
+          "id": 181,
+          "module": "module.discovery.ranking",
+          "ref": "check.discovery.ranking-operator-receipts@1"
+        },
+        {
+          "id": 178,
+          "module": "module.discovery.ranking",
+          "ref": "ux.discovery.ranking-operator-receipts@1"
+        },
+        {
+          "id": 183,
+          "module": "module.discovery.scoring",
+          "ref": "fn.discovery.scoring-operator-receipts@1"
+        },
+        {
+          "id": 182,
+          "module": "module.discovery.scoring",
+          "ref": "scn.discovery.scoring-operator-receipts@1"
+        },
+        {
+          "id": 185,
+          "module": "module.discovery.scoring",
+          "ref": "case.discovery.scoring-operator-receipts.practice@1"
+        },
+        {
+          "id": 186,
+          "module": "module.discovery.scoring",
+          "ref": "flow.discovery.scoring-operator-receipts@1"
+        },
+        {
+          "id": 187,
+          "module": "module.discovery.scoring",
+          "ref": "check.discovery.scoring-operator-receipts@1"
+        },
+        {
+          "id": 184,
+          "module": "module.discovery.scoring",
+          "ref": "ux.discovery.scoring-operator-receipts@1"
+        },
+        {
+          "id": 423,
+          "module": "module.discovery.search-ops",
+          "ref": "case.discovery.query-intent-operator-receipts.practice@1"
+        },
+        {
+          "id": 424,
+          "module": "module.discovery.search-ops",
+          "ref": "check.discovery.query-intent-operator-receipts@1"
+        },
+        {
+          "id": 425,
+          "module": "module.discovery.spelling",
+          "ref": "ux.search.typo-sample-queue@1"
+        },
+        {
+          "id": 426,
+          "module": "module.discovery.spelling",
+          "ref": "check.discovery.query-intent-operator-receipts@1"
+        },
+        {
+          "id": 511,
+          "module": "module.discovery.synonyms",
+          "ref": "check.search.synonym-design-walkthrough@1"
+        },
+        {
+          "id": 512,
+          "module": "module.discovery.synonyms",
+          "ref": "scn.search.synonym-index-drift@1"
+        },
+        {
+          "id": 189,
+          "module": "module.discovery.user-profile",
+          "ref": "fn.discovery.user-profile-operator-receipts@1"
+        },
+        {
+          "id": 188,
+          "module": "module.discovery.user-profile",
+          "ref": "scn.discovery.user-profile-operator-receipts@1"
+        },
+        {
+          "id": 191,
+          "module": "module.discovery.user-profile",
+          "ref": "case.discovery.user-profile-operator-receipts.practice@1"
+        },
+        {
+          "id": 192,
+          "module": "module.discovery.user-profile",
+          "ref": "flow.discovery.user-profile-operator-receipts@1"
+        },
+        {
+          "id": 193,
+          "module": "module.discovery.user-profile",
+          "ref": "check.discovery.user-profile-operator-receipts@1"
+        },
+        {
+          "id": 190,
+          "module": "module.discovery.user-profile",
+          "ref": "ux.discovery.user-profile-operator-receipts@1"
+        }
+      ],
+      "unclosedThisTopic": [],
+      "mcpCalls": 28,
+      "closedCumulative": 81,
+      "openOriginal": 308
+    },
+    "58": {
+      "cards": 1760,
+      "anyApplicableBlank": 50,
+      "twoApplicableBlank": 42,
+      "coreFourMultiEmpty": 13,
+      "thin": 7,
+      "planned": 28,
+      "pendingEditorial": 380,
+      "d2": 106,
+      "d3": 10,
+      "unassessed": 577,
+      "emptyBySection": {
+        "ACCESS_PATTERN": 5,
+        "CASE": 33,
+        "CHECK": 1,
+        "FLOW": 30,
+        "FUNCTION": 13,
+        "MENU": 24,
+        "METRIC": 1,
+        "RULE": 28,
+        "SCENARIO": 12,
+        "SOURCE": 13,
+        "TECHNIQUE": 5,
+        "UX_PATTERN": 12,
+        "VISUAL": 21
+      },
+      "browserChecks": 2592,
+      "topic": "marketing",
+      "modules": [
+        {
+          "module": "module.marketing.analysis",
+          "depth": "D2",
+          "members": 25,
+          "menus": 1,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.marketing.benefit-center",
+          "depth": "D2",
+          "members": 18,
+          "menus": 2,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.marketing.budget",
+          "depth": null,
+          "members": 18,
+          "menus": 1,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.marketing.bundle-gift",
+          "depth": "D2",
+          "members": 12,
+          "menus": 1,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.marketing.campaign-center",
+          "depth": "D2",
+          "members": 55,
+          "menus": 2,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.marketing.campaign-stock",
+          "depth": null,
+          "members": 10,
+          "menus": 1,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.marketing.checkin",
+          "depth": "D2",
+          "members": 14,
+          "menus": 1,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.marketing.coupon",
+          "depth": null,
+          "members": 39,
+          "menus": 3,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.marketing.draw",
+          "depth": null,
+          "members": 19,
+          "menus": 1,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.marketing.flash-sale",
+          "depth": "D2",
+          "members": 12,
+          "menus": 1,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.marketing.group-buy",
+          "depth": "D3",
+          "members": 26,
+          "menus": 3,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.marketing.invite",
+          "depth": "D2",
+          "members": 17,
+          "menus": 2,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.marketing.new-users",
+          "depth": "D3",
+          "members": 21,
+          "menus": 2,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.marketing.placement",
+          "depth": "D2",
+          "members": 15,
+          "menus": 1,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.marketing.red-packet",
+          "depth": "D2",
+          "members": 16,
+          "menus": 2,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.marketing.risk",
+          "depth": null,
+          "members": 17,
+          "menus": 1,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.marketing.task",
+          "depth": "D2",
+          "members": 16,
+          "menus": 2,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.marketing.threshold",
+          "depth": "D2",
+          "members": 12,
+          "menus": 1,
+          "assistant": [],
+          "remaining": []
+        }
+      ],
+      "closed": [
+        {
+          "id": 333,
+          "module": "module.marketing.analysis",
+          "ref": "flow.growth.lift-guardrails@1"
+        },
+        {
+          "id": 334,
+          "module": "module.marketing.analysis",
+          "ref": "rule.growth.lift-guardrails@1"
+        },
+        {
+          "id": 335,
+          "module": "module.marketing.analysis",
+          "ref": "ux.growth.campaign-increment-review@1"
+        },
+        {
+          "id": 336,
+          "module": "module.marketing.analysis",
+          "ref": "check.growth.lift-guardrails@1"
+        },
+        {
+          "id": 383,
+          "module": "module.marketing.benefit-center",
+          "ref": "case.reward.redpacket-product-differences@1"
+        },
+        {
+          "id": 384,
+          "module": "module.marketing.benefit-center",
+          "ref": "flow.growth.first-order-entry@1"
+        },
+        {
+          "id": 385,
+          "module": "module.marketing.benefit-center",
+          "ref": "check.benefit.unknown-claim-with-redeemed-proof@1"
+        },
+        {
+          "id": 386,
+          "module": "module.marketing.budget",
+          "ref": "ux.coupon.issuance-control@1"
+        },
+        {
+          "id": 387,
+          "module": "module.marketing.budget",
+          "ref": "cap.coupon.funding-halt@1"
+        },
+        {
+          "id": 388,
+          "module": "module.marketing.budget",
+          "ref": "check.growth.first-order-entry@1"
+        },
+        {
+          "id": 517,
+          "module": "module.marketing.campaign-center",
+          "ref": "check.campaign.partial-outcomes@1"
+        },
+        {
+          "id": 518,
+          "module": "module.marketing.campaign-center",
+          "ref": "scn.campaign.variance-after-close@1"
+        },
+        {
+          "id": 389,
+          "module": "module.marketing.campaign-stock",
+          "ref": "ux.groupbuy.participation-exception-desk@1"
+        },
+        {
+          "id": 390,
+          "module": "module.marketing.campaign-stock",
+          "ref": "rule.campaign.quota-release-and-proof@1"
+        },
+        {
+          "id": 391,
+          "module": "module.marketing.campaign-stock",
+          "ref": "check.groupbuy.failure-race-and-settlement@1"
+        },
+        {
+          "id": 306,
+          "module": "module.marketing.checkin",
+          "ref": "ux.marketing.checkin-operator-receipts@1"
+        },
+        {
+          "id": 307,
+          "module": "module.marketing.checkin",
+          "ref": "flow.marketing.checkin-operator-receipts@1"
+        },
+        {
+          "id": 308,
+          "module": "module.marketing.checkin",
+          "ref": "case.marketing.checkin-operator-receipts.practice@1"
+        },
+        {
+          "id": 309,
+          "module": "module.marketing.checkin",
+          "ref": "check.marketing.checkin-operator-receipts@1"
+        },
+        {
+          "id": 429,
+          "module": "module.marketing.draw",
+          "ref": "case.draw.prize-inventory-risk@1"
+        },
+        {
+          "id": 430,
+          "module": "module.marketing.draw",
+          "ref": "check.draw.prize-inventory-risk@1"
+        },
+        {
+          "id": 431,
+          "module": "module.marketing.group-buy",
+          "ref": "tech.groupbuy.seat-and-late-payment@1"
+        },
+        {
+          "id": 432,
+          "module": "module.marketing.group-buy",
+          "ref": "check.groupbuy.failure-race-and-settlement@1"
+        },
+        {
+          "id": 392,
+          "module": "module.marketing.new-users",
+          "ref": "access.growth.first-order-role@1"
+        },
+        {
+          "id": 393,
+          "module": "module.marketing.new-users",
+          "ref": "flow.growth.first-order-entry@1"
+        },
+        {
+          "id": 394,
+          "module": "module.marketing.new-users",
+          "ref": "check.growth.first-order-entry@1"
+        },
+        {
+          "id": 395,
+          "module": "module.marketing.placement",
+          "ref": "ux.marketing.placement-operator-receipts@1"
+        },
+        {
+          "id": 396,
+          "module": "module.marketing.placement",
+          "ref": "flow.marketing.placement-operator-receipts@1"
+        },
+        {
+          "id": 397,
+          "module": "module.marketing.placement",
+          "ref": "check.marketing.placement-operator-receipts@1"
+        },
+        {
+          "id": 433,
+          "module": "module.marketing.red-packet",
+          "ref": "flow.reward.redpacket-claim-proof@1"
+        },
+        {
+          "id": 434,
+          "module": "module.marketing.red-packet",
+          "ref": "check.reward.redpacket-and-budget-design@1"
+        },
+        {
+          "id": 337,
+          "module": "module.marketing.risk",
+          "ref": "ux.promo.review-decision-status@1"
+        },
+        {
+          "id": 338,
+          "module": "module.marketing.risk",
+          "ref": "case.promo.risk-review-same-intent@1"
+        },
+        {
+          "id": 339,
+          "module": "module.marketing.risk",
+          "ref": "check.promo.review-decision-status@1"
+        },
+        {
+          "id": 519,
+          "module": "module.marketing.threshold",
+          "ref": "check.completeness.threshold-promotion.acceptance@1"
+        },
+        {
+          "id": 520,
+          "module": "module.marketing.threshold",
+          "ref": "scn.completeness.threshold-promotion@1"
+        }
+      ],
+      "unclosedThisTopic": [],
+      "mcpCalls": 18,
+      "closedCumulative": 117,
+      "openOriginal": 272
+    },
+    "59": {
+      "cards": 1775,
+      "anyApplicableBlank": 49,
+      "twoApplicableBlank": 41,
+      "coreFourMultiEmpty": 13,
+      "thin": 7,
+      "planned": 28,
+      "pendingEditorial": 380,
+      "d2": 110,
+      "d3": 10,
+      "unassessed": 576,
+      "emptyBySection": {
+        "ACCESS_PATTERN": 5,
+        "CASE": 32,
+        "CHECK": 1,
+        "FLOW": 29,
+        "FUNCTION": 13,
+        "MENU": 24,
+        "METRIC": 1,
+        "RULE": 27,
+        "SCENARIO": 12,
+        "SOURCE": 12,
+        "TECHNIQUE": 5,
+        "UX_PATTERN": 12,
+        "VISUAL": 21
+      },
+      "browserChecks": 2592,
+      "topic": "b-end",
+      "modules": [
+        {
+          "module": "module.b-end.approval-routing",
+          "depth": "D2",
+          "members": 22,
+          "menus": 1,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.b-end.audit",
+          "depth": "D2",
+          "members": 10,
+          "menus": 1,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.b-end.bulk",
+          "depth": "D2",
+          "members": 11,
+          "menus": 1,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.b-end.configuration",
+          "depth": "D2",
+          "members": 9,
+          "menus": 1,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.b-end.dashboard",
+          "depth": "D2",
+          "members": 11,
+          "menus": 1,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.b-end.detail",
+          "depth": "D2",
+          "members": 13,
+          "menus": 0,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.b-end.exchange",
+          "depth": "D2",
+          "members": 15,
+          "menus": 2,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.b-end.file-management",
+          "depth": "D2",
+          "members": 8,
+          "menus": 1,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.b-end.form",
+          "depth": "D2",
+          "members": 13,
+          "menus": 0,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.b-end.list",
+          "depth": "D2",
+          "members": 13,
+          "menus": 0,
+          "assistant": [
+            "check.admin.shared-list-acceptance@1"
+          ],
+          "remaining": []
+        },
+        {
+          "module": "module.b-end.monitoring",
+          "depth": "D2",
+          "members": 9,
+          "menus": 1,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.b-end.notifications",
+          "depth": "D2",
+          "members": 14,
+          "menus": 1,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.b-end.organization",
+          "depth": "D2",
+          "members": 9,
+          "menus": 1,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.b-end.review",
+          "depth": "D2",
+          "members": 10,
+          "menus": 2,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.b-end.role-permissions",
+          "depth": "D2",
+          "members": 18,
+          "menus": 1,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.b-end.task",
+          "depth": "D2",
+          "members": 9,
+          "menus": 1,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.b-end.user-management",
+          "depth": "D2",
+          "members": 9,
+          "menus": 1,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.b-end.workbench",
+          "depth": "D2",
+          "members": 27,
+          "menus": 2,
+          "assistant": [
+            "check.b-end.workbench-operator-receipts@1"
+          ],
+          "remaining": []
+        },
+        {
+          "module": "module.b-end.workflow",
+          "depth": "D2",
+          "members": 10,
+          "menus": 1,
+          "assistant": [],
+          "remaining": []
+        }
+      ],
+      "closed": [
+        {
+          "id": 441,
+          "module": "module.b-end.audit",
+          "ref": "check.operation.audit.acceptance@1"
+        },
+        {
+          "id": 442,
+          "module": "module.b-end.audit",
+          "ref": "scn.operation.audit@1"
+        },
+        {
+          "id": 443,
+          "module": "module.b-end.bulk",
+          "ref": "check.operation.bulk.acceptance@1"
+        },
+        {
+          "id": 444,
+          "module": "module.b-end.bulk",
+          "ref": "scn.operation.bulk@1"
+        },
+        {
+          "id": 445,
+          "module": "module.b-end.configuration",
+          "ref": "check.operation.configuration.acceptance@1"
+        },
+        {
+          "id": 446,
+          "module": "module.b-end.configuration",
+          "ref": "scn.operation.configuration@1"
+        },
+        {
+          "id": 447,
+          "module": "module.b-end.dashboard",
+          "ref": "check.b-end.dashboard-operator-receipts@1"
+        },
+        {
+          "id": 448,
+          "module": "module.b-end.dashboard",
+          "ref": "scn.b-end.dashboard-operator-receipts@1"
+        },
+        {
+          "id": 449,
+          "module": "module.b-end.detail",
+          "ref": "check.admin.shared-detail-acceptance@1"
+        },
+        {
+          "id": 450,
+          "module": "module.b-end.detail",
+          "ref": "scn.admin.shared-detail-acceptance@1"
+        },
+        {
+          "id": 451,
+          "module": "module.b-end.exchange",
+          "ref": "check.operation.exchange.acceptance@1"
+        },
+        {
+          "id": 452,
+          "module": "module.b-end.exchange",
+          "ref": "scn.operation.exchange@1"
+        },
+        {
+          "id": 453,
+          "module": "module.b-end.file-management",
+          "ref": "check.operation.file-management.acceptance@1"
+        },
+        {
+          "id": 454,
+          "module": "module.b-end.file-management",
+          "ref": "scn.operation.file-management@1"
+        },
+        {
+          "id": 455,
+          "module": "module.b-end.form",
+          "ref": "check.admin.shared-form-acceptance@1"
+        },
+        {
+          "id": 456,
+          "module": "module.b-end.form",
+          "ref": "scn.admin.shared-form-acceptance@1"
+        },
+        {
+          "id": 457,
+          "module": "module.b-end.list",
+          "ref": "check.admin.shared-list-acceptance@1"
+        },
+        {
+          "id": 458,
+          "module": "module.b-end.list",
+          "ref": "scn.admin.shared-list-acceptance@1"
+        },
+        {
+          "id": 459,
+          "module": "module.b-end.monitoring",
+          "ref": "check.operation.monitoring.acceptance@1"
+        },
+        {
+          "id": 460,
+          "module": "module.b-end.monitoring",
+          "ref": "scn.operation.monitoring@1"
+        },
+        {
+          "id": 461,
+          "module": "module.b-end.notifications",
+          "ref": "check.operation.notifications.acceptance@1"
+        },
+        {
+          "id": 462,
+          "module": "module.b-end.notifications",
+          "ref": "scn.operation.notifications@1"
+        },
+        {
+          "id": 463,
+          "module": "module.b-end.organization",
+          "ref": "check.operation.organization.acceptance@1"
+        },
+        {
+          "id": 464,
+          "module": "module.b-end.organization",
+          "ref": "scn.operation.organization@1"
+        },
+        {
+          "id": 465,
+          "module": "module.b-end.review",
+          "ref": "check.operation.review.acceptance@1"
+        },
+        {
+          "id": 466,
+          "module": "module.b-end.review",
+          "ref": "scn.operation.review@1"
+        },
+        {
+          "id": 467,
+          "module": "module.b-end.task",
+          "ref": "check.operation.task.acceptance@1"
+        },
+        {
+          "id": 468,
+          "module": "module.b-end.task",
+          "ref": "scn.operation.task@1"
+        },
+        {
+          "id": 469,
+          "module": "module.b-end.user-management",
+          "ref": "check.operation.user-management.acceptance@1"
+        },
+        {
+          "id": 470,
+          "module": "module.b-end.user-management",
+          "ref": "scn.operation.user-management@1"
+        },
+        {
+          "id": 282,
+          "module": "module.b-end.workbench",
+          "ref": "rule.b-end.workbench-operator-receipts@1"
+        },
+        {
+          "id": 283,
+          "module": "module.b-end.workbench",
+          "ref": "case.b-end.workbench-operator-receipts.practice@1"
+        },
+        {
+          "id": 284,
+          "module": "module.b-end.workbench",
+          "ref": "flow.b-end.workbench-operator-receipts@1"
+        },
+        {
+          "id": 285,
+          "module": "module.b-end.workbench",
+          "ref": "check.b-end.workbench-operator-receipts@1"
+        },
+        {
+          "id": 471,
+          "module": "module.b-end.workflow",
+          "ref": "check.operation.workflow.acceptance@1"
+        },
+        {
+          "id": 472,
+          "module": "module.b-end.workflow",
+          "ref": "scn.operation.workflow@1"
+        }
+      ],
+      "unclosedThisTopic": [],
+      "mcpCalls": 21,
+      "closedCumulative": 153,
+      "openOriginal": 236
+    },
+    "60": {
+      "cards": 1803,
+      "anyApplicableBlank": 40,
+      "twoApplicableBlank": 36,
+      "coreFourMultiEmpty": 11,
+      "thin": 5,
+      "planned": 25,
+      "pendingEditorial": 380,
+      "d2": 112,
+      "d3": 10,
+      "unassessed": 569,
+      "emptyBySection": {
+        "ACCESS_PATTERN": 5,
+        "CASE": 29,
+        "CHECK": 1,
+        "FLOW": 26,
+        "FUNCTION": 11,
+        "MENU": 20,
+        "METRIC": 1,
+        "RULE": 21,
+        "SCENARIO": 10,
+        "SOURCE": 10,
+        "TECHNIQUE": 5,
+        "UX_PATTERN": 10,
+        "VISUAL": 16
+      },
+      "browserChecks": 2592,
+      "topic": "c-end",
+      "modules": [
+        {
+          "module": "module.c-end.after-sale",
+          "depth": null,
+          "members": 20,
+          "menus": 1,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.c-end.cart",
+          "depth": "D2",
+          "members": 17,
+          "menus": 1,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.c-end.channel",
+          "depth": null,
+          "members": 10,
+          "menus": 1,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.c-end.checkout",
+          "depth": null,
+          "members": 17,
+          "menus": 1,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.c-end.content",
+          "depth": "D2",
+          "members": 9,
+          "menus": 1,
+          "assistant": [
+            "check.c-end.content-operator-receipts@1"
+          ],
+          "remaining": []
+        },
+        {
+          "module": "module.c-end.feedback",
+          "depth": "D2",
+          "members": 17,
+          "menus": 1,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.c-end.home",
+          "depth": "D2",
+          "members": 11,
+          "menus": 1,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.c-end.list",
+          "depth": "D2",
+          "members": 10,
+          "menus": 1,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.c-end.notifications",
+          "depth": "D2",
+          "members": 17,
+          "menus": 2,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.c-end.orders",
+          "depth": "D2",
+          "members": 14,
+          "menus": 1,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.c-end.payment-result",
+          "depth": "D2",
+          "members": 12,
+          "menus": 1,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.c-end.product",
+          "depth": "D2",
+          "members": 12,
+          "menus": 1,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.c-end.profile",
+          "depth": "D2",
+          "members": 26,
+          "menus": 2,
+          "assistant": [
+            "check.consumer.profile-switch-device@1"
+          ],
+          "remaining": []
+        },
+        {
+          "module": "module.c-end.search",
+          "depth": null,
+          "members": 13,
+          "menus": 1,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.c-end.sharing",
+          "depth": "D2",
+          "members": 9,
+          "menus": 1,
+          "assistant": [
+            "check.c-end.sharing-operator-receipts@1"
+          ],
+          "remaining": []
+        }
+      ],
+      "closed": [
+        {
+          "id": 413,
+          "module": "module.c-end.after-sale",
+          "ref": "rule.consumer.parcel-dispute-evidence@1"
+        },
+        {
+          "id": 414,
+          "module": "module.c-end.after-sale",
+          "ref": "check.consumer.line-dispute-feedback@1"
+        },
+        {
+          "id": 474,
+          "module": "module.c-end.cart",
+          "ref": "scn.consumer.cart-resume-delta@1"
+        },
+        {
+          "id": 318,
+          "module": "module.c-end.channel",
+          "ref": "ux.consumer.home-resumable@1"
+        },
+        {
+          "id": 319,
+          "module": "module.c-end.channel",
+          "ref": "rule.consumer.home-expired-entry@1"
+        },
+        {
+          "id": 320,
+          "module": "module.c-end.channel",
+          "ref": "check.consumer.home-expired-entry@1"
+        },
+        {
+          "id": 415,
+          "module": "module.c-end.checkout",
+          "ref": "case.consumer.checkout-jump-authority@1"
+        },
+        {
+          "id": 416,
+          "module": "module.c-end.checkout",
+          "ref": "check.consumer.quote-and-confirm-retry@1"
+        },
+        {
+          "id": 152,
+          "module": "module.c-end.content",
+          "ref": "scn.c-end.content-operator-receipts@1"
+        },
+        {
+          "id": 153,
+          "module": "module.c-end.content",
+          "ref": "fn.c-end.content-operator-receipts@1"
+        },
+        {
+          "id": 154,
+          "module": "module.c-end.content",
+          "ref": "ux.c-end.content-operator-receipts@1"
+        },
+        {
+          "id": 155,
+          "module": "module.c-end.content",
+          "ref": "case.c-end.content-operator-receipts.practice@1"
+        },
+        {
+          "id": 156,
+          "module": "module.c-end.content",
+          "ref": "flow.c-end.content-operator-receipts@1"
+        },
+        {
+          "id": 157,
+          "module": "module.c-end.content",
+          "ref": "check.c-end.content-operator-receipts@1"
+        },
+        {
+          "id": 475,
+          "module": "module.c-end.feedback",
+          "ref": "check.completeness.consumer-feedback.acceptance@1"
+        },
+        {
+          "id": 476,
+          "module": "module.c-end.feedback",
+          "ref": "scn.completeness.consumer-feedback@1"
+        },
+        {
+          "id": 347,
+          "module": "module.c-end.home",
+          "ref": "rule.consumer.home-expired-entry@1"
+        },
+        {
+          "id": 348,
+          "module": "module.c-end.home",
+          "ref": "ux.consumer.home-resumable@1"
+        },
+        {
+          "id": 349,
+          "module": "module.c-end.home",
+          "ref": "check.consumer.home-expired-entry@1"
+        },
+        {
+          "id": 477,
+          "module": "module.c-end.list",
+          "ref": "check.consumer.shelf-walkthrough@1"
+        },
+        {
+          "id": 478,
+          "module": "module.c-end.list",
+          "ref": "scn.consumer.compare-furniture-fit@1"
+        },
+        {
+          "id": 479,
+          "module": "module.c-end.notifications",
+          "ref": "check.consumer.order-notice-recovery@1"
+        },
+        {
+          "id": 480,
+          "module": "module.c-end.notifications",
+          "ref": "scn.consumer.order-notice-recovery.inbox@1"
+        },
+        {
+          "id": 417,
+          "module": "module.c-end.orders",
+          "ref": "rule.consumer.order-scope-origin@1"
+        },
+        {
+          "id": 418,
+          "module": "module.c-end.orders",
+          "ref": "check.consumer.parcel-service-walkthrough@1"
+        },
+        {
+          "id": 419,
+          "module": "module.c-end.payment-result",
+          "ref": "ux.consumer.uncertain-payment-resume@1"
+        },
+        {
+          "id": 420,
+          "module": "module.c-end.payment-result",
+          "ref": "check.consumer.payment-return-checkpoint@1"
+        },
+        {
+          "id": 481,
+          "module": "module.c-end.profile",
+          "ref": "check.consumer.profile-switch-device@1"
+        },
+        {
+          "id": 482,
+          "module": "module.c-end.profile",
+          "ref": "scn.consumer.profile-switch-device@1"
+        },
+        {
+          "id": 350,
+          "module": "module.c-end.search",
+          "ref": "ux.consumer.list-facets-compare@1"
+        },
+        {
+          "id": 352,
+          "module": "module.c-end.search",
+          "ref": "check.consumer.shelf-walkthrough@1"
+        },
+        {
+          "id": 158,
+          "module": "module.c-end.sharing",
+          "ref": "scn.c-end.sharing-operator-receipts@1"
+        },
+        {
+          "id": 159,
+          "module": "module.c-end.sharing",
+          "ref": "fn.c-end.sharing-operator-receipts@1"
+        },
+        {
+          "id": 160,
+          "module": "module.c-end.sharing",
+          "ref": "ux.c-end.sharing-operator-receipts@1"
+        },
+        {
+          "id": 161,
+          "module": "module.c-end.sharing",
+          "ref": "case.c-end.sharing-operator-receipts.practice@1"
+        },
+        {
+          "id": 162,
+          "module": "module.c-end.sharing",
+          "ref": "flow.c-end.sharing-operator-receipts@1"
+        },
+        {
+          "id": 163,
+          "module": "module.c-end.sharing",
+          "ref": "check.c-end.sharing-operator-receipts@1"
+        }
+      ],
+      "unclosedThisTopic": [
+        351,
+        473
+      ],
+      "mcpCalls": 18,
+      "closedCumulative": 190,
+      "openOriginal": 199
+    },
+    "61": {
+      "cards": 1842,
+      "anyApplicableBlank": 35,
+      "twoApplicableBlank": 31,
+      "coreFourMultiEmpty": 8,
+      "thin": 4,
+      "planned": 20,
+      "pendingEditorial": 376,
+      "d2": 116,
+      "d3": 10,
+      "unassessed": 563,
+      "emptyBySection": {
+        "ACCESS_PATTERN": 5,
+        "CASE": 25,
+        "CHECK": 1,
+        "FLOW": 23,
+        "FUNCTION": 8,
+        "MENU": 16,
+        "METRIC": 1,
+        "RULE": 17,
+        "SCENARIO": 7,
+        "SOURCE": 7,
+        "TECHNIQUE": 5,
+        "UX_PATTERN": 8,
+        "VISUAL": 13
+      },
+      "browserChecks": 2592,
+      "topic": "membership",
+      "modules": [
+        {
+          "module": "module.membership.account",
+          "depth": "D2",
+          "members": 26,
+          "menus": 2,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.membership.benefit",
+          "depth": "D2",
+          "members": 23,
+          "menus": 1,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.membership.growth",
+          "depth": "D2",
+          "members": 14,
+          "menus": 1,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.membership.identity",
+          "depth": "D2",
+          "members": 23,
+          "menus": 1,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.membership.life",
+          "depth": "D2",
+          "members": 11,
+          "menus": 1,
+          "assistant": [
+            "check.membership.life-operator-receipts@1"
+          ],
+          "remaining": []
+        },
+        {
+          "module": "module.membership.onboarding",
+          "depth": "D3",
+          "members": 43,
+          "menus": 3,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.membership.paid",
+          "depth": "D2",
+          "members": 10,
+          "menus": 1,
+          "assistant": [
+            "check.membership.paid-operator-receipts@1"
+          ],
+          "remaining": []
+        },
+        {
+          "module": "module.membership.points",
+          "depth": "D2",
+          "members": 23,
+          "menus": 2,
+          "assistant": [
+            "check.points.refund-kind-and-expiry@1"
+          ],
+          "remaining": []
+        },
+        {
+          "module": "module.membership.profile",
+          "depth": "D2",
+          "members": 9,
+          "menus": 1,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.membership.retention",
+          "depth": "D2",
+          "members": 13,
+          "menus": 1,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.membership.segments",
+          "depth": "D2",
+          "members": 11,
+          "menus": 2,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.membership.tags",
+          "depth": "D2",
+          "members": 9,
+          "menus": 1,
+          "assistant": [],
+          "remaining": []
+        },
+        {
+          "module": "module.membership.tier",
+          "depth": "D2",
+          "members": 18,
+          "menus": 1,
+          "assistant": [],
+          "remaining": []
+        }
+      ],
+      "closed": [
+        {
+          "id": 521,
+          "module": "module.membership.benefit",
+          "ref": "check.operation.benefit.acceptance@1"
+        },
+        {
+          "id": 522,
+          "module": "module.membership.benefit",
+          "ref": "scn.operation.benefit@1"
+        },
+        {
+          "id": 271,
+          "module": "module.membership.growth",
+          "ref": "ux.membership.growth-operator-receipts@1"
+        },
+        {
+          "id": 272,
+          "module": "module.membership.growth",
+          "ref": "flow.membership.growth-operator-receipts@1"
+        },
+        {
+          "id": 273,
+          "module": "module.membership.growth",
+          "ref": "case.membership.growth-operator-receipts.practice@1"
+        },
+        {
+          "id": 274,
+          "module": "module.membership.growth",
+          "ref": "rule.membership.growth-operator-receipts@1"
+        },
+        {
+          "id": 275,
+          "module": "module.membership.growth",
+          "ref": "check.membership.growth-operator-receipts@1"
+        },
+        {
+          "id": 523,
+          "module": "module.membership.identity",
+          "ref": "check.membership.entitlement-limited-review@1"
+        },
+        {
+          "id": 524,
+          "module": "module.membership.identity",
+          "ref": "scn.membership.identity-appeal-handoff@1"
+        },
+        {
+          "id": 236,
+          "module": "module.membership.life",
+          "ref": "fn.membership.life-operator-receipts@1"
+        },
+        {
+          "id": 237,
+          "module": "module.membership.life",
+          "ref": "scn.membership.life-operator-receipts@1"
+        },
+        {
+          "id": 238,
+          "module": "module.membership.life",
+          "ref": "ux.membership.life-operator-receipts@1"
+        },
+        {
+          "id": 239,
+          "module": "module.membership.life",
+          "ref": "case.membership.life-operator-receipts.practice@1"
+        },
+        {
+          "id": 240,
+          "module": "module.membership.life",
+          "ref": "rule.membership.life-operator-receipts@1"
+        },
+        {
+          "id": 241,
+          "module": "module.membership.life",
+          "ref": "check.membership.life-operator-receipts@1"
+        },
+        {
+          "id": 218,
+          "module": "module.membership.paid",
+          "ref": "scn.membership.paid-operator-receipts@1"
+        },
+        {
+          "id": 219,
+          "module": "module.membership.paid",
+          "ref": "fn.membership.paid-operator-receipts@1"
+        },
+        {
+          "id": 220,
+          "module": "module.membership.paid",
+          "ref": "ux.membership.paid-operator-receipts@1"
+        },
+        {
+          "id": 221,
+          "module": "module.membership.paid",
+          "ref": "case.membership.paid-operator-receipts.practice@1"
+        },
+        {
+          "id": 222,
+          "module": "module.membership.paid",
+          "ref": "flow.membership.paid-operator-receipts@1"
+        },
+        {
+          "id": 223,
+          "module": "module.membership.paid",
+          "ref": "check.membership.paid-operator-receipts@1"
+        },
+        {
+          "id": 398,
+          "module": "module.membership.points",
+          "ref": "case.points.refund-kind-and-expiry@1"
+        },
+        {
+          "id": 399,
+          "module": "module.membership.points",
+          "ref": "ux.points.consumer-wallet@1"
+        },
+        {
+          "id": 400,
+          "module": "module.membership.points",
+          "ref": "check.points.refund-kind-and-expiry@1"
+        },
+        {
+          "id": 525,
+          "module": "module.membership.profile",
+          "ref": "check.operation.profile.acceptance@1"
+        },
+        {
+          "id": 526,
+          "module": "module.membership.profile",
+          "ref": "scn.operation.profile@1"
+        },
+        {
+          "id": 276,
+          "module": "module.membership.retention",
+          "ref": "fn.membership.retention-operator-receipts@1"
+        },
+        {
+          "id": 277,
+          "module": "module.membership.retention",
+          "ref": "scn.membership.retention-operator-receipts@1"
+        },
+        {
+          "id": 278,
+          "module": "module.membership.retention",
+          "ref": "ux.membership.retention-operator-receipts@1"
+        },
+        {
+          "id": 279,
+          "module": "module.membership.retention",
+          "ref": "flow.membership.retention-operator-receipts@1"
+        },
+        {
+          "id": 280,
+          "module": "module.membership.retention",
+          "ref": "rule.membership.retention-operator-receipts@1"
+        },
+        {
+          "id": 281,
+          "module": "module.membership.retention",
+          "ref": "check.membership.retention-operator-receipts@1"
+        },
+        {
+          "id": 527,
+          "module": "module.membership.tags",
+          "ref": "check.operation.tags.acceptance@1"
+        },
+        {
+          "id": 528,
+          "module": "module.membership.tags",
+          "ref": "scn.operation.tags@1"
+        },
+        {
+          "id": 529,
+          "module": "module.membership.tier",
+          "ref": "check.operation.tier.acceptance@1"
+        },
+        {
+          "id": 530,
+          "module": "module.membership.tier",
+          "ref": "scn.operation.tier@1"
+        }
+      ],
+      "unclosedThisTopic": [],
+      "mcpCalls": 16,
+      "closedCumulative": 226,
+      "openOriginal": 163
+    }
+  },
+  "openTasksByModule": {
+    "module.ecommerce.governance": [
+      200,
+      201,
+      202,
+      203,
+      204,
+      205
+    ],
+    "module.open-platform.signature": [
+      224,
+      225,
+      226,
+      227,
+      228,
+      229
+    ],
+    "module.ecommerce.category": [
+      248,
+      249,
+      250,
+      251,
+      252,
+      253
+    ],
+    "module.ecommerce.inventory": [
+      291,
+      292,
+      293,
+      294,
+      295
+    ],
+    "module.open-platform.governance": [
+      310,
+      311,
+      312,
+      313
+    ],
+    "module.erp.general-ledger": [
+      325,
+      326,
+      327,
+      328
+    ],
+    "module.open-platform.api": [
+      340,
+      341,
+      342,
+      343
+    ],
+    "module.crm.customers": [
+      353,
+      354,
+      355
+    ],
+    "module.ecommerce.catalog": [
+      365,
+      366,
+      367
+    ],
+    "module.finance.supplier-payment-bank-reconciliation": [
+      377,
+      378,
+      379
+    ],
+    "module.open-platform.provider": [
+      401,
+      402,
+      403
+    ],
+    "module.crm.pipeline": [
+      421,
+      422
+    ],
+    "module.open-platform.webhook": [
+      437,
+      438
+    ],
+    "module.crm.leads": [
+      501,
+      502
+    ],
+    "module.open-platform.developer": [
+      533,
+      534
+    ],
+    "module.ecommerce.review": [
+      206,
+      207,
+      208,
+      209,
+      210,
+      211
+    ],
+    "module.ecommerce.analysis": [
+      230,
+      231,
+      232,
+      233,
+      234,
+      235
+    ],
+    "module.erp.master-data": [
+      254,
+      255,
+      256,
+      257,
+      258,
+      259
+    ],
+    "module.erp.manufacturing": [
+      296,
+      297,
+      298,
+      299,
+      300
+    ],
+    "module.saas.tenant-service": [
+      314,
+      315,
+      316,
+      317
+    ],
+    "module.manufacturing.shop-floor": [
+      329,
+      330,
+      331,
+      332
+    ],
+    "module.analytics.event-governance": [
+      344,
+      345,
+      346
+    ],
+    "module.crm.quotation-contract": [
+      356,
+      357,
+      358
+    ],
+    "module.ecommerce.payment": [
+      368,
+      369,
+      370
+    ],
+    "module.manufacturing.quality-disposition": [
+      380,
+      381,
+      382
+    ],
+    "module.open-platform.version": [
+      404,
+      405,
+      406
+    ],
+    "module.analytics.funnel": [
+      439,
+      440
+    ],
+    "module.open-platform.quota": [
+      535,
+      536
+    ],
+    "module.ecommerce.supply": [
+      212,
+      213,
+      214,
+      215,
+      216,
+      217
+    ],
+    "module.ecommerce.settlement": [
+      260,
+      261,
+      262,
+      263,
+      264,
+      265
+    ],
+    "module.erp.operating-analysis": [
+      301,
+      302,
+      303,
+      304,
+      305
+    ],
+    "module.ecommerce.price": [
+      371,
+      372,
+      373
+    ],
+    "module.saas.customer-operations": [
+      407,
+      408,
+      409
+    ],
+    "module.c-end.cart": [
+      473
+    ],
+    "module.ecommerce.delivery": [
+      513,
+      514
+    ],
+    "module.scm.transfer": [
+      537,
+      538
+    ],
+    "module.ecommerce.brand": [
+      194,
+      195,
+      196,
+      197,
+      198,
+      199
+    ],
+    "module.ecommerce.support": [
+      266,
+      267,
+      268,
+      269,
+      270
+    ],
+    "module.c-end.search": [
+      351
+    ],
+    "module.finance.customer-receivables": [
+      374,
+      375,
+      376
+    ],
+    "module.tms.shipment-and-freight": [
+      410,
+      411,
+      412
+    ],
+    "module.erp.production-planning": [
+      427,
+      428
+    ],
+    "module.open-platform.subscription": [
+      435,
+      436
+    ],
+    "module.community.moderation": [
+      499,
+      500
+    ],
+    "module.erp.inventory": [
+      515,
+      516
+    ],
+    "module.oa.expense-approval": [
+      531,
+      532
+    ],
+    "module.srm.qualification": [
+      539,
+      540
+    ]
+  }
+}

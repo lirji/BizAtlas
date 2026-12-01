@@ -1,5 +1,5 @@
 {
-  "version": "seed-55",
+  "version": "seed-61",
   "classification": {
     "terminal": [
       "terminal.ops",
@@ -1789,7 +1789,9 @@
                 "cap.coupon.claim-eligibility@1",
                 "rule.coupon.claim-window@1",
                 "cap.coupon.funding-halt@1",
-                "ux.coupon.issuance-control@1"
+                "ux.coupon.issuance-control@1",
+                "flow.points.order-reward-reversal@1",
+                "flow.reward.redpacket-claim-proof@1"
               ],
               "definition": "先把可核销抵扣券、活动页面的红包样式与可入账现金区分，再办理资格、发放、预算与账单。",
               "objects": [
@@ -1909,7 +1911,9 @@
                 "scn.draw.result@2",
                 "scn.draw.retry@2",
                 "ux.draw.console@1",
-                "ux.draw.fulfil-queue@1"
+                "ux.draw.fulfil-queue@1",
+                "case.draw.prize-inventory-risk@1",
+                "check.draw.prize-inventory-risk@1"
               ],
               "definition": "从活动生效到抽奖参与及确认、权益交付与运营复盘构成活动能力单元。",
               "objects": [
@@ -1990,7 +1994,8 @@
                 "access.groupbuy.refund-operations@1",
                 "case.groupbuy.prepay-versus-preauth@1",
                 "metric.groupbuy.funnel-and-resources@1",
-                "check.groupbuy.failure-race-and-settlement@1"
+                "check.groupbuy.failure-race-and-settlement@1",
+                "tech.groupbuy.seat-and-late-payment@1"
               ],
               "definition": "普通实体商品预收款拼团。活动版本、团、参与单、订单、库存和退款各有终态；退款及售后按原交易处理。",
               "objects": [
@@ -2039,7 +2044,8 @@
                 "check.growth.first-order-entry@1",
                 "metric.growth.first-order-entry@1",
                 "check.discovery.natural-business-questions@1",
-                "tech.discovery.authorized-module-retrieval@1"
+                "tech.discovery.authorized-module-retrieval@1",
+                "access.growth.first-order-role@1"
               ],
               "definition": "以同店有效首单和券履约推动新客转化；顾客通过专区、商详或邀请入口拿到可用的同一权益。",
               "objects": [
@@ -2078,9 +2084,17 @@
                 "fn.growth.task-reward.progress@1",
                 "ux.growth.task-reward.progress@1",
                 "rule.growth.task-reward.progress@1",
-                "check.growth.task-reward@1"
+                "check.growth.task-reward@1",
+                "flow.growth.task-reward@1",
+                "scn.marketing.checkin-operator-receipts@1",
+                "fn.marketing.checkin-operator-receipts@1",
+                "rule.marketing.checkin-operator-receipts@1",
+                "case.marketing.checkin-operator-receipts.practice@1",
+                "ux.marketing.checkin-operator-receipts@1",
+                "flow.marketing.checkin-operator-receipts@1",
+                "check.marketing.checkin-operator-receipts@1"
               ],
-              "definition": "保留每个有效业务日的签到回执，达到条件时生成奖励意图。",
+              "definition": "跨日签到重复回执与累积奖励，核对原单、版本、权威回执及失败恢复。",
               "objects": [
                 "活动运营配置周期后用户签到"
               ],
@@ -2196,9 +2210,17 @@
                 "fn.growth.first-order-entry.claim@1",
                 "ux.growth.first-order-entry.claim@1",
                 "rule.growth.first-order-entry.claim@1",
-                "case.growth.first-order-entry.platform-practice@1"
+                "case.growth.first-order-entry.platform-practice@1",
+                "flow.growth.first-order-entry@1",
+                "scn.marketing.placement-operator-receipts@1",
+                "fn.marketing.placement-operator-receipts@1",
+                "rule.marketing.placement-operator-receipts@1",
+                "case.marketing.placement-operator-receipts.practice@1",
+                "ux.marketing.placement-operator-receipts@1",
+                "flow.marketing.placement-operator-receipts@1",
+                "check.marketing.placement-operator-receipts@1"
               ],
-              "definition": "按渠道、可见范围和时段编排活动露出并保留实际生效记录。",
+              "definition": "活动入口排期、发布回执及失效降级，核对原单、版本、权威回执及失败恢复。",
               "objects": [
                 "渠道运营与活动运营"
               ],
@@ -2232,7 +2254,10 @@
                 "case.reward.redpacket-product-differences@1",
                 "rule.reward.stored-money-versus-voucher@1",
                 "metric.benefit.delivery-reconcile-gap@1",
-                "ux.benefit.issuer-reconciliation-desk@1"
+                "ux.benefit.issuer-reconciliation-desk@1",
+                "cap.coupon.funding-halt@1",
+                "ux.coupon.issuance-control@1",
+                "check.growth.first-order-entry@1"
               ],
               "definition": "营销活动的营销预算与经营复核。",
               "objects": [
@@ -2265,7 +2290,12 @@
                 "fn.reward.draft-budget-and-issue@1",
                 "ux.growth.campaign-increment-review@1",
                 "scn.growth.guardrail@1",
-                "fn.growth.compare-effective-contribution@1"
+                "fn.growth.compare-effective-contribution@1",
+                "case.draw.prize-inventory-risk@1",
+                "case.promo.risk-review-same-intent@1",
+                "fn.promo.review-decision-status@1",
+                "ux.promo.review-decision-status@1",
+                "check.promo.review-decision-status@1"
               ],
               "definition": "按可披露的规则解释风险拒绝、待复核与已授权的决定。",
               "objects": [
@@ -2307,7 +2337,11 @@
                 "case.growth.attribution-compare-increment@1",
                 "check.growth.mature-orders-and-budget-gate@1",
                 "metric.coupon.cost-utilization@1",
-                "scn.campaign.variance-after-close@1"
+                "scn.campaign.variance-after-close@1",
+                "rule.growth.lift-guardrails@1",
+                "flow.growth.lift-guardrails@1",
+                "case.growth.lift-guardrails.practice@1",
+                "check.growth.lift-guardrails@1"
               ],
               "definition": "对活动的资格、参与、支付、退款、补贴和增量指标用一套窗口解释，保留经营停试和责任交接。",
               "objects": [
@@ -2428,7 +2462,9 @@
                 "rule.coupon.line-allocation@1",
                 "model.growth.first-order-entry@1",
                 "model.growth.task-reward@1",
-                "ux.growth.referral-reward.settle@1"
+                "ux.growth.referral-reward.settle@1",
+                "case.reward.redpacket-product-differences@1",
+                "flow.growth.first-order-entry@1"
               ],
               "definition": "沿原权益意图办理发放、查询、撤销、对账和异常补偿，区分活动中心与实际渠道凭证。",
               "objects": [
@@ -2464,7 +2500,8 @@
                 "ux.groupbuy.participation-exception-desk@1",
                 "case.groupbuy.prepay-versus-preauth@1",
                 "fn.groupbuy.reserve-seat-and-read@1",
-                "check.groupbuy.failure-race-and-settlement@1"
+                "check.groupbuy.failure-race-and-settlement@1",
+                "rule.campaign.quota-release-and-proof@1"
               ],
               "definition": "为活动保留参与名额、赠品或奖品配额，核对库存权威回执。",
               "objects": [
@@ -2911,7 +2948,17 @@
           "definition": "收入成本与账款对齐",
           "level": "L0",
           "status": "CATALOG",
-          "groups": []
+          "groups": [
+            {
+              "key": "node.cap.ads.effective-event-billing",
+              "children": [],
+              "level": "L1",
+              "title": "广告有效服务事件与计费回执",
+              "definition": "为广告主说明可计曝光、可计点击及跨期更正的不同原单。",
+              "ref": "cap.ads.effective-event-billing@1",
+              "status": "CANDIDATE"
+            }
+          ]
         }
       },
       "moduleGroups": [
@@ -2935,7 +2982,10 @@
                 "fn.search.synonym-exception-review@1",
                 "ux.search.synonym-change-review@1",
                 "rule.search.lexicon-live-gate@1",
-                "case.search.synonym-platform-semantics@1"
+                "case.search.synonym-platform-semantics@1",
+                "flow.discovery.query-intent-operator-receipts@1",
+                "check.discovery.query-intent-operator-receipts@1",
+                "ux.discovery.query-intent-operator-receipts@1"
               ],
               "definition": "搜索运营把热词、空结果和申诉分给词表、可售、分类和索引岗位，追查原因与版本。",
               "objects": [
@@ -2960,9 +3010,18 @@
               "title": "查询理解",
               "domain": "domain.search",
               "refs": [
-                "cap.discovery.query-intent@1"
+                "cap.discovery.query-intent@1",
+                "ux.search.query-diagnostics@1",
+                "check.search.exact-term-guard@1",
+                "scn.discovery.query-intent-operator-receipts@1",
+                "fn.discovery.query-intent-operator-receipts@1",
+                "rule.discovery.query-intent-operator-receipts@1",
+                "case.discovery.query-intent-operator-receipts.practice@1",
+                "ux.discovery.query-intent-operator-receipts@1",
+                "flow.discovery.query-intent-operator-receipts@1",
+                "check.discovery.query-intent-operator-receipts@1"
               ],
-              "definition": "把查询变成可解释的类目、属性和用途约束，使召回能区分严格匹配与备选。",
+              "definition": "型号精确查询与浏览意图分流，核对原单、版本、权威回执及失败恢复。",
               "objects": [
                 "消费者发出含品牌",
                 "型号或用途的查询"
@@ -2992,7 +3051,8 @@
                 "ux.search.typo-sample-queue@1",
                 "rule.search.protected-query-order@1",
                 "case.search.synonym-platform-semantics@1",
-                "flow.search.lexicon-change-and-recovery@1"
+                "flow.search.lexicon-change-and-recovery@1",
+                "check.discovery.query-intent-operator-receipts@1"
               ],
               "definition": "对拼写替换、低置信建议与精确识别给出不同决策，支持原词查询和撤回误纠。",
               "objects": [
@@ -3102,8 +3162,21 @@
               "title": "粗排精排与重排",
               "domain": "domain.search",
               "refs": [
-                "cap.search.rank@2"
-              ]
+                "cap.search.rank@2",
+                "rule.search.manual-placement@1",
+                "model.search.policy-snapshot@1",
+                "scn.discovery.ranking-operator-receipts@1",
+                "fn.discovery.ranking-operator-receipts@1",
+                "rule.discovery.ranking-operator-receipts@1",
+                "case.discovery.ranking-operator-receipts.practice@1",
+                "ux.discovery.ranking-operator-receipts@1",
+                "flow.discovery.ranking-operator-receipts@1",
+                "check.discovery.ranking-operator-receipts@1"
+              ],
+              "definition": "粗排、精排和重排的结果差异定位，核对原单、版本、权威回执及失败恢复。",
+              "objects": [],
+              "lifecycle": [],
+              "gaps": []
             },
             {
               "key": "module.discovery.search-ops",
@@ -3136,7 +3209,9 @@
                 "ux.search.lexicon-release-receipts@1",
                 "fn.search.inspect-live-lexicon@1",
                 "flow.search.lexicon-change-and-recovery@1",
-                "rule.search.lexicon-live-gate@1"
+                "rule.search.lexicon-live-gate@1",
+                "case.discovery.query-intent-operator-receipts.practice@1",
+                "check.discovery.query-intent-operator-receipts@1"
               ],
               "definition": "搜索运营定位真实查询的理解、召回与排序问题，受控修改词表和运营策略，并追踪发布后的相关性与可见性。",
               "objects": [
@@ -3175,9 +3250,17 @@
               "domain": "domain.member",
               "refs": [
                 "cap.membership.profile@1",
-                "cap.discovery.cold-start@1"
+                "cap.discovery.cold-start@1",
+                "flow.completeness.recommendation-fallback.handoff@1",
+                "scn.discovery.user-profile-operator-receipts@1",
+                "fn.discovery.user-profile-operator-receipts@1",
+                "rule.discovery.user-profile-operator-receipts@1",
+                "case.discovery.user-profile-operator-receipts.practice@1",
+                "ux.discovery.user-profile-operator-receipts@1",
+                "flow.discovery.user-profile-operator-receipts@1",
+                "check.discovery.user-profile-operator-receipts@1"
               ],
-              "definition": "推荐侧按可用许可消费会员画像的最小特征并记录当时版本。",
+              "definition": "用户画像撤回后切换到非个性化，核对原单、版本、权威回执及失败恢复。",
               "objects": [
                 "用户许可",
                 "画像投影",
@@ -3199,9 +3282,17 @@
               "title": "商品画像",
               "domain": "domain.product",
               "refs": [
-                "cap.discovery.product-profile@1"
+                "cap.discovery.product-profile@1",
+                "cap.completeness.recommendation-fallback@1",
+                "scn.discovery.product-profile-operator-receipts@1",
+                "fn.discovery.product-profile-operator-receipts@1",
+                "rule.discovery.product-profile-operator-receipts@1",
+                "case.discovery.product-profile-operator-receipts.practice@1",
+                "ux.discovery.product-profile-operator-receipts@1",
+                "flow.discovery.product-profile-operator-receipts@1",
+                "check.discovery.product-profile-operator-receipts@1"
               ],
-              "definition": "将商品类目、属性、价格范围及可见性投影为带来源和新鲜度的匹配信息。",
+              "definition": "商品画像的可售、规格与失效回查，核对原单、版本、权威回执及失败恢复。",
               "objects": [
                 "检索数据运营收到 SKU 属性或渠道状态变更"
               ],
@@ -3221,17 +3312,38 @@
               "domain": "domain.reco",
               "refs": [
                 "cap.reco.discovery@2",
-                "scn.reco.fallback@2"
-              ]
+                "scn.reco.fallback@2",
+                "check.completeness.recommendation-fallback.acceptance@1",
+                "flow.completeness.recommendation-fallback.handoff@1",
+                "scn.discovery.personalization-operator-receipts@1",
+                "fn.discovery.personalization-operator-receipts@1",
+                "rule.discovery.personalization-operator-receipts@1",
+                "case.discovery.personalization-operator-receipts.practice@1",
+                "ux.discovery.personalization-operator-receipts@1",
+                "flow.discovery.personalization-operator-receipts@1",
+                "check.discovery.personalization-operator-receipts@1"
+              ],
+              "definition": "首访、画像损坏和撤回的分级回退，核对原单、版本、权威回执及失败恢复。",
+              "objects": [],
+              "lifecycle": [],
+              "gaps": []
             },
             {
               "key": "module.discovery.scoring",
               "title": "推荐策略",
               "domain": "domain.reco",
               "refs": [
-                "cap.discovery.scoring@1"
+                "cap.discovery.scoring@1",
+                "flow.completeness.recommendation-fallback.handoff@1",
+                "scn.discovery.scoring-operator-receipts@1",
+                "fn.discovery.scoring-operator-receipts@1",
+                "rule.discovery.scoring-operator-receipts@1",
+                "case.discovery.scoring-operator-receipts.practice@1",
+                "ux.discovery.scoring-operator-receipts@1",
+                "flow.discovery.scoring-operator-receipts@1",
+                "check.discovery.scoring-operator-receipts@1"
               ],
-              "definition": "保留可回查的候选分数、策略版本和排序调整理由。",
+              "definition": "推荐目标换版与指标反向核对，核对原单、版本、权威回执及失败恢复。",
               "objects": [
                 "推荐运营检查同类商品重复或无货曝光"
               ],
@@ -3295,7 +3407,10 @@
                 "fn.ads.two-region-delivery.preflight@1",
                 "ux.ads.two-region-delivery.preflight@1",
                 "rule.ads.two-region-delivery.preflight@1",
-                "ux.ads.invoice-reconciliation.event-review@1"
+                "ux.ads.invoice-reconciliation.event-review@1",
+                "case.ads.two-region-delivery.platform-practice@1",
+                "flow.ads.two-region-delivery@1",
+                "check.ads.two-region-delivery@1"
               ],
               "definition": "核对投放主体、授权和账务关联，允许管理经确认的广告活动。",
               "objects": [
@@ -3435,7 +3550,9 @@
                 "fn.ads.creative-review-queue@1",
                 "rule.ads.creative-result-identity@1",
                 "check.ads.late-review-versions@1",
-                "ux.ads.creative-review-desk@1"
+                "ux.ads.creative-review-desk@1",
+                "flow.ads.delivery-control@1",
+                "case.ads.two-region-delivery.platform-practice@1"
               ],
               "definition": "每个创意发布版本都能追溯到素材、声明、落地页与审核结论。",
               "objects": [
@@ -3553,7 +3670,13 @@
                 "model.ads.invoice-reconciliation@1",
                 "flow.ads.invoice-reconciliation@1",
                 "check.ads.invoice-reconciliation@1",
-                "metric.ads.invoice-reconciliation@1"
+                "metric.ads.invoice-reconciliation@1",
+                "cap.commercialization.metering@1",
+                "flow.commercial.billing-settlement@1",
+                "check.commercial.rate-unit-comparison@1",
+                "access.ads.charge-ledger-role@1",
+                "tech.ads.locked-event-ledger-replay@1",
+                "cap.ads.effective-event-billing@1"
               ],
               "definition": "按账号、币种、合同版本、服务账期解释监测成本、实际计费和后续调账。",
               "objects": [
@@ -4130,8 +4253,19 @@
                 "scn.admin.import-recovery-revision@1",
                 "cap.admin.exception-inspection@1",
                 "scn.admin.exception-inspection@1",
-                "fn.admin.route-delayed-receipt@1"
-              ]
+                "fn.admin.route-delayed-receipt@1",
+                "scn.b-end.workbench-operator-receipts@1",
+                "fn.b-end.workbench-operator-receipts@1",
+                "rule.b-end.workbench-operator-receipts@1",
+                "case.b-end.workbench-operator-receipts.practice@1",
+                "ux.b-end.workbench-operator-receipts@1",
+                "flow.b-end.workbench-operator-receipts@1",
+                "check.b-end.workbench-operator-receipts@1"
+              ],
+              "definition": "待办分发范围、超时及回看原单，核对原单、版本、权威回执及失败恢复。",
+              "objects": [],
+              "lifecycle": [],
+              "gaps": []
             },
             {
               "key": "module.b-end.organization",
@@ -4251,7 +4385,8 @@
                 "ux.operation.audit.workspace@1",
                 "flow.operation.audit.lifecycle@1",
                 "case.operation.audit.case@1",
-                "check.operation.audit.acceptance@1"
+                "check.operation.audit.acceptance@1",
+                "case.admin.original-activity-audit@1"
               ],
               "definition": "审计检索、访问与受控导出。审计范围受企业与应用的角色影响，导出记录应保留字段掩码、有效期限及授予依据。",
               "objects": [
@@ -4369,7 +4504,12 @@
                 "rule.b-end.dashboard-operator-receipts@1",
                 "case.b-end.dashboard-operator-receipts.practice@1",
                 "flow.b-end.dashboard-operator-receipts@1",
-                "check.b-end.dashboard-operator-receipts@1"
+                "check.b-end.dashboard-operator-receipts@1",
+                "case.b-end.workbench-operator-receipts.practice@1",
+                "flow.b-end.workbench-operator-receipts@1",
+                "cap.admin.workbench@1",
+                "scn.admin.shared-list-acceptance@1",
+                "check.admin.shared-list-acceptance@1"
               ]
             },
             {
@@ -4384,7 +4524,12 @@
                 "rule.open-platform.bulk-operator-receipts@1",
                 "case.open-platform.bulk-operator-receipts.practice@1",
                 "flow.open-platform.bulk-operator-receipts@1",
-                "check.open-platform.bulk-operator-receipts@1"
+                "check.open-platform.bulk-operator-receipts@1",
+                "case.b-end.workbench-operator-receipts.practice@1",
+                "flow.b-end.workbench-operator-receipts@1",
+                "cap.admin.workbench@1",
+                "scn.admin.shared-form-acceptance@1",
+                "check.admin.shared-form-acceptance@1"
               ]
             },
             {
@@ -4399,7 +4544,12 @@
                 "rule.b-end.dashboard-operator-receipts@1",
                 "case.b-end.dashboard-operator-receipts.practice@1",
                 "flow.b-end.dashboard-operator-receipts@1",
-                "check.b-end.dashboard-operator-receipts@1"
+                "check.b-end.dashboard-operator-receipts@1",
+                "case.b-end.workbench-operator-receipts.practice@1",
+                "flow.b-end.workbench-operator-receipts@1",
+                "cap.admin.workbench@1",
+                "scn.admin.shared-detail-acceptance@1",
+                "check.admin.shared-detail-acceptance@1"
               ]
             },
             {
@@ -4482,7 +4632,8 @@
                 "ux.operation.bulk.workspace@1",
                 "flow.operation.bulk.lifecycle@1",
                 "case.operation.bulk.case@1",
-                "check.operation.bulk.acceptance@1"
+                "check.operation.bulk.acceptance@1",
+                "case.admin.bulk-scope-and-confirm@1"
               ],
               "definition": "批量操作预检与逐行结果。预览范围只是候选，执行端按当前权限与业务状态再次确认，失败行可逐条重试。",
               "objects": [
@@ -4926,10 +5077,12 @@
                 },
                 {
                   "level": "L2",
-                  "title": "争议反馈",
-                  "status": "PLANNED",
+                  "title": "按售后行提出争议并回查反馈",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-ac9bd271b5cb"
+                  "key": "planned-ac9bd271b5cb",
+                  "definition": "按订单、申请、包裹与原证明追踪受理和复核。",
+                  "ref": "cap.consumer.line-dispute-feedback@1"
                 }
               ],
               "key": "planned-3ea8b89c79e1",
@@ -4978,17 +5131,21 @@
                 },
                 {
                   "level": "L2",
-                  "title": "跨终端恢复",
-                  "status": "PLANNED",
+                  "title": "跨终端回看同一订单及购物时点",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-46b3a235e003"
+                  "key": "planned-46b3a235e003",
+                  "definition": "恢复账号后用现行授权复核原订单、活动及权益。",
+                  "ref": "cap.consumer.cross-terminal-continuation@1"
                 },
                 {
                   "level": "L2",
-                  "title": "退出清理",
-                  "status": "PLANNED",
+                  "title": "退出时隔离本端状态和旧访问",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-6e47757c5739"
+                  "key": "planned-6e47757c5739",
+                  "definition": "清除前台个人缓存和待恢复目标的持有者状态，并查服务器撤权回执。",
+                  "ref": "cap.consumer.logout-local-cleanup@1"
                 }
               ],
               "key": "planned-3ce3cf606ef6",
@@ -5138,7 +5295,9 @@
                 "scn.consumer.channel-referral-choice@1",
                 "flow.consumer.storefront-to-service@1",
                 "check.consumer.landing-walkthrough@1",
-                "metric.consumer.journey-recovery@1"
+                "metric.consumer.journey-recovery@1",
+                "rule.consumer.home-expired-entry@1",
+                "check.consumer.home-expired-entry@1"
               ],
               "definition": "匹配授权渠道、定位和运营活动，让用户能快速进入明确服务。",
               "objects": [
@@ -5167,7 +5326,9 @@
                 "ux.consumer.home-resumable@1",
                 "fn.consumer.resolve-landing-context@1",
                 "case.consumer.storefront-design-evidence@1",
-                "flow.consumer.storefront-to-service@1"
+                "flow.consumer.storefront-to-service@1",
+                "rule.consumer.home-expired-entry@1",
+                "check.consumer.home-expired-entry@1"
               ],
               "definition": "把可浏览的商品、内容或服务入口按频道约定组织。",
               "objects": [
@@ -5199,7 +5360,9 @@
                 "scn.consumer.empty-filter-decision@1",
                 "ux.consumer.list-facets-compare@1",
                 "fn.consumer.recompute-shelf-context@1",
-                "case.consumer.storefront-design-evidence@1"
+                "case.consumer.storefront-design-evidence@1",
+                "flow.consumer.storefront-to-service@1",
+                "check.consumer.shelf-walkthrough@1"
               ],
               "definition": "展示联想、纠错、结果及筛选，并支持从无结果恢复。",
               "objects": [
@@ -5288,9 +5451,17 @@
               "title": "内容互动",
               "domain": "domain.reputation",
               "refs": [
-                "cap.consumer.content@1"
+                "cap.consumer.content@1",
+                "access.community.evidence-visibility@1",
+                "scn.c-end.content-operator-receipts@1",
+                "fn.c-end.content-operator-receipts@1",
+                "rule.c-end.content-operator-receipts@1",
+                "case.c-end.content-operator-receipts.practice@1",
+                "ux.c-end.content-operator-receipts@1",
+                "flow.c-end.content-operator-receipts@1",
+                "check.c-end.content-operator-receipts@1"
               ],
-              "definition": "记录可区分的互动、举报和处理反馈，避免重复提交。",
+              "definition": "内容评论待审核、作者撤回与可见回执，核对原单、版本、权威回执及失败恢复。",
               "objects": [
                 "用户对评价",
                 "攻略或商品内容点赞或举报"
@@ -5310,9 +5481,17 @@
               "title": "分享传播",
               "domain": "domain.marketing",
               "refs": [
-                "cap.consumer.sharing@1"
+                "cap.consumer.sharing@1",
+                "flow.consumer.order-notice-recovery@1",
+                "scn.c-end.sharing-operator-receipts@1",
+                "fn.c-end.sharing-operator-receipts@1",
+                "rule.c-end.sharing-operator-receipts@1",
+                "case.c-end.sharing-operator-receipts.practice@1",
+                "ux.c-end.sharing-operator-receipts@1",
+                "flow.c-end.sharing-operator-receipts@1",
+                "check.c-end.sharing-operator-receipts@1"
               ],
-              "definition": "生成具有效期和范围的分享引用，撤回时提供清晰回退。",
+              "definition": "分享链接跨终端落地与私有内容保护，核对原单、版本、权威回执及失败恢复。",
               "objects": [
                 "用户将一个商品",
                 "活动或邀请分享给他人"
@@ -5386,7 +5565,10 @@
                 "scn.consumer.confirm-with-timeout@1",
                 "rule.consumer.list-versus-checkout-promise@1",
                 "cap.payment.authoritative-confirmation@1",
-                "flow.consumer.storefront-to-service@1"
+                "flow.consumer.storefront-to-service@1",
+                "check.consumer.shelf-walkthrough@1",
+                "case.consumer.checkout-jump-authority@1",
+                "check.consumer.quote-and-confirm-retry@1"
               ],
               "definition": "核对下单行、配送、实付和差异，显式确认后可查原意图。",
               "objects": [
@@ -5420,7 +5602,8 @@
                 "case.consumer.payment-handoff-platforms@1",
                 "flow.consumer.storefront-to-service@1",
                 "check.consumer.payment-return-walkthrough@1",
-                "metric.consumer.journey-recovery@1"
+                "metric.consumer.journey-recovery@1",
+                "check.consumer.payment-return-checkpoint@1"
               ],
               "definition": "区分已确认、失败和待确认，保持继续查询和退款入口一致。",
               "objects": [
@@ -5468,7 +5651,11 @@
                 "access.consumer.profile-order-grants@1",
                 "cap.consumer.account-continuity@1",
                 "cap.consumer.order-return@1",
-                "cap.consumer.order-grant-prompt@1"
+                "cap.consumer.order-grant-prompt@1",
+                "cap.consumer.cross-terminal-continuation@1",
+                "cap.consumer.logout-local-cleanup@1",
+                "scn.consumer.profile-switch-device@1",
+                "check.consumer.profile-switch-device@1"
               ],
               "definition": "把本人可用的订单、券、积分、账户服务放在一个入口，按权威结果回查原交易、退款和权益。",
               "objects": [
@@ -5508,7 +5695,8 @@
                 "scn.consumer.cancel-then-late-payment@1",
                 "flow.consumer.storefront-to-service@1",
                 "check.consumer.parcel-service-walkthrough@1",
-                "metric.consumer.journey-recovery@1"
+                "metric.consumer.journey-recovery@1",
+                "rule.consumer.order-scope-origin@1"
               ],
               "definition": "让用户按状态查订单，找到支付、取货、追踪和客服入口。",
               "objects": [
@@ -5545,7 +5733,11 @@
                 "case.consumer.parcel-and-service-patterns@1",
                 "ux.points.consumer-wallet@1",
                 "flow.consumer.storefront-to-service@1",
-                "case.consumer.return-channel-boundaries@1"
+                "case.consumer.return-channel-boundaries@1",
+                "rule.consumer.parcel-dispute-evidence@1",
+                "cap.consumer.line-dispute-feedback@1",
+                "scn.consumer.line-dispute-feedback@1",
+                "check.consumer.line-dispute-feedback@1"
               ],
               "definition": "明示可申请行与凭证，提供受理回执和后续处理进度。",
               "objects": [
@@ -6015,39 +6207,49 @@
           "groups": [
             {
               "level": "L1",
-              "title": "会员风险治理",
-              "status": "PLANNED",
+              "title": "会员权益异常治理",
+              "status": "CANDIDATE",
               "children": [
                 {
                   "level": "L2",
-                  "title": "异常获取",
-                  "status": "PLANNED",
+                  "title": "异常权益获取识别",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-4f34e16cd470"
+                  "key": "planned-4f34e16cd470",
+                  "definition": "用原会员及受权活动日志分出异常与有效请求。",
+                  "ref": "cap.membership.entitlement-risk-review@1"
                 },
                 {
                   "level": "L2",
-                  "title": "冒用申诉",
-                  "status": "PLANNED",
+                  "title": "权益冒用申诉",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-b84dd838020f"
+                  "key": "planned-b84dd838020f",
+                  "definition": "由已核身份按原记录提交申诉并检查可披露的证据。",
+                  "ref": "cap.membership.entitlement-risk-appeal@1"
                 },
                 {
                   "level": "L2",
-                  "title": "冻结",
-                  "status": "PLANNED",
+                  "title": "未兑现权益暂缓",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-0eafcb149bcd"
+                  "key": "planned-0eafcb149bcd",
+                  "definition": "在受权范围暂停特定未兑现礼包。",
+                  "ref": "cap.membership.entitlement-risk-freeze@1"
                 },
                 {
                   "level": "L2",
-                  "title": "人工释放",
-                  "status": "PLANNED",
+                  "title": "独立授权放行",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-ee5297dab55a"
+                  "key": "planned-ee5297dab55a",
+                  "definition": "参照原暂停和身份复核按原范围恢复有权权益。",
+                  "ref": "cap.membership.entitlement-risk-release@1"
                 }
               ],
-              "key": "planned-41531e0b8e24"
+              "key": "planned-41531e0b8e24",
+              "definition": "识别疑似冒用的会员身份、限用特定未兑现权益，记录原单及人工处理。",
+              "ref": "cap.membership.entitlement-risk-operations@1"
             }
           ]
         }
@@ -6200,7 +6402,16 @@
                 "flow.account.identity-resolution@1",
                 "case.account.alias-collision@1",
                 "check.account.merge-review-acceptance@1",
-                "access.account.secure-roles@1"
+                "access.account.secure-roles@1",
+                "cap.membership.entitlement-risk-operations@1",
+                "scn.membership.entitlement-risk-operations@1",
+                "cap.membership.entitlement-risk-review@1",
+                "cap.membership.entitlement-risk-appeal@1",
+                "cap.membership.entitlement-risk-freeze@1",
+                "cap.membership.entitlement-risk-release@1",
+                "case.membership.entitlement-review-practice@1",
+                "check.membership.entitlement-limited-review@1",
+                "scn.membership.identity-appeal-handoff@1"
               ],
               "definition": "按外部主体和用户授权关联身份。不同外部账号可分属不同人；合并需确认双方证据、冲突和历史资源。",
               "objects": [
@@ -6371,9 +6582,18 @@
               "title": "付费会员",
               "domain": "domain.member",
               "refs": [
-                "cap.membership.paid@1"
+                "cap.membership.paid@1",
+                "flow.membership.tier-recalculation@1",
+                "check.operation.tier.acceptance@1",
+                "scn.membership.paid-operator-receipts@1",
+                "fn.membership.paid-operator-receipts@1",
+                "rule.membership.paid-operator-receipts@1",
+                "case.membership.paid-operator-receipts.practice@1",
+                "ux.membership.paid-operator-receipts@1",
+                "flow.membership.paid-operator-receipts@1",
+                "check.membership.paid-operator-receipts@1"
               ],
-              "definition": "将费用确认与会员可用期和权益计划对应，必要时暂停或恢复。",
+              "definition": "付费等级续期、生效优先级与争议回查，核对原单、版本、权威回执及失败恢复。",
               "objects": [
                 "用户购买或续订会员方案"
               ],
@@ -6412,7 +6632,9 @@
                 "cap.membership.benefit@1",
                 "flow.membership.tier-recalculation@1",
                 "flow.commerce.reverse-after-sale@1",
-                "cap.benefit.delivery-ledger@1"
+                "cap.benefit.delivery-ledger@1",
+                "case.points.refund-kind-and-expiry@1",
+                "check.points.refund-kind-and-expiry@1"
               ],
               "definition": "会员与积分中心维护按计划隔离的积分账户，衔接订单赚取、兑换占用、核销、到期及售后回退，向会员和运营提供可核对的余额及回执。",
               "objects": [
@@ -6454,9 +6676,17 @@
                 "fn.growth.task-reward.progress@1",
                 "ux.growth.task-reward.progress@1",
                 "model.growth.task-reward@1",
-                "check.growth.task-reward@1"
+                "check.growth.task-reward@1",
+                "flow.growth.task-reward@1",
+                "scn.membership.growth-operator-receipts@1",
+                "fn.membership.growth-operator-receipts@1",
+                "rule.membership.growth-operator-receipts@1",
+                "case.membership.growth-operator-receipts.practice@1",
+                "ux.membership.growth-operator-receipts@1",
+                "flow.membership.growth-operator-receipts@1",
+                "check.membership.growth-operator-receipts@1"
               ],
-              "definition": "按行为和规则计算等级成长轨迹，展示调整与重算依据。",
+              "definition": "成长达标与退单贡献重算，核对原单、版本、权威回执及失败恢复。",
               "objects": [
                 "会员完成合格行为或发生撤销"
               ],
@@ -6523,9 +6753,17 @@
               "refs": [
                 "cap.membership.life@1",
                 "flow.growth.user-lifecycle@1",
-                "metric.growth.cohort-repeat@1"
+                "metric.growth.cohort-repeat@1",
+                "flow.membership.tier-recalculation@1",
+                "scn.membership.life-operator-receipts@1",
+                "fn.membership.life-operator-receipts@1",
+                "rule.membership.life-operator-receipts@1",
+                "case.membership.life-operator-receipts.practice@1",
+                "ux.membership.life-operator-receipts@1",
+                "flow.membership.life-operator-receipts@1",
+                "check.membership.life-operator-receipts@1"
               ],
-              "definition": "跟踪注册、首次有效行为、活跃、沉默与退出的可比较状态。",
+              "definition": "入会、活跃、等级到期与回访的状态核对，核对原单、版本、权威回执及失败恢复。",
               "objects": [
                 "运营需要标记激活",
                 "活跃或沉默阶段"
@@ -6548,9 +6786,18 @@
                 "cap.membership.retention@1",
                 "case.growth.task-reward.platform-practice@1",
                 "metric.growth.referral-reward@1",
-                "ux.growth.referral-reward.settle@1"
+                "ux.growth.referral-reward.settle@1",
+                "check.commercial.retention-cohort@1",
+                "flow.growth.user-lifecycle@1",
+                "scn.membership.retention-operator-receipts@1",
+                "fn.membership.retention-operator-receipts@1",
+                "rule.membership.retention-operator-receipts@1",
+                "case.membership.retention-operator-receipts.practice@1",
+                "ux.membership.retention-operator-receipts@1",
+                "flow.membership.retention-operator-receipts@1",
+                "check.membership.retention-operator-receipts@1"
               ],
-              "definition": "识别沉默、选择合法召回渠道并衡量回访和取消授权。",
+              "definition": "留存队列、退订及召回分组复验，核对原单、版本、权威回执及失败恢复。",
               "objects": [
                 "运营针对沉默会员执行有限触达"
               ],
@@ -6828,10 +7075,12 @@
                 },
                 {
                   "level": "L2",
-                  "title": "留存复购",
-                  "status": "PLANNED",
+                  "title": "留存与复购口径复核",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-d418c4b319bd"
+                  "key": "planned-d418c4b319bd",
+                  "definition": "按客户、首次合格消费队列和后续区间对照持续活跃及再次消费。",
+                  "ref": "cap.commercial.retention-cohort-audit@1"
                 },
                 {
                   "level": "L2",
@@ -6941,7 +7190,8 @@
                 "case.commercial.cpa-ops.practice@1",
                 "ux.commercial.cpa-ops@1",
                 "flow.commercial.cpa-ops@1",
-                "check.commercial.cpa-ops@1"
+                "check.commercial.cpa-ops@1",
+                "check.commercial.rate-unit-comparison@1"
               ],
               "definition": "CPA 有效行动与归因冲突，核对原单、版本、权威回执及失败恢复。",
               "objects": [
@@ -6973,7 +7223,8 @@
                 "case.commercial.cpc-ops.practice@1",
                 "ux.commercial.cpc-ops@1",
                 "flow.commercial.cpc-ops@1",
-                "check.commercial.cpc-ops@1"
+                "check.commercial.cpc-ops@1",
+                "check.commercial.rate-unit-comparison@1"
               ],
               "definition": "CPC 重复点击与关账申诉，核对原单、版本、权威回执及失败恢复。",
               "objects": [
@@ -7003,7 +7254,8 @@
                 "case.commercial.cpm-ops.practice@1",
                 "ux.commercial.cpm-ops@1",
                 "flow.commercial.cpm-ops@1",
-                "check.commercial.cpm-ops@1"
+                "check.commercial.cpm-ops@1",
+                "check.commercial.rate-unit-comparison@1"
               ],
               "definition": "CPM 曝光回执及额度停止，核对原单、版本、权威回执及失败恢复。",
               "objects": [
@@ -7064,9 +7316,16 @@
                 "flow.commercial.lead-ops@1",
                 "check.commercial.lead-ops@1",
                 "ux.crm.lead-desk@1",
-                "flow.crm.inquiry-to-deal@1"
+                "flow.crm.inquiry-to-deal@1",
+                "scn.commercialization.opportunity-operator-receipts@1",
+                "fn.commercialization.opportunity-operator-receipts@1",
+                "rule.commercialization.opportunity-operator-receipts@1",
+                "case.commercialization.opportunity-operator-receipts.practice@1",
+                "ux.commercialization.opportunity-operator-receipts@1",
+                "flow.commercialization.opportunity-operator-receipts@1",
+                "check.commercialization.opportunity-operator-receipts@1"
               ],
-              "definition": "记录商机责任、方案、报价、输赢及交接到订单的依据。",
+              "definition": "分阶段确认企业商机并交接报价，核对原单、版本、权威回执及失败恢复。",
               "objects": [
                 "销售收到已确认线索并计划报价"
               ],
@@ -7138,7 +7397,8 @@
                 "flow.commercial.offer-ops@1",
                 "check.commercial.offer-ops@1",
                 "cap.commercial.offer-version@1",
-                "cap.commercial.sale-eligibility@1"
+                "cap.commercial.sale-eligibility@1",
+                "check.commercial.product-version-release@1"
               ],
               "definition": "定义明确的可售服务、交付对象、计量及权限条件。",
               "objects": [
@@ -7204,13 +7464,22 @@
                 "case.commercial.offer-ops.practice@1",
                 "flow.commercial.offer-ops@1",
                 "case.commercial.revenue-ops.practice@1",
-                "flow.commercial.revenue-ops@1"
+                "flow.commercial.revenue-ops@1",
+                "scn.commercialization.subscription-operator-receipts@1",
+                "fn.commercialization.subscription-operator-receipts@1",
+                "rule.commercialization.subscription-operator-receipts@1",
+                "case.commercialization.subscription-operator-receipts.practice@1",
+                "ux.commercialization.subscription-operator-receipts@1",
+                "flow.commercialization.subscription-operator-receipts@1",
+                "check.commercialization.subscription-operator-receipts@1"
               ],
-              "definition": "普通企业试用、付费开通、变更、续费、暂停和取消，精确区分订阅、账单和服务权益回执。",
+              "definition": "续费扣款失败与权益到期处理，核对原单、版本、权威回执及失败恢复。",
               "gaps": [
                 "正式税票、实收及会计规则待企业财务；实付定价按原合同。"
               ],
-              "researchPack": "pkg.module.saas-subscription@1"
+              "researchPack": "pkg.module.saas-subscription@1",
+              "objects": [],
+              "lifecycle": []
             },
             {
               "key": "module.commercialization.commission",
@@ -7286,7 +7555,8 @@
                 "case.commercial.cpm-ops.practice@1",
                 "ux.commercial.cpm-ops@1",
                 "case.commercial.cpa-ops.practice@1",
-                "ux.commercial.cpa-ops@1"
+                "ux.commercial.cpa-ops@1",
+                "check.commercial.rate-unit-comparison@1"
               ],
               "definition": "普通人民币订阅产品的周期、席位、调用计费；按有效账期、合格用量和价格版本核对出账及退款。",
               "objects": [
@@ -7334,7 +7604,9 @@
                 "check.commercial.revenue-ops@1",
                 "cap.commercialization.metering@1",
                 "cap.commercial.adjustment-review@1",
-                "cap.commercial.split-receipt@1"
+                "cap.commercial.split-receipt@1",
+                "case.commercial.statement.proof-sources@1",
+                "check.commercial.statement.proof-sources@1"
               ]
             },
             {
@@ -7354,7 +7626,15 @@
                 "check.commercial.revenue-ops@1",
                 "cap.commercial.revenue-reconciliation@1",
                 "cap.commercial.revenue-period@1",
-                "cap.commercial.cost-delta-evidence@1"
+                "cap.commercial.cost-delta-evidence@1",
+                "cap.commercial.retention-cohort-audit@1",
+                "scn.commercial.retention-cohort@1",
+                "fn.commercial.retention-cohort@1",
+                "rule.commercial.retention-cohort@1",
+                "case.commercial.retention-cohort.practice@1",
+                "ux.commercial.retention-cohort@1",
+                "check.commercial.retention-cohort@1",
+                "metric.commercial.retention-cohort@1"
               ],
               "definition": "收款、期间收入与成本偏差，核对原单、版本、权威回执及失败恢复。",
               "objects": [
@@ -9040,7 +9320,8 @@
                 "fn.erp.submit-invoice-hold-disposition@1",
                 "rule.erp.prepayment-and-receipt-branch@1",
                 "check.erp.receipt-hold-release-on-revision@1",
-                "ux.erp.ap-hold-workbench@1"
+                "ux.erp.ap-hold-workbench@1",
+                "check.erp.partial-receipt-two-invoices-restart@1"
               ],
               "definition": "面向采购、仓储和应付岗位的采购入库到付款前匹配。ERP 维护采购承诺与财务过账，仓储服务维护物理数量。容差、税和部分结算按企业政策核验。",
               "objects": [

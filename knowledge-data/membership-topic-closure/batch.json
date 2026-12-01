@@ -1,0 +1,1707 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-61",
+  "batchId": "batch.membership-topic-closure",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "scn.membership.paid-operator-receipts",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "付费等级续期、生效优先级与争议回查",
+      "summary": "有效期、购买和权益分别确认。重复回执只计一次。高等级生效后低等级剩余不被误扣，已消费礼包不能简单当可归零资产。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.member",
+        "terminal": "terminal.ops"
+      },
+      "scope": "付费等级续期、生效优先级与争议回查，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "构拟同店顾客持 SVIP1 剩 30 天，已购更高等级等待确认。客户随后续同等 30 天，支付通知又到达一次。",
+        "path": "用商户、等级和订单主键回查原到期与营销礼包发放范围。确认服务何段生效、低一级何时冻结及恢复。重复通知回读原扣款和期限，续费关闭不清除已购买的原期。",
+        "outcome": "有效期、购买和权益分别确认。重复回执只计一次。高等级生效后低等级剩余不被误扣，已消费礼包不能简单当可归零资产。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "有效期、购买和权益分别确认。重复回执只计一次。高等级生效后低等级剩余不被误扣，已消费礼包不能简单当可归零资产。"
+        }
+      ]
+    },
+    {
+      "id": "fn.membership.paid-operator-receipts",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "办理付费等级续期、生效优先级与争议回查",
+      "summary": "有效期、购买和权益分别确认。重复回执只计一次。高等级生效后低等级剩余不被误扣，已消费礼包不能简单当可归零资产。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.member",
+        "terminal": "terminal.ops"
+      },
+      "scope": "付费等级续期、生效优先级与争议回查，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "等级与当前合同、原日期和新到期、付款与礼包计量",
+        "behavior": "用商户、等级和订单主键回查原到期与营销礼包发放范围。确认服务何段生效、低一级何时冻结及恢复。重复通知回读原扣款和期限，续费关闭不清除已购买的原期。",
+        "outcome": "有效期、购买和权益分别确认。重复回执只计一次。高等级生效后低等级剩余不被误扣，已消费礼包不能简单当可归零资产。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "有效期、购买和权益分别确认。重复回执只计一次。高等级生效后低等级剩余不被误扣，已消费礼包不能简单当可归零资产。"
+        }
+      ]
+    },
+    {
+      "id": "rule.membership.paid-operator-receipts",
+      "version": 1,
+      "type": "RULE",
+      "title": "付费等级续期、生效优先级与争议回查判断条件",
+      "summary": "同等级续期与购买新等级是不同对象。合同决定起止及生效顺序，支付成功用于业务流程，实际礼包以各期记录独立查。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.member",
+        "terminal": "terminal.ops"
+      },
+      "scope": "付费等级续期、生效优先级与争议回查，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "构拟同店顾客持 SVIP1 剩 30 天，已购更高等级等待确认。客户随后续同等 30 天，支付通知又到达一次。",
+        "decision": "同等级续期与购买新等级是不同对象。合同决定起止及生效顺序，支付成功用于业务流程，实际礼包以各期记录独立查。",
+        "counterexample": "渠道允许续期范围和冻结行为不同。自动续与单买分别签约，原支付未知时给查询入口。退款资格、权益已使用、银行退款均需分账。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "同等级续期与购买新等级是不同对象。合同决定起止及生效顺序，支付成功用于业务流程，实际礼包以各期记录独立查。"
+        }
+      ]
+    },
+    {
+      "id": "case.membership.paid-operator-receipts.practice",
+      "version": 1,
+      "type": "CASE",
+      "title": "有赞同等级续期、不同等级冻结与 Costco 续期窗口",
+      "summary": "有赞同店同人同等级在有效期内续长，已过期再购重新起算；较高等级有效时低等级冻结。Costco 美国帮助区分到期前后线上可续窗口和线下路径。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.member",
+        "terminal": "terminal.ops"
+      },
+      "scope": "付费等级续期、生效优先级与争议回查，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "从实际购买渠道识别续期、生效和恢复边界。",
+        "observation": "有赞同店同人同等级在有效期内续长，已过期再购重新起算；较高等级有效时低等级冻结。Costco 美国帮助区分到期前后线上可续窗口和线下路径。",
+        "limits": "商户方案、终端支付方式、套餐地区和历史有效期需按购买凭证核验。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "有赞同店同人同等级在有效期内续长，已过期再购重新起算；较高等级有效时低等级冻结。Costco 美国帮助区分到期前后线上可续窗口和线下路径。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "有效期内同等级续在原到期后生效；过期后购买按支付重新计期。",
+          "evidence": [
+            {
+              "source": "src.youzan.paid-member-same-tier-renewal",
+              "locator": "正文 / 同等级在有效期内续费",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "有赞公开说明多条付费记录可持有，较高等级使原低等级冻结。",
+          "evidence": [
+            {
+              "source": "src.youzan.paid-member-stacked-tier",
+              "locator": "付费会员等级 / 冻结及解冻",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c4",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Costco 美国给出线上账户续费入口及有效、过期会员的时间窗口。",
+          "evidence": [
+            {
+              "source": "src.costco.online-renewal-window",
+              "locator": "CU1598，版本 2.0，Body",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ux.membership.paid-operator-receipts",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "付费等级续期、生效优先级与争议回查工作台",
+      "summary": "有效期、购买和权益分别确认。重复回执只计一次。高等级生效后低等级剩余不被误扣，已消费礼包不能简单当可归零资产。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.member",
+        "terminal": "terminal.ops"
+      },
+      "scope": "付费等级续期、生效优先级与争议回查，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "有效期、购买和权益分别确认。重复回执只计一次。高等级生效后低等级剩余不被误扣，已消费礼包不能简单当可归零资产。",
+        "navigation": "会员中心 / 付费会员 / 续费、冻结及权利回查",
+        "layout": "左侧按交易键定位原记录，右侧逐个核对业务输入、处置依据和下游回执。",
+        "elements": "等级与当前合同用于查同阶续期与等级冲突。原日期和新到期用于明确是否叠加或新期间。付款与礼包计量用于防重复续期及重复发放。",
+        "actions": "核对并发起复核。有效期、购买和权益分别确认。重复回执只计一次。高等级生效后低等级剩余不被误扣，已消费礼包不能简单当可归零资产。。",
+        "states": "待核。原凭证、适用版本或有权回执不足。渠道允许续期范围和冻结行为不同。自动续与单买分别签约，原支付未知时给查询入口。退款资格、权益已使用、银行退款均需分账。。",
+        "permissions": "会员专员与客服可读取被授权的主体及出单范围。会产生账变或投放承诺的动作需要经有权岗位批准。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "有效期、购买和权益分别确认。重复回执只计一次。高等级生效后低等级剩余不被误扣，已消费礼包不能简单当可归零资产。"
+        }
+      ]
+    },
+    {
+      "id": "flow.membership.paid-operator-receipts",
+      "version": 1,
+      "type": "FLOW",
+      "title": "付费等级续期、生效优先级与争议回查协作流程",
+      "summary": "有效期、购买和权益分别确认。重复回执只计一次。高等级生效后低等级剩余不被误扣，已消费礼包不能简单当可归零资产。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.member",
+        "terminal": "terminal.ops"
+      },
+      "scope": "付费等级续期、生效优先级与争议回查，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "构拟同店顾客持 SVIP1 剩 30 天，已购更高等级等待确认。客户随后续同等 30 天，支付通知又到达一次。",
+        "steps": "查原购买；核生效优先级；恢复或处理关闭",
+        "branches": "未知先查原款；无回执暂停处理；无权限仅转受权方；查到 M30；仅一条生效"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "有效期、购买和权益分别确认。重复回执只计一次。高等级生效后低等级剩余不被误扣，已消费礼包不能简单当可归零资产。"
+        }
+      ]
+    },
+    {
+      "id": "check.membership.paid-operator-receipts",
+      "version": 1,
+      "type": "CHECK",
+      "title": "付费等级续期、生效优先级与争议回查验收",
+      "summary": "有效期、购买和权益分别确认。重复回执只计一次。高等级生效后低等级剩余不被误扣，已消费礼包不能简单当可归零资产。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.member",
+        "terminal": "terminal.ops"
+      },
+      "scope": "付费等级续期、生效优先级与争议回查，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "构拟同店顾客持 SVIP1 剩 30 天，已购更高等级等待确认。客户随后续同等 30 天，支付通知又到达一次。",
+        "action": "用商户、等级和订单主键回查原到期与营销礼包发放范围。确认服务何段生效、低一级何时冻结及恢复。重复通知回读原扣款和期限，续费关闭不清除已购买的原期。",
+        "assertions": "有效期、购买和权益分别确认。重复回执只计一次。高等级生效后低等级剩余不被误扣，已消费礼包不能简单当可归零资产。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "有效期、购买和权益分别确认。重复回执只计一次。高等级生效后低等级剩余不被误扣，已消费礼包不能简单当可归零资产。"
+        }
+      ]
+    },
+    {
+      "id": "scn.membership.life-operator-receipts",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "入会、活跃、等级到期与回访的状态核对",
+      "summary": "会员账号、活跃标签和当前等级分别可查；暂停推广不影响已购合同和本人售后。未成熟窗口的订单不算完成目标。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.member",
+        "terminal": "terminal.ops"
+      },
+      "scope": "入会、活跃、等级到期与回访的状态核对，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "新会员完成首购。订单退款后原累计金额下降，顾客账号仍有效但付费方案临近到期，同时选择停止推广触达。",
+        "path": "运营从账户、合格消费和会员等级权威分别读取。状态计算按已发布规则保留新旧证据，退款影响等级或报表时记录原因。推广渠道检查当前偏好，欠款及服务通知另走适用规则。",
+        "outcome": "会员账号、活跃标签和当前等级分别可查；暂停推广不影响已购合同和本人售后。未成熟窗口的订单不算完成目标。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "会员账号、活跃标签和当前等级分别可查；暂停推广不影响已购合同和本人售后。未成熟窗口的订单不算完成目标。"
+        }
+      ]
+    },
+    {
+      "id": "fn.membership.life-operator-receipts",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "办理入会、活跃、等级到期与回访的状态核对",
+      "summary": "会员账号、活跃标签和当前等级分别可查；暂停推广不影响已购合同和本人售后。未成熟窗口的订单不算完成目标。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.member",
+        "terminal": "terminal.ops"
+      },
+      "scope": "入会、活跃、等级到期与回访的状态核对，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "生命周期摘要和权威、规则、账本及窗口、触达适用范围",
+        "behavior": "运营从账户、合格消费和会员等级权威分别读取。状态计算按已发布规则保留新旧证据，退款影响等级或报表时记录原因。推广渠道检查当前偏好，欠款及服务通知另走适用规则。",
+        "outcome": "会员账号、活跃标签和当前等级分别可查；暂停推广不影响已购合同和本人售后。未成熟窗口的订单不算完成目标。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "会员账号、活跃标签和当前等级分别可查；暂停推广不影响已购合同和本人售后。未成熟窗口的订单不算完成目标。"
+        }
+      ]
+    },
+    {
+      "id": "rule.membership.life-operator-receipts",
+      "version": 1,
+      "type": "RULE",
+      "title": "入会、活跃、等级到期与回访的状态核对判断条件",
+      "summary": "一个状态模型只管理其拥有的对象。生命周期用于分析，实际资格从相应权威取得。当原规则需要重算时保留理由和时间。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.member",
+        "terminal": "terminal.ops"
+      },
+      "scope": "入会、活跃、等级到期与回访的状态核对，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "新会员完成首购。订单退款后原累计金额下降，顾客账号仍有效但付费方案临近到期，同时选择停止推广触达。",
+        "decision": "一个状态模型只管理其拥有的对象。生命周期用于分析，实际资格从相应权威取得。当原规则需要重算时保留理由和时间。",
+        "counterexample": "旧通知不推断当前权益。营销同意撤销后停止新增营销触达，个人服务状态以当前契约判定。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "一个状态模型只管理其拥有的对象。生命周期用于分析，实际资格从相应权威取得。当原规则需要重算时保留理由和时间。"
+        }
+      ]
+    },
+    {
+      "id": "case.membership.life-operator-receipts.practice",
+      "version": 1,
+      "type": "CASE",
+      "title": "有赞等级重算与首购观察",
+      "summary": "有赞消费会员到期可以重算或逐级降低；Shopify 首单时间作为分析队列。日常运营分别核对实际资格及分析计数。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.member",
+        "terminal": "terminal.ops"
+      },
+      "scope": "入会、活跃、等级到期与回访的状态核对，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "对照消费者资格和业务分析的不同时间锚。",
+        "observation": "有赞消费会员到期可以重算或逐级降低；Shopify 首单时间作为分析队列。日常运营分别核对实际资格及分析计数。",
+        "limits": "触达授权、活动和费用以当前适用条款及用户指令为准。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "有赞消费会员到期可以重算或逐级降低；Shopify 首单时间作为分析队列。日常运营分别核对实际资格及分析计数。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "消费会员可按规则重算或逐级降级。",
+          "evidence": [
+            {
+              "source": "src.youzan.tier-after-expiry-strategies",
+              "locator": "正文 / 到期降级策略",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Shopify 首购队列根据首次下单时间计算后续复购。",
+          "evidence": [
+            {
+              "source": "src.shopify.retention-cohort-inspect",
+              "locator": "Customer cohort analysis table",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ux.membership.life-operator-receipts",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "入会、活跃、等级到期与回访的状态核对工作台",
+      "summary": "会员账号、活跃标签和当前等级分别可查；暂停推广不影响已购合同和本人售后。未成熟窗口的订单不算完成目标。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.member",
+        "terminal": "terminal.ops"
+      },
+      "scope": "入会、活跃、等级到期与回访的状态核对，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "会员账号、活跃标签和当前等级分别可查；暂停推广不影响已购合同和本人售后。未成熟窗口的订单不算完成目标。",
+        "navigation": "会员运营 / 生命周期 / 账户、等级及触达状态",
+        "layout": "左侧按交易键定位原记录，右侧逐个核对业务输入、处置依据和下游回执。",
+        "elements": "生命周期摘要和权威用于区分账号、标签和等级。规则、账本及窗口用于解释过退费后的重算。触达适用范围用于只发送受权沟通。",
+        "actions": "核对并发起复核。会员账号、活跃标签和当前等级分别可查；暂停推广不影响已购合同和本人售后。未成熟窗口的订单不算完成目标。。",
+        "states": "待核。原凭证、适用版本或有权回执不足。旧通知不推断当前权益。营销同意撤销后停止新增营销触达，个人服务状态以当前契约判定。。",
+        "permissions": "会员运营与客服可读取被授权的主体及出单范围。会产生账变或投放承诺的动作需要经有权岗位批准。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "会员账号、活跃标签和当前等级分别可查；暂停推广不影响已购合同和本人售后。未成熟窗口的订单不算完成目标。"
+        }
+      ]
+    },
+    {
+      "id": "flow.membership.life-operator-receipts",
+      "version": 1,
+      "type": "FLOW",
+      "title": "入会、活跃、等级到期与回访的状态核对协作流程",
+      "summary": "会员账号、活跃标签和当前等级分别可查；暂停推广不影响已购合同和本人售后。未成熟窗口的订单不算完成目标。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.member",
+        "terminal": "terminal.ops"
+      },
+      "scope": "入会、活跃、等级到期与回访的状态核对，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "新会员完成首购。订单退款后原累计金额下降，顾客账号仍有效但付费方案临近到期，同时选择停止推广触达。",
+        "steps": "判定状态；处理回访",
+        "branches": "退款待确认独立标注；未知时不触达；状态快照"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "会员账号、活跃标签和当前等级分别可查；暂停推广不影响已购合同和本人售后。未成熟窗口的订单不算完成目标。"
+        }
+      ]
+    },
+    {
+      "id": "check.membership.life-operator-receipts",
+      "version": 1,
+      "type": "CHECK",
+      "title": "入会、活跃、等级到期与回访的状态核对验收",
+      "summary": "会员账号、活跃标签和当前等级分别可查；暂停推广不影响已购合同和本人售后。未成熟窗口的订单不算完成目标。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.member",
+        "terminal": "terminal.ops"
+      },
+      "scope": "入会、活跃、等级到期与回访的状态核对，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "新会员完成首购。订单退款后原累计金额下降，顾客账号仍有效但付费方案临近到期，同时选择停止推广触达。",
+        "action": "运营从账户、合格消费和会员等级权威分别读取。状态计算按已发布规则保留新旧证据，退款影响等级或报表时记录原因。推广渠道检查当前偏好，欠款及服务通知另走适用规则。",
+        "assertions": "会员账号、活跃标签和当前等级分别可查；暂停推广不影响已购合同和本人售后。未成熟窗口的订单不算完成目标。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "会员账号、活跃标签和当前等级分别可查；暂停推广不影响已购合同和本人售后。未成熟窗口的订单不算完成目标。"
+        }
+      ]
+    },
+    {
+      "id": "scn.membership.growth-operator-receipts",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "成长达标与退单贡献重算",
+      "summary": "显示变更前 510 元，处理退款后 410 元。达标、权益发放、退单和合法补偿有独立可回查信息。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.member",
+        "terminal": "terminal.ops"
+      },
+      "scope": "成长达标与退单贡献重算，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "会员 390 元累计合格交易达到成长目标 500 元前，新增 120 元。下一日发生 100 元退单；客服已发一张到店礼包，会员尚未使用。",
+        "path": "先确认订单贡献反向对稳定目标编号和结算时间的影响。根据活动规则例外决定是保持已领资格，还是从可回收权益中撤销；已兑现和未知状态分别处理。",
+        "outcome": "显示变更前 510 元，处理退款后 410 元。达标、权益发放、退单和合法补偿有独立可回查信息。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "显示变更前 510 元，处理退款后 410 元。达标、权益发放、退单和合法补偿有独立可回查信息。"
+        }
+      ]
+    },
+    {
+      "id": "fn.membership.growth-operator-receipts",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "办理成长达标与退单贡献重算",
+      "summary": "显示变更前 510 元，处理退款后 410 元。达标、权益发放、退单和合法补偿有独立可回查信息。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.member",
+        "terminal": "terminal.ops"
+      },
+      "scope": "成长达标与退单贡献重算，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "成长计划和已核消费、原贡献及冲销、权益的使用或恢复状态",
+        "behavior": "先确认订单贡献反向对稳定目标编号和结算时间的影响。根据活动规则例外决定是保持已领资格，还是从可回收权益中撤销；已兑现和未知状态分别处理。",
+        "outcome": "显示变更前 510 元，处理退款后 410 元。达标、权益发放、退单和合法补偿有独立可回查信息。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "显示变更前 510 元，处理退款后 410 元。达标、权益发放、退单和合法补偿有独立可回查信息。"
+        }
+      ]
+    },
+    {
+      "id": "rule.membership.growth-operator-receipts",
+      "version": 1,
+      "type": "RULE",
+      "title": "成长达标与退单贡献重算判断条件",
+      "summary": "持久化每条原事件和当前资格时点。已核销权益按渠道合约及批准方式另补偿，排行榜和等级归属单独查权威口径。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.member",
+        "terminal": "terminal.ops"
+      },
+      "scope": "成长达标与退单贡献重算，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "会员 390 元累计合格交易达到成长目标 500 元前，新增 120 元。下一日发生 100 元退单；客服已发一张到店礼包，会员尚未使用。",
+        "decision": "持久化每条原事件和当前资格时点。已核销权益按渠道合约及批准方式另补偿，排行榜和等级归属单独查权威口径。",
+        "counterexample": "活动结束、未最终确认及撤销补偿同时发生时由权威期确认。退款消息重复按原事件查询，避免再次扣贡献。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "持久化每条原事件和当前资格时点。已核销权益按渠道合约及批准方式另补偿，排行榜和等级归属单独查权威口径。"
+        }
+      ]
+    },
+    {
+      "id": "case.membership.growth-operator-receipts.practice",
+      "version": 1,
+      "type": "CASE",
+      "title": "有赞会员等级规则和订单退款积分处理",
+      "summary": "有赞消费等级到期支持重算或逐级降低，退款中下单赠分回收只影响积分数量。成长规则的实际贡献和已发权益需要分别核对。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.member",
+        "terminal": "terminal.ops"
+      },
+      "scope": "成长达标与退单贡献重算，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "对照成长资格与积分余额的不同权威。",
+        "observation": "有赞消费等级到期支持重算或逐级降低，退款中下单赠分回收只影响积分数量。成长规则的实际贡献和已发权益需要分别核对。",
+        "limits": "实际退单后的资格保持、合同条款和礼包追回权限需要领域核实。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "有赞消费等级到期支持重算或逐级降低，退款中下单赠分回收只影响积分数量。成长规则的实际贡献和已发权益需要分别核对。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "有赞等级重算可按旧会员资格与实际配置计算。",
+          "evidence": [
+            {
+              "source": "src.youzan.tier-after-expiry-strategies",
+              "locator": "到期后如何调整",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "有赞区分下单所赠积分的回收与兑换、抵现积分退回。",
+          "evidence": [
+            {
+              "source": "src.youzan.points-refund-expiry-policies",
+              "locator": "因下单获得积分后发生订单退款",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ux.membership.growth-operator-receipts",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "成长达标与退单贡献重算工作台",
+      "summary": "显示变更前 510 元，处理退款后 410 元。达标、权益发放、退单和合法补偿有独立可回查信息。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.member",
+        "terminal": "terminal.ops"
+      },
+      "scope": "成长达标与退单贡献重算，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "显示变更前 510 元，处理退款后 410 元。达标、权益发放、退单和合法补偿有独立可回查信息。",
+        "navigation": "会员运营 / 会员成长 / 贡献与权益复核",
+        "layout": "左侧按交易键定位原记录，右侧逐个核对业务输入、处置依据和下游回执。",
+        "elements": "成长计划和已核消费用于判断达标边界。原贡献及冲销用于防止跨订单扣减。权益的使用或恢复状态用于按原凭证可查能否取消。",
+        "actions": "核对并发起复核。显示变更前 510 元，处理退款后 410 元。达标、权益发放、退单和合法补偿有独立可回查信息。。",
+        "states": "待核。原凭证、适用版本或有权回执不足。活动结束、未最终确认及撤销补偿同时发生时由权威期确认。退款消息重复按原事件查询，避免再次扣贡献。。",
+        "permissions": "成长运营与客服可读取被授权的主体及出单范围。会产生账变或投放承诺的动作需要经有权岗位批准。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "显示变更前 510 元，处理退款后 410 元。达标、权益发放、退单和合法补偿有独立可回查信息。"
+        }
+      ]
+    },
+    {
+      "id": "flow.membership.growth-operator-receipts",
+      "version": 1,
+      "type": "FLOW",
+      "title": "成长达标与退单贡献重算协作流程",
+      "summary": "显示变更前 510 元，处理退款后 410 元。达标、权益发放、退单和合法补偿有独立可回查信息。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.member",
+        "terminal": "terminal.ops"
+      },
+      "scope": "成长达标与退单贡献重算，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "会员 390 元累计合格交易达到成长目标 500 元前，新增 120 元。下一日发生 100 元退单；客服已发一张到店礼包，会员尚未使用。",
+        "steps": "核对资格；处理已领礼包",
+        "branches": "待退款分开显示；状态未知回查原意图；410 元最新状态"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "显示变更前 510 元，处理退款后 410 元。达标、权益发放、退单和合法补偿有独立可回查信息。"
+        }
+      ]
+    },
+    {
+      "id": "check.membership.growth-operator-receipts",
+      "version": 1,
+      "type": "CHECK",
+      "title": "成长达标与退单贡献重算验收",
+      "summary": "显示变更前 510 元，处理退款后 410 元。达标、权益发放、退单和合法补偿有独立可回查信息。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.member",
+        "terminal": "terminal.ops"
+      },
+      "scope": "成长达标与退单贡献重算，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "会员 390 元累计合格交易达到成长目标 500 元前，新增 120 元。下一日发生 100 元退单；客服已发一张到店礼包，会员尚未使用。",
+        "action": "先确认订单贡献反向对稳定目标编号和结算时间的影响。根据活动规则例外决定是保持已领资格，还是从可回收权益中撤销；已兑现和未知状态分别处理。",
+        "assertions": "显示变更前 510 元，处理退款后 410 元。达标、权益发放、退单和合法补偿有独立可回查信息。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "显示变更前 510 元，处理退款后 410 元。达标、权益发放、退单和合法补偿有独立可回查信息。"
+        }
+      ]
+    },
+    {
+      "id": "scn.membership.retention-operator-receipts",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "留存队列、退订及召回分组复验",
+      "summary": "组织可重算同期间同口径复购；营销无同意时排除触达但仍可在授权范围内纳入经营聚合。已完成及尚在观测分开。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.member",
+        "terminal": "terminal.ops"
+      },
+      "scope": "留存队列、退订及召回分组复验，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "月初报表显示归属 A 门店的部分用户去 B 消费。有会员已退订推广，运营排定一轮召回；另一个账户退款在期末之后到达。",
+        "path": "按实际协议分清不同服务/销售门店、首购版本和上期行为。筛选成熟队列，名单生成前核验当前同意和业务限制。用去重后的事件查回访有效性并保留版本。",
+        "outcome": "组织可重算同期间同口径复购；营销无同意时排除触达但仍可在授权范围内纳入经营聚合。已完成及尚在观测分开。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "组织可重算同期间同口径复购；营销无同意时排除触达但仍可在授权范围内纳入经营聚合。已完成及尚在观测分开。"
+        }
+      ]
+    },
+    {
+      "id": "fn.membership.retention-operator-receipts",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "办理留存队列、退订及召回分组复验",
+      "summary": "组织可重算同期间同口径复购；营销无同意时排除触达但仍可在授权范围内纳入经营聚合。已完成及尚在观测分开。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.member",
+        "terminal": "terminal.ops"
+      },
+      "scope": "留存队列、退订及召回分组复验，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "会员队列口径、授权与跨店范围、退款和成熟观察",
+        "behavior": "按实际协议分清不同服务/销售门店、首购版本和上期行为。筛选成熟队列，名单生成前核验当前同意和业务限制。用去重后的事件查回访有效性并保留版本。",
+        "outcome": "组织可重算同期间同口径复购；营销无同意时排除触达但仍可在授权范围内纳入经营聚合。已完成及尚在观测分开。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "组织可重算同期间同口径复购；营销无同意时排除触达但仍可在授权范围内纳入经营聚合。已完成及尚在观测分开。"
+        }
+      ]
+    },
+    {
+      "id": "rule.membership.retention-operator-receipts",
+      "version": 1,
+      "type": "RULE",
+      "title": "留存队列、退订及召回分组复验判断条件",
+      "summary": "保持分析成员、授权动作和渠道配额独立。营销执行前读取当前允许状态，未成熟数据按待查显示。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.member",
+        "terminal": "terminal.ops"
+      },
+      "scope": "留存队列、退订及召回分组复验，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "月初报表显示归属 A 门店的部分用户去 B 消费。有会员已退订推广，运营排定一轮召回；另一个账户退款在期末之后到达。",
+        "decision": "保持分析成员、授权动作和渠道配额独立。营销执行前读取当前允许状态，未成熟数据按待查显示。",
+        "counterexample": "原分母未知时保持待核。退订或渠道停止应实时更新实际动作范围，不能凭历史复购标签继续触达。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "保持分析成员、授权动作和渠道配额独立。营销执行前读取当前允许状态，未成熟数据按待查显示。"
+        }
+      ]
+    },
+    {
+      "id": "case.membership.retention-operator-receipts.practice",
+      "version": 1,
+      "type": "CASE",
+      "title": "有赞服务门店和 Shopify 首购队列",
+      "summary": "有赞可按服务门店或销售门店统计复购留存，Shopify 默认按初单时期跟踪重复顾客。获准的推广名单依据当前偏好二次筛查。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.member",
+        "terminal": "terminal.ops"
+      },
+      "scope": "留存队列、退订及召回分组复验，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "对照门店归属与运营可用分母。",
+        "observation": "有赞可按服务门店或销售门店统计复购留存，Shopify 默认按初单时期跟踪重复顾客。获准的推广名单依据当前偏好二次筛查。",
+        "limits": "人群合并、销售视角及企业有效触达许可按真实工作台取证。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "有赞可按服务门店或销售门店统计复购留存，Shopify 默认按初单时期跟踪重复顾客。获准的推广名单依据当前偏好二次筛查。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "有赞提供两类门店统计口径。",
+          "evidence": [
+            {
+              "source": "src.youzan.crm-retention-cohort",
+              "locator": "留存周期分析；按服务门店或销售门店",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "默认队列按首购期统计随后多区间的重复购买。",
+          "evidence": [
+            {
+              "source": "src.shopify.retention-cohort-inspect",
+              "locator": "Cohort analysis table",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ux.membership.retention-operator-receipts",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "留存队列、退订及召回分组复验工作台",
+      "summary": "组织可重算同期间同口径复购；营销无同意时排除触达但仍可在授权范围内纳入经营聚合。已完成及尚在观测分开。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.member",
+        "terminal": "terminal.ops"
+      },
+      "scope": "留存队列、退订及召回分组复验，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "组织可重算同期间同口径复购；营销无同意时排除触达但仍可在授权范围内纳入经营聚合。已完成及尚在观测分开。",
+        "navigation": "会员运营 / 留存和召回 / 队列口径与退订回执",
+        "layout": "左侧按交易键定位原记录，右侧逐个核对业务输入、处置依据和下游回执。",
+        "elements": "会员队列口径用于区分活跃与触达。授权与跨店范围用于禁止未经同意营销。退款和成熟观察用于避免不可复算的变动。",
+        "actions": "核对并发起复核。组织可重算同期间同口径复购；营销无同意时排除触达但仍可在授权范围内纳入经营聚合。已完成及尚在观测分开。。",
+        "states": "待核。原凭证、适用版本或有权回执不足。原分母未知时保持待核。退订或渠道停止应实时更新实际动作范围，不能凭历史复购标签继续触达。。",
+        "permissions": "会员留存运营可读取被授权的主体及出单范围。会产生账变或投放承诺的动作需要经有权岗位批准。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "组织可重算同期间同口径复购；营销无同意时排除触达但仍可在授权范围内纳入经营聚合。已完成及尚在观测分开。"
+        }
+      ]
+    },
+    {
+      "id": "flow.membership.retention-operator-receipts",
+      "version": 1,
+      "type": "FLOW",
+      "title": "留存队列、退订及召回分组复验协作流程",
+      "summary": "组织可重算同期间同口径复购；营销无同意时排除触达但仍可在授权范围内纳入经营聚合。已完成及尚在观测分开。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.member",
+        "terminal": "terminal.ops"
+      },
+      "scope": "留存队列、退订及召回分组复验，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "月初报表显示归属 A 门店的部分用户去 B 消费。有会员已退订推广，运营排定一轮召回；另一个账户退款在期末之后到达。",
+        "steps": "核对口径；办理召回",
+        "branches": "退款晚到按原证据重算；工作台未知不发送；分母和未成熟标记"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "组织可重算同期间同口径复购；营销无同意时排除触达但仍可在授权范围内纳入经营聚合。已完成及尚在观测分开。"
+        }
+      ]
+    },
+    {
+      "id": "check.membership.retention-operator-receipts",
+      "version": 1,
+      "type": "CHECK",
+      "title": "留存队列、退订及召回分组复验验收",
+      "summary": "组织可重算同期间同口径复购；营销无同意时排除触达但仍可在授权范围内纳入经营聚合。已完成及尚在观测分开。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.member",
+        "terminal": "terminal.ops"
+      },
+      "scope": "留存队列、退订及召回分组复验，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "月初报表显示归属 A 门店的部分用户去 B 消费。有会员已退订推广，运营排定一轮召回；另一个账户退款在期末之后到达。",
+        "action": "按实际协议分清不同服务/销售门店、首购版本和上期行为。筛选成熟队列，名单生成前核验当前同意和业务限制。用去重后的事件查回访有效性并保留版本。",
+        "assertions": "组织可重算同期间同口径复购；营销无同意时排除触达但仍可在授权范围内纳入经营聚合。已完成及尚在观测分开。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "组织可重算同期间同口径复购；营销无同意时排除触达但仍可在授权范围内纳入经营聚合。已完成及尚在观测分开。"
+        }
+      ]
+    },
+    {
+      "id": "case.points.refund-kind-and-expiry",
+      "version": 1,
+      "type": "CASE",
+      "title": "积分退款同名不同账变场景",
+      "summary": "用原积分抵现、单商品兑换、多商品兑换和获赠记录确认到账及有效期。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.member",
+        "terminal": "terminal.ops"
+      },
+      "scope": "同一笔售后在积分抵现、兑换订单及获赠扣回中分别追踪剩余积分。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "构拟四笔消费里用到的 40 分，回款已经到账但最早几个积分批次到期。",
+        "observation": "有赞抵现时退回积分按当前策略重算，单品积分兑换启用退款时退积分且未过期可按原时点回补；多品进阶兑换有另一策略。下单赠积分回收只调整数量。把旧账及回执来源保留给客服。",
+        "limits": "构拟积分数和时间。业务配置、生效日期、运费及部分退款政策仍查实际店铺、SKU 与合约。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "用原积分抵现、单商品兑换、多商品兑换和获赠记录确认到账及有效期。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "有赞按积分使用方式与已获赠积分分开处理有效期及回收。",
+          "evidence": [
+            {
+              "source": "src.youzan.points-refund-expiry-policies",
+              "locator": "下单积分抵现；积分兑换订单；因下单获得积分后三类说明",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "有效等级的重算和积分权益账归属需要不同规则。",
+          "evidence": [
+            {
+              "source": "src.youzan.tier-after-expiry-strategies",
+              "locator": "会员等级消费模式到期",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "check.points.refund-kind-and-expiry",
+      "version": 1,
+      "type": "CHECK",
+      "title": "验收退款后积分回补与期限",
+      "summary": "一笔退款仅有一组账变结果，各类型适用期限正确。已有过期决定用原时间线解释，次日通知不覆盖历史。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.member",
+        "terminal": "terminal.ops"
+      },
+      "scope": "同一笔售后在积分抵现、兑换订单及获赠扣回中分别追踪剩余积分。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "构拟一笔积分抵现与一笔单品兑换，另有赠分已领。随后发生退单。",
+        "action": "按原用途核对已到期及未到期的批次。对同一退款消息重放一次并回查积分明细。",
+        "assertions": "一笔退款仅有一组账变结果，各类型适用期限正确。已有过期决定用原时间线解释，次日通知不覆盖历史。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "一笔退款仅有一组账变结果，各类型适用期限正确。已有过期决定用原时间线解释，次日通知不覆盖历史。"
+        }
+      ]
+    },
+    {
+      "id": "cap.membership.entitlement-risk-operations",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "会员权益异常治理",
+      "summary": "识别疑似冒用的会员身份、限用特定未兑现权益，记录原单及人工处理。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.risk",
+        "terminal": "terminal.ops"
+      },
+      "scope": "会员异常权益使用按风险线索、身份申诉、资金和权益处置分别归责。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "投诉可依据受权原件复核，每个作用对象单独保留期限及解除回执。",
+        "boundary": "资金拒付、会员权限和法定服务各由其负责系统判定。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "识别疑似冒用的会员身份、限用特定未兑现权益，记录原单及人工处理。"
+        }
+      ]
+    },
+    {
+      "id": "scn.membership.entitlement-risk-operations",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "异常换领后的本人申诉和有权放行",
+      "summary": "用户与值班都能定位原意图、暂停范围和复核结果。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.risk",
+        "terminal": "terminal.ops"
+      },
+      "scope": "会员异常权益使用按风险线索、身份申诉、资金和权益处置分别归责。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "构拟会员礼包短时间出现多个异地换领，真实持有人以核验后的账户提交申诉。",
+        "path": "风险岗核对当前身份、原活动与核销情况，对疑似而未兑现项暂缓；独立审核核验原凭证，确认误判后只解除受影响活动的暂缓。",
+        "outcome": "原已购订单保持履约，单项权益暂停、申诉和释放均由独立权威回执记录。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "用户与值班都能定位原意图、暂停范围和复核结果。"
+        }
+      ]
+    },
+    {
+      "id": "cap.membership.entitlement-risk-review",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "异常权益获取识别",
+      "summary": "用原会员及受权活动日志分出异常与有效请求。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.risk",
+        "terminal": "terminal.ops"
+      },
+      "scope": "会员异常权益使用按风险线索、身份申诉、资金和权益处置分别归责。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "产生有原因和原意图的复核事项。",
+        "boundary": "信号需要证据，不能仅凭地理位置封所有资格。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "用原会员及受权活动日志分出异常与有效请求。"
+        }
+      ]
+    },
+    {
+      "id": "cap.membership.entitlement-risk-appeal",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "权益冒用申诉",
+      "summary": "由已核身份按原记录提交申诉并检查可披露的证据。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.risk",
+        "terminal": "terminal.ops"
+      },
+      "scope": "会员异常权益使用按风险线索、身份申诉、资金和权益处置分别归责。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "返回受理、补证、维持或批准决定。",
+        "boundary": "联系客服不自动解除风险及原付款争议。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "由已核身份按原记录提交申诉并检查可披露的证据。"
+        }
+      ]
+    },
+    {
+      "id": "cap.membership.entitlement-risk-freeze",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "未兑现权益暂缓",
+      "summary": "在受权范围暂停特定未兑现礼包。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.risk",
+        "terminal": "terminal.ops"
+      },
+      "scope": "会员异常权益使用按风险线索、身份申诉、资金和权益处置分别归责。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "保存作用域、期限、决策人和可用客服入口。",
+        "boundary": "已发货或合规退款的服务权责独立。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "在受权范围暂停特定未兑现礼包。"
+        }
+      ]
+    },
+    {
+      "id": "cap.membership.entitlement-risk-release",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "独立授权放行",
+      "summary": "参照原暂停和身份复核按原范围恢复有权权益。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.risk",
+        "terminal": "terminal.ops"
+      },
+      "scope": "会员异常权益使用按风险线索、身份申诉、资金和权益处置分别归责。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "产生新放行凭证并保留原暂停。",
+        "boundary": "超时、重复批准及不可逆证据为独立未决。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "参照原暂停和身份复核按原范围恢复有权权益。"
+        }
+      ]
+    },
+    {
+      "id": "case.membership.entitlement-review-practice",
+      "version": 1,
+      "type": "CASE",
+      "title": "Stripe 支付人工复核与会员证据职责",
+      "summary": "把支付的人工审核、会员资格和申诉的业务选择分开。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "会员异常权益使用按风险线索、身份申诉、资金和权益处置分别归责。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "构拟持有人提出异地换领申诉，同时支付检测来自第三方。",
+        "observation": "Stripe Radar 在支持套餐和付款类型中开放支付人工复核；有赞抽奖可按资格、库存和风险分别产生拒绝。会员系统还要保存原身份、原权益和复核范围。",
+        "limits": "真实性要靠门店及支付授权；本场景不推定平台算法、用户处罚或监管要求。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "把支付的人工审核、会员资格和申诉的业务选择分开。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "风险队列帮助运营复核异常支付，适用套餐及支付方式受产品限制。",
+          "evidence": [
+            {
+              "source": "src.stripe.radar-manual-payment-review",
+              "locator": "Review payments / Review queue and Payment method support",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "有赞披露风控、领用资格和库存影响实际领取。",
+          "evidence": [
+            {
+              "source": "src.youzan.draw-stock-limit-and-export",
+              "locator": "常见问题 / 百分百中奖",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "check.membership.entitlement-limited-review",
+      "version": 1,
+      "type": "CHECK",
+      "title": "验证本人申诉与独立放行",
+      "summary": "只释放有权原礼包，B 店订单持原状态。申诉与风险关闭分别保留，授权身份变化不能泄露原材料。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "会员异常权益使用按风险线索、身份申诉、资金和权益处置分别归责。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "两个门店涉及同一批模拟权益；原账户持有人申请解除被疑似冒用的 A 店礼包，B 店订单已进入履约。",
+        "action": "用授权复核身份、原礼包和付款，查询未获准门店角色；释放一次后重放批准。",
+        "assertions": "只释放有权原礼包，B 店订单持原状态。申诉与风险关闭分别保留，授权身份变化不能泄露原材料。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "只释放有权原礼包，B 店订单持原状态。申诉与风险关闭分别保留，授权身份变化不能泄露原材料。"
+        }
+      ]
+    },
+    {
+      "id": "scn.membership.identity-appeal-handoff",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "身份复核与权益申诉的原券交接",
+      "summary": "本人获合法验证时才把申诉引到对应权益，不自动恢复其他资格。",
+      "classification": {
+        "topic": "membership",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "会员异常权益使用按风险线索、身份申诉、资金和权益处置分别归责。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "受核账户申报旧礼包疑似被冒领。",
+        "path": "首先核同一实际身份；有权后续岗对照原券，独立处理释放。",
+        "outcome": "审查/补证、旧权益及其他店订单分别回执。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "本人获合法验证时才把申诉引到对应权益，不自动恢复其他资格。"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.cap.membership.paid.has-scenario.scn.membership.paid-operator-receipts",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.membership.paid@1",
+      "target": "scn.membership.paid-operator-receipts@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.membership.paid-operator-receipts.realized-by.fn.membership.paid-operator-receipts",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.membership.paid-operator-receipts@1",
+      "target": "fn.membership.paid-operator-receipts@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.membership.paid-operator-receipts.governs.fn.membership.paid-operator-receipts",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.membership.paid-operator-receipts@1",
+      "target": "fn.membership.paid-operator-receipts@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.membership.paid-operator-receipts.related-to.fn.membership.paid-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.membership.paid-operator-receipts@1",
+      "target": "fn.membership.paid-operator-receipts@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.membership.paid-operator-receipts.related-to.rule.membership.paid-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.membership.paid-operator-receipts@1",
+      "target": "rule.membership.paid-operator-receipts@1",
+      "reason": "下游操作按原规则和当次回执判断能否执行。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.membership.paid-operator-receipts.related-to.flow.membership.paid-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.membership.paid-operator-receipts@1",
+      "target": "flow.membership.paid-operator-receipts@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.membership.paid-operator-receipts.related-to.check.membership.paid-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "scn.membership.paid-operator-receipts@1",
+      "target": "check.membership.paid-operator-receipts@1",
+      "reason": "可用原场景输入复做正向与失败分支并对照权威凭证。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.membership.life.has-scenario.scn.membership.life-operator-receipts",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.membership.life@1",
+      "target": "scn.membership.life-operator-receipts@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.membership.life-operator-receipts.realized-by.fn.membership.life-operator-receipts",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.membership.life-operator-receipts@1",
+      "target": "fn.membership.life-operator-receipts@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.membership.life-operator-receipts.governs.fn.membership.life-operator-receipts",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.membership.life-operator-receipts@1",
+      "target": "fn.membership.life-operator-receipts@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.membership.life-operator-receipts.related-to.fn.membership.life-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.membership.life-operator-receipts@1",
+      "target": "fn.membership.life-operator-receipts@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.membership.life-operator-receipts.related-to.rule.membership.life-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.membership.life-operator-receipts@1",
+      "target": "rule.membership.life-operator-receipts@1",
+      "reason": "下游操作按原规则和当次回执判断能否执行。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.membership.life-operator-receipts.related-to.flow.membership.life-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.membership.life-operator-receipts@1",
+      "target": "flow.membership.life-operator-receipts@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.membership.life-operator-receipts.related-to.check.membership.life-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "scn.membership.life-operator-receipts@1",
+      "target": "check.membership.life-operator-receipts@1",
+      "reason": "可用原场景输入复做正向与失败分支并对照权威凭证。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.membership.growth.has-scenario.scn.membership.growth-operator-receipts",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.membership.growth@1",
+      "target": "scn.membership.growth-operator-receipts@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.membership.growth-operator-receipts.realized-by.fn.membership.growth-operator-receipts",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.membership.growth-operator-receipts@1",
+      "target": "fn.membership.growth-operator-receipts@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.membership.growth-operator-receipts.governs.fn.membership.growth-operator-receipts",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.membership.growth-operator-receipts@1",
+      "target": "fn.membership.growth-operator-receipts@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.membership.growth-operator-receipts.related-to.fn.membership.growth-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.membership.growth-operator-receipts@1",
+      "target": "fn.membership.growth-operator-receipts@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.membership.growth-operator-receipts.related-to.rule.membership.growth-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.membership.growth-operator-receipts@1",
+      "target": "rule.membership.growth-operator-receipts@1",
+      "reason": "下游操作按原规则和当次回执判断能否执行。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.membership.growth-operator-receipts.related-to.flow.membership.growth-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.membership.growth-operator-receipts@1",
+      "target": "flow.membership.growth-operator-receipts@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.membership.growth-operator-receipts.related-to.check.membership.growth-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "scn.membership.growth-operator-receipts@1",
+      "target": "check.membership.growth-operator-receipts@1",
+      "reason": "可用原场景输入复做正向与失败分支并对照权威凭证。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.membership.retention.has-scenario.scn.membership.retention-operator-receipts",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.membership.retention@1",
+      "target": "scn.membership.retention-operator-receipts@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.membership.retention-operator-receipts.realized-by.fn.membership.retention-operator-receipts",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.membership.retention-operator-receipts@1",
+      "target": "fn.membership.retention-operator-receipts@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.membership.retention-operator-receipts.governs.fn.membership.retention-operator-receipts",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.membership.retention-operator-receipts@1",
+      "target": "fn.membership.retention-operator-receipts@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.membership.retention-operator-receipts.related-to.fn.membership.retention-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.membership.retention-operator-receipts@1",
+      "target": "fn.membership.retention-operator-receipts@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.membership.retention-operator-receipts.related-to.rule.membership.retention-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.membership.retention-operator-receipts@1",
+      "target": "rule.membership.retention-operator-receipts@1",
+      "reason": "下游操作按原规则和当次回执判断能否执行。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.membership.retention-operator-receipts.related-to.flow.membership.retention-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.membership.retention-operator-receipts@1",
+      "target": "flow.membership.retention-operator-receipts@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.membership.retention-operator-receipts.related-to.check.membership.retention-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "scn.membership.retention-operator-receipts@1",
+      "target": "check.membership.retention-operator-receipts@1",
+      "reason": "可用原场景输入复做正向与失败分支并对照权威凭证。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.points.refund-kind-and-expiry.related-to.case.points.refund-kind-and-expiry",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.points.refund-kind-and-expiry@1",
+      "target": "case.points.refund-kind-and-expiry@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.membership.entitlement-risk-operations.has-scenario.scn.membership.entitlement-risk-operations",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.membership.entitlement-risk-operations@1",
+      "target": "scn.membership.entitlement-risk-operations@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.cap.membership.entitlement-risk-operations.contains.cap.membership.entitlement-risk-review",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.membership.entitlement-risk-operations@1",
+      "target": "cap.membership.entitlement-risk-review@1",
+      "reason": "上位能力负责同一对象的全程，子能力有独立可查询的工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.membership.entitlement-risk-review.has-scenario.scn.membership.entitlement-risk-operations",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.membership.entitlement-risk-review@1",
+      "target": "scn.membership.entitlement-risk-operations@1",
+      "reason": "复做冒用申诉、具体权益限制及独立释放的一线责任。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": false
+    },
+    {
+      "id": "rel.cap.membership.entitlement-risk-operations.contains.cap.membership.entitlement-risk-appeal",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.membership.entitlement-risk-operations@1",
+      "target": "cap.membership.entitlement-risk-appeal@1",
+      "reason": "上位能力负责同一对象的全程，子能力有独立可查询的工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.membership.entitlement-risk-appeal.has-scenario.scn.membership.entitlement-risk-operations",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.membership.entitlement-risk-appeal@1",
+      "target": "scn.membership.entitlement-risk-operations@1",
+      "reason": "复做冒用申诉、具体权益限制及独立释放的一线责任。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": false
+    },
+    {
+      "id": "rel.cap.membership.entitlement-risk-operations.contains.cap.membership.entitlement-risk-freeze",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.membership.entitlement-risk-operations@1",
+      "target": "cap.membership.entitlement-risk-freeze@1",
+      "reason": "上位能力负责同一对象的全程，子能力有独立可查询的工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.membership.entitlement-risk-freeze.has-scenario.scn.membership.entitlement-risk-operations",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.membership.entitlement-risk-freeze@1",
+      "target": "scn.membership.entitlement-risk-operations@1",
+      "reason": "复做冒用申诉、具体权益限制及独立释放的一线责任。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": false
+    },
+    {
+      "id": "rel.cap.membership.entitlement-risk-operations.contains.cap.membership.entitlement-risk-release",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.membership.entitlement-risk-operations@1",
+      "target": "cap.membership.entitlement-risk-release@1",
+      "reason": "上位能力负责同一对象的全程，子能力有独立可查询的工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.membership.entitlement-risk-release.has-scenario.scn.membership.entitlement-risk-operations",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.membership.entitlement-risk-release@1",
+      "target": "scn.membership.entitlement-risk-operations@1",
+      "reason": "复做冒用申诉、具体权益限制及独立释放的一线责任。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": false
+    },
+    {
+      "id": "rel.case.membership.entitlement-review-practice.related-to.scn.membership.entitlement-risk-operations",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "case.membership.entitlement-review-practice@1",
+      "target": "scn.membership.entitlement-risk-operations@1",
+      "reason": "单独对照支付风险审核和已承诺会员权益的业务权威。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.membership.entitlement-limited-review.related-to.scn.membership.entitlement-risk-operations",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.membership.entitlement-limited-review@1",
+      "target": "scn.membership.entitlement-risk-operations@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.account.identity-review.has-scenario.scn.membership.identity-appeal-handoff",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.account.identity-review@1",
+      "target": "scn.membership.identity-appeal-handoff@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    }
+  ]
+}

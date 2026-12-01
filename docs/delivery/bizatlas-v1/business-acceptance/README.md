@@ -85,3 +85,14 @@ uv run --no-project --with jsonschema --with 'openapi-spec-validator>=0.7,<0.8' 
   python scripts/verify_natural_discovery.py --release 55 --question-only \
   --business-receipts .runtime/business-55.json --out .runtime/retrieval-55.json
 ```
+
+## R61 原题与独立盲测
+
+原任务与题干保留。R61 的原 30 项业务任务各有关键条款、产品或业务资料、系统规划、研究包和 MCP 回执，均能进入限定范围的产品评审。按当期已验收证据口径，原任务短名、原任务描述和原 30 道自然换说均命中 30/30。原换说仍保留对固定历史证据的评分。BA22 的问法涉及部分收货、两张发票并行匹配、收货冲回和冻结应付；本次在第一条返回新验收 `check.erp.partial-receipt-two-invoices-restart@1`，并保留原匹配规则及工作台引用。
+
+另用 12 道在本批补齐之前已定稿的问题比较 R55 和 R61。问题只输入自然原文，按返回的证据标识和精确版本进一步回查正文。两版均为 4/12，命中题号为 HO02、HO03、HO08、HO12。8 个失败样本继续保留。R55 与 R56 的本地检索请求 p95 为 208 与 175 毫秒，R61 为 496 毫秒，测量时并行运行其他本地验收，结果不能归因于单个改动。各次只做本地检索，外部模型用量为空。外部回答内容、生成时延及成本暂无证据。 [固定问卷](holdout-r56.tsv) · [运行回执](results-r61-topic-closure.json)
+
+```sh
+uv run --no-project --with jsonschema --with 'openapi-spec-validator>=0.7,<0.8' \
+  python scripts/verify_retrieval_holdout.py --release 61 --out .runtime/holdout-r61.json
+```

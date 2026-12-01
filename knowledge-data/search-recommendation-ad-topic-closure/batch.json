@@ -1,0 +1,1987 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-57",
+  "batchId": "batch.search-recommendation-ad-topic-closure",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "scn.discovery.query-intent-operator-receipts",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "型号精确查询与浏览意图分流",
+      "summary": "输出意图、保护字段、预计结果和可发布差异。保留真实原字符串，可按索引与站点版本复做。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.search",
+        "terminal": "terminal.ops"
+      },
+      "scope": "型号精确查询与浏览意图分流，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "同站点高频查询有「K8-45X 黑色」及「适合门店的无线耳机」。某词表将 K8 扩成品牌系列，近义会误导精确型号。",
+        "path": "搜索运营并排回放原输入、分词和字段预测，确认品牌、型号和修饰条件。型号存在可售精确匹配时固定产品身份，缺货仍解释。类目浏览保留多个候选并允许弱属性建议。",
+        "outcome": "输出意图、保护字段、预计结果和可发布差异。保留真实原字符串，可按索引与站点版本复做。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "输出意图、保护字段、预计结果和可发布差异。保留真实原字符串，可按索引与站点版本复做。"
+        }
+      ]
+    },
+    {
+      "id": "fn.discovery.query-intent-operator-receipts",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "办理型号精确查询与浏览意图分流",
+      "summary": "输出意图、保护字段、预计结果和可发布差异。保留真实原字符串，可按索引与站点版本复做。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.search",
+        "terminal": "terminal.ops"
+      },
+      "scope": "型号精确查询与浏览意图分流，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "原输入和样本场景、分词与受控改写、检索意图与策略版",
+        "behavior": "搜索运营并排回放原输入、分词和字段预测，确认品牌、型号和修饰条件。型号存在可售精确匹配时固定产品身份，缺货仍解释。类目浏览保留多个候选并允许弱属性建议。",
+        "outcome": "输出意图、保护字段、预计结果和可发布差异。保留真实原字符串，可按索引与站点版本复做。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "输出意图、保护字段、预计结果和可发布差异。保留真实原字符串，可按索引与站点版本复做。"
+        }
+      ]
+    },
+    {
+      "id": "rule.discovery.query-intent-operator-receipts",
+      "version": 1,
+      "type": "RULE",
+      "title": "型号精确查询与浏览意图分流判断条件",
+      "summary": "已核实型号或商品标识走精确约束，修饰词按目录支持；长尾浏览可扩，但受原类目、站点和可售裁剪。线上切换挂到固定策略与索引版本。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.search",
+        "terminal": "terminal.ops"
+      },
+      "scope": "型号精确查询与浏览意图分流，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "同站点高频查询有「K8-45X 黑色」及「适合门店的无线耳机」。某词表将 K8 扩成品牌系列，近义会误导精确型号。",
+        "decision": "已核实型号或商品标识走精确约束，修饰词按目录支持；长尾浏览可扩，但受原类目、站点和可售裁剪。线上切换挂到固定策略与索引版本。",
+        "counterexample": "未知型号保持原输入并说明候选，禁止回填不同 SKU 的显示价。店铺地区限制变动后需当期回查。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "已核实型号或商品标识走精确约束，修饰词按目录支持；长尾浏览可扩，但受原类目、站点和可售裁剪。线上切换挂到固定策略与索引版本。"
+        }
+      ]
+    },
+    {
+      "id": "case.discovery.query-intent-operator-receipts.practice",
+      "version": 1,
+      "type": "CASE",
+      "title": "OpenSearch 分词回放与 Elastic 查询规则",
+      "summary": "阿里云搜索测试可显示改写前后以及词权重。Elasticsearch 查询规则依据明确的匹配条件应用 pin/exclude，并可编排检索器。两者输入和效果可分开做回放。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.search",
+        "terminal": "terminal.ops"
+      },
+      "scope": "型号精确查询与浏览意图分流，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "观察归一化与搜索单次干预的位置。",
+        "observation": "阿里云搜索测试可显示改写前后以及词权重。Elasticsearch 查询规则依据明确的匹配条件应用 pin/exclude，并可编排检索器。两者输入和效果可分开做回放。",
+        "limits": "真实词表、行业分词语言、繁简与渠道适用性由线上策略负责人复核。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "阿里云搜索测试可显示改写前后以及词权重。Elasticsearch 查询规则依据明确的匹配条件应用 pin/exclude，并可编排检索器。两者输入和效果可分开做回放。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "可查看原词、改写及各阶段，并按索引设默认分析。",
+          "evidence": [
+            {
+              "source": "src.aliyun.query-analysis-term-weight",
+              "locator": "功能使用流程 / 搜索测试和索引视角",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "可将已定义的 ruleset 应用于匹配查询，组合重排及排序结果。",
+          "evidence": [
+            {
+              "source": "src.elastic.result-query-rules",
+              "locator": "Search using query rules",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ux.discovery.query-intent-operator-receipts",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "型号精确查询与浏览意图分流工作台",
+      "summary": "输出意图、保护字段、预计结果和可发布差异。保留真实原字符串，可按索引与站点版本复做。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.search",
+        "terminal": "terminal.ops"
+      },
+      "scope": "型号精确查询与浏览意图分流，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "输出意图、保护字段、预计结果和可发布差异。保留真实原字符串，可按索引与站点版本复做。",
+        "navigation": "搜索运营 / 意图与检索 / 原词与路由回放",
+        "layout": "左侧按交易键定位原记录，右侧逐个核对业务输入、处置依据和下游回执。",
+        "elements": "原输入和样本场景用于确认型号、修饰或浏览。分词与受控改写用于比较词表和原文。检索意图与策略版用于检验路由和旧版回滚。",
+        "actions": "核对并发起复核。输出意图、保护字段、预计结果和可发布差异。保留真实原字符串，可按索引与站点版本复做。。",
+        "states": "待核。原凭证、适用版本或有权回执不足。未知型号保持原输入并说明候选，禁止回填不同 SKU 的显示价。店铺地区限制变动后需当期回查。。",
+        "permissions": "搜索运营可读取被授权的主体及出单范围。会产生账变或投放承诺的动作需要经有权岗位批准。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "输出意图、保护字段、预计结果和可发布差异。保留真实原字符串，可按索引与站点版本复做。"
+        }
+      ]
+    },
+    {
+      "id": "flow.discovery.query-intent-operator-receipts",
+      "version": 1,
+      "type": "FLOW",
+      "title": "型号精确查询与浏览意图分流协作流程",
+      "summary": "输出意图、保护字段、预计结果和可发布差异。保留真实原字符串，可按索引与站点版本复做。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.search",
+        "terminal": "terminal.ops"
+      },
+      "scope": "型号精确查询与浏览意图分流，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "同站点高频查询有「K8-45X 黑色」及「适合门店的无线耳机」。某词表将 K8 扩成品牌系列，近义会误导精确型号。",
+        "steps": "收样本；验证发布",
+        "branches": "疑似型号送主档确认；未确认继续旧版；意图比较记录"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "输出意图、保护字段、预计结果和可发布差异。保留真实原字符串，可按索引与站点版本复做。"
+        }
+      ]
+    },
+    {
+      "id": "check.discovery.query-intent-operator-receipts",
+      "version": 1,
+      "type": "CHECK",
+      "title": "型号精确查询与浏览意图分流验收",
+      "summary": "输出意图、保护字段、预计结果和可发布差异。保留真实原字符串，可按索引与站点版本复做。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.search",
+        "terminal": "terminal.ops"
+      },
+      "scope": "型号精确查询与浏览意图分流，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "同站点高频查询有「K8-45X 黑色」及「适合门店的无线耳机」。某词表将 K8 扩成品牌系列，近义会误导精确型号。",
+        "action": "搜索运营并排回放原输入、分词和字段预测，确认品牌、型号和修饰条件。型号存在可售精确匹配时固定产品身份，缺货仍解释。类目浏览保留多个候选并允许弱属性建议。",
+        "assertions": "输出意图、保护字段、预计结果和可发布差异。保留真实原字符串，可按索引与站点版本复做。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "输出意图、保护字段、预计结果和可发布差异。保留真实原字符串，可按索引与站点版本复做。"
+        }
+      ]
+    },
+    {
+      "id": "scn.discovery.product-profile-operator-receipts",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "商品画像的可售、规格与失效回查",
+      "summary": "旧点击可作有授权的历史分析；用户只能看到同站点可售的 42 码。不用共享状态覆盖另一个尺码或别的店。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.product",
+        "terminal": "terminal.ops"
+      },
+      "scope": "商品画像的可售、规格与失效回查，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "店铺在 T0 把运动鞋 SKU 43 下架，商品目录仍有 42 码，离线推荐物品分区是昨晚版本并同步了晚到的 43 码点击。",
+        "path": "从主商品、可售 SKU 到推荐物品键分别对账。用索引标注事件时刻、来源字段及生效版本，保留迟到活动但排除已失效 SKU 作为在线候选。",
+        "outcome": "旧点击可作有授权的历史分析；用户只能看到同站点可售的 42 码。不用共享状态覆盖另一个尺码或别的店。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "旧点击可作有授权的历史分析；用户只能看到同站点可售的 42 码。不用共享状态覆盖另一个尺码或别的店。"
+        }
+      ]
+    },
+    {
+      "id": "fn.discovery.product-profile-operator-receipts",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "办理商品画像的可售、规格与失效回查",
+      "summary": "旧点击可作有授权的历史分析；用户只能看到同站点可售的 42 码。不用共享状态覆盖另一个尺码或别的店。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.product",
+        "terminal": "terminal.ops"
+      },
+      "scope": "商品画像的可售、规格与失效回查，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "物品、主档和 SKU 键、上架有效区间、训练和在线快照",
+        "behavior": "从主商品、可售 SKU 到推荐物品键分别对账。用索引标注事件时刻、来源字段及生效版本，保留迟到活动但排除已失效 SKU 作为在线候选。",
+        "outcome": "旧点击可作有授权的历史分析；用户只能看到同站点可售的 42 码。不用共享状态覆盖另一个尺码或别的店。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "旧点击可作有授权的历史分析；用户只能看到同站点可售的 42 码。不用共享状态覆盖另一个尺码或别的店。"
+        }
+      ]
+    },
+    {
+      "id": "rule.discovery.product-profile-operator-receipts",
+      "version": 1,
+      "type": "RULE",
+      "title": "商品画像的可售、规格与失效回查判断条件",
+      "summary": "在线可售以主系统当前回执为准，离线向量或热门分不覆盖控制字段。按组织与站点隔离缺失或部分更新。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.product",
+        "terminal": "terminal.ops"
+      },
+      "scope": "商品画像的可售、规格与失效回查，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "店铺在 T0 把运动鞋 SKU 43 下架，商品目录仍有 42 码，离线推荐物品分区是昨晚版本并同步了晚到的 43 码点击。",
+        "decision": "在线可售以主系统当前回执为准，离线向量或热门分不覆盖控制字段。按组织与站点隔离缺失或部分更新。",
+        "counterexample": "缺尺寸、下架或商品合并待核时保留原键，不能按商品名称补虚假主键或用同名其它商户数据替换。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "在线可售以主系统当前回执为准，离线向量或热门分不覆盖控制字段。按组织与站点隔离缺失或部分更新。"
+        }
+      ]
+    },
+    {
+      "id": "case.discovery.product-profile-operator-receipts.practice",
+      "version": 1,
+      "type": "CASE",
+      "title": "PAI-Rec 物品表与在线重排约束",
+      "summary": "PAI-Rec 数据准备要求用物品 ID 与行为联接，诊断报表可按日期找缺分区；Google 的重排示例说明可用过滤从最终候选排除不合适项。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.product",
+        "terminal": "terminal.ops"
+      },
+      "scope": "商品画像的可售、规格与失效回查，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "对照商品维度和展示时有效性的责任。",
+        "observation": "PAI-Rec 数据准备要求用物品 ID 与行为联接，诊断报表可按日期找缺分区；Google 的重排示例说明可用过滤从最终候选排除不合适项。",
+        "limits": "商家状态、目录延迟和可售回执由实际业务系统提供。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "PAI-Rec 数据准备要求用物品 ID 与行为联接，诊断报表可按日期找缺分区；Google 的重排示例说明可用过滤从最终候选排除不合适项。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "物品唯一 ID 与行为关联，包含价格、类别、标题、上架时间等可选经营字段。",
+          "evidence": [
+            {
+              "source": "src.aliyun.airec-feature-data-contract",
+              "locator": "背景信息 / 物品表和行为表",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "报告支持看时间窗口与数据缺少日期。",
+          "evidence": [
+            {
+              "source": "src.aliyun.airec-diagnostics-report",
+              "locator": "诊断报告查看",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c4",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "最终重排可对候选进行过滤或调分。",
+          "evidence": [
+            {
+              "source": "src.google.recommendation-rerank-controls",
+              "locator": "Re-ranking / Filters",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ux.discovery.product-profile-operator-receipts",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "商品画像的可售、规格与失效回查工作台",
+      "summary": "旧点击可作有授权的历史分析；用户只能看到同站点可售的 42 码。不用共享状态覆盖另一个尺码或别的店。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.product",
+        "terminal": "terminal.ops"
+      },
+      "scope": "商品画像的可售、规格与失效回查，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "旧点击可作有授权的历史分析；用户只能看到同站点可售的 42 码。不用共享状态覆盖另一个尺码或别的店。",
+        "navigation": "推荐运营 / 商品画像 / 版本、可售和失效",
+        "layout": "左侧按交易键定位原记录，右侧逐个核对业务输入、处置依据和下游回执。",
+        "elements": "物品、主档和 SKU 键用于粒度匹配后才能合并属性。上架有效区间用于核对当前渠道是否可候选。训练和在线快照用于区分画像来源和版本。",
+        "actions": "核对并发起复核。旧点击可作有授权的历史分析；用户只能看到同站点可售的 42 码。不用共享状态覆盖另一个尺码或别的店。。",
+        "states": "待核。原凭证、适用版本或有权回执不足。缺尺寸、下架或商品合并待核时保留原键，不能按商品名称补虚假主键或用同名其它商户数据替换。。",
+        "permissions": "商品运营与推荐数据岗可读取被授权的主体及出单范围。会产生账变或投放承诺的动作需要经有权岗位批准。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "旧点击可作有授权的历史分析；用户只能看到同站点可售的 42 码。不用共享状态覆盖另一个尺码或别的店。"
+        }
+      ]
+    },
+    {
+      "id": "flow.discovery.product-profile-operator-receipts",
+      "version": 1,
+      "type": "FLOW",
+      "title": "商品画像的可售、规格与失效回查协作流程",
+      "summary": "旧点击可作有授权的历史分析；用户只能看到同站点可售的 42 码。不用共享状态覆盖另一个尺码或别的店。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.product",
+        "terminal": "terminal.ops"
+      },
+      "scope": "商品画像的可售、规格与失效回查，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "店铺在 T0 把运动鞋 SKU 43 下架，商品目录仍有 42 码，离线推荐物品分区是昨晚版本并同步了晚到的 43 码点击。",
+        "steps": "核对来源；消费当前画像",
+        "branches": "缺失分区待核；缺货健康度异常触发降级；事件有效时间"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "旧点击可作有授权的历史分析；用户只能看到同站点可售的 42 码。不用共享状态覆盖另一个尺码或别的店。"
+        }
+      ]
+    },
+    {
+      "id": "check.discovery.product-profile-operator-receipts",
+      "version": 1,
+      "type": "CHECK",
+      "title": "商品画像的可售、规格与失效回查验收",
+      "summary": "旧点击可作有授权的历史分析；用户只能看到同站点可售的 42 码。不用共享状态覆盖另一个尺码或别的店。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.product",
+        "terminal": "terminal.ops"
+      },
+      "scope": "商品画像的可售、规格与失效回查，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "店铺在 T0 把运动鞋 SKU 43 下架，商品目录仍有 42 码，离线推荐物品分区是昨晚版本并同步了晚到的 43 码点击。",
+        "action": "从主商品、可售 SKU 到推荐物品键分别对账。用索引标注事件时刻、来源字段及生效版本，保留迟到活动但排除已失效 SKU 作为在线候选。",
+        "assertions": "旧点击可作有授权的历史分析；用户只能看到同站点可售的 42 码。不用共享状态覆盖另一个尺码或别的店。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "旧点击可作有授权的历史分析；用户只能看到同站点可售的 42 码。不用共享状态覆盖另一个尺码或别的店。"
+        }
+      ]
+    },
+    {
+      "id": "scn.discovery.user-profile-operator-receipts",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "用户画像撤回后切换到非个性化",
+      "summary": "推荐请求输出非个性化策略和限制原因，无法把旧会员的特征套到当前设备用户。受权值班只看版本及聚合指标。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.member",
+        "terminal": "terminal.ops"
+      },
+      "scope": "用户画像撤回后切换到非个性化，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "已登录会员授权个性化；家庭共享设备后来撤回该用途。顾客之前点过几件价格偏高的商品，离线画像更新仍在队列。",
+        "path": "分别核对登录人、设备匿名会话、授权用途和行为分区。撤回后开始使用非个性化候选，将旧特征标记禁止在线复用，记录按授权处理的历史和异步回执。",
+        "outcome": "推荐请求输出非个性化策略和限制原因，无法把旧会员的特征套到当前设备用户。受权值班只看版本及聚合指标。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "推荐请求输出非个性化策略和限制原因，无法把旧会员的特征套到当前设备用户。受权值班只看版本及聚合指标。"
+        }
+      ]
+    },
+    {
+      "id": "fn.discovery.user-profile-operator-receipts",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "办理用户画像撤回后切换到非个性化",
+      "summary": "推荐请求输出非个性化策略和限制原因，无法把旧会员的特征套到当前设备用户。受权值班只看版本及聚合指标。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.member",
+        "terminal": "terminal.ops"
+      },
+      "scope": "用户画像撤回后切换到非个性化，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "主体、用途与站点、当前许可版本、可用替代策略",
+        "behavior": "分别核对登录人、设备匿名会话、授权用途和行为分区。撤回后开始使用非个性化候选，将旧特征标记禁止在线复用，记录按授权处理的历史和异步回执。",
+        "outcome": "推荐请求输出非个性化策略和限制原因，无法把旧会员的特征套到当前设备用户。受权值班只看版本及聚合指标。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "推荐请求输出非个性化策略和限制原因，无法把旧会员的特征套到当前设备用户。受权值班只看版本及聚合指标。"
+        }
+      ]
+    },
+    {
+      "id": "rule.discovery.user-profile-operator-receipts",
+      "version": 1,
+      "type": "RULE",
+      "title": "用户画像撤回后切换到非个性化判断条件",
+      "summary": "有授权才使用目的相关的特征。保留上线版、有效区间和可回查用途，授权未知维持默认选品；跨端识别需要同一合法证据。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.member",
+        "terminal": "terminal.ops"
+      },
+      "scope": "用户画像撤回后切换到非个性化，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "已登录会员授权个性化；家庭共享设备后来撤回该用途。顾客之前点过几件价格偏高的商品，离线画像更新仍在队列。",
+        "decision": "有授权才使用目的相关的特征。保留上线版、有效区间和可回查用途，授权未知维持默认选品；跨端识别需要同一合法证据。",
+        "counterexample": "同步迟到和撤回同时发生时仍按当前权威决策。删除、留存期和访问审计各走独立手续，不能只改前端画像开关。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "有授权才使用目的相关的特征。保留上线版、有效区间和可回查用途，授权未知维持默认选品；跨端识别需要同一合法证据。"
+        }
+      ]
+    },
+    {
+      "id": "case.discovery.user-profile-operator-receipts.practice",
+      "version": 1,
+      "type": "CASE",
+      "title": "行为表数据准备与新用户策略",
+      "summary": "阿里云从用户表、物品表和行为表做诊断；Google 的新用户重排举出平均用户或组合特征的选择。授权撤回后的降级由使用系统负责。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.member",
+        "terminal": "terminal.ops"
+      },
+      "scope": "用户画像撤回后切换到非个性化，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "区分离线联接输出与允许推荐消费。",
+        "observation": "阿里云从用户表、物品表和行为表做诊断；Google 的新用户重排举出平均用户或组合特征的选择。授权撤回后的降级由使用系统负责。",
+        "limits": "具体个人信息政策、最小保留时长和账户主体由实际法域和授权材料确认。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "阿里云从用户表、物品表和行为表做诊断；Google 的新用户重排举出平均用户或组合特征的选择。授权撤回后的降级由使用系统负责。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "用户特征和用户-物品行为分别记录，可通过用户 ID 联系。",
+          "evidence": [
+            {
+              "source": "src.aliyun.airec-feature-data-contract",
+              "locator": "用户表及行为表",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "诊断窗口用于分析训练行为范围和缺口。",
+          "evidence": [
+            {
+              "source": "src.aliyun.airec-diagnostics-report",
+              "locator": "数据诊断的前提与报告",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c4",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "在历史行为有限时可采用通用表示等方案。",
+          "evidence": [
+            {
+              "source": "src.google.recommendation-rerank-controls",
+              "locator": "Freshness / training for new users",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ux.discovery.user-profile-operator-receipts",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "用户画像撤回后切换到非个性化工作台",
+      "summary": "推荐请求输出非个性化策略和限制原因，无法把旧会员的特征套到当前设备用户。受权值班只看版本及聚合指标。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.member",
+        "terminal": "terminal.ops"
+      },
+      "scope": "用户画像撤回后切换到非个性化，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "推荐请求输出非个性化策略和限制原因，无法把旧会员的特征套到当前设备用户。受权值班只看版本及聚合指标。",
+        "navigation": "推荐运营 / 用户画像 / 授权范围与降级",
+        "layout": "左侧按交易键定位原记录，右侧逐个核对业务输入、处置依据和下游回执。",
+        "elements": "主体、用途与站点用于防止共享设备串用。当前许可版本用于撤回后拒绝加载。可用替代策略用于解释降级后的经营场景。",
+        "actions": "核对并发起复核。推荐请求输出非个性化策略和限制原因，无法把旧会员的特征套到当前设备用户。受权值班只看版本及聚合指标。。",
+        "states": "待核。原凭证、适用版本或有权回执不足。同步迟到和撤回同时发生时仍按当前权威决策。删除、留存期和访问审计各走独立手续，不能只改前端画像开关。。",
+        "permissions": "数据运营与合规支持可读取被授权的主体及出单范围。会产生账变或投放承诺的动作需要经有权岗位批准。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "推荐请求输出非个性化策略和限制原因，无法把旧会员的特征套到当前设备用户。受权值班只看版本及聚合指标。"
+        }
+      ]
+    },
+    {
+      "id": "flow.discovery.user-profile-operator-receipts",
+      "version": 1,
+      "type": "FLOW",
+      "title": "用户画像撤回后切换到非个性化协作流程",
+      "summary": "推荐请求输出非个性化策略和限制原因，无法把旧会员的特征套到当前设备用户。受权值班只看版本及聚合指标。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.member",
+        "terminal": "terminal.ops"
+      },
+      "scope": "用户画像撤回后切换到非个性化，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "已登录会员授权个性化；家庭共享设备后来撤回该用途。顾客之前点过几件价格偏高的商品，离线画像更新仍在队列。",
+        "steps": "查最新许可；监控回执",
+        "branches": "切换非个性化；晚到仍禁止恢复旧特征；V6 已撤回"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "推荐请求输出非个性化策略和限制原因，无法把旧会员的特征套到当前设备用户。受权值班只看版本及聚合指标。"
+        }
+      ]
+    },
+    {
+      "id": "check.discovery.user-profile-operator-receipts",
+      "version": 1,
+      "type": "CHECK",
+      "title": "用户画像撤回后切换到非个性化验收",
+      "summary": "推荐请求输出非个性化策略和限制原因，无法把旧会员的特征套到当前设备用户。受权值班只看版本及聚合指标。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.member",
+        "terminal": "terminal.ops"
+      },
+      "scope": "用户画像撤回后切换到非个性化，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "已登录会员授权个性化；家庭共享设备后来撤回该用途。顾客之前点过几件价格偏高的商品，离线画像更新仍在队列。",
+        "action": "分别核对登录人、设备匿名会话、授权用途和行为分区。撤回后开始使用非个性化候选，将旧特征标记禁止在线复用，记录按授权处理的历史和异步回执。",
+        "assertions": "推荐请求输出非个性化策略和限制原因，无法把旧会员的特征套到当前设备用户。受权值班只看版本及聚合指标。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "推荐请求输出非个性化策略和限制原因，无法把旧会员的特征套到当前设备用户。受权值班只看版本及聚合指标。"
+        }
+      ]
+    },
+    {
+      "id": "scn.discovery.ranking-operator-receipts",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "粗排、精排和重排的结果差异定位",
+      "summary": "输出位置差异和原因。地区不可售商品不展示；保护精确型号的检索语义仍保留；重排日志显示哪些调整落了数。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.search",
+        "terminal": "terminal.ops"
+      },
+      "scope": "粗排、精排和重排的结果差异定位，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "运营看到某新品只有第二名。初始候选 100，粗排后 20，精排留下 8；同品牌出现四个结果，地区不售的置顶还排在第一。",
+        "path": "固定请求、候选池、两轮排序版本及实验流量，先核查粗排淘汰原因，再看精排分项，末段先走有效性硬门禁，再对配额与多样性解释每次换位。",
+        "outcome": "输出位置差异和原因。地区不可售商品不展示；保护精确型号的检索语义仍保留；重排日志显示哪些调整落了数。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "输出位置差异和原因。地区不可售商品不展示；保护精确型号的检索语义仍保留；重排日志显示哪些调整落了数。"
+        }
+      ]
+    },
+    {
+      "id": "fn.discovery.ranking-operator-receipts",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "办理粗排、精排和重排的结果差异定位",
+      "summary": "输出位置差异和原因。地区不可售商品不展示；保护精确型号的检索语义仍保留；重排日志显示哪些调整落了数。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.search",
+        "terminal": "terminal.ops"
+      },
+      "scope": "粗排、精排和重排的结果差异定位，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "各阶段结果数、策略版及互斥约束、位次变化理由",
+        "behavior": "固定请求、候选池、两轮排序版本及实验流量，先核查粗排淘汰原因，再看精排分项，末段先走有效性硬门禁，再对配额与多样性解释每次换位。",
+        "outcome": "输出位置差异和原因。地区不可售商品不展示；保护精确型号的检索语义仍保留；重排日志显示哪些调整落了数。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "输出位置差异和原因。地区不可售商品不展示；保护精确型号的检索语义仍保留；重排日志显示哪些调整落了数。"
+        }
+      ]
+    },
+    {
+      "id": "rule.discovery.ranking-operator-receipts",
+      "version": 1,
+      "type": "RULE",
+      "title": "粗排、精排和重排的结果差异定位判断条件",
+      "summary": "粗排省算力，精排复选，重排处理独立业务约束。精确型、弱筛选与展示合规按各阶段权威。配置变更版本化审计。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.search",
+        "terminal": "terminal.ops"
+      },
+      "scope": "粗排、精排和重排的结果差异定位，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "运营看到某新品只有第二名。初始候选 100，粗排后 20，精排留下 8；同品牌出现四个结果，地区不售的置顶还排在第一。",
+        "decision": "粗排省算力，精排复选，重排处理独立业务约束。精确型、弱筛选与展示合规按各阶段权威。配置变更版本化审计。",
+        "counterexample": "置顶不允许绕过下架或限制。新策略收益未知时应保持可回退并对相同样本单独评估。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "粗排省算力，精排复选，重排处理独立业务约束。精确型、弱筛选与展示合规按各阶段权威。配置变更版本化审计。"
+        }
+      ]
+    },
+    {
+      "id": "case.discovery.ranking-operator-receipts.practice",
+      "version": 1,
+      "type": "CASE",
+      "title": "阿里云粗排精排与 Elastic、Google 重排",
+      "summary": "OpenSearch 两阶段排序对前 N 做精细计算；Elastic Query Rules 支持明确命中的规则与重排检索器组合；Google 说明新鲜度和多样性在重排中处理。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.search",
+        "terminal": "terminal.ops"
+      },
+      "scope": "粗排、精排和重排的结果差异定位，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "分别定位候选截断和在排序后应用的规则。",
+        "observation": "OpenSearch 两阶段排序对前 N 做精细计算；Elastic Query Rules 支持明确命中的规则与重排检索器组合；Google 说明新鲜度和多样性在重排中处理。",
+        "limits": "观察不同购买计划与组件顺序，不从文档推断生产使用的排序参数。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "OpenSearch 两阶段排序对前 N 做精细计算；Elastic Query Rules 支持明确命中的规则与重排检索器组合；Google 说明新鲜度和多样性在重排中处理。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "粗排先获得候选，精排对前 N 计算更细的分值。",
+          "evidence": [
+            {
+              "source": "src.aliyun.opensearch-sort-scope",
+              "locator": "排序表达式 / 粗排与精排",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "可定义评价顺序并对已重排结果应用规则。",
+          "evidence": [
+            {
+              "source": "src.elastic.result-query-rules",
+              "locator": "Search using query rules",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c4",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "排序后可用过滤及分数调整处理新鲜度和多样性。",
+          "evidence": [
+            {
+              "source": "src.google.recommendation-rerank-controls",
+              "locator": "Re-ranking",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ux.discovery.ranking-operator-receipts",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "粗排、精排和重排的结果差异定位工作台",
+      "summary": "输出位置差异和原因。地区不可售商品不展示；保护精确型号的检索语义仍保留；重排日志显示哪些调整落了数。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.search",
+        "terminal": "terminal.ops"
+      },
+      "scope": "粗排、精排和重排的结果差异定位，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "输出位置差异和原因。地区不可售商品不展示；保护精确型号的检索语义仍保留；重排日志显示哪些调整落了数。",
+        "navigation": "搜索运营 / 排序诊断 / 各阶段结果与约束",
+        "layout": "左侧按交易键定位原记录，右侧逐个核对业务输入、处置依据和下游回执。",
+        "elements": "各阶段结果数用于证明哪里被淘汰。策略版及互斥约束用于按先业务硬条件后排序。位次变化理由用于可复核样本、弱规则及终端。",
+        "actions": "核对并发起复核。输出位置差异和原因。地区不可售商品不展示；保护精确型号的检索语义仍保留；重排日志显示哪些调整落了数。。",
+        "states": "待核。原凭证、适用版本或有权回执不足。置顶不允许绕过下架或限制。新策略收益未知时应保持可回退并对相同样本单独评估。。",
+        "permissions": "搜索质量运营可读取被授权的主体及出单范围。会产生账变或投放承诺的动作需要经有权岗位批准。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "输出位置差异和原因。地区不可售商品不展示；保护精确型号的检索语义仍保留；重排日志显示哪些调整落了数。"
+        }
+      ]
+    },
+    {
+      "id": "flow.discovery.ranking-operator-receipts",
+      "version": 1,
+      "type": "FLOW",
+      "title": "粗排、精排和重排的结果差异定位协作流程",
+      "summary": "输出位置差异和原因。地区不可售商品不展示；保护精确型号的检索语义仍保留；重排日志显示哪些调整落了数。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.search",
+        "terminal": "terminal.ops"
+      },
+      "scope": "粗排、精排和重排的结果差异定位，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "运营看到某新品只有第二名。初始候选 100，粗排后 20，精排留下 8；同品牌出现四个结果，地区不售的置顶还排在第一。",
+        "steps": "重放候选；验证约束",
+        "branches": "候选未知先查通道；规则冲突回退；截断记录"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "输出位置差异和原因。地区不可售商品不展示；保护精确型号的检索语义仍保留；重排日志显示哪些调整落了数。"
+        }
+      ]
+    },
+    {
+      "id": "check.discovery.ranking-operator-receipts",
+      "version": 1,
+      "type": "CHECK",
+      "title": "粗排、精排和重排的结果差异定位验收",
+      "summary": "输出位置差异和原因。地区不可售商品不展示；保护精确型号的检索语义仍保留；重排日志显示哪些调整落了数。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.search",
+        "terminal": "terminal.ops"
+      },
+      "scope": "粗排、精排和重排的结果差异定位，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "运营看到某新品只有第二名。初始候选 100，粗排后 20，精排留下 8；同品牌出现四个结果，地区不售的置顶还排在第一。",
+        "action": "固定请求、候选池、两轮排序版本及实验流量，先核查粗排淘汰原因，再看精排分项，末段先走有效性硬门禁，再对配额与多样性解释每次换位。",
+        "assertions": "输出位置差异和原因。地区不可售商品不展示；保护精确型号的检索语义仍保留；重排日志显示哪些调整落了数。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "输出位置差异和原因。地区不可售商品不展示；保护精确型号的检索语义仍保留；重排日志显示哪些调整落了数。"
+        }
+      ]
+    },
+    {
+      "id": "scn.discovery.scoring-operator-receipts",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "推荐目标换版与指标反向核对",
+      "summary": "给出继续观察、停放量或回退的可操作记录。不得把点击增长当作已证实成交收益。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.reco",
+        "terminal": "terminal.ops"
+      },
+      "scope": "推荐目标换版与指标反向核对，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "新版专看点击率，构拟点击由 100 到 130，但正常成交由 30 降至 24，撤销和屏蔽增加。候选来自搜索关联、热销和个性化三路。",
+        "path": "在同一可比较分流、计量窗和合格流量下分别看点击、成交、取消和反馈。检查多路分值是否可比，目标或亮点改版只在有标签和长期指标时扩大。",
+        "outcome": "给出继续观察、停放量或回退的可操作记录。不得把点击增长当作已证实成交收益。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "给出继续观察、停放量或回退的可操作记录。不得把点击增长当作已证实成交收益。"
+        }
+      ]
+    },
+    {
+      "id": "fn.discovery.scoring-operator-receipts",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "办理推荐目标换版与指标反向核对",
+      "summary": "给出继续观察、停放量或回退的可操作记录。不得把点击增长当作已证实成交收益。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.reco",
+        "terminal": "terminal.ops"
+      },
+      "scope": "推荐目标换版与指标反向核对，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "评分目标与采样键、成交和有害反馈护栏、服务配置和替代",
+        "behavior": "在同一可比较分流、计量窗和合格流量下分别看点击、成交、取消和反馈。检查多路分值是否可比，目标或亮点改版只在有标签和长期指标时扩大。",
+        "outcome": "给出继续观察、停放量或回退的可操作记录。不得把点击增长当作已证实成交收益。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "给出继续观察、停放量或回退的可操作记录。不得把点击增长当作已证实成交收益。"
+        }
+      ]
+    },
+    {
+      "id": "rule.discovery.scoring-operator-receipts",
+      "version": 1,
+      "type": "RULE",
+      "title": "推荐目标换版与指标反向核对判断条件",
+      "summary": "分清候选源的原评分和统一打分；唯一曝光跟随实验组，真实订单和后续退单使用对照分母及观察期。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.reco",
+        "terminal": "terminal.ops"
+      },
+      "scope": "推荐目标换版与指标反向核对，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "新版专看点击率，构拟点击由 100 到 130，但正常成交由 30 降至 24，撤销和屏蔽增加。候选来自搜索关联、热销和个性化三路。",
+        "decision": "分清候选源的原评分和统一打分；唯一曝光跟随实验组，真实订单和后续退单使用对照分母及观察期。",
+        "counterexample": "数据未成熟、组污染、反馈损失异常保持小流量或退出，回滚恢复上一授权策略，仍保留本版历史。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "分清候选源的原评分和统一打分；唯一曝光跟随实验组，真实订单和后续退单使用对照分母及观察期。"
+        }
+      ]
+    },
+    {
+      "id": "case.discovery.scoring-operator-receipts.practice",
+      "version": 1,
+      "type": "CASE",
+      "title": "Google 评分目标与 PAI-Rec 诊断",
+      "summary": "Google 课程说明评分会统一比较多种来源，点击率目标可能引出点击诱导。PAI-Rec 可显示数据诊断的时间窗口。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.reco",
+        "terminal": "terminal.ops"
+      },
+      "scope": "推荐目标换版与指标反向核对，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "核对单一高 CTR 目标和经营目标背离。",
+        "observation": "Google 课程说明评分会统一比较多种来源，点击率目标可能引出点击诱导。PAI-Rec 可显示数据诊断的时间窗口。",
+        "limits": "行业真实指标护栏、失效条件和样本差异需业务复核。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "Google 课程说明评分会统一比较多种来源，点击率目标可能引出点击诱导。PAI-Rec 可显示数据诊断的时间窗口。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "不同候选来源的原评分可能不可比，选择 CTR 目标可能带来点击诱导。",
+          "evidence": [
+            {
+              "source": "src.google.recommendation-scoring-design",
+              "locator": "Why not let the candidate generator score?；Choosing an objective function",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "数据诊断支持限定窗口并检查缺分区。",
+          "evidence": [
+            {
+              "source": "src.aliyun.airec-diagnostics-report",
+              "locator": "诊断报告查看",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ux.discovery.scoring-operator-receipts",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "推荐目标换版与指标反向核对工作台",
+      "summary": "给出继续观察、停放量或回退的可操作记录。不得把点击增长当作已证实成交收益。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.reco",
+        "terminal": "terminal.ops"
+      },
+      "scope": "推荐目标换版与指标反向核对，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "给出继续观察、停放量或回退的可操作记录。不得把点击增长当作已证实成交收益。",
+        "navigation": "推荐管理 / 目标和评分 / 实验结果与回退",
+        "layout": "左侧按交易键定位原记录，右侧逐个核对业务输入、处置依据和下游回执。",
+        "elements": "评分目标与采样键用于可核对优化偏重和样本。成交和有害反馈护栏用于是否出现目标背离。服务配置和替代用于查同候选旧新分项。",
+        "actions": "核对并发起复核。给出继续观察、停放量或回退的可操作记录。不得把点击增长当作已证实成交收益。。",
+        "states": "待核。原凭证、适用版本或有权回执不足。数据未成熟、组污染、反馈损失异常保持小流量或退出，回滚恢复上一授权策略，仍保留本版历史。。",
+        "permissions": "推荐运营与分析师可读取被授权的主体及出单范围。会产生账变或投放承诺的动作需要经有权岗位批准。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "给出继续观察、停放量或回退的可操作记录。不得把点击增长当作已证实成交收益。"
+        }
+      ]
+    },
+    {
+      "id": "flow.discovery.scoring-operator-receipts",
+      "version": 1,
+      "type": "FLOW",
+      "title": "推荐目标换版与指标反向核对协作流程",
+      "summary": "给出继续观察、停放量或回退的可操作记录。不得把点击增长当作已证实成交收益。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.reco",
+        "terminal": "terminal.ops"
+      },
+      "scope": "推荐目标换版与指标反向核对，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "新版专看点击率，构拟点击由 100 到 130，但正常成交由 30 降至 24，撤销和屏蔽增加。候选来自搜索关联、热销和个性化三路。",
+        "steps": "锁定指标；处置反馈",
+        "branches": "缺窗不得发布结论；不明确维持小流量；可以比较"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "给出继续观察、停放量或回退的可操作记录。不得把点击增长当作已证实成交收益。"
+        }
+      ]
+    },
+    {
+      "id": "check.discovery.scoring-operator-receipts",
+      "version": 1,
+      "type": "CHECK",
+      "title": "推荐目标换版与指标反向核对验收",
+      "summary": "给出继续观察、停放量或回退的可操作记录。不得把点击增长当作已证实成交收益。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.reco",
+        "terminal": "terminal.ops"
+      },
+      "scope": "推荐目标换版与指标反向核对，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "新版专看点击率，构拟点击由 100 到 130，但正常成交由 30 降至 24，撤销和屏蔽增加。候选来自搜索关联、热销和个性化三路。",
+        "action": "在同一可比较分流、计量窗和合格流量下分别看点击、成交、取消和反馈。检查多路分值是否可比，目标或亮点改版只在有标签和长期指标时扩大。",
+        "assertions": "给出继续观察、停放量或回退的可操作记录。不得把点击增长当作已证实成交收益。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "给出继续观察、停放量或回退的可操作记录。不得把点击增长当作已证实成交收益。"
+        }
+      ]
+    },
+    {
+      "id": "scn.discovery.personalization-operator-receipts",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "首访、画像损坏和撤回的分级回退",
+      "summary": "内容带可回查策略版、原因、候选数。画像已恢复还需当前授权；售卖已下架不可出现在热销回退。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.reco",
+        "terminal": "terminal.ops"
+      },
+      "scope": "首访、画像损坏和撤回的分级回退，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "新游客无个人历史；回访会员已同意个性化但标签过期；另一会员刚关闭偏好。三类用户仍应看见同频道的有效售卖卡。",
+        "path": "区分自然冷启动、数据质量事故、法律或合同范围限制。复用可售过滤，首次访客使用当前频道热销，画像未知先回通用结果；明确撤回持续关闭个性化直到授权确认。",
+        "outcome": "内容带可回查策略版、原因、候选数。画像已恢复还需当前授权；售卖已下架不可出现在热销回退。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "内容带可回查策略版、原因、候选数。画像已恢复还需当前授权；售卖已下架不可出现在热销回退。"
+        }
+      ]
+    },
+    {
+      "id": "fn.discovery.personalization-operator-receipts",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "办理首访、画像损坏和撤回的分级回退",
+      "summary": "内容带可回查策略版、原因、候选数。画像已恢复还需当前授权；售卖已下架不可出现在热销回退。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.reco",
+        "terminal": "terminal.ops"
+      },
+      "scope": "首访、画像损坏和撤回的分级回退，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "降级与授权原因、当前生效策略和有效候选、恢复凭证和观察窗",
+        "behavior": "区分自然冷启动、数据质量事故、法律或合同范围限制。复用可售过滤，首次访客使用当前频道热销，画像未知先回通用结果；明确撤回持续关闭个性化直到授权确认。",
+        "outcome": "内容带可回查策略版、原因、候选数。画像已恢复还需当前授权；售卖已下架不可出现在热销回退。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "内容带可回查策略版、原因、候选数。画像已恢复还需当前授权；售卖已下架不可出现在热销回退。"
+        }
+      ]
+    },
+    {
+      "id": "rule.discovery.personalization-operator-receipts",
+      "version": 1,
+      "type": "RULE",
+      "title": "首访、画像损坏和撤回的分级回退判断条件",
+      "summary": "回退还要执行产品失效、适用终端等规则。不得从画像缺失推断用户授权；恢复先校验当前权限和数据新鲜度。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.reco",
+        "terminal": "terminal.ops"
+      },
+      "scope": "首访、画像损坏和撤回的分级回退，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "新游客无个人历史；回访会员已同意个性化但标签过期；另一会员刚关闭偏好。三类用户仍应看见同频道的有效售卖卡。",
+        "decision": "回退还要执行产品失效、适用终端等规则。不得从画像缺失推断用户授权；恢复先校验当前权限和数据新鲜度。",
+        "counterexample": "出样数量为零时解释结果范围并记录原因。多套系统无法核对同版本时继续安全候选并上报。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "回退还要执行产品失效、适用终端等规则。不得从画像缺失推断用户授权；恢复先校验当前权限和数据新鲜度。"
+        }
+      ]
+    },
+    {
+      "id": "case.discovery.personalization-operator-receipts.practice",
+      "version": 1,
+      "type": "CASE",
+      "title": "Google 推荐重排与阿里云画像诊断",
+      "summary": "Google 提供通用用户表示和多样性/新鲜度手段。PAI-Rec 按时间窗可识别特征表缺失。线上用户授权与候选过滤需业务系统做最终判断。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.reco",
+        "terminal": "terminal.ops"
+      },
+      "scope": "首访、画像损坏和撤回的分级回退，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "以四类用户的展示差异检视降级是否可证。",
+        "observation": "Google 提供通用用户表示和多样性/新鲜度手段。PAI-Rec 按时间窗可识别特征表缺失。线上用户授权与候选过滤需业务系统做最终判断。",
+        "limits": "实际冷启动热销口径、账户资格与授权周期独立待核。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "Google 提供通用用户表示和多样性/新鲜度手段。PAI-Rec 按时间窗可识别特征表缺失。线上用户授权与候选过滤需业务系统做最终判断。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "重排可使用通用用户表示和按内容元数据处理多样性。",
+          "evidence": [
+            {
+              "source": "src.google.recommendation-rerank-controls",
+              "locator": "Freshness；Diversity",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "可以检查近 14 天或 7 天的分区缺失和重跑方案。",
+          "evidence": [
+            {
+              "source": "src.aliyun.airec-diagnostics-report",
+              "locator": "数据缺少的时间窗口日期",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ux.discovery.personalization-operator-receipts",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "首访、画像损坏和撤回的分级回退工作台",
+      "summary": "内容带可回查策略版、原因、候选数。画像已恢复还需当前授权；售卖已下架不可出现在热销回退。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.reco",
+        "terminal": "terminal.ops"
+      },
+      "scope": "首访、画像损坏和撤回的分级回退，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "内容带可回查策略版、原因、候选数。画像已恢复还需当前授权；售卖已下架不可出现在热销回退。",
+        "navigation": "推荐运营 / 回退和恢复 / 候选与系统回执",
+        "layout": "左侧按交易键定位原记录，右侧逐个核对业务输入、处置依据和下游回执。",
+        "elements": "降级与授权原因用于各原因分开观察。当前生效策略和有效候选用于回退仍满足业务硬条件。恢复凭证和观察窗用于区分权限恢复与数据修复。",
+        "actions": "核对并发起复核。内容带可回查策略版、原因、候选数。画像已恢复还需当前授权；售卖已下架不可出现在热销回退。。",
+        "states": "待核。原凭证、适用版本或有权回执不足。出样数量为零时解释结果范围并记录原因。多套系统无法核对同版本时继续安全候选并上报。。",
+        "permissions": "推荐运营与线上支持可读取被授权的主体及出单范围。会产生账变或投放承诺的动作需要经有权岗位批准。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "内容带可回查策略版、原因、候选数。画像已恢复还需当前授权；售卖已下架不可出现在热销回退。"
+        }
+      ]
+    },
+    {
+      "id": "flow.discovery.personalization-operator-receipts",
+      "version": 1,
+      "type": "FLOW",
+      "title": "首访、画像损坏和撤回的分级回退协作流程",
+      "summary": "内容带可回查策略版、原因、候选数。画像已恢复还需当前授权；售卖已下架不可出现在热销回退。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.reco",
+        "terminal": "terminal.ops"
+      },
+      "scope": "首访、画像损坏和撤回的分级回退，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "新游客无个人历史；回访会员已同意个性化但标签过期；另一会员刚关闭偏好。三类用户仍应看见同频道的有效售卖卡。",
+        "steps": "判断可用策略；验收恢复",
+        "branches": "画像未知不恢复个性化；等待治理或回退；通用热销或无结果"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "内容带可回查策略版、原因、候选数。画像已恢复还需当前授权；售卖已下架不可出现在热销回退。"
+        }
+      ]
+    },
+    {
+      "id": "check.discovery.personalization-operator-receipts",
+      "version": 1,
+      "type": "CHECK",
+      "title": "首访、画像损坏和撤回的分级回退验收",
+      "summary": "内容带可回查策略版、原因、候选数。画像已恢复还需当前授权；售卖已下架不可出现在热销回退。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.reco",
+        "terminal": "terminal.ops"
+      },
+      "scope": "首访、画像损坏和撤回的分级回退，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "新游客无个人历史；回访会员已同意个性化但标签过期；另一会员刚关闭偏好。三类用户仍应看见同频道的有效售卖卡。",
+        "action": "区分自然冷启动、数据质量事故、法律或合同范围限制。复用可售过滤，首次访客使用当前频道热销，画像未知先回通用结果；明确撤回持续关闭个性化直到授权确认。",
+        "assertions": "内容带可回查策略版、原因、候选数。画像已恢复还需当前授权；售卖已下架不可出现在热销回退。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "内容带可回查策略版、原因、候选数。画像已恢复还需当前授权；售卖已下架不可出现在热销回退。"
+        }
+      ]
+    },
+    {
+      "id": "access.ads.charge-ledger-role",
+      "version": 1,
+      "type": "ACCESS_PATTERN",
+      "title": "广告计费申诉、复核与账务授权",
+      "summary": "同一广告账单的广告主、风控值班和出账会计可查不同证据。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "同一广告事件账和更正账的岗位权限及研发回放。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "subjects": "广告主运营、独立无效事件复核、出账会计",
+        "policy": "按客户账户和原外部订单检查事件可回显范围。运营发起申诉，独立核查员签无效证据；出账会计核对账期及适用合同，再批准贷项。",
+        "denials": "无账户授权不返回原内容；金额审批由独立岗位执行；事件级控制字段只向有业务需要的授权角色披露。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "同一广告账单的广告主、风控值班和出账会计可查不同证据。"
+        }
+      ]
+    },
+    {
+      "id": "tech.ads.locked-event-ledger-replay",
+      "version": 1,
+      "type": "TECHNIQUE",
+      "title": "按原计费键重放事件并保留账期",
+      "summary": "每次账务变更都可追到同一服务凭证、量价规则和有效性审批。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "同一广告事件账和更正账的岗位权限及研发回放。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "fit": "原事件可能重复、乱序或已锁账。测试并发、无效证据迟到及跨期退款。",
+        "mechanism": "按渠道、账户、合规事件及适用合同版本使用唯一计量键。许可更正有独立原账指针及幂等键，已锁账的原行保持只读。",
+        "tradeoff": "逐事件记录成本较高，长周期复核可在有权控制账保留聚合与抽样依据。遇原凭证未知，进入异常保留，不回写已锁账批次。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "每次账务变更都可追到同一服务凭证、量价规则和有效性审批。"
+        }
+      ]
+    },
+    {
+      "id": "cap.ads.effective-event-billing",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "广告有效服务事件与计费回执",
+      "summary": "为广告主说明可计曝光、可计点击及跨期更正的不同原单。",
+      "classification": {
+        "topic": "discovery",
+        "domain": "domain.billing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "同一广告事件账和更正账的岗位权限及研发回放。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "运营可按服务事件、确认渠道和结算期间复核。",
+        "boundary": "计费重放接受权威风控证据，财务记账仍由独立授权承担。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "为广告主说明可计曝光、可计点击及跨期更正的不同原单。"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.cap.discovery.query-intent.has-scenario.scn.discovery.query-intent-operator-receipts",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.discovery.query-intent@1",
+      "target": "scn.discovery.query-intent-operator-receipts@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.discovery.query-intent-operator-receipts.realized-by.fn.discovery.query-intent-operator-receipts",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.discovery.query-intent-operator-receipts@1",
+      "target": "fn.discovery.query-intent-operator-receipts@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.discovery.query-intent-operator-receipts.governs.fn.discovery.query-intent-operator-receipts",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.discovery.query-intent-operator-receipts@1",
+      "target": "fn.discovery.query-intent-operator-receipts@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.discovery.query-intent-operator-receipts.related-to.fn.discovery.query-intent-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.discovery.query-intent-operator-receipts@1",
+      "target": "fn.discovery.query-intent-operator-receipts@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.discovery.query-intent-operator-receipts.related-to.rule.discovery.query-intent-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.discovery.query-intent-operator-receipts@1",
+      "target": "rule.discovery.query-intent-operator-receipts@1",
+      "reason": "下游操作按原规则和当次回执判断能否执行。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.discovery.query-intent-operator-receipts.related-to.flow.discovery.query-intent-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.discovery.query-intent-operator-receipts@1",
+      "target": "flow.discovery.query-intent-operator-receipts@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.discovery.query-intent-operator-receipts.related-to.check.discovery.query-intent-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "scn.discovery.query-intent-operator-receipts@1",
+      "target": "check.discovery.query-intent-operator-receipts@1",
+      "reason": "可用原场景输入复做正向与失败分支并对照权威凭证。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.discovery.product-profile.has-scenario.scn.discovery.product-profile-operator-receipts",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.discovery.product-profile@1",
+      "target": "scn.discovery.product-profile-operator-receipts@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.discovery.product-profile-operator-receipts.realized-by.fn.discovery.product-profile-operator-receipts",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.discovery.product-profile-operator-receipts@1",
+      "target": "fn.discovery.product-profile-operator-receipts@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.discovery.product-profile-operator-receipts.governs.fn.discovery.product-profile-operator-receipts",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.discovery.product-profile-operator-receipts@1",
+      "target": "fn.discovery.product-profile-operator-receipts@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.discovery.product-profile-operator-receipts.related-to.fn.discovery.product-profile-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.discovery.product-profile-operator-receipts@1",
+      "target": "fn.discovery.product-profile-operator-receipts@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.discovery.product-profile-operator-receipts.related-to.rule.discovery.product-profile-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.discovery.product-profile-operator-receipts@1",
+      "target": "rule.discovery.product-profile-operator-receipts@1",
+      "reason": "下游操作按原规则和当次回执判断能否执行。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.discovery.product-profile-operator-receipts.related-to.flow.discovery.product-profile-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.discovery.product-profile-operator-receipts@1",
+      "target": "flow.discovery.product-profile-operator-receipts@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.discovery.product-profile-operator-receipts.related-to.check.discovery.product-profile-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "scn.discovery.product-profile-operator-receipts@1",
+      "target": "check.discovery.product-profile-operator-receipts@1",
+      "reason": "可用原场景输入复做正向与失败分支并对照权威凭证。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.membership.profile.has-scenario.scn.discovery.user-profile-operator-receipts",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.membership.profile@1",
+      "target": "scn.discovery.user-profile-operator-receipts@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.discovery.user-profile-operator-receipts.realized-by.fn.discovery.user-profile-operator-receipts",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.discovery.user-profile-operator-receipts@1",
+      "target": "fn.discovery.user-profile-operator-receipts@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.discovery.user-profile-operator-receipts.governs.fn.discovery.user-profile-operator-receipts",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.discovery.user-profile-operator-receipts@1",
+      "target": "fn.discovery.user-profile-operator-receipts@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.discovery.user-profile-operator-receipts.related-to.fn.discovery.user-profile-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.discovery.user-profile-operator-receipts@1",
+      "target": "fn.discovery.user-profile-operator-receipts@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.discovery.user-profile-operator-receipts.related-to.rule.discovery.user-profile-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.discovery.user-profile-operator-receipts@1",
+      "target": "rule.discovery.user-profile-operator-receipts@1",
+      "reason": "下游操作按原规则和当次回执判断能否执行。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.discovery.user-profile-operator-receipts.related-to.flow.discovery.user-profile-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.discovery.user-profile-operator-receipts@1",
+      "target": "flow.discovery.user-profile-operator-receipts@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.discovery.user-profile-operator-receipts.related-to.check.discovery.user-profile-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "scn.discovery.user-profile-operator-receipts@1",
+      "target": "check.discovery.user-profile-operator-receipts@1",
+      "reason": "可用原场景输入复做正向与失败分支并对照权威凭证。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.search.rank.has-scenario.scn.discovery.ranking-operator-receipts",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.search.rank@2",
+      "target": "scn.discovery.ranking-operator-receipts@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.discovery.ranking-operator-receipts.realized-by.fn.discovery.ranking-operator-receipts",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.discovery.ranking-operator-receipts@1",
+      "target": "fn.discovery.ranking-operator-receipts@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.discovery.ranking-operator-receipts.governs.fn.discovery.ranking-operator-receipts",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.discovery.ranking-operator-receipts@1",
+      "target": "fn.discovery.ranking-operator-receipts@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.discovery.ranking-operator-receipts.related-to.fn.discovery.ranking-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.discovery.ranking-operator-receipts@1",
+      "target": "fn.discovery.ranking-operator-receipts@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.discovery.ranking-operator-receipts.related-to.rule.discovery.ranking-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.discovery.ranking-operator-receipts@1",
+      "target": "rule.discovery.ranking-operator-receipts@1",
+      "reason": "下游操作按原规则和当次回执判断能否执行。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.discovery.ranking-operator-receipts.related-to.flow.discovery.ranking-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.discovery.ranking-operator-receipts@1",
+      "target": "flow.discovery.ranking-operator-receipts@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.discovery.ranking-operator-receipts.related-to.check.discovery.ranking-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "scn.discovery.ranking-operator-receipts@1",
+      "target": "check.discovery.ranking-operator-receipts@1",
+      "reason": "可用原场景输入复做正向与失败分支并对照权威凭证。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.discovery.scoring.has-scenario.scn.discovery.scoring-operator-receipts",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.discovery.scoring@1",
+      "target": "scn.discovery.scoring-operator-receipts@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.discovery.scoring-operator-receipts.realized-by.fn.discovery.scoring-operator-receipts",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.discovery.scoring-operator-receipts@1",
+      "target": "fn.discovery.scoring-operator-receipts@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.discovery.scoring-operator-receipts.governs.fn.discovery.scoring-operator-receipts",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.discovery.scoring-operator-receipts@1",
+      "target": "fn.discovery.scoring-operator-receipts@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.discovery.scoring-operator-receipts.related-to.fn.discovery.scoring-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.discovery.scoring-operator-receipts@1",
+      "target": "fn.discovery.scoring-operator-receipts@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.discovery.scoring-operator-receipts.related-to.rule.discovery.scoring-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.discovery.scoring-operator-receipts@1",
+      "target": "rule.discovery.scoring-operator-receipts@1",
+      "reason": "下游操作按原规则和当次回执判断能否执行。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.discovery.scoring-operator-receipts.related-to.flow.discovery.scoring-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.discovery.scoring-operator-receipts@1",
+      "target": "flow.discovery.scoring-operator-receipts@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.discovery.scoring-operator-receipts.related-to.check.discovery.scoring-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "scn.discovery.scoring-operator-receipts@1",
+      "target": "check.discovery.scoring-operator-receipts@1",
+      "reason": "可用原场景输入复做正向与失败分支并对照权威凭证。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.reco.discovery.has-scenario.scn.discovery.personalization-operator-receipts",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.reco.discovery@2",
+      "target": "scn.discovery.personalization-operator-receipts@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.discovery.personalization-operator-receipts.realized-by.fn.discovery.personalization-operator-receipts",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.discovery.personalization-operator-receipts@1",
+      "target": "fn.discovery.personalization-operator-receipts@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.discovery.personalization-operator-receipts.governs.fn.discovery.personalization-operator-receipts",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.discovery.personalization-operator-receipts@1",
+      "target": "fn.discovery.personalization-operator-receipts@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.discovery.personalization-operator-receipts.related-to.fn.discovery.personalization-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.discovery.personalization-operator-receipts@1",
+      "target": "fn.discovery.personalization-operator-receipts@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.discovery.personalization-operator-receipts.related-to.rule.discovery.personalization-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.discovery.personalization-operator-receipts@1",
+      "target": "rule.discovery.personalization-operator-receipts@1",
+      "reason": "下游操作按原规则和当次回执判断能否执行。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.discovery.personalization-operator-receipts.related-to.flow.discovery.personalization-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.discovery.personalization-operator-receipts@1",
+      "target": "flow.discovery.personalization-operator-receipts@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.discovery.personalization-operator-receipts.related-to.check.discovery.personalization-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "scn.discovery.personalization-operator-receipts@1",
+      "target": "check.discovery.personalization-operator-receipts@1",
+      "reason": "可用原场景输入复做正向与失败分支并对照权威凭证。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.discovery.query-intent-operator-receipts.related-to.check.discovery.ranking-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.discovery.query-intent-operator-receipts@1",
+      "target": "check.discovery.ranking-operator-receipts@1",
+      "reason": "目标词保持命中不代表最终排位稳定；需要分别验证过滤及后续策略。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.discovery.user-profile-operator-receipts.related-to.check.discovery.personalization-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.discovery.user-profile-operator-receipts@1",
+      "target": "check.discovery.personalization-operator-receipts@1",
+      "reason": "画像授权变化后从候选替代方案验证恢复分支。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.discovery.product-profile-operator-receipts.related-to.check.discovery.personalization-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.discovery.product-profile-operator-receipts@1",
+      "target": "check.discovery.personalization-operator-receipts@1",
+      "reason": "公开商品失效后冷启动热销也收敛到同一可售约束。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.access.ads.charge-ledger-role.related-to.ux.ads.invoice-reconciliation.adjust",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "access.ads.charge-ledger-role@1",
+      "target": "ux.ads.invoice-reconciliation.adjust@1",
+      "reason": "页面按此权限判断对象范围及可回显字段。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.tech.ads.locked-event-ledger-replay.related-to.model.ads.invoice-reconciliation",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "tech.ads.locked-event-ledger-replay@1",
+      "target": "model.ads.invoice-reconciliation@1",
+      "reason": "研发回放用同一组事件、有效性决定及财务账行键。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.fn.ads.invoice-reconciliation.adjust.requires.cap.ads.effective-event-billing",
+      "version": 1,
+      "type": "REQUIRES",
+      "source": "fn.ads.invoice-reconciliation.adjust@1",
+      "target": "cap.ads.effective-event-billing@1",
+      "reason": "账务更正开始前要先从有效服务事件确认计量与原收支。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "strength": "HARD"
+    },
+    {
+      "id": "rel.cap.ads.effective-event-billing.has-scenario.scn.ads.invoice-reconciliation.event-review",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.ads.effective-event-billing@1",
+      "target": "scn.ads.invoice-reconciliation.event-review@1",
+      "reason": "核对无效计量和结算版本。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": false
+    }
+  ]
+}

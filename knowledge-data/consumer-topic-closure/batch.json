@@ -1,0 +1,1176 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-60",
+  "batchId": "batch.consumer-topic-closure",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "scn.c-end.content-operator-receipts",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "内容评论待审核、作者撤回与可见回执",
+      "summary": "作者不重复发表，公开访客不看到待审或已撤回内容。交易评价、内容留言和申诉保持独立编号，实名资料按许可披露。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.reputation",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "内容评论待审核、作者撤回与可见回执，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "同一内容先有留言 C3 待确认，作者在网络断开后重试，然后删除自己已经公开的旧内容 C1。另有一条来自已购用户的交易评价。",
+        "path": "先确定讨论评论、晒单和交易评价的对象及权限。提交后返回原意图的审查、公开或拒绝。查看自己的结果及可操作时窗，删除成功后清除公开列表和旧跳转读取。保留受权申诉的原证据。",
+        "outcome": "作者不重复发表，公开访客不看到待审或已撤回内容。交易评价、内容留言和申诉保持独立编号，实名资料按许可披露。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "作者不重复发表，公开访客不看到待审或已撤回内容。交易评价、内容留言和申诉保持独立编号，实名资料按许可披露。"
+        }
+      ]
+    },
+    {
+      "id": "fn.c-end.content-operator-receipts",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "办理内容评论待审核、作者撤回与可见回执",
+      "summary": "作者不重复发表，公开访客不看到待审或已撤回内容。交易评价、内容留言和申诉保持独立编号，实名资料按许可披露。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.reputation",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "内容评论待审核、作者撤回与可见回执，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "商品或内容编号、投稿、评价或审核角色、原评论及可见状态",
+        "behavior": "先确定讨论评论、晒单和交易评价的对象及权限。提交后返回原意图的审查、公开或拒绝。查看自己的结果及可操作时窗，删除成功后清除公开列表和旧跳转读取。保留受权申诉的原证据。",
+        "outcome": "作者不重复发表，公开访客不看到待审或已撤回内容。交易评价、内容留言和申诉保持独立编号，实名资料按许可披露。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "作者不重复发表，公开访客不看到待审或已撤回内容。交易评价、内容留言和申诉保持独立编号，实名资料按许可披露。"
+        }
+      ]
+    },
+    {
+      "id": "rule.c-end.content-operator-receipts",
+      "version": 1,
+      "type": "RULE",
+      "title": "内容评论待审核、作者撤回与可见回执判断条件",
+      "summary": "可编辑以原作者、内容类别、受权时间和审核状态共同判断。前端以原业务回执确定公开，不能由写入成功代替。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.reputation",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "内容评论待审核、作者撤回与可见回执，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "同一内容先有留言 C3 待确认，作者在网络断开后重试，然后删除自己已经公开的旧内容 C1。另有一条来自已购用户的交易评价。",
+        "decision": "可编辑以原作者、内容类别、受权时间和审核状态共同判断。前端以原业务回执确定公开，不能由写入成功代替。",
+        "counterexample": "商品评价隐藏、作者删除、举报审核分别检查。旧页面刷新或迟到的评审不得让已撤回内容重新公开。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "可编辑以原作者、内容类别、受权时间和审核状态共同判断。前端以原业务回执确定公开，不能由写入成功代替。"
+        }
+      ]
+    },
+    {
+      "id": "case.c-end.content-operator-receipts.practice",
+      "version": 1,
+      "type": "CASE",
+      "title": "有赞交易评价与 YouTube 内容评论",
+      "summary": "有赞公布交易评价的修改期限、匿名和追评规则；YouTube 可根据视频模式令部分评论留审。产品内独立显示我的编辑资格和公开状态。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.reputation",
+        "terminal": "terminal.ops"
+      },
+      "scope": "内容评论待审核、作者撤回与可见回执，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "从商品评价和视频留言对照发帖、匿名及审查。",
+        "observation": "有赞公布交易评价的修改期限、匿名和追评规则；YouTube 可根据视频模式令部分评论留审。产品内独立显示我的编辑资格和公开状态。",
+        "limits": "文档针对产品场景，不能把评价 30 天的规则沿用到其他公开评论区域。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "有赞公布交易评价的修改期限、匿名和追评规则；YouTube 可根据视频模式令部分评论留审。产品内独立显示我的编辑资格和公开状态。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "有赞匿名评价隐藏对公众的买家资料，主评和追加评价有公开的编辑或删除限制。",
+          "evidence": [
+            {
+              "source": "src.youzan.consumer-review-tutorial",
+              "locator": "功能说明 / 匿名评价；常见问题 / 评价和追加评价修改",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "YouTube 按内容模式过滤、暂停或关闭评论，并保留待审核状态。",
+          "evidence": [
+            {
+              "source": "src.youtube.comments-display-controls",
+              "locator": "Comment settings for videos；What kind of comments are held",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ux.c-end.content-operator-receipts",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "内容评论待审核、作者撤回与可见回执工作台",
+      "summary": "作者不重复发表，公开访客不看到待审或已撤回内容。交易评价、内容留言和申诉保持独立编号，实名资料按许可披露。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.reputation",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "内容评论待审核、作者撤回与可见回执，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "作者不重复发表，公开访客不看到待审或已撤回内容。交易评价、内容留言和申诉保持独立编号，实名资料按许可披露。",
+        "navigation": "内容互动 / 评论与评价 / 我的提交及可见状态",
+        "layout": "左侧按交易键定位原记录，右侧逐个核对业务输入、处置依据和下游回执。",
+        "elements": "商品或内容编号用于解释评价及留言的职责差异。投稿、评价或审核角色用于检查可做的编辑和移除。原评论及可见状态用于保留失败与原回执。",
+        "actions": "核对并发起复核。作者不重复发表，公开访客不看到待审或已撤回内容。交易评价、内容留言和申诉保持独立编号，实名资料按许可披露。。",
+        "states": "待核。原凭证、适用版本或有权回执不足。商品评价隐藏、作者删除、举报审核分别检查。旧页面刷新或迟到的评审不得让已撤回内容重新公开。。",
+        "permissions": "消费者与内容运营可读取被授权的主体及出单范围。会产生账变或投放承诺的动作需要经有权岗位批准。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "作者不重复发表，公开访客不看到待审或已撤回内容。交易评价、内容留言和申诉保持独立编号，实名资料按许可披露。"
+        }
+      ]
+    },
+    {
+      "id": "flow.c-end.content-operator-receipts",
+      "version": 1,
+      "type": "FLOW",
+      "title": "内容评论待审核、作者撤回与可见回执协作流程",
+      "summary": "作者不重复发表，公开访客不看到待审或已撤回内容。交易评价、内容留言和申诉保持独立编号，实名资料按许可披露。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.reputation",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "内容评论待审核、作者撤回与可见回执，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "同一内容先有留言 C3 待确认，作者在网络断开后重试，然后删除自己已经公开的旧内容 C1。另有一条来自已购用户的交易评价。",
+        "steps": "提交与复看；撤回或决定展示",
+        "branches": "校验失败回草稿；状态未知继续查；C3 待审"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "作者不重复发表，公开访客不看到待审或已撤回内容。交易评价、内容留言和申诉保持独立编号，实名资料按许可披露。"
+        }
+      ]
+    },
+    {
+      "id": "check.c-end.content-operator-receipts",
+      "version": 1,
+      "type": "CHECK",
+      "title": "内容评论待审核、作者撤回与可见回执验收",
+      "summary": "作者不重复发表，公开访客不看到待审或已撤回内容。交易评价、内容留言和申诉保持独立编号，实名资料按许可披露。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.reputation",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "内容评论待审核、作者撤回与可见回执，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "同一内容先有留言 C3 待确认，作者在网络断开后重试，然后删除自己已经公开的旧内容 C1。另有一条来自已购用户的交易评价。",
+        "action": "先确定讨论评论、晒单和交易评价的对象及权限。提交后返回原意图的审查、公开或拒绝。查看自己的结果及可操作时窗，删除成功后清除公开列表和旧跳转读取。保留受权申诉的原证据。",
+        "assertions": "作者不重复发表，公开访客不看到待审或已撤回内容。交易评价、内容留言和申诉保持独立编号，实名资料按许可披露。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "作者不重复发表，公开访客不看到待审或已撤回内容。交易评价、内容留言和申诉保持独立编号，实名资料按许可披露。"
+        }
+      ]
+    },
+    {
+      "id": "scn.c-end.sharing-operator-receipts",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "分享链接跨终端落地与私有内容保护",
+      "summary": "公开分享不携带地址、支付方式或历史账号资料。已下线入口给出有限说明，无 App 仍可访问公开内容，真订单继续办理要核验本人。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.marketing",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "分享链接跨终端落地与私有内容保护，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "用户从手机分享活动链接 L7 和订单状态入口。朋友无 App 从聊天点击；活动在分享后下线，订单只允许本人继续。",
+        "path": "先确认当前内容及授权分类。公开活动使用受控目标和允许渠道，无 App 走同源网页。入口读到旧活动时说明当前结束。订单链接从服务端重新校验身份和当前用途，非本人只能读允许的公开摘要。",
+        "outcome": "公开分享不携带地址、支付方式或历史账号资料。已下线入口给出有限说明，无 App 仍可访问公开内容，真订单继续办理要核验本人。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "公开分享不携带地址、支付方式或历史账号资料。已下线入口给出有限说明，无 App 仍可访问公开内容，真订单继续办理要核验本人。"
+        }
+      ]
+    },
+    {
+      "id": "fn.c-end.sharing-operator-receipts",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "办理分享链接跨终端落地与私有内容保护",
+      "summary": "公开分享不携带地址、支付方式或历史账号资料。已下线入口给出有限说明，无 App 仍可访问公开内容，真订单继续办理要核验本人。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.marketing",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "分享链接跨终端落地与私有内容保护，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "分享目标、来源及版本、受理内容的可披露范围、未安装或失效后的去向",
+        "behavior": "先确认当前内容及授权分类。公开活动使用受控目标和允许渠道，无 App 走同源网页。入口读到旧活动时说明当前结束。订单链接从服务端重新校验身份和当前用途，非本人只能读允许的公开摘要。",
+        "outcome": "公开分享不携带地址、支付方式或历史账号资料。已下线入口给出有限说明，无 App 仍可访问公开内容，真订单继续办理要核验本人。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "公开分享不携带地址、支付方式或历史账号资料。已下线入口给出有限说明，无 App 仍可访问公开内容，真订单继续办理要核验本人。"
+        }
+      ]
+    },
+    {
+      "id": "rule.c-end.sharing-operator-receipts",
+      "version": 1,
+      "type": "RULE",
+      "title": "分享链接跨终端落地与私有内容保护判断条件",
+      "summary": "技术路由确认能落到目标域，实际内容权利单独授权。分享数据尽量只含目标和来源，私有实体请求时现查。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.marketing",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "分享链接跨终端落地与私有内容保护，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "用户从手机分享活动链接 L7 和订单状态入口。朋友无 App 从聊天点击；活动在分享后下线，订单只允许本人继续。",
+        "decision": "技术路由确认能落到目标域，实际内容权利单独授权。分享数据尽量只含目标和来源，私有实体请求时现查。",
+        "counterexample": "链接过期、内容下线和无 App 分别反馈，同时保持原账户和私有订单独立。来源归因不能作为订单所有权。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "技术路由确认能落到目标域，实际内容权利单独授权。分享数据尽量只含目标和来源，私有实体请求时现查。"
+        }
+      ]
+    },
+    {
+      "id": "case.c-end.sharing-operator-receipts.practice",
+      "version": 1,
+      "type": "CASE",
+      "title": "Android 可验证链接与 Shopify 订单分享范围",
+      "summary": "Android App Links 通过域验证将链接交给 App，未安装可走网页。Shopify 订单状态在分享、过期及身份不同情况下有不同可见范围。两者配置顺序与敏感字段要求由各产品承担。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "分享链接跨终端落地与私有内容保护，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "分别验证应用路由和内容披露。",
+        "observation": "Android App Links 通过域验证将链接交给 App，未安装可走网页。Shopify 订单状态在分享、过期及身份不同情况下有不同可见范围。两者配置顺序与敏感字段要求由各产品承担。",
+        "limits": "安卓版本和设备行为、Shopify 账户类型及访客验证政策需实际设备确认。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "Android App Links 通过域验证将链接交给 App，未安装可走网页。Shopify 订单状态在分享、过期及身份不同情况下有不同可见范围。两者配置顺序与敏感字段要求由各产品承担。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Android 同一已验证 URL 可接至 App 或网页，域验证独立进行。",
+          "evidence": [
+            {
+              "source": "src.android.app-links-verified-fallback",
+              "locator": "Why you should use App Links；How App Links works",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Shopify 区分分享后的有限订单内容和验证后的个人信息。",
+          "evidence": [
+            {
+              "source": "src.shopify.order-status-sharing-scope",
+              "locator": "Protecting order status page information",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ux.c-end.sharing-operator-receipts",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "分享链接跨终端落地与私有内容保护工作台",
+      "summary": "公开分享不携带地址、支付方式或历史账号资料。已下线入口给出有限说明，无 App 仍可访问公开内容，真订单继续办理要核验本人。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.marketing",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "分享链接跨终端落地与私有内容保护，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "公开分享不携带地址、支付方式或历史账号资料。已下线入口给出有限说明，无 App 仍可访问公开内容，真订单继续办理要核验本人。",
+        "navigation": "分享传播 / 落地与访问 / 跨终端状态",
+        "layout": "左侧按交易键定位原记录，右侧逐个核对业务输入、处置依据和下游回执。",
+        "elements": "分享目标、来源及版本用于跨端回读跟踪原入口。受理内容的可披露范围用于必须通过当前端和主体复核。未安装或失效后的去向用于防止错误公告、旧活动继续可领。",
+        "actions": "核对并发起复核。公开分享不携带地址、支付方式或历史账号资料。已下线入口给出有限说明，无 App 仍可访问公开内容，真订单继续办理要核验本人。。",
+        "states": "待核。原凭证、适用版本或有权回执不足。链接过期、内容下线和无 App 分别反馈，同时保持原账户和私有订单独立。来源归因不能作为订单所有权。。",
+        "permissions": "消费者与渠道运营可读取被授权的主体及出单范围。会产生账变或投放承诺的动作需要经有权岗位批准。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "公开分享不携带地址、支付方式或历史账号资料。已下线入口给出有限说明，无 App 仍可访问公开内容，真订单继续办理要核验本人。"
+        }
+      ]
+    },
+    {
+      "id": "flow.c-end.sharing-operator-receipts",
+      "version": 1,
+      "type": "FLOW",
+      "title": "分享链接跨终端落地与私有内容保护协作流程",
+      "summary": "公开分享不携带地址、支付方式或历史账号资料。已下线入口给出有限说明，无 App 仍可访问公开内容，真订单继续办理要核验本人。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.marketing",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "分享链接跨终端落地与私有内容保护，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "用户从手机分享活动链接 L7 和订单状态入口。朋友无 App 从聊天点击；活动在分享后下线，订单只允许本人继续。",
+        "steps": "核对目标；再次验证",
+        "branches": "无权使用公开说明；未安装显示同源网页；可分享材料"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "公开分享不携带地址、支付方式或历史账号资料。已下线入口给出有限说明，无 App 仍可访问公开内容，真订单继续办理要核验本人。"
+        }
+      ]
+    },
+    {
+      "id": "check.c-end.sharing-operator-receipts",
+      "version": 1,
+      "type": "CHECK",
+      "title": "分享链接跨终端落地与私有内容保护验收",
+      "summary": "公开分享不携带地址、支付方式或历史账号资料。已下线入口给出有限说明，无 App 仍可访问公开内容，真订单继续办理要核验本人。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.marketing",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "分享链接跨终端落地与私有内容保护，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "用户从手机分享活动链接 L7 和订单状态入口。朋友无 App 从聊天点击；活动在分享后下线，订单只允许本人继续。",
+        "action": "先确认当前内容及授权分类。公开活动使用受控目标和允许渠道，无 App 走同源网页。入口读到旧活动时说明当前结束。订单链接从服务端重新校验身份和当前用途，非本人只能读允许的公开摘要。",
+        "assertions": "公开分享不携带地址、支付方式或历史账号资料。已下线入口给出有限说明，无 App 仍可访问公开内容，真订单继续办理要核验本人。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "公开分享不携带地址、支付方式或历史账号资料。已下线入口给出有限说明，无 App 仍可访问公开内容，真订单继续办理要核验本人。"
+        }
+      ]
+    },
+    {
+      "id": "rule.consumer.home-expired-entry",
+      "version": 1,
+      "type": "RULE",
+      "title": "首页活动或链接过期后的接续条件",
+      "summary": "按当前登录者、活动版本和可售状态回源，过期显示原因和安全替代。已有领取或订单走原凭证。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.search",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "首页入口已展示，目标活动或商品随后失效。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "首页入口已展示，目标活动或商品随后失效。",
+        "decision": "按当前登录者、活动版本和可售状态回源，过期显示原因和安全替代。已有领取或订单走原凭证。",
+        "counterexample": "不能从广告素材或分享预览直接承诺参与资格。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按当前登录者、活动版本和可售状态回源，过期显示原因和安全替代。已有领取或订单走原凭证。"
+        }
+      ]
+    },
+    {
+      "id": "check.consumer.home-expired-entry",
+      "version": 1,
+      "type": "CHECK",
+      "title": "首页过期入口回查与替代",
+      "summary": "已领取权益仍可独立查，过期开新领受阻，展示当前有效替代。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.search",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "首页入口已展示，目标活动或商品随后失效。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "旧活动有一份已领券，另一顾客尚未领取。",
+        "action": "打开两条旧链接并查当前可用入口和权益。",
+        "assertions": "已领取权益仍可独立查，过期开新领受阻，展示当前有效替代。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "已领取权益仍可独立查，过期开新领受阻，展示当前有效替代。"
+        }
+      ]
+    },
+    {
+      "id": "case.consumer.checkout-jump-authority",
+      "version": 1,
+      "type": "CASE",
+      "title": "结算确认、页面提示与订单权威",
+      "summary": "核对付款时的价格快照和用户终端状态。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.order",
+        "terminal": "terminal.ops"
+      },
+      "scope": "结算从当前用户和真实可售报价确认选择，原承诺和本次可提交结果均可查。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "构拟同订单 2 件货，商品和渠道各有折扣，结算跳出后恢复。",
+        "observation": "Shopify 的订单状态对同一单拆包独立显示，受访客验证和读权限约束。有赞的订单展示删除不改变商家原交易。支付及报价仍需回原单。",
+        "limits": "银行回执、报价时窗、订单项目分摊及渠道售后条件需受权样本实证。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "核对付款时的价格快照和用户终端状态。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "不同发运可有独立区段来查看同一明确订单。",
+          "evidence": [
+            {
+              "source": "src.shopify.order-status-sharing-scope",
+              "locator": "Orders with multiple shipments or carriers",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "有赞买家列表状态关闭后可从页面删单；商家端订单管理仍保留。",
+          "evidence": [
+            {
+              "source": "src.youzan.consumer-delete-order-display",
+              "locator": "买家订单可以删除吗 / 注释",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "check.consumer.quote-and-confirm-retry",
+      "version": 1,
+      "type": "CHECK",
+      "title": "结算重算及确认超时回执",
+      "summary": "旧报价不继续用。先前已成功原号可回查，超时不能重复建立第二单。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.order",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "结算从当前用户和真实可售报价确认选择，原承诺和本次可提交结果均可查。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "连续两次恢复一个订单意图，旧运费优惠过期。",
+        "action": "按同一意图查原订单、付款和价格快照；重试前展示本次确认的差额。",
+        "assertions": "旧报价不继续用。先前已成功原号可回查，超时不能重复建立第二单。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "旧报价不继续用。先前已成功原号可回查，超时不能重复建立第二单。"
+        }
+      ]
+    },
+    {
+      "id": "check.consumer.payment-return-checkpoint",
+      "version": 1,
+      "type": "CHECK",
+      "title": "支付返回未知时比较订单和扣款状态",
+      "summary": "有权成功以支付权威回执独立显示；状态未知维持查询入口。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.payment",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "区分已确认、失败和待确认，保持继续查询和退款入口一致。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "跳出收银台后浏览器缺成功回跳，订单时限恰好到。",
+        "action": "再查原尝试、订单和当前账号，不直接重复支付。",
+        "assertions": "有权成功以支付权威回执独立显示；状态未知维持查询入口。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "有权成功以支付权威回执独立显示；状态未知维持查询入口。"
+        }
+      ]
+    },
+    {
+      "id": "rule.consumer.order-scope-origin",
+      "version": 1,
+      "type": "RULE",
+      "title": "跨端订单状态、拆包及关闭范围",
+      "summary": "先按原订单查权限及原时点权威，包裹独立显示。关闭买家端入口不能回写主订单。账户不明保持受限摘要。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.order",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "从分享、支付回跳或消息打开订单，身份或发运分组发生变化。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "从分享、支付回跳或消息打开订单，身份或发运分组发生变化。",
+        "decision": "先按原订单查权限及原时点权威，包裹独立显示。关闭买家端入口不能回写主订单。账户不明保持受限摘要。",
+        "counterexample": "旧消息、同名商品或订单尾号不能推出本账号有权查看当前购买详情。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "先按原订单查权限及原时点权威，包裹独立显示。关闭买家端入口不能回写主订单。账户不明保持受限摘要。"
+        }
+      ]
+    },
+    {
+      "id": "rule.consumer.parcel-dispute-evidence",
+      "version": 1,
+      "type": "RULE",
+      "title": "分包售后争议、同件资料及授权",
+      "summary": "以订单行和包裹回执作为范围，展示可售后项及实际原证明。不同处理岗补充资料时按原申请续办，反馈记录另立案。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.aftersale",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "已发一件、另一件欠发，顾客提出某个包裹的退货并对客服答复异议。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "已发一件、另一件欠发，顾客提出某个包裹的退货并对客服答复异议。",
+        "decision": "以订单行和包裹回执作为范围，展示可售后项及实际原证明。不同处理岗补充资料时按原申请续办，反馈记录另立案。",
+        "counterexample": "不能以整单退款状态覆盖原个别退货。物流取消和钱款到账分别确认。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "以订单行和包裹回执作为范围，展示可售后项及实际原证明。不同处理岗补充资料时按原申请续办，反馈记录另立案。"
+        }
+      ]
+    },
+    {
+      "id": "cap.consumer.line-dispute-feedback",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "按售后行提出争议并回查反馈",
+      "summary": "按订单、申请、包裹与原证明追踪受理和复核。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.aftersale",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "已发一件、另一件欠发，顾客提出某个包裹的退货并对客服答复异议。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "本人可查补证事项、原件及裁决。",
+        "boundary": "不同订单、已撤权或金额未知的状态独立处理。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按订单、申请、包裹与原证明追踪受理和复核。"
+        }
+      ]
+    },
+    {
+      "id": "scn.consumer.line-dispute-feedback",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "退单异议与退回包裹进展",
+      "summary": "在退款和物流不一致时给出有证据的续办结果。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.aftersale",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "已发一件、另一件欠发，顾客提出某个包裹的退货并对客服答复异议。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "构拟拆包 B2 有退货凭证，但退款未到；用户错误从 B1 提交反馈。",
+        "path": "查售后输入和目标行，纠正允许范围内的争议回单，保留原反馈和退款单。",
+        "outcome": "有效退款仍按 B2，B1 的资料不串单；客户收到具体下一步通知。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "在退款和物流不一致时给出有证据的续办结果。"
+        }
+      ]
+    },
+    {
+      "id": "check.consumer.line-dispute-feedback",
+      "version": 1,
+      "type": "CHECK",
+      "title": "验收拆包售后争议定位",
+      "summary": "正确行可追踪，越权不披露原资料，退款转到账务权威确认。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.aftersale",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "已发一件、另一件欠发，顾客提出某个包裹的退货并对客服答复异议。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "两包裹、同一顾客、一笔已签收的退件；未经授权的账号也尝试访问。",
+        "action": "提交异议并复核原行，再用只读他人账号打开。",
+        "assertions": "正确行可追踪，越权不披露原资料，退款转到账务权威确认。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "正确行可追踪，越权不披露原资料，退款转到账务权威确认。"
+        }
+      ]
+    },
+    {
+      "id": "cap.consumer.cross-terminal-continuation",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "跨终端回看同一订单及购物时点",
+      "summary": "恢复账号后用现行授权复核原订单、活动及权益。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.account",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "跨终端身份恢复及退出后的本地和服务端访问边界。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "客户进入本人有权的目标并可追原续办。",
+        "boundary": "账号不明时只读受限；购物价格按当前合约和输入重查。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "恢复账号后用现行授权复核原订单、活动及权益。"
+        }
+      ]
+    },
+    {
+      "id": "cap.consumer.logout-local-cleanup",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "退出时隔离本端状态和旧访问",
+      "summary": "清除前台个人缓存和待恢复目标的持有者状态，并查服务器撤权回执。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.account",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "跨终端身份恢复及退出后的本地和服务端访问边界。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "共享设备的下一用户不能重用旧态。",
+        "boundary": "原订单、售后和其他登录端按实际会话政策独立处理。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "清除前台个人缓存和待恢复目标的持有者状态，并查服务器撤权回执。"
+        }
+      ]
+    },
+    {
+      "id": "scn.consumer.profile-switch-device",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "新设备续办与共享旧设备退出",
+      "summary": "检查旧端隐私和新端当前许可之间的业务界线。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.account",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "跨终端身份恢复及退出后的本地和服务端访问边界。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "构拟旧设备显示顾客的订单摘要，顾客在新设备通过身份核验并在旧端退出。",
+        "path": "新设备重新读取服务器权限，恢复本人的原订单原单状态；旧终端清理缓存及展示，服务器收到后续旧请求仍须校验。",
+        "outcome": "有权新端可续办；旧端不复用个人记录，另一个账号切换后只能看自己订单。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "检查旧端隐私和新端当前许可之间的业务界线。"
+        }
+      ]
+    },
+    {
+      "id": "check.consumer.profile-switch-device",
+      "version": 1,
+      "type": "CHECK",
+      "title": "验收跨端续办及退出清理",
+      "summary": "A 获准订单可继续，B 从旧入口看不到 A 的订单。原购物合同及已发票据仍正常履约。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.account",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "跨终端身份恢复及退出后的本地和服务端访问边界。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "顾客 A 登录两个设备，设备 1 退出并由 B 登录，原目标来自旧消息。",
+        "action": "A 在设备 2 回源原单，分别尝试设备 1 的旧入口及 B 会话。",
+        "assertions": "A 获准订单可继续，B 从旧入口看不到 A 的订单。原购物合同及已发票据仍正常履约。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "A 获准订单可继续，B 从旧入口看不到 A 的订单。原购物合同及已发票据仍正常履约。"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.cap.consumer.content.has-scenario.scn.c-end.content-operator-receipts",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.consumer.content@1",
+      "target": "scn.c-end.content-operator-receipts@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.c-end.content-operator-receipts.realized-by.fn.c-end.content-operator-receipts",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.c-end.content-operator-receipts@1",
+      "target": "fn.c-end.content-operator-receipts@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.c-end.content-operator-receipts.governs.fn.c-end.content-operator-receipts",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.c-end.content-operator-receipts@1",
+      "target": "fn.c-end.content-operator-receipts@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.c-end.content-operator-receipts.related-to.fn.c-end.content-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.c-end.content-operator-receipts@1",
+      "target": "fn.c-end.content-operator-receipts@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.c-end.content-operator-receipts.related-to.rule.c-end.content-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.c-end.content-operator-receipts@1",
+      "target": "rule.c-end.content-operator-receipts@1",
+      "reason": "下游操作按原规则和当次回执判断能否执行。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.c-end.content-operator-receipts.related-to.flow.c-end.content-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.c-end.content-operator-receipts@1",
+      "target": "flow.c-end.content-operator-receipts@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.c-end.content-operator-receipts.related-to.check.c-end.content-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "scn.c-end.content-operator-receipts@1",
+      "target": "check.c-end.content-operator-receipts@1",
+      "reason": "可用原场景输入复做正向与失败分支并对照权威凭证。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.consumer.sharing.has-scenario.scn.c-end.sharing-operator-receipts",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.consumer.sharing@1",
+      "target": "scn.c-end.sharing-operator-receipts@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.c-end.sharing-operator-receipts.realized-by.fn.c-end.sharing-operator-receipts",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.c-end.sharing-operator-receipts@1",
+      "target": "fn.c-end.sharing-operator-receipts@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.c-end.sharing-operator-receipts.governs.fn.c-end.sharing-operator-receipts",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.c-end.sharing-operator-receipts@1",
+      "target": "fn.c-end.sharing-operator-receipts@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.c-end.sharing-operator-receipts.related-to.fn.c-end.sharing-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.c-end.sharing-operator-receipts@1",
+      "target": "fn.c-end.sharing-operator-receipts@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.c-end.sharing-operator-receipts.related-to.rule.c-end.sharing-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.c-end.sharing-operator-receipts@1",
+      "target": "rule.c-end.sharing-operator-receipts@1",
+      "reason": "下游操作按原规则和当次回执判断能否执行。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.c-end.sharing-operator-receipts.related-to.flow.c-end.sharing-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.c-end.sharing-operator-receipts@1",
+      "target": "flow.c-end.sharing-operator-receipts@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.c-end.sharing-operator-receipts.related-to.check.c-end.sharing-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "scn.c-end.sharing-operator-receipts@1",
+      "target": "check.c-end.sharing-operator-receipts@1",
+      "reason": "可用原场景输入复做正向与失败分支并对照权威凭证。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.consumer.home-expired-entry.governs.fn.consumer.resolve-landing-context",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.consumer.home-expired-entry@1",
+      "target": "fn.consumer.resolve-landing-context@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.consumer.home-expired-entry.related-to.rule.consumer.home-expired-entry",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.consumer.home-expired-entry@1",
+      "target": "rule.consumer.home-expired-entry@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.consumer.quote-and-confirm-retry.related-to.case.consumer.checkout-jump-authority",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.consumer.quote-and-confirm-retry@1",
+      "target": "case.consumer.checkout-jump-authority@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.consumer.payment-return-checkpoint.related-to.check.consumer.payment-return-walkthrough",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.consumer.payment-return-checkpoint@1",
+      "target": "check.consumer.payment-return-walkthrough@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.consumer.order-scope-origin.governs.fn.consumer.read-split-delivery",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.consumer.order-scope-origin@1",
+      "target": "fn.consumer.read-split-delivery@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.consumer.parcel-dispute-evidence.governs.fn.consumer.inspect-parcel-service-options",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.consumer.parcel-dispute-evidence@1",
+      "target": "fn.consumer.inspect-parcel-service-options@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.consumer.service-journey.contains.cap.consumer.line-dispute-feedback",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.consumer.service-journey@1",
+      "target": "cap.consumer.line-dispute-feedback@1",
+      "reason": "上位能力负责同一对象的全程，子能力有独立可查询的工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.consumer.line-dispute-feedback.has-scenario.scn.consumer.line-dispute-feedback",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.consumer.line-dispute-feedback@1",
+      "target": "scn.consumer.line-dispute-feedback@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.check.consumer.line-dispute-feedback.related-to.scn.consumer.line-dispute-feedback",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.consumer.line-dispute-feedback@1",
+      "target": "scn.consumer.line-dispute-feedback@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.consumer.account-continuity.contains.cap.consumer.cross-terminal-continuation",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.consumer.account-continuity@1",
+      "target": "cap.consumer.cross-terminal-continuation@1",
+      "reason": "上位能力负责同一对象的全程，子能力有独立可查询的工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.consumer.cross-terminal-continuation.has-scenario.scn.consumer.profile-service.overview",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.consumer.cross-terminal-continuation@1",
+      "target": "scn.consumer.profile-service.overview@1",
+      "reason": "同一份个人中心原单用于跨端校验主体及权限。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": false
+    },
+    {
+      "id": "rel.cap.consumer.account-continuity.contains.cap.consumer.logout-local-cleanup",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.consumer.account-continuity@1",
+      "target": "cap.consumer.logout-local-cleanup@1",
+      "reason": "上位能力负责同一对象的全程，子能力有独立可查询的工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.consumer.logout-local-cleanup.has-scenario.scn.consumer.profile-service.overview",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.consumer.logout-local-cleanup@1",
+      "target": "scn.consumer.profile-service.overview@1",
+      "reason": "同一份个人中心原单用于跨端校验主体及权限。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": false
+    },
+    {
+      "id": "rel.cap.consumer.account-continuity.has-scenario.scn.consumer.profile-switch-device",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.consumer.account-continuity@1",
+      "target": "scn.consumer.profile-switch-device@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.check.consumer.profile-switch-device.related-to.scn.consumer.profile-switch-device",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.consumer.profile-switch-device@1",
+      "target": "scn.consumer.profile-switch-device@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    }
+  ]
+}

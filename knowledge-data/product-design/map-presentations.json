@@ -1110,6 +1110,278 @@
         "ux.b-end.dashboard-operator-receipts@1",
         "flow.b-end.dashboard-operator-receipts@1"
       ]
+    },
+    "module.commercialization.opportunity": {
+      "depth": "D2",
+      "since": 56,
+      "anchors": [
+        "check.commercialization.opportunity-operator-receipts@1",
+        "scn.commercialization.opportunity-operator-receipts@1",
+        "fn.commercialization.opportunity-operator-receipts@1",
+        "rule.commercialization.opportunity-operator-receipts@1",
+        "case.commercialization.opportunity-operator-receipts.practice@1",
+        "ux.commercialization.opportunity-operator-receipts@1",
+        "flow.commercialization.opportunity-operator-receipts@1"
+      ]
+    },
+    "module.commercialization.subscription": {
+      "depth": "D2",
+      "since": 56,
+      "anchors": [
+        "check.commercialization.subscription-operator-receipts@1",
+        "scn.commercialization.subscription-operator-receipts@1",
+        "fn.commercialization.subscription-operator-receipts@1",
+        "rule.commercialization.subscription-operator-receipts@1",
+        "case.commercialization.subscription-operator-receipts.practice@1",
+        "ux.commercialization.subscription-operator-receipts@1",
+        "flow.commercialization.subscription-operator-receipts@1"
+      ]
+    },
+    "module.commercialization.statement": {
+      "depth": "D2",
+      "since": 56,
+      "anchors": [
+        "check.commercial.statement.proof-sources@1",
+        "ux.completeness.commission-reconciliation.workspace@1",
+        "flow.commercial.billing-settlement@1",
+        "case.commercial.statement.proof-sources@1"
+      ]
+    },
+    "module.commercialization.product": {
+      "depth": "D2",
+      "since": 56,
+      "anchors": [
+        "check.commercial.product-version-release@1",
+        "cap.commercial.offer-version@1",
+        "cap.commercial.sale-eligibility@1",
+        "flow.commercial.offer-ops@1",
+        "ux.commercial.offer-ops@1"
+      ]
+    },
+    "module.discovery.query-intent": {
+      "depth": "D2",
+      "since": 57,
+      "anchors": [
+        "check.discovery.query-intent-operator-receipts@1",
+        "scn.discovery.query-intent-operator-receipts@1",
+        "fn.discovery.query-intent-operator-receipts@1",
+        "rule.discovery.query-intent-operator-receipts@1",
+        "case.discovery.query-intent-operator-receipts.practice@1",
+        "ux.discovery.query-intent-operator-receipts@1",
+        "flow.discovery.query-intent-operator-receipts@1"
+      ]
+    },
+    "module.discovery.product-profile": {
+      "depth": "D2",
+      "since": 57,
+      "anchors": [
+        "check.discovery.product-profile-operator-receipts@1",
+        "scn.discovery.product-profile-operator-receipts@1",
+        "fn.discovery.product-profile-operator-receipts@1",
+        "rule.discovery.product-profile-operator-receipts@1",
+        "case.discovery.product-profile-operator-receipts.practice@1",
+        "ux.discovery.product-profile-operator-receipts@1",
+        "flow.discovery.product-profile-operator-receipts@1"
+      ]
+    },
+    "module.discovery.user-profile": {
+      "depth": "D2",
+      "since": 57,
+      "anchors": [
+        "check.discovery.user-profile-operator-receipts@1",
+        "scn.discovery.user-profile-operator-receipts@1",
+        "fn.discovery.user-profile-operator-receipts@1",
+        "rule.discovery.user-profile-operator-receipts@1",
+        "case.discovery.user-profile-operator-receipts.practice@1",
+        "ux.discovery.user-profile-operator-receipts@1",
+        "flow.discovery.user-profile-operator-receipts@1"
+      ]
+    },
+    "module.discovery.ranking": {
+      "depth": "D2",
+      "since": 57,
+      "anchors": [
+        "check.discovery.ranking-operator-receipts@1",
+        "scn.discovery.ranking-operator-receipts@1",
+        "fn.discovery.ranking-operator-receipts@1",
+        "rule.discovery.ranking-operator-receipts@1",
+        "case.discovery.ranking-operator-receipts.practice@1",
+        "ux.discovery.ranking-operator-receipts@1",
+        "flow.discovery.ranking-operator-receipts@1"
+      ]
+    },
+    "module.discovery.scoring": {
+      "depth": "D2",
+      "since": 57,
+      "anchors": [
+        "check.discovery.scoring-operator-receipts@1",
+        "scn.discovery.scoring-operator-receipts@1",
+        "fn.discovery.scoring-operator-receipts@1",
+        "rule.discovery.scoring-operator-receipts@1",
+        "case.discovery.scoring-operator-receipts.practice@1",
+        "ux.discovery.scoring-operator-receipts@1",
+        "flow.discovery.scoring-operator-receipts@1"
+      ]
+    },
+    "module.discovery.personalization": {
+      "depth": "D2",
+      "since": 57,
+      "anchors": [
+        "check.discovery.personalization-operator-receipts@1",
+        "scn.discovery.personalization-operator-receipts@1",
+        "fn.discovery.personalization-operator-receipts@1",
+        "rule.discovery.personalization-operator-receipts@1",
+        "case.discovery.personalization-operator-receipts.practice@1",
+        "ux.discovery.personalization-operator-receipts@1",
+        "flow.discovery.personalization-operator-receipts@1"
+      ]
+    },
+    "module.marketing.checkin": {
+      "depth": "D2",
+      "since": 58,
+      "anchors": [
+        "check.marketing.checkin-operator-receipts@1",
+        "scn.marketing.checkin-operator-receipts@1",
+        "fn.marketing.checkin-operator-receipts@1",
+        "rule.marketing.checkin-operator-receipts@1",
+        "case.marketing.checkin-operator-receipts.practice@1",
+        "ux.marketing.checkin-operator-receipts@1",
+        "flow.marketing.checkin-operator-receipts@1"
+      ]
+    },
+    "module.marketing.placement": {
+      "depth": "D2",
+      "since": 58,
+      "anchors": [
+        "check.marketing.placement-operator-receipts@1",
+        "scn.marketing.placement-operator-receipts@1",
+        "fn.marketing.placement-operator-receipts@1",
+        "rule.marketing.placement-operator-receipts@1",
+        "case.marketing.placement-operator-receipts.practice@1",
+        "ux.marketing.placement-operator-receipts@1",
+        "flow.marketing.placement-operator-receipts@1"
+      ]
+    },
+    "module.b-end.workbench": {
+      "depth": "D2",
+      "since": 59,
+      "anchors": [
+        "check.b-end.workbench-operator-receipts@1",
+        "scn.b-end.workbench-operator-receipts@1",
+        "fn.b-end.workbench-operator-receipts@1",
+        "rule.b-end.workbench-operator-receipts@1",
+        "case.b-end.workbench-operator-receipts.practice@1",
+        "ux.b-end.workbench-operator-receipts@1",
+        "flow.b-end.workbench-operator-receipts@1"
+      ]
+    },
+    "module.b-end.list": {
+      "depth": "D2",
+      "since": 59,
+      "anchors": [
+        "check.admin.shared-list-acceptance@1",
+        "scn.admin.shared-list-acceptance@1",
+        "ux.generic.list@2",
+        "case.b-end.workbench-operator-receipts.practice@1"
+      ]
+    },
+    "module.b-end.form": {
+      "depth": "D2",
+      "since": 59,
+      "anchors": [
+        "check.admin.shared-form-acceptance@1",
+        "scn.admin.shared-form-acceptance@1",
+        "ux.generic.form@1",
+        "case.b-end.workbench-operator-receipts.practice@1"
+      ]
+    },
+    "module.b-end.detail": {
+      "depth": "D2",
+      "since": 59,
+      "anchors": [
+        "check.admin.shared-detail-acceptance@1",
+        "scn.admin.shared-detail-acceptance@1",
+        "ux.generic.detail@1",
+        "case.b-end.workbench-operator-receipts.practice@1"
+      ]
+    },
+    "module.c-end.content": {
+      "depth": "D2",
+      "since": 60,
+      "anchors": [
+        "check.c-end.content-operator-receipts@1",
+        "scn.c-end.content-operator-receipts@1",
+        "fn.c-end.content-operator-receipts@1",
+        "rule.c-end.content-operator-receipts@1",
+        "case.c-end.content-operator-receipts.practice@1",
+        "ux.c-end.content-operator-receipts@1",
+        "flow.c-end.content-operator-receipts@1"
+      ]
+    },
+    "module.c-end.sharing": {
+      "depth": "D2",
+      "since": 60,
+      "anchors": [
+        "check.c-end.sharing-operator-receipts@1",
+        "scn.c-end.sharing-operator-receipts@1",
+        "fn.c-end.sharing-operator-receipts@1",
+        "rule.c-end.sharing-operator-receipts@1",
+        "case.c-end.sharing-operator-receipts.practice@1",
+        "ux.c-end.sharing-operator-receipts@1",
+        "flow.c-end.sharing-operator-receipts@1"
+      ]
+    },
+    "module.membership.paid": {
+      "depth": "D2",
+      "since": 61,
+      "anchors": [
+        "check.membership.paid-operator-receipts@1",
+        "scn.membership.paid-operator-receipts@1",
+        "fn.membership.paid-operator-receipts@1",
+        "rule.membership.paid-operator-receipts@1",
+        "case.membership.paid-operator-receipts.practice@1",
+        "ux.membership.paid-operator-receipts@1",
+        "flow.membership.paid-operator-receipts@1"
+      ]
+    },
+    "module.membership.life": {
+      "depth": "D2",
+      "since": 61,
+      "anchors": [
+        "check.membership.life-operator-receipts@1",
+        "scn.membership.life-operator-receipts@1",
+        "fn.membership.life-operator-receipts@1",
+        "rule.membership.life-operator-receipts@1",
+        "case.membership.life-operator-receipts.practice@1",
+        "ux.membership.life-operator-receipts@1",
+        "flow.membership.life-operator-receipts@1"
+      ]
+    },
+    "module.membership.growth": {
+      "depth": "D2",
+      "since": 61,
+      "anchors": [
+        "check.membership.growth-operator-receipts@1",
+        "scn.membership.growth-operator-receipts@1",
+        "fn.membership.growth-operator-receipts@1",
+        "rule.membership.growth-operator-receipts@1",
+        "case.membership.growth-operator-receipts.practice@1",
+        "ux.membership.growth-operator-receipts@1",
+        "flow.membership.growth-operator-receipts@1"
+      ]
+    },
+    "module.membership.retention": {
+      "depth": "D2",
+      "since": 61,
+      "anchors": [
+        "check.membership.retention-operator-receipts@1",
+        "scn.membership.retention-operator-receipts@1",
+        "fn.membership.retention-operator-receipts@1",
+        "rule.membership.retention-operator-receipts@1",
+        "case.membership.retention-operator-receipts.practice@1",
+        "ux.membership.retention-operator-receipts@1",
+        "flow.membership.retention-operator-receipts@1"
+      ]
     }
   },
   "flows": {
@@ -2968,6 +3240,488 @@
           "from": "找原单",
           "to": "操作回执",
           "evidence": "状态和处理人"
+        }
+      ]
+    },
+    "flow.commercialization.opportunity-operator-receipts@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "确定归属",
+          "lane": "渠道与销售"
+        },
+        {
+          "label": "确认报价",
+          "lane": "销售经理"
+        },
+        {
+          "label": "交接合同",
+          "lane": "合同运营"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "确定归属",
+          "to": "确认报价",
+          "evidence": "D8 商机"
+        },
+        {
+          "from": "确认报价",
+          "to": "交接合同",
+          "evidence": "报价 Q2 待签"
+        }
+      ]
+    },
+    "flow.commercialization.subscription-operator-receipts@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "确定失败类型",
+          "lane": "订阅运营"
+        },
+        {
+          "label": "处理服务边界",
+          "lane": "客户成功"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "确定失败类型",
+          "to": "处理服务边界",
+          "evidence": "下一尝试或待核"
+        }
+      ]
+    },
+    "flow.discovery.query-intent-operator-receipts@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "收样本",
+          "lane": "搜索运营"
+        },
+        {
+          "label": "验证发布",
+          "lane": "索引和搜索运营"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "收样本",
+          "to": "验证发布",
+          "evidence": "意图比较记录"
+        }
+      ]
+    },
+    "flow.discovery.product-profile-operator-receipts@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "核对来源",
+          "lane": "商品数据岗"
+        },
+        {
+          "label": "消费当前画像",
+          "lane": "推荐服务与运营"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "核对来源",
+          "to": "消费当前画像",
+          "evidence": "事件有效时间"
+        }
+      ]
+    },
+    "flow.discovery.user-profile-operator-receipts@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "查最新许可",
+          "lane": "资料治理"
+        },
+        {
+          "label": "监控回执",
+          "lane": "推荐运行"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "查最新许可",
+          "to": "监控回执",
+          "evidence": "V6 已撤回"
+        }
+      ]
+    },
+    "flow.discovery.ranking-operator-receipts@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "重放候选",
+          "lane": "搜索质量运营"
+        },
+        {
+          "label": "验证约束",
+          "lane": "产品与值班"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "重放候选",
+          "to": "验证约束",
+          "evidence": "截断记录"
+        }
+      ]
+    },
+    "flow.discovery.scoring-operator-receipts@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "锁定指标",
+          "lane": "数据分析"
+        },
+        {
+          "label": "处置反馈",
+          "lane": "运营和策略岗"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "锁定指标",
+          "to": "处置反馈",
+          "evidence": "可以比较"
+        }
+      ]
+    },
+    "flow.discovery.personalization-operator-receipts@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "判断可用策略",
+          "lane": "推荐服务"
+        },
+        {
+          "label": "验收恢复",
+          "lane": "推荐运营"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "判断可用策略",
+          "to": "验收恢复",
+          "evidence": "通用热销或无结果"
+        }
+      ]
+    },
+    "flow.marketing.checkin-operator-receipts@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "确认业务日",
+          "lane": "会员运营"
+        },
+        {
+          "label": "核发奖记录",
+          "lane": "积分账务"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "确认业务日",
+          "to": "核发奖记录",
+          "evidence": "用户进度"
+        }
+      ]
+    },
+    "flow.marketing.placement-operator-receipts@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "编排入口",
+          "lane": "活动运营"
+        },
+        {
+          "label": "终止新曝光",
+          "lane": "值班"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "编排入口",
+          "to": "终止新曝光",
+          "evidence": "多端受理"
+        }
+      ]
+    },
+    "flow.reward.redpacket-claim-proof@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "审核发布",
+          "lane": "资金运营"
+        },
+        {
+          "label": "办理领取",
+          "lane": "消费者/权益系统"
+        },
+        {
+          "label": "关账与异常",
+          "lane": "对账和客户支持"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "审核发布",
+          "to": "办理领取",
+          "evidence": "活动允许履约"
+        },
+        {
+          "from": "办理领取",
+          "to": "关账与异常",
+          "evidence": "已产生权威收领结果"
+        }
+      ]
+    },
+    "flow.growth.lift-guardrails@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "冻结分流",
+          "lane": "增长运营"
+        },
+        {
+          "label": "确认成熟",
+          "lane": "营销分析"
+        },
+        {
+          "label": "实施护栏",
+          "lane": "运营与财务"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "冻结分流",
+          "to": "确认成熟",
+          "evidence": "结账观察窗口达到"
+        },
+        {
+          "from": "确认成熟",
+          "to": "实施护栏",
+          "evidence": "达到审批与风险阈值"
+        }
+      ]
+    },
+    "flow.b-end.workbench-operator-receipts@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "收集任务",
+          "lane": "工作台"
+        },
+        {
+          "label": "接手与原系统办理",
+          "lane": "组织管理员与责任岗位"
+        },
+        {
+          "label": "监控与关单",
+          "lane": "值班人员"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "收集任务",
+          "to": "接手与原系统办理",
+          "evidence": "T4 待办"
+        },
+        {
+          "from": "接手与原系统办理",
+          "to": "监控与关单",
+          "evidence": "有权确认的回执"
+        }
+      ]
+    },
+    "flow.c-end.content-operator-receipts@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "提交与复看",
+          "lane": "消费者"
+        },
+        {
+          "label": "撤回或决定展示",
+          "lane": "作者及内容运营"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "提交与复看",
+          "to": "撤回或决定展示",
+          "evidence": "C3 待审"
+        }
+      ]
+    },
+    "flow.c-end.sharing-operator-receipts@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "核对目标",
+          "lane": "渠道运营"
+        },
+        {
+          "label": "再次验证",
+          "lane": "落地服务"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "核对目标",
+          "to": "再次验证",
+          "evidence": "可分享材料"
+        }
+      ]
+    },
+    "flow.membership.paid-operator-receipts@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "查原购买",
+          "lane": "会员专员"
+        },
+        {
+          "label": "核生效优先级",
+          "lane": "权益运营"
+        },
+        {
+          "label": "恢复或处理关闭",
+          "lane": "客服"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "查原购买",
+          "to": "核生效优先级",
+          "evidence": "查到 M30"
+        },
+        {
+          "from": "核生效优先级",
+          "to": "恢复或处理关闭",
+          "evidence": "仅一条生效"
+        }
+      ]
+    },
+    "flow.membership.life-operator-receipts@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "判定状态",
+          "lane": "会员运营"
+        },
+        {
+          "label": "处理回访",
+          "lane": "会员支持"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "判定状态",
+          "to": "处理回访",
+          "evidence": "状态快照"
+        }
+      ]
+    },
+    "flow.membership.growth-operator-receipts@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "核对资格",
+          "lane": "成长运营"
+        },
+        {
+          "label": "处理已领礼包",
+          "lane": "会员支持"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "核对资格",
+          "to": "处理已领礼包",
+          "evidence": "410 元最新状态"
+        }
+      ]
+    },
+    "flow.membership.retention-operator-receipts@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "核对口径",
+          "lane": "会员运营"
+        },
+        {
+          "label": "办理召回",
+          "lane": "活动执行与资料治理"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "核对口径",
+          "to": "办理召回",
+          "evidence": "分母和未成熟标记"
         }
       ]
     }

@@ -31,6 +31,82 @@ async function systemArea(page: Page, area: string, section?: string) {
   if (section) await page.getByRole("tab", { name: new RegExp("^" + section) }).click();
 }
 
+test("商业化对账练习可切换计费方式并核算有效事件更正", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await authenticate(page, "/knowledge/check.commercial.rate-unit-comparison/1?release=56");
+  const rates = page.getByRole("figure", { name: "按合同方式试算及冲减 · 模拟数据" });
+  await expect(rates).toContainText("2,000 元");
+  await rates.getByRole("radiogroup").getByText("CPC", { exact: true }).click();
+  await expect(rates).toContainText("6,000 元");
+  await expect(rates).toContainText("5,998 元");
+  await rates.getByRole("radiogroup").getByText("CPA", { exact: true }).click();
+  await expect(rates).toContainText("4,760 元");
+  await rates.getByRole("radiogroup").getByText("CPS", { exact: true }).click();
+  await expect(rates).toContainText("708 元");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});
+
+test("复购演练保留原报表并对照更正后的分母", async ({ page }) => {
+  await authenticate(page, "/knowledge/check.commercial.retention-cohort/1?release=56");
+  const comparison = page.getByRole("figure", { name: "复购客户数与重算分母 · 模拟数据" });
+  await expect(comparison).toContainText("100 人");
+  await comparison.getByRole("radiogroup").getByText("更正口径", { exact: true }).click();
+  await expect(comparison).toContainText("98 人");
+  await expect(comparison).toContainText("15 人");
+});
+
+test("搜索意图案例可核对同一型号的旧策略和新策略", async ({ page }) => {
+  await authenticate(page, "/knowledge/check.discovery.query-intent-operator-receipts/1?release=57");
+  const comparison = page.getByRole("figure", { name: "相同构拟词组的可用候选数 · 模拟数据" });
+  await expect(comparison).toContainText("仅收录真正有权可读的原型号");
+  await comparison.getByRole("radiogroup").getByText("范围词", { exact: true }).click();
+  await expect(comparison).toContainText("9 个");
+});
+
+test("跨日签到案例展示独立发放的两笔积分", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await authenticate(page, "/knowledge/check.marketing.checkin-operator-receipts/1?release=58");
+  const image = page.getByRole("img", { name: /跨午夜后只确认同一笔原签到/ });
+  await image.scrollIntoViewIfNeeded();
+  await expect(image).toHaveJSProperty("naturalWidth", 1080);
+  await expect(page.getByText("日常 1 分，连签额外 10 分。", { exact: true })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});
+
+test("B 端待办原型可核对超时、失权和原单回执", async ({ page }) => {
+  await authenticate(page, "/knowledge/ux.b-end.workbench-operator-receipts/1?release=59");
+  const preview = page.locator("#preview");
+  await expect(preview).toContainText("T4 / 原单 W3");
+  await preview.getByRole("button", { name: "核对并发起复核", exact: true }).last().click();
+  await expect(preview.getByRole("status")).toContainText("迟到通知不恢复已完成任务");
+  await preview.getByRole("tab", { name: "状态演示" }).click();
+  await preview.getByRole("button", { name: "待核", exact: true }).click();
+  await expect(preview).toContainText("权限变化须重新检查操作");
+});
+
+test("移动端分享原型用独立凭证续办私有订单", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await authenticate(page, "/knowledge/ux.c-end.sharing-operator-receipts/1?release=60");
+  const preview = page.locator("#preview");
+  await preview.getByRole("button", { name: "核对并发起复核", exact: true }).last().click();
+  await expect(preview.getByRole("status")).toContainText("真订单继续办理要核验本人");
+  await preview.getByRole("tab", { name: "状态演示" }).click();
+  await preview.getByRole("button", { name: "待核", exact: true }).click();
+  await expect(preview).toContainText("来源归因不能作为订单所有权");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});
+
+test("会员退款演练分别显示积分退回、到期和回收", async ({ page }) => {
+  await authenticate(page, "/knowledge/check.points.refund-kind-and-expiry/1?release=61");
+  const comparison = page.getByRole("figure", { name: "退款后原积分的候选账变 · 模拟数据" });
+  await expect(comparison).toContainText("店铺规则按其版本计算新有效期");
+  const selector = comparison.getByRole("radiogroup");
+  await selector.getByText("单品兑换已到期", { exact: true }).click();
+  await expect(comparison).toContainText("适用条件为有赞开启退款还积分的示例");
+  await selector.getByText("获得积分后退款", { exact: true }).click();
+  await expect(comparison).toContainText("由原发放来源冲回");
+});
+
 test("业务助手从自然问句找新人系统并保留精确引用", async ({ page }) => {
   await authenticate(page, "/assistant");
   await page.getByLabel("业务问题", { exact: true }).fill("我想做一个新人增长系统，需要哪些业务功能？");
@@ -992,19 +1068,38 @@ test("建设批次可用持久化链接恢复并逐项显示状态", async ({ pa
   await topic.press("Enter");
   await page.getByText(/发行 \d+ 的目录缺口/).click();
   await page.getByText("模块类型覆盖", { exact: true }).click();
+  const coverage = page.getByText(/^查询理解 · 无直接引用 /);
+  await expect(coverage).toBeVisible();
+  const labels = (await coverage.innerText()).replace("查询理解 · 无直接引用 ", "").split("、");
+  const titles = labels.map((label) => "查询理解 · " + label);
   await page.getByRole("button", { name: "加入查询理解缺项", exact: true }).click();
-  await expect(page.getByLabel("知识标题 1", { exact: true })).toHaveValue("查询理解 · 业务场景");
+  if (titles.length === 1) {
+    const validationTitle = "查询理解 · 验收报告";
+    await page.getByLabel("知识标题 2", { exact: true }).fill(validationTitle);
+    const kind = page.getByRole("combobox", { name: /知识类型 2$/ });
+    await kind.fill("验证场景");
+    await expect(page.getByRole("option", { name: "验证场景", exact: true })).toBeAttached();
+    await kind.press("ArrowDown");
+    await kind.press("Enter");
+    titles.push(validationTitle);
+  }
+  for (const [index, title] of titles.entries()) {
+    await expect(page.getByLabel("知识标题 " + (index + 1), { exact: true })).toHaveValue(title);
+  }
   const response = page.waitForResponse((reply) => reply.url().endsWith("/manage/content-tasks/batches") && reply.request().method() === "POST");
   await page.getByRole("button", { name: "登记批次", exact: true }).click();
   const saved = await response;
   expect(saved.status()).toBe(200);
   const tasks = await saved.json();
   const region = page.getByRole("region", { name: "批次进度" });
-  await expect(region).toContainText("查询理解 · 业务场景");
+  expect(tasks.map(({ title }: { title: string }) => title)).toEqual(titles);
+  await expect(region).toContainText(titles[0]);
   await expect(region).toContainText("已生成 0 / " + tasks.length);
   await expect(region.getByRole("button", { name: "生成剩余草稿" })).toBeDisabled();
   await page.reload();
-  await expect(region).toContainText("查询理解 · 功能");
+  for (const title of titles) {
+    await expect(region).toContainText(title);
+  }
 });
 
 

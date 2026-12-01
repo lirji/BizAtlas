@@ -1,0 +1,709 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-59",
+  "batchId": "batch.admin-workbench-topic-closure",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "scn.b-end.workbench-operator-receipts",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "待办分发范围、超时及回看原单",
+      "summary": "只保留一次有效任务及历史处理人；离岗账号不能继续处理，接手岗位可沿原单追状态。迟到通知不恢复已完成任务。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.admin",
+        "terminal": "terminal.ops"
+      },
+      "scope": "待办分发范围、超时及回看原单，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "运营查看负责五个门店的待审批列表。任务 T4 原属 A，A 离岗，用户 B 接手时审批服务状态未知，监控还有晚到通知。",
+        "path": "由权威原单与任务键生成当前可办状态。查看摘要、履约状态和来源延迟；在任务队列内复核接手权限，只有原系统合法回执才能推进关闭。独立统计待办、来源延迟和阻挡。",
+        "outcome": "只保留一次有效任务及历史处理人；离岗账号不能继续处理，接手岗位可沿原单追状态。迟到通知不恢复已完成任务。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "只保留一次有效任务及历史处理人；离岗账号不能继续处理，接手岗位可沿原单追状态。迟到通知不恢复已完成任务。"
+        }
+      ]
+    },
+    {
+      "id": "fn.b-end.workbench-operator-receipts",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "办理待办分发范围、超时及回看原单",
+      "summary": "只保留一次有效任务及历史处理人；离岗账号不能继续处理，接手岗位可沿原单追状态。迟到通知不恢复已完成任务。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.admin",
+        "terminal": "terminal.ops"
+      },
+      "scope": "待办分发范围、超时及回看原单，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "待办、原单及来源、当前负责人和数据范围、来源查询和办理回执",
+        "behavior": "由权威原单与任务键生成当前可办状态。查看摘要、履约状态和来源延迟；在任务队列内复核接手权限，只有原系统合法回执才能推进关闭。独立统计待办、来源延迟和阻挡。",
+        "outcome": "只保留一次有效任务及历史处理人；离岗账号不能继续处理，接手岗位可沿原单追状态。迟到通知不恢复已完成任务。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "只保留一次有效任务及历史处理人；离岗账号不能继续处理，接手岗位可沿原单追状态。迟到通知不恢复已完成任务。"
+        }
+      ]
+    },
+    {
+      "id": "rule.b-end.workbench-operator-receipts",
+      "version": 1,
+      "type": "RULE",
+      "title": "待办分发范围、超时及回看原单判断条件",
+      "summary": "工作台聚合消息与任务，完成状态只认可对应业务原单。按作用范围、负责人及当前授权回查。重复事件返回原编号。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.admin",
+        "terminal": "terminal.ops"
+      },
+      "scope": "待办分发范围、超时及回看原单，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "运营查看负责五个门店的待审批列表。任务 T4 原属 A，A 离岗，用户 B 接手时审批服务状态未知，监控还有晚到通知。",
+        "decision": "工作台聚合消息与任务，完成状态只认可对应业务原单。按作用范围、负责人及当前授权回查。重复事件返回原编号。",
+        "counterexample": "原系统超时，保留当前有权可见的数据和最后可信时间。权限变化须重新检查操作，不能从待办存在推断可办。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "工作台聚合消息与任务，完成状态只认可对应业务原单。按作用范围、负责人及当前授权回查。重复事件返回原编号。"
+        }
+      ]
+    },
+    {
+      "id": "case.b-end.workbench-operator-receipts.practice",
+      "version": 1,
+      "type": "CASE",
+      "title": "Jira 聚合我的待办、ERPNext 工作流与 RAM 授权",
+      "summary": "Jira 推荐区按待办、被提及、待审展示原工作项。ERPNext 工作流通过状态和转换限定角色。RAM 管理员按资源授权实体，用户是否存在与获准访问分开。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.admin",
+        "terminal": "terminal.ops"
+      },
+      "scope": "待办分发范围、超时及回看原单，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "区分首页提醒、原单状态迁移与身份控制。",
+        "observation": "Jira 推荐区按待办、被提及、待审展示原工作项。ERPNext 工作流通过状态和转换限定角色。RAM 管理员按资源授权实体，用户是否存在与获准访问分开。",
+        "limits": "跨部门授权、审批路径及数据可见性按实际企业职责核对。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "Jira 推荐区按待办、被提及、待审展示原工作项。ERPNext 工作流通过状态和转换限定角色。RAM 管理员按资源授权实体，用户是否存在与获准访问分开。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "待办区与建议视图可以跳回有权原事项。",
+          "evidence": [
+            {
+              "source": "src.atlassian.jira-for-you-work-items",
+              "locator": "What you’ll find on each tab / Recommended；Assigned to me",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "ERPNext 工作流定义状态及谁可以执行迁移。",
+          "evidence": [
+            {
+              "source": "src.frappe.workflow-state-and-role",
+              "locator": "Workflow states and transitions",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c4",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "实体用户需要独立获得资源访问权限。",
+          "evidence": [
+            {
+              "source": "src.aliyun.ram-user-permission-boundaries",
+              "locator": "什么是 RAM 用户；为 RAM 用户授权",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ux.b-end.workbench-operator-receipts",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "待办分发范围、超时及回看原单工作台",
+      "summary": "只保留一次有效任务及历史处理人；离岗账号不能继续处理，接手岗位可沿原单追状态。迟到通知不恢复已完成任务。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.admin",
+        "terminal": "terminal.ops"
+      },
+      "scope": "待办分发范围、超时及回看原单，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "只保留一次有效任务及历史处理人；离岗账号不能继续处理，接手岗位可沿原单追状态。迟到通知不恢复已完成任务。",
+        "navigation": "业务工作台 / 待办与异常 / 来源延迟和接手",
+        "layout": "左侧按交易键定位原记录，右侧逐个核对业务输入、处置依据和下游回执。",
+        "elements": "待办、原单及来源用于聚合消息和任务属于同一意图。当前负责人和数据范围用于验证接手方许可。来源查询和办理回执用于区分实际完成或同步迟到。",
+        "actions": "核对并发起复核。只保留一次有效任务及历史处理人；离岗账号不能继续处理，接手岗位可沿原单追状态。迟到通知不恢复已完成任务。。",
+        "states": "待核。原凭证、适用版本或有权回执不足。原系统超时，保留当前有权可见的数据和最后可信时间。权限变化须重新检查操作，不能从待办存在推断可办。。",
+        "permissions": "岗位运营与组织管理员可读取被授权的主体及出单范围。会产生账变或投放承诺的动作需要经有权岗位批准。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "只保留一次有效任务及历史处理人；离岗账号不能继续处理，接手岗位可沿原单追状态。迟到通知不恢复已完成任务。"
+        }
+      ]
+    },
+    {
+      "id": "flow.b-end.workbench-operator-receipts",
+      "version": 1,
+      "type": "FLOW",
+      "title": "待办分发范围、超时及回看原单协作流程",
+      "summary": "只保留一次有效任务及历史处理人；离岗账号不能继续处理，接手岗位可沿原单追状态。迟到通知不恢复已完成任务。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.admin",
+        "terminal": "terminal.ops"
+      },
+      "scope": "待办分发范围、超时及回看原单，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "运营查看负责五个门店的待审批列表。任务 T4 原属 A，A 离岗，用户 B 接手时审批服务状态未知，监控还有晚到通知。",
+        "steps": "收集任务；接手与原系统办理；监控与关单",
+        "branches": "未知留最后可证状态；等待来源时保留未决；来源异常续办不重放业务；T4 待办；有权确认的回执"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "只保留一次有效任务及历史处理人；离岗账号不能继续处理，接手岗位可沿原单追状态。迟到通知不恢复已完成任务。"
+        }
+      ]
+    },
+    {
+      "id": "check.b-end.workbench-operator-receipts",
+      "version": 1,
+      "type": "CHECK",
+      "title": "待办分发范围、超时及回看原单验收",
+      "summary": "只保留一次有效任务及历史处理人；离岗账号不能继续处理，接手岗位可沿原单追状态。迟到通知不恢复已完成任务。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.admin",
+        "terminal": "terminal.ops"
+      },
+      "scope": "待办分发范围、超时及回看原单，核对原单、版本、权威回执及失败恢复。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "运营查看负责五个门店的待审批列表。任务 T4 原属 A，A 离岗，用户 B 接手时审批服务状态未知，监控还有晚到通知。",
+        "action": "由权威原单与任务键生成当前可办状态。查看摘要、履约状态和来源延迟；在任务队列内复核接手权限，只有原系统合法回执才能推进关闭。独立统计待办、来源延迟和阻挡。",
+        "assertions": "只保留一次有效任务及历史处理人；离岗账号不能继续处理，接手岗位可沿原单追状态。迟到通知不恢复已完成任务。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "只保留一次有效任务及历史处理人；离岗账号不能继续处理，接手岗位可沿原单追状态。迟到通知不恢复已完成任务。"
+        }
+      ]
+    },
+    {
+      "id": "scn.admin.shared-list-acceptance",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "筛选、批量预览与范围变化",
+      "summary": "跨页结果包含已勾选行的稳定标识，未选中的记录保持原状，跨作用范围拒绝。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.admin",
+        "terminal": "terminal.ops"
+      },
+      "scope": "筛选、批量预览与范围变化，只在当前岗位授权与真实业务对象上核对。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "收货列表打开分页后又插入一条新到记录，值班想提交选中批次的复核。",
+        "path": "先冻结筛选和所选行快照；筛选变更时重新告知作用范围。按当前授权预览受理回执与拒绝原因。",
+        "outcome": "跨页结果包含已勾选行的稳定标识，未选中的记录保持原状，跨作用范围拒绝。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "跨页结果包含已勾选行的稳定标识，未选中的记录保持原状，跨作用范围拒绝。"
+        }
+      ]
+    },
+    {
+      "id": "check.admin.shared-list-acceptance",
+      "version": 1,
+      "type": "CHECK",
+      "title": "筛选、批量预览与范围变化验收",
+      "summary": "跨页结果包含已勾选行的稳定标识，未选中的记录保持原状，跨作用范围拒绝。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.admin",
+        "terminal": "terminal.ops"
+      },
+      "scope": "筛选、批量预览与范围变化，只在当前岗位授权与真实业务对象上核对。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "收货列表打开分页后又插入一条新到记录，值班想提交选中批次的复核。",
+        "action": "先冻结筛选和所选行快照；筛选变更时重新告知作用范围。按当前授权预览受理回执与拒绝原因。",
+        "assertions": "跨页结果包含已勾选行的稳定标识，未选中的记录保持原状，跨作用范围拒绝。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "跨页结果包含已勾选行的稳定标识，未选中的记录保持原状，跨作用范围拒绝。"
+        }
+      ]
+    },
+    {
+      "id": "scn.admin.shared-form-acceptance",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "同表单修改过期版本后的恢复",
+      "summary": "避免重复受理。422 业务错误、范围变化和旧修订各有可见状态。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.admin",
+        "terminal": "terminal.ops"
+      },
+      "scope": "同表单修改过期版本后的恢复，只在当前岗位授权与真实业务对象上核对。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "财务编辑开票说明时主管在另一个终端同时变更状态。旧表单先发，客户端收到超时。",
+        "path": "回查可查原意图、原版本和更新回执。若已提交返回原结果；若冲突展示当前值并让有权人重选可改字段。",
+        "outcome": "避免重复受理。422 业务错误、范围变化和旧修订各有可见状态。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "避免重复受理。422 业务错误、范围变化和旧修订各有可见状态。"
+        }
+      ]
+    },
+    {
+      "id": "check.admin.shared-form-acceptance",
+      "version": 1,
+      "type": "CHECK",
+      "title": "同表单修改过期版本后的恢复验收",
+      "summary": "避免重复受理。422 业务错误、范围变化和旧修订各有可见状态。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.admin",
+        "terminal": "terminal.ops"
+      },
+      "scope": "同表单修改过期版本后的恢复，只在当前岗位授权与真实业务对象上核对。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "财务编辑开票说明时主管在另一个终端同时变更状态。旧表单先发，客户端收到超时。",
+        "action": "回查可查原意图、原版本和更新回执。若已提交返回原结果；若冲突展示当前值并让有权人重选可改字段。",
+        "assertions": "避免重复受理。422 业务错误、范围变化和旧修订各有可见状态。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "避免重复受理。422 业务错误、范围变化和旧修订各有可见状态。"
+        }
+      ]
+    },
+    {
+      "id": "scn.admin.shared-detail-acceptance",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "从聚合卡找到权限内原业务详情",
+      "summary": "从授权入口可复查原单及历史，未有许可的隐私和附件无法回显。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.admin",
+        "terminal": "terminal.ops"
+      },
+      "scope": "从聚合卡找到权限内原业务详情，只在当前岗位授权与真实业务对象上核对。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "审核人从告警打开跨部门客户单，摘要仍显示旧负责人，附件和客户联系字段有独立权限。",
+        "path": "按同一原单核对编号、来源版本、当前授权和业务时间。保持合规摘要，屏蔽敏感字段并给出来源状态或申请入口。",
+        "outcome": "从授权入口可复查原单及历史，未有许可的隐私和附件无法回显。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "从授权入口可复查原单及历史，未有许可的隐私和附件无法回显。"
+        }
+      ]
+    },
+    {
+      "id": "check.admin.shared-detail-acceptance",
+      "version": 1,
+      "type": "CHECK",
+      "title": "从聚合卡找到权限内原业务详情验收",
+      "summary": "从授权入口可复查原单及历史，未有许可的隐私和附件无法回显。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.admin",
+        "terminal": "terminal.ops"
+      },
+      "scope": "从聚合卡找到权限内原业务详情，只在当前岗位授权与真实业务对象上核对。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "审核人从告警打开跨部门客户单，摘要仍显示旧负责人，附件和客户联系字段有独立权限。",
+        "action": "按同一原单核对编号、来源版本、当前授权和业务时间。保持合规摘要，屏蔽敏感字段并给出来源状态或申请入口。",
+        "assertions": "从授权入口可复查原单及历史，未有许可的隐私和附件无法回显。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "从授权入口可复查原单及历史，未有许可的隐私和附件无法回显。"
+        }
+      ]
+    },
+    {
+      "id": "case.admin.original-activity-audit",
+      "version": 1,
+      "type": "CASE",
+      "title": "后台业务审批和组织审计的凭证差异",
+      "summary": "有权操作者只导出指定对象的时间、动作及权威结果。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.admin",
+        "terminal": "terminal.ops"
+      },
+      "scope": "对照后台业务变更、原日志及审核角色可披露内容。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "构拟前员工被移出组织后复盘导入企划，审计员只能查负责组织且近期事件。",
+        "observation": "GitHub 组织审计包含动作、执行者和发生时间，具有特定访问身份。RAM 下资源访问按实体获准范围，业务审核、租户权限和审计导出各自在原系统取证。",
+        "limits": "保留范围、下载权限和字段披露由实际组织合同与数据治理审定。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "有权操作者只导出指定对象的时间、动作及权威结果。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "GitHub 文档描述组织所有者可查看组织成员操作并按事件类型等查询。",
+          "evidence": [
+            {
+              "source": "src.github.organization-audit-log-disclosure",
+              "locator": "Accessing the organization’s audit log；Searching the audit log",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "RAM 用户需授权才能通过控制台或 API 访问资源。",
+          "evidence": [
+            {
+              "source": "src.aliyun.ram-user-permission-boundaries",
+              "locator": "为 RAM 用户授权",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "case.admin.bulk-scope-and-confirm",
+      "version": 1,
+      "type": "CASE",
+      "title": "Jira 批量审查与领域执行差异",
+      "summary": "把批量选择、操作适用性、复核和任务状态分开。",
+      "classification": {
+        "topic": "b-end",
+        "domain": "domain.admin",
+        "terminal": "terminal.ops"
+      },
+      "scope": "批量选择、可用转换、预览与逐项回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "构拟三个订单，一个权限变化，一个原状态改变，执行方在确认前核对作用对象。",
+        "observation": "Jira 可先按搜索筛选并选择事项，再按可用转换填必填值和统一确认。ERPNext 通过工作流状态和角色定义可迁移状态。后台批处理返回逐条成功、拒绝和待查。",
+        "limits": "企业术语、通知、授权及业务可回滚性按具体系统行为核验。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "把批量选择、操作适用性、复核和任务状态分开。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Jira 批量变更先选择受影响事项，再按工作流操作范围检查字段并确认。",
+          "evidence": [
+            {
+              "source": "src.atlassian.jira-bulk-review-receipts",
+              "locator": "Search for and select the list of work items；Transition multiple work items",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "ERPNext 在工作流中定义角色和迁移条件。",
+          "evidence": [
+            {
+              "source": "src.frappe.workflow-state-and-role",
+              "locator": "Workflow states and transitions",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.cap.admin.workbench.has-scenario.scn.b-end.workbench-operator-receipts",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.admin.workbench@1",
+      "target": "scn.b-end.workbench-operator-receipts@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.b-end.workbench-operator-receipts.realized-by.fn.b-end.workbench-operator-receipts",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.b-end.workbench-operator-receipts@1",
+      "target": "fn.b-end.workbench-operator-receipts@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.b-end.workbench-operator-receipts.governs.fn.b-end.workbench-operator-receipts",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.b-end.workbench-operator-receipts@1",
+      "target": "fn.b-end.workbench-operator-receipts@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.b-end.workbench-operator-receipts.related-to.fn.b-end.workbench-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.b-end.workbench-operator-receipts@1",
+      "target": "fn.b-end.workbench-operator-receipts@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.b-end.workbench-operator-receipts.related-to.rule.b-end.workbench-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.b-end.workbench-operator-receipts@1",
+      "target": "rule.b-end.workbench-operator-receipts@1",
+      "reason": "下游操作按原规则和当次回执判断能否执行。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.b-end.workbench-operator-receipts.related-to.flow.b-end.workbench-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.b-end.workbench-operator-receipts@1",
+      "target": "flow.b-end.workbench-operator-receipts@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.b-end.workbench-operator-receipts.related-to.check.b-end.workbench-operator-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "scn.b-end.workbench-operator-receipts@1",
+      "target": "check.b-end.workbench-operator-receipts@1",
+      "reason": "可用原场景输入复做正向与失败分支并对照权威凭证。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.admin.workbench.has-scenario.scn.admin.shared-list-acceptance",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.admin.workbench@1",
+      "target": "scn.admin.shared-list-acceptance@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.check.admin.shared-list-acceptance.related-to.ux.generic.list",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.admin.shared-list-acceptance@1",
+      "target": "ux.generic.list@2",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.admin.shared-list-acceptance.related-to.check.admin.shared-list-acceptance",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "scn.admin.shared-list-acceptance@1",
+      "target": "check.admin.shared-list-acceptance@1",
+      "reason": "以实际这类后台控件配合原业务证据重复测试。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.admin.workbench.has-scenario.scn.admin.shared-form-acceptance",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.admin.workbench@1",
+      "target": "scn.admin.shared-form-acceptance@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.check.admin.shared-form-acceptance.related-to.ux.generic.form",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.admin.shared-form-acceptance@1",
+      "target": "ux.generic.form@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.admin.shared-form-acceptance.related-to.check.admin.shared-form-acceptance",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "scn.admin.shared-form-acceptance@1",
+      "target": "check.admin.shared-form-acceptance@1",
+      "reason": "以实际这类后台控件配合原业务证据重复测试。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.admin.workbench.has-scenario.scn.admin.shared-detail-acceptance",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.admin.workbench@1",
+      "target": "scn.admin.shared-detail-acceptance@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.check.admin.shared-detail-acceptance.related-to.ux.generic.detail",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.admin.shared-detail-acceptance@1",
+      "target": "ux.generic.detail@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.admin.shared-detail-acceptance.related-to.check.admin.shared-detail-acceptance",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "scn.admin.shared-detail-acceptance@1",
+      "target": "check.admin.shared-detail-acceptance@1",
+      "reason": "以实际这类后台控件配合原业务证据重复测试。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.case.admin.original-activity-audit.related-to.check.operation.audit.acceptance",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "case.admin.original-activity-audit@1",
+      "target": "check.operation.audit.acceptance@1",
+      "reason": "回查原场景的权限变化与审计导出。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.case.admin.bulk-scope-and-confirm.related-to.check.operation.bulk.acceptance",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "case.admin.bulk-scope-and-confirm@1",
+      "target": "check.operation.bulk.acceptance@1",
+      "reason": "沿真实确认动作评审受授权范围的逐项回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    }
+  ]
+}

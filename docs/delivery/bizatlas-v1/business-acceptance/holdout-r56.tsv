@@ -1,0 +1,13 @@
+id	task	question	module	proof_ids
+HO01	OPERATE	昨晚已经停掉华南的投放，今早却多了展示。该先查送达时间还是查到账时间？	discovery.delivery	scn.ads.two-region-delivery.pause,flow.ads.two-region-delivery,check.ads.two-region-delivery
+HO02	OPERATE	市场同事把某个 SKU 的型号同义词反向配置了，精确查询也受牵连。发布前怎样拦住？	discovery.synonyms	rule.search.protected-query-order,check.search.exact-term-guard,ux.search.synonym-change-review
+HO03	OPERATE	批量导入客户时前两行其实写进去了，后半部分网络断了。怎么让财务只续办确认失败的行？	b-end.exchange	ux.admin.import-recovery-desk,fn.admin.retry-uncommitted-import-rows,scn.admin.import-recovery-revision
+HO04	DESIGN	用户通过拉新链接来买，首单没出库就申请全退了，已发给邀请人的奖励怎么追？	marketing.invite	ux.growth.referral-reward.settle,flow.growth.referral-reward,check.growth.referral-reward
+HO05	DEVELOP	正处理积分退款时跨过了效期截止，原批次的积分能否复活，怎么避免两边各写一次？	membership.points	check.points.expiry-refund-race,rule.points.expiry-and-holds,flow.points.order-reward-reversal
+HO06	OPERATE	店已经停接单，客服还能看之前的纠纷吗，财务在哪核对资金何时能退？	ecommerce.store	scn.shop.exit-open-orders,ux.shop.exit-open-orders,check.shop.exit-open-orders
+HO07	DEVELOP	合作商家把应用权限收回了，支持团队还能替这个店重发昨天失败的通知吗？	open-platform.webhook	rule.integration.revoked-replay,check.integration.revoked-replay,access.integration.installation-boundaries
+HO08	OPERATE	库内盘点期间调拨收尾，先来的仓库回执与冻结的账本有差异，先追哪个凭证？	erp.inventory	check.erp.count-movement-source,ux.erp.count-movement-source,rule.erp.count-movement-source
+HO09	OPERATE	活动的回传量和实际该付款的有效人数相差很大，渠道说有一条线索重复，我怎么查行动价？	commercialization.cpa	check.commercial.cpa-ops,rule.commercial.cpa-ops,ux.commercial.cpa-ops
+HO10	DESIGN	厂里把已封存的一批成品退回来，想查返工以后原生产批号及放行记录。	manufacturing.quality-disposition	check.p2m.closed-lot
+HO11	OPERATE	商家按月订购的席位，新客价格改了。老客下一次出账的时候应该看哪个凭证？	commercialization.offer	ux.commercial.offer-ops,rule.commercial.offer-ops,check.commercial.offer-ops
+HO12	OPERATE	平台复核一篇被举报文章，作者能看到举报人的名字吗，客服应该给什么证据？	community.moderation	access.community.evidence-visibility,check.community.evidence-visibility,rule.community.decision-and-effect
