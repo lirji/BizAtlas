@@ -4,6 +4,7 @@
 
 | 版本 | 变更入口 |
 | --- | --- |
+| V1.0 薄弱项与运营补齐 · 探索发行 43–45 | [矩阵、建设任务回执、搜推广告、C 端及营销批次](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#r4345-补齐与薄弱项走查) |
 | V1.0 模块完整性 · 探索发行 40–42 | [运行盘点、矩阵、注册登录、高复用模块与精确引用](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#模块完整性专项) |
 | V1.0 P2M、SaaS 与接续链路 · 探索发行 37–39 | [制造、SaaS、月结和会签](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#p2msaas-与接续链路) · [六条链路和后续任务](docs/delivery/bizatlas-v1/DELIVERY_PLAN.md#企业经营的六条端到端链路) |
 | V1.0 订单到收款 · 探索发行 35、36 | [企业销售、应收、审批与存量复核](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#订单到收款与审批协同) · [运行及后续建设](docs/delivery/bizatlas-v1/DELIVERY_PLAN.md#企业经营的六条端到端链路) |

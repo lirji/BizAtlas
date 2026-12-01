@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-45",
+  "id": "pkg.module.flash-sale-stock",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "秒杀研究参考",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "针对定时秒杀的库存配额、用户限购、短占用、关单和实际履约。支付与库存各有权威状态。",
+  "members": [
+    {
+      "ref": "cap.completeness.flash-sale-stock@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 秒杀最后一件、支付占用及释放"
+    },
+    {
+      "ref": "scn.completeness.flash-sale-stock@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 秒杀最后一件、支付占用及释放场景"
+    },
+    {
+      "ref": "fn.completeness.flash-sale-stock.review@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 秒杀最后一件、支付占用及释放操作"
+    },
+    {
+      "ref": "rule.completeness.flash-sale-stock.control@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 秒杀最后一件、支付占用及释放规则"
+    },
+    {
+      "ref": "ux.completeness.flash-sale-stock.workspace@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 秒杀最后一件、支付占用及释放页面"
+    },
+    {
+      "ref": "flow.completeness.flash-sale-stock.handoff@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 秒杀最后一件、支付占用及释放流程"
+    },
+    {
+      "ref": "metric.completeness.flash-sale-stock.measure@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 有效超卖率"
+    },
+    {
+      "ref": "check.completeness.flash-sale-stock.acceptance@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 秒杀最后一件、支付占用及释放验收"
+    },
+    {
+      "ref": "case.completeness.flash-sale-stock.comparison@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 秒杀最后一件、支付占用及释放的产品差异及构拟案例"
+    },
+    {
+      "ref": "fn.campaign.reserve-units@1",
+      "role": "REQUIRED",
+      "reason": "用于追查操作上游或原规则边界。"
+    },
+    {
+      "ref": "scn.campaign.final-unit@1",
+      "role": "REQUIRED",
+      "reason": "用于追查操作上游或原规则边界。"
+    }
+  ],
+  "relations": [
+    "rel.cap.completeness.flash-sale-stock.has-scenario.scn.completeness.flash-sale-stock@1",
+    "rel.scn.completeness.flash-sale-stock.realized-by.fn.completeness.flash-sale-stock.review@1",
+    "rel.rule.completeness.flash-sale-stock.control.governs.fn.completeness.flash-sale-stock.review@1",
+    "rel.ux.completeness.flash-sale-stock.workspace.related-to.fn.completeness.flash-sale-stock.review@1",
+    "rel.check.completeness.flash-sale-stock.acceptance.related-to.flow.completeness.flash-sale-stock.handoff@1",
+    "rel.cap.completeness.flash-sale-stock.references.case.completeness.flash-sale-stock.comparison@1",
+    "rel.cap.completeness.flash-sale-stock.references.flow.completeness.flash-sale-stock.handoff@1",
+    "rel.fn.completeness.flash-sale-stock.review.references.metric.completeness.flash-sale-stock.measure@1",
+    "rel.cap.completeness.flash-sale-stock.references.fn.campaign.reserve-units@1",
+    "rel.cap.completeness.flash-sale-stock.references.scn.campaign.final-unit@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "抖音单品直降及秒杀招商平台入口已定位，页面原文需要授权渲染。活动价格、限购和承诺释放遵从实际渠道配置。"
+  ],
+  "reviewTrigger": "来源、企业规则或系统职责范围变化时复核"
+}

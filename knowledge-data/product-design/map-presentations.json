@@ -687,6 +687,56 @@
         "flow.completeness.consumer-feedback.handoff@1",
         "check.completeness.consumer-feedback.acceptance@1"
       ]
+    },
+    "module.discovery.retrieval": {
+      "depth": "D2",
+      "since": 45,
+      "anchors": [
+        "cap.completeness.retrieval-diagnostics@1",
+        "ux.completeness.retrieval-diagnostics.workspace@1",
+        "flow.completeness.retrieval-diagnostics.handoff@1",
+        "check.completeness.retrieval-diagnostics.acceptance@1"
+      ]
+    },
+    "module.discovery.cold-start": {
+      "depth": "D2",
+      "since": 45,
+      "anchors": [
+        "cap.completeness.recommendation-fallback@1",
+        "ux.completeness.recommendation-fallback.workspace@1",
+        "flow.completeness.recommendation-fallback.handoff@1",
+        "check.completeness.recommendation-fallback.acceptance@1"
+      ]
+    },
+    "module.c-end.product": {
+      "depth": "D2",
+      "since": 45,
+      "anchors": [
+        "cap.completeness.pdp-choice@1",
+        "ux.completeness.pdp-choice.workspace@1",
+        "flow.completeness.pdp-choice.handoff@1",
+        "check.completeness.pdp-choice.acceptance@1"
+      ]
+    },
+    "module.marketing.threshold": {
+      "depth": "D2",
+      "since": 45,
+      "anchors": [
+        "cap.completeness.threshold-promotion@1",
+        "ux.completeness.threshold-promotion.workspace@1",
+        "flow.completeness.threshold-promotion.handoff@1",
+        "check.completeness.threshold-promotion.acceptance@1"
+      ]
+    },
+    "module.marketing.flash-sale": {
+      "depth": "D2",
+      "since": 45,
+      "anchors": [
+        "cap.completeness.flash-sale-stock@1",
+        "ux.completeness.flash-sale-stock.workspace@1",
+        "flow.completeness.flash-sale-stock.handoff@1",
+        "check.completeness.flash-sale-stock.acceptance@1"
+      ]
     }
   },
   "flows": {

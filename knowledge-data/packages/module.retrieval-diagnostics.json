@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-45",
+  "id": "pkg.module.retrieval-diagnostics",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "召回策略研究参考",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "定位候选在哪一路、哪个裁决阶段消失，操作在授权地区和实验配置内执行。",
+  "members": [
+    {
+      "ref": "cap.completeness.retrieval-diagnostics@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 多路召回缺失诊断"
+    },
+    {
+      "ref": "scn.completeness.retrieval-diagnostics@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 多路召回缺失诊断场景"
+    },
+    {
+      "ref": "fn.completeness.retrieval-diagnostics.review@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 多路召回缺失诊断操作"
+    },
+    {
+      "ref": "rule.completeness.retrieval-diagnostics.control@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 多路召回缺失诊断规则"
+    },
+    {
+      "ref": "ux.completeness.retrieval-diagnostics.workspace@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 多路召回缺失诊断页面"
+    },
+    {
+      "ref": "flow.completeness.retrieval-diagnostics.handoff@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 多路召回缺失诊断流程"
+    },
+    {
+      "ref": "metric.completeness.retrieval-diagnostics.measure@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 有原因的无结果比例"
+    },
+    {
+      "ref": "check.completeness.retrieval-diagnostics.acceptance@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 多路召回缺失诊断验收"
+    },
+    {
+      "ref": "case.completeness.retrieval-diagnostics.comparison@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 多路召回缺失诊断的产品差异及构拟案例"
+    },
+    {
+      "ref": "fn.search.query-replay@1",
+      "role": "REQUIRED",
+      "reason": "用于追查操作上游或原规则边界。"
+    },
+    {
+      "ref": "rule.search.manual-placement@1",
+      "role": "REQUIRED",
+      "reason": "用于追查操作上游或原规则边界。"
+    },
+    {
+      "ref": "metric.search.zero-result-rate@1",
+      "role": "REQUIRED",
+      "reason": "用于追查操作上游或原规则边界。"
+    },
+    {
+      "ref": "cap.search.retrieval@2",
+      "role": "REQUIRED",
+      "reason": "用于追查操作上游或原规则边界。"
+    }
+  ],
+  "relations": [
+    "rel.cap.completeness.retrieval-diagnostics.has-scenario.scn.completeness.retrieval-diagnostics@1",
+    "rel.scn.completeness.retrieval-diagnostics.realized-by.fn.completeness.retrieval-diagnostics.review@1",
+    "rel.rule.completeness.retrieval-diagnostics.control.governs.fn.completeness.retrieval-diagnostics.review@1",
+    "rel.ux.completeness.retrieval-diagnostics.workspace.related-to.fn.completeness.retrieval-diagnostics.review@1",
+    "rel.check.completeness.retrieval-diagnostics.acceptance.related-to.flow.completeness.retrieval-diagnostics.handoff@1",
+    "rel.cap.completeness.retrieval-diagnostics.references.case.completeness.retrieval-diagnostics.comparison@1",
+    "rel.cap.completeness.retrieval-diagnostics.references.flow.completeness.retrieval-diagnostics.handoff@1",
+    "rel.fn.completeness.retrieval-diagnostics.review.references.metric.completeness.retrieval-diagnostics.measure@1",
+    "rel.cap.completeness.retrieval-diagnostics.references.fn.search.query-replay@1",
+    "rel.cap.completeness.retrieval-diagnostics.references.rule.search.manual-placement@1",
+    "rel.cap.completeness.retrieval-diagnostics.references.metric.search.zero-result-rate@1",
+    "rel.cap.completeness.retrieval-diagnostics.references.cap.search.retrieval@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "实际商品索引更新时间、渠道资格范围、阈值与测试语料待核验。"
+  ],
+  "reviewTrigger": "来源、企业规则或系统职责范围变化时复核"
+}

@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-45",
+  "id": "pkg.module.recommendation-fallback",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "冷启动研究参考",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "新客、匿名和新商品推荐的兜底规则。资源位明示推荐目的、池及禁入条件，实际结果以有效商品可售为前提。",
+  "members": [
+    {
+      "ref": "cap.completeness.recommendation-fallback@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 新客推荐空候选与资源位兜底"
+    },
+    {
+      "ref": "scn.completeness.recommendation-fallback@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 新客推荐空候选与资源位兜底场景"
+    },
+    {
+      "ref": "fn.completeness.recommendation-fallback.review@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 新客推荐空候选与资源位兜底操作"
+    },
+    {
+      "ref": "rule.completeness.recommendation-fallback.control@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 新客推荐空候选与资源位兜底规则"
+    },
+    {
+      "ref": "ux.completeness.recommendation-fallback.workspace@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 新客推荐空候选与资源位兜底页面"
+    },
+    {
+      "ref": "flow.completeness.recommendation-fallback.handoff@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 新客推荐空候选与资源位兜底流程"
+    },
+    {
+      "ref": "metric.completeness.recommendation-fallback.measure@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 兜底曝光后的新增有效加购"
+    },
+    {
+      "ref": "check.completeness.recommendation-fallback.acceptance@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 新客推荐空候选与资源位兜底验收"
+    },
+    {
+      "ref": "case.completeness.recommendation-fallback.comparison@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 新客推荐空候选与资源位兜底的产品差异及构拟案例"
+    },
+    {
+      "ref": "cap.reco.discovery@2",
+      "role": "REQUIRED",
+      "reason": "用于追查操作上游或原规则边界。"
+    },
+    {
+      "ref": "cap.discovery.product-profile@1",
+      "role": "REQUIRED",
+      "reason": "用于追查操作上游或原规则边界。"
+    }
+  ],
+  "relations": [
+    "rel.cap.completeness.recommendation-fallback.has-scenario.scn.completeness.recommendation-fallback@1",
+    "rel.scn.completeness.recommendation-fallback.realized-by.fn.completeness.recommendation-fallback.review@1",
+    "rel.rule.completeness.recommendation-fallback.control.governs.fn.completeness.recommendation-fallback.review@1",
+    "rel.ux.completeness.recommendation-fallback.workspace.related-to.fn.completeness.recommendation-fallback.review@1",
+    "rel.check.completeness.recommendation-fallback.acceptance.related-to.flow.completeness.recommendation-fallback.handoff@1",
+    "rel.cap.completeness.recommendation-fallback.references.case.completeness.recommendation-fallback.comparison@1",
+    "rel.cap.completeness.recommendation-fallback.references.flow.completeness.recommendation-fallback.handoff@1",
+    "rel.fn.completeness.recommendation-fallback.review.references.metric.completeness.recommendation-fallback.measure@1",
+    "rel.cap.completeness.recommendation-fallback.references.cap.reco.discovery@1",
+    "rel.cap.completeness.recommendation-fallback.references.cap.discovery.product-profile@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "真实新客画像许可、实验分流、公平性与商家权重规则需用授权账户和样本核验。"
+  ],
+  "reviewTrigger": "来源、企业规则或系统职责范围变化时复核"
+}

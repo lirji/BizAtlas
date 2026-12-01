@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-45",
+  "id": "pkg.module.pdp-choice",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "商品详情研究参考",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "从列表进入多 SKU 消费品页面，核对规格、活动价格及配送。采用可回到原筛选范围的通用设计。",
+  "members": [
+    {
+      "ref": "cap.completeness.pdp-choice@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 商品详情的规格、履约与购买确认"
+    },
+    {
+      "ref": "scn.completeness.pdp-choice@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 商品详情的规格、履约与购买确认场景"
+    },
+    {
+      "ref": "fn.completeness.pdp-choice.review@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 商品详情的规格、履约与购买确认操作"
+    },
+    {
+      "ref": "rule.completeness.pdp-choice.control@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 商品详情的规格、履约与购买确认规则"
+    },
+    {
+      "ref": "ux.completeness.pdp-choice.workspace@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 商品详情的规格、履约与购买确认页面"
+    },
+    {
+      "ref": "flow.completeness.pdp-choice.handoff@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 商品详情的规格、履约与购买确认流程"
+    },
+    {
+      "ref": "metric.completeness.pdp-choice.measure@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 规格选择后加购率"
+    },
+    {
+      "ref": "check.completeness.pdp-choice.acceptance@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 商品详情的规格、履约与购买确认验收"
+    },
+    {
+      "ref": "case.completeness.pdp-choice.comparison@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 商品详情的规格、履约与购买确认的产品差异及构拟案例"
+    },
+    {
+      "ref": "cap.ecommerce.cart@1",
+      "role": "REQUIRED",
+      "reason": "用于追查操作上游或原规则边界。"
+    },
+    {
+      "ref": "ux.completeness.cart-recovery.workspace@1",
+      "role": "REQUIRED",
+      "reason": "用于追查操作上游或原规则边界。"
+    }
+  ],
+  "relations": [
+    "rel.cap.completeness.pdp-choice.has-scenario.scn.completeness.pdp-choice@1",
+    "rel.scn.completeness.pdp-choice.realized-by.fn.completeness.pdp-choice.review@1",
+    "rel.rule.completeness.pdp-choice.control.governs.fn.completeness.pdp-choice.review@1",
+    "rel.ux.completeness.pdp-choice.workspace.related-to.fn.completeness.pdp-choice.review@1",
+    "rel.check.completeness.pdp-choice.acceptance.related-to.flow.completeness.pdp-choice.handoff@1",
+    "rel.cap.completeness.pdp-choice.references.case.completeness.pdp-choice.comparison@1",
+    "rel.cap.completeness.pdp-choice.references.flow.completeness.pdp-choice.handoff@1",
+    "rel.fn.completeness.pdp-choice.review.references.metric.completeness.pdp-choice.measure@1",
+    "rel.cap.completeness.pdp-choice.references.cap.ecommerce.cart@1",
+    "rel.cap.completeness.pdp-choice.references.ux.completeness.cart-recovery.workspace@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "京东、淘宝登录内商品详情对地址、券和地区价格的差异仍需实机及授权材料。公开产品界面只链接。"
+  ],
+  "reviewTrigger": "来源、企业规则或系统职责范围变化时复核"
+}

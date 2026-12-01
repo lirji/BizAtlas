@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-45",
+  "id": "pkg.module.threshold-promotion",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "满减满折研究参考",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "处理单币种金额门槛活动，支持符合范围的商品金额、订单级优惠与行级分摊，以及按原单规则退款。",
+  "members": [
+    {
+      "ref": "cap.completeness.threshold-promotion@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 满减满折门槛、叠加与退款分摊"
+    },
+    {
+      "ref": "scn.completeness.threshold-promotion@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 满减满折门槛、叠加与退款分摊场景"
+    },
+    {
+      "ref": "fn.completeness.threshold-promotion.review@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 满减满折门槛、叠加与退款分摊操作"
+    },
+    {
+      "ref": "rule.completeness.threshold-promotion.control@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 满减满折门槛、叠加与退款分摊规则"
+    },
+    {
+      "ref": "ux.completeness.threshold-promotion.workspace@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 满减满折门槛、叠加与退款分摊页面"
+    },
+    {
+      "ref": "flow.completeness.threshold-promotion.handoff@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 满减满折门槛、叠加与退款分摊流程"
+    },
+    {
+      "ref": "metric.completeness.threshold-promotion.measure@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 门槛解释完整率"
+    },
+    {
+      "ref": "check.completeness.threshold-promotion.acceptance@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 满减满折门槛、叠加与退款分摊验收"
+    },
+    {
+      "ref": "case.completeness.threshold-promotion.comparison@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 满减满折门槛、叠加与退款分摊的产品差异及构拟案例"
+    },
+    {
+      "ref": "fn.coupon.publish@1",
+      "role": "REQUIRED",
+      "reason": "用于追查操作上游或原规则边界。"
+    },
+    {
+      "ref": "rule.coupon.stacking@1",
+      "role": "REQUIRED",
+      "reason": "用于追查操作上游或原规则边界。"
+    }
+  ],
+  "relations": [
+    "rel.cap.completeness.threshold-promotion.has-scenario.scn.completeness.threshold-promotion@1",
+    "rel.scn.completeness.threshold-promotion.realized-by.fn.completeness.threshold-promotion.review@1",
+    "rel.rule.completeness.threshold-promotion.control.governs.fn.completeness.threshold-promotion.review@1",
+    "rel.ux.completeness.threshold-promotion.workspace.related-to.fn.completeness.threshold-promotion.review@1",
+    "rel.check.completeness.threshold-promotion.acceptance.related-to.flow.completeness.threshold-promotion.handoff@1",
+    "rel.cap.completeness.threshold-promotion.references.case.completeness.threshold-promotion.comparison@1",
+    "rel.cap.completeness.threshold-promotion.references.flow.completeness.threshold-promotion.handoff@1",
+    "rel.fn.completeness.threshold-promotion.review.references.metric.completeness.threshold-promotion.measure@1",
+    "rel.cap.completeness.threshold-promotion.references.fn.coupon.publish@1",
+    "rel.cap.completeness.threshold-promotion.references.rule.coupon.stacking@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "国内满减、平台补贴叠加及四舍五入规则需要获取可读官方条文或授权结算样本。"
+  ],
+  "reviewTrigger": "来源、企业规则或系统职责范围变化时复核"
+}

@@ -4,6 +4,7 @@
 
 | 内容 | 入口 |
 | --- | --- |
+| 模块岗位设计与异常走查 | [R43 广告、购物车与买赠](module-completeness-r43/README.md) · [R44 调试、佣金、库存及反馈](module-completeness-r44/README.md) · [R45 召回、推荐、商详和促销](module-completeness-r45/README.md) |
 | 业务地图与系统模块 | [目录说明](catalogs/README.md) · [当前机器目录](catalogs/index.json) |
 | 电商交易 | [原店铺试编](ecommerce/README.md) · [店铺、商品、订单、支付及售后](ecommerce-foundation/README.md) |
 | 电商业务系统 | [价格、库存与履约](ecommerce-commerce-support/README.md) · [订单与跨系统协作](commerce-order-depth/README.md) · [订单中心系统设计走查](commerce-order-depth/订单中心系统设计走查.md) |

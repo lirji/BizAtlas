@@ -2961,7 +2961,7 @@
       "official": true,
       "dimensions": [
         "domestic",
-        "rules"
+        "rule"
       ],
       "reviewStatus": "ACCESSED",
       "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
@@ -3085,6 +3085,111 @@
     "src.apple.feedback-assistant-flow": {
       "product": "Apple Feedback Assistant",
       "publisherGroup": "Apple",
+      "official": true,
+      "dimensions": [
+        "international",
+        "operations",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.elastic.retriever-819": {
+      "product": "Elasticsearch 8.19",
+      "publisherGroup": "Elastic",
+      "official": true,
+      "dimensions": [
+        "international",
+        "implementation"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.algolia.relevance-visual-editor": {
+      "product": "Algolia Visual Editor",
+      "publisherGroup": "Algolia",
+      "official": true,
+      "dimensions": [
+        "international",
+        "operations",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.algolia.recommend-fallback": {
+      "product": "Algolia Recommend · 2025-12",
+      "publisherGroup": "Algolia",
+      "official": true,
+      "dimensions": [
+        "international",
+        "api"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.shopify.search-discovery-recos": {
+      "product": "Shopify Search & Discovery",
+      "publisherGroup": "Shopify",
+      "official": true,
+      "dimensions": [
+        "international",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.apple.iphone-shopping-cn": {
+      "product": "Apple 中国大陆在线商店 · 公开页",
+      "publisherGroup": "Apple",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "product",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.dynamics365.inventory-aware-plp": {
+      "product": "Dynamics 365 Commerce",
+      "publisherGroup": "Microsoft",
+      "official": true,
+      "dimensions": [
+        "international",
+        "operations",
+        "product"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.shopify.amount-off-requirements": {
+      "product": "Shopify Admin 在线商店",
+      "publisherGroup": "Shopify",
+      "official": true,
+      "dimensions": [
+        "international",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.shopify.discount-combination-selection": {
+      "product": "Shopify Admin 在线商店",
+      "publisherGroup": "Shopify",
+      "official": true,
+      "dimensions": [
+        "international",
+        "operations",
+        "rule"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.shopify.stock-commitment-states": {
+      "product": "Shopify Admin 库存",
+      "publisherGroup": "Shopify",
       "official": true,
       "dimensions": [
         "international",
