@@ -1,0 +1,1069 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-31",
+  "batchId": "batch.erp-business-landscape",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "cap.erp.operating-map",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "企业经营资源与单据地图",
+      "summary": "ERP 用统一主数据关联业务承诺、实体交接和财务记录，支持企业协同。部署可由一个套件或多系统组合完成。",
+      "classification": {
+        "topic": "erp",
+        "domain": "domain.erp-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向经营、实施和产品岗位，建立从主数据到采购、销售、库存、生产、财务核算和经营分析的共同业务版图。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "让采购、销售、仓库、生产、财务引用同一主档及行级交易来源，以便核对经营结果。",
+        "boundary": "保留外部 CRM、SRM、WMS、SCM 的职责和权威状态。集团、贸易、制造的边界和适用模块需各自确认。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "ERP 用统一主数据关联业务承诺、实体交接和财务记录，支持企业协同。部署可由一个套件或多系统组合完成。"
+        }
+      ]
+    },
+    {
+      "id": "scn.erp.operating-map",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "贸易与制造企业如何裁剪 ERP",
+      "summary": "按实际经营流程确定一期模块，并记录可外接的系统。",
+      "classification": {
+        "topic": "erp",
+        "domain": "domain.erp-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向经营、实施和产品岗位，建立从主数据到采购、销售、库存、生产、财务核算和经营分析的共同业务版图。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "实施负责人梳理一家采购原料、组装产品并向企业客户销售的构拟公司。",
+        "path": "先确认物料、计量单位和核算组织；贯通采购收货及应付；确认销售交付及应收；有自营生产时再启用 BOM、领料和完工；最后核对库存价值和毛利。",
+        "outcome": "输出角色、模块、责任凭证和分期，生产、库存和财务之间的回执独立。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按实际经营流程确定一期模块，并记录可外接的系统。"
+        }
+      ]
+    },
+    {
+      "id": "cap.erp.master-data",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "主数据与组织基线",
+      "summary": "组织、仓库、客户、供应商、物料与计量单位为业务单据提供可追溯的统一引用。",
+      "classification": {
+        "topic": "erp",
+        "domain": "domain.erp-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "组织、仓库、客户、供应商、物料与计量单位为业务单据提供可追溯的统一引用。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "将业务决策落实到负责人和可追溯单据。",
+        "boundary": "多组织共享、条码变更与生效时点待研究。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "组织、仓库、客户、供应商、物料与计量单位为业务单据提供可追溯的统一引用。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "ERPNext 的物料档案可保存库存计量单位和换算，以及业务默认值。",
+          "evidence": [
+            {
+              "source": "src.frappe.item",
+              "locator": "Item > Units of Measure / Defaults",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.erp.master-data",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "跨部门切换采购包装单位",
+      "summary": "一箱包含十件时，采购行保留箱数与换算快照，库存用件记账。",
+      "classification": {
+        "topic": "erp",
+        "domain": "domain.erp-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "组织、仓库、客户、供应商、物料与计量单位为业务单据提供可追溯的统一引用。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "采购希望以箱订货，仓库继续按件盘点。",
+        "path": "检查单位及换算、发布生效版本、保留旧订单快照、从收货回链原单位。",
+        "outcome": "新订单按新规则计量，历史订单不被回写。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "一箱包含十件时，采购行保留箱数与换算快照，库存用件记账。"
+        }
+      ]
+    },
+    {
+      "id": "cap.erp.sales",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "销售订单与交付",
+      "summary": "销售侧把报价或合同转为可承诺的交付行，跟踪出库、开票、应收和退回。",
+      "classification": {
+        "topic": "erp",
+        "domain": "domain.erp-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "销售侧把报价或合同转为可承诺的交付行，跟踪出库、开票、应收和退回。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "将业务决策落实到负责人和可追溯单据。",
+        "boundary": "信用占用、跨仓履约、退货折让和渠道归属待 D2。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "销售侧把报价或合同转为可承诺的交付行，跟踪出库、开票、应收和退回。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "ERPNext 销售订单保存客户、数量和交付约定，可据以生成 Delivery Note 或销售发票。",
+          "evidence": [
+            {
+              "source": "src.frappe.sales-order",
+              "locator": "Sales Order > Submit and next steps",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.erp.sales",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "企业客户拆批交货",
+      "summary": "同一个销售订单可以按实际发货进度追踪，开票和收款记录单独保存。",
+      "classification": {
+        "topic": "erp",
+        "domain": "domain.erp-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "销售侧把报价或合同转为可承诺的交付行，跟踪出库、开票、应收和退回。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "客户要求先交 30 件，剩余 70 件下周到。",
+        "path": "确认合同与交付日期；生成首批出库并保留原销售行；核对待交余量及后续应收。",
+        "outcome": "订单未交 70 件，发货和应收凭证可直接回链。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "同一个销售订单可以按实际发货进度追踪，开票和收款记录单独保存。"
+        }
+      ]
+    },
+    {
+      "id": "cap.erp.inventory",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "库存账与盘点",
+      "summary": "库存账按组织、仓库、物料和适用批次记录收发存，支持核对数量和价值。",
+      "classification": {
+        "topic": "erp",
+        "domain": "domain.erp-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "库存账按组织、仓库、物料和适用批次记录收发存，支持核对数量和价值。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "将业务决策落实到负责人和可追溯单据。",
+        "boundary": "在制品、寄售、库存价值重算及 WMS 库位级状态待展开。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "库存账按组织、仓库、物料和适用批次记录收发存，支持核对数量和价值。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "ERPNext 可指定物料、仓库、数量和估价进行盘点调整。",
+          "evidence": [
+            {
+              "source": "src.frappe.stock-reconciliation",
+              "locator": "Stock Reconciliation > How to create a Stock Reconciliation",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.erp.inventory",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "实盘与库存账差异",
+      "summary": "盘点人记录实数和时点，主管核对盘点期间移动再决定是否过账。",
+      "classification": {
+        "topic": "erp",
+        "domain": "domain.erp-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "库存账按组织、仓库、物料和适用批次记录收发存，支持核对数量和价值。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "账面 100 件，实盘 98 件，恰逢一笔未入账退库。",
+        "path": "复核范围和冻结时点；确认期间调拨及退货；保留差异原因和审批后调整凭证。",
+        "outcome": "数量变化与成本影响有来源，补登不会和盘点变成双重扣减。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "盘点人记录实数和时点，主管核对盘点期间移动再决定是否过账。"
+        }
+      ]
+    },
+    {
+      "id": "cap.erp.manufacturing",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "制造计划与工单",
+      "summary": "自营生产依据物料清单和需求计划执行工单，追踪领退料、完工和质量。",
+      "classification": {
+        "topic": "erp",
+        "domain": "domain.erp-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "自营生产依据物料清单和需求计划执行工单，追踪领退料、完工和质量。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "将业务决策落实到负责人和可追溯单据。",
+        "boundary": "委外、多层 BOM 变更、返工和成本分摊待 D2/D3。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "自营生产依据物料清单和需求计划执行工单，追踪领退料、完工和质量。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "ERPNext 工单可关联销售订单，并通过库存凭证完成在制领料与完工。",
+          "evidence": [
+            {
+              "source": "src.frappe.work-order",
+              "locator": "Work Order > Steps after submitting a Work Order",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Odoo 19 的 BOM 用以预设组件及工序，并在安装 PLM 时显示 BOM 版本。",
+          "evidence": [
+            {
+              "source": "src.odoo.v19-bom",
+              "locator": "Bill of materials > Set up a bill of materials / Version",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.erp.manufacturing",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "订单触发小批生产",
+      "summary": "确认可交货日期和生产版本后按实际领料与完工过账，保留损耗与余料。",
+      "classification": {
+        "topic": "erp",
+        "domain": "domain.erp-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "自营生产依据物料清单和需求计划执行工单，追踪领退料、完工和质量。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "待交 40 台设备，现有 10 台，计划新制 30 台。",
+        "path": "核查可承诺库存；创建工单；领料保留物料批次；检验合格后入成品库并回报完工。",
+        "outcome": "成品数量可回溯工单、版本与领用批次。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "确认可交货日期和生产版本后按实际领料与完工过账，保留损耗与余料。"
+        }
+      ]
+    },
+    {
+      "id": "cap.erp.general-ledger",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "经营凭证与总账",
+      "summary": "总账按核算主体及期间接收来源凭证，跨期更正和关账时间有明确责任与依据。",
+      "classification": {
+        "topic": "erp",
+        "domain": "domain.erp-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "总账按核算主体及期间接收来源凭证，跨期更正和关账时间有明确责任与依据。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "将业务决策落实到负责人和可追溯单据。",
+        "boundary": "税务处理、法定报表和企业月结政策需独立取证。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "总账按核算主体及期间接收来源凭证，跨期更正和关账时间有明确责任与依据。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "ERPNext 文档区分收货导致的库存或暂估变化，与供应商发票和付款对往来余额的影响。",
+          "evidence": [
+            {
+              "source": "src.frappe.accounting-entries",
+              "locator": "Accounting Entries > Buying and selling events",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.erp.general-ledger",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "月末收货但票据翌月才到",
+      "summary": "用当期有效收货与后续票据关联，记录企业选择的暂估或差异处理。",
+      "classification": {
+        "topic": "erp",
+        "domain": "domain.erp-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "总账按核算主体及期间接收来源凭证，跨期更正和关账时间有明确责任与依据。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "材料已入库，供应商发票次月到。",
+        "path": "财务核对未开票收货列表；确认期间与审批动作；次月关联原收货办理发票，检查更正链。",
+        "outcome": "经营流程可以从会计记录回看原业务对象和时点。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "用当期有效收货与后续票据关联，记录企业选择的暂估或差异处理。"
+        }
+      ]
+    },
+    {
+      "id": "cap.erp.operating-analysis",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "经营指标与归因",
+      "summary": "从源单向上聚合采购、销售、库存和成本，解释期间、粒度与口径对经营指标的影响。",
+      "classification": {
+        "topic": "erp",
+        "domain": "domain.erp-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "从源单向上聚合采购、销售、库存和成本，解释期间、粒度与口径对经营指标的影响。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "将业务决策落实到负责人和可追溯单据。",
+        "boundary": "跨币种集团口径、实仓历史与成本重算需后续验证。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "从源单向上聚合采购、销售、库存和成本，解释期间、粒度与口径对经营指标的影响。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "ERPNext 的 Gross Profit 报表以销售发票行展示售价、成本与毛利，成本来源因交货方式和估值而异。",
+          "evidence": [
+            {
+              "source": "src.frappe.gross-profit-report-differences",
+              "locator": "Why does the Gross Profit report differ > Cost source and posting dates",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.erp.operating-analysis",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "销售毛利与损益差额分析",
+      "summary": "先对齐已入账销售行、成本取数和期间，再解释其他费用与历史重算。",
+      "classification": {
+        "topic": "erp",
+        "domain": "domain.erp-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "从源单向上聚合采购、销售、库存和成本，解释期间、粒度与口径对经营指标的影响。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "运营日报显示毛利上升，财务损益表没有同幅变化。",
+        "path": "筛选同一公司和日期；从发票行查收入及成本来源；检查直发、退货和回溯库存估值重算。",
+        "outcome": "差异按公式、源单和期间归类，归属不明留待复核。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "先对齐已入账销售行、成本取数和期间，再解释其他费用与历史重算。"
+        }
+      ]
+    },
+    {
+      "id": "case.erp.cross-product-invoice-controls",
+      "version": 1,
+      "type": "CASE",
+      "title": "采购应付控制的产品差异",
+      "summary": "比较 Odoo 19、ERPNext、金蝶云星空和 SAP S/4HANA 对可开票数量、应付来源和差异复核的做法。",
+      "classification": {
+        "topic": "erp",
+        "domain": "domain.erp-procurement",
+        "terminal": "terminal.ops"
+      },
+      "scope": "具备逐行采购与独立收货凭证的物料采购。应付审批前对订单、有效收货及供应商票据复核。不同组织的付款授权、税和容差独立配置。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "具体设计题是订单已确认但仅收到部分物料时，哪些记录允许开票、审批和付款。",
+        "observation": "Odoo 根据货品开票控制区分按订单与按收货，并可启用三单匹配，修改已成草稿的账单会标为 Exception 并可继续复核。ERPNext 提供收货、订单和直录路径，前置校验受设置影响。金蝶产品应付单可来自订单、收料、入库或退料。SAP 功能范围描述数量、价格和会计维度的发票校验。共同点是保留单据和差异去向。",
+        "limits": "这些行为是各产品在所述功能、版本和设置下的公开证据。集团间结算、服务验收、先票后货、税额分摊和本地法定处理需单独核验。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "比较 Odoo 19、ERPNext、金蝶云星空和 SAP S/4HANA 对可开票数量、应付来源和差异复核的做法。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Odoo 19 可按已订购或已收货数量生成供应商账单草稿，启用三单匹配后，部分收货时以已收数量生成草稿。编辑草稿发生差异时标为 Exception，产品不阻止该编辑。",
+          "evidence": [
+            {
+              "source": "src.odoo.v19-bill-control",
+              "locator": "Control policies > On received quantities / 3-way matching",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "ERPNext 支持基于收货凭证和直接建立采购发票的不同入口。",
+          "evidence": [
+            {
+              "source": "src.frappe.purchase-invoice",
+              "locator": "Purchase Invoice > From a Purchase Receipt / Direct Purchase Invoice",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c4",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "金蝶应付单可将一张单据配置为多个到期日及对应金额。",
+          "evidence": [
+            {
+              "source": "src.kingdee.ap-form",
+              "locator": "4 字段说明与相关操作 > 付款计划",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c5",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "金蝶应付款管理手册区分入库或订单等应付确认时点。",
+          "evidence": [
+            {
+              "source": "src.kingdee.ap",
+              "locator": "2.1 采购应付 > 业务场景",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c6",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "金蝶公开手册列出采购订单、收料、入库和退料可作为生成应付单的依据。",
+          "evidence": [
+            {
+              "source": "src.kingdee.purchase",
+              "locator": "1.4 采购与其他系统接口 > 与应付管理系统的接口",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c7",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "SAP S/4HANA 2025 的功能范围说明了采购后的供应商发票及准确性校验。",
+          "evidence": [
+            {
+              "source": "src.sap.s4-2025-invoice",
+              "locator": "p.168, Invoice Processing / Invoice Verification",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "case.erp.erpnext-previous-document-checks",
+      "version": 1,
+      "type": "CASE",
+      "title": "ERPNext 固定版本采购行校验与凭证衔接",
+      "summary": "从源码核对发票引用原采购或收货行后的字段比较，分清产品实现和企业匹配规则。",
+      "classification": {
+        "topic": "erp",
+        "domain": "domain.erp-procurement",
+        "terminal": "terminal.ops"
+      },
+      "scope": "具备逐行采购与独立收货凭证的物料采购。应付审批前对订单、有效收货及供应商票据复核。不同组织的付款授权、税和容差独立配置。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "固定 ERPNext v15 提交，分别查看收货提交与发票的前序凭证校验。",
+        "observation": "收货提交保存订单和库存相关状态。发票校验比较前序单供应商、公司、币别及行物料单位，启用采购保价设置时对非退货应用前序费率校验。发票号查重依赖系统设置。",
+        "limits": "该快照提供产品实现证据。数据库并发唯一约束、特殊税票、收货冲回会计以及用户实际配置仍需按部署验证。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "从源码核对发票引用原采购或收货行后的字段比较，分清产品实现和企业匹配规则。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "ERPNext v15 对订单与收货引用比较供应商、公司、币别、物料和计量单位，发票号查重与按原价校验各自受设置影响。",
+          "evidence": [
+            {
+              "source": "src.erpnext.code-purchase-invoice",
+              "locator": "L533–563 PurchaseInvoice.validate_with_previous_doc，L2022–2052 validate_supplier_invoice",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "ERPNext v15 的收货提交处理前序单状态、库存台账与适用总账。",
+          "evidence": [
+            {
+              "source": "src.erpnext.code-purchase-receipt",
+              "locator": "L401–425 PurchaseReceipt.on_submit",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c4",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "ERPNext 文档将采购承诺、到货、应付建账和付款用不同单据表达。",
+          "evidence": [
+            {
+              "source": "src.frappe.purchase-receipt",
+              "locator": "Purchase Receipt > Understand where Purchase Receipt fits",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fn.erp.submit-invoice-hold-disposition",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "提交应付挂起复核决定",
+      "summary": "将差异行转给采购、仓库或应付责任岗，复核依据变化时保留新旧版本。",
+      "classification": {
+        "topic": "erp",
+        "domain": "domain.erp-procurement",
+        "terminal": "terminal.ops"
+      },
+      "scope": "具备逐行采购与独立收货凭证的物料采购。应付审批前对订单、有效收货及供应商票据复核。不同组织的付款授权、税和容差独立配置。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "采购行、有效收货行快照、发票行、复核策略、权限和原挂起决定。",
+        "behavior": "先确认差异属于数量、价格、币别或重复票据；仅按负责范围收集更正证据并重新计算。同一行重提时比较上次版本。",
+        "outcome": "生成复核决定、未解项和当时的匹配依据。复核通过后按组织策略进入应付确认。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "将差异行转给采购、仓库或应付责任岗，复核依据变化时保留新旧版本。"
+        }
+      ]
+    },
+    {
+      "id": "rule.erp.prepayment-and-receipt-branch",
+      "version": 1,
+      "type": "RULE",
+      "title": "按采购模式决定应付复核凭证",
+      "summary": "在物料收货、服务验收或批准预付场景保留不同来源及责任。",
+      "classification": {
+        "topic": "erp",
+        "domain": "domain.erp-procurement",
+        "terminal": "terminal.ops"
+      },
+      "scope": "具备逐行采购与独立收货凭证的物料采购。应付审批前对订单、有效收货及供应商票据复核。不同组织的付款授权、税和容差独立配置。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "采购行策略为已收数量、服务验收或合同批准预付，且审批范围与账套一致。",
+        "decision": "物料用有效收货与剩余匹配量，服务按验收或合同里程碑。批准预付记录预付引用和后续核销计划，独立跟踪应付。",
+        "counterexample": "部分到货且票据请求全量时，冻结超出的量。未批准的提前付款不直接归为预付，交给负责岗。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "在物料收货、服务验收或批准预付场景保留不同来源及责任。"
+        }
+      ]
+    },
+    {
+      "id": "check.erp.receipt-hold-release-on-revision",
+      "version": 1,
+      "type": "CHECK",
+      "title": "验收部分收货、冲回与应付复核",
+      "summary": "检查收货更正后的余量、重复提交和可追溯记录。",
+      "classification": {
+        "topic": "erp",
+        "domain": "domain.erp-procurement",
+        "terminal": "terminal.ops"
+      },
+      "scope": "具备逐行采购与独立收货凭证的物料采购。应付审批前对订单、有效收货及供应商票据复核。不同组织的付款授权、税和容差独立配置。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "构拟采购 100 件，有效收货 60 件，票据 100 件，之后退回已收中的 5 件。",
+        "action": "先提交差异，再登记负向收货，刷新同一应付行。并行提交两次相同版本的决定。",
+        "assertions": "由 60 件减至 55 件可匹配；45 件待核；第二次提交复用已有决定或返回版本冲突，旧决定仍可查。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "检查收货更正后的余量、重复提交和可追溯记录。"
+        }
+      ]
+    },
+    {
+      "id": "ux.erp.ap-hold-workbench",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "采购应付差异复核台",
+      "summary": "一页核对来源快照、剩余量、挂起原因和更正去向。",
+      "classification": {
+        "topic": "erp",
+        "domain": "domain.erp-procurement",
+        "terminal": "terminal.ops"
+      },
+      "scope": "具备逐行采购与独立收货凭证的物料采购。应付审批前对订单、有效收货及供应商票据复核。不同组织的付款授权、税和容差独立配置。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "从发票行钻取采购承诺和仓储有效收货，标出可处理的差异。",
+        "navigation": "应付协同 / 发票匹配 / 挂起与复核",
+        "layout": "左侧待办与筛选，主体为订单、收货、发票行三栏，底部保留复核记录。",
+        "elements": "应付票据行用于回到供应商票据与行号。复核状态用于筛选未到货、价格差异或已复核。可匹配数量用于对照有效收货减有效分配并展示单位。有效收货修订用于发现更正后加载最新数量。按状态及主单标识筛选，订单和回执可回链。",
+        "actions": "登记挂起前核对票据、来源快照及责任已确认，完成后保存原因与经办人。基于更正重新匹配前核对原挂起未结案且存在新回执，完成后生成新复核决定。",
+        "states": "来源暂不可用时保留本次记录且暂停生成付款准备，恢复方式为等待仓储或采购完成更正后重新加载。依据版本已变时展示最新有效收货数量，恢复方式为刷新数据再提交。",
+        "permissions": "基于组织和职责限定查询、转派和确认，记录时间与原因。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "一页核对来源快照、剩余量、挂起原因和更正去向。"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.cap.erp.operating-map.has-scenario.scn.erp.operating-map",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.erp.operating-map@1",
+      "target": "scn.erp.operating-map@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.cap.erp.operating-map.contains.cap.erp.master-data",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.erp.operating-map@1",
+      "target": "cap.erp.master-data@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.erp.master-data.has-scenario.scn.erp.master-data",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.erp.master-data@1",
+      "target": "scn.erp.master-data@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.erp.operating-map.references.cap.erp.master-data",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "scn.erp.operating-map@1",
+      "target": "cap.erp.master-data@1",
+      "reason": "全景图从经营角色、场景和结果导读该能力。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.erp.operating-map.contains.cap.erp.sales",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.erp.operating-map@1",
+      "target": "cap.erp.sales@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.erp.sales.has-scenario.scn.erp.sales",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.erp.sales@1",
+      "target": "scn.erp.sales@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.erp.operating-map.references.cap.erp.sales",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "scn.erp.operating-map@1",
+      "target": "cap.erp.sales@1",
+      "reason": "全景图从经营角色、场景和结果导读该能力。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.erp.operating-map.contains.cap.erp.inventory",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.erp.operating-map@1",
+      "target": "cap.erp.inventory@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.erp.inventory.has-scenario.scn.erp.inventory",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.erp.inventory@1",
+      "target": "scn.erp.inventory@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.erp.operating-map.references.cap.erp.inventory",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "scn.erp.operating-map@1",
+      "target": "cap.erp.inventory@1",
+      "reason": "全景图从经营角色、场景和结果导读该能力。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.erp.operating-map.contains.cap.erp.manufacturing",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.erp.operating-map@1",
+      "target": "cap.erp.manufacturing@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.erp.manufacturing.has-scenario.scn.erp.manufacturing",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.erp.manufacturing@1",
+      "target": "scn.erp.manufacturing@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.erp.operating-map.references.cap.erp.manufacturing",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "scn.erp.operating-map@1",
+      "target": "cap.erp.manufacturing@1",
+      "reason": "全景图从经营角色、场景和结果导读该能力。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.erp.operating-map.contains.cap.erp.general-ledger",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.erp.operating-map@1",
+      "target": "cap.erp.general-ledger@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.erp.general-ledger.has-scenario.scn.erp.general-ledger",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.erp.general-ledger@1",
+      "target": "scn.erp.general-ledger@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.erp.operating-map.references.cap.erp.general-ledger",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "scn.erp.operating-map@1",
+      "target": "cap.erp.general-ledger@1",
+      "reason": "全景图从经营角色、场景和结果导读该能力。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.erp.operating-map.contains.cap.erp.operating-analysis",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.erp.operating-map@1",
+      "target": "cap.erp.operating-analysis@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.erp.operating-analysis.has-scenario.scn.erp.operating-analysis",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.erp.operating-analysis@1",
+      "target": "scn.erp.operating-analysis@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.erp.operating-map.references.cap.erp.operating-analysis",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "scn.erp.operating-map@1",
+      "target": "cap.erp.operating-analysis@1",
+      "reason": "全景图从经营角色、场景和结果导读该能力。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.erp.operating-map.related-to.cap.erp.procure-pay",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "cap.erp.operating-map@1",
+      "target": "cap.erp.procure-pay@1",
+      "reason": "采购、仓储与应付已有独立主归属和细化知识，通过关系进入专业手册。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.erp.invoice-discrepancy-resolution.realized-by.fn.erp.submit-invoice-hold-disposition",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.erp.invoice-discrepancy-resolution@1",
+      "target": "fn.erp.submit-invoice-hold-disposition@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.erp.prepayment-and-receipt-branch.governs.fn.erp.submit-invoice-hold-disposition",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.erp.prepayment-and-receipt-branch@1",
+      "target": "fn.erp.submit-invoice-hold-disposition@1",
+      "reason": "执行该操作前须核对规则的状态、输入和例外范围。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.erp.receipt-hold-release-on-revision.related-to.fn.erp.submit-invoice-hold-disposition",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.erp.receipt-hold-release-on-revision@1",
+      "target": "fn.erp.submit-invoice-hold-disposition@1",
+      "reason": "按真实职责拆分构拟验证，失败能定位到具体回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.erp.ap-hold-workbench.related-to.fn.erp.submit-invoice-hold-disposition",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.erp.ap-hold-workbench@1",
+      "target": "fn.erp.submit-invoice-hold-disposition@1",
+      "reason": "页面字段和回执核对服务于该操作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.case.erp.cross-product-invoice-controls.related-to.rule.erp.invoice-receipt-remaining",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "case.erp.cross-product-invoice-controls@1",
+      "target": "rule.erp.invoice-receipt-remaining@1",
+      "reason": "横向辨别不同产品中的条件，从既有三单匹配口径进入设计。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.erp.ap-hold-workbench.references.ux.erp.invoice-match-review",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "ux.erp.ap-hold-workbench@1",
+      "target": "ux.erp.invoice-match-review@1",
+      "reason": "保留既有匹配页，这个原型用于发生挂起后的责任与原因复核。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.erp.prepayment-and-receipt-branch.references.cap.srm.qualification-control",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "rule.erp.prepayment-and-receipt-branch@1",
+      "target": "cap.srm.qualification-control@1",
+      "reason": "供应商准入证据沿现有 SRM 资质，并在下单前校验适用组织与品类。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.erp.receipt-hold-release-on-revision.related-to.cap.wms.receiving",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.erp.receipt-hold-release-on-revision@1",
+      "target": "cap.wms.receiving@1",
+      "reason": "收货更正取 WMS 的权威实物回执，ERP 记录业务过账。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    }
+  ]
+}

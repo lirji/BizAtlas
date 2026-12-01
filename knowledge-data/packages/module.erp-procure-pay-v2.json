@@ -1,0 +1,168 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-31",
+  "id": "pkg.module.erp-procure-pay",
+  "version": 2,
+  "kind": "MODULE",
+  "title": "采购收货与应付三单匹配研究包",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "面向采购、仓储和应付岗位的采购入库到付款前匹配。ERP 维护采购承诺与财务过账，仓储服务维护物理数量。容差、税和部分结算按企业政策核验。",
+  "members": [
+    {
+      "ref": "cap.erp.procure-pay@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 采购到付款前控制"
+    },
+    {
+      "ref": "scn.erp.procure-pay@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 部分收货时先收到整单发票"
+    },
+    {
+      "ref": "cap.erp.accept-posted-receipt@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 采购行收货过账与冲回"
+    },
+    {
+      "ref": "scn.erp.accept-posted-receipt@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 原收货 60 件随后确认多记 5 件"
+    },
+    {
+      "ref": "cap.erp.invoice-three-way-match@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 供应商发票三单匹配"
+    },
+    {
+      "ref": "scn.erp.invoice-three-way-match@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 收货数量匹配而发票价超出容差"
+    },
+    {
+      "ref": "cap.erp.invoice-discrepancy-resolution@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 应付差异复核及重新匹配"
+    },
+    {
+      "ref": "scn.erp.invoice-discrepancy-resolution@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 同一收货行被两张发票同时选中"
+    },
+    {
+      "ref": "fn.erp.post-physical-receipt@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 校验并过账采购收货行"
+    },
+    {
+      "ref": "fn.erp.preview-invoice-matching@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 预览采购、收货和发票差异"
+    },
+    {
+      "ref": "fn.erp.route-and-retry-match@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 分派差异并使用新凭证复算"
+    },
+    {
+      "ref": "rule.erp.invoice-receipt-remaining@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 发票行匹配数量与净价双门槛"
+    },
+    {
+      "ref": "model.erp.purchase-receipt-invoice@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 采购、收货、发票与匹配结果对象"
+    },
+    {
+      "ref": "check.erp.concurrent-matching-limit@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 并行匹配和取消收货验收"
+    },
+    {
+      "ref": "metric.erp.first-match-pass-rate@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 供应商发票首轮匹配通过率"
+    },
+    {
+      "ref": "case.erp.d365-invoice-matching@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 Dynamics 365 三单匹配观察"
+    },
+    {
+      "ref": "ux.erp.invoice-match-review@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 ERP 采购三单匹配与差异工作台"
+    },
+    {
+      "ref": "flow.erp.procure-pay-handoffs@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 采购收货、应付匹配与差异复核"
+    },
+    {
+      "ref": "case.erp.cross-product-invoice-controls@1",
+      "role": "REQUIRED",
+      "reason": "复核条件、来源或异常处理的精确内容"
+    },
+    {
+      "ref": "case.erp.erpnext-previous-document-checks@1",
+      "role": "REQUIRED",
+      "reason": "复核条件、来源或异常处理的精确内容"
+    },
+    {
+      "ref": "fn.erp.submit-invoice-hold-disposition@1",
+      "role": "REQUIRED",
+      "reason": "复核条件、来源或异常处理的精确内容"
+    },
+    {
+      "ref": "rule.erp.prepayment-and-receipt-branch@1",
+      "role": "REQUIRED",
+      "reason": "复核条件、来源或异常处理的精确内容"
+    },
+    {
+      "ref": "check.erp.receipt-hold-release-on-revision@1",
+      "role": "REQUIRED",
+      "reason": "复核条件、来源或异常处理的精确内容"
+    },
+    {
+      "ref": "ux.erp.ap-hold-workbench@1",
+      "role": "REQUIRED",
+      "reason": "复核条件、来源或异常处理的精确内容"
+    }
+  ],
+  "relations": [
+    "rel.cap.erp.procure-pay.has-scenario.scn.erp.procure-pay@1",
+    "rel.cap.erp.procure-pay.contains.cap.erp.accept-posted-receipt@1",
+    "rel.cap.erp.accept-posted-receipt.has-scenario.scn.erp.accept-posted-receipt@1",
+    "rel.cap.erp.procure-pay.contains.cap.erp.invoice-three-way-match@1",
+    "rel.cap.erp.invoice-three-way-match.has-scenario.scn.erp.invoice-three-way-match@1",
+    "rel.cap.erp.procure-pay.contains.cap.erp.invoice-discrepancy-resolution@1",
+    "rel.cap.erp.invoice-discrepancy-resolution.has-scenario.scn.erp.invoice-discrepancy-resolution@1",
+    "rel.scn.erp.accept-posted-receipt.realized-by.fn.erp.post-physical-receipt@1",
+    "rel.scn.erp.invoice-three-way-match.realized-by.fn.erp.preview-invoice-matching@1",
+    "rel.scn.erp.invoice-discrepancy-resolution.realized-by.fn.erp.route-and-retry-match@1",
+    "rel.rule.erp.invoice-receipt-remaining.governs.fn.erp.preview-invoice-matching@1",
+    "rel.check.erp.concurrent-matching-limit.related-to.fn.erp.route-and-retry-match@1",
+    "rel.ux.erp.invoice-match-review.related-to.fn.erp.preview-invoice-matching@1",
+    "rel.ux.erp.invoice-match-review.related-to.fn.erp.route-and-retry-match@1",
+    "rel.flow.erp.procure-pay-handoffs.related-to.model.erp.purchase-receipt-invoice@1",
+    "rel.case.erp.d365-invoice-matching.related-to.rule.erp.invoice-receipt-remaining@1",
+    "rel.cap.erp.invoice-three-way-match.requires.fn.erp.post-physical-receipt@1",
+    "rel.scn.erp.invoice-discrepancy-resolution.realized-by.fn.erp.submit-invoice-hold-disposition@1",
+    "rel.rule.erp.prepayment-and-receipt-branch.governs.fn.erp.submit-invoice-hold-disposition@1",
+    "rel.check.erp.receipt-hold-release-on-revision.related-to.fn.erp.submit-invoice-hold-disposition@1",
+    "rel.ux.erp.ap-hold-workbench.related-to.fn.erp.submit-invoice-hold-disposition@1",
+    "rel.case.erp.cross-product-invoice-controls.related-to.rule.erp.invoice-receipt-remaining@1",
+    "rel.ux.erp.ap-hold-workbench.references.ux.erp.invoice-match-review@1",
+    "rel.rule.erp.prepayment-and-receipt-branch.references.cap.srm.qualification-control@1",
+    "rel.check.erp.receipt-hold-release-on-revision.related-to.cap.wms.receiving@1"
+  ],
+  "dependsOn": [
+    "pkg.module.srm-qualification@1",
+    "pkg.module.wms-inbound@1"
+  ],
+  "gaps": [
+    "税、公司容差、预付及更多业务变体须按实施证据核对。企业付款与银行对账单独维护。"
+  ],
+  "reviewTrigger": "来源、企业规则或系统职责范围变化时复核"
+}

@@ -1126,6 +1126,212 @@
       ],
       "reviewStatus": "EXTRACTED",
       "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.kingdee.purchase": {
+      "product": "金蝶云星空",
+      "publisherGroup": "金蝶",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "help",
+        "operations",
+        "product"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.kingdee.ap": {
+      "product": "金蝶云星空",
+      "publisherGroup": "金蝶",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "help",
+        "operations",
+        "product"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.kingdee.ap-form": {
+      "product": "金蝶云星空",
+      "publisherGroup": "金蝶",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "help",
+        "operations",
+        "product"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.odoo.v19-bill-control": {
+      "product": "Odoo 19",
+      "publisherGroup": "Odoo",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "rule",
+        "product",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.sap.s4-2025-invoice": {
+      "product": "SAP S/4HANA 2025",
+      "publisherGroup": "SAP",
+      "official": true,
+      "dimensions": [
+        "international",
+        "rule",
+        "product"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.frappe.purchase-receipt": {
+      "product": "ERPNext",
+      "publisherGroup": "Frappe",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations",
+        "product"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.frappe.purchase-invoice": {
+      "product": "ERPNext",
+      "publisherGroup": "Frappe",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations",
+        "product"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.erpnext.code-purchase-invoice": {
+      "product": "ERPNext",
+      "publisherGroup": "Frappe",
+      "official": true,
+      "dimensions": [
+        "open-source",
+        "engineering",
+        "implementation"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "GPL-3.0，固定提交，仅释义与链接"
+    },
+    "src.erpnext.code-purchase-receipt": {
+      "product": "ERPNext",
+      "publisherGroup": "Frappe",
+      "official": true,
+      "dimensions": [
+        "open-source",
+        "engineering",
+        "implementation"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "GPL-3.0，固定提交，仅释义与链接"
+    },
+    "src.frappe.sales-order": {
+      "product": "ERPNext",
+      "publisherGroup": "Frappe",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations",
+        "product"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.frappe.stock-reconciliation": {
+      "product": "ERPNext",
+      "publisherGroup": "Frappe",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations",
+        "product"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.odoo.v19-bom": {
+      "product": "Odoo 19",
+      "publisherGroup": "Odoo",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.frappe.work-order": {
+      "product": "ERPNext",
+      "publisherGroup": "Frappe",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations",
+        "product"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.frappe.gross-profit-report-differences": {
+      "product": "ERPNext",
+      "publisherGroup": "Frappe",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations",
+        "product"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.frappe.accounting-entries": {
+      "product": "ERPNext",
+      "publisherGroup": "Frappe",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations",
+        "product"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.frappe.item": {
+      "product": "ERPNext",
+      "publisherGroup": "Frappe",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations",
+        "product"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
     }
   },
   "candidates": [

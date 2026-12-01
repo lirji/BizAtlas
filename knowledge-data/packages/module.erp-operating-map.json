@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-31",
+  "id": "pkg.module.erp-operating-map",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "ERP 基础资料与企业经营全景研究包",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "面向经营、实施和产品岗位，建立从主数据到采购、销售、库存、生产、财务核算和经营分析的共同业务版图。",
+  "members": [
+    {
+      "ref": "cap.erp.operating-map@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 企业经营资源与单据地图"
+    },
+    {
+      "ref": "scn.erp.operating-map@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 贸易与制造企业如何裁剪 ERP"
+    },
+    {
+      "ref": "cap.erp.master-data@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 主数据与组织基线"
+    },
+    {
+      "ref": "scn.erp.master-data@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 跨部门切换采购包装单位"
+    },
+    {
+      "ref": "cap.erp.sales@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 销售订单与交付"
+    },
+    {
+      "ref": "scn.erp.sales@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 企业客户拆批交货"
+    },
+    {
+      "ref": "cap.erp.inventory@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 库存账与盘点"
+    },
+    {
+      "ref": "scn.erp.inventory@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 实盘与库存账差异"
+    },
+    {
+      "ref": "cap.erp.manufacturing@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 制造计划与工单"
+    },
+    {
+      "ref": "scn.erp.manufacturing@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 订单触发小批生产"
+    },
+    {
+      "ref": "cap.erp.general-ledger@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 经营凭证与总账"
+    },
+    {
+      "ref": "scn.erp.general-ledger@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 月末收货但票据翌月才到"
+    },
+    {
+      "ref": "cap.erp.operating-analysis@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 经营指标与归因"
+    },
+    {
+      "ref": "scn.erp.operating-analysis@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 销售毛利与损益差额分析"
+    }
+  ],
+  "relations": [
+    "rel.cap.erp.operating-map.has-scenario.scn.erp.operating-map@1",
+    "rel.cap.erp.operating-map.contains.cap.erp.master-data@1",
+    "rel.cap.erp.master-data.has-scenario.scn.erp.master-data@1",
+    "rel.scn.erp.operating-map.references.cap.erp.master-data@1",
+    "rel.cap.erp.operating-map.contains.cap.erp.sales@1",
+    "rel.cap.erp.sales.has-scenario.scn.erp.sales@1",
+    "rel.scn.erp.operating-map.references.cap.erp.sales@1",
+    "rel.cap.erp.operating-map.contains.cap.erp.inventory@1",
+    "rel.cap.erp.inventory.has-scenario.scn.erp.inventory@1",
+    "rel.scn.erp.operating-map.references.cap.erp.inventory@1",
+    "rel.cap.erp.operating-map.contains.cap.erp.manufacturing@1",
+    "rel.cap.erp.manufacturing.has-scenario.scn.erp.manufacturing@1",
+    "rel.scn.erp.operating-map.references.cap.erp.manufacturing@1",
+    "rel.cap.erp.operating-map.contains.cap.erp.general-ledger@1",
+    "rel.cap.erp.general-ledger.has-scenario.scn.erp.general-ledger@1",
+    "rel.scn.erp.operating-map.references.cap.erp.general-ledger@1",
+    "rel.cap.erp.operating-map.contains.cap.erp.operating-analysis@1",
+    "rel.cap.erp.operating-analysis.has-scenario.scn.erp.operating-analysis@1",
+    "rel.scn.erp.operating-map.references.cap.erp.operating-analysis@1",
+    "rel.cap.erp.operating-map.related-to.cap.erp.procure-pay@1"
+  ],
+  "dependsOn": [
+    "pkg.module.erp-procure-pay@2"
+  ],
+  "gaps": [
+    "销售、生产、库存估值和总账为 D1。根据合同、行业及所用部署复核特殊流程。"
+  ],
+  "reviewTrigger": "来源、企业规则或系统职责范围变化时复核"
+}

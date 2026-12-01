@@ -1,5 +1,5 @@
 {
-  "version": "seed-30",
+  "version": "seed-31",
   "classification": {
     "terminal": [
       "terminal.ops",
@@ -6542,13 +6542,16 @@
     },
     "erp": {
       "title": "ERP 企业资源管理",
-      "scope": "面向采购、仓储和应付岗位的采购入库到付款前匹配。ERP 维护采购承诺与财务过账，仓储服务维护物理数量。容差、税和部分结算按企业政策核验。",
+      "scope": "企业围绕物料、客户、供应商、组织及仓库管理采购、销售、库存、生产、财务核算与经营分析。采购到应付已有纵向设计，其他模块按独立边界逐步深化。",
       "related": [
         "wms",
         "commercialization",
-        "ecommerce"
+        "ecommerce",
+        "scm",
+        "srm",
+        "crm"
       ],
-      "gap": "优先核对当前专题首批支持的业务范围。",
+      "gap": "采购及应付复核已具备限定场景设计。销售、生产、库存估值、总账和经营分析已建立基础认知，跨期间和跨法人需实证深化。",
       "domains": {
         "domain.erp-procurement": {
           "title": "ERP 企业资源管理",
@@ -6594,6 +6597,78 @@
               "definition": "采购行、收货凭证和供应商发票互相关联，在差异未解决前保留付款条件。"
             }
           ]
+        },
+        "domain.erp-operations": {
+          "title": "ERP 企业经营",
+          "definition": "面向经营、实施和产品岗位，建立从主数据到采购、销售、库存、生产、财务核算和经营分析的共同业务版图。",
+          "level": "L0",
+          "status": "CATALOG",
+          "groups": [
+            {
+              "key": "erp.operating-map",
+              "level": "L1",
+              "children": [
+                {
+                  "key": "erp.master-data",
+                  "level": "L2",
+                  "children": [],
+                  "title": "主数据与组织基线",
+                  "status": "CANDIDATE",
+                  "ref": "cap.erp.master-data@1",
+                  "definition": "组织、仓库、客户、供应商、物料与计量单位为业务单据提供可追溯的统一引用。"
+                },
+                {
+                  "key": "erp.sales",
+                  "level": "L2",
+                  "children": [],
+                  "title": "销售订单与交付",
+                  "status": "CANDIDATE",
+                  "ref": "cap.erp.sales@1",
+                  "definition": "销售侧把报价或合同转为可承诺的交付行，跟踪出库、开票、应收和退回。"
+                },
+                {
+                  "key": "erp.inventory",
+                  "level": "L2",
+                  "children": [],
+                  "title": "库存账与盘点",
+                  "status": "CANDIDATE",
+                  "ref": "cap.erp.inventory@1",
+                  "definition": "库存账按组织、仓库、物料和适用批次记录收发存，支持核对数量和价值。"
+                },
+                {
+                  "key": "erp.manufacturing",
+                  "level": "L2",
+                  "children": [],
+                  "title": "制造计划与工单",
+                  "status": "CANDIDATE",
+                  "ref": "cap.erp.manufacturing@1",
+                  "definition": "自营生产依据物料清单和需求计划执行工单，追踪领退料、完工和质量。"
+                },
+                {
+                  "key": "erp.general-ledger",
+                  "level": "L2",
+                  "children": [],
+                  "title": "经营凭证与总账",
+                  "status": "CANDIDATE",
+                  "ref": "cap.erp.general-ledger@1",
+                  "definition": "总账按核算主体及期间接收来源凭证，跨期更正和关账时间有明确责任与依据。"
+                },
+                {
+                  "key": "erp.operating-analysis",
+                  "level": "L2",
+                  "children": [],
+                  "title": "经营指标与归因",
+                  "status": "CANDIDATE",
+                  "ref": "cap.erp.operating-analysis@1",
+                  "definition": "从源单向上聚合采购、销售、库存和成本，解释期间、粒度与口径对经营指标的影响。"
+                }
+              ],
+              "title": "企业经营资源与单据地图",
+              "status": "CANDIDATE",
+              "ref": "cap.erp.operating-map@1",
+              "definition": "ERP 用统一主数据关联业务承诺、实体交接和财务记录，支持企业协同。部署可由一个套件或多系统组合完成。"
+            }
+          ]
         }
       },
       "moduleGroups": [
@@ -6622,7 +6697,13 @@
                 "metric.erp.first-match-pass-rate@1",
                 "case.erp.d365-invoice-matching@1",
                 "ux.erp.invoice-match-review@1",
-                "flow.erp.procure-pay-handoffs@1"
+                "flow.erp.procure-pay-handoffs@1",
+                "case.erp.cross-product-invoice-controls@1",
+                "case.erp.erpnext-previous-document-checks@1",
+                "fn.erp.submit-invoice-hold-disposition@1",
+                "rule.erp.prepayment-and-receipt-branch@1",
+                "check.erp.receipt-hold-release-on-revision@1",
+                "ux.erp.ap-hold-workbench@1"
               ],
               "definition": "面向采购、仓储和应付岗位的采购入库到付款前匹配。ERP 维护采购承诺与财务过账，仓储服务维护物理数量。容差、税和部分结算按企业政策核验。",
               "objects": [
@@ -6644,7 +6725,196 @@
                 "付款执行、预付款、寄售及成本归集需要分别定义。",
                 "匹配容差、换算精度、汇率与税口径以财务政策确认。"
               ],
-              "researchPack": "pkg.module.erp-procure-pay@1"
+              "researchPack": "pkg.module.erp-procure-pay@2"
+            },
+            {
+              "key": "module.erp.operating-map",
+              "title": "ERP 基础资料与跨模块总览",
+              "domain": "domain.erp-operations",
+              "refs": [
+                "cap.erp.operating-map@1",
+                "scn.erp.operating-map@1"
+              ],
+              "definition": "面向经营、实施和产品岗位，建立从主数据到采购、销售、库存、生产、财务核算和经营分析的共同业务版图。",
+              "objects": [
+                "物料与单位",
+                "客户和供应商",
+                "组织与仓库",
+                "经营凭证"
+              ],
+              "lifecycle": [
+                "定义口径",
+                "维护主档",
+                "承接业务",
+                "关账分析"
+              ],
+              "gaps": [
+                "主数据生效、合并与跨组织分发待深化。"
+              ],
+              "researchPack": "pkg.module.erp-operating-map@1"
+            },
+            {
+              "key": "module.erp.master-data",
+              "title": "主数据与组织基线",
+              "domain": "domain.erp-operations",
+              "refs": [
+                "cap.erp.master-data@1",
+                "scn.erp.master-data@1"
+              ],
+              "definition": "组织、仓库、客户、供应商、物料与计量单位为业务单据提供可追溯的统一引用。",
+              "objects": [
+                "物料",
+                "库存与采购单位",
+                "客户",
+                "供应商",
+                "仓库",
+                "核算组织"
+              ],
+              "lifecycle": [
+                "建档",
+                "申请生效",
+                "按范围引用",
+                "停用"
+              ],
+              "gaps": [
+                "多组织共享、条码变更与生效时点待研究。"
+              ]
+            },
+            {
+              "key": "module.erp.sales",
+              "title": "销售订单与交付",
+              "domain": "domain.erp-operations",
+              "refs": [
+                "cap.erp.sales@1",
+                "scn.erp.sales@1"
+              ],
+              "definition": "销售侧把报价或合同转为可承诺的交付行，跟踪出库、开票、应收和退回。",
+              "objects": [
+                "客户订单",
+                "价格条款",
+                "发货单",
+                "销售退回",
+                "应收引用"
+              ],
+              "lifecycle": [
+                "报价",
+                "确认销售订单",
+                "分批出库",
+                "开票与收款",
+                "退货或关闭"
+              ],
+              "gaps": [
+                "信用占用、跨仓履约、退货折让和渠道归属待 D2。"
+              ]
+            },
+            {
+              "key": "module.erp.inventory",
+              "title": "库存账与盘点",
+              "domain": "domain.erp-operations",
+              "refs": [
+                "cap.erp.inventory@1",
+                "scn.erp.inventory@1"
+              ],
+              "definition": "库存账按组织、仓库、物料和适用批次记录收发存，支持核对数量和价值。",
+              "objects": [
+                "库存流水",
+                "批次",
+                "计量单位",
+                "盘点单",
+                "成本层"
+              ],
+              "lifecycle": [
+                "库存变化",
+                "计量",
+                "实物盘点",
+                "审批差异",
+                "调整记账"
+              ],
+              "gaps": [
+                "在制品、寄售、库存价值重算及 WMS 库位级状态待展开。"
+              ]
+            },
+            {
+              "key": "module.erp.manufacturing",
+              "title": "制造计划与工单",
+              "domain": "domain.erp-operations",
+              "refs": [
+                "cap.erp.manufacturing@1",
+                "scn.erp.manufacturing@1"
+              ],
+              "definition": "自营生产依据物料清单和需求计划执行工单，追踪领退料、完工和质量。",
+              "objects": [
+                "BOM 版本",
+                "工单",
+                "在制品",
+                "领料单",
+                "完工入库",
+                "质量批次"
+              ],
+              "lifecycle": [
+                "计划",
+                "锁定工单与物料版本",
+                "领料",
+                "生产与检验",
+                "完工入库"
+              ],
+              "gaps": [
+                "委外、多层 BOM 变更、返工和成本分摊待 D2/D3。"
+              ]
+            },
+            {
+              "key": "module.erp.general-ledger",
+              "title": "经营凭证与总账",
+              "domain": "domain.erp-operations",
+              "refs": [
+                "cap.erp.general-ledger@1",
+                "scn.erp.general-ledger@1"
+              ],
+              "definition": "总账按核算主体及期间接收来源凭证，跨期更正和关账时间有明确责任与依据。",
+              "objects": [
+                "子账单据",
+                "来源事件",
+                "凭证",
+                "会计期间",
+                "科目与成本中心"
+              ],
+              "lifecycle": [
+                "确认业务凭证",
+                "生成会计凭证",
+                "核对子账",
+                "处理差异",
+                "结账"
+              ],
+              "gaps": [
+                "税务处理、法定报表和企业月结政策需独立取证。"
+              ]
+            },
+            {
+              "key": "module.erp.operating-analysis",
+              "title": "经营指标与归因",
+              "domain": "domain.erp-operations",
+              "refs": [
+                "cap.erp.operating-analysis@1",
+                "scn.erp.operating-analysis@1"
+              ],
+              "definition": "从源单向上聚合采购、销售、库存和成本，解释期间、粒度与口径对经营指标的影响。",
+              "objects": [
+                "销售发票行",
+                "成本来源",
+                "会计期间",
+                "库存周转",
+                "毛利"
+              ],
+              "lifecycle": [
+                "对齐粒度",
+                "取数",
+                "解释差异",
+                "发布",
+                "复查重算"
+              ],
+              "gaps": [
+                "跨币种集团口径、实仓历史与成本重算需后续验证。"
+              ]
             }
           ]
         }

@@ -181,6 +181,62 @@
         "check.oa.withdraw-versus-act@1",
         "flow.oa.expense-approval-handoffs@1"
       ]
+    },
+    "module.erp.master-data": {
+      "depth": "D1",
+      "since": 31,
+      "anchors": [
+        "cap.erp.master-data@1",
+        "scn.erp.master-data@1"
+      ]
+    },
+    "module.erp.sales": {
+      "depth": "D1",
+      "since": 31,
+      "anchors": [
+        "cap.erp.sales@1",
+        "scn.erp.sales@1"
+      ]
+    },
+    "module.erp.inventory": {
+      "depth": "D1",
+      "since": 31,
+      "anchors": [
+        "cap.erp.inventory@1",
+        "scn.erp.inventory@1"
+      ]
+    },
+    "module.erp.manufacturing": {
+      "depth": "D1",
+      "since": 31,
+      "anchors": [
+        "cap.erp.manufacturing@1",
+        "scn.erp.manufacturing@1"
+      ]
+    },
+    "module.erp.general-ledger": {
+      "depth": "D1",
+      "since": 31,
+      "anchors": [
+        "cap.erp.general-ledger@1",
+        "scn.erp.general-ledger@1"
+      ]
+    },
+    "module.erp.operating-analysis": {
+      "depth": "D1",
+      "since": 31,
+      "anchors": [
+        "cap.erp.operating-analysis@1",
+        "scn.erp.operating-analysis@1"
+      ]
+    },
+    "module.erp.operating-map": {
+      "depth": "D1",
+      "since": 31,
+      "anchors": [
+        "cap.erp.operating-map@1",
+        "scn.erp.operating-map@1"
+      ]
     }
   },
   "flows": {
