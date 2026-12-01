@@ -269,6 +269,15 @@ test("研究知识与正式状态有明确标识，受保护会话可退出", as
 
 test("系统规划保存选型、保留历史修订并从真实发行导出", async ({ page }) => {
   await authenticate(page, "/plan");
+  const latestProject = /\/api\/v1\/projects\/[^/?]+$/;
+  const oldReadFetched = Promise.withResolvers<void>();
+  const releaseOldRead = Promise.withResolvers<void>();
+  await page.route(latestProject, async (route) => {
+    const old = await route.fetch();
+    oldReadFetched.resolve();
+    await releaseOldRead.promise;
+    await route.fulfill({ response: old });
+  }, { times: 1 });
   const title = "构拟项目 · 导入治理 " + Date.now();
   await page.getByLabel("项目名称").fill(title);
   await page.getByLabel("建设目标").fill("让数据运营逐行恢复失败导入");
@@ -280,6 +289,7 @@ test("系统规划保存选型、保留历史修订并从真实发行导出", as
   await systems.press("Enter");
   await page.getByRole("button", { name: "创建项目", exact: true }).click();
   await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
+  await oldReadFetched.promise;
   const current = page.url();
   await page.getByText("导入导出 · 待确认", { exact: true }).click();
   await expect(page.getByRole("link", { name: "打开系统总览与知识包" })).toHaveAttribute("href", /module=module\.b-end\.exchange&release=\d+/);
@@ -287,6 +297,11 @@ test("系统规划保存选型、保留历史修订并从真实发行导出", as
   const saved = page.waitForResponse((response) => response.url().endsWith("/choices") && response.status() === 200);
   await page.getByRole("button", { name: "保存新修订" }).click();
   expect((await (await saved).json()).revision).toBe(2);
+  await expect(page.locator("p").getByText("让数据运营先查回执，再恢复失败行", { exact: true })).toBeVisible();
+  const stale = page.waitForResponse(latestProject);
+  releaseOldRead.resolve();
+  expect((await (await stale).json()).revision).toBe(1);
+  await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
   await expect(page.locator("p").getByText("让数据运营先查回执，再恢复失败行", { exact: true })).toBeVisible();
   await page.goto(current + "&revision=1");
   await expect(page.locator("p").getByText("让数据运营逐行恢复失败导入", { exact: true })).toBeVisible();

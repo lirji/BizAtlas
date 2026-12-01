@@ -99,8 +99,11 @@ function ProjectEditor({ release, project, onSaved }: { release: number; project
         { "If-Match": String(project.revision), "Idempotency-Key": request.current.key }) :
         mutateApi<Project>(projectsPath, "POST", body, { "Idempotency-Key": request.current.key });
     },
-    onSuccess: (saved) => {
-      client.setQueryData([projectsPath + "/" + saved.key], saved);
+    onSuccess: async (saved) => {
+      const latestProject = [projectsPath + "/" + saved.key];
+      // 保存期间发出的旧查询可能晚到，先取消它，再写入已确认的修订。
+      await client.cancelQueries({ queryKey: latestProject, exact: true });
+      client.setQueryData(latestProject, saved);
       void client.invalidateQueries({ queryKey: [projectsPath] });
       onSaved(saved);
     },
