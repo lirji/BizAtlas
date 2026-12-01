@@ -1,0 +1,214 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-34",
+  "id": "pkg.module.tms-delivery-freight",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "运输签收、逆向与承运费用研究包",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "企业发货到收货的运输管理。包含运输计划与派单、提货跟踪、分批签收、拒收与逆向，结合合同费用和应付凭证。",
+  "members": [
+    {
+      "ref": "cap.tms.shipment-freight@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 从仓库交运到承运费用的运输管理"
+    },
+    {
+      "ref": "scn.tms.shipment-freight@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 一辆车交接六十件商品并分批签收"
+    },
+    {
+      "ref": "cap.tms.trip-planning@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 运单计划、承运确认与车辆调度"
+    },
+    {
+      "ref": "scn.tms.trip-planning@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 一台车满足两个站点的出货窗口"
+    },
+    {
+      "ref": "cap.tms.track-execution@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 提货轨迹、预计到达和异常跟进"
+    },
+    {
+      "ref": "scn.tms.track-execution@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 新到达之后收到了晚到的提货事件"
+    },
+    {
+      "ref": "cap.tms.partial-proof-of-delivery@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 分批签收与拒收凭证"
+    },
+    {
+      "ref": "scn.tms.partial-proof-of-delivery@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 同一运单先签三十五再签二十并拒收五"
+    },
+    {
+      "ref": "cap.tms.reverse-disposition@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 拦截、拒收退运与货损责任"
+    },
+    {
+      "ref": "scn.tms.reverse-disposition@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 拒收后两件先回仓"
+    },
+    {
+      "ref": "cap.tms.freight-audit@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 运费复算、附加费审批与承运商对账"
+    },
+    {
+      "ref": "scn.tms.freight-audit@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 合同支持五百八十元，承运账单报六百二十元"
+    },
+    {
+      "ref": "fn.tms.assign-transport-trip@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 编排运单与车次并确认承运"
+    },
+    {
+      "ref": "fn.tms.reconcile-tracking-events@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 合并轨迹并跟踪延误"
+    },
+    {
+      "ref": "fn.tms.submit-line-proof@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 回传逐行签收及拒收证据"
+    },
+    {
+      "ref": "fn.tms.assign-reverse-case@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 创建并跟踪逆向拦截及实收"
+    },
+    {
+      "ref": "fn.tms.preview-freight-invoice@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 复算承运运费并登记差异"
+    },
+    {
+      "ref": "rule.tms.line-receipt-amount@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 签收、拒收和未验收按实交行核对"
+    },
+    {
+      "ref": "rule.tms.reverse-warehouse-evidence@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 原发运、拒收与可用库存各按权威回执确认"
+    },
+    {
+      "ref": "rule.tms.freight-approval-basis@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 合同、里程碑与证据共同决定可核运费"
+    },
+    {
+      "ref": "model.tms.shipment-delivery-fee@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 运单、回单、逆向与运费账单的版本关系"
+    },
+    {
+      "ref": "metric.tms.on-time-effective-receipts@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 按承诺窗准时确认的有效签收率"
+    },
+    {
+      "ref": "metric.tms.freight-bill-confirmability@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 承运账单首次可核金额率"
+    },
+    {
+      "ref": "check.tms.partial-proof-and-freight-replay@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 验收分批签收、回单重放、逆向与附加费争议"
+    },
+    {
+      "ref": "case.tms.transport-product-evidence@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 国内外运输产品的回单、行程和费目差异"
+    },
+    {
+      "ref": "case.tms.lesaffre-handoffs@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 公开案例 · 乐斯福运输回单及账单"
+    },
+    {
+      "ref": "ux.tms.dispatch-and-trace@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 调度派车与在途异常台"
+    },
+    {
+      "ref": "ux.tms.receiver-proof-mobile@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 分批点收与电子回单"
+    },
+    {
+      "ref": "ux.tms.carrier-freight-audit@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 承运运费核对与争议台"
+    },
+    {
+      "ref": "flow.tms.warehouse-to-freight@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 WMS 出库到 TMS 签收与运费对账泳道"
+    },
+    {
+      "ref": "scn.tms.warehouse-transport-solution@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 仓储运输一体化建设方案"
+    }
+  ],
+  "relations": [
+    "rel.cap.tms.shipment-freight.has-scenario.scn.tms.shipment-freight@1",
+    "rel.cap.tms.shipment-freight.contains.cap.tms.trip-planning@1",
+    "rel.cap.tms.trip-planning.has-scenario.scn.tms.trip-planning@1",
+    "rel.cap.tms.shipment-freight.contains.cap.tms.track-execution@1",
+    "rel.cap.tms.track-execution.has-scenario.scn.tms.track-execution@1",
+    "rel.cap.tms.shipment-freight.contains.cap.tms.partial-proof-of-delivery@1",
+    "rel.cap.tms.partial-proof-of-delivery.has-scenario.scn.tms.partial-proof-of-delivery@1",
+    "rel.cap.tms.shipment-freight.contains.cap.tms.reverse-disposition@1",
+    "rel.cap.tms.reverse-disposition.has-scenario.scn.tms.reverse-disposition@1",
+    "rel.cap.tms.shipment-freight.contains.cap.tms.freight-audit@1",
+    "rel.cap.tms.freight-audit.has-scenario.scn.tms.freight-audit@1",
+    "rel.scn.tms.trip-planning.realized-by.fn.tms.assign-transport-trip@1",
+    "rel.scn.tms.track-execution.realized-by.fn.tms.reconcile-tracking-events@1",
+    "rel.scn.tms.partial-proof-of-delivery.realized-by.fn.tms.submit-line-proof@1",
+    "rel.scn.tms.reverse-disposition.realized-by.fn.tms.assign-reverse-case@1",
+    "rel.scn.tms.freight-audit.realized-by.fn.tms.preview-freight-invoice@1",
+    "rel.rule.tms.line-receipt-amount.governs.fn.tms.submit-line-proof@1",
+    "rel.rule.tms.reverse-warehouse-evidence.governs.fn.tms.assign-reverse-case@1",
+    "rel.rule.tms.freight-approval-basis.governs.fn.tms.preview-freight-invoice@1",
+    "rel.check.tms.partial-proof-and-freight-replay.related-to.fn.tms.preview-freight-invoice@1",
+    "rel.ux.tms.dispatch-and-trace.related-to.fn.tms.assign-transport-trip@1",
+    "rel.ux.tms.dispatch-and-trace.related-to.fn.tms.reconcile-tracking-events@1",
+    "rel.ux.tms.dispatch-and-trace.related-to.fn.tms.assign-reverse-case@1",
+    "rel.ux.tms.receiver-proof-mobile.related-to.fn.tms.submit-line-proof@1",
+    "rel.ux.tms.carrier-freight-audit.related-to.fn.tms.preview-freight-invoice@1",
+    "rel.flow.tms.warehouse-to-freight.references.cap.tms.shipment-freight@1",
+    "rel.flow.tms.warehouse-to-freight.references.ux.tms.dispatch-and-trace@1",
+    "rel.flow.tms.warehouse-to-freight.references.ux.tms.receiver-proof-mobile@1",
+    "rel.flow.tms.warehouse-to-freight.references.ux.tms.carrier-freight-audit@1",
+    "rel.flow.tms.warehouse-to-freight.references.check.tms.partial-proof-and-freight-replay@1",
+    "rel.flow.tms.warehouse-to-freight.references.case.tms.lesaffre-handoffs@1",
+    "rel.flow.tms.warehouse-to-freight.references.model.tms.shipment-delivery-fee@1",
+    "rel.cap.tms.shipment-freight.requires.cap.wms.outbound@1",
+    "rel.cap.tms.freight-audit.requires.cap.finance.supplier-payment-bank@1",
+    "rel.cap.tms.shipment-freight.has-scenario.scn.tms.warehouse-transport-solution@1",
+    "rel.scn.tms.warehouse-transport-solution.references.flow.tms.warehouse-to-freight@1"
+  ],
+  "dependsOn": [
+    "pkg.module.wms-outbound@1",
+    "pkg.module.finance-supplier-payment-bank@1"
+  ],
+  "gaps": [
+    "限定国内公路同币种且保留逐行签收。多式联运、温控、真实承运接口SLA、赔付与税务各自补证。"
+  ],
+  "reviewTrigger": "来源、企业规则或系统职责范围变化时复核"
+}

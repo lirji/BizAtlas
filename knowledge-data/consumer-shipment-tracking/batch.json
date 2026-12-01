@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-34",
+  "batchId": "batch.consumer-shipment-tracking",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "cap.consumer.shipment-progress",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "查看订单分包与处理进度",
+      "summary": "同一订单分批发运时，可从商品钻取包裹、预计送达、签收或处理中的异常。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.order",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "消费者查看所选订单项对应包裹的状态及异常入口，状态源自授权可读的履约记录。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "每一件商品能解释当前状态、更新时间及下一步操作，历史节点不泄露其他客户和承运人员信息。",
+        "boundary": "显示消费侧可见摘要，运输实际数量和签收证据由履约与运输权威维护。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "同一订单分批发运时，可从商品钻取包裹、预计送达、签收或处理中的异常。"
+        }
+      ]
+    },
+    {
+      "id": "scn.consumer.shipment-progress",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "一个包裹签收另一个包裹尚未交运",
+      "summary": "订单摘要标为部分完成，各包裹和未发项可独立查看。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.order",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "消费者查看所选订单项对应包裹的状态及异常入口，状态源自授权可读的履约记录。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "用户购买两件商品由不同仓库发运。",
+        "path": "按商品关联包裹，展示一次签收和一个待补状态，并为延迟提供相应售后入口。",
+        "outcome": "用户知道哪件已到、哪件待发以及以哪个单号联系。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "订单摘要标为部分完成，各包裹和未发项可独立查看。"
+        }
+      ]
+    },
+    {
+      "id": "fn.consumer.read-split-delivery",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "查询按商品拆分的交付进度",
+      "summary": "查看订单多个包裹的最新有效进度。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.order",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "消费者查看所选订单项对应包裹的状态及异常入口，状态源自授权可读的履约记录。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "本人订单、可读商品行、包裹、轨迹更新时间和权限。",
+        "behavior": "先按商品分组公共状态；在输入不足时标等待更新并保留订单内售后入口。",
+        "outcome": "已交付、待补或异常可按订单和包裹回查。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "查看订单多个包裹的最新有效进度。"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.cap.consumer.checkout.contains.cap.consumer.shipment-progress",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.consumer.checkout@1",
+      "target": "cap.consumer.shipment-progress@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.consumer.shipment-progress.has-scenario.scn.consumer.shipment-progress",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.consumer.shipment-progress@1",
+      "target": "scn.consumer.shipment-progress@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.consumer.shipment-progress.realized-by.fn.consumer.read-split-delivery",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.consumer.shipment-progress@1",
+      "target": "fn.consumer.read-split-delivery@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.consumer.shipment-progress.references.ux.tms.receiver-proof-mobile",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.consumer.shipment-progress@1",
+      "target": "ux.tms.receiver-proof-mobile@1",
+      "reason": "消费侧摘要依赖经授权的签收结果，运输端保留逐行原证。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    }
+  ]
+}

@@ -117,3 +117,56 @@ C01 首个主题选用 WMS 入库。可比较到货确认、收货缓冲、质�
 - 本地主库保留历史发行和工作资料，同步至 R32。Java 与 MySQL 回读 689 张归档版本、908 条历史关系、114 项来源及 45 个研究包版本，22 项 HTTP 契约检查通过。当前探索清单为 680 张卡片、880 条关系、17 个专题和 149 个模块，仍有 115 个待建设能力节点。构拟项目在网页上下载 JSON、Markdown、PRD 和 Codex 提示词，均含方案及原型精确引用。
 - 建设工作台记录 #11–#14，覆盖 WMS 波次与部分发货、出库退回、TMS 分批签收、拒收和应付运费。优先核对承运回执的权威状态与费用触发条件，参考金蝶到货确认字段、Odoo 批拣缺货补单和 ERPNext 部分交付。[金蝶销售出库单](https://help.open.kingdee.com/dokuwiki_std/doku.php?id=%E9%94%80%E5%94%AE%E5%87%BA%E5%BA%93%E5%8D%95) · [Odoo 批量拣货](https://www.odoo.com/documentation/19.0/applications/inventory_and_mrp/inventory/warehouses_storage/advanced_operations_warehouse/batch_transfer.html) · [ERPNext 交货单](https://docs.frappe.io/erpnext/delivery-note)
 - 本地工程回归通过 6 项 Java 测试（包含独立 MySQL 冷库安装与发布回归），Playwright 43 项通过。仅开发环境图库用例按生产预览条件跳过。设计静态检查、前端生产构建、Markdown/JSON 等价检查及 OpenAPI 验证通过。
+
+## 企业经营链路与仓运交付
+
+按工作台 #11–#14 推进。基线为真实 Java 和 MySQL 的 R32，680 张候选卡片、17 个专题、149 个模块。新出的知识走候选探索流程，现有能力树节点和证据状态保留。
+
+| 批次 | 交付范围 | 岗位和操作入口 |
+| --- | --- | --- |
+| R33 / C01-06 | 新增 24 张卡片与 28 条关系。WMS 波次、库存分配、短拣补拣、复核、月台装车、签认补传与逆向点收达到限定场景 D2。另补运营工作台异常巡检的原待建节点 | 仓库计划员、拣配复核、交接员从[波次与装车知识手册](../../../knowledge-data/warehouse-outbound-handoffs/README.md)核对功能、箱码、交接和回执。异常运营从[巡检场景](../../../knowledge-data/operations-exception-inspection/README.md)回到原业务 |
+| R34 / C01-07 | 新增 34 张卡片与 42 条关系。TMS 覆盖派车、提货到达、分批签收、拒收、逆向、附加费及承运对账，具备普通国内公路单币种场景的 D3 候选设计。另补 C 端状态追踪的原待建节点 | 调度从派车与异常台管理站点及轨迹。司机与收货人从移动回单按箱点收，退货仓点到实物后隔离。承运对账员和应付岗使用[运输手册与三个原型](../../../knowledge-data/transport-delivery-and-freight/README.md)，消费者可使用[分包查询](../../../knowledge-data/consumer-shipment-tracking/README.md) |
+| 仓储运输一体化 | ERP 提供出库需求、WMS 管实物、TMS 管调度与履约凭证、财务管应付和支付。第一期先跑出库交接和逐行签收，第二期接异常与运费。SCM、OA、承运接口按实际需求选配 | [方案知识包](../../../knowledge-data/packages/solution.warehouse-transport.json)组合阶段、必选和选装、角色、页面、异常、依赖及研发验收 |
+
+### 来源复核及业务差异
+
+库中记录原文链接与定位，均按释义加链接使用。产品公开页、供应商案例及固定源码的观察分别标识。示意图、算例及原型采用明确标识的构拟样本。
+
+| 实际资料 | 提炼结果 | 待追证 |
+| --- | --- | --- |
+| 金蝶云星空销售出库单的字段和到货确认，以及交货计划 | 按地点和数量下推实际发运，出库可带承运方与运单号，业务操作单独确认到货。提炼仓库出库、接货与到货三个职责 | 帮助页未标补丁版本，逐行拒收与渠道恢复需核对实际账套。[出库字段与到货确认](https://help.open.kingdee.com/dokuwiki_std/doku.php?id=%E9%94%80%E5%94%AE%E5%87%BA%E5%BA%93%E5%8D%95) · [按交货计划出货](https://help.open.kingdee.com/dokuwiki/doku.php?id=%E6%8C%89%E4%BA%A4%E8%B4%A7%E8%AE%A1%E5%88%92%E5%87%BA%E8%B4%A7) |
+| Odoo 19 批拣与三步出库，OpenBoxes 发运页及运输事件 | Odoo 区分需求、预留和实际，创建欠货批后需复查原批次。OpenBoxes 发运核对包装、库位和接收方，部分收货及回滚记录是独立事件。提炼补拣、包装清单和回执追溯 | Odoo 默认库存路线、OpenBoxes 启用项和企业自有设备各需核验。可见界面仅作研究依据。[Odoo 批量拣货](https://www.odoo.com/documentation/19.0/applications/inventory_and_mrp/inventory/warehouses_storage/advanced_operations_warehouse/batch_transfer.html) · [OpenBoxes 发运操作](https://help.openboxes.com/article/77-outbound-shipment-page-by-page-send) |
+| ERPNext v15 提交 `9bab8ce692fe3e63094e61a65f9ea0fefd0c0095`，GPL-3.0。检查拣货、出库提交和车次校验 | 出库引用拣货行时复查物料，并按提交更新前序凭证。行程校验锁定关联交货单、限制跨行程重复引用，并从站点访问计算行程状态。逐行签收保留独立证据 | 固定实现可复核，实际部署并发与全部退运实现需独立试验。[出库校验 L404](https://github.com/frappe/erpnext/blob/9bab8ce692fe3e63094e61a65f9ea0fefd0c0095/erpnext/stock/doctype/delivery_note/delivery_note.py#L404) · [车次验证 L115](https://github.com/frappe/erpnext/blob/9bab8ce692fe3e63094e61a65f9ea0fefd0c0095/erpnext/stock/doctype/delivery_trip/delivery_trip.py#L115) |
+| oneTMS 产品帮助、FAP 和乐斯福案例，顺丰丰桥公开 API | oneTMS 体现提货、异常、电子回单和账单协作，FAP 接受离线账单。顺丰公开规范展示增量轨迹，提炼“保存原始事件与接收时点、迟到回查”的设计。乐斯福公开案例有出库、承运、签认与账单 | 国内案例与结费操作主要来自 oTMS；未有实际客户分批签收或费用明细。丰桥公开文档版本及合作方字段仍需按实际合同核对。[oneTMS](https://www.otms.com/otms-products/one-tms/) · [乐斯福公开案例](https://www.otms.com/otms-cases/lesaffre/) · [丰桥路由推送 59 页](https://qiao.sf-express.com/doc/download/SF-CSIM-API.pdf#page=59) |
+| SAP S/4HANA TM 2025 FPS01 费用确认，FPS02 承运发票争议 | 执行事件与费用确认条件可配置，存在费用或物流数据差异时可触发争议。提炼按合同快照、批准附加费、争议单及应付余额处理 | 范围限已读版本和配置。赔偿、税、跨币种、温控及多式联运没有纳入业务核验。[费用确认和过账](https://help.sap.com/docs/PRODUCT_ID/e3dc5400c1cc41d1bc0ae0e7fd9aa5a2/e20847867fbd47519282074a954ffd24.html) · [承运发票争议](https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/e3dc5400c1cc41d1bc0ae0e7fd9aa5a2/50bf24543408376ee10000000a44176d.html) |
+
+来源审计显示 WMS 为 1 个国内产品、3 个海外产品、1 个开源实现。可核对的公开观察主要集中在一张来源比较卡。TMS 为 2 个国内产品、3 个海外产品、1 个固定开源实现；5 张知识有直接公开证据，其他内容依精确关联、设计建议或构拟案例阅读。全发行来源不足仍按精确陈述复核。来源缺口见 `.runtime/logistics-chains/sources-34.json`。
+
+### 业务验收算例
+
+在同一构拟订单里用原始凭证复算。**100 件需求 = 首车 60 件 + 待补 40 件**。首车两张有效回单签收 35 和 20 件，另有拒收 5 件。**5 件拒收 = 实际回库 2 件 + 逆向在途 3 件**。装车、签收与实收重放不会增加有效件数。运费账单 620 元中，**500 元基础费 + 80 元经批准等待费 = 580 元可核金额**。其余 40 元附加费独立争议，费用审批由应付岗负责，付款和银行勾对沿既有财务链路。
+
+### 存量缺口复算
+
+| 检查项 | R32 | R34 | 口径 |
+| --- | ---: | ---: | --- |
+| 待建能力节点 | 115 | 113 | 两个原键补齐为可查阅知识。旧发行保留原待建状态 |
+| 待编辑复核 | 472 | 526 | 新知识进入同一编辑台账。基线存量内 242 项待复核，R34 基线后新增待复核 284 项 |
+| 已登记 D1 的模块 | 7 | 7 | ERP 全景及基础模块还需要纵向走查。R34 新增 WMS D2 与 TMS D3 |
+| 缺少可读菜单、直接功能、直接页面的模块 | 107 / 105 / 100 | 107 / 105 / 100 | 以模块可见直接引用为准，跨模块复用另查 |
+| 缺少直接案例、直接流程的模块 | 133 / 122 | 133 / 122 | 优先按业务责任和状态补齐；原创图累计由 6 张增至 8 张 |
+| 具有 E1/E2 支持的卡片 | 102 | 108 | 按直接陈述统计；当前 630 张无直接 E1/E2，E2 仍为 0 |
+
+Java/MySQL 的目录与深度来自运行态。编辑结果来自逐卡台账及来源矩阵。待建节点减少与编辑待复核规模变化分别保留，授权、补证和正式状态沿既有规范。
+
+### 运行与复用验收
+
+- R33 与 R34 各自从前一发行增量安装。逐卡核对 704 与 738 个有效版本的正文、关系和呈现。主库回读全部 747 个归档版本、978 条历史关系、135 项公开来源和 48 个研究包版本。22 项 HTTP 契约检查通过。
+- 58 个新增知识均通过窄屏阅读走查。桌面验证仓储、运输手册、角色菜单、操作回执、状态机、原创图、来源定位和键盘步进。
+- 系统规划从自然表述联动 WMS、TMS、ERP 销售、财务与可选 SCM。排除仓库出库时显示精确依赖冲突。浏览器下载的 JSON、Markdown、PRD 和 Codex 提示词保留方案与页面的引用。知识包 HTTP 给出 R33 Markdown 和 R34 JSON。MCP 通过认证取回 R34 方案与研究包，R33 拒绝读取未来版本。
+- 本地助手检索能取回逐行签收能力、构拟验收及公开案例。DeepSeek 流式验算核对 580 元可核、40 元争议。首次分批签收回答只引用公开客户案例，并把构拟数量作条件结果。明确两张有效回单不重叠、拒收件均已进入逆向后，复验得到 55 件签收、5 件拒收、3 件仍在途。业务规则、公开事实及示例仍分别阅读，外部模型引用保留原有授权门槛。
+- 工作台原 #11–#14 已回读，交付覆盖出库、签收、拒收与费用。新登记 #15–#16 用于 ERP 企业报价、分批交付、开票应收、部分收款及折让。复用已验收的仓库与运输凭证。[下一条 O2C 路线](DELIVERY_PLAN.md#企业经营的六条端到端链路)
+
+证据位于 `.runtime/logistics-chains/`。两期精确回读为 `details-33.json`、`details-34.json`。来源及缺口用 `sources-34.json` 和 `release-34-gaps.json`，另外保存浏览器、规划、MCP 和模型回执。21 条新增来源中 18 个正文链接直接响应，三份 GitHub 文件页在一次复测中返回 503，已分别从固定提交的官方 raw 文件同本地源码逐字比对。
+
+本地工程检查通过设计静态检查、前端生产构建、6 项 Java 测试、43 项生产预览 Playwright 回归。只在开发环境运行的图库用例按现有条件跳过。

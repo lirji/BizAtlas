@@ -258,6 +258,18 @@
         "flow.wms.outbound-and-return@1",
         "check.wms.duplicate-handoff-and-return@1"
       ]
+    },
+    "module.tms.shipment-and-freight": {
+      "depth": "D3",
+      "since": 34,
+      "anchors": [
+        "ux.tms.dispatch-and-trace@1",
+        "ux.tms.receiver-proof-mobile@1",
+        "ux.tms.carrier-freight-audit@1",
+        "flow.tms.warehouse-to-freight@1",
+        "model.tms.shipment-delivery-fee@1",
+        "check.tms.partial-proof-and-freight-replay@1"
+      ]
     }
   },
   "flows": {
@@ -727,6 +739,69 @@
           "from": "逆向在途",
           "to": "已实收待检",
           "evidence": "退回实收和隔离"
+        }
+      ]
+    },
+    "flow.tms.warehouse-to-freight@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": true,
+      "steps": [
+        {
+          "label": "装车与计划交接",
+          "lane": "仓库 / 调度"
+        },
+        {
+          "label": "提货并跟踪在途",
+          "lane": "承运 / 调度"
+        },
+        {
+          "label": "收货人确认分批签收与拒收",
+          "lane": "收货员 / 司机"
+        },
+        {
+          "label": "跟踪逆向与实收",
+          "lane": "调度 / 退货仓"
+        },
+        {
+          "label": "运费确认并移交财务",
+          "lane": "物流对账 / 应付"
+        }
+      ],
+      "branches": [
+        {
+          "clause": 0,
+          "step": 1
+        },
+        {
+          "clause": 1,
+          "step": 3
+        },
+        {
+          "clause": 2,
+          "step": 4
+        }
+      ],
+      "transitions": [
+        {
+          "from": "待承运",
+          "to": "在途",
+          "evidence": "提货并跟踪在途"
+        },
+        {
+          "from": "在途",
+          "to": "已有签收记录",
+          "evidence": "收货人确认分批签收与拒收"
+        },
+        {
+          "from": "拒收待处置",
+          "to": "逆向回仓跟踪",
+          "evidence": "跟踪逆向与实收"
+        },
+        {
+          "from": "待费用复核",
+          "to": "争议挂起",
+          "evidence": "附加费缺证暂挂，保留原账单和后续复核"
         }
       ]
     }

@@ -1,5 +1,5 @@
 {
-  "version": "seed-33",
+  "version": "seed-34",
   "classification": {
     "terminal": [
       "terminal.ops",
@@ -3675,10 +3675,12 @@
                 },
                 {
                   "level": "L2",
-                  "title": "状态追踪",
-                  "status": "PLANNED",
+                  "title": "查看订单分包与处理进度",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-01b567614f85"
+                  "key": "planned-01b567614f85",
+                  "ref": "cap.consumer.shipment-progress@1",
+                  "definition": "同一订单分批发运时，可从商品钻取包裹、预计送达、签收或处理中的异常。"
                 },
                 {
                   "level": "L2",
@@ -4079,7 +4081,10 @@
                 "cap.consumer.checkout@1",
                 "fn.consumer.preview-requote@2",
                 "scn.consumer.requote@2",
-                "ux.consumer.checkout@1"
+                "ux.consumer.checkout@1",
+                "cap.consumer.shipment-progress@1",
+                "scn.consumer.shipment-progress@1",
+                "fn.consumer.read-split-delivery@1"
               ]
             },
             {
@@ -6440,7 +6445,8 @@
       "scope": "企业仓储从预约到货、质检上架到订单分配、拣配、出库交运及逆向点收。分清仓内实物、库存台账和承运回执的权威归属。",
       "related": [
         "ecommerce",
-        "erp"
+        "erp",
+        "tms"
       ],
       "gap": "入库与出库已具备限定场景设计。盘点差异、库内优化、自动化设备接入及监管品待建设。",
       "domains": {
@@ -7027,7 +7033,8 @@
       "related": [
         "wms",
         "erp",
-        "ecommerce"
+        "ecommerce",
+        "tms"
       ],
       "gap": "优先核对当前专题首批支持的业务范围。",
       "domains": {
@@ -7388,6 +7395,150 @@
                 "本期为单公司、本币、普通供应商付款。预付款、跨境、银企直联验签、实付退汇会计政策、跨组织结算与月末关账待单独核验。"
               ],
               "researchPack": "pkg.module.finance-supplier-payment-bank@1"
+            }
+          ]
+        }
+      ]
+    },
+    "tms": {
+      "title": "TMS 运输管理",
+      "scope": "企业发货到收货的运输管理。包含运输计划与派单、提货跟踪、分批签收、拒收与逆向，结合合同费用和应付凭证。",
+      "related": [
+        "wms",
+        "scm",
+        "erp",
+        "finance",
+        "ecommerce"
+      ],
+      "gap": "聚焦企业公路运输的常规业务职责。报价招标、路线优化、温控及对外合规待独立研究。",
+      "domains": {
+        "domain.transport-delivery": {
+          "title": "TMS 运输管理",
+          "definition": "企业发货到收货的运输管理。包含运输计划与派单、提货跟踪、分批签收、拒收与逆向，结合合同费用和应付凭证。",
+          "level": "L0",
+          "status": "CATALOG",
+          "groups": [
+            {
+              "key": "tms.shipment-freight",
+              "level": "L1",
+              "children": [
+                {
+                  "key": "tms.trip-planning",
+                  "level": "L2",
+                  "children": [],
+                  "title": "运单计划、承运确认与车辆调度",
+                  "status": "CANDIDATE",
+                  "ref": "cap.tms.trip-planning@1",
+                  "definition": "依据仓库交接行、收货时间窗、载重及车辆可用量制定分车和停靠计划。"
+                },
+                {
+                  "key": "tms.track-execution",
+                  "level": "L2",
+                  "children": [],
+                  "title": "提货轨迹、预计到达和异常跟进",
+                  "status": "CANDIDATE",
+                  "ref": "cap.tms.track-execution@1",
+                  "definition": "以原始渠道事件记录提货、在途和到达。估计时间有来源和更新时间。延误、缺证、乱序由角色跟进。"
+                },
+                {
+                  "key": "tms.partial-proof-of-delivery",
+                  "level": "L2",
+                  "children": [],
+                  "title": "分批签收与拒收凭证",
+                  "status": "CANDIDATE",
+                  "ref": "cap.tms.partial-proof-of-delivery@1",
+                  "definition": "逐行记录签收、拒收、待签数量及证据，防止仅凭运单总体轨迹关闭未验收行。"
+                },
+                {
+                  "key": "tms.reverse-disposition",
+                  "level": "L2",
+                  "children": [],
+                  "title": "拦截、拒收退运与货损责任",
+                  "status": "CANDIDATE",
+                  "ref": "cap.tms.reverse-disposition@1",
+                  "definition": "根据在途拦截确认、拒收事实及逆向到仓回执，记录退回与待裁决。"
+                },
+                {
+                  "key": "tms.freight-audit",
+                  "level": "L2",
+                  "children": [],
+                  "title": "运费复算、附加费审批与承运商对账",
+                  "status": "CANDIDATE",
+                  "ref": "cap.tms.freight-audit@1",
+                  "definition": "按合同费率快照、可计费事件及可核证费目核对承运账单，差额单列，批准部分送应付。"
+                }
+              ],
+              "title": "从仓库交运到承运费用的运输管理",
+              "status": "CANDIDATE",
+              "ref": "cap.tms.shipment-freight@1",
+              "definition": "将仓库出库行组合成运单和站点，查询实际运输、收货结果、退回进度与运费争议。"
+            }
+          ]
+        }
+      },
+      "moduleGroups": [
+        {
+          "title": "主要系统",
+          "modules": [
+            {
+              "key": "module.tms.shipment-and-freight",
+              "title": "TMS 分批签收、逆向与运费对账",
+              "domain": "domain.transport-delivery",
+              "refs": [
+                "cap.tms.shipment-freight@1",
+                "scn.tms.shipment-freight@1",
+                "cap.tms.trip-planning@1",
+                "scn.tms.trip-planning@1",
+                "cap.tms.track-execution@1",
+                "scn.tms.track-execution@1",
+                "cap.tms.partial-proof-of-delivery@1",
+                "scn.tms.partial-proof-of-delivery@1",
+                "cap.tms.reverse-disposition@1",
+                "scn.tms.reverse-disposition@1",
+                "cap.tms.freight-audit@1",
+                "scn.tms.freight-audit@1",
+                "fn.tms.assign-transport-trip@1",
+                "fn.tms.reconcile-tracking-events@1",
+                "fn.tms.submit-line-proof@1",
+                "fn.tms.assign-reverse-case@1",
+                "fn.tms.preview-freight-invoice@1",
+                "rule.tms.line-receipt-amount@1",
+                "rule.tms.reverse-warehouse-evidence@1",
+                "rule.tms.freight-approval-basis@1",
+                "model.tms.shipment-delivery-fee@1",
+                "metric.tms.on-time-effective-receipts@1",
+                "metric.tms.freight-bill-confirmability@1",
+                "check.tms.partial-proof-and-freight-replay@1",
+                "case.tms.transport-product-evidence@1",
+                "case.tms.lesaffre-handoffs@1",
+                "ux.tms.dispatch-and-trace@1",
+                "ux.tms.receiver-proof-mobile@1",
+                "ux.tms.carrier-freight-audit@1",
+                "flow.tms.warehouse-to-freight@1",
+                "scn.tms.warehouse-transport-solution@1"
+              ],
+              "definition": "企业发货到收货的运输管理。包含运输计划与派单、提货跟踪、分批签收、拒收与逆向，结合合同费用和应付凭证。",
+              "objects": [
+                "运输需求",
+                "运单和站点",
+                "承运商与车辆",
+                "运输事件",
+                "签收回单",
+                "逆向单",
+                "承运费目"
+              ],
+              "lifecycle": [
+                "制定计划",
+                "派单接货",
+                "上报轨迹",
+                "分批签收",
+                "拒收和逆向",
+                "核对应付"
+              ],
+              "gaps": [
+                "限定国内公路同币种且保留逐行签收。多式联运、温控、真实承运接口SLA、赔付与税务各自补证。"
+              ],
+              "researchPack": "pkg.module.tms-delivery-freight@1"
             }
           ]
         }

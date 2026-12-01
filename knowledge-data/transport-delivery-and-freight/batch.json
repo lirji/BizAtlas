@@ -1,0 +1,1409 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-34",
+  "batchId": "batch.transport-delivery-and-freight",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "cap.tms.shipment-freight",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "从仓库交运到承运费用的运输管理",
+      "summary": "将仓库出库行组合成运单和站点，查询实际运输、收货结果、退回进度与运费争议。",
+      "classification": {
+        "topic": "tms",
+        "domain": "domain.transport-delivery",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业发货到收货的运输管理。包含运输计划与派单、提货跟踪、分批签收、拒收与逆向，结合合同费用和应付凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "调度、承运、收货、仓库和财务能追溯同一运单所对应的实物、事件和费用状态。",
+        "boundary": "运输状态由物流回执和业务复核共同决定。库存、应付和银行支付由各权威系统管理。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "将仓库出库行组合成运单和站点，查询实际运输、收货结果、退回进度与运费争议。"
+        }
+      ]
+    },
+    {
+      "id": "scn.tms.shipment-freight",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "一辆车交接六十件商品并分批签收",
+      "summary": "按同一订单的部分需求，跟踪两张签收回单及后续拒收。",
+      "classification": {
+        "topic": "tms",
+        "domain": "domain.transport-delivery",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业发货到收货的运输管理。包含运输计划与派单、提货跟踪、分批签收、拒收与逆向，结合合同费用和应付凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "WMS确认实际交接60件，原订单另外40件待补发。",
+        "path": "调度确认承运和站点，运输方上报提货；收货人先点收35件、后续确认20件和5件拒收；退回到仓按实物，费用按行核对。",
+        "outcome": "签收55件，拒收5件，首车60件的运输记录完整；账单差额保持独立争议。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按同一订单的部分需求，跟踪两张签收回单及后续拒收。"
+        }
+      ]
+    },
+    {
+      "id": "cap.tms.trip-planning",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "运单计划、承运确认与车辆调度",
+      "summary": "依据仓库交接行、收货时间窗、载重及车辆可用量制定分车和停靠计划。",
+      "classification": {
+        "topic": "tms",
+        "domain": "domain.transport-delivery",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业发货到收货的运输管理。包含运输计划与派单、提货跟踪、分批签收、拒收与逆向，结合合同费用和应付凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "下发给已派定承运方的装载行，与司机和车辆记录同一版本。调整保留原计划。",
+        "boundary": "路线时效及运力额外审核由发货方和承运方决定。仅计划时可以直接改派；提货后使用授权交接或拦截。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "依据仓库交接行、收货时间窗、载重及车辆可用量制定分车和停靠计划。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "ERPNext 配送行程可按车辆和司机配置多个站点，并引用已提交的交货单。",
+          "evidence": [
+            {
+              "source": "src.frappe.delivery-trip",
+              "locator": "Delivery Trip > How to create a Delivery Trip",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.tms.trip-planning",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "一台车满足两个站点的出货窗口",
+      "summary": "按实际可装货品和站点时间窗编排运单。",
+      "classification": {
+        "topic": "tms",
+        "domain": "domain.transport-delivery",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业发货到收货的运输管理。包含运输计划与派单、提货跟踪、分批签收、拒收与逆向，结合合同费用和应付凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "调度收到月台清单和两个收货点，第一站必须早到。",
+        "path": "检查承运资格和车辆可用时间，制定停靠顺序并下发。承运方拒绝时在未接货前换承运商。",
+        "outcome": "已接受的版本含运单、司机、车次、货量和站点时间窗。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按实际可装货品和站点时间窗编排运单。"
+        }
+      ]
+    },
+    {
+      "id": "cap.tms.track-execution",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "提货轨迹、预计到达和异常跟进",
+      "summary": "以原始渠道事件记录提货、在途和到达。估计时间有来源和更新时间。延误、缺证、乱序由角色跟进。",
+      "classification": {
+        "topic": "tms",
+        "domain": "domain.transport-delivery",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业发货到收货的运输管理。包含运输计划与派单、提货跟踪、分批签收、拒收与逆向，结合合同费用和应付凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "同一运单可还原发生时和接收时。错误或重复事件不会把当前状态倒退。",
+        "boundary": "承运公开轨迹粒度决定可跟踪字段。没有行级签收的轨迹只更新运输可见状态。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "以原始渠道事件记录提货、在途和到达。估计时间有来源和更新时间。延误、缺证、乱序由角色跟进。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "顺丰丰桥规范所述路由推送为增量事件。业务消费仍需保留查询与去重。",
+          "evidence": [
+            {
+              "source": "src.sf.csim-routing",
+              "locator": "路由推送和查询接口章节，PDF 第59页起",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.tms.track-execution",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "新到达之后收到了晚到的提货事件",
+      "summary": "保留两条原始事件，当前进度维持到达，等待客户签收证据。",
+      "classification": {
+        "topic": "tms",
+        "domain": "domain.transport-delivery",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业发货到收货的运输管理。包含运输计划与派单、提货跟踪、分批签收、拒收与逆向，结合合同费用和应付凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "到达事件 13:00 已入库，提货事件 09:00 于 13:05 才送达。",
+        "path": "按承运渠道业务键去重，保留发生时和接收时，投影不回退；保存最新预计到达及其依据或未知。",
+        "outcome": "当前处于到达待验收，轨迹历史按发生时展示。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "保留两条原始事件，当前进度维持到达，等待客户签收证据。"
+        }
+      ]
+    },
+    {
+      "id": "cap.tms.partial-proof-of-delivery",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "分批签收与拒收凭证",
+      "summary": "逐行记录签收、拒收、待签数量及证据，防止仅凭运单总体轨迹关闭未验收行。",
+      "classification": {
+        "topic": "tms",
+        "domain": "domain.transport-delivery",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业发货到收货的运输管理。包含运输计划与派单、提货跟踪、分批签收、拒收与逆向，结合合同费用和应付凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "面向收货人、司机和调度，保留签收人、时间、范围、箱码和原异常理由。",
+        "boundary": "承运上传回单是证据输入。权限和对账规则决定能否接受；货损争议经授权确认。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "逐行记录签收、拒收、待签数量及证据，防止仅凭运单总体轨迹关闭未验收行。"
+        }
+      ]
+    },
+    {
+      "id": "scn.tms.partial-proof-of-delivery",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "同一运单先签三十五再签二十并拒收五",
+      "summary": "分两次保存回单，拒收五件仍生成逆向任务。",
+      "classification": {
+        "topic": "tms",
+        "domain": "domain.transport-delivery",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业发货到收货的运输管理。包含运输计划与派单、提货跟踪、分批签收、拒收与逆向，结合合同费用和应付凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "首车已经交运60件，客户按两次点收。",
+        "path": "第一张回单签35，第二张签20并拒5。两张回单关联原运单行与版本，纠正需引用旧记录。",
+        "outcome": "可交代累计签收55，拒收5，尚待正向点收为0，五件进入逆向处置。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "分两次保存回单，拒收五件仍生成逆向任务。"
+        }
+      ]
+    },
+    {
+      "id": "cap.tms.reverse-disposition",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "拦截、拒收退运与货损责任",
+      "summary": "根据在途拦截确认、拒收事实及逆向到仓回执，记录退回与待裁决。",
+      "classification": {
+        "topic": "tms",
+        "domain": "domain.transport-delivery",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业发货到收货的运输管理。包含运输计划与派单、提货跟踪、分批签收、拒收与逆向，结合合同费用和应付凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "能追溯逆向单、责任审批与实际回库量，跨系统分别确认回库、赔付、退款和费用。",
+        "boundary": "拦截请求不等于拦截成功。拒收不自动入库，货损及保险赔付按责任和合同另判。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "根据在途拦截确认、拒收事实及逆向到仓回执，记录退回与待裁决。"
+        }
+      ]
+    },
+    {
+      "id": "scn.tms.reverse-disposition",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "拒收后两件先回仓",
+      "summary": "拒收5件先回2件，剩余3件由承运方跟进。",
+      "classification": {
+        "topic": "tms",
+        "domain": "domain.transport-delivery",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业发货到收货的运输管理。包含运输计划与派单、提货跟踪、分批签收、拒收与逆向，结合合同费用和应付凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "拒收确认已保存，调度发出逆向取回任务。",
+        "path": "确认原箱和逆向单，仓库点收2件入隔离并回写，维护另外3件预计回仓；如实物损失则提交证据给责任岗。",
+        "outcome": "原单、逆向单、退回实收和责任裁决分别保留，不能凭拒收扣减账款。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "拒收5件先回2件，剩余3件由承运方跟进。"
+        }
+      ]
+    },
+    {
+      "id": "cap.tms.freight-audit",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "运费复算、附加费审批与承运商对账",
+      "summary": "按合同费率快照、可计费事件及可核证费目核对承运账单，差额单列，批准部分送应付。",
+      "classification": {
+        "topic": "tms",
+        "domain": "domain.transport-delivery",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业发货到收货的运输管理。包含运输计划与派单、提货跟踪、分批签收、拒收与逆向，结合合同费用和应付凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "财务可从应付费目追到运单、合同版本、调度审批和签收证据。",
+        "boundary": "基于趟、件、体积、里程或重量的计费规则须按实际合同确认，税及赔付独立。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按合同费率快照、可计费事件及可核证费目核对承运账单，差额单列，批准部分送应付。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "SAP S/4HANA 2025 FPS01 可以按运输执行事件配置费用确认条件，再触发下游财务处理。",
+          "evidence": [
+            {
+              "source": "src.sap.tm-cost-confirmation",
+              "locator": "Freight Cost Confirmation Based on Execution Status",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.tms.freight-audit",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "合同支持五百八十元，承运账单报六百二十元",
+      "summary": "基础费与已批准等待费进入核对，缺证附加费进入争议。",
+      "classification": {
+        "topic": "tms",
+        "domain": "domain.transport-delivery",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业发货到收货的运输管理。包含运输计划与派单、提货跟踪、分批签收、拒收与逆向，结合合同费用和应付凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "首车出运60件，合同明定基础费500元，等待费用80元附有已批准事件。",
+        "path": "对照合同、具备的服务凭证、同一期间及账单版本，先核580元，给40元争议指定证据负责人。",
+        "outcome": "生成可核费目和争议40元。批准的应付另走付款审批及银行对账。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "基础费与已批准等待费进入核对，缺证附加费进入争议。"
+        }
+      ]
+    },
+    {
+      "id": "fn.tms.assign-transport-trip",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "编排运单与车次并确认承运",
+      "summary": "按发运清单和可用运力确认站点装载，提货前允许退回重派。",
+      "classification": {
+        "topic": "tms",
+        "domain": "domain.transport-delivery",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业发货到收货的运输管理。包含运输计划与派单、提货跟踪、分批签收、拒收与逆向，结合合同费用和应付凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "实交行、属地承运、车型容量、预约窗。",
+        "behavior": "同一有效运输分配仅接受一次；未提货的失效版本可重派，已提货走授权交接。",
+        "outcome": "生成站点、承运确认时刻和当前有效版本。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按发运清单和可用运力确认站点装载，提货前允许退回重派。"
+        }
+      ]
+    },
+    {
+      "id": "fn.tms.reconcile-tracking-events",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "合并轨迹并跟踪延误",
+      "summary": "按来源及时间去重，保留追溯和预计到达口径。",
+      "classification": {
+        "topic": "tms",
+        "domain": "domain.transport-delivery",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业发货到收货的运输管理。包含运输计划与派单、提货跟踪、分批签收、拒收与逆向，结合合同费用和应付凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "运单、渠道事件键、事件发生时间、接收时间、有效站点。",
+        "behavior": "保存不可变原始回执。晚到记录可进入时间线，摘要按权威事件和适用状态转移更新。",
+        "outcome": "站点可汇报提货、在途、异常进度及预计到达。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按来源及时间去重，保留追溯和预计到达口径。"
+        }
+      ]
+    },
+    {
+      "id": "fn.tms.submit-line-proof",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "回传逐行签收及拒收证据",
+      "summary": "按账号、运单、可签数量、实际回单版本保存结果。",
+      "classification": {
+        "topic": "tms",
+        "domain": "domain.transport-delivery",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业发货到收货的运输管理。包含运输计划与派单、提货跟踪、分批签收、拒收与逆向，结合合同费用和应付凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "运单行、箱码、已点收与拒收量、原因、签认凭证。",
+        "behavior": "校验总量与同一回单键。拒收形成有原因的待处置，回单修正用关联版本。",
+        "outcome": "更新有效签收、拒收、未验收与可追踪回单。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按账号、运单、可签数量、实际回单版本保存结果。"
+        }
+      ]
+    },
+    {
+      "id": "fn.tms.assign-reverse-case",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "创建并跟踪逆向拦截及实收",
+      "summary": "将未妥投与已拒收交给指定责任人；逐单查拦截、回运与实际点收。",
+      "classification": {
+        "topic": "tms",
+        "domain": "domain.transport-delivery",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业发货到收货的运输管理。包含运输计划与派单、提货跟踪、分批签收、拒收与逆向，结合合同费用和应付凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "原运输行、拒收/拦截授权、退回数量、货损附件。",
+        "behavior": "提交后回查承运，逆向运输引用原箱与原签收。仓库过账结果另回传，不根据收货人拒收自动增库存。",
+        "outcome": "生成逆向单、未回余额与待裁决责任。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "将未妥投与已拒收交给指定责任人；逐单查拦截、回运与实际点收。"
+        }
+      ]
+    },
+    {
+      "id": "fn.tms.preview-freight-invoice",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "复算承运运费并登记差异",
+      "summary": "将合同计算、服务确认与承运账单分别收集并对齐费目。",
+      "classification": {
+        "topic": "tms",
+        "domain": "domain.transport-delivery",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业发货到收货的运输管理。包含运输计划与派单、提货跟踪、分批签收、拒收与逆向，结合合同费用和应付凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "运单、费率快照、服务事件、审批、承运账单、币种及期间。",
+        "behavior": "复算时保存来源。正常费和可证附加费进入复核。证据不足部分生成待核，而审批后再发应付。",
+        "outcome": "可核金额、争议金额、原因、证据与应付引用。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "将合同计算、服务确认与承运账单分别收集并对齐费目。"
+        }
+      ]
+    },
+    {
+      "id": "rule.tms.line-receipt-amount",
+      "version": 1,
+      "type": "RULE",
+      "title": "签收、拒收和未验收按实交行核对",
+      "summary": "一张运单多次签收时保留证据版本，不能超过实交量。",
+      "classification": {
+        "topic": "tms",
+        "domain": "domain.transport-delivery",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业发货到收货的运输管理。包含运输计划与派单、提货跟踪、分批签收、拒收与逆向，结合合同费用和应付凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "运单行存在已确认交接量，当期回单能定位货品、数量和责任人。",
+        "decision": "累计有效签收 + 累计有效拒收 + 未验收 = 有效实交。重复回单幂等。修改通过原回单修订或冲回后重算。",
+        "counterexample": "轨迹显示已到是运输事件。回单只证明35件时，剩余25件等待验收。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "一张运单多次签收时保留证据版本，不能超过实交量。"
+        }
+      ]
+    },
+    {
+      "id": "rule.tms.reverse-warehouse-evidence",
+      "version": 1,
+      "type": "RULE",
+      "title": "原发运、拒收与可用库存各按权威回执确认",
+      "summary": "已拒收量可派逆向，退回后由收货仓实收和质检决定库存。",
+      "classification": {
+        "topic": "tms",
+        "domain": "domain.transport-delivery",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业发货到收货的运输管理。包含运输计划与派单、提货跟踪、分批签收、拒收与逆向，结合合同费用和应付凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "原运单拒收、经授权拦截或破损回运，能绑定原实物箱。",
+        "decision": "有承运接货证据才进入逆向在途；仓库按实到箱点收，隔离品经质检决定放行或报损。",
+        "counterexample": "5件拒收时只返2件，仅2件进入待检。3件尚未返回，不能全部加库存或核损。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "已拒收量可派逆向，退回后由收货仓实收和质检决定库存。"
+        }
+      ]
+    },
+    {
+      "id": "rule.tms.freight-approval-basis",
+      "version": 1,
+      "type": "RULE",
+      "title": "合同、里程碑与证据共同决定可核运费",
+      "summary": "签收只提供履约证据，费用仍由合同、可结算的事件和独立审批决定。",
+      "classification": {
+        "topic": "tms",
+        "domain": "domain.transport-delivery",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业发货到收货的运输管理。包含运输计划与派单、提货跟踪、分批签收、拒收与逆向，结合合同费用和应付凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "按运单、费用项目、同一币别和有效合同版本复算，附加费需要适用证据。",
+        "decision": "预估费与应付分开。基础费500元加已批准限额内等待费80元，另报40元缺证，先核580元。后补证通过可独立追加，不重复已有应付。",
+        "counterexample": "仅靠承运消费时间或轨迹结案不能证明未经批准的加急费，争议余额单列。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "签收只提供履约证据，费用仍由合同、可结算的事件和独立审批决定。"
+        }
+      ]
+    },
+    {
+      "id": "model.tms.shipment-delivery-fee",
+      "version": 1,
+      "type": "DOMAIN_MODEL",
+      "title": "运单、回单、逆向与运费账单的版本关系",
+      "summary": "从仓库放行、承运实接、收货证据到费目保留相互关联。",
+      "classification": {
+        "topic": "tms",
+        "domain": "domain.transport-delivery",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业发货到收货的运输管理。包含运输计划与派单、提货跟踪、分批签收、拒收与逆向，结合合同费用和应付凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "entities": "WMS交接行关联运单行和站点。CarrierEvent保存发生时和接收时，ProofLine保存签收及拒收量。ReverseReceipt回指原行与实际退回。FreightCharge引用合同快照、服务和计费单位。",
+        "identity": "企业、作业域及原单行组成业务标识，下游幂等键由账户和原事件/费目修订组成。",
+        "invariants": "支持多回单及分车，不重复确认收货。逆向不能超原授权量；费用审批不代表支付。支付和银行回单复用财务已有对象。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "从仓库放行、承运实接、收货证据到费目保留相互关联。"
+        }
+      ]
+    },
+    {
+      "id": "metric.tms.on-time-effective-receipts",
+      "version": 1,
+      "type": "METRIC",
+      "title": "按承诺窗准时确认的有效签收率",
+      "summary": "按原承诺窗口统计数量及证据，区分晚到、待证和拒收。",
+      "classification": {
+        "topic": "tms",
+        "domain": "domain.transport-delivery",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业发货到收货的运输管理。包含运输计划与派单、提货跟踪、分批签收、拒收与逆向，结合合同费用和应付凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "population": "按发运班次和统计截止时点，统计承诺窗已截止的有效实交件数，区分线路及收货方。",
+        "calculation": "准时签收率 = 有效且发生时落在承诺窗的已签件数 ÷ 应验收实交件数。构拟60件应验收，55件准时，结果91.67%。",
+        "exclusions": "不能把分母变成有证据的件数；未到期批次排除，拒收和超期未证保留异常，历史回看保留当时快照。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按原承诺窗口统计数量及证据，区分晚到、待证和拒收。"
+        }
+      ]
+    },
+    {
+      "id": "metric.tms.freight-bill-confirmability",
+      "version": 1,
+      "type": "METRIC",
+      "title": "承运账单首次可核金额率",
+      "summary": "从同币种、同期间账单中度量可核费用与争议金额。",
+      "classification": {
+        "topic": "tms",
+        "domain": "domain.transport-delivery",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业发货到收货的运输管理。包含运输计划与派单、提货跟踪、分批签收、拒收与逆向，结合合同费用和应付凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "population": "同一公司、承运方、币种和账单期间的首次有效对账明细。",
+        "calculation": "金额率 = 首次可核金额 ÷ 首次申报运输费用。构拟580元可核 ÷ 620元 = 93.55%，40元持续作为争议。",
+        "exclusions": "对账重放不纳入，冲销另列，退款或多币种需按合同确认换算口径。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "从同币种、同期间账单中度量可核费用与争议金额。"
+        }
+      ]
+    },
+    {
+      "id": "check.tms.partial-proof-and-freight-replay",
+      "version": 1,
+      "type": "CHECK",
+      "title": "验收分批签收、回单重放、逆向与附加费争议",
+      "summary": "从一个构拟订单复核完整实物流、信息流及独立承运资金流。",
+      "classification": {
+        "topic": "tms",
+        "domain": "domain.transport-delivery",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业发货到收货的运输管理。包含运输计划与派单、提货跟踪、分批签收、拒收与逆向，结合合同费用和应付凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "原订单100件，首车60。回单A签35，回单B签20拒5；拒收后实际返仓2。运费申报620，基础500，批准等待80。",
+        "action": "乱序发送在途节点与重复回单，提交原回单的更正权限样例。核对逆向2件、货损待证、重复计费与应付状态。",
+        "assertions": "只计55件有效签收、5件拒收、逆向仍3件；原订单另40件未交。核对580元与40元争议，一次有效费目不重复转应付。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "从一个构拟订单复核完整实物流、信息流及独立承运资金流。"
+        }
+      ]
+    },
+    {
+      "id": "case.tms.transport-product-evidence",
+      "version": 1,
+      "type": "CASE",
+      "title": "国内外运输产品的回单、行程和费目差异",
+      "summary": "用同一批次区分订单、出库、运输执行、回单证据、账单和应付。国内外产品覆盖深度不同。",
+      "classification": {
+        "topic": "tms",
+        "domain": "domain.transport-delivery",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业发货到收货的运输管理。包含运输计划与派单、提货跟踪、分批签收、拒收与逆向，结合合同费用和应付凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "同一交接批发生分车到货、缺证回单及附加费，按产品帮助、业务接口及固定代码比较。",
+        "observation": "oneTMS 公开产品具备在途异常、电子回单和在线对账，FAP 可上传承运账单。SAP 区分单据流、执行与费用确认和争议。ERPNext 固定代码约束交货单不能跨同公司车次重复关联，并用停靠标志生成行程状态；OpenBoxes 记录事件及整体运单状态。",
+        "limits": "SAP 功能适用产品版本与配置。oTMS 产品资料未给出分批签收事件字段集合。ERPNext 行程完成基于站点已访问，不能外推成行级签收或成熟运输计费。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "用同一批次区分订单、出库、运输执行、回单证据、账单和应付。国内外产品覆盖深度不同。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "oneTMS 的公开产品说明包含异常上报、回单和在线对账。",
+          "evidence": [
+            {
+              "source": "src.otms.one-tms",
+              "locator": "oneTMS > 从发货到签收 / 结费对账",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "oneTMS 可用 XLS 导入承运账单以发起运费对账。",
+          "evidence": [
+            {
+              "source": "src.otms.fap",
+              "locator": "FAP 运费审核与支付 > 离线承运账单",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c4",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "SAP 可从销售订单、调拨单及出库等查询运单与结算单据及执行状态。",
+          "evidence": [
+            {
+              "source": "src.sap.tm-doc-flow",
+              "locator": "2025 FPS01 > Use，ERP–TM Document flow",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c5",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "SAP 在承运发票的费用或物流资料发生差异时可进入争议处理。",
+          "evidence": [
+            {
+              "source": "src.sap.tm-invoice-dispute",
+              "locator": "2025 FPS02 > Process，dispute creation",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c6",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "ERPNext v15 的校验锁定所引用的交货单，检查公司和其他行程的引用；已访问站点影响行程状态。",
+          "evidence": [
+            {
+              "source": "src.erpnext.code-delivery-trip",
+              "locator": "L115–152 锁定交货单、防止跨车次重复引用及行程状态",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c7",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "OpenBoxes 区分部分收货事件、发运回滚、收货回滚及整体状态。",
+          "evidence": [
+            {
+              "source": "src.openboxes.shipment-events",
+              "locator": "Shipping Events > Partial Receiving 与 Shipping Rollback",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "case.tms.lesaffre-handoffs",
+      "version": 1,
+      "type": "CASE",
+      "title": "公开案例 · 乐斯福运输回单及账单",
+      "summary": "oTMS 公开案例将产品出库、司机提货、终端确认收货、回单和承运账单连接起来。",
+      "classification": {
+        "topic": "tms",
+        "domain": "domain.transport-delivery",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业发货到收货的运输管理。包含运输计划与派单、提货跟踪、分批签收、拒收与逆向，结合合同费用和应付凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "用途为验证实际企业里的发货方、承运方和收货方交接职责，作为产品设计参考。",
+        "observation": "供应商公布采用 oneTMS 及移动端承接运输。案例覆盖从出库到经销商确认收货及回单上传，并包含与承运方生成账单。",
+        "limits": "由服务商公开披露。未公布损坏、拒收行量口径、接口消息和账单差异样本。案例不能验证本项目的分批签收或费用计算。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "oTMS 公开案例将产品出库、司机提货、终端确认收货、回单和承运账单连接起来。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "公开案例具体列出出库、承运提货、在途、终端收货、电子回单和生成电子账单。",
+          "evidence": [
+            {
+              "source": "src.otms.lesaffre",
+              "locator": "乐斯福客户案例 > 运输全程可视化及电子账单段落",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ux.tms.dispatch-and-trace",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "调度派车与在途异常台",
+      "summary": "跟踪待派、承运已接、停靠、预计到达和异常。",
+      "classification": {
+        "topic": "tms",
+        "domain": "domain.transport-delivery",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业发货到收货的运输管理。包含运输计划与派单、提货跟踪、分批签收、拒收与逆向，结合合同费用和应付凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "从发运批匹配车辆和站点，跟进异常及拒收后的原车次。",
+        "navigation": "运输执行 / 调度控制 / 派车与异常",
+        "layout": "顶部筛选仓库、线路、承运方、到达窗，中心显示车辆和站点，事件轨迹在右侧。",
+        "elements": "运单与发运批用于回链装车交接和站点。在途状态用于筛选待派、提货、延误、到达待验。预计到达及来源时间用于管理已知和过期的预计到达。事件发生时间／收到时间用于解释早发生晚入库的轨迹。按状态及主单标识筛选，订单和回执可回链。",
+        "actions": "确认运力并下发前核对有有效发运量、许可车辆和承运授权，完成后生成派车和接单请求。核对在途回执前核对能关联原渠道和站点，完成后保留事件与当前状态。分派拒收退运前核对有分项拒收证据及有效数量，完成后建立逆向任务与责任。",
+        "states": "在途事件晚到时保留原始事件与现态，恢复方式为判断是晚到还是权威修正。承运回执不足时等待原请求证据，恢复方式为按原业务号补查。",
+        "permissions": "调度只操作获授的仓库、线路及承运渠道。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "跟踪待派、承运已接、停靠、预计到达和异常。"
+        }
+      ]
+    },
+    {
+      "id": "ux.tms.receiver-proof-mobile",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "分批点收与电子回单",
+      "summary": "移动端按运单行记录本次点收、拒收和证据。",
+      "classification": {
+        "topic": "tms",
+        "domain": "domain.transport-delivery",
+        "terminal": "terminal.service"
+      },
+      "scope": "企业发货到收货的运输管理。包含运输计划与派单、提货跟踪、分批签收、拒收与逆向，结合合同费用和应付凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "按字段提供本次点收量、累积量和拒收原因。",
+        "navigation": "交付回单 / 本次点收 / 签收与拒收",
+        "layout": "逐行点收，顶部展示有效实交和剩余可点，上传待回传证据。",
+        "elements": "回单及运单行用于定位一份点收在原车次中的来源。回单状态用于显示待同步、已记录、待复核。本次签收及拒收用于一行分别填写正常和拒收数量。回单或箱码参考用于上传脱敏证据或原箱引用。按状态及主单标识筛选，订单和回执可回链。",
+        "actions": "保存本次点收前核对在授权停靠点且待验收数量充足，完成后保存回单版本和设备时间。提交拒收证据前核对提供数目、原因及原包装标识，完成后更新拒收待处置及回执。",
+        "states": "网络暂不可用时保留待同步提示和同一回单键，恢复方式为恢复网络再重发原操作。剩余可签量变化时禁止覆盖其他有效回单，恢复方式为拉取最新有效数量核对。",
+        "permissions": "司机仅能提交已派运单；收货授权人确认点收，敏感附件按岗位授权。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "移动端按运单行记录本次点收、拒收和证据。"
+        }
+      ]
+    },
+    {
+      "id": "ux.tms.carrier-freight-audit",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "承运运费核对与争议台",
+      "summary": "逐行比较合同计算、承运账单、事件证据与审批结果。",
+      "classification": {
+        "topic": "tms",
+        "domain": "domain.transport-delivery",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业发货到收货的运输管理。包含运输计划与派单、提货跟踪、分批签收、拒收与逆向，结合合同费用和应付凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "定位按车次计算的基础费、附加费和争议余额。",
+        "navigation": "承运结算 / 账单差异 / 运费核对",
+        "layout": "双列显示内部复算和承运录入，右侧显示原合同、回单及批准证据。",
+        "elements": "对账单与费目用于定位本期承运账单、运单和版本。差异状态用于筛选可复核、待补证及已转应付。申报／可核／争议用于同币别对照运费，独立处理附加费。费率与审批版本用于核实合同和等待费审批。按状态及主单标识筛选，订单和回执可回链。",
+        "actions": "从合同复算前核对合同、执行依据和结算时间可读取，完成后输出可核金额及每行理由。登记运费差异前核对可定位争议费目与经办人，完成后保存待补证并生成应付候选。",
+        "states": "附加费缺证时暂停确认该费目，恢复方式为提交事件或授权后复审。重复账单费目时显示已处理应付号，恢复方式为按原费目处理更正。",
+        "permissions": "承运商只能看授权账单。费用复核、应付审批及实际付款职责分离。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "逐行比较合同计算、承运账单、事件证据与审批结果。"
+        }
+      ]
+    },
+    {
+      "id": "flow.tms.warehouse-to-freight",
+      "version": 1,
+      "type": "FLOW",
+      "title": "WMS 出库到 TMS 签收与运费对账泳道",
+      "summary": "沿实物、状态和费用逐步定位责任，不用签收概括全部结果。",
+      "classification": {
+        "topic": "tms",
+        "domain": "domain.transport-delivery",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业发货到收货的运输管理。包含运输计划与派单、提货跟踪、分批签收、拒收与逆向，结合合同费用和应付凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "从 WMS 实际装车开始，到受控应付和向银行对账交接结束。",
+        "steps": "装车与计划交接；提货并跟踪在途；收货人确认分批签收与拒收；跟踪逆向与实收；运费确认并移交财务",
+        "branches": "提货或签收回执迟到先查原单；拒收或货损生成逆向，保持原发运行；附加费缺证暂挂，保留原账单和后续复核。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "沿实物、状态和费用逐步定位责任，不用签收概括全部结果。"
+        }
+      ]
+    },
+    {
+      "id": "scn.tms.warehouse-transport-solution",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "仓储运输一体化建设方案",
+      "summary": "组合企业发货、WMS、TMS与资金应付。按实物、信息和资金三条路径做上线验收。",
+      "classification": {
+        "topic": "tms",
+        "domain": "domain.transport-delivery",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业发货到收货的运输管理。包含运输计划与派单、提货跟踪、分批签收、拒收与逆向，结合合同费用和应付凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "构拟贸易企业从仓库发货，委托承运方分站送货，要求支持波次出库、逐行签收、拒收返仓和承运对账。",
+        "path": "一期配置 ERP 出库需求、WMS 分配与装车交接、运单派车和逐行签收。二期接在途和异常、逆向实收、费目复算和财务审批。按业务选装 SCM 调拨、承运商接口、OA审批。测试60件首车只签55、拒5且只回仓2，核对580元费用与40元争议。",
+        "outcome": "角色可以依据操作手册和页面，验证出库、收货人签认、待回仓、应付和银行核对。依赖按现场职责及公司配置确认。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "组合企业发货、WMS、TMS与资金应付。按实物、信息和资金三条路径做上线验收。"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.cap.tms.shipment-freight.has-scenario.scn.tms.shipment-freight",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.tms.shipment-freight@1",
+      "target": "scn.tms.shipment-freight@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.cap.tms.shipment-freight.contains.cap.tms.trip-planning",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.tms.shipment-freight@1",
+      "target": "cap.tms.trip-planning@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.tms.trip-planning.has-scenario.scn.tms.trip-planning",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.tms.trip-planning@1",
+      "target": "scn.tms.trip-planning@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.cap.tms.shipment-freight.contains.cap.tms.track-execution",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.tms.shipment-freight@1",
+      "target": "cap.tms.track-execution@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.tms.track-execution.has-scenario.scn.tms.track-execution",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.tms.track-execution@1",
+      "target": "scn.tms.track-execution@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.cap.tms.shipment-freight.contains.cap.tms.partial-proof-of-delivery",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.tms.shipment-freight@1",
+      "target": "cap.tms.partial-proof-of-delivery@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.tms.partial-proof-of-delivery.has-scenario.scn.tms.partial-proof-of-delivery",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.tms.partial-proof-of-delivery@1",
+      "target": "scn.tms.partial-proof-of-delivery@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.cap.tms.shipment-freight.contains.cap.tms.reverse-disposition",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.tms.shipment-freight@1",
+      "target": "cap.tms.reverse-disposition@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.tms.reverse-disposition.has-scenario.scn.tms.reverse-disposition",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.tms.reverse-disposition@1",
+      "target": "scn.tms.reverse-disposition@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.cap.tms.shipment-freight.contains.cap.tms.freight-audit",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.tms.shipment-freight@1",
+      "target": "cap.tms.freight-audit@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.tms.freight-audit.has-scenario.scn.tms.freight-audit",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.tms.freight-audit@1",
+      "target": "scn.tms.freight-audit@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.tms.trip-planning.realized-by.fn.tms.assign-transport-trip",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.tms.trip-planning@1",
+      "target": "fn.tms.assign-transport-trip@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.tms.track-execution.realized-by.fn.tms.reconcile-tracking-events",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.tms.track-execution@1",
+      "target": "fn.tms.reconcile-tracking-events@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.tms.partial-proof-of-delivery.realized-by.fn.tms.submit-line-proof",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.tms.partial-proof-of-delivery@1",
+      "target": "fn.tms.submit-line-proof@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.tms.reverse-disposition.realized-by.fn.tms.assign-reverse-case",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.tms.reverse-disposition@1",
+      "target": "fn.tms.assign-reverse-case@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.tms.freight-audit.realized-by.fn.tms.preview-freight-invoice",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.tms.freight-audit@1",
+      "target": "fn.tms.preview-freight-invoice@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.tms.line-receipt-amount.governs.fn.tms.submit-line-proof",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.tms.line-receipt-amount@1",
+      "target": "fn.tms.submit-line-proof@1",
+      "reason": "执行该操作前须核对规则的状态、输入和例外范围。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.tms.reverse-warehouse-evidence.governs.fn.tms.assign-reverse-case",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.tms.reverse-warehouse-evidence@1",
+      "target": "fn.tms.assign-reverse-case@1",
+      "reason": "执行该操作前须核对规则的状态、输入和例外范围。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.tms.freight-approval-basis.governs.fn.tms.preview-freight-invoice",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.tms.freight-approval-basis@1",
+      "target": "fn.tms.preview-freight-invoice@1",
+      "reason": "执行该操作前须核对规则的状态、输入和例外范围。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.tms.partial-proof-and-freight-replay.related-to.fn.tms.preview-freight-invoice",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.tms.partial-proof-and-freight-replay@1",
+      "target": "fn.tms.preview-freight-invoice@1",
+      "reason": "按真实职责拆分构拟验证，失败能定位到具体回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.tms.dispatch-and-trace.related-to.fn.tms.assign-transport-trip",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.tms.dispatch-and-trace@1",
+      "target": "fn.tms.assign-transport-trip@1",
+      "reason": "页面字段和回执核对服务于该操作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.tms.dispatch-and-trace.related-to.fn.tms.reconcile-tracking-events",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.tms.dispatch-and-trace@1",
+      "target": "fn.tms.reconcile-tracking-events@1",
+      "reason": "页面字段和回执核对服务于该操作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.tms.dispatch-and-trace.related-to.fn.tms.assign-reverse-case",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.tms.dispatch-and-trace@1",
+      "target": "fn.tms.assign-reverse-case@1",
+      "reason": "页面字段和回执核对服务于该操作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.tms.receiver-proof-mobile.related-to.fn.tms.submit-line-proof",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.tms.receiver-proof-mobile@1",
+      "target": "fn.tms.submit-line-proof@1",
+      "reason": "页面字段和回执核对服务于该操作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.tms.carrier-freight-audit.related-to.fn.tms.preview-freight-invoice",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.tms.carrier-freight-audit@1",
+      "target": "fn.tms.preview-freight-invoice@1",
+      "reason": "页面字段和回执核对服务于该操作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.tms.warehouse-to-freight.references.cap.tms.shipment-freight",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.tms.warehouse-to-freight@1",
+      "target": "cap.tms.shipment-freight@1",
+      "reason": "该知识为实际交接、设计复用与验收提供精确依据。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.tms.warehouse-to-freight.references.ux.tms.dispatch-and-trace",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.tms.warehouse-to-freight@1",
+      "target": "ux.tms.dispatch-and-trace@1",
+      "reason": "该知识为实际交接、设计复用与验收提供精确依据。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.tms.warehouse-to-freight.references.ux.tms.receiver-proof-mobile",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.tms.warehouse-to-freight@1",
+      "target": "ux.tms.receiver-proof-mobile@1",
+      "reason": "该知识为实际交接、设计复用与验收提供精确依据。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.tms.warehouse-to-freight.references.ux.tms.carrier-freight-audit",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.tms.warehouse-to-freight@1",
+      "target": "ux.tms.carrier-freight-audit@1",
+      "reason": "该知识为实际交接、设计复用与验收提供精确依据。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.tms.warehouse-to-freight.references.check.tms.partial-proof-and-freight-replay",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.tms.warehouse-to-freight@1",
+      "target": "check.tms.partial-proof-and-freight-replay@1",
+      "reason": "该知识为实际交接、设计复用与验收提供精确依据。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.tms.warehouse-to-freight.references.case.tms.lesaffre-handoffs",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.tms.warehouse-to-freight@1",
+      "target": "case.tms.lesaffre-handoffs@1",
+      "reason": "该知识为实际交接、设计复用与验收提供精确依据。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.tms.warehouse-to-freight.references.model.tms.shipment-delivery-fee",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "flow.tms.warehouse-to-freight@1",
+      "target": "model.tms.shipment-delivery-fee@1",
+      "reason": "该知识为实际交接、设计复用与验收提供精确依据。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.tms.shipment-freight.requires.cap.wms.outbound",
+      "version": 1,
+      "type": "REQUIRES",
+      "source": "cap.tms.shipment-freight@1",
+      "target": "cap.wms.outbound@1",
+      "reason": "仓储运输一体化方案需要出库实交凭证及受理结果。来源为其他已核验出库系统时可替换。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "strength": "SOFT"
+    },
+    {
+      "id": "rel.cap.tms.freight-audit.requires.cap.finance.supplier-payment-bank",
+      "version": 1,
+      "type": "REQUIRES",
+      "source": "cap.tms.freight-audit@1",
+      "target": "cap.finance.supplier-payment-bank@1",
+      "reason": "本项目若同时建设付款执行和银行勾对，可复用既有企业财务模块。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "strength": "SOFT"
+    },
+    {
+      "id": "rel.cap.tms.track-execution.related-to.cap.delivery.tracking-delivery-exception",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "cap.tms.track-execution@1",
+      "target": "cap.delivery.tracking-delivery-exception@1",
+      "reason": "电商轨迹查询沿消费侧能力；TMS维护承运执行与权威回单。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.tms.trip-planning.related-to.cap.scm.transfer-control",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "cap.tms.trip-planning@1",
+      "target": "cap.scm.transfer-control@1",
+      "reason": "跨仓补货利用原调拨与在途能力。客户签收和承运费用发生在运输侧。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.tms.shipment-freight.has-scenario.scn.tms.warehouse-transport-solution",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.tms.shipment-freight@1",
+      "target": "scn.tms.warehouse-transport-solution@1",
+      "reason": "按系统组合与分期任务验收同一业务链。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.tms.warehouse-transport-solution.references.flow.tms.warehouse-to-freight",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "scn.tms.warehouse-transport-solution@1",
+      "target": "flow.tms.warehouse-to-freight@1",
+      "reason": "从完整流程进入仓库、承运及财务的角色页面。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    }
+  ]
+}

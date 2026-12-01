@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-34",
+  "id": "pkg.solution.warehouse-transport",
+  "version": 1,
+  "kind": "SOLUTION",
+  "title": "仓储运输一体化建设方案",
+  "scope": "国内公路运输与仓库分批出库、签收、退回和单币种承运应付。",
+  "use": "RESEARCH",
+  "owner": "专题编辑角色",
+  "reviewTrigger": "物流合同、仓库权威、费用与应付政策或来源许可变化时复核",
+  "members": [
+    {
+      "ref": "scn.tms.warehouse-transport-solution@1",
+      "role": "REQUIRED",
+      "reason": "阶段、业务适用和分工"
+    },
+    {
+      "ref": "flow.tms.warehouse-to-freight@1",
+      "role": "REQUIRED",
+      "reason": "业务泳道及运行依据"
+    },
+    {
+      "ref": "check.tms.partial-proof-and-freight-replay@1",
+      "role": "REQUIRED",
+      "reason": "异常与金额验收"
+    },
+    {
+      "ref": "cap.wms.outbound@1",
+      "role": "REQUIRED",
+      "reason": "仓储出库"
+    },
+    {
+      "ref": "cap.finance.supplier-payment-bank@1",
+      "role": "REQUIRED",
+      "reason": "应付与银行核对"
+    }
+  ],
+  "relations": [],
+  "dependsOn": [
+    "pkg.module.tms-delivery-freight@1",
+    "pkg.module.scm-transfer@1"
+  ],
+  "gaps": [
+    "国内承运商真实接口需单独核对事件粒度、SLA和补偿。大宗、温控、多式联运及税务不在本方案范围。"
+  ]
+}

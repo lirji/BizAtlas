@@ -4,6 +4,7 @@
 
 | 版本 | 变更入口 |
 | --- | --- |
+| V1.0 企业经营链路 · 探索发行 33、34 | [仓储运输与存量整改](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#企业经营链路与仓运交付) · [链路验收标准](docs/knowledge-standard/08-多来源业务研究.md#跨领域链路的交付门槛) |
 | V1.0 全领域扩展 · 探索发行 31、32 | [ERP 全景与企业付款对账](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#全领域扩展首批) · [长期领域任务池](docs/delivery/bizatlas-v1/DELIVERY_PLAN.md#全领域知识扩展) |
 | V1.0 多来源业务研究 · 探索发行 30 | [来源审计和优惠券试点](docs/delivery/bizatlas-v1/source-research/README.md) · [编写与审核标准](docs/knowledge-standard/08-多来源业务研究.md) |
 | V1.0 建设第二阶段 · 探索发行 28、29 | [七批知识与智能应用](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#v10-第二阶段) · [知识建设与复核](KNOWLEDGE_PROGRESS.md) |

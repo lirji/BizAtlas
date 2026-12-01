@@ -1631,6 +1631,136 @@
       ],
       "reviewStatus": "EXTRACTED",
       "license": "GPL-3.0，固定提交，仅释义与链接"
+    },
+    "src.otms.one-tms": {
+      "product": "oneTMS",
+      "publisherGroup": "oTMS",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "product",
+        "operations",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.otms.fap": {
+      "product": "oneTMS",
+      "publisherGroup": "oTMS",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "product",
+        "operations",
+        "commercial"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.otms.lesaffre": {
+      "product": "oneTMS",
+      "publisherGroup": "oTMS",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "real-case",
+        "operations",
+        "commercial"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.sf.csim-routing": {
+      "product": "顺丰丰桥",
+      "publisherGroup": "顺丰",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "api",
+        "engineering"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.sap.tm-cost-confirmation": {
+      "product": "SAP S/4HANA TM",
+      "publisherGroup": "SAP",
+      "official": true,
+      "dimensions": [
+        "international",
+        "rule",
+        "product",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.sap.tm-doc-flow": {
+      "product": "SAP S/4HANA TM",
+      "publisherGroup": "SAP",
+      "official": true,
+      "dimensions": [
+        "international",
+        "product",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.sap.tm-invoice-dispute": {
+      "product": "SAP S/4HANA TM",
+      "publisherGroup": "SAP",
+      "official": true,
+      "dimensions": [
+        "international",
+        "product",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.frappe.delivery-trip": {
+      "product": "ERPNext",
+      "publisherGroup": "Frappe",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations",
+        "product"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.erpnext.code-delivery-trip": {
+      "product": "ERPNext",
+      "publisherGroup": "Frappe",
+      "official": true,
+      "dimensions": [
+        "open-source",
+        "engineering",
+        "implementation"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "GPL-3.0，固定提交，仅释义与链接"
+    },
+    "src.openboxes.shipment-events": {
+      "product": "OpenBoxes",
+      "publisherGroup": "OpenBoxes",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "operations",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
     }
   },
   "candidates": [
