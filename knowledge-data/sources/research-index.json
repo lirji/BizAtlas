@@ -2787,6 +2787,82 @@
       ],
       "reviewStatus": "EXTRACTED",
       "license": "Apache-2.0，固定提交，仅释义与链接"
+    },
+    "src.shopify.app-version": {
+      "product": "Shopify",
+      "publisherGroup": "Shopify",
+      "official": true,
+      "dimensions": [
+        "international",
+        "product",
+        "operations",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.douyin.app-developer": {
+      "product": "抖音开放平台",
+      "publisherGroup": "抖音",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "product",
+        "operations",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.github.app-permissions": {
+      "product": "GitHub Apps",
+      "publisherGroup": "GitHub",
+      "official": true,
+      "dimensions": [
+        "international",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.shopify.app-scope-review": {
+      "product": "Shopify",
+      "publisherGroup": "Shopify",
+      "official": true,
+      "dimensions": [
+        "international",
+        "product",
+        "operations",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.d365.product-org-release": {
+      "product": "Dynamics 365",
+      "publisherGroup": "Microsoft",
+      "official": true,
+      "dimensions": [
+        "international",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.odoo.unit-measure": {
+      "product": "Odoo 19.0",
+      "publisherGroup": "Odoo",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
     }
   },
   "candidates": [

@@ -61,7 +61,7 @@ async function scan(page,m){
 try{
   const workers=Array.from({length:4},async(_,offset)=>{
     const page=await context.newPage();
-    page.setDefaultTimeout(5000);
+    page.setDefaultTimeout(10000);
     for(let index=offset;index<modules.length;index+=4){
       const result=await scan(page,modules[index]);
       results.push(result);

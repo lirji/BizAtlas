@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-42",
+  "id": "pkg.module.assembly-master-effective",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "物料分配、生效版本与单位换算研究包",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "为经营、实施和产品岗位提供从主数据到采购、销售、库存、生产及核算的共同版图。主档版本和组织发布分别管理。",
+  "members": [
+    {
+      "ref": "cap.module-assembly.master-effective@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 物料分配、生效版本与单位换算"
+    },
+    {
+      "ref": "scn.module-assembly.master-effective@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 物料分配、生效版本与单位换算演练"
+    },
+    {
+      "ref": "fn.module-assembly.master-effective.operate@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 物料分配、生效版本与单位换算操作"
+    },
+    {
+      "ref": "rule.module-assembly.master-effective.conditions@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 物料分配、生效版本与单位换算判断条件"
+    },
+    {
+      "ref": "ux.module-assembly.master-effective.review@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 物料分配、生效版本与单位换算预检工作页"
+    },
+    {
+      "ref": "case.module-assembly.master-effective.comparison@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 物料分配、生效版本与单位换算的产品差异与构拟演练"
+    },
+    {
+      "ref": "check.module-assembly.master-effective.acceptance@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 物料分配、生效版本与单位换算的逐组织验收"
+    }
+  ],
+  "relations": [
+    "rel.cap.module-assembly.master-effective.has-scenario.scn.module-assembly.master-effective@1",
+    "rel.scn.module-assembly.master-effective.realized-by.fn.module-assembly.master-effective.operate@1",
+    "rel.rule.module-assembly.master-effective.conditions.governs.fn.module-assembly.master-effective.operate@1",
+    "rel.ux.module-assembly.master-effective.review.related-to.fn.module-assembly.master-effective.operate@1",
+    "rel.check.module-assembly.master-effective.acceptance.related-to.flow.erp.procure-pay-handoffs@1",
+    "rel.cap.module-assembly.master-effective.references.flow.erp.procure-pay-handoffs@1",
+    "rel.cap.module-assembly.master-effective.references.check.erp.receipt-hold-release-on-revision@1",
+    "rel.cap.module-assembly.master-effective.references.case.module-assembly.master-effective.comparison@1"
+  ],
+  "dependsOn": [
+    "pkg.module.erp-operating-map@1"
+  ],
+  "gaps": [
+    "系统差异涉及版本、生产工序、集团权限和跨境税务，需按实际组织规则查证。"
+  ],
+  "reviewTrigger": "来源、企业规则或系统职责范围变化时复核"
+}

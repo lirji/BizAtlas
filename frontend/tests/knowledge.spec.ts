@@ -963,3 +963,21 @@ test("R41 临时授权示意、决策表及工作流恢复原型可操作", asyn
   await page.getByText("跨系统泳道", { exact: true }).click();
   await expect(page.getByLabel("跨系统泳道，可横向滚动")).toBeVisible();
 });
+
+test("R42 ERP 全景编入原采购参考，并呈现物料组织投用原型与计算对照", async ({ page }) => {
+  const map = "/map/erp?module=module.erp.operating-map";
+  await authenticate(page, map + "&release=41");
+  await systemArea(page, "功能与设计", "系统功能清单");
+  await expect(page.getByRole("tab", { name: /^系统功能清单\s*0$/ })).toHaveAttribute("aria-selected", "true");
+  await page.goto(map + "&release=42");
+  await systemArea(page, "功能与设计", "系统功能清单");
+  await expect(page.getByRole("link", { name: /预览采购、收货和发票差异/ })).toHaveAttribute("href", /versions|\/1\?release=42/);
+  await page.goto("/knowledge/ux.module-assembly.master-effective.review/1?release=42");
+  const preview = page.locator("#preview");
+  await expect(preview.getByRole("navigation", { name: "原型操作流程" })).toBeVisible();
+  await page.goto("/knowledge/cap.module-assembly.master-effective/1?release=42");
+  const comparison = page.getByRole("figure", { name: "同一采购量在旧版和新版的读数 · 模拟数据" });
+  await comparison.getByRole("radiogroup").getByText("5箱预计库存件数", { exact: true }).click();
+  await expect(comparison).toContainText("60 件");
+  await expect(comparison).toContainText("50 件");
+});

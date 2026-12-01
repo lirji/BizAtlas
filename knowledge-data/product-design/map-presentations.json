@@ -575,6 +575,36 @@
         "flow.operation.benefit.lifecycle@1",
         "check.operation.benefit.acceptance@1"
       ]
+    },
+    "module.open-platform.app": {
+      "depth": "D2",
+      "since": 42,
+      "anchors": [
+        "cap.module-assembly.app-release@1",
+        "ux.module-assembly.app-release.review@1",
+        "flow.integration.partner-journey@1",
+        "check.module-assembly.app-release.acceptance@1"
+      ]
+    },
+    "module.open-platform.authorization": {
+      "depth": "D2",
+      "since": 42,
+      "anchors": [
+        "cap.module-assembly.installation-grant@1",
+        "ux.module-assembly.installation-grant.review@1",
+        "flow.integration.partner-journey@1",
+        "check.module-assembly.installation-grant.acceptance@1"
+      ]
+    },
+    "module.erp.operating-map": {
+      "depth": "D2",
+      "since": 42,
+      "anchors": [
+        "cap.module-assembly.master-effective@1",
+        "ux.module-assembly.master-effective.review@1",
+        "flow.erp.procure-pay-handoffs@1",
+        "check.module-assembly.master-effective.acceptance@1"
+      ]
     }
   },
   "flows": {

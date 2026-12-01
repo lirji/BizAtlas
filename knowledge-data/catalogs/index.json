@@ -1,5 +1,5 @@
 {
-  "version": "seed-41",
+  "version": "seed-42",
   "classification": {
     "terminal": [
       "terminal.ops",
@@ -6297,7 +6297,17 @@
               "level": "L1",
               "status": "CANDIDATE",
               "ref": "cap.integration.app@1",
-              "children": []
+              "children": [
+                {
+                  "key": "module-assembly.app-release",
+                  "level": "L2",
+                  "children": [],
+                  "title": "应用版本审核、发布和回退",
+                  "status": "CANDIDATE",
+                  "ref": "cap.module-assembly.app-release@1",
+                  "definition": "核对版本组件、变更摘要和安装兼容范围。发现测试及生产配置不一致先退回修改；通过后发布并核对目标安装读取的配置版本。回退引用原可用配置并检查新增业务补偿。"
+                }
+              ]
             },
             {
               "key": "node.cap.integration.provider",
@@ -6404,7 +6414,17 @@
               "level": "L1",
               "status": "CANDIDATE",
               "ref": "cap.integration.authorization@1",
-              "children": []
+              "children": [
+                {
+                  "key": "module-assembly.installation-grant",
+                  "level": "L2",
+                  "children": [],
+                  "title": "安装授权变更与未批准范围处置",
+                  "status": "CANDIDATE",
+                  "ref": "cap.module-assembly.installation-grant@1",
+                  "definition": "在当前安装页列出原有、新增和不再需要的权限，显示为何需要及影响。取得有权管理员批准后查询实际已授权范围。拒绝或超时按原允许范围运行。撤回应显示新请求受限与旧作业复核。"
+                }
+              ]
             },
             {
               "key": "node.cap.integration.signature",
@@ -6499,23 +6519,34 @@
                 "flow.integration.partner-journey@1",
                 "access.integration.installation-boundaries@1",
                 "check.integration.install-revocation@1",
-                "ux.integration.access-requests@1"
+                "ux.integration.access-requests@1",
+                "cap.module-assembly.app-release@1",
+                "scn.module-assembly.app-release@1",
+                "fn.module-assembly.app-release.operate@1",
+                "rule.module-assembly.app-release.conditions@1",
+                "ux.module-assembly.app-release.review@1",
+                "case.module-assembly.app-release.comparison@1",
+                "check.module-assembly.app-release.acceptance@1"
               ],
-              "definition": "管理应用身份、环境、能力清单、审核和下线通知。",
+              "definition": "应用在测试环境完成资料和权限预检，再经过审核并发布版本。当前安装与实际获批权限单独查询。",
               "objects": [
-                "开发者创建应用或更换其生产版本"
+                "应用ID",
+                "应用版本",
+                "能力范围",
+                "发布审批",
+                "安装实例"
               ],
               "lifecycle": [
-                "创建应用",
-                "配置环境及能力",
+                "登记",
+                "测试",
                 "送审",
-                "可安装",
-                "按权限变更或下线"
+                "生效",
+                "下线或回退"
               ],
               "gaps": [
-                "模板应用、开发环境隔离和凭证轮换需验收"
+                "生产凭据轮换窗口、地区审批资料和平台套餐需要实际样本。"
               ],
-              "researchPack": "pkg.module.partner-integration@2"
+              "researchPack": "pkg.module.assembly-app-release@1"
             },
             {
               "key": "module.open-platform.provider",
@@ -6569,24 +6600,35 @@
               "refs": [
                 "cap.integration.authorization@1",
                 "ux.integration.access-requests@1",
-                "check.integration.install-revocation@1"
+                "check.integration.install-revocation@1",
+                "flow.integration.partner-journey@1",
+                "access.integration.installation-boundaries@1",
+                "cap.module-assembly.installation-grant@1",
+                "scn.module-assembly.installation-grant@1",
+                "fn.module-assembly.installation-grant.operate@1",
+                "rule.module-assembly.installation-grant.conditions@1",
+                "ux.module-assembly.installation-grant.review@1",
+                "case.module-assembly.installation-grant.comparison@1",
+                "check.module-assembly.installation-grant.acceptance@1"
               ],
-              "definition": "记录应用、租户、用途、作用域及有效期，支持可验证撤回。",
+              "definition": "按实际安装的租户、用途及批准范围查询授权。新增申请、原权限生效和撤回均保留批准及执行结果。",
               "objects": [
-                "商家批准",
-                "修改或撤销应用访问范围"
+                "安装ID",
+                "已批作用域",
+                "申请范围",
+                "授权回执"
               ],
               "lifecycle": [
-                "申请作用域",
-                "租户批准",
-                "按调用校验",
-                "撤回并审计",
-                "核对在途处理"
+                "申请",
+                "批准",
+                "核对生效",
+                "拒绝或撤回",
+                "查回执及在途处理"
               ],
               "gaps": [
-                "旧数据保留策略与撤回传播时限需制度和实测"
+                "旧数据保留、撤回生效时限及跨组织代理授权需核验。"
               ],
-              "researchPack": "pkg.module.partner-integration@2"
+              "researchPack": "pkg.module.assembly-installation-grant@1"
             },
             {
               "key": "module.open-platform.signature",
@@ -6653,7 +6695,9 @@
                 "fn.integration.reconcile-event@1",
                 "scn.integration.duplicate-delivery@1",
                 "ux.integration.event-log@1",
-                "check.integration.webhook-replay@1"
+                "check.integration.webhook-replay@1",
+                "flow.integration.partner-journey@1",
+                "access.integration.installation-boundaries@1"
               ],
               "researchPack": "pkg.module.partner-integration@2",
               "definition": "将获准业务变化通知合作方，帮助运营分别核对通知送达与业务状态。",
@@ -7559,6 +7603,15 @@
                   "status": "CANDIDATE",
                   "ref": "cap.erp.operating-analysis@1",
                   "definition": "从源单向上聚合采购、销售、库存和成本，解释期间、粒度与口径对经营指标的影响。"
+                },
+                {
+                  "key": "module-assembly.master-effective",
+                  "level": "L2",
+                  "children": [],
+                  "title": "物料分配、生效版本与单位换算",
+                  "status": "CANDIDATE",
+                  "ref": "cap.module-assembly.master-effective@1",
+                  "definition": "检查共享主档和法人分配，选择生效区间，核对采购单位与库存单位换算，再从采购和收货回执查实际承接。禁用后查在途单独处理，不直接更新已过账采购行。"
                 }
               ],
               "title": "企业经营资源与单据地图",
@@ -7668,25 +7721,42 @@
               "domain": "domain.erp-operations",
               "refs": [
                 "cap.erp.operating-map@1",
-                "scn.erp.operating-map@1"
+                "scn.erp.operating-map@1",
+                "flow.erp.procure-pay-handoffs@1",
+                "case.erp.cross-product-invoice-controls@1",
+                "fn.erp.preview-invoice-matching@1",
+                "ux.erp.invoice-match-review@1",
+                "rule.erp.invoice-receipt-remaining@1",
+                "metric.erp.first-match-pass-rate@1",
+                "model.erp.purchase-receipt-invoice@1",
+                "check.erp.receipt-hold-release-on-revision@1",
+                "cap.module-assembly.master-effective@1",
+                "scn.module-assembly.master-effective@1",
+                "fn.module-assembly.master-effective.operate@1",
+                "rule.module-assembly.master-effective.conditions@1",
+                "ux.module-assembly.master-effective.review@1",
+                "case.module-assembly.master-effective.comparison@1",
+                "check.module-assembly.master-effective.acceptance@1"
               ],
-              "definition": "面向经营、实施和产品岗位，建立从主数据到采购、销售、库存、生产、财务核算和经营分析的共同业务版图。",
+              "definition": "为经营、实施和产品岗位提供从主数据到采购、销售、库存、生产及核算的共同版图。主档版本和组织发布分别管理。",
               "objects": [
-                "物料与单位",
-                "客户和供应商",
-                "组织与仓库",
-                "经营凭证"
+                "统一物料号",
+                "法人分配",
+                "单位换算版本",
+                "上下游回执",
+                "原业务单"
               ],
               "lifecycle": [
-                "定义口径",
-                "维护主档",
-                "承接业务",
-                "关账分析"
+                "创建主档",
+                "预检组织与单位",
+                "按组织发布",
+                "核对采购与收货",
+                "对账并更正"
               ],
               "gaps": [
-                "主数据生效、合并与跨组织分发待深化。"
+                "系统差异涉及版本、生产工序、集团权限和跨境税务，需按实际组织规则查证。"
               ],
-              "researchPack": "pkg.module.erp-operating-map@1"
+              "researchPack": "pkg.module.assembly-master-effective@1"
             },
             {
               "key": "module.erp.master-data",

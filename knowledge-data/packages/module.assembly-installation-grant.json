@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-42",
+  "id": "pkg.module.assembly-installation-grant",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "安装授权变更与未批准范围处置研究包",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "按实际安装的租户、用途及批准范围查询授权。新增申请、原权限生效和撤回均保留批准及执行结果。",
+  "members": [
+    {
+      "ref": "cap.module-assembly.installation-grant@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 安装授权变更与未批准范围处置"
+    },
+    {
+      "ref": "scn.module-assembly.installation-grant@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 安装授权变更与未批准范围处置演练"
+    },
+    {
+      "ref": "fn.module-assembly.installation-grant.operate@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 安装授权变更与未批准范围处置操作"
+    },
+    {
+      "ref": "rule.module-assembly.installation-grant.conditions@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 安装授权变更与未批准范围处置判断条件"
+    },
+    {
+      "ref": "ux.module-assembly.installation-grant.review@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 安装授权变更与未批准范围处置预检工作页"
+    },
+    {
+      "ref": "case.module-assembly.installation-grant.comparison@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 安装授权变更与未批准范围处置的产品差异与构拟演练"
+    },
+    {
+      "ref": "check.module-assembly.installation-grant.acceptance@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 安装授权变更与未批准范围处置的逐组织验收"
+    }
+  ],
+  "relations": [
+    "rel.cap.module-assembly.installation-grant.has-scenario.scn.module-assembly.installation-grant@1",
+    "rel.scn.module-assembly.installation-grant.realized-by.fn.module-assembly.installation-grant.operate@1",
+    "rel.rule.module-assembly.installation-grant.conditions.governs.fn.module-assembly.installation-grant.operate@1",
+    "rel.ux.module-assembly.installation-grant.review.related-to.fn.module-assembly.installation-grant.operate@1",
+    "rel.check.module-assembly.installation-grant.acceptance.related-to.flow.integration.partner-journey@1",
+    "rel.cap.module-assembly.installation-grant.references.flow.integration.partner-journey@1",
+    "rel.cap.module-assembly.installation-grant.references.check.integration.install-revocation@1",
+    "rel.cap.module-assembly.installation-grant.references.case.module-assembly.installation-grant.comparison@1"
+  ],
+  "dependsOn": [
+    "pkg.module.partner-integration@2"
+  ],
+  "gaps": [
+    "旧数据保留、撤回生效时限及跨组织代理授权需核验。"
+  ],
+  "reviewTrigger": "来源、企业规则或系统职责范围变化时复核"
+}

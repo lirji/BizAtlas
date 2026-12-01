@@ -1,0 +1,1000 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-42",
+  "batchId": "batch.module-reference-completeness",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "cap.module-assembly.app-release",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "应用版本审核、发布和回退",
+      "summary": "核对版本组件、变更摘要和安装兼容范围。发现测试及生产配置不一致先退回修改；通过后发布并核对目标安装读取的配置版本。回退引用原可用配置并检查新增业务补偿。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration",
+        "terminal": "terminal.ops"
+      },
+      "scope": "应用在测试环境完成资料和权限预检，再经过审核并发布版本。当前安装与实际获批权限单独查询。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "核对两组目标商户各自显示当前版本和获授权限，退回及回退有独立记录。",
+        "boundary": "外部服务部署、平台应用版本、商户已批权限和实际生效各自有回执。未审核或分发仍待确认时保留旧允许范围。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "核对版本组件、变更摘要和安装兼容范围。发现测试及生产配置不一致先退回修改；通过后发布并核对目标安装读取的配置版本。回退引用原可用配置并检查新增业务补偿。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "抖音开放平台审核应用上线资料和权限申请，驳回权限可以单独再次申请。",
+          "evidence": [
+            {
+              "source": "src.douyin.app-developer",
+              "locator": "应用及权限申请",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.module-assembly.app-release",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "应用版本审核、发布和回退演练",
+      "summary": "核对两组目标商户各自显示当前版本和获授权限，退回及回退有独立记录。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration",
+        "terminal": "terminal.ops"
+      },
+      "scope": "应用在测试环境完成资料和权限预检，再经过审核并发布版本。当前安装与实际获批权限单独查询。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "构拟插件需增加一个库存订阅扩展，已有安装仍在旧配置，审核指出生产回调地址未验证。",
+        "path": "核对版本组件、变更摘要和安装兼容范围。发现测试及生产配置不一致先退回修改；通过后发布并核对目标安装读取的配置版本。回退引用原可用配置并检查新增业务补偿。",
+        "outcome": "核对两组目标商户各自显示当前版本和获授权限，退回及回退有独立记录。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "核对两组目标商户各自显示当前版本和获授权限，退回及回退有独立记录。"
+        }
+      ]
+    },
+    {
+      "id": "fn.module-assembly.app-release.operate",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "应用版本审核、发布和回退操作",
+      "summary": "核对版本组件、变更摘要和安装兼容范围。发现测试及生产配置不一致先退回修改；通过后发布并核对目标安装读取的配置版本。回退引用原可用配置并检查新增业务补偿。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration",
+        "terminal": "terminal.ops"
+      },
+      "scope": "应用在测试环境完成资料和权限预检，再经过审核并发布版本。当前安装与实际获批权限单独查询。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "应用版本、所属环境、安装兼容范围",
+        "behavior": "核对版本组件、变更摘要和安装兼容范围。发现测试及生产配置不一致先退回修改；通过后发布并核对目标安装读取的配置版本。回退引用原可用配置并检查新增业务补偿。",
+        "outcome": "核对两组目标商户各自显示当前版本和获授权限，退回及回退有独立记录。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "核对版本组件、变更摘要和安装兼容范围。发现测试及生产配置不一致先退回修改；通过后发布并核对目标安装读取的配置版本。回退引用原可用配置并检查新增业务补偿。"
+        }
+      ]
+    },
+    {
+      "id": "rule.module-assembly.app-release.conditions",
+      "version": 1,
+      "type": "RULE",
+      "title": "应用版本审核、发布和回退判断条件",
+      "summary": "外部服务部署、平台应用版本、商户已批权限和实际生效各自有回执。未审核或分发仍待确认时保留旧允许范围。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration",
+        "terminal": "terminal.ops"
+      },
+      "scope": "应用在测试环境完成资料和权限预检，再经过审核并发布版本。当前安装与实际获批权限单独查询。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "按当前有效版本和归属检查。",
+        "decision": "核对版本组件、变更摘要和安装兼容范围。发现测试及生产配置不一致先退回修改；通过后发布并核对目标安装读取的配置版本。回退引用原可用配置并检查新增业务补偿。",
+        "counterexample": "外部服务部署、平台应用版本、商户已批权限和实际生效各自有回执。未审核或分发仍待确认时保留旧允许范围。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "外部服务部署、平台应用版本、商户已批权限和实际生效各自有回执。未审核或分发仍待确认时保留旧允许范围。"
+        }
+      ]
+    },
+    {
+      "id": "ux.module-assembly.app-release.review",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "应用版本审核、发布和回退预检工作页",
+      "summary": "应用版本审核、发布和回退。显示当前值、变更及差异。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration",
+        "terminal": "terminal.ops"
+      },
+      "scope": "应用在测试环境完成资料和权限预检，再经过审核并发布版本。当前安装与实际获批权限单独查询。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "应用版本审核、发布和回退",
+        "navigation": "开发者中心 / 应用管理 / 版本与审核",
+        "layout": "并列显示当前可用对象和拟更新项。失败项保留原因及权威回执链接，允许按原变更编号重查。",
+        "elements": "应用版本用于按真实业务对象或版本筛选并预览。所属环境用于按真实业务对象或版本筛选并预览。安装兼容范围用于按真实业务对象或版本筛选并预览。按状态及主单标识筛选，订单和回执可回链。",
+        "actions": "预览作用范围前核对当前访问已授权且资料版本匹配，完成后显示原结果及待核状态。确认并回查实际回执前核对已满足有效审批及适用条件，完成后保留有效版本、待办与拒绝原因。",
+        "states": "下游尚未确认时外部服务部署、平台应用版本、商户已批权限和实际生效各自有回执。未审核或分发仍待确认时保留旧允许范围。，恢复方式为从现有业务标识重查，不重新执行未知结果。",
+        "permissions": "开发者／生态审核员按所属组织、环境和职责处理。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "应用版本审核、发布和回退。显示当前值、变更及差异。"
+        }
+      ]
+    },
+    {
+      "id": "case.module-assembly.app-release.comparison",
+      "version": 1,
+      "type": "CASE",
+      "title": "应用版本审核、发布和回退的产品差异与构拟演练",
+      "summary": "两者的入口都涉及应用内容与权限。抖音公开指南展示应用资料及权限送审。Shopify 区分扩展与配置版本、实际 Web 应用部署，并提供历史版本发布。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration",
+        "terminal": "terminal.ops"
+      },
+      "scope": "应用在测试环境完成资料和权限预检，再经过审核并发布版本。当前安装与实际获批权限单独查询。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "构拟插件需增加一个库存订阅扩展，已有安装仍在旧配置，审核指出生产回调地址未验证。",
+        "observation": "两者的入口都涉及应用内容与权限。抖音公开指南展示应用资料及权限送审。Shopify 区分扩展与配置版本、实际 Web 应用部署，并提供历史版本发布。 核对两组目标商户各自显示当前版本和获授权限，退回及回退有独立记录。",
+        "limits": "地区、组织权限和有效期限需实际验证。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "两者的入口都涉及应用内容与权限。抖音公开指南展示应用资料及权限送审。Shopify 区分扩展与配置版本、实际 Web 应用部署，并提供历史版本发布。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "抖音开放平台审核应用上线资料和权限申请，驳回权限可以单独再次申请。",
+          "evidence": [
+            {
+              "source": "src.douyin.app-developer",
+              "locator": "应用及权限申请",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Shopify 应用版本包含配置及扩展，回退可以重新发布较旧的应用版本。",
+          "evidence": [
+            {
+              "source": "src.shopify.app-version",
+              "locator": "Create and release an app version",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "check.module-assembly.app-release.acceptance",
+      "version": 1,
+      "type": "CHECK",
+      "title": "应用版本审核、发布和回退的逐组织验收",
+      "summary": "核对两组目标商户各自显示当前版本和获授权限，退回及回退有独立记录。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.integration",
+        "terminal": "terminal.ops"
+      },
+      "scope": "应用在测试环境完成资料和权限预检，再经过审核并发布版本。当前安装与实际获批权限单独查询。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "构拟插件需增加一个库存订阅扩展，已有安装仍在旧配置，审核指出生产回调地址未验证。",
+        "action": "核对版本组件、变更摘要和安装兼容范围。发现测试及生产配置不一致先退回修改；通过后发布并核对目标安装读取的配置版本。回退引用原可用配置并检查新增业务补偿。 加入未确认或重复回执，再查实际查看及处理范围。",
+        "assertions": "核对两组目标商户各自显示当前版本和获授权限，退回及回退有独立记录。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "核对两组目标商户各自显示当前版本和获授权限，退回及回退有独立记录。"
+        }
+      ]
+    },
+    {
+      "id": "cap.module-assembly.installation-grant",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "安装授权变更与未批准范围处置",
+      "summary": "在当前安装页列出原有、新增和不再需要的权限，显示为何需要及影响。取得有权管理员批准后查询实际已授权范围。拒绝或超时按原允许范围运行。撤回应显示新请求受限与旧作业复核。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.access",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按实际安装的租户、用途及批准范围查询授权。新增申请、原权限生效和撤回均保留批准及执行结果。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "A 可按新权限处理，B 只能保留原读权限，撤回后的调用与在途作业分别复核。",
+        "boundary": "以已授权安装、主体和有效范围作判断。只读回执与写入批准不能互相替代，回调与导出复用同一当前用途栅栏。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "在当前安装页列出原有、新增和不再需要的权限，显示为何需要及影响。取得有权管理员批准后查询实际已授权范围。拒绝或超时按原允许范围运行。撤回应显示新请求受限与旧作业复核。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "GitHub App 请求更多权限时，可由有权账号批准。没有批准的安装仍按原许可使用。",
+          "evidence": [
+            {
+              "source": "src.github.app-permissions",
+              "locator": "Approving updated permissions",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.module-assembly.installation-grant",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "安装授权变更与未批准范围处置演练",
+      "summary": "A 可按新权限处理，B 只能保留原读权限，撤回后的调用与在途作业分别复核。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.access",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按实际安装的租户、用途及批准范围查询授权。新增申请、原权限生效和撤回均保留批准及执行结果。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "构拟已安装应用希望从订单只读升级为写入，A 企业批准，B 企业只保留原权限。",
+        "path": "在当前安装页列出原有、新增和不再需要的权限，显示为何需要及影响。取得有权管理员批准后查询实际已授权范围。拒绝或超时按原允许范围运行。撤回应显示新请求受限与旧作业复核。",
+        "outcome": "A 可按新权限处理，B 只能保留原读权限，撤回后的调用与在途作业分别复核。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "A 可按新权限处理，B 只能保留原读权限，撤回后的调用与在途作业分别复核。"
+        }
+      ]
+    },
+    {
+      "id": "fn.module-assembly.installation-grant.operate",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "安装授权变更与未批准范围处置操作",
+      "summary": "在当前安装页列出原有、新增和不再需要的权限，显示为何需要及影响。取得有权管理员批准后查询实际已授权范围。拒绝或超时按原允许范围运行。撤回应显示新请求受限与旧作业复核。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.access",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按实际安装的租户、用途及批准范围查询授权。新增申请、原权限生效和撤回均保留批准及执行结果。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "安装记录、已批准权限、待批准权限及到期时间",
+        "behavior": "在当前安装页列出原有、新增和不再需要的权限，显示为何需要及影响。取得有权管理员批准后查询实际已授权范围。拒绝或超时按原允许范围运行。撤回应显示新请求受限与旧作业复核。",
+        "outcome": "A 可按新权限处理，B 只能保留原读权限，撤回后的调用与在途作业分别复核。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "在当前安装页列出原有、新增和不再需要的权限，显示为何需要及影响。取得有权管理员批准后查询实际已授权范围。拒绝或超时按原允许范围运行。撤回应显示新请求受限与旧作业复核。"
+        }
+      ]
+    },
+    {
+      "id": "rule.module-assembly.installation-grant.conditions",
+      "version": 1,
+      "type": "RULE",
+      "title": "安装授权变更与未批准范围处置判断条件",
+      "summary": "以已授权安装、主体和有效范围作判断。只读回执与写入批准不能互相替代，回调与导出复用同一当前用途栅栏。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.access",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按实际安装的租户、用途及批准范围查询授权。新增申请、原权限生效和撤回均保留批准及执行结果。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "按当前有效版本和归属检查。",
+        "decision": "在当前安装页列出原有、新增和不再需要的权限，显示为何需要及影响。取得有权管理员批准后查询实际已授权范围。拒绝或超时按原允许范围运行。撤回应显示新请求受限与旧作业复核。",
+        "counterexample": "以已授权安装、主体和有效范围作判断。只读回执与写入批准不能互相替代，回调与导出复用同一当前用途栅栏。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "以已授权安装、主体和有效范围作判断。只读回执与写入批准不能互相替代，回调与导出复用同一当前用途栅栏。"
+        }
+      ]
+    },
+    {
+      "id": "ux.module-assembly.installation-grant.review",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "安装授权变更与未批准范围处置预检工作页",
+      "summary": "安装授权变更与未批准范围处置。显示当前值、变更及差异。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.access",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按实际安装的租户、用途及批准范围查询授权。新增申请、原权限生效和撤回均保留批准及执行结果。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "安装授权变更与未批准范围处置",
+        "navigation": "开发者中心 / 应用授权 / 实际生效范围",
+        "layout": "并列显示当前可用对象和拟更新项。失败项保留原因及权威回执链接，允许按原变更编号重查。",
+        "elements": "安装记录用于按真实业务对象或版本筛选并预览。已批准权限用于按真实业务对象或版本筛选并预览。待批准权限及到期时间用于按真实业务对象或版本筛选并预览。按状态及主单标识筛选，订单和回执可回链。",
+        "actions": "预览作用范围前核对当前访问已授权且资料版本匹配，完成后显示原结果及待核状态。确认并回查实际回执前核对已满足有效审批及适用条件，完成后保留有效版本、待办与拒绝原因。",
+        "states": "下游尚未确认时以已授权安装、主体和有效范围作判断。只读回执与写入批准不能互相替代，回调与导出复用同一当前用途栅栏。，恢复方式为从现有业务标识重查，不重新执行未知结果。",
+        "permissions": "租户管理员／平台运维按所属组织、环境和职责处理。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "安装授权变更与未批准范围处置。显示当前值、变更及差异。"
+        }
+      ]
+    },
+    {
+      "id": "case.module-assembly.installation-grant.comparison",
+      "version": 1,
+      "type": "CASE",
+      "title": "安装授权变更与未批准范围处置的产品差异与构拟演练",
+      "summary": "GitHub 展示安装权限更新与批准，Shopify 的 Dev Dashboard 区别配置版本与每家店铺实际同意。相似之处在于配置和安装许可独立。实际撤回传播需按平台查证。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.access",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按实际安装的租户、用途及批准范围查询授权。新增申请、原权限生效和撤回均保留批准及执行结果。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "构拟已安装应用希望从订单只读升级为写入，A 企业批准，B 企业只保留原权限。",
+        "observation": "GitHub 展示安装权限更新与批准，Shopify 的 Dev Dashboard 区别配置版本与每家店铺实际同意。相似之处在于配置和安装许可独立。实际撤回传播需按平台查证。 A 可按新权限处理，B 只能保留原读权限，撤回后的调用与在途作业分别复核。",
+        "limits": "地区、组织权限和有效期限需实际验证。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "GitHub 展示安装权限更新与批准，Shopify 的 Dev Dashboard 区别配置版本与每家店铺实际同意。相似之处在于配置和安装许可独立。实际撤回传播需按平台查证。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "GitHub App 请求更多权限时，可由有权账号批准。没有批准的安装仍按原许可使用。",
+          "evidence": [
+            {
+              "source": "src.github.app-permissions",
+              "locator": "Approving updated permissions",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Shopify 在新应用版本更新作用域时不会自动替已安装商店批准新增权限。",
+          "evidence": [
+            {
+              "source": "src.shopify.app-scope-review",
+              "locator": "Change access scopes",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "check.module-assembly.installation-grant.acceptance",
+      "version": 1,
+      "type": "CHECK",
+      "title": "安装授权变更与未批准范围处置的逐组织验收",
+      "summary": "A 可按新权限处理，B 只能保留原读权限，撤回后的调用与在途作业分别复核。",
+      "classification": {
+        "topic": "open-platform",
+        "domain": "domain.access",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按实际安装的租户、用途及批准范围查询授权。新增申请、原权限生效和撤回均保留批准及执行结果。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "构拟已安装应用希望从订单只读升级为写入，A 企业批准，B 企业只保留原权限。",
+        "action": "在当前安装页列出原有、新增和不再需要的权限，显示为何需要及影响。取得有权管理员批准后查询实际已授权范围。拒绝或超时按原允许范围运行。撤回应显示新请求受限与旧作业复核。 加入未确认或重复回执，再查实际查看及处理范围。",
+        "assertions": "A 可按新权限处理，B 只能保留原读权限，撤回后的调用与在途作业分别复核。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "A 可按新权限处理，B 只能保留原读权限，撤回后的调用与在途作业分别复核。"
+        }
+      ]
+    },
+    {
+      "id": "cap.module-assembly.master-effective",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "物料分配、生效版本与单位换算",
+      "summary": "检查共享主档和法人分配，选择生效区间，核对采购单位与库存单位换算，再从采购和收货回执查实际承接。禁用后查在途单独处理，不直接更新已过账采购行。",
+      "classification": {
+        "topic": "erp",
+        "domain": "domain.erp-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "为经营、实施和产品岗位提供从主数据到采购、销售、库存、生产及核算的共同版图。主档版本和组织发布分别管理。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "甲旧单按 5×12=60 件验收，乙预检继续待批。后续换算变更只对达成适用条件的新单生效。",
+        "boundary": "新增分配按组织批准，已受理采购保留原单位映射。物料合并时保留旧号别名及迁移审计，禁止直接覆盖原单。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "检查共享主档和法人分配，选择生效区间，核对采购单位与库存单位换算，再从采购和收货回执查实际承接。禁用后查在途单独处理，不直接更新已过账采购行。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Dynamics 365 的共享产品主数据需分配到具体法人后才能用于其交易。",
+          "evidence": [
+            {
+              "source": "src.d365.product-org-release",
+              "locator": "Products V2 / Released products V2",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.module-assembly.master-effective",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "物料分配、生效版本与单位换算演练",
+      "summary": "甲旧单按 5×12=60 件验收，乙预检继续待批。后续换算变更只对达成适用条件的新单生效。",
+      "classification": {
+        "topic": "erp",
+        "domain": "domain.erp-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "为经营、实施和产品岗位提供从主数据到采购、销售、库存、生产及核算的共同版图。主档版本和组织发布分别管理。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "构拟物料 M-105 按 1 箱 12 件采购，法人甲已分配，乙仍在审批。甲有一张已下单 5 箱的采购单。",
+        "path": "检查共享主档和法人分配，选择生效区间，核对采购单位与库存单位换算，再从采购和收货回执查实际承接。禁用后查在途单独处理，不直接更新已过账采购行。",
+        "outcome": "甲旧单按 5×12=60 件验收，乙预检继续待批。后续换算变更只对达成适用条件的新单生效。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "甲旧单按 5×12=60 件验收，乙预检继续待批。后续换算变更只对达成适用条件的新单生效。"
+        }
+      ]
+    },
+    {
+      "id": "fn.module-assembly.master-effective.operate",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "物料分配、生效版本与单位换算操作",
+      "summary": "检查共享主档和法人分配，选择生效区间，核对采购单位与库存单位换算，再从采购和收货回执查实际承接。禁用后查在途单独处理，不直接更新已过账采购行。",
+      "classification": {
+        "topic": "erp",
+        "domain": "domain.erp-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "为经营、实施和产品岗位提供从主数据到采购、销售、库存、生产及核算的共同版图。主档版本和组织发布分别管理。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "统一物料号、目标法人和仓库、单位及换算版本",
+        "behavior": "检查共享主档和法人分配，选择生效区间，核对采购单位与库存单位换算，再从采购和收货回执查实际承接。禁用后查在途单独处理，不直接更新已过账采购行。",
+        "outcome": "甲旧单按 5×12=60 件验收，乙预检继续待批。后续换算变更只对达成适用条件的新单生效。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "检查共享主档和法人分配，选择生效区间，核对采购单位与库存单位换算，再从采购和收货回执查实际承接。禁用后查在途单独处理，不直接更新已过账采购行。"
+        }
+      ]
+    },
+    {
+      "id": "rule.module-assembly.master-effective.conditions",
+      "version": 1,
+      "type": "RULE",
+      "title": "物料分配、生效版本与单位换算判断条件",
+      "summary": "新增分配按组织批准，已受理采购保留原单位映射。物料合并时保留旧号别名及迁移审计，禁止直接覆盖原单。",
+      "classification": {
+        "topic": "erp",
+        "domain": "domain.erp-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "为经营、实施和产品岗位提供从主数据到采购、销售、库存、生产及核算的共同版图。主档版本和组织发布分别管理。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "按当前有效版本和归属检查。",
+        "decision": "检查共享主档和法人分配，选择生效区间，核对采购单位与库存单位换算，再从采购和收货回执查实际承接。禁用后查在途单独处理，不直接更新已过账采购行。",
+        "counterexample": "新增分配按组织批准，已受理采购保留原单位映射。物料合并时保留旧号别名及迁移审计，禁止直接覆盖原单。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "新增分配按组织批准，已受理采购保留原单位映射。物料合并时保留旧号别名及迁移审计，禁止直接覆盖原单。"
+        }
+      ]
+    },
+    {
+      "id": "ux.module-assembly.master-effective.review",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "物料分配、生效版本与单位换算预检工作页",
+      "summary": "物料分配、生效版本与单位换算。显示当前值、变更及差异。",
+      "classification": {
+        "topic": "erp",
+        "domain": "domain.erp-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "为经营、实施和产品岗位提供从主数据到采购、销售、库存、生产及核算的共同版图。主档版本和组织发布分别管理。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "物料分配、生效版本与单位换算",
+        "navigation": "ERP / 基础资料 / 物料组织分发",
+        "layout": "并列显示当前可用对象和拟更新项。失败项保留原因及权威回执链接，允许按原变更编号重查。",
+        "elements": "统一物料号用于按真实业务对象或版本筛选并预览。目标法人和仓库用于按真实业务对象或版本筛选并预览。单位及换算版本用于按真实业务对象或版本筛选并预览。按状态及主单标识筛选，订单和回执可回链。",
+        "actions": "预览作用范围前核对当前访问已授权且资料版本匹配，完成后显示原结果及待核状态。确认并回查实际回执前核对已满足有效审批及适用条件，完成后保留有效版本、待办与拒绝原因。",
+        "states": "下游尚未确认时新增分配按组织批准，已受理采购保留原单位映射。物料合并时保留旧号别名及迁移审计，禁止直接覆盖原单。，恢复方式为从现有业务标识重查，不重新执行未知结果。",
+        "permissions": "主数据维护与仓库复核按所属组织、环境和职责处理。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "物料分配、生效版本与单位换算。显示当前值、变更及差异。"
+        }
+      ]
+    },
+    {
+      "id": "case.module-assembly.master-effective.comparison",
+      "version": 1,
+      "type": "CASE",
+      "title": "物料分配、生效版本与单位换算的产品差异与构拟演练",
+      "summary": "Dynamics 365 文档体现共享定义与法人投用分开；Odoo 示例展示采购单位和库存承接。新主档的组织许可与单据的数量口径均应纳入实施验收。",
+      "classification": {
+        "topic": "erp",
+        "domain": "domain.erp-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "为经营、实施和产品岗位提供从主数据到采购、销售、库存、生产及核算的共同版图。主档版本和组织发布分别管理。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "构拟物料 M-105 按 1 箱 12 件采购，法人甲已分配，乙仍在审批。甲有一张已下单 5 箱的采购单。",
+        "observation": "Dynamics 365 文档体现共享定义与法人投用分开；Odoo 示例展示采购单位和库存承接。新主档的组织许可与单据的数量口径均应纳入实施验收。 甲旧单按 5×12=60 件验收，乙预检继续待批。后续换算变更只对达成适用条件的新单生效。",
+        "limits": "地区、组织权限和有效期限需实际验证。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "Dynamics 365 文档体现共享定义与法人投用分开；Odoo 示例展示采购单位和库存承接。新主档的组织许可与单据的数量口径均应纳入实施验收。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Dynamics 365 的共享产品主数据需分配到具体法人后才能用于其交易。",
+          "evidence": [
+            {
+              "source": "src.d365.product-org-release",
+              "locator": "Products V2 / Released products V2",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Odoo 采购订单可使用供应商采购单位，收货时自动转为库存单位。",
+          "evidence": [
+            {
+              "source": "src.odoo.unit-measure",
+              "locator": "Unit conversion on vendor orders",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "check.module-assembly.master-effective.acceptance",
+      "version": 1,
+      "type": "CHECK",
+      "title": "物料分配、生效版本与单位换算的逐组织验收",
+      "summary": "甲旧单按 5×12=60 件验收，乙预检继续待批。后续换算变更只对达成适用条件的新单生效。",
+      "classification": {
+        "topic": "erp",
+        "domain": "domain.erp-operations",
+        "terminal": "terminal.ops"
+      },
+      "scope": "为经营、实施和产品岗位提供从主数据到采购、销售、库存、生产及核算的共同版图。主档版本和组织发布分别管理。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "构拟物料 M-105 按 1 箱 12 件采购，法人甲已分配，乙仍在审批。甲有一张已下单 5 箱的采购单。",
+        "action": "检查共享主档和法人分配，选择生效区间，核对采购单位与库存单位换算，再从采购和收货回执查实际承接。禁用后查在途单独处理，不直接更新已过账采购行。 加入未确认或重复回执，再查实际查看及处理范围。",
+        "assertions": "甲旧单按 5×12=60 件验收，乙预检继续待批。后续换算变更只对达成适用条件的新单生效。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "甲旧单按 5×12=60 件验收，乙预检继续待批。后续换算变更只对达成适用条件的新单生效。"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.cap.integration.app.contains.cap.module-assembly.app-release",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.integration.app@1",
+      "target": "cap.module-assembly.app-release@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.module-assembly.app-release.has-scenario.scn.module-assembly.app-release",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.module-assembly.app-release@1",
+      "target": "scn.module-assembly.app-release@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.module-assembly.app-release.realized-by.fn.module-assembly.app-release.operate",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.module-assembly.app-release@1",
+      "target": "fn.module-assembly.app-release.operate@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.module-assembly.app-release.conditions.governs.fn.module-assembly.app-release.operate",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.module-assembly.app-release.conditions@1",
+      "target": "fn.module-assembly.app-release.operate@1",
+      "reason": "执行该操作前须核对规则的状态、输入和例外范围。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.module-assembly.app-release.review.related-to.fn.module-assembly.app-release.operate",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.module-assembly.app-release.review@1",
+      "target": "fn.module-assembly.app-release.operate@1",
+      "reason": "页面字段和回执核对服务于该操作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.module-assembly.app-release.acceptance.related-to.flow.integration.partner-journey",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.module-assembly.app-release.acceptance@1",
+      "target": "flow.integration.partner-journey@1",
+      "reason": "按真实职责拆分构拟验证，失败能定位到具体回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.module-assembly.app-release.references.flow.integration.partner-journey",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.module-assembly.app-release@1",
+      "target": "flow.integration.partner-journey@1",
+      "reason": "串联已版本化的跨系统流程。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.module-assembly.app-release.references.check.integration.install-revocation",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.module-assembly.app-release@1",
+      "target": "check.integration.install-revocation@1",
+      "reason": "用既有精确验收覆盖交付后的授权和业务差异。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.module-assembly.app-release.references.case.module-assembly.app-release.comparison",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.module-assembly.app-release@1",
+      "target": "case.module-assembly.app-release.comparison@1",
+      "reason": "结合已观察产品的边界和构拟场景做复核。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.integration.authorization.contains.cap.module-assembly.installation-grant",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.integration.authorization@1",
+      "target": "cap.module-assembly.installation-grant@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.module-assembly.installation-grant.has-scenario.scn.module-assembly.installation-grant",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.module-assembly.installation-grant@1",
+      "target": "scn.module-assembly.installation-grant@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.module-assembly.installation-grant.realized-by.fn.module-assembly.installation-grant.operate",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.module-assembly.installation-grant@1",
+      "target": "fn.module-assembly.installation-grant.operate@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.module-assembly.installation-grant.conditions.governs.fn.module-assembly.installation-grant.operate",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.module-assembly.installation-grant.conditions@1",
+      "target": "fn.module-assembly.installation-grant.operate@1",
+      "reason": "执行该操作前须核对规则的状态、输入和例外范围。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.module-assembly.installation-grant.review.related-to.fn.module-assembly.installation-grant.operate",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.module-assembly.installation-grant.review@1",
+      "target": "fn.module-assembly.installation-grant.operate@1",
+      "reason": "页面字段和回执核对服务于该操作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.module-assembly.installation-grant.acceptance.related-to.flow.integration.partner-journey",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.module-assembly.installation-grant.acceptance@1",
+      "target": "flow.integration.partner-journey@1",
+      "reason": "按真实职责拆分构拟验证，失败能定位到具体回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.module-assembly.installation-grant.references.flow.integration.partner-journey",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.module-assembly.installation-grant@1",
+      "target": "flow.integration.partner-journey@1",
+      "reason": "串联已版本化的跨系统流程。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.module-assembly.installation-grant.references.check.integration.install-revocation",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.module-assembly.installation-grant@1",
+      "target": "check.integration.install-revocation@1",
+      "reason": "用既有精确验收覆盖交付后的授权和业务差异。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.module-assembly.installation-grant.references.case.module-assembly.installation-grant.comparison",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.module-assembly.installation-grant@1",
+      "target": "case.module-assembly.installation-grant.comparison@1",
+      "reason": "结合已观察产品的边界和构拟场景做复核。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.erp.operating-map.contains.cap.module-assembly.master-effective",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.erp.operating-map@1",
+      "target": "cap.module-assembly.master-effective@1",
+      "reason": "该能力负责此处的阶段决策、责任交接与业务回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.module-assembly.master-effective.has-scenario.scn.module-assembly.master-effective",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.module-assembly.master-effective@1",
+      "target": "scn.module-assembly.master-effective@1",
+      "reason": "在这个实际触发场景中走查能力、业务决策及异常回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.module-assembly.master-effective.realized-by.fn.module-assembly.master-effective.operate",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.module-assembly.master-effective@1",
+      "target": "fn.module-assembly.master-effective.operate@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.module-assembly.master-effective.conditions.governs.fn.module-assembly.master-effective.operate",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.module-assembly.master-effective.conditions@1",
+      "target": "fn.module-assembly.master-effective.operate@1",
+      "reason": "执行该操作前须核对规则的状态、输入和例外范围。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.module-assembly.master-effective.review.related-to.fn.module-assembly.master-effective.operate",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.module-assembly.master-effective.review@1",
+      "target": "fn.module-assembly.master-effective.operate@1",
+      "reason": "页面字段和回执核对服务于该操作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.module-assembly.master-effective.acceptance.related-to.flow.erp.procure-pay-handoffs",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.module-assembly.master-effective.acceptance@1",
+      "target": "flow.erp.procure-pay-handoffs@1",
+      "reason": "按真实职责拆分构拟验证，失败能定位到具体回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.module-assembly.master-effective.references.flow.erp.procure-pay-handoffs",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.module-assembly.master-effective@1",
+      "target": "flow.erp.procure-pay-handoffs@1",
+      "reason": "串联已版本化的跨系统流程。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.module-assembly.master-effective.references.check.erp.receipt-hold-release-on-revision",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.module-assembly.master-effective@1",
+      "target": "check.erp.receipt-hold-release-on-revision@1",
+      "reason": "用既有精确验收覆盖交付后的授权和业务差异。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.module-assembly.master-effective.references.case.module-assembly.master-effective.comparison",
+      "version": 1,
+      "type": "REFERENCES",
+      "source": "cap.module-assembly.master-effective@1",
+      "target": "case.module-assembly.master-effective.comparison@1",
+      "reason": "结合已观察产品的边界和构拟场景做复核。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-42",
+  "id": "pkg.module.assembly-app-release",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "应用版本审核、发布和回退研究包",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "应用在测试环境完成资料和权限预检，再经过审核并发布版本。当前安装与实际获批权限单独查询。",
+  "members": [
+    {
+      "ref": "cap.module-assembly.app-release@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 应用版本审核、发布和回退"
+    },
+    {
+      "ref": "scn.module-assembly.app-release@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 应用版本审核、发布和回退演练"
+    },
+    {
+      "ref": "fn.module-assembly.app-release.operate@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 应用版本审核、发布和回退操作"
+    },
+    {
+      "ref": "rule.module-assembly.app-release.conditions@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 应用版本审核、发布和回退判断条件"
+    },
+    {
+      "ref": "ux.module-assembly.app-release.review@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 应用版本审核、发布和回退预检工作页"
+    },
+    {
+      "ref": "case.module-assembly.app-release.comparison@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 应用版本审核、发布和回退的产品差异与构拟演练"
+    },
+    {
+      "ref": "check.module-assembly.app-release.acceptance@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 应用版本审核、发布和回退的逐组织验收"
+    }
+  ],
+  "relations": [
+    "rel.cap.module-assembly.app-release.has-scenario.scn.module-assembly.app-release@1",
+    "rel.scn.module-assembly.app-release.realized-by.fn.module-assembly.app-release.operate@1",
+    "rel.rule.module-assembly.app-release.conditions.governs.fn.module-assembly.app-release.operate@1",
+    "rel.ux.module-assembly.app-release.review.related-to.fn.module-assembly.app-release.operate@1",
+    "rel.check.module-assembly.app-release.acceptance.related-to.flow.integration.partner-journey@1",
+    "rel.cap.module-assembly.app-release.references.flow.integration.partner-journey@1",
+    "rel.cap.module-assembly.app-release.references.check.integration.install-revocation@1",
+    "rel.cap.module-assembly.app-release.references.case.module-assembly.app-release.comparison@1"
+  ],
+  "dependsOn": [
+    "pkg.module.partner-integration@2"
+  ],
+  "gaps": [
+    "生产凭据轮换窗口、地区审批资料和平台套餐需要实际样本。"
+  ],
+  "reviewTrigger": "来源、企业规则或系统职责范围变化时复核"
+}

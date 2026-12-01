@@ -1,6 +1,5 @@
-# BizAtlas · P2M、SaaS 与接续链路
+# BizAtlas · 全站业务模块完整性
 
-- 任务分支 `feat/p2m-saas-knowledge`，基线 `49fac3f`。本地主库已安装 R37–R39，R37 提交 `bcb4f23`，R38 提交 `c07e4cd`，R39 随本提交。保留已有 `.idea/`。
-- [本轮交付记录](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#p2msaas-与接续链路) 汇总 #17–#20、制造与 SaaS、R2R 与 OA/BPM 接续批、业务原始证据及验收。[知识台账](KNOWLEDGE_PROGRESS.md) 维护数量与精确版本，[路线](docs/delivery/bizatlas-v1/DELIVERY_PLAN.md#企业经营的六条端到端链路) 维护后续范围。
-- 已通过 MySQL、Java、HTTP、Playwright、117 页窄屏、两张原创图、混合计费交互、规划与四格式导出、MCP 及 DeepSeek 构拟复算。证据、发布回执和 CI 结果存于 `.runtime/p2m-saas/`，按远程 `main` 的实际提交复核。
-- 下一步从工作台 #21–#28 进入财务、OA/BPM、客户服务与 ITSM、H2R。专业样本和正式领域核验按交付记录继续。
+- 原基线 `b0feb8c`、探索发行 R39，任务分支 `feat/module-completeness`。本机已启用探索发行 R42。保留原工作区 `.idea/`。
+- 已核对 162 个模块与当前 2,592 个浏览器栏目。R40 补注册登录、账户及身份，R41 补常用后台与会员，R42 修复开放平台和 ERP 的知识编排。待建能力 78、待编辑复核 447、核心至少两项为空的模块 87。按 [交付状态](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#模块完整性专项) 查来源、深度和运行证据。
+- [补齐任务池](docs/delivery/bizatlas-v1/DELIVERY_PLAN.md#业务模块完整性补齐) 与本机建设工作台 #29–#44 提供接续入口。详细结果及 Git 回执在 `.runtime/completeness/`。
