@@ -1,0 +1,1267 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-50",
+  "batchId": "batch.consumer-account-and-notification-recovery",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "case.consumer.profile-service.platform-practice",
+      "version": 1,
+      "type": "CASE",
+      "title": "个人中心与访客订单归属的产品对照",
+      "summary": "把登录、订单查询、身份关联和客服权限作为不同操作。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "把本人可用的订单、券、积分、账户服务放在一个入口，按权威结果回查原交易、退款和权益。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "构拟顾客先以访客身份下单，随后从已登录账户访问个人中心，同时一笔售后在途。",
+        "observation": "Apple 说明账户关联订单；WooCommerce 给出了访客订单邮箱确认和版本差异；京东指定履约类型的取消入口须读取真实订单阶段。",
+        "limits": "未取得三方登录后账户实单、会员积分账单和客服权限表。以下权限和状态是候选设计。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "把登录、订单查询、身份关联和客服权限作为不同操作。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Apple 美国商店用个人账户查看与该账户关联的订单和处理订单状态，也提供 Apple Gift Card 余额入口。",
+          "evidence": [
+            {
+              "source": "src.apple.shopping-account",
+              "locator": "Benefits of an Apple Account / Order Listing",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "WooCommerce 11.0 从 My account > Orders 经一次性链接及账户密码确认当前邮箱，再关联仍属访客且邮箱匹配的订单。11.1 对确认提示展示有附加条件。",
+          "evidence": [
+            {
+              "source": "src.woocommerce.confirm-email-orders",
+              "locator": "When customers are asked to confirm；Customer confirmation flow；Which orders are linked",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c4",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "京东公开规则给出特定自营厂商直送订单在待出库、待发货及在途阶段不同处理条件。",
+          "evidence": [
+            {
+              "source": "src.jd.supplier-fulfilled-cancellation",
+              "locator": "关于取消订单；关于拒收",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.consumer.profile-service.overview",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "部分退款后从个人中心核对原订单与权益",
+      "summary": "个人中心恢复原订单上下文，分别给出原路退款、券核销和积分变动证据。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.account",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "把本人可用的订单、券、积分、账户服务放在一个入口，按权威结果回查原交易、退款和权益。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "本人在 C103 的 P2 售后页返回个人中心。P1 已签收，P2 已退仓，但退款、券和积分来自彼此独立的系统。",
+        "path": "从订单、会员、优惠三组入口回原单或权益凭证。个人中心顶部展示各自最近更新时间。支付有回执才显示退款到账，权益中心给出券退回或继续使用原因，积分冻结与可用分开。",
+        "outcome": "个人中心恢复原订单上下文，分别给出原路退款、券核销和积分变动证据。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "个人中心恢复原订单上下文，分别给出原路退款、券核销和积分变动证据。"
+        }
+      ]
+    },
+    {
+      "id": "fn.consumer.profile-service.overview",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "恢复原单与券分状态",
+      "summary": "个人中心恢复原订单上下文，分别给出原路退款、券核销和积分变动证据。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.account",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "把本人可用的订单、券、积分、账户服务放在一个入口，按权威结果回查原交易、退款和权益。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "本人会话、订单归属、退款单号、券实例、积分交易号和来源时间",
+        "behavior": "从订单、会员、优惠三组入口回原单或权益凭证。个人中心顶部展示各自最近更新时间。支付有回执才显示退款到账，权益中心给出券退回或继续使用原因，积分冻结与可用分开。",
+        "outcome": "个人中心恢复原订单上下文，分别给出原路退款、券核销和积分变动证据。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "个人中心恢复原订单上下文，分别给出原路退款、券核销和积分变动证据。"
+        }
+      ]
+    },
+    {
+      "id": "rule.consumer.profile-service.overview",
+      "version": 1,
+      "type": "RULE",
+      "title": "部分退款后从个人中心核对原订单与权益的办理条件",
+      "summary": "按独立权威状态呈现，缺可靠回执显示待确认并保留安全的原单入口。旧会话要求重认证。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.account",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "把本人可用的订单、券、积分、账户服务放在一个入口，按权威结果回查原交易、退款和权益。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "退款、券、积分和会员来自不同所有人及结算时序。",
+        "decision": "按独立权威状态呈现，缺可靠回执显示待确认并保留安全的原单入口。旧会话要求重认证。",
+        "counterexample": "仓库已签收并不提供退款到账凭证；订单恢复不能绕过当前会话及对象鉴权。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按独立权威状态呈现，缺可靠回执显示待确认并保留安全的原单入口。旧会话要求重认证。"
+        }
+      ]
+    },
+    {
+      "id": "ux.consumer.profile-service.overview",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "我的账户、订单与会员服务",
+      "summary": "个人中心恢复原订单上下文，分别给出原路退款、券核销和积分变动证据。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.account",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "把本人可用的订单、券、积分、账户服务放在一个入口，按权威结果回查原交易、退款和权益。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "个人中心恢复原订单上下文，分别给出原路退款、券核销和积分变动证据。",
+        "navigation": "我的 / 订单与权益 / 个人中心",
+        "layout": "移动首屏显示安全资料、订单和售后，随后按券、积分、会员状态分区。每项用最近更新和原凭证说明继续路径。",
+        "elements": "订单和售后用于查看每件商品的订单与当前服务。领用或核销凭证用于按券实例回溯。积分流水用于冻结与可用量分开。会员资格用于展示有效期及权益用途。",
+        "actions": "查原订单。回到 C103 P2 售后。查券与积分来源。分别显示券账与积分流水。",
+        "states": "会话过期。当前详情不可展示。重认证后重新校验目标再返回。退款待查。支付渠道未提供最终凭证。展示售后单和最近核对时间。",
+        "permissions": "匿名只读通用帮助；本人校验订单及店铺范围后可读；分享链接不携带凭证和完整标识。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "个人中心恢复原订单上下文，分别给出原路退款、券核销和积分变动证据。"
+        }
+      ]
+    },
+    {
+      "id": "scn.consumer.profile-service.authorized-support",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "原账户、访客订单和客服授权发生冲突",
+      "summary": "可以核实的对象成功关联或回查，冲突项安全转人工，其他账号不泄露订单是否存在。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.account",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "把本人可用的订单、券、积分、账户服务放在一个入口，按权威结果回查原交易、退款和权益。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "客服收到顾客提供的订单后四位和旧邮箱。顾客用新邮箱登录了另一个账号。",
+        "path": "先确定访客订单与已认领订单的区别。关联请求要验证访问者对当前邮箱的控制和订单归属，并记录授权用途；客服以受认可工单范围读掩码，查询高风险字段需重新批准。撤权后重新查询。",
+        "outcome": "可以核实的对象成功关联或回查，冲突项安全转人工，其他账号不泄露订单是否存在。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "可以核实的对象成功关联或回查，冲突项安全转人工，其他账号不泄露订单是否存在。"
+        }
+      ]
+    },
+    {
+      "id": "fn.consumer.profile-service.authorized-support",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "校验归属并按范围查看账户服务",
+      "summary": "可以核实的对象成功关联或回查，冲突项安全转人工，其他账号不泄露订单是否存在。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.account",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "把本人可用的订单、券、积分、账户服务放在一个入口，按权威结果回查原交易、退款和权益。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "当前主体、订单归属、验证凭证、服务工单范围、授权到期时间",
+        "behavior": "先确定访客订单与已认领订单的区别。关联请求要验证访问者对当前邮箱的控制和订单归属，并记录授权用途；客服以受认可工单范围读掩码，查询高风险字段需重新批准。撤权后重新查询。",
+        "outcome": "可以核实的对象成功关联或回查，冲突项安全转人工，其他账号不泄露订单是否存在。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "可以核实的对象成功关联或回查，冲突项安全转人工，其他账号不泄露订单是否存在。"
+        }
+      ]
+    },
+    {
+      "id": "rule.consumer.profile-service.authorized-support",
+      "version": 1,
+      "type": "RULE",
+      "title": "原账户、访客订单和客服授权发生冲突的办理条件",
+      "summary": "已有归属的订单原则上不能自动移交；客服按工单、最小字段和到期时间判断，查看与发起补偿分别授权。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.account",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "把本人可用的订单、券、积分、账户服务放在一个入口，按权威结果回查原交易、退款和权益。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "访客订单与登录账号可能有关，或客服需要查原退款。",
+        "decision": "已有归属的订单原则上不能自动移交；客服按工单、最小字段和到期时间判断，查看与发起补偿分别授权。",
+        "counterexample": "知道订单号和脱敏邮箱，不能热切换到其他人账户。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "已有归属的订单原则上不能自动移交；客服按工单、最小字段和到期时间判断，查看与发起补偿分别授权。"
+        }
+      ]
+    },
+    {
+      "id": "ux.consumer.profile-service.authorized-support",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "客服账户核验与订单回查",
+      "summary": "可以核实的对象成功关联或回查，冲突项安全转人工，其他账号不泄露订单是否存在。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.account",
+        "terminal": "terminal.ops"
+      },
+      "scope": "把本人可用的订单、券、积分、账户服务放在一个入口，按权威结果回查原交易、退款和权益。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "可以核实的对象成功关联或回查，冲突项安全转人工，其他账号不泄露订单是否存在。",
+        "navigation": "服务台 / 账户服务 / 身份与订单回查",
+        "layout": "顶部展示工单范围与到期，正文用掩码卡展示候选，原退款和权益必须打开权威回执。",
+        "elements": "授权工单用于记录授权原因和到期时间。归属状态用于只显示当前可确认范围。售后凭证用于仅查授权售后项。",
+        "actions": "核查授权和归属。记录允许、待补证或拒绝原因。",
+        "states": "授权已经撤回。无法继续查看对象。回安全的工单队列，不回显原详情。",
+        "permissions": "客服只能读工单对象的脱敏聚合，无权重绑账户、改余额或替顾客操作权益。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "可以核实的对象成功关联或回查，冲突项安全转人工，其他账号不泄露订单是否存在。"
+        }
+      ]
+    },
+    {
+      "id": "model.consumer.profile-service",
+      "version": 1,
+      "type": "DOMAIN_MODEL",
+      "title": "个人中心与客服查询的对象权威",
+      "summary": "个人中心给出安全的回链，账号、订单、退款及权益保留独立权威。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.account",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "把本人可用的订单、券、积分、账户服务放在一个入口，按权威结果回查原交易、退款和权益。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "entities": "用户中心管会话、账户及关联；交易中心管订单，支付管退款回执，券与积分各自保存权益凭证；客服授权以工单为来源。",
+        "identity": "本人用主账户和订单标识；客服还需授权工单与目的；跨终端恢复只存受控目标类型和回链令牌。",
+        "invariants": "回到历史页时重新执行授权；未经证明不跨账户关联。部分退款和单次积分回补不能被顶层订单标签覆盖。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "个人中心给出安全的回链，账号、订单、退款及权益保留独立权威。"
+        }
+      ]
+    },
+    {
+      "id": "flow.consumer.profile-service",
+      "version": 1,
+      "type": "FLOW",
+      "title": "个人中心与客服查询的对象权威协作流程",
+      "summary": "个人中心给出安全的回链，账号、订单、退款及权益保留独立权威。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.account",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "把本人可用的订单、券、积分、账户服务放在一个入口，按权威结果回查原交易、退款和权益。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "从个人中心读取自己的交易及权益，异常时进入受授权客服回查。",
+        "steps": "回到我的；看售后与权益；转授权客服",
+        "branches": "重认证后重校验；源系统不可读时保留安全待查入口；授权不符返回通用帮助；各权威的最新回执；退款待确认、券已核销"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "个人中心给出安全的回链，账号、订单、退款及权益保留独立权威。"
+        }
+      ]
+    },
+    {
+      "id": "check.consumer.profile-service",
+      "version": 1,
+      "type": "CHECK",
+      "title": "个人中心退款、券积分与访问归属演练",
+      "summary": "本人能回原单并看到四类独立回执；退款待定、2 分冻结、CV8 保持。其他账户无详情，授权撤销后客服回安全入口。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.account",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "把本人可用的订单、券、积分、账户服务放在一个入口，按权威结果回查原交易、退款和权益。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "构拟 C103 两包，P2 已退仓，退款 R02 未确认，2 分冻结，CV8 已核销。另有旧邮箱访客订单。",
+        "action": "以本人打开个人中心，模拟另一账号回查和客服工单撤权；交错重复查询 R02 与会员积分。",
+        "assertions": "本人能回原单并看到四类独立回执；退款待定、2 分冻结、CV8 保持。其他账户无详情，授权撤销后客服回安全入口。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "本人能回原单并看到四类独立回执；退款待定、2 分冻结、CV8 保持。其他账户无详情，授权撤销后客服回安全入口。"
+        }
+      ]
+    },
+    {
+      "id": "metric.consumer.profile-service",
+      "version": 1,
+      "type": "METRIC",
+      "title": "个人中心原单恢复率",
+      "summary": "衡量进入交易和服务后的可验证回查。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.account",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "把本人可用的订单、券、积分、账户服务放在一个入口，按权威结果回查原交易、退款和权益。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "population": "分母为有合法目标且触发返回或继续操作的去重会话。",
+        "calculation": "分子为目标重新授权并成功读到权威状态的会话数。按页和失败原因并列。",
+        "exclusions": "依政策拒绝与证据不足保留分列，不记作已恢复。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "衡量进入交易和服务后的可验证回查。"
+        }
+      ]
+    },
+    {
+      "id": "access.consumer.profile-order-grants",
+      "version": 1,
+      "type": "ACCESS_PATTERN",
+      "title": "账户与原订单的本人和授权客服权限",
+      "summary": "本人访问、访客验证和客服工单按不同凭证判定。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.account",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "把本人可用的订单、券、积分、账户服务放在一个入口，按权威结果回查原交易、退款和权益。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "subjects": "匿名、已认证本人、已验证访客订单持有人、受授权客服。",
+        "policy": "本人会话匹配订单归属；访客需按既有策略验证；客服需受认可工单、限定字段、目的和时间。",
+        "denials": "拒绝跨账户读、已过期工单、仅凭消息链接或订单号授权。撤权后刷新和回链都重新检查。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "本人访问、访客验证和客服工单按不同凭证判定。"
+        }
+      ]
+    },
+    {
+      "id": "cap.consumer.account-continuity",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "账户访问与服务续办",
+      "summary": "消费者安全地进入个人中心并在重新认证后续办。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.account",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "把本人可用的订单、券、积分、账户服务放在一个入口，按权威结果回查原交易、退款和权益。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "恢复受控服务目标和权限反馈。",
+        "boundary": "各业务单权威状态仍由原服务维护。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "消费者安全地进入个人中心并在重新认证后续办。"
+        }
+      ]
+    },
+    {
+      "id": "cap.consumer.order-return",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "会话认证与原单续办",
+      "summary": "校验当前账户后回到申请售后的原包裹或合理降级。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.account",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "把本人可用的订单、券、积分、账户服务放在一个入口，按权威结果回查原交易、退款和权益。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "过期会话先认证，目标检查后进入最新详情。",
+        "boundary": "续办只读取已获授权的目标。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "校验当前账户后回到申请售后的原包裹或合理降级。"
+        }
+      ]
+    },
+    {
+      "id": "cap.consumer.order-grant-prompt",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "账户服务授权提示",
+      "summary": "用户或客服可理解自己能读多少以及如何补齐证明。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.account",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "把本人可用的订单、券、积分、账户服务放在一个入口，按权威结果回查原交易、退款和权益。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "获得通用拒绝、提示认证或显示授权对象。",
+        "boundary": "不回显其他账户的订单或凭证是否存在。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "用户或客服可理解自己能读多少以及如何补齐证明。"
+        }
+      ]
+    },
+    {
+      "id": "case.consumer.order-notice-recovery.platform-practice",
+      "version": 1,
+      "type": "CASE",
+      "title": "订单通知的关闭、删除与回源对比",
+      "summary": "把业务状态与通知可见、已发渠道副本分别设计。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.support",
+        "terminal": "terminal.ops"
+      },
+      "scope": "区分交易服务通知、会员到期与营销触达，遇去重、迟到、撤回或关闭后仍可回到原业务对象。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "构拟退款消息晚于退款到账，已发邮件中的链接继续被打开，之后消息在站内撤回。",
+        "observation": "Shopify 退款通知与退款操作可分别选择。WooCommerce 客户备注发邮件后删除只能移除订单中的备注。在候选方案需要对客回源以及运营解释各渠道后果。",
+        "limits": "公开资料不提供真实 SMS 撤回或各种操作系统推送保证；这些通道行为不得从站内状态推导。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "把业务状态与通知可见、已发渠道副本分别设计。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Shopify 在退款操作可关闭对应通知；物流投递或交付消息受承运事件与通知设置影响，另有 Plus 支持的配置范围。",
+          "evidence": [
+            {
+              "source": "src.shopify.customer-notification-controls",
+              "locator": "Plan requirement；Deactivate order refund notifications；Deactivate out for delivery or delivered notifications",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "WooCommerce 将系统/私有备注与面向顾客通知分开；删除已发客户备注会移除订单备注，无法撤回已发送邮件。",
+          "evidence": [
+            {
+              "source": "src.woocommerce.order-note-visibility",
+              "locator": "Order notes；Deleting a customer note",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.consumer.order-notice-recovery.inbox",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "旧退款消息晚到后打开原售后",
+      "summary": "点击晚到或撤回的通知也能看到授权的最新状态，另外的包裹和会员权益保持独立。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.support",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "区分交易服务通知、会员到期与营销触达，遇去重、迟到、撤回或关闭后仍可回到原业务对象。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "P1 的物流已签收。P2 的 R02 到账提醒已入站内，随后投递旧的处理中消息。账户也有一条会员到期提醒。",
+        "path": "先按原事件和对象版本归并通知，会员标签独立。消费者点击旧消息先按账号验证，然后读原退款和包裹；失效消息只提供安全回源入口。关闭非必要发送后仍能主动查询。",
+        "outcome": "点击晚到或撤回的通知也能看到授权的最新状态，另外的包裹和会员权益保持独立。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "点击晚到或撤回的通知也能看到授权的最新状态，另外的包裹和会员权益保持独立。"
+        }
+      ]
+    },
+    {
+      "id": "fn.consumer.order-notice-recovery.inbox",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "从消息回源读取最新交易状态",
+      "summary": "点击晚到或撤回的通知也能看到授权的最新状态，另外的包裹和会员权益保持独立。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.support",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "区分交易服务通知、会员到期与营销触达，遇去重、迟到、撤回或关闭后仍可回到原业务对象。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "消息号、源对象类型、租户/账户、对象版本、目标和当前会话",
+        "behavior": "先按原事件和对象版本归并通知，会员标签独立。消费者点击旧消息先按账号验证，然后读原退款和包裹；失效消息只提供安全回源入口。关闭非必要发送后仍能主动查询。",
+        "outcome": "点击晚到或撤回的通知也能看到授权的最新状态，另外的包裹和会员权益保持独立。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "点击晚到或撤回的通知也能看到授权的最新状态，另外的包裹和会员权益保持独立。"
+        }
+      ]
+    },
+    {
+      "id": "rule.consumer.order-notice-recovery.inbox",
+      "version": 1,
+      "type": "RULE",
+      "title": "旧退款消息晚到后打开原售后的办理条件",
+      "summary": "展示安全的最新消息或停用提示；重新读原单，以原系统凭证判断退款。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.support",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "区分交易服务通知、会员到期与营销触达，遇去重、迟到、撤回或关闭后仍可回到原业务对象。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "有效期过、来源撤回、或收到的事件版本晚于同对象已有版本。",
+        "decision": "展示安全的最新消息或停用提示；重新读原单，以原系统凭证判断退款。",
+        "counterexample": "旧邮件中的文案不能覆盖支付渠道已完成凭证，也不能用邮件链接判断当前账号所有权。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "展示安全的最新消息或停用提示；重新读原单，以原系统凭证判断退款。"
+        }
+      ]
+    },
+    {
+      "id": "ux.consumer.order-notice-recovery.inbox",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "消息中心与原交易恢复",
+      "summary": "点击晚到或撤回的通知也能看到授权的最新状态，另外的包裹和会员权益保持独立。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.support",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "区分交易服务通知、会员到期与营销触达，遇去重、迟到、撤回或关闭后仍可回到原业务对象。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "点击晚到或撤回的通知也能看到授权的最新状态，另外的包裹和会员权益保持独立。",
+        "navigation": "我的 / 消息中心 / 订单与服务",
+        "layout": "按服务、会员和营销切换；消息内显示源对象类型、发生时间、更新时间和查看最新进展。",
+        "elements": "消息摘要用于区分服务和营销。对象和发生时刻用于按包裹或售后退款定位。原单实时状态用于区分消息历史与当前权威。",
+        "actions": "查看最新进展。进入原退款回执或安全的订单入口。",
+        "states": "历史消息。到达时间晚于原单最新状态。标注历史，查询原单。来源已撤回。通知失效。显示安全回源入口。",
+        "permissions": "有效会话和对象授权方可读，已失效或跨账号只显示通用提示。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "点击晚到或撤回的通知也能看到授权的最新状态，另外的包裹和会员权益保持独立。"
+        }
+      ]
+    },
+    {
+      "id": "scn.consumer.order-notice-recovery.audit",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "排查渠道重复、退订与撤回后的已发副本",
+      "summary": "值班能解释为何没收到、为什么看到旧内容，以及应该到哪个原业务系统继续查。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.support",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "区分交易服务通知、会员到期与营销触达，遇去重、迟到、撤回或关闭后仍可回到原业务对象。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "值班看到三次供应商回执，其中两次同版本同通道。消费者关闭营销通知但仍有站内服务单。",
+        "path": "在通知台按源对象、用途和发送通道查看尝试。相同意图去重，退订筛选按用途验证；站内撤回按版本将深链置为安全回源，渠道已发送副本如不能撤回则保留其投递凭证。",
+        "outcome": "值班能解释为何没收到、为什么看到旧内容，以及应该到哪个原业务系统继续查。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "值班能解释为何没收到、为什么看到旧内容，以及应该到哪个原业务系统继续查。"
+        }
+      ]
+    },
+    {
+      "id": "fn.consumer.order-notice-recovery.audit",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "复核源事件、下发与撤回记录",
+      "summary": "值班能解释为何没收到、为什么看到旧内容，以及应该到哪个原业务系统继续查。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.support",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "区分交易服务通知、会员到期与营销触达，遇去重、迟到、撤回或关闭后仍可回到原业务对象。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "渠道、源事件稳定键、对象版本、消息用途、订阅快照、发送和撤回时刻",
+        "behavior": "在通知台按源对象、用途和发送通道查看尝试。相同意图去重，退订筛选按用途验证；站内撤回按版本将深链置为安全回源，渠道已发送副本如不能撤回则保留其投递凭证。",
+        "outcome": "值班能解释为何没收到、为什么看到旧内容，以及应该到哪个原业务系统继续查。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "值班能解释为何没收到、为什么看到旧内容，以及应该到哪个原业务系统继续查。"
+        }
+      ]
+    },
+    {
+      "id": "rule.consumer.order-notice-recovery.audit",
+      "version": 1,
+      "type": "RULE",
+      "title": "排查渠道重复、退订与撤回后的已发副本的办理条件",
+      "summary": "退订对满足适用的发送用途生效；保留站内可查；旧消息只更新投递记录，禁止反向改变订单。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.support",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "区分交易服务通知、会员到期与营销触达，遇去重、迟到、撤回或关闭后仍可回到原业务对象。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "同源事件可能重复，状态消息可能逆序到达，或已经发送外部渠道。",
+        "decision": "退订对满足适用的发送用途生效；保留站内可查；旧消息只更新投递记录，禁止反向改变订单。",
+        "counterexample": "请求删除站内消息不能报告邮件已召回，重复送达统计也不能当多个事件。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "退订对满足适用的发送用途生效；保留站内可查；旧消息只更新投递记录，禁止反向改变订单。"
+        }
+      ]
+    },
+    {
+      "id": "ux.consumer.order-notice-recovery.audit",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "通知投递与撤回诊断",
+      "summary": "值班能解释为何没收到、为什么看到旧内容，以及应该到哪个原业务系统继续查。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.support",
+        "terminal": "terminal.ops"
+      },
+      "scope": "区分交易服务通知、会员到期与营销触达，遇去重、迟到、撤回或关闭后仍可回到原业务对象。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "值班能解释为何没收到、为什么看到旧内容，以及应该到哪个原业务系统继续查。",
+        "navigation": "消息管理 / 交易与账户服务 / 投递和回源诊断",
+        "layout": "按用途及源对象筛选。分栏显示源状态、意图、渠道尝试与撤回影响。",
+        "elements": "权威源对象用于处理重复与版本顺序。用途及许可用于分开营销与事务。通道及可撤回性用于保留最后尝试和凭证。",
+        "actions": "比对发送和业务版本。展示重送、迟到及退款最新版本。",
+        "states": "供应商回执未知。缺送达确认。查询原发送号，继续给消费者自助回源。",
+        "permissions": "通知运营只读用途和脱敏投递；开关按管理职责和渠道授权处理。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "值班能解释为何没收到、为什么看到旧内容，以及应该到哪个原业务系统继续查。"
+        }
+      ]
+    },
+    {
+      "id": "model.consumer.order-notice-recovery",
+      "version": 1,
+      "type": "DOMAIN_MODEL",
+      "title": "交易消息和原单各自的状态",
+      "summary": "一个源事件可产生多通道投递，业务单可信状态由交易或权益服务确认。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.support",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "区分交易服务通知、会员到期与营销触达，遇去重、迟到、撤回或关闭后仍可回到原业务对象。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "entities": "源事件含对象与版本；通知意图含用途、授权和模板；渠道尝试含供应商回执；站内消息含状态和受控深链。",
+        "identity": "以来源系统、对象、事件、消息用途和接收主体归并通知意图；按通道、意图、尝试分发去重；深链使用受控目标。",
+        "invariants": "晚到的投递回执不覆盖原业务进度。撤回状态从站内生效，已发送的邮件按渠道能力处理。回源逐次校验账户与对象。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "一个源事件可产生多通道投递，业务单可信状态由交易或权益服务确认。"
+        }
+      ]
+    },
+    {
+      "id": "flow.consumer.order-notice-recovery",
+      "version": 1,
+      "type": "FLOW",
+      "title": "交易消息和原单各自的状态协作流程",
+      "summary": "一个源事件可产生多通道投递，业务单可信状态由交易或权益服务确认。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.support",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "区分交易服务通知、会员到期与营销触达，遇去重、迟到、撤回或关闭后仍可回到原业务对象。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "订单、包裹或会员服务产生事件，向消费者通知并可从旧消息回原单。",
+        "steps": "定义意图；分发与撤回；回源核对",
+        "branches": "对象重复合并；撤回站内并查邮件状态；无权给安全入口；通知意图；站内和邮件各记历史"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "一个源事件可产生多通道投递，业务单可信状态由交易或权益服务确认。"
+        }
+      ]
+    },
+    {
+      "id": "check.consumer.order-notice-recovery",
+      "version": 1,
+      "type": "CHECK",
+      "title": "拆包通知晚到、去重及撤回恢复演练",
+      "summary": "本人可从原单取得 v6；两次 v5 不形成两条有效通知；站内撤回保持历史，外发邮件状态独立；其他账户无对象详情。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.support",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "区分交易服务通知、会员到期与营销触达，遇去重、迟到、撤回或关闭后仍可回到原业务对象。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "构拟 C103 P1 已签收、P2 的 R02 v6 已到账；v5 的处理中消息稍后再到两次。账户禁用营销。",
+        "action": "投递 v6 后重放 v5 两次，撤回站内 v5 并试旧邮件。分别用本人、其他账户及无登录会话打开；检查会员提醒用途。",
+        "assertions": "本人可从原单取得 v6；两次 v5 不形成两条有效通知；站内撤回保持历史，外发邮件状态独立；其他账户无对象详情。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "本人可从原单取得 v6；两次 v5 不形成两条有效通知；站内撤回保持历史，外发邮件状态独立；其他账户无对象详情。"
+        }
+      ]
+    },
+    {
+      "id": "metric.consumer.order-notice-recovery",
+      "version": 1,
+      "type": "METRIC",
+      "title": "交易通知安全回源成功率",
+      "summary": "把通知送达和原业务对象恢复分别观测。",
+      "classification": {
+        "topic": "c-end",
+        "domain": "domain.support",
+        "terminal": "terminal.consumer"
+      },
+      "scope": "区分交易服务通知、会员到期与营销触达，遇去重、迟到、撤回或关闭后仍可回到原业务对象。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "population": "分母为适用范围内去重的合法回源动作。",
+        "calculation": "分子为授权后在限定时间返回有效状态或审核通过的安全入口。另列各通道失败。",
+        "exclusions": "未知到达和已撤回不得计作送达。营销退订不等于服务回源失败。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "把通知送达和原业务对象恢复分别观测。"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.cap.consumer.profile.has-scenario.scn.consumer.profile-service.overview",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.consumer.profile@1",
+      "target": "scn.consumer.profile-service.overview@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.consumer.profile-service.overview.realized-by.fn.consumer.profile-service.overview",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.consumer.profile-service.overview@1",
+      "target": "fn.consumer.profile-service.overview@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.consumer.profile-service.overview.governs.fn.consumer.profile-service.overview",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.consumer.profile-service.overview@1",
+      "target": "fn.consumer.profile-service.overview@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.consumer.profile-service.overview.related-to.fn.consumer.profile-service.overview",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.consumer.profile-service.overview@1",
+      "target": "fn.consumer.profile-service.overview@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.consumer.profile.has-scenario.scn.consumer.profile-service.authorized-support",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.consumer.profile@1",
+      "target": "scn.consumer.profile-service.authorized-support@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.consumer.profile-service.authorized-support.realized-by.fn.consumer.profile-service.authorized-support",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.consumer.profile-service.authorized-support@1",
+      "target": "fn.consumer.profile-service.authorized-support@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.consumer.profile-service.authorized-support.governs.fn.consumer.profile-service.authorized-support",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.consumer.profile-service.authorized-support@1",
+      "target": "fn.consumer.profile-service.authorized-support@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.consumer.profile-service.authorized-support.related-to.fn.consumer.profile-service.authorized-support",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.consumer.profile-service.authorized-support@1",
+      "target": "fn.consumer.profile-service.authorized-support@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.fn.consumer.profile-service.overview.related-to.fn.consumer.profile-service.authorized-support",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "fn.consumer.profile-service.overview@1",
+      "target": "fn.consumer.profile-service.authorized-support@1",
+      "reason": "上一个岗位的凭证是后续处理与排查的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.consumer.profile-service.related-to.model.consumer.profile-service",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.consumer.profile-service@1",
+      "target": "model.consumer.profile-service@1",
+      "reason": "流程按对象的稳定标识和权威来源来判断成功与恢复。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.consumer.profile-service.related-to.flow.consumer.profile-service",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.consumer.profile-service@1",
+      "target": "flow.consumer.profile-service@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.metric.consumer.profile-service.related-to.flow.consumer.profile-service",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "metric.consumer.profile-service@1",
+      "target": "flow.consumer.profile-service@1",
+      "reason": "按流程回执而非操作按钮或到达通知计算指标。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.access.consumer.profile-order-grants.related-to.ux.consumer.profile-service.overview",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "access.consumer.profile-order-grants@1",
+      "target": "ux.consumer.profile-service.overview@1",
+      "reason": "页面按此权限判断对象范围及可回显字段。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.access.consumer.profile-order-grants.related-to.ux.consumer.profile-service.authorized-support",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "access.consumer.profile-order-grants@1",
+      "target": "ux.consumer.profile-service.authorized-support@1",
+      "reason": "页面按此权限判断对象范围及可回显字段。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.consumer.account-continuity.contains.cap.consumer.order-return",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.consumer.account-continuity@1",
+      "target": "cap.consumer.order-return@1",
+      "reason": "上位能力负责同一对象的全程，子能力有独立可查询的工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.consumer.order-return.related-to.access.consumer.profile-order-grants",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "cap.consumer.order-return@1",
+      "target": "access.consumer.profile-order-grants@1",
+      "reason": "恢复原单需要先依据本人或客服权限模型完成授权确认。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.consumer.order-return.has-scenario.scn.consumer.profile-service.overview",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.consumer.order-return@1",
+      "target": "scn.consumer.profile-service.overview@1",
+      "reason": "具体工作路径在现有个人中心场景回查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": false
+    },
+    {
+      "id": "rel.cap.consumer.account-continuity.contains.cap.consumer.order-grant-prompt",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.consumer.account-continuity@1",
+      "target": "cap.consumer.order-grant-prompt@1",
+      "reason": "上位能力负责同一对象的全程，子能力有独立可查询的工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.consumer.order-grant-prompt.related-to.access.consumer.profile-order-grants",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "cap.consumer.order-grant-prompt@1",
+      "target": "access.consumer.profile-order-grants@1",
+      "reason": "恢复原单需要先依据本人或客服权限模型完成授权确认。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.consumer.order-grant-prompt.has-scenario.scn.consumer.profile-service.authorized-support",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.consumer.order-grant-prompt@1",
+      "target": "scn.consumer.profile-service.authorized-support@1",
+      "reason": "具体工作路径在现有个人中心场景回查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": false
+    },
+    {
+      "id": "rel.cap.consumer.notifications.has-scenario.scn.consumer.order-notice-recovery.inbox",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.consumer.notifications@1",
+      "target": "scn.consumer.order-notice-recovery.inbox@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.consumer.order-notice-recovery.inbox.realized-by.fn.consumer.order-notice-recovery.inbox",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.consumer.order-notice-recovery.inbox@1",
+      "target": "fn.consumer.order-notice-recovery.inbox@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.consumer.order-notice-recovery.inbox.governs.fn.consumer.order-notice-recovery.inbox",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.consumer.order-notice-recovery.inbox@1",
+      "target": "fn.consumer.order-notice-recovery.inbox@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.consumer.order-notice-recovery.inbox.related-to.fn.consumer.order-notice-recovery.inbox",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.consumer.order-notice-recovery.inbox@1",
+      "target": "fn.consumer.order-notice-recovery.inbox@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.consumer.notifications.has-scenario.scn.consumer.order-notice-recovery.audit",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.consumer.notifications@1",
+      "target": "scn.consumer.order-notice-recovery.audit@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.consumer.order-notice-recovery.audit.realized-by.fn.consumer.order-notice-recovery.audit",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.consumer.order-notice-recovery.audit@1",
+      "target": "fn.consumer.order-notice-recovery.audit@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.consumer.order-notice-recovery.audit.governs.fn.consumer.order-notice-recovery.audit",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.consumer.order-notice-recovery.audit@1",
+      "target": "fn.consumer.order-notice-recovery.audit@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.consumer.order-notice-recovery.audit.related-to.fn.consumer.order-notice-recovery.audit",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.consumer.order-notice-recovery.audit@1",
+      "target": "fn.consumer.order-notice-recovery.audit@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.fn.consumer.order-notice-recovery.inbox.related-to.fn.consumer.order-notice-recovery.audit",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "fn.consumer.order-notice-recovery.inbox@1",
+      "target": "fn.consumer.order-notice-recovery.audit@1",
+      "reason": "上一个岗位的凭证是后续处理与排查的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.consumer.order-notice-recovery.related-to.model.consumer.order-notice-recovery",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.consumer.order-notice-recovery@1",
+      "target": "model.consumer.order-notice-recovery@1",
+      "reason": "流程按对象的稳定标识和权威来源来判断成功与恢复。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.consumer.order-notice-recovery.related-to.flow.consumer.order-notice-recovery",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.consumer.order-notice-recovery@1",
+      "target": "flow.consumer.order-notice-recovery@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.metric.consumer.order-notice-recovery.related-to.flow.consumer.order-notice-recovery",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "metric.consumer.order-notice-recovery@1",
+      "target": "flow.consumer.order-notice-recovery@1",
+      "reason": "按流程回执而非操作按钮或到达通知计算指标。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.consumer.order-notice-recovery.related-to.flow.consumer.profile-service",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.consumer.order-notice-recovery@1",
+      "target": "flow.consumer.profile-service@1",
+      "reason": "原单或权益回链需以个人中心的对象权限及服务凭证恢复。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    }
+  ]
+}

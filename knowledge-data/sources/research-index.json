@@ -3614,6 +3614,68 @@
       ],
       "reviewStatus": "EXTRACTED",
       "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.apple.shopping-account": {
+      "product": "Apple Store 美国站",
+      "publisherGroup": "Apple",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.jd.supplier-fulfilled-cancellation": {
+      "product": "京东自营 · 厂商直送",
+      "publisherGroup": "京东",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.woocommerce.confirm-email-orders": {
+      "product": "WooCommerce 11.0/11.1",
+      "publisherGroup": "WooCommerce",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.shopify.customer-notification-controls": {
+      "product": "Shopify",
+      "publisherGroup": "Shopify",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.woocommerce.order-note-visibility": {
+      "product": "WooCommerce Core",
+      "publisherGroup": "WooCommerce",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
     }
   },
   "candidates": [

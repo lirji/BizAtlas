@@ -1,5 +1,5 @@
 {
-  "version": "seed-49",
+  "version": "seed-50",
   "classification": {
     "terminal": [
       "terminal.ops",
@@ -1198,7 +1198,12 @@
               "title": "客服中心",
               "domain": "domain.support",
               "refs": [
-                "cap.ecommerce.support@1"
+                "cap.ecommerce.support@1",
+                "scn.consumer.profile-service.authorized-support@1",
+                "fn.consumer.profile-service.authorized-support@1",
+                "ux.consumer.profile-service.authorized-support@1",
+                "access.consumer.profile-order-grants@1",
+                "ux.consumer.order-notice-recovery.audit@1"
               ],
               "definition": "定位业务对象、受理原因、责任人和跟进时限，以权威信息答复客户。",
               "objects": [
@@ -4459,7 +4464,11 @@
                 "flow.operation.notifications.lifecycle@1",
                 "case.operation.notifications.case@1",
                 "check.operation.notifications.acceptance@1",
-                "case.operation.notifications.product-comparison@1"
+                "case.operation.notifications.product-comparison@1",
+                "ux.consumer.order-notice-recovery.audit@1",
+                "rule.consumer.order-notice-recovery.audit@1",
+                "flow.consumer.order-notice-recovery@1",
+                "check.consumer.order-notice-recovery@1"
               ],
               "definition": "消息订阅、回执与重发。受理、已发送、送达、已读四类状态来自各自证据，渠道不支持时保留未知。",
               "objects": [
@@ -4810,22 +4819,26 @@
           "groups": [
             {
               "level": "L1",
-              "title": "账户访问体验",
-              "status": "PLANNED",
+              "title": "账户访问与服务续办",
+              "status": "CANDIDATE",
               "children": [
                 {
                   "level": "L2",
-                  "title": "登录与恢复",
-                  "status": "PLANNED",
+                  "title": "会话认证与原单续办",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-5416dd248419"
+                  "key": "planned-5416dd248419",
+                  "definition": "校验当前账户后回到申请售后的原包裹或合理降级。",
+                  "ref": "cap.consumer.order-return@1"
                 },
                 {
                   "level": "L2",
-                  "title": "授权提示",
-                  "status": "PLANNED",
+                  "title": "账户服务授权提示",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-6a8a485165bc"
+                  "key": "planned-6a8a485165bc",
+                  "definition": "用户或客服可理解自己能读多少以及如何补齐证明。",
+                  "ref": "cap.consumer.order-grant-prompt@1"
                 },
                 {
                   "level": "L2",
@@ -4842,7 +4855,9 @@
                   "key": "planned-6e47757c5739"
                 }
               ],
-              "key": "planned-3ce3cf606ef6"
+              "key": "planned-3ce3cf606ef6",
+              "definition": "消费者安全地进入个人中心并在重新认证后续办。",
+              "ref": "cap.consumer.account-continuity@1"
             },
             {
               "key": "node.cap.consumer.profile",
@@ -5296,22 +5311,49 @@
               "title": "个人中心",
               "domain": "domain.account",
               "refs": [
-                "cap.consumer.profile@1"
+                "cap.consumer.profile@1",
+                "ux.consumer.order-parcel-service@1",
+                "scn.consumer.refund-progress-and-points@1",
+                "rule.account.session-control.conditions@1",
+                "cap.account.verified-recovery@1",
+                "case.consumer.profile-service.platform-practice@1",
+                "scn.consumer.profile-service.overview@1",
+                "fn.consumer.profile-service.overview@1",
+                "rule.consumer.profile-service.overview@1",
+                "ux.consumer.profile-service.overview@1",
+                "scn.consumer.profile-service.authorized-support@1",
+                "fn.consumer.profile-service.authorized-support@1",
+                "rule.consumer.profile-service.authorized-support@1",
+                "ux.consumer.profile-service.authorized-support@1",
+                "model.consumer.profile-service@1",
+                "flow.consumer.profile-service@1",
+                "check.consumer.profile-service@1",
+                "metric.consumer.profile-service@1",
+                "access.consumer.profile-order-grants@1",
+                "cap.consumer.account-continuity@1",
+                "cap.consumer.order-return@1",
+                "cap.consumer.order-grant-prompt@1"
               ],
-              "definition": "组织用户可见的资料、权益、订单和隐私管理入口。",
+              "definition": "把本人可用的订单、券、积分、账户服务放在一个入口，按权威结果回查原交易、退款和权益。",
               "objects": [
-                "用户需查看个人资料",
-                "地址或绑定"
+                "账户",
+                "订单",
+                "售后单",
+                "积分流水",
+                "券实例",
+                "客服授权"
               ],
               "lifecycle": [
-                "确认会话",
-                "按权限呈现资料及服务",
-                "保存或验证更改",
-                "异常回收"
+                "未登录",
+                "已认证",
+                "授权核实",
+                "回查中",
+                "明确结果或待确认"
               ],
               "gaps": [
-                "账户合并及代理家庭成员权限需另核验"
-              ]
+                "真实宿主 App 菜单、会员计划协议、家庭账户、身份合并及敏感数据保留政策待验证。"
+              ],
+              "researchPack": "pkg.module.consumer.profile-service@1"
             },
             {
               "key": "module.c-end.orders",
@@ -5388,22 +5430,43 @@
               "title": "消息通知",
               "domain": "domain.support",
               "refs": [
-                "cap.consumer.notifications@1"
+                "cap.consumer.notifications@1",
+                "ux.consumer.order-parcel-service@1",
+                "ux.consumer.profile-service.overview@1",
+                "flow.consumer.storefront-to-service@1",
+                "case.consumer.order-notice-recovery.platform-practice@1",
+                "scn.consumer.order-notice-recovery.inbox@1",
+                "fn.consumer.order-notice-recovery.inbox@1",
+                "rule.consumer.order-notice-recovery.inbox@1",
+                "ux.consumer.order-notice-recovery.inbox@1",
+                "scn.consumer.order-notice-recovery.audit@1",
+                "fn.consumer.order-notice-recovery.audit@1",
+                "rule.consumer.order-notice-recovery.audit@1",
+                "ux.consumer.order-notice-recovery.audit@1",
+                "model.consumer.order-notice-recovery@1",
+                "flow.consumer.order-notice-recovery@1",
+                "check.consumer.order-notice-recovery@1",
+                "metric.consumer.order-notice-recovery@1"
               ],
-              "definition": "展示授权的消息、已读状态及跳转，允许按偏好管理触达。",
+              "definition": "区分交易服务通知、会员到期与营销触达，遇去重、迟到、撤回或关闭后仍可回到原业务对象。",
               "objects": [
-                "消费者收到发货",
-                "自提或权益通知"
+                "源事件",
+                "通知意图",
+                "渠道尝试",
+                "站内消息",
+                "深链目标"
               ],
               "lifecycle": [
-                "接收事件",
-                "核对渠道及偏好",
-                "投递",
-                "授权跳转到原对象"
+                "已生成",
+                "已过滤或待发",
+                "已送达",
+                "失效或撤回",
+                "回源"
               ],
               "gaps": [
-                "离线重试、模板合规、退订及时序需验证"
-              ]
+                "真实通道送达和撤回、系统订阅设置、会员提醒义务和地区发送时限仍待核。"
+              ],
+              "researchPack": "pkg.module.consumer.order-notice-recovery@1"
             },
             {
               "key": "module.c-end.feedback",
@@ -5949,7 +6012,10 @@
                 "check.account.recover-and-close-acceptance@1",
                 "fn.account.session-control.operate@1",
                 "cap.account.session-control@1",
-                "rule.account.session-control.conditions@1"
+                "rule.account.session-control.conditions@1",
+                "ux.consumer.profile-service.overview@1",
+                "model.consumer.profile-service@1",
+                "access.consumer.profile-order-grants@1"
               ],
               "definition": "用户可管理密码、联系标识、验证器、设备会话和退出申请。客服仅按授权协助核对。",
               "objects": [

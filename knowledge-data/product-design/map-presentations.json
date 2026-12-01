@@ -883,6 +883,34 @@
         "rule.ads.two-region-delivery.pause@1",
         "metric.ads.two-region-delivery@1"
       ]
+    },
+    "module.c-end.profile": {
+      "depth": "D2",
+      "since": 50,
+      "anchors": [
+        "check.consumer.profile-service@1",
+        "ux.consumer.profile-service.overview@1",
+        "ux.consumer.profile-service.authorized-support@1",
+        "flow.consumer.profile-service@1",
+        "model.consumer.profile-service@1",
+        "rule.consumer.profile-service.overview@1",
+        "rule.consumer.profile-service.authorized-support@1",
+        "metric.consumer.profile-service@1"
+      ]
+    },
+    "module.c-end.notifications": {
+      "depth": "D2",
+      "since": 50,
+      "anchors": [
+        "check.consumer.order-notice-recovery@1",
+        "ux.consumer.order-notice-recovery.inbox@1",
+        "ux.consumer.order-notice-recovery.audit@1",
+        "flow.consumer.order-notice-recovery@1",
+        "model.consumer.order-notice-recovery@1",
+        "rule.consumer.order-notice-recovery.inbox@1",
+        "rule.consumer.order-notice-recovery.audit@1",
+        "metric.consumer.order-notice-recovery@1"
+      ]
     }
   },
   "flows": {
@@ -2205,6 +2233,70 @@
           "from": "投放",
           "to": "分区停用",
           "evidence": "区域投放回执"
+        }
+      ]
+    },
+    "flow.consumer.profile-service@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "回到我的",
+          "lane": "本人"
+        },
+        {
+          "label": "看售后与权益",
+          "lane": "订单、支付、权益"
+        },
+        {
+          "label": "转授权客服",
+          "lane": "客服"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "回到我的",
+          "to": "看售后与权益",
+          "evidence": "各权威的最新回执"
+        },
+        {
+          "from": "看售后与权益",
+          "to": "转授权客服",
+          "evidence": "退款待确认、券已核销"
+        }
+      ]
+    },
+    "flow.consumer.order-notice-recovery@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "定义意图",
+          "lane": "交易和权益"
+        },
+        {
+          "label": "分发与撤回",
+          "lane": "消息运营"
+        },
+        {
+          "label": "回源核对",
+          "lane": "消费者"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "定义意图",
+          "to": "分发与撤回",
+          "evidence": "通知意图"
+        },
+        {
+          "from": "分发与撤回",
+          "to": "回源核对",
+          "evidence": "站内和邮件各记历史"
         }
       ]
     }

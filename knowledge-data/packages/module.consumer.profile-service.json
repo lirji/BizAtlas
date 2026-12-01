@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-50",
+  "id": "pkg.module.consumer.profile-service",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "个人中心系统设计与研究",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "把本人可用的订单、券、积分、账户服务放在一个入口，按权威结果回查原交易、退款和权益。",
+  "members": [
+    {
+      "ref": "scn.consumer.profile-service.overview@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "scn.consumer.profile-service.authorized-support@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "fn.consumer.profile-service.overview@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "fn.consumer.profile-service.authorized-support@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "rule.consumer.profile-service.overview@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "rule.consumer.profile-service.authorized-support@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "ux.consumer.profile-service.overview@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "ux.consumer.profile-service.authorized-support@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "flow.consumer.profile-service@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "model.consumer.profile-service@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "check.consumer.profile-service@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "metric.consumer.profile-service@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "case.consumer.profile-service.platform-practice@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.consumer.profile@1",
+      "role": "REQUIRED",
+      "reason": "依适用条件复用的上游和邻接任务"
+    },
+    {
+      "ref": "ux.consumer.order-parcel-service@1",
+      "role": "REQUIRED",
+      "reason": "依适用条件复用的上游和邻接任务"
+    },
+    {
+      "ref": "scn.consumer.refund-progress-and-points@1",
+      "role": "REQUIRED",
+      "reason": "依适用条件复用的上游和邻接任务"
+    },
+    {
+      "ref": "rule.account.session-control.conditions@1",
+      "role": "REQUIRED",
+      "reason": "依适用条件复用的上游和邻接任务"
+    },
+    {
+      "ref": "cap.account.verified-recovery@1",
+      "role": "REQUIRED",
+      "reason": "依适用条件复用的上游和邻接任务"
+    },
+    {
+      "ref": "access.consumer.profile-order-grants@1",
+      "role": "REQUIRED",
+      "reason": "用于核查账户访问及身份归属"
+    },
+    {
+      "ref": "cap.consumer.account-continuity@1",
+      "role": "REQUIRED",
+      "reason": "用于核查账户访问及身份归属"
+    }
+  ],
+  "relations": [
+    "rel.cap.consumer.profile.has-scenario.scn.consumer.profile-service.overview@1",
+    "rel.scn.consumer.profile-service.overview.realized-by.fn.consumer.profile-service.overview@1",
+    "rel.rule.consumer.profile-service.overview.governs.fn.consumer.profile-service.overview@1",
+    "rel.ux.consumer.profile-service.overview.related-to.fn.consumer.profile-service.overview@1",
+    "rel.cap.consumer.profile.has-scenario.scn.consumer.profile-service.authorized-support@1",
+    "rel.scn.consumer.profile-service.authorized-support.realized-by.fn.consumer.profile-service.authorized-support@1",
+    "rel.rule.consumer.profile-service.authorized-support.governs.fn.consumer.profile-service.authorized-support@1",
+    "rel.ux.consumer.profile-service.authorized-support.related-to.fn.consumer.profile-service.authorized-support@1",
+    "rel.fn.consumer.profile-service.overview.related-to.fn.consumer.profile-service.authorized-support@1",
+    "rel.flow.consumer.profile-service.related-to.model.consumer.profile-service@1",
+    "rel.check.consumer.profile-service.related-to.flow.consumer.profile-service@1",
+    "rel.metric.consumer.profile-service.related-to.flow.consumer.profile-service@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "真实宿主 App 菜单、会员计划协议、家庭账户、身份合并及敏感数据保留政策待验证。"
+  ],
+  "reviewTrigger": "来源、授权、边界或实际流程变化时复核"
+}
