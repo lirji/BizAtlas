@@ -4,6 +4,7 @@
 
 | 版本 | 变更入口 |
 | --- | --- |
+| V1.0 多来源业务研究 · 探索发行 30 | [来源审计和优惠券试点](docs/delivery/bizatlas-v1/source-research/README.md) · [编写与审核标准](docs/knowledge-standard/08-多来源业务研究.md) |
 | V1.0 建设第二阶段 · 探索发行 28、29 | [七批知识与智能应用](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#v10-第二阶段) · [知识建设与复核](KNOWLEDGE_PROGRESS.md) |
 | V1.0 建设首批 · 探索发行 27 | [运行与验收](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md) · [履约与导入恢复](KNOWLEDGE_PROGRESS.md#探索发行-27-的履约与导入恢复) · [系统规划与 MCP](docs/technical-design/07-部署测试与实施.md#v10-规划与外部知识读取) |
 | MVP 0.2 与 AI 首批 · 探索发行 25 | [网页草稿、业务助手与本地验收](docs/technical-design/07-部署测试与实施.md#mvp-02-与业务助手首批切片) · [数据分析](KNOWLEDGE_PROGRESS.md#探索发行-25-的数据分析) |

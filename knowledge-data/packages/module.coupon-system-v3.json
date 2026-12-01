@@ -1,0 +1,191 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-30",
+  "id": "pkg.module.coupon-system",
+  "version": 3,
+  "kind": "MODULE",
+  "title": "优惠券试算、投放与兑现研究包",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "覆盖平台固定额优惠券的组合试算、渠道投放、兑现及典型拒绝反馈，附具名产品、代码与用户研究。跨币种及真实分摊另核。",
+  "members": [
+    {
+      "ref": "cap.coupon.claim-eligibility@1",
+      "role": "REQUIRED",
+      "reason": "用于核对领取资格与投放限制"
+    },
+    {
+      "ref": "cap.coupon.combine-resolution@1",
+      "role": "REQUIRED",
+      "reason": "用于核对叠加冲突判定与解释"
+    },
+    {
+      "ref": "cap.coupon.funding-halt@1",
+      "role": "REQUIRED",
+      "reason": "用于核对券预算占用与停发"
+    },
+    {
+      "ref": "cap.coupon.redemption-reversal@1",
+      "role": "REQUIRED",
+      "reason": "用于核对券核销撤销与资格恢复"
+    },
+    {
+      "ref": "rule.coupon.claim-window@1",
+      "role": "REQUIRED",
+      "reason": "用于核对领券窗口、活动范围与次数校验"
+    },
+    {
+      "ref": "rule.coupon.line-allocation@1",
+      "role": "REQUIRED",
+      "reason": "用于核对叠券计算与行级分摊"
+    },
+    {
+      "ref": "scn.coupon.stop-issuance@1",
+      "role": "REQUIRED",
+      "reason": "用于核对停投后继续办理已承诺用券"
+    },
+    {
+      "ref": "scn.coupon.pending-payment@1",
+      "role": "REQUIRED",
+      "reason": "用于核对支付未决时核对优惠占用"
+    },
+    {
+      "ref": "fn.coupon.close-issuance-channel@1",
+      "role": "REQUIRED",
+      "reason": "用于核对提交渠道停发并核对传播"
+    },
+    {
+      "ref": "model.coupon.funding-receipt@1",
+      "role": "REQUIRED",
+      "reason": "用于核对券预算回执与余额核对"
+    },
+    {
+      "ref": "metric.coupon.cost-utilization@1",
+      "role": "REQUIRED",
+      "reason": "用于核对券净成本与预算利用率"
+    },
+    {
+      "ref": "check.coupon.stop-and-reconcile@1",
+      "role": "REQUIRED",
+      "reason": "用于核对停发时的在途占用与部分退款验收"
+    },
+    {
+      "ref": "case.coupon.shopify-use-hold@1",
+      "role": "REQUIRED",
+      "reason": "用于核对Shopify 折扣码使用次数占用的公开案例"
+    },
+    {
+      "ref": "ux.coupon.issuance-control@1",
+      "role": "REQUIRED",
+      "reason": "用于核对优惠券投放批次与停发确认台"
+    },
+    {
+      "ref": "flow.coupon.lifecycle@1",
+      "role": "REQUIRED",
+      "reason": "查看从领取到回补的原券流程"
+    },
+    {
+      "ref": "fn.coupon.restore@1",
+      "role": "REQUIRED",
+      "reason": "查看核销撤销与释放动作"
+    },
+    {
+      "ref": "ux.coupon.campaign-editor@1",
+      "role": "REQUIRED",
+      "reason": "对照发布前配置"
+    },
+    {
+      "ref": "ux.coupon.redemption-ledger@1",
+      "role": "REQUIRED",
+      "reason": "查询核销与回补结果"
+    },
+    {
+      "ref": "case.coupon.product-stacking-observation@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 有赞与 Shopify 的优惠组合条件对照"
+    },
+    {
+      "ref": "scn.coupon.preview-threshold-drift@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 试算发现同一张券在不同口径下失效"
+    },
+    {
+      "ref": "rule.coupon.threshold-basis@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 优惠门槛按适用行和计价阶段分别核对"
+    },
+    {
+      "ref": "fn.coupon.preview-combinations@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 预览组合优惠与拒绝依据"
+    },
+    {
+      "ref": "check.coupon.threshold-preview-invariants@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 适用金额边界及试算无副作用验收"
+    },
+    {
+      "ref": "ux.coupon.combination-preview@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 优惠组合发布前试算台"
+    },
+    {
+      "ref": "case.coupon.jingmai-live-channel@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 京麦数字人直播专享券的创建与挂载观察"
+    },
+    {
+      "ref": "scn.coupon.channel-placement-proof@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 直播券创建成功后核验渠道挂载与用户展示"
+    },
+    {
+      "ref": "case.coupon.mall-scope-and-timeout@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 mall 适用商品试算与未支付回补实现观察"
+    },
+    {
+      "ref": "case.coupon.saleor-reject-and-order-promo@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 Saleor 券码拒绝信息和订单促销切换观察"
+    },
+    {
+      "ref": "case.coupon.baymard-checkout-observations@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 结账优惠码发现与回执的公开可用性观察"
+    }
+  ],
+  "relations": [
+    "rel.cap.coupon.funding-halt.has-scenario.scn.coupon.stop-issuance@1",
+    "rel.cap.coupon.redemption-reversal.has-scenario.scn.coupon.pending-payment@1",
+    "rel.scn.coupon.stop-issuance.realized-by.fn.coupon.close-issuance-channel@1",
+    "rel.scn.coupon.pending-payment.realized-by.fn.coupon.restore@1",
+    "rel.rule.coupon.claim-window.governs.cap.coupon.claim-eligibility@1",
+    "rel.rule.coupon.line-allocation.governs.cap.coupon.combine-resolution@1",
+    "rel.rule.coupon.line-allocation.governs.fn.coupon.restore@1",
+    "rel.ux.coupon.issuance-control.related-to.fn.coupon.close-issuance-channel@1",
+    "rel.ux.coupon.issuance-control.related-to.model.coupon.funding-receipt@1",
+    "rel.metric.coupon.cost-utilization.related-to.model.coupon.funding-receipt@1",
+    "rel.check.coupon.stop-and-reconcile.related-to.scn.coupon.stop-issuance@1",
+    "rel.check.coupon.stop-and-reconcile.related-to.rule.coupon.line-allocation@1",
+    "rel.case.coupon.shopify-use-hold.related-to.scn.coupon.pending-payment@1",
+    "rel.flow.coupon.lifecycle.related-to.model.coupon.funding-receipt@1",
+    "rel.rule.coupon.threshold-basis.governs.scn.coupon.preview-threshold-drift@1",
+    "rel.scn.coupon.preview-threshold-drift.realized-by.fn.coupon.preview-combinations@1",
+    "rel.check.coupon.threshold-preview-invariants.related-to.fn.coupon.preview-combinations@1",
+    "rel.ux.coupon.combination-preview.related-to.fn.coupon.preview-combinations@1",
+    "rel.ux.coupon.combination-preview.related-to.check.coupon.threshold-preview-invariants@1",
+    "rel.scn.coupon.channel-placement-proof.related-to.case.coupon.jingmai-live-channel@1",
+    "rel.case.coupon.saleor-reject-and-order-promo.related-to.fn.coupon.preview-combinations@1",
+    "rel.case.coupon.baymard-checkout-observations.related-to.ux.coupon.combination-preview@1",
+    "rel.coupon.claim-eligibility.live-placement@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "渠道停发与部分退款有构拟走查；旧券兑现、合作渠道传播时限同各方核验",
+    "组合优惠的出资顺序、多币种和跨期财务分录按实际业务核验",
+    "短信授权与防滥用需要真实渠道联调",
+    "范围含组合试算、直播投放、结账反馈与开源回补观察。跨期资金、已付款退款和国内平台真实交易效果仍待业务核验。"
+  ],
+  "reviewTrigger": "业务边界、关键规则、页面或来源变化时复核"
+}

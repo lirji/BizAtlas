@@ -1,9 +1,8 @@
-# BizAtlas · V1.0 第二阶段
+# BizAtlas · 知识来源与深度业务研究
 
-- [建设任务池](docs/delivery/bizatlas-v1/DELIVERY_PLAN.md#第二阶段实际交付顺序) 和 [实施状态](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#v10-第二阶段) 维护当前状态与验收。
-- 当前仓库任务分支 `feat/v1-stage2-content`，基线 `7d16ede`。保留原有未跟踪 `.idea/`。运行证据在 `.runtime/v1-stage2/`。
-- 发行 27 基线已复查。先完成电商及广告缺口、WMS 与 ERP 内容，再推进生产和规划小切片。按实际 API、MySQL、浏览器和研究包验证推进。
-- 发行 28、29 七批内容静态通过，QA MySQL 已安装两个发行。最新 625 张卡片，16 专题。配置源、图片、目录及精确关系已冻结。
-- 推荐、持久化任务批次和真实 DeepSeek 两类候选已在 QA 验证。固定发行 29 的 625 张 API 正文、关系和显示资产一致。真实 Codex 消费两个研发场景已完成。
-- 本地当前发行 29。主库往返、静态、625 张精确 API 比对、135 张新增及深化页面、真实 DeepSeek/MCP 和浏览器回归已核对。MCP 发现的四个后续事项已登记到建设工作台。
-- Git 证据及后续任务从实施状态回读，验证日志在 `.runtime/v1-stage2/`。下一轮优先营销、会员、开放平台待建节点与 310 张既有复核队列。
+- 任务分支 `feat/v1-source-research`，基线 `2d4fb57`，本地探索发行 29 就绪。保留原有未跟踪 `.idea/`。前一轮实施与 CI 回执见 [V1.0 实施状态](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#v10-第二阶段)。
+- 按附件先统计全发行的实际证据及来源可达性，再完成优惠券系统多来源试点。研究库、矩阵、资料和阶段回执维护在 [来源研究](knowledge-data/sources/README.md)。
+- 使用现有知识与发行契约。来源原件保留许可边界。完成内容、历史发行、Java/MySQL、浏览器与 Git 验收。工作日志在 `.runtime/source-research/`。
+
+- 全量审计和关键陈述抽查已完成，矩阵和代码定位已入档。发行 30 已在主库安装，636 张精确 API、14 张新增或深化知识页及研究包回读通过。
+- 已登记六项后续研究工作。Git 交付与 CI 证据位于 `.runtime/source-research/`。接续时从[专项回执](docs/delivery/bizatlas-v1/source-research/README.md)的待研究分工恢复。

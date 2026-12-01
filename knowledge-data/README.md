@@ -18,7 +18,7 @@
 | 数据分析 | [事件治理与结算漏斗](analytics-events-funnel/README.md) · [行为事件与漏斗研究包](packages/module.analytics-funnel.json) |
 | 模块菜单及页面 | [设计资产](product-design/README.md) |
 | 可复用知识包 | [清单](packages/README.md) · [解析与消费](../docs/knowledge-standard/05-知识包与AI消费.md) |
-| 来源与待核 | [来源登记](sources/registry.json) · [待追证研究](drafts/README.md) |
+| 来源与待核 | [来源登记与研究](sources/README.md) · [待追证研究](drafts/README.md) |
 | 广度及链路扩展 | [86 个模块覆盖走查](non-commerce-foundations/知识覆盖走查.md) · [搜推广告、B/C 端与用户增长](non-commerce-foundations/README.md) · [商业化、开放平台与数字交付](cross-system-expansion/README.md) |
 
 卡片通过稳定 ID 和精确版本引用。读取最新批次应按发行计划加载词表及旧版本依赖。Markdown 阅读页由卡片内容展开。交换用 Markdown 见 [等价示例](../fixtures/import/normal.md)。

@@ -1,0 +1,642 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-30",
+  "batchId": "batch.coupon-multi-source",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "case.coupon.product-stacking-observation",
+      "version": 1,
+      "type": "CASE",
+      "title": "有赞与 Shopify 的优惠组合条件对照",
+      "summary": "同为多优惠结账，操作端要配置的对象及担当的金额口径不同。将活动勾选、计价基数和优惠类别完整带进审批。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用于具有购物车试算、券活动和独立发布渠道的零售系统。各平台、商家套餐、活动版本、计价、资金约定和权限按真实配置核对。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "有赞公开说明适用于指定微商城线上端与有赞连锁线上网店。Shopify 公开说明按店铺资格、终端及折扣类型显示可用组合。",
+        "observation": "有赞的适用款额可分别校验允许叠加的券。Shopify 商品级折扣先改商品金额，订单级优惠再看更新后的小计。互斥时按 Shopify 的已声明选择规则处理。",
+        "limits": "两组观察是具名产品行为。套餐资格、同款商品、税、支付下限和商家出资需要分别查当期规则。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "同为多优惠结账，操作端要配置的对象及担当的金额口径不同。将活动勾选、计价基数和优惠类别完整带进审批。"
+        },
+        {
+          "id": "c2",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "有赞该说明的满减券或兑换券可在已启用叠加时，分别按各自适用商品金额判门槛。文档所述连锁线上场景有终端限制。",
+          "evidence": [
+            {
+              "source": "src.youzan.coupon-combinations",
+              "locator": "二、适用范围 / 四、适用优惠券类型 / 五、功能说明",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "Shopify 对支持的组合先计商品折扣，再基于调整后的小计计订单折扣，随后计配送折扣。部分同商品组合有套餐条件。",
+          "evidence": [
+            {
+              "source": "src.shopify.discount-combinations",
+              "locator": "Supported combinations / FAQ · What happens when multiple discounts apply",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.coupon.preview-threshold-drift",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "试算发现同一张券在不同口径下失效",
+      "summary": "发布前用同一购物车对比预期与候选规则，找出基数、时点和拒绝原因的变化。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用于具有购物车试算、券活动和独立发布渠道的零售系统。各平台、商家套餐、活动版本、计价、资金约定和权限按真实配置核对。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "营销人员准备让促销价和门槛券同场生效。购物车内有参与和不参与商品，发布申请要求复核最小支付与让利。",
+        "path": "用显式货品范围生成同一份样例，分别按优惠前适用金额和优惠后小计试算。核对券阈值、支付金额和分摊后再确认。购物车数量或活动版本变化就重新获取快照。",
+        "outcome": "留下每次试算的规则版本和结果。若端侧反馈不同，运营能确认是优惠基数、渠道、购物车变化还是超期。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "发布前用同一购物车对比预期与候选规则，找出基数、时点和拒绝原因的变化。"
+        }
+      ]
+    },
+    {
+      "id": "rule.coupon.threshold-basis",
+      "version": 1,
+      "type": "RULE",
+      "title": "优惠门槛按适用行和计价阶段分别核对",
+      "summary": "一项优惠的金额阈值、适用集合、计价阶段与付款保护独立配置并进入解释结果。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用于具有购物车试算、券活动和独立发布渠道的零售系统。各平台、商家套餐、活动版本、计价、资金约定和权限按真实配置核对。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "存在多个优惠，且适用商品或先前优惠可能改变参与金额。先固定账单版本、计量币种、商品资格和活动版本。",
+        "decision": "仅汇总该券适用行，依配置取优惠前金额或指定阶段的小计。先判金额阈值，再确定相容性、可扣金额、资金和最小支付。含税、含运费、计价舍入及首尾时点另记。采用最小货币单位或等价精确十进制。",
+        "counterexample": "构拟商品 A 120 元、B 80 元，B 不适用。先给 A 减 30 元后，A 的金额变成 90 元。满 100 减 20 的券在优惠前口径通过，在优惠后口径不通过。全单合计不能替代 A 的金额。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "一项优惠的金额阈值、适用集合、计价阶段与付款保护独立配置并进入解释结果。"
+        },
+        {
+          "id": "c2",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "有赞文档把券的适用商品金额作为该券的门槛判断基础。",
+          "evidence": [
+            {
+              "source": "src.youzan.coupon-combinations",
+              "locator": "五、功能说明 §1 门槛与适用品",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "所读 mall 实现区分全场、指定分类和指定商品，并按这些范围形成各自的门槛检查输入。",
+          "evidence": [
+            {
+              "source": "src.mall.coupon-cart",
+              "locator": "UmsMemberCouponServiceImpl.listCart 与 calcTotalAmountByProductId",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fn.coupon.preview-combinations",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "预览组合优惠与拒绝依据",
+      "summary": "向运营返回不同规则修订的基数、参与商品、优惠金额和未命中原因，便于发布前交叉验证。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用于具有购物车试算、券活动和独立发布渠道的零售系统。各平台、商家套餐、活动版本、计价、资金约定和权限按真实配置核对。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "输入活动修订、市场渠道、商品与数量、消费者资格、该次价格快照，以及可选择的券集合。",
+        "behavior": "单独运行资格和基数计算，再根据显式矩阵求可组合候选。列出基数变化、拒绝理由、未配置项和相对上版差额。试算不预占券，也不改动发布状态。",
+        "outcome": "生成带到期时间的试算回执。正式发布重查活动和价格版本，端侧付款以当次权威报价为准。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "向运营返回不同规则修订的基数、参与商品、优惠金额和未命中原因，便于发布前交叉验证。"
+        }
+      ]
+    },
+    {
+      "id": "check.coupon.threshold-preview-invariants",
+      "version": 1,
+      "type": "CHECK",
+      "title": "适用金额边界及试算无副作用验收",
+      "summary": "用临界额、排除商品和变更后的购物车验证每次试算能说明变化。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用于具有购物车试算、券活动和独立发布渠道的零售系统。各平台、商家套餐、活动版本、计价、资金约定和权限按真实配置核对。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "构拟券门槛 100 元，商品 A 是适用款，商品 B 不适用。按币种保存金额。分别准备适用金额 99.99、100.00 和先减 30 的样例。",
+        "action": "切换门槛基数，验证 A 恰好达到门槛的分支。加入高价 B 不改变 A 的资格。重复提交试算，再修改活动或购物车并尝试沿用旧回执。",
+        "assertions": "拒绝与通过必须分别可解释。重复试算不改变券历史与预算余额。改量、调价或版本改变后需重新试算。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "用临界额、排除商品和变更后的购物车验证每次试算能说明变化。"
+        }
+      ]
+    },
+    {
+      "id": "ux.coupon.combination-preview",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "优惠组合发布前试算台",
+      "summary": "把规则版本、适用商品、计价基数和拒绝原因放在同一审阅任务。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用于具有购物车试算、券活动和独立发布渠道的零售系统。各平台、商家套餐、活动版本、计价、资金约定和权限按真实配置核对。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "在投放与审核前核对购物车、优惠门槛及最小支付。",
+        "navigation": "营销中心 / 优惠券 / 组合试算",
+        "layout": "左侧维护构拟购物车与地区渠道，右侧对照两种基数和各活动结果，底部保留试算回执与审批跳转。",
+        "elements": "购物车及适用行用于复盘参与项、排除项和商品数量。规则修订与基数用于挂接当次叠加输入。计算结果及拒绝理由用于区分活动互斥、门槛未满足和结果过期。按状态及主单标识筛选，订单和回执可回链。",
+        "actions": "生成组合试算前核对选好渠道、样例货品、活动修订，完成后显示优惠、差额和待核项。复核边界记录前核对有可见的精确试算凭证，完成后输出可交审核的逐项判定。",
+        "states": "购物车或规则已变化时展示旧结果过期，恢复方式为重新输入并生成回执。最小支付未配置时限制确认并提示责任，恢复方式为向交易和资金负责人追证。",
+        "permissions": "运营只检视权限内的活动及模拟输入。批准与改价权限通过对应角色另行核对。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "把规则版本、适用商品、计价基数和拒绝原因放在同一审阅任务。"
+        },
+        {
+          "id": "c2",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "有赞文档展示了适用商品、用券场景、金额或件数门槛以及优惠内容等配置项。",
+          "evidence": [
+            {
+              "source": "src.youzan.coupon-editor",
+              "locator": "二、操作流程 · 编辑优惠券基础信息",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "Shopify 文档记录后台按组合类别筛选，也建议用测试订单或支付前的结账核对限制。",
+          "evidence": [
+            {
+              "source": "src.shopify.discount-combinations",
+              "locator": "Check if an active discount is combinable / Test your discount combinations",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "case.coupon.jingmai-live-channel",
+      "version": 1,
+      "type": "CASE",
+      "title": "京麦数字人直播专享券的创建与挂载观察",
+      "summary": "把券活动创建、直播间挂载与用户侧可领分成独立的验证步骤。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用于具有购物车试算、券活动和独立发布渠道的零售系统。各平台、商家套餐、活动版本、计价、资金约定和权限按真实配置核对。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "京麦麦数字人直播标准版公开操作手册中的活动配置流程。该样例以手册所涉服务和店铺授权为范围。",
+        "observation": "手册先展示商家后台创建直播适用的店铺券或商品券，读取活动配置标识，再从直播购物袋或直播操控台配置，且公开了按不同投放入口操作的示意。",
+        "limits": "手册没有提供直播实测的核销增量、客户同享限制或多渠道出资口径。生产门槛、角色、菜单名称和实际到手价需核验。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "把券活动创建、直播间挂载与用户侧可领分成独立的验证步骤。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "京麦公开手册区分券活动创建与直播间配置，并记录从活动查看读取配置标识、在直播购物袋或专享入口完成关联。",
+          "evidence": [
+            {
+              "source": "src.jd.jingmai-live-coupon",
+              "locator": "PDF 页 17–20 · 营销玩法 · 直播优惠券创建及购物袋或操控台配置",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scn.coupon.channel-placement-proof",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "直播券创建成功后核验渠道挂载与用户展示",
+      "summary": "把券配置和频道投放拆开确认。客服可定位看不到券是资格、挂载状态还是生效时窗问题。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用于具有购物车试算、券活动和独立发布渠道的零售系统。各平台、商家套餐、活动版本、计价、资金约定和权限按真实配置核对。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "营销创建活动后将其交给直播运营挂载。直播尚未开播，测试用户可能在不同终端或有不同购买资格。",
+        "path": "核对活动修订、适用 SKU、渠道与领券窗口。把当次活动绑定到指定场次和入口，确认渠道回执。用正例和反例从消费者端观察，提供可回查的试验序号。",
+        "outcome": "渠道回执与消费者观察分别落记录。活动创建成功而尚未挂载时，运营知道该去直播端处理。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "把券配置和频道投放拆开确认。客服可定位看不到券是资格、挂载状态还是生效时窗问题。"
+        }
+      ]
+    },
+    {
+      "id": "case.coupon.mall-scope-and-timeout",
+      "version": 1,
+      "type": "CASE",
+      "title": "mall 适用商品试算与未支付回补实现观察",
+      "summary": "在独立实现中回读商品范围、领取历史与订单取消的边界。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用于具有购物车试算、券活动和独立发布渠道的零售系统。各平台、商家套餐、活动版本、计价、资金约定和权限按真实配置核对。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "基于 Apache-2.0 下两个固定提交的 Java 服务、DDL、后台路由和页面组件的已有行为。",
+        "observation": "购物车查询按适用范围返回可用与不可用的券集合。订单超时取消分支恢复券使用状态。后台领取记录可按使用状态与订单编号筛选。",
+        "limits": "只依据已读提交和明确分支。金额精度、并发回补、已付款售后及多资金方都需自有系统验证，不能从所读分支外推。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "在独立实现中回读商品范围、领取历史与订单取消的边界。"
+        },
+        {
+          "id": "c2",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "该提交按全部商品、指定分类或指定商品进行购物车优惠券试算，产出可用或不可用的结果列表。",
+          "evidence": [
+            {
+              "source": "src.mall.coupon-cart",
+              "locator": "UmsMemberCouponServiceImpl.listCart",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "该提交在超时未支付订单取消处理中调用券使用状态更新。",
+          "evidence": [
+            {
+              "source": "src.mall.coupon-timeout",
+              "locator": "OmsPortalOrderServiceImpl.cancelTimeOutOrder",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c4",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "后台券领取记录页包含使用状态和订单编号两项筛选。",
+          "evidence": [
+            {
+              "source": "src.mall.coupon-ui",
+              "locator": "src/views/sms/coupon/history.vue · 搜索表单及列表",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "case.coupon.saleor-reject-and-order-promo",
+      "version": 1,
+      "type": "CASE",
+      "title": "Saleor 券码拒绝信息和订单促销切换观察",
+      "summary": "结账优惠是否适用可变，应用码结果需要明确信息，并支持按新购物车复核。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用于具有购物车试算、券活动和独立发布渠道的零售系统。各平台、商家套餐、活动版本、计价、资金约定和权限按真实配置核对。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "Saleor 商业 API 3.23.43 的公开错误说明和固定提交里的结账测试。适用范围以该源版本及频道配置为准。",
+        "observation": "公开文档区分目录促销和订单促销。提交中有用券替换订单促销的集成测试。API 可以把金额门槛或配送方式导致的拒绝转换为用户下一步动作。",
+        "limits": "固定源码快照和文档版本单独核对。第三方扩展、业务端部署版本、前端呈现和资金保留不由测试断言推定。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "结账优惠是否适用可变，应用码结果需要明确信息，并支持按新购物车复核。"
+        },
+        {
+          "id": "c2",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "Saleor 文档描述目录促销所得价格可继续计算券优惠，而订单级促销的优惠不与券码一同生效。",
+          "evidence": [
+            {
+              "source": "src.saleor.promotion-mode",
+              "locator": "Catalogue Promotion and Voucher / Order Promotion and Voucher",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "阅读到的集成测试断言加券后存在该券码，原有订单促销折扣记录不再保留。",
+          "evidence": [
+            {
+              "source": "src.saleor.coupon-tests",
+              "locator": "test_checkout_add_voucher_code_checkout_on_order_promotion_discount",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c4",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "Saleor 3.23.43 的 API 资料列出门槛不足、配送方式未设置和结账过程优惠不再可用等不同原因。",
+          "evidence": [
+            {
+              "source": "src.saleor.promo-errors",
+              "locator": "MIN_SPENT_NOT_REACHED / DELIVERY_METHOD_NOT_SET / NO_LONGER_AVAILABLE",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c5",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "该 PR 在 2026 年 10 月 5 日合并，记录了将粗粒度优惠券错误补充为结构化原因的演进意图。",
+          "evidence": [
+            {
+              "source": "src.saleor.coupon-pr",
+              "locator": "PR #19749 · 合并记录及结构化拒绝数据的需求说明",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "case.coupon.baymard-checkout-observations",
+      "version": 1,
+      "type": "CASE",
+      "title": "结账优惠码发现与回执的公开可用性观察",
+      "summary": "同一入口既要让已有券的用户用得上，又要让其他用户顺畅结账。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "适用于具有购物车试算、券活动和独立发布渠道的零售系统。各平台、商家套餐、活动版本、计价、资金约定和权限按真实配置核对。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "Baymard 公开研究文章记录购物车结账观察和两种展示方式。未取得的付费指南保留在研究队列。",
+        "observation": "该公开文章记录一位遇到空券码字段的参与者离开当前流程寻找优惠码。另一研究文章讨论应用券码时显示金额变化，使使用结果可识别。",
+        "limits": "个别可用性观察只能支持研究假设。不同人群、渠道上准确的查找率、使用率及交易增量需要对照验证。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "同一入口既要让已有券的用户用得上，又要让其他用户顺畅结账。"
+        },
+        {
+          "id": "c2",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "Baymard 首发公开研究记录该次受试者在看到券码字段后离开结账寻找优惠的行为。",
+          "evidence": [
+            {
+              "source": "src.baymard.coupon-observation",
+              "locator": "3) Hide Coupon Code · Crowd Cow participant observation",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "PLATFORM_PRACTICE",
+          "level": "E1",
+          "text": "该公开研究指出，输入优惠码涉及金额变化时，商家可以采用显式应用动作或自动应用，并应使结果清楚可见。",
+          "evidence": [
+            {
+              "source": "src.baymard.coupon-confirmation",
+              "locator": "The Exceptions When Apply Could Be Used",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.cap.coupon.combine-resolution.has-scenario.scn.coupon.preview-threshold-drift",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.coupon.combine-resolution@1",
+      "target": "scn.coupon.preview-threshold-drift@1",
+      "reason": "原有能力在商品范围和计算基数改变时也须能解释结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.rule.coupon.threshold-basis.governs.scn.coupon.preview-threshold-drift",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.coupon.threshold-basis@1",
+      "target": "scn.coupon.preview-threshold-drift@1",
+      "reason": "执行该操作前须核对规则的状态、输入和例外范围。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.coupon.preview-threshold-drift.realized-by.fn.coupon.preview-combinations",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.coupon.preview-threshold-drift@1",
+      "target": "fn.coupon.preview-combinations@1",
+      "reason": "该操作将场景中的人工选择转成可复查的行级结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.coupon.threshold-preview-invariants.related-to.fn.coupon.preview-combinations",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.coupon.threshold-preview-invariants@1",
+      "target": "fn.coupon.preview-combinations@1",
+      "reason": "按真实职责拆分构拟验证，失败能定位到具体回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.coupon.combination-preview.related-to.fn.coupon.preview-combinations",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.coupon.combination-preview@1",
+      "target": "fn.coupon.preview-combinations@1",
+      "reason": "页面字段和回执核对服务于该操作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.coupon.combination-preview.related-to.check.coupon.threshold-preview-invariants",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.coupon.combination-preview@1",
+      "target": "check.coupon.threshold-preview-invariants@1",
+      "reason": "页面字段和回执核对服务于该操作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.coupon.channel-placement-proof.related-to.case.coupon.jingmai-live-channel",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "scn.coupon.channel-placement-proof@1",
+      "target": "case.coupon.jingmai-live-channel@1",
+      "reason": "渠道独立核对可在具名手册的两个操作入口找到参照。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.case.coupon.mall-scope-and-timeout.related-to.fn.coupon.restore",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "case.coupon.mall-scope-and-timeout@1",
+      "target": "fn.coupon.restore@1",
+      "reason": "这个实现的观察只覆盖未支付取消，可与已付款逆向的业务要求对照。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.case.coupon.saleor-reject-and-order-promo.related-to.fn.coupon.preview-combinations",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "case.coupon.saleor-reject-and-order-promo@1",
+      "target": "fn.coupon.preview-combinations@1",
+      "reason": "自有试算可以借鉴对可恢复失败原因的分类，按权限与操作阶段显示。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.case.coupon.baymard-checkout-observations.related-to.ux.coupon.combination-preview",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "case.coupon.baymard-checkout-observations@1",
+      "target": "ux.coupon.combination-preview@1",
+      "reason": "后台同时验证消费者的成功、待确认和拒绝话术可以避免只验证金额。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.coupon.claim-eligibility.live-placement",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.coupon.claim-eligibility@1",
+      "target": "scn.coupon.channel-placement-proof@1",
+      "reason": "领取资格在直播场次和渠道可见后才可核对，需要用户侧收据。",
+      "primary": true,
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    }
+  ]
+}

@@ -1,0 +1,1455 @@
+{
+  "schemaVersion": 1,
+  "registered": {
+    "src.amazon.register": {
+      "product": "Amazon",
+      "publisherGroup": "Amazon",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "REGISTERED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.shopify.details": {
+      "product": "Shopify",
+      "publisherGroup": "Shopify",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "PARAPHRASE_LINK_ONLY",
+      "readOn": "2026-12-01",
+      "readScope": "店铺联系信息和法律主体章节"
+    },
+    "src.shopify.pause": {
+      "product": "Shopify",
+      "publisherGroup": "Shopify",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "REGISTERED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.shopify.fulfil": {
+      "product": "Shopify",
+      "publisherGroup": "Shopify",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "REGISTERED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.shopify.dashboard": {
+      "product": "Shopify",
+      "publisherGroup": "Shopify",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "operations",
+        "commercial"
+      ],
+      "reviewStatus": "REGISTERED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.shopify.permissions": {
+      "product": "Shopify",
+      "publisherGroup": "Shopify",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "REGISTERED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.shopify.filters": {
+      "product": "Shopify",
+      "publisherGroup": "Shopify",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "REGISTERED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.shopify.export": {
+      "product": "Shopify",
+      "publisherGroup": "Shopify",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "REGISTERED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.shopify.product-export": {
+      "product": "Shopify",
+      "publisherGroup": "Shopify",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "REGISTERED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.mcd.rules": {
+      "product": "McDonald’s UK",
+      "publisherGroup": "McDonald’s",
+      "official": true,
+      "dimensions": [
+        "international",
+        "rule",
+        "operations",
+        "real-case"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "PARAPHRASE_LINK_ONLY",
+      "readOn": "2026-12-01",
+      "readScope": "Duration of the promotion，2025 年历史活动，独立公开阅读通道"
+    },
+    "src.google.search": {
+      "product": "Google Search",
+      "publisherGroup": "Google",
+      "official": true,
+      "dimensions": [
+        "international",
+        "research",
+        "engineering"
+      ],
+      "reviewStatus": "REGISTERED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.google.reco": {
+      "product": "Google Developers",
+      "publisherGroup": "Google",
+      "official": true,
+      "dimensions": [
+        "international",
+        "research",
+        "engineering",
+        "commercial"
+      ],
+      "reviewStatus": "REGISTERED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.google.rank": {
+      "product": "Google Ads",
+      "publisherGroup": "Google",
+      "official": true,
+      "dimensions": [
+        "international",
+        "rule",
+        "operations"
+      ],
+      "reviewStatus": "REGISTERED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.google.window": {
+      "product": "Google Ads",
+      "publisherGroup": "Google",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "operations",
+        "commercial"
+      ],
+      "reviewStatus": "REGISTERED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.google.experiment": {
+      "product": "Google Ads",
+      "publisherGroup": "Google",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "operations",
+        "commercial"
+      ],
+      "reviewStatus": "REGISTERED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.shopify.variants": {
+      "product": "Shopify",
+      "publisherGroup": "Shopify",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "REGISTERED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.shopify.order-status": {
+      "product": "Shopify",
+      "publisherGroup": "Shopify",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "PARAPHRASE_LINK_ONLY",
+      "readOn": "2026-12-01",
+      "readScope": "订单、付款、履约和退货状态章节"
+    },
+    "src.shopify.returns": {
+      "product": "Shopify",
+      "publisherGroup": "Shopify",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "REGISTERED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.shopify.discounts": {
+      "product": "Shopify",
+      "publisherGroup": "Shopify",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.shopify.discount-combinations": {
+      "product": "Shopify",
+      "publisherGroup": "Shopify",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.shopify.inventory": {
+      "product": "Shopify",
+      "publisherGroup": "Shopify",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "REGISTERED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.stripe.payment-intents": {
+      "product": "Stripe",
+      "publisherGroup": "Stripe",
+      "official": true,
+      "dimensions": [
+        "international",
+        "api",
+        "engineering"
+      ],
+      "reviewStatus": "REGISTERED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.stripe.refunds": {
+      "product": "Stripe",
+      "publisherGroup": "Stripe",
+      "official": true,
+      "dimensions": [
+        "international",
+        "api",
+        "engineering"
+      ],
+      "reviewStatus": "REGISTERED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.shopify.checkout": {
+      "product": "Shopify",
+      "publisherGroup": "Shopify",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "REGISTERED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.shopify.customer-accounts": {
+      "product": "Shopify",
+      "publisherGroup": "Shopify",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "REGISTERED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.shopify.webhooks": {
+      "product": "Shopify",
+      "publisherGroup": "Shopify",
+      "official": true,
+      "dimensions": [
+        "international",
+        "api",
+        "engineering"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "PARAPHRASE_LINK_ONLY",
+      "readOn": "2026-12-01",
+      "readScope": "What to expect 下的 ordering 和 reconciliation"
+    },
+    "src.stripe.subscriptions": {
+      "product": "Stripe",
+      "publisherGroup": "Stripe",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "REGISTERED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.shopify.b2b-catalogs": {
+      "product": "Shopify",
+      "publisherGroup": "Shopify",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "REGISTERED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.shopify.b2b-quantity": {
+      "product": "Shopify",
+      "publisherGroup": "Shopify",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "REGISTERED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.shopify.inventory-states": {
+      "product": "Shopify",
+      "publisherGroup": "Shopify",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "REGISTERED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.shopify.order-routing": {
+      "product": "Shopify",
+      "publisherGroup": "Shopify",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "REGISTERED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.shopify.store-pickup": {
+      "product": "Shopify",
+      "publisherGroup": "Shopify",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "REGISTERED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.shopify.b2b-drafts": {
+      "product": "Shopify",
+      "publisherGroup": "Shopify",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "REGISTERED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.shopify.b2b-terms": {
+      "product": "Shopify",
+      "publisherGroup": "Shopify",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "REGISTERED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.shopify.order-editing": {
+      "product": "Shopify",
+      "publisherGroup": "Shopify",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "REGISTERED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.shopify.buy-x-get-y": {
+      "product": "Shopify",
+      "publisherGroup": "Shopify",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "REGISTERED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.shopify.segment-filters": {
+      "product": "Shopify",
+      "publisherGroup": "Shopify",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "REGISTERED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.googleads.advertiser-verification": {
+      "product": "Google Ads",
+      "publisherGroup": "Google",
+      "official": true,
+      "dimensions": [
+        "international",
+        "rule",
+        "operations"
+      ],
+      "reviewStatus": "REGISTERED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.googleads.average-budgets": {
+      "product": "Google Ads",
+      "publisherGroup": "Google",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "operations",
+        "commercial"
+      ],
+      "reviewStatus": "REGISTERED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.shopify.self-serve-returns": {
+      "product": "Shopify",
+      "publisherGroup": "Shopify",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "REGISTERED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.shopify.digital-products": {
+      "product": "Shopify",
+      "publisherGroup": "Shopify",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "REGISTERED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.stripe.invoice-credit-notes": {
+      "product": "Stripe",
+      "publisherGroup": "Stripe",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "REGISTERED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.stripe.usage-recording": {
+      "product": "Stripe",
+      "publisherGroup": "Stripe",
+      "official": true,
+      "dimensions": [
+        "international",
+        "api",
+        "engineering"
+      ],
+      "reviewStatus": "REGISTERED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.shopify.app-auth": {
+      "product": "Shopify",
+      "publisherGroup": "Shopify",
+      "official": true,
+      "dimensions": [
+        "international",
+        "api",
+        "engineering"
+      ],
+      "reviewStatus": "REGISTERED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.shopify.bulk-queries": {
+      "product": "Shopify",
+      "publisherGroup": "Shopify",
+      "official": true,
+      "dimensions": [
+        "international",
+        "api",
+        "engineering"
+      ],
+      "reviewStatus": "REGISTERED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.shopify.api-limits": {
+      "product": "Shopify",
+      "publisherGroup": "Shopify",
+      "official": true,
+      "dimensions": [
+        "international",
+        "api",
+        "engineering"
+      ],
+      "reviewStatus": "REGISTERED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.algolia.synonym-directions": {
+      "product": "Algolia",
+      "publisherGroup": "Algolia",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "REGISTERED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.algolia.query-alternatives": {
+      "product": "Algolia",
+      "publisherGroup": "Algolia",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "PARAPHRASE_LINK_ONLY",
+      "readOn": "2026-12-01",
+      "readScope": "Query Alternatives 的同义、词典和容错说明，独立公开阅读通道"
+    },
+    "src.googleads.creative-review": {
+      "product": "Google Ads",
+      "publisherGroup": "Google",
+      "official": true,
+      "dimensions": [
+        "international",
+        "rule",
+        "operations"
+      ],
+      "reviewStatus": "REGISTERED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.square.manage-loyalty-points": {
+      "product": "Square",
+      "publisherGroup": "Block",
+      "official": true,
+      "dimensions": [
+        "international",
+        "api",
+        "engineering"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "PARAPHRASE_LINK_ONLY",
+      "readOn": "2026-12-01",
+      "readScope": "已启用到期策略的批次和事件"
+    },
+    "src.square.create-loyalty-reward": {
+      "product": "Square",
+      "publisherGroup": "Block",
+      "official": true,
+      "dimensions": [
+        "international",
+        "api",
+        "engineering"
+      ],
+      "reviewStatus": "REGISTERED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.owasp.email-validation": {
+      "product": "OWASP",
+      "publisherGroup": "OWASP",
+      "official": true,
+      "dimensions": [
+        "research",
+        "engineering"
+      ],
+      "reviewStatus": "REGISTERED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.shopify.discount-usage-faq": {
+      "product": "Shopify",
+      "publisherGroup": "Shopify",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.shopify.manage-discounts": {
+      "product": "Shopify",
+      "publisherGroup": "Shopify",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.hubspot.lead-management": {
+      "product": "HubSpot",
+      "publisherGroup": "HubSpot",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "operations",
+        "commercial"
+      ],
+      "reviewStatus": "REGISTERED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.hubspot.record-deduplication": {
+      "product": "HubSpot",
+      "publisherGroup": "HubSpot",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "REGISTERED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.hubspot.object-pipelines": {
+      "product": "HubSpot",
+      "publisherGroup": "HubSpot",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "operations",
+        "commercial"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "PARAPHRASE_LINK_ONLY",
+      "readOn": "2026-12-01",
+      "readScope": "现用标题 Default pipeline stages，核对线索和交易段落"
+    },
+    "src.hubspot.lead-record": {
+      "product": "HubSpot",
+      "publisherGroup": "HubSpot",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "REGISTERED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.google.analytics-funnel": {
+      "product": "Google Analytics",
+      "publisherGroup": "Google",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "operations",
+        "commercial"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "PARAPHRASE_LINK_ONLY",
+      "readOn": "2026-12-01",
+      "readScope": "Make open funnel 与进入和重复事件示例"
+    },
+    "src.snowplow.event-spec": {
+      "product": "Snowplow",
+      "publisherGroup": "Snowplow",
+      "official": true,
+      "dimensions": [
+        "international",
+        "api",
+        "engineering"
+      ],
+      "reviewStatus": "REGISTERED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.discourse.mod-content": {
+      "product": "Discourse",
+      "publisherGroup": "Discourse",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "REGISTERED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.discourse.post-flags": {
+      "product": "Discourse",
+      "publisherGroup": "Discourse",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "REGISTERED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.shopify.variant-publication": {
+      "product": "Shopify",
+      "publisherGroup": "Shopify",
+      "official": true,
+      "dimensions": [
+        "international",
+        "api",
+        "engineering"
+      ],
+      "reviewStatus": "REGISTERED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.stripe.intent-lifecycle": {
+      "product": "Stripe",
+      "publisherGroup": "Stripe",
+      "official": true,
+      "dimensions": [
+        "international",
+        "api",
+        "engineering"
+      ],
+      "reviewStatus": "REGISTERED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.stripe.refund-states": {
+      "product": "Stripe",
+      "publisherGroup": "Stripe",
+      "official": true,
+      "dimensions": [
+        "international",
+        "api",
+        "engineering"
+      ],
+      "reviewStatus": "REGISTERED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.googleads.campaign-configuration": {
+      "product": "Google Ads",
+      "publisherGroup": "Google",
+      "official": true,
+      "dimensions": [
+        "international",
+        "api",
+        "engineering"
+      ],
+      "reviewStatus": "REGISTERED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.googleads.spend-limits": {
+      "product": "Google Ads",
+      "publisherGroup": "Google",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "operations",
+        "commercial"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "PARAPHRASE_LINK_ONLY",
+      "readOn": "2026-12-01",
+      "readScope": "日和月限额及特定活动例外"
+    },
+    "src.odoo.v19.three-step-receipt": {
+      "product": "Odoo",
+      "publisherGroup": "Odoo",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "REGISTERED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.d365.inbound-load": {
+      "product": "Dynamics 365",
+      "publisherGroup": "Microsoft",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "REGISTERED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.d365.purchase-receipt": {
+      "product": "Dynamics 365",
+      "publisherGroup": "Microsoft",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "REGISTERED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.d365.three-way-match": {
+      "product": "Dynamics 365",
+      "publisherGroup": "Microsoft",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "PARAPHRASE_LINK_ONLY",
+      "readOn": "2026-12-01",
+      "readScope": "Three-way matching 与法人配置范围"
+    },
+    "src.ms.bc-transfer": {
+      "product": "Business Central",
+      "publisherGroup": "Microsoft",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "REGISTERED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.ms.d365-vendor-onboarding": {
+      "product": "Dynamics 365",
+      "publisherGroup": "Microsoft",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "REGISTERED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.ms.power-automate-approval": {
+      "product": "Power Automate",
+      "publisherGroup": "Microsoft",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "REGISTERED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.youzan.coupon-combinations": {
+      "product": "有赞微商城",
+      "publisherGroup": "有赞",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "help",
+        "product",
+        "operations",
+        "rule",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.youzan.coupon-editor": {
+      "product": "有赞微商城",
+      "publisherGroup": "有赞",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "help",
+        "product",
+        "operations",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.jd.jingmai-live-coupon": {
+      "product": "京麦麦数字人直播",
+      "publisherGroup": "京东",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "help",
+        "product",
+        "operations",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.mall.coupon-cart": {
+      "product": "mall",
+      "publisherGroup": "mall",
+      "official": true,
+      "dimensions": [
+        "open-source",
+        "engineering",
+        "implementation"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "Apache-2.0"
+    },
+    "src.mall.coupon-timeout": {
+      "product": "mall",
+      "publisherGroup": "mall",
+      "official": true,
+      "dimensions": [
+        "open-source",
+        "engineering",
+        "implementation"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "Apache-2.0"
+    },
+    "src.mall.coupon-ui": {
+      "product": "mall",
+      "publisherGroup": "mall",
+      "official": true,
+      "dimensions": [
+        "open-source",
+        "product",
+        "operations",
+        "engineering",
+        "implementation"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "Apache-2.0"
+    },
+    "src.saleor.promotion-mode": {
+      "product": "Saleor",
+      "publisherGroup": "Saleor",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "rule",
+        "engineering"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.saleor.coupon-tests": {
+      "product": "Saleor",
+      "publisherGroup": "Saleor",
+      "official": true,
+      "dimensions": [
+        "open-source",
+        "engineering",
+        "implementation"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "BSD-3-Clause"
+    },
+    "src.saleor.promo-errors": {
+      "product": "Saleor",
+      "publisherGroup": "Saleor",
+      "official": true,
+      "dimensions": [
+        "international",
+        "api",
+        "engineering"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.saleor.coupon-pr": {
+      "product": "Saleor",
+      "publisherGroup": "Saleor",
+      "official": true,
+      "dimensions": [
+        "open-source",
+        "engineering",
+        "implementation"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "PUBLIC_PR_LINK_ONLY"
+    },
+    "src.baymard.coupon-observation": {
+      "product": "Baymard 电商结账研究",
+      "publisherGroup": "Baymard Institute",
+      "official": false,
+      "dimensions": [
+        "research",
+        "product",
+        "visual",
+        "real-case"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    },
+    "src.baymard.coupon-confirmation": {
+      "product": "Baymard 电商结账研究",
+      "publisherGroup": "Baymard Institute",
+      "official": false,
+      "dimensions": [
+        "research",
+        "product",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "PARAPHRASE_LINK_ONLY"
+    }
+  },
+  "candidates": [
+    {
+      "id": "jd-merchants",
+      "product": "京东商家",
+      "url": "https://helpcenter.jd.com/",
+      "topics": [
+        "ecommerce",
+        "marketing"
+      ],
+      "target": "店铺角色与营销入口，核对券种、提领与创建",
+      "reviewStatus": "ACCESSED",
+      "access": "帮助中心该首购条目只返回壳，另以公开直播 PDF 取证",
+      "reuse": "公开资料只转述回链"
+    },
+    {
+      "id": "douyin-school",
+      "product": "抖音电商学习中心",
+      "url": "https://school.jinritemai.com/",
+      "topics": [
+        "ecommerce",
+        "marketing"
+      ],
+      "target": "研究券查询、渠道商品和直播运营",
+      "reviewStatus": "ACCESSED",
+      "access": "公开外壳返回，抽查五页未取得可复核正文",
+      "reuse": "原文与许可待确认"
+    },
+    {
+      "id": "youzan-help",
+      "product": "有赞帮助中心",
+      "url": "https://help.youzan.com/",
+      "topics": [
+        "ecommerce",
+        "marketing",
+        "membership"
+      ],
+      "target": "研究门店适用、定向发券与会员身份",
+      "reviewStatus": "CANDIDATE",
+      "access": "待访问",
+      "reuse": "待核实"
+    },
+    {
+      "id": "shopify-help",
+      "product": "Shopify Help Center",
+      "url": "https://help.shopify.com/",
+      "topics": [
+        "ecommerce",
+        "marketing",
+        "membership",
+        "open-platform"
+      ],
+      "target": "研究订单与店铺界面、限额和事件",
+      "reviewStatus": "CANDIDATE",
+      "access": "待访问",
+      "reuse": "待核实"
+    },
+    {
+      "id": "amazon-seller",
+      "product": "Amazon Seller Central",
+      "url": "https://sell.amazon.com/",
+      "topics": [
+        "ecommerce",
+        "marketing"
+      ],
+      "target": "研究卖家后台、促销相关计划与履约",
+      "reviewStatus": "CANDIDATE",
+      "access": "待访问",
+      "reuse": "待核实"
+    },
+    {
+      "id": "mall-core",
+      "product": "mall",
+      "url": "https://github.com/macrozheng/mall",
+      "topics": [
+        "ecommerce",
+        "marketing",
+        "membership"
+      ],
+      "target": "研究订单、促销与积分实际调用",
+      "reviewStatus": "CANDIDATE",
+      "access": "待访问",
+      "reuse": "待核实"
+    },
+    {
+      "id": "saleor-core",
+      "product": "Saleor",
+      "url": "https://github.com/saleor/saleor",
+      "topics": [
+        "ecommerce",
+        "marketing",
+        "open-platform"
+      ],
+      "target": "研究结账、券码、渠道及事件",
+      "reviewStatus": "CANDIDATE",
+      "access": "待访问",
+      "reuse": "待核实"
+    },
+    {
+      "id": "odoo-core",
+      "product": "Odoo",
+      "url": "https://github.com/odoo/odoo",
+      "topics": [
+        "erp",
+        "wms",
+        "scm"
+      ],
+      "target": "研究采购、仓储、调拨和匹配",
+      "reviewStatus": "CANDIDATE",
+      "access": "待访问",
+      "reuse": "待核实"
+    },
+    {
+      "id": "erpnext-core",
+      "product": "ERPNext",
+      "url": "https://github.com/frappe/erpnext",
+      "topics": [
+        "erp",
+        "wms",
+        "srm"
+      ],
+      "target": "研究应付、库存及供应商评审",
+      "reviewStatus": "CANDIDATE",
+      "access": "待访问",
+      "reuse": "待核实"
+    },
+    {
+      "id": "feishu-approval",
+      "product": "飞书开放平台",
+      "url": "https://open.feishu.cn/",
+      "topics": [
+        "oa",
+        "b-end",
+        "open-platform"
+      ],
+      "target": "研究审批任务、代理与组织权限",
+      "reviewStatus": "CANDIDATE",
+      "access": "待访问",
+      "reuse": "待核实"
+    },
+    {
+      "id": "microsoft-learn",
+      "product": "Microsoft Learn",
+      "url": "https://learn.microsoft.com/en-us/dynamics365/",
+      "topics": [
+        "erp",
+        "scm",
+        "wms",
+        "srm"
+      ],
+      "target": "研究到货、资质与应付",
+      "reviewStatus": "CANDIDATE",
+      "access": "待访问",
+      "reuse": "待核实"
+    },
+    {
+      "id": "hubspot-knowledge",
+      "product": "HubSpot Knowledge Base",
+      "url": "https://knowledge.hubspot.com/",
+      "topics": [
+        "crm",
+        "marketing"
+      ],
+      "target": "研究客户去重、线索与销售阶段",
+      "reviewStatus": "CANDIDATE",
+      "access": "待访问",
+      "reuse": "待核实"
+    },
+    {
+      "id": "xsy-product",
+      "product": "销售易",
+      "url": "https://www.xiaoshouyi.com/",
+      "topics": [
+        "crm"
+      ],
+      "target": "研究国内销售跟进、责任路由及阶段复盘",
+      "reviewStatus": "CANDIDATE",
+      "access": "待访问",
+      "reuse": "待核实"
+    },
+    {
+      "id": "twenty-core",
+      "product": "Twenty",
+      "url": "https://github.com/twentyhq/twenty",
+      "topics": [
+        "crm"
+      ],
+      "target": "核实商机视图、数据权限及事件",
+      "reviewStatus": "CANDIDATE",
+      "access": "待访问",
+      "reuse": "待核实"
+    },
+    {
+      "id": "oceanengine",
+      "product": "巨量引擎",
+      "url": "https://www.oceanengine.com/",
+      "topics": [
+        "discovery",
+        "commercialization"
+      ],
+      "target": "研究投放审核、预算、计费和转化",
+      "reviewStatus": "CANDIDATE",
+      "access": "待访问",
+      "reuse": "待核实"
+    },
+    {
+      "id": "ads-help",
+      "product": "Google Ads Help",
+      "url": "https://support.google.com/google-ads/",
+      "topics": [
+        "discovery",
+        "commercialization"
+      ],
+      "target": "研究审核、归因、预算与投放故障",
+      "reviewStatus": "CANDIDATE",
+      "access": "待访问",
+      "reuse": "待核实"
+    },
+    {
+      "id": "posthog-core",
+      "product": "PostHog",
+      "url": "https://github.com/PostHog/posthog",
+      "topics": [
+        "analytics",
+        "discovery"
+      ],
+      "target": "分析漏斗、留存与实验报告接口",
+      "reviewStatus": "CANDIDATE",
+      "access": "待访问",
+      "reuse": "待核实"
+    },
+    {
+      "id": "sensors-product",
+      "product": "神策数据",
+      "url": "https://www.sensorsdata.cn/",
+      "topics": [
+        "analytics",
+        "membership"
+      ],
+      "target": "核实埋点模型、用户标识和运营人群",
+      "reviewStatus": "CANDIDATE",
+      "access": "待访问",
+      "reuse": "待核实"
+    },
+    {
+      "id": "discourse-core",
+      "product": "Discourse",
+      "url": "https://github.com/discourse/discourse",
+      "topics": [
+        "community",
+        "b-end"
+      ],
+      "target": "研究举报队列、状态、权限与测试",
+      "reviewStatus": "CANDIDATE",
+      "access": "待访问",
+      "reuse": "待核实"
+    },
+    {
+      "id": "baymard-public",
+      "product": "Baymard Institute",
+      "url": "https://baymard.com/blog",
+      "topics": [
+        "c-end",
+        "ecommerce",
+        "marketing"
+      ],
+      "target": "研究结账优惠码输入可发现性和中断风险",
+      "reviewStatus": "ACCESSED",
+      "access": "已取得公开研究文章，完整 615 指南显示付费限制",
+      "reuse": "公开研究转述回链"
+    },
+    {
+      "id": "ant-design",
+      "product": "Ant Design",
+      "url": "https://ant.design/",
+      "topics": [
+        "b-end",
+        "oa"
+      ],
+      "target": "控制台表单、筛选、批量和审阅交互",
+      "reviewStatus": "CANDIDATE",
+      "access": "待访问",
+      "reuse": "待核实"
+    },
+    {
+      "id": "nielsen-norman",
+      "product": "Nielsen Norman Group",
+      "url": "https://www.nngroup.com/articles/",
+      "topics": [
+        "c-end",
+        "b-end"
+      ],
+      "target": "研究错误解释、信息结构与任务回退",
+      "reviewStatus": "CANDIDATE",
+      "access": "待访问",
+      "reuse": "待核实"
+    },
+    {
+      "id": "growth-case",
+      "product": "GrowingIO",
+      "url": "https://www.growingio.com/",
+      "topics": [
+        "analytics",
+        "marketing"
+      ],
+      "target": "寻找有指标口径的公开增长案例",
+      "reviewStatus": "CANDIDATE",
+      "access": "待访问",
+      "reuse": "待核实"
+    },
+    {
+      "id": "gs1-epcis",
+      "product": "GS1 EPCIS",
+      "url": "https://ref.gs1.org/standards/epcis/",
+      "topics": [
+        "scm",
+        "wms",
+        "open-platform"
+      ],
+      "target": "确认消息中事件、动作、地点与业务阶段定义",
+      "reviewStatus": "CANDIDATE",
+      "access": "待访问",
+      "reuse": "待核实"
+    }
+  ]
+}
