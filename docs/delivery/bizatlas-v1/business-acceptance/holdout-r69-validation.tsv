@@ -1,0 +1,13 @@
+id	task	question	module	proof_ids
+V01	OPERATE	顾客手机没看到订单变成已付，账务里却有两条一样的交易成功消息。这时如何查准实际收款以及该不该通知发货？	ecommerce.payment	check.payment.replayed-and-mismatched,rule.payment.evidence-before-fulfillment
+V02	DESIGN	买家后来把最早那条评价删了，追评还在展示。评价详情需要告诉运营什么，申诉处理能否保留以前的记录？	ecommerce.review	rule.ecommerce.review-operator-receipts,check.ecommerce.review-operator-receipts
+V03	DEVELOP	领券页请求超时之后，账户显示有人用掉了该权益。还能用同一个链接再给一份吗，如何确认这次结果？	marketing.benefit-center	rule.benefit.unknown-no-new-intent,check.benefit.unknown-claim-with-redeemed-proof
+V04	OPERATE	新检索排序才跑了三天，看板上显著上涨，体验变坏的那组样本又很少。运营想马上停止对照组，应先核对哪套规则？	discovery.experiment	rule.search.predeclared-stopping-rule,check.search.experiment-module-walkthrough
+V05	DESIGN	采购审批已批，执行方说请求收到了却没确认成功，原申请人提出收回。经办台该显示什么操作以及原记录？	b-end.approval-routing	rule.approval.withdrawal-and-correction,check.approval.withdrawal-and-correction
+V06	OPERATE	同一个账号换到另一部手机继续付款时，原清单里某件货已涨价也缺库存。旧页面是否还能当作可卖承诺？	c-end.cart	rule.consumer.list-versus-checkout-promise,check.consumer.cart.resume-cross-session
+V07	DEVELOP	第三方平台提示请求额度耗尽，合作方曾多发同一批任务。接入方怎样确认该等多久、哪些请求可以恢复？	open-platform.quota	rule.open-platform.quota-operator-receipts,check.open-platform.quota-operator-receipts
+V08	OPERATE	同一法人拿到了两张商务报价，较旧那张由采购人重新确认了。销售交接合同前该按哪个批准版本处理？	crm.quotation-contract	rule.crm.accept-live-quote,check.crm.quote.review-to-contract
+V09	OPERATE	收货月台记录整托都到了，验收发现其中几件要隔离。库存岗何时能给其他订单分配这批货？	wms.receiving	rule.wms.receipt-vs-available,check.wms.partial-and-quarantined
+V10	DESIGN	客户突然把交货量翻倍，可是替代料没核准、设备时段也已经排满。计划员要怎样记录能承诺和不能承诺的量？	erp.production-planning	rule.p2m.capacity.boundary,check.erp.production-planning.wait-and-replan
+V11	OPERATE	银行导入两次同一流水，一笔金额又与两张付款单都能对上。出纳应如何区分重复记录与待人工确认？	finance.supplier-payment-bank-reconciliation	rule.finance.bank-match-ambiguity,rule.finance.statement-deduplication,check.finance.bank-uncertainty-and-reversal
+V12	OPERATE	自动续期扣款返回未知，客户成功手上还有一份新价格。怎么查该催款还是保留原服务，并且避免重扣？	saas.customer-operations	check.saas.operations.renewal-decision,rule.saas.customer-success.conditions

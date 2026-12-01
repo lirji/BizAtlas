@@ -17,10 +17,11 @@ CORPUS = ROOT / "docs/delivery/bizatlas-v1/business-acceptance/holdout-r56.tsv"
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--release", type=int, required=True)
+    parser.add_argument("--corpus", type=Path, default=CORPUS)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     config = dict(line.split("=", 1) for line in ENVFILE.read_text().splitlines() if "=" in line)
-    with CORPUS.open(encoding="utf-8") as source:
+    with args.corpus.open(encoding="utf-8") as source:
         questions = list(csv.DictReader(source, delimiter="\t"))
 
     def run(question):
@@ -48,7 +49,7 @@ def main():
     with ThreadPoolExecutor(max_workers=3) as pool:
         rows = list(pool.map(run, questions))
     latencies = sorted(row["millis"] for row in rows)
-    result = {"release": args.release, "corpusSHA256": hashlib.sha256(CORPUS.read_bytes()).hexdigest(),
+    result = {"release": args.release, "corpusSHA256": hashlib.sha256(args.corpus.read_bytes()).hexdigest(),
               "hits": sum(row["firstEvidenceRank"] is not None for row in rows), "total": len(rows),
               "p95Millis": latencies[(len(rows) * 95 + 99) // 100 - 1], "cases": rows}
     args.out.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n")

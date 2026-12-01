@@ -11,11 +11,13 @@ import static bizatlas.SeedData.*;
 final class KnowledgeDiscovery {
     private static final int MODULE_LIMIT = 6;
     private static final int TERM_LIMIT = 64;
+    private static final int MIN_FALLBACK_TERMS = 3;
     private static final Pattern WORDS = Pattern.compile("[a-z0-9]+|\\p{IsHan}+");
     private static final Pattern CLAUSES = Pattern.compile("[、，,;；。！？?！\\r\\n]+");
     private static final Pattern EXCLUDED = Pattern.compile("^(?:不需要|不包含|无需|不考虑|排除|不接入)");
 
     private record Match(String key, int score, List<Map<String, Object>> cards) {}
+    private record EvidenceMatch(Map<String, Object> card, int score) {}
     record Ranking(List<Map<String, Object>> cards, List<String> modules) {}
 
     private KnowledgeDiscovery() {}
@@ -53,14 +55,15 @@ final class KnowledgeDiscovery {
             if (selected.size() >= limit) break;
             include(selected, card);
         }
-        if (selected.isEmpty() && terms.size() >= 3) {
-            // 无可识别模块时，要求标题提供多个独立词段，避免仅因通用正文词产生依据。
+        if (selected.isEmpty() && terms.size() >= MIN_FALLBACK_TERMS) {
+            // 自然描述可能只提业务动作。仅在精确入口和模块召回为空时，用当前可读正文补召回。
+            var phrases = tokens(String.join(" ", clauses), 3);
             view.cards().stream().filter(view::matchesFilters).filter(card -> inTopic(view, card, topic))
-                    .filter(card -> overlap(terms, normalize(string(card, "title"))) >= 3)
-                    .map(card -> Map.entry(card, weight(view, card, terms, preferred)))
-                    .sorted(Map.Entry.<Map<String, Object>, Integer>comparingByValue().reversed()
-                            .thenComparing(row -> string(row.getKey(), "id")))
-                    .limit(limit).forEach(row -> include(selected, row.getKey()));
+                    .map(card -> new EvidenceMatch(card, evidenceWeight(view, card, terms, phrases, preferred)))
+                    .filter(match -> match.score() > 0)
+                    .sorted(Comparator.comparingInt(EvidenceMatch::score).reversed()
+                            .thenComparing(match -> string(match.card(), "id")))
+                    .limit(limit).forEach(match -> include(selected, match.card()));
         }
         return new Ranking(selected.values().stream().limit(limit).toList(), matches.stream().map(Match::key).toList());
     }
@@ -104,19 +107,40 @@ final class KnowledgeDiscovery {
     }
 
     private static Set<String> tokens(String query) {
+        return tokens(query, 2);
+    }
+
+    private static Set<String> tokens(String query, int length) {
         var output = new LinkedHashSet<String>();
         var matcher = WORDS.matcher(query);
         while (matcher.find() && output.size() < TERM_LIMIT) {
             String run = matcher.group();
             if (run.matches("[a-z0-9]+")) {
-                if (run.length() >= 2) output.add(run);
+                if (run.length() >= length) output.add(run);
                 continue;
             }
-            for (int i = 0; i + 2 <= run.length() && output.size() < TERM_LIMIT; ++i) {
-                output.add(run.substring(i, i + 2));
+            for (int i = 0; i + length <= run.length() && output.size() < TERM_LIMIT; ++i) {
+                output.add(run.substring(i, i + length));
             }
         }
         return output;
+    }
+
+    private static int evidenceWeight(AtlasRead.View view, Map<String, Object> card, Set<String> terms,
+                                      Set<String> phrases, List<String> preferred) {
+        String title = normalize(string(card, "title"));
+        String summary = normalize(string(card, "summary"));
+        String body = normalize(Objects.toString(card.get("searchText"), ""));
+        String brief = normalize(view.reading(card).path("brief").asText());
+        int titleTerms = overlap(terms, title);
+        int bodyTerms = overlap(terms, body);
+        int phraseHits = overlap(phrases, body) + overlap(phrases, brief);
+        // 连续用词用来确认正文命中，通用双字词仅在标题中形成多个命中时可独立支撑召回。
+        if (titleTerms < MIN_FALLBACK_TERMS && (bodyTerms < MIN_FALLBACK_TERMS || phraseHits == 0)) return 0;
+        int slot = preferred.indexOf(string(card, "type"));
+        int type = slot < 0 ? 0 : preferred.size() - slot;
+        return type + 4 * titleTerms + 2 * overlap(terms, summary) + bodyTerms + overlap(terms, brief)
+                + 4 * overlap(phrases, title) + 2 * phraseHits;
     }
 
     private static int weight(AtlasRead.View view, Map<String, Object> card, Set<String> terms, List<String> preferred) {

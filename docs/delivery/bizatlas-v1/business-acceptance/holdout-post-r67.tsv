@@ -1,0 +1,13 @@
+id	task	question	module	proof_ids
+N01	OPERATE	客户档案的两个联系人用了一样的邮箱，但分别归属两个销售区域。合并前要查哪条授权？	crm.customers	access.crm.sales-data-boundary,check.crm.customer.scoped-merge-and-segment
+N02	DEVELOP	仓库把同一车装运的交接凭证发来两遍，回仓也有一笔。怎么保住原数量并避免扣账两次？	wms.outbound	check.wms.duplicate-handoff-and-return,rule.wms.outbound-amount-bound
+N03	OPERATE	供应商以前能给甲地供货，现在证明文件过期了。换了新证后老采购单和新采购单该分别怎么处理？	srm.qualification	rule.srm.evaluate-category-time-window,check.srm.revoke-and-requalify
+N04	DEVELOP	一张单的购买埋点晚到一天，后来还退款了。用什么键防重，日报按原购买时间还是实际收到时间？	analytics.event-governance	rule.analytics.events.purchase-contract,check.analytics.events.purchase-contract
+N05	DESIGN	流程旧版约定三人中两人同意，改了新版之后在途单还没办完。最后一票晚到时怎样确认外部结果？	oa.parallel-approval	check.oa.quorum-callback,rule.oa.approval-not-completion
+N06	OPERATE	账簿已经关期，发现上个月一张凭证方向填反。要保留什么记录让财务在本期能对回来？	erp.general-ledger	rule.erp.gl.close-and-reversal,check.erp.gl.close-and-reversal
+N07	DEVELOP	两个人一起买的团到截止时间还差一个，最后一笔支付又刚好回来，退款任务能不能先启动？	marketing.group-buy	rule.groupbuy.state-winner-and-ownership,check.groupbuy.failure-race-and-settlement
+N08	DESIGN	客户还依赖旧版接口，应用商已经发新版并要下线旧端点。平台如何记录兼容期并核对通知？	open-platform.version	check.integration.version.behaviour,rule.integration.version.early-notice-and-retirement
+N09	OPERATE	品牌授权到期时，店里已经有订单等发货。运营要对上续期证据和旧单的什么状态？	ecommerce.brand	rule.ecommerce.brand-operator-receipts,check.ecommerce.brand-operator-receipts
+N10	OPERATE	一个运单里两行货实际只送交了其中一行，司机第二次补传签收照片。财务能凭哪个版本结运费？	tms.shipment-and-freight	check.tms.line-proof-revision,rule.tms.freight-approval-basis
+N11	DEVELOP	两家企业管理员各管各的账，第一家月中加了几个账号，计量回执重复上报。如何核对发票和权限？	saas.tenant-service	check.saas.seat-usage-invoice-replay,access.saas.tenant.payment-and-feature-grants
+N12	OPERATE	客服接到另一个店铺转来的订单投诉，对方要原订单材料。哪些字段可以看，拒绝后怎么留下转交记录？	ecommerce.support	rule.commerce.support.disclosure,check.commerce.support.transfer-receipts
