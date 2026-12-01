@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-48",
+  "id": "pkg.module.benefit-delivery-receipts",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "权益发放与异常补偿对账",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "沿原权益意图办理发放、查询、撤销、对账和异常补偿，区分活动中心与实际渠道凭证。",
+  "members": [
+    {
+      "ref": "scn.benefit.daily-claim-ledger-difference@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "fn.benefit.compare-authority-and-repair@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "rule.benefit.unknown-no-new-intent@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "ux.benefit.issuer-reconciliation-desk@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "metric.benefit.delivery-reconcile-gap@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "check.benefit.unknown-claim-with-redeemed-proof@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "case.reward.redpacket-product-differences@1",
+      "role": "REQUIRED",
+      "reason": "依适用条件复用的上游和邻接任务"
+    }
+  ],
+  "relations": [
+    "rel.scn.benefit.daily-claim-ledger-difference.realized-by.fn.benefit.compare-authority-and-repair@1",
+    "rel.rule.benefit.unknown-no-new-intent.governs.fn.benefit.compare-authority-and-repair@1",
+    "rel.ux.benefit.issuer-reconciliation-desk.related-to.fn.benefit.compare-authority-and-repair@1",
+    "rel.check.benefit.unknown-claim-with-redeemed-proof.related-to.ux.benefit.issuer-reconciliation-desk@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "正式凭证保留期限、特殊券回收和资金授权待领域核验。"
+  ],
+  "reviewTrigger": "来源、授权、边界或实际流程变化时复核"
+}

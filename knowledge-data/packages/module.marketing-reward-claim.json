@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-48",
+  "id": "pkg.module.marketing-reward-claim",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "红包活动发布、资格与领取恢复",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "先把可核销抵扣券、活动页面的红包样式与可入账现金区分，再办理资格、发放、预算与账单。",
+  "members": [
+    {
+      "ref": "scn.reward.claim-with-cash-or-credit@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "fn.reward.draft-budget-and-issue@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "rule.reward.stored-money-versus-voucher@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "ux.reward.promo-budget-editor@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "ux.reward.claim-terms-status@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "case.reward.redpacket-product-differences@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "check.reward.redpacket-and-budget-design@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    }
+  ],
+  "relations": [
+    "rel.scn.reward.claim-with-cash-or-credit.realized-by.fn.reward.draft-budget-and-issue@1",
+    "rel.rule.reward.stored-money-versus-voucher.governs.fn.reward.draft-budget-and-issue@1",
+    "rel.ux.reward.promo-budget-editor.related-to.fn.reward.draft-budget-and-issue@1",
+    "rel.ux.reward.claim-terms-status.related-to.fn.reward.draft-budget-and-issue@1",
+    "rel.check.reward.redpacket-and-budget-design.related-to.ux.reward.promo-budget-editor@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "本批 D2 仅验收普通抵扣权益及现金分流设计；站点营销现金资质、实名合规、税务等另行核验。"
+  ],
+  "reviewTrigger": "来源、授权、边界或实际流程变化时复核"
+}

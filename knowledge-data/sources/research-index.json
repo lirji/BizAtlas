@@ -3417,6 +3417,117 @@
       ],
       "reviewStatus": "EXTRACTED",
       "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.youzan.group-buy-merchant-guide": {
+      "product": "有赞微商城多人拼团 · 商户帮助",
+      "publisherGroup": "有赞",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.youzan.group-buy-pending-refund": {
+      "product": "有赞微商城多人拼团 · 2026-09-04",
+      "publisherGroup": "有赞",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "product",
+        "help"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.tiktokshop.us-live-group-deal": {
+      "product": "TikTok Shop 美国 LIVE · 2026-10-21",
+      "publisherGroup": "TikTok Shop",
+      "official": true,
+      "dimensions": [
+        "international",
+        "product",
+        "design",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.wechatpay.cash-transfer-look": {
+      "product": "微信支付商家转账 v3 · 现金营销",
+      "publisherGroup": "微信支付",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "product",
+        "api",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.wechatpay.voucher-ledger": {
+      "product": "微信支付全场券 · 合作伙伴文档",
+      "publisherGroup": "微信支付",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "product",
+        "api",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.stripe.refund-reconciliation": {
+      "product": "Stripe Payments Web API",
+      "publisherGroup": "Stripe",
+      "official": true,
+      "dimensions": [
+        "international",
+        "api",
+        "engineering"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.saleor.warehouse-allocation-3230": {
+      "product": "Saleor 3.23.0",
+      "publisherGroup": "Saleor",
+      "official": true,
+      "dimensions": [
+        "international",
+        "open-source",
+        "engineering"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "BSD-3-Clause 原仓库许可；本文记录定位及转述，不复制源码。"
+    },
+    "src.saleor.promotions-catalogue-order": {
+      "product": "Saleor Commerce 官方开发文档",
+      "publisherGroup": "Saleor",
+      "official": true,
+      "dimensions": [
+        "international",
+        "product",
+        "api"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.shopify.marketing-report-attribution": {
+      "product": "Shopify Online Store 分析报表 · 2026-12",
+      "publisherGroup": "Shopify",
+      "official": true,
+      "dimensions": [
+        "international",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
     }
   },
   "candidates": [

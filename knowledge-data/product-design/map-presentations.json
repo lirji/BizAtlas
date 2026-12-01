@@ -806,6 +806,55 @@
         "fn.consumer.inspect-parcel-service-options@1",
         "flow.consumer.storefront-to-service@1"
       ]
+    },
+    "module.marketing.group-buy": {
+      "depth": "D3",
+      "since": 48,
+      "anchors": [
+        "check.groupbuy.failure-race-and-settlement@1",
+        "ux.groupbuy.campaign-release-workbench@1",
+        "ux.groupbuy.consumer-join-progress@1",
+        "ux.groupbuy.participation-exception-desk@1",
+        "flow.groupbuy.from-launch-to-refund@1",
+        "model.groupbuy.order-and-settlement@1",
+        "access.groupbuy.refund-operations@1",
+        "rule.groupbuy.state-winner-and-ownership@1"
+      ]
+    },
+    "module.marketing.red-packet": {
+      "depth": "D2",
+      "since": 48,
+      "anchors": [
+        "check.reward.redpacket-and-budget-design@1",
+        "ux.reward.promo-budget-editor@1",
+        "ux.reward.claim-terms-status@1",
+        "rule.reward.stored-money-versus-voucher@1",
+        "fn.reward.draft-budget-and-issue@1"
+      ]
+    },
+    "module.marketing.benefit-center": {
+      "depth": "D2",
+      "since": 48,
+      "anchors": [
+        "check.benefit.unknown-claim-with-redeemed-proof@1",
+        "ux.benefit.issuer-reconciliation-desk@1",
+        "scn.benefit.daily-claim-ledger-difference@1",
+        "fn.benefit.compare-authority-and-repair@1",
+        "rule.benefit.unknown-no-new-intent@1",
+        "metric.benefit.delivery-reconcile-gap@1"
+      ]
+    },
+    "module.marketing.analysis": {
+      "depth": "D2",
+      "since": 48,
+      "anchors": [
+        "check.growth.mature-orders-and-budget-gate@1",
+        "ux.growth.campaign-increment-review@1",
+        "metric.growth.net-increment-campaign@1",
+        "fn.growth.compare-effective-contribution@1",
+        "scn.growth.mature@1",
+        "scn.growth.guardrail@1"
+      ]
     }
   },
   "flows": {
@@ -1995,6 +2044,75 @@
           "from": "付款已确认",
           "to": "会员与服务恢复",
           "evidence": "普通履约结束可直接查会员权益"
+        }
+      ]
+    },
+    "flow.groupbuy.from-launch-to-refund@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "已发布",
+          "lane": "活动审核"
+        },
+        {
+          "label": "等待成团",
+          "lane": "用户与交易"
+        },
+        {
+          "label": "成团放行",
+          "lane": "订单与履约"
+        },
+        {
+          "label": "失败关闭",
+          "lane": "团服务"
+        },
+        {
+          "label": "退款处理",
+          "lane": "支付与客服"
+        },
+        {
+          "label": "对账关闭",
+          "lane": "财务与值班"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "已发布",
+          "to": "等待成团",
+          "evidence": "首个合法参与意图成功"
+        },
+        {
+          "from": "等待成团",
+          "to": "成团放行",
+          "evidence": "截止前有效付款达到团人数"
+        },
+        {
+          "from": "等待成团",
+          "to": "失败关闭",
+          "evidence": "截止前未达付款人数"
+        },
+        {
+          "from": "失败关闭",
+          "to": "退款处理",
+          "evidence": "发现已付或晚到实付的参与单"
+        },
+        {
+          "from": "退款处理",
+          "to": "退款处理",
+          "evidence": "原路线回执尚不能确认"
+        },
+        {
+          "from": "退款处理",
+          "to": "对账关闭",
+          "evidence": "账单、支付及库存均可复核"
+        },
+        {
+          "from": "成团放行",
+          "to": "对账关闭",
+          "evidence": "按原订单履约或处理按行售后"
         }
       ]
     }

@@ -1,5 +1,5 @@
 {
-  "version": "seed-47",
+  "version": "seed-48",
   "classification": {
     "terminal": [
       "terminal.ops",
@@ -1372,39 +1372,49 @@
             },
             {
               "level": "L1",
-              "title": "用户增长运营",
-              "status": "PLANNED",
+              "title": "用户增长运营的资格、分流和效果",
+              "status": "CANDIDATE",
               "children": [
                 {
                   "level": "L2",
-                  "title": "分群与准入",
-                  "status": "PLANNED",
+                  "title": "活动受众、次数和状态准入",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-352b573c5a28"
+                  "key": "planned-352b573c5a28",
+                  "definition": "按门店、会员阶段、历史领用及用户许可记录可执行资格。",
+                  "ref": "cap.growth.activity-admission@1"
                 },
                 {
                   "level": "L2",
-                  "title": "触达频控",
-                  "status": "PLANNED",
+                  "title": "营销触达频控与用户退出",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-2eaec815878f"
+                  "key": "planned-2eaec815878f",
+                  "definition": "按活动与客户端渠道控制触达节奏，尊重用户退出执行时间。",
+                  "ref": "cap.growth.contact-frequency@1"
                 },
                 {
                   "level": "L2",
-                  "title": "转化漏斗",
-                  "status": "PLANNED",
+                  "title": "从有效触达、活动参与到成交的漏斗",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-ec6e1252ef9b"
+                  "key": "planned-ec6e1252ef9b",
+                  "definition": "按同一资格和窗口统计触达、领用、支付及退款。",
+                  "ref": "cap.growth.funnel-analysis@1"
                 },
                 {
                   "level": "L2",
-                  "title": "效果对照",
-                  "status": "PLANNED",
+                  "title": "相同分母和退款窗口的效果对照",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-3e7a3204f2c9"
+                  "key": "planned-3e7a3204f2c9",
+                  "definition": "明示分组基线和成本，与媒体归因作可回查并列。",
+                  "ref": "cap.growth.compare-contribution@1"
                 }
               ],
-              "key": "planned-155570552ac7"
+              "key": "planned-155570552ac7",
+              "definition": "从商户预算到用户参与再到退款成熟统一管理各角色的决定。",
+              "ref": "cap.growth.campaign-management@1"
             },
             {
               "key": "node.cap.campaign.orchestration",
@@ -1496,7 +1506,35 @@
               "level": "L1",
               "status": "CANDIDATE",
               "ref": "cap.marketing.group-buy@1",
-              "children": []
+              "children": [
+                {
+                  "key": "node.cap.groupbuy.campaign-policy",
+                  "children": [],
+                  "level": "L2",
+                  "title": "拼团活动创建与版本冻结",
+                  "definition": "按商品、规格、渠道、时间、人数和可叠加优惠预检活动。",
+                  "ref": "cap.groupbuy.campaign-policy@1",
+                  "status": "CANDIDATE"
+                },
+                {
+                  "key": "node.cap.groupbuy.join-and-count",
+                  "children": [],
+                  "level": "L2",
+                  "title": "开团、邀约与有效座位确认",
+                  "definition": "把团链接、资格、参与意图、库存占用和可信付款绑定到可追踪座位。",
+                  "ref": "cap.groupbuy.join-and-count@1",
+                  "status": "CANDIDATE"
+                },
+                {
+                  "key": "node.cap.groupbuy.timeout-and-settlement",
+                  "children": [],
+                  "level": "L2",
+                  "title": "按团终态放行或逐参与单补偿",
+                  "definition": "团截止或达到阈值后只争抢一次终态，按参与单处理晚到付款、释放、取消、退款和复核。",
+                  "ref": "cap.groupbuy.timeout-and-settlement@1",
+                  "status": "CANDIDATE"
+                }
+              ]
             },
             {
               "key": "node.cap.marketing.new-users",
@@ -1571,39 +1609,49 @@
           "groups": [
             {
               "level": "L1",
-              "title": "活动效果实验",
-              "status": "PLANNED",
+              "title": "活动增量评估与经营复盘",
+              "status": "CANDIDATE",
               "children": [
                 {
                   "level": "L2",
-                  "title": "对照设计",
-                  "status": "PLANNED",
+                  "title": "参照活动及资格同口径对比",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-70ce22e86cfe"
+                  "key": "planned-70ce22e86cfe",
+                  "definition": "设置可比的参照和指标窗口",
+                  "ref": "cap.growth.control@1"
                 },
                 {
                   "level": "L2",
-                  "title": "互斥分流",
-                  "status": "PLANNED",
+                  "title": "互斥与重复参与听证",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-78790252e380"
+                  "key": "planned-78790252e380",
+                  "definition": "区分用户在多个活动的资格和处理策略",
+                  "ref": "cap.growth.overlap@1"
                 },
                 {
                   "level": "L2",
-                  "title": "护栏与提前停止",
-                  "status": "PLANNED",
+                  "title": "活动预算和退款护栏止损",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-3f02e1d045e7"
+                  "key": "planned-3f02e1d045e7",
+                  "definition": "当异常成本持续或发生重复发放时暂停新流量",
+                  "ref": "cap.growth.guardrail@1"
                 },
                 {
                   "level": "L2",
-                  "title": "复盘",
-                  "status": "PLANNED",
+                  "title": "观察成熟与经营复盘",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-bc811c8bd599"
+                  "key": "planned-bc811c8bd599",
+                  "definition": "资格、纳入窗口、退款和活动成本可以重做",
+                  "ref": "cap.growth.mature@1"
                 }
               ],
-              "key": "planned-63faeb73464c"
+              "key": "planned-63faeb73464c",
+              "definition": "给商家建立固定对照、资格、互斥分流、风险停止和经退款修正的经营读数。",
+              "ref": "cap.growth.incrementality@1"
             },
             {
               "key": "node.cap.marketing.analysis",
@@ -1707,21 +1755,41 @@
               "title": "红包",
               "domain": "domain.marketing",
               "refs": [
-                "cap.marketing.red-packet@1"
+                "cap.marketing.red-packet@1",
+                "scn.coupon.budget-exhausted@1",
+                "cap.benefit.delivery-ledger@1",
+                "scn.reward.claim-with-cash-or-credit@1",
+                "fn.reward.draft-budget-and-issue@1",
+                "rule.reward.stored-money-versus-voucher@1",
+                "ux.reward.promo-budget-editor@1",
+                "ux.reward.claim-terms-status@1",
+                "case.reward.redpacket-product-differences@1",
+                "check.reward.redpacket-and-budget-design@1",
+                "cap.coupon.claim-eligibility@1",
+                "rule.coupon.claim-window@1",
+                "cap.coupon.funding-halt@1",
+                "ux.coupon.issuance-control@1"
               ],
-              "definition": "按活动批次主持可领取红包的分配、确认、领取和过期回收。",
+              "definition": "先把可核销抵扣券、活动页面的红包样式与可入账现金区分，再办理资格、发放、预算与账单。",
               "objects": [
-                "活动运营和符合条件的用户"
+                "活动红包规则",
+                "券批次",
+                "现金受理单",
+                "用户资格",
+                "出资与额度",
+                "回执流水"
               ],
               "lifecycle": [
-                "配置额面类型与预算",
-                "验证领取资格",
-                "发放并确认",
-                "过期核对未领余量"
+                "准备与审核",
+                "抽样和预检",
+                "领取与确认",
+                "核销或到账",
+                "到期、退款和对账"
               ],
               "gaps": [
-                "现金类监管范围与提现边界待领域核验"
-              ]
+                "本批 D2 仅验收普通抵扣权益及现金分流设计；站点营销现金资质、实名合规、税务等另行核验。"
+              ],
+              "researchPack": "pkg.module.marketing-reward-claim@1"
             },
             {
               "key": "module.marketing.bundle-gift",
@@ -1877,21 +1945,54 @@
               "title": "拼团",
               "domain": "domain.marketing",
               "refs": [
-                "cap.marketing.group-buy@1"
+                "cap.marketing.group-buy@1",
+                "cap.campaign.resource-quota@1",
+                "scn.campaign.final-unit@1",
+                "fn.payment.submit-refund@1",
+                "rule.payment.evidence-before-fulfillment@1",
+                "cap.groupbuy.campaign-policy@1",
+                "cap.groupbuy.join-and-count@1",
+                "cap.groupbuy.timeout-and-settlement@1",
+                "scn.groupbuy.prepare-3-person-campaign@1",
+                "scn.groupbuy.final-seat-two-requests@1",
+                "scn.groupbuy.expire-and-cash-late@1",
+                "scn.groupbuy.formed-split-order@1",
+                "fn.groupbuy.validate-and-publish@1",
+                "fn.groupbuy.reserve-seat-and-read@1",
+                "fn.groupbuy.reconcile-participation-refunds@1",
+                "rule.groupbuy.state-winner-and-ownership@1",
+                "ux.groupbuy.campaign-release-workbench@1",
+                "ux.groupbuy.consumer-join-progress@1",
+                "ux.groupbuy.participation-exception-desk@1",
+                "flow.groupbuy.from-launch-to-refund@1",
+                "model.groupbuy.order-and-settlement@1",
+                "access.groupbuy.refund-operations@1",
+                "case.groupbuy.prepay-versus-preauth@1",
+                "metric.groupbuy.funnel-and-resources@1",
+                "check.groupbuy.failure-race-and-settlement@1"
               ],
-              "definition": "按团记录成员、达标时间与归还义务，让未成团交易可核对。",
+              "definition": "普通实体商品预收款拼团。活动版本、团、参与单、订单、库存和退款各有终态；退款及售后按原交易处理。",
               "objects": [
-                "消费者发起团并邀请其他参与者"
+                "活动版本",
+                "团实例",
+                "参与意图",
+                "支付尝试",
+                "活动商品配额",
+                "订单行",
+                "退款凭证"
               ],
               "lifecycle": [
-                "创建团",
-                "受理成员",
-                "比较有效人数及截止时间",
-                "成团确认或进入退款"
+                "配置与预检",
+                "发起及参与",
+                "等待有效支付",
+                "成团放行或失败异步补偿",
+                "履约与售后",
+                "对账复盘"
               ],
               "gaps": [
-                "跨渠道重复参与和团长退出规则待核验"
-              ]
+                "实际合同退款、预授权地区变体、争议仲裁与账务入账由渠道和财务核验。"
+              ],
+              "researchPack": "pkg.module.groupbuy-operations@1"
             },
             {
               "key": "module.marketing.new-users",
@@ -2018,7 +2119,33 @@
               "refs": [
                 "rule.draw.pool@1",
                 "scn.coupon.budget-exhausted@1",
-                "scn.draw.prize-preflight@1"
+                "scn.draw.prize-preflight@1",
+                "metric.groupbuy.funnel-and-resources@1",
+                "ux.groupbuy.participation-exception-desk@1",
+                "fn.groupbuy.reconcile-participation-refunds@1",
+                "case.groupbuy.prepay-versus-preauth@1",
+                "flow.groupbuy.from-launch-to-refund@1",
+                "check.groupbuy.failure-race-and-settlement@1",
+                "fn.reward.draft-budget-and-issue@1",
+                "ux.reward.promo-budget-editor@1",
+                "case.reward.redpacket-product-differences@1",
+                "rule.reward.stored-money-versus-voucher@1",
+                "metric.benefit.delivery-reconcile-gap@1",
+                "ux.benefit.issuer-reconciliation-desk@1"
+              ],
+              "definition": "营销活动的营销预算与经营复核。",
+              "objects": [
+                "活动版本",
+                "资源流水",
+                "异常回执"
+              ],
+              "lifecycle": [
+                "规则冻结",
+                "履约",
+                "补偿与复核"
+              ],
+              "gaps": [
+                "实际商户权限和经营数据需要授权核验。"
               ]
             },
             {
@@ -2026,7 +2153,18 @@
               "title": "活动风控",
               "domain": "domain.risk",
               "refs": [
-                "cap.marketing.risk@1"
+                "cap.marketing.risk@1",
+                "rule.groupbuy.state-winner-and-ownership@1",
+                "fn.groupbuy.reserve-seat-and-read@1",
+                "ux.groupbuy.participation-exception-desk@1",
+                "metric.groupbuy.funnel-and-resources@1",
+                "flow.groupbuy.from-launch-to-refund@1",
+                "check.groupbuy.failure-race-and-settlement@1",
+                "rule.reward.stored-money-versus-voucher@1",
+                "fn.reward.draft-budget-and-issue@1",
+                "ux.growth.campaign-increment-review@1",
+                "scn.growth.guardrail@1",
+                "fn.growth.compare-effective-contribution@1"
               ],
               "definition": "按可披露的规则解释风险拒绝、待复核与已授权的决定。",
               "objects": [
@@ -2049,21 +2187,47 @@
               "title": "营销分析",
               "domain": "domain.experiment",
               "refs": [
-                "cap.marketing.analysis@1"
+                "cap.marketing.analysis@1",
+                "metric.search.experiment-integrity@1",
+                "metric.groupbuy.funnel-and-resources@1",
+                "metric.benefit.delivery-reconcile-gap@1",
+                "cap.growth.incrementality@1",
+                "cap.growth.control@1",
+                "scn.growth.control@1",
+                "cap.growth.overlap@1",
+                "scn.growth.overlap@1",
+                "cap.growth.guardrail@1",
+                "scn.growth.guardrail@1",
+                "cap.growth.mature@1",
+                "scn.growth.mature@1",
+                "fn.growth.compare-effective-contribution@1",
+                "metric.growth.net-increment-campaign@1",
+                "ux.growth.campaign-increment-review@1",
+                "case.growth.attribution-compare-increment@1",
+                "check.growth.mature-orders-and-budget-gate@1",
+                "metric.coupon.cost-utilization@1",
+                "scn.campaign.variance-after-close@1"
               ],
-              "definition": "对齐同版本活动的事件口径、成本及有效结果，支持经营复盘。",
+              "definition": "对活动的资格、参与、支付、退款、补贴和增量指标用一套窗口解释，保留经营停试和责任交接。",
               "objects": [
-                "经营分析员和预算负责人"
+                "活动版本",
+                "有效曝光和分组",
+                "营销路径",
+                "实收退款",
+                "预算归因",
+                "实验读数"
               ],
               "lifecycle": [
-                "冻结事件定义与观察窗",
-                "核对有效事件及成本",
-                "分组分析",
-                "列出偏差"
+                "基线",
+                "分组与曝光",
+                "停或续",
+                "成熟及对账",
+                "经营复盘"
               ],
               "gaps": [
-                "跨渠道归因、实验样本与预算跨期政策待研究"
-              ]
+                "媒体外转和跨端归因仍需数据授权；实验应有样本量与长期成本走查。"
+              ],
+              "researchPack": "pkg.module.growth-mature-campaign@1"
             },
             {
               "key": "module.marketing.campaign-center",
@@ -2097,7 +2261,26 @@
                 "cap.campaign.resource-quota@1",
                 "fn.campaign.reserve-units@1",
                 "fn.benefit.reconcile-intent@1",
-                "ux.benefit.consumer-receipt@1"
+                "ux.benefit.consumer-receipt@1",
+                "ux.groupbuy.campaign-release-workbench@1",
+                "fn.groupbuy.validate-and-publish@1",
+                "case.groupbuy.prepay-versus-preauth@1",
+                "flow.groupbuy.from-launch-to-refund@1",
+                "check.groupbuy.failure-race-and-settlement@1",
+                "cap.growth.campaign-management@1",
+                "scn.growth.campaign-management@1",
+                "cap.growth.activity-admission@1",
+                "scn.growth.activity-admission@1",
+                "cap.growth.contact-frequency@1",
+                "scn.growth.contact-frequency@1",
+                "cap.growth.funnel-analysis@1",
+                "scn.growth.funnel-analysis@1",
+                "cap.growth.compare-contribution@1",
+                "scn.growth.compare-contribution@1",
+                "ux.growth.campaign-increment-review@1",
+                "metric.growth.net-increment-campaign@1",
+                "fn.growth.compare-effective-contribution@1",
+                "case.growth.attribution-compare-increment@1"
               ],
               "definition": "按可审活动版本组织目标、资格、奖励与各域回执，面向运营提供发布和停止入口。",
               "objects": [
@@ -2132,27 +2315,37 @@
                 "cap.benefit.delivery-ledger@1",
                 "fn.benefit.reconcile-intent@1",
                 "scn.benefit.grant-unknown@1",
-                "ux.benefit.consumer-receipt@1"
+                "ux.benefit.consumer-receipt@1",
+                "scn.benefit.daily-claim-ledger-difference@1",
+                "fn.benefit.compare-authority-and-repair@1",
+                "rule.benefit.unknown-no-new-intent@1",
+                "ux.benefit.issuer-reconciliation-desk@1",
+                "metric.benefit.delivery-reconcile-gap@1",
+                "check.benefit.unknown-claim-with-redeemed-proof@1",
+                "cap.coupon.redemption-reversal@1",
+                "scn.coupon.pending-payment@1",
+                "rule.coupon.line-allocation@1"
               ],
-              "definition": "接收已确认的活动或会员权益授权，保存发放、领取、使用、撤销和人工补偿。",
+              "definition": "沿原权益意图办理发放、查询、撤销、对账和异常补偿，区分活动中心与实际渠道凭证。",
               "objects": [
-                "权益定义",
-                "发放意图",
-                "领取资格",
-                "权益实例",
-                "核销回执",
-                "恢复记录"
+                "业务意图",
+                "用户资格",
+                "发放凭证",
+                "权益批次",
+                "外部回执",
+                "退款或拒绝原因"
               ],
               "lifecycle": [
-                "授权",
-                "发放",
-                "领取",
-                "核销或过期",
-                "撤销或补偿"
+                "已受理",
+                "发放未知",
+                "渠道确定",
+                "完成或差异",
+                "补偿与复验"
               ],
               "gaps": [
-                "现金、折扣、赠品和会员权益须分别确认许可与入账语义"
-              ]
+                "正式凭证保留期限、特殊券回收和资金授权待领域核验。"
+              ],
+              "researchPack": "pkg.module.benefit-delivery-receipts@1"
             },
             {
               "key": "module.marketing.campaign-stock",
@@ -2161,7 +2354,13 @@
               "refs": [
                 "cap.campaign.resource-quota@1",
                 "fn.campaign.reserve-units@1",
-                "scn.campaign.final-unit@1"
+                "scn.campaign.final-unit@1",
+                "scn.groupbuy.final-seat-two-requests@1",
+                "flow.groupbuy.from-launch-to-refund@1",
+                "ux.groupbuy.participation-exception-desk@1",
+                "case.groupbuy.prepay-versus-preauth@1",
+                "fn.groupbuy.reserve-seat-and-read@1",
+                "check.groupbuy.failure-race-and-settlement@1"
               ],
               "definition": "为活动保留参与名额、赠品或奖品配额，核对库存权威回执。",
               "objects": [

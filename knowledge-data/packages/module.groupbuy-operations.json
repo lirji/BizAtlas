@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-48",
+  "id": "pkg.module.groupbuy-operations",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "普通预收款拼团的活动、用户与异常补偿",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "普通实体商品预收款拼团。活动版本、团、参与单、订单、库存和退款各有终态；退款及售后按原交易处理。",
+  "members": [
+    {
+      "ref": "cap.groupbuy.campaign-policy@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.groupbuy.join-and-count@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.groupbuy.timeout-and-settlement@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "scn.groupbuy.prepare-3-person-campaign@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "scn.groupbuy.final-seat-two-requests@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "scn.groupbuy.expire-and-cash-late@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "scn.groupbuy.formed-split-order@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "fn.groupbuy.validate-and-publish@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "fn.groupbuy.reserve-seat-and-read@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "fn.groupbuy.reconcile-participation-refunds@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "rule.groupbuy.state-winner-and-ownership@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "ux.groupbuy.campaign-release-workbench@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "ux.groupbuy.consumer-join-progress@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "ux.groupbuy.participation-exception-desk@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "flow.groupbuy.from-launch-to-refund@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "model.groupbuy.order-and-settlement@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "access.groupbuy.refund-operations@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "case.groupbuy.prepay-versus-preauth@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "metric.groupbuy.funnel-and-resources@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "check.groupbuy.failure-race-and-settlement@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    }
+  ],
+  "relations": [
+    "rel.cap.groupbuy.campaign-policy.has-scenario.scn.groupbuy.prepare-3-person-campaign@1",
+    "rel.cap.groupbuy.join-and-count.has-scenario.scn.groupbuy.final-seat-two-requests@1",
+    "rel.cap.groupbuy.timeout-and-settlement.has-scenario.scn.groupbuy.expire-and-cash-late@1",
+    "rel.cap.groupbuy.timeout-and-settlement.has-scenario.scn.groupbuy.formed-split-order@1",
+    "rel.scn.groupbuy.prepare-3-person-campaign.realized-by.fn.groupbuy.validate-and-publish@1",
+    "rel.scn.groupbuy.final-seat-two-requests.realized-by.fn.groupbuy.reserve-seat-and-read@1",
+    "rel.scn.groupbuy.expire-and-cash-late.realized-by.fn.groupbuy.reconcile-participation-refunds@1",
+    "rel.rule.groupbuy.state-winner-and-ownership.governs.fn.groupbuy.reconcile-participation-refunds@1",
+    "rel.ux.groupbuy.campaign-release-workbench.related-to.fn.groupbuy.validate-and-publish@1",
+    "rel.ux.groupbuy.consumer-join-progress.related-to.fn.groupbuy.reserve-seat-and-read@1",
+    "rel.ux.groupbuy.participation-exception-desk.related-to.fn.groupbuy.reconcile-participation-refunds@1",
+    "rel.check.groupbuy.failure-race-and-settlement.related-to.flow.groupbuy.from-launch-to-refund@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "实际合同退款、预授权地区变体、争议仲裁与账务入账由渠道和财务核验。"
+  ],
+  "reviewTrigger": "来源、授权、边界或实际流程变化时复核"
+}

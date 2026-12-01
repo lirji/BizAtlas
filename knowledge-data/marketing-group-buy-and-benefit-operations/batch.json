@@ -1,0 +1,2239 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-48",
+  "batchId": "batch.marketing-group-buy-and-benefit-operations",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "cap.groupbuy.campaign-policy",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "拼团活动创建与版本冻结",
+      "summary": "按商品、规格、渠道、时间、人数和可叠加优惠预检活动。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "普通实体商品预收款拼团。活动版本、团、参与单、订单、库存和退款各有终态；退款及售后按原交易处理。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "团队能预览成团及失败条款，并用指定版本发布。",
+        "boundary": "普通货品预收款。预授权活动另行配置。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按商品、规格、渠道、时间、人数和可叠加优惠预检活动。"
+        }
+      ]
+    },
+    {
+      "id": "cap.groupbuy.join-and-count",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "开团、邀约与有效座位确认",
+      "summary": "把团链接、资格、参与意图、库存占用和可信付款绑定到可追踪座位。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "普通实体商品预收款拼团。活动版本、团、参与单、订单、库存和退款各有终态；退款及售后按原交易处理。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "可查看有效参团数量、截止和个人状态。",
+        "boundary": "每人一次及无法提前取消是本文演练策略，实际政策需核验。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "把团链接、资格、参与意图、库存占用和可信付款绑定到可追踪座位。"
+        }
+      ]
+    },
+    {
+      "id": "cap.groupbuy.timeout-and-settlement",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "按团终态放行或逐参与单补偿",
+      "summary": "团截止或达到阈值后只争抢一次终态，按参与单处理晚到付款、释放、取消、退款和复核。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "普通实体商品预收款拼团。活动版本、团、参与单、订单、库存和退款各有终态；退款及售后按原交易处理。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "售后有退款或履约的权威凭证。",
+        "boundary": "团成功与某单是否已退款分别管理。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "团截止或达到阈值后只争抢一次终态，按参与单处理晚到付款、释放、取消、退款和复核。"
+        }
+      ]
+    },
+    {
+      "id": "scn.groupbuy.prepare-3-person-campaign",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "三人成团活动的库存、限购与用户政策预检",
+      "summary": "商品活动先说明需要几人、什么款、结束时怎么办。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "普通实体商品预收款拼团。活动版本、团、参与单、订单、库存和退款各有终态；退款及售后按原交易处理。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "运营拟做杯组活动：构拟每团 3 个已确认参与，单价 ¥39、可用活动量 30 份、团计时 20 分钟。",
+        "path": "选择 SKU、区域、活动总时限及个人限购；比对库存、渠道资格及与满减互斥。预览失败退款和先确认个人付款的对客文案，审批冻结。",
+        "outcome": "活动编号和冻结版本可回查；过期、缺货和规则未公示时能阻止发布。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "商品活动先说明需要几人、什么款、结束时怎么办。"
+        }
+      ]
+    },
+    {
+      "id": "scn.groupbuy.final-seat-two-requests",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "开团后两名受邀者争同一最后席位",
+      "summary": "并发到达时有效席位、用户还剩几席和实际收款对齐。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "普通实体商品预收款拼团。活动版本、团、参与单、订单、库存和退款各有终态；退款及售后按原交易处理。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "已有两份有效支付。一名用户重复提交，另一人同时进入。",
+        "path": "读活动版本和资格，按参与意图占一个合法席位及一份商品，确保重复返回原凭证；可信收款与席位版本匹配后才计人数。",
+        "outcome": "只允许一个合法末席进入本团，未拿到席位显示当前状态或其他可开团入口。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "并发到达时有效席位、用户还剩几席和实际收款对齐。"
+        }
+      ]
+    },
+    {
+      "id": "scn.groupbuy.expire-and-cash-late",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "团先失败，最后一位又收到迟到扣款回执",
+      "summary": "关闭团、释放库存及原路退款需按独立确认与对账顺序走。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "普通实体商品预收款拼团。活动版本、团、参与单、订单、库存和退款各有终态；退款及售后按原交易处理。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "倒计时结束只确认两笔各 ¥39；第三笔状态未知。到期后渠道又确认这 ¥39。",
+        "path": "以关闭团赢家记录维持失败；退已支付的两单，第三笔从待确认进入待退款；库存按各参与单释放，支付未知时按独立占用记录执行已定义关闭策略。仅按原支付申请一次退款。",
+        "outcome": "三笔收到可信退款确认才显示实际退 ¥117；退款处理中继续给服务入口。没有重复扣回配额和生成履约。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "关闭团、释放库存及原路退款需按独立确认与对账顺序走。"
+        }
+      ]
+    },
+    {
+      "id": "scn.groupbuy.formed-split-order",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "成团后三人有三个履约订单，某一人退货",
+      "summary": "成团只是履约放行条件，独立订单继续用自己的支付与售后。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "普通实体商品预收款拼团。活动版本、团、参与单、订单、库存和退款各有终态；退款及售后按原交易处理。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "构拟活动形成三笔参与款与订单，其中 B 发货后退一件。",
+        "path": "核对团的成团版本和原支付，逐单发货。对 B 查询原订单行、仓库验收、退款状态以及活动成本回收。",
+        "outcome": "A、C 的团价和配送不变；团成功历史保持，B 的退货另记。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "成团只是履约放行条件，独立订单继续用自己的支付与售后。"
+        }
+      ]
+    },
+    {
+      "id": "fn.groupbuy.validate-and-publish",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "预检并按冻结活动版本发布",
+      "summary": "输出可对客说明及运营正式发布回执。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "普通实体商品预收款拼团。活动版本、团、参与单、订单、库存和退款各有终态；退款及售后按原交易处理。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "SKU 与活动量，现货、每团人数、单人限购、时间、渠道和并行活动，定价、失败及售后文案",
+        "behavior": "贴出活动版本及资格详情；预算、配额和搭配规则各有校验理由；审批指纹关联全部重要字段。运营修改重要条款时提新版本，只对后续参与适用。",
+        "outcome": "产生一份审批快照、用户端活动说明及重复发布回执。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "输出可对客说明及运营正式发布回执。"
+        }
+      ]
+    },
+    {
+      "id": "fn.groupbuy.reserve-seat-and-read",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "预占席位及按原参与意图查进度",
+      "summary": "提供接近截止时的可靠状态和下一步。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "普通实体商品预收款拼团。活动版本、团、参与单、订单、库存和退款各有终态；退款及售后按原交易处理。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "活动号及版本、团号、用户主体、SKU、参与意图、资格、库存和付款凭据",
+        "behavior": "校验到期、用户与活动状态；原子地提交有效预占或返回已满，并读取原占用凭证。付款确认时重查当前团版本及资格。",
+        "outcome": "展示有效人数和本人等待或已确认、截止时刻，以及已满后可参与的新团条件。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "提供接近截止时的可靠状态和下一步。"
+        }
+      ]
+    },
+    {
+      "id": "fn.groupbuy.reconcile-participation-refunds",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "查参与单、释放和退款并处理异常队列",
+      "summary": "客服根据权限读取对应款项，财务按原路复核，不关错整单。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "普通实体商品预收款拼团。活动版本、团、参与单、订单、库存和退款各有终态；退款及售后按原交易处理。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "团终态、参与意图、有效库存占用、支付及退款凭证、回执时间和返还原因",
+        "behavior": "重放原作用键，不重复申请或成功标记；把晚到、退款失败和对账差按责任分派。补偿受理后继续查渠道。仓库放行仍验证订单及支付。",
+        "outcome": "退款待查、已确认、规则核验失败各可追踪，人工决定具有审批与前后版本。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "客服根据权限读取对应款项，财务按原路复核，不关错整单。"
+        }
+      ]
+    },
+    {
+      "id": "rule.groupbuy.state-winner-and-ownership",
+      "version": 1,
+      "type": "RULE",
+      "title": "团关闭只有一个赢家，按原参与单补偿",
+      "summary": "团级以同一版本判断形成一次成功或失败；成功要求截止前合格且可信的付款并满足席位、活动库存。失败确定后任何迟到付款走同一参与单退款。库存释放及到账分别消费自己的唯一凭证。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "普通实体商品预收款拼团。活动版本、团、参与单、订单、库存和退款各有终态；退款及售后按原交易处理。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "到期关闭会与最后一个确认付款同时发生。",
+        "decision": "团级以同一版本判断形成一次成功或失败；成功要求截止前合格且可信的付款并满足席位、活动库存。失败确定后任何迟到付款走同一参与单退款。库存释放及到账分别消费自己的唯一凭证。",
+        "counterexample": "失败后异步收到付款改变团终态，或请求超时后重新创建退款，都会让可履约、库存或资金发生重复。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "团级以同一版本判断形成一次成功或失败；成功要求截止前合格且可信的付款并满足席位、活动库存。失败确定后任何迟到付款走同一参与单退款。库存释放及到账分别消费自己的唯一凭证。"
+        }
+      ]
+    },
+    {
+      "id": "ux.groupbuy.campaign-release-workbench",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "拼团活动配置和规则预演",
+      "summary": "验证三人团在成功、失败和库存不足时分别会对用户承诺什么。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "普通实体商品预收款拼团。活动版本、团、参与单、订单、库存和退款各有终态；退款及售后按原交易处理。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "验证三人团在成功、失败和库存不足时分别会对用户承诺什么。",
+        "navigation": "营销中心 / 拼团 / 活动配置",
+        "layout": "左侧活动条件配置，右侧逐条预演，最后一步看审核、发布以及当前版本影响。",
+        "elements": "活动 SKU、地区与名额用于对应真实可售和活动专属配额。成团人数、限购和时窗用于明确截止及同一账户的标准。金额及互斥条款用于使结算条款和公示可追溯。失败退款及售后说明用于明确原付款和服务入口。预演及审批签名用于指向发布版本与结果。",
+        "actions": "预演开团和失败两条规则。展示可审阅的消费者端说明及不可发布原因。发布冻结条款。生成有效版本和生效回执。",
+        "states": "同商品配额或活动互斥冲突。说明冲突活动来源。回商品范围或调整队列后重新预检。审批后配置被修改。原审批无法发布。保留老团规则，对新版本重新审批。",
+        "permissions": "运营可预演。审批人只能在商户及地理范围内批准活动，不可操作支付或退款。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "验证三人团在成功、失败和库存不足时分别会对用户承诺什么。"
+        }
+      ]
+    },
+    {
+      "id": "ux.groupbuy.consumer-join-progress",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "开团邀请、参团进度和个人退款",
+      "summary": "在倒计时和可用席位下决定加入，事后从原团查本人的支付、订单及退款。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "普通实体商品预收款拼团。活动版本、团、参与单、订单、库存和退款各有终态；退款及售后按原交易处理。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "在倒计时和可用席位下决定加入，事后从原团查本人的支付、订单及退款。",
+        "navigation": "活动 / 拼团 / 参团进度",
+        "layout": "移动端在首屏呈现拼团目标、已确认人数、本人的动作和关闭时刻。匿名只看活动规则，身份确认后展示本人交易。",
+        "elements": "活动版本和有效席位用于使用户知道还有几人达到条件。截止时间和收费规则用于确定何时收款以及失败处理。本人参与、付款或受理编号用于查看个人结果和恢复入口。当前可继续动作用于按团和个人状态显示。",
+        "actions": "参团或查询同一参与。返回原参与凭证和下一步。",
+        "states": "团满或库存不足。下单意图未确认，不显示已扣款。回活动查看其他合法团。第三方付款结果待确认。用户仍能离开并从订单恢复。查询原凭证，暂停重复提交。团到期未达到条件。按个人凭证显示退款状态。进入本人退款详情。",
+        "permissions": "他人只显示不含身份的数据；个人支付、退款和服务需本人，客服按授权访问。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "在倒计时和可用席位下决定加入，事后从原团查本人的支付、订单及退款。"
+        }
+      ]
+    },
+    {
+      "id": "ux.groupbuy.participation-exception-desk",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "拼团参与单与异常补偿工作台",
+      "summary": "定位团的终态与某笔退款的真实进度；允许授权角色看原因并处理差异。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "普通实体商品预收款拼团。活动版本、团、参与单、订单、库存和退款各有终态；退款及售后按原交易处理。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "定位团的终态与某笔退款的真实进度；允许授权角色看原因并处理差异。",
+        "navigation": "营销中心 / 拼团 / 参团记录与异常",
+        "layout": "活动列表按日期、版本、团状态筛选。团详情分参与、库存、支付和退款，保留异常清单和导向原单。",
+        "elements": "活动、团与快照用于区分同活动多团及截止版本。团与参与单各自状态用于区分团失败、单笔已付及退款进行中。实付及最近共识时间用于处理晚到回执及原路金额。原退款、库存释放和处置证据用于以原凭证继续查明结果。",
+        "actions": "查询同一退款与库存凭证。明示已释放、已退、未确认及失败的各自登记。",
+        "states": "迟到付款需补偿。团失败保持，按参与单推进。用原渠道和金额发起一次补偿。退款仍在处理。库存可能已释放但退款未到账。回查该笔渠道和账单，保留客服任务。",
+        "permissions": "客服只查脱敏凭证。财务复核具备原交易查询权限；人工补偿有审批，不允许编辑团结果。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "定位团的终态与某笔退款的真实进度；允许授权角色看原因并处理差异。"
+        }
+      ]
+    },
+    {
+      "id": "flow.groupbuy.from-launch-to-refund",
+      "version": 1,
+      "type": "FLOW",
+      "title": "从创建拼团到履约或原路退款",
+      "summary": "预收款拼团运营、消费者、支付及库存之间的责任交接。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "普通实体商品预收款拼团。活动版本、团、参与单、订单、库存和退款各有终态；退款及售后按原交易处理。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "从三个席位的活动发布到成团履约或失败退款，含晚付款分支。",
+        "steps": "已发布；等待成团；成团放行；失败关闭；退款处理；对账关闭",
+        "branches": "关团和付款可能不同序；退货不会改写当时成团；退款可能明确失败，客服进入审批与补偿；首个合法参与意图成功；截止前有效付款达到团人数；截止前未达付款人数；发现已付或晚到实付的参与单；原路线回执尚不能确认；账单、支付及库存均可复核；按原订单履约或处理按行售后"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "预收款拼团运营、消费者、支付及库存之间的责任交接。"
+        }
+      ]
+    },
+    {
+      "id": "model.groupbuy.order-and-settlement",
+      "version": 1,
+      "type": "DOMAIN_MODEL",
+      "title": "团版本、参与意图和补偿凭证的建模",
+      "summary": "团的成败决定是否有资格履约；各参与单、支付和退款分别保留权威状态。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "普通实体商品预收款拼团。活动版本、团、参与单、订单、库存和退款各有终态；退款及售后按原交易处理。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "entities": "ActivityVersion 给条件，Group 给终态，ParticipationIntent 给用户、席位和订单行，PaymentAttempt、StockHold、RefundIntent 挂到原参与。",
+        "invariants": "同一活动版本及团只准写一次成功或失败终态。每个活动版本与主体按已公示规则参与，库存按独立流入流出校验不负，退款合计不超过原已确认实付。事件仅持允许字段和稳定回执 ID；重复、断序、回放按对象及版本去重。",
+        "identity": "活动版本与团键固定业务配置和终态；以原参与意图作为席位、订单、支付和库存关联。原支付与本次补偿用途唯一标识退款，不以用户可见流水名称去重。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "团的成败决定是否有资格履约；各参与单、支付和退款分别保留权威状态。"
+        }
+      ]
+    },
+    {
+      "id": "access.groupbuy.refund-operations",
+      "version": 1,
+      "type": "ACCESS_PATTERN",
+      "title": "运营、客服和财务的拼团最小权限",
+      "summary": "查状态、审批活动与处理退款使用各自职责，并按商户和活动限制范围。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "普通实体商品预收款拼团。活动版本、团、参与单、订单、库存和退款各有终态；退款及售后按原交易处理。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "subjects": "顾客、活动运营、审核、客服、财务复核和渠道对账值班。",
+        "policy": "顾客只读本人凭证。运营预检、建活动，审核绑定冻结版本批准。客服读取对应受理单脱敏证据。财务依已批准的补偿和原渠道能力归档。",
+        "denials": "运营不能手动改团终态、实收体或用户退款去向。客服不可跨商户查询或通过重试生成新补偿；授权变更后回查最小记录。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "查状态、审批活动与处理退款使用各自职责，并按商户和活动限制范围。"
+        }
+      ]
+    },
+    {
+      "id": "case.groupbuy.prepay-versus-preauth",
+      "version": 1,
+      "type": "CASE",
+      "title": "先支付拼团与预授权直播拼团",
+      "summary": "根据有效付款定义调整消费者文案、库存锁定与失败补偿。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "普通实体商品预收款拼团。活动版本、团、参与单、订单、库存和退款各有终态；退款及售后按原交易处理。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "国内普通多人拼团和美国 TikTok Shop LIVE Group Deal 对照。增加库存代码和异步退款的实现作为参考。",
+        "observation": "预收款型要处理失败原支付退回。美国公开直播文档描述先授权、成团才扣款；未满通常不扣款，成团后个别支付失败走单独续付。库存分配/释放与团终态是不同的账。",
+        "limits": "不同站点、产品配置和行业会改变取消条件、库存占用时机与退款。Saleor 代码是通用库存，不承担拼团支付；仅读公开页面与源码。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "根据有效付款定义调整消费者文案、库存锁定与失败补偿。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "有赞多人拼团的官方操作指导覆盖活动管理及查找相关订单的流程。",
+          "evidence": [
+            {
+              "source": "src.youzan.group-buy-merchant-guide",
+              "locator": "后台活动配置及拼团订单处理章节",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "有赞公开说明在该普通多人拼团规则下，待成团是否能退款与最终团状态、活动有效性及模拟成团配置有关。",
+          "evidence": [
+            {
+              "source": "src.youzan.group-buy-pending-refund",
+              "locator": "待成团、成团失败和已成团的退款问答",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c4",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "美国 LIVE Group Deal 参团先预授权，到达门槛后扣款；未满不扣款，成团后个别扣款失败提供第二次付款。",
+          "evidence": [
+            {
+              "source": "src.tiktokshop.us-live-group-deal",
+              "locator": "What Is Group Deal、#11 和 #12",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c5",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Saleor 3.23.0 中仓储分配接受地区、渠道及是否读取占用等条件，分配和释放依据订单行和库存记录。",
+          "evidence": [
+            {
+              "source": "src.saleor.warehouse-allocation-3230",
+              "locator": "warehouse/management.py::allocate_stocks / decrease_allocations",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c6",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Stripe 文档明确退款可以等待或失败，并由渠道状态或事件追踪。",
+          "evidence": [
+            {
+              "source": "src.stripe.refund-reconciliation",
+              "locator": "Refund requests 和 failed refunds",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "metric.groupbuy.funnel-and-resources",
+      "version": 1,
+      "type": "METRIC",
+      "title": "拼团有效参与、成团率与实际耗用",
+      "summary": "每个团、席位、订单和财务回执只有一条有效统计口径。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "普通实体商品预收款拼团。活动版本、团、参与单、订单、库存和退款各有终态；退款及售后按原交易处理。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "population": "归集同渠道与活动版本，在团截止及退款点齐的窗口观察。成团率以已终结团为分母；分开观察邀请、有效参团、成团、已付、已履约和异常。",
+        "calculation": "构拟 20 个团到期，其中 12 成团，成团率 60%。已付 ¥117 的失败团最终确认退 ¥117 时净实收 0；单列已核销补贴和到账前仍在途的退款。",
+        "exclusions": "同一次重复邀约或付款通知去重。客服补偿、模拟数据、迟到更正和经营复盘的未成熟样本单列。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "每个团、席位、订单和财务回执只有一条有效统计口径。"
+        }
+      ]
+    },
+    {
+      "id": "check.groupbuy.failure-race-and-settlement",
+      "version": 1,
+      "type": "CHECK",
+      "title": "三人成团末位竞争、迟到付款与售后研发走查",
+      "summary": "一次终态和一次有效占用或释放。前两人付款、第 3 人晚到时团失败保留；原退款只申请一次，三个 ¥39 可信退款合计 ¥117。成功团的 A 与 C 订单不受 B 售后影响。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "普通实体商品预收款拼团。活动版本、团、参与单、订单、库存和退款各有终态；退款及售后按原交易处理。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "活动版本 V3，3 席，30 件，每人¥39；模拟第 2、3 笔、两名末席请求及过期消息。",
+        "action": "核对运营配置与消费者文案。并行提交末席、重复支付、乱序消息、团截止、库存拒绝和退款超时。分别走一单退款不影响其余两单，关团失败后补齐三笔原付款。查看拒绝越权退款及财务对账。",
+        "assertions": "一次终态和一次有效占用或释放。前两人付款、第 3 人晚到时团失败保留；原退款只申请一次，三个 ¥39 可信退款合计 ¥117。成功团的 A 与 C 订单不受 B 售后影响。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "一次终态和一次有效占用或释放。前两人付款、第 3 人晚到时团失败保留；原退款只申请一次，三个 ¥39 可信退款合计 ¥117。成功团的 A 与 C 订单不受 B 售后影响。"
+        }
+      ]
+    },
+    {
+      "id": "scn.reward.claim-with-cash-or-credit",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "活动页红包是购物抵扣还是现金",
+      "summary": "用户领取前知道面额、条件、是否需要确认，运营按类型出不同账。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "先把可核销抵扣券、活动页面的红包样式与可入账现金区分，再办理资格、发放、预算与账单。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "运营用构拟满 ¥59 减 ¥8 的场景，渠道的现金红包样式另有资质流程。",
+        "path": "选择权益类型，先预览成本、库存、有效期和谁可用；用户先看门槛，领取后按同一意图回查。券核销和现金支付凭证分开；状态未知不换路重复发。",
+        "outcome": "活动页和客服说明使用相同权益定义；用户能依不同权益去购物结算或到账进度。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "用户领取前知道面额、条件、是否需要确认，运营按类型出不同账。"
+        }
+      ]
+    },
+    {
+      "id": "fn.reward.draft-budget-and-issue",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "配置红包资格、预算及回执路由",
+      "summary": "把批次限额、渠道及对客用词固定到可查版本。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "先把可核销抵扣券、活动页面的红包样式与可入账现金区分，再办理资格、发放、预算与账单。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "活动/规则版本、券或现金、限领、金额与门槛、有效期、总发放与单日预算和授权地区",
+        "behavior": "实际保留资格和额度。处理超时只查原意图；现金查支付渠道、抵扣权益查券或用券账。追加有效期及提醒时保留原配置。",
+        "outcome": "可读权益定义、实名或授权提示与发放凭证。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "把批次限额、渠道及对客用词固定到可查版本。"
+        }
+      ]
+    },
+    {
+      "id": "rule.reward.stored-money-versus-voucher",
+      "version": 1,
+      "type": "RULE",
+      "title": "红包名称不决定资金与核销语义",
+      "summary": "抵扣券在有效交易中核销并按权益条款退款，现金需要渠道收款与到账回执。明确是否预占、确认、到期和回退可用余额。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "先把可核销抵扣券、活动页面的红包样式与可入账现金区分，再办理资格、发放、预算与账单。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "同一个活动落地页可以统一叫红包，存在抵扣券和现金奖励。",
+        "decision": "抵扣券在有效交易中核销并按权益条款退款，现金需要渠道收款与到账回执。明确是否预占、确认、到期和回退可用余额。",
+        "counterexample": "领取商户优惠券不能承诺现金到账；对未知调用用另一渠道立即补发可能产生双份权益。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "抵扣券在有效交易中核销并按权益条款退款，现金需要渠道收款与到账回执。明确是否预占、确认、到期和回退可用余额。"
+        }
+      ]
+    },
+    {
+      "id": "ux.reward.promo-budget-editor",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "活动红包配置、准入与预算预演",
+      "summary": "发布前确认权益类型、到期、资助方和单日／总额度。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "先把可核销抵扣券、活动页面的红包样式与可入账现金区分，再办理资格、发放、预算与账单。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "发布前确认权益类型、到期、资助方和单日／总额度。",
+        "navigation": "营销中心 / 红包 / 配置与预演",
+        "layout": "按权益类型显示对应字段和规则预览；确认资助方之后才能提交审批。",
+        "elements": "红包实际权益类型用于决定是否进入核销或转账链路。参加与核销范围用于明确谁可在什么订单用。总额度、日配额与预计成本用于预算风险及值班下钻入口。用户页承诺与回查路径用于审阅领取页及客服用词。",
+        "actions": "预演并保存待批规则。列出资格、对账和到期差异。",
+        "states": "预算不足。维持未发放和公开解释。切换已批准版本或结束领取。渠道资质状态未知。现金分流需专门审批。沿原意图查渠道回执。",
+        "permissions": "未经财务及渠道授权只可预演和编辑，渠道机密及个人账号不可展示。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "发布前确认权益类型、到期、资助方和单日／总额度。"
+        }
+      ]
+    },
+    {
+      "id": "ux.reward.claim-terms-status",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "领红包页的门槛、凭证和退款提示",
+      "summary": "领取前看清具体权益。提交后能从同一活动回查实际结果。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "先把可核销抵扣券、活动页面的红包样式与可入账现金区分，再办理资格、发放、预算与账单。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "领取前看清具体权益。提交后能从同一活动回查实际结果。",
+        "navigation": "活动 / 优惠与权益 / 领取详情",
+        "layout": "首屏金额旁显示用券门槛、适用商品和截止，底部按钮随资格与结果变化。现金若需额外确认，单列处理及到账路径。",
+        "elements": "权益金额和实际类型用于判断可现金到账还是订单抵扣。适用范围、可叠加及到期用于申请前可见约束。领取回执及去向用于从原领取号查发放和核销。",
+        "actions": "确认资格并查看领取结果。展示原申请和使用条件。",
+        "states": "正在发放。重复进入显示原受理号。回查或联系服务。不可领取。显示无需披露内部风控细节的原因。可查活动条款或求助。",
+        "permissions": "公开活动说明可见；领取凭证、收款和核销只允许本人。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "领取前看清具体权益。提交后能从同一活动回查实际结果。"
+        }
+      ]
+    },
+    {
+      "id": "case.reward.redpacket-product-differences",
+      "version": 1,
+      "type": "CASE",
+      "title": "微信支付代金券与现金营销公开对照",
+      "summary": "同名营销入口和完全不同的资金维度可在发布前分流。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "先把可核销抵扣券、活动页面的红包样式与可入账现金区分，再办理资格、发放、预算与账单。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "微信支付当前商户转账及全场券资料，Saleor 公开促销规则作为通用线上优惠。",
+        "observation": "全场券的核销、退款和流水以具体角色与批次查看；现金营销用商家转账场景；Saleor 的订单促销用订单谓词且在结算阶段处理。",
+        "limits": "只记录公开资料。现金营销准入、实名数据和税务需授权核验，不推断所有红包发放可以互通。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "同名营销入口和完全不同的资金维度可在发布前分流。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "微信支付全场券资料区分制券、发券和核销角色；核销与退款可和资金账单比较。",
+          "evidence": [
+            {
+              "source": "src.wechatpay.voucher-ledger",
+              "locator": "10.1 领取角色、9.1 预充值券退款及 10 对账",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "微信支付商家转账将现金营销列为场景，红包可以作为对应的用户收款展示形式。",
+          "evidence": [
+            {
+              "source": "src.wechatpay.cash-transfer-look",
+              "locator": "现金营销及收款样式",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c4",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Saleor 将商品可见的目录促销与结算订单促销分开，订单促销根据规则谓词判断。",
+          "evidence": [
+            {
+              "source": "src.saleor.promotions-catalogue-order",
+              "locator": "Catalogue promotions / Order promotions",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "check.reward.redpacket-and-budget-design",
+      "version": 1,
+      "type": "CHECK",
+      "title": "两种红包的领取、预算和用户解释走查",
+      "summary": "消费者清楚知道领取的类型和条件。资金、券和资格采用各自回执，发放超时不会重复扣额；退款不自动假设抵用券回到用户。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "先把可核销抵扣券、活动页面的红包样式与可入账现金区分，再办理资格、发放、预算与账单。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "准备构拟 120 张满 ¥59 减 ¥8 的抵扣券及另一个同名现金奖励，预算和商户分别配置。",
+        "action": "逐一从运营预演进入领取。遍历费用预占、重复请求、额度用完、结果未知、券核销、退款和现金待收场景，对账时定位相应凭证。",
+        "assertions": "消费者清楚知道领取的类型和条件。资金、券和资格采用各自回执，发放超时不会重复扣额；退款不自动假设抵用券回到用户。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "消费者清楚知道领取的类型和条件。资金、券和资格采用各自回执，发放超时不会重复扣额；退款不自动假设抵用券回到用户。"
+        }
+      ]
+    },
+    {
+      "id": "scn.benefit.daily-claim-ledger-difference",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "领取显示处理中，次日核销账却有该笔",
+      "summary": "要从同一意图补齐到账和对账，避免二次发放。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "沿原权益意图办理发放、查询、撤销、对账和异常补偿，区分活动中心与实际渠道凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "构拟权益批次 8 元券。供应方发放响应超时，但账单由原券产生核销；客服看到原领取处理中。",
+        "path": "读取原意图和外部账户／券 ID；查询批次和核销记录。消费端更正可见状态，账务保留校正原因。原回执明确不存在时才按原意图执行批准的补偿。",
+        "outcome": "更新原意图成功证据，批次中只有一次发放和一次核销。疑似错发明确影响范围。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "要从同一意图补齐到账和对账，避免二次发放。"
+        }
+      ]
+    },
+    {
+      "id": "fn.benefit.compare-authority-and-repair",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "在权益对账中回查和纠正同一笔",
+      "summary": "运营和财务区分领取受理、权益到账、使用和撤销。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "沿原权益意图办理发放、查询、撤销、对账和异常补偿，区分活动中心与实际渠道凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "原意图、配置版本、脱敏主体、渠道编号、批次记录、领取与核销回执、退款凭证及受理时间",
+        "behavior": "按发放方、核销方与账务角色查询原请求；确认存在先修原展示与内部账，冲突登记原证据。真正未发的才复核补发。撤销使用独立动作并链接原记录。",
+        "outcome": "有效和差异均能下钻，显式回款、退款和补偿待确认。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "运营和财务区分领取受理、权益到账、使用和撤销。"
+        }
+      ]
+    },
+    {
+      "id": "rule.benefit.unknown-no-new-intent",
+      "version": 1,
+      "type": "RULE",
+      "title": "未知或乱序以同一意图复核",
+      "summary": "按原意图、批次和受影响主体重读可信结果。兼容查领取与只查核销的不同角色。系统只消费一次有效结果；人工补偿受控且参考实际可用凭证。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "沿原权益意图办理发放、查询、撤销、对账和异常补偿，区分活动中心与实际渠道凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "渠道 HTTP 受理与实发或核销不同步；同一权益可能有多次通知。",
+        "decision": "按原意图、批次和受影响主体重读可信结果。兼容查领取与只查核销的不同角色。系统只消费一次有效结果；人工补偿受控且参考实际可用凭证。",
+        "counterexample": "以一个新的发放流水号再送，会让原券与新券同时到账，污染实际营销成本。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按原意图、批次和受影响主体重读可信结果。兼容查领取与只查核销的不同角色。系统只消费一次有效结果；人工补偿受控且参考实际可用凭证。"
+        }
+      ]
+    },
+    {
+      "id": "ux.benefit.issuer-reconciliation-desk",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "权益履约异常、账单与补偿复核",
+      "summary": "根据核销、发放、退回和补偿分别查实一笔卡单。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "沿原权益意图办理发放、查询、撤销、对账和异常补偿，区分活动中心与实际渠道凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "根据核销、发放、退回和补偿分别查实一笔卡单。",
+        "navigation": "营销中心 / 权益履约 / 异常对账",
+        "layout": "列表从渠道、商户、原批次、时间和差异筛选。并排展示原申请、已知账单和动作日志。",
+        "elements": "原意图、商户和批次用于定位已受理的业务动作，不采集个人账户明文。申请，到账及使用独立状态用于发现跨系统不一致。渠道凭证和日账快照用于记录可信源和查看时间。重查、更正或补发理由用于明确首查和变更授权。",
+        "actions": "比对原意图和渠道证据。输出可查证结果或留有责任人的差异。",
+        "states": "渠道与活动状态不一致。保留差异及已知券 ID。先查核销记录，避免发新券。只有受理未知。业务不能确认结果。继续查询原意图，预约人工复核。",
+        "permissions": "按制券、发放、核销和财务角色分权。客服看到必要凭证及原因，人工补偿需授权进行。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "根据核销、发放、退回和补偿分别查实一笔卡单。"
+        }
+      ]
+    },
+    {
+      "id": "metric.benefit.delivery-reconcile-gap",
+      "version": 1,
+      "type": "METRIC",
+      "title": "权益发放及核销对账差额",
+      "summary": "区分已发、已核销、已退款、在途待查及该归档的差额。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "沿原权益意图办理发放、查询、撤销、对账和异常补偿，区分活动中心与实际渠道凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "population": "相同权益类型及资金方的同批权益，按同一时区结账，比较最新可用渠道账单。",
+        "calculation": "构拟 120 张发放中 30 张按 ¥8 核销，3 笔各退 ¥8，核销净额 ¥216。剩余未核销不等于已花费。另列未知 4 笔、补偿及入账时差。按券种和合同给财务确认公式。",
+        "exclusions": "两种券中资金确认时点不同；不可将未考虑原支付及处理时限的账单差直接定性为丢失或补发。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "区分已发、已核销、已退款、在途待查及该归档的差额。"
+        }
+      ]
+    },
+    {
+      "id": "check.benefit.unknown-claim-with-redeemed-proof",
+      "version": 1,
+      "type": "CHECK",
+      "title": "权益发放超时、实际核销与退款对账",
+      "summary": "只出现一次有效发放及最多一次有效同订单核销。退款回执与日账差可分查；未查证状态仍为待核验。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "沿原权益意图办理发放、查询、撤销、对账和异常补偿，区分活动中心与实际渠道凭证。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "同一权益意图 BI-102，活动 8 元券。初期有超时，次日报表能找到可用券和核销或退款。",
+        "action": "分别以发放、核销及财务角色查看。模拟重复和乱序回执，保留渠道未知的路径。已核销的原意图补齐后人工再点击，核验原来路并确认请求被去重。",
+        "assertions": "只出现一次有效发放及最多一次有效同订单核销。退款回执与日账差可分查；未查证状态仍为待核验。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "只出现一次有效发放及最多一次有效同订单核销。退款回执与日账差可分查；未查证状态仍为待核验。"
+        }
+      ]
+    },
+    {
+      "id": "cap.growth.incrementality",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "活动增量评估与经营复盘",
+      "summary": "给商家建立固定对照、资格、互斥分流、风险停止和经退款修正的经营读数。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.experiment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "对活动的资格、参与、支付、退款、补贴和增量指标用一套窗口解释，保留经营停试和责任交接。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "回答是否有新增贡献，以及继续投放有什么可靠前提。",
+        "boundary": "构拟普通零售活动；广告拍卖多方互扰及离线身份判定不直接复用。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "给商家建立固定对照、资格、互斥分流、风险停止和经退款修正的经营读数。"
+        }
+      ]
+    },
+    {
+      "id": "cap.growth.control",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "参照活动及资格同口径对比",
+      "summary": "设置可比的参照和指标窗口",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.experiment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "对活动的资格、参与、支付、退款、补贴和增量指标用一套窗口解释，保留经营停试和责任交接。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "生成带适用条件的观察计划与开关。",
+        "boundary": "限定在已固定权益分组、地区和可比受众；跨渠道另需授权。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "设置可比的参照和指标窗口"
+        }
+      ]
+    },
+    {
+      "id": "scn.growth.control",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "参照活动及资格同口径对比演练",
+      "summary": "设置可比的参照和指标窗口",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.experiment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "对活动的资格、参与、支付、退款、补贴和增量指标用一套窗口解释，保留经营停试和责任交接。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "历史同期存在库存变化，基线流量不是同等质量。",
+        "path": "登记同渠道、同资格、同有效期；对照沿用原促销；观察参与和退款成熟。",
+        "outcome": "生成带适用条件的观察计划与开关。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "设置可比的参照和指标窗口"
+        }
+      ]
+    },
+    {
+      "id": "cap.growth.overlap",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "互斥与重复参与听证",
+      "summary": "区分用户在多个活动的资格和处理策略",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.experiment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "对活动的资格、参与、支付、退款、补贴和增量指标用一套窗口解释，保留经营停试和责任交接。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "一次归组，分流、排除和实收可回查。",
+        "boundary": "限定在已固定权益分组、地区和可比受众；跨渠道另需授权。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "区分用户在多个活动的资格和处理策略"
+        }
+      ]
+    },
+    {
+      "id": "scn.growth.overlap",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "互斥与重复参与听证演练",
+      "summary": "区分用户在多个活动的资格和处理策略",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.experiment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "对活动的资格、参与、支付、退款、补贴和增量指标用一套窗口解释，保留经营停试和责任交接。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "两个活动对同一用户发类似优惠，有重复收到补贴风险。",
+        "path": "在分流层固定互斥和资格，记录匿名身份变化为待查，不把已发生 exposure 删除。",
+        "outcome": "一次归组，分流、排除和实收可回查。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "区分用户在多个活动的资格和处理策略"
+        }
+      ]
+    },
+    {
+      "id": "cap.growth.guardrail",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "活动预算和退款护栏止损",
+      "summary": "当异常成本持续或发生重复发放时暂停新流量",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.experiment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "对活动的资格、参与、支付、退款、补贴和增量指标用一套窗口解释，保留经营停试和责任交接。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "新参与被限，合法订单、待确认退款和留存账不被误停。",
+        "boundary": "限定在已固定权益分组、地区和可比受众；跨渠道另需授权。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "当异常成本持续或发生重复发放时暂停新流量"
+        }
+      ]
+    },
+    {
+      "id": "scn.growth.guardrail",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "活动预算和退款护栏止损演练",
+      "summary": "当异常成本持续或发生重复发放时暂停新流量",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.experiment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "对活动的资格、参与、支付、退款、补贴和增量指标用一套窗口解释，保留经营停试和责任交接。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "构拟补贴消耗到 80%，晚到退款确认率超过阈值并且收款数据不齐。",
+        "path": "按审核阈值暂停新流量；已有合法订单继续履约，冻结新激励，查询原意图，记录暂停及复验回执。",
+        "outcome": "新参与被限，合法订单、待确认退款和留存账不被误停。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "当异常成本持续或发生重复发放时暂停新流量"
+        }
+      ]
+    },
+    {
+      "id": "cap.growth.mature",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "观察成熟与经营复盘",
+      "summary": "资格、纳入窗口、退款和活动成本可以重做",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.experiment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "对活动的资格、参与、支付、退款、补贴和增量指标用一套窗口解释，保留经营停试和责任交接。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "留预算继续、暂停或修订的判断证据。",
+        "boundary": "限定在已固定权益分组、地区和可比受众；跨渠道另需授权。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "资格、纳入窗口、退款和活动成本可以重做"
+        }
+      ]
+    },
+    {
+      "id": "scn.growth.mature",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "观察成熟与经营复盘演练",
+      "summary": "资格、纳入窗口、退款和活动成本可以重做",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.experiment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "对活动的资格、参与、支付、退款、补贴和增量指标用一套窗口解释，保留经营停试和责任交接。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "最后两天退款延迟导致初看 ROI 为正，次日报表下降。",
+        "path": "同时列媒体归因、支付净收入、退款及补贴，以同资格对照核算增量；标明置信区间所需样本和未成熟数。",
+        "outcome": "留预算继续、暂停或修订的判断证据。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "资格、纳入窗口、退款和活动成本可以重做"
+        }
+      ]
+    },
+    {
+      "id": "cap.growth.campaign-management",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "用户增长运营的资格、分流和效果",
+      "summary": "从商户预算到用户参与再到退款成熟统一管理各角色的决定。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按可审活动版本组织目标、资格、奖励与各域回执，面向运营提供发布和停止入口。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "审批活动并追踪获益和成本。",
+        "boundary": "适用于商户活动。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "从商户预算到用户参与再到退款成熟统一管理各角色的决定。"
+        }
+      ]
+    },
+    {
+      "id": "scn.growth.campaign-management",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "用户增长运营的资格、分流和效果示例",
+      "summary": "从商户预算到用户参与再到退款成熟统一管理各角色的决定。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按可审活动版本组织目标、资格、奖励与各域回执，面向运营提供发布和停止入口。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "券预算就绪后申请活动验证。",
+        "path": "先处理准入和停止预案，再看成熟结论。",
+        "outcome": "活动与经营记录可复做。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "从商户预算到用户参与再到退款成熟统一管理各角色的决定。"
+        }
+      ]
+    },
+    {
+      "id": "cap.growth.activity-admission",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "活动受众、次数和状态准入",
+      "summary": "按门店、会员阶段、历史领用及用户许可记录可执行资格。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按可审活动版本组织目标、资格、奖励与各域回执，面向运营提供发布和停止入口。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "给运营一个可解释的合格、不合格或待核结果。",
+        "boundary": "未经许可不跨站识别。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按门店、会员阶段、历史领用及用户许可记录可执行资格。"
+        }
+      ]
+    },
+    {
+      "id": "scn.growth.activity-admission",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "活动受众、次数和状态准入示例",
+      "summary": "按门店、会员阶段、历史领用及用户许可记录可执行资格。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按可审活动版本组织目标、资格、奖励与各域回执，面向运营提供发布和停止入口。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "构拟新人在两个入口看到同一活动，两个路径同时申请。",
+        "path": "校验资格、地区和同意；按同一意图保留原结果。无权查看原因时由客服走审核。",
+        "outcome": "只获同一有效权益。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按门店、会员阶段、历史领用及用户许可记录可执行资格。"
+        }
+      ]
+    },
+    {
+      "id": "cap.growth.contact-frequency",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "营销触达频控与用户退出",
+      "summary": "按活动与客户端渠道控制触达节奏，尊重用户退出执行时间。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按可审活动版本组织目标、资格、奖励与各域回执，面向运营提供发布和停止入口。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "输出许可、静默或等待时间。",
+        "boundary": "不自动拼接缺失身份或同意记录。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按活动与客户端渠道控制触达节奏，尊重用户退出执行时间。"
+        }
+      ]
+    },
+    {
+      "id": "scn.growth.contact-frequency",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "营销触达频控与用户退出示例",
+      "summary": "按活动与客户端渠道控制触达节奏，尊重用户退出执行时间。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按可审活动版本组织目标、资格、奖励与各域回执，面向运营提供发布和停止入口。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "构拟 24 小时已经发 2 次通知，第三次来自另一个入口。",
+        "path": "查用户许可、版本、静默窗口和跨活动键；拦截第三次并记触发原因，允许用户去公开入口主动查看。",
+        "outcome": "无重复首次接触统计，退出后停发。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按活动与客户端渠道控制触达节奏，尊重用户退出执行时间。"
+        }
+      ]
+    },
+    {
+      "id": "cap.growth.funnel-analysis",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "从有效触达、活动参与到成交的漏斗",
+      "summary": "按同一资格和窗口统计触达、领用、支付及退款。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按可审活动版本组织目标、资格、奖励与各域回执，面向运营提供发布和停止入口。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "分析人员能定位流失阶段和计数变化。",
+        "boundary": "归因和增量独立。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按同一资格和窗口统计触达、领用、支付及退款。"
+        }
+      ]
+    },
+    {
+      "id": "scn.growth.funnel-analysis",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "从有效触达、活动参与到成交的漏斗示例",
+      "summary": "按同一资格和窗口统计触达、领用、支付及退款。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按可审活动版本组织目标、资格、奖励与各域回执，面向运营提供发布和停止入口。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "构拟 200 个有效曝光中 80 个领用，30 笔已付，退款后来 3 笔。",
+        "path": "按唯一活动意图去重；派生已付对券核销以及成熟退款后的净成交。",
+        "outcome": "漏斗给各阶段分母和状态，重复通知不增计。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按同一资格和窗口统计触达、领用、支付及退款。"
+        }
+      ]
+    },
+    {
+      "id": "cap.growth.compare-contribution",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "相同分母和退款窗口的效果对照",
+      "summary": "明示分组基线和成本，与媒体归因作可回查并列。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按可审活动版本组织目标、资格、奖励与各域回执，面向运营提供发布和停止入口。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "提供继续、停止或调查的明确依据。",
+        "boundary": "样本小只记观察。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "明示分组基线和成本，与媒体归因作可回查并列。"
+        }
+      ]
+    },
+    {
+      "id": "scn.growth.compare-contribution",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "相同分母和退款窗口的效果对照示例",
+      "summary": "明示分组基线和成本，与媒体归因作可回查并列。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.marketing",
+        "terminal": "terminal.ops"
+      },
+      "scope": "按可审活动版本组织目标、资格、奖励与各域回执，面向运营提供发布和停止入口。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "广告报表显示 9 笔归因，但活动组较对照只多 3 单。",
+        "path": "校准分母和成熟窗口，再报告各自口径。",
+        "outcome": "可以复算增量和归因而不混用。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "明示分组基线和成本，与媒体归因作可回查并列。"
+        }
+      ]
+    },
+    {
+      "id": "fn.growth.compare-effective-contribution",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "读取增量、归因和退款成熟度",
+      "summary": "允许经营人员逐一对照曝光、领用、付款、退款、预算及未成熟指标。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.experiment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "对活动的资格、参与、支付、退款、补贴和增量指标用一套窗口解释，保留经营停试和责任交接。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "活动版本、地区、有效样本、分配与首次曝光、已确认成交、退款、活动成本、窗口与归因模型",
+        "behavior": "先判断样本成立，过滤调试和重复事件。展示真实完成和变化趋势；比较规则先对分母归一后看净贡献，记录归因模型和退款成熟。",
+        "outcome": "展示可重复的一次分析窗口、停止条件和后续经营决议。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "允许经营人员逐一对照曝光、领用、付款、退款、预算及未成熟指标。"
+        }
+      ]
+    },
+    {
+      "id": "metric.growth.net-increment-campaign",
+      "version": 1,
+      "type": "METRIC",
+      "title": "活动增量、净贡献与补贴账",
+      "summary": "用对照组和成熟实付估计净新增，用活动成本判断可否精算经营贡献。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.experiment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "对活动的资格、参与、支付、退款、补贴和增量指标用一套窗口解释，保留经营停试和责任交接。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "population": "在固定相同资格与曝光窗口内按随机用户去重。两组各 1000 人；构拟活动组 80 笔支付 10 笔退款，对照 60 笔支付 5 笔退款。",
+        "calculation": "净订单率 70/1000=7%，55/1000=5.5%，绝对差 1.5 个百分点，组内预计净增 15 单。若每增一单未减额外投入的毛贡献 ¥30，另投入补贴 ¥360、媒体 ¥150，则增量贡献 ¥450−¥510=−¥60。所有金额构拟、未作统计显著性结论。",
+        "exclusions": "由上一单分配的账务调整、未成熟退款和无法匹配的钱分别披露。媒体最后点击分配是贡献归属口径，不提供同额因果结论。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "用对照组和成熟实付估计净新增，用活动成本判断可否精算经营贡献。"
+        }
+      ]
+    },
+    {
+      "id": "ux.growth.campaign-increment-review",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "增长经营复盘和止损看板",
+      "summary": "在同一窗口区分真实新增、归因订单以及待确认的成本和退款。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.experiment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "对活动的资格、参与、支付、退款、补贴和增量指标用一套窗口解释，保留经营停试和责任交接。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "在同一窗口区分真实新增、归因订单以及待确认的成本和退款。",
+        "navigation": "营销中心 / 活动分析 / 增量与资金",
+        "layout": "首屏并列有效人群、已确认订单和对照差。第二屏展示退款成熟度和单元经济；可切换归因口径，但不会改变固定实验结果。",
+        "elements": "活动版本、地区及窗口用于固定可比人群的分析范围。分组与已确认成交用于两个分母并列展示。补贴、媒体费与退款用于经营复盘以成熟结果为准。决议及复验条件用于让继续投放或暂停有明确前置。",
+        "actions": "重新计算成熟窗口。展示净增、归因、退款及成本趋势和限制。",
+        "states": "部分退款未成熟。展示等待的订单数量和窗口。先汇报已知，保留复查。触发预算或退款护栏。已领权益仍按原政策履行。停新流量并记录原因和恢复条件。",
+        "permissions": "运营和分析师仅用授权范围内的聚合数据。只有批准岗位可停放量，已产生权益继续维护。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "在同一窗口区分真实新增、归因订单以及待确认的成本和退款。"
+        }
+      ]
+    },
+    {
+      "id": "case.growth.attribution-compare-increment",
+      "version": 1,
+      "type": "CASE",
+      "title": "最后点击归因与因果增量的经营区别",
+      "summary": "用于复算广告归因、活动漏斗、退款及投入。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.experiment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "对活动的资格、参与、支付、退款、补贴和增量指标用一套窗口解释，保留经营停试和责任交接。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "构拟两个同等人群观察组，额外用 Shopify 官方报表的可配置归因模型理解跨产品比较。",
+        "observation": "Shopify 店铺营销报告列出归因模式，默认非直接最后点击；部分报告的订单金额口径为退货前。选用其他模式及报表会改变渠道归因，活动财务需另行按凭证汇总净额。",
+        "limits": "没有生产流量、授权跨端身份、试验样本规模或真实投放支出。不能从公开材料判断实际策略盈利。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "用于复算广告归因、活动漏斗、退款及投入。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Shopify 营销报表可选择归因模型。按营销渠道分析的默认日期和模型等可以修改。",
+          "evidence": [
+            {
+              "source": "src.shopify.marketing-report-attribution",
+              "locator": "Attribution models in reports、Performance by marketing channel",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Shopify 的营销报告解释相关订单价值含税运费和折扣且以退货前口径记账。",
+          "evidence": [
+            {
+              "source": "src.shopify.marketing-report-attribution",
+              "locator": "Orders attributed to marketing",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "check.growth.mature-orders-and-budget-gate",
+      "version": 1,
+      "type": "CHECK",
+      "title": "营销漏斗、增量贡献和预算止损走查",
+      "summary": "可复算 15 增量净单及 ¥−60 增量贡献，归因切换不覆盖随机对照。触发护栏仅停新流量，已有支付和权益按原条款处理。",
+      "classification": {
+        "topic": "marketing",
+        "domain": "domain.experiment",
+        "terminal": "terminal.ops"
+      },
+      "scope": "对活动的资格、参与、支付、退款、补贴和增量指标用一套窗口解释，保留经营停试和责任交接。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "同资格 A、B 每组构拟 1000 人，活动组 80 付／10 退，对照 60 付／5 退；补贴 ¥360、外投 ¥150。",
+        "action": "查看已曝光、支付、退款及成熟，先按相同随机单位比较，再切换归因口径。测试活动预算到线、退款信号异动及已有奖励保持。",
+        "assertions": "可复算 15 增量净单及 ¥−60 增量贡献，归因切换不覆盖随机对照。触发护栏仅停新流量，已有支付和权益按原条款处理。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "可复算 15 增量净单及 ¥−60 增量贡献，归因切换不覆盖随机对照。触发护栏仅停新流量，已有支付和权益按原条款处理。"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.cap.marketing.group-buy.contains.cap.groupbuy.campaign-policy",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.marketing.group-buy@1",
+      "target": "cap.groupbuy.campaign-policy@1",
+      "reason": "上位能力负责同一对象的全程，子能力有独立可查询的工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.marketing.group-buy.contains.cap.groupbuy.join-and-count",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.marketing.group-buy@1",
+      "target": "cap.groupbuy.join-and-count@1",
+      "reason": "上位能力负责同一对象的全程，子能力有独立可查询的工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.marketing.group-buy.contains.cap.groupbuy.timeout-and-settlement",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.marketing.group-buy@1",
+      "target": "cap.groupbuy.timeout-and-settlement@1",
+      "reason": "上位能力负责同一对象的全程，子能力有独立可查询的工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.groupbuy.campaign-policy.has-scenario.scn.groupbuy.prepare-3-person-campaign",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.groupbuy.campaign-policy@1",
+      "target": "scn.groupbuy.prepare-3-person-campaign@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.cap.groupbuy.join-and-count.has-scenario.scn.groupbuy.final-seat-two-requests",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.groupbuy.join-and-count@1",
+      "target": "scn.groupbuy.final-seat-two-requests@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.cap.groupbuy.timeout-and-settlement.has-scenario.scn.groupbuy.expire-and-cash-late",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.groupbuy.timeout-and-settlement@1",
+      "target": "scn.groupbuy.expire-and-cash-late@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.cap.groupbuy.timeout-and-settlement.has-scenario.scn.groupbuy.formed-split-order",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.groupbuy.timeout-and-settlement@1",
+      "target": "scn.groupbuy.formed-split-order@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.groupbuy.prepare-3-person-campaign.realized-by.fn.groupbuy.validate-and-publish",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.groupbuy.prepare-3-person-campaign@1",
+      "target": "fn.groupbuy.validate-and-publish@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.groupbuy.final-seat-two-requests.realized-by.fn.groupbuy.reserve-seat-and-read",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.groupbuy.final-seat-two-requests@1",
+      "target": "fn.groupbuy.reserve-seat-and-read@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.groupbuy.expire-and-cash-late.realized-by.fn.groupbuy.reconcile-participation-refunds",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.groupbuy.expire-and-cash-late@1",
+      "target": "fn.groupbuy.reconcile-participation-refunds@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.groupbuy.state-winner-and-ownership.governs.fn.groupbuy.reconcile-participation-refunds",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.groupbuy.state-winner-and-ownership@1",
+      "target": "fn.groupbuy.reconcile-participation-refunds@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.groupbuy.campaign-release-workbench.related-to.fn.groupbuy.validate-and-publish",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.groupbuy.campaign-release-workbench@1",
+      "target": "fn.groupbuy.validate-and-publish@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.groupbuy.consumer-join-progress.related-to.fn.groupbuy.reserve-seat-and-read",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.groupbuy.consumer-join-progress@1",
+      "target": "fn.groupbuy.reserve-seat-and-read@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.groupbuy.participation-exception-desk.related-to.fn.groupbuy.reconcile-participation-refunds",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.groupbuy.participation-exception-desk@1",
+      "target": "fn.groupbuy.reconcile-participation-refunds@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.groupbuy.failure-race-and-settlement.related-to.flow.groupbuy.from-launch-to-refund",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.groupbuy.failure-race-and-settlement@1",
+      "target": "flow.groupbuy.from-launch-to-refund@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.marketing.red-packet.has-scenario.scn.reward.claim-with-cash-or-credit",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.marketing.red-packet@1",
+      "target": "scn.reward.claim-with-cash-or-credit@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.reward.claim-with-cash-or-credit.realized-by.fn.reward.draft-budget-and-issue",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.reward.claim-with-cash-or-credit@1",
+      "target": "fn.reward.draft-budget-and-issue@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.reward.stored-money-versus-voucher.governs.fn.reward.draft-budget-and-issue",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.reward.stored-money-versus-voucher@1",
+      "target": "fn.reward.draft-budget-and-issue@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.reward.promo-budget-editor.related-to.fn.reward.draft-budget-and-issue",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.reward.promo-budget-editor@1",
+      "target": "fn.reward.draft-budget-and-issue@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.reward.claim-terms-status.related-to.fn.reward.draft-budget-and-issue",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.reward.claim-terms-status@1",
+      "target": "fn.reward.draft-budget-and-issue@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.reward.redpacket-and-budget-design.related-to.ux.reward.promo-budget-editor",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.reward.redpacket-and-budget-design@1",
+      "target": "ux.reward.promo-budget-editor@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.benefit.delivery-ledger.has-scenario.scn.benefit.daily-claim-ledger-difference",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.benefit.delivery-ledger@1",
+      "target": "scn.benefit.daily-claim-ledger-difference@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.benefit.daily-claim-ledger-difference.realized-by.fn.benefit.compare-authority-and-repair",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.benefit.daily-claim-ledger-difference@1",
+      "target": "fn.benefit.compare-authority-and-repair@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.benefit.unknown-no-new-intent.governs.fn.benefit.compare-authority-and-repair",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.benefit.unknown-no-new-intent@1",
+      "target": "fn.benefit.compare-authority-and-repair@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.benefit.issuer-reconciliation-desk.related-to.fn.benefit.compare-authority-and-repair",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.benefit.issuer-reconciliation-desk@1",
+      "target": "fn.benefit.compare-authority-and-repair@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.benefit.unknown-claim-with-redeemed-proof.related-to.ux.benefit.issuer-reconciliation-desk",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.benefit.unknown-claim-with-redeemed-proof@1",
+      "target": "ux.benefit.issuer-reconciliation-desk@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.growth.incrementality.contains.cap.growth.control",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.growth.incrementality@1",
+      "target": "cap.growth.control@1",
+      "reason": "上位能力负责同一对象的全程，子能力有独立可查询的工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.growth.control.has-scenario.scn.growth.control",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.growth.control@1",
+      "target": "scn.growth.control@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.cap.growth.incrementality.contains.cap.growth.overlap",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.growth.incrementality@1",
+      "target": "cap.growth.overlap@1",
+      "reason": "上位能力负责同一对象的全程，子能力有独立可查询的工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.growth.overlap.has-scenario.scn.growth.overlap",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.growth.overlap@1",
+      "target": "scn.growth.overlap@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.cap.growth.incrementality.contains.cap.growth.guardrail",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.growth.incrementality@1",
+      "target": "cap.growth.guardrail@1",
+      "reason": "上位能力负责同一对象的全程，子能力有独立可查询的工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.growth.guardrail.has-scenario.scn.growth.guardrail",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.growth.guardrail@1",
+      "target": "scn.growth.guardrail@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.cap.growth.incrementality.contains.cap.growth.mature",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.growth.incrementality@1",
+      "target": "cap.growth.mature@1",
+      "reason": "上位能力负责同一对象的全程，子能力有独立可查询的工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.growth.mature.has-scenario.scn.growth.mature",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.growth.mature@1",
+      "target": "scn.growth.mature@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.cap.growth.campaign-management.has-scenario.scn.growth.campaign-management",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.growth.campaign-management@1",
+      "target": "scn.growth.campaign-management@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.cap.growth.campaign-management.contains.cap.growth.activity-admission",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.growth.campaign-management@1",
+      "target": "cap.growth.activity-admission@1",
+      "reason": "上位能力负责同一对象的全程，子能力有独立可查询的工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.growth.activity-admission.has-scenario.scn.growth.activity-admission",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.growth.activity-admission@1",
+      "target": "scn.growth.activity-admission@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.cap.growth.campaign-management.contains.cap.growth.contact-frequency",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.growth.campaign-management@1",
+      "target": "cap.growth.contact-frequency@1",
+      "reason": "上位能力负责同一对象的全程，子能力有独立可查询的工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.growth.contact-frequency.has-scenario.scn.growth.contact-frequency",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.growth.contact-frequency@1",
+      "target": "scn.growth.contact-frequency@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.cap.growth.campaign-management.contains.cap.growth.funnel-analysis",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.growth.campaign-management@1",
+      "target": "cap.growth.funnel-analysis@1",
+      "reason": "上位能力负责同一对象的全程，子能力有独立可查询的工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.growth.funnel-analysis.has-scenario.scn.growth.funnel-analysis",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.growth.funnel-analysis@1",
+      "target": "scn.growth.funnel-analysis@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.cap.growth.campaign-management.contains.cap.growth.compare-contribution",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.growth.campaign-management@1",
+      "target": "cap.growth.compare-contribution@1",
+      "reason": "上位能力负责同一对象的全程，子能力有独立可查询的工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.growth.compare-contribution.has-scenario.scn.growth.compare-contribution",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.growth.compare-contribution@1",
+      "target": "scn.growth.compare-contribution@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.growth.mature.realized-by.fn.growth.compare-effective-contribution",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.growth.mature@1",
+      "target": "fn.growth.compare-effective-contribution@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.growth.campaign-increment-review.related-to.fn.growth.compare-effective-contribution",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.growth.campaign-increment-review@1",
+      "target": "fn.growth.compare-effective-contribution@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.growth.mature-orders-and-budget-gate.related-to.ux.growth.campaign-increment-review",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.growth.mature-orders-and-budget-gate@1",
+      "target": "ux.growth.campaign-increment-review@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    }
+  ]
+}

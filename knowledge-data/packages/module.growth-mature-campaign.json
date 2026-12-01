@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-48",
+  "id": "pkg.module.growth-mature-campaign",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "营销漏斗、退款成熟与预算止损",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "对活动的资格、参与、支付、退款、补贴和增量指标用一套窗口解释，保留经营停试和责任交接。",
+  "members": [
+    {
+      "ref": "metric.groupbuy.funnel-and-resources@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "metric.benefit.delivery-reconcile-gap@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.growth.incrementality@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.growth.control@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "scn.growth.control@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.growth.overlap@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "scn.growth.overlap@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.growth.guardrail@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "scn.growth.guardrail@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.growth.mature@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "scn.growth.mature@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "fn.growth.compare-effective-contribution@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "metric.growth.net-increment-campaign@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "ux.growth.campaign-increment-review@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "case.growth.attribution-compare-increment@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "check.growth.mature-orders-and-budget-gate@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "case.reward.redpacket-product-differences@1",
+      "role": "REQUIRED",
+      "reason": "依适用条件复用的上游和邻接任务"
+    }
+  ],
+  "relations": [
+    "rel.cap.growth.incrementality.contains.cap.growth.control@1",
+    "rel.cap.growth.control.has-scenario.scn.growth.control@1",
+    "rel.cap.growth.incrementality.contains.cap.growth.overlap@1",
+    "rel.cap.growth.overlap.has-scenario.scn.growth.overlap@1",
+    "rel.cap.growth.incrementality.contains.cap.growth.guardrail@1",
+    "rel.cap.growth.guardrail.has-scenario.scn.growth.guardrail@1",
+    "rel.cap.growth.incrementality.contains.cap.growth.mature@1",
+    "rel.cap.growth.mature.has-scenario.scn.growth.mature@1",
+    "rel.scn.growth.mature.realized-by.fn.growth.compare-effective-contribution@1",
+    "rel.ux.growth.campaign-increment-review.related-to.fn.growth.compare-effective-contribution@1",
+    "rel.check.growth.mature-orders-and-budget-gate.related-to.ux.growth.campaign-increment-review@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "媒体外转和跨端归因仍需数据授权；实验应有样本量与长期成本走查。"
+  ],
+  "reviewTrigger": "来源、授权、边界或实际流程变化时复核"
+}
