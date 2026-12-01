@@ -159,7 +159,11 @@ class ExploreRead {
         if (moduleKey != null && overview == null) throw ApiError.missing();
         var flows = view.cards().stream().filter(c -> "FLOW".equals(c.get("type")))
                 .filter(c -> view.facets(c).getOrDefault("topic", List.of()).contains(key))
-                .filter(view::matchesFilters).map(view::summary).toList();
+                .filter(view::matchesFilters)
+                // 专题默认流程沿用已核对的全景入口；模块新增讲解可独立选择。
+                .sorted(Comparator.comparing(card -> !flowViews.path(string(card, "id") + "@" + number(card, "version"))
+                        .path("primary").asBoolean(false)))
+                .map(view::summary).toList();
         var presentations = new LinkedHashMap<String, JsonNode>();
         for (var flow : flows) {
             var ref = (Ref) flow.get("ref");
