@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-43",
+  "id": "pkg.module.ad-group",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "广告单元研究参考",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "按在投计划、广告单元和创意修订管理受众、预算来源、审查与实际投放资格。适用于有审批和回执的内部投放台。",
+  "members": [
+    {
+      "ref": "cap.completeness.ad-group@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 广告单元预算预检与创意待审"
+    },
+    {
+      "ref": "scn.completeness.ad-group@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 广告单元预算预检与创意待审场景"
+    },
+    {
+      "ref": "fn.completeness.ad-group.review@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 广告单元预算预检与创意待审操作"
+    },
+    {
+      "ref": "rule.completeness.ad-group.control@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 广告单元预算预检与创意待审规则"
+    },
+    {
+      "ref": "ux.completeness.ad-group.workspace@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 广告单元预算预检与创意待审页面"
+    },
+    {
+      "ref": "flow.completeness.ad-group.handoff@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 广告单元预算预检与创意待审流程"
+    },
+    {
+      "ref": "metric.completeness.ad-group.measure@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 可投状态误判率"
+    },
+    {
+      "ref": "check.completeness.ad-group.acceptance@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 广告单元预算预检与创意待审验收"
+    },
+    {
+      "ref": "case.completeness.ad-group.comparison@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 广告单元预算预检与创意待审的产品差异及构拟案例"
+    },
+    {
+      "ref": "scn.ads.targeting-change-review@1",
+      "role": "REQUIRED",
+      "reason": "用于追查操作上游或原规则边界。"
+    },
+    {
+      "ref": "rule.ads.creative-result-identity@1",
+      "role": "REQUIRED",
+      "reason": "用于追查操作上游或原规则边界。"
+    },
+    {
+      "ref": "scn.ads.budget-vs-billed-cost@1",
+      "role": "REQUIRED",
+      "reason": "用于追查操作上游或原规则边界。"
+    }
+  ],
+  "relations": [
+    "rel.cap.completeness.ad-group.has-scenario.scn.completeness.ad-group@1",
+    "rel.scn.completeness.ad-group.realized-by.fn.completeness.ad-group.review@1",
+    "rel.rule.completeness.ad-group.control.governs.fn.completeness.ad-group.review@1",
+    "rel.ux.completeness.ad-group.workspace.related-to.fn.completeness.ad-group.review@1",
+    "rel.check.completeness.ad-group.acceptance.related-to.flow.completeness.ad-group.handoff@1",
+    "rel.cap.completeness.ad-group.references.case.completeness.ad-group.comparison@1",
+    "rel.cap.completeness.ad-group.references.flow.completeness.ad-group.handoff@1",
+    "rel.fn.completeness.ad-group.review.references.metric.completeness.ad-group.measure@1",
+    "rel.cap.completeness.ad-group.references.scn.ads.targeting-change-review@1",
+    "rel.cap.completeness.ad-group.references.rule.ads.creative-result-identity@1",
+    "rel.cap.completeness.ad-group.references.scn.ads.budget-vs-billed-cost@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "巨量引擎旧广告组教程的正文读取受限，旧名称和当前开户界面的映射待实际账号核验。",
+    "渠道限额、日均预算政策、审核时限及真实批准权限须按账户核验。"
+  ],
+  "reviewTrigger": "来源、企业规则或系统职责范围变化时复核"
+}

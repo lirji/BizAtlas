@@ -2863,6 +2863,119 @@
       ],
       "reviewStatus": "EXTRACTED",
       "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.googleads.budget-overview": {
+      "product": "Google Ads API",
+      "publisherGroup": "Google",
+      "official": true,
+      "dimensions": [
+        "international",
+        "api"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.tiktok.budget-levels": {
+      "product": "TikTok Ads Manager (2026-07)",
+      "publisherGroup": "TikTok",
+      "official": true,
+      "dimensions": [
+        "international",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.tiktok.adgroup-attribution": {
+      "product": "TikTok Ads Manager · SAN",
+      "publisherGroup": "TikTok",
+      "official": true,
+      "dimensions": [
+        "international",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.googleads.offline-diagnostics": {
+      "product": "Google Ads API",
+      "publisherGroup": "Google",
+      "official": true,
+      "dimensions": [
+        "international",
+        "api"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.jd.out-of-stock-guide": {
+      "product": "京东网页商品购物帮助",
+      "publisherGroup": "京东",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.shopify.cart-line-warnings": {
+      "product": "Shopify Storefront API 2026-10",
+      "publisherGroup": "Shopify",
+      "official": true,
+      "dimensions": [
+        "international",
+        "api"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.medusa.complete-cart-v2131": {
+      "product": "Medusa v2.13.1",
+      "publisherGroup": "Medusa",
+      "official": true,
+      "dimensions": [
+        "open-source",
+        "implementation",
+        "engineering"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "Medusa v2.13.1 · MIT。编辑释义与原代码定位。"
+    },
+    "src.shopify.gift-config": {
+      "product": "Shopify Admin 在线商店",
+      "publisherGroup": "Shopify",
+      "official": true,
+      "dimensions": [
+        "international",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.douyin.live-marketing-rules": {
+      "product": "抖音电商直播营销规范公示",
+      "publisherGroup": "抖音电商",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "rules"
+      ],
+      "reviewStatus": "ACCESSED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.medusa.promotion-targets": {
+      "product": "Medusa v2 · Promotion Module",
+      "publisherGroup": "Medusa",
+      "official": true,
+      "dimensions": [
+        "international",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
     }
   },
   "candidates": [

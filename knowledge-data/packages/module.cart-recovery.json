@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-43",
+  "id": "pkg.module.cart-recovery",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "购物车研究参考",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "面向零售消费者保存购买意图，按地址和可售状态提示行级变化，交接结算并保留原订单回执。",
+  "members": [
+    {
+      "ref": "cap.completeness.cart-recovery@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 购物车商品失效与恢复结算"
+    },
+    {
+      "ref": "scn.completeness.cart-recovery@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 购物车商品失效与恢复结算场景"
+    },
+    {
+      "ref": "fn.completeness.cart-recovery.review@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 购物车商品失效与恢复结算操作"
+    },
+    {
+      "ref": "rule.completeness.cart-recovery.control@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 购物车商品失效与恢复结算规则"
+    },
+    {
+      "ref": "ux.completeness.cart-recovery.workspace@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 购物车商品失效与恢复结算页面"
+    },
+    {
+      "ref": "flow.completeness.cart-recovery.handoff@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 购物车商品失效与恢复结算流程"
+    },
+    {
+      "ref": "metric.completeness.cart-recovery.measure@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 失效后结算恢复率"
+    },
+    {
+      "ref": "check.completeness.cart-recovery.acceptance@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 购物车商品失效与恢复结算验收"
+    },
+    {
+      "ref": "case.completeness.cart-recovery.comparison@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 购物车商品失效与恢复结算的产品差异及构拟案例"
+    },
+    {
+      "ref": "fn.consumer.preview-requote@2",
+      "role": "REQUIRED",
+      "reason": "用于追查操作上游或原规则边界。"
+    },
+    {
+      "ref": "scn.consumer.requote@2",
+      "role": "REQUIRED",
+      "reason": "用于追查操作上游或原规则边界。"
+    },
+    {
+      "ref": "fn.pricing.create-snapshot@1",
+      "role": "REQUIRED",
+      "reason": "用于追查操作上游或原规则边界。"
+    }
+  ],
+  "relations": [
+    "rel.cap.completeness.cart-recovery.has-scenario.scn.completeness.cart-recovery@1",
+    "rel.scn.completeness.cart-recovery.realized-by.fn.completeness.cart-recovery.review@1",
+    "rel.rule.completeness.cart-recovery.control.governs.fn.completeness.cart-recovery.review@1",
+    "rel.ux.completeness.cart-recovery.workspace.related-to.fn.completeness.cart-recovery.review@1",
+    "rel.check.completeness.cart-recovery.acceptance.related-to.flow.completeness.cart-recovery.handoff@1",
+    "rel.cap.completeness.cart-recovery.references.case.completeness.cart-recovery.comparison@1",
+    "rel.cap.completeness.cart-recovery.references.flow.completeness.cart-recovery.handoff@1",
+    "rel.fn.completeness.cart-recovery.review.references.metric.completeness.cart-recovery.measure@1",
+    "rel.cap.completeness.cart-recovery.references.fn.consumer.preview-requote@1",
+    "rel.cap.completeness.cart-recovery.references.scn.consumer.requote@1",
+    "rel.cap.completeness.cart-recovery.references.fn.pricing.create-snapshot@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "主流 App 登录内购物车及合并购买逻辑暂缺授权样本。京东网页帮助仅核对缺货问答，不沿用页面中的历史付款时限。",
+    "赠品是否自动补发、企业账号购物车、跨设备合并及预售须独立验收。"
+  ],
+  "reviewTrigger": "来源、企业规则或系统职责范围变化时复核"
+}

@@ -1,5 +1,5 @@
 {
-  "version": "seed-42",
+  "version": "seed-43",
   "classification": {
     "terminal": [
       "terminal.ops",
@@ -313,7 +313,17 @@
               "level": "L1",
               "status": "CANDIDATE",
               "ref": "cap.ecommerce.cart@1",
-              "children": []
+              "children": [
+                {
+                  "key": "completeness.cart-recovery",
+                  "level": "L2",
+                  "children": [],
+                  "title": "购物车商品失效与恢复结算",
+                  "status": "CANDIDATE",
+                  "ref": "cap.completeness.cart-recovery@1",
+                  "definition": "消费者改地址、停留或从超时订单返回后，快速找出失效行，确认新金额并继续有效商品。"
+                }
+              ]
             }
           ]
         },
@@ -885,21 +895,37 @@
               "title": "购物车",
               "domain": "domain.order",
               "refs": [
-                "cap.ecommerce.cart@1"
+                "cap.ecommerce.cart@1",
+                "fn.consumer.preview-requote@2",
+                "scn.consumer.requote@2",
+                "fn.pricing.create-snapshot@1",
+                "cap.completeness.cart-recovery@1",
+                "scn.completeness.cart-recovery@1",
+                "fn.completeness.cart-recovery.review@1",
+                "rule.completeness.cart-recovery.control@1",
+                "ux.completeness.cart-recovery.workspace@1",
+                "flow.completeness.cart-recovery.handoff@1",
+                "metric.completeness.cart-recovery.measure@1",
+                "check.completeness.cart-recovery.acceptance@1",
+                "case.completeness.cart-recovery.comparison@1"
               ],
-              "definition": "维护选中行、期望数量、报价提示及删除/失效恢复。",
+              "definition": "面向零售消费者保存购买意图，按地址和可售状态提示行级变化，交接结算并保留原订单回执。",
               "objects": [
-                "消费者暂存多款商品并选择部分提交"
+                "配送地点",
+                "商品行",
+                "变化说明",
+                "结算区"
               ],
               "lifecycle": [
-                "增改商品行",
-                "试算可售和权益",
-                "按商家分组",
-                "选择结算或撤销"
+                "读失效及受影响金额",
+                "核对旧订单再恢复",
+                "确认新预览"
               ],
               "gaps": [
-                "跨设备合并、促销赠品生命周期及企业购物车待测试"
-              ]
+                "主流 App 登录内购物车及合并购买逻辑暂缺授权样本。京东网页帮助仅核对缺货问答，不沿用页面中的历史付款时限。",
+                "赠品是否自动补发、企业账号购物车、跨设备合并及预售须独立验收。"
+              ],
+              "researchPack": "pkg.module.cart-recovery@1"
             },
             {
               "key": "module.ecommerce.order",
@@ -1506,6 +1532,15 @@
               "status": "CANDIDATE",
               "ref": "cap.marketing.placement@1",
               "children": []
+            },
+            {
+              "key": "completeness.bundle-gift",
+              "level": "L1",
+              "children": [],
+              "title": "买赠配置、可选赠品与退货复核",
+              "status": "CANDIDATE",
+              "ref": "cap.completeness.bundle-gift@1",
+              "definition": "运营用同一组构拟购物车在发布前验证有货、售罄、移除主行和部分退货，保留订单快照与退款凭证。"
             }
           ]
         },
@@ -1675,8 +1710,35 @@
               "domain": "domain.marketing",
               "refs": [
                 "rule.coupon.stacking@1",
-                "case.campaign.buy-x-get-y@1"
-              ]
+                "case.campaign.buy-x-get-y@1",
+                "fn.campaign.reserve-units@1",
+                "cap.completeness.bundle-gift@1",
+                "scn.completeness.bundle-gift@1",
+                "fn.completeness.bundle-gift.review@1",
+                "rule.completeness.bundle-gift.control@1",
+                "ux.completeness.bundle-gift.workspace@1",
+                "flow.completeness.bundle-gift.handoff@1",
+                "metric.completeness.bundle-gift.measure@1",
+                "check.completeness.bundle-gift.acceptance@1",
+                "case.completeness.bundle-gift.comparison@1"
+              ],
+              "definition": "按活动版本配置主商品资格、赠品选择、推广上限及退货时资格复核。赠品库存和退款依据各自可查。",
+              "objects": [
+                "门槛和适用商品",
+                "赠品池和库存",
+                "用户选择方式",
+                "退货口径及审批"
+              ],
+              "lifecycle": [
+                "配置和试算",
+                "锁定与核对",
+                "退货和异常复核"
+              ],
+              "gaps": [
+                "抖音赠品宣传及直播玩法已定位公开入口，正文受动态加载影响，仍需商品活动管理员核对当前适用条文和分摊退款。",
+                "赠品的可退条件、估值、运费、跨渠道活动占用及时效按平台及商家核验。"
+              ],
+              "researchPack": "pkg.module.bundle-gift@1"
             },
             {
               "key": "module.marketing.threshold",
@@ -2249,7 +2311,17 @@
                   "definition": "按预算、投放条件及候选资格交付带标识的广告，并单独记录计量与归因。",
                   "status": "CANDIDATE",
                   "ref": "cap.ads.delivery@1",
-                  "children": [],
+                  "children": [
+                    {
+                      "key": "completeness.ad-attribution",
+                      "level": "L3",
+                      "children": [],
+                      "title": "点击到订单的归因差异复核",
+                      "status": "CANDIDATE",
+                      "ref": "cap.completeness.ad-attribution@1",
+                      "definition": "带上计划及订单标识，把媒体转化差异拆成窗口外、重复、迟到、诊断尚无结果以及口径差异。"
+                    }
+                  ],
                   "key": "cap.ads.delivery"
                 }
               ],
@@ -2326,7 +2398,17 @@
               "level": "L1",
               "status": "CANDIDATE",
               "ref": "cap.discovery.ad-group@1",
-              "children": []
+              "children": [
+                {
+                  "key": "completeness.ad-group",
+                  "level": "L2",
+                  "children": [],
+                  "title": "广告单元预算预检与创意待审",
+                  "status": "CANDIDATE",
+                  "ref": "cap.completeness.ad-group@1",
+                  "definition": "投放员调整地区和预算时，能解释实际限制、哪些创意允许启投以及何时可重新提交。"
+                }
+              ]
             },
             {
               "key": "node.cap.discovery.creative",
@@ -2788,22 +2870,37 @@
               "title": "广告单元",
               "domain": "domain.ads",
               "refs": [
-                "cap.discovery.ad-group@1"
+                "cap.discovery.ad-group@1",
+                "scn.ads.targeting-change-review@1",
+                "rule.ads.creative-result-identity@1",
+                "scn.ads.budget-vs-billed-cost@1",
+                "cap.completeness.ad-group@1",
+                "scn.completeness.ad-group@1",
+                "fn.completeness.ad-group.review@1",
+                "rule.completeness.ad-group.control@1",
+                "ux.completeness.ad-group.workspace@1",
+                "flow.completeness.ad-group.handoff@1",
+                "metric.completeness.ad-group.measure@1",
+                "check.completeness.ad-group.acceptance@1",
+                "case.completeness.ad-group.comparison@1"
               ],
-              "definition": "以单元绑定受众、版位、出价策略及创意集合，便于独立停用和归因。",
+              "definition": "按在投计划、广告单元和创意修订管理受众、预算来源、审查与实际投放资格。适用于有审批和回执的内部投放台。",
               "objects": [
-                "广告优化师在同计划内比较不同定向"
+                "计划与预算层级",
+                "地区条件",
+                "当前消耗与版本",
+                "创意修订"
               ],
               "lifecycle": [
-                "创建单元",
-                "核对计划限制",
-                "关联创意",
-                "启动交付",
-                "归集单元指标"
+                "定位预算归属",
+                "试算并送审",
+                "核对启投资格"
               ],
               "gaps": [
-                "相似受众重叠和竞价优先级待验证"
-              ]
+                "巨量引擎旧广告组教程的正文读取受限，旧名称和当前开户界面的映射待实际账号核验。",
+                "渠道限额、日均预算政策、审核时限及真实批准权限须按账户核验。"
+              ],
+              "researchPack": "pkg.module.ad-group@1"
             },
             {
               "key": "module.discovery.creative",
@@ -2919,8 +3016,34 @@
               "title": "归因分析",
               "domain": "domain.ads",
               "refs": [
-                "metric.ads.attributed-conversion@1"
-              ]
+                "metric.ads.attributed-conversion@1",
+                "scn.ads.measure@1",
+                "cap.completeness.ad-attribution@1",
+                "scn.completeness.ad-attribution@1",
+                "fn.completeness.ad-attribution.review@1",
+                "rule.completeness.ad-attribution.control@1",
+                "ux.completeness.ad-attribution.workspace@1",
+                "flow.completeness.ad-attribution.handoff@1",
+                "metric.completeness.ad-attribution.measure@1",
+                "check.completeness.ad-attribution.acceptance@1",
+                "case.completeness.ad-attribution.comparison@1"
+              ],
+              "definition": "按事件发生时间、互动类型和归因口径核对广告转化，分析运营调整附版本和凭证。账单与增量实验各有独立依据。",
+              "objects": [
+                "转化动作与订单",
+                "归因窗口与时区",
+                "点击及转化时间",
+                "上传任务与结果"
+              ],
+              "lifecycle": [
+                "对齐口径",
+                "判断并回查",
+                "复核后登记差异"
+              ],
+              "gaps": [
+                "媒体归因优先级、同意后的事件可见范围、不同国家时区和跨设备匹配待按实际投放配置核对。"
+              ],
+              "researchPack": "pkg.module.ad-attribution@1"
             },
             {
               "key": "module.discovery.experiment",
@@ -4477,8 +4600,17 @@
               "domain": "domain.order",
               "refs": [
                 "scn.consumer.requote@2",
-                "ux.consumer.checkout@1"
-              ]
+                "ux.consumer.checkout@1",
+                "cap.completeness.cart-recovery@1",
+                "scn.completeness.cart-recovery@1",
+                "fn.completeness.cart-recovery.review@1",
+                "ux.completeness.cart-recovery.workspace@1",
+                "flow.completeness.cart-recovery.handoff@1",
+                "rule.completeness.cart-recovery.control@1",
+                "case.completeness.cart-recovery.comparison@1",
+                "check.completeness.cart-recovery.acceptance@1"
+              ],
+              "researchPack": "pkg.module.cart-recovery@1"
             },
             {
               "key": "module.c-end.checkout",

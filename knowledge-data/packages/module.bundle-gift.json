@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-43",
+  "id": "pkg.module.bundle-gift",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "买赠研究参考",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "按活动版本配置主商品资格、赠品选择、推广上限及退货时资格复核。赠品库存和退款依据各自可查。",
+  "members": [
+    {
+      "ref": "cap.completeness.bundle-gift@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 买赠配置、可选赠品与退货复核"
+    },
+    {
+      "ref": "scn.completeness.bundle-gift@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 买赠配置、可选赠品与退货复核场景"
+    },
+    {
+      "ref": "fn.completeness.bundle-gift.review@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 买赠配置、可选赠品与退货复核操作"
+    },
+    {
+      "ref": "rule.completeness.bundle-gift.control@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 买赠配置、可选赠品与退货复核规则"
+    },
+    {
+      "ref": "ux.completeness.bundle-gift.workspace@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 买赠配置、可选赠品与退货复核页面"
+    },
+    {
+      "ref": "flow.completeness.bundle-gift.handoff@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 买赠配置、可选赠品与退货复核流程"
+    },
+    {
+      "ref": "metric.completeness.bundle-gift.measure@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 有效赠品履约率"
+    },
+    {
+      "ref": "check.completeness.bundle-gift.acceptance@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 买赠配置、可选赠品与退货复核验收"
+    },
+    {
+      "ref": "case.completeness.bundle-gift.comparison@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 买赠配置、可选赠品与退货复核的产品差异及构拟案例"
+    },
+    {
+      "ref": "fn.campaign.reserve-units@1",
+      "role": "REQUIRED",
+      "reason": "用于追查操作上游或原规则边界。"
+    },
+    {
+      "ref": "case.campaign.buy-x-get-y@1",
+      "role": "REQUIRED",
+      "reason": "用于追查操作上游或原规则边界。"
+    },
+    {
+      "ref": "rule.coupon.stacking@1",
+      "role": "REQUIRED",
+      "reason": "用于追查操作上游或原规则边界。"
+    }
+  ],
+  "relations": [
+    "rel.cap.completeness.bundle-gift.has-scenario.scn.completeness.bundle-gift@1",
+    "rel.scn.completeness.bundle-gift.realized-by.fn.completeness.bundle-gift.review@1",
+    "rel.rule.completeness.bundle-gift.control.governs.fn.completeness.bundle-gift.review@1",
+    "rel.ux.completeness.bundle-gift.workspace.related-to.fn.completeness.bundle-gift.review@1",
+    "rel.check.completeness.bundle-gift.acceptance.related-to.flow.completeness.bundle-gift.handoff@1",
+    "rel.cap.completeness.bundle-gift.references.case.completeness.bundle-gift.comparison@1",
+    "rel.cap.completeness.bundle-gift.references.flow.completeness.bundle-gift.handoff@1",
+    "rel.fn.completeness.bundle-gift.review.references.metric.completeness.bundle-gift.measure@1",
+    "rel.cap.completeness.bundle-gift.references.fn.campaign.reserve-units@1",
+    "rel.cap.completeness.bundle-gift.references.case.campaign.buy-x-get-y@1",
+    "rel.cap.completeness.bundle-gift.references.rule.coupon.stacking@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "抖音赠品宣传及直播玩法已定位公开入口，正文受动态加载影响，仍需商品活动管理员核对当前适用条文和分摊退款。",
+    "赠品的可退条件、估值、运费、跨渠道活动占用及时效按平台及商家核验。"
+  ],
+  "reviewTrigger": "来源、企业规则或系统职责范围变化时复核"
+}

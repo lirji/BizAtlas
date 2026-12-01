@@ -182,14 +182,6 @@
         "scn.erp.master-data@1"
       ]
     },
-    "module.erp.inventory": {
-      "depth": "D1",
-      "since": 31,
-      "anchors": [
-        "cap.erp.inventory@1",
-        "scn.erp.inventory@1"
-      ]
-    },
     "module.erp.manufacturing": {
       "depth": "D1",
       "since": 31,
@@ -604,6 +596,56 @@
         "ux.module-assembly.master-effective.review@1",
         "flow.erp.procure-pay-handoffs@1",
         "check.module-assembly.master-effective.acceptance@1"
+      ]
+    },
+    "module.discovery.ad-group": {
+      "depth": "D2",
+      "since": 43,
+      "anchors": [
+        "cap.completeness.ad-group@1",
+        "ux.completeness.ad-group.workspace@1",
+        "flow.completeness.ad-group.handoff@1",
+        "check.completeness.ad-group.acceptance@1"
+      ]
+    },
+    "module.discovery.attribution": {
+      "depth": "D2",
+      "since": 43,
+      "anchors": [
+        "cap.completeness.ad-attribution@1",
+        "ux.completeness.ad-attribution.workspace@1",
+        "flow.completeness.ad-attribution.handoff@1",
+        "check.completeness.ad-attribution.acceptance@1"
+      ]
+    },
+    "module.ecommerce.cart": {
+      "depth": "D2",
+      "since": 43,
+      "anchors": [
+        "cap.completeness.cart-recovery@1",
+        "ux.completeness.cart-recovery.workspace@1",
+        "flow.completeness.cart-recovery.handoff@1",
+        "check.completeness.cart-recovery.acceptance@1"
+      ]
+    },
+    "module.c-end.cart": {
+      "depth": "D2",
+      "since": 43,
+      "anchors": [
+        "cap.completeness.cart-recovery@1",
+        "ux.completeness.cart-recovery.workspace@1",
+        "flow.completeness.cart-recovery.handoff@1",
+        "check.completeness.cart-recovery.acceptance@1"
+      ]
+    },
+    "module.marketing.bundle-gift": {
+      "depth": "D2",
+      "since": 43,
+      "anchors": [
+        "cap.completeness.bundle-gift@1",
+        "ux.completeness.bundle-gift.workspace@1",
+        "flow.completeness.bundle-gift.handoff@1",
+        "check.completeness.bundle-gift.acceptance@1"
       ]
     }
   },

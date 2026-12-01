@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-43",
+  "id": "pkg.module.ad-attribution",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "归因分析研究参考",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "按事件发生时间、互动类型和归因口径核对广告转化，分析运营调整附版本和凭证。账单与增量实验各有独立依据。",
+  "members": [
+    {
+      "ref": "cap.completeness.ad-attribution@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 点击到订单的归因差异复核"
+    },
+    {
+      "ref": "scn.completeness.ad-attribution@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 点击到订单的归因差异复核场景"
+    },
+    {
+      "ref": "fn.completeness.ad-attribution.review@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 点击到订单的归因差异复核操作"
+    },
+    {
+      "ref": "rule.completeness.ad-attribution.control@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 点击到订单的归因差异复核规则"
+    },
+    {
+      "ref": "ux.completeness.ad-attribution.workspace@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 点击到订单的归因差异复核页面"
+    },
+    {
+      "ref": "flow.completeness.ad-attribution.handoff@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 点击到订单的归因差异复核流程"
+    },
+    {
+      "ref": "metric.completeness.ad-attribution.measure@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 归因可解释率"
+    },
+    {
+      "ref": "check.completeness.ad-attribution.acceptance@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 点击到订单的归因差异复核验收"
+    },
+    {
+      "ref": "case.completeness.ad-attribution.comparison@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 点击到订单的归因差异复核的产品差异及构拟案例"
+    },
+    {
+      "ref": "scn.ads.measure@1",
+      "role": "REQUIRED",
+      "reason": "用于追查操作上游或原规则边界。"
+    },
+    {
+      "ref": "metric.ads.attributed-conversion@1",
+      "role": "REQUIRED",
+      "reason": "用于追查操作上游或原规则边界。"
+    }
+  ],
+  "relations": [
+    "rel.cap.completeness.ad-attribution.has-scenario.scn.completeness.ad-attribution@1",
+    "rel.scn.completeness.ad-attribution.realized-by.fn.completeness.ad-attribution.review@1",
+    "rel.rule.completeness.ad-attribution.control.governs.fn.completeness.ad-attribution.review@1",
+    "rel.ux.completeness.ad-attribution.workspace.related-to.fn.completeness.ad-attribution.review@1",
+    "rel.check.completeness.ad-attribution.acceptance.related-to.flow.completeness.ad-attribution.handoff@1",
+    "rel.cap.completeness.ad-attribution.references.case.completeness.ad-attribution.comparison@1",
+    "rel.cap.completeness.ad-attribution.references.flow.completeness.ad-attribution.handoff@1",
+    "rel.fn.completeness.ad-attribution.review.references.metric.completeness.ad-attribution.measure@1",
+    "rel.cap.completeness.ad-attribution.references.scn.ads.measure@1",
+    "rel.cap.completeness.ad-attribution.references.metric.ads.attributed-conversion@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "媒体归因优先级、同意后的事件可见范围、不同国家时区和跨设备匹配待按实际投放配置核对。"
+  ],
+  "reviewTrigger": "来源、企业规则或系统职责范围变化时复核"
+}
