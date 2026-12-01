@@ -1,5 +1,5 @@
 {
-  "version": "seed-46",
+  "version": "seed-47",
   "classification": {
     "terminal": [
       "terminal.ops",
@@ -4337,39 +4337,49 @@
           "groups": [
             {
               "level": "L1",
-              "title": "查找与浏览",
-              "status": "PLANNED",
+              "title": "保留来路的商品发现与比较",
+              "status": "CANDIDATE",
               "children": [
                 {
                   "level": "L2",
-                  "title": "关键词探索",
-                  "status": "PLANNED",
+                  "title": "搜索词试探与原查询恢复",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-e229744bafd1"
+                  "key": "planned-e229744bafd1",
+                  "definition": "保留用户实际输入和结果用词，支持改写提示、精确搜索和返回。",
+                  "ref": "cap.consumer.query-resume@1"
                 },
                 {
                   "level": "L2",
-                  "title": "分面选购",
-                  "status": "PLANNED",
+                  "title": "分面筛选与可回查对比",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-0cf5b0a238c9"
+                  "key": "planned-0cf5b0a238c9",
+                  "definition": "把约束、候选数量、排序和对比规格的变化按用户操作留在列表。",
+                  "ref": "cap.consumer.compare-facets@1"
                 },
                 {
                   "level": "L2",
-                  "title": "内容跳转",
-                  "status": "PLANNED",
+                  "title": "从内容入口到可回查货架",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-b5154d93b900"
+                  "key": "planned-b5154d93b900",
+                  "definition": "识别活动、专题、常驻品类或广告来路，确保召回同一语种、范围和可用权益。",
+                  "ref": "cap.consumer.content-to-shelf@1"
                 },
                 {
                   "level": "L2",
-                  "title": "无结果导航",
-                  "status": "PLANNED",
+                  "title": "搜索零结果救援与反馈",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-ae543eb562b1"
+                  "key": "planned-ae543eb562b1",
+                  "definition": "区分关键词没命中、地区不可售、筛选冲突及短时失败，引导用户撤回一项约束。",
+                  "ref": "cap.consumer.zero-navigation@1"
                 }
               ],
-              "key": "planned-a544305a547e"
+              "key": "planned-a544305a547e",
+              "definition": "让分类、站内搜和内容入口切换时保留明确的查询来源、地区、可用条件和筛选回查。",
+              "ref": "cap.consumer.find-and-compare@1"
             },
             {
               "key": "node.cap.consumer.home",
@@ -4425,25 +4435,31 @@
               "children": [
                 {
                   "level": "L2",
-                  "title": "意向清单",
-                  "status": "PLANNED",
+                  "title": "购前意向与购物车变更保存",
+                  "status": "CANDIDATE",
                   "children": [
                     {
                       "level": "L3",
-                      "title": "优惠变化确认",
-                      "status": "PLANNED",
+                      "title": "优惠变更逐项确认",
+                      "status": "CANDIDATE",
                       "children": [],
-                      "key": "planned-baf0e3229040"
+                      "key": "planned-baf0e3229040",
+                      "definition": "当购物车意向和最终结算报价不同，提供税费、运费、优惠和缺货变化的可读差异及稳定重试输入。",
+                      "ref": "cap.consumer.quote-change-ack@1"
                     }
                   ],
-                  "key": "planned-3615687be539"
+                  "key": "planned-3615687be539",
+                  "definition": "记录购前所选规格、数量、预计总价和恢复路径，支持区分意向与承诺。",
+                  "ref": "cap.consumer.intent-list@1"
                 },
                 {
                   "level": "L2",
-                  "title": "确认承诺",
-                  "status": "PLANNED",
+                  "title": "确认订单条款与受理回执",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-e6bf1cfdb536"
+                  "key": "planned-e6bf1cfdb536",
+                  "definition": "用已确认行、有效报价、配送承诺和支付类型产生可查询下单意图。",
+                  "ref": "cap.consumer.confirmed-offer@1"
                 },
                 {
                   "level": "L2",
@@ -4456,10 +4472,12 @@
                 },
                 {
                   "level": "L2",
-                  "title": "主动取消",
-                  "status": "PLANNED",
+                  "title": "按进度主动取消与回查",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-1ade62e431d0"
+                  "key": "planned-1ade62e431d0",
+                  "definition": "使用户提交取消、遇到支付临界并获知是否转入退款或拦截。",
+                  "ref": "cap.consumer.cancel-order-intent@1"
                 }
               ]
             },
@@ -4482,29 +4500,35 @@
           "groups": [
             {
               "level": "L1",
-              "title": "消费者服务旅程",
-              "status": "PLANNED",
+              "title": "订单后消费者服务与进度",
+              "status": "CANDIDATE",
               "children": [
                 {
                   "level": "L2",
-                  "title": "咨询",
-                  "status": "PLANNED",
+                  "title": "按包裹咨询与反馈分派",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-e1202ad4634b"
+                  "key": "planned-e1202ad4634b",
+                  "definition": "帮助消费用户从签收、超时或准入原因进入合适服务，保留原影响对象。",
+                  "ref": "cap.consumer.service-consultation@1"
                 },
                 {
                   "level": "L2",
-                  "title": "发起售后",
-                  "status": "PLANNED",
+                  "title": "按商品行发起售后",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-e90192272a5b"
+                  "key": "planned-e90192272a5b",
+                  "definition": "识别可退商品、数量、原因、提交材料和退款原路，支持自助及人工。",
+                  "ref": "cap.consumer.line-return-intent@1"
                 },
                 {
                   "level": "L2",
-                  "title": "进度查询",
-                  "status": "PLANNED",
+                  "title": "售后受理、收货及退款进度回查",
+                  "status": "CANDIDATE",
                   "children": [],
-                  "key": "planned-894b8c14dfa4"
+                  "key": "planned-894b8c14dfa4",
+                  "definition": "从发起到验收、结算并修复晚到通知，按回执串起订单行、支付和会员信息。",
+                  "ref": "cap.consumer.service-progress@1"
                 },
                 {
                   "level": "L2",
@@ -4514,7 +4538,9 @@
                   "key": "planned-ac9bd271b5cb"
                 }
               ],
-              "key": "planned-3ea8b89c79e1"
+              "key": "planned-3ea8b89c79e1",
+              "definition": "在同一商品行内贯穿咨询、按行发起、进度与补偿查询。",
+              "ref": "cap.consumer.service-journey@1"
             },
             {
               "key": "node.cap.consumer.after-sale",
@@ -4704,7 +4730,15 @@
               "title": "首页",
               "domain": "domain.search",
               "refs": [
-                "cap.consumer.home@1"
+                "cap.consumer.home@1",
+                "scn.consumer.landing-expired-offer@1",
+                "fn.consumer.resolve-landing-context@1",
+                "ux.consumer.home-resumable@1",
+                "case.consumer.storefront-design-evidence@1",
+                "scn.consumer.channel-referral-choice@1",
+                "flow.consumer.storefront-to-service@1",
+                "check.consumer.landing-walkthrough@1",
+                "metric.consumer.journey-recovery@1"
               ],
               "definition": "匹配授权渠道、定位和运营活动，让用户能快速进入明确服务。",
               "objects": [
@@ -4718,14 +4752,22 @@
               ],
               "gaps": [
                 "低带宽与新客运营分区需验证"
-              ]
+              ],
+              "researchPack": "pkg.module.consumer-landing@1"
             },
             {
               "key": "module.c-end.channel",
               "title": "频道页",
               "domain": "domain.search",
               "refs": [
-                "cap.consumer.channel@1"
+                "cap.consumer.channel@1",
+                "cap.consumer.home@1",
+                "cap.consumer.content-to-shelf@1",
+                "scn.consumer.channel-referral-choice@1",
+                "ux.consumer.home-resumable@1",
+                "fn.consumer.resolve-landing-context@1",
+                "case.consumer.storefront-design-evidence@1",
+                "flow.consumer.storefront-to-service@1"
               ],
               "definition": "把可浏览的商品、内容或服务入口按频道约定组织。",
               "objects": [
@@ -4747,7 +4789,17 @@
               "title": "搜索页",
               "domain": "domain.search",
               "refs": [
-                "cap.consumer.search@1"
+                "cap.consumer.search@1",
+                "rule.search.directional-expansion@1",
+                "ux.search.query-diagnostics@1",
+                "cap.consumer.find-and-compare@1",
+                "cap.consumer.query-resume@1",
+                "scn.consumer.restore-original-query@1",
+                "cap.consumer.zero-navigation@1",
+                "scn.consumer.empty-filter-decision@1",
+                "ux.consumer.list-facets-compare@1",
+                "fn.consumer.recompute-shelf-context@1",
+                "case.consumer.storefront-design-evidence@1"
               ],
               "definition": "展示联想、纠错、结果及筛选，并支持从无结果恢复。",
               "objects": [
@@ -4769,7 +4821,16 @@
               "title": "浏览列表",
               "domain": "domain.search",
               "refs": [
-                "cap.consumer.list@1"
+                "cap.consumer.list@1",
+                "cap.consumer.compare-facets@1",
+                "scn.consumer.compare-furniture-fit@1",
+                "fn.consumer.recompute-shelf-context@1",
+                "ux.consumer.list-facets-compare@1",
+                "case.consumer.storefront-design-evidence@1",
+                "rule.consumer.list-versus-checkout-promise@1",
+                "flow.consumer.storefront-to-service@1",
+                "check.consumer.shelf-walkthrough@1",
+                "metric.consumer.journey-recovery@1"
               ],
               "definition": "让筛选、排序、已加载位置和返回详情后的浏览状态可恢复。",
               "objects": [
@@ -4784,7 +4845,8 @@
               ],
               "gaps": [
                 "虚拟列表、深链及跨区域排序须可用性走查"
-              ]
+              ],
+              "researchPack": "pkg.module.consumer-shelf@1"
             },
             {
               "key": "module.c-end.product",
@@ -4884,9 +4946,27 @@
                 "flow.completeness.cart-recovery.handoff@1",
                 "rule.completeness.cart-recovery.control@1",
                 "case.completeness.cart-recovery.comparison@1",
-                "check.completeness.cart-recovery.acceptance@1"
+                "check.completeness.cart-recovery.acceptance@1",
+                "cap.consumer.intent-list@1",
+                "scn.consumer.cart-resume-delta@1",
+                "rule.consumer.list-versus-checkout-promise@1",
+                "flow.consumer.storefront-to-service@1"
               ],
-              "researchPack": "pkg.module.cart-recovery@1"
+              "researchPack": "pkg.module.cart-recovery@1",
+              "definition": "按商品行保留规格、数量、预估优惠及重回结算的入口。",
+              "objects": [
+                "商品行",
+                "预估价",
+                "恢复来路"
+              ],
+              "lifecycle": [
+                "保存",
+                "调整",
+                "重新报价"
+              ],
+              "gaps": [
+                "跨端同步和库存保持范围待核验。"
+              ]
             },
             {
               "key": "module.c-end.checkout",
@@ -4899,7 +4979,30 @@
                 "ux.consumer.checkout@1",
                 "cap.consumer.shipment-progress@1",
                 "scn.consumer.shipment-progress@1",
-                "fn.consumer.read-split-delivery@1"
+                "fn.consumer.read-split-delivery@1",
+                "cap.consumer.quote-change-ack@1",
+                "scn.consumer.confirm-freight-and-discount@1",
+                "cap.consumer.confirmed-offer@1",
+                "scn.consumer.confirm-with-timeout@1",
+                "rule.consumer.list-versus-checkout-promise@1",
+                "cap.payment.authoritative-confirmation@1",
+                "flow.consumer.storefront-to-service@1"
+              ],
+              "definition": "核对下单行、配送、实付和差异，显式确认后可查原意图。",
+              "objects": [
+                "已选行",
+                "配送承诺",
+                "报价版本",
+                "下单回执"
+              ],
+              "lifecycle": [
+                "核对",
+                "显式确认",
+                "提交",
+                "查回执"
+              ],
+              "gaps": [
+                "渠道税费与限售例外需要实单核验。"
               ]
             },
             {
@@ -4907,7 +5010,17 @@
               "title": "支付结果页",
               "domain": "domain.payment",
               "refs": [
-                "cap.consumer.payment-result@1"
+                "cap.consumer.payment-result@1",
+                "cap.payment.authoritative-confirmation@1",
+                "rule.payment.evidence-before-fulfillment@1",
+                "fn.payment.query-attempt@1",
+                "scn.consumer.cashier-return-unknown@1",
+                "fn.consumer.resume-payment-attempt@1",
+                "ux.consumer.uncertain-payment-resume@1",
+                "case.consumer.payment-handoff-platforms@1",
+                "flow.consumer.storefront-to-service@1",
+                "check.consumer.payment-return-walkthrough@1",
+                "metric.consumer.journey-recovery@1"
               ],
               "definition": "区分已确认、失败和待确认，保持继续查询和退款入口一致。",
               "objects": [
@@ -4921,7 +5034,8 @@
               ],
               "gaps": [
                 "长时间离线、跨设备与部分支付需验证"
-              ]
+              ],
+              "researchPack": "pkg.module.consumer-payment-return@1"
             }
           ]
         },
@@ -4955,7 +5069,19 @@
               "title": "消费者订单管理",
               "domain": "domain.order",
               "refs": [
-                "cap.consumer.orders@1"
+                "cap.consumer.orders@1",
+                "cap.consumer.shipment-progress@1",
+                "scn.consumer.shipment-progress@1",
+                "fn.consumer.read-split-delivery@1",
+                "scn.consumer.partial-parcel-and-return@1",
+                "fn.consumer.inspect-parcel-service-options@1",
+                "ux.consumer.order-parcel-service@1",
+                "case.consumer.parcel-and-service-patterns@1",
+                "cap.consumer.cancel-order-intent@1",
+                "scn.consumer.cancel-then-late-payment@1",
+                "flow.consumer.storefront-to-service@1",
+                "check.consumer.parcel-service-walkthrough@1",
+                "metric.consumer.journey-recovery@1"
               ],
               "definition": "让用户按状态查订单，找到支付、取货、追踪和客服入口。",
               "objects": [
@@ -4969,7 +5095,8 @@
               ],
               "gaps": [
                 "合单、跨店权限和旧单留存政策待核验"
-              ]
+              ],
+              "researchPack": "pkg.module.consumer-parcel-service@1"
             },
             {
               "key": "module.c-end.after-sale",
@@ -4977,7 +5104,21 @@
               "domain": "domain.aftersale",
               "refs": [
                 "cap.consumer.after-sale@1",
-                "ux.consumer.self-serve-after-sale@1"
+                "ux.consumer.self-serve-after-sale@1",
+                "flow.points.order-reward-reversal@1",
+                "cap.consumer.service-journey@1",
+                "cap.consumer.service-consultation@1",
+                "scn.consumer.parcel-feedback-intake@1",
+                "cap.consumer.line-return-intent@1",
+                "scn.consumer.return-only-one-line@1",
+                "cap.consumer.service-progress@1",
+                "scn.consumer.refund-progress-and-points@1",
+                "fn.consumer.inspect-parcel-service-options@1",
+                "ux.consumer.order-parcel-service@1",
+                "case.consumer.parcel-and-service-patterns@1",
+                "ux.points.consumer-wallet@1",
+                "flow.consumer.storefront-to-service@1",
+                "case.consumer.return-channel-boundaries@1"
               ],
               "definition": "明示可申请行与凭证，提供受理回执和后续处理进度。",
               "objects": [
@@ -5031,7 +5172,12 @@
                 "flow.completeness.consumer-feedback.handoff@1",
                 "metric.completeness.consumer-feedback.measure@1",
                 "check.completeness.consumer-feedback.acceptance@1",
-                "case.completeness.consumer-feedback.comparison@1"
+                "case.completeness.consumer-feedback.comparison@1",
+                "fn.consumer.inspect-parcel-service-options@1",
+                "ux.consumer.order-parcel-service@1",
+                "cap.consumer.service-consultation@1",
+                "scn.consumer.parcel-feedback-intake@1",
+                "flow.consumer.storefront-to-service@1"
               ],
               "definition": "用户从订单、商品或帮助进入反馈，按用户任务分流到物流查询、正式售后或产品问题。反馈仅保存处理需要物料及用户可读回执。",
               "objects": [

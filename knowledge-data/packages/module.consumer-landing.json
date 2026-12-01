@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-47",
+  "id": "pkg.module.consumer-landing",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "首页与频道的失效来路恢复",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "匹配授权渠道、定位和运营活动，让用户能快速进入明确服务。",
+  "members": [
+    {
+      "ref": "ux.consumer.home-resumable@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "scn.consumer.landing-expired-offer@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "flow.consumer.storefront-to-service@1",
+      "role": "REQUIRED",
+      "reason": "依适用条件复用的上游和邻接任务"
+    },
+    {
+      "ref": "case.consumer.storefront-design-evidence@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "check.consumer.landing-walkthrough@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "fn.consumer.resolve-landing-context@1",
+      "role": "REQUIRED",
+      "reason": "依适用条件复用的上游和邻接任务"
+    }
+  ],
+  "relations": [
+    "rel.scn.consumer.landing-expired-offer.realized-by.fn.consumer.resolve-landing-context@1",
+    "rel.ux.consumer.home-resumable.related-to.fn.consumer.resolve-landing-context@1",
+    "rel.check.consumer.landing-walkthrough.related-to.ux.consumer.home-resumable@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "低带宽与新客运营分区需验证"
+  ],
+  "reviewTrigger": "来源、授权、边界或实际流程变化时复核"
+}

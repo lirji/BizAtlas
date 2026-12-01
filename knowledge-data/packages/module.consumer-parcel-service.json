@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-47",
+  "id": "pkg.module.consumer-parcel-service",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "拆包订单的售后及会员回查",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "让用户按状态查订单，找到支付、取货、追踪和客服入口。",
+  "members": [
+    {
+      "ref": "ux.consumer.order-parcel-service@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "scn.consumer.partial-parcel-and-return@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "flow.consumer.storefront-to-service@1",
+      "role": "REQUIRED",
+      "reason": "依适用条件复用的上游和邻接任务"
+    },
+    {
+      "ref": "case.consumer.parcel-and-service-patterns@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "check.consumer.parcel-service-walkthrough@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "fn.consumer.inspect-parcel-service-options@1",
+      "role": "REQUIRED",
+      "reason": "依适用条件复用的上游和邻接任务"
+    }
+  ],
+  "relations": [
+    "rel.scn.consumer.partial-parcel-and-return.realized-by.fn.consumer.inspect-parcel-service-options@1",
+    "rel.ux.consumer.order-parcel-service.related-to.fn.consumer.inspect-parcel-service-options@1",
+    "rel.check.consumer.parcel-service-walkthrough.related-to.ux.consumer.order-parcel-service@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "合单、跨店权限和旧单留存政策待核验"
+  ],
+  "reviewTrigger": "来源、授权、边界或实际流程变化时复核"
+}

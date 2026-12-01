@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-47",
+  "id": "pkg.module.consumer-shelf",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "带规格与地区的比较任务",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "让筛选、排序、已加载位置和返回详情后的浏览状态可恢复。",
+  "members": [
+    {
+      "ref": "ux.consumer.list-facets-compare@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "scn.consumer.compare-furniture-fit@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "flow.consumer.storefront-to-service@1",
+      "role": "REQUIRED",
+      "reason": "依适用条件复用的上游和邻接任务"
+    },
+    {
+      "ref": "case.consumer.storefront-design-evidence@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "check.consumer.shelf-walkthrough@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "fn.consumer.recompute-shelf-context@1",
+      "role": "REQUIRED",
+      "reason": "依适用条件复用的上游和邻接任务"
+    }
+  ],
+  "relations": [
+    "rel.scn.consumer.compare-furniture-fit.realized-by.fn.consumer.recompute-shelf-context@1",
+    "rel.ux.consumer.list-facets-compare.related-to.fn.consumer.recompute-shelf-context@1",
+    "rel.check.consumer.shelf-walkthrough.related-to.ux.consumer.list-facets-compare@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "虚拟列表、深链及跨区域排序须可用性走查"
+  ],
+  "reviewTrigger": "来源、授权、边界或实际流程变化时复核"
+}

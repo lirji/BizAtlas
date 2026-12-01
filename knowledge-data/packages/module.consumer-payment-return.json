@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-47",
+  "id": "pkg.module.consumer-payment-return",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "异步付款确认与恢复",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "区分已确认、失败和待确认，保持继续查询和退款入口一致。",
+  "members": [
+    {
+      "ref": "ux.consumer.uncertain-payment-resume@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "scn.consumer.cashier-return-unknown@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "flow.consumer.storefront-to-service@1",
+      "role": "REQUIRED",
+      "reason": "依适用条件复用的上游和邻接任务"
+    },
+    {
+      "ref": "case.consumer.payment-handoff-platforms@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "check.consumer.payment-return-walkthrough@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "fn.consumer.resume-payment-attempt@1",
+      "role": "REQUIRED",
+      "reason": "依适用条件复用的上游和邻接任务"
+    }
+  ],
+  "relations": [
+    "rel.scn.consumer.cashier-return-unknown.realized-by.fn.consumer.resume-payment-attempt@1",
+    "rel.ux.consumer.uncertain-payment-resume.related-to.fn.consumer.resume-payment-attempt@1",
+    "rel.check.consumer.payment-return-walkthrough.related-to.ux.consumer.uncertain-payment-resume@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "长时间离线、跨设备与部分支付需验证"
+  ],
+  "reviewTrigger": "来源、授权、边界或实际流程变化时复核"
+}

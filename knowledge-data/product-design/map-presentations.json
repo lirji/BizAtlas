@@ -762,6 +762,50 @@
         "rule.search.predeclared-stopping-rule@1",
         "model.search.experiment-release-contract@1"
       ]
+    },
+    "module.c-end.home": {
+      "depth": "D2",
+      "since": 47,
+      "anchors": [
+        "check.consumer.landing-walkthrough@1",
+        "ux.consumer.home-resumable@1",
+        "scn.consumer.landing-expired-offer@1",
+        "fn.consumer.resolve-landing-context@1",
+        "flow.consumer.storefront-to-service@1"
+      ]
+    },
+    "module.c-end.list": {
+      "depth": "D2",
+      "since": 47,
+      "anchors": [
+        "check.consumer.shelf-walkthrough@1",
+        "ux.consumer.list-facets-compare@1",
+        "scn.consumer.compare-furniture-fit@1",
+        "fn.consumer.recompute-shelf-context@1",
+        "flow.consumer.storefront-to-service@1"
+      ]
+    },
+    "module.c-end.payment-result": {
+      "depth": "D2",
+      "since": 47,
+      "anchors": [
+        "check.consumer.payment-return-walkthrough@1",
+        "ux.consumer.uncertain-payment-resume@1",
+        "scn.consumer.cashier-return-unknown@1",
+        "fn.consumer.resume-payment-attempt@1",
+        "flow.consumer.storefront-to-service@1"
+      ]
+    },
+    "module.c-end.orders": {
+      "depth": "D2",
+      "since": 47,
+      "anchors": [
+        "check.consumer.parcel-service-walkthrough@1",
+        "ux.consumer.order-parcel-service@1",
+        "scn.consumer.partial-parcel-and-return@1",
+        "fn.consumer.inspect-parcel-service-options@1",
+        "flow.consumer.storefront-to-service@1"
+      ]
     }
   },
   "flows": {
@@ -1868,6 +1912,89 @@
           "from": "回退中",
           "to": "回退中",
           "evidence": "仍有目标滞后，继续回查"
+        }
+      ]
+    },
+    "flow.consumer.storefront-to-service@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "承接入口",
+          "lane": "商城和消费者"
+        },
+        {
+          "label": "发现与比较",
+          "lane": "目录、搜索和消费者"
+        },
+        {
+          "label": "确认新报价",
+          "lane": "结算服务"
+        },
+        {
+          "label": "付款待确认",
+          "lane": "渠道和订单"
+        },
+        {
+          "label": "付款已确认",
+          "lane": "订单与履约"
+        },
+        {
+          "label": "售后进行中",
+          "lane": "客服、仓库、支付渠道"
+        },
+        {
+          "label": "会员与服务恢复",
+          "lane": "消费者和会员服务"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "承接入口",
+          "to": "发现与比较",
+          "evidence": "活动有效或用户接受回常驻分类"
+        },
+        {
+          "from": "发现与比较",
+          "to": "确认新报价",
+          "evidence": "已选商品进入结算承诺"
+        },
+        {
+          "from": "确认新报价",
+          "to": "发现与比较",
+          "evidence": "报价失效或者用户回到原货架调整"
+        },
+        {
+          "from": "确认新报价",
+          "to": "付款待确认",
+          "evidence": "订单建立，发起付款尝试"
+        },
+        {
+          "from": "付款待确认",
+          "to": "付款待确认",
+          "evidence": "渠道处理中的可靠状态需继续查询"
+        },
+        {
+          "from": "付款待确认",
+          "to": "付款已确认",
+          "evidence": "回执金额、币种和订单均匹配"
+        },
+        {
+          "from": "付款已确认",
+          "to": "售后进行中",
+          "evidence": "订单行发起退换或异常服务"
+        },
+        {
+          "from": "售后进行中",
+          "to": "会员与服务恢复",
+          "evidence": "退款与相应积分状态可查"
+        },
+        {
+          "from": "付款已确认",
+          "to": "会员与服务恢复",
+          "evidence": "普通履约结束可直接查会员权益"
         }
       ]
     }

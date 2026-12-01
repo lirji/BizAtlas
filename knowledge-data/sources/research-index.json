@@ -3284,6 +3284,139 @@
       ],
       "reviewStatus": "EXTRACTED",
       "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.apple.cn-store-navigation": {
+      "product": "Apple Store 中国大陆公开 Web · 2026-12",
+      "publisherGroup": "Apple",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "product",
+        "design"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.apple.cn-buy-iphone-public": {
+      "product": "Apple Store 中国大陆公开 Web · 2026-12",
+      "publisherGroup": "Apple",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "product",
+        "design"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.ikea.us-sofas-public": {
+      "product": "IKEA US English Web · 2026-12",
+      "publisherGroup": "IKEA",
+      "official": true,
+      "dimensions": [
+        "international",
+        "product",
+        "design"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.shopify.storefront-search-facets": {
+      "product": "Shopify Storefront API 2026-10",
+      "publisherGroup": "Shopify",
+      "official": true,
+      "dimensions": [
+        "international",
+        "api",
+        "engineering"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.apple.cn-payment-help-external": {
+      "product": "Apple Store 中国大陆 Web 帮助",
+      "publisherGroup": "Apple",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "product",
+        "help"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.stripe.intent-verifying-status": {
+      "product": "Stripe PaymentIntents Web 文档",
+      "publisherGroup": "Stripe",
+      "official": true,
+      "dimensions": [
+        "international",
+        "api",
+        "engineering"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.apple.cn-shipping-and-notices": {
+      "product": "Apple Store 中国大陆 Web 帮助",
+      "publisherGroup": "Apple",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.jd.user-service-options": {
+      "product": "京东中国大陆公开帮助中心 · 普通订单",
+      "publisherGroup": "京东",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "product",
+        "design"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.jd.user-signed-not-received": {
+      "product": "京东自营普通商品 · 公开帮助",
+      "publisherGroup": "京东",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.apple.cn-return-progress": {
+      "product": "Apple Store 中国大陆 Web 帮助",
+      "publisherGroup": "Apple",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.shopify.customer-account-ux": {
+      "product": "Shopify Customer accounts · UI Extensions",
+      "publisherGroup": "Shopify",
+      "official": true,
+      "dimensions": [
+        "international",
+        "product",
+        "design",
+        "engineering"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
     }
   },
   "candidates": [
