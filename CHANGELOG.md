@@ -4,6 +4,7 @@
 
 | 版本 | 变更入口 |
 | --- | --- |
+| V1.0 完整模块与用户旅程 · 探索发行 46–48 | [同义词和站内实验、C 端旅程、拼团及权益履约](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#r4648-完整模块与用户旅程) |
 | V1.0 薄弱项与运营补齐 · 探索发行 43–45 | [矩阵、建设任务回执、搜推广告、C 端及营销批次](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#r4345-补齐与薄弱项走查) |
 | V1.0 模块完整性 · 探索发行 40–42 | [运行盘点、矩阵、注册登录、高复用模块与精确引用](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#模块完整性专项) |
 | V1.0 P2M、SaaS 与接续链路 · 探索发行 37–39 | [制造、SaaS、月结和会签](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#p2msaas-与接续链路) · [六条链路和后续任务](docs/delivery/bizatlas-v1/DELIVERY_PLAN.md#企业经营的六条端到端链路) |

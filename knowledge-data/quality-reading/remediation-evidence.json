@@ -1055,6 +1055,45 @@
           "evidence": "浏览器窄屏抽查原正文"
         }
       }
+    },
+    "48": {
+      "apiMatches": 1426,
+      "previews": 143,
+      "prototypesInRuntime": 110,
+      "explainedInRuntime": 62,
+      "bodyRevisions": 0,
+      "tasks": {
+        "ux.search.lexicon-release-receipts@1": {
+          "type": "UX_PATTERN",
+          "topic": "discovery",
+          "kind": "prototype",
+          "evidence": "R46 实际从原发布批次切到按索引比较，读取保护词和目标版本。"
+        },
+        "ux.consumer.order-parcel-service@1": {
+          "type": "UX_PATTERN",
+          "topic": "c-end",
+          "kind": "prototype",
+          "evidence": "R47 390px 逐步切换包裹和售后权益，读取原图、退款和积分受理编号。"
+        },
+        "ux.groupbuy.campaign-release-workbench@1": {
+          "type": "UX_PATTERN",
+          "topic": "marketing",
+          "kind": "prototype",
+          "evidence": "R48 查看 SKU、3 人团及 20 分钟，进入失败退款说明与版本 V3。"
+        },
+        "ux.groupbuy.participation-exception-desk@1": {
+          "type": "UX_PATTERN",
+          "topic": "marketing",
+          "kind": "ordinary",
+          "evidence": "R48 打开原创图并切换已确认退款，看到分阶段 ¥39 和 ¥117。"
+        },
+        "flow.groupbuy.from-launch-to-refund@1": {
+          "type": "FLOW",
+          "topic": "marketing",
+          "kind": "flow",
+          "evidence": "R48 打开精确流程和状态流转，核对成团、失败和晚到实付三条边。"
+        }
+      }
     }
   }
 }

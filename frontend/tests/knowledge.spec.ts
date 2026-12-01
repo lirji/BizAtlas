@@ -424,6 +424,54 @@ test("流程从原文呈现泳道、异常、关联知识和受支持的状态�
   await expect(page.getByLabel("状态流转图")).toContainText("确认撤销后释放");
 });
 
+test("R46 的词表监控可从原批次重放生效探针", async ({ page }) => {
+  await authenticate(page, "/knowledge/ux.search.lexicon-release-receipts/1?release=46");
+  const prototype = page.getByRole("navigation", { name: "原型操作流程" });
+  await prototype.getByRole("button", { name: "按索引比较" }).click();
+  const canvas = page.locator(".prototype-canvas");
+  await expect(canvas).toContainText("X-160 保留");
+  await expect(canvas).toContainText("L18 / L17");
+  await expect(canvas.getByRole("button", { name: "重放有效性探针" })).toBeVisible();
+});
+
+test("R47 在窄屏以同一订单比较包裹异常并回查售后", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await authenticate(page, "/knowledge/ux.consumer.order-parcel-service/1?release=47");
+  const prototype = page.getByRole("navigation", { name: "原型操作流程" });
+  await prototype.getByRole("button", { name: "查看 A 与 B 的差异" }).click();
+  await expect(page.locator(".prototype-canvas")).toContainText("A 签收 / B 运输中");
+  await prototype.getByRole("button", { name: "对照售后与积分" }).click();
+  await expect(page.locator(".prototype-canvas")).toContainText("AS-201 / 积分待调整");
+  const illustration = page.getByRole("img", { name: /实付与包裹进度在不同区域/ });
+  await illustration.scrollIntoViewIfNeeded();
+  await expect(illustration).toHaveJSProperty("naturalWidth", 1080);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});
+
+test("R48 在拼团运营预演中查看发布版本及退款说明", async ({ page }) => {
+  await authenticate(page, "/knowledge/ux.groupbuy.campaign-release-workbench/1?release=48");
+  const prototype = page.getByRole("navigation", { name: "原型操作流程" });
+  await prototype.getByRole("button", { name: "配置参与条件" }).click();
+  await expect(page.locator(".prototype-canvas")).toContainText("3 人 / 每人 1 份 / 20 分钟");
+  await prototype.getByRole("button", { name: "看用户条款与批准" }).click();
+  await expect(page.locator(".prototype-canvas")).toContainText("失败后发起原路退款，到账另查");
+  await expect(page.locator(".prototype-canvas")).toContainText("V3 / 预检通过");
+  await page.goto("/knowledge/ux.groupbuy.participation-exception-desk/1?release=48");
+  const illustration = page.getByRole("img", { name: /活动失败终态保留/ });
+  await illustration.scrollIntoViewIfNeeded();
+  await expect(illustration).toHaveJSProperty("naturalWidth", 1080);
+  const comparison = page.getByRole("figure", { name: "三人成团失败的退款口径 · 模拟数据" });
+  await comparison.getByText("已确认退款", { exact: true }).first().click();
+  await expect(comparison.getByText("39 构拟人民币元", { exact: true })).toBeVisible();
+  await expect(comparison.getByText("117 构拟人民币元", { exact: true })).toBeVisible();
+  await page.goto("/map/marketing?view=flow&flow=flow.groupbuy.from-launch-to-refund%401&release=48");
+  await page.getByText("状态流转", { exact: true }).click();
+  const transitions = page.getByLabel("状态流转图");
+  await expect(transitions).toContainText("截止前有效付款达到团人数");
+  await expect(transitions).toContainText("截止前未达付款人数");
+  await expect(transitions).toContainText("发现已付或晚到实付的参与单");
+});
+
 test("设计中心按系统切换功能、菜单与精确页面结构", async ({ page }) => {
   await authenticate(page, "/design?kind=MENU&module=module.membership.points&release=9");
   await expect(page.getByRole("heading", { name: "产品设计中心" })).toBeVisible();
