@@ -8,7 +8,7 @@
 | 02 微服务基础 | 首条链路、基础治理及追踪通过 | 真实 Nacos 3.1.1、集中配置、Spring Security、Flyway、MySQL 与 OTLP 已验证。目录分主体限流可恢复，下游失联返回 503。跨实例配额及真实组织身份待验收。 [实测](FOUNDATION_VERIFICATION.md) |
 | 03 缓存、搜索、图谱与资源 | 四条基础切片已实测 | 目录缓存、三引擎及别名回退、PLM 精确两跳、PNG 经本地和 S3 条件写回读已验证。全文动态授权、图谱页面和在线资源服务仍待接入权威领域。 [缓存](FOUNDATION_VERIFICATION.md#固定发行目录缓存) · [检索](SEARCH_VERIFICATION.md) · [图谱](GRAPH_VERIFICATION.md) · [素材](RESOURCE_VERIFICATION.md) |
 | 04 核心领域迁移 | 影子恢复及 V2 权威读通过 | 35 张表及八项 V1 读契约一致。独立知识权威在真实 MySQL 校验精确成员、整条图谱路径及撤回竞态。组织身份写权、治理、生产与规划的迁移继续实施。 [影子恢复](SHADOW_VERIFICATION.md) |
-| 05 事件与任务 | 首条 R81 搜索对账通过 | 实际 MySQL、RocketMQ 5.5.1 与 Elasticsearch 通过提交、断连恢复、重复消息和 175/175 回执。XXL-JOB 链路与治理写事件继续实施。 [对账实测](RECONCILIATION_VERIFICATION.md) |
+| 05 事件与任务 | R81 搜索对账和周期调度通过 | 实际 MySQL、RocketMQ 5.5.1 和 Elasticsearch 验证提交、断连恢复、重复消息及 175/175 回执。XXL-JOB 3.5.0 两任务定时触发并回读业务结果。治理写事件、死信及跨存储水位继续实施。 [对账实测](RECONCILIATION_VERIFICATION.md) |
 | 06–08 | 待开始 | [依赖、完成条件与回退](MIGRATION_PLAN.md) |
 
 从 [当前架构](ARCHITECTURE.md)、[版本选型](TECH_SELECTION.md)、[首条契约](CONTRACTS.md) 与实时 Git 状态接续。运行日志在 `.runtime/bizatlas-v2/`，包括 `foundation-final-build.log`、`dependency-tree.log`、`boundary-request.json`、`boundary-validated.json` 与 `smoke-dev-infra-final.log`。

@@ -23,7 +23,8 @@ final class SearchReconciliation {
         origin = URI.create(required("BIZATLAS_V2_ELASTICSEARCH_ORIGIN"));
         namespace = required("BIZATLAS_V2_RECONCILIATION_NAMESPACE");
         apiKey = required("BIZATLAS_V2_ELASTICSEARCH_API_KEY");
-        if (!"http".equals(origin.getScheme()) || !"127.0.0.1".equals(origin.getHost()) || origin.getUserInfo() != null
+        if (!"http".equals(origin.getScheme()) || origin.getHost() == null
+                || !List.of("127.0.0.1", "host.docker.internal").contains(origin.getHost()) || origin.getUserInfo() != null
                 || origin.getQuery() != null || origin.getFragment() != null
                 || !(origin.getPath().isEmpty() || "/".equals(origin.getPath()))
                 || !namespace.matches("[a-z0-9][a-z0-9-]{0,39}")) {

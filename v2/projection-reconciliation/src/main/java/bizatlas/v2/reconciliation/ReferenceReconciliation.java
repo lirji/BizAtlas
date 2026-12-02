@@ -14,25 +14,29 @@ import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import tools.jackson.databind.ObjectMapper;
 
-/** 独立执行器用实际目录输入投递搜索对账请求。入口有界，供任务平台后续调度。 */
+/** 搜索对账支持独立命令和任务调度。两种入口复用同一租约及消息回执。 */
 @SpringBootApplication
 public class ReferenceReconciliation {
     private static final String TOPIC = "bizatlas_v2_reference_reconciliation";
     private static final String PRODUCER = "bizatlas_v2_projection_outbox";
     private static final String CONSUMER = "bizatlas_v2_projection_reconciliation";
 
-    /** 只连接命名清楚的本机 V2 专用库。每次运行最多领取一个批次。 */
+    /** 只连接隔离 V2 专用库。每次执行最多领取一个批次。 */
     public static void main(String[] args) throws Exception {
         var jdbc = SearchReconciliation.required("BIZATLAS_V2_RECONCILIATION_JDBC_URL");
-        if (!jdbc.matches("jdbc:mysql://127\\.0\\.0\\.1:[0-9]{1,5}/bizatlas_v2_reconciliation[a-z0-9_]*(\\?connectionTimeZone=UTC)?")) {
+        if (!jdbc.matches("jdbc:mysql://(127\\.0\\.0\\.1|host\\.docker\\.internal):[0-9]{1,5}/bizatlas_v2_reconciliation[a-z0-9_]*(\\?connectionTimeZone=UTC)?")) {
             throw new IllegalArgumentException("对账数据源须为本机独立 V2 库");
         }
-        if (args.length == 0 || !List.of("enqueue", "dispatch", "consume").contains(args[0])
+        if (args.length == 0 || !List.of("enqueue", "dispatch", "consume", "serve").contains(args[0])
                 || ("enqueue".equals(args[0]) ? args.length != 3 : args.length != 1)) {
-            throw new IllegalArgumentException("参数为 enqueue <request-id> <snapshot>、dispatch 或 consume");
+            throw new IllegalArgumentException("参数为 enqueue <request-id> <snapshot>、dispatch、consume 或 serve");
         }
         var app = new SpringApplication(ReferenceReconciliation.class);
         app.setWebApplicationType(WebApplicationType.NONE);
+        if ("serve".equals(args[0])) {
+            app.run("--spring.datasource.url=" + jdbc, "--bizatlas.reconciliation.scheduled=true");
+            return;
+        }
         var json = new ObjectMapper();
         try (var context = app.run("--spring.datasource.url=" + jdbc)) {
             var store = context.getBean(ReconciliationStore.class);
@@ -44,8 +48,13 @@ public class ReferenceReconciliation {
                         System.out.println(request.requestId());
                     }
                 }
-                case "dispatch" -> dispatch(store, json);
-                case "consume" -> consume(store, json);
+                case "dispatch" -> {
+                    var published = dispatch(store, json);
+                    if (published != null) {
+                        System.out.println(published);
+                    }
+                }
+                case "consume" -> System.out.println(consume(store, json));
                 default -> throw new IllegalStateException();
             }
         }
@@ -59,14 +68,14 @@ public class ReferenceReconciliation {
         return address;
     }
 
-    private static void dispatch(ReconciliationStore store, ObjectMapper json) throws Exception {
+    static String dispatch(ReconciliationStore store, ObjectMapper json) throws Exception {
         var producer = new DefaultMQProducer(PRODUCER);
         producer.setNamesrvAddr(nameserver());
         producer.setVipChannelEnabled(false);
         producer.setRetryTimesWhenSendFailed(0);
         var claimed = store.claim();
         if (claimed == null) {
-            return;
+            return null;
         }
         try {
             producer.start();
@@ -77,7 +86,7 @@ public class ReferenceReconciliation {
                 throw new IllegalStateException("消息服务未确认参考目录请求");
             }
             store.confirm(claimed);
-            System.out.println(request.requestId());
+            return request.requestId();
         } catch (Exception unavailable) {
             store.postpone(claimed);
             throw unavailable;
@@ -86,7 +95,7 @@ public class ReferenceReconciliation {
         }
     }
 
-    private static void consume(ReconciliationStore store, ObjectMapper json) throws Exception {
+    static int consume(ReconciliationStore store, ObjectMapper json) throws Exception {
         var search = new SearchReconciliation(json);
         var consumer = new DefaultLitePullConsumer(CONSUMER);
         consumer.setNamesrvAddr(nameserver());
@@ -97,7 +106,8 @@ public class ReferenceReconciliation {
         consumer.subscribe(TOPIC, "*");
         try {
             consumer.start();
-            for (var event : consumer.poll(5000)) {
+            var events = consumer.poll(5000);
+            for (var event : events) {
                 var request = json.readValue(event.getBody(), ReconciliationRequest.class);
                 if (!ReconciliationRequest.EVENT_TYPE.equals(event.getTags()) || !request.requestId().equals(event.getKeys())) {
                     throw new IllegalArgumentException("参考目录对账事件编码不符");
@@ -105,9 +115,9 @@ public class ReferenceReconciliation {
                 if (store.shouldReconcile(request)) {
                     store.complete(request, search.check(request));
                 }
-                System.out.println(request.requestId());
             }
             consumer.commitSync();
+            return events.size();
         } finally {
             consumer.shutdown();
         }
