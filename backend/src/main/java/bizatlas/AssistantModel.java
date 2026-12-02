@@ -1,7 +1,10 @@
 package bizatlas;
 
+import bizatlas.assistant.AiProperties;
+
+import static bizatlas.common.Rows.row;
+
 import jakarta.annotation.PreDestroy;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
@@ -24,7 +27,6 @@ import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 
-import static bizatlas.SeedData.row;
 
 /** 服务端模型适配器，浏览器只可选择知识范围，模型地址和密钥由运行配置固定。 */
 @Component
@@ -62,42 +64,34 @@ class AssistantModel {
     private final Duration timeout;
     private final Status status;
 
-    AssistantModel(ObjectMapper json,
-                   @Value("${bizatlas.ai.provider:OFF}") String providerCode,
-                   @Value("${bizatlas.ai.base-url:}") String baseUrl,
-                   @Value("${bizatlas.ai.model:}") String model,
-                   @Value("${bizatlas.ai.api-key:}") String apiKey,
-                   @Value("${bizatlas.ai.deepseek-api-key:}") String deepseekApiKey,
-                   @Value("${bizatlas.ai.allow-external:false}") boolean allowExternal,
-                   @Value("${bizatlas.ai.timeout-seconds:60}") int timeout,
-                   @Value("${bizatlas.ai.concurrency:2}") int concurrency) {
+    AssistantModel(ObjectMapper json, AiProperties properties) {
         this.json = json;
         deadlines.setRemoveOnCancelPolicy(true);
-        this.slots = new Semaphore(Math.clamp(concurrency, 1, 8), true);
-        this.timeout = Duration.ofSeconds(Math.clamp(timeout, 3, 90));
+        this.slots = new Semaphore(Math.clamp(properties.concurrency(), 1, 8), true);
+        this.timeout = Duration.ofSeconds(Math.clamp(properties.timeoutSeconds(), 3, 90));
         Provider provider = null;
         URI uri = null;
         try {
-            provider = Provider.valueOf(providerCode.strip());
-            uri = provider == Provider.DEEPSEEK ? DEEPSEEK_ENDPOINT : URI.create(baseUrl.strip());
+            provider = Provider.valueOf(properties.provider().strip());
+            uri = provider == Provider.DEEPSEEK ? DEEPSEEK_ENDPOINT : URI.create(properties.baseUrl().strip());
         } catch (IllegalArgumentException invalid) {
             // 错误配置只关闭模型能力，保留知识检索，并避免返回原始地址。
         }
         this.base = uri;
-        this.apiKey = (provider == Provider.DEEPSEEK ? deepseekApiKey : apiKey).strip();
+        this.apiKey = (provider == Provider.DEEPSEEK ? properties.deepseekApiKey() : properties.apiKey()).strip();
         boolean validHost = uri != null && uri.getHost() != null;
         boolean external = validHost && !LOOPBACK.contains(uri.getHost().toLowerCase(Locale.ROOT));
         boolean valid = validHost && uri.getUserInfo() == null && uri.getRawQuery() == null && uri.getFragment() == null
                 && ("https".equals(uri.getScheme()) || !external && "http".equals(uri.getScheme()))
-                && model.matches("[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,119}");
+                && properties.model().matches("[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,119}");
         Availability availability;
         if (provider == Provider.OFF) availability = Availability.DISABLED;
         else if (provider == null || !valid) availability = Availability.INVALID_CONFIGURATION;
         else if (provider == Provider.DEEPSEEK && this.apiKey.isBlank()) availability = Availability.DISABLED;
-        else if (external && !allowExternal) availability = Availability.EXTERNAL_DISABLED;
+        else if (external && !properties.allowExternal()) availability = Availability.EXTERNAL_DISABLED;
         else availability = Availability.CONFIGURED;
         this.status = new Status(availability, provider == null ? Provider.OFF.code : provider.code,
-                availability == Availability.CONFIGURED ? model : "", external);
+                availability == Availability.CONFIGURED ? properties.model() : "", external);
     }
 
     Status status() { return status; }

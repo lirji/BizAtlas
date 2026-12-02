@@ -1,5 +1,14 @@
 package bizatlas;
 
+import bizatlas.common.ApiError;
+
+import static bizatlas.common.JsonFields.fields;
+import static bizatlas.common.JsonFields.strings;
+import static bizatlas.common.JsonFields.textField;
+import static bizatlas.common.Rows.number;
+import static bizatlas.common.Rows.row;
+import static bizatlas.common.Rows.string;
+
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
 
@@ -7,7 +16,6 @@ import java.util.*;
 
 import static bizatlas.AtlasRead.*;
 import bizatlas.AtlasRead.View;
-import static bizatlas.SeedData.*;
 
 /** 以精确端点和发行关系集合生成可追溯的知识投影。 */
 @Component
@@ -92,12 +100,12 @@ class KnowledgeProjection {
             if (!accessible.path(key).isArray()) continue;
             var values = accessible.putArray(key);
             for (var node : input.path(key)) {
-                String target = field.getValue().isEmpty() ? node.asText() : t(node, field.getValue());
+                String target = field.getValue().isEmpty() ? node.asText() : textField(node, field.getValue());
                 if (target != null && view.byExactRef(target) != null) values.add(node);
             }
         }
         for (var action : accessible.path("actions")) {
-            String target = t(action, "functionRef");
+            String target = textField(action, "functionRef");
             if (target != null && view.byExactRef(target) == null) ((tools.jackson.databind.node.ObjectNode) action).remove("functionRef");
         }
         return accessible;
@@ -192,7 +200,7 @@ class KnowledgeProjection {
     private Map<String, List<String>> profile(View view, Map<String, Object> card) {
         var profiles = new HashMap<>(view.facets(card));
         // 同时保留主领域，避免仅凭关联领域判定业务变体成立。
-        String primary = t(reader.node(card.get("classification")), "domain");
+        String primary = textField(reader.node(card.get("classification")), "domain");
         if (primary != null) profiles.put("domain", List.of(primary));
         return profiles;
     }

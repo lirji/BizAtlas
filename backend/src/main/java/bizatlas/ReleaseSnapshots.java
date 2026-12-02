@@ -1,9 +1,10 @@
 package bizatlas;
 
+import static bizatlas.common.Rows.number;
+import static bizatlas.common.Rows.row;
+
 import org.springframework.stereotype.Component;
 
-import static bizatlas.AtlasRead.number;
-import static bizatlas.SeedData.row;
 
 /** 在线发行复用不可变清单。文件批次前进时只携带当前在线条目。 */
 @Component

@@ -1,5 +1,14 @@
 package bizatlas;
 
+import bizatlas.common.ApiError;
+
+import static bizatlas.catalog.SearchText.normalize;
+import static bizatlas.common.ContentDigest.sha256;
+import static bizatlas.common.JsonFields.textField;
+import static bizatlas.common.Rows.number;
+import static bizatlas.common.Rows.row;
+import static bizatlas.common.Rows.string;
+
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
@@ -17,7 +26,6 @@ import java.util.function.Function;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
-import static bizatlas.SeedData.*;
 
 /** 从单一发行和权限快照读取数据，关系、地图、搜索和交互共用投影。 */
 @Service
@@ -150,13 +158,13 @@ class AtlasRead {
             var body = node(card.get("body"));
             return row("ref", ref(card), "type", card.get("type"), "title", card.get("title"), "summary", card.get("summary"),
                     "channel", channel, "lifecycle", card.get("lifecycle"), "evidenceStatus", "UNASSESSED",
-                    "classification", classification(card), "capabilityLevel", t(body, "level"),
-                    "readingBrief", t(reading(card), "brief"));
+                    "classification", classification(card), "capabilityLevel", textField(body, "level"),
+                    "readingBrief", textField(reading(card), "brief"));
         }
 
         Map<String, Object> classification(Map<String, Object> card) {
             var facets = new LinkedHashMap<String, List<String>>(facets(card));
-            String primary = t(node(card.get("classification")), "domain");
+            String primary = textField(node(card.get("classification")), "domain");
             return row("primaryDomain", primary, "facets", facets);
         }
 
@@ -249,7 +257,7 @@ class AtlasRead {
             int limit = Integer.parseInt(limitParam);
             var params = new TreeMap<String, List<String>>();
             request.getParameterMap().forEach((k, v) -> { if (!"cursor".equals(k)) params.put(k, Arrays.stream(v).sorted().toList()); });
-            String binding = HexFormat.of().formatHex(sha(json.writeValueAsString(
+            String binding = HexFormat.of().formatHex(sha256(json.writeValueAsString(
                     List.of(user, space.key(), channel, manifest, epoch, request.getRequestURI(), params))));
             int start = parseCursor(request.getParameter("cursor"), binding);
             if (start > items.size()) throw ApiError.changed();
@@ -261,8 +269,6 @@ class AtlasRead {
     JsonNode node(Object value) {
         return value == null ? json.missingNode() : json.readTree(value.toString());
     }
-    static long number(Map<String, Object> row, String key) { return ((Number) row.get(key)).longValue(); }
-    static String string(Map<String, Object> row, String key) { return (String) row.get(key); }
 
     private String encodeCursor(int offset, String binding) {
         String payload = offset + ":" + Instant.now().plusSeconds(300).getEpochSecond() + ":" + binding;

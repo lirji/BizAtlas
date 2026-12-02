@@ -1,11 +1,17 @@
 package bizatlas;
 
+import static bizatlas.catalog.SearchText.normalize;
+import static bizatlas.common.JsonFields.fields;
+import static bizatlas.common.JsonFields.strings;
+import static bizatlas.common.JsonFields.textField;
+import static bizatlas.common.Rows.number;
+import static bizatlas.common.Rows.string;
+
+import bizatlas.catalog.SearchText;
+
 import java.util.*;
 import java.util.regex.Pattern;
 
-import static bizatlas.AtlasRead.number;
-import static bizatlas.AtlasRead.string;
-import static bizatlas.SeedData.*;
 
 /** 将业务问法映射到当前发行的可读模块，再从模块成员与文字命中中选择证据。 */
 final class KnowledgeDiscovery {
@@ -100,10 +106,10 @@ final class KnowledgeDiscovery {
         for (var topic : fields(view.catalog().path("topics"))) {
             if (scope != null && !scope.equals(topic.getKey())) continue;
             for (var group : topic.getValue().path("moduleGroups")) for (var module : group.path("modules")) {
-                String key = t(module, "key");
+                String key = textField(module, "key");
                 var names = new LinkedHashSet<>(BusinessVocabulary.aliases(key));
-                names.add(t(module, "title"));
-                int score = names.stream().map(SeedData::normalize).mapToInt(name -> score(clauses, name)).max().orElse(0);
+                names.add(textField(module, "title"));
+                int score = names.stream().map(SearchText::normalize).mapToInt(name -> score(clauses, name)).max().orElse(0);
                 if (score == 0) continue;
                 var cards = strings(module.path("refs")).stream().map(view::byExactRef)
                         .filter(Objects::nonNull).filter(view::matchesFilters)

@@ -1,5 +1,7 @@
 package bizatlas;
 
+import bizatlas.common.ApiError;
+
 import jakarta.annotation.PreDestroy;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
@@ -40,7 +42,7 @@ class AssistantStreams {
                 send(emitter, "started", java.util.Map.of("stream", id));
                 work.accept((event, value) -> send(emitter, event, value));
             } catch (ApiError.Problem problem) {
-                send(emitter, "error", java.util.Map.of("code", problem.code, "message", problem.getMessage()));
+                send(emitter, "error", java.util.Map.of("code", problem.code(), "message", problem.getMessage()));
             } catch (CancellationException cancelled) {
                 // 中断时上游已关闭，浏览器保留停止状态。
             } catch (RuntimeException unexpected) {

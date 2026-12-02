@@ -1,13 +1,18 @@
 package bizatlas;
 
+import bizatlas.common.ApiError;
+
+import static bizatlas.common.JsonFields.strings;
+import static bizatlas.common.JsonFields.textField;
+import static bizatlas.common.Rows.number;
+import static bizatlas.common.Rows.row;
+
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;
 
 import java.util.*;
 import java.util.regex.Pattern;
 
-import static bizatlas.AtlasRead.number;
-import static bizatlas.SeedData.row;
 
 /** 将缺口或复核事项交给实际编辑者。模型只起草，快照审批仍走编辑流程。 */
 @Service
@@ -214,7 +219,7 @@ class ContentTasks {
             boolean member = false;
             for (var group : view.catalog().path("topics").path(topic).path("moduleGroups")) {
                 for (var module : group.path("modules")) {
-                    if (input.module().equals(SeedData.t(module, "key")) && SeedData.strings(module.path("refs")).contains(exact)) {
+                    if (input.module().equals(textField(module, "key")) && strings(module.path("refs")).contains(exact)) {
                         member = true;
                     }
                 }

@@ -1,12 +1,14 @@
 package bizatlas;
 
+import static bizatlas.common.JsonFields.fields;
+import static bizatlas.common.JsonFields.textField;
+import static bizatlas.common.Rows.number;
+import static bizatlas.common.Rows.string;
+
 import java.util.*;
 import java.util.regex.Pattern;
 
-import static bizatlas.AtlasRead.number;
-import static bizatlas.AtlasRead.string;
 import static bizatlas.ProjectPlans.Decision.*;
-import static bizatlas.SeedData.*;
 
 /** 从固定发行的可读模块和关系推导研究选型，用户输入始终保留在当前服务内。 */
 final class ProjectAdvisor {
@@ -108,7 +110,7 @@ final class ProjectAdvisor {
                     if (!members.isEmpty()) {
                         var gaps = new ArrayList<String>();
                         module.path("gaps").forEach(gap -> gaps.add(gap.asText()));
-                        modules.add(new Module(topic.getKey(), t(module, "key"), t(module, "title"), module.path("definition").asText(""), members, gaps));
+                        modules.add(new Module(topic.getKey(), textField(module, "key"), textField(module, "title"), module.path("definition").asText(""), members, gaps));
                     }
                 }
             }

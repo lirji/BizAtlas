@@ -1,5 +1,15 @@
 package bizatlas;
 
+import bizatlas.common.ApiError;
+
+import static bizatlas.catalog.SearchText.normalize;
+import static bizatlas.common.JsonFields.fields;
+import static bizatlas.common.JsonFields.strings;
+import static bizatlas.common.JsonFields.textField;
+import static bizatlas.common.Rows.number;
+import static bizatlas.common.Rows.row;
+import static bizatlas.common.Rows.string;
+
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.JsonNode;
@@ -11,7 +21,6 @@ import java.util.function.BiConsumer;
 
 import static bizatlas.AtlasRead.*;
 import bizatlas.AtlasRead.View;
-import static bizatlas.SeedData.*;
 
 /** 业务问答只读取已发行的授权知识。模型生成与数据库读取分开，返回前复核披露范围。 */
 @Service
@@ -282,9 +291,9 @@ class BusinessAssistant {
         for (var topic : fields(view.catalog().path("topics"))) {
             for (var group : topic.getValue().path("moduleGroups")) for (var module : group.path("modules")) {
                 var shared = strings(module.path("refs")).stream().filter(refs::containsKey).map(refs::get).toList();
-                String key = t(module, "key");
+                String key = textField(module, "key");
                 if (!shared.isEmpty() && (intentModules.contains(key) || module.has("researchPack"))) {
-                    matches.add(new Module(topic.getKey(), key, t(module, "title"), t(module, "researchPack"), shared));
+                    matches.add(new Module(topic.getKey(), key, textField(module, "title"), textField(module, "researchPack"), shared));
                 }
             }
         }

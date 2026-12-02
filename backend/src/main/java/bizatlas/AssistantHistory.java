@@ -1,5 +1,10 @@
 package bizatlas;
 
+import bizatlas.common.ApiError;
+
+import static bizatlas.common.Rows.number;
+import static bizatlas.common.Rows.string;
+
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;
 

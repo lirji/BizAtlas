@@ -1,5 +1,14 @@
 package bizatlas;
 
+import bizatlas.common.ApiError;
+
+import static bizatlas.common.ContentDigest.sha256;
+import static bizatlas.common.JsonFields.fields;
+import static bizatlas.common.JsonFields.strings;
+import static bizatlas.common.JsonFields.textField;
+import static bizatlas.common.Rows.number;
+import static bizatlas.common.Rows.row;
+
 import com.networknt.schema.Schema;
 import com.networknt.schema.SchemaLocation;
 import com.networknt.schema.SchemaRegistry;
@@ -15,8 +24,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.regex.Pattern;
 
-import static bizatlas.AtlasRead.number;
-import static bizatlas.SeedData.*;
 
 /** 有界交换导入。逐条原子保存草稿和回执，断开后可从冻结选集恢复。 */
 @Service
@@ -64,9 +71,9 @@ class EditorImports {
             throw ApiError.invalid("交换文件需要使用无 BOM 的 UTF-8");
         }
         JsonNode data = parse(raw);
-        String name = t(data, "batchId");
+        String name = textField(data, "batchId");
         long revision = data.path("revision").asLong();
-        byte[] input = sha(canonical(data));
+        byte[] input = sha256(canonical(data));
         return policy.change(() -> {
             var scope = scope(login, workspace, name, revision);
             var previous = imports.byCommand(scope, command);
@@ -76,9 +83,9 @@ class EditorImports {
                 return receipt(previous);
             }
             var taxonomy = catalog(scope.space());
-            byte[] preview = sha(HEX.formatHex(input) + ":" + t(taxonomy, "version"));
+            byte[] preview = sha256(HEX.formatHex(input) + ":" + textField(taxonomy, "version"));
             var record = row("space", scope.space(), "actor", scope.actor(), "batch", name, "revision", revision,
-                    "input", input, "preview", preview, "command", command, "artifact", "mysql:" + HEX.formatHex(sha(raw)),
+                    "input", input, "preview", preview, "command", command, "artifact", "mysql:" + HEX.formatHex(sha256(raw)),
                     "payload", data.toString(), "raw", raw);
             imports.create(record);
             long id = number(record, "id");
@@ -87,8 +94,8 @@ class EditorImports {
             for (var card : data.path("cards")) {
                 String path = "/cards/" + position;
                 String key = card.path("id").isTextual() && card.path("id").asText().length() <= 191
-                        && card.path("version").isIntegralNumber() ? t(card, "id") + "@" + card.path("version").asText() : path;
-                byte[] digest = sha(canonical(card));
+                        && card.path("version").isIntegralNumber() ? textField(card, "id") + "@" + card.path("version").asText() : path;
+                byte[] digest = sha256(canonical(card));
                 Validation result;
                 if (!seen.add(key)) {
                     key = path;
@@ -117,7 +124,7 @@ class EditorImports {
                 || request.selected().stream().anyMatch(Objects::isNull)) throw ApiError.invalid("请选择至少一条可导入知识");
         var keys = new TreeSet<>(request.selected());
         if (keys.size() != request.selected().size()) throw ApiError.invalid("选择包含重复项");
-        byte[] selection = sha(json.writeValueAsString(keys));
+        byte[] selection = sha256(json.writeValueAsString(keys));
         policy.change(() -> {
             var scope = scope(login, workspace, name, revision);
             var batch = require(scope);
@@ -213,8 +220,8 @@ class EditorImports {
         }
         if (card.path("version").asLong() != 1 || card.has("applicability") || card.has("generation")
                 || !SIMPLE_CLASSIFICATION.containsAll(card.path("classification").propertyNames())
-                || card.path("claims").valueStream().anyMatch(c -> !"E0".equals(t(c, "level")) || c.has("evidence") ||
-                    !"DESIGN_ADVICE".equals(t(c, "kind")) || !Objects.equals(t(c, "text"), t(card, "summary")))) {
+                || card.path("claims").valueStream().anyMatch(c -> !"E0".equals(textField(c, "level")) || c.has("evidence") ||
+                    !"DESIGN_ADVICE".equals(textField(c, "kind")) || !Objects.equals(textField(c, "text"), textField(card, "summary")))) {
             return new Validation(State.BLOCKED, "GOVERNANCE_REVIEW_REQUIRED", path, null);
         }
         var candidate = content(card);
@@ -236,8 +243,8 @@ class EditorImports {
         var classification = card.path("classification");
         var body = new TreeMap<String, String>();
         fields(card.path("body")).forEach(field -> body.put(field.getKey(), field.getValue().asText("")));
-        return new DraftEditor.Content(t(card, "title"), t(card, "summary"), t(card, "scope"), t(card, "type"),
-                t(classification, "topic"), t(classification, "domain"), body, List.of());
+        return new DraftEditor.Content(textField(card, "title"), textField(card, "summary"), textField(card, "scope"), textField(card, "type"),
+                textField(classification, "topic"), textField(classification, "domain"), body, List.of());
     }
 
     private String canonical(JsonNode node) {
@@ -279,7 +286,7 @@ class EditorImports {
 
     private String tag(ImportMapper.Batch batch) { return "\"" + batch.previewHex() + "\""; }
     private ApiError.Problem conflict() {
-        return new ApiError.Problem(org.springframework.http.HttpStatus.CONFLICT, "IMPORT_PREVIEW_CONFLICT", "批次内容或已确认的选集有变更");
+        return ApiError.problem(ApiError.Code.IMPORT_PREVIEW_CONFLICT);
     }
     private void commandKey(String key) {
         if (key == null || !key.matches("[a-zA-Z0-9_-]{16,128}")) throw ApiError.invalid("导入命令标识无效");

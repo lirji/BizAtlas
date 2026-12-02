@@ -1,5 +1,12 @@
 package bizatlas;
 
+import bizatlas.common.ApiError;
+
+import static bizatlas.common.JsonFields.fields;
+import static bizatlas.common.Rows.number;
+import static bizatlas.common.Rows.row;
+import static bizatlas.common.Rows.string;
+
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.CacheControl;
@@ -14,7 +21,6 @@ import java.util.*;
 
 import static bizatlas.AtlasRead.*;
 import bizatlas.AtlasRead.View;
-import static bizatlas.SeedData.*;
 
 /** 对外读取统一入口。控制器只选定读取视图与响应形状。 */
 @RestController

@@ -1,5 +1,7 @@
 package bizatlas;
 
+import bizatlas.common.ApiError;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -157,7 +159,7 @@ class AtlasMysqlTest {
             }
             var blocked = assertThrows(ExecutionException.class, () -> projected.get(5, TimeUnit.SECONDS));
             assertInstanceOf(ApiError.Problem.class, blocked.getCause());
-            assertEquals("FORBIDDEN", ((ApiError.Problem) blocked.getCause()).code);
+            assertEquals("FORBIDDEN", ((ApiError.Problem) blocked.getCause()).code());
         }
         assertEquals(403, http(reader, "GET", path + "?release=1", null, Map.of()).statusCode());
         assertEquals(200, http(owner, "GET", path + "?release=1", null, Map.of()).statusCode());

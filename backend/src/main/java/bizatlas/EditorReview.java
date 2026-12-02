@@ -1,5 +1,13 @@
 package bizatlas;
 
+import bizatlas.common.ApiError;
+
+import static bizatlas.common.ContentDigest.sha256;
+import static bizatlas.common.JsonFields.strings;
+import static bizatlas.common.Rows.number;
+import static bizatlas.common.Rows.row;
+import static bizatlas.common.Rows.string;
+
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;
 
@@ -9,7 +17,6 @@ import static bizatlas.AtlasRead.*;
 import static bizatlas.DraftEditor.*;
 import static bizatlas.EditorMapper.*;
 import static bizatlas.ReleaseSnapshots.ONLINE_PREFIX;
-import static bizatlas.SeedData.*;
 
 /** 审阅使用不可变副本。发行只消费已批准的精确快照，并与权限和旧发行保持一致。 */
 @Service
@@ -84,7 +91,7 @@ class EditorReview {
             requireComplete(saved.content());
             String payload = json.writeValueAsString(saved.content());
             String assets = json.writeValueAsString(images);
-            byte[] hash = sha(saved.revision() + "\n" + payload + "\n" + assets);
+            byte[] hash = sha256(saved.revision() + "\n" + payload + "\n" + assets);
             Long id = reviews.matching(target, hash);
             if (id == null) {
                 if (reviews.drafts(target).stream().anyMatch(r -> Status.SUBMITTED.code.equals(r.status()) || Status.APPROVED.code.equals(r.status()))) {
@@ -186,7 +193,7 @@ class EditorReview {
         var body = json.valueToTree(content.fields());
         var wire = row("topic", content.topic(), "domain", content.domain());
         var generation = row("origin", "EDITOR_REVIEW", "review", review.id());
-        byte[] digest = sha(review.payload() + "\n" + review.assetIds());
+        byte[] digest = sha256(review.payload() + "\n" + review.assetIds());
         var versionRow = row("item_id", item, "version_no", version, "taxonomy_id", taxonomy, "author_account_id", review.author(),
                 "title", content.title(), "summary", content.summary(), "scope_text", content.scope(),
                 "owner_label", "探索知识维护", "declared_state", CANDIDATE,

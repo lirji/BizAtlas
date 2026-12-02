@@ -1,5 +1,7 @@
 package bizatlas;
 
+import bizatlas.common.ApiError;
+
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.MDC;
@@ -60,17 +62,17 @@ class SessionSecurity {
                 .requestMatchers(HttpMethod.POST, "/api/v1/session").permitAll()
                 .anyRequest().authenticated());
         http.exceptionHandling(e -> e
-                .authenticationEntryPoint((q, s, x) -> writeError(q, s, 401, "AUTH_REQUIRED", "请先登录", json))
-                .accessDeniedHandler((q, s, x) -> writeError(q, s, 403,
-                        x instanceof CsrfException ? "CSRF_REQUIRED" : "FORBIDDEN", "请求未通过访问校验", json)));
+                .authenticationEntryPoint((q, s, x) -> writeError(q, s, ApiError.problem(ApiError.Code.AUTH_REQUIRED), json))
+                .accessDeniedHandler((q, s, x) -> writeError(q, s, ApiError.problem(x instanceof CsrfException
+                        ? ApiError.Code.CSRF_REQUIRED : ApiError.Code.ACCESS_DENIED), json)));
         return http.build();
     }
 
     private static void writeError(HttpServletRequest request, HttpServletResponse response,
-                                   int status, String code, String msg, ObjectMapper json) throws IOException {
-        response.setStatus(status);
+                                   ApiError.Problem problem, ObjectMapper json) throws IOException {
+        response.setStatus(problem.status().value());
         response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
-        json.writeValue(response.getOutputStream(), ApiError.payload(request, status, code, msg));
+        json.writeValue(response.getOutputStream(), ApiError.payload(request, problem));
     }
 
     @Bean OncePerRequestFilter traceFilter() {
@@ -141,7 +143,7 @@ class SessionApi {
         try {
             auth = manager.authenticate(UsernamePasswordAuthenticationToken.unauthenticated(body.username(), body.password()));
         } catch (AuthenticationException error) {
-            throw new ApiError.Problem(HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS", "登录名或口令无效");
+            throw ApiError.problem(ApiError.Code.INVALID_CREDENTIALS);
         }
         var profile = access.session(auth.getName());
         request.getSession(true);

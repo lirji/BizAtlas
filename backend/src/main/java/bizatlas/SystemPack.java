@@ -1,5 +1,14 @@
 package bizatlas;
 
+import bizatlas.common.ApiError;
+
+import static bizatlas.SeedData.SPACE;
+import static bizatlas.common.JsonFields.strings;
+import static bizatlas.common.JsonFields.textField;
+import static bizatlas.common.Rows.number;
+import static bizatlas.common.Rows.row;
+import static bizatlas.common.Rows.string;
+
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.*;
@@ -16,7 +25,6 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 import static bizatlas.AtlasRead.*;
-import static bizatlas.SeedData.*;
 
 /** 从冻结发行生成授权研究资料，下载时重新解析，避免把预览当成可转用的授权。 */
 @Service
@@ -73,7 +81,7 @@ class SystemPack {
         Boolean grants = request.grantsOperatingQualification();
         if (grants != null && !QUALIFICATION_MODULES.contains(moduleKey)) throw ApiError.invalid("该模块不使用经营资格研究条件");
         var issues = EnumSet.noneOf(Issue.class);
-        var packKey = t(module, "researchPack");
+        var packKey = textField(module, "researchPack");
         var membership = new Membership(new LinkedHashSet<>(strings(module.path("refs"))), new LinkedHashSet<>(), new ArrayList<>());
         if (packKey != null) expand(view, seedRelease, packKey, membership, issues, new HashSet<>(), new HashSet<>());
         var selected = new LinkedHashMap<Long, Map<String, Object>>();
@@ -140,7 +148,7 @@ class SystemPack {
                 members.add(item);
             }
         }
-        var header = row("key", moduleKey, "title", t(module, "title"), "definition", t(module, "definition"),
+        var header = row("key", moduleKey, "title", textField(module, "title"), "definition", textField(module, "definition"),
                 "objects", strings(module.path("objects")), "lifecycle", strings(module.path("lifecycle")));
         var knownGaps = new LinkedHashSet<>(strings(module.path("gaps")));
         if (!blocked) {
@@ -177,7 +185,7 @@ class SystemPack {
 
     private JsonNode module(AtlasRead.View view, String topic, String moduleKey) {
         for (var group : view.catalog().path("topics").path(topic).path("moduleGroups")) {
-            for (var node : group.path("modules")) if (moduleKey.equals(t(node, "key"))) return node;
+            for (var node : group.path("modules")) if (moduleKey.equals(textField(node, "key"))) return node;
         }
         throw ApiError.missing();
     }
@@ -208,9 +216,9 @@ class SystemPack {
         }
         var pack = json.readTree(raw);
         for (var member : pack.path("members")) {
-            var reference = t(member, "ref");
+            var reference = textField(member, "ref");
             membership.cards().add(reference);
-            if ("REQUIRED".equals(t(member, "role"))) membership.required().add(reference);
+            if ("REQUIRED".equals(textField(member, "role"))) membership.required().add(reference);
         }
         membership.warnings().addAll(strings(pack.path("gaps")));
         active.add(key);
@@ -223,10 +231,10 @@ class SystemPack {
         var result = new ArrayList<Map<String, Object>>();
         if (!sections.contains(Section.MENU)) return result;
         for (var menu : view.design().path("menus")) {
-            if (!moduleKey.equals(t(menu, "module"))) continue;
+            if (!moduleKey.equals(textField(menu, "module"))) continue;
             var entries = new ArrayList<Map<String, Object>>();
             for (var entry : menu.path("entries")) {
-                var card = view.byExactRef(t(entry, "ref"));
+                var card = view.byExactRef(textField(entry, "ref"));
                 if (card == null) issues.add(Issue.OPTIONAL_UNAVAILABLE);
                 else {
                     include(card, selected, additions);
@@ -234,8 +242,8 @@ class SystemPack {
                 }
             }
             if (!entries.isEmpty()) {
-                result.add(row("id", t(menu, "id"), "version", menu.path("version").asLong(),
-                        "role", t(menu, "role"), "terminal", t(menu, "terminal"), "entries", entries));
+                result.add(row("id", textField(menu, "id"), "version", menu.path("version").asLong(),
+                        "role", textField(menu, "role"), "terminal", textField(menu, "terminal"), "entries", entries));
             }
         }
         return result;
@@ -279,12 +287,12 @@ class SystemPack {
             if (!example.has(field.getKey())) continue;
             var filtered = copy.putArray(field.getKey());
             for (var item : example.path(field.getKey())) {
-                String key = field.getValue().isEmpty() ? item.asText() : t(item, field.getValue());
+                String key = field.getValue().isEmpty() ? item.asText() : textField(item, field.getValue());
                 if (key != null && included.contains(key)) filtered.add(item);
             }
         }
         for (var action : copy.path("actions")) {
-            if (action.has("functionRef") && !included.contains(t(action, "functionRef"))) ((ObjectNode) action).remove("functionRef");
+            if (action.has("functionRef") && !included.contains(textField(action, "functionRef"))) ((ObjectNode) action).remove("functionRef");
         }
         detail.put("designExample", copy);
     }
@@ -301,7 +309,7 @@ class SystemPack {
                 related.stream().filter(included::contains).forEach(selected::add);
             }
             for (var link : step.path("guide").path("links")) {
-                if (!included.contains(t(link, "ref"))) {
+                if (!included.contains(textField(link, "ref"))) {
                     ((ObjectNode) step).remove("guide");
                     omittedGuide = true;
                     break;
@@ -329,8 +337,8 @@ class SystemPack {
             var data = json.valueToTree(item);
             var summary = data.path("summary");
             var ref = summary.path("ref");
-            result.append("\n## ").append(t(summary, "title").replaceAll("[\\r\\n]", " "))
-                    .append(" · ").append(t(ref, "id")).append("@").append(ref.path("version").asLong()).append("\n\n");
+            result.append("\n## ").append(textField(summary, "title").replaceAll("[\\r\\n]", " "))
+                    .append(" · ").append(textField(ref, "id")).append("@").append(ref.path("version").asLong()).append("\n\n");
             block(result, item);
         }
         return result.toString();
@@ -348,7 +356,7 @@ class SystemPack {
         }
     }
 
-    private static String exact(JsonNode node) { return t(node, "id") + "@" + node.path("version").asLong(); }
+    private static String exact(JsonNode node) { return textField(node, "id") + "@" + node.path("version").asLong(); }
     private static String exact(Map<String, Object> node) { return node.get("id") + "@" + node.get("version"); }
 }
 

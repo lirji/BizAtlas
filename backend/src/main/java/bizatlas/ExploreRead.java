@@ -1,5 +1,16 @@
 package bizatlas;
 
+import bizatlas.common.ApiError;
+
+import static bizatlas.catalog.SearchText.normalize;
+import static bizatlas.common.ContentDigest.sha256;
+import static bizatlas.common.JsonFields.fields;
+import static bizatlas.common.JsonFields.strings;
+import static bizatlas.common.JsonFields.textField;
+import static bizatlas.common.Rows.number;
+import static bizatlas.common.Rows.row;
+import static bizatlas.common.Rows.string;
+
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
@@ -14,7 +25,6 @@ import java.util.stream.Stream;
 
 import static bizatlas.AtlasRead.*;
 import bizatlas.AtlasRead.View;
-import static bizatlas.SeedData.*;
 
 /** 构造目录和全文检索读模型。专题编排与业务能力层级分别读取。 */
 @Component
@@ -31,7 +41,7 @@ class ExploreRead {
 
     ExploreRead(ObjectMapper json) throws IOException {
         try (var input = new ClassPathResource("terms.json").getInputStream()) {
-            for (JsonNode term : json.readTree(input)) termLinks.put(t(term, "code"), strings(term.path("related")));
+            for (JsonNode term : json.readTree(input)) termLinks.put(textField(term, "code"), strings(term.path("related")));
         }
         try (var input = new ClassPathResource("seed/product-design/map-presentations.json").getInputStream()) {
             var presentations = json.readTree(input);
@@ -73,7 +83,7 @@ class ExploreRead {
             var node = topic.getValue().path("domains").path(code);
             if (!node.isMissingNode()) {
                 for (var group : node.path("groups")) {
-                    if ("PLANNED".equals(t(group, "status"))) gaps.add(row("title", t(group, "title"), "topic", topic.getKey()));
+                    if ("PLANNED".equals(textField(group, "status"))) gaps.add(row("title", textField(group, "title"), "topic", topic.getKey()));
                 }
             }
         }
@@ -86,7 +96,7 @@ class ExploreRead {
         return topicKeys(catalog).stream().map(code -> {
             var topic = catalog.path(code);
             long count = view.cards().stream().filter(c -> view.facets(c).getOrDefault("topic", List.of()).contains(code)).count();
-            return row("key", code, "title", t(topic, "title"), "definition", t(topic, "scope"), "gap", t(topic, "gap"),
+            return row("key", code, "title", textField(topic, "title"), "definition", textField(topic, "scope"), "gap", textField(topic, "gap"),
                     "domainCodes", fields(topic.path("domains")).stream().map(Map.Entry::getKey).toList(),
                     "status", count == 0 ? "PLANNED" : "CANDIDATE", "count", count);
         }).toList();
@@ -116,8 +126,8 @@ class ExploreRead {
                 String node = key + "." + item.getKey();
                 boolean hasCards = view.cards().stream().filter(view::matchesFilters)
                         .anyMatch(c -> view.facets(c).getOrDefault("domain", List.of()).contains(item.getKey()));
-                nodes.add(row("key", node, "parentKey", null, "label", t(domain, "title"), "nodeKind", "GROUP",
-                        "definition", t(domain, "definition"), "status", hasCards ? "CANDIDATE" : "PLANNED",
+                nodes.add(row("key", node, "parentKey", null, "label", textField(domain, "title"), "nodeKind", "GROUP",
+                        "definition", textField(domain, "definition"), "status", hasCards ? "CANDIDATE" : "PLANNED",
                         "level", "L0", "hasChildren", !domain.path("groups").isEmpty(), "domain", item.getKey(), "topic", key));
                 for (var group : domain.path("groups")) addNode(view, nodes, group, node, item.getKey(), key);
             }
@@ -145,7 +155,7 @@ class ExploreRead {
                 for (var group : systemTopic.path("moduleGroups")) {
                     for (var module : group.path("modules")) systems.add(moduleSummary(view, module));
                 }
-                if (!systems.isEmpty()) groups.add(row("title", t(systemTopic, "title"), "modules", systems));
+                if (!systems.isEmpty()) groups.add(row("title", textField(systemTopic, "title"), "modules", systems));
             }
         }
         for (var group : topic.path("moduleGroups")) {
@@ -155,7 +165,7 @@ class ExploreRead {
                 modules.add(summary);
                 if (Objects.equals(summary.get("key"), moduleKey)) overview = moduleOverview(view, module, summary);
             }
-            groups.add(row("title", t(group, "title"), "modules", modules));
+            groups.add(row("title", textField(group, "title"), "modules", modules));
         }
         if (moduleKey != null && overview == null) throw ApiError.missing();
         var flows = view.cards().stream().filter(c -> "FLOW".equals(c.get("type")))
@@ -212,7 +222,7 @@ class ExploreRead {
         if (!links.isArray() || links.isEmpty()) return null;
         var result = ((ArrayNode) links).deepCopy();
         for (var item : result) {
-            var card = view.byExactRef(t(item, "ref"));
+            var card = view.byExactRef(textField(item, "ref"));
             if (card == null) return null;
             ((ObjectNode) item).put("title", string(card, "title"));
         }
@@ -222,7 +232,7 @@ class ExploreRead {
     /** 手册与流程共用精确引用检查。剔除不可读的章节和空手册。 */
     private List<Map<String, Object>> moduleGuides(View view, JsonNode module) {
         var guides = new ArrayList<Map<String, Object>>();
-        for (var guide : view.design().path("teaching").path("modules").path(t(module, "key"))) {
+        for (var guide : view.design().path("teaching").path("modules").path(textField(module, "key"))) {
             var chapters = new ArrayList<JsonNode>();
             for (var chapter : guide.path("chapters")) {
                 var links = visibleReadingLinks(view, chapter.path("links"));
@@ -231,7 +241,7 @@ class ExploreRead {
                 visible.set("links", links);
                 chapters.add(visible);
             }
-            if (!chapters.isEmpty()) guides.add(row("key", t(guide, "key"), "title", t(guide, "title"), "chapters", chapters));
+            if (!chapters.isEmpty()) guides.add(row("key", textField(guide, "key"), "title", textField(guide, "title"), "chapters", chapters));
         }
         return guides;
     }
@@ -245,17 +255,17 @@ class ExploreRead {
         int count = members.size();
         var counts = new TreeMap<String, Long>();
         members.forEach(card -> counts.merge(string(card, "type"), 1L, Long::sum));
-        String key = t(module, "key");
-        String definition = t(module, "definition");
+        String key = textField(module, "key");
+        String definition = textField(module, "definition");
         if (definition == null && count > 0) {
             definition = members.stream().filter(card -> "CAPABILITY".equals(card.get("type"))).findFirst()
                     .map(card -> string(card, "summary")).orElseGet(() -> string(members.getFirst(), "summary"));
         }
         String depth = view.context == null || count == 0 ? null : reviewedDepth(view, moduleReviews.path(key));
         // 方案来自所选发行的研究包关联。验收锚点失去访问时停止在方案入口展示。
-        String pack = t(module, "researchPack");
+        String pack = textField(module, "researchPack");
         boolean solution = depth != null && pack != null && pack.startsWith(SOLUTION_PACK_PREFIX);
-        return row("key", key, "title", t(module, "title"), "domain", t(module, "domain"),
+        return row("key", key, "title", textField(module, "title"), "domain", textField(module, "domain"),
                 "status", count == 0 ? "PLANNED" : "CANDIDATE", "count", count, "description", definition, "counts", counts,
                 "depth", depth, "solution", solution,
                 "availability", count > 0 ? "READABLE" : module.path("refs").isEmpty() ? "PLANNED" : "NO_READABLE_REFERENCE");
@@ -266,7 +276,7 @@ class ExploreRead {
         for (var candidate = review; candidate.isObject(); candidate = candidate.path("previous")) {
             if (view.context.sequence() >= candidate.path("since").asLong()
                     && strings(candidate.path("anchors")).stream().allMatch(anchor -> view.byExactRef(anchor) != null)) {
-                return t(candidate, "depth");
+                return textField(candidate, "depth");
             }
         }
         return null;
@@ -276,7 +286,7 @@ class ExploreRead {
     Map<String, Object> projectModule(View view, String topic, String key) {
         for (var group : view.catalog().path("topics").path(topic).path("moduleGroups")) {
             for (var module : group.path("modules")) {
-                if (!key.equals(t(module, "key"))) continue;
+                if (!key.equals(textField(module, "key"))) continue;
                 var summary = moduleSummary(view, module);
                 return number(summary, "count") == 0 ? null : moduleOverview(view, module, summary);
             }
@@ -290,15 +300,15 @@ class ExploreRead {
         Set<Long> versions = members.stream().map(card -> number(card, "vid")).collect(Collectors.toSet());
         var roles = new ArrayList<Map<String, Object>>();
         for (var menu : view.design().path("menus")) {
-            if (!Objects.equals(t(module, "key"), t(menu, "module"))) continue;
+            if (!Objects.equals(textField(module, "key"), textField(menu, "module"))) continue;
             var entries = new ArrayList<Map<String, Object>>();
             for (var entry : menu.path("entries")) {
-                var card = view.byExactRef(t(entry, "ref"));
+                var card = view.byExactRef(textField(entry, "ref"));
                 if (card != null && versions.contains(number(card, "vid"))) {
                     entries.add(row("path", strings(entry.path("path")), "title", card.get("title"), "ref", view.ref(card)));
                 }
             }
-            if (!entries.isEmpty()) roles.add(row("terminal", t(menu, "terminal"), "role", t(menu, "role"), "entries", entries));
+            if (!entries.isEmpty()) roles.add(row("terminal", textField(menu, "terminal"), "role", textField(menu, "role"), "entries", entries));
         }
         var boundaries = view.edges().stream()
                 .filter(edge -> "REQUIRES".equals(edge.get("type")))
@@ -311,10 +321,10 @@ class ExploreRead {
                             "strength", edge.get("strength"), "conditions", edge.get("conditions") == null ? null : view.decode(edge.get("conditions")));
                 }).filter(Objects::nonNull).toList();
         var result = new LinkedHashMap<>(overview);
-        result.putAll(row("definition", t(module, "definition"), "objects", strings(module.path("objects")),
+        result.putAll(row("definition", textField(module, "definition"), "objects", strings(module.path("objects")),
                 "lifecycle", strings(module.path("lifecycle")), "gaps", strings(module.path("gaps")),
                 "knowledge", members.stream().map(view::summary).toList(), "menus", roles, "dependencies", boundaries));
-        var inapplicable = ModuleCompleteness.inapplicable(t(module, "key"));
+        var inapplicable = ModuleCompleteness.inapplicable(textField(module, "key"));
         if (!inapplicable.isEmpty()) result.put("inapplicable", inapplicable);
         var guides = moduleGuides(view, module);
         if (!guides.isEmpty()) result.put("guides", guides);
@@ -322,23 +332,23 @@ class ExploreRead {
     }
 
     private void addNode(View view, List<Map<String, Object>> nodes, JsonNode node, String parent, String domain, String topic) {
-        String ref = t(node, "ref");
+        String ref = textField(node, "ref");
         var card = view.cards().stream().filter(c -> (c.get("id") + "@" + c.get("version")).equals(ref)).findFirst();
         if (ref != null && card.isEmpty()) return; // 撤回节点的标题和子树也不披露。
         if (card.isPresent() && !view.matchesFilters(card.get())) {
             for (var child : node.path("children")) addNode(view, nodes, child, parent, domain, topic);
             return;
         }
-        String segment = t(node, "key");
+        String segment = textField(node, "key");
         if (segment == null) {
-            segment = ref == null ? "planned-" + HexFormat.of().formatHex(sha(t(node, "title")), 0, 6)
+            segment = ref == null ? "planned-" + HexFormat.of().formatHex(sha256(textField(node, "title")), 0, 6)
                     : card.map(c -> string(c, "id")).orElseThrow();
         }
         String key = topic + "." + domain + "." + segment;
-        nodes.add(row("key", key, "parentKey", parent, "label", card.map(c -> c.get("title")).orElse(t(node, "title")),
+        nodes.add(row("key", key, "parentKey", parent, "label", card.map(c -> c.get("title")).orElse(textField(node, "title")),
                 "nodeKind", card.isPresent() ? "KNOWLEDGE" : "PLANNED", "ref", card.map(view::ref).orElse(null),
-                "status", card.isPresent() ? "CANDIDATE" : "PLANNED", "level", t(node, "level"),
-                "domain", domain, "topic", topic, "definition", t(node, "definition"), "hasChildren", !node.path("children").isEmpty()));
+                "status", card.isPresent() ? "CANDIDATE" : "PLANNED", "level", textField(node, "level"),
+                "domain", domain, "topic", topic, "definition", textField(node, "definition"), "hasChildren", !node.path("children").isEmpty()));
         for (var child : node.path("children")) addNode(view, nodes, child, key, domain, topic);
     }
 

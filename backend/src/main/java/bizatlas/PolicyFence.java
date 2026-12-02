@@ -1,10 +1,13 @@
 package bizatlas;
 
+import bizatlas.common.ApiError;
+
+import bizatlas.publication.SeedProperties;
+
 import java.util.*;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
@@ -22,7 +25,7 @@ class PolicyFence {
     private record Checked<T>(boolean changed, T value) {}
 
     PolicyFence(AtlasMapper mapper, PlatformTransactionManager transactionManager,
-                @Value("${bizatlas.seed.install-timeout-seconds}") int seedInstallTimeoutSeconds) {
+                SeedProperties seed) {
         this.mapper = mapper;
         snapshot = new TransactionTemplate(transactionManager);
         snapshot.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
@@ -32,7 +35,7 @@ class PolicyFence {
         writer.setTimeout(10);
         seedWriter = new TransactionTemplate(transactionManager);
         // 累计清单需要逐一确认旧版本引用，发行事务使用独立且仍有上限的预算。
-        seedWriter.setTimeout(seedInstallTimeoutSeconds);
+        seedWriter.setTimeout(seed.installTimeoutSeconds());
     }
 
     /** 最终在主库事务内显式加共享锁做当前读，锁持有至事务结束。 */

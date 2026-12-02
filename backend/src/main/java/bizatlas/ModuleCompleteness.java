@@ -1,13 +1,18 @@
 package bizatlas;
 
+import bizatlas.common.ApiError;
+
+import static bizatlas.common.JsonFields.fields;
+import static bizatlas.common.JsonFields.strings;
+import static bizatlas.common.JsonFields.textField;
+import static bizatlas.common.Rows.number;
+import static bizatlas.common.Rows.string;
+
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.JsonNode;
 
 import java.util.*;
 
-import static bizatlas.SeedData.*;
-import static bizatlas.AtlasRead.number;
-import static bizatlas.AtlasRead.string;
 
 /** 用同一发行的实际可读成员、菜单与证据审计模块，数量不代替深度走查。 */
 @Service
@@ -83,8 +88,8 @@ final class ModuleCompleteness {
                           Long seedRelease, Map<Long, Set<Citation>> sources, Map<Long, Set<Long>> neighbors) {
         var summary = explore.moduleSummary(view, module);
         var overview = explore.moduleOverview(view, module, summary);
-        String key = t(module, "key");
-        String domain = t(module, "domain");
+        String key = textField(module, "key");
+        String domain = textField(module, "domain");
         var members = explore.moduleMembers(view, module);
         var versions = new HashSet<Long>();
         var visibleRefs = new HashSet<String>();
@@ -119,7 +124,7 @@ final class ModuleCompleteness {
         var reusable = new TreeSet<Long>();
         versions.forEach(vid -> reusable.addAll(neighbors.getOrDefault(vid, Set.of())));
         reusable.removeAll(versions);
-        String packKey = t(module, "researchPack");
+        String packKey = textField(module, "researchPack");
         var pack = packKey == null ? null : packs.auditLink(view, seedRelease, packKey);
         var packCards = pack == null ? List.<Map<String, Object>>of() : pack.references().stream()
                 .filter(ref -> !visibleRefs.contains(ref)).sorted().map(view::byExactRef).filter(Objects::nonNull).toList();
@@ -136,7 +141,7 @@ final class ModuleCompleteness {
                 && section.count() == 0 && section.state() != State.NOT_APPLICABLE).count();
         Status status = status(members.size(), unreadable, counts, sections, depth);
         var nodes = topicConfig.path("domains").path(domain).path("groups");
-        return new Module(key, t(module, "title"), topic, t(topicConfig, "title"), domain, depth, members.size(),
+        return new Module(key, textField(module, "title"), topic, textField(topicConfig, "title"), domain, depth, members.size(),
                 coreEmpty, planned(nodes, visibleRefs, false), planned(nodes, Set.of(), true), unreadable,
                 pack == null ? Pack.NOT_LINKED : pack.resolved() ? Pack.LINKED : Pack.UNRESOLVED,
                 status, new Evidence(sourceRefs.size(), e1.size(), e2.size()), sections, strings(module.path("gaps")),
@@ -151,9 +156,9 @@ final class ModuleCompleteness {
         for (var assessment : view.design().path("teaching").path("completeness").path(key)) {
             var refs = strings(assessment.path("refs"));
             if (refs.isEmpty() || !visibleRefs.containsAll(refs)) continue;
-            var concern = Concern.valueOf(t(assessment, "concern"));
+            var concern = Concern.valueOf(textField(assessment, "concern"));
             editorial.add(concern);
-            result.add(new Finding(concern, Basis.EDITOR_REVIEW, t(assessment, "note"), refs.stream()
+            result.add(new Finding(concern, Basis.EDITOR_REVIEW, textField(assessment, "note"), refs.stream()
                     .map(view::byExactRef).map(card -> new Candidate(view.ref(card), string(card, "title"))).toList()));
         }
         if (count == 0) return List.copyOf(result);
@@ -218,8 +223,8 @@ final class ModuleCompleteness {
     private long planned(JsonNode nodes, Set<String> refs, boolean related) {
         long count = 0;
         for (var node : nodes) {
-            boolean belongs = related || refs.contains(Objects.requireNonNullElse(t(node, "ref"), ""));
-            if (belongs && "PLANNED".equals(t(node, "status"))) ++count;
+            boolean belongs = related || refs.contains(Objects.requireNonNullElse(textField(node, "ref"), ""));
+            if (belongs && "PLANNED".equals(textField(node, "status"))) ++count;
             count += planned(node.path("children"), refs, belongs);
         }
         return count;

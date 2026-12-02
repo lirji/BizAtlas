@@ -1,9 +1,21 @@
 package bizatlas;
 
+import bizatlas.common.ApiError;
+
+import bizatlas.publication.SeedProperties;
+
+import static bizatlas.catalog.SearchText.normalize;
+import static bizatlas.common.ContentDigest.sha256;
+import static bizatlas.common.JsonFields.fields;
+import static bizatlas.common.JsonFields.strings;
+import static bizatlas.common.JsonFields.textField;
+import static bizatlas.common.JsonFields.wire;
+import static bizatlas.common.Rows.number;
+import static bizatlas.common.Rows.row;
+
 import com.networknt.schema.SchemaRegistry;
 import com.networknt.schema.SpecificationVersion;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -16,13 +28,8 @@ import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.text.Normalizer;
 import java.util.*;
-import static bizatlas.AtlasRead.number;
 import java.util.function.ToIntFunction;
-import java.util.stream.StreamSupport;
 
 /** 在显式允许的环境登记研究种子。整批提交后才切换探索清单。 */
 @Component
@@ -42,16 +49,15 @@ class SeedData implements ApplicationRunner {
     private final String readerPassword;
 
     SeedData(SeedMapper db, PolicyFence policy, AtlasMapper atlas, ReleaseSnapshots snapshots, ObjectMapper json, PasswordEncoder passwords,
-             @Value("${bizatlas.seed.password}") String password,
-             @Value("${bizatlas.seed.reader-password}") String readerPassword) {
+             SeedProperties properties) {
         this.db = db;
         this.policy = policy;
         this.atlas = atlas;
         this.snapshots = snapshots;
         this.json = json;
         this.passwords = passwords;
-        this.password = password;
-        this.readerPassword = readerPassword;
+        this.password = properties.password();
+        this.readerPassword = properties.readerPassword();
     }
 
     /** 仅接收按序打包的发行计划。每个批次增量进入事务和不可变清单。 */
@@ -73,8 +79,8 @@ class SeedData implements ApplicationRunner {
         for (String batch : strings(plan.path("batches"))) batches.add(resource("seed/" + batch + "/batch.json"));
         var packages = new ArrayList<JsonNode>();
         for (String pack : strings(plan.path("packages"))) packages.add(resource("seed/packages/" + pack));
-        var catalog = resource("seed/" + t(plan, "catalog"));
-        var sources = resource("seed/" + t(plan, "sources"));
+        var catalog = resource("seed/" + textField(plan, "catalog"));
+        var sources = resource("seed/" + textField(plan, "sources"));
         var design = json.createObjectNode();
         for (var asset : fields(plan.path("design"))) design.set(asset.getKey(), resource("seed/" + asset.getValue().asText()));
         validate(batches, packages);
@@ -84,7 +90,7 @@ class SeedData implements ApplicationRunner {
         batches.forEach(digestInput::add);
         packages.forEach(digestInput::add);
         if (!design.isEmpty()) digestInput.add(design);
-        String digest = HexFormat.of().formatHex(sha(digestInput.toString()));
+        String digest = HexFormat.of().formatHex(sha256(digestInput.toString()));
         boolean changed = policy.installSeed(() -> {
             String previous = db.receipt(sequence);
             if (digest.equals(previous)) return false;
@@ -147,11 +153,11 @@ class SeedData implements ApplicationRunner {
         for (var topic : fields(catalog.path("topics"))) {
             String code = topic.getKey();
             termIds.put("topic:" + code, insert(db::term, "taxonomy_id", taxonomy, "dimension", "topic",
-                    "term_code", code, "label", t(topic.getValue(), "title"), "definition", t(topic.getValue(), "scope")));
+                    "term_code", code, "label", textField(topic.getValue(), "title"), "definition", textField(topic.getValue(), "scope")));
             for (var domain : fields(topic.getValue().path("domains"))) {
                 domainIds.computeIfAbsent(domain.getKey(), key -> insert(db::term, "taxonomy_id", taxonomy,
-                        "dimension", "domain", "term_code", key, "label", t(domain.getValue(), "title"),
-                        "definition", t(domain.getValue(), "definition")));
+                        "dimension", "domain", "term_code", key, "label", textField(domain.getValue(), "title"),
+                        "definition", textField(domain.getValue(), "definition")));
             }
         }
         domainIds.forEach((code, id) -> termIds.put("domain:" + code, id));
@@ -163,8 +169,8 @@ class SeedData implements ApplicationRunner {
             }
         }
         for (var term : termData) {
-            long id = insert(db::term, "taxonomy_id", taxonomy, "dimension", "term", "term_code", t(term, "code"),
-                    "label", t(term, "label"), "definition", t(term, "definition"), "domain_association_id", domainIds.get(t(term, "domain")));
+            long id = insert(db::term, "taxonomy_id", taxonomy, "dimension", "term", "term_code", textField(term, "code"),
+                    "label", textField(term, "label"), "definition", textField(term, "definition"), "domain_association_id", domainIds.get(textField(term, "domain")));
             for (var alias : term.path("aliases")) {
                 db.alias(row("term_id", id, "normalized_alias", normalize(alias.asText()), "display_alias", alias.asText()));
             }
@@ -176,7 +182,7 @@ class SeedData implements ApplicationRunner {
             if (existing != null) verifyPayload(existing, metadata, source.getKey());
             sourceIds.put(source.getKey(), existing == null ? insert(db::source, "workspace_id", space, "source_key", source.getKey(),
                     "revision_no", 1, "metadata", metadata.toString(), "access_state",
-                    "PUBLIC".equals(t(metadata, "access")) ? "ALLOWED" : "PENDING") : id(existing));
+                    "PUBLIC".equals(textField(metadata, "access")) ? "ALLOWED" : "PENDING") : id(existing));
         }
 
         long manifest = insert(db::manifest, "workspace_id", space, "channel", "EXPLORE",
@@ -185,13 +191,13 @@ class SeedData implements ApplicationRunner {
         var identities = new HashMap<String, Long>();
         var selected = new LinkedHashMap<String, JsonNode>();
         for (var batch : batches) for (var card : batch.path("cards")) {
-            selected.merge(t(card, "id"), card,
+            selected.merge(textField(card, "id"), card,
                     (previous, next) -> previous.path("version").asLong() >= next.path("version").asLong() ? previous : next);
         }
         var activeRefs = new HashSet<String>();
         var existingBatches = new HashSet<String>();
         for (var batch : batches) {
-            String batchKey = t(batch, "batchId");
+            String batchKey = textField(batch, "batchId");
             long revision = batch.path("revision").asLong();
             var stored = db.existingCollection(space, "seed.raw." + batchKey, revision);
             if (stored != null) {
@@ -199,15 +205,15 @@ class SeedData implements ApplicationRunner {
                 existingBatches.add(batchKey + "@" + revision);
             }
             for (var card : batch.path("cards")) {
-                String key = t(card, "id");
-                long item = identities.computeIfAbsent(key, ignored -> itemId(space, key, t(card, "type")));
+                String key = textField(card, "id");
+                long item = identities.computeIfAbsent(key, ignored -> itemId(space, key, textField(card, "type")));
                 var existing = db.existingCard(item, card.path("version").asLong());
                 long version;
                 if (existing == null) {
                     version = writeCard(card, item, taxonomy, owner, termIds, sourceIds);
                     decision(space, "CARD", version, owner);
                 } else {
-                    verifyDigest(existing, sha(card.toString()), ref(card));
+                    verifyDigest(existing, sha256(card.toString()), ref(card));
                     version = id(existing);
                 }
                 if (versions.putIfAbsent(ref(card), version) != null) throw new IllegalStateException("重复知识版本 " + ref(card));
@@ -223,32 +229,32 @@ class SeedData implements ApplicationRunner {
         var relations = new HashMap<String, Long>();
         for (var batch : batches) {
             var local = new HashMap<String, String>();
-            batch.path("cards").forEach(card -> local.put(t(card, "id"), ref(card)));
+            batch.path("cards").forEach(card -> local.put(textField(card, "id"), ref(card)));
             for (var edge : batch.path("relations")) {
-                String from = exact(t(edge, "source"), local);
-                String to = exact(t(edge, "target"), local);
-                var signature = sha(json.writeValueAsString(List.of(from, to, t(edge, "type"), edge.path("conditions"))));
-                var existing = db.existingRelation(space, t(edge, "id"), edge.path("version").asLong());
+                String from = exact(textField(edge, "source"), local);
+                String to = exact(textField(edge, "target"), local);
+                var signature = sha256(json.writeValueAsString(List.of(from, to, textField(edge, "type"), edge.path("conditions"))));
+                var existing = db.existingRelation(space, textField(edge, "id"), edge.path("version").asLong());
                 long id;
                 if (existing == null) {
-                    id = insert(db::relation, "workspace_id", space, "stable_id", t(edge, "id"), "version_no", edge.path("version").asLong(),
+                    id = insert(db::relation, "workspace_id", space, "stable_id", textField(edge, "id"), "version_no", edge.path("version").asLong(),
                         "source_vid", required(versions, from), "target_vid", required(versions, to),
-                        "source_endpoint", t(edge, "source"), "target_endpoint", t(edge, "target"),
-                        "type_code", t(edge, "type"), "declared_state", t(edge, "state"), "declared_level", t(edge, "evidenceLevel"),
-                        "reason", t(edge, "reason"), "condition_json", wire(edge, "conditions"),
-                        "is_primary", edge.has("primary") ? edge.path("primary").asBoolean() : null, "strength", t(edge, "strength"),
-                        "inherit_paths", wire(edge, "inherit"), "override_paths", wire(edge, "override"), "from_day", t(edge, "effectiveFrom"),
-                        "until_day", t(edge, "effectiveUntil"), "assertion_sha", signature);
+                        "source_endpoint", textField(edge, "source"), "target_endpoint", textField(edge, "target"),
+                        "type_code", textField(edge, "type"), "declared_state", textField(edge, "state"), "declared_level", textField(edge, "evidenceLevel"),
+                        "reason", textField(edge, "reason"), "condition_json", wire(edge, "conditions"),
+                        "is_primary", edge.has("primary") ? edge.path("primary").asBoolean() : null, "strength", textField(edge, "strength"),
+                        "inherit_paths", wire(edge, "inherit"), "override_paths", wire(edge, "override"), "from_day", textField(edge, "effectiveFrom"),
+                        "until_day", textField(edge, "effectiveUntil"), "assertion_sha", signature);
                     evidence(edge, null, id, sourceIds);
                     decision(space, "RELATION", id, owner);
                 } else {
                     // 精确关系复用其原批次回执，禁止在另一个批次借用同一断言版本。
-                    if (!existingBatches.contains(t(batch, "batchId") + "@" + batch.path("revision").asLong())) {
+                    if (!existingBatches.contains(textField(batch, "batchId") + "@" + batch.path("revision").asLong())) {
                         throw new IllegalStateException("已存在的关系必须通过原始批次复用 " + ref(edge));
                     }
                     verifyDigest(existing, signature, ref(edge));
-                    if (AtlasRead.number(existing, "sourceVid") != required(versions, from)
-                            || AtlasRead.number(existing, "targetVid") != required(versions, to)) {
+                    if (number(existing, "sourceVid") != required(versions, from)
+                            || number(existing, "targetVid") != required(versions, to)) {
                         throw new IllegalStateException("历史关系端点不符 " + ref(edge));
                     }
                     id = id(existing);
@@ -281,15 +287,15 @@ class SeedData implements ApplicationRunner {
     }
 
     private long writeCard(JsonNode card, long item, long taxonomy, long owner, Map<String, Long> terms, Map<String, Long> sources) {
-        var hash = sha(card.toString());
+        var hash = sha256(card.toString());
         long id = insert(db::card, "item_id", item, "version_no", card.path("version").asLong(), "taxonomy_id", taxonomy,
-                "title", t(card, "title"), "summary", t(card, "summary"), "scope_text", t(card, "scope"), "owner_label", t(card, "owner"),
-                "author_account_id", owner, "declared_state", t(card, "state"), "body", wire(card, "body"),
+                "title", textField(card, "title"), "summary", textField(card, "summary"), "scope_text", textField(card, "scope"), "owner_label", textField(card, "owner"),
+                "author_account_id", owner, "declared_state", textField(card, "state"), "body", wire(card, "body"),
                 "wire_classification", wire(card, "classification"), "applicability", wire(card, "applicability"),
                 "generation", wire(card, "generation"), "content_sha", hash);
-        var searchText = new StringJoiner(" ").add(t(card, "summary"));
+        var searchText = new StringJoiner(" ").add(textField(card, "summary"));
         card.path("body").forEach(value -> searchText.add(value.isTextual() ? value.asText() : value.toString()));
-        db.search(row("version_id", id, "input_sha", hash, "title", t(card, "title"), "search_text", searchText.toString()));
+        db.search(row("version_id", id, "input_sha", hash, "title", textField(card, "title"), "search_text", searchText.toString()));
         for (var facet : fields(card.path("classification"))) {
             String dimension = facet.getKey().equals("relatedDomains") ? "domain" : facet.getKey();
             for (String code : strings(facet.getValue())) {
@@ -299,8 +305,8 @@ class SeedData implements ApplicationRunner {
         }
         int position = 0;
         for (var claim : card.path("claims")) {
-            long claimId = insert(db::claim, "version_id", id, "claim_key", t(claim, "id"), "position", position++,
-                    "kind", t(claim, "kind"), "claim_text", t(claim, "text"), "declared_level", t(claim, "level"));
+            long claimId = insert(db::claim, "version_id", id, "claim_key", textField(claim, "id"), "position", position++,
+                    "kind", textField(claim, "kind"), "claim_text", textField(claim, "text"), "declared_level", textField(claim, "level"));
             evidence(claim, claimId, null, sources);
         }
         return id;
@@ -309,8 +315,8 @@ class SeedData implements ApplicationRunner {
     private void evidence(JsonNode value, Long claim, Long relation, Map<String, Long> sources) {
         int position = 0;
         for (var evidence : value.path("evidence")) {
-            db.evidence(row("claim_id", claim, "relation_id", relation, "source_id", required(sources, t(evidence, "source")),
-                    "position", position++, "locator", t(evidence, "locator"), "stance", t(evidence, "stance")));
+            db.evidence(row("claim_id", claim, "relation_id", relation, "source_id", required(sources, textField(evidence, "source")),
+                    "position", position++, "locator", textField(evidence, "locator"), "stance", textField(evidence, "stance")));
         }
     }
 
@@ -323,11 +329,11 @@ class SeedData implements ApplicationRunner {
         var ids = new HashMap<String, Long>();
         var added = new HashSet<String>();
         for (var pack : packs) {
-            var existing = db.existingCollection(space, t(pack, "id"), pack.path("version").asLong());
+            var existing = db.existingCollection(space, textField(pack, "id"), pack.path("version").asLong());
             if (existing == null) {
-                ids.put(ref(pack), insert(db::collection, "workspace_id", space, "collection_key", t(pack, "id"),
+                ids.put(ref(pack), insert(db::collection, "workspace_id", space, "collection_key", textField(pack, "id"),
                         "version_no", pack.path("version").asLong(), "taxonomy_id", taxonomy, "kind", "PACKAGE",
-                        "title", t(pack, "title"), "payload", pack.toString()));
+                        "title", textField(pack, "title"), "payload", pack.toString()));
                 added.add(ref(pack));
             } else {
                 verifyPayload(existing, pack, ref(pack));
@@ -339,7 +345,7 @@ class SeedData implements ApplicationRunner {
             long id = ids.get(ref(pack));
             int position = 0;
             for (var member : pack.path("members")) {
-                entry(id, position++, "CARD", t(member, "ref"), required(cards, t(member, "ref")), null, null, t(member, "role"), t(member, "reason"));
+                entry(id, position++, "CARD", textField(member, "ref"), required(cards, textField(member, "ref")), null, null, textField(member, "role"), textField(member, "reason"));
             }
             for (var edge : pack.path("relations")) {
                 entry(id, position++, "RELATION", edge.asText(), null, required(relations, edge.asText()), null, null, null);
@@ -362,28 +368,7 @@ class SeedData implements ApplicationRunner {
         return ((Number) row.get("id")).longValue();
     }
 
-    static Map<String, Object> row(Object... fields) {
-        var values = new LinkedHashMap<String, Object>();
-        for (int i = 0; i < fields.length; i += 2) {
-            String field = (String) fields[i];
-            if (fields[i + 1] != null || Set.of("nextCursor", "parentKey").contains(field)) values.put(field, fields[i + 1]);
-        }
-        return values;
-    }
-
-    static String t(JsonNode node, String key) { return node.hasNonNull(key) ? node.path(key).asText() : null; }
-    static String wire(JsonNode node, String key) { return node.hasNonNull(key) ? node.path(key).toString() : null; }
-    static List<String> strings(JsonNode node) {
-        if (!node.isArray()) return node.isTextual() ? List.of(node.asText()) : List.of();
-        return StreamSupport.stream(node.spliterator(), false).map(JsonNode::asText).toList();
-    }
-    static List<Map.Entry<String, JsonNode>> fields(JsonNode node) { return List.copyOf(node.properties()); }
-    static String normalize(String value) { return Normalizer.normalize(value, Normalizer.Form.NFKC).strip().toLowerCase(Locale.ROOT); }
-    static byte[] sha(String value) {
-        try { return MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8)); }
-        catch (NoSuchAlgorithmException error) { throw new IllegalStateException(error); }
-    }
-    private static String ref(JsonNode record) { return t(record, "id") + "@" + record.path("version").asLong(); }
+    private static String ref(JsonNode record) { return textField(record, "id") + "@" + record.path("version").asLong(); }
     private static String exact(String ref, Map<String, String> local) {
         var value = ref.startsWith("local:") ? local.get(ref.substring(6)) : ref;
         if (value == null) throw new IllegalStateException("批次局部端点无法解析 " + ref);
@@ -406,7 +391,7 @@ class SeedData implements ApplicationRunner {
         return id(existing);
     }
 
-    private long id(Map<String, Object> value) { return AtlasRead.number(value, "id"); }
+    private long id(Map<String, Object> value) { return number(value, "id"); }
 
     private void verifyPayload(Map<String, Object> stored, JsonNode value, String key) {
         if (!json.readTree((String) stored.get("payload")).equals(value)) throw new IllegalStateException("已冻结载荷不能改写 " + key);
