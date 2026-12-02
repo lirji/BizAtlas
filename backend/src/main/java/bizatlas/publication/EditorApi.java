@@ -34,7 +34,7 @@ class EditorApi {
     }
 
     @PutMapping(value = "/{id}/images/{asset}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    EditorMapper.ImageRow upload(Authentication user, @RequestParam(required = false) String workspace,
+    DraftEditor.Image upload(Authentication user, @RequestParam(required = false) String workspace,
                                  @PathVariable String id, @PathVariable String asset, @RequestParam MultipartFile file,
                                  @RequestParam String caption, @RequestParam String alt,
                                  @RequestParam DraftEditor.Reuse reuse, @RequestParam(required = false) String sourceUrl,

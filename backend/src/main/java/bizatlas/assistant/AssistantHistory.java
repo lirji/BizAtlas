@@ -9,12 +9,20 @@ import bizatlas.common.ApiError;
 import bizatlas.identity.PolicyFence;
 import bizatlas.knowledge.AtlasRead;
 
-import static bizatlas.assistant.AssistantSessionMapper.*;
+import static bizatlas.assistant.AssistantSessionMapper.Owner;
+import static bizatlas.assistant.AssistantSessionMapper.SavedTurn;
 import static bizatlas.common.RequestIds.requireResourceUuid;
 
 /** 会话按用户和空间保存。只有完成校验的回答入库，历史读取时复验每个精确引用。 */
 @Service
 public class AssistantHistory {
+    /** 会话结果只公开接口承诺的字段，持久化行可以独立演进。 */
+    record Session(String id, String label, boolean archived) {
+        static Session from(AssistantSessionMapper.Session row) {
+            return new Session(row.id(), row.label(), row.archived());
+        }
+    }
+
     record Turn(String id, String question, BusinessAssistant.Answer answer, long elapsedMillis) {}
     record History(Session session, List<Turn> turns) {}
     record Create(String label) {}
@@ -32,7 +40,7 @@ public class AssistantHistory {
     }
 
     List<Session> list(String login, String workspace) {
-        return fence.protect(epoch -> history.sessions(owner(login, workspace, null)));
+        return fence.protect(epoch -> history.sessions(owner(login, workspace, null)).stream().map(Session::from).toList());
     }
 
     Session create(String login, String workspace, Create input) {
@@ -42,7 +50,7 @@ public class AssistantHistory {
         return fence.change(() -> {
             var owner = owner(login, workspace, UUID.randomUUID().toString());
             history.create(owner, input.label().strip());
-            return require(owner);
+            return Session.from(require(owner));
         }, ignored -> false);
     }
 
@@ -51,7 +59,7 @@ public class AssistantHistory {
             var owner = owner(login, workspace, id);
             require(owner);
             history.archive(owner);
-            return require(owner);
+            return Session.from(require(owner));
         }, ignored -> false);
     }
 
@@ -87,7 +95,7 @@ public class AssistantHistory {
                 var answer = authorize(owner, epoch, byRelease, original);
                 return new Turn(row.id(), row.question(), answer, row.elapsedMillis());
             }).toList();
-            return new History(session, turns);
+            return new History(Session.from(session), turns);
         });
     }
 
@@ -129,7 +137,7 @@ public class AssistantHistory {
         return new Owner(access.id(), actor.id(), session == null ? null : requireResourceUuid(session));
     }
 
-    private Session require(Owner owner) {
+    private AssistantSessionMapper.Session require(Owner owner) {
         var found = history.session(owner);
         if (found == null) throw ApiError.missing();
         return found;

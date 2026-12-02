@@ -41,7 +41,7 @@ class EditorReview {
     record Submit(long revision, List<String> images) {}
     record Decision(Action action, String reason) {}
     record Publication(String id, long version, long release) {}
-    record Review(long id, String draft, long revision, Content content, List<ImageRow> images, String status, String reason,
+    record Review(long id, String draft, long revision, Content content, List<Image> images, String status, String reason,
                   Publication publication, Base base) {}
 
     private final ReviewMapper reviews;
@@ -92,7 +92,7 @@ class EditorReview {
         return fence.change(() -> {
             var target = editor.target(login, workspace, draft);
             var saved = editor.get(target);
-            var images = saved.images().stream().map(ImageRow::id).sorted().toList();
+            var images = saved.images().stream().map(Image::id).sorted().toList();
             if (saved.revision() != command.revision() || !images.equals(command.images().stream().map(bizatlas.common.RequestIds::requireResourceUuid).sorted().toList())) {
                 throw ApiError.draftConflict();
             }
@@ -246,7 +246,7 @@ class EditorReview {
         Base base = draft.baseId() == null ? null : new Base(draft.baseId(), draft.baseVersion(), draft.baseRelease());
         Publication publication = review.vid() == null ? null : new Publication(review.stableId(), review.version(), review.release());
         return new Review(review.id(), review.draft(), review.revision(), json.readValue(review.payload(), Content.class),
-                images(space, review), review.status(), review.reason(), publication, base);
+                images(space, review).stream().map(Image::from).toList(), review.status(), review.reason(), publication, base);
     }
 
     private List<ImageRow> images(long space, ReviewMapper.ReviewRow review) {

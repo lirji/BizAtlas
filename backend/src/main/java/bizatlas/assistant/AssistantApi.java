@@ -50,12 +50,12 @@ class AssistantApi {
     }
 
     @GetMapping("/sessions")
-    List<AssistantSessionMapper.Session> sessions(Authentication user, @RequestParam(required = false) String workspace) {
+    List<AssistantHistory.Session> sessions(Authentication user, @RequestParam(required = false) String workspace) {
         return history.list(user.getName(), workspace);
     }
 
     @PostMapping("/sessions")
-    AssistantSessionMapper.Session create(Authentication user, @RequestParam(required = false) String workspace,
+    AssistantHistory.Session create(Authentication user, @RequestParam(required = false) String workspace,
                                           @RequestBody AssistantHistory.Create input) {
         return history.create(user.getName(), workspace, input);
     }
@@ -66,7 +66,7 @@ class AssistantApi {
     }
 
     @PostMapping("/sessions/{id}/archive")
-    AssistantSessionMapper.Session archive(Authentication user, @RequestParam(required = false) String workspace, @PathVariable String id) {
+    AssistantHistory.Session archive(Authentication user, @RequestParam(required = false) String workspace, @PathVariable String id) {
         return history.archive(user.getName(), workspace, id);
     }
 

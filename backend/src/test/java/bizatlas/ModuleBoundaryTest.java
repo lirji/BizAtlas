@@ -19,6 +19,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** 从实际编译结果检查模块方向及 Mapper 归属，避免依赖来源绕开导入检查。 */
 class ModuleBoundaryTest {
     private static final Pattern REFERENCE = Pattern.compile("^\\s+(bizatlas\\.\\S+)\\s+->\\s+(bizatlas\\.\\S+)\\s+.*$", Pattern.MULTILINE);
+    private static final Pattern CONTROLLER = Pattern.compile(
+            "^\\s+(bizatlas\\.\\S+)\\s+->\\s+org\\.springframework\\.(?:web\\.bind\\.annotation\\.RestController|stereotype\\.Controller)\\s+.*$",
+            Pattern.MULTILINE);
+    private static final Pattern MAPPER_TYPE = Pattern.compile(".*Mapper(?:\\$.*)?$");
+    private static final Set<String> MAPPER_SQL = Set.of("Select", "Insert", "Update", "Delete",
+            "SelectProvider", "InsertProvider", "UpdateProvider", "DeleteProvider");
     private static final Map<String, Set<String>> DEPENDENCIES = Map.of(
             "bizatlas", Set.of(),
             "assistant", Set.of("catalog", "common", "identity", "knowledge"),
@@ -32,6 +38,22 @@ class ModuleBoundaryTest {
             "publication", Set.of("assistant", "catalog", "common", "configuration", "identity", "knowledge"));
 
     @Test
+    void reportProductionSourceQuality() throws Exception {
+        Path backend = Path.of("").toAbsolutePath();
+        Path script = backend.resolve("../scripts/JavaQuality.java").normalize();
+        Path java = Path.of(System.getProperty("java.home"), "bin", "java");
+        // 复用 Maven 在 CI 中已有的入口，同时允许独立脚本对历史工作树跑同一统计。
+        var process = new ProcessBuilder(java.toString(), script.toString(), backend.resolve("src/main/java").toString())
+                .redirectErrorStream(true).start();
+        String report;
+        try (var input = process.getInputStream()) {
+            report = new String(input.readAllBytes(), StandardCharsets.UTF_8);
+        }
+        assertEquals(0, process.waitFor(), report);
+        System.out.print(report);
+    }
+
+    @Test
     void compiledClassesFollowModuleDirection() throws Exception {
         Path classes = Path.of(BizAtlas.class.getProtectionDomain().getCodeSource().getLocation().toURI());
         Path jdeps = Path.of(System.getProperty("java.home"), "bin", "jdeps");
@@ -43,6 +65,9 @@ class ModuleBoundaryTest {
         }
         assertEquals(0, usage.waitFor(), output);
         var matcher = REFERENCE.matcher(output);
+        var controllers = new HashSet<String>();
+        CONTROLLER.matcher(output).results().forEach(result -> controllers.add(result.group(1)));
+        assertFalse(controllers.isEmpty(), "未扫描到 HTTP 接入类");
         var packages = new HashSet<String>();
         while (matcher.find()) {
             String from = module(matcher.group(1));
@@ -50,7 +75,9 @@ class ModuleBoundaryTest {
             packages.add(from);
             packages.add(to);
             assertTrue(from.equals(to) || DEPENDENCIES.getOrDefault(from, Set.of()).contains(to), matcher.group());
-            assertFalse(!from.equals(to) && matcher.group(2).matches(".*Mapper(?:\\$.*)?$"), matcher.group());
+            // 同包的 HTTP 接入也必须经过用例或投影，包含 Mapper 的嵌套行类型。
+            assertFalse(MAPPER_TYPE.matcher(matcher.group(2)).matches()
+                    && (!from.equals(to) || controllers.contains(matcher.group(1))), matcher.group());
         }
         // 根启动类没有项目内依赖，至少各业务连接必须确实被扫描到。
         var expected = new HashSet<>(DEPENDENCIES.keySet());
@@ -73,6 +100,12 @@ class ModuleBoundaryTest {
                 assertTrue(checked.add(mapper.getName()), "Mapper namespace 重复 " + mapper.getName());
                 for (var method : mapper.getDeclaredMethods()) {
                     assertTrue(xml.contains("id=\"" + method.getName() + "\""), method.toString());
+                    for (var annotation : method.getDeclaredAnnotations()) {
+                        Class<?> type = annotation.annotationType();
+                        Class<?> outer = type.getEnclosingClass();
+                        assertFalse(type.getPackageName().equals(Mapper.class.getPackageName())
+                                && MAPPER_SQL.contains((outer == null ? type : outer).getSimpleName()), method.toString());
+                    }
                 }
             }
         }

@@ -49,7 +49,13 @@ class DraftEditor {
     enum BlockKind { TEXT, TABLE, FLOW, CASE, PROTOTYPE }
     record Block(BlockKind kind, String title, List<String> columns, List<List<String>> rows) {}
     record Save(long revision, Base base, Content content) {}
-    record Draft(String id, long revision, Base base, Content content, List<ImageRow> images) {}
+    /** 图片接口仅披露元数据，原图和摘要由单独的持久化读取负责。 */
+    record Image(String id, String caption, String alt, String reuse, String sourceUrl, String permissionNote) {
+        static Image from(ImageRow row) {
+            return new Image(row.id(), row.caption(), row.alt(), row.reuse(), row.sourceUrl(), row.permissionNote());
+        }
+    }
+    record Draft(String id, long revision, Base base, Content content, List<Image> images) {}
     record Listing(String workspace, List<Draft> items) {}
     enum Reuse {
         ORIGINAL("ORIGINAL"), LICENSED("LICENSED");
@@ -116,7 +122,7 @@ class DraftEditor {
     }
 
     /** PNG 先在事务外限制尺寸并剥离原图元数据，随后校验草稿归属和许可。 */
-    ImageRow addImage(String login, String workspace, String id, String asset, String caption, String alt,
+    Image addImage(String login, String workspace, String id, String asset, String caption, String alt,
                       Reuse reuse, String sourceUrl, String permissionNote, byte[] bytes) {
         String source = sourceUrl == null || sourceUrl.isBlank() ? null : sourceUrl.strip();
         if (reuse == null || reuse == Reuse.LICENSED && source == null) throw PublicationProblems.invalid("draft.source-required");
@@ -131,12 +137,12 @@ class DraftEditor {
             var existing = store.imageDigest(target, metadata.id());
             if (existing != null) {
                 if (!MessageDigest.isEqual(existing.bytes(), digest)) throw ApiError.draftConflict();
-                return metadata;
+                return Image.from(metadata);
             }
             if (store.images(target).size() >= MAX_DRAFT_IMAGES) throw PublicationProblems.invalid("draft.image-count");
             store.insertImage(target, metadata, digest, image);
             store.audit(target, "ATTACH_DRAFT_IMAGE", metadata.id());
-            return metadata;
+            return Image.from(metadata);
         }, ignored -> false);
     }
 
@@ -157,7 +163,8 @@ class DraftEditor {
     }
 
     private Draft project(DraftRow row, List<ImageRow> images) {
-        return new Draft(row.id(), row.revision(), provenance(row), json.readValue(row.payload(), Content.class), images);
+        return new Draft(row.id(), row.revision(), provenance(row), json.readValue(row.payload(), Content.class),
+                images.stream().map(Image::from).toList());
     }
 
     private Base provenance(DraftRow row) {
