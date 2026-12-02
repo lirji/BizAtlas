@@ -25,17 +25,19 @@ class ModuleBoundaryTest {
     private static final Pattern MAPPER_TYPE = Pattern.compile(".*Mapper(?:\\$.*)?$");
     private static final Set<String> MAPPER_SQL = Set.of("Select", "Insert", "Update", "Delete",
             "SelectProvider", "InsertProvider", "UpdateProvider", "DeleteProvider");
-    private static final Map<String, Set<String>> DEPENDENCIES = Map.of(
-            "bizatlas", Set.of(),
-            "assistant", Set.of("catalog", "common", "identity", "knowledge"),
-            "catalog", Set.of(),
-            "common", Set.of(),
-            "configuration", Set.of(),
-            "contract", Set.of(),
-            "identity", Set.of("common", "configuration"),
-            "knowledge", Set.of("catalog", "common", "identity"),
-            "planning", Set.of("catalog", "common", "identity", "knowledge"),
-            "publication", Set.of("assistant", "catalog", "common", "configuration", "identity", "knowledge"));
+    private static final Map<String, Set<String>> DEPENDENCIES = Map.ofEntries(
+            Map.entry("bizatlas", Set.of()),
+            Map.entry("assistant", Set.of("catalog", "common", "formula", "identity", "knowledge")),
+            Map.entry("catalog", Set.of()),
+            Map.entry("common", Set.of()),
+            Map.entry("configuration", Set.of()),
+            Map.entry("contract", Set.of()),
+            // 算式只做十进制运算，知识取证与业务决策留在调用方模块。
+            Map.entry("formula", Set.of()),
+            Map.entry("identity", Set.of("common", "configuration")),
+            Map.entry("knowledge", Set.of("catalog", "common", "identity")),
+            Map.entry("planning", Set.of("catalog", "common", "identity", "knowledge")),
+            Map.entry("publication", Set.of("assistant", "catalog", "common", "configuration", "identity", "knowledge")));
 
     @Test
     void reportProductionSourceQuality() throws Exception {

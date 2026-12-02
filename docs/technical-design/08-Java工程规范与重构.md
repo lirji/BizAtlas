@@ -57,7 +57,8 @@ R75 的正式分支基线为 `cc38383`，运行依旧采用单个 Java 21 / Spri
 | `catalog` | 业务词汇、检索文本归一及分面标签缺省 | 包内规则 |
 | `knowledge` | 发行读取、历史、关系、条件、继承、目录、检索、质量矩阵及研究包 | `identity`、`catalog`、`common` |
 | `publication` | 草稿和图片、任务、导入与恢复、审核、撤回、发行和种子 | `identity`、`catalog`、`knowledge`、`assistant`、`configuration`、`common` |
-| `assistant` | 已授权证据检索、模型与流式适配、导出前校验、历史 | `identity`、`catalog`、`knowledge`、`common` |
+| `assistant` | 已授权证据检索、模型与流式适配、导出前校验、历史 | `identity`、`catalog`、`knowledge`、`common`、`formula` |
+| `formula` | 在 V1 和 V2 共用的十进制算式解析与执行 | JDK |
 | `planning` | 规划建议、选型、项目快照、精确导出 | `identity`、`catalog`、`knowledge`、`common` |
 | `common`、`configuration`、`contract` | 公共协议工具、跨模块配置绑定、既有 OpenAPI 端点 | 各包内部与框架 |
 
