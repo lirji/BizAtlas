@@ -37,6 +37,8 @@ docker compose --env-file v2/.env -f v2/compose.yaml --profile isolated-db up -d
 
 同一制品用 `consume-withdrawal` 读取撤回事务的已确认消息。命名空间需要与图谱读取一致，演练使用独立值。Neo4j 写入消费回执和版本失效标记后确认 MQ 位点。在线披露继续调用知识权威的精确路径校验。 [撤回消费](../docs/delivery/bizatlas-v2/GRAPH_VERIFICATION.md#治理事件与重建)
 
+用图谱制品的 `serve` 参数启动回环读取服务。配置权威服务地址、同一 JWT 发行者、核对过的源快照及摘要。AI 制品的 `graph <sequence> <root@version> <target@version>` 接受标准输入的问题，配置 `BIZATLAS_V2_AI_GRAPH_BEARER` 后可验证两次取证与模型回执。 [在线图谱契约](../docs/delivery/bizatlas-v2/CONTRACTS.md#在线图谱)
+
 从投影向调用者提供目标路径时使用 `verified-path <snapshot> <target-ref>`。它在返回前调用回环知识权威，使用进程环境的 `BIZATLAS_V2_AUTHORITY_TOKEN`，核对刚刚请求的精确发行和全部端点。影子权威使用受信任发行者和显式主体映射。 [权威接口](../docs/delivery/bizatlas-v2/CONTRACTS.md#权威精确成员检查)
 
 参考素材投影使用 `java -jar v2/resource-projection/target/resource-projection-2.0.0-SNAPSHOT.jar store <png>` 返回内容摘要，`read <sha256> <new-file>` 回读并复核。提供本地对象目录或者回环 S3 专用桶。 [素材实测](../docs/delivery/bizatlas-v2/RESOURCE_VERIFICATION.md)

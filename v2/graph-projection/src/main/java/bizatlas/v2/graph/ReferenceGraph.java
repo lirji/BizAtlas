@@ -61,7 +61,7 @@ record ReferenceGraph(Release release, String root, int maxDepth, List<Node> nod
         edges = List.copyOf(edges);
     }
 
-    private static boolean exact(String value) {
+    static boolean exact(String value) {
         return value != null && value.matches("[a-z0-9.-]{1,191}@[1-9][0-9]{0,9}");
     }
 

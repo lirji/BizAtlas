@@ -22,6 +22,10 @@
 
 `POST /api/v2/knowledge/reference/releases/{sequence}/paths/verify` 使用相同作用域，接受由 `id@version` 组成的 `nodes` 和 `relations`，支持一至三条有向关系。事务同时核对节点成员、关系成员、端点、撤回和有效时间，并确认同一策略修订。通过时返回 `sequence` 和 `hops`。任一项缺失返回 404。图谱消费路径在权威通过后才输出。业务条件解释和正式用途仍按各自权威读取。
 
+## 在线图谱
+
+`GET /api/v2/graph/reference/releases/{sequence}/path?root={id@version}&target={id@version}` 只接受已登记的精确来源与 JWT 读取范围 `knowledge.membership.read`。权威先查当前调用者的根节点访问，再核对 Neo4j 选出的整条路径。返回 `sequence`、`graphSha256` 及至多一条带节点与关系数据的 `paths`。关系及条件来自预先核准的快照。根节点或发行不匹配返回 404，用户无权返回 403，依赖失联返回 503，候选路径缺失或被撤回时返回空路径。 [图谱验证](GRAPH_VERIFICATION.md#在线读取)
+
 ## 审核撤回迁移演练
 
 `POST /api/v2/knowledge/reference/governance/reviews/{reviewId}/withdraw` 要求作用域 `knowledge.review.withdraw` 与当前参考空间管理员权限。请求头 `Idempotency-Key` 为 UUID，正文包含有效的 `reason`。仅已关联精确探索发行的已发行审核单可以撤回。入口通过配置显式开启，仅接受回环的 `bizatlas_v2_governance_sandbox_*` 专用库。

@@ -1,0 +1,28 @@
+server:
+  address: 127.0.0.1
+  port: ${BIZATLAS_V2_GRAPH_PORT:18818}
+  tomcat:
+    threads:
+      max: 24
+spring:
+  application:
+    name: bizatlas-v2-graph
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${BIZATLAS_V2_ISSUER}
+          audiences: bizatlas-v2
+bizatlas:
+  graph:
+    snapshot: ${BIZATLAS_V2_GRAPH_SNAPSHOT}
+    expected-sha256: ${BIZATLAS_V2_GRAPH_EXPECTED_SHA256}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true

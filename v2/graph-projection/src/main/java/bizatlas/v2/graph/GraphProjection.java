@@ -8,10 +8,12 @@ import java.util.concurrent.TimeUnit;
 
 import org.neo4j.driver.AuthTokens;
 import org.neo4j.driver.Config;
+import org.neo4j.driver.Driver;
 import org.neo4j.driver.GraphDatabase;
 import org.neo4j.driver.Session;
 import org.neo4j.driver.SessionConfig;
 import org.neo4j.driver.Value;
+import org.springframework.boot.SpringApplication;
 import tools.jackson.databind.ObjectMapper;
 
 /** 用独立 Neo4j 保存可重建的版本关系，并在本地验证多跳关系中的准确编码。 */
@@ -48,8 +50,12 @@ public final class GraphProjection {
 
     private GraphProjection() {}
 
-    /** 投影维护只在本地命令交付。在线查询仍需要接入权威用途和撤回校验。 */
+    /** 投影维护通过隔离命令完成，在线查询通过权威确认后交付路径。 */
     public static void main(String[] args) throws Exception {
+        if (args.length == 1 && "serve".equals(args[0])) {
+            SpringApplication.run(GraphRuntime.class);
+            return;
+        }
         if (args.length < 1 || !switch (args[0]) {
             case "consume-withdrawal" -> args.length == 1;
             case "load" -> args.length == 2;
@@ -61,6 +67,32 @@ public final class GraphProjection {
         }
         var json = new ObjectMapper();
         String namespace = GraphWithdrawal.namespace();
+        try (var driver = newDriver();
+             var session = driver.session(SessionConfig.forDatabase("neo4j"))) {
+            if ("consume-withdrawal".equals(args[0])) {
+                System.out.println(json.writeValueAsString(Map.of("acknowledged", new GraphWithdrawal(json, namespace).consume(session))));
+                return;
+            }
+            var graph = ReferenceGraph.read(Path.of(args[1]), json);
+            var result = switch (args[0]) {
+                case "load" -> load(session, graph, json);
+                case "verified-path" -> {
+                    var choices = paths(session, graph, args[2], namespace);
+                    if (choices.isEmpty()) {
+                        yield response(graph, List.of());
+                    }
+                    try (var access = new ProjectionAccess(json)) {
+                        yield response(graph, !access.canRead(graph, choices.getFirst(),
+                                System.getenv("BIZATLAS_V2_AUTHORITY_TOKEN")) ? List.of() : List.of(choices.getFirst()));
+                    }
+                }
+                default -> response(graph, paths(session, graph, args.length == 3 ? args[2] : "", namespace));
+            };
+            System.out.println(json.writeValueAsString(result));
+        }
+    }
+
+    static Driver newDriver() {
         var endpoint = URI.create(System.getenv().getOrDefault("BIZATLAS_V2_NEO4J_URI", "bolt://127.0.0.1:17687"));
         if (!"bolt".equals(endpoint.getScheme()) || !"127.0.0.1".equals(endpoint.getHost()) || endpoint.getRawUserInfo() != null) {
             throw new IllegalArgumentException("本地投影验证只接受 Neo4j 回环地址");
@@ -73,24 +105,7 @@ public final class GraphProjection {
         var config = Config.builder().withConnectionTimeout(3, TimeUnit.SECONDS)
                 .withConnectionAcquisitionTimeout(5, TimeUnit.SECONDS)
                 .withMaxTransactionRetryTime(3, TimeUnit.SECONDS).build();
-        try (var driver = GraphDatabase.driver(endpoint, AuthTokens.basic(user, password), config);
-             var session = driver.session(SessionConfig.forDatabase("neo4j"))) {
-            if ("consume-withdrawal".equals(args[0])) {
-                System.out.println(json.writeValueAsString(Map.of("acknowledged", new GraphWithdrawal(json, namespace).consume(session))));
-                return;
-            }
-            var graph = ReferenceGraph.read(Path.of(args[1]), json);
-            var result = switch (args[0]) {
-                case "load" -> load(session, graph, json);
-                case "verified-path" -> {
-                    var choices = paths(session, graph, args[2], namespace);
-                    yield response(graph, choices.isEmpty() || !new ProjectionAccess(json).canRead(graph, choices.getFirst())
-                            ? List.of() : List.of(choices.getFirst()));
-                }
-                default -> response(graph, paths(session, graph, args.length == 3 ? args[2] : "", namespace));
-            };
-            System.out.println(json.writeValueAsString(result));
-        }
+        return GraphDatabase.driver(endpoint, AuthTokens.basic(user, password), config);
     }
 
     private static Map<String, Object> load(Session session, ReferenceGraph graph, ObjectMapper json) {
@@ -109,7 +124,7 @@ public final class GraphProjection {
         });
     }
 
-    private static List<ProjectedPath> paths(Session session, ReferenceGraph graph, String target, String namespace) {
+    static List<ProjectedPath> paths(Session session, ReferenceGraph graph, String target, String namespace) {
         Map<String, Object> params = Map.of("digest", graph.graphSha256(), "root", graph.root(), "depth", graph.maxDepth(),
                 "target", target, "namespace", namespace);
         return session.executeRead(tx -> tx.run(PATHS, params).list(record -> new ProjectedPath(

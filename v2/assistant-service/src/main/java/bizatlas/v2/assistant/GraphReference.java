@@ -1,0 +1,76 @@
+package bizatlas.v2.assistant;
+
+import java.net.URI;
+import java.net.URLEncoder;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.util.Map;
+
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+
+/** 图谱分析用同一次路径取证的精确节点及关系，模型完成后重新确认披露。 */
+final class GraphReference {
+    private static final String PROMPT_VERSION = "graph-intent-v1";
+    private static final ObjectMapper JSON = new ObjectMapper();
+
+    private GraphReference() {}
+
+    /** 引用和条件由权威路径回执原样提供。模型只负责判断提问任务。 */
+    static void answer(String release, String root, String target) throws Exception {
+        if (!release.matches("[1-9][0-9]{0,8}") || !exact(root) || !exact(target)) {
+            throw new IllegalArgumentException("图谱任务需要精确发行、起点和终点");
+        }
+        var question = ReferenceAssistant.question();
+        var client = ReferenceAssistant.transport();
+        var graph = ReferenceAssistant.localOrigin("BIZATLAS_V2_AI_GRAPH_ORIGIN", "http://127.0.0.1:18818");
+        var evidence = read(client, graph, release, root, target);
+        var local = ReferenceAssistant.localOrigin("BIZATLAS_V2_AI_OLLAMA_ORIGIN", "http://127.0.0.1:11434");
+        var model = new LocalIntentModel(client, local, JSON);
+        var verdict = model.classify(ReferenceAssistant.prompt(PROMPT_VERSION),
+                JSON.writeValueAsString(Map.of("question", question, "evidence", evidence.path("paths").path(0))));
+        if (!evidence.equals(read(client, graph, release, root, target))) {
+            throw new IllegalStateException("生成期间图谱证据已变化");
+        }
+        System.out.println(JSON.writeValueAsString(new Receipt(PROMPT_VERSION, evidence, verdict)));
+    }
+
+    private static JsonNode read(HttpClient client, URI graph, String release, String root, String target) throws Exception {
+        var token = System.getenv("BIZATLAS_V2_AI_GRAPH_BEARER");
+        if (token == null || token.isBlank()) {
+            throw new IllegalArgumentException("图谱任务需要带精确知识读取范围的令牌");
+        }
+        var endpoint = graph.resolve("/api/v2/graph/reference/releases/" + release + "/path?root="
+                + URLEncoder.encode(root, StandardCharsets.UTF_8) + "&target=" + URLEncoder.encode(target, StandardCharsets.UTF_8));
+        var request = HttpRequest.newBuilder(endpoint).timeout(Duration.ofSeconds(13))
+                .header("Authorization", "Bearer " + token).GET().build();
+        var reply = client.send(request, HttpResponse.BodyHandlers.ofInputStream());
+        try (var input = reply.body()) {
+            if (reply.statusCode() != 200) {
+                throw new IllegalStateException("图谱证据不可用，HTTP " + reply.statusCode());
+            }
+            var body = JSON.readTree(ReferenceAssistant.boundedUtf8(input, 128 * 1024));
+            var path = body.path("paths").path(0);
+            var nodes = path.path("nodes");
+            var edges = path.path("edges");
+            if (body.path("sequence").asInt() != Integer.parseInt(release)
+                    || !body.path("graphSha256").asString("").matches("[a-f0-9]{64}")
+                    || !body.path("paths").isArray() || body.path("paths").size() != 1
+                    || !nodes.isArray() || !edges.isArray() || edges.size() < 1 || edges.size() > 3
+                    || nodes.size() != edges.size() + 1 || !root.equals(nodes.path(0).path("ref").asString(""))
+                    || !target.equals(nodes.path(nodes.size() - 1).path("ref").asString(""))) {
+                throw new IllegalStateException("没有当前可披露的精确图谱证据");
+            }
+            return body;
+        }
+    }
+
+    private static boolean exact(String ref) {
+        return ref.matches("[a-z0-9.-]{1,191}@[1-9][0-9]{0,9}");
+    }
+
+    record Receipt(String promptVersion, JsonNode evidence, LocalIntentModel.Verdict model) {}
+}

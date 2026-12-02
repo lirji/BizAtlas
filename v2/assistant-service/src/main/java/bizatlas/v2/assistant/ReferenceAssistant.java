@@ -21,31 +21,46 @@ public final class ReferenceAssistant {
 
     /** 从标准输入接收问题，减少命令审计和进程参数中的内容暴露。 */
     public static void main(String[] args) throws Exception {
+        if (args.length == 4 && "graph".equals(args[0])) {
+            GraphReference.answer(args[1], args[2], args[3]);
+            return;
+        }
         if (args.length != 2 || !args[0].matches("[1-9][0-9]{0,8}")
                 || args[1].length() > 191 || !args[1].matches("module(\\.[a-z][a-z0-9-]*){2,}")) {
             throw new IllegalArgumentException("需要精确发行编号和模块键，问题从标准输入读取");
         }
-        String question = boundedUtf8(System.in, 2400).strip();
-        if (question.isBlank() || question.length() > 500) {
-            throw new IllegalArgumentException("问题须为 1 到 500 字");
-        }
-        var http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2))
-                .followRedirects(HttpClient.Redirect.NEVER).build();
+        String question = question();
+        var http = transport();
         var catalogOrigin = localOrigin("BIZATLAS_V2_AI_CATALOG_ORIGIN", "http://127.0.0.1:18812");
         var module = loadModule(http, catalogOrigin, Integer.parseInt(args[0]), args[1]);
         var modelOrigin = localOrigin("BIZATLAS_V2_AI_OLLAMA_ORIGIN", "http://127.0.0.1:11434");
         var model = new LocalIntentModel(http, modelOrigin, JSON);
-        String prompt;
-        try (var resource = ReferenceAssistant.class.getResourceAsStream("/prompts/" + PROMPT_VERSION + ".txt")) {
+        String context = JSON.writeValueAsString(Map.of("question", question, "title", module.title(),
+                "topic", module.topic(), "summary", module.summary()));
+        var verdict = model.classify(prompt(PROMPT_VERSION), context);
+        System.out.println(JSON.writeValueAsString(new Receipt(PROMPT_VERSION, module, verdict)));
+    }
+
+    static String question() throws Exception {
+        String question = boundedUtf8(System.in, 2400).strip();
+        if (question.isBlank() || question.length() > 500) {
+            throw new IllegalArgumentException("问题须为 1 到 500 字");
+        }
+        return question;
+    }
+
+    static HttpClient transport() {
+        return HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2))
+                .followRedirects(HttpClient.Redirect.NEVER).build();
+    }
+
+    static String prompt(String version) throws Exception {
+        try (var resource = ReferenceAssistant.class.getResourceAsStream("/prompts/" + version + ".txt")) {
             if (resource == null) {
                 throw new IllegalStateException("缺少固定版本提示模板");
             }
-            prompt = boundedUtf8(resource, 4096);
+            return boundedUtf8(resource, 4096);
         }
-        String context = JSON.writeValueAsString(Map.of("question", question, "title", module.title(),
-                "topic", module.topic(), "summary", module.summary()));
-        var verdict = model.classify(prompt, context);
-        System.out.println(JSON.writeValueAsString(new Receipt(PROMPT_VERSION, module, verdict)));
     }
 
     private static Module loadModule(HttpClient client, URI origin, int sequence, String key) throws Exception {
@@ -80,7 +95,7 @@ public final class ReferenceAssistant {
         return new String(bytes, StandardCharsets.UTF_8);
     }
 
-    private static URI localOrigin(String name, String defaultValue) {
+    static URI localOrigin(String name, String defaultValue) {
         var origin = URI.create(System.getenv().getOrDefault(name, defaultValue));
         if (!"http".equals(origin.getScheme()) || !"127.0.0.1".equals(origin.getHost())
                 || origin.getPort() < 1 || origin.getPort() > 65535 || origin.getRawUserInfo() != null
