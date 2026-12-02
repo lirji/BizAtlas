@@ -5,7 +5,7 @@
 | 阶段 | 状态 | 当前依据 |
 | --- | --- | --- |
 | 01 架构与版本基线 | 依赖与领域设计基线已建立 | JDK21 effective POM、依赖树和双应用制品通过。权威知识与治理 `KEEP_TOGETHER`。生产性能和提取指标在隔离容量测试补测。 [V1 证据](V1_BASELINE.md) · [领域模型](DOMAIN_MODEL.md) |
-| 02 微服务基础 | 首条链路、真实 OIDC、跨实例配额及追踪通过 | 真实 Nacos 3.1.1、Keycloak 26.8.2、MySQL 和 OTLP 已验证。两网关使用 Redis 共享目录配额，已复验重启、故障与恢复。搜索、图谱、图片通过本机统一网关。组织目录继续实施。 [实测](FOUNDATION_VERIFICATION.md) · [网关回读](LOCAL_RUNTIME.md) |
+| 02 微服务基础 | 真实 OIDC、跨实例配额及参考服务动态路由通过 | 两网关使用 Redis 共享配额。真实 Nacos 3.1.1 动态发现目录、搜索、图谱、资源和助手，搜索在新端口重新注册后恢复。真实 Keycloak 26.8.2、MySQL 和 OTLP 已验证。组织目录继续实施。 [实测](FOUNDATION_VERIFICATION.md) · [网关回读](LOCAL_RUNTIME.md#nacos-参考路由) |
 | 03 缓存、搜索、图谱与资源 | 四条基础切片，在线图谱及素材已实测 | 已验证目录缓存、三引擎、别名回退、PLM 在线两跳、S3 PNG 回读与撤回复查。全文动态授权、图谱页面及其他媒体继续迁移。 [缓存](FOUNDATION_VERIFICATION.md#固定发行目录缓存) · [检索](SEARCH_VERIFICATION.md) · [图谱](GRAPH_VERIFICATION.md) · [素材](RESOURCE_VERIFICATION.md) |
 | 04 核心领域迁移 | 审核决定及撤回、草稿保存、规划创建及修订演练通过 | 35 张表及八项 V1 读契约一致。实测批准、退回、独立授权素材审核及事务回滚。提交审核、发布、实时跨服务权威及其他生产与治理功能继续迁移。 [影子恢复](SHADOW_VERIFICATION.md) |
 | 05 事件与任务 | 对账、投递耗尽补投、周期任务和撤回链路通过 | R81 账目 175/175，XXL-JOB 3.5.0 定时回读。八次投递失败后的审计、补投和去重通过，Maven 可在一次性 MySQL 回归。撤回已覆盖 RocketMQ 断连、迟到消息与图谱重建。发行事件、消费端死信及跨存储水位继续实施。 [对账实测](RECONCILIATION_VERIFICATION.md) · [图谱消费](GRAPH_VERIFICATION.md#治理事件与重建) |

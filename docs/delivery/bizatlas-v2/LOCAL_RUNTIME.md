@@ -28,3 +28,9 @@ python3 v2/scripts/run-local.py stop
 在七服务模式真实启动并就绪。相同 JWT 由网关和助手校验，未绑定主体由知识权威拒绝。一次 R81 PLM 图谱答复经过实际 Ollama，并额外等待一个有界的演练延迟。请求历时 14.57 秒，只调用一次模型，返回两条带引用的实际关系。
 
 停止本次助手进程后，网关返回 503 和 `ASSISTANT_UNAVAILABLE`，目录和图谱继续读到 R81。再停止七服务运行，V1 日常入口回读 R81。证据为 `.runtime/bizatlas-v2/gateway-assistant-r81.log` 与 `gateway-assistant-r81-receipt.json`。
+
+## Nacos 参考路由
+
+向本机启停器提供 `SPRING_PROFILES_ACTIVE=nacos`，并注入 Nacos 地址、业务账号及独立命名空间。网关在该模式通过固定服务名发现目录、搜索、图谱、资源和助手。权威服务继续在后端回环地址上检查精确引用。参考和助手仍按同名启动模式启用。CLI 与 MCP 标准流本身无需注册。
+
+实际七服务启动完成，Gateway、目录、搜索、图谱、资源和助手在真实 Nacos 注册。经网关回读 R81 搜索、原 PNG 和带两跳引用的真实模型结果。将搜索停掉后返回 503，在 18913 以原服务名重新注册后，网关自动恢复。首次本机停机等待 12 秒超时，Nacos 下线先等待约 10 秒。启停器扩大优雅停止预算至 30 秒，复验清空了本次进程账本，V1 日常入口仍回读 R81。证据为 `.runtime/bizatlas-v2/gateway-nacos-reference-r81.log` 和同名 `-receipt.json`。 [Nacos 服务发现](https://sca.aliyun.com/en/docs/2025.x/user-guide/nacos/quick-start/)

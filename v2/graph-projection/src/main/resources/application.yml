@@ -5,6 +5,10 @@ server:
     threads:
       max: 24
 spring:
+  cloud:
+    nacos:
+      discovery:
+        enabled: false
   application:
     name: bizatlas-v2-graph
   security:
@@ -26,3 +30,18 @@ management:
     health:
       probes:
         enabled: true
+---
+spring:
+  config:
+    activate:
+      on-profile: nacos
+  cloud:
+    nacos:
+      username: ${BIZATLAS_V2_NACOS_USER}
+      password: ${BIZATLAS_V2_NACOS_PASSWORD}
+      discovery:
+        enabled: true
+        server-addr: ${BIZATLAS_V2_NACOS_ADDRESS}
+        namespace: ${BIZATLAS_V2_NACOS_NAMESPACE}
+        ip: ${BIZATLAS_V2_DISCOVERY_IP:127.0.0.1}
+        group: BIZATLAS_V2

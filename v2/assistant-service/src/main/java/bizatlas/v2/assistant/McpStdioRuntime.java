@@ -19,6 +19,7 @@ class McpStdioRuntime {
         var app = new SpringApplication(McpStdioRuntime.class);
         app.setWebApplicationType(WebApplicationType.NONE);
         app.run("--spring.main.banner-mode=off", "--logging.level.root=OFF", "--spring.main.keep-alive=true",
+                "--spring.cloud.nacos.discovery.enabled=false",
                 "--spring.ai.mcp.server.stdio=true", "--spring.ai.mcp.server.name=bizatlas-v2-reference",
                 "--spring.ai.mcp.server.version=2.0.0", "--spring.ai.mcp.server.capabilities.resource=false",
                 "--spring.ai.mcp.server.capabilities.prompt=false", "--spring.ai.mcp.server.capabilities.completion=false");

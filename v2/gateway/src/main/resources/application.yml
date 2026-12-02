@@ -51,6 +51,12 @@ spring:
                     bucket4j-rate-limiter.refillPeriod: ${BIZATLAS_V2_CATALOG_RATE_PERIOD:1s}
 bizatlas:
   gateway:
+    reference-routes-enabled: ${BIZATLAS_V2_REFERENCE_ROUTES_ENABLED:false}
+    assistant-route-enabled: ${BIZATLAS_V2_ASSISTANT_ROUTE_ENABLED:false}
+    search-origin: ${BIZATLAS_V2_SEARCH_ORIGIN:http://127.0.0.1:18813}
+    graph-origin: ${BIZATLAS_V2_GRAPH_ORIGIN:http://127.0.0.1:18818}
+    resource-origin: ${BIZATLAS_V2_RESOURCE_ORIGIN:http://127.0.0.1:18820}
+    assistant-origin: ${BIZATLAS_V2_ASSISTANT_ORIGIN:http://127.0.0.1:18825}
     redis-rate-limit:
       enabled: ${BIZATLAS_V2_RATE_LIMIT_REDIS_ENABLED:false}
       namespace: ${BIZATLAS_V2_RATE_LIMIT_NAMESPACE:}
@@ -111,14 +117,6 @@ spring:
           instances:
             bizatlas-v2-catalog:
               - uri: ${BIZATLAS_V2_CATALOG_ORIGIN:http://127.0.0.1:18812}
-bizatlas:
-  gateway:
-    reference-routes-enabled: ${BIZATLAS_V2_REFERENCE_ROUTES_ENABLED:false}
-    assistant-route-enabled: ${BIZATLAS_V2_ASSISTANT_ROUTE_ENABLED:false}
-    search-origin: ${BIZATLAS_V2_SEARCH_ORIGIN:http://127.0.0.1:18813}
-    graph-origin: ${BIZATLAS_V2_GRAPH_ORIGIN:http://127.0.0.1:18818}
-    resource-origin: ${BIZATLAS_V2_RESOURCE_ORIGIN:http://127.0.0.1:18820}
-    assistant-origin: ${BIZATLAS_V2_ASSISTANT_ORIGIN:http://127.0.0.1:18825}
 ---
 spring:
   config:
@@ -126,6 +124,9 @@ spring:
       on-profile: nacos
     import: 'optional:nacos:bizatlas-v2-gateway.properties?group=BIZATLAS_V2&refreshEnabled=false'
   cloud:
+    loadbalancer:
+      cache:
+        enabled: false
     nacos:
       username: ${BIZATLAS_V2_NACOS_USER}
       password: ${BIZATLAS_V2_NACOS_PASSWORD}

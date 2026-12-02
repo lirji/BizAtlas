@@ -18,6 +18,7 @@ from urllib.request import ProxyHandler, build_opener
 ROOT = Path(__file__).resolve().parents[2]
 RUNTIME = ROOT / ".runtime" / "bizatlas-v2" / "local"
 LOOPBACK_HTTP = build_opener(ProxyHandler({}))
+GRACEFUL_STOP_SECONDS = 30
 
 
 @dataclass(frozen=True)
@@ -80,7 +81,7 @@ def stop(entries):
             os.kill(entry["pid"], signal.SIGTERM)
         except ProcessLookupError:
             continue
-    until = time.monotonic() + 12
+    until = time.monotonic() + GRACEFUL_STOP_SECONDS
     while active and time.monotonic() < until:
         active = [entry for entry in active if pid_matches(entry)]
         if active:

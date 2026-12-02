@@ -13,15 +13,16 @@ import org.springframework.cloud.gateway.support.RouteMetadataUtils;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
+import org.springframework.core.env.Environment;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.reactive.function.server.RouterFunction;
 import org.springframework.web.reactive.function.server.RouterFunctions;
 import org.springframework.web.reactive.function.server.ServerResponse;
 
-/** 本机参考入口仅转发已经验收的读契约，内部权威校验仍在下游。 */
+/** 参考入口只开放明确的路由及方法，内部权威校验仍在下游。 */
 @Configuration(proxyBeanMethods = false)
-@Profile("local-static")
+@Profile({"local-static", "nacos"})
 @ConditionalOnProperty(name = "bizatlas.gateway.reference-routes-enabled", havingValue = "true")
 class ReferenceReadRoutes {
     static final String SEARCH = "/api/v2/search/reference/releases/{sequence}/modules";
@@ -36,16 +37,20 @@ class ReferenceReadRoutes {
     /** 三个上游各自熔断，任何一个失败时旁路仍能正常读取。 */
     @Bean
     RouteLocator referenceReads(RouteLocatorBuilder routes,
+                                Environment environment,
                                 @Value("${bizatlas.gateway.search-origin}") URI search,
                                 @Value("${bizatlas.gateway.graph-origin}") URI graph,
                                 @Value("${bizatlas.gateway.resource-origin}") URI resource) {
         return routes.routes()
                 .route("reference-search", route -> route.path(SEARCH).and().method(HttpMethod.GET)
-                        .filters(filters -> protect(filters, "reference-search", FALLBACK)).uri(loopback(search)))
+                        .filters(filters -> protect(filters, "reference-search", FALLBACK))
+                        .uri(upstream(environment, "bizatlas-v2-search", search)))
                 .route("reference-graph", route -> route.path(GRAPH).and().method(HttpMethod.GET)
-                        .filters(filters -> protect(filters, "reference-graph", FALLBACK)).uri(loopback(graph)))
+                        .filters(filters -> protect(filters, "reference-graph", FALLBACK))
+                        .uri(upstream(environment, "bizatlas-v2-graph", graph)))
                 .route("reference-resource", route -> route.path(IMAGE).and().method(HttpMethod.GET)
-                        .filters(filters -> protect(filters, "reference-resource", FALLBACK)).uri(loopback(resource)))
+                        .filters(filters -> protect(filters, "reference-resource", FALLBACK))
+                        .uri(upstream(environment, "bizatlas-v2-resource", resource)))
                 .build();
     }
 
@@ -53,12 +58,13 @@ class ReferenceReadRoutes {
     @Bean
     @ConditionalOnProperty(name = "bizatlas.gateway.assistant-route-enabled", havingValue = "true")
     RouteLocator assistantExplanation(RouteLocatorBuilder routes,
+                                      Environment environment,
                                       @Value("${bizatlas.gateway.assistant-origin}") URI assistant) {
         return routes.routes().route("assistant-graph-explanation", route -> route.path(EXPLANATION)
                 .and().method(HttpMethod.POST)
                 .filters(filters -> protect(filters, "assistant-graph-explanation", "forward:" + ASSISTANT_FAILURE))
                 .metadata(RouteMetadataUtils.RESPONSE_TIMEOUT_ATTR, 70_000)
-                .uri(loopback(assistant))).build();
+                .uri(upstream(environment, "bizatlas-v2-assistant", assistant))).build();
     }
 
     /** 失联后提供稳定的无内容错误回执，方便前端决定是否重试。 */
@@ -77,7 +83,10 @@ class ReferenceReadRoutes {
                 .circuitBreaker(config -> config.setName(name).setFallbackUri(fallback).setStatusCodes(DEPENDENCY_FAILURES));
     }
 
-    private static URI loopback(URI origin) {
+    private static URI upstream(Environment environment, String service, URI origin) {
+        if (environment.matchesProfiles("nacos")) {
+            return URI.create("lb://" + service);
+        }
         if (!"http".equals(origin.getScheme()) || !"127.0.0.1".equals(origin.getHost()) || origin.getPort() < 1024
                 || origin.getPort() > 65535 || origin.getUserInfo() != null || !origin.getPath().isEmpty()
                 || origin.getQuery() != null || origin.getFragment() != null) {
