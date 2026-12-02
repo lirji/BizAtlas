@@ -18,7 +18,7 @@ record CatalogSnapshot(int sequence, String sourceSha256, List<Module> modules) 
         var seen = new HashSet<String>();
         for (var module : modules) {
             if (module == null || !validText(module.topic(), 96) || !validText(module.key(), 117)
-                    || !MODULE_KEY.matcher(module.key()).matches() || !module.key().startsWith("module." + module.topic() + ".")
+                    || !isModuleKey(module.key()) || !module.key().startsWith("module." + module.topic() + ".")
                     || !validText(module.title(), 180) || !validText(module.summary(), 1800) || !seen.add(module.key())) {
                 throw new IllegalArgumentException(INVALID_SNAPSHOT);
             }
@@ -28,6 +28,11 @@ record CatalogSnapshot(int sequence, String sourceSha256, List<Module> modules) 
 
     private static boolean validText(String value, int maxLength) {
         return value != null && !value.isBlank() && value.length() <= maxLength;
+    }
+
+    /** 查找与导入使用相同的稳定键规则，无效输入不会占用缓存或数据库。 */
+    static boolean isModuleKey(String moduleKey) {
+        return MODULE_KEY.matcher(moduleKey).matches();
     }
 
     record Module(String topic, String key, String title, String summary) {}

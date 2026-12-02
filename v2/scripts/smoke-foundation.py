@@ -5,6 +5,7 @@ import base64
 import json
 import os
 import secrets
+import socket
 import subprocess
 import threading
 import time
@@ -133,7 +134,8 @@ def request(port, path, token=None, headers=None):
 
 
 def wait_ready(process, port):
-    for _ in range(45):
+    deadline = time.monotonic() + 100
+    while time.monotonic() < deadline:
         if process.poll() is not None:
             raise RuntimeError(f"服务 {port} 启动退出，详情见 smoke 日志")
         try:
@@ -145,9 +147,9 @@ def wait_ready(process, port):
     raise TimeoutError(f"服务 {port} readiness 超时")
 
 
-def start_service(service, artifact, env, logs):
+def start_service(service, artifact, env, logs, stage=""):
     path = ROOT / "v2" / service / "target" / (artifact + "-2.0.0-SNAPSHOT.jar")
-    with (logs / (service + ".log")).open("wb") as log:
+    with (logs / (service + stage + ".log")).open("wb") as log:
         return subprocess.Popen([JAVA, "-jar", str(path)], stdout=log, stderr=subprocess.STDOUT, env=env)
 
 
@@ -155,7 +157,12 @@ def stop(*services):
     for service in services:
         if service is not None and service.poll() is None:
             service.terminate()
-            service.wait(12)
+            try:
+                service.wait(25)
+            except subprocess.TimeoutExpired:
+                service.kill()
+                service.wait(5)
+                print("测试进程超过优雅停机窗口，已回收", flush=True)
 
 
 def check(sequence, digest, origin, private_key):
@@ -184,6 +191,7 @@ def main():
     parser.add_argument("--logs", type=Path, required=True)
     parser.add_argument("--profile", default="local-static", choices=("local-static", "nacos"))
     parser.add_argument("--verify-tracing", action="store_true")
+    parser.add_argument("--verify-cache", action="store_true")
     args = parser.parse_args()
     args.logs.mkdir(parents=True, exist_ok=True)
     snapshot = json.loads(args.snapshot.read_bytes())
@@ -202,12 +210,26 @@ def main():
         if args.verify_tracing:
             env.update(BIZATLAS_V2_TRACE_EXPORT_ENABLED="true", MANAGEMENT_TRACING_SAMPLING_PROBABILITY="1.0",
                        MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT=origin + "/v1/traces")
+        if args.verify_cache:
+            if not env.get("BIZATLAS_V2_REDIS_URL"):
+                parser.error("--verify-cache requires BIZATLAS_V2_REDIS_URL")
+            env.update(BIZATLAS_V2_REDIS_ENABLED="true",
+                       BIZATLAS_V2_CACHE_NAMESPACE="fixture-" + secrets.token_hex(8))
+            spring = json.loads(env.get("SPRING_APPLICATION_JSON", "{}"))
+            spring.setdefault("logging", {}).setdefault("level", {})["bizatlas.v2.catalog.CatalogLookupCache"] = "DEBUG"
+            env["SPRING_APPLICATION_JSON"] = json.dumps(spring)
         try:
             catalog = start_service("catalog-service", "catalog-service", env, args.logs)
             gateway = start_service("gateway", "bizatlas-gateway", env, args.logs)
             wait_ready(catalog, CATALOG_PORT)
             wait_ready(gateway, GATEWAY_PORT)
             path, token = check(snapshot["sequence"], snapshot["sourceSha256"], origin, private_key)
+            if args.verify_cache:
+                assert request(CATALOG_PORT, path, token)[0] == 200
+                assert request(CATALOG_PORT, path)[0] == 401
+                cold_log = (args.logs / "catalog-service.log").read_text()
+                assert "目录读取 MySQL 回源" in cold_log and "目录读取 L1 命中" in cold_log
+                print("PASS 冷查 MySQL、同实例 L1，暖缓存仍校验权限", flush=True)
             if args.verify_tracing:
                 trace_id = secrets.token_hex(16)
                 traceparent = f"00-{trace_id}-{secrets.token_hex(8)}-01"
@@ -222,11 +244,26 @@ def main():
             stop(catalog)
             assert 500 <= request(GATEWAY_PORT, path, token)[0] < 600
             print("PASS 目录不可用时网关拒绝披露", flush=True)
-            catalog = start_service("catalog-service", "catalog-service", env, args.logs)
+            catalog = start_service("catalog-service", "catalog-service", env, args.logs, "-restart")
             wait_ready(catalog, CATALOG_PORT)
             assert request(CATALOG_PORT, path, token)[0] == 200
-            assert "已装载" in (args.logs / "catalog-service.log").read_text()
+            restart_log = (args.logs / "catalog-service-restart.log").read_text()
+            assert "已装载" in restart_log
             print("PASS 同摘要重启复用 MySQL 中的目录", flush=True)
+            if args.verify_cache:
+                assert "目录读取 L2 命中" in restart_log and "目录读取 MySQL 回源" not in restart_log
+                print("PASS 新实例冷 L1 读取 Redis 并保持精确发行和来源", flush=True)
+                stop(catalog)
+                # 占住一个未监听的回环端口，复现断连且隔离共享 Redis。
+                with socket.socket() as closed_redis:
+                    closed_redis.bind(("127.0.0.1", 0))
+                    disconnected = dict(env, BIZATLAS_V2_REDIS_URL=f"redis://127.0.0.1:{closed_redis.getsockname()[1]}")
+                    catalog = start_service("catalog-service", "catalog-service", disconnected, args.logs, "-redis-offline")
+                    wait_ready(catalog, CATALOG_PORT)
+                    assert request(CATALOG_PORT, path, token)[0] == 200
+                    failed_log = (args.logs / "catalog-service-redis-offline.log").read_text()
+                    assert "Redis 读取失败" in failed_log and "目录读取 MySQL 回源" in failed_log
+                    print("PASS Redis 断连时以 MySQL 提供同一授权发行", flush=True)
         finally:
             stop(catalog, gateway)
             issuer.shutdown()

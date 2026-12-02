@@ -20,4 +20,6 @@ docker compose --env-file v2/.env -f v2/compose.yaml --profile isolated-db up -d
 
 从受限本地配置注入环境变量后，分别运行 `java -jar v2/catalog-service/target/catalog-service-2.0.0-SNAPSHOT.jar` 和 `java -jar v2/gateway/target/bizatlas-gateway-2.0.0-SNAPSHOT.jar`。将 `BIZATLAS_V2_CATALOG_SEED` 指向导出的快照即可装载。相同版本和摘要可重启复用。持对应 OIDC 的只读令牌调用 `/api/v2/catalog/releases/81/modules/module.manufacturing.plm-change`。
 
+目录默认使用有界 Caffeine 和 MySQL。启用 Redis 共享层时，设置 `BIZATLAS_V2_REDIS_ENABLED`、独立的 `BIZATLAS_V2_CACHE_NAMESPACE` 和连接地址。需测试跨进程回读与断连时，在独立库和 Redis 上运行 `v2/scripts/smoke-foundation.py --verify-cache` 并传入快照和日志目录。
+
 [首条契约](../docs/delivery/bizatlas-v2/CONTRACTS.md) · [迁移进度](../docs/delivery/bizatlas-v2/PROGRESS_STATE.md)

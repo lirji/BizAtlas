@@ -12,6 +12,13 @@ spring:
     password: ${BIZATLAS_V2_DB_PASSWORD}
     hikari:
       maximum-pool-size: 8
+  data:
+    redis:
+      url: ${BIZATLAS_V2_REDIS_URL:redis://127.0.0.1:6379}
+      connect-timeout: ${BIZATLAS_V2_REDIS_CONNECT_TIMEOUT:200ms}
+      timeout: ${BIZATLAS_V2_REDIS_COMMAND_TIMEOUT:250ms}
+      repositories:
+        enabled: false
   security:
     oauth2:
       resourceserver:
@@ -21,9 +28,15 @@ spring:
 bizatlas:
   catalog:
     seed-path: ${BIZATLAS_V2_CATALOG_SEED:}
+    cache:
+      redis-enabled: ${BIZATLAS_V2_REDIS_ENABLED:false}
+      namespace: ${BIZATLAS_V2_CACHE_NAMESPACE:}
 mybatis-plus:
   mapper-locations: classpath:/mapper/*.xml
 management:
+  health:
+    redis:
+      enabled: false
   otlp:
     metrics:
       export:

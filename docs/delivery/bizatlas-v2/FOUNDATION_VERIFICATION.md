@@ -13,3 +13,9 @@
 | 跨服务追踪 | OpenTelemetry 在实际 Nacos 寻址时向临时回环接收端输出 OTLP。对同一个请求检查 traceId 和父子 spanId，证明网关到目录服务的关联。指标及追踪导出各自默认关闭，验收显式开启追踪 |
 
 本机尚有两项工程观察。Flyway 在 MySQL 8.4 输出官方验证版本提示，当前迁移和幂等重读已实测通过。Mac Netty 使用系统 DNS 回退，本条回环路由仍可完成。复验中的本地 MySQL 启动耗时超过了最初的测试等待窗口，重新运行时已观察到追踪和权限断言通过。原始日志存于 `.runtime/bizatlas-v2/`，包括 `smoke-dev-infra-final.log`、`smoke-nacos.log`、`tracing-nacos.log` 和 `cache-nacos-smoke.log`。 [首条契约](CONTRACTS.md) · [迁移进度](PROGRESS_STATE.md) · [Spring Boot 可观测性](https://docs.spring.io/spring-boot/4.0/reference/actuator/observability.html)
+
+## 固定发行目录缓存
+
+缓存服务于已授权的参考目录投影。键包含部署空间、精确发行编号及稳定模块键。Caffeine 每实例上限 2048 条，默认 45 秒。Redis 保留 10 分钟并附加 0 至 60 秒随机抖动；独立部署空间必须在启用时指定。无效键在访问存储前拒绝，未命中不留长期负缓存。同一实例合并同键冷读，Redis 断连时有界回源。使用 `bizatlas.catalog.reads` 分别计量 L1、L2 和 MySQL，并记录 L2 异常。
+
+真实 Redis 7 和 MySQL 8.4 复验先读 MySQL，再从同实例读 L1，重启后从 Redis 读到 R81 及同一来源摘要。另一个进程连接未监听端口时回退 MySQL，正常返回相同授权目录。暖缓存下无有效令牌仍返回 401。复验与 Nacos 和 OTLP 集成同跑。共享容器重载时 Redis 原始 `PING` 约 673 毫秒，首轮短命令预算触发了回源，第二轮用 2 秒连接和 2.5 秒命令窗口完成路径验证。默认配置保留 200 与 250 毫秒。该环境的延迟有波动，缓存收益尚需固定环境基准。证据为 `.runtime/bizatlas-v2/cache-final-build.log` 与 `.runtime/bizatlas-v2/cache-nacos-repeat.log`。

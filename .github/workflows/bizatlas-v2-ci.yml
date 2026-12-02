@@ -28,10 +28,16 @@ jobs:
         ports:
           - 33337:3306
         options: --health-cmd="mysqladmin ping -h 127.0.0.1 --silent" --health-interval=4s --health-timeout=3s --health-retries=30
+      redis:
+        image: redis:7.4.12-alpine
+        ports:
+          - 46379:6379
+        options: --health-cmd="redis-cli ping" --health-interval=4s --health-timeout=3s --health-retries=12
     env:
       BIZATLAS_V2_DB_USER: bizatlas_v2
       BIZATLAS_V2_DB_PASSWORD: ci-catalog-only
       BIZATLAS_V2_JDBC_URL: jdbc:mysql://127.0.0.1:33337/bizatlas_v2_catalog?connectionTimeZone=UTC
+      BIZATLAS_V2_REDIS_URL: redis://127.0.0.1:46379
     steps:
       - uses: actions/checkout@v6
         with:
@@ -44,11 +50,11 @@ jobs:
           cache-dependency-path: v2/**/pom.xml
       - name: Build V2 reactor
         run: mvn -B -ntp -f v2/pom.xml verify
-      - name: Check authorization and an exact historical catalog
+      - name: Check catalog authorization, cache tiers and tracing
         run: |
           mkdir -p .runtime/bizatlas-v2
           python3 v2/scripts/export-reference-directory.py 81 .runtime/bizatlas-v2/catalog-r81.json
-          python3 v2/scripts/smoke-foundation.py --verify-tracing --snapshot .runtime/bizatlas-v2/catalog-r81.json --logs .runtime/bizatlas-v2/smoke
+          python3 v2/scripts/smoke-foundation.py --verify-tracing --verify-cache --snapshot .runtime/bizatlas-v2/catalog-r81.json --logs .runtime/bizatlas-v2/smoke
       - name: Read failed service diagnostics
         if: failure()
         run: |

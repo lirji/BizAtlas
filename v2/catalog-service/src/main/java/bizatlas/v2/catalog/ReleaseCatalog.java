@@ -15,14 +15,19 @@ class ReleaseCatalog {
     private static final String INCOMPLETE_SNAPSHOT = "已有发行的目录清单不完整";
 
     private final CatalogMapper mapper;
+    private final CatalogLookupCache cache;
 
-    ReleaseCatalog(CatalogMapper mapper) {
+    ReleaseCatalog(CatalogMapper mapper, CatalogLookupCache cache) {
         this.mapper = mapper;
+        this.cache = cache;
     }
 
     /** 只读取已装载的精确发行。 */
     Optional<CatalogEntry> find(int sequence, String moduleKey) {
-        return Optional.ofNullable(mapper.find(sequence, moduleKey));
+        if (sequence <= 0 || !CatalogSnapshot.isModuleKey(moduleKey)) {
+            return Optional.empty();
+        }
+        return Optional.ofNullable(cache.find(sequence, moduleKey));
     }
 
     /** 先持同一发行行锁，确保并发安装不会制造部分或重复的子行。 */
