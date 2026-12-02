@@ -67,4 +67,6 @@ docker compose --env-file v2/.env -f v2/compose.yaml --profile isolated-db up -d
 
 用 `mcp` 参数将助手制品接入本机 MCP 客户端的 STDIO。图谱与公式工具分别使用 `BIZATLAS_V2_AI_GRAPH_BEARER`、`BIZATLAS_V2_AI_FORMULA_BEARER`，需要对应的回环 HTTP 服务。 [MCP 工具实测](../docs/delivery/bizatlas-v2/ASSISTANT_VERIFICATION.md#mcp-只读工具)
 
+用 `explain-graph <sequence> <root@version> <target@version>` 取得指定路径的业务解释。用 `serve` 启动回环 HTTP 18825，设置 `BIZATLAS_V2_ISSUER`、`BIZATLAS_V2_AI_GRAPH_ORIGIN` 和本机 Ollama。HTTP 凭据以每次请求的 JWT 传入。 [HTTP 契约](../docs/delivery/bizatlas-v2/CONTRACTS.md#助手图谱解释)
+
 [首条契约](../docs/delivery/bizatlas-v2/CONTRACTS.md) · [迁移进度](../docs/delivery/bizatlas-v2/PROGRESS_STATE.md)

@@ -25,12 +25,13 @@ final class GraphReference {
         var question = ReferenceAssistant.question();
         var client = ReferenceAssistant.transport();
         var graph = ReferenceAssistant.localOrigin("BIZATLAS_V2_AI_GRAPH_ORIGIN", "http://127.0.0.1:18818");
-        var evidence = read(client, graph, release, root, target);
+        var bearer = System.getenv("BIZATLAS_V2_AI_GRAPH_BEARER");
+        var evidence = read(client, graph, release, root, target, bearer);
         var local = ReferenceAssistant.localOrigin("BIZATLAS_V2_AI_OLLAMA_ORIGIN", "http://127.0.0.1:11434");
         var model = new LocalIntentModel(client, local, JSON);
         var verdict = model.classify(ReferenceAssistant.prompt(PROMPT_VERSION),
                 JSON.writeValueAsString(Map.of("question", question, "evidence", evidence.path("paths").path(0))));
-        if (!evidence.equals(read(client, graph, release, root, target))) {
+        if (!evidence.equals(read(client, graph, release, root, target, bearer))) {
             throw new IllegalStateException("生成期间图谱证据已变化");
         }
         System.out.println(JSON.writeValueAsString(new Receipt(PROMPT_VERSION, evidence, verdict)));
@@ -38,26 +39,31 @@ final class GraphReference {
 
     /** MCP 和其他确定性调用直接读取同一权限控制的图谱证据。 */
     static JsonNode path(String release, String root, String target) throws Exception {
+        return path(release, root, target, System.getenv("BIZATLAS_V2_AI_GRAPH_BEARER"));
+    }
+
+    /** 交互式入口将已经验签的调用者凭据沿精确契约传递。 */
+    static JsonNode path(String release, String root, String target, String bearer) throws Exception {
         validate(release, root, target);
         var graph = ReferenceAssistant.localOrigin("BIZATLAS_V2_AI_GRAPH_ORIGIN", "http://127.0.0.1:18818");
         try (var client = ReferenceAssistant.transport()) {
-            return read(client, graph, release, root, target);
+            return read(client, graph, release, root, target, bearer);
         }
     }
 
-    private static JsonNode read(HttpClient client, URI graph, String release, String root, String target) throws Exception {
-        var token = System.getenv("BIZATLAS_V2_AI_GRAPH_BEARER");
-        if (token == null || token.isBlank()) {
+    private static JsonNode read(HttpClient client, URI graph, String release, String root, String target, String bearer)
+            throws Exception {
+        if (bearer == null || bearer.isBlank()) {
             throw new IllegalArgumentException("图谱任务需要带精确知识读取范围的令牌");
         }
         var endpoint = graph.resolve("/api/v2/graph/reference/releases/" + release + "/path?root="
                 + URLEncoder.encode(root, StandardCharsets.UTF_8) + "&target=" + URLEncoder.encode(target, StandardCharsets.UTF_8));
         var request = HttpRequest.newBuilder(endpoint).timeout(Duration.ofSeconds(13))
-                .header("Authorization", "Bearer " + token).GET().build();
+                .header("Authorization", "Bearer " + bearer).GET().build();
         var reply = client.send(request, HttpResponse.BodyHandlers.ofInputStream());
         try (var input = reply.body()) {
             if (reply.statusCode() != 200) {
-                throw new IllegalStateException("图谱证据不可用，HTTP " + reply.statusCode());
+                throw new EvidenceUnavailable(reply.statusCode(), "图谱证据不可用，HTTP " + reply.statusCode());
             }
             var body = JSON.readTree(ReferenceAssistant.boundedUtf8(input, 128 * 1024));
             var path = body.path("paths").path(0);
@@ -69,9 +75,18 @@ final class GraphReference {
                     || !nodes.isArray() || !edges.isArray() || edges.size() < 1 || edges.size() > 3
                     || nodes.size() != edges.size() + 1 || !root.equals(nodes.path(0).path("ref").asString(""))
                     || !target.equals(nodes.path(nodes.size() - 1).path("ref").asString(""))) {
-                throw new IllegalStateException("没有当前可披露的精确图谱证据");
+                throw new EvidenceUnavailable(404, "没有当前可披露的精确图谱证据");
             }
             return body;
+        }
+    }
+
+    static final class EvidenceUnavailable extends IllegalStateException {
+        final int status;
+
+        EvidenceUnavailable(int status, String message) {
+            super(message);
+            this.status = status;
         }
     }
 
@@ -79,7 +94,7 @@ final class GraphReference {
         return ref != null && ref.matches("[a-z0-9.-]{1,191}@[1-9][0-9]{0,9}");
     }
 
-    private static void validate(String release, String root, String target) {
+    static void validate(String release, String root, String target) {
         if (release == null || !release.matches("[1-9][0-9]{0,8}") || !exact(root) || !exact(target)) {
             throw new IllegalArgumentException("图谱任务需要精确发行、起点和终点");
         }

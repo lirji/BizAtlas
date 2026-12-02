@@ -22,12 +22,20 @@ public final class ReferenceAssistant {
 
     /** 从标准输入接收问题，减少命令审计和进程参数中的内容暴露。 */
     public static void main(String[] args) throws Exception {
+        if (args.length == 1 && "serve".equals(args[0])) {
+            AssistantHttpRuntime.serve();
+            return;
+        }
         if (args.length == 1 && "mcp".equals(args[0])) {
             McpStdioRuntime.serve();
             return;
         }
         if (args.length == 4 && "graph".equals(args[0])) {
             GraphReference.answer(args[1], args[2], args[3]);
+            return;
+        }
+        if (args.length == 4 && "explain-graph".equals(args[0])) {
+            GraphExplanation.answer(args[1], args[2], args[3]);
             return;
         }
         if (args.length == 5 && "calculate".equals(args[0])) {
@@ -51,7 +59,11 @@ public final class ReferenceAssistant {
     }
 
     static String question() throws Exception {
-        String question = boundedUtf8(System.in, 2400).strip();
+        return question(boundedUtf8(System.in, 2400));
+    }
+
+    static String question(String input) {
+        String question = input == null ? "" : input.strip();
         if (question.isBlank() || question.length() > 500) {
             throw new IllegalArgumentException("问题须为 1 到 500 字");
         }

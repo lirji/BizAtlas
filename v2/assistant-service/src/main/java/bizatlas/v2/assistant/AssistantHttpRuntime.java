@@ -1,0 +1,54 @@
+package bizatlas.v2.assistant;
+
+import jakarta.servlet.DispatcherType;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.WebApplicationType;
+import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.authorization.AllAuthoritiesAuthorizationManager;
+import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.web.SecurityFilterChain;
+
+/** 为本机交互提供独立的 JWT HTTP 入口，MCP 仍使用标准流运行。 */
+@Configuration(proxyBeanMethods = false)
+@EnableAutoConfiguration
+@ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
+@Import(AssistantReadApi.class)
+class AssistantHttpRuntime {
+    /** 按回环端口启动读服务，避免把同一进程的 MCP 配置暴露到 HTTP。 */
+    static void serve() {
+        var issuer = System.getenv("BIZATLAS_V2_ISSUER");
+        if (issuer == null || issuer.isBlank()) {
+            throw new IllegalArgumentException("本机助手需要配置 OIDC 发行者");
+        }
+        var app = new SpringApplication(AssistantHttpRuntime.class);
+        app.setWebApplicationType(WebApplicationType.SERVLET);
+        app.run("--server.address=127.0.0.1", "--server.port=" + System.getenv().getOrDefault("BIZATLAS_V2_ASSISTANT_PORT", "18825"),
+                "--spring.application.name=bizatlas-v2-assistant", "--spring.ai.mcp.server.enabled=false",
+                "--spring.security.oauth2.resourceserver.jwt.issuer-uri=" + issuer,
+                "--spring.security.oauth2.resourceserver.jwt.audiences=bizatlas-v2",
+                "--server.tomcat.threads.max=12", "--server.tomcat.threads.min-spare=2",
+                "--management.endpoints.web.exposure.include=health", "--management.endpoint.health.probes.enabled=true");
+    }
+
+    @Bean
+    SecurityFilterChain assistantSecurity(HttpSecurity http) throws Exception {
+        return http.csrf(csrf -> csrf.disable())
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(request -> request
+                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+                        .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/readiness").permitAll()
+                        .requestMatchers(HttpMethod.POST, AssistantReadApi.PATH).access(
+                                AllAuthoritiesAuthorizationManager.hasAllAuthorities(
+                                        "SCOPE_assistant.explain", "SCOPE_knowledge.membership.read"))
+                        .anyRequest().denyAll())
+                .oauth2ResourceServer(server -> server.jwt(Customizer.withDefaults()))
+                .build();
+    }
+}

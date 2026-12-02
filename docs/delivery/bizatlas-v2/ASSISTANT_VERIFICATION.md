@@ -28,3 +28,13 @@ V2 从实际 MySQL 权威读取 R81 已有六组定义，共 15 个公式。V1 �
 Spring AI MCP 在标准流实际完成 2025-11-25 协商、工具枚举及调用。两项工具明确声明只读，进程以调用者令牌复用同一图谱与计算入口。R81 实际返回 PLM 到 BOM 工艺路线的两跳及 APS 负荷率 62.5%。未绑定主体调用两工具均拒绝，关系撤回后原会话重查路径失败，计算工具仍返回同一精确结果。应用不将令牌放入工具参数。
 
 回执为 `.runtime/bizatlas-v2/mcp-v2-r81-final.log`、`mcp-v2-r81-receipt.json` 与 `mcp-v2-osv-final.json`。 [Spring AI MCP STDIO](https://docs.spring.io/spring-ai/reference/api/mcp/mcp-stdio-sse-server-boot-starter-docs.html)
+
+## 图谱业务解释与 HTTP
+
+通过 `explain-graph` 或本机助手 HTTP 入口，对已授权的精确路径生成结构化解释。Qwen3 8B 收到问题、各步主题和关系方向，通过模型端 JSON Schema 选择解释侧重。应用逐条输出实际关系版本、端点、依据及条件。有效证据未登记条件时，回执说明需进一步核实。 [Ollama 原生结构化输出](https://docs.spring.io/spring-ai/reference/api/chat/ollama-chat.html#structured-outputs)
+
+真实 R81 两跳按关系、条件和无关问题各取一例，返回关系解释、条件核对和无关拒答。两条证据的端点、方向、理由和条件与 API 命中一致。运行保留各次实际用量，样本用于验收指定图谱的解释契约。
+
+HTTP 使用已验签的实际调用者令牌，验证两级 scope 与图谱权威。错误发行返回 404，缺权限与未绑定主体被拒绝。在模型完成后、HTTP 输出前用独立 MySQL 事务撤回关系，返回 409 和 `ASSISTANT_SOURCE_CHANGED`。无关路径仍可读。原图谱分类与 MCP 协议及实际工具读取复验成功。
+
+运行记录为 `.runtime/bizatlas-v2/assistant-http-r81.log` 与 `assistant-http-r81-receipt.json`。问题自动检索、多轮历史、流式答案、业务全量评测及成本汇总继续实施。 [HTTP 契约](CONTRACTS.md#助手图谱解释)

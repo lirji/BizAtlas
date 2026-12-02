@@ -67,3 +67,9 @@
 ## 本机参考网关
 
 启用 `BIZATLAS_V2_REFERENCE_ROUTES_ENABLED=true` 时，`local-static` 网关转发上述参考搜索、在线图谱和参考插图三个 GET 契约。保留原路径及查询条件，删除三个非权威身份请求头。每个下游使用独立熔断实例，依赖失联时返回 503 和 `REFERENCE_UNAVAILABLE`，权限拒绝沿用原状态。服务地址限于回环。精确成员、关系检查及写命令继续由各内部入口负责。 [运行记录](LOCAL_RUNTIME.md)
+
+## 助手图谱解释
+
+`POST /api/v2/assistant/reference/graph-explanations` 接收 `sequence`、精确 `root`、`target` 与 1 至 500 字的 `question`。要求 `assistant.explain` 和 `knowledge.membership.read`，由 Graph 和知识权威复核当前调用者。回答含图谱摘要、提示版本、逐步证据、待确认的条件和本机模型实际 Token。
+
+身份验证失败返回 401 或 403，证据缺失返回 404，生成期间证据变化返回 409。最多同时执行两个解释，超过并发则返回 429。依赖失败返回 503。此本机入口默认绑定回环 18825。 [模型与撤回验证](ASSISTANT_VERIFICATION.md#图谱业务解释与-http)
