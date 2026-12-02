@@ -18,8 +18,12 @@ record ReferenceImage(String digest, byte[] bytes) {
                 || !Arrays.equals(content, 0, SIGNATURE.length, SIGNATURE, 0, SIGNATURE.length)) {
             throw new IOException("只支持尺寸受限并有 PNG 签名的参考素材");
         }
+        return new ReferenceImage(sha256(content), content);
+    }
+
+    static String sha256(byte[] content) {
         try {
-            return new ReferenceImage(HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(content)), content);
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(content));
         } catch (NoSuchAlgorithmException unavailable) {
             throw new IllegalStateException("运行环境需要 SHA-256", unavailable);
         }

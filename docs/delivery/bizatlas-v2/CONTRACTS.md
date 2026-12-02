@@ -31,3 +31,7 @@
 `POST /api/v2/knowledge/reference/governance/reviews/{reviewId}/withdraw` 要求作用域 `knowledge.review.withdraw` 与当前参考空间管理员权限。请求头 `Idempotency-Key` 为 UUID，正文包含有效的 `reason`。仅已关联精确探索发行的已发行审核单可以撤回。入口通过配置显式开启，仅接受回环的 `bizatlas_v2_governance_sandbox_*` 专用库。
 
 200 回执含 `eventId`、`reviewId`、`knowledgeId`、`version`、`sequence` 和 `policyEpoch`。同一操作者重复提交相同命令返回原回执。同键异参或非法状态返回 409，参数错误返回 400，无权限返回 403，审核单缺失返回 404，事务依赖不可用返回 503。撤回与修订推进、治理决定、审计和 `KnowledgeVersionWithdrawn.v1` 出箱在同一事务落库。提交后权威读取立即依据撤回状态判断是否披露。
+
+## 在线参考插图
+
+`GET /api/v2/resources/reference/releases/{sequence}/knowledge/{id}/{version}/images/{asset}` 要求同时具备 `resource.reference.read` 与 `knowledge.membership.read`。知识权威检查调用者、精确探索成员及同发行阅读集合中该图片的原创研究用途。资源端按预先登记的 SHA-256 提取并复核字节，发送前重查权威。200 返回 PNG 和 `Cache-Control: no-store`。不可用依赖返回 503，授权拒绝返回 401 或 403，发行缺失、素材缺失或撤回返回 404。 [实际资源验证](RESOURCE_VERIFICATION.md#在线授权回读)

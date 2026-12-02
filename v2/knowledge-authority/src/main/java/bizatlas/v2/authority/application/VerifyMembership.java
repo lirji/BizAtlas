@@ -6,6 +6,7 @@ import java.util.function.BooleanSupplier;
 import bizatlas.v2.authority.domain.ExactKnowledge;
 import bizatlas.v2.authority.domain.ExactPath;
 import bizatlas.v2.authority.domain.IdentitySubject;
+import bizatlas.v2.authority.domain.ReferenceIllustration;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
@@ -44,6 +45,12 @@ public class VerifyMembership {
             }
             return true;
         });
+    }
+
+    /** 先查知识可读性，再以同一策略快照确认素材归属和用途。 */
+    public Decision verifyIllustration(IdentitySubject subject, ReferenceIllustration illustration) {
+        return protect(subject, () -> repository.isMember(illustration.reference())
+                && repository.isReferenceIllustration(illustration));
     }
 
     private Decision protect(IdentitySubject subject, BooleanSupplier visible) {

@@ -15,4 +15,7 @@ interface AuthorityMapper {
                      @Param("knowledgeId") String knowledgeId, @Param("version") long version);
     boolean isEdge(@Param("space") String space, @Param("channel") String channel, @Param("relation") ExactKnowledge relation,
                    @Param("source") ExactKnowledge source, @Param("target") ExactKnowledge target);
+    boolean isReferenceIllustration(@Param("space") String space, @Param("channel") String channel,
+                                    @Param("ref") ExactKnowledge ref, @Param("asset") String assetId,
+                                    @Param("reuse") String reuse);
 }

@@ -5,6 +5,7 @@ import java.nio.charset.StandardCharsets;
 import bizatlas.v2.authority.application.MembershipRepository;
 import bizatlas.v2.authority.domain.ExactKnowledge;
 import bizatlas.v2.authority.domain.IdentitySubject;
+import bizatlas.v2.authority.domain.ReferenceIllustration;
 import org.springframework.stereotype.Repository;
 
 /** 通过 V2 独立数据库凭据读取权威结构，供真实隔离库回放。 */
@@ -43,5 +44,11 @@ class MySqlMembership implements MembershipRepository {
     @Override
     public boolean isEdge(ExactKnowledge relation, ExactKnowledge source, ExactKnowledge target) {
         return mapper.isEdge(ExactKnowledge.WORKSPACE, ExactKnowledge.CHANNEL, relation, source, target);
+    }
+
+    @Override
+    public boolean isReferenceIllustration(ReferenceIllustration illustration) {
+        return mapper.isReferenceIllustration(ExactKnowledge.WORKSPACE, ExactKnowledge.CHANNEL, illustration.reference(),
+                illustration.assetId(), ReferenceIllustration.REUSE);
     }
 }

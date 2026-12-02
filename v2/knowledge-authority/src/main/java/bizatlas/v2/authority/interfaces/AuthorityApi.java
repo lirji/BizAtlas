@@ -6,6 +6,7 @@ import bizatlas.v2.authority.application.VerifyMembership;
 import bizatlas.v2.authority.domain.ExactKnowledge;
 import bizatlas.v2.authority.domain.ExactPath;
 import bizatlas.v2.authority.domain.IdentitySubject;
+import bizatlas.v2.authority.domain.ReferenceIllustration;
 import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -69,6 +70,22 @@ class AuthorityApi {
         return new PathReceipt(path.nodes().getFirst().sequence(), path.relations().size());
     }
 
+    /** 资源服务藉此确认已登记素材的精确知识版本及当前用途。 */
+    @GetMapping(ROOT + "/{sequence}/illustrations/{id}/{version}/{asset}")
+    IllustrationReceipt illustration(@AuthenticationPrincipal Jwt user, @PathVariable String sequence,
+                                     @PathVariable String id, @PathVariable String version, @PathVariable String asset) {
+        var subject = identity(user);
+        ReferenceIllustration probe;
+        try {
+            probe = new ReferenceIllustration(ExactKnowledge.parse(sequence, id, version), asset);
+        } catch (IllegalArgumentException invalid) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, invalid.getMessage());
+        }
+        requireVisible(useCase.verifyIllustration(subject, probe));
+        return new IllustrationReceipt(probe.reference().sequence(), id, probe.reference().version(), asset,
+                ReferenceIllustration.REUSE);
+    }
+
     static IdentitySubject identity(Jwt user) {
         try {
             return new IdentitySubject(user.getClaimAsString("iss"), user.getSubject());
@@ -88,6 +105,7 @@ class AuthorityApi {
 
     record PathInput(List<String> nodes, List<String> relations) {}
     record PathReceipt(long sequence, int hops) {}
+    record IllustrationReceipt(long sequence, String knowledgeId, long version, String assetId, String reuse) {}
 
     /** 权威库失联时不给出任何可当作成员确认使用的响应。 */
     @ExceptionHandler({DataAccessException.class, CannotCreateTransactionException.class})

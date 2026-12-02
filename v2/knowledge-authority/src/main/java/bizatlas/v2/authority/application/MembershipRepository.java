@@ -2,6 +2,7 @@ package bizatlas.v2.authority.application;
 
 import bizatlas.v2.authority.domain.ExactKnowledge;
 import bizatlas.v2.authority.domain.IdentitySubject;
+import bizatlas.v2.authority.domain.ReferenceIllustration;
 
 /** 读取成员权威所需的最小数据，不提供知识正文或可独立使用的授权令牌。 */
 public interface MembershipRepository {
@@ -19,4 +20,7 @@ public interface MembershipRepository {
 
     /** 确认同一发行内的关系编号、修订、有效时间和两个有向端点。 */
     boolean isEdge(ExactKnowledge relation, ExactKnowledge source, ExactKnowledge target);
+
+    /** 在同一发行的阅读集合中核对图片精确归属及允许用途。 */
+    boolean isReferenceIllustration(ReferenceIllustration illustration);
 }

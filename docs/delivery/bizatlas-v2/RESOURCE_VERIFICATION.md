@@ -8,6 +8,10 @@
 | S3 | Java 21 与 AWS SDK v2 通过回环 MinIO 的项目专用桶条件写入。重复与跨进程读取复用原件。再提交相同条件直接获得 412。对象记录一个 SHA-256，回读按元数据及完整字节复核 |
 | 对比摘要 | `a8f1a0a03cc0d495a9bf295c8ffdde9221045c54b0f97aa7e8197419ae2147ab` |
 
-dev-infra 的 Docker Hub 镜像及 Quay 同版本访问未成功。本轮使用 MinIO 官方 GitHub 发布的同版本 arm64 二进制，SHA-256 校验一致，仅作回环验证。对象网关由 `StorageProvider` 切换。在线读取权限、签名链接、其他媒体类型与备份恢复随资源领域迁移实施。
+dev-infra 的 Docker Hub 镜像及 Quay 同版本访问未成功。本轮使用 MinIO 官方 GitHub 发布的同版本 arm64 二进制，SHA-256 校验一致，用于回环验证。对象网关由 `StorageProvider` 切换。签名链接、其他媒体类型及备份恢复继续实施。
 
 证据存于 `.runtime/bizatlas-v2/`，包括 `resource-build.log`、`r81-resource-roundtrip.log`、`r81-plm-s3-recovered.png` 与 `minio-native-download.log`。 [MinIO 官方发行](https://github.com/minio/minio/releases/tag/RELEASE.2025-09-07T16-13-09Z) · [S3 SDK 文档](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/examples-s3.html)
+
+## 在线授权回读
+
+使用 R81 影子副本的实际阅读集合和用户权限，通过资源 HTTP 服务从 MinIO 取回上述 PNG。确认 175,794 字节与原件一致，响应禁止缓存。验证缺令牌、缺 scope、未绑定账号和旧发行。由受限的演练代理读完真正对象后，原样转回对象前撤回阅读集合并推进权威修订。资源入口二次检查返回 404，没有返回 PNG。同一精确知识成员继续返回 200。证据见 `.runtime/bizatlas-v2/online-resource-r81.log` 与 `online-resource-r81-receipt.json`。 [契约](CONTRACTS.md#在线参考插图)
