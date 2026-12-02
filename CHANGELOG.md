@@ -4,6 +4,7 @@
 
 | 版本 | 变更入口 |
 | --- | --- |
+| V1.0 APS 有限排程与改排 · 探索发行 78 | [试排、研究包与运行验收](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#r78-aps-有限排程与改排回执) |
 | V1.0 生产质量放行与仓库回执 · 探索发行 77 | [证据、放行与仓库对账](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#r77-生产质量放行与仓库回执) |
 | V1.0 旅游住宿、存量复核与 Java 质量收尾 · 探索发行 76 | [住宿方案、矩阵与运行回执](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#r76-旅游住宿与存量复核) · [Java 收尾及长期门禁](docs/technical-design/08-Java工程规范与重构.md#r75-后工程质量复验) |
 | V1.0 Java 工程重构 · 探索发行 75 基线 | [模块、规则、查询优化及回归](docs/technical-design/08-Java工程规范与重构.md) |

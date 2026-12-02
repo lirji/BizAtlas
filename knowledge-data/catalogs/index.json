@@ -1,5 +1,5 @@
 {
-  "version": "seed-77",
+  "version": "seed-78",
   "classification": {
     "terminal": [
       "terminal.ops",
@@ -10721,6 +10721,51 @@
               "definition": "用检验标准版本和样本记录决定检验批状态，依据批准处置放行、返工、返修或报废。"
             }
           ]
+        },
+        "domain.manufacturing-aps-scheduling": {
+          "title": "高级计划与排程",
+          "definition": "单厂离散装配将订单与主生产计划、MRP 和物料齐套承诺转成受资源日历约束的工序时间表，再向 ERP／MES 提交改排版本并跟踪接受回执。",
+          "level": "L0",
+          "status": "CATALOG",
+          "groups": [
+            {
+              "key": "node.cap.manufacturing.aps-scheduling",
+              "children": [
+                {
+                  "key": "node.cap.manufacturing.aps-scheduling.calendar",
+                  "children": [],
+                  "level": "L2",
+                  "title": "准备资源与齐套快照",
+                  "definition": "生成可回查的输入快照。设备停机和未齐料时点分别进入异常列表。",
+                  "ref": "cap.manufacturing.aps-scheduling.calendar@1",
+                  "status": "CANDIDATE"
+                },
+                {
+                  "key": "node.cap.manufacturing.aps-scheduling.simulate",
+                  "children": [],
+                  "level": "L2",
+                  "title": "比较有限排程与插单影响",
+                  "definition": "试排 V2 保留 J01，U01 入 B 设备 10:00–12:00，J02 入 A 设备 13:00–15:00。甘特和负荷按同一版本复算。",
+                  "ref": "cap.manufacturing.aps-scheduling.simulate@1",
+                  "status": "CANDIDATE"
+                },
+                {
+                  "key": "node.cap.manufacturing.aps-scheduling.release",
+                  "children": [],
+                  "level": "L2",
+                  "title": "处理异常并回读派工反馈",
+                  "definition": "异常看板将缺料、设备、质量冻结、计划拒绝和回执超时分开显示。保留每条差异的原工单、有效版本、责任岗和下一步。",
+                  "ref": "cap.manufacturing.aps-scheduling.release@1",
+                  "status": "CANDIDATE"
+                }
+              ],
+              "level": "L1",
+              "title": "单厂有限产能排程与版本确认",
+              "definition": "由计划、生产与设备岗位依据相同排程输入和版本决定能否投产、哪些工序要推迟及何时生效。",
+              "ref": "cap.manufacturing.aps-scheduling@1",
+              "status": "CANDIDATE"
+            }
+          ]
         }
       },
       "moduleGroups": [
@@ -10829,6 +10874,58 @@
                 "库存实际过账字段、争议处置、召回与跨厂仍需试点证据。"
               ],
               "researchPack": "pkg.module.p2m-quality@2"
+            },
+            {
+              "key": "module.manufacturing.aps-scheduling",
+              "title": "APS 高级计划与排程",
+              "domain": "domain.manufacturing-aps-scheduling",
+              "refs": [
+                "cap.manufacturing.aps-scheduling@1",
+                "case.manufacturing.aps-scheduling.sources@1",
+                "cap.manufacturing.aps-scheduling.calendar@1",
+                "scn.manufacturing.aps-scheduling.calendar@1",
+                "fn.manufacturing.aps-scheduling.calendar@1",
+                "rule.manufacturing.aps-scheduling.calendar@1",
+                "ux.manufacturing.aps-scheduling.calendar@1",
+                "cap.manufacturing.aps-scheduling.simulate@1",
+                "scn.manufacturing.aps-scheduling.simulate@1",
+                "fn.manufacturing.aps-scheduling.simulate@1",
+                "rule.manufacturing.aps-scheduling.simulate@1",
+                "ux.manufacturing.aps-scheduling.simulate@1",
+                "cap.manufacturing.aps-scheduling.release@1",
+                "scn.manufacturing.aps-scheduling.release@1",
+                "fn.manufacturing.aps-scheduling.release@1",
+                "rule.manufacturing.aps-scheduling.release@1",
+                "ux.manufacturing.aps-scheduling.release@1",
+                "model.manufacturing.aps-scheduling@1",
+                "metric.manufacturing.aps-scheduling@1",
+                "flow.manufacturing.aps-scheduling@1",
+                "access.manufacturing.aps-scheduling@1",
+                "check.manufacturing.aps-scheduling@1",
+                "tech.manufacturing.aps-scheduling@1"
+              ],
+              "definition": "单厂离散装配将订单与主生产计划、MRP 和物料齐套承诺转成受资源日历约束的工序时间表，再向 ERP／MES 提交改排版本并跟踪接受回执。",
+              "objects": [
+                "排程需求、BOM 与工艺路线修订",
+                "主生产计划、MRP 供需及物料可用时点",
+                "工作中心、设备、资质与人员日历",
+                "工序槽位、冻结快照、排程版本与接收回执"
+              ],
+              "lifecycle": [
+                "待输入校验",
+                "试排",
+                "异常待处理",
+                "待批准",
+                "已发送待回执",
+                "已接受或拒绝",
+                "执行回报"
+              ],
+              "gaps": [
+                "跨工厂、连续生产、委外工序、联副产品、多资源替代成本及真实承诺时限需另外取证。",
+                "实际冻结窗、报工回执协议、EAM／PLM 版本字段及设备资质须以获授权的工厂资料验证。",
+                "制造成本归集沿 ERP／财务凭证独立处理，计划负荷不是实际设备利用率或单位成本。"
+              ],
+              "researchPack": "pkg.module.manufacturing-aps-scheduling@1"
             }
           ]
         }

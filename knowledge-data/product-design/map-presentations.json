@@ -1713,6 +1713,34 @@
         "flow.travel.accommodation-booking@1",
         "access.travel.accommodation-booking@1"
       ]
+    },
+    "module.manufacturing.aps-scheduling": {
+      "depth": "D2",
+      "since": 78,
+      "anchors": [
+        "check.manufacturing.aps-scheduling@1",
+        "cap.manufacturing.aps-scheduling@1",
+        "case.manufacturing.aps-scheduling.sources@1",
+        "cap.manufacturing.aps-scheduling.calendar@1",
+        "scn.manufacturing.aps-scheduling.calendar@1",
+        "fn.manufacturing.aps-scheduling.calendar@1",
+        "rule.manufacturing.aps-scheduling.calendar@1",
+        "ux.manufacturing.aps-scheduling.calendar@1",
+        "cap.manufacturing.aps-scheduling.simulate@1",
+        "scn.manufacturing.aps-scheduling.simulate@1",
+        "fn.manufacturing.aps-scheduling.simulate@1",
+        "rule.manufacturing.aps-scheduling.simulate@1",
+        "ux.manufacturing.aps-scheduling.simulate@1",
+        "cap.manufacturing.aps-scheduling.release@1",
+        "scn.manufacturing.aps-scheduling.release@1",
+        "fn.manufacturing.aps-scheduling.release@1",
+        "rule.manufacturing.aps-scheduling.release@1",
+        "ux.manufacturing.aps-scheduling.release@1",
+        "model.manufacturing.aps-scheduling@1",
+        "metric.manufacturing.aps-scheduling@1",
+        "flow.manufacturing.aps-scheduling@1",
+        "access.manufacturing.aps-scheduling@1"
+      ]
     }
   },
   "flows": {
@@ -4942,6 +4970,38 @@
           "from": "按原请求申请并留占用",
           "to": "合账与差异关闭",
           "evidence": "原仓库过账回执可核对"
+        }
+      ]
+    },
+    "flow.manufacturing.aps-scheduling@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "准备资源与齐套快照",
+          "lane": "计划员及设备管理员"
+        },
+        {
+          "label": "比较有限排程与插单影响",
+          "lane": "生产计划员"
+        },
+        {
+          "label": "处理异常并回读派工反馈",
+          "lane": "生产主管及质量协同岗"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "准备资源与齐套快照",
+          "to": "比较有限排程与插单影响",
+          "evidence": "生成可回查的输入快照。设备停机和未齐料时点分别进入异常列表。"
+        },
+        {
+          "from": "比较有限排程与插单影响",
+          "to": "处理异常并回读派工反馈",
+          "evidence": "试排 V2 保留 J01，U01 入 B 设备 10:00–12:00，J02 入 A 设备 13:00–15:00。甘特和负荷按同一版本复算。"
         }
       ]
     }

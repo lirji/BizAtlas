@@ -1413,3 +1413,27 @@ test("薄弱项保留非空栏目的编辑证据，并将问题带入建设任�
   await expect(page.getByLabel("建设说明")).toHaveValue(/R44.*module\.discovery\.synonyms/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });
+
+test("APS 试排工作台以同一版本核对甘特、负荷和派工回执", async ({ page }) => {
+  const module = "module.manufacturing.aps-scheduling";
+  await authenticate(page, `/map/manufacturing?module=${module}&release=78`);
+  await expect(page.getByRole("heading", { name: "APS 高级计划与排程", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "导出系统知识包" })).toBeVisible();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/knowledge/ux.manufacturing.aps-scheduling.simulate/1?release=78");
+  const preview = page.locator("#preview");
+  await preview.getByRole("button", { name: "试排并比较变更", exact: true }).first().press("Enter");
+  await expect(preview.locator(".prototype-canvas")).toContainText("有效产能和负荷");
+  await expect(preview.locator(".prototype-canvas")).toContainText("U01");
+
+  await page.goto("/knowledge/check.manufacturing.aps-scheduling/1?release=78");
+  const illustration = page.getByRole("img", { name: /A 锁定 J01/ });
+  await expect(illustration).toBeVisible();
+  await expect.poll(() => illustration.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBeGreaterThan(0);
+  await expect(page.getByRole("figure", { name: "构拟 R17 试排 V2 的资源负荷 · 模拟数据" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+
+  await page.goto("/map/manufacturing?release=77");
+  await expect(page.getByRole("link", { name: "APS 高级计划与排程", exact: true })).toHaveCount(0);
+});

@@ -1,0 +1,188 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-78",
+  "id": "pkg.module.manufacturing-aps-scheduling",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "单厂有限产能排程与版本确认系统研究包",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "单厂离散装配将订单与主生产计划、MRP 和物料齐套承诺转成受资源日历约束的工序时间表，再向 ERP／MES 提交改排版本并跟踪接受回执。",
+  "members": [
+    {
+      "ref": "cap.manufacturing.aps-scheduling@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "case.manufacturing.aps-scheduling.sources@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.manufacturing.aps-scheduling.calendar@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "scn.manufacturing.aps-scheduling.calendar@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "fn.manufacturing.aps-scheduling.calendar@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "rule.manufacturing.aps-scheduling.calendar@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "ux.manufacturing.aps-scheduling.calendar@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.manufacturing.aps-scheduling.simulate@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "scn.manufacturing.aps-scheduling.simulate@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "fn.manufacturing.aps-scheduling.simulate@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "rule.manufacturing.aps-scheduling.simulate@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "ux.manufacturing.aps-scheduling.simulate@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.manufacturing.aps-scheduling.release@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "scn.manufacturing.aps-scheduling.release@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "fn.manufacturing.aps-scheduling.release@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "rule.manufacturing.aps-scheduling.release@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "ux.manufacturing.aps-scheduling.release@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "model.manufacturing.aps-scheduling@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "metric.manufacturing.aps-scheduling@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "flow.manufacturing.aps-scheduling@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "access.manufacturing.aps-scheduling@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "check.manufacturing.aps-scheduling@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.p2m.mps-mrp@1",
+      "role": "REQUIRED",
+      "reason": "依适用条件复用的上游和邻接任务"
+    },
+    {
+      "ref": "cap.p2m.bom-route@1",
+      "role": "REQUIRED",
+      "reason": "依适用条件复用的上游和邻接任务"
+    },
+    {
+      "ref": "flow.erp.manufacturing.schedule-lock@1",
+      "role": "OPTIONAL",
+      "reason": "依适用条件复用的上游和邻接任务"
+    },
+    {
+      "ref": "flow.manufacturing.release-reconciliation@1",
+      "role": "OPTIONAL",
+      "reason": "依适用条件复用的上游和邻接任务"
+    },
+    {
+      "ref": "check.r2r.cost-delta@1",
+      "role": "OPTIONAL",
+      "reason": "依适用条件复用的上游和邻接任务"
+    },
+    {
+      "ref": "tech.manufacturing.aps-scheduling@1",
+      "role": "REQUIRED",
+      "reason": "验收部分接收及回执恢复。"
+    }
+  ],
+  "relations": [
+    "rel.cap.manufacturing.aps-scheduling.contains.cap.manufacturing.aps-scheduling.calendar@1",
+    "rel.cap.manufacturing.aps-scheduling.calendar.has-scenario.scn.manufacturing.aps-scheduling.calendar@1",
+    "rel.scn.manufacturing.aps-scheduling.calendar.realized-by.fn.manufacturing.aps-scheduling.calendar@1",
+    "rel.rule.manufacturing.aps-scheduling.calendar.governs.fn.manufacturing.aps-scheduling.calendar@1",
+    "rel.ux.manufacturing.aps-scheduling.calendar.related-to.fn.manufacturing.aps-scheduling.calendar@1",
+    "rel.cap.manufacturing.aps-scheduling.contains.cap.manufacturing.aps-scheduling.simulate@1",
+    "rel.cap.manufacturing.aps-scheduling.simulate.has-scenario.scn.manufacturing.aps-scheduling.simulate@1",
+    "rel.scn.manufacturing.aps-scheduling.simulate.realized-by.fn.manufacturing.aps-scheduling.simulate@1",
+    "rel.rule.manufacturing.aps-scheduling.simulate.governs.fn.manufacturing.aps-scheduling.simulate@1",
+    "rel.ux.manufacturing.aps-scheduling.simulate.related-to.fn.manufacturing.aps-scheduling.simulate@1",
+    "rel.cap.manufacturing.aps-scheduling.contains.cap.manufacturing.aps-scheduling.release@1",
+    "rel.cap.manufacturing.aps-scheduling.release.has-scenario.scn.manufacturing.aps-scheduling.release@1",
+    "rel.scn.manufacturing.aps-scheduling.release.realized-by.fn.manufacturing.aps-scheduling.release@1",
+    "rel.rule.manufacturing.aps-scheduling.release.governs.fn.manufacturing.aps-scheduling.release@1",
+    "rel.ux.manufacturing.aps-scheduling.release.related-to.fn.manufacturing.aps-scheduling.release@1",
+    "rel.model.manufacturing.aps-scheduling.related-to.flow.manufacturing.aps-scheduling@1",
+    "rel.metric.manufacturing.aps-scheduling.related-to.flow.manufacturing.aps-scheduling@1",
+    "rel.access.manufacturing.aps-scheduling.related-to.flow.manufacturing.aps-scheduling@1",
+    "rel.check.manufacturing.aps-scheduling.related-to.flow.manufacturing.aps-scheduling@1",
+    "rel.cap.manufacturing.aps-scheduling.requires.cap.p2m.mps-mrp@1",
+    "rel.cap.manufacturing.aps-scheduling.requires.cap.p2m.bom-route@1",
+    "rel.flow.manufacturing.aps-scheduling.related-to.flow.erp.manufacturing.schedule-lock@1",
+    "rel.flow.manufacturing.aps-scheduling.related-to.flow.manufacturing.release-reconciliation@1",
+    "rel.flow.manufacturing.aps-scheduling.related-to.check.r2r.cost-delta@1",
+    "rel.tech.manufacturing.aps-scheduling.related-to.flow.manufacturing.aps-scheduling@1",
+    "rel.check.manufacturing.aps-scheduling.related-to.rule.manufacturing.aps-scheduling.release@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "跨工厂、连续生产、委外工序、联副产品、多资源替代成本及真实承诺时限需另外取证。",
+    "实际冻结窗、报工回执协议、EAM／PLM 版本字段及设备资质须以获授权的工厂资料验证。",
+    "制造成本归集沿 ERP／财务凭证独立处理，计划负荷不是实际设备利用率或单位成本。"
+  ],
+  "reviewTrigger": "来源、授权、边界或实际流程变化时复核"
+}

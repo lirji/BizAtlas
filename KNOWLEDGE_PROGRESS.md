@@ -2,13 +2,15 @@
 
 步骤 09 当前优先推进业务知识。每批按能力完整性、来源、关系、功能和设计产物验收。台账数据由 [统计脚本](scripts/knowledge_progress.py) 从当前发行输入生成。已存在候选卡片的模块仍按设计缺口继续建设。
 
-全站模块完整性按专题处理空白、薄弱模块、可复用关系及知识包编排。当前沿 R67 后的任务池推进新系统、栏目评估和 D3。R77 加入生产质量放行与成品仓库差异，复核四张 WMS 原卡。 [R77 运行验收](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#r77-生产质量放行与仓库回执) · [R76 旅游住宿](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#r76-旅游住宿与存量复核) · [R74–75 行业与存量批次](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#r7475-餐饮教育培训与行业方案入口) · [原工作台任务回执](docs/delivery/bizatlas-v1/topic-closure-r67.json)
+全站模块完整性按专题处理空白、薄弱模块、可复用关系及知识包编排。当前沿 R67 后的任务池推进新系统、栏目评估和 D3。R78 交付 APS 有限排程、三岗位原型及生产异常回执。 [R78 运行验收](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#r78-aps-有限排程与改排回执)
+
+R77 加入生产质量放行与成品仓库差异，复核四张 WMS 原卡。 [R77 运行验收](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#r77-生产质量放行与仓库回执) · [R76 旅游住宿](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#r76-旅游住宿与存量复核) · [R74–75 行业与存量批次](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#r7475-餐饮教育培训与行业方案入口) · [原工作台任务回执](docs/delivery/bizatlas-v1/topic-closure-r67.json)
 
 <!-- BEGIN GENERATED KNOWLEDGE -->
 
-当前累计 **2215 张候选卡片**，覆盖 28 个有内容的专题。共有 2537 条关系、441 项公开来源和 129 个研究包（136 个版本）。八专题基础规模参考为 1,060 个独立知识单元。
-申报 E1 的陈述 555 条。含 E2 陈述的卡片 0 张。菜单模板 234 份，可登记的结构化样例 223 份。170 个模块中，170 个有精确卡片引用，0 个待建设。当前发行收录 345 项阅读解读，1576 项复核后保留原稿。业务覆盖率另用固定参考清单核算。
-业务领域 49 个，能力卡片 431 张，菜单项 244 项。页面知识 224 张，独立案例 180 张，已登记原创图 27 张、机制演示 76 个、带数据的漏斗 3 个。有深度验收登记的模块为 D1 3、D2 133、D3 12。
+当前累计 **2238 张候选卡片**，覆盖 28 个有内容的专题。共有 2563 条关系、445 项公开来源和 130 个研究包（138 个版本）。八专题基础规模参考为 1,060 个独立知识单元。
+申报 E1 的陈述 559 条。含 E2 陈述的卡片 0 张。菜单模板 237 份，可登记的结构化样例 226 份。171 个模块中，171 个有精确卡片引用，0 个待建设。当前发行收录 346 项阅读解读，1598 项复核后保留原稿。业务覆盖率另用固定参考清单核算。
+业务领域 50 个，能力卡片 435 张，菜单项 247 项。页面知识 227 张，独立案例 181 张，已登记原创图 28 张、机制演示 77 个、带数据的漏斗 3 个。有深度验收登记的模块为 D1 3、D2 134、D3 12。
 
 | 专题 | 最新发行新增 | 累计候选 | 长期参考 | 有精确卡片引用的模块 | 待建设模块 |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -30,7 +32,7 @@
 | OA 企业协同 | 0 | 31 | — | 2 | 0 |
 | 企业财务与资金管理 | 0 | 69 | — | 3 | 0 |
 | TMS 运输管理 | 0 | 35 | — | 1 | 0 |
-| 生产制造 | 10 | 45 | — | 2 | 0 |
+| 生产制造 | 23 | 68 | — | 3 | 0 |
 | SaaS 企业服务 | 0 | 37 | — | 2 | 0 |
 | 人力资源管理 | 0 | 19 | — | 1 | 0 |
 | 客户服务与工单 | 0 | 19 | — | 1 | 0 |
@@ -122,23 +124,24 @@
 | 75 | 2183 | 2502 | 433 | 133 | 169 / 169 |
 | 76 | 2205 | 2524 | 437 | 135 | 170 / 170 |
 | 77 | 2215 | 2537 | 441 | 136 | 170 / 170 |
+| 78 | 2238 | 2563 | 445 | 138 | 171 / 171 |
 
 知识类型累计数量
 
 | 类型 | 最新发行新增 | 累计 |
 | --- | ---: | ---: |
-| `ACCESS_PATTERN` | 1 | 30 |
-| `CAPABILITY` | 0 | 431 |
-| `CASE` | 1 | 180 |
-| `CHECK` | 1 | 198 |
-| `DOMAIN_MODEL` | 1 | 51 |
-| `FLOW` | 1 | 146 |
-| `FUNCTION` | 1 | 272 |
-| `METRIC` | 1 | 70 |
-| `RULE` | 1 | 222 |
-| `SCENARIO` | 0 | 370 |
-| `TECHNIQUE` | 1 | 21 |
-| `UX_PATTERN` | 1 | 224 |
+| `ACCESS_PATTERN` | 1 | 31 |
+| `CAPABILITY` | 4 | 435 |
+| `CASE` | 1 | 181 |
+| `CHECK` | 1 | 199 |
+| `DOMAIN_MODEL` | 1 | 52 |
+| `FLOW` | 1 | 147 |
+| `FUNCTION` | 3 | 275 |
+| `METRIC` | 1 | 71 |
+| `RULE` | 3 | 225 |
+| `SCENARIO` | 3 | 373 |
+| `TECHNIQUE` | 1 | 22 |
+| `UX_PATTERN` | 3 | 227 |
 
 模块与能力节点状态
 
@@ -162,7 +165,7 @@
 | OA 企业协同 | 费用审批与授权委派（17）、OA/BPM 会签与流程版本（16） | — | 0 → 0 |
 | 企业财务与资金管理 | 企业付款与银行对账（28）、企业应收、收款核销与对账（29）、R2R 月结、分类账与报表（12） | — | 0 → 0 |
 | TMS 运输管理 | TMS 分批签收、逆向与运费对账（35） | — | 0 → 0 |
-| 生产制造 | MES 生产执行（25）、QMS 质量检验和处置（23） | — | 0 → 0 |
+| 生产制造 | MES 生产执行（25）、QMS 质量检验和处置（23）、APS 高级计划与排程（23） | — | 0 → 0 |
 | SaaS 企业服务 | 租户生命周期与企业权限（26）、客户成功、服务治理与应用市场（15） | — | 0 → 0 |
 | 人力资源管理 | 员工异动与离职交接（19） | — | 0 → 0 |
 | 客户服务与工单 | 客服工单路由与服务时效（19） | — | 0 → 0 |
@@ -269,6 +272,7 @@
 | [batch.education-training-lesson-credits](knowledge-data/education-training-lesson-credits/batch.json) | 75 | 25 | 25 |
 | [batch.travel-accommodation-booking](knowledge-data/travel-accommodation-booking/batch.json) | 76 | 22 | 22 |
 | [batch.manufacturing-release-reconciliation](knowledge-data/manufacturing-release-reconciliation/batch.json) | 77 | 10 | 13 |
+| [batch.aps-finite-scheduling](knowledge-data/aps-finite-scheduling/batch.json) | 78 | 23 | 26 |
 
 <!-- END GENERATED KNOWLEDGE -->
 

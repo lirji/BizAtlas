@@ -5552,6 +5552,68 @@
       ],
       "reviewStatus": "EXTRACTED",
       "license": "ERPNext 仓库 GPL-3.0，固定提交。引用位置并释义，无代码转载。"
+    },
+    "src.microsoft.d365-job-scheduling": {
+      "product": "Dynamics 365 Supply Chain Management",
+      "publisherGroup": "Microsoft",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations",
+        "engineering"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.sap.ppds-fixing": {
+      "product": "SAP S/4HANA PP/DS",
+      "publisherGroup": "SAP",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations",
+        "product"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.digiwin.aps-scheduling": {
+      "product": "鼎捷 APS",
+      "publisherGroup": "鼎捷数智",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.odoo.18-workorder-plan": {
+      "product": "Odoo 18 Community",
+      "publisherGroup": "Odoo",
+      "official": true,
+      "dimensions": [
+        "open-source",
+        "implementation",
+        "engineering"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "Odoo Community LGPL-3.0，固定提交，仅释义与链接。"
+    },
+    "src.odoo.workorder-plan-v18": {
+      "product": "Odoo 18 Community",
+      "publisherGroup": "Odoo",
+      "official": true,
+      "dimensions": [
+        "open-source",
+        "implementation",
+        "engineering"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "Odoo Community LGPL-3.0，固定提交，仅释义与链接。"
     }
   },
   "candidates": [
