@@ -67,6 +67,12 @@ HTTP 使用已验签的实际调用者令牌，验证两级 scope 与图谱权�
 
 通过真实 Gateway、Elasticsearch、MySQL 权威和 Qwen3 生成 EAM 备件回合。原调用仍在模型返回通道等待时，同 UUID 重放被拒；实际模型只调用一次。保存后的回执可在助手重启后按原键读回。追问的实际模型输入带有本会话此前问题。实测过期执行权能够恢复，模型运行中归档返回 409 且未保存新回合。原 R81 的 16 条回答逐行摘要仍一致。运行证据为 `.runtime/bizatlas-v2/assistant-session-write-r81.log`、`assistant-turn-write-r81.log` 及各自 `-receipt.json`。 [契约](CONTRACTS.md#助手历史回读)
 
+## 私有会话库备份恢复
+
+对产生上述业务回执的独立 V2 MySQL 执行 `mysqldump --single-transaction --quick --no-tablespaces --set-gtid-purged=OFF`。将四张表压缩到受限本地文件，解压复核并恢复至另一个空演练库。原库和恢复库的 DDL 与按主键排序的全部行摘要逐表一致。
+
+恢复核对包含 17 个会话、16 条 V1 回合、3 条 V2 回合、2 条会话审计，以及 3 个成功和 1 个失败的生成请求回执。压缩备份为 10,422 字节，导出至恢复提交共 10.68 秒。这是小样本和本机演练的实际耗时。证据为 `.runtime/bizatlas-v2/assistant-history-restore-r81.log` 及同名 `-receipt.json`，原备份仅保留在受限本机目录。 [切流预演](MIGRATION_PLAN.md#切流预演与回退顺序)
+
 ## 冻结题证据召回
 
 使用冻结题原文、预先登记的证据和各题指定的发行。R73 与 R80 在隔离环境分别安装 2,136 和 2,261 张原知识卡，R81 使用已核验的 2,327 张全文基线。每题经实际网关分别查询前四条候选并调用助手，用精确版本核对最多三条返回证据。 [运行脚本](../../../v2/scripts/evaluate-reference-answers.py) · [R73 题集](../bizatlas-v1/business-acceptance/holdout-r73-frozen.tsv) · [R80/R81 题集](../bizatlas-v1/business-acceptance/answer-holdout-r81.json)
