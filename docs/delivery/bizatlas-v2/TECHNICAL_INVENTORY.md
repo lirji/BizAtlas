@@ -14,7 +14,7 @@
 | Nacos Config | 5 | 网关及目录读取治理配置，启动回执含实际回读。 [基础实测](FOUNDATION_VERIFICATION.md) | 异常配置拒绝、受控刷新、灰度和回滚 |
 | Spring Cloud Gateway WebFlux、LoadBalancer | 6 | 参考读路由通过 JWT、动态服务寻址、超时和降级。 [网关实测](FOUNDATION_VERIFICATION.md) · [动态路由](LOCAL_RUNTIME.md#nacos-参考路由) | 管理写路由、实例负载及故障隔离 |
 | Keycloak、Spring Security、独立身份服务 | 6／1 | Keycloak 供 OIDC，Gateway 和服务复验令牌，知识权威确认空间授权。真实浏览器校验登录、失权和退出。当前身份签发由 Keycloak 承担。 [浏览器回执](LOCAL_RUNTIME.md#浏览器目录预览) | 组织目录、身份映射覆盖和多实例会话 |
-| 服务间调用、细粒度治理 | 5 | Spring HTTP Service Client 用于目录基线，部分服务用短时有界 HTTP。双 Gateway 的 Bucket4j Redis 桶覆盖已验签主体。 [共享配额](FOUNDATION_VERIFICATION.md#跨网关共享目录预算) | 用户、租户、接口、模型、任务的独立预算与服务身份 |
+| 服务间调用、细粒度治理 | 5 | Spring HTTP Service Client 用于目录基线，部分服务用短时有界 HTTP。双 Gateway 的 Bucket4j Redis 桶覆盖已验签主体、全文和模型入口。 [共享配额](FOUNDATION_VERIFICATION.md#全文检索与模型入口配额) | 租户、模型实例和任务并发预算与服务身份 |
 | Resilience4j、Sentinel | 6／1 | 参考读和目录采用网关 Resilience4j 及统一 503，失联演练已有回执。Sentinel 作为替代，当前一条路由使用一套断路机制。 [读路由](../../../v2/gateway/src/main/java/bizatlas/v2/gateway/ReferenceReadRoutes.java) | 下游慢调用、连接资源隔离与多实例行为 |
 | DDD 与六边形架构 | 5 | 知识权威已有应用用例、领域值对象、仓储和边界测试。生产到治理走提交修订契约。完整角色迁移见下表。 [领域模型](DOMAIN_MODEL.md) · [送审实测](SHADOW_VERIFICATION.md#跨服务送审) | 补齐目录、词表、治理、生产与规划用例后复核写权 |
 | MySQL 8.4、Flyway、MyBatis-Plus | 6 | R81 35 表由备份恢复并核对。目录及对账独立 Flyway，MyBatis-Plus 与 XML 支持真实权限、治理、生产和规划读写。 [实际对账](SHADOW_VERIFICATION.md#实际对账) · [升级演练](RECONCILIATION_VERIFICATION.md) | 分领域写入所有权、全库增量追平和回滚 |

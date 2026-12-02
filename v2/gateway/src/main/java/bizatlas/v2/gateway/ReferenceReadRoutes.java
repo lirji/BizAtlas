@@ -6,6 +6,9 @@ import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.cloud.gateway.filter.ratelimit.Bucket4jRateLimiter;
+import org.springframework.cloud.gateway.filter.ratelimit.KeyResolver;
 import org.springframework.cloud.gateway.route.RouteLocator;
 import org.springframework.cloud.gateway.route.builder.GatewayFilterSpec;
 import org.springframework.cloud.gateway.route.builder.RouteLocatorBuilder;
@@ -24,6 +27,7 @@ import org.springframework.web.reactive.function.server.ServerResponse;
 @Configuration(proxyBeanMethods = false)
 @Profile({"local-static", "nacos"})
 @ConditionalOnProperty(name = "bizatlas.gateway.reference-routes-enabled", havingValue = "true")
+@EnableConfigurationProperties(ReferenceQuotaSettings.class)
 class ReferenceReadRoutes {
     static final String SEARCH = "/api/v2/search/reference/releases/{sequence}/modules";
     static final String KNOWLEDGE_SEARCH = "/api/v2/search/reference/releases/{sequence}/knowledge";
@@ -46,6 +50,15 @@ class ReferenceReadRoutes {
     private static final String ASSISTANT_FAILURE = "/internal/assistant-unavailable";
     private static final String FALLBACK = "forward:" + FAILURE;
     private static final Set<String> DEPENDENCY_FAILURES = Set.of("500", "502", "503", "504");
+    private final ReferenceQuotaSettings quotas;
+    private final KeyResolver searchSubject;
+    private final KeyResolver modelSubject;
+
+    ReferenceReadRoutes(ReferenceQuotaSettings quotas, KeyResolver catalogSubjectKeyResolver) {
+        this.quotas = quotas;
+        searchSubject = exchange -> catalogSubjectKeyResolver.resolve(exchange).map(key -> key + ":reference-search");
+        modelSubject = exchange -> catalogSubjectKeyResolver.resolve(exchange).map(key -> key + ":reference-model");
+    }
 
     /** 三个上游各自熔断，任何一个失败时旁路仍能正常读取。 */
     @Bean
@@ -60,7 +73,7 @@ class ReferenceReadRoutes {
                         .filters(filters -> protect(filters, "reference-search", FALLBACK))
                         .uri(upstream(environment, "bizatlas-v2-search", search)))
                 .route("reference-knowledge-search", route -> route.path(KNOWLEDGE_SEARCH).and().method(HttpMethod.GET)
-                        .filters(filters -> protect(filters, "reference-knowledge-search", FALLBACK))
+                        .filters(filters -> limit(protect(filters, "reference-knowledge-search", FALLBACK), quotas.search(), searchSubject))
                         .metadata(RouteMetadataUtils.RESPONSE_TIMEOUT_ATTR, KNOWLEDGE_SEARCH_TIMEOUT_MS)
                         .uri(upstream(environment, "bizatlas-v2-search", search)))
                 .route("reference-graph", route -> route.path(GRAPH).and().method(HttpMethod.GET)
@@ -84,13 +97,13 @@ class ReferenceReadRoutes {
         URI origin = upstream(environment, "bizatlas-v2-assistant", assistant);
         return routes.routes()
                 .route("assistant-graph-explanation", route -> route.path(EXPLANATION).and().method(HttpMethod.POST)
-                        .filters(filters -> protect(filters, "assistant-graph-explanation", "forward:" + ASSISTANT_FAILURE))
+                        .filters(filters -> protectModel(filters, "assistant-graph-explanation"))
                         .metadata(RouteMetadataUtils.RESPONSE_TIMEOUT_ATTR, EXPLANATION_TIMEOUT_MS).uri(origin))
                 .route("assistant-calculation", route -> route.path(CALCULATE).and().method(HttpMethod.POST)
                         .filters(filters -> protect(filters, "assistant-calculation", "forward:" + ASSISTANT_FAILURE))
                         .metadata(RouteMetadataUtils.RESPONSE_TIMEOUT_ATTR, CALCULATION_TIMEOUT_MS).uri(origin))
                 .route("assistant-reference-answer", route -> route.path(ANSWER, ANSWER_STREAM).and().method(HttpMethod.POST)
-                        .filters(filters -> protect(filters, "assistant-reference-answer", "forward:" + ASSISTANT_FAILURE))
+                        .filters(filters -> protectModel(filters, "assistant-reference-answer"))
                         .metadata(RouteMetadataUtils.RESPONSE_TIMEOUT_ATTR, EXPLANATION_TIMEOUT_MS).uri(origin))
                 .route("assistant-reference-history", route -> route.path(HISTORY, HISTORY_DETAIL).and().method(HttpMethod.GET)
                         .filters(filters -> protect(filters, "assistant-reference-history", "forward:" + ASSISTANT_FAILURE))
@@ -102,7 +115,7 @@ class ReferenceReadRoutes {
                         .filters(filters -> protect(filters, "assistant-reference-session-archive", "forward:" + ASSISTANT_FAILURE))
                         .metadata(RouteMetadataUtils.RESPONSE_TIMEOUT_ATTR, SESSION_WRITE_TIMEOUT_MS).uri(origin))
                 .route("assistant-reference-turn", route -> route.path(HISTORY_TURN).and().method(HttpMethod.PUT)
-                        .filters(filters -> protect(filters, "assistant-reference-turn", "forward:" + ASSISTANT_FAILURE))
+                        .filters(filters -> protectModel(filters, "assistant-reference-turn"))
                         .metadata(RouteMetadataUtils.RESPONSE_TIMEOUT_ATTR, EXPLANATION_TIMEOUT_MS).uri(origin))
                 .build();
     }
@@ -125,6 +138,18 @@ class ReferenceReadRoutes {
         // Java 路由自行清除非权威身份请求头，保留 JWT 让下游再次验证。
         return filters.removeRequestHeader("X-User").removeRequestHeader("X-Workspace").removeRequestHeader("X-Tenant")
                 .circuitBreaker(config -> config.setName(name).setFallbackUri(fallback).setStatusCodes(DEPENDENCY_FAILURES));
+    }
+
+    private GatewayFilterSpec protectModel(GatewayFilterSpec filters, String route) {
+        // 同一主体经问答、流式、图谱解释和追问入口产生的模型负载共用一个桶。
+        return limit(protect(filters, route, "forward:" + ASSISTANT_FAILURE), quotas.model(), modelSubject);
+    }
+
+    private static GatewayFilterSpec limit(GatewayFilterSpec filters, ReferenceQuotaSettings.Budget budget, KeyResolver subject) {
+        return filters.requestRateLimiter()
+                .rateLimiter(Bucket4jRateLimiter.class, config -> config.setCapacity(budget.burst())
+                        .setRefillTokens(budget.refill()).setRefillPeriod(budget.period()))
+                .configure(config -> config.setKeyResolver(subject));
     }
 
     private static URI upstream(Environment environment, String service, URI origin) {

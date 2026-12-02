@@ -53,6 +53,15 @@ bizatlas:
   gateway:
     reference-routes-enabled: ${BIZATLAS_V2_REFERENCE_ROUTES_ENABLED:false}
     assistant-route-enabled: ${BIZATLAS_V2_ASSISTANT_ROUTE_ENABLED:false}
+    reference-quotas:
+      search:
+        burst: ${BIZATLAS_V2_FULLTEXT_RATE_BURST:50}
+        refill: ${BIZATLAS_V2_FULLTEXT_RATE_REFILL:30}
+        period: ${BIZATLAS_V2_FULLTEXT_RATE_PERIOD:1s}
+      model:
+        burst: ${BIZATLAS_V2_MODEL_REQUEST_RATE_BURST:6}
+        refill: ${BIZATLAS_V2_MODEL_REQUEST_RATE_REFILL:3}
+        period: ${BIZATLAS_V2_MODEL_REQUEST_RATE_PERIOD:10s}
     search-origin: ${BIZATLAS_V2_SEARCH_ORIGIN:http://127.0.0.1:18813}
     graph-origin: ${BIZATLAS_V2_GRAPH_ORIGIN:http://127.0.0.1:18818}
     resource-origin: ${BIZATLAS_V2_RESOURCE_ORIGIN:http://127.0.0.1:18820}
