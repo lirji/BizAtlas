@@ -1,6 +1,7 @@
 package bizatlas.v2.authority.infrastructure;
 
 import java.util.UUID;
+import java.util.function.Consumer;
 
 import bizatlas.v2.authority.GovernanceSandbox;
 import org.apache.rocketmq.client.producer.DefaultMQProducer;
@@ -17,6 +18,7 @@ import tools.jackson.databind.ObjectMapper;
 @ConditionalOnProperty(prefix = "bizatlas.authority.relay", name = "enabled", havingValue = "true")
 public class GovernanceRelay {
     private static final String TOPIC = "bizatlas_v2_knowledge_governance";
+    private static final int MAX_BATCH_SIZE = 25;
     private final GovernanceRelayMapper mapper;
     private final TransactionTemplate transaction;
     private final String nameserver;
@@ -37,9 +39,31 @@ public class GovernanceRelay {
         this.topic = topic;
     }
 
-    /** 单次命令领取一条，确认失败保留可重试状态。并发领取不得覆盖已有租约。 */
-    public void sendNext() throws Exception {
-        var claim = transaction.execute(status -> {
+    /** 有界批次共用连接。逐条持久化回执，失败后已确认的事件可从数据库回读。 */
+    public void send(int limit, Consumer<String> acknowledged) throws Exception {
+        if (limit < 1 || limit > MAX_BATCH_SIZE) {
+            throw new IllegalArgumentException("治理事件投递条数超出范围");
+        }
+        var producer = new DefaultMQProducer("bizatlas_v2_governance_outbox");
+        producer.setNamesrvAddr(nameserver);
+        producer.setVipChannelEnabled(false);
+        producer.setRetryTimesWhenSendFailed(0);
+        try {
+            for (int sent = 0; sent < limit; sent++) {
+                var claim = claim();
+                if (claim == null) {
+                    return;
+                }
+                sendClaim(producer, claim, sent == 0);
+                acknowledged.accept(claim.event().eventId());
+            }
+        } finally {
+            producer.shutdown();
+        }
+    }
+
+    private Claim claim() {
+        return transaction.execute(status -> {
             var event = mapper.ready();
             if (event == null) {
                 return null;
@@ -50,16 +74,14 @@ public class GovernanceRelay {
             }
             return new Claim(event, token);
         });
-        if (claim == null) {
-            return;
-        }
+    }
+
+    private void sendClaim(DefaultMQProducer producer, Claim claim, boolean first) throws Exception {
         var event = claim.event();
-        var producer = new DefaultMQProducer("bizatlas_v2_governance_outbox");
-        producer.setNamesrvAddr(nameserver);
-        producer.setVipChannelEnabled(false);
-        producer.setRetryTimesWhenSendFailed(0);
         try {
-            producer.start();
+            if (first) {
+                producer.start();
+            }
             var message = new Message(topic, event.type(), event.eventId(), json.writeValueAsBytes(event));
             if (producer.send(message, 2200).getSendStatus() != SendStatus.SEND_OK) {
                 throw new IllegalStateException("消息服务未确认治理事件");
@@ -67,12 +89,13 @@ public class GovernanceRelay {
             if (mapper.confirm(event.eventId(), claim.token()) != 1) {
                 throw new IllegalStateException("消息服务确认后治理租约已变化");
             }
-            System.out.println(event.eventId());
         } catch (Exception failed) {
-            mapper.retry(event.eventId(), claim.token());
+            try {
+                mapper.retry(event.eventId(), claim.token());
+            } catch (RuntimeException unavailable) {
+                failed.addSuppressed(unavailable);
+            }
             throw failed;
-        } finally {
-            producer.shutdown();
         }
     }
 

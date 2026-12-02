@@ -38,6 +38,10 @@
 
 真实治理事务已撤回 R81 演练库中的精确知识版本。单次投递命令以 MySQL 时间领取一条，RocketMQ 确认前保留待投递状态。断开消息服务后尝试计数为 1 且未确认。恢复后两进程并发，数据库总尝试为 2，只有一个进程写入确认，消息服务可以按同一事件 UUID 查到实际消息。初跑发现共享数据库默认使用 UTC+08，修复后以 UTC 初始化可领取时间并重新演练。证据为 `.runtime/bizatlas-v2/governance-relay-r81.log` 与 `governance-relay-r81-receipt.json`。 [事件 Schema](../../../v2/knowledge-authority/events/knowledge-version-withdrawn-v1.schema.json)
 
+`relay-governance [条数]` 保持单条默认值，并支持至多 25 条的有界批次。批次共用一个 MQ Producer，逐条在领取事务提交后发送。完成条件同时包括 RocketMQ 成功和 MySQL 当前未过期租约的确认。迟到执行者的确认和退避更新均受租约令牌与 MySQL 时间约束。命令遇到错误即退出，已确认事件保留，剩余事件按到期时间交由后续执行。Broker 接收后租约过期的事件可按原 UUID 再投，消费侧沿用稳定事件标识。
+
+在隔离 MySQL 使用已演练治理事件的副本，设置五条出箱记录，验证真实 RocketMQ 投递。批次首条已确认，第二条在故意过期后无法落库确认，未领取的记录仍保留。后续重新领取，以三个原业务键从 Broker 回读的消息条数分别为 1、2、1。三个事件最终都持久化确认，已耗尽和未来才可领取的记录保持原状态。单条调用、空批次及 26 条参数拒绝均有回执。原始证据位于 `.runtime/bizatlas-v2/stage2-relay-batch-proof.log`、`stage2-relay-batch-receipt.json` 及对应日志。本组验证出箱侧的可恢复投递，连续投影消费水位和重复副作用仍按各投影验收。
+
 ## 固定发行跨存储核对
 
 在参考服务已就绪时注入当前 JWT `BIZATLAS_V2_RELEASE_READ_BEARER`，包含 `catalog.read`、`knowledge.membership.read` 和 `resource.reference.read`。同时配置现有只读 Elasticsearch API Key、明确索引命名空间及 Neo4j 凭据。`check <snapshot>` 直接读取 Elasticsearch 的实际发行别名，不需要 MySQL 对账账号。

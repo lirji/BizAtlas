@@ -8,7 +8,7 @@
 
 `V002__governance_outbox.sql` 用于独立撤回演练库。迁移后用单独账号授予所需的 SELECT，以及 `policy_clock`、`editor_review` 与 `knowledge_version` 的 UPDATE 和 `governance_record`、`audit_event`、`governance_outbox` 的 INSERT。设置 `BIZATLAS_V2_AUTHORITY_GOVERNANCE_ENABLED=true` 后用带作用域的空间管理员测试撤回。 [契约及状态](../../../docs/delivery/bizatlas-v2/CONTRACTS.md#审核撤回迁移演练)
 
-`V003__governance_relay.sql` 增加出箱领取和重试时钟。给投递账号仅授予 `governance_outbox` 的 SELECT、UPDATE 及 `workspace` 的 SELECT。构建后用 `java -jar v2/knowledge-authority/target/knowledge-authority-2.0.0-SNAPSHOT.jar relay-governance` 领取一条事件。预先创建隔离 RocketMQ 主题 `bizatlas_v2_knowledge_governance`，通过 `BIZATLAS_V2_ROCKETMQ_NAMESERVER` 指定回环地址。 [失效事件契约](../events/knowledge-version-withdrawn-v1.schema.json)
+`V003__governance_relay.sql` 增加出箱领取和重试时钟。给投递账号仅授予 `governance_outbox` 的 SELECT、UPDATE 及 `workspace` 的 SELECT。构建后用 `java -jar v2/knowledge-authority/target/knowledge-authority-2.0.0-SNAPSHOT.jar relay-governance` 单次领取一条，可附加 1 至 25 的条数上限。每条确认后立即输出持久化事件 ID。批次出错退出时，已确认事件可从 `published_at` 回读，后续再按 MySQL 时钟领取。预先创建隔离 RocketMQ 主题 `bizatlas_v2_knowledge_governance`，通过 `BIZATLAS_V2_ROCKETMQ_NAMESERVER` 指定回环地址。 [失效事件契约](../events/knowledge-version-withdrawn-v1.schema.json)
 
 探索发布复用同一出箱。发布演练账号还需在目标副本对 `knowledge_item`、`knowledge_version`、`version_facet`、`search_document`、`release_manifest`、`release_card`、`release_relation` 和 `release_collection` 授予 INSERT，对 `release_head` 授予 UPDATE。发布事件中的 `originSequence` 是新版本首次纳入的探索清单编号。 [发布事件契约](../events/knowledge-version-published-v1.schema.json)
 

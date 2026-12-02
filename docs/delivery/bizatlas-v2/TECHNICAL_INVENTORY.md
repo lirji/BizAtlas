@@ -22,7 +22,7 @@
 | Elasticsearch 9.4.8 | 6 | SmartCN/BM25、快照重建、历史别名、发行增量和撤回用于实际参考知识。R81 2,327 卡。 [检索与故障证据](SEARCH_VERIFICATION.md) | 业务词典、结构字段、混合召回、重排及独立盲测 |
 | Apache Lucene 10.3.2 | 5 | `LuceneReferenceSearch` 检索真实目录。独立全文实验使用同一发布快照，对比中文词项、BM25 和词项覆盖。生产全文目前由 Elasticsearch 承担。 [全文实验](SEARCH_VERIFICATION.md#同一全文快照的跨引擎实验) | 评估自定义过滤与词典，复用同一留出指标 |
 | Neo4j 5.26 | 6 | 发行投影验证、规则撤回、路径和固定快照对账。PLM 两跳及在线拓扑已验，披露前由 MySQL 核对。 [精确路径及拓扑](GRAPH_VERIFICATION.md) | 规则影响、能力复用、系统推荐与业务可视化 |
-| RocketMQ 5.5.1、Outbox | 6 | 对账和治理各有真实事务及投递，发布联动已有 ES／Neo4j 回执。对账支持重试、死信和重放。 [任务与消息](RECONCILIATION_VERIFICATION.md) · [发行图谱](GRAPH_VERIFICATION.md#发行拓扑) | 治理消费者的通用回执、连续水位、缓存／质量／AI 投影和完整恢复 |
+| RocketMQ 5.5.1、Outbox | 6 | 对账和治理各有真实事务及投递，发布联动已有 ES／Neo4j 回执。治理批次覆盖部分成功、过期租约及同键重投。对账支持重试、死信和重放。 [任务与消息](RECONCILIATION_VERIFICATION.md) · [发行图谱](GRAPH_VERIFICATION.md#发行拓扑) | 治理消费者的通用回执、连续水位、缓存／质量／AI 投影和完整恢复 |
 | XXL-JOB 3.5.0、任务执行 | 6 | Admin 周期触发投递和消费，MySQL 记录实际回执。对账首次投递前可暂停、恢复、取消。 [实际调度及控制](RECONCILIATION_VERIFICATION.md#实际调度) | 重建、导入、AI 评估与批量任务的分片及断点 |
 | S3 兼容对象存储 | 6 | S3/local provider 共享原图摘要契约。真实 MinIO 校验授权与 PNG。 [素材](RESOURCE_VERIFICATION.md) | 全量媒体迁移、上传与恢复、许可变化 |
 | Spring AI 2.0.3、LangChain4j | 5／1 | Spring AI 已接 Ollama 和 MCP。当前集中使用 Spring AI，保留模型与工具边界。 [AI 回执](ASSISTANT_VERIFICATION.md) | 模型治理、Prompt 版本、成本与质量基准 |

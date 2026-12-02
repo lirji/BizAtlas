@@ -29,6 +29,8 @@ V2 CI 的首次 Lucene 运行遇 Maven Central 429，重跑成功。V1 应用进
 | 历史精确过滤、授权后备候选 | 真实 Gateway、Elasticsearch 和 MySQL 通过，三个授权回归通过。 [检索验收](SEARCH_VERIFICATION.md#候选补召回与授权) |
 | Lucene 与 Elasticsearch 全文实验 | 已交付可复跑实验，R73 前四仍为 0/8，留出 R80/R81 合计 4/4。两个指标保持独立。 [同快照实验](SEARCH_VERIFICATION.md#同一全文快照的跨引擎实验) |
 | 网关全文与模型入口配额 | 两个真实网关和 Redis 通过跨实例隔离、失权及耗尽回归，上游由受控测试服务响应。 [配额复验](FOUNDATION_VERIFICATION.md#全文检索与模型入口配额) |
-| 标杆业务链路 | 接续阶段 05 的发布事件回执及恢复。先补治理事件持续消费、失败重放和跨投影水位，再扩展缓存、质量及 AI 的订阅和对账。 |
+| 治理出箱批次 | 真 MySQL 与 RocketMQ 已通过。覆盖批次部分成功、租约过期、同键重投及有界执行。 [治理事件回执](RECONCILIATION_VERIFICATION.md#治理撤回事件投递) |
+| R81 全文短时复验 | Gateway、Elasticsearch 和隔离 MySQL 共 128/128 通过。16 客户端 p95 为 1,723.30 ms。 [容量及资源](CAPACITY_VERIFICATION.md#第二阶段-r81-全文短时复验) |
+| 标杆业务链路 | 接续阶段 05 的发布事件回执及恢复。治理事件的持续消费、死信回放和跨投影水位仍待验证，再扩展缓存、质量及 AI 的订阅和对账。 |
 
 本轮 V2 Maven 共十个业务制品构建通过，含三项搜索回归、三项架构边界及一项真实 MySQL Testcontainers。V1 日常网页、数据库和种子回读仍一致为 R81。记录在 `.runtime/bizatlas-v2/stage2-maven.log` 和 `stage2-v1-readback.log`。
