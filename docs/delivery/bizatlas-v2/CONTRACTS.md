@@ -73,3 +73,5 @@
 `POST /api/v2/assistant/reference/graph-explanations` 接收 `sequence`、精确 `root`、`target` 与 1 至 500 字的 `question`。要求 `assistant.explain` 和 `knowledge.membership.read`，由 Graph 和知识权威复核当前调用者。回答含图谱摘要、提示版本、逐步证据、待确认的条件和本机模型实际 Token。
 
 身份验证失败返回 401 或 403，证据缺失返回 404，生成期间证据变化返回 409。最多同时执行两个解释，超过并发则返回 429。依赖失败返回 503。此本机入口默认绑定回环 18825。 [模型与撤回验证](ASSISTANT_VERIFICATION.md#图谱业务解释与-http)
+
+`assistant` 启动方式用同一路径从 18811 提供助手。此路由有独立的 70 秒等待预算和熔断实例，单次请求转发一次。上游失联返回 503 和 `ASSISTANT_UNAVAILABLE`。 [本机实测](LOCAL_RUNTIME.md#助手启动与故障回放)

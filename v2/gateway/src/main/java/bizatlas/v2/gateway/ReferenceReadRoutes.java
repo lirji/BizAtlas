@@ -9,6 +9,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.cloud.gateway.route.RouteLocator;
 import org.springframework.cloud.gateway.route.builder.GatewayFilterSpec;
 import org.springframework.cloud.gateway.route.builder.RouteLocatorBuilder;
+import org.springframework.cloud.gateway.support.RouteMetadataUtils;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
@@ -26,7 +27,9 @@ class ReferenceReadRoutes {
     static final String SEARCH = "/api/v2/search/reference/releases/{sequence}/modules";
     static final String GRAPH = "/api/v2/graph/reference/releases/{sequence}/path";
     static final String IMAGE = "/api/v2/resources/reference/releases/{sequence}/knowledge/{id}/{version}/images/{asset}";
+    static final String EXPLANATION = "/api/v2/assistant/reference/graph-explanations";
     private static final String FAILURE = "/internal/reference-unavailable";
+    private static final String ASSISTANT_FAILURE = "/internal/assistant-unavailable";
     private static final String FALLBACK = "forward:" + FAILURE;
     private static final Set<String> DEPENDENCY_FAILURES = Set.of("500", "502", "503", "504");
 
@@ -38,25 +41,40 @@ class ReferenceReadRoutes {
                                 @Value("${bizatlas.gateway.resource-origin}") URI resource) {
         return routes.routes()
                 .route("reference-search", route -> route.path(SEARCH).and().method(HttpMethod.GET)
-                        .filters(filters -> protect(filters, "reference-search")).uri(loopback(search)))
+                        .filters(filters -> protect(filters, "reference-search", FALLBACK)).uri(loopback(search)))
                 .route("reference-graph", route -> route.path(GRAPH).and().method(HttpMethod.GET)
-                        .filters(filters -> protect(filters, "reference-graph")).uri(loopback(graph)))
+                        .filters(filters -> protect(filters, "reference-graph", FALLBACK)).uri(loopback(graph)))
                 .route("reference-resource", route -> route.path(IMAGE).and().method(HttpMethod.GET)
-                        .filters(filters -> protect(filters, "reference-resource")).uri(loopback(resource)))
+                        .filters(filters -> protect(filters, "reference-resource", FALLBACK)).uri(loopback(resource)))
                 .build();
+    }
+
+    /** 模型等待有单独预算，常规读路由仍沿用较短的超时。 */
+    @Bean
+    @ConditionalOnProperty(name = "bizatlas.gateway.assistant-route-enabled", havingValue = "true")
+    RouteLocator assistantExplanation(RouteLocatorBuilder routes,
+                                      @Value("${bizatlas.gateway.assistant-origin}") URI assistant) {
+        return routes.routes().route("assistant-graph-explanation", route -> route.path(EXPLANATION)
+                .and().method(HttpMethod.POST)
+                .filters(filters -> protect(filters, "assistant-graph-explanation", "forward:" + ASSISTANT_FAILURE))
+                .metadata(RouteMetadataUtils.RESPONSE_TIMEOUT_ATTR, 70_000)
+                .uri(loopback(assistant))).build();
     }
 
     /** 失联后提供稳定的无内容错误回执，方便前端决定是否重试。 */
     @Bean
     RouterFunction<ServerResponse> referenceFallback() {
         return RouterFunctions.route().GET(FAILURE, request -> ServerResponse.status(HttpStatus.SERVICE_UNAVAILABLE)
-                .bodyValue(Map.of("code", "REFERENCE_UNAVAILABLE"))).build();
+                .bodyValue(Map.of("code", "REFERENCE_UNAVAILABLE")))
+                .POST(ASSISTANT_FAILURE, request -> ServerResponse.status(HttpStatus.SERVICE_UNAVAILABLE)
+                        .bodyValue(Map.of("code", "ASSISTANT_UNAVAILABLE")))
+                .build();
     }
 
-    private static GatewayFilterSpec protect(GatewayFilterSpec filters, String name) {
+    private static GatewayFilterSpec protect(GatewayFilterSpec filters, String name, String fallback) {
         // Java 路由自行清除非权威身份请求头，保留 JWT 让下游再次验证。
         return filters.removeRequestHeader("X-User").removeRequestHeader("X-Workspace").removeRequestHeader("X-Tenant")
-                .circuitBreaker(config -> config.setName(name).setFallbackUri(FALLBACK).setStatusCodes(DEPENDENCY_FAILURES));
+                .circuitBreaker(config -> config.setName(name).setFallbackUri(fallback).setStatusCodes(DEPENDENCY_FAILURES));
     }
 
     private static URI loopback(URI origin) {

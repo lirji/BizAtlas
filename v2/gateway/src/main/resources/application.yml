@@ -60,6 +60,8 @@ resilience4j:
     instances:
       catalog-read:
         timeout-duration: ${BIZATLAS_V2_CATALOG_ROUTE_TIMEOUT:5s}
+      assistant-graph-explanation:
+        timeout-duration: 70s
 management:
   otlp:
     metrics:
@@ -97,9 +99,11 @@ spring:
 bizatlas:
   gateway:
     reference-routes-enabled: ${BIZATLAS_V2_REFERENCE_ROUTES_ENABLED:false}
+    assistant-route-enabled: ${BIZATLAS_V2_ASSISTANT_ROUTE_ENABLED:false}
     search-origin: ${BIZATLAS_V2_SEARCH_ORIGIN:http://127.0.0.1:18813}
     graph-origin: ${BIZATLAS_V2_GRAPH_ORIGIN:http://127.0.0.1:18818}
     resource-origin: ${BIZATLAS_V2_RESOURCE_ORIGIN:http://127.0.0.1:18820}
+    assistant-origin: ${BIZATLAS_V2_ASSISTANT_ORIGIN:http://127.0.0.1:18825}
 ---
 spring:
   config:

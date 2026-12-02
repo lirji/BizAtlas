@@ -44,9 +44,12 @@ AUTHORITY = Service("authority", "knowledge-authority", "knowledge-authority", 1
                     ("--bizatlas.authority.governance.enabled=false",))
 GRAPH = Service("graph", "graph-projection", "graph-projection", 18818, ("serve",))
 RESOURCE = Service("resource", "resource-projection", "resource-projection", 18820, ("serve",))
+ASSISTANT = Service("assistant", "assistant-service", "assistant-service", 18825, ("serve",))
+REFERENCE_SERVICES = (CATALOG, AUTHORITY, SEARCH, GRAPH, RESOURCE)
 PROFILES = {
     "foundation": (CATALOG, SEARCH, GATEWAY),
-    "reference": (CATALOG, AUTHORITY, SEARCH, GRAPH, RESOURCE, GATEWAY),
+    "reference": (*REFERENCE_SERVICES, GATEWAY),
+    "assistant": (*REFERENCE_SERVICES, ASSISTANT, GATEWAY),
 }
 
 
@@ -114,10 +117,13 @@ def start(profile, state_file):
     environment["BIZATLAS_V2_CATALOG_ORIGIN"] = f"http://127.0.0.1:{ports['catalog']}"
     if "authority" in ports:
         environment["BIZATLAS_V2_AUTHORITY_ORIGIN"] = f"http://127.0.0.1:{ports['authority']}"
-    environment["BIZATLAS_V2_REFERENCE_ROUTES_ENABLED"] = str(profile == "reference").lower()
-    for name in ("search", "graph", "resource"):
+    environment["BIZATLAS_V2_REFERENCE_ROUTES_ENABLED"] = str(profile != "foundation").lower()
+    environment["BIZATLAS_V2_ASSISTANT_ROUTE_ENABLED"] = str(profile == "assistant").lower()
+    for name in ("search", "graph", "resource", "assistant"):
         if name in ports:
             environment[f"BIZATLAS_V2_{name.upper()}_ORIGIN"] = f"http://127.0.0.1:{ports[name]}"
+    if "assistant" in ports:
+        environment["BIZATLAS_V2_AI_GRAPH_ORIGIN"] = environment["BIZATLAS_V2_GRAPH_ORIGIN"]
     java_home = environment.get("JAVA_HOME")
     java = str(Path(java_home) / "bin/java") if java_home else "java"
     run = secrets.token_hex(10)
