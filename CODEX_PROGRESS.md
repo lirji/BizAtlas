@@ -1,6 +1,7 @@
-# BizAtlas · R77 后规模化建设与业务分析
+# BizAtlas · R78–R80 规模化建设与业务分析
 
-- 权威任务池见 [R77 后规模化建设](docs/delivery/bizatlas-v1/DELIVERY_PLAN.md#r77-后规模化建设)。R78 `b7a6f36` 和 R79 `ec93e19` 已进入 main，远程 CI 均通过。原目录保留用户已有 `.idea/`。
-- [R78 APS](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#r78-aps-有限排程与改排回执) 和 [R79 ITSM／ERP](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#r79-itsm-履约与存量批量复核) 新增 46 张候选及两个限定 D2 模块。R79 实跑为 172 模块、6 行业方案、待评估 501、待复核 275。日常 15173 回读 R79，14 张工作与身份表比对一致，R77 备份已在独立 MySQL 恢复。R79 浏览器 76 通过、1 个开发专用用例跳过。
-- F02 工作树 `~/.local/share/git-worktrees/knowledge-square/f02-business-analysis`，分支 `feat/f02-business-analysis`，基线 `ec93e19`。R80 四组计算口径已在隔离 MySQL 安装，R1–R79 的历史输入验证通过。固定八题 2/8 到 3/8，新增应收话术。旧候选的错误运算过程保留为反例，R80 隔离已实测制造原题和 DeepSeek 新漏斗题。新保留题数值 3/3、完整业务答案 2/3。15 项真实 MySQL Maven、23 项 HTTP、3 项 MCP、浏览器流式与窄屏通过。 [计算与评估设计](docs/delivery/bizatlas-v1/business-acceptance/analysis-design.md)
-- 恢复从 `.runtime/r78-aps-itsm/f02-release-evaluation.log`、`r80-java.log` 及 `r80-acceptance.log` 核验。接续从原项目目录合并，在备份 R79 后同步 R80 至日常并比对。随后提交日常回执、推送并观察主线 CI。保留工作数据与已有探索/正式用途门禁，外部只用授权公开构拟题。
+- [V1.0 任务池](docs/delivery/bizatlas-v1/DELIVERY_PLAN.md#r77-后规模化建设)沿 R77 接续。R78 `b7a6f36`、R79 `ec93e19`、R80 工程 `dc5bf04`。R78 与 R79 远程 CI 通过，R80 主线按 [本次提交的工作流](https://github.com/lirji/BizAtlas/actions/workflows/bizatlas-ci.yml?query=branch%3Amain)回读。
+- [R78 APS](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#r78-aps-有限排程与改排回执)与 [R79 ITSM／ERP](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#r79-itsm-履约与存量批量复核)交付 46 张候选及两个限定 D2 模块。172 模块、6 套行业方案、待评估 501、待编辑复核 275。适用质量和真实领域资料见各批验收。
+- R80 十项可复算口径。旧八题 2/8 到 3/8，新冻结三题数值 3/3，完整答案 2/3。真模、Maven 15、HTTP 23、MCP 3 及窄屏流式均通过。 [F02 验收、成本与余项](docs/delivery/bizatlas-v1/business-acceptance/README.md#r80-确定性业务分析复验)
+- 当前日常 15173 与验收回读 R80，摘要前缀 `0c5f73ca585df020`。R79 备份在独立 MySQL 恢复，14 张工作与身份表行数、内容摘要一致。回执及日志位于 `.runtime/r78-aps-itsm/`。原工作树用户已有 `.idea/`。隔离验收从 `~/.local/share/git-worktrees/knowledge-square/f02-business-analysis` 构建，该目录的 `.runtime` 链到本机运行证据。
+- 接续从任务池选取 PLM 工程变更、EAM 维修回执和 AI 应用平台的业务样例，按专题批量复核，继续诊断固定题剩余五道及客服交接闭环。工作标准和正式核验口径见 [项目规则](AGENTS.md)。

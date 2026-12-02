@@ -32,3 +32,5 @@ R77 从 `dev` 试装后顺序安装到 `bizatlas_daily`。15173 的网页、Java
 R78 与 R79 在隔离数据库逐次安装。日常入口随后顺序写入两份发行，15173 回读 R79，摘要前缀 `7af391efc13f3716`。升级前后核对 14 张身份和工作表的行数及内容摘要。升级前的 R77 备份在独立 MySQL 恢复成功，日常 APS 和 ITSM 窄屏回归通过。 [R79 验收](../delivery/bizatlas-v1/DELIVERY_STATUS.md#r79-itsm-履约与存量批量复核)
 
 R80 的公式复算使用当前发行的定义和输入。本机研究包扩展与规则试验沿用 `BIZATLAS_AI_TASK_EVIDENCE_ENABLED=true`。R80 确定性计算也能处理获准引用的公开证据，现有外发主体、逐轮许可和载荷范围继续生效。 [分析路径及证据](../delivery/bizatlas-v1/business-acceptance/analysis-design.md)
+
+R80 在验收与日常 MySQL 回读，摘要前缀均为 `0c5f73ca585df020`。15173 的 APS 和 ITSM 浏览器回归通过。升级前备份独立恢复为 R79，原项目、草稿、会话、身份和工作台涉及的 14 张表在日常升级前后行数和内容摘要一致。隔离业务助手已在窄屏验证流式结果及精确引用。证据保存在 `.runtime/r78-aps-itsm/`。
