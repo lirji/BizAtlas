@@ -10,7 +10,7 @@
 | 04 核心领域迁移 | 影子恢复、权威读及首条治理写通过 | 35 张表及八项 V1 读契约一致。真实库验证精确成员、图谱、身份停用和审核撤回事务。继续迁移其余治理权限、生产与规划。 [影子恢复](SHADOW_VERIFICATION.md) |
 | 05 事件与任务 | R81 对账、周期任务和撤回链路通过 | 账目链路 175/175，XXL-JOB 3.5.0 定时回读。撤回由 MySQL 经 RocketMQ 到 Neo4j，断连、重复、乱序与图谱重建已实测。其他写事件、死信及跨存储水位继续实施。 [对账实测](RECONCILIATION_VERIFICATION.md) · [图谱消费](GRAPH_VERIFICATION.md#治理事件与重建) |
 | 06 AI 工程 | 本机模型、融合检索及图谱取证首批通过 | Spring AI 在两种 Ollama 模型上回读分类和 Token。175 模块的融合检索及两跳图谱取证已实测，模型期间撤回会阻止回执。继续业务答案、流式、MCP 和回归评测。 [模型实测](ASSISTANT_VERIFICATION.md) · [融合验证](SEARCH_VERIFICATION.md#目录关键词与向量融合) |
-| 07 运维与容量 | 搜索容量预演通过 | 实际 Elasticsearch 完成三档 5 千、1 万、5 万构拟知识项及三倍版本行的并发关键词查询。全链路容量、资源、队列及 V1 同路径对照待验。 [容量预演](CAPACITY_VERIFICATION.md) |
+| 07 运维与容量 | 搜索容量、架构门禁及运行依赖首批通过 | 完成 5 千、1 万、5 万构拟知识规模。ArchUnit 三项通过，SBOM 复扫 0 条，补丁受影响链路复验。全链路容量及容器扫描继续实施。 [容量预演](CAPACITY_VERIFICATION.md) · [依赖验证](DEPENDENCY_VERIFICATION.md) |
 | 08 最终验收与迁移 | 待开始 | [依赖、完成条件与回退](MIGRATION_PLAN.md) |
 
 从 [当前架构](ARCHITECTURE.md)、[版本选型](TECH_SELECTION.md)、[首条契约](CONTRACTS.md) 与实时 Git 状态接续。运行日志在 `.runtime/bizatlas-v2/`，包括 `foundation-final-build.log`、`dependency-tree.log`、`boundary-request.json`、`boundary-validated.json` 与 `smoke-dev-infra-final.log`。
