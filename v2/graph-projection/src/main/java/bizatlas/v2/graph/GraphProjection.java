@@ -58,12 +58,12 @@ public final class GraphProjection {
         }
         if (args.length < 1 || !switch (args[0]) {
             case "consume-withdrawal" -> args.length == 1;
-            case "load" -> args.length == 2;
+            case "load", "status" -> args.length == 2;
             case "paths" -> args.length == 2 || args.length == 3;
             case "verified-path" -> args.length == 3;
             default -> false;
         }) {
-            throw new IllegalArgumentException("参数为 load、paths、verified-path 或 consume-withdrawal");
+            throw new IllegalArgumentException("参数为 load、status、paths、verified-path 或 consume-withdrawal");
         }
         var json = new ObjectMapper();
         String namespace = GraphWithdrawal.namespace();
@@ -76,6 +76,7 @@ public final class GraphProjection {
             var graph = ReferenceGraph.read(Path.of(args[1]), json);
             var result = switch (args[0]) {
                 case "load" -> load(session, graph, json);
+                case "status" -> GraphReconciliation.inspect(session, graph, namespace, json);
                 case "verified-path" -> {
                     var choices = paths(session, graph, args[2], namespace);
                     if (choices.isEmpty()) {

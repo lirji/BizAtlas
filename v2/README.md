@@ -49,6 +49,8 @@ docker compose --env-file v2/.env -f v2/compose.yaml --profile isolated-db up -d
 
 图谱投影读取 V1 权威关系接口返回的快照。通过本机读者凭据运行 `v2/scripts/export-reference-graph.py 81 cap.plm.engineering-change@1 <snapshot>`，在回环 Neo4j 用 `java -jar v2/graph-projection/target/graph-projection-2.0.0-SNAPSHOT.jar load <snapshot>` 装载，再用 `paths <snapshot> scn.p2m.bom-route@1` 对照两跳路径。 [图谱实测](../docs/delivery/bizatlas-v2/GRAPH_VERIFICATION.md)
 
+`status <snapshot>` 核对实际 Neo4j 中的已登记发行、节点与逐条关系，并输出该快照观察到的撤回修订。 [图谱对账](../docs/delivery/bizatlas-v2/GRAPH_VERIFICATION.md#图谱精确对账)
+
 同一制品用 `consume-withdrawal` 读取撤回事务的已确认消息。命名空间需要与图谱读取一致，演练使用独立值。Neo4j 写入消费回执和版本失效标记后确认 MQ 位点。在线披露继续调用知识权威的精确路径校验。 [撤回消费](../docs/delivery/bizatlas-v2/GRAPH_VERIFICATION.md#治理事件与重建)
 
 用图谱制品的 `serve` 参数启动回环读取服务。配置权威服务地址、同一 JWT 发行者、核对过的源快照及摘要。AI 制品的 `graph <sequence> <root@version> <target@version>` 接受标准输入的问题，配置 `BIZATLAS_V2_AI_GRAPH_BEARER` 后可验证两次取证与模型回执。 [在线图谱契约](../docs/delivery/bizatlas-v2/CONTRACTS.md#在线图谱)
