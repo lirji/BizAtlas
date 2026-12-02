@@ -14,6 +14,15 @@
               AND g.domain_code='*' AND g.role_code IN ('ADMIN','READER')
         )
     </select>
+    <select id="mayReadBound" resultType="boolean">
+        SELECT EXISTS(
+            SELECT 1 FROM external_identity_binding b JOIN account a ON a.id=b.account_id
+            JOIN workspace_grant g ON g.account_id=a.id JOIN workspace w ON w.id=g.workspace_id
+            WHERE b.issuer=#{issuer} AND b.subject=#{subject} AND b.state='ACTIVE'
+              AND a.status='ACTIVE' AND w.workspace_key=#{space}
+              AND g.domain_code='*' AND g.role_code IN ('ADMIN','READER')
+        )
+    </select>
     <select id="isMember" resultType="boolean">
         SELECT EXISTS(
             SELECT 1 FROM workspace w JOIN release_manifest r ON r.workspace_id=w.id

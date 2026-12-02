@@ -16,7 +16,7 @@
 
 ## 权威精确成员检查
 
-`GET /api/v2/knowledge/reference/releases/{sequence}/membership/{id}/{version}` 在 V2 影子权威库判断参考空间探索发行的一个精确成员。令牌受众为 `bizatlas-v2`，权限为 `knowledge.membership.read`。JWT 主体需经显式绑定，再查询账号活跃状态和工作区权限。查询同时匹配发行频道、编号、知识稳定标识、修订和撤回状态。
+`GET /api/v2/knowledge/reference/releases/{sequence}/membership/{id}/{version}` 在 V2 影子权威库判断参考空间探索发行的一个精确成员。令牌受众为 `bizatlas-v2`，权限为 `knowledge.membership.read`。知识权威在同一策略快照确认令牌发行者、原始主体、启用绑定、账号活跃状态和工作区权限。查询同时匹配发行频道、编号、知识稳定标识、修订和撤回状态。
 
 200 只返回核对通过的 `sequence`、`knowledgeId`、`version`。无效令牌返回 401，缺作用域、主体未绑定或无工作区访问权返回 403，成员缺失或已撤回返回 404。无效的精确标识返回 400，权威库不可用或策略修订持续变化返回 503。回执随本次查验有效，正文、媒体、关系及正式用途还需要相应的业务授权。
 

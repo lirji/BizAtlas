@@ -1,16 +1,21 @@
 package bizatlas.v2.authority.infrastructure;
 
+import java.nio.charset.StandardCharsets;
+
 import bizatlas.v2.authority.application.MembershipRepository;
 import bizatlas.v2.authority.domain.ExactKnowledge;
+import bizatlas.v2.authority.domain.IdentitySubject;
 import org.springframework.stereotype.Repository;
 
 /** 通过 V2 独立数据库凭据读取权威结构，供真实隔离库回放。 */
 @Repository
 class MySqlMembership implements MembershipRepository {
     private final AuthorityMapper mapper;
+    private final IdentityBindings identities;
 
-    MySqlMembership(AuthorityMapper mapper) {
+    MySqlMembership(AuthorityMapper mapper, IdentityBindings identities) {
         this.mapper = mapper;
+        this.identities = identities;
     }
 
     @Override
@@ -20,7 +25,15 @@ class MySqlMembership implements MembershipRepository {
     public long currentEpoch() { return mapper.currentEpoch(); }
 
     @Override
-    public boolean mayReadReference(String login) { return mapper.mayRead(login, ExactKnowledge.WORKSPACE); }
+    public boolean mayReadReference(IdentitySubject subject) {
+        if (identities.fixtureBindings()) {
+            String login = identities.subjects().get(subject.value());
+            return login != null && mapper.mayRead(login, ExactKnowledge.WORKSPACE);
+        }
+        return mapper.mayReadBound(
+                subject.issuer().getBytes(StandardCharsets.UTF_8),
+                subject.value().getBytes(StandardCharsets.UTF_8), ExactKnowledge.WORKSPACE);
+    }
 
     @Override
     public boolean isMember(ExactKnowledge ref) {

@@ -1,13 +1,13 @@
-package bizatlas.v2.authority.interfaces;
+package bizatlas.v2.authority.infrastructure;
 
 import java.util.Map;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
 
-/** 首批隔离验收使用明确的可信 sub 到旧账号绑定。未绑定的主体无法访问权威数据。 */
+/** 为旧数据的只读回放保留显式测试映射。常规服务使用权威库中的发行者及主体登记。 */
 @ConfigurationProperties("bizatlas.authority")
-public record IdentityBindings(@DefaultValue Map<String, String> subjects) {
+public record IdentityBindings(boolean fixtureBindings, @DefaultValue Map<String, String> subjects) {
     public IdentityBindings {
         subjects = subjects == null ? Map.of() : Map.copyOf(subjects);
     }

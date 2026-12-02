@@ -21,6 +21,10 @@ docker compose --env-file v2/.env -f v2/compose.yaml --profile isolated-db up -d
 
 从受限本地配置注入环境变量后，分别运行 `java -jar v2/catalog-service/target/catalog-service-2.0.0-SNAPSHOT.jar` 和 `java -jar v2/gateway/target/bizatlas-gateway-2.0.0-SNAPSHOT.jar`。将 `BIZATLAS_V2_CATALOG_SEED` 指向导出的快照即可装载。相同版本和摘要可重启复用。持对应 OIDC 的只读令牌调用 `/api/v2/catalog/releases/81/modules/module.manufacturing.plm-change`。
 
+`identity-local` profile 提供回环 Keycloak 联调，使用 `docker compose --env-file v2/.env -f v2/compose.yaml --profile identity-local up -d keycloak` 启动。专用 MySQL 用户只可管理自身库，导入文件、登录凭据及启动配置由操作者从受限本机文件注入。浏览器客户端使用 Authorization Code + PKCE S256、精确回调 URI、受众 `bizatlas-v2` 和约定 scope。保留 Keycloak 的 `basic` 主体映射，使访问令牌携带稳定 `sub`。将与发现文档一致的 realm 发行者设置为各应用的 `BIZATLAS_V2_ISSUER`。
+
+启用知识权威库前，在目标 V2 影子副本按审批应用 [身份绑定迁移](knowledge-authority/migrations/V001__external_identity.sql)。服务使用 SELECT 账号按完整发行者与主体查绑定。仅原始影子回放可显式开启 `bizatlas.authority.fixture-bindings` 和 `bizatlas.authority.subjects`。
+
 目录默认使用有界 Caffeine 和 MySQL。启用 Redis 共享层时，设置 `BIZATLAS_V2_REDIS_ENABLED`、独立的 `BIZATLAS_V2_CACHE_NAMESPACE` 和连接地址。需测试跨进程回读与断连时，在独立库和 Redis 上运行 `v2/scripts/smoke-foundation.py --verify-cache` 并传入快照和日志目录。
 
 参考检索进程读取和目录相同的快照。设置 `BIZATLAS_V2_SEARCH_SEED` 与 OIDC 发行者，运行 `java -jar v2/search-service/target/search-service-2.0.0-SNAPSHOT.jar`，或运行 `v2/scripts/smoke-foundation.py --search-only` 加快照与日志目录完成本机回归。

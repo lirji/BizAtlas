@@ -16,3 +16,11 @@
 新进程按接入、应用用例、领域值和 MyBatis 适配器实现精确成员核对。JWT 测试发行者对应显式主体绑定，影子 MySQL 查当前空间访问。验证 R81 的 PLM 成员读和 R80 无同一成员，覆盖错误受众、缺 scope、未映射、无权限、不合法编号和异版。
 
 另用同一影子的八表测试副本重放真实 InnoDB 撤回事务。在第一次读快照时持有策略行排他锁，提交后修订改变。服务共享锁当前读等待约 1.76 秒并重新核验，最终返回 404。原 R81 影子库保持完整。证据为 `.runtime/bizatlas-v2/authority-r81.log` 和 `authority-race-r81.log`。 [成员 API](CONTRACTS.md#权威精确成员检查)
+
+## 持久化身份绑定
+
+Keycloak 26.8.2 使用独立 MySQL 库。浏览器经 Authorization Code + PKCE S256 登录三个隔离测试客户端，授权码错误 verifier 返回 400，访问令牌携带原始 `iss` 和稳定 `sub`。Gateway 和目录验证实际令牌，错误受众返回 401。
+
+在 R81 副本应用外部主体绑定迁移。R81 精确成员可读，R80 无该成员返回 404。缺权限、缺 scope、同主体号仅绑定其他发行者均返回 403，请求头无法冒用工作空间账号。停用绑定与推进披露修订在同一 InnoDB 事务完成。请求等待真实共享锁约 1.81 秒后返回 403，同一签发令牌再次调用仍为 403。现有组织目录接入、用户批量绑定审批及绑定写入服务继续在迁移阶段交付。
+
+回执为 `.runtime/bizatlas-v2/keycloak-r81-final.log` 和 `keycloak-r81-receipt.json`。浏览器回执为 `keycloak-verification/oidc-keycloak-loopback.png`。独立副本只用于演练，原影子库仍可作对照。 [迁移](../../../v2/knowledge-authority/migrations/README.md) · [Keycloak OIDC](https://www.keycloak.org/securing-apps/oidc-layers)

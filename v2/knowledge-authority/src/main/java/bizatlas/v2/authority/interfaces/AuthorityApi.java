@@ -5,6 +5,7 @@ import java.util.List;
 import bizatlas.v2.authority.application.VerifyMembership;
 import bizatlas.v2.authority.domain.ExactKnowledge;
 import bizatlas.v2.authority.domain.ExactPath;
+import bizatlas.v2.authority.domain.IdentitySubject;
 import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -33,49 +34,46 @@ class AuthorityApi {
     private static final String ROOT = "/api/v2/knowledge/reference/releases";
     private static final String READ_SCOPE = "SCOPE_knowledge.membership.read";
     private final VerifyMembership useCase;
-    private final IdentityBindings identities;
 
-    AuthorityApi(VerifyMembership useCase, IdentityBindings identities) {
+    AuthorityApi(VerifyMembership useCase) {
         this.useCase = useCase;
-        this.identities = identities;
     }
 
     /** 分别验证身份映射、当前空间权和精确成员。 */
     @GetMapping(ROOT + "/{sequence}/membership/{id}/{version}")
     ExactKnowledge check(@AuthenticationPrincipal Jwt user, @PathVariable String sequence, @PathVariable String id,
                          @PathVariable String version) {
-        String login = mappedLogin(user);
+        IdentitySubject subject = identity(user);
         ExactKnowledge reference;
         try {
             reference = ExactKnowledge.parse(sequence, id, version);
         } catch (IllegalArgumentException invalid) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, invalid.getMessage());
         }
-        requireVisible(useCase.verify(login, reference));
+        requireVisible(useCase.verify(subject, reference));
         return reference;
     }
 
     /** 只回执整条路径是否通过当前权威校验，失败时不披露哪一条引用有差异。 */
     @PostMapping(ROOT + "/{sequence}/paths/verify")
     PathReceipt verifyPath(@AuthenticationPrincipal Jwt user, @PathVariable String sequence, @RequestBody PathInput input) {
-        String login = mappedLogin(user);
+        IdentitySubject subject = identity(user);
         ExactPath path;
         try {
             path = ExactPath.parse(sequence, input.nodes(), input.relations());
         } catch (IllegalArgumentException invalid) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, invalid.getMessage());
         }
-        requireVisible(useCase.verifyPath(login, path));
+        requireVisible(useCase.verifyPath(subject, path));
         return new PathReceipt(path.nodes().getFirst().sequence(), path.relations().size());
     }
 
-    private String mappedLogin(Jwt user) {
-        String subject = user.getSubject();
-        String login = subject == null ? null : identities.subjects().get(subject);
-        if (login == null) {
+    private static IdentitySubject identity(Jwt user) {
+        try {
+            return new IdentitySubject(user.getClaimAsString("iss"), user.getSubject());
+        } catch (IllegalArgumentException invalid) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         }
-        return login;
     }
 
     private static void requireVisible(VerifyMembership.Decision decision) {

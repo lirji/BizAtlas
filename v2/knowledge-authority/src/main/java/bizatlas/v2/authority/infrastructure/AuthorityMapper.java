@@ -10,6 +10,7 @@ interface AuthorityMapper {
     long snapshotEpoch();
     long currentEpoch();
     boolean mayRead(@Param("login") String login, @Param("space") String space);
+    boolean mayReadBound(@Param("issuer") byte[] issuer, @Param("subject") byte[] subject, @Param("space") String space);
     boolean isMember(@Param("space") String space, @Param("channel") String channel, @Param("sequence") long sequence,
                      @Param("knowledgeId") String knowledgeId, @Param("version") long version);
     boolean isEdge(@Param("space") String space, @Param("channel") String channel, @Param("relation") ExactKnowledge relation,

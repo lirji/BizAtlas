@@ -3,7 +3,7 @@ package bizatlas.v2.authority;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
-import bizatlas.v2.authority.interfaces.IdentityBindings;
+import bizatlas.v2.authority.infrastructure.IdentityBindings;
 
 /** 以独立进程验证 V2 对同版影子库的精确成员判断。 */
 @SpringBootApplication

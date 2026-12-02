@@ -1,6 +1,30 @@
 name: bizatlas-v2
 
 services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2@sha256:7e66a96e4739239070aeaf72e4c5decf0f7f682cfc725b9f7ea2b336eaba38b3
+    profiles: [identity-local]
+    command: [start-dev, --import-realm]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: bizatlas-bootstrap
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${BIZATLAS_V2_OIDC_BOOTSTRAP_PASSWORD:-}
+      KC_DB: mysql
+      KC_DB_URL: ${BIZATLAS_V2_OIDC_JDBC_URL:-}
+      KC_DB_USERNAME: ${BIZATLAS_V2_OIDC_DB_USER:-}
+      KC_DB_PASSWORD: ${BIZATLAS_V2_OIDC_DB_PASSWORD:-}
+      KC_HOSTNAME: http://127.0.0.1:${BIZATLAS_V2_OIDC_PORT:-18819}
+      JAVA_OPTS_KC_HEAP: -XX:MaxRAMPercentage=65 -XX:InitialRAMPercentage=25
+    ports:
+      - "127.0.0.1:${BIZATLAS_V2_OIDC_PORT:-18819}:8080"
+    volumes:
+      - type: bind
+        source: ${BIZATLAS_V2_OIDC_REALM_FILE:-./identity/bizatlas-v2-realm.json}
+        target: /opt/keycloak/data/import/bizatlas-v2-realm.json
+        read_only: true
+        bind:
+          create_host_path: false
+    mem_limit: 640m
+
   nacos:
     image: nacos/nacos-server:v3.1.1
     profiles: [core]
