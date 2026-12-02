@@ -16,4 +16,4 @@
 
 已对日常入口发起已授权的顺序读取。当前运行环境的 Docker VM 有较高 CPU 占用，V1 读请求在 8 秒测量窗内出现超时，V2 在同一窗口内观测到 Flyway 启动耗时显著上升。该轮无法生成可比延迟分位数。阶段 07 在独立环境固定请求集、数据规模、容器配额与并发，重新采集 p50、p95、p99 和资源占用。
 
-现有日志在 `.runtime/r81-parallel-knowledge/`，包括 `daily-promote.log`、`daily-restore.log`、`http-final.log` 和 `browser-all.log`。 [数据库模型](../../technical-design/sql/V001__read_core.sql) · [Java 工程规范与重构](../../technical-design/08-Java工程规范与重构.md)
+现有日志在 `.runtime/r81-parallel-knowledge/`，包括 `daily-promote.log`、`daily-restore.log`、`http-final.log` 和 `browser-all.log`。R81 的完整备份和影子恢复随后也已执行。 [数据库模型](../../technical-design/sql/V001__read_core.sql) · [Java 工程规范与重构](../../technical-design/08-Java工程规范与重构.md) · [R81 影子恢复](SHADOW_VERIFICATION.md)

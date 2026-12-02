@@ -7,7 +7,8 @@
 | 01 架构与版本基线 | 依赖与领域设计基线已建立 | JDK21 effective POM、依赖树和双应用制品通过。权威知识与治理 `KEEP_TOGETHER`。生产性能和提取指标在隔离容量测试补测。 [V1 证据](V1_BASELINE.md) · [领域模型](DOMAIN_MODEL.md) |
 | 02 微服务基础 | 首条链路、基础治理及追踪通过 | 真实 Nacos 3.1.1、集中配置、Spring Security、Flyway、MySQL 与 OTLP 已验证。目录分主体限流可恢复，下游失联返回 503。跨实例配额及真实组织身份待验收。 [实测](FOUNDATION_VERIFICATION.md) |
 | 03 缓存、搜索、图谱与资源 | 四条基础切片已实测 | 目录缓存、三引擎及别名回退、PLM 精确两跳、PNG 经本地和 S3 条件写回读已验证。全文动态授权、图谱页面和在线资源服务仍待接入权威领域。 [缓存](FOUNDATION_VERIFICATION.md#固定发行目录缓存) · [检索](SEARCH_VERIFICATION.md) · [图谱](GRAPH_VERIFICATION.md) · [素材](RESOURCE_VERIFICATION.md) |
-| 04–08 | 待开始 | [依赖、完成条件与回退](MIGRATION_PLAN.md) |
+| 04 核心领域迁移 | R81 影子恢复与读契约通过 | 以只读账号验证 35 张表的结构及数据摘要、八项 HTTP 实际回放。核心域独立决策、身份映射与写入口继续实施。 [影子恢复](SHADOW_VERIFICATION.md) |
+| 05–08 | 待开始 | [依赖、完成条件与回退](MIGRATION_PLAN.md) |
 
 从 [当前架构](ARCHITECTURE.md)、[版本选型](TECH_SELECTION.md)、[首条契约](CONTRACTS.md) 与实时 Git 状态接续。运行日志在 `.runtime/bizatlas-v2/`，包括 `foundation-final-build.log`、`dependency-tree.log`、`boundary-request.json`、`boundary-validated.json` 与 `smoke-dev-infra-final.log`。
 
