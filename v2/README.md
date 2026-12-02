@@ -53,4 +53,6 @@ docker compose --env-file v2/.env -f v2/compose.yaml --profile isolated-db up -d
 
 同一制品的 `calculate <sequence> <knowledge-id> <version> <label>` 从标准输入接收 JSON 数值字段，使用 `BIZATLAS_V2_AI_FORMULA_BEARER` 查权威公式。V1 与 V2 构建共用仓库 `backend/src/main/java/bizatlas/formula` 的十进制运算源码。 [计算实测](../docs/delivery/bizatlas-v2/ASSISTANT_VERIFICATION.md#确定性计算)
 
+用 `mcp` 参数将助手制品接入本机 MCP 客户端的 STDIO。图谱与公式工具分别使用 `BIZATLAS_V2_AI_GRAPH_BEARER`、`BIZATLAS_V2_AI_FORMULA_BEARER`，需要对应的回环 HTTP 服务。 [MCP 工具实测](../docs/delivery/bizatlas-v2/ASSISTANT_VERIFICATION.md#mcp-只读工具)
+
 [首条契约](../docs/delivery/bizatlas-v2/CONTRACTS.md) · [迁移进度](../docs/delivery/bizatlas-v2/PROGRESS_STATE.md)

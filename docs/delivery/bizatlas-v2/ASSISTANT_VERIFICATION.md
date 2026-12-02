@@ -22,3 +22,9 @@ Qwen3 8B 使用 R81 在线图谱返回的两个业务关系和三个精确版本
 V2 从实际 MySQL 权威读取 R81 已有六组定义，共 15 个公式。V1 和 V2 共用原有十进制表达式运算，保留加减乘除、百分比、精度与计算展示。V1 原有自然语言解读及三项公式测试通过。V2 使用结构化业务字段，逐项与独立 Python Decimal 结果比较，覆盖质量放行、APS、ITSM、闭环漏斗、EAM 和 AI 估算成本。 [R81 定义](../../../knowledge-data/product-design/calculations-seed-81.json)
 
 实测拒绝重复 JSON 字段和缺 scope，明确报告缺值、零分母、超范围及备件数量冲突。R80 没有对应 EAM 规格时返回 404。结果同时携带仍需核对的业务条件，数值回执保留精确知识引用。证据为 `.runtime/bizatlas-v2/formula-v1-regression.log`、`formula-r81-final.log` 及 `formula-r81-receipt.json`。
+
+## MCP 只读工具
+
+Spring AI MCP 在标准流实际完成 2025-11-25 协商、工具枚举及调用。两项工具明确声明只读，进程以调用者令牌复用同一图谱与计算入口。R81 实际返回 PLM 到 BOM 工艺路线的两跳及 APS 负荷率 62.5%。未绑定主体调用两工具均拒绝，关系撤回后原会话重查路径失败，计算工具仍返回同一精确结果。应用不将令牌放入工具参数。
+
+回执为 `.runtime/bizatlas-v2/mcp-v2-r81-final.log`、`mcp-v2-r81-receipt.json` 与 `mcp-v2-osv-final.json`。 [Spring AI MCP STDIO](https://docs.spring.io/spring-ai/reference/api/mcp/mcp-stdio-sse-server-boot-starter-docs.html)

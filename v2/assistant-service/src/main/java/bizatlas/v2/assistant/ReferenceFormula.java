@@ -25,23 +25,34 @@ final class ReferenceFormula {
 
     /** 解析数值请求、取证及计算都不需要模型。 */
     static void calculate(String sequence, String id, String version, String label) throws Exception {
-        if (!sequence.matches("[1-9][0-9]{0,8}") || !version.matches("[1-9][0-9]{0,9}")
-                || id.length() > 191 || !id.matches("[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+")
-                || label.isBlank() || label.length() > 128) {
+        var data = JSON.readTree(ReferenceAssistant.boundedUtf8(System.in, 8192));
+        System.out.println(JSON.writeValueAsString(compute(sequence, id, version, label, data)));
+    }
+
+    /** 有界的发行计算同时供命令和 MCP 工具使用。 */
+    static Receipt compute(String sequence, String id, String version, String label, JsonNode data) throws Exception {
+        if (sequence == null || !sequence.matches("[1-9][0-9]{0,8}") || version == null || !version.matches("[1-9][0-9]{0,9}")
+                || id == null || id.length() > 191 || !id.matches("[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+")
+                || label == null || label.isBlank() || label.length() > 128) {
             throw new IllegalArgumentException("需要精确知识版本和该版本的公式名称");
         }
         String token = System.getenv("BIZATLAS_V2_AI_FORMULA_BEARER");
         if (token == null || token.isBlank()) {
             throw new IllegalArgumentException("需要公式的精确知识读取令牌");
         }
-        var data = JSON.readTree(ReferenceAssistant.boundedUtf8(System.in, 8192));
-        if (!data.isObject() || data.size() > 32) {
+        if (data == null || !data.isObject() || data.size() > 32) {
             throw new IllegalArgumentException("计算输入须为有限个数值字段");
         }
         var authority = ReferenceAssistant.localOrigin("BIZATLAS_V2_AUTHORITY_ORIGIN", "http://127.0.0.1:18814");
         var uri = authority.resolve("/api/v2/knowledge/reference/releases/" + sequence + "/calculations/" + id + "/" + version);
         var request = HttpRequest.newBuilder(uri).timeout(Duration.ofSeconds(6)).header("Authorization", "Bearer " + token).GET().build();
-        var response = ReferenceAssistant.transport().send(request, HttpResponse.BodyHandlers.ofInputStream());
+        try (var client = ReferenceAssistant.transport()) {
+            return receive(sequence, id, version, label, data, client.send(request, HttpResponse.BodyHandlers.ofInputStream()));
+        }
+    }
+
+    private static Receipt receive(String sequence, String id, String version, String label, JsonNode data,
+                                   HttpResponse<java.io.InputStream> response) throws IOException {
         try (var input = response.body()) {
             if (response.statusCode() != 200) {
                 throw new IOException("无法取得授权公式，HTTP " + response.statusCode());
@@ -54,7 +65,7 @@ final class ReferenceFormula {
                 throw new IOException("公式定义与精确发行回执不符");
             }
             var result = evaluate(receipt.path("definition"), label, data);
-            System.out.println(JSON.writeValueAsString(new Receipt(reference, label, result)));
+            return new Receipt(reference, label, result);
         }
     }
 

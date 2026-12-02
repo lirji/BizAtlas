@@ -1,5 +1,6 @@
 package bizatlas.v2.assistant;
 
+import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -21,6 +22,10 @@ public final class ReferenceAssistant {
 
     /** 从标准输入接收问题，减少命令审计和进程参数中的内容暴露。 */
     public static void main(String[] args) throws Exception {
+        if (args.length == 1 && "mcp".equals(args[0])) {
+            McpStdioRuntime.serve();
+            return;
+        }
         if (args.length == 4 && "graph".equals(args[0])) {
             GraphReference.answer(args[1], args[2], args[3]);
             return;
@@ -91,7 +96,7 @@ public final class ReferenceAssistant {
         }
     }
 
-    static String boundedUtf8(InputStream stream, int limit) throws Exception {
+    static String boundedUtf8(InputStream stream, int limit) throws IOException {
         byte[] bytes = stream.readNBytes(limit + 1);
         if (bytes.length > limit) {
             throw new IllegalArgumentException("输入超出本地参考分析的容量");

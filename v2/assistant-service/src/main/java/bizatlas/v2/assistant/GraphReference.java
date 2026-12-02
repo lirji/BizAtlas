@@ -21,9 +21,7 @@ final class GraphReference {
 
     /** 引用和条件由权威路径回执原样提供。模型只负责判断提问任务。 */
     static void answer(String release, String root, String target) throws Exception {
-        if (!release.matches("[1-9][0-9]{0,8}") || !exact(root) || !exact(target)) {
-            throw new IllegalArgumentException("图谱任务需要精确发行、起点和终点");
-        }
+        validate(release, root, target);
         var question = ReferenceAssistant.question();
         var client = ReferenceAssistant.transport();
         var graph = ReferenceAssistant.localOrigin("BIZATLAS_V2_AI_GRAPH_ORIGIN", "http://127.0.0.1:18818");
@@ -36,6 +34,15 @@ final class GraphReference {
             throw new IllegalStateException("生成期间图谱证据已变化");
         }
         System.out.println(JSON.writeValueAsString(new Receipt(PROMPT_VERSION, evidence, verdict)));
+    }
+
+    /** MCP 和其他确定性调用直接读取同一权限控制的图谱证据。 */
+    static JsonNode path(String release, String root, String target) throws Exception {
+        validate(release, root, target);
+        var graph = ReferenceAssistant.localOrigin("BIZATLAS_V2_AI_GRAPH_ORIGIN", "http://127.0.0.1:18818");
+        try (var client = ReferenceAssistant.transport()) {
+            return read(client, graph, release, root, target);
+        }
     }
 
     private static JsonNode read(HttpClient client, URI graph, String release, String root, String target) throws Exception {
@@ -69,7 +76,13 @@ final class GraphReference {
     }
 
     private static boolean exact(String ref) {
-        return ref.matches("[a-z0-9.-]{1,191}@[1-9][0-9]{0,9}");
+        return ref != null && ref.matches("[a-z0-9.-]{1,191}@[1-9][0-9]{0,9}");
+    }
+
+    private static void validate(String release, String root, String target) {
+        if (release == null || !release.matches("[1-9][0-9]{0,8}") || !exact(root) || !exact(target)) {
+            throw new IllegalArgumentException("图谱任务需要精确发行、起点和终点");
+        }
     }
 
     record Receipt(String promptVersion, JsonNode evidence, LocalIntentModel.Verdict model) {}

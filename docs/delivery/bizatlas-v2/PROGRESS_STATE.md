@@ -9,7 +9,7 @@
 | 03 缓存、搜索、图谱与资源 | 四条基础切片，在线图谱及素材已实测 | 已验证目录缓存、三引擎、别名回退、PLM 在线两跳、S3 PNG 回读与撤回复查。全文动态授权、图谱页面及其他媒体继续迁移。 [缓存](FOUNDATION_VERIFICATION.md#固定发行目录缓存) · [检索](SEARCH_VERIFICATION.md) · [图谱](GRAPH_VERIFICATION.md) · [素材](RESOURCE_VERIFICATION.md) |
 | 04 核心领域迁移 | 影子恢复、权威读及首条治理写通过 | 35 张表及八项 V1 读契约一致。真实库验证精确成员、图谱、身份停用和审核撤回事务。继续迁移其余治理权限、生产与规划。 [影子恢复](SHADOW_VERIFICATION.md) |
 | 05 事件与任务 | R81 对账、周期任务和撤回链路通过 | 账目链路 175/175，XXL-JOB 3.5.0 定时回读。撤回由 MySQL 经 RocketMQ 到 Neo4j，断连、重复、乱序与图谱重建已实测。其他写事件、死信及跨存储水位继续实施。 [对账实测](RECONCILIATION_VERIFICATION.md) · [图谱消费](GRAPH_VERIFICATION.md#治理事件与重建) |
-| 06 AI 工程 | 本机模型、图谱取证及确定性计算首批通过 | 两种 Ollama 模型、融合检索及两跳图谱取证已实测，模型期间撤回阻止回执。15 个 R81 发行公式逐项复验。继续业务答案、流式、MCP 和独立评测。 [模型与计算](ASSISTANT_VERIFICATION.md) · [融合验证](SEARCH_VERIFICATION.md#目录关键词与向量融合) |
+| 06 AI 工程 | 图谱取证、确定性计算及 MCP 首批通过 | 两种 Ollama 模型及融合检索通过。15 个公式逐项复验，MCP 复用权限检查。业务答案、意图检索通道扩展、流式、历史会话及独立评测继续实施。 [模型与计算](ASSISTANT_VERIFICATION.md) · [融合验证](SEARCH_VERIFICATION.md#目录关键词与向量融合) |
 | 07 运维与容量 | 搜索容量、架构门禁及运行依赖首批通过 | 完成 5 千、1 万、5 万构拟知识规模。ArchUnit 三项通过，SBOM 复扫 0 条，补丁受影响链路复验。全链路容量及容器扫描继续实施。 [容量预演](CAPACITY_VERIFICATION.md) · [依赖验证](DEPENDENCY_VERIFICATION.md) |
 | 08 最终验收与迁移 | 待开始 | [依赖、完成条件与回退](MIGRATION_PLAN.md) |
 
