@@ -26,3 +26,9 @@
 验证使用官方 Elasticsearch 9.4.8 aarch64 原生发行，校对制品和插件 SHA-512，服务端回报 Lucene 10.4.0。从同快照两次重建索引，每次核对 175 条和发行来源摘要，再以原子别名操作切换到单一版本，最后回退并再运行检索。Java 服务使用只能读取该别名的短期 API Key。旧索引保留用于核对和回退。
 
 证据在 `.runtime/bizatlas-v2/` 的 `search-lucene-bench.log`、`search-mysql-r81.log`、`search-es-native-r81.log` 与 `search-lucene-r81/r81-lucene-browser.png`。 [Elasticsearch 别名](https://www.elastic.co/docs/manage-data/data-store/aliases)
+
+## 目录关键词与向量融合
+
+使用本机 Nomic 768 维嵌入构建专用 R81 索引。切换前核对 175 条同发行、同来源、同模型摘要的向量。查询使用相同模型及相应前缀，kNN 先过滤发行、来源、专题和模型摘要。启用时以关键词优先的名次融合整合候选。模型不可用或摘要不匹配时回到本次已校验的关键词结果。 [Elasticsearch kNN](https://www.elastic.co/docs/solutions/search/vector/knn) · [Nomic 任务前缀](https://huggingface.co/nomic-ai/nomic-embed-text-v1.5)
+
+初次融合将一条 PLM 改写题的目标从第 2 降到第 4。保留关键词前两位后复验 10 条测试，六条原词题均为 Top 1，三个业务改写题的目标排序与关键词一致，无关术语没有候选。通过回环观察点确认实际 Elasticsearch 收到并完成关键词与 kNN 两个请求。当前样本尚未显示排序收益，融合配置默认关闭。日志为 `hybrid-search-r81-final.log`，两次结果对照为 `hybrid-search-r81-rrf-initial.json` 和 `hybrid-search-r81-receipt.json`。

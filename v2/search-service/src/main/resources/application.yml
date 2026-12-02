@@ -31,3 +31,7 @@ bizatlas:
       origin: ${BIZATLAS_V2_ELASTICSEARCH_ORIGIN:}
       alias: ${BIZATLAS_V2_ELASTICSEARCH_ALIAS:}
       api-key: ${BIZATLAS_V2_ELASTICSEARCH_API_KEY:}
+      embedding:
+        enabled: ${BIZATLAS_V2_SEARCH_EMBEDDING_ENABLED:false}
+        origin: ${BIZATLAS_V2_SEARCH_EMBEDDING_ORIGIN:http://127.0.0.1:11434}
+        model-digest: ${BIZATLAS_V2_SEARCH_EMBEDDING_MODEL_DIGEST:}
