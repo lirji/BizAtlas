@@ -1,4 +1,6 @@
-package bizatlas;
+package bizatlas.publication;
+
+import bizatlas.knowledge.AtlasRead;
 
 import static bizatlas.knowledge.KnowledgeIds.ONLINE_PREFIX;
 
@@ -19,14 +21,13 @@ import tools.jackson.databind.ObjectMapper;
 
 import java.util.*;
 
-import static bizatlas.AtlasRead.*;
-import static bizatlas.DraftEditor.*;
-import static bizatlas.EditorMapper.*;
+import static bizatlas.knowledge.AtlasRead.*;
+import static bizatlas.publication.DraftEditor.*;
+import static bizatlas.publication.EditorMapper.*;
 
 /** 审阅使用不可变副本。发行只消费已批准的精确快照，并与权限和旧发行保持一致。 */
 @Service
 class EditorReview {
-    private static final String EXPLORE = "EXPLORE";
     private static final String CANDIDATE = "CANDIDATE";
     private enum Status {
         SUBMITTED("SUBMITTED"), APPROVED("APPROVED"), REJECTED("REJECTED"), RELEASED("RELEASED"), WITHDRAWN("WITHDRAWN");
@@ -43,14 +44,14 @@ class EditorReview {
 
     private final ReviewMapper reviews;
     private final EditorMapper drafts;
-    private final AtlasMapper atlas;
+    private final AtlasRead atlas;
     private final SeedMapper seed;
     private final DraftEditor editor;
     private final PolicyFence fence;
     private final ReleaseSnapshots snapshots;
     private final ObjectMapper json;
 
-    EditorReview(ReviewMapper reviews, EditorMapper drafts, AtlasMapper atlas, SeedMapper seed,
+    EditorReview(ReviewMapper reviews, EditorMapper drafts, AtlasRead atlas, SeedMapper seed,
                  DraftEditor editor, PolicyFence fence, ReleaseSnapshots snapshots, ObjectMapper json) {
         this.reviews = reviews;
         this.drafts = drafts;
@@ -167,16 +168,16 @@ class EditorReview {
 
     private void release(long space, long actor, String login, ReviewMapper.ReviewRow review, String reason) {
         if (!Status.APPROVED.code.equals(review.status())) throw ApiError.reviewConflict();
-        var head = atlas.release(space, EXPLORE, null);
+        var head = atlas.exploreHead(space);
         if (head == null) throw ApiError.missing();
-        long headId = number(head, "id");
-        long taxonomy = number(head, "taxonomyId");
+        long headId = head.id();
+        long taxonomy = head.taxonomyId();
         var snapshot = project(space, review);
         Content content = snapshot.content();
         Base base = snapshot.base();
         if (base != null && drafts.base(new Target(space, review.author(), review.draft()),
                 base.id(), base.version(), base.release(), content.type()) == null) throw ApiError.changed();
-        var catalog = json.readTree(atlas.catalog(headId, space));
+        var catalog = atlas.catalogAt(space, headId);
         if (!catalog.path("topics").path(content.topic()).path("domains").has(content.domain())) {
             throw ApiError.invalid("草稿专题或所属领域已变更，请更新分类后重新送审");
         }
@@ -207,7 +208,7 @@ class EditorReview {
         seed.card(versionRow);
         long vid = number(versionRow, "id");
         var facets = row("topic", content.topic(), "domain", content.domain());
-        for (var term : atlas.terms(taxonomy)) {
+        for (var term : atlas.taxonomyTerms(taxonomy)) {
             String dimension = string(term, "dimension");
             if (Objects.equals(facets.get(dimension), term.get("code"))) {
                 seed.facet(row("version_id", vid, "term_id", number(term, "id"), "is_primary", "domain".equals(dimension)));
@@ -216,7 +217,7 @@ class EditorReview {
         String searchText = content.summary() + " " + String.join(" ", content.fields().values());
         if (content.blocks() != null) searchText += " " + json.writeValueAsString(content.blocks());
         seed.search(row("version_id", vid, "input_sha", digest, "title", content.title(), "search_text", searchText));
-        var manifest = snapshots.extend(space, actor, headId, taxonomy, number(head, "sequence"), null, item);
+        var manifest = snapshots.extend(space, actor, headId, taxonomy, head.sequence(), null, item);
         seed.releaseCard(row("manifest_id", manifest.id(), "item_id", item, "version_id", vid));
         decision(space, actor, login, vid, "EXPLORATION_ALLOWED", reason);
         if (reviews.linkRelease(space, review.id(), vid, manifest.id()) != 1) throw ApiError.reviewConflict();

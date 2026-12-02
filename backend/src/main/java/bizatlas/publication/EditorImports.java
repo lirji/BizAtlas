@@ -1,4 +1,6 @@
-package bizatlas;
+package bizatlas.publication;
+
+import bizatlas.knowledge.AtlasRead;
 
 import static bizatlas.knowledge.KnowledgeIds.ONLINE_PREFIX;
 
@@ -47,13 +49,13 @@ class EditorImports {
 
     private final ImportMapper imports;
     private final DraftEditor editor;
-    private final AtlasMapper atlas;
+    private final AtlasRead atlas;
     private final SeedMapper seed;
     private final PolicyFence policy;
     private final ObjectMapper json;
     private final Schema cardSchema;
 
-    EditorImports(ImportMapper imports, DraftEditor editor, AtlasMapper atlas, SeedMapper seed,
+    EditorImports(ImportMapper imports, DraftEditor editor, AtlasRead atlas, SeedMapper seed,
                   PolicyFence policy, ObjectMapper json) throws IOException {
         this.imports = imports;
         this.editor = editor;
@@ -262,9 +264,9 @@ class EditorImports {
     }
 
     private JsonNode catalog(long space) {
-        var head = atlas.release(space, "EXPLORE", null);
+        var head = atlas.exploreHead(space);
         if (head == null) throw ApiError.missing();
-        return json.readTree(atlas.catalog(number(head, "id"), space));
+        return atlas.catalogAt(space, head.id());
     }
 
     private ImportMapper.Key scope(String login, String workspace, String batch, long revision) {

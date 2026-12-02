@@ -1,8 +1,8 @@
 package bizatlas.planning;
 
-import bizatlas.AtlasRead;
+import bizatlas.knowledge.AtlasRead;
 import bizatlas.common.RequestIds;
-import bizatlas.ExploreRead;
+import bizatlas.knowledge.ExploreRead;
 import com.fasterxml.jackson.annotation.JsonValue;
 
 import bizatlas.identity.PolicyFence;

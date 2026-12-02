@@ -1,6 +1,6 @@
 package bizatlas.planning;
 
-import bizatlas.AtlasRead;
+import bizatlas.knowledge.AtlasRead;
 import bizatlas.catalog.BusinessVocabulary;
 
 import static bizatlas.common.JsonFields.fields;

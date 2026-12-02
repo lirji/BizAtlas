@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="bizatlas.ContentTaskMapper">
+<mapper namespace="bizatlas.publication.ContentTaskMapper">
   <sql id="taskFields">
     SELECT id,kind,title,status,CAST(input_details AS CHAR) input,JSON_UNQUOTE(JSON_EXTRACT(result_details,'$.draftId')) draftId,
       JSON_UNQUOTE(JSON_EXTRACT(result_details,'$.delivery')) delivery
     FROM content_task WHERE workspace_id=#{space} AND assignee_id=#{actor}
   </sql>
-  <select id="tasks" resultType="bizatlas.ContentTaskMapper$TaskRow">
+  <select id="tasks" resultType="bizatlas.publication.ContentTaskMapper$TaskRow">
     <include refid="taskFields"/> ORDER BY id DESC LIMIT 100
   </select>
-  <select id="batch" resultType="bizatlas.ContentTaskMapper$TaskRow">
+  <select id="batch" resultType="bizatlas.publication.ContentTaskMapper$TaskRow">
     <include refid="taskFields"/> AND JSON_UNQUOTE(JSON_EXTRACT(input_details,'$.batch'))=#{batch} ORDER BY id
   </select>
-  <select id="task" resultType="bizatlas.ContentTaskMapper$TaskRow">
+  <select id="task" resultType="bizatlas.publication.ContentTaskMapper$TaskRow">
     <include refid="taskFields"/> AND id=#{id}
   </select>
   <insert id="create" useGeneratedKeys="true" keyProperty="id">

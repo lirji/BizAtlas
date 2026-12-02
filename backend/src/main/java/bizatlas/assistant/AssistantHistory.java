@@ -1,6 +1,6 @@
 package bizatlas.assistant;
 
-import bizatlas.AtlasRead;
+import bizatlas.knowledge.AtlasRead;
 
 import static bizatlas.common.RequestIds.requireResourceUuid;
 

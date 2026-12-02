@@ -1,8 +1,8 @@
 package bizatlas.assistant;
 
-import bizatlas.AtlasRead;
-import bizatlas.ExploreRead;
-import bizatlas.KnowledgeDiscovery;
+import bizatlas.knowledge.AtlasRead;
+import bizatlas.knowledge.ExploreRead;
+import bizatlas.knowledge.KnowledgeDiscovery;
 
 import static bizatlas.knowledge.KnowledgeIds.ONLINE_PREFIX;
 
@@ -25,8 +25,8 @@ import java.util.*;
 import java.util.stream.Collectors;
 import java.util.function.BiConsumer;
 
-import static bizatlas.AtlasRead.*;
-import bizatlas.AtlasRead.View;
+import static bizatlas.knowledge.AtlasRead.*;
+import bizatlas.knowledge.AtlasRead.View;
 
 /** 业务问答只读取已发行的授权知识。模型生成与数据库读取分开，返回前复核披露范围。 */
 @Service

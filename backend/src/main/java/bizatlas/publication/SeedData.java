@@ -1,10 +1,13 @@
-package bizatlas;
+package bizatlas.publication;
+
+import bizatlas.knowledge.AtlasRead;
 
 import bizatlas.identity.PolicyFence;
 
 import bizatlas.common.ApiError;
 
-import bizatlas.publication.SeedProperties;
+import bizatlas.catalog.FacetLabels;
+import static bizatlas.identity.PolicyFence.REFERENCE_WORKSPACE;
 
 import static bizatlas.catalog.SearchText.normalize;
 import static bizatlas.common.ContentDigest.sha256;
@@ -38,19 +41,18 @@ import java.util.function.ToIntFunction;
 @DependsOn("flywayInitializer")
 @ConditionalOnProperty(name = "bizatlas.seed.enabled", havingValue = "true")
 class SeedData implements ApplicationRunner {
-    static final String SPACE = "reference";
-    static final String OWNER = "owner";
-    static final String READER = "reader";
+    private static final String OWNER = "owner";
+    private static final String READER = "reader";
     private final SeedMapper db;
     private final PolicyFence policy;
     private final ObjectMapper json;
-    private final AtlasMapper atlas;
+    private final AtlasRead atlas;
     private final ReleaseSnapshots snapshots;
     private final PasswordEncoder passwords;
     private final String password;
     private final String readerPassword;
 
-    SeedData(SeedMapper db, PolicyFence policy, AtlasMapper atlas, ReleaseSnapshots snapshots, ObjectMapper json, PasswordEncoder passwords,
+    SeedData(SeedMapper db, PolicyFence policy, AtlasRead atlas, ReleaseSnapshots snapshots, ObjectMapper json, PasswordEncoder passwords,
              SeedProperties properties) {
         this.db = db;
         this.policy = policy;
@@ -129,20 +131,20 @@ class SeedData implements ApplicationRunner {
                         JsonNode termData, JsonNode design, String digest) {
         long owner;
         long space;
-        Map<String, Object> previousHead = null;
+        AtlasRead.ReleaseHead previousHead = null;
         if (sequence == 1) {
             owner = insert(db::account, "login_key", OWNER, "person_key", "local-owner", "password_hash", passwords.encode(password));
             long reader = insert(db::account, "login_key", READER, "person_key", "local-reader", "password_hash", passwords.encode(readerPassword));
-            space = insert(db::workspace, "workspace_key", SPACE, "space_type", "REFERENCE", "name", "BizAtlas 研究知识库");
+            space = insert(db::workspace, "workspace_key", REFERENCE_WORKSPACE, "space_type", "REFERENCE", "name", "BizAtlas 研究知识库");
             db.grant(row("workspace_id", space, "account_id", owner, "role_code", "ADMIN"));
             db.grant(row("workspace_id", space, "account_id", reader, "role_code", "READER"));
         } else {
-            var access = policy.require(OWNER, SPACE);
+            var access = policy.require(OWNER, REFERENCE_WORKSPACE);
             if (!access.admin()) throw ApiError.forbidden();
             space = access.id();
             owner = Objects.requireNonNull(db.accountId(OWNER));
-            var head = atlas.release(space, "EXPLORE", null);
-            long headSequence = number(head, "sequence");
+            var head = atlas.exploreHead(space);
+            long headSequence = head.sequence();
             if (headSequence >= ReleaseSnapshots.FIRST_ONLINE && db.receipt(sequence - 1) != null) {
                 previousHead = head;
             } else if (headSequence != sequence - 1) {
@@ -282,8 +284,8 @@ class SeedData implements ApplicationRunner {
                 "payload", json.writeValueAsString(Map.of("digest", digest, "manifest", manifest)));
         if (previousHead != null) {
             // 文件发行本身保留原始输入，使用端指向同时包含网页条目的新快照。
-            long oldSequence = number(previousHead, "sequence");
-            manifest = snapshots.extend(space, owner, manifest, taxonomy, oldSequence, number(previousHead, "id"), null).id();
+            long oldSequence = previousHead.sequence();
+            manifest = snapshots.extend(space, owner, manifest, taxonomy, oldSequence, previousHead.id(), null).id();
         }
         snapshots.setHead(space, manifest);
     }

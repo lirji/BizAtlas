@@ -1,4 +1,4 @@
-package bizatlas;
+package bizatlas.knowledge;
 
 import bizatlas.catalog.BusinessVocabulary;
 

@@ -1,4 +1,6 @@
-package bizatlas;
+package bizatlas.publication;
+
+import bizatlas.knowledge.AtlasRead;
 
 import bizatlas.assistant.AssistantHistory;
 import bizatlas.assistant.AssistantModel;
@@ -45,18 +47,16 @@ class ContentTasks {
     private final DraftEditor editor;
     private final AssistantHistory history;
     private final AssistantModel model;
-    private final AtlasMapper atlas;
     private final AtlasRead read;
     private final PolicyFence policy;
     private final ObjectMapper json;
 
     ContentTasks(ContentTaskMapper tasks, DraftEditor editor, AssistantHistory history, AssistantModel model,
-                 AtlasMapper atlas, AtlasRead read, PolicyFence policy, ObjectMapper json) {
+                 AtlasRead read, PolicyFence policy, ObjectMapper json) {
         this.tasks = tasks;
         this.editor = editor;
         this.history = history;
         this.model = model;
-        this.atlas = atlas;
         this.read = read;
         this.policy = policy;
         this.json = json;
@@ -136,8 +136,8 @@ class ContentTasks {
     }
 
     private void checkClassification(long space, String topic, String domain) {
-        var release = atlas.release(space, "EXPLORE", null);
-        if (topic == null || domain == null || release == null || !json.readTree(atlas.catalog(number(release, "id"), space))
+        var release = read.exploreHead(space);
+        if (topic == null || domain == null || release == null || !read.catalogAt(space, release.id())
                 .path("topics").path(topic).path("domains").has(domain)) throw ApiError.invalid("请选择当前发行的分类");
     }
 

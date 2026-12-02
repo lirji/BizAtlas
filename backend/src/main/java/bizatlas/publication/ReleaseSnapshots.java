@@ -1,4 +1,4 @@
-package bizatlas;
+package bizatlas.publication;
 
 import static bizatlas.common.Rows.number;
 import static bizatlas.common.Rows.row;

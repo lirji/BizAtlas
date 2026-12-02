@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="bizatlas.ImportMapper">
+<mapper namespace="bizatlas.publication.ImportMapper">
   <sql id="batch">
     SELECT id,batch_key batchId,revision_no revision,status,CAST(input_payload AS CHAR) payload,CAST(execution_plan AS CHAR) plan,
       LOWER(HEX(input_sha)) inputHex,LOWER(HEX(preview_sha)) previewHex,LOWER(HEX(selection_sha)) selectionHex,commit_key commitKey
@@ -9,16 +9,16 @@
   <sql id="fields">
     e.id,e.position,e.item_key itemKey,e.state,LOWER(HEX(e.content_sha)) digestHex,e.error_code code,e.pointer_text pointer,e.result_ref draftId
   </sql>
-  <select id="batch" resultType="bizatlas.ImportMapper$Batch">
+  <select id="batch" resultType="bizatlas.publication.ImportMapper$Batch">
     <include refid="batch"/> WHERE workspace_id=#{space} AND actor_id=#{actor} AND batch_key=#{batch} AND revision_no=#{revision}
   </select>
-  <select id="byCommand" resultType="bizatlas.ImportMapper$Batch">
+  <select id="byCommand" resultType="bizatlas.publication.ImportMapper$Batch">
     <include refid="batch"/> WHERE workspace_id=#{scope.space} AND actor_id=#{scope.actor} AND preview_key=#{command}
   </select>
-  <select id="items" resultType="bizatlas.ImportMapper$Entry">
+  <select id="items" resultType="bizatlas.publication.ImportMapper$Entry">
     SELECT <include refid="fields"/> FROM import_entry e WHERE e.batch_id=#{batch} ORDER BY e.position
   </select>
-  <select id="prior" resultType="bizatlas.ImportMapper$Entry">
+  <select id="prior" resultType="bizatlas.publication.ImportMapper$Entry">
     SELECT <include refid="fields"/> FROM import_entry e JOIN import_batch b ON b.id=e.batch_id
     WHERE b.workspace_id=#{scope.space} AND b.actor_id=#{scope.actor} AND e.item_key=#{item} AND e.state='IMPORTED'
     ORDER BY e.id LIMIT 1

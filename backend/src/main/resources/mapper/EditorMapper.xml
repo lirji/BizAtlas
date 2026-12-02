@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="bizatlas.EditorMapper">
+<mapper namespace="bizatlas.publication.EditorMapper">
   <sql id="visibleDraft">
     FROM knowledge_draft d
     LEFT JOIN knowledge_version v ON v.id=d.base_version_id
@@ -11,11 +11,11 @@
   <sql id="draftColumns">
     SELECT d.id,d.revision,CAST(d.payload AS CHAR) payload,k.stable_id baseId,v.version_no baseVersion,d.base_release baseRelease
   </sql>
-  <select id="drafts" resultType="bizatlas.EditorMapper$DraftRow">
+  <select id="drafts" resultType="bizatlas.publication.EditorMapper$DraftRow">
     <include refid="draftColumns"/><include refid="visibleDraft"/>
     ORDER BY d.saved_at DESC,d.id LIMIT 100
   </select>
-  <select id="draft" resultType="bizatlas.EditorMapper$DraftRow">
+  <select id="draft" resultType="bizatlas.publication.EditorMapper$DraftRow">
     <include refid="draftColumns"/><include refid="visibleDraft"/> AND d.id=#{id}
   </select>
   <select id="draftExists" resultType="boolean">
@@ -37,16 +37,16 @@
     UPDATE knowledge_draft SET payload=CAST(#{payload} AS JSON),revision=revision+1,saved_at=CURRENT_TIMESTAMP(6)
     WHERE workspace_id=#{scope.space} AND author_account_id=#{scope.actor} AND id=#{scope.id} AND revision=#{revision}
   </update>
-  <select id="images" resultType="bizatlas.EditorMapper$ImageRow">
+  <select id="images" resultType="bizatlas.publication.EditorMapper$ImageRow">
     SELECT id,caption,alt_text alt,reuse_code reuse,source_url sourceUrl,permission_note permissionNote
     FROM draft_illustration WHERE workspace_id=#{space} AND author_account_id=#{actor} AND draft_id=#{id}
     ORDER BY created_at,id
   </select>
-  <select id="image" resultType="bizatlas.EditorMapper$Binary">
+  <select id="image" resultType="bizatlas.publication.EditorMapper$Binary">
     SELECT image_bytes bytes FROM draft_illustration
     WHERE workspace_id=#{scope.space} AND author_account_id=#{scope.actor} AND draft_id=#{scope.id} AND id=#{asset}
   </select>
-  <select id="imageDigest" resultType="bizatlas.EditorMapper$Binary">
+  <select id="imageDigest" resultType="bizatlas.publication.EditorMapper$Binary">
     SELECT asset_sha bytes FROM draft_illustration
     WHERE workspace_id=#{scope.space} AND author_account_id=#{scope.actor} AND draft_id=#{scope.id} AND id=#{asset}
   </select>

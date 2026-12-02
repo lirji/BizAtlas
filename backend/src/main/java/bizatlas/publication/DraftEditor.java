@@ -1,4 +1,6 @@
-package bizatlas;
+package bizatlas.publication;
+
+import bizatlas.knowledge.AtlasRead;
 
 import static bizatlas.common.RequestIds.requireResourceUuid;
 
@@ -21,8 +23,8 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.*;
 
-import static bizatlas.EditorMapper.*;
-import static bizatlas.AtlasRead.*;
+import static bizatlas.publication.EditorMapper.*;
+import static bizatlas.knowledge.AtlasRead.*;
 
 /** 保存审核前工作态。正式知识版本由后续送审动作生成，避免与种子版本互相占号。 */
 @Service
@@ -60,11 +62,11 @@ class DraftEditor {
     }
 
     private final EditorMapper store;
-    private final AtlasMapper atlas;
+    private final AtlasRead atlas;
     private final PolicyFence policy;
     private final ObjectMapper json;
 
-    DraftEditor(EditorMapper store, AtlasMapper atlas, PolicyFence policy, ObjectMapper json) {
+    DraftEditor(EditorMapper store, AtlasRead atlas, PolicyFence policy, ObjectMapper json) {
         this.store = store;
         this.atlas = atlas;
         this.policy = policy;
@@ -97,9 +99,9 @@ class DraftEditor {
             DraftRow current = store.draft(target);
             if (current != null && Objects.equals(base, provenance(current))
                     && json.readTree(current.payload()).equals(json.valueToTree(content))) return get(target);
-            var head = atlas.release(target.space(), "EXPLORE", null);
-            var catalog = head == null ? null : atlas.catalog(number(head, "id"), target.space());
-            if (catalog == null || !json.readTree(catalog).path("topics").path(content.topic())
+            var head = atlas.exploreHead(target.space());
+            var catalog = head == null ? null : atlas.catalogAt(target.space(), head.id());
+            if (catalog == null || !catalog.path("topics").path(content.topic())
                     .path("domains").has(content.domain())) throw ApiError.invalid("请选择当前词表中的专题与所属领域");
             if (current == null) {
                 if (command.revision() != 0 || store.draftExists(target)) throw ApiError.missing();

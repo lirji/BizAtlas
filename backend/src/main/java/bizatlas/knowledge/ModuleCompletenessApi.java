@@ -1,4 +1,4 @@
-package bizatlas;
+package bizatlas.knowledge;
 
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.security.core.Authentication;

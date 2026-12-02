@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="bizatlas.ReviewMapper">
+<mapper namespace="bizatlas.publication.ReviewMapper">
   <sql id="reviewRow">
     SELECT r.id,r.author_account_id author,r.draft_id draft,r.revision,CAST(r.payload AS CHAR) payload,
       CAST(r.asset_ids AS CHAR) assetIds,r.status,r.reason,r.knowledge_version_id vid,
@@ -9,14 +9,14 @@
     LEFT JOIN knowledge_version v ON v.id=r.knowledge_version_id LEFT JOIN knowledge_item k ON k.id=v.item_id
     LEFT JOIN release_manifest m ON m.id=r.manifest_id
   </sql>
-  <select id="review" resultType="bizatlas.ReviewMapper$ReviewRow">
+  <select id="review" resultType="bizatlas.publication.ReviewMapper$ReviewRow">
     <include refid="reviewRow"/> WHERE r.workspace_id=#{space} AND r.id=#{id}
   </select>
-  <select id="queue" resultType="bizatlas.ReviewMapper$ReviewRow">
+  <select id="queue" resultType="bizatlas.publication.ReviewMapper$ReviewRow">
     <include refid="reviewRow"/> WHERE r.workspace_id=#{space} AND r.status IN ('SUBMITTED','APPROVED')
     ORDER BY r.id DESC LIMIT 100
   </select>
-  <select id="drafts" resultType="bizatlas.ReviewMapper$ReviewRow">
+  <select id="drafts" resultType="bizatlas.publication.ReviewMapper$ReviewRow">
     <include refid="reviewRow"/> WHERE r.workspace_id=#{scope.space} AND r.author_account_id=#{scope.actor} AND r.draft_id=#{scope.id}
     ORDER BY r.id DESC LIMIT 30
   </select>

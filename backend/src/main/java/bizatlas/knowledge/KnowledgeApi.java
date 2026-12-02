@@ -1,4 +1,4 @@
-package bizatlas;
+package bizatlas.knowledge;
 
 import static bizatlas.common.RequestIds.requireResourceUuid;
 
@@ -21,8 +21,8 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.*;
 
-import static bizatlas.AtlasRead.*;
-import bizatlas.AtlasRead.View;
+import static bizatlas.knowledge.AtlasRead.*;
+import bizatlas.knowledge.AtlasRead.View;
 
 /** 对外读取统一入口。控制器只选定读取视图与响应形状。 */
 @RestController

@@ -1,4 +1,4 @@
-package bizatlas;
+package bizatlas.publication;
 
 import org.springframework.http.CacheControl;
 import org.springframework.http.MediaType;

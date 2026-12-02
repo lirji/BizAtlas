@@ -1,4 +1,4 @@
-package bizatlas;
+package bizatlas.knowledge;
 
 import static bizatlas.knowledge.KnowledgeIds.ONLINE_PREFIX;
 
@@ -16,8 +16,8 @@ import tools.jackson.databind.JsonNode;
 
 import java.util.*;
 
-import static bizatlas.AtlasRead.*;
-import bizatlas.AtlasRead.View;
+import static bizatlas.knowledge.AtlasRead.*;
+import bizatlas.knowledge.AtlasRead.View;
 
 /** 以精确端点和发行关系集合生成可追溯的知识投影。 */
 @Component

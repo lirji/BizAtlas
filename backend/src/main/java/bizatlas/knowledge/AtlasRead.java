@@ -1,4 +1,4 @@
-package bizatlas;
+package bizatlas.knowledge;
 
 import bizatlas.identity.PolicyFence;
 
@@ -84,12 +84,31 @@ public class AtlasRead {
         return new View(space, "EXPLORE", release, null, login, epoch, "", true);
     }
 
-    static String cardId(String id) {
+    /** 编辑和安装在调用方的权限事务内使用同一头部，避免直接依赖查询 Mapper。 */
+    public ReleaseHead exploreHead(long space) {
+        var head = mapper.release(space, "EXPLORE", null);
+        return head == null ? null : new ReleaseHead(number(head, "id"), number(head, "taxonomyId"), number(head, "sequence"));
+    }
+
+    /** 目录绑定精确工作区和发行，供编辑校验及发行使用。 */
+    public JsonNode catalogAt(long space, long manifest) {
+        String catalog = mapper.catalog(manifest, space);
+        return catalog == null ? null : json.readTree(catalog);
+    }
+
+    /** 安装新发行前从头部所属词表读取原始分类。 */
+    public List<Map<String, Object>> taxonomyTerms(long taxonomy) {
+        return mapper.terms(taxonomy);
+    }
+
+    public record ReleaseHead(long id, long taxonomyId, long sequence) {}
+
+    public static String cardId(String id) {
         if (id.length() > 191 || !CARD_ID.matcher(id).matches()) throw ApiError.invalid("知识稳定 ID 格式无效");
         return id;
     }
 
-    static long version(String raw) {
+    public static long version(String raw) {
         if (raw == null || !raw.matches("[1-9][0-9]{0,9}")) throw ApiError.invalid("版本必须为正整数");
         long value = Long.parseLong(raw);
         if (value > MAX_VERSION) throw ApiError.invalid("版本超出范围");
@@ -220,7 +239,7 @@ public class AtlasRead {
                     "readingBrief", textField(reading(card), "brief"));
         }
 
-        Map<String, Object> classification(Map<String, Object> card) {
+        public Map<String, Object> classification(Map<String, Object> card) {
             var facets = new LinkedHashMap<String, List<String>>(facets(card));
             String primary = textField(node(card.get("classification")), "domain");
             return row("primaryDomain", primary, "facets", facets);

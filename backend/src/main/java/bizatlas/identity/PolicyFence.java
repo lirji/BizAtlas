@@ -16,6 +16,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 /** 授权、知识和结果披露共用一次读取栅栏。 */
 @Service
 public class PolicyFence {
+    public static final String REFERENCE_WORKSPACE = "reference";
     private final IdentityMapper mapper;
     private final TransactionTemplate snapshot;
     private final TransactionTemplate writer;

@@ -44,8 +44,8 @@ class AtlasMysqlTest {
         var reader = client();
         assertEquals(401, http(reader, "GET", "/home", null, Map.of()).statusCode());
         assertEquals(403, http(owner, "POST", "/session", "{}", Map.of("Content-Type", "application/json")).statusCode());
-        login(owner, SeedData.OWNER, ownerPassword);
-        login(reader, SeedData.READER, readerPassword);
+        login(owner, "owner", ownerPassword);
+        login(reader, "reader", readerPassword);
         String path = "/knowledge/ux.shop.list/versions/2";
         var old = get(reader, path + "?release=1");
         assertEquals("EXPLORE", old.path("release").path("channel").asText());
@@ -101,7 +101,7 @@ class AtlasMysqlTest {
         verifyDraftWorkspace(owner, reader);
         verifyProjects(owner, reader, latest);
         verifyAssistantReadFence(reader);
-        assertThrows(ApiError.Problem.class, () -> policy.revokeReader(SeedData.READER, SeedData.SPACE, SeedData.OWNER));
+        assertThrows(ApiError.Problem.class, () -> policy.revokeReader("reader", PolicyFence.REFERENCE_WORKSPACE, "owner"));
 
         // 构拟的后续发行保留同一卡片，省略通用列表关系，检验固定历史上下文。
         policy.change(() -> {
@@ -143,7 +143,7 @@ class AtlasMysqlTest {
         var reads = new AtomicInteger();
         try (var worker = Executors.newSingleThreadExecutor()) {
             var projected = worker.submit(() -> policy.protect(epoch -> {
-                policy.require(SeedData.READER, SeedData.SPACE);
+                policy.require("reader", PolicyFence.REFERENCE_WORKSPACE);
                 if (reads.incrementAndGet() == 1) {
                     ready.countDown();
                     await(committed);
@@ -154,7 +154,7 @@ class AtlasMysqlTest {
             }));
             assertTrue(ready.await(5, TimeUnit.SECONDS));
             try {
-                policy.revokeReader(SeedData.OWNER, SeedData.SPACE, SeedData.READER);
+                policy.revokeReader("owner", PolicyFence.REFERENCE_WORKSPACE, "reader");
             } finally {
                 committed.countDown();
             }

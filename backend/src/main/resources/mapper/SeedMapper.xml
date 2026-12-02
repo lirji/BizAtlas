@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="bizatlas.SeedMapper">
+<mapper namespace="bizatlas.publication.SeedMapper">
   <select id="receipt" resultType="string">
     SELECT JSON_UNQUOTE(JSON_EXTRACT(c.payload,'$.digest')) FROM collection_version c
     JOIN workspace w ON w.id=c.workspace_id WHERE w.workspace_key='reference'

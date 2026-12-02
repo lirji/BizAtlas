@@ -1,4 +1,4 @@
-package bizatlas;
+package bizatlas.knowledge;
 
 import java.util.*;
 import org.apache.ibatis.annotations.Mapper;

@@ -1,8 +1,8 @@
-package bizatlas;
+package bizatlas.knowledge;
 
 import bizatlas.common.ApiError;
 
-import static bizatlas.SeedData.SPACE;
+import static bizatlas.identity.PolicyFence.REFERENCE_WORKSPACE;
 import static bizatlas.common.JsonFields.strings;
 import static bizatlas.common.JsonFields.textField;
 import static bizatlas.common.Rows.number;
@@ -24,7 +24,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static bizatlas.AtlasRead.*;
+import static bizatlas.knowledge.AtlasRead.*;
 
 /** 从冻结发行生成授权研究资料，下载时重新解析，避免把预览当成可转用的授权。 */
 @Service
@@ -65,7 +65,7 @@ class SystemPack {
 
     /** 账号必须当前拥有个人研究空间的管理员授权。历史发行仍检查卡片、关系及来源许可。 */
     Result build(AtlasRead.View view, String topic, String moduleKey, Request request) {
-        if (!view.space.admin() || !SPACE.equals(view.space.key()) || !"RESEARCH".equals(view.request.getParameter("purpose"))) {
+        if (!view.space.admin() || !REFERENCE_WORKSPACE.equals(view.space.key()) || !"RESEARCH".equals(view.request.getParameter("purpose"))) {
             throw ApiError.forbidden();
         }
         Long seedRelease = mapper.researchBase(view.manifest, view.space.id());

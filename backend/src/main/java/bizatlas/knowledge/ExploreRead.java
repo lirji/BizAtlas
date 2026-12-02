@@ -1,5 +1,6 @@
-package bizatlas;
+package bizatlas.knowledge;
 
+import bizatlas.catalog.FacetLabels;
 import bizatlas.common.ApiError;
 
 import static bizatlas.catalog.SearchText.normalize;
@@ -23,8 +24,8 @@ import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import static bizatlas.AtlasRead.*;
-import bizatlas.AtlasRead.View;
+import static bizatlas.knowledge.AtlasRead.*;
+import bizatlas.knowledge.AtlasRead.View;
 
 /** 构造目录和全文检索读模型。专题编排与业务能力层级分别读取。 */
 @Component
