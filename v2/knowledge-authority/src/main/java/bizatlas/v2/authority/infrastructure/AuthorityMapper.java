@@ -1,5 +1,6 @@
 package bizatlas.v2.authority.infrastructure;
 
+import bizatlas.v2.authority.domain.ExactKnowledge;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -11,4 +12,6 @@ interface AuthorityMapper {
     boolean mayRead(@Param("login") String login, @Param("space") String space);
     boolean isMember(@Param("space") String space, @Param("channel") String channel, @Param("sequence") long sequence,
                      @Param("knowledgeId") String knowledgeId, @Param("version") long version);
+    boolean isEdge(@Param("space") String space, @Param("channel") String channel, @Param("relation") ExactKnowledge relation,
+                   @Param("source") ExactKnowledge source, @Param("target") ExactKnowledge target);
 }

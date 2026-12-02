@@ -9,4 +9,6 @@
 | 多跳路径 | `cap.plm.engineering-change@1` 经 `REQUIRES` 到 `cap.p2m.bom-route@1`，经 `HAS_SCENARIO` 到 `scn.p2m.bom-route@1` |
 | 失败路径 | 未登记准确版本返回空路径；人为改动摘要的快照在连接数据库前拒绝 |
 
-当前投影管理是回环命令入口。动态授权、撤回、对外查询、图谱前端及 Graph RAG 待接入知识权威的相应用例。原始证据为 `.runtime/bizatlas-v2/graph-export-r81.log`、`neo4j-native-download.log`、`neo4j-graph-r81.log`。 [Neo4j Java Driver 兼容性](https://neo4j.com/docs/java-manual/current/install/)
+受控的 `verified-path` 命令使用原有调用者令牌，将 Neo4j 选中的一条路径交给 V2 知识权威，检查当前账号、节点、关系、方向和修订。隔离 MySQL 中撤回其中一条边后，Neo4j 仍保留旧候选，实时确认路径已不返回内容，独立卡片仍可读。已验证错误方向和旧发行返回 404。图谱前端和 Graph RAG 仍需消费权威入口。
+
+原始证据为 `.runtime/bizatlas-v2/graph-export-r81.log`、`neo4j-native-download.log`、`neo4j-graph-r81.log`、`verified-graph-r81.log`。 [Neo4j Java Driver 兼容性](https://neo4j.com/docs/java-manual/current/install/) · [权威路径 API](CONTRACTS.md#权威精确成员检查)

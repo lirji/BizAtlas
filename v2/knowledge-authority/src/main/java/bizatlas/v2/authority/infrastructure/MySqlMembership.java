@@ -26,4 +26,9 @@ class MySqlMembership implements MembershipRepository {
     public boolean isMember(ExactKnowledge ref) {
         return mapper.isMember(ExactKnowledge.WORKSPACE, ExactKnowledge.CHANNEL, ref.sequence(), ref.knowledgeId(), ref.version());
     }
+
+    @Override
+    public boolean isEdge(ExactKnowledge relation, ExactKnowledge source, ExactKnowledge target) {
+        return mapper.isEdge(ExactKnowledge.WORKSPACE, ExactKnowledge.CHANNEL, relation, source, target);
+    }
 }

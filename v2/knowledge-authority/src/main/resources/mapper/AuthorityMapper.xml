@@ -24,4 +24,22 @@
               AND k.stable_id=#{knowledgeId} AND v.version_no=#{version} AND v.state &lt;&gt; 'WITHDRAWN'
         )
     </select>
+    <select id="isEdge" resultType="boolean">
+        SELECT EXISTS(
+            SELECT 1 FROM workspace w JOIN release_manifest m ON m.workspace_id=w.id
+            JOIN release_relation rr ON rr.manifest_id=m.id
+            JOIN relation_version r ON r.id=rr.relation_id AND r.workspace_id=w.id
+            JOIN knowledge_version from_v ON from_v.id=r.source_vid
+            JOIN knowledge_item from_k ON from_k.id=from_v.item_id AND from_k.workspace_id=w.id
+            JOIN knowledge_version to_v ON to_v.id=r.target_vid
+            JOIN knowledge_item to_k ON to_k.id=to_v.item_id AND to_k.workspace_id=w.id
+            WHERE w.workspace_key=#{space} AND m.channel=#{channel} AND m.sequence_no=#{relation.sequence}
+              AND r.stable_id=#{relation.knowledgeId} AND r.version_no=#{relation.version}
+              AND from_k.stable_id=#{source.knowledgeId} AND from_v.version_no=#{source.version}
+              AND to_k.stable_id=#{target.knowledgeId} AND to_v.version_no=#{target.version}
+              AND r.state &lt;&gt; 'WITHDRAWN'
+              AND (r.from_day IS NULL OR r.from_day &lt;= UTC_DATE())
+              AND (r.until_day IS NULL OR UTC_DATE() &lt; r.until_day)
+        )
+    </select>
 </mapper>

@@ -15,4 +15,7 @@ public interface MembershipRepository {
 
     /** 固定到同一工作空间、频道、发行和知识修订。 */
     boolean isMember(ExactKnowledge reference);
+
+    /** 确认同一发行内的关系编号、修订、有效时间和两个有向端点。 */
+    boolean isEdge(ExactKnowledge relation, ExactKnowledge source, ExactKnowledge target);
 }

@@ -9,9 +9,9 @@ import java.util.concurrent.TimeUnit;
 import org.neo4j.driver.AuthTokens;
 import org.neo4j.driver.Config;
 import org.neo4j.driver.GraphDatabase;
-import org.neo4j.driver.Record;
 import org.neo4j.driver.Session;
 import org.neo4j.driver.SessionConfig;
+import org.neo4j.driver.Value;
 import tools.jackson.databind.ObjectMapper;
 
 /** 用独立 Neo4j 保存可重建的版本关系，并在本地验证多跳关系中的准确编码。 */
@@ -46,9 +46,9 @@ public final class GraphProjection {
 
     /** 投影维护只在本地命令交付。在线查询仍需要接入权威用途和撤回校验。 */
     public static void main(String[] args) throws Exception {
-        if (args.length < 2 || args.length > 3 || !List.of("load", "paths").contains(args[0])
-                || "load".equals(args[0]) && args.length != 2) {
-            throw new IllegalArgumentException("参数为 load <snapshot> 或 paths <snapshot> [target-ref]");
+        if (args.length < 2 || args.length > 3 || !List.of("load", "paths", "verified-path").contains(args[0])
+                || "load".equals(args[0]) && args.length != 2 || "verified-path".equals(args[0]) && args.length != 3) {
+            throw new IllegalArgumentException("参数为 load <snapshot>、paths <snapshot> [target-ref] 或 verified-path <snapshot> <target-ref>");
         }
         var json = new ObjectMapper();
         var graph = ReferenceGraph.read(Path.of(args[1]), json);
@@ -66,7 +66,15 @@ public final class GraphProjection {
                 .withMaxTransactionRetryTime(3, TimeUnit.SECONDS).build();
         try (var driver = GraphDatabase.driver(endpoint, AuthTokens.basic(user, password), config);
              var session = driver.session(SessionConfig.forDatabase("neo4j"))) {
-            var result = "load".equals(args[0]) ? load(session, graph, json) : paths(session, graph, args.length == 3 ? args[2] : "");
+            var result = switch (args[0]) {
+                case "load" -> load(session, graph, json);
+                case "verified-path" -> {
+                    var choices = paths(session, graph, args[2]);
+                    yield response(graph, choices.isEmpty() || !new ProjectionAccess(json).canRead(graph, choices.getFirst())
+                            ? List.of() : List.of(choices.getFirst()));
+                }
+                default -> response(graph, paths(session, graph, args.length == 3 ? args[2] : ""));
+            };
             System.out.println(json.writeValueAsString(result));
         }
     }
@@ -87,11 +95,16 @@ public final class GraphProjection {
         });
     }
 
-    private static Map<String, Object> paths(Session session, ReferenceGraph graph, String target) {
+    private static List<ProjectedPath> paths(Session session, ReferenceGraph graph, String target) {
         Map<String, Object> params = Map.of("digest", graph.graphSha256(), "root", graph.root(), "depth", graph.maxDepth(), "target", target);
-        return session.executeRead(tx -> {
-            var paths = tx.run(PATHS, params).list(Record::asMap);
-            return Map.of("sequence", graph.release().sequence(), "graphSha256", graph.graphSha256(), "paths", paths);
-        });
+        return session.executeRead(tx -> tx.run(PATHS, params).list(record -> new ProjectedPath(
+                record.get("targetRef").asString(), record.get("versions").asList(Value::asString),
+                record.get("edges").asList(Value::asMap))));
     }
+
+    private static Map<String, Object> response(ReferenceGraph graph, List<ProjectedPath> paths) {
+        return Map.of("sequence", graph.release().sequence(), "graphSha256", graph.graphSha256(), "paths", paths);
+    }
+
+    record ProjectedPath(String targetRef, List<String> versions, List<Map<String, Object>> edges) {}
 }

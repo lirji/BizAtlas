@@ -1,7 +1,10 @@
 package bizatlas.v2.authority.interfaces;
 
+import java.util.List;
+
 import bizatlas.v2.authority.application.VerifyMembership;
 import bizatlas.v2.authority.domain.ExactKnowledge;
+import bizatlas.v2.authority.domain.ExactPath;
 import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -19,6 +22,8 @@ import org.springframework.transaction.CannotCreateTransactionException;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -26,6 +31,7 @@ import org.springframework.web.server.ResponseStatusException;
 @RestController
 class AuthorityApi {
     private static final String ROOT = "/api/v2/knowledge/reference/releases";
+    private static final String READ_SCOPE = "SCOPE_knowledge.membership.read";
     private final VerifyMembership useCase;
     private final IdentityBindings identities;
 
@@ -38,24 +44,51 @@ class AuthorityApi {
     @GetMapping(ROOT + "/{sequence}/membership/{id}/{version}")
     ExactKnowledge check(@AuthenticationPrincipal Jwt user, @PathVariable String sequence, @PathVariable String id,
                          @PathVariable String version) {
-        String subject = user.getSubject();
-        String login = subject == null ? null : identities.subjects().get(subject);
-        if (login == null) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
-        }
+        String login = mappedLogin(user);
         ExactKnowledge reference;
         try {
             reference = ExactKnowledge.parse(sequence, id, version);
         } catch (IllegalArgumentException invalid) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, invalid.getMessage());
         }
-        return switch (useCase.verify(login, reference)) {
-            case MEMBER -> reference;
+        requireVisible(useCase.verify(login, reference));
+        return reference;
+    }
+
+    /** 只回执整条路径是否通过当前权威校验，失败时不披露哪一条引用有差异。 */
+    @PostMapping(ROOT + "/{sequence}/paths/verify")
+    PathReceipt verifyPath(@AuthenticationPrincipal Jwt user, @PathVariable String sequence, @RequestBody PathInput input) {
+        String login = mappedLogin(user);
+        ExactPath path;
+        try {
+            path = ExactPath.parse(sequence, input.nodes(), input.relations());
+        } catch (IllegalArgumentException invalid) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, invalid.getMessage());
+        }
+        requireVisible(useCase.verifyPath(login, path));
+        return new PathReceipt(path.nodes().getFirst().sequence(), path.relations().size());
+    }
+
+    private String mappedLogin(Jwt user) {
+        String subject = user.getSubject();
+        String login = subject == null ? null : identities.subjects().get(subject);
+        if (login == null) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
+        return login;
+    }
+
+    private static void requireVisible(VerifyMembership.Decision decision) {
+        switch (decision) {
+            case MEMBER -> { }
             case ABSENT -> throw new ResponseStatusException(HttpStatus.NOT_FOUND);
             case FORBIDDEN -> throw new ResponseStatusException(HttpStatus.FORBIDDEN);
             case UNAVAILABLE -> throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE);
-        };
+        }
     }
+
+    record PathInput(List<String> nodes, List<String> relations) {}
+    record PathReceipt(long sequence, int hops) {}
 
     /** 权威库失联时不给出任何可当作成员确认使用的响应。 */
     @ExceptionHandler({DataAccessException.class, CannotCreateTransactionException.class})
@@ -72,7 +105,8 @@ class AuthorityApi {
                     .authorizeHttpRequests(request -> request
                             .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                             .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/readiness").permitAll()
-                            .requestMatchers(HttpMethod.GET, ROOT + "/**").hasAuthority("SCOPE_knowledge.membership.read")
+                            .requestMatchers(HttpMethod.GET, ROOT + "/**").hasAuthority(READ_SCOPE)
+                            .requestMatchers(HttpMethod.POST, ROOT + "/*/paths/verify").hasAuthority(READ_SCOPE)
                             .anyRequest().denyAll())
                     .oauth2ResourceServer(server -> server.jwt(Customizer.withDefaults()))
                     .build();

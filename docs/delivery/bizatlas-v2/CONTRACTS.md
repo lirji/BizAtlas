@@ -19,3 +19,5 @@
 `GET /api/v2/knowledge/reference/releases/{sequence}/membership/{id}/{version}` 在 V2 影子权威库判断参考空间探索发行的一个精确成员。令牌受众为 `bizatlas-v2`，权限为 `knowledge.membership.read`。JWT 主体需经显式绑定，再查询账号活跃状态和工作区权限。查询同时匹配发行频道、编号、知识稳定标识、修订和撤回状态。
 
 200 只返回核对通过的 `sequence`、`knowledgeId`、`version`。无效令牌返回 401，缺作用域、主体未绑定或无工作区访问权返回 403，成员缺失或已撤回返回 404。无效的精确标识返回 400，权威库不可用或策略修订持续变化返回 503。回执随本次查验有效，正文、媒体、关系及正式用途还需要相应的业务授权。
+
+`POST /api/v2/knowledge/reference/releases/{sequence}/paths/verify` 使用相同作用域，接受由 `id@version` 组成的 `nodes` 和 `relations`，支持一至三条有向关系。事务同时核对节点成员、关系成员、端点、撤回和有效时间，并确认同一策略修订。通过时返回 `sequence` 和 `hops`。任一项缺失返回 404。图谱消费路径在权威通过后才输出。业务条件解释和正式用途仍按各自权威读取。

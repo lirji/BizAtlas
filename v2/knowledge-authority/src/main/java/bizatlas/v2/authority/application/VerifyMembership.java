@@ -1,8 +1,10 @@
 package bizatlas.v2.authority.application;
 
 import java.util.Objects;
+import java.util.function.BooleanSupplier;
 
 import bizatlas.v2.authority.domain.ExactKnowledge;
+import bizatlas.v2.authority.domain.ExactPath;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
@@ -25,12 +27,31 @@ public class VerifyMembership {
 
     /** 单次并发变更时重试。持续变化时交付受控不可用，不泄漏未验证状态。 */
     public Decision verify(String login, ExactKnowledge reference) {
+        return protect(login, () -> repository.isMember(reference));
+    }
+
+    /** 图谱路径的全部端点和关系必须来自同一策略修订和权威快照。 */
+    public Decision verifyPath(String login, ExactPath path) {
+        return protect(login, () -> {
+            if (!path.nodes().stream().allMatch(repository::isMember)) {
+                return false;
+            }
+            for (int hop = 0; hop < path.relations().size(); hop++) {
+                if (!repository.isEdge(path.relations().get(hop), path.nodes().get(hop), path.nodes().get(hop + 1))) {
+                    return false;
+                }
+            }
+            return true;
+        });
+    }
+
+    private Decision protect(String login, BooleanSupplier visible) {
         for (int attempt = 0; attempt < 2; attempt++) {
             var checked = Objects.requireNonNull(transaction.execute(status -> {
                 long epoch = repository.snapshotEpoch();
                 Decision decision = Decision.FORBIDDEN;
                 if (repository.mayReadReference(login)) {
-                    decision = repository.isMember(reference) ? Decision.MEMBER : Decision.ABSENT;
+                    decision = visible.getAsBoolean() ? Decision.MEMBER : Decision.ABSENT;
                 }
                 return new Result(decision, epoch == repository.currentEpoch());
             }));
