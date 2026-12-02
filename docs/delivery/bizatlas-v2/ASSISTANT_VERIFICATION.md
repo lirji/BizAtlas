@@ -87,4 +87,6 @@ R73 八题在 V1 同发行、同题集的历史回执为前四 2/8、前六 4/8�
 
 对全部 2,136 张 R73 知识卡做离线汉字片段诊断。试验排序的标题与示例正文前四为 1/8，加入同版本的知识摘要和适用范围后仍为 1/8。摘要改动未进入在线排序。该诊断的逐题结果保存在 `.runtime/bizatlas-v2/reference-metadata-r73-analysis.log`。
 
+按 R73 冻结目录核对题集预登记的模块，八个模块均存在，各模块均包含该题两条预定证据，共 16 条。每个模块列有 13 至 43 张卡。下一步可用同发行的模块候选和成员关系补充全文召回，分别核对识别正确模块与选中正确证据的结果。题集中已知的模块仅用于结果核对。目录核对回执为 `.runtime/bizatlas-v2/reference-module-r73-diagnosis.log`。
+
 逐题结果为 `.runtime/bizatlas-v2/v2-answer-evaluation-r73-bm25-before.json`、`v2-answer-evaluation-r80-holdout.json` 和 `v2-answer-evaluation-r81-holdout.json`。汇总为 `v2-answer-evaluation-summary.json`，R73 精确证据回读为 `reference-ranking-r73-analysis.log`。
