@@ -1,0 +1,97 @@
+package bizatlas.v2.graph;
+
+import java.net.URI;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.TimeUnit;
+
+import org.neo4j.driver.AuthTokens;
+import org.neo4j.driver.Config;
+import org.neo4j.driver.GraphDatabase;
+import org.neo4j.driver.Record;
+import org.neo4j.driver.Session;
+import org.neo4j.driver.SessionConfig;
+import tools.jackson.databind.ObjectMapper;
+
+/** 用独立 Neo4j 保存可重建的版本关系，并在本地验证多跳关系中的准确编码。 */
+public final class GraphProjection {
+    private static final String UPSERT = """
+            MERGE (g:ReferenceProjection {digest: $digest})
+            SET g.sequence = $sequence, g.root = $root, g.maxDepth = $depth
+            WITH g
+            UNWIND $nodes AS item
+            MERGE (v:ReferenceVersion {key: $digest + ':' + item.ref})
+            SET v.ref = item.ref, v.title = item.title, v.digest = $digest
+            WITH count(v) AS nodeCount
+            UNWIND $edges AS item
+            MATCH (a:ReferenceVersion {key: $digest + ':' + item.source})
+            MATCH (b:ReferenceVersion {key: $digest + ':' + item.target})
+            MERGE (a)-[r:REFERENCE_RELATION {key: $digest + ':' + item.ref}]->(b)
+            SET r.ref = item.ref, r.type = item.type, r.conditionsJson = item.conditionsJson,
+                r.reason = item.reason, r.strength = item.strength, r.declaredLevel = item.declaredLevel
+            RETURN nodeCount, count(r) AS edgeCount
+            """;
+    private static final String PATHS = """
+            MATCH (n:ReferenceVersion {key: $digest + ':' + $root})
+            MATCH p=(n)-[rels:REFERENCE_RELATION*1..3]->(target:ReferenceVersion)
+            WHERE length(p) <= $depth AND target.digest = $digest AND (target.ref = $target OR $target = '')
+            RETURN target.ref AS targetRef, [v IN nodes(p) | v.ref] AS versions,
+                   [r IN rels | r {.ref, .type, .conditionsJson, .reason, .strength, .declaredLevel}] AS edges
+            ORDER BY length(p), target.ref, [r IN rels | r.ref]
+            LIMIT 40
+            """;
+
+    private GraphProjection() {}
+
+    /** 投影维护只在本地命令交付。在线查询仍需要接入权威用途和撤回校验。 */
+    public static void main(String[] args) throws Exception {
+        if (args.length < 2 || args.length > 3 || !List.of("load", "paths").contains(args[0])
+                || "load".equals(args[0]) && args.length != 2) {
+            throw new IllegalArgumentException("参数为 load <snapshot> 或 paths <snapshot> [target-ref]");
+        }
+        var json = new ObjectMapper();
+        var graph = ReferenceGraph.read(Path.of(args[1]), json);
+        var endpoint = URI.create(System.getenv().getOrDefault("BIZATLAS_V2_NEO4J_URI", "bolt://127.0.0.1:17687"));
+        if (!"bolt".equals(endpoint.getScheme()) || !"127.0.0.1".equals(endpoint.getHost()) || endpoint.getRawUserInfo() != null) {
+            throw new IllegalArgumentException("本地投影验证只接受 Neo4j 回环地址");
+        }
+        var user = System.getenv().getOrDefault("BIZATLAS_V2_NEO4J_USER", "neo4j");
+        var password = System.getenv("BIZATLAS_V2_NEO4J_PASSWORD");
+        if (password == null || password.isBlank()) {
+            throw new IllegalArgumentException("需要 Neo4j 专用凭据");
+        }
+        var config = Config.builder().withConnectionTimeout(3, TimeUnit.SECONDS)
+                .withConnectionAcquisitionTimeout(5, TimeUnit.SECONDS)
+                .withMaxTransactionRetryTime(3, TimeUnit.SECONDS).build();
+        try (var driver = GraphDatabase.driver(endpoint, AuthTokens.basic(user, password), config);
+             var session = driver.session(SessionConfig.forDatabase("neo4j"))) {
+            var result = "load".equals(args[0]) ? load(session, graph, json) : paths(session, graph, args.length == 3 ? args[2] : "");
+            System.out.println(json.writeValueAsString(result));
+        }
+    }
+
+    private static Map<String, Object> load(Session session, ReferenceGraph graph, ObjectMapper json) {
+        session.run("CREATE CONSTRAINT reference_projection_digest IF NOT EXISTS FOR (g:ReferenceProjection) REQUIRE g.digest IS UNIQUE").consume();
+        session.run("CREATE CONSTRAINT reference_version_key IF NOT EXISTS FOR (v:ReferenceVersion) REQUIRE v.key IS UNIQUE").consume();
+        Map<String, Object> params = Map.of("digest", graph.graphSha256(), "sequence", graph.release().sequence(), "root", graph.root(),
+                "depth", graph.maxDepth(), "nodes", graph.nodes().stream().map(node -> Map.of("ref", node.ref(), "title", node.title())).toList(),
+                "edges", graph.edges().stream().map(edge -> edge.parameters(json)).toList());
+        return session.executeWrite(tx -> {
+            var counts = tx.run(UPSERT, params).single();
+            if (counts.get("nodeCount").asInt() != graph.nodes().size() || counts.get("edgeCount").asInt() != graph.edges().size()) {
+                throw new IllegalStateException("Neo4j 回执与精确关系投影不一致");
+            }
+            return Map.of("sequence", graph.release().sequence(), "graphSha256", graph.graphSha256(),
+                    "nodes", counts.get("nodeCount").asInt(), "edges", counts.get("edgeCount").asInt());
+        });
+    }
+
+    private static Map<String, Object> paths(Session session, ReferenceGraph graph, String target) {
+        Map<String, Object> params = Map.of("digest", graph.graphSha256(), "root", graph.root(), "depth", graph.maxDepth(), "target", target);
+        return session.executeRead(tx -> {
+            var paths = tx.run(PATHS, params).list(Record::asMap);
+            return Map.of("sequence", graph.release().sequence(), "graphSha256", graph.graphSha256(), "paths", paths);
+        });
+    }
+}

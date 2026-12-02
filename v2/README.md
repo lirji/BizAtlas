@@ -27,4 +27,6 @@ docker compose --env-file v2/.env -f v2/compose.yaml --profile isolated-db up -d
 
 选择 `BIZATLAS_V2_SEARCH_PROVIDER=mysql` 可通过目录服务对照真实 MySQL。配置 Elasticsearch 时启用 Compose 的 `search` profile，使用 `v2/scripts/rebuild-reference-search.py` 在独立命名空间构建，等待发行别名切换回执。应用进程传入 `elasticsearch`、选定别名和该别名的读 API Key。权威目录仍由 MySQL 保存。 [搜索实测](../docs/delivery/bizatlas-v2/SEARCH_VERIFICATION.md)
 
+图谱投影读取 V1 权威关系接口返回的快照。通过本机读者凭据运行 `v2/scripts/export-reference-graph.py 81 cap.plm.engineering-change@1 <snapshot>`，在回环 Neo4j 用 `java -jar v2/graph-projection/target/graph-projection-2.0.0-SNAPSHOT.jar load <snapshot>` 装载，再用 `paths <snapshot> scn.p2m.bom-route@1` 对照两跳路径。 [图谱实测](../docs/delivery/bizatlas-v2/GRAPH_VERIFICATION.md)
+
 [首条契约](../docs/delivery/bizatlas-v2/CONTRACTS.md) · [迁移进度](../docs/delivery/bizatlas-v2/PROGRESS_STATE.md)
