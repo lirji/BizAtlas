@@ -36,6 +36,10 @@ public final class GraphProjection {
             MATCH (n:ReferenceVersion {key: $digest + ':' + $root})
             MATCH p=(n)-[rels:REFERENCE_RELATION*1..3]->(target:ReferenceVersion)
             WHERE length(p) <= $depth AND target.digest = $digest AND (target.ref = $target OR $target = '')
+              AND none(v IN nodes(p) WHERE EXISTS {
+                  MATCH (withdrawn:ReferenceWithdrawal)
+                  WHERE withdrawn.key = $namespace + ':' + v.ref
+              })
             RETURN target.ref AS targetRef, [v IN nodes(p) | v.ref] AS versions,
                    [r IN rels | r {.ref, .type, .conditionsJson, .reason, .strength, .declaredLevel}] AS edges
             ORDER BY length(p), target.ref, [r IN rels | r.ref]
@@ -46,12 +50,17 @@ public final class GraphProjection {
 
     /** 投影维护只在本地命令交付。在线查询仍需要接入权威用途和撤回校验。 */
     public static void main(String[] args) throws Exception {
-        if (args.length < 2 || args.length > 3 || !List.of("load", "paths", "verified-path").contains(args[0])
-                || "load".equals(args[0]) && args.length != 2 || "verified-path".equals(args[0]) && args.length != 3) {
-            throw new IllegalArgumentException("参数为 load <snapshot>、paths <snapshot> [target-ref] 或 verified-path <snapshot> <target-ref>");
+        if (args.length < 1 || !switch (args[0]) {
+            case "consume-withdrawal" -> args.length == 1;
+            case "load" -> args.length == 2;
+            case "paths" -> args.length == 2 || args.length == 3;
+            case "verified-path" -> args.length == 3;
+            default -> false;
+        }) {
+            throw new IllegalArgumentException("参数为 load、paths、verified-path 或 consume-withdrawal");
         }
         var json = new ObjectMapper();
-        var graph = ReferenceGraph.read(Path.of(args[1]), json);
+        String namespace = GraphWithdrawal.namespace();
         var endpoint = URI.create(System.getenv().getOrDefault("BIZATLAS_V2_NEO4J_URI", "bolt://127.0.0.1:17687"));
         if (!"bolt".equals(endpoint.getScheme()) || !"127.0.0.1".equals(endpoint.getHost()) || endpoint.getRawUserInfo() != null) {
             throw new IllegalArgumentException("本地投影验证只接受 Neo4j 回环地址");
@@ -66,14 +75,19 @@ public final class GraphProjection {
                 .withMaxTransactionRetryTime(3, TimeUnit.SECONDS).build();
         try (var driver = GraphDatabase.driver(endpoint, AuthTokens.basic(user, password), config);
              var session = driver.session(SessionConfig.forDatabase("neo4j"))) {
+            if ("consume-withdrawal".equals(args[0])) {
+                System.out.println(json.writeValueAsString(Map.of("acknowledged", new GraphWithdrawal(json, namespace).consume(session))));
+                return;
+            }
+            var graph = ReferenceGraph.read(Path.of(args[1]), json);
             var result = switch (args[0]) {
                 case "load" -> load(session, graph, json);
                 case "verified-path" -> {
-                    var choices = paths(session, graph, args[2]);
+                    var choices = paths(session, graph, args[2], namespace);
                     yield response(graph, choices.isEmpty() || !new ProjectionAccess(json).canRead(graph, choices.getFirst())
                             ? List.of() : List.of(choices.getFirst()));
                 }
-                default -> response(graph, paths(session, graph, args.length == 3 ? args[2] : ""));
+                default -> response(graph, paths(session, graph, args.length == 3 ? args[2] : "", namespace));
             };
             System.out.println(json.writeValueAsString(result));
         }
@@ -95,8 +109,9 @@ public final class GraphProjection {
         });
     }
 
-    private static List<ProjectedPath> paths(Session session, ReferenceGraph graph, String target) {
-        Map<String, Object> params = Map.of("digest", graph.graphSha256(), "root", graph.root(), "depth", graph.maxDepth(), "target", target);
+    private static List<ProjectedPath> paths(Session session, ReferenceGraph graph, String target, String namespace) {
+        Map<String, Object> params = Map.of("digest", graph.graphSha256(), "root", graph.root(), "depth", graph.maxDepth(),
+                "target", target, "namespace", namespace);
         return session.executeRead(tx -> tx.run(PATHS, params).list(record -> new ProjectedPath(
                 record.get("targetRef").asString(), record.get("versions").asList(Value::asString),
                 record.get("edges").asList(Value::asMap))));

@@ -12,3 +12,9 @@
 受控的 `verified-path` 命令使用原有调用者令牌，将 Neo4j 选中的一条路径交给 V2 知识权威，检查当前账号、节点、关系、方向和修订。隔离 MySQL 中撤回其中一条边后，Neo4j 仍保留旧候选，实时确认路径已不返回内容，独立卡片仍可读。已验证错误方向和旧发行返回 404。图谱前端和 Graph RAG 仍需消费权威入口。
 
 原始证据为 `.runtime/bizatlas-v2/graph-export-r81.log`、`neo4j-native-download.log`、`neo4j-graph-r81.log`、`verified-graph-r81.log`。 [Neo4j Java Driver 兼容性](https://neo4j.com/docs/java-manual/current/install/) · [权威路径 API](CONTRACTS.md#权威精确成员检查)
+
+## 治理事件与重建
+
+实际 MySQL 撤回事务生成 `cap.p2m.bom-route@1` 的失效事件，经 RocketMQ 投递。在独立图谱治理命名空间中，Neo4j 断连时消费命令失败。连接恢复后消费四条消息，共保存三条唯一回执。其中一条是相同事件的重复投递，一条是乱序到达的较旧撤回。精确版本保留最高披露修订 82，下一次消费没有重复位点。
+
+经过该版本的两跳路径消失。无关业务路径与既有命名空间仍可查。重载同一快照保留 9 个历史节点和 8 条历史关系，已撤回路径仍被过滤。在线读取仍须通过权威检查。原始证据见 `.runtime/bizatlas-v2/governance-graph-r81.log` 与 `governance-graph-r81-receipt.json`。 [事务与投递](RECONCILIATION_VERIFICATION.md#治理撤回事件投递)
