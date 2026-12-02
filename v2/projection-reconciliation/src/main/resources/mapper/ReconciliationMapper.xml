@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="bizatlas.v2.reconciliation.ReconciliationMapper">
+    <insert id="create">
+        INSERT INTO reference_reconciliation(request_id, release_no, source_sha256, expected_modules)
+        VALUES (#{request.requestId}, #{request.releaseNo}, #{request.sourceSha256}, #{request.expectedModules})
+        ON DUPLICATE KEY UPDATE request_id=request_id
+    </insert>
+    <select id="lockRequest" resultType="bizatlas.v2.reconciliation.ReconciliationRequest">
+        SELECT request_id, release_no, source_sha256, expected_modules
+        FROM reference_reconciliation WHERE request_id=#{id} FOR UPDATE
+    </select>
+    <select id="findRequest" resultType="bizatlas.v2.reconciliation.ReconciliationRequest">
+        SELECT request_id, release_no, source_sha256, expected_modules
+        FROM reference_reconciliation WHERE request_id=#{id}
+    </select>
+    <insert id="createOutbox">
+        INSERT INTO reference_outbox(request_id,event_type,available_at) VALUES (#{id},#{type},UTC_TIMESTAMP(6))
+        ON DUPLICATE KEY UPDATE request_id=request_id
+    </insert>
+    <select id="nextOutbox" resultType="string">
+        SELECT request_id FROM reference_outbox
+        WHERE published_at IS NULL AND available_at &lt;= UTC_TIMESTAMP(6) AND attempt_count &lt; #{maxAttempts}
+        ORDER BY available_at,request_id LIMIT 1 FOR UPDATE SKIP LOCKED
+    </select>
+    <update id="claim">
+        UPDATE reference_outbox SET attempt_count=attempt_count+1,lease_token=#{token},
+            available_at=DATE_ADD(UTC_TIMESTAMP(6),INTERVAL 30 SECOND)
+        WHERE request_id=#{id} AND published_at IS NULL
+    </update>
+    <update id="published">
+        UPDATE reference_outbox SET published_at=UTC_TIMESTAMP(6),lease_token=NULL
+        WHERE request_id=#{id} AND published_at IS NULL AND lease_token=#{token}
+    </update>
+    <update id="retry">
+        UPDATE reference_outbox SET available_at=TIMESTAMPADD(SECOND,LEAST(POWER(2,LEAST(attempt_count,5)),30),UTC_TIMESTAMP(6)),
+            lease_token=NULL
+        WHERE request_id=#{id} AND published_at IS NULL AND lease_token=#{token}
+    </update>
+    <select id="received" resultType="boolean">
+        SELECT EXISTS(SELECT 1 FROM reference_inbox WHERE request_id=#{id})
+    </select>
+    <update id="saveReceipt">
+        UPDATE reference_reconciliation SET indexed_modules=#{indexed},matched_modules=#{matched},completed_at=UTC_TIMESTAMP(6)
+        WHERE request_id=#{id}
+    </update>
+    <insert id="receive">
+        INSERT INTO reference_inbox(request_id,event_type,received_at) VALUES (#{id},#{type},UTC_TIMESTAMP(6))
+    </insert>
+</mapper>

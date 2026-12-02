@@ -33,4 +33,6 @@ docker compose --env-file v2/.env -f v2/compose.yaml --profile isolated-db up -d
 
 参考素材投影使用 `java -jar v2/resource-projection/target/resource-projection-2.0.0-SNAPSHOT.jar store <png>` 返回内容摘要，`read <sha256> <new-file>` 回读并复核。提供本地对象目录或者回环 S3 专用桶。 [素材实测](../docs/delivery/bizatlas-v2/RESOURCE_VERIFICATION.md)
 
+搜索对账使用 `projection-reconciliation` 制品。通过 `enqueue <request-id> <snapshot>` 登记实际目录，`dispatch` 投递，`consume` 读取、核对并保存回执。三种操作使用同一专用库，消息只使用隔离 RocketMQ 的 `bizatlas_v2_reference_reconciliation`。 [可靠消息验证](../docs/delivery/bizatlas-v2/RECONCILIATION_VERIFICATION.md)
+
 [首条契约](../docs/delivery/bizatlas-v2/CONTRACTS.md) · [迁移进度](../docs/delivery/bizatlas-v2/PROGRESS_STATE.md)

@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: bizatlas-v2-projection-reconciliation
+  datasource:
+    url: ${BIZATLAS_V2_RECONCILIATION_JDBC_URL}
+    username: ${BIZATLAS_V2_RECONCILIATION_DB_USER}
+    password: ${BIZATLAS_V2_RECONCILIATION_DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 4
+      connection-timeout: 2500
+mybatis-plus:
+  mapper-locations: classpath:/mapper/*.xml

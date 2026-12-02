@@ -23,6 +23,7 @@
         <module>graph-projection</module>
         <module>resource-projection</module>
         <module>knowledge-authority</module>
+        <module>projection-reconciliation</module>
     </modules>
 
     <properties>
@@ -33,10 +34,16 @@
         <bucket4j.version>8.15.0</bucket4j.version>
         <lucene.version>10.3.2</lucene.version>
         <aws-sdk.version>2.59.11</aws-sdk.version>
+        <rocketmq.version>5.5.1</rocketmq.version>
     </properties>
 
     <dependencyManagement>
         <dependencies>
+            <dependency>
+                <groupId>org.apache.rocketmq</groupId>
+                <artifactId>rocketmq-client</artifactId>
+                <version>${rocketmq.version}</version>
+            </dependency>
             <dependency>
                 <groupId>software.amazon.awssdk</groupId>
                 <artifactId>bom</artifactId>
