@@ -16,6 +16,12 @@
 
 `ReconciliationMysqlTest` 在 Maven 验证中通过 Testcontainers 启动一次性 MySQL 8.4.11。实际覆盖 V001 升级、两类失败、并发同键补投、拒绝过期租约确认及最终消费。具备 Docker 的机器随 `mvn -f v2/pom.xml -pl projection-reconciliation -am test` 执行。缺少 Docker 时该项会显示为跳过。首次本机实测一项通过、零跳过，日志为 `.runtime/bizatlas-v2/reconciliation-testcontainers.log`。 [Testcontainers MySQL](https://java.testcontainers.org/modules/databases/mysql/)
 
+## 首次投递前的任务控制
+
+执行器支持 `control <request-id> <command-id> <pause|resume|cancel> <reason>`。`status` 返回 `PAUSED` 或 `CANCELLED`。首次领取前可暂停，恢复后沿用同一请求和事件标识。暂停中或尚未领取的活跃请求可取消。领取后由原投递租约和失败补投规则处理。控制变更和审计在同一 MySQL 事务提交，同键同参回读原回执，同键异参拒绝。
+
+真实 MySQL 从 V001 升至 V004，原八次尝试保留为 `ACTIVE` 并沿既有规则报告租约过期。并发暂停只提交一条审计，撤去审计写权后状态回滚。暂停期间实际未领取。恢复后经真实 RocketMQ 和 Elasticsearch 核对 175/175。另一个请求取消后，向隔离的实际队列投递相同的迟到事件，消费位点推进，业务 Inbox 与对账结果仍为空。证据为 `.runtime/bizatlas-v2/reconciliation-controls-r81.log`、同名 `-receipt.json` 和 `reconciliation-controls-upgrade-r81.log`。
+
 ## 消费死信
 
 消费时区分 `MALFORMED_EVENT` 和 `REQUEST_MISMATCH`。死信保存在 MySQL，包含物理消息定位、正文 SHA-256 和失败编码。`failures` 返回最近 100 个回执。相同物理消息重拉复用原回执。只有死信已落库、正常消息已完成时才确认批次。依赖暂时失联时保留批次供重拉。演练可用 `BIZATLAS_V2_RECONCILIATION_TOPIC` 追加小写字母和数字后缀，生产者及消费者组随之隔离。

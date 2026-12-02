@@ -2,6 +2,7 @@ package bizatlas.v2.reconciliation;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
@@ -15,6 +16,9 @@ class ReconciliationStore {
     private static final String FAILED = "FAILED";
     private static final String DISPATCH_ERROR = "DISPATCH_ERROR";
     private static final String LEASE_EXPIRED = "LEASE_EXPIRED";
+    private static final String ACTIVE = "ACTIVE";
+    private static final String PAUSED = "PAUSED";
+    private static final String CANCELLED = "CANCELLED";
     private final ReconciliationMapper mapper;
     private final TransactionTemplate transaction;
 
@@ -80,10 +84,7 @@ class ReconciliationStore {
     Replay replay(String requestId, String command, String reason) {
         requireUuid(requestId);
         requireUuid(command);
-        if (reason.isBlank() || reason.codePointCount(0, reason.length()) > 200
-                || reason.codePoints().anyMatch(Character::isISOControl)) {
-            throw new IllegalArgumentException("补投递原因需要 1 至 200 个可打印字符");
-        }
+        requireReason(reason, "补投递");
         return transaction.execute(status -> {
             if (mapper.lockRequest(requestId) == null) {
                 throw new IllegalArgumentException("未找到参考目录对账请求");
@@ -104,10 +105,36 @@ class ReconciliationStore {
         });
     }
 
+    /** 首次发送前允许停止领取或取消，已有投递执行权的请求保留原处理语义。 */
+    Control control(String requestId, String command, String actionCode, String reason) {
+        requireUuid(requestId);
+        requireUuid(command);
+        requireReason(reason, "对账控制");
+        var action = Action.valueOf(actionCode.toUpperCase(Locale.ROOT));
+        return transaction.execute(status -> {
+            if (mapper.lockRequest(requestId) == null) {
+                throw new IllegalArgumentException("未找到参考目录对账请求");
+            }
+            var previous = mapper.findControl(requestId, command);
+            if (previous != null) {
+                if (!previous.reason().equals(reason) || !previous.actionCode().equals(action.code)) {
+                    throw new IllegalArgumentException("对账控制操作标识已用于不同输入");
+                }
+                return previous;
+            }
+            String prior = controlState(requestId);
+            if (!action.canApply(prior) || mapper.control(requestId, prior, action.next) != 1) {
+                throw new IllegalStateException("对账请求已进入首次投递或当前状态不接受该控制");
+            }
+            mapper.recordControl(requestId, command, action.code, prior, action.next, reason);
+            return mapper.findControl(requestId, command);
+        });
+    }
+
     /** 到达消息必须与该数据库中的请求一致，已入账的事件直接提交消费位点。 */
     boolean shouldReconcile(ReconciliationRequest request) {
         verify(request, mapper.findRequest(request.requestId()));
-        return !mapper.received(request.requestId());
+        return ACTIVE.equals(controlState(request.requestId())) && !mapper.received(request.requestId());
     }
 
     /** 落库后才返回消费者控制流。异常时保留当前批次的 MQ 位点。 */
@@ -124,11 +151,26 @@ class ReconciliationStore {
     void complete(ReconciliationRequest request, ProjectionCounts counts) {
         transaction.executeWithoutResult(status -> {
             verify(request, mapper.lockRequest(request.requestId()));
-            if (!mapper.received(request.requestId())) {
+            if (ACTIVE.equals(controlState(request.requestId())) && !mapper.received(request.requestId())) {
                 mapper.saveReceipt(request.requestId(), counts.total(), counts.matching());
                 mapper.receive(request.requestId(), ReconciliationRequest.EVENT_TYPE);
             }
         });
+    }
+
+    private String controlState(String id) {
+        String state = mapper.controlState(id);
+        if (state == null) {
+            throw new IllegalStateException("对账请求缺少原投递记录");
+        }
+        return state;
+    }
+
+    private static void requireReason(String reason, String operation) {
+        if (reason == null || reason.isBlank() || reason.codePointCount(0, reason.length()) > 200
+                || reason.codePoints().anyMatch(Character::isISOControl)) {
+            throw new IllegalArgumentException(operation + "原因需要 1 至 200 个可打印字符");
+        }
     }
 
     private static void verify(ReconciliationRequest event, ReconciliationRequest stored) {
@@ -150,6 +192,28 @@ class ReconciliationStore {
                     LocalDateTime failedAt, LocalDateTime completedAt) {}
     record Replay(String requestId, String commandId, long replayGeneration, String previousFailureCode,
                   String reason, LocalDateTime replayedAt) {}
+    record Control(String requestId, String commandId, String actionCode, String priorState, String resultingState,
+                   String reason, LocalDateTime controlledAt) {}
+
+    private enum Action {
+        PAUSE("PAUSE", PAUSED), RESUME("RESUME", ACTIVE), CANCEL("CANCEL", CANCELLED);
+
+        private final String code;
+        private final String next;
+
+        Action(String code, String next) {
+            this.code = code;
+            this.next = next;
+        }
+
+        private boolean canApply(String state) {
+            return switch (this) {
+                case PAUSE -> ACTIVE.equals(state);
+                case RESUME -> PAUSED.equals(state);
+                case CANCEL -> ACTIVE.equals(state) || PAUSED.equals(state);
+            };
+        }
+    }
 
     static final class RequestMismatch extends IllegalArgumentException {
         RequestMismatch() {

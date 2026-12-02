@@ -20,6 +20,11 @@ interface ReconciliationMapper {
     void retry(@Param("id") String id, @Param("token") String token, @Param("maxAttempts") int maxAttempts,
                @Param("failureCode") String failureCode);
     ReconciliationStore.Delivery delivery(@Param("id") String id);
+    String controlState(@Param("id") String id);
+    int control(@Param("id") String id, @Param("prior") String prior, @Param("result") String result);
+    ReconciliationStore.Control findControl(@Param("id") String id, @Param("command") String command);
+    void recordControl(@Param("id") String id, @Param("command") String command, @Param("action") String action,
+                       @Param("prior") String prior, @Param("result") String result, @Param("reason") String reason);
     ReconciliationStore.Replay findReplay(@Param("id") String id, @Param("command") String command);
     int requeue(@Param("id") String id);
     void recordReplay(@Param("id") String id, @Param("command") String command, @Param("generation") long generation,

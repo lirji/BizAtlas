@@ -1,6 +1,7 @@
 package bizatlas.v2.reconciliation;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -83,6 +84,30 @@ class ReconciliationMysqlTest {
             assertEquals("COMPLETED", completed.state());
             assertEquals(10, completed.totalAttempts());
             assertEquals(1, completed.replayGeneration());
+
+            var paused = request();
+            store.enqueue(paused);
+            var pauseKey = UUID.randomUUID().toString();
+            var pause = store.control(paused.requestId(), pauseKey, "pause", "计划停机");
+            assertEquals("PAUSED", store.delivery(paused.requestId()).state());
+            assertNull(store.claim());
+            assertEquals(pause, store.control(paused.requestId(), pauseKey, "pause", "计划停机"));
+            assertThrows(IllegalArgumentException.class, () -> store.control(paused.requestId(), pauseKey, "cancel", "计划停机"));
+            store.control(paused.requestId(), UUID.randomUUID().toString(), "resume", "恢复对账");
+            var dispatched = store.claim();
+            assertEquals(paused.requestId(), dispatched.requestId());
+            assertThrows(IllegalStateException.class, () -> store.control(paused.requestId(), UUID.randomUUID().toString(), "cancel", "已领取"));
+            store.confirm(dispatched);
+            store.complete(paused, new ReconciliationStore.ProjectionCounts(175, 175));
+
+            var cancelled = request();
+            store.enqueue(cancelled);
+            store.control(cancelled.requestId(), UUID.randomUUID().toString(), "cancel", "跳过过时对账");
+            assertEquals("CANCELLED", store.delivery(cancelled.requestId()).state());
+            assertNull(store.claim());
+            assertFalse(store.shouldReconcile(cancelled));
+            store.complete(cancelled, new ReconciliationStore.ProjectionCounts(175, 175));
+            assertEquals("CANCELLED", store.delivery(cancelled.requestId()).state());
         }
     }
 

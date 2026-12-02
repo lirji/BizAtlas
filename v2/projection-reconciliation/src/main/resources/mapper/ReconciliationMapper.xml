@@ -20,7 +20,7 @@
     </insert>
     <select id="expired" resultType="string">
         SELECT request_id FROM reference_outbox
-        WHERE published_at IS NULL AND failed_at IS NULL AND attempt_count &gt;= #{maxAttempts}
+        WHERE control_state='ACTIVE' AND published_at IS NULL AND failed_at IS NULL AND attempt_count &gt;= #{maxAttempts}
           AND available_at &lt;= UTC_TIMESTAMP(6)
         ORDER BY available_at,request_id LIMIT 32 FOR UPDATE SKIP LOCKED
     </select>
@@ -31,14 +31,14 @@
     </update>
     <select id="nextOutbox" resultType="string">
         SELECT request_id FROM reference_outbox
-        WHERE published_at IS NULL AND failed_at IS NULL
+        WHERE control_state='ACTIVE' AND published_at IS NULL AND failed_at IS NULL
           AND available_at &lt;= UTC_TIMESTAMP(6) AND attempt_count &lt; #{maxAttempts}
         ORDER BY available_at,request_id LIMIT 1 FOR UPDATE SKIP LOCKED
     </select>
     <update id="claim">
         UPDATE reference_outbox SET attempt_count=attempt_count+1,total_attempts=total_attempts+1,lease_token=#{token},
             available_at=DATE_ADD(UTC_TIMESTAMP(6),INTERVAL 30 SECOND)
-        WHERE request_id=#{id} AND published_at IS NULL AND failed_at IS NULL
+        WHERE request_id=#{id} AND control_state='ACTIVE' AND published_at IS NULL AND failed_at IS NULL
     </update>
     <update id="published">
         UPDATE reference_outbox SET published_at=UTC_TIMESTAMP(6),lease_token=NULL,last_failure_code=NULL
@@ -54,6 +54,7 @@
         SELECT o.request_id,
             CASE
                 WHEN r.completed_at IS NOT NULL THEN 'COMPLETED'
+                WHEN o.control_state&lt;&gt;'ACTIVE' THEN o.control_state
                 WHEN o.published_at IS NOT NULL THEN 'PUBLISHED'
                 WHEN o.failed_at IS NOT NULL THEN 'FAILED'
                 WHEN o.lease_token IS NOT NULL AND o.available_at &gt; UTC_TIMESTAMP(6) THEN 'LEASED'
@@ -64,6 +65,22 @@
         FROM reference_outbox o JOIN reference_reconciliation r USING (request_id)
         WHERE o.request_id=#{id}
     </select>
+    <select id="controlState" resultType="string">
+        SELECT control_state FROM reference_outbox WHERE request_id=#{id}
+    </select>
+    <update id="control">
+        UPDATE reference_outbox SET control_state=#{result},available_at=UTC_TIMESTAMP(6)
+        WHERE request_id=#{id} AND control_state=#{prior} AND total_attempts=0
+          AND published_at IS NULL AND failed_at IS NULL AND lease_token IS NULL
+    </update>
+    <select id="findControl" resultType="bizatlas.v2.reconciliation.ReconciliationStore$Control">
+        SELECT request_id,command_id,action_code,prior_state,resulting_state,reason,controlled_at
+        FROM reference_outbox_control WHERE request_id=#{id} AND command_id=#{command}
+    </select>
+    <insert id="recordControl">
+        INSERT INTO reference_outbox_control(request_id,command_id,action_code,prior_state,resulting_state,reason)
+        VALUES (#{id},#{command},#{action},#{prior},#{result},#{reason})
+    </insert>
     <select id="findReplay" resultType="bizatlas.v2.reconciliation.ReconciliationStore$Replay">
         SELECT request_id,command_id,replay_generation,previous_failure_code,reason,replayed_at
         FROM reference_outbox_replay WHERE request_id=#{id} AND command_id=#{command}

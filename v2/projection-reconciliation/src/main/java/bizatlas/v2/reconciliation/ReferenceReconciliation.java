@@ -27,13 +27,14 @@ public class ReferenceReconciliation {
     private static final String CONSUMER = "bizatlas_v2_projection_reconciliation";
     private static final int EVENT_LIMIT_BYTES = 1024;
     private static final Map<String, Integer> COMMAND_ARGUMENTS = Map.of(
-            "enqueue", 3, "dispatch", 1, "consume", 1, "serve", 1, "status", 2, "replay", 4, "failures", 1, "check", 2);
+            "enqueue", 3, "dispatch", 1, "consume", 1, "serve", 1, "status", 2, "replay", 4, "failures", 1, "check", 2, "control", 5);
 
     /** 即时对账走搜索只读路径。状态命令只连接隔离 V2 专用库。 */
     public static void main(String[] args) throws Exception {
         if (args.length == 0 || args.length != COMMAND_ARGUMENTS.getOrDefault(args[0], 0)) {
             throw new IllegalArgumentException("参数为 enqueue <request-id> <snapshot>、dispatch、consume、serve、"
-                    + "status <request-id>、replay <request-id> <command-id> <reason>、failures 或 check <snapshot>");
+                    + "status <request-id>、replay <request-id> <command-id> <reason>、failures、check <snapshot> 或 "
+                    + "control <request-id> <command-id> <pause|resume|cancel> <reason>");
         }
         var json = new ObjectMapper();
         if ("check".equals(args[0])) {
@@ -70,6 +71,7 @@ public class ReferenceReconciliation {
                 case "consume" -> System.out.println(consume(store, json));
                 case "status" -> System.out.println(json.writeValueAsString(store.delivery(args[1])));
                 case "replay" -> System.out.println(json.writeValueAsString(store.replay(args[1], args[2], args[3])));
+                case "control" -> System.out.println(json.writeValueAsString(store.control(args[1], args[2], args[3], args[4])));
                 case "failures" -> System.out.println(json.writeValueAsString(store.failures()));
                 default -> throw new IllegalStateException();
             }
