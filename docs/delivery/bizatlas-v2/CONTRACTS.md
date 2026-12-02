@@ -50,7 +50,13 @@
 
 `GET /api/v2/production/drafts`、`GET /api/v2/production/drafts/{id}` 和 `GET /api/v2/production/drafts/{id}/images/{asset}` 要求 `production.draft.read`。按 JWT 原始发行者和主体查绑定，核对当前工作空间管理员资格及草稿作者。工作空间由 `workspace` 选择，缺省沿用 V1 顺序。
 
-列表返回最近 100 项的工作版次、已保存的内容及精确基准，详情增加图片许可等元数据。旧稿缺少结构化内容块时保留 `blocks: null`。图片返回源 PNG 与 `Cache-Control: no-store`。身份或工作空间失权返回 403，其他作者的草稿、精确基准撤回及缺失素材返回 404。基准状态在同版影子快照中验证，跨服务实时基准披露、草稿保存和审核提交继续迁移。 [R81 证据](SHADOW_VERIFICATION.md#生产工作草稿)
+列表返回最近 100 项的工作版次、已保存的内容及精确基准，详情增加图片许可等元数据。旧稿缺少结构化内容块时保留 `blocks: null`。图片返回源 PNG 与 `Cache-Control: no-store`。身份或工作空间失权返回 403，其他作者的草稿、精确基准撤回及缺失素材返回 404。基准状态在同版影子快照中验证。 [R81 证据](SHADOW_VERIFICATION.md#生产工作草稿)
+
+## 工作草稿保存演练
+
+`PUT /api/v2/production/drafts/{id}` 要求 `production.draft.write` 及当前空间的管理员资格。请求沿用 V1 的 `revision`、`base` 和 `content`。按当前探索发行校验分类，从已有知识起草时固定精确基准。创建传修订 0，成功返回 1。编辑按工作修订条件更新，正文与基准相同的重放返回原保存结果。
+
+修订冲突返回 409，工作稿或基准缺失返回 404，无效输入返回 400，事务失败返回 503。成功保存与审计一起提交。写入默认关闭，启用时要求独立 `bizatlas_v2_production_write_*` 回环库。审核提交与跨服务实时基准权留待后续迁移。 [R81 写入证据](SHADOW_VERIFICATION.md#工作草稿保存演练)
 
 ## 本机参考网关
 

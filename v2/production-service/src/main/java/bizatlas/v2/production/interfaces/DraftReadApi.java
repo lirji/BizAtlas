@@ -1,14 +1,15 @@
 package bizatlas.v2.production.interfaces;
 
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 
+import bizatlas.draft.DraftContent;
 import bizatlas.v2.production.application.DraftReadStore;
 import bizatlas.v2.production.application.DraftReads;
 import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataAccessException;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpMethod;
@@ -35,7 +36,7 @@ import tools.jackson.databind.ObjectMapper;
 @RestController
 class DraftReadApi {
     private static final String ROOT = "/api/v2/production/drafts";
-    private static final String DETAIL = ROOT + "/{id}";
+    static final String DETAIL = ROOT + "/{id}";
     private static final String IMAGE = DETAIL + "/images/{asset}";
     private final DraftReads reads;
     private final ObjectMapper json;
@@ -50,14 +51,14 @@ class DraftReadApi {
     Listing list(@AuthenticationPrincipal Jwt caller, @RequestParam(required = false) String workspace) {
         validateWorkspace(workspace);
         var found = require(reads.list(caller.getClaimAsString("iss"), caller.getSubject(), workspace));
-        return new Listing(found.workspace(), found.drafts().stream().map(this::project).toList());
+        return new Listing(found.workspace(), found.drafts().stream().map(draft -> project(draft, json)).toList());
     }
 
     /** 返回已存工作版正文、基准和许可登记。 */
     @GetMapping(DETAIL)
     Draft detail(@AuthenticationPrincipal Jwt caller, @RequestParam(required = false) String workspace, @PathVariable String id) {
         validateWorkspace(workspace);
-        return project(require(reads.detail(caller.getClaimAsString("iss"), caller.getSubject(), workspace, resourceId(id))));
+        return project(require(reads.detail(caller.getClaimAsString("iss"), caller.getSubject(), workspace, resourceId(id))), json);
     }
 
     /** 返回原稿字节，避免共享缓存保留受限草稿。 */
@@ -70,19 +71,19 @@ class DraftReadApi {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).contentType(MediaType.IMAGE_PNG).body(png.bytes());
     }
 
-    private Draft project(DraftReads.Detail detail) {
+    static Draft project(DraftReads.Detail detail, ObjectMapper json) {
         var draft = detail.draft();
         // 旧草稿可能早于结构化块字段，维持旧接口以 null 回传的语义。
-        var payload = json.readValue(draft.payload(), Content.class);
+        var payload = json.readValue(draft.payload(), DraftContent.class);
         if (payload == null) {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE);
         }
-        var base = draft.baseId() == null ? null : new Base(draft.baseId(), draft.baseVersion(), draft.baseRelease());
+        var base = draft.base();
         var images = detail.images().stream().map(Image::from).toList();
         return new Draft(draft.id(), draft.revision(), base, payload, images);
     }
 
-    private static String resourceId(String raw) {
+    static String resourceId(String raw) {
         try {
             String canonical = UUID.fromString(raw).toString();
             if (canonical.equals(raw)) {
@@ -94,7 +95,7 @@ class DraftReadApi {
         throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
     }
 
-    private static void validateWorkspace(String workspace) {
+    static void validateWorkspace(String workspace) {
         if (workspace != null && (workspace.isBlank() || workspace.length() > 191)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         }
@@ -114,11 +115,7 @@ class DraftReadApi {
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).build();
     }
 
-    record Base(String id, long version, long release) {}
-    record Content(String title, String summary, String scope, String type, String topic, String domain,
-                   Map<String, String> fields, List<Block> blocks) {}
-    record Block(String kind, String title, List<String> columns, List<List<String>> rows) {}
-    record Draft(String id, long revision, Base base, Content content, List<Image> images) {}
+    record Draft(String id, long revision, DraftReadStore.Base base, DraftContent content, List<Image> images) {}
     record Listing(String workspace, List<Draft> items) {}
     record Image(String id, String caption, String alt, String reuse, String sourceUrl, String permissionNote) {
         static Image from(DraftReadStore.Image row) {
@@ -129,14 +126,20 @@ class DraftReadApi {
     @Configuration(proxyBeanMethods = false)
     static class Security {
         @Bean
-        SecurityFilterChain productionSecurity(HttpSecurity http) throws Exception {
+        SecurityFilterChain productionSecurity(HttpSecurity http,
+                @Value("${bizatlas.production.draft-write-enabled:false}") boolean writeEnabled) throws Exception {
             return http.csrf(csrf -> csrf.disable())
                     .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                    .authorizeHttpRequests(request -> request
+                    .authorizeHttpRequests(request -> {
+                        if (writeEnabled) {
+                            request.requestMatchers(HttpMethod.PUT, DETAIL).hasAuthority("SCOPE_production.draft.write");
+                        }
+                        request
                             .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                             .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/readiness").permitAll()
                             .requestMatchers(HttpMethod.GET, ROOT, DETAIL, IMAGE).hasAuthority("SCOPE_production.draft.read")
-                            .anyRequest().denyAll())
+                            .anyRequest().denyAll();
+                    })
                     .oauth2ResourceServer(server -> server.jwt(Customizer.withDefaults()))
                     .build();
         }

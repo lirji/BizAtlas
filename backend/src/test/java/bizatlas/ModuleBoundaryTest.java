@@ -32,12 +32,13 @@ class ModuleBoundaryTest {
             Map.entry("common", Set.of()),
             Map.entry("configuration", Set.of()),
             Map.entry("contract", Set.of()),
+            Map.entry("draft", Set.of()),
             // 算式只做十进制运算，知识取证与业务决策留在调用方模块。
             Map.entry("formula", Set.of()),
             Map.entry("identity", Set.of("common", "configuration")),
             Map.entry("knowledge", Set.of("catalog", "common", "identity")),
             Map.entry("planning", Set.of("catalog", "common", "identity", "knowledge")),
-            Map.entry("publication", Set.of("assistant", "catalog", "common", "configuration", "identity", "knowledge")));
+            Map.entry("publication", Set.of("assistant", "catalog", "common", "configuration", "draft", "identity", "knowledge")));
 
     @Test
     void reportProductionSourceQuality() throws Exception {

@@ -10,6 +10,7 @@ import tools.jackson.databind.ObjectMapper;
 import bizatlas.assistant.AssistantHistory;
 import bizatlas.assistant.AssistantModel;
 import bizatlas.common.ApiError;
+import bizatlas.draft.DraftContent;
 import bizatlas.identity.PolicyFence;
 import bizatlas.knowledge.AtlasRead;
 
@@ -176,13 +177,13 @@ class ContentTasks {
         Input original = stored.input();
         // 关联的助手回答仍须可读。外部请求仅发送编辑者本次确认的任务及资料。
         String context = original.session() == null ? "" : gap(login, workspace, original);
-        DraftEditor.Content pending;
+        DraftContent pending;
         try {
             var candidate = model.generateDraft(json.writeValueAsString(row("title", work.task().title(), "type", input.type(),
                     "topic", input.topic(), "note", original.note(), "gap", configuration.external() ? "" : context, "authorizedMaterial", input.material())), fields);
             var body = new TreeMap<String, String>();
             for (String field : fields) body.put(field, candidate.path("fields").path(field).asText(""));
-            pending = editor.checked(new DraftEditor.Content(work.task().title(), candidate.path("summary").asText(""),
+            pending = editor.checked(new DraftContent(work.task().title(), candidate.path("summary").asText(""),
                     candidate.path("scope").asText(""), input.type(), input.topic(), input.domain(), body, List.of()));
         } catch (AssistantModel.Failure failure) {
             throw PublicationProblems.modelFailure(failure);

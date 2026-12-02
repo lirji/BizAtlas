@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;
 
 import bizatlas.common.ApiError;
+import bizatlas.draft.DraftContent;
 import bizatlas.identity.PolicyFence;
 import bizatlas.knowledge.AtlasRead;
 import bizatlas.knowledge.KnowledgeLifecycle;
@@ -41,7 +42,7 @@ class EditorReview {
     record Submit(long revision, List<String> images) {}
     record Decision(Action action, String reason) {}
     record Publication(String id, long version, long release) {}
-    record Review(long id, String draft, long revision, Content content, List<Image> images, String status, String reason,
+    record Review(long id, String draft, long revision, DraftContent content, List<Image> images, String status, String reason,
                   Publication publication, Base base) {}
 
     private final ReviewMapper reviews;
@@ -175,7 +176,7 @@ class EditorReview {
         long headId = head.id();
         long taxonomy = head.taxonomyId();
         var snapshot = project(space, review);
-        Content content = snapshot.content();
+        DraftContent content = snapshot.content();
         Base base = snapshot.base();
         if (base != null && drafts.base(new Target(space, review.author(), review.draft()),
                 base.id(), base.version(), base.release(), content.type()) == null) throw ApiError.changed();
@@ -245,7 +246,7 @@ class EditorReview {
         var draft = drafts.draft(new Target(space, review.author(), review.draft()));
         Base base = draft.baseId() == null ? null : new Base(draft.baseId(), draft.baseVersion(), draft.baseRelease());
         Publication publication = review.vid() == null ? null : new Publication(review.stableId(), review.version(), review.release());
-        return new Review(review.id(), review.draft(), review.revision(), json.readValue(review.payload(), Content.class),
+        return new Review(review.id(), review.draft(), review.revision(), json.readValue(review.payload(), DraftContent.class),
                 images(space, review).stream().map(Image::from).toList(), review.status(), review.reason(), publication, base);
     }
 

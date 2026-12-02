@@ -42,3 +42,11 @@ Keycloak 26.8.2 使用独立 MySQL 库。浏览器经 Authorization Code + PKCE 
 从同版 R81 恢复点把真实草稿、附件和同工作空间的权限及基准复制到独立数据库。用 SELECT 账号启动 V2，比较 V1 的列表、详情、精确基准和许可元数据，均等值。原图为 49690 字节，逐字节等值，摘要保存在 `.runtime/bizatlas-v2/production-r81-receipt.json`。
 
 读取角色返回 403，模拟授予同一账号管理员权限后列表仍为空，他人草稿及附件仍返回 404。演练库撤回真实草稿的基准并推进策略修订后，已开始的图片请求等待约 1.51 秒并返回 404。V1 原稿和图片复读相同。演练证据为 `.runtime/bizatlas-v2/production-r81-final.log`。 [接口](CONTRACTS.md#生产工作草稿)
+
+## 工作草稿保存演练
+
+独立生产写入副本装入真实 R81 草稿、旧版精确基准及当前分类。V1 与 V2 复用同一份正文规则。以无审计 INSERT 权限的账号提交实际草稿编辑，返回 503，原修订、正文和附件全部保持原值。允许写入后，同一修订的两个不同命令并发返回 200 和 409，仅落一次新修订及一条审计。重放成功请求返回同一内容，创建与重放也只存一条审计。错误基准、分类、正文键、读者及缺作用域均被拒绝。
+
+在实际 MySQL 事务撤回基准时，保存等待约 1.46 秒后返回 404。已存修订保留，V1 草稿和图片等值。写入开关与只读命名空间组合时启动失败。实测为 `.runtime/bizatlas-v2/production-write-r81.log`、`production-write-r81-receipt.json` 和 `production-write-guard.log`。 [契约](CONTRACTS.md#工作草稿保存演练)
+
+用当次 V1 源码在独立验收库恢复完整 R81 备份。原 `AtlasMysqlTest` 在该副本验证草稿创建、审核、发行、授权、历史及项目，执行通过。共享开发 MySQL 在两个补充回归同时启动时触发容器内存限制并自动恢复。停止并行回归后确认共享副本 R81 和日常入口均可回读。记录为 `.runtime/bizatlas-v2/v1-shared-draft-acceptance.log` 与 `v1-after-shared-mysql-oom.log`。

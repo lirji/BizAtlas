@@ -16,6 +16,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 import bizatlas.common.ApiError;
+import bizatlas.draft.DraftContent;
 import bizatlas.identity.PolicyFence;
 import bizatlas.knowledge.AtlasRead;
 import bizatlas.knowledge.EvidenceLevel;
@@ -255,11 +256,11 @@ class EditorImports {
         return new Validation(State.READY, null, path, null);
     }
 
-    private DraftEditor.Content content(JsonNode card) {
+    private DraftContent content(JsonNode card) {
         var classification = card.path("classification");
         var body = new TreeMap<String, String>();
         fields(card.path("body")).forEach(field -> body.put(field.getKey(), field.getValue().asText("")));
-        return new DraftEditor.Content(textField(card, "title"), textField(card, "summary"), textField(card, "scope"), textField(card, "type"),
+        return new DraftContent(textField(card, "title"), textField(card, "summary"), textField(card, "scope"), textField(card, "type"),
                 textField(classification, "topic"), textField(classification, "domain"), body, List.of());
     }
 

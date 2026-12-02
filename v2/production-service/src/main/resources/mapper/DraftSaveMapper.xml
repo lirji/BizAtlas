@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="bizatlas.v2.production.infrastructure.DraftSaveMapper">
+    <select id="lockEpoch" resultType="long" useCache="false" flushCache="true">
+        SELECT epoch FROM policy_clock WHERE id=1 FOR UPDATE
+    </select>
+    <select id="classificationCatalog" resultType="string">
+        SELECT CAST(c.payload AS CHAR)
+        FROM release_head h JOIN release_collection rc ON rc.manifest_id=h.manifest_id
+        JOIN collection_version c ON c.id=rc.collection_id
+        WHERE h.workspace_id=#{scope.workspaceId} AND h.channel='EXPLORE' AND c.workspace_id=h.workspace_id
+          AND c.kind='CATALOG' AND c.state&lt;&gt;'WITHDRAWN'
+    </select>
+    <select id="visibleBase" resultType="long">
+        SELECT v.id FROM release_manifest m JOIN release_card c ON c.manifest_id=m.id
+        JOIN knowledge_version v ON v.id=c.version_id JOIN knowledge_item k ON k.id=v.item_id
+        WHERE m.workspace_id=#{scope.workspaceId} AND m.channel='EXPLORE' AND m.sequence_no=#{base.release}
+          AND k.workspace_id=m.workspace_id AND k.stable_id=#{base.id} AND v.version_no=#{base.version}
+          AND k.type_code=#{type} AND v.state IN ('DRAFT','IN_REVIEW','PUBLISHED','DEPRECATED')
+    </select>
+    <select id="exists" resultType="boolean">
+        SELECT EXISTS(SELECT 1 FROM knowledge_draft WHERE workspace_id=#{scope.workspaceId}
+          AND author_account_id=#{scope.authorId} AND id=#{id})
+    </select>
+    <insert id="create">
+        INSERT INTO knowledge_draft(id,workspace_id,author_account_id,base_version_id,base_release,revision,payload,saved_at)
+        VALUES(#{id},#{scope.workspaceId},#{scope.authorId},#{base,jdbcType=BIGINT},#{release,jdbcType=INTEGER},
+          1,CAST(#{payload} AS JSON),UTC_TIMESTAMP(6))
+    </insert>
+    <update id="advance">
+        UPDATE knowledge_draft SET payload=CAST(#{payload} AS JSON),revision=revision+1,saved_at=UTC_TIMESTAMP(6)
+        WHERE workspace_id=#{scope.workspaceId} AND author_account_id=#{scope.authorId} AND id=#{id} AND revision=#{revision}
+    </update>
+    <insert id="audit">
+        INSERT INTO audit_event(workspace_id,actor_id,action_code,target_ref,result_ref,created_at)
+        VALUES(#{scope.workspaceId},#{scope.authorId},'SAVE_WORKING_DRAFT',#{id},#{result},UTC_TIMESTAMP(6))
+    </insert>
+</mapper>

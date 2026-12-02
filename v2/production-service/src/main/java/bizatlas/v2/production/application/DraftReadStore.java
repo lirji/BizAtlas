@@ -24,7 +24,13 @@ public interface DraftReadStore {
     Binary image(Scope scope, String id, String asset);
 
     record Scope(long workspaceId, String workspaceKey, long authorId, boolean administrator) {}
-    record Draft(String id, long revision, String payload, String baseId, Long baseVersion, Long baseRelease) {}
+    record Base(String id, long version, long release) {}
+    record Draft(String id, long revision, String payload, String baseId, Long baseVersion, Long baseRelease) {
+        /** 历史工作稿允许无基准。 */
+        public Base base() {
+            return baseId == null ? null : new Base(baseId, baseVersion, baseRelease);
+        }
+    }
     record Image(String id, String caption, String alt, String reuse, String sourceUrl, String permissionNote) {}
     record Binary(byte[] bytes) {}
 }

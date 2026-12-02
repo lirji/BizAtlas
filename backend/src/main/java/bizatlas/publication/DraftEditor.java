@@ -14,9 +14,10 @@ import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;
 
 import bizatlas.common.ApiError;
+import bizatlas.draft.DraftContent;
+import bizatlas.draft.DraftContentRules;
 import bizatlas.identity.PolicyFence;
 import bizatlas.knowledge.AtlasRead;
-import bizatlas.knowledge.KnowledgeType;
 
 import static bizatlas.common.RequestIds.requireResourceUuid;
 import static bizatlas.knowledge.AtlasRead.*;
@@ -28,34 +29,16 @@ class DraftEditor {
     private static final int MAX_PNG_BYTES = 2 * 1024 * 1024;
     private static final int MAX_IMAGE_EDGE = 4096;
     private static final int MAX_DRAFT_IMAGES = 8;
-    private static final Set<String> CAPABILITY_LEVELS = Set.of("L1", "L2", "L3");
-    private static final Map<KnowledgeType, Set<String>> BODY_FIELDS = Map.ofEntries(
-            Map.entry(KnowledgeType.CAPABILITY, Set.of("level", "outcome", "boundary")),
-            Map.entry(KnowledgeType.SCENARIO, Set.of("actorTrigger", "path", "outcome")),
-            Map.entry(KnowledgeType.FUNCTION, Set.of("inputs", "behavior", "outcome")),
-            Map.entry(KnowledgeType.RULE, Set.of("condition", "decision", "counterexample")),
-            Map.entry(KnowledgeType.FLOW, Set.of("startEnd", "steps", "branches")),
-            Map.entry(KnowledgeType.UX_PATTERN, Set.of("task", "navigation", "layout", "elements", "actions", "states", "permissions")),
-            Map.entry(KnowledgeType.METRIC, Set.of("calculation", "population", "exclusions")),
-            Map.entry(KnowledgeType.DOMAIN_MODEL, Set.of("entities", "identity", "invariants")),
-            Map.entry(KnowledgeType.ACCESS_PATTERN, Set.of("subjects", "policy", "denials")),
-            Map.entry(KnowledgeType.TECHNIQUE, Set.of("fit", "mechanism", "tradeoff")),
-            Map.entry(KnowledgeType.CHECK, Set.of("setup", "action", "assertions")),
-            Map.entry(KnowledgeType.CASE, Set.of("context", "observation", "limits")));
 
     record Base(String id, long version, long release) {}
-    record Content(String title, String summary, String scope, String type, String topic, String domain,
-                   Map<String, String> fields, List<Block> blocks) {}
-    enum BlockKind { TEXT, TABLE, FLOW, CASE, PROTOTYPE }
-    record Block(BlockKind kind, String title, List<String> columns, List<List<String>> rows) {}
-    record Save(long revision, Base base, Content content) {}
+    record Save(long revision, Base base, DraftContent content) {}
     /** 图片接口仅披露元数据，原图和摘要由单独的持久化读取负责。 */
     record Image(String id, String caption, String alt, String reuse, String sourceUrl, String permissionNote) {
         static Image from(ImageRow row) {
             return new Image(row.id(), row.caption(), row.alt(), row.reuse(), row.sourceUrl(), row.permissionNote());
         }
     }
-    record Draft(String id, long revision, Base base, Content content, List<Image> images) {}
+    record Draft(String id, long revision, Base base, DraftContent content, List<Image> images) {}
     record Listing(String workspace, List<Draft> items) {}
     enum Reuse {
         ORIGINAL("ORIGINAL"), LICENSED("LICENSED");
@@ -90,7 +73,7 @@ class DraftEditor {
     /** 在授权锁内同时提交工作稿及审计。重新提交相同工作内容时可读取原回执。 */
     Draft save(String login, String workspace, String id, Save command) {
         if (command == null || command.revision() < 0) throw PublicationProblems.invalid("draft.revision");
-        Content content = checked(command.content());
+        DraftContent content = checked(command.content());
         String payload = json.writeValueAsString(content);
         Base base = command.base();
         if (base != null && (base.id() == null || base.version() <= 0 || base.release() <= 0)) {
@@ -163,7 +146,7 @@ class DraftEditor {
     }
 
     private Draft project(DraftRow row, List<ImageRow> images) {
-        return new Draft(row.id(), row.revision(), provenance(row), json.readValue(row.payload(), Content.class),
+        return new Draft(row.id(), row.revision(), provenance(row), json.readValue(row.payload(), DraftContent.class),
                 images.stream().map(Image::from).toList());
     }
 
@@ -186,69 +169,33 @@ class DraftEditor {
     }
 
     static List<String> expectedFields(String type) {
-        return bodyFields(type).stream().sorted().toList();
-    }
-
-    /** 工作稿允许不完整，送审时必须补齐类型、摘要和适用范围。 */
-    static void requireComplete(Content content) {
-        if (content.summary().isBlank() || content.scope().isBlank()
-                || !content.fields().keySet().containsAll(bodyFields(content.type()))) {
-            throw PublicationProblems.invalid("draft.type");
+        try {
+            return DraftContentRules.expectedFields(type);
+        } catch (DraftContentRules.Invalid invalid) {
+            throw PublicationProblems.invalid(invalid.key());
         }
     }
 
-    Content checked(Content raw) {
-        var allowedFields = bodyFields(raw == null ? null : raw.type());
-        var fields = new TreeMap<String, String>();
-        if (raw.fields() != null) raw.fields().forEach((key, value) -> {
-            if (!allowedFields.contains(key)) throw PublicationProblems.invalid("draft.incomplete");
-            if (value == null || value.isBlank()) return;
-            String checked = text(value, 8000);
-            if ("level".equals(key) && !CAPABILITY_LEVELS.contains(checked)) throw PublicationProblems.invalid("draft.fields");
-            fields.put(key, checked);
-        });
-        return new Content(text(raw.title(), 240), optional(raw.summary(), 2000), optional(raw.scope(), 2000),
-                raw.type(), text(raw.topic(), 191), text(raw.domain(), 191), fields, checkedBlocks(raw.blocks()));
-    }
-
-    private static Set<String> bodyFields(String raw) {
-        var type = KnowledgeType.fromCode(raw);
-        if (type == null) throw PublicationProblems.invalid("draft.level");
-        return BODY_FIELDS.get(type);
-    }
-
-    /** 限定块及单元格规模，由使用端按种类渲染为纯文本、表格或步骤。 */
-    private List<Block> checkedBlocks(List<Block> blocks) {
-        if (blocks == null) return List.of();
-        if (blocks.size() > 12) throw PublicationProblems.invalid("draft.block-count");
-        var result = new ArrayList<Block>();
-        for (var block : blocks) {
-            if (block == null || block.kind() == null || block.columns() == null || block.rows() == null) {
-                throw PublicationProblems.invalid("draft.block-shape");
-            }
-            int width = block.columns().size();
-            if (width < 1 || width > 6 || block.rows().isEmpty() || block.rows().size() > 20
-                    || (block.kind() != BlockKind.TABLE && width != 1)) {
-                throw PublicationProblems.invalid("draft.block-size");
-            }
-            var columns = block.columns().stream().map(column -> text(column, 80)).toList();
-            var rows = new ArrayList<List<String>>();
-            for (var row : block.rows()) {
-                if (row == null || row.size() != width) throw PublicationProblems.invalid("draft.block-width");
-                rows.add(row.stream().map(cell -> text(cell, width == 1 ? 2000 : 500)).toList());
-            }
-            result.add(new Block(block.kind(), text(block.title(), 120), columns, rows));
+    /** 送审继续用原错误契约，正文规则与 V2 共用。 */
+    static void requireComplete(DraftContent content) {
+        try {
+            DraftContentRules.requireComplete(content);
+        } catch (DraftContentRules.Invalid invalid) {
+            throw PublicationProblems.invalid(invalid.key());
         }
-        return result;
+    }
+
+    DraftContent checked(DraftContent content) {
+        try {
+            return DraftContentRules.checked(content);
+        } catch (DraftContentRules.Invalid invalid) {
+            throw PublicationProblems.invalid(invalid.key());
+        }
     }
 
     private String text(String value, int max) {
         if (value == null || value.isBlank() || value.strip().length() > max) throw PublicationProblems.invalid("draft.field-length");
         return value.strip();
-    }
-
-    private String optional(String value, int max) {
-        return value == null || value.isBlank() ? "" : text(value, max);
     }
 
     private boolean publicAddress(String value) {

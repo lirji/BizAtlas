@@ -1,0 +1,28 @@
+package bizatlas.v2.production.application;
+
+import bizatlas.v2.production.application.DraftReadStore.Base;
+import bizatlas.v2.production.application.DraftReadStore.Scope;
+
+/** 工作草稿及其审计的写端口，只由可写演练使用。 */
+public interface DraftSaveStore {
+    /** 先阻塞在授权变更上，再确认最新身份与基准。 */
+    long lockEpoch();
+
+    /** 取当前空间探索发行的工作分类。 */
+    String classificationCatalog(Scope scope);
+
+    /** 按原始工作空间、发行、类型和精确修订核对起草基准。 */
+    Long visibleBase(Scope scope, Base base, String type);
+
+    /** 发现基准撤回后不可见的旧稿，避免复用它的工作标识。 */
+    boolean exists(Scope scope, String id);
+
+    /** 在作者边界内保存首个工作修订。 */
+    int create(Scope scope, String id, Long base, Long release, String payload);
+
+    /** 编辑时只更新仍符合理解的工作修订。 */
+    int advance(Scope scope, String id, long revision, String payload);
+
+    /** 审计和业务写入在同一事务完成。 */
+    int audit(Scope scope, String id, String result);
+}
