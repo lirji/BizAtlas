@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="bizatlas.v2.authority.infrastructure.GovernanceMapper">
+    <select id="lockPolicy" resultType="long" useCache="false" flushCache="true">
+        SELECT epoch FROM policy_clock WHERE id=1 FOR UPDATE
+    </select>
+    <select id="administrator" resultType="bizatlas.v2.authority.application.GovernanceRepository$Administrator">
+        SELECT w.id AS workspace_id, a.id AS account_id, a.person_key
+        FROM external_identity_binding b JOIN account a ON a.id=b.account_id
+        JOIN workspace_grant g ON g.account_id=a.id JOIN workspace w ON w.id=g.workspace_id
+        WHERE b.issuer=#{issuer} AND b.subject=#{subject} AND b.state='ACTIVE'
+          AND a.status='ACTIVE' AND w.workspace_key=#{space} AND g.domain_code='*' AND g.role_code='ADMIN'
+        LIMIT 1
+    </select>
+    <select id="previous" resultType="bizatlas.v2.authority.application.GovernanceRepository$Recorded">
+        SELECT request_sha, event_id, review_id, knowledge_id, version_no, origin_sequence, policy_epoch
+        FROM governance_outbox
+        WHERE workspace_id=#{actor.workspaceId} AND actor_id=#{actor.accountId} AND request_key=#{key}
+    </select>
+    <select id="review" resultType="bizatlas.v2.authority.application.GovernanceRepository$Review">
+        SELECT r.id AS review_id, r.status, v.id AS version_id, k.stable_id, v.version_no, m.sequence_no
+        FROM editor_review r LEFT JOIN release_manifest m
+          ON m.id=r.manifest_id AND m.workspace_id=r.workspace_id AND m.channel=#{channel}
+        LEFT JOIN release_card c ON c.manifest_id=m.id AND c.version_id=r.knowledge_version_id
+        LEFT JOIN knowledge_version v ON v.id=c.version_id AND v.item_id=c.item_id
+        LEFT JOIN knowledge_item k ON k.id=v.item_id AND k.workspace_id=r.workspace_id
+        WHERE r.workspace_id=#{actor.workspaceId} AND r.id=#{reviewId}
+    </select>
+    <update id="withdrawReview">
+        UPDATE editor_review SET status=#{to}, reason=#{reason}
+        WHERE workspace_id=#{actor.workspaceId} AND id=#{review.reviewId} AND status=#{from}
+    </update>
+    <update id="withdrawVersion">
+        UPDATE knowledge_version SET state=#{state}, lock_version=lock_version + 1
+        WHERE id=#{review.versionId} AND state='DRAFT'
+    </update>
+    <update id="advancePolicy">
+        UPDATE policy_clock SET epoch=epoch+1, updated_at=UTC_TIMESTAMP(6) WHERE id=1
+    </update>
+    <insert id="addDecision">
+        INSERT INTO governance_record (workspace_id,target_kind,target_pk,decision,actor_id,actor_person_key,reason)
+        VALUES (#{actor.workspaceId},'CARD',#{review.versionId},#{decision},#{actor.accountId},#{actor.personKey},#{reason})
+    </insert>
+    <insert id="audit">
+        INSERT INTO audit_event (workspace_id,actor_id,action_code,target_ref,command_key,request_sha,result_ref)
+        VALUES (#{actor.workspaceId},#{actor.accountId},#{action},#{receipt.reviewId},#{key},#{digest},#{receipt.eventId})
+    </insert>
+    <insert id="outbox">
+        INSERT INTO governance_outbox
+            (event_id,event_type,workspace_id,actor_id,request_key,request_sha,review_id,knowledge_id,
+             version_no,origin_sequence,policy_epoch)
+        VALUES (#{receipt.eventId},#{eventType},#{actor.workspaceId},#{actor.accountId},#{key},#{digest},
+                #{receipt.reviewId},#{receipt.knowledgeId},#{receipt.version},#{receipt.sequence},#{receipt.policyEpoch})
+    </insert>
+</mapper>

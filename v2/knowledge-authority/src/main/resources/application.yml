@@ -19,6 +19,10 @@ spring:
           audiences: bizatlas-v2
 mybatis-plus:
   mapper-locations: classpath:/mapper/*.xml
+bizatlas:
+  authority:
+    governance:
+      enabled: ${BIZATLAS_V2_AUTHORITY_GOVERNANCE_ENABLED:false}
 management:
   endpoints:
     web:

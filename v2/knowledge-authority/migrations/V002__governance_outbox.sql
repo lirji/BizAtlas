@@ -1,0 +1,21 @@
+CREATE TABLE governance_outbox (
+    event_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL COMMENT '持久化领域事件 UUID，也是投影消费幂等键',
+    event_type VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL COMMENT '带版本号的领域事件编码',
+    workspace_id BIGINT UNSIGNED NOT NULL COMMENT '治理决定所属知识空间',
+    actor_id BIGINT UNSIGNED NOT NULL COMMENT '执行时通过授权的操作者',
+    request_key CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL COMMENT '客户端提交的幂等命令 UUID',
+    request_sha BINARY(32) NOT NULL COMMENT '审核单及规范理由的摘要，用于拒绝同键异参',
+    review_id BIGINT UNSIGNED NOT NULL COMMENT '撤回动作对应的编辑审核单',
+    knowledge_id VARCHAR(191) COLLATE utf8mb4_bin NOT NULL COMMENT '受影响知识的外部稳定标识',
+    version_no BIGINT UNSIGNED NOT NULL COMMENT '被撤回的知识精确修订',
+    origin_sequence BIGINT UNSIGNED NOT NULL COMMENT '审核单最初纳入的探索清单编号',
+    policy_epoch BIGINT UNSIGNED NOT NULL COMMENT '提交撤回后的权威披露修订',
+    created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) COMMENT '业务与事件一起提交的 UTC 时间',
+    published_at DATETIME(6) NULL COMMENT '消息服务确认时间，未发送时为空',
+    PRIMARY KEY (event_id),
+    UNIQUE KEY uq_governance_command (workspace_id, actor_id, request_key),
+    KEY ix_governance_unpublished (published_at, created_at, event_id),
+    FOREIGN KEY (workspace_id) REFERENCES workspace(id),
+    FOREIGN KEY (actor_id) REFERENCES account(id),
+    FOREIGN KEY (review_id) REFERENCES editor_review(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='治理事务出箱，保存精确知识失效事件和命令回执';

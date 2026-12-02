@@ -24,3 +24,9 @@ Keycloak 26.8.2 使用独立 MySQL 库。浏览器经 Authorization Code + PKCE 
 在 R81 副本应用外部主体绑定迁移。R81 精确成员可读，R80 无该成员返回 404。缺权限、缺 scope、同主体号仅绑定其他发行者均返回 403，请求头无法冒用工作空间账号。停用绑定与推进披露修订在同一 InnoDB 事务完成。请求等待真实共享锁约 1.81 秒后返回 403，同一签发令牌再次调用仍为 403。现有组织目录接入、用户批量绑定审批及绑定写入服务继续在迁移阶段交付。
 
 回执为 `.runtime/bizatlas-v2/keycloak-r81-final.log` 和 `keycloak-r81-receipt.json`。浏览器回执为 `keycloak-verification/oidc-keycloak-loopback.png`。独立副本只用于演练，原影子库仍可作对照。 [迁移](../../../v2/knowledge-authority/migrations/README.md) · [Keycloak OIDC](https://www.keycloak.org/securing-apps/oidc-layers)
+
+## 首条治理写命令
+
+在单独的 R81 副本补一条构拟审核单，关联真实 PLM 成员和原探索清单。以已绑定的管理员调用 V2 撤回接口。读者、缺少作用域及错误命令键分别拒绝。撤回账号缺出箱 INSERT 权限时，实际 MySQL 回滚审核、知识状态、披露修订、治理决定及审计，原 PLM 成员继续返回 200。
+
+补齐专用账号权限后，同键并发提交返回完全相同的回执，仅落一条治理决定、一条审计及一条待发事件。异参重试返回 409。提交后成员返回 404，历史清单仍保留精确引用，原 R81 影子库未变。事件实际投递与搜索、图谱消费继续实施。证据为 `.runtime/bizatlas-v2/governance-r81-final.log` 与 `governance-r81-receipt.json`。 [接口](CONTRACTS.md#审核撤回迁移演练)

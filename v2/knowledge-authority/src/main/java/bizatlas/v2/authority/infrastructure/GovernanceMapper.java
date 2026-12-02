@@ -1,0 +1,29 @@
+package bizatlas.v2.authority.infrastructure;
+
+import bizatlas.v2.authority.application.GovernanceRepository.Administrator;
+import bizatlas.v2.authority.application.GovernanceRepository.Recorded;
+import bizatlas.v2.authority.application.GovernanceRepository.Review;
+import bizatlas.v2.authority.application.WithdrawReview.Receipt;
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+
+/** 治理命令只调用本领域 SQL，并用影响行数保障状态前置条件。 */
+@Mapper
+interface GovernanceMapper {
+    long lockPolicy();
+    Administrator administrator(@Param("issuer") byte[] issuer, @Param("subject") byte[] subject,
+                                @Param("space") String space);
+    Recorded previous(@Param("actor") Administrator actor, @Param("key") String commandKey);
+    Review review(@Param("actor") Administrator actor, @Param("reviewId") long reviewId,
+                  @Param("channel") String channel);
+    int withdrawReview(@Param("actor") Administrator actor, @Param("review") Review review,
+                       @Param("from") String from, @Param("to") String to, @Param("reason") String reason);
+    int withdrawVersion(@Param("review") Review review, @Param("state") String state);
+    int advancePolicy();
+    int addDecision(@Param("actor") Administrator actor, @Param("review") Review review,
+                    @Param("decision") String decision, @Param("reason") String reason);
+    int audit(@Param("actor") Administrator actor, @Param("key") String key, @Param("digest") byte[] digest,
+              @Param("action") String action, @Param("receipt") Receipt receipt);
+    int outbox(@Param("actor") Administrator actor, @Param("key") String key, @Param("digest") byte[] digest,
+               @Param("eventType") String eventType, @Param("receipt") Receipt receipt);
+}

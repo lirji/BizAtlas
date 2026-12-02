@@ -21,3 +21,9 @@
 200 只返回核对通过的 `sequence`、`knowledgeId`、`version`。无效令牌返回 401，缺作用域、主体未绑定或无工作区访问权返回 403，成员缺失或已撤回返回 404。无效的精确标识返回 400，权威库不可用或策略修订持续变化返回 503。回执随本次查验有效，正文、媒体、关系及正式用途还需要相应的业务授权。
 
 `POST /api/v2/knowledge/reference/releases/{sequence}/paths/verify` 使用相同作用域，接受由 `id@version` 组成的 `nodes` 和 `relations`，支持一至三条有向关系。事务同时核对节点成员、关系成员、端点、撤回和有效时间，并确认同一策略修订。通过时返回 `sequence` 和 `hops`。任一项缺失返回 404。图谱消费路径在权威通过后才输出。业务条件解释和正式用途仍按各自权威读取。
+
+## 审核撤回迁移演练
+
+`POST /api/v2/knowledge/reference/governance/reviews/{reviewId}/withdraw` 要求作用域 `knowledge.review.withdraw` 与当前参考空间管理员权限。请求头 `Idempotency-Key` 为 UUID，正文包含有效的 `reason`。仅已关联精确探索发行的已发行审核单可以撤回。入口通过配置显式开启，仅接受回环的 `bizatlas_v2_governance_sandbox_*` 专用库。
+
+200 回执含 `eventId`、`reviewId`、`knowledgeId`、`version`、`sequence` 和 `policyEpoch`。同一操作者重复提交相同命令返回原回执。同键异参或非法状态返回 409，参数错误返回 400，无权限返回 403，审核单缺失返回 404，事务依赖不可用返回 503。撤回与修订推进、治理决定、审计和 `KnowledgeVersionWithdrawn.v1` 出箱在同一事务落库。提交后权威读取立即依据撤回状态判断是否披露。

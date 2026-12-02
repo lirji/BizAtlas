@@ -5,3 +5,5 @@
 待绑定记录来自已核对的受信 OIDC 发行者及稳定主体。以原始 UTF-8 字节保存，不从令牌中的显示名、用户名或邮箱推导平台账号。真值是绑定对应的账号和当前工作空间权限。
 
 录入或停用绑定时使用同一事务。先排他锁定 `policy_clock` 的当前行，再写绑定并推进 `epoch`，查验影响行数后提交。提交后重读实际成员访问回执。历史绑定保留用于追溯。正式迁移计划需单独提供审批与审计入口。
+
+`V002__governance_outbox.sql` 用于独立撤回演练库。迁移后用单独账号授予所需的 SELECT，以及 `policy_clock`、`editor_review` 与 `knowledge_version` 的 UPDATE 和 `governance_record`、`audit_event`、`governance_outbox` 的 INSERT。设置 `BIZATLAS_V2_AUTHORITY_GOVERNANCE_ENABLED=true` 后用带作用域的空间管理员测试撤回。 [契约及状态](../../../docs/delivery/bizatlas-v2/CONTRACTS.md#审核撤回迁移演练)
