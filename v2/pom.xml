@@ -19,6 +19,7 @@
     <modules>
         <module>gateway</module>
         <module>catalog-service</module>
+        <module>search-service</module>
     </modules>
 
     <properties>
@@ -27,6 +28,7 @@
         <spring-cloud-alibaba.version>2025.1.0.0</spring-cloud-alibaba.version>
         <mybatis-plus.version>3.5.18</mybatis-plus.version>
         <bucket4j.version>8.15.0</bucket4j.version>
+        <lucene.version>10.3.2</lucene.version>
     </properties>
 
     <dependencyManagement>
@@ -54,6 +56,21 @@
                 <groupId>com.bucket4j</groupId>
                 <artifactId>bucket4j_jdk17-caffeine</artifactId>
                 <version>${bucket4j.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.lucene</groupId>
+                <artifactId>lucene-core</artifactId>
+                <version>${lucene.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.lucene</groupId>
+                <artifactId>lucene-analysis-smartcn</artifactId>
+                <version>${lucene.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.lucene</groupId>
+                <artifactId>lucene-queryparser</artifactId>
+                <version>${lucene.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>

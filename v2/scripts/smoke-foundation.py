@@ -14,12 +14,13 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from urllib.error import HTTPError, URLError
+from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[2]
 JAVA = str(Path(os.environ["JAVA_HOME"]) / "bin/java") if "JAVA_HOME" in os.environ else "java"
 MODULE = "module.manufacturing.plm-change"
-GATEWAY_PORT, CATALOG_PORT = 18811, 18812
+GATEWAY_PORT, CATALOG_PORT, SEARCH_PORT = 18811, 18812, 18813
 
 
 def b64(data):
@@ -206,6 +207,45 @@ def check_rate_limit(path, origin, private_key):
     raise AssertionError("限流主体未恢复")
 
 
+def check_reference_search(snapshot, seed_path, env, logs, origin, private_key):
+    search_env = dict(env, BIZATLAS_V2_SEARCH_SEED=str(seed_path.resolve()), BIZATLAS_V2_SEARCH_PORT=str(SEARCH_PORT))
+    service = start_service("search-service", "search-service", search_env, logs)
+    try:
+        wait_ready(service, SEARCH_PORT)
+        token = signed_token(private_key, origin, "catalog.read")
+        writer = signed_token(private_key, origin, "catalog.write")
+        prefix = "/api/v2/search/reference/releases"
+        endpoint = f"{prefix}/{snapshot['sequence']}/modules"
+        sample = endpoint + "?" + urlencode({"q": "工程变更"})
+        assert request(SEARCH_PORT, sample)[0] == 401
+        assert request(SEARCH_PORT, sample, writer)[0] == 403
+        assert request(SEARCH_PORT, sample + "&limit=26", token)[0] == 400
+        assert request(SEARCH_PORT, f"{prefix}/2147483647/modules?q=PLM", token)[0] == 404
+        corpus = {module["key"]: module["topic"] for module in snapshot["modules"]}
+        cases = [
+            ("PLM 工程变更", "manufacturing", "module.manufacturing.plm-change"),
+            ("设备维修 复机", "manufacturing", "module.manufacturing.eam-maintenance"),
+            ("有限产能 排程", "manufacturing", "module.manufacturing.aps-scheduling"),
+            ("ITSM 服务目录", "itsm", "module.itsm.service-requests"),
+            ("应用发布", "ai-application-platform", "module.ai-application-platform.release-operations"),
+            ("波次出库", "wms", "module.wms.outbound"),
+        ]
+        for question, topic, expected in cases:
+            path = endpoint + "?" + urlencode({"q": question, "topic": topic, "limit": 5})
+            code, result = request(SEARCH_PORT, path, token)
+            assert code == 200 and result["sequence"] == snapshot["sequence"]
+            assert result["sourceSha256"] == snapshot["sourceSha256"]
+            keys = result["moduleKeys"]
+            assert 1 <= len(keys) <= 5 and expected in keys and all(corpus[key] == topic for key in keys), (question, keys)
+            assert request(SEARCH_PORT, path, token)[1]["moduleKeys"] == keys
+            print(f"PASS Lucene R{snapshot['sequence']} {question} 预期模块排名 {keys.index(expected) + 1}", flush=True)
+        status, result = request(SEARCH_PORT, endpoint + "?q=zzzznotabusinesstermzzz", token)
+        assert status == 200 and result["moduleKeys"] == []
+        print("PASS 参考模块检索权限、历史范围、主题及空结果", flush=True)
+    finally:
+        stop(service)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--snapshot", type=Path, required=True)
@@ -214,6 +254,7 @@ def main():
     parser.add_argument("--verify-tracing", action="store_true")
     parser.add_argument("--verify-cache", action="store_true")
     parser.add_argument("--verify-governance", action="store_true")
+    parser.add_argument("--search-only", action="store_true")
     args = parser.parse_args()
     args.logs.mkdir(parents=True, exist_ok=True)
     snapshot = json.loads(args.snapshot.read_bytes())
@@ -225,6 +266,13 @@ def main():
         env = dict(os.environ, BIZATLAS_V2_ISSUER=origin,
                    BIZATLAS_V2_GATEWAY_PORT=str(GATEWAY_PORT), BIZATLAS_V2_CATALOG_PORT=str(CATALOG_PORT),
                    SPRING_PROFILES_ACTIVE=args.profile)
+        if args.search_only:
+            try:
+                check_reference_search(snapshot, args.snapshot, env, args.logs, origin, private_key)
+            finally:
+                issuer.shutdown()
+                issuer.server_close()
+            return
         if args.profile == "local-static":
             env["BIZATLAS_V2_CATALOG_SEED"] = str(args.snapshot.resolve())
         else:
