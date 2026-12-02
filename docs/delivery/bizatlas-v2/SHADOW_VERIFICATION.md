@@ -41,6 +41,12 @@ Keycloak 26.8.2 使用独立 MySQL 库。浏览器经 Authorization Code + PKCE 
 
 从该版本起草后续修订得到同一标识的第二版，较旧的精确基准被拒绝。旧清单仍能读取第一版，新清单能读取第二版。已实测从治理出箱投递 `KnowledgeVersionPublished.v1`。首次在容器内查询超时，改用本机官方命令按 UUID 和实际位点回读，主题、标签和正文与 MySQL 回执一致。运行证据为 `.runtime/bizatlas-v2/governance-publication-r81.log`、`governance-publication-r81-receipt.json` 和 `governance-publication-verification/publication-broker-body.log`。 [契约](CONTRACTS.md#探索发布迁移演练) · [事件定义](../../../v2/knowledge-authority/events/knowledge-version-published-v1.schema.json)
 
+## 跨服务送审
+
+在独立生产库通过工作稿接口保存，与治理库使用不同账号和数据库。治理端通过已签名的调用者读取精确工作修订以及 R81 原 PNG，图片字节、摘要与许可字段等值。错误预览或不足权限被拒。有意不给治理审计 INSERT 权限时，治理库中工作稿副本、图片和审核单均回滚。同键并发提交得到同一审核指纹。
+
+作者通过生产接口保存第二个工作修订后，治理端仍能按冻结的第一版完成独立批准和探索发布。生产进程停止后，已经提交的命令仍返回原回执，新送审收到 503。首轮演练库缺少现有保存契约依赖的 `release_head`，补齐后复验通过。运行证据为 `.runtime/bizatlas-v2/review-intake-r81.log` 及同名 `-receipt.json`。 [契约](CONTRACTS.md#审核决定迁移演练)
+
 ## 规划与历史修订
 
 从已核对的 R81 副本复制项目、项目快照及四张身份和授权依赖表。规划服务专用 MySQL 账号仅获 SELECT。真实项目所有者通过隔离 JWT 访问 V2，同一人的 20 项列表与 V1 接口完全一致，抽取项目历史修订 1 和当前修订 2 的 JSON 上下文等值。

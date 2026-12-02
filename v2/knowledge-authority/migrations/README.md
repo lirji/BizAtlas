@@ -11,3 +11,5 @@
 `V003__governance_relay.sql` 增加出箱领取和重试时钟。给投递账号仅授予 `governance_outbox` 的 SELECT、UPDATE 及 `workspace` 的 SELECT。构建后用 `java -jar v2/knowledge-authority/target/knowledge-authority-2.0.0-SNAPSHOT.jar relay-governance` 领取一条事件。预先创建隔离 RocketMQ 主题 `bizatlas_v2_knowledge_governance`，通过 `BIZATLAS_V2_ROCKETMQ_NAMESERVER` 指定回环地址。 [失效事件契约](../events/knowledge-version-withdrawn-v1.schema.json)
 
 探索发布复用同一出箱。发布演练账号还需在目标副本对 `knowledge_item`、`knowledge_version`、`version_facet`、`search_document`、`release_manifest`、`release_card`、`release_relation` 和 `release_collection` 授予 INSERT，对 `release_head` 授予 UPDATE。发布事件中的 `originSequence` 是新版本首次纳入的探索清单编号。 [发布事件契约](../events/knowledge-version-published-v1.schema.json)
+
+跨服务送审演练还需要治理库 `knowledge_draft` 的 INSERT、UPDATE，`draft_illustration` 和 `editor_review` 的 INSERT，以及现有审核审计权限。这里的草稿及插图行为审核冻结副本，工作稿由独立生产库持有。启用 `BIZATLAS_V2_AUTHORITY_REVIEW_INTAKE_ENABLED`，在 `BIZATLAS_V2_REVIEW_PRODUCTION_ORIGIN` 指定生产服务的回环入口。

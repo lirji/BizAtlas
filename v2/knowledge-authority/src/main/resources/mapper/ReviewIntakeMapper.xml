@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="bizatlas.v2.authority.infrastructure.ReviewIntakeMapper">
+    <sql id="draftScope">
+        workspace_id=#{actor.workspaceId} AND author_account_id=#{actor.accountId}
+    </sql>
+    <select id="previous" resultType="bizatlas.v2.authority.application.ReviewIntakeStore$Saved">
+        SELECT a.request_sha AS request_digest,r.id AS review_id,r.draft_id,r.revision,LOWER(HEX(r.snapshot_sha)) AS snapshot_sha256
+        FROM audit_event a JOIN editor_review r ON r.id=CAST(a.result_ref AS UNSIGNED) AND r.author_account_id=a.actor_id
+            AND r.workspace_id=a.workspace_id
+        WHERE a.workspace_id=#{actor.workspaceId} AND a.actor_id=#{actor.accountId}
+          AND a.command_key=#{key} AND a.action_code=#{action}
+    </select>
+    <select id="matching" resultType="long">
+        SELECT id FROM editor_review WHERE <include refid="draftScope"/>
+          AND draft_id=#{draft} AND snapshot_sha=#{sha}
+    </select>
+    <select id="activeReview" resultType="boolean">
+        SELECT EXISTS (SELECT 1 FROM editor_review WHERE <include refid="draftScope"/>
+          AND draft_id=#{draft} AND status IN ('SUBMITTED','APPROVED'))
+    </select>
+    <select id="validBase" resultType="long">
+        SELECT v.id FROM release_manifest m JOIN release_card r ON r.manifest_id=m.id
+        JOIN knowledge_item k ON k.id=r.item_id AND k.workspace_id=m.workspace_id
+        JOIN knowledge_version v ON v.id=r.version_id AND v.item_id=k.id
+        WHERE m.workspace_id=#{actor.workspaceId} AND m.channel='EXPLORE' AND m.sequence_no=#{base.release}
+          AND k.stable_id=#{base.id} AND v.version_no=#{base.version} AND k.type_code=#{type}
+          AND v.state IN ('DRAFT','IN_REVIEW','PUBLISHED','DEPRECATED')
+    </select>
+    <select id="archive" resultType="bizatlas.v2.authority.infrastructure.ReviewIntakeMapper$Archived">
+        SELECT base_version_id AS version_id,base_release,revision,CAST(payload AS CHAR) AS payload
+        FROM knowledge_draft WHERE <include refid="draftScope"/> AND id=#{draft}
+    </select>
+    <insert id="insertArchive">
+        INSERT INTO knowledge_draft (id,workspace_id,author_account_id,base_version_id,base_release,revision,payload)
+        VALUES (#{command.draftId},#{actor.workspaceId},#{actor.accountId},#{baseVersion},#{baseRelease},#{command.revision},#{payload})
+    </insert>
+    <update id="updateArchive">
+        UPDATE knowledge_draft SET revision=#{command.revision},payload=#{payload},saved_at=UTC_TIMESTAMP(6)
+        WHERE <include refid="draftScope"/> AND id=#{command.draftId} AND revision=#{prior}
+    </update>
+    <select id="imageDigest" resultType="bizatlas.v2.authority.infrastructure.ReviewIntakeMapper$Digest">
+        SELECT asset_sha AS sha FROM draft_illustration WHERE <include refid="draftScope"/> AND draft_id=#{draft} AND id=#{asset}
+    </select>
+    <insert id="insertImage">
+        INSERT INTO draft_illustration (workspace_id,author_account_id,draft_id,id,asset_sha,caption,alt_text,reuse_code,
+            source_url,permission_note,image_bytes)
+        VALUES (#{actor.workspaceId},#{actor.accountId},#{draft},#{attachment.metadata.id},#{sha},#{attachment.metadata.caption},
+            #{attachment.metadata.alt},#{attachment.metadata.reuse},#{attachment.metadata.sourceUrl},
+            #{attachment.metadata.permissionNote},#{attachment.bytes})
+    </insert>
+    <insert id="insertReview">
+        INSERT INTO editor_review (workspace_id,author_account_id,draft_id,revision,snapshot_sha,payload,asset_ids)
+        VALUES (#{actor.workspaceId},#{actor.accountId},#{command.draftId},#{command.revision},#{sha},#{payload},#{assets})
+    </insert>
+    <insert id="audit">
+        INSERT INTO audit_event (workspace_id,actor_id,action_code,target_ref,command_key,request_sha,result_ref)
+        VALUES (#{actor.workspaceId},#{actor.accountId},#{action},#{command.draftId},#{key},#{digest},#{reviewId})
+    </insert>
+</mapper>

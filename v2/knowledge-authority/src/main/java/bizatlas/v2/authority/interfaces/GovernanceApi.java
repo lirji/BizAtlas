@@ -93,7 +93,7 @@ class GovernanceApi {
         return releases.execute(subject, command);
     }
 
-    private static UUID commandKey(String key) {
+    static UUID commandKey(String key) {
         UUID canonical = UUID.fromString(key);
         if (!canonical.toString().equalsIgnoreCase(key)) {
             throw new IllegalArgumentException();

@@ -48,6 +48,10 @@
 
 ## 审核决定迁移演练
 
+`POST /api/v2/knowledge/reference/governance/drafts/{draftId}/reviews` 要求 `knowledge.review.submit`、`production.draft.read` 与当前参考空间管理员授权。启用治理和送审开关后，调用者凭 `Idempotency-Key`、`revision` 及预览的 `images` 提交。权威服务使用同一令牌向独立生产服务回读正文、精确基准和至多八张原 PNG。
+
+200 返回 `reviewId`、`draftId`、`revision` 和 `snapshotSha256`。同键同输入重放原回执。工作修订、插图集合或活动审核冲突返回 409。无权返回 401 或 403，草稿或基准丢失返回 404，正文未满足送审要求返回 422，依赖失效返回 503。冻结正文、素材和命令审计在治理库同事务写入。 [跨服务实测](SHADOW_VERIFICATION.md#跨服务送审)
+
 `POST /api/v2/knowledge/reference/governance/reviews/{reviewId}/decision` 使用同一演练开关，要求 `knowledge.review.decide` 及当前参考空间管理员授权。`Idempotency-Key` 为 UUID，正文包含 `action` 和 `reason`。已送审可 `APPROVE` 或 `REJECT`，已批准可用新命令 `REJECT`。批准要求送审素材仍完整，含外部授权素材时审核人与作者必须是不同人员。
 
 200 返回 `reviewId`、`status` 和 `reason`。同一操作者用同一命令键及同一内容返回首次成功回执。非法状态或同键异参返回 409。参数错误返回 400，缺权返回 403，审核单缺失返回 404，素材审核约束不满足返回 422，事务失败返回 503。批准或退回及其审计一并入库，探索发行另由发布命令执行。 [实际审核验证](SHADOW_VERIFICATION.md#批准与退回演练)

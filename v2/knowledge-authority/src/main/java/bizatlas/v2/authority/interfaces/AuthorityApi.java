@@ -18,6 +18,7 @@ import org.springframework.http.CacheControl;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authorization.AllAuthoritiesAuthorizationManager;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -221,6 +222,8 @@ class AuthorityApi {
                             .requestMatchers(HttpMethod.POST, GovernanceApi.WITHDRAW_PATH).hasAuthority(GovernanceApi.WITHDRAW_SCOPE)
                             .requestMatchers(HttpMethod.POST, GovernanceApi.DECISION_PATH).hasAuthority(GovernanceApi.DECISION_SCOPE)
                             .requestMatchers(HttpMethod.POST, GovernanceApi.RELEASE_PATH).hasAuthority(GovernanceApi.RELEASE_SCOPE)
+                            .requestMatchers(HttpMethod.POST, ReviewIntakeApi.PATH).access(
+                                    AllAuthoritiesAuthorizationManager.hasAllAuthorities(ReviewIntakeApi.SUBMIT_SCOPE, ReviewIntakeApi.DRAFT_SCOPE))
                             .anyRequest().denyAll())
                     .oauth2ResourceServer(server -> server.jwt(Customizer.withDefaults()))
                     .build();
