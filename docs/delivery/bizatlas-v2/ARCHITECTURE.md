@@ -13,7 +13,7 @@ V2.0 承接 R81 的业务知识、权限、历史发行、项目、草稿和助�
 | `BusinessAssistant` 冻结证据后调用模型，返回前再次核对运行上下文 | AI 适合优先提取模型 I/O。权限复核、答案引用以及确定性输入检查仍应作为完整协议执行 |
 | `project_snapshot` 保存选型历史。图片存在草稿和发布视图，来源许可决定下载范围 | 规划可以独立写项目，但依赖精确知识。资源可独立承担读流量，真实可见性随卡片及授权校验 |
 
-[Java 模块基线](../../technical-design/08-Java工程规范与重构.md) · [知识及权限 DDL](../../technical-design/sql/V001__read_core.sql) · [R81 实际验收](../bizatlas-v1/DELIVERY_STATUS.md#r81-多领域知识与业务分析)
+[V1 迁移基线](V1_BASELINE.md) · [Java 模块](../../technical-design/08-Java工程规范与重构.md) · [知识及权限 DDL](../../technical-design/sql/V001__read_core.sql) · [R81 实际验收](../bizatlas-v1/DELIVERY_STATUS.md#r81-多领域知识与业务分析)
 
 ## 服务及数据所有权
 
@@ -32,6 +32,8 @@ V2.0 承接 R81 的业务知识、权限、历史发行、项目、草稿和助�
 | MCP | 工具协议、调用者身份、只读用途和审计 | 通过边缘适配层复用 Search、Planning 以及核心权威契约 |
 
 实体、Mapper 和领域内部对象随所属边界部署。服务间以版本化接口和事件交换显式稳定标识。共享 Java 模块只沉淀必要协议，网关和投影服务没有核心业务表写权。
+
+[领域模型、统一语言和事件边界](DOMAIN_MODEL.md)
 
 ```mermaid
 flowchart LR

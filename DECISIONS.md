@@ -23,3 +23,7 @@
 
 - DeepSeek 使用官方服务端接口及专用密钥变量。每轮外发重新确认，兼容模型配置独立。 [AI 运行说明](docs/09-AI应用能力规划.md#轻量只读试点)
 - 项目以个人所有权和固定发行保存修订，获取知识及导出仍经现有解析与当前授权。外部读取先用同一 Java API 上的本机 MCP。 [规划与外部读取](docs/technical-design/07-部署测试与实施.md#v10-规划与外部知识读取)
+
+## V2.0 架构升级
+
+- [V2.0 技术决策与版本验证](docs/delivery/bizatlas-v2/TECH_SELECTION.md) · [V2.0 领域和事件约束](docs/delivery/bizatlas-v2/DOMAIN_MODEL.md)
