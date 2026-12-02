@@ -1,0 +1,41 @@
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 120
+    spike_limit_mib: 30
+  filter/bizatlas:
+    error_mode: ignore
+    metrics:
+      metric:
+        - 'resource.attributes["service.name"] != "bizatlas-v2-gateway" and resource.attributes["service.name"] != "bizatlas-v2-catalog"'
+  batch:
+    timeout: 2s
+    send_batch_size: 256
+    send_batch_max_size: 512
+
+exporters:
+  prometheus_remote_write:
+    http:
+      endpoint: http://infra-prometheus:9090/api/v1/write
+      tls:
+        insecure: true
+      timeout: 3s
+    external_labels:
+      observability_owner: bizatlas-v2
+    remote_write_queue:
+      num_consumers: 1
+      queue_size: 64
+    max_batch_request_parallelism: 1
+
+service:
+  pipelines:
+    metrics:
+      receivers: [otlp]
+      processors: [memory_limiter, filter/bizatlas, batch]
+      exporters: [prometheus_remote_write]

@@ -1,0 +1,24 @@
+name: bizatlas-v2-telemetry
+
+services:
+  metrics-bridge:
+    image: otel/opentelemetry-collector-contrib:0.159.0@sha256:1f2c54a30e713fac6b3ae77a1ec84010c2007e29ced8ec666214fc2f6739c1cc
+    command: [--config=/etc/bizatlas/metrics.yaml]
+    ports:
+      - "127.0.0.1:${BIZATLAS_V2_METRICS_RECEIVER_PORT:-14318}:4318"
+    volumes:
+      - ./metrics.yaml:/etc/bizatlas/metrics.yaml:ro
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 192m
+    healthcheck:
+      test: [CMD, /otelcol-contrib, validate, --config=/etc/bizatlas/metrics.yaml]
+      interval: 20s
+      timeout: 8s
+      retries: 3
+
+networks:
+  default:
+    name: dev-infra
+    external: true
