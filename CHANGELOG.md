@@ -4,6 +4,7 @@
 
 | 版本 | 变更入口 |
 | --- | --- |
+| V1.0 旅游住宿、存量复核与 Java 质量收尾 · 探索发行 76 | [住宿方案、矩阵与运行回执](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#r76-旅游住宿与存量复核) · [Java 收尾及长期门禁](docs/technical-design/08-Java工程规范与重构.md#r75-后工程质量复验) |
 | V1.0 Java 工程重构 · 探索发行 75 基线 | [模块、规则、查询优化及回归](docs/technical-design/08-Java工程规范与重构.md) |
 | V1.0 餐饮、教育培训与行业方案入口 · 探索发行 74–75 | [交付、质量矩阵及运行验收](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#r7475-餐饮教育培训与行业方案入口) · [行业方案及来源](docs/delivery/bizatlas-v1/INDUSTRY_SOLUTIONS.md) · [固定发行 AI 专项](docs/delivery/bizatlas-v1/business-acceptance/README.md#r73-固定语料的任务证据专项) |
 | V1.0 行业方案、存量深化及日常入口 · 探索发行 70–73 | [交付、质量矩阵及运行验收](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#r7073-行业方案存量质量与日常入口) · [行业方案](docs/delivery/bizatlas-v1/INDUSTRY_SOLUTIONS.md) |

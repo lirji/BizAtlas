@@ -1,0 +1,99 @@
+{
+  "release": 76,
+  "module": "module.travel.accommodation-booking",
+  "check": "check.travel.accommodation-booking@1",
+  "menus": 3,
+  "schemeCount": 6,
+  "researchPack": "pkg.solution.travel-accommodation-booking@1",
+  "packMembers": 25,
+  "sources": 5,
+  "planningEvidence": 3,
+  "assistantReferences": [
+    "check.travel.accommodation-booking@1",
+    "rule.travel.accommodation-booking.cancel@1",
+    "rule.travel.accommodation-booking.confirm@1",
+    "flow.travel.accommodation-booking@1",
+    "model.travel.accommodation-booking@1",
+    "fn.travel.accommodation-booking.cancel@1"
+  ],
+  "historicalAbsenceVerified": true,
+  "readOnlyExportStatus": 403,
+  "mcpRequests": 3,
+  "project": {
+    "release": 76,
+    "goal": "构拟住宿预订确认、取消和退款",
+    "module": "module.travel.accommodation-booking",
+    "projectRevision": 1,
+    "selectedStatus": "REQUIRED",
+    "exactAcceptanceInExport": "check.travel.accommodation-booking@1",
+    "menuTemplates": 3
+  },
+  "dataQuality": {
+    "75": {
+      "cards": 2183,
+      "pendingEditorial": 302,
+      "claimedE2": 0,
+      "sources": 433
+    },
+    "76": {
+      "cards": 2205,
+      "pendingEditorial": 298,
+      "claimedE2": 0,
+      "sources": 437
+    }
+  },
+  "matrix": [
+    {
+      "release": 75,
+      "topics": 27,
+      "modules": 169,
+      "depth": {
+        "D2": 132,
+        "UNASSESSED": 22,
+        "D3": 12,
+        "D1": 3
+      },
+      "states": {
+        "PRESENT": 2272,
+        "UNASSESSED": 512,
+        "RELATED_UNLINKED": 47,
+        "REUSABLE_OTHER_DOMAIN": 35,
+        "NOT_APPLICABLE": 6,
+        "PACK_ONLY": 1
+      },
+      "coreEmpty": 0,
+      "singleKnowledge": 0,
+      "planned": 0,
+      "currentFormalReviewReadable": 0
+    },
+    {
+      "release": 76,
+      "topics": 28,
+      "modules": 170,
+      "depth": {
+        "D2": 133,
+        "UNASSESSED": 22,
+        "D3": 12,
+        "D1": 3
+      },
+      "states": {
+        "PRESENT": 2288,
+        "UNASSESSED": 513,
+        "RELATED_UNLINKED": 47,
+        "REUSABLE_OTHER_DOMAIN": 35,
+        "NOT_APPLICABLE": 6,
+        "PACK_ONLY": 1
+      },
+      "coreEmpty": 0,
+      "singleKnowledge": 0,
+      "planned": 0,
+      "currentFormalReviewReadable": 0
+    }
+  ],
+  "browserVerified": [
+    "方案入口和键盘导航",
+    "390px 退款原型",
+    "原图和构拟数据表",
+    "R75 旧入口范围"
+  ]
+}

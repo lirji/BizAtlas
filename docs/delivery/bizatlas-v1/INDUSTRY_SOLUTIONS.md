@@ -48,6 +48,12 @@ C 端从「本地服务／我的订单／预约到店」选择门店和时段。
 
 校管家智校 V10.3.7 的点名表区分出勤、计费和实际课消量，跨课程查课消明细。TutorCruncher 在线帮助中的多人课程允许缺勤收费和缺勤免收，单人课程在课次层办理取消。固定 Moodle Attendance 实现按课次与学员查询及更新原记录，课消模型为方案设计。图像与界面仅保留公开出处，实际成人培训合同、监管资金及退款义务继续取证。 [校管家课消字段](https://wiki.xiaogj.com/docs/zhi-xiao-V10-3-7-sheng-ji-shuo-ming-0123) · [TutorCruncher 出勤](https://help.tutorcruncher.com/en/articles/14183041-marking-lesson-attendance) · [Moodle Attendance 原记录实现](https://github.com/danmarsden/moodle-mod_attendance/blob/52e824fb9eff4f54f52f721d8cef6083599fd7bc/classes/structure.php#L819-L845)
 
+## 旅游住宿从报价确认到取消退款
+
+适用于单一渠道接入单家住宿供应商的单币种预付订单。旅客按酒店、房型、价格计划和间夜确认实时报价与适用政策。渠道订单运营以供应商回执确认预订，提交超时期间从原单查证。售后收到取消确认后分别展示预订状态和退款状态。财务凭原收款、退款号及到账结果对账。建议先交付核价和确认，再接取消、原路退款及差异队列。机酒组合、改签、到店无房赔付和跨币种结算继续取证。 [岗位路径、图与构拟验收](../../../knowledge-data/travel-accommodation-booking/README.md) · [住宿精确方案包](../../../knowledge-data/packages/solution.travel-accommodation-booking.json)
+
+美团直连 FAQ 记录非即时房态确认及其轮询场景，同一多间夜订单按该接入模式办理整单取消。Booking.com Demand API 在查房、预览和订单详情逐步返回取消规则及费用。QloApps v1.7.0 的退款后台以退办明细登记金额、资金方式及交易号，整单状态取明细完成结果。三个实现观察分别保留接入模式、API 政策和代码位置。供应商合同、扣费、税项与实际支付责任仍需现场核验。 [美团酒店直连](https://openplatform-hotel.meituan.com/portal/faq) · [Booking.com 取消政策](https://developers.booking.com/demand/docs/orders-api/cancellation-policies) · [QloApps v1.7.0 退款实现](https://github.com/Qloapps/QloApps/blob/f768898c20c43cb0733a6099e390e5be71631393/modules/hotelreservationsystem/controllers/admin/AdminOrderRefundRequestsController.php#L363-L550)
+
 ## 产品入口
 
-从「业务地图 → 行业解决方案」查所选探索发行的方案。进入核心系统可看商用范围、操作手册、菜单原型、流程、规则、指标、验收与上下游，管理员可在同一发行预览并导出系统知识包。系统规划和 MCP 继续消费相同的精确知识与依赖。R73 有汽车、本地生活和连锁零售，R74 增加餐饮，R75 增加教育培训。
+从「业务地图 → 行业解决方案」查所选探索发行的方案。进入核心系统可看商用范围、操作手册、菜单原型、流程、规则、指标、验收与上下游，管理员可在同一发行预览并导出系统知识包。系统规划和 MCP 继续消费相同的精确知识与依赖。R73 有汽车、本地生活和连锁零售，R74 增加餐饮，R75 增加教育培训，R76 增加旅游住宿。

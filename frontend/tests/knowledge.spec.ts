@@ -1339,6 +1339,32 @@ test("行业解决方案入口按发行展示真实方案并保留原型和返�
   await expect(page.getByText("此发行暂无可浏览的行业解决方案", { exact: true })).toBeVisible();
 });
 
+test("旅游住宿方案展示三岗位原型与退款凭证", async ({ page }) => {
+  await authenticate(page, "/map?view=solutions&release=76");
+  const catalog = page.getByLabel("行业解决方案列表");
+  await expect(catalog.getByRole("link")).toHaveCount(6);
+  await catalog.getByRole("link", { name: /住宿渠道预订与取消/ }).press("Enter");
+  await expect(page.getByRole("heading", { name: "住宿渠道预订与取消", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "导出系统知识包" })).toBeVisible();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/knowledge/ux.travel.accommodation-booking.cancel/1?release=76");
+  const preview = page.locator("#preview");
+  await preview.getByRole("button", { name: "启动或核对原路退款", exact: true }).first().press("Enter");
+  await expect(preview.locator(".prototype-canvas")).toContainText("退款单及入账状态");
+
+  await page.goto("/knowledge/check.travel.accommodation-booking/1?release=76");
+  const image = page.getByRole("img", { name: /原付 600 元，供应商确认取消并扣 80 元/ });
+  await expect(image).toBeVisible();
+  await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBeGreaterThan(0);
+  await expect(page.getByRole("figure", { name: "构拟订单 B-065 的退款核对 · 模拟数据" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+
+  await page.goto("/map?view=solutions&release=75");
+  await expect(catalog.getByRole("link")).toHaveCount(5);
+  await expect(catalog.getByRole("link", { name: /住宿渠道预订与取消/ })).toHaveCount(0);
+});
+
 test("薄弱项保留非空栏目的编辑证据，并将问题带入建设任务", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await authenticate(page, "/workbench?release=44");

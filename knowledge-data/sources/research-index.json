@@ -5451,6 +5451,56 @@
       ],
       "reviewStatus": "EXTRACTED",
       "license": "Moodle Attendance GPL-3.0-or-later。引用位置及实现观察。"
+    },
+    "src.meituan.hotel-direct-faq": {
+      "product": "美团酒店",
+      "publisherGroup": "美团",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "help",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.booking.demand-cancellation": {
+      "product": "Booking.com Demand API",
+      "publisherGroup": "Booking.com",
+      "official": true,
+      "dimensions": [
+        "international",
+        "product",
+        "operations",
+        "engineering"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.booking.demand-preview": {
+      "product": "Booking.com Demand API",
+      "publisherGroup": "Booking.com",
+      "official": true,
+      "dimensions": [
+        "international",
+        "product",
+        "engineering"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.qloapps.refund-request": {
+      "product": "QloApps",
+      "publisherGroup": "QloApps",
+      "official": true,
+      "dimensions": [
+        "open-source",
+        "implementation",
+        "engineering"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "仓库 LICENSE.md 为 OSL 3.0。记录实现观察及定位。"
     }
   },
   "candidates": [

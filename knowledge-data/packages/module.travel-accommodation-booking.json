@@ -1,0 +1,168 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-76",
+  "id": "pkg.module.travel-accommodation-booking",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "住宿报价、订单确认及取消退款系统研究包",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "适用于在线住宿渠道对接单家住宿供应商的单币种预付订单。旅客下单前复核房型、间夜、最新价格及取消规则，渠道凭供应商回执确认，售后按业务取消和资金退回分别跟踪。",
+  "members": [
+    {
+      "ref": "cap.travel.accommodation-booking@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "case.travel.accommodation-booking.sources@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.travel.accommodation-booking.quote@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "scn.travel.accommodation-booking.quote@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "fn.travel.accommodation-booking.quote@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "rule.travel.accommodation-booking.quote@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "ux.travel.accommodation-booking.quote@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.travel.accommodation-booking.confirm@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "scn.travel.accommodation-booking.confirm@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "fn.travel.accommodation-booking.confirm@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "rule.travel.accommodation-booking.confirm@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "ux.travel.accommodation-booking.confirm@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.travel.accommodation-booking.cancel@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "scn.travel.accommodation-booking.cancel@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "fn.travel.accommodation-booking.cancel@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "rule.travel.accommodation-booking.cancel@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "ux.travel.accommodation-booking.cancel@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "model.travel.accommodation-booking@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "metric.travel.accommodation-booking@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "flow.travel.accommodation-booking@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "access.travel.accommodation-booking@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "check.travel.accommodation-booking@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.payment.authoritative-confirmation@1",
+      "role": "REQUIRED",
+      "reason": "依适用条件复用的上游和邻接任务"
+    },
+    {
+      "ref": "cap.local-life.reservation-redemption@1",
+      "role": "OPTIONAL",
+      "reason": "依适用条件复用的上游和邻接任务"
+    },
+    {
+      "ref": "cap.crm.customer-records@1",
+      "role": "OPTIONAL",
+      "reason": "依适用条件复用的上游和邻接任务"
+    }
+  ],
+  "relations": [
+    "rel.cap.travel.accommodation-booking.contains.cap.travel.accommodation-booking.quote@1",
+    "rel.cap.travel.accommodation-booking.quote.has-scenario.scn.travel.accommodation-booking.quote@1",
+    "rel.scn.travel.accommodation-booking.quote.realized-by.fn.travel.accommodation-booking.quote@1",
+    "rel.rule.travel.accommodation-booking.quote.governs.fn.travel.accommodation-booking.quote@1",
+    "rel.ux.travel.accommodation-booking.quote.related-to.fn.travel.accommodation-booking.quote@1",
+    "rel.cap.travel.accommodation-booking.contains.cap.travel.accommodation-booking.confirm@1",
+    "rel.cap.travel.accommodation-booking.confirm.has-scenario.scn.travel.accommodation-booking.confirm@1",
+    "rel.scn.travel.accommodation-booking.confirm.realized-by.fn.travel.accommodation-booking.confirm@1",
+    "rel.rule.travel.accommodation-booking.confirm.governs.fn.travel.accommodation-booking.confirm@1",
+    "rel.ux.travel.accommodation-booking.confirm.related-to.fn.travel.accommodation-booking.confirm@1",
+    "rel.cap.travel.accommodation-booking.contains.cap.travel.accommodation-booking.cancel@1",
+    "rel.cap.travel.accommodation-booking.cancel.has-scenario.scn.travel.accommodation-booking.cancel@1",
+    "rel.scn.travel.accommodation-booking.cancel.realized-by.fn.travel.accommodation-booking.cancel@1",
+    "rel.rule.travel.accommodation-booking.cancel.governs.fn.travel.accommodation-booking.cancel@1",
+    "rel.ux.travel.accommodation-booking.cancel.related-to.fn.travel.accommodation-booking.cancel@1",
+    "rel.model.travel.accommodation-booking.related-to.flow.travel.accommodation-booking@1",
+    "rel.metric.travel.accommodation-booking.related-to.flow.travel.accommodation-booking@1",
+    "rel.access.travel.accommodation-booking.related-to.flow.travel.accommodation-booking@1",
+    "rel.check.travel.accommodation-booking.related-to.flow.travel.accommodation-booking@1",
+    "rel.cap.travel.accommodation-booking.requires.cap.payment.authoritative-confirmation@1",
+    "rel.flow.travel.accommodation-booking.related-to.cap.local-life.reservation-redemption@1",
+    "rel.flow.travel.accommodation-booking.related-to.cap.crm.customer-records@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "合同罚则、支付责任、税费、入住时区与真实退补差错需要试点渠道和供应商确认。",
+    "本批覆盖住宿预订。机票、火车、旅游团、组合行程、改签和跨币种退款另行建设。"
+  ],
+  "reviewTrigger": "来源、授权、边界或实际流程变化时复核"
+}

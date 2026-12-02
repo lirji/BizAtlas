@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-76",
+  "id": "pkg.solution.travel-accommodation-booking",
+  "version": 1,
+  "kind": "SOLUTION",
+  "title": "住宿渠道预订与取消行业解决方案",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "适用于在线住宿渠道对接单家住宿供应商的单币种预付订单。旅客下单前复核房型、间夜、最新价格及取消规则，渠道凭供应商回执确认，售后按业务取消和资金退回分别跟踪。",
+  "members": [
+    {
+      "ref": "check.travel.accommodation-booking@1",
+      "role": "REQUIRED",
+      "reason": "走查行业核心任务和异常"
+    },
+    {
+      "ref": "flow.travel.accommodation-booking@1",
+      "role": "REQUIRED",
+      "reason": "跨系统交付阶段及权威交接"
+    },
+    {
+      "ref": "cap.payment.authoritative-confirmation@1",
+      "role": "REQUIRED",
+      "reason": "以原款和退款回执处理资金结果。"
+    },
+    {
+      "ref": "cap.local-life.reservation-redemption@1",
+      "role": "OPTIONAL",
+      "reason": "推荐：复用容量及原预约改约原则，保留住宿间夜及费率边界。"
+    },
+    {
+      "ref": "cap.crm.customer-records@1",
+      "role": "OPTIONAL",
+      "reason": "推荐：客服按授权查服务对象和原单。"
+    }
+  ],
+  "relations": [],
+  "dependsOn": [
+    "pkg.module.travel-accommodation-booking@1"
+  ],
+  "gaps": [
+    "合同罚则、支付责任、税费、入住时区与真实退补差错需要试点渠道和供应商确认。",
+    "本批覆盖住宿预订。机票、火车、旅游团、组合行程、改签和跨币种退款另行建设。"
+  ],
+  "reviewTrigger": "各经营主体、资金/许可、资源状态或渠道适用条件变化时复核"
+}

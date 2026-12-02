@@ -1,5 +1,5 @@
 {
-  "version": "seed-75",
+  "version": "seed-76",
   "classification": {
     "terminal": [
       "terminal.ops",
@@ -11817,6 +11817,121 @@
                 "整期学费、一对一约课、课后线上学习和分销需要各自方案。"
               ],
               "researchPack": "pkg.solution.education-lesson-credits@1"
+            }
+          ]
+        }
+      ]
+    },
+    "travel": {
+      "title": "旅游出行",
+      "scope": "适用于在线住宿渠道对接单家住宿供应商的单币种预付订单。旅客下单前复核房型、间夜、最新价格及取消规则，渠道凭供应商回执确认，售后按业务取消和资金退回分别跟踪。",
+      "related": [
+        "local-life",
+        "ecommerce",
+        "finance",
+        "support"
+      ],
+      "gap": "优先核对当前专题首批支持的业务范围。",
+      "domains": {
+        "domain.travel-accommodation-booking": {
+          "title": "旅游出行",
+          "definition": "适用于在线住宿渠道对接单家住宿供应商的单币种预付订单。旅客下单前复核房型、间夜、最新价格及取消规则，渠道凭供应商回执确认，售后按业务取消和资金退回分别跟踪。",
+          "level": "L0",
+          "status": "CATALOG",
+          "groups": [
+            {
+              "key": "node.cap.travel.accommodation-booking",
+              "children": [
+                {
+                  "key": "node.cap.travel.accommodation-booking.quote",
+                  "children": [],
+                  "level": "L2",
+                  "title": "复核房价与间夜政策",
+                  "definition": "旅客确认有效报价后看到原单和待确认状态。预览结果保留在订单供售后回看。",
+                  "ref": "cap.travel.accommodation-booking.quote@1",
+                  "status": "CANDIDATE"
+                },
+                {
+                  "key": "node.cap.travel.accommodation-booking.confirm",
+                  "children": [],
+                  "level": "L2",
+                  "title": "核对供应商预订回执",
+                  "definition": "重复通知不新增订单或占房。确认失败释放可核对的资源并进入待退款或人工处置。",
+                  "ref": "cap.travel.accommodation-booking.confirm@1",
+                  "status": "CANDIDATE"
+                },
+                {
+                  "key": "node.cap.travel.accommodation-booking.cancel",
+                  "children": [],
+                  "level": "L2",
+                  "title": "分开确认取消和原路退款",
+                  "definition": "供应商确认取消后显示预订已取消。支付侧尚未确认 520 元时显示退款待到账，退款重传回原单。",
+                  "ref": "cap.travel.accommodation-booking.cancel@1",
+                  "status": "CANDIDATE"
+                }
+              ],
+              "level": "L1",
+              "title": "住宿报价、订单确认及取消退款",
+              "definition": "让旅客知道房是否订到、何时可取消及资金到哪一步，并让运营能用原回执续办。",
+              "ref": "cap.travel.accommodation-booking@1",
+              "status": "CANDIDATE"
+            }
+          ]
+        }
+      },
+      "moduleGroups": [
+        {
+          "title": "主要系统",
+          "modules": [
+            {
+              "key": "module.travel.accommodation-booking",
+              "title": "住宿渠道预订与取消",
+              "domain": "domain.travel-accommodation-booking",
+              "refs": [
+                "cap.travel.accommodation-booking@1",
+                "case.travel.accommodation-booking.sources@1",
+                "cap.travel.accommodation-booking.quote@1",
+                "scn.travel.accommodation-booking.quote@1",
+                "fn.travel.accommodation-booking.quote@1",
+                "rule.travel.accommodation-booking.quote@1",
+                "ux.travel.accommodation-booking.quote@1",
+                "cap.travel.accommodation-booking.confirm@1",
+                "scn.travel.accommodation-booking.confirm@1",
+                "fn.travel.accommodation-booking.confirm@1",
+                "rule.travel.accommodation-booking.confirm@1",
+                "ux.travel.accommodation-booking.confirm@1",
+                "cap.travel.accommodation-booking.cancel@1",
+                "scn.travel.accommodation-booking.cancel@1",
+                "fn.travel.accommodation-booking.cancel@1",
+                "rule.travel.accommodation-booking.cancel@1",
+                "ux.travel.accommodation-booking.cancel@1",
+                "model.travel.accommodation-booking@1",
+                "metric.travel.accommodation-booking@1",
+                "flow.travel.accommodation-booking@1",
+                "access.travel.accommodation-booking@1",
+                "check.travel.accommodation-booking@1"
+              ],
+              "definition": "适用于在线住宿渠道对接单家住宿供应商的单币种预付订单。旅客下单前复核房型、间夜、最新价格及取消规则，渠道凭供应商回执确认，售后按业务取消和资金退回分别跟踪。",
+              "objects": [
+                "酒店、房型、价格计划与间夜",
+                "预览报价和政策版本",
+                "渠道订单和供应商确认号",
+                "取消申请、供应商回执及退款单"
+              ],
+              "lifecycle": [
+                "报价待确认",
+                "已提交待房态确认",
+                "已确认",
+                "取消待确认",
+                "取消已确认",
+                "退款待到账",
+                "已对账"
+              ],
+              "gaps": [
+                "合同罚则、支付责任、税费、入住时区与真实退补差错需要试点渠道和供应商确认。",
+                "本批覆盖住宿预订。机票、火车、旅游团、组合行程、改签和跨币种退款另行建设。"
+              ],
+              "researchPack": "pkg.solution.travel-accommodation-booking@1"
             }
           ]
         }

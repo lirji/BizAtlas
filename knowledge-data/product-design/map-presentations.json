@@ -1685,6 +1685,34 @@
         "flow.education.lesson-credits@1",
         "access.education.lesson-credits@1"
       ]
+    },
+    "module.travel.accommodation-booking": {
+      "depth": "D2",
+      "since": 76,
+      "anchors": [
+        "check.travel.accommodation-booking@1",
+        "cap.travel.accommodation-booking@1",
+        "case.travel.accommodation-booking.sources@1",
+        "cap.travel.accommodation-booking.quote@1",
+        "scn.travel.accommodation-booking.quote@1",
+        "fn.travel.accommodation-booking.quote@1",
+        "rule.travel.accommodation-booking.quote@1",
+        "ux.travel.accommodation-booking.quote@1",
+        "cap.travel.accommodation-booking.confirm@1",
+        "scn.travel.accommodation-booking.confirm@1",
+        "fn.travel.accommodation-booking.confirm@1",
+        "rule.travel.accommodation-booking.confirm@1",
+        "ux.travel.accommodation-booking.confirm@1",
+        "cap.travel.accommodation-booking.cancel@1",
+        "scn.travel.accommodation-booking.cancel@1",
+        "fn.travel.accommodation-booking.cancel@1",
+        "rule.travel.accommodation-booking.cancel@1",
+        "ux.travel.accommodation-booking.cancel@1",
+        "model.travel.accommodation-booking@1",
+        "metric.travel.accommodation-booking@1",
+        "flow.travel.accommodation-booking@1",
+        "access.travel.accommodation-booking@1"
+      ]
     }
   },
   "flows": {
@@ -4850,6 +4878,38 @@
           "from": "按学员记录出勤和计费判定",
           "to": "核对净课消及原收费的退款交接",
           "evidence": "A 和 C 各拟扣 2 课时，B 记请假且不扣。教师的点名与课时账的过账分别回显。"
+        }
+      ]
+    },
+    "flow.travel.accommodation-booking@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "复核房价与间夜政策",
+          "lane": "旅客"
+        },
+        {
+          "label": "核对供应商预订回执",
+          "lane": "渠道订单运营"
+        },
+        {
+          "label": "分开确认取消和原路退款",
+          "lane": "售后及退款复核岗"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "复核房价与间夜政策",
+          "to": "核对供应商预订回执",
+          "evidence": "旅客确认有效报价后看到原单和待确认状态。预览结果保留在订单供售后回看。"
+        },
+        {
+          "from": "核对供应商预订回执",
+          "to": "分开确认取消和原路退款",
+          "evidence": "重复通知不新增订单或占房。确认失败释放可核对的资源并进入待退款或人工处置。"
         }
       ]
     }
