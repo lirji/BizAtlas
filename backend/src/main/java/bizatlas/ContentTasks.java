@@ -1,5 +1,8 @@
 package bizatlas;
 
+import bizatlas.assistant.AssistantHistory;
+import bizatlas.assistant.AssistantModel;
+
 import bizatlas.identity.PolicyFence;
 
 import bizatlas.common.ApiError;
@@ -174,7 +177,7 @@ class ContentTasks {
             pending = editor.checked(new DraftEditor.Content(work.task().title(), candidate.path("summary").asText(""),
                     candidate.path("scope").asText(""), input.type(), input.topic(), input.domain(), body, List.of()));
         } catch (AssistantModel.Failure failure) {
-            throw new ApiError.Problem(org.springframework.http.HttpStatus.BAD_GATEWAY, failure.issue.name(),
+            throw new ApiError.Problem(org.springframework.http.HttpStatus.BAD_GATEWAY, failure.issue().code(),
                     "模型未生成可用草稿，建设任务仍可重试");
         }
         DraftEditor.requireComplete(pending);
@@ -240,14 +243,7 @@ class ContentTasks {
         if (input.kind() != Kind.GAP || input.turn() == null || input.finding() == null || input.finding() < 0) {
             throw ApiError.invalid("请选择已保存回答中的知识缺口");
         }
-        var turn = history.get(login, workspace, input.session()).turns().stream().filter(row -> row.id().equals(input.turn()))
-                .findFirst().orElseThrow(ApiError::missing);
-        if (turn.answer() == null) throw ApiError.changed();
-        var findings = turn.answer().findings();
-        int index = input.finding();
-        if (turn.answer().status() == BusinessAssistant.Result.NO_MATCH && index == 0) return "未命中可用知识。用户问题 " + turn.question();
-        if (index >= findings.size() || findings.get(index).kind() != BusinessAssistant.Kind.GAP) throw ApiError.missing();
-        return findings.get(index).text();
+        return history.savedGap(login, workspace, input.session(), input.turn(), input.finding());
     }
 
     private ContentTaskMapper.TaskRow require(long space, long actor, long id) {

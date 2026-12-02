@@ -1,4 +1,10 @@
-package bizatlas;
+package bizatlas.assistant;
+
+import bizatlas.AtlasRead;
+import bizatlas.ExploreRead;
+import bizatlas.KnowledgeDiscovery;
+
+import static bizatlas.knowledge.KnowledgeIds.ONLINE_PREFIX;
 
 import bizatlas.common.ApiError;
 
@@ -65,19 +71,15 @@ class BusinessAssistant {
                              boolean externallyUsable) {}
 
     private final AtlasRead atlas;
-    private final AtlasMapper mapper;
     private final ExploreRead explore;
     private final AssistantModel model;
     private final ObjectMapper json;
-    private final ReviewMapper reviews;
 
-    BusinessAssistant(AtlasRead atlas, AtlasMapper mapper, ExploreRead explore, AssistantModel model, ObjectMapper json, ReviewMapper reviews) {
+    BusinessAssistant(AtlasRead atlas, ExploreRead explore, AssistantModel model, ObjectMapper json) {
         this.atlas = atlas;
-        this.mapper = mapper;
         this.explore = explore;
         this.model = model;
         this.json = json;
-        this.reviews = reviews;
     }
 
     AssistantModel.Status status(String login, HttpServletRequest request) {
@@ -87,8 +89,8 @@ class BusinessAssistant {
     /** 外部连通性检查同样需要显式调用者同意及当前空间管理权。 */
     Probe probe(String login, HttpServletRequest request, boolean allowExternal) {
         atlas.open(login, request, view -> {
-            if (model.status().external() && (!allowExternal || !view.space.admin())) throw ApiError.forbidden();
-            return view.space.id();
+            if (model.status().external() && (!allowExternal || !view.space().admin())) throw ApiError.forbidden();
+            return view.space().id();
         });
         try {
             boolean present = model.probe();
@@ -113,7 +115,7 @@ class BusinessAssistant {
         boolean requestExternal = !retrieveOnly && configuration.external() && allowExternal
                 && configuration.availability() == AssistantModel.Availability.CONFIGURED;
         var selection = atlas.open(login, request, view -> {
-            if (requestExternal && !view.space.admin()) throw ApiError.forbidden();
+            if (requestExternal && !view.space().admin()) throw ApiError.forbidden();
             return select(view, requestExternal, input, earlier);
         });
         var references = selection.items().stream().map(ContextItem::reference).toList();
@@ -159,7 +161,7 @@ class BusinessAssistant {
             if (emitted.size() > findings.size() || !findings.subList(0, emitted.size()).equals(emitted)) throw invalidResponse();
             result = new Answer(Result.GENERATED, null, selection.release(), configuration.model(), references, findings, returned.usage(), selection.epoch(), selection.modules());
         } catch (AssistantModel.Failure failure) {
-            result = fallback(selection, Result.RETRIEVAL_ONLY, failure.issue.name(), references);
+            result = fallback(selection, Result.RETRIEVAL_ONLY, failure.issue().code(), references);
         }
         fresh(login, request, selection, () -> {});
         return result;
@@ -168,7 +170,7 @@ class BusinessAssistant {
     private void fresh(String login, HttpServletRequest request, Selection selection, Runnable disclose) {
         // 先完成可重试的授权读取，避免重试事务把同一流事件重复发送。
         atlas.open(login, request, view -> {
-            if (view.epoch != selection.epoch() || view.manifest != selection.manifest()) throw ApiError.changed();
+            if (view.epoch() != selection.epoch() || view.manifest() != selection.manifest()) throw ApiError.changed();
             return true;
         });
         disclose.run();
@@ -180,10 +182,10 @@ class BusinessAssistant {
             throw ApiError.invalid("导出需要本次回答的发行与引用");
         }
         atlas.open(login, request, view -> {
-            if (!"EXPLORE".equals(view.channel) || (view.context == null || !"PINNED".equals(view.context.selection()))
-                    || input.snapshot() != view.epoch) throw ApiError.changed();
+            if (!"EXPLORE".equals(view.channel()) || (view.context() == null || !"PINNED".equals(view.context().selection()))
+                    || input.snapshot() != view.epoch()) throw ApiError.changed();
             for (Ref ref : input.refs()) {
-                if (ref == null || !view.space.key().equals(ref.workspace()) || ref.id() == null
+                if (ref == null || !view.space().key().equals(ref.workspace()) || ref.id() == null
                         || view.byExactRef(ref.id() + "@" + ref.version()) == null) throw ApiError.changed();
             }
             return Boolean.TRUE;
@@ -191,8 +193,8 @@ class BusinessAssistant {
     }
 
     private Selection select(View view, boolean external, Question input, List<String> earlier) {
-        if (!"EXPLORE".equals(view.channel) || view.context == null) throw ApiError.missing();
-        String[] requested = view.request.getParameterValues("topic");
+        if (!"EXPLORE".equals(view.channel()) || view.context() == null) throw ApiError.missing();
+        String[] requested = view.selectedTopics();
         var selectedTopics = new LinkedHashSet<String>();
         if (requested != null) {
             if (requested.length > 4) throw ApiError.invalid("最多选择四个业务专题");
@@ -201,7 +203,7 @@ class BusinessAssistant {
                 selectedTopics.add(topic);
             }
         }
-        String query = view.query.isBlank() ? normalize(input.question()) : view.query;
+        String query = view.query().isBlank() ? normalize(input.question()) : view.query();
         var scopes = selectedTopics.isEmpty() ? Collections.<String>singletonList(null) : List.copyOf(selectedTopics);
         List<String> preferred = switch (input.task()) {
             case DESIGN -> List.of("UX_PATTERN", "FUNCTION", "SCENARIO", "RULE", "CHECK");
@@ -221,7 +223,7 @@ class BusinessAssistant {
             }
             var ranked = KnowledgeDiscovery.rank(view, scope, query, List.copyOf(literal.values()), preferred, CONTEXT_LIMIT);
             // 只对没有独立主题的指代追问使用上一条用户问题，且仍应用本轮专题及权限。
-            if (ranked.cards().isEmpty() && view.query.isBlank() && !earlier.isEmpty()
+            if (ranked.cards().isEmpty() && view.query().isBlank() && !earlier.isEmpty()
                     && query.matches("(?s).*(?:它|这[个类种]|上[面述]|刚才).*")) {
                 ranked = KnowledgeDiscovery.rank(view, scope, normalize(earlier.getLast()), List.of(), preferred, CONTEXT_LIMIT);
             }
@@ -246,14 +248,14 @@ class BusinessAssistant {
             long source = number(edge, "sourceVid");
             long target = number(edge, "targetVid");
             long neighbor = direct.contains(source) ? target : direct.contains(target) ? source : 0;
-            var card = view.index().get(neighbor);
+            var card = view.versionRecord(neighbor);
             if (card != null && !direct.contains(neighbor) && view.matchesFilters(card)
                     && (selectedTopics.isEmpty() || view.facets(card).getOrDefault("topic", List.of()).stream().anyMatch(selectedTopics::contains))) {
                 related.putIfAbsent(neighbor, card);
             }
         }
         var extra = related.values().stream().toList();
-        if (view.query.isBlank()) {
+        if (view.query().isBlank()) {
             // 仅补最后一个位置。直接命中及显式关键词导航沿用原有顺序。
             var eligible = view.cards().stream().filter(card -> !direct.contains(number(card, "vid")))
                     .filter(card -> selectedTopics.isEmpty() || view.facets(card).getOrDefault("topic", List.of())
@@ -261,12 +263,12 @@ class BusinessAssistant {
             extra = KnowledgeDiscovery.rankSupplement(view, query, preferred, related.values(), eligible);
         }
         extra.stream().limit(CONTEXT_LIMIT - cards.size()).forEach(card -> cards.putIfAbsent(number(card, "vid"), card));
-        if (cards.isEmpty()) return new Selection(view.manifest, view.epoch, view.context, List.of(), List.of(), false);
+        if (cards.isEmpty()) return new Selection(view.manifest(), view.epoch(), view.context(), List.of(), List.of(), false);
         // 来源撤回会立即缩小助手上下文，外发仅保留公开证据支持的候选摘要。
-        var evidence = mapper.exportEvidence(view.space.id(), cards.keySet(), Set.of()).stream()
+        var evidence = view.sourcePermissions(cards.keySet()).stream()
                 .collect(Collectors.groupingBy(item -> number(item, "cardVid")));
         var readable = cards.entrySet().stream().filter(entry -> evidence.getOrDefault(entry.getKey(), List.of()).stream()
-                .allMatch(source -> permitted(source.get("permitted")))).toList();
+                .allMatch(source -> sourcePermitted(source.get("permitted")))).toList();
         // 外发缺少合规证据时仍返回授权的本地引用，且不构造任何待外发正文。
         boolean disclose = external && readable.stream().anyMatch(entry -> evidence.containsKey(entry.getKey()));
         var items = new ArrayList<ContextItem>();
@@ -278,7 +280,7 @@ class BusinessAssistant {
             String body = external ? "" : localContext(view, card);
             items.add(new ContextItem(reference, body));
         }
-        return new Selection(view.manifest, view.epoch, view.context, List.copyOf(items),
+        return new Selection(view.manifest(), view.epoch(), view.context(), List.copyOf(items),
                 disclose ? List.of() : matchingModules(view, items, intentModules), disclose);
     }
 
@@ -321,22 +323,18 @@ class BusinessAssistant {
             for (var entry : design.path(key)) if (entry.has("label")) page.add(entry.path("label").asText());
         }
         if (!page.isEmpty()) parts.add("候选页面字段和操作 " + bounded(String.join("、", page), 250));
-        if (string(card, "id").startsWith(ReleaseSnapshots.ONLINE_PREFIX)) {
+        if (string(card, "id").startsWith(ONLINE_PREFIX)) {
             long version = number(card, "vid");
-            var review = reviews.released(view.space.id(), version);
-            if (review != null) {
-                var blocks = view.decode(review.payload()).path("blocks");
+            var payload = view.publishedPayload(version);
+            if (payload != null) {
+                var blocks = view.decode(payload).path("blocks");
                 if (blocks.isArray() && !blocks.isEmpty()) parts.add("候选区块 " + bounded(blocks.toString(), 350));
-                for (var image : reviews.assets(view.space.id(), version).stream().limit(2).toList()) {
+                for (var image : view.publishedIllustrations(version).stream().limit(2).toList()) {
                     parts.add("插图标注 " + bounded(image.caption() + " " + image.alt(), 150));
                 }
             }
         }
         return String.join("\n", parts);
-    }
-
-    private boolean permitted(Object value) {
-        return Boolean.TRUE.equals(value) || value instanceof Number number && number.intValue() == 1;
     }
 
     private String bounded(String value, int length) {

@@ -1,4 +1,4 @@
-package bizatlas;
+package bizatlas.assistant;
 
 import java.util.function.Consumer;
 import java.util.regex.Pattern;

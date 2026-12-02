@@ -1,5 +1,7 @@
 package bizatlas;
 
+import static bizatlas.common.RequestIds.requireResourceUuid;
+
 import bizatlas.identity.PolicyFence;
 
 import bizatlas.common.ApiError;
@@ -121,7 +123,7 @@ class DraftEditor {
         String source = sourceUrl == null || sourceUrl.isBlank() ? null : sourceUrl.strip();
         if (reuse == null || reuse == Reuse.LICENSED && source == null) throw ApiError.invalid("获授权图片需要填写公开来源");
         if (source != null && !publicAddress(source)) throw ApiError.invalid("图片来源须为有效的 HTTPS 地址");
-        var metadata = new ImageRow(uuid(asset), text(caption, 200), text(alt, 400), reuse.code, source, text(permissionNote, 400));
+        var metadata = new ImageRow(requireResourceUuid(asset), text(caption, 200), text(alt, 400), reuse.code, source, text(permissionNote, 400));
         policy.protect(epoch -> target(login, workspace, id));
         byte[] image = normalizePng(bytes);
         byte[] digest = digest(image, json.writeValueAsBytes(metadata));
@@ -144,7 +146,7 @@ class DraftEditor {
         return policy.protect(epoch -> {
             Target target = target(login, workspace, id);
             if (store.draft(target) == null) throw ApiError.missing();
-            var image = store.image(target, uuid(asset));
+            var image = store.image(target, requireResourceUuid(asset));
             if (image == null) throw ApiError.missing();
             return image.bytes();
         });
@@ -165,7 +167,7 @@ class DraftEditor {
     }
 
     Target target(String login, String workspace, String id) {
-        return new Target(admin(login, workspace).id(), accountId(login), uuid(id));
+        return new Target(admin(login, workspace).id(), accountId(login), requireResourceUuid(id));
     }
 
     PolicyFence.Access admin(String login, String workspace) {
@@ -230,13 +232,6 @@ class DraftEditor {
             result.add(new Block(block.kind(), text(block.title(), 120), columns, rows));
         }
         return result;
-    }
-
-    static String uuid(String value) {
-        if (value == null || !value.matches("[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}")) {
-            throw ApiError.invalid("草稿或插图标识无效");
-        }
-        return value;
     }
 
     private String text(String value, int max) {

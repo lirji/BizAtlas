@@ -1,5 +1,7 @@
 package bizatlas;
 
+import static bizatlas.knowledge.KnowledgeIds.ONLINE_PREFIX;
+
 import bizatlas.identity.PolicyFence;
 
 import bizatlas.common.ApiError;
@@ -217,7 +219,7 @@ class EditorImports {
                     : new Validation(State.BLOCKED, "VERSION_CONFLICT", path, null);
         }
         String id = card.path("id").asText();
-        if (id.startsWith(ReleaseSnapshots.ONLINE_PREFIX) || seed.existingItem(scope.space(), id) != null) {
+        if (id.startsWith(ONLINE_PREFIX) || seed.existingItem(scope.space(), id) != null) {
             return new Validation(State.BLOCKED, "EXISTING_KNOWLEDGE_REVIEW_REQUIRED", path + "/id", null);
         }
         if (card.path("version").asLong() != 1 || card.has("applicability") || card.has("generation")

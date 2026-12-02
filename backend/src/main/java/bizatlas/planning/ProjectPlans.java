@@ -1,6 +1,7 @@
 package bizatlas.planning;
 
 import bizatlas.AtlasRead;
+import bizatlas.common.RequestIds;
 import bizatlas.ExploreRead;
 import com.fasterxml.jackson.annotation.JsonValue;
 
@@ -25,7 +26,6 @@ class ProjectPlans {
     private static final int MAX_PROJECTS_PER_LIST = 50;
     private static final String INVALID_RELEASE = "请选择固定的探索发行";
     private static final String INVALID_REVISION = "项目修订无效";
-    private static final Pattern KEY = Pattern.compile("[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}");
     private static final Pattern CATALOG_KEY = Pattern.compile("[a-z][a-z0-9.-]{0,120}");
 
     /** 历史项目快照及 API 以稳定业务码持久化选型决定。 */
@@ -200,7 +200,7 @@ class ProjectPlans {
     }
 
     private void validateKey(String key) {
-        if (key == null || !KEY.matcher(key).matches()) throw ApiError.invalid("项目或请求标识无效");
+        if (!RequestIds.isUuid(key)) throw ApiError.invalid("项目或请求标识无效");
     }
 
     private String text(String raw, int max, boolean required) {

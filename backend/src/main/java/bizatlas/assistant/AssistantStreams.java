@@ -1,4 +1,7 @@
-package bizatlas;
+package bizatlas.assistant;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import bizatlas.common.ApiError;
 
@@ -15,7 +18,7 @@ import java.util.function.Consumer;
 @Component
 class AssistantStreams {
     private static final long STREAM_TIMEOUT_MILLIS = 95_000;
-    private static final System.Logger LOG = System.getLogger(AssistantStreams.class.getName());
+    private static final Logger LOG = LoggerFactory.getLogger(AssistantStreams.class);
     private final ConcurrentMap<String, Stream> active = new ConcurrentHashMap<>();
     private final ExecutorService workers = new ThreadPoolExecutor(0, 8, 30, TimeUnit.SECONDS, new SynchronousQueue<>(),
             runnable -> Thread.ofPlatform().daemon().name("bizatlas-ai-stream").unstarted(runnable));
@@ -46,7 +49,7 @@ class AssistantStreams {
             } catch (CancellationException cancelled) {
                 // 中断时上游已关闭，浏览器保留停止状态。
             } catch (RuntimeException unexpected) {
-                LOG.log(System.Logger.Level.WARNING, "后台生成失败，类型 " + unexpected.getClass().getSimpleName());
+                LOG.warn("后台生成失败，类型 {}", unexpected.getClass().getSimpleName());
                 send(emitter, "error", java.util.Map.of("code", "STREAM_FAILED", "message", "生成中断，请重试"));
             } finally {
                 active.computeIfPresent(id, (key, current) -> current.emitter() == emitter ? null : current);

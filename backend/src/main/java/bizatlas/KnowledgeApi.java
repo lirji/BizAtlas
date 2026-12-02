@@ -1,5 +1,7 @@
 package bizatlas;
 
+import static bizatlas.common.RequestIds.requireResourceUuid;
+
 import bizatlas.common.ApiError;
 
 import static bizatlas.common.JsonFields.fields;
@@ -29,13 +31,11 @@ class KnowledgeApi {
     private final AtlasRead read;
     private final ExploreRead explore;
     private final KnowledgeProjection projection;
-    private final ReviewMapper reviews;
 
-    KnowledgeApi(AtlasRead read, ExploreRead explore, KnowledgeProjection projection, ReviewMapper reviews) {
+    KnowledgeApi(AtlasRead read, ExploreRead explore, KnowledgeProjection projection) {
         this.read = read;
         this.explore = explore;
         this.projection = projection;
-        this.reviews = reviews;
     }
 
     @GetMapping("/home")
@@ -109,10 +109,10 @@ class KnowledgeApi {
                                         @PathVariable String version, @PathVariable String asset) {
         return read.open(user.getName(), request, view -> {
             var card = view.card(cardId(id), version(version));
-            var image = reviews.asset(view.space.id(), number(card, "vid"), DraftEditor.uuid(asset));
+            var image = view.publishedImage(number(card, "vid"), requireResourceUuid(asset));
             if (image == null) throw ApiError.missing();
             return ResponseEntity.ok().cacheControl(CacheControl.noStore()).contentType(MediaType.IMAGE_PNG)
-                    .body(image.bytes());
+                    .body(image);
         });
     }
 

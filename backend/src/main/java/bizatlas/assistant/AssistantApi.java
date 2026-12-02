@@ -1,4 +1,6 @@
-package bizatlas;
+package bizatlas.assistant;
+
+import static bizatlas.common.RequestIds.requireResourceUuid;
 
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
@@ -73,7 +75,7 @@ class AssistantApi {
                       @RequestParam(required = false) String session, @RequestParam(required = false) String workspace,
                       @RequestBody BusinessAssistant.Question input) {
         String login = user.getName();
-        String id = DraftEditor.uuid(stream);
+        String id = requireResourceUuid(stream);
         var earlier = history.earlier(login, workspace, session);
         return streams.begin(login, id, events -> {
             long start = System.nanoTime();
@@ -88,6 +90,6 @@ class AssistantApi {
     @PostMapping("/streams/{stream}/stop")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void stop(Authentication user, @PathVariable String stream) {
-        streams.stop(user.getName(), DraftEditor.uuid(stream));
+        streams.stop(user.getName(), requireResourceUuid(stream));
     }
 }

@@ -1,6 +1,5 @@
-package bizatlas;
+package bizatlas.assistant;
 
-import bizatlas.assistant.AiProperties;
 
 import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.Test;

@@ -1,4 +1,4 @@
-package bizatlas;
+package bizatlas.assistant;
 
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;

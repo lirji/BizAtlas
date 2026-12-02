@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="bizatlas.AssistantSessionMapper">
-  <select id="sessions" resultType="bizatlas.AssistantSessionMapper$Session">
+<mapper namespace="bizatlas.assistant.AssistantSessionMapper">
+  <select id="sessions" resultType="bizatlas.assistant.AssistantSessionMapper$Session">
     SELECT id,label,archived_at IS NOT NULL archived FROM assistant_session
     WHERE workspace_id=#{space} AND account_id=#{account}
     ORDER BY archived_at IS NULL DESC,updated_at DESC,id LIMIT 60
   </select>
-  <select id="session" resultType="bizatlas.AssistantSessionMapper$Session">
+  <select id="session" resultType="bizatlas.assistant.AssistantSessionMapper$Session">
     SELECT id,label,archived_at IS NOT NULL archived FROM assistant_session
     WHERE workspace_id=#{space} AND account_id=#{account} AND id=#{id}
   </select>
-  <select id="turns" resultType="bizatlas.AssistantSessionMapper$SavedTurn">
+  <select id="turns" resultType="bizatlas.assistant.AssistantSessionMapper$SavedTurn">
     SELECT t.id,t.question,CAST(t.answer AS CHAR) answer,t.elapsed_ms elapsedMillis
     FROM assistant_session s JOIN assistant_turn t ON t.session_id=s.id
     WHERE s.workspace_id=#{space} AND s.account_id=#{account} AND s.id=#{id}

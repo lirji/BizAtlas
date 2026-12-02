@@ -38,28 +38,6 @@
   <update id="withdraw">
     UPDATE knowledge_version SET state='WITHDRAWN',lock_version=lock_version+1 WHERE id=#{vid} AND state='DRAFT'
   </update>
-  <sql id="versionImages">
-    FROM editor_review r JOIN draft_illustration a ON a.workspace_id=r.workspace_id AND a.author_account_id=r.author_account_id
-      AND a.draft_id=r.draft_id AND JSON_CONTAINS(r.asset_ids,JSON_QUOTE(a.id))
-    WHERE r.workspace_id=#{space} AND r.knowledge_version_id=#{vid} AND r.status='RELEASED'
-  </sql>
-  <select id="assets" resultType="bizatlas.EditorMapper$ImageRow">
-    SELECT a.id,a.caption,a.alt_text alt,a.reuse_code reuse,a.source_url sourceUrl,a.permission_note permissionNote
-    <include refid="versionImages"/> ORDER BY a.created_at,a.id
-  </select>
-  <select id="asset" resultType="bizatlas.EditorMapper$Binary">
-    SELECT a.image_bytes bytes <include refid="versionImages"/> AND a.id=#{asset}
-  </select>
-  <select id="released" resultType="bizatlas.ReviewMapper$ReviewRow">
-    <include refid="reviewRow"/> WHERE r.workspace_id=#{space} AND r.knowledge_version_id=#{vid} AND r.status='RELEASED'
-  </select>
-  <select id="origin" resultType="map">
-    SELECT k.stable_id AS id,v.version_no AS version,d.base_release AS `release`
-    FROM editor_review r JOIN knowledge_draft d ON d.workspace_id=r.workspace_id AND d.author_account_id=r.author_account_id AND d.id=r.draft_id
-    JOIN knowledge_version v ON v.id=d.base_version_id AND v.state &lt;&gt; 'WITHDRAWN'
-    JOIN knowledge_item k ON k.id=v.item_id AND k.workspace_id=r.workspace_id
-    WHERE r.workspace_id=#{space} AND r.knowledge_version_id=#{vid} AND r.status='RELEASED'
-  </select>
   <insert id="auditDecision">
     INSERT INTO audit_event(workspace_id,actor_id,action_code,target_ref,result_ref,details)
     VALUES(#{space},#{actor},#{action},#{draft},CAST(#{id} AS CHAR),JSON_OBJECT('reason',#{reason}))

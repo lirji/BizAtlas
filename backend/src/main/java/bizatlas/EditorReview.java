@@ -1,5 +1,9 @@
 package bizatlas;
 
+import static bizatlas.knowledge.KnowledgeIds.ONLINE_PREFIX;
+
+import static bizatlas.common.RequestIds.requireResourceUuid;
+
 import bizatlas.identity.PolicyFence;
 
 import bizatlas.common.ApiError;
@@ -18,7 +22,6 @@ import java.util.*;
 import static bizatlas.AtlasRead.*;
 import static bizatlas.DraftEditor.*;
 import static bizatlas.EditorMapper.*;
-import static bizatlas.ReleaseSnapshots.ONLINE_PREFIX;
 
 /** 审阅使用不可变副本。发行只消费已批准的精确快照，并与权限和旧发行保持一致。 */
 @Service
@@ -87,7 +90,7 @@ class EditorReview {
             var target = editor.target(login, workspace, draft);
             var saved = editor.get(target);
             var images = saved.images().stream().map(ImageRow::id).sorted().toList();
-            if (saved.revision() != command.revision() || !images.equals(command.images().stream().map(DraftEditor::uuid).sorted().toList())) {
+            if (saved.revision() != command.revision() || !images.equals(command.images().stream().map(bizatlas.common.RequestIds::requireResourceUuid).sorted().toList())) {
                 throw ApiError.draftConflict();
             }
             requireComplete(saved.content());
@@ -153,7 +156,7 @@ class EditorReview {
         return fence.protect(epoch -> {
             long space = editor.admin(login, workspace).id();
             var review = require(space, id);
-            if (!strings(json.readTree(review.assetIds())).contains(uuid(asset))) throw ApiError.missing();
+            if (!strings(json.readTree(review.assetIds())).contains(requireResourceUuid(asset))) throw ApiError.missing();
             Binary image = drafts.image(new Target(space, review.author(), review.draft()), asset);
             if (image == null) throw ApiError.missing();
             return image.bytes();

@@ -10,7 +10,6 @@ import org.springframework.stereotype.Component;
 @Component
 class ReleaseSnapshots {
     static final long FIRST_ONLINE = 1_000_000_000L;
-    static final String ONLINE_PREFIX = "editor.";
     private static final String EXPLORE = "EXPLORE";
     private final ReviewMapper reviews;
     private final SeedMapper seed;

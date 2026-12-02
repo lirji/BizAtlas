@@ -16,7 +16,7 @@ import java.util.regex.Pattern;
 
 
 /** 将业务问法映射到当前发行的可读模块，再从模块成员与文字命中中选择证据。 */
-final class KnowledgeDiscovery {
+public final class KnowledgeDiscovery {
     private static final int MODULE_LIMIT = 6;
     private static final int TERM_LIMIT = 64;
     private static final int MIN_FALLBACK_TERMS = 3;
@@ -27,12 +27,12 @@ final class KnowledgeDiscovery {
 
     private record Match(String key, int score, List<Map<String, Object>> cards) {}
     private record EvidenceMatch(Map<String, Object> card, int score) {}
-    record Ranking(List<Map<String, Object>> cards, List<String> modules) {}
+    public record Ranking(List<Map<String, Object>> cards, List<String> modules) {}
 
     private KnowledgeDiscovery() {}
 
     /** 预留一个引用位补实际判断所需的证据，允许正文强匹配的可读卡跨越先前的模块候选。 */
-    static List<Map<String, Object>> rankSupplement(AtlasRead.View view, String query, List<String> preferred,
+    public static List<Map<String, Object>> rankSupplement(AtlasRead.View view, String query, List<String> preferred,
                                                     Collection<Map<String, Object>> neighbors,
                                                     Collection<Map<String, Object>> eligible) {
         String text = String.join(" ", expressions(query));
@@ -57,12 +57,12 @@ final class KnowledgeDiscovery {
                 .map(EvidenceMatch::card).toList();
     }
 
-    static List<String> expressions(String query) {
+    public static List<String> expressions(String query) {
         return Arrays.stream(CLAUSES.split(normalize(query), 20)).map(String::strip)
                 .filter(part -> !part.isEmpty() && !EXCLUDED.matcher(part).find()).limit(10).toList();
     }
 
-    static Ranking rank(AtlasRead.View view, String topic, String query,
+    public static Ranking rank(AtlasRead.View view, String topic, String query,
                         List<Map<String, Object>> literal, List<String> preferred, int limit) {
         var clauses = expressions(query);
         if (clauses.isEmpty()) return new Ranking(List.of(), List.of());

@@ -1,34 +1,34 @@
-package bizatlas;
+package bizatlas.assistant;
+
+import bizatlas.AtlasRead;
+
+import static bizatlas.common.RequestIds.requireResourceUuid;
 
 import bizatlas.identity.PolicyFence;
 
 import bizatlas.common.ApiError;
 
-import static bizatlas.common.Rows.number;
-import static bizatlas.common.Rows.string;
 
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
-import static bizatlas.AssistantSessionMapper.*;
-import static bizatlas.AtlasRead.*;
+import static bizatlas.assistant.AssistantSessionMapper.*;
 
 /** 会话按用户和空间保存。只有完成校验的回答入库，历史读取时复验每个精确引用。 */
 @Service
-class AssistantHistory {
+public class AssistantHistory {
     record Turn(String id, String question, BusinessAssistant.Answer answer, long elapsedMillis) {}
     record History(Session session, List<Turn> turns) {}
     record Create(String label) {}
 
     private final AssistantSessionMapper history;
-    private final AtlasMapper atlas;
+    private final AtlasRead atlas;
     private final PolicyFence fence;
     private final ObjectMapper json;
 
-    AssistantHistory(AssistantSessionMapper history, AtlasMapper atlas, PolicyFence fence, ObjectMapper json) {
+    AssistantHistory(AssistantSessionMapper history, AtlasRead atlas, PolicyFence fence, ObjectMapper json) {
         this.history = history;
         this.atlas = atlas;
         this.fence = fence;
@@ -100,30 +100,37 @@ class AssistantHistory {
         if (answer.snapshot() == epoch) return answer;
         if (answer.knowledge().isEmpty()) return null;
         long release = answer.release().sequence();
-        var current = byRelease.computeIfAbsent(release, key -> {
-            var manifest = atlas.release(owner.space(), "EXPLORE", key);
-            if (manifest == null) return Map.of();
-            return atlas.cards(number(manifest, "id"), owner.space(), "EXPLORE", "").stream()
-                    .collect(Collectors.toMap(r -> string(r, "id") + "@" + number(r, "version"), r -> number(r, "vid")));
-        });
+        var current = byRelease.computeIfAbsent(release, key -> atlas.readableVersions(owner.space(), key));
         var selected = new HashSet<Long>();
         for (var item : answer.knowledge()) {
             Long vid = current.get(item.ref().id() + "@" + item.ref().version());
             if (vid == null) return null;
             selected.add(vid);
         }
-        if (atlas.exportEvidence(owner.space(), selected, Set.of()).stream().anyMatch(r -> {
-            Object permit = r.get("permitted");
-            return !Boolean.TRUE.equals(permit) && !(permit instanceof Number n && n.intValue() == 1);
-        })) return null;
+        if (!atlas.canReadSources(owner.space(), selected)) return null;
         return new BusinessAssistant.Answer(answer.status(), answer.reason(), answer.release(), answer.model(), answer.knowledge(),
                 answer.findings(), answer.usage(), epoch, answer.modules());
+    }
+
+    /** 工作台只能采用本账号已保存且仍可披露的知识缺口。 */
+    public String savedGap(String login, String workspace, String session, String turnId, int index) {
+        var turn = get(login, workspace, session).turns().stream().filter(row -> row.id().equals(turnId))
+                .findFirst().orElseThrow(ApiError::missing);
+        if (turn.answer() == null) throw ApiError.changed();
+        var findings = turn.answer().findings();
+        if (turn.answer().status() == BusinessAssistant.Result.NO_MATCH && index == 0) {
+            return "未命中可用知识。用户问题 " + turn.question();
+        }
+        if (index < 0 || index >= findings.size() || findings.get(index).kind() != BusinessAssistant.Kind.GAP) {
+            throw ApiError.missing();
+        }
+        return findings.get(index).text();
     }
 
     private Owner owner(String login, String workspace, String session) {
         var access = fence.require(login, workspace);
         var actor = fence.actor(login);
-        return new Owner(access.id(), actor.id(), session == null ? null : DraftEditor.uuid(session));
+        return new Owner(access.id(), actor.id(), session == null ? null : requireResourceUuid(session));
     }
 
     private Session require(Owner owner) {

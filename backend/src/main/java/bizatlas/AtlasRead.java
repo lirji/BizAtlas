@@ -37,13 +37,15 @@ public class AtlasRead {
     private static final Set<String> EXPLORE_PURPOSES = Set.of("EXPLORATION", "RESEARCH", "DESIGN_REFERENCE");
     static final List<String> DIMENSIONS = List.of("domain", "industry", "terminal", "role", "mode", "type", "evidence", "source");
     private final AtlasMapper mapper;
+    private final PublishedContentMapper published;
     private final PolicyFence policy;
     private final ObjectMapper json;
     private final JsonNode legacyOrderDesign;
     private final byte[] cursorKey = new byte[32];
 
-    AtlasRead(AtlasMapper mapper, PolicyFence policy, ObjectMapper json) throws IOException {
+    AtlasRead(AtlasMapper mapper, PublishedContentMapper published, PolicyFence policy, ObjectMapper json) throws IOException {
         this.mapper = mapper;
+        this.published = published;
         this.policy = policy;
         this.json = json;
         try (var stream = new ClassPathResource("contract/verification/订单列表结构化示例.json").getInputStream()) {
@@ -53,7 +55,7 @@ public class AtlasRead {
     }
 
     /** 在同一事务读模型内生成一次响应，使用时仍检查当前账号权限。 */
-    <T> T open(String user, HttpServletRequest request, Function<View, T> action) {
+    public <T> T open(String user, HttpServletRequest request, Function<View, T> action) {
         String key = request.getParameter("workspace");
         if (key != null && (key.length() > 191 || !key.matches("[a-z][a-z0-9.-]*"))) throw ApiError.invalid("空间编码无效");
         String purpose = Objects.requireNonNullElse(request.getParameter("purpose"), "EXPLORATION");
@@ -99,8 +101,29 @@ public class AtlasRead {
         return value > 0 && value <= MAX_VERSION;
     }
 
+    /** 发布后插图的元数据，对外字段与历史响应一致。 */
+    public record PublishedIllustration(String id, String caption, String alt, String reuse, String sourceUrl, String permissionNote) {}
+
+    /** 使用同一权限事务重查历史回答的精确引用。 */
+    public Map<String, Long> readableVersions(long space, long release) {
+        var manifest = mapper.release(space, "EXPLORE", release);
+        if (manifest == null) return Map.of();
+        return mapper.cards(number(manifest, "id"), space, "EXPLORE", "").stream().collect(Collectors.toMap(
+                card -> string(card, "id") + "@" + number(card, "version"), card -> number(card, "vid")));
+    }
+
+    /** 所有来源当前均可读取时，历史回答才可继续披露。 */
+    public boolean canReadSources(long space, Set<Long> versions) {
+        return mapper.exportEvidence(space, versions, Set.of()).stream().allMatch(row -> sourcePermitted(row.get("permitted")));
+    }
+
+    /** 来源权限驱动同时适配布尔及整数标记。 */
+    public static boolean sourcePermitted(Object value) {
+        return Boolean.TRUE.equals(value) || value instanceof Number number && number.intValue() == 1;
+    }
+
     public record Ref(String workspace, String id, long version) {}
-    record Context(String workspace, String channel, long sequence, String selection, String taxonomyVersion) {}
+    public record Context(String workspace, String channel, long sequence, String selection, String taxonomyVersion) {}
     record Page<T>(List<T> items, String nextCursor) {}
 
     public final class View {
@@ -137,7 +160,30 @@ public class AtlasRead {
             this.query = query;
         }
 
-        List<Map<String, Object>> cards() {
+        /** 助手按同一发行、专题范围和撤回状态组织证据。 */
+        public PolicyFence.Access space() { return space; }
+        public Context context() { return context; }
+        public String channel() { return channel; }
+        public String query() { return query; }
+        public long manifest() { return manifest; }
+        public long epoch() { return epoch; }
+        public String[] selectedTopics() { return request.getParameterValues("topic"); }
+
+        /** 已确认版本的正文扩展和资源均以当前工作区为作用域。 */
+        public String publishedPayload(long vid) { return published.payload(space.id(), vid); }
+        public List<PublishedIllustration> publishedIllustrations(long vid) { return published.assets(space.id(), vid); }
+        Map<String, Object> publishedOrigin(long vid) { return published.origin(space.id(), vid); }
+        byte[] publishedImage(long vid, String asset) {
+            var image = published.asset(space.id(), vid, asset);
+            return image == null ? null : image.bytes();
+        }
+
+        /** 本轮证据选集使用本视图的权限快照和工作区。 */
+        public List<Map<String, Object>> sourcePermissions(Set<Long> cards) {
+            return mapper.exportEvidence(space.id(), cards, Set.of());
+        }
+
+        public List<Map<String, Object>> cards() {
             if (cardList == null) cardList = mapper.cards(manifest, space.id(), channel, query);
             return cardList;
         }
@@ -180,7 +226,7 @@ public class AtlasRead {
             return row("primaryDomain", primary, "facets", facets);
         }
 
-        Map<String, List<String>> facets(Map<String, Object> card) {
+        public Map<String, List<String>> facets(Map<String, Object> card) {
             if (facetIndex == null) {
                 facetIndex = new HashMap<>();
                 for (var facet : mapper.facets(manifest)) {
@@ -215,12 +261,12 @@ public class AtlasRead {
         }
 
         /** 发行解读以可读卡片的精确版本为键，列表、搜索和正文从同一快照取得。 */
-        JsonNode reading(Map<String, Object> card) {
+        public JsonNode reading(Map<String, Object> card) {
             return design().path("reading").path(card.get("id") + "@" + card.get("version"));
         }
 
         /** 首批订单列表样例是静态契约资产，仍按精确引用进入同一读取入口。 */
-        JsonNode designSample(Map<String, Object> card) {
+        public JsonNode designSample(Map<String, Object> card) {
             String exact = card.get("id") + "@" + card.get("version");
             return "ux.order.list@1".equals(exact) ? legacyOrderDesign : design().path("structured").path(exact);
         }
@@ -244,7 +290,7 @@ public class AtlasRead {
                             "stance", s.get("stance"), "publicUrl", s.get("publicUrl"))).toList())).toList();
         }
 
-        boolean matchesFilters(Map<String, Object> card) {
+        public boolean matchesFilters(Map<String, Object> card) {
             for (String dimension : DIMENSIONS) {
                 String[] requested = request.getParameterValues(dimension);
                 if (requested == null) continue;

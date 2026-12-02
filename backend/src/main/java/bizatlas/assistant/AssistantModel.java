@@ -1,6 +1,5 @@
-package bizatlas;
+package bizatlas.assistant;
 
-import bizatlas.assistant.AiProperties;
 
 import static bizatlas.common.Rows.row;
 
@@ -30,7 +29,7 @@ import java.util.function.Consumer;
 
 /** 服务端模型适配器，浏览器只可选择知识范围，模型地址和密钥由运行配置固定。 */
 @Component
-class AssistantModel {
+public class AssistantModel {
     private static final int MAX_RESPONSE_BYTES = 262_144;
     private static final Set<String> LOOPBACK = Set.of("localhost", "127.0.0.1", "[::1]", "::1");
     private static final URI DEEPSEEK_ENDPOINT = URI.create("https://api.deepseek.com");
@@ -42,15 +41,26 @@ class AssistantModel {
         final String code;
         Provider(String code) { this.code = code; }
     }
-    enum Availability { CONFIGURED, DISABLED, INVALID_CONFIGURATION, EXTERNAL_DISABLED }
-    enum Issue { MODEL_UNAVAILABLE, MODEL_BUSY, MODEL_TIMEOUT, INVALID_MODEL_RESPONSE }
-    record Status(Availability availability, String provider, String model, boolean external) {}
+    public enum Availability { CONFIGURED, DISABLED, INVALID_CONFIGURATION, EXTERNAL_DISABLED }
+    /** 模型降级原因同时用于助手和生产任务，使用原响应编码。 */
+    public enum Issue {
+        MODEL_UNAVAILABLE("MODEL_UNAVAILABLE"), MODEL_BUSY("MODEL_BUSY"),
+        MODEL_TIMEOUT("MODEL_TIMEOUT"), INVALID_MODEL_RESPONSE("INVALID_MODEL_RESPONSE");
+
+        private final String code;
+
+        Issue(String code) { this.code = code; }
+
+        public String code() { return code; }
+    }
+    public record Status(Availability availability, String provider, String model, boolean external) {}
     record Usage(long inputTokens, long outputTokens) {}
     record Answer(String output, Usage usage) {}
 
-    static final class Failure extends RuntimeException {
+    public static final class Failure extends RuntimeException {
         final Issue issue;
         Failure(Issue issue) { this.issue = issue; }
+        public Issue issue() { return issue; }
     }
 
     private final Semaphore slots;
@@ -94,7 +104,7 @@ class AssistantModel {
                 availability == Availability.CONFIGURED ? properties.model() : "", external);
     }
 
-    Status status() { return status; }
+    public Status status() { return status; }
 
     /** 模型检查核对真实配置与发现列表，不携带用户问题或知识。 */
     boolean probe() {
@@ -117,7 +127,7 @@ class AssistantModel {
     }
 
     /** 按指定字段起草。结果通过编辑器完整性检查后才允许入库。 */
-    JsonNode generateDraft(String context, List<String> fields) {
+    public JsonNode generateDraft(String context, List<String> fields) {
         var example = new java.util.TreeMap<String, String>();
         for (String field : fields) example.put(field, "level".equals(field) ? "L2" : "字段内容");
         var instructions = """

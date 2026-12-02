@@ -1,5 +1,7 @@
 package bizatlas;
 
+import static bizatlas.knowledge.KnowledgeIds.ONLINE_PREFIX;
+
 import bizatlas.common.ApiError;
 
 import static bizatlas.common.JsonFields.fields;
@@ -33,11 +35,9 @@ class KnowledgeProjection {
             Map.entry("process", "业务流程"), Map.entry("purpose", "业务目标"), Map.entry("fallback", "回退策略"));
     private final AtlasRead reader;
     private final ExploreRead explore;
-    private final ReviewMapper reviews;
-    KnowledgeProjection(AtlasRead reader, ExploreRead explore, ReviewMapper reviews) {
+    KnowledgeProjection(AtlasRead reader, ExploreRead explore) {
         this.reader = reader;
         this.explore = explore;
-        this.reviews = reviews;
     }
 
     record Value(JsonNode data, Ref origin, Ref base, String kind) {}
@@ -82,12 +82,12 @@ class KnowledgeProjection {
 
     /** 使用端与知识包读取已发行的编辑快照。来源撤回后，精确基线链接随之隐藏。 */
     private Map<String, Object> authored(View view, Map<String, Object> card) {
-        if (!string(card, "id").startsWith(ReleaseSnapshots.ONLINE_PREFIX)) return null;
+        if (!string(card, "id").startsWith(ONLINE_PREFIX)) return null;
         long vid = number(card, "vid");
-        var review = reviews.released(view.space.id(), vid);
-        if (review == null) return null;
-        return row("blocks", reader.node(review.payload()).path("blocks"), "images", reviews.assets(view.space.id(), vid),
-                "base", reviews.origin(view.space.id(), vid));
+        var payload = view.publishedPayload(vid);
+        if (payload == null) return null;
+        return row("blocks", reader.node(payload).path("blocks"), "images", view.publishedIllustrations(vid),
+                "base", view.publishedOrigin(vid));
     }
 
     private JsonNode designFor(View view, Map<String, Object> card) {

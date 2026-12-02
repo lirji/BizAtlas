@@ -412,7 +412,7 @@ public class ExploreRead {
     }
 
     /** 复用词表和精确引用，对助手的并列业务关键词分别打分。 */
-    List<Map<String, Object>> ranked(View view, String topic, String query) {
+    public List<Map<String, Object>> ranked(View view, String topic, String query) {
         var terms = terms(view, query);
         return ranked(view, topic, query, terms, true);
     }

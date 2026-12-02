@@ -26,6 +26,7 @@ public class ApiError {
     public enum Code {
         NOT_FOUND("NOT_FOUND", HttpStatus.NOT_FOUND, "knowledge.not-found"),
         INVALID_ARGUMENT("INVALID_ARGUMENT", HttpStatus.BAD_REQUEST, "request.invalid"),
+        INVALID_RESOURCE_ID("INVALID_ARGUMENT", HttpStatus.BAD_REQUEST, "request.invalid-resource-id"),
         FORBIDDEN("FORBIDDEN", HttpStatus.FORBIDDEN, "access.forbidden"),
         ACCESS_DENIED("FORBIDDEN", HttpStatus.FORBIDDEN, "access.request-denied"),
         AUTH_REQUIRED("AUTH_REQUIRED", HttpStatus.UNAUTHORIZED, "access.login-required"),
