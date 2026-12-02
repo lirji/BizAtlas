@@ -40,7 +40,7 @@
 
 ## 已发布知识检索
 
-`GET /api/v2/search/reference/releases/{sequence}/knowledge?q={keyword}&limit={limit}` 通过搜索服务及参考网关提供精确知识版本引用。要求 `knowledge.search.read`、`knowledge.membership.read` 及当前空间成员权限。搜索先在独立索引召回最多 75 个候选，再用同一调用者令牌按每批至多 25 项核验，凑足 `limit` 后结束。三批共用五秒核验预算和同一权威策略修订。核验中发生策略变更或依赖失联时返回 503。200 返回 `sequence` 和最多 25 个 `references`。响应禁止缓存。参数错误返回 400，无权返回 401 或 403，未知发行返回 404。已安装的历史发行查询自己登记的别名，并按精确发行号过滤。在线发行同时搜索指定继承基线和增量索引，再从权威核对所请求发行的精确成员。 [实际检索证据](SEARCH_VERIFICATION.md#候选补召回与授权)
+`GET /api/v2/search/reference/releases/{sequence}/knowledge?q={keyword}&limit={limit}` 通过搜索服务及参考网关提供精确知识版本引用。要求 `knowledge.search.read`、`knowledge.membership.read` 及当前空间成员权限。搜索先在独立索引召回最多 75 个候选，再用同一调用者令牌按每批至多 25 项核验，凑足 `limit` 后结束。三批共用五秒核验预算和同一权威策略修订。核验中发生策略变更或依赖失联时返回 503。200 返回 `sequence` 和最多 25 个 `references`。响应禁止缓存。参数错误返回 400，无权返回 401 或 403，未知发行返回 404，全文网关配额耗尽返回 429。已安装的历史发行查询自己登记的别名，并按精确发行号过滤。在线发行同时搜索指定继承基线和增量索引，再从权威核对所请求发行的精确成员。 [实际检索证据](SEARCH_VERIFICATION.md#候选补召回与授权)
 
 ## 在线图谱
 
@@ -124,7 +124,7 @@
 
 ## 助手自动全文取证
 
-`POST /api/v2/assistant/reference/releases/{sequence}/answers` 接受包含 1 至 128 字 `question` 的 JSON。助手、搜索与权威使用同一调用者 JWT，要求 `assistant.explain`、`knowledge.membership.read`、`knowledge.search.read` 和 `knowledge.assistant.context`。全文召回后，通过内部 `POST /api/v2/knowledge/reference/releases/{sequence}/answer-evidence` 一次读取最多四个精确版本的标题与至多 300 字摘录。模型选择候选编号，最终返回只使用二次核验的权威摘录和精确引用。没有候选时直接返回 `INSUFFICIENT_EVIDENCE`。检索和图谱解释共享两个模型并发槽，计算单独限额。
+`POST /api/v2/assistant/reference/releases/{sequence}/answers` 接受包含 1 至 128 字 `question` 的 JSON。助手、搜索与权威使用同一调用者 JWT，要求 `assistant.explain`、`knowledge.membership.read`、`knowledge.search.read` 和 `knowledge.assistant.context`。全文召回后，通过内部 `POST /api/v2/knowledge/reference/releases/{sequence}/answer-evidence` 一次读取最多四个精确版本的标题与至多 300 字摘录。模型选择候选编号，最终返回只使用二次核验的权威摘录和精确引用。没有候选时直接返回 `INSUFFICIENT_EVIDENCE`。检索和图谱解释共享两个模型并发槽，计算单独限额。问答、流式问答、图谱解释和追问共享网关的主体模型请求配额，耗尽返回 429。 [入口配额](FOUNDATION_VERIFICATION.md#全文检索与模型入口配额)
 
 同一路径加 `/stream` 使用 `text/event-stream`。`progress` 依次为 `SEARCHING`、`SELECTING_EVIDENCE` 和 `VERIFYING_SOURCES`，无候选时可直接结束搜索。成功的 `answer` 事件包含完整证据和实际 Token。证据撤回返回 409 或在已开始的流中以 `error` 事件交付 `{status,code}`。响应禁止缓存。 [实测](ASSISTANT_VERIFICATION.md#自动全文取证与进度流)
 
