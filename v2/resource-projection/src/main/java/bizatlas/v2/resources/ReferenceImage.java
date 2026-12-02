@@ -1,0 +1,43 @@
+package bizatlas.v2.resources;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.Arrays;
+import java.util.HexFormat;
+
+/** 只接受本切片允许的 PNG，按实际字节计算摘要用于幂等与回读验证。 */
+record ReferenceImage(String digest, byte[] bytes) {
+    private static final byte[] SIGNATURE = {(byte) 0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a};
+    static final int MAX_BYTES = 8 * 1024 * 1024;
+
+    static ReferenceImage read(InputStream source) throws IOException {
+        var content = source.readNBytes(MAX_BYTES + 1);
+        if (content.length > MAX_BYTES || content.length < SIGNATURE.length
+                || !Arrays.equals(content, 0, SIGNATURE.length, SIGNATURE, 0, SIGNATURE.length)) {
+            throw new IOException("只支持尺寸受限并有 PNG 签名的参考素材");
+        }
+        try {
+            return new ReferenceImage(HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(content)), content);
+        } catch (NoSuchAlgorithmException unavailable) {
+            throw new IllegalStateException("运行环境需要 SHA-256", unavailable);
+        }
+    }
+
+    /** 回读必须二次核对摘要，索引或对象可读不代表内容仍完整。 */
+    static ReferenceImage checked(InputStream content, String expected) throws IOException {
+        var image = read(content);
+        if (!image.digest().equals(expected)) {
+            throw new IOException("参考素材内容摘要不符");
+        }
+        return image;
+    }
+
+    static String pathKey(String digest) {
+        if (!digest.matches("[a-f0-9]{64}")) {
+            throw new IllegalArgumentException("素材键必须为以小写十六进制记录的 SHA-256");
+        }
+        return digest + ".png";
+    }
+}

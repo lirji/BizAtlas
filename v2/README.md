@@ -29,4 +29,6 @@ docker compose --env-file v2/.env -f v2/compose.yaml --profile isolated-db up -d
 
 图谱投影读取 V1 权威关系接口返回的快照。通过本机读者凭据运行 `v2/scripts/export-reference-graph.py 81 cap.plm.engineering-change@1 <snapshot>`，在回环 Neo4j 用 `java -jar v2/graph-projection/target/graph-projection-2.0.0-SNAPSHOT.jar load <snapshot>` 装载，再用 `paths <snapshot> scn.p2m.bom-route@1` 对照两跳路径。 [图谱实测](../docs/delivery/bizatlas-v2/GRAPH_VERIFICATION.md)
 
+参考素材投影使用 `java -jar v2/resource-projection/target/resource-projection-2.0.0-SNAPSHOT.jar store <png>` 返回内容摘要，`read <sha256> <new-file>` 回读并复核。提供本地对象目录或者回环 S3 专用桶。 [素材实测](../docs/delivery/bizatlas-v2/RESOURCE_VERIFICATION.md)
+
 [首条契约](../docs/delivery/bizatlas-v2/CONTRACTS.md) · [迁移进度](../docs/delivery/bizatlas-v2/PROGRESS_STATE.md)

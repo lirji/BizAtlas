@@ -57,6 +57,14 @@ jobs:
           python3 v2/scripts/smoke-foundation.py --verify-tracing --verify-cache --verify-governance --snapshot .runtime/bizatlas-v2/catalog-r81.json --logs .runtime/bizatlas-v2/smoke
           python3 v2/scripts/smoke-foundation.py --search-only --snapshot .runtime/bizatlas-v2/catalog-r81.json --logs .runtime/bizatlas-v2/search
           BIZATLAS_V2_SEARCH_PROVIDER=mysql python3 v2/scripts/smoke-foundation.py --search-only --snapshot .runtime/bizatlas-v2/catalog-r81.json --logs .runtime/bizatlas-v2/search-mysql
+      - name: Verify a R81 image round trip through local storage
+        run: |
+          export BIZATLAS_V2_STORAGE_DIR="$RUNNER_TEMP/bizatlas-v2-assets"
+          source_png=knowledge-data/illustrations/plm-engineering-change-v1.png
+          jar=v2/resource-projection/target/resource-projection-2.0.0-SNAPSHOT.jar
+          digest=$(java -jar "$jar" store "$source_png")
+          java -jar "$jar" read "$digest" "$RUNNER_TEMP/bizatlas-v2-plm.png"
+          cmp "$source_png" "$RUNNER_TEMP/bizatlas-v2-plm.png"
       - name: Read failed service diagnostics
         if: failure()
         run: |

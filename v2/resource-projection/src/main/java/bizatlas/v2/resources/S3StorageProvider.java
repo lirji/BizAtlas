@@ -1,0 +1,70 @@
+package bizatlas.v2.resources;
+
+import java.io.IOException;
+import java.net.URI;
+import java.time.Duration;
+import java.util.Map;
+
+import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
+import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
+import software.amazon.awssdk.core.sync.RequestBody;
+import software.amazon.awssdk.http.urlconnection.UrlConnectionHttpClient;
+import software.amazon.awssdk.regions.Region;
+import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.model.S3Exception;
+
+/** 以条件写保持内容地址稳定，避免并发上传覆盖已登记对象。 */
+final class S3StorageProvider implements StorageProvider {
+    private static final String PREFIX = "reference/png/";
+    private final String bucket;
+    private final S3Client client;
+
+    S3StorageProvider(URI origin, String bucket, String accessKey, String secretKey) {
+        if (!"http".equals(origin.getScheme()) || !"127.0.0.1".equals(origin.getHost()) || origin.getUserInfo() != null
+                || origin.getQuery() != null || origin.getFragment() != null
+                || !(origin.getPath().isEmpty() || "/".equals(origin.getPath()))
+                || !bucket.matches("bizatlas-v2-[a-z0-9][a-z0-9-]{0,49}")) {
+            throw new IllegalArgumentException("本地演练需要回环对象网关和 BizAtlas 专用桶");
+        }
+        this.bucket = bucket;
+        client = S3Client.builder().endpointOverride(origin).region(Region.US_EAST_1).forcePathStyle(true)
+                .credentialsProvider(StaticCredentialsProvider.create(AwsBasicCredentials.create(accessKey, secretKey)))
+                .httpClientBuilder(UrlConnectionHttpClient.builder().connectionTimeout(Duration.ofSeconds(2)).socketTimeout(Duration.ofSeconds(5)))
+                .overrideConfiguration(config -> config.apiCallAttemptTimeout(Duration.ofSeconds(6)).apiCallTimeout(Duration.ofSeconds(10)))
+                .build();
+    }
+
+    @Override
+    public void store(ReferenceImage image) throws IOException {
+        var key = PREFIX + ReferenceImage.pathKey(image.digest());
+        try {
+            client.putObject(request -> request.bucket(bucket).key(key).contentType("image/png")
+                    .ifNoneMatch("*").metadata(Map.of("sha256", image.digest())), RequestBody.fromBytes(image.bytes()));
+        } catch (S3Exception failure) {
+            if (failure.statusCode() == 409 || failure.statusCode() == 412) {
+                // 对象已被创建时核对原件，不把冲突当作一次成功上传。
+                read(image.digest());
+                return;
+            }
+            throw new IOException("参考素材写入失败", failure);
+        }
+    }
+
+    @Override
+    public ReferenceImage read(String digest) throws IOException {
+        var key = PREFIX + ReferenceImage.pathKey(digest);
+        try (var body = client.getObject(request -> request.bucket(bucket).key(key))) {
+            if (!digest.equals(body.response().metadata().get("sha256")) || !"image/png".equals(body.response().contentType())) {
+                throw new IOException("参考素材元数据与请求不符");
+            }
+            return ReferenceImage.checked(body, digest);
+        } catch (S3Exception failure) {
+            throw new IOException("参考素材读取失败", failure);
+        }
+    }
+
+    @Override
+    public void close() {
+        client.close();
+    }
+}
