@@ -15,7 +15,7 @@
 | 图谱 | Neo4j 5.26.34 LTS、Java Driver 6.1.0 按权威快照建立可重建投影，保留版本条件、跨域路径和来源 | 03。实际 PLM 两跳通过；对接在线披露与撤回后扩展规则影响分析与 Graph RAG |
 | 对象存储 | AWS SDK Java v2 2.59.11 的 S3 兼容客户端，本地与对象实现共享摘要契约。优先复用 dev-infra 网关 | 03。PNG 条件写与回读已实测。在线鉴权、精确版本签名链接与备份恢复按资源领域推进 |
 | 事件与调度 | RocketMQ 5.5.1 及同版 Java 客户端，事务 Outbox、幂等消费者。XXL-JOB 3.5.0 驱动持久化补偿和索引对账。Saga 用于确有跨域写效果的流程 | 05。搜索对账和周期调度已实测。知识发行联动、乱序、死信和跨投影重放继续验收 |
-| AI 工程 | 针对 Boot 4.0 评估 Spring AI 2.0.3，比较既有模型适配器及 LangChain4j。首批保留 DeepSeek、Ollama、MCP 本机能力和已有精确证据边界 | 06。固定语料回放、并列词法/向量/图谱、公式及规则覆盖、流式、用量和可解释成本 |
+| AI 工程 | 选择 Spring AI 2.0.3，通过 BOM 适配当前 Boot 4.0，模型依赖按模块引入。保留 V1 的 DeepSeek、Ollama、精确引用及 MCP 路径 | 06。两种本机模型、精确目录和 Token 已实测。其余取证、计算、流式和成本评估逐项验收。 [首批证据](ASSISTANT_VERIFICATION.md) |
 | 可观测 | Micrometer、OpenTelemetry、Prometheus、Grafana、Loki、Tempo，优先使用现有共享采集。服务日志和追踪按字段白名单 | 02 基础，07 端到端。追踪 Gateway 到实际业务服务，并能定位投影与模型 |
 | 合约与治理 | OpenAPI、架构边界检查、真实 MySQL Testcontainers、WireMock、Playwright，CI 单独按 V2 路径跑 | 02 起。切片交付报告标明环境、版本、性能及安全回归结果 |
 | 本地和集群 | Docker Compose profiles 按 core、search、graph、messaging、storage、observability、ai-local 启用。Kubernetes 在第 08 阶段根据目标环境及演练选定 | 每阶段核端口、可用性和资源峰值 |
