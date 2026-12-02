@@ -23,6 +23,21 @@ python3 v2/scripts/run-local.py stop
 
 该回放使用同一冻结发行和独立的本机拓扑。多环境容器编排、两端同时接流量、迁移对账及最终切换继续按阶段门禁推进。 [分阶段计划](MIGRATION_PLAN.md)
 
+## 容器基础入口
+
+使用已核验的 Java 21 制品构建两个独立镜像。可加 `--platform linux/amd64` 或 `--platform linux/arm64` 选择目标平台。构建上下文只包含所选 JAR，脚本返回镜像标签、镜像标识、JAR SHA-256 和架构。
+
+```sh
+python3 v2/scripts/build-runtime-image.py catalog-service
+python3 v2/scripts/build-runtime-image.py gateway
+docker compose --env-file /path/to/restricted.env -f v2/runtime/compose.yaml up -d --wait --wait-timeout 350
+docker compose --env-file /path/to/restricted.env -f v2/runtime/compose.yaml down
+```
+
+按 `v2/.env.example` 中的容器变量填入生成的镜像标签、容器可访问的 OIDC 和受限目录库、容器用户可读的冻结目录快照。目录服务接入现有 dev-infra 网络，只有网关向宿主回环发布 18841。两个服务均以非 root 运行，根文件系统只读，容器就绪检查通过后才启动网关。 [Compose 定义](../../../v2/runtime/compose.yaml)
+
+本机实际构建 ARM64 镜像并校验两个制品 SHA-256。Compose 经真实 MySQL 装载 175 个 R81 模块。网关拒绝未认证和缺 scope 请求，允许授权请求回读精确摘要。停止目录容器后网关仍就绪并返回受控 503，重启目录后同一请求恢复。冷启动复验修正了挂载选项的 YAML 表达和就绪预算，并为本机已用尽的 Docker 默认地址池选择无冲突专用子网。若宿主网段重叠，可配置 `BIZATLAS_V2_CONTAINER_SERVICES_SUBNET`。本机证据为 `.runtime/bizatlas-v2/oci-foundation-r81.log` 及同名 `-receipt.json`。
+
 ## 助手启动与故障回放
 
 在七服务模式真实启动并就绪。相同 JWT 由网关和助手校验，未绑定主体由知识权威拒绝。一次 R81 PLM 图谱答复经过实际 Ollama，并额外等待一个有界的演练延迟。请求历时 14.57 秒，只调用一次模型，返回两条带引用的实际关系。

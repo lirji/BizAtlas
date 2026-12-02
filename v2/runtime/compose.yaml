@@ -1,0 +1,66 @@
+name: bizatlas-v2-foundation
+
+x-runtime: &runtime
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  tmpfs: ["/tmp:rw,nosuid,size=64m"]
+  mem_limit: 448m
+
+services:
+  catalog:
+    <<: *runtime
+    image: ${BIZATLAS_V2_CONTAINER_CATALOG_IMAGE:?需要已核对的目录镜像}
+    environment:
+      BIZATLAS_V2_BIND_ADDRESS: 0.0.0.0
+      BIZATLAS_V2_ISSUER: ${BIZATLAS_V2_CONTAINER_ISSUER:?需要可访问的 JWT 发行者}
+      BIZATLAS_V2_CATALOG_SEED: /run/bizatlas/catalog.json
+      BIZATLAS_V2_JDBC_URL: ${BIZATLAS_V2_CONTAINER_CATALOG_JDBC_URL:?需要隔离目录数据库}
+      BIZATLAS_V2_DB_USER: ${BIZATLAS_V2_CONTAINER_CATALOG_DB_USER:?需要目录数据库账号}
+      BIZATLAS_V2_DB_PASSWORD: ${BIZATLAS_V2_CONTAINER_CATALOG_DB_PASSWORD:?需要目录数据库凭据}
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=65 -XX:ActiveProcessorCount=2
+    volumes:
+      - type: bind
+        source: ${BIZATLAS_V2_CONTAINER_CATALOG_SEED:?需要冻结目录快照}
+        target: /run/bizatlas/catalog.json
+        read_only: true
+        bind:
+          create_host_path: false
+    networks: [services, dev-infra]
+    healthcheck:
+      test: [CMD, curl, -fsS, --max-time, '3', http://127.0.0.1:18812/actuator/health/readiness]
+      interval: 10s
+      timeout: 5s
+      start_period: 150s
+      retries: 12
+
+  gateway:
+    <<: *runtime
+    image: ${BIZATLAS_V2_CONTAINER_GATEWAY_IMAGE:?需要已核对的网关镜像}
+    environment:
+      SPRING_PROFILES_ACTIVE: local-static
+      BIZATLAS_V2_BIND_ADDRESS: 0.0.0.0
+      BIZATLAS_V2_ISSUER: ${BIZATLAS_V2_CONTAINER_ISSUER:?需要可访问的 JWT 发行者}
+      BIZATLAS_V2_CATALOG_ORIGIN: http://catalog:18812
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=65 -XX:ActiveProcessorCount=2
+    ports:
+      - 127.0.0.1:${BIZATLAS_V2_CONTAINER_GATEWAY_PORT:-18841}:18811
+    networks: [services]
+    depends_on:
+      catalog:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, curl, -fsS, --max-time, '3', http://127.0.0.1:18811/actuator/health/readiness]
+      interval: 10s
+      timeout: 5s
+      start_period: 90s
+      retries: 12
+
+networks:
+  services:
+    ipam:
+      config:
+        - subnet: ${BIZATLAS_V2_CONTAINER_SERVICES_SUBNET:-10.250.244.0/28}
+  dev-infra:
+    external: true
+    name: ${BIZATLAS_V2_CONTAINER_INFRA_NETWORK:-dev-infra}

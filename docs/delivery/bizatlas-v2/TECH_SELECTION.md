@@ -18,7 +18,7 @@
 | AI 工程 | 选择 Spring AI 2.0.3，通过 BOM 适配当前 Boot 4.0，模型依赖按模块引入。保留 V1 的 DeepSeek、Ollama、精确引用及 MCP 路径 | 06。两种本机模型、精确目录和 Token 已实测。其余取证、计算、流式和成本评估逐项验收。 [首批证据](ASSISTANT_VERIFICATION.md) |
 | 可观测 | Micrometer、OpenTelemetry、Prometheus、Grafana、Loki、Tempo，优先使用现有共享采集。服务日志和追踪按字段白名单 | 02 基础，07 端到端。追踪 Gateway 到实际业务服务，并能定位投影与模型 |
 | 合约与治理 | OpenAPI、架构边界检查、真实 MySQL Testcontainers、WireMock、Playwright，CI 单独按 V2 路径跑 | 02 起。切片交付报告标明环境、版本、性能及安全回归结果 |
-| 本地和集群 | Docker Compose profiles 按 core、search、graph、messaging、storage、observability、ai-local 启用。Kubernetes 在第 08 阶段根据目标环境及演练选定 | 每阶段核端口、可用性和资源峰值 |
+| 本地和集群 | Docker Compose 复用按需启用的 dev-infra 依赖。V2 首批服务镜像固定 Eclipse Temurin 21.0.13.1+2 JRE Noble 的多架构摘要，使用非 root 用户和制品摘要。Kubernetes 在第 08 阶段根据目标环境及演练选定 | 每阶段核端口、可用性和资源峰值。 [基础容器入口](LOCAL_RUNTIME.md#容器基础入口) |
 
 现有 dev-infra 提供 MySQL 8.4、Redis 7、MinIO、共享观测以及 Nacos 2.4.3。后者与本批选用 Nacos 客户端未完成实证兼容，V2 优先在隔离运行使用 3.x 匹配的发行制品，保留既有 dev-infra。Nacos 控制面只绑定所需内部端口。 [Nacos 配置接入](https://sca.aliyun.com/en/docs/2025.x/user-guide/nacos/advanced-guide/) · [Nacos Docker 安装](https://nacos.io/en/docs/latest/quickstart/quick-start-docker/) · [Gateway 5.0 配置](https://docs.spring.io/spring-cloud-gateway/reference/5.0/configprops.html)
 

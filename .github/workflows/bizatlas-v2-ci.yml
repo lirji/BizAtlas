@@ -90,6 +90,11 @@ jobs:
           digest=$(java -jar "$jar" store "$source_png")
           java -jar "$jar" read "$digest" "$RUNNER_TEMP/bizatlas-v2-plm.png"
           cmp "$source_png" "$RUNNER_TEMP/bizatlas-v2-plm.png"
+      - name: Verify the immutable non-root V2 gateway image
+        run: |
+          python3 v2/scripts/build-runtime-image.py gateway --platform linux/amd64 > "$RUNNER_TEMP/bizatlas-v2-gateway-image.json"
+          image=$(jq -r .image "$RUNNER_TEMP/bizatlas-v2-gateway-image.json")
+          docker run --rm --network none --read-only --entrypoint java "$image" -version 2>&1 | grep -F '21.0.13.1'
       - name: Read failed service diagnostics
         if: failure()
         run: |

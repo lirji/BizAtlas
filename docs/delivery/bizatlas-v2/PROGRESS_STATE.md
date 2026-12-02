@@ -11,7 +11,7 @@
 | 05 事件与任务 | 发布事件联动及对账任务控制实测 | 同一份草稿经生产、送审、批准和发布后，由真实 RocketMQ 交付到 Elasticsearch 和 Neo4j。对账任务在首次投递前可暂停、恢复和取消，已核迟到消息与审计回滚。连续发行水位与其他任务继续实施。 [任务控制](RECONCILIATION_VERIFICATION.md#首次投递前的任务控制) · [跨存储对账](RECONCILIATION_VERIFICATION.md#固定发行跨存储核对) · [图谱联动](GRAPH_VERIFICATION.md#发行拓扑) |
 | 06 AI 工程 | 追问和历史回读实测，冻结题召回差距已定位 | R81 和在线发行的证据、图谱解释、15 项公式和两种模型已验证。16 个历史回合精确恢复，新回合可同键重放。R73 前四召回 0/8，V1 同发行前四为 2/8。R80/R81 四题中有四题选中预定证据、两题选齐。 [会话](ASSISTANT_VERIFICATION.md#会话写入与追问) · [冻结题](ASSISTANT_VERIFICATION.md#冻结题证据召回) |
 | 07 运维与容量 | 看板和 R81 短时混合读验证通过 | 5 千、1 万、5 万构拟搜索及实际 R81 混合读取已回执。实际网关混合 512 次全部通过，16 客户端段测得 54.94 请求每秒。看板可查网关、缓存、JVM 和连接池。长时容量及 V1 对照继续验收。 [可观测证据](OBSERVABILITY_VERIFICATION.md) · [混合读](CAPACITY_VERIFICATION.md#r81-网关混合读取) · [依赖验证](DEPENDENCY_VERIFICATION.md) |
-| 08 最终验收与迁移 | 本机启停与七服务助手预演通过 | 基础、参考及助手模式已实际启动。覆盖启动失败回滚、R81 在线回读及助手独立降级。多环境交付、平行流量与迁移继续验收。 [本机运行](LOCAL_RUNTIME.md) · [阶段门禁](MIGRATION_PLAN.md) |
+| 08 最终验收与迁移 | 本机启停及 ARM64 容器基础实测 | 基础、参考和助手模式已实际启动。两个容器以非 root、只读根文件系统运行，真实 MySQL 目录故障时网关 503，恢复后回读 R81。多环境交付、平行流量与切流验收继续实施。 [本机运行](LOCAL_RUNTIME.md#容器基础入口) · [阶段门禁](MIGRATION_PLAN.md) |
 
 从 [当前架构](ARCHITECTURE.md)、[版本选型](TECH_SELECTION.md)、[首条契约](CONTRACTS.md) 与实时 Git 状态接续。运行日志在 `.runtime/bizatlas-v2/`，包括 `foundation-final-build.log`、`dependency-tree.log`、`boundary-request.json`、`boundary-validated.json` 与 `smoke-dev-infra-final.log`。
 
