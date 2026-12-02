@@ -75,7 +75,7 @@ class PublishedKnowledgeSearch {
         var query = Map.of("size", MAX_CANDIDATES, "timeout", "2s", "track_total_hits", false, "_source", false,
                 "fields", List.of("knowledgeId", "version"),
                 "sort", List.of(Map.of("_score", "desc"), Map.of("knowledgeId", "asc"), Map.of("version", "desc")),
-                "query", Map.of("bool", Map.of("filter", filters, "must", Map.of("multi_match",
+                "query", Map.of("bool", Map.of("filter", filters, "must_not", Map.of("term", Map.of("state", "WITHDRAWN")), "must", Map.of("multi_match",
                         Map.of("query", text, "fields", List.of("title^3", "indexedText"))))));
         var reply = read(request(elastic, "ApiKey " + apiKey, query, Duration.ofSeconds(3)), false);
         var hits = reply.path("hits").path("hits");

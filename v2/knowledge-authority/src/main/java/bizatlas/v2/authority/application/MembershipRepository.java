@@ -32,6 +32,9 @@ public interface MembershipRepository {
     /** 读取权威已生成的搜索输入及摘要，撤回或缺少精确文档时返回空。 */
     SearchDocument searchDocument(ExactKnowledge reference);
 
+    /** 只确认曾纳入该发行且当前已撤回的精确版本。 */
+    boolean isWithdrawn(ExactKnowledge reference);
+
     /** 空候选时也确认当前请求的精确发行。 */
     boolean hasRelease(long sequence);
 

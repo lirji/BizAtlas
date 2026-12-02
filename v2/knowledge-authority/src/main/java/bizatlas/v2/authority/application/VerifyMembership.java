@@ -64,6 +64,11 @@ public class VerifyMembership {
         return protect(subject, () -> repository.searchDocument(reference));
     }
 
+    /** 确认失效事件所针对的精确知识版本和当前披露修订。 */
+    public Read<ExactKnowledge> withdrawal(IdentitySubject subject, ExactKnowledge reference) {
+        return protect(subject, () -> repository.isWithdrawn(reference) ? reference : null);
+    }
+
     /** 搜索候选在同一个策略快照校验，失权时拒绝整批。 */
     public Read<List<ExactKnowledge>> verifyMembers(IdentitySubject subject, long sequence, List<ExactKnowledge> references) {
         return protect(subject, () -> {

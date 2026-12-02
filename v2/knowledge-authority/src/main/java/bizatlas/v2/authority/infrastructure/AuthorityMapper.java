@@ -25,6 +25,7 @@ interface AuthorityMapper {
                                  @Param("ref") ExactKnowledge ref);
     SearchDocument searchDocument(@Param("space") String space, @Param("channel") String channel,
                                   @Param("ref") ExactKnowledge ref);
+    boolean withdrawn(@Param("space") String space, @Param("channel") String channel, @Param("ref") ExactKnowledge ref);
     boolean hasRelease(@Param("space") String space, @Param("channel") String channel, @Param("sequence") long sequence);
     List<ExactKnowledge> members(@Param("space") String space, @Param("channel") String channel, @Param("sequence") long sequence,
                                 @Param("references") List<ExactKnowledge> references);

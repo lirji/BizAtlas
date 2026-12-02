@@ -85,6 +85,14 @@
         WHERE w.workspace_key=#{space} AND r.channel=#{channel} AND r.sequence_no=#{ref.sequence}
           AND k.stable_id=#{ref.knowledgeId} AND v.version_no=#{ref.version} AND v.state&lt;&gt;'WITHDRAWN'
     </select>
+    <select id="withdrawn" resultType="boolean">
+        SELECT EXISTS (SELECT 1 FROM workspace w JOIN release_manifest r ON r.workspace_id=w.id
+          JOIN release_card rc ON rc.manifest_id=r.id
+          JOIN knowledge_item k ON k.id=rc.item_id AND k.workspace_id=w.id
+          JOIN knowledge_version v ON v.id=rc.version_id AND v.item_id=k.id
+          WHERE w.workspace_key=#{space} AND r.channel=#{channel} AND r.sequence_no=#{ref.sequence}
+            AND k.stable_id=#{ref.knowledgeId} AND v.version_no=#{ref.version} AND v.state='WITHDRAWN')
+    </select>
     <select id="hasRelease" resultType="boolean">
         SELECT EXISTS (SELECT 1 FROM workspace w JOIN release_manifest r ON r.workspace_id=w.id
           WHERE w.workspace_key=#{space} AND r.channel=#{channel} AND r.sequence_no=#{sequence})

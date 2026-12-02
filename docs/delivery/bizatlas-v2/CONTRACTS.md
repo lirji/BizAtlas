@@ -24,6 +24,8 @@
 
 `GET /api/v2/knowledge/reference/releases/{sequence}/search-documents/{id}/{version}` 给已绑定且拥有 `knowledge.projection.read` 的投影主体使用。`reference`、`policyEpoch` 和 `document` 由同一个策略快照出具。`document` 包含权威索引 `inputSha256`、标题和至多 65536 字符的索引文本，超过时标记 `truncated`。响应禁止缓存。普通成员 scope 不足以读取。精确版本不存在或已撤回返回 404。 [投影取证实测](SEARCH_VERIFICATION.md#精确卡片取证)
 
+`GET /api/v2/knowledge/reference/releases/{sequence}/withdrawals/{id}/{version}` 使用同一投影 scope。只有精确版本曾纳入该清单且已撤回时返回 `reference` 和 `policyEpoch`。无权返回 403，成员仍有效或未登记返回 404。 [搜索撤回实测](SEARCH_VERIFICATION.md#已发布版本的索引撤回)
+
 `POST /api/v2/knowledge/reference/releases/{sequence}/memberships/verify` 要求 `knowledge.membership.read`，请求体 `references` 最多 25 个 `id@version`。在一次权威策略快照中按调用者及请求发行过滤。返回 `sequence`、`policyEpoch` 和有权读取的 `members`。即使候选为空也核对发行和授权。旧版或撤回候选不出现在结果中。无权返回 403，发行不存在返回 404，权威失败返回 503。
 
 ## 已发布知识检索

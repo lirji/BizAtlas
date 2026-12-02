@@ -20,18 +20,21 @@ public class GovernanceRelay {
     private final GovernanceRelayMapper mapper;
     private final TransactionTemplate transaction;
     private final String nameserver;
+    private final String topic;
     private final ObjectMapper json = new ObjectMapper();
 
     GovernanceRelay(GovernanceRelayMapper mapper, TransactionTemplate transaction,
                     @Value("${spring.datasource.url}") String jdbc,
-                    @Value("${BIZATLAS_V2_ROCKETMQ_NAMESERVER}") String nameserver) {
+                    @Value("${BIZATLAS_V2_ROCKETMQ_NAMESERVER}") String nameserver,
+                    @Value("${BIZATLAS_V2_GOVERNANCE_TOPIC:" + TOPIC + "}") String topic) {
         GovernanceSandbox.requireDatabase(jdbc);
-        if (!nameserver.matches("127\\.0\\.0\\.1:[0-9]{1,5}")) {
+        if (!nameserver.matches("127\\.0\\.0\\.1:[0-9]{1,5}") || !topic.matches(TOPIC + "(_[a-z0-9]{1,20})?")) {
             throw new IllegalArgumentException("治理事件演练只使用隔离回环消息服务");
         }
         this.mapper = mapper;
         this.transaction = transaction;
         this.nameserver = nameserver;
+        this.topic = topic;
     }
 
     /** 单次命令领取一条，确认失败保留可重试状态。并发领取不得覆盖已有租约。 */
@@ -57,7 +60,7 @@ public class GovernanceRelay {
         producer.setRetryTimesWhenSendFailed(0);
         try {
             producer.start();
-            var message = new Message(TOPIC, event.type(), event.eventId(), json.writeValueAsBytes(event));
+            var message = new Message(topic, event.type(), event.eventId(), json.writeValueAsBytes(event));
             if (producer.send(message, 2200).getSendStatus() != SendStatus.SEND_OK) {
                 throw new IllegalStateException("消息服务未确认治理事件");
             }

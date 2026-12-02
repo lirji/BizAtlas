@@ -41,6 +41,7 @@ class AuthorityApi {
     private static final String ROOT = "/api/v2/knowledge/reference/releases";
     private static final String READ_SCOPE = "SCOPE_knowledge.membership.read";
     private static final String DOCUMENT = ROOT + "/{sequence}/search-documents/{id}/{version}";
+    private static final String WITHDRAWAL = ROOT + "/{sequence}/withdrawals/{id}/{version}";
     private static final String PROJECTION_SCOPE = "SCOPE_knowledge.projection.read";
     private static final String MEMBER_BATCH = ROOT + "/{sequence}/memberships/verify";
     private static final int MAX_MEMBER_BATCH = 25;
@@ -180,6 +181,22 @@ class AuthorityApi {
     record SearchDocumentReceipt(ExactKnowledge reference, long policyEpoch, MembershipRepository.SearchDocument document) {}
     record MembershipBatchInput(List<String> references) {}
     record MembershipBatchReceipt(long sequence, long policyEpoch, List<ExactKnowledge> members) {}
+    record WithdrawalReceipt(ExactKnowledge reference, long policyEpoch) {}
+
+    /** 失效消费者复核明确的撤回状态，回执只含精确引用及策略修订。 */
+    @GetMapping(WITHDRAWAL)
+    ResponseEntity<WithdrawalReceipt> withdrawal(@AuthenticationPrincipal Jwt user, @PathVariable String sequence,
+                                                  @PathVariable String id, @PathVariable String version) {
+        ExactKnowledge reference;
+        try {
+            reference = ExactKnowledge.parse(sequence, id, version);
+        } catch (IllegalArgumentException invalid) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, invalid.getMessage());
+        }
+        var result = useCase.withdrawal(identity(user), reference);
+        requireVisible(result.decision());
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(new WithdrawalReceipt(reference, result.policyEpoch()));
+    }
 
     /** 权威库失联时不给出任何可当作成员确认使用的响应。 */
     @ExceptionHandler({DataAccessException.class, CannotCreateTransactionException.class})
@@ -197,7 +214,7 @@ class AuthorityApi {
                     .authorizeHttpRequests(request -> request
                             .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                             .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/readiness").permitAll()
-                            .requestMatchers(HttpMethod.GET, DOCUMENT).hasAuthority(PROJECTION_SCOPE)
+                            .requestMatchers(HttpMethod.GET, DOCUMENT, WITHDRAWAL).hasAuthority(PROJECTION_SCOPE)
                             .requestMatchers(HttpMethod.GET, ROOT + "/**").hasAuthority(READ_SCOPE)
                             .requestMatchers(HttpMethod.POST, ROOT + "/*/paths/verify").hasAuthority(READ_SCOPE)
                             .requestMatchers(HttpMethod.POST, MEMBER_BATCH).hasAuthority(READ_SCOPE)

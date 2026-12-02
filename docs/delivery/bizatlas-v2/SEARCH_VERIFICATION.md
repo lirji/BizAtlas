@@ -48,3 +48,9 @@
 设置 `BIZATLAS_V2_SEARCH_PUBLICATION_READ_ENABLED=true`，指向已建索引，并注入仅授予它 `read` 的 API Key。真实 Gateway 和搜索服务均校验搜索及成员 scope。搜索以中文标题及索引文本召回候选，将同一 JWT 交给权威一次批量核对，最后返回可读的精确引用。
 
 实际测试使用已增量索引的探索第一版。历史清单可查到第一版，后续清单排除第一版。真实事务撤回该版本时请求等待约 2.78 秒后返回空结果，原 Elasticsearch 文档仍可从索引管理侧观察。停掉演练权威进程后，网关返回受控 503，R81 目录检索保持可用。另实测缺令牌、缺 scope、未绑定身份、未知发行和过长搜索词。证据为 `.runtime/bizatlas-v2/published-search-gateway-r81.log` 及同名 `-receipt.json`。 [接口](CONTRACTS.md#已发布知识检索)
+
+## 已发布版本的索引撤回
+
+`consume-withdrawal` 用独立消费组，先从权威确认精确撤回及策略修订，再以 Elasticsearch 文档版本条件移除派生标题、正文及原文本摘要，保留精确失效标记。对已有演练索引应用 `state` 的 `keyword` 映射。撤回执行器使用限定索引的 `index` 和 `read` API Key，原发布执行器可继续用 `create_doc` 和 `read`。治理投递及搜索、图谱消费者可通过 `BIZATLAS_V2_GOVERNANCE_TOPIC` 选择相同的独立演练后缀。
+
+在真实隔离 MySQL 通过 V2 撤回先前发布的版本，事件经单独 RocketMQ 主题到 Elasticsearch。写权限不足时失败，并保留原文档和位点。恢复权限后索引仅保留该版本的失效标记。实际重投相同旧发布和撤回消息，派生正文未重现，Elasticsearch 文档版本保持 2。证据为 `.runtime/bizatlas-v2/search-withdrawal-consumer-r81.log` 及同名 `-receipt.json`。

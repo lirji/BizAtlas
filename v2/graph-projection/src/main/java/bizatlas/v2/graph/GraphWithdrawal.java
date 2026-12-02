@@ -35,7 +35,8 @@ final class GraphWithdrawal {
     /** Neo4j 提交回执及失效标记后才提交 MQ 消费位点。 */
     int consume(Session session) throws Exception {
         String nameserver = System.getenv("BIZATLAS_V2_ROCKETMQ_NAMESERVER");
-        if (nameserver == null || !nameserver.matches("127\\.0\\.0\\.1:[0-9]{1,5}")) {
+        String topic = System.getenv().getOrDefault("BIZATLAS_V2_GOVERNANCE_TOPIC", TOPIC);
+        if (nameserver == null || !nameserver.matches("127\\.0\\.0\\.1:[0-9]{1,5}") || !topic.matches(TOPIC + "(_[a-z0-9]{1,20})?")) {
             throw new IllegalArgumentException("图谱变更演练只使用隔离回环消息服务");
         }
         session.run("CREATE CONSTRAINT reference_withdrawal_key IF NOT EXISTS FOR (v:ReferenceWithdrawal) REQUIRE v.key IS UNIQUE").consume();
@@ -46,7 +47,7 @@ final class GraphWithdrawal {
         consumer.setConsumeFromWhere(ConsumeFromWhere.CONSUME_FROM_FIRST_OFFSET);
         consumer.setAutoCommit(false);
         consumer.setPullBatchSize(4);
-        consumer.subscribe(TOPIC, TYPE);
+        consumer.subscribe(topic, TYPE);
         try {
             consumer.start();
             var batch = consumer.poll(5000);

@@ -16,9 +16,16 @@ import tools.jackson.databind.ObjectMapper;
 @SpringBootApplication
 public class SearchApplication {
     public static void main(String[] args) throws Exception {
-        if (args.length == 1 && "consume-publication".equals(args[0])) {
-            System.out.println(new PublicationProjection(new ObjectMapper()).consume());
-            return;
+        if (args.length == 1) {
+            var operation = switch (args[0]) {
+                case "consume-publication" -> PublicationProjection.Operation.PUBLISH;
+                case "consume-withdrawal" -> PublicationProjection.Operation.WITHDRAW;
+                default -> null;
+            };
+            if (operation != null) {
+                System.out.println(new PublicationProjection(new ObjectMapper()).consume(operation));
+                return;
+            }
         }
         SpringApplication.run(SearchApplication.class, args);
     }

@@ -64,6 +64,11 @@ class MySqlMembership implements MembershipRepository {
     }
 
     @Override
+    public boolean isWithdrawn(ExactKnowledge reference) {
+        return mapper.withdrawn(ExactKnowledge.WORKSPACE, ExactKnowledge.CHANNEL, reference);
+    }
+
+    @Override
     public boolean hasRelease(long sequence) {
         return mapper.hasRelease(ExactKnowledge.WORKSPACE, ExactKnowledge.CHANNEL, sequence);
     }
