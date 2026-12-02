@@ -1,0 +1,152 @@
+package bizatlas.v2.graph;
+
+import java.io.IOException;
+import java.security.MessageDigest;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.HexFormat;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.regex.Pattern;
+
+import org.neo4j.driver.Session;
+import org.neo4j.driver.TransactionConfig;
+import org.neo4j.driver.Value;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.SerializationFeature;
+
+/** 发行拓扑只保存精确引用，任何用户可见的标题、条件和理由均由权威当次确认。 */
+final class ReleaseTopology {
+    private static final int PAGE_SIZE = 100;
+    private static final int MAX_EDGES = 25_000;
+    private static final long MAX_SEQUENCE = 0xffff_ffffL;
+    private static final Pattern REFERENCE = Pattern.compile("[a-z][a-z0-9-]*(?:\\.[a-z][a-z0-9-]*)+@([1-9][0-9]{0,9})");
+    private static final TransactionConfig WRITE_LIMIT = TransactionConfig.builder().withTimeout(Duration.ofSeconds(25)).build();
+    private static final String CANDIDATES = """
+            MATCH (m:GovernedReferenceRelease {key:$scope})
+            CALL (m) {
+              MATCH (a:GovernedReferenceNode {key:m.generation + ':' + $root})
+              MATCH (b:GovernedReferenceNode {key:m.generation + ':' + $target})
+              MATCH p=(a)-[rs:GOVERNED_REFERENCE_RELATION*1..3]->(b)
+              WHERE none(v IN nodes(p) WHERE EXISTS {
+                MATCH (w:ReferenceWithdrawal {key: $namespace + ':' + v.ref})
+              })
+              WITH p,rs ORDER BY length(p), [r IN rs | r.ref] LIMIT 5
+              RETURN collect({nodes:[v IN nodes(p) | v.ref], edges:[r IN rs | r.ref]}) AS paths
+            }
+            RETURN m.digest AS digest, paths
+            """;
+
+    private ReleaseTopology() {}
+
+    static boolean precise(String reference) {
+        if (reference == null || reference.length() > 202) {
+            return false;
+        }
+        var match = REFERENCE.matcher(reference);
+        return match.matches() && Long.parseLong(match.group(1)) <= MAX_SEQUENCE;
+    }
+
+    /** 固定策略修订读取完整发行拓扑，超过预算及重复见证均不得接替当前代。 */
+    static Publication read(long sequence, ProjectionAccess authority, String token, ObjectMapper json) throws Exception {
+        if (sequence < 1 || sequence > MAX_SEQUENCE) {
+            throw new IllegalArgumentException("需要正数精确发行编号");
+        }
+        var nodes = new LinkedHashSet<String>();
+        var seen = new LinkedHashSet<String>();
+        var edges = new ArrayList<Map<String, String>>();
+        long epoch = 0;
+        String after = null;
+        while (true) {
+            var page = authority.topology(sequence, after, epoch, token);
+            if (page == null || page.path("sequence").asLong() != sequence || page.path("policyEpoch").asLong() < 1
+                    || epoch > 0 && page.path("policyEpoch").asLong() != epoch) {
+                throw new IOException("图谱拓扑发行或策略修订未确认");
+            }
+            epoch = page.path("policyEpoch").asLong();
+            var rows = page.path("edges");
+            if (!rows.isArray() || rows.size() > PAGE_SIZE || edges.size() + rows.size() > MAX_EDGES) {
+                throw new IOException("图谱拓扑分页超出预算");
+            }
+            if (rows.isEmpty()) {
+                break;
+            }
+            for (var row : rows) {
+                String ref = row.path("ref").asString("");
+                String from = row.path("source").asString("");
+                String to = row.path("target").asString("");
+                if (!precise(ref) || !precise(from) || !precise(to) || from.equals(to) || !seen.add(ref)) {
+                    throw new IOException("拓扑包含无效或重复的关系引用");
+                }
+                nodes.add(from);
+                nodes.add(to);
+                edges.add(Map.of("ref", ref, "source", from, "target", to));
+                after = ref;
+            }
+        }
+        var canonical = json.writer().with(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS).writeValueAsBytes(edges);
+        String digest = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(canonical));
+        return new Publication(sequence, epoch, digest, List.copyOf(nodes), List.copyOf(edges));
+    }
+
+    /** 在同一事务安装新代并推进策略水位，旧代仍可供演练账号核对。 */
+    static Receipt install(Session session, String namespace, Publication graph) {
+        session.run("CREATE CONSTRAINT governed_reference_release_key IF NOT EXISTS FOR (m:GovernedReferenceRelease) REQUIRE m.key IS UNIQUE").consume();
+        session.run("CREATE CONSTRAINT governed_reference_node_key IF NOT EXISTS FOR (n:GovernedReferenceNode) REQUIRE n.key IS UNIQUE").consume();
+        String scope = namespace + ":" + graph.sequence();
+        String generation = scope + ":" + graph.digest();
+        var values = Map.<String, Object>of("scope", scope, "generation", generation, "digest", graph.digest(),
+                "epoch", graph.epoch(), "nodes", graph.nodes(), "edges", graph.edges());
+        return session.executeWrite(tx -> {
+            var prior = tx.run("""
+                    MERGE (m:GovernedReferenceRelease {key:$scope}) ON CREATE SET m.epoch=0
+                    SET m.epoch=m.epoch
+                    RETURN m.epoch AS epoch,m.digest AS digest,m.nodeCount AS nodes,m.edgeCount AS edges
+                    """, values).single();
+            long previousEpoch = prior.get("epoch").asLong();
+            if (previousEpoch >= graph.epoch()) {
+                if (previousEpoch == graph.epoch() && !graph.digest().equals(prior.get("digest").asString())) {
+                    throw new IllegalStateException("图谱同一策略修订得到不同拓扑");
+                }
+                return new Receipt(graph.sequence(), previousEpoch, prior.get("digest").asString(),
+                        prior.get("nodes").asInt(), prior.get("edges").asInt());
+            }
+            int nodes = tx.run("""
+                    UNWIND $nodes AS ref
+                    MERGE (n:GovernedReferenceNode {key:$generation + ':' + ref})
+                    ON CREATE SET n.ref=ref
+                    RETURN count(n) AS nodes
+                    """, values).single().get("nodes").asInt();
+            int edges = tx.run("""
+                    UNWIND $edges AS row
+                    MATCH (a:GovernedReferenceNode {key:$generation + ':' + row.source})
+                    MATCH (b:GovernedReferenceNode {key:$generation + ':' + row.target})
+                    MERGE (a)-[r:GOVERNED_REFERENCE_RELATION {ref:row.ref}]->(b)
+                    RETURN count(r) AS edges
+                    """, values).single().get("edges").asInt();
+            if (nodes != graph.nodes().size() || edges != graph.edges().size()) {
+                throw new IllegalStateException("图谱拓扑入库计数不一致");
+            }
+            tx.run("""
+                    MATCH (m:GovernedReferenceRelease {key:$scope})
+                    SET m.epoch=$epoch,m.generation=$generation,m.digest=$digest,m.nodeCount=$nodes,m.edgeCount=$edges
+                    """, Map.of("scope", scope, "generation", generation, "digest", graph.digest(), "epoch", graph.epoch(),
+                    "nodes", nodes, "edges", edges)).consume();
+            return new Receipt(graph.sequence(), graph.epoch(), graph.digest(), nodes, edges);
+        }, WRITE_LIMIT);
+    }
+
+    /** 关系候选仅从已完整安装的一个发行代读取。 */
+    static Candidate candidates(Session session, long sequence, String root, String target, String namespace) {
+        var values = Map.<String, Object>of("scope", namespace + ":" + sequence, "namespace", namespace, "root", root, "target", target);
+        return session.executeRead(tx -> tx.run(CANDIDATES, values).list(row -> new Candidate(row.get("digest").asString(),
+                row.get("paths").asList(path -> new CandidatePath(path.get("nodes").asList(Value::asString),
+                        path.get("edges").asList(Value::asString))))).stream().findFirst().orElse(null));
+    }
+
+    record Publication(long sequence, long epoch, String digest, List<String> nodes, List<Map<String, String>> edges) {}
+    record Receipt(long sequence, long policyEpoch, String graphSha256, int nodes, int edges) {}
+    record Candidate(String digest, List<CandidatePath> paths) {}
+    record CandidatePath(List<String> nodes, List<String> edges) {}
+}

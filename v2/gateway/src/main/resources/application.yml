@@ -56,6 +56,7 @@ bizatlas:
     search-origin: ${BIZATLAS_V2_SEARCH_ORIGIN:http://127.0.0.1:18813}
     graph-origin: ${BIZATLAS_V2_GRAPH_ORIGIN:http://127.0.0.1:18818}
     resource-origin: ${BIZATLAS_V2_RESOURCE_ORIGIN:http://127.0.0.1:18820}
+    authority-origin: ${BIZATLAS_V2_AUTHORITY_ORIGIN:http://127.0.0.1:18814}
     assistant-origin: ${BIZATLAS_V2_ASSISTANT_ORIGIN:http://127.0.0.1:18825}
     redis-rate-limit:
       enabled: ${BIZATLAS_V2_RATE_LIMIT_REDIS_ENABLED:false}

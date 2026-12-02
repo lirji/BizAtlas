@@ -69,7 +69,7 @@ final class GraphReference {
             var path = body.path("paths").path(0);
             var nodes = path.path("nodes");
             var edges = path.path("edges");
-            if (body.path("sequence").asInt() != Integer.parseInt(release)
+            if (body.path("sequence").asLong() != Long.parseLong(release)
                     || !body.path("graphSha256").asString("").matches("[a-f0-9]{64}")
                     || !body.path("paths").isArray() || body.path("paths").size() != 1
                     || !nodes.isArray() || !edges.isArray() || edges.size() < 1 || edges.size() > 3
@@ -91,11 +91,12 @@ final class GraphReference {
     }
 
     private static boolean exact(String ref) {
-        return ref != null && ref.matches("[a-z0-9.-]{1,191}@[1-9][0-9]{0,9}");
+        return ref != null && ref.matches("[a-z0-9.-]{1,191}@[1-9][0-9]{0,9}")
+                && ReferenceAssistant.validExactNumber(ref.substring(ref.indexOf('@') + 1));
     }
 
     static void validate(String release, String root, String target) {
-        if (release == null || !release.matches("[1-9][0-9]{0,8}") || !exact(root) || !exact(target)) {
+        if (!ReferenceAssistant.validExactNumber(release) || !exact(root) || !exact(target)) {
             throw new IllegalArgumentException("图谱任务需要精确发行、起点和终点");
         }
     }

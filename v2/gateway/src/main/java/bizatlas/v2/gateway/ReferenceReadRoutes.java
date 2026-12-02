@@ -28,6 +28,7 @@ class ReferenceReadRoutes {
     static final String SEARCH = "/api/v2/search/reference/releases/{sequence}/modules";
     static final String KNOWLEDGE_SEARCH = "/api/v2/search/reference/releases/{sequence}/knowledge";
     static final String GRAPH = "/api/v2/graph/reference/releases/{sequence}/path";
+    static final String RELEASE_HEAD = "/api/v2/knowledge/reference/releases/head";
     static final String IMAGE = "/api/v2/resources/reference/releases/{sequence}/knowledge/{id}/{version}/images/{asset}";
     static final String EXPLANATION = "/api/v2/assistant/reference/graph-explanations";
     static final String CALCULATE = "/api/v2/assistant/reference/releases/{sequence}/calculations/{id}/{version}";
@@ -45,7 +46,8 @@ class ReferenceReadRoutes {
                                 Environment environment,
                                 @Value("${bizatlas.gateway.search-origin}") URI search,
                                 @Value("${bizatlas.gateway.graph-origin}") URI graph,
-                                @Value("${bizatlas.gateway.resource-origin}") URI resource) {
+                                @Value("${bizatlas.gateway.resource-origin}") URI resource,
+                                @Value("${bizatlas.gateway.authority-origin}") URI authority) {
         return routes.routes()
                 .route("reference-search", route -> route.path(SEARCH).and().method(HttpMethod.GET)
                         .filters(filters -> protect(filters, "reference-search", FALLBACK))
@@ -60,6 +62,9 @@ class ReferenceReadRoutes {
                 .route("reference-resource", route -> route.path(IMAGE).and().method(HttpMethod.GET)
                         .filters(filters -> protect(filters, "reference-resource", FALLBACK))
                         .uri(upstream(environment, "bizatlas-v2-resource", resource)))
+                .route("reference-release-head", route -> route.path(RELEASE_HEAD).and().method(HttpMethod.GET)
+                        .filters(filters -> protect(filters, "reference-release-head", FALLBACK))
+                        .uri(loopback(authority)))
                 .build();
     }
 
@@ -100,6 +105,10 @@ class ReferenceReadRoutes {
         if (environment.matchesProfiles("nacos")) {
             return URI.create("lb://" + service);
         }
+        return loopback(origin);
+    }
+
+    private static URI loopback(URI origin) {
         if (!"http".equals(origin.getScheme()) || !"127.0.0.1".equals(origin.getHost()) || origin.getPort() < 1024
                 || origin.getPort() > 65535 || origin.getUserInfo() != null || !origin.getPath().isEmpty()
                 || origin.getQuery() != null || origin.getFragment() != null) {

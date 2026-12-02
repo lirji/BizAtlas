@@ -37,6 +37,8 @@ Spring AI MCP 在标准流实际完成 2025-11-25 协商、工具枚举及调用
 
 真实 R81 两跳按关系、条件和无关问题各取一例，返回关系解释、条件核对和无关拒答。两条证据的端点、方向、理由和条件与 API 命中一致。运行保留各次实际用量，样本用于验收指定图谱的解释契约。
 
+来自实际发布消息的在线发行 `1000000000` 经网关和 Qwen3 返回同一业务路径的两条精确关系。模型输入和输出用量随回执保存。HTTP、CLI 和 MCP 共享无符号精确发行校验。运行证据为 `.runtime/bizatlas-v2/graph-publication-r81.log` 及同名 `-receipt.json`。 [发行拓扑](GRAPH_VERIFICATION.md#发行拓扑)
+
 HTTP 使用已验签的实际调用者令牌，验证两级 scope 与图谱权威。错误发行返回 404，缺权限与未绑定主体被拒绝。在模型完成后、HTTP 输出前用独立 MySQL 事务撤回关系，返回 409 和 `ASSISTANT_SOURCE_CHANGED`。无关路径仍可读。原图谱分类与 MCP 协议及实际工具读取复验成功。
 
 运行记录为 `.runtime/bizatlas-v2/assistant-http-r81.log` 与 `assistant-http-r81-receipt.json`。问题自动检索、多轮历史、流式答案、业务全量评测及成本汇总继续实施。 [HTTP 契约](CONTRACTS.md#助手图谱解释)

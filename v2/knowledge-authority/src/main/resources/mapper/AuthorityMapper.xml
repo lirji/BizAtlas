@@ -33,15 +33,16 @@
               AND k.stable_id=#{knowledgeId} AND v.version_no=#{version} AND v.state &lt;&gt; 'WITHDRAWN'
         )
     </select>
-    <select id="isEdge" resultType="boolean">
-        SELECT EXISTS(
-            SELECT 1 FROM workspace w JOIN release_manifest m ON m.workspace_id=w.id
+    <sql id="graphRelations">
+            FROM workspace w JOIN release_manifest m ON m.workspace_id=w.id
             JOIN release_relation rr ON rr.manifest_id=m.id
             JOIN relation_version r ON r.id=rr.relation_id AND r.workspace_id=w.id
             JOIN knowledge_version from_v ON from_v.id=r.source_vid
             JOIN knowledge_item from_k ON from_k.id=from_v.item_id AND from_k.workspace_id=w.id
             JOIN knowledge_version to_v ON to_v.id=r.target_vid
             JOIN knowledge_item to_k ON to_k.id=to_v.item_id AND to_k.workspace_id=w.id
+    </sql>
+    <sql id="exactRelation">
             WHERE w.workspace_key=#{space} AND m.channel=#{channel} AND m.sequence_no=#{relation.sequence}
               AND r.stable_id=#{relation.knowledgeId} AND r.version_no=#{relation.version}
               AND from_k.stable_id=#{source.knowledgeId} AND from_v.version_no=#{source.version}
@@ -49,7 +50,30 @@
               AND r.state &lt;&gt; 'WITHDRAWN'
               AND (r.from_day IS NULL OR r.from_day &lt;= UTC_DATE())
               AND (r.until_day IS NULL OR UTC_DATE() &lt; r.until_day)
-        )
+    </sql>
+    <sql id="exactGraphReferences">
+        CONCAT(r.stable_id,'@',r.version_no) AS ref, CONCAT(from_k.stable_id,'@',from_v.version_no) AS source,
+        CONCAT(to_k.stable_id,'@',to_v.version_no) AS target
+    </sql>
+    <select id="isEdge" resultType="boolean">
+        SELECT EXISTS(SELECT 1 <include refid="graphRelations"/> <include refid="exactRelation"/>)
+    </select>
+    <select id="describeEdge" resultType="bizatlas.v2.authority.application.MembershipRepository$GraphDetail">
+        SELECT <include refid="exactGraphReferences"/>,r.type_code AS type,r.reason,
+            CAST(r.condition_json AS CHAR) AS conditions_json,r.strength,r.declared_level,from_v.title AS source_title,to_v.title AS target_title
+        <include refid="graphRelations"/> <include refid="exactRelation"/>
+    </select>
+    <select id="graphRows" resultType="bizatlas.v2.authority.application.MembershipRepository$GraphEdge">
+        SELECT <include refid="exactGraphReferences"/>
+        <include refid="graphRelations"/>
+        JOIN release_card source_member ON source_member.manifest_id=m.id AND source_member.version_id=from_v.id
+        JOIN release_card target_member ON target_member.manifest_id=m.id AND target_member.version_id=to_v.id
+        WHERE w.workspace_key=#{space} AND m.channel=#{channel} AND m.sequence_no=#{sequence}
+          AND from_v.state&lt;&gt;'WITHDRAWN' AND to_v.state&lt;&gt;'WITHDRAWN' AND r.state&lt;&gt;'WITHDRAWN'
+        <if test="after != null">
+          AND (r.stable_id&gt;#{after.knowledgeId} OR (r.stable_id=#{after.knowledgeId} AND r.version_no&gt;#{after.version}))
+        </if>
+        ORDER BY r.stable_id,r.version_no LIMIT #{limit}
     </select>
     <sql id="referenceDesignCollection">
         FROM workspace w JOIN release_manifest m ON m.workspace_id=w.id
@@ -110,6 +134,11 @@
     <select id="hasRelease" resultType="boolean">
         SELECT EXISTS (SELECT 1 FROM workspace w JOIN release_manifest r ON r.workspace_id=w.id
           WHERE w.workspace_key=#{space} AND r.channel=#{channel} AND r.sequence_no=#{sequence})
+    </select>
+    <select id="headSequence" resultType="java.lang.Long">
+        SELECT m.sequence_no FROM workspace w JOIN release_head h ON h.workspace_id=w.id
+        JOIN release_manifest m ON m.id=h.manifest_id AND m.workspace_id=w.id AND m.channel=h.channel
+        WHERE w.workspace_key=#{space} AND h.channel=#{channel}
     </select>
     <select id="members" resultType="bizatlas.v2.authority.domain.ExactKnowledge">
         SELECT r.sequence_no AS sequence,k.stable_id AS knowledge_id,v.version_no AS version

@@ -22,7 +22,6 @@ final class ReferenceFormula {
             .enable(DeserializationFeature.FAIL_ON_READING_DUP_TREE_KEY).build();
     private static final BigDecimal MAX_INPUT = new BigDecimal("999999999999.999999");
     private static final int INPUT_BYTES = 8192;
-    private static final long MAX_EXACT_NUMBER = 0xffff_ffffL;
 
     private ReferenceFormula() {}
 
@@ -51,7 +50,7 @@ final class ReferenceFormula {
     /** 本机交互使用当前请求经过校验的 JWT 向精确权威取证。 */
     static Receipt compute(String sequence, String id, String version, String label, JsonNode data, String token)
             throws IOException, InterruptedException {
-        if (!validExactNumber(sequence) || !validExactNumber(version)
+        if (!ReferenceAssistant.validExactNumber(sequence) || !ReferenceAssistant.validExactNumber(version)
                 || id == null || id.length() > 191 || !id.matches("[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+")
                 || label == null || label.isBlank() || label.length() > 128) {
             throw new IllegalArgumentException("需要精确知识版本和该版本的公式名称");
@@ -68,10 +67,6 @@ final class ReferenceFormula {
         try (var client = ReferenceAssistant.transport()) {
             return receive(sequence, id, version, label, data, client.send(request, HttpResponse.BodyHandlers.ofInputStream()));
         }
-    }
-
-    private static boolean validExactNumber(String input) {
-        return input != null && input.matches("[1-9][0-9]{0,9}") && Long.parseLong(input) <= MAX_EXACT_NUMBER;
     }
 
     private static Receipt receive(String sequence, String id, String version, String label, JsonNode data,

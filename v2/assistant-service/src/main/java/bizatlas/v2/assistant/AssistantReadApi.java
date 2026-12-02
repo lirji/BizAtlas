@@ -38,7 +38,7 @@ class AssistantReadApi {
     /** 入口限制同时使用模型的请求数，业务层二次核对引用再返回。 */
     @PostMapping(PATH)
     ResponseEntity<?> explain(@AuthenticationPrincipal Jwt caller, @RequestBody Question input) {
-        String sequence = Integer.toString(input.sequence());
+        String sequence = Long.toString(input.sequence());
         try {
             GraphReference.validate(sequence, input.root(), input.target());
             ReferenceAssistant.question(input.question());
@@ -112,5 +112,5 @@ class AssistantReadApi {
         return ResponseEntity.status(status).cacheControl(CacheControl.noStore()).body(detail);
     }
 
-    record Question(int sequence, String root, String target, String question) {}
+    record Question(long sequence, String root, String target, String question) {}
 }

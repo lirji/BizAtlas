@@ -23,7 +23,8 @@ class GatewaySecurity {
                         .pathMatchers(HttpMethod.GET, ReferenceReadRoutes.KNOWLEDGE_SEARCH).access(
                                 AllAuthoritiesReactiveAuthorizationManager.hasAllAuthorities(
                                         "SCOPE_knowledge.membership.read", "SCOPE_knowledge.search.read"))
-                        .pathMatchers(HttpMethod.GET, ReferenceReadRoutes.GRAPH).hasAuthority("SCOPE_knowledge.membership.read")
+                        .pathMatchers(HttpMethod.GET, ReferenceReadRoutes.GRAPH, ReferenceReadRoutes.RELEASE_HEAD)
+                            .hasAuthority("SCOPE_knowledge.membership.read")
                         .pathMatchers(HttpMethod.GET, ReferenceReadRoutes.IMAGE).access(
                                 AllAuthoritiesReactiveAuthorizationManager.hasAllAuthorities(
                                         "SCOPE_knowledge.membership.read", "SCOPE_resource.reference.read"))

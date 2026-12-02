@@ -40,10 +40,11 @@ import tools.jackson.databind.ObjectMapper;
 /** 提供当前可见发行的成员、关系及授权投影回执。 */
 @RestController
 class AuthorityApi {
-    private static final String ROOT = "/api/v2/knowledge/reference/releases";
+    static final String ROOT = "/api/v2/knowledge/reference/releases";
     private static final String READ_SCOPE = "SCOPE_knowledge.membership.read";
     private static final String DOCUMENT = ROOT + "/{sequence}/search-documents/{id}/{version}";
     private static final String DOCUMENTS = ROOT + "/{sequence}/search-documents";
+    private static final String HEAD = ROOT + "/head";
     private static final String WITHDRAWAL = ROOT + "/{sequence}/withdrawals/{id}/{version}";
     private static final String PROJECTION_SCOPE = "SCOPE_knowledge.projection.read";
     private static final String REBUILD_SCOPE = "SCOPE_knowledge.projection.rebuild";
@@ -56,6 +57,15 @@ class AuthorityApi {
     AuthorityApi(VerifyMembership useCase, ObjectMapper json) {
         this.useCase = useCase;
         this.json = json;
+    }
+
+    /** 获取已提交的探索发行，客户端随后按此精确编号取证。 */
+    @GetMapping(HEAD)
+    ResponseEntity<HeadReceipt> head(@AuthenticationPrincipal Jwt user) {
+        var read = useCase.head(identity(user));
+        requireVisible(read.decision());
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .body(new HeadReceipt(ExactKnowledge.WORKSPACE, ExactKnowledge.CHANNEL, read.value(), read.policyEpoch()));
     }
 
     /** 分别验证身份映射、当前空间权和精确成员。 */
@@ -198,7 +208,7 @@ class AuthorityApi {
         }
     }
 
-    private static void requireVisible(VerifyMembership.Decision decision) {
+    static void requireVisible(VerifyMembership.Decision decision) {
         switch (decision) {
             case MEMBER -> { }
             case ABSENT -> throw new ResponseStatusException(HttpStatus.NOT_FOUND);
@@ -213,6 +223,7 @@ class AuthorityApi {
     record CalculationReceipt(ExactKnowledge reference, JsonNode definition) {}
     record SearchDocumentReceipt(ExactKnowledge reference, long policyEpoch, MembershipRepository.SearchDocument document) {}
     record SearchPage(long sequence, long policyEpoch, List<MembershipRepository.SearchRow> documents) {}
+    record HeadReceipt(String workspace, String channel, long sequence, long policyEpoch) {}
     record MembershipBatchInput(List<String> references) {}
     record MembershipBatchReceipt(long sequence, long policyEpoch, List<ExactKnowledge> members) {}
     record WithdrawalReceipt(ExactKnowledge reference, long policyEpoch) {}
@@ -250,10 +261,12 @@ class AuthorityApi {
                             .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/readiness").permitAll()
                             .requestMatchers(HttpMethod.GET, DOCUMENT, WITHDRAWAL).hasAuthority(PROJECTION_SCOPE)
                             .requestMatchers(HttpMethod.GET, DOCUMENTS).hasAuthority(REBUILD_SCOPE)
+                            .requestMatchers(HttpMethod.GET, GraphAuthorityApi.TOPOLOGY).hasAuthority(GraphAuthorityApi.REBUILD_SCOPE)
                             .requestMatchers(HttpMethod.GET, ReviewReadApi.QUEUE, ReviewReadApi.DETAIL, ReviewReadApi.IMAGE)
                                 .hasAuthority(ReviewReadApi.SCOPE)
                             .requestMatchers(HttpMethod.GET, ROOT + "/**").hasAuthority(READ_SCOPE)
                             .requestMatchers(HttpMethod.POST, ROOT + "/*/paths/verify").hasAuthority(READ_SCOPE)
+                            .requestMatchers(HttpMethod.POST, GraphAuthorityApi.DETAIL).hasAuthority(READ_SCOPE)
                             .requestMatchers(HttpMethod.POST, MEMBER_BATCH).hasAuthority(READ_SCOPE)
                             .requestMatchers(HttpMethod.POST, GovernanceApi.WITHDRAW_PATH).hasAuthority(GovernanceApi.WITHDRAW_SCOPE)
                             .requestMatchers(HttpMethod.POST, GovernanceApi.DECISION_PATH).hasAuthority(GovernanceApi.DECISION_SCOPE)

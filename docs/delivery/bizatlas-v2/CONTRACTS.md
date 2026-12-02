@@ -20,6 +20,8 @@
 
 200 只返回核对通过的 `sequence`、`knowledgeId`、`version`。无效令牌返回 401，缺作用域、主体未绑定或无工作区访问权返回 403，成员缺失或已撤回返回 404。无效的精确标识返回 400，权威库不可用或策略修订持续变化返回 503。回执随本次查验有效，正文、媒体、关系及正式用途还需要相应的业务授权。
 
+`GET /api/v2/knowledge/reference/releases/head` 可经参考网关读当前探索发行。要求 `knowledge.membership.read` 和参考空间成员授权。返回 `workspace`、`channel`、已提交的 `sequence` 及 `policyEpoch`，响应禁止缓存。客户端可据此选择后续查询的精确发行；各投影视图仍有独立的安装和对账。 [真实发布指针](SHADOW_VERIFICATION.md#当前探索发行)
+
 `POST /api/v2/knowledge/reference/releases/{sequence}/paths/verify` 使用相同作用域，接受由 `id@version` 组成的 `nodes` 和 `relations`，支持一至三条有向关系。事务同时核对节点成员、关系成员、端点、撤回和有效时间，并确认同一策略修订。通过时返回 `sequence` 和 `hops`。任一项缺失返回 404。图谱消费路径在权威通过后才输出。业务条件解释和正式用途仍按各自权威读取。
 
 `GET /api/v2/knowledge/reference/releases/{sequence}/search-documents/{id}/{version}` 给已绑定且拥有 `knowledge.projection.read` 的投影主体使用。`reference`、`policyEpoch` 和 `document` 由同一个策略快照出具。`document` 包含权威索引 `inputSha256`、标题和至多 65536 字符的索引文本，超过时标记 `truncated`。响应禁止缓存。普通成员 scope 不足以读取。精确版本不存在或已撤回返回 404。 [投影取证实测](SEARCH_VERIFICATION.md#精确卡片取证)
@@ -37,6 +39,8 @@
 ## 在线图谱
 
 `GET /api/v2/graph/reference/releases/{sequence}/path?root={id@version}&target={id@version}` 只接受已登记的精确来源与 JWT 读取范围 `knowledge.membership.read`。权威先查当前调用者的根节点访问，再核对 Neo4j 选出的整条路径。返回 `sequence`、`graphSha256` 及至多一条带节点与关系数据的 `paths`。关系及条件来自预先核准的快照。根节点或发行不匹配返回 404，用户无权返回 403，依赖失联返回 503，候选路径缺失或被撤回时返回空路径。 [图谱验证](GRAPH_VERIFICATION.md#在线读取)
+
+开启 `BIZATLAS_V2_GRAPH_GOVERNED_ENABLED` 后，治理投影可读取已安装发行中任一可见根的候选。Neo4j 存储精确三元引用。`GET /api/v2/knowledge/reference/releases/{sequence}/graph-edges` 使用 `knowledge.graph.rebuild` 及当前空间授权，按精确关系分页，每页最多 100 条。`after` 和 `policyEpoch` 固定分页游标，修订变化返回 409。`POST /api/v2/knowledge/reference/releases/{sequence}/paths/describe` 使用原成员作用域和与 `paths/verify` 相同的请求格式。在一个策略快照回读当次授权的全部关系名称、理由及条件。两条权威契约的成功响应禁止缓存。 [发行拓扑](GRAPH_VERIFICATION.md#发行拓扑)
 
 ## 权威公式取证
 

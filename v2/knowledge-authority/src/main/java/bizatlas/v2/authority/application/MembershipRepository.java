@@ -23,6 +23,12 @@ public interface MembershipRepository {
     /** 确认同一发行内的关系编号、修订、有效时间和两个有向端点。 */
     boolean isEdge(ExactKnowledge relation, ExactKnowledge source, ExactKnowledge target);
 
+    /** 回读精确路径的权威端点名称、关系条件及证据等级。 */
+    GraphDetail describeEdge(ExactKnowledge relation, ExactKnowledge source, ExactKnowledge target);
+
+    /** 用精确关系及同发行端点构建可重放的图谱拓扑。 */
+    List<GraphEdge> graphRows(long sequence, ExactKnowledge after, int limit);
+
     /** 在同一发行的阅读集合中核对图片精确归属及允许用途。 */
     boolean isReferenceIllustration(ReferenceIllustration illustration);
 
@@ -41,9 +47,15 @@ public interface MembershipRepository {
     /** 空候选时也确认当前请求的精确发行。 */
     boolean hasRelease(long sequence);
 
+    /** 当前探索发行由权威指针决定，任何固定发行索引仍独立查询。 */
+    Long headSequence();
+
     /** 一次 SQL 拿到精确所属关系过滤后的候选。 */
     List<ExactKnowledge> members(long sequence, List<ExactKnowledge> references);
 
     record SearchDocument(String inputSha256, String title, String indexedText, boolean truncated) {}
     record SearchRow(String knowledgeId, long version, String inputSha256, String title, String indexedText, Boolean truncated) {}
+    record GraphEdge(String ref, String source, String target) {}
+    record GraphDetail(String ref, String source, String target, String type, String reason, String conditionsJson,
+                       String strength, String declaredLevel, String sourceTitle, String targetTitle) {}
 }

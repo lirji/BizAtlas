@@ -57,7 +57,7 @@ final class GraphExplanation {
         Answer result = focus == Focus.OUT_OF_SCOPE
                 ? new Answer(focus, "该路径的证据不足以回答这个问题。", List.of(), null)
                 : new Answer(focus, summary, steps, missing);
-        return new Receipt(PROMPT_VERSION, evidence.path("sequence").asInt(), evidence.path("graphSha256").asString(),
+        return new Receipt(PROMPT_VERSION, evidence.path("sequence").asLong(), evidence.path("graphSha256").asString(),
                 result, response.usage());
     }
 
@@ -107,7 +107,7 @@ final class GraphExplanation {
     record Step(String relationRef, String relationType, String sourceRef, String sourceTitle, String targetRef,
                 String targetTitle, String reason, JsonNode conditions) {}
     record Answer(Focus focus, String summary, List<Step> steps, String conditionsToConfirm) {}
-    record Receipt(String promptVersion, int sequence, String graphSha256, Answer answer, LocalIntentModel.Usage model) {}
+    record Receipt(String promptVersion, long sequence, String graphSha256, Answer answer, LocalIntentModel.Usage model) {}
 
     static final class SourceChanged extends IllegalStateException {
         SourceChanged() {

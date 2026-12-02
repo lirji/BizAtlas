@@ -48,6 +48,16 @@ class MySqlMembership implements MembershipRepository {
     }
 
     @Override
+    public GraphDetail describeEdge(ExactKnowledge relation, ExactKnowledge source, ExactKnowledge target) {
+        return mapper.describeEdge(ExactKnowledge.WORKSPACE, ExactKnowledge.CHANNEL, relation, source, target);
+    }
+
+    @Override
+    public List<GraphEdge> graphRows(long sequence, ExactKnowledge after, int limit) {
+        return mapper.graphRows(ExactKnowledge.WORKSPACE, ExactKnowledge.CHANNEL, sequence, after, limit);
+    }
+
+    @Override
     public boolean isReferenceIllustration(ReferenceIllustration illustration) {
         return mapper.isReferenceIllustration(ExactKnowledge.WORKSPACE, ExactKnowledge.CHANNEL, illustration.reference(),
                 illustration.assetId(), ReferenceIllustration.REUSE);
@@ -76,6 +86,11 @@ class MySqlMembership implements MembershipRepository {
     @Override
     public boolean hasRelease(long sequence) {
         return mapper.hasRelease(ExactKnowledge.WORKSPACE, ExactKnowledge.CHANNEL, sequence);
+    }
+
+    @Override
+    public Long headSequence() {
+        return mapper.headSequence(ExactKnowledge.WORKSPACE, ExactKnowledge.CHANNEL);
     }
 
     @Override

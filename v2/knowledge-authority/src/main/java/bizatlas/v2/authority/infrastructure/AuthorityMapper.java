@@ -2,6 +2,8 @@ package bizatlas.v2.authority.infrastructure;
 
 import java.util.List;
 
+import bizatlas.v2.authority.application.MembershipRepository.GraphDetail;
+import bizatlas.v2.authority.application.MembershipRepository.GraphEdge;
 import bizatlas.v2.authority.application.MembershipRepository.SearchDocument;
 import bizatlas.v2.authority.application.MembershipRepository.SearchRow;
 import bizatlas.v2.authority.domain.ExactKnowledge;
@@ -19,6 +21,10 @@ interface AuthorityMapper {
                      @Param("knowledgeId") String knowledgeId, @Param("version") long version);
     boolean isEdge(@Param("space") String space, @Param("channel") String channel, @Param("relation") ExactKnowledge relation,
                    @Param("source") ExactKnowledge source, @Param("target") ExactKnowledge target);
+    GraphDetail describeEdge(@Param("space") String space, @Param("channel") String channel, @Param("relation") ExactKnowledge relation,
+                             @Param("source") ExactKnowledge source, @Param("target") ExactKnowledge target);
+    List<GraphEdge> graphRows(@Param("space") String space, @Param("channel") String channel, @Param("sequence") long sequence,
+                             @Param("after") ExactKnowledge after, @Param("limit") int limit);
     boolean isReferenceIllustration(@Param("space") String space, @Param("channel") String channel,
                                     @Param("ref") ExactKnowledge ref, @Param("asset") String assetId,
                                     @Param("reuse") String reuse);
@@ -30,6 +36,7 @@ interface AuthorityMapper {
                                @Param("after") String after, @Param("limit") int limit);
     boolean withdrawn(@Param("space") String space, @Param("channel") String channel, @Param("ref") ExactKnowledge ref);
     boolean hasRelease(@Param("space") String space, @Param("channel") String channel, @Param("sequence") long sequence);
+    Long headSequence(@Param("space") String space, @Param("channel") String channel);
     List<ExactKnowledge> members(@Param("space") String space, @Param("channel") String channel, @Param("sequence") long sequence,
                                 @Param("references") List<ExactKnowledge> references);
 }

@@ -21,6 +21,7 @@ bizatlas:
   graph:
     snapshot: ${BIZATLAS_V2_GRAPH_SNAPSHOT}
     expected-sha256: ${BIZATLAS_V2_GRAPH_EXPECTED_SHA256}
+    governed-enabled: ${BIZATLAS_V2_GRAPH_GOVERNED_ENABLED:false}
 management:
   endpoints:
     web:

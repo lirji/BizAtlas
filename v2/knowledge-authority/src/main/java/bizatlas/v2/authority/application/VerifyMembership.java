@@ -1,5 +1,6 @@
 package bizatlas.v2.authority.application;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Supplier;
@@ -48,6 +49,29 @@ public class VerifyMembership {
         }).decision();
     }
 
+    /** 每条关系的当前业务依据和有效条件，与端点权限一起在权威快照读取。 */
+    public Read<List<MembershipRepository.GraphDetail>> describePath(IdentitySubject subject, ExactPath path) {
+        return protect(subject, () -> {
+            if (!path.nodes().stream().allMatch(repository::isMember)) {
+                return null;
+            }
+            var edges = new ArrayList<MembershipRepository.GraphDetail>(path.relations().size());
+            for (int hop = 0; hop < path.relations().size(); hop++) {
+                var edge = repository.describeEdge(path.relations().get(hop), path.nodes().get(hop), path.nodes().get(hop + 1));
+                if (edge == null) {
+                    return null;
+                }
+                edges.add(edge);
+            }
+            return List.copyOf(edges);
+        });
+    }
+
+    /** 发行拓扑仅用于候选召回，日期和证据在披露前重新取证。 */
+    public Read<List<MembershipRepository.GraphEdge>> graphRows(IdentitySubject subject, long sequence, ExactKnowledge after, int limit) {
+        return protect(subject, () -> repository.hasRelease(sequence) ? repository.graphRows(sequence, after, limit) : null);
+    }
+
     /** 先查知识可读性，再以同一策略快照确认素材归属和用途。 */
     public Decision verifyIllustration(IdentitySubject subject, ReferenceIllustration illustration) {
         return protect(subject, () -> repository.isMember(illustration.reference())
@@ -82,6 +106,11 @@ public class VerifyMembership {
             }
             return references.isEmpty() ? List.of() : repository.members(sequence, references);
         });
+    }
+
+    /** 获取发布事务已经提交的探索指针并确认当前调用者仍可读。 */
+    public Read<Long> head(IdentitySubject subject) {
+        return protect(subject, repository::headSequence);
     }
 
     private <T> Read<T> protect(IdentitySubject subject, Supplier<T> load) {

@@ -1,7 +1,9 @@
 package bizatlas.v2.graph;
 
+import java.io.IOException;
 import java.net.URI;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
@@ -57,13 +59,13 @@ public final class GraphProjection {
             return;
         }
         if (args.length < 1 || !switch (args[0]) {
-            case "consume-withdrawal" -> args.length == 1;
-            case "load", "status" -> args.length == 2;
+            case "consume-withdrawal", "consume-publication" -> args.length == 1;
+            case "load", "status", "rebuild-release" -> args.length == 2;
             case "paths" -> args.length == 2 || args.length == 3;
             case "verified-path" -> args.length == 3;
             default -> false;
         }) {
-            throw new IllegalArgumentException("参数为 load、status、paths、verified-path 或 consume-withdrawal");
+            throw new IllegalArgumentException("参数为 load、status、paths、verified-path、rebuild-release、consume-publication 或 consume-withdrawal");
         }
         var json = new ObjectMapper();
         String namespace = GraphWithdrawal.namespace();
@@ -71,6 +73,25 @@ public final class GraphProjection {
              var session = driver.session(SessionConfig.forDatabase("neo4j"))) {
             if ("consume-withdrawal".equals(args[0])) {
                 System.out.println(json.writeValueAsString(Map.of("acknowledged", new GraphWithdrawal(json, namespace).consume(session))));
+                return;
+            }
+            if ("consume-publication".equals(args[0])) {
+                try (var authority = new ProjectionAccess(json)) {
+                    var installed = new ArrayList<ReleaseTopology.Receipt>();
+                    var feed = new GraphGovernanceFeed(json, namespace);
+                    String token = System.getenv("BIZATLAS_V2_GRAPH_REBUILD_BEARER");
+                    int acknowledged = feed.consume(GraphGovernanceFeed.Operation.PUBLISHED,
+                            event -> installed.add(installPublication(session, namespace, event, authority, token, json)));
+                    System.out.println(json.writeValueAsString(Map.of("acknowledged", acknowledged, "releases", installed)));
+                }
+                return;
+            }
+            if ("rebuild-release".equals(args[0])) {
+                try (var authority = new ProjectionAccess(json)) {
+                    var release = ReleaseTopology.read(Long.parseLong(args[1]), authority,
+                            System.getenv("BIZATLAS_V2_GRAPH_REBUILD_BEARER"), json);
+                    System.out.println(json.writeValueAsString(ReleaseTopology.install(session, namespace, release)));
+                }
                 return;
             }
             var graph = ReferenceGraph.read(Path.of(args[1]), json);
@@ -91,6 +112,18 @@ public final class GraphProjection {
             };
             System.out.println(json.writeValueAsString(result));
         }
+    }
+
+    private static ReleaseTopology.Receipt installPublication(Session session, String namespace, GraphGovernanceFeed.Event event,
+            ProjectionAccess authority, String token, ObjectMapper json) throws Exception {
+        if (!authority.canReadRoot(event.originSequence(), event.reference(), token) && !authority.confirmedWithdrawal(event, token)) {
+            throw new IOException("权威尚未确认该发布事件指向的精确成员");
+        }
+        var topology = ReleaseTopology.read(event.originSequence(), authority, token, json);
+        if (topology.epoch() < event.policyEpoch()) {
+            throw new IOException("允许重建的策略修订早于发布事件");
+        }
+        return ReleaseTopology.install(session, namespace, topology);
     }
 
     static Driver newDriver() {

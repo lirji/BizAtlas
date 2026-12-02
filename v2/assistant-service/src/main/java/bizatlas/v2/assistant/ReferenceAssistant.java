@@ -127,6 +127,11 @@ public final class ReferenceAssistant {
         return origin;
     }
 
+    /** 对齐权威知识的无符号数据库编号及规范文本编码。 */
+    static boolean validExactNumber(String input) {
+        return input != null && input.matches("[1-9][0-9]{0,9}") && Long.parseLong(input) <= 0xffff_ffffL;
+    }
+
     record Module(int sequence, String sourceSha256, String topic, String moduleKey, String title, String summary) {}
     record Receipt(String promptVersion, Module reference, LocalIntentModel.Verdict model) {}
 }
