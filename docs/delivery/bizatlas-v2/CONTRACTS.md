@@ -125,3 +125,7 @@
 ## 助手历史回读
 
 启用历史库后，`GET /api/v2/assistant/reference/sessions` 和 `GET /api/v2/assistant/reference/sessions/{sessionId}` 经网关要求 `assistant.history.read`、`knowledge.membership.read` 及 `knowledge.assistant.history`。列表按原所有人和参考空间返回最多 100 个活动会话，详情最多返回最近 20 条已保存回合。通过知识权威匹配现有 OIDC 账号绑定，在同一披露修订核对旧回答涉及的精确版本和来源许可。失效回合返回原问题且 `answer` 为空。其他所有人的会话返回 404，无权返回 403，依赖失联时返回 503。成功响应禁止缓存。 [真实回读](ASSISTANT_VERIFICATION.md#旧会话恢复与授权)
+
+写入另需 `BIZATLAS_V2_ASSISTANT_HISTORY_WRITE_ENABLED=true`、独立的 `bizatlas_v2_assistant_history_write_*` 库、`assistant.history.write` 和相同的权威作用域。`PUT /api/v2/assistant/reference/sessions/{sessionId}` 接受 1 至 120 字的 `label`，同一 UUID 同标题可重放。`POST .../{sessionId}/archive` 保留既有问答。生命周期写入和审计同事务提交，网关为本次权威核验与事务提供 15 秒预算。
+
+`PUT .../{sessionId}/turns/{turnId}` 接受 `sequence`、`question` 和可选布尔 `followUp`。除会话写权限外，还需自动检索和模型作用域。请求以会话、回合 UUID 和输入指纹确定，模型等待期间执行权保留 90 秒。活动或异参重放及归档期间的未提交回合返回 409。提交后可按原 UUID 回读当前获准的存储结果。追问可复用本会话最近两个原始问题。 [写入与追问实测](ASSISTANT_VERIFICATION.md#会话写入与追问)

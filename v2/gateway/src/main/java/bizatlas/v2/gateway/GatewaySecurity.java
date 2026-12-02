@@ -40,6 +40,16 @@ class GatewaySecurity {
                         .pathMatchers(HttpMethod.GET, ReferenceReadRoutes.HISTORY, ReferenceReadRoutes.HISTORY_DETAIL).access(
                                 AllAuthoritiesReactiveAuthorizationManager.hasAllAuthorities("SCOPE_assistant.history.read",
                                         "SCOPE_knowledge.membership.read", "SCOPE_knowledge.assistant.history"))
+                        .pathMatchers(HttpMethod.PUT, ReferenceReadRoutes.HISTORY_DETAIL).access(
+                                AllAuthoritiesReactiveAuthorizationManager.hasAllAuthorities("SCOPE_assistant.history.write",
+                                        "SCOPE_knowledge.membership.read", "SCOPE_knowledge.assistant.history"))
+                        .pathMatchers(HttpMethod.POST, ReferenceReadRoutes.HISTORY_ARCHIVE).access(
+                                AllAuthoritiesReactiveAuthorizationManager.hasAllAuthorities("SCOPE_assistant.history.write",
+                                        "SCOPE_knowledge.membership.read", "SCOPE_knowledge.assistant.history"))
+                        .pathMatchers(HttpMethod.PUT, ReferenceReadRoutes.HISTORY_TURN).access(
+                                AllAuthoritiesReactiveAuthorizationManager.hasAllAuthorities("SCOPE_assistant.history.write",
+                                        "SCOPE_assistant.explain", "SCOPE_knowledge.membership.read", "SCOPE_knowledge.assistant.history",
+                                        "SCOPE_knowledge.search.read", "SCOPE_knowledge.assistant.context"))
                         .anyExchange().denyAll())
                 .oauth2ResourceServer(server -> server.jwt(Customizer.withDefaults()))
                 .build();

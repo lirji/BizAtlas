@@ -11,8 +11,22 @@ interface AssistantHistorySql {
     List<SessionRow> sessions(@Param("owner") Owner owner);
     SessionRow session(@Param("owner") Owner owner, @Param("id") String id);
     List<TurnRow> turns(@Param("owner") Owner owner, @Param("id") String id);
+    int create(@Param("owner") Owner owner, @Param("id") String id, @Param("label") String label);
+    int archive(@Param("owner") Owner owner, @Param("id") String id);
+    void audit(@Param("owner") Owner owner, @Param("id") String id, @Param("action") String action);
+    SessionRow lockSession(@Param("owner") Owner owner, @Param("id") String id);
+    TurnRow turn(@Param("owner") Owner owner, @Param("id") String id, @Param("turnId") String turnId);
+    RequestRow request(@Param("id") String id, @Param("turnId") String turnId);
+    void reserve(@Param("id") String id, @Param("turnId") String turnId, @Param("sha") byte[] sha,
+                 @Param("lease") String lease);
+    int finish(@Param("id") String id, @Param("turnId") String turnId, @Param("lease") String lease,
+               @Param("state") String state);
+    void saveTurn(@Param("id") String id, @Param("turn") TurnRow turn);
+    void touch(@Param("owner") Owner owner, @Param("id") String id);
+    List<String> earlierQuestions(@Param("owner") Owner owner, @Param("id") String id);
 
     record Owner(long spaceId, long accountId) {}
     record SessionRow(String id, String label, boolean archived) {}
     record TurnRow(String id, String question, String answer, String answerFormat, long elapsedMillis) {}
+    record RequestRow(byte[] inputSha, String state, String leaseToken, boolean leaseLive) {}
 }

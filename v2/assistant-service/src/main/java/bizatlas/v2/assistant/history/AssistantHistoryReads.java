@@ -23,7 +23,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 /** 资料仍来自原始历史回执，当前账号、空间和披露证据始终以知识权威为准。 */
-final class AssistantHistoryReads implements AutoCloseable {
+public final class AssistantHistoryReads implements AutoCloseable {
     private static final int MAX_REFERENCES = 25;
     private static final int MAX_RECEIPT_BYTES = 64 * 1024;
     private static final Pattern KNOWLEDGE_ID = Pattern.compile("[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+");
@@ -67,6 +67,18 @@ final class AssistantHistoryReads implements AutoCloseable {
         });
     }
 
+    /** 幂等回放单个回合也重新核对所有人和精确来源。 */
+    Turn replay(String id, String turnId, String token) throws IOException, InterruptedException {
+        return consistent(token, owner -> {
+            var row = history.turn(owner.owner(), id, turnId);
+            if (row == null) {
+                throw new Rejected(404);
+            }
+            var answer = authorizedAnswer(row, owner.epoch(), token, new HashMap<>());
+            return new Turn(row.id(), row.question(), answer, row.elapsedMillis());
+        });
+    }
+
     private <T> T consistent(String token, AuthorizedRead<T> action) throws IOException, InterruptedException {
         for (int attempt = 0; attempt < 2; attempt++) {
             var owner = owner(token);
@@ -85,25 +97,30 @@ final class AssistantHistoryReads implements AutoCloseable {
 
     private JsonNode authorizedAnswer(TurnRow row, long epoch, String token, Map<Evidence, Boolean> permissions)
             throws IOException, InterruptedException {
-        if (!"V1".equals(row.answerFormat())) {
+        boolean legacy = "V1".equals(row.answerFormat());
+        if (!legacy && !"V2".equals(row.answerFormat())) {
             return null;
         }
         var answer = json.readTree(row.answer());
-        var knowledge = answer.path("knowledge");
-        String release = answer.path("release").path("sequence").asText("");
+        var knowledge = answer.path(legacy ? "knowledge" : "evidence");
+        var context = legacy ? answer.path("release") : answer;
+        String release = context.path("sequence").asText("");
         if (!knowledge.isArray() || knowledge.size() > MAX_REFERENCES || !ReferenceAssistant.validExactNumber(release)
-                || !"reference".equals(answer.path("release").path("workspace").asText(""))) {
+                || legacy && !"reference".equals(context.path("workspace").asText(""))) {
             return null;
         }
         if (knowledge.isEmpty()) {
-            return answer.path("snapshot").asLong() == epoch ? answer : null;
+            boolean mayRead = legacy ? answer.path("snapshot").asLong() == epoch
+                    : "INSUFFICIENT_EVIDENCE".equals(answer.path("status").asText(""));
+            return mayRead ? answer : null;
         }
         var references = new ArrayList<String>();
         for (var item : knowledge) {
-            var ref = item.path("ref");
-            String id = ref.path("id").asText("");
+            var ref = item.path(legacy ? "ref" : "reference");
+            String id = ref.path(legacy ? "id" : "knowledgeId").asText("");
             String version = ref.path("version").asText("");
-            if (!"reference".equals(ref.path("workspace").asText("")) || id.length() > 191
+            boolean exactContext = legacy ? "reference".equals(ref.path("workspace").asText("")) : release.equals(ref.path("sequence").asText(""));
+            if (!exactContext || id.length() > 191
                     || !KNOWLEDGE_ID.matcher(id).matches() || !ReferenceAssistant.validExactNumber(version)) {
                 return null;
             }
@@ -116,7 +133,8 @@ final class AssistantHistoryReads implements AutoCloseable {
         return permissions.get(evidence) ? answer : null;
     }
 
-    private OwnerProof owner(String token) throws IOException, InterruptedException {
+    /** 写入前也从权威确认当前所有人，应用从不接受客户端的所有人参数。 */
+    OwnerProof owner(String token) throws IOException, InterruptedException {
         var detail = read(request("/api/v2/knowledge/reference/assistant-owner", token).GET().build());
         var owner = detail.path("owner");
         var result = new OwnerProof(new Owner(owner.path("spaceId").asLong(), owner.path("accountId").asLong()),
@@ -168,18 +186,19 @@ final class AssistantHistoryReads implements AutoCloseable {
         T apply(OwnerProof owner) throws IOException, InterruptedException;
     }
 
-    private record OwnerProof(Owner owner, long epoch) {}
+    record OwnerProof(Owner owner, long epoch) {}
     private record Evidence(String release, List<String> refs) {}
     private record Stored(SessionRow session, List<TurnRow> turns) {}
     record Result(Session session, List<Turn> turns) {}
     record Session(String id, String label, boolean archived) {
         static Session from(SessionRow row) { return new Session(row.id(), row.label(), row.archived()); }
     }
-    record Turn(String id, String question, JsonNode answer, long elapsedMillis) {}
+    public record Turn(String id, String question, JsonNode answer, long elapsedMillis) {}
 
-    static final class Rejected extends RuntimeException {
+    public static final class Rejected extends RuntimeException {
         final int status;
         Rejected(int status) { this.status = status; }
+        public int statusCode() { return status; }
     }
     private static final class Changed extends RuntimeException {}
 }

@@ -22,20 +22,26 @@ import tools.jackson.databind.ObjectMapper;
 @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
 @ConditionalOnProperty(prefix = "bizatlas.assistant.history", name = "enabled", havingValue = "true")
 @MapperScan(basePackageClasses = AssistantHistorySql.class)
-@Import(AssistantHistoryApi.class)
+@Import({AssistantHistoryApi.class, AssistantSessionWriteApi.class})
 public class AssistantHistoryConfiguration {
     @Bean(destroyMethod = "close")
     HikariDataSource assistantHistoryDatabase(@Value("${bizatlas.assistant.history.jdbc-url}") String url,
-            @Value("${bizatlas.assistant.history.user}") String user, @Value("${bizatlas.assistant.history.password}") String password) {
+            @Value("${bizatlas.assistant.history.user}") String user, @Value("${bizatlas.assistant.history.password}") String password,
+            @Value("${bizatlas.assistant.history.write-enabled}") boolean write) {
         if (!url.matches("jdbc:mysql://127\\.0\\.0\\.1:[0-9]{1,5}/bizatlas_v2_assistant_history_[a-z0-9_]+(\\?connectionTimeZone=UTC)?")
                 || user.isBlank() || password.isBlank()) {
             throw new IllegalArgumentException("助手历史只接受独立回环历史库及专用凭据");
+        }
+        if (write && !url.matches("jdbc:mysql://127\\.0\\.0\\.1:[0-9]{1,5}/bizatlas_v2_assistant_history_write_[a-z0-9_]+(\\?connectionTimeZone=UTC)?")) {
+            throw new IllegalArgumentException("助手会话写入只接受独立写入演练库");
         }
         var source = new HikariDataSource();
         source.setJdbcUrl(url);
         source.setUsername(user);
         source.setPassword(password);
-        source.setReadOnly(true);
+        source.setReadOnly(!write);
+        // 条件插入的重复空更新必须回报 0，才能保持原有审计不被重放。
+        source.addDataSourceProperty("useAffectedRows", "true");
         source.setMaximumPoolSize(4);
         source.setConnectionTimeout(3000);
         return source;
@@ -55,5 +61,17 @@ public class AssistantHistoryConfiguration {
     @Bean(destroyMethod = "close")
     AssistantHistoryReads assistantHistoryReads(AssistantHistorySql history, DataSource source, ObjectMapper json) {
         return new AssistantHistoryReads(history, new DataSourceTransactionManager(source), json);
+    }
+
+    @Bean
+    @ConditionalOnProperty(prefix = "bizatlas.assistant.history", name = "write-enabled", havingValue = "true")
+    AssistantSessionWrites assistantSessionWrites(AssistantHistorySql history, AssistantHistoryReads authority, DataSource source) {
+        return new AssistantSessionWrites(history, authority, new DataSourceTransactionManager(source));
+    }
+
+    @Bean
+    @ConditionalOnProperty(prefix = "bizatlas.assistant.history", name = "write-enabled", havingValue = "true")
+    AssistantTurnWrites assistantTurnWrites(AssistantHistorySql history, AssistantHistoryReads authority, DataSource source, ObjectMapper json) {
+        return new AssistantTurnWrites(history, authority, new DataSourceTransactionManager(source), json);
     }
 }

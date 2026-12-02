@@ -17,4 +17,53 @@
         WHERE <include refid="byOwner"/> AND s.id=#{id}
         ORDER BY t.created_at DESC,t.id DESC LIMIT 20
     </select>
+    <insert id="create">
+        INSERT INTO assistant_session (id,workspace_id,account_id,label)
+        VALUES (#{id},#{owner.spaceId},#{owner.accountId},#{label})
+        ON DUPLICATE KEY UPDATE id=id
+    </insert>
+    <update id="archive">
+        UPDATE assistant_session s SET s.archived_at=UTC_TIMESTAMP(6),s.updated_at=UTC_TIMESTAMP(6)
+        WHERE <include refid="byOwner"/> AND s.id=#{id} AND s.archived_at IS NULL
+    </update>
+    <insert id="audit">
+        INSERT INTO assistant_session_event (session_id,action_code,workspace_id,actor_id)
+        VALUES (#{id},#{action},#{owner.spaceId},#{owner.accountId})
+    </insert>
+    <select id="lockSession" resultType="bizatlas.v2.assistant.history.AssistantHistorySql$SessionRow" flushCache="true">
+        SELECT s.id,s.label,s.archived_at IS NOT NULL AS archived FROM assistant_session s
+        WHERE <include refid="byOwner"/> AND s.id=#{id} FOR UPDATE
+    </select>
+    <select id="turn" resultType="bizatlas.v2.assistant.history.AssistantHistorySql$TurnRow">
+        SELECT t.id,t.question,CAST(t.answer AS CHAR) AS answer,t.answer_format,t.elapsed_ms AS elapsed_millis
+        FROM assistant_session s JOIN assistant_turn t ON t.session_id=s.id
+        WHERE <include refid="byOwner"/> AND s.id=#{id} AND t.id=#{turnId}
+    </select>
+    <select id="request" resultType="bizatlas.v2.assistant.history.AssistantHistorySql$RequestRow">
+        SELECT input_sha,state,lease_token,COALESCE(lease_until&gt;UTC_TIMESTAMP(6),FALSE) AS lease_live
+        FROM assistant_turn_request WHERE session_id=#{id} AND turn_id=#{turnId}
+    </select>
+    <insert id="reserve">
+        INSERT INTO assistant_turn_request (session_id,turn_id,input_sha,state,lease_token,lease_until)
+        VALUES (#{id},#{turnId},#{sha},'RUNNING',#{lease},UTC_TIMESTAMP(6)+INTERVAL 90 SECOND)
+        ON DUPLICATE KEY UPDATE state='RUNNING',lease_token=#{lease},lease_until=UTC_TIMESTAMP(6)+INTERVAL 90 SECOND
+    </insert>
+    <update id="finish">
+        UPDATE assistant_turn_request SET state=#{state},lease_token=NULL,lease_until=NULL
+        WHERE session_id=#{id} AND turn_id=#{turnId} AND state='RUNNING' AND lease_token=#{lease}
+          AND lease_until&gt;UTC_TIMESTAMP(6)
+    </update>
+    <insert id="saveTurn">
+        INSERT INTO assistant_turn (session_id,id,question,answer,answer_format,elapsed_ms,created_at)
+        VALUES (#{id},#{turn.id},#{turn.question},#{turn.answer},#{turn.answerFormat},#{turn.elapsedMillis},UTC_TIMESTAMP(6))
+    </insert>
+    <update id="touch">
+        UPDATE assistant_session s SET s.updated_at=UTC_TIMESTAMP(6)
+        WHERE <include refid="byOwner"/> AND s.id=#{id} AND s.archived_at IS NULL
+    </update>
+    <select id="earlierQuestions" resultType="string">
+        SELECT LEFT(t.question,128) FROM assistant_session s JOIN assistant_turn t ON t.session_id=s.id
+        WHERE <include refid="byOwner"/> AND s.id=#{id}
+        ORDER BY t.created_at DESC,t.id DESC LIMIT 2
+    </select>
 </mapper>

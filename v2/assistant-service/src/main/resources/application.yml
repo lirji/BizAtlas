@@ -9,6 +9,7 @@ bizatlas:
   assistant:
     history:
       enabled: ${BIZATLAS_V2_ASSISTANT_HISTORY_ENABLED:false}
+      write-enabled: ${BIZATLAS_V2_ASSISTANT_HISTORY_WRITE_ENABLED:false}
       jdbc-url: ${BIZATLAS_V2_ASSISTANT_HISTORY_JDBC_URL:}
       user: ${BIZATLAS_V2_ASSISTANT_HISTORY_DB_USER:}
       password: ${BIZATLAS_V2_ASSISTANT_HISTORY_DB_PASSWORD:}

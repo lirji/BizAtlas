@@ -60,3 +60,9 @@ HTTP 使用已验签的实际调用者令牌，验证两级 scope 与图谱权�
 在独立 `bizatlas_v2_assistant_history_*` MySQL 执行 `v2/assistant-service/migrations/V001__assistant_history.sql`，按原值复制 R81 的会话和回合。核对 UUID、所有人、问题及答复摘要、顺序和时间。原所有人通过实际 Gateway、已绑定 JWT 和独立助手连接回读 16 个会话及 16 条回答，其他空间成员的列表为空，直接请求原会话返回 404。
 
 在隔离权威库撤回一项实际使用的来源后，历史仍能显示原问题，原回答隐藏且数据库摘要保持一致。停止权威进程后网关受控返回 503，未披露会话标题或问答。标准流工具协商继续通过。运行证据在 `.runtime/bizatlas-v2/assistant-history-r81.log`、同名 `-receipt.json` 以及 `assistant-history-mcp-regression.log`。 [接口](CONTRACTS.md#助手历史回读)
+
+## 会话写入与追问
+
+在单独助手库追加 V002 和 V003。真实 MySQL 已核对并发同键创建、归档、异参拒绝和跨账号隔离。撤去审计写权限后创建和归档均回滚，恢复后只产生一条创建及一条归档审计。首轮冷启动网关先超时，查实际库确认创建和审计已提交，调高该路由预算后，下一轮对同一 UUID 重试取得相同回执。
+
+通过真实 Gateway、Elasticsearch、MySQL 权威和 Qwen3 生成 EAM 备件回合。原调用仍在模型返回通道等待时，同 UUID 重放被拒；实际模型只调用一次。保存后的回执可在助手重启后按原键读回。追问的实际模型输入带有本会话此前问题。实测过期执行权能够恢复，模型运行中归档返回 409 且未保存新回合。原 R81 的 16 条回答逐行摘要仍一致。运行证据为 `.runtime/bizatlas-v2/assistant-session-write-r81.log`、`assistant-turn-write-r81.log` 及各自 `-receipt.json`。 [契约](CONTRACTS.md#助手历史回读)

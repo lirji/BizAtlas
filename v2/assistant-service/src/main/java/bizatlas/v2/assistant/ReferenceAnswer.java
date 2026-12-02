@@ -22,6 +22,7 @@ import tools.jackson.databind.ObjectMapper;
 final class ReferenceAnswer {
     private static final String PROMPT = "reference-search-evidence-v1";
     private static final int MAX_RESULTS = 4;
+    static final int MAX_QUERY_LENGTH = 128;
     private static final ObjectMapper JSON = new ObjectMapper();
     private static final Map<String, Object> SCHEMA = Map.of("type", "object", "additionalProperties", false,
             "required", List.of("positions"), "properties", Map.of("positions", Map.of("type", "array", "maxItems", 3,
@@ -37,7 +38,7 @@ final class ReferenceAnswer {
             throw new IllegalArgumentException("需要单个业务问题");
         }
         String question = ReferenceAssistant.question(input.path("question").asText());
-        if (question.length() > 128) {
+        if (question.length() > MAX_QUERY_LENGTH) {
             throw new IllegalArgumentException("检索问题超出长度");
         }
         return question;
@@ -50,11 +51,22 @@ final class ReferenceAnswer {
 
     /** 状态回调仅交付阶段编码，证据需要等最终权威复验。 */
     static Receipt answer(long sequence, String question, String token, ProgressSink progress) throws Exception {
+        return answer(sequence, question, token, List.of(), progress);
+    }
+
+    /** 追问可使用已授权会话自己的先前问题，旧回答内容不进入新模型请求。 */
+    static Receipt answer(long sequence, String question, String token, List<String> previous, ProgressSink progress) throws Exception {
         var search = ReferenceAssistant.localOrigin("BIZATLAS_V2_SEARCH_ORIGIN", "http://127.0.0.1:18813");
         var authority = ReferenceAssistant.localOrigin("BIZATLAS_V2_AUTHORITY_ORIGIN", "http://127.0.0.1:18814");
         try (var client = ReferenceAssistant.transport()) {
             progress.update(Stage.SEARCHING);
-            var references = search(sequence, question, token, client, search);
+            String query = question;
+            if (!previous.isEmpty() && query.length() < MAX_QUERY_LENGTH - 1) {
+                query += " " + previous.getLast();
+                int end = Math.min(query.length(), MAX_QUERY_LENGTH);
+                query = query.substring(0, Character.isHighSurrogate(query.charAt(end - 1)) ? end - 1 : end);
+            }
+            var references = search(sequence, query, token, client, search);
             if (references.isEmpty()) {
                 return new Receipt(sequence, PROMPT, Status.INSUFFICIENT_EVIDENCE, List.of(), null);
             }
@@ -67,8 +79,9 @@ final class ReferenceAnswer {
                 var item = original.get(index);
                 excerpts.add(Map.of("number", index + 1, "title", item.path("title").asText(), "excerpt", item.path("excerpt").asText()));
             }
-            var completion = model.structured(ReferenceAssistant.prompt(PROMPT),
-                    JSON.writeValueAsString(Map.of("question", question, "candidates", excerpts)), SCHEMA);
+            Map<String, ?> promptInput = previous.isEmpty() ? Map.of("question", question, "candidates", excerpts)
+                    : Map.of("question", question, "previousQuestions", previous, "candidates", excerpts);
+            var completion = model.structured(ReferenceAssistant.prompt(PROMPT), JSON.writeValueAsString(promptInput), SCHEMA);
             var positions = selected(completion.json(), original.size());
             progress.update(Stage.VERIFYING_SOURCES);
             try {

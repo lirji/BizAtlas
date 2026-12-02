@@ -35,16 +35,16 @@ class AssistantReadApi {
     static final String CALCULATE = "/api/v2/assistant/reference/releases/{sequence}/calculations/{id}/{version}";
     static final String ANSWER = "/api/v2/assistant/reference/releases/{sequence}/answers";
     static final String ANSWER_STREAM = ANSWER + "/stream";
-    private static final int MAX_ACTIVE_EXPLANATIONS = 2;
     private static final int MAX_ACTIVE_CALCULATIONS = 4;
     private static final long STREAM_TIMEOUT_MS = 65_000;
-    private final Semaphore available = new Semaphore(MAX_ACTIVE_EXPLANATIONS);
+    private final Semaphore available;
     private final Semaphore calculations = new Semaphore(MAX_ACTIVE_CALCULATIONS);
     private final ExecutorService streams = Executors.newThreadPerTaskExecutor(Thread.ofVirtual().name("bizatlas-answer-stream-", 0).factory());
     private final MeterRegistry meters;
 
-    AssistantReadApi(MeterRegistry meters) {
+    AssistantReadApi(MeterRegistry meters, Semaphore available) {
         this.meters = meters;
+        this.available = available;
     }
 
     /** 入口限制同时使用模型的请求数，业务层二次核对引用再返回。 */
@@ -211,13 +211,17 @@ class AssistantReadApi {
         }
     }
 
-    private static ResponseEntity<ProblemDetail> problem(HttpStatus status, String code) {
+    static ResponseEntity<ProblemDetail> problem(HttpStatus status, String code) {
         var detail = ProblemDetail.forStatus(status);
         detail.setProperty("code", code);
         return ResponseEntity.status(status).cacheControl(CacheControl.noStore()).body(detail);
     }
 
     private void recordUsage(LocalIntentModel.Usage usage) {
+        recordUsage(meters, usage);
+    }
+
+    static void recordUsage(MeterRegistry meters, LocalIntentModel.Usage usage) {
         meters.counter("bizatlas.assistant.tokens", "model", usage.model(), "direction", "input").increment(usage.inputTokens());
         meters.counter("bizatlas.assistant.tokens", "model", usage.model(), "direction", "output").increment(usage.outputTokens());
     }

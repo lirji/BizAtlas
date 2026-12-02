@@ -43,6 +43,12 @@ public class AssistantHistoryApi {
     @GetMapping(DETAILS)
     ResponseEntity<AssistantHistoryReads.Result> detail(@AuthenticationPrincipal Jwt caller, @PathVariable String sessionId)
             throws IOException, InterruptedException {
+        requireSessionId(sessionId);
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(reads.get(sessionId, caller.getTokenValue()));
+    }
+
+    /** 会话与回合统一使用已有 UUID 格式。 */
+    public static void requireSessionId(String sessionId) {
         try {
             if (!UUID.fromString(sessionId).toString().equals(sessionId)) {
                 throw new IllegalArgumentException();
@@ -50,7 +56,6 @@ public class AssistantHistoryApi {
         } catch (IllegalArgumentException invalid) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         }
-        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(reads.get(sessionId, caller.getTokenValue()));
     }
 
     @ExceptionHandler(AssistantHistoryReads.Rejected.class)

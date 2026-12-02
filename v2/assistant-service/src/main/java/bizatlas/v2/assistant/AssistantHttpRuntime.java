@@ -1,7 +1,10 @@
 package bizatlas.v2.assistant;
 
+import java.util.concurrent.Semaphore;
+
 import bizatlas.v2.assistant.history.AssistantHistoryApi;
 import bizatlas.v2.assistant.history.AssistantHistoryConfiguration;
+import bizatlas.v2.assistant.history.AssistantSessionWriteApi;
 import jakarta.servlet.DispatcherType;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.WebApplicationType;
@@ -21,8 +24,14 @@ import org.springframework.security.web.SecurityFilterChain;
 @Configuration(proxyBeanMethods = false)
 @EnableAutoConfiguration
 @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
-@Import({AssistantReadApi.class, AssistantHistoryConfiguration.class})
+@Import({AssistantReadApi.class, AssistantHistoryConfiguration.class, AssistantTurnApi.class})
 class AssistantHttpRuntime {
+    private static final int MAX_ACTIVE_MODEL_REQUESTS = 2;
+
+    @Bean
+    Semaphore modelSlots() {
+        return new Semaphore(MAX_ACTIVE_MODEL_REQUESTS);
+    }
     /** 按回环端口启动读服务，避免把同一进程的 MCP 配置暴露到 HTTP。 */
     static void serve() {
         var issuer = System.getenv("BIZATLAS_V2_ISSUER");
@@ -58,6 +67,16 @@ class AssistantHttpRuntime {
                         .requestMatchers(HttpMethod.GET, AssistantHistoryApi.SESSIONS, AssistantHistoryApi.DETAILS).access(
                                 AllAuthoritiesAuthorizationManager.hasAllAuthorities("SCOPE_assistant.history.read",
                                         "SCOPE_knowledge.membership.read", "SCOPE_knowledge.assistant.history"))
+                        .requestMatchers(HttpMethod.PUT, AssistantHistoryApi.DETAILS)
+                        .access(AllAuthoritiesAuthorizationManager.hasAllAuthorities("SCOPE_assistant.history.write",
+                                "SCOPE_knowledge.membership.read", "SCOPE_knowledge.assistant.history"))
+                        .requestMatchers(HttpMethod.POST, AssistantSessionWriteApi.ARCHIVE)
+                        .access(AllAuthoritiesAuthorizationManager.hasAllAuthorities("SCOPE_assistant.history.write",
+                                "SCOPE_knowledge.membership.read", "SCOPE_knowledge.assistant.history"))
+                        .requestMatchers(HttpMethod.PUT, AssistantTurnApi.PATH)
+                        .access(AllAuthoritiesAuthorizationManager.hasAllAuthorities("SCOPE_assistant.history.write",
+                                "SCOPE_assistant.explain", "SCOPE_knowledge.membership.read", "SCOPE_knowledge.assistant.history",
+                                "SCOPE_knowledge.search.read", "SCOPE_knowledge.assistant.context"))
                         .anyRequest().denyAll())
                 .oauth2ResourceServer(server -> server.jwt(Customizer.withDefaults()))
                 .build();
