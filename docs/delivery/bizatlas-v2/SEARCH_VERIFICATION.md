@@ -54,3 +54,9 @@
 `consume-withdrawal` 用独立消费组，先从权威确认精确撤回及策略修订，再以 Elasticsearch 文档版本条件移除派生标题、正文及原文本摘要，保留精确失效标记。对已有演练索引应用 `state` 的 `keyword` 映射。撤回执行器使用限定索引的 `index` 和 `read` API Key，原发布执行器可继续用 `create_doc` 和 `read`。治理投递及搜索、图谱消费者可通过 `BIZATLAS_V2_GOVERNANCE_TOPIC` 选择相同的独立演练后缀。
 
 在真实隔离 MySQL 通过 V2 撤回先前发布的版本，事件经单独 RocketMQ 主题到 Elasticsearch。写权限不足时失败，并保留原文档和位点。恢复权限后索引仅保留该版本的失效标记。实际重投相同旧发布和撤回消息，派生正文未重现，Elasticsearch 文档版本保持 2。证据为 `.runtime/bizatlas-v2/search-withdrawal-consumer-r81.log` 及同名 `-receipt.json`。
+
+## 参考知识全文基线
+
+`v2/scripts/rebuild-reference-cards.py` 接收 `--authority`、`--origin`、`--namespace`、`--sequence` 和 `--expected`。权威分页令牌通过 `BIZATLAS_V2_SEARCH_REBUILD_BEARER` 注入。以同一披露修订完成精确分页，验证数量后安装新的 SmartCN 索引。阻断写入后逐条回读完整内容和总数，生成摘要，最后复查权威修订再原子替换别名。搜索进程配置 `BIZATLAS_V2_SEARCH_BASELINE_ALIAS` 时对该精确发行使用全文索引，读权限授予别名。已有增量发布仍沿原索引读取。 [分页契约](CONTRACTS.md#权威精确成员检查)
+
+从真实 R81 影子 MySQL 安装 2,327 项，所有 Elasticsearch `_source` 均与权威输入相同。缺正文、错数量及混用策略修订未获安装。真实网关以中文查询 PLM、EAM 和 AI 卡，撤回后立即排除该版本。以新政策修订重建得到 2,326 项，当前别名亦已移除撤回正文。旧演练索引隔离保留，仍需按运行策略执行清理。以同一管理客户端重建原 175 项目录亦通过。证据为 `.runtime/bizatlas-v2/reference-cards-r81.log`、同名 `-receipt.json` 和 `reference-directory-tool-regression.log`。

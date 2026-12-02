@@ -64,6 +64,11 @@ public class VerifyMembership {
         return protect(subject, () -> repository.searchDocument(reference));
     }
 
+    /** 全量派生每页按真实发行成员读取，缺少派生正文会在接入层阻止安装。 */
+    public Read<List<MembershipRepository.SearchRow>> searchRows(IdentitySubject subject, long sequence, String after, int limit) {
+        return protect(subject, () -> repository.hasRelease(sequence) ? repository.searchRows(sequence, after, limit) : null);
+    }
+
     /** 确认失效事件所针对的精确知识版本和当前披露修订。 */
     public Read<ExactKnowledge> withdrawal(IdentitySubject subject, ExactKnowledge reference) {
         return protect(subject, () -> repository.isWithdrawn(reference) ? reference : null);

@@ -29,6 +29,8 @@ class PublishedKnowledgeSearch {
     private final HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2)).build();
     private final ObjectMapper json;
     private final URI elastic;
+    private final URI baseline;
+    private final long baselineSequence;
     private final URI authority;
     private final String apiKey;
 
@@ -36,16 +38,32 @@ class PublishedKnowledgeSearch {
                              @Value("${bizatlas.search.elasticsearch.origin}") URI elastic,
                              @Value("${bizatlas.search.publication.index}") String index,
                              @Value("${bizatlas.search.publication.api-key}") String apiKey,
-                             @Value("${bizatlas.search.publication.authority}") URI authority) {
+                             @Value("${bizatlas.search.publication.authority}") URI authority,
+                             @Value("${bizatlas.search.publication.baseline-alias}") String baselineAlias) {
         if (!SearchEndpoint.isAllowed(elastic) || !SearchEndpoint.isAllowed(authority)
                 || !"127.0.0.1".equals(elastic.getHost()) || !"127.0.0.1".equals(authority.getHost())
                 || !index.matches("bizatlas-v2-knowledge-sandbox-[a-z0-9-]{1,24}") || !apiKey.matches("[A-Za-z0-9+/=]{1,512}")) {
             throw new IllegalArgumentException("已发布知识检索需要隔离索引、只读密钥和本机权威");
         }
         this.json = json;
-        this.elastic = elastic.resolve("/" + index + "/_search?allow_partial_search_results=false");
+        this.elastic = endpoint(elastic, index);
+        if (baselineAlias.isEmpty()) {
+            baseline = null;
+            baselineSequence = 0;
+        } else {
+            var installed = Pattern.compile("bizatlas-v2-reference-sandbox-[a-z0-9][a-z0-9-]{0,23}-r([1-9][0-9]{0,8})").matcher(baselineAlias);
+            if (!installed.matches()) {
+                throw new IllegalArgumentException("参考全文基线必须指定已安装的隔离发行别名");
+            }
+            baselineSequence = Long.parseLong(installed.group(1));
+            baseline = endpoint(elastic, baselineAlias);
+        }
         this.authority = authority;
         this.apiKey = apiKey;
+    }
+
+    private static URI endpoint(URI origin, String target) {
+        return origin.resolve("/" + target + "/_search?allow_partial_search_results=false&allow_no_indices=false");
     }
 
     /** 先查索引候选，再用同一调用者在一次权威快照中取允许范围。 */
@@ -77,7 +95,8 @@ class PublishedKnowledgeSearch {
                 "sort", List.of(Map.of("_score", "desc"), Map.of("knowledgeId", "asc"), Map.of("version", "desc")),
                 "query", Map.of("bool", Map.of("filter", filters, "must_not", Map.of("term", Map.of("state", "WITHDRAWN")), "must", Map.of("multi_match",
                         Map.of("query", text, "fields", List.of("title^3", "indexedText"))))));
-        var reply = read(request(elastic, "ApiKey " + apiKey, query, Duration.ofSeconds(3)), false);
+        URI index = sequence == baselineSequence ? baseline : elastic;
+        var reply = read(request(index, "ApiKey " + apiKey, query, Duration.ofSeconds(3)), false);
         var hits = reply.path("hits").path("hits");
         if (reply.path("timed_out").asBoolean(true) || !hits.isArray() || hits.size() > MAX_CANDIDATES) {
             throw new IOException("索引候选回执不完整");

@@ -32,6 +32,9 @@ public interface MembershipRepository {
     /** 读取权威已生成的搜索输入及摘要，撤回或缺少精确文档时返回空。 */
     SearchDocument searchDocument(ExactKnowledge reference);
 
+    /** 从精确发行按稳定标识顺序读取当前可投影的文本，保留缺项供完整性检查。 */
+    List<SearchRow> searchRows(long sequence, String after, int limit);
+
     /** 只确认曾纳入该发行且当前已撤回的精确版本。 */
     boolean isWithdrawn(ExactKnowledge reference);
 
@@ -42,4 +45,5 @@ public interface MembershipRepository {
     List<ExactKnowledge> members(long sequence, List<ExactKnowledge> references);
 
     record SearchDocument(String inputSha256, String title, String indexedText, boolean truncated) {}
+    record SearchRow(String knowledgeId, long version, String inputSha256, String title, String indexedText, Boolean truncated) {}
 }

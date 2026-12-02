@@ -31,6 +31,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.databind.JsonNode;
@@ -42,10 +43,13 @@ class AuthorityApi {
     private static final String ROOT = "/api/v2/knowledge/reference/releases";
     private static final String READ_SCOPE = "SCOPE_knowledge.membership.read";
     private static final String DOCUMENT = ROOT + "/{sequence}/search-documents/{id}/{version}";
+    private static final String DOCUMENTS = ROOT + "/{sequence}/search-documents";
     private static final String WITHDRAWAL = ROOT + "/{sequence}/withdrawals/{id}/{version}";
     private static final String PROJECTION_SCOPE = "SCOPE_knowledge.projection.read";
+    private static final String REBUILD_SCOPE = "SCOPE_knowledge.projection.rebuild";
     private static final String MEMBER_BATCH = ROOT + "/{sequence}/memberships/verify";
     private static final int MAX_MEMBER_BATCH = 25;
+    private static final int SEARCH_PAGE_SIZE = 20;
     private final VerifyMembership useCase;
     private final ObjectMapper json;
 
@@ -136,6 +140,34 @@ class AuthorityApi {
                 .body(new SearchDocumentReceipt(reference, read.policyEpoch(), read.value()));
     }
 
+    /** 分页器必须固定首段策略修订，避免把不同授权快照拼成一份基线。 */
+    @GetMapping(DOCUMENTS)
+    ResponseEntity<SearchPage> searchPage(@AuthenticationPrincipal Jwt user, @PathVariable String sequence,
+            @RequestParam(required = false) String after, @RequestParam(required = false) Long policyEpoch) {
+        long release;
+        try {
+            release = ExactKnowledge.parseNumber(sequence);
+            if (after != null) {
+                new ExactKnowledge(release, after, 1);
+            }
+            if ((after != null && policyEpoch == null) || (policyEpoch != null && policyEpoch < 1)) {
+                throw new IllegalArgumentException();
+            }
+        } catch (IllegalArgumentException invalid) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        }
+        var read = useCase.searchRows(identity(user), release, after, SEARCH_PAGE_SIZE);
+        requireVisible(read.decision());
+        if (policyEpoch != null && policyEpoch != read.policyEpoch()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT);
+        }
+        if (read.value().stream().anyMatch(row -> row.inputSha256() == null || row.title() == null
+                || row.indexedText() == null || row.truncated() == null)) {
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE);
+        }
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(new SearchPage(release, read.policyEpoch(), read.value()));
+    }
+
     /** 每次检索按当前调用者、请求发行和统一策略修订过滤精确候选。 */
     @PostMapping(MEMBER_BATCH)
     ResponseEntity<MembershipBatchReceipt> verifyMembers(@AuthenticationPrincipal Jwt user, @PathVariable String sequence,
@@ -180,6 +212,7 @@ class AuthorityApi {
     record IllustrationReceipt(long sequence, String knowledgeId, long version, String assetId, String reuse) {}
     record CalculationReceipt(ExactKnowledge reference, JsonNode definition) {}
     record SearchDocumentReceipt(ExactKnowledge reference, long policyEpoch, MembershipRepository.SearchDocument document) {}
+    record SearchPage(long sequence, long policyEpoch, List<MembershipRepository.SearchRow> documents) {}
     record MembershipBatchInput(List<String> references) {}
     record MembershipBatchReceipt(long sequence, long policyEpoch, List<ExactKnowledge> members) {}
     record WithdrawalReceipt(ExactKnowledge reference, long policyEpoch) {}
@@ -216,6 +249,7 @@ class AuthorityApi {
                             .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                             .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/readiness").permitAll()
                             .requestMatchers(HttpMethod.GET, DOCUMENT, WITHDRAWAL).hasAuthority(PROJECTION_SCOPE)
+                            .requestMatchers(HttpMethod.GET, DOCUMENTS).hasAuthority(REBUILD_SCOPE)
                             .requestMatchers(HttpMethod.GET, ReviewReadApi.QUEUE, ReviewReadApi.DETAIL, ReviewReadApi.IMAGE)
                                 .hasAuthority(ReviewReadApi.SCOPE)
                             .requestMatchers(HttpMethod.GET, ROOT + "/**").hasAuthority(READ_SCOPE)

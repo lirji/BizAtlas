@@ -74,9 +74,12 @@
         SELECT CAST(JSON_EXTRACT(c.payload, CONCAT('$.calculations."',#{ref.knowledgeId},'@',#{ref.version},'"')) AS CHAR)
         <include refid="referenceDesignCollection"/>
     </select>
-    <select id="searchDocument" resultType="bizatlas.v2.authority.application.MembershipRepository$SearchDocument">
-        SELECT LOWER(HEX(s.input_sha)) AS input_sha256,s.title,LEFT(s.search_text,65536) AS indexed_text,
+    <sql id="searchTextFields">
+        LOWER(HEX(s.input_sha)) AS input_sha256,s.title,LEFT(s.search_text,65536) AS indexed_text,
             CHAR_LENGTH(s.search_text)&gt;65536 AS truncated
+    </sql>
+    <select id="searchDocument" resultType="bizatlas.v2.authority.application.MembershipRepository$SearchDocument">
+        SELECT <include refid="searchTextFields"/>
         FROM workspace w JOIN release_manifest r ON r.workspace_id=w.id
         JOIN release_card rc ON rc.manifest_id=r.id
         JOIN knowledge_item k ON k.id=rc.item_id AND k.workspace_id=w.id
@@ -84,6 +87,17 @@
         JOIN search_document s ON s.version_id=v.id
         WHERE w.workspace_key=#{space} AND r.channel=#{channel} AND r.sequence_no=#{ref.sequence}
           AND k.stable_id=#{ref.knowledgeId} AND v.version_no=#{ref.version} AND v.state&lt;&gt;'WITHDRAWN'
+    </select>
+    <select id="searchRows" resultType="bizatlas.v2.authority.application.MembershipRepository$SearchRow">
+        SELECT k.stable_id AS knowledge_id,v.version_no AS version,<include refid="searchTextFields"/>
+        FROM workspace w JOIN release_manifest r ON r.workspace_id=w.id
+        JOIN release_card rc ON rc.manifest_id=r.id
+        JOIN knowledge_item k ON k.id=rc.item_id AND k.workspace_id=w.id
+        JOIN knowledge_version v ON v.id=rc.version_id AND v.item_id=k.id
+        LEFT JOIN search_document s ON s.version_id=v.id
+        WHERE w.workspace_key=#{space} AND r.channel=#{channel} AND r.sequence_no=#{sequence} AND v.state&lt;&gt;'WITHDRAWN'
+        <if test="after != null"> AND k.stable_id&gt;#{after} </if>
+        ORDER BY k.stable_id LIMIT #{limit}
     </select>
     <select id="withdrawn" resultType="boolean">
         SELECT EXISTS (SELECT 1 FROM workspace w JOIN release_manifest r ON r.workspace_id=w.id

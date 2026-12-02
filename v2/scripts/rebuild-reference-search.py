@@ -1,16 +1,16 @@
 """Provision a new immutable reference search index and atomically advance its release alias."""
 
 import argparse
-import base64
 import json
 import math
-import os
 import re
 import secrets
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import urlsplit
-from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
+from urllib.request import Request, build_opener
+
+from reference_elasticsearch import Elasticsearch, NoRedirect
 
 MAPPING = {
     "dynamic": "strict",
@@ -27,43 +27,12 @@ EMBEDDING_MODEL = "nomic-embed-text:latest"
 EMBEDDING_DIMENSIONS = 768
 
 
-class Elasticsearch:
-    def __init__(self, origin):
-        parsed = urlsplit(origin)
-        if (not parsed.hostname or parsed.username or parsed.password or parsed.path not in ("", "/")
-                or parsed.query or parsed.fragment
-                or not (parsed.scheme == "https" or parsed.scheme == "http" and parsed.hostname == "127.0.0.1")):
-            raise ValueError("Elasticsearch 管理入口必须使用 HTTPS 或回环 HTTP")
-        self.origin = origin.rstrip("/")
-        pair = os.environ["BIZATLAS_V2_ES_ADMIN_USER"] + ":" + os.environ["BIZATLAS_V2_ES_ADMIN_PASSWORD"]
-        self.authorization = "Basic " + base64.b64encode(pair.encode()).decode()
-
-    def send(self, method, path, body=None, *, ndjson=False, missing=False):
-        data = body if ndjson else json.dumps(body).encode() if body is not None else None
-        headers = {"Authorization": self.authorization, "Content-Type": "application/x-ndjson" if ndjson else "application/json"}
-        request = Request(self.origin + path, method=method, data=data, headers=headers)
-        try:
-            with urlopen(request, timeout=30) as response:
-                return json.load(response)
-        except HTTPError as error:
-            with error:
-                if missing and error.code == 404:
-                    return {}
-                message = json.load(error).get("error", {})
-                kind = message.get("type", "unknown") if isinstance(message, dict) else "unknown"
-                raise RuntimeError(f"索引管理请求失败 {method} {path}: {error.code} {kind}") from None
-
-
 class LocalEmbedding:
     def __init__(self, origin):
         parsed = urlsplit(origin)
         if (parsed.scheme != "http" or parsed.hostname != "127.0.0.1" or not parsed.port
                 or parsed.username or parsed.password or parsed.path not in ("", "/") or parsed.query or parsed.fragment):
             raise ValueError("目录向量只使用有端口的回环 Ollama")
-
-        class NoRedirect(HTTPRedirectHandler):
-            def redirect_request(self, req, fp, code, msg, headers, newurl):
-                return None
 
         self.origin = origin.rstrip("/")
         self.opener = build_opener(NoRedirect())

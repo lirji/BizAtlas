@@ -3,6 +3,7 @@ package bizatlas.v2.authority.infrastructure;
 import java.util.List;
 
 import bizatlas.v2.authority.application.MembershipRepository.SearchDocument;
+import bizatlas.v2.authority.application.MembershipRepository.SearchRow;
 import bizatlas.v2.authority.domain.ExactKnowledge;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -25,6 +26,8 @@ interface AuthorityMapper {
                                  @Param("ref") ExactKnowledge ref);
     SearchDocument searchDocument(@Param("space") String space, @Param("channel") String channel,
                                   @Param("ref") ExactKnowledge ref);
+    List<SearchRow> searchRows(@Param("space") String space, @Param("channel") String channel, @Param("sequence") long sequence,
+                               @Param("after") String after, @Param("limit") int limit);
     boolean withdrawn(@Param("space") String space, @Param("channel") String channel, @Param("ref") ExactKnowledge ref);
     boolean hasRelease(@Param("space") String space, @Param("channel") String channel, @Param("sequence") long sequence);
     List<ExactKnowledge> members(@Param("space") String space, @Param("channel") String channel, @Param("sequence") long sequence,

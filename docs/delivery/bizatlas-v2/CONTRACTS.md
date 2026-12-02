@@ -24,13 +24,15 @@
 
 `GET /api/v2/knowledge/reference/releases/{sequence}/search-documents/{id}/{version}` 给已绑定且拥有 `knowledge.projection.read` 的投影主体使用。`reference`、`policyEpoch` 和 `document` 由同一个策略快照出具。`document` 包含权威索引 `inputSha256`、标题和至多 65536 字符的索引文本，超过时标记 `truncated`。响应禁止缓存。普通成员 scope 不足以读取。精确版本不存在或已撤回返回 404。 [投影取证实测](SEARCH_VERIFICATION.md#精确卡片取证)
 
+`GET /api/v2/knowledge/reference/releases/{sequence}/search-documents` 要求独立的 `knowledge.projection.rebuild` 作用域及当前空间成员授权。回执包括 `sequence`、`policyEpoch` 和最多 20 条 `documents`，按知识稳定标识排序，过滤已撤回版本。下一页使用最后一个 `knowledgeId` 作为 `after` 并带首段的 `policyEpoch`。修订变化返回 409，成员缺少派生正文返回 503，成功响应禁止缓存。 [全文基线](SEARCH_VERIFICATION.md#参考知识全文基线)
+
 `GET /api/v2/knowledge/reference/releases/{sequence}/withdrawals/{id}/{version}` 使用同一投影 scope。只有精确版本曾纳入该清单且已撤回时返回 `reference` 和 `policyEpoch`。无权返回 403，成员仍有效或未登记返回 404。 [搜索撤回实测](SEARCH_VERIFICATION.md#已发布版本的索引撤回)
 
 `POST /api/v2/knowledge/reference/releases/{sequence}/memberships/verify` 要求 `knowledge.membership.read`，请求体 `references` 最多 25 个 `id@version`。在一次权威策略快照中按调用者及请求发行过滤。返回 `sequence`、`policyEpoch` 和有权读取的 `members`。即使候选为空也核对发行和授权。旧版或撤回候选不出现在结果中。无权返回 403，发行不存在返回 404，权威失败返回 503。
 
 ## 已发布知识检索
 
-`GET /api/v2/search/reference/releases/{sequence}/knowledge?q={keyword}&limit={limit}` 通过搜索服务及参考网关提供精确知识版本引用。要求 `knowledge.search.read`、`knowledge.membership.read` 及当前空间成员权限。搜索先在独立索引召回最多 25 个候选，再用同一调用者令牌批量校验精确版本。200 返回 `sequence` 和 `references`。响应禁止缓存。参数错误返回 400，无权返回 401 或 403，未知发行返回 404，依赖失联返回 503。当前检索覆盖已增量索引的发布卡片。 [实际检索证据](SEARCH_VERIFICATION.md#已发布知识查询)
+`GET /api/v2/search/reference/releases/{sequence}/knowledge?q={keyword}&limit={limit}` 通过搜索服务及参考网关提供精确知识版本引用。要求 `knowledge.search.read`、`knowledge.membership.read` 及当前空间成员权限。搜索先在独立索引召回最多 25 个候选，再用同一调用者令牌批量校验精确版本。200 返回 `sequence` 和 `references`。响应禁止缓存。参数错误返回 400，无权返回 401 或 403，未知发行返回 404，依赖失联返回 503。安装全文基线后，对其精确发行走对应别名，其他请求沿用增量索引。 [实际检索证据](SEARCH_VERIFICATION.md#已发布知识查询)
 
 ## 在线图谱
 
