@@ -32,3 +32,7 @@
 使用本机 Nomic 768 维嵌入构建专用 R81 索引。切换前核对 175 条同发行、同来源、同模型摘要的向量。查询使用相同模型及相应前缀，kNN 先过滤发行、来源、专题和模型摘要。启用时以关键词优先的名次融合整合候选。模型不可用或摘要不匹配时回到本次已校验的关键词结果。 [Elasticsearch kNN](https://www.elastic.co/docs/solutions/search/vector/knn) · [Nomic 任务前缀](https://huggingface.co/nomic-ai/nomic-embed-text-v1.5)
 
 初次融合将一条 PLM 改写题的目标从第 2 降到第 4。保留关键词前两位后复验 10 条测试，六条原词题均为 Top 1，三个业务改写题的目标排序与关键词一致，无关术语没有候选。通过回环观察点确认实际 Elasticsearch 收到并完成关键词与 kNN 两个请求。当前样本尚未显示排序收益，融合配置默认关闭。日志为 `hybrid-search-r81-final.log`，两次结果对照为 `hybrid-search-r81-rrf-initial.json` 和 `hybrid-search-r81-receipt.json`。
+
+## 精确卡片取证
+
+权威端按独立投影 scope、活跃身份绑定和当前空间权限读取 MySQL 派生索引文本。每次返回精确发行、知识版本、输入摘要和披露修订，并禁止缓存。实际对照原 R81 卡片与探索发布的第二版。普通成员 scope、未绑定身份和错误发行收到拒绝。读取开始后若有精确版本正在撤回，调用等待约 1.80 秒并返回 404，无关 R81 卡片仍可读。证据为 `.runtime/bizatlas-v2/search-document-authority-r81.log` 及同名 `-receipt.json`。 [权威接口](CONTRACTS.md#权威精确成员检查)

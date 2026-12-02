@@ -2,6 +2,7 @@ package bizatlas.v2.authority.interfaces;
 
 import java.util.List;
 
+import bizatlas.v2.authority.application.MembershipRepository;
 import bizatlas.v2.authority.application.VerifyMembership;
 import bizatlas.v2.authority.domain.ExactKnowledge;
 import bizatlas.v2.authority.domain.ExactPath;
@@ -12,6 +13,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.dao.DataAccessException;
+import org.springframework.http.CacheControl;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -32,11 +34,13 @@ import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
-/** 仅交付一个精确知识是否属于当前可见发行的核对回执。 */
+/** 提供当前可见发行的成员、关系及授权投影回执。 */
 @RestController
 class AuthorityApi {
     private static final String ROOT = "/api/v2/knowledge/reference/releases";
     private static final String READ_SCOPE = "SCOPE_knowledge.membership.read";
+    private static final String DOCUMENT = ROOT + "/{sequence}/search-documents/{id}/{version}";
+    private static final String PROJECTION_SCOPE = "SCOPE_knowledge.projection.read";
     private final VerifyMembership useCase;
     private final ObjectMapper json;
 
@@ -110,6 +114,23 @@ class AuthorityApi {
         return new CalculationReceipt(reference, definition);
     }
 
+    /** 投影进程按精确版本读取已生成的受控文本，回执随当前授权修订有效。 */
+    @GetMapping(DOCUMENT)
+    ResponseEntity<SearchDocumentReceipt> searchDocument(@AuthenticationPrincipal Jwt user, @PathVariable String sequence,
+                                                         @PathVariable String id, @PathVariable String version) {
+        var subject = identity(user);
+        ExactKnowledge reference;
+        try {
+            reference = ExactKnowledge.parse(sequence, id, version);
+        } catch (IllegalArgumentException invalid) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, invalid.getMessage());
+        }
+        var read = useCase.searchDocument(subject, reference);
+        requireVisible(read.decision());
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .body(new SearchDocumentReceipt(reference, read.policyEpoch(), read.value()));
+    }
+
     static IdentitySubject identity(Jwt user) {
         try {
             return new IdentitySubject(user.getClaimAsString("iss"), user.getSubject());
@@ -131,6 +152,7 @@ class AuthorityApi {
     record PathReceipt(long sequence, int hops) {}
     record IllustrationReceipt(long sequence, String knowledgeId, long version, String assetId, String reuse) {}
     record CalculationReceipt(ExactKnowledge reference, JsonNode definition) {}
+    record SearchDocumentReceipt(ExactKnowledge reference, long policyEpoch, MembershipRepository.SearchDocument document) {}
 
     /** 权威库失联时不给出任何可当作成员确认使用的响应。 */
     @ExceptionHandler({DataAccessException.class, CannotCreateTransactionException.class})
@@ -148,6 +170,7 @@ class AuthorityApi {
                     .authorizeHttpRequests(request -> request
                             .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                             .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/readiness").permitAll()
+                            .requestMatchers(HttpMethod.GET, DOCUMENT).hasAuthority(PROJECTION_SCOPE)
                             .requestMatchers(HttpMethod.GET, ROOT + "/**").hasAuthority(READ_SCOPE)
                             .requestMatchers(HttpMethod.POST, ROOT + "/*/paths/verify").hasAuthority(READ_SCOPE)
                             .requestMatchers(HttpMethod.POST, GovernanceApi.WITHDRAW_PATH).hasAuthority(GovernanceApi.WITHDRAW_SCOPE)

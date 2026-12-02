@@ -58,6 +58,11 @@ public class VerifyMembership {
         return protect(subject, () -> repository.isMember(reference) ? repository.calculationDefinition(reference) : null);
     }
 
+    /** 只交付当前允许索引的派生文本及本次披露修订。 */
+    public Read<MembershipRepository.SearchDocument> searchDocument(IdentitySubject subject, ExactKnowledge reference) {
+        return protect(subject, () -> repository.searchDocument(reference));
+    }
+
     private <T> Read<T> protect(IdentitySubject subject, Supplier<T> load) {
         for (int attempt = 0; attempt < 2; attempt++) {
             var checked = Objects.requireNonNull(transaction.execute(status -> {
@@ -68,16 +73,16 @@ public class VerifyMembership {
                     value = load.get();
                     decision = value == null ? Decision.ABSENT : Decision.MEMBER;
                 }
-                return new Result<>(new Read<>(decision, value), epoch == repository.currentEpoch());
+                return new Result<>(new Read<>(decision, value, epoch), epoch == repository.currentEpoch());
             }));
             if (checked.valid()) {
                 return checked.read();
             }
         }
-        return new Read<>(Decision.UNAVAILABLE, null);
+        return new Read<>(Decision.UNAVAILABLE, null, 0);
     }
 
     public enum Decision { MEMBER, ABSENT, FORBIDDEN, UNAVAILABLE }
-    public record Read<T>(Decision decision, T value) {}
+    public record Read<T>(Decision decision, T value, long policyEpoch) {}
     private record Result<T>(Read<T> read, boolean valid) {}
 }

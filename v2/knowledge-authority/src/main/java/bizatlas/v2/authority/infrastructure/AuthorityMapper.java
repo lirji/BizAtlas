@@ -1,5 +1,6 @@
 package bizatlas.v2.authority.infrastructure;
 
+import bizatlas.v2.authority.application.MembershipRepository.SearchDocument;
 import bizatlas.v2.authority.domain.ExactKnowledge;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -20,4 +21,6 @@ interface AuthorityMapper {
                                     @Param("reuse") String reuse);
     String calculationDefinition(@Param("space") String space, @Param("channel") String channel,
                                  @Param("ref") ExactKnowledge ref);
+    SearchDocument searchDocument(@Param("space") String space, @Param("channel") String channel,
+                                  @Param("ref") ExactKnowledge ref);
 }

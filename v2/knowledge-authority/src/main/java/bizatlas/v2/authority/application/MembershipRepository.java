@@ -4,7 +4,7 @@ import bizatlas.v2.authority.domain.ExactKnowledge;
 import bizatlas.v2.authority.domain.IdentitySubject;
 import bizatlas.v2.authority.domain.ReferenceIllustration;
 
-/** 读取成员权威所需的最小数据，不提供知识正文或可独立使用的授权令牌。 */
+/** 在同一权威快照读取成员、路径及受控派生投影。 */
 public interface MembershipRepository {
     /** 事务开始时读取快照中的策略修订。 */
     long snapshotEpoch();
@@ -26,4 +26,9 @@ public interface MembershipRepository {
 
     /** 装载发行固定到该知识版本的公式定义，缺失返回空。 */
     String calculationDefinition(ExactKnowledge reference);
+
+    /** 读取权威已生成的搜索输入及摘要，撤回或缺少精确文档时返回空。 */
+    SearchDocument searchDocument(ExactKnowledge reference);
+
+    record SearchDocument(String inputSha256, String title, String indexedText, boolean truncated) {}
 }
