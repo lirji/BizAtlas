@@ -50,11 +50,11 @@ jobs:
           cache-dependency-path: v2/**/pom.xml
       - name: Build V2 reactor
         run: mvn -B -ntp -f v2/pom.xml verify
-      - name: Check catalog authorization, cache tiers and tracing
+      - name: Check catalog authorization, cache tiers, gateway quotas and tracing
         run: |
           mkdir -p .runtime/bizatlas-v2
           python3 v2/scripts/export-reference-directory.py 81 .runtime/bizatlas-v2/catalog-r81.json
-          python3 v2/scripts/smoke-foundation.py --verify-tracing --verify-cache --snapshot .runtime/bizatlas-v2/catalog-r81.json --logs .runtime/bizatlas-v2/smoke
+          python3 v2/scripts/smoke-foundation.py --verify-tracing --verify-cache --verify-governance --snapshot .runtime/bizatlas-v2/catalog-r81.json --logs .runtime/bizatlas-v2/smoke
       - name: Read failed service diagnostics
         if: failure()
         run: |

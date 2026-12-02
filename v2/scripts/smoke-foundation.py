@@ -9,6 +9,7 @@ import socket
 import subprocess
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -25,9 +26,9 @@ def b64(data):
     return base64.urlsafe_b64encode(data).rstrip(b"=").decode("ascii")
 
 
-def signed_token(private_key, issuer, scope="", aud="bizatlas-v2"):
+def signed_token(private_key, issuer, scope="", aud="bizatlas-v2", subject="fixture-reader"):
     header = {"alg": "RS256", "kid": "fixture-catalog"}
-    claims = {"iss": issuer, "sub": "fixture-reader", "aud": aud, "scope": scope,
+    claims = {"iss": issuer, "sub": subject, "aud": aud, "scope": scope,
               "exp": int(time.time()) + 180}
     message = ".".join(b64(json.dumps(part, separators=(",", ":")).encode()) for part in (header, claims))
     signature = subprocess.run(["openssl", "dgst", "-sha256", "-sign", str(private_key)],
@@ -130,7 +131,9 @@ def request(port, path, token=None, headers=None):
         with urlopen(Request(f"http://127.0.0.1:{port}{path}", headers=fields), timeout=8) as response:
             return response.status, json.load(response)
     except HTTPError as error:
-        return error.code, None
+        with error:
+            content = json.load(error) if error.headers.get_content_type() == "application/json" else None
+            return error.code, content
 
 
 def wait_ready(process, port):
@@ -185,6 +188,24 @@ def check(sequence, digest, origin, private_key):
     return path, signed
 
 
+def check_rate_limit(path, origin, private_key):
+    token = signed_token(private_key, origin, "catalog.read", subject="fixture-burst")
+    other_token = signed_token(private_key, origin, "catalog.read", subject="fixture-second-reader")
+    with ThreadPoolExecutor(max_workers=6) as concurrent:
+        codes = list(concurrent.map(lambda serial: request(GATEWAY_PORT, path, token, {"X-User": str(serial)})[0],
+                                    range(16)))
+    assert set(codes) == {200, 429}, codes
+    assert request(GATEWAY_PORT, path, other_token)[0] == 200
+    assert request(GATEWAY_PORT, "/internal/catalog-unavailable", other_token)[0] == 403
+    deadline = time.monotonic() + 8
+    while time.monotonic() < deadline:
+        if request(GATEWAY_PORT, path, token)[0] == 200:
+            print("PASS 单个验签主体触发 429、隔离其他主体、补充令牌后恢复", flush=True)
+            return
+        time.sleep(0.2)
+    raise AssertionError("限流主体未恢复")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--snapshot", type=Path, required=True)
@@ -192,6 +213,7 @@ def main():
     parser.add_argument("--profile", default="local-static", choices=("local-static", "nacos"))
     parser.add_argument("--verify-tracing", action="store_true")
     parser.add_argument("--verify-cache", action="store_true")
+    parser.add_argument("--verify-governance", action="store_true")
     args = parser.parse_args()
     args.logs.mkdir(parents=True, exist_ok=True)
     snapshot = json.loads(args.snapshot.read_bytes())
@@ -218,6 +240,9 @@ def main():
             spring = json.loads(env.get("SPRING_APPLICATION_JSON", "{}"))
             spring.setdefault("logging", {}).setdefault("level", {})["bizatlas.v2.catalog.CatalogLookupCache"] = "DEBUG"
             env["SPRING_APPLICATION_JSON"] = json.dumps(spring)
+        if args.verify_governance:
+            env.update(BIZATLAS_V2_CATALOG_RATE_BURST="12", BIZATLAS_V2_CATALOG_RATE_REFILL="2",
+                       BIZATLAS_V2_CATALOG_RATE_PERIOD="10s")
         try:
             catalog = start_service("catalog-service", "catalog-service", env, args.logs)
             gateway = start_service("gateway", "bizatlas-gateway", env, args.logs)
@@ -241,8 +266,13 @@ def main():
                     time.sleep(1)
                 else:
                     raise AssertionError(f"OTLP 缺少网关至目录的父子 span，已接收 {len(traces)} 批")
+            if args.verify_governance:
+                check_rate_limit(path, origin, private_key)
             stop(catalog)
-            assert 500 <= request(GATEWAY_PORT, path, token)[0] < 600
+            status, body = request(GATEWAY_PORT, path, token)
+            assert 500 <= status < 600
+            if args.verify_governance:
+                assert status == 503 and body == {"code": "CATALOG_UNAVAILABLE"}, (status, body)
             print("PASS 目录不可用时网关拒绝披露", flush=True)
             catalog = start_service("catalog-service", "catalog-service", env, args.logs, "-restart")
             wait_ready(catalog, CATALOG_PORT)

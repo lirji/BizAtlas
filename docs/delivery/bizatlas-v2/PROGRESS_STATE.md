@@ -5,7 +5,7 @@
 | 阶段 | 状态 | 当前依据 |
 | --- | --- | --- |
 | 01 架构与版本基线 | 依赖与领域设计基线已建立 | JDK21 effective POM、依赖树和双应用制品通过。权威知识与治理 `KEEP_TOGETHER`。生产性能和提取指标在隔离容量测试补测。 [V1 证据](V1_BASELINE.md) · [领域模型](DOMAIN_MODEL.md) |
-| 02 微服务基础 | 首条链路与跨服务追踪通过 | 真实 Nacos 3.1.1、集中配置、Spring Security、Flyway 与 MySQL 已读取 R81 目录。显式开启导出后已观测相同追踪中的父子 span。治理及真实组织身份待验收。 [实测](FOUNDATION_VERIFICATION.md) |
+| 02 微服务基础 | 首条链路、基础治理及追踪通过 | 真实 Nacos 3.1.1、集中配置、Spring Security、Flyway、MySQL 与 OTLP 已验证。目录分主体限流可恢复，下游失联返回 503。跨实例配额及真实组织身份待验收。 [实测](FOUNDATION_VERIFICATION.md) |
 | 03 缓存、搜索、图谱与资源 | 固定目录缓存通过，搜索切片准备中 | 真实 Redis 与 MySQL 验证 L1、跨实例 L2 和断连回源，保留精确发行与调用权限。知识正文与撤回校验仍依赖核心迁移。下一项为同快照 Lucene 与 Elasticsearch 检索对照。 [实测](FOUNDATION_VERIFICATION.md#固定发行目录缓存) |
 | 04–08 | 待开始 | [依赖、完成条件与回退](MIGRATION_PLAN.md) |
 

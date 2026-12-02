@@ -29,6 +29,34 @@ spring:
               predicates:
                 - Path=/api/v2/catalog/**
                 - Method=GET
+              filters:
+                - name: RequestRateLimiter
+                  args:
+                    bucket4j-rate-limiter.capacity: ${BIZATLAS_V2_CATALOG_RATE_BURST:40}
+                    bucket4j-rate-limiter.refillTokens: ${BIZATLAS_V2_CATALOG_RATE_REFILL:20}
+                    bucket4j-rate-limiter.refillPeriod: ${BIZATLAS_V2_CATALOG_RATE_PERIOD:1s}
+                - name: CircuitBreaker
+                  args:
+                    name: catalog-read
+                    fallbackUri: forward:/internal/catalog-unavailable
+                    statusCodes:
+                      - 500
+                      - 502
+                      - 503
+                      - 504
+resilience4j:
+  circuitbreaker:
+    instances:
+      catalog-read:
+        sliding-window-size: 12
+        minimum-number-of-calls: 6
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 5s
+        permitted-number-of-calls-in-half-open-state: 2
+  timelimiter:
+    instances:
+      catalog-read:
+        timeout-duration: ${BIZATLAS_V2_CATALOG_ROUTE_TIMEOUT:5s}
 management:
   otlp:
     metrics:

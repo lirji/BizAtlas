@@ -7,7 +7,7 @@
 | 能力 | 决策与实际职责 | 初次验收 |
 | --- | --- | --- |
 | Maven、JDK、治理基线 | `v2/pom.xml` 管理统一依赖树。Java 21、独立 Boot/Cloud/Alibaba BOM。V1 当前 Boot 4.1.3 继续交付知识 | 02。启动 Gateway 和一个实际知识读取服务，核有效版本和异常降级 |
-| API 与调用 | Spring Cloud Gateway Server WebFlux 处理显式路由和预算，Spring HTTP Service Client 和 LoadBalancer 用于后续同步服务调用。远端超时经 Resilience4j 统一处理 | 02。路由目标失联时可追踪且有界，不发送未授权请求 |
+| API 与调用 | Spring Cloud Gateway Server WebFlux 处理显式路由和预算，Spring HTTP Service Client 与 LoadBalancer 用于后续同步服务调用。Resilience4j 用于读路由时间预算和熔断。首条目录路径使用 Gateway 5.0.5 所依赖的 Bucket4j 8.15.0 在实例内限制已验签主体 | 02。验证限流、补充令牌、路由失联和追踪；跨网关配额及租户治理随实际业务推进 |
 | 身份与配置 | Spring Security OAuth2 Resource Server 校验签名、issuer、audience 和 scope。服务具备业务授权。Nacos Discovery 与 Config 独立启用，配置走 `spring.config.import` | 02。隔离命名空间和凭据，实测无效身份、失权、路由回读。客户凭据都在非源码配置 |
 | 权威持久化 | MySQL 8.4、MyBatis-Plus Mapper XML、Flyway。共享实例可接受，逻辑库、账号及迁移记录独立 | 02–04。首批编排真实历史发行目录。对比源摘要并按版本回查 |
 | 多级缓存 | Caffeine 配 Redis 7，发送带修订的失效事件，权威更正后再核披露许可。Redisson 留给需要分布式协调而又无法使用已存在唯一键的场景 | 03 和 05。L1、L2、回源及授权撤回分别计量，核跨实例失效 |
@@ -23,3 +23,5 @@
 现有 dev-infra 提供 MySQL 8.4、Redis 7、MinIO、共享观测以及 Nacos 2.4.3。后者与本批选用 Nacos 客户端未完成实证兼容，V2 优先在隔离运行使用 3.x 匹配的发行制品，保留既有 dev-infra。Nacos 控制面只绑定所需内部端口。 [Nacos 配置接入](https://sca.aliyun.com/en/docs/2025.x/user-guide/nacos/advanced-guide/) · [Nacos Docker 安装](https://nacos.io/en/docs/latest/quickstart/quick-start-docker/) · [Gateway 5.0 配置](https://docs.spring.io/spring-cloud-gateway/reference/5.0/configprops.html)
 
 本机物理内存实测 32 GiB。附图为规划估算。先启独立核心路径和共享依赖，再单独开启 ES、Neo4j 或本机模型做专项验证。依次记录空载、导入与交互 P95、JVM、Docker 可用内存以及其他服务同时运行时的观察值。 [Spring AI 2.0 正式版本](https://spring.io/blog/2026/06/12/spring-ai-2-0-0-GA-available-now/)
+
+首条目录路由的默认限额是每主体突发 40 请求、每秒补充 20，桶数量上限 20000。实例预算控制本地负载。跨实例一致配额进入后续治理切片，与租户、模型、上传和作业的独立限额一起验收。 [Gateway RequestRateLimiter](https://docs.spring.io/spring-cloud-gateway/reference/5.0/spring-cloud-gateway-server-webflux/gatewayfilter-factories/requestratelimiter-factory.html) · [Gateway CircuitBreaker](https://docs.spring.io/spring-cloud-gateway/reference/5.0/spring-cloud-gateway-server-webflux/gatewayfilter-factories/circuitbreaker-filter-factory.html)
