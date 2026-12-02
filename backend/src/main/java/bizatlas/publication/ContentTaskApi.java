@@ -1,9 +1,9 @@
 package bizatlas.publication;
 
+import java.util.List;
+
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 /** 建设任务、质量复核和候选草稿共用窄的管理员入口。 */
 @RestController

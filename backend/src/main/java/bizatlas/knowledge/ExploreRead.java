@@ -1,7 +1,20 @@
 package bizatlas.knowledge;
 
+import java.io.IOException;
+import java.util.*;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
+
 import bizatlas.catalog.FacetLabels;
 import bizatlas.common.ApiError;
+import bizatlas.knowledge.AtlasRead.View;
 
 import static bizatlas.catalog.SearchText.normalize;
 import static bizatlas.common.ContentDigest.sha256;
@@ -11,21 +24,7 @@ import static bizatlas.common.JsonFields.textField;
 import static bizatlas.common.Rows.number;
 import static bizatlas.common.Rows.row;
 import static bizatlas.common.Rows.string;
-
-import org.springframework.core.io.ClassPathResource;
-import org.springframework.stereotype.Component;
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
-import tools.jackson.databind.node.ArrayNode;
-import tools.jackson.databind.node.ObjectNode;
-
-import java.io.IOException;
-import java.util.*;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
-
 import static bizatlas.knowledge.AtlasRead.*;
-import bizatlas.knowledge.AtlasRead.View;
 
 /** 构造目录和全文检索读模型。专题编排与业务能力层级分别读取。 */
 @Component
@@ -312,7 +311,7 @@ public class ExploreRead {
             if (!entries.isEmpty()) roles.add(row("terminal", textField(menu, "terminal"), "role", textField(menu, "role"), "entries", entries));
         }
         var boundaries = view.edges().stream()
-                .filter(edge -> "REQUIRES".equals(edge.get("type")))
+                .filter(edge -> RelationType.REQUIRES.matches(edge.get("type")))
                 .filter(edge -> versions.contains(number(edge, "sourceVid")) || versions.contains(number(edge, "targetVid")))
                 .map(edge -> {
                     var source = view.index().get(number(edge, "sourceVid"));

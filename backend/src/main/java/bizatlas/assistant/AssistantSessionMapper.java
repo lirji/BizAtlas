@@ -1,9 +1,9 @@
 package bizatlas.assistant;
 
+import java.util.List;
+
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
-
-import java.util.List;
 
 /** 助手历史数据始终通过空间和账号的组合条件访问。 */
 @Mapper

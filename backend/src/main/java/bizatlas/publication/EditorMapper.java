@@ -1,8 +1,9 @@
 package bizatlas.publication;
 
+import java.util.List;
+
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
-import java.util.List;
 
 /** 编辑工作态与图片使用同一空间、作者及基线可见性。 */
 @Mapper

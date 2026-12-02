@@ -1,24 +1,5 @@
 package bizatlas.knowledge;
 
-import bizatlas.identity.PolicyFence;
-
-import bizatlas.common.ApiError;
-
-import static bizatlas.catalog.SearchText.normalize;
-import static bizatlas.common.ContentDigest.sha256;
-import static bizatlas.common.JsonFields.textField;
-import static bizatlas.common.Rows.number;
-import static bizatlas.common.Rows.row;
-import static bizatlas.common.Rows.string;
-
-import jakarta.servlet.http.HttpServletRequest;
-import org.springframework.core.io.ClassPathResource;
-import org.springframework.stereotype.Service;
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
-
-import javax.crypto.Mac;
-import javax.crypto.spec.SecretKeySpec;
 import java.io.IOException;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
@@ -27,14 +8,30 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
 
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.stereotype.Service;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+
+import bizatlas.common.ApiError;
+import bizatlas.identity.PolicyFence;
+
+import static bizatlas.catalog.SearchText.normalize;
+import static bizatlas.common.ContentDigest.sha256;
+import static bizatlas.common.JsonFields.textField;
+import static bizatlas.common.Rows.number;
+import static bizatlas.common.Rows.row;
+import static bizatlas.common.Rows.string;
 
 /** 从单一发行和权限快照读取数据，关系、地图、搜索和交互共用投影。 */
 @Service
 public class AtlasRead {
     private static final long MAX_VERSION = 4_294_967_295L;
     private static final Pattern CARD_ID = Pattern.compile("[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+");
-    private static final Set<String> EXPLORE_PURPOSES = Set.of("EXPLORATION", "RESEARCH", "DESIGN_REFERENCE");
     static final List<String> DIMENSIONS = List.of("domain", "industry", "terminal", "role", "mode", "type", "evidence", "source");
     private final AtlasMapper mapper;
     private final PublishedContentMapper published;
@@ -58,11 +55,8 @@ public class AtlasRead {
     public <T> T open(String user, HttpServletRequest request, Function<View, T> action) {
         String key = request.getParameter("workspace");
         if (key != null && (key.length() > 191 || !key.matches("[a-z][a-z0-9.-]*"))) throw ApiError.invalid("空间编码无效");
-        String purpose = Objects.requireNonNullElse(request.getParameter("purpose"), "EXPLORATION");
-        String channel = EXPLORE_PURPOSES.contains(purpose) ? "EXPLORE" : switch (purpose) {
-            case "SYSTEM_PLAN", "FORMAL_REVIEW" -> "FORMAL";
-            default -> throw ApiError.invalid("使用目的无效");
-        };
+        var channel = UsePurpose.fromCode(Objects.requireNonNullElse(request.getParameter("purpose"),
+                UsePurpose.EXPLORATION.code())).channel();
         Long sequence = request.getParameter("release") == null ? null : version(request.getParameter("release"));
         String query = normalize(Objects.requireNonNullElse(request.getParameter("q"), ""));
         if (query.length() > 200) throw ApiError.invalid("搜索词最多 200 字符");
@@ -71,7 +65,7 @@ public class AtlasRead {
         }
         return policy.protect(epoch -> {
             var space = policy.require(user, key);
-            var release = mapper.release(space.id(), channel, sequence);
+            var release = mapper.release(space.id(), channel.code(), sequence);
             if (release == null && sequence != null) throw ApiError.missing();
             return action.apply(new View(space, channel, release, request, user, epoch, query, sequence != null));
         });
@@ -79,14 +73,14 @@ public class AtlasRead {
 
     /** 项目在调用方持有权限栅栏的事务内读取固定探索发行。 */
     public View projectView(PolicyFence.Access space, String login, long epoch, long sequence) {
-        var release = mapper.release(space.id(), "EXPLORE", sequence);
+        var release = mapper.release(space.id(), ReleaseChannel.EXPLORE.code(), sequence);
         if (release == null) throw ApiError.missing();
-        return new View(space, "EXPLORE", release, null, login, epoch, "", true);
+        return new View(space, ReleaseChannel.EXPLORE, release, null, login, epoch, "", true);
     }
 
     /** 编辑和安装在调用方的权限事务内使用同一头部，避免直接依赖查询 Mapper。 */
     public ReleaseHead exploreHead(long space) {
-        var head = mapper.release(space, "EXPLORE", null);
+        var head = mapper.release(space, ReleaseChannel.EXPLORE.code(), null);
         return head == null ? null : new ReleaseHead(number(head, "id"), number(head, "taxonomyId"), number(head, "sequence"));
     }
 
@@ -125,9 +119,9 @@ public class AtlasRead {
 
     /** 使用同一权限事务重查历史回答的精确引用。 */
     public Map<String, Long> readableVersions(long space, long release) {
-        var manifest = mapper.release(space, "EXPLORE", release);
+        var manifest = mapper.release(space, ReleaseChannel.EXPLORE.code(), release);
         if (manifest == null) return Map.of();
-        return mapper.cards(number(manifest, "id"), space, "EXPLORE", "").stream().collect(Collectors.toMap(
+        return mapper.cards(number(manifest, "id"), space, ReleaseChannel.EXPLORE.code(), "").stream().collect(Collectors.toMap(
                 card -> string(card, "id") + "@" + number(card, "version"), card -> number(card, "vid")));
     }
 
@@ -147,7 +141,7 @@ public class AtlasRead {
 
     public final class View {
         final PolicyFence.Access space;
-        final String channel;
+        final ReleaseChannel channel;
         final long manifest;
         final long taxonomy;
         final Context context;
@@ -164,14 +158,15 @@ public class AtlasRead {
         private List<Map<String, Object>> aliasRows;
         private JsonNode catalog;
         private JsonNode design;
+        private final Map<Long, List<Map<String, Object>>> claimViews = new HashMap<>();
 
-        View(PolicyFence.Access space, String channel, Map<String, Object> release,
+        View(PolicyFence.Access space, ReleaseChannel channel, Map<String, Object> release,
              HttpServletRequest request, String user, long epoch, String query, boolean pinned) {
             this.space = space;
             this.channel = channel;
             this.manifest = release == null ? 0 : number(release, "id");
             this.taxonomy = release == null ? 0 : number(release, "taxonomyId");
-            this.context = release == null ? null : new Context(space.key(), channel, number(release, "sequence"),
+            this.context = release == null ? null : new Context(space.key(), channel.code(), number(release, "sequence"),
                     pinned ? "PINNED" : "CURRENT", string(release, "taxonomyVersion"));
             this.request = request;
             this.user = user;
@@ -182,7 +177,7 @@ public class AtlasRead {
         /** 助手按同一发行、专题范围和撤回状态组织证据。 */
         public PolicyFence.Access space() { return space; }
         public Context context() { return context; }
-        public String channel() { return channel; }
+        public ReleaseChannel channel() { return channel; }
         public String query() { return query; }
         public long manifest() { return manifest; }
         public long epoch() { return epoch; }
@@ -203,7 +198,7 @@ public class AtlasRead {
         }
 
         public List<Map<String, Object>> cards() {
-            if (cardList == null) cardList = mapper.cards(manifest, space.id(), channel, query);
+            if (cardList == null) cardList = mapper.cards(manifest, space.id(), channel.code(), query);
             return cardList;
         }
 
@@ -218,7 +213,7 @@ public class AtlasRead {
         }
 
         public List<Map<String, Object>> edges() {
-            if (edgeList == null) edgeList = mapper.edges(manifest, space.id(), channel);
+            if (edgeList == null) edgeList = mapper.edges(manifest, space.id(), channel.code());
             return edgeList;
         }
 
@@ -227,14 +222,14 @@ public class AtlasRead {
                     (version == null || number(c, "version") == version)).findFirst().orElseThrow(ApiError::missing);
         }
 
-        List<Map<String, Object>> history(String id) { return mapper.versions(space.id(), channel, id); }
+        List<Map<String, Object>> history(String id) { return mapper.versions(space.id(), channel.code(), id); }
 
         public Ref ref(Map<String, Object> record) { return new Ref(space.key(), string(record, "id"), number(record, "version")); }
 
         Map<String, Object> summary(Map<String, Object> card) {
             var body = node(card.get("body"));
             return row("ref", ref(card), "type", card.get("type"), "title", card.get("title"), "summary", card.get("summary"),
-                    "channel", channel, "lifecycle", card.get("lifecycle"), "evidenceStatus", "UNASSESSED",
+                    "channel", channel.code(), "lifecycle", card.get("lifecycle"), "evidenceStatus", "UNASSESSED",
                     "classification", classification(card), "capabilityLevel", textField(body, "level"),
                     "readingBrief", textField(reading(card), "brief"));
         }
@@ -301,12 +296,24 @@ public class AtlasRead {
 
         List<Map<String, Object>> claims(Map<String, Object> card) {
             long id = number(card, "vid");
-            var evidenceMap = mapper.evidence(id).stream().collect(Collectors.groupingBy(s -> number(s, "claimId")));
-            return mapper.claims(id).stream().map(c -> row("key", c.get("key"), "text", c.get("text"), "kind", c.get("kind"),
-                    "declaredLevel", c.get("declaredLevel"), "effectiveLevel", "UNASSESSED",
-                    "evidence", evidenceMap.getOrDefault(number(c, "id"), List.of()).stream()
-                    .map(s -> row("sourceKey", s.get("sourceKey"), "label", s.get("label"), "locator", s.get("locator"),
-                            "stance", s.get("stance"), "publicUrl", s.get("publicUrl"))).toList())).toList();
+            if (!claimViews.containsKey(id)) prepareClaims(Set.of(id));
+            return claimViews.get(id);
+        }
+
+        /** 研究包只传入闭合且获授权的选集。批量读取保留逐张投影的声明和证据顺序。 */
+        void prepareClaims(Set<Long> versions) {
+            if (versions.isEmpty()) return;
+            var evidenceByClaim = mapper.evidence(versions).stream().collect(Collectors.groupingBy(s -> number(s, "claimId")));
+            var claimsByVersion = mapper.claims(versions).stream().collect(Collectors.groupingBy(c -> number(c, "versionId")));
+            for (long version : versions) {
+                var projected = claimsByVersion.getOrDefault(version, List.of()).stream()
+                        .map(c -> row("key", c.get("key"), "text", c.get("text"), "kind", c.get("kind"),
+                                "declaredLevel", c.get("declaredLevel"), "effectiveLevel", "UNASSESSED",
+                                "evidence", evidenceByClaim.getOrDefault(number(c, "id"), List.of()).stream()
+                                .map(e -> row("sourceKey", e.get("sourceKey"), "label", e.get("label"), "locator", e.get("locator"),
+                                        "stance", e.get("stance"), "publicUrl", e.get("publicUrl"))).toList())).toList();
+                claimViews.put(version, projected);
+            }
         }
 
         public boolean matchesFilters(Map<String, Object> card) {
@@ -319,7 +326,7 @@ public class AtlasRead {
                 List<String> codes = switch (dimension) {
                     case "type" -> List.of(string(card, "type"));
                     case "evidence" -> List.of("UNASSESSED");
-                    case "source" -> mapper.evidence(number(card, "vid")).stream().map(r -> string(r, "sourceKey")).toList();
+                    case "source" -> mapper.evidence(Set.of(number(card, "vid"))).stream().map(r -> string(r, "sourceKey")).toList();
                     default -> facets(card).getOrDefault(dimension, List.of());
                 };
                 if (Arrays.stream(requested).noneMatch(codes::contains)) return false;
@@ -335,7 +342,7 @@ public class AtlasRead {
             var params = new TreeMap<String, List<String>>();
             request.getParameterMap().forEach((k, v) -> { if (!"cursor".equals(k)) params.put(k, Arrays.stream(v).sorted().toList()); });
             String binding = HexFormat.of().formatHex(sha256(json.writeValueAsString(
-                    List.of(user, space.key(), channel, manifest, epoch, request.getRequestURI(), params))));
+                    List.of(user, space.key(), channel.code(), manifest, epoch, request.getRequestURI(), params))));
             int start = parseCursor(request.getParameter("cursor"), binding);
             if (start > items.size()) throw ApiError.changed();
             int end = Math.min(items.size(), start + limit);

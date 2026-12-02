@@ -1,5 +1,8 @@
 package bizatlas.contract;
 
+import java.io.IOException;
+import java.util.List;
+
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -7,9 +10,6 @@ import org.springframework.web.bind.annotation.RestController;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ObjectNode;
-
-import java.io.IOException;
-import java.util.List;
 
 /** 对外服务仅披露当前实现支持的评审版 HTTP 契约。 */
 @RestController

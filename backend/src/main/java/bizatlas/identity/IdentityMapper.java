@@ -1,10 +1,10 @@
 package bizatlas.identity;
 
-import org.apache.ibatis.annotations.Mapper;
-import org.apache.ibatis.annotations.Param;
-
 import java.util.List;
 import java.util.Map;
+
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 /** 实时身份和访问策略由同一持久化边界读取及变更。 */
 @Mapper

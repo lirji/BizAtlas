@@ -1,17 +1,17 @@
 package bizatlas.identity;
 
-import bizatlas.common.ApiError;
-
-import bizatlas.publication.SeedProperties;
-
 import java.util.*;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
+
+import bizatlas.common.ApiError;
+import bizatlas.configuration.SeedProperties;
 
 /** 授权、知识和结果披露共用一次读取栅栏。 */
 @Service
@@ -21,6 +21,14 @@ public class PolicyFence {
     private final TransactionTemplate snapshot;
     private final TransactionTemplate writer;
     private final TransactionTemplate seedWriter;
+
+    /** 工作区角色的持久化键与 MySQL 授权查询一致。 */
+    public enum WorkspaceRole {
+        ADMIN("ADMIN"), READER("READER");
+        private final String code;
+        WorkspaceRole(String code) { this.code = code; }
+        public String code() { return code; }
+    }
 
     public record Access(long id, String key, String label, boolean admin) {}
     public record Actor(long id, String personKey) {}

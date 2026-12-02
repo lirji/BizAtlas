@@ -1,10 +1,10 @@
 package bizatlas.publication;
 
-import org.apache.ibatis.annotations.Mapper;
-import org.apache.ibatis.annotations.Param;
-
 import java.util.List;
 import java.util.Map;
+
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 /** 按空间及导入人保存批次、预览和独立条目的提交回执。 */
 @Mapper

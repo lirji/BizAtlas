@@ -1,16 +1,16 @@
 package bizatlas.assistant;
 
-import static bizatlas.common.RequestIds.requireResourceUuid;
+import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
-
-import java.util.List;
-import java.util.concurrent.TimeUnit;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
+
+import static bizatlas.common.RequestIds.requireResourceUuid;
 
 /** 助手入口复用同源会话、CSRF 和统一问题响应。 */
 @RestController

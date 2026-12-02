@@ -1,13 +1,13 @@
 package bizatlas.publication;
 
+import java.io.IOException;
+
 import org.springframework.http.CacheControl;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-
-import java.io.IOException;
 
 /** 管理端编辑操作走真实存储，知识使用端始终按可读发行投影。 */
 @RestController

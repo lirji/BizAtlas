@@ -1,10 +1,10 @@
 package bizatlas.publication;
 
-import org.apache.ibatis.annotations.Mapper;
-import org.apache.ibatis.annotations.Param;
-
 import java.util.List;
 import java.util.Map;
+
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 /** 草稿审阅和发行快照的数据库边界。 */
 @Mapper

@@ -52,16 +52,20 @@
     JOIN taxonomy_term t ON t.id=f.term_id WHERE c.manifest_id=#{manifest} ORDER BY t.dimension,t.term_code
   </select>
   <select id="claims" resultType="map">
-    SELECT id,claim_key AS `key`,kind,claim_text AS text,declared_level AS declaredLevel
-    FROM knowledge_claim WHERE version_id=#{version} ORDER BY position
+    SELECT id,version_id AS versionId,claim_key AS `key`,kind,claim_text AS text,declared_level AS declaredLevel
+    FROM knowledge_claim WHERE version_id IN
+    <foreach collection="versions" item="version" open="(" separator="," close=")">#{version}</foreach>
+    ORDER BY version_id,position
   </select>
   <select id="evidence" resultType="map">
-    SELECT e.claim_id AS claimId,s.source_key AS sourceKey,
+    SELECT c.version_id AS versionId,e.claim_id AS claimId,s.source_key AS sourceKey,
       JSON_UNQUOTE(JSON_EXTRACT(s.metadata,'$.title')) AS label,
       JSON_UNQUOTE(JSON_EXTRACT(s.metadata,'$.url')) AS publicUrl,e.locator,e.stance
     FROM knowledge_claim c JOIN evidence_link e ON e.claim_id=c.id
     JOIN source_record s ON s.id=e.source_id
-    WHERE c.version_id=#{version} AND s.access_state='ALLOWED'
+    WHERE c.version_id IN
+    <foreach collection="versions" item="version" open="(" separator="," close=")">#{version}</foreach>
+      AND s.access_state='ALLOWED'
       AND JSON_UNQUOTE(JSON_EXTRACT(s.metadata,'$.access'))='PUBLIC'
     ORDER BY e.claim_id,e.position
   </select>

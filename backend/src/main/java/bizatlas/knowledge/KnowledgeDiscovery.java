@@ -1,6 +1,10 @@
 package bizatlas.knowledge;
 
+import java.util.*;
+import java.util.regex.Pattern;
+
 import bizatlas.catalog.BusinessVocabulary;
+import bizatlas.catalog.SearchText;
 
 import static bizatlas.catalog.SearchText.normalize;
 import static bizatlas.common.JsonFields.fields;
@@ -8,12 +12,6 @@ import static bizatlas.common.JsonFields.strings;
 import static bizatlas.common.JsonFields.textField;
 import static bizatlas.common.Rows.number;
 import static bizatlas.common.Rows.string;
-
-import bizatlas.catalog.SearchText;
-
-import java.util.*;
-import java.util.regex.Pattern;
-
 
 /** 将业务问法映射到当前发行的可读模块，再从模块成员与文字命中中选择证据。 */
 public final class KnowledgeDiscovery {

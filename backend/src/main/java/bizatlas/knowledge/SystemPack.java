@@ -1,71 +1,76 @@
 package bizatlas.knowledge;
 
-import bizatlas.common.ApiError;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
+import java.util.stream.Collectors;
 
-import static bizatlas.identity.PolicyFence.REFERENCE_WORKSPACE;
+import com.fasterxml.jackson.annotation.JsonValue;
+import org.springframework.http.MediaType;
+import org.springframework.stereotype.Service;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
+
+import bizatlas.common.ApiError;
+import bizatlas.knowledge.KnowledgeProjection.Applicability;
+
 import static bizatlas.common.JsonFields.strings;
 import static bizatlas.common.JsonFields.textField;
 import static bizatlas.common.Rows.number;
 import static bizatlas.common.Rows.row;
 import static bizatlas.common.Rows.string;
-
-import jakarta.servlet.http.HttpServletRequest;
-import org.springframework.core.io.ClassPathResource;
-import org.springframework.http.*;
-import org.springframework.security.core.Authentication;
-import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.*;
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
-import tools.jackson.databind.node.ObjectNode;
-
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.util.*;
-import java.util.stream.Collectors;
-
+import static bizatlas.identity.PolicyFence.REFERENCE_WORKSPACE;
 import static bizatlas.knowledge.AtlasRead.*;
 
 /** 从冻结发行生成授权研究资料，下载时重新解析，避免把预览当成可转用的授权。 */
 @Service
 class SystemPack {
-    enum Format { PREVIEW, JSON, MARKDOWN }
-    enum Section { CAPABILITY, SCENARIO, FUNCTION, UX_PATTERN, RULE, FLOW, METRIC, DOMAIN_MODEL, ACCESS_PATTERN, TECHNIQUE, CHECK, CASE, MENU }
+    enum Format {
+        PREVIEW("PREVIEW"), JSON("JSON"), MARKDOWN("MARKDOWN");
+        private final String code;
+        Format(String code) { this.code = code; }
+        @JsonValue String code() { return code; }
+    }
+    enum Section {
+        CAPABILITY(KnowledgeType.CAPABILITY), SCENARIO(KnowledgeType.SCENARIO), FUNCTION(KnowledgeType.FUNCTION),
+        UX_PATTERN(KnowledgeType.UX_PATTERN), RULE(KnowledgeType.RULE), FLOW(KnowledgeType.FLOW), METRIC(KnowledgeType.METRIC),
+        DOMAIN_MODEL(KnowledgeType.DOMAIN_MODEL), ACCESS_PATTERN(KnowledgeType.ACCESS_PATTERN),
+        TECHNIQUE(KnowledgeType.TECHNIQUE), CHECK(KnowledgeType.CHECK), CASE(KnowledgeType.CASE), MENU("MENU");
+
+        private final String code;
+
+        Section(KnowledgeType type) { this(type.code()); }
+        Section(String code) { this.code = code; }
+        @JsonValue String code() { return code; }
+
+        static Section fromCode(String code) {
+            return Arrays.stream(values()).filter(section -> section.code.equals(code)).findFirst()
+                    .orElseThrow(() -> new IllegalArgumentException("未知的知识包栏目 " + code));
+        }
+    }
     enum Issue { OPTIONAL_UNAVAILABLE, REQUIRED_UNAVAILABLE, UNKNOWN_CONDITION, SOURCE_RESTRICTED, SELECTION_EMPTY, LIMIT_EXCEEDED }
     record Request(Format format, Set<Section> sections, Boolean grantsOperatingQualification) {}
     record Result(byte[] bytes, MediaType type, String filename) {}
-    record LinkAudit(boolean resolved, Set<String> references) {}
-    private record Membership(Set<String> cards, Set<String> required, List<String> warnings) {}
 
     private static final Set<String> QUALIFICATION_MODULES = Set.of("module.ecommerce.store", "module.ecommerce.merchant");
     private static final int CARD_LIMIT = 200;
-    private static final int REGISTERED_PACK_LIMIT = 24;
-    private static final int DEPENDENCY_HOPS = 8;
     private static final int RELATION_LIMIT = 1500;
     private static final MediaType UTF8_MARKDOWN = new MediaType("text", "markdown", StandardCharsets.UTF_8);
     private final AtlasMapper mapper;
     private final KnowledgeProjection projection;
     private final ObjectMapper json;
-    private final Map<Long, Set<String>> frozenPacks = new HashMap<>();
+    private final ResearchPackRegistry registry;
 
-    SystemPack(AtlasMapper mapper, KnowledgeProjection projection, ObjectMapper json) throws IOException {
+    SystemPack(AtlasMapper mapper, KnowledgeProjection projection, ObjectMapper json, ResearchPackRegistry registry) {
         this.mapper = mapper;
         this.projection = projection;
         this.json = json;
-        var references = new HashMap<String, String>();
-        for (var plan : resource("releases.json")) {
-            var names = new HashSet<String>();
-            for (String name : strings(plan.path("packages"))) {
-                if (!references.containsKey(name)) references.put(name, exact(resource("packages/" + name)));
-                names.add(references.get(name));
-            }
-            frozenPacks.put(plan.path("sequence").asLong(), Set.copyOf(names));
-        }
+        this.registry = registry;
     }
 
     /** 账号必须当前拥有个人研究空间的管理员授权。历史发行仍检查卡片、关系及来源许可。 */
     Result build(AtlasRead.View view, String topic, String moduleKey, Request request) {
-        if (!view.space.admin() || !REFERENCE_WORKSPACE.equals(view.space.key()) || !"RESEARCH".equals(view.request.getParameter("purpose"))) {
+        if (!view.space.admin() || !REFERENCE_WORKSPACE.equals(view.space.key()) || !UsePurpose.RESEARCH.code().equals(view.request.getParameter("purpose"))) {
             throw ApiError.forbidden();
         }
         Long seedRelease = mapper.researchBase(view.manifest, view.space.id());
@@ -82,15 +87,14 @@ class SystemPack {
         if (grants != null && !QUALIFICATION_MODULES.contains(moduleKey)) throw ApiError.invalid("该模块不使用经营资格研究条件");
         var issues = EnumSet.noneOf(Issue.class);
         var packKey = textField(module, "researchPack");
-        var membership = new Membership(new LinkedHashSet<>(strings(module.path("refs"))), new LinkedHashSet<>(), new ArrayList<>());
-        if (packKey != null) expand(view, seedRelease, packKey, membership, issues, new HashSet<>(), new HashSet<>());
+        var membership = registry.membership(view, seedRelease, packKey, strings(module.path("refs")), issues);
         var selected = new LinkedHashMap<Long, Map<String, Object>>();
         var additions = new HashSet<Long>();
         for (String ref : membership.cards()) {
             var card = view.byExactRef(ref);
             if (card == null) {
                 issues.add(membership.required().contains(ref) ? Issue.REQUIRED_UNAVAILABLE : Issue.OPTIONAL_UNAVAILABLE);
-            } else if (request.sections().contains(Section.valueOf(string(card, "type")))) {
+            } else if (request.sections().contains(Section.fromCode(string(card, "type")))) {
                 selected.put(number(card, "vid"), card);
             }
         }
@@ -106,7 +110,7 @@ class SystemPack {
         if (!blocked) {
             var relationIds = edges.stream().map(e -> number(e, "rid")).collect(Collectors.toSet());
             var disclosures = mapper.exportEvidence(view.space.id(), selected.keySet(), relationIds);
-            if (disclosures.stream().anyMatch(row -> !permitted(row.get("permitted")))) issues.add(Issue.SOURCE_RESTRICTED);
+            if (disclosures.stream().anyMatch(row -> !sourcePermitted(row.get("permitted")))) issues.add(Issue.SOURCE_RESTRICTED);
             else evidence = disclosures;
             blocked = blocked(issues);
         }
@@ -121,14 +125,15 @@ class SystemPack {
                 var b = selected.get(number(edge, "targetVid"));
                 var relative = projection.relation(view, edge, a, b, a);
                 relative.put("lifecycle", edge.get("lifecycle"));
-                if (grants != null && "REQUIRES".equals(edge.get("type"))) {
-                    relative.put("applicability", projection.exportApplicability(view, edge, a, grants));
+                if (grants != null && RelationType.REQUIRES.matches(edge.get("type"))) {
+                    relative.put("applicability", projection.exportApplicability(view, edge, a, grants).code());
                 }
                 var sources = evidence.stream().filter(e -> Objects.equals(e.get("relationId"), edge.get("rid")))
                         .map(SystemPack::evidenceRef).toList();
                 relative.put("evidence", sources);
                 relationViews.add(relative);
             }
+            if (request.format() != Format.PREVIEW) view.prepareClaims(selected.keySet());
             var references = selected.values().stream().map(SystemPack::exact).collect(Collectors.toSet());
             for (var card : selected.values()) {
                 var item = row("summary", view.summary(card), "includedAsDependency", additions.contains(number(card, "vid")));
@@ -156,7 +161,7 @@ class SystemPack {
             if (grants != null) knownGaps.add(grants ? "本次研究场景审核授予经营资格" : "本次研究场景审核仅核对资料");
             if (omittedGuides) knownGaps.add("部分流程步骤的讲解依赖选集之外的知识。扩大授权选集后可下载相应讲解。");
         }
-        var contents = row("schemaVersion", 1, "purpose", "RESEARCH", "release", view.context,
+        var contents = row("schemaVersion", 1, "purpose", UsePurpose.RESEARCH.code(), "release", view.context,
                 "module", header, "sections", request.sections().stream().sorted().toList(),
                 "researchPack", blocked ? null : packKey, "ready", !blocked, "issues", issues, "gaps", knownGaps,
                 "members", members, "relations", relationViews, "menus", blocked ? List.of() : menus,
@@ -175,10 +180,6 @@ class SystemPack {
         return new Result(markdown(contents, members).getBytes(StandardCharsets.UTF_8), UTF8_MARKDOWN, name + ".md");
     }
 
-    private static boolean permitted(Object value) {
-        return Boolean.TRUE.equals(value) || value instanceof Number number && number.intValue() == 1;
-    }
-
     private static boolean blocked(Set<Issue> issues) {
         return issues.stream().anyMatch(issue -> issue != Issue.OPTIONAL_UNAVAILABLE);
     }
@@ -188,42 +189,6 @@ class SystemPack {
             for (var node : group.path("modules")) if (moduleKey.equals(textField(node, "key"))) return node;
         }
         throw ApiError.missing();
-    }
-
-    /** 模块审计沿用实际导出的固定发行和包依赖规则，避免仅凭包编码判为可用。 */
-    LinkAudit auditLink(AtlasRead.View view, Long seedRelease, String key) {
-        if (seedRelease == null) return new LinkAudit(false, Set.of());
-        var membership = new Membership(new LinkedHashSet<>(), new LinkedHashSet<>(), new ArrayList<>());
-        var issues = EnumSet.noneOf(Issue.class);
-        expand(view, seedRelease, key, membership, issues, new HashSet<>(), new HashSet<>());
-        boolean resolved = issues.isEmpty() && membership.required().stream().allMatch(ref -> view.byExactRef(ref) != null);
-        return new LinkAudit(resolved, Set.copyOf(membership.cards()));
-    }
-
-    private void expand(AtlasRead.View view, long seedRelease, String key, Membership membership, Set<Issue> issues,
-                        Set<String> visited, Set<String> active) {
-        if (active.contains(key) || active.size() >= DEPENDENCY_HOPS || visited.size() >= REGISTERED_PACK_LIMIT
-                || !frozenPacks.getOrDefault(seedRelease, Set.of()).contains(key)) {
-            issues.add(Issue.REQUIRED_UNAVAILABLE);
-            return;
-        }
-        if (!visited.add(key)) return;
-        var parts = key.split("@");
-        var raw = mapper.researchPack(view.space.id(), parts[0], Long.parseLong(parts[1]));
-        if (raw == null) {
-            issues.add(Issue.REQUIRED_UNAVAILABLE);
-            return;
-        }
-        var pack = json.readTree(raw);
-        for (var member : pack.path("members")) {
-            var reference = textField(member, "ref");
-            membership.cards().add(reference);
-            if ("REQUIRED".equals(textField(member, "role"))) membership.required().add(reference);
-        }
-        membership.warnings().addAll(strings(pack.path("gaps")));
-        active.add(key);
-        for (var dependency : pack.path("dependsOn")) expand(view, seedRelease, dependency.asText(), membership, issues, visited, active);
-        active.remove(key);
     }
 
     private List<Map<String, Object>> menus(AtlasRead.View view, String moduleKey, Set<Section> sections,
@@ -258,14 +223,14 @@ class SystemPack {
         while (!pending.isEmpty() && selected.size() <= CARD_LIMIT) {
             var source = pending.removeFirst();
             for (var dep : dependencies.getOrDefault(source, List.of())) {
-                String status = projection.exportApplicability(view, dep, selected.get(source), grants);
-                if ("NO_MATCH".equals(status)) continue;
-                if ("UNKNOWN".equals(status)) {
+                var status = projection.exportApplicability(view, dep, selected.get(source), grants);
+                if (status == Applicability.NO_MATCH) continue;
+                if (status == Applicability.UNKNOWN) {
                     issues.add(Issue.UNKNOWN_CONDITION);
                     continue;
                 }
                 var target = view.index().get(number(dep, "targetVid"));
-                if (target == null || "WITHDRAWN".equals(dep.get("state"))) issues.add(Issue.REQUIRED_UNAVAILABLE);
+                if (target == null || KnowledgeLifecycle.WITHDRAWN.matches(dep.get("state"))) issues.add(Issue.REQUIRED_UNAVAILABLE);
                 else if (include(target, selected, additions)) {
                     pending.addLast(number(target, "vid"));
                 }
@@ -350,37 +315,5 @@ class SystemPack {
                 .forEach(line -> out.append("    ").append(line).append('\n'));
     }
 
-    private JsonNode resource(String path) throws IOException {
-        try (var input = new ClassPathResource("seed/" + path).getInputStream()) {
-            return json.readTree(input);
-        }
-    }
-
-    private static String exact(JsonNode node) { return textField(node, "id") + "@" + node.path("version").asLong(); }
     private static String exact(Map<String, Object> node) { return node.get("id") + "@" + node.get("version"); }
-}
-
-/** 研究包即时生成并交付，同一入口提供不含正文的预览。 */
-@RestController
-@RequestMapping("/api/v1")
-class SystemPackApi {
-    private final AtlasRead read;
-    private final SystemPack packs;
-
-    SystemPackApi(AtlasRead read, SystemPack packs) {
-        this.read = read;
-        this.packs = packs;
-    }
-
-    @PostMapping("/maps/{topic}/system-pack")
-    ResponseEntity<byte[]> systemPack(Authentication user, HttpServletRequest request, @PathVariable String topic,
-                                     @RequestParam String module, @RequestBody SystemPack.Request selection) {
-        cardId(module);
-        var result = read.open(user.getName(), request, view -> packs.build(view, topic, module, selection));
-        var response = ResponseEntity.ok().contentType(result.type());
-        if (result.filename() != null) {
-            response.header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment().filename(result.filename()).build().toString());
-        }
-        return response.body(result.bytes());
-    }
 }

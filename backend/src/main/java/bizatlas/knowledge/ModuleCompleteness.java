@@ -1,5 +1,10 @@
 package bizatlas.knowledge;
 
+import java.util.*;
+
+import org.springframework.stereotype.Service;
+import tools.jackson.databind.JsonNode;
+
 import bizatlas.common.ApiError;
 
 import static bizatlas.common.JsonFields.fields;
@@ -7,12 +12,6 @@ import static bizatlas.common.JsonFields.strings;
 import static bizatlas.common.JsonFields.textField;
 import static bizatlas.common.Rows.number;
 import static bizatlas.common.Rows.string;
-
-import org.springframework.stereotype.Service;
-import tools.jackson.databind.JsonNode;
-
-import java.util.*;
-
 
 /** 用同一发行的实际可读成员、菜单与证据审计模块，数量不代替深度走查。 */
 @Service
@@ -22,7 +21,8 @@ final class ModuleCompleteness {
             "MENU", "UX_PATTERN", "FLOW", "RULE", "METRIC", "DOMAIN_MODEL", "ACCESS_PATTERN", "TECHNIQUE",
             "CHECK", "DEPENDENCIES", "VISUAL", "SOURCE");
     private static final Set<String> REFERENCE_MODULES = Set.of("module.b-end.list", "module.b-end.form", "module.b-end.detail");
-    private static final Set<String> RELATION_TYPES = Set.of("RELATED_TO", "REFERENCES", "REQUIRES", "REALIZED_BY", "HAS_SCENARIO");
+    private static final Set<RelationType> RELATION_TYPES = EnumSet.of(RelationType.RELATED_TO, RelationType.REFERENCES,
+            RelationType.REQUIRES, RelationType.REALIZED_BY, RelationType.HAS_SCENARIO);
     private static final Map<String, String> REFERENCE_EXCEPTIONS = Map.of(
             "MENU", "此模块提供跨业务页面模式。菜单和终端入口由采用它的具体系统维护。",
             "METRIC", "此模块提供页面模式。运营指标由使用该页面的具体业务定义。");
@@ -48,9 +48,9 @@ final class ModuleCompleteness {
 
     private final ExploreRead explore;
     private final AtlasMapper mapper;
-    private final SystemPack packs;
+    private final ResearchPackRegistry packs;
 
-    ModuleCompleteness(ExploreRead explore, AtlasMapper mapper, SystemPack packs) {
+    ModuleCompleteness(ExploreRead explore, AtlasMapper mapper, ResearchPackRegistry packs) {
         this.explore = explore;
         this.mapper = mapper;
         this.packs = packs;
@@ -63,7 +63,7 @@ final class ModuleCompleteness {
 
     Report read(AtlasRead.View view) {
         if (!view.space.admin()) throw ApiError.forbidden();
-        if (view.context == null || !"EXPLORE".equals(view.channel)) throw ApiError.missing();
+        if (view.context == null || view.channel != ReleaseChannel.EXPLORE) throw ApiError.missing();
         var sources = sources(view);
         var neighbors = neighbors(view);
         Long seedRelease = mapper.researchBase(view.manifest, view.space.id());
@@ -108,8 +108,8 @@ final class ModuleCompleteness {
                 sourceRefs.add(citation.source());
                 if (citation.supports()) {
                     if (citation.publisher() != null && !citation.publisher().isBlank()) publishers.add(citation.publisher());
-                    if ("E1".equals(citation.level())) e1.add(id + ":" + citation.claim());
-                    if ("E2".equals(citation.level())) e2.add(id + ":" + citation.claim());
+                    if (EvidenceLevel.E1.matches(citation.level())) e1.add(id + ":" + citation.claim());
+                    if (EvidenceLevel.E2.matches(citation.level())) e2.add(id + ":" + citation.claim());
                 }
             }
             var example = view.reading(card).path("example");
@@ -249,7 +249,7 @@ final class ModuleCompleteness {
     private Map<Long, Set<Long>> neighbors(AtlasRead.View view) {
         var result = new HashMap<Long, Set<Long>>();
         for (var edge : view.edges()) {
-            if (!RELATION_TYPES.contains(edge.get("type"))) continue;
+            if (!RELATION_TYPES.contains(RelationType.fromCode(edge.get("type")))) continue;
             long source = number(edge, "sourceVid");
             long target = number(edge, "targetVid");
             result.computeIfAbsent(source, ignored -> new HashSet<>()).add(target);

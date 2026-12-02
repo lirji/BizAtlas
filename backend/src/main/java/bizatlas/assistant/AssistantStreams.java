@@ -1,18 +1,17 @@
 package bizatlas.assistant;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
-import bizatlas.common.ApiError;
-
-import jakarta.annotation.PreDestroy;
-import org.springframework.stereotype.Component;
-import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
-
 import java.io.IOException;
 import java.util.concurrent.*;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+
+import jakarta.annotation.PreDestroy;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Component;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
+
+import bizatlas.common.ApiError;
 
 /** 有界流式编排。显式停止和心跳失败都会取消工作任务。 */
 @Component
@@ -47,7 +46,8 @@ class AssistantStreams {
             } catch (ApiError.Problem problem) {
                 send(emitter, "error", java.util.Map.of("code", problem.code(), "message", problem.getMessage()));
             } catch (CancellationException cancelled) {
-                // 中断时上游已关闭，浏览器保留停止状态。
+                // 上游已关闭，执行 finally 清理且保留客户端的停止状态。
+                return null;
             } catch (RuntimeException unexpected) {
                 LOG.warn("后台生成失败，类型 {}", unexpected.getClass().getSimpleName());
                 send(emitter, "error", java.util.Map.of("code", "STREAM_FAILED", "message", "生成中断，请重试"));

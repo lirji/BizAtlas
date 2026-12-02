@@ -1,10 +1,10 @@
 package bizatlas.common;
 
-import tools.jackson.databind.JsonNode;
-
 import java.util.List;
 import java.util.Map;
 import java.util.stream.StreamSupport;
+
+import tools.jackson.databind.JsonNode;
 
 /** 为版本化 JSON 文档提供稳定的字段读取语义。 */
 public final class JsonFields {

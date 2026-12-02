@@ -1,10 +1,10 @@
 package bizatlas.knowledge;
 
-import org.apache.ibatis.annotations.Mapper;
-import org.apache.ibatis.annotations.Param;
-
 import java.util.List;
 import java.util.Map;
+
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 /** 只查已发行对象的补充正文、来源快照及附件，对外仍经知识读取栅栏。 */
 @Mapper

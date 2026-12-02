@@ -1,16 +1,16 @@
 package bizatlas.publication;
 
-import static bizatlas.common.Rows.number;
-import static bizatlas.common.Rows.row;
-
 import org.springframework.stereotype.Component;
 
+import bizatlas.knowledge.ReleaseChannel;
+
+import static bizatlas.common.Rows.number;
+import static bizatlas.common.Rows.row;
 
 /** 在线发行复用不可变清单。文件批次前进时只携带当前在线条目。 */
 @Component
 class ReleaseSnapshots {
     static final long FIRST_ONLINE = 1_000_000_000L;
-    private static final String EXPLORE = "EXPLORE";
     private final ReviewMapper reviews;
     private final SeedMapper seed;
 
@@ -25,7 +25,7 @@ class ReleaseSnapshots {
     Snapshot extend(long space, long actor, long template, long taxonomy, long lastSequence,
                     Long onlineManifest, Long replacedItem) {
         long sequence = Math.max(FIRST_ONLINE, lastSequence + 1);
-        var row = row("workspace_id", space, "channel", EXPLORE, "sequence_no", sequence, "taxonomy_id", taxonomy, "author_id", actor);
+        var row = row("workspace_id", space, "channel", ReleaseChannel.EXPLORE.code(), "sequence_no", sequence, "taxonomy_id", taxonomy, "author_id", actor);
         seed.manifest(row);
         long id = number(row, "id");
         reviews.copyCards(template, id, replacedItem, false);
@@ -36,6 +36,6 @@ class ReleaseSnapshots {
     }
 
     void setHead(long space, long id) {
-        seed.head(row("workspace_id", space, "channel", EXPLORE, "manifest_id", id));
+        seed.head(row("workspace_id", space, "channel", ReleaseChannel.EXPLORE.code(), "manifest_id", id));
     }
 }

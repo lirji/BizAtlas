@@ -1,6 +1,7 @@
 package bizatlas.identity;
 
-import bizatlas.common.ApiError;
+import java.io.IOException;
+import java.util.UUID;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -20,8 +21,7 @@ import org.springframework.security.web.csrf.*;
 import org.springframework.web.filter.OncePerRequestFilter;
 import tools.jackson.databind.ObjectMapper;
 
-import java.io.IOException;
-import java.util.UUID;
+import bizatlas.common.ApiError;
 
 /** 同源会话保持口令和权限读取独立。角色每次由数据库重新判断。 */
 @Configuration

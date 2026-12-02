@@ -1,32 +1,40 @@
 package bizatlas.publication;
 
-import bizatlas.knowledge.AtlasRead;
-
-import bizatlas.assistant.AssistantHistory;
-import bizatlas.assistant.AssistantModel;
-
-import bizatlas.identity.PolicyFence;
-
-import bizatlas.common.ApiError;
-
-import static bizatlas.common.JsonFields.strings;
-import static bizatlas.common.JsonFields.textField;
-import static bizatlas.common.Rows.number;
-import static bizatlas.common.Rows.row;
-
-import org.springframework.stereotype.Service;
-import tools.jackson.databind.ObjectMapper;
-
 import java.util.*;
 import java.util.regex.Pattern;
 
+import com.fasterxml.jackson.annotation.JsonValue;
+import org.springframework.stereotype.Service;
+import tools.jackson.databind.ObjectMapper;
+
+import bizatlas.assistant.AssistantHistory;
+import bizatlas.assistant.AssistantModel;
+import bizatlas.common.ApiError;
+import bizatlas.identity.PolicyFence;
+import bizatlas.knowledge.AtlasRead;
+
+import static bizatlas.common.JsonFields.strings;
+import static bizatlas.common.JsonFields.textField;
+import static bizatlas.common.RequestIds.isUuid;
+import static bizatlas.common.Rows.number;
+import static bizatlas.common.Rows.row;
 
 /** 将缺口或复核事项交给实际编辑者。模型只起草，快照审批仍走编辑流程。 */
 @Service
 class ContentTasks {
-    enum Kind { GAP, QUALITY }
+    enum Kind {
+        GAP("GAP"), QUALITY("QUALITY");
+        private final String code;
+        Kind(String code) { this.code = code; }
+        @JsonValue String code() { return code; }
+    }
+
+    private enum Status {
+        OPEN("OPEN"), DONE("DONE");
+        final String code;
+        Status(String code) { this.code = code; }
+    }
     private static final int MAX_BATCH_SIZE = 8;
-    private static final Pattern REQUEST_ID = Pattern.compile("[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}");
     private static final Pattern MODULE_ID = Pattern.compile("module\\.[a-z][a-z0-9-]*(?:\\.[a-z][a-z0-9-]*)+");
 
     record Input(Kind kind, String title, String note, String session, String turn, Integer finding) {}
@@ -81,18 +89,18 @@ class ContentTasks {
 
     /** 一批研究任务先原子登记，再各自调用模型。失败重试时沿用原子任务和已生成的草稿。 */
     List<Task> createBatch(String login, String workspace, String request, Batch batch) {
-        if (request == null || !REQUEST_ID.matcher(request).matches() || batch == null || batch.items() == null
+        if (!isUuid(request) || batch == null || batch.items() == null
                 || batch.items().size() < 2 || batch.items().size() > MAX_BATCH_SIZE) {
-            throw ApiError.invalid("批量登记需包含 2 至 8 项知识及有效请求标识");
+            throw PublicationProblems.invalid("task.batch-shape");
         }
         var specs = new ArrayList<Stored>();
         var titles = new HashSet<String>();
         for (Item item : batch.items()) {
-            if (item == null) throw ApiError.invalid("批量任务项无效");
+            if (item == null) throw PublicationProblems.invalid("task.batch-item");
             var input = new Input(batch.kind(), item.title(), batch.note(), null, null, null);
             checkInput(input);
             DraftEditor.expectedFields(item.type());
-            if (!titles.add(item.title().strip().toLowerCase(Locale.ROOT))) throw ApiError.invalid("同一批次内的标题必须各不相同");
+            if (!titles.add(item.title().strip().toLowerCase(Locale.ROOT))) throw PublicationProblems.invalid("task.batch-title");
             specs.add(new Stored(input.kind(), item.title().strip(), input.note(), null, null, null,
                     request, new Target(item.type(), batch.topic(), batch.domain())));
         }
@@ -113,7 +121,7 @@ class ContentTasks {
 
     /** 仅恢复当前负责人的持久化批次状态。授权资料由编辑者在重试时重新提供。 */
     List<Task> readBatch(String login, String workspace, String request) {
-        if (!REQUEST_ID.matcher(request).matches()) throw ApiError.missing();
+        if (!isUuid(request)) throw ApiError.missing();
         return policy.protect(epoch -> {
             var rows = tasks.batch(editor.admin(login, workspace).id(), editor.accountId(login), request);
             if (rows.isEmpty()) throw ApiError.missing();
@@ -122,7 +130,7 @@ class ContentTasks {
     }
 
     private Task insert(long space, long actor, Stored input) {
-        var values = row("space", space, "actor", actor, "kind", input.kind().name(), "title", input.title(),
+        var values = row("space", space, "actor", actor, "kind", input.kind().code(), "title", input.title(),
                 "payload", json.writeValueAsString(input));
         tasks.create(values);
         return project(require(space, actor, number(values, "id")));
@@ -131,19 +139,19 @@ class ContentTasks {
     private void checkInput(Input input) {
         if (input == null || input.kind() == null || input.title() == null || input.title().isBlank()
                 || input.title().strip().length() > 240 || input.note() != null && input.note().length() > 2000) {
-            throw ApiError.invalid("请填写任务标题和类型，说明最多 2,000 字");
+            throw PublicationProblems.invalid("task.task-title");
         }
     }
 
     private void checkClassification(long space, String topic, String domain) {
         var release = read.exploreHead(space);
         if (topic == null || domain == null || release == null || !read.catalogAt(space, release.id())
-                .path("topics").path(topic).path("domains").has(domain)) throw ApiError.invalid("请选择当前发行的分类");
+                .path("topics").path(topic).path("domains").has(domain)) throw PublicationProblems.invalid("task.classification");
     }
 
     Task generate(String login, String workspace, long id, Generate input) {
         if (input == null || input.topic() == null || input.domain() == null || input.material() != null && input.material().length() > 5000) {
-            throw ApiError.invalid("请选择专题、领域与知识类型，已获授权的材料最多 5,000 字");
+            throw PublicationProblems.invalid("task.generation-input");
         }
         var fields = DraftEditor.expectedFields(input.type());
         Work work = policy.protect(epoch -> {
@@ -154,16 +162,16 @@ class ContentTasks {
         });
         Stored stored = json.readValue(work.task().input(), Stored.class);
         if (stored.target() != null && !stored.target().equals(new Target(input.type(), input.topic(), input.domain()))) {
-            throw ApiError.invalid("请使用该批次登记的分类与知识类型");
+            throw PublicationProblems.invalid("task.generation-classification");
         }
         if (work.task().delivery() != null) throw ApiError.changed();
         if (work.task().draftId() != null) return project(work.task());
         var configuration = model.status();
         if (configuration.availability() != AssistantModel.Availability.CONFIGURED) {
-            throw ApiError.invalid("候选草稿生成需要已配置且已启用的模型");
+            throw PublicationProblems.invalid("task.model-required");
         }
         if (configuration.external() && !Boolean.TRUE.equals(input.allowExternal())) {
-            throw ApiError.invalid("请先确认本次允许向外部模型发送任务标题、说明与已授权材料");
+            throw PublicationProblems.invalid("task.model-consent");
         }
         Input original = stored.input();
         // 关联的助手回答仍须可读。外部请求仅发送编辑者本次确认的任务及资料。
@@ -177,8 +185,7 @@ class ContentTasks {
             pending = editor.checked(new DraftEditor.Content(work.task().title(), candidate.path("summary").asText(""),
                     candidate.path("scope").asText(""), input.type(), input.topic(), input.domain(), body, List.of()));
         } catch (AssistantModel.Failure failure) {
-            throw new ApiError.Problem(org.springframework.http.HttpStatus.BAD_GATEWAY, failure.issue().code(),
-                    "模型未生成可用草稿，建设任务仍可重试");
+            throw PublicationProblems.modelFailure(failure);
         }
         DraftEditor.requireComplete(pending);
         return policy.change(() -> {
@@ -199,7 +206,7 @@ class ContentTasks {
     Task complete(String login, String workspace, long id, Complete input) {
         if (input == null || input.release() == null || input.version() == null || input.card() == null
                 || input.module() == null || input.module().length() > 191 || !MODULE_ID.matcher(input.module()).matches()) {
-            throw ApiError.invalid("请选择发行、模块及交付知识的精确版本");
+            throw PublicationProblems.invalid("task.receipt-exact");
         }
         long sequence = AtlasRead.version(input.release().toString());
         String exact = AtlasRead.cardId(input.card()) + "@" + AtlasRead.version(input.version().toString());
@@ -208,18 +215,18 @@ class ContentTasks {
             long actor = editor.accountId(login);
             var current = require(space.id(), actor, id);
             var task = project(current);
-            if (!Set.of("OPEN", "DONE").contains(task.status())) throw ApiError.changed();
+            if (!Set.of(Status.OPEN.code, Status.DONE.code).contains(task.status())) throw ApiError.changed();
             var view = read.projectView(space, login, policy.epoch(), sequence);
             var card = view.byExactRef(exact);
             if (card == null) throw ApiError.missing();
             String topic = input.module().split("\\.", 3)[1];
             if (!view.facets(card).getOrDefault("topic", List.of()).contains(topic)) {
-                throw ApiError.invalid("交付知识必须符合任务登记的分类和类型");
+                throw PublicationProblems.invalid("task.receipt-classification");
             }
             Target target = task.target();
             if (target != null && (!target.type().equals(card.get("type")) || !target.topic().equals(topic)
                     || !target.domain().equals(view.classification(card).get("primaryDomain")))) {
-                throw ApiError.invalid("交付知识必须符合任务登记的分类和类型");
+                throw PublicationProblems.invalid("task.receipt-classification");
             }
             boolean member = false;
             for (var group : view.catalog().path("topics").path(topic).path("moduleGroups")) {
@@ -229,7 +236,7 @@ class ContentTasks {
                     }
                 }
             }
-            if (!member) throw ApiError.invalid("知识版本必须已编入目标模块");
+            if (!member) throw PublicationProblems.invalid("task.receipt-membership");
             var receipt = new Receipt(sequence, input.module(), view.ref(card));
             if (receipt.equals(task.delivery())) return task;
             if (task.delivery() != null || tasks.recordDelivery(space.id(), actor, id, json.writeValueAsString(receipt)) != 1) {
@@ -241,7 +248,7 @@ class ContentTasks {
 
     private String gap(String login, String workspace, Input input) {
         if (input.kind() != Kind.GAP || input.turn() == null || input.finding() == null || input.finding() < 0) {
-            throw ApiError.invalid("请选择已保存回答中的知识缺口");
+            throw PublicationProblems.invalid("task.assistant-gap");
         }
         return history.savedGap(login, workspace, input.session(), input.turn(), input.finding());
     }

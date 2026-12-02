@@ -1,13 +1,8 @@
 package bizatlas.knowledge;
 
-import static bizatlas.common.RequestIds.requireResourceUuid;
-
-import bizatlas.common.ApiError;
-
-import static bizatlas.common.JsonFields.fields;
-import static bizatlas.common.Rows.number;
-import static bizatlas.common.Rows.row;
-import static bizatlas.common.Rows.string;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.util.*;
 
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.core.io.ClassPathResource;
@@ -17,12 +12,15 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
-import java.io.IOException;
-import java.io.UncheckedIOException;
-import java.util.*;
-
-import static bizatlas.knowledge.AtlasRead.*;
+import bizatlas.common.ApiError;
 import bizatlas.knowledge.AtlasRead.View;
+
+import static bizatlas.common.JsonFields.fields;
+import static bizatlas.common.RequestIds.requireResourceUuid;
+import static bizatlas.common.Rows.number;
+import static bizatlas.common.Rows.row;
+import static bizatlas.common.Rows.string;
+import static bizatlas.knowledge.AtlasRead.*;
 
 /** 对外读取统一入口。控制器只选定读取视图与响应形状。 */
 @RestController
@@ -122,8 +120,8 @@ class KnowledgeApi {
             var history = view.history(cardId(id));
             if (history.isEmpty()) throw ApiError.missing();
             var items = history.stream().map(h -> row("ref", new Ref(view.space.key(), id, number(h, "version")),
-                    "state", "WITHDRAWN".equals(h.get("lifecycle")) ? "WITHDRAWN" : "AVAILABLE", "channels", List.of(view.channel),
-                    "release", new Context(view.space.key(), view.channel, number(h, "sequence"), "PINNED",
+                    "state", KnowledgeLifecycle.WITHDRAWN.matches(h.get("lifecycle")) ? "WITHDRAWN" : "AVAILABLE", "channels", List.of(view.channel.code()),
+                    "release", new Context(view.space.key(), view.channel.code(), number(h, "sequence"), "PINNED",
                             string(h, "taxonomyVersion")))).toList();
             return page(view.page(items));
         });
@@ -150,7 +148,7 @@ class KnowledgeApi {
             long oldVersion = version(baseVersion);
             var base = view.history(id).stream().filter(r -> number(r, "version") == oldVersion)
                     .filter(r -> baseRelease == null || number(r, "sequence") == version(baseRelease))
-                    .filter(r -> !"WITHDRAWN".equals(r.get("lifecycle"))).findFirst().orElseThrow(ApiError::missing);
+                    .filter(r -> !KnowledgeLifecycle.WITHDRAWN.matches(r.get("lifecycle"))).findFirst().orElseThrow(ApiError::missing);
             var old = readCardForDiff(view, id, oldVersion, base);
             var newer = read.node(current.get("body"));
             var older = read.node(old.get("body"));
@@ -165,7 +163,7 @@ class KnowledgeApi {
                         "before", older.get(key), "after", newer.get(key)));
             }
             return row("ref", view.ref(current), "base", view.ref(old), "changes", changes, "release", view.context,
-                    "baseRelease", new Context(view.space.key(), view.channel, number(base, "sequence"), "PINNED", string(base, "taxonomyVersion")));
+                    "baseRelease", new Context(view.space.key(), view.channel.code(), number(base, "sequence"), "PINNED", string(base, "taxonomyVersion")));
         });
     }
 

@@ -1,16 +1,15 @@
 package bizatlas.planning;
 
-import bizatlas.knowledge.AtlasRead;
+import java.util.*;
+import java.util.regex.Pattern;
+
 import bizatlas.catalog.BusinessVocabulary;
+import bizatlas.knowledge.AtlasRead;
 
 import static bizatlas.common.JsonFields.fields;
 import static bizatlas.common.JsonFields.textField;
 import static bizatlas.common.Rows.number;
 import static bizatlas.common.Rows.string;
-
-import java.util.*;
-import java.util.regex.Pattern;
-
 import static bizatlas.planning.ProjectPlans.Decision.*;
 
 /** 从固定发行的可读模块和关系推导研究选型，用户输入始终保留在当前服务内。 */

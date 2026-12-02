@@ -1,20 +1,16 @@
 package bizatlas.assistant;
 
-import bizatlas.knowledge.AtlasRead;
-
-import static bizatlas.common.RequestIds.requireResourceUuid;
-
-import bizatlas.identity.PolicyFence;
-
-import bizatlas.common.ApiError;
-
+import java.util.*;
 
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;
 
-import java.util.*;
+import bizatlas.common.ApiError;
+import bizatlas.identity.PolicyFence;
+import bizatlas.knowledge.AtlasRead;
 
 import static bizatlas.assistant.AssistantSessionMapper.*;
+import static bizatlas.common.RequestIds.requireResourceUuid;
 
 /** 会话按用户和空间保存。只有完成校验的回答入库，历史读取时复验每个精确引用。 */
 @Service

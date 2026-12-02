@@ -1,22 +1,9 @@
 package bizatlas.publication;
 
-import bizatlas.knowledge.AtlasRead;
-
-import bizatlas.identity.PolicyFence;
-
-import bizatlas.common.ApiError;
-
-import bizatlas.catalog.FacetLabels;
-import static bizatlas.identity.PolicyFence.REFERENCE_WORKSPACE;
-
-import static bizatlas.catalog.SearchText.normalize;
-import static bizatlas.common.ContentDigest.sha256;
-import static bizatlas.common.JsonFields.fields;
-import static bizatlas.common.JsonFields.strings;
-import static bizatlas.common.JsonFields.textField;
-import static bizatlas.common.JsonFields.wire;
-import static bizatlas.common.Rows.number;
-import static bizatlas.common.Rows.row;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
+import java.util.function.ToIntFunction;
 
 import com.networknt.schema.SchemaRegistry;
 import com.networknt.schema.SpecificationVersion;
@@ -31,10 +18,22 @@ import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.util.*;
-import java.util.function.ToIntFunction;
+import bizatlas.catalog.FacetLabels;
+import bizatlas.common.ApiError;
+import bizatlas.configuration.SeedProperties;
+import bizatlas.identity.PolicyFence;
+import bizatlas.knowledge.AtlasRead;
+import bizatlas.knowledge.ReleaseChannel;
+
+import static bizatlas.catalog.SearchText.normalize;
+import static bizatlas.common.ContentDigest.sha256;
+import static bizatlas.common.JsonFields.fields;
+import static bizatlas.common.JsonFields.strings;
+import static bizatlas.common.JsonFields.textField;
+import static bizatlas.common.JsonFields.wire;
+import static bizatlas.common.Rows.number;
+import static bizatlas.common.Rows.row;
+import static bizatlas.identity.PolicyFence.REFERENCE_WORKSPACE;
 
 /** 在显式允许的环境登记研究种子。整批提交后才切换探索清单。 */
 @Component
@@ -136,8 +135,8 @@ class SeedData implements ApplicationRunner {
             owner = insert(db::account, "login_key", OWNER, "person_key", "local-owner", "password_hash", passwords.encode(password));
             long reader = insert(db::account, "login_key", READER, "person_key", "local-reader", "password_hash", passwords.encode(readerPassword));
             space = insert(db::workspace, "workspace_key", REFERENCE_WORKSPACE, "space_type", "REFERENCE", "name", "BizAtlas 研究知识库");
-            db.grant(row("workspace_id", space, "account_id", owner, "role_code", "ADMIN"));
-            db.grant(row("workspace_id", space, "account_id", reader, "role_code", "READER"));
+            db.grant(row("workspace_id", space, "account_id", owner, "role_code", PolicyFence.WorkspaceRole.ADMIN.code()));
+            db.grant(row("workspace_id", space, "account_id", reader, "role_code", PolicyFence.WorkspaceRole.READER.code()));
         } else {
             var access = policy.require(OWNER, REFERENCE_WORKSPACE);
             if (!access.admin()) throw ApiError.forbidden();
@@ -189,7 +188,7 @@ class SeedData implements ApplicationRunner {
                     "PUBLIC".equals(textField(metadata, "access")) ? "ALLOWED" : "PENDING") : id(existing));
         }
 
-        long manifest = insert(db::manifest, "workspace_id", space, "channel", "EXPLORE",
+        long manifest = insert(db::manifest, "workspace_id", space, "channel", ReleaseChannel.EXPLORE.code(),
                 "sequence_no", sequence, "taxonomy_id", taxonomy, "author_id", owner);
         var versions = new LinkedHashMap<String, Long>();
         var identities = new HashMap<String, Long>();

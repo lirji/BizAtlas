@@ -1,6 +1,7 @@
 package bizatlas.knowledge;
 
 import java.util.*;
+
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -13,8 +14,8 @@ interface AtlasMapper {
     List<Map<String, Object>> edges(@Param("manifest") long manifest, @Param("space") long space, @Param("channel") String channel);
     List<Map<String, Object>> versions(@Param("space") long space, @Param("channel") String channel, @Param("id") String id);
     List<Map<String, Object>> facets(@Param("manifest") long manifest);
-    List<Map<String, Object>> claims(@Param("version") long version);
-    List<Map<String, Object>> evidence(@Param("version") long version);
+    List<Map<String, Object>> claims(@Param("versions") Set<Long> versions);
+    List<Map<String, Object>> evidence(@Param("versions") Set<Long> versions);
     List<Map<String, Object>> terms(@Param("taxonomy") long taxonomy);
     List<Map<String, Object>> aliases(@Param("taxonomy") long taxonomy);
     String design(@Param("manifest") long manifest, @Param("space") long space);

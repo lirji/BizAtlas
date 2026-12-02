@@ -1,4 +1,4 @@
-package bizatlas.publication;
+package bizatlas.configuration;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;

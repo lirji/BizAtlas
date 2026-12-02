@@ -1,8 +1,12 @@
 package bizatlas.knowledge;
 
-import static bizatlas.knowledge.KnowledgeIds.ONLINE_PREFIX;
+import java.util.*;
+
+import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
 
 import bizatlas.common.ApiError;
+import bizatlas.knowledge.AtlasRead.View;
 
 import static bizatlas.common.JsonFields.fields;
 import static bizatlas.common.JsonFields.strings;
@@ -10,14 +14,8 @@ import static bizatlas.common.JsonFields.textField;
 import static bizatlas.common.Rows.number;
 import static bizatlas.common.Rows.row;
 import static bizatlas.common.Rows.string;
-
-import org.springframework.stereotype.Component;
-import tools.jackson.databind.JsonNode;
-
-import java.util.*;
-
 import static bizatlas.knowledge.AtlasRead.*;
-import bizatlas.knowledge.AtlasRead.View;
+import static bizatlas.knowledge.KnowledgeIds.ONLINE_PREFIX;
 
 /** 以精确端点和发行关系集合生成可追溯的知识投影。 */
 @Component
@@ -38,6 +36,13 @@ class KnowledgeProjection {
     KnowledgeProjection(AtlasRead reader, ExploreRead explore) {
         this.reader = reader;
         this.explore = explore;
+    }
+
+    enum Applicability {
+        MATCH("MATCH"), NO_MATCH("NO_MATCH"), UNKNOWN("UNKNOWN");
+        private final String code;
+        Applicability(String code) { this.code = code; }
+        String code() { return code; }
     }
 
     record Value(JsonNode data, Ref origin, Ref base, String kind) {}
@@ -75,7 +80,7 @@ class KnowledgeProjection {
         edges.forEach(e -> refs.add(current.equals(e.get("source")) ? (Ref) e.get("target") : (Ref) e.get("source")));
         return row("summary", view.summary(card), "projectionVersion", 1, "bodySchema", card.get("bodySchema"),
                 "viewStatus", body.partial() ? "INCOMPLETE" : "COMPLETE", "scope", card.get("scope"),
-                "applicability", applicability(reader.node(card.get("conditions")), profile(view, card)),
+                "applicability", applicability(reader.node(card.get("conditions")), profile(view, card)).code(),
                 "release", view.context, "representation", mode, "sections", sections, "claims", view.claims(card), "references", refs,
                 "relations", edges, "authoredContent", authored(view, card), "designExample", raw ? null : designFor(view, card), "reading", editorial == null || editorial.isMissingNode() ? null : editorial, "flowView", flow);
     }
@@ -125,11 +130,11 @@ class KnowledgeProjection {
         if (!visited.add(id) || visited.size() > 8) return new Body(values, true);
         boolean partial = false;
         for (var edge : view.edges()) {
-            if (!"VARIANT_OF".equals(edge.get("type")) || number(edge, "sourceVid") != id) continue;
-            String condition = applicability(reader.node(edge.get("conditions")), profile(view, card));
-            if ("NO_MATCH".equals(condition)) continue;
+            if (!RelationType.VARIANT_OF.matches(edge.get("type")) || number(edge, "sourceVid") != id) continue;
+            Applicability condition = applicability(reader.node(edge.get("conditions")), profile(view, card));
+            if (condition == Applicability.NO_MATCH) continue;
             var base = view.index().get(number(edge, "targetVid"));
-            if (base == null || "UNKNOWN".equals(condition)) {
+            if (base == null || condition == Applicability.UNKNOWN) {
                 partial = true;
                 continue;
             }
@@ -186,11 +191,11 @@ class KnowledgeProjection {
         var cond = reader.node(edge.get("conditions"));
         return row("ref", view.ref(edge), "source", view.ref(a), "target", view.ref(b), "type", edge.get("type"),
                 "sourceTitle", a.get("title"), "targetTitle", b.get("title"), "reason", edge.get("reason"),
-                "strength", edge.get("strength"), "applicability", applicability(cond, profile(view, profileCard)),
+                "strength", edge.get("strength"), "applicability", applicability(cond, profile(view, profileCard)).code(),
                 "conditions", cond.isMissingNode() ? null : cond, "declaredLevel", edge.get("declaredLevel"));
     }
 
-    String exportApplicability(View view, Map<String, Object> edge, Map<String, Object> card, Boolean grants) {
+    Applicability exportApplicability(View view, Map<String, Object> edge, Map<String, Object> card, Boolean grants) {
         var known = profile(view, card);
         // 研究场景的事实只补充明确声明的经营资格条件，不改变访问授权。
         if (grants != null) known.put("grantsOperatingQualification", List.of(grants.toString()));
@@ -205,7 +210,7 @@ class KnowledgeProjection {
         return profiles;
     }
 
-    private String applicability(JsonNode conditions, Map<String, List<String>> profile) {
+    private Applicability applicability(JsonNode conditions, Map<String, List<String>> profile) {
         boolean unknown = false;
         for (var condition : fields(conditions)) {
             if (condition.getValue().isTextual() && "ANY".equals(condition.getValue().asText())) continue;
@@ -214,9 +219,9 @@ class KnowledgeProjection {
                 unknown = true;
                 continue;
             }
-            if (Collections.disjoint(known, strings(condition.getValue()))) return "NO_MATCH";
+            if (Collections.disjoint(known, strings(condition.getValue()))) return Applicability.NO_MATCH;
         }
-        return unknown ? "UNKNOWN" : "MATCH";
+        return unknown ? Applicability.UNKNOWN : Applicability.MATCH;
     }
 
     private String fieldKey(String path) {

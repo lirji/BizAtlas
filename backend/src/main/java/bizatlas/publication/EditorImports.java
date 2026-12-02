@@ -1,19 +1,9 @@
 package bizatlas.publication;
 
-import bizatlas.knowledge.AtlasRead;
-
-import static bizatlas.knowledge.KnowledgeIds.ONLINE_PREFIX;
-
-import bizatlas.identity.PolicyFence;
-
-import bizatlas.common.ApiError;
-
-import static bizatlas.common.ContentDigest.sha256;
-import static bizatlas.common.JsonFields.fields;
-import static bizatlas.common.JsonFields.strings;
-import static bizatlas.common.JsonFields.textField;
-import static bizatlas.common.Rows.number;
-import static bizatlas.common.Rows.row;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
+import java.util.regex.Pattern;
 
 import com.networknt.schema.Schema;
 import com.networknt.schema.SchemaLocation;
@@ -25,11 +15,18 @@ import tools.jackson.core.StreamReadFeature;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.util.*;
-import java.util.regex.Pattern;
+import bizatlas.common.ApiError;
+import bizatlas.identity.PolicyFence;
+import bizatlas.knowledge.AtlasRead;
+import bizatlas.knowledge.EvidenceLevel;
 
+import static bizatlas.common.ContentDigest.sha256;
+import static bizatlas.common.JsonFields.fields;
+import static bizatlas.common.JsonFields.strings;
+import static bizatlas.common.JsonFields.textField;
+import static bizatlas.common.Rows.number;
+import static bizatlas.common.Rows.row;
+import static bizatlas.knowledge.KnowledgeIds.ONLINE_PREFIX;
 
 /** 有界交换导入。逐条原子保存草稿和回执，断开后可从冻结选集恢复。 */
 @Service
@@ -41,7 +38,20 @@ class EditorImports {
     private static final Set<String> ENVELOPE = Set.of("batchId", "revision", "schemaVersion", "taxonomyVersion", "cards", "relations");
     private static final Set<String> SIMPLE_CLASSIFICATION = Set.of("topic", "domain");
     private static final HexFormat HEX = HexFormat.of();
-    private enum State { READY, INVALID, DUPLICATE, IMPORTED, BLOCKED }
+    private enum BatchState {
+        PREVIEW_READY("PREVIEW_READY"), RUNNING("RUNNING"), PARTIAL("PARTIAL"), COMPLETED("COMPLETED");
+        private final String code;
+        BatchState(String code) { this.code = code; }
+        String code() { return code; }
+        boolean matches(String actual) { return code.equals(actual); }
+    }
+
+    private enum State {
+        READY("READY"), INVALID("INVALID"), DUPLICATE("DUPLICATE"), IMPORTED("IMPORTED"), BLOCKED("BLOCKED");
+        private final String code;
+        State(String code) { this.code = code; }
+        String code() { return code; }
+    }
     record Commit(List<String> selected) {}
     record Item(String itemKey, String state, String code, String pointer, String draftId) {}
     record Receipt(String batchId, long revision, String state, String previewEtag, List<Item> items, String nextCursor) {}
@@ -71,10 +81,10 @@ class EditorImports {
 
     Receipt preview(String login, String workspace, String command, byte[] bytes) {
         commandKey(command);
-        if (bytes.length == 0 || bytes.length > MAX_BYTES) throw ApiError.invalid("请选择不超过 512 KiB 的交换文件");
+        if (bytes.length == 0 || bytes.length > MAX_BYTES) throw PublicationProblems.invalid("import.size");
         String raw = new String(bytes, StandardCharsets.UTF_8);
         if (!Arrays.equals(raw.getBytes(StandardCharsets.UTF_8), bytes) || raw.startsWith("\ufeff")) {
-            throw ApiError.invalid("交换文件需要使用无 BOM 的 UTF-8");
+            throw PublicationProblems.invalid("import.utf8");
         }
         JsonNode data = parse(raw);
         String name = textField(data, "batchId");
@@ -127,19 +137,19 @@ class EditorImports {
     Receipt commit(String login, String workspace, String name, long revision, String etag, String command, Commit request) {
         commandKey(command);
         if (request == null || request.selected() == null || request.selected().isEmpty() || request.selected().size() > MAX_ROWS
-                || request.selected().stream().anyMatch(Objects::isNull)) throw ApiError.invalid("请选择至少一条可导入知识");
+                || request.selected().stream().anyMatch(Objects::isNull)) throw PublicationProblems.invalid("import.selection");
         var keys = new TreeSet<>(request.selected());
-        if (keys.size() != request.selected().size()) throw ApiError.invalid("选择包含重复项");
+        if (keys.size() != request.selected().size()) throw PublicationProblems.invalid("import.duplicate-selection");
         byte[] selection = sha256(json.writeValueAsString(keys));
         policy.change(() -> {
             var scope = scope(login, workspace, name, revision);
             var batch = require(scope);
             if (!tag(batch).equals(etag)) throw conflict();
-            if ("PREVIEW_READY".equals(batch.status())) {
+            if (BatchState.PREVIEW_READY.matches(batch.status())) {
                 var items = imports.items(batch.id());
-                var allowed = items.stream().filter(item -> State.READY.name().equals(item.state()))
+                var allowed = items.stream().filter(item -> State.READY.code().equals(item.state()))
                         .map(ImportMapper.Entry::itemKey).toList();
-                if (!allowed.containsAll(keys)) throw ApiError.invalid("选择包含不可导入的条目");
+                if (!allowed.containsAll(keys)) throw PublicationProblems.invalid("import.unavailable-selection");
                 if (imports.begin(batch.id(), command, selection, json.writeValueAsString(keys)) != 1) throw conflict();
             } else if (!HEX.formatHex(selection).equals(batch.selectionHex())) {
                 throw conflict();
@@ -153,38 +163,38 @@ class EditorImports {
     Receipt resume(String login, String workspace, String name, long revision) {
         var plan = policy.protect(epoch -> {
             var batch = require(scope(login, workspace, name, revision));
-            if ("PREVIEW_READY".equals(batch.status())) throw conflict();
+            if (BatchState.PREVIEW_READY.matches(batch.status())) throw conflict();
             return batch;
         });
-        if (!"RUNNING".equals(plan.status())) return policy.protect(epoch -> receipt(require(scope(login, workspace, name, revision))));
+        if (!BatchState.RUNNING.matches(plan.status())) return policy.protect(epoch -> receipt(require(scope(login, workspace, name, revision))));
         var selected = new HashSet<>(strings(json.readTree(plan.plan())));
         var payload = json.readTree(plan.payload()).path("cards");
         var entries = policy.protect(epoch -> imports.items(require(scope(login, workspace, name, revision)).id()));
         for (var entry : entries) {
-            if (!selected.contains(entry.itemKey()) || !State.READY.name().equals(entry.state())) continue;
+            if (!selected.contains(entry.itemKey()) || !State.READY.code().equals(entry.state())) continue;
             policy.change(() -> {
                 var scope = scope(login, workspace, name, revision);
                 var batch = require(scope);
                 var current = imports.items(batch.id()).get(entry.position());
-                if (!State.READY.name().equals(current.state())) return false;
+                if (!State.READY.code().equals(current.state())) return false;
                 var card = payload.get(entry.position());
                 var validation = validateCard(scope, card, catalog(scope.space()), entry.itemKey(), entry.pointer(), HEX.parseHex(entry.digestHex()));
                 if (validation.state() != State.READY) {
-                    imports.save(entry.id(), validation.state().name(), validation.code(), validation.draft());
+                    imports.save(entry.id(), validation.state().code(), validation.code(), validation.draft());
                     return false;
                 }
                 String draft = UUID.nameUUIDFromBytes((scope.space() + ":" + scope.actor() + ":" + entry.itemKey())
                         .getBytes(StandardCharsets.UTF_8)).toString();
                 editor.save(login, workspace, draft, new DraftEditor.Save(0, null, content(card)));
-                if (imports.save(entry.id(), State.IMPORTED.name(), null, draft) != 1) throw conflict();
+                if (imports.save(entry.id(), State.IMPORTED.code(), null, draft) != 1) throw conflict();
                 return true;
             }, ignored -> false);
         }
         return policy.change(() -> {
             var batch = require(scope(login, workspace, name, revision));
             boolean leftovers = imports.items(batch.id()).stream().anyMatch(item ->
-                    !Set.of(State.IMPORTED.name(), State.DUPLICATE.name()).contains(item.state()));
-            imports.finish(batch.id(), leftovers ? "PARTIAL" : "COMPLETED");
+                    !Set.of(State.IMPORTED.code(), State.DUPLICATE.code()).contains(item.state()));
+            imports.finish(batch.id(), (leftovers ? BatchState.PARTIAL : BatchState.COMPLETED).code());
             return receipt(require(scope(login, workspace, name, revision)));
         }, ignored -> false);
     }
@@ -192,7 +202,7 @@ class EditorImports {
     private JsonNode parse(String raw) {
         var fenced = FENCE.matcher(raw);
         String input = raw.stripLeading().startsWith("{") ? raw : (fenced.find() ? fenced.group(2) : "");
-        if (!raw.stripLeading().startsWith("{") && fenced.find()) throw ApiError.invalid("Markdown 交换文件仅允许一个 JSON 围栏");
+        if (!raw.stripLeading().startsWith("{") && fenced.find()) throw PublicationProblems.invalid("import.markdown-fence");
         try {
             var value = json.reader().with(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
                     .with(tools.jackson.databind.DeserializationFeature.FAIL_ON_TRAILING_TOKENS).readTree(input);
@@ -202,11 +212,11 @@ class EditorImports {
                     || !value.path("batchId").isTextual() || !BATCH_KEY.matcher(value.path("batchId").asText()).matches()
                     || !value.path("taxonomyVersion").isTextual() || !value.path("cards").isArray() || value.path("cards").isEmpty()
                     || !value.path("relations").isArray() || value.path("cards").size() + value.path("relations").size() > MAX_ROWS) {
-                throw ApiError.invalid("交换批次封套无效，或受理条目超出 50 条");
+                throw PublicationProblems.invalid("import.envelope");
             }
             return value;
         } catch (tools.jackson.core.JacksonException invalid) {
-            throw ApiError.invalid("文件包含无法解析的 JSON、重复键或多余数据");
+            throw PublicationProblems.invalid("import.json");
         }
     }
 
@@ -226,7 +236,7 @@ class EditorImports {
         }
         if (card.path("version").asLong() != 1 || card.has("applicability") || card.has("generation")
                 || !SIMPLE_CLASSIFICATION.containsAll(card.path("classification").propertyNames())
-                || card.path("claims").valueStream().anyMatch(c -> !"E0".equals(textField(c, "level")) || c.has("evidence") ||
+                || card.path("claims").valueStream().anyMatch(c -> !EvidenceLevel.E0.matches(textField(c, "level")) || c.has("evidence") ||
                     !"DESIGN_ADVICE".equals(textField(c, "kind")) || !Objects.equals(textField(c, "text"), textField(card, "summary")))) {
             return new Validation(State.BLOCKED, "GOVERNANCE_REVIEW_REQUIRED", path, null);
         }
@@ -280,7 +290,7 @@ class EditorImports {
     }
 
     private void add(long batch, int position, String key, byte[] digest, Validation result) {
-        imports.add(row("batch", batch, "position", position, "key", key, "digest", digest, "state", result.state().name(),
+        imports.add(row("batch", batch, "position", position, "key", key, "digest", digest, "state", result.state().code(),
                 "code", result.code(), "pointer", result.pointer(), "draft", result.draft()));
     }
 
@@ -295,6 +305,6 @@ class EditorImports {
         return ApiError.problem(ApiError.Code.IMPORT_PREVIEW_CONFLICT);
     }
     private void commandKey(String key) {
-        if (key == null || !key.matches("[a-zA-Z0-9_-]{16,128}")) throw ApiError.invalid("导入命令标识无效");
+        if (key == null || !key.matches("[a-zA-Z0-9_-]{16,128}")) throw PublicationProblems.invalid("import.command");
     }
 }

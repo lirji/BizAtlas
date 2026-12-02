@@ -1,27 +1,24 @@
 package bizatlas.publication;
 
-import bizatlas.knowledge.AtlasRead;
+import java.util.*;
 
-import static bizatlas.knowledge.KnowledgeIds.ONLINE_PREFIX;
-
-import static bizatlas.common.RequestIds.requireResourceUuid;
-
-import bizatlas.identity.PolicyFence;
-
-import bizatlas.common.ApiError;
-
-import static bizatlas.common.ContentDigest.sha256;
-import static bizatlas.common.JsonFields.strings;
-import static bizatlas.common.Rows.number;
-import static bizatlas.common.Rows.row;
-import static bizatlas.common.Rows.string;
-
+import com.fasterxml.jackson.annotation.JsonValue;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;
 
-import java.util.*;
+import bizatlas.common.ApiError;
+import bizatlas.identity.PolicyFence;
+import bizatlas.knowledge.AtlasRead;
+import bizatlas.knowledge.KnowledgeLifecycle;
 
+import static bizatlas.common.ContentDigest.sha256;
+import static bizatlas.common.JsonFields.strings;
+import static bizatlas.common.RequestIds.requireResourceUuid;
+import static bizatlas.common.Rows.number;
+import static bizatlas.common.Rows.row;
+import static bizatlas.common.Rows.string;
 import static bizatlas.knowledge.AtlasRead.*;
+import static bizatlas.knowledge.KnowledgeIds.ONLINE_PREFIX;
 import static bizatlas.publication.DraftEditor.*;
 import static bizatlas.publication.EditorMapper.*;
 
@@ -34,7 +31,12 @@ class EditorReview {
         final String code;
         Status(String code) { this.code = code; }
     }
-    enum Action { APPROVE, REJECT, RELEASE, WITHDRAW }
+    enum Action {
+        APPROVE("APPROVE"), REJECT("REJECT"), RELEASE("RELEASE"), WITHDRAW("WITHDRAW");
+        private final String code;
+        Action(String code) { this.code = code; }
+        @JsonValue String code() { return code; }
+    }
 
     record Submit(long revision, List<String> images) {}
     record Decision(Action action, String reason) {}
@@ -86,7 +88,7 @@ class EditorReview {
 
     /** 客户端带已预览的插图集合，防止在另一窗口上传的素材悄悄加入送审。 */
     Review submit(String login, String workspace, String draft, Submit command) {
-        if (command == null || command.images() == null) throw ApiError.invalid("需要指定已预览的草稿修订和插图");
+        if (command == null || command.images() == null) throw PublicationProblems.invalid("review.snapshot");
         return fence.change(() -> {
             var target = editor.target(login, workspace, draft);
             var saved = editor.get(target);
@@ -115,7 +117,7 @@ class EditorReview {
     Review decide(String login, String workspace, long id, Decision command) {
         if (command == null || command.action() == null || command.reason() == null
                 || command.reason().isBlank() || command.reason().strip().length() > 1000) {
-            throw ApiError.invalid("请填写不超过 1000 字的审核或撤回依据");
+            throw PublicationProblems.invalid("review.reason");
         }
         String reason = command.reason().strip();
         return fence.change(() -> {
@@ -133,7 +135,7 @@ class EditorReview {
                 case APPROVE -> {
                     if (images(space, review).stream().anyMatch(i -> Reuse.LICENSED.code.equals(i.reuse()))
                             && review.authorPerson().equals(fence.actor(login).personKey())) {
-                        throw ApiError.invalid("含第三方许可插图的草稿须由另一位管理员核对");
+                        throw PublicationProblems.invalid("review.independent-license-review");
                     }
                     transition(space, review, Status.SUBMITTED, requested, reason);
                 }
@@ -145,10 +147,10 @@ class EditorReview {
                 case WITHDRAW -> {
                     transition(space, review, Status.RELEASED, requested, reason);
                     if (reviews.withdraw(review.vid()) != 1) throw ApiError.reviewConflict();
-                    decision(space, actor, login, review.vid(), "WITHDRAWN", reason);
+                    decision(space, actor, login, review.vid(), KnowledgeLifecycle.WITHDRAWN.code(), reason);
                 }
             }
-            reviews.auditDecision(space, actor, review.draft(), id, "EDITOR_REVIEW_" + command.action().name(), reason);
+            reviews.auditDecision(space, actor, review.draft(), id, "EDITOR_REVIEW_" + command.action().code(), reason);
             return new Change(project(space, require(space, id)), command.action() == Action.RELEASE || command.action() == Action.WITHDRAW);
         }, Change::visibility).review();
     }
@@ -179,7 +181,7 @@ class EditorReview {
                 base.id(), base.version(), base.release(), content.type()) == null) throw ApiError.changed();
         var catalog = atlas.catalogAt(space, headId);
         if (!catalog.path("topics").path(content.topic()).path("domains").has(content.domain())) {
-            throw ApiError.invalid("草稿专题或所属领域已变更，请更新分类后重新送审");
+            throw PublicationProblems.invalid("review.classification-changed");
         }
         var stable = base != null && base.id().startsWith(ONLINE_PREFIX) ? base.id() : ONLINE_PREFIX + "n" + review.draft();
         Long item = reviews.editorItem(space, stable);

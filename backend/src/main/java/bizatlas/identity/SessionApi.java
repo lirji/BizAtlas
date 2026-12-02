@@ -1,6 +1,7 @@
 package bizatlas.identity;
 
-import bizatlas.common.ApiError;
+import java.util.Map;
+
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpStatus;
@@ -15,7 +16,7 @@ import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.security.web.csrf.HttpSessionCsrfTokenRepository;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Map;
+import bizatlas.common.ApiError;
 
 /** 接收同源会话请求并在登录成功后轮换授权凭据。 */
 @RestController
