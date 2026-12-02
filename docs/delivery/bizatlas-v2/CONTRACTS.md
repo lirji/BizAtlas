@@ -46,6 +46,12 @@
 
 列表返回最近 50 项的 `key`、`title`、`release` 及 `latestRevision`。修订增加精确 `revision` 及保存时的 `context`。知识系统概览和用途授权在后续规划集成完成。无有效访问令牌返回 401，失权返回 403，其他所有者的项目或缺失修订返回 404。权限状态持续变化或数据不可用返回 503。两个接口在本机只读副本验收。 [R81 证据](SHADOW_VERIFICATION.md#规划与历史修订)
 
+## 规划创建与修订演练
+
+`POST /api/v2/planning/projects` 按 UUID 格式的 `Idempotency-Key` 创建项目，正文沿用 `title`、精确 `release` 和 `context`。成功返回 201 及首个修订的保存回执。 `POST /api/v2/planning/projects/{key}/choices` 接收原项目上下文、期望修订 `If-Match` 和新的 `Idempotency-Key`。修订提交与历史快照在同一事务写入。重放同一请求返回对应历史上下文，附当前 `latestRevision`。
+
+两个接口均要求 `planning.write`，核对实时身份、工作空间及所有者。每项选择需有固定发行内的精确可读知识支持。返回码包含 400 无效选型、403 失权、404 缺失、409 修订或重放冲突及 503 依赖不可用。写开关默认关闭，演练只接受回环 `bizatlas_v2_planning_write_*`。 [验证结果](SHADOW_VERIFICATION.md#规划创建与修订演练)
+
 ## 生产工作草稿
 
 `GET /api/v2/production/drafts`、`GET /api/v2/production/drafts/{id}` 和 `GET /api/v2/production/drafts/{id}/images/{asset}` 要求 `production.draft.read`。按 JWT 原始发行者和主体查绑定，核对当前工作空间管理员资格及草稿作者。工作空间由 `workspace` 选择，缺省沿用 V1 顺序。

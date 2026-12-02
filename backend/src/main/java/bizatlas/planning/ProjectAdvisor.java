@@ -5,12 +5,15 @@ import java.util.regex.Pattern;
 
 import bizatlas.catalog.BusinessVocabulary;
 import bizatlas.knowledge.AtlasRead;
+import bizatlas.projectcontext.ProjectContext;
+import bizatlas.projectcontext.ProjectContext.Choice;
+import bizatlas.projectcontext.ProjectContext.Decision;
 
 import static bizatlas.common.JsonFields.fields;
 import static bizatlas.common.JsonFields.textField;
 import static bizatlas.common.Rows.number;
 import static bizatlas.common.Rows.string;
-import static bizatlas.planning.ProjectPlans.Decision.*;
+import static bizatlas.projectcontext.ProjectContext.Decision.*;
 
 /** 从固定发行的可读模块和关系推导研究选型，用户输入始终保留在当前服务内。 */
 final class ProjectAdvisor {
@@ -22,12 +25,12 @@ final class ProjectAdvisor {
 
 
     record Evidence(AtlasRead.Ref ref, String title) {}
-    record Candidate(ProjectPlans.Choice choice, String title, String scope, List<String> matched, List<Evidence> evidence, List<String> gaps) {}
-    record Dependency(Evidence source, Evidence target, List<ProjectPlans.Choice> candidates, String reason,
+    record Candidate(Choice choice, String title, String scope, List<String> matched, List<Evidence> evidence, List<String> gaps) {}
+    record Dependency(Evidence source, Evidence target, List<Choice> candidates, String reason,
                       String strength, Object conditions, boolean conflictsWithScope) {}
     record Advice(long release, List<Candidate> candidates, List<Dependency> dependencies, List<String> excluded) {}
     private record Module(String topic, String key, String title, String scope, List<Map<String, Object>> members, List<String> gaps) {
-        ProjectPlans.Choice choice(ProjectPlans.Decision decision) { return new ProjectPlans.Choice(topic, key, decision); }
+        Choice choice(Decision decision) { return new Choice(topic, key, decision); }
         List<String> vocabulary() {
             var words = new LinkedHashSet<>(BusinessVocabulary.aliases(key));
             words.add(title);
@@ -43,7 +46,7 @@ final class ProjectAdvisor {
 
     private ProjectAdvisor() {}
 
-    static Advice recommend(AtlasRead.View view, long release, ProjectPlans.Brief brief) {
+    static Advice recommend(AtlasRead.View view, long release, ProjectContext brief) {
         var modules = modules(view);
         var positive = new ArrayList<String>();
         var negative = new ArrayList<String>();
@@ -83,7 +86,7 @@ final class ProjectAdvisor {
         return new Advice(release, top, dependencies, modules.stream().filter(m -> excluded.contains(m.key())).map(Module::title).toList());
     }
 
-    private static ProjectPlans.Decision classify(Module module, List<String> clauses, List<String> matches) {
+    private static Decision classify(Module module, List<String> clauses, List<String> matches) {
         var related = clauses.stream().filter(clause -> matches.stream().anyMatch(term -> module.matches(List.of(clause), term))).toList();
         if (related.stream().anyMatch(clause -> clause.contains("必须") || clause.contains("必选"))) return REQUIRED;
         if (related.stream().anyMatch(clause -> clause.contains("可选") || clause.contains("以后再做"))) return OPTIONAL;

@@ -3,16 +3,20 @@ package bizatlas.v2.planning;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-/** 项目读取在独立规划数据副本中执行，不连接 V1 日常工作库。 */
+/** 项目规划演练在独立同版数据副本执行。 */
 @SpringBootApplication
 public class PlanningService {
-    /** 以明确的演练库和独立只读凭据启动。 */
+    /** 写入显式启用并使用单独的规划写入副本。 */
     public static void main(String[] args) {
         String source = System.getenv("BIZATLAS_V2_PLANNING_JDBC_URL");
+        boolean write = Boolean.parseBoolean(System.getenv("BIZATLAS_V2_PLANNING_WRITE_ENABLED"));
         if (source == null || !source.matches("jdbc:mysql://127\\.0\\.0\\.1:[0-9]{1,5}/bizatlas_v2_planning_[a-z0-9_]+(\\?connectionTimeZone=UTC)?")) {
             throw new IllegalArgumentException("规划回放需要独立 V2 演练库");
         }
+        if (write && !source.matches("jdbc:mysql://127\\.0\\.0\\.1:[0-9]{1,5}/bizatlas_v2_planning_write_[a-z0-9_]+(\\?connectionTimeZone=UTC)?")) {
+            throw new IllegalArgumentException("规划写入需要单独的写入演练库");
+        }
         var app = new SpringApplication(PlanningService.class);
-        app.run("--spring.datasource.url=" + source);
+        app.run("--spring.datasource.url=" + source, "--bizatlas.planning.write-enabled=" + write);
     }
 }

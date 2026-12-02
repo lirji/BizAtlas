@@ -1,9 +1,7 @@
 package bizatlas.planning;
 
 import java.util.*;
-import java.util.regex.Pattern;
 
-import com.fasterxml.jackson.annotation.JsonValue;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;
 
@@ -12,6 +10,9 @@ import bizatlas.common.RequestIds;
 import bizatlas.identity.PolicyFence;
 import bizatlas.knowledge.AtlasRead;
 import bizatlas.knowledge.ExploreRead;
+import bizatlas.projectcontext.ProjectContext;
+import bizatlas.projectcontext.ProjectContext.Choice;
+import bizatlas.projectcontext.ProjectContextRules;
 
 import static bizatlas.common.Rows.row;
 import static bizatlas.planning.ProjectPlanMapper.*;
@@ -19,29 +20,15 @@ import static bizatlas.planning.ProjectPlanMapper.*;
 /** 保存独立的项目决定。项目只固定发行和系统键，知识始终通过授权读取。 */
 @Service
 class ProjectPlans {
-    private static final int MAX_SYSTEMS = 12;
     private static final int MAX_PROJECTS_PER_LIST = 50;
     private static final String INVALID_RELEASE = "请选择固定的探索发行";
     private static final String INVALID_REVISION = "项目修订无效";
-    private static final Pattern CATALOG_KEY = Pattern.compile("[a-z][a-z0-9.-]{0,120}");
 
-    /** 历史项目快照及 API 以稳定业务码持久化选型决定。 */
-    enum Decision {
-        REQUIRED("REQUIRED"), RECOMMENDED("RECOMMENDED"), OPTIONAL("OPTIONAL"), UNCONFIRMED("UNCONFIRMED");
-
-        private final String code;
-
-        Decision(String code) { this.code = code; }
-
-        @JsonValue String code() { return code; }
-    }
-    record Choice(String topic, String module, Decision decision) {}
-    record Brief(String goal, String background, String industry, String mode, String terminal, String role, List<Choice> systems) {}
-    record Create(String title, long release, Brief context) {}
-    record Recommend(long release, Brief context) {}
+    record Create(String title, long release, ProjectContext context) {}
+    record Recommend(long release, ProjectContext context) {}
     record Row(String key, String title, long release, int latestRevision) {}
     record PlannedSystem(Choice choice, Map<String, Object> overview) {}
-    record Plan(String key, String title, long release, int revision, int latestRevision, Brief context, List<PlannedSystem> systems) {}
+    record Plan(String key, String title, long release, int revision, int latestRevision, ProjectContext context, List<PlannedSystem> systems) {}
     record Access(PolicyFence.Access workspace, Scope scope) {}
 
     private final ProjectPlanMapper plans;
@@ -79,8 +66,8 @@ class ProjectPlans {
     Plan create(String login, String workspace, String key, Create create) {
         validateKey(key);
         if (create == null || !AtlasRead.validVersion(create.release())) throw ApiError.invalid(INVALID_RELEASE);
-        String title = text(create.title(), 240, true);
-        Brief brief = checked(create.context());
+        String title = checkedTitle(create.title());
+        ProjectContext brief = checked(create.context());
         return policy.change(() -> {
             var access = access(login, workspace);
             var scope = access.scope();
@@ -101,11 +88,11 @@ class ProjectPlans {
     }
 
     /** 修订 CAS 和历史写入在同一事务完成。请求重放返回原修订。 */
-    Plan save(String login, String workspace, String key, int expected, String request, Brief input) {
+    Plan save(String login, String workspace, String key, int expected, String request, ProjectContext input) {
         validateKey(key);
         validateKey(request);
         if (expected < 1 || expected == Integer.MAX_VALUE) throw ApiError.invalid(INVALID_REVISION);
-        Brief brief = checked(input);
+        ProjectContext brief = checked(input);
         return policy.change(() -> {
             var access = access(login, workspace);
             var project = require(access.scope(), key);
@@ -136,7 +123,7 @@ class ProjectPlans {
     }
 
     private Plan view(Access access, String login, long epoch, Project project, Snapshot snapshot, boolean export) {
-        var brief = json.readValue(snapshot.data(), Brief.class);
+        var brief = json.readValue(snapshot.data(), ProjectContext.class);
         var view = knowledge.projectView(access.workspace(), login, epoch, project.release());
         var systems = new ArrayList<PlannedSystem>();
         for (var choice : brief.systems()) {
@@ -155,7 +142,7 @@ class ProjectPlans {
                 "references", references, "gaps", overview.get("gaps"), "dependencies", overview.get("dependencies"));
     }
 
-    private void validateSystems(AtlasRead.View view, Brief brief) {
+    private void validateSystems(AtlasRead.View view, ProjectContext brief) {
         for (var choice : brief.systems()) {
             if (explore.projectModule(view, choice.topic(), choice.module()) == null) {
                 throw ApiError.invalid("请选择该发行仍可读的业务系统");
@@ -163,26 +150,33 @@ class ProjectPlans {
         }
     }
 
-    private boolean same(Snapshot snapshot, Brief brief) {
-        return brief.equals(json.readValue(snapshot.data(), Brief.class));
+    private boolean same(Snapshot snapshot, ProjectContext brief) {
+        return brief.equals(json.readValue(snapshot.data(), ProjectContext.class));
     }
 
-    private Brief checked(Brief input) {
-        if (input == null || input.systems() == null || input.systems().size() > MAX_SYSTEMS) {
-            throw ApiError.invalid("填写项目目标并选择最多 12 个业务系统");
+    private ProjectContext checked(ProjectContext input) {
+        try {
+            return ProjectContextRules.checked(input);
+        } catch (ProjectContextRules.Invalid invalid) {
+            throw invalidContext(invalid);
         }
-        Set<String> ids = new HashSet<>();
-        for (var item : input.systems()) {
-            if (item == null || item.decision() == null || !catalogKey(item.topic()) || !catalogKey(item.module()) || !ids.add(item.module())) {
-                throw ApiError.invalid("业务系统或选型决定无效");
-            }
-        }
-        return new Brief(text(input.goal(), 1600, true), text(input.background(), 1600, false),
-                text(input.industry(), 100, false), text(input.mode(), 100, false),
-                text(input.terminal(), 100, false), text(input.role(), 100, false), List.copyOf(input.systems()));
     }
 
-    private boolean catalogKey(String key) { return key != null && CATALOG_KEY.matcher(key).matches(); }
+    private String checkedTitle(String input) {
+        try {
+            return ProjectContextRules.title(input);
+        } catch (ProjectContextRules.Invalid invalid) {
+            throw invalidContext(invalid);
+        }
+    }
+
+    private ApiError.Problem invalidContext(ProjectContextRules.Invalid invalid) {
+        return ApiError.invalid(switch (invalid.reason()) {
+            case CONTEXT -> "填写项目目标并选择最多 12 个业务系统";
+            case CHOICE -> "业务系统或选型决定无效";
+            case TEXT -> "填写必填项目字段并检查文字长度";
+        });
+    }
 
     private Project require(Scope scope, String key) {
         var project = plans.project(scope, key);
@@ -198,11 +192,5 @@ class ProjectPlans {
 
     private void validateKey(String key) {
         if (!RequestIds.isUuid(key)) throw ApiError.invalid("项目或请求标识无效");
-    }
-
-    private String text(String raw, int max, boolean required) {
-        String value = raw == null ? "" : raw.strip();
-        if (required && value.isEmpty() || value.length() > max) throw ApiError.invalid("填写必填项目字段并检查文字长度");
-        return value;
     }
 }

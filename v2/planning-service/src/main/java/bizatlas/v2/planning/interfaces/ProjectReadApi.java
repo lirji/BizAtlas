@@ -4,7 +4,9 @@ import java.util.List;
 import java.util.UUID;
 
 import bizatlas.v2.planning.application.ProjectReads;
+import bizatlas.v2.planning.application.ProjectReadStore;
 import jakarta.servlet.DispatcherType;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.dao.DataAccessException;
@@ -31,7 +33,7 @@ import tools.jackson.databind.ObjectMapper;
 /** 只交付项目本人持有的摘要及用户提交的历史上下文。 */
 @RestController
 class ProjectReadApi {
-    private static final String ROOT = "/api/v2/planning/projects";
+    static final String ROOT = "/api/v2/planning/projects";
     private static final String REVISION = ROOT + "/{key}/revisions/{revision}";
     private final ProjectReads reads;
     private final ObjectMapper json;
@@ -55,16 +57,26 @@ class ProjectReadApi {
     RevisionReceipt revision(@AuthenticationPrincipal Jwt caller, @RequestParam(required = false) String workspace,
                              @PathVariable String key, @PathVariable int revision) {
         validateWorkspace(workspace);
-        String project;
-        try {
-            project = UUID.fromString(key).toString();
-            if (!project.equalsIgnoreCase(key) || revision < 1) {
-                throw new IllegalArgumentException();
-            }
-        } catch (IllegalArgumentException invalid) {
+        if (revision < 1) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         }
-        var found = require(reads.revision(caller.getClaimAsString("iss"), caller.getSubject(), workspace, project, revision));
+        var found = require(reads.revision(caller.getClaimAsString("iss"), caller.getSubject(), workspace, projectKey(key), revision));
+        return project(found, json);
+    }
+
+    static String projectKey(String key) {
+        try {
+            String canonical = UUID.fromString(key).toString();
+            if (canonical.equals(key)) {
+                return canonical;
+            }
+        } catch (IllegalArgumentException invalid) {
+            // 旧接口的稳定 ID 仅接受标准小写 UUID。
+        }
+        throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+    }
+
+    static RevisionReceipt project(ProjectReadStore.Revision found, ObjectMapper json) {
         var context = json.readTree(found.contextJson());
         if (!context.isObject()) {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE);
@@ -72,7 +84,7 @@ class ProjectReadApi {
         return new RevisionReceipt(found.key(), found.title(), found.release(), found.revision(), found.latestRevision(), context);
     }
 
-    private static void validateWorkspace(String workspace) {
+    static void validateWorkspace(String workspace) {
         if (workspace != null && (workspace.isBlank() || workspace.length() > 191)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         }
@@ -98,14 +110,20 @@ class ProjectReadApi {
     @Configuration(proxyBeanMethods = false)
     static class Security {
         @Bean
-        SecurityFilterChain planningSecurity(HttpSecurity http) throws Exception {
+        SecurityFilterChain planningSecurity(HttpSecurity http,
+                @Value("${bizatlas.planning.write-enabled:false}") boolean writeEnabled) throws Exception {
             return http.csrf(csrf -> csrf.disable())
                     .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                    .authorizeHttpRequests(request -> request
+                    .authorizeHttpRequests(request -> {
+                        if (writeEnabled) {
+                            request.requestMatchers(HttpMethod.POST, ROOT, ProjectWriteApi.CHOICES).hasAuthority("SCOPE_planning.write");
+                        }
+                        request
                             .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                             .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/readiness").permitAll()
                             .requestMatchers(HttpMethod.GET, ROOT, REVISION).hasAuthority("SCOPE_planning.read")
-                            .anyRequest().denyAll())
+                            .anyRequest().denyAll();
+                    })
                     .oauth2ResourceServer(server -> server.jwt(Customizer.withDefaults()))
                     .build();
         }

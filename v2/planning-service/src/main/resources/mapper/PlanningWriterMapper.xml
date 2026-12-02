@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="bizatlas.v2.planning.infrastructure.PlanningWriterMapper">
+    <select id="lockEpoch" resultType="long" useCache="false" flushCache="true">
+        SELECT epoch FROM policy_clock WHERE id=1 FOR UPDATE
+    </select>
+    <select id="release" resultType="bizatlas.v2.planning.application.ProjectWriteStore$Release">
+        SELECT m.id, (
+          SELECT CAST(c.payload AS CHAR) FROM release_collection r JOIN collection_version c ON c.id=r.collection_id
+          WHERE r.manifest_id=m.id AND c.workspace_id=m.workspace_id AND c.kind='CATALOG' AND c.state&lt;&gt;'WITHDRAWN'
+        ) AS catalog
+        FROM release_manifest m
+        WHERE m.workspace_id=#{scope.workspaceId} AND m.channel='EXPLORE' AND m.sequence_no=#{sequence}
+    </select>
+    <select id="readableReferences" resultType="string">
+        SELECT CONCAT(k.stable_id,'@',v.version_no)
+        FROM release_card r JOIN knowledge_version v ON v.id=r.version_id JOIN knowledge_item k ON k.id=v.item_id
+        WHERE r.manifest_id=#{manifest} AND k.workspace_id=#{scope.workspaceId} AND v.state&lt;&gt;'WITHDRAWN'
+          AND CAST(CONCAT(k.stable_id,'@',v.version_no) AS BINARY) IN
+          <foreach collection="candidates" item="ref" open="(" separator="," close=")">
+            CAST(#{ref} AS BINARY)
+          </foreach>
+    </select>
+    <select id="project" resultType="bizatlas.v2.planning.application.ProjectWriteStore$Head">
+        SELECT id,title,release_sequence AS `release`,lock_version AS revision
+        FROM project WHERE workspace_id=#{scope.workspaceId} AND owner_id=#{scope.ownerId} AND project_key=#{key}
+    </select>
+    <select id="replay" resultType="bizatlas.v2.planning.application.ProjectWriteStore$Saved">
+        SELECT sequence_no AS revision,CAST(snapshot_json AS CHAR) AS context
+        FROM project_snapshot WHERE project_id=#{project} AND request_key=#{request}
+    </select>
+    <insert id="create">
+        INSERT INTO project(workspace_id,owner_id,project_key,title,release_sequence,created_at)
+        VALUES(#{scope.workspaceId},#{scope.ownerId},#{key},#{title},#{release},UTC_TIMESTAMP(6))
+    </insert>
+    <update id="advance">
+        UPDATE project SET lock_version=lock_version+1
+        WHERE id=#{project} AND workspace_id=#{scope.workspaceId} AND owner_id=#{scope.ownerId}
+          AND lock_version=#{revision}
+    </update>
+    <insert id="append">
+        INSERT INTO project_snapshot(project_id,sequence_no,request_key,snapshot_json,created_at)
+        VALUES(#{project},#{revision},#{request},CAST(#{context} AS JSON),UTC_TIMESTAMP(6))
+    </insert>
+</mapper>

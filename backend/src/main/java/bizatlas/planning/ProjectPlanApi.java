@@ -6,6 +6,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+import bizatlas.projectcontext.ProjectContext;
+
 /** 系统规划使用现有会话和 CSRF。历史修订与导出按原项目重新核验。 */
 @RestController
 @RequestMapping("/api/v1/projects")
@@ -41,7 +43,7 @@ class ProjectPlanApi {
     @PostMapping("/{key}/choices")
     ProjectPlans.Plan save(Authentication user, @RequestParam(required = false) String workspace, @PathVariable String key,
                            @RequestHeader("If-Match") int revision, @RequestHeader("Idempotency-Key") String request,
-                           @RequestBody ProjectPlans.Brief input) {
+                           @RequestBody ProjectContext input) {
         return plans.save(user.getName(), workspace, key, revision, request, input);
     }
 

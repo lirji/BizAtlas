@@ -31,6 +31,8 @@ docker compose --env-file v2/.env -f v2/compose.yaml --profile isolated-db up -d
 
 规划读取使用 `java -jar v2/planning-service/target/planning-service-2.0.0-SNAPSHOT.jar`。准备回环 `bizatlas_v2_planning_*` 库和 SELECT 账号，导入同版身份、授权、项目及快照，应用同一份身份绑定迁移。持 `planning.read` 令牌调用默认端口 18822。 [接口与实测](../docs/delivery/bizatlas-v2/CONTRACTS.md#规划与历史修订)
 
+规划写入演练需设置 `BIZATLAS_V2_PLANNING_WRITE_ENABLED=true`，使用 `bizatlas_v2_planning_write_*` 同版副本。库内补齐固定发行及其成员。写入账号增加项目 INSERT/UPDATE、快照 INSERT 及策略行锁所需的 UPDATE 权限。 [规划写入契约](../docs/delivery/bizatlas-v2/CONTRACTS.md#规划创建与修订演练)
+
 工作草稿、基准和插图读取使用 `java -jar v2/production-service/target/production-service-2.0.0-SNAPSHOT.jar`。在独立回环 `bizatlas_v2_production_*` 库中恢复同版草稿、附件、基准、身份及授权，应用身份绑定迁移。以 SELECT 账号运行，持 `production.draft.read` 令牌调用默认端口 18824。 [接口与实测](../docs/delivery/bizatlas-v2/CONTRACTS.md#生产工作草稿)
 
 验证保存时显式设置 `BIZATLAS_V2_PRODUCTION_DRAFT_WRITE_ENABLED=true`，另用 `bizatlas_v2_production_write_*` 回环副本。把当前发行分类与精确成员纳入同版数据。账号补草稿 INSERT/UPDATE、审计 INSERT 和 policy clock 行锁所需的 UPDATE 权限。 [保存契约](../docs/delivery/bizatlas-v2/CONTRACTS.md#工作草稿保存演练)

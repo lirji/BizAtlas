@@ -37,7 +37,8 @@ class ModuleBoundaryTest {
             Map.entry("formula", Set.of()),
             Map.entry("identity", Set.of("common", "configuration")),
             Map.entry("knowledge", Set.of("catalog", "common", "identity")),
-            Map.entry("planning", Set.of("catalog", "common", "identity", "knowledge")),
+            Map.entry("planning", Set.of("catalog", "common", "identity", "knowledge", "projectcontext")),
+            Map.entry("projectcontext", Set.of()),
             Map.entry("publication", Set.of("assistant", "catalog", "common", "configuration", "draft", "identity", "knowledge")));
 
     @Test

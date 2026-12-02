@@ -6,12 +6,14 @@ on:
       - "v2/**"
       - "backend/src/main/java/bizatlas/draft/**"
       - "backend/src/main/java/bizatlas/formula/**"
+      - "backend/src/main/java/bizatlas/projectcontext/**"
       - ".github/workflows/bizatlas-v2-ci.yml"
   pull_request:
     paths:
       - "v2/**"
       - "backend/src/main/java/bizatlas/draft/**"
       - "backend/src/main/java/bizatlas/formula/**"
+      - "backend/src/main/java/bizatlas/projectcontext/**"
       - ".github/workflows/bizatlas-v2-ci.yml"
 
 permissions:
