@@ -34,7 +34,7 @@
 
 ## 已发布知识检索
 
-`GET /api/v2/search/reference/releases/{sequence}/knowledge?q={keyword}&limit={limit}` 通过搜索服务及参考网关提供精确知识版本引用。要求 `knowledge.search.read`、`knowledge.membership.read` 及当前空间成员权限。搜索先在独立索引召回最多 25 个候选，再用同一调用者令牌批量校验精确版本。200 返回 `sequence` 和 `references`。响应禁止缓存。参数错误返回 400，无权返回 401 或 403，未知发行返回 404，依赖失联返回 503。安装全文基线后，基线发行查询自己的别名。在线发行同时搜索基线和增量索引，从权威核对所请求发行的精确成员。 [实际检索证据](SEARCH_VERIFICATION.md#已发布知识查询)
+`GET /api/v2/search/reference/releases/{sequence}/knowledge?q={keyword}&limit={limit}` 通过搜索服务及参考网关提供精确知识版本引用。要求 `knowledge.search.read`、`knowledge.membership.read` 及当前空间成员权限。搜索先在独立索引召回最多 25 个候选，再用同一调用者令牌批量校验精确版本。200 返回 `sequence` 和 `references`。响应禁止缓存。参数错误返回 400，无权返回 401 或 403，未知发行返回 404，依赖失联返回 503。已安装的历史发行查询自己登记的别名。在线发行同时搜索指定继承基线和增量索引，再从权威核对所请求发行的精确成员。 [实际检索证据](SEARCH_VERIFICATION.md#已发布知识查询)
 
 ## 在线图谱
 

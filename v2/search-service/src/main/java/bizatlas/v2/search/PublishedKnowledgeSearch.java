@@ -7,6 +7,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -24,15 +25,17 @@ import tools.jackson.databind.ObjectMapper;
 @ConditionalOnProperty(prefix = "bizatlas.search.publication", name = "enabled", havingValue = "true")
 class PublishedKnowledgeSearch {
     private static final int MAX_CANDIDATES = 25;
+    private static final int MAX_HISTORICAL_ALIASES = 32;
     private static final int JSON_LIMIT_BYTES = 64 * 1024;
     private static final long FIRST_ONLINE_SEQUENCE = 1_000_000_000L;
     private static final Pattern ID = Pattern.compile("[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+");
+    private static final Pattern BASELINE_ALIAS =
+            Pattern.compile("bizatlas-v2-reference-sandbox-[a-z0-9][a-z0-9-]{0,23}-r([1-9][0-9]{0,8})");
     private final HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2)).build();
     private final ObjectMapper json;
     private final URI elastic;
-    private final URI baseline;
     private final URI onlineWithBaseline;
-    private final long baselineSequence;
+    private final Map<Long, URI> historical;
     private final URI authority;
     private final String apiKey;
 
@@ -41,7 +44,8 @@ class PublishedKnowledgeSearch {
                              @Value("${bizatlas.search.publication.index}") String index,
                              @Value("${bizatlas.search.publication.api-key}") String apiKey,
                              @Value("${bizatlas.search.publication.authority}") URI authority,
-                             @Value("${bizatlas.search.publication.baseline-alias}") String baselineAlias) {
+                             @Value("${bizatlas.search.publication.baseline-alias}") String baselineAlias,
+                             @Value("${bizatlas.search.publication.historical-aliases}") String historicalAliases) {
         if (!SearchEndpoint.isAllowed(elastic) || !SearchEndpoint.isAllowed(authority)
                 || !"127.0.0.1".equals(elastic.getHost()) || !"127.0.0.1".equals(authority.getHost())
                 || !index.matches("bizatlas-v2-knowledge-sandbox-[a-z0-9-]{1,24}") || !apiKey.matches("[A-Za-z0-9+/=]{1,512}")) {
@@ -49,22 +53,36 @@ class PublishedKnowledgeSearch {
         }
         this.json = json;
         this.elastic = endpoint(elastic, index);
-        if (baselineAlias.isEmpty()) {
-            baseline = null;
-            onlineWithBaseline = this.elastic;
-            baselineSequence = 0;
-        } else {
-            var installed = Pattern.compile("bizatlas-v2-reference-sandbox-[a-z0-9][a-z0-9-]{0,23}-r([1-9][0-9]{0,8})").matcher(baselineAlias);
-            if (!installed.matches()) {
-                throw new IllegalArgumentException("参考全文基线必须指定已安装的隔离发行别名");
-            }
-            baselineSequence = Long.parseLong(installed.group(1));
-            baseline = endpoint(elastic, baselineAlias);
-            // 分片内词频会让新发布的小索引在合并排名时失真，在线查询使用全局词频。
-            onlineWithBaseline = URI.create(endpoint(elastic, baselineAlias + "," + index) + "&search_type=dfs_query_then_fetch");
+        var configured = new HashMap<Long, URI>();
+        if (!baselineAlias.isEmpty()) {
+            addHistorical(configured, elastic, baselineAlias);
         }
+        if (!historicalAliases.isEmpty()) {
+            var aliases = historicalAliases.split(",", -1);
+            if (aliases.length > MAX_HISTORICAL_ALIASES) {
+                throw new IllegalArgumentException("历史发行全文别名数量超出范围");
+            }
+            for (String alias : aliases) {
+                addHistorical(configured, elastic, alias.strip());
+            }
+        }
+        historical = Map.copyOf(configured);
+        // 在线只继承明确登记的基线，跨分片查询使用全局词频以保持新旧排名可比。
+        onlineWithBaseline = baselineAlias.isEmpty() ? this.elastic
+                : URI.create(endpoint(elastic, baselineAlias + "," + index) + "&search_type=dfs_query_then_fetch");
         this.authority = authority;
         this.apiKey = apiKey;
+    }
+
+    private static void addHistorical(Map<Long, URI> aliases, URI origin, String alias) {
+        var installed = BASELINE_ALIAS.matcher(alias);
+        if (!installed.matches()) {
+            throw new IllegalArgumentException("参考全文基线必须指定已安装的隔离发行别名");
+        }
+        long sequence = Long.parseLong(installed.group(1));
+        if (aliases.putIfAbsent(sequence, endpoint(origin, alias)) != null) {
+            throw new IllegalArgumentException("同一历史发行只能配置一个全文别名");
+        }
     }
 
     private static URI endpoint(URI origin, String target) {
@@ -100,12 +118,7 @@ class PublishedKnowledgeSearch {
                 "sort", List.of(Map.of("_score", "desc"), Map.of("knowledgeId", "asc"), Map.of("version", "desc")),
                 "query", Map.of("bool", Map.of("filter", filters, "must_not", Map.of("term", Map.of("state", "WITHDRAWN")), "must", Map.of("multi_match",
                         Map.of("query", text, "fields", List.of("title^3", "indexedText"))))));
-        URI index = elastic;
-        if (sequence == baselineSequence) {
-            index = baseline;
-        } else if (sequence >= FIRST_ONLINE_SEQUENCE) {
-            index = onlineWithBaseline;
-        }
+        URI index = sequence >= FIRST_ONLINE_SEQUENCE ? onlineWithBaseline : historical.getOrDefault(sequence, elastic);
         var reply = read(request(index, "ApiKey " + apiKey, query, Duration.ofSeconds(3)), false);
         var hits = reply.path("hits").path("hits");
         if (reply.path("timed_out").asBoolean(true) || !hits.isArray() || hits.size() > MAX_CANDIDATES) {
