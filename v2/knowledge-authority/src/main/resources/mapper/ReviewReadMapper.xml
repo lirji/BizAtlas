@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="bizatlas.v2.authority.infrastructure.ReviewReadMapper">
+    <select id="queue" resultType="bizatlas.v2.authority.application.ReviewReadStore$Entry">
+        SELECT r.id AS review_id,r.draft_id,r.revision,r.status,JSON_UNQUOTE(JSON_EXTRACT(r.payload,'$.title')) AS title,
+            r.created_at AS submitted_at
+        FROM editor_review r WHERE r.workspace_id=#{actor.workspaceId} AND r.status IN ('SUBMITTED','APPROVED')
+        ORDER BY r.id DESC LIMIT 100
+    </select>
+    <select id="snapshot" resultType="bizatlas.v2.authority.application.ReviewReadStore$Snapshot">
+        SELECT r.id AS review_id,r.draft_id,r.revision,r.status,r.reason,CAST(r.payload AS CHAR) AS payload,
+            m.sequence_no AS sequence,k.stable_id AS knowledge_id,v.version_no AS version,
+            d.base_release AS base_sequence,b.stable_id AS base_id,bv.version_no AS base_version,r.created_at AS submitted_at
+        FROM editor_review r JOIN knowledge_draft d ON d.workspace_id=r.workspace_id AND d.author_account_id=r.author_account_id AND d.id=r.draft_id
+        LEFT JOIN release_manifest m ON m.id=r.manifest_id AND m.workspace_id=r.workspace_id AND m.channel='EXPLORE'
+        LEFT JOIN knowledge_version v ON v.id=r.knowledge_version_id
+        LEFT JOIN knowledge_item k ON k.id=v.item_id AND k.workspace_id=r.workspace_id
+        LEFT JOIN knowledge_version bv ON bv.id=d.base_version_id
+        LEFT JOIN knowledge_item b ON b.id=bv.item_id AND b.workspace_id=r.workspace_id
+        WHERE r.workspace_id=#{actor.workspaceId} AND r.id=#{reviewId}
+    </select>
+    <sql id="reviewImages">
+        FROM editor_review r JOIN draft_illustration i ON i.workspace_id=r.workspace_id AND i.author_account_id=r.author_account_id
+            AND i.draft_id=r.draft_id
+        WHERE r.workspace_id=#{actor.workspaceId} AND r.id=#{reviewId} AND JSON_CONTAINS(r.asset_ids,JSON_QUOTE(i.id),'$')
+    </sql>
+    <select id="images" resultType="bizatlas.v2.authority.application.ReviewIntakeSource$Image">
+        SELECT i.id,i.caption,i.alt_text AS alt,i.reuse_code AS reuse,i.source_url,i.permission_note
+        <include refid="reviewImages"/> ORDER BY i.created_at,i.id
+    </select>
+    <select id="image" resultType="bizatlas.v2.authority.application.ReviewReadStore$Preview">
+        SELECT i.image_bytes AS bytes <include refid="reviewImages"/> AND i.id=#{asset}
+    </select>
+</mapper>

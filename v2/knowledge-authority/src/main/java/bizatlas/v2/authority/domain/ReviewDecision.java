@@ -28,7 +28,12 @@ public record ReviewDecision(long reviewId, UUID key, Action action, String reas
 
     /** 已批准的快照可以退回，必须先有送审快照才能批准。 */
     public boolean canApplyTo(String current) {
-        return SUBMITTED.equals(current) || (action == Action.REJECT && Action.APPROVE.status.equals(current));
+        return awaitingDecision(current) || (action == Action.REJECT && Action.APPROVE.status.equals(current));
+    }
+
+    /** 待决定状态也用来提示审核详情中可执行的批准动作。 */
+    public static boolean awaitingDecision(String current) {
+        return SUBMITTED.equals(current);
     }
 
     public enum Action {

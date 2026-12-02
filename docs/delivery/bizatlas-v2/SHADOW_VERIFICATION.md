@@ -47,6 +47,12 @@ Keycloak 26.8.2 使用独立 MySQL 库。浏览器经 Authorization Code + PKCE 
 
 作者通过生产接口保存第二个工作修订后，治理端仍能按冻结的第一版完成独立批准和探索发布。生产进程停止后，已经提交的命令仍返回原回执，新送审收到 503。首轮演练库缺少现有保存契约依赖的 `release_head`，补齐后复验通过。运行证据为 `.runtime/bizatlas-v2/review-intake-r81.log` 及同名 `-receipt.json`。 [契约](CONTRACTS.md#审核决定迁移演练)
 
+使用同一演练已产生的精确回执，从治理出箱实际发送到 RocketMQ，再由搜索服务读取权威正文并建立 Elasticsearch 全文投影。索引的标识、版次、起始发行、正文摘要与冻结稿一致。中文全文查得一项，仍为作者保存第二版前已冻结并批准的内容。证据为 `.runtime/bizatlas-v2/production-release-index-r81.log` 及同名 `-receipt.json`。 [增量搜索投影](SEARCH_VERIFICATION.md#发布事件增量索引)
+
+## 审核浏览
+
+在独立 MySQL 副本中以 JWT 实际读取待办、历史冻结详情和审核原 PNG。已发行单从待办移除，详情保留 R81 起草基准及已发行精确引用。批准提示依实际 JWT 作用域和人员独立性变化。未绑定、只读成员和缺 scope 被拒，串用另一审核单的图返回 404。模拟当前身份绑定失效时，在途预览等待策略提交后返回 403，响应未披露字节，另一仍有权成员可继续读取。记录在 `.runtime/bizatlas-v2/review-read-r81.log` 及同名 `-receipt.json`。 [契约](CONTRACTS.md#审核决定迁移演练)
+
 ## 规划与历史修订
 
 从已核对的 R81 副本复制项目、项目快照及四张身份和授权依赖表。规划服务专用 MySQL 账号仅获 SELECT。真实项目所有者通过隔离 JWT 访问 V2，同一人的 20 项列表与 V1 接口完全一致，抽取项目历史修订 1 和当前修订 2 的 JSON 上下文等值。
