@@ -1,0 +1,17 @@
+{
+  "mappings": {
+    "dynamic": "strict",
+    "properties": {
+      "workspace": {"type": "keyword"},
+      "sequence": {"type": "long"},
+      "knowledgeId": {"type": "keyword"},
+      "version": {"type": "long"},
+      "eventId": {"type": "keyword"},
+      "policyEpoch": {"type": "long"},
+      "inputSha256": {"type": "keyword"},
+      "title": {"type": "text", "analyzer": "smartcn"},
+      "indexedText": {"type": "text", "analyzer": "smartcn"},
+      "truncated": {"type": "boolean"}
+    }
+  }
+}

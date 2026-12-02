@@ -9,11 +9,16 @@ import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
+import tools.jackson.databind.ObjectMapper;
 
 /** 独立启动参考目录的召回服务，精确知识版本仍由业务权威查询。 */
 @SpringBootApplication
 public class SearchApplication {
-    public static void main(String[] args) {
+    public static void main(String[] args) throws Exception {
+        if (args.length == 1 && "consume-publication".equals(args[0])) {
+            System.out.println(new PublicationProjection(new ObjectMapper()).consume());
+            return;
+        }
         SpringApplication.run(SearchApplication.class, args);
     }
 

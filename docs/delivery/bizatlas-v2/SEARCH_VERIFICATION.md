@@ -36,3 +36,9 @@
 ## 精确卡片取证
 
 权威端按独立投影 scope、活跃身份绑定和当前空间权限读取 MySQL 派生索引文本。每次返回精确发行、知识版本、输入摘要和披露修订，并禁止缓存。实际对照原 R81 卡片与探索发布的第二版。普通成员 scope、未绑定身份和错误发行收到拒绝。读取开始后若有精确版本正在撤回，调用等待约 1.80 秒并返回 404，无关 R81 卡片仍可读。证据为 `.runtime/bizatlas-v2/search-document-authority-r81.log` 及同名 `-receipt.json`。 [权威接口](CONTRACTS.md#权威精确成员检查)
+
+## 发布事件增量索引
+
+用 `v2/elasticsearch/knowledge-publication-index.json` 建立独立 `bizatlas-v2-knowledge-sandbox-*` 索引。为投影器发放仅限该索引的 `create_doc` 和 `read` API Key。配置实际回环 Elasticsearch、权威、RocketMQ，注入带 `knowledge.projection.read` 的内部令牌后运行 `search-service` 制品的 `consume-publication` 命令。索引保存精确发行、知识版本、原输入摘要、事件及搜索文本。索引新建成功或同一精确正文已存在后才确认消费。 [发布事件](../../../v2/knowledge-authority/events/knowledge-version-published-v1.schema.json)
+
+在真实 RocketMQ 中消费本次探索发布的第一版。先验证错误 scope、Elasticsearch 失联均保留待消费状态和空索引。恢复后核对 Elasticsearch `_source` 的事件及 MySQL 摘要。再次物理投递同一事件，仍是一份文档且 Elasticsearch 版本保持不变。证据为 `.runtime/bizatlas-v2/search-publication-consumer-r81.log` 及同名 `-receipt.json`。该批完成增量索引，查询披露和撤回消费继续实施。
