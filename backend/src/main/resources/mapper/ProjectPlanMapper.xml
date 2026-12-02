@@ -1,22 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="bizatlas.ProjectPlanMapper">
+<mapper namespace="bizatlas.planning.ProjectPlanMapper">
   <sql id="projectColumns">
     id, project_key AS `key`, title, release_sequence AS `release`, lock_version AS revision
   </sql>
-  <select id="list" resultType="bizatlas.ProjectPlanMapper$Project">
+  <select id="list" resultType="bizatlas.planning.ProjectPlanMapper$Project">
     SELECT <include refid="projectColumns"/> FROM project
     WHERE workspace_id=#{scope.workspace} AND owner_id=#{scope.owner} ORDER BY id DESC LIMIT #{limit}
   </select>
-  <select id="project" resultType="bizatlas.ProjectPlanMapper$Project">
+  <select id="project" resultType="bizatlas.planning.ProjectPlanMapper$Project">
     SELECT <include refid="projectColumns"/> FROM project
     WHERE workspace_id=#{scope.workspace} AND owner_id=#{scope.owner} AND project_key=#{key}
   </select>
-  <select id="snapshot" resultType="bizatlas.ProjectPlanMapper$Snapshot">
+  <select id="snapshot" resultType="bizatlas.planning.ProjectPlanMapper$Snapshot">
     SELECT sequence_no AS revision, CAST(snapshot_json AS CHAR) AS data
     FROM project_snapshot WHERE project_id=#{project} AND sequence_no=#{revision}
   </select>
-  <select id="replay" resultType="bizatlas.ProjectPlanMapper$Snapshot">
+  <select id="replay" resultType="bizatlas.planning.ProjectPlanMapper$Snapshot">
     SELECT sequence_no AS revision, CAST(snapshot_json AS CHAR) AS data
     FROM project_snapshot WHERE project_id=#{project} AND request_key=#{request}
   </select>

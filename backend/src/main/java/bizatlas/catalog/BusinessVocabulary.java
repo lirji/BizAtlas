@@ -1,10 +1,10 @@
-package bizatlas;
+package bizatlas.catalog;
 
 import java.util.List;
 import java.util.Map;
 
 /** 助手与规划共用业务术语，命中目标仍须存在于本次可读发行。 */
-final class BusinessVocabulary {
+public final class BusinessVocabulary {
     private static final Map<String, List<String>> ALIASES = Map.ofEntries(
             Map.entry("module.ecommerce.merchant", List.of("多商家", "多卖家", "商户入驻", "商家退店", "店铺停业")),
             Map.entry("module.ecommerce.store", List.of("多商家", "多门店", "独立店铺", "店铺退出", "退店保证金", "店铺停业", "保证金退回", "暂停接单", "停接单", "商户停业")),
@@ -79,7 +79,8 @@ final class BusinessVocabulary {
 
     private BusinessVocabulary() {}
 
-    static List<String> aliases(String module) {
+    /** 单个已知系统的别名供检索和规划共享。 */
+    public static List<String> aliases(String module) {
         return ALIASES.getOrDefault(module, List.of());
     }
 }

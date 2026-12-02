@@ -1,4 +1,7 @@
-package bizatlas;
+package bizatlas.planning;
+
+import bizatlas.AtlasRead;
+import bizatlas.catalog.BusinessVocabulary;
 
 import static bizatlas.common.JsonFields.fields;
 import static bizatlas.common.JsonFields.textField;
@@ -8,7 +11,7 @@ import static bizatlas.common.Rows.string;
 import java.util.*;
 import java.util.regex.Pattern;
 
-import static bizatlas.ProjectPlans.Decision.*;
+import static bizatlas.planning.ProjectPlans.Decision.*;
 
 /** 从固定发行的可读模块和关系推导研究选型，用户输入始终保留在当前服务内。 */
 final class ProjectAdvisor {
@@ -132,8 +135,8 @@ final class ProjectAdvisor {
             var targets = membership.getOrDefault(to, List.of());
             // 已选系统内部的关系仍在系统详情可见。此处提示尚无覆盖的跨系统依赖。
             if (targets.isEmpty() || targets.stream().anyMatch(m -> active.contains(m.key()) && !excluded.contains(m.key()))) continue;
-            var source = view.index().get(from);
-            var target = view.index().get(to);
+            var source = view.versionRecord(from);
+            var target = view.versionRecord(to);
             if (source == null || target == null) continue;
             boolean excludedTarget = targets.stream().allMatch(m -> excluded.contains(m.key()));
             var choices = targets.stream().filter(m -> !excluded.contains(m.key())).map(m -> m.choice(UNCONFIRMED)).toList();

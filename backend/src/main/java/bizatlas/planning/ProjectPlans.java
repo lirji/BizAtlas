@@ -1,4 +1,8 @@
-package bizatlas;
+package bizatlas.planning;
+
+import bizatlas.AtlasRead;
+import bizatlas.ExploreRead;
+import com.fasterxml.jackson.annotation.JsonValue;
 
 import bizatlas.identity.PolicyFence;
 
@@ -12,17 +16,28 @@ import tools.jackson.databind.ObjectMapper;
 import java.util.*;
 import java.util.regex.Pattern;
 
-import static bizatlas.ProjectPlanMapper.*;
+import static bizatlas.planning.ProjectPlanMapper.*;
 
 /** 保存独立的项目决定。项目只固定发行和系统键，知识始终通过授权读取。 */
 @Service
 class ProjectPlans {
     private static final int MAX_SYSTEMS = 12;
     private static final int MAX_PROJECTS_PER_LIST = 50;
+    private static final String INVALID_RELEASE = "请选择固定的探索发行";
+    private static final String INVALID_REVISION = "项目修订无效";
     private static final Pattern KEY = Pattern.compile("[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}");
     private static final Pattern CATALOG_KEY = Pattern.compile("[a-z][a-z0-9.-]{0,120}");
 
-    enum Decision { REQUIRED, RECOMMENDED, OPTIONAL, UNCONFIRMED }
+    /** 历史项目快照及 API 以稳定业务码持久化选型决定。 */
+    enum Decision {
+        REQUIRED("REQUIRED"), RECOMMENDED("RECOMMENDED"), OPTIONAL("OPTIONAL"), UNCONFIRMED("UNCONFIRMED");
+
+        private final String code;
+
+        Decision(String code) { this.code = code; }
+
+        @JsonValue String code() { return code; }
+    }
     record Choice(String topic, String module, Decision decision) {}
     record Brief(String goal, String background, String industry, String mode, String terminal, String role, List<Choice> systems) {}
     record Create(String title, long release, Brief context) {}
@@ -53,8 +68,8 @@ class ProjectPlans {
 
     /** 推荐只读取项目相同用途的发行，不保存或替用户确认选型。 */
     ProjectAdvisor.Advice recommend(String login, String workspace, Recommend input) {
-        if (input == null || input.release() < 1 || input.release() > 4_294_967_295L) {
-            throw ApiError.invalid("请选择固定的探索发行");
+        if (input == null || !AtlasRead.validVersion(input.release())) {
+            throw ApiError.invalid(INVALID_RELEASE);
         }
         var brief = checked(input.context());
         return policy.protect(epoch -> {
@@ -66,7 +81,7 @@ class ProjectPlans {
     /** 采用客户端稳定请求 ID 创建，使同一操作在响应丢失后可以安全重放。 */
     Plan create(String login, String workspace, String key, Create create) {
         validateKey(key);
-        if (create == null || create.release() < 1 || create.release() > 4_294_967_295L) throw ApiError.invalid("请选择固定的探索发行");
+        if (create == null || !AtlasRead.validVersion(create.release())) throw ApiError.invalid(INVALID_RELEASE);
         String title = text(create.title(), 240, true);
         Brief brief = checked(create.context());
         return policy.change(() -> {
@@ -92,7 +107,7 @@ class ProjectPlans {
     Plan save(String login, String workspace, String key, int expected, String request, Brief input) {
         validateKey(key);
         validateKey(request);
-        if (expected < 1 || expected == Integer.MAX_VALUE) throw ApiError.invalid("项目修订无效");
+        if (expected < 1 || expected == Integer.MAX_VALUE) throw ApiError.invalid(INVALID_REVISION);
         Brief brief = checked(input);
         return policy.change(() -> {
             var access = access(login, workspace);
@@ -113,7 +128,7 @@ class ProjectPlans {
 
     Plan read(String login, String workspace, String key, Integer revision, boolean export) {
         validateKey(key);
-        if (revision != null && revision < 1) throw ApiError.invalid("项目修订无效");
+        if (revision != null && revision < 1) throw ApiError.invalid(INVALID_REVISION);
         return policy.protect(epoch -> {
             var access = access(login, workspace);
             var project = require(access.scope(), key);

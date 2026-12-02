@@ -1,4 +1,4 @@
-package bizatlas;
+package bizatlas.planning;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;

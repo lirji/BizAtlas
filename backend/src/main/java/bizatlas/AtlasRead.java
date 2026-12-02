@@ -31,7 +31,7 @@ import java.util.stream.Collectors;
 
 /** 从单一发行和权限快照读取数据，关系、地图、搜索和交互共用投影。 */
 @Service
-class AtlasRead {
+public class AtlasRead {
     private static final long MAX_VERSION = 4_294_967_295L;
     private static final Pattern CARD_ID = Pattern.compile("[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+");
     private static final Set<String> EXPLORE_PURPOSES = Set.of("EXPLORATION", "RESEARCH", "DESIGN_REFERENCE");
@@ -76,7 +76,7 @@ class AtlasRead {
     }
 
     /** 项目在调用方持有权限栅栏的事务内读取固定探索发行。 */
-    View projectView(PolicyFence.Access space, String login, long epoch, long sequence) {
+    public View projectView(PolicyFence.Access space, String login, long epoch, long sequence) {
         var release = mapper.release(space.id(), "EXPLORE", sequence);
         if (release == null) throw ApiError.missing();
         return new View(space, "EXPLORE", release, null, login, epoch, "", true);
@@ -94,11 +94,16 @@ class AtlasRead {
         return value;
     }
 
-    record Ref(String workspace, String id, long version) {}
+    /** 兼容持久化的无符号发行号范围。 */
+    public static boolean validVersion(long value) {
+        return value > 0 && value <= MAX_VERSION;
+    }
+
+    public record Ref(String workspace, String id, long version) {}
     record Context(String workspace, String channel, long sequence, String selection, String taxonomyVersion) {}
     record Page<T>(List<T> items, String nextCursor) {}
 
-    final class View {
+    public final class View {
         final PolicyFence.Access space;
         final String channel;
         final long manifest;
@@ -142,7 +147,12 @@ class AtlasRead {
             return cardIndex;
         }
 
-        List<Map<String, Object>> edges() {
+        /** 编排只需要当前发行中可读的端点，以版本行键定位。 */
+        public Map<String, Object> versionRecord(long rowId) {
+            return index().get(rowId);
+        }
+
+        public List<Map<String, Object>> edges() {
             if (edgeList == null) edgeList = mapper.edges(manifest, space.id(), channel);
             return edgeList;
         }
@@ -154,7 +164,7 @@ class AtlasRead {
 
         List<Map<String, Object>> history(String id) { return mapper.versions(space.id(), channel, id); }
 
-        Ref ref(Map<String, Object> record) { return new Ref(space.key(), string(record, "id"), number(record, "version")); }
+        public Ref ref(Map<String, Object> record) { return new Ref(space.key(), string(record, "id"), number(record, "version")); }
 
         Map<String, Object> summary(Map<String, Object> card) {
             var body = node(card.get("body"));
@@ -191,13 +201,13 @@ class AtlasRead {
             return aliasRows;
         }
 
-        JsonNode catalog() {
+        public JsonNode catalog() {
             if (catalog == null) catalog = node(mapper.catalog(manifest, space.id()));
             return catalog;
         }
 
         /** 预览、菜单从同一发行读取。引用只能解析到可读的精确卡片。 */
-        JsonNode decode(Object value) { return node(value); }
+        public JsonNode decode(Object value) { return node(value); }
 
         JsonNode design() {
             if (design == null) design = node(mapper.design(manifest, space.id()));
@@ -215,7 +225,7 @@ class AtlasRead {
             return "ux.order.list@1".equals(exact) ? legacyOrderDesign : design().path("structured").path(exact);
         }
 
-        Map<String, Object> byExactRef(String reference) {
+        public Map<String, Object> byExactRef(String reference) {
             // 全部专题共用已授权的发行卡片索引，避免每个系统重复扫描整批知识。
             if (exactCardIndex == null) {
                 exactCardIndex = cards().stream().collect(Collectors.toMap(

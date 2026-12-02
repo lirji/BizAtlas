@@ -1,5 +1,7 @@
 package bizatlas;
 
+import bizatlas.catalog.BusinessVocabulary;
+
 import static bizatlas.catalog.SearchText.normalize;
 import static bizatlas.common.JsonFields.fields;
 import static bizatlas.common.JsonFields.strings;

@@ -28,7 +28,7 @@ import bizatlas.AtlasRead.View;
 
 /** 构造目录和全文检索读模型。专题编排与业务能力层级分别读取。 */
 @Component
-class ExploreRead {
+public class ExploreRead {
     private static final String ATLAS = "atlas";
     private static final String SOLUTION_PACK_PREFIX = "pkg.solution.";
     private static final List<String> CORE_TOPIC_ORDER = List.of("ecommerce", "marketing", "discovery", "b-end", "c-end",
@@ -283,7 +283,7 @@ class ExploreRead {
     }
 
     /** 项目复用总览的精确成员及当前披露规则，无须复制资料到项目表。 */
-    Map<String, Object> projectModule(View view, String topic, String key) {
+    public Map<String, Object> projectModule(View view, String topic, String key) {
         for (var group : view.catalog().path("topics").path(topic).path("moduleGroups")) {
             for (var module : group.path("modules")) {
                 if (!key.equals(textField(module, "key"))) continue;
