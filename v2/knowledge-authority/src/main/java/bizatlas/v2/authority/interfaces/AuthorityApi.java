@@ -262,6 +262,8 @@ class AuthorityApi {
                             .requestMatchers(HttpMethod.GET, DOCUMENT, WITHDRAWAL).hasAuthority(PROJECTION_SCOPE)
                             .requestMatchers(HttpMethod.GET, DOCUMENTS).hasAuthority(REBUILD_SCOPE)
                             .requestMatchers(HttpMethod.GET, GraphAuthorityApi.TOPOLOGY).hasAuthority(GraphAuthorityApi.REBUILD_SCOPE)
+                            .requestMatchers(HttpMethod.GET, HistoryAuthorityApi.OWNER).access(
+                                    AllAuthoritiesAuthorizationManager.hasAllAuthorities(READ_SCOPE, HistoryAuthorityApi.SCOPE))
                             .requestMatchers(HttpMethod.GET, ReviewReadApi.QUEUE, ReviewReadApi.DETAIL, ReviewReadApi.IMAGE)
                                 .hasAuthority(ReviewReadApi.SCOPE)
                             .requestMatchers(HttpMethod.GET, ROOT + "/**").hasAuthority(READ_SCOPE)
@@ -269,6 +271,8 @@ class AuthorityApi {
                             .requestMatchers(HttpMethod.POST, GraphAuthorityApi.DETAIL).hasAuthority(READ_SCOPE)
                             .requestMatchers(HttpMethod.POST, AnswerAuthorityApi.PATH).access(
                                     AllAuthoritiesAuthorizationManager.hasAllAuthorities(READ_SCOPE, AnswerAuthorityApi.SCOPE))
+                            .requestMatchers(HttpMethod.POST, HistoryAuthorityApi.VERIFY).access(
+                                    AllAuthoritiesAuthorizationManager.hasAllAuthorities(READ_SCOPE, HistoryAuthorityApi.SCOPE))
                             .requestMatchers(HttpMethod.POST, MEMBER_BATCH).hasAuthority(READ_SCOPE)
                             .requestMatchers(HttpMethod.POST, GovernanceApi.WITHDRAW_PATH).hasAuthority(GovernanceApi.WITHDRAW_SCOPE)
                             .requestMatchers(HttpMethod.POST, GovernanceApi.DECISION_PATH).hasAuthority(GovernanceApi.DECISION_SCOPE)

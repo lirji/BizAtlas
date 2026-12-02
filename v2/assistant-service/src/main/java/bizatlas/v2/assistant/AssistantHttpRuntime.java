@@ -1,5 +1,7 @@
 package bizatlas.v2.assistant;
 
+import bizatlas.v2.assistant.history.AssistantHistoryApi;
+import bizatlas.v2.assistant.history.AssistantHistoryConfiguration;
 import jakarta.servlet.DispatcherType;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.WebApplicationType;
@@ -19,7 +21,7 @@ import org.springframework.security.web.SecurityFilterChain;
 @Configuration(proxyBeanMethods = false)
 @EnableAutoConfiguration
 @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
-@Import(AssistantReadApi.class)
+@Import({AssistantReadApi.class, AssistantHistoryConfiguration.class})
 class AssistantHttpRuntime {
     /** 按回环端口启动读服务，避免把同一进程的 MCP 配置暴露到 HTTP。 */
     static void serve() {
@@ -53,6 +55,9 @@ class AssistantHttpRuntime {
                         .requestMatchers(HttpMethod.POST, AssistantReadApi.ANSWER, AssistantReadApi.ANSWER_STREAM).access(
                                 AllAuthoritiesAuthorizationManager.hasAllAuthorities("SCOPE_assistant.explain",
                                         "SCOPE_knowledge.membership.read", "SCOPE_knowledge.search.read", "SCOPE_knowledge.assistant.context"))
+                        .requestMatchers(HttpMethod.GET, AssistantHistoryApi.SESSIONS, AssistantHistoryApi.DETAILS).access(
+                                AllAuthoritiesAuthorizationManager.hasAllAuthorities("SCOPE_assistant.history.read",
+                                        "SCOPE_knowledge.membership.read", "SCOPE_knowledge.assistant.history"))
                         .anyRequest().denyAll())
                 .oauth2ResourceServer(server -> server.jwt(Customizer.withDefaults()))
                 .build();

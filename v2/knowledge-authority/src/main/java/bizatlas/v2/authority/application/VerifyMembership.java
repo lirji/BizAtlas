@@ -132,6 +132,16 @@ public class VerifyMembership {
         return protect(subject, repository::headSequence);
     }
 
+    /** 当前账号经外部身份映射后才可作为会话所有人。 */
+    public Read<MembershipRepository.HistoryOwner> historyOwner(IdentitySubject subject) {
+        return protect(subject, () -> repository.historyOwner(subject));
+    }
+
+    /** 校验历史这一批引用及来源，保护旧回答的完整披露。 */
+    public Read<Boolean> verifyHistory(IdentitySubject subject, List<ExactKnowledge> references) {
+        return protect(subject, () -> references.stream().allMatch(repository::historySourcesAllowed));
+    }
+
     private <T> Read<T> protect(IdentitySubject subject, Supplier<T> load) {
         for (int attempt = 0; attempt < 2; attempt++) {
             var checked = Objects.requireNonNull(transaction.execute(status -> {

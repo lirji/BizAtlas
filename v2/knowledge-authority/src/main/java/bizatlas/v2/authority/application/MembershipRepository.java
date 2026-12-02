@@ -17,6 +17,9 @@ public interface MembershipRepository {
     /** 核对受信身份绑定及活跃账号的空间级读取权限。 */
     boolean mayReadReference(IdentitySubject subject);
 
+    /** 为独立会话服务解析绑定后的内部所有人，保留旧会话账号映射。 */
+    HistoryOwner historyOwner(IdentitySubject subject);
+
     /** 固定到同一工作空间、频道、发行和知识修订。 */
     boolean isMember(ExactKnowledge reference);
 
@@ -38,6 +41,9 @@ public interface MembershipRepository {
     /** 读取权威已生成的搜索输入及摘要，撤回或缺少精确文档时返回空。 */
     SearchDocument searchDocument(ExactKnowledge reference);
 
+    /** 旧回答包含来源内容，按旧契约重新核对精确成员及当前来源许可。 */
+    boolean historySourcesAllowed(ExactKnowledge reference);
+
     /** 从精确发行按稳定标识顺序读取当前可投影的文本，保留缺项供完整性检查。 */
     List<SearchRow> searchRows(long sequence, String after, int limit);
 
@@ -58,4 +64,5 @@ public interface MembershipRepository {
     record GraphEdge(String ref, String source, String target) {}
     record GraphDetail(String ref, String source, String target, String type, String reason, String conditionsJson,
                        String strength, String declaredLevel, String sourceTitle, String targetTitle) {}
+    record HistoryOwner(long spaceId, long accountId) {}
 }

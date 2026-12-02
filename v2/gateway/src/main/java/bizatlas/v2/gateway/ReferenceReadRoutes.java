@@ -34,6 +34,8 @@ class ReferenceReadRoutes {
     static final String CALCULATE = "/api/v2/assistant/reference/releases/{sequence}/calculations/{id}/{version}";
     static final String ANSWER = "/api/v2/assistant/reference/releases/{sequence}/answers";
     static final String ANSWER_STREAM = ANSWER + "/stream";
+    static final String HISTORY = "/api/v2/assistant/reference/sessions";
+    static final String HISTORY_DETAIL = HISTORY + "/{sessionId}";
     private static final int EXPLANATION_TIMEOUT_MS = 70_000;
     private static final int CALCULATION_TIMEOUT_MS = 10_000;
     private static final int KNOWLEDGE_SEARCH_TIMEOUT_MS = 10_000;
@@ -87,6 +89,9 @@ class ReferenceReadRoutes {
                 .route("assistant-reference-answer", route -> route.path(ANSWER, ANSWER_STREAM).and().method(HttpMethod.POST)
                         .filters(filters -> protect(filters, "assistant-reference-answer", "forward:" + ASSISTANT_FAILURE))
                         .metadata(RouteMetadataUtils.RESPONSE_TIMEOUT_ATTR, EXPLANATION_TIMEOUT_MS).uri(origin))
+                .route("assistant-reference-history", route -> route.path(HISTORY, HISTORY_DETAIL).and().method(HttpMethod.GET)
+                        .filters(filters -> protect(filters, "assistant-reference-history", "forward:" + ASSISTANT_FAILURE))
+                        .metadata(RouteMetadataUtils.RESPONSE_TIMEOUT_ATTR, 10_000).uri(origin))
                 .build();
     }
 
@@ -95,6 +100,8 @@ class ReferenceReadRoutes {
     RouterFunction<ServerResponse> referenceFallback() {
         return RouterFunctions.route().GET(FAILURE, request -> ServerResponse.status(HttpStatus.SERVICE_UNAVAILABLE)
                 .bodyValue(Map.of("code", "REFERENCE_UNAVAILABLE")))
+                .GET(ASSISTANT_FAILURE, request -> ServerResponse.status(HttpStatus.SERVICE_UNAVAILABLE)
+                        .bodyValue(Map.of("code", "ASSISTANT_UNAVAILABLE")))
                 .POST(ASSISTANT_FAILURE, request -> ServerResponse.status(HttpStatus.SERVICE_UNAVAILABLE)
                         .bodyValue(Map.of("code", "ASSISTANT_UNAVAILABLE")))
                 .build();

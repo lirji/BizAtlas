@@ -70,7 +70,8 @@ public final class ReferenceAssistant {
         return question;
     }
 
-    static HttpClient transport() {
+    /** 下游读取沿同一回环调用约定，禁止重定向携带调用者凭据。 */
+    public static HttpClient transport() {
         return HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2))
                 .followRedirects(HttpClient.Redirect.NEVER).build();
     }
@@ -108,7 +109,8 @@ public final class ReferenceAssistant {
         }
     }
 
-    static String boundedUtf8(InputStream stream, int limit) throws IOException {
+    /** 在解析文本回执前限定读取字节。 */
+    public static String boundedUtf8(InputStream stream, int limit) throws IOException {
         byte[] bytes = stream.readNBytes(limit + 1);
         if (bytes.length > limit) {
             throw new IllegalArgumentException("输入超出本地参考分析的容量");
@@ -116,7 +118,8 @@ public final class ReferenceAssistant {
         return new String(bytes, StandardCharsets.UTF_8);
     }
 
-    static URI localOrigin(String name, String defaultValue) {
+    /** 回放进程只向已配置的回环地址转发合法凭据。 */
+    public static URI localOrigin(String name, String defaultValue) {
         var origin = URI.create(System.getenv().getOrDefault(name, defaultValue));
         if (!"http".equals(origin.getScheme()) || !"127.0.0.1".equals(origin.getHost())
                 || origin.getPort() < 1 || origin.getPort() > 65535 || origin.getRawUserInfo() != null
@@ -128,7 +131,7 @@ public final class ReferenceAssistant {
     }
 
     /** 对齐权威知识的无符号数据库编号及规范文本编码。 */
-    static boolean validExactNumber(String input) {
+    public static boolean validExactNumber(String input) {
         return input != null && input.matches("[1-9][0-9]{0,9}") && Long.parseLong(input) <= 0xffff_ffffL;
     }
 

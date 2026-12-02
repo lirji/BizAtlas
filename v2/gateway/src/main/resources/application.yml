@@ -82,6 +82,8 @@ resilience4j:
         timeout-duration: 70s
       assistant-reference-answer:
         timeout-duration: 70s
+      assistant-reference-history:
+        timeout-duration: 10s
       assistant-calculation:
         timeout-duration: 10s
       reference-knowledge-search:

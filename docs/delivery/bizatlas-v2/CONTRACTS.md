@@ -121,3 +121,7 @@
 `POST /api/v2/assistant/reference/releases/{sequence}/answers` 接受包含 1 至 128 字 `question` 的 JSON。助手、搜索与权威使用同一调用者 JWT，要求 `assistant.explain`、`knowledge.membership.read`、`knowledge.search.read` 和 `knowledge.assistant.context`。全文召回后，通过内部 `POST /api/v2/knowledge/reference/releases/{sequence}/answer-evidence` 一次读取最多四个精确版本的标题与至多 300 字摘录。模型选择候选编号，最终返回只使用二次核验的权威摘录和精确引用。没有候选时直接返回 `INSUFFICIENT_EVIDENCE`。检索和图谱解释共享两个模型并发槽，计算单独限额。
 
 同一路径加 `/stream` 使用 `text/event-stream`。`progress` 依次为 `SEARCHING`、`SELECTING_EVIDENCE` 和 `VERIFYING_SOURCES`，无候选时可直接结束搜索。成功的 `answer` 事件包含完整证据和实际 Token。证据撤回返回 409 或在已开始的流中以 `error` 事件交付 `{status,code}`。响应禁止缓存。 [实测](ASSISTANT_VERIFICATION.md#自动全文取证与进度流)
+
+## 助手历史回读
+
+启用历史库后，`GET /api/v2/assistant/reference/sessions` 和 `GET /api/v2/assistant/reference/sessions/{sessionId}` 经网关要求 `assistant.history.read`、`knowledge.membership.read` 及 `knowledge.assistant.history`。列表按原所有人和参考空间返回最多 100 个活动会话，详情最多返回最近 20 条已保存回合。通过知识权威匹配现有 OIDC 账号绑定，在同一披露修订核对旧回答涉及的精确版本和来源许可。失效回合返回原问题且 `answer` 为空。其他所有人的会话返回 404，无权返回 403，依赖失联时返回 503。成功响应禁止缓存。 [真实回读](ASSISTANT_VERIFICATION.md#旧会话恢复与授权)

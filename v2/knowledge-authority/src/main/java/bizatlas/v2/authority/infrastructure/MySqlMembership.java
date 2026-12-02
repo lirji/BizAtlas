@@ -38,6 +38,12 @@ class MySqlMembership implements MembershipRepository {
     }
 
     @Override
+    public HistoryOwner historyOwner(IdentitySubject subject) {
+        return mapper.historyOwner(subject.issuer().getBytes(StandardCharsets.UTF_8),
+                subject.value().getBytes(StandardCharsets.UTF_8), ExactKnowledge.WORKSPACE);
+    }
+
+    @Override
     public boolean isMember(ExactKnowledge ref) {
         return mapper.isMember(ExactKnowledge.WORKSPACE, ExactKnowledge.CHANNEL, ref.sequence(), ref.knowledgeId(), ref.version());
     }
@@ -71,6 +77,11 @@ class MySqlMembership implements MembershipRepository {
     @Override
     public SearchDocument searchDocument(ExactKnowledge reference) {
         return mapper.searchDocument(ExactKnowledge.WORKSPACE, ExactKnowledge.CHANNEL, reference);
+    }
+
+    @Override
+    public boolean historySourcesAllowed(ExactKnowledge reference) {
+        return mapper.historySourcesAllowed(ExactKnowledge.WORKSPACE, ExactKnowledge.CHANNEL, reference);
     }
 
     @Override

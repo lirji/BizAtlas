@@ -14,14 +14,18 @@
               AND g.domain_code='*' AND g.role_code IN ('ADMIN','READER')
         )
     </select>
-    <select id="mayReadBound" resultType="boolean">
-        SELECT EXISTS(
-            SELECT 1 FROM external_identity_binding b JOIN account a ON a.id=b.account_id
+    <sql id="boundMembership">
+            FROM external_identity_binding b JOIN account a ON a.id=b.account_id
             JOIN workspace_grant g ON g.account_id=a.id JOIN workspace w ON w.id=g.workspace_id
             WHERE b.issuer=#{issuer} AND b.subject=#{subject} AND b.state='ACTIVE'
               AND a.status='ACTIVE' AND w.workspace_key=#{space}
               AND g.domain_code='*' AND g.role_code IN ('ADMIN','READER')
-        )
+    </sql>
+    <select id="mayReadBound" resultType="boolean">
+        SELECT EXISTS(SELECT 1 <include refid="boundMembership"/>)
+    </select>
+    <select id="historyOwner" resultType="bizatlas.v2.authority.application.MembershipRepository$HistoryOwner">
+        SELECT DISTINCT w.id AS space_id,a.id AS account_id <include refid="boundMembership"/>
     </select>
     <select id="isMember" resultType="boolean">
         SELECT EXISTS(
@@ -122,6 +126,24 @@
         WHERE w.workspace_key=#{space} AND r.channel=#{channel} AND r.sequence_no=#{sequence} AND v.state&lt;&gt;'WITHDRAWN'
         <if test="after != null"> AND k.stable_id&gt;#{after} </if>
         ORDER BY k.stable_id LIMIT #{limit}
+    </select>
+    <select id="historySourcesAllowed" resultType="boolean">
+        SELECT EXISTS(
+          SELECT 1 FROM workspace w JOIN release_manifest r ON r.workspace_id=w.id
+          JOIN release_card rc ON rc.manifest_id=r.id
+          JOIN knowledge_item k ON k.id=rc.item_id AND k.workspace_id=w.id
+          JOIN knowledge_version v ON v.id=rc.version_id AND v.item_id=k.id
+          WHERE w.workspace_key=#{space} AND r.channel=#{channel} AND r.sequence_no=#{ref.sequence}
+            AND k.stable_id=#{ref.knowledgeId} AND v.version_no=#{ref.version} AND v.state&lt;&gt;'WITHDRAWN'
+            AND NOT EXISTS (
+              SELECT 1 FROM knowledge_claim c JOIN evidence_link e ON e.claim_id=c.id
+              JOIN source_record s ON s.id=e.source_id WHERE c.version_id=v.id
+              AND NOT (s.workspace_id=w.id AND s.access_state='ALLOWED'
+                AND COALESCE(JSON_UNQUOTE(JSON_EXTRACT(s.metadata,'$.access')),'')='PUBLIC'
+                AND COALESCE(JSON_UNQUOTE(JSON_EXTRACT(s.metadata,'$.reuse')),'')='PARAPHRASE_LINK_ONLY'
+                AND COALESCE(JSON_UNQUOTE(JSON_EXTRACT(s.metadata,'$.url')),'') LIKE 'https://%')
+            )
+        )
     </select>
     <select id="withdrawn" resultType="boolean">
         SELECT EXISTS (SELECT 1 FROM workspace w JOIN release_manifest r ON r.workspace_id=w.id

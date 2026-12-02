@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="bizatlas.v2.assistant.history.AssistantHistorySql">
+    <sql id="byOwner">s.workspace_id=#{owner.spaceId} AND s.account_id=#{owner.accountId}</sql>
+    <select id="sessions" resultType="bizatlas.v2.assistant.history.AssistantHistorySql$SessionRow">
+        SELECT s.id,s.label,s.archived_at IS NOT NULL AS archived FROM assistant_session s
+        WHERE <include refid="byOwner"/> AND s.archived_at IS NULL
+        ORDER BY s.updated_at DESC,s.id DESC LIMIT 100
+    </select>
+    <select id="session" resultType="bizatlas.v2.assistant.history.AssistantHistorySql$SessionRow">
+        SELECT s.id,s.label,s.archived_at IS NOT NULL AS archived FROM assistant_session s
+        WHERE <include refid="byOwner"/> AND s.id=#{id}
+    </select>
+    <select id="turns" resultType="bizatlas.v2.assistant.history.AssistantHistorySql$TurnRow">
+        SELECT t.id,t.question,CAST(t.answer AS CHAR) AS answer,t.answer_format,t.elapsed_ms AS elapsed_millis
+        FROM assistant_session s JOIN assistant_turn t ON t.session_id=s.id
+        WHERE <include refid="byOwner"/> AND s.id=#{id}
+        ORDER BY t.created_at DESC,t.id DESC LIMIT 20
+    </select>
+</mapper>

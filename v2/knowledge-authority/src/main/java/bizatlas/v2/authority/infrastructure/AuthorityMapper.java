@@ -4,6 +4,7 @@ import java.util.List;
 
 import bizatlas.v2.authority.application.MembershipRepository.GraphDetail;
 import bizatlas.v2.authority.application.MembershipRepository.GraphEdge;
+import bizatlas.v2.authority.application.MembershipRepository.HistoryOwner;
 import bizatlas.v2.authority.application.MembershipRepository.SearchDocument;
 import bizatlas.v2.authority.application.MembershipRepository.SearchRow;
 import bizatlas.v2.authority.domain.ExactKnowledge;
@@ -17,6 +18,7 @@ interface AuthorityMapper {
     long currentEpoch();
     boolean mayRead(@Param("login") String login, @Param("space") String space);
     boolean mayReadBound(@Param("issuer") byte[] issuer, @Param("subject") byte[] subject, @Param("space") String space);
+    HistoryOwner historyOwner(@Param("issuer") byte[] issuer, @Param("subject") byte[] subject, @Param("space") String space);
     boolean isMember(@Param("space") String space, @Param("channel") String channel, @Param("sequence") long sequence,
                      @Param("knowledgeId") String knowledgeId, @Param("version") long version);
     boolean isEdge(@Param("space") String space, @Param("channel") String channel, @Param("relation") ExactKnowledge relation,
@@ -32,6 +34,7 @@ interface AuthorityMapper {
                                  @Param("ref") ExactKnowledge ref);
     SearchDocument searchDocument(@Param("space") String space, @Param("channel") String channel,
                                   @Param("ref") ExactKnowledge ref);
+    boolean historySourcesAllowed(@Param("space") String space, @Param("channel") String channel, @Param("ref") ExactKnowledge ref);
     List<SearchRow> searchRows(@Param("space") String space, @Param("channel") String channel, @Param("sequence") long sequence,
                                @Param("after") String after, @Param("limit") int limit);
     boolean withdrawn(@Param("space") String space, @Param("channel") String channel, @Param("ref") ExactKnowledge ref);

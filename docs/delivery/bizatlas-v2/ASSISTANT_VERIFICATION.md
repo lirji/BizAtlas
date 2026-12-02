@@ -54,3 +54,9 @@ HTTP 使用已验签的实际调用者令牌，验证两级 scope 与图谱权�
 通过真实网关向 R81 查询 EAM 备件库存，分别向在线发行 `1000000000` 查询 APS 排程负荷和本次实际发布卡。Elasticsearch 召回后，由 MySQL 权威核对可见性与精确版次。Qwen3 只选择证据编号，实际返回的标题和摘录由权威提供。三项分别使用 1,032、929、504 输入 Token。零命中直接返回证据不足，未调用模型。 [契约](CONTRACTS.md#助手自动全文取证)
 
 实际 SSE 客户端在模型完成后仍被演练代理暂时扣留时已读到检索和筛选进度。释放模型响应后收到复查进度和经核对的最终证据。分别在普通 HTTP 和 SSE 请求中撤回正在使用的证据，二次检查使普通请求返回 409，已打开的流以 `error` 结束，未发出原证据。记录在 `.runtime/bizatlas-v2/assistant-search-r81.log` 及同名 `-receipt.json`。
+
+## 旧会话恢复与授权
+
+在独立 `bizatlas_v2_assistant_history_*` MySQL 执行 `v2/assistant-service/migrations/V001__assistant_history.sql`，按原值复制 R81 的会话和回合。核对 UUID、所有人、问题及答复摘要、顺序和时间。原所有人通过实际 Gateway、已绑定 JWT 和独立助手连接回读 16 个会话及 16 条回答，其他空间成员的列表为空，直接请求原会话返回 404。
+
+在隔离权威库撤回一项实际使用的来源后，历史仍能显示原问题，原回答隐藏且数据库摘要保持一致。停止权威进程后网关受控返回 503，未披露会话标题或问答。标准流工具协商继续通过。运行证据在 `.runtime/bizatlas-v2/assistant-history-r81.log`、同名 `-receipt.json` 以及 `assistant-history-mcp-regression.log`。 [接口](CONTRACTS.md#助手历史回读)

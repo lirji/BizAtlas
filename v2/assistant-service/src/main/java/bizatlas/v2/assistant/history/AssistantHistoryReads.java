@@ -1,0 +1,185 @@
+package bizatlas.v2.assistant.history;
+
+import java.io.IOException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.regex.Pattern;
+
+import bizatlas.v2.assistant.ReferenceAssistant;
+import bizatlas.v2.assistant.history.AssistantHistorySql.Owner;
+import bizatlas.v2.assistant.history.AssistantHistorySql.SessionRow;
+import bizatlas.v2.assistant.history.AssistantHistorySql.TurnRow;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.support.TransactionTemplate;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+
+/** 资料仍来自原始历史回执，当前账号、空间和披露证据始终以知识权威为准。 */
+final class AssistantHistoryReads implements AutoCloseable {
+    private static final int MAX_REFERENCES = 25;
+    private static final int MAX_RECEIPT_BYTES = 64 * 1024;
+    private static final Pattern KNOWLEDGE_ID = Pattern.compile("[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+");
+    private final URI authority = ReferenceAssistant.localOrigin("BIZATLAS_V2_AUTHORITY_ORIGIN", "http://127.0.0.1:18814");
+    private final HttpClient http = ReferenceAssistant.transport();
+    private final AssistantHistorySql history;
+    private final TransactionTemplate snapshot;
+    private final ObjectMapper json;
+
+    AssistantHistoryReads(AssistantHistorySql history, PlatformTransactionManager manager, ObjectMapper json) {
+        this.history = history;
+        this.json = json;
+        snapshot = new TransactionTemplate(manager);
+        snapshot.setReadOnly(true);
+        snapshot.setIsolationLevel(TransactionDefinition.ISOLATION_REPEATABLE_READ);
+        snapshot.setTimeout(5);
+    }
+
+    /** 会话标题也是私有数据，返回前再次确认当前绑定。 */
+    List<Session> list(String token) throws IOException, InterruptedException {
+        return consistent(token, owner -> history.sessions(owner.owner()).stream().map(Session::from).toList());
+    }
+
+    /** 数据库事务只读取本地快照，出事务后向权威检查该页的精确证据。 */
+    Result get(String id, String token) throws IOException, InterruptedException {
+        return consistent(token, owner -> {
+            var stored = snapshot.execute(status -> {
+                var session = history.session(owner.owner(), id);
+                return session == null ? null : new Stored(session, history.turns(owner.owner(), id));
+            });
+            if (stored == null) {
+                throw new Rejected(404);
+            }
+            var permissions = new HashMap<Evidence, Boolean>();
+            var turns = new ArrayList<Turn>();
+            for (var row : stored.turns().reversed()) {
+                var answer = authorizedAnswer(row, owner.epoch(), token, permissions);
+                turns.add(new Turn(row.id(), row.question(), answer, row.elapsedMillis()));
+            }
+            return new Result(Session.from(stored.session()), List.copyOf(turns));
+        });
+    }
+
+    private <T> T consistent(String token, AuthorizedRead<T> action) throws IOException, InterruptedException {
+        for (int attempt = 0; attempt < 2; attempt++) {
+            var owner = owner(token);
+            T data;
+            try {
+                data = action.apply(owner);
+            } catch (Changed stale) {
+                continue;
+            }
+            if (owner.equals(owner(token))) {
+                return data;
+            }
+        }
+        throw new Rejected(503);
+    }
+
+    private JsonNode authorizedAnswer(TurnRow row, long epoch, String token, Map<Evidence, Boolean> permissions)
+            throws IOException, InterruptedException {
+        if (!"V1".equals(row.answerFormat())) {
+            return null;
+        }
+        var answer = json.readTree(row.answer());
+        var knowledge = answer.path("knowledge");
+        String release = answer.path("release").path("sequence").asText("");
+        if (!knowledge.isArray() || knowledge.size() > MAX_REFERENCES || !ReferenceAssistant.validExactNumber(release)
+                || !"reference".equals(answer.path("release").path("workspace").asText(""))) {
+            return null;
+        }
+        if (knowledge.isEmpty()) {
+            return answer.path("snapshot").asLong() == epoch ? answer : null;
+        }
+        var references = new ArrayList<String>();
+        for (var item : knowledge) {
+            var ref = item.path("ref");
+            String id = ref.path("id").asText("");
+            String version = ref.path("version").asText("");
+            if (!"reference".equals(ref.path("workspace").asText("")) || id.length() > 191
+                    || !KNOWLEDGE_ID.matcher(id).matches() || !ReferenceAssistant.validExactNumber(version)) {
+                return null;
+            }
+            references.add(id + "@" + version);
+        }
+        var evidence = new Evidence(release, references.stream().distinct().sorted().toList());
+        if (!permissions.containsKey(evidence)) {
+            permissions.put(evidence, verifies(evidence, epoch, token));
+        }
+        return permissions.get(evidence) ? answer : null;
+    }
+
+    private OwnerProof owner(String token) throws IOException, InterruptedException {
+        var detail = read(request("/api/v2/knowledge/reference/assistant-owner", token).GET().build());
+        var owner = detail.path("owner");
+        var result = new OwnerProof(new Owner(owner.path("spaceId").asLong(), owner.path("accountId").asLong()),
+                detail.path("policyEpoch").asLong());
+        if (result.owner().spaceId() < 1 || result.owner().accountId() < 1 || result.epoch() < 1) {
+            throw new IOException("历史会话未收到完整权威身份回执");
+        }
+        return result;
+    }
+
+    private boolean verifies(Evidence evidence, long epoch, String token) throws IOException, InterruptedException {
+        var request = request("/api/v2/knowledge/reference/releases/" + evidence.release() + "/assistant-history/verify", token)
+                .header("Content-Type", "application/json").POST(HttpRequest.BodyPublishers.ofByteArray(
+                        json.writeValueAsBytes(Map.of("references", evidence.refs())))).build();
+        var reply = read(request);
+        if (reply.path("policyEpoch").asLong() != epoch) {
+            throw new Changed();
+        }
+        if (reply.path("sequence").asLong() != Long.parseLong(evidence.release()) || !reply.path("allowed").isBoolean()) {
+            throw new IOException("历史精确引用的权威回执不一致");
+        }
+        return reply.path("allowed").asBoolean();
+    }
+
+    private HttpRequest.Builder request(String path, String token) {
+        return HttpRequest.newBuilder(authority.resolve(path)).timeout(Duration.ofSeconds(4)).header("Authorization", "Bearer " + token);
+    }
+
+    private JsonNode read(HttpRequest request) throws IOException, InterruptedException {
+        var response = http.send(request, HttpResponse.BodyHandlers.ofInputStream());
+        try (var body = response.body()) {
+            if (response.statusCode() != 200) {
+                throw new Rejected(response.statusCode() == 401 || response.statusCode() == 403 || response.statusCode() == 404 ? 403 : 503);
+            }
+            var result = json.readTree(ReferenceAssistant.boundedUtf8(body, MAX_RECEIPT_BYTES));
+            if (result == null || !result.isObject()) {
+                throw new IOException("历史权威依赖没有返回完整回执");
+            }
+            return result;
+        }
+    }
+
+    @Override
+    public void close() {
+        http.close();
+    }
+
+    private interface AuthorizedRead<T> {
+        T apply(OwnerProof owner) throws IOException, InterruptedException;
+    }
+
+    private record OwnerProof(Owner owner, long epoch) {}
+    private record Evidence(String release, List<String> refs) {}
+    private record Stored(SessionRow session, List<TurnRow> turns) {}
+    record Result(Session session, List<Turn> turns) {}
+    record Session(String id, String label, boolean archived) {
+        static Session from(SessionRow row) { return new Session(row.id(), row.label(), row.archived()); }
+    }
+    record Turn(String id, String question, JsonNode answer, long elapsedMillis) {}
+
+    static final class Rejected extends RuntimeException {
+        final int status;
+        Rejected(int status) { this.status = status; }
+    }
+    private static final class Changed extends RuntimeException {}
+}
