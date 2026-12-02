@@ -1741,6 +1741,34 @@
         "flow.manufacturing.aps-scheduling@1",
         "access.manufacturing.aps-scheduling@1"
       ]
+    },
+    "module.itsm.service-requests": {
+      "depth": "D2",
+      "since": 79,
+      "anchors": [
+        "check.itsm.service-requests@1",
+        "cap.itsm.service-requests@1",
+        "case.itsm.service-requests.sources@1",
+        "cap.itsm.service-requests.catalog@1",
+        "scn.itsm.service-requests.catalog@1",
+        "fn.itsm.service-requests.catalog@1",
+        "rule.itsm.service-requests.catalog@1",
+        "ux.itsm.service-requests.catalog@1",
+        "cap.itsm.service-requests.approval@1",
+        "scn.itsm.service-requests.approval@1",
+        "fn.itsm.service-requests.approval@1",
+        "rule.itsm.service-requests.approval@1",
+        "ux.itsm.service-requests.approval@1",
+        "cap.itsm.service-requests.fulfill@1",
+        "scn.itsm.service-requests.fulfill@1",
+        "fn.itsm.service-requests.fulfill@1",
+        "rule.itsm.service-requests.fulfill@1",
+        "ux.itsm.service-requests.fulfill@1",
+        "model.itsm.service-requests@1",
+        "metric.itsm.service-requests@1",
+        "flow.itsm.service-requests@1",
+        "access.itsm.service-requests@1"
+      ]
     }
   },
   "flows": {
@@ -5002,6 +5030,38 @@
           "from": "比较有限排程与插单影响",
           "to": "处理异常并回读派工反馈",
           "evidence": "试排 V2 保留 J01，U01 入 B 设备 10:00–12:00，J02 入 A 设备 13:00–15:00。甘特和负荷按同一版本复算。"
+        }
+      ]
+    },
+    "flow.itsm.service-requests@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "选服务项并校验申请范围",
+          "lane": "员工与目录管理员"
+        },
+        {
+          "label": "核授权并按行派发",
+          "lane": "经理与服务台分派岗"
+        },
+        {
+          "label": "核部分履约与 SLA",
+          "lane": "资产岗、身份岗与服务台主管"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "选服务项并校验申请范围",
+          "to": "核授权并按行派发",
+          "evidence": "产生一个请求及两条待处理的履约行，申请人看得到审批和实际交付进度。"
+        },
+        {
+          "from": "核授权并按行派发",
+          "to": "核部分履约与 SLA",
+          "evidence": "审批通过仅允许进入履约，两条任务均须回权威结果。部门预算或访问范围变化时保留旧批准并核待办。"
         }
       ]
     }

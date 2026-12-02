@@ -1437,3 +1437,27 @@ test("APS 试排工作台以同一版本核对甘特、负荷和派工回执", a
   await page.goto("/map/manufacturing?release=77");
   await expect(page.getByRole("link", { name: "APS 高级计划与排程", exact: true })).toHaveCount(0);
 });
+
+test("ITSM 服务目录按原任务区分部分履约和超时", async ({ page }) => {
+  const module = "module.itsm.service-requests";
+  await authenticate(page, `/map/itsm?module=${module}&release=79`);
+  await expect(page.getByRole("heading", { name: "ITSM 服务目录与标准请求履约", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "导出系统知识包" })).toBeVisible();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/knowledge/ux.itsm.service-requests.fulfill/1?release=79");
+  const preview = page.locator("#preview");
+  await preview.getByRole("button", { name: "查询原任务并复算时限", exact: true }).first().press("Enter");
+  await expect(preview.locator(".prototype-canvas")).toContainText("部分履约");
+  await expect(preview.locator(".prototype-canvas")).toContainText("ID-02");
+
+  await page.goto("/knowledge/check.itsm.service-requests/1?release=79");
+  const illustration = page.getByRole("img", { name: /身份行待回执时为部分履约/ });
+  await expect(illustration).toBeVisible();
+  await expect.poll(() => illustration.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBeGreaterThan(0);
+  await expect(page.getByRole("figure", { name: "构拟 SR-52 计时与暂停反例 · 模拟数据" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+
+  await page.goto("/map?release=78");
+  await expect(page.getByRole("link", { name: "IT 服务管理", exact: true })).toHaveCount(0);
+});

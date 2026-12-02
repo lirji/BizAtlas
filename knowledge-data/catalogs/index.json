@@ -1,5 +1,5 @@
 {
-  "version": "seed-78",
+  "version": "seed-79",
   "classification": {
     "terminal": [
       "terminal.ops",
@@ -9728,7 +9728,11 @@
                 "case.erp.manufacturing.schedule-lock@1",
                 "rule.erp.manufacturing.schedule-lock@1",
                 "flow.erp.manufacturing.schedule-lock@1",
-                "check.erp.manufacturing.schedule-lock@1"
+                "check.erp.manufacturing.schedule-lock@1",
+                "model.p2m.receipts@1",
+                "metric.p2m.yield-efficiency@1",
+                "access.manufacturing.floor.worksite-close@1",
+                "tech.manufacturing.work-step-authority@1"
               ],
               "definition": "自营生产依据物料清单和需求计划执行工单，追踪领退料、完工和质量。",
               "objects": [
@@ -9803,7 +9807,9 @@
                 "flow.erp.analysis.close-source-chain@1",
                 "check.erp.analysis.close-source-chain@1",
                 "fn.erp.receipt.analysis-source@1",
-                "ux.erp.receipt.analysis-source@1"
+                "ux.erp.receipt.analysis-source@1",
+                "metric.finance.o2c-cash-and-aging@1",
+                "model.finance.customer-ar-allocation@1"
               ],
               "definition": "从源单向上聚合采购、销售、库存和成本，解释期间、粒度与口径对经营指标的影响。",
               "objects": [
@@ -9845,7 +9851,10 @@
                 "ux.p2m.mrp-desk@1",
                 "case.p2m.product-comparison@1",
                 "flow.erp.manufacturing.schedule-lock@1",
-                "check.erp.production-planning.wait-and-replan@1"
+                "check.erp.production-planning.wait-and-replan@1",
+                "model.manufacturing.aps-scheduling@1",
+                "metric.manufacturing.aps-scheduling@1",
+                "tech.manufacturing.aps-scheduling@1"
               ],
               "definition": "将销售承诺与预测转成可解释的物料、资源与投产计划，订单变更回写 ERP，不覆盖已下达版本。",
               "objects": [
@@ -12042,6 +12051,121 @@
                 "本批覆盖住宿预订。机票、火车、旅游团、组合行程、改签和跨币种退款另行建设。"
               ],
               "researchPack": "pkg.solution.travel-accommodation-booking@1"
+            }
+          ]
+        }
+      ]
+    },
+    "itsm": {
+      "title": "IT 服务管理",
+      "scope": "企业内部员工按当前可见服务项申领普通设备和内部工具权限。目录模板绑定审批、履约子任务和服务级别，按原申请查实际交付。",
+      "related": [
+        "oa",
+        "support",
+        "hrm"
+      ],
+      "gap": "优先核对当前专题首批支持的业务范围。",
+      "domains": {
+        "domain.itsm-service-requests": {
+          "title": "IT 服务管理",
+          "definition": "企业内部员工按当前可见服务项申领普通设备和内部工具权限。目录模板绑定审批、履约子任务和服务级别，按原申请查实际交付。",
+          "level": "L0",
+          "status": "CATALOG",
+          "groups": [
+            {
+              "key": "node.cap.itsm.service-requests",
+              "children": [
+                {
+                  "key": "node.cap.itsm.service-requests.catalog",
+                  "children": [],
+                  "level": "L2",
+                  "title": "选服务项并校验申请范围",
+                  "definition": "产生一个请求及两条待处理的履约行，申请人看得到审批和实际交付进度。",
+                  "ref": "cap.itsm.service-requests.catalog@1",
+                  "status": "CANDIDATE"
+                },
+                {
+                  "key": "node.cap.itsm.service-requests.approval",
+                  "children": [],
+                  "level": "L2",
+                  "title": "核授权并按行派发",
+                  "definition": "审批通过仅允许进入履约，两条任务均须回权威结果。部门预算或访问范围变化时保留旧批准并核待办。",
+                  "ref": "cap.itsm.service-requests.approval@1",
+                  "status": "CANDIDATE"
+                },
+                {
+                  "key": "node.cap.itsm.service-requests.fulfill",
+                  "children": [],
+                  "level": "L2",
+                  "title": "核部分履约与 SLA",
+                  "definition": "T1 完成而 T2 仍未知时标部分履约。T2 取得原授权已生效回执后才可按目录规则进入申请确认。",
+                  "ref": "cap.itsm.service-requests.fulfill@1",
+                  "status": "CANDIDATE"
+                }
+              ],
+              "level": "L1",
+              "title": "标准 IT 服务目录的申请与履约",
+              "definition": "让员工查可申领范围，让审批人查原请求版本，让服务台用行级凭证判断是否已经交付。",
+              "ref": "cap.itsm.service-requests@1",
+              "status": "CANDIDATE"
+            }
+          ]
+        }
+      },
+      "moduleGroups": [
+        {
+          "title": "主要系统",
+          "modules": [
+            {
+              "key": "module.itsm.service-requests",
+              "title": "ITSM 服务目录与标准请求履约",
+              "domain": "domain.itsm-service-requests",
+              "refs": [
+                "cap.itsm.service-requests@1",
+                "case.itsm.service-requests.sources@1",
+                "cap.itsm.service-requests.catalog@1",
+                "scn.itsm.service-requests.catalog@1",
+                "fn.itsm.service-requests.catalog@1",
+                "rule.itsm.service-requests.catalog@1",
+                "ux.itsm.service-requests.catalog@1",
+                "cap.itsm.service-requests.approval@1",
+                "scn.itsm.service-requests.approval@1",
+                "fn.itsm.service-requests.approval@1",
+                "rule.itsm.service-requests.approval@1",
+                "ux.itsm.service-requests.approval@1",
+                "cap.itsm.service-requests.fulfill@1",
+                "scn.itsm.service-requests.fulfill@1",
+                "fn.itsm.service-requests.fulfill@1",
+                "rule.itsm.service-requests.fulfill@1",
+                "ux.itsm.service-requests.fulfill@1",
+                "model.itsm.service-requests@1",
+                "metric.itsm.service-requests@1",
+                "flow.itsm.service-requests@1",
+                "access.itsm.service-requests@1",
+                "check.itsm.service-requests@1",
+                "tech.itsm.service-requests@1"
+              ],
+              "definition": "企业内部员工按当前可见服务项申领普通设备和内部工具权限。目录模板绑定审批、履约子任务和服务级别，按原申请查实际交付。",
+              "objects": [
+                "服务目录项、模板与规则版本",
+                "请求及履约行、审批决定",
+                "资产交付单和身份授权回执",
+                "SLA 目标、营业日历与计时事件"
+              ],
+              "lifecycle": [
+                "待审批",
+                "待履约",
+                "部分交付",
+                "待补件",
+                "已交付待确认",
+                "已闭环",
+                "拒绝或撤销"
+              ],
+              "gaps": [
+                "生产变更、紧急故障、根因调查、服务外包计费和跨租户目录另建。",
+                "真实审批矩阵、权限撤回、节假日时区和资产凭证须以实际租户规则确认。"
+              ],
+              "researchPack": "pkg.module.itsm-service-requests@1"
             }
           ]
         }

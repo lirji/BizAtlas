@@ -1,0 +1,174 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-79",
+  "id": "pkg.module.itsm-service-requests",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "标准 IT 服务目录的申请与履约系统研究包",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "企业内部员工按当前可见服务项申领普通设备和内部工具权限。目录模板绑定审批、履约子任务和服务级别，按原申请查实际交付。",
+  "members": [
+    {
+      "ref": "cap.itsm.service-requests@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "case.itsm.service-requests.sources@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.itsm.service-requests.catalog@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "scn.itsm.service-requests.catalog@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "fn.itsm.service-requests.catalog@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "rule.itsm.service-requests.catalog@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "ux.itsm.service-requests.catalog@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.itsm.service-requests.approval@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "scn.itsm.service-requests.approval@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "fn.itsm.service-requests.approval@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "rule.itsm.service-requests.approval@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "ux.itsm.service-requests.approval@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.itsm.service-requests.fulfill@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "scn.itsm.service-requests.fulfill@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "fn.itsm.service-requests.fulfill@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "rule.itsm.service-requests.fulfill@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "ux.itsm.service-requests.fulfill@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "model.itsm.service-requests@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "metric.itsm.service-requests@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "flow.itsm.service-requests@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "access.itsm.service-requests@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "check.itsm.service-requests@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.oa.parallel-policy@1",
+      "role": "REQUIRED",
+      "reason": "依适用条件复用的上游和邻接任务"
+    },
+    {
+      "ref": "cap.support.case-routing@1",
+      "role": "OPTIONAL",
+      "reason": "依适用条件复用的上游和邻接任务"
+    },
+    {
+      "ref": "cap.hrm.employee-transition@1",
+      "role": "OPTIONAL",
+      "reason": "依适用条件复用的上游和邻接任务"
+    },
+    {
+      "ref": "tech.itsm.service-requests@1",
+      "role": "REQUIRED",
+      "reason": "核对原行未知、部分履约和权益撤销。"
+    }
+  ],
+  "relations": [
+    "rel.cap.itsm.service-requests.contains.cap.itsm.service-requests.catalog@1",
+    "rel.cap.itsm.service-requests.catalog.has-scenario.scn.itsm.service-requests.catalog@1",
+    "rel.scn.itsm.service-requests.catalog.realized-by.fn.itsm.service-requests.catalog@1",
+    "rel.rule.itsm.service-requests.catalog.governs.fn.itsm.service-requests.catalog@1",
+    "rel.ux.itsm.service-requests.catalog.related-to.fn.itsm.service-requests.catalog@1",
+    "rel.cap.itsm.service-requests.contains.cap.itsm.service-requests.approval@1",
+    "rel.cap.itsm.service-requests.approval.has-scenario.scn.itsm.service-requests.approval@1",
+    "rel.scn.itsm.service-requests.approval.realized-by.fn.itsm.service-requests.approval@1",
+    "rel.rule.itsm.service-requests.approval.governs.fn.itsm.service-requests.approval@1",
+    "rel.ux.itsm.service-requests.approval.related-to.fn.itsm.service-requests.approval@1",
+    "rel.cap.itsm.service-requests.contains.cap.itsm.service-requests.fulfill@1",
+    "rel.cap.itsm.service-requests.fulfill.has-scenario.scn.itsm.service-requests.fulfill@1",
+    "rel.scn.itsm.service-requests.fulfill.realized-by.fn.itsm.service-requests.fulfill@1",
+    "rel.rule.itsm.service-requests.fulfill.governs.fn.itsm.service-requests.fulfill@1",
+    "rel.ux.itsm.service-requests.fulfill.related-to.fn.itsm.service-requests.fulfill@1",
+    "rel.model.itsm.service-requests.related-to.flow.itsm.service-requests@1",
+    "rel.metric.itsm.service-requests.related-to.flow.itsm.service-requests@1",
+    "rel.access.itsm.service-requests.related-to.flow.itsm.service-requests@1",
+    "rel.check.itsm.service-requests.related-to.flow.itsm.service-requests@1",
+    "rel.cap.itsm.service-requests.requires.cap.oa.parallel-policy@1",
+    "rel.flow.itsm.service-requests.related-to.cap.support.case-routing@1",
+    "rel.flow.itsm.service-requests.related-to.cap.hrm.employee-transition@1",
+    "rel.tech.itsm.service-requests.related-to.flow.itsm.service-requests@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "生产变更、紧急故障、根因调查、服务外包计费和跨租户目录另建。",
+    "真实审批矩阵、权限撤回、节假日时区和资产凭证须以实际租户规则确认。"
+  ],
+  "reviewTrigger": "来源、授权、边界或实际流程变化时复核"
+}

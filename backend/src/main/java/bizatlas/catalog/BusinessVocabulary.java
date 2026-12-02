@@ -25,6 +25,8 @@ public final class BusinessVocabulary {
             Map.entry("module.crm.quotation-contract", List.of("企业报价至销售订单", "企业报价", "合同报价", "签约版本", "商务报价", "报价版本")),
             Map.entry("module.erp.sales", List.of("账期销售", "企业销售订单", "分批交付")),
             Map.entry("module.erp.production-planning", List.of("主生产计划", "生产排程", "mrp", "物料齐套")),
+            Map.entry("module.manufacturing.aps-scheduling", List.of("aps", "高级计划与排程", "有限产能排程", "车间改排")),
+            Map.entry("module.itsm.service-requests", List.of("itsm", "it 服务目录", "标准服务请求", "服务目录履约")),
             Map.entry("module.manufacturing.shop-floor", List.of("mes", "生产报工", "工序工单", "在制品")),
             Map.entry("module.manufacturing.quality-disposition", List.of("qms", "制造质检", "返工复检", "质量追溯", "生产批号", "批次谱系", "质检放行")),
             Map.entry("module.erp.operating-map", List.of("ERP 全景", "企业资源管理", "ERP 基础资料")),

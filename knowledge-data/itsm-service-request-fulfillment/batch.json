@@ -1,0 +1,952 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-79",
+  "batchId": "batch.itsm-service-request-fulfillment",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "cap.itsm.service-requests",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "标准 IT 服务目录的申请与履约",
+      "summary": "让员工查可申领范围，让审批人查原请求版本，让服务台用行级凭证判断是否已经交付。",
+      "classification": {
+        "topic": "itsm",
+        "domain": "domain.itsm-service-requests",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业内部员工按当前可见服务项申领普通设备和内部工具权限。目录模板绑定审批、履约子任务和服务级别，按原申请查实际交付。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "请求绑定当时有效目录版本；执行键按请求、任务行和授权版本识别，重复键同内容回原结果。",
+        "boundary": "企业内部员工按当前可见服务项申领普通设备和内部工具权限。目录模板绑定审批、履约子任务和服务级别，按原申请查实际交付。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "让员工查可申领范围，让审批人查原请求版本，让服务台用行级凭证判断是否已经交付。"
+        }
+      ]
+    },
+    {
+      "id": "case.itsm.service-requests.sources",
+      "version": 1,
+      "type": "CASE",
+      "title": "标准 IT 服务目录的申请与履约的产品与实现对照",
+      "summary": "对照商业产品、开放实现和服务级别文档，区分服务模板、工单和实际交付。",
+      "classification": {
+        "topic": "itsm",
+        "domain": "domain.itsm-service-requests",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业内部员工按当前可见服务项申领普通设备和内部工具权限。目录模板绑定审批、履约子任务和服务级别，按原申请查实际交付。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "让员工查可申领范围，让审批人查原请求版本，让服务台用行级凭证判断是否已经交付。",
+        "observation": "ServiceNow 按服务项编排审核和执行任务。Jira Service Management 团队管理空间可分别配置起停和暂停。GLPI 支持按营业日历计时，待处理可延后到期。腾讯蓝鲸以服务项关联工作流版本与可见范围。",
+        "limits": "企业内部员工按当前可见服务项申领普通设备和内部工具权限。目录模板绑定审批、履约子任务和服务级别，按原申请查实际交付。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "对照商业产品、开放实现和服务级别文档，区分服务模板、工单和实际交付。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "订购目录项后生成请求，根据适用流程审批、分配履约任务并处理；拒绝可终止流程。",
+          "evidence": [
+            {
+              "source": "src.servicenow.catalog-fulfillment",
+              "locator": "Service Catalog request fulfillment；Using Workflow Studio flows",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "分别配置开始、暂停与停止条件。目标配置包含工作项筛选和日历。",
+          "evidence": [
+            {
+              "source": "src.atlassian.team-sla",
+              "locator": "Create or edit SLAs，步骤 4–5",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c4",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "服务级别可按营业时间计算，某些待处理状态影响计时；原文同时区分服务提供者与内部组的目标。",
+          "evidence": [
+            {
+              "source": "src.glpi.service-levels",
+              "locator": "Service Levels；Automatic assignment of service levels",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c5",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "服务模型指定流程版本、是否可代申请和与角色相关的可见性。",
+          "evidence": [
+            {
+              "source": "src.tencent.bkitsm-service-version",
+              "locator": "Service.workflow、can_ticket_agency、display_type 与 display_role",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cap.itsm.service-requests.catalog",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "选服务项并校验申请范围",
+      "summary": "产生一个请求及两条待处理的履约行，申请人看得到审批和实际交付进度。",
+      "classification": {
+        "topic": "itsm",
+        "domain": "domain.itsm-service-requests",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业内部员工按当前可见服务项申领普通设备和内部工具权限。目录模板绑定审批、履约子任务和服务级别，按原申请查实际交付。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "产生一个请求及两条待处理的履约行，申请人看得到审批和实际交付进度。",
+        "boundary": "企业内部员工按当前可见服务项申领普通设备和内部工具权限。目录模板绑定审批、履约子任务和服务级别，按原申请查实际交付。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "产生一个请求及两条待处理的履约行，申请人看得到审批和实际交付进度。"
+        }
+      ]
+    },
+    {
+      "id": "scn.itsm.service-requests.catalog",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "选服务项并校验申请范围场景",
+      "summary": "产生一个请求及两条待处理的履约行，申请人看得到审批和实际交付进度。",
+      "classification": {
+        "topic": "itsm",
+        "domain": "domain.itsm-service-requests",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业内部员工按当前可见服务项申领普通设备和内部工具权限。目录模板绑定审批、履约子任务和服务级别，按原申请查实际交付。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "员工为新岗位申请笔记本和普通协作工具权限。集团同时提供故障报修与标准服务入口。",
+        "path": "从本人可见的目录取有效版本，校验部门、受益人和可代申权限；显示交付项、补件规则及承诺。已有在途申请按原编号查询。",
+        "outcome": "产生一个请求及两条待处理的履约行，申请人看得到审批和实际交付进度。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "产生一个请求及两条待处理的履约行，申请人看得到审批和实际交付进度。"
+        }
+      ]
+    },
+    {
+      "id": "fn.itsm.service-requests.catalog",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "选服务项并校验申请范围的操作",
+      "summary": "产生一个请求及两条待处理的履约行，申请人看得到审批和实际交付进度。",
+      "classification": {
+        "topic": "itsm",
+        "domain": "domain.itsm-service-requests",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业内部员工按当前可见服务项申领普通设备和内部工具权限。目录模板绑定审批、履约子任务和服务级别，按原申请查实际交付。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "服务项及流程版本、受益人与组织、请求和履约行",
+        "behavior": "从本人可见的目录取有效版本，校验部门、受益人和可代申权限；显示交付项、补件规则及承诺。已有在途申请按原编号查询。",
+        "outcome": "产生一个请求及两条待处理的履约行，申请人看得到审批和实际交付进度。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "产生一个请求及两条待处理的履约行，申请人看得到审批和实际交付进度。"
+        }
+      ]
+    },
+    {
+      "id": "rule.itsm.service-requests.catalog",
+      "version": 1,
+      "type": "RULE",
+      "title": "选服务项并校验申请范围的办理规则",
+      "summary": "产生一个请求及两条待处理的履约行，申请人看得到审批和实际交付进度。",
+      "classification": {
+        "topic": "itsm",
+        "domain": "domain.itsm-service-requests",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业内部员工按当前可见服务项申领普通设备和内部工具权限。目录模板绑定审批、履约子任务和服务级别，按原申请查实际交付。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "标准供给走请求；现有服务中断转事故记录后追恢复。目录修订不覆盖已提交历史。",
+        "decision": "产生一个请求及两条待处理的履约行，申请人看得到审批和实际交付进度。",
+        "counterexample": "服务项撤下或版本失效时，展示最新入口并要求重新确认。未经授权不能替其他部门申请。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "产生一个请求及两条待处理的履约行，申请人看得到审批和实际交付进度。"
+        }
+      ]
+    },
+    {
+      "id": "ux.itsm.service-requests.catalog",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "选服务项并校验申请范围工作台",
+      "summary": "产生一个请求及两条待处理的履约行，申请人看得到审批和实际交付进度。",
+      "classification": {
+        "topic": "itsm",
+        "domain": "domain.itsm-service-requests",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业内部员工按当前可见服务项申领普通设备和内部工具权限。目录模板绑定审批、履约子任务和服务级别，按原申请查实际交付。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "产生一个请求及两条待处理的履约行，申请人看得到审批和实际交付进度。",
+        "navigation": "IT 服务 / 自助目录 / 服务申请与本人进度",
+        "layout": "先查看当前业务对象和可办范围，然后在详情内核对操作前置、版本和结果回执。",
+        "elements": "服务项及流程版本用于核对当前可申领的菜单和表单。受益人与组织用于确认本人或有授权的代申。请求和履约行用于分别追原申请和笔记本、权限两项。",
+        "actions": "提交并查询原申请。显示原请求号及审批进度。",
+        "states": "待核对。服务项撤下或版本失效时，展示最新入口并要求重新确认。未经授权不能替其他部门申请。。保留原业务键并读权威状态，再选择允许的动作。。",
+        "permissions": "员工看本人或可代申范围，目录管理员配置模板但不替员工审批或确认实际权限。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "产生一个请求及两条待处理的履约行，申请人看得到审批和实际交付进度。"
+        }
+      ]
+    },
+    {
+      "id": "cap.itsm.service-requests.approval",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "核授权并按行派发",
+      "summary": "审批通过仅允许进入履约，两条任务均须回权威结果。部门预算或访问范围变化时保留旧批准并核待办。",
+      "classification": {
+        "topic": "itsm",
+        "domain": "domain.itsm-service-requests",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业内部员工按当前可见服务项申领普通设备和内部工具权限。目录模板绑定审批、履约子任务和服务级别，按原申请查实际交付。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "审批通过仅允许进入履约，两条任务均须回权威结果。部门预算或访问范围变化时保留旧批准并核待办。",
+        "boundary": "企业内部员工按当前可见服务项申领普通设备和内部工具权限。目录模板绑定审批、履约子任务和服务级别，按原申请查实际交付。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "审批通过仅允许进入履约，两条任务均须回权威结果。部门预算或访问范围变化时保留旧批准并核待办。"
+        }
+      ]
+    },
+    {
+      "id": "scn.itsm.service-requests.approval",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "核授权并按行派发场景",
+      "summary": "审批通过仅允许进入履约，两条任务均须回权威结果。部门预算或访问范围变化时保留旧批准并核待办。",
+      "classification": {
+        "topic": "itsm",
+        "domain": "domain.itsm-service-requests",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业内部员工按当前可见服务项申领普通设备和内部工具权限。目录模板绑定审批、履约子任务和服务级别，按原申请查实际交付。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "SR-52 由经理批准。资产岗办理 T1，身份管理员办理 T2。",
+        "path": "按当前请求修订记录每人审批和依据。生成可追溯的两个任务。申请信息随后有实质变化时按版本复审。",
+        "outcome": "审批通过仅允许进入履约，两条任务均须回权威结果。部门预算或访问范围变化时保留旧批准并核待办。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "审批通过仅允许进入履约，两条任务均须回权威结果。部门预算或访问范围变化时保留旧批准并核待办。"
+        }
+      ]
+    },
+    {
+      "id": "fn.itsm.service-requests.approval",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "核授权并按行派发的操作",
+      "summary": "审批通过仅允许进入履约，两条任务均须回权威结果。部门预算或访问范围变化时保留旧批准并核待办。",
+      "classification": {
+        "topic": "itsm",
+        "domain": "domain.itsm-service-requests",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业内部员工按当前可见服务项申领普通设备和内部工具权限。目录模板绑定审批、履约子任务和服务级别，按原申请查实际交付。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "审批及版本、履约行及当前责任组、承诺与工作日历",
+        "behavior": "按当前请求修订记录每人审批和依据。生成可追溯的两个任务。申请信息随后有实质变化时按版本复审。",
+        "outcome": "审批通过仅允许进入履约，两条任务均须回权威结果。部门预算或访问范围变化时保留旧批准并核待办。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "审批通过仅允许进入履约，两条任务均须回权威结果。部门预算或访问范围变化时保留旧批准并核待办。"
+        }
+      ]
+    },
+    {
+      "id": "rule.itsm.service-requests.approval",
+      "version": 1,
+      "type": "RULE",
+      "title": "核授权并按行派发的办理规则",
+      "summary": "审批通过仅允许进入履约，两条任务均须回权威结果。部门预算或访问范围变化时保留旧批准并核待办。",
+      "classification": {
+        "topic": "itsm",
+        "domain": "domain.itsm-service-requests",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业内部员工按当前可见服务项申领普通设备和内部工具权限。目录模板绑定审批、履约子任务和服务级别，按原申请查实际交付。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "同一原申请和履约行的授权变更只计一次。审批人不得在未通过范围内执行发放。",
+        "decision": "审批通过仅允许进入履约，两条任务均须回权威结果。部门预算或访问范围变化时保留旧批准并核待办。",
+        "counterexample": "拒绝则保留依据并停止派发。迟到的旧审批不替代当前修订，重复通知回原结果。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "审批通过仅允许进入履约，两条任务均须回权威结果。部门预算或访问范围变化时保留旧批准并核待办。"
+        }
+      ]
+    },
+    {
+      "id": "ux.itsm.service-requests.approval",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "核授权并按行派发工作台",
+      "summary": "审批通过仅允许进入履约，两条任务均须回权威结果。部门预算或访问范围变化时保留旧批准并核待办。",
+      "classification": {
+        "topic": "itsm",
+        "domain": "domain.itsm-service-requests",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业内部员工按当前可见服务项申领普通设备和内部工具权限。目录模板绑定审批、履约子任务和服务级别，按原申请查实际交付。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "审批通过仅允许进入履约，两条任务均须回权威结果。部门预算或访问范围变化时保留旧批准并核待办。",
+        "navigation": "IT 服务 / 服务台 / 审批与履约队列",
+        "layout": "先查看当前业务对象和可办范围，然后在详情内核对操作前置、版本和结果回执。",
+        "elements": "审批及版本用于核对授权对象和审批依据。履约行及当前责任组用于资产与权限分别派发。承诺与工作日历用于查当次应用的时间窗。",
+        "actions": "按已批准范围分派。两条可跟踪任务，重复执行回原任务。",
+        "states": "待核对。拒绝则保留依据并停止派发。迟到的旧审批不替代当前修订，重复通知回原结果。。保留原业务键并读权威状态，再选择允许的动作。。",
+        "permissions": "经理仅处理本人范围。服务台有分派权但不能代身份岗宣布授权已下发。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "审批通过仅允许进入履约，两条任务均须回权威结果。部门预算或访问范围变化时保留旧批准并核待办。"
+        }
+      ]
+    },
+    {
+      "id": "cap.itsm.service-requests.fulfill",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "核部分履约与 SLA",
+      "summary": "T1 完成而 T2 仍未知时标部分履约。T2 取得原授权已生效回执后才可按目录规则进入申请确认。",
+      "classification": {
+        "topic": "itsm",
+        "domain": "domain.itsm-service-requests",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业内部员工按当前可见服务项申领普通设备和内部工具权限。目录模板绑定审批、履约子任务和服务级别，按原申请查实际交付。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "T1 完成而 T2 仍未知时标部分履约。T2 取得原授权已生效回执后才可按目录规则进入申请确认。",
+        "boundary": "企业内部员工按当前可见服务项申领普通设备和内部工具权限。目录模板绑定审批、履约子任务和服务级别，按原申请查实际交付。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "T1 完成而 T2 仍未知时标部分履约。T2 取得原授权已生效回执后才可按目录规则进入申请确认。"
+        }
+      ]
+    },
+    {
+      "id": "scn.itsm.service-requests.fulfill",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "核部分履约与 SLA场景",
+      "summary": "T1 完成而 T2 仍未知时标部分履约。T2 取得原授权已生效回执后才可按目录规则进入申请确认。",
+      "classification": {
+        "topic": "itsm",
+        "domain": "domain.itsm-service-requests",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业内部员工按当前可见服务项申领普通设备和内部工具权限。目录模板绑定审批、履约子任务和服务级别，按原申请查实际交付。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "资产交付 T1 有凭证，身份授权 T2 调用超时。申请人提供约定补件，计时按规则恢复。",
+        "path": "以资产交接凭证和原授权键分别回读。补件区间按 SLA 的暂停规则扣除。记录局部成功、已知失败、未知结果及负责人。",
+        "outcome": "T1 完成而 T2 仍未知时标部分履约。T2 取得原授权已生效回执后才可按目录规则进入申请确认。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "T1 完成而 T2 仍未知时标部分履约。T2 取得原授权已生效回执后才可按目录规则进入申请确认。"
+        }
+      ]
+    },
+    {
+      "id": "fn.itsm.service-requests.fulfill",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "核部分履约与 SLA的操作",
+      "summary": "T1 完成而 T2 仍未知时标部分履约。T2 取得原授权已生效回执后才可按目录规则进入申请确认。",
+      "classification": {
+        "topic": "itsm",
+        "domain": "domain.itsm-service-requests",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业内部员工按当前可见服务项申领普通设备和内部工具权限。目录模板绑定审批、履约子任务和服务级别，按原申请查实际交付。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "行级权威凭证、工作分钟和暂停原因、当前用户状态与接管人",
+        "behavior": "以资产交接凭证和原授权键分别回读。补件区间按 SLA 的暂停规则扣除。记录局部成功、已知失败、未知结果及负责人。",
+        "outcome": "T1 完成而 T2 仍未知时标部分履约。T2 取得原授权已生效回执后才可按目录规则进入申请确认。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "T1 完成而 T2 仍未知时标部分履约。T2 取得原授权已生效回执后才可按目录规则进入申请确认。"
+        }
+      ]
+    },
+    {
+      "id": "rule.itsm.service-requests.fulfill",
+      "version": 1,
+      "type": "RULE",
+      "title": "核部分履约与 SLA的办理规则",
+      "summary": "T1 完成而 T2 仍未知时标部分履约。T2 取得原授权已生效回执后才可按目录规则进入申请确认。",
+      "classification": {
+        "topic": "itsm",
+        "domain": "domain.itsm-service-requests",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业内部员工按当前可见服务项申领普通设备和内部工具权限。目录模板绑定审批、履约子任务和服务级别，按原申请查实际交付。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "仅使用可举证的约定暂停及当前日历；运营内部拥堵不得自行为请求暂停。同一身份操作不重复授予。",
+        "decision": "T1 完成而 T2 仍未知时标部分履约。T2 取得原授权已生效回执后才可按目录规则进入申请确认。",
+        "counterexample": "超时用原任务键查状态。可撤销时按已交付和未交付行分别处理。无原结果保持待核并按级别升级。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "T1 完成而 T2 仍未知时标部分履约。T2 取得原授权已生效回执后才可按目录规则进入申请确认。"
+        }
+      ]
+    },
+    {
+      "id": "ux.itsm.service-requests.fulfill",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "核部分履约与 SLA工作台",
+      "summary": "T1 完成而 T2 仍未知时标部分履约。T2 取得原授权已生效回执后才可按目录规则进入申请确认。",
+      "classification": {
+        "topic": "itsm",
+        "domain": "domain.itsm-service-requests",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业内部员工按当前可见服务项申领普通设备和内部工具权限。目录模板绑定审批、履约子任务和服务级别，按原申请查实际交付。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "T1 完成而 T2 仍未知时标部分履约。T2 取得原授权已生效回执后才可按目录规则进入申请确认。",
+        "navigation": "IT 服务 / 履约工作台 / 子任务回执与超时",
+        "layout": "先查看当前业务对象和可办范围，然后在详情内核对操作前置、版本和结果回执。",
+        "elements": "行级权威凭证用于区分资产签收与身份授权。工作分钟和暂停原因用于核计时口径与到期阈值。当前用户状态与接管人用于明确谁负责恢复和通知用户。",
+        "actions": "查询原任务并复算时限。回显已完成、未完成与升级条件。",
+        "states": "待核对。超时用原任务键查状态。可撤销时按已交付和未交付行分别处理。无原结果保持待核并按级别升级。。保留原业务键并读权威状态，再选择允许的动作。。",
+        "permissions": "履约组看本人分配项及必要字段。服务台主管查 SLA，员工不读取身份后台敏感字段。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "T1 完成而 T2 仍未知时标部分履约。T2 取得原授权已生效回执后才可按目录规则进入申请确认。"
+        }
+      ]
+    },
+    {
+      "id": "model.itsm.service-requests",
+      "version": 1,
+      "type": "DOMAIN_MODEL",
+      "title": "标准 IT 服务目录的申请与履约的业务对象与权威状态",
+      "summary": "保存原目录定义、批准范围、实际交付凭证及 SLA 时钟。",
+      "classification": {
+        "topic": "itsm",
+        "domain": "domain.itsm-service-requests",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业内部员工按当前可见服务项申领普通设备和内部工具权限。目录模板绑定审批、履约子任务和服务级别，按原申请查实际交付。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "entities": "目录项与修订、请求及受益人、审批记录、任务行、资产签收、身份操作回执、SLA 日历与暂停事件。",
+        "identity": "请求绑定当时有效目录版本；执行键按请求、任务行和授权版本识别，重复键同内容回原结果。",
+        "invariants": "审批、资产交付和身份授权分别成立，部分交付不能结案。已授权后撤销须由权限系统确认，保留审计链。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "保存原目录定义、批准范围、实际交付凭证及 SLA 时钟。"
+        }
+      ]
+    },
+    {
+      "id": "metric.itsm.service-requests",
+      "version": 1,
+      "type": "METRIC",
+      "title": "按营业时间核算标准请求 SLA",
+      "summary": "营业窗口内累计工作分钟扣除已批准暂停区间。",
+      "classification": {
+        "topic": "itsm",
+        "domain": "domain.itsm-service-requests",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业内部员工按当前可见服务项申领普通设备和内部工具权限。目录模板绑定审批、履约子任务和服务级别，按原申请查实际交付。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "population": "按模板、目标、开始与完成事件及固定日历切分。同一件请求合并重叠暂停，取与营业时段交集。",
+        "calculation": "构拟时间 09:00 至 14:00 为 300 工作分钟。批准暂停 45，净 255，超 240 目标 15 分钟；暂停 60 时净 240，恰达阈值。",
+        "exclusions": "夜间、非工作日及适用的暂停按当次配置处理。未完结项单独显示进行中或超标，不把查询超时当作完成。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "营业窗口内累计工作分钟扣除已批准暂停区间。"
+        }
+      ]
+    },
+    {
+      "id": "flow.itsm.service-requests",
+      "version": 1,
+      "type": "FLOW",
+      "title": "标准 IT 服务目录的申请与履约的跨岗位流程",
+      "summary": "让员工查可申领范围，让审批人查原请求版本，让服务台用行级凭证判断是否已经交付。",
+      "classification": {
+        "topic": "itsm",
+        "domain": "domain.itsm-service-requests",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业内部员工按当前可见服务项申领普通设备和内部工具权限。目录模板绑定审批、履约子任务和服务级别，按原申请查实际交付。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "企业内部员工按当前可见服务项申领普通设备和内部工具权限。目录模板绑定审批、履约子任务和服务级别，按原申请查实际交付。",
+        "steps": "选服务项并校验申请范围；核授权并按行派发；核部分履约与 SLA",
+        "branches": "服务项撤下或版本失效时，展示最新入口并要求重新确认。未经授权不能替其他部门申请。；拒绝则保留依据并停止派发。迟到的旧审批不替代当前修订，重复通知回原结果。；超时用原任务键查状态。可撤销时按已交付和未交付行分别处理。无原结果保持待核并按级别升级。；产生一个请求及两条待处理的履约行，申请人看得到审批和实际交付进度。；审批通过仅允许进入履约，两条任务均须回权威结果。部门预算或访问范围变化时保留旧批准并核待办。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "让员工查可申领范围，让审批人查原请求版本，让服务台用行级凭证判断是否已经交付。"
+        }
+      ]
+    },
+    {
+      "id": "access.itsm.service-requests",
+      "version": 1,
+      "type": "ACCESS_PATTERN",
+      "title": "标准 IT 服务目录的申请与履约的终端与可见范围",
+      "summary": "内外可见字段按岗位分开。",
+      "classification": {
+        "topic": "itsm",
+        "domain": "domain.itsm-service-requests",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业内部员工按当前可见服务项申领普通设备和内部工具权限。目录模板绑定审批、履约子任务和服务级别，按原申请查实际交付。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "subjects": "员工与目录管理员；经理与服务台分派岗；资产岗、身份岗与服务台主管",
+        "policy": "员工看本人或可代申范围，目录管理员配置模板但不替员工审批或确认实际权限。；经理仅处理本人范围。服务台有分派权但不能代身份岗宣布授权已下发。；履约组看本人分配项及必要字段。服务台主管查 SLA，员工不读取身份后台敏感字段。",
+        "denials": "资产岗无权给身份权限，审批人只看本审批范围，员工只看本人和授予的代申。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "内外可见字段按岗位分开。"
+        }
+      ]
+    },
+    {
+      "id": "check.itsm.service-requests",
+      "version": 1,
+      "type": "CHECK",
+      "title": "构拟 SR-52 审批、部分交付与 SLA 走查",
+      "summary": "单行交付保留部分履约。净 255，超时 15 分钟；反例净 240，刚好达标。重放不增加任务或授权，跨部门人员不能查询。",
+      "classification": {
+        "topic": "itsm",
+        "domain": "domain.itsm-service-requests",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业内部员工按当前可见服务项申领普通设备和内部工具权限。目录模板绑定审批、履约子任务和服务级别，按原申请查实际交付。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "标准请求 SR-52 两条履约项，4 小时营业时限。09:00 起算，14:00 权威回执全部回读。适用暂停 45 分钟。",
+        "action": "重放待核身份任务，确认原回执；查资产与权限状态；复算暂停 45 与反例 60 分钟，复查申请人字段权限。",
+        "assertions": "单行交付保留部分履约。净 255，超时 15 分钟；反例净 240，刚好达标。重放不增加任务或授权，跨部门人员不能查询。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "单行交付保留部分履约。净 255，超时 15 分钟；反例净 240，刚好达标。重放不增加任务或授权，跨部门人员不能查询。"
+        }
+      ]
+    },
+    {
+      "id": "tech.itsm.service-requests",
+      "version": 1,
+      "type": "TECHNIQUE",
+      "title": "按服务行回查权限与资产结果",
+      "summary": "将审批完成、履约请求已发出、实际交付及撤销分别保存为可回查状态。",
+      "classification": {
+        "topic": "itsm",
+        "domain": "domain.itsm-service-requests",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业内部员工按当前可见服务项申领普通设备和内部工具权限。目录模板绑定审批、履约子任务和服务级别，按原申请查实际交付。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "fit": "同一个服务请求调用独立的资产或身份系统，可能有部分成功及调用超时。",
+        "mechanism": "按任务行和审批修订生成稳定键。回查同键的资产凭证或授权事件，结果未知时保留待核和执行记录。只凭实际有效结果滚动汇总请求状态。",
+        "tradeoff": "按行回执有利恢复；须明确负责人、原记录留存和撤销后重审规则。可见字段按需要最小披露。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "将审批完成、履约请求已发出、实际交付及撤销分别保存为可回查状态。"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.cap.itsm.service-requests.contains.cap.itsm.service-requests.catalog",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.itsm.service-requests@1",
+      "target": "cap.itsm.service-requests.catalog@1",
+      "reason": "上位能力负责同一对象的全程，子能力有独立可查询的工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.itsm.service-requests.catalog.has-scenario.scn.itsm.service-requests.catalog",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.itsm.service-requests.catalog@1",
+      "target": "scn.itsm.service-requests.catalog@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.itsm.service-requests.catalog.realized-by.fn.itsm.service-requests.catalog",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.itsm.service-requests.catalog@1",
+      "target": "fn.itsm.service-requests.catalog@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.itsm.service-requests.catalog.governs.fn.itsm.service-requests.catalog",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.itsm.service-requests.catalog@1",
+      "target": "fn.itsm.service-requests.catalog@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.itsm.service-requests.catalog.related-to.fn.itsm.service-requests.catalog",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.itsm.service-requests.catalog@1",
+      "target": "fn.itsm.service-requests.catalog@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.itsm.service-requests.contains.cap.itsm.service-requests.approval",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.itsm.service-requests@1",
+      "target": "cap.itsm.service-requests.approval@1",
+      "reason": "上位能力负责同一对象的全程，子能力有独立可查询的工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.itsm.service-requests.approval.has-scenario.scn.itsm.service-requests.approval",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.itsm.service-requests.approval@1",
+      "target": "scn.itsm.service-requests.approval@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.itsm.service-requests.approval.realized-by.fn.itsm.service-requests.approval",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.itsm.service-requests.approval@1",
+      "target": "fn.itsm.service-requests.approval@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.itsm.service-requests.approval.governs.fn.itsm.service-requests.approval",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.itsm.service-requests.approval@1",
+      "target": "fn.itsm.service-requests.approval@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.itsm.service-requests.approval.related-to.fn.itsm.service-requests.approval",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.itsm.service-requests.approval@1",
+      "target": "fn.itsm.service-requests.approval@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.itsm.service-requests.contains.cap.itsm.service-requests.fulfill",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.itsm.service-requests@1",
+      "target": "cap.itsm.service-requests.fulfill@1",
+      "reason": "上位能力负责同一对象的全程，子能力有独立可查询的工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.itsm.service-requests.fulfill.has-scenario.scn.itsm.service-requests.fulfill",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.itsm.service-requests.fulfill@1",
+      "target": "scn.itsm.service-requests.fulfill@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.itsm.service-requests.fulfill.realized-by.fn.itsm.service-requests.fulfill",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.itsm.service-requests.fulfill@1",
+      "target": "fn.itsm.service-requests.fulfill@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.itsm.service-requests.fulfill.governs.fn.itsm.service-requests.fulfill",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.itsm.service-requests.fulfill@1",
+      "target": "fn.itsm.service-requests.fulfill@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.itsm.service-requests.fulfill.related-to.fn.itsm.service-requests.fulfill",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.itsm.service-requests.fulfill@1",
+      "target": "fn.itsm.service-requests.fulfill@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.model.itsm.service-requests.related-to.flow.itsm.service-requests",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "model.itsm.service-requests@1",
+      "target": "flow.itsm.service-requests@1",
+      "reason": "用同一业务流转核对角色范围、状态和权威回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.metric.itsm.service-requests.related-to.flow.itsm.service-requests",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "metric.itsm.service-requests@1",
+      "target": "flow.itsm.service-requests@1",
+      "reason": "用同一业务流转核对角色范围、状态和权威回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.access.itsm.service-requests.related-to.flow.itsm.service-requests",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "access.itsm.service-requests@1",
+      "target": "flow.itsm.service-requests@1",
+      "reason": "用同一业务流转核对角色范围、状态和权威回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.itsm.service-requests.related-to.flow.itsm.service-requests",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.itsm.service-requests@1",
+      "target": "flow.itsm.service-requests@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.itsm.service-requests.requires.cap.oa.parallel-policy",
+      "version": 1,
+      "type": "REQUIRES",
+      "source": "cap.itsm.service-requests@1",
+      "target": "cap.oa.parallel-policy@1",
+      "reason": "需要审批的服务项可复用 OA 有权决定和原回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "strength": "SOFT"
+    },
+    {
+      "id": "rel.flow.itsm.service-requests.related-to.cap.support.case-routing",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.itsm.service-requests@1",
+      "target": "cap.support.case-routing@1",
+      "reason": "复用公开沟通、交接和客服时钟，IT 履约继续核目录及权威交付。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.itsm.service-requests.related-to.cap.hrm.employee-transition",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.itsm.service-requests@1",
+      "target": "cap.hrm.employee-transition@1",
+      "reason": "受益人及角色变更来源可接 HRM，实际权限由身份系统确认。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.tech.itsm.service-requests.related-to.flow.itsm.service-requests",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "tech.itsm.service-requests@1",
+      "target": "flow.itsm.service-requests@1",
+      "reason": "从部分履约回查服务行的最终确认和失败恢复。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    }
+  ]
+}

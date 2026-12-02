@@ -1,0 +1,110 @@
+{
+  "release": 79,
+  "matrix": {
+    "78": {
+      "modules": 171,
+      "depth": {
+        "D2": 134,
+        "UNASSESSED": 22,
+        "D3": 12,
+        "D1": 3
+      },
+      "planned": 0,
+      "coreEmpty": 0,
+      "singleKnowledge": 0,
+      "sections": {
+        "PRESENT": 2309,
+        "UNASSESSED": 510,
+        "RELATED_UNLINKED": 47,
+        "REUSABLE_OTHER_DOMAIN": 34,
+        "NOT_APPLICABLE": 6,
+        "PACK_ONLY": 1
+      }
+    },
+    "79": {
+      "modules": 172,
+      "depth": {
+        "D2": 135,
+        "UNASSESSED": 22,
+        "D3": 12,
+        "D1": 3
+      },
+      "planned": 0,
+      "coreEmpty": 0,
+      "singleKnowledge": 0,
+      "sections": {
+        "PRESENT": 2335,
+        "UNASSESSED": 501,
+        "RELATED_UNLINKED": 47,
+        "REUSABLE_OTHER_DOMAIN": 34,
+        "NOT_APPLICABLE": 6,
+        "PACK_ONLY": 1
+      }
+    }
+  },
+  "package": "pkg.module.itsm-service-requests@1",
+  "readablePackageMembers": 26,
+  "menus": 3,
+  "sources": 5,
+  "acceptance": "check.itsm.service-requests@1",
+  "historicalAbsenceVerified": true,
+  "projectRevision": 1,
+  "readOnlyExportStatus": 403,
+  "mcpRequests": 3,
+  "existingModuleChanges": [
+    {
+      "module": "module.erp.manufacturing",
+      "section": "METRIC",
+      "before": "UNASSESSED",
+      "after": "PRESENT"
+    },
+    {
+      "module": "module.erp.manufacturing",
+      "section": "DOMAIN_MODEL",
+      "before": "UNASSESSED",
+      "after": "PRESENT"
+    },
+    {
+      "module": "module.erp.manufacturing",
+      "section": "ACCESS_PATTERN",
+      "before": "UNASSESSED",
+      "after": "PRESENT"
+    },
+    {
+      "module": "module.erp.manufacturing",
+      "section": "TECHNIQUE",
+      "before": "UNASSESSED",
+      "after": "PRESENT"
+    },
+    {
+      "module": "module.erp.operating-analysis",
+      "section": "METRIC",
+      "before": "UNASSESSED",
+      "after": "PRESENT"
+    },
+    {
+      "module": "module.erp.operating-analysis",
+      "section": "DOMAIN_MODEL",
+      "before": "UNASSESSED",
+      "after": "PRESENT"
+    },
+    {
+      "module": "module.erp.production-planning",
+      "section": "METRIC",
+      "before": "UNASSESSED",
+      "after": "PRESENT"
+    },
+    {
+      "module": "module.erp.production-planning",
+      "section": "DOMAIN_MODEL",
+      "before": "UNASSESSED",
+      "after": "PRESENT"
+    },
+    {
+      "module": "module.erp.production-planning",
+      "section": "TECHNIQUE",
+      "before": "UNASSESSED",
+      "after": "PRESENT"
+    }
+  ]
+}

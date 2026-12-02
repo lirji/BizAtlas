@@ -5614,6 +5614,56 @@
       ],
       "reviewStatus": "EXTRACTED",
       "license": "Odoo Community LGPL-3.0，固定提交，仅释义与链接。"
+    },
+    "src.servicenow.catalog-fulfillment": {
+      "product": "ServiceNow Australia",
+      "publisherGroup": "ServiceNow",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.atlassian.team-sla": {
+      "product": "Jira Service Management Cloud",
+      "publisherGroup": "Atlassian",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.glpi.service-levels": {
+      "product": "GLPI",
+      "publisherGroup": "GLPI",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.tencent.bkitsm-service-version": {
+      "product": "腾讯蓝鲸流程服务",
+      "publisherGroup": "腾讯蓝鲸",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "open-source",
+        "implementation",
+        "engineering"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "腾讯蓝鲸仓库 MIT，固定提交，仅释义与链接。"
     }
   },
   "candidates": [
