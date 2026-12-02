@@ -14,6 +14,8 @@
 
 真实 MySQL 从 V001 升级后保存已有的八次尝试，并确认最后一次租约耗尽。另一个 R81 请求实际调用 RocketMQ 八次，使用回环未监听端口验证失联。演练只推进隔离库的下次可领时间，以较短时间覆盖八次发送。故意去掉审计写权限，验证更新和审计一并回滚。两个进程并发使用同键只提交一个回执。恢复实际 RocketMQ 后第九次领取完成发送，Elasticsearch 核对 175/175，仅一条 Inbox。模拟发送确认丢失后，已有业务回执仍为 `COMPLETED` 并拒绝新补投。证据为 `.runtime/bizatlas-v2/reconciliation-replay-r81.log` 及同名 `-receipt.json`。
 
+`ReconciliationMysqlTest` 在 Maven 验证中通过 Testcontainers 启动一次性 MySQL 8.4.11。实际覆盖 V001 升级、两类失败、并发同键补投、拒绝过期租约确认及最终消费。具备 Docker 的机器随 `mvn -f v2/pom.xml -pl projection-reconciliation -am test` 执行。缺少 Docker 时该项会显示为跳过。首次本机实测一项通过、零跳过，日志为 `.runtime/bizatlas-v2/reconciliation-testcontainers.log`。 [Testcontainers MySQL](https://java.testcontainers.org/modules/databases/mysql/)
+
 ## 实际调度
 
 从 XXL-JOB 3.5.0 官方标签构建 Admin，以独立 MySQL 库启动。在同一私有网络命名空间启动 BizAtlas 执行器。Admin 用应用令牌核验自动注册，执行器只装载固定 BEAN 任务。Admin 和执行器端口均无宿主映射，GLUE 禁用。

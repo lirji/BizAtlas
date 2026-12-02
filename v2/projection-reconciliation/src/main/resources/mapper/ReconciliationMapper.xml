@@ -42,13 +42,13 @@
     </update>
     <update id="published">
         UPDATE reference_outbox SET published_at=UTC_TIMESTAMP(6),lease_token=NULL,last_failure_code=NULL
-        WHERE request_id=#{id} AND published_at IS NULL AND lease_token=#{token}
+        WHERE request_id=#{id} AND published_at IS NULL AND lease_token=#{token} AND available_at &gt; UTC_TIMESTAMP(6)
     </update>
     <update id="retry">
         UPDATE reference_outbox SET available_at=TIMESTAMPADD(SECOND,LEAST(POWER(2,LEAST(attempt_count,5)),30),UTC_TIMESTAMP(6)),
             lease_token=NULL,last_failure_code=#{failureCode},
             failed_at=IF(attempt_count &gt;= #{maxAttempts},UTC_TIMESTAMP(6),NULL)
-        WHERE request_id=#{id} AND published_at IS NULL AND lease_token=#{token}
+        WHERE request_id=#{id} AND published_at IS NULL AND lease_token=#{token} AND available_at &gt; UTC_TIMESTAMP(6)
     </update>
     <select id="delivery" resultType="bizatlas.v2.reconciliation.ReconciliationStore$Delivery">
         SELECT o.request_id,
