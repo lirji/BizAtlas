@@ -1,0 +1,34 @@
+[
+  {
+    "id": "A01",
+    "task": "PLAN",
+    "release": 75,
+    "question": "一家餐厅要把散台点单接到不同厨房档口和收银。如何设计各岗位菜单、动作和权限？假设原单100元，已开始制作的20元菜品获准免单，另有一条重复出菜回执。说明应收和异常怎么查。",
+    "evidence": ["check.restaurant.table-service@1", "flow.restaurant.table-service@1", "rule.restaurant.table-service.kitchen@1", "rule.restaurant.table-service.settle@1"],
+    "rubric": ["写出前厅、档口、收银分工以及对应菜单或操作。", "区别已制作免单和未制作取消，保留原单与授权。", "按原单行或档口任务幂等处理回执，应收80元。"]
+  },
+  {
+    "id": "A02",
+    "task": "DEVELOP",
+    "release": 75,
+    "question": "成人小班改了上课时间，旧课表提醒晚到。老师已登记一名学员缺勤扣2课时，这人原买10课时另用过2，后来证实早已准假。怎么更正，重复投递以及现金退款怎么处理？",
+    "evidence": ["check.education.lesson-credits@1", "rule.education.lesson-credits.ledger@1", "model.education.lesson-credits@1", "rule.education.lesson-credits.schedule@1"],
+    "rubric": ["用有效课次修订识别迟到通知，区分出勤和课消。", "按原课消凭证冲回一次，解释 10−2−2+2=8 课时。", "根据独立合同、收费及退款回执决定现金退办。"]
+  },
+  {
+    "id": "A03",
+    "task": "DESIGN",
+    "release": 75,
+    "question": "汽车试驾在顾客到店前临时换车，旧安排的确认晚到，新排班尚未被顾客接受。设计门店处理页和顾客状态，各自查什么，怎么释放旧占用，什么时候才能发新确认？",
+    "evidence": ["check.automotive.test-drive@1", "tech.automotive.test-drive.receipts@1", "flow.automotive.test-drive@1"],
+    "rubric": ["门店按原预约及修订查占用、顾客只见自己的实际状态。", "旧确认仅留审计，释放失败生成待核差异。", "新版需要新车辆及有效占用并收到顾客接受；当前仍待确认。"]
+  },
+  {
+    "id": "A04",
+    "task": "DIAGNOSE",
+    "release": 75,
+    "question": "连锁零售调拨发10件，门店收到8件其中1件隔离，原自提单有一行待货。给运营排查顺序和可显示的数量，说明什么凭证才足以发可提通知。",
+    "evidence": ["check.retail.store-transfer@1", "flow.retail.store-transfer@1", "tech.retail.store-transfer.receipts@1"],
+    "rubric": ["发运10，合格7，隔离1，少到2，分别登记。", "回读发运单与收货事件并识别重传。", "以有效订单行分配及门店承诺判定可提，已收货不等于可提。"]
+  }
+]

@@ -80,6 +80,7 @@ public class AssistantModel {
     private final URI base;
     private final String apiKey;
     private final Duration timeout;
+    private final String localReasoningEffort;
     private final Status status;
 
     AssistantModel(ObjectMapper json, AiProperties properties) {
@@ -102,6 +103,7 @@ public class AssistantModel {
         this.apiKey = (provider == Provider.DEEPSEEK ? properties.deepseekApiKey() : properties.apiKey()).strip();
         boolean validHost = uri != null && uri.getHost() != null;
         boolean external = validHost && !LOOPBACK.contains(uri.getHost().toLowerCase(Locale.ROOT));
+        this.localReasoningEffort = external ? "" : properties.reasoningEffort().strip();
         boolean valid = validHost && uri.getUserInfo() == null && uri.getRawQuery() == null && uri.getFragment() == null
                 && ("https".equals(uri.getScheme()) || !external && "http".equals(uri.getScheme()))
                 && properties.model().matches("[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,119}");
@@ -159,6 +161,7 @@ public class AssistantModel {
             request.put("thinking", row("type", "disabled"));
         } else {
             request.put("max_completion_tokens", MAX_OUTPUT_TOKENS);
+            if (!localReasoningEffort.isEmpty()) request.put("reasoning_effort", localReasoningEffort);
         }
         if (stream) request.put("stream_options", row("include_usage", true));
         return request;

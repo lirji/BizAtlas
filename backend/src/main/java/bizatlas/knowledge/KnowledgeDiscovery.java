@@ -1,6 +1,7 @@
 package bizatlas.knowledge;
 
 import java.util.*;
+import java.util.function.ToIntFunction;
 import java.util.regex.Pattern;
 
 import bizatlas.catalog.BusinessVocabulary;
@@ -58,6 +59,30 @@ public final class KnowledgeDiscovery {
     public static List<String> expressions(String query) {
         return Arrays.stream(CLAUSES.split(normalize(query), 20)).map(String::strip)
                 .filter(part -> !part.isEmpty() && !EXCLUDED.matcher(part).find()).limit(10).toList();
+    }
+
+    /** 用目录中的系统标题、职责和权威对象补充纯别名匹配，供业务任务选包。 */
+    static ToIntFunction<String> taskSystemMatch(String question) {
+        String query = String.join(" ", expressions(question));
+        var words = tokens(query);
+        var phrases = tokens(query, 3);
+        return description -> {
+            String text = normalize(description);
+            int hits = overlap(words, text);
+            return hits < MIN_FALLBACK_TERMS ? 0 : 3 * overlap(phrases, text) + hits;
+        };
+    }
+
+    /** 在已授权系统候选内按当前业务目标排序，供答案编排从不同知识类型选择依据。 */
+    public static List<Map<String, Object>> rankTaskEvidence(AtlasRead.View view, String question,
+                                                            Collection<Map<String, Object>> candidates) {
+        String query = String.join(" ", expressions(question));
+        var terms = tokens(query);
+        var phrases = tokens(query, 3);
+        return candidates.stream().map(card -> new EvidenceMatch(card, evidenceWeight(view, card, terms, phrases, List.of())))
+                .sorted(Comparator.comparingInt(EvidenceMatch::score).reversed()
+                        .thenComparing(match -> string(match.card(), "id")))
+                .map(EvidenceMatch::card).toList();
     }
 
     public static Ranking rank(AtlasRead.View view, String topic, String query,

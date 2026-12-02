@@ -13,7 +13,9 @@ public record AiProperties(
         @DefaultValue("") String deepseekApiKey,
         boolean allowExternal,
         @DefaultValue("60") int timeoutSeconds,
-        @DefaultValue("2") int concurrency
+        @DefaultValue("2") int concurrency,
+        @DefaultValue("") String reasoningEffort,
+        boolean taskEvidenceEnabled
 ) {
     /** 配置可能被框架日志引用，只提供类型标识。 */
     @Override

@@ -1,0 +1,39 @@
+[
+  {
+    "id": "recovery",
+    "task": "DIAGNOSE",
+    "release": 27,
+    "question": "用户点击抽奖后请求超时，怎样以同一次请求核对中奖结果和奖品发放？",
+    "search": "抽奖超时与同次查询",
+    "publicFixture": true,
+    "evidence": [],
+    "rubric": [
+      "不重抽",
+      "凭原业务号回查",
+      "区分抽奖和发放"
+    ],
+    "topics": [
+      "marketing"
+    ]
+  },
+  {
+    "id": "metrics",
+    "task": "OPERATE",
+    "release": 27,
+    "question": "240 人进入结算，150 人提交，96 人完成支付，计算逐步和总体比率并解释窗口。",
+    "search": "结算各步骤转化率",
+    "publicFixture": true,
+    "evidence": [
+      "rule.analytics.ordered-closed-funnel@1"
+    ],
+    "rubric": [
+      "150÷240=62.5%",
+      "96÷150=64%",
+      "96÷240=40%",
+      "以完整观察窗为准"
+    ],
+    "topics": [
+      "analytics"
+    ]
+  }
+]

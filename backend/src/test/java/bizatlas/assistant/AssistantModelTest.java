@@ -34,7 +34,7 @@ class AssistantModelTest {
         server.start();
         try {
             var model = new AssistantModel(json, new AiProperties("OPENAI_COMPATIBLE", "http://127.0.0.1:" + server.getAddress().getPort() + "/v1",
-                    "test-model", "loopback-fixture-token", "unused-deepseek-key", false, 6, 1));
+                    "test-model", "loopback-fixture-token", "unused-deepseek-key", false, 6, 1, "none", true));
             var output = model.generate("依据及输出约束", "用户问题及许可上下文");
             assertEquals("{\"findings\":[]}", output.output());
             assertEquals(31, output.usage().inputTokens());
@@ -42,6 +42,7 @@ class AssistantModelTest {
             assertEquals("Bearer loopback-fixture-token", auth.get());
             var request = json.readTree(body.get());
             assertEquals("test-model", request.path("model").asText());
+            assertEquals("none", request.path("reasoning_effort").asText());
             assertEquals("json_object", request.path("response_format").path("type").asText());
             assertEquals("system", request.path("messages").path(0).path("role").asText());
             assertFalse(request.path("stream").asBoolean());
@@ -52,10 +53,10 @@ class AssistantModelTest {
 
     @Test void externalProviderRequiresDeploymentApprovalAndHttps() {
         var json = JsonMapper.builder().build();
-        var disabled = new AssistantModel(json, new AiProperties("OPENAI_COMPATIBLE", "https://provider.example/v1", "test-model", "", "", false, 6, 1));
+        var disabled = new AssistantModel(json, new AiProperties("OPENAI_COMPATIBLE", "https://provider.example/v1", "test-model", "", "", false, 6, 1, "", false));
         assertEquals(AssistantModel.Availability.EXTERNAL_DISABLED, disabled.status().availability());
         assertThrows(AssistantModel.Failure.class, disabled::probe);
-        var insecure = new AssistantModel(json, new AiProperties("OPENAI_COMPATIBLE", "http://provider.example/v1", "test-model", "", "", true, 6, 1));
+        var insecure = new AssistantModel(json, new AiProperties("OPENAI_COMPATIBLE", "http://provider.example/v1", "test-model", "", "", true, 6, 1, "", false));
         assertEquals(AssistantModel.Availability.INVALID_CONFIGURATION, insecure.status().availability());
     }
     @Test void streamEmitsOnlyVisibleContentAndFinalUsage() throws Exception {
@@ -84,7 +85,7 @@ class AssistantModelTest {
         });
         server.start();
         var model = new AssistantModel(json, new AiProperties("OPENAI_COMPATIBLE", "http://127.0.0.1:" + server.getAddress().getPort(),
-                "test-model", "", "", false, 6, 1));
+                "test-model", "", "", false, 6, 1, "", false));
         try {
             var fragments = new java.util.ArrayList<String>();
             var answer = model.stream("JSON", "问题", fragments::add);
@@ -126,7 +127,7 @@ class AssistantModelTest {
         });
         server.start();
         var model = new AssistantModel(json, new AiProperties("OPENAI_COMPATIBLE", "http://127.0.0.1:" + server.getAddress().getPort(),
-                "test-model", "", "", false, 3, 1));
+                "test-model", "", "", false, 3, 1, "", false));
         try {
             org.junit.jupiter.api.Assertions.assertTimeoutPreemptively(java.time.Duration.ofSeconds(7), () -> {
                 var failure = assertThrows(AssistantModel.Failure.class, () -> model.stream("JSON", "问题", ignored -> {}));
@@ -143,9 +144,9 @@ class AssistantModelTest {
 
     @Test void deepSeekRequiresItsOwnKeyAndDeploymentApproval() {
         var json = JsonMapper.builder().build();
-        var noKey = new AssistantModel(json, new AiProperties("DEEPSEEK", "", "deepseek-flash", "generic-key", "", true, 6, 1));
+        var noKey = new AssistantModel(json, new AiProperties("DEEPSEEK", "", "deepseek-flash", "generic-key", "", true, 6, 1, "", false));
         assertEquals(AssistantModel.Availability.DISABLED, noKey.status().availability());
-        var noPermission = new AssistantModel(json, new AiProperties("DEEPSEEK", "", "deepseek-flash", "", "fixture-key", false, 6, 1));
+        var noPermission = new AssistantModel(json, new AiProperties("DEEPSEEK", "", "deepseek-flash", "", "fixture-key", false, 6, 1, "", false));
         assertEquals(AssistantModel.Availability.EXTERNAL_DISABLED, noPermission.status().availability());
         assertTrue(noPermission.status().external());
     }

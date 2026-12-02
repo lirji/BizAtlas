@@ -31,15 +31,19 @@ import static bizatlas.knowledge.AtlasRead.*;
 public class ExploreRead {
     private static final String ATLAS = "atlas";
     private static final String SOLUTION_PACK_PREFIX = "pkg.solution.";
+    private static final int TASK_PACK_LIMIT = 2;
+    private static final int TASK_SYSTEM_MATCH_MINIMUM = 12;
     private static final List<String> CORE_TOPIC_ORDER = List.of("ecommerce", "marketing", "discovery", "b-end", "c-end",
             "membership", "commercialization", "open-platform");
     private static final List<String> FEATURED = List.of("ux.shop.list", "ux.product.list", "ux.order.list", "ux.shop.review",
             "cap.shop.qualification", "scn.draw.retry");
     private final JsonNode flowViews;
     private final JsonNode moduleReviews;
+    private final ResearchPackRegistry research;
     private final Map<String, List<String>> termLinks = new HashMap<>();
 
-    ExploreRead(ObjectMapper json) throws IOException {
+    ExploreRead(ObjectMapper json, ResearchPackRegistry research) throws IOException {
+        this.research = research;
         try (var input = new ClassPathResource("terms.json").getInputStream()) {
             for (JsonNode term : json.readTree(input)) termLinks.put(textField(term, "code"), strings(term.path("related")));
         }
@@ -48,6 +52,40 @@ public class ExploreRead {
             flowViews = presentations.path("flows");
             moduleReviews = presentations.path("modules");
         }
+    }
+
+    /** 只为已匹配的系统展开本发行研究包，保留有效精确引用和当前检索筛选。 */
+    public List<Map<String, Object>> taskEvidence(View view, String question, Set<String> modules, Set<String> topics,
+                                                  List<String> rankedRefs) {
+        var match = KnowledgeDiscovery.taskSystemMatch(question);
+        var packs = new TreeMap<String, Integer>();
+        for (var topic : fields(view.catalog().path("topics"))) {
+            if (!topics.isEmpty() && !topics.contains(topic.getKey())) continue;
+            for (var group : topic.getValue().path("moduleGroups")) for (var entry : group.path("modules")) {
+                String pack = textField(entry, "researchPack");
+                if (pack == null) continue;
+                var members = Set.copyOf(strings(entry.path("refs")));
+                int support = 0;
+                for (int i = 0; i < rankedRefs.size(); i++) {
+                    if (members.contains(rankedRefs.get(i))) support += rankedRefs.size() - i;
+                }
+                int description = !view.query().isBlank() ? 0
+                        : match.applyAsInt(entry.path("title").asText() + " " + entry.path("definition").asText()
+                        + " " + String.join(" ", strings(entry.path("objects"))));
+                // 有高位精确证据的系统和目录描述形成强匹配的系统都可提供候选。
+                if (support > 0 || description >= TASK_SYSTEM_MATCH_MINIMUM) {
+                    int priority = description + 2 * support
+                            + (modules.contains(textField(entry, "key")) ? rankedRefs.size() : 0);
+                    packs.merge(pack, priority, Math::max);
+                }
+            }
+        }
+        var keys = packs.entrySet().stream().sorted(Map.Entry.<String, Integer>comparingByValue().reversed())
+                .limit(TASK_PACK_LIMIT).map(Map.Entry::getKey).toList();
+        return research.evidenceMembers(view, keys).stream().map(view::byExactRef)
+                .filter(Objects::nonNull).filter(view::matchesFilters)
+                .filter(card -> topics.isEmpty() || view.facets(card).getOrDefault("topic", List.of()).stream().anyMatch(topics::contains))
+                .toList();
     }
 
     Map<String, Object> home(View view) {

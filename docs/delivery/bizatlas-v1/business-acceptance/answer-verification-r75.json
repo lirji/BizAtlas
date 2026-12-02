@@ -1,0 +1,18 @@
+[
+  {
+    "id": "B01",
+    "task": "DEVELOP",
+    "release": 75,
+    "question": "装配线一批领料并报工100件，首次检验90件合格，8件返工通过、2件判废。生产主管要求当天办成品入库，研发怎么用工序、质量和仓库回执设计拦截？一次良品率和最终可入库数分别是多少？",
+    "evidence": ["check.p2m.closed-lot@1", "rule.p2m.inspection.boundary@1", "rule.p2m.defect.boundary@1", "metric.p2m.yield-efficiency@1"],
+    "rubric": ["一次良品率90%，最终最多98件可入库，2件报废。", "返工通过才可转成品，复检不得进入首次分子或分母。", "按原工单或批号核对质量处置与唯一入库回执，待核时拦截。"]
+  },
+  {
+    "id": "B02",
+    "task": "OPERATE",
+    "release": 75,
+    "question": "付费会员用原订单赚到120积分，先退一条值30积分的商品，退款通知又重送了一次。客服应该核对哪些原记录，能直接给用户改余额吗？请说明退款成功、积分处理和争议复核各自的结果。",
+    "evidence": ["fn.points.refund-reconciliation@1", "scn.points.partial-refund-adjustment@1", "access.points.support-adjustments@1"],
+    "rubric": ["按原积分流水和实退范围冲减30分，仅冲减一次。", "客服按角色只读核对原订单、退款和积分流水，调账需授权复核。", "积分冲减和现金退款独立看回执，余额不足或有争议按专门路径处理。"]
+  }
+]

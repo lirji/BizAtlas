@@ -32,6 +32,9 @@ import static bizatlas.knowledge.KnowledgeIds.ONLINE_PREFIX;
 class BusinessAssistant {
     private static final int DIRECT_LIMIT = 5;
     private static final int CONTEXT_LIMIT = 6;
+    private static final int TASK_CANDIDATES = 36;
+    private static final int STANDARD_BODY_LIMIT = 600;
+    private static final int TASK_BODY_LIMIT = 840;
 
     enum Task {
         LEARN("LEARN", "为不熟悉业务的人解释概念、业务价值和机制，提供阅读顺序。"),
@@ -78,12 +81,14 @@ class BusinessAssistant {
     private final ExploreRead explore;
     private final AssistantModel model;
     private final ObjectMapper json;
+    private final boolean taskEvidenceEnabled;
 
-    BusinessAssistant(AtlasRead atlas, ExploreRead explore, AssistantModel model, ObjectMapper json) {
+    BusinessAssistant(AtlasRead atlas, ExploreRead explore, AssistantModel model, ObjectMapper json, AiProperties properties) {
         this.atlas = atlas;
         this.explore = explore;
         this.model = model;
         this.json = json;
+        this.taskEvidenceEnabled = properties.taskEvidenceEnabled();
     }
 
     AssistantModel.Status status(String login, HttpServletRequest request) {
@@ -118,9 +123,13 @@ class BusinessAssistant {
         boolean retrieveOnly = Boolean.TRUE.equals(input.retrieveOnly());
         boolean requestExternal = !retrieveOnly && configuration.external() && allowExternal
                 && configuration.availability() == AssistantModel.Availability.CONFIGURED;
+        boolean taskAnswer = taskEvidenceEnabled && !configuration.external() && !retrieveOnly && input.task() != Task.LEARN
+                && configuration.availability() == AssistantModel.Availability.CONFIGURED;
+        // 受限来源筛选继续走精确检索，避免对整包执行逐卡来源查询。
+        boolean expand = taskAnswer && request.getParameterValues("source") == null;
         var selection = atlas.open(login, request, view -> {
             if (requestExternal && !view.space().admin()) throw ApiError.forbidden();
-            return select(view, requestExternal, input, earlier);
+            return select(view, requestExternal, expand, input, earlier);
         });
         var references = selection.items().stream().map(ContextItem::reference).toList();
         if (events != null) fresh(login, request, selection, () -> events.accept("context",
@@ -151,11 +160,16 @@ class BusinessAssistant {
                 if (!earlier.isEmpty()) inputContext.put("priorUserQuestions", earlier);
                 if (!selection.modules().isEmpty()) inputContext.put("researchModules", selection.modules());
             }
+            if (taskAnswer) {
+                var types = references.stream().map(Reference::type).collect(Collectors.toUnmodifiableSet());
+                inputContext.put("missingEvidenceTypes", AssistantEvidence.missing(input.task(), types));
+            }
             String prepared = json.writeValueAsString(inputContext);
+            String prompt = taskAnswer ? PromptTemplates.TASK_ANSWER : PromptTemplates.ANSWER;
             var emitted = new ArrayList<Finding>();
             var parser = new FindingStream();
-            AssistantModel.Answer returned = events == null ? model.generate(PromptTemplates.ANSWER, prepared)
-                    : model.stream(PromptTemplates.ANSWER, prepared, fragment -> parser.append(fragment, item -> {
+            AssistantModel.Answer returned = events == null ? model.generate(prompt, prepared)
+                    : model.stream(prompt, prepared, fragment -> parser.append(fragment, item -> {
                         if (emitted.size() >= 8) throw invalidResponse();
                         var finding = parseFindings("{\"findings\":[" + item + "]}", references).getFirst();
                         fresh(login, request, selection, () -> events.accept("finding", finding));
@@ -196,7 +210,7 @@ class BusinessAssistant {
         });
     }
 
-    private Selection select(View view, boolean external, Question input, List<String> earlier) {
+    private Selection select(View view, boolean external, boolean expand, Question input, List<String> earlier) {
         if (view.channel() != ReleaseChannel.EXPLORE || view.context() == null) throw ApiError.missing();
         String[] requested = view.selectedTopics();
         var selectedTopics = new LinkedHashSet<String>();
@@ -267,25 +281,46 @@ class BusinessAssistant {
             extra = KnowledgeDiscovery.rankSupplement(view, query, preferred, related.values(), eligible);
         }
         extra.stream().limit(CONTEXT_LIMIT - cards.size()).forEach(card -> cards.putIfAbsent(number(card, "vid"), card));
-        if (cards.isEmpty()) return new Selection(view.manifest(), view.epoch(), view.context(), List.of(), List.of(), false);
-        // 来源撤回会立即缩小助手上下文，外发仅保留公开证据支持的候选摘要。
-        var evidence = view.sourcePermissions(cards.keySet()).stream()
+        var candidates = expand ? taskCandidates(view, input, cards, related.values(), intentModules, selectedTopics)
+                : List.copyOf(cards.values());
+        if (candidates.isEmpty()) return new Selection(view.manifest(), view.epoch(), view.context(), List.of(), List.of(), false);
+        return authorizedSelection(view, candidates, cards.keySet(), intentModules, input.task(), external, expand);
+    }
+
+    /** 固定系统的研究包与无条件相邻证据只参与本机业务任务生成。 */
+    private List<Map<String, Object>> taskCandidates(View view, Question input, Map<Long, Map<String, Object>> direct,
+            Collection<Map<String, Object>> related, Set<String> modules, Set<String> topics) {
+        var candidates = new LinkedHashMap<>(direct);
+        var refs = direct.values().stream().map(card -> string(card, "id") + "@" + number(card, "version")).toList();
+        var packs = explore.taskEvidence(view, input.question(), modules, topics, refs);
+        var additional = new ArrayList<>(packs);
+        additional.addAll(related);
+        KnowledgeDiscovery.rankTaskEvidence(view, input.question(), additional).stream().limit(TASK_CANDIDATES)
+                .forEach(card -> candidates.putIfAbsent(number(card, "vid"), card));
+        return KnowledgeDiscovery.rankTaskEvidence(view, input.question(), candidates.values());
+    }
+
+    /** 来源撤回会立即缩小上下文，外发仅保留有许可的公开证据摘要。 */
+    private Selection authorizedSelection(View view, List<Map<String, Object>> candidates, Set<Long> direct,
+                                          Set<String> modules, Task task, boolean external, boolean expand) {
+        var candidateIds = candidates.stream().map(card -> number(card, "vid")).collect(Collectors.toUnmodifiableSet());
+        var evidence = view.sourcePermissions(candidateIds).stream()
                 .collect(Collectors.groupingBy(item -> number(item, "cardVid")));
-        var readable = cards.entrySet().stream().filter(entry -> evidence.getOrDefault(entry.getKey(), List.of()).stream()
+        var readable = candidates.stream().filter(card -> evidence.getOrDefault(number(card, "vid"), List.of()).stream()
                 .allMatch(source -> sourcePermitted(source.get("permitted")))).toList();
+        if (expand) readable = AssistantEvidence.choose(task, readable, direct, CONTEXT_LIMIT);
         // 外发缺少合规证据时仍返回授权的本地引用，且不构造任何待外发正文。
-        boolean disclose = external && readable.stream().anyMatch(entry -> evidence.containsKey(entry.getKey()));
+        boolean disclose = external && readable.stream().anyMatch(card -> evidence.containsKey(number(card, "vid")));
         var items = new ArrayList<ContextItem>();
-        for (var entry : readable) {
-            if (disclose && !evidence.containsKey(entry.getKey())) continue;
-            var card = entry.getValue();
+        for (var card : readable) {
+            if (disclose && !evidence.containsKey(number(card, "vid"))) continue;
             var reference = new Reference("K" + (items.size() + 1), view.ref(card), string(card, "title"),
                     bounded(string(card, "summary"), 300), string(card, "type"), "UNASSESSED");
-            String body = external ? "" : localContext(view, card);
+            String body = external ? "" : localContext(view, card, expand ? TASK_BODY_LIMIT : STANDARD_BODY_LIMIT);
             items.add(new ContextItem(reference, body));
         }
         return new Selection(view.manifest(), view.epoch(), view.context(), List.copyOf(items),
-                disclose ? List.of() : matchingModules(view, items, intentModules), disclose);
+                disclose ? List.of() : matchingModules(view, items, modules), disclose);
     }
 
     /** 仅从已通过证据门禁的精确引用匹配当前目录中的系统和研究包。 */
@@ -309,11 +344,11 @@ class BusinessAssistant {
     }
 
     /** 模型同时读取正文、页面字段和插图文字标注，保留已知来源性质与可用长度。 */
-    private String localContext(View view, Map<String, Object> card) {
+    private String localContext(View view, Map<String, Object> card, int bodyLimit) {
         var text = view.decode(card.get("body"));
         var parts = new ArrayList<String>();
         parts.add(bounded(String.join("；", fields(text).stream().map(field -> field.getKey() + " " +
-                (field.getValue().isTextual() ? field.getValue().asText() : field.getValue().toString())).toList()), 600));
+                (field.getValue().isTextual() ? field.getValue().asText() : field.getValue().toString())).toList()), bodyLimit));
         var example = view.reading(card).path("example");
         if (example.isObject()) {
             parts.add("构拟例 " + bounded(String.join("；", List.of(example.path("setup").asText(),

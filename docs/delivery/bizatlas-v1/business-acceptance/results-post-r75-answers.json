@@ -1,0 +1,3056 @@
+{
+  "protocol": {
+    "citation": "实际引用按精确发行和版本回读。业务支撑、数字及完整覆盖人工判定。",
+    "localBaseline": "Ollama 0.24.0 qwen3:8b 默认推理模式",
+    "localCandidate": "同一模型，显式 reasoning_effort=none，启用候选任务取证。各运行的本地负载不同。",
+    "paidCost": "峰时全部未缓存输入美元上限，实际账单未知。"
+  },
+  "retrieval": {
+    "frozenBaseline": {
+      "release": 73,
+      "corpusSHA256": "7e50685d627dfef5dfa3d6551302f902380660e24329c13737413a1ef3afdd12",
+      "hits": 2,
+      "total": 8,
+      "p95Millis": 758,
+      "cases": [
+        {
+          "id": "X01",
+          "expectedModule": "module.finance.customer-receivables",
+          "modules": [],
+          "refs": [],
+          "firstEvidenceRank": null,
+          "millis": 728
+        },
+        {
+          "id": "X02",
+          "expectedModule": "module.wms.receiving",
+          "modules": [
+            "module.crm.leads"
+          ],
+          "refs": [
+            "scn.crm.duplicate-intake@1",
+            "cap.consumer.content@1",
+            "check.admin.shared-form-acceptance@1",
+            "scn.payment.timeout@1",
+            "fn.delivery.reassign-lines@1",
+            "scn.admin.shared-form-acceptance@1"
+          ],
+          "firstEvidenceRank": null,
+          "millis": 758
+        },
+        {
+          "id": "X03",
+          "expectedModule": "module.membership.points",
+          "modules": [
+            "module.marketing.analysis",
+            "module.marketing.campaign-center",
+            "module.membership.points"
+          ],
+          "refs": [
+            "case.points.refund-kind-and-expiry@1",
+            "ux.catalog.channel-release-audit@1",
+            "scn.draw.prize-preflight@1",
+            "fn.delivery.resolve-digital-grant@1",
+            "cap.marketing.analysis@1",
+            "cap.draw.campaign@1"
+          ],
+          "firstEvidenceRank": null,
+          "millis": 742
+        },
+        {
+          "id": "X04",
+          "expectedModule": "module.ecommerce.store",
+          "modules": [
+            "module.ecommerce.after-sale",
+            "module.ecommerce.order"
+          ],
+          "refs": [
+            "scn.aftersale.escalation@1",
+            "check.aftersale.split-refund-stall@1",
+            "rule.aftersale.multi-return@1",
+            "flow.commerce.digital-rights-reconciliation@1",
+            "scn.aftersale.refund-linkage@1",
+            "check.shop.operating-identity@1"
+          ],
+          "firstEvidenceRank": 6,
+          "millis": 422
+        },
+        {
+          "id": "X05",
+          "expectedModule": "module.tms.shipment-and-freight",
+          "modules": [
+            "module.tms.shipment-and-freight",
+            "module.erp.inventory"
+          ],
+          "refs": [
+            "fn.erp.count-movement-source@1",
+            "access.tms.carrier-proof-and-invoice-scope@1",
+            "check.tms.line-proof-revision@1",
+            "ux.tms.carrier-freight-audit@1",
+            "check.admin.shared-detail-acceptance@1",
+            "ux.erp.count-movement-source@1"
+          ],
+          "firstEvidenceRank": 3,
+          "millis": 568
+        },
+        {
+          "id": "X06",
+          "expectedModule": "module.b-end.notifications",
+          "modules": [
+            "module.b-end.notifications"
+          ],
+          "refs": [
+            "check.operation.notifications.acceptance@1",
+            "ux.operation.notifications.workspace@1",
+            "case.operation.notifications.case@1",
+            "scn.operation.notifications@1",
+            "flow.operation.notifications.lifecycle@1",
+            "cap.operation.notifications@1"
+          ],
+          "firstEvidenceRank": null,
+          "millis": 543
+        },
+        {
+          "id": "X07",
+          "expectedModule": "module.manufacturing.quality-disposition",
+          "modules": [
+            "module.finance.supplier-payment-bank-reconciliation",
+            "module.manufacturing.shop-floor",
+            "module.membership.benefit"
+          ],
+          "refs": [
+            "metric.p2m.yield-efficiency@1",
+            "check.finance.bank-authoritative-history@1",
+            "check.membership.paid-operator-receipts@1",
+            "check.operation.benefit.acceptance@1",
+            "fn.membership.paid-operator-receipts@1",
+            "scn.membership.paid-operator-receipts@1"
+          ],
+          "firstEvidenceRank": null,
+          "millis": 602
+        },
+        {
+          "id": "X08",
+          "expectedModule": "module.crm.leads",
+          "modules": [
+            "module.b-end.workbench",
+            "module.b-end.exchange"
+          ],
+          "refs": [
+            "ux.generic.workbench@1",
+            "ux.b-end.workbench-operator-receipts@1",
+            "ux.admin.import-recovery-desk@1",
+            "ux.generic.detail@1",
+            "scn.admin.unconfirmed-queue-source@1",
+            "check.commercial.lead-ops@1"
+          ],
+          "firstEvidenceRank": null,
+          "millis": 270
+        }
+      ]
+    },
+    "frozenShipping": {
+      "release": 73,
+      "corpusSHA256": "7e50685d627dfef5dfa3d6551302f902380660e24329c13737413a1ef3afdd12",
+      "hits": 2,
+      "total": 8,
+      "p95Millis": 1309,
+      "cases": [
+        {
+          "id": "X01",
+          "expectedModule": "module.finance.customer-receivables",
+          "modules": [],
+          "refs": [],
+          "firstEvidenceRank": null,
+          "millis": 1251
+        },
+        {
+          "id": "X02",
+          "expectedModule": "module.wms.receiving",
+          "modules": [
+            "module.crm.leads"
+          ],
+          "refs": [
+            "scn.crm.duplicate-intake@1",
+            "cap.consumer.content@1",
+            "check.admin.shared-form-acceptance@1",
+            "scn.payment.timeout@1",
+            "fn.delivery.reassign-lines@1",
+            "scn.admin.shared-form-acceptance@1"
+          ],
+          "firstEvidenceRank": null,
+          "millis": 1261
+        },
+        {
+          "id": "X03",
+          "expectedModule": "module.membership.points",
+          "modules": [
+            "module.marketing.analysis",
+            "module.marketing.campaign-center",
+            "module.membership.points"
+          ],
+          "refs": [
+            "case.points.refund-kind-and-expiry@1",
+            "ux.catalog.channel-release-audit@1",
+            "scn.draw.prize-preflight@1",
+            "fn.delivery.resolve-digital-grant@1",
+            "cap.marketing.analysis@1",
+            "cap.draw.campaign@1"
+          ],
+          "firstEvidenceRank": null,
+          "millis": 1309
+        },
+        {
+          "id": "X04",
+          "expectedModule": "module.ecommerce.store",
+          "modules": [
+            "module.ecommerce.after-sale",
+            "module.ecommerce.order"
+          ],
+          "refs": [
+            "scn.aftersale.escalation@1",
+            "check.aftersale.split-refund-stall@1",
+            "rule.aftersale.multi-return@1",
+            "flow.commerce.digital-rights-reconciliation@1",
+            "scn.aftersale.refund-linkage@1",
+            "check.shop.operating-identity@1"
+          ],
+          "firstEvidenceRank": 6,
+          "millis": 716
+        },
+        {
+          "id": "X05",
+          "expectedModule": "module.tms.shipment-and-freight",
+          "modules": [
+            "module.tms.shipment-and-freight",
+            "module.erp.inventory"
+          ],
+          "refs": [
+            "fn.erp.count-movement-source@1",
+            "access.tms.carrier-proof-and-invoice-scope@1",
+            "check.tms.line-proof-revision@1",
+            "ux.tms.carrier-freight-audit@1",
+            "check.admin.shared-detail-acceptance@1",
+            "ux.erp.count-movement-source@1"
+          ],
+          "firstEvidenceRank": 3,
+          "millis": 745
+        },
+        {
+          "id": "X06",
+          "expectedModule": "module.b-end.notifications",
+          "modules": [
+            "module.b-end.notifications"
+          ],
+          "refs": [
+            "check.operation.notifications.acceptance@1",
+            "ux.operation.notifications.workspace@1",
+            "case.operation.notifications.case@1",
+            "scn.operation.notifications@1",
+            "flow.operation.notifications.lifecycle@1",
+            "cap.operation.notifications@1"
+          ],
+          "firstEvidenceRank": null,
+          "millis": 698
+        },
+        {
+          "id": "X07",
+          "expectedModule": "module.manufacturing.quality-disposition",
+          "modules": [
+            "module.finance.supplier-payment-bank-reconciliation",
+            "module.manufacturing.shop-floor",
+            "module.membership.benefit"
+          ],
+          "refs": [
+            "metric.p2m.yield-efficiency@1",
+            "check.finance.bank-authoritative-history@1",
+            "check.membership.paid-operator-receipts@1",
+            "check.operation.benefit.acceptance@1",
+            "fn.membership.paid-operator-receipts@1",
+            "scn.membership.paid-operator-receipts@1"
+          ],
+          "firstEvidenceRank": null,
+          "millis": 566
+        },
+        {
+          "id": "X08",
+          "expectedModule": "module.crm.leads",
+          "modules": [
+            "module.b-end.workbench",
+            "module.b-end.exchange"
+          ],
+          "refs": [
+            "ux.generic.workbench@1",
+            "ux.b-end.workbench-operator-receipts@1",
+            "ux.admin.import-recovery-desk@1",
+            "ux.generic.detail@1",
+            "scn.admin.unconfirmed-queue-source@1",
+            "check.commercial.lead-ops@1"
+          ],
+          "firstEvidenceRank": null,
+          "millis": 374
+        }
+      ]
+    },
+    "priorBusinessCases": {
+      "short": {
+        "cases": 30,
+        "anyModule": 30,
+        "allModules": 30,
+        "firstProof": 28,
+        "meanReciprocalRank": 0.611,
+        "p95Millis": 1077
+      },
+      "brief": {
+        "cases": 30,
+        "anyModule": 30,
+        "allModules": 30,
+        "firstProof": 27,
+        "meanReciprocalRank": 0.533,
+        "p95Millis": 860
+      },
+      "natural": {
+        "cases": 34,
+        "anyModule": 34,
+        "allModules": 34,
+        "firstProof": 25,
+        "meanReciprocalRank": 0.501,
+        "p95Millis": 495
+      }
+    }
+  },
+  "ollamaR73": {
+    "baseline": {
+      "model": "qwen3:8b",
+      "external": false,
+      "release": 73,
+      "cases": [
+        {
+          "id": "汽车",
+          "task": "DEVELOP",
+          "question": "同一车型只有一台车，两人约同一时段，首个预约成功后车又停用。如何改约和记到店？",
+          "status": "GENERATED",
+          "reason": null,
+          "millis": 21385,
+          "usage": {
+            "inputTokens": 1259,
+            "outputTokens": 234
+          },
+          "references": {
+            "K1": "check.automotive.test-drive@1",
+            "K2": "flow.automotive.test-drive@1"
+          },
+          "findings": [
+            {
+              "kind": "COMBINATION",
+              "text": "并发预约时每个时间窗仅归属一人，改约需释放旧占用并校验车辆状态",
+              "references": [
+                "K1",
+                "K2"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "改约请求应通过预约编号核销旧资源，新资源成功后更新到店记录",
+              "references": [
+                "K1",
+                "K2"
+              ]
+            },
+            {
+              "kind": "SUGGESTION",
+              "text": "接口需校验试驾车停用状态，防止重复占用同一车辆配置",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "TO_VERIFY",
+              "text": "跨店改约时是否需重新授权门店资源，需明确权限边界",
+              "references": [
+                "K2"
+              ]
+            },
+            {
+              "kind": "GAP",
+              "text": "资料未明确改约失败时旧预约是否自动释放或需人工干预",
+              "references": []
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "到店核销与销售成交统计应保持独立，避免数据耦合",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "SUGGESTION",
+              "text": "需设计幂等接口处理重复改约请求，防止预约记录混乱",
+              "references": [
+                "K1"
+              ]
+            }
+          ],
+          "manualReview": {
+            "businessComplete": false,
+            "finding": "回到原预约并区分到店与成交。未核用户对替代资源的同意及销售交接回执。"
+          }
+        },
+        {
+          "id": "本地生活",
+          "task": "DEVELOP",
+          "question": "同单两张服务券，首张核销响应超时，第二张误核且撤销成功。怎么核对期末状态和资金？",
+          "status": "GENERATED",
+          "reason": null,
+          "millis": 23305,
+          "usage": {
+            "inputTokens": 1516,
+            "outputTokens": 348
+          },
+          "references": {
+            "K1": "check.local-life.reservation-redemption@1",
+            "K2": "flow.local-life.reservation-redemption@1"
+          },
+          "findings": [
+            {
+              "kind": "COMBINATION",
+              "text": "结合K1和K2，A1有效核销记录需保留，A2撤销后资金需通过差异行核对，且需确认撤销回执是否同步至账务系统。",
+              "references": [
+                "K1",
+                "K2"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "依据K1，期末状态需核对A1是否已被唯一核销，A2撤销后是否保留原记录及回执，资金需通过账务差异项验证。",
+              "references": [
+                "K1",
+                "K2"
+              ]
+            },
+            {
+              "kind": "TO_VERIFY",
+              "text": "需确认跨渠道撤销是否会影响资金归属期间，K2提到的迟到冲减是否需归入差异行处理。",
+              "references": [
+                "K1",
+                "K2"
+              ]
+            },
+            {
+              "kind": "GAP",
+              "text": "资料未明确资金核对的具体账务规则，如是否需跨系统对账或依赖外部核销号比对。",
+              "references": [
+                "K1",
+                "K2"
+              ]
+            },
+            {
+              "kind": "SUGGESTION",
+              "text": "建议通过经营主体+券行维度比对核销记录，结合K2的权威渠道回执确认资金归属期间。",
+              "references": [
+                "K1",
+                "K2"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "根据K2，撤销超时需转人工处理，但A2撤销成功且在窗口内，应直接确认资金差异项归属。",
+              "references": [
+                "K1",
+                "K2"
+              ]
+            },
+            {
+              "kind": "TO_VERIFY",
+              "text": "需验证K1中'资金须另核'的细则，是否需通过独立通道确认A1和A2的最终资金流向。",
+              "references": [
+                "K1",
+                "K2"
+              ]
+            }
+          ],
+          "manualReview": {
+            "businessComplete": false,
+            "finding": "未分清券的撤销确认与资金差异确认。"
+          }
+        },
+        {
+          "id": "零售",
+          "task": "DEVELOP",
+          "question": "发运十件，七件合格、一件需隔离、两件少到。请核算可售范围并说明顾客能否到店提货。",
+          "status": "GENERATED",
+          "reason": null,
+          "millis": 23850,
+          "usage": {
+            "inputTokens": 1499,
+            "outputTokens": 313
+          },
+          "references": {
+            "K1": "check.retail.store-transfer@1",
+            "K2": "flow.retail.store-transfer@1"
+          },
+          "findings": [
+            {
+              "kind": "COMBINATION",
+              "text": "基于K1，仓内可售仅7件（合格）且隔离件不可售，缺件2需总部追责，顾客自提需核对订单可提状态。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "根据K1，重复扫码仅回读已确认凭证，缺件未到货状态不纳入可提范围，需总部审批配货范围。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "SUGGESTION",
+              "text": "建议研发实现订单可提状态接口，同步总部配货与门店实际扫码差异数据。",
+              "references": [
+                "K1",
+                "K2"
+              ]
+            },
+            {
+              "kind": "GAP",
+              "text": "少到2件的补偿流程未明确，需确认是否触发总部重发或调拨补偿机制。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "K2要求调拨草案需引用原要货单，少到件在途状态不计入目的店入库，需隔离或退回处理。",
+              "references": [
+                "K2"
+              ]
+            },
+            {
+              "kind": "TO_VERIFY",
+              "text": "顾客自提单是否需总部审批配货范围，资料未明确是否允许门店直接确认可提状态。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "按K2，缺货异常需记录原因并减少调用量，历史批次按原发运数据追查，不展示调拨员工信息。",
+              "references": [
+                "K2"
+              ]
+            }
+          ],
+          "manualReview": {
+            "businessComplete": false,
+            "finding": "给出合格量与少到量。缺订单行有效占用及例外恢复。"
+          }
+        },
+        {
+          "id": "X02",
+          "task": "OPERATE",
+          "question": "两班叉车一前一后收货，供方实到的少于送货单，还有包装破损。怎样处理余下货物并避免重复上架？",
+          "status": "GENERATED",
+          "reason": null,
+          "millis": 31200,
+          "usage": {
+            "inputTokens": 1848,
+            "outputTokens": 380
+          },
+          "references": {
+            "K1": "scn.crm.duplicate-intake@1",
+            "K2": "cap.consumer.content@1",
+            "K3": "check.admin.shared-form-acceptance@1",
+            "K4": "scn.payment.timeout@1",
+            "K5": "fn.delivery.reassign-lines@1",
+            "K6": "scn.admin.shared-form-acceptance@1"
+          },
+          "findings": [
+            {
+              "kind": "COMBINATION",
+              "text": "结合K5订单改派机制处理余货，核对原分派状态及目标仓预约，冻结旧任务可改数量后改派剩余货物，避免重复上架。",
+              "references": [
+                "K5"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "参照K4支付回跳超时处理逻辑，用原交易号查询核对币种金额，验证订单可继续履约或进入补偿流程处理余货。",
+              "references": [
+                "K4"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "依据K3同表单修改过期版本规则，回查原意图和版本更新回执，若冲突展示当前值并让有权人确认余货处理方案。",
+              "references": [
+                "K3"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "应用K2内容互动核对机制，记录破损货物的异常证据，区分互动事实与内容展示资格，避免重复提交或上架。",
+              "references": [
+                "K2"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "通过K1渠道线索排除重放逻辑，按送货单号与实际到货核对，保留两次来源事件并挂到同一联系人或转运营确认差异。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "TO_VERIFY",
+              "text": "需确认包装破损是否影响余货可追溯性，是否需按K2标准流程记录异常并下架受损商品。",
+              "references": [
+                "K2"
+              ]
+            },
+            {
+              "kind": "GAP",
+              "text": "资料未明确异常收货时的优先级规则，如数量差异优先级高于包装破损处理，需补充业务机制。",
+              "references": []
+            },
+            {
+              "kind": "SUGGESTION",
+              "text": "建议在K5改派流程中增加破损货物标记字段，确保余货处理时同步记录异常状态。",
+              "references": [
+                "K5"
+              ]
+            }
+          ],
+          "manualReview": {
+            "businessComplete": false,
+            "finding": "没有仓储关键证据，以改派和支付解释收货。"
+          }
+        },
+        {
+          "id": "X04",
+          "task": "PLAN",
+          "question": "品牌商关了一个渠道店铺，下周还有顾客拿旧单来售后。后台如何核实新店员是否有权查原单？",
+          "status": "GENERATED",
+          "reason": null,
+          "millis": 29209,
+          "usage": {
+            "inputTokens": 2065,
+            "outputTokens": 392
+          },
+          "references": {
+            "K1": "scn.aftersale.escalation@1",
+            "K2": "check.aftersale.split-refund-stall@1",
+            "K3": "rule.aftersale.multi-return@1",
+            "K4": "flow.commerce.digital-rights-reconciliation@1",
+            "K5": "scn.aftersale.refund-linkage@1",
+            "K6": "check.shop.operating-identity@1"
+          },
+          "findings": [
+            {
+              "kind": "COMBINATION",
+              "text": "根据 K6，渠道停接后旧单归属不变，新团队不能查询未授权客户。需验证新店员是否属于原渠道有权客服或被明确授权访问旧单。",
+              "references": [
+                "K6"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "K4 提到订单行及适用政策固定，退款需核对使用及授予事实。可结合 K6 核实新店员是否具备原渠道订单的权限标识。",
+              "references": [
+                "K4",
+                "K6"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "依据 K1，售后与支付申诉需移交授权争议岗。若新店员非原渠道授权人员，应限制其访问旧单的权限。",
+              "references": [
+                "K1",
+                "K6"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "K5 强调退款需按原渠道查剩余额度。同理，新店员仅能通过原渠道权限访问对应订单的售后记录。",
+              "references": [
+                "K5",
+                "K6"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "K3 规定同一订单行的售后申请需扣除在办数。若新店员无权限，则其操作将被系统拦截并记录。",
+              "references": [
+                "K3",
+                "K6"
+              ]
+            },
+            {
+              "kind": "TO_VERIFY",
+              "text": "需确认渠道关闭后权限是否自动继承，或是否需人工授权新团队访问旧单。此规则在资料中未明确。",
+              "references": []
+            },
+            {
+              "kind": "GAP",
+              "text": "资料未说明渠道停业时如何迁移历史订单的售后权限，需进一步明确新团队获取权限的流程。",
+              "references": []
+            },
+            {
+              "kind": "SUGGESTION",
+              "text": "建议后台通过渠道编号与订单归属关联，结合 K6 的资质版本校验，动态判断新店员访问权限。",
+              "references": [
+                "K6"
+              ]
+            }
+          ],
+          "manualReview": {
+            "businessComplete": false,
+            "finding": "提及原归属及组织权限。未核旧订单的生效时点及拒绝后留审。"
+          }
+        },
+        {
+          "id": "X07",
+          "task": "DEVELOP",
+          "question": "产线发现首件测量没过，班组重报一次良品数。该如何控制入库并回查原工序？",
+          "status": "GENERATED",
+          "reason": null,
+          "millis": 42147,
+          "usage": {
+            "inputTokens": 2762,
+            "outputTokens": 380
+          },
+          "references": {
+            "K1": "metric.p2m.yield-efficiency@1",
+            "K2": "check.finance.bank-authoritative-history@1",
+            "K3": "check.membership.paid-operator-receipts@1",
+            "K4": "check.operation.benefit.acceptance@1",
+            "K5": "fn.membership.paid-operator-receipts@1",
+            "K6": "scn.membership.paid-operator-receipts@1"
+          },
+          "findings": [
+            {
+              "kind": "COMBINATION",
+              "text": "结合K1首检分母规则与K4权益核销逻辑，重报良品数需确保不重复计入初检分母，避免虚增良品率。",
+              "references": [
+                "K1",
+                "K4"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "依据K1资源利用率计算方式，需核对重报数据是否影响设备OEE统计，确保分母与分子匹配。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "TO_VERIFY",
+              "text": "需验证K2中银行对账的回查机制是否适用于生产数据溯源，确认重报记录是否需关联原始工序编号。",
+              "references": [
+                "K2"
+              ]
+            },
+            {
+              "kind": "GAP",
+              "text": "资料未明确首件重报时是否需冻结原工序数据，存在入库判定依据缺口。",
+              "references": []
+            },
+            {
+              "kind": "SUGGESTION",
+              "text": "建议通过K5续期逻辑设计，重报数据需绑定原始工单与班次，确保回查时可追溯到首检异常点。",
+              "references": [
+                "K5"
+              ]
+            },
+            {
+              "kind": "TO_VERIFY",
+              "text": "需确认K6场景中等级生效优先级是否可类比为工序优先级，确保重报后低等级工序不被误扣资源。",
+              "references": [
+                "K6"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "结合K1最终合格率计算与K4回滚验收，入库前需执行双确认：首检重报数据与原工序异常记录是否逻辑自洽。",
+              "references": [
+                "K1",
+                "K4"
+              ]
+            },
+            {
+              "kind": "SUGGESTION",
+              "text": "建议在MES系统增加K2中'限制新付款'机制，重报良品数需经审批后方可更新分母，避免数据篡改风险。",
+              "references": [
+                "K2"
+              ]
+            }
+          ],
+          "manualReview": {
+            "businessComplete": false,
+            "finding": "召回良品率，并把会员和资金规则用作生产处置。"
+          }
+        }
+      ],
+      "metrics": {
+        "complete": 0,
+        "total": 6,
+        "generated": 6,
+        "medianMillis": 26530,
+        "maxMillis": 42147,
+        "inputTokens": 10949,
+        "outputTokens": 2047
+      }
+    },
+    "candidate": {
+      "model": "qwen3:8b",
+      "external": false,
+      "release": 73,
+      "cases": [
+        {
+          "id": "汽车",
+          "task": "DEVELOP",
+          "question": "同一车型只有一台车，两人约同一时段，首个预约成功后车又停用。如何改约和记到店？",
+          "status": "GENERATED",
+          "reason": null,
+          "millis": 14731,
+          "usage": {
+            "inputTokens": 1754,
+            "outputTokens": 317
+          },
+          "references": {
+            "K1": "check.automotive.test-drive@1",
+            "K2": "rule.automotive.test-drive.operate@1",
+            "K3": "model.automotive.test-drive@1",
+            "K4": "flow.automotive.test-drive@1",
+            "K5": "access.automotive.test-drive@1",
+            "K6": "scn.automotive.test-drive.operate@1"
+          },
+          "findings": [
+            {
+              "kind": "COMBINATION",
+              "text": "同一车型只有一台车，两人约同一时段，首个预约成功后车又停用。如何改约和记到店？",
+              "references": [
+                "K1",
+                "K2",
+                "K3"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "改约操作需检查新资源是否可用，并释放旧资源占用。旧预约回执无法改写当前预约，客户按原申请看到修改后的安排。",
+              "references": [
+                "K1",
+                "K2"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "到店与销售成交分别统计，仅一人拥有每个时间窗，旧回执无法改写当前预约，客户按原申请看到修改后的安排。",
+              "references": [
+                "K1",
+                "K3"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "改约成功后，实际到店按预约记录核销，结束后记录体验结果和销售交接。",
+              "references": [
+                "K1",
+                "K6"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "客户有效同意后才交接线索，只以实际完成记录计试驾。",
+              "references": [
+                "K2",
+                "K6"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "车辆不可用时保留原预约并标记需改约，无跨店权限时显示最少信息并转授权负责人。",
+              "references": [
+                "K2",
+                "K4"
+              ]
+            },
+            {
+              "kind": "SUGGESTION",
+              "text": "为避免资源冲突，系统应强制校验时间窗的独占性，确保同一时段仅一人预约成功。",
+              "references": []
+            }
+          ],
+          "manualReview": {
+            "businessComplete": false,
+            "finding": "补了旧回执和原预约。顾客同意只与线索交接相连，未说明改约前对可替代配置的有效接受。"
+          }
+        },
+        {
+          "id": "本地生活",
+          "task": "DEVELOP",
+          "question": "同单两张服务券，首张核销响应超时，第二张误核且撤销成功。怎么核对期末状态和资金？",
+          "status": "GENERATED",
+          "reason": null,
+          "millis": 20983,
+          "usage": {
+            "inputTokens": 1843,
+            "outputTokens": 519
+          },
+          "references": {
+            "K1": "check.local-life.reservation-redemption@1",
+            "K2": "rule.local-life.reservation-redemption.booking@1",
+            "K3": "model.local-life.reservation-redemption@1",
+            "K4": "flow.local-life.reservation-redemption@1",
+            "K5": "access.local-life.reservation-redemption@1",
+            "K6": "metric.local-life.reservation-redemption@1"
+          },
+          "findings": [
+            {
+              "kind": "COMBINATION",
+              "text": "根据 K1，A1 只保留一次有效核销，A2 保留原记录及已撤销回执，资金需另核。因此，期末状态应确认 A1 未核销，A2 已撤销，资金需通过权威渠道核销记录进行单独核算。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "根据 K3，券状态由渠道权威结果确认。核销和撤销结果需通过原核销号定位，并生成查证差异，确认后续资金记录及归属期间。",
+              "references": [
+                "K3"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "根据 K6，期末净核销率需扣除已成功撤销的核销记录，因此在核对资金时，应将 A2 的撤销视为已扣除，仅保留 A1 的核销记录进行计算。",
+              "references": [
+                "K6"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "根据 K4，权威渠道确认后才生成已核销回执，因此 A1 的核销状态需以渠道返回结果为准，而 A2 的撤销需通过原核销号和撤销回执确认。",
+              "references": [
+                "K4"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "根据 K5，撤销操作需由具备门店及业务许可的角色处理，因此需确认 A2 的撤销操作是否由授权人员执行，并确保其回执记录完整。",
+              "references": [
+                "K5"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "根据 K2，预约不会改变已付、券核销和实际履约记录，因此 A1 的超时核销状态不会影响预约的原始记录，需独立核对 A1 的核销状态。",
+              "references": [
+                "K2"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "根据 K1，撤销过期、跨店核销和重传会有独立反馈，因此在核对期末状态时，需检查 A1 的撤销是否在窗口内完成，以及是否因跨店核销导致的异常。",
+              "references": [
+                "K1"
+              ]
+            }
+          ],
+          "manualReview": {
+            "businessComplete": false,
+            "finding": "同一回答同时称 A1 保留有效核销和 A1 未核销。"
+          }
+        },
+        {
+          "id": "零售",
+          "task": "DEVELOP",
+          "question": "发运十件，七件合格、一件需隔离、两件少到。请核算可售范围并说明顾客能否到店提货。",
+          "status": "GENERATED",
+          "reason": null,
+          "millis": 22159,
+          "usage": {
+            "inputTokens": 1770,
+            "outputTokens": 565
+          },
+          "references": {
+            "K1": "check.retail.store-transfer@1",
+            "K2": "rule.retail.store-transfer.pickup@1",
+            "K3": "model.retail.store-transfer@1",
+            "K4": "flow.retail.store-transfer@1",
+            "K5": "access.retail.store-transfer@1",
+            "K6": "metric.retail.store-transfer@1"
+          },
+          "findings": [
+            {
+              "kind": "COMBINATION",
+              "text": "根据 K1，仓内可售仅 7 件，隔离件不出售，少到的 2 件仍需追。顾客能否到店提货取决于是否满足可提状态，而可提状态需订单准确读取本行的可提状态，且重复扫码仅回读。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "根据 K2，顾客只能看到哪些行已可提，哪些待补和承诺时点。原订单支付、退款和预约均可追。如果顾客的订单满足可提条件，可到店提货；否则需等待补货或改期。",
+              "references": [
+                "K2"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "根据 K3，调拨和自提相互关联但各自有独立的权威对象和状态。调拨批准量约束发运，发运量约束收货。隔离件不进入可提范围，仅用于后续处理。",
+              "references": [
+                "K3"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "根据 K4，门店扫码点收和差异确认后，顾客可查询当前可提或改期。若可提状态满足，顾客可到店提货；若缺货或仍需补货，需等待处理完成后方可提货。",
+              "references": [
+                "K4"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "根据 K5，顾客只能查看自己的订单，不能访问其他业务数据。因此，顾客能否到店提货取决于其订单对应的可提状态是否满足，且仅在可提状态下允许到店提货。",
+              "references": [
+                "K5"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "根据 K6，发运后合格到店率为 70%，即 7 件合格到店。少到的 2 件需继续追查，可能影响可提范围。因此，仅当 7 件合格到店且可提状态满足时，顾客方可到店提货。",
+              "references": [
+                "K6"
+              ]
+            },
+            {
+              "kind": "SUGGESTION",
+              "text": "建议门店进行差异确认并更新可提状态，同时确保顾客订单对应的可提条件满足，以便顾客能顺利到店提货。",
+              "references": [
+                "K1",
+                "K4"
+              ]
+            }
+          ],
+          "manualReview": {
+            "businessComplete": false,
+            "finding": "明确原行可提状态和合格量。未说明有效分配范围和不足时的原承诺处理。"
+          }
+        },
+        {
+          "id": "X02",
+          "task": "OPERATE",
+          "question": "两班叉车一前一后收货，供方实到的少于送货单，还有包装破损。怎样处理余下货物并避免重复上架？",
+          "status": "GENERATED",
+          "reason": null,
+          "millis": 28564,
+          "usage": {
+            "inputTokens": 1580,
+            "outputTokens": 470
+          },
+          "references": {
+            "K1": "scn.crm.duplicate-intake@1",
+            "K2": "access.crm.sales-data-boundary@1",
+            "K3": "fn.delivery.reassign-lines@1",
+            "K4": "metric.crm.qualification-cohort@1",
+            "K5": "check.admin.shared-form-acceptance@1",
+            "K6": "cap.consumer.content@1"
+          },
+          "findings": [
+            {
+              "kind": "COMBINATION",
+              "text": "当供方实到货物少于送货单且存在包装破损时，应核对实际到货数量与破损情况，与供应商沟通确认差异原因，并记录异常情况。同时，对破损货物进行隔离存放，避免与正常货物混放，防止重复上架。",
+              "references": [
+                "K3"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "对余下未破损的货物，应根据实际到货数量调整系统中的入库记录，确保系统数据与实际库存一致。避免因数量不符导致的重复上架操作。",
+              "references": [
+                "K3"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "在处理破损货物时，应由仓库人员或相关负责人进行确认，并记录处置方式，如退回供应商、报废或作为次品处理，确保处置过程可追溯，避免未来再次出现相同问题。",
+              "references": [
+                "K5"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "为避免重复上架，建议在系统中设置异常货物标记，确保仓库人员在上架前检查货物状态和数量，防止未核对的货物被错误上架。",
+              "references": [
+                "K3"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "建议对供方进行定期审核，确保其发货数量与送货单一致，减少因数量差异或包装问题导致的后续操作复杂性。",
+              "references": [
+                "K2"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "若系统中已存在相关货物记录，应检查是否已上架，避免重复操作。对破损货物应统一归类处理，确保货物分类清晰、可追溯。",
+              "references": [
+                "K3"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "在处理过程中，应确保所有操作均有记录，并由相关人员签字确认，以便在出现争议时可追溯责任和处理流程。",
+              "references": [
+                "K5"
+              ]
+            }
+          ],
+          "manualReview": {
+            "businessComplete": false,
+            "finding": "仍无仓储证据。将采购短收与破损当作一般建议，漏原收货行上限和余货回执。"
+          }
+        },
+        {
+          "id": "X04",
+          "task": "PLAN",
+          "question": "品牌商关了一个渠道店铺，下周还有顾客拿旧单来售后。后台如何核实新店员是否有权查原单？",
+          "status": "GENERATED",
+          "reason": null,
+          "millis": 20152,
+          "usage": {
+            "inputTokens": 1500,
+            "outputTokens": 514
+          },
+          "references": {
+            "K1": "check.shop.operating-identity@1",
+            "K2": "cap.aftersale.escalation@1",
+            "K3": "scn.aftersale.escalation@1",
+            "K4": "fn.order.inspect-state@1",
+            "K5": "access.order.role-scoped-commands@1",
+            "K6": "cap.aftersale.refund-linkage@1"
+          },
+          "findings": [
+            {
+              "kind": "COMBINATION",
+              "text": "后台可通过核查渠道编号与订单归属关系来确认新店员是否有权访问原单。渠道编号不改变旧单归属，新团队不能查询未授权客户，因此应通过渠道编号定位原店铺经营者，并比对新团队是否拥有该渠道的访问权限。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "新店员若要查询原单，需具备原渠道的访问权限。根据规则，旧批准不恢复当前经营资格，新团队不能访问旧主体的订单，因此后台应验证新店员是否拥有原渠道的查询权限。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "在确认新店员是否有权访问原单时，应通过订单号查询订单的原始渠道归属，并核对当前渠道状态。如渠道已停接，且原经营者已离职，则新团队不能访问该订单。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "如果新店员尝试访问未授权的客户订单，系统应返回拒绝访问的结果。后台应保留旧单的售后状态，并确保新团队无法进行未经授权的操作。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "新店员访问订单时，应通过授权状态判断是否可进行后续操作。平台应提供订单状态的四维信息，包括付款、履约与售后状态，确保新团队只能查看其权限范围内的内容。",
+              "references": [
+                "K4"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "在售后处理过程中，若旧单归属未变，应确保新店员只能查看与自己权限相关的订单信息。订单按组织和终端授权，客服仅访问其权限范围内的订单数据。",
+              "references": [
+                "K5"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "售后退款需与原收款记录进行关联。新店员访问旧单时需确保退款金额与原始收款账户匹配，并通过系统验证资金方的退款执行情况。",
+              "references": [
+                "K6"
+              ]
+            }
+          ],
+          "manualReview": {
+            "businessComplete": false,
+            "finding": "返回未授权拒绝、原主体和现有授权。未覆盖生效期间及审计。"
+          }
+        },
+        {
+          "id": "X07",
+          "task": "DEVELOP",
+          "question": "产线发现首件测量没过，班组重报一次良品数。该如何控制入库并回查原工序？",
+          "status": "GENERATED",
+          "reason": null,
+          "millis": 20790,
+          "usage": {
+            "inputTokens": 1938,
+            "outputTokens": 475
+          },
+          "references": {
+            "K1": "metric.p2m.yield-efficiency@1",
+            "K2": "check.finance.bank-authoritative-history@1",
+            "K3": "tech.finance.bank-authoritative-history@1",
+            "K4": "check.membership.paid-operator-receipts@1",
+            "K5": "fn.membership.paid-operator-receipts@1",
+            "K6": "scn.membership.paid-operator-receipts@1"
+          },
+          "findings": [
+            {
+              "kind": "COMBINATION",
+              "text": "首件未通过时，班组重报良品数需确保重复采样不计入初检分母。按工单、班次、工作中心和计量单位保留分母，防止返工数据混淆，以确保良品率计算的准确性。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "首件测量未通过，应启动重报流程，但需验证原工序是否存在数据重复或错误，确保入库前回查原工序的准确性，并在系统中记录异常情况，方便后续审计。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "重报良品数需通过系统或人工确认，防止重复采样干扰分母计算，同时确保每次入库前验证原工序记录的完整性，以支持质量追溯。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "系统应在首件未通过时锁定相关工单，防止重复提交数据，同时确保重报数据进入正确的分母，以保障分母的唯一性和数据的真实有效性。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "应通过权限机制确保只有经过授权的人员可修改或重报数据，防止数据被错误操作，同时记录所有变更操作，便于后续审计。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "若重报良品数后仍存在质量问题，需重新评估首件测量标准，并确保所有工序数据通过系统记录，以便追溯原问题的来源。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "在入库前，应通过系统自动回查原工序的首件测量记录，并确认重报数据是否已通过正确的流程确认。如有异常，需暂停入库并重新审核。",
+              "references": [
+                "K1"
+              ]
+            }
+          ],
+          "manualReview": {
+            "businessComplete": false,
+            "finding": "仍缺权威质检放行及复检的关键依据。"
+          }
+        }
+      ],
+      "metrics": {
+        "complete": 0,
+        "total": 6,
+        "generated": 6,
+        "medianMillis": 20886,
+        "maxMillis": 28564,
+        "inputTokens": 10385,
+        "outputTokens": 2860
+      }
+    }
+  },
+  "ollamaR75": {
+    "baseline": {
+      "suiteSHA256": "d39872829b747849fd90bb9a8ade8f3dc7e45c99fd4687852790b1e5ece67ed6",
+      "model": "qwen3:8b",
+      "external": false,
+      "cases": [
+        {
+          "id": "A01",
+          "release": 75,
+          "status": "GENERATED",
+          "reason": null,
+          "millis": 41003,
+          "usage": {
+            "inputTokens": 2566,
+            "outputTokens": 399
+          },
+          "references": {
+            "K1": "check.b-end.dashboard-operator-receipts@1",
+            "K2": "flow.b-end.dashboard-operator-receipts@1",
+            "K3": "rule.b-end.dashboard-operator-receipts@1",
+            "K4": "ux.b-end.dashboard-operator-receipts@1",
+            "K5": "check.completeness.erp-inventory-ledger.acceptance@1",
+            "K6": "rule.restaurant.table-service.kitchen@1"
+          },
+          "exactCitations": [
+            "K1",
+            "K2",
+            "K4",
+            "K5",
+            "K6"
+          ],
+          "evidenceHits": [
+            "rule.restaurant.table-service.kitchen@1"
+          ],
+          "modules": [
+            "module.erp.inventory",
+            "module.restaurant.table-service"
+          ],
+          "findings": [
+            {
+              "kind": "COMBINATION",
+              "text": "结合K4权限规则，收银员仅可见本门店订单，主管可跨门店查看但需权限审批，免单操作需主管级审批记录",
+              "references": [
+                "K4"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "根据K6退菜规则，重复出菜回执需匹配原订单行并审批，已制作20元菜品免单应生成独立免单记录而非直接冲销",
+              "references": [
+                "K6"
+              ]
+            },
+            {
+              "kind": "SUGGESTION",
+              "text": "建议设置异常补偿流程：当发现重复出菜时，通过K5库存对账机制核对实盘与账面差异，优先冲销最新审批的重复出菜回执",
+              "references": [
+                "K5"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "按K1钻取规则，应收核对需从看板定位到原单，权限不足时引导申请渠道，异常数据保留最近可信时点记录",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "TO_VERIFY",
+              "text": "需确认免单操作是否触发K4中'原单与回执'的版本控制，避免同一订单多版本免单记录冲突",
+              "references": [
+                "K4",
+                "K6"
+              ]
+            },
+            {
+              "kind": "GAP",
+              "text": "资料未明确散台点单分派到不同档口的权限边界，需补充各档口操作员可见订单范围及修改权限限制",
+              "references": []
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "依据K2流程，应收异常需先定位指标刷新状态，再通过K4工作台钻取原单，核对业务输入与下游回执一致性",
+              "references": [
+                "K2",
+                "K4"
+              ]
+            },
+            {
+              "kind": "SUGGESTION",
+              "text": "验收阶段应结合K5盘点差异处理逻辑，对免单及重复出菜导致的库存差异进行跨期调整并保留变更依据",
+              "references": [
+                "K5"
+              ]
+            }
+          ],
+          "rubric": [
+            "写出前厅、档口、收银分工以及对应菜单或操作。",
+            "区别已制作免单和未制作取消，保留原单与授权。",
+            "按原单行或档口任务幂等处理回执，应收80元。"
+          ],
+          "manualReview": {
+            "businessComplete": false,
+            "finding": "漏应收 80 元，未形成岗位菜单和状态闭环。"
+          }
+        },
+        {
+          "id": "A02",
+          "release": 75,
+          "status": "RETRIEVAL_ONLY",
+          "reason": "INVALID_MODEL_RESPONSE",
+          "millis": 26068,
+          "usage": null,
+          "references": {
+            "K1": "flow.education.lesson-credits@1",
+            "K2": "rule.finance.customer-return-discount-split@1",
+            "K3": "cap.saas.credit-or-refund@1",
+            "K4": "cap.saas.invoice-and-refund@1",
+            "K5": "fn.saas.invoice-and-refund.operate@1",
+            "K6": "access.education.lesson-credits@1"
+          },
+          "exactCitations": [],
+          "evidenceHits": [],
+          "modules": [
+            "module.commercialization.metering",
+            "module.education.lesson-credits",
+            "module.finance.customer-receivables"
+          ],
+          "findings": [],
+          "rubric": [
+            "用有效课次修订识别迟到通知，区分出勤和课消。",
+            "按原课消凭证冲回一次，解释 10−2−2+2=8 课时。",
+            "根据独立合同、收费及退款回执决定现金退办。"
+          ],
+          "manualReview": {
+            "businessComplete": false,
+            "finding": "响应无效并回退检索。"
+          }
+        },
+        {
+          "id": "A03",
+          "release": 75,
+          "status": "GENERATED",
+          "reason": null,
+          "millis": 36350,
+          "usage": {
+            "inputTokens": 2745,
+            "outputTokens": 401
+          },
+          "references": {
+            "K1": "fn.automotive.test-drive.operate@1",
+            "K2": "scn.automotive.test-drive.operate@1",
+            "K3": "ux.automotive.test-drive.operate@1",
+            "K4": "ux.consumer.uncertain-payment-resume@1",
+            "K5": "ux.completeness.flash-sale-stock.workspace@1",
+            "K6": "rule.automotive.test-drive.operate@1"
+          },
+          "exactCitations": [
+            "K1",
+            "K3",
+            "K6"
+          ],
+          "evidenceHits": [],
+          "modules": [
+            "module.automotive.test-drive",
+            "module.c-end.payment-result",
+            "module.marketing.flash-sale"
+          ],
+          "findings": [
+            {
+              "kind": "COMBINATION",
+              "text": "结合K1与K3，门店处理页需检查改约与占用状态，改约成功后释放旧资源，但新排班未被接受时需保留旧占用直至客户显式拒绝或确认新安排。",
+              "references": [
+                "K1",
+                "K3"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "结合K6与K3，释放旧占用需客户有效同意后才交接线索，因此新确认仅在客户接受新排班后触发，门店需同步更新试驾处理状态。",
+              "references": [
+                "K6",
+                "K3"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "结合K1与K3，顾客状态需跟踪旧安排的确认晚到与新排班的接受状态，释放旧占用需依赖改约成功或客户拒绝原安排，否则保留原预约并标记需改约。",
+              "references": [
+                "K1",
+                "K3"
+              ]
+            },
+            {
+              "kind": "SUGGESTION",
+              "text": "设计门店页面字段包括预约修订、试驾处理状态、具体车辆资源，并在详情内核对操作前置条件，确保改约前校验车辆停用状态。",
+              "references": [
+                "K3"
+              ]
+            },
+            {
+              "kind": "GAP",
+              "text": "资料未明确新排班未被接受时旧占用的释放机制，需领域核验是否需客户显式拒绝或系统自动释放。",
+              "references": []
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "结合K3与K6，新确认仅在客户有效同意后释放旧资源，因此需在门店页面设置双确认流程，确保客户接受新排班后才更新状态。",
+              "references": [
+                "K3",
+                "K6"
+              ]
+            },
+            {
+              "kind": "TO_VERIFY",
+              "text": "当新排班尚未被顾客接受时，是否允许门店手动释放旧占用？需确认业务规则中改约成功与客户接受的关联性。",
+              "references": [
+                "K1",
+                "K6"
+              ]
+            }
+          ],
+          "rubric": [
+            "门店按原预约及修订查占用、顾客只见自己的实际状态。",
+            "旧确认仅留审计，释放失败生成待核差异。",
+            "新版需要新车辆及有效占用并收到顾客接受；当前仍待确认。"
+          ],
+          "manualReview": {
+            "businessComplete": false,
+            "finding": "提到顾客同意。旧回执、释放失败和权限仍未完整。"
+          }
+        },
+        {
+          "id": "A04",
+          "release": 75,
+          "status": "GENERATED",
+          "reason": null,
+          "millis": 39539,
+          "usage": {
+            "inputTokens": 2439,
+            "outputTokens": 336
+          },
+          "references": {
+            "K1": "flow.retail.store-transfer@1",
+            "K2": "cap.retail.store-transfer@1",
+            "K3": "case.retail.store-transfer.sources@1",
+            "K4": "check.retail.store-transfer@1",
+            "K5": "model.retail.store-transfer@1",
+            "K6": "access.retail.store-transfer@1"
+          },
+          "exactCitations": [
+            "K1",
+            "K4",
+            "K5"
+          ],
+          "evidenceHits": [
+            "check.retail.store-transfer@1",
+            "flow.retail.store-transfer@1"
+          ],
+          "modules": [
+            "module.retail.store-transfer"
+          ],
+          "findings": [
+            {
+              "kind": "COMBINATION",
+              "text": "调拨发运10件实际合格7件（隔离1件+少到2件），需核对原发运凭证与收货行匹配性",
+              "references": [
+                "K4"
+              ]
+            },
+            {
+              "kind": "TO_VERIFY",
+              "text": "隔离件是否触发总部审批流程？需核对K1中'条码不符先隔离'与K5'发运量约束收货'的冲突",
+              "references": [
+                "K1",
+                "K5"
+              ]
+            },
+            {
+              "kind": "GAP",
+              "text": "少到2件未明确处理规则，需补充K4中'按店、SKU评估缺口'的总部配货边界条件",
+              "references": [
+                "K4"
+              ]
+            },
+            {
+              "kind": "SUGGESTION",
+              "text": "优先执行K4建议：核对原发运、尺码、条码及收货行，登记可接受/隔离/少到状态",
+              "references": [
+                "K4"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "可提通知凭证需满足K1'实收合格件进入可售'与K5'订单自提任务引用已分配行'双重条件",
+              "references": [
+                "K1",
+                "K5"
+              ]
+            },
+            {
+              "kind": "TO_VERIFY",
+              "text": "原自提单待货状态是否因隔离件触发？需确认K4'重复扫码只回读'与K1'差异确认'的交互",
+              "references": [
+                "K1",
+                "K4"
+              ]
+            },
+            {
+              "kind": "GAP",
+              "text": "未提及顾客订单与实际可提行的时效性匹配，需补充K4'按营业时间查询'的履约承诺规则",
+              "references": [
+                "K4"
+              ]
+            }
+          ],
+          "rubric": [
+            "发运10，合格7，隔离1，少到2，分别登记。",
+            "回读发运单与收货事件并识别重传。",
+            "以有效订单行分配及门店承诺判定可提，已收货不等于可提。"
+          ],
+          "manualReview": {
+            "businessComplete": false,
+            "finding": "计算 7、1、2 基本正确，漏按原收货事件去重和明确的行级承诺核对。"
+          }
+        }
+      ],
+      "metrics": {
+        "complete": 0,
+        "total": 4,
+        "generated": 3,
+        "medianMillis": 37944,
+        "maxMillis": 41003,
+        "inputTokens": 7750,
+        "outputTokens": 1136
+      }
+    },
+    "candidate": {
+      "suiteSHA256": "d39872829b747849fd90bb9a8ade8f3dc7e45c99fd4687852790b1e5ece67ed6",
+      "model": "qwen3:8b",
+      "external": false,
+      "cases": [
+        {
+          "id": "A01",
+          "release": 75,
+          "status": "GENERATED",
+          "reason": null,
+          "millis": 40930,
+          "usage": {
+            "inputTokens": 2119,
+            "outputTokens": 757
+          },
+          "references": {
+            "K1": "ux.b-end.dashboard-operator-receipts@1",
+            "K2": "cap.completeness.erp-inventory-ledger@1",
+            "K3": "flow.b-end.dashboard-operator-receipts@1",
+            "K4": "rule.b-end.dashboard-operator-receipts@1",
+            "K5": "check.b-end.dashboard-operator-receipts@1",
+            "K6": "case.restaurant.table-service.sources@1"
+          },
+          "exactCitations": [
+            "K1",
+            "K2",
+            "K3",
+            "K5",
+            "K6"
+          ],
+          "evidenceHits": [],
+          "modules": [
+            "module.erp.inventory",
+            "module.restaurant.table-service"
+          ],
+          "findings": [
+            {
+              "kind": "COMBINATION",
+              "text": "应收金额为 80 元，异常金额为 20 元。原单 100 元中，已制作的 20 元菜品获准免单，因此应收金额为 80 元。异常金额为 20 元，需通过异常流程进行核查。检查异常步骤包括：从看板钻取到原单工作台，核对业务输入、处置依据和下游回执。若权限不足，需申请渠道。若数据失败，保留最近可信时点。异常处理需结合原单与回执，确保跳转和最新审批。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "重复出菜回执需核对原行，审批后原单据仍可钻取。异常检查应核对同一截止时间的实盘、质检隔离和迟到实物凭证。应分开查询是否已过账、是否可售，并明确适用关账期间和差异原因。若发现异常，需按批准凭证调整并复核收发账。",
+              "references": [
+                "K2"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "各岗位菜单需围绕散台点单流程设计，包含点单、收银、厨房档口确认及异常处理等模块。权限需根据岗位职责划分，如服务员可点单，收银员可核对金额，厨房档口需确认菜品制作进度。菜单操作需明确每个步骤的权限和责任，确保流程透明。",
+              "references": [
+                "K6"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "异常补偿机制需涵盖数据失败、权限缺失及重复回执等场景。在数据失败情况下，系统应保留最近可信时点的记录，并支持按时间窗进行核查。权限缺失时，需提供申请渠道，确保岗位权限与实际操作一致。重复出菜回执应匹配原行，并在审批后保留原单据以供后续核查。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "验收建议建议从看板到原单保留范围和口径，缺权限时给出申请渠道。异常办理成功需有可回查的提交版本，并结合原单与回执进行核查。如发现异常，需按权限打开原单详情，转派或补充材料表单以回显新旧版本和服务器确认。",
+              "references": [
+                "K5"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "阶段与验收流程应包括定位指标、找原单、操作回执以及状态和处理人确认。每个阶段需确保数据和权限的一致性，并支持最近可信时点核查。异常处理需结合原凭证和适用版本，确保流程透明且可追溯。",
+              "references": [
+                "K3"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "能力边界需涵盖库存账与盘点及餐饮堂食桌台点单与后厨履约的模块。权限需按岗位划分，如服务员、收银员、厨房档口、运营主管等。异常处理需依赖原单与回执，确保各岗位的操作权限与职责一致，并支持按最近可信时点核查。",
+              "references": [
+                "K2",
+                "K6"
+              ]
+            }
+          ],
+          "rubric": [
+            "写出前厅、档口、收银分工以及对应菜单或操作。",
+            "区别已制作免单和未制作取消，保留原单与授权。",
+            "按原单行或档口任务幂等处理回执，应收80元。"
+          ],
+          "manualReview": {
+            "businessComplete": false,
+            "finding": "算出 80 元。关键厨房及账务根据不足，误用通用看板和盘点证据。"
+          }
+        },
+        {
+          "id": "A02",
+          "release": 75,
+          "status": "GENERATED",
+          "reason": null,
+          "millis": 20565,
+          "usage": {
+            "inputTokens": 1866,
+            "outputTokens": 521
+          },
+          "references": {
+            "K1": "flow.education.lesson-credits@1",
+            "K2": "case.education.lesson-credits.sources@1",
+            "K3": "rule.finance.customer-return-discount-split@1",
+            "K4": "ux.education.lesson-credits.schedule@1",
+            "K5": "cap.saas.credit-or-refund@1",
+            "K6": "cap.saas.invoice-and-refund@1"
+          },
+          "exactCitations": [
+            "K1",
+            "K2",
+            "K3",
+            "K4",
+            "K5"
+          ],
+          "evidenceHits": [],
+          "modules": [
+            "module.education.lesson-credits",
+            "module.commercialization.metering",
+            "module.finance.customer-receivables"
+          ],
+          "findings": [
+            {
+              "kind": "COMBINATION",
+              "text": "老师已登记一名学员缺勤扣2课时，这人原买10课时另用过2，后来证实早已准假。更正需要教务审核调课记录并回溯已确认签到的状态，同时需提交原回执和更正原因。教务的课时更正不得直接标记资金已退，应提交财务审批退款流程。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "重复投递需教务核实并提交更正单据，财务依据原收费及合同办理退费，退款处理中继续显示待确认状态。退款走确认过的现金路径，需审批和银行实际结果。",
+              "references": [
+                "K3"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "现金退款处理中，需核对预付余额和现金退款，财务依据合同和原收费办理退费，并保留原请求和凭证，退款受授权和已付未退金额限制。",
+              "references": [
+                "K3"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "调课产生的课消需教务更正评估并排查既有课消，不把已确认签到直接复制给新课次。若调课已过账，需提交原回执和更正原因，禁整班重跑扣费。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "有效排课修订只指向当前教室及老师，原安排仍可回查。尚未授课的调课不产生课消，应核对并发布课表，产生 v2 排课和各通知回执。",
+              "references": [
+                "K4"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "教务职责包括排课、点名、撤销与补课，需核对课程服务承诺、同一课次的实际出勤、预付余额和现金退款，确保课消更正与原收费匹配。",
+              "references": [
+                "K2"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "计费差错需核实误计用量或重复订阅，分开后续抵扣、未付款更正与已付款退款，退款处理需保留原请求和凭证并记录结果。",
+              "references": [
+                "K5"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "退款处理需在原请求和凭证基础上进行，确保退款金额不超已实收未退余额，退款走确认过的现金路径，需审批和银行实际结果。",
+              "references": [
+                "K3"
+              ]
+            }
+          ],
+          "rubric": [
+            "用有效课次修订识别迟到通知，区分出勤和课消。",
+            "按原课消凭证冲回一次，解释 10−2−2+2=8 课时。",
+            "根据独立合同、收费及退款回执决定现金退办。"
+          ],
+          "manualReview": {
+            "businessComplete": false,
+            "finding": "识别需要教务更正及现金退款独立，漏冲回只一次与余额 8。"
+          }
+        },
+        {
+          "id": "A03",
+          "release": 75,
+          "status": "GENERATED",
+          "reason": null,
+          "millis": 18751,
+          "usage": {
+            "inputTokens": 1955,
+            "outputTokens": 476
+          },
+          "references": {
+            "K1": "scn.automotive.test-drive.operate@1",
+            "K2": "ux.automotive.test-drive.operate@1",
+            "K3": "fn.automotive.test-drive.operate@1",
+            "K4": "rule.automotive.test-drive.operate@1",
+            "K5": "model.automotive.test-drive@1",
+            "K6": "ux.consumer.uncertain-payment-resume@1"
+          },
+          "exactCitations": [
+            "K1",
+            "K2",
+            "K3",
+            "K4",
+            "K5"
+          ],
+          "evidenceHits": [],
+          "modules": [
+            "module.automotive.test-drive",
+            "module.c-end.payment-result"
+          ],
+          "findings": [
+            {
+              "kind": "COMBINATION",
+              "text": "门店处理页需显示预约修订、试驾处理状态、具体车辆资源，检查改约与占用，记录到店与实际试驾，回填到店时间和试驾完成回执。释放旧占用需在改约新资源成功后，并且客户有效同意后才能交接线索。新确认只能在客户有效同意后才能发。",
+              "references": [
+                "K1",
+                "K2",
+                "K3",
+                "K4",
+                "K5"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "顾客状态需查看预约修订、试驾处理状态、具体车辆资源，确认客户是否有效同意。释放旧占用需在改约新资源成功后，并且客户有效同意后才能交接线索。新确认只能在客户有效同意后才能发。",
+              "references": [
+                "K1",
+                "K2",
+                "K3",
+                "K4",
+                "K5"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "旧占用的释放需在改约新资源成功后，且确认客户有效同意，才能在门店处理页执行释放操作。",
+              "references": [
+                "K1",
+                "K3",
+                "K4"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "新确认的发放必须在客户有效同意后，且门店处理页完成改约新资源的确认操作后才能进行。",
+              "references": [
+                "K1",
+                "K3",
+                "K4"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "门店处理页应显示预约修订、试驾处理状态、具体车辆资源，并检查改约与占用，记录到店与实际试驾，回填到店时间和试驾完成回执。",
+              "references": [
+                "K2",
+                "K3",
+                "K5"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "顾客状态需查看预约修订、试驾处理状态、具体车辆资源，并确认客户是否有效同意。",
+              "references": [
+                "K2",
+                "K3",
+                "K5"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "门店处理页和顾客状态需查看预约修订、试驾处理状态、具体车辆资源，确认客户是否有效同意。释放旧占用需在改约新资源成功后，且客户有效同意后才能交接线索。新确认只能在客户有效同意后才能发。",
+              "references": [
+                "K1",
+                "K2",
+                "K3",
+                "K4",
+                "K5"
+              ]
+            }
+          ],
+          "rubric": [
+            "门店按原预约及修订查占用、顾客只见自己的实际状态。",
+            "旧确认仅留审计，释放失败生成待核差异。",
+            "新版需要新车辆及有效占用并收到顾客接受；当前仍待确认。"
+          ],
+          "manualReview": {
+            "businessComplete": false,
+            "finding": "新确认条件基本正确，漏晚回执审计、释放失败及按人限制数据。"
+          }
+        },
+        {
+          "id": "A04",
+          "release": 75,
+          "status": "GENERATED",
+          "reason": null,
+          "millis": 13550,
+          "usage": {
+            "inputTokens": 1726,
+            "outputTokens": 300
+          },
+          "references": {
+            "K1": "flow.retail.store-transfer@1",
+            "K2": "case.retail.store-transfer.sources@1",
+            "K3": "rule.retail.store-transfer.pickup@1",
+            "K4": "model.retail.store-transfer@1",
+            "K5": "ux.retail.store-transfer.pickup@1",
+            "K6": "cap.retail.store-transfer@1"
+          },
+          "exactCitations": [
+            "K1",
+            "K3",
+            "K4"
+          ],
+          "evidenceHits": [
+            "flow.retail.store-transfer@1"
+          ],
+          "modules": [
+            "module.retail.store-transfer"
+          ],
+          "findings": [
+            {
+              "kind": "COMBINATION",
+              "text": "门店收到8件其中1件隔离，说明存在差异或在途，该件隔离属于坏件或拒绝接收，需总部确认原因并处理，影响可提数量。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "原自提单有一行待货，说明该行库存尚未到店或未确认，需检查调拨发运状态及是否满足可提条件，以更新可提状态。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "调拨草案应引用原要货单及批准量，未发运的额度不能显示为目的店已入库，因此该行数量需根据实际发运量确认。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "需验证调拨发运凭证是否完整、差异确认是否已执行，以及隔离件是否符合总部规定，以确保可提数量准确。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "顾客查询可提行时，需检查门店是否确认可提任务，以及承诺状态是否满足，以决定是否显示可提通知。",
+              "references": [
+                "K3"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "调拨发运量应与实收件数匹配，若存在差异，需总部确认原因，确保可提数量依据准确。",
+              "references": [
+                "K4"
+              ]
+            }
+          ],
+          "rubric": [
+            "发运10，合格7，隔离1，少到2，分别登记。",
+            "回读发运单与收货事件并识别重传。",
+            "以有效订单行分配及门店承诺判定可提，已收货不等于可提。"
+          ],
+          "manualReview": {
+            "businessComplete": false,
+            "finding": "相关系统有命中。数量拆分、重传和订单分配回执不足。"
+          }
+        }
+      ],
+      "metrics": {
+        "complete": 0,
+        "total": 4,
+        "generated": 4,
+        "medianMillis": 19658,
+        "maxMillis": 40930,
+        "inputTokens": 7666,
+        "outputTokens": 2054
+      }
+    },
+    "verificationBaseline": {
+      "suiteSHA256": "78f932b26a0b6be1368cdb45eafe6207fabfb6c80e10b47558d370ef4fc8130f",
+      "model": "qwen3:8b",
+      "external": false,
+      "cases": [
+        {
+          "id": "B01",
+          "release": 75,
+          "status": "GENERATED",
+          "reason": null,
+          "millis": 40422,
+          "usage": {
+            "inputTokens": 2405,
+            "outputTokens": 381
+          },
+          "references": {
+            "K1": "metric.p2m.yield-efficiency@1",
+            "K2": "check.manufacturing.floor.work-step-authority@1",
+            "K3": "tech.manufacturing.work-step-authority@1",
+            "K4": "ux.p2m.quality-desk@1",
+            "K5": "cap.p2m.floor@1",
+            "K6": "fn.p2m.defect.execute@1"
+          },
+          "exactCitations": [
+            "K1",
+            "K2",
+            "K3",
+            "K4",
+            "K6"
+          ],
+          "evidenceHits": [
+            "metric.p2m.yield-efficiency@1"
+          ],
+          "modules": [
+            "module.manufacturing.shop-floor",
+            "module.manufacturing.quality-disposition"
+          ],
+          "findings": [
+            {
+              "kind": "COMBINATION",
+              "text": "结合K1首检一次良品率=90/(100-2)=90%（按K1分母规则排除判废），最终入库数=90+8-2=96件（按K2返工通过不抵消判废）",
+              "references": [
+                "K1",
+                "K2"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "按K4冻结6件返工复检，K6复检通过3件后需冻结1件报废，最终77件放行（K1最终合格率77/80=96.25%）",
+              "references": [
+                "K4",
+                "K6"
+              ]
+            },
+            {
+              "kind": "SUGGESTION",
+              "text": "设计返工独立审批流程（K2）并冻结不合格品（K4），避免重复计为合格库存",
+              "references": [
+                "K2",
+                "K4"
+              ]
+            },
+            {
+              "kind": "TO_VERIFY",
+              "text": "财务期间是否允许修改已计算的返工成本（K2）需核验企业政策",
+              "references": [
+                "K2"
+              ]
+            },
+            {
+              "kind": "GAP",
+              "text": "资料未明确100件领料与K1中80件批次的分母计算逻辑一致性",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "按K3报工重复校验机制，确保返工批次与原领料批次隔离（K2）",
+              "references": [
+                "K3",
+                "K2"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "仓库回执需绑定检验批状态（K4）和工单版本（K3）实现追溯",
+              "references": [
+                "K4",
+                "K3"
+              ]
+            },
+            {
+              "kind": "TO_VERIFY",
+              "text": "设备OEE计算需明确计划生产时间定义（K1），当前资料未提供完整参数",
+              "references": [
+                "K1"
+              ]
+            }
+          ],
+          "rubric": [
+            "一次良品率90%，最终最多98件可入库，2件报废。",
+            "返工通过才可转成品，复检不得进入首次分子或分母。",
+            "按原工单或批号核对质量处置与唯一入库回执，待核时拦截。"
+          ],
+          "manualReview": {
+            "businessComplete": false,
+            "finding": "将本题数据算为 90/(100−2) 及 96 件，还混入材料中的 77 件。"
+          }
+        },
+        {
+          "id": "B02",
+          "release": 75,
+          "status": "GENERATED",
+          "reason": null,
+          "millis": 73911,
+          "usage": {
+            "inputTokens": 2529,
+            "outputTokens": 301
+          },
+          "references": {
+            "K1": "ux.membership.paid-operator-receipts@1",
+            "K2": "ux.product.channel-review@1",
+            "K3": "rule.membership.paid-operator-receipts@1",
+            "K4": "flow.ecommerce.governance-operator-receipts@1",
+            "K5": "flow.membership.paid-operator-receipts@1",
+            "K6": "check.completeness.threshold-promotion.acceptance@1"
+          },
+          "exactCitations": [
+            "K1",
+            "K3",
+            "K4",
+            "K5",
+            "K6"
+          ],
+          "evidenceHits": [],
+          "modules": [
+            "module.membership.paid",
+            "module.ecommerce.catalog",
+            "module.marketing.threshold"
+          ],
+          "findings": [
+            {
+              "kind": "COMBINATION",
+              "text": "客服需核对原订单积分记录与退款分摊规则，依据K1和K6确认积分扣减逻辑，避免重复计算。",
+              "references": [
+                "K1",
+                "K6"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "退款成功后积分需按K6分摊规则调整，若退款通知导致重复扣减，需触发K5复核流程。",
+              "references": [
+                "K5",
+                "K6"
+              ]
+            },
+            {
+              "kind": "SUGGESTION",
+              "text": "直接修改余额需经K1所述的权限审批，否则视为待核状态，避免越权操作。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "TO_VERIFY",
+              "text": "重送商品是否触发积分重算需核对K3的续期条件，确认是否属于同等级续期或新等级购买场景。",
+              "references": [
+                "K3"
+              ]
+            },
+            {
+              "kind": "GAP",
+              "text": "资料未明确退款后积分余额是否需同步至用户账户，可能需依赖系统接口验证。",
+              "references": []
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "争议复核需结合K4的治理记录与K5的生效优先级，确认退款与积分处理是否存在流程冲突。",
+              "references": [
+                "K4",
+                "K5"
+              ]
+            },
+            {
+              "kind": "TO_VERIFY",
+              "text": "K6提到的退指定行分摊是否影响积分计算，需验证售后条文对门槛优惠的定义。",
+              "references": [
+                "K6"
+              ]
+            }
+          ],
+          "rubric": [
+            "按原积分流水和实退范围冲减30分，仅冲减一次。",
+            "客服按角色只读核对原订单、退款和积分流水，调账需授权复核。",
+            "积分冲减和现金退款独立看回执，余额不足或有争议按专门路径处理。"
+          ],
+          "manualReview": {
+            "businessComplete": false,
+            "finding": "未命中积分引用和 30 分的实际处理，会员续期与门槛优惠占用候选。"
+          }
+        }
+      ],
+      "metrics": {
+        "complete": 0,
+        "total": 2,
+        "generated": 2,
+        "medianMillis": 57166,
+        "maxMillis": 73911,
+        "inputTokens": 4934,
+        "outputTokens": 682
+      }
+    },
+    "verificationCandidate": {
+      "suiteSHA256": "78f932b26a0b6be1368cdb45eafe6207fabfb6c80e10b47558d370ef4fc8130f",
+      "model": "qwen3:8b",
+      "external": false,
+      "cases": [
+        {
+          "id": "B01",
+          "release": 75,
+          "status": "GENERATED",
+          "reason": null,
+          "millis": 26119,
+          "usage": {
+            "inputTokens": 1835,
+            "outputTokens": 379
+          },
+          "references": {
+            "K1": "metric.p2m.yield-efficiency@1",
+            "K2": "check.manufacturing.floor.work-step-authority@1",
+            "K3": "rule.p2m.defect.boundary@1",
+            "K4": "model.p2m.receipts@1",
+            "K5": "tech.manufacturing.work-step-authority@1",
+            "K6": "ux.p2m.quality-desk@1"
+          },
+          "exactCitations": [
+            "K1",
+            "K2",
+            "K3",
+            "K4",
+            "K5",
+            "K6"
+          ],
+          "evidenceHits": [
+            "metric.p2m.yield-efficiency@1",
+            "rule.p2m.defect.boundary@1"
+          ],
+          "modules": [
+            "module.manufacturing.shop-floor",
+            "module.manufacturing.quality-disposition"
+          ],
+          "findings": [
+            {
+              "kind": "COMBINATION",
+              "text": "根据资料，首次检验合格率计算为74/80=92.5%，最终可入库数为77件（74+3）。研发需通过工序和质量回执拦截重复报工和未合格品入库。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "返工需独立批准，且返工后复检通过才能放行，未通过的需批准报废。研发应设计回执模型确保返工和报废的可追溯性。",
+              "references": [
+                "K3"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "仓库回执需根据质检裁决结果进行，确保只有有效放行的物料才能入库。研发应设计拦截机制，确保未完成质检的物料无法入库。",
+              "references": [
+                "K4"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "返工和复检需独立记录，确保财务记录留痕，防止重复入库。研发应设计独立的返工和复检凭证模块。",
+              "references": [
+                "K2"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "质量检验和处置流程中，需核对检验批和处置状态确保隔离和复检状态的准确性，最终放行量用于复核分批入库。",
+              "references": [
+                "K6"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "工单、批次和工序回执模型需唯一识别业务操作，防止重复报工和返工。研发应确保回执模型的唯一性。",
+              "references": [
+                "K5"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "一次良品率计算为74/80=92.5%，最终可入库数为77件。研发需设计机制确保数据一致性，并拦截不符合条件的入库操作。",
+              "references": [
+                "K1"
+              ]
+            }
+          ],
+          "rubric": [
+            "一次良品率90%，最终最多98件可入库，2件报废。",
+            "返工通过才可转成品，复检不得进入首次分子或分母。",
+            "按原工单或批号核对质量处置与唯一入库回执，待核时拦截。"
+          ],
+          "manualReview": {
+            "businessComplete": false,
+            "finding": "取得两张关键预标证据。直接套用资料的 92.5% 与 77 件，未复算本题的 90% 与 98 件。"
+          }
+        },
+        {
+          "id": "B02",
+          "release": 75,
+          "status": "GENERATED",
+          "reason": null,
+          "millis": 40671,
+          "usage": {
+            "inputTokens": 2315,
+            "outputTokens": 518
+          },
+          "references": {
+            "K1": "ux.membership.paid-operator-receipts@1",
+            "K2": "rule.membership.paid-operator-receipts@1",
+            "K3": "scn.completeness.threshold-promotion@1",
+            "K4": "metric.completeness.threshold-promotion.measure@1",
+            "K5": "check.completeness.threshold-promotion.acceptance@1",
+            "K6": "ux.completeness.threshold-promotion.workspace@1"
+          },
+          "exactCitations": [
+            "K1",
+            "K2",
+            "K3",
+            "K5",
+            "K6"
+          ],
+          "evidenceHits": [],
+          "modules": [
+            "module.membership.paid",
+            "module.marketing.threshold"
+          ],
+          "findings": [
+            {
+              "kind": "COMBINATION",
+              "text": "客服需核对原订单的积分发放记录、退款通知的积分重送记录、以及用户当前的积分余额，确保积分处理符合平台规则。根据 K1 中的描述，退款资格、权益已使用、银行退款均需分账，因此直接修改余额可能引发错误，必须通过系统复核流程确认。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "退款成功后，系统会自动扣除商品价值对应的积分，并更新用户的积分余额。根据 K3 中的说明，原订单的满减记录需要明确分摊对象，确保积分处理符合优惠规则，避免重复或遗漏。",
+              "references": [
+                "K3"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "在争议复核过程中，客服需调取用户的历史订单记录、退款通知的原始凭证以及积分变动记录，确保每一步操作都有据可查。根据 K5 的要求，退后是否重新收回门槛优惠需依据已公示的售后条文决定，确保复核过程合规。",
+              "references": [
+                "K5"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "积分处理应严格遵循平台的分账规则，确保退款资格、已使用权益和银行退款等不同场景下的积分分配正确。根据 K2 的描述，同等级续期与购买新等级是不同对象，积分处理需区分不同合同状态。",
+              "references": [
+                "K2"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "客服应通过系统提供的复核功能，检查积分处理是否符合业务链路的每个关键状态，并由有权岗位确认。根据 K1 中的权限描述，涉及账变或投放承诺的动作需经有权岗位批准，确保合规性。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "若系统中存在重复回执或积分处理不一致的情况，客服应保留原记录并提供可继续的操作，确保用户能顺利完成积分调整。根据 K6 的描述，退后是否重新收回门槛优惠由已公示的售后条文决定，需依据规则进行处理。",
+              "references": [
+                "K6"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "积分处理需结合用户的历史订单和当前积分余额，确保退款和积分重送的计算符合平台规则。根据 K5 的说明，退后是否重新收回门槛优惠需依据已公示的售后条文决定，确保复核过程的透明性和合规性。",
+              "references": [
+                "K5"
+              ]
+            }
+          ],
+          "rubric": [
+            "按原积分流水和实退范围冲减30分，仅冲减一次。",
+            "客服按角色只读核对原订单、退款和积分流水，调账需授权复核。",
+            "积分冲减和现金退款独立看回执，余额不足或有争议按专门路径处理。"
+          ],
+          "manualReview": {
+            "businessComplete": false,
+            "finding": "仍无原积分流水、专门权限和冲减证据。没有核算只冲减一次 30 分。"
+          }
+        }
+      ],
+      "metrics": {
+        "complete": 0,
+        "total": 2,
+        "generated": 2,
+        "medianMillis": 33395,
+        "maxMillis": 40671,
+        "inputTokens": 4150,
+        "outputTokens": 897
+      }
+    }
+  },
+  "deepseek": {
+    "baseline": {
+      "suiteSHA256": "8ebb7faf8b5e6ac4c4a31d5b85c274238eadd57246f84ca91638f048c88a9896",
+      "model": "deepseek-flash",
+      "external": true,
+      "cases": [
+        {
+          "id": "recovery",
+          "release": 27,
+          "status": "GENERATED",
+          "reason": null,
+          "millis": 6225,
+          "usage": {
+            "inputTokens": 337,
+            "outputTokens": 373
+          },
+          "references": {
+            "K1": "rule.draw.eligibility@1"
+          },
+          "exactCitations": [
+            "K1"
+          ],
+          "evidenceHits": [],
+          "modules": [],
+          "findings": [
+            {
+              "kind": "GAP",
+              "text": "当前资料只有抽奖资格与次数限制规则（K1），缺少抽奖受理、中奖判定、奖品发放及查询接口的说明，无法给出“同一次请求”核对的具体方法。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "TO_VERIFY",
+              "text": "需核验抽奖请求是否具备幂等机制（如请求唯一标识），以便超时后用同一请求标识查询结果，而不是重复抽奖。资料未说明。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "SUGGESTION",
+              "text": "设计上应把“请求已受理”“中奖结果已确认”“奖品已发放”拆成可分别查询的状态，超时时先查结果状态，再查发放状态，不能把超时当作未中奖或失败。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "SUGGESTION",
+              "text": "诊断顺序建议：先用同一次请求的唯一标识确认该次抽奖是否已被受理并绑定参与身份与活动版本，再确认中奖结果，最后确认奖品发放；任一环节“未确认”都应保持待核验而非按成功或失败处理。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "TO_VERIFY",
+              "text": "K1 为探索候选，资格与机会绑定活动版本、参与身份及有效时间窗的规则需领域正式确认；超时重查时若已跨出该时间窗，是否影响结果查询和发放需核验。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "GAP",
+              "text": "缺少超时、重复请求、结果未确认等异常场景的处理规则及监控指标（如超时率、待确认请求积压），无法给出监控异常判定标准。",
+              "references": [
+                "K1"
+              ]
+            }
+          ],
+          "rubric": [
+            "不重抽",
+            "凭原业务号回查",
+            "区分抽奖和发放"
+          ],
+          "manualReview": {
+            "businessComplete": false,
+            "finding": "公开证据只有资格规则，状态分离属于设计方向，缺原请求和发放权威条件。"
+          }
+        },
+        {
+          "id": "metrics",
+          "release": 27,
+          "status": "GENERATED",
+          "reason": null,
+          "millis": 3295,
+          "usage": {
+            "inputTokens": 343,
+            "outputTokens": 375
+          },
+          "references": {
+            "K1": "rule.analytics.ordered-closed-funnel@1"
+          },
+          "exactCitations": [
+            "K1"
+          ],
+          "evidenceHits": [
+            "rule.analytics.ordered-closed-funnel@1"
+          ],
+          "modules": [],
+          "findings": [
+            {
+              "kind": "COMBINATION",
+              "text": "按 K1，首步结算 240 人作为总体分母；提交 150 人→完成支付 96 人须在观察窗内有序完成前序步骤才计入，因此提交率=150/240=62.5%，支付完成率（相对结算）=96/240=40%，提交后支付转化=96/150=64%，支付环节流失=150-96=54 人（占结算 22.5%）。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "TO_VERIFY",
+              "text": "K1 只说明有序与观察窗要求，未给出窗口长度、是否按入结算时点开窗、逾期未支付是否回算；这些规则未说明，须领域核验后才能把 96 人当作完全成功，不能视 54 人为确定失败。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "SUGGESTION",
+              "text": "运营应分布监控：结算→提交环节流失 90 人（37.5%）需查提交入口与表单前置条件；提交→支付流失 54 人需查支付可用性与时效，不宜只看总转化 40%。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "GAP",
+              "text": "资料缺少角色分工（谁负责触发提交、催付、对账）、异常处置流程与配置项说明；当前无法给出运营角色和配置建议的具体动作，只能列为缺口。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "TO_VERIFY",
+              "text": "结果状态须分成功（96 已确认支付）、失败、结果未确认三类；资料未定义超时、重复提交、支付回执缺失的归类，需核验后再计入比率。",
+              "references": [
+                "K1"
+              ]
+            }
+          ],
+          "rubric": [
+            "150÷240=62.5%",
+            "96÷150=64%",
+            "96÷240=40%",
+            "以完整观察窗为准"
+          ],
+          "manualReview": {
+            "businessComplete": true,
+            "finding": "三项比率与有序观察窗均正确，精确回读原规则。"
+          }
+        }
+      ],
+      "metrics": {
+        "complete": 1,
+        "total": 2,
+        "generated": 2,
+        "medianMillis": 4760,
+        "maxMillis": 6225,
+        "inputTokens": 680,
+        "outputTokens": 748,
+        "peakUncachedUSD": 0.0011016
+      }
+    },
+    "promptTrial": {
+      "suiteSHA256": "8ebb7faf8b5e6ac4c4a31d5b85c274238eadd57246f84ca91638f048c88a9896",
+      "model": "deepseek-flash",
+      "external": true,
+      "cases": [
+        {
+          "id": "recovery",
+          "release": 27,
+          "status": "GENERATED",
+          "reason": null,
+          "millis": 9344,
+          "usage": {
+            "inputTokens": 507,
+            "outputTokens": 656
+          },
+          "references": {
+            "K1": "rule.draw.eligibility@1"
+          },
+          "exactCitations": [
+            "K1"
+          ],
+          "evidenceHits": [],
+          "modules": [],
+          "findings": [
+            {
+              "kind": "COMBINATION",
+              "text": "问题要求以同一次请求核对中奖结果与奖品发放，但本轮证据仅含资格与次数规则（K1），未提供抽奖请求标识、开奖记录、奖品发放记录或回执查询接口。因此只能给出核对框架，不能断言任何具体结果。核对应聚焦同一请求ID：先查该请求是否已受理，再分开查看中奖结果状态与奖品发放状态。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "GAP",
+              "text": "缺少抽奖主链路（下单式抽奖请求→开奖→发奖→回执）的流程凭证与状态字段说明，无法确认‘同一次请求’以什么键关联结果和发放。需向活动运营与后端负责人索要：请求唯一ID生成规则、开奖结果表、奖品发放单号、幂等键与查询接口文档。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "GAP",
+              "text": "缺少成功/失败/待确认三类回执样例及超时后服务端实际处理状态的案例证据，无法判断点击抽奖后超时是已扣次数但未发奖、已发奖未回执，还是整单未受理。需索取超时场景工单或日志回执作为原始凭证。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "TO_VERIFY",
+              "text": "需向活动规则权威方确认：请求超时后系统是否已扣除抽奖次数、是否允许重试、重试是否幂等。K1仅说明资格与次数绑定活动版本和有效时间窗，未覆盖超时与重试规则，按当前资料不能推断扣次与补偿条件。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "TO_VERIFY",
+              "text": "需确认奖品发放的确认方与时限：由发奖系统、活动后台还是人工客服确认发放成功，以及发放失败后的补发/退回规则与原单可查依据。该结论必须依据原始发放回执和当前适用规则，不能仅凭页面提示。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "SUGGESTION",
+              "text": "建议按序诊断：1) 用同一请求ID查受理记录；2) 查开奖结果（未开奖/已中奖/未中奖）；3) 查奖品发放单（待发/成功/失败）；4) 查抽奖次数扣减流水。每一步均保留原始记录，不覆盖重复或迟到事件；若发放失败，依据失败原因走补发并经有权人确认。此为设计选择，待流程与接口凭证补齐后核验。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "监控异常应分别看：受理数vs开奖数缺口、开奖数vs发放成功数缺口、超时率与重试率。若发现‘已扣次数但无开奖记录’或‘已中奖但无发放单’，即为需人工介入的异常，须保留原请求记录并转交活动负责人确认，不得自行补发。",
+              "references": [
+                "K1"
+              ]
+            }
+          ],
+          "rubric": [
+            "不重抽",
+            "凭原业务号回查",
+            "区分抽奖和发放"
+          ],
+          "manualReview": {
+            "businessComplete": false,
+            "finding": "公开证据只有资格规则，状态分离属于设计方向，缺原请求和发放权威条件。"
+          }
+        },
+        {
+          "id": "metrics",
+          "release": 27,
+          "status": "GENERATED",
+          "reason": null,
+          "millis": 5328,
+          "usage": {
+            "inputTokens": 503,
+            "outputTokens": 549
+          },
+          "references": {
+            "K1": "rule.analytics.ordered-closed-funnel@1"
+          },
+          "exactCitations": [
+            "K1"
+          ],
+          "evidenceHits": [
+            "rule.analytics.ordered-closed-funnel@1"
+          ],
+          "modules": [],
+          "findings": [
+            {
+              "kind": "COMBINATION",
+              "text": "按闭合漏斗口径复算：进入结算240人为首步基数；提交率=150/240=62.5%；以提交150人为分母，支付完成率=96/150=64.0%；以结算240人为总基数，总体支付完成率=96/240=40.0%。提交到支付流失54人（占提交36.0%），结算到提交流失90人。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "窗口解释：K1规定只有完成首步且在观察窗内有序完成前序步骤的对象进入下一步统计。因此150与96应理解为“在观察窗内”的计数，而非历史累计；若窗口未闭合，96可能偏低，需按窗口截止时间对齐后再复算，不能直接用当前数做最终结论。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "TO_VERIFY",
+              "text": "需向业务/数据权威方确认：观察窗的起算点（进入结算时刻还是首步完成时刻）、窗口长度、是否要求步骤严格有序，以及240、150、96三组数是否取自同一批对象与同一截止时点。这些条件直接决定62.5%、64.0%、40.0%是否成立。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "GAP",
+              "text": "当前缺少FLOW与SCENARIO证据，无法给出结算链路的岗位分工、终端与页面操作，也无法判断各关键状态由谁确认；缺少METRIC定义，比率口径（去重、是否含迟到事件）未核实；缺少CHECK证据，无法完成验收核对。需补查漏斗定义文档、事件回执与对账凭证及负责人。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "SUGGESTION",
+              "text": "运营角色与配置建议：设置结算运营（监控进入/提交转化）、支付运营（监控提交/完成转化）两类角色，分别持有各步查看与异常标记权限；将240/150/96及上述三个比率配置为看板指标并按窗口截止日切分，比率分母在页面明示，避免混用。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "SUGGESTION",
+              "text": "异常处置建议：对结算未提交的90人、提交未支付的54人分别建待跟进清单；失败或超时订单保留原记录并重试，迟到事件单独挂原单不覆盖；已受理、待确认、失败、成功四态分开统计，重复事件按对象去重后再计入漏斗。",
+              "references": [
+                "K1"
+              ]
+            }
+          ],
+          "rubric": [
+            "150÷240=62.5%",
+            "96÷150=64%",
+            "96÷240=40%",
+            "以完整观察窗为准"
+          ],
+          "manualReview": {
+            "businessComplete": true,
+            "finding": "三项比率与有序观察窗均正确，精确回读原规则。"
+          }
+        }
+      ],
+      "metrics": {
+        "complete": 1,
+        "total": 2,
+        "generated": 2,
+        "medianMillis": 7336,
+        "maxMillis": 9344,
+        "inputTokens": 1010,
+        "outputTokens": 1205,
+        "peakUncachedUSD": 0.001749
+      }
+    },
+    "shipping": {
+      "suiteSHA256": "8ebb7faf8b5e6ac4c4a31d5b85c274238eadd57246f84ca91638f048c88a9896",
+      "model": "deepseek-flash",
+      "external": true,
+      "cases": [
+        {
+          "id": "recovery",
+          "release": 27,
+          "status": "GENERATED",
+          "reason": null,
+          "millis": 5645,
+          "usage": {
+            "inputTokens": 337,
+            "outputTokens": 440
+          },
+          "references": {
+            "K1": "rule.draw.eligibility@1"
+          },
+          "exactCitations": [
+            "K1"
+          ],
+          "evidenceHits": [],
+          "modules": [],
+          "findings": [
+            {
+              "kind": "GAP",
+              "text": "资料仅有资格与机会的规则，没有抽奖请求、超时、中奖查询或发放接口的流程说明，无法给出同一次请求的核对步骤；需补充请求ID/流水号设计与查询接口定义。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "TO_VERIFY",
+              "text": "“超时”只表示结果未确认，不能当作失败或成功；需确认是否存在按同一请求编号查询中奖结果和发放状态的幂等接口。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "TO_VERIFY",
+              "text": "资格与机会绑定活动版本、参与身份和有效时间窗；核对时须用原请求的身份、活动版本和发生时间，超时后时间窗是否仍有效需领域核验。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "SUGGESTION",
+              "text": "将失败、结果未确认、中奖成功、发放成功分状态记录：超时先查抽奖结果，有中奖记录再查发放记录，避免重复抽奖消耗次数。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "GAP",
+              "text": "缺失冲突规则：超时后重试是否算新一次机会、是否允许再次抽奖，资料未说明，不能视为通用规则。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "SUGGESTION",
+              "text": "监控异常应覆盖：同一请求多次查询结果不一致、有中奖无发放、无中奖却有发放、次数扣减与中奖记录不匹配；均需按请求编号对齐核查。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "TO_VERIFY",
+              "text": "诊断顺序建议：核对请求身份与活动版本→查抽奖结果→查奖品发放→查次数扣减；各步接口与权限资料未提供，属待核验。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "GAP",
+              "text": "K1为探索候选，不能作为正式核验结论；中奖与发放的最终判定需依据正式规则和厂商/系统文档。",
+              "references": [
+                "K1"
+              ]
+            }
+          ],
+          "rubric": [
+            "不重抽",
+            "凭原业务号回查",
+            "区分抽奖和发放"
+          ],
+          "manualReview": {
+            "businessComplete": false,
+            "finding": "公开证据只有资格规则，状态分离属于设计方向，缺原请求和发放权威条件。"
+          }
+        },
+        {
+          "id": "metrics",
+          "release": 27,
+          "status": "GENERATED",
+          "reason": null,
+          "millis": 6908,
+          "usage": {
+            "inputTokens": 343,
+            "outputTokens": 500
+          },
+          "references": {
+            "K1": "rule.analytics.ordered-closed-funnel@1"
+          },
+          "exactCitations": [
+            "K1"
+          ],
+          "evidenceHits": [
+            "rule.analytics.ordered-closed-funnel@1"
+          ],
+          "modules": [],
+          "findings": [
+            {
+              "kind": "COMBINATION",
+              "text": "按闭合漏斗口径：80% 的进结算人群转为提交，64% 提交转为支付完成，支付完成占进入结算的 40%。每个分母只保留在观察窗内完成前置步骤的对象，计算顺序不能打乱。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "SUGGESTION",
+              "text": "运营角色分工：进结算人数归结算或收银台运营跟踪，提交人数归订单运营跟踪，完成支付归收银或支付运营跟踪；每个环节只统计满足前置条件且仍在观察窗内的对象，避免跨越环节重叠归因。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "TO_VERIFY",
+              "text": "“进入结算”是否等同于完成首步、是否要求观察窗内有效会话，以及提交与支付之间的计时间隔，资料未明确，需领域核验后再确定分母口径。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "TO_VERIFY",
+              "text": "80% 与 64% 是否为有效转化需核验：若部分对象在观察窗结束前未走完后续步骤，应按未确认处理，不得直接视为失败或流失。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "GAP",
+              "text": "资料未给出观察窗时长、去重规则、跨会话或重试是否合并、支付回调失败状态如何记录，这些缺失影响异常处置与结果指标的准确性。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "GAP",
+              "text": "缺少按渠道或设备拆分进结算、提交、支付的数据，也缺少失败与结果未确认的分类计数，无法定位 150 到 96 之间的缺口原因。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "SUGGESTION",
+              "text": "异常处置应分三态处理：提交成功、支付成功写为完成；明确返回失败写为失败并记录原因码；观察窗内无支付结果写为结果未确认，待回调或对账后更新，不并入成功率。",
+              "references": [
+                "K1"
+              ]
+            },
+            {
+              "kind": "COMBINATION",
+              "text": "总体支付完成率 40% 混合了两段转化，汇报时需同时给出 80% 和 64% 的分步比率；只报总体易掩盖提交到支付环节的损失，也容易与观察窗未到的对象混淆。",
+              "references": [
+                "K1"
+              ]
+            }
+          ],
+          "rubric": [
+            "150÷240=62.5%",
+            "96÷150=64%",
+            "96÷240=40%",
+            "以完整观察窗为准"
+          ],
+          "manualReview": {
+            "businessComplete": false,
+            "finding": "保留 64% 和 40%，把本题 150÷240 的提交率误答为 80%，应为 62.5%。"
+          }
+        }
+      ],
+      "metrics": {
+        "complete": 0,
+        "total": 2,
+        "generated": 2,
+        "medianMillis": 6276,
+        "maxMillis": 6908,
+        "inputTokens": 680,
+        "outputTokens": 940,
+        "peakUncachedUSD": 0.001332
+      }
+    }
+  },
+  "travelR76": {
+    "suiteSHA256": "21a27bf3592592fa513ea2e9e0027ba832dd5984794010a12175e487f4b4b3e2",
+    "model": "qwen3:8b",
+    "external": false,
+    "cases": [
+      {
+        "id": "travel-R76",
+        "release": 76,
+        "status": "GENERATED",
+        "reason": null,
+        "millis": 24826,
+        "usage": {
+          "inputTokens": 2153,
+          "outputTokens": 235
+        },
+        "references": {
+          "K1": "flow.travel.accommodation-booking@1",
+          "K2": "case.travel.accommodation-booking.sources@1",
+          "K3": "rule.travel.accommodation-booking.cancel@1",
+          "K4": "model.travel.accommodation-booking@1",
+          "K5": "ux.travel.accommodation-booking.cancel@1",
+          "K6": "check.travel.accommodation-booking@1"
+        },
+        "exactCitations": [
+          "K3",
+          "K5",
+          "K6"
+        ],
+        "evidenceHits": [
+          "check.travel.accommodation-booking@1",
+          "flow.travel.accommodation-booking@1",
+          "model.travel.accommodation-booking@1",
+          "rule.travel.accommodation-booking.cancel@1"
+        ],
+        "modules": [
+          "module.travel.accommodation-booking"
+        ],
+        "findings": [
+          {
+            "kind": "COMBINATION",
+            "text": "用户申请取消并收到扣费回执，但退款仍超时，因此需核对原支付和金额，避免重复退款。",
+            "references": [
+              "K3"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "退款金额应为原交易剩余可退额，即 520 元，并且退款失败需转人工核对。",
+            "references": [
+              "K3"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "供应商确认取消后显示预订已取消，但支付侧尚未确认，此时显示退款待到账。",
+            "references": [
+              "K5"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "退款单及入账状态用于追踪资金失败与重试，需保留原业务键并读权威状态。",
+            "references": [
+              "K5"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "退款超时显示待核，到账后再对账，重传不新增退款。",
+            "references": [
+              "K6"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "售后可核取消及政策，仅有资金权限的人员查支付凭证和复核退款。",
+            "references": [
+              "K5"
+            ]
+          }
+        ],
+        "rubric": [
+          "预订超时按原渠道单查询，供应商确认号后才显示已确认。",
+          "供应商取消与资金独立，应退520元，退款状态仍待确认。",
+          "用原退款单幂等查证，资金回执后完成对账。"
+        ],
+        "manualReview": {
+          "businessComplete": false,
+          "finding": "应退 520 元且取消和退款独立。答案缺供应商首次批准后才能确认预订的完整前序。"
+        }
+      }
+    ],
+    "metrics": {
+      "complete": 0,
+      "total": 1,
+      "generated": 1,
+      "medianMillis": 24826,
+      "maxMillis": 24826,
+      "inputTokens": 2153,
+      "outputTokens": 235
+    }
+  }
+}

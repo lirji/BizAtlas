@@ -56,6 +56,18 @@ class ResearchPackRegistry {
         return new LinkAudit(resolved, Set.copyOf(membership.cards()));
     }
 
+    /** 助手只扩展当前发行登记且完整可读的研究包，复用导出的版本与依赖门禁。 */
+    Set<String> evidenceMembers(AtlasRead.View view, List<String> keys) {
+        if (keys.isEmpty()) return Set.of();
+        Long seedRelease = mapper.researchBase(view.manifest, view.space.id());
+        var refs = new LinkedHashSet<String>();
+        for (String key : keys) {
+            var link = auditLink(view, seedRelease, key);
+            if (link.resolved()) refs.addAll(link.references());
+        }
+        return refs;
+    }
+
     private void expand(AtlasRead.View view, long seedRelease, String key, Membership membership, Set<Issue> issues,
                         Set<String> visited, Set<String> active) {
         if (active.contains(key) || active.size() >= DEPENDENCY_HOPS || visited.size() >= REGISTERED_PACK_LIMIT

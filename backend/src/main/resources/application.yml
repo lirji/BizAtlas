@@ -53,6 +53,8 @@ bizatlas:
     allow-external: ${BIZATLAS_AI_ALLOW_EXTERNAL:false}
     timeout-seconds: ${BIZATLAS_AI_TIMEOUT_SECONDS:60}
     concurrency: ${BIZATLAS_AI_CONCURRENCY:2}
+    reasoning-effort: ${BIZATLAS_AI_REASONING_EFFORT:}
+    task-evidence-enabled: ${BIZATLAS_AI_TASK_EVIDENCE_ENABLED:false}
   seed:
     enabled: ${BIZATLAS_ENABLE_SEED:false}
     install-timeout-seconds: ${BIZATLAS_SEED_INSTALL_TIMEOUT_SECONDS:120}
