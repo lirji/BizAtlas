@@ -39,9 +39,34 @@ services:
       retries: 25
       start_period: 15s
 
+  elasticsearch:
+    build:
+      context: ./elasticsearch
+    profiles: [search]
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "true"
+      xpack.security.http.ssl.enabled: "false"
+      xpack.security.enrollment.enabled: "false"
+      xpack.ml.enabled: "false"
+      ELASTIC_PASSWORD: ${BIZATLAS_V2_ES_ADMIN_PASSWORD:-}
+      ES_JAVA_OPTS: "-Xms512m -Xmx512m"
+    ports:
+      - "127.0.0.1:${BIZATLAS_V2_ES_PORT:-19283}:9200"
+    volumes:
+      - search-data:/usr/share/elasticsearch/data
+    mem_limit: 1536m
+    healthcheck:
+      test: ["CMD-SHELL", 'curl -fsS -u "elastic:$${ELASTIC_PASSWORD}" http://127.0.0.1:9200/_cluster/health >/dev/null']
+      interval: 5s
+      timeout: 3s
+      retries: 25
+      start_period: 25s
+
 volumes:
   nacos-data:
   mysql-data:
+  search-data:
 
 networks:
   default:

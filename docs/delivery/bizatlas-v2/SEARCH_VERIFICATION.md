@@ -1,6 +1,6 @@
 # R81 参考目录检索验证
 
-独立 Java 21 搜索进程使用同一冻结 R81 来源摘要及 175 个模块。Lucene 10.3.2 建立本机索引，SmartCN 分析中文及中英混合标题，BM25 分别匹配标题和摘要。结果返回精确发行、源摘要和有序模块键。已验签 `catalog.read` 仍为必要条件。 [HTTP 契约](CONTRACTS.md#参考目录搜索) · [Lucene SmartCN](https://lucene.apache.org/core/10_3_2/analysis/smartcn/index.html)
+独立 Java 21 搜索进程使用同一冻结 R81 来源摘要及 175 个模块。Lucene 10.3.2 建立本机索引，Elasticsearch 9.4.8 使用对应的 SmartCN 插件。主路径使用 BM25 匹配标题和摘要。MySQL 基线由目录服务执行原样词项匹配，通过 Spring HTTP Service Client 转交原 JWT，由目录服务重新验签。各路径返回相同格式的精确发行、源摘要和有序模块键。 [HTTP 契约](CONTRACTS.md#参考目录搜索) · [Lucene SmartCN](https://lucene.apache.org/core/10_3_2/analysis/smartcn/index.html) · [Elasticsearch SmartCN](https://www.elastic.co/docs/reference/elasticsearch/plugins/analysis-smartcn)
 
 | 检索词 | 专题 | 预期模块排名 |
 | --- | --- | --- |
@@ -11,4 +11,18 @@
 | 应用发布 | AI 应用平台 | 1 |
 | 波次出库 | 仓储管理 | 1 |
 
-已实测拒绝无令牌和缺 scope、拒绝过大结果数、未知发行没有替代结果、专题过滤、空结果、重复检索顺序一致。证据为 `.runtime/bizatlas-v2/search-build.log` 与 `.runtime/bizatlas-v2/search-lucene-r81.log`。六条用例以既知模块作为题目目标，用于核对模块召回。AI 原固定八题、独立盲测和 Elasticsearch/MySQL 对比按各自语料续做。
+三种引擎均通过六个目标的 Top 1、令牌及 scope、请求结果上限、未知发行、专题过滤、空结果和重复结果顺序。题目以已知模块为目标，AI 固定八题、盲测和历史发行全文还需另行评估。
+
+| 逐次请求，每种 36 次 | p50 | p95 | p99 |
+| --- | ---: | ---: | ---: |
+| Lucene 本机 | 4.87 ms | 6.33 ms | 7.43 ms |
+| Elasticsearch 本机 | 10.13 ms | 16.53 ms | 18.69 ms |
+| MySQL 8.4 经目录服务 | 35.14 ms | 155.36 ms | 240.12 ms |
+
+这组测量包括 HTTP 和各自调用路径，数据量为 175 个模块，单客户端，先完成授权和检索预热。MySQL 路径含服务调用和当时共享容器负载；这些数据用于开发回归记录。并发、5000 到 50000 知识项以及 V1 性能对照另测。
+
+## 重建和回退
+
+验证使用官方 Elasticsearch 9.4.8 aarch64 原生发行，校对制品和插件 SHA-512，服务端回报 Lucene 10.4.0。从同快照两次重建索引，每次核对 175 条和发行来源摘要，再以原子别名操作切换到单一版本，最后回退并再运行检索。Java 服务使用只能读取该别名的短期 API Key。旧索引保留用于核对和回退。
+
+证据在 `.runtime/bizatlas-v2/` 的 `search-lucene-bench.log`、`search-mysql-r81.log`、`search-es-native-r81.log` 与 `search-lucene-r81/r81-lucene-browser.png`。 [Elasticsearch 别名](https://www.elastic.co/docs/manage-data/data-store/aliases)

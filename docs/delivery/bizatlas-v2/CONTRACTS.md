@@ -12,4 +12,4 @@
 
 `GET /api/v2/search/reference/releases/{sequence}/modules?q={text}&topic={topic}&limit={limit}` 属于独立搜索进程。接受同一 `catalog.read` 用途，查询长度为 1 至 128，默认返回至多 10 个模块，上限 25。专题过滤使用稳定码。
 
-返回 `sequence`、`sourceSha256` 和按相关性组织的 `moduleKeys`。调用方可据此访问精确目录，确认同一来源摘要。未装载发行返回 404，无授权返回 401 或 403，无候选返回空数组。首条实现使用 Lucene 10.3.2 的 SmartCN 分词与 BM25，检索同一冻结目录的标题和描述。同分按稳定模块键排序。该接口先在本机独立进程验收，知识卡正文、跨用户可见性、在线重建和 Gateway 路由随下一批投影实施。
+返回 `sequence`、`sourceSha256` 和按相关性组织的 `moduleKeys`。调用方可据此访问精确目录，确认同一来源摘要。未装载发行返回 404，无授权返回 401 或 403，无候选返回空数组，后端不可用返回 503。Lucene、Elasticsearch 与 MySQL 对照查询同一冻结目录。同分按稳定键排序。知识卡正文、动态可见性、事件触发索引同步及 Gateway 路由随下一批投影实施。 [检索证据](SEARCH_VERIFICATION.md)

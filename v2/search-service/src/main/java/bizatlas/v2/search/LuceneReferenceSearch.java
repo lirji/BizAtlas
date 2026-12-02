@@ -26,10 +26,12 @@ import org.apache.lucene.search.SortField;
 import org.apache.lucene.search.TermQuery;
 import org.apache.lucene.store.ByteBuffersDirectory;
 import org.apache.lucene.util.BytesRef;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 /** 用本机 SmartCN 和 BM25 建立同一快照的检索参考，先验证中文召回和稳定顺序。 */
 @Component
+@ConditionalOnProperty(prefix = "bizatlas.search", name = "provider", havingValue = "lucene", matchIfMissing = true)
 class LuceneReferenceSearch implements SearchProvider, AutoCloseable {
     private static final String KEY = "moduleKey";
     private static final String TITLE = "title";
@@ -60,7 +62,7 @@ class LuceneReferenceSearch implements SearchProvider, AutoCloseable {
 
     /** 类查询使用自然语言；按专题过滤，分数相同时按稳定键排序。 */
     @Override
-    public List<String> findModuleKeys(String text, String topic, int limit) throws IOException {
+    public List<String> findModuleKeys(String text, String topic, int limit, String callerToken) throws IOException {
         var parser = new MultiFieldQueryParser(new String[]{TITLE, SUMMARY}, analyzer, Map.of(TITLE, 3f));
         var query = new BooleanQuery.Builder();
         try {

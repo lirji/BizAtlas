@@ -6,7 +6,9 @@
 | --- | --- | --- |
 | 01 架构与版本基线 | 依赖与领域设计基线已建立 | JDK21 effective POM、依赖树和双应用制品通过。权威知识与治理 `KEEP_TOGETHER`。生产性能和提取指标在隔离容量测试补测。 [V1 证据](V1_BASELINE.md) · [领域模型](DOMAIN_MODEL.md) |
 | 02 微服务基础 | 首条链路、基础治理及追踪通过 | 真实 Nacos 3.1.1、集中配置、Spring Security、Flyway、MySQL 与 OTLP 已验证。目录分主体限流可恢复，下游失联返回 503。跨实例配额及真实组织身份待验收。 [实测](FOUNDATION_VERIFICATION.md) |
-| 03 缓存、搜索、图谱与资源 | 目录缓存及独立 Lucene 搜索通过 | 实际 Redis 与 MySQL 验证 L1、跨实例 L2 和断连回源。真实 R81 模块目录验证 6 条检索用例、权限和精确发行。Elasticsearch/MySQL 同语料对照和图谱、资源待交付。 [缓存实测](FOUNDATION_VERIFICATION.md#固定发行目录缓存) · [检索](SEARCH_VERIFICATION.md) |
+| 03 缓存、搜索、图谱与资源 | 目录缓存与三种搜索已实测 | 同一 R81 参考快照的六条用例经 Lucene、MySQL 和 Elasticsearch 验证，实测别名重建回退。图谱已从权威 V1 提取精确关系，Neo4j 复验中。资源待接入。 [缓存实测](FOUNDATION_VERIFICATION.md#固定发行目录缓存) · [检索](SEARCH_VERIFICATION.md) |
 | 04–08 | 待开始 | [依赖、完成条件与回退](MIGRATION_PLAN.md) |
 
 从 [当前架构](ARCHITECTURE.md)、[版本选型](TECH_SELECTION.md)、[首条契约](CONTRACTS.md) 与实时 Git 状态接续。运行日志在 `.runtime/bizatlas-v2/`，包括 `foundation-final-build.log`、`dependency-tree.log`、`boundary-request.json`、`boundary-validated.json` 与 `smoke-dev-infra-final.log`。
+
+V2 CI 的首次 Lucene 运行遇 Maven Central 429，重跑成功。PLM 两跳源从 V1 读取 9 节点和 8 精确关系，Neo4j 制品已构建。V1 日常入口曾停止，原 R81 制品及库已恢复，HTTP 再次通过。 [V2 CI 重跑](https://github.com/lirji/BizAtlas/actions/runs/46847854443)

@@ -4,6 +4,8 @@ import java.io.IOException;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -19,6 +21,7 @@ class ReferenceSearchApi {
     private static final int MAX_RESULTS = 25;
     private static final String INVALID_QUERY = "请输入有效的检索词、专题和结果数量";
     private static final String RELEASE_UNAVAILABLE = "未装载该参考目录发行";
+    private static final String PROVIDER_UNAVAILABLE = "参考目录搜索暂不可用";
     private final SearchSnapshot snapshot;
     private final SearchProvider provider;
 
@@ -30,8 +33,8 @@ class ReferenceSearchApi {
     /** 搜索结果以请求的精确发行回读，未装载的发行返回 404。 */
     @GetMapping("/{sequence}/modules")
     Result search(@PathVariable int sequence, @RequestParam String q,
-                  @RequestParam(required = false) String topic, @RequestParam(defaultValue = "10") int limit)
-            throws IOException {
+                  @AuthenticationPrincipal Jwt caller,
+                  @RequestParam(required = false) String topic, @RequestParam(defaultValue = "10") int limit) {
         if (sequence != snapshot.sequence()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, RELEASE_UNAVAILABLE);
         }
@@ -39,7 +42,11 @@ class ReferenceSearchApi {
                 || topic != null && !topic.matches("[a-z0-9.-]{1,96}")) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, INVALID_QUERY);
         }
-        return new Result(sequence, snapshot.sourceSha256(), provider.findModuleKeys(q.strip(), topic, limit));
+        try {
+            return new Result(sequence, snapshot.sourceSha256(), provider.findModuleKeys(q.strip(), topic, limit, caller.getTokenValue()));
+        } catch (IOException unavailable) {
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, PROVIDER_UNAVAILABLE, unavailable);
+        }
     }
 
     record Result(int sequence, String sourceSha256, List<String> moduleKeys) {}

@@ -3,6 +3,7 @@
 import argparse
 import base64
 import json
+import math
 import os
 import secrets
 import socket
@@ -20,7 +21,8 @@ from urllib.request import Request, urlopen
 ROOT = Path(__file__).resolve().parents[2]
 JAVA = str(Path(os.environ["JAVA_HOME"]) / "bin/java") if "JAVA_HOME" in os.environ else "java"
 MODULE = "module.manufacturing.plm-change"
-GATEWAY_PORT, CATALOG_PORT, SEARCH_PORT = 18811, 18812, 18813
+GATEWAY_PORT, CATALOG_PORT = 18811, 18812
+SEARCH_PORT = int(os.environ.get("BIZATLAS_V2_SMOKE_SEARCH_PORT", "18813"))
 
 
 def b64(data):
@@ -207,10 +209,16 @@ def check_rate_limit(path, origin, private_key):
     raise AssertionError("限流主体未恢复")
 
 
-def check_reference_search(snapshot, seed_path, env, logs, origin, private_key):
+def check_reference_search(snapshot, seed_path, env, logs, origin, private_key, samples):
     search_env = dict(env, BIZATLAS_V2_SEARCH_SEED=str(seed_path.resolve()), BIZATLAS_V2_SEARCH_PORT=str(SEARCH_PORT))
-    service = start_service("search-service", "search-service", search_env, logs)
+    provider = search_env.get("BIZATLAS_V2_SEARCH_PROVIDER", "lucene")
+    service = catalog = None
     try:
+        if provider == "mysql":
+            catalog_env = dict(env, BIZATLAS_V2_CATALOG_SEED=str(seed_path.resolve()))
+            catalog = start_service("catalog-service", "catalog-service", catalog_env, logs, "-search")
+            wait_ready(catalog, CATALOG_PORT)
+        service = start_service("search-service", "search-service", search_env, logs)
         wait_ready(service, SEARCH_PORT)
         token = signed_token(private_key, origin, "catalog.read")
         writer = signed_token(private_key, origin, "catalog.write")
@@ -218,6 +226,8 @@ def check_reference_search(snapshot, seed_path, env, logs, origin, private_key):
         endpoint = f"{prefix}/{snapshot['sequence']}/modules"
         sample = endpoint + "?" + urlencode({"q": "工程变更"})
         assert request(SEARCH_PORT, sample)[0] == 401
+        wrong_audience = signed_token(private_key, origin, "catalog.read", aud="different-system")
+        assert request(SEARCH_PORT, sample, wrong_audience)[0] == 401
         assert request(SEARCH_PORT, sample, writer)[0] == 403
         assert request(SEARCH_PORT, sample + "&limit=26", token)[0] == 400
         assert request(SEARCH_PORT, f"{prefix}/2147483647/modules?q=PLM", token)[0] == 404
@@ -230,20 +240,31 @@ def check_reference_search(snapshot, seed_path, env, logs, origin, private_key):
             ("应用发布", "ai-application-platform", "module.ai-application-platform.release-operations"),
             ("波次出库", "wms", "module.wms.outbound"),
         ]
+        paths = []
         for question, topic, expected in cases:
             path = endpoint + "?" + urlencode({"q": question, "topic": topic, "limit": 5})
+            paths.append(path)
             code, result = request(SEARCH_PORT, path, token)
             assert code == 200 and result["sequence"] == snapshot["sequence"]
             assert result["sourceSha256"] == snapshot["sourceSha256"]
             keys = result["moduleKeys"]
             assert 1 <= len(keys) <= 5 and expected in keys and all(corpus[key] == topic for key in keys), (question, keys)
             assert request(SEARCH_PORT, path, token)[1]["moduleKeys"] == keys
-            print(f"PASS Lucene R{snapshot['sequence']} {question} 预期模块排名 {keys.index(expected) + 1}", flush=True)
+            print(f"PASS {provider} R{snapshot['sequence']} {question} 预期模块排名 {keys.index(expected) + 1}", flush=True)
         status, result = request(SEARCH_PORT, endpoint + "?q=zzzznotabusinesstermzzz", token)
         assert status == 200 and result["moduleKeys"] == []
         print("PASS 参考模块检索权限、历史范围、主题及空结果", flush=True)
+        if samples:
+            durations = []
+            for serial in range(samples):
+                started = time.monotonic()
+                assert request(SEARCH_PORT, paths[serial % len(paths)], token)[0] == 200
+                durations.append((time.monotonic() - started) * 1000)
+            durations.sort()
+            percentiles = {f"p{p}Ms": round(durations[math.ceil(samples * p / 100) - 1], 2) for p in (50, 95, 99)}
+            print(json.dumps({"provider": provider, "n": samples, **percentiles}), flush=True)
     finally:
-        stop(service)
+        stop(service, catalog)
 
 
 def main():
@@ -255,6 +276,7 @@ def main():
     parser.add_argument("--verify-cache", action="store_true")
     parser.add_argument("--verify-governance", action="store_true")
     parser.add_argument("--search-only", action="store_true")
+    parser.add_argument("--search-samples", type=int, default=0, choices=range(0, 121), metavar="0–120")
     args = parser.parse_args()
     args.logs.mkdir(parents=True, exist_ok=True)
     snapshot = json.loads(args.snapshot.read_bytes())
@@ -268,7 +290,7 @@ def main():
                    SPRING_PROFILES_ACTIVE=args.profile)
         if args.search_only:
             try:
-                check_reference_search(snapshot, args.snapshot, env, args.logs, origin, private_key)
+                check_reference_search(snapshot, args.snapshot, env, args.logs, origin, private_key, args.search_samples)
             finally:
                 issuer.shutdown()
                 issuer.server_close()

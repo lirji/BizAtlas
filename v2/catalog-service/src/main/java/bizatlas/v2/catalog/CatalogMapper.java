@@ -1,5 +1,7 @@
 package bizatlas.v2.catalog;
 
+import java.util.List;
+
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -7,6 +9,10 @@ import org.apache.ibatis.annotations.Param;
 @Mapper
 interface CatalogMapper {
     CatalogEntry find(@Param("sequence") int sequence, @Param("moduleKey") String moduleKey);
+
+    List<String> candidateKeys(@Param("sequence") int sequence, @Param("digest") String digest,
+                               @Param("topic") String topic, @Param("patterns") List<String> patterns,
+                               @Param("limit") int limit);
 
     void claim(@Param("sequence") int sequence, @Param("sourceSha256") String sourceSha256);
 

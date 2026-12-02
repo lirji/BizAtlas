@@ -56,8 +56,10 @@ jobs:
           python3 v2/scripts/export-reference-directory.py 81 .runtime/bizatlas-v2/catalog-r81.json
           python3 v2/scripts/smoke-foundation.py --verify-tracing --verify-cache --verify-governance --snapshot .runtime/bizatlas-v2/catalog-r81.json --logs .runtime/bizatlas-v2/smoke
           python3 v2/scripts/smoke-foundation.py --search-only --snapshot .runtime/bizatlas-v2/catalog-r81.json --logs .runtime/bizatlas-v2/search
+          BIZATLAS_V2_SEARCH_PROVIDER=mysql python3 v2/scripts/smoke-foundation.py --search-only --snapshot .runtime/bizatlas-v2/catalog-r81.json --logs .runtime/bizatlas-v2/search-mysql
       - name: Read failed service diagnostics
         if: failure()
         run: |
           if [ -d .runtime/bizatlas-v2/smoke ]; then tail -n 60 .runtime/bizatlas-v2/smoke/*.log; fi
           if [ -f .runtime/bizatlas-v2/search/search-service.log ]; then tail -n 60 .runtime/bizatlas-v2/search/search-service.log; fi
+          if [ -d .runtime/bizatlas-v2/search-mysql ]; then tail -n 60 .runtime/bizatlas-v2/search-mysql/*.log; fi

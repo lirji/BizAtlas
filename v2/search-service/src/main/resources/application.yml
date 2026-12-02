@@ -1,6 +1,9 @@
 server:
   address: ${BIZATLAS_V2_BIND_ADDRESS:127.0.0.1}
   port: ${BIZATLAS_V2_SEARCH_PORT:18813}
+  tomcat:
+    threads:
+      max: 32
 spring:
   application:
     name: bizatlas-v2-search
@@ -22,3 +25,9 @@ management:
 bizatlas:
   search:
     seed-path: ${BIZATLAS_V2_SEARCH_SEED}
+    provider: ${BIZATLAS_V2_SEARCH_PROVIDER:lucene}
+    catalog-origin: ${BIZATLAS_V2_CATALOG_ORIGIN:http://127.0.0.1:18812}
+    elasticsearch:
+      origin: ${BIZATLAS_V2_ELASTICSEARCH_ORIGIN:}
+      alias: ${BIZATLAS_V2_ELASTICSEARCH_ALIAS:}
+      api-key: ${BIZATLAS_V2_ELASTICSEARCH_API_KEY:}
