@@ -112,7 +112,7 @@ case "${1:-up}" in
   up)
     compose up -d --wait mysql
     export BIZATLAS_ENABLE_SEED=true BIZATLAS_SECURE_COOKIE=false
-    maven -q -DskipTests package
+    maven -q -DskipTests clean package
     if [[ ! -s "$instance_dir/backend.pid" ]] || ! kill -0 "$(cat "$instance_dir/backend.pid")" 2>/dev/null; then
       # 每个实例从独立副本加载，构建过程不影响运行中的 Java 类路径。
       cp backend/target/bizatlas-0.1.0.jar "$instance_dir/bizatlas.jar"

@@ -5,3 +5,4 @@
 - 附件已核对。阶段依次为公共契约与运行配置、业务模块迁移、规范与完整回归。保留既有部署方式、数据、HTTP、知识交换、发行、权限及运行配置。生产代码变更先以基线 CI 和本机 Maven 测试保护。
 - 本机证据在 `.runtime/java-refactoring/`。已查阅专项规范业务建模、配置、持久化、接口契约、并发与验证、容量及发布治理，以及个人栈相关章节。接续从 J01 的实际代码和验证状态开始。
 - J01 的编译、七项单元测试、验收 R75 启动和 23 项 HTTP 操作已通过。证据为 `.runtime/java-refactoring/j01-{unit,start,http}.log`。接续 J02，先分离身份访问及 Mapper，再迁移依赖该边界的模块。
+- J02 身份包、会话与独立 XML 已验证。日志 `.runtime/java-refactoring/j02-identity-{unit,start,http}.log`。进行规划迁移，随后整理知识读取、助手与生产的数据依赖。

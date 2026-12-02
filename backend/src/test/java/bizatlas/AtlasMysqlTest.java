@@ -1,5 +1,7 @@
 package bizatlas;
 
+import bizatlas.identity.PolicyFence;
+
 import bizatlas.common.ApiError;
 
 import org.junit.jupiter.api.Test;
@@ -32,7 +34,6 @@ import static org.junit.jupiter.api.Assertions.*;
 class AtlasMysqlTest {
     @LocalServerPort int port;
     @Autowired PolicyFence policy;
-    @Autowired AtlasMapper mapper;
     @Autowired JdbcTemplate db;
     @Autowired ObjectMapper json;
     @Value("${bizatlas.seed.password}") String ownerPassword;
@@ -147,7 +148,7 @@ class AtlasMysqlTest {
                     ready.countDown();
                     await(committed);
                     // 普通 RR 快照读仍旧，Mapper 的最终 FOR SHARE 必须发现更改。
-                    assertEquals(epoch, mapper.epoch());
+                    assertEquals(epoch, policy.epoch());
                 }
                 return "private";
             }));

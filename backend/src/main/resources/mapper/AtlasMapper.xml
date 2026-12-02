@@ -1,40 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="bizatlas.AtlasMapper">
-  <select id="account" resultType="map">
-    SELECT id, status, person_key AS personKey, password_hash AS passwordHash FROM account WHERE login_key=#{login}
-  </select>
-  <select id="workspaces" resultType="map">
-    SELECT w.id,w.workspace_key AS `key`,w.name AS label,
-      EXISTS(SELECT 1 FROM workspace_grant g WHERE g.account_id=a.id AND g.workspace_id=w.id
-         AND g.domain_code='*' AND g.role_code='ADMIN') AS admin
-    FROM account a JOIN workspace w ON (w.personal_account_id=a.id OR EXISTS (
-      SELECT 1 FROM workspace_grant g WHERE g.account_id=a.id AND g.workspace_id=w.id
-        AND g.domain_code='*' AND g.role_code IN ('ADMIN','READER')))
-    WHERE a.login_key=#{login} AND a.status='ACTIVE' ORDER BY w.space_type='PERSONAL' DESC,w.id
-  </select>
-  <select id="epoch" resultType="long" useCache="false">SELECT epoch FROM policy_clock WHERE id=1</select>
-  <select id="currentEpoch" resultType="long" useCache="false" flushCache="true">
-    SELECT epoch FROM policy_clock WHERE id=1 FOR SHARE
-  </select>
-  <select id="lockEpoch" resultType="long" useCache="false" flushCache="true">
-    SELECT epoch FROM policy_clock WHERE id=1 FOR UPDATE
-  </select>
-  <update id="advanceEpoch">UPDATE policy_clock SET epoch=epoch+1,updated_at=UTC_TIMESTAMP(6) WHERE id=1</update>
-  <select id="isAdministrator" resultType="boolean">
-    SELECT EXISTS(SELECT 1 FROM workspace_grant g JOIN workspace w ON w.id=g.workspace_id
-      JOIN account a ON a.id=g.account_id WHERE a.status='ACTIVE' AND a.login_key=#{actor}
-      AND w.workspace_key=#{space} AND g.role_code='ADMIN' AND g.domain_code='*')
-  </select>
-  <delete id="revokeReader">
-    DELETE g FROM workspace_grant g JOIN account a ON a.id=g.account_id JOIN workspace w ON w.id=g.workspace_id
-    WHERE w.workspace_key=#{space} AND a.login_key=#{reader} AND g.role_code='READER'
-  </delete>
-  <insert id="auditRevocation">
-    INSERT INTO audit_event(workspace_id,actor_id,action_code,target_ref)
-    SELECT w.id,a.id,'WORKSPACE_READER_REVOKED',#{reader}
-    FROM workspace w CROSS JOIN account a WHERE w.workspace_key=#{space} AND a.login_key=#{actor}
-  </insert>
   <select id="release" resultType="map">
     SELECT m.id,m.sequence_no AS sequence,m.taxonomy_id AS taxonomyId,t.version_key AS taxonomyVersion
     FROM release_manifest m JOIN taxonomy_version t ON t.id=m.taxonomy_id

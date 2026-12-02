@@ -1,5 +1,7 @@
 package bizatlas;
 
+import bizatlas.identity.PolicyFence;
+
 import bizatlas.common.ApiError;
 
 import static bizatlas.catalog.SearchText.normalize;

@@ -1,5 +1,7 @@
 package bizatlas;
 
+import bizatlas.identity.PolicyFence;
+
 import bizatlas.common.ApiError;
 
 import static bizatlas.common.Rows.number;
@@ -72,7 +74,7 @@ class AssistantHistory {
             var owner = owner(login, workspace, session);
             if (Thread.currentThread().isInterrupted()) throw new java.util.concurrent.CancellationException();
             if (require(owner).archived()) throw ApiError.changed();
-            if (turn.answer().snapshot() != atlas.epoch()) throw ApiError.changed();
+            if (turn.answer().snapshot() != fence.epoch()) throw ApiError.changed();
             history.save(owner, new SavedTurn(turn.id(), turn.question(), json.writeValueAsString(turn.answer()), turn.elapsedMillis()));
             history.touch(owner);
             return true;
@@ -120,9 +122,8 @@ class AssistantHistory {
 
     private Owner owner(String login, String workspace, String session) {
         var access = fence.require(login, workspace);
-        var account = atlas.account(login);
-        if (account == null) throw ApiError.forbidden();
-        return new Owner(access.id(), number(account, "id"), session == null ? null : DraftEditor.uuid(session));
+        var actor = fence.actor(login);
+        return new Owner(access.id(), actor.id(), session == null ? null : DraftEditor.uuid(session));
     }
 
     private Session require(Owner owner) {

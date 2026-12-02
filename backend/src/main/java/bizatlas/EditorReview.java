@@ -1,5 +1,7 @@
 package bizatlas;
 
+import bizatlas.identity.PolicyFence;
+
 import bizatlas.common.ApiError;
 
 import static bizatlas.common.ContentDigest.sha256;
@@ -126,7 +128,7 @@ class EditorReview {
             switch (command.action()) {
                 case APPROVE -> {
                     if (images(space, review).stream().anyMatch(i -> Reuse.LICENSED.code.equals(i.reuse()))
-                            && review.authorPerson().equals(string(atlas.account(login), "personKey"))) {
+                            && review.authorPerson().equals(fence.actor(login).personKey())) {
                         throw ApiError.invalid("含第三方许可插图的草稿须由另一位管理员核对");
                     }
                     transition(space, review, Status.SUBMITTED, requested, reason);
@@ -220,7 +222,7 @@ class EditorReview {
 
     private void decision(long space, long actor, String login, long vid, String code, String reason) {
         seed.decision(row("workspace_id", space, "target_kind", "CARD", "target_pk", vid, "decision", code,
-                "actor_id", actor, "actor_person_key", string(atlas.account(login), "personKey"), "reason", reason));
+                "actor_id", actor, "actor_person_key", fence.actor(login).personKey(), "reason", reason));
     }
 
     private void transition(long space, ReviewMapper.ReviewRow review, Status from, Status to, String reason) {

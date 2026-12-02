@@ -1,4 +1,4 @@
-package bizatlas;
+package bizatlas.identity;
 
 import bizatlas.common.ApiError;
 
@@ -15,16 +15,17 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 /** 授权、知识和结果披露共用一次读取栅栏。 */
 @Service
-class PolicyFence {
-    private final AtlasMapper mapper;
+public class PolicyFence {
+    private final IdentityMapper mapper;
     private final TransactionTemplate snapshot;
     private final TransactionTemplate writer;
     private final TransactionTemplate seedWriter;
 
-    record Access(long id, String key, String label, boolean admin) {}
+    public record Access(long id, String key, String label, boolean admin) {}
+    public record Actor(long id, String personKey) {}
     private record Checked<T>(boolean changed, T value) {}
 
-    PolicyFence(AtlasMapper mapper, PlatformTransactionManager transactionManager,
+    PolicyFence(IdentityMapper mapper, PlatformTransactionManager transactionManager,
                 SeedProperties seed) {
         this.mapper = mapper;
         snapshot = new TransactionTemplate(transactionManager);
@@ -39,7 +40,7 @@ class PolicyFence {
     }
 
     /** 最终在主库事务内显式加共享锁做当前读，锁持有至事务结束。 */
-    <T> T protect(Function<Long, T> load) {
+    public <T> T protect(Function<Long, T> load) {
         for (int attempt = 0; attempt < 2; ++attempt) {
             Checked<T> result = snapshot.execute(status -> {
                 long before = mapper.epoch();
@@ -53,16 +54,16 @@ class PolicyFence {
     }
 
     /** 所有会改变披露范围的命令先取同一把锁，并在事务提交前更新 epoch。 */
-    <T> T change(Supplier<T> command) {
+    public <T> T change(Supplier<T> command) {
         return change(command, value -> true);
     }
 
-    <T> T change(Supplier<T> command, Predicate<T> changed) {
+    public <T> T change(Supplier<T> command, Predicate<T> changed) {
         return write(writer, command, changed);
     }
 
     /** 启动导入逐份校验累计清单，单份发行原子入库的时限独立于在线权限写入。 */
-    boolean installSeed(Supplier<Boolean> command) {
+    public boolean installSeed(Supplier<Boolean> command) {
         return Boolean.TRUE.equals(write(seedWriter, command, Boolean.TRUE::equals));
     }
 
@@ -76,7 +77,7 @@ class PolicyFence {
     }
 
     /** 用执行者实时授权处理成员撤回。首期保留在内部维护边界。 */
-    void revokeReader(String actor, String workspace, String reader) {
+    public void revokeReader(String actor, String workspace, String reader) {
         change(() -> {
             if (!mapper.isAdministrator(workspace, actor)) throw ApiError.forbidden();
             int modified = mapper.revokeReader(workspace, reader);
@@ -85,7 +86,20 @@ class PolicyFence {
         }, modified -> modified > 0);
     }
 
-    Access require(String login, String key) {
+    /** 业务用例仅需账号主键和自然人键，凭据只交给鉴权配置。 */
+    public Actor actor(String login) {
+        var account = mapper.account(login);
+        if (account == null) throw ApiError.forbidden();
+        return new Actor(((Number) account.get("id")).longValue(), (String) account.get("personKey"));
+    }
+
+    /** 仅在调用方已持有的权限事务中取快照标记。 */
+    public long epoch() {
+        return mapper.epoch();
+    }
+
+    /** 用实时空间权限解析调用方请求的工作区。 */
+    public Access require(String login, String key) {
         var spaces = workspaces(login);
         return spaces.stream().filter(s -> key == null || s.key().equals(key)).findFirst().orElseThrow(ApiError::forbidden);
     }

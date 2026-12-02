@@ -1,5 +1,7 @@
 package bizatlas;
 
+import bizatlas.identity.PolicyFence;
+
 import bizatlas.common.ApiError;
 
 import static bizatlas.common.JsonFields.strings;
@@ -177,7 +179,7 @@ class ContentTasks {
         }
         DraftEditor.requireComplete(pending);
         return policy.change(() -> {
-            if (atlas.epoch() != work.epoch()) throw ApiError.changed();
+            if (policy.epoch() != work.epoch()) throw ApiError.changed();
             long space = editor.admin(login, workspace).id();
             long actor = editor.accountId(login);
             var current = require(space, actor, id);
@@ -204,7 +206,7 @@ class ContentTasks {
             var current = require(space.id(), actor, id);
             var task = project(current);
             if (!Set.of("OPEN", "DONE").contains(task.status())) throw ApiError.changed();
-            var view = read.projectView(space, login, atlas.epoch(), sequence);
+            var view = read.projectView(space, login, policy.epoch(), sequence);
             var card = view.byExactRef(exact);
             if (card == null) throw ApiError.missing();
             String topic = input.module().split("\\.", 3)[1];

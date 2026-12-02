@@ -1,5 +1,7 @@
 package bizatlas;
 
+import bizatlas.identity.PolicyFence;
+
 import bizatlas.common.ApiError;
 
 import static bizatlas.common.Rows.number;
@@ -173,9 +175,7 @@ class DraftEditor {
     }
 
     long accountId(String login) {
-        var account = atlas.account(login);
-        if (account == null) throw ApiError.forbidden();
-        return number(account, "id");
+        return policy.actor(login).id();
     }
 
     static List<String> expectedFields(String type) {

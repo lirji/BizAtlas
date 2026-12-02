@@ -1,8 +1,9 @@
 package bizatlas;
 
+import bizatlas.identity.PolicyFence;
+
 import bizatlas.common.ApiError;
 
-import static bizatlas.common.Rows.number;
 import static bizatlas.common.Rows.row;
 
 import org.springframework.stereotype.Service;
@@ -33,15 +34,13 @@ class ProjectPlans {
 
     private final ProjectPlanMapper plans;
     private final AtlasRead knowledge;
-    private final AtlasMapper atlas;
     private final ExploreRead explore;
     private final PolicyFence policy;
     private final ObjectMapper json;
 
-    ProjectPlans(ProjectPlanMapper plans, AtlasRead knowledge, AtlasMapper atlas, ExploreRead explore, PolicyFence policy, ObjectMapper json) {
+    ProjectPlans(ProjectPlanMapper plans, AtlasRead knowledge, ExploreRead explore, PolicyFence policy, ObjectMapper json) {
         this.plans = plans;
         this.knowledge = knowledge;
-        this.atlas = atlas;
         this.explore = explore;
         this.policy = policy;
         this.json = json;
@@ -74,7 +73,7 @@ class ProjectPlans {
             var access = access(login, workspace);
             var scope = access.scope();
             var project = plans.project(scope, key);
-            long epoch = atlas.epoch();
+            long epoch = policy.epoch();
             if (project != null) {
                 var initial = plans.snapshot(project.id(), 1);
                 if (!project.title().equals(title) || project.release() != create.release() || !same(initial, brief)) throw ApiError.projectConflict();
@@ -98,7 +97,7 @@ class ProjectPlans {
         return policy.change(() -> {
             var access = access(login, workspace);
             var project = require(access.scope(), key);
-            long epoch = atlas.epoch();
+            long epoch = policy.epoch();
             var replay = plans.replay(project.id(), request);
             if (replay != null) {
                 if (replay.revision() != expected + 1 || !same(replay, brief)) throw ApiError.projectConflict();
@@ -181,9 +180,8 @@ class ProjectPlans {
 
     private Access access(String login, String workspace) {
         var access = policy.require(login, workspace);
-        var account = atlas.account(login);
-        if (account == null) throw ApiError.forbidden();
-        return new Access(access, new Scope(access.id(), number(account, "id")));
+        var actor = policy.actor(login);
+        return new Access(access, new Scope(access.id(), actor.id()));
     }
 
     private void validateKey(String key) {

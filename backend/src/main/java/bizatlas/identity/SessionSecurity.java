@@ -1,4 +1,4 @@
-package bizatlas;
+package bizatlas.identity;
 
 import bizatlas.common.ApiError;
 
@@ -7,29 +7,21 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.MDC;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.core.io.ClassPathResource;
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.node.ObjectNode;
 import org.springframework.http.*;
 import org.springframework.security.authentication.*;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.AuthenticationException;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.*;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.csrf.*;
-import org.springframework.web.bind.annotation.*;
 import org.springframework.web.filter.OncePerRequestFilter;
 import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
-import java.util.*;
+import java.util.UUID;
 
 /** 同源会话保持口令和权限读取独立。角色每次由数据库重新判断。 */
 @Configuration
@@ -38,7 +30,7 @@ class SessionSecurity {
     @Bean HttpSessionSecurityContextRepository sessionRepository() { return new HttpSessionSecurityContextRepository(); }
     @Bean HttpSessionCsrfTokenRepository csrfRepository() { return new HttpSessionCsrfTokenRepository(); }
 
-    @Bean AuthenticationManager authenticate(AtlasMapper mapper, PasswordEncoder encoder) {
+    @Bean AuthenticationManager authenticate(IdentityMapper mapper, PasswordEncoder encoder) {
         UserDetailsService users = name -> {
             var row = mapper.account(name);
             if (row == null || row.get("passwordHash") == null) throw new UsernameNotFoundException("Unknown account");
@@ -90,82 +82,4 @@ class SessionSecurity {
             }
         };
     }
-}
-
-@RestController
-@RequestMapping("/api/v1")
-class SessionApi {
-    private final AuthenticationManager manager;
-    private final HttpSessionSecurityContextRepository sessions;
-    private final HttpSessionCsrfTokenRepository csrf;
-    private final PolicyFence access;
-    private final JsonNode contract;
-
-    SessionApi(AuthenticationManager manager, HttpSessionSecurityContextRepository sessions,
-               HttpSessionCsrfTokenRepository csrf, PolicyFence access, ObjectMapper json) throws IOException {
-        this.manager = manager;
-        this.sessions = sessions;
-        this.csrf = csrf;
-        this.access = access;
-        try (var input = new ClassPathResource("contract/openapi.draft.json").getInputStream()) {
-            var definitions = (ObjectNode) json.readTree(input);
-            var paths = (ObjectNode) definitions.get("paths");
-            for (var path : List.copyOf(paths.properties())) {
-                var methods = (ObjectNode) path.getValue();
-                for (var operation : List.copyOf(methods.properties())) {
-                    var definition = operation.getValue();
-                    if (!"0.1".equals(definition.path("x-mvp").asText("")) && !definition.path("x-implemented").asBoolean()) {
-                        methods.remove(operation.getKey());
-                    }
-                }
-                if (methods.isEmpty()) paths.remove(path.getKey());
-            }
-            contract = definitions;
-        }
-    }
-
-    record Login(String username, String password) {}
-
-    /** 客户端在登录前取得令牌，后续有副作用的请求使用相同会话。 */
-    @GetMapping("/session/csrf")
-    Map<String, String> csrf(CsrfToken token) {
-        return Map.of("token", token.getToken(), "headerName", token.getHeaderName());
-    }
-
-    /** 成功登录后旋转会话 ID 和 CSRF 令牌，防止固定会话复用。 */
-    @PostMapping("/session")
-    Map<String, Object> login(@RequestBody Login body, HttpServletRequest request, HttpServletResponse response) {
-        if (body.username() == null || body.username().isBlank() || body.username().length() > 191
-                || body.password() == null || body.password().isEmpty() || body.password().getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) {
-            throw ApiError.invalid("请提供有效的登录名和口令");
-        }
-        Authentication auth;
-        try {
-            auth = manager.authenticate(UsernamePasswordAuthenticationToken.unauthenticated(body.username(), body.password()));
-        } catch (AuthenticationException error) {
-            throw ApiError.problem(ApiError.Code.INVALID_CREDENTIALS);
-        }
-        var profile = access.session(auth.getName());
-        request.getSession(true);
-        request.changeSessionId();
-        csrf.saveToken(null, request, response);
-        var context = SecurityContextHolder.createEmptyContext();
-        context.setAuthentication(auth);
-        SecurityContextHolder.setContext(context);
-        sessions.saveContext(context, request, response);
-        return profile;
-    }
-
-    @GetMapping("/session")
-    Map<String, Object> session(Authentication auth) { return access.session(auth.getName()); }
-
-    @DeleteMapping("/session")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    void logout(Authentication auth, HttpServletRequest request, HttpServletResponse response) {
-        new SecurityContextLogoutHandler().logout(request, response, auth);
-    }
-
-    /** 以仓库评审版为 HTTP 契约，避免运行时另生成冲突的响应模型。 */
-    @GetMapping(value = "/openapi.json", produces = MediaType.APPLICATION_JSON_VALUE)
-    JsonNode contract() { return contract; }
 }
