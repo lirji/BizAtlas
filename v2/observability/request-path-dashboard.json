@@ -94,7 +94,7 @@
       },
       "targets": [
         {
-          "expr": "histogram_quantile(0.95, sum by (le, routeId) (rate(spring_cloud_gateway_requests_milliseconds_bucket{observability_owner=\"bizatlas-v2\"}[5m])))",
+          "expr": "histogram_quantile(0.95, sum by (le, routeId) (rate(spring_cloud_gateway_requests_milliseconds_bucket{observability_owner=\"bizatlas-v2\",timingSchema=\"explicit-v1\"}[5m])))",
           "legendFormat": "{{routeId}}",
           "refId": "A"
         }

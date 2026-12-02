@@ -16,6 +16,9 @@ spring:
     gateway:
       server:
         webflux:
+          metrics:
+            tags:
+              timingSchema: explicit-v1
           default-filters:
             - RemoveRequestHeader=X-User
             - RemoveRequestHeader=X-Workspace
@@ -71,6 +74,10 @@ resilience4j:
       assistant-graph-explanation:
         timeout-duration: 70s
 management:
+  metrics:
+    distribution:
+      slo:
+        spring.cloud.gateway.requests: 5ms,10ms,25ms,50ms,100ms,250ms,500ms,1s,2s,5s,10s,20s,40s,75s
   otlp:
     metrics:
       export:

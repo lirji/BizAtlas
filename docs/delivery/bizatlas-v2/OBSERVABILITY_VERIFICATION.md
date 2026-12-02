@@ -24,6 +24,8 @@ export LOGGING_STRUCTURED_FORMAT_CONSOLE=ecs
 
 实际停止本次目录进程，再次经 Gateway 读取返回 503 及 `CATALOG_UNAVAILABLE`。按该请求的 Trace ID 在 Tempo 查询，使用网关指标按路由和状态过滤，可以看到 503。网关 23 条结构化事件均为可解析的 ECS JSON。
 
-`v2/observability/request-path-dashboard.json` 使用共享 Grafana 的 `prometheus` 源，提供请求、延迟、读取层、连接池、线程和调用边数据。从共享 Grafana 的导入入口加载文件。已对六个面板实际执行八条 PromQL，均返回时序样本。浏览器导入验收待共享镜像就绪。 [Grafana 看板配置](https://grafana.com/docs/grafana/latest/administration/provisioning/)
+`v2/observability/request-path-dashboard.json` 使用名为 `prometheus` 的数据源，提供请求、延迟、读取层、连接池、线程和调用边数据。持续发送 30 次 R81 请求后，实际采集的直方图给出目录网关 p95 约 23.62 毫秒。本次为本机链路复验。第一轮只有无穷大桶。补齐 5 毫秒至 75 秒的边界，并用固定标签标明分桶版本后，新旧样本在查询时可区分。 [Micrometer OTLP 分桶](https://docs.micrometer.io/micrometer/reference/implementations/otlp.html)
+
+共享容器制品的导入在本机耗时较长，浏览器验收使用回环 Grafana 13.3.2 及官方 Prometheus 数据源插件，连接原共享 Prometheus。浏览器完成登录、看板导入和六个面板回读，六个查询请求均返回 200。Prometheus 和 Tempo 继续使用开发基座实例。证据为 `.runtime/bizatlas-v2/dashboard-sustained-r81-receipt.json`、`grafana-r81-browser.log` 和 `grafana-r81-request-path.png`。 [Grafana 数据源](https://grafana.com/docs/grafana/latest/datasources/prometheus/)
 
 证据位于 `.runtime/bizatlas-v2/shared-observability-r81.log`、`shared-observability-r81-receipt.json` 和 `metrics-bridge-start.log`。异步任务与 MQ、各依赖跨度、模型费用和持续告警继续纳入下一批。
