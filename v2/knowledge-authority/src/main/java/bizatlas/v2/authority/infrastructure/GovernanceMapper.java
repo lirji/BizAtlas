@@ -6,7 +6,6 @@ import bizatlas.v2.authority.application.GovernanceRepository.Recorded;
 import bizatlas.v2.authority.application.GovernanceRepository.RecordedDecision;
 import bizatlas.v2.authority.application.GovernanceRepository.Review;
 import bizatlas.v2.authority.application.GovernanceRepository.ReviewForDecision;
-import bizatlas.v2.authority.application.WithdrawReview.Receipt;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -23,14 +22,16 @@ interface GovernanceMapper {
                          @Param("from") String from, @Param("to") String to, @Param("reason") String reason);
     int withdrawVersion(@Param("review") Review review, @Param("state") String state);
     int advancePolicy();
-    int addDecision(@Param("actor") Administrator actor, @Param("review") Review review,
+    int addDecision(@Param("actor") Administrator actor, @Param("versionId") long versionId,
                     @Param("decision") String decision, @Param("reason") String reason);
     int audit(@Param("actor") Administrator actor, @Param("key") String key, @Param("digest") byte[] digest,
-              @Param("action") String action, @Param("receipt") Receipt receipt);
+              @Param("action") String action, @Param("receipt") EventReceipt receipt);
     int outbox(@Param("actor") Administrator actor, @Param("key") String key, @Param("digest") byte[] digest,
-               @Param("eventType") String eventType, @Param("receipt") Receipt receipt);
+               @Param("eventType") String eventType, @Param("receipt") EventReceipt receipt);
     RecordedDecision previousDecision(@Param("actor") Administrator actor, @Param("key") String commandKey);
     ReviewForDecision reviewForDecision(@Param("actor") Administrator actor, @Param("reviewId") long reviewId);
     int auditDecision(@Param("actor") Administrator actor, @Param("key") String key, @Param("digest") byte[] digest,
                       @Param("action") String action, @Param("receipt") DecideReview.Receipt receipt);
+
+    record EventReceipt(String eventId, long reviewId, String knowledgeId, long version, long sequence, long policyEpoch) {}
 }

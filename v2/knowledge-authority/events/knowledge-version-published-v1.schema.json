@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "KnowledgeVersionPublished.v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["eventId", "type", "workspace", "knowledgeId", "version", "originSequence", "policyEpoch"],
+  "properties": {
+    "eventId": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "type": { "const": "KnowledgeVersionPublished.v1" },
+    "workspace": { "const": "reference" },
+    "knowledgeId": {
+      "type": "string",
+      "maxLength": 191,
+      "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$"
+    },
+    "version": { "type": "integer", "minimum": 1, "maximum": 4294967295 },
+    "originSequence": {
+      "description": "该精确版本首次纳入的探索清单编号",
+      "type": "integer",
+      "minimum": 1000000000,
+      "maximum": 4294967295
+    },
+    "policyEpoch": { "type": "integer", "minimum": 1 }
+  }
+}

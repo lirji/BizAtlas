@@ -152,6 +152,7 @@ class AuthorityApi {
                             .requestMatchers(HttpMethod.POST, ROOT + "/*/paths/verify").hasAuthority(READ_SCOPE)
                             .requestMatchers(HttpMethod.POST, GovernanceApi.WITHDRAW_PATH).hasAuthority(GovernanceApi.WITHDRAW_SCOPE)
                             .requestMatchers(HttpMethod.POST, GovernanceApi.DECISION_PATH).hasAuthority(GovernanceApi.DECISION_SCOPE)
+                            .requestMatchers(HttpMethod.POST, GovernanceApi.RELEASE_PATH).hasAuthority(GovernanceApi.RELEASE_SCOPE)
                             .anyRequest().denyAll())
                     .oauth2ResourceServer(server -> server.jwt(Customizer.withDefaults()))
                     .build();

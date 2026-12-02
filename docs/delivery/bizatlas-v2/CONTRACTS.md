@@ -42,6 +42,12 @@
 
 200 返回 `reviewId`、`status` 和 `reason`。同一操作者用同一命令键及同一内容返回首次成功回执。非法状态或同键异参返回 409。参数错误返回 400，缺权返回 403，审核单缺失返回 404，素材审核约束不满足返回 422，事务失败返回 503。批准或退回及其审计一并入库，探索发行另由发布命令执行。 [实际审核验证](SHADOW_VERIFICATION.md#批准与退回演练)
 
+## 探索发布迁移演练
+
+`POST /api/v2/knowledge/reference/governance/reviews/{reviewId}/release` 要求 `knowledge.review.release`、参考空间管理员授权和已批准的送审快照。请求头 `Idempotency-Key` 为 UUID，正文为 `reason`。发布前复查素材、当前分类和精确起草基准。在线修订沿用原知识标识，基准过期时返回 409。
+
+200 回执包括 `eventId`、`reviewId`、`knowledgeId`、`version`、`sequence` 和 `policyEpoch`。同一操作者以同一参数和命令键重试可回读原回执。错误状态或同键异参为 409，无权限为 403，缺审核单为 404，不完整内容为 422，事务失败为 503。版本、搜索文档、探索清单、指针、审计和 `KnowledgeVersionPublished.v1` 共同提交。 [实际发布验证](SHADOW_VERIFICATION.md#探索发布演练)
+
 ## 在线参考插图
 
 `GET /api/v2/resources/reference/releases/{sequence}/knowledge/{id}/{version}/images/{asset}` 要求同时具备 `resource.reference.read` 与 `knowledge.membership.read`。知识权威检查调用者、精确探索成员及同发行阅读集合中该图片的原创研究用途。资源端按预先登记的 SHA-256 提取并复核字节，发送前重查权威。200 返回 PNG 和 `Cache-Control: no-store`。不可用依赖返回 503，授权拒绝返回 401 或 403，发行缺失、素材缺失或撤回返回 404。 [实际资源验证](RESOURCE_VERIFICATION.md#在线授权回读)

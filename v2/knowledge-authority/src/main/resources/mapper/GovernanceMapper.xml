@@ -39,7 +39,7 @@
     </update>
     <insert id="addDecision">
         INSERT INTO governance_record (workspace_id,target_kind,target_pk,decision,actor_id,actor_person_key,reason)
-        VALUES (#{actor.workspaceId},'CARD',#{review.versionId},#{decision},#{actor.accountId},#{actor.personKey},#{reason})
+        VALUES (#{actor.workspaceId},'CARD',#{versionId},#{decision},#{actor.accountId},#{actor.personKey},#{reason})
     </insert>
     <insert id="audit">
         INSERT INTO audit_event (workspace_id,actor_id,action_code,target_ref,command_key,request_sha,result_ref)

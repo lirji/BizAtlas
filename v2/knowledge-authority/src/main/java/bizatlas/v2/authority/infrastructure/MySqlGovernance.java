@@ -55,9 +55,11 @@ class MySqlGovernance implements GovernanceRepository {
     @Override
     public void record(Administrator actor, Review review, String key, byte[] digest, String reason,
                        WithdrawReview.Receipt receipt) {
-        if (mapper.advancePolicy() != 1 || mapper.addDecision(actor, review, ReviewState.WITHDRAWN.code, reason) != 1
-                || mapper.audit(actor, key, digest, AUDIT_ACTION, receipt) != 1
-                || mapper.outbox(actor, key, digest, EVENT_TYPE, receipt) != 1) {
+        var event = new GovernanceMapper.EventReceipt(receipt.eventId(), receipt.reviewId(), receipt.knowledgeId(),
+                receipt.version(), receipt.sequence(), receipt.policyEpoch());
+        if (mapper.advancePolicy() != 1 || mapper.addDecision(actor, review.versionId(), ReviewState.WITHDRAWN.code, reason) != 1
+                || mapper.audit(actor, key, digest, AUDIT_ACTION, event) != 1
+                || mapper.outbox(actor, key, digest, EVENT_TYPE, event) != 1) {
             throw new IllegalStateException("未能保存完整的治理撤回回执");
         }
     }

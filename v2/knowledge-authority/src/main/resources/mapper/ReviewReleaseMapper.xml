@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="bizatlas.v2.authority.infrastructure.ReviewReleaseMapper">
+    <select id="candidate" resultType="bizatlas.v2.authority.application.PublishedReviewStore$Candidate">
+        SELECT r.id AS review_id,r.author_account_id AS author_id,r.draft_id,r.status,
+            CAST(r.payload AS CHAR) AS payload,CAST(r.asset_ids AS CHAR) AS assets,
+            d.base_version_id,d.base_release,k.stable_id AS base_knowledge_id,
+            NOT EXISTS (
+                SELECT 1 FROM JSON_TABLE(r.asset_ids,'$[*]' COLUMNS (asset_id CHAR(36) PATH '$')) AS asset
+                WHERE NOT EXISTS (
+                    SELECT 1 FROM draft_illustration i
+                    WHERE i.workspace_id=r.workspace_id AND i.author_account_id=r.author_account_id AND i.draft_id=r.draft_id
+                      AND i.id=CAST(asset.asset_id AS CHAR CHARACTER SET ascii) COLLATE ascii_bin
+                )
+            ) AS assets_complete
+        FROM editor_review r JOIN knowledge_draft d ON d.workspace_id=r.workspace_id
+            AND d.author_account_id=r.author_account_id AND d.id=r.draft_id
+        LEFT JOIN knowledge_version base ON base.id=d.base_version_id
+        LEFT JOIN knowledge_item k ON k.id=base.item_id AND k.workspace_id=r.workspace_id
+        WHERE r.workspace_id=#{actor.workspaceId} AND r.id=#{reviewId}
+    </select>
+    <select id="head" resultType="bizatlas.v2.authority.application.PublishedReviewStore$Head">
+        SELECT m.id AS manifest_id,m.sequence_no AS sequence,m.taxonomy_id,
+            (SELECT CAST(c.payload AS CHAR) FROM release_collection r JOIN collection_version c ON c.id=r.collection_id
+             WHERE r.manifest_id=m.id AND c.workspace_id=m.workspace_id AND c.kind='CATALOG' AND c.state&lt;&gt;'WITHDRAWN') AS catalog
+        FROM release_head h JOIN release_manifest m ON m.id=h.manifest_id AND m.workspace_id=h.workspace_id AND m.channel=h.channel
+        WHERE h.workspace_id=#{actor.workspaceId} AND h.channel=#{channel}
+    </select>
+    <select id="validBase" resultType="boolean">
+        SELECT EXISTS (
+            SELECT 1 FROM release_manifest m JOIN release_card r ON r.manifest_id=m.id
+            JOIN knowledge_item k ON k.id=r.item_id AND k.workspace_id=m.workspace_id
+            JOIN knowledge_version v ON v.id=r.version_id AND v.item_id=k.id
+            WHERE m.workspace_id=#{actor.workspaceId} AND m.channel=#{channel} AND m.sequence_no=#{c.baseRelease}
+              AND k.stable_id=#{c.baseKnowledgeId} AND v.id=#{c.baseVersionId} AND k.type_code=#{type}
+              AND v.state IN ('DRAFT','IN_REVIEW','PUBLISHED','DEPRECATED')
+        )
+    </select>
+    <select id="item" resultType="bizatlas.v2.authority.infrastructure.ReviewReleaseMapper$Item">
+        SELECT k.id AS item_id,
+            (SELECT MAX(v.version_no) FROM knowledge_version v WHERE v.item_id=k.id) AS latest_version,
+            (SELECT r.version_id FROM release_card r WHERE r.item_id=k.id AND r.manifest_id=#{head}) AS head_version_id,
+            k.type_code AS type,
+            EXISTS (SELECT 1 FROM editor_review r JOIN knowledge_version v ON v.id=r.knowledge_version_id
+                    WHERE v.item_id=k.id AND r.workspace_id=k.workspace_id AND r.author_account_id=#{candidate.authorId}
+                      AND r.draft_id=#{candidate.draftId}) AS same_draft
+        FROM knowledge_item k WHERE k.workspace_id=#{actor.workspaceId} AND k.stable_id=#{stable}
+    </select>
+    <insert id="insertItem" useGeneratedKeys="true" keyProperty="generated.id" keyColumn="id">
+        INSERT INTO knowledge_item (workspace_id,stable_id,type_code) VALUES (#{actor.workspaceId},#{stable},#{type})
+    </insert>
+    <insert id="insertVersion" useGeneratedKeys="true" keyProperty="generated.id" keyColumn="id">
+        INSERT INTO knowledge_version (item_id,version_no,taxonomy_id,author_account_id,title,summary,scope_text,
+            owner_label,declared_state,body,wire_classification,generation,content_sha)
+        VALUES (#{row.item},#{row.version},#{row.taxonomy},#{row.author},#{row.content.title},#{row.content.summary},#{row.content.scope},
+            '探索知识维护','CANDIDATE',#{row.body},#{row.classification},#{row.origin},#{row.sha})
+    </insert>
+    <insert id="facets">
+        INSERT INTO version_facet (version_id,term_id,is_primary)
+        SELECT #{versionId},id,dimension='domain' FROM taxonomy_term
+        WHERE taxonomy_id=#{taxonomy}
+          AND ((dimension='topic' AND term_code=#{content.topic}) OR (dimension='domain' AND term_code=#{content.domain}))
+    </insert>
+    <insert id="search">
+        INSERT INTO search_document (version_id,input_sha,title,search_text) VALUES (#{versionId},#{sha},#{title},#{searchText})
+    </insert>
+    <insert id="manifest" useGeneratedKeys="true" keyProperty="generated.id" keyColumn="id">
+        INSERT INTO release_manifest (workspace_id,channel,sequence_no,taxonomy_id,author_id)
+        VALUES (#{actor.workspaceId},#{channel},#{sequence},#{taxonomy},#{actor.accountId})
+    </insert>
+    <insert id="copyCards">
+        INSERT INTO release_card (manifest_id,item_id,version_id)
+        SELECT #{to},item_id,version_id FROM release_card WHERE manifest_id=#{from} AND item_id&lt;&gt;#{exceptItem}
+    </insert>
+    <insert id="copyRelations">
+        INSERT INTO release_relation (manifest_id,relation_id,assertion_sha)
+        SELECT #{to},relation_id,assertion_sha FROM release_relation WHERE manifest_id=#{from}
+    </insert>
+    <insert id="copyCollections">
+        INSERT INTO release_collection (manifest_id,collection_id)
+        SELECT #{to},collection_id FROM release_collection WHERE manifest_id=#{from}
+    </insert>
+    <insert id="include">
+        INSERT INTO release_card (manifest_id,item_id,version_id) VALUES (#{manifest},#{item},#{versionId})
+    </insert>
+    <update id="linkReview">
+        UPDATE editor_review SET status='RELEASED',knowledge_version_id=#{versionId},manifest_id=#{manifest}
+        WHERE workspace_id=#{actor.workspaceId} AND id=#{reviewId} AND status='APPROVED'
+    </update>
+    <update id="selectHead">
+        UPDATE release_head SET manifest_id=#{to} WHERE workspace_id=#{actor.workspaceId} AND channel=#{channel} AND manifest_id=#{from}
+    </update>
+</mapper>
