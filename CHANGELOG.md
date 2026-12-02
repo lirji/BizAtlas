@@ -4,7 +4,8 @@
 
 | 版本 | 变更入口 |
 | --- | --- |
-| V2.0 分布式迁移第二阶段 | [技术与角色盘点](docs/delivery/bizatlas-v2/TECHNICAL_INVENTORY.md) · [全文精确授权与跨引擎验证](docs/delivery/bizatlas-v2/SEARCH_VERIFICATION.md#候选补召回与授权) · [网关配额](docs/delivery/bizatlas-v2/FOUNDATION_VERIFICATION.md#全文检索与模型入口配额) · [治理出箱](docs/delivery/bizatlas-v2/RECONCILIATION_VERIFICATION.md#治理撤回事件投递) |
+| V2.0 长期技术资产 | [技术栈总账](docs/delivery/bizatlas-v2/TECH_STACK.md) · [服务目录](docs/delivery/bizatlas-v2/SERVICE_CATALOG.md) · [技术验收](docs/delivery/bizatlas-v2/TECH_ACCEPTANCE.md) · [V1／V2 对比](docs/delivery/bizatlas-v2/V1_V2_COMPARISON.md) · [技术亮点](docs/delivery/bizatlas-v2/TECH_HIGHLIGHTS.md) |
+| V2.0 分布式迁移第二阶段 | [技术与角色盘点](docs/delivery/bizatlas-v2/TECH_STACK.md) · [全文精确授权与跨引擎验证](docs/delivery/bizatlas-v2/SEARCH_VERIFICATION.md#候选补召回与授权) · [网关配额](docs/delivery/bizatlas-v2/FOUNDATION_VERIFICATION.md#全文检索与模型入口配额) · [治理出箱](docs/delivery/bizatlas-v2/RECONCILIATION_VERIFICATION.md#治理撤回事件投递) |
 | V1.0 多领域业务建设 · 探索发行 81 | [PLM、EAM、AI 应用运营与存量](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#r81-多领域知识与业务分析) · [复算和规则证据](docs/delivery/bizatlas-v1/business-acceptance/README.md#r81-跨领域复算及规则覆盖) |
 | V1.0 业务助手确定性分析 · 探索发行 80 | [公式、规则与评估](docs/delivery/bizatlas-v1/business-acceptance/README.md#r80-确定性业务分析复验) |
 | V1.0 ITSM 标准履约与存量复核 · 探索发行 79 | [ITSM、批量复核与运行证据](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#r79-itsm-履约与存量批量复核) |

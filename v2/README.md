@@ -1,5 +1,7 @@
 # BizAtlas V2.0
 
+[技术栈与完成度](../docs/delivery/bizatlas-v2/TECH_STACK.md) · [系统架构与实现手册](../docs/delivery/bizatlas-v2/ARCHITECTURE.md) · [服务目录](../docs/delivery/bizatlas-v2/SERVICE_CATALOG.md) · [技术验收](../docs/delivery/bizatlas-v2/TECH_ACCEPTANCE.md)
+
 V2 使用独立的 Maven 根、服务端口和目录投影。首条路径从网关查询 R81 的模块标题和定义。服务使用 OAuth2 JWT，网关和目录服务都校验 `aud=bizatlas-v2` 以及 `catalog.read`。参考目录来源是现有 V1.x 的固定发行文件。
 
 | 入口 | 本地默认地址 |

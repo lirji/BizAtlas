@@ -26,6 +26,7 @@ BizAtlas 是跨行业、跨业务领域、跨应用终端的业务知识百科�
 ## 后续研发约束
 
 - V2.0 使用独立 Maven 工程及环境实施分布式迁移。按 [V2.0 迁移顺序](docs/delivery/bizatlas-v2/MIGRATION_PLAN.md) 和 [领域边界](docs/delivery/bizatlas-v2/DOMAIN_MODEL.md) 续作；权威业务写入仅由所属服务执行，知识投影披露必须复核精确发行、用途及当前授权。V1 日常入口和数据持续可用，正式切换及不可逆迁移须经确认。
+- 每轮技术建设结束，以及新增、升级、替换或移除技术时，同批维护 [技术栈总账](docs/delivery/bizatlas-v2/TECH_STACK.md)。核对真实依赖及锁文件、源码、配置、迁移、部署、CI、测试与可取得的运行证据。按 L0–L6 记录 V1/V2 用途、版本、范围、证据与缺口，达到 L5 才计入改造完成。替代、取消和不适用项独立登记。复算分类和总体数量，并同步受影响的 [服务目录](docs/delivery/bizatlas-v2/SERVICE_CATALOG.md)、[技术验收](docs/delivery/bizatlas-v2/TECH_ACCEPTANCE.md)、[架构实现](docs/delivery/bizatlas-v2/ARCHITECTURE.md) 与 [建设进度](docs/delivery/bizatlas-v2/PROGRESS_STATE.md)。交付摘要给出已接入、已实接业务、已验收与剩余迁移的证据入口。
 
 - 工程设计从 [步骤 06 索引](docs/technical-design/README.md) 恢复。知识交换以步骤 05 协议及 Schema 为权威。HTTP 契约与 DDL 见步骤 06，统一解析用于 UI、搜索、知识包与 AI。运行原始资料和发布态由各自权威路径负责。
 

@@ -68,3 +68,30 @@ flowchart LR
 ## 提取就绪
 
 Gateway、独立模型进程、资源读流、搜索和图谱投影有清晰入口与可回退的读边界。真实运行负载、团队责任和生产 SLA 仍待测量。治理及知识核心共用事务，拆分前需要证明版本、撤回和多处用途复核能保持当期语义。Planning 和 Production 先补跨边界修订及重放契约。正式迁移批准以同一批次的回放、影子比较和读取权限证据为依据。
+
+## 高级架构能力与实现手册
+
+下表记录当前 V2 实际能力和验收边界。上文领域图描述演进方向，实际独立进程、配置、接口和事件边以 [服务目录](SERVICE_CATALOG.md) 和 [契约](CONTRACTS.md) 为准。模式和算法不进入技术组件计数。
+
+| 能力 | 实际业务和机制 | 实现定位 | 验收及限制 |
+| --- | --- | --- | --- |
+| DDD 限界上下文、聚合与六边形 | 知识版本、审核决定及发布事务留在权威。作者草稿、项目修订有自身版本和事务。业务规则用精确引用、命令和值对象表达，持久化经仓储端口 | `authority/domain/{ExactKnowledge,ReviewDecision,ReviewRelease}`、`authority/application/{PublishReview,WithdrawReview,GovernanceRepository}`、`production` 和 `planning` 模块 | 送审冻结、独立审核、发布撤回和规划修订实测。全量组织、生产和规划角色持续迁移。 [领域建模](DOMAIN_MODEL.md) · [事务实测](SHADOW_VERIFICATION.md) |
+| CQRS 读写分离 | MySQL 治理事务保持权威。固定目录、全文、图谱用独立可重建读模型，返回前复核发行及授权 | `VerifyMembership`、`CatalogLookupCache`、`PublishedKnowledgeSearch`、`GraphApi` | 并行精确发行、撤回、故障关闭已验。持续水位及全面读写覆盖待验。 [搜索](SEARCH_VERIFICATION.md) · [图谱](GRAPH_VERIFICATION.md) |
+| 领域事件、Outbox 与事件驱动 | 业务与事件原子提交。租约与重试移交消息，连接中断或确认丢失后沿同一事件键恢复。Search/Graph 接收后回读权威 | `PublishReview`、`WithdrawReview`、`GovernanceRelay`、`PublicationProjection`、`GraphProjection` 和 `v2/knowledge-authority/events/` | 真 MQ 发布同步及过期租约重投已验。完整缓存、质量与 AI 联动待验。 [消息](RECONCILIATION_VERIFICATION.md) · [图谱](GRAPH_VERIFICATION.md) |
+| Saga 与补偿 | 当前对账任务支持补投、回执与按权威快照重建。治理的跨业务写补偿仍为候选设计 | `ReconciliationStore`、`ReconciliationMapper.xml`、索引和图谱重建脚本 | MQ/ES 失联后能续作。尚无完整 Saga 实例、步骤终态或补偿闭环。 [调度和回放](RECONCILIATION_VERIFICATION.md) |
+| 多级缓存、穿透/击穿/雪崩防护 | 同键本地冷读合并，有界 Caffeine，Redis TTL 抖动，校验非法键，缺失无长期负缓存。Redis 出错后回 MySQL | `CatalogLookupCache`、`CatalogCacheSettings` | 固定发行目录 L1/L2/回源通过。失权不通过缓存决策。跨实例失效、有界空值及故障峰值回源仍需验。 [缓存](FOUNDATION_VERIFICATION.md#固定发行目录缓存) |
+| 分布式协调与租约 | `SKIP LOCKED`、唯一业务键、租约令牌与数据库到期时钟约束任务领用和回执 | `GovernanceRelayMapper.xml`、`ReconciliationMapper.xml` | MySQL 构拟到期与真实 Broker 实测通过，失效令牌无法确认。 [出箱](RECONCILIATION_VERIFICATION.md#治理撤回事件投递) |
+| 限流、熔断及降级 | 已验签主体派生预算键，目录、全文、模型分桶。共享 Redis CAS 与本地 Caffeine 两种载体。超时、失联返回受控错误 | `CatalogRedisRateLimit`、`ReferenceQuotaSettings`、`ReferenceReadRoutes` | 双网关额度隔离和 429 已验。参考目录断连 503 已验，模型实例、租户和任务预算待验。 [治理](FOUNDATION_VERIFICATION.md) |
+| 消费幂等、重试和死信 | 对账用 Inbox、业务回执、物理消息定位与内容摘要。ES 用精确 id、版本比较和撤回墓碑，Neo4j 有关系及撤回回执 | `ReconciliationStore`、`DeadLetter`、`PublicationProjection`、`GraphWithdrawal` | 真 MQ 重复与搜索断连恢复已验。治理投影通用死信、消费回放及持续水位待验。 [对账](RECONCILIATION_VERIFICATION.md) |
+| 索引增量及全量重建 | 标题和正文用仅授权的派生输入。同一政策修订分页、核摘要、隔离索引、核回读后原子切换别名。搜索按发行过滤并批量权威核验 | `rebuild-reference-cards.py`、`knowledge-publication-index.json`、`PublishedKnowledgeSearch` | 日常 R81 的 2,327 卡、并行 R73/R80/R81、单次撤回已验。跨存储全量追平继续推进。 [全文证据](SEARCH_VERIFICATION.md) |
+| 图谱同步、路径及推导 | Neo4j 重建拓扑时保留方向、稳定关系、端点版本。逐边回权威查当前许可和条件 | `GraphProjection`、`ProjectionAccess`、`GraphApi` | PLM 精确两跳和在线 2,661 关系实证。多跳影响、推荐及真实任务收益待验。 [图谱证据](GRAPH_VERIFICATION.md) |
+| 搜索分词与排名 | V1 MySQL ngram 加词表和业务规则，V2 SmartCN、BM25、稳定键平分排序。目录实验支持 Nomic kNN 与词法向量名次融合，全文用候选回查并从后续排名补齐 | `KnowledgeDiscovery`、`LuceneReferenceSearch`、`ElasticsearchReferenceSearch`、`PublishedKnowledgeSearch` | R73 两引擎 BM25 前四 0/8，离线词项覆盖只改善一题到第 5，独立留出合计 4/4 命中至少一条。全文 Rerank 与推荐算法仍待实现。 [比较](SEARCH_VERIFICATION.md#同一全文快照的跨引擎实验) |
+| Graph RAG、问答与确定性规则 | 读取精确关系路径提供图谱解释，自动全文取证后要求模型选择可用候选并复查引用。财务与费用计算走精确十进制规则，MCP 暴露限定工具 | `GraphExplanation`、`ReferenceAnswer`、`ReferenceFormula`、`McpStdioRuntime` | 图谱解释、十五项公式、追问历史已有回执。图谱多路融合到一般问答、模型级工具编排、答案完整性及成本待验。 [AI 验收](ASSISTANT_VERIFICATION.md) |
+| 分布式链路追踪与灰度恢复 | W3C 上下文贯穿网关与目录 HTTP，OTLP 可回查 503。灰度切换和写权回退沿独立验收，已做隔离快照、应用和依赖回放 | `v2/observability/`、Gateway/Catalog YAML、`run-local.py` | 当前实测 HTTP 父子跨度。异步消息与全链路、正式发布窗口尚待验。 [追踪](OBSERVABILITY_VERIFICATION.md) · [切换计划](MIGRATION_PLAN.md#切流预演与回退顺序) |
+| 已使用的设计模式 | 存储通过统一接口选择本地或 S3，搜索通过 provider 选择 MySQL/ES/Lucene，HTTP 和持久化适配边界由领域端口保护 | `StorageProvider`、`SearchProvider`、`MembershipRepository`、`GovernanceRepository` | 三种搜索提供器和两类存储有真实回执。规则流水按既有业务谓词及用例组织，模式适用性以可读实现为依据。 [搜索](SEARCH_VERIFICATION.md) · [素材](RESOURCE_VERIFICATION.md) |
+
+### 用业务任务阅读实现
+
+1. **发布与撤回。** 从生产草稿保存读起，经跨服务冻结、独立审批和权威同事务 Outbox，再看 RocketMQ 及两个投影。用探查历史和撤回前后的精确引用检查整个边界。 [送审与发布](SHADOW_VERIFICATION.md#跨服务送审) · [出箱与对账](RECONCILIATION_VERIFICATION.md)
+2. **查资料与解释。** 从 Gateway 的 JWT scope 和配额进入全文、Neo4j 路径与权威校验，再看助手如何引用或复算。与同快照的选择证据和分词结果一起读。 [搜索契约](CONTRACTS.md#已发布知识检索) · [助手](ASSISTANT_VERIFICATION.md)
+3. **部署、观察及排障。** 先看独立运行 profile 和权限范围，随后按指标、响应和 Trace ID 检查 Redis 回源、目录断连及 MQ 重投。 [运行](LOCAL_RUNTIME.md) · [观测](OBSERVABILITY_VERIFICATION.md) · [验收索引](TECH_ACCEPTANCE.md)

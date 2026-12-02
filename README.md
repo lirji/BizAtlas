@@ -5,6 +5,7 @@ BizAtlas 是跨行业、跨业务领域、跨应用终端的业务知识百科�
 - [知识建设台账](KNOWLEDGE_PROGRESS.md) 汇总各专题、模块缺口、实际数据和分批同步。
 - [运行 BizAtlas MVP 0.1](docs/mvp-0.1/README.md) 提供本地启动、登录、浏览器验收与实施边界。
 - [技术架构与数据库详细设计](docs/technical-design/README.md) 提供技术选型、物理模型、API、MVP 实施顺序及可复现验证。
+- [技术栈总账](docs/delivery/bizatlas-v2/TECH_STACK.md) 维护版本、实际业务用途、L0–L6 完成度、验收和缺口。V2 的 [系统架构与实现手册](docs/delivery/bizatlas-v2/ARCHITECTURE.md) 连到服务、验收和 V1/V2 对比。
 - [知识内容建设标准](docs/knowledge-standard/README.md) 与 [发行知识数据](knowledge-data/README.md) 提供当前与历史业务目录、交换批次、知识包和校验入口。
 - [第二阶段产品详细设计](docs/product-design/README.md) 汇总功能、页面、低保真、任务与验收。
 - [V1.1 设计索引](docs/00-文档索引.md) 汇总产品、知识、治理、MVP 与案例。
