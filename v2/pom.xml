@@ -26,6 +26,7 @@
         <module>projection-reconciliation</module>
         <module>assistant-service</module>
         <module>planning-service</module>
+        <module>production-service</module>
     </modules>
 
     <properties>

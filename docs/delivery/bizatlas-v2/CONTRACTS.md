@@ -45,3 +45,9 @@
 `GET /api/v2/planning/projects` 及 `GET /api/v2/planning/projects/{key}/revisions/{revision}` 要求 `planning.read`。可传 `workspace`，缺省沿 V1 的排序优先取个人工作空间。按当前授权快照核对外部身份及工作空间，再以工作空间和项目所有者共同限定查询。
 
 列表返回最近 50 项的 `key`、`title`、`release` 及 `latestRevision`。修订增加精确 `revision` 及保存时的 `context`。知识系统概览和用途授权在后续规划集成完成。无有效访问令牌返回 401，失权返回 403，其他所有者的项目或缺失修订返回 404。权限状态持续变化或数据不可用返回 503。两个接口在本机只读副本验收。 [R81 证据](SHADOW_VERIFICATION.md#规划与历史修订)
+
+## 生产工作草稿
+
+`GET /api/v2/production/drafts`、`GET /api/v2/production/drafts/{id}` 和 `GET /api/v2/production/drafts/{id}/images/{asset}` 要求 `production.draft.read`。按 JWT 原始发行者和主体查绑定，核对当前工作空间管理员资格及草稿作者。工作空间由 `workspace` 选择，缺省沿用 V1 顺序。
+
+列表返回最近 100 项的工作版次、已保存的内容及精确基准，详情增加图片许可等元数据。旧稿缺少结构化内容块时保留 `blocks: null`。图片返回源 PNG 与 `Cache-Control: no-store`。身份或工作空间失权返回 403，其他作者的草稿、精确基准撤回及缺失素材返回 404。基准状态在同版影子快照中验证，跨服务实时基准披露、草稿保存和审核提交继续迁移。 [R81 证据](SHADOW_VERIFICATION.md#生产工作草稿)

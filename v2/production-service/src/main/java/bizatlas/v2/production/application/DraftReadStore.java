@@ -1,0 +1,30 @@
+package bizatlas.v2.production.application;
+
+import java.util.List;
+
+/** 生产域的草稿只读端口，存储操作必须同时约束空间与作者。 */
+public interface DraftReadStore {
+    /** 先按原空间顺序解析调用方，再由用例核对管理员权限。 */
+    Scope resolve(byte[] issuer, byte[] subject, String workspace);
+
+    /** 同一事务的普通快照读和最终加锁当前读。 */
+    long snapshotEpoch();
+    long currentEpoch();
+
+    /** 列出自己拥有且基准版本仍有效的工作草稿。 */
+    List<Draft> drafts(Scope scope);
+
+    /** 读取作者的单个工作稿及其未撤回的精确基准。 */
+    Draft draft(Scope scope, String id);
+
+    /** 只返回当前草稿的许可与描述，图片字节通过单独接口读取。 */
+    List<Image> images(Scope scope, String id);
+
+    /** 图片以作者和草稿归属查找。 */
+    Binary image(Scope scope, String id, String asset);
+
+    record Scope(long workspaceId, String workspaceKey, long authorId, boolean administrator) {}
+    record Draft(String id, long revision, String payload, String baseId, Long baseVersion, Long baseRelease) {}
+    record Image(String id, String caption, String alt, String reuse, String sourceUrl, String permissionNote) {}
+    record Binary(byte[] bytes) {}
+}

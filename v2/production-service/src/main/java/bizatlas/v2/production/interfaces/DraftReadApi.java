@@ -1,0 +1,144 @@
+package bizatlas.v2.production.interfaces;
+
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import bizatlas.v2.production.application.DraftReadStore;
+import bizatlas.v2.production.application.DraftReads;
+import jakarta.servlet.DispatcherType;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.dao.DataAccessException;
+import org.springframework.http.CacheControl;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.transaction.CannotCreateTransactionException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
+
+/** 对照 V1 编辑端读契约，草稿内容及图片均走独立生产读用例。 */
+@RestController
+class DraftReadApi {
+    private static final String ROOT = "/api/v2/production/drafts";
+    private static final String DETAIL = ROOT + "/{id}";
+    private static final String IMAGE = DETAIL + "/images/{asset}";
+    private final DraftReads reads;
+    private final ObjectMapper json;
+
+    DraftReadApi(DraftReads reads, ObjectMapper json) {
+        this.reads = reads;
+        this.json = json;
+    }
+
+    /** 以原始签发者和主体读取自己的草稿列表。 */
+    @GetMapping(ROOT)
+    Listing list(@AuthenticationPrincipal Jwt caller, @RequestParam(required = false) String workspace) {
+        validateWorkspace(workspace);
+        var found = require(reads.list(caller.getClaimAsString("iss"), caller.getSubject(), workspace));
+        return new Listing(found.workspace(), found.drafts().stream().map(this::project).toList());
+    }
+
+    /** 返回已存工作版正文、基准和许可登记。 */
+    @GetMapping(DETAIL)
+    Draft detail(@AuthenticationPrincipal Jwt caller, @RequestParam(required = false) String workspace, @PathVariable String id) {
+        validateWorkspace(workspace);
+        return project(require(reads.detail(caller.getClaimAsString("iss"), caller.getSubject(), workspace, resourceId(id))));
+    }
+
+    /** 返回原稿字节，避免共享缓存保留受限草稿。 */
+    @GetMapping(value = IMAGE, produces = MediaType.IMAGE_PNG_VALUE)
+    ResponseEntity<byte[]> image(@AuthenticationPrincipal Jwt caller, @RequestParam(required = false) String workspace,
+                                 @PathVariable String id, @PathVariable String asset) {
+        validateWorkspace(workspace);
+        var png = require(reads.image(caller.getClaimAsString("iss"), caller.getSubject(), workspace,
+                resourceId(id), resourceId(asset)));
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).contentType(MediaType.IMAGE_PNG).body(png.bytes());
+    }
+
+    private Draft project(DraftReads.Detail detail) {
+        var draft = detail.draft();
+        // 旧草稿可能早于结构化块字段，维持旧接口以 null 回传的语义。
+        var payload = json.readValue(draft.payload(), Content.class);
+        if (payload == null) {
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE);
+        }
+        var base = draft.baseId() == null ? null : new Base(draft.baseId(), draft.baseVersion(), draft.baseRelease());
+        var images = detail.images().stream().map(Image::from).toList();
+        return new Draft(draft.id(), draft.revision(), base, payload, images);
+    }
+
+    private static String resourceId(String raw) {
+        try {
+            String canonical = UUID.fromString(raw).toString();
+            if (canonical.equals(raw)) {
+                return canonical;
+            }
+        } catch (IllegalArgumentException invalid) {
+            // UUID 的缩略写法也不进入业务存储查询。
+        }
+        throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+    }
+
+    private static void validateWorkspace(String workspace) {
+        if (workspace != null && (workspace.isBlank() || workspace.length() > 191)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        }
+    }
+
+    private static <T> T require(DraftReads.Read<T> read) {
+        return switch (read.decision()) {
+            case FOUND -> read.value();
+            case MISSING -> throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+            case FORBIDDEN -> throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+            case UNAVAILABLE -> throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE);
+        };
+    }
+
+    @ExceptionHandler({DataAccessException.class, CannotCreateTransactionException.class, JacksonException.class})
+    ResponseEntity<Void> unavailable() {
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).build();
+    }
+
+    record Base(String id, long version, long release) {}
+    record Content(String title, String summary, String scope, String type, String topic, String domain,
+                   Map<String, String> fields, List<Block> blocks) {}
+    record Block(String kind, String title, List<String> columns, List<List<String>> rows) {}
+    record Draft(String id, long revision, Base base, Content content, List<Image> images) {}
+    record Listing(String workspace, List<Draft> items) {}
+    record Image(String id, String caption, String alt, String reuse, String sourceUrl, String permissionNote) {
+        static Image from(DraftReadStore.Image row) {
+            return new Image(row.id(), row.caption(), row.alt(), row.reuse(), row.sourceUrl(), row.permissionNote());
+        }
+    }
+
+    @Configuration(proxyBeanMethods = false)
+    static class Security {
+        @Bean
+        SecurityFilterChain productionSecurity(HttpSecurity http) throws Exception {
+            return http.csrf(csrf -> csrf.disable())
+                    .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                    .authorizeHttpRequests(request -> request
+                            .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+                            .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/readiness").permitAll()
+                            .requestMatchers(HttpMethod.GET, ROOT, DETAIL, IMAGE).hasAuthority("SCOPE_production.draft.read")
+                            .anyRequest().denyAll())
+                    .oauth2ResourceServer(server -> server.jwt(Customizer.withDefaults()))
+                    .build();
+        }
+    }
+}

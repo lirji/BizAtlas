@@ -1,0 +1,32 @@
+server:
+  address: 127.0.0.1
+  port: ${BIZATLAS_V2_PRODUCTION_PORT:18824}
+spring:
+  application:
+    name: bizatlas-v2-production
+  datasource:
+    username: ${BIZATLAS_V2_PRODUCTION_DB_USER}
+    password: ${BIZATLAS_V2_PRODUCTION_DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 6
+      connection-timeout: 3000
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${BIZATLAS_V2_ISSUER}
+          audiences: bizatlas-v2
+mybatis-plus:
+  mapper-locations: classpath:/mapper/*.xml
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      group:
+        readiness:
+          include: readinessState,db
