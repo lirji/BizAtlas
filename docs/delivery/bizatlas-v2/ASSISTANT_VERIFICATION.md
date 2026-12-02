@@ -66,3 +66,17 @@ HTTP 使用已验签的实际调用者令牌，验证两级 scope 与图谱权�
 在单独助手库追加 V002 和 V003。真实 MySQL 已核对并发同键创建、归档、异参拒绝和跨账号隔离。撤去审计写权限后创建和归档均回滚，恢复后只产生一条创建及一条归档审计。首轮冷启动网关先超时，查实际库确认创建和审计已提交，调高该路由预算后，下一轮对同一 UUID 重试取得相同回执。
 
 通过真实 Gateway、Elasticsearch、MySQL 权威和 Qwen3 生成 EAM 备件回合。原调用仍在模型返回通道等待时，同 UUID 重放被拒；实际模型只调用一次。保存后的回执可在助手重启后按原键读回。追问的实际模型输入带有本会话此前问题。实测过期执行权能够恢复，模型运行中归档返回 409 且未保存新回合。原 R81 的 16 条回答逐行摘要仍一致。运行证据为 `.runtime/bizatlas-v2/assistant-session-write-r81.log`、`assistant-turn-write-r81.log` 及各自 `-receipt.json`。 [契约](CONTRACTS.md#助手历史回读)
+
+## 冻结题证据召回
+
+使用冻结题原文、预先登记的证据和各题指定的发行。R73 与 R80 在隔离环境分别安装 2,136 和 2,261 张原知识卡，R81 使用已核验的 2,327 张全文基线。每题经实际网关分别查询前四条候选并调用助手，用精确版本核对最多三条返回证据。 [运行脚本](../../../v2/scripts/evaluate-reference-answers.py) · [R73 题集](../bizatlas-v1/business-acceptance/holdout-r73-frozen.tsv) · [R80/R81 题集](../bizatlas-v1/business-acceptance/answer-holdout-r81.json)
+
+| 冻结范围 | 题数 | 前四候选至少一条预定证据 | 助手至少一条预定证据 | 助手选齐预定证据 |
+| --- | ---: | ---: | ---: | ---: |
+| R73 固定题 | 8 | 0 | 0 | 0 |
+| R80 留出题 | 1 | 1 | 1 | 0 |
+| R81 留出题 | 3 | 3 | 3 | 2 |
+
+R73 八题在 V1 同发行、同题集的历史回执为前四 2/8、前六 4/8。R73 的 16 个预定证据均能在 V2 全文索引精确回读，当前排序多召回相邻场景而遗漏指定证据。R80/R81 四题共使用 3,649 输入与 55 输出 Token，四题均有指定证据，只有两题选齐。以上指标衡量证据召回与筛选。完整业务答案、业务条件和计算正确性仍沿各自验收集验证。R73 召回差距列入切流门禁。 [V1 逐题回执](../bizatlas-v1/business-acceptance/results-f02-r81.json)
+
+逐题结果为 `.runtime/bizatlas-v2/v2-answer-evaluation-r73-bm25-before.json`、`v2-answer-evaluation-r80-holdout.json` 和 `v2-answer-evaluation-r81-holdout.json`。汇总为 `v2-answer-evaluation-summary.json`，R73 精确证据回读为 `reference-ranking-r73-analysis.log`。
