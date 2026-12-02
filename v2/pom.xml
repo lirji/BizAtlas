@@ -22,6 +22,7 @@
         <module>search-service</module>
         <module>graph-projection</module>
         <module>resource-projection</module>
+        <module>knowledge-authority</module>
     </modules>
 
     <properties>

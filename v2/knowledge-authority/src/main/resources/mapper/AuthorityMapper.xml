@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="bizatlas.v2.authority.infrastructure.AuthorityMapper">
+    <select id="snapshotEpoch" resultType="long" useCache="false">
+        SELECT epoch FROM policy_clock WHERE id=1
+    </select>
+    <select id="currentEpoch" resultType="long" useCache="false" flushCache="true">
+        SELECT epoch FROM policy_clock WHERE id=1 FOR SHARE
+    </select>
+    <select id="mayRead" resultType="boolean">
+        SELECT EXISTS(
+            SELECT 1 FROM account a JOIN workspace_grant g ON g.account_id=a.id JOIN workspace w ON w.id=g.workspace_id
+            WHERE a.login_key=#{login} AND a.status='ACTIVE' AND w.workspace_key=#{space}
+              AND g.domain_code='*' AND g.role_code IN ('ADMIN','READER')
+        )
+    </select>
+    <select id="isMember" resultType="boolean">
+        SELECT EXISTS(
+            SELECT 1 FROM workspace w JOIN release_manifest r ON r.workspace_id=w.id
+            JOIN release_card rc ON rc.manifest_id=r.id
+            JOIN knowledge_item k ON k.id=rc.item_id AND k.workspace_id=w.id
+            JOIN knowledge_version v ON v.id=rc.version_id AND v.item_id=k.id
+            WHERE w.workspace_key=#{space} AND r.channel=#{channel} AND r.sequence_no=#{sequence}
+              AND k.stable_id=#{knowledgeId} AND v.version_no=#{version} AND v.state &lt;&gt; 'WITHDRAWN'
+        )
+    </select>
+</mapper>

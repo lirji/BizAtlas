@@ -13,3 +13,9 @@
 `GET /api/v2/search/reference/releases/{sequence}/modules?q={text}&topic={topic}&limit={limit}` 属于独立搜索进程。接受同一 `catalog.read` 用途，查询长度为 1 至 128，默认返回至多 10 个模块，上限 25。专题过滤使用稳定码。
 
 返回 `sequence`、`sourceSha256` 和按相关性组织的 `moduleKeys`。调用方可据此访问精确目录，确认同一来源摘要。未装载发行返回 404，无授权返回 401 或 403，无候选返回空数组，后端不可用返回 503。Lucene、Elasticsearch 与 MySQL 对照查询同一冻结目录。同分按稳定键排序。知识卡正文、动态可见性、事件触发索引同步及 Gateway 路由随下一批投影实施。 [检索证据](SEARCH_VERIFICATION.md)
+
+## 权威精确成员检查
+
+`GET /api/v2/knowledge/reference/releases/{sequence}/membership/{id}/{version}` 在 V2 影子权威库判断参考空间探索发行的一个精确成员。令牌受众为 `bizatlas-v2`，权限为 `knowledge.membership.read`。JWT 主体需经显式绑定，再查询账号活跃状态和工作区权限。查询同时匹配发行频道、编号、知识稳定标识、修订和撤回状态。
+
+200 只返回核对通过的 `sequence`、`knowledgeId`、`version`。无效令牌返回 401，缺作用域、主体未绑定或无工作区访问权返回 403，成员缺失或已撤回返回 404。无效的精确标识返回 400，权威库不可用或策略修订持续变化返回 503。回执随本次查验有效，正文、媒体、关系及正式用途还需要相应的业务授权。

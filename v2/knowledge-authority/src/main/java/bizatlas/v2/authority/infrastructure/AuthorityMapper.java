@@ -1,0 +1,14 @@
+package bizatlas.v2.authority.infrastructure;
+
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+
+/** MyBatis 仅使用复制的权威库结构，不在领域或接入层拼接 SQL。 */
+@Mapper
+interface AuthorityMapper {
+    long snapshotEpoch();
+    long currentEpoch();
+    boolean mayRead(@Param("login") String login, @Param("space") String space);
+    boolean isMember(@Param("space") String space, @Param("channel") String channel, @Param("sequence") long sequence,
+                     @Param("knowledgeId") String knowledgeId, @Param("version") long version);
+}

@@ -10,3 +10,9 @@
 - 回放进程已停止，保留影子库及来源备份作为后续迁移证据。日常入口重新确认数据库及网页均为 R81，种子摘要 `7ff4a49ce487607a`。
 
 本次验证覆盖原制品使用恢复数据的读兼容性。后续需要对 V2 领域入口分别核身份映射、实时授权与撤回、写权限、增量追平和失败补偿。日志为 `.runtime/bizatlas-v2/v1-r81-shadow-restore.log`、`v1-r81-shadow-http.log`、`v1-after-resource-recovery.log`。 [阶段门禁](MIGRATION_PLAN.md)
+
+## V2 首条权威读
+
+新进程按接入、应用用例、领域值和 MyBatis 适配器实现精确成员核对。JWT 测试发行者对应显式主体绑定，影子 MySQL 查当前空间访问。验证 R81 的 PLM 成员读和 R80 无同一成员，覆盖错误受众、缺 scope、未映射、无权限、不合法编号和异版。
+
+另用同一影子的八表测试副本重放真实 InnoDB 撤回事务。在第一次读快照时持有策略行排他锁，提交后修订改变。服务共享锁当前读等待约 1.76 秒并重新核验，最终返回 404。原 R81 影子库保持完整。证据为 `.runtime/bizatlas-v2/authority-r81.log` 和 `authority-race-r81.log`。 [成员 API](CONTRACTS.md#权威精确成员检查)
