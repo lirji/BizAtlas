@@ -1,0 +1,100 @@
+package bizatlas.v2.gateway;
+
+import java.time.Duration;
+import java.time.Instant;
+import java.util.Set;
+import java.util.concurrent.TimeoutException;
+import java.util.regex.Pattern;
+
+import io.micrometer.observation.ObservationRegistry;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Profile;
+import org.springframework.core.codec.DecodingException;
+import org.springframework.http.CacheControl;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
+import org.springframework.security.oauth2.client.web.server.WebSessionServerOAuth2AuthorizedClientRepository;
+import org.springframework.security.web.server.csrf.CsrfToken;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.reactive.function.client.WebClientRequestException;
+import org.springframework.web.server.ServerWebExchange;
+import org.springframework.web.server.WebSession;
+
+import reactor.core.publisher.Mono;
+
+/** 只读预览复用网关原路由，让持证调用与业务权限检查保持一致。 */
+@RestController
+@Profile("browser-preview")
+@RequestMapping(BrowserPreviewSecurity.ROOT)
+class BrowserPreview {
+    private static final Pattern MODULE = Pattern.compile("module(?:\\.[a-z0-9][a-z0-9-]*)+");
+    private static final Set<Integer> OUTCOMES = Set.of(400, 401, 403, 404, 429, 503);
+    private final WebSessionServerOAuth2AuthorizedClientRepository clients;
+    private final WebClient gateway;
+
+    BrowserPreview(WebSessionServerOAuth2AuthorizedClientRepository clients, ObservationRegistry observations,
+                   @Value("${server.port}") int port) {
+        this.clients = clients;
+        gateway = WebClient.builder().observationRegistry(observations).baseUrl("http://127.0.0.1:" + port).build();
+    }
+
+    /** 只交给浏览器本地注销所需的会话防伪材料。 */
+    @GetMapping("/session")
+    Mono<ResponseEntity<BrowserSession>> session(ServerWebExchange exchange, OAuth2AuthenticationToken principal) {
+        Mono<CsrfToken> csrf = exchange.getRequiredAttribute(CsrfToken.class.getName());
+        return access(principal, exchange).flatMap(token -> csrf.map(value -> ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore()).body(new BrowserSession(value.getHeaderName(), value.getToken()))))
+                .switchIfEmpty(Mono.fromSupplier(() -> empty(HttpStatus.UNAUTHORIZED)));
+    }
+
+    /** CSRF 通过后结束本地会话，同时移除其服务端 OIDC 凭证。 */
+    @PostMapping("/logout")
+    Mono<ResponseEntity<Void>> logout(ServerWebExchange exchange) {
+        return exchange.getSession().flatMap(WebSession::invalidate)
+                .thenReturn(empty(HttpStatus.NO_CONTENT));
+    }
+
+    /** 浏览器只能按受限标识读取目录，固定转发目标和路径由网关控制。 */
+    @GetMapping("/catalog/releases/{sequence}/modules/{module}")
+    Mono<ResponseEntity<Entry>> catalog(@PathVariable int sequence, @PathVariable String module,
+                                       ServerWebExchange exchange, OAuth2AuthenticationToken principal) {
+        if (sequence < 1 || module.length() > 191 || !MODULE.matcher(module).matches()) {
+            return Mono.just(empty(HttpStatus.BAD_REQUEST));
+        }
+        return access(principal, exchange).flatMap(token -> gateway.get()
+                        .uri("/api/v2/catalog/releases/{sequence}/modules/{module}", sequence, module)
+                        .headers(headers -> headers.setBearerAuth(token))
+                        .<ResponseEntity<Entry>>exchangeToMono(reply -> reply.statusCode().value() == 200
+                                ? reply.bodyToMono(Entry.class).filter(body -> body.sequence() == sequence && module.equals(body.moduleKey()))
+                                        .map(body -> ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(body))
+                                        .switchIfEmpty(Mono.just(empty(HttpStatus.SERVICE_UNAVAILABLE)))
+                                : Mono.just(empty(OUTCOMES.contains(reply.statusCode().value())
+                                        ? reply.statusCode() : HttpStatus.SERVICE_UNAVAILABLE)))
+                        .timeout(Duration.ofSeconds(8))
+                        .onErrorResume(error -> error instanceof TimeoutException || error instanceof WebClientRequestException
+                                        || error instanceof DecodingException,
+                                error -> Mono.just(empty(HttpStatus.SERVICE_UNAVAILABLE))))
+                .switchIfEmpty(Mono.fromSupplier(() -> empty(HttpStatus.UNAUTHORIZED)));
+    }
+
+    private Mono<String> access(OAuth2AuthenticationToken principal, ServerWebExchange exchange) {
+        return clients.loadAuthorizedClient(BrowserPreviewSecurity.CLIENT, principal, exchange)
+                .map(client -> client.getAccessToken())
+                .filter(token -> token.getExpiresAt() != null && token.getExpiresAt().isAfter(Instant.now()))
+                .map(token -> token.getTokenValue());
+    }
+
+    private static <T> ResponseEntity<T> empty(HttpStatusCode status) {
+        return ResponseEntity.status(status).cacheControl(CacheControl.noStore()).build();
+    }
+
+    record BrowserSession(String headerName, String csrfToken) {}
+    record Entry(int sequence, String sourceSha256, String topic, String moduleKey, String title, String summary) {}
+}

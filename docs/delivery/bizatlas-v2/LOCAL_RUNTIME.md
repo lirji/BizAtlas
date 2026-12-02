@@ -38,6 +38,16 @@ docker compose --env-file /path/to/restricted.env -f v2/runtime/compose.yaml dow
 
 本机实际构建 ARM64 镜像并校验两个制品 SHA-256。Compose 经真实 MySQL 装载 175 个 R81 模块。网关拒绝未认证和缺 scope 请求，允许授权请求回读精确摘要。停止目录容器后网关仍就绪并返回受控 503，重启目录后同一请求恢复。冷启动复验修正了挂载选项的 YAML 表达和就绪预算，并为本机已用尽的 Docker 默认地址池选择无冲突专用子网。若宿主网段重叠，可配置 `BIZATLAS_V2_CONTAINER_SERVICES_SUBNET`。本机证据为 `.runtime/bizatlas-v2/oci-foundation-r81.log` 及同名 `-receipt.json`。
 
+## 浏览器目录预览
+
+为开发预览登记单独的可信 OIDC 客户端，使用授权码、PKCE S256 和 `catalog.read`。回调须与浏览器实际地址一致，如 `http://127.0.0.1:15383/login/oauth2/code/bizatlas-v2-web`。网关使用 `local-static,browser-preview`，从受限配置注入客户端凭据。回环 HTTP 演练时显式开启 `BIZATLAS_V2_WEB_INSECURE_LOOPBACK`。默认要求 HTTPS 回调和受保护 Cookie。
+
+在开发前端进程导出 `VITE_BIZATLAS_V2_WEB_PREVIEW=true` 与 `BIZATLAS_V2_WEB_ORIGIN`，后者指向运行中的回环 V2 网关。使用 `npm --prefix frontend run dev -- --port 15383 --bypass-lock` 启动，访问 `/dev/v2-reference`。预览使用独立回环端口和构建缓存，可与已有 V1 开发服务同时运行。本阶段使用单实例服务端会话。访问令牌过期后重新登录，注销结束预览的本地会话。 [前端架构](FRONTEND_ARCHITECTURE.md) · [浏览器接口](CONTRACTS.md#浏览器目录预览)
+
+通过 Chromium 使用已核对摘要的 Keycloak 26.8.2 原生发行完成授权码登录，检查 state、nonce、PKCE S256、HttpOnly Cookie 以及浏览器存储为空。授权用户经同源网关回读 R81 MySQL 的目录摘要，受限用户登录后读取返回 403。仅带浏览器 Cookie 请求普通 V2 API 返回 401。缺少 CSRF 令牌的注销返回 403，有效注销返回 204，原会话随后无法读取目录。 [Keycloak 26.8.2 官方发行](https://github.com/keycloak/keycloak/releases/tag/26.8.2)
+
+1360 和 390 像素视口实际走查，窄屏无横向滚动，表单可使用键盘。真实停止目录服务后页面显示暂不可用，旧回执收起。服务恢复后重试取得同一摘要。容器身份服务的冷启动及租户导入超出本机演练预算，原生发行使用独立的本机身份库完成浏览器联调。运行证据为 `.runtime/bizatlas-v2/browser-preview-r81.log`、同名 `-receipt.json` 及 `browser-preview-verification/` 中的桌面与窄屏截图。
+
 ## 助手启动与故障回放
 
 在七服务模式真实启动并就绪。相同 JWT 由网关和助手校验，未绑定主体由知识权威拒绝。一次 R81 PLM 图谱答复经过实际 Ollama，并额外等待一个有界的演练延迟。请求历时 14.57 秒，只调用一次模型，返回两条带引用的实际关系。

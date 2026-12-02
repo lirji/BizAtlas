@@ -8,6 +8,12 @@
 
 受控的快照导入由运维设置外部文件。相同发行和内容摘要的重启复用原数据。已登记版本摘要冲突、目录缺字段、同一模块重复或数据不全时终止导入。V2 库只保留目录投影表，数据图、索引和授权动态变更在后续阶段按依赖上线。 [迁移 DAG](MIGRATION_PLAN.md)
 
+## 浏览器目录预览
+
+启用 `browser-preview` 的独立参考网关可通过 `/oauth2/authorization/bizatlas-v2-web` 发起登录，回调为 `/login/oauth2/code/bizatlas-v2-web`。登录成功后进入 `/dev/v2-reference`。浏览器应用通过当前同源会话请求 `GET /api/v2/web/session`。已登录返回 `headerName` 和 `csrfToken`，用于 `POST /api/v2/web/logout`。会话缺失或访问令牌过期返回 401。注销清除本端会话并返回 204。
+
+`GET /api/v2/web/catalog/releases/{sequence}/modules/{module}` 使用同一浏览器会话，经网关原目录路由读取上一节的六个字段。网关核对服务器持有的 access token 和目录 scope，原发行语义及 400、401、403、404、429、503 沿用。成功结果禁止缓存。浏览器接口不接受用户提交的令牌，业务 API 继续使用标准 Bearer。 [页面及身份架构](FRONTEND_ARCHITECTURE.md)
+
 ## 参考目录搜索
 
 `GET /api/v2/search/reference/releases/{sequence}/modules?q={text}&topic={topic}&limit={limit}` 属于独立搜索进程。接受同一 `catalog.read` 用途，查询长度为 1 至 128，默认返回至多 10 个模块，上限 25。专题过滤使用稳定码。

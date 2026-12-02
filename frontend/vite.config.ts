@@ -3,7 +3,21 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
+const browserGateway = process.env.BIZATLAS_V2_WEB_ORIGIN;
+const browserPreview = process.env.VITE_BIZATLAS_V2_WEB_PREVIEW === "true";
+const browserPort = browserGateway?.match(/^http:\/\/127\.0\.0\.1:([1-9]\d{0,4})$/)?.[1];
+if (browserPreview && (!browserPort || Number(browserPort) > 65_535)) {
+  throw new Error("V2 浏览器预览需要配置回环网关地址");
+}
+const browserProxy = browserPreview && browserGateway
+  ? Object.fromEntries([
+      "/api/v2/web",
+      "/oauth2/authorization/bizatlas-v2-web",
+      "/login/oauth2/code/bizatlas-v2-web",
+    ].map((path) => [path, { target: browserGateway, changeOrigin: false }]))
+  : {};
 const proxy = {
+  ...browserProxy,
   "/api": {
     target: process.env.BIZATLAS_API_ORIGIN || "http://127.0.0.1:18701",
     changeOrigin: true,
@@ -12,6 +26,7 @@ const proxy = {
 
 export default defineConfig({
   plugins: [react()],
+  cacheDir: browserPreview ? fileURLToPath(new URL("../.runtime/bizatlas-v2/vite-preview-cache/", import.meta.url)) : undefined,
   css: {
     postcss: {
       plugins: [{

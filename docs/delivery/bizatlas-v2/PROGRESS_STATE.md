@@ -15,4 +15,6 @@
 
 从 [当前架构](ARCHITECTURE.md)、[版本选型](TECH_SELECTION.md)、[首条契约](CONTRACTS.md) 与实时 Git 状态接续。运行日志在 `.runtime/bizatlas-v2/`，包括 `foundation-final-build.log`、`dependency-tree.log`、`boundary-request.json`、`boundary-validated.json` 与 `smoke-dev-infra-final.log`。
 
+浏览器首个目录预览通过真实 Keycloak、Chromium、Gateway 和 MySQL 验证。授权读取 R81、拒绝失权、会话注销、目录故障恢复和窄屏键盘操作已实测。运维工作台、其他角色页面及多实例会话仍沿后续切片实施。 [前端架构](FRONTEND_ARCHITECTURE.md) · [预览回执](LOCAL_RUNTIME.md#浏览器目录预览)
+
 V2 CI 的首次 Lucene 运行遇 Maven Central 429，重跑成功。V1 应用进程和日常 MySQL 在本轮曾相继停止，MySQL 回执显示 Docker 内存不足。使用原 R81 制品及数据库卷恢复，恢复回执为 `.runtime/bizatlas-v2/v1-after-resource-recovery.log`。 [V2 CI 重跑](https://github.com/lirji/BizAtlas/actions/runs/46847854443)

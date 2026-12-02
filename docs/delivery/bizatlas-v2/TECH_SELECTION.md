@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | Maven、JDK、治理基线 | `v2/pom.xml` 管理统一依赖树。Java 21、独立 Boot/Cloud/Alibaba BOM。V1 当前 Boot 4.1.3 继续交付知识 | 02。启动 Gateway 和一个实际知识读取服务，核有效版本和异常降级 |
 | API 与调用 | Spring Cloud Gateway Server WebFlux 处理显式路由和预算，Spring HTTP Service Client 与 LoadBalancer 用于后续同步服务调用。Resilience4j 用于读路由时间预算和熔断。首条目录路径使用 Gateway 5.0.5 所依赖的 Bucket4j 8.15.0 在实例内限制已验签主体 | 02。验证限流、补充令牌、路由失联和追踪；跨网关配额及租户治理随实际业务推进 |
-| 身份与配置 | Spring Security OAuth2 Resource Server 校验签名、issuer、audience 和 scope。Keycloak 26.8.2 用于本机真实 OIDC 验证。知识权威以稳定外部主体确认实际空间授权。Nacos Discovery 和 Config 独立启用 | 02 与 04。实际浏览器 PKCE、受众和身份停用已实测。应用凭据由受限配置注入 |
+| 身份与配置 | Spring Security OAuth2 Resource Server 校验签名、issuer、audience 和 scope。Keycloak 26.8.2 用于本机真实 OIDC 验证。网关浏览器预览启用 OAuth2 Client 及服务端会话。知识权威以稳定外部主体确认实际空间授权。Nacos Discovery 和 Config 独立启用 | 02 与 04。实际浏览器 PKCE、受众、会话和身份停用已验证。应用凭据由受限配置注入。 [浏览器架构](FRONTEND_ARCHITECTURE.md) |
 | 权威持久化 | MySQL 8.4、MyBatis-Plus Mapper XML、Flyway。共享实例可接受，逻辑库、账号及迁移记录独立 | 02–04。首批编排真实历史发行目录。对比源摘要并按版本回查 |
 | 多级缓存 | Caffeine 配 Redis 7，发送带修订的失效事件，权威更正后再核披露许可。Redisson 留给需要分布式协调而又无法使用已存在唯一键的场景 | 03 和 05。L1、L2、回源及授权撤回分别计量，核跨实例失效 |
 | 搜索 | Elasticsearch 9.4.8 与同版 SmartCN，Lucene 10.3.2 和 MySQL 提供同源对照。Java 使用有界 HTTP、固定索引映射和版本别名。混合分支试用本机 Nomic 768 维 | 03 与 06。R81 排序、重建回退和混合查询已实测。历史正文、独立盲测和知识召回继续验证 |
