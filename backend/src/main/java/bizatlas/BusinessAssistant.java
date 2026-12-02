@@ -243,8 +243,14 @@ class BusinessAssistant {
                 related.putIfAbsent(neighbor, card);
             }
         }
-        var extra = view.query.isBlank() ? KnowledgeDiscovery.rankRelated(view, query, preferred, related.values())
-                : related.values();
+        var extra = related.values().stream().toList();
+        if (view.query.isBlank()) {
+            // 仅补最后一个位置。直接命中及显式关键词导航沿用原有顺序。
+            var eligible = view.cards().stream().filter(card -> !direct.contains(number(card, "vid")))
+                    .filter(card -> selectedTopics.isEmpty() || view.facets(card).getOrDefault("topic", List.of())
+                            .stream().anyMatch(selectedTopics::contains)).toList();
+            extra = KnowledgeDiscovery.rankSupplement(view, query, preferred, related.values(), eligible);
+        }
         extra.stream().limit(CONTEXT_LIMIT - cards.size()).forEach(card -> cards.putIfAbsent(number(card, "vid"), card));
         if (cards.isEmpty()) return new Selection(view.manifest, view.epoch, view.context, List.of(), List.of(), false);
         // 来源撤回会立即缩小助手上下文，外发仅保留公开证据支持的候选摘要。

@@ -12,6 +12,7 @@ final class KnowledgeDiscovery {
     private static final int MODULE_LIMIT = 6;
     private static final int TERM_LIMIT = 64;
     private static final int MIN_FALLBACK_TERMS = 3;
+    private static final Set<String> DECISION_EVIDENCE = Set.of("CHECK", "RULE", "FLOW", "DOMAIN_MODEL", "ACCESS_PATTERN");
     private static final Pattern WORDS = Pattern.compile("[a-z0-9]+|\\p{IsHan}+");
     private static final Pattern CLAUSES = Pattern.compile("[、，,;；。！？?！\\r\\n]+");
     private static final Pattern EXCLUDED = Pattern.compile("^(?:不需要|不包含|无需|不考虑|排除|不接入)");
@@ -22,14 +23,28 @@ final class KnowledgeDiscovery {
 
     private KnowledgeDiscovery() {}
 
-    /** 最后一个引用位优先呈现与当前问题匹配的关联证据，稳定保留同分候选的原顺序。 */
-    static List<Map<String, Object>> rankRelated(AtlasRead.View view, String query, List<String> preferred,
-                                                Collection<Map<String, Object>> neighbors) {
+    /** 预留一个引用位补实际判断所需的证据，允许正文强匹配的可读卡跨越先前的模块候选。 */
+    static List<Map<String, Object>> rankSupplement(AtlasRead.View view, String query, List<String> preferred,
+                                                    Collection<Map<String, Object>> neighbors,
+                                                    Collection<Map<String, Object>> eligible) {
         String text = String.join(" ", expressions(query));
         var terms = tokens(text);
         var phrases = tokens(text, 3);
-        return neighbors.stream()
-                .map(card -> new EvidenceMatch(card, evidenceWeight(view, card, terms, phrases, preferred)))
+        var candidates = new LinkedHashMap<Long, EvidenceMatch>();
+        for (var card : neighbors) {
+            long id = number(card, "vid");
+            candidates.put(id, new EvidenceMatch(card, evidenceWeight(view, card, terms, phrases, preferred)));
+        }
+        for (var card : eligible) {
+            long id = number(card, "vid");
+            if (candidates.containsKey(id) || !DECISION_EVIDENCE.contains(string(card, "type"))) continue;
+            String search = normalize(Objects.toString(card.get("searchText"), ""));
+            // 非关联卡需命中多个连续词段，减少单一同义词引起的跨业务误配。
+            if (overlap(phrases, search) < 2 || !view.matchesFilters(card)) continue;
+            int score = evidenceWeight(view, card, terms, phrases, preferred);
+            if (score > 0) candidates.put(id, new EvidenceMatch(card, score));
+        }
+        return candidates.values().stream()
                 .sorted(Comparator.comparingInt(EvidenceMatch::score).reversed())
                 .map(EvidenceMatch::card).toList();
     }

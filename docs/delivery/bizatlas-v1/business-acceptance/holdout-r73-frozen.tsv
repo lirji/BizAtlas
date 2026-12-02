@@ -1,0 +1,9 @@
+id	task	question	module	proof_ids
+X01	DEVELOP	公司开票软件收到了银行进账，但客户三张欠款只认了一部分。这笔钱如何进账和认领？	finance.customer-receivables	check.finance.receivables-allocation-revision,rule.finance.customer-fund-allocation-limits
+X02	OPERATE	两班叉车一前一后收货，供方实到的少于送货单，还有包装破损。怎样处理余下货物并避免重复上架？	wms.receiving	check.wms.partial-and-quarantined,rule.wms.receipt-vs-available
+X03	DESIGN	活动负责人想把老客剩余积分效期延长，但上个月的失效清单已经发给客服。界面应分开查哪些账？	membership.points	check.points.expiry-refund-race,rule.points.expiry-and-holds
+X04	PLAN	品牌商关了一个渠道店铺，下周还有顾客拿旧单来售后。后台如何核实新店员是否有权查原单？	ecommerce.store	check.shop.operating-identity,model.shop.operating-identity
+X05	DEVELOP	司机送完货回来，收货方签了一半，还有一箱拒收；承运商已经按整单提了账，该按哪些原单核对？	tms.shipment-and-freight	check.tms.line-proof-revision,rule.tms.line-receipt-amount
+X06	OPERATE	用户投诉同一封邮件显示已发送却没收到，两次点击重发后平台已有一个送达回条。值班员该怎么核对？	b-end.notifications	check.consumer.order-notice-recovery,rule.consumer.order-notice-recovery.audit
+X07	DEVELOP	产线发现首件测量没过，班组重报一次良品数。该如何控制入库并回查原工序？	manufacturing.quality-disposition	check.manufacturing.quality.failed-lot,rule.p2m.inspection.boundary
+X08	DESIGN	两个顾问都说自己先接到同一个客户，现在客户不同意向合作方透露联系方式。分派工作台应该怎么做？	crm.leads	check.crm.lead-handoff-once,tech.crm.lead-ownership-replay
