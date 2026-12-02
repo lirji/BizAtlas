@@ -4,6 +4,7 @@ import argparse
 import base64
 import json
 import os
+import secrets
 import subprocess
 import threading
 import time
@@ -33,7 +34,7 @@ def signed_token(private_key, issuer, scope="", aud="bizatlas-v2"):
     return message + "." + b64(signature)
 
 
-def start_issuer(private_key):
+def start_issuer(private_key, traces):
     subprocess.run(["openssl", "genpkey", "-algorithm", "RSA", "-pkeyopt", "rsa_keygen_bits:2048", "-out",
                     str(private_key)], capture_output=True, check=True)
     raw = subprocess.check_output(["openssl", "rsa", "-in", str(private_key), "-modulus", "-noout"], text=True)
@@ -55,6 +56,16 @@ def start_issuer(private_key):
             self.end_headers()
             self.wfile.write(json.dumps(content).encode())
 
+        def do_POST(self):
+            if self.path != "/v1/traces":
+                self.send_error(404)
+                return
+            payload = self.rfile.read(int(self.headers["Content-Length"]))
+            traces.append(payload)
+            self.send_response(200)
+            self.send_header("Content-Type", "application/x-protobuf")
+            self.end_headers()
+
         def log_message(self, *args):
             pass
 
@@ -62,6 +73,52 @@ def start_issuer(private_key):
     origin = f"http://127.0.0.1:{server.server_port}"
     threading.Thread(target=server.serve_forever, daemon=True).start()
     return server, origin
+
+
+def wire_fields(data):
+    """Read the wire types used by OTLP to test trace topology without a collector dependency."""
+    pos = 0
+
+    def varint():
+        nonlocal pos
+        value, shift = 0, 0
+        while True:
+            byte = data[pos]
+            pos += 1
+            value |= (byte & 127) << shift
+            if byte < 128:
+                return value
+            shift += 7
+
+    while pos < len(data):
+        tag = varint()
+        kind = tag & 7
+        if kind == 0:
+            varint()
+            continue
+        length = varint() if kind == 2 else {1: 8, 5: 4}[kind]
+        if kind == 2:
+            yield tag >> 3, data[pos:pos + length]
+        pos += length
+
+
+def fields(data, key):
+    return [value for field, value in wire_fields(data) if field == key]
+
+
+def check_trace(payloads, trace_id):
+    by_service = {}
+    for payload in payloads[:]:
+        for resource_spans in fields(payload, 1):
+            service = next((name for name in (b"bizatlas-v2-catalog", b"bizatlas-v2-gateway")
+                            if any(name in resource for resource in fields(resource_spans, 1))), None)
+            if service is None:
+                continue
+            for scope in fields(resource_spans, 2):
+                by_service.setdefault(service, []).extend(dict(wire_fields(span)) for span in fields(scope, 2))
+    gateway_ids = {span[2] for span in by_service.get(b"bizatlas-v2-gateway", []) if span.get(1) == trace_id}
+    return any(span.get(1) == trace_id and span.get(4) in gateway_ids
+               for span in by_service.get(b"bizatlas-v2-catalog", []))
 
 
 def request(port, path, token=None, headers=None):
@@ -126,13 +183,15 @@ def main():
     parser.add_argument("--snapshot", type=Path, required=True)
     parser.add_argument("--logs", type=Path, required=True)
     parser.add_argument("--profile", default="local-static", choices=("local-static", "nacos"))
+    parser.add_argument("--verify-tracing", action="store_true")
     args = parser.parse_args()
     args.logs.mkdir(parents=True, exist_ok=True)
     snapshot = json.loads(args.snapshot.read_bytes())
     catalog = gateway = None
     with TemporaryDirectory() as temp:
         private_key = Path(temp) / "jwt.pem"
-        issuer, origin = start_issuer(private_key)
+        traces = []
+        issuer, origin = start_issuer(private_key, traces)
         env = dict(os.environ, BIZATLAS_V2_ISSUER=origin,
                    BIZATLAS_V2_GATEWAY_PORT=str(GATEWAY_PORT), BIZATLAS_V2_CATALOG_PORT=str(CATALOG_PORT),
                    SPRING_PROFILES_ACTIVE=args.profile)
@@ -140,12 +199,26 @@ def main():
             env["BIZATLAS_V2_CATALOG_SEED"] = str(args.snapshot.resolve())
         else:
             env.pop("BIZATLAS_V2_CATALOG_SEED", None)
+        if args.verify_tracing:
+            env.update(BIZATLAS_V2_TRACE_EXPORT_ENABLED="true", MANAGEMENT_TRACING_SAMPLING_PROBABILITY="1.0",
+                       MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT=origin + "/v1/traces")
         try:
             catalog = start_service("catalog-service", "catalog-service", env, args.logs)
             gateway = start_service("gateway", "bizatlas-gateway", env, args.logs)
             wait_ready(catalog, CATALOG_PORT)
             wait_ready(gateway, GATEWAY_PORT)
             path, token = check(snapshot["sequence"], snapshot["sourceSha256"], origin, private_key)
+            if args.verify_tracing:
+                trace_id = secrets.token_hex(16)
+                traceparent = f"00-{trace_id}-{secrets.token_hex(8)}-01"
+                assert request(GATEWAY_PORT, path, token, {"traceparent": traceparent})[0] == 200
+                for _ in range(20):
+                    if check_trace(traces, bytes.fromhex(trace_id)):
+                        print("PASS 两个服务导出同一 OTLP 追踪的父子 span", flush=True)
+                        break
+                    time.sleep(1)
+                else:
+                    raise AssertionError(f"OTLP 缺少网关至目录的父子 span，已接收 {len(traces)} 批")
             stop(catalog)
             assert 500 <= request(GATEWAY_PORT, path, token)[0] < 600
             print("PASS 目录不可用时网关拒绝披露", flush=True)

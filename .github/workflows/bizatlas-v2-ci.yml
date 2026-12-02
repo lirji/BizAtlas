@@ -48,7 +48,7 @@ jobs:
         run: |
           mkdir -p .runtime/bizatlas-v2
           python3 v2/scripts/export-reference-directory.py 81 .runtime/bizatlas-v2/catalog-r81.json
-          python3 v2/scripts/smoke-foundation.py --snapshot .runtime/bizatlas-v2/catalog-r81.json --logs .runtime/bizatlas-v2/smoke
+          python3 v2/scripts/smoke-foundation.py --verify-tracing --snapshot .runtime/bizatlas-v2/catalog-r81.json --logs .runtime/bizatlas-v2/smoke
       - name: Read failed service diagnostics
         if: failure()
         run: |
