@@ -1365,6 +1365,34 @@ test("旅游住宿方案展示三岗位原型与退款凭证", async ({ page }) 
   await expect(catalog.getByRole("link", { name: /住宿渠道预订与取消/ })).toHaveCount(0);
 });
 
+test("生产质量放行审批和仓库回执可分别核对", async ({ page }) => {
+  const module = "module.manufacturing.quality-disposition";
+  await authenticate(page, `/map/manufacturing?module=${module}&release=77`);
+  await expect(page.getByRole("heading", { name: "QMS 质量检验和处置", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "导出系统知识包" })).toBeVisible();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/knowledge/ux.manufacturing.release-reconciliation/1?release=77");
+  const preview = page.locator("#preview");
+  await preview.getByRole("navigation", { name: "原型操作流程" })
+    .getByRole("button", { name: "按原申请回读", exact: true }).press("Enter");
+  await preview.getByRole("button", { name: "回读原入库请求", exact: true }).first().press("Enter");
+  await expect(preview.locator(".prototype-canvas")).toContainText("待确认申请占用");
+  await expect(preview.locator(".prototype-canvas")).toContainText("RQ-03");
+
+  await page.goto("/knowledge/check.manufacturing.release-reconciliation/1?release=77");
+  const illustration = page.getByRole("img", { name: /48 件中放行 45/ });
+  await expect(illustration).toBeVisible();
+  await expect.poll(() => illustration.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBeGreaterThan(0);
+  await expect(page.getByRole("figure", { name: "构拟 QL-17 放行和入库对账 · 模拟数据" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+
+  await page.goto(`/map/manufacturing?module=${module}&release=76`);
+  await page.getByRole("tab", { name: "功能与设计", exact: true }).click();
+  await page.getByRole("tab", { name: /页面设计参考/ }).click();
+  await expect(page.getByRole("link", { name: "质量放行额度和入库回执核对台" })).toHaveCount(0);
+});
+
 test("薄弱项保留非空栏目的编辑证据，并将问题带入建设任务", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await authenticate(page, "/workbench?release=44");

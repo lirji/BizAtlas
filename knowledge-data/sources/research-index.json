@@ -5501,6 +5501,57 @@
       ],
       "reviewStatus": "EXTRACTED",
       "license": "仓库 LICENSE.md 为 OSL 3.0。记录实现观察及定位。"
+    },
+    "src.kingdee.product-inspection": {
+      "product": "金蝶云星空",
+      "publisherGroup": "金蝶",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "help",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.kingdee.defect-disposition": {
+      "product": "金蝶云星空",
+      "publisherGroup": "金蝶",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "help",
+        "operations",
+        "product"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.microsoft.d365-quality-orders": {
+      "product": "Dynamics 365 Supply Chain Management",
+      "publisherGroup": "Microsoft",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.erpnext.stock-quality-validation": {
+      "product": "ERPNext",
+      "publisherGroup": "Frappe",
+      "official": true,
+      "dimensions": [
+        "open-source",
+        "engineering",
+        "implementation"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "ERPNext 仓库 GPL-3.0，固定提交。引用位置并释义，无代码转载。"
     }
   },
   "candidates": [

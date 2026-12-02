@@ -4912,6 +4912,38 @@
           "evidence": "重复通知不新增订单或占房。确认失败释放可核对的资源并进入待退款或人工处置。"
         }
       ]
+    },
+    "flow.manufacturing.release-reconciliation@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "签发有效放行",
+          "lane": "质量岗"
+        },
+        {
+          "label": "按原请求申请并留占用",
+          "lane": "仓库岗"
+        },
+        {
+          "label": "合账与差异关闭",
+          "lane": "质量和库存复核岗"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "签发有效放行",
+          "to": "按原请求申请并留占用",
+          "evidence": "授权版本、工厂、批次及单位一致"
+        },
+        {
+          "from": "按原请求申请并留占用",
+          "to": "合账与差异关闭",
+          "evidence": "原仓库过账回执可核对"
+        }
+      ]
     }
   }
 }

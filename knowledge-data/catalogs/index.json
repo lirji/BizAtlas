@@ -1,5 +1,5 @@
 {
-  "version": "seed-76",
+  "version": "seed-77",
   "classification": {
     "terminal": [
       "terminal.ops",
@@ -10754,7 +10754,9 @@
                 "case.manufacturing.floor.material-quality-and-close@1",
                 "access.manufacturing.floor.worksite-close@1",
                 "tech.manufacturing.work-step-authority@1",
-                "check.manufacturing.floor.work-step-authority@1"
+                "check.manufacturing.floor.work-step-authority@1",
+                "flow.manufacturing.release-reconciliation@1",
+                "check.manufacturing.release-reconciliation@1"
               ],
               "definition": "以离散装配的工单、工序、在制、完工与质量为主，关联 ERP、WMS、PLM、APS、EAM 和财务。",
               "objects": [
@@ -10794,7 +10796,17 @@
                 "ux.p2m.quality-desk@1",
                 "case.manufacturing.quality.failed-lot@1",
                 "flow.manufacturing.quality.failed-lot@1",
-                "check.manufacturing.quality.failed-lot@1"
+                "check.manufacturing.quality.failed-lot@1",
+                "case.manufacturing.release-reconciliation.sources@1",
+                "model.manufacturing.release-reconciliation@1",
+                "fn.manufacturing.release-reconciliation.receipt@1",
+                "rule.manufacturing.release-reconciliation.quantity@1",
+                "access.manufacturing.release-reconciliation@1",
+                "tech.manufacturing.release-reconciliation@1",
+                "metric.manufacturing.release-reconciliation@1",
+                "ux.manufacturing.release-reconciliation@1",
+                "flow.manufacturing.release-reconciliation@1",
+                "check.manufacturing.release-reconciliation@1"
               ],
               "definition": "来料、过程与成品检验、隔离、异常处置和追溯，授权优先于可用库存。",
               "objects": [
@@ -10813,9 +10825,10 @@
                 "放行"
               ],
               "gaps": [
-                "AQL、仪器校准、行业合规及真实缺陷判定需质量工程师核验。"
+                "AQL、仪器校准、行业合规及真实缺陷判定需质量工程师核验。",
+                "库存实际过账字段、争议处置、召回与跨厂仍需试点证据。"
               ],
-              "researchPack": "pkg.module.p2m-quality@1"
+              "researchPack": "pkg.module.p2m-quality@2"
             }
           ]
         }

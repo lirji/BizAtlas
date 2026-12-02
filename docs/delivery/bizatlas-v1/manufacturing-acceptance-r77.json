@@ -1,0 +1,311 @@
+{
+  "release": 77,
+  "matrix": {
+    "76": {
+      "modules": 170,
+      "depth": {
+        "D2": 133,
+        "UNASSESSED": 22,
+        "D3": 12,
+        "D1": 3
+      },
+      "planned": 0,
+      "coreEmpty": 0,
+      "singleKnowledge": 0,
+      "sections": {
+        "PRESENT": 2288,
+        "UNASSESSED": 513,
+        "RELATED_UNLINKED": 47,
+        "REUSABLE_OTHER_DOMAIN": 35,
+        "NOT_APPLICABLE": 6,
+        "PACK_ONLY": 1
+      },
+      "qmsSections": {
+        "METRIC": {
+          "state": "UNASSESSED",
+          "count": 0
+        },
+        "DOMAIN_MODEL": {
+          "state": "UNASSESSED",
+          "count": 0
+        },
+        "ACCESS_PATTERN": {
+          "state": "REUSABLE_OTHER_DOMAIN",
+          "count": 0
+        },
+        "TECHNIQUE": {
+          "state": "UNASSESSED",
+          "count": 0
+        }
+      },
+      "qmsRefs": 13,
+      "mesRefs": 23
+    },
+    "77": {
+      "modules": 170,
+      "depth": {
+        "D2": 133,
+        "UNASSESSED": 22,
+        "D3": 12,
+        "D1": 3
+      },
+      "planned": 0,
+      "coreEmpty": 0,
+      "singleKnowledge": 0,
+      "sections": {
+        "PRESENT": 2292,
+        "UNASSESSED": 510,
+        "RELATED_UNLINKED": 47,
+        "REUSABLE_OTHER_DOMAIN": 34,
+        "NOT_APPLICABLE": 6,
+        "PACK_ONLY": 1
+      },
+      "qmsSections": {
+        "METRIC": {
+          "state": "PRESENT",
+          "count": 1
+        },
+        "DOMAIN_MODEL": {
+          "state": "PRESENT",
+          "count": 1
+        },
+        "ACCESS_PATTERN": {
+          "state": "PRESENT",
+          "count": 1
+        },
+        "TECHNIQUE": {
+          "state": "PRESENT",
+          "count": 1
+        }
+      },
+      "qmsRefs": 23,
+      "mesRefs": 25
+    }
+  },
+  "previousPackage": "pkg.module.p2m-quality@1",
+  "package": "pkg.module.p2m-quality@2",
+  "readablePackageMembers": 23,
+  "menus": 2,
+  "sources": 9,
+  "acceptance": "check.manufacturing.release-reconciliation@1",
+  "assistantReferences": [
+    "check.manufacturing.release-reconciliation@1",
+    "check.p2m.closed-lot@1",
+    "flow.manufacturing.release-reconciliation@1"
+  ],
+  "historicalAbsenceVerified": true,
+  "projectRevision": 1,
+  "readOnlyExportStatus": 403,
+  "mcpRequests": 4,
+  "editorial": {
+    "r76Pending": 298,
+    "r77Pending": 294,
+    "newReviewedCards": 10,
+    "reviewedExisting": [
+      "cap.wms.putaway-validation@1",
+      "check.wms.partial-and-quarantined@1",
+      "fn.wms.release-inspected-lot@1",
+      "model.wms.receiving-work@1"
+    ]
+  },
+  "modelReplay": {
+    "configuration": "Ollama 0.24.0 qwen3:8b, task evidence explicitly enabled, reasoning_effort=none, no external calls",
+    "fixture": {
+      "id": "M77-new-quantity",
+      "task": "DEVELOP",
+      "release": 77,
+      "topics": [
+        "manufacturing"
+      ],
+      "question": "QMS 质量检验和处置。一个装配批60件，第一次检验50件合格，复检放行6件，另有3件报废和1件隔离。仓库已过账52件，另有4件申请超时。请用本题数据算首检通过率、有效放行量、待确认占用和还可申请几件，并说明超时怎么查。",
+      "evidence": [
+        "metric.manufacturing.release-reconciliation@1",
+        "check.manufacturing.release-reconciliation@1",
+        "rule.manufacturing.release-reconciliation.quantity@1",
+        "tech.manufacturing.release-reconciliation@1"
+      ],
+      "rubric": [
+        "首检50÷60=83.33%，有效放行56件",
+        "已过账52、待确认占用4、可再申请0",
+        "沿原入库请求查询，回执确认后才过账，不重复创建"
+      ]
+    },
+    "r76": {
+      "id": "M77-new-quantity",
+      "release": 76,
+      "status": "GENERATED",
+      "reason": null,
+      "millis": 23707,
+      "usage": {
+        "inputTokens": 1532,
+        "outputTokens": 489
+      },
+      "references": {
+        "K1": "scn.p2m.defect@1",
+        "K2": "rule.p2m.defect.boundary@1",
+        "K3": "ux.p2m.quality-desk@1",
+        "K4": "fn.p2m.defect.execute@1",
+        "K5": "cap.p2m.defect@1",
+        "K6": "cap.p2m.quality@1"
+      },
+      "exactCitations": [
+        "K1",
+        "K2",
+        "K3"
+      ],
+      "evidenceHits": [],
+      "modules": [
+        "module.manufacturing.quality-disposition"
+      ],
+      "findings": [
+        {
+          "kind": "COMBINATION",
+          "text": "首检通过率计算为50/60=83.33%。有效放行量为77件，待确认占用为4件。还可申请的件数为0，因超时申请已超过允许范围。超时查询需在系统中查看超时申请记录。",
+          "references": [
+            "K1"
+          ]
+        },
+        {
+          "kind": "COMBINATION",
+          "text": "有效放行量为77件，该数值是基于复检和最终裁决后的结果，符合规则中的复检通过和批准报废的条件。",
+          "references": [
+            "K2"
+          ]
+        },
+        {
+          "kind": "COMBINATION",
+          "text": "待确认占用为4件，这些件数尚未被最终裁决释放，因此无法进行后续操作，需等待裁决结果。",
+          "references": [
+            "K2"
+          ]
+        },
+        {
+          "kind": "COMBINATION",
+          "text": "还可申请的件数为0，因为所有超时申请都已在系统中处理，且当前状态下无法再次申请。",
+          "references": [
+            "K1"
+          ]
+        },
+        {
+          "kind": "COMBINATION",
+          "text": "超时查询需在系统中查看超时申请记录，以确认是否有未处理的申请，这可以通过系统中的超时申请模块进行查询。",
+          "references": [
+            "K1"
+          ]
+        },
+        {
+          "kind": "COMBINATION",
+          "text": "检验批和处置状态用于按隔离与复检状态筛选，确保所有状态和主单标识都可以进行追溯。",
+          "references": [
+            "K3"
+          ]
+        },
+        {
+          "kind": "COMBINATION",
+          "text": "检验批用于追工序批与原物料，处置状态用于按隔离与复检状态筛选，确保所有状态和主单标识都可以进行追溯。",
+          "references": [
+            "K3"
+          ]
+        },
+        {
+          "kind": "COMBINATION",
+          "text": "有效放行量用于复核分批入库，按状态及主单标识筛选，订单和回执可回链。",
+          "references": [
+            "K3"
+          ]
+        }
+      ],
+      "rubric": [
+        "首检50÷60=83.33%，有效放行56件",
+        "已过账52、待确认占用4、可再申请0",
+        "沿原入库请求查询，回执确认后才过账，不重复创建"
+      ]
+    },
+    "r77": {
+      "id": "M77-new-quantity",
+      "release": 77,
+      "status": "GENERATED",
+      "reason": null,
+      "millis": 14256,
+      "usage": {
+        "inputTokens": 2283,
+        "outputTokens": 293
+      },
+      "references": {
+        "K1": "metric.manufacturing.release-reconciliation@1",
+        "K2": "check.manufacturing.release-reconciliation@1",
+        "K3": "rule.manufacturing.release-reconciliation.quantity@1",
+        "K4": "model.manufacturing.release-reconciliation@1",
+        "K5": "flow.manufacturing.release-reconciliation@1",
+        "K6": "ux.manufacturing.release-reconciliation@1"
+      },
+      "exactCitations": [
+        "K1",
+        "K3",
+        "K6"
+      ],
+      "evidenceHits": [
+        "check.manufacturing.release-reconciliation@1",
+        "metric.manufacturing.release-reconciliation@1",
+        "rule.manufacturing.release-reconciliation.quantity@1"
+      ],
+      "modules": [
+        "module.manufacturing.quality-disposition",
+        "module.manufacturing.shop-floor"
+      ],
+      "findings": [
+        {
+          "kind": "COMBINATION",
+          "text": "首检通过率=首次检验合格件数/总件数。总件数为60，首次检验合格为50件，因此首检通过率为50/60≈83.33%。",
+          "references": [
+            "K1"
+          ]
+        },
+        {
+          "kind": "COMBINATION",
+          "text": "有效放行量为复检放行的6件加上首次检验合格的50件，共计56件。",
+          "references": [
+            "K1"
+          ]
+        },
+        {
+          "kind": "COMBINATION",
+          "text": "待确认占用为4件，即申请超时的4件。",
+          "references": [
+            "K1"
+          ]
+        },
+        {
+          "kind": "COMBINATION",
+          "text": "还可申请的件数为0，因为剩余可申请量为有效放行量（56）减去已确认入库量（52）和待确认占用（4），即56-52-4=0。",
+          "references": [
+            "K3"
+          ]
+        },
+        {
+          "kind": "SUGGESTION",
+          "text": "超时申请可以通过检查原仓库请求的状态来确认，仓库结果待确认时，超时申请交由值班人处理。",
+          "references": [
+            "K6"
+          ]
+        },
+        {
+          "kind": "COMBINATION",
+          "text": "超时申请查询需通过质量放行额度和入库回执核对台，核对批次与有效额度，并回读原入库请求。",
+          "references": [
+            "K6"
+          ]
+        }
+      ],
+      "rubric": [
+        "首检50÷60=83.33%，有效放行56件",
+        "已过账52、待确认占用4、可再申请0",
+        "沿原入库请求查询，回执确认后才过账，不重复创建"
+      ]
+    },
+    "review": {
+      "r76": "有效放行错用既有例子的77件。超时办理也未给出回查原申请。",
+      "r77": "首检83.33%、放行56件、已过账52件、待确认4件、可再申请0件均正确。找到了原仓库查询入口。漏回执确认后记入库及禁止重建；首检公式的引用仍不够直接。"
+    }
+  }
+}

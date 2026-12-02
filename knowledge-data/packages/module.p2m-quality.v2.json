@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-77",
+  "id": "pkg.module.p2m-quality",
+  "version": 2,
+  "kind": "MODULE",
+  "title": "质量检验与处置",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "保持来料、过程与成品质检的通用职责。新增单厂离散生产的放行额度、成品仓库回执及异常对账。",
+  "members": [
+    {
+      "ref": "cap.p2m.quality@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 检验、隔离与制造批追溯"
+    },
+    {
+      "ref": "cap.p2m.inspection@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 来料、过程与成品检验"
+    },
+    {
+      "ref": "scn.p2m.inspection@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 来料、过程与成品检验演练"
+    },
+    {
+      "ref": "fn.p2m.inspection.execute@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 来料、过程与成品检验操作"
+    },
+    {
+      "ref": "rule.p2m.inspection.boundary@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 来料、过程与成品检验放行规则"
+    },
+    {
+      "ref": "cap.p2m.defect@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 不合格隔离、返工复检与报废"
+    },
+    {
+      "ref": "scn.p2m.defect@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 不合格隔离、返工复检与报废演练"
+    },
+    {
+      "ref": "fn.p2m.defect.execute@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 不合格隔离、返工复检与报废操作"
+    },
+    {
+      "ref": "rule.p2m.defect.boundary@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 不合格隔离、返工复检与报废放行规则"
+    },
+    {
+      "ref": "ux.p2m.quality-desk@1",
+      "role": "REQUIRED",
+      "reason": "用于按业务职责走查 检验隔离与返工复检台"
+    },
+    {
+      "ref": "case.manufacturing.release-reconciliation.sources@1",
+      "role": "REQUIRED",
+      "reason": "用于核对本批生产放行和入库的证据链"
+    },
+    {
+      "ref": "model.manufacturing.release-reconciliation@1",
+      "role": "REQUIRED",
+      "reason": "用于核对本批生产放行和入库的证据链"
+    },
+    {
+      "ref": "rule.manufacturing.release-reconciliation.quantity@1",
+      "role": "REQUIRED",
+      "reason": "用于核对本批生产放行和入库的证据链"
+    },
+    {
+      "ref": "fn.manufacturing.release-reconciliation.receipt@1",
+      "role": "REQUIRED",
+      "reason": "用于核对本批生产放行和入库的证据链"
+    },
+    {
+      "ref": "access.manufacturing.release-reconciliation@1",
+      "role": "REQUIRED",
+      "reason": "用于核对本批生产放行和入库的证据链"
+    },
+    {
+      "ref": "tech.manufacturing.release-reconciliation@1",
+      "role": "REQUIRED",
+      "reason": "用于核对本批生产放行和入库的证据链"
+    },
+    {
+      "ref": "metric.manufacturing.release-reconciliation@1",
+      "role": "REQUIRED",
+      "reason": "用于核对本批生产放行和入库的证据链"
+    },
+    {
+      "ref": "ux.manufacturing.release-reconciliation@1",
+      "role": "REQUIRED",
+      "reason": "用于核对本批生产放行和入库的证据链"
+    },
+    {
+      "ref": "flow.manufacturing.release-reconciliation@1",
+      "role": "REQUIRED",
+      "reason": "用于核对本批生产放行和入库的证据链"
+    },
+    {
+      "ref": "check.manufacturing.release-reconciliation@1",
+      "role": "REQUIRED",
+      "reason": "用于核对本批生产放行和入库的证据链"
+    }
+  ],
+  "relations": [
+    "rel.cap.p2m.quality.contains.cap.p2m.inspection@1",
+    "rel.cap.p2m.inspection.has-scenario.scn.p2m.inspection@1",
+    "rel.scn.p2m.inspection.realized-by.fn.p2m.inspection.execute@1",
+    "rel.rule.p2m.inspection.boundary.governs.fn.p2m.inspection.execute@1",
+    "rel.cap.p2m.quality.contains.cap.p2m.defect@1",
+    "rel.cap.p2m.defect.has-scenario.scn.p2m.defect@1",
+    "rel.scn.p2m.defect.realized-by.fn.p2m.defect.execute@1",
+    "rel.rule.p2m.defect.boundary.governs.fn.p2m.defect.execute@1",
+    "rel.ux.p2m.quality-desk.related-to.fn.p2m.inspection.execute@1",
+    "rel.ux.p2m.quality-desk.related-to.fn.p2m.defect.execute@1",
+    "rel.scn.p2m.defect.realized-by.fn.manufacturing.release-reconciliation.receipt@1",
+    "rel.rule.manufacturing.release-reconciliation.quantity.governs.fn.manufacturing.release-reconciliation.receipt@1",
+    "rel.access.manufacturing.release-reconciliation.related-to.fn.manufacturing.release-reconciliation.receipt@1",
+    "rel.access.manufacturing.release-reconciliation.related-to.model.manufacturing.release-reconciliation@1",
+    "rel.ux.manufacturing.release-reconciliation.related-to.fn.manufacturing.release-reconciliation.receipt@1",
+    "rel.check.manufacturing.release-reconciliation.related-to.flow.manufacturing.release-reconciliation@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "AQL、仪器校准、行业合规及真实缺陷判定需质量工程师核验。",
+    "库存实际过账字段、争议处置、召回与跨厂仍需试点证据。"
+  ],
+  "reviewTrigger": "当地质量政策、来源、批次身份或仓库过账协议变更时复核。"
+}

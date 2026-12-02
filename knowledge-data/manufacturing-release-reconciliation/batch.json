@@ -1,0 +1,489 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-77",
+  "batchId": "batch.manufacturing-release-reconciliation",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "case.manufacturing.release-reconciliation.sources",
+      "version": 1,
+      "type": "CASE",
+      "title": "质量检验、处置及入库控制的产品对照",
+      "summary": "对照生产汇报之后谁持有检验单、判定量及入库控制，核分配给原批次的适用规则。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.qms",
+        "terminal": "terminal.ops"
+      },
+      "scope": "来料、过程与成品检验、隔离、异常处置和追溯，授权优先于可用库存。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "金蝶云星空产品质检与不良处理、Dynamics 365 的质量单来源、ERPNext 的在制质检和库存提交行为。",
+        "observation": "金蝶产品检验按用途控制入库。Dynamics 365 可按生产单、隔离单和路线工序查看质量单。ERPNext 可为 Job Card 记录在制检验，适用库存行可选择警告或阻止。三个产品都需要查当次配置才能解释真实执行结果。",
+        "limits": "QMS 的放行额度和 WMS 的仓库过账是本专题设计用例。紧急放行、抽样验收、行业合规、连续工序和跨厂另核。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "对照生产汇报之后谁持有检验单、判定量及入库控制，核分配给原批次的适用规则。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "生产汇报生成产品检验单，质检结果按数量类别控制入库。自动生成的是创建状态的入库单，紧急放行另有入口。",
+          "evidence": [
+            {
+              "source": "src.kingdee.product-inspection",
+              "locator": "检验结果及使用策略、生产入库、支持自动入库、紧急放行",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "处理单可从产品检验或自制工序检验等来源生成。有源单的批号和不良数受原单约束，同来源的分录处理量合计校验。",
+          "evidence": [
+            {
+              "source": "src.kingdee.defect-disposition",
+              "locator": "使用前提、字段说明、批号、检验不良数量",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c4",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "质量单可关联生产订单或特定路线工序。生产角色可从当前路线工序查询质量单状态。",
+          "evidence": [
+            {
+              "source": "src.microsoft.d365-quality-orders",
+              "locator": "Quality-order reference types；From production orders",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c5",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "ERPNext 可引用 Job Card 或 Stock Entry。按检验参数记录结果，库存设置影响拒绝后是否阻断。",
+          "evidence": [
+            {
+              "source": "src.frappe.quality-inspection-stops",
+              "locator": "How to create a Quality Inspection，步骤 1–8",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c6",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "固定实现对库存行读取质量单提交状态和检验结论，按对应的 Stop 配置阻断，否则反馈警告。",
+          "evidence": [
+            {
+              "source": "src.erpnext.stock-quality-validation",
+              "locator": "validate_qi_submission、validate_qi_rejection",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "model.manufacturing.release-reconciliation",
+      "version": 1,
+      "type": "DOMAIN_MODEL",
+      "title": "质量放行额度、入库申请与过账凭证",
+      "summary": "保留原工序检验与复检的关系。放行授权限制可用数量，仓库过账才确认成品库存。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.qms",
+        "terminal": "terminal.ops"
+      },
+      "scope": "来料、过程与成品检验、隔离、异常处置和追溯，授权优先于可用库存。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "entities": "生产工单行、工序批、首检与复检、处置裁决及生效修订、放行授权、入库申请、库存过账回执和差异单。",
+        "identity": "授权身份含工厂、工单行、工序批、裁决修订及计量单位。仓库请求标识绑定同一授权和仓库行，保存内容指纹与原库存凭证号。",
+        "invariants": "同一范围内初次受检件数等于终态放行、报废和仍隔离。放行额度只被有效过账或独占的未确认申请消耗。已经入库后发现裁决变化，通过独立隔离或冲回复核原入库，不改历史记录。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "保留原工序检验与复检的关系。放行授权限制可用数量，仓库过账才确认成品库存。"
+        }
+      ]
+    },
+    {
+      "id": "fn.manufacturing.release-reconciliation.receipt",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "按质量授权办理或回查成品入库",
+      "summary": "仓库只依据独立放行授权申请入库，QMS 不代填仓库过账状态。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.qms",
+        "terminal": "terminal.ops"
+      },
+      "scope": "来料、过程与成品检验、隔离、异常处置和追溯，授权优先于可用库存。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "原工单行及工序批、质量授权及裁决版本、仓库与单位、申请数量、此前申请键和库存结果。",
+        "behavior": "首次处理先查授权、余量和岗位范围再发原请求。回执超时保留同一请求及额度预留。使用原请求键查询确认、明确失败或仍未知。",
+        "outcome": "确认后保存唯一仓库过账号。明确失败可在复核后释放额度。结果未知则回显待核、值班角色及查询入口。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "仓库只依据独立放行授权申请入库，QMS 不代填仓库过账状态。"
+        }
+      ]
+    },
+    {
+      "id": "rule.manufacturing.release-reconciliation.quantity",
+      "version": 1,
+      "type": "RULE",
+      "title": "按裁决版本核算可申请入库额度",
+      "summary": "可申请量 = 当前有效放行量 − 已确认入库量 − 已预留待确认量。重复请求回读原结果。收到明确失败并核实未入库后才释放占用。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.qms",
+        "terminal": "terminal.ops"
+      },
+      "scope": "来料、过程与成品检验、隔离、异常处置和追溯，授权优先于可用库存。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "工厂、批次、单位和当前有效授权完全一致，入库申请前能核准放行数量和原单回执。",
+        "decision": "可申请量 = 当前有效放行量 − 已确认入库量 − 已预留待确认量。重复请求回读原结果。收到明确失败并核实未入库后才释放占用。",
+        "counterexample": "不能用原报工量作为可用库存。查询超时、回执丢失或过期裁决继续保持待核。之后才收到旧失效版本的事件时归档原事件，不直接重办或复转。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "可申请量 = 当前有效放行量 − 已确认入库量 − 已预留待确认量。重复请求回读原结果。收到明确失败并核实未入库后才释放占用。"
+        }
+      ]
+    },
+    {
+      "id": "access.manufacturing.release-reconciliation",
+      "version": 1,
+      "type": "ACCESS_PATTERN",
+      "title": "放行、入库及差异复核分权",
+      "summary": "质量工程师、仓库和审计员按工厂、库区与所属工单各自查证。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.qms",
+        "terminal": "terminal.ops"
+      },
+      "scope": "来料、过程与成品检验、隔离、异常处置和追溯，授权优先于可用库存。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "subjects": "质检员登记原测值，质量有权人员批准处置或发放行许可，仓库人员核在本人授权范围内的入库凭证，审计员按配给范围读取差异和历史。",
+        "policy": "同一人可以被授权不同岗位，涉及报废、过账后撤销或更改单据时按企业规则校验独立审批。",
+        "denials": "仓库不得代签质检和修订放行。质检员不得人工标记仓库已过账。未授权看不到其他工厂批次。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "质量工程师、仓库和审计员按工厂、库区与所属工单各自查证。"
+        }
+      ]
+    },
+    {
+      "id": "tech.manufacturing.release-reconciliation",
+      "version": 1,
+      "type": "TECHNIQUE",
+      "title": "回执超时与过期裁决的恢复",
+      "summary": "适用于 QMS 和 WMS 独立提交，任一系统可能遇到超时、重复或晚到。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.qms",
+        "terminal": "terminal.ops"
+      },
+      "scope": "来料、过程与成品检验、隔离、异常处置和追溯，授权优先于可用库存。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "fit": "已发入库申请但无法确认是否成功，或放行裁决新版本与旧回执交叉到达。",
+        "mechanism": "申请方在本地有界事务中以授权修订、申请标识和内容指纹保留数量占用。接收方以原申请标识去重并保持可查询的首个结果。超时查原请求，服务器若已确认则按原入库凭证合账；裁决撤回遇已确认入库时，转有权人处理隔离或冲回。对账任务扫描待核申请和草稿，发现差额时登记当前修订、原凭证和负责人。",
+        "tradeoff": "占用能防止同一额度被并发用两次，但长期未知会卡住后续申请。按明确回执恢复，设置查询时限和人工接管，单独核过账时点与仓库盘点差异。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "适用于 QMS 和 WMS 独立提交，任一系统可能遇到超时、重复或晚到。"
+        }
+      ]
+    },
+    {
+      "id": "metric.manufacturing.release-reconciliation",
+      "version": 1,
+      "type": "METRIC",
+      "title": "核对放行授权使用量及待确认占用",
+      "summary": "对同一质量授权同时展示有效放行、已确认入库、待确认占用和剩余可申请量。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.qms",
+        "terminal": "terminal.ops"
+      },
+      "scope": "来料、过程与成品检验、隔离、异常处置和追溯，授权优先于可用库存。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "population": "按统计截止、工厂、单品、原批次、授权修订和统一件数单位切分。只有当前有效授权及相应原仓库申请进入。",
+        "calculation": "已确认量按唯一库存过账回执求和。待确认占用取仍有独占且未结算的申请行。剩余可申请量取有效放行量减前两项，遇负值生成差异而不视为可用。",
+        "exclusions": "首检与复检不重复计件。先行报废、隔离、草稿和已撤销授权不计放行。确认失败后还未证明未过账的申请继续留在待核。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "对同一质量授权同时展示有效放行、已确认入库、待确认占用和剩余可申请量。"
+        }
+      ]
+    },
+    {
+      "id": "ux.manufacturing.release-reconciliation",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "质量放行额度和入库回执核对台",
+      "summary": "在同一视图按工厂和批号核查原判定、放行量与原仓库应答。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.qms",
+        "terminal": "terminal.ops"
+      },
+      "scope": "来料、过程与成品检验、隔离、异常处置和追溯，授权优先于可用库存。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "在同一视图按工厂和批号核查原判定、放行量与原仓库应答。",
+        "navigation": "质量管理 / 质量放行 / 入库回执核对",
+        "layout": "左侧查工厂、批号或授权。主区域把质量裁决、有效额度、已确认量和待确认占用分别显示，差异条能打开原库存凭证。",
+        "elements": "工单与批号用于核对物料及工序范围。放行授权及版本用于核对生效裁决、单位及额度。已确认入库及凭证用于回读原库存过账。待确认申请占用用于超时后先查原仓库请求。剩余可申请量用于防止重复问询或申请导致超量。",
+        "actions": "核对批次与有效额度。显示当前裁决版本和额度。回读原入库请求。显示原过账号或继续待核，不生成新申请。",
+        "states": "仓库结果待确认。回执尚未返回，不允许另建相同入库申请。。按原仓库请求查状态并保留占用，超时交值班人。。裁决修订已过期。旧授权可能不再可办，结果仅供审计。。打开当前裁决和原库存记录，有历史过账时转差异处理。。",
+        "permissions": "仓库只核本库区及分配批次。质量人员阅本厂原检验。财务及审计仅按角色看必要原凭证。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "在同一视图按工厂和批号核查原判定、放行量与原仓库应答。"
+        }
+      ]
+    },
+    {
+      "id": "flow.manufacturing.release-reconciliation",
+      "version": 1,
+      "type": "FLOW",
+      "title": "从有效质量授权到仓库回执的对账",
+      "summary": "把质量批准、入库申请、已过账、仍未知和差异关闭各交给权威岗位。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.qms",
+        "terminal": "terminal.ops"
+      },
+      "scope": "来料、过程与成品检验、隔离、异常处置和追溯，授权优先于可用库存。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "从同一生产批复检及最终处置到仓库回执收口。只覆盖单厂离散生产成品入库。",
+        "steps": "签发有效放行；按原请求申请并留占用；合账与差异关闭",
+        "branches": "旧批准通知晚到时对照权威裁决，不让旧量覆盖当前额度。；授权版本、工厂、批次及单位一致；原仓库过账回执可核对"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "把质量批准、入库申请、已过账、仍未知和差异关闭各交给权威岗位。"
+        }
+      ]
+    },
+    {
+      "id": "check.manufacturing.release-reconciliation",
+      "version": 1,
+      "type": "CHECK",
+      "title": "48 件分批放行、过账超时和重复消息验收",
+      "summary": "待确认时为 42 件已入库、3 件占用、可申请 0 件。原回执确认才记 45 件，重传只回原结果，旧修订仅归档。48=45 放行+2 报废+1 隔离，初检通过率为 40÷48，复检通过不改首检。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.qms",
+        "terminal": "terminal.ops"
+      },
+      "scope": "来料、过程与成品检验、隔离、异常处置和追溯，授权优先于可用库存。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "构拟生产批 QL-17 全检 48 件，初次合格 40 件。对 8 件不合格品复检与裁决后，5 件批准、2 件报废、1 件仍隔离。原授权批准 45 件，仓库先入库 42 件。最后 3 件申请超时。",
+        "action": "发同键重传与另建申请，模拟旧裁决通知晚到。查原请求和库存回执后确认是否已过账 3 件，并核角色越权与剩余量。",
+        "assertions": "待确认时为 42 件已入库、3 件占用、可申请 0 件。原回执确认才记 45 件，重传只回原结果，旧修订仅归档。48=45 放行+2 报废+1 隔离，初检通过率为 40÷48，复检通过不改首检。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "待确认时为 42 件已入库、3 件占用、可申请 0 件。原回执确认才记 45 件，重传只回原结果，旧修订仅归档。48=45 放行+2 报废+1 隔离，初检通过率为 40÷48，复检通过不改首检。"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.scn.p2m.defect.realized-by.fn.manufacturing.release-reconciliation.receipt",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.p2m.defect@1",
+      "target": "fn.manufacturing.release-reconciliation.receipt@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.manufacturing.release-reconciliation.quantity.governs.fn.manufacturing.release-reconciliation.receipt",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.manufacturing.release-reconciliation.quantity@1",
+      "target": "fn.manufacturing.release-reconciliation.receipt@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.access.manufacturing.release-reconciliation.related-to.fn.manufacturing.release-reconciliation.receipt",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "access.manufacturing.release-reconciliation@1",
+      "target": "fn.manufacturing.release-reconciliation.receipt@1",
+      "reason": "页面按此权限判断对象范围及可回显字段。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.access.manufacturing.release-reconciliation.related-to.model.manufacturing.release-reconciliation",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "access.manufacturing.release-reconciliation@1",
+      "target": "model.manufacturing.release-reconciliation@1",
+      "reason": "页面按此权限判断对象范围及可回显字段。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.manufacturing.release-reconciliation.related-to.fn.manufacturing.release-reconciliation.receipt",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.manufacturing.release-reconciliation@1",
+      "target": "fn.manufacturing.release-reconciliation.receipt@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.manufacturing.release-reconciliation.related-to.flow.manufacturing.release-reconciliation",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.manufacturing.release-reconciliation@1",
+      "target": "flow.manufacturing.release-reconciliation@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.manufacturing.release-reconciliation.related-to.flow.manufacturing.quality.failed-lot",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.manufacturing.release-reconciliation@1",
+      "target": "flow.manufacturing.quality.failed-lot@1",
+      "reason": "从已有不合格隔离与复检进入本次已批准后核对额度的链路。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.manufacturing.release-reconciliation.related-to.flow.p2m.plan-to-manufacture",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.manufacturing.release-reconciliation@1",
+      "target": "flow.p2m.plan-to-manufacture@1",
+      "reason": "按原工单和成品入库凭证衔接生产与库存",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.model.manufacturing.release-reconciliation.related-to.model.p2m.receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "model.manufacturing.release-reconciliation@1",
+      "target": "model.p2m.receipts@1",
+      "reason": "复用原工序与仓库凭证身份，增加放行占用的数据限制。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.access.manufacturing.release-reconciliation.related-to.access.manufacturing.floor.worksite-close",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "access.manufacturing.release-reconciliation@1",
+      "target": "access.manufacturing.floor.worksite-close@1",
+      "reason": "延续工厂及任务权限，说明质检批准和库存过账分权。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.metric.manufacturing.release-reconciliation.related-to.metric.p2m.yield-efficiency",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "metric.manufacturing.release-reconciliation@1",
+      "target": "metric.p2m.yield-efficiency@1",
+      "reason": "原一次良品率继续使用原文定义，新指标用于核可申请入库额度。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.fn.manufacturing.release-reconciliation.receipt.related-to.fn.wms.release-inspected-lot",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "fn.manufacturing.release-reconciliation.receipt@1",
+      "target": "fn.wms.release-inspected-lot@1",
+      "reason": "沿用仓库对实际批范围及质检回执的验证，生产放行额度由当前授权确认。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.manufacturing.release-reconciliation.related-to.check.p2m.closed-lot",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.manufacturing.release-reconciliation@1",
+      "target": "check.p2m.closed-lot@1",
+      "reason": "沿原工单验收保留量纲与过程，增加未知回执和并发额度。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    }
+  ]
+}
