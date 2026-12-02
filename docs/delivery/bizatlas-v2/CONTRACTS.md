@@ -51,3 +51,7 @@
 `GET /api/v2/production/drafts`、`GET /api/v2/production/drafts/{id}` 和 `GET /api/v2/production/drafts/{id}/images/{asset}` 要求 `production.draft.read`。按 JWT 原始发行者和主体查绑定，核对当前工作空间管理员资格及草稿作者。工作空间由 `workspace` 选择，缺省沿用 V1 顺序。
 
 列表返回最近 100 项的工作版次、已保存的内容及精确基准，详情增加图片许可等元数据。旧稿缺少结构化内容块时保留 `blocks: null`。图片返回源 PNG 与 `Cache-Control: no-store`。身份或工作空间失权返回 403，其他作者的草稿、精确基准撤回及缺失素材返回 404。基准状态在同版影子快照中验证，跨服务实时基准披露、草稿保存和审核提交继续迁移。 [R81 证据](SHADOW_VERIFICATION.md#生产工作草稿)
+
+## 本机参考网关
+
+启用 `BIZATLAS_V2_REFERENCE_ROUTES_ENABLED=true` 时，`local-static` 网关转发上述参考搜索、在线图谱和参考插图三个 GET 契约。保留原路径及查询条件，删除三个非权威身份请求头。每个下游使用独立熔断实例，依赖失联时返回 503 和 `REFERENCE_UNAVAILABLE`，权限拒绝沿用原状态。服务地址限于回环。精确成员、关系检查及写命令继续由各内部入口负责。 [运行记录](LOCAL_RUNTIME.md)

@@ -21,7 +21,7 @@ docker compose --env-file v2/.env -f v2/compose.yaml --profile isolated-db up -d
 
 从受限本地配置注入环境变量后，分别运行 `java -jar v2/catalog-service/target/catalog-service-2.0.0-SNAPSHOT.jar` 和 `java -jar v2/gateway/target/bizatlas-gateway-2.0.0-SNAPSHOT.jar`。将 `BIZATLAS_V2_CATALOG_SEED` 指向导出的快照即可装载。相同版本和摘要可重启复用。持对应 OIDC 的只读令牌调用 `/api/v2/catalog/releases/81/modules/module.manufacturing.plm-change`。
 
-本机可使用 `python3 v2/scripts/run-local.py start` 启动三服务配置，或加 `--profile reference` 启动含权威、图谱和资源的六服务配置。键入 `status` 检查就绪，`stop` 停止该实例。 [运行前置与实测](../docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md)
+本机可使用 `python3 v2/scripts/run-local.py start` 启动三服务配置，或加 `--profile reference` 启动含权威、图谱和资源的六服务配置。在 `local-static` 下，六服务模式同时通过 18811 暴露 R81 搜索、图谱与正式登记的参考插图读取。键入 `status` 检查就绪，`stop` 停止该实例。 [运行前置与实测](../docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md)
 
 `identity-local` profile 提供回环 Keycloak 联调，使用 `docker compose --env-file v2/.env -f v2/compose.yaml --profile identity-local up -d keycloak` 启动。专用 MySQL 用户只可管理自身库，导入文件、登录凭据及启动配置由操作者从受限本机文件注入。浏览器客户端使用 Authorization Code + PKCE S256、精确回调 URI、受众 `bizatlas-v2` 和约定 scope。保留 Keycloak 的 `basic` 主体映射，使访问令牌携带稳定 `sub`。将与发现文档一致的 realm 发行者设置为各应用的 `BIZATLAS_V2_ISSUER`。
 

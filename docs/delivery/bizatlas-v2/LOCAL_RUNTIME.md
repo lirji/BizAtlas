@@ -18,4 +18,6 @@ python3 v2/scripts/run-local.py stop
 
 已实测资产摘要错误时启动回滚，随后在同一端口启动六服务。持 JWT 回读 R81 网关目录、检索、成员、两跳图谱及原字节 PNG。停止六服务后启动三服务配置，再两次停止，V1 日常入口依旧回读 R81。证据为 `.runtime/bizatlas-v2/launcher-r81.log` 和 `launcher-r81-receipt.json`。
 
+六服务的 `local-static` 模式为精确目录、R81 参考搜索、两跳图谱和参考 PNG 提供统一回环入口。网关与各读服务分别校验 JWT 及 scope。图谱与图片继续调用内部知识权威核对实际披露权。停止搜索进程后，入口返回 503 和 `REFERENCE_UNAVAILABLE`，图谱继续可读。切回三服务配置时三个扩展路由关闭。复验保存在 `.runtime/bizatlas-v2/gateway-reference-r81.log` 及 `gateway-reference-r81-receipt.json`。 [参考网关契约](CONTRACTS.md#本机参考网关)
+
 该回放使用同一冻结发行和独立的本机拓扑。多环境容器编排、两端同时接流量、迁移对账及最终切换继续按阶段门禁推进。 [分阶段计划](MIGRATION_PLAN.md)

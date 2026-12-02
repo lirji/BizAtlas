@@ -114,6 +114,10 @@ def start(profile, state_file):
     environment["BIZATLAS_V2_CATALOG_ORIGIN"] = f"http://127.0.0.1:{ports['catalog']}"
     if "authority" in ports:
         environment["BIZATLAS_V2_AUTHORITY_ORIGIN"] = f"http://127.0.0.1:{ports['authority']}"
+    environment["BIZATLAS_V2_REFERENCE_ROUTES_ENABLED"] = str(profile == "reference").lower()
+    for name in ("search", "graph", "resource"):
+        if name in ports:
+            environment[f"BIZATLAS_V2_{name.upper()}_ORIGIN"] = f"http://127.0.0.1:{ports[name]}"
     java_home = environment.get("JAVA_HOME")
     java = str(Path(java_home) / "bin/java") if java_home else "java"
     run = secrets.token_hex(10)

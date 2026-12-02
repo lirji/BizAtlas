@@ -54,6 +54,9 @@ resilience4j:
         wait-duration-in-open-state: 5s
         permitted-number-of-calls-in-half-open-state: 2
   timelimiter:
+    configs:
+      default:
+        timeout-duration: 5s
     instances:
       catalog-read:
         timeout-duration: ${BIZATLAS_V2_CATALOG_ROUTE_TIMEOUT:5s}
@@ -91,6 +94,12 @@ spring:
           instances:
             bizatlas-v2-catalog:
               - uri: ${BIZATLAS_V2_CATALOG_ORIGIN:http://127.0.0.1:18812}
+bizatlas:
+  gateway:
+    reference-routes-enabled: ${BIZATLAS_V2_REFERENCE_ROUTES_ENABLED:false}
+    search-origin: ${BIZATLAS_V2_SEARCH_ORIGIN:http://127.0.0.1:18813}
+    graph-origin: ${BIZATLAS_V2_GRAPH_ORIGIN:http://127.0.0.1:18818}
+    resource-origin: ${BIZATLAS_V2_RESOURCE_ORIGIN:http://127.0.0.1:18820}
 ---
 spring:
   config:

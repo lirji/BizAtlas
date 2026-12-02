@@ -3,12 +3,13 @@ package bizatlas.v2.gateway;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.authorization.AllAuthoritiesReactiveAuthorizationManager;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.web.server.ServerHttpSecurity;
 import org.springframework.security.web.server.SecurityWebFilterChain;
 import org.springframework.security.web.server.context.NoOpServerSecurityContextRepository;
 
-/** 只向通过 JWT 校验并具备目录权限的请求开放业务路由。 */
+/** JWT 校验及路由 scope 校验先于转发，工作空间权限由业务服务复核。 */
 @Configuration(proxyBeanMethods = false)
 class GatewaySecurity {
     @Bean
@@ -18,6 +19,11 @@ class GatewaySecurity {
                 .authorizeExchange(exchange -> exchange
                         .pathMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/readiness").permitAll()
                         .pathMatchers(HttpMethod.GET, "/api/v2/catalog/**").hasAuthority("SCOPE_catalog.read")
+                        .pathMatchers(HttpMethod.GET, ReferenceReadRoutes.SEARCH).hasAuthority("SCOPE_catalog.read")
+                        .pathMatchers(HttpMethod.GET, ReferenceReadRoutes.GRAPH).hasAuthority("SCOPE_knowledge.membership.read")
+                        .pathMatchers(HttpMethod.GET, ReferenceReadRoutes.IMAGE).access(
+                                AllAuthoritiesReactiveAuthorizationManager.hasAllAuthorities(
+                                        "SCOPE_knowledge.membership.read", "SCOPE_resource.reference.read"))
                         .anyExchange().denyAll())
                 .oauth2ResourceServer(server -> server.jwt(Customizer.withDefaults()))
                 .build();

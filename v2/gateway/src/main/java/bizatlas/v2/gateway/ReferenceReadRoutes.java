@@ -1,0 +1,70 @@
+package bizatlas.v2.gateway;
+
+import java.net.URI;
+import java.util.Map;
+import java.util.Set;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.cloud.gateway.route.RouteLocator;
+import org.springframework.cloud.gateway.route.builder.GatewayFilterSpec;
+import org.springframework.cloud.gateway.route.builder.RouteLocatorBuilder;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.reactive.function.server.RouterFunction;
+import org.springframework.web.reactive.function.server.RouterFunctions;
+import org.springframework.web.reactive.function.server.ServerResponse;
+
+/** 本机参考入口仅转发已经验收的读契约，内部权威校验仍在下游。 */
+@Configuration(proxyBeanMethods = false)
+@Profile("local-static")
+@ConditionalOnProperty(name = "bizatlas.gateway.reference-routes-enabled", havingValue = "true")
+class ReferenceReadRoutes {
+    static final String SEARCH = "/api/v2/search/reference/releases/{sequence}/modules";
+    static final String GRAPH = "/api/v2/graph/reference/releases/{sequence}/path";
+    static final String IMAGE = "/api/v2/resources/reference/releases/{sequence}/knowledge/{id}/{version}/images/{asset}";
+    private static final String FAILURE = "/internal/reference-unavailable";
+    private static final String FALLBACK = "forward:" + FAILURE;
+    private static final Set<String> DEPENDENCY_FAILURES = Set.of("500", "502", "503", "504");
+
+    /** 三个上游各自熔断，任何一个失败时旁路仍能正常读取。 */
+    @Bean
+    RouteLocator referenceReads(RouteLocatorBuilder routes,
+                                @Value("${bizatlas.gateway.search-origin}") URI search,
+                                @Value("${bizatlas.gateway.graph-origin}") URI graph,
+                                @Value("${bizatlas.gateway.resource-origin}") URI resource) {
+        return routes.routes()
+                .route("reference-search", route -> route.path(SEARCH).and().method(HttpMethod.GET)
+                        .filters(filters -> protect(filters, "reference-search")).uri(loopback(search)))
+                .route("reference-graph", route -> route.path(GRAPH).and().method(HttpMethod.GET)
+                        .filters(filters -> protect(filters, "reference-graph")).uri(loopback(graph)))
+                .route("reference-resource", route -> route.path(IMAGE).and().method(HttpMethod.GET)
+                        .filters(filters -> protect(filters, "reference-resource")).uri(loopback(resource)))
+                .build();
+    }
+
+    /** 失联后提供稳定的无内容错误回执，方便前端决定是否重试。 */
+    @Bean
+    RouterFunction<ServerResponse> referenceFallback() {
+        return RouterFunctions.route().GET(FAILURE, request -> ServerResponse.status(HttpStatus.SERVICE_UNAVAILABLE)
+                .bodyValue(Map.of("code", "REFERENCE_UNAVAILABLE"))).build();
+    }
+
+    private static GatewayFilterSpec protect(GatewayFilterSpec filters, String name) {
+        // Java 路由自行清除非权威身份请求头，保留 JWT 让下游再次验证。
+        return filters.removeRequestHeader("X-User").removeRequestHeader("X-Workspace").removeRequestHeader("X-Tenant")
+                .circuitBreaker(config -> config.setName(name).setFallbackUri(FALLBACK).setStatusCodes(DEPENDENCY_FAILURES));
+    }
+
+    private static URI loopback(URI origin) {
+        if (!"http".equals(origin.getScheme()) || !"127.0.0.1".equals(origin.getHost()) || origin.getPort() < 1024
+                || origin.getPort() > 65535 || origin.getUserInfo() != null || !origin.getPath().isEmpty()
+                || origin.getQuery() != null || origin.getFragment() != null) {
+            throw new IllegalArgumentException("本机参考网关只允许回环服务地址");
+        }
+        return origin;
+    }
+}
