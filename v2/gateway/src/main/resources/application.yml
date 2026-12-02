@@ -80,6 +80,8 @@ resilience4j:
         timeout-duration: ${BIZATLAS_V2_CATALOG_ROUTE_TIMEOUT:5s}
       assistant-graph-explanation:
         timeout-duration: 70s
+      assistant-reference-answer:
+        timeout-duration: 70s
       assistant-calculation:
         timeout-duration: 10s
       reference-knowledge-search:

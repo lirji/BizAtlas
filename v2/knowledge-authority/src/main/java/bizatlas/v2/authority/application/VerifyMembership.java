@@ -88,6 +88,25 @@ public class VerifyMembership {
         return protect(subject, () -> repository.searchDocument(reference));
     }
 
+    /** 助手取得同一授权快照的全部证据，任一版本失效时不返回部分正文。 */
+    public Read<List<AnswerEvidence>> answerEvidence(IdentitySubject subject, List<ExactKnowledge> references) {
+        return protect(subject, () -> {
+            var evidence = new ArrayList<AnswerEvidence>(references.size());
+            for (var reference : references) {
+                var document = repository.searchDocument(reference);
+                if (document == null) {
+                    return null;
+                }
+                String text = document.indexedText();
+                int length = text.codePointCount(0, text.length());
+                int end = text.offsetByCodePoints(0, Math.min(length, AnswerEvidence.MAX_EXCERPT));
+                evidence.add(new AnswerEvidence(reference, document.inputSha256(), document.title(), text.substring(0, end),
+                        document.truncated() || end != text.length()));
+            }
+            return List.copyOf(evidence);
+        });
+    }
+
     /** 全量派生每页按真实发行成员读取，缺少派生正文会在接入层阻止安装。 */
     public Read<List<MembershipRepository.SearchRow>> searchRows(IdentitySubject subject, long sequence, String after, int limit) {
         return protect(subject, () -> repository.hasRelease(sequence) ? repository.searchRows(sequence, after, limit) : null);
@@ -134,5 +153,8 @@ public class VerifyMembership {
 
     public enum Decision { MEMBER, ABSENT, FORBIDDEN, UNAVAILABLE }
     public record Read<T>(Decision decision, T value, long policyEpoch) {}
+    public record AnswerEvidence(ExactKnowledge reference, String inputSha256, String title, String excerpt, boolean truncated) {
+        private static final int MAX_EXCERPT = 300;
+    }
     private record Result<T>(Read<T> read, boolean valid) {}
 }

@@ -32,6 +32,8 @@ class ReferenceReadRoutes {
     static final String IMAGE = "/api/v2/resources/reference/releases/{sequence}/knowledge/{id}/{version}/images/{asset}";
     static final String EXPLANATION = "/api/v2/assistant/reference/graph-explanations";
     static final String CALCULATE = "/api/v2/assistant/reference/releases/{sequence}/calculations/{id}/{version}";
+    static final String ANSWER = "/api/v2/assistant/reference/releases/{sequence}/answers";
+    static final String ANSWER_STREAM = ANSWER + "/stream";
     private static final int EXPLANATION_TIMEOUT_MS = 70_000;
     private static final int CALCULATION_TIMEOUT_MS = 10_000;
     private static final int KNOWLEDGE_SEARCH_TIMEOUT_MS = 10_000;
@@ -82,6 +84,9 @@ class ReferenceReadRoutes {
                 .route("assistant-calculation", route -> route.path(CALCULATE).and().method(HttpMethod.POST)
                         .filters(filters -> protect(filters, "assistant-calculation", "forward:" + ASSISTANT_FAILURE))
                         .metadata(RouteMetadataUtils.RESPONSE_TIMEOUT_ATTR, CALCULATION_TIMEOUT_MS).uri(origin))
+                .route("assistant-reference-answer", route -> route.path(ANSWER, ANSWER_STREAM).and().method(HttpMethod.POST)
+                        .filters(filters -> protect(filters, "assistant-reference-answer", "forward:" + ASSISTANT_FAILURE))
+                        .metadata(RouteMetadataUtils.RESPONSE_TIMEOUT_ATTR, EXPLANATION_TIMEOUT_MS).uri(origin))
                 .build();
     }
 

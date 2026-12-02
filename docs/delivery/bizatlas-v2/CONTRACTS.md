@@ -115,3 +115,9 @@
 `POST /api/v2/assistant/reference/releases/{sequence}/calculations/{id}/{version}` 从助手服务及网关提供同一读取契约。要求 `assistant.calculate` 和 `knowledge.membership.read`，权威端按当前主体与精确发行回读公式。JSON 正文包含 `label` 和 `facts`，上限 8 KiB 与 32 个数值字段。拒绝重复键及额外 JSON 内容。
 
 200 回应带精确 `reference`、`label` 和 `calculation`，其中含数值、单位、算式及待确认的条件。缺输入、除数为零、数值条件冲突及结果越界由 `calculation.status` 表示。参数非法返回 400，缺权返回 401 或 403，知识或公式定义缺失返回 404，四个并发计算占满时返回 429，依赖不可用时返回 503。网关为计算保留独立的 10 秒等待预算。响应禁止缓存。 [验证](ASSISTANT_VERIFICATION.md#网关确定性计算)
+
+## 助手自动全文取证
+
+`POST /api/v2/assistant/reference/releases/{sequence}/answers` 接受包含 1 至 128 字 `question` 的 JSON。助手、搜索与权威使用同一调用者 JWT，要求 `assistant.explain`、`knowledge.membership.read`、`knowledge.search.read` 和 `knowledge.assistant.context`。全文召回后，通过内部 `POST /api/v2/knowledge/reference/releases/{sequence}/answer-evidence` 一次读取最多四个精确版本的标题与至多 300 字摘录。模型选择候选编号，最终返回只使用二次核验的权威摘录和精确引用。没有候选时直接返回 `INSUFFICIENT_EVIDENCE`。检索和图谱解释共享两个模型并发槽，计算单独限额。
+
+同一路径加 `/stream` 使用 `text/event-stream`。`progress` 依次为 `SEARCHING`、`SELECTING_EVIDENCE` 和 `VERIFYING_SOURCES`，无候选时可直接结束搜索。成功的 `answer` 事件包含完整证据和实际 Token。证据撤回返回 409 或在已开始的流中以 `error` 事件交付 `{status,code}`。响应禁止缓存。 [实测](ASSISTANT_VERIFICATION.md#自动全文取证与进度流)

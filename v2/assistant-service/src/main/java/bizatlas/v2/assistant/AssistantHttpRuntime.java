@@ -42,7 +42,7 @@ class AssistantHttpRuntime {
         return http.csrf(csrf -> csrf.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(request -> request
-                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+                        .dispatcherTypeMatchers(DispatcherType.ERROR, DispatcherType.ASYNC).permitAll()
                         .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/readiness").permitAll()
                         .requestMatchers(HttpMethod.POST, AssistantReadApi.PATH).access(
                                 AllAuthoritiesAuthorizationManager.hasAllAuthorities(
@@ -50,6 +50,9 @@ class AssistantHttpRuntime {
                         .requestMatchers(HttpMethod.POST, AssistantReadApi.CALCULATE).access(
                                 AllAuthoritiesAuthorizationManager.hasAllAuthorities(
                                         "SCOPE_assistant.calculate", "SCOPE_knowledge.membership.read"))
+                        .requestMatchers(HttpMethod.POST, AssistantReadApi.ANSWER, AssistantReadApi.ANSWER_STREAM).access(
+                                AllAuthoritiesAuthorizationManager.hasAllAuthorities("SCOPE_assistant.explain",
+                                        "SCOPE_knowledge.membership.read", "SCOPE_knowledge.search.read", "SCOPE_knowledge.assistant.context"))
                         .anyRequest().denyAll())
                 .oauth2ResourceServer(server -> server.jwt(Customizer.withDefaults()))
                 .build();

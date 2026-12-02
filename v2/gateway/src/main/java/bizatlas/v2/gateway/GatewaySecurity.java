@@ -34,6 +34,9 @@ class GatewaySecurity {
                         .pathMatchers(HttpMethod.POST, ReferenceReadRoutes.CALCULATE).access(
                                 AllAuthoritiesReactiveAuthorizationManager.hasAllAuthorities(
                                         "SCOPE_knowledge.membership.read", "SCOPE_assistant.calculate"))
+                        .pathMatchers(HttpMethod.POST, ReferenceReadRoutes.ANSWER, ReferenceReadRoutes.ANSWER_STREAM).access(
+                                AllAuthoritiesReactiveAuthorizationManager.hasAllAuthorities("SCOPE_assistant.explain",
+                                        "SCOPE_knowledge.membership.read", "SCOPE_knowledge.search.read", "SCOPE_knowledge.assistant.context"))
                         .anyExchange().denyAll())
                 .oauth2ResourceServer(server -> server.jwt(Customizer.withDefaults()))
                 .build();
