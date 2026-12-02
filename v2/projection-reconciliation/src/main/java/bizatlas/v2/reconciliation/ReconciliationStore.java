@@ -1,5 +1,6 @@
 package bizatlas.v2.reconciliation;
 
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
@@ -10,6 +11,9 @@ import org.springframework.transaction.support.TransactionTemplate;
 @Service
 class ReconciliationStore {
     private static final int MAX_DISPATCH_ATTEMPTS = 8;
+    private static final String FAILED = "FAILED";
+    private static final String DISPATCH_ERROR = "DISPATCH_ERROR";
+    private static final String LEASE_EXPIRED = "LEASE_EXPIRED";
     private final ReconciliationMapper mapper;
     private final TransactionTemplate transaction;
 
@@ -31,6 +35,10 @@ class ReconciliationStore {
     /** 锁仅持续到领取记录提交，过期后其他进程可以恢复投递。 */
     Claimed claim() {
         return transaction.execute(status -> {
+            var expired = mapper.expired(MAX_DISPATCH_ATTEMPTS);
+            if (!expired.isEmpty()) {
+                mapper.failExpired(expired, LEASE_EXPIRED);
+            }
             var id = mapper.nextOutbox(MAX_DISPATCH_ATTEMPTS);
             if (id == null) {
                 return null;
@@ -54,7 +62,45 @@ class ReconciliationStore {
     }
 
     void postpone(Claimed claimed) {
-        mapper.retry(claimed.requestId(), claimed.token());
+        mapper.retry(claimed.requestId(), claimed.token(), MAX_DISPATCH_ATTEMPTS, DISPATCH_ERROR);
+    }
+
+    /** 已入账回执优先于投递记录，允许处理发送确认丢失后到达的原事件。 */
+    Delivery delivery(String requestId) {
+        requireUuid(requestId);
+        var current = mapper.delivery(requestId);
+        if (current == null) {
+            throw new IllegalArgumentException("未找到参考目录对账请求");
+        }
+        return current;
+    }
+
+    /** 原业务键保持稳定，操作回执与新投递轮次一并提交。 */
+    Replay replay(String requestId, String command, String reason) {
+        requireUuid(requestId);
+        requireUuid(command);
+        if (reason.isBlank() || reason.codePointCount(0, reason.length()) > 200
+                || reason.codePoints().anyMatch(Character::isISOControl)) {
+            throw new IllegalArgumentException("补投递原因需要 1 至 200 个可打印字符");
+        }
+        return transaction.execute(status -> {
+            if (mapper.lockRequest(requestId) == null) {
+                throw new IllegalArgumentException("未找到参考目录对账请求");
+            }
+            var previous = mapper.findReplay(requestId, command);
+            if (previous != null) {
+                if (!previous.reason().equals(reason)) {
+                    throw new IllegalArgumentException("补投递操作标识已用于不同原因");
+                }
+                return previous;
+            }
+            var current = delivery(requestId);
+            if (!FAILED.equals(current.state()) || mapper.requeue(requestId) != 1) {
+                throw new IllegalStateException("只有耗尽且未入账的请求可补投递");
+            }
+            mapper.recordReplay(requestId, command, current.replayGeneration() + 1, current.lastFailureCode(), reason);
+            return mapper.findReplay(requestId, command);
+        });
     }
 
     /** 到达消息必须与该数据库中的请求一致，已入账的事件直接提交消费位点。 */
@@ -80,6 +126,17 @@ class ReconciliationStore {
         }
     }
 
+    private static void requireUuid(String id) {
+        if (id == null || !UUID.fromString(id).toString().equals(id)) {
+            throw new IllegalArgumentException("需要标准 UUID 标识");
+        }
+    }
+
     record Claimed(String requestId, String token) {}
     record ProjectionCounts(int total, int matching) {}
+    record Delivery(String requestId, String state, long attemptCount, long totalAttempts, long replayGeneration,
+                    String lastFailureCode, LocalDateTime availableAt, LocalDateTime publishedAt,
+                    LocalDateTime failedAt, LocalDateTime completedAt) {}
+    record Replay(String requestId, String commandId, long replayGeneration, String previousFailureCode,
+                  String reason, LocalDateTime replayedAt) {}
 }

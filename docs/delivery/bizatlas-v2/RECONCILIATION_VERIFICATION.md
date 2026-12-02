@@ -6,7 +6,13 @@
 - 消费时核对消息键、事件版本和数据库中的原请求。Elasticsearch 在一次搜索响应返回总数量与精确发行及摘要的命中数量。对账结果和 Inbox 一次提交，再确认 MQ 位点。
 - 实际 RocketMQ 5.5.1、MySQL 8.4.11、Elasticsearch 9.4.8 联调通过。重复登记和变更来源用例验证原记录只保留一份。消息服务失联后恢复发布，搜索失联时保留未消费位点，搜索恢复后核对 175/175，重复消息只保留一个业务结果和 Inbox 回执。
 
-使用发布的 RocketMQ 二进制，校对官方 SHA-512。隔离 Docker 容器只映射必要的回环端口。系统级死信处置、治理发行和跨存储水位仍待接入。运行证据见 `.runtime/bizatlas-v2/reconciliation-r81-retry.log` 和 `reconciliation-r81-final.log`。 [Apache RocketMQ 发布](https://rocketmq.apache.org/download/)
+使用发布的 RocketMQ 二进制，校对官方 SHA-512。隔离 Docker 容器只映射必要的回环端口。消费端死信处置、治理发行和跨存储水位继续实施。运行证据见 `.runtime/bizatlas-v2/reconciliation-r81-retry.log` 和 `reconciliation-r81-final.log`。 [Apache RocketMQ 发布](https://rocketmq.apache.org/download/)
+
+## 投递耗尽与人工补投
+
+第八次发送失败记录 `DISPATCH_ERROR`，最后一次领取在没有确认的情况下过期记为 `LEASE_EXPIRED`。轮次次数、累计次数和最近失败均可用 `status <request-id>` 查询。`replay <request-id> <command-id> <reason>` 仅接受耗尽且尚未入账的请求。命令与补投审计在同一事务提交，同键同理由返回原回执，同键异参拒绝。每轮继续使用同一消息业务键。出现确认丢失后到达的原事件时，已入账业务回执优先。
+
+真实 MySQL 从 V001 升级后保存已有的八次尝试，并确认最后一次租约耗尽。另一个 R81 请求实际调用 RocketMQ 八次，使用回环未监听端口验证失联。演练只推进隔离库的下次可领时间，以较短时间覆盖八次发送。故意去掉审计写权限，验证更新和审计一并回滚。两个进程并发使用同键只提交一个回执。恢复实际 RocketMQ 后第九次领取完成发送，Elasticsearch 核对 175/175，仅一条 Inbox。模拟发送确认丢失后，已有业务回执仍为 `COMPLETED` 并拒绝新补投。证据为 `.runtime/bizatlas-v2/reconciliation-replay-r81.log` 及同名 `-receipt.json`。
 
 ## 实际调度
 

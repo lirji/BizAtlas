@@ -2,7 +2,7 @@ package bizatlas.v2.reconciliation;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
+import java.util.Map;
 
 import org.apache.rocketmq.client.consumer.DefaultLitePullConsumer;
 import org.apache.rocketmq.client.producer.DefaultMQProducer;
@@ -20,6 +20,8 @@ public class ReferenceReconciliation {
     private static final String TOPIC = "bizatlas_v2_reference_reconciliation";
     private static final String PRODUCER = "bizatlas_v2_projection_outbox";
     private static final String CONSUMER = "bizatlas_v2_projection_reconciliation";
+    private static final Map<String, Integer> COMMAND_ARGUMENTS = Map.of(
+            "enqueue", 3, "dispatch", 1, "consume", 1, "serve", 1, "status", 2, "replay", 4);
 
     /** 只连接隔离 V2 专用库。每次执行最多领取一个批次。 */
     public static void main(String[] args) throws Exception {
@@ -27,9 +29,9 @@ public class ReferenceReconciliation {
         if (!jdbc.matches("jdbc:mysql://(127\\.0\\.0\\.1|host\\.docker\\.internal):[0-9]{1,5}/bizatlas_v2_reconciliation[a-z0-9_]*(\\?connectionTimeZone=UTC)?")) {
             throw new IllegalArgumentException("对账数据源须为本机独立 V2 库");
         }
-        if (args.length == 0 || !List.of("enqueue", "dispatch", "consume", "serve").contains(args[0])
-                || ("enqueue".equals(args[0]) ? args.length != 3 : args.length != 1)) {
-            throw new IllegalArgumentException("参数为 enqueue <request-id> <snapshot>、dispatch、consume 或 serve");
+        if (args.length == 0 || args.length != COMMAND_ARGUMENTS.getOrDefault(args[0], 0)) {
+            throw new IllegalArgumentException("参数为 enqueue <request-id> <snapshot>、dispatch、consume、serve、"
+                    + "status <request-id> 或 replay <request-id> <command-id> <reason>");
         }
         var app = new SpringApplication(ReferenceReconciliation.class);
         app.setWebApplicationType(WebApplicationType.NONE);
@@ -55,6 +57,8 @@ public class ReferenceReconciliation {
                     }
                 }
                 case "consume" -> System.out.println(consume(store, json));
+                case "status" -> System.out.println(json.writeValueAsString(store.delivery(args[1])));
+                case "replay" -> System.out.println(json.writeValueAsString(store.replay(args[1], args[2], args[3])));
                 default -> throw new IllegalStateException();
             }
         }

@@ -1,5 +1,7 @@
 package bizatlas.v2.reconciliation;
 
+import java.util.List;
+
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -10,10 +12,18 @@ interface ReconciliationMapper {
     ReconciliationRequest lockRequest(@Param("id") String id);
     ReconciliationRequest findRequest(@Param("id") String id);
     void createOutbox(@Param("id") String id, @Param("type") String type);
+    List<String> expired(@Param("maxAttempts") int maxAttempts);
+    void failExpired(@Param("ids") List<String> ids, @Param("failureCode") String failureCode);
     String nextOutbox(@Param("maxAttempts") int maxAttempts);
     int claim(@Param("id") String id, @Param("token") String token);
     int published(@Param("id") String id, @Param("token") String token);
-    int retry(@Param("id") String id, @Param("token") String token);
+    void retry(@Param("id") String id, @Param("token") String token, @Param("maxAttempts") int maxAttempts,
+               @Param("failureCode") String failureCode);
+    ReconciliationStore.Delivery delivery(@Param("id") String id);
+    ReconciliationStore.Replay findReplay(@Param("id") String id, @Param("command") String command);
+    int requeue(@Param("id") String id);
+    void recordReplay(@Param("id") String id, @Param("command") String command, @Param("generation") long generation,
+                      @Param("failureCode") String failureCode, @Param("reason") String reason);
     boolean received(@Param("id") String id);
     void saveReceipt(@Param("id") String id, @Param("indexed") int indexed, @Param("matched") int matched);
     void receive(@Param("id") String id, @Param("type") String type);
