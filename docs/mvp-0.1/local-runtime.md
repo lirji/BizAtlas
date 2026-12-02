@@ -23,3 +23,5 @@
 本次工作数据定位见 [R70–73 运行验收](../delivery/bizatlas-v1/DELIVERY_STATUS.md#r7073-行业方案存量质量与日常入口)。
 
 R74–75 沿 `bizatlas_daily` 顺序安装。在 `acceptance` 用同一发行验证包、规划、网页和 MCP 后，执行日常备份及重启。R75 日常和验收的种子摘要前缀均为 `be108cb322a7245e`。升级前后核对项目、快照、助手会话与消息、工作台任务、知识草稿和草稿图片的行数与摘要。日常备份路径和核对回执在 `.runtime/industry-quality/`，备份包含本机工作数据。 [R74–75 验收回执](../delivery/bizatlas-v1/DELIVERY_STATUS.md#r7475-餐饮教育培训与行业方案入口)
+
+R76 在 `dev` 隔离数据库完成实际安装、规划、MCP 与浏览器验证后，顺序安装到 `bizatlas_daily`。日常与隔离实例的摘要前缀同为 `619ef86a0e02d354`。本机日常访问地址仍是 15173。验收记录位于 `.runtime/post-r75-quality/`，包括备份位置、升级前后工作数据摘要和日志。 [R76 验收](../delivery/bizatlas-v1/DELIVERY_STATUS.md#r76-旅游住宿与存量复核)
