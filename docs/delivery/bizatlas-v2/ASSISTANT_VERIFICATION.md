@@ -99,4 +99,8 @@ R73 八题在 V1 同发行、同题集的历史回执为前四 2/8、前六 4/8�
 
 单独在每题预登记的正确模块内查询，模块内全文排序前四为 4/8。模块识别和模块内排序均有缺口。本次试验独立于网关运行，直接读取隔离索引。逐题对照见 `.runtime/bizatlas-v2/reference-module-ranking/receipt.json`。
 
+在相同隔离索引上，本机 `qwen3:8b` 把 12 个原问题改写为通用业务关键词，实际使用 1,652 输入及 537 输出 Token。保留原文命中的前两条，再从改写后的全库或模块成员查询补候选，两种做法在 R73 分别为 1/8，在 R80/R81 均为 4/4。改写命中的题与上面的模块试验不同。观察结果后把两路各取一条合成，R73 为 2/8。该数值只用于提出候选方案，需要独立题集、全链路证据及并发复验。单机交替加载生成和向量模型时曾触发 30 秒请求超时，分开完成改写后以已加载的向量模型复跑成功。 [试验范围](SEARCH_VERIFICATION.md#参考知识全文基线)
+
+改写及合成结果保存在 `.runtime/bizatlas-v2/rewrite-receipt.json` 和 `.runtime/bizatlas-v2/reference-module-ranking/posthoc-combination-receipt.json`。
+
 逐题结果为 `.runtime/bizatlas-v2/v2-answer-evaluation-r73-bm25-before.json`、`v2-answer-evaluation-r80-holdout.json` 和 `v2-answer-evaluation-r81-holdout.json`。汇总为 `v2-answer-evaluation-summary.json`，R73 精确证据回读为 `reference-ranking-r73-analysis.log`。
