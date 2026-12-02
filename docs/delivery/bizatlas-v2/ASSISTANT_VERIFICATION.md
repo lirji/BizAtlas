@@ -85,4 +85,6 @@ HTTP 使用已验签的实际调用者令牌，验证两级 scope 与图谱权�
 
 R73 八题在 V1 同发行、同题集的历史回执为前四 2/8、前六 4/8。R73 的 16 个预定证据均能在 V2 全文索引精确回读，当前排序多召回相邻场景而遗漏指定证据。R80/R81 四题共使用 3,649 输入与 55 输出 Token，四题均有指定证据，只有两题选齐。以上指标衡量证据召回与筛选。完整业务答案、业务条件和计算正确性仍沿各自验收集验证。R73 召回差距列入切流门禁。 [V1 逐题回执](../bizatlas-v1/business-acceptance/results-f02-r81.json)
 
+对全部 2,136 张 R73 知识卡做离线汉字片段诊断。试验排序的标题与示例正文前四为 1/8，加入同版本的知识摘要和适用范围后仍为 1/8。摘要改动未进入在线排序。该诊断的逐题结果保存在 `.runtime/bizatlas-v2/reference-metadata-r73-analysis.log`。
+
 逐题结果为 `.runtime/bizatlas-v2/v2-answer-evaluation-r73-bm25-before.json`、`v2-answer-evaluation-r80-holdout.json` 和 `v2-answer-evaluation-r81-holdout.json`。汇总为 `v2-answer-evaluation-summary.json`，R73 精确证据回读为 `reference-ranking-r73-analysis.log`。
