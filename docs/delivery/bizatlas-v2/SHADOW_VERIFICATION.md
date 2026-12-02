@@ -31,6 +31,10 @@ Keycloak 26.8.2 使用独立 MySQL 库。浏览器经 Authorization Code + PKCE 
 
 补齐专用账号权限后，同键并发提交返回完全相同的回执，仅落一条治理决定、一条审计及一条待发事件。异参重试返回 409。提交后成员返回 404，历史清单仍保留精确引用，原 R81 影子库未变。事件实际投递与搜索、图谱消费继续实施。证据为 `.runtime/bizatlas-v2/governance-r81-final.log` 与 `governance-r81-receipt.json`。 [接口](CONTRACTS.md#审核撤回迁移演练)
 
+## 批准与退回演练
+
+在独立 R81 副本放入三份构拟送审快照。验证缺 scope、读者、错误命令键和找不到审核单的拒绝。作者及同一人员的另一个账号均不能批准带授权素材的审核单，独立人员可批准。素材缺失时拒绝批准。撤去审计写权限时整个决定回滚。恢复权限后，并发同键返回同一回执，异参和非法状态拒绝。使用新的命令退回后，旧命令仍回读原批准回执，冻结快照保持原版次。R81 实际成员回读通过，撤回事务回归通过。证据为 `.runtime/bizatlas-v2/governance-decision-r81.log`、`governance-decision-r81-receipt.json` 和 `governance-withdrawal-regression-r81.log`。 [契约](CONTRACTS.md#审核决定迁移演练)
+
 ## 规划与历史修订
 
 从已核对的 R81 副本复制项目、项目快照及四张身份和授权依赖表。规划服务专用 MySQL 账号仅获 SELECT。真实项目所有者通过隔离 JWT 访问 V2，同一人的 20 项列表与 V1 接口完全一致，抽取项目历史修订 1 和当前修订 2 的 JSON 上下文等值。

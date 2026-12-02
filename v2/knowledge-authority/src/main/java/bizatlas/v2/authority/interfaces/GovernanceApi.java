@@ -2,7 +2,9 @@ package bizatlas.v2.authority.interfaces;
 
 import java.util.UUID;
 
+import bizatlas.v2.authority.application.DecideReview;
 import bizatlas.v2.authority.application.WithdrawReview;
+import bizatlas.v2.authority.domain.ReviewDecision;
 import bizatlas.v2.authority.domain.ReviewWithdrawal;
 import bizatlas.v2.authority.GovernanceSandbox;
 import org.springframework.beans.factory.annotation.Value;
@@ -21,17 +23,21 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
-/** 隔离副本中迁移首条治理命令，真实空间管理权由权威层二次核对。 */
+/** 隔离副本中的治理命令，真实空间管理权由权威层二次核对。 */
 @RestController
 @ConditionalOnProperty(prefix = "bizatlas.authority.governance", name = "enabled", havingValue = "true")
 class GovernanceApi {
     static final String WITHDRAW_PATH = "/api/v2/knowledge/reference/governance/reviews/{reviewId}/withdraw";
     static final String WITHDRAW_SCOPE = "SCOPE_knowledge.review.withdraw";
-    private final WithdrawReview useCase;
+    static final String DECISION_PATH = "/api/v2/knowledge/reference/governance/reviews/{reviewId}/decision";
+    static final String DECISION_SCOPE = "SCOPE_knowledge.review.decide";
+    private final WithdrawReview withdrawals;
+    private final DecideReview decisions;
 
-    GovernanceApi(WithdrawReview useCase, @Value("${spring.datasource.url}") String database) {
+    GovernanceApi(WithdrawReview withdrawals, DecideReview decisions, @Value("${spring.datasource.url}") String database) {
         GovernanceSandbox.requireDatabase(database);
-        this.useCase = useCase;
+        this.withdrawals = withdrawals;
+        this.decisions = decisions;
     }
 
     /** 用规范命令键和当前身份提交撤回，返回精确失效事件回执。 */
@@ -41,18 +47,38 @@ class GovernanceApi {
         var subject = AuthorityApi.identity(user);
         ReviewWithdrawal command;
         try {
-            UUID requestKey = UUID.fromString(key);
-            if (!requestKey.toString().equalsIgnoreCase(key)) {
-                throw new IllegalArgumentException();
-            }
-            command = new ReviewWithdrawal(reviewId, requestKey, input.reason());
+            command = new ReviewWithdrawal(reviewId, commandKey(key), input.reason());
         } catch (IllegalArgumentException invalid) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "撤回需要审核单、命令键及有效理由");
         }
-        return useCase.execute(subject, command);
+        return withdrawals.execute(subject, command);
     }
 
     record Input(String reason) {}
+
+    /** 提交批准或退回，快照及插图引用保持为送审时的精确版本。 */
+    @PostMapping(DECISION_PATH)
+    DecideReview.Receipt decide(@AuthenticationPrincipal Jwt user, @PathVariable long reviewId,
+                                @RequestHeader("Idempotency-Key") String key, @RequestBody DecisionInput input) {
+        var subject = AuthorityApi.identity(user);
+        ReviewDecision command;
+        try {
+            command = new ReviewDecision(reviewId, commandKey(key), input.action(), input.reason());
+        } catch (IllegalArgumentException invalid) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "审核需要审核单、命令键、决定及有效理由");
+        }
+        return decisions.execute(subject, command);
+    }
+
+    record DecisionInput(ReviewDecision.Action action, String reason) {}
+
+    private static UUID commandKey(String key) {
+        UUID canonical = UUID.fromString(key);
+        if (!canonical.toString().equalsIgnoreCase(key)) {
+            throw new IllegalArgumentException();
+        }
+        return canonical;
+    }
 
     @ExceptionHandler(WithdrawReview.Rejected.class)
     ResponseEntity<Void> rejected(WithdrawReview.Rejected rejection) {
@@ -60,6 +86,17 @@ class GovernanceApi {
             case FORBIDDEN -> HttpStatus.FORBIDDEN;
             case MISSING -> HttpStatus.NOT_FOUND;
             case CONFLICT -> HttpStatus.CONFLICT;
+        };
+        return ResponseEntity.status(status).build();
+    }
+
+    @ExceptionHandler(DecideReview.Rejected.class)
+    ResponseEntity<Void> rejectedDecision(DecideReview.Rejected rejection) {
+        HttpStatus status = switch (rejection.problem()) {
+            case FORBIDDEN -> HttpStatus.FORBIDDEN;
+            case MISSING -> HttpStatus.NOT_FOUND;
+            case CONFLICT -> HttpStatus.CONFLICT;
+            case REVIEW_ASSETS -> HttpStatus.UNPROCESSABLE_CONTENT;
         };
         return ResponseEntity.status(status).build();
     }

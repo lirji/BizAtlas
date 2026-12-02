@@ -26,9 +26,9 @@
         LEFT JOIN knowledge_item k ON k.id=v.item_id AND k.workspace_id=r.workspace_id
         WHERE r.workspace_id=#{actor.workspaceId} AND r.id=#{reviewId}
     </select>
-    <update id="withdrawReview">
+    <update id="transitionReview">
         UPDATE editor_review SET status=#{to}, reason=#{reason}
-        WHERE workspace_id=#{actor.workspaceId} AND id=#{review.reviewId} AND status=#{from}
+        WHERE workspace_id=#{actor.workspaceId} AND id=#{reviewId} AND status=#{from}
     </update>
     <update id="withdrawVersion">
         UPDATE knowledge_version SET state=#{state}, lock_version=lock_version + 1
@@ -51,5 +51,28 @@
              version_no,origin_sequence,policy_epoch,created_at)
         VALUES (#{receipt.eventId},#{eventType},#{actor.workspaceId},#{actor.accountId},#{key},#{digest},
                 #{receipt.reviewId},#{receipt.knowledgeId},#{receipt.version},#{receipt.sequence},#{receipt.policyEpoch},UTC_TIMESTAMP(6))
+    </insert>
+    <select id="previousDecision" resultType="bizatlas.v2.authority.application.GovernanceRepository$RecordedDecision">
+        SELECT request_sha AS digest, JSON_UNQUOTE(JSON_EXTRACT(details, '$.status')) AS status,
+            JSON_UNQUOTE(JSON_EXTRACT(details, '$.reason')) AS reason
+        FROM audit_event
+        WHERE workspace_id=#{actor.workspaceId} AND actor_id=#{actor.accountId} AND command_key=#{key}
+          AND action_code IN ('EDITOR_REVIEW_APPROVE','EDITOR_REVIEW_REJECT')
+    </select>
+    <select id="reviewForDecision" resultType="bizatlas.v2.authority.application.GovernanceRepository$ReviewForDecision">
+        SELECT r.status, EXISTS (
+            SELECT 1
+            FROM JSON_TABLE(r.asset_ids, '$[*]' COLUMNS (asset_id CHAR(36) PATH '$')) AS asset
+            LEFT JOIN draft_illustration i ON i.workspace_id=r.workspace_id AND i.author_account_id=r.author_account_id
+                AND i.draft_id=r.draft_id AND i.id=CAST(asset.asset_id AS CHAR CHARACTER SET ascii) COLLATE ascii_bin
+            WHERE i.id IS NULL OR (i.reuse_code='LICENSED' AND author.person_key=#{actor.personKey})
+        ) AS approval_blocked
+        FROM editor_review r JOIN account author ON author.id=r.author_account_id
+        WHERE r.workspace_id=#{actor.workspaceId} AND r.id=#{reviewId}
+    </select>
+    <insert id="auditDecision">
+        INSERT INTO audit_event (workspace_id,actor_id,action_code,target_ref,command_key,request_sha,result_ref,details)
+        VALUES (#{actor.workspaceId},#{actor.accountId},#{action},#{receipt.reviewId},#{key},#{digest},#{receipt.status},
+                JSON_OBJECT('status',#{receipt.status},'reason',#{receipt.reason}))
     </insert>
 </mapper>

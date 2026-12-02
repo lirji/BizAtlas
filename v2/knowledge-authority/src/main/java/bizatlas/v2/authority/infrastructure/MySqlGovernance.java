@@ -2,12 +2,14 @@ package bizatlas.v2.authority.infrastructure;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 
+import bizatlas.v2.authority.application.DecideReview;
 import bizatlas.v2.authority.application.GovernanceRepository;
 import bizatlas.v2.authority.application.WithdrawReview;
 import bizatlas.v2.authority.application.WithdrawReview.Problem;
 import bizatlas.v2.authority.application.WithdrawReview.Rejected;
 import bizatlas.v2.authority.domain.ExactKnowledge;
 import bizatlas.v2.authority.domain.IdentitySubject;
+import bizatlas.v2.authority.domain.ReviewDecision;
 import bizatlas.v2.authority.domain.ReviewWithdrawal.ReviewState;
 import org.springframework.stereotype.Repository;
 
@@ -44,7 +46,7 @@ class MySqlGovernance implements GovernanceRepository {
 
     @Override
     public void revoke(Administrator actor, Review review, String reason) {
-        if (mapper.withdrawReview(actor, review, ReviewState.RELEASED.code, ReviewState.WITHDRAWN.code, reason) != 1
+        if (mapper.transitionReview(actor, review.reviewId(), ReviewState.RELEASED.code, ReviewState.WITHDRAWN.code, reason) != 1
                 || mapper.withdrawVersion(review, ReviewState.WITHDRAWN.code) != 1) {
             throw new Rejected(Problem.CONFLICT);
         }
@@ -57,6 +59,27 @@ class MySqlGovernance implements GovernanceRepository {
                 || mapper.audit(actor, key, digest, AUDIT_ACTION, receipt) != 1
                 || mapper.outbox(actor, key, digest, EVENT_TYPE, receipt) != 1) {
             throw new IllegalStateException("未能保存完整的治理撤回回执");
+        }
+    }
+
+    @Override
+    public RecordedDecision previousDecision(Administrator actor, String commandKey) {
+        return mapper.previousDecision(actor, commandKey);
+    }
+
+    @Override
+    public ReviewForDecision reviewForDecision(Administrator actor, long reviewId) {
+        return mapper.reviewForDecision(actor, reviewId);
+    }
+
+    @Override
+    public void recordDecision(Administrator actor, ReviewDecision command, String from, byte[] digest,
+                               DecideReview.Receipt receipt) {
+        if (mapper.transitionReview(actor, command.reviewId(), from, receipt.status(), receipt.reason()) != 1) {
+            throw new DecideReview.Rejected(DecideReview.Problem.CONFLICT);
+        }
+        if (mapper.auditDecision(actor, command.key().toString(), digest, command.action().auditCode, receipt) != 1) {
+            throw new IllegalStateException("未能保存完整的审核决定回执");
         }
     }
 }
