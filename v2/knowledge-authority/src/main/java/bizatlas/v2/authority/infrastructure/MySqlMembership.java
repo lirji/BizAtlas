@@ -1,6 +1,7 @@
 package bizatlas.v2.authority.infrastructure;
 
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 
 import bizatlas.v2.authority.application.MembershipRepository;
 import bizatlas.v2.authority.domain.ExactKnowledge;
@@ -60,5 +61,15 @@ class MySqlMembership implements MembershipRepository {
     @Override
     public SearchDocument searchDocument(ExactKnowledge reference) {
         return mapper.searchDocument(ExactKnowledge.WORKSPACE, ExactKnowledge.CHANNEL, reference);
+    }
+
+    @Override
+    public boolean hasRelease(long sequence) {
+        return mapper.hasRelease(ExactKnowledge.WORKSPACE, ExactKnowledge.CHANNEL, sequence);
+    }
+
+    @Override
+    public List<ExactKnowledge> members(long sequence, List<ExactKnowledge> references) {
+        return mapper.members(ExactKnowledge.WORKSPACE, ExactKnowledge.CHANNEL, sequence, references);
     }
 }

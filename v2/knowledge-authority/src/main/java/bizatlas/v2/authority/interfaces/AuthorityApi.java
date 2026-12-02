@@ -1,6 +1,7 @@
 package bizatlas.v2.authority.interfaces;
 
 import java.util.List;
+import java.util.Set;
 
 import bizatlas.v2.authority.application.MembershipRepository;
 import bizatlas.v2.authority.application.VerifyMembership;
@@ -41,6 +42,8 @@ class AuthorityApi {
     private static final String READ_SCOPE = "SCOPE_knowledge.membership.read";
     private static final String DOCUMENT = ROOT + "/{sequence}/search-documents/{id}/{version}";
     private static final String PROJECTION_SCOPE = "SCOPE_knowledge.projection.read";
+    private static final String MEMBER_BATCH = ROOT + "/{sequence}/memberships/verify";
+    private static final int MAX_MEMBER_BATCH = 25;
     private final VerifyMembership useCase;
     private final ObjectMapper json;
 
@@ -131,6 +134,28 @@ class AuthorityApi {
                 .body(new SearchDocumentReceipt(reference, read.policyEpoch(), read.value()));
     }
 
+    /** 每次检索按当前调用者、请求发行和统一策略修订过滤精确候选。 */
+    @PostMapping(MEMBER_BATCH)
+    ResponseEntity<MembershipBatchReceipt> verifyMembers(@AuthenticationPrincipal Jwt user, @PathVariable String sequence,
+                                                          @RequestBody MembershipBatchInput input) {
+        long release;
+        List<ExactKnowledge> candidates;
+        try {
+            release = ExactKnowledge.parseNumber(sequence);
+            if (input.references() == null || input.references().size() > MAX_MEMBER_BATCH) {
+                throw new IllegalArgumentException("精确候选最多接受 25 项");
+            }
+            candidates = input.references().stream().map(candidate -> ExactKnowledge.parseReference(release, candidate)).distinct().toList();
+        } catch (IllegalArgumentException invalid) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, invalid.getMessage());
+        }
+        var checked = useCase.verifyMembers(identity(user), release, candidates);
+        requireVisible(checked.decision());
+        var accepted = Set.copyOf(checked.value());
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .body(new MembershipBatchReceipt(release, checked.policyEpoch(), candidates.stream().filter(accepted::contains).toList()));
+    }
+
     static IdentitySubject identity(Jwt user) {
         try {
             return new IdentitySubject(user.getClaimAsString("iss"), user.getSubject());
@@ -153,6 +178,8 @@ class AuthorityApi {
     record IllustrationReceipt(long sequence, String knowledgeId, long version, String assetId, String reuse) {}
     record CalculationReceipt(ExactKnowledge reference, JsonNode definition) {}
     record SearchDocumentReceipt(ExactKnowledge reference, long policyEpoch, MembershipRepository.SearchDocument document) {}
+    record MembershipBatchInput(List<String> references) {}
+    record MembershipBatchReceipt(long sequence, long policyEpoch, List<ExactKnowledge> members) {}
 
     /** 权威库失联时不给出任何可当作成员确认使用的响应。 */
     @ExceptionHandler({DataAccessException.class, CannotCreateTransactionException.class})
@@ -173,6 +200,7 @@ class AuthorityApi {
                             .requestMatchers(HttpMethod.GET, DOCUMENT).hasAuthority(PROJECTION_SCOPE)
                             .requestMatchers(HttpMethod.GET, ROOT + "/**").hasAuthority(READ_SCOPE)
                             .requestMatchers(HttpMethod.POST, ROOT + "/*/paths/verify").hasAuthority(READ_SCOPE)
+                            .requestMatchers(HttpMethod.POST, MEMBER_BATCH).hasAuthority(READ_SCOPE)
                             .requestMatchers(HttpMethod.POST, GovernanceApi.WITHDRAW_PATH).hasAuthority(GovernanceApi.WITHDRAW_SCOPE)
                             .requestMatchers(HttpMethod.POST, GovernanceApi.DECISION_PATH).hasAuthority(GovernanceApi.DECISION_SCOPE)
                             .requestMatchers(HttpMethod.POST, GovernanceApi.RELEASE_PATH).hasAuthority(GovernanceApi.RELEASE_SCOPE)

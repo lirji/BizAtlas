@@ -41,4 +41,10 @@
 
 用 `v2/elasticsearch/knowledge-publication-index.json` 建立独立 `bizatlas-v2-knowledge-sandbox-*` 索引。为投影器发放仅限该索引的 `create_doc` 和 `read` API Key。配置实际回环 Elasticsearch、权威、RocketMQ，注入带 `knowledge.projection.read` 的内部令牌后运行 `search-service` 制品的 `consume-publication` 命令。索引保存精确发行、知识版本、原输入摘要、事件及搜索文本。索引新建成功或同一精确正文已存在后才确认消费。 [发布事件](../../../v2/knowledge-authority/events/knowledge-version-published-v1.schema.json)
 
-在真实 RocketMQ 中消费本次探索发布的第一版。先验证错误 scope、Elasticsearch 失联均保留待消费状态和空索引。恢复后核对 Elasticsearch `_source` 的事件及 MySQL 摘要。再次物理投递同一事件，仍是一份文档且 Elasticsearch 版本保持不变。证据为 `.runtime/bizatlas-v2/search-publication-consumer-r81.log` 及同名 `-receipt.json`。该批完成增量索引，查询披露和撤回消费继续实施。
+在真实 RocketMQ 中消费本次探索发布的第一版。先验证错误 scope、Elasticsearch 失联均保留待消费状态和空索引。恢复后核对 Elasticsearch `_source` 的事件及 MySQL 摘要。再次物理投递同一事件，仍是一份文档且 Elasticsearch 版本保持不变。证据为 `.runtime/bizatlas-v2/search-publication-consumer-r81.log` 及同名 `-receipt.json`。
+
+## 已发布知识查询
+
+设置 `BIZATLAS_V2_SEARCH_PUBLICATION_READ_ENABLED=true`，指向已建索引，并注入仅授予它 `read` 的 API Key。真实 Gateway 和搜索服务均校验搜索及成员 scope。搜索以中文标题及索引文本召回候选，将同一 JWT 交给权威一次批量核对，最后返回可读的精确引用。
+
+实际测试使用已增量索引的探索第一版。历史清单可查到第一版，后续清单排除第一版。真实事务撤回该版本时请求等待约 2.78 秒后返回空结果，原 Elasticsearch 文档仍可从索引管理侧观察。停掉演练权威进程后，网关返回受控 503，R81 目录检索保持可用。另实测缺令牌、缺 scope、未绑定身份、未知发行和过长搜索词。证据为 `.runtime/bizatlas-v2/published-search-gateway-r81.log` 及同名 `-receipt.json`。 [接口](CONTRACTS.md#已发布知识检索)

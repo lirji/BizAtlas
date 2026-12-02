@@ -1,5 +1,6 @@
 package bizatlas.v2.authority.application;
 
+import java.util.List;
 import java.util.Objects;
 import java.util.function.Supplier;
 
@@ -61,6 +62,16 @@ public class VerifyMembership {
     /** 只交付当前允许索引的派生文本及本次披露修订。 */
     public Read<MembershipRepository.SearchDocument> searchDocument(IdentitySubject subject, ExactKnowledge reference) {
         return protect(subject, () -> repository.searchDocument(reference));
+    }
+
+    /** 搜索候选在同一个策略快照校验，失权时拒绝整批。 */
+    public Read<List<ExactKnowledge>> verifyMembers(IdentitySubject subject, long sequence, List<ExactKnowledge> references) {
+        return protect(subject, () -> {
+            if (!repository.hasRelease(sequence)) {
+                return null;
+            }
+            return references.isEmpty() ? List.of() : repository.members(sequence, references);
+        });
     }
 
     private <T> Read<T> protect(IdentitySubject subject, Supplier<T> load) {

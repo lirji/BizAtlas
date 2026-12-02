@@ -1,5 +1,7 @@
 package bizatlas.v2.authority.application;
 
+import java.util.List;
+
 import bizatlas.v2.authority.domain.ExactKnowledge;
 import bizatlas.v2.authority.domain.IdentitySubject;
 import bizatlas.v2.authority.domain.ReferenceIllustration;
@@ -29,6 +31,12 @@ public interface MembershipRepository {
 
     /** 读取权威已生成的搜索输入及摘要，撤回或缺少精确文档时返回空。 */
     SearchDocument searchDocument(ExactKnowledge reference);
+
+    /** 空候选时也确认当前请求的精确发行。 */
+    boolean hasRelease(long sequence);
+
+    /** 一次 SQL 拿到精确所属关系过滤后的候选。 */
+    List<ExactKnowledge> members(long sequence, List<ExactKnowledge> references);
 
     record SearchDocument(String inputSha256, String title, String indexedText, boolean truncated) {}
 }

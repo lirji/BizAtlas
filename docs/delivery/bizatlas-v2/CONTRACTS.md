@@ -24,6 +24,12 @@
 
 `GET /api/v2/knowledge/reference/releases/{sequence}/search-documents/{id}/{version}` 给已绑定且拥有 `knowledge.projection.read` 的投影主体使用。`reference`、`policyEpoch` 和 `document` 由同一个策略快照出具。`document` 包含权威索引 `inputSha256`、标题和至多 65536 字符的索引文本，超过时标记 `truncated`。响应禁止缓存。普通成员 scope 不足以读取。精确版本不存在或已撤回返回 404。 [投影取证实测](SEARCH_VERIFICATION.md#精确卡片取证)
 
+`POST /api/v2/knowledge/reference/releases/{sequence}/memberships/verify` 要求 `knowledge.membership.read`，请求体 `references` 最多 25 个 `id@version`。在一次权威策略快照中按调用者及请求发行过滤。返回 `sequence`、`policyEpoch` 和有权读取的 `members`。即使候选为空也核对发行和授权。旧版或撤回候选不出现在结果中。无权返回 403，发行不存在返回 404，权威失败返回 503。
+
+## 已发布知识检索
+
+`GET /api/v2/search/reference/releases/{sequence}/knowledge?q={keyword}&limit={limit}` 通过搜索服务及参考网关提供精确知识版本引用。要求 `knowledge.search.read`、`knowledge.membership.read` 及当前空间成员权限。搜索先在独立索引召回最多 25 个候选，再用同一调用者令牌批量校验精确版本。200 返回 `sequence` 和 `references`。响应禁止缓存。参数错误返回 400，无权返回 401 或 403，未知发行返回 404，依赖失联返回 503。当前检索覆盖已增量索引的发布卡片。 [实际检索证据](SEARCH_VERIFICATION.md#已发布知识查询)
+
 ## 在线图谱
 
 `GET /api/v2/graph/reference/releases/{sequence}/path?root={id@version}&target={id@version}` 只接受已登记的精确来源与 JWT 读取范围 `knowledge.membership.read`。权威先查当前调用者的根节点访问，再核对 Neo4j 选出的整条路径。返回 `sequence`、`graphSha256` 及至多一条带节点与关系数据的 `paths`。关系及条件来自预先核准的快照。根节点或发行不匹配返回 404，用户无权返回 403，依赖失联返回 503，候选路径缺失或被撤回时返回空路径。 [图谱验证](GRAPH_VERIFICATION.md#在线读取)

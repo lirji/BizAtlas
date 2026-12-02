@@ -81,6 +81,8 @@ resilience4j:
         timeout-duration: 70s
       assistant-calculation:
         timeout-duration: 10s
+      reference-knowledge-search:
+        timeout-duration: 10s
 management:
   metrics:
     distribution:

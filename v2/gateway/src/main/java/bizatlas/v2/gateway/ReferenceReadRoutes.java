@@ -26,12 +26,14 @@ import org.springframework.web.reactive.function.server.ServerResponse;
 @ConditionalOnProperty(name = "bizatlas.gateway.reference-routes-enabled", havingValue = "true")
 class ReferenceReadRoutes {
     static final String SEARCH = "/api/v2/search/reference/releases/{sequence}/modules";
+    static final String KNOWLEDGE_SEARCH = "/api/v2/search/reference/releases/{sequence}/knowledge";
     static final String GRAPH = "/api/v2/graph/reference/releases/{sequence}/path";
     static final String IMAGE = "/api/v2/resources/reference/releases/{sequence}/knowledge/{id}/{version}/images/{asset}";
     static final String EXPLANATION = "/api/v2/assistant/reference/graph-explanations";
     static final String CALCULATE = "/api/v2/assistant/reference/releases/{sequence}/calculations/{id}/{version}";
     private static final int EXPLANATION_TIMEOUT_MS = 70_000;
     private static final int CALCULATION_TIMEOUT_MS = 10_000;
+    private static final int KNOWLEDGE_SEARCH_TIMEOUT_MS = 10_000;
     private static final String FAILURE = "/internal/reference-unavailable";
     private static final String ASSISTANT_FAILURE = "/internal/assistant-unavailable";
     private static final String FALLBACK = "forward:" + FAILURE;
@@ -47,6 +49,10 @@ class ReferenceReadRoutes {
         return routes.routes()
                 .route("reference-search", route -> route.path(SEARCH).and().method(HttpMethod.GET)
                         .filters(filters -> protect(filters, "reference-search", FALLBACK))
+                        .uri(upstream(environment, "bizatlas-v2-search", search)))
+                .route("reference-knowledge-search", route -> route.path(KNOWLEDGE_SEARCH).and().method(HttpMethod.GET)
+                        .filters(filters -> protect(filters, "reference-knowledge-search", FALLBACK))
+                        .metadata(RouteMetadataUtils.RESPONSE_TIMEOUT_ATTR, KNOWLEDGE_SEARCH_TIMEOUT_MS)
                         .uri(upstream(environment, "bizatlas-v2-search", search)))
                 .route("reference-graph", route -> route.path(GRAPH).and().method(HttpMethod.GET)
                         .filters(filters -> protect(filters, "reference-graph", FALLBACK))

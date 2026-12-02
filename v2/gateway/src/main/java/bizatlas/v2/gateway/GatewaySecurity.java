@@ -20,6 +20,9 @@ class GatewaySecurity {
                         .pathMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/readiness").permitAll()
                         .pathMatchers(HttpMethod.GET, "/api/v2/catalog/**").hasAuthority("SCOPE_catalog.read")
                         .pathMatchers(HttpMethod.GET, ReferenceReadRoutes.SEARCH).hasAuthority("SCOPE_catalog.read")
+                        .pathMatchers(HttpMethod.GET, ReferenceReadRoutes.KNOWLEDGE_SEARCH).access(
+                                AllAuthoritiesReactiveAuthorizationManager.hasAllAuthorities(
+                                        "SCOPE_knowledge.membership.read", "SCOPE_knowledge.search.read"))
                         .pathMatchers(HttpMethod.GET, ReferenceReadRoutes.GRAPH).hasAuthority("SCOPE_knowledge.membership.read")
                         .pathMatchers(HttpMethod.GET, ReferenceReadRoutes.IMAGE).access(
                                 AllAuthoritiesReactiveAuthorizationManager.hasAllAuthorities(

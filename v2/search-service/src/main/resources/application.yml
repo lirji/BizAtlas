@@ -31,6 +31,11 @@ bizatlas:
     seed-path: ${BIZATLAS_V2_SEARCH_SEED}
     provider: ${BIZATLAS_V2_SEARCH_PROVIDER:lucene}
     catalog-origin: ${BIZATLAS_V2_CATALOG_ORIGIN:http://127.0.0.1:18812}
+    publication:
+      enabled: ${BIZATLAS_V2_SEARCH_PUBLICATION_READ_ENABLED:false}
+      index: ${BIZATLAS_V2_SEARCH_PUBLICATION_INDEX:}
+      api-key: ${BIZATLAS_V2_SEARCH_PUBLICATION_READ_API_KEY:}
+      authority: ${BIZATLAS_V2_AUTHORITY_ORIGIN:http://127.0.0.1:18814}
     elasticsearch:
       origin: ${BIZATLAS_V2_ELASTICSEARCH_ORIGIN:}
       alias: ${BIZATLAS_V2_ELASTICSEARCH_ALIAS:}

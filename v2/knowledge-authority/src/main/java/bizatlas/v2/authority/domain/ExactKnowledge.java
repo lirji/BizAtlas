@@ -19,9 +19,27 @@ public record ExactKnowledge(long sequence, String knowledgeId, long version) {
 
     /** 复用旧契约的正整数文本和无符号数据库版本范围。 */
     public static ExactKnowledge parse(String sequence, String knowledgeId, String version) {
-        if (!sequence.matches("[1-9][0-9]{0,9}") || !version.matches("[1-9][0-9]{0,9}")) {
+        return new ExactKnowledge(parseNumber(sequence), knowledgeId, parseNumber(version));
+    }
+
+    /** 发布和精确引用都使用无符号数据库编号。 */
+    public static long parseNumber(String value) {
+        if (value == null || !value.matches("[1-9][0-9]{0,9}")) {
             throw new IllegalArgumentException(INVALID);
         }
-        return new ExactKnowledge(Long.parseLong(sequence), knowledgeId, Long.parseLong(version));
+        long number = Long.parseLong(value);
+        if (number > MAX_VERSION) {
+            throw new IllegalArgumentException(INVALID);
+        }
+        return number;
+    }
+
+    /** 接受检索候选的稳定 ID 和精确版本组合。 */
+    public static ExactKnowledge parseReference(long sequence, String candidate) {
+        int at = candidate == null ? -1 : candidate.lastIndexOf('@');
+        if (at < 1 || candidate.length() > 202) {
+            throw new IllegalArgumentException(INVALID);
+        }
+        return new ExactKnowledge(sequence, candidate.substring(0, at), parseNumber(candidate.substring(at + 1)));
     }
 }
