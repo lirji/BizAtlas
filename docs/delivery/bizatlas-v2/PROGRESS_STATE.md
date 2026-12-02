@@ -17,4 +17,6 @@
 
 浏览器首个目录预览通过真实 Keycloak、Chromium、Gateway 和 MySQL 验证。授权读取 R81、拒绝失权、会话注销、目录故障恢复和窄屏键盘操作已实测。运维工作台、其他角色页面及多实例会话仍沿后续切片实施。 [前端架构](FRONTEND_ARCHITECTURE.md) · [预览回执](LOCAL_RUNTIME.md#浏览器目录预览)
 
+预览提交 `63682fa` 的 V2 CI 已通过。随后使用 Chromium 在原 V1 日常入口以读者身份登录，确认业务地图入口可达，并通过原知识页面读取 `check.plm.engineering-change@1` 的 R81 正文和原图。V1 首轮手动精确详情请求曾因 MySQL 查询超时返回 500，沿页面路径复验返回 200。网页发行、MySQL 和种子回执均为 R81。实际回执见 `.runtime/bizatlas-v2/v1-browser-after-preview-readonly.log` 及 `v1-after-browser-preview.log`。 [V2 CI](https://github.com/lirji/BizAtlas/actions/runs/46911392319) · [V1 CI](https://github.com/lirji/BizAtlas/actions/runs/46911392446)
+
 V2 CI 的首次 Lucene 运行遇 Maven Central 429，重跑成功。V1 应用进程和日常 MySQL 在本轮曾相继停止，MySQL 回执显示 Docker 内存不足。使用原 R81 制品及数据库卷恢复，恢复回执为 `.runtime/bizatlas-v2/v1-after-resource-recovery.log`。 [V2 CI 重跑](https://github.com/lirji/BizAtlas/actions/runs/46847854443)
