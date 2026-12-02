@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-74",
+  "id": "pkg.solution.restaurant-table-service",
+  "version": 1,
+  "kind": "SOLUTION",
+  "title": "餐饮堂食桌台点单与后厨履约行业解决方案",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "以同店堂食先吃后付为核心。消费收入来自菜品及本店约定的服务项目，门店负责菜品供给、桌台和出餐，总部可维护菜单基线。扫码与服务员点单共用本次桌台会话，后厨、账单和支付各持权威回执。",
+  "members": [
+    {
+      "ref": "check.restaurant.table-service@1",
+      "role": "REQUIRED",
+      "reason": "走查行业核心任务和异常"
+    },
+    {
+      "ref": "flow.restaurant.table-service@1",
+      "role": "REQUIRED",
+      "reason": "跨系统交付阶段及权威交接"
+    },
+    {
+      "ref": "cap.payment.authoritative-confirmation@1",
+      "role": "REQUIRED",
+      "reason": "沿用权威支付确认及未知状态回读。"
+    },
+    {
+      "ref": "cap.shop.lifecycle@2",
+      "role": "OPTIONAL",
+      "reason": "推荐：复用经营主体、门店开闭和受理范围。"
+    },
+    {
+      "ref": "cap.local-life.reservation-redemption@1",
+      "role": "OPTIONAL",
+      "reason": "推荐：预约、团购券按各自实际经营模式接入。"
+    },
+    {
+      "ref": "cap.inventory.reservation-ledger@1",
+      "role": "OPTIONAL",
+      "reason": "预制菜及零售商品需要独立决定备料与可售占用。"
+    }
+  ],
+  "relations": [],
+  "dependsOn": [
+    "pkg.module.restaurant-table-service@1"
+  ],
+  "gaps": [
+    "桌台预订、排队、跨店加盟、外卖履约、食安合规与税费仍需按独立业务研究。",
+    "多笔分账、并桌和跨日关账先按门店规则单独复核。"
+  ],
+  "reviewTrigger": "各经营主体、资金/许可、资源状态或渠道适用条件变化时复核"
+}

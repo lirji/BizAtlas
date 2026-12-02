@@ -5360,6 +5360,97 @@
       ],
       "reviewStatus": "EXTRACTED",
       "license": "GPL-3.0，固定提交，仅释义与链接"
+    },
+    "src.youzan.table-reorder": {
+      "product": "有赞门店",
+      "publisherGroup": "有赞",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "help",
+        "product",
+        "operations",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.square.open-check": {
+      "product": "Square for Restaurants",
+      "publisherGroup": "Square",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.odoo.restaurant-transfer": {
+      "product": "Odoo 19.0 Community",
+      "publisherGroup": "Odoo",
+      "official": true,
+      "dimensions": [
+        "open-source",
+        "implementation",
+        "engineering"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "Odoo Community LGPL-3.0，引用实现位置并以自有文字说明。"
+    },
+    "src.xiaogj.attendance-ledger": {
+      "product": "校管家智校",
+      "publisherGroup": "校管家",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "help",
+        "product",
+        "operations",
+        "visual"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.xiaogj.academic-operations": {
+      "product": "校管家",
+      "publisherGroup": "校管家",
+      "official": true,
+      "dimensions": [
+        "domestic",
+        "help",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.tutorcruncher.marking-attendance": {
+      "product": "TutorCruncher",
+      "publisherGroup": "TutorCruncher",
+      "official": true,
+      "dimensions": [
+        "international",
+        "help",
+        "product",
+        "operations"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "官方公开资料，仅释义与链接，原始截图和品牌附属内容保留原权利"
+    },
+    "src.moodle.attendance-revision": {
+      "product": "Moodle Attendance",
+      "publisherGroup": "Attendance 插件维护者",
+      "official": true,
+      "dimensions": [
+        "open-source",
+        "implementation",
+        "engineering"
+      ],
+      "reviewStatus": "EXTRACTED",
+      "license": "Moodle Attendance GPL-3.0-or-later。引用位置及实现观察。"
     }
   },
   "candidates": [

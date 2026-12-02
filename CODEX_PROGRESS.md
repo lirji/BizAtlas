@@ -1,6 +1,6 @@
-# BizAtlas · 行业解决方案、质量提升及日常发行
+# BizAtlas · 行业扩展与 AI 任务证据
 
-- 任务基线 `b2a84c9`，任务分支 `feat/industry-solutions-runtime`。R70–73 连续交付三个行业核心系统、三个行业方案及一批存量工程参考。当前从 [R73 交付及余量](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#r7073-行业方案存量质量与日常入口) 恢复，按 [现有任务池](docs/delivery/bizatlas-v1/DELIVERY_PLAN.md#r67-后的并行建设) 选下一批。
-- 日常入口 `http://127.0.0.1:15173` 与 MySQL `bizatlas_daily` 均核对为 R73。原 `bizatlas` 保留试装 R68、回执及工作数据。R68 与迁移后的 R73 备份已在本机独立库恢复核对，迁移证据及私有备份位置索引在 `.runtime/industry-solutions/`。 [本机实例与恢复](docs/mvp-0.1/local-runtime.md)
-- 历史发行输入、知识与 OpenAPI 静态校验、真实 Java/MySQL、三个行业方案和规划、九项 MCP、48 项新模块浏览器栏目及六项后端测试已核对。完整浏览器回归首轮三项加载超时，单独复验通过，完整重跑见 `.runtime/industry-solutions/browser-final.log`。远程 Git 与 CI 以目标分支实际状态为准。
-- 下一批继续评估 514 个栏目、复核 311 张知识卡，取证三条行业核心场景的业务边界。原题三种题型各 30/30，原盲测 9/12、上一批保留题 7/12、本轮新题 5/12。按 [AI 逐题回执](docs/delivery/bizatlas-v1/business-acceptance/results-r73-industry.json) 继续定位召回、排序、生成格式和业务完整性。正式领域核验仍需授权业务资料。
+- 本轮基线 `40d2a0e`，任务分支 `feat/bizatlas-industry-quality`。R74 餐饮和 R75 成人培训已交付，两批共 47 张候选卡、六个原型与两个行业方案；R75 同时深化原三个行业核心场景的技术参考。现有五套方案从「业务地图 → 行业解决方案」进入。 [交付回执](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#r7475-餐饮教育培训与行业方案入口)
+- 网页 `http://127.0.0.1:15173`、MySQL `bizatlas_daily` 和种子回执均为 R75，摘要前缀 `be108cb322a7245e`。七张工作数据表的行数与内容摘要匹配，另有升级前备份。隔离数据库及日常同步日志存于 `.runtime/industry-quality/`。 [运行与恢复](docs/mvp-0.1/local-runtime.md)
+- 知识静态、历史输入、Java/MySQL、规划、知识包、MCP、六项后端测试和前端用例均已核对。浏览器首轮一个旧页面超时，单独复验通过。远程验证以目标提交的 GitHub Actions 运行记录为准。 [验收结果](docs/delivery/bizatlas-v1/industry-acceptance-r75.json)
+- 下一批沿 [V1.0 任务池](docs/delivery/bizatlas-v1/DELIVERY_PLAN.md#行业方案与-ai-业务答案专项) 核对旅游出行来源及已有行业深化，继续处理 512 个待评估栏目和 302 张待编辑复核卡。AI 固定 R73 的证据改进已回放；完整业务回答继续从 [逐题评估](docs/delivery/bizatlas-v1/business-acceptance/README.md#r73-固定语料的任务证据专项) 接续，另冻结新题。正式领域核验依授权材料推进。

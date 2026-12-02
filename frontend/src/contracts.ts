@@ -108,6 +108,7 @@ export interface ModuleSummary {
   description?: string;
   counts?: Record<string, number>;
   depth?: "D1" | "D2" | "D3";
+  solution?: boolean;
   availability?: "READABLE" | "PLANNED" | "NO_READABLE_REFERENCE";
 }
 export interface ModuleOverview extends ModuleSummary {

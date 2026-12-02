@@ -132,7 +132,10 @@ class Http:
 
 def verify_http():
     client = Http()
-    password = dict(line.split("=", 1) for line in ENVFILE.read_text().splitlines())["BIZATLAS_LOCAL_PASSWORD"]
+    configured = (line.partition("=") for line in ENVFILE.read_text().splitlines())
+    credentials = {key: value for key, separator, value in configured
+                   if separator and key in {"BIZATLAS_LOCAL_PASSWORD", "BIZATLAS_READER_PASSWORD"}}
+    password = credentials["BIZATLAS_LOCAL_PASSWORD"]
     client.get("/home", status=401)
     client.call("POST", "/session", data={}, status=403)
     token = client.get("/session/csrf")
@@ -154,7 +157,7 @@ def verify_http():
         client.get(path, path + "?release=0", status=400)
         reader = Http()
         auth = reader.get("/session/csrf")
-        reader_password = dict(line.split("=", 1) for line in ENVFILE.read_text().splitlines())["BIZATLAS_READER_PASSWORD"]
+        reader_password = credentials["BIZATLAS_READER_PASSWORD"]
         reader.call("POST", "/session", data={"username": "reader", "password": reader_password},
                     headers={auth["headerName"]: auth["token"]})
         reader.get(path, status=403)

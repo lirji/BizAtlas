@@ -1,0 +1,286 @@
+{
+  "profile": "acceptance",
+  "head": 75,
+  "releases": [
+    {
+      "release": 74,
+      "application": {
+        "release": 74,
+        "module": "module.restaurant.table-service",
+        "check": "check.restaurant.table-service@1",
+        "menus": 3,
+        "schemeCount": 4,
+        "researchPack": "pkg.solution.restaurant-table-service@1",
+        "packMembers": 26,
+        "sources": 4,
+        "planningEvidence": 3,
+        "assistantReferences": [
+          "check.restaurant.table-service@1",
+          "flow.restaurant.table-service@1",
+          "rule.restaurant.table-service.order@1",
+          "model.restaurant.table-service@1",
+          "rule.restaurant.table-service.kitchen@1",
+          "access.restaurant.table-service@1"
+        ],
+        "historicalAbsenceVerified": true,
+        "readOnlyExportStatus": 403,
+        "mcpRequests": 3
+      },
+      "matrix": {
+        "release": 74,
+        "modules": 168,
+        "states": {
+          "PRESENT": 2253,
+          "UNASSESSED": 514,
+          "RELATED_UNLINKED": 47,
+          "REUSABLE_OTHER_DOMAIN": 35,
+          "NOT_APPLICABLE": 6,
+          "PACK_ONLY": 1
+        },
+        "depths": {
+          "D2": 131,
+          "D3": 12,
+          "D1": 3
+        },
+        "coreEmpty": 0,
+        "plannedNodes": 0,
+        "unassessed": 514,
+        "changed": [
+          {
+            "module": "module.c-end.checkout",
+            "section": "DEPENDENCIES",
+            "before": "UNASSESSED",
+            "after": "PRESENT",
+            "count": 1
+          }
+        ]
+      },
+      "browser": {
+        "release": 74,
+        "modules": [
+          {
+            "key": "module.restaurant.table-service",
+            "checks": [
+              "OVERVIEW",
+              "CAPABILITY",
+              "SCENARIO",
+              "CASE",
+              "FUNCTION",
+              "MENU",
+              "UX_PATTERN",
+              "FLOW",
+              "RULE",
+              "METRIC",
+              "DOMAIN_MODEL",
+              "ACCESS_PATTERN",
+              "TECHNIQUE",
+              "CHECK",
+              "DEPENDENCIES",
+              "GAPS"
+            ]
+          }
+        ]
+      },
+      "project": {
+        "release": 74,
+        "goal": "构拟堂食台次退菜和结账",
+        "module": "module.restaurant.table-service",
+        "projectRevision": 1,
+        "selectedStatus": "REQUIRED",
+        "exactAcceptanceInExport": "check.restaurant.table-service@1",
+        "menuTemplates": 3
+      }
+    },
+    {
+      "release": 75,
+      "application": {
+        "release": 75,
+        "module": "module.education.lesson-credits",
+        "check": "check.education.lesson-credits@1",
+        "menus": 3,
+        "schemeCount": 5,
+        "researchPack": "pkg.solution.education-lesson-credits@1",
+        "packMembers": 26,
+        "sources": 5,
+        "planningEvidence": 3,
+        "assistantReferences": [
+          "flow.education.lesson-credits@1",
+          "check.education.lesson-credits@1",
+          "model.education.lesson-credits@1",
+          "access.education.lesson-credits@1",
+          "cap.education.lesson-credits@1",
+          "cap.education.lesson-credits.schedule@1"
+        ],
+        "historicalAbsenceVerified": true,
+        "readOnlyExportStatus": 403,
+        "mcpRequests": 3
+      },
+      "matrix": {
+        "release": 75,
+        "modules": 169,
+        "states": {
+          "PRESENT": 2272,
+          "UNASSESSED": 512,
+          "RELATED_UNLINKED": 47,
+          "REUSABLE_OTHER_DOMAIN": 35,
+          "NOT_APPLICABLE": 6,
+          "PACK_ONLY": 1
+        },
+        "depths": {
+          "D2": 132,
+          "D3": 12,
+          "D1": 3
+        },
+        "coreEmpty": 0,
+        "plannedNodes": 0,
+        "unassessed": 512,
+        "changed": [
+          {
+            "module": "module.automotive.test-drive",
+            "section": "TECHNIQUE",
+            "before": "UNASSESSED",
+            "after": "PRESENT",
+            "count": 1
+          },
+          {
+            "module": "module.local-life.reservation-redemption",
+            "section": "TECHNIQUE",
+            "before": "UNASSESSED",
+            "after": "PRESENT",
+            "count": 1
+          },
+          {
+            "module": "module.retail.store-transfer",
+            "section": "TECHNIQUE",
+            "before": "UNASSESSED",
+            "after": "PRESENT",
+            "count": 1
+          }
+        ]
+      },
+      "browser": {
+        "release": 75,
+        "modules": [
+          {
+            "key": "module.education.lesson-credits",
+            "checks": [
+              "OVERVIEW",
+              "CAPABILITY",
+              "SCENARIO",
+              "CASE",
+              "FUNCTION",
+              "MENU",
+              "UX_PATTERN",
+              "FLOW",
+              "RULE",
+              "METRIC",
+              "DOMAIN_MODEL",
+              "ACCESS_PATTERN",
+              "TECHNIQUE",
+              "CHECK",
+              "DEPENDENCIES",
+              "GAPS"
+            ]
+          },
+          {
+            "key": "module.local-life.reservation-redemption",
+            "checks": [
+              "OVERVIEW",
+              "CAPABILITY",
+              "SCENARIO",
+              "CASE",
+              "FUNCTION",
+              "MENU",
+              "UX_PATTERN",
+              "FLOW",
+              "RULE",
+              "METRIC",
+              "DOMAIN_MODEL",
+              "ACCESS_PATTERN",
+              "TECHNIQUE",
+              "CHECK",
+              "DEPENDENCIES",
+              "GAPS"
+            ]
+          },
+          {
+            "key": "module.automotive.test-drive",
+            "checks": [
+              "OVERVIEW",
+              "CAPABILITY",
+              "SCENARIO",
+              "CASE",
+              "FUNCTION",
+              "MENU",
+              "UX_PATTERN",
+              "FLOW",
+              "RULE",
+              "METRIC",
+              "DOMAIN_MODEL",
+              "ACCESS_PATTERN",
+              "TECHNIQUE",
+              "CHECK",
+              "DEPENDENCIES",
+              "GAPS"
+            ]
+          },
+          {
+            "key": "module.retail.store-transfer",
+            "checks": [
+              "OVERVIEW",
+              "CAPABILITY",
+              "SCENARIO",
+              "CASE",
+              "FUNCTION",
+              "MENU",
+              "UX_PATTERN",
+              "FLOW",
+              "RULE",
+              "METRIC",
+              "DOMAIN_MODEL",
+              "ACCESS_PATTERN",
+              "TECHNIQUE",
+              "CHECK",
+              "DEPENDENCIES",
+              "GAPS"
+            ]
+          }
+        ]
+      },
+      "project": {
+        "release": 75,
+        "goal": "构拟成人小班调课和课消冲回",
+        "module": "module.education.lesson-credits",
+        "projectRevision": 1,
+        "selectedStatus": "REQUIRED",
+        "exactAcceptanceInExport": "check.education.lesson-credits@1",
+        "menuTemplates": 3
+      }
+    }
+  ],
+  "readonlyExportStatus": 403,
+  "desktopWidth": 1440,
+  "mobileWidth": 390,
+  "backendTests": 6,
+  "httpOperations": 23,
+  "mysqlRoundtrip": {
+    "exactKnowledgeVersions": 2192,
+    "relationVersions": 2530,
+    "sourceRecords": 433,
+    "packageVersions": 133
+  },
+  "browserRegression": {
+    "initialPassed": 71,
+    "passedOnIsolatedRetry": 1,
+    "skippedDevGallery": 1
+  },
+  "daily": {
+    "origin": "http://127.0.0.1:15173",
+    "database": "bizatlas_daily",
+    "head": 75,
+    "seedDigestPrefix": "be108cb322a7245e",
+    "preservedWorkTables": 7,
+    "validPreUpgradeBackup": true,
+    "historicalReadback": true
+  }
+}

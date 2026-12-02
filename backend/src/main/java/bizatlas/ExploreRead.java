@@ -20,6 +20,7 @@ import static bizatlas.SeedData.*;
 @Component
 class ExploreRead {
     private static final String ATLAS = "atlas";
+    private static final String SOLUTION_PACK_PREFIX = "pkg.solution.";
     private static final List<String> CORE_TOPIC_ORDER = List.of("ecommerce", "marketing", "discovery", "b-end", "c-end",
             "membership", "commercialization", "open-platform");
     private static final List<String> FEATURED = List.of("ux.shop.list", "ux.product.list", "ux.order.list", "ux.shop.review",
@@ -251,9 +252,12 @@ class ExploreRead {
                     .map(card -> string(card, "summary")).orElseGet(() -> string(members.getFirst(), "summary"));
         }
         String depth = view.context == null || count == 0 ? null : reviewedDepth(view, moduleReviews.path(key));
+        // 方案来自所选发行的研究包关联。验收锚点失去访问时停止在方案入口展示。
+        String pack = t(module, "researchPack");
+        boolean solution = depth != null && pack != null && pack.startsWith(SOLUTION_PACK_PREFIX);
         return row("key", key, "title", t(module, "title"), "domain", t(module, "domain"),
                 "status", count == 0 ? "PLANNED" : "CANDIDATE", "count", count, "description", definition, "counts", counts,
-                "depth", depth,
+                "depth", depth, "solution", solution,
                 "availability", count > 0 ? "READABLE" : module.path("refs").isEmpty() ? "PLANNED" : "NO_READABLE_REFERENCE");
     }
 

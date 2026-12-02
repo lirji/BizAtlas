@@ -1,0 +1,168 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-74",
+  "id": "pkg.module.restaurant-table-service",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "餐饮堂食开台、加菜与结账系统研究包",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "以同店堂食先吃后付为核心。消费收入来自菜品及本店约定的服务项目，门店负责菜品供给、桌台和出餐，总部可维护菜单基线。扫码与服务员点单共用本次桌台会话，后厨、账单和支付各持权威回执。",
+  "members": [
+    {
+      "ref": "cap.restaurant.table-service@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "case.restaurant.table-service.sources@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.restaurant.table-service.order@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "scn.restaurant.table-service.order@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "fn.restaurant.table-service.order@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "rule.restaurant.table-service.order@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "ux.restaurant.table-service.order@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.restaurant.table-service.kitchen@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "scn.restaurant.table-service.kitchen@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "fn.restaurant.table-service.kitchen@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "rule.restaurant.table-service.kitchen@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "ux.restaurant.table-service.kitchen@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.restaurant.table-service.settle@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "scn.restaurant.table-service.settle@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "fn.restaurant.table-service.settle@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "rule.restaurant.table-service.settle@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "ux.restaurant.table-service.settle@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "model.restaurant.table-service@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "metric.restaurant.table-service@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "flow.restaurant.table-service@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "access.restaurant.table-service@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "check.restaurant.table-service@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.payment.authoritative-confirmation@1",
+      "role": "REQUIRED",
+      "reason": "依适用条件复用的上游和邻接任务"
+    },
+    {
+      "ref": "cap.shop.lifecycle@2",
+      "role": "OPTIONAL",
+      "reason": "依适用条件复用的上游和邻接任务"
+    },
+    {
+      "ref": "cap.local-life.reservation-redemption@1",
+      "role": "OPTIONAL",
+      "reason": "依适用条件复用的上游和邻接任务"
+    }
+  ],
+  "relations": [
+    "rel.cap.restaurant.table-service.contains.cap.restaurant.table-service.order@1",
+    "rel.cap.restaurant.table-service.order.has-scenario.scn.restaurant.table-service.order@1",
+    "rel.scn.restaurant.table-service.order.realized-by.fn.restaurant.table-service.order@1",
+    "rel.rule.restaurant.table-service.order.governs.fn.restaurant.table-service.order@1",
+    "rel.ux.restaurant.table-service.order.related-to.fn.restaurant.table-service.order@1",
+    "rel.cap.restaurant.table-service.contains.cap.restaurant.table-service.kitchen@1",
+    "rel.cap.restaurant.table-service.kitchen.has-scenario.scn.restaurant.table-service.kitchen@1",
+    "rel.scn.restaurant.table-service.kitchen.realized-by.fn.restaurant.table-service.kitchen@1",
+    "rel.rule.restaurant.table-service.kitchen.governs.fn.restaurant.table-service.kitchen@1",
+    "rel.ux.restaurant.table-service.kitchen.related-to.fn.restaurant.table-service.kitchen@1",
+    "rel.cap.restaurant.table-service.contains.cap.restaurant.table-service.settle@1",
+    "rel.cap.restaurant.table-service.settle.has-scenario.scn.restaurant.table-service.settle@1",
+    "rel.scn.restaurant.table-service.settle.realized-by.fn.restaurant.table-service.settle@1",
+    "rel.rule.restaurant.table-service.settle.governs.fn.restaurant.table-service.settle@1",
+    "rel.ux.restaurant.table-service.settle.related-to.fn.restaurant.table-service.settle@1",
+    "rel.model.restaurant.table-service.related-to.flow.restaurant.table-service@1",
+    "rel.metric.restaurant.table-service.related-to.flow.restaurant.table-service@1",
+    "rel.access.restaurant.table-service.related-to.flow.restaurant.table-service@1",
+    "rel.check.restaurant.table-service.related-to.flow.restaurant.table-service@1",
+    "rel.cap.restaurant.table-service.requires.cap.payment.authoritative-confirmation@1",
+    "rel.flow.restaurant.table-service.related-to.cap.shop.lifecycle@1",
+    "rel.flow.restaurant.table-service.related-to.cap.local-life.reservation-redemption@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "桌台预订、排队、跨店加盟、外卖履约、食安合规与税费仍需按独立业务研究。",
+    "多笔分账、并桌和跨日关账先按门店规则单独复核。"
+  ],
+  "reviewTrigger": "来源、授权、边界或实际流程变化时复核"
+}

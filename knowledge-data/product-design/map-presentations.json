@@ -1629,6 +1629,62 @@
         "flow.retail.store-transfer@1",
         "access.retail.store-transfer@1"
       ]
+    },
+    "module.restaurant.table-service": {
+      "depth": "D2",
+      "since": 74,
+      "anchors": [
+        "check.restaurant.table-service@1",
+        "cap.restaurant.table-service@1",
+        "case.restaurant.table-service.sources@1",
+        "cap.restaurant.table-service.order@1",
+        "scn.restaurant.table-service.order@1",
+        "fn.restaurant.table-service.order@1",
+        "rule.restaurant.table-service.order@1",
+        "ux.restaurant.table-service.order@1",
+        "cap.restaurant.table-service.kitchen@1",
+        "scn.restaurant.table-service.kitchen@1",
+        "fn.restaurant.table-service.kitchen@1",
+        "rule.restaurant.table-service.kitchen@1",
+        "ux.restaurant.table-service.kitchen@1",
+        "cap.restaurant.table-service.settle@1",
+        "scn.restaurant.table-service.settle@1",
+        "fn.restaurant.table-service.settle@1",
+        "rule.restaurant.table-service.settle@1",
+        "ux.restaurant.table-service.settle@1",
+        "model.restaurant.table-service@1",
+        "metric.restaurant.table-service@1",
+        "flow.restaurant.table-service@1",
+        "access.restaurant.table-service@1"
+      ]
+    },
+    "module.education.lesson-credits": {
+      "depth": "D2",
+      "since": 75,
+      "anchors": [
+        "check.education.lesson-credits@1",
+        "cap.education.lesson-credits@1",
+        "case.education.lesson-credits.sources@1",
+        "cap.education.lesson-credits.schedule@1",
+        "scn.education.lesson-credits.schedule@1",
+        "fn.education.lesson-credits.schedule@1",
+        "rule.education.lesson-credits.schedule@1",
+        "ux.education.lesson-credits.schedule@1",
+        "cap.education.lesson-credits.attendance@1",
+        "scn.education.lesson-credits.attendance@1",
+        "fn.education.lesson-credits.attendance@1",
+        "rule.education.lesson-credits.attendance@1",
+        "ux.education.lesson-credits.attendance@1",
+        "cap.education.lesson-credits.ledger@1",
+        "scn.education.lesson-credits.ledger@1",
+        "fn.education.lesson-credits.ledger@1",
+        "rule.education.lesson-credits.ledger@1",
+        "ux.education.lesson-credits.ledger@1",
+        "model.education.lesson-credits@1",
+        "metric.education.lesson-credits@1",
+        "flow.education.lesson-credits@1",
+        "access.education.lesson-credits@1"
+      ]
     }
   },
   "flows": {
@@ -4730,6 +4786,70 @@
           "from": "门店扫码点收和差异确认",
           "to": "顾客查询当前可提或改期",
           "evidence": "实收的合格件才进入可售。坏件进入隔离或退回，少到数量仍是差异或在途。重发同一扫码回读原凭证。"
+        }
+      ]
+    },
+    "flow.restaurant.table-service@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "开台并确认本轮加单",
+          "lane": "前厅服务员"
+        },
+        {
+          "label": "按档口出餐与确认退菜",
+          "lane": "后厨档口和前厅领班"
+        },
+        {
+          "label": "复核未结账单及收款关台",
+          "lane": "门店收银员"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "开台并确认本轮加单",
+          "to": "按档口出餐与确认退菜",
+          "evidence": "桌台会话回显原批和加单批，菜品行可查价格与后厨状态。旧会话或已售罄品项反馈具体阻断。"
+        },
+        {
+          "from": "按档口出餐与确认退菜",
+          "to": "复核未结账单及收款关台",
+          "evidence": "后厨只执行一次有效制作。退菜按菜品行确认实际取消，免单独立保存原因和批准，已制作数量保持原值。"
+        }
+      ]
+    },
+    "flow.education.lesson-credits@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "排课并处理教师调班",
+          "lane": "校区教务"
+        },
+        {
+          "label": "按学员记录出勤和计费判定",
+          "lane": "任课教师与教务复核员"
+        },
+        {
+          "label": "核对净课消及原收费的退款交接",
+          "lane": "课时账务与财务"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "排课并处理教师调班",
+          "to": "按学员记录出勤和计费判定",
+          "evidence": "有效排课修订只指向当前教室及老师，原安排仍可回查。尚未授课的调课不产生课消。"
+        },
+        {
+          "from": "按学员记录出勤和计费判定",
+          "to": "核对净课消及原收费的退款交接",
+          "evidence": "A 和 C 各拟扣 2 课时，B 记请假且不扣。教师的点名与课时账的过账分别回显。"
         }
       ]
     }

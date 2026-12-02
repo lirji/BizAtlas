@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-75",
+  "id": "pkg.solution.education-lesson-credits",
+  "version": 1,
+  "kind": "SOLUTION",
+  "title": "成人培训班级排课与课时核销行业解决方案",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "面向成人技能培训机构的单校区小班预付课时。机构管理招生、课程及收费，教务按班级排课，教师记录实际到课，课时账确认消耗，财务依据原收费及合同办理退费。",
+  "members": [
+    {
+      "ref": "check.education.lesson-credits@1",
+      "role": "REQUIRED",
+      "reason": "走查行业核心任务和异常"
+    },
+    {
+      "ref": "flow.education.lesson-credits@1",
+      "role": "REQUIRED",
+      "reason": "跨系统交付阶段及权威交接"
+    },
+    {
+      "ref": "cap.payment.authoritative-confirmation@1",
+      "role": "REQUIRED",
+      "reason": "原收款与退款分别确认权威凭证。"
+    },
+    {
+      "ref": "cap.crm.customer-records@1",
+      "role": "OPTIONAL",
+      "reason": "推荐：按授权复用招生线索和客户档案，老师只读授权部分。"
+    },
+    {
+      "ref": "cap.local-life.reservation-redemption@1",
+      "role": "OPTIONAL",
+      "reason": "推荐：借鉴课次占位及分段确认，课时账按报名与课包独立。"
+    },
+    {
+      "ref": "cap.shop.lifecycle@2",
+      "role": "OPTIONAL",
+      "reason": "多校区可借鉴经营主体、授权及历史状态。"
+    }
+  ],
+  "relations": [],
+  "dependsOn": [
+    "pkg.module.education-lesson-credits@1"
+  ],
+  "gaps": [
+    "未成年人培训、监管资金、学费退款义务、财务确认和跨校区迁移需依据实地合同及授权材料。",
+    "整期学费、一对一约课、课后线上学习和分销需要各自方案。"
+  ],
+  "reviewTrigger": "各经营主体、资金/许可、资源状态或渠道适用条件变化时复核"
+}

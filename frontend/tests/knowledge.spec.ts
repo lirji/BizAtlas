@@ -1307,6 +1307,38 @@ test("三个行业方案的岗位原型及可复算案例按发行打开", async
   await expect(page.getByRole("link", { name: /汽车交易与营销|本地生活服务|连锁零售/ })).toHaveCount(0);
 });
 
+test("行业解决方案入口按发行展示真实方案并保留原型和返回路径", async ({ page }) => {
+  await authenticate(page, "/map?release=73");
+  await page.getByRole("link", { name: "行业解决方案", exact: true }).press("Enter");
+  await expect(page.getByRole("heading", { name: "行业解决方案", exact: true })).toBeVisible();
+  const catalog = page.getByLabel("行业解决方案列表");
+  await expect(catalog.getByRole("link")).toHaveCount(3);
+
+  await page.goto("/map?view=solutions&release=74");
+  await expect(catalog.getByRole("link")).toHaveCount(4);
+  await catalog.getByRole("link", { name: /餐饮堂食桌台点单与后厨履约/ }).click();
+  await expect(page.getByRole("heading", { name: "餐饮堂食桌台点单与后厨履约", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "导出系统知识包" })).toBeVisible();
+  await page.goBack();
+  await expect(catalog.getByRole("link")).toHaveCount(4);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/map?view=solutions&release=75");
+  await expect(catalog.getByRole("link")).toHaveCount(5);
+  await catalog.getByRole("link", { name: /成人培训班级排课与课时核销/ }).click();
+  await expect(page.getByRole("heading", { name: "成人培训班级排课与课时核销", exact: true })).toBeVisible();
+  await page.goto("/knowledge/ux.education.lesson-credits.ledger/1?release=75");
+  const preview = page.locator("#preview");
+  await preview.getByRole("button", { name: "预检并回读更正", exact: true }).first().press("Enter");
+  await expect(preview.locator(".prototype-canvas")).toContainText("原课消凭证");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+
+  await page.goto("/knowledge/check.restaurant.table-service/1?release=74");
+  await expect(page.getByRole("figure", { name: "构拟台次 S-19 原单对比 · 模拟数据" })).toBeVisible();
+  await page.goto("/map?view=solutions&release=69");
+  await expect(page.getByText("此发行暂无可浏览的行业解决方案", { exact: true })).toBeVisible();
+});
+
 test("薄弱项保留非空栏目的编辑证据，并将问题带入建设任务", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await authenticate(page, "/workbench?release=44");

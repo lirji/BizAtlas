@@ -4,6 +4,7 @@
 
 | 版本 | 变更入口 |
 | --- | --- |
+| V1.0 餐饮、教育培训与行业方案入口 · 探索发行 74–75 | [交付、质量矩阵及运行验收](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#r7475-餐饮教育培训与行业方案入口) · [行业方案及来源](docs/delivery/bizatlas-v1/INDUSTRY_SOLUTIONS.md) · [固定发行 AI 专项](docs/delivery/bizatlas-v1/business-acceptance/README.md#r73-固定语料的任务证据专项) |
 | V1.0 行业方案、存量深化及日常入口 · 探索发行 70–73 | [交付、质量矩阵及运行验收](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#r7073-行业方案存量质量与日常入口) · [行业方案](docs/delivery/bizatlas-v1/INDUSTRY_SOLUTIONS.md) |
 | V1.0 领域扩展与存量深化 · 探索发行 68–69 | [员工异动、客服工单及 OA 会签](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#r6869-员工异动客服工单与-oa-会签) · [本地检索复验](docs/delivery/bizatlas-v1/business-acceptance/README.md#r67-后的检索复验) |
 | V1.0 原工作台任务收尾 · 探索发行 62–67 | [电商、开放平台、客户经营、数据、企业经营及 SaaS 收尾](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#r6266-电商至企业经营收尾) · [全站矩阵](docs/delivery/bizatlas-v1/module-completeness-r67.tsv) · [业务与自然检索复验](docs/delivery/bizatlas-v1/business-acceptance/README.md#r67-最终业务复验) |

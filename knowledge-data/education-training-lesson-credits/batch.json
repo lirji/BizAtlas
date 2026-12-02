@@ -1,0 +1,1028 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-75",
+  "batchId": "batch.education-training-lesson-credits",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "cap.education.lesson-credits",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "成人培训班排课、出勤与课消更正",
+      "summary": "分别核对课程服务承诺、同一课次的实际出勤、预付余额和现金退款。",
+      "classification": {
+        "topic": "education",
+        "domain": "domain.education-lesson-credits",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向成人技能培训机构的单校区小班预付课时。机构管理招生、课程及收费，教务按班级排课，教师记录实际到课，课时账确认消耗，财务依据原收费及合同办理退费。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "校区＋课次＋学员报名标识唯一课次出勤，课时调整以原明细与审批事件识别，退款使用原收费单及退款请求号。",
+        "boundary": "面向成人技能培训机构的单校区小班预付课时。机构管理招生、课程及收费，教务按班级排课，教师记录实际到课，课时账确认消耗，财务依据原收费及合同办理退费。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "分别核对课程服务承诺、同一课次的实际出勤、预付余额和现金退款。"
+        }
+      ]
+    },
+    {
+      "id": "case.education.lesson-credits.sources",
+      "version": 1,
+      "type": "CASE",
+      "title": "成人培训班排课、出勤与课消更正的产品与实现对照",
+      "summary": "比对教务职责、点名状态、计费数量和开源考勤持久化。",
+      "classification": {
+        "topic": "education",
+        "domain": "domain.education-lesson-credits",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向成人技能培训机构的单校区小班预付课时。机构管理招生、课程及收费，教务按班级排课，教师记录实际到课，课时账确认消耗，财务依据原收费及合同办理退费。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "分别核对课程服务承诺、同一课次的实际出勤、预付余额和现金退款。",
+        "observation": "校管家将排课、点名、撤销与补课列为教务职责，智校 V10.3.7 在点名表同时展示出勤和计费。TutorCruncher 多学员课区分缺勤与是否收费。Moodle 插件只维护考勤，其实现按课次和学员更新实际考勤记录。",
+        "limits": "面向成人技能培训机构的单校区小班预付课时。机构管理招生、课程及收费，教务按班级排课，教师记录实际到课，课时账确认消耗，财务依据原收费及合同办理退费。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "比对教务职责、点名状态、计费数量和开源考勤持久化。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "点名表单列课消数量和计费；跨课程课消以课消明细为准。",
+          "evidence": [
+            {
+              "source": "src.xiaogj.attendance-ledger",
+              "locator": "一、班级管理点名表；三、操作入口",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "教务岗位管理分班和课表，可安排点名更正或补课。",
+          "evidence": [
+            {
+              "source": "src.xiaogj.academic-operations",
+              "locator": "职责及 3 排课、5 点名、6 补课",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c4",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "多学员课分别支持到课收费、缺勤收费及缺勤不收费；单学员缺勤使用不同的取消路径。",
+          "evidence": [
+            {
+              "source": "src.tutorcruncher.marking-attendance",
+              "locator": "多学员课次 Students 区及单学员附注",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c5",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "按本次课次查已有学员考勤；状态、备注或状态集变化时更新原记录，不用该记录推断预付金额。",
+          "evidence": [
+            {
+              "source": "src.moodle.attendance-revision",
+              "locator": "save_log 及 get_session_log",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cap.education.lesson-credits.schedule",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "排课并处理教师调班",
+      "summary": "有效排课修订只指向当前教室及老师，原安排仍可回查。尚未授课的调课不产生课消。",
+      "classification": {
+        "topic": "education",
+        "domain": "domain.education-lesson-credits",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向成人技能培训机构的单校区小班预付课时。机构管理招生、课程及收费，教务按班级排课，教师记录实际到课，课时账确认消耗，财务依据原收费及合同办理退费。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "有效排课修订只指向当前教室及老师，原安排仍可回查。尚未授课的调课不产生课消。",
+        "boundary": "面向成人技能培训机构的单校区小班预付课时。机构管理招生、课程及收费，教务按班级排课，教师记录实际到课，课时账确认消耗，财务依据原收费及合同办理退费。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "有效排课修订只指向当前教室及老师，原安排仍可回查。尚未授课的调课不产生课消。"
+        }
+      ]
+    },
+    {
+      "id": "scn.education.lesson-credits.schedule",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "排课并处理教师调班场景",
+      "summary": "有效排课修订只指向当前教室及老师，原安排仍可回查。尚未授课的调课不产生课消。",
+      "classification": {
+        "topic": "education",
+        "domain": "domain.education-lesson-credits",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向成人技能培训机构的单校区小班预付课时。机构管理招生、课程及收费，教务按班级排课，教师记录实际到课，课时账确认消耗，财务依据原收费及合同办理退费。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "构拟技能班 C05 拟排周二 19:00，原教室停用，教务需要为已报名学员安排新课次修订。",
+        "path": "检查班级开放、老师可用、教室容量与既有安排。发布调课后通知受影响报名，保留原排课时间和通知结果。",
+        "outcome": "有效排课修订只指向当前教室及老师，原安排仍可回查。尚未授课的调课不产生课消。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "有效排课修订只指向当前教室及老师，原安排仍可回查。尚未授课的调课不产生课消。"
+        }
+      ]
+    },
+    {
+      "id": "fn.education.lesson-credits.schedule",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "排课并处理教师调班的操作",
+      "summary": "有效排课修订只指向当前教室及老师，原安排仍可回查。尚未授课的调课不产生课消。",
+      "classification": {
+        "topic": "education",
+        "domain": "domain.education-lesson-credits",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向成人技能培训机构的单校区小班预付课时。机构管理招生、课程及收费，教务按班级排课，教师记录实际到课，课时账确认消耗，财务依据原收费及合同办理退费。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "班级及课次修订、教师及教室、受影响名单和通知",
+        "behavior": "检查班级开放、老师可用、教室容量与既有安排。发布调课后通知受影响报名，保留原排课时间和通知结果。",
+        "outcome": "有效排课修订只指向当前教室及老师，原安排仍可回查。尚未授课的调课不产生课消。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "有效排课修订只指向当前教室及老师，原安排仍可回查。尚未授课的调课不产生课消。"
+        }
+      ]
+    },
+    {
+      "id": "rule.education.lesson-credits.schedule",
+      "version": 1,
+      "type": "RULE",
+      "title": "排课并处理教师调班的办理规则",
+      "summary": "有效排课修订只指向当前教室及老师，原安排仍可回查。尚未授课的调课不产生课消。",
+      "classification": {
+        "topic": "education",
+        "domain": "domain.education-lesson-credits",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向成人技能培训机构的单校区小班预付课时。机构管理招生、课程及收费，教务按班级排课，教师记录实际到课，课时账确认消耗，财务依据原收费及合同办理退费。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "班级、校区和授课授权一致，修改采用当前课次版本。跨校区需另行处理合同和数据权限。",
+        "decision": "有效排课修订只指向当前教室及老师，原安排仍可回查。尚未授课的调课不产生课消。",
+        "counterexample": "若有人已登记出勤，调课应转为教务更正评估并排查既有课消，不把已确认签到直接复制给新课次。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "有效排课修订只指向当前教室及老师，原安排仍可回查。尚未授课的调课不产生课消。"
+        }
+      ]
+    },
+    {
+      "id": "ux.education.lesson-credits.schedule",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "排课并处理教师调班工作台",
+      "summary": "有效排课修订只指向当前教室及老师，原安排仍可回查。尚未授课的调课不产生课消。",
+      "classification": {
+        "topic": "education",
+        "domain": "domain.education-lesson-credits",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向成人技能培训机构的单校区小班预付课时。机构管理招生、课程及收费，教务按班级排课，教师记录实际到课，课时账确认消耗，财务依据原收费及合同办理退费。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "有效排课修订只指向当前教室及老师，原安排仍可回查。尚未授课的调课不产生课消。",
+        "navigation": "教务管理 / 课表 / 排课与调课",
+        "layout": "先查看当前业务对象和可办范围，然后在详情内核对操作前置、版本和结果回执。",
+        "elements": "班级及课次修订用于定位时间及老师授权。教师及教室用于检查与其他课冲突。受影响名单和通知用于确认学员已获知变动。",
+        "actions": "核对并发布课表。产生 v2 排课和各通知回执。",
+        "states": "待核对。若有人已登记出勤，调课应转为教务更正评估并排查既有课消，不把已确认签到直接复制给新课次。。保留原业务键并读权威状态，再选择允许的动作。。",
+        "permissions": "教务可改本校区指定班级课表，教师查看自己承担的课次。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "有效排课修订只指向当前教室及老师，原安排仍可回查。尚未授课的调课不产生课消。"
+        }
+      ]
+    },
+    {
+      "id": "cap.education.lesson-credits.attendance",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "按学员记录出勤和计费判定",
+      "summary": "A 和 C 各拟扣 2 课时，B 记请假且不扣。教师的点名与课时账的过账分别回显。",
+      "classification": {
+        "topic": "education",
+        "domain": "domain.education-lesson-credits",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向成人技能培训机构的单校区小班预付课时。机构管理招生、课程及收费，教务按班级排课，教师记录实际到课，课时账确认消耗，财务依据原收费及合同办理退费。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "A 和 C 各拟扣 2 课时，B 记请假且不扣。教师的点名与课时账的过账分别回显。",
+        "boundary": "面向成人技能培训机构的单校区小班预付课时。机构管理招生、课程及收费，教务按班级排课，教师记录实际到课，课时账确认消耗，财务依据原收费及合同办理退费。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "A 和 C 各拟扣 2 课时，B 记请假且不扣。教师的点名与课时账的过账分别回显。"
+        }
+      ]
+    },
+    {
+      "id": "scn.education.lesson-credits.attendance",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "按学员记录出勤和计费判定场景",
+      "summary": "A 和 C 各拟扣 2 课时，B 记请假且不扣。教师的点名与课时账的过账分别回显。",
+      "classification": {
+        "topic": "education",
+        "domain": "domain.education-lesson-credits",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向成人技能培训机构的单校区小班预付课时。机构管理招生、课程及收费，教务按班级排课，教师记录实际到课，课时账确认消耗，财务依据原收费及合同办理退费。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "构拟学员 A 实到，B 事先请假，C 缺勤且合同允许扣课时。",
+        "path": "先据实登记出勤。按本次报名及课包版本回显每人拟计费量，服务时间和计费单位不兼容则阻断。确认后产生逐人课消申请。",
+        "outcome": "A 和 C 各拟扣 2 课时，B 记请假且不扣。教师的点名与课时账的过账分别回显。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "A 和 C 各拟扣 2 课时，B 记请假且不扣。教师的点名与课时账的过账分别回显。"
+        }
+      ]
+    },
+    {
+      "id": "fn.education.lesson-credits.attendance",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "按学员记录出勤和计费判定的操作",
+      "summary": "A 和 C 各拟扣 2 课时，B 记请假且不扣。教师的点名与课时账的过账分别回显。",
+      "classification": {
+        "topic": "education",
+        "domain": "domain.education-lesson-credits",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向成人技能培训机构的单校区小班预付课时。机构管理招生、课程及收费，教务按班级排课，教师记录实际到课，课时账确认消耗，财务依据原收费及合同办理退费。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "学员及有效报名、实际出勤、计费原因与单位",
+        "behavior": "先据实登记出勤。按本次报名及课包版本回显每人拟计费量，服务时间和计费单位不兼容则阻断。确认后产生逐人课消申请。",
+        "outcome": "A 和 C 各拟扣 2 课时，B 记请假且不扣。教师的点名与课时账的过账分别回显。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "A 和 C 各拟扣 2 课时，B 记请假且不扣。教师的点名与课时账的过账分别回显。"
+        }
+      ]
+    },
+    {
+      "id": "rule.education.lesson-credits.attendance",
+      "version": 1,
+      "type": "RULE",
+      "title": "按学员记录出勤和计费判定的办理规则",
+      "summary": "A 和 C 各拟扣 2 课时，B 记请假且不扣。教师的点名与课时账的过账分别回显。",
+      "classification": {
+        "topic": "education",
+        "domain": "domain.education-lesson-credits",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向成人技能培训机构的单校区小班预付课时。机构管理招生、课程及收费，教务按班级排课，教师记录实际到课，课时账确认消耗，财务依据原收费及合同办理退费。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "当前课次已实际授课，保存报名、校区、课包适用与批准计费条件；缺勤是否收费以实际合同约定确认。",
+        "decision": "A 和 C 各拟扣 2 课时，B 记请假且不扣。教师的点名与课时账的过账分别回显。",
+        "counterexample": "漏点名先由教务补录证据，已过账的迟到更正须提交原回执和更正原因，禁整班重跑扣费。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "A 和 C 各拟扣 2 课时，B 记请假且不扣。教师的点名与课时账的过账分别回显。"
+        }
+      ]
+    },
+    {
+      "id": "ux.education.lesson-credits.attendance",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "按学员记录出勤和计费判定工作台",
+      "summary": "A 和 C 各拟扣 2 课时，B 记请假且不扣。教师的点名与课时账的过账分别回显。",
+      "classification": {
+        "topic": "education",
+        "domain": "domain.education-lesson-credits",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向成人技能培训机构的单校区小班预付课时。机构管理招生、课程及收费，教务按班级排课，教师记录实际到课，课时账确认消耗，财务依据原收费及合同办理退费。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "A 和 C 各拟扣 2 课时，B 记请假且不扣。教师的点名与课时账的过账分别回显。",
+        "navigation": "教务管理 / 课表与点名 / 课次点名",
+        "layout": "先查看当前业务对象和可办范围，然后在详情内核对操作前置、版本和结果回执。",
+        "elements": "学员及有效报名用于核对当前班级名单。实际出勤用于确认迟到、请假或缺勤。计费原因与单位用于独立查合同及要扣数量。",
+        "actions": "确认点名与课消申请。保存逐人出勤及计费依据。",
+        "states": "待核对。漏点名先由教务补录证据，已过账的迟到更正须提交原回执和更正原因，禁整班重跑扣费。。保留原业务键并读权威状态，再选择允许的动作。。",
+        "permissions": "任课教师只提交自己课次的点名，有权教务处理更正；学员仅可见本人记录。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "A 和 C 各拟扣 2 课时，B 记请假且不扣。教师的点名与课时账的过账分别回显。"
+        }
+      ]
+    },
+    {
+      "id": "cap.education.lesson-credits.ledger",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "核对净课消及原收费的退款交接",
+      "summary": "C 的课时余额由 6 恢复到 8，原扣与更正均可追。是否可退钱由合同、已付分摊和退款回执共同确认。",
+      "classification": {
+        "topic": "education",
+        "domain": "domain.education-lesson-credits",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向成人技能培训机构的单校区小班预付课时。机构管理招生、课程及收费，教务按班级排课，教师记录实际到课，课时账确认消耗，财务依据原收费及合同办理退费。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "C 的课时余额由 6 恢复到 8，原扣与更正均可追。是否可退钱由合同、已付分摊和退款回执共同确认。",
+        "boundary": "面向成人技能培训机构的单校区小班预付课时。机构管理招生、课程及收费，教务按班级排课，教师记录实际到课，课时账确认消耗，财务依据原收费及合同办理退费。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "C 的课时余额由 6 恢复到 8，原扣与更正均可追。是否可退钱由合同、已付分摊和退款回执共同确认。"
+        }
+      ]
+    },
+    {
+      "id": "scn.education.lesson-credits.ledger",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "核对净课消及原收费的退款交接场景",
+      "summary": "C 的课时余额由 6 恢复到 8，原扣与更正均可追。是否可退钱由合同、已付分摊和退款回执共同确认。",
+      "classification": {
+        "topic": "education",
+        "domain": "domain.education-lesson-credits",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向成人技能培训机构的单校区小班预付课时。机构管理招生、课程及收费，教务按班级排课，教师记录实际到课，课时账确认消耗，财务依据原收费及合同办理退费。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "C 原扣 2 课时，核实其已获准请假，教务提交更正。C 初始购买 10 课时，其他已消耗 2 课时。",
+        "path": "用原课消凭证确认冲回 2 课时。单独复核退款资格、原收款及可退金额，记录批准和真实到账状态。",
+        "outcome": "C 的课时余额由 6 恢复到 8，原扣与更正均可追。是否可退钱由合同、已付分摊和退款回执共同确认。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "C 的课时余额由 6 恢复到 8，原扣与更正均可追。是否可退钱由合同、已付分摊和退款回执共同确认。"
+        }
+      ]
+    },
+    {
+      "id": "fn.education.lesson-credits.ledger",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "核对净课消及原收费的退款交接的操作",
+      "summary": "C 的课时余额由 6 恢复到 8，原扣与更正均可追。是否可退钱由合同、已付分摊和退款回执共同确认。",
+      "classification": {
+        "topic": "education",
+        "domain": "domain.education-lesson-credits",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向成人技能培训机构的单校区小班预付课时。机构管理招生、课程及收费，教务按班级排课，教师记录实际到课，课时账确认消耗，财务依据原收费及合同办理退费。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "原课消凭证、剩余课时与单位、原收费与退款状态",
+        "behavior": "用原课消凭证确认冲回 2 课时。单独复核退款资格、原收款及可退金额，记录批准和真实到账状态。",
+        "outcome": "C 的课时余额由 6 恢复到 8，原扣与更正均可追。是否可退钱由合同、已付分摊和退款回执共同确认。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "C 的课时余额由 6 恢复到 8，原扣与更正均可追。是否可退钱由合同、已付分摊和退款回执共同确认。"
+        }
+      ]
+    },
+    {
+      "id": "rule.education.lesson-credits.ledger",
+      "version": 1,
+      "type": "RULE",
+      "title": "核对净课消及原收费的退款交接的办理规则",
+      "summary": "C 的课时余额由 6 恢复到 8，原扣与更正均可追。是否可退钱由合同、已付分摊和退款回执共同确认。",
+      "classification": {
+        "topic": "education",
+        "domain": "domain.education-lesson-credits",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向成人技能培训机构的单校区小班预付课时。机构管理招生、课程及收费，教务按班级排课，教师记录实际到课，课时账确认消耗，财务依据原收费及合同办理退费。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "同学员、同课次的有效计费版本只有一个。冲回引用原账；退款只可针对在有效范围内的原收费和剩余可退额。",
+        "decision": "C 的课时余额由 6 恢复到 8，原扣与更正均可追。是否可退钱由合同、已付分摊和退款回执共同确认。",
+        "counterexample": "账务不确定时读回原请求和原凭证。退款处理中继续显示待确认，教务的课时更正不得直接标记资金已退。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "C 的课时余额由 6 恢复到 8，原扣与更正均可追。是否可退钱由合同、已付分摊和退款回执共同确认。"
+        }
+      ]
+    },
+    {
+      "id": "ux.education.lesson-credits.ledger",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "核对净课消及原收费的退款交接工作台",
+      "summary": "C 的课时余额由 6 恢复到 8，原扣与更正均可追。是否可退钱由合同、已付分摊和退款回执共同确认。",
+      "classification": {
+        "topic": "education",
+        "domain": "domain.education-lesson-credits",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向成人技能培训机构的单校区小班预付课时。机构管理招生、课程及收费，教务按班级排课，教师记录实际到课，课时账确认消耗，财务依据原收费及合同办理退费。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "C 的课时余额由 6 恢复到 8，原扣与更正均可追。是否可退钱由合同、已付分摊和退款回执共同确认。",
+        "navigation": "收费与课消 / 学员课时账 / 课消更正与退费预检",
+        "layout": "先查看当前业务对象和可办范围，然后在详情内核对操作前置、版本和结果回执。",
+        "elements": "原课消凭证用于关联补点名及冲回。剩余课时与单位用于排除不同课包和计量。原收费与退款状态用于退款金额与课时余额独立管理。",
+        "actions": "预检并回读更正。回读净课时与原收费退款候选。",
+        "states": "待核对。账务不确定时读回原请求和原凭证。退款处理中继续显示待确认，教务的课时更正不得直接标记资金已退。。保留原业务键并读权威状态，再选择允许的动作。。",
+        "permissions": "授课人无权更正付款，财务查必要收费凭证，学员数据按校区及本服务范围可见。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "C 的课时余额由 6 恢复到 8，原扣与更正均可追。是否可退钱由合同、已付分摊和退款回执共同确认。"
+        }
+      ]
+    },
+    {
+      "id": "model.education.lesson-credits",
+      "version": 1,
+      "type": "DOMAIN_MODEL",
+      "title": "成人培训班排课、出勤与课消更正的业务对象与权威状态",
+      "summary": "同一报名及同一课次有各自的考勤和课消状态。",
+      "classification": {
+        "topic": "education",
+        "domain": "domain.education-lesson-credits",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向成人技能培训机构的单校区小班预付课时。机构管理招生、课程及收费，教务按班级排课，教师记录实际到课，课时账确认消耗，财务依据原收费及合同办理退费。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "entities": "课程与班级安排生成课次修订，教师按学员报名登记出勤。课时账绑定原课包、出勤决定和变更事件；退款引用原收费凭证。",
+        "identity": "校区＋课次＋学员报名标识唯一课次出勤，课时调整以原明细与审批事件识别，退款使用原收费单及退款请求号。",
+        "invariants": "按出勤和计费各自处理。计费只按可核验课包及单位，不透支。已过账更正写反向事件，旧通知和老课表保持可查。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "同一报名及同一课次有各自的考勤和课消状态。"
+        }
+      ]
+    },
+    {
+      "id": "metric.education.lesson-credits",
+      "version": 1,
+      "type": "METRIC",
+      "title": "校区净确认课消",
+      "summary": "按计费单位累计有效出账，扣减已批准的课时冲回。",
+      "classification": {
+        "topic": "education",
+        "domain": "domain.education-lesson-credits",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向成人技能培训机构的单校区小班预付课时。机构管理招生、课程及收费，教务按班级排课，教师记录实际到课，课时账确认消耗，财务依据原收费及合同办理退费。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "population": "统计窗内课时账已过账的学员报名明细，按校区、课包及单位过滤。",
+        "calculation": "构拟 A 与 C 各扣 2 课时，B 不扣，C 的本次更正冲回 2，最终净 2 课时。",
+        "exclusions": "排除仍待复核、通知失败但未过账和重复消息；不把课时数直接当作收费金额。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按计费单位累计有效出账，扣减已批准的课时冲回。"
+        }
+      ]
+    },
+    {
+      "id": "flow.education.lesson-credits",
+      "version": 1,
+      "type": "FLOW",
+      "title": "成人培训班排课、出勤与课消更正的跨岗位流程",
+      "summary": "分别核对课程服务承诺、同一课次的实际出勤、预付余额和现金退款。",
+      "classification": {
+        "topic": "education",
+        "domain": "domain.education-lesson-credits",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向成人技能培训机构的单校区小班预付课时。机构管理招生、课程及收费，教务按班级排课，教师记录实际到课，课时账确认消耗，财务依据原收费及合同办理退费。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "面向成人技能培训机构的单校区小班预付课时。机构管理招生、课程及收费，教务按班级排课，教师记录实际到课，课时账确认消耗，财务依据原收费及合同办理退费。",
+        "steps": "排课并处理教师调班；按学员记录出勤和计费判定；核对净课消及原收费的退款交接",
+        "branches": "若有人已登记出勤，调课应转为教务更正评估并排查既有课消，不把已确认签到直接复制给新课次。；漏点名先由教务补录证据，已过账的迟到更正须提交原回执和更正原因，禁整班重跑扣费。；账务不确定时读回原请求和原凭证。退款处理中继续显示待确认，教务的课时更正不得直接标记资金已退。；有效排课修订只指向当前教室及老师，原安排仍可回查。尚未授课的调课不产生课消。；A 和 C 各拟扣 2 课时，B 记请假且不扣。教师的点名与课时账的过账分别回显。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "分别核对课程服务承诺、同一课次的实际出勤、预付余额和现金退款。"
+        }
+      ]
+    },
+    {
+      "id": "access.education.lesson-credits",
+      "version": 1,
+      "type": "ACCESS_PATTERN",
+      "title": "成人培训班排课、出勤与课消更正的终端与可见范围",
+      "summary": "教务、教师、账务及财务在授权校区内区分课表、考勤及会计动作。",
+      "classification": {
+        "topic": "education",
+        "domain": "domain.education-lesson-credits",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向成人技能培训机构的单校区小班预付课时。机构管理招生、课程及收费，教务按班级排课，教师记录实际到课，课时账确认消耗，财务依据原收费及合同办理退费。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "subjects": "校区教务；任课教师与教务复核员；课时账务与财务",
+        "policy": "教务可改本校区指定班级课表，教师查看自己承担的课次。；任课教师只提交自己课次的点名，有权教务处理更正；学员仅可见本人记录。；授课人无权更正付款，财务查必要收费凭证，学员数据按校区及本服务范围可见。",
+        "denials": "学员只能看本人课表、课消与退款；退费权限不随教师调班复制。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "教务、教师、账务及财务在授权校区内区分课表、考勤及会计动作。"
+        }
+      ]
+    },
+    {
+      "id": "check.education.lesson-credits",
+      "version": 1,
+      "type": "CHECK",
+      "title": "排课变更、缺勤课消和原凭证冲回验收",
+      "summary": "只有 A 本课次净扣 2，C 冲回后余额 8。B 无课消。调课历史与原扣记录仍可读，退款待独立确认。",
+      "classification": {
+        "topic": "education",
+        "domain": "domain.education-lesson-credits",
+        "terminal": "terminal.ops"
+      },
+      "scope": "面向成人技能培训机构的单校区小班预付课时。机构管理招生、课程及收费，教务按班级排课，教师记录实际到课，课时账确认消耗，财务依据原收费及合同办理退费。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "构拟 C05 已调课，A 实到、B 请假、C 从缺勤更正为已批准请假，C 初始余额 10 课时。",
+        "action": "检查有效课表修订，重复提交一次点名和冲回，再观察是否出现新增余额变化；对账岗查原收费退款状态。",
+        "assertions": "只有 A 本课次净扣 2，C 冲回后余额 8。B 无课消。调课历史与原扣记录仍可读，退款待独立确认。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "只有 A 本课次净扣 2，C 冲回后余额 8。B 无课消。调课历史与原扣记录仍可读，退款待独立确认。"
+        }
+      ]
+    },
+    {
+      "id": "tech.automotive.test-drive.receipts",
+      "version": 1,
+      "type": "TECHNIQUE",
+      "title": "试驾改约与迟到确认的回执合并",
+      "summary": "临近预约时段门店停用车辆，旧预约的成功通知晚到，顾客尚未确认换车。",
+      "classification": {
+        "topic": "automotive",
+        "domain": "domain.automotive-test-drive",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以车型兴趣至门店试驾、到店和向报价交接为核心，连接车型与车辆、组织渠道、营销、订购、支付、交付及车主服务。整车金融、直营与经销合同、事故及牌证适用条件待行业核验。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "fit": "临近预约时段门店停用车辆，旧预约的成功通知晚到，顾客尚未确认换车。",
+        "mechanism": "按原预约和修订标识识别晚回执；当前台次可以查新车辆和有效占用。旧通知只能进审计。以改约接受和新时段有效占用作为新版确认条件，旧资源释放失败进入排程差异。",
+        "tradeoff": "未核定试驾保险或经销授权前保留待核。停用及到店状态保持独立，不能按通知推断成交。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "临近预约时段门店停用车辆，旧预约的成功通知晚到，顾客尚未确认换车。"
+        }
+      ]
+    },
+    {
+      "id": "tech.local-life.reservation-redemption.receipts",
+      "version": 1,
+      "type": "TECHNIQUE",
+      "title": "券行撤销与资金差异分别重放",
+      "summary": "同单两券部分使用，第一次验券超时，另一券已经收到撤销结果。",
+      "classification": {
+        "topic": "local-life",
+        "domain": "domain.local-life-reservation-redemption",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以本地生活预约类到店服务为主链，贯通平台供给、门店可用时段、顾客预约、团购订单券、实际服务、核销及对账。实施时明确门店营销、即时配送、评价、退款和结算里各自权威系统。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "fit": "同单两券部分使用，第一次验券超时，另一券已经收到撤销结果。",
+        "mechanism": "门店按主体、券行和渠道办理号回读，再用原核销回执定位撤销。结果未知保持待核，重复响应只回读原回执。资金、权益恢复及撤销分别记结果和允许的下一动作。",
+        "tradeoff": "渠道许可、真实结算及可撤时限需要另核，核销恢复状态不能覆盖原支付金额。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "同单两券部分使用，第一次验券超时，另一券已经收到撤销结果。"
+        }
+      ]
+    },
+    {
+      "id": "tech.retail.store-transfer.receipts",
+      "version": 1,
+      "type": "TECHNIQUE",
+      "title": "到店库存与订单行可提承诺回读",
+      "summary": "目的店只有部分合格收货，原自提订单等待具体行分配。",
+      "classification": {
+        "topic": "retail",
+        "domain": "domain.retail-store-transfer",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以连锁零售门店的缺货、补货、部分到货和履约承诺为核心。围绕总部商品与经营、品牌直营或加盟、门店 POS、会员、收款、调拨及结算形成组合。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "fit": "目的店只有部分合格收货，原自提订单等待具体行分配。",
+        "mechanism": "目的店按发运单和收货事件去重；将合格、隔离和少到分别入独立结果。以订单行、分配修订和门店核对可提数量。更晚收到的事件不能覆盖顾客已确认改期。",
+        "tradeoff": "直营及加盟的存货主体和配销账独立取证。只给顾客授权范围内的承诺，不披露其他商品库存和员工信息。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "目的店只有部分合格收货，原自提订单等待具体行分配。"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.cap.education.lesson-credits.contains.cap.education.lesson-credits.schedule",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.education.lesson-credits@1",
+      "target": "cap.education.lesson-credits.schedule@1",
+      "reason": "上位能力负责同一对象的全程，子能力有独立可查询的工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.education.lesson-credits.schedule.has-scenario.scn.education.lesson-credits.schedule",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.education.lesson-credits.schedule@1",
+      "target": "scn.education.lesson-credits.schedule@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.education.lesson-credits.schedule.realized-by.fn.education.lesson-credits.schedule",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.education.lesson-credits.schedule@1",
+      "target": "fn.education.lesson-credits.schedule@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.education.lesson-credits.schedule.governs.fn.education.lesson-credits.schedule",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.education.lesson-credits.schedule@1",
+      "target": "fn.education.lesson-credits.schedule@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.education.lesson-credits.schedule.related-to.fn.education.lesson-credits.schedule",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.education.lesson-credits.schedule@1",
+      "target": "fn.education.lesson-credits.schedule@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.education.lesson-credits.contains.cap.education.lesson-credits.attendance",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.education.lesson-credits@1",
+      "target": "cap.education.lesson-credits.attendance@1",
+      "reason": "上位能力负责同一对象的全程，子能力有独立可查询的工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.education.lesson-credits.attendance.has-scenario.scn.education.lesson-credits.attendance",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.education.lesson-credits.attendance@1",
+      "target": "scn.education.lesson-credits.attendance@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.education.lesson-credits.attendance.realized-by.fn.education.lesson-credits.attendance",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.education.lesson-credits.attendance@1",
+      "target": "fn.education.lesson-credits.attendance@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.education.lesson-credits.attendance.governs.fn.education.lesson-credits.attendance",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.education.lesson-credits.attendance@1",
+      "target": "fn.education.lesson-credits.attendance@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.education.lesson-credits.attendance.related-to.fn.education.lesson-credits.attendance",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.education.lesson-credits.attendance@1",
+      "target": "fn.education.lesson-credits.attendance@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.education.lesson-credits.contains.cap.education.lesson-credits.ledger",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.education.lesson-credits@1",
+      "target": "cap.education.lesson-credits.ledger@1",
+      "reason": "上位能力负责同一对象的全程，子能力有独立可查询的工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.education.lesson-credits.ledger.has-scenario.scn.education.lesson-credits.ledger",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.education.lesson-credits.ledger@1",
+      "target": "scn.education.lesson-credits.ledger@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.education.lesson-credits.ledger.realized-by.fn.education.lesson-credits.ledger",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.education.lesson-credits.ledger@1",
+      "target": "fn.education.lesson-credits.ledger@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.education.lesson-credits.ledger.governs.fn.education.lesson-credits.ledger",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.education.lesson-credits.ledger@1",
+      "target": "fn.education.lesson-credits.ledger@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.education.lesson-credits.ledger.related-to.fn.education.lesson-credits.ledger",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.education.lesson-credits.ledger@1",
+      "target": "fn.education.lesson-credits.ledger@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.model.education.lesson-credits.related-to.flow.education.lesson-credits",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "model.education.lesson-credits@1",
+      "target": "flow.education.lesson-credits@1",
+      "reason": "用同一业务流转核对角色范围、状态和权威回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.metric.education.lesson-credits.related-to.flow.education.lesson-credits",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "metric.education.lesson-credits@1",
+      "target": "flow.education.lesson-credits@1",
+      "reason": "用同一业务流转核对角色范围、状态和权威回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.access.education.lesson-credits.related-to.flow.education.lesson-credits",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "access.education.lesson-credits@1",
+      "target": "flow.education.lesson-credits@1",
+      "reason": "用同一业务流转核对角色范围、状态和权威回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.education.lesson-credits.related-to.flow.education.lesson-credits",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.education.lesson-credits@1",
+      "target": "flow.education.lesson-credits@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.education.lesson-credits.requires.cap.payment.authoritative-confirmation",
+      "version": 1,
+      "type": "REQUIRES",
+      "source": "cap.education.lesson-credits@1",
+      "target": "cap.payment.authoritative-confirmation@1",
+      "reason": "原收款与退款分别确认权威凭证。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "strength": "SOFT"
+    },
+    {
+      "id": "rel.flow.education.lesson-credits.related-to.cap.crm.customer-records",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.education.lesson-credits@1",
+      "target": "cap.crm.customer-records@1",
+      "reason": "按授权复用招生线索和客户档案，老师只读授权部分。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.education.lesson-credits.related-to.cap.local-life.reservation-redemption",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.education.lesson-credits@1",
+      "target": "cap.local-life.reservation-redemption@1",
+      "reason": "借鉴课次占位及分段确认，课时账按报名与课包独立。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.tech.automotive.test-drive.receipts.related-to.check.automotive.test-drive",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "tech.automotive.test-drive.receipts@1",
+      "target": "check.automotive.test-drive@1",
+      "reason": "用同一原验收的业务对象及回执复现失败路径，适用范围沿原行业核心场景。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.tech.local-life.reservation-redemption.receipts.related-to.check.local-life.reservation-redemption",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "tech.local-life.reservation-redemption.receipts@1",
+      "target": "check.local-life.reservation-redemption@1",
+      "reason": "用同一原验收的业务对象及回执复现失败路径，适用范围沿原行业核心场景。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.tech.retail.store-transfer.receipts.related-to.check.retail.store-transfer",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "tech.retail.store-transfer.receipts@1",
+      "target": "check.retail.store-transfer@1",
+      "reason": "用同一原验收的业务对象及回执复现失败路径，适用范围沿原行业核心场景。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    }
+  ]
+}

@@ -10659,6 +10659,10 @@
               "D3"
             ]
           },
+          "solution": {
+            "description": "该模块关联所选发行的解决方案研究包，且用于确认模块深度的依据当前可读。",
+            "type": "boolean"
+          },
           "availability": {
             "enum": [
               "READABLE",

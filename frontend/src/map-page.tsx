@@ -1,7 +1,7 @@
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router";
 import { useRead } from "./api";
 import type { Home, MapResult } from "./contracts";
-import { Breadcrumb, Icon, Load } from "./components/presentation";
+import { Breadcrumb, Feedback, Icon, Load } from "./components/presentation";
 import { TopicGrid, TOPIC_ICON } from "./explore";
 import { CapabilityExplorer, FlowExplorer, ModuleCatalog } from "./map-workspaces";
 import type { SetMapContext } from "./map-workspaces";
@@ -13,6 +13,27 @@ const MAP_MODES = [
   ["flow", "业务流程", "box"],
 ];
 
+function IndustrySolutions({ result }: { result: MapResult }) {
+  const location = useLocation();
+  const solutions = result.moduleGroups.flatMap(({ title, modules }) =>
+    modules.filter((module) => module.solution).map((module) => ({ topic: title, module })));
+
+  if (!solutions.length) return <Feedback message="此发行暂无可浏览的行业解决方案" />;
+
+  return <div className="catalog-tiles" aria-label="行业解决方案列表">
+    {solutions.map(({ topic, module }) => {
+      const params = new URLSearchParams({ module: module.key, release: String(result.release?.sequence ?? result.version) });
+      const topicKey = module.key.split(".")[1];
+      return <Link className="catalog-tile" key={module.key}
+        state={{ fromMap: location.pathname + location.search }} to={"/map/" + topicKey + "?" + params}>
+        <span className="module-facts">{topic} · {module.depth} 走查</span>
+        <span className="catalog-tile-title"><strong>{module.title}</strong><Icon name="chevron" size={15} /></span>
+        {module.description && <p className="module-facts">{module.description}</p>}
+      </Link>;
+    })}
+  </div>;
+}
+
 export function MapPage() {
   const { topic = "atlas" } = useParams();
   const location = useLocation();
@@ -21,6 +42,7 @@ export function MapPage() {
   const release = params.get("release");
   const moduleKey = params.get("module");
   const mode = params.get("view") || (params.has("node") ? "tree" : "panorama");
+  const showSolutions = topic === "atlas" && mode === "solutions";
   const showModule = !!moduleKey && mode === "panorama" && topic !== "atlas";
   const change: SetMapContext = (patch, replace = false) => {
     setParams((previous) => {
@@ -47,17 +69,22 @@ export function MapPage() {
 
   return (
     <>
-      <Breadcrumb current={moduleTitle || selected?.title || "业务地图"} parents={parents} />
+      <Breadcrumb current={moduleTitle || selected?.title || (showSolutions ? "行业解决方案" : "业务地图")}
+        parents={showSolutions ? [{ label: "业务地图", to: "/map" + suffix }] : parents} />
       <Load state={home}>
         {(data) => (
           <div className={`map-layout map-workspace-layout${showModule ? " map-system-layout" : ""}`}>
             <aside className="sidebar-panel topic-directory">
               <h2>专题导航</h2>
-              <Link className={topic === "atlas" && mode !== "systems" ? "is-selected" : ""} to={"/map" + suffix}>
+              <Link className={topic === "atlas" && !showSolutions && mode !== "systems" ? "is-selected" : ""} to={"/map" + suffix}>
                 <Icon name="globe" size={16} /> 全部专题
               </Link>
               <Link className={topic === "atlas" && mode === "systems" ? "is-selected" : ""} to={"/map?view=systems" + (release ? "&release=" + encodeURIComponent(release) : "")}>
                 <Icon name="box" size={16} /> 业务系统
+              </Link>
+              <Link className={showSolutions ? "is-selected" : ""} aria-current={showSolutions ? "page" : undefined}
+                to={"/map?view=solutions" + (release ? "&release=" + encodeURIComponent(release) : "")}>
+                <Icon name="book" size={16} /> 行业解决方案
               </Link>
               <div className="topic-directory-divider" />
               {data.topics.map((item) => (
@@ -69,8 +96,9 @@ export function MapPage() {
             <div className="map-workspace-main">
               {!showModule && <header className="workspace-heading">
                 <div>
-                  <h1>{selected?.title || "业务地图"}</h1>
-                  <p>{selected?.definition || "从业务专题和系统找到能力、业务流程与产品设计参考。"}</p>
+                  <h1>{showSolutions ? "行业解决方案" : selected?.title || "业务地图"}</h1>
+                  <p>{showSolutions ? "按行业查阅核心业务链路、岗位设计、系统依赖与研究包。" :
+                    selected?.definition || "从业务专题和系统找到能力、业务流程与产品设计参考。"}</p>
                 </div>
                 {data.release && (
                   <details className="workspace-status">
@@ -81,7 +109,8 @@ export function MapPage() {
                   </details>
                 )}
               </header>}
-              {topic === "atlas" && mode !== "systems" && <TopicGrid topics={data.topics} suffix={suffix} />}
+              {topic === "atlas" && !showSolutions && mode !== "systems" && <TopicGrid topics={data.topics} suffix={suffix} />}
+              {showSolutions && <Load state={read}>{(result) => <IndustrySolutions result={result} />}</Load>}
               {topic !== "atlas" && !showModule && (
                 <div className="map-workspace-tabs" role="group" aria-label="地图视图">
                   {MAP_MODES.map(([key, label, icon]) => (

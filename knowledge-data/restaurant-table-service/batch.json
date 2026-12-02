@@ -1,0 +1,901 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-74",
+  "batchId": "batch.restaurant-table-service",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "cap.restaurant.table-service",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "餐饮堂食开台、加菜与结账",
+      "summary": "同桌不同轮次按有效会话接单，按菜品办理退改，按真实到账释放桌台。",
+      "classification": {
+        "topic": "restaurant",
+        "domain": "domain.restaurant-table-service",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以同店堂食先吃后付为核心。消费收入来自菜品及本店约定的服务项目，门店负责菜品供给、桌台和出餐，总部可维护菜单基线。扫码与服务员点单共用本次桌台会话，后厨、账单和支付各持权威回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "门店＋台次＋提交键定位前厅请求，菜品行＋任务修订定位制作，收银原支付单定位真实到账。",
+        "boundary": "以同店堂食先吃后付为核心。消费收入来自菜品及本店约定的服务项目，门店负责菜品供给、桌台和出餐，总部可维护菜单基线。扫码与服务员点单共用本次桌台会话，后厨、账单和支付各持权威回执。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "同桌不同轮次按有效会话接单，按菜品办理退改，按真实到账释放桌台。"
+        }
+      ]
+    },
+    {
+      "id": "case.restaurant.table-service.sources",
+      "version": 1,
+      "type": "CASE",
+      "title": "餐饮堂食开台、加菜与结账的产品与实现对照",
+      "summary": "核对扫码加餐、已制作菜品处置和并桌的厨房历史。",
+      "classification": {
+        "topic": "restaurant",
+        "domain": "domain.restaurant-table-service",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以同店堂食先吃后付为核心。消费收入来自菜品及本店约定的服务项目，门店负责菜品供给、桌台和出餐，总部可维护菜单基线。扫码与服务员点单共用本次桌台会话，后厨、账单和支付各持权威回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "同桌不同轮次按有效会话接单，按菜品办理退改，按真实到账释放桌台。",
+        "observation": "有赞以先吃后付配置开放同桌加餐并同步收银。Square 在未结账检查单上区分未制作取消与开始制作后免单。Odoo 并桌合并行时更新准备记录并保留旧桌及行来源。三者分别解决追加点单、价格处置与换桌历史。",
+        "limits": "以同店堂食先吃后付为核心。消费收入来自菜品及本店约定的服务项目，门店负责菜品供给、桌台和出餐，总部可维护菜单基线。扫码与服务员点单共用本次桌台会话，后厨、账单和支付各持权威回执。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "核对扫码加餐、已制作菜品处置和并桌的厨房历史。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "先吃后付开启后可同桌加餐，收银同步显示已点商品，后厨加餐分单需要关联模板。",
+          "evidence": [
+            {
+              "source": "src.youzan.table-reorder",
+              "locator": "功能介绍、收银机同步管理、其他说明",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "该产品把已在制作或已送达的免单和未制作的点错取消分为不同动作。",
+          "evidence": [
+            {
+              "source": "src.square.open-check",
+              "locator": "About check management / Before you begin",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c4",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "新旧菜品行合并时更新准备历史，并记录旧桌、数量和行标识供撤销合并。",
+          "evidence": [
+            {
+              "source": "src.odoo.restaurant-transfer",
+              "locator": "_mergeLines / _mergeOrders",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cap.restaurant.table-service.order",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "开台并确认本轮加单",
+      "summary": "桌台会话回显原批和加单批，菜品行可查价格与后厨状态。旧会话或已售罄品项反馈具体阻断。",
+      "classification": {
+        "topic": "restaurant",
+        "domain": "domain.restaurant-table-service",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以同店堂食先吃后付为核心。消费收入来自菜品及本店约定的服务项目，门店负责菜品供给、桌台和出餐，总部可维护菜单基线。扫码与服务员点单共用本次桌台会话，后厨、账单和支付各持权威回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "桌台会话回显原批和加单批，菜品行可查价格与后厨状态。旧会话或已售罄品项反馈具体阻断。",
+        "boundary": "以同店堂食先吃后付为核心。消费收入来自菜品及本店约定的服务项目，门店负责菜品供给、桌台和出餐，总部可维护菜单基线。扫码与服务员点单共用本次桌台会话，后厨、账单和支付各持权威回执。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "桌台会话回显原批和加单批，菜品行可查价格与后厨状态。旧会话或已售罄品项反馈具体阻断。"
+        }
+      ]
+    },
+    {
+      "id": "scn.restaurant.table-service.order",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "开台并确认本轮加单场景",
+      "summary": "桌台会话回显原批和加单批，菜品行可查价格与后厨状态。旧会话或已售罄品项反馈具体阻断。",
+      "classification": {
+        "topic": "restaurant",
+        "domain": "domain.restaurant-table-service",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以同店堂食先吃后付为核心。消费收入来自菜品及本店约定的服务项目，门店负责菜品供给、桌台和出餐，总部可维护菜单基线。扫码与服务员点单共用本次桌台会话，后厨、账单和支付各持权威回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "构拟 T06 已开台，首次提交两份主食和两份茶，顾客又从桌码加一份甜品。",
+        "path": "按门店、桌台会话、菜品规格和菜单版本预检。顾客或服务员一次提交只生成一批有效菜品行，叫起菜品保留待派状态。",
+        "outcome": "桌台会话回显原批和加单批，菜品行可查价格与后厨状态。旧会话或已售罄品项反馈具体阻断。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "桌台会话回显原批和加单批，菜品行可查价格与后厨状态。旧会话或已售罄品项反馈具体阻断。"
+        }
+      ]
+    },
+    {
+      "id": "fn.restaurant.table-service.order",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "开台并确认本轮加单的操作",
+      "summary": "桌台会话回显原批和加单批，菜品行可查价格与后厨状态。旧会话或已售罄品项反馈具体阻断。",
+      "classification": {
+        "topic": "restaurant",
+        "domain": "domain.restaurant-table-service",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以同店堂食先吃后付为核心。消费收入来自菜品及本店约定的服务项目，门店负责菜品供给、桌台和出餐，总部可维护菜单基线。扫码与服务员点单共用本次桌台会话，后厨、账单和支付各持权威回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "桌台与会话、点单批次、菜品规格和数量",
+        "behavior": "按门店、桌台会话、菜品规格和菜单版本预检。顾客或服务员一次提交只生成一批有效菜品行，叫起菜品保留待派状态。",
+        "outcome": "桌台会话回显原批和加单批，菜品行可查价格与后厨状态。旧会话或已售罄品项反馈具体阻断。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "桌台会话回显原批和加单批，菜品行可查价格与后厨状态。旧会话或已售罄品项反馈具体阻断。"
+        }
+      ]
+    },
+    {
+      "id": "rule.restaurant.table-service.order",
+      "version": 1,
+      "type": "RULE",
+      "title": "开台并确认本轮加单的办理规则",
+      "summary": "桌台会话回显原批和加单批，菜品行可查价格与后厨状态。旧会话或已售罄品项反馈具体阻断。",
+      "classification": {
+        "topic": "restaurant",
+        "domain": "domain.restaurant-table-service",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以同店堂食先吃后付为核心。消费收入来自菜品及本店约定的服务项目，门店负责菜品供给、桌台和出餐，总部可维护菜单基线。扫码与服务员点单共用本次桌台会话，后厨、账单和支付各持权威回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "桌台当前营业且会话有效，菜品在本店本时段可售，两种点单渠道都校验同一受理窗口。",
+        "decision": "桌台会话回显原批和加单批，菜品行可查价格与后厨状态。旧会话或已售罄品项反馈具体阻断。",
+        "counterexample": "同一提交超时先查原请求。换桌或前客已结账时，旧扫码页须重取当前会话并确认归属。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "桌台会话回显原批和加单批，菜品行可查价格与后厨状态。旧会话或已售罄品项反馈具体阻断。"
+        }
+      ]
+    },
+    {
+      "id": "ux.restaurant.table-service.order",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "开台并确认本轮加单工作台",
+      "summary": "桌台会话回显原批和加单批，菜品行可查价格与后厨状态。旧会话或已售罄品项反馈具体阻断。",
+      "classification": {
+        "topic": "restaurant",
+        "domain": "domain.restaurant-table-service",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以同店堂食先吃后付为核心。消费收入来自菜品及本店约定的服务项目，门店负责菜品供给、桌台和出餐，总部可维护菜单基线。扫码与服务员点单共用本次桌台会话，后厨、账单和支付各持权威回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "桌台会话回显原批和加单批，菜品行可查价格与后厨状态。旧会话或已售罄品项反馈具体阻断。",
+        "navigation": "堂食运营 / 桌台点单 / 开台与加菜",
+        "layout": "先查看当前业务对象和可办范围，然后在详情内核对操作前置、版本和结果回执。",
+        "elements": "桌台与会话用于区分同桌的前后客次。点单批次用于定位回执及重试。菜品规格和数量用于核菜单快照、停售和备注。",
+        "actions": "确认点单批次。生成唯一批次并显示后厨接单待回执。",
+        "states": "待核对。同一提交超时先查原请求。换桌或前客已结账时，旧扫码页须重取当前会话并确认归属。。保留原业务键并读权威状态，再选择允许的动作。。",
+        "permissions": "服务员只操作当班门店的桌台，扫描端只在本次会话内送单。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "桌台会话回显原批和加单批，菜品行可查价格与后厨状态。旧会话或已售罄品项反馈具体阻断。"
+        }
+      ]
+    },
+    {
+      "id": "cap.restaurant.table-service.kitchen",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "按档口出餐与确认退菜",
+      "summary": "后厨只执行一次有效制作。退菜按菜品行确认实际取消，免单独立保存原因和批准，已制作数量保持原值。",
+      "classification": {
+        "topic": "restaurant",
+        "domain": "domain.restaurant-table-service",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以同店堂食先吃后付为核心。消费收入来自菜品及本店约定的服务项目，门店负责菜品供给、桌台和出餐，总部可维护菜单基线。扫码与服务员点单共用本次桌台会话，后厨、账单和支付各持权威回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "后厨只执行一次有效制作。退菜按菜品行确认实际取消，免单独立保存原因和批准，已制作数量保持原值。",
+        "boundary": "以同店堂食先吃后付为核心。消费收入来自菜品及本店约定的服务项目，门店负责菜品供给、桌台和出餐，总部可维护菜单基线。扫码与服务员点单共用本次桌台会话，后厨、账单和支付各持权威回执。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "后厨只执行一次有效制作。退菜按菜品行确认实际取消，免单独立保存原因和批准，已制作数量保持原值。"
+        }
+      ]
+    },
+    {
+      "id": "scn.restaurant.table-service.kitchen",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "按档口出餐与确认退菜场景",
+      "summary": "后厨只执行一次有效制作。退菜按菜品行确认实际取消，免单独立保存原因和批准，已制作数量保持原值。",
+      "classification": {
+        "topic": "restaurant",
+        "domain": "domain.restaurant-table-service",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以同店堂食先吃后付为核心。消费收入来自菜品及本店约定的服务项目，门店负责菜品供给、桌台和出餐，总部可维护菜单基线。扫码与服务员点单共用本次桌台会话，后厨、账单和支付各持权威回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "甜品批次重传，顾客要求取消一份未开的茶。另一份已经制作，领班拟免单。",
+        "path": "档口按菜品行和任务修订查制作进度。未开始时申请取消并等档口回执；已制作的保留消耗，独立申请商业减免。",
+        "outcome": "后厨只执行一次有效制作。退菜按菜品行确认实际取消，免单独立保存原因和批准，已制作数量保持原值。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "后厨只执行一次有效制作。退菜按菜品行确认实际取消，免单独立保存原因和批准，已制作数量保持原值。"
+        }
+      ]
+    },
+    {
+      "id": "fn.restaurant.table-service.kitchen",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "按档口出餐与确认退菜的操作",
+      "summary": "后厨只执行一次有效制作。退菜按菜品行确认实际取消，免单独立保存原因和批准，已制作数量保持原值。",
+      "classification": {
+        "topic": "restaurant",
+        "domain": "domain.restaurant-table-service",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以同店堂食先吃后付为核心。消费收入来自菜品及本店约定的服务项目，门店负责菜品供给、桌台和出餐，总部可维护菜单基线。扫码与服务员点单共用本次桌台会话，后厨、账单和支付各持权威回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "档口任务、菜品当前状态、取消或减免原因",
+        "behavior": "档口按菜品行和任务修订查制作进度。未开始时申请取消并等档口回执；已制作的保留消耗，独立申请商业减免。",
+        "outcome": "后厨只执行一次有效制作。退菜按菜品行确认实际取消，免单独立保存原因和批准，已制作数量保持原值。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "后厨只执行一次有效制作。退菜按菜品行确认实际取消，免单独立保存原因和批准，已制作数量保持原值。"
+        }
+      ]
+    },
+    {
+      "id": "rule.restaurant.table-service.kitchen",
+      "version": 1,
+      "type": "RULE",
+      "title": "按档口出餐与确认退菜的办理规则",
+      "summary": "后厨只执行一次有效制作。退菜按菜品行确认实际取消，免单独立保存原因和批准，已制作数量保持原值。",
+      "classification": {
+        "topic": "restaurant",
+        "domain": "domain.restaurant-table-service",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以同店堂食先吃后付为核心。消费收入来自菜品及本店约定的服务项目，门店负责菜品供给、桌台和出餐，总部可维护菜单基线。扫码与服务员点单共用本次桌台会话，后厨、账单和支付各持权威回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "取消请求与开始制作核同一菜品行的当前修订。收银减免由有权领班审核。",
+        "decision": "后厨只执行一次有效制作。退菜按菜品行确认实际取消，免单独立保存原因和批准，已制作数量保持原值。",
+        "counterexample": "打印重打不生成新任务。若退菜期间已起做，先确认档口承接结果，转更正、报损或免单，记录差异理由。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "后厨只执行一次有效制作。退菜按菜品行确认实际取消，免单独立保存原因和批准，已制作数量保持原值。"
+        }
+      ]
+    },
+    {
+      "id": "ux.restaurant.table-service.kitchen",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "按档口出餐与确认退菜工作台",
+      "summary": "后厨只执行一次有效制作。退菜按菜品行确认实际取消，免单独立保存原因和批准，已制作数量保持原值。",
+      "classification": {
+        "topic": "restaurant",
+        "domain": "domain.restaurant-table-service",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以同店堂食先吃后付为核心。消费收入来自菜品及本店约定的服务项目，门店负责菜品供给、桌台和出餐，总部可维护菜单基线。扫码与服务员点单共用本次桌台会话，后厨、账单和支付各持权威回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "后厨只执行一次有效制作。退菜按菜品行确认实际取消，免单独立保存原因和批准，已制作数量保持原值。",
+        "navigation": "后厨履约 / 档口任务 / 退菜与出餐回执",
+        "layout": "先查看当前业务对象和可办范围，然后在详情内核对操作前置、版本和结果回执。",
+        "elements": "档口任务用于按原批次追制作回执。菜品当前状态用于辨别未制作、进行中及已上桌。取消或减免原因用于账单与成本按各自回执调整。",
+        "actions": "核对退菜与免单。显示可取消数量、需审批减免与失败原因。",
+        "states": "待核对。打印重打不生成新任务。若退菜期间已起做，先确认档口承接结果，转更正、报损或免单，记录差异理由。。保留原业务键并读权威状态，再选择允许的动作。。",
+        "permissions": "档口更新所分派的菜品状态，领班审批减免，服务员提交有原因的请求。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "后厨只执行一次有效制作。退菜按菜品行确认实际取消，免单独立保存原因和批准，已制作数量保持原值。"
+        }
+      ]
+    },
+    {
+      "id": "cap.restaurant.table-service.settle",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "复核未结账单及收款关台",
+      "summary": "应收 80 元，保存原账单版本、减免和到账凭证。支付未知保留待确认，同支付键查明后才可收剩余应收或关台。",
+      "classification": {
+        "topic": "restaurant",
+        "domain": "domain.restaurant-table-service",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以同店堂食先吃后付为核心。消费收入来自菜品及本店约定的服务项目，门店负责菜品供给、桌台和出餐，总部可维护菜单基线。扫码与服务员点单共用本次桌台会话，后厨、账单和支付各持权威回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "应收 80 元，保存原账单版本、减免和到账凭证。支付未知保留待确认，同支付键查明后才可收剩余应收或关台。",
+        "boundary": "以同店堂食先吃后付为核心。消费收入来自菜品及本店约定的服务项目，门店负责菜品供给、桌台和出餐，总部可维护菜单基线。扫码与服务员点单共用本次桌台会话，后厨、账单和支付各持权威回执。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "应收 80 元，保存原账单版本、减免和到账凭证。支付未知保留待确认，同支付键查明后才可收剩余应收或关台。"
+        }
+      ]
+    },
+    {
+      "id": "scn.restaurant.table-service.settle",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "复核未结账单及收款关台场景",
+      "summary": "应收 80 元，保存原账单版本、减免和到账凭证。支付未知保留待确认，同支付键查明后才可收剩余应收或关台。",
+      "classification": {
+        "topic": "restaurant",
+        "domain": "domain.restaurant-table-service",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以同店堂食先吃后付为核心。消费收入来自菜品及本店约定的服务项目，门店负责菜品供给、桌台和出餐，总部可维护菜单基线。扫码与服务员点单共用本次桌台会话，后厨、账单和支付各持权威回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "构拟主食每份 30 元、茶每份 10 元、甜品 20 元。确认一份茶取消、另一份茶获批免单。",
+        "path": "按所有有效批次重算应收。扣除已回执退菜与已批准减免，再按收款渠道回读原支付单。付清且无未处理追加请求时关台。",
+        "outcome": "应收 80 元，保存原账单版本、减免和到账凭证。支付未知保留待确认，同支付键查明后才可收剩余应收或关台。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "应收 80 元，保存原账单版本、减免和到账凭证。支付未知保留待确认，同支付键查明后才可收剩余应收或关台。"
+        }
+      ]
+    },
+    {
+      "id": "fn.restaurant.table-service.settle",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "复核未结账单及收款关台的操作",
+      "summary": "应收 80 元，保存原账单版本、减免和到账凭证。支付未知保留待确认，同支付键查明后才可收剩余应收或关台。",
+      "classification": {
+        "topic": "restaurant",
+        "domain": "domain.restaurant-table-service",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以同店堂食先吃后付为核心。消费收入来自菜品及本店约定的服务项目，门店负责菜品供给、桌台和出餐，总部可维护菜单基线。扫码与服务员点单共用本次桌台会话，后厨、账单和支付各持权威回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "原账单与版本、应收与权威到账、收款凭证",
+        "behavior": "按所有有效批次重算应收。扣除已回执退菜与已批准减免，再按收款渠道回读原支付单。付清且无未处理追加请求时关台。",
+        "outcome": "应收 80 元，保存原账单版本、减免和到账凭证。支付未知保留待确认，同支付键查明后才可收剩余应收或关台。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "应收 80 元，保存原账单版本、减免和到账凭证。支付未知保留待确认，同支付键查明后才可收剩余应收或关台。"
+        }
+      ]
+    },
+    {
+      "id": "rule.restaurant.table-service.settle",
+      "version": 1,
+      "type": "RULE",
+      "title": "复核未结账单及收款关台的办理规则",
+      "summary": "应收 80 元，保存原账单版本、减免和到账凭证。支付未知保留待确认，同支付键查明后才可收剩余应收或关台。",
+      "classification": {
+        "topic": "restaurant",
+        "domain": "domain.restaurant-table-service",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以同店堂食先吃后付为核心。消费收入来自菜品及本店约定的服务项目，门店负责菜品供给、桌台和出餐，总部可维护菜单基线。扫码与服务员点单共用本次桌台会话，后厨、账单和支付各持权威回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "只接受权威支付渠道或批准的现金登记，店员代客操作按本地授权及门店配置核对。",
+        "decision": "应收 80 元，保存原账单版本、减免和到账凭证。支付未知保留待确认，同支付键查明后才可收剩余应收或关台。",
+        "counterexample": "POS 超时先查原支付结果。结账后发现错单走原支付退款，保留原桌账及厨房记录。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "应收 80 元，保存原账单版本、减免和到账凭证。支付未知保留待确认，同支付键查明后才可收剩余应收或关台。"
+        }
+      ]
+    },
+    {
+      "id": "ux.restaurant.table-service.settle",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "复核未结账单及收款关台工作台",
+      "summary": "应收 80 元，保存原账单版本、减免和到账凭证。支付未知保留待确认，同支付键查明后才可收剩余应收或关台。",
+      "classification": {
+        "topic": "restaurant",
+        "domain": "domain.restaurant-table-service",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以同店堂食先吃后付为核心。消费收入来自菜品及本店约定的服务项目，门店负责菜品供给、桌台和出餐，总部可维护菜单基线。扫码与服务员点单共用本次桌台会话，后厨、账单和支付各持权威回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "应收 80 元，保存原账单版本、减免和到账凭证。支付未知保留待确认，同支付键查明后才可收剩余应收或关台。",
+        "navigation": "收银工作台 / 堂食账单 / 结账与关台",
+        "layout": "先查看当前业务对象和可办范围，然后在详情内核对操作前置、版本和结果回执。",
+        "elements": "原账单与版本用于核原价和减免。应收与权威到账用于判断剩余应收。收款凭证用于超时回读及日结。",
+        "actions": "核对收款并预检关台。支付已确认 80 元，原账和桌台状态可追。",
+        "states": "待核对。POS 超时先查原支付结果。结账后发现错单走原支付退款，保留原桌账及厨房记录。。保留原业务键并读权威状态，再选择允许的动作。。",
+        "permissions": "收银核本店应收和支付，餐后退款须查原交易并按门店权限审批。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "应收 80 元，保存原账单版本、减免和到账凭证。支付未知保留待确认，同支付键查明后才可收剩余应收或关台。"
+        }
+      ]
+    },
+    {
+      "id": "model.restaurant.table-service",
+      "version": 1,
+      "type": "DOMAIN_MODEL",
+      "title": "餐饮堂食开台、加菜与结账的业务对象与权威状态",
+      "summary": "桌号可重用，桌台会话稳定地承载一次就餐。",
+      "classification": {
+        "topic": "restaurant",
+        "domain": "domain.restaurant-table-service",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以同店堂食先吃后付为核心。消费收入来自菜品及本店约定的服务项目，门店负责菜品供给、桌台和出餐，总部可维护菜单基线。扫码与服务员点单共用本次桌台会话，后厨、账单和支付各持权威回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "entities": "从门店、桌台会话、点单批次到菜品行一对多。档口任务跟踪制作和取消回执。出餐和减免分别关联到原菜品行，支付和退款关联账单版本。",
+        "identity": "门店＋台次＋提交键定位前厅请求，菜品行＋任务修订定位制作，收银原支付单定位真实到账。",
+        "invariants": "金额读本次桌账，制作读后厨，到账读支付。加单重试保持原单。已制作菜品免单时保存制作及成本，桌台释放要求完成收款和本台待处理动作。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "桌号可重用，桌台会话稳定地承载一次就餐。"
+        }
+      ]
+    },
+    {
+      "id": "metric.restaurant.table-service",
+      "version": 1,
+      "type": "METRIC",
+      "title": "已派发菜品的数量取消率",
+      "summary": "统计核实实际取消的已下厨数量，免单单列。",
+      "classification": {
+        "topic": "restaurant",
+        "domain": "domain.restaurant-table-service",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以同店堂食先吃后付为核心。消费收入来自菜品及本店约定的服务项目，门店负责菜品供给、桌台和出餐，总部可维护菜单基线。扫码与服务员点单共用本次桌台会话，后厨、账单和支付各持权威回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "population": "同门店营业日内净确认派发的菜品数量，按档口分组。",
+        "calculation": "构拟 5 份均派发，1 份未制作且确认取消，取消率 20%。已做后免单的一份留在原制作统计。",
+        "exclusions": "排除测试单和重复派发；取消请求未回执不入分子。正在退款的资金不参与该指标。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "统计核实实际取消的已下厨数量，免单单列。"
+        }
+      ]
+    },
+    {
+      "id": "flow.restaurant.table-service",
+      "version": 1,
+      "type": "FLOW",
+      "title": "餐饮堂食开台、加菜与结账的跨岗位流程",
+      "summary": "同桌不同轮次按有效会话接单，按菜品办理退改，按真实到账释放桌台。",
+      "classification": {
+        "topic": "restaurant",
+        "domain": "domain.restaurant-table-service",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以同店堂食先吃后付为核心。消费收入来自菜品及本店约定的服务项目，门店负责菜品供给、桌台和出餐，总部可维护菜单基线。扫码与服务员点单共用本次桌台会话，后厨、账单和支付各持权威回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "以同店堂食先吃后付为核心。消费收入来自菜品及本店约定的服务项目，门店负责菜品供给、桌台和出餐，总部可维护菜单基线。扫码与服务员点单共用本次桌台会话，后厨、账单和支付各持权威回执。",
+        "steps": "开台并确认本轮加单；按档口出餐与确认退菜；复核未结账单及收款关台",
+        "branches": "同一提交超时先查原请求。换桌或前客已结账时，旧扫码页须重取当前会话并确认归属。；打印重打不生成新任务。若退菜期间已起做，先确认档口承接结果，转更正、报损或免单，记录差异理由。；POS 超时先查原支付结果。结账后发现错单走原支付退款，保留原桌账及厨房记录。；桌台会话回显原批和加单批，菜品行可查价格与后厨状态。旧会话或已售罄品项反馈具体阻断。；后厨只执行一次有效制作。退菜按菜品行确认实际取消，免单独立保存原因和批准，已制作数量保持原值。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "同桌不同轮次按有效会话接单，按菜品办理退改，按真实到账释放桌台。"
+        }
+      ]
+    },
+    {
+      "id": "access.restaurant.table-service",
+      "version": 1,
+      "type": "ACCESS_PATTERN",
+      "title": "餐饮堂食开台、加菜与结账的终端与可见范围",
+      "summary": "前厅、档口、领班及收银的授权由门店、班次和动作共同限定。",
+      "classification": {
+        "topic": "restaurant",
+        "domain": "domain.restaurant-table-service",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以同店堂食先吃后付为核心。消费收入来自菜品及本店约定的服务项目，门店负责菜品供给、桌台和出餐，总部可维护菜单基线。扫码与服务员点单共用本次桌台会话，后厨、账单和支付各持权威回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "subjects": "前厅服务员；后厨档口和前厅领班；门店收银员",
+        "policy": "服务员只操作当班门店的桌台，扫描端只在本次会话内送单。；档口更新所分派的菜品状态，领班审批减免，服务员提交有原因的请求。；收银核本店应收和支付，餐后退款须查原交易并按门店权限审批。",
+        "denials": "档口不可标记到账，收银不可覆写制作结果，旧桌码会话不可混入新客账单。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "前厅、档口、领班及收银的授权由门店、班次和动作共同限定。"
+        }
+      ]
+    },
+    {
+      "id": "check.restaurant.table-service",
+      "version": 1,
+      "type": "CHECK",
+      "title": "同桌加单重试与退菜结账验收",
+      "summary": "菜品原数量五份，实际制作四份，确认取消一份，已做免单一份。应收 80 元，权威到账前桌台保持就餐或待付。",
+      "classification": {
+        "topic": "restaurant",
+        "domain": "domain.restaurant-table-service",
+        "terminal": "terminal.ops"
+      },
+      "scope": "以同店堂食先吃后付为核心。消费收入来自菜品及本店约定的服务项目，门店负责菜品供给、桌台和出餐，总部可维护菜单基线。扫码与服务员点单共用本次桌台会话，后厨、账单和支付各持权威回执。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "构拟原菜价 100 元，甜品加单重传，一份未做茶取消，另一份已做茶获批免单。",
+        "action": "核对同一提交键回原批次，比较两份茶的后厨和减免回执，模拟 POS 首次查询超时和到账通知迟到。",
+        "assertions": "菜品原数量五份，实际制作四份，确认取消一份，已做免单一份。应收 80 元，权威到账前桌台保持就餐或待付。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "菜品原数量五份，实际制作四份，确认取消一份，已做免单一份。应收 80 元，权威到账前桌台保持就餐或待付。"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.cap.restaurant.table-service.contains.cap.restaurant.table-service.order",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.restaurant.table-service@1",
+      "target": "cap.restaurant.table-service.order@1",
+      "reason": "上位能力负责同一对象的全程，子能力有独立可查询的工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.restaurant.table-service.order.has-scenario.scn.restaurant.table-service.order",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.restaurant.table-service.order@1",
+      "target": "scn.restaurant.table-service.order@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.restaurant.table-service.order.realized-by.fn.restaurant.table-service.order",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.restaurant.table-service.order@1",
+      "target": "fn.restaurant.table-service.order@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.restaurant.table-service.order.governs.fn.restaurant.table-service.order",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.restaurant.table-service.order@1",
+      "target": "fn.restaurant.table-service.order@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.restaurant.table-service.order.related-to.fn.restaurant.table-service.order",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.restaurant.table-service.order@1",
+      "target": "fn.restaurant.table-service.order@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.restaurant.table-service.contains.cap.restaurant.table-service.kitchen",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.restaurant.table-service@1",
+      "target": "cap.restaurant.table-service.kitchen@1",
+      "reason": "上位能力负责同一对象的全程，子能力有独立可查询的工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.restaurant.table-service.kitchen.has-scenario.scn.restaurant.table-service.kitchen",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.restaurant.table-service.kitchen@1",
+      "target": "scn.restaurant.table-service.kitchen@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.restaurant.table-service.kitchen.realized-by.fn.restaurant.table-service.kitchen",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.restaurant.table-service.kitchen@1",
+      "target": "fn.restaurant.table-service.kitchen@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.restaurant.table-service.kitchen.governs.fn.restaurant.table-service.kitchen",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.restaurant.table-service.kitchen@1",
+      "target": "fn.restaurant.table-service.kitchen@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.restaurant.table-service.kitchen.related-to.fn.restaurant.table-service.kitchen",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.restaurant.table-service.kitchen@1",
+      "target": "fn.restaurant.table-service.kitchen@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.restaurant.table-service.contains.cap.restaurant.table-service.settle",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.restaurant.table-service@1",
+      "target": "cap.restaurant.table-service.settle@1",
+      "reason": "上位能力负责同一对象的全程，子能力有独立可查询的工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.restaurant.table-service.settle.has-scenario.scn.restaurant.table-service.settle",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.restaurant.table-service.settle@1",
+      "target": "scn.restaurant.table-service.settle@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.restaurant.table-service.settle.realized-by.fn.restaurant.table-service.settle",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.restaurant.table-service.settle@1",
+      "target": "fn.restaurant.table-service.settle@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.restaurant.table-service.settle.governs.fn.restaurant.table-service.settle",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.restaurant.table-service.settle@1",
+      "target": "fn.restaurant.table-service.settle@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.restaurant.table-service.settle.related-to.fn.restaurant.table-service.settle",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.restaurant.table-service.settle@1",
+      "target": "fn.restaurant.table-service.settle@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.model.restaurant.table-service.related-to.flow.restaurant.table-service",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "model.restaurant.table-service@1",
+      "target": "flow.restaurant.table-service@1",
+      "reason": "用同一业务流转核对角色范围、状态和权威回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.metric.restaurant.table-service.related-to.flow.restaurant.table-service",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "metric.restaurant.table-service@1",
+      "target": "flow.restaurant.table-service@1",
+      "reason": "用同一业务流转核对角色范围、状态和权威回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.access.restaurant.table-service.related-to.flow.restaurant.table-service",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "access.restaurant.table-service@1",
+      "target": "flow.restaurant.table-service@1",
+      "reason": "用同一业务流转核对角色范围、状态和权威回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.restaurant.table-service.related-to.flow.restaurant.table-service",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.restaurant.table-service@1",
+      "target": "flow.restaurant.table-service@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.restaurant.table-service.requires.cap.payment.authoritative-confirmation",
+      "version": 1,
+      "type": "REQUIRES",
+      "source": "cap.restaurant.table-service@1",
+      "target": "cap.payment.authoritative-confirmation@1",
+      "reason": "沿用权威支付确认及未知状态回读。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "strength": "SOFT"
+    },
+    {
+      "id": "rel.flow.restaurant.table-service.related-to.cap.shop.lifecycle",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.restaurant.table-service@1",
+      "target": "cap.shop.lifecycle@2",
+      "reason": "复用经营主体、门店开闭和受理范围。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.restaurant.table-service.related-to.cap.local-life.reservation-redemption",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.restaurant.table-service@1",
+      "target": "cap.local-life.reservation-redemption@1",
+      "reason": "预约、团购券按各自实际经营模式接入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    }
+  ]
+}

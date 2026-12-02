@@ -1,5 +1,5 @@
 {
-  "version": "seed-73",
+  "version": "seed-75",
   "classification": {
     "terminal": [
       "terminal.ops",
@@ -11317,7 +11317,8 @@
                 "metric.automotive.test-drive@1",
                 "flow.automotive.test-drive@1",
                 "access.automotive.test-drive@1",
-                "check.automotive.test-drive@1"
+                "check.automotive.test-drive@1",
+                "tech.automotive.test-drive.receipts@1"
               ],
               "definition": "以车型兴趣至门店试驾、到店和向报价交接为核心，连接车型与车辆、组织渠道、营销、订购、支付、交付及车主服务。整车金融、直营与经销合同、事故及牌证适用条件待行业核验。",
               "objects": [
@@ -11435,7 +11436,8 @@
                 "metric.local-life.reservation-redemption@1",
                 "flow.local-life.reservation-redemption@1",
                 "access.local-life.reservation-redemption@1",
-                "check.local-life.reservation-redemption@1"
+                "check.local-life.reservation-redemption@1",
+                "tech.local-life.reservation-redemption.receipts@1"
               ],
               "definition": "以本地生活预约类到店服务为主链，贯通平台供给、门店可用时段、顾客预约、团购订单券、实际服务、核销及对账。实施时明确门店营销、即时配送、评价、退款和结算里各自权威系统。",
               "objects": [
@@ -11554,7 +11556,8 @@
                 "metric.retail.store-transfer@1",
                 "flow.retail.store-transfer@1",
                 "access.retail.store-transfer@1",
-                "check.retail.store-transfer@1"
+                "check.retail.store-transfer@1",
+                "tech.retail.store-transfer.receipts@1"
               ],
               "definition": "以连锁零售门店的缺货、补货、部分到货和履约承诺为核心。围绕总部商品与经营、品牌直营或加盟、门店 POS、会员、收款、调拨及结算形成组合。",
               "objects": [
@@ -11580,6 +11583,240 @@
                 "餐饮桌台、熟食效期、称重和离线收银待后续按行业取证。"
               ],
               "researchPack": "pkg.solution.retail-store-transfer@1"
+            }
+          ]
+        }
+      ]
+    },
+    "restaurant": {
+      "title": "餐饮",
+      "scope": "以同店堂食先吃后付为核心。消费收入来自菜品及本店约定的服务项目，门店负责菜品供给、桌台和出餐，总部可维护菜单基线。扫码与服务员点单共用本次桌台会话，后厨、账单和支付各持权威回执。",
+      "related": [
+        "local-life",
+        "retail",
+        "ecommerce",
+        "membership",
+        "finance"
+      ],
+      "gap": "优先核对当前专题首批支持的业务范围。",
+      "domains": {
+        "domain.restaurant-table-service": {
+          "title": "餐饮",
+          "definition": "以同店堂食先吃后付为核心。消费收入来自菜品及本店约定的服务项目，门店负责菜品供给、桌台和出餐，总部可维护菜单基线。扫码与服务员点单共用本次桌台会话，后厨、账单和支付各持权威回执。",
+          "level": "L0",
+          "status": "CATALOG",
+          "groups": [
+            {
+              "key": "node.cap.restaurant.table-service",
+              "children": [
+                {
+                  "key": "node.cap.restaurant.table-service.order",
+                  "children": [],
+                  "level": "L2",
+                  "title": "开台并确认本轮加单",
+                  "definition": "桌台会话回显原批和加单批，菜品行可查价格与后厨状态。旧会话或已售罄品项反馈具体阻断。",
+                  "ref": "cap.restaurant.table-service.order@1",
+                  "status": "CANDIDATE"
+                },
+                {
+                  "key": "node.cap.restaurant.table-service.kitchen",
+                  "children": [],
+                  "level": "L2",
+                  "title": "按档口出餐与确认退菜",
+                  "definition": "后厨只执行一次有效制作。退菜按菜品行确认实际取消，免单独立保存原因和批准，已制作数量保持原值。",
+                  "ref": "cap.restaurant.table-service.kitchen@1",
+                  "status": "CANDIDATE"
+                },
+                {
+                  "key": "node.cap.restaurant.table-service.settle",
+                  "children": [],
+                  "level": "L2",
+                  "title": "复核未结账单及收款关台",
+                  "definition": "应收 80 元，保存原账单版本、减免和到账凭证。支付未知保留待确认，同支付键查明后才可收剩余应收或关台。",
+                  "ref": "cap.restaurant.table-service.settle@1",
+                  "status": "CANDIDATE"
+                }
+              ],
+              "level": "L1",
+              "title": "餐饮堂食开台、加菜与结账",
+              "definition": "同桌不同轮次按有效会话接单，按菜品办理退改，按真实到账释放桌台。",
+              "ref": "cap.restaurant.table-service@1",
+              "status": "CANDIDATE"
+            }
+          ]
+        }
+      },
+      "moduleGroups": [
+        {
+          "title": "主要系统",
+          "modules": [
+            {
+              "key": "module.restaurant.table-service",
+              "title": "餐饮堂食桌台点单与后厨履约",
+              "domain": "domain.restaurant-table-service",
+              "refs": [
+                "cap.restaurant.table-service@1",
+                "case.restaurant.table-service.sources@1",
+                "cap.restaurant.table-service.order@1",
+                "scn.restaurant.table-service.order@1",
+                "fn.restaurant.table-service.order@1",
+                "rule.restaurant.table-service.order@1",
+                "ux.restaurant.table-service.order@1",
+                "cap.restaurant.table-service.kitchen@1",
+                "scn.restaurant.table-service.kitchen@1",
+                "fn.restaurant.table-service.kitchen@1",
+                "rule.restaurant.table-service.kitchen@1",
+                "ux.restaurant.table-service.kitchen@1",
+                "cap.restaurant.table-service.settle@1",
+                "scn.restaurant.table-service.settle@1",
+                "fn.restaurant.table-service.settle@1",
+                "rule.restaurant.table-service.settle@1",
+                "ux.restaurant.table-service.settle@1",
+                "model.restaurant.table-service@1",
+                "metric.restaurant.table-service@1",
+                "flow.restaurant.table-service@1",
+                "access.restaurant.table-service@1",
+                "check.restaurant.table-service@1"
+              ],
+              "definition": "以同店堂食先吃后付为核心。消费收入来自菜品及本店约定的服务项目，门店负责菜品供给、桌台和出餐，总部可维护菜单基线。扫码与服务员点单共用本次桌台会话，后厨、账单和支付各持权威回执。",
+              "objects": [
+                "经营主体与门店",
+                "营业菜单及价格版本",
+                "桌台会话",
+                "点单批次与菜品行",
+                "后厨任务与变更回执",
+                "原账单、支付和退款"
+              ],
+              "lifecycle": [
+                "待开台",
+                "就餐中",
+                "部分下厨",
+                "部分退菜",
+                "待确认收款",
+                "付清可关台"
+              ],
+              "gaps": [
+                "桌台预订、排队、跨店加盟、外卖履约、食安合规与税费仍需按独立业务研究。",
+                "多笔分账、并桌和跨日关账先按门店规则单独复核。"
+              ],
+              "researchPack": "pkg.solution.restaurant-table-service@1"
+            }
+          ]
+        }
+      ]
+    },
+    "education": {
+      "title": "教育培训",
+      "scope": "面向成人技能培训机构的单校区小班预付课时。机构管理招生、课程及收费，教务按班级排课，教师记录实际到课，课时账确认消耗，财务依据原收费及合同办理退费。",
+      "related": [
+        "local-life",
+        "ecommerce",
+        "membership",
+        "finance",
+        "crm"
+      ],
+      "gap": "优先核对当前专题首批支持的业务范围。",
+      "domains": {
+        "domain.education-lesson-credits": {
+          "title": "教育培训",
+          "definition": "面向成人技能培训机构的单校区小班预付课时。机构管理招生、课程及收费，教务按班级排课，教师记录实际到课，课时账确认消耗，财务依据原收费及合同办理退费。",
+          "level": "L0",
+          "status": "CATALOG",
+          "groups": [
+            {
+              "key": "node.cap.education.lesson-credits",
+              "children": [
+                {
+                  "key": "node.cap.education.lesson-credits.schedule",
+                  "children": [],
+                  "level": "L2",
+                  "title": "排课并处理教师调班",
+                  "definition": "有效排课修订只指向当前教室及老师，原安排仍可回查。尚未授课的调课不产生课消。",
+                  "ref": "cap.education.lesson-credits.schedule@1",
+                  "status": "CANDIDATE"
+                },
+                {
+                  "key": "node.cap.education.lesson-credits.attendance",
+                  "children": [],
+                  "level": "L2",
+                  "title": "按学员记录出勤和计费判定",
+                  "definition": "A 和 C 各拟扣 2 课时，B 记请假且不扣。教师的点名与课时账的过账分别回显。",
+                  "ref": "cap.education.lesson-credits.attendance@1",
+                  "status": "CANDIDATE"
+                },
+                {
+                  "key": "node.cap.education.lesson-credits.ledger",
+                  "children": [],
+                  "level": "L2",
+                  "title": "核对净课消及原收费的退款交接",
+                  "definition": "C 的课时余额由 6 恢复到 8，原扣与更正均可追。是否可退钱由合同、已付分摊和退款回执共同确认。",
+                  "ref": "cap.education.lesson-credits.ledger@1",
+                  "status": "CANDIDATE"
+                }
+              ],
+              "level": "L1",
+              "title": "成人培训班排课、出勤与课消更正",
+              "definition": "分别核对课程服务承诺、同一课次的实际出勤、预付余额和现金退款。",
+              "ref": "cap.education.lesson-credits@1",
+              "status": "CANDIDATE"
+            }
+          ]
+        }
+      },
+      "moduleGroups": [
+        {
+          "title": "主要系统",
+          "modules": [
+            {
+              "key": "module.education.lesson-credits",
+              "title": "成人培训班级排课与课时核销",
+              "domain": "domain.education-lesson-credits",
+              "refs": [
+                "cap.education.lesson-credits@1",
+                "case.education.lesson-credits.sources@1",
+                "cap.education.lesson-credits.schedule@1",
+                "scn.education.lesson-credits.schedule@1",
+                "fn.education.lesson-credits.schedule@1",
+                "rule.education.lesson-credits.schedule@1",
+                "ux.education.lesson-credits.schedule@1",
+                "cap.education.lesson-credits.attendance@1",
+                "scn.education.lesson-credits.attendance@1",
+                "fn.education.lesson-credits.attendance@1",
+                "rule.education.lesson-credits.attendance@1",
+                "ux.education.lesson-credits.attendance@1",
+                "cap.education.lesson-credits.ledger@1",
+                "scn.education.lesson-credits.ledger@1",
+                "fn.education.lesson-credits.ledger@1",
+                "rule.education.lesson-credits.ledger@1",
+                "ux.education.lesson-credits.ledger@1",
+                "model.education.lesson-credits@1",
+                "metric.education.lesson-credits@1",
+                "flow.education.lesson-credits@1",
+                "access.education.lesson-credits@1",
+                "check.education.lesson-credits@1"
+              ],
+              "definition": "面向成人技能培训机构的单校区小班预付课时。机构管理招生、课程及收费，教务按班级排课，教师记录实际到课，课时账确认消耗，财务依据原收费及合同办理退费。",
+              "objects": [
+                "校区与课程",
+                "班级与学员资格",
+                "教师、教室和课次修订",
+                "签到与授课回执",
+                "课包及课时明细",
+                "原收费与退款单"
+              ],
+              "lifecycle": [
+                "已排课",
+                "调课待通知",
+                "待点名",
+                "出勤已确认",
+                "课消已过账",
+                "更正待复核"
+              ],
+              "gaps": [
+                "未成年人培训、监管资金、学费退款义务、财务确认和跨校区迁移需依据实地合同及授权材料。",
+                "整期学费、一对一约课、课后线上学习和分销需要各自方案。"
+              ],
+              "researchPack": "pkg.solution.education-lesson-credits@1"
             }
           ]
         }

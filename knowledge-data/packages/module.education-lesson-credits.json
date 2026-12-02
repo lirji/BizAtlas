@@ -1,0 +1,168 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-75",
+  "id": "pkg.module.education-lesson-credits",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "成人培训班排课、出勤与课消更正系统研究包",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "面向成人技能培训机构的单校区小班预付课时。机构管理招生、课程及收费，教务按班级排课，教师记录实际到课，课时账确认消耗，财务依据原收费及合同办理退费。",
+  "members": [
+    {
+      "ref": "cap.education.lesson-credits@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "case.education.lesson-credits.sources@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.education.lesson-credits.schedule@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "scn.education.lesson-credits.schedule@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "fn.education.lesson-credits.schedule@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "rule.education.lesson-credits.schedule@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "ux.education.lesson-credits.schedule@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.education.lesson-credits.attendance@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "scn.education.lesson-credits.attendance@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "fn.education.lesson-credits.attendance@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "rule.education.lesson-credits.attendance@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "ux.education.lesson-credits.attendance@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.education.lesson-credits.ledger@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "scn.education.lesson-credits.ledger@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "fn.education.lesson-credits.ledger@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "rule.education.lesson-credits.ledger@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "ux.education.lesson-credits.ledger@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "model.education.lesson-credits@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "metric.education.lesson-credits@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "flow.education.lesson-credits@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "access.education.lesson-credits@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "check.education.lesson-credits@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.payment.authoritative-confirmation@1",
+      "role": "REQUIRED",
+      "reason": "依适用条件复用的上游和邻接任务"
+    },
+    {
+      "ref": "cap.crm.customer-records@1",
+      "role": "OPTIONAL",
+      "reason": "依适用条件复用的上游和邻接任务"
+    },
+    {
+      "ref": "cap.local-life.reservation-redemption@1",
+      "role": "OPTIONAL",
+      "reason": "依适用条件复用的上游和邻接任务"
+    }
+  ],
+  "relations": [
+    "rel.cap.education.lesson-credits.contains.cap.education.lesson-credits.schedule@1",
+    "rel.cap.education.lesson-credits.schedule.has-scenario.scn.education.lesson-credits.schedule@1",
+    "rel.scn.education.lesson-credits.schedule.realized-by.fn.education.lesson-credits.schedule@1",
+    "rel.rule.education.lesson-credits.schedule.governs.fn.education.lesson-credits.schedule@1",
+    "rel.ux.education.lesson-credits.schedule.related-to.fn.education.lesson-credits.schedule@1",
+    "rel.cap.education.lesson-credits.contains.cap.education.lesson-credits.attendance@1",
+    "rel.cap.education.lesson-credits.attendance.has-scenario.scn.education.lesson-credits.attendance@1",
+    "rel.scn.education.lesson-credits.attendance.realized-by.fn.education.lesson-credits.attendance@1",
+    "rel.rule.education.lesson-credits.attendance.governs.fn.education.lesson-credits.attendance@1",
+    "rel.ux.education.lesson-credits.attendance.related-to.fn.education.lesson-credits.attendance@1",
+    "rel.cap.education.lesson-credits.contains.cap.education.lesson-credits.ledger@1",
+    "rel.cap.education.lesson-credits.ledger.has-scenario.scn.education.lesson-credits.ledger@1",
+    "rel.scn.education.lesson-credits.ledger.realized-by.fn.education.lesson-credits.ledger@1",
+    "rel.rule.education.lesson-credits.ledger.governs.fn.education.lesson-credits.ledger@1",
+    "rel.ux.education.lesson-credits.ledger.related-to.fn.education.lesson-credits.ledger@1",
+    "rel.model.education.lesson-credits.related-to.flow.education.lesson-credits@1",
+    "rel.metric.education.lesson-credits.related-to.flow.education.lesson-credits@1",
+    "rel.access.education.lesson-credits.related-to.flow.education.lesson-credits@1",
+    "rel.check.education.lesson-credits.related-to.flow.education.lesson-credits@1",
+    "rel.cap.education.lesson-credits.requires.cap.payment.authoritative-confirmation@1",
+    "rel.flow.education.lesson-credits.related-to.cap.crm.customer-records@1",
+    "rel.flow.education.lesson-credits.related-to.cap.local-life.reservation-redemption@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "未成年人培训、监管资金、学费退款义务、财务确认和跨校区迁移需依据实地合同及授权材料。",
+    "整期学费、一对一约课、课后线上学习和分销需要各自方案。"
+  ],
+  "reviewTrigger": "来源、授权、边界或实际流程变化时复核"
+}
