@@ -87,4 +87,14 @@
     <insert id="receive">
         INSERT INTO reference_inbox(request_id,event_type,received_at) VALUES (#{id},#{type},UTC_TIMESTAMP(6))
     </insert>
+    <insert id="deadLetter">
+        INSERT INTO reference_inbox_failure (failure_key,topic,queue_id,queue_offset,body_sha256,failure_code,failed_at)
+        VALUES (#{letter.failureKey},#{letter.topic},#{letter.queueId},#{letter.queueOffset},
+                #{letter.bodySha256},#{letter.failureCode},UTC_TIMESTAMP(6))
+        ON DUPLICATE KEY UPDATE failure_key=failure_key
+    </insert>
+    <select id="failures" resultType="bizatlas.v2.reconciliation.DeadLetter">
+        SELECT failure_key,topic,queue_id,queue_offset,body_sha256,failure_code,failed_at
+        FROM reference_inbox_failure ORDER BY failed_at DESC,failure_key DESC LIMIT 100
+    </select>
 </mapper>

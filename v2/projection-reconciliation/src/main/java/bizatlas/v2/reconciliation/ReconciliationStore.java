@@ -1,6 +1,7 @@
 package bizatlas.v2.reconciliation;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
@@ -109,6 +110,16 @@ class ReconciliationStore {
         return !mapper.received(request.requestId());
     }
 
+    /** 落库后才返回消费者控制流。异常时保留当前批次的 MQ 位点。 */
+    void deadLetter(DeadLetter letter) {
+        mapper.deadLetter(letter);
+    }
+
+    /** 诊断只读返回最近的定位回执。 */
+    List<DeadLetter> failures() {
+        return mapper.failures();
+    }
+
     /** 用同一行锁序列化重复消费，业务回执与 Inbox 在一个事务提交。 */
     void complete(ReconciliationRequest request, ProjectionCounts counts) {
         transaction.executeWithoutResult(status -> {
@@ -122,7 +133,7 @@ class ReconciliationStore {
 
     private static void verify(ReconciliationRequest event, ReconciliationRequest stored) {
         if (!event.equals(stored)) {
-            throw new IllegalArgumentException("对账请求标识与已登记的精确来源冲突");
+            throw new RequestMismatch();
         }
     }
 
@@ -139,4 +150,10 @@ class ReconciliationStore {
                     LocalDateTime failedAt, LocalDateTime completedAt) {}
     record Replay(String requestId, String commandId, long replayGeneration, String previousFailureCode,
                   String reason, LocalDateTime replayedAt) {}
+
+    static final class RequestMismatch extends IllegalArgumentException {
+        RequestMismatch() {
+            super("对账请求标识与已登记的精确来源冲突");
+        }
+    }
 }

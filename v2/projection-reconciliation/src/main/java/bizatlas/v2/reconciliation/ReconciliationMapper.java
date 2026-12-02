@@ -27,4 +27,6 @@ interface ReconciliationMapper {
     boolean received(@Param("id") String id);
     void saveReceipt(@Param("id") String id, @Param("indexed") int indexed, @Param("matched") int matched);
     void receive(@Param("id") String id, @Param("type") String type);
+    void deadLetter(@Param("letter") DeadLetter letter);
+    List<DeadLetter> failures();
 }

@@ -6,7 +6,7 @@
 - 消费时核对消息键、事件版本和数据库中的原请求。Elasticsearch 在一次搜索响应返回总数量与精确发行及摘要的命中数量。对账结果和 Inbox 一次提交，再确认 MQ 位点。
 - 实际 RocketMQ 5.5.1、MySQL 8.4.11、Elasticsearch 9.4.8 联调通过。重复登记和变更来源用例验证原记录只保留一份。消息服务失联后恢复发布，搜索失联时保留未消费位点，搜索恢复后核对 175/175，重复消息只保留一个业务结果和 Inbox 回执。
 
-使用发布的 RocketMQ 二进制，校对官方 SHA-512。隔离 Docker 容器只映射必要的回环端口。消费端死信处置、治理发行和跨存储水位继续实施。运行证据见 `.runtime/bizatlas-v2/reconciliation-r81-retry.log` 和 `reconciliation-r81-final.log`。 [Apache RocketMQ 发布](https://rocketmq.apache.org/download/)
+使用发布的 RocketMQ 二进制，校对官方 SHA-512。隔离 Docker 容器只映射必要的回环端口。治理发行和跨存储水位继续实施。运行证据见 `.runtime/bizatlas-v2/reconciliation-r81-retry.log` 和 `reconciliation-r81-final.log`。 [Apache RocketMQ 发布](https://rocketmq.apache.org/download/)
 
 ## 投递耗尽与人工补投
 
@@ -15,6 +15,12 @@
 真实 MySQL 从 V001 升级后保存已有的八次尝试，并确认最后一次租约耗尽。另一个 R81 请求实际调用 RocketMQ 八次，使用回环未监听端口验证失联。演练只推进隔离库的下次可领时间，以较短时间覆盖八次发送。故意去掉审计写权限，验证更新和审计一并回滚。两个进程并发使用同键只提交一个回执。恢复实际 RocketMQ 后第九次领取完成发送，Elasticsearch 核对 175/175，仅一条 Inbox。模拟发送确认丢失后，已有业务回执仍为 `COMPLETED` 并拒绝新补投。证据为 `.runtime/bizatlas-v2/reconciliation-replay-r81.log` 及同名 `-receipt.json`。
 
 `ReconciliationMysqlTest` 在 Maven 验证中通过 Testcontainers 启动一次性 MySQL 8.4.11。实际覆盖 V001 升级、两类失败、并发同键补投、拒绝过期租约确认及最终消费。具备 Docker 的机器随 `mvn -f v2/pom.xml -pl projection-reconciliation -am test` 执行。缺少 Docker 时该项会显示为跳过。首次本机实测一项通过、零跳过，日志为 `.runtime/bizatlas-v2/reconciliation-testcontainers.log`。 [Testcontainers MySQL](https://java.testcontainers.org/modules/databases/mysql/)
+
+## 消费死信
+
+消费时区分 `MALFORMED_EVENT` 和 `REQUEST_MISMATCH`。死信保存在 MySQL，包含物理消息定位、正文 SHA-256 和失败编码。`failures` 返回最近 100 个回执。相同物理消息重拉复用原回执。只有死信已落库、正常消息已完成时才确认批次。依赖暂时失联时保留批次供重拉。演练可用 `BIZATLAS_V2_RECONCILIATION_TOPIC` 追加小写字母和数字后缀，生产者及消费者组随之隔离。
+
+同一真实 RocketMQ 队列依次投放重复字段、精确来源不符、合法 R81 对账。撤去死信表写权时，实际消费报错且两类回执均为零。开启写权并令 Elasticsearch 失联时，两个死信已持久化，业务 Inbox 仍为零。恢复后重拉复用原两条死信回执，正确请求核对 175/175，仅有一条业务 Inbox。一次性 MySQL 的 V001 至 V003 升级及租约回归同时通过。证据为 `.runtime/bizatlas-v2/reconciliation-dead-letter-r81.log` 及同名 `-receipt.json`。
 
 ## 实际调度
 
