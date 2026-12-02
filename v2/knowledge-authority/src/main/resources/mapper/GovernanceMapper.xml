@@ -48,8 +48,8 @@
     <insert id="outbox">
         INSERT INTO governance_outbox
             (event_id,event_type,workspace_id,actor_id,request_key,request_sha,review_id,knowledge_id,
-             version_no,origin_sequence,policy_epoch)
+             version_no,origin_sequence,policy_epoch,created_at)
         VALUES (#{receipt.eventId},#{eventType},#{actor.workspaceId},#{actor.accountId},#{key},#{digest},
-                #{receipt.reviewId},#{receipt.knowledgeId},#{receipt.version},#{receipt.sequence},#{receipt.policyEpoch})
+                #{receipt.reviewId},#{receipt.knowledgeId},#{receipt.version},#{receipt.sequence},#{receipt.policyEpoch},UTC_TIMESTAMP(6))
     </insert>
 </mapper>

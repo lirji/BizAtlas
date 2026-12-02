@@ -7,3 +7,5 @@
 录入或停用绑定时使用同一事务。先排他锁定 `policy_clock` 的当前行，再写绑定并推进 `epoch`，查验影响行数后提交。提交后重读实际成员访问回执。历史绑定保留用于追溯。正式迁移计划需单独提供审批与审计入口。
 
 `V002__governance_outbox.sql` 用于独立撤回演练库。迁移后用单独账号授予所需的 SELECT，以及 `policy_clock`、`editor_review` 与 `knowledge_version` 的 UPDATE 和 `governance_record`、`audit_event`、`governance_outbox` 的 INSERT。设置 `BIZATLAS_V2_AUTHORITY_GOVERNANCE_ENABLED=true` 后用带作用域的空间管理员测试撤回。 [契约及状态](../../../docs/delivery/bizatlas-v2/CONTRACTS.md#审核撤回迁移演练)
+
+`V003__governance_relay.sql` 增加出箱领取和重试时钟。给投递账号仅授予 `governance_outbox` 的 SELECT、UPDATE 及 `workspace` 的 SELECT。构建后用 `java -jar v2/knowledge-authority/target/knowledge-authority-2.0.0-SNAPSHOT.jar relay-governance` 领取一条事件。预先创建隔离 RocketMQ 主题 `bizatlas_v2_knowledge_governance`，通过 `BIZATLAS_V2_ROCKETMQ_NAMESERVER` 指定回环地址。 [失效事件契约](../events/knowledge-version-withdrawn-v1.schema.json)

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "KnowledgeVersionWithdrawn.v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["eventId", "type", "workspace", "knowledgeId", "version", "originSequence", "policyEpoch"],
+  "properties": {
+    "eventId": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "type": { "const": "KnowledgeVersionWithdrawn.v1" },
+    "workspace": { "type": "string", "const": "reference" },
+    "knowledgeId": {
+      "type": "string",
+      "maxLength": 191,
+      "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$"
+    },
+    "version": { "type": "integer", "minimum": 1 },
+    "originSequence": { "type": "integer", "minimum": 1 },
+    "policyEpoch": { "type": "integer", "minimum": 1 }
+  }
+}

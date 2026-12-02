@@ -4,6 +4,7 @@ import java.util.UUID;
 
 import bizatlas.v2.authority.application.WithdrawReview;
 import bizatlas.v2.authority.domain.ReviewWithdrawal;
+import bizatlas.v2.authority.GovernanceSandbox;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.dao.DataAccessException;
@@ -29,9 +30,7 @@ class GovernanceApi {
     private final WithdrawReview useCase;
 
     GovernanceApi(WithdrawReview useCase, @Value("${spring.datasource.url}") String database) {
-        if (!database.matches("jdbc:mysql://127\\.0\\.0\\.1:[0-9]{1,5}/bizatlas_v2_governance_sandbox_[a-z0-9_]+(\\?connectionTimeZone=UTC)?")) {
-            throw new IllegalArgumentException("治理写入口当前只用于 V2 专用迁移演练库");
-        }
+        GovernanceSandbox.requireDatabase(database);
         this.useCase = useCase;
     }
 

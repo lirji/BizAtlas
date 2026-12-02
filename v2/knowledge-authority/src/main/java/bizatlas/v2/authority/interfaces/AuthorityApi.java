@@ -9,6 +9,7 @@ import bizatlas.v2.authority.domain.IdentitySubject;
 import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
@@ -95,6 +96,7 @@ class AuthorityApi {
     }
 
     @Configuration(proxyBeanMethods = false)
+    @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
     static class Security {
         @Bean
         SecurityFilterChain authorityAccess(HttpSecurity http) throws Exception {

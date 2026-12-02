@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="bizatlas.v2.authority.infrastructure.GovernanceRelayMapper">
+    <select id="ready" resultType="bizatlas.v2.authority.infrastructure.GovernanceRelay$Event"
+            useCache="false" flushCache="true">
+        SELECT o.event_id, o.event_type, w.workspace_key, o.knowledge_id, o.version_no, o.origin_sequence, o.policy_epoch
+        FROM governance_outbox o JOIN workspace w ON w.id=o.workspace_id
+        WHERE o.published_at IS NULL AND o.available_at &lt;= UTC_TIMESTAMP(6) AND o.attempt_count &lt; 8
+        ORDER BY o.available_at, o.event_id LIMIT 1 FOR UPDATE OF o SKIP LOCKED
+    </select>
+    <update id="claim">
+        UPDATE governance_outbox
+        SET attempt_count=attempt_count+1, lease_token=#{token}, available_at=TIMESTAMPADD(SECOND, 15, UTC_TIMESTAMP(6))
+        WHERE event_id=#{eventId} AND published_at IS NULL AND available_at &lt;= UTC_TIMESTAMP(6)
+    </update>
+    <update id="confirm">
+        UPDATE governance_outbox SET published_at=UTC_TIMESTAMP(6), lease_token=NULL
+        WHERE event_id=#{eventId} AND published_at IS NULL AND lease_token=#{token}
+    </update>
+    <update id="retry">
+        UPDATE governance_outbox SET lease_token=NULL, available_at=TIMESTAMPADD(SECOND,
+            LEAST(POWER(2,attempt_count),60), UTC_TIMESTAMP(6))
+        WHERE event_id=#{eventId} AND published_at IS NULL AND lease_token=#{token}
+    </update>
+</mapper>
