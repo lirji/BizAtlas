@@ -30,11 +30,6 @@ spring:
                 - Path=/api/v2/catalog/**
                 - Method=GET
               filters:
-                - name: RequestRateLimiter
-                  args:
-                    bucket4j-rate-limiter.capacity: ${BIZATLAS_V2_CATALOG_RATE_BURST:40}
-                    bucket4j-rate-limiter.refillTokens: ${BIZATLAS_V2_CATALOG_RATE_REFILL:20}
-                    bucket4j-rate-limiter.refillPeriod: ${BIZATLAS_V2_CATALOG_RATE_PERIOD:1s}
                 - name: CircuitBreaker
                   args:
                     name: catalog-read
@@ -44,6 +39,19 @@ spring:
                       - 502
                       - 503
                       - 504
+                - name: RequestRateLimiter
+                  args:
+                    key-resolver: "#{@catalogSubjectKeyResolver}"
+                    rate-limiter: "#{@catalogRateLimiter}"
+                    bucket4j-rate-limiter.capacity: ${BIZATLAS_V2_CATALOG_RATE_BURST:40}
+                    bucket4j-rate-limiter.refillTokens: ${BIZATLAS_V2_CATALOG_RATE_REFILL:20}
+                    bucket4j-rate-limiter.refillPeriod: ${BIZATLAS_V2_CATALOG_RATE_PERIOD:1s}
+bizatlas:
+  gateway:
+    redis-rate-limit:
+      enabled: ${BIZATLAS_V2_RATE_LIMIT_REDIS_ENABLED:false}
+      namespace: ${BIZATLAS_V2_RATE_LIMIT_NAMESPACE:}
+      url: ${BIZATLAS_V2_RATE_LIMIT_REDIS_URL:}
 resilience4j:
   circuitbreaker:
     instances:

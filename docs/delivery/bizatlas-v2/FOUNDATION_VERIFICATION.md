@@ -20,3 +20,9 @@
 缓存服务于已授权的参考目录投影。键包含部署空间、精确发行编号及稳定模块键。Caffeine 每实例上限 2048 条，默认 45 秒。Redis 保留 10 分钟并附加 0 至 60 秒随机抖动；独立部署空间必须在启用时指定。无效键在访问存储前拒绝，未命中不留长期负缓存。同一实例合并同键冷读，Redis 断连时有界回源。使用 `bizatlas.catalog.reads` 分别计量 L1、L2 和 MySQL，并记录 L2 异常。
 
 真实 Redis 7 和 MySQL 8.4 复验先读 MySQL，再从同实例读 L1，重启后从 Redis 读到 R81 及同一来源摘要。另一个进程连接未监听端口时回退 MySQL，正常返回相同授权目录。暖缓存下无有效令牌仍返回 401。复验与 Nacos 和 OTLP 集成同跑。共享容器重载时 Redis 原始 `PING` 约 673 毫秒，首轮短命令预算触发了回源，第二轮用 2 秒连接和 2.5 秒命令窗口完成路径验证。默认配置保留 200 与 250 毫秒。该环境的延迟有波动，缓存收益尚需固定环境基准。证据为 `.runtime/bizatlas-v2/cache-final-build.log` 与 `.runtime/bizatlas-v2/cache-nacos-repeat.log`。
+
+## 跨网关共享目录预算
+
+部署显式配置 `BIZATLAS_V2_RATE_LIMIT_REDIS_ENABLED`、`BIZATLAS_V2_RATE_LIMIT_NAMESPACE` 及 `BIZATLAS_V2_RATE_LIMIT_REDIS_URL` 后，两个实例使用同一个 Redis 桶。键以已验证的签发者与主体生成。连接和命令预算分别为 500 毫秒和 400 毫秒，命令队列上限 64。补满后闲置两分钟的桶可过期。默认配置仍使用实例内 Caffeine。 [Bucket4j 8.15 Redis 参考](https://bucket4j.com/8.15.0/toc.html)
+
+两实例交替读取真实 R81 时依次收到 200、200、429、429。另一个主体保持可读，重启第二实例仍共享原预算，Redis 状态有 TTL。切断一侧的本机 Redis 测试代理后，该侧约 40 毫秒返回 503，另一侧继续正常执行配额。连接恢复后两侧重新共享预算。默认模式另行完成 200、200、429 回归。证据为 `.runtime/bizatlas-v2/gateway-shared-rate-limit-r81.log` 和同名 `-receipt.json`。V2 Maven 验证通过，运行依赖扫描覆盖 383 项，未报告匹配漏洞。
