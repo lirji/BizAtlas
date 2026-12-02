@@ -79,7 +79,23 @@ public final class BusinessVocabulary {
             Map.entry("module.local-life.reservation-redemption", List.of("到店服务", "到店核销", "服务预约", "团购验券", "撤销核销")),
             Map.entry("module.community.moderation", List.of("内容治理", "举报复核", "内容申诉", "举报人证据")));
 
+    private static final Map<String, List<String>> BUSINESS_TERMS = Map.of(
+            "收款到账", List.of("进账", "到账认领", "银行到款"),
+            "客户应收与收款核销", List.of("客户欠款", "应收未收", "欠款"),
+            "实际收货", List.of("供应商实到", "货物实到", "到仓实收"),
+            "库存质检隔离", List.of("到货破包", "包装破损", "仓内隔离"),
+            "复检和报工", List.of("首件测量", "首件未通过", "重报良品"),
+            "通知送达回执", List.of("送达回条", "送达凭证", "通知送达凭据"));
+
     private BusinessVocabulary() {}
+
+    /** 在自然问法未召回时补通用业务术语，精确关键词仍按原查询匹配。 */
+    public static String supplement(String question) {
+        var terms = BUSINESS_TERMS.entrySet().stream()
+                .filter(entry -> entry.getValue().stream().anyMatch(question::contains))
+                .map(Map.Entry::getKey).sorted().toList();
+        return terms.isEmpty() ? question : question + " " + String.join(" ", terms);
+    }
 
     /** 单个已知系统的别名供检索和规划共享。 */
     public static List<String> aliases(String module) {

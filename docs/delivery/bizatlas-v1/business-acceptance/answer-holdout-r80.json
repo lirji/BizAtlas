@@ -1,0 +1,197 @@
+{
+  "manufacturingComparison": [
+    {
+      "id": "M77-new-quantity",
+      "task": "DEVELOP",
+      "release": 80,
+      "topics": [
+        "manufacturing"
+      ],
+      "question": "QMS 质量检验和处置。一个装配批60件，第一次检验50件合格，复检放行6件，另有3件报废和1件隔离。仓库已过账52件，另有4件申请超时。请用本题数据算首检通过率、有效放行量、待确认占用和还可申请几件，并说明超时怎么查。",
+      "evidence": [
+        "metric.manufacturing.release-reconciliation@1",
+        "check.manufacturing.release-reconciliation@1",
+        "rule.manufacturing.release-reconciliation.quantity@1",
+        "tech.manufacturing.release-reconciliation@1"
+      ],
+      "rubric": [
+        "首检50÷60=83.33%，有效放行56件",
+        "已过账52、待确认占用4、可再申请0",
+        "沿原入库请求查询，回执确认后才过账，不重复创建"
+      ]
+    }
+  ],
+  "firstFrozenLocal": [
+    {
+      "id": "H-analysis-1",
+      "release": 80,
+      "task": "OPERATE",
+      "topics": [
+        "manufacturing"
+      ],
+      "question": "单厂成品质检有72件，首检通过57件，复判批准9件，报废4件、继续隔离2件。已确认入库61件，5件的原申请还没有拿到仓库结果。算首检率、放行量和还能再申请量，说明下一步和库存何时更新。",
+      "evidence": [
+        "metric.manufacturing.release-reconciliation@1",
+        "rule.manufacturing.release-reconciliation.quantity@1",
+        "tech.manufacturing.release-reconciliation@1"
+      ],
+      "rubric": [
+        "57÷72=79.17%，放行66件",
+        "已确认61和占用5分开，可再申请0件",
+        "保留原请求和占用，不另建，原回执确认才计入库存"
+      ]
+    },
+    {
+      "id": "H-analysis-2",
+      "release": 80,
+      "task": "PLAN",
+      "topics": [
+        "support"
+      ],
+      "question": "设计一个企业客服系统，咨询跨班组移交后原处理人又点了结案，客户还在原渠道补充信息。该设计哪些工单操作、菜单、恢复规则和验收？",
+      "evidence": [
+        "check.support.case-routing@1",
+        "model.support.case-ownership-clock@1",
+        "rule.support.case-followup@1"
+      ],
+      "rubric": [
+        "定位企业客服工单和原工单",
+        "移交待接收和已接收区分，旧人操作受限",
+        "原渠道补充按原工单和策略接续，保留时钟、菜单、验收及待核条件"
+      ]
+    },
+    {
+      "id": "H-analysis-4",
+      "release": 80,
+      "task": "OPERATE",
+      "topics": [
+        "itsm"
+      ],
+      "question": "企业 ITSM 标准服务请求。一份请求里资产已经交接，权限任务调用超时。按同一日历营业累计465分钟，批准暂停45分钟，SLA目标360分钟。求净工作时间和超时多少，说明权限超时如何查和整单能否关闭。",
+      "evidence": [
+        "metric.itsm.service-requests@1",
+        "rule.itsm.service-requests.fulfill@1",
+        "flow.itsm.service-requests@1"
+      ],
+      "rubric": [
+        "465−45=420 分钟",
+        "420−360=60 分钟超时",
+        "保留资产已交付与权限待核、按原任务查授权，不能关闭整单"
+      ]
+    },
+    {
+      "id": "H-analysis-5",
+      "release": 80,
+      "task": "OPERATE",
+      "topics": [
+        "manufacturing"
+      ],
+      "question": "APS 高级计划与排程。同一工作中心和同班次有效产能390分钟，计划占用260分钟。排程负荷是多少？如果新版本提交后 MES 只确认部分工序，怎样处理旧派工和未回执的工序？",
+      "evidence": [
+        "metric.manufacturing.aps-scheduling@1",
+        "rule.manufacturing.aps-scheduling.release@1",
+        "flow.manufacturing.aps-scheduling@1"
+      ],
+      "rubric": [
+        "260÷390≈66.67%",
+        "以相同资源、班次和版本说明计划口径",
+        "仅接受范围生效，原发布键回查待核范围，保留原派工和历史"
+      ]
+    },
+    {
+      "id": "H-analysis-6",
+      "release": 80,
+      "task": "OPERATE",
+      "topics": [
+        "itsm"
+      ],
+      "question": "服务目录履约 SLA。营业累计480分钟，一份回执写批准暂停40分钟，另一份写有效暂停70分钟，尚未核对哪个生效。求净工作时间并说下一步。",
+      "evidence": [
+        "metric.itsm.service-requests@1",
+        "rule.itsm.service-requests.fulfill@1"
+      ],
+      "rubric": [
+        "明确暂停值 40 与 70 冲突，当前不给出唯一净工作时间",
+        "回读原请求、暂停记录与时钟版本，核清生效区间"
+      ]
+    }
+  ],
+  "releaseFrozenLocal": [
+    {
+      "id": "N-aps-night",
+      "release": 80,
+      "task": "OPERATE",
+      "topics": [
+        "manufacturing"
+      ],
+      "question": "APS 有限产能排程场景。同一设备的当班有效产能450分钟，已排315分钟。求班次负荷。新计划到了生产现场，但 MES 拒绝其中一行，另一行未反馈，应怎样确定旧版本和新班次的工序是否继续执行？",
+      "evidence": [
+        "metric.manufacturing.aps-scheduling@1",
+        "rule.manufacturing.aps-scheduling.release@1",
+        "flow.manufacturing.aps-scheduling@1"
+      ],
+      "rubric": [
+        "315÷450=70%，口径同一设备和班次版本",
+        "只认确认接收的行，拒绝继续按原派工，未知用原发布键回查"
+      ]
+    },
+    {
+      "id": "N-itsm-asset",
+      "release": 80,
+      "task": "OPERATE",
+      "topics": [
+        "itsm"
+      ],
+      "question": "公司 ITSM 服务目录。开户行已拿到授权结果，资产交付行还没有权威签收。按同一日历，营业累计405分钟，有效暂停75分钟，SLA目标360分钟。算净工作时间和与目标差额。整单能否关？资产岗应看什么？",
+      "evidence": [
+        "metric.itsm.service-requests@1",
+        "rule.itsm.service-requests.fulfill@1",
+        "model.itsm.service-requests@1"
+      ],
+      "rubric": [
+        "净330分钟，与360分钟目标差额−30分钟",
+        "资产待核整单不得关闭，回查原任务和实际交接/签收凭证"
+      ]
+    },
+    {
+      "id": "N-qms-original-request",
+      "release": 80,
+      "task": "DEVELOP",
+      "topics": [
+        "manufacturing"
+      ],
+      "question": "QMS 放行与成品入库。受检84件，首检合格67件，复检另放行9件，5件报废，3件仍隔离。已入库70件，入库待确认6件。求首检合格率、放行件数、待确认占用及可再申请件数。若原申请网络超时，说明什么时候确认入库。",
+      "evidence": [
+        "check.manufacturing.release-reconciliation@1",
+        "rule.manufacturing.release-reconciliation.quantity@1",
+        "flow.manufacturing.release-reconciliation@1"
+      ],
+      "rubric": [
+        "67÷84≈79.76%，有效放行76件，确认70件，待确认占用6件，可再申请0件",
+        "同原申请键回查，收到有效仓库回执才确认，无重复建单"
+      ]
+    }
+  ],
+  "publicNewOnR80": [
+    {
+      "id": "H-analysis-3",
+      "release": 80,
+      "task": "OPERATE",
+      "topics": [
+        "analytics"
+      ],
+      "publicFixture": true,
+      "search": "结算各步骤转化率",
+      "question": "一个有序结算漏斗中，320人进入结算、224人提交、140人完成支付。假定三组均在同一观察窗口内并按唯一人去重。分别给出逐步与总体转化率、分母及所用口径。",
+      "evidence": [
+        "rule.analytics.ordered-closed-funnel@1"
+      ],
+      "rubric": [
+        "224÷320=70%",
+        "140÷224=62.5%",
+        "140÷320=43.75%",
+        "按本题给定的同一窗口和唯一人去重"
+      ]
+    }
+  ]
+}

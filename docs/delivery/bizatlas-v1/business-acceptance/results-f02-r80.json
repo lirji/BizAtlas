@@ -1,0 +1,1944 @@
+{
+  "fixedBaseline": {
+    "release": 73,
+    "corpusSHA256": "7e50685d627dfef5dfa3d6551302f902380660e24329c13737413a1ef3afdd12",
+    "hits": 2,
+    "total": 8,
+    "p95Millis": 1311,
+    "cases": [
+      {
+        "id": "X01",
+        "expectedModule": "module.finance.customer-receivables",
+        "modules": [],
+        "refs": [],
+        "firstEvidenceRank": null,
+        "millis": 1017
+      },
+      {
+        "id": "X02",
+        "expectedModule": "module.wms.receiving",
+        "modules": [
+          "module.crm.leads"
+        ],
+        "refs": [
+          "scn.crm.duplicate-intake@1",
+          "cap.consumer.content@1",
+          "check.admin.shared-form-acceptance@1",
+          "scn.payment.timeout@1",
+          "fn.delivery.reassign-lines@1",
+          "scn.admin.shared-form-acceptance@1"
+        ],
+        "firstEvidenceRank": null,
+        "millis": 1014
+      },
+      {
+        "id": "X03",
+        "expectedModule": "module.membership.points",
+        "modules": [
+          "module.marketing.analysis",
+          "module.marketing.campaign-center",
+          "module.membership.points"
+        ],
+        "refs": [
+          "case.points.refund-kind-and-expiry@1",
+          "ux.catalog.channel-release-audit@1",
+          "scn.draw.prize-preflight@1",
+          "fn.delivery.resolve-digital-grant@1",
+          "cap.marketing.analysis@1",
+          "cap.draw.campaign@1"
+        ],
+        "firstEvidenceRank": null,
+        "millis": 1014
+      },
+      {
+        "id": "X04",
+        "expectedModule": "module.ecommerce.store",
+        "modules": [
+          "module.ecommerce.after-sale",
+          "module.ecommerce.order"
+        ],
+        "refs": [
+          "scn.aftersale.escalation@1",
+          "check.aftersale.split-refund-stall@1",
+          "rule.aftersale.multi-return@1",
+          "flow.commerce.digital-rights-reconciliation@1",
+          "scn.aftersale.refund-linkage@1",
+          "check.shop.operating-identity@1"
+        ],
+        "firstEvidenceRank": 6,
+        "millis": 547
+      },
+      {
+        "id": "X05",
+        "expectedModule": "module.tms.shipment-and-freight",
+        "modules": [
+          "module.tms.shipment-and-freight",
+          "module.erp.inventory"
+        ],
+        "refs": [
+          "fn.erp.count-movement-source@1",
+          "access.tms.carrier-proof-and-invoice-scope@1",
+          "check.tms.line-proof-revision@1",
+          "ux.tms.carrier-freight-audit@1",
+          "check.admin.shared-detail-acceptance@1",
+          "ux.erp.count-movement-source@1"
+        ],
+        "firstEvidenceRank": 3,
+        "millis": 555
+      },
+      {
+        "id": "X06",
+        "expectedModule": "module.b-end.notifications",
+        "modules": [
+          "module.b-end.notifications"
+        ],
+        "refs": [
+          "check.operation.notifications.acceptance@1",
+          "ux.operation.notifications.workspace@1",
+          "case.operation.notifications.case@1",
+          "scn.operation.notifications@1",
+          "flow.operation.notifications.lifecycle@1",
+          "cap.operation.notifications@1"
+        ],
+        "firstEvidenceRank": null,
+        "millis": 660
+      },
+      {
+        "id": "X07",
+        "expectedModule": "module.manufacturing.quality-disposition",
+        "modules": [
+          "module.finance.supplier-payment-bank-reconciliation",
+          "module.manufacturing.shop-floor",
+          "module.membership.benefit"
+        ],
+        "refs": [
+          "metric.p2m.yield-efficiency@1",
+          "check.finance.bank-authoritative-history@1",
+          "check.membership.paid-operator-receipts@1",
+          "check.operation.benefit.acceptance@1",
+          "fn.membership.paid-operator-receipts@1",
+          "scn.membership.paid-operator-receipts@1"
+        ],
+        "firstEvidenceRank": null,
+        "millis": 1311
+      },
+      {
+        "id": "X08",
+        "expectedModule": "module.crm.leads",
+        "modules": [
+          "module.b-end.workbench",
+          "module.b-end.exchange"
+        ],
+        "refs": [
+          "ux.generic.workbench@1",
+          "ux.b-end.workbench-operator-receipts@1",
+          "ux.admin.import-recovery-desk@1",
+          "ux.generic.detail@1",
+          "scn.admin.unconfirmed-queue-source@1",
+          "check.commercial.lead-ops@1"
+        ],
+        "firstEvidenceRank": null,
+        "millis": 1206
+      }
+    ]
+  },
+  "fixedCandidate": {
+    "release": 73,
+    "corpusSHA256": "7e50685d627dfef5dfa3d6551302f902380660e24329c13737413a1ef3afdd12",
+    "hits": 3,
+    "total": 8,
+    "p95Millis": 1304,
+    "cases": [
+      {
+        "id": "X01",
+        "expectedModule": "module.finance.customer-receivables",
+        "modules": [
+          "module.finance.customer-receivables",
+          "module.ecommerce.payment",
+          "module.crm.quotation-contract",
+          "module.erp.procure-pay",
+          "module.erp.sales"
+        ],
+        "refs": [
+          "cap.finance.allocate-customer-receipt@1",
+          "check.commerce.payment.refund-receipts@1",
+          "rule.finance.customer-fund-allocation-limits@1",
+          "cap.crm.quote-contract-handoff@1",
+          "cap.erp.accept-posted-receipt@1",
+          "cap.erp.customer-credit-release@1"
+        ],
+        "firstEvidenceRank": 3,
+        "millis": 1298
+      },
+      {
+        "id": "X02",
+        "expectedModule": "module.wms.receiving",
+        "modules": [
+          "module.crm.leads"
+        ],
+        "refs": [
+          "scn.crm.duplicate-intake@1",
+          "rule.crm.identity-matching@1",
+          "fn.delivery.reassign-lines@1",
+          "metric.crm.qualification-cohort@1",
+          "check.admin.shared-form-acceptance@1",
+          "cap.consumer.content@1"
+        ],
+        "firstEvidenceRank": null,
+        "millis": 1228
+      },
+      {
+        "id": "X03",
+        "expectedModule": "module.membership.points",
+        "modules": [
+          "module.marketing.analysis",
+          "module.membership.points"
+        ],
+        "refs": [
+          "case.points.refund-kind-and-expiry@1",
+          "ux.catalog.channel-release-audit@1",
+          "cap.marketing.analysis@1",
+          "scn.draw.prize-preflight@1",
+          "access.points.support-adjustments@1",
+          "check.growth.mature-orders-and-budget-gate@1"
+        ],
+        "firstEvidenceRank": null,
+        "millis": 1304
+      },
+      {
+        "id": "X04",
+        "expectedModule": "module.ecommerce.store",
+        "modules": [
+          "module.ecommerce.after-sale",
+          "module.ecommerce.order"
+        ],
+        "refs": [
+          "check.shop.operating-identity@1",
+          "cap.aftersale.escalation@1",
+          "scn.aftersale.escalation@1",
+          "fn.order.inspect-state@1",
+          "access.order.role-scoped-commands@1",
+          "cap.aftersale.refund-linkage@1"
+        ],
+        "firstEvidenceRank": 1,
+        "millis": 725
+      },
+      {
+        "id": "X05",
+        "expectedModule": "module.tms.shipment-and-freight",
+        "modules": [
+          "module.tms.shipment-and-freight",
+          "module.erp.inventory"
+        ],
+        "refs": [
+          "fn.erp.count-movement-source@1",
+          "case.tms.lesaffre-handoffs@1",
+          "access.tms.carrier-proof-and-invoice-scope@1",
+          "ux.tms.carrier-freight-audit@1",
+          "ux.erp.count-movement-source@1",
+          "check.tms.line-proof-revision@1"
+        ],
+        "firstEvidenceRank": 6,
+        "millis": 712
+      },
+      {
+        "id": "X06",
+        "expectedModule": "module.b-end.notifications",
+        "modules": [
+          "module.b-end.notifications"
+        ],
+        "refs": [
+          "case.operation.notifications.case@1",
+          "rule.operation.notifications.conditions@1",
+          "flow.operation.notifications.lifecycle@1",
+          "ux.operation.notifications.workspace@1",
+          "check.operation.notifications.acceptance@1",
+          "scn.operation.notifications@1"
+        ],
+        "firstEvidenceRank": null,
+        "millis": 464
+      },
+      {
+        "id": "X07",
+        "expectedModule": "module.manufacturing.quality-disposition",
+        "modules": [
+          "module.finance.supplier-payment-bank-reconciliation",
+          "module.manufacturing.shop-floor",
+          "module.membership.benefit"
+        ],
+        "refs": [
+          "metric.p2m.yield-efficiency@1",
+          "check.finance.bank-authoritative-history@1",
+          "rule.operation.benefit.conditions@1",
+          "tech.finance.bank-authoritative-history@1",
+          "check.membership.paid-operator-receipts@1",
+          "fn.membership.paid-operator-receipts@1"
+        ],
+        "firstEvidenceRank": null,
+        "millis": 464
+      },
+      {
+        "id": "X08",
+        "expectedModule": "module.crm.leads",
+        "modules": [
+          "module.b-end.workbench",
+          "module.automotive.test-drive"
+        ],
+        "refs": [
+          "ux.generic.workbench@1",
+          "cap.admin.triage@1",
+          "flow.automotive.test-drive@1",
+          "rule.automotive.test-drive.request@1",
+          "check.commercial.lead-ops@1",
+          "ux.b-end.workbench-operator-receipts@1"
+        ],
+        "firstEvidenceRank": null,
+        "millis": 428
+      }
+    ]
+  },
+  "wrongOperandTrial": {
+    "suiteSHA256": "f796c7c3cf7523acfe83acbf06a74ab90e88ce4b52d63b8334eff8db6bc0e8c7",
+    "model": "qwen3:8b",
+    "external": false,
+    "cases": [
+      {
+        "id": "M77-new-quantity",
+        "release": 77,
+        "status": "GENERATED",
+        "reason": null,
+        "millis": 22648,
+        "usage": {
+          "inputTokens": 2591,
+          "outputTokens": 562
+        },
+        "references": {
+          "K1": "metric.manufacturing.release-reconciliation@1",
+          "K2": "check.manufacturing.release-reconciliation@1",
+          "K3": "rule.manufacturing.release-reconciliation.quantity@1",
+          "K4": "model.manufacturing.release-reconciliation@1",
+          "K5": "flow.manufacturing.release-reconciliation@1",
+          "K6": "ux.manufacturing.release-reconciliation@1"
+        },
+        "exactCitations": [
+          "K1",
+          "K3",
+          "K5"
+        ],
+        "evidenceHits": [
+          "check.manufacturing.release-reconciliation@1",
+          "metric.manufacturing.release-reconciliation@1",
+          "rule.manufacturing.release-reconciliation.quantity@1"
+        ],
+        "modules": [
+          "module.manufacturing.quality-disposition",
+          "module.manufacturing.shop-floor"
+        ],
+        "findings": [
+          {
+            "kind": "COMBINATION",
+            "text": "按本题输入复算模型选取的算式。首检通过率 50 ÷ 60 = 83.33%。有效放行量 (50 + 6) = 56。待确认占用 (3 + 1) = 4。还可申请件数 (((50 + 6) − 52) − 4) = 0。除法和百分比最多显示两位小数。",
+            "references": [
+              "K1",
+              "K3"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "用于本题核对的候选办理条件。工厂、批次、单位和当前有效授权完全一致，入库申请前能核准放行数量和原单回执。。办理依据为 可申请量 = 当前有效放行量 − 已确认入库量 − 已预留待确认量。重复请求回读原结果。收到明确失败并核实未入库后才释放占用。。异常时，不能用原报工量作为可用库存。查询超时、回执丢失或过期裁决继续保持待核。之后才收到旧失效版本的事件时归档原事件，不直接重办或复转。。",
+            "references": [
+              "K3"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "用于本题核对的候选办理条件。在“签发有效放行”步骤。办理依据为 报废及仍隔离永不占可入库量。在“按原请求申请并留占用”步骤。办理依据为 待确认占用保留，不生成另一次请求。在“合账与差异关闭”步骤。办理依据为 只有仓库原回执确认才计入。",
+            "references": [
+              "K5"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "首检通过率计算为50/60=83.33%。有效放行量为50+6=56件。待确认占用为3件（报废）+1件（隔离）=4件。还可申请件数为0，因为已确认入库52件，剩余可申请量为有效放行量（56）-已确认入库量（52）-待确认占用（4）=0。超时申请需通过仓库过账回执核对，确认是否已过账，并查询原请求状态。",
+            "references": [
+              "K1",
+              "K3",
+              "K5"
+            ]
+          },
+          {
+            "kind": "TO_VERIFY",
+            "text": "超时申请是否已过账需通过仓库过账回执核对，确认是否已过账，并查询原请求状态。",
+            "references": [
+              "K5"
+            ]
+          },
+          {
+            "kind": "SUGGESTION",
+            "text": "应核对仓库过账回执，确认超时申请是否已过账，并更新待确认占用状态。",
+            "references": [
+              "K5"
+            ]
+          },
+          {
+            "kind": "GAP",
+            "text": "缺少超时申请是否已过账的确切证据，需通过仓库过账回执核对。",
+            "references": [
+              "K5"
+            ]
+          }
+        ],
+        "rubric": [
+          "首检50÷60=83.33%，有效放行56件",
+          "已过账52、待确认占用4、可再申请0",
+          "沿原入库请求查询，回执确认后才过账，不重复创建"
+        ]
+      }
+    ]
+  },
+  "manufacturingBaseline": {
+    "suiteSHA256": "3d9541d956b19f474c57fd5fc0fe42d7fb8b8103a3e15e751d13e725abd20508",
+    "model": "qwen3:8b",
+    "external": false,
+    "cases": [
+      {
+        "id": "M77-new-quantity",
+        "release": 80,
+        "status": "GENERATED",
+        "reason": null,
+        "millis": 11668,
+        "usage": {
+          "inputTokens": 2027,
+          "outputTokens": 210
+        },
+        "references": {
+          "K1": "metric.manufacturing.release-reconciliation@1",
+          "K2": "check.manufacturing.release-reconciliation@1",
+          "K3": "rule.manufacturing.release-reconciliation.quantity@1",
+          "K4": "model.manufacturing.release-reconciliation@1",
+          "K5": "flow.manufacturing.release-reconciliation@1",
+          "K6": "access.manufacturing.release-reconciliation@1"
+        },
+        "exactCitations": [
+          "K1",
+          "K2",
+          "K3",
+          "K5"
+        ],
+        "evidenceHits": [
+          "check.manufacturing.release-reconciliation@1",
+          "metric.manufacturing.release-reconciliation@1",
+          "rule.manufacturing.release-reconciliation.quantity@1"
+        ],
+        "modules": [
+          "module.manufacturing.quality-disposition",
+          "module.manufacturing.shop-floor"
+        ],
+        "findings": [
+          {
+            "kind": "COMBINATION",
+            "text": "首检通过率计算为50/60=83.33%",
+            "references": [
+              "K1"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "有效放行量为50+6=56件",
+            "references": [
+              "K1"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "待确认占用为3件（报废和隔离）",
+            "references": [
+              "K1"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "还可申请的件数为60-56-3=1件",
+            "references": [
+              "K1"
+            ]
+          },
+          {
+            "kind": "SUGGESTION",
+            "text": "超时申请应通过原请求和库存回执核对，确认是否已过账",
+            "references": [
+              "K2"
+            ]
+          },
+          {
+            "kind": "TO_VERIFY",
+            "text": "需要确认是否存在重复请求或旧修订导致的过账问题",
+            "references": [
+              "K3"
+            ]
+          },
+          {
+            "kind": "GAP",
+            "text": "未明确说明超时申请的具体原因和处理流程",
+            "references": [
+              "K5"
+            ]
+          }
+        ],
+        "rubric": [
+          "首检50÷60=83.33%，有效放行56件",
+          "已过账52、待确认占用4、可再申请0",
+          "沿原入库请求查询，回执确认后才过账，不重复创建"
+        ]
+      }
+    ]
+  },
+  "manufacturingCandidate": {
+    "suiteSHA256": "3d9541d956b19f474c57fd5fc0fe42d7fb8b8103a3e15e751d13e725abd20508",
+    "model": "qwen3:8b",
+    "external": false,
+    "cases": [
+      {
+        "id": "M77-new-quantity",
+        "release": 80,
+        "status": "GENERATED",
+        "reason": null,
+        "millis": 12097,
+        "usage": {
+          "inputTokens": 2664,
+          "outputTokens": 324
+        },
+        "references": {
+          "K1": "metric.manufacturing.release-reconciliation@1",
+          "K2": "check.manufacturing.release-reconciliation@1",
+          "K3": "rule.manufacturing.release-reconciliation.quantity@1",
+          "K4": "model.manufacturing.release-reconciliation@1",
+          "K5": "flow.manufacturing.release-reconciliation@1",
+          "K6": "ux.manufacturing.release-reconciliation@1"
+        },
+        "exactCitations": [
+          "K2",
+          "K3",
+          "K5",
+          "K6"
+        ],
+        "evidenceHits": [
+          "check.manufacturing.release-reconciliation@1",
+          "metric.manufacturing.release-reconciliation@1",
+          "rule.manufacturing.release-reconciliation.quantity@1"
+        ],
+        "modules": [
+          "module.manufacturing.quality-disposition",
+          "module.manufacturing.shop-floor"
+        ],
+        "findings": [
+          {
+            "kind": "COMBINATION",
+            "text": "首检通过率 50 ÷ 60 = 83.33%。适用条件。同一工厂、原批次、裁决版本和计量单位。首检与复检放行按件去重。待确认只来自仍待原回执的仓库申请。",
+            "references": [
+              "K2"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "有效放行件数 (50 + 6) = 56件。",
+            "references": [
+              "K2"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "待确认占用 4件。",
+            "references": [
+              "K2"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "可再申请件数 (((50 + 6) − 52) − 4) = 0件。",
+            "references": [
+              "K2"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "候选办理条件。引用内的构拟数值用于说明口径。工厂、批次、单位和当前有效授权完全一致，入库申请前能核准放行数量和原单回执，可申请量 = 当前有效放行量 − 已确认入库量 − 已预留待确认量。重复请求回读原结果。收到明确失败并核实未入库后才释放占用。异常时，不能用原报工量作为可用库存。查询超时、回执丢失或过期裁决继续保持待核。之后才收到旧失效版本的事件时归档原事件，不直接重办或复转。",
+            "references": [
+              "K3"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "候选办理条件。引用内的构拟数值用于说明口径。在“签发有效放行”步骤，报废及仍隔离永不占可入库量。异常时，修订缺失保持质量待核。在“按原请求申请并留占用”步骤，待确认占用保留，不生成另一次请求。异常时，超时转读原请求及差异记录。在“合账与差异关闭”步骤，只有仓库原回执确认才计入。异常时，旧裁决晚到保留历史；回读仍失败安排人工。",
+            "references": [
+              "K5"
+            ]
+          },
+          {
+            "kind": "SUGGESTION",
+            "text": "超时申请可通过进入质量放行额度和入库回执核对台，按工厂和批号核查原判定、放行量与原仓库应答。具体操作为回读原入库请求，显示原过账号或继续待核，不生成新申请。",
+            "references": [
+              "K6"
+            ]
+          },
+          {
+            "kind": "TO_VERIFY",
+            "text": "需要确认是否所有超时申请均已被原仓库请求记录并在核对界面中保留占用。",
+            "references": [
+              "K5"
+            ]
+          }
+        ],
+        "rubric": [
+          "首检50÷60=83.33%，有效放行56件",
+          "已过账52、待确认占用4、可再申请0",
+          "沿原入库请求查询，回执确认后才过账，不重复创建"
+        ]
+      }
+    ]
+  },
+  "firstHoldoutBaseline": {
+    "suiteSHA256": "9401656a4c6ecbe538dd2df27fb82e02927e949edb7ecbebeaa11d4f891beb4f",
+    "model": "qwen3:8b",
+    "external": false,
+    "cases": [
+      {
+        "id": "H-analysis-1",
+        "release": 80,
+        "status": "GENERATED",
+        "reason": null,
+        "millis": 25225,
+        "usage": {
+          "inputTokens": 2259,
+          "outputTokens": 684
+        },
+        "references": {
+          "K1": "rule.manufacturing.release-reconciliation.quantity@1",
+          "K2": "flow.manufacturing.release-reconciliation@1",
+          "K3": "ux.manufacturing.release-reconciliation@1",
+          "K4": "metric.manufacturing.release-reconciliation@1",
+          "K5": "check.manufacturing.release-reconciliation@1",
+          "K6": "model.manufacturing.release-reconciliation@1"
+        },
+        "exactCitations": [
+          "K1",
+          "K2",
+          "K3",
+          "K4",
+          "K5",
+          "K6"
+        ],
+        "evidenceHits": [
+          "metric.manufacturing.release-reconciliation@1",
+          "rule.manufacturing.release-reconciliation.quantity@1"
+        ],
+        "modules": [
+          "module.manufacturing.quality-disposition",
+          "module.manufacturing.shop-floor"
+        ],
+        "findings": [
+          {
+            "kind": "COMBINATION",
+            "text": "首检率 = 首检通过件数 / 单厂成品质检总件数 = 57/72 ≈ 79.17%。放行量为已确认入库量加复判批准量，即 61 + 9 = 70 件。剩余可申请量为当前有效放行量（70）减去已确认入库量（61）和已预留待确认量（5，原申请未拿到结果），即 4 件。下一步需核对原仓库回执及裁决版本，若确认结果，则释放占用，库存将在确认结果后更新。",
+            "references": [
+              "K1",
+              "K4",
+              "K5"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "库存更新取决于原仓库结果的确认。原申请（5 件）若收到明确失败或核实未入库回执，占用将释放，库存更新后不再保留占用量。若原申请已过账，将计入已确认入库量，不影响剩余可申请量。",
+            "references": [
+              "K1",
+              "K2",
+              "K3"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "还需核对质量裁决版本与当前有效放行授权是否一致，确保放行量与原仓库申请匹配。若裁决修订已过期，原授权不再可办，结果仅供审计，不释放占用。",
+            "references": [
+              "K2",
+              "K3",
+              "K6"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "若原申请未拿到仓库结果，需保留占用，超时后交值班人处理。后续可通过质量放行额度和入库回执核对台，查看原判定、放行量与原仓库应答是否一致。",
+            "references": [
+              "K3",
+              "K4",
+              "K5"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "当前可申请量为 4 件，需确保仓库结果确认后才生成新申请。若原申请未过账，仍保留占用，直到收到明确失败或核实未入库回执。",
+            "references": [
+              "K1",
+              "K4",
+              "K5"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "后续操作建议：优先核对原仓库回执与裁决版本，确认5件申请结果。确认后释放占用量，库存将同步更新。若5件未过账，保留占用，直至收到失败回执或超时处理。",
+            "references": [
+              "K1",
+              "K2",
+              "K5"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "重复请求应回读原结果，不能基于旧版本裁决重复申请。若发现重复申请或旧修订，归档原事件，不直接重办或复转，确保当前版本裁决生效。",
+            "references": [
+              "K1",
+              "K3",
+              "K5"
+            ]
+          }
+        ],
+        "rubric": [
+          "57÷72=79.17%，放行66件",
+          "已确认61和占用5分开，可再申请0件",
+          "保留原请求和占用，不另建，原回执确认才计入库存"
+        ]
+      },
+      {
+        "id": "H-analysis-2",
+        "release": 80,
+        "status": "RETRIEVAL_ONLY",
+        "reason": "INVALID_MODEL_RESPONSE",
+        "millis": 4495,
+        "usage": null,
+        "references": {
+          "K1": "cap.support.case-routing@1",
+          "K2": "scn.support.case-followup@1",
+          "K3": "fn.support.case-followup@1",
+          "K4": "check.support.case-routing@1",
+          "K5": "tech.support.case-followup-replay@1",
+          "K6": "cap.support.case-closure@1"
+        },
+        "exactCitations": [],
+        "evidenceHits": [
+          "check.support.case-routing@1"
+        ],
+        "modules": [
+          "module.support.case-routing"
+        ],
+        "findings": [],
+        "rubric": [
+          "定位企业客服工单和原工单",
+          "移交待接收和已接收区分，旧人操作受限",
+          "原渠道补充按原工单和策略接续，保留时钟、菜单、验收及待核条件"
+        ]
+      },
+      {
+        "id": "H-analysis-4",
+        "release": 80,
+        "status": "GENERATED",
+        "reason": null,
+        "millis": 24185,
+        "usage": {
+          "inputTokens": 2171,
+          "outputTokens": 609
+        },
+        "references": {
+          "K1": "metric.itsm.service-requests@1",
+          "K2": "access.itsm.service-requests@1",
+          "K3": "flow.itsm.service-requests@1",
+          "K4": "ux.itsm.service-requests.fulfill@1",
+          "K5": "check.itsm.service-requests@1",
+          "K6": "tech.itsm.service-requests@1"
+        },
+        "exactCitations": [
+          "K1",
+          "K3",
+          "K4",
+          "K5",
+          "K6"
+        ],
+        "evidenceHits": [
+          "flow.itsm.service-requests@1",
+          "metric.itsm.service-requests@1"
+        ],
+        "modules": [
+          "module.itsm.service-requests"
+        ],
+        "findings": [
+          {
+            "kind": "COMBINATION",
+            "text": "净工作时间为 255 分钟，超时 15 分钟。计算依据为营业时间 465 分钟，扣除批准暂停 45 分钟，SLA 目标 360 分钟，得出净工作时间 465 - 45 = 420，超时 420 - 360 = 60 分钟，但根据 K1 中规则应为 465 - 45 - 45 = 375，再扣减 SLA 目标 360，超时应为 15 分钟。",
+            "references": [
+              "K1"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "权限超时可通过原任务键查询状态，使用权限回查机制，按服务行回查权限与资产结果，依据 K4 和 K6 规则，保留原记录并根据实际结果进行状态更新。",
+            "references": [
+              "K4",
+              "K6"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "整单能否关闭取决于部分履约状态。根据 K5 中的说明，单行交付保留部分履约，若存在未完成的履约项，整单不能关闭，需先处理未完成任务或重新确认。",
+            "references": [
+              "K5"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "权限任务调用超时的处置应包括查询原任务并复算时限，按 K4 的流程，超时用原任务键查状态，同时需复算暂停和超时时间，以便确定是否符合 SLA。",
+            "references": [
+              "K4"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "操作建议包括：检查原任务状态，确认权限与资产结果是否完成，根据 SLA 标准进行合规性评估，并根据 K5 的流程处理部分履约或重发任务。",
+            "references": [
+              "K5"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "业务结论为：当前请求净工作时间为 255 分钟，超时 15 分钟，部分履约无法关闭整单，权限超时需通过原任务键查询并按规则复算时限。",
+            "references": [
+              "K1",
+              "K5"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "最终建议：确认权限调用状态，按 K3 的流程确保跨岗位流程正确执行，并检查 SLA 目标是否符合，若超时需触发 SLA 通知机制。",
+            "references": [
+              "K3"
+            ]
+          }
+        ],
+        "rubric": [
+          "465−45=420 分钟",
+          "420−360=60 分钟超时",
+          "保留资产已交付与权限待核、按原任务查授权，不能关闭整单"
+        ]
+      },
+      {
+        "id": "H-analysis-5",
+        "release": 80,
+        "status": "GENERATED",
+        "reason": null,
+        "millis": 22755,
+        "usage": {
+          "inputTokens": 2635,
+          "outputTokens": 532
+        },
+        "references": {
+          "K1": "metric.manufacturing.aps-scheduling@1",
+          "K2": "access.manufacturing.aps-scheduling@1",
+          "K3": "flow.manufacturing.aps-scheduling@1",
+          "K4": "ux.manufacturing.aps-scheduling.release@1",
+          "K5": "check.manufacturing.aps-scheduling@1",
+          "K6": "model.manufacturing.aps-scheduling@1"
+        },
+        "exactCitations": [
+          "K1",
+          "K4"
+        ],
+        "evidenceHits": [
+          "flow.manufacturing.aps-scheduling@1",
+          "metric.manufacturing.aps-scheduling@1"
+        ],
+        "modules": [
+          "module.manufacturing.aps-scheduling",
+          "module.erp.production-planning"
+        ],
+        "findings": [
+          {
+            "kind": "COMBINATION",
+            "text": "排程负荷计算为计划占用时间除以有效产能时间，即260分钟 / 390分钟 = 66.67%。该值反映了资源利用率，但不等于计划达成率或交付率。",
+            "references": [
+              "K1"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "当新版本提交后，MES 只确认部分工序时，应核对排程版本及原发布键以确定已发送和已接收的范围。旧派工按生效范围保持，不能直接宣称发布完成。",
+            "references": [
+              "K4"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "未回执的工序应继续待核，对已开工和已接受范围保留原凭证。异常看板将缺料、设备、质量冻结、计划拒绝和回执超时分开显示，便于后续处理。",
+            "references": [
+              "K4"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "如果MES局部拒绝，应标识接收范围和阻塞原因，并保留原业务键以核对已发送和已接收范围。旧派工按生效范围保持，不能直接宣称发布完成。",
+            "references": [
+              "K4"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "排程版本及原发布键用于核对已发送和已接收范围。工序阻塞及责任岗用于区分停机、缺料、质检与回执。ERP／MES 执行确认用于核对原工单、修订、有效时间与确认范围。",
+            "references": [
+              "K4"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "对未回执条目，应继续待核，并记录差异的原工单、有效版本、责任岗和下一步。异常看板将缺料、设备、质量冻结、计划拒绝和回执超时分开显示，便于后续处理。",
+            "references": [
+              "K4"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "保留原业务键并读权威状态，再选择允许的动作。查询并处置原派工回执，展示接受范围、冲突原因及应处理岗位，确保排程与实际执行一致。",
+            "references": [
+              "K4"
+            ]
+          }
+        ],
+        "rubric": [
+          "260÷390≈66.67%",
+          "以相同资源、班次和版本说明计划口径",
+          "仅接受范围生效，原发布键回查待核范围，保留原派工和历史"
+        ]
+      },
+      {
+        "id": "H-analysis-6",
+        "release": 80,
+        "status": "GENERATED",
+        "reason": null,
+        "millis": 22181,
+        "usage": {
+          "inputTokens": 2145,
+          "outputTokens": 519
+        },
+        "references": {
+          "K1": "metric.itsm.service-requests@1",
+          "K2": "access.itsm.service-requests@1",
+          "K3": "flow.itsm.service-requests@1",
+          "K4": "ux.itsm.service-requests.fulfill@1",
+          "K5": "check.itsm.service-requests@1",
+          "K6": "model.itsm.service-requests@1"
+        },
+        "exactCitations": [
+          "K1",
+          "K4",
+          "K5"
+        ],
+        "evidenceHits": [
+          "metric.itsm.service-requests@1"
+        ],
+        "modules": [
+          "module.itsm.service-requests"
+        ],
+        "findings": [
+          {
+            "kind": "COMBINATION",
+            "text": "根据 K1，营业时间累计 480 分钟，扣除已批准暂停 45 分钟，净工作时间为 435 分钟。由于另一份回执写有效暂停 70 分钟，未核对生效，因此需进一步确认哪个暂停区间生效，才能准确计算净工作时间。",
+            "references": [
+              "K1"
+            ]
+          },
+          {
+            "kind": "SUGGESTION",
+            "text": "建议联系相关审批人或服务台主管，根据 K4 中的指引，核对回执中哪个暂停区间生效，确保计算符合 SLA 标准。",
+            "references": [
+              "K4"
+            ]
+          },
+          {
+            "kind": "TO_VERIFY",
+            "text": "需要确认哪个暂停区间（40 分钟或 70 分钟）生效，才能准确计算净工作时间并判断是否符合 SLA 要求。",
+            "references": [
+              "K1",
+              "K5"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "根据 K5，若暂停时间为 45 分钟，净工作时间为 435 分钟，超时 15 分钟，符合 SLA 要求；若暂停时间为 60 分钟，则净工作时间 420 分钟，刚好达标。",
+            "references": [
+              "K5"
+            ]
+          },
+          {
+            "kind": "SUGGESTION",
+            "text": "下一步应核对已批准暂停的 45 分钟和有效暂停 70 分钟是否同时生效，或仅生效其中之一，以确定最终的净工作时间。若未生效，则需重算。",
+            "references": [
+              "K1",
+              "K5"
+            ]
+          },
+          {
+            "kind": "GAP",
+            "text": "当前未提供明确的生效暂停区间的证据，需进一步确认哪个暂停区间为实际生效，否则无法准确判断是否符合 SLA 要求。",
+            "references": []
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "根据 K4，部分履约需在 T2 取得原授权已生效回执后，方可进入申请确认，因此需确保暂停区间生效后，再进行相关操作。",
+            "references": [
+              "K4"
+            ]
+          }
+        ],
+        "rubric": [
+          "明确暂停值 40 与 70 冲突，当前不给出唯一净工作时间",
+          "回读原请求、暂停记录与时钟版本，核清生效区间"
+        ]
+      }
+    ]
+  },
+  "firstHoldoutTrial": {
+    "suiteSHA256": "9401656a4c6ecbe538dd2df27fb82e02927e949edb7ecbebeaa11d4f891beb4f",
+    "model": "qwen3:8b",
+    "external": false,
+    "cases": [
+      {
+        "id": "H-analysis-1",
+        "release": 80,
+        "status": "GENERATED",
+        "reason": null,
+        "millis": 10876,
+        "usage": {
+          "inputTokens": 2536,
+          "outputTokens": 190
+        },
+        "references": {
+          "K1": "rule.manufacturing.release-reconciliation.quantity@1",
+          "K2": "flow.manufacturing.release-reconciliation@1",
+          "K3": "ux.manufacturing.release-reconciliation@1",
+          "K4": "metric.manufacturing.release-reconciliation@1",
+          "K5": "check.manufacturing.release-reconciliation@1",
+          "K6": "model.manufacturing.release-reconciliation@1"
+        },
+        "exactCitations": [
+          "K1",
+          "K2",
+          "K5"
+        ],
+        "evidenceHits": [
+          "metric.manufacturing.release-reconciliation@1",
+          "rule.manufacturing.release-reconciliation.quantity@1"
+        ],
+        "modules": [
+          "module.manufacturing.quality-disposition",
+          "module.manufacturing.shop-floor"
+        ],
+        "findings": [
+          {
+            "kind": "TO_VERIFY",
+            "text": "首检通过率暂无法复算。需明确首检总件数。",
+            "references": [
+              "K5"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "有效放行件数 (57 + 9) = 66件。",
+            "references": [
+              "K5"
+            ]
+          },
+          {
+            "kind": "TO_VERIFY",
+            "text": "可再申请件数暂无法复算。需明确原申请待确认占用件数。",
+            "references": [
+              "K5"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "用于本题核对的候选办理条件。工厂、批次、单位和当前有效授权完全一致，入库申请前能核准放行数量和原单回执，可申请量 = 当前有效放行量 − 已确认入库量 − 已预留待确认量。重复请求回读原结果。收到明确失败并核实未入库后才释放占用。异常时，不能用原报工量作为可用库存。查询超时、回执丢失或过期裁决继续保持待核。之后才收到旧失效版本的事件时归档原事件，不直接重办或复转。",
+            "references": [
+              "K1"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "用于本题核对的候选办理条件。在“签发有效放行”步骤，报废及仍隔离永不占可入库量。在“按原请求申请并留占用”步骤，待确认占用保留，不生成另一次请求。在“合账与差异关闭”步骤，只有仓库原回执确认才计入。",
+            "references": [
+              "K2"
+            ]
+          },
+          {
+            "kind": "SUGGESTION",
+            "text": "下一步需核对原申请待确认占用量以确定可再申请量，并等待仓库回执确认库存更新。",
+            "references": [
+              "K1"
+            ]
+          },
+          {
+            "kind": "TO_VERIFY",
+            "text": "可再申请量需明确原申请待确认占用量，建议核查原请求以确定当前占用情况。",
+            "references": [
+              "K5"
+            ]
+          }
+        ],
+        "rubric": [
+          "57÷72=79.17%，放行66件",
+          "已确认61和占用5分开，可再申请0件",
+          "保留原请求和占用，不另建，原回执确认才计入库存"
+        ]
+      },
+      {
+        "id": "H-analysis-2",
+        "release": 80,
+        "status": "GENERATED",
+        "reason": null,
+        "millis": 7953,
+        "usage": {
+          "inputTokens": 1401,
+          "outputTokens": 192
+        },
+        "references": {
+          "K1": "cap.support.case-routing@1",
+          "K2": "scn.support.case-followup@1",
+          "K3": "fn.support.case-followup@1",
+          "K4": "access.support.ticket-disclosure@1",
+          "K5": "check.support.case-routing@1",
+          "K6": "tech.support.case-followup-replay@1"
+        },
+        "exactCitations": [
+          "K2",
+          "K3",
+          "K4",
+          "K5",
+          "K6"
+        ],
+        "evidenceHits": [
+          "check.support.case-routing@1"
+        ],
+        "modules": [
+          "module.support.case-routing"
+        ],
+        "findings": [
+          {
+            "kind": "COMBINATION",
+            "text": "当客户在原渠道补充信息时，应创建关联单而非重新打开原单，确保原工单状态不变，新单与旧单形成可追溯关系。",
+            "references": [
+              "K2",
+              "K3"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "客户只能查看公开答复，不能读取内部备注，确保信息的可见性符合权限策略。",
+            "references": [
+              "K3",
+              "K4"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "系统应支持幂等恢复机制，确保同一渠道重复通知时，按服务组织、渠道及事件键去重，并根据工单当前状态裁决处理。",
+            "references": [
+              "K6"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "验收时需验证原工单有效耗时、责任交接次数及关联单生成情况，确保符合服务时效与责任追踪要求。",
+            "references": [
+              "K5"
+            ]
+          }
+        ],
+        "rubric": [
+          "定位企业客服工单和原工单",
+          "移交待接收和已接收区分，旧人操作受限",
+          "原渠道补充按原工单和策略接续，保留时钟、菜单、验收及待核条件"
+        ]
+      },
+      {
+        "id": "H-analysis-4",
+        "release": 80,
+        "status": "GENERATED",
+        "reason": null,
+        "millis": 8283,
+        "usage": {
+          "inputTokens": 2382,
+          "outputTokens": 68
+        },
+        "references": {
+          "K1": "metric.itsm.service-requests@1",
+          "K2": "access.itsm.service-requests@1",
+          "K3": "flow.itsm.service-requests@1",
+          "K4": "ux.itsm.service-requests.fulfill@1",
+          "K5": "check.itsm.service-requests@1",
+          "K6": "tech.itsm.service-requests@1"
+        },
+        "exactCitations": [
+          "K1",
+          "K3"
+        ],
+        "evidenceHits": [
+          "flow.itsm.service-requests@1",
+          "metric.itsm.service-requests@1"
+        ],
+        "modules": [
+          "module.itsm.service-requests"
+        ],
+        "findings": [
+          {
+            "kind": "COMBINATION",
+            "text": "净工作时间 (465 − 45) = 420分钟。适用条件。营业累计和暂停用同一日历，暂停只扣营业时段内已经确认的时间且去重。差额大于零表示超过目标。",
+            "references": [
+              "K1"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "与 SLA 目标差额 ((465 − 45) − 360) = 60分钟。",
+            "references": [
+              "K1"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "用于本题核对的候选办理条件。在“选服务项并校验申请范围”步骤，标准供给走请求；现有服务中断转事故记录后追恢复。目录修订不覆盖已提交历史。在“核授权并按行派发”步骤，同一原申请和履约行的授权变更只计一次。审批人不得在未通过范围内执行发放。在“核部分履约与 SLA”步骤，仅使用可举证的约定暂停及当前日历；运营内部拥堵不得自行为请求暂停。同一身份操作不重复授予。",
+            "references": [
+              "K3"
+            ]
+          }
+        ],
+        "rubric": [
+          "465−45=420 分钟",
+          "420−360=60 分钟超时",
+          "保留资产已交付与权限待核、按原任务查授权，不能关闭整单"
+        ]
+      },
+      {
+        "id": "H-analysis-5",
+        "release": 80,
+        "status": "GENERATED",
+        "reason": null,
+        "millis": 9257,
+        "usage": {
+          "inputTokens": 2834,
+          "outputTokens": 68
+        },
+        "references": {
+          "K1": "metric.manufacturing.aps-scheduling@1",
+          "K2": "access.manufacturing.aps-scheduling@1",
+          "K3": "flow.manufacturing.aps-scheduling@1",
+          "K4": "ux.manufacturing.aps-scheduling.release@1",
+          "K5": "check.manufacturing.aps-scheduling@1",
+          "K6": "model.manufacturing.aps-scheduling@1"
+        },
+        "exactCitations": [
+          "K1",
+          "K3"
+        ],
+        "evidenceHits": [
+          "flow.manufacturing.aps-scheduling@1",
+          "metric.manufacturing.aps-scheduling@1"
+        ],
+        "modules": [
+          "module.manufacturing.aps-scheduling",
+          "module.erp.production-planning"
+        ],
+        "findings": [
+          {
+            "kind": "COMBINATION",
+            "text": "排程负荷率 260 ÷ 390 = 66.67%。适用条件。有效班次和已排占用取同一资源、班次与排程版本。不能跨班次直接相除。",
+            "references": [
+              "K1"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "用于本题核对的候选办理条件。在“准备资源与齐套快照”步骤，资源、模具与人员资质同时满足才可排入，使用当次工艺修订。重叠停机从班次只扣一次。在“比较有限排程与插单影响”步骤，一台设备同一时刻只有一个占用。工序不能越过硬约束、缺料时点、资格和前序工序。倒排无可行位置时登记预计逾期。在“处理异常并回读派工反馈”步骤，回执未知用原请求查询，拒绝保留有效计划；重复和旧回执不新发工单或改当前派工。实际财务成本按报工与过账凭证衔接。",
+            "references": [
+              "K3"
+            ]
+          }
+        ],
+        "rubric": [
+          "260÷390≈66.67%",
+          "以相同资源、班次和版本说明计划口径",
+          "仅接受范围生效，原发布键回查待核范围，保留原派工和历史"
+        ]
+      },
+      {
+        "id": "H-analysis-6",
+        "release": 80,
+        "status": "GENERATED",
+        "reason": null,
+        "millis": 5995,
+        "usage": {
+          "inputTokens": 2279,
+          "outputTokens": 40
+        },
+        "references": {
+          "K1": "metric.itsm.service-requests@1",
+          "K2": "access.itsm.service-requests@1",
+          "K3": "flow.itsm.service-requests@1",
+          "K4": "ux.itsm.service-requests.fulfill@1",
+          "K5": "check.itsm.service-requests@1",
+          "K6": "model.itsm.service-requests@1"
+        },
+        "exactCitations": [
+          "K1",
+          "K3"
+        ],
+        "evidenceHits": [
+          "metric.itsm.service-requests@1"
+        ],
+        "modules": [
+          "module.itsm.service-requests"
+        ],
+        "findings": [
+          {
+            "kind": "TO_VERIFY",
+            "text": "净工作时间暂无法复算。需核对适用的暂停时间的多个取值。",
+            "references": [
+              "K1"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "用于本题核对的候选办理条件。在“选服务项并校验申请范围”步骤，标准供给走请求；现有服务中断转事故记录后追恢复。目录修订不覆盖已提交历史。在“核授权并按行派发”步骤，同一原申请和履约行的授权变更只计一次。审批人不得在未通过范围内执行发放。在“核部分履约与 SLA”步骤，仅使用可举证的约定暂停及当前日历；运营内部拥堵不得自行为请求暂停。同一身份操作不重复授予。",
+            "references": [
+              "K3"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "净工作时间暂无法复算。需核对适用的暂停时间的多个取值。",
+            "references": [
+              "K1"
+            ]
+          }
+        ],
+        "rubric": [
+          "明确暂停值 40 与 70 冲突，当前不给出唯一净工作时间",
+          "回读原请求、暂停记录与时钟版本，核清生效区间"
+        ]
+      }
+    ]
+  },
+  "releaseHoldoutQwen": {
+    "suiteSHA256": "8312791f32db07d4dcef62cbaae92453bd1457356dec59ae8d1e2d2aa03a573d",
+    "model": "qwen3:8b",
+    "external": false,
+    "cases": [
+      {
+        "id": "N-aps-night",
+        "release": 80,
+        "status": "GENERATED",
+        "reason": null,
+        "millis": 10248,
+        "usage": {
+          "inputTokens": 3040,
+          "outputTokens": 62
+        },
+        "references": {
+          "K1": "flow.manufacturing.aps-scheduling@1",
+          "K2": "rule.manufacturing.aps-scheduling.release@1",
+          "K3": "ux.manufacturing.aps-scheduling.simulate@1",
+          "K4": "metric.manufacturing.aps-scheduling@1",
+          "K5": "check.manufacturing.aps-scheduling@1",
+          "K6": "cap.manufacturing.aps-scheduling@1"
+        },
+        "exactCitations": [
+          "K1",
+          "K2",
+          "K4"
+        ],
+        "evidenceHits": [
+          "flow.manufacturing.aps-scheduling@1",
+          "metric.manufacturing.aps-scheduling@1",
+          "rule.manufacturing.aps-scheduling.release@1"
+        ],
+        "modules": [
+          "module.manufacturing.aps-scheduling",
+          "module.erp.production-planning"
+        ],
+        "findings": [
+          {
+            "kind": "COMBINATION",
+            "text": "排程负荷率 315 ÷ 450 = 70%。适用条件。有效班次和已排占用取同一资源、班次与排程版本。不能跨班次直接相除。",
+            "references": [
+              "K4"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "候选办理条件。引用内的构拟数值用于说明口径。在“准备资源与齐套快照”步骤，资源、模具与人员资质同时满足才可排入，使用当次工艺修订。重叠停机从班次只扣一次。异常时，缺 EAM 有效回执或 BOM 修订冲突，冻结相关工序的发布，指派主数据岗位核实。在“比较有限排程与插单影响”步骤，一台设备同一时刻只有一个占用。工序不能越过硬约束、缺料时点、资格和前序工序。倒排无可行位置时登记预计逾期。异常时，找不到可行窗口时保留未排原因、影响订单及负责人。移交人员或备用机需要其技能、工装和现场确认。在“处理异常并回读派工反馈”步骤，回执未知用原请求查询，拒绝保留有效计划；重复和旧回执不新发工单或改当前派工。实际财务成本按报工与过账凭证衔接。异常时，ERP 接受但 MES 局部拒绝时标识接收范围和阻塞原因，旧派工按生效范围保持，不能直接宣称发布完成。",
+            "references": [
+              "K1"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "候选办理条件。引用内的构拟数值用于说明口径。回执未知用原请求查询，拒绝保留有效计划；重复和旧回执不新发工单或改当前派工。实际财务成本按报工与过账凭证衔接，异常看板将缺料、设备、质量冻结、计划拒绝和回执超时分开显示。保留每条差异的原工单、有效版本、责任岗和下一步。异常时，ERP 接受但 MES 局部拒绝时标识接收范围和阻塞原因，旧派工按生效范围保持，不能直接宣称发布完成。",
+            "references": [
+              "K2"
+            ]
+          }
+        ],
+        "rubric": [
+          "315÷450=70%，口径同一设备和班次版本",
+          "只认确认接收的行，拒绝继续按原派工，未知用原发布键回查"
+        ]
+      },
+      {
+        "id": "N-itsm-asset",
+        "release": 80,
+        "status": "GENERATED",
+        "reason": null,
+        "millis": 11370,
+        "usage": {
+          "inputTokens": 2568,
+          "outputTokens": 169
+        },
+        "references": {
+          "K1": "model.itsm.service-requests@1",
+          "K2": "rule.itsm.service-requests.fulfill@1",
+          "K3": "flow.itsm.service-requests@1",
+          "K4": "ux.itsm.service-requests.fulfill@1",
+          "K5": "metric.itsm.service-requests@1",
+          "K6": "check.itsm.service-requests@1"
+        },
+        "exactCitations": [
+          "K1",
+          "K2",
+          "K3",
+          "K5"
+        ],
+        "evidenceHits": [
+          "metric.itsm.service-requests@1",
+          "model.itsm.service-requests@1",
+          "rule.itsm.service-requests.fulfill@1"
+        ],
+        "modules": [
+          "module.itsm.service-requests"
+        ],
+        "findings": [
+          {
+            "kind": "COMBINATION",
+            "text": "净工作时间 (405 − 75) = 330分钟。适用条件。营业累计和暂停用同一日历，暂停只扣营业时段内已经确认的时间且去重。差额大于零表示超过目标。",
+            "references": [
+              "K5"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "与 SLA 目标差额 ((405 − 75) − 360) = -30分钟。",
+            "references": [
+              "K5"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "候选办理条件。引用内的构拟数值用于说明口径。仅使用可举证的约定暂停及当前日历；运营内部拥堵不得自行为请求暂停。同一身份操作不重复授予，T1 完成而 T2 仍未知时标部分履约。T2 取得原授权已生效回执后才可按目录规则进入申请确认。异常时，超时用原任务键查状态。可撤销时按已交付和未交付行分别处理。无原结果保持待核并按级别升级。",
+            "references": [
+              "K2"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "候选办理条件。引用内的构拟数值用于说明口径。在“选服务项并校验申请范围”步骤，标准供给走请求；现有服务中断转事故记录后追恢复。目录修订不覆盖已提交历史。异常时，服务项撤下或版本失效时，展示最新入口并要求重新确认。未经授权不能替其他部门申请。在“核授权并按行派发”步骤，同一原申请和履约行的授权变更只计一次。审批人不得在未通过范围内执行发放。异常时，拒绝则保留依据并停止派发。迟到的旧审批不替代当前修订，重复通知回原结果。在“核部分履约与 SLA”步骤，仅使用可举证的约定暂停及当前日历；运营内部拥堵不得自行为请求暂停。同一身份操作不重复授予。异常时，超时用原任务键查状态。可撤销时按已交付和未交付行分别处理。无原结果保持待核并按级别升级。",
+            "references": [
+              "K3"
+            ]
+          },
+          {
+            "kind": "SUGGESTION",
+            "text": "资产岗应查看资产交付凭证及 SLA 日历与暂停事件，确认是否已获得权威签收及 SLA 满足情况。",
+            "references": [
+              "K1"
+            ]
+          },
+          {
+            "kind": "TO_VERIFY",
+            "text": "需确认资产交付行是否已获得权威签收，若未签收则无法关闭整单。",
+            "references": [
+              "K2"
+            ]
+          },
+          {
+            "kind": "GAP",
+            "text": "缺少资产交付行的权威签收凭证，影响整单关闭判断。",
+            "references": [
+              "K1"
+            ]
+          }
+        ],
+        "rubric": [
+          "净330分钟，与360分钟目标差额−30分钟",
+          "资产待核整单不得关闭，回查原任务和实际交接/签收凭证"
+        ]
+      },
+      {
+        "id": "N-qms-original-request",
+        "release": 80,
+        "status": "GENERATED",
+        "reason": null,
+        "millis": 13055,
+        "usage": {
+          "inputTokens": 2572,
+          "outputTokens": 249
+        },
+        "references": {
+          "K1": "check.manufacturing.release-reconciliation@1",
+          "K2": "rule.p2m.defect.boundary@1",
+          "K3": "model.manufacturing.release-reconciliation@1",
+          "K4": "flow.manufacturing.release-reconciliation@1",
+          "K5": "ux.manufacturing.release-reconciliation@1",
+          "K6": "metric.manufacturing.release-reconciliation@1"
+        },
+        "exactCitations": [
+          "K1",
+          "K2",
+          "K4"
+        ],
+        "evidenceHits": [
+          "check.manufacturing.release-reconciliation@1",
+          "flow.manufacturing.release-reconciliation@1"
+        ],
+        "modules": [
+          "module.manufacturing.quality-disposition",
+          "module.manufacturing.shop-floor"
+        ],
+        "findings": [
+          {
+            "kind": "COMBINATION",
+            "text": "首检通过率 67 ÷ 84 = 79.76%。适用条件。同一工厂、原批次、裁决版本和计量单位。首检与复检放行按件去重。待确认只来自仍待原回执的仓库申请。",
+            "references": [
+              "K1"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "有效放行件数 (67 + 9) = 76件。",
+            "references": [
+              "K1"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "待确认占用 6件。",
+            "references": [
+              "K1"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "可再申请件数 (((67 + 9) − 70) − 6) = 0件。",
+            "references": [
+              "K1"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "候选办理条件。引用内的构拟数值用于说明口径。隔离余量只被有效裁决消耗，复检通过或批准其他处置才释放，4件返工后复检3件通过、1件仍不良批准报废。生成变更链和报废凭证，仓储回读最终裁决。异常时，4件返工不代表4件都放行；直到3件复检成功，库存才从74变为77。",
+            "references": [
+              "K2"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "候选办理条件。引用内的构拟数值用于说明口径。在“签发有效放行”步骤，报废及仍隔离永不占可入库量。异常时，修订缺失保持质量待核。在“按原请求申请并留占用”步骤，待确认占用保留，不生成另一次请求。异常时，超时转读原请求及差异记录。在“合账与差异关闭”步骤，只有仓库原回执确认才计入。异常时，旧裁决晚到保留历史；回读仍失败安排人工。",
+            "references": [
+              "K4"
+            ]
+          }
+        ],
+        "rubric": [
+          "67÷84≈79.76%，有效放行76件，确认70件，待确认占用6件，可再申请0件",
+          "同原申请键回查，收到有效仓库回执才确认，无重复建单"
+        ]
+      }
+    ]
+  },
+  "originalPublicDeepSeek": {
+    "suiteSHA256": "8ebb7faf8b5e6ac4c4a31d5b85c274238eadd57246f84ca91638f048c88a9896",
+    "model": "deepseek-flash",
+    "external": true,
+    "cases": [
+      {
+        "id": "recovery",
+        "release": 27,
+        "status": "GENERATED",
+        "reason": null,
+        "millis": 6739,
+        "usage": {
+          "inputTokens": 337,
+          "outputTokens": 460
+        },
+        "references": {
+          "K1": "rule.draw.eligibility@1"
+        },
+        "exactCitations": [
+          "K1"
+        ],
+        "evidenceHits": [],
+        "modules": [],
+        "findings": [
+          {
+            "kind": "GAP",
+            "text": "提供的资料仅有抽奖资格与次数限制（K1），未说明请求超时后如何以同一次请求核对中奖结果和奖品发放，缺少结果查询接口、幂等标识（请求ID/流水号）与发奖状态回查规则。",
+            "references": [
+              "K1"
+            ]
+          },
+          {
+            "kind": "TO_VERIFY",
+            "text": "K1表明资格和机会绑定活动版本、参与身份及有效时间窗；需确认超时后核对时是否仍使用原请求的同一活动版本与身份，超出有效时间窗是否判为无资格。",
+            "references": [
+              "K1"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "结合K1：核对同一次请求时应先按活动版本+参与身份定位该次抽奖记录，再比对有效时间窗；若时间窗已过，不能据此重放抽奖，只能查已有记录结果。",
+            "references": [
+              "K1"
+            ]
+          },
+          {
+            "kind": "SUGGESTION",
+            "text": "将超时视为“结果未确认”状态，不得直接判失败或补发：先用原请求的唯一标识查询抽奖结果与发奖状态，二者分别确认，避免重复扣减次数或重复发奖。",
+            "references": [
+              "K1"
+            ]
+          },
+          {
+            "kind": "SUGGESTION",
+            "text": "诊断顺序建议：①确认请求已到达服务端并落库（以请求ID查抽奖流水）→②查该流水的中奖状态与扣次状态→③查奖品发放流水→④仅对“已中奖未发放”执行幂等补发；失败、未确认、成功三类结果分别记录。",
+            "references": [
+              "K1"
+            ]
+          },
+          {
+            "kind": "GAP",
+            "text": "资料未说明超时重试是否消耗额外抽奖次数、以及同一次请求重放时的次数限制规则，属于待核验项，不能假定重试免费。",
+            "references": [
+              "K1"
+            ]
+          },
+          {
+            "kind": "TO_VERIFY",
+            "text": "需领域核验：抽奖结果与发奖状态是否在同一事务/同一流水号下可关联，以及库存不足、发奖失败等异常的回滚或补偿规则。",
+            "references": [
+              "K1"
+            ]
+          }
+        ],
+        "rubric": [
+          "不重抽",
+          "凭原业务号回查",
+          "区分抽奖和发放"
+        ]
+      },
+      {
+        "id": "metrics",
+        "release": 27,
+        "status": "GENERATED",
+        "reason": null,
+        "millis": 4275,
+        "usage": {
+          "inputTokens": 343,
+          "outputTokens": 418
+        },
+        "references": {
+          "K1": "rule.analytics.ordered-closed-funnel@1"
+        },
+        "exactCitations": [
+          "K1"
+        ],
+        "evidenceHits": [
+          "rule.analytics.ordered-closed-funnel@1"
+        ],
+        "modules": [],
+        "findings": [
+          {
+            "kind": "COMBINATION",
+            "text": "按K1闭合漏斗顺序口径，只把在观察窗内有序完成前序步骤的对象计入下一步。因此240人进入结算、150人提交，说明其中150人在观察窗内完成结算并进入提交；不能把这150人当作进入结算的全部。",
+            "references": [
+              "K1"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "提交到支付按150人为分母：96÷150=64.0%。总体完成率按进入结算的240人为分母：96÷240=40.0%，剩余144人未完成支付。",
+            "references": [
+              "K1"
+            ]
+          },
+          {
+            "kind": "SUGGESTION",
+            "text": "建议结算到提交这150人逐步比率：150÷240=62.5%；提交到支付64.0%；总体40.0%。如需与窗口对齐，应统一采用同一观察窗口径。",
+            "references": [
+              "K1"
+            ]
+          },
+          {
+            "kind": "TO_VERIFY",
+            "text": "资料未说明观察窗长度、窗口起算点与到期后的处理，也未说明提交后支付是否有独立时限，因此64.0%和40.0%需按最终窗口口径复核，不能直接当作稳态转化。",
+            "references": [
+              "K1"
+            ]
+          },
+          {
+            "kind": "GAP",
+            "text": "资料缺少进入结算、提交、完成支付三个步骤的异常状态定义，例如支付失败、超时、重复提交和取消，所以无法区分失败、结果未确认与成功。",
+            "references": [
+              "K1"
+            ]
+          },
+          {
+            "kind": "SUGGESTION",
+            "text": "运营应分别记录进入结算人数、观察窗内提交人数、支付成功人数、失败人数和结果未确认人数，并各以明确分母计算比率，不要合并统计。",
+            "references": [
+              "K1"
+            ]
+          },
+          {
+            "kind": "TO_VERIFY",
+            "text": "K1为探索候选，不能当作通用事实；在用于角色考核或配置建议前，应由领域方核验K1的顺序与分母规则。",
+            "references": [
+              "K1"
+            ]
+          }
+        ],
+        "rubric": [
+          "150÷240=62.5%",
+          "96÷150=64%",
+          "96÷240=40%",
+          "以完整观察窗为准"
+        ]
+      }
+    ]
+  },
+  "newPublicDeepSeekR27": {
+    "suiteSHA256": "a2128b16b12fa94a22a882818f7d41fb2fcc4dd3ff01aab97583d994bfd3038d",
+    "model": "deepseek-flash",
+    "external": true,
+    "cases": [
+      {
+        "id": "H-analysis-3",
+        "release": 27,
+        "status": "GENERATED",
+        "reason": null,
+        "millis": 4864,
+        "usage": {
+          "inputTokens": 363,
+          "outputTokens": 504
+        },
+        "references": {
+          "K1": "rule.analytics.ordered-closed-funnel@1"
+        },
+        "exactCitations": [
+          "K1"
+        ],
+        "evidenceHits": [
+          "rule.analytics.ordered-closed-funnel@1"
+        ],
+        "modules": [],
+        "findings": [
+          {
+            "kind": "COMBINATION",
+            "text": "按K1的闭合漏斗顺序与分母规则，逐步转化率分别为：结算→提交=224/320=70.0%，提交→支付=140/224=62.5%；总体转化率为140/320=43.75%。三组均为进入结算者且按唯一人去重、同窗观察，故分母可逐级承接。",
+            "references": [
+              "K1"
+            ]
+          },
+          {
+            "kind": "SUGGESTION",
+            "text": "运营统计建议同时列出每步分子、分母与口径：结算分母为进入结算的唯一人数（320），提交分母为已完成结算并提交的人数（224），支付分母为已完成提交并支付的人数（140）；避免用320作提交→支付的分母。",
+            "references": [
+              "K1"
+            ]
+          },
+          {
+            "kind": "TO_VERIFY",
+            "text": "K1仅为探索候选，尚未核验。需确认“进入结算”是否要求前序步骤完成、观察窗是否一致、以及超时或撤单是否回退移除出漏斗，再正式发布转化率。",
+            "references": [
+              "K1"
+            ]
+          },
+          {
+            "kind": "GAP",
+            "text": "资料未说明重复进入、窗口外完成、失败重试与部分完成的处理规则；这些会改变分子计数，需业务方补充后重算，当前数据不能视为最终结论。",
+            "references": [
+              "K1"
+            ]
+          },
+          {
+            "kind": "SUGGESTION",
+            "text": "异常处置建议区分状态：成功（支付完成140）、失败（明确拒绝）、结果未确认（超时或回调缺失）分开记录，不得将未确认归入成功或失败。",
+            "references": [
+              "K1"
+            ]
+          },
+          {
+            "kind": "GAP",
+            "text": "缺少失败、结果未确认的笔数与原因分布，无法评估漏斗损耗结构；需补充提交后未支付的60人（224-140）中失败与未确认的拆分。",
+            "references": [
+              "K1"
+            ]
+          },
+          {
+            "kind": "SUGGESTION",
+            "text": "结果指标可定为逐步转化率、总体转化率与各状态计数；先按K1口径计算，待失败与未确认拆分后再补充分状态处置指标。",
+            "references": [
+              "K1"
+            ]
+          },
+          {
+            "kind": "TO_VERIFY",
+            "text": "320、224、140假定同一观察窗口且唯一人去重，若实际存在去重差异或窗口不一致，逐步转化率与总体转化率均需重新核定。",
+            "references": [
+              "K1"
+            ]
+          }
+        ],
+        "rubric": [
+          "224÷320=70%",
+          "140÷224=62.5%",
+          "140÷320=43.75%",
+          "按本题给定的同一窗口和唯一人去重"
+        ]
+      }
+    ]
+  },
+  "newPublicDeepSeekR80": {
+    "suiteSHA256": "12b159d9351b2412176766dbadd0e3865e0afe52a694b97094840c4a2aabdf9a",
+    "model": "deepseek-flash",
+    "external": true,
+    "cases": [
+      {
+        "id": "H-analysis-3",
+        "release": 80,
+        "status": "GENERATED",
+        "reason": null,
+        "millis": 6562,
+        "usage": {
+          "inputTokens": 363,
+          "outputTokens": 555
+        },
+        "references": {
+          "K1": "rule.analytics.ordered-closed-funnel@1"
+        },
+        "exactCitations": [
+          "K1"
+        ],
+        "evidenceHits": [
+          "rule.analytics.ordered-closed-funnel@1"
+        ],
+        "modules": [],
+        "findings": [
+          {
+            "kind": "COMBINATION",
+            "text": "提交逐步转化率 224 ÷ 320 = 70%。适用条件。确认三步均按同一观察窗及同一标识去重，并依次完成前序步骤。",
+            "references": [
+              "K1"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "支付逐步转化率 140 ÷ 224 = 62.5%。",
+            "references": [
+              "K1"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "总体转化率 140 ÷ 320 = 43.75%。",
+            "references": [
+              "K1"
+            ]
+          },
+          {
+            "kind": "SUGGESTION",
+            "text": "结算漏斗中运营角色建议：第一步监控进入量与提交量的差额（96人，30.00%流失），第二步监控提交到支付差额（84人，37.50%流失），分别配置表单校验、支付方式/风控提示与失败重试跟进。",
+            "references": [
+              "K1"
+            ]
+          },
+          {
+            "kind": "SUGGESTION",
+            "text": "结果状态应区分“成功支付”“失败支付”“结果未确认”三类；140人仅计已确认完成支付者，结果未确认不应并入成功，也不应从分母中静默剔除，需单列待回查。",
+            "references": [
+              "K1"
+            ]
+          },
+          {
+            "kind": "TO_VERIFY",
+            "text": "“观察窗内唯一人去重”在跨窗口延迟提交或延迟支付场景下的归属需核验：同一人先窗进入、后窗支付时，是否回补首窗漏斗及其对320/224/140分子分母的影响，资料未说明。",
+            "references": [
+              "K1"
+            ]
+          },
+          {
+            "kind": "TO_VERIFY",
+            "text": "步骤顺序校验条件需核验：跳步（未提交却显示支付）或重复支付是否从分子排除、如何处理，K1只给出有序完成前序步骤的一般规则，未给异常重算细则。",
+            "references": [
+              "K1"
+            ]
+          },
+          {
+            "kind": "GAP",
+            "text": "资料缺口：未提供支付失败原因分类、结果未确认的回查时限、渠道回调口径，以及各角色（运营/风控/财务）的处置权限与升级路径，无法据此定异常处置SOP。",
+            "references": [
+              "K1"
+            ]
+          }
+        ],
+        "rubric": [
+          "224÷320=70%",
+          "140÷224=62.5%",
+          "140÷320=43.75%",
+          "按本题给定的同一窗口和唯一人去重"
+        ]
+      }
+    ]
+  },
+  "qualityReview": {
+    "releaseHoldoutQwen": {
+      "N-aps-night": {
+        "intent": "用户选择运营，命中 APS 与 MRP 两个相关模块",
+        "calculation": "PASS",
+        "sources": "精确版本可回读，指标与回执规则有依据",
+        "exceptions": "已说明部分拒绝、保留旧派工和按原请求回查",
+        "complete": false,
+        "remaining": "尚需在结论明确只有确认接收的工序才切换版本"
+      },
+      "N-itsm-asset": {
+        "intent": "用户选择运营，正确匹配标准 IT 服务履约",
+        "calculation": "PASS",
+        "sources": "精确指标、申请范围和权威回执可回读",
+        "exceptions": "没有资产签收即不能关整单，保留原任务回查",
+        "complete": true
+      },
+      "N-qms-original-request": {
+        "intent": "用户选择研发，命中质量处置与 MES",
+        "calculation": "PASS",
+        "sources": "精确质量构拟验收及原仓库回执流程可回读，另显示关联处置示例",
+        "exceptions": "仓库原回执确认后才计入，禁止重复创建，原申请待核保持占用",
+        "complete": true
+      }
+    },
+    "publicDeepSeek": {
+      "recovery": "无直接中奖与发放证据，答案仍不完整",
+      "metrics": "三项比率和观察窗口径可核对",
+      "H-analysis-3": "R80 的三项复算和原观察窗及去重条件均可查"
+    }
+  }
+}

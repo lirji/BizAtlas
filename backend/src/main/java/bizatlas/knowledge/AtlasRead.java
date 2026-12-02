@@ -279,6 +279,11 @@ public class AtlasRead {
             return design().path("reading").path(card.get("id") + "@" + card.get("version"));
         }
 
+        /** 计算条件跟随已解析的精确知识版本，历史快照没有定义时返回空节点。 */
+        public JsonNode calculationDefinition(Map<String, Object> card) {
+            return design().path("calculations").path(card.get("id") + "@" + card.get("version"));
+        }
+
         /** 首批订单列表样例是静态契约资产，仍按精确引用进入同一读取入口。 */
         public JsonNode designSample(Map<String, Object> card) {
             String exact = card.get("id") + "@" + card.get("version");

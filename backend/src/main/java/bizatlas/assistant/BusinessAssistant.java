@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
+import bizatlas.catalog.BusinessVocabulary;
 import bizatlas.common.ApiError;
 import bizatlas.knowledge.AtlasRead.View;
 import bizatlas.knowledge.AtlasRead;
@@ -35,6 +36,8 @@ class BusinessAssistant {
     private static final int TASK_CANDIDATES = 36;
     private static final int STANDARD_BODY_LIMIT = 600;
     private static final int TASK_BODY_LIMIT = 840;
+    private static final int MAX_FINDINGS = 8;
+    private static final int MAX_SUPPLEMENT_CANDIDATES = 12;
 
     enum Task {
         LEARN("LEARN", "为不熟悉业务的人解释概念、业务价值和机制，提供阅读顺序。"),
@@ -73,7 +76,8 @@ class BusinessAssistant {
                   List<Finding> findings, AssistantModel.Usage usage, long snapshot, List<Module> modules) {}
     record Export(long snapshot, List<Ref> refs) {}
     record Probe(boolean reachable, String reason) {}
-    private record ContextItem(Reference reference, String body) {}
+    private record ContextItem(Reference reference, String body, List<AnalysisRules.RuleEvidence> ruleEvidence,
+                               JsonNode calculationDefinition) {}
     private record Selection(long manifest, long epoch, Context release, List<ContextItem> items, List<Module> modules,
                              boolean externallyUsable) {}
 
@@ -123,10 +127,10 @@ class BusinessAssistant {
         boolean retrieveOnly = Boolean.TRUE.equals(input.retrieveOnly());
         boolean requestExternal = !retrieveOnly && configuration.external() && allowExternal
                 && configuration.availability() == AssistantModel.Availability.CONFIGURED;
-        boolean taskAnswer = taskEvidenceEnabled && !configuration.external() && !retrieveOnly && input.task() != Task.LEARN
-                && configuration.availability() == AssistantModel.Availability.CONFIGURED;
-        // 受限来源筛选继续走精确检索，避免对整包执行逐卡来源查询。
-        boolean expand = taskAnswer && request.getParameterValues("source") == null;
+        // 外发仍使用原有许可范围。仅本机试验可在检索或回答中对照扩展取证。
+        boolean taskMode = taskEvidenceEnabled && !configuration.external() && input.task() != Task.LEARN;
+        boolean expand = taskMode && request.getParameterValues("source") == null;
+        boolean taskAnswer = expand && !retrieveOnly && configuration.availability() == AssistantModel.Availability.CONFIGURED;
         var selection = atlas.open(login, request, view -> {
             if (requestExternal && !view.space().admin()) throw ApiError.forbidden();
             return select(view, requestExternal, expand, input, earlier);
@@ -160,17 +164,33 @@ class BusinessAssistant {
                 if (!earlier.isEmpty()) inputContext.put("priorUserQuestions", earlier);
                 if (!selection.modules().isEmpty()) inputContext.put("researchModules", selection.modules());
             }
+            var ruleEvidence = selection.items().stream().map(ContextItem::ruleEvidence).filter(group -> !group.isEmpty()).toList();
+            var evidence = selection.items().stream().filter(item -> item.calculationDefinition() != null
+                            && item.calculationDefinition().isObject())
+                    .map(item -> new BusinessCalculations.Evidence(item.reference().reference(), item.calculationDefinition())).toList();
+            var calculations = BusinessCalculations.calculate(evidence, input.question());
             if (taskAnswer) {
+                // 复算依据和流程判定只进入本机生成输入。外发继续使用原有公开摘要和题目。
+                inputContext.put("calculationEvidence", calculations);
                 var types = references.stream().map(Reference::type).collect(Collectors.toUnmodifiableSet());
                 inputContext.put("missingEvidenceTypes", AssistantEvidence.missing(input.task(), types));
+                inputContext.put("ruleEvidence", ruleEvidence.stream().flatMap(List::stream).toList());
             }
             String prepared = json.writeValueAsString(inputContext);
-            String prompt = taskAnswer ? PromptTemplates.TASK_ANSWER : PromptTemplates.ANSWER;
+            if (taskAnswer || !calculations.isEmpty()) {
+                String prompt = taskAnswer ? PromptTemplates.TASK_ANSWER : PromptTemplates.ANSWER;
+                var verified = analyze(selection, references, ruleEvidence, calculations, prompt, prepared);
+                fresh(login, request, selection, () -> {});
+                if (events != null) for (var finding : verified.findings()) {
+                    fresh(login, request, selection, () -> events.accept("finding", finding));
+                }
+                return verified;
+            }
             var emitted = new ArrayList<Finding>();
             var parser = new FindingStream();
-            AssistantModel.Answer returned = events == null ? model.generate(prompt, prepared)
-                    : model.stream(prompt, prepared, fragment -> parser.append(fragment, item -> {
-                        if (emitted.size() >= 8) throw invalidResponse();
+            AssistantModel.Answer returned = events == null ? model.generate(PromptTemplates.ANSWER, prepared)
+                    : model.stream(PromptTemplates.ANSWER, prepared, fragment -> parser.append(fragment, item -> {
+                        if (emitted.size() >= MAX_FINDINGS) throw invalidResponse();
                         var finding = parseFindings("{\"findings\":[" + item + "]}", references).getFirst();
                         fresh(login, request, selection, () -> events.accept("finding", finding));
                         emitted.add(finding);
@@ -183,6 +203,31 @@ class BusinessAssistant {
         }
         fresh(login, request, selection, () -> {});
         return result;
+    }
+
+    /** 本机分析先完成算式复算和引用检查，再逐条发送通过检查的结果。 */
+    private Answer analyze(Selection selection, List<Reference> references, List<List<AnalysisRules.RuleEvidence>> rules,
+                           List<Finding> calculations, String prompt, String prepared) {
+        var checked = new ArrayList<>(calculations);
+        checked.addAll(AnalysisRules.findings(rules));
+        try {
+            var returned = model.generate(prompt, prepared);
+            var findings = new ArrayList<>(checked);
+            var covered = checked.stream().map(Finding::text).collect(Collectors.toCollection(HashSet::new));
+            var explanations = parseFindings(returned.output(), references).stream()
+                    // 有可复算口径时，模型只补业务解释。数值由上方的确定性结果披露。
+                    .filter(finding -> calculations.isEmpty() || finding.kind() != Kind.COMBINATION
+                            || finding.text().codePoints().noneMatch(Character::isDigit))
+                    .filter(finding -> covered.add(finding.text()))
+                    .limit(MAX_FINDINGS - findings.size()).toList();
+            findings.addAll(explanations);
+            return new Answer(Result.GENERATED, null, selection.release(), model.status().model(), references,
+                    List.copyOf(findings), returned.usage(), selection.epoch(), selection.modules());
+        } catch (AssistantModel.Failure unavailable) {
+            // 模型失败后仍可安全回读本轮已授权、已复算的条件和结果。
+            return new Answer(Result.RETRIEVAL_ONLY, unavailable.issue().code(), selection.release(), null, references,
+                    List.copyOf(checked), null, selection.epoch(), selection.modules());
+        }
     }
 
     private void fresh(String login, HttpServletRequest request, Selection selection, Runnable disclose) {
@@ -240,6 +285,12 @@ class BusinessAssistant {
                 }
             }
             var ranked = KnowledgeDiscovery.rank(view, scope, query, List.copyOf(literal.values()), preferred, CONTEXT_LIMIT);
+            if (expand && ranked.cards().isEmpty() && view.query().isBlank()) {
+                String supplemented = BusinessVocabulary.supplement(query);
+                if (!supplemented.equals(query)) {
+                    ranked = KnowledgeDiscovery.rank(view, scope, supplemented, List.of(), preferred, CONTEXT_LIMIT);
+                }
+            }
             // 只对没有独立主题的指代追问使用上一条用户问题，且仍应用本轮专题及权限。
             if (ranked.cards().isEmpty() && view.query().isBlank() && !earlier.isEmpty()
                     && query.matches("(?s).*(?:它|这[个类种]|上[面述]|刚才).*")) {
@@ -281,20 +332,21 @@ class BusinessAssistant {
             extra = KnowledgeDiscovery.rankSupplement(view, query, preferred, related.values(), eligible);
         }
         extra.stream().limit(CONTEXT_LIMIT - cards.size()).forEach(card -> cards.putIfAbsent(number(card, "vid"), card));
-        var candidates = expand ? taskCandidates(view, input, cards, related.values(), intentModules, selectedTopics)
+        var candidates = expand
+                ? taskCandidates(view, input, cards, extra.stream().limit(MAX_SUPPLEMENT_CANDIDATES).toList(), intentModules, selectedTopics)
                 : List.copyOf(cards.values());
         if (candidates.isEmpty()) return new Selection(view.manifest(), view.epoch(), view.context(), List.of(), List.of(), false);
         return authorizedSelection(view, candidates, cards.keySet(), intentModules, input.task(), external, expand);
     }
 
-    /** 固定系统的研究包与无条件相邻证据只参与本机业务任务生成。 */
+    /** 研究包和补充候选参与本机任务取证，最终选择仍须通过当前发行和来源门禁。 */
     private List<Map<String, Object>> taskCandidates(View view, Question input, Map<Long, Map<String, Object>> direct,
-            Collection<Map<String, Object>> related, Set<String> modules, Set<String> topics) {
+            List<Map<String, Object>> supplementary, Set<String> modules, Set<String> topics) {
         var candidates = new LinkedHashMap<>(direct);
         var refs = direct.values().stream().map(card -> string(card, "id") + "@" + number(card, "version")).toList();
         var packs = explore.taskEvidence(view, input.question(), modules, topics, refs);
         var additional = new ArrayList<>(packs);
-        additional.addAll(related);
+        additional.addAll(supplementary);
         KnowledgeDiscovery.rankTaskEvidence(view, input.question(), additional).stream().limit(TASK_CANDIDATES)
                 .forEach(card -> candidates.putIfAbsent(number(card, "vid"), card));
         return KnowledgeDiscovery.rankTaskEvidence(view, input.question(), candidates.values());
@@ -308,7 +360,10 @@ class BusinessAssistant {
                 .collect(Collectors.groupingBy(item -> number(item, "cardVid")));
         var readable = candidates.stream().filter(card -> evidence.getOrDefault(number(card, "vid"), List.of()).stream()
                 .allMatch(source -> sourcePermitted(source.get("permitted")))).toList();
-        if (expand) readable = AssistantEvidence.choose(task, readable, direct, CONTEXT_LIMIT);
+        if (expand) {
+            long lead = readable.stream().mapToLong(card -> number(card, "vid")).filter(direct::contains).findFirst().orElse(0);
+            readable = AssistantEvidence.choose(task, readable, direct, linkedEvidence(view, lead), CONTEXT_LIMIT);
+        }
         // 外发缺少合规证据时仍返回授权的本地引用，且不构造任何待外发正文。
         boolean disclose = external && readable.stream().anyMatch(card -> evidence.containsKey(number(card, "vid")));
         var items = new ArrayList<ContextItem>();
@@ -317,10 +372,24 @@ class BusinessAssistant {
             var reference = new Reference("K" + (items.size() + 1), view.ref(card), string(card, "title"),
                     bounded(string(card, "summary"), 300), string(card, "type"), "UNASSESSED");
             String body = external ? "" : localContext(view, card, expand ? TASK_BODY_LIMIT : STANDARD_BODY_LIMIT);
-            items.add(new ContextItem(reference, body));
+            var ruleEvidence = expand ? AnalysisRules.read(view, explore, card, reference) : List.<AnalysisRules.RuleEvidence>of();
+            items.add(new ContextItem(reference, body, ruleEvidence, task == Task.LEARN ? null : view.calculationDefinition(card)));
         }
         return new Selection(view.manifest(), view.epoch(), view.context(), List.copyOf(items),
                 disclose ? List.of() : matchingModules(view, items, modules), disclose);
+    }
+
+    private Set<Long> linkedEvidence(View view, long anchor) {
+        if (anchor == 0) return Set.of();
+        var linked = new HashSet<Long>();
+        for (var edge : view.edges()) {
+            long source = number(edge, "sourceVid");
+            long target = number(edge, "targetVid");
+            if (source != anchor && target != anchor) continue;
+            if (edge.get("conditions") != null && !view.decode(edge.get("conditions")).isEmpty()) continue;
+            linked.add(source == anchor ? target : source);
+        }
+        return linked;
     }
 
     /** 仅从已通过证据门禁的精确引用匹配当前目录中的系统和研究包。 */
@@ -384,8 +453,16 @@ class BusinessAssistant {
 
     private List<Finding> parseFindings(String output, List<Reference> references) {
         try {
-            JsonNode rows = json.readTree(output).path("findings");
-            if (!rows.isArray() || rows.isEmpty() || rows.size() > 8) throw invalidResponse();
+            return parseFindings(json.readTree(output), references);
+        } catch (tools.jackson.core.JacksonException invalid) {
+            throw invalidResponse();
+        }
+    }
+
+    private List<Finding> parseFindings(JsonNode output, List<Reference> references) {
+        try {
+            var rows = output.path("findings");
+            if (!rows.isArray() || rows.isEmpty() || rows.size() > MAX_FINDINGS) throw invalidResponse();
             var known = references.stream().map(Reference::reference).collect(Collectors.toUnmodifiableSet());
             var findings = new ArrayList<Finding>();
             for (var row : rows) {
@@ -404,7 +481,7 @@ class BusinessAssistant {
                 findings.add(new Finding(kind, text.asText().strip(), List.copyOf(cited)));
             }
             return List.copyOf(findings);
-        } catch (IllegalArgumentException | tools.jackson.core.JacksonException invalid) {
+        } catch (IllegalArgumentException invalid) {
             throw invalidResponse();
         }
     }

@@ -27,3 +27,8 @@ R74–75 沿 `bizatlas_daily` 顺序安装。在 `acceptance` 用同一发行验
 R76 在 `dev` 隔离数据库完成实际安装、规划、MCP 与浏览器验证后，顺序安装到 `bizatlas_daily`。日常与隔离实例的摘要前缀同为 `619ef86a0e02d354`。本机日常访问地址仍是 15173。验收记录位于 `.runtime/post-r75-quality/`，包括备份位置、升级前后工作数据摘要和日志。 [R76 验收](../delivery/bizatlas-v1/DELIVERY_STATUS.md#r76-旅游住宿与存量复核)
 
 R77 从 `dev` 试装后顺序安装到 `bizatlas_daily`。15173 的网页、Java API 与 MySQL 均回读 R77，隔离库与日常摘要前缀一致，为 `5a04ef2bfd1cf4be`。R76 日常备份经完整性检查，并在独立 MySQL 还原为 R76。14 张身份、项目、草稿、助手会话和工作台相关表的行数和内容摘要一致。日常浏览器复验通过。备份路径、前后摘要与恢复回执保存在 `.runtime/r77-manufacturing-quality/`。 [R77 验收](../delivery/bizatlas-v1/DELIVERY_STATUS.md#r77-生产质量放行与仓库回执)
+
+
+R78 与 R79 在隔离数据库逐次安装。日常入口随后顺序写入两份发行，15173 回读 R79，摘要前缀 `7af391efc13f3716`。升级前后核对 14 张身份和工作表的行数及内容摘要。升级前的 R77 备份在独立 MySQL 恢复成功，日常 APS 和 ITSM 窄屏回归通过。 [R79 验收](../delivery/bizatlas-v1/DELIVERY_STATUS.md#r79-itsm-履约与存量批量复核)
+
+R80 的公式复算使用当前发行的定义和输入。本机研究包扩展与规则试验沿用 `BIZATLAS_AI_TASK_EVIDENCE_ENABLED=true`。R80 确定性计算也能处理获准引用的公开证据，现有外发主体、逐轮许可和载荷范围继续生效。 [分析路径及证据](../delivery/bizatlas-v1/business-acceptance/analysis-design.md)

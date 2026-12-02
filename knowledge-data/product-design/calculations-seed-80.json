@@ -1,0 +1,377 @@
+{
+  "check.manufacturing.release-reconciliation@1": {
+    "facts": [
+      {
+        "key": "inspected",
+        "label": "首检总件数",
+        "templates": [
+          "首检共{value}件",
+          "本批{value}件",
+          "装配批{value}件",
+          "受检{value}件",
+          "总计{value}件"
+        ],
+        "whole": true
+      },
+      {
+        "key": "initial",
+        "label": "首检通过件数",
+        "templates": [
+          "首检通过{value}件",
+          "首检合格{value}件",
+          "第一次检验{value}件合格",
+          "初检合格{value}件"
+        ],
+        "whole": true
+      },
+      {
+        "key": "recheck",
+        "label": "复检放行件数",
+        "templates": [
+          "复检放行{value}件",
+          "复判批准{value}件",
+          "复检另放行{value}件"
+        ],
+        "whole": true
+      },
+      {
+        "key": "posted",
+        "label": "已过账件数",
+        "templates": [
+          "已过账{value}件",
+          "已确认入库{value}件",
+          "已入库{value}件"
+        ],
+        "whole": true
+      },
+      {
+        "key": "reserved",
+        "label": "原申请待确认占用件数",
+        "templates": [
+          "{value}件申请超时",
+          "原申请超时{value}件",
+          "待确认占用{value}件",
+          "入库待确认{value}件"
+        ],
+        "whole": true
+      }
+    ],
+    "formulas": [
+      {
+        "label": "首检通过率",
+        "signals": [
+          "首检通过率",
+          "初检通过率",
+          "首检率",
+          "首检合格率"
+        ],
+        "expression": {
+          "op": "PERCENT",
+          "args": [
+            "initial",
+            "inspected"
+          ]
+        },
+        "unit": "%",
+        "scale": 2,
+        "minimum": 0,
+        "maximum": 100
+      },
+      {
+        "label": "有效放行件数",
+        "signals": [
+          "有效放行量",
+          "放行件数",
+          "可放行量",
+          "放行量"
+        ],
+        "expression": {
+          "op": "ADD",
+          "args": [
+            "initial",
+            "recheck"
+          ]
+        },
+        "unit": "件",
+        "scale": 0,
+        "minimum": 0
+      },
+      {
+        "label": "待确认占用",
+        "signals": [
+          "待确认占用",
+          "占用件数"
+        ],
+        "expression": "reserved",
+        "unit": "件",
+        "scale": 0,
+        "minimum": 0
+      },
+      {
+        "label": "可再申请件数",
+        "signals": [
+          "可再申请",
+          "还可申请",
+          "还能再申请",
+          "剩余可申请",
+          "再申请量"
+        ],
+        "expression": {
+          "op": "SUBTRACT",
+          "args": [
+            {
+              "op": "SUBTRACT",
+              "args": [
+                {
+                  "op": "ADD",
+                  "args": [
+                    "initial",
+                    "recheck"
+                  ]
+                },
+                "posted"
+              ]
+            },
+            "reserved"
+          ]
+        },
+        "unit": "件",
+        "scale": 0,
+        "minimum": 0
+      }
+    ],
+    "conditions": [
+      "同一工厂、原批次、裁决版本和计量单位。首检与复检放行按件去重。待确认只来自仍待原回执的仓库申请。"
+    ]
+  },
+  "metric.manufacturing.aps-scheduling@1": {
+    "facts": [
+      {
+        "key": "available",
+        "label": "同一资源的有效班次分钟",
+        "templates": [
+          "有效产能{value}分钟",
+          "有效班次{value}分钟",
+          "班次可用{value}分钟"
+        ],
+        "whole": true
+      },
+      {
+        "key": "planned",
+        "label": "同一资源的计划占用分钟",
+        "templates": [
+          "已排{value}分钟",
+          "计划占用{value}分钟",
+          "已排占用{value}分钟"
+        ],
+        "whole": true
+      }
+    ],
+    "formulas": [
+      {
+        "label": "排程负荷率",
+        "signals": [
+          "排程负荷",
+          "计划负荷",
+          "班次负荷",
+          "资源负荷"
+        ],
+        "expression": {
+          "op": "PERCENT",
+          "args": [
+            "planned",
+            "available"
+          ]
+        },
+        "unit": "%",
+        "scale": 2,
+        "minimum": 0,
+        "maximum": 100
+      }
+    ],
+    "conditions": [
+      "有效班次和已排占用取同一资源、班次与排程版本。不能跨班次直接相除。"
+    ]
+  },
+  "metric.itsm.service-requests@1": {
+    "facts": [
+      {
+        "key": "gross",
+        "label": "营业累计时间",
+        "templates": [
+          "营业累计{value}分钟",
+          "营业窗口内{value}分钟",
+          "工作时间{value}分钟"
+        ],
+        "whole": true
+      },
+      {
+        "key": "held",
+        "label": "适用的暂停时间",
+        "templates": [
+          "批准暂停{value}分钟",
+          "有效暂停{value}分钟",
+          "适用暂停{value}分钟"
+        ],
+        "whole": true
+      },
+      {
+        "key": "target",
+        "label": "同一口径的 SLA 目标",
+        "templates": [
+          "SLA目标{value}分钟",
+          "SLA时限{value}分钟",
+          "目标为{value}分钟",
+          "目标{value}分钟"
+        ],
+        "whole": true
+      }
+    ],
+    "formulas": [
+      {
+        "label": "净工作时间",
+        "signals": [
+          "净工作时间",
+          "净营业时间",
+          "净工作分钟",
+          "净计时",
+          "扣除暂停"
+        ],
+        "expression": {
+          "op": "SUBTRACT",
+          "args": [
+            "gross",
+            "held"
+          ]
+        },
+        "unit": "分钟",
+        "scale": 0,
+        "minimum": 0
+      },
+      {
+        "label": "与 SLA 目标差额",
+        "signals": [
+          "超时多少",
+          "超了多少",
+          "与目标差额",
+          "超标多少",
+          "超过时限多久"
+        ],
+        "expression": {
+          "op": "SUBTRACT",
+          "args": [
+            {
+              "op": "SUBTRACT",
+              "args": [
+                "gross",
+                "held"
+              ]
+            },
+            "target"
+          ]
+        },
+        "unit": "分钟",
+        "scale": 0
+      }
+    ],
+    "conditions": [
+      "营业累计和暂停用同一日历，暂停只扣营业时段内已经确认的时间且去重。差额大于零表示超过目标。"
+    ]
+  },
+  "rule.analytics.ordered-closed-funnel@1": {
+    "facts": [
+      {
+        "key": "started",
+        "label": "观察窗内进入结算人数",
+        "templates": [
+          "{value}人进入结算",
+          "进入结算{value}人"
+        ],
+        "whole": true
+      },
+      {
+        "key": "submitted",
+        "label": "同窗内有序完成提交人数",
+        "templates": [
+          "{value}人提交",
+          "提交订单{value}人",
+          "提交{value}人"
+        ],
+        "whole": true
+      },
+      {
+        "key": "paid",
+        "label": "同窗内有序完成支付人数",
+        "templates": [
+          "{value}人完成支付",
+          "完成支付{value}人",
+          "支付成功{value}人"
+        ],
+        "whole": true
+      }
+    ],
+    "formulas": [
+      {
+        "label": "提交逐步转化率",
+        "signals": [
+          "逐步转化率",
+          "逐步与总体转化率",
+          "逐步和总体比率",
+          "提交转化率"
+        ],
+        "expression": {
+          "op": "PERCENT",
+          "args": [
+            "submitted",
+            "started"
+          ]
+        },
+        "unit": "%",
+        "scale": 2,
+        "minimum": 0,
+        "maximum": 100
+      },
+      {
+        "label": "支付逐步转化率",
+        "signals": [
+          "逐步转化率",
+          "逐步与总体转化率",
+          "逐步和总体比率",
+          "支付步转化率"
+        ],
+        "expression": {
+          "op": "PERCENT",
+          "args": [
+            "paid",
+            "submitted"
+          ]
+        },
+        "unit": "%",
+        "scale": 2,
+        "minimum": 0,
+        "maximum": 100
+      },
+      {
+        "label": "总体转化率",
+        "signals": [
+          "总体转化率",
+          "逐步和总体比率"
+        ],
+        "expression": {
+          "op": "PERCENT",
+          "args": [
+            "paid",
+            "started"
+          ]
+        },
+        "unit": "%",
+        "scale": 2,
+        "minimum": 0,
+        "maximum": 100
+      }
+    ],
+    "conditions": [
+      "确认三步均按同一观察窗及同一标识去重，并依次完成前序步骤。"
+    ]
+  }
+}

@@ -282,6 +282,8 @@ def verify_design(plan, cards):
                 modules[key] = module
     if "design" not in plan:
         return
+    if calculation_path := plan["design"].get("calculations"):
+        verify_calculations(read(DATA / calculation_path), cards)
     if teaching_path := plan["design"].get("teaching"):
         verify_teaching(read(DATA / teaching_path), cards, modules)
     if reading_path := plan["design"].get("reading"):
@@ -340,6 +342,60 @@ def verify_design(plan, cards):
             paths.add(path)
             target = entry["ref"]
             require(target in parent["refs"] and cards[target]["type"] == "UX_PATTERN", f"{key}: menu page outside module")
+
+
+def verify_calculations(definitions, cards):
+    """Reject unbound and unbounded calculation definitions before publishing the release."""
+    def expression(node, fields, exact, depth=0):
+        require(depth <= 3, f"{exact}: formula nesting exceeds supported depth")
+        if isinstance(node, str):
+            require(node in fields, f"{exact}: unregistered calculation field {node}")
+            return
+        require(isinstance(node, dict) and set(node) == {"op", "args"}
+                and node["op"] in {"ADD", "SUBTRACT", "DIVIDE", "PERCENT"}
+                and isinstance(node["args"], list) and len(node["args"]) == 2,
+                f"{exact}: malformed business formula")
+        for value in node["args"]:
+            expression(value, fields, exact, depth + 1)
+
+    def text_list(value, limit, size):
+        return isinstance(value, list) and 0 < len(value) <= limit and all(
+            isinstance(text, str) and 0 < len(text.strip()) <= size for text in value)
+
+    require(isinstance(definitions, dict), "Calculation definitions must be keyed by exact knowledge reference")
+    for exact, definition in definitions.items():
+        require(exact in cards and cards[exact]["type"] in {"RULE", "METRIC", "CHECK"},
+                f"{exact}: formula must cite readable rule, metric or check")
+        require(isinstance(definition, dict) and set(definition) == {"facts", "formulas", "conditions"}
+                and text_list(definition["conditions"], 2, 100),
+                f"{exact}: calculation needs conditions and bounded fields")
+        fields = set()
+        facts = definition["facts"]
+        require(isinstance(facts, list) and 0 < len(facts) <= 8, f"{exact}: invalid calculation facts")
+        for fact in facts:
+            require(set(fact) == {"key", "label", "templates", "whole"}
+                    and re.fullmatch("[a-z][a-z0-9-]{0,30}", fact["key"])
+                    and fact["key"] not in fields and type(fact["whole"]) is bool
+                    and text_list([fact["label"]], 1, 30) and text_list(fact["templates"], 8, 50)
+                    and all(t.count("{value}") == 1 and t.replace("{value}", "").strip() for t in fact["templates"]),
+                    f"{exact}: invalid or duplicate numeric fact")
+            fields.add(fact["key"])
+        formulas = definition["formulas"]
+        require(isinstance(formulas, list) and 0 < len(formulas) <= 4, f"{exact}: invalid number of formulas")
+        labels = set()
+        for formula in formulas:
+            keys = {"label", "signals", "expression", "unit", "scale"}
+            require(keys <= set(formula) <= keys | {"minimum", "maximum"}
+                    and text_list([formula["label"]], 1, 30) and formula["label"] not in labels
+                    and text_list([formula["unit"]], 1, 10) and text_list(formula["signals"], 8, 30)
+                    and type(formula["scale"]) is int and 0 <= formula["scale"] <= 6,
+                    f"{exact}: invalid or duplicate formula")
+            if "minimum" in formula or "maximum" in formula:
+                require(all(type(formula[key]) in {int, float} for key in {"minimum", "maximum"} & formula.keys())
+                        and formula.get("minimum", float("-inf")) <= formula.get("maximum", float("inf")),
+                        f"{exact}: invalid formula bounds")
+            expression(formula["expression"], fields, exact)
+            labels.add(formula["label"])
 
 
 def verify_teaching(teaching, cards, modules):

@@ -255,6 +255,18 @@ public class ExploreRead {
         return result;
     }
 
+    /** 助手复用知识页的流程讲解权限；只返回所选精确流程内可披露的引导步骤。 */
+    public List<JsonNode> flowGuides(View view, Ref ref) {
+        var presentation = flowPresentation(view, ref.id() + "@" + ref.version(), true);
+        if (presentation == null) return List.of();
+        var guides = new ArrayList<JsonNode>();
+        for (var step : presentation.path("steps")) {
+            var guide = step.path("guide");
+            if (guide.isObject()) guides.add(guide);
+        }
+        return List.copyOf(guides);
+    }
+
     /** 讲解依赖全部依据可读。撤回任一依据时，不经附属叙述披露内容。 */
     private ArrayNode visibleReadingLinks(View view, JsonNode links) {
         if (!links.isArray() || links.isEmpty()) return null;

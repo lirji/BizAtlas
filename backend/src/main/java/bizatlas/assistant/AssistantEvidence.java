@@ -19,7 +19,7 @@ final class AssistantEvidence {
                     Set.of(UX_PATTERN, FUNCTION), Set.of(RULE, ACCESS_PATTERN), Set.of(CHECK, METRIC)),
             Task.DESIGN, List.of(Set.of(UX_PATTERN), Set.of(FUNCTION, CAPABILITY),
                     Set.of(FLOW, SCENARIO), Set.of(RULE, ACCESS_PATTERN), Set.of(CHECK, DOMAIN_MODEL)),
-            Task.OPERATE, List.of(Set.of(RULE, ACCESS_PATTERN), Set.of(FLOW, SCENARIO),
+            Task.OPERATE, List.of(Set.of(RULE), Set.of(FLOW, SCENARIO),
                     Set.of(UX_PATTERN, FUNCTION), Set.of(METRIC), Set.of(CHECK)),
             Task.DIAGNOSE, List.of(Set.of(CHECK, CASE), Set.of(RULE), Set.of(FLOW, TECHNIQUE),
                     Set.of(DOMAIN_MODEL, ACCESS_PATTERN), Set.of(METRIC, UX_PATTERN)),
@@ -29,7 +29,7 @@ final class AssistantEvidence {
     private AssistantEvidence() {}
 
     static List<Map<String, Object>> choose(Task task, List<Map<String, Object>> ranked,
-                                            Set<Long> direct, int limit) {
+                                            Set<Long> direct, Set<Long> linked, int limit) {
         if (ranked.isEmpty()) return List.of();
         var selected = new LinkedHashMap<Long, Map<String, Object>>();
         ranked.stream().filter(card -> direct.contains(number(card, "vid"))).findFirst()
@@ -37,8 +37,13 @@ final class AssistantEvidence {
         for (var dimension : DIMENSIONS.getOrDefault(task, List.of())) {
             if (selected.size() == limit) break;
             if (selected.values().stream().anyMatch(card -> inDimension(card, dimension))) continue;
-            ranked.stream().filter(card -> inDimension(card, dimension)).findFirst()
-                    .ifPresent(card -> selected.putIfAbsent(number(card, "vid"), card));
+            var candidates = ranked.stream().filter(card -> inDimension(card, dimension)).toList();
+            if (candidates.isEmpty()) continue;
+            // 回执和约束优先承接命中的业务对象，避免其他流程的同类规则替代当前条件。
+            var best = dimension.contains(FLOW) || dimension.contains(RULE)
+                    ? candidates.stream().filter(card -> linked.contains(number(card, "vid"))).findFirst().orElse(candidates.getFirst())
+                    : candidates.getFirst();
+            selected.putIfAbsent(number(best, "vid"), best);
         }
         for (var card : ranked) {
             if (selected.size() == limit) break;
