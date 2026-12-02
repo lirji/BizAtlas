@@ -27,6 +27,8 @@ docker compose --env-file v2/.env -f v2/compose.yaml --profile isolated-db up -d
 
 启用知识权威库前，在目标 V2 影子副本按审批应用 [身份绑定迁移](knowledge-authority/migrations/V001__external_identity.sql)。服务使用 SELECT 账号按完整发行者与主体查绑定。仅原始影子回放可显式开启 `bizatlas.authority.fixture-bindings` 和 `bizatlas.authority.subjects`。
 
+规划读取使用 `java -jar v2/planning-service/target/planning-service-2.0.0-SNAPSHOT.jar`。准备回环 `bizatlas_v2_planning_*` 库和 SELECT 账号，导入同版身份、授权、项目及快照，应用同一份身份绑定迁移。持 `planning.read` 令牌调用默认端口 18822。 [接口与实测](../docs/delivery/bizatlas-v2/CONTRACTS.md#规划与历史修订)
+
 目录默认使用有界 Caffeine 和 MySQL。启用 Redis 共享层时，设置 `BIZATLAS_V2_REDIS_ENABLED`、独立的 `BIZATLAS_V2_CACHE_NAMESPACE` 和连接地址。需测试跨进程回读与断连时，在独立库和 Redis 上运行 `v2/scripts/smoke-foundation.py --verify-cache` 并传入快照和日志目录。
 
 参考检索进程读取和目录相同的快照。设置 `BIZATLAS_V2_SEARCH_SEED` 与 OIDC 发行者，运行 `java -jar v2/search-service/target/search-service-2.0.0-SNAPSHOT.jar`，或运行 `v2/scripts/smoke-foundation.py --search-only` 加快照与日志目录完成本机回归。

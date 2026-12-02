@@ -25,6 +25,7 @@
         <module>knowledge-authority</module>
         <module>projection-reconciliation</module>
         <module>assistant-service</module>
+        <module>planning-service</module>
     </modules>
 
     <properties>

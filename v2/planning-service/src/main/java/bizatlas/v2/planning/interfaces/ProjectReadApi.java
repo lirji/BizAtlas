@@ -1,0 +1,113 @@
+package bizatlas.v2.planning.interfaces;
+
+import java.util.List;
+import java.util.UUID;
+
+import bizatlas.v2.planning.application.ProjectReads;
+import jakarta.servlet.DispatcherType;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.dao.DataAccessException;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.transaction.CannotCreateTransactionException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+
+/** 只交付项目本人持有的摘要及用户提交的历史上下文。 */
+@RestController
+class ProjectReadApi {
+    private static final String ROOT = "/api/v2/planning/projects";
+    private static final String REVISION = ROOT + "/{key}/revisions/{revision}";
+    private final ProjectReads reads;
+    private final ObjectMapper json;
+
+    ProjectReadApi(ProjectReads reads, ObjectMapper json) {
+        this.reads = reads;
+        this.json = json;
+    }
+
+    /** 缺省沿用 V1 空间顺序，优先个人空间。 */
+    @GetMapping(ROOT)
+    List<ProjectSummary> projects(@AuthenticationPrincipal Jwt caller, @RequestParam(required = false) String workspace) {
+        validateWorkspace(workspace);
+        return require(reads.list(caller.getClaimAsString("iss"), caller.getSubject(), workspace)).stream()
+                .map(project -> new ProjectSummary(project.key(), project.title(), project.release(), project.latestRevision()))
+                .toList();
+    }
+
+    /** 精确读取修订，响应中的上下文只含所属项目保存的数据。 */
+    @GetMapping(REVISION)
+    RevisionReceipt revision(@AuthenticationPrincipal Jwt caller, @RequestParam(required = false) String workspace,
+                             @PathVariable String key, @PathVariable int revision) {
+        validateWorkspace(workspace);
+        String project;
+        try {
+            project = UUID.fromString(key).toString();
+            if (!project.equalsIgnoreCase(key) || revision < 1) {
+                throw new IllegalArgumentException();
+            }
+        } catch (IllegalArgumentException invalid) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        }
+        var found = require(reads.revision(caller.getClaimAsString("iss"), caller.getSubject(), workspace, project, revision));
+        var context = json.readTree(found.contextJson());
+        if (!context.isObject()) {
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE);
+        }
+        return new RevisionReceipt(found.key(), found.title(), found.release(), found.revision(), found.latestRevision(), context);
+    }
+
+    private static void validateWorkspace(String workspace) {
+        if (workspace != null && (workspace.isBlank() || workspace.length() > 191)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        }
+    }
+
+    private static <T> T require(ProjectReads.Read<T> read) {
+        return switch (read.decision()) {
+            case FOUND -> read.value();
+            case MISSING -> throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+            case FORBIDDEN -> throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+            case UNAVAILABLE -> throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE);
+        };
+    }
+
+    @ExceptionHandler({DataAccessException.class, CannotCreateTransactionException.class, JacksonException.class})
+    ResponseEntity<Void> unavailable() {
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).build();
+    }
+
+    record ProjectSummary(String key, String title, long release, int latestRevision) {}
+    record RevisionReceipt(String key, String title, long release, int revision, int latestRevision, JsonNode context) {}
+
+    @Configuration(proxyBeanMethods = false)
+    static class Security {
+        @Bean
+        SecurityFilterChain planningSecurity(HttpSecurity http) throws Exception {
+            return http.csrf(csrf -> csrf.disable())
+                    .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                    .authorizeHttpRequests(request -> request
+                            .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+                            .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/readiness").permitAll()
+                            .requestMatchers(HttpMethod.GET, ROOT, REVISION).hasAuthority("SCOPE_planning.read")
+                            .anyRequest().denyAll())
+                    .oauth2ResourceServer(server -> server.jwt(Customizer.withDefaults()))
+                    .build();
+        }
+    }
+}

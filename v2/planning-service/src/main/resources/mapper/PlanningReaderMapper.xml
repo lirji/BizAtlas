@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="bizatlas.v2.planning.infrastructure.PlanningReaderMapper">
+    <select id="snapshotEpoch" resultType="long" useCache="false">
+        SELECT epoch FROM policy_clock WHERE id=1
+    </select>
+    <select id="currentEpoch" resultType="long" useCache="false" flushCache="true">
+        SELECT epoch FROM policy_clock WHERE id=1 FOR SHARE
+    </select>
+    <select id="resolve" resultType="bizatlas.v2.planning.application.ProjectReadStore$Scope">
+        SELECT w.id AS workspace_id, a.id AS owner_id
+        FROM external_identity_binding b JOIN account a ON a.id=b.account_id
+        JOIN workspace w ON (w.personal_account_id=a.id OR EXISTS(
+            SELECT 1 FROM workspace_grant g WHERE g.account_id=a.id AND g.workspace_id=w.id
+              AND g.domain_code='*' AND g.role_code IN ('ADMIN','READER')
+        ))
+        WHERE b.issuer=#{issuer} AND b.subject=#{subject} AND b.state='ACTIVE' AND a.status='ACTIVE'
+          AND (#{workspace,jdbcType=VARCHAR} IS NULL OR CAST(w.workspace_key AS BINARY)=CAST(#{workspace,jdbcType=VARCHAR} AS BINARY))
+        ORDER BY w.space_type='PERSONAL' DESC,w.id LIMIT 1
+    </select>
+    <select id="projects" resultType="bizatlas.v2.planning.application.ProjectReadStore$Project">
+        SELECT project_key AS `key`, title, release_sequence AS `release`, lock_version AS latest_revision
+        FROM project WHERE workspace_id=#{scope.workspaceId} AND owner_id=#{scope.ownerId}
+        ORDER BY id DESC LIMIT 50
+    </select>
+    <select id="revision" resultType="bizatlas.v2.planning.application.ProjectReadStore$Revision">
+        SELECT p.project_key AS `key`, p.title, p.release_sequence AS `release`, p.lock_version AS latest_revision,
+               s.sequence_no AS revision, CAST(s.snapshot_json AS CHAR) AS context_json
+        FROM project p JOIN project_snapshot s ON s.project_id=p.id
+        WHERE p.workspace_id=#{scope.workspaceId} AND p.owner_id=#{scope.ownerId} AND p.project_key=#{key}
+          AND s.sequence_no=#{revision}
+    </select>
+</mapper>
