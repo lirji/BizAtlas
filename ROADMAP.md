@@ -5,6 +5,7 @@
 | 需要查看的内容 | 对应文档 |
 | --- | --- |
 | 整体路线及阶段状态 | [阶段与交付](docs/11-项目演进路线.md#阶段与交付) |
+| Java 后端工程 | [模块、规范与实际验证](docs/technical-design/08-Java工程规范与重构.md) |
 | 最近交付 | [餐饮、教育培训与行业方案入口 · R74–75](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#r7475-餐饮教育培训与行业方案入口) · [固定发行 AI 专项](docs/delivery/bizatlas-v1/business-acceptance/README.md#r73-固定语料的任务证据专项) · [原 389 项工作台回执](docs/delivery/bizatlas-v1/topic-closure-r67.json) |
 | V1.0 建设任务池 · 第二阶段 | [优先级、依赖与验收](docs/delivery/bizatlas-v1/DELIVERY_PLAN.md) · [运行盘点与实施状态](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md) |
 | R67 后的并行建设 | [领域扩展、存量质量、AI 与多媒体](docs/delivery/bizatlas-v1/DELIVERY_PLAN.md#r67-后的并行建设) |
