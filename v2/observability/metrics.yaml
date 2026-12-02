@@ -1,3 +1,8 @@
+extensions:
+  health_check:
+    endpoint: 0.0.0.0:13133
+    path: /health/ready
+
 receivers:
   otlp:
     protocols:
@@ -34,6 +39,7 @@ exporters:
     max_batch_request_parallelism: 1
 
 service:
+  extensions: [health_check]
   pipelines:
     metrics:
       receivers: [otlp]

@@ -6,18 +6,13 @@ services:
     command: [--config=/etc/bizatlas/metrics.yaml]
     ports:
       - "127.0.0.1:${BIZATLAS_V2_METRICS_RECEIVER_PORT:-14318}:4318"
+      - "127.0.0.1:${BIZATLAS_V2_METRICS_HEALTH_PORT:-14319}:13133"
     volumes:
       - ./metrics.yaml:/etc/bizatlas/metrics.yaml:ro
     read_only: true
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
     mem_limit: 192m
-    healthcheck:
-      test: [CMD, /otelcol-contrib, validate, --config=/etc/bizatlas/metrics.yaml]
-      interval: 20s
-      timeout: 8s
-      retries: 3
-
 networks:
   default:
     name: dev-infra

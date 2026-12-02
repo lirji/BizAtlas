@@ -29,3 +29,7 @@ export LOGGING_STRUCTURED_FORMAT_CONSOLE=ecs
 共享容器制品的导入在本机耗时较长，浏览器验收使用回环 Grafana 13.3.2 及官方 Prometheus 数据源插件，连接原共享 Prometheus。浏览器完成登录、看板导入和六个面板回读，六个查询请求均返回 200。Prometheus 和 Tempo 继续使用开发基座实例。证据为 `.runtime/bizatlas-v2/dashboard-sustained-r81-receipt.json`、`grafana-r81-browser.log` 和 `grafana-r81-request-path.png`。 [Grafana 数据源](https://grafana.com/docs/grafana/latest/datasources/prometheus/)
 
 证据位于 `.runtime/bizatlas-v2/shared-observability-r81.log`、`shared-observability-r81-receipt.json` 和 `metrics-bridge-start.log`。异步任务与 MQ、各依赖跨度、模型费用和持续告警继续纳入下一批。
+
+## 指标桥健康检查
+
+指标桥通过 Collector 自带的 `http://127.0.0.1:14319/health/ready` 检查实际运行状态。原容器定时执行配置验证，机器负载升高时曾花费约 34 秒并被误判为不健康。将配置验证留在启动及交付环节。实际重建后健康接口返回 200，向 `14318/v1/metrics` 发出标识样本，已在共享 Prometheus 核对值 `1` 与项目标签。证据见 `.runtime/bizatlas-v2/metrics-bridge-health-r81.log` 及同名 `-receipt.json`。 [Collector 健康扩展](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/extension/healthcheckextension/README.md)
