@@ -1,5 +1,5 @@
 {
-  "version": "seed-80",
+  "version": "seed-81",
   "classification": {
     "terminal": [
       "terminal.ops",
@@ -9204,7 +9204,9 @@
                 "metric.wms.inbound-delay@1",
                 "case.wms.odoo-separated-stock-stages@1",
                 "ux.wms.receipt-and-quality-desk@1",
-                "flow.wms.inbound-handoffs@1"
+                "flow.wms.inbound-handoffs@1",
+                "access.manufacturing.release-reconciliation@1",
+                "tech.manufacturing.release-reconciliation@1"
               ],
               "definition": "面向收货、质检和上架协作的实物仓。采购、仓内位置和可用量各自由授权的系统记录，具体质检与可售策略按企业确认。",
               "objects": [
@@ -9523,7 +9525,8 @@
                 "rule.erp.prepayment-and-receipt-branch@1",
                 "check.erp.receipt-hold-release-on-revision@1",
                 "ux.erp.ap-hold-workbench@1",
-                "check.erp.partial-receipt-two-invoices-restart@1"
+                "check.erp.partial-receipt-two-invoices-restart@1",
+                "access.finance.bank.reconciliation-revision@1"
               ],
               "definition": "面向采购、仓储和应付岗位的采购入库到付款前匹配。ERP 维护采购承诺与财务过账，仓储服务维护物理数量。容差、税和部分结算按企业政策核验。",
               "objects": [
@@ -9603,7 +9606,8 @@
                 "case.erp.master-data-operator-receipts.practice@1",
                 "ux.erp.master-data-operator-receipts@1",
                 "flow.erp.master-data-operator-receipts@1",
-                "check.erp.master-data-operator-receipts@1"
+                "check.erp.master-data-operator-receipts@1",
+                "model.srm.qualification-record@1"
               ],
               "definition": "跨组织分配物料、单位及 BOM 版本，核对原单、版本、权威回执及失败恢复。",
               "objects": [
@@ -9644,7 +9648,9 @@
                 "model.erp.order-to-delivery-commitment@1",
                 "metric.erp.o2c-delivery-acceptance@1",
                 "ux.erp.sales-credit-and-delivery@1",
-                "flow.erp.o2c-sales-handoffs@1"
+                "flow.erp.o2c-sales-handoffs@1",
+                "access.finance.receivables.open-item-scope@1",
+                "tech.order.versioned-receipts@1"
               ],
               "definition": "普通本币 B2B 物料销售，CRM 商机和有效报价/合同交接订单。授信、订单承诺与分批交付归各权威系统。",
               "objects": [
@@ -9694,7 +9700,9 @@
                 "rule.erp.count-movement-source@1",
                 "case.erp.count-movement-source.practice@1",
                 "ux.erp.count-movement-source@1",
-                "check.erp.count-movement-source@1"
+                "check.erp.count-movement-source@1",
+                "access.manufacturing.release-reconciliation@1",
+                "tech.manufacturing.release-reconciliation@1"
               ],
               "definition": "在盘点冻结时点对齐 WMS 批次、在途调拨、库存总账及原业务单，审批数量修正与账务调整。",
               "objects": [
@@ -9770,7 +9778,11 @@
                 "rule.erp.gl.close-and-reversal@1",
                 "check.erp.gl.close-and-reversal@1",
                 "fn.erp.receipt.gl-preflight@1",
-                "ux.erp.receipt.gl-preflight@1"
+                "ux.erp.receipt.gl-preflight@1",
+                "model.finance.payment-clearance@1",
+                "metric.finance.open-bank-items-rate@1",
+                "access.finance.bank.reconciliation-revision@1",
+                "tech.finance.bank-authoritative-history@1"
               ],
               "definition": "总账按核算主体及期间接收来源凭证，跨期更正和关账时间有明确责任与依据。",
               "objects": [
@@ -9809,7 +9821,8 @@
                 "fn.erp.receipt.analysis-source@1",
                 "ux.erp.receipt.analysis-source@1",
                 "metric.finance.o2c-cash-and-aging@1",
-                "model.finance.customer-ar-allocation@1"
+                "model.finance.customer-ar-allocation@1",
+                "access.finance.receivables.open-item-scope@1"
               ],
               "definition": "从源单向上聚合采购、销售、库存和成本，解释期间、粒度与口径对经营指标的影响。",
               "objects": [
@@ -9854,7 +9867,8 @@
                 "check.erp.production-planning.wait-and-replan@1",
                 "model.manufacturing.aps-scheduling@1",
                 "metric.manufacturing.aps-scheduling@1",
-                "tech.manufacturing.aps-scheduling@1"
+                "tech.manufacturing.aps-scheduling@1",
+                "access.manufacturing.aps-scheduling@1"
               ],
               "definition": "将销售承诺与预测转成可解释的物料、资源与投产计划，订单变更回写 ERP，不覆盖已下达版本。",
               "objects": [
@@ -10465,7 +10479,11 @@
                 "ux.r2r.month-close-desk@1",
                 "case.r2r.product-compare@1",
                 "flow.r2r.record-to-report@1",
-                "check.r2r.cost-delta@1"
+                "check.r2r.cost-delta@1",
+                "model.finance.payment-clearance@1",
+                "metric.finance.open-bank-items-rate@1",
+                "access.finance.bank.reconciliation-revision@1",
+                "tech.finance.bank-authoritative-history@1"
               ],
               "definition": "记录到报告。以单主体、单本币和月末管理关账为范围，衔接来源凭证、分类账、成本差异、总账、试算和报表。",
               "objects": [
@@ -10775,6 +10793,96 @@
               "status": "CANDIDATE"
             }
           ]
+        },
+        "domain.plm": {
+          "title": "PLM 产品生命周期管理",
+          "definition": "单厂离散装配中，工程物料及设计物料清单从受控修订、影响评估到发布日期，再与 ERP 制造版本、APS 排程引用、MES 作业版本逐岗交接。案例限定 A1 工厂按日期切换的普通装配件。",
+          "level": "L0",
+          "status": "CATALOG",
+          "groups": [
+            {
+              "key": "node.cap.plm.engineering-change",
+              "children": [
+                {
+                  "key": "node.cap.plm.engineering-change.impact",
+                  "children": [],
+                  "level": "L2",
+                  "title": "评估工程变更影响",
+                  "definition": "保存基线 R06 的影响快照。W40 与 W20 两单未下达，共 60 件进入候选换版范围。W30 生产中，30 件保留在 A1 的 R06 执行范围。",
+                  "ref": "cap.plm.engineering-change.impact@1",
+                  "status": "CANDIDATE"
+                },
+                {
+                  "key": "node.cap.plm.engineering-change.release",
+                  "children": [],
+                  "level": "L2",
+                  "title": "审核材料清单修订并发布",
+                  "definition": "EC-441 从批准进入已发送，生成 A1 的发布记录和两条下游回执行，可追溯批准人、版本、内容指纹及当时使用的映射。",
+                  "ref": "cap.plm.engineering-change.release@1",
+                  "status": "CANDIDATE"
+                },
+                {
+                  "key": "node.cap.plm.engineering-change.handoff",
+                  "children": [],
+                  "level": "L2",
+                  "title": "对账接收回执并确认换版",
+                  "definition": "到达有效时点并取得双端匹配的业务回执后，释放 W40 和 W20 到可排产，60 件展开 120 个新夹扣；已开工 W30 仍引用 R06，30 件对应 60 个旧夹扣的原需求。",
+                  "ref": "cap.plm.engineering-change.handoff@1",
+                  "status": "CANDIDATE"
+                }
+              ],
+              "level": "L1",
+              "title": "单厂 PLM 工程变更与生产换版",
+              "definition": "单厂离散装配中，工程物料及设计物料清单从受控修订、影响评估到发布日期，再与 ERP 制造版本、APS 排程引用、MES 作业版本逐岗交接。案例限定 A1 工厂按日期切换的普通装配件。",
+              "ref": "cap.plm.engineering-change@1",
+              "status": "CANDIDATE"
+            }
+          ]
+        },
+        "domain.manufacturing-eam-maintenance": {
+          "title": "设备资产管理",
+          "definition": "单厂离散制造在役设备的纠正性维修。从设备台账、巡检或报修进入派工，按 WMS 领退回执和批准工时核维修直接成本，由设备岗和生产岗确认复机，并向 MES 和 APS 交接。",
+          "level": "L0",
+          "status": "CATALOG",
+          "groups": [
+            {
+              "key": "node.cap.manufacturing.eam-maintenance",
+              "children": [
+                {
+                  "key": "node.cap.manufacturing.eam-maintenance.triage",
+                  "children": [],
+                  "level": "L2",
+                  "title": "按设备台账分诊并确认停机",
+                  "definition": "原故障 F-41 与维修工单 EAM-41 可分别查询。已确认停机进入 MES 操作限制和 APS 的资源异常候选，相关方以各自接收为准。",
+                  "ref": "cap.manufacturing.eam-maintenance.triage@1",
+                  "status": "CANDIDATE"
+                },
+                {
+                  "key": "node.cap.manufacturing.eam-maintenance.spares",
+                  "children": [],
+                  "level": "L2",
+                  "title": "对齐备件领退与批准工时",
+                  "definition": "领退与工时可回查。确认单价及费率后可试算净耗 2 件、币种 CNY 的直接成本 480 元。已入账金额须查原财务凭证。",
+                  "ref": "cap.manufacturing.eam-maintenance.spares@1",
+                  "status": "CANDIDATE"
+                },
+                {
+                  "key": "node.cap.manufacturing.eam-maintenance.restore",
+                  "children": [],
+                  "level": "L2",
+                  "title": "验收复机并确认生产接收",
+                  "definition": "失利的试运行保留停机。当前验收通过后 EAM 关闭实际不可用区间，MES 仅对已接受范围恢复放行派工，APS 仅对已接受的资源日历恢复可用。财务凭证仍可待核。",
+                  "ref": "cap.manufacturing.eam-maintenance.restore@1",
+                  "status": "CANDIDATE"
+                }
+              ],
+              "level": "L1",
+              "title": "设备故障从报修到复机与成本回执",
+              "definition": "让班组知道设备和当前作业能否恢复，让维修、仓储与财务按各自原回执解释支出和差异。",
+              "ref": "cap.manufacturing.eam-maintenance@1",
+              "status": "CANDIDATE"
+            }
+          ]
         }
       },
       "moduleGroups": [
@@ -10935,6 +11043,113 @@
                 "制造成本归集沿 ERP／财务凭证独立处理，计划负荷不是实际设备利用率或单位成本。"
               ],
               "researchPack": "pkg.module.manufacturing-aps-scheduling@1"
+            },
+            {
+              "key": "module.manufacturing.plm-change",
+              "title": "PLM 工程变更与生产交接",
+              "domain": "domain.plm",
+              "refs": [
+                "cap.plm.engineering-change@1",
+                "case.plm.engineering-change.sources@1",
+                "cap.plm.engineering-change.impact@1",
+                "scn.plm.engineering-change.impact@1",
+                "fn.plm.engineering-change.impact@1",
+                "rule.plm.engineering-change.impact@1",
+                "ux.plm.engineering-change.impact@1",
+                "cap.plm.engineering-change.release@1",
+                "scn.plm.engineering-change.release@1",
+                "fn.plm.engineering-change.release@1",
+                "rule.plm.engineering-change.release@1",
+                "ux.plm.engineering-change.release@1",
+                "cap.plm.engineering-change.handoff@1",
+                "scn.plm.engineering-change.handoff@1",
+                "fn.plm.engineering-change.handoff@1",
+                "rule.plm.engineering-change.handoff@1",
+                "ux.plm.engineering-change.handoff@1",
+                "model.plm.engineering-change@1",
+                "metric.plm.engineering-change@1",
+                "flow.plm.engineering-change@1",
+                "access.plm.engineering-change@1",
+                "check.plm.engineering-change@1",
+                "tech.plm.engineering-change@1",
+                "case.plm.engineering-change.switch@1"
+              ],
+              "definition": "单厂离散装配中，工程物料及设计物料清单从受控修订、影响评估到发布日期，再与 ERP 制造版本、APS 排程引用、MES 作业版本逐岗交接。案例限定 A1 工厂按日期切换的普通装配件。",
+              "objects": [
+                "工程变更申请、工程变更单",
+                "设计物料、EBOM、图文档",
+                "制造物料和 MBOM、作业指令",
+                "影响评估快照、版本发布、下游回执及工单引用"
+              ],
+              "lifecycle": [
+                "申请评估",
+                "编制修订",
+                "批准",
+                "已发送待接收",
+                "部分接收",
+                "生效待确认",
+                "允许换版"
+              ],
+              "gaps": [
+                "工厂业务核验需提供真实工程变更单、旧料处置规程、工单状态映射、ERP/MES 接口回执和现场验证结果。",
+                "旧料用完、批次或序列号生效、多厂、多级 BOM 同步、已生产后召回以及合规审批单列取证。",
+                "物料和制造 BOM 的发布契约、时区及净用量损耗由工厂负责确认。"
+              ],
+              "researchPack": "pkg.module.plm-engineering-change@1"
+            },
+            {
+              "key": "module.manufacturing.eam-maintenance",
+              "title": "EAM 设备维修与复机",
+              "domain": "domain.manufacturing-eam-maintenance",
+              "refs": [
+                "cap.manufacturing.eam-maintenance@1",
+                "case.manufacturing.eam-maintenance.sources@1",
+                "cap.manufacturing.eam-maintenance.triage@1",
+                "scn.manufacturing.eam-maintenance.triage@1",
+                "fn.manufacturing.eam-maintenance.triage@1",
+                "rule.manufacturing.eam-maintenance.triage@1",
+                "ux.manufacturing.eam-maintenance.triage@1",
+                "cap.manufacturing.eam-maintenance.spares@1",
+                "scn.manufacturing.eam-maintenance.spares@1",
+                "fn.manufacturing.eam-maintenance.spares@1",
+                "rule.manufacturing.eam-maintenance.spares@1",
+                "ux.manufacturing.eam-maintenance.spares@1",
+                "cap.manufacturing.eam-maintenance.restore@1",
+                "scn.manufacturing.eam-maintenance.restore@1",
+                "fn.manufacturing.eam-maintenance.restore@1",
+                "rule.manufacturing.eam-maintenance.restore@1",
+                "ux.manufacturing.eam-maintenance.restore@1",
+                "model.manufacturing.eam-maintenance@1",
+                "metric.manufacturing.eam-maintenance@1",
+                "flow.manufacturing.eam-maintenance@1",
+                "access.manufacturing.eam-maintenance@1",
+                "check.manufacturing.eam-maintenance@1",
+                "metric.manufacturing.eam-maintenance.cost@1"
+              ],
+              "definition": "单厂离散制造在役设备的纠正性维修。从设备台账、巡检或报修进入派工，按 WMS 领退回执和批准工时核维修直接成本，由设备岗和生产岗确认复机，并向 MES 和 APS 交接。",
+              "objects": [
+                "设备资产与工作中心映射",
+                "巡检发现与原故障事件",
+                "维修工单与有效修订",
+                "领料、退料原凭证与获批工时",
+                "复机验收记录与 MES／APS 接收回执",
+                "财务日记账或成本过账回执"
+              ],
+              "lifecycle": [
+                "待分诊",
+                "已停机待维修",
+                "维修中或待件",
+                "维修完成待验收",
+                "已验收待生产接收",
+                "生产已接收",
+                "成本待核或已过账"
+              ],
+              "gaps": [
+                "不同工厂的验收职责、停机原因码、资源映射、MES／APS 接收协议及是否要求首件质量确认，须查实际规程和回执。",
+                "备件批次退料计价、人工费率来源、受控外修、费用化或资本化、关账和冲正政策须由仓储及财务核实。",
+                "计划保养、巡检路线、预知维护、设备获取到退役、外包服务和特种设备许可另行深化。"
+              ],
+              "researchPack": "pkg.module.manufacturing-eam-maintenance@1"
             }
           ]
         }
@@ -12166,6 +12381,107 @@
                 "真实审批矩阵、权限撤回、节假日时区和资产凭证须以实际租户规则确认。"
               ],
               "researchPack": "pkg.module.itsm-service-requests@1"
+            }
+          ]
+        }
+      ]
+    },
+    "ai-application-platform": {
+      "title": "AI 应用平台",
+      "scope": "企业内部的只读 AI 知识助手，覆盖工作流草稿、渠道发布、新会话验收、调用排查和模型用量估算。",
+      "related": [
+        "open-platform",
+        "saas",
+        "support"
+      ],
+      "gap": "先完成应用运营 D2，再围绕共享模型、知识工程、评估、计费和治理补充真实场景。",
+      "domains": {
+        "domain.ai-application-platform": {
+          "title": "AI 应用平台",
+          "definition": "按应用交付和持续运营组织模型、知识、流程、渠道、质量、成本和治理能力。",
+          "level": "L0",
+          "status": "CATALOG",
+          "groups": [
+            {
+              "key": "node.cap.ai-platform.release-operations",
+              "children": [
+                {
+                  "key": "node.cap.ai-platform.publish-version",
+                  "children": [],
+                  "level": "L2",
+                  "title": "确认应用版本在目标渠道生效",
+                  "definition": "发布岗获取目标版本、渠道绑定及实际新会话运行回执，能标识尚待核对的入口。",
+                  "ref": "cap.ai-platform.publish-version@1",
+                  "status": "CANDIDATE"
+                },
+                {
+                  "key": "node.cap.ai-platform.trace-run",
+                  "children": [],
+                  "level": "L2",
+                  "title": "按原业务运行复盘线上答案与成本",
+                  "definition": "值班可知道用户是否得到合格答案、哪次调用失败，以及哪些费用待对账。",
+                  "ref": "cap.ai-platform.trace-run@1",
+                  "status": "CANDIDATE"
+                }
+              ],
+              "level": "L1",
+              "title": "管理 AI 应用发布与线上运行",
+              "definition": "有权限的人能发布可复验版本、按渠道确认生效，并按运行编号拉齐日志和用量线索。",
+              "ref": "cap.ai-platform.release-operations@1",
+              "status": "CANDIDATE"
+            }
+          ]
+        }
+      },
+      "moduleGroups": [
+        {
+          "title": "主要系统",
+          "modules": [
+            {
+              "key": "module.ai-application-platform.release-operations",
+              "title": "AI 应用发布与运行运营",
+              "domain": "domain.ai-application-platform",
+              "refs": [
+                "cap.ai-platform.release-operations@1",
+                "cap.ai-platform.publish-version@1",
+                "cap.ai-platform.trace-run@1",
+                "scn.ai-platform.release-verification@1",
+                "scn.ai-platform.trace-fallback@1",
+                "fn.ai-platform.confirm-channel-release@1",
+                "fn.ai-platform.inspect-run-receipts@1",
+                "rule.ai-platform.channel-live-version@1",
+                "rule.ai-platform.unknown-attempt@1",
+                "rule.ai-platform.log-content-scope@1",
+                "ux.ai-platform.release-console@1",
+                "ux.ai-platform.run-log@1",
+                "model.ai-platform.release-run@1",
+                "metric.ai-platform.estimated-invocation-cost@1",
+                "case.ai-platform.release-products@1",
+                "flow.ai-platform.release-operations@1",
+                "access.ai-platform.runtime-evidence@1",
+                "check.ai-platform.published-channel-verification@1",
+                "tech.ai-platform.correlate-runtime-receipts@1"
+              ],
+              "definition": "企业内部的只读 AI 知识助手，覆盖工作流草稿、渠道发布、新会话验收、调用排查和模型用量估算。",
+              "objects": [
+                "草稿与发布版本",
+                "渠道绑定与验收回执",
+                "业务运行与模型尝试",
+                "供应商请求单及报价快照"
+              ],
+              "lifecycle": [
+                "草稿验证",
+                "候选发布",
+                "渠道待回执",
+                "已生效待验",
+                "已验收",
+                "异常待核"
+              ],
+              "gaps": [
+                "用户渠道、套餐、租户与地区差异须从目标产品和实际合同核定。真实用户试点与领域核验待完成。",
+                "计费出账、运行时配额并发、Agent 工具写操作、知识增量重索引及市场运营在后续任务独立深化。"
+              ],
+              "researchPack": "pkg.module.ai-application-platform-release-operations@1"
             }
           ]
         }

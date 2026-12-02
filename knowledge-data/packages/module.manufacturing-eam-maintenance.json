@@ -1,0 +1,177 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-81",
+  "id": "pkg.module.manufacturing-eam-maintenance",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "设备故障从报修到复机与成本回执系统研究包",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "单厂离散制造在役设备的纠正性维修。从设备台账、巡检或报修进入派工，按 WMS 领退回执和批准工时核维修直接成本，由设备岗和生产岗确认复机，并向 MES 和 APS 交接。",
+  "members": [
+    {
+      "ref": "cap.manufacturing.eam-maintenance@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "case.manufacturing.eam-maintenance.sources@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.manufacturing.eam-maintenance.triage@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "scn.manufacturing.eam-maintenance.triage@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "fn.manufacturing.eam-maintenance.triage@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "rule.manufacturing.eam-maintenance.triage@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "ux.manufacturing.eam-maintenance.triage@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.manufacturing.eam-maintenance.spares@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "scn.manufacturing.eam-maintenance.spares@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "fn.manufacturing.eam-maintenance.spares@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "rule.manufacturing.eam-maintenance.spares@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "ux.manufacturing.eam-maintenance.spares@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.manufacturing.eam-maintenance.restore@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "scn.manufacturing.eam-maintenance.restore@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "fn.manufacturing.eam-maintenance.restore@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "rule.manufacturing.eam-maintenance.restore@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "ux.manufacturing.eam-maintenance.restore@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "model.manufacturing.eam-maintenance@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "metric.manufacturing.eam-maintenance@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "flow.manufacturing.eam-maintenance@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "access.manufacturing.eam-maintenance@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "check.manufacturing.eam-maintenance@1",
+      "role": "REQUIRED",
+      "reason": "本模块可采用的设计及验收材料"
+    },
+    {
+      "ref": "cap.manufacturing.aps-scheduling.calendar@1",
+      "role": "OPTIONAL",
+      "reason": "依适用条件复用的上游和邻接任务"
+    },
+    {
+      "ref": "flow.manufacturing.release-reconciliation@1",
+      "role": "OPTIONAL",
+      "reason": "依适用条件复用的上游和邻接任务"
+    },
+    {
+      "ref": "check.r2r.cost-delta@1",
+      "role": "OPTIONAL",
+      "reason": "依适用条件复用的上游和邻接任务"
+    },
+    {
+      "ref": "metric.manufacturing.eam-maintenance.cost@1",
+      "role": "REQUIRED",
+      "reason": "按有效领退及批准工时复算材料与人工直接成本。"
+    }
+  ],
+  "relations": [
+    "rel.cap.manufacturing.eam-maintenance.contains.cap.manufacturing.eam-maintenance.triage@1",
+    "rel.cap.manufacturing.eam-maintenance.triage.has-scenario.scn.manufacturing.eam-maintenance.triage@1",
+    "rel.scn.manufacturing.eam-maintenance.triage.realized-by.fn.manufacturing.eam-maintenance.triage@1",
+    "rel.rule.manufacturing.eam-maintenance.triage.governs.fn.manufacturing.eam-maintenance.triage@1",
+    "rel.ux.manufacturing.eam-maintenance.triage.related-to.fn.manufacturing.eam-maintenance.triage@1",
+    "rel.cap.manufacturing.eam-maintenance.contains.cap.manufacturing.eam-maintenance.spares@1",
+    "rel.cap.manufacturing.eam-maintenance.spares.has-scenario.scn.manufacturing.eam-maintenance.spares@1",
+    "rel.scn.manufacturing.eam-maintenance.spares.realized-by.fn.manufacturing.eam-maintenance.spares@1",
+    "rel.rule.manufacturing.eam-maintenance.spares.governs.fn.manufacturing.eam-maintenance.spares@1",
+    "rel.ux.manufacturing.eam-maintenance.spares.related-to.fn.manufacturing.eam-maintenance.spares@1",
+    "rel.cap.manufacturing.eam-maintenance.contains.cap.manufacturing.eam-maintenance.restore@1",
+    "rel.cap.manufacturing.eam-maintenance.restore.has-scenario.scn.manufacturing.eam-maintenance.restore@1",
+    "rel.scn.manufacturing.eam-maintenance.restore.realized-by.fn.manufacturing.eam-maintenance.restore@1",
+    "rel.rule.manufacturing.eam-maintenance.restore.governs.fn.manufacturing.eam-maintenance.restore@1",
+    "rel.ux.manufacturing.eam-maintenance.restore.related-to.fn.manufacturing.eam-maintenance.restore@1",
+    "rel.model.manufacturing.eam-maintenance.related-to.flow.manufacturing.eam-maintenance@1",
+    "rel.metric.manufacturing.eam-maintenance.related-to.flow.manufacturing.eam-maintenance@1",
+    "rel.access.manufacturing.eam-maintenance.related-to.flow.manufacturing.eam-maintenance@1",
+    "rel.check.manufacturing.eam-maintenance.related-to.flow.manufacturing.eam-maintenance@1",
+    "rel.flow.manufacturing.eam-maintenance.related-to.cap.manufacturing.aps-scheduling.calendar@1",
+    "rel.flow.manufacturing.eam-maintenance.related-to.flow.manufacturing.release-reconciliation@1",
+    "rel.flow.manufacturing.eam-maintenance.related-to.check.r2r.cost-delta@1",
+    "rel.metric.manufacturing.eam-maintenance.cost.related-to.flow.manufacturing.eam-maintenance@1",
+    "rel.check.manufacturing.eam-maintenance.related-to.metric.manufacturing.eam-maintenance.cost@1",
+    "rel.check.manufacturing.eam-maintenance.related-to.rule.manufacturing.eam-maintenance.restore@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "不同工厂的验收职责、停机原因码、资源映射、MES／APS 接收协议及是否要求首件质量确认，须查实际规程和回执。",
+    "备件批次退料计价、人工费率来源、受控外修、费用化或资本化、关账和冲正政策须由仓储及财务核实。",
+    "计划保养、巡检路线、预知维护、设备获取到退役、外包服务和特种设备许可另行深化。"
+  ],
+  "reviewTrigger": "来源、授权、边界或实际流程变化时复核"
+}

@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-81",
+  "id": "pkg.solution.p2m-manufacturing",
+  "version": 3,
+  "kind": "SOLUTION",
+  "title": "P2M 计划到生产建设方案",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "单厂离散装配的计划、工单、工序、质量及入库。按工厂职责选用 APS 有限排程、PLM 工程变更与 EAM 维修接收。",
+  "members": [
+    {
+      "ref": "flow.p2m.plan-to-manufacture@1",
+      "role": "REQUIRED",
+      "reason": "销售需求到完工入库与成本的跨系统泳道"
+    },
+    {
+      "ref": "model.p2m.receipts@1",
+      "role": "REQUIRED",
+      "reason": "工单、批次和工序回执模型"
+    },
+    {
+      "ref": "metric.p2m.yield-efficiency@1",
+      "role": "REQUIRED",
+      "reason": "生产效率、设备利用与一次良品率"
+    },
+    {
+      "ref": "check.p2m.closed-lot@1",
+      "role": "REQUIRED",
+      "reason": "按原凭证重放缺料、返工与完工关闭"
+    },
+    {
+      "ref": "case.p2m.product-comparison@1",
+      "role": "REQUIRED",
+      "reason": "金蝶、ERPNext、Odoo 与 SAP 的制造控制比较"
+    },
+    {
+      "ref": "ux.p2m.mrp-desk@1",
+      "role": "REQUIRED",
+      "reason": "需求、齐套与有限产能台"
+    },
+    {
+      "ref": "ux.p2m.floor-desk@1",
+      "role": "REQUIRED",
+      "reason": "工序报工与领退料台"
+    },
+    {
+      "ref": "ux.p2m.quality-desk@1",
+      "role": "REQUIRED",
+      "reason": "检验隔离与返工复检台"
+    },
+    {
+      "ref": "cap.manufacturing.aps-scheduling@1",
+      "role": "OPTIONAL",
+      "reason": "独立 APS 适用时用于核对计划、改排和执行回执。"
+    },
+    {
+      "ref": "flow.manufacturing.aps-scheduling@1",
+      "role": "OPTIONAL",
+      "reason": "独立 APS 适用时用于核对计划、改排和执行回执。"
+    },
+    {
+      "ref": "check.manufacturing.aps-scheduling@1",
+      "role": "OPTIONAL",
+      "reason": "独立 APS 适用时用于核对计划、改排和执行回执。"
+    },
+    {
+      "ref": "tech.manufacturing.aps-scheduling@1",
+      "role": "OPTIONAL",
+      "reason": "独立 APS 适用时用于核对计划、改排和执行回执。"
+    },
+    {
+      "ref": "check.plm.engineering-change@1",
+      "role": "OPTIONAL",
+      "reason": "按下游实际接收范围验证工程版本在 ERP／MES 交接。"
+    },
+    {
+      "ref": "check.manufacturing.eam-maintenance@1",
+      "role": "OPTIONAL",
+      "reason": "按原维修、库存、财务和生产回执验证设备恢复。"
+    }
+  ],
+  "relations": [],
+  "dependsOn": [
+    "pkg.module.p2m-production-planning@1",
+    "pkg.module.p2m-shop-floor@1",
+    "pkg.module.p2m-quality@2"
+  ],
+  "gaps": [
+    "工程变更和维修流程已给单厂样例。跨厂版本推广、预防性保养、外包维修和资本化需另行取证。",
+    "跨工厂、连续生产、委外工序、联副产品、多资源替代成本及真实承诺时限需另外取证。",
+    "实际冻结窗、报工回执协议、EAM／PLM 版本字段及设备资质须以获授权的工厂资料验证。",
+    "制造成本归集沿 ERP／财务凭证独立处理，计划负荷不是实际设备利用率或单位成本。"
+  ],
+  "reviewTrigger": "工段、场地、物料与质量政策变化时审查"
+}

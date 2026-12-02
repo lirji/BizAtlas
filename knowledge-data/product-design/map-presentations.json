@@ -1769,6 +1769,63 @@
         "flow.itsm.service-requests@1",
         "access.itsm.service-requests@1"
       ]
+    },
+    "module.manufacturing.plm-change": {
+      "depth": "D2",
+      "since": 81,
+      "anchors": [
+        "cap.plm.engineering-change@1",
+        "cap.plm.engineering-change.impact@1",
+        "ux.plm.engineering-change.impact@1",
+        "cap.plm.engineering-change.release@1",
+        "ux.plm.engineering-change.release@1",
+        "cap.plm.engineering-change.handoff@1",
+        "ux.plm.engineering-change.handoff@1",
+        "flow.plm.engineering-change@1",
+        "check.plm.engineering-change@1"
+      ]
+    },
+    "module.manufacturing.eam-maintenance": {
+      "depth": "D2",
+      "since": 81,
+      "anchors": [
+        "check.manufacturing.eam-maintenance@1",
+        "cap.manufacturing.eam-maintenance@1",
+        "case.manufacturing.eam-maintenance.sources@1",
+        "cap.manufacturing.eam-maintenance.triage@1",
+        "scn.manufacturing.eam-maintenance.triage@1",
+        "fn.manufacturing.eam-maintenance.triage@1",
+        "rule.manufacturing.eam-maintenance.triage@1",
+        "ux.manufacturing.eam-maintenance.triage@1",
+        "cap.manufacturing.eam-maintenance.spares@1",
+        "scn.manufacturing.eam-maintenance.spares@1",
+        "fn.manufacturing.eam-maintenance.spares@1",
+        "rule.manufacturing.eam-maintenance.spares@1",
+        "ux.manufacturing.eam-maintenance.spares@1",
+        "cap.manufacturing.eam-maintenance.restore@1",
+        "scn.manufacturing.eam-maintenance.restore@1",
+        "fn.manufacturing.eam-maintenance.restore@1",
+        "rule.manufacturing.eam-maintenance.restore@1",
+        "ux.manufacturing.eam-maintenance.restore@1",
+        "model.manufacturing.eam-maintenance@1",
+        "metric.manufacturing.eam-maintenance@1",
+        "flow.manufacturing.eam-maintenance@1",
+        "access.manufacturing.eam-maintenance@1",
+        "metric.manufacturing.eam-maintenance.cost@1"
+      ]
+    },
+    "module.ai-application-platform.release-operations": {
+      "depth": "D2",
+      "since": 81,
+      "anchors": [
+        "cap.ai-platform.release-operations@1",
+        "cap.ai-platform.publish-version@1",
+        "cap.ai-platform.trace-run@1",
+        "ux.ai-platform.release-console@1",
+        "ux.ai-platform.run-log@1",
+        "flow.ai-platform.release-operations@1",
+        "check.ai-platform.published-channel-verification@1"
+      ]
     }
   },
   "flows": {
@@ -5062,6 +5119,38 @@
           "from": "核授权并按行派发",
           "to": "核部分履约与 SLA",
           "evidence": "审批通过仅允许进入履约，两条任务均须回权威结果。部门预算或访问范围变化时保留旧批准并核待办。"
+        }
+      ]
+    },
+    "flow.manufacturing.eam-maintenance@1": {
+      "kind": "CROSS_SYSTEM",
+      "separator": "SEMICOLON",
+      "primary": false,
+      "steps": [
+        {
+          "label": "按设备台账分诊并确认停机",
+          "lane": "线长、巡检岗与维修调度"
+        },
+        {
+          "label": "对齐备件领退与批准工时",
+          "lane": "维修技师、库管和成本会计"
+        },
+        {
+          "label": "验收复机并确认生产接收",
+          "lane": "设备主管、生产线长及计划员"
+        }
+      ],
+      "branches": [],
+      "transitions": [
+        {
+          "from": "按设备台账分诊并确认停机",
+          "to": "对齐备件领退与批准工时",
+          "evidence": "原故障 F-41 与维修工单 EAM-41 可分别查询。已确认停机进入 MES 操作限制和 APS 的资源异常候选，相关方以各自接收为准。"
+        },
+        {
+          "from": "对齐备件领退与批准工时",
+          "to": "验收复机并确认生产接收",
+          "evidence": "领退与工时可回查。确认单价及费率后可试算净耗 2 件、币种 CNY 的直接成本 480 元。已入账金额须查原财务凭证。"
         }
       ]
     }

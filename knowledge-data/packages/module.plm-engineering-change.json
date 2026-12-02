@@ -1,0 +1,187 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-81",
+  "id": "pkg.module.plm-engineering-change",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "PLM 工程变更与生产交接系统研究包",
+  "scope": "单厂离散装配中，工程物料及设计物料清单从受控修订、影响评估到发布日期，再与 ERP 制造版本、APS 排程引用、MES 作业版本逐岗交接。案例限定 A1 工厂按日期切换的普通装配件。",
+  "use": "RESEARCH",
+  "owner": "专题编辑角色",
+  "reviewTrigger": "目标工厂适用规则、来源、授权或实际接口发生变化。",
+  "members": [
+    {
+      "ref": "cap.plm.engineering-change@1",
+      "role": "REQUIRED",
+      "reason": "该系统设计的可复用任务、规则及验收依据。"
+    },
+    {
+      "ref": "case.plm.engineering-change.sources@1",
+      "role": "REQUIRED",
+      "reason": "该系统设计的可复用任务、规则及验收依据。"
+    },
+    {
+      "ref": "cap.plm.engineering-change.impact@1",
+      "role": "REQUIRED",
+      "reason": "该系统设计的可复用任务、规则及验收依据。"
+    },
+    {
+      "ref": "scn.plm.engineering-change.impact@1",
+      "role": "REQUIRED",
+      "reason": "该系统设计的可复用任务、规则及验收依据。"
+    },
+    {
+      "ref": "fn.plm.engineering-change.impact@1",
+      "role": "REQUIRED",
+      "reason": "该系统设计的可复用任务、规则及验收依据。"
+    },
+    {
+      "ref": "rule.plm.engineering-change.impact@1",
+      "role": "REQUIRED",
+      "reason": "该系统设计的可复用任务、规则及验收依据。"
+    },
+    {
+      "ref": "ux.plm.engineering-change.impact@1",
+      "role": "REQUIRED",
+      "reason": "该系统设计的可复用任务、规则及验收依据。"
+    },
+    {
+      "ref": "cap.plm.engineering-change.release@1",
+      "role": "REQUIRED",
+      "reason": "该系统设计的可复用任务、规则及验收依据。"
+    },
+    {
+      "ref": "scn.plm.engineering-change.release@1",
+      "role": "REQUIRED",
+      "reason": "该系统设计的可复用任务、规则及验收依据。"
+    },
+    {
+      "ref": "fn.plm.engineering-change.release@1",
+      "role": "REQUIRED",
+      "reason": "该系统设计的可复用任务、规则及验收依据。"
+    },
+    {
+      "ref": "rule.plm.engineering-change.release@1",
+      "role": "REQUIRED",
+      "reason": "该系统设计的可复用任务、规则及验收依据。"
+    },
+    {
+      "ref": "ux.plm.engineering-change.release@1",
+      "role": "REQUIRED",
+      "reason": "该系统设计的可复用任务、规则及验收依据。"
+    },
+    {
+      "ref": "cap.plm.engineering-change.handoff@1",
+      "role": "REQUIRED",
+      "reason": "该系统设计的可复用任务、规则及验收依据。"
+    },
+    {
+      "ref": "scn.plm.engineering-change.handoff@1",
+      "role": "REQUIRED",
+      "reason": "该系统设计的可复用任务、规则及验收依据。"
+    },
+    {
+      "ref": "fn.plm.engineering-change.handoff@1",
+      "role": "REQUIRED",
+      "reason": "该系统设计的可复用任务、规则及验收依据。"
+    },
+    {
+      "ref": "rule.plm.engineering-change.handoff@1",
+      "role": "REQUIRED",
+      "reason": "该系统设计的可复用任务、规则及验收依据。"
+    },
+    {
+      "ref": "ux.plm.engineering-change.handoff@1",
+      "role": "REQUIRED",
+      "reason": "该系统设计的可复用任务、规则及验收依据。"
+    },
+    {
+      "ref": "model.plm.engineering-change@1",
+      "role": "REQUIRED",
+      "reason": "该系统设计的可复用任务、规则及验收依据。"
+    },
+    {
+      "ref": "metric.plm.engineering-change@1",
+      "role": "REQUIRED",
+      "reason": "该系统设计的可复用任务、规则及验收依据。"
+    },
+    {
+      "ref": "flow.plm.engineering-change@1",
+      "role": "REQUIRED",
+      "reason": "该系统设计的可复用任务、规则及验收依据。"
+    },
+    {
+      "ref": "access.plm.engineering-change@1",
+      "role": "REQUIRED",
+      "reason": "该系统设计的可复用任务、规则及验收依据。"
+    },
+    {
+      "ref": "check.plm.engineering-change@1",
+      "role": "REQUIRED",
+      "reason": "该系统设计的可复用任务、规则及验收依据。"
+    },
+    {
+      "ref": "tech.plm.engineering-change@1",
+      "role": "REQUIRED",
+      "reason": "该系统设计的可复用任务、规则及验收依据。"
+    },
+    {
+      "ref": "case.plm.engineering-change.switch@1",
+      "role": "REQUIRED",
+      "reason": "该系统设计的可复用任务、规则及验收依据。"
+    },
+    {
+      "ref": "cap.p2m.bom-route@1",
+      "role": "OPTIONAL",
+      "reason": "下游制造清单及工艺约束"
+    },
+    {
+      "ref": "flow.manufacturing.aps-scheduling@1",
+      "role": "OPTIONAL",
+      "reason": "按已接受版本判断排程输入"
+    },
+    {
+      "ref": "flow.p2m.plan-to-manufacture@1",
+      "role": "OPTIONAL",
+      "reason": "下游工单和领报料的权威凭证"
+    }
+  ],
+  "relations": [
+    "rel.cap.plm.engineering-change.contains.cap.plm.engineering-change.impact@1",
+    "rel.cap.plm.engineering-change.impact.has-scenario.scn.plm.engineering-change.impact@1",
+    "rel.scn.plm.engineering-change.impact.realized-by.fn.plm.engineering-change.impact@1",
+    "rel.rule.plm.engineering-change.impact.governs.fn.plm.engineering-change.impact@1",
+    "rel.ux.plm.engineering-change.impact.related-to.fn.plm.engineering-change.impact@1",
+    "rel.cap.plm.engineering-change.contains.cap.plm.engineering-change.release@1",
+    "rel.cap.plm.engineering-change.release.has-scenario.scn.plm.engineering-change.release@1",
+    "rel.scn.plm.engineering-change.release.realized-by.fn.plm.engineering-change.release@1",
+    "rel.rule.plm.engineering-change.release.governs.fn.plm.engineering-change.release@1",
+    "rel.ux.plm.engineering-change.release.related-to.fn.plm.engineering-change.release@1",
+    "rel.cap.plm.engineering-change.contains.cap.plm.engineering-change.handoff@1",
+    "rel.cap.plm.engineering-change.handoff.has-scenario.scn.plm.engineering-change.handoff@1",
+    "rel.scn.plm.engineering-change.handoff.realized-by.fn.plm.engineering-change.handoff@1",
+    "rel.rule.plm.engineering-change.handoff.governs.fn.plm.engineering-change.handoff@1",
+    "rel.ux.plm.engineering-change.handoff.related-to.fn.plm.engineering-change.handoff@1",
+    "rel.model.plm.engineering-change.related-to.flow.plm.engineering-change@1",
+    "rel.metric.plm.engineering-change.related-to.flow.plm.engineering-change@1",
+    "rel.access.plm.engineering-change.related-to.flow.plm.engineering-change@1",
+    "rel.check.plm.engineering-change.related-to.flow.plm.engineering-change@1",
+    "rel.tech.plm.engineering-change.related-to.flow.plm.engineering-change@1",
+    "rel.case.plm.engineering-change.sources.related-to.flow.plm.engineering-change@1",
+    "rel.scn.plm.engineering-change.impact.related-to.flow.plm.engineering-change@1",
+    "rel.scn.plm.engineering-change.release.related-to.flow.plm.engineering-change@1",
+    "rel.scn.plm.engineering-change.handoff.related-to.flow.plm.engineering-change@1",
+    "rel.check.plm.engineering-change.related-to.rule.plm.engineering-change.handoff@1",
+    "rel.cap.plm.engineering-change.requires.cap.p2m.bom-route@1",
+    "rel.flow.plm.engineering-change.related-to.flow.manufacturing.aps-scheduling@1",
+    "rel.flow.plm.engineering-change.related-to.flow.p2m.plan-to-manufacture@1",
+    "rel.case.plm.engineering-change.switch.related-to.check.plm.engineering-change@1",
+    "rel.case.plm.engineering-change.switch.related-to.flow.plm.engineering-change@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "工厂业务核验需提供真实工程变更单、旧料处置规程、工单状态映射、ERP/MES 接口回执和现场验证结果。",
+    "旧料用完、批次或序列号生效、多厂、多级 BOM 同步、已生产后召回以及合规审批单列取证。",
+    "物料和制造 BOM 的发布契约、时区及净用量损耗由工厂负责确认。"
+  ]
+}

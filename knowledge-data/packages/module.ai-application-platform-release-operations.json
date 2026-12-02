@@ -1,0 +1,146 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-81",
+  "id": "pkg.module.ai-application-platform-release-operations",
+  "version": 1,
+  "kind": "MODULE",
+  "title": "AI 应用发布与运行运营系统研究包",
+  "owner": "专题编辑角色",
+  "use": "RESEARCH",
+  "scope": "企业内部的只读 AI 知识助手，覆盖工作流草稿、渠道发布、新会话验收、调用排查和模型用量估算。",
+  "members": [
+    {
+      "ref": "cap.ai-platform.release-operations@1",
+      "role": "REQUIRED",
+      "reason": "按本模块操作、设计和验收任务引用。"
+    },
+    {
+      "ref": "cap.ai-platform.publish-version@1",
+      "role": "REQUIRED",
+      "reason": "按本模块操作、设计和验收任务引用。"
+    },
+    {
+      "ref": "cap.ai-platform.trace-run@1",
+      "role": "REQUIRED",
+      "reason": "按本模块操作、设计和验收任务引用。"
+    },
+    {
+      "ref": "scn.ai-platform.release-verification@1",
+      "role": "REQUIRED",
+      "reason": "按本模块操作、设计和验收任务引用。"
+    },
+    {
+      "ref": "scn.ai-platform.trace-fallback@1",
+      "role": "REQUIRED",
+      "reason": "按本模块操作、设计和验收任务引用。"
+    },
+    {
+      "ref": "fn.ai-platform.confirm-channel-release@1",
+      "role": "REQUIRED",
+      "reason": "按本模块操作、设计和验收任务引用。"
+    },
+    {
+      "ref": "fn.ai-platform.inspect-run-receipts@1",
+      "role": "REQUIRED",
+      "reason": "按本模块操作、设计和验收任务引用。"
+    },
+    {
+      "ref": "rule.ai-platform.channel-live-version@1",
+      "role": "REQUIRED",
+      "reason": "按本模块操作、设计和验收任务引用。"
+    },
+    {
+      "ref": "rule.ai-platform.unknown-attempt@1",
+      "role": "REQUIRED",
+      "reason": "按本模块操作、设计和验收任务引用。"
+    },
+    {
+      "ref": "rule.ai-platform.log-content-scope@1",
+      "role": "REQUIRED",
+      "reason": "按本模块操作、设计和验收任务引用。"
+    },
+    {
+      "ref": "ux.ai-platform.release-console@1",
+      "role": "REQUIRED",
+      "reason": "按本模块操作、设计和验收任务引用。"
+    },
+    {
+      "ref": "ux.ai-platform.run-log@1",
+      "role": "REQUIRED",
+      "reason": "按本模块操作、设计和验收任务引用。"
+    },
+    {
+      "ref": "model.ai-platform.release-run@1",
+      "role": "REQUIRED",
+      "reason": "按本模块操作、设计和验收任务引用。"
+    },
+    {
+      "ref": "metric.ai-platform.estimated-invocation-cost@1",
+      "role": "REQUIRED",
+      "reason": "按本模块操作、设计和验收任务引用。"
+    },
+    {
+      "ref": "case.ai-platform.release-products@1",
+      "role": "OPTIONAL",
+      "reason": "按本模块操作、设计和验收任务引用。"
+    },
+    {
+      "ref": "flow.ai-platform.release-operations@1",
+      "role": "REQUIRED",
+      "reason": "按本模块操作、设计和验收任务引用。"
+    },
+    {
+      "ref": "access.ai-platform.runtime-evidence@1",
+      "role": "REQUIRED",
+      "reason": "按本模块操作、设计和验收任务引用。"
+    },
+    {
+      "ref": "check.ai-platform.published-channel-verification@1",
+      "role": "REQUIRED",
+      "reason": "按本模块操作、设计和验收任务引用。"
+    },
+    {
+      "ref": "tech.ai-platform.correlate-runtime-receipts@1",
+      "role": "REQUIRED",
+      "reason": "按本模块操作、设计和验收任务引用。"
+    },
+    {
+      "ref": "check.saas.seat-usage-invoice-replay@1",
+      "role": "OPTIONAL",
+      "reason": "用量重放与费用对账交接参考。"
+    },
+    {
+      "ref": "ux.integration.app-transition.migration@1",
+      "role": "OPTIONAL",
+      "reason": "已有应用版本异常处理页面的复用参考。"
+    }
+  ],
+  "relations": [
+    "rel.cap.ai-platform.release-operations.contains.cap.ai-platform.publish-version@1",
+    "rel.cap.ai-platform.release-operations.contains.cap.ai-platform.trace-run@1",
+    "rel.cap.ai-platform.publish-version.has-scenario.scn.ai-platform.release-verification@1",
+    "rel.cap.ai-platform.trace-run.has-scenario.scn.ai-platform.trace-fallback@1",
+    "rel.scn.ai-platform.release-verification.realized-by.fn.ai-platform.confirm-channel-release@1",
+    "rel.scn.ai-platform.trace-fallback.realized-by.fn.ai-platform.inspect-run-receipts@1",
+    "rel.rule.ai-platform.channel-live-version.governs.fn.ai-platform.confirm-channel-release@1",
+    "rel.rule.ai-platform.unknown-attempt.governs.fn.ai-platform.inspect-run-receipts@1",
+    "rel.rule.ai-platform.log-content-scope.governs.fn.ai-platform.inspect-run-receipts@1",
+    "rel.ux.ai-platform.release-console.related-to.fn.ai-platform.confirm-channel-release@1",
+    "rel.ux.ai-platform.run-log.related-to.fn.ai-platform.inspect-run-receipts@1",
+    "rel.flow.ai-platform.release-operations.related-to.cap.ai-platform.release-operations@1",
+    "rel.model.ai-platform.release-run.related-to.flow.ai-platform.release-operations@1",
+    "rel.metric.ai-platform.estimated-invocation-cost.related-to.fn.ai-platform.inspect-run-receipts@1",
+    "rel.access.ai-platform.runtime-evidence.related-to.ux.ai-platform.run-log@1",
+    "rel.check.ai-platform.published-channel-verification.related-to.flow.ai-platform.release-operations@1",
+    "rel.case.ai-platform.release-products.related-to.cap.ai-platform.release-operations@1",
+    "rel.tech.ai-platform.correlate-runtime-receipts.related-to.fn.ai-platform.inspect-run-receipts@1",
+    "rel.flow.ai-platform.release-operations.related-to.check.saas.seat-usage-invoice-replay@1",
+    "rel.rule.ai-platform.channel-live-version.related-to.ux.integration.app-transition.migration@1"
+  ],
+  "dependsOn": [],
+  "gaps": [
+    "用户渠道、套餐、租户与地区差异须从目标产品和实际合同核定。真实用户试点与领域核验待完成。",
+    "计费出账、运行时配额并发、Agent 工具写操作、知识增量重索引及市场运营在后续任务独立深化。"
+  ],
+  "reviewTrigger": "渠道发布、价格、权限或来源发生变化时复核"
+}

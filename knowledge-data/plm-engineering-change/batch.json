@@ -1,0 +1,1101 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-81",
+  "batchId": "batch.plm-engineering-change",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "cap.plm.engineering-change",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "单厂 PLM 工程变更与生产换版",
+      "summary": "工程变更协调员管理经批准的物料清单修订，生产与计划岗位根据生效条件和接收回执切换指定订单。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.plm",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单厂离散装配中，工程物料及设计物料清单从受控修订、影响评估到发布日期，再与 ERP 制造版本、APS 排程引用、MES 作业版本逐岗交接。案例限定 A1 工厂按日期切换的普通装配件。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "把受控工程基线经影响评估、批准和生产交接转成可追溯的制造版本。",
+        "boundary": "PLM 保有工程物料、设计物料清单、图文档及批准记录。ERP 保有制造清单和计划工单；MES 保有执行快照、报工与领料引用。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "工程变更协调员管理经批准的物料清单修订，生产与计划岗位根据生效条件和接收回执切换指定订单。"
+        }
+      ]
+    },
+    {
+      "id": "case.plm.engineering-change.sources",
+      "version": 1,
+      "type": "CASE",
+      "title": "工程变更产品操作与实现对照",
+      "summary": "比较金蝶云、Dynamics 365、Odoo 和 ERPNext 对影响评估、发布、版本冲突与工单用版的做法。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.plm",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单厂离散装配中，工程物料及设计物料清单从受控修订、影响评估到发布日期，再与 ERP 制造版本、APS 排程引用、MES 作业版本逐岗交接。案例限定 A1 工厂按日期切换的普通装配件。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "对同一设计清单修订，先分清工程变更工作流、本地制造结构接收、并行改动冲突和在途工单处置。",
+        "observation": "金蝶手册描述按策略下推和单据评估。Dynamics 365 展示工程公司与接收公司的分别操作。Odoo 允许并行 ECO 跟进生产清单基线。ERPNext 替换工具的后台状态和工单 BOM 引用是不同操作观察。",
+        "limits": "金蝶页面未标识具体版本。Dynamics 365 演练使用手动接受，产品支持自动配置。Odoo 现有工单实际更新边界及各厂商外部 MES 正式回执须单独验证。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "金蝶设计变更申请可以引入变更对象并评估库存、采购和生产等受影响凭证。手册分别限制立即、按日期和用完旧料策略支持的 BOM 行操作。",
+          "evidence": [
+            {
+              "source": "src.kingdee.plm-design-change",
+              "locator": "§3 变更申请单，§4 变更单及 BOM 下推策略",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Dynamics 365 操作演练展示工程版本和清单获准激活，运营公司在待接受列表审核发布明细并执行接受。",
+          "evidence": [
+            {
+              "source": "src.microsoft.d365-engineering-change-walkthrough",
+              "locator": "Create a new engineering product，Review and accept the product before you release it in the local company",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Dynamics 365 接受可设置自动或人工；人工接收范围与激活、审批、有效时间的调整按发布配置办理。",
+          "evidence": [
+            {
+              "source": "src.microsoft.d365-release-product-structure",
+              "locator": "Automatic product acceptance、Manual product acceptance、Review each product when you release it",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c4",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Odoo 文档描述较早创建的并行工程变更遇到生产清单更新后，可查看之前的差异并重新基于当前清单。",
+          "evidence": [
+            {
+              "source": "src.odoo.plm-bom-version-v19",
+              "locator": "Apply rebase 的两个并行 ECO 示例",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c5",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Odoo 可以配置 ECO 的审批阶段、执行变更的阶段及无应用动作的关闭阶段。",
+          "evidence": [
+            {
+              "source": "src.odoo.plm-eco-stages-v19",
+              "locator": "Verification stages、Closing stages",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c6",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "ERPNext v15 校验新旧清单物料一致、新清单已提交且启用、公司与币种一致。提交后排后台替换任务，日志记录执行状态。",
+          "evidence": [
+            {
+              "source": "src.erpnext.bom-update-log-v15",
+              "locator": "validate_bom_items L80–L99、on_submit L118–L128、run_replace_bom_job L139–L156",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c7",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "ERPNext v15 的工单方法读取该单引用的 BOM，按工单数量和是否多级展开形成物料需求，并加载工序。",
+          "evidence": [
+            {
+              "source": "src.erpnext.work-order-bom-read-v15",
+              "locator": "get_items_and_operations_from_bom L1434–L1442、set_required_items L1459–L1471",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cap.plm.engineering-change.impact",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "评估工程变更影响",
+      "summary": "保存基线 R06 的影响快照。W40 与 W20 两单未下达，共 60 件进入候选换版范围。W30 生产中，30 件保留在 A1 的 R06 执行范围。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.plm",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单厂离散装配中，工程物料及设计物料清单从受控修订、影响评估到发布日期，再与 ERP 制造版本、APS 排程引用、MES 作业版本逐岗交接。案例限定 A1 工厂按日期切换的普通装配件。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "保存基线 R06 的影响快照。W40 与 W20 两单未下达，共 60 件进入候选换版范围。W30 生产中，30 件保留在 A1 的 R06 执行范围。",
+        "boundary": "申请绑定当前工程基线和评估批次；采购、仓库或 MES 查不到权威数据时，与对应岗位确认后再冻结切换范围。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "保存基线 R06 的影响快照。W40 与 W20 两单未下达，共 60 件进入候选换版范围。W30 生产中，30 件保留在 A1 的 R06 执行范围。"
+        }
+      ]
+    },
+    {
+      "id": "scn.plm.engineering-change.impact",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "评估工程变更影响演练",
+      "summary": "A1 工厂 BRACKET-A 的现场装配反馈触发 ECR-83，申请由旧夹扣更换为新夹扣。此时设计 EBOM R06、制造 BOM MB-61 在用。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.plm",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单厂离散装配中，工程物料及设计物料清单从受控修订、影响评估到发布日期，再与 ERP 制造版本、APS 排程引用、MES 作业版本逐岗交接。案例限定 A1 工厂按日期切换的普通装配件。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "构拟案例。设计工程师与变更协调员。A1 工厂 BRACKET-A 的现场装配反馈触发 ECR-83，申请由旧夹扣更换为新夹扣。此时设计 EBOM R06、制造 BOM MB-61 在用。",
+        "path": "先比较旧夹扣、新夹扣的用量和单位，再追查使用该行的父项、开放采购、旧库存与订单状态。计划、仓库和车间分别确认本岗对象，将签认、待核和实际处置记录到影响行。",
+        "outcome": "保存基线 R06 的影响快照。W40 与 W20 两单未下达，共 60 件进入候选换版范围。W30 生产中，30 件保留在 A1 的 R06 执行范围。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "A1 工厂 BRACKET-A 的现场装配反馈触发 ECR-83，申请由旧夹扣更换为新夹扣。此时设计 EBOM R06、制造 BOM MB-61 在用。"
+        }
+      ]
+    },
+    {
+      "id": "fn.plm.engineering-change.impact",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "提交影响评估",
+      "summary": "生成评估快照和按订单拆分的切换范围",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.plm",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单厂离散装配中，工程物料及设计物料清单从受控修订、影响评估到发布日期，再与 ERP 制造版本、APS 排程引用、MES 作业版本逐岗交接。案例限定 A1 工厂按日期切换的普通装配件。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "变更来源与原因、物料主键、当前 EBOM 版本、父项使用清单、开放采购及库存和工单快照。",
+        "behavior": "先比较旧夹扣、新夹扣的用量和单位，再追查使用该行的父项、开放采购、旧库存与订单状态。计划、仓库和车间分别确认本岗对象，将签认、待核和实际处置记录到影响行。",
+        "outcome": "保存基线 R06 的影响快照。W40 与 W20 两单未下达，共 60 件进入候选换版范围。W30 生产中，30 件保留在 A1 的 R06 执行范围。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "生成评估快照和按订单拆分的切换范围"
+        }
+      ]
+    },
+    {
+      "id": "rule.plm.engineering-change.impact",
+      "version": 1,
+      "type": "RULE",
+      "title": "评估工程变更影响条件",
+      "summary": "按未下达与已执行分别形成切换与保留行。已有领退料和报工沿原版追溯，工程变更协调员把需额外处置的实物交给原业务岗位。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.plm",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单厂离散装配中，工程物料及设计物料清单从受控修订、影响评估到发布日期，再与 ERP 制造版本、APS 排程引用、MES 作业版本逐岗交接。案例限定 A1 工厂按日期切换的普通装配件。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "申请绑定当前工程基线和评估批次；采购、仓库或 MES 查不到权威数据时，与对应岗位确认后再冻结切换范围。",
+        "decision": "按未下达与已执行分别形成切换与保留行。已有领退料和报工沿原版追溯，工程变更协调员把需额外处置的实物交给原业务岗位。",
+        "counterexample": "审批前发现基线被另一变更改写时，标记冲突，重新计算差异和受影响范围，并提交新版复核。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按未下达与已执行分别形成切换与保留行。已有领退料和报工沿原版追溯，工程变更协调员把需额外处置的实物交给原业务岗位。"
+        },
+        {
+          "id": "c2",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "审批前发现基线被另一变更改写时，标记冲突，重新计算差异和受影响范围，并提交新版复核。"
+        }
+      ]
+    },
+    {
+      "id": "ux.plm.engineering-change.impact",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "申请及影响评估",
+      "summary": "生成评估快照和按订单拆分的切换范围",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.plm",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单厂离散装配中，工程物料及设计物料清单从受控修订、影响评估到发布日期，再与 ERP 制造版本、APS 排程引用、MES 作业版本逐岗交接。案例限定 A1 工厂按日期切换的普通装配件。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "评估工程变更影响",
+        "navigation": "PLM / 工程变更 / 申请及影响评估",
+        "layout": "上方保留适用厂区、工程变更和当前版本。中心并列核对版本、订单范围与状态，失败原因和下一步随行展示。",
+        "elements": "变更申请与原因用于记录设计调整的来源单和责任岗位；物料与工程基线用于确定比较起点和适用工厂；受影响订单与状态用于逐单标明计划、领料、报工和依据；处置与签认用于对旧料、采购和在制指定责任及截止时间",
+        "actions": "提交影响评估",
+        "states": "审批前发现基线被另一变更改写时，标记冲突，重新计算差异和受影响范围，并提交新版复核。",
+        "permissions": "设计工程师可起草，变更协调员核对全厂影响，计划与仓库在各自范围确认影响行。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "生成评估快照和按订单拆分的切换范围"
+        }
+      ]
+    },
+    {
+      "id": "cap.plm.engineering-change.release",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "审核材料清单修订并发布",
+      "summary": "EC-441 从批准进入已发送，生成 A1 的发布记录和两条下游回执行，可追溯批准人、版本、内容指纹及当时使用的映射。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.plm",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单厂离散装配中，工程物料及设计物料清单从受控修订、影响评估到发布日期，再与 ERP 制造版本、APS 排程引用、MES 作业版本逐岗交接。案例限定 A1 工厂按日期切换的普通装配件。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "EC-441 从批准进入已发送，生成 A1 的发布记录和两条下游回执行，可追溯批准人、版本、内容指纹及当时使用的映射。",
+        "boundary": "批准件、设计版本、设计到制造映射及切换时点齐全，且同厂同产品目标版本在该范围的有效期没有冲突。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "EC-441 从批准进入已发送，生成 A1 的发布记录和两条下游回执行，可追溯批准人、版本、内容指纹及当时使用的映射。"
+        }
+      ]
+    },
+    {
+      "id": "scn.plm.engineering-change.release",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "审核材料清单修订并发布演练",
+      "summary": "ECR-83 影响评估完成，EC-441 生成目标 EBOM R07，制造工程把映射结果登记为 A1 的制造 BOM MB-62 和作业指令 WI-07。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.plm",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单厂离散装配中，工程物料及设计物料清单从受控修订、影响评估到发布日期，再与 ERP 制造版本、APS 排程引用、MES 作业版本逐岗交接。案例限定 A1 工厂按日期切换的普通装配件。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "构拟案例。制造工程师、审批人与发布协调员。ECR-83 影响评估完成，EC-441 生成目标 EBOM R07，制造工程把映射结果登记为 A1 的制造 BOM MB-62 和作业指令 WI-07。",
+        "path": "复核物料单位、替换行、图纸与装配说明；核对制造 BOM 对同一部件的映射、批准生效日期并锁定发布版本。按厂区、目标、有效时间和对象范围分别生成 ERP/MES 请求。",
+        "outcome": "EC-441 从批准进入已发送，生成 A1 的发布记录和两条下游回执行，可追溯批准人、版本、内容指纹及当时使用的映射。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "ECR-83 影响评估完成，EC-441 生成目标 EBOM R07，制造工程把映射结果登记为 A1 的制造 BOM MB-62 和作业指令 WI-07。"
+        }
+      ]
+    },
+    {
+      "id": "fn.plm.engineering-change.release",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "提交指定版本发布",
+      "summary": "显示 ERP 和 MES 独立的原键与回执状态",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.plm",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单厂离散装配中，工程物料及设计物料清单从受控修订、影响评估到发布日期，再与 ERP 制造版本、APS 排程引用、MES 作业版本逐岗交接。案例限定 A1 工厂按日期切换的普通装配件。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "旧与目标 EBOM、制造清单和作业指令映射、厂区和时区、签认的影响快照、生效时点。",
+        "behavior": "复核物料单位、替换行、图纸与装配说明；核对制造 BOM 对同一部件的映射、批准生效日期并锁定发布版本。按厂区、目标、有效时间和对象范围分别生成 ERP/MES 请求。",
+        "outcome": "EC-441 从批准进入已发送，生成 A1 的发布记录和两条下游回执行，可追溯批准人、版本、内容指纹及当时使用的映射。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "显示 ERP 和 MES 独立的原键与回执状态"
+        }
+      ]
+    },
+    {
+      "id": "rule.plm.engineering-change.release",
+      "version": 1,
+      "type": "RULE",
+      "title": "审核材料清单修订并发布条件",
+      "summary": "允许发布冻结快照，最早生效时点为约定厂区时间。运行中的订单保留原版本快照，跨越厂区或有效区间的订单另评。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.plm",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单厂离散装配中，工程物料及设计物料清单从受控修订、影响评估到发布日期，再与 ERP 制造版本、APS 排程引用、MES 作业版本逐岗交接。案例限定 A1 工厂按日期切换的普通装配件。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "批准件、设计版本、设计到制造映射及切换时点齐全，且同厂同产品目标版本在该范围的有效期没有冲突。",
+        "decision": "允许发布冻结快照，最早生效时点为约定厂区时间。运行中的订单保留原版本快照，跨越厂区或有效区间的订单另评。",
+        "counterexample": "审批后的结构、范围或日期变化须创建新批次和签认依据；失效或取消记录保留父版本及操作人。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "允许发布冻结快照，最早生效时点为约定厂区时间。运行中的订单保留原版本快照，跨越厂区或有效区间的订单另评。"
+        },
+        {
+          "id": "c2",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "审批后的结构、范围或日期变化须创建新批次和签认依据；失效或取消记录保留父版本及操作人。"
+        }
+      ]
+    },
+    {
+      "id": "ux.plm.engineering-change.release",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "工程变更单与版本发布",
+      "summary": "显示 ERP 和 MES 独立的原键与回执状态",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.plm",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单厂离散装配中，工程物料及设计物料清单从受控修订、影响评估到发布日期，再与 ERP 制造版本、APS 排程引用、MES 作业版本逐岗交接。案例限定 A1 工厂按日期切换的普通装配件。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "审核材料清单修订并发布",
+        "navigation": "PLM / 工程变更 / 工程变更单与版本发布",
+        "layout": "上方保留适用厂区、工程变更和当前版本。中心并列核对版本、订单范围与状态，失败原因和下一步随行展示。",
+        "elements": "变更单和审批修订用于记录范围签认以及回查入口；工程与制造版本映射用于把设计版本、生产物料清单和作业指令并列显示；厂区生效时点用于用厂区时区判定新工单的适用时点；差异行及单位用于生产工程核对替代物料、用量和损耗是否一致",
+        "actions": "提交指定版本发布",
+        "states": "审批后的结构、范围或日期变化须创建新批次和签认依据；失效或取消记录保留父版本及操作人。",
+        "permissions": "制造工程师编制映射，指定审批人批准变更，发布协调员发送已批准快照，记录职责与厂区。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "显示 ERP 和 MES 独立的原键与回执状态"
+        }
+      ]
+    },
+    {
+      "id": "cap.plm.engineering-change.handoff",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "对账接收回执并确认换版",
+      "summary": "到达有效时点并取得双端匹配的业务回执后，释放 W40 和 W20 到可排产，60 件展开 120 个新夹扣；已开工 W30 仍引用 R06，30 件对应 60 个旧夹扣的原需求。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.plm",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单厂离散装配中，工程物料及设计物料清单从受控修订、影响评估到发布日期，再与 ERP 制造版本、APS 排程引用、MES 作业版本逐岗交接。案例限定 A1 工厂按日期切换的普通装配件。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "到达有效时点并取得双端匹配的业务回执后，释放 W40 和 W20 到可排产，60 件展开 120 个新夹扣；已开工 W30 仍引用 R06，30 件对应 60 个旧夹扣的原需求。",
+        "boundary": "厂区、目标版本、行范围和指纹与原发布键一致，ERP 与 MES 均业务确认且达到生效时点，并复核订单仍未下达。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "到达有效时点并取得双端匹配的业务回执后，释放 W40 和 W20 到可排产，60 件展开 120 个新夹扣；已开工 W30 仍引用 R06，30 件对应 60 个旧夹扣的原需求。"
+        }
+      ]
+    },
+    {
+      "id": "scn.plm.engineering-change.handoff",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "对账接收回执并确认换版演练",
+      "summary": "ERP 已接受 A1 的 MB-62，MES 返回缺作业指令 WI-07。W40、W20 尚待换版，W30 已在 R06 下开工。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.plm",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单厂离散装配中，工程物料及设计物料清单从受控修订、影响评估到发布日期，再与 ERP 制造版本、APS 排程引用、MES 作业版本逐岗交接。案例限定 A1 工厂按日期切换的普通装配件。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "构拟案例。发布协调员、ERP 主数据岗与 MES 主管。ERP 已接受 A1 的 MB-62，MES 返回缺作业指令 WI-07。W40、W20 尚待换版，W30 已在 R06 下开工。",
+        "path": "使用 ERP 与 MES 各自的原键查询并核对生产范围、内容指纹和生效时间。MES 主管补齐目标侧映射后，协调员只批准重送已确认拒绝的 MES 行，记录尝试号及回执。",
+        "outcome": "到达有效时点并取得双端匹配的业务回执后，释放 W40 和 W20 到可排产，60 件展开 120 个新夹扣；已开工 W30 仍引用 R06，30 件对应 60 个旧夹扣的原需求。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "ERP 已接受 A1 的 MB-62，MES 返回缺作业指令 WI-07。W40、W20 尚待换版，W30 已在 R06 下开工。"
+        }
+      ]
+    },
+    {
+      "id": "fn.plm.engineering-change.handoff",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "查询原键并确认换版",
+      "summary": "按订单回显待核和可用制造版本",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.plm",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单厂离散装配中，工程物料及设计物料清单从受控修订、影响评估到发布日期，再与 ERP 制造版本、APS 排程引用、MES 作业版本逐岗交接。案例限定 A1 工厂按日期切换的普通装配件。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "厂区、变更单和目标版本、原发布业务键、消息尝试号、每目标接收状态和实际工单状态。",
+        "behavior": "使用 ERP 与 MES 各自的原键查询并核对生产范围、内容指纹和生效时间。MES 主管补齐目标侧映射后，协调员只批准重送已确认拒绝的 MES 行，记录尝试号及回执。",
+        "outcome": "到达有效时点并取得双端匹配的业务回执后，释放 W40 和 W20 到可排产，60 件展开 120 个新夹扣；已开工 W30 仍引用 R06，30 件对应 60 个旧夹扣的原需求。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按订单回显待核和可用制造版本"
+        }
+      ]
+    },
+    {
+      "id": "rule.plm.engineering-change.handoff",
+      "version": 1,
+      "type": "RULE",
+      "title": "对账接收回执并确认换版条件",
+      "summary": "只切换满足条件的订单行。接受一端时保持部分接收；MES 否决或超时的行保留待核，新版不得作为派工指令。已开工订单继续用原版。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.plm",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单厂离散装配中，工程物料及设计物料清单从受控修订、影响评估到发布日期，再与 ERP 制造版本、APS 排程引用、MES 作业版本逐岗交接。案例限定 A1 工厂按日期切换的普通装配件。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "厂区、目标版本、行范围和指纹与原发布键一致，ERP 与 MES 均业务确认且达到生效时点，并复核订单仍未下达。",
+        "decision": "只切换满足条件的订单行。接受一端时保持部分接收；MES 否决或超时的行保留待核，新版不得作为派工指令。已开工订单继续用原版。",
+        "counterexample": "超时先按原发布业务键查询；同内容确认拒绝后修复目标侧映射并授权重试。发布内容或范围有实质改动时重新审批并生成新业务键。重复或迟到的旧回执留存审计。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "只切换满足条件的订单行。接受一端时保持部分接收；MES 否决或超时的行保留待核，新版不得作为派工指令。已开工订单继续用原版。"
+        },
+        {
+          "id": "c2",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "超时先按原发布业务键查询；同内容确认拒绝后修复目标侧映射并授权重试。发布内容或范围有实质改动时重新审批并生成新业务键。重复或迟到的旧回执留存审计。"
+        }
+      ]
+    },
+    {
+      "id": "ux.plm.engineering-change.handoff",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "版本回执与异常",
+      "summary": "按订单回显待核和可用制造版本",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.plm",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单厂离散装配中，工程物料及设计物料清单从受控修订、影响评估到发布日期，再与 ERP 制造版本、APS 排程引用、MES 作业版本逐岗交接。案例限定 A1 工厂按日期切换的普通装配件。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "对账接收回执并确认换版",
+        "navigation": "PLM / 生产交接 / 版本回执与异常",
+        "layout": "上方保留适用厂区、工程变更和当前版本。中心并列核对版本、订单范围与状态，失败原因和下一步随行展示。",
+        "elements": "原发布键用于保留单据、厂区、目标及冻结范围的关联依据；接收状态与有效版本用于分别展示接受、具因拒绝、超时待查及原回执；订单快照与候选版本用于批准切换前再核强制保留行；尝试记录与负责人用于记录提交时间、失败原因、原键和 MES 接管人",
+        "actions": "查询原键并确认换版",
+        "states": "超时先按原发布业务键查询；同内容确认拒绝后修复目标侧映射并授权重试。发布内容或范围有实质改动时重新审批并生成新业务键。重复或迟到的旧回执留存审计。",
+        "permissions": "ERP 主数据岗只确认本端版本，MES 主管只处理本厂执行映射，协调员对账及发起获准重试。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按订单回显待核和可用制造版本"
+        }
+      ]
+    },
+    {
+      "id": "model.plm.engineering-change",
+      "version": 1,
+      "type": "DOMAIN_MODEL",
+      "title": "工程基线、制造映射与版本回执",
+      "summary": "分开记录工程发布、各目标实际接收和工单使用版本，并以原发布键串起结果。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.plm",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单厂离散装配中，工程物料及设计物料清单从受控修订、影响评估到发布日期，再与 ERP 制造版本、APS 排程引用、MES 作业版本逐岗交接。案例限定 A1 工厂按日期切换的普通装配件。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "entities": "PLM 维护产品主数据、ECR、ECO、EBOM 与批准证据。制造工程确认 EBOM–MBOM／作业指令映射，ERP 维护制造清单、MRP 及生产订单。APS 使用已允许的制造版本，MES 维护执行快照、工序和实际报工。",
+        "identity": "设计以产品、修订识别，制造清单以厂区、产品、制造修订与有效期识别。发布以厂区、变更单、目标修订、下游系统及冻结订单范围识别。尝试号从属于发布键，内容指纹保持随该键稳定。",
+        "invariants": "原工单版本和执行凭证可追溯。下游同键同内容返回业务结果。同键不同内容进入冲突，实质变动需重新批准。有效期和目标回执分别成立后才能按范围判定换版资格。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "分开记录工程发布、各目标实际接收和工单使用版本，并以原发布键串起结果。"
+        }
+      ]
+    },
+    {
+      "id": "metric.plm.engineering-change",
+      "version": 1,
+      "type": "METRIC",
+      "title": "工程变更接收进度与订单用量差异",
+      "summary": "按指定工厂和原发布范围计算有效接收，另按订单实际采用版本展开计划用量。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.plm",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单厂离散装配中，工程物料及设计物料清单从受控修订、影响评估到发布日期，再与 ERP 制造版本、APS 排程引用、MES 作业版本逐岗交接。案例限定 A1 工厂按日期切换的普通装配件。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "population": "按同一厂区、变更单、目标版本与同一冻结订单范围计算。构拟 EC-441 有 ERP 与 MES 两个必需回执；换版候选是 W40 与 W20 两个未下达订单。",
+        "calculation": "首次收到 ERP 业务接受且 MES 拒绝时，有效接收 1÷2＝50%，可换版 0÷60＝0%。两端匹配并达到生效时点后为 2÷2＝100%，可换版 60÷60＝100%，计划新夹扣用量 (40＋20)×2＝120 个。W30 的旧夹扣原计划 30×2＝60 个。",
+        "exclusions": "同一目标同一范围的重试与通知去重；超时、消息传输成功和迟到旧版本回执排除出有效接受。构拟用量假设零损耗，实际领用以仓库和工单原凭证为准。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按指定工厂和原发布范围计算有效接收，另按订单实际采用版本展开计划用量。"
+        }
+      ]
+    },
+    {
+      "id": "flow.plm.engineering-change",
+      "version": 1,
+      "type": "FLOW",
+      "title": "PLM 工程变更从设计发布到生产换版",
+      "summary": "按影响评估、发布及双端接收逐步确认在制工单和新工单分别用哪个版本。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.plm",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单厂离散装配中，工程物料及设计物料清单从受控修订、影响评估到发布日期，再与 ERP 制造版本、APS 排程引用、MES 作业版本逐岗交接。案例限定 A1 工厂按日期切换的普通装配件。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "由 ECR-83 启动影响评估，EC-441 将 A1 工厂的 BRACKET-A 从设计 R06 修订到 R07；生产端以 ERP、MES 业务回执及生效时点确认可换版范围。",
+        "steps": "评估工程变更影响；审核材料清单修订并发布；对账接收回执并确认换版",
+        "branches": "基线冲突时对新基线重新评估。ERP 已接受、MES 未确认时保持部分接收。实体范围或发布时间变化须生成新发布对象。已开工、领料或报工项沿原工单保留，质量及库存纠正按权威凭证处理。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按影响评估、发布及双端接收逐步确认在制工单和新工单分别用哪个版本。"
+        }
+      ]
+    },
+    {
+      "id": "access.plm.engineering-change",
+      "version": 1,
+      "type": "ACCESS_PATTERN",
+      "title": "工程变更审核与生产回执职责",
+      "summary": "工程、制造、车间按厂区和本系统权威权限提交可追溯结果。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.plm",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单厂离散装配中，工程物料及设计物料清单从受控修订、影响评估到发布日期，再与 ERP 制造版本、APS 排程引用、MES 作业版本逐岗交接。案例限定 A1 工厂按日期切换的普通装配件。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "subjects": "设计工程师、变更协调员、制造工程师、配置的审批人、ERP 主数据岗、MES 主管、只读追溯岗。",
+        "policy": "作者能提报并查本厂变更；指定审批人在批准清单及对象范围内签认；发布协调员仅发送已批准快照。ERP 与 MES 岗位分别确认本系统端的范围和结果，越范围走授权流程。",
+        "denials": "设计发布者不得代 ERP/MES 写接受状态。重试权限不包含更改批准基线、已领料凭证、已报工工序和已完工数量。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "工程、制造、车间按厂区和本系统权威权限提交可追溯结果。"
+        }
+      ]
+    },
+    {
+      "id": "check.plm.engineering-change",
+      "version": 1,
+      "type": "CHECK",
+      "title": "EC-441 工程换版部分接收及重复回执验收",
+      "summary": "以工单用版、双端回执和实际生效时间验收工程变更交接。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.plm",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单厂离散装配中，工程物料及设计物料清单从受控修订、影响评估到发布日期，再与 ERP 制造版本、APS 排程引用、MES 作业版本逐岗交接。案例限定 A1 工厂按日期切换的普通装配件。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "构拟 A1 工厂。BRACKET-A 从 R06／MB-61 到 R07／MB-62，每件两个夹扣，计划生效为 12 月 3 日 08:00 UTC+08:00。W40、W20 未下达，分别 40 和 20 件；W30 已开工，30 件。ERP 接受新版，MES 具因拒绝 WI-07 缺映射。",
+        "action": "先核版本与订单状态，读取 ERP 和 MES 原发布键；修复目标侧 WI-07 映射后只重送 MES，加入超时、重复返回、不同指纹、旧回执、未达生效时点和一单已开工等反例。",
+        "assertions": "ERP 接受、MES 缺失或拒绝时，2 个订单 60 件待核。两端结果相符且到期、两单仍未下达时，60 件切至 R07，计划 120 个新夹扣。W30 继续 R06，对应计划 60 个旧夹扣。重放无重复变更，旧回执保留审计，匹配范围与实际生效严格按订单复核。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "以工单用版、双端回执和实际生效时间验收工程变更交接。"
+        }
+      ]
+    },
+    {
+      "id": "tech.plm.engineering-change",
+      "version": 1,
+      "type": "TECHNIQUE",
+      "title": "工程发布原键和制造版本对账",
+      "summary": "对超时和部分接收保存原发布键，保持 ERP/MES 对自身状态负责。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.plm",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单厂离散装配中，工程物料及设计物料清单从受控修订、影响评估到发布日期，再与 ERP 制造版本、APS 排程引用、MES 作业版本逐岗交接。案例限定 A1 工厂按日期切换的普通装配件。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "fit": "PLM 与 ERP、MES 分别处理工程发布。传输与业务应用之间存在时间差，可能仅一端成功。",
+        "mechanism": "按厂、目标、冻结范围绑定发布键与内容指纹。保存独立最小回执，包括接收版本、有效时点、行范围及拒绝原因。网络超时先回读原请求。命中已知业务拒绝时核对是否需要新审批，目标数据可修复则复用原发布键并记录新的尝试。",
+        "tradeoff": "把接收状态细分到厂和对象范围能够收口影响，且依赖目标系统提供业务级回执。无从取得回执时进入人工复核；事后回退使用独立变更及其实际业务补偿。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "对超时和部分接收保存原发布键，保持 ERP/MES 对自身状态负责。"
+        }
+      ]
+    },
+    {
+      "id": "case.plm.engineering-change.switch",
+      "version": 1,
+      "type": "CASE",
+      "title": "构拟 EC-441 夹扣换版与在制品保留案例",
+      "summary": "把发布准备、部分接收和新旧工单用版放在同一可复算案例。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.plm",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单厂离散装配中，工程物料及设计物料清单从受控修订、影响评估到发布日期，再与 ERP 制造版本、APS 排程引用、MES 作业版本逐岗交接。案例限定 A1 工厂按日期切换的普通装配件。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "A1 单厂普通装配件，设计清单 R06→R07，同一行单位为个，每件两只夹扣。切换阈值为厂区时间 12 月 3 日 08:00。ERP 物料交接起初成功，MES 缺 WI-07；已开工工单已在用 R06。",
+        "observation": "W40 和 W20 共 60 件在恢复前待核。目标侧修复后仅重送原 MES 发布行，查到两端同版接受并到达生效时点后，60 件计划新夹扣 120 个。W30 的 30 件仍引用原版，原计划旧夹扣 60 个。",
+        "limits": "样例为构拟，假设同一厂区、单一 BOM 差异行、零损耗。目标侧映射的不同修订须重判审批。产品行为与实际工厂合同需要领域取证。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "把发布准备、部分接收和新旧工单用版放在同一可复算案例。"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.cap.plm.engineering-change.contains.cap.plm.engineering-change.impact",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.plm.engineering-change@1",
+      "target": "cap.plm.engineering-change.impact@1",
+      "reason": "同一工程变更主树内的岗位职责。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.plm.engineering-change.impact.has-scenario.scn.plm.engineering-change.impact",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.plm.engineering-change.impact@1",
+      "target": "scn.plm.engineering-change.impact@1",
+      "reason": "固定变化条件和可观察的工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.plm.engineering-change.impact.realized-by.fn.plm.engineering-change.impact",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.plm.engineering-change.impact@1",
+      "target": "fn.plm.engineering-change.impact@1",
+      "reason": "保留岗位的正常操作入口。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.plm.engineering-change.impact.governs.fn.plm.engineering-change.impact",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.plm.engineering-change.impact@1",
+      "target": "fn.plm.engineering-change.impact@1",
+      "reason": "按版本、范围及权限核对当前动作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.plm.engineering-change.impact.related-to.fn.plm.engineering-change.impact",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.plm.engineering-change.impact@1",
+      "target": "fn.plm.engineering-change.impact@1",
+      "reason": "让当前操作入口能回读执行条件。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.plm.engineering-change.contains.cap.plm.engineering-change.release",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.plm.engineering-change@1",
+      "target": "cap.plm.engineering-change.release@1",
+      "reason": "同一工程变更主树内的岗位职责。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.plm.engineering-change.release.has-scenario.scn.plm.engineering-change.release",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.plm.engineering-change.release@1",
+      "target": "scn.plm.engineering-change.release@1",
+      "reason": "固定变化条件和可观察的工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.plm.engineering-change.release.realized-by.fn.plm.engineering-change.release",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.plm.engineering-change.release@1",
+      "target": "fn.plm.engineering-change.release@1",
+      "reason": "保留岗位的正常操作入口。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.plm.engineering-change.release.governs.fn.plm.engineering-change.release",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.plm.engineering-change.release@1",
+      "target": "fn.plm.engineering-change.release@1",
+      "reason": "按版本、范围及权限核对当前动作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.plm.engineering-change.release.related-to.fn.plm.engineering-change.release",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.plm.engineering-change.release@1",
+      "target": "fn.plm.engineering-change.release@1",
+      "reason": "让当前操作入口能回读执行条件。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.plm.engineering-change.contains.cap.plm.engineering-change.handoff",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.plm.engineering-change@1",
+      "target": "cap.plm.engineering-change.handoff@1",
+      "reason": "同一工程变更主树内的岗位职责。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.plm.engineering-change.handoff.has-scenario.scn.plm.engineering-change.handoff",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.plm.engineering-change.handoff@1",
+      "target": "scn.plm.engineering-change.handoff@1",
+      "reason": "固定变化条件和可观察的工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.plm.engineering-change.handoff.realized-by.fn.plm.engineering-change.handoff",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.plm.engineering-change.handoff@1",
+      "target": "fn.plm.engineering-change.handoff@1",
+      "reason": "保留岗位的正常操作入口。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.plm.engineering-change.handoff.governs.fn.plm.engineering-change.handoff",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.plm.engineering-change.handoff@1",
+      "target": "fn.plm.engineering-change.handoff@1",
+      "reason": "按版本、范围及权限核对当前动作。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.plm.engineering-change.handoff.related-to.fn.plm.engineering-change.handoff",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.plm.engineering-change.handoff@1",
+      "target": "fn.plm.engineering-change.handoff@1",
+      "reason": "让当前操作入口能回读执行条件。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.model.plm.engineering-change.related-to.flow.plm.engineering-change",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "model.plm.engineering-change@1",
+      "target": "flow.plm.engineering-change@1",
+      "reason": "核对工程与执行主数据的权威归属。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.metric.plm.engineering-change.related-to.flow.plm.engineering-change",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "metric.plm.engineering-change@1",
+      "target": "flow.plm.engineering-change@1",
+      "reason": "按同一接收范围校验计数和数量。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.access.plm.engineering-change.related-to.flow.plm.engineering-change",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "access.plm.engineering-change@1",
+      "target": "flow.plm.engineering-change@1",
+      "reason": "校验工厂权限及回执职责。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.plm.engineering-change.related-to.flow.plm.engineering-change",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.plm.engineering-change@1",
+      "target": "flow.plm.engineering-change@1",
+      "reason": "用固定输入验证版本和重试条件。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.tech.plm.engineering-change.related-to.flow.plm.engineering-change",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "tech.plm.engineering-change@1",
+      "target": "flow.plm.engineering-change@1",
+      "reason": "将确认回执、冲突和超时转换成可恢复状态。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.case.plm.engineering-change.sources.related-to.flow.plm.engineering-change",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "case.plm.engineering-change.sources@1",
+      "target": "flow.plm.engineering-change@1",
+      "reason": "根据公开产品探索适用配置差异。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.plm.engineering-change.impact.related-to.flow.plm.engineering-change",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "scn.plm.engineering-change.impact@1",
+      "target": "flow.plm.engineering-change@1",
+      "reason": "对应工程变更交接中的固定岗位步骤。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.plm.engineering-change.release.related-to.flow.plm.engineering-change",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "scn.plm.engineering-change.release@1",
+      "target": "flow.plm.engineering-change@1",
+      "reason": "对应工程变更交接中的固定岗位步骤。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.plm.engineering-change.handoff.related-to.flow.plm.engineering-change",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "scn.plm.engineering-change.handoff@1",
+      "target": "flow.plm.engineering-change@1",
+      "reason": "对应工程变更交接中的固定岗位步骤。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.plm.engineering-change.related-to.rule.plm.engineering-change.handoff",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.plm.engineering-change@1",
+      "target": "rule.plm.engineering-change.handoff@1",
+      "reason": "验证只有确认接收的范围在生效条件满足后才允许换版。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.plm.engineering-change.requires.cap.p2m.bom-route",
+      "version": 1,
+      "type": "REQUIRES",
+      "source": "cap.plm.engineering-change@1",
+      "target": "cap.p2m.bom-route@1",
+      "reason": "复用制造计划的 BOM 展开与工艺约束。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "strength": "SOFT"
+    },
+    {
+      "id": "rel.flow.plm.engineering-change.related-to.flow.manufacturing.aps-scheduling",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.plm.engineering-change@1",
+      "target": "flow.manufacturing.aps-scheduling@1",
+      "reason": "APS 输入使用已允许的制造版本，排程冻结和审批沿原规则。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.plm.engineering-change.related-to.flow.p2m.plan-to-manufacture",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.plm.engineering-change@1",
+      "target": "flow.p2m.plan-to-manufacture@1",
+      "reason": "复用实际领料、工序报工、检验与入库凭证。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.case.plm.engineering-change.switch.related-to.check.plm.engineering-change",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "case.plm.engineering-change.switch@1",
+      "target": "check.plm.engineering-change@1",
+      "reason": "使用同一构拟工单数量和接收时间测试反例。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.case.plm.engineering-change.switch.related-to.flow.plm.engineering-change",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "case.plm.engineering-change.switch@1",
+      "target": "flow.plm.engineering-change@1",
+      "reason": "按照订单状态核对工程版本、制造 BOM 和执行快照。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    }
+  ]
+}

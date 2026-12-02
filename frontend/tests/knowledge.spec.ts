@@ -1461,3 +1461,45 @@ test("ITSM 服务目录按原任务区分部分履约和超时", async ({ page }
   await page.goto("/map?release=78");
   await expect(page.getByRole("link", { name: "IT 服务管理", exact: true })).toHaveCount(0);
 });
+
+const parallelKnowledgeCases = [
+  {
+    title: "PLM 工程变更与生产交接", topic: "manufacturing", module: "module.manufacturing.plm-change",
+    prototype: "ux.plm.engineering-change.handoff", step: "查询原键并确认换版", evidence: /ERP 与 MES 均业务确认/,
+    check: "check.plm.engineering-change", alt: /已开工 W30 的 30 件保留 R06/,
+  },
+  {
+    title: "EAM 设备维修与复机", topic: "manufacturing", module: "module.manufacturing.eam-maintenance",
+    prototype: "ux.manufacturing.eam-maintenance.restore", step: "确认生产和计划接收范围", evidence: /原恢复通知可按工单与当前修订查询/,
+    check: "check.manufacturing.eam-maintenance", alt: /生产日历损失 135 分钟/,
+  },
+  {
+    title: "AI 应用发布与运行运营", topic: "ai-application-platform", module: "module.ai-application-platform.release-operations",
+    prototype: "ux.ai-platform.run-log", step: "拆开主备尝试", evidence: /按原请求回查用量/,
+    check: "check.ai-platform.published-channel-verification", alt: /API 发布前仍用 v1/,
+  },
+];
+
+for (const scenario of parallelKnowledgeCases) {
+  test(`R81 ${scenario.title}可从地图进入岗位原型并回查构拟案例`, async ({ page }) => {
+    await authenticate(page, `/map/${scenario.topic}?module=${scenario.module}&release=81`);
+    await expect(page.getByRole("heading", { name: scenario.title, exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "导出系统知识包" })).toBeVisible();
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`/knowledge/${scenario.prototype}/1?release=81`);
+    const preview = page.locator("#preview");
+    await preview.getByRole("button", { name: scenario.step, exact: true }).first().press("Enter");
+    await expect(preview.locator(".prototype-canvas")).toContainText(scenario.evidence);
+
+    await page.goto(`/knowledge/${scenario.check}/1?release=81`);
+    const image = page.getByRole("img", { name: scenario.alt });
+    await expect(image).toBeVisible();
+    await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBeGreaterThan(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+
+    await page.goto(`/map/${scenario.topic === "manufacturing" ? scenario.topic : ""}?release=80`);
+    await expect(page.getByRole("navigation", { name: "主导航" })).toBeVisible();
+    await expect(page.getByRole("link", { name: scenario.title, exact: true })).toHaveCount(0);
+  });
+}

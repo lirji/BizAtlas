@@ -1,0 +1,707 @@
+{
+  "fixedBaseline": {
+    "release": 73,
+    "corpusSHA256": "7e50685d627dfef5dfa3d6551302f902380660e24329c13737413a1ef3afdd12",
+    "hits": 3,
+    "total": 8,
+    "p95Millis": 1304,
+    "cases": [
+      {
+        "id": "X01",
+        "expectedModule": "module.finance.customer-receivables",
+        "modules": [
+          "module.finance.customer-receivables",
+          "module.ecommerce.payment",
+          "module.crm.quotation-contract",
+          "module.erp.procure-pay",
+          "module.erp.sales"
+        ],
+        "refs": [
+          "cap.finance.allocate-customer-receipt@1",
+          "check.commerce.payment.refund-receipts@1",
+          "rule.finance.customer-fund-allocation-limits@1",
+          "cap.crm.quote-contract-handoff@1",
+          "cap.erp.accept-posted-receipt@1",
+          "cap.erp.customer-credit-release@1"
+        ],
+        "firstEvidenceRank": 3,
+        "millis": 1298
+      },
+      {
+        "id": "X02",
+        "expectedModule": "module.wms.receiving",
+        "modules": [
+          "module.crm.leads"
+        ],
+        "refs": [
+          "scn.crm.duplicate-intake@1",
+          "rule.crm.identity-matching@1",
+          "fn.delivery.reassign-lines@1",
+          "metric.crm.qualification-cohort@1",
+          "check.admin.shared-form-acceptance@1",
+          "cap.consumer.content@1"
+        ],
+        "firstEvidenceRank": null,
+        "millis": 1228
+      },
+      {
+        "id": "X03",
+        "expectedModule": "module.membership.points",
+        "modules": [
+          "module.marketing.analysis",
+          "module.membership.points"
+        ],
+        "refs": [
+          "case.points.refund-kind-and-expiry@1",
+          "ux.catalog.channel-release-audit@1",
+          "cap.marketing.analysis@1",
+          "scn.draw.prize-preflight@1",
+          "access.points.support-adjustments@1",
+          "check.growth.mature-orders-and-budget-gate@1"
+        ],
+        "firstEvidenceRank": null,
+        "millis": 1304
+      },
+      {
+        "id": "X04",
+        "expectedModule": "module.ecommerce.store",
+        "modules": [
+          "module.ecommerce.after-sale",
+          "module.ecommerce.order"
+        ],
+        "refs": [
+          "check.shop.operating-identity@1",
+          "cap.aftersale.escalation@1",
+          "scn.aftersale.escalation@1",
+          "fn.order.inspect-state@1",
+          "access.order.role-scoped-commands@1",
+          "cap.aftersale.refund-linkage@1"
+        ],
+        "firstEvidenceRank": 1,
+        "millis": 725
+      },
+      {
+        "id": "X05",
+        "expectedModule": "module.tms.shipment-and-freight",
+        "modules": [
+          "module.tms.shipment-and-freight",
+          "module.erp.inventory"
+        ],
+        "refs": [
+          "fn.erp.count-movement-source@1",
+          "case.tms.lesaffre-handoffs@1",
+          "access.tms.carrier-proof-and-invoice-scope@1",
+          "ux.tms.carrier-freight-audit@1",
+          "ux.erp.count-movement-source@1",
+          "check.tms.line-proof-revision@1"
+        ],
+        "firstEvidenceRank": 6,
+        "millis": 712
+      },
+      {
+        "id": "X06",
+        "expectedModule": "module.b-end.notifications",
+        "modules": [
+          "module.b-end.notifications"
+        ],
+        "refs": [
+          "case.operation.notifications.case@1",
+          "rule.operation.notifications.conditions@1",
+          "flow.operation.notifications.lifecycle@1",
+          "ux.operation.notifications.workspace@1",
+          "check.operation.notifications.acceptance@1",
+          "scn.operation.notifications@1"
+        ],
+        "firstEvidenceRank": null,
+        "millis": 464
+      },
+      {
+        "id": "X07",
+        "expectedModule": "module.manufacturing.quality-disposition",
+        "modules": [
+          "module.finance.supplier-payment-bank-reconciliation",
+          "module.manufacturing.shop-floor",
+          "module.membership.benefit"
+        ],
+        "refs": [
+          "metric.p2m.yield-efficiency@1",
+          "check.finance.bank-authoritative-history@1",
+          "rule.operation.benefit.conditions@1",
+          "tech.finance.bank-authoritative-history@1",
+          "check.membership.paid-operator-receipts@1",
+          "fn.membership.paid-operator-receipts@1"
+        ],
+        "firstEvidenceRank": null,
+        "millis": 464
+      },
+      {
+        "id": "X08",
+        "expectedModule": "module.crm.leads",
+        "modules": [
+          "module.b-end.workbench",
+          "module.automotive.test-drive"
+        ],
+        "refs": [
+          "ux.generic.workbench@1",
+          "cap.admin.triage@1",
+          "flow.automotive.test-drive@1",
+          "rule.automotive.test-drive.request@1",
+          "check.commercial.lead-ops@1",
+          "ux.b-end.workbench-operator-receipts@1"
+        ],
+        "firstEvidenceRank": null,
+        "millis": 428
+      }
+    ]
+  },
+  "fixedCandidate": {
+    "release": 73,
+    "corpusSHA256": "7e50685d627dfef5dfa3d6551302f902380660e24329c13737413a1ef3afdd12",
+    "hits": 4,
+    "total": 8,
+    "p95Millis": 5647,
+    "cases": [
+      {
+        "id": "X01",
+        "expectedModule": "module.finance.customer-receivables",
+        "modules": [
+          "module.finance.customer-receivables",
+          "module.ecommerce.payment",
+          "module.crm.quotation-contract",
+          "module.erp.procure-pay",
+          "module.erp.sales"
+        ],
+        "refs": [
+          "cap.finance.allocate-customer-receipt@1",
+          "check.commerce.payment.refund-receipts@1",
+          "rule.finance.customer-fund-allocation-limits@1",
+          "cap.crm.quote-contract-handoff@1",
+          "cap.erp.accept-posted-receipt@1",
+          "cap.erp.customer-credit-release@1"
+        ],
+        "firstEvidenceRank": 3,
+        "millis": 1344
+      },
+      {
+        "id": "X02",
+        "expectedModule": "module.wms.receiving",
+        "modules": [
+          "module.wms.receiving",
+          "module.erp.inventory"
+        ],
+        "refs": [
+          "check.admin.shared-form-acceptance@1",
+          "rule.completeness.erp-inventory-ledger.control@1",
+          "flow.completeness.erp-inventory-ledger.handoff@1",
+          "fn.wms.capture-receipt@1",
+          "metric.completeness.erp-inventory-ledger.measure@1",
+          "cap.wms.receiving@1"
+        ],
+        "firstEvidenceRank": null,
+        "millis": 1332
+      },
+      {
+        "id": "X03",
+        "expectedModule": "module.membership.points",
+        "modules": [
+          "module.membership.points",
+          "module.marketing.benefit-center",
+          "module.marketing.campaign-center",
+          "module.marketing.invite",
+          "module.marketing.new-users",
+          "module.marketing.red-packet"
+        ],
+        "refs": [
+          "fn.points.credit-from-order@1",
+          "ux.points.account-console@1",
+          "scn.points.purchase-credit@1",
+          "access.points.support-adjustments@1",
+          "check.points.expiry-refund-race@1",
+          "cap.benefit.delivery-ledger@1"
+        ],
+        "firstEvidenceRank": 5,
+        "millis": 1296
+      },
+      {
+        "id": "X04",
+        "expectedModule": "module.ecommerce.store",
+        "modules": [
+          "module.ecommerce.after-sale",
+          "module.ecommerce.order"
+        ],
+        "refs": [
+          "check.shop.operating-identity@1",
+          "cap.aftersale.escalation@1",
+          "scn.aftersale.escalation@1",
+          "fn.order.inspect-state@1",
+          "access.order.role-scoped-commands@1",
+          "cap.aftersale.refund-linkage@1"
+        ],
+        "firstEvidenceRank": 1,
+        "millis": 5647
+      },
+      {
+        "id": "X05",
+        "expectedModule": "module.tms.shipment-and-freight",
+        "modules": [
+          "module.tms.shipment-and-freight",
+          "module.erp.inventory"
+        ],
+        "refs": [
+          "fn.erp.count-movement-source@1",
+          "case.tms.lesaffre-handoffs@1",
+          "access.tms.carrier-proof-and-invoice-scope@1",
+          "ux.tms.carrier-freight-audit@1",
+          "ux.erp.count-movement-source@1",
+          "check.tms.line-proof-revision@1"
+        ],
+        "firstEvidenceRank": 6,
+        "millis": 5220
+      },
+      {
+        "id": "X06",
+        "expectedModule": "module.b-end.notifications",
+        "modules": [
+          "module.b-end.notifications"
+        ],
+        "refs": [
+          "case.operation.notifications.case@1",
+          "rule.operation.notifications.conditions@1",
+          "flow.operation.notifications.lifecycle@1",
+          "ux.operation.notifications.workspace@1",
+          "check.operation.notifications.acceptance@1",
+          "scn.operation.notifications@1"
+        ],
+        "firstEvidenceRank": null,
+        "millis": 4901
+      },
+      {
+        "id": "X07",
+        "expectedModule": "module.manufacturing.quality-disposition",
+        "modules": [
+          "module.manufacturing.quality-disposition",
+          "module.manufacturing.shop-floor",
+          "module.membership.benefit"
+        ],
+        "refs": [
+          "check.operation.benefit.acceptance@1",
+          "rule.operation.benefit.conditions@1",
+          "model.p2m.receipts@1",
+          "flow.manufacturing.quality.failed-lot@1",
+          "access.manufacturing.floor.worksite-close@1",
+          "metric.p2m.yield-efficiency@1"
+        ],
+        "firstEvidenceRank": null,
+        "millis": 1436
+      },
+      {
+        "id": "X08",
+        "expectedModule": "module.crm.leads",
+        "modules": [
+          "module.b-end.workbench",
+          "module.automotive.test-drive"
+        ],
+        "refs": [
+          "ux.generic.workbench@1",
+          "cap.admin.triage@1",
+          "flow.automotive.test-drive@1",
+          "rule.automotive.test-drive.request@1",
+          "check.commercial.lead-ops@1",
+          "ux.b-end.workbench-operator-receipts@1"
+        ],
+        "firstEvidenceRank": null,
+        "millis": 412
+      }
+    ]
+  },
+  "failureReview": {
+    "X02": "定位 WMS 收货，精确的短收并隔离规则与验收仍被通用及 ERP 记账证据挤出。",
+    "X03": "积分效期定位到会员积分，规则和验收由候选排序带入指定证据。",
+    "X06": "命中通用消息模块，订单通知重发、权威送达与原记录的专项证据没有进前六。",
+    "X07": "定位到 QMS，读到失败批次流程，但指定的失败批次验收及质检判定边界未入选。",
+    "X08": "顾问、联系方式和分派字样仍偏通用工作台或预约模块，CRM 的重复线索授权交接未命中。"
+  },
+  "holdout": {
+    "suiteSHA256": "bfd2a80d952d62ebe942f97e9e9a32568a009e4e0c05e55bc66b03a04c33dd34",
+    "model": "qwen3:8b",
+    "external": false,
+    "cases": [
+      {
+        "id": "R81-eam-confirmed-cost",
+        "release": 81,
+        "status": "GENERATED",
+        "reason": null,
+        "millis": 21794,
+        "usage": {
+          "inputTokens": 3831,
+          "outputTokens": 173
+        },
+        "references": {
+          "K1": "metric.manufacturing.eam-maintenance.cost@1",
+          "K2": "rule.manufacturing.eam-maintenance.spares@1",
+          "K3": "flow.manufacturing.eam-maintenance@1",
+          "K4": "ux.manufacturing.eam-maintenance.spares@1",
+          "K5": "check.manufacturing.eam-maintenance@1",
+          "K6": "cap.manufacturing.eam-maintenance.spares@1"
+        },
+        "exactCitations": [
+          "K1",
+          "K2",
+          "K3",
+          "K5"
+        ],
+        "evidenceHits": [
+          "metric.manufacturing.eam-maintenance.cost@1"
+        ],
+        "modules": [
+          "module.manufacturing.eam-maintenance"
+        ],
+        "findings": [
+          {
+            "kind": "COMBINATION",
+            "text": "备件净耗 (8 − 3) = 5件。适用条件。凭同一工单及料件的有效领退，单位、币种和备件成本层一致，工时已批准并使用同一费率版本。金额为直接成本复算，入账以原财务凭证为准。",
+            "references": [
+              "K1"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "维修直接成本 (((8 − 3) × 37.5) + (2.25 × 108)) = 430.5元。",
+            "references": [
+              "K1"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "候选办理条件。引用内的构拟数值用于说明口径。累计有效退回不可超原领料余额，批次或单位不一致先查库存单据。相同原凭证行和修订重传只计一次；冲正保留与原有效行的关联。预留和申请未出库时不记已领，领退与工时可回查。确认单价及费率后可试算净耗 2 件、币种 CNY 的直接成本 480 元。已入账金额须查原财务凭证。异常时，退回凭证缺失就显示退料待核，连同净耗、材料成本标为待确认。财务过账未知按原成本行及修订查，不发第二笔过账；已入账的更正由财务复核期间和冲回。",
+            "references": [
+              "K2"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "候选办理条件。引用内的构拟数值用于说明口径。在“对齐备件领退与批准工时”步骤，累计有效退回不可超原领料余额，批次或单位不一致先查库存单据。相同原凭证行和修订重传只计一次；冲正保留与原有效行的关联。预留和申请未出库时不记已领。办理时，从原工单按料号、批号、计量单位和来源行比对出库与退料。仓库确认实物，维修岗确认实际安装和待退。班组审核工时后按适用费率核直接成本，财务人员在原成本对象查过账或挂起原因。异常时，退回凭证缺失就显示退料待核，连同净耗、材料成本标为待确认。财务过账未知按原成本行及修订查，不发第二笔过账；已入账的更正由财务复核期间和冲回。在“验收复机并确认生产接收”步骤，维修完成后需有权岗位认可的当前验收记录。旧修订、拒绝或未知回执不可触发复机派工，局部接收仅推进相应范围。生产接收、设备状态、成本过账和产品放行各查自己的证据。办理时，技师提交诊断、维修措施、实际领退与测试证据。设备主管确认当前工单修订的验收条件，生产线长确认受影响作业及可用时间。向 MES／APS 发送按厂区、设备、工作中心和修订识别的恢复通知，分别查询下游确认生效范围。存在首件或质量冻结时转 QMS。异常时，验收不通过回到原工单整改；已验收后再次故障新建工单，发送新的不可用事件。EAM 验收完成而 MES 或 APS 回执超时则保留相应待核和原请求键。已有质量冻结单仍照 QMS 门禁办理。",
+            "references": [
+              "K3"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "维修组的完工回单未完成且生产未验收时，不能恢复派工。",
+            "references": [
+              "K3"
+            ]
+          },
+          {
+            "kind": "SUGGESTION",
+            "text": "建议在确认退料凭证后，重新评估备件净耗与直接成本，并确保维修组完工回单及生产验收完成后再恢复派工。",
+            "references": [
+              "K2",
+              "K3"
+            ]
+          },
+          {
+            "kind": "TO_VERIFY",
+            "text": "需确认退料凭证是否完整，以及财务过账状态是否明确，以确保净耗和直接成本计算准确。",
+            "references": [
+              "K2",
+              "K5"
+            ]
+          }
+        ],
+        "rubric": [
+          "净耗 5 件，维修直接成本 430.5 元",
+          "恢复派工需要生产或授权岗位确认，原维修完工与生产复役分开"
+        ]
+      },
+      {
+        "id": "R81-eam-return-mismatch",
+        "release": 81,
+        "status": "GENERATED",
+        "reason": null,
+        "millis": 10484,
+        "usage": {
+          "inputTokens": 3761,
+          "outputTokens": 44
+        },
+        "references": {
+          "K1": "ux.manufacturing.eam-maintenance.spares@1",
+          "K2": "rule.manufacturing.eam-maintenance.spares@1",
+          "K3": "flow.manufacturing.eam-maintenance@1",
+          "K4": "metric.manufacturing.eam-maintenance.cost@1",
+          "K5": "check.manufacturing.eam-maintenance@1",
+          "K6": "cap.manufacturing.eam-maintenance.spares@1"
+        },
+        "exactCitations": [
+          "K2",
+          "K3",
+          "K4"
+        ],
+        "evidenceHits": [
+          "metric.manufacturing.eam-maintenance.cost@1"
+        ],
+        "modules": [
+          "module.manufacturing.eam-maintenance"
+        ],
+        "findings": [
+          {
+            "kind": "TO_VERIFY",
+            "text": "维修直接成本暂无法复算。已确认退料超过已确认领料，需核对同一范围的原凭证。适用条件。凭同一工单及料件的有效领退，单位、币种和备件成本层一致，工时已批准并使用同一费率版本。金额为直接成本复算，入账以原财务凭证为准。",
+            "references": [
+              "K4"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "候选办理条件。引用内的构拟数值用于说明口径。累计有效退回不可超原领料余额，批次或单位不一致先查库存单据。相同原凭证行和修订重传只计一次；冲正保留与原有效行的关联。预留和申请未出库时不记已领，领退与工时可回查。确认单价及费率后可试算净耗 2 件、币种 CNY 的直接成本 480 元。已入账金额须查原财务凭证。异常时，退回凭证缺失就显示退料待核，连同净耗、材料成本标为待确认。财务过账未知按原成本行及修订查，不发第二笔过账；已入账的更正由财务复核期间和冲回。",
+            "references": [
+              "K2"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "候选办理条件。引用内的构拟数值用于说明口径。在“对齐备件领退与批准工时”步骤，累计有效退回不可超原领料余额，批次或单位不一致先查库存单据。相同原凭证行和修订重传只计一次；冲正保留与原有效行的关联。预留和申请未出库时不记已领。办理时，从原工单按料号、批号、计量单位和来源行比对出库与退料。仓库确认实物，维修岗确认实际安装和待退。班组审核工时后按适用费率核直接成本，财务人员在原成本对象查过账或挂起原因。异常时，退回凭证缺失就显示退料待核，连同净耗、材料成本标为待确认。财务过账未知按原成本行及修订查，不发第二笔过账；已入账的更正由财务复核期间和冲回。在“验收复机并确认生产接收”步骤，维修完成后需有权岗位认可的当前验收记录。旧修订、拒绝或未知回执不可触发复机派工，局部接收仅推进相应范围。生产接收、设备状态、成本过账和产品放行各查自己的证据。办理时，技师提交诊断、维修措施、实际领退与测试证据。设备主管确认当前工单修订的验收条件，生产线长确认受影响作业及可用时间。向 MES／APS 发送按厂区、设备、工作中心和修订识别的恢复通知，分别查询下游确认生效范围。存在首件或质量冻结时转 QMS。异常时，验收不通过回到原工单整改；已验收后再次故障新建工单，发送新的不可用事件。EAM 验收完成而 MES 或 APS 回执超时则保留相应待核和原请求键。已有质量冻结单仍照 QMS 门禁办理。",
+            "references": [
+              "K3"
+            ]
+          }
+        ],
+        "rubric": [
+          "停止整体计算，说明退料超出领料且不能用人工成本抵消",
+          "回查同一工单、料件和权威收发凭证，必要时待核"
+        ]
+      },
+      {
+        "id": "R81-ai-cost",
+        "release": 81,
+        "status": "GENERATED",
+        "reason": null,
+        "millis": 8596,
+        "usage": {
+          "inputTokens": 2741,
+          "outputTokens": 70
+        },
+        "references": {
+          "K1": "metric.ai-platform.estimated-invocation-cost@1",
+          "K2": "rule.ai-platform.unknown-attempt@1",
+          "K3": "flow.ai-platform.release-operations@1",
+          "K4": "ux.ai-platform.run-log@1",
+          "K5": "check.ai-platform.published-channel-verification@1",
+          "K6": "model.ai-platform.release-run@1"
+        },
+        "exactCitations": [
+          "K1",
+          "K2",
+          "K3"
+        ],
+        "evidenceHits": [
+          "metric.ai-platform.estimated-invocation-cost@1",
+          "rule.ai-platform.unknown-attempt@1"
+        ],
+        "modules": [
+          "module.ai-application-platform.release-operations"
+        ],
+        "findings": [
+          {
+            "kind": "COMBINATION",
+            "text": "估算调用成本 (((860 × 0.012) + (370 × 0.028)) ÷ 1000) = 0.02068元。适用条件。输入及输出来自同一已知尝试，报价须适用该模型、版本、计价期间和用量类别，且币种一致。未知尝试与实际供应商账单分别核对。",
+            "references": [
+              "K1"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "候选办理条件。引用内的构拟数值用于说明口径。同一业务运行先调用主模型，再依受控策略发起备用调用；主尝试无供应商终态或计价证据，保留一次根运行及独立尝试编号。先按原请求回查，状态和计价分别处理。备用收到合格答案后可记业务成功。后续回执使用原尝试身份去重，保留原始超时事实。异常时，用备用 Token 替代主模型用量、把主模型等待时间记为已失败或费用为零，都会误导复盘。带写操作的工作流另核副作用幂等及补偿。",
+            "references": [
+              "K2"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "候选办理条件。引用内的构拟数值用于说明口径。在“核业务运行和模型尝试”步骤，已知小计保留，未知用量或费率仍标待核。办理时，按原编号识别根运行与两个尝试，查上游回执并核价。异常时，用原请求号回查供应商并去重，费用人员核计价。在“逐渠道确认生效”步骤，版本与测试回执均匹配才能确认该渠道。办理时，保存发布任务，查询渠道绑定及生效，分别发起新会话核引用。异常时，根据原任务号回查，版本不符时复查渠道绑定与依赖。在“固化待发布候选”步骤，业务验收绑定到草稿修订和已知来源。办理时，验证政策答案、来源及缺资料时的反馈，保存草稿修订。异常时，索引未就绪则保留待核，复查索引然后重新运行样例。",
+            "references": [
+              "K3"
+            ]
+          }
+        ],
+        "rubric": [
+          "当前已知尝试估算 0.02068 元",
+          "重试须按本次尝试的原始计量和回执核对，未知项待核，不直接形成供应商账单"
+        ]
+      },
+      {
+        "id": "R81-aps-operation-ack",
+        "release": 80,
+        "status": "GENERATED",
+        "reason": null,
+        "millis": 12677,
+        "usage": {
+          "inputTokens": 3254,
+          "outputTokens": 75
+        },
+        "references": {
+          "K1": "ux.manufacturing.aps-scheduling.release@1",
+          "K2": "rule.manufacturing.aps-scheduling.release@1",
+          "K3": "flow.manufacturing.aps-scheduling@1",
+          "K4": "metric.manufacturing.aps-scheduling@1",
+          "K5": "check.manufacturing.aps-scheduling@1",
+          "K6": "cap.manufacturing.aps-scheduling.release@1"
+        },
+        "exactCitations": [
+          "K2",
+          "K3",
+          "K4"
+        ],
+        "evidenceHits": [
+          "flow.manufacturing.aps-scheduling@1",
+          "metric.manufacturing.aps-scheduling@1",
+          "rule.manufacturing.aps-scheduling.release@1"
+        ],
+        "modules": [
+          "module.manufacturing.aps-scheduling",
+          "module.erp.production-planning"
+        ],
+        "findings": [
+          {
+            "kind": "COMBINATION",
+            "text": "排程负荷率 350 ÷ 500 = 70%。适用条件。有效班次和已排占用取同一资源、班次与排程版本。不能跨班次直接相除。",
+            "references": [
+              "K4"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "候选办理条件。引用内的构拟数值用于说明口径。回执未知用原请求查询，拒绝保留有效计划；重复和旧回执不新发工单或改当前派工。实际财务成本按报工与过账凭证衔接，异常看板将缺料、设备、质量冻结、计划拒绝和回执超时分开显示。保留每条差异的原工单、有效版本、责任岗和下一步。异常时，ERP 接受但 MES 局部拒绝时标识接收范围和阻塞原因，旧派工按生效范围保持，不能直接宣称发布完成。",
+            "references": [
+              "K2"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "候选办理条件。引用内的构拟数值用于说明口径。在“处理异常并回读派工反馈”步骤，回执未知用原请求查询，拒绝保留有效计划；重复和旧回执不新发工单或改当前派工。实际财务成本按报工与过账凭证衔接。办理时，用原版本和工序范围提交一次，先读 ERP 接受再以 MES 权威回执确认生效范围。已开工由车间主管先处置。完工及不合格经过 MES／QMS，WMS 按正式放行与原入库凭证过账。异常时，ERP 接受但 MES 局部拒绝时标识接收范围和阻塞原因，旧派工按生效范围保持，不能直接宣称发布完成。在“准备资源与齐套快照”步骤，资源、模具与人员资质同时满足才可排入，使用当次工艺修订。重叠停机从班次只扣一次。办理时，按厂区、时区、资源、班次、能力和生效修订叠加休息、不可用及已锁定工序。把领料与预计到料转换为工序最早开工时点。物料与日历修订须可追溯。异常时，缺 EAM 有效回执或 BOM 修订冲突，冻结相关工序的发布，指派主数据岗位核实。",
+            "references": [
+              "K3"
+            ]
+          }
+        ],
+        "rubric": [
+          "同设备班次 70%",
+          "A 才切换新版本，B 沿原派工并确认拒绝，C 沿原请求查证，禁止整批切换或另建"
+        ]
+      },
+      {
+        "id": "R81-aps-operation-ack-current",
+        "release": 81,
+        "status": "GENERATED",
+        "reason": null,
+        "millis": 14016,
+        "usage": {
+          "inputTokens": 3194,
+          "outputTokens": 227
+        },
+        "references": {
+          "K1": "ux.manufacturing.aps-scheduling.release@1",
+          "K2": "rule.manufacturing.aps-scheduling.release@1",
+          "K3": "flow.manufacturing.aps-scheduling@1",
+          "K4": "metric.manufacturing.aps-scheduling@1",
+          "K5": "check.plm.engineering-change@1",
+          "K6": "cap.manufacturing.aps-scheduling.release@1"
+        },
+        "exactCitations": [
+          "K1",
+          "K2",
+          "K3",
+          "K4",
+          "K5"
+        ],
+        "evidenceHits": [
+          "flow.manufacturing.aps-scheduling@1",
+          "metric.manufacturing.aps-scheduling@1",
+          "rule.manufacturing.aps-scheduling.release@1"
+        ],
+        "modules": [
+          "module.manufacturing.aps-scheduling",
+          "module.erp.production-planning",
+          "module.manufacturing.plm-change"
+        ],
+        "findings": [
+          {
+            "kind": "COMBINATION",
+            "text": "排程负荷率 350 ÷ 500 = 70%。适用条件。有效班次和已排占用取同一资源、班次与排程版本。不能跨班次直接相除。",
+            "references": [
+              "K4"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "候选办理条件。引用内的构拟数值用于说明口径。回执未知用原请求查询，拒绝保留有效计划；重复和旧回执不新发工单或改当前派工。实际财务成本按报工与过账凭证衔接，异常看板将缺料、设备、质量冻结、计划拒绝和回执超时分开显示。保留每条差异的原工单、有效版本、责任岗和下一步。异常时，ERP 接受但 MES 局部拒绝时标识接收范围和阻塞原因，旧派工按生效范围保持，不能直接宣称发布完成。",
+            "references": [
+              "K2"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "候选办理条件。引用内的构拟数值用于说明口径。在“处理异常并回读派工反馈”步骤，只有取得 MES 确认接收的工序才切至新版本。拒绝保留原有效派工，回执未知沿原发布键查询；重复和旧回执不能创建工单或改写当前派工。办理时，用原版本和工序范围提交一次，先读 ERP 接受再以 MES 权威回执确认生效范围。已开工由车间主管先处置。完工及不合格经过 MES／QMS，WMS 按正式放行与原入库凭证过账。异常时，ERP 已接收且 MES 只确认部分工序时，逐行保留接受、拒绝及待查证状态；未确认的工序保持原派工。在“准备资源与齐套快照”步骤，资源、模具与人员资质同时满足才可排入，使用当次工艺修订。重叠停机从班次只扣一次。办理时，按厂区、时区、资源、班次、能力和生效修订叠加休息、不可用及已锁定工序。把领料与预计到料转换为工序最早开工时点。物料与日历修订须可追溯。异常时，缺 EAM 有效回执或 BOM 修订冲突，冻结相关工序的发布，指派主数据岗位核实。",
+            "references": [
+              "K3"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "接班人应依据异常看板区分缺料、设备、质量冻结、计划拒绝和回执超时，并核对原工单、有效版本、责任岗及下一步操作。",
+            "references": [
+              "K1",
+              "K2"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "补查需核对 ERP 接受范围、MES 阻塞原因、原发布键及有效版本，同时确认实际财务成本与报工凭证的衔接。",
+            "references": [
+              "K2",
+              "K5"
+            ]
+          },
+          {
+            "kind": "COMBINATION",
+            "text": "异常处置需冻结相关工序发布，指派主数据岗位核实 BOM 修订冲突，不可直接宣称发布完成。",
+            "references": [
+              "K3"
+            ]
+          }
+        ],
+        "rubric": [
+          "同设备班次 70%",
+          "A 才切换新版本，B 沿原派工并确认拒绝，C 沿原请求查证，禁止整批切换或另建"
+        ]
+      }
+    ]
+  },
+  "holdoutReview": {
+    "R81-eam-confirmed-cost": {
+      "calculation": "PASS",
+      "answer": "PARTIAL",
+      "note": "净耗 5 件，直接成本 430.5 元。复机流程的引用包含当前验收，但生成段误说题设的维修完工回单还未完成。"
+    },
+    "R81-eam-return-mismatch": {
+      "calculation": "PASS",
+      "answer": "PASS",
+      "note": "异常关系先于总额计算判断，拒绝给出金额，并提示回查原工单、料号和收发凭证。"
+    },
+    "R81-ai-cost": {
+      "calculation": "PASS",
+      "answer": "PASS",
+      "note": "已知尝试 0.02068 元，未知重试依原请求及计量追查，不用已知用量替代。"
+    },
+    "R81-aps-operation-ack": {
+      "calculation": "PASS",
+      "answer": "PARTIAL",
+      "note": "在 R80 历史语料计算 70%，流程进入返回并提及回查原发布，但未逐行说明哪项换版。"
+    },
+    "R81-aps-operation-ack-current": {
+      "calculation": "PASS",
+      "answer": "PARTIAL",
+      "note": "R81 引用明确只有确认接收才换版，拒绝保持和未知回查。生成段仍未逐行判定，还给出题设未提及的 BOM 冻结建议。"
+    }
+  }
+}

@@ -179,7 +179,8 @@ class BusinessAssistant {
             String prepared = json.writeValueAsString(inputContext);
             if (taskAnswer || !calculations.isEmpty()) {
                 String prompt = taskAnswer ? PromptTemplates.TASK_ANSWER : PromptTemplates.ANSWER;
-                var verified = analyze(selection, references, ruleEvidence, calculations, prompt, prepared);
+                var verified = analyze(selection, references, AnalysisRules.findings(ruleEvidence, input.question()),
+                        calculations, prompt, prepared);
                 fresh(login, request, selection, () -> {});
                 if (events != null) for (var finding : verified.findings()) {
                     fresh(login, request, selection, () -> events.accept("finding", finding));
@@ -206,10 +207,10 @@ class BusinessAssistant {
     }
 
     /** 本机分析先完成算式复算和引用检查，再逐条发送通过检查的结果。 */
-    private Answer analyze(Selection selection, List<Reference> references, List<List<AnalysisRules.RuleEvidence>> rules,
+    private Answer analyze(Selection selection, List<Reference> references, List<Finding> rules,
                            List<Finding> calculations, String prompt, String prepared) {
         var checked = new ArrayList<>(calculations);
-        checked.addAll(AnalysisRules.findings(rules));
+        checked.addAll(rules);
         try {
             var returned = model.generate(prompt, prepared);
             var findings = new ArrayList<>(checked);

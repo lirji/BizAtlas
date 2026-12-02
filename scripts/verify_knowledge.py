@@ -350,13 +350,15 @@ def verify_calculations(definitions, cards):
         require(depth <= 3, f"{exact}: formula nesting exceeds supported depth")
         if isinstance(node, str):
             require(node in fields, f"{exact}: unregistered calculation field {node}")
-            return
+            return {node}
+        if type(node) is int:
+            require(0 <= node <= 1_000_000, f"{exact}: formula constant out of range")
+            return set()
         require(isinstance(node, dict) and set(node) == {"op", "args"}
-                and node["op"] in {"ADD", "SUBTRACT", "DIVIDE", "PERCENT"}
+                and node["op"] in {"ADD", "SUBTRACT", "MULTIPLY", "DIVIDE", "PERCENT"}
                 and isinstance(node["args"], list) and len(node["args"]) == 2,
                 f"{exact}: malformed business formula")
-        for value in node["args"]:
-            expression(value, fields, exact, depth + 1)
+        return set().union(*(expression(value, fields, exact, depth + 1) for value in node["args"]))
 
     def text_list(value, limit, size):
         return isinstance(value, list) and 0 < len(value) <= limit and all(
@@ -385,7 +387,7 @@ def verify_calculations(definitions, cards):
         labels = set()
         for formula in formulas:
             keys = {"label", "signals", "expression", "unit", "scale"}
-            require(keys <= set(formula) <= keys | {"minimum", "maximum"}
+            require(keys <= set(formula) <= keys | {"minimum", "maximum", "lessThanOrEqual"}
                     and text_list([formula["label"]], 1, 30) and formula["label"] not in labels
                     and text_list([formula["unit"]], 1, 10) and text_list(formula["signals"], 8, 30)
                     and type(formula["scale"]) is int and 0 <= formula["scale"] <= 6,
@@ -394,7 +396,12 @@ def verify_calculations(definitions, cards):
                 require(all(type(formula[key]) in {int, float} for key in {"minimum", "maximum"} & formula.keys())
                         and formula.get("minimum", float("-inf")) <= formula.get("maximum", float("inf")),
                         f"{exact}: invalid formula bounds")
-            expression(formula["expression"], fields, exact)
+            used_fields = expression(formula["expression"], fields, exact)
+            bounds = formula.get("lessThanOrEqual", [])
+            require(isinstance(bounds, list) and len(bounds) <= 3 and all(
+                isinstance(pair, list) and len(pair) == 2 and pair[0] != pair[1]
+                and all(isinstance(field, str) and field in used_fields for field in pair) for pair in bounds
+            ), f"{exact}: comparison must bind two distinct formula operands")
             labels.add(formula["label"])
 
 

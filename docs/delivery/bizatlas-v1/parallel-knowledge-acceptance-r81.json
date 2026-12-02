@@ -1,0 +1,153 @@
+{
+  "release": 81,
+  "modules": {
+    "80": 172,
+    "81": 175
+  },
+  "sections": {
+    "80": {
+      "PRESENT": 2335,
+      "UNASSESSED": 501,
+      "RELATED_UNLINKED": 47,
+      "REUSABLE_OTHER_DOMAIN": 34,
+      "NOT_APPLICABLE": 6,
+      "PACK_ONLY": 1
+    },
+    "81": {
+      "PRESENT": 2401,
+      "UNASSESSED": 486,
+      "RELATED_UNLINKED": 47,
+      "REUSABLE_OTHER_DOMAIN": 34,
+      "NOT_APPLICABLE": 6,
+      "PACK_ONLY": 1
+    }
+  },
+  "verifiedColumnChanges": [
+    {
+      "module": "module.erp.general-ledger",
+      "section": "METRIC",
+      "observed": "PRESENT"
+    },
+    {
+      "module": "module.erp.general-ledger",
+      "section": "DOMAIN_MODEL",
+      "observed": "PRESENT"
+    },
+    {
+      "module": "module.erp.general-ledger",
+      "section": "ACCESS_PATTERN",
+      "observed": "PRESENT"
+    },
+    {
+      "module": "module.erp.general-ledger",
+      "section": "TECHNIQUE",
+      "observed": "PRESENT"
+    },
+    {
+      "module": "module.erp.inventory",
+      "section": "ACCESS_PATTERN",
+      "observed": "PRESENT"
+    },
+    {
+      "module": "module.erp.inventory",
+      "section": "TECHNIQUE",
+      "observed": "PRESENT"
+    },
+    {
+      "module": "module.erp.master-data",
+      "section": "DOMAIN_MODEL",
+      "observed": "PRESENT"
+    },
+    {
+      "module": "module.erp.operating-analysis",
+      "section": "ACCESS_PATTERN",
+      "observed": "PRESENT"
+    },
+    {
+      "module": "module.erp.procure-pay",
+      "section": "ACCESS_PATTERN",
+      "observed": "PRESENT"
+    },
+    {
+      "module": "module.erp.production-planning",
+      "section": "ACCESS_PATTERN",
+      "observed": "PRESENT"
+    },
+    {
+      "module": "module.erp.sales",
+      "section": "ACCESS_PATTERN",
+      "observed": "PRESENT"
+    },
+    {
+      "module": "module.erp.sales",
+      "section": "TECHNIQUE",
+      "observed": "PRESENT"
+    },
+    {
+      "module": "module.finance.period-close",
+      "section": "METRIC",
+      "observed": "PRESENT"
+    },
+    {
+      "module": "module.finance.period-close",
+      "section": "DOMAIN_MODEL",
+      "observed": "PRESENT"
+    },
+    {
+      "module": "module.finance.period-close",
+      "section": "ACCESS_PATTERN",
+      "observed": "PRESENT"
+    },
+    {
+      "module": "module.finance.period-close",
+      "section": "TECHNIQUE",
+      "observed": "PRESENT"
+    },
+    {
+      "module": "module.wms.receiving",
+      "section": "ACCESS_PATTERN",
+      "observed": "PRESENT"
+    },
+    {
+      "module": "module.wms.receiving",
+      "section": "TECHNIQUE",
+      "observed": "PRESENT"
+    }
+  ],
+  "batches": [
+    {
+      "module": "module.manufacturing.plm-change",
+      "researchPackage": "pkg.module.plm-engineering-change@1",
+      "members": 27,
+      "menus": 3,
+      "sources": 8,
+      "prototypeCase": "check.plm.engineering-change@1",
+      "historicalAbsenceVerified": true,
+      "readOnlyExportStatus": 403,
+      "projectRevision": 1
+    },
+    {
+      "module": "module.manufacturing.eam-maintenance",
+      "researchPackage": "pkg.module.manufacturing-eam-maintenance@1",
+      "members": 26,
+      "menus": 3,
+      "sources": 6,
+      "prototypeCase": "check.manufacturing.eam-maintenance@1",
+      "historicalAbsenceVerified": true,
+      "readOnlyExportStatus": 403,
+      "projectRevision": 1
+    },
+    {
+      "module": "module.ai-application-platform.release-operations",
+      "researchPackage": "pkg.module.ai-application-platform-release-operations@1",
+      "members": 21,
+      "menus": 2,
+      "sources": 17,
+      "prototypeCase": "check.ai-platform.published-channel-verification@1",
+      "historicalAbsenceVerified": true,
+      "readOnlyExportStatus": 403,
+      "projectRevision": 1
+    }
+  ],
+  "mcpRequests": 9
+}

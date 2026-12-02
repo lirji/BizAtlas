@@ -1,0 +1,38 @@
+[
+  {
+    "id": "R81-eam-confirmed-cost",
+    "release": 81,
+    "task": "OPERATE",
+    "topics": ["manufacturing"],
+    "question": "EAM 设备维护工单。同一单同一料件已确认领料 8 件、已确认退料 3 件，备件单价 37.50 元/件，已批准维修工时 2.25 小时，工时费率 108 元/小时。请算备件净耗、维修直接成本，并说明只有维修组的完工回单、生产还没验收时能否恢复派工。",
+    "evidence": ["metric.manufacturing.eam-maintenance.cost@1"],
+    "rubric": ["净耗 5 件，维修直接成本 430.5 元", "恢复派工需要生产或授权岗位确认，原维修完工与生产复役分开"]
+  },
+  {
+    "id": "R81-eam-return-mismatch",
+    "release": 81,
+    "task": "OPERATE",
+    "topics": ["manufacturing"],
+    "question": "设备维修工单已确认领料 3 件、已确认退料 4 件，备件单价 22 元/件，已批准维修工时 2 小时，工时费率 65 元/小时。算维修直接成本，说明这个汇总差异应找哪个业务凭证处理。",
+    "evidence": ["metric.manufacturing.eam-maintenance.cost@1"],
+    "rubric": ["停止整体计算，说明退料超出领料且不能用人工成本抵消", "回查同一工单、料件和权威收发凭证，必要时待核"]
+  },
+  {
+    "id": "R81-ai-cost",
+    "release": 81,
+    "task": "OPERATE",
+    "topics": ["ai-application-platform"],
+    "question": "AI 应用平台，运营在核对一条实际模型调用。输入 860 Token、输出 370 Token，输入单价 0.012 元/千Token、输出单价 0.028 元/千Token，同一生效报价。估算调用成本是多少？一次重试的结果尚未知，能否按同一用量结算？",
+    "evidence": ["metric.ai-platform.estimated-invocation-cost@1", "rule.ai-platform.unknown-attempt@1"],
+    "rubric": ["当前已知尝试估算 0.02068 元", "重试须按本次尝试的原始计量和回执核对，未知项待核，不直接形成供应商账单"]
+  },
+  {
+    "id": "R81-aps-operation-ack",
+    "release": 80,
+    "task": "OPERATE",
+    "topics": ["manufacturing"],
+    "question": "车间改排，设备这班有效班次 500 分钟，已排 350 分钟。班次负荷多少？计划员发现 ERP 已收到请求，MES 的新派工中 A 已签收，B 拒绝，C 超时。接班人怎样决定每行工作版本，怎样补查？",
+    "evidence": ["rule.manufacturing.aps-scheduling.release@1", "flow.manufacturing.aps-scheduling@1", "metric.manufacturing.aps-scheduling@1"],
+    "rubric": ["同设备班次 70%", "A 才切换新版本，B 沿原派工并确认拒绝，C 沿原请求查证，禁止整批切换或另建"]
+  }
+]

@@ -40,9 +40,13 @@ final class AssistantEvidence {
             var candidates = ranked.stream().filter(card -> inDimension(card, dimension)).toList();
             if (candidates.isEmpty()) continue;
             // 回执和约束优先承接命中的业务对象，避免其他流程的同类规则替代当前条件。
-            var best = dimension.contains(FLOW) || dimension.contains(RULE)
-                    ? candidates.stream().filter(card -> linked.contains(number(card, "vid"))).findFirst().orElse(candidates.getFirst())
-                    : candidates.getFirst();
+            var related = dimension.contains(FLOW) || dimension.contains(RULE)
+                    ? candidates.stream().filter(card -> linked.contains(number(card, "vid"))).toList() : List.<Map<String, Object>>of();
+            var eligible = related.isEmpty() ? candidates : related;
+            // 运营问答需要可核对的步骤和恢复条件。同一业务对象已有流程时，优先于只供演示的单一情境。
+            var best = task == Task.OPERATE && dimension.contains(FLOW)
+                    ? eligible.stream().filter(card -> FLOW.code().equals(string(card, "type"))).findFirst().orElse(eligible.getFirst())
+                    : eligible.getFirst();
             selected.putIfAbsent(number(best, "vid"), best);
         }
         for (var card : ranked) {

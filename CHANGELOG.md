@@ -4,6 +4,7 @@
 
 | 版本 | 变更入口 |
 | --- | --- |
+| V1.0 多领域业务建设 · 探索发行 81 | [PLM、EAM、AI 应用运营与存量](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#r81-多领域知识与业务分析) · [复算和规则证据](docs/delivery/bizatlas-v1/business-acceptance/README.md#r81-跨领域复算及规则覆盖) |
 | V1.0 业务助手确定性分析 · 探索发行 80 | [公式、规则与评估](docs/delivery/bizatlas-v1/business-acceptance/README.md#r80-确定性业务分析复验) |
 | V1.0 ITSM 标准履约与存量复核 · 探索发行 79 | [ITSM、批量复核与运行证据](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#r79-itsm-履约与存量批量复核) |
 | V1.0 APS 有限排程与改排 · 探索发行 78 | [试排、研究包与运行验收](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#r78-aps-有限排程与改排回执) |

@@ -24,9 +24,9 @@ final class BusinessCalculations {
     private static final int LIMIT = 4;
 
     record Evidence(String reference, JsonNode definition) {}
-    private record Fact(String label, BigDecimal value, boolean conflicting) {}
+    private record Fact(String label, BigDecimal value, boolean conflicting, boolean invalid) {}
     private record Amount(BigDecimal value, String expression) {}
-    private enum Operator { ADD, SUBTRACT, DIVIDE, PERCENT }
+    private enum Operator { ADD, SUBTRACT, MULTIPLY, DIVIDE, PERCENT }
 
     private BusinessCalculations() {}
 
@@ -67,6 +67,7 @@ final class BusinessCalculations {
         var facts = new LinkedHashMap<String, Fact>();
         for (var field : fields) {
             var values = new LinkedHashSet<BigDecimal>();
+            boolean invalid = false;
             for (var entry : field.path("templates")) {
                 String template = normalize(entry.asText());
                 int marker = template.indexOf(VALUE);
@@ -78,11 +79,13 @@ final class BusinessCalculations {
                     var value = new BigDecimal(matcher.group(1)).stripTrailingZeros();
                     if (value.signum() >= 0 && (!field.path("whole").asBoolean() || value.scale() <= 0)) {
                         values.add(value);
+                    } else {
+                        invalid = true;
                     }
                 }
             }
             facts.put(field.path("key").asText(), new Fact(field.path("label").asText(),
-                    values.size() == 1 ? values.getFirst() : null, values.size() > 1));
+                    values.size() == 1 ? values.getFirst() : null, values.size() > 1, invalid));
         }
         return facts;
     }
@@ -91,13 +94,24 @@ final class BusinessCalculations {
         var cited = List.of(reference);
         var missing = new LinkedHashSet<String>();
         var conflicts = new LinkedHashSet<String>();
+        var invalid = new LinkedHashSet<String>();
         var expression = formula.path("expression");
-        checkInputs(expression, facts, missing, conflicts);
+        checkInputs(expression, facts, missing, conflicts, invalid);
         var prerequisites = new ArrayList<String>();
         if (!missing.isEmpty()) prerequisites.add("需明确" + String.join("、", missing));
         if (!conflicts.isEmpty()) prerequisites.add("需核对" + String.join("、", conflicts) + "的多个取值");
+        if (!invalid.isEmpty()) prerequisites.add("需核对" + String.join("、", invalid) + "的数值范围或精度");
         if (!prerequisites.isEmpty()) {
             return new Finding(Kind.TO_VERIFY, label + "暂无法复算。" + String.join("。", prerequisites) + "。", cited);
+        }
+        // 先检查原始凭证之间的不变量，避免一笔错误被其他正值抵消后给出貌似有效的总数。
+        for (var comparison : formula.path("lessThanOrEqual")) {
+            var lower = facts.get(comparison.get(0).asText());
+            var upper = facts.get(comparison.get(1).asText());
+            if (lower.value().compareTo(upper.value()) > 0) {
+                return new Finding(Kind.TO_VERIFY, label + "暂无法复算。" + lower.label() + "超过" + upper.label()
+                        + "，需核对同一范围的原凭证。" + conditions, cited);
+            }
         }
         try {
             var amount = evaluate(expression, facts);
@@ -117,18 +131,25 @@ final class BusinessCalculations {
     }
 
     private static void checkInputs(JsonNode expression, Map<String, Fact> facts,
-                                    LinkedHashSet<String> missing, LinkedHashSet<String> conflicts) {
+                                    LinkedHashSet<String> missing, LinkedHashSet<String> conflicts,
+                                    LinkedHashSet<String> invalid) {
+        if (expression.isNumber()) return;
         if (!expression.isTextual()) {
-            for (var item : expression.path("args")) checkInputs(item, facts, missing, conflicts);
+            for (var item : expression.path("args")) checkInputs(item, facts, missing, conflicts, invalid);
             return;
         }
         var fact = facts.get(expression.asText());
         if (fact == null) missing.add("公式对应的知识字段");
         else if (fact.conflicting()) conflicts.add(fact.label());
+        else if (fact.invalid()) invalid.add(fact.label());
         else if (fact.value() == null) missing.add(fact.label());
     }
 
     private static Amount evaluate(JsonNode expression, Map<String, Fact> facts) {
+        if (expression.isNumber()) {
+            var constant = expression.decimalValue();
+            return new Amount(constant, constant.toPlainString());
+        }
         if (expression.isTextual()) {
             var value = facts.get(expression.asText()).value();
             return new Amount(value, value.toPlainString());
@@ -141,7 +162,8 @@ final class BusinessCalculations {
         return switch (Operator.valueOf(expression.path("op").asText())) {
             case ADD -> new Amount(left.value().add(right.value()), "(" + a + " + " + b + ")");
             case SUBTRACT -> new Amount(left.value().subtract(right.value()), "(" + a + " − " + b + ")");
-            case DIVIDE -> new Amount(left.value().divide(right.value(), MathContext.DECIMAL128), a + " ÷ " + b);
+            case MULTIPLY -> new Amount(left.value().multiply(right.value()), "(" + a + " × " + b + ")");
+            case DIVIDE -> new Amount(left.value().divide(right.value(), MathContext.DECIMAL128), "(" + a + " ÷ " + b + ")");
             case PERCENT -> new Amount(left.value().scaleByPowerOfTen(2).divide(right.value(), MathContext.DECIMAL128), a + " ÷ " + b);
         };
     }

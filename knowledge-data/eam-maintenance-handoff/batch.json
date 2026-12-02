@@ -1,0 +1,997 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-81",
+  "batchId": "batch.eam-maintenance-handoff",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "cap.manufacturing.eam-maintenance",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "设备故障从报修到复机与成本回执",
+      "summary": "让班组知道设备和当前作业能否恢复，让维修、仓储与财务按各自原回执解释支出和差异。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.manufacturing-eam-maintenance",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单厂离散制造在役设备的纠正性维修。从设备台账、巡检或报修进入派工，按 WMS 领退回执和批准工时核维修直接成本，由设备岗和生产岗确认复机，并向 MES 和 APS 交接。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "设备以厂区与资产编号识别，工单与故障事件有明确引用。库存核对用 WMS 来源单据与行号、修订和料号单位；生产恢复绑定工单修订、资源和接收方。",
+        "boundary": "单厂离散制造在役设备的纠正性维修。从设备台账、巡检或报修进入派工，按 WMS 领退回执和批准工时核维修直接成本，由设备岗和生产岗确认复机，并向 MES 和 APS 交接。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "让班组知道设备和当前作业能否恢复，让维修、仓储与财务按各自原回执解释支出和差异。"
+        }
+      ]
+    },
+    {
+      "id": "case.manufacturing.eam-maintenance.sources",
+      "version": 1,
+      "type": "CASE",
+      "title": "设备故障从报修到复机与成本回执的产品与实现对照",
+      "summary": "同一台设备的维修完成、生产可用和成本已入账可能发生在三个不同时间。先查各产品真正提供的可见字段和业务结果。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.manufacturing-eam-maintenance",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单厂离散制造在役设备的纠正性维修。从设备台账、巡检或报修进入派工，按 WMS 领退回执和批准工时核维修直接成本，由设备岗和生产岗确认复机，并向 MES 和 APS 交接。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "让班组知道设备和当前作业能否恢复，让维修、仓储与财务按各自原回执解释支出和差异。",
+        "observation": "用友案例连起报修、派工与备件上下机。Maximo 区分维修完成和关闭。Dynamics 365 用资源日历核停机并单独过账消耗。Odoo 有工作中心阻塞选项，社区底层的 MTTR 用已结束纠正请求的日期差计算。",
+        "limits": "单厂离散制造在役设备的纠正性维修。从设备台账、巡检或报修进入派工，按 WMS 领退回执和批准工时核维修直接成本，由设备岗和生产岗确认复机，并向 MES 和 APS 交接。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "同一台设备的维修完成、生产可用和成本已入账可能发生在三个不同时间。先查各产品真正提供的可见字段和业务结果。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "厂商案例描述移动巡检提报、工单工作台派工、备件申请、上下机和消耗，再进入工单关闭。",
+          "evidence": [
+            {
+              "source": "src.yonyou.bip-maintenance-spares",
+              "locator": "用友 BIP 资产云四大典型场景 / 智能巡检场景",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "支持指引以独立停机或故障开工单，实际工时和物料可登记。设备恢复服务后可完工，费用等活动无后续登记时关闭，同工单的停机记录避免重叠。",
+          "evidence": [
+            {
+              "source": "src.ibm.maximo-work-order-downtime",
+              "locator": "Create a Single Work Order for Each Single Instance；Report Downtime Dialog 2–4",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c4",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "按资产、起止、原因码和关联工单登记实发停机。时长取适用生产资源日历的工作时间，缺资源时用标准资产管理日历。",
+          "evidence": [
+            {
+              "source": "src.microsoft.d365-maintenance-downtime",
+              "locator": "Create maintenance downtime registrations；How the duration is calculated",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c5",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "工单可分别登记工时、物品和费用，验证并过账日记账后可按配置更新工单生命周期。已过账可以在日记账视图中核对。",
+          "evidence": [
+            {
+              "source": "src.microsoft.d365-maintenance-consumption",
+              "locator": "Register consumption，操作步骤 1–7 及 Posted 视图",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c6",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "维护请求可指向设备或工作中心，记纠正或预防、团队和计划时间。对工作中心可打开阻塞选项，办理后在看板上更新阶段。",
+          "evidence": [
+            {
+              "source": "src.odoo.v18-maintenance-requests",
+              "locator": "Create maintenance request；Process maintenance request",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c7",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "社区底层仅对已完成的纠正请求按关闭日期与请求日期的天数差计算 MTTR。请求移入或移出完成阶段时，关闭日期相应写入或清除。",
+          "evidence": [
+            {
+              "source": "src.odoo.v18-maintenance-kpi-code",
+              "locator": "MaintenanceMixin._compute_maintenance_request L105–112；MaintenanceRequest.write L343–364",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cap.manufacturing.eam-maintenance.triage",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "按设备台账分诊并确认停机",
+      "summary": "原故障 F-41 与维修工单 EAM-41 可分别查询。已确认停机进入 MES 操作限制和 APS 的资源异常候选，相关方以各自接收为准。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.manufacturing-eam-maintenance",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单厂离散制造在役设备的纠正性维修。从设备台账、巡检或报修进入派工，按 WMS 领退回执和批准工时核维修直接成本，由设备岗和生产岗确认复机，并向 MES 和 APS 交接。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "原故障 F-41 与维修工单 EAM-41 可分别查询。已确认停机进入 MES 操作限制和 APS 的资源异常候选，相关方以各自接收为准。",
+        "boundary": "单厂离散制造在役设备的纠正性维修。从设备台账、巡检或报修进入派工，按 WMS 领退回执和批准工时核维修直接成本，由设备岗和生产岗确认复机，并向 MES 和 APS 交接。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "原故障 F-41 与维修工单 EAM-41 可分别查询。已确认停机进入 MES 操作限制和 APS 的资源异常候选，相关方以各自接收为准。"
+        }
+      ]
+    },
+    {
+      "id": "scn.manufacturing.eam-maintenance.triage",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "按设备台账分诊并确认停机场景",
+      "summary": "原故障 F-41 与维修工单 EAM-41 可分别查询。已确认停机进入 MES 操作限制和 APS 的资源异常候选，相关方以各自接收为准。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.manufacturing-eam-maintenance",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单厂离散制造在役设备的纠正性维修。从设备台账、巡检或报修进入派工，按 WMS 领退回执和批准工时核维修直接成本，由设备岗和生产岗确认复机，并向 MES 和 APS 交接。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "巡检发现涂装前装配设备 A-17 出现异常振动，班组确认 09:20 停机。第二次上报是同一故障，现场仍未复机。",
+        "path": "先按厂区、设备号和工作中心查台账，保存巡检发现时间与实际停机时间。调度核症状、风险和当前有效故障，明确本单与备用设备、在制工序和计划窗口的关联；选有权班组后派工。计划保养按计划类型单独登记。",
+        "outcome": "原故障 F-41 与维修工单 EAM-41 可分别查询。已确认停机进入 MES 操作限制和 APS 的资源异常候选，相关方以各自接收为准。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "原故障 F-41 与维修工单 EAM-41 可分别查询。已确认停机进入 MES 操作限制和 APS 的资源异常候选，相关方以各自接收为准。"
+        }
+      ]
+    },
+    {
+      "id": "fn.manufacturing.eam-maintenance.triage",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "按设备台账分诊并确认停机的操作",
+      "summary": "原故障 F-41 与维修工单 EAM-41 可分别查询。已确认停机进入 MES 操作限制和 APS 的资源异常候选，相关方以各自接收为准。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.manufacturing-eam-maintenance",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单厂离散制造在役设备的纠正性维修。从设备台账、巡检或报修进入派工，按 WMS 领退回执和批准工时核维修直接成本，由设备岗和生产岗确认复机，并向 MES 和 APS 交接。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "设备号与工作中心、故障事件与停机状态、维修工单、责任组与受影响工序",
+        "behavior": "先按厂区、设备号和工作中心查台账，保存巡检发现时间与实际停机时间。调度核症状、风险和当前有效故障，明确本单与备用设备、在制工序和计划窗口的关联；选有权班组后派工。计划保养按计划类型单独登记。",
+        "outcome": "原故障 F-41 与维修工单 EAM-41 可分别查询。已确认停机进入 MES 操作限制和 APS 的资源异常候选，相关方以各自接收为准。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "原故障 F-41 与维修工单 EAM-41 可分别查询。已确认停机进入 MES 操作限制和 APS 的资源异常候选，相关方以各自接收为准。"
+        }
+      ]
+    },
+    {
+      "id": "rule.manufacturing.eam-maintenance.triage",
+      "version": 1,
+      "type": "RULE",
+      "title": "按设备台账分诊并确认停机的办理规则",
+      "summary": "原故障 F-41 与维修工单 EAM-41 可分别查询。已确认停机进入 MES 操作限制和 APS 的资源异常候选，相关方以各自接收为准。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.manufacturing-eam-maintenance",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单厂离散制造在役设备的纠正性维修。从设备台账、巡检或报修进入派工，按 WMS 领退回执和批准工时核维修直接成本，由设备岗和生产岗确认复机，并向 MES 和 APS 交接。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "同一厂区、设备与原事件的重复上报合并为证据，尚未恢复的重复上报继续更新原事件。已恢复后再次故障开新工单，保留前次引用。计划窗口、估计恢复、实发停机分列。",
+        "decision": "原故障 F-41 与维修工单 EAM-41 可分别查询。已确认停机进入 MES 操作限制和 APS 的资源异常候选，相关方以各自接收为准。",
+        "counterexample": "设备号与工作中心冲突时交设备管理员，待复核期间保留设备不可用。工单派发失败按原请求查结果，缺确认继续由班组核实在制工序。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "原故障 F-41 与维修工单 EAM-41 可分别查询。已确认停机进入 MES 操作限制和 APS 的资源异常候选，相关方以各自接收为准。"
+        }
+      ]
+    },
+    {
+      "id": "ux.manufacturing.eam-maintenance.triage",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "按设备台账分诊并确认停机工作台",
+      "summary": "原故障 F-41 与维修工单 EAM-41 可分别查询。已确认停机进入 MES 操作限制和 APS 的资源异常候选，相关方以各自接收为准。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.manufacturing-eam-maintenance",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单厂离散制造在役设备的纠正性维修。从设备台账、巡检或报修进入派工，按 WMS 领退回执和批准工时核维修直接成本，由设备岗和生产岗确认复机，并向 MES 和 APS 交接。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "原故障 F-41 与维修工单 EAM-41 可分别查询。已确认停机进入 MES 操作限制和 APS 的资源异常候选，相关方以各自接收为准。",
+        "navigation": "设备资产 / 报修与派工 / 停机分诊",
+        "layout": "先查看当前业务对象和可办范围，然后在详情内核对操作前置、版本和结果回执。",
+        "elements": "设备号与工作中心用于核对固定映射及厂区。故障事件与停机状态用于核实真正的停机时间和当前有效记录。维修工单、责任组与受影响工序用于追查现场实际接收。",
+        "actions": "确认停机并派发维修。保留 EAM-41 和资源异常回执。按原故障查询派工。展示原工单或明确待调度的原因。",
+        "states": "待核对。设备号与工作中心冲突时交设备管理员，待复核期间保留设备不可用。工单派发失败按原请求查结果，缺确认继续由班组核实在制工序。。保留原业务键并读权威状态，再选择允许的动作。。",
+        "permissions": "巡检岗可发故障线索，线长可在本线确认停机。调度负责维修派发，计划岗只引用已核资源事件。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "原故障 F-41 与维修工单 EAM-41 可分别查询。已确认停机进入 MES 操作限制和 APS 的资源异常候选，相关方以各自接收为准。"
+        }
+      ]
+    },
+    {
+      "id": "cap.manufacturing.eam-maintenance.spares",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "对齐备件领退与批准工时",
+      "summary": "领退与工时可回查。确认单价及费率后可试算净耗 2 件、币种 CNY 的直接成本 480 元。已入账金额须查原财务凭证。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.manufacturing-eam-maintenance",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单厂离散制造在役设备的纠正性维修。从设备台账、巡检或报修进入派工，按 WMS 领退回执和批准工时核维修直接成本，由设备岗和生产岗确认复机，并向 MES 和 APS 交接。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "领退与工时可回查。确认单价及费率后可试算净耗 2 件、币种 CNY 的直接成本 480 元。已入账金额须查原财务凭证。",
+        "boundary": "单厂离散制造在役设备的纠正性维修。从设备台账、巡检或报修进入派工，按 WMS 领退回执和批准工时核维修直接成本，由设备岗和生产岗确认复机，并向 MES 和 APS 交接。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "领退与工时可回查。确认单价及费率后可试算净耗 2 件、币种 CNY 的直接成本 480 元。已入账金额须查原财务凭证。"
+        }
+      ]
+    },
+    {
+      "id": "scn.manufacturing.eam-maintenance.spares",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "对齐备件领退与批准工时场景",
+      "summary": "领退与工时可回查。确认单价及费率后可试算净耗 2 件、币种 CNY 的直接成本 480 元。已入账金额须查原财务凭证。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.manufacturing-eam-maintenance",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单厂离散制造在役设备的纠正性维修。从设备台账、巡检或报修进入派工，按 WMS 领退回执和批准工时核维修直接成本，由设备岗和生产岗确认复机，并向 MES 和 APS 交接。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "EAM-41 用到备件 P-17，仓库出库 3 件，同批未用备件退回 1 件。技师报工 1.5 小时，班组已审核。",
+        "path": "从原工单按料号、批号、计量单位和来源行比对出库与退料。仓库确认实物，维修岗确认实际安装和待退。班组审核工时后按适用费率核直接成本，财务人员在原成本对象查过账或挂起原因。",
+        "outcome": "领退与工时可回查。确认单价及费率后可试算净耗 2 件、币种 CNY 的直接成本 480 元。已入账金额须查原财务凭证。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "领退与工时可回查。确认单价及费率后可试算净耗 2 件、币种 CNY 的直接成本 480 元。已入账金额须查原财务凭证。"
+        }
+      ]
+    },
+    {
+      "id": "fn.manufacturing.eam-maintenance.spares",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "对齐备件领退与批准工时的操作",
+      "summary": "领退与工时可回查。确认单价及费率后可试算净耗 2 件、币种 CNY 的直接成本 480 元。已入账金额须查原财务凭证。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.manufacturing-eam-maintenance",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单厂离散制造在役设备的纠正性维修。从设备台账、巡检或报修进入派工，按 WMS 领退回执和批准工时核维修直接成本，由设备岗和生产岗确认复机，并向 MES 和 APS 交接。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "备件及领退原凭证、批准工时与适用费率、成本试算与财务回执",
+        "behavior": "从原工单按料号、批号、计量单位和来源行比对出库与退料。仓库确认实物，维修岗确认实际安装和待退。班组审核工时后按适用费率核直接成本，财务人员在原成本对象查过账或挂起原因。",
+        "outcome": "领退与工时可回查。确认单价及费率后可试算净耗 2 件、币种 CNY 的直接成本 480 元。已入账金额须查原财务凭证。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "领退与工时可回查。确认单价及费率后可试算净耗 2 件、币种 CNY 的直接成本 480 元。已入账金额须查原财务凭证。"
+        }
+      ]
+    },
+    {
+      "id": "rule.manufacturing.eam-maintenance.spares",
+      "version": 1,
+      "type": "RULE",
+      "title": "对齐备件领退与批准工时的办理规则",
+      "summary": "领退与工时可回查。确认单价及费率后可试算净耗 2 件、币种 CNY 的直接成本 480 元。已入账金额须查原财务凭证。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.manufacturing-eam-maintenance",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单厂离散制造在役设备的纠正性维修。从设备台账、巡检或报修进入派工，按 WMS 领退回执和批准工时核维修直接成本，由设备岗和生产岗确认复机，并向 MES 和 APS 交接。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "累计有效退回不可超原领料余额，批次或单位不一致先查库存单据。相同原凭证行和修订重传只计一次；冲正保留与原有效行的关联。预留和申请未出库时不记已领。",
+        "decision": "领退与工时可回查。确认单价及费率后可试算净耗 2 件、币种 CNY 的直接成本 480 元。已入账金额须查原财务凭证。",
+        "counterexample": "退回凭证缺失就显示退料待核，连同净耗、材料成本标为待确认。财务过账未知按原成本行及修订查，不发第二笔过账；已入账的更正由财务复核期间和冲回。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "领退与工时可回查。确认单价及费率后可试算净耗 2 件、币种 CNY 的直接成本 480 元。已入账金额须查原财务凭证。"
+        }
+      ]
+    },
+    {
+      "id": "ux.manufacturing.eam-maintenance.spares",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "对齐备件领退与批准工时工作台",
+      "summary": "领退与工时可回查。确认单价及费率后可试算净耗 2 件、币种 CNY 的直接成本 480 元。已入账金额须查原财务凭证。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.manufacturing-eam-maintenance",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单厂离散制造在役设备的纠正性维修。从设备台账、巡检或报修进入派工，按 WMS 领退回执和批准工时核维修直接成本，由设备岗和生产岗确认复机，并向 MES 和 APS 交接。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "领退与工时可回查。确认单价及费率后可试算净耗 2 件、币种 CNY 的直接成本 480 元。已入账金额须查原财务凭证。",
+        "navigation": "设备资产 / 维修工单 / 备件领退与工时",
+        "layout": "先查看当前业务对象和可办范围，然后在详情内核对操作前置、版本和结果回执。",
+        "elements": "备件及领退原凭证用于核对物料、单位、批次和有效数量。批准工时与适用费率用于按工单、人员范围和版本查验。成本试算与财务回执用于分别处理计算结论、待过账及已过账。",
+        "actions": "回查并确认实物行。保留有效净耗和可追原凭证。核对工时与财务结果。返回确认、待过账或差异处理岗位。",
+        "states": "待核对。退回凭证缺失就显示退料待核，连同净耗、材料成本标为待确认。财务过账未知按原成本行及修订查，不发第二笔过账；已入账的更正由财务复核期间和冲回。。保留原业务键并读权威状态，再选择允许的动作。。",
+        "permissions": "维修岗看安装和工时，库管确认仓储原行，财务查费率和实际入账。工时单价不向无需查看的车间账号披露。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "领退与工时可回查。确认单价及费率后可试算净耗 2 件、币种 CNY 的直接成本 480 元。已入账金额须查原财务凭证。"
+        }
+      ]
+    },
+    {
+      "id": "cap.manufacturing.eam-maintenance.restore",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "验收复机并确认生产接收",
+      "summary": "失利的试运行保留停机。当前验收通过后 EAM 关闭实际不可用区间，MES 仅对已接受范围恢复放行派工，APS 仅对已接受的资源日历恢复可用。财务凭证仍可待核。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.manufacturing-eam-maintenance",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单厂离散制造在役设备的纠正性维修。从设备台账、巡检或报修进入派工，按 WMS 领退回执和批准工时核维修直接成本，由设备岗和生产岗确认复机，并向 MES 和 APS 交接。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "失利的试运行保留停机。当前验收通过后 EAM 关闭实际不可用区间，MES 仅对已接受范围恢复放行派工，APS 仅对已接受的资源日历恢复可用。财务凭证仍可待核。",
+        "boundary": "单厂离散制造在役设备的纠正性维修。从设备台账、巡检或报修进入派工，按 WMS 领退回执和批准工时核维修直接成本，由设备岗和生产岗确认复机，并向 MES 和 APS 交接。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "失利的试运行保留停机。当前验收通过后 EAM 关闭实际不可用区间，MES 仅对已接受范围恢复放行派工，APS 仅对已接受的资源日历恢复可用。财务凭证仍可待核。"
+        }
+      ]
+    },
+    {
+      "id": "scn.manufacturing.eam-maintenance.restore",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "验收复机并确认生产接收场景",
+      "summary": "失利的试运行保留停机。当前验收通过后 EAM 关闭实际不可用区间，MES 仅对已接受范围恢复放行派工，APS 仅对已接受的资源日历恢复可用。财务凭证仍可待核。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.manufacturing-eam-maintenance",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单厂离散制造在役设备的纠正性维修。从设备台账、巡检或报修进入派工，按 WMS 领退回执和批准工时核维修直接成本，由设备岗和生产岗确认复机，并向 MES 和 APS 交接。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "试运行首次失败。调整后设备主管核第二次验收，现场于 11:50 确认为可用，随后从 MES 收到当前工作中心的接收回执。财务回执在本构拟案例中稍晚。",
+        "path": "技师提交诊断、维修措施、实际领退与测试证据。设备主管确认当前工单修订的验收条件，生产线长确认受影响作业及可用时间。向 MES／APS 发送按厂区、设备、工作中心和修订识别的恢复通知，分别查询下游确认生效范围。存在首件或质量冻结时转 QMS。",
+        "outcome": "失利的试运行保留停机。当前验收通过后 EAM 关闭实际不可用区间，MES 仅对已接受范围恢复放行派工，APS 仅对已接受的资源日历恢复可用。财务凭证仍可待核。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "失利的试运行保留停机。当前验收通过后 EAM 关闭实际不可用区间，MES 仅对已接受范围恢复放行派工，APS 仅对已接受的资源日历恢复可用。财务凭证仍可待核。"
+        }
+      ]
+    },
+    {
+      "id": "fn.manufacturing.eam-maintenance.restore",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "验收复机并确认生产接收的操作",
+      "summary": "失利的试运行保留停机。当前验收通过后 EAM 关闭实际不可用区间，MES 仅对已接受范围恢复放行派工，APS 仅对已接受的资源日历恢复可用。财务凭证仍可待核。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.manufacturing-eam-maintenance",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单厂离散制造在役设备的纠正性维修。从设备台账、巡检或报修进入派工，按 WMS 领退回执和批准工时核维修直接成本，由设备岗和生产岗确认复机，并向 MES 和 APS 交接。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "工单修订和验收状态、实发停机与工作日历、MES／APS 接收范围与时间",
+        "behavior": "技师提交诊断、维修措施、实际领退与测试证据。设备主管确认当前工单修订的验收条件，生产线长确认受影响作业及可用时间。向 MES／APS 发送按厂区、设备、工作中心和修订识别的恢复通知，分别查询下游确认生效范围。存在首件或质量冻结时转 QMS。",
+        "outcome": "失利的试运行保留停机。当前验收通过后 EAM 关闭实际不可用区间，MES 仅对已接受范围恢复放行派工，APS 仅对已接受的资源日历恢复可用。财务凭证仍可待核。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "失利的试运行保留停机。当前验收通过后 EAM 关闭实际不可用区间，MES 仅对已接受范围恢复放行派工，APS 仅对已接受的资源日历恢复可用。财务凭证仍可待核。"
+        }
+      ]
+    },
+    {
+      "id": "rule.manufacturing.eam-maintenance.restore",
+      "version": 1,
+      "type": "RULE",
+      "title": "验收复机并确认生产接收的办理规则",
+      "summary": "失利的试运行保留停机。当前验收通过后 EAM 关闭实际不可用区间，MES 仅对已接受范围恢复放行派工，APS 仅对已接受的资源日历恢复可用。财务凭证仍可待核。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.manufacturing-eam-maintenance",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单厂离散制造在役设备的纠正性维修。从设备台账、巡检或报修进入派工，按 WMS 领退回执和批准工时核维修直接成本，由设备岗和生产岗确认复机，并向 MES 和 APS 交接。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "维修完成后需有权岗位认可的当前验收记录。旧修订、拒绝或未知回执不可触发复机派工，局部接收仅推进相应范围。生产接收、设备状态、成本过账和产品放行各查自己的证据。",
+        "decision": "失利的试运行保留停机。当前验收通过后 EAM 关闭实际不可用区间，MES 仅对已接受范围恢复放行派工，APS 仅对已接受的资源日历恢复可用。财务凭证仍可待核。",
+        "counterexample": "验收不通过回到原工单整改；已验收后再次故障新建工单，发送新的不可用事件。EAM 验收完成而 MES 或 APS 回执超时则保留相应待核和原请求键。已有质量冻结单仍照 QMS 门禁办理。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "失利的试运行保留停机。当前验收通过后 EAM 关闭实际不可用区间，MES 仅对已接受范围恢复放行派工，APS 仅对已接受的资源日历恢复可用。财务凭证仍可待核。"
+        }
+      ]
+    },
+    {
+      "id": "ux.manufacturing.eam-maintenance.restore",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "验收复机并确认生产接收工作台",
+      "summary": "失利的试运行保留停机。当前验收通过后 EAM 关闭实际不可用区间，MES 仅对已接受范围恢复放行派工，APS 仅对已接受的资源日历恢复可用。财务凭证仍可待核。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.manufacturing-eam-maintenance",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单厂离散制造在役设备的纠正性维修。从设备台账、巡检或报修进入派工，按 WMS 领退回执和批准工时核维修直接成本，由设备岗和生产岗确认复机，并向 MES 和 APS 交接。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "失利的试运行保留停机。当前验收通过后 EAM 关闭实际不可用区间，MES 仅对已接受范围恢复放行派工，APS 仅对已接受的资源日历恢复可用。财务凭证仍可待核。",
+        "navigation": "设备资产 / 恢复交接 / 复机验收与生产回执",
+        "layout": "先查看当前业务对象和可办范围，然后在详情内核对操作前置、版本和结果回执。",
+        "elements": "工单修订和验收状态用于定位试运行、证据与授权审核。实发停机与工作日历用于核实关停区间与计划影响。MES／APS 接收范围与时间用于分别查看修订、范围和回执结果。",
+        "actions": "查当前修订与复机条件。保留设备验收结论和失败历史。确认生产和计划接收范围。返回 MES、APS 各自回执及待核负责人。",
+        "states": "待核对。验收不通过回到原工单整改；已验收后再次故障新建工单，发送新的不可用事件。EAM 验收完成而 MES 或 APS 回执超时则保留相应待核和原请求键。已有质量冻结单仍照 QMS 门禁办理。。保留原业务键并读权威状态，再选择允许的动作。。",
+        "permissions": "维修技师可提交证据，无权代签复机。设备主管批准当前维修验收，生产和计划各按本厂范围确认消费结果。质量放行独立授权。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "失利的试运行保留停机。当前验收通过后 EAM 关闭实际不可用区间，MES 仅对已接受范围恢复放行派工，APS 仅对已接受的资源日历恢复可用。财务凭证仍可待核。"
+        }
+      ]
+    },
+    {
+      "id": "model.manufacturing.eam-maintenance",
+      "version": 1,
+      "type": "DOMAIN_MODEL",
+      "title": "设备故障从报修到复机与成本回执的业务对象与权威状态",
+      "summary": "保留设备、故障、维修、备件、生产接收和成本凭证各自的权威状态。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.manufacturing-eam-maintenance",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单厂离散制造在役设备的纠正性维修。从设备台账、巡检或报修进入派工，按 WMS 领退回执和批准工时核维修直接成本，由设备岗和生产岗确认复机，并向 MES 和 APS 交接。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "entities": "EAM 管设备、故障、工单修订、停机区间和验收。WMS 管原备件领料、退料和撤销凭证。班组审核维修工时。MES 管接受恢复的车间范围，APS 管采用的资源日历版本。ERP／财务管日记账与过账状态。",
+        "identity": "设备以厂区与资产编号识别，工单与故障事件有明确引用。库存核对用 WMS 来源单据与行号、修订和料号单位；生产恢复绑定工单修订、资源和接收方。",
+        "invariants": "同一来源有效行只产生一次成本影响。只有有权验收的当前修订可关闭 EAM 停机区间，MES／APS 各自确认后再在接受范围恢复。失利或迟到回执保留审计，财务关账差异走原凭证更正。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "保留设备、故障、维修、备件、生产接收和成本凭证各自的权威状态。"
+        }
+      ]
+    },
+    {
+      "id": "metric.manufacturing.eam-maintenance",
+      "version": 1,
+      "type": "METRIC",
+      "title": "实际停机分钟与生产日历损失",
+      "summary": "将设备的实际停机时间与生产日历中受影响的分钟分别计算。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.manufacturing-eam-maintenance",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单厂离散制造在役设备的纠正性维修。从设备台账、巡检或报修进入派工，按 WMS 领退回执和批准工时核维修直接成本，由设备岗和生产岗确认复机，并向 MES 和 APS 交接。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "population": "按厂区、设备和所选时间窗取已确认停机区间，合并重叠后裁至统计窗。生产损失取实发停机与基准工作日历的交集；工作日历为扣设备故障前的班次计划。",
+        "calculation": "构拟 EAM-41 自 09:20 至 11:50 共 150 分钟，休息 10:00–10:15 与停机重叠，生产日历损失 150 − 15 = 135 分钟。",
+        "exclusions": "估计及计划停机另列。缺结束时间显示仍停机和当前观测点，缺班次或时区保留生产损失待核。维修工时指获批人工用时，与设备停机分钟可不同。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "将设备的实际停机时间与生产日历中受影响的分钟分别计算。"
+        }
+      ]
+    },
+    {
+      "id": "flow.manufacturing.eam-maintenance",
+      "version": 1,
+      "type": "FLOW",
+      "title": "设备故障从报修到复机与成本回执的跨岗位流程",
+      "summary": "让班组知道设备和当前作业能否恢复，让维修、仓储与财务按各自原回执解释支出和差异。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.manufacturing-eam-maintenance",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单厂离散制造在役设备的纠正性维修。从设备台账、巡检或报修进入派工，按 WMS 领退回执和批准工时核维修直接成本，由设备岗和生产岗确认复机，并向 MES 和 APS 交接。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "单厂离散制造在役设备的纠正性维修。从设备台账、巡检或报修进入派工，按 WMS 领退回执和批准工时核维修直接成本，由设备岗和生产岗确认复机，并向 MES 和 APS 交接。",
+        "steps": "按设备台账分诊并确认停机；对齐备件领退与批准工时；验收复机并确认生产接收",
+        "branches": "设备号与工作中心冲突时交设备管理员，待复核期间保留设备不可用。工单派发失败按原请求查结果，缺确认继续由班组核实在制工序。；退回凭证缺失就显示退料待核，连同净耗、材料成本标为待确认。财务过账未知按原成本行及修订查，不发第二笔过账；已入账的更正由财务复核期间和冲回。；验收不通过回到原工单整改；已验收后再次故障新建工单，发送新的不可用事件。EAM 验收完成而 MES 或 APS 回执超时则保留相应待核和原请求键。已有质量冻结单仍照 QMS 门禁办理。；原故障 F-41 与维修工单 EAM-41 可分别查询。已确认停机进入 MES 操作限制和 APS 的资源异常候选，相关方以各自接收为准。；领退与工时可回查。确认单价及费率后可试算净耗 2 件、币种 CNY 的直接成本 480 元。已入账金额须查原财务凭证。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "让班组知道设备和当前作业能否恢复，让维修、仓储与财务按各自原回执解释支出和差异。"
+        }
+      ]
+    },
+    {
+      "id": "access.manufacturing.eam-maintenance",
+      "version": 1,
+      "type": "ACCESS_PATTERN",
+      "title": "设备故障从报修到复机与成本回执的终端与可见范围",
+      "summary": "维修、生产、库管、计划和财务读取自身工作范围的必要凭证。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.manufacturing-eam-maintenance",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单厂离散制造在役设备的纠正性维修。从设备台账、巡检或报修进入派工，按 WMS 领退回执和批准工时核维修直接成本，由设备岗和生产岗确认复机，并向 MES 和 APS 交接。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "subjects": "线长、巡检岗与维修调度；维修技师、库管和成本会计；设备主管、生产线长及计划员",
+        "policy": "巡检岗可发故障线索，线长可在本线确认停机。调度负责维修派发，计划岗只引用已核资源事件。；维修岗看安装和工时，库管确认仓储原行，财务查费率和实际入账。工时单价不向无需查看的车间账号披露。；维修技师可提交证据，无权代签复机。设备主管批准当前维修验收，生产和计划各按本厂范围确认消费结果。质量放行独立授权。",
+        "denials": "跨线或跨厂访问要求授权；缺回执不得代签，未核仓储支出不自动发账，开票和外部财务权限另管。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "维修、生产、库管、计划和财务读取自身工作范围的必要凭证。"
+        }
+      ]
+    },
+    {
+      "id": "check.manufacturing.eam-maintenance",
+      "version": 1,
+      "type": "CHECK",
+      "title": "构拟 EAM-41 停机、净耗、复机与财务回执验收",
+      "summary": "实发停机 150 分钟，生产日历损失 135 分钟。净耗 2 件，材料 240 元，人工 240 元，合计 480 元。退料回执重复不增减数量，缺退料凭证时总额待核。旧回执或验收失败无法使 MES 或 APS 恢复。当前恢复只推进已接受范围，财务待过账独立展示。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.manufacturing-eam-maintenance",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单厂离散制造在役设备的纠正性维修。从设备台账、巡检或报修进入派工，按 WMS 领退回执和批准工时核维修直接成本，由设备岗和生产岗确认复机，并向 MES 和 APS 交接。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "A-17 09:20 停机，班次休息 10:00–10:15。首个试运行未过。当前修订验收通过后于 11:50 结束停机。领 3 件、退 1 件、单价 120 元每件、批准工时 1.5 小时、费率 160 元每小时。",
+        "action": "重复提交 WMS 退料回执 R-19，回查领退原单与财务行。先输入失败或过期验收，再输入当前修订验收；任一生产接收回执未知时检查局部可用。以实际停机区间、休息时间与确认工时独立复算。",
+        "assertions": "实发停机 150 分钟，生产日历损失 135 分钟。净耗 2 件，材料 240 元，人工 240 元，合计 480 元。退料回执重复不增减数量，缺退料凭证时总额待核。旧回执或验收失败无法使 MES 或 APS 恢复。当前恢复只推进已接受范围，财务待过账独立展示。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "实发停机 150 分钟，生产日历损失 135 分钟。净耗 2 件，材料 240 元，人工 240 元，合计 480 元。退料回执重复不增减数量，缺退料凭证时总额待核。旧回执或验收失败无法使 MES 或 APS 恢复。当前恢复只推进已接受范围，财务待过账独立展示。"
+        }
+      ]
+    },
+    {
+      "id": "metric.manufacturing.eam-maintenance.cost",
+      "version": 1,
+      "type": "METRIC",
+      "title": "维修备件净耗与直接成本",
+      "summary": "同一工单下先核对有效领退，再把材料和获批人工成本分别复算。",
+      "classification": {
+        "topic": "manufacturing",
+        "domain": "domain.manufacturing-eam-maintenance",
+        "terminal": "terminal.ops"
+      },
+      "scope": "单厂离散制造在役设备的纠正性维修。从设备台账、巡检或报修进入派工，按 WMS 领退回执和批准工时核维修直接成本，由设备岗和生产岗确认复机，并向 MES 和 APS 交接。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "population": "适用于同工单、同备件规格、同计量单位、同成本层和同币种的有效领退，及同费率版本的获批维修工时。按来源单、行、修订去重。",
+        "calculation": "净耗 = 已确认领料 − 已确认退料；材料成本 = 净耗 × 备件单价；人工成本 = 已批准维修工时 × 适用工时费率；维修直接成本 = 材料成本 + 人工成本。构拟 3 − 1 = 2 件，2 × 120 + 1.5 × 160 = 480 元。",
+        "exclusions": "未出库申请、未知退料、超额退料、混用单位、跨成本层及未批准工时不能当成已确认费用。若退料明确无发生且来源记录完结，可用确认的 0。费用科目、外包、税费和实际过账金额另查原财务凭证。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "同一工单下先核对有效领退，再把材料和获批人工成本分别复算。"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.cap.manufacturing.eam-maintenance.contains.cap.manufacturing.eam-maintenance.triage",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.manufacturing.eam-maintenance@1",
+      "target": "cap.manufacturing.eam-maintenance.triage@1",
+      "reason": "上位能力负责同一对象的全程，子能力有独立可查询的工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.manufacturing.eam-maintenance.triage.has-scenario.scn.manufacturing.eam-maintenance.triage",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.manufacturing.eam-maintenance.triage@1",
+      "target": "scn.manufacturing.eam-maintenance.triage@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.manufacturing.eam-maintenance.triage.realized-by.fn.manufacturing.eam-maintenance.triage",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.manufacturing.eam-maintenance.triage@1",
+      "target": "fn.manufacturing.eam-maintenance.triage@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.manufacturing.eam-maintenance.triage.governs.fn.manufacturing.eam-maintenance.triage",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.manufacturing.eam-maintenance.triage@1",
+      "target": "fn.manufacturing.eam-maintenance.triage@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.manufacturing.eam-maintenance.triage.related-to.fn.manufacturing.eam-maintenance.triage",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.manufacturing.eam-maintenance.triage@1",
+      "target": "fn.manufacturing.eam-maintenance.triage@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.manufacturing.eam-maintenance.contains.cap.manufacturing.eam-maintenance.spares",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.manufacturing.eam-maintenance@1",
+      "target": "cap.manufacturing.eam-maintenance.spares@1",
+      "reason": "上位能力负责同一对象的全程，子能力有独立可查询的工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.manufacturing.eam-maintenance.spares.has-scenario.scn.manufacturing.eam-maintenance.spares",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.manufacturing.eam-maintenance.spares@1",
+      "target": "scn.manufacturing.eam-maintenance.spares@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.manufacturing.eam-maintenance.spares.realized-by.fn.manufacturing.eam-maintenance.spares",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.manufacturing.eam-maintenance.spares@1",
+      "target": "fn.manufacturing.eam-maintenance.spares@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.manufacturing.eam-maintenance.spares.governs.fn.manufacturing.eam-maintenance.spares",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.manufacturing.eam-maintenance.spares@1",
+      "target": "fn.manufacturing.eam-maintenance.spares@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.manufacturing.eam-maintenance.spares.related-to.fn.manufacturing.eam-maintenance.spares",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.manufacturing.eam-maintenance.spares@1",
+      "target": "fn.manufacturing.eam-maintenance.spares@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.manufacturing.eam-maintenance.contains.cap.manufacturing.eam-maintenance.restore",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.manufacturing.eam-maintenance@1",
+      "target": "cap.manufacturing.eam-maintenance.restore@1",
+      "reason": "上位能力负责同一对象的全程，子能力有独立可查询的工作结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.manufacturing.eam-maintenance.restore.has-scenario.scn.manufacturing.eam-maintenance.restore",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.manufacturing.eam-maintenance.restore@1",
+      "target": "scn.manufacturing.eam-maintenance.restore@1",
+      "reason": "该情境检验能力的独立工作结果和异常边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.manufacturing.eam-maintenance.restore.realized-by.fn.manufacturing.eam-maintenance.restore",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.manufacturing.eam-maintenance.restore@1",
+      "target": "fn.manufacturing.eam-maintenance.restore@1",
+      "reason": "这个岗位操作交付场景要求的可查结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.manufacturing.eam-maintenance.restore.governs.fn.manufacturing.eam-maintenance.restore",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.manufacturing.eam-maintenance.restore@1",
+      "target": "fn.manufacturing.eam-maintenance.restore@1",
+      "reason": "该规则约束作用对象、合法顺序和失败后果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.manufacturing.eam-maintenance.restore.related-to.fn.manufacturing.eam-maintenance.restore",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.manufacturing.eam-maintenance.restore@1",
+      "target": "fn.manufacturing.eam-maintenance.restore@1",
+      "reason": "页面操作由有权功能产生结果，失效时保留可查询的输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.model.manufacturing.eam-maintenance.related-to.flow.manufacturing.eam-maintenance",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "model.manufacturing.eam-maintenance@1",
+      "target": "flow.manufacturing.eam-maintenance@1",
+      "reason": "用同一业务流转核对角色范围、状态和权威回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.metric.manufacturing.eam-maintenance.related-to.flow.manufacturing.eam-maintenance",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "metric.manufacturing.eam-maintenance@1",
+      "target": "flow.manufacturing.eam-maintenance@1",
+      "reason": "用同一业务流转核对角色范围、状态和权威回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.access.manufacturing.eam-maintenance.related-to.flow.manufacturing.eam-maintenance",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "access.manufacturing.eam-maintenance@1",
+      "target": "flow.manufacturing.eam-maintenance@1",
+      "reason": "用同一业务流转核对角色范围、状态和权威回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.manufacturing.eam-maintenance.related-to.flow.manufacturing.eam-maintenance",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.manufacturing.eam-maintenance@1",
+      "target": "flow.manufacturing.eam-maintenance@1",
+      "reason": "此验收固定输入、回执和课程参考材料，可重复走查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.manufacturing.eam-maintenance.related-to.cap.manufacturing.aps-scheduling.calendar",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.manufacturing.eam-maintenance@1",
+      "target": "cap.manufacturing.aps-scheduling.calendar@1",
+      "reason": "已确认停机进入资源约束；恢复通知按同一工单修订和设备映射核接收范围。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.manufacturing.eam-maintenance.related-to.flow.manufacturing.release-reconciliation",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.manufacturing.eam-maintenance@1",
+      "target": "flow.manufacturing.release-reconciliation@1",
+      "reason": "设备可恢复与产品质量放行各有不同权限和凭证，存在首件要求时独立执行。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.manufacturing.eam-maintenance.related-to.check.r2r.cost-delta",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.manufacturing.eam-maintenance@1",
+      "target": "check.r2r.cost-delta@1",
+      "reason": "月结与成本差异按原财务入账及冲回凭证复核，直接成本试算仅作上游输入。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.metric.manufacturing.eam-maintenance.cost.related-to.flow.manufacturing.eam-maintenance",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "metric.manufacturing.eam-maintenance.cost@1",
+      "target": "flow.manufacturing.eam-maintenance@1",
+      "reason": "按原物料与财务来源复核维修支出和回执状态。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.manufacturing.eam-maintenance.related-to.metric.manufacturing.eam-maintenance.cost",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.manufacturing.eam-maintenance@1",
+      "target": "metric.manufacturing.eam-maintenance.cost@1",
+      "reason": "用重复退料回执和缺凭证反例验证直接成本计算边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.manufacturing.eam-maintenance.related-to.rule.manufacturing.eam-maintenance.restore",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.manufacturing.eam-maintenance@1",
+      "target": "rule.manufacturing.eam-maintenance.restore@1",
+      "reason": "验证过期、失败和部分恢复回执不能释放未获接受的生产资源。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    }
+  ]
+}

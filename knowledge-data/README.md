@@ -21,6 +21,8 @@
 | 仓储运输 | [WMS 波次出库](warehouse-outbound-handoffs/README.md) · [TMS 签收、逆向与运费对账](transport-delivery-and-freight/README.md) · [仓运一体化方案](packages/solution.warehouse-transport.json) |
 | 订单到收款与通用审批 | [企业报价、授信与分批交付](o2c-sales-commitment/README.md) · [企业应收、收款与经营对账](o2c-receivable-settlement/README.md) · [企业 O2C 方案](packages/solution.enterprise-o2c.json) · [通用审批流转](collaboration-approval-routing/README.md) |
 | 生产制造与 SaaS | [计划、MES 与 QMS](p2m-manufacturing/README.md) · [企业租户、计费与客户成功](saas-tenant-and-billing/README.md) · [P2M 方案](packages/solution.p2m-manufacturing.json) · [SaaS 方案](packages/solution.saas-enterprise.json) |
+| 制造专业系统 | [PLM 工程变更与生产交接](plm-engineering-change/README.md) · [EAM 维修与复机](eam-maintenance-handoff/README.md) · [P2M 第 3 版](packages/solution.p2m-manufacturing.v3.json) |
+| AI 应用平台 | [应用发布、渠道验收与运行运营](ai-application-platform-release-operations/README.md) · [模块知识包](packages/module.ai-application-platform-release-operations.json) |
 | 行业解决方案 | [方案组合与入口](../docs/delivery/bizatlas-v1/INDUSTRY_SOLUTIONS.md) · [餐饮堂食点单与结账](restaurant-table-service/README.md) · [培训班级排课与课消](education-training-lesson-credits/README.md) |
 | 记录到报告与并行审批 | [月结、来源凭证与管理报表](r2r-month-close/README.md) · [会签、或签及流程版本](oa-parallel-approval/README.md) |
 | 模块菜单及页面 | [设计资产](product-design/README.md) |

@@ -6,6 +6,7 @@
 | --- | --- |
 | 整体路线及阶段状态 | [阶段与交付](docs/11-项目演进路线.md#阶段与交付) |
 | Java 后端工程 | [模块、规范与实际验证](docs/technical-design/08-Java工程规范与重构.md) |
+| 当前多领域建设 | [R81 三批知识与存量复核](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#r81-多领域知识与业务分析) · [研究、知识与集成发行](docs/delivery/bizatlas-v1/DELIVERY_PLAN.md#r80-后多领域批次) |
 | 最近交付 | [结构化业务分析 · R80](docs/delivery/bizatlas-v1/business-acceptance/README.md#r80-确定性业务分析复验) · [ITSM 履约与存量复核 · R79](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#r79-itsm-履约与存量批量复核) · [APS 有限排程 · R78](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#r78-aps-有限排程与改排回执) · [生产质量放行与仓库回执 · R77](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#r77-生产质量放行与仓库回执) · [旅游住宿 · R76](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#r76-旅游住宿与存量复核) · [AI 业务答案独立复验](docs/delivery/bizatlas-v1/business-acceptance/README.md#r75-后业务答案专项) |
 | V1.0 建设任务池 · 第二阶段 | [优先级、依赖与验收](docs/delivery/bizatlas-v1/DELIVERY_PLAN.md) · [运行盘点与实施状态](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md) |
 | R67 后的并行建设 | [领域扩展、存量质量、AI 与多媒体](docs/delivery/bizatlas-v1/DELIVERY_PLAN.md#r67-后的并行建设) |

@@ -1,5 +1,10 @@
 # V1.0 多来源业务研究专项
 
+## R81 批次与后续预研
+
+- R81 三个独立知识批次已进入探索发行。 [PLM 工程变更与生产交接](plm-engineering-change.md) · [EAM 维修交接与复机](eam-maintenance-handoff.md) · [AI 应用平台发布与运行](ai-application-platform.md)
+- 旅游和 HRM 已完成下一轮独立研究，后续按精确卡片和岗位验收纳入发行。 [景区分时库存、改签与逐票核销](travel-attraction-admission.md) · [考勤更正与薪资期次回执](hrm-attendance-correction.md)
+
 ## 全发行来源审计
 
 以本地已上线的探索发行 29 为基线，逐项联结卡片、陈述、关系、发布目录、业务领域、系统模块和研究包版本。计数按发行的有效精确版本，不把历史卡片、未用候选来源和传递依赖当成直接覆盖。包维度只统计包自身成员。 [覆盖矩阵](release-29.md) · [陈述级明细](release-29.json)

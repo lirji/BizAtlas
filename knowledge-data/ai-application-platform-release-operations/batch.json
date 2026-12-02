@@ -1,0 +1,973 @@
+{
+  "schemaVersion": 1,
+  "taxonomyVersion": "seed-81",
+  "batchId": "batch.ai-application-platform-release-operations",
+  "revision": 1,
+  "cards": [
+    {
+      "id": "cap.ai-platform.release-operations",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "管理 AI 应用发布与线上运行",
+      "summary": "运营先确定哪个渠道实际运行哪个版本，再用一次业务运行的回执判断答案、依赖与模型用量。",
+      "classification": {
+        "topic": "ai-application-platform",
+        "domain": "domain.ai-application-platform",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业内部的只读 AI 知识助手，覆盖工作流草稿、渠道发布、新会话验收、调用排查和模型用量估算。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L1",
+        "outcome": "有权限的人能发布可复验版本、按渠道确认生效，并按运行编号拉齐日志和用量线索。",
+        "boundary": "聚焦企业只读助手。应用发布、知识索引更新、工具授权和供应商正式出账由各自权威记录确认。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "运营先确定哪个渠道实际运行哪个版本，再用一次业务运行的回执判断答案、依赖与模型用量。"
+        }
+      ]
+    },
+    {
+      "id": "cap.ai-platform.publish-version",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "确认应用版本在目标渠道生效",
+      "summary": "按草稿、发布版本与渠道独立取证。编辑器预览成功之后，用目标渠道发起一条新会话确认答案及引用。",
+      "classification": {
+        "topic": "ai-application-platform",
+        "domain": "domain.ai-application-platform",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业内部的只读 AI 知识助手，覆盖工作流草稿、渠道发布、新会话验收、调用排查和模型用量估算。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "发布岗获取目标版本、渠道绑定及实际新会话运行回执，能标识尚待核对的入口。",
+        "boundary": "涵盖发布、历史版本回读及按渠道验证。知识库内容是否完成索引由索引作业另查。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按草稿、发布版本与渠道独立取证。编辑器预览成功之后，用目标渠道发起一条新会话确认答案及引用。"
+        }
+      ]
+    },
+    {
+      "id": "cap.ai-platform.trace-run",
+      "version": 1,
+      "type": "CAPABILITY",
+      "title": "按原业务运行复盘线上答案与成本",
+      "summary": "按同一运行号追踪发布版本、根运行状态、多个模型尝试及用量，保留未知回执与计价缺口。",
+      "classification": {
+        "topic": "ai-application-platform",
+        "domain": "domain.ai-application-platform",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业内部的只读 AI 知识助手，覆盖工作流草稿、渠道发布、新会话验收、调用排查和模型用量估算。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "level": "L2",
+        "outcome": "值班可知道用户是否得到合格答案、哪次调用失败，以及哪些费用待对账。",
+        "boundary": "业务运行、模型请求、工作流节点和账单项分别统计。正文日志和密钥有不同的可见门槛。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按同一运行号追踪发布版本、根运行状态、多个模型尝试及用量，保留未知回执与计价缺口。"
+        }
+      ]
+    },
+    {
+      "id": "scn.ai-platform.release-verification",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "报销知识助手规则更新后核渠道生效",
+      "summary": "构拟报销助手的草稿能引用新版财务指南，但 API 新会话仍给旧规则。发布人按渠道读回版本再做验收。",
+      "classification": {
+        "topic": "ai-application-platform",
+        "domain": "domain.ai-application-platform",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业内部的只读 AI 知识助手，覆盖工作流草稿、渠道发布、新会话验收、调用排查和模型用量估算。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "产品编辑把报销提交期限的示例知识从 20 天调为 15 天，编辑器预览展示新版引用。",
+        "path": "先等新版知识索引就绪；锁定草稿和验收输入；发布指定版本；分别用 Web 和 API 新会话回读版本、天数与来源。",
+        "outcome": "逐渠道保存版本、请求与引用。API 仍回 R1 时显示待核，保留原发布任务和两个独立渠道回执。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "构拟报销助手的草稿能引用新版财务指南，但 API 新会话仍给旧规则。发布人按渠道读回版本再做验收。"
+        }
+      ]
+    },
+    {
+      "id": "scn.ai-platform.trace-fallback",
+      "version": 1,
+      "type": "SCENARIO",
+      "title": "线上请求触发主备模型后复盘",
+      "summary": "构拟同一用户请求触发主模型超时、备用模型成功。运营保留一条成功的业务运行和两次模型尝试。",
+      "classification": {
+        "topic": "ai-application-platform",
+        "domain": "domain.ai-application-platform",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业内部的只读 AI 知识助手，覆盖工作流草稿、渠道发布、新会话验收、调用排查和模型用量估算。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "actorTrigger": "值班发现一条实际渠道运行 R510 用时异常，耗时和费用看板的口径不同。",
+        "path": "按租户、应用、渠道和运行编号查目标发布版本；展开尝试，向主供应商回查原请求，并独立核价。",
+        "outcome": "备用提供合格答案后业务运行可记成功。主请求超时且无权威终态时保留待核，成本展示已知小计。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "构拟同一用户请求触发主模型超时、备用模型成功。运营保留一条成功的业务运行和两次模型尝试。"
+        }
+      ]
+    },
+    {
+      "id": "fn.ai-platform.confirm-channel-release",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "提交发布并逐渠道登记可复验回执",
+      "summary": "把一份发布快照绑定到明确渠道，记录发布提交与实际生效的独立回执。",
+      "classification": {
+        "topic": "ai-application-platform",
+        "domain": "domain.ai-application-platform",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业内部的只读 AI 知识助手，覆盖工作流草稿、渠道发布、新会话验收、调用排查和模型用量估算。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "工作空间、应用、草稿修订、目标渠道、变更说明、上线样例、相关依赖状态和发布权限。",
+        "behavior": "对任务号查已有提交；读取版本、渠道与生效时间；从各入口发起有清晰期望的新会话。响应丢失先查原任务；恢复历史内容时保留新发布及来源版本。",
+        "outcome": "每个渠道记录成功、失败或待核，以及实际版本、运行号、验收人、时间与引用。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "把一份发布快照绑定到明确渠道，记录发布提交与实际生效的独立回执。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "FastGPT 保存并发布之后才让草稿配置进入外部入口；历史版本可载入草稿再次发布。",
+          "evidence": [
+            {
+              "source": "src.fastgpt.publish-versions",
+              "locator": "Published versions and publishing channels，Drafts / Publish a change / Investigate version differences",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "FastGPT 该固定提交将当前发布版本指针更新与 isPublish 条件绑定。",
+          "evidence": [
+            {
+              "source": "src.fastgpt.publish-implementation",
+              "locator": "publish.ts L208–L290，MongoAppVersion 与 publishedVersionId",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fn.ai-platform.inspect-run-receipts",
+      "version": 1,
+      "type": "FUNCTION",
+      "title": "查同一业务运行的模型尝试与原回执",
+      "summary": "先通过运行号确认客户得到哪个版本的输出，再按尝试号与供应商请求号查失败路径、用量和状态。",
+      "classification": {
+        "topic": "ai-application-platform",
+        "domain": "domain.ai-application-platform",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业内部的只读 AI 知识助手，覆盖工作流草稿、渠道发布、新会话验收、调用排查和模型用量估算。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "inputs": "租户、应用、环境、渠道、时间窗、运行号及可见范围内的供应商请求号。",
+        "behavior": "按节点和尝试展示状态、模型、输入输出计量和数据缺口。费用标签区分用量未知、单价未知、已估算和已对账。重复采集沿用原尝试身份。",
+        "outcome": "保留根运行状态、供应商回执、版本与末次核对时间；敏感内容按授权查看和审计。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "先通过运行号确认客户得到哪个版本的输出，再按尝试号与供应商请求号查失败路径、用量和状态。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Dify 工作流日志实现以应用、租户及日志权限筛选，响应允许记录版本、状态、耗时及 Token 汇总。",
+          "evidence": [
+            {
+              "source": "src.dify.workflow-log-implementation",
+              "locator": "WorkflowRunForLogResponse L58–L68；WorkflowAppLogApi L138–L172",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "FastGPT 会话日志可按来源和错误状态过滤，列可选发布版本名，执行详情可展开到工具、检索与模型。",
+          "evidence": [
+            {
+              "source": "src.fastgpt.conversation-logs",
+              "locator": "Filter, Customize Columns, and Export Logs / Investigate one problem",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rule.ai-platform.channel-live-version",
+      "version": 1,
+      "type": "RULE",
+      "title": "渠道验收须以实际运行的发布版本为准",
+      "summary": "目标渠道只在生效回读和该入口的验收结果都成立后标记已验证。",
+      "classification": {
+        "topic": "ai-application-platform",
+        "domain": "domain.ai-application-platform",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业内部的只读 AI 知识助手，覆盖工作流草稿、渠道发布、新会话验收、调用排查和模型用量估算。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "应用有未发布草稿，或某渠道正在发布、曾拒绝或出现响应超时。",
+        "decision": "保存草稿、提交发布、渠道生效、验收通过分别记录。测试用新会话防止旧对话历史把结果混入。新知识索引未就绪时保留依赖待核。",
+        "counterexample": "编辑器草稿回答正确、API 仍返回旧期限时，运营把 API 保持待核，按原发布任务排查版本及渠道绑定。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "目标渠道只在生效回读和该入口的验收结果都成立后标记已验证。"
+        }
+      ]
+    },
+    {
+      "id": "rule.ai-platform.unknown-attempt",
+      "version": 1,
+      "type": "RULE",
+      "title": "主模型超时保留尝试与费用待核",
+      "summary": "网关超时说明本方未收到终态。备用成功可确认业务结果，主调用的完成状态和可计用量仍需独立回查。",
+      "classification": {
+        "topic": "ai-application-platform",
+        "domain": "domain.ai-application-platform",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业内部的只读 AI 知识助手，覆盖工作流草稿、渠道发布、新会话验收、调用排查和模型用量估算。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "同一业务运行先调用主模型，再依受控策略发起备用调用；主尝试无供应商终态或计价证据。",
+        "decision": "保留一次根运行及独立尝试编号。先按原请求回查，状态和计价分别处理。备用收到合格答案后可记业务成功。后续回执使用原尝试身份去重，保留原始超时事实。",
+        "counterexample": "用备用 Token 替代主模型用量、把主模型等待时间记为已失败或费用为零，都会误导复盘。带写操作的工作流另核副作用幂等及补偿。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "网关超时说明本方未收到终态。备用成功可确认业务结果，主调用的完成状态和可计用量仍需独立回查。"
+        }
+      ]
+    },
+    {
+      "id": "rule.ai-platform.log-content-scope",
+      "version": 1,
+      "type": "RULE",
+      "title": "日志正文须按工作空间与岗位查阅",
+      "summary": "线上诊断先查元数据。提示词正文、检索片段、业务工具参数和用户输入在有必要且获授权时才可读。",
+      "classification": {
+        "topic": "ai-application-platform",
+        "domain": "domain.ai-application-platform",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业内部的只读 AI 知识助手，覆盖工作流草稿、渠道发布、新会话验收、调用排查和模型用量估算。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "condition": "发布运营、财务或租户管理员查询运行排查或成本数据。",
+        "decision": "默认显示应用、版本、请求号、状态、耗时及用量。正文查看限制到应用、岗位、必要字段和留存期，并记录谁查看。费用导出只给对账所需字段。",
+        "counterexample": "值班跨空间搜索其他机构的原始输入，或费用 CSV 带完整 Prompt、检索原文和凭据。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "线上诊断先查元数据。提示词正文、检索片段、业务工具参数和用户输入在有必要且获授权时才可读。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "百炼的默认审计日志可按 Request ID 查状态及 Token，正文在另行配置的推理日志。",
+          "evidence": [
+            {
+              "source": "src.aliyun.model-studio-audit-log",
+              "locator": "日志 > 审计日志、推理日志",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ux.ai-platform.release-console",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "应用发布与渠道验收工作台",
+      "summary": "一屏核对当前草稿、目标发布版本、各渠道当前生效版本及上次验收回执。",
+      "classification": {
+        "topic": "ai-application-platform",
+        "domain": "domain.ai-application-platform",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业内部的只读 AI 知识助手，覆盖工作流草稿、渠道发布、新会话验收、调用排查和模型用量估算。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "发布人判断哪条入口已经可供用户使用，并能定位仍待核版本或依赖。",
+        "navigation": "AI 应用 / 应用管理 / 发布与渠道",
+        "layout": "顶部固定空间、应用和目标版本；下方按 Web 与 API 分行显示生效和验收两个状态；右侧显示原发布任务证据。",
+        "elements": "草稿版本、已发布版本、渠道标识、线上版本、回执时间、核验运行号、来源精确版本和知识索引状态。",
+        "actions": "选择已通过离线校验的草稿，生成发布记录；回查渠道绑定；另起新会话验收；从历史载入可比较内容。",
+        "states": "展示草稿待发布、渠道待回执、版本不符、引用不符、通过及无权限。失败行保留运行号并明确应查的记录。",
+        "permissions": "编辑者可改草稿和调试，发布人管理获授权渠道，业务验收人记录断言结果。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "一屏核对当前草稿、目标发布版本、各渠道当前生效版本及上次验收回执。"
+        }
+      ]
+    },
+    {
+      "id": "ux.ai-platform.run-log",
+      "version": 1,
+      "type": "UX_PATTERN",
+      "title": "业务运行与模型费用排查工作台",
+      "summary": "从用户报障的原运行号进入，先核实际渠道和版本，再展开主备尝试、用量与账单线索。",
+      "classification": {
+        "topic": "ai-application-platform",
+        "domain": "domain.ai-application-platform",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业内部的只读 AI 知识助手，覆盖工作流草稿、渠道发布、新会话验收、调用排查和模型用量估算。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "task": "值班人员定位差错发生在哪个应用版本、哪次请求和哪个节点。",
+        "navigation": "AI 应用 / 运营监控 / 运行日志",
+        "layout": "按空间和应用过滤列表，详情先给业务运行结果，时间线再列检索、主备模型与回答，费用面板列已知小计和待核数。",
+        "elements": "业务运行号、渠道、会话号、实际版本、尝试号、供应商请求号、状态、耗时、输入 Token、输出 Token、报价版本和回执。",
+        "actions": "查看工作流节点状态；按原供应商请求号回查；导出脱敏归因字段；在授权范围内申请查看原文。",
+        "states": "有用量待定价、无用量待回执、已估算、已对账、正文权限不足、日志已过留存期。",
+        "permissions": "运营查本应用元数据，费用岗查相应空间的计价，对外报障只返回最低必要结果。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "从用户报障的原运行号进入，先核实际渠道和版本，再展开主备尝试、用量与账单线索。"
+        }
+      ]
+    },
+    {
+      "id": "model.ai-platform.release-run",
+      "version": 1,
+      "type": "DOMAIN_MODEL",
+      "title": "应用、渠道、业务运行及模型尝试的业务身份",
+      "summary": "一条用户操作可以产生一次业务运行及多次调用尝试；每条运行引用实际生效的应用快照。",
+      "classification": {
+        "topic": "ai-application-platform",
+        "domain": "domain.ai-application-platform",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业内部的只读 AI 知识助手，覆盖工作流草稿、渠道发布、新会话验收、调用排查和模型用量估算。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "entities": "工作空间、应用、草稿修订、发布快照、渠道绑定、验收回执、会话、业务运行、节点执行、模型尝试、定价快照、账单行。",
+        "identity": "应用和版本定位快照。渠道及时间确定生效关系。根运行用运行号关联；一次模型重试有新的尝试号。供应商请求号可用于回执对账。",
+        "invariants": "历史运行保留当时版本和权限上下文。重复回执归同一尝试。发布任务超时按原编号回查，账单不覆盖技术日志。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "一条用户操作可以产生一次业务运行及多次调用尝试；每条运行引用实际生效的应用快照。"
+        }
+      ]
+    },
+    {
+      "id": "metric.ai-platform.estimated-invocation-cost",
+      "version": 1,
+      "type": "METRIC",
+      "title": "按模型尝试估算调用成本",
+      "summary": "估算调用成本按每次模型尝试的输入、输出 Token 和对应千 Token 单价计算，缺少用量或价格时保留待核。",
+      "classification": {
+        "topic": "ai-application-platform",
+        "domain": "domain.ai-application-platform",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业内部的只读 AI 知识助手，覆盖工作流草稿、渠道发布、新会话验收、调用排查和模型用量估算。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "population": "各模型尝试在同一币种、模型部署、价格时段、计费类别和采样范围内归因。根运行关联主备尝试，按尝试标识去重。",
+        "calculation": "估算调用成本 = 输入 Token ÷ 1000 × 输入单价 + 输出 Token ÷ 1000 × 输出单价。构拟备用输入 600，输出 240，输入 ¥0.010/千，输出 ¥0.030/千；0.0060 + 0.0072 = ¥0.0132，最后按展示精度舍入。",
+        "exclusions": "Token 与费率须非负，费率匹配同一币种和适用时段。缺用量或报价时只展示已知小计及待核次数。缓存、批量、阶梯、推理时长、折扣、税及附加服务各按适用计价规则核定。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "估算调用成本按每次模型尝试的输入、输出 Token 和对应千 Token 单价计算，缺少用量或价格时保留待核。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "百炼的推理账单按付费模型和业务空间等字段归集，促销或免费额度影响应付额，其他商品有不同出账结构。",
+          "evidence": [
+            {
+              "source": "src.aliyun.model-studio-inference-bill",
+              "locator": "解读关键字段（模型推理账单）与查看计算过程",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "case.ai-platform.release-products",
+      "version": 1,
+      "type": "CASE",
+      "title": "七种平台的应用发布与运行证据对照",
+      "summary": "Dify、FastGPT、RAGFlow、n8n 与 Coze 提供不同层次的应用或工作流运营入口。LangChain 和 LangChain4j 的框架能力同运营产品服务配合使用。",
+      "classification": {
+        "topic": "ai-application-platform",
+        "domain": "domain.ai-application-platform",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业内部的只读 AI 知识助手，覆盖工作流草稿、渠道发布、新会话验收、调用排查和模型用量估算。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "context": "对照企业内知识助手中，草稿何时被真实渠道使用、一次调用能查到什么，以及运营成本如何度量。",
+        "observation": "Dify、FastGPT 支持应用发布，n8n 发布会应用触发器，Coze Studio 按连接器回报结果，RAGFlow Agent 主要对照 DSL、会话和节点事件；LangSmith trace 按一次用户请求组织多个 run，LangChain4j 可在 Java 服务区分一次 AI Service 调用的多个模型回调。",
+        "limits": "Dify 文档与固定提交分别核对。FastGPT 公开操作指南与主干代码可能发布不同步。n8n 按 2.0 发布机制。Coze Studio 开放版不能推导商业 Coze 渠道能力。RAGFlow 按 1.0 HTTP 文档。LangSmith 单独按其服务规格，框架使用本身不等于订阅。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "Dify、FastGPT、RAGFlow、n8n 与 Coze 提供不同层次的应用或工作流运营入口。LangChain 和 LangChain4j 的框架能力同运营产品服务配合使用。"
+        },
+        {
+          "id": "c2",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Dify 快速上手从画布 Test Run 到 Publish Update，再验证在线入口。",
+          "evidence": [
+            {
+              "source": "src.dify.quick-start-publish",
+              "locator": "Step 3: Test Your Workflow / Step 4: Publish & Share",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "RAGFlow Agent 流式 API 可按请求选择返回节点 trace；历史 DSL 的 apply 恢复到未发布草稿。",
+          "evidence": [
+            {
+              "source": "src.ragflow.agent-api-1",
+              "locator": "Converse with agent > Streaming events to handle / Apply agent version",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c4",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "n8n 在应用发布时推进触发器读取的正式版本。",
+          "evidence": [
+            {
+              "source": "src.n8n.trigger-publication-implementation",
+              "locator": "workflow-publication-applier.ts L945–L960，advancePublishedVersion",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c5",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "n8n 公开指南把自动保存草稿与将版本发布到生产分开。",
+          "evidence": [
+            {
+              "source": "src.n8n.workflow-publication",
+              "locator": "Save and publish workflows / Publish a workflow",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c6",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "Coze Studio 固定实现从请求解析连接器并收集各连接器的发布结果。",
+          "evidence": [
+            {
+              "source": "src.coze-studio.agent-publication-implementation",
+              "locator": "publish.go L42–L129，PublishAgent",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c7",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "LangSmith 可把一次请求的多个模型及工具 run 放到同一 trace；同会话将多个 trace 串在 thread。",
+          "evidence": [
+            {
+              "source": "src.langsmith.trace-model",
+              "locator": "Traces / Threads",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c8",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "LangChain4j AI Service 观测能关联一次服务调用中的多次 LLM 调用；ChatModelListener 提供请求、响应、错误回调。",
+          "evidence": [
+            {
+              "source": "src.langchain4j.ai-service-observability",
+              "locator": "AI Service Observability / Model Observability",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c9",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "LangChain4j 流式请求的错误回调可在响应回调后或多次出现，监听回调不是业务结果计数。",
+          "evidence": [
+            {
+              "source": "src.langchain4j.chat-model-listener-implementation",
+              "locator": "ChatModelListener.java L8–L60",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c10",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "n8n 公布的套餐按月内工作流执行次数计价；检查方案时需确认什么算一次执行。",
+          "evidence": [
+            {
+              "source": "src.n8n.workflow-executions-pricing",
+              "locator": "Pricing 首段",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c11",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "LangSmith 定价页分别列席位与 trace 用量，存在不同追踪等级。",
+          "evidence": [
+            {
+              "source": "src.langsmith.trace-pricing",
+              "locator": "Developer / Plus / Usage-based pricing",
+              "stance": "SUPPORTS"
+            }
+          ]
+        },
+        {
+          "id": "c12",
+          "kind": "FACT",
+          "level": "E1",
+          "text": "LangSmith 生命周期区分带参考结果的离线数据集试验与针对实际运行的线上评估。",
+          "evidence": [
+            {
+              "source": "src.langsmith.evaluation-lifecycle",
+              "locator": "Evaluation lifecycle / Offline vs. online evaluation",
+              "stance": "SUPPORTS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "flow.ai-platform.release-operations",
+      "version": 1,
+      "type": "FLOW",
+      "title": "从草稿、发布、渠道验收到线上运行复盘",
+      "summary": "先验证草稿与依赖，逐渠道记录发布结果，再用原运行号核对现场行为和归因。",
+      "classification": {
+        "topic": "ai-application-platform",
+        "domain": "domain.ai-application-platform",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业内部的只读 AI 知识助手，覆盖工作流草稿、渠道发布、新会话验收、调用排查和模型用量估算。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "startEnd": "起点为编辑准备候选快照；终点为指定渠道记录实际版本、验收结果及运行异常的归属。",
+        "steps": "固化待发布候选；逐渠道确认生效；核业务运行和模型尝试",
+        "branches": "索引未完成时待核；发布响应未知时查原任务；API 仍运行旧版时保留分渠道差异；主模型超时先回查并标成本待核。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "先验证草稿与依赖，逐渠道记录发布结果，再用原运行号核对现场行为和归因。"
+        }
+      ]
+    },
+    {
+      "id": "access.ai-platform.runtime-evidence",
+      "version": 1,
+      "type": "ACCESS_PATTERN",
+      "title": "按应用角色限制发布、日志与费用证据",
+      "summary": "运营台在工作空间内把编辑、发布、验收、查运行和费用处理分开授权。",
+      "classification": {
+        "topic": "ai-application-platform",
+        "domain": "domain.ai-application-platform",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业内部的只读 AI 知识助手，覆盖工作流草稿、渠道发布、新会话验收、调用排查和模型用量估算。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "subjects": "应用编辑、渠道发布人、业务验收人、值班人、费用人员、租户管理员。",
+        "policy": "编辑可调草稿，发布人可提交范围内的渠道。业务验收读取脱敏断言。值班读所属应用日志元数据。费用人员读用量及价格版本。正文例外按必要性审批并记录访问。",
+        "denials": "跨租户运行不展示标识、数量或明细。失去权限后一并阻止查询、下载与敏感日志重放。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "运营台在工作空间内把编辑、发布、验收、查运行和费用处理分开授权。"
+        }
+      ]
+    },
+    {
+      "id": "check.ai-platform.published-channel-verification",
+      "version": 1,
+      "type": "CHECK",
+      "title": "构拟 AP-24 核渠道版本、备用成功与成本待核",
+      "summary": "用一条新会话确认 API 切换到 v2；业务运行 R510 的两次尝试只计一次业务结果，已知模型估算 ¥0.0132，主尝试待核。",
+      "classification": {
+        "topic": "ai-application-platform",
+        "domain": "domain.ai-application-platform",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业内部的只读 AI 知识助手，覆盖工作流草稿、渠道发布、新会话验收、调用排查和模型用量估算。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "setup": "构拟财务知识助手。政策 V1 回答 20 天，V2 回答 15 天。D2 已索引并读取 V2 文档。编辑器预览走 v2 时 API 尚生效 v1。",
+        "action": "从 API 启动新会话读版本和来源；提交 v2 并核 Web 与 API；重放同一查询，模拟 P1 主模型超时、P2 备用成功；输入输出 600/240，报价 ¥0.010/¥0.030 每千，重复发送 P2 用量回执。随后移除输出报价并用另一租户查询。",
+        "assertions": "发布前 API v1，发布后新会话引用 V2。根运行成功 1 次，尝试 2 次，主尝试及其费用待核；重复回执不重复归集；已知备用估算 0.0132 元；缺报价时待核，另一租户查不到该运行。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "用一条新会话确认 API 切换到 v2；业务运行 R510 的两次尝试只计一次业务结果，已知模型估算 ¥0.0132，主尝试待核。"
+        }
+      ]
+    },
+    {
+      "id": "tech.ai-platform.correlate-runtime-receipts",
+      "version": 1,
+      "type": "TECHNIQUE",
+      "title": "用发布、运行与供应商请求号串联排查",
+      "summary": "按可回读的版本映射与原尝试编号关联应用日志、模型用量及费用线索。",
+      "classification": {
+        "topic": "ai-application-platform",
+        "domain": "domain.ai-application-platform",
+        "terminal": "terminal.ops"
+      },
+      "scope": "企业内部的只读 AI 知识助手，覆盖工作流草稿、渠道发布、新会话验收、调用排查和模型用量估算。",
+      "owner": "专题编辑角色",
+      "state": "DRAFT",
+      "body": {
+        "fit": "同一工作流会发起多个模型调用，包含主备切换，且运行日志和供应商用量分属不同系统。",
+        "mechanism": "生成根运行号，入口记录线上版本与渠道。每次调用生成尝试号并存可用的供应商请求号。日志与账单映射优先使用实际可取得的业务空间、模型、计费窗口和请求证据。",
+        "tradeoff": "供应商只有分钟级汇总时，保留分摊口径、差异和待归因，别把分摊冒充逐调用原价。应用发布、业务回执和账单各可独立追踪。"
+      },
+      "claims": [
+        {
+          "id": "c1",
+          "kind": "DESIGN_ADVICE",
+          "level": "E0",
+          "text": "按可回读的版本映射与原尝试编号关联应用日志、模型用量及费用线索。"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel.cap.ai-platform.release-operations.contains.cap.ai-platform.publish-version",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.ai-platform.release-operations@1",
+      "target": "cap.ai-platform.publish-version@1",
+      "reason": "把版本发布与渠道验收单列为独立业务结果。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.ai-platform.release-operations.contains.cap.ai-platform.trace-run",
+      "version": 1,
+      "type": "CONTAINS",
+      "source": "cap.ai-platform.release-operations@1",
+      "target": "cap.ai-platform.trace-run@1",
+      "reason": "用线上运行证据完成后续质量和费用核查。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.cap.ai-platform.publish-version.has-scenario.scn.ai-platform.release-verification",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.ai-platform.publish-version@1",
+      "target": "scn.ai-platform.release-verification@1",
+      "reason": "用调试成功、线上版本落后的真实岗位问题检验发布能力。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.cap.ai-platform.trace-run.has-scenario.scn.ai-platform.trace-fallback",
+      "version": 1,
+      "type": "HAS_SCENARIO",
+      "source": "cap.ai-platform.trace-run@1",
+      "target": "scn.ai-platform.trace-fallback@1",
+      "reason": "用主备两次模型调用复盘一次用户请求。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0",
+      "primary": true
+    },
+    {
+      "id": "rel.scn.ai-platform.release-verification.realized-by.fn.ai-platform.confirm-channel-release",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.ai-platform.release-verification@1",
+      "target": "fn.ai-platform.confirm-channel-release@1",
+      "reason": "逐渠道留可重放的版本和验收回执。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.scn.ai-platform.trace-fallback.realized-by.fn.ai-platform.inspect-run-receipts",
+      "version": 1,
+      "type": "REALIZED_BY",
+      "source": "scn.ai-platform.trace-fallback@1",
+      "target": "fn.ai-platform.inspect-run-receipts@1",
+      "reason": "按原业务号定位分支、状态、模型用量及待核原因。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.ai-platform.channel-live-version.governs.fn.ai-platform.confirm-channel-release",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.ai-platform.channel-live-version@1",
+      "target": "fn.ai-platform.confirm-channel-release@1",
+      "reason": "约束何时可以标记渠道已验证。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.ai-platform.unknown-attempt.governs.fn.ai-platform.inspect-run-receipts",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.ai-platform.unknown-attempt@1",
+      "target": "fn.ai-platform.inspect-run-receipts@1",
+      "reason": "约束超时的核验及去重。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.ai-platform.log-content-scope.governs.fn.ai-platform.inspect-run-receipts",
+      "version": 1,
+      "type": "GOVERNS",
+      "source": "rule.ai-platform.log-content-scope@1",
+      "target": "fn.ai-platform.inspect-run-receipts@1",
+      "reason": "约束日志正文及账单字段的查看。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.ai-platform.release-console.related-to.fn.ai-platform.confirm-channel-release",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.ai-platform.release-console@1",
+      "target": "fn.ai-platform.confirm-channel-release@1",
+      "reason": "工作台承载提交、原任务查验和发布回读。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.ux.ai-platform.run-log.related-to.fn.ai-platform.inspect-run-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "ux.ai-platform.run-log@1",
+      "target": "fn.ai-platform.inspect-run-receipts@1",
+      "reason": "日志工作台展示可查证据和费用缺口。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.ai-platform.release-operations.related-to.cap.ai-platform.release-operations",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.ai-platform.release-operations@1",
+      "target": "cap.ai-platform.release-operations@1",
+      "reason": "从编辑到值班组织各岗位任务。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.model.ai-platform.release-run.related-to.flow.ai-platform.release-operations",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "model.ai-platform.release-run@1",
+      "target": "flow.ai-platform.release-operations@1",
+      "reason": "说明版本、渠道、运行和尝试的身份。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.metric.ai-platform.estimated-invocation-cost.related-to.fn.ai-platform.inspect-run-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "metric.ai-platform.estimated-invocation-cost@1",
+      "target": "fn.ai-platform.inspect-run-receipts@1",
+      "reason": "将可举证的 Token 归因到模型尝试并估算。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.access.ai-platform.runtime-evidence.related-to.ux.ai-platform.run-log",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "access.ai-platform.runtime-evidence@1",
+      "target": "ux.ai-platform.run-log@1",
+      "reason": "决定能看到什么及如何记录访问。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.check.ai-platform.published-channel-verification.related-to.flow.ai-platform.release-operations",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "check.ai-platform.published-channel-verification@1",
+      "target": "flow.ai-platform.release-operations@1",
+      "reason": "验证渠道状态、原始回执及成本的恢复路径。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.case.ai-platform.release-products.related-to.cap.ai-platform.release-operations",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "case.ai-platform.release-products@1",
+      "target": "cap.ai-platform.release-operations@1",
+      "reason": "用多个产品文档和实现对照任务边界。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.tech.ai-platform.correlate-runtime-receipts.related-to.fn.ai-platform.inspect-run-receipts",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "tech.ai-platform.correlate-runtime-receipts@1",
+      "target": "fn.ai-platform.inspect-run-receipts@1",
+      "reason": "关联运行证据时使用原请求及计量作用域。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.flow.ai-platform.release-operations.related-to.check.saas.seat-usage-invoice-replay",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "flow.ai-platform.release-operations@1",
+      "target": "check.saas.seat-usage-invoice-replay@1",
+      "reason": "复用用量重放和账单核对思路，AI 业务运行与模型计量的身份分别保持。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    },
+    {
+      "id": "rel.rule.ai-platform.channel-live-version.related-to.ux.integration.app-transition.migration",
+      "version": 1,
+      "type": "RELATED_TO",
+      "source": "rule.ai-platform.channel-live-version@1",
+      "target": "ux.integration.app-transition.migration@1",
+      "reason": "参照合作方应用发布的版本差异排查；渠道、规则及权限仍按各系统定义。",
+      "state": "DRAFT",
+      "evidenceLevel": "E0"
+    }
+  ]
+}
