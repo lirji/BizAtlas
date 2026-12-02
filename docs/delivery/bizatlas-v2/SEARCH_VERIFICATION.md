@@ -66,3 +66,36 @@
 从真实 R81 影子 MySQL 安装 2,327 项，所有 Elasticsearch `_source` 均与权威输入相同。缺正文、错数量及混用策略修订未获安装。真实网关以中文查询 PLM、EAM 和 AI 卡，撤回后立即排除该版本。以新政策修订重建得到 2,326 项，当前别名亦已移除撤回正文。旧演练索引隔离保留，仍需按运行策略执行清理。以同一管理客户端重建原 175 项目录亦通过。证据为 `.runtime/bizatlas-v2/reference-cards-r81.log`、同名 `-receipt.json` 和 `reference-directory-tool-regression.log`。
 
 在线发行 `1000000000` 与 R81 均经真实网关查得 APS 负荷率、EAM 备件及 AI 调用成本三项继承知识。实际生产送审发布的新卡只在在线发行返回。初次合并查询使用分片局部词频，新增卡跌出前 200；改用 `dfs_query_then_fetch` 后实际排名第一。回执为 `.runtime/bizatlas-v2/online-search-baseline-r81.log` 及同名 `-receipt.json`。 [Elasticsearch 搜索 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-search)
+
+## 候选补召回与授权
+
+索引候选窗口增至 75 项，前一批的可读结果不足时以原排名继续核验，单批至多 25 项且共享五秒权威核验预算。不同 `policyEpoch` 的回执使整次查询受控失败。无命中时仍调用权威，以区分空结果、未知发行和失权。已配置历史全文别名的查询按精确发行号过滤。
+
+真实 Gateway、Elasticsearch 9.4.8 和隔离 MySQL 同时回读 R73、R80、R81。构拟 R73 索引中，31 项同发行无效引用排在合法引用前，另有 30 项 R72 文档误入。经真实网关只返回被 R73 权威确认的合法引用。缺少成员读取 scope 返回 403，未知发行返回 404。运行回执位于 `.runtime/bizatlas-v2/stage2-search-gateway-retry.log` 和 `stage2-search-gateway-receipt.json`。三项 Java HTTP 回归同时覆盖核验中策略修订改变、空候选仍验权、到达请求上限后停止。该改动解决候选被无效版本挤占，中文相关性沿下述实验继续验证。
+
+## 同一全文快照的跨引擎实验
+
+用 R73、R80 和 R81 的已核全文安装回执。实验从回执指定的不可变具体索引读取原卡，在排序后复算完整 SHA-256，再把相同的标题、正文和精确引用装入测试范围的 Lucene 内存索引。两个引擎均使用 SmartCN 和 BM25，以标题三倍权重查询。Lucene 另测 25% 词项覆盖，并记录每题分析后的词项和位置增量。题目、预登记证据和知识 ID 不进入排序逻辑，评估脚本在排序后按题集核对结果。 [Lucene SmartCN](https://lucene.apache.org/core/10_3_2/analysis/smartcn/index.html) · [Elasticsearch SmartCN](https://www.elastic.co/docs/reference/elasticsearch/plugins/analysis-smartcn)
+
+| 语料 | V1 历史前 4／前 6 | ES BM25 前 4／前 6 | Lucene BM25 前 4／前 6 | Lucene 词项覆盖前 4／前 6 |
+| --- | --- | --- | --- | --- |
+| R73 冻结八题，2,136 卡 | 2/8 · 4/8 | 0/8 · 0/8 | 0/8 · 0/8 | 0/8 · 1/8 |
+| R80 独立留出，2,261 卡 | 本次未重跑 | 1/1 · 1/1 | 1/1 · 1/1 | 1/1 · 1/1 |
+| R81 独立留出，2,327 卡 | 本次未重跑 | 3/3 · 3/3 | 3/3 · 3/3 | 3/3 · 3/3 |
+
+V1 列引用同一 R73 原题和预定证据的旧业务接口回执。新实验测引擎原始结果，保留逐题原文分词、命中名次和耗时。R73 的另一次模块召回与模型改写组合得到 2/8，属于观察结果后组合的实验值。单纯提高词项覆盖没有提升前四，现网相关性门禁仍未满足。 [V1 原回执](../bizatlas-v1/business-acceptance/results-f02-r81.json) · [模块与改写实验](ASSISTANT_VERIFICATION.md#冻结题证据召回)
+
+在 JDK 21 构建实验类，再注入仅可读取回执所列具体索引的短期 `BIZATLAS_V2_RANKING_ES_API_KEY`。使用已存在的隔离安装，输出到受限运行目录的新文件。
+
+```sh
+mkdir -p .runtime/bizatlas-v2
+mvn -f v2/pom.xml -pl search-service test-compile dependency:build-classpath \
+  -Dmdep.outputFile="$PWD/.runtime/bizatlas-v2/ranking-classpath.txt"
+python3 v2/scripts/compare-reference-ranking.py --origin http://127.0.0.1:19284 \
+  --receipt /path/to/r73-install-receipt.json \
+  --corpus docs/delivery/bizatlas-v1/business-acceptance/holdout-r73-frozen.tsv \
+  --classpath "v2/search-service/target/test-classes:$(cat .runtime/bizatlas-v2/ranking-classpath.txt)" \
+  --output .runtime/bizatlas-v2/ranking-r73.json
+```
+
+此次实际回执为 `.runtime/bizatlas-v2/stage2-ranking-r73.json`、`stage2-ranking-r80.json`、`stage2-ranking-r81.json`。两侧客户端耗时口径分别为进程内和 HTTP，留作复现定位。网关性能仍以 [容量实测](CAPACITY_VERIFICATION.md) 衡量。

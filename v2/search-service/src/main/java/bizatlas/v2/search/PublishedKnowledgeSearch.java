@@ -24,7 +24,9 @@ import tools.jackson.databind.ObjectMapper;
 @Component
 @ConditionalOnProperty(prefix = "bizatlas.search.publication", name = "enabled", havingValue = "true")
 class PublishedKnowledgeSearch {
-    private static final int MAX_CANDIDATES = 25;
+    private static final int MEMBERSHIP_BATCH_SIZE = 25;
+    private static final int MAX_CANDIDATES = 3 * MEMBERSHIP_BATCH_SIZE;
+    private static final Duration MEMBERSHIP_BUDGET = Duration.ofSeconds(5);
     private static final int MAX_HISTORICAL_ALIASES = 32;
     private static final int JSON_LIMIT_BYTES = 64 * 1024;
     private static final long FIRST_ONLINE_SEQUENCE = 1_000_000_000L;
@@ -89,36 +91,61 @@ class PublishedKnowledgeSearch {
         return origin.resolve("/" + target + "/_search?allow_partial_search_results=false&allow_no_indices=false");
     }
 
-    /** 先查索引候选，再用同一调用者在一次权威快照中取允许范围。 */
+    /** 候选不足时继续核验同一排序中的后备引用，整次查询只接受一个权威策略修订。 */
     Result search(long sequence, String text, int limit, String token) throws IOException, InterruptedException {
         var candidates = candidates(sequence, text);
-        var keys = candidates.stream().map(Reference::combined).toList();
-        var request = request(authority.resolve("/api/v2/knowledge/reference/releases/" + sequence + "/memberships/verify"),
-                "Bearer " + token, Map.of("references", keys), Duration.ofSeconds(5));
-        var decision = read(request, true);
+        var accepted = new ArrayList<Reference>(limit);
+        long deadline = System.nanoTime() + MEMBERSHIP_BUDGET.toNanos();
+        long policyEpoch = 0;
+        // 即使索引无命中，权威仍须区分空结果、未知发行和失权。
+        for (int start = 0; start == 0 || start < candidates.size() && accepted.size() < limit;
+                start += MEMBERSHIP_BATCH_SIZE) {
+            var batch = candidates.subList(start, Math.min(start + MEMBERSHIP_BATCH_SIZE, candidates.size()));
+            var receipt = verify(sequence, batch, token, Duration.ofNanos(deadline - System.nanoTime()));
+            if (policyEpoch != 0 && receipt.policyEpoch() != policyEpoch) {
+                throw new IOException("搜索候选核验期间披露策略发生变化");
+            }
+            policyEpoch = receipt.policyEpoch();
+            batch.stream().filter(receipt.allowed()::contains).limit(limit - accepted.size()).forEach(accepted::add);
+        }
+        return new Result(sequence, List.copyOf(accepted));
+    }
+
+    private MembershipReceipt verify(long sequence, List<Reference> batch, String token, Duration remaining)
+            throws IOException, InterruptedException {
+        if (remaining.isNegative() || remaining.isZero()) {
+            throw new IOException("搜索候选核验超出读取预算");
+        }
+        var keys = batch.stream().map(Reference::combined).toList();
+        var decision = read(request(authority.resolve("/api/v2/knowledge/reference/releases/" + sequence + "/memberships/verify"),
+                "Bearer " + token, Map.of("references", keys), remaining), true);
         var verified = decision.path("members");
-        if (decision.path("sequence").asLong() != sequence || !verified.isArray() || verified.size() > candidates.size()) {
+        var epoch = decision.path("policyEpoch");
+        if (decision.path("sequence").asLong() != sequence || !epoch.isIntegralNumber() || !epoch.canConvertToLong()
+                || epoch.asLong() < 1 || !verified.isArray() || verified.size() > batch.size()) {
             throw new IOException("权威候选回执与本次查询不一致");
         }
         Set<Reference> allowed = new HashSet<>();
         for (var item : verified) {
             var ref = reference(item.path("knowledgeId"), item.path("version"));
-            if (item.path("sequence").asLong() != sequence || !candidates.contains(ref) || !allowed.add(ref)) {
+            if (item.path("sequence").asLong() != sequence || !batch.contains(ref) || !allowed.add(ref)) {
                 throw new IOException("权威候选回执包含未知引用");
             }
         }
-        return new Result(sequence, candidates.stream().filter(allowed::contains).limit(limit).toList());
+        return new MembershipReceipt(epoch.asLong(), allowed);
     }
 
     private List<Reference> candidates(long sequence, String text) throws IOException, InterruptedException {
-        var filters = List.of(Map.of("term", Map.of("workspace", "reference")),
-                Map.of("range", Map.of("sequence", Map.of("lte", sequence))));
+        boolean online = sequence >= FIRST_ONLINE_SEQUENCE;
+        var sequenceFilter = online ? Map.of("range", Map.of("sequence", Map.of("lte", sequence)))
+                : Map.of("term", Map.of("sequence", sequence));
+        var filters = List.of(Map.of("term", Map.of("workspace", "reference")), sequenceFilter);
         var query = Map.of("size", MAX_CANDIDATES, "timeout", "2s", "track_total_hits", false, "_source", false,
                 "fields", List.of("knowledgeId", "version"),
                 "sort", List.of(Map.of("_score", "desc"), Map.of("knowledgeId", "asc"), Map.of("version", "desc")),
                 "query", Map.of("bool", Map.of("filter", filters, "must_not", Map.of("term", Map.of("state", "WITHDRAWN")), "must", Map.of("multi_match",
                         Map.of("query", text, "fields", List.of("title^3", "indexedText"))))));
-        URI index = sequence >= FIRST_ONLINE_SEQUENCE ? onlineWithBaseline : historical.getOrDefault(sequence, elastic);
+        URI index = online ? onlineWithBaseline : historical.getOrDefault(sequence, elastic);
         var reply = read(request(index, "ApiKey " + apiKey, query, Duration.ofSeconds(3)), false);
         var hits = reply.path("hits").path("hits");
         if (reply.path("timed_out").asBoolean(true) || !hits.isArray() || hits.size() > MAX_CANDIDATES) {
@@ -176,6 +203,7 @@ class PublishedKnowledgeSearch {
     }
 
     record Result(long sequence, List<Reference> references) {}
+    private record MembershipReceipt(long policyEpoch, Set<Reference> allowed) {}
     record Reference(String knowledgeId, long version) {
         String combined() { return knowledgeId + "@" + version; }
     }
