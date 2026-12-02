@@ -57,6 +57,8 @@
 
 ## 参考知识全文基线
 
-`v2/scripts/rebuild-reference-cards.py` 接收 `--authority`、`--origin`、`--namespace`、`--sequence` 和 `--expected`。权威分页令牌通过 `BIZATLAS_V2_SEARCH_REBUILD_BEARER` 注入。以同一披露修订完成精确分页，验证数量后安装新的 SmartCN 索引。阻断写入后逐条回读完整内容和总数，生成摘要，最后复查权威修订再原子替换别名。搜索进程配置 `BIZATLAS_V2_SEARCH_BASELINE_ALIAS` 时对该精确发行使用全文索引，读权限授予别名。已有增量发布仍沿原索引读取。 [分页契约](CONTRACTS.md#权威精确成员检查)
+`v2/scripts/rebuild-reference-cards.py` 接收 `--authority`、`--origin`、`--namespace`、`--sequence` 和 `--expected`。权威分页令牌通过 `BIZATLAS_V2_SEARCH_REBUILD_BEARER` 注入。以同一披露修订完成精确分页，验证数量后安装新的 SmartCN 索引。阻断写入后逐条回读完整内容和总数，生成摘要，最后复查权威修订再原子替换别名。搜索进程配置 `BIZATLAS_V2_SEARCH_BASELINE_ALIAS` 后，精确基线使用全文别名，在线发行查询全文别名和增量索引，API Key 对两者均需 `read`。 [分页契约](CONTRACTS.md#权威精确成员检查)
 
 从真实 R81 影子 MySQL 安装 2,327 项，所有 Elasticsearch `_source` 均与权威输入相同。缺正文、错数量及混用策略修订未获安装。真实网关以中文查询 PLM、EAM 和 AI 卡，撤回后立即排除该版本。以新政策修订重建得到 2,326 项，当前别名亦已移除撤回正文。旧演练索引隔离保留，仍需按运行策略执行清理。以同一管理客户端重建原 175 项目录亦通过。证据为 `.runtime/bizatlas-v2/reference-cards-r81.log`、同名 `-receipt.json` 和 `reference-directory-tool-regression.log`。
+
+在线发行 `1000000000` 与 R81 均经真实网关查得 APS 负荷率、EAM 备件及 AI 调用成本三项继承知识。实际生产送审发布的新卡只在在线发行返回。初次合并查询使用分片局部词频，新增卡跌出前 200；改用 `dfs_query_then_fetch` 后实际排名第一。回执为 `.runtime/bizatlas-v2/online-search-baseline-r81.log` 及同名 `-receipt.json`。 [Elasticsearch 搜索 API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-search)

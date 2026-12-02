@@ -25,11 +25,13 @@ import tools.jackson.databind.ObjectMapper;
 class PublishedKnowledgeSearch {
     private static final int MAX_CANDIDATES = 25;
     private static final int JSON_LIMIT_BYTES = 64 * 1024;
+    private static final long FIRST_ONLINE_SEQUENCE = 1_000_000_000L;
     private static final Pattern ID = Pattern.compile("[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+");
     private final HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2)).build();
     private final ObjectMapper json;
     private final URI elastic;
     private final URI baseline;
+    private final URI onlineWithBaseline;
     private final long baselineSequence;
     private final URI authority;
     private final String apiKey;
@@ -49,6 +51,7 @@ class PublishedKnowledgeSearch {
         this.elastic = endpoint(elastic, index);
         if (baselineAlias.isEmpty()) {
             baseline = null;
+            onlineWithBaseline = this.elastic;
             baselineSequence = 0;
         } else {
             var installed = Pattern.compile("bizatlas-v2-reference-sandbox-[a-z0-9][a-z0-9-]{0,23}-r([1-9][0-9]{0,8})").matcher(baselineAlias);
@@ -57,6 +60,8 @@ class PublishedKnowledgeSearch {
             }
             baselineSequence = Long.parseLong(installed.group(1));
             baseline = endpoint(elastic, baselineAlias);
+            // 分片内词频会让新发布的小索引在合并排名时失真，在线查询使用全局词频。
+            onlineWithBaseline = URI.create(endpoint(elastic, baselineAlias + "," + index) + "&search_type=dfs_query_then_fetch");
         }
         this.authority = authority;
         this.apiKey = apiKey;
@@ -95,7 +100,12 @@ class PublishedKnowledgeSearch {
                 "sort", List.of(Map.of("_score", "desc"), Map.of("knowledgeId", "asc"), Map.of("version", "desc")),
                 "query", Map.of("bool", Map.of("filter", filters, "must_not", Map.of("term", Map.of("state", "WITHDRAWN")), "must", Map.of("multi_match",
                         Map.of("query", text, "fields", List.of("title^3", "indexedText"))))));
-        URI index = sequence == baselineSequence ? baseline : elastic;
+        URI index = elastic;
+        if (sequence == baselineSequence) {
+            index = baseline;
+        } else if (sequence >= FIRST_ONLINE_SEQUENCE) {
+            index = onlineWithBaseline;
+        }
         var reply = read(request(index, "ApiKey " + apiKey, query, Duration.ofSeconds(3)), false);
         var hits = reply.path("hits").path("hits");
         if (reply.path("timed_out").asBoolean(true) || !hits.isArray() || hits.size() > MAX_CANDIDATES) {
