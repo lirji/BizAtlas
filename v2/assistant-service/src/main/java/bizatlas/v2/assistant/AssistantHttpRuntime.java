@@ -47,6 +47,9 @@ class AssistantHttpRuntime {
                         .requestMatchers(HttpMethod.POST, AssistantReadApi.PATH).access(
                                 AllAuthoritiesAuthorizationManager.hasAllAuthorities(
                                         "SCOPE_assistant.explain", "SCOPE_knowledge.membership.read"))
+                        .requestMatchers(HttpMethod.POST, AssistantReadApi.CALCULATE).access(
+                                AllAuthoritiesAuthorizationManager.hasAllAuthorities(
+                                        "SCOPE_assistant.calculate", "SCOPE_knowledge.membership.read"))
                         .anyRequest().denyAll())
                 .oauth2ResourceServer(server -> server.jwt(Customizer.withDefaults()))
                 .build();

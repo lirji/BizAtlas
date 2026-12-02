@@ -1,6 +1,7 @@
 package bizatlas.v2.assistant;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.net.http.HttpRequest;
@@ -20,23 +21,40 @@ final class ReferenceFormula {
     private static final JsonMapper JSON = JsonMapper.builder()
             .enable(DeserializationFeature.FAIL_ON_READING_DUP_TREE_KEY).build();
     private static final BigDecimal MAX_INPUT = new BigDecimal("999999999999.999999");
+    private static final int INPUT_BYTES = 8192;
 
     private ReferenceFormula() {}
 
     /** 解析数值请求、取证及计算都不需要模型。 */
     static void calculate(String sequence, String id, String version, String label) throws Exception {
-        var data = JSON.readTree(ReferenceAssistant.boundedUtf8(System.in, 8192));
+        var data = JSON.readTree(ReferenceAssistant.boundedUtf8(System.in, INPUT_BYTES));
         System.out.println(JSON.writeValueAsString(compute(sequence, id, version, label, data)));
     }
 
     /** 有界的发行计算同时供命令和 MCP 工具使用。 */
     static Receipt compute(String sequence, String id, String version, String label, JsonNode data) throws Exception {
+        return compute(sequence, id, version, label, data, System.getenv("BIZATLAS_V2_AI_FORMULA_BEARER"));
+    }
+
+    /** HTTP 参数限制字节数，重复键和尾部额外输入都被拒绝。 */
+    static Command readCommand(InputStream source) throws IOException {
+        var input = JSON.reader().with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+                .readTree(ReferenceAssistant.boundedUtf8(source, INPUT_BYTES));
+        if (input == null || !input.isObject() || input.size() != 2
+                || !input.path("label").isTextual() || !input.path("facts").isObject()) {
+            throw new IllegalArgumentException("计算请求需要公式名称和数值字段对象");
+        }
+        return new Command(input.path("label").asText(), input.path("facts"));
+    }
+
+    /** 本机交互使用当前请求经过校验的 JWT 向精确权威取证。 */
+    static Receipt compute(String sequence, String id, String version, String label, JsonNode data, String token)
+            throws IOException, InterruptedException {
         if (sequence == null || !sequence.matches("[1-9][0-9]{0,8}") || version == null || !version.matches("[1-9][0-9]{0,9}")
                 || id == null || id.length() > 191 || !id.matches("[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+")
                 || label == null || label.isBlank() || label.length() > 128) {
             throw new IllegalArgumentException("需要精确知识版本和该版本的公式名称");
         }
-        String token = System.getenv("BIZATLAS_V2_AI_FORMULA_BEARER");
         if (token == null || token.isBlank()) {
             throw new IllegalArgumentException("需要公式的精确知识读取令牌");
         }
@@ -55,7 +73,7 @@ final class ReferenceFormula {
                                    HttpResponse<java.io.InputStream> response) throws IOException {
         try (var input = response.body()) {
             if (response.statusCode() != 200) {
-                throw new IOException("无法取得授权公式，HTTP " + response.statusCode());
+                throw new FormulaUnavailable(response.statusCode());
             }
             var receipt = JSON.readTree(ReferenceAssistant.boundedUtf8(input, 128 * 1024));
             var reference = receipt.path("reference");
@@ -142,6 +160,16 @@ final class ReferenceFormula {
         }
     }
 
+    static final class FormulaUnavailable extends IOException {
+        final int status;
+
+        FormulaUnavailable(int status) {
+            super("无法取得授权公式，HTTP " + status);
+            this.status = status;
+        }
+    }
+
+    record Command(String label, JsonNode facts) {}
     enum Status { CALCULATED, MISSING_INPUT, INCONSISTENT_INPUT, ZERO_DENOMINATOR, OUT_OF_RANGE }
     record Result(Status status, BigDecimal value, String expression, String unit, List<String> conditionsToConfirm,
                   List<String> affectedFields) {}

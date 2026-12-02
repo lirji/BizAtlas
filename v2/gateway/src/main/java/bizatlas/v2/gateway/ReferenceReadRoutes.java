@@ -29,6 +29,9 @@ class ReferenceReadRoutes {
     static final String GRAPH = "/api/v2/graph/reference/releases/{sequence}/path";
     static final String IMAGE = "/api/v2/resources/reference/releases/{sequence}/knowledge/{id}/{version}/images/{asset}";
     static final String EXPLANATION = "/api/v2/assistant/reference/graph-explanations";
+    static final String CALCULATE = "/api/v2/assistant/reference/releases/{sequence}/calculations/{id}/{version}";
+    private static final int EXPLANATION_TIMEOUT_MS = 70_000;
+    private static final int CALCULATION_TIMEOUT_MS = 10_000;
     private static final String FAILURE = "/internal/reference-unavailable";
     private static final String ASSISTANT_FAILURE = "/internal/assistant-unavailable";
     private static final String FALLBACK = "forward:" + FAILURE;
@@ -60,11 +63,15 @@ class ReferenceReadRoutes {
     RouteLocator assistantExplanation(RouteLocatorBuilder routes,
                                       Environment environment,
                                       @Value("${bizatlas.gateway.assistant-origin}") URI assistant) {
-        return routes.routes().route("assistant-graph-explanation", route -> route.path(EXPLANATION)
-                .and().method(HttpMethod.POST)
-                .filters(filters -> protect(filters, "assistant-graph-explanation", "forward:" + ASSISTANT_FAILURE))
-                .metadata(RouteMetadataUtils.RESPONSE_TIMEOUT_ATTR, 70_000)
-                .uri(upstream(environment, "bizatlas-v2-assistant", assistant))).build();
+        URI origin = upstream(environment, "bizatlas-v2-assistant", assistant);
+        return routes.routes()
+                .route("assistant-graph-explanation", route -> route.path(EXPLANATION).and().method(HttpMethod.POST)
+                        .filters(filters -> protect(filters, "assistant-graph-explanation", "forward:" + ASSISTANT_FAILURE))
+                        .metadata(RouteMetadataUtils.RESPONSE_TIMEOUT_ATTR, EXPLANATION_TIMEOUT_MS).uri(origin))
+                .route("assistant-calculation", route -> route.path(CALCULATE).and().method(HttpMethod.POST)
+                        .filters(filters -> protect(filters, "assistant-calculation", "forward:" + ASSISTANT_FAILURE))
+                        .metadata(RouteMetadataUtils.RESPONSE_TIMEOUT_ATTR, CALCULATION_TIMEOUT_MS).uri(origin))
+                .build();
     }
 
     /** 失联后提供稳定的无内容错误回执，方便前端决定是否重试。 */

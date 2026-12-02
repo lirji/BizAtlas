@@ -81,3 +81,9 @@
 身份验证失败返回 401 或 403，证据缺失返回 404，生成期间证据变化返回 409。最多同时执行两个解释，超过并发则返回 429。依赖失败返回 503。此本机入口默认绑定回环 18825。 [模型与撤回验证](ASSISTANT_VERIFICATION.md#图谱业务解释与-http)
 
 `assistant` 启动方式用同一路径从 18811 提供助手。此路由有独立的 70 秒等待预算和熔断实例，单次请求转发一次。上游失联返回 503 和 `ASSISTANT_UNAVAILABLE`。 [本机实测](LOCAL_RUNTIME.md#助手启动与故障回放)
+
+## 助手确定性计算
+
+`POST /api/v2/assistant/reference/releases/{sequence}/calculations/{id}/{version}` 从助手服务及网关提供同一读取契约。要求 `assistant.calculate` 和 `knowledge.membership.read`，权威端按当前主体与精确发行回读公式。JSON 正文包含 `label` 和 `facts`，上限 8 KiB 与 32 个数值字段。拒绝重复键及额外 JSON 内容。
+
+200 回应带精确 `reference`、`label` 和 `calculation`，其中含数值、单位、算式及待确认的条件。缺输入、除数为零、数值条件冲突及结果越界由 `calculation.status` 表示。参数非法返回 400，缺权返回 401 或 403，知识或公式定义缺失返回 404，四个并发计算占满时返回 429，依赖不可用时返回 503。网关为计算保留独立的 10 秒等待预算。响应禁止缓存。 [验证](ASSISTANT_VERIFICATION.md#网关确定性计算)

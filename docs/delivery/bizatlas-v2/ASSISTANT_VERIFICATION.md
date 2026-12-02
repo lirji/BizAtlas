@@ -38,3 +38,9 @@ Spring AI MCP 在标准流实际完成 2025-11-25 协商、工具枚举及调用
 HTTP 使用已验签的实际调用者令牌，验证两级 scope 与图谱权威。错误发行返回 404，缺权限与未绑定主体被拒绝。在模型完成后、HTTP 输出前用独立 MySQL 事务撤回关系，返回 409 和 `ASSISTANT_SOURCE_CHANGED`。无关路径仍可读。原图谱分类与 MCP 协议及实际工具读取复验成功。
 
 运行记录为 `.runtime/bizatlas-v2/assistant-http-r81.log` 与 `assistant-http-r81-receipt.json`。问题自动检索、多轮历史、流式答案、业务全量评测及成本汇总继续实施。 [HTTP 契约](CONTRACTS.md#助手图谱解释)
+
+## 网关确定性计算
+
+真实七服务经 Nacos 和 Gateway 运行。关闭 Ollama 演练代理后，助手使用调用者的 JWT 查询 MySQL 权威的 R81 公式。已知产能 120、计划负荷 75 得到 APS 排程负荷率 62.5%，含精确知识引用、算式和待确认条件。从图谱解释到计算结束，模型调用计数仍为一次。
+
+用实际网关走查未签名、缺 scope 和未绑定主体的拒绝，核对非法历史发行、缺值、除零、超范围、重复键、额外 JSON 及超长正文。计算成功响应禁止缓存。证据为 `.runtime/bizatlas-v2/gateway-nacos-reference-r81.log` 及同名 `-receipt.json`。 [HTTP 契约](CONTRACTS.md#助手确定性计算)
