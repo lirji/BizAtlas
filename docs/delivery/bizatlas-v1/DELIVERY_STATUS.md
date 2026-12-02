@@ -632,3 +632,5 @@ R81 统一编排三个独立的限定 D2 知识批次。候选卡片从 2,261 �
 独立 MySQL 上从历史备份安装到 R81，R1–R80 发行输入一致。最终制品通过 16 项 Maven 测试、23 项 HTTP 契约、9 项 MCP 调用，三份规划快照均可导出，读者导出返回 403。前端构建通过，浏览器全回归 79 项通过、1 项开发专用用例按条件跳过；最终制品复验三个 390 像素岗位用例和真实本机模型流式计算。行业方案入口实际回读 6 套，制造组合的第 3 版同时可作为独立精确知识包使用。 [模块、包、历史和矩阵回执](parallel-knowledge-acceptance-r81.json)
 
 景区分时库存和 HRM 考勤更正的独立研究已验证资料与构拟算例，待各自编写发行知识。 [景区票务研究](source-research/travel-attraction-admission.md) · [HRM 考勤研究](source-research/hrm-attendance-correction.md)
+
+本机日常 15173 与 MySQL 同步回读 R81，种子摘要前缀 `7ff4a49ce487607a`。切换前的 R80 备份在独立实例恢复，读回 20 个项目及 564 项工作台任务。切换前后 14 张工作和身份表的行数及摘要一致。记录保存在 `.runtime/r81-parallel-knowledge/`。 [主线集成](https://github.com/lirji/BizAtlas/actions/runs/46841400486)

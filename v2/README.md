@@ -1,0 +1,23 @@
+# BizAtlas V2.0
+
+V2 使用独立的 Maven 根、服务端口和目录投影。首条路径从网关查询 R81 的模块标题和定义。服务使用 OAuth2 JWT，网关和目录服务都校验 `aud=bizatlas-v2` 以及 `catalog.read`。参考目录来源是现有 V1.x 的固定发行文件。
+
+| 入口 | 本地默认地址 |
+| --- | --- |
+| Gateway | `127.0.0.1:18811` |
+| 精确目录服务 | `127.0.0.1:18812` |
+| 隔离 MySQL profile | `127.0.0.1:33337` |
+| Nacos 控制台、HTTP 及 gRPC | `18808`、`18848`、`19848`，绑定回环 |
+
+优先使用 dev-infra 上已配置独立库和读写账号的 MySQL。运行开发实例可使用 `isolated-db` profile，填入 `.env.example` 的数据库、OIDC 和目录快照。若使用真实 Nacos，先在独立命名空间完成管理员初始化，创建业务用户并启用 `SPRING_PROFILES_ACTIVE=nacos`。本机显式静态地址用默认 `local-static`，可测试下游连通性及回退。
+
+```sh
+mkdir -p .runtime/bizatlas-v2
+python3 v2/scripts/export-reference-directory.py 81 .runtime/bizatlas-v2/catalog-r81.json
+mvn -f v2/pom.xml verify
+docker compose --env-file v2/.env -f v2/compose.yaml --profile isolated-db up -d --wait mysql
+```
+
+从受限本地配置注入环境变量后，分别运行 `java -jar v2/catalog-service/target/catalog-service-2.0.0-SNAPSHOT.jar` 和 `java -jar v2/gateway/target/bizatlas-gateway-2.0.0-SNAPSHOT.jar`。将 `BIZATLAS_V2_CATALOG_SEED` 指向导出的快照即可装载。相同版本和摘要可重启复用。持对应 OIDC 的只读令牌调用 `/api/v2/catalog/releases/81/modules/module.manufacturing.plm-change`。
+
+[首条契约](../docs/delivery/bizatlas-v2/CONTRACTS.md) · [迁移进度](../docs/delivery/bizatlas-v2/PROGRESS_STATE.md)

@@ -1,0 +1,55 @@
+name: BizAtlas V2 CI
+
+on:
+  push:
+    paths:
+      - "v2/**"
+      - ".github/workflows/bizatlas-v2-ci.yml"
+  pull_request:
+    paths:
+      - "v2/**"
+      - ".github/workflows/bizatlas-v2-ci.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  foundation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: bizatlas_v2_catalog
+          MYSQL_USER: bizatlas_v2
+          MYSQL_PASSWORD: ci-catalog-only
+          MYSQL_ROOT_PASSWORD: ci-root-only
+        ports:
+          - 33337:3306
+        options: --health-cmd="mysqladmin ping -h 127.0.0.1 --silent" --health-interval=4s --health-timeout=3s --health-retries=30
+    env:
+      BIZATLAS_V2_DB_USER: bizatlas_v2
+      BIZATLAS_V2_DB_PASSWORD: ci-catalog-only
+      BIZATLAS_V2_JDBC_URL: jdbc:mysql://127.0.0.1:33337/bizatlas_v2_catalog?connectionTimeZone=UTC
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: v2/**/pom.xml
+      - name: Build V2 reactor
+        run: mvn -B -ntp -f v2/pom.xml verify
+      - name: Check authorization and an exact historical catalog
+        run: |
+          mkdir -p .runtime/bizatlas-v2
+          python3 v2/scripts/export-reference-directory.py 81 .runtime/bizatlas-v2/catalog-r81.json
+          python3 v2/scripts/smoke-foundation.py --snapshot .runtime/bizatlas-v2/catalog-r81.json --logs .runtime/bizatlas-v2/smoke
+      - name: Read failed service diagnostics
+        if: failure()
+        run: |
+          if [ -d .runtime/bizatlas-v2/smoke ]; then tail -n 60 .runtime/bizatlas-v2/smoke/*.log; fi

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="bizatlas.v2.catalog.CatalogMapper">
+    <select id="find" resultType="bizatlas.v2.catalog.CatalogEntry">
+        SELECT m.release_no, r.source_sha256, m.topic_key, m.module_key, m.title, m.summary
+        FROM catalog_module m
+        JOIN catalog_release r ON r.release_no = m.release_no
+        WHERE m.release_no = #{sequence} AND m.module_key = #{moduleKey}
+    </select>
+
+    <insert id="claim">
+        INSERT INTO catalog_release (release_no, source_sha256)
+        VALUES (#{sequence}, #{sourceSha256})
+        ON DUPLICATE KEY UPDATE release_no = release_no
+    </insert>
+
+    <select id="lockDigest" resultType="string">
+        SELECT source_sha256 FROM catalog_release WHERE release_no = #{sequence} FOR UPDATE
+    </select>
+
+    <select id="count" resultType="int">
+        SELECT COUNT(*) FROM catalog_module WHERE release_no = #{sequence}
+    </select>
+
+    <insert id="insert">
+        INSERT INTO catalog_module (release_no, module_key, topic_key, title, summary)
+        VALUES (#{sequence}, #{module.key}, #{module.topic}, #{module.title}, #{module.summary})
+    </insert>
+</mapper>

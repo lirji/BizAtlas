@@ -1,0 +1,63 @@
+server:
+  address: ${BIZATLAS_V2_BIND_ADDRESS:127.0.0.1}
+  port: ${BIZATLAS_V2_CATALOG_PORT:18812}
+spring:
+  application:
+    name: bizatlas-v2-catalog
+  profiles:
+    default: local-static
+  datasource:
+    url: ${BIZATLAS_V2_JDBC_URL}
+    username: ${BIZATLAS_V2_DB_USER}
+    password: ${BIZATLAS_V2_DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 8
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${BIZATLAS_V2_ISSUER}
+          audiences: bizatlas-v2
+bizatlas:
+  catalog:
+    seed-path: ${BIZATLAS_V2_CATALOG_SEED:}
+mybatis-plus:
+  mapper-locations: classpath:/mapper/*.xml
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+---
+spring:
+  config:
+    activate:
+      on-profile: local-static
+  cloud:
+    nacos:
+      discovery:
+        enabled: false
+      config:
+        enabled: false
+---
+spring:
+  config:
+    activate:
+      on-profile: nacos
+    import: 'optional:nacos:bizatlas-v2-catalog.properties?group=BIZATLAS_V2&refreshEnabled=false'
+  cloud:
+    nacos:
+      username: ${BIZATLAS_V2_NACOS_USER}
+      password: ${BIZATLAS_V2_NACOS_PASSWORD}
+      discovery:
+        server-addr: ${BIZATLAS_V2_NACOS_ADDRESS}
+        namespace: ${BIZATLAS_V2_NACOS_NAMESPACE}
+        ip: ${BIZATLAS_V2_DISCOVERY_IP:127.0.0.1}
+        group: BIZATLAS_V2
+      config:
+        server-addr: ${BIZATLAS_V2_NACOS_ADDRESS}
+        namespace: ${BIZATLAS_V2_NACOS_NAMESPACE}
