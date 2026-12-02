@@ -1,7 +1,6 @@
 package bizatlas.assistant;
 
 import java.math.BigDecimal;
-import java.math.MathContext;
 import java.math.RoundingMode;
 import java.text.Normalizer;
 import java.util.ArrayList;
@@ -16,6 +15,7 @@ import tools.jackson.databind.JsonNode;
 
 import bizatlas.assistant.BusinessAssistant.Finding;
 import bizatlas.assistant.BusinessAssistant.Kind;
+import bizatlas.formula.FormulaExpression;
 
 /** 依据当期发行的公式与取值模板复算；题目含义不确定时保留缺口。 */
 final class BusinessCalculations {
@@ -25,8 +25,6 @@ final class BusinessCalculations {
 
     record Evidence(String reference, JsonNode definition) {}
     private record Fact(String label, BigDecimal value, boolean conflicting, boolean invalid) {}
-    private record Amount(BigDecimal value, String expression) {}
-    private enum Operator { ADD, SUBTRACT, MULTIPLY, DIVIDE, PERCENT }
 
     private BusinessCalculations() {}
 
@@ -114,7 +112,7 @@ final class BusinessCalculations {
             }
         }
         try {
-            var amount = evaluate(expression, facts);
+            var amount = FormulaExpression.evaluate(expression, field -> facts.get(field).value());
             var lower = formula.path("minimum");
             var upper = formula.path("maximum");
             if (lower.isNumber() && amount.value().compareTo(lower.decimalValue()) < 0
@@ -143,29 +141,6 @@ final class BusinessCalculations {
         else if (fact.conflicting()) conflicts.add(fact.label());
         else if (fact.invalid()) invalid.add(fact.label());
         else if (fact.value() == null) missing.add(fact.label());
-    }
-
-    private static Amount evaluate(JsonNode expression, Map<String, Fact> facts) {
-        if (expression.isNumber()) {
-            var constant = expression.decimalValue();
-            return new Amount(constant, constant.toPlainString());
-        }
-        if (expression.isTextual()) {
-            var value = facts.get(expression.asText()).value();
-            return new Amount(value, value.toPlainString());
-        }
-        var args = expression.path("args");
-        var left = evaluate(args.get(0), facts);
-        var right = evaluate(args.get(1), facts);
-        String a = left.expression();
-        String b = right.expression();
-        return switch (Operator.valueOf(expression.path("op").asText())) {
-            case ADD -> new Amount(left.value().add(right.value()), "(" + a + " + " + b + ")");
-            case SUBTRACT -> new Amount(left.value().subtract(right.value()), "(" + a + " − " + b + ")");
-            case MULTIPLY -> new Amount(left.value().multiply(right.value()), "(" + a + " × " + b + ")");
-            case DIVIDE -> new Amount(left.value().divide(right.value(), MathContext.DECIMAL128), "(" + a + " ÷ " + b + ")");
-            case PERCENT -> new Amount(left.value().scaleByPowerOfTen(2).divide(right.value(), MathContext.DECIMAL128), a + " ÷ " + b);
-        };
     }
 
     private static String normalize(String text) {

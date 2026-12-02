@@ -1,7 +1,7 @@
 package bizatlas.v2.authority.application;
 
 import java.util.Objects;
-import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
 
 import bizatlas.v2.authority.domain.ExactKnowledge;
 import bizatlas.v2.authority.domain.ExactPath;
@@ -29,47 +29,55 @@ public class VerifyMembership {
 
     /** 单次并发变更时重试。持续变化时交付受控不可用，不泄漏未验证状态。 */
     public Decision verify(IdentitySubject subject, ExactKnowledge reference) {
-        return protect(subject, () -> repository.isMember(reference));
+        return protect(subject, () -> repository.isMember(reference) ? reference : null).decision();
     }
 
     /** 图谱路径的全部端点和关系必须来自同一策略修订和权威快照。 */
     public Decision verifyPath(IdentitySubject subject, ExactPath path) {
         return protect(subject, () -> {
             if (!path.nodes().stream().allMatch(repository::isMember)) {
-                return false;
+                return null;
             }
             for (int hop = 0; hop < path.relations().size(); hop++) {
                 if (!repository.isEdge(path.relations().get(hop), path.nodes().get(hop), path.nodes().get(hop + 1))) {
-                    return false;
+                    return null;
                 }
             }
-            return true;
-        });
+            return path;
+        }).decision();
     }
 
     /** 先查知识可读性，再以同一策略快照确认素材归属和用途。 */
     public Decision verifyIllustration(IdentitySubject subject, ReferenceIllustration illustration) {
         return protect(subject, () -> repository.isMember(illustration.reference())
-                && repository.isReferenceIllustration(illustration));
+                && repository.isReferenceIllustration(illustration) ? illustration : null).decision();
     }
 
-    private Decision protect(IdentitySubject subject, BooleanSupplier visible) {
+    /** 公式数据与精确知识、权限和撤回使用同一权威快照。 */
+    public Read<String> calculation(IdentitySubject subject, ExactKnowledge reference) {
+        return protect(subject, () -> repository.isMember(reference) ? repository.calculationDefinition(reference) : null);
+    }
+
+    private <T> Read<T> protect(IdentitySubject subject, Supplier<T> load) {
         for (int attempt = 0; attempt < 2; attempt++) {
             var checked = Objects.requireNonNull(transaction.execute(status -> {
                 long epoch = repository.snapshotEpoch();
                 Decision decision = Decision.FORBIDDEN;
+                T value = null;
                 if (repository.mayReadReference(subject)) {
-                    decision = visible.getAsBoolean() ? Decision.MEMBER : Decision.ABSENT;
+                    value = load.get();
+                    decision = value == null ? Decision.ABSENT : Decision.MEMBER;
                 }
-                return new Result(decision, epoch == repository.currentEpoch());
+                return new Result<>(new Read<>(decision, value), epoch == repository.currentEpoch());
             }));
             if (checked.valid()) {
-                return checked.decision();
+                return checked.read();
             }
         }
-        return Decision.UNAVAILABLE;
+        return new Read<>(Decision.UNAVAILABLE, null);
     }
 
     public enum Decision { MEMBER, ABSENT, FORBIDDEN, UNAVAILABLE }
-    private record Result(Decision decision, boolean valid) {}
+    public record Read<T>(Decision decision, T value) {}
+    private record Result<T>(Read<T> read, boolean valid) {}
 }

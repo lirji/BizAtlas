@@ -29,6 +29,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /** 仅交付一个精确知识是否属于当前可见发行的核对回执。 */
 @RestController
@@ -36,9 +38,11 @@ class AuthorityApi {
     private static final String ROOT = "/api/v2/knowledge/reference/releases";
     private static final String READ_SCOPE = "SCOPE_knowledge.membership.read";
     private final VerifyMembership useCase;
+    private final ObjectMapper json;
 
-    AuthorityApi(VerifyMembership useCase) {
+    AuthorityApi(VerifyMembership useCase, ObjectMapper json) {
         this.useCase = useCase;
+        this.json = json;
     }
 
     /** 分别验证身份映射、当前空间权和精确成员。 */
@@ -86,6 +90,26 @@ class AuthorityApi {
                 ReferenceIllustration.REUSE);
     }
 
+    /** 把精确公式定义作为可读取的知识回执交给计算调用方。 */
+    @GetMapping(ROOT + "/{sequence}/calculations/{id}/{version}")
+    CalculationReceipt calculation(@AuthenticationPrincipal Jwt user, @PathVariable String sequence,
+                                   @PathVariable String id, @PathVariable String version) {
+        var subject = identity(user);
+        ExactKnowledge reference;
+        try {
+            reference = ExactKnowledge.parse(sequence, id, version);
+        } catch (IllegalArgumentException invalid) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, invalid.getMessage());
+        }
+        var read = useCase.calculation(subject, reference);
+        requireVisible(read.decision());
+        var definition = json.readTree(read.value());
+        if (!definition.isObject()) {
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE);
+        }
+        return new CalculationReceipt(reference, definition);
+    }
+
     static IdentitySubject identity(Jwt user) {
         try {
             return new IdentitySubject(user.getClaimAsString("iss"), user.getSubject());
@@ -106,6 +130,7 @@ class AuthorityApi {
     record PathInput(List<String> nodes, List<String> relations) {}
     record PathReceipt(long sequence, int hops) {}
     record IllustrationReceipt(long sequence, String knowledgeId, long version, String assetId, String reuse) {}
+    record CalculationReceipt(ExactKnowledge reference, JsonNode definition) {}
 
     /** 权威库失联时不给出任何可当作成员确认使用的响应。 */
     @ExceptionHandler({DataAccessException.class, CannotCreateTransactionException.class})

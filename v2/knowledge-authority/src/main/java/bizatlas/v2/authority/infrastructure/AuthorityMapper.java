@@ -18,4 +18,6 @@ interface AuthorityMapper {
     boolean isReferenceIllustration(@Param("space") String space, @Param("channel") String channel,
                                     @Param("ref") ExactKnowledge ref, @Param("asset") String assetId,
                                     @Param("reuse") String reuse);
+    String calculationDefinition(@Param("space") String space, @Param("channel") String channel,
+                                 @Param("ref") ExactKnowledge ref);
 }

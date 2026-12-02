@@ -51,14 +51,17 @@
               AND (r.until_day IS NULL OR UTC_DATE() &lt; r.until_day)
         )
     </select>
+    <sql id="referenceDesignCollection">
+        FROM workspace w JOIN release_manifest m ON m.workspace_id=w.id
+        JOIN release_collection rc ON rc.manifest_id=m.id
+        JOIN collection_version c ON c.id=rc.collection_id AND c.workspace_id=w.id
+        WHERE w.workspace_key=#{space} AND m.channel=#{channel} AND m.sequence_no=#{ref.sequence}
+          AND c.collection_key='design.reference' AND c.state &lt;&gt; 'WITHDRAWN'
+    </sql>
     <select id="isReferenceIllustration" resultType="boolean">
         WITH illustration AS (
             SELECT JSON_EXTRACT(c.payload, CONCAT('$.reading."',#{ref.knowledgeId},'@',#{ref.version},'".example.illustration')) AS metadata
-            FROM workspace w JOIN release_manifest m ON m.workspace_id=w.id
-            JOIN release_collection rc ON rc.manifest_id=m.id
-            JOIN collection_version c ON c.id=rc.collection_id AND c.workspace_id=w.id
-            WHERE w.workspace_key=#{space} AND m.channel=#{channel} AND m.sequence_no=#{ref.sequence}
-              AND c.collection_key='design.reference' AND c.state &lt;&gt; 'WITHDRAWN'
+            <include refid="referenceDesignCollection"/>
         )
         SELECT EXISTS(
             SELECT 1 FROM illustration
@@ -66,5 +69,9 @@
               AND JSON_UNQUOTE(JSON_EXTRACT(metadata,'$.reuse'))=#{reuse}
               AND JSON_UNQUOTE(JSON_EXTRACT(metadata,'$.provenance'))='ORIGINAL'
         )
+    </select>
+    <select id="calculationDefinition" resultType="string">
+        SELECT CAST(JSON_EXTRACT(c.payload, CONCAT('$.calculations."',#{ref.knowledgeId},'@',#{ref.version},'"')) AS CHAR)
+        <include refid="referenceDesignCollection"/>
     </select>
 </mapper>

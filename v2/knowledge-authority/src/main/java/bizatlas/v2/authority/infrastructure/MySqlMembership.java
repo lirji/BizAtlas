@@ -51,4 +51,9 @@ class MySqlMembership implements MembershipRepository {
         return mapper.isReferenceIllustration(ExactKnowledge.WORKSPACE, ExactKnowledge.CHANNEL, illustration.reference(),
                 illustration.assetId(), ReferenceIllustration.REUSE);
     }
+
+    @Override
+    public String calculationDefinition(ExactKnowledge reference) {
+        return mapper.calculationDefinition(ExactKnowledge.WORKSPACE, ExactKnowledge.CHANNEL, reference);
+    }
 }

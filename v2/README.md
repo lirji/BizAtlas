@@ -51,4 +51,6 @@ docker compose --env-file v2/.env -f v2/compose.yaml --profile isolated-db up -d
 
 `assistant-service` 首批制品用已授权的精确目录测试本机任务分类。运行 `java -jar v2/assistant-service/target/assistant-service-2.0.0-SNAPSHOT.jar 81 module.manufacturing.plm-change < question.txt`，配置只读目录令牌和已安装的本机模型。回执含提示版本、原目录资料、模型摘要和实际 Token。 [模型实测](../docs/delivery/bizatlas-v2/ASSISTANT_VERIFICATION.md)
 
+同一制品的 `calculate <sequence> <knowledge-id> <version> <label>` 从标准输入接收 JSON 数值字段，使用 `BIZATLAS_V2_AI_FORMULA_BEARER` 查权威公式。V1 与 V2 构建共用仓库 `backend/src/main/java/bizatlas/formula` 的十进制运算源码。 [计算实测](../docs/delivery/bizatlas-v2/ASSISTANT_VERIFICATION.md#确定性计算)
+
 [首条契约](../docs/delivery/bizatlas-v2/CONTRACTS.md) · [迁移进度](../docs/delivery/bizatlas-v2/PROGRESS_STATE.md)

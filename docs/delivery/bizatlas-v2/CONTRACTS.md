@@ -26,6 +26,10 @@
 
 `GET /api/v2/graph/reference/releases/{sequence}/path?root={id@version}&target={id@version}` 只接受已登记的精确来源与 JWT 读取范围 `knowledge.membership.read`。权威先查当前调用者的根节点访问，再核对 Neo4j 选出的整条路径。返回 `sequence`、`graphSha256` 及至多一条带节点与关系数据的 `paths`。关系及条件来自预先核准的快照。根节点或发行不匹配返回 404，用户无权返回 403，依赖失联返回 503，候选路径缺失或被撤回时返回空路径。 [图谱验证](GRAPH_VERIFICATION.md#在线读取)
 
+## 权威公式取证
+
+`GET /api/v2/knowledge/reference/releases/{sequence}/calculations/{id}/{version}` 要求 `knowledge.membership.read`。负责在同一策略快照中返回精确 `reference` 和发行登记的 `definition`。缺少精确成员、规格或已撤回返回 404，失权返回 403。计算调用以结构化数值、已登记的比较约束和精度执行。数值结果携带公式名、算式、单位及 `conditionsToConfirm`。未满足的数值条件返回可识别状态。 [计算实测](ASSISTANT_VERIFICATION.md#确定性计算)
+
 ## 审核撤回迁移演练
 
 `POST /api/v2/knowledge/reference/governance/reviews/{reviewId}/withdraw` 要求作用域 `knowledge.review.withdraw` 与当前参考空间管理员权限。请求头 `Idempotency-Key` 为 UUID，正文包含有效的 `reason`。仅已关联精确探索发行的已发行审核单可以撤回。入口通过配置显式开启，仅接受回环的 `bizatlas_v2_governance_sandbox_*` 专用库。

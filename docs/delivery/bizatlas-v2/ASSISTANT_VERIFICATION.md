@@ -16,3 +16,9 @@ Spring AI 2.0.3 支持当前 Boot 4.0.10。LangChain4j 也提供 Boot 4 starter�
 Qwen3 8B 使用 R81 在线图谱返回的两个业务关系和三个精确版本，判断 PLM 工程变更与 BOM 工艺路线依赖的学习意图。模型输入 438 Token，输出 11 Token。回执中的关系方向、条件与证据摘要来自经过权威检查的路径。
 
 在实际模型完成后、CLI 返回前，于独立 MySQL 副本撤回第一条关系。CLI 二次取证时收到空路径，停止返回先前回执，无关路径继续可读。验收范围为指定起止点的图谱取证、真实模型分类和生成后复查。运行证据为 `.runtime/bizatlas-v2/grounded-graph-r81.log` 与 `grounded-graph-r81-receipt.json`。 [在线读取](GRAPH_VERIFICATION.md#在线读取)
+
+## 确定性计算
+
+V2 从实际 MySQL 权威读取 R81 已有六组定义，共 15 个公式。V1 和 V2 共用原有十进制表达式运算，保留加减乘除、百分比、精度与计算展示。V1 原有自然语言解读及三项公式测试通过。V2 使用结构化业务字段，逐项与独立 Python Decimal 结果比较，覆盖质量放行、APS、ITSM、闭环漏斗、EAM 和 AI 估算成本。 [R81 定义](../../../knowledge-data/product-design/calculations-seed-81.json)
+
+实测拒绝重复 JSON 字段和缺 scope，明确报告缺值、零分母、超范围及备件数量冲突。R80 没有对应 EAM 规格时返回 404。结果同时携带仍需核对的业务条件，数值回执保留精确知识引用。证据为 `.runtime/bizatlas-v2/formula-v1-regression.log`、`formula-r81-final.log` 及 `formula-r81-receipt.json`。

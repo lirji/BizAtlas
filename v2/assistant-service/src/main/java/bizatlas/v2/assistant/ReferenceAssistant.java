@@ -25,6 +25,10 @@ public final class ReferenceAssistant {
             GraphReference.answer(args[1], args[2], args[3]);
             return;
         }
+        if (args.length == 5 && "calculate".equals(args[0])) {
+            ReferenceFormula.calculate(args[1], args[2], args[3], args[4]);
+            return;
+        }
         if (args.length != 2 || !args[0].matches("[1-9][0-9]{0,8}")
                 || args[1].length() > 191 || !args[1].matches("module(\\.[a-z][a-z0-9-]*){2,}")) {
             throw new IllegalArgumentException("需要精确发行编号和模块键，问题从标准输入读取");
