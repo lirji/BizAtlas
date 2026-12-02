@@ -63,6 +63,8 @@ docker compose --env-file v2/.env -f v2/compose.yaml --profile isolated-db up -d
 
 搜索对账使用 `projection-reconciliation` 制品。通过 `enqueue <request-id> <snapshot>` 登记实际目录，`dispatch` 投递，`consume` 读取、核对并保存回执。`status <request-id>` 查询持久化回执和当前投递状态。投递耗尽可用 `replay <request-id> <command-id> <reason>` 记录补投决定。各操作使用同一专用库，消息使用隔离 RocketMQ 的 `bizatlas_v2_reference_reconciliation`。 [可靠消息验证](../docs/delivery/bizatlas-v2/RECONCILIATION_VERIFICATION.md)
 
+`v2/scripts/verify-reference-release.py` 只读检查同一固定发行在目录 MySQL、Elasticsearch、Neo4j 和素材存储中的实际回执。提供登记的目录、图谱和素材文件，使用当前 JWT 读取网关。 [运行参数与实际回执](../docs/delivery/bizatlas-v2/RECONCILIATION_VERIFICATION.md#固定发行跨存储核对)
+
 以 `serve` 启用 XXL-JOB 执行器。在私有网络命名空间中启动调度中心和执行器，配置同一组应用令牌。调度中心用自动注册应用 `bizatlas-v2-projection-reconciliation`，绑定 `referenceReconciliationDispatch` 与 `referenceReconciliationConsume` 两个 BEAN 任务。选择丢弃后续重叠调度，重试由持久化投递租约控制。测试时可使用两个任务或对应 CLI，消费任务只运行一个实例。执行器监听端口不映射到宿主机。 [调度配置与实测](../docs/delivery/bizatlas-v2/RECONCILIATION_VERIFICATION.md#实际调度)
 
 `assistant-service` 首批制品用已授权的精确目录测试本机任务分类。运行 `java -jar v2/assistant-service/target/assistant-service-2.0.0-SNAPSHOT.jar 81 module.manufacturing.plm-change < question.txt`，配置只读目录令牌和已安装的本机模型。回执含提示版本、原目录资料、模型摘要和实际 Token。 [模型实测](../docs/delivery/bizatlas-v2/ASSISTANT_VERIFICATION.md)

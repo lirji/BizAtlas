@@ -8,7 +8,7 @@
 | 02 微服务基础 | 真实 OIDC、跨实例配额及参考服务动态路由通过 | 两网关使用 Redis 共享配额。真实 Nacos 3.1.1 动态发现目录、搜索、图谱、资源和助手，搜索在新端口重新注册后恢复。真实 Keycloak 26.8.2、MySQL 和 OTLP 已验证。组织目录继续实施。 [实测](FOUNDATION_VERIFICATION.md) · [网关回读](LOCAL_RUNTIME.md#nacos-参考路由) |
 | 03 缓存、搜索、图谱与资源 | 在线图谱、素材及图谱精确对账已实测 | 已验证目录缓存、三引擎、别名回退、PLM 在线两跳、S3 PNG 回读与撤回复查。图谱对账可识别总数相同的关系漂移。全文动态授权、图谱页面及其他媒体继续迁移。 [缓存](FOUNDATION_VERIFICATION.md#固定发行目录缓存) · [检索](SEARCH_VERIFICATION.md) · [图谱](GRAPH_VERIFICATION.md) · [素材](RESOURCE_VERIFICATION.md) |
 | 04 核心领域迁移 | 审核决定及撤回、草稿保存、规划创建及修订演练通过 | 35 张表及八项 V1 读契约一致。实测批准、退回、独立授权素材审核及事务回滚。提交审核、发布、实时跨服务权威及其他生产与治理功能继续迁移。 [影子恢复](SHADOW_VERIFICATION.md) |
-| 05 事件与任务 | 对账、投递补投、消费死信、周期任务和撤回链路通过 | R81 账目 175/175，XXL-JOB 3.5.0 定时回读。真实队列已验证死信审计和依赖失联重拉。撤回已覆盖 RocketMQ 断连、迟到消息与图谱重建。发行事件及跨存储水位继续实施。 [对账实测](RECONCILIATION_VERIFICATION.md) · [图谱消费](GRAPH_VERIFICATION.md#治理事件与重建) |
+| 05 事件与任务 | 固定发行跨存储核对及失败恢复通过 | 实际核对 R81 MySQL、Elasticsearch 175/175、Neo4j 9/8 及 MinIO 原 PNG。XXL-JOB 定时回读、死信、补投及撤回已演练。连续发行事件水位和增量补偿继续实施。 [对账实测](RECONCILIATION_VERIFICATION.md#固定发行跨存储核对) · [图谱消费](GRAPH_VERIFICATION.md#治理事件与重建) |
 | 06 AI 工程 | 图谱取证、HTTP 解释与计算及 MCP 通过 | 两种 Ollama 模型、15 个公式及融合检索实测。HTTP 保留各步原证据，生成期间的撤回拒绝披露。模型代理关闭时网关仍可精确计算。自动检索、流式、历史会话及独立全量评测继续实施。 [模型与计算](ASSISTANT_VERIFICATION.md) · [融合验证](SEARCH_VERIFICATION.md#目录关键词与向量融合) |
 | 07 运维与容量 | 搜索容量、架构门禁、实链路与看板通过 | 完成 5 千、1 万、5 万构拟知识规模和运行依赖复扫。真实 R81 进入 Tempo 与 Prometheus，Grafana 浏览器可查网关 p95、缓存、JVM、连接池及调用边。跨依赖追踪和全链路容量继续验收。 [可观测证据](OBSERVABILITY_VERIFICATION.md) · [容量预演](CAPACITY_VERIFICATION.md) · [依赖验证](DEPENDENCY_VERIFICATION.md) |
 | 08 最终验收与迁移 | 本机启停与七服务助手预演通过 | 基础、参考及助手模式已实际启动。覆盖启动失败回滚、R81 在线回读及助手独立降级。多环境交付、平行流量与迁移继续验收。 [本机运行](LOCAL_RUNTIME.md) · [阶段门禁](MIGRATION_PLAN.md) |

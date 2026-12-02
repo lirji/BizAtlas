@@ -1,8 +1,10 @@
 package bizatlas.v2.reconciliation;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
+import java.util.UUID;
 
 import org.apache.rocketmq.client.consumer.DefaultLitePullConsumer;
 import org.apache.rocketmq.client.producer.DefaultMQProducer;
@@ -25,17 +27,25 @@ public class ReferenceReconciliation {
     private static final String CONSUMER = "bizatlas_v2_projection_reconciliation";
     private static final int EVENT_LIMIT_BYTES = 1024;
     private static final Map<String, Integer> COMMAND_ARGUMENTS = Map.of(
-            "enqueue", 3, "dispatch", 1, "consume", 1, "serve", 1, "status", 2, "replay", 4, "failures", 1);
+            "enqueue", 3, "dispatch", 1, "consume", 1, "serve", 1, "status", 2, "replay", 4, "failures", 1, "check", 2);
 
-    /** 只连接隔离 V2 专用库。每次执行最多领取一个批次。 */
+    /** 即时对账走搜索只读路径。状态命令只连接隔离 V2 专用库。 */
     public static void main(String[] args) throws Exception {
+        if (args.length == 0 || args.length != COMMAND_ARGUMENTS.getOrDefault(args[0], 0)) {
+            throw new IllegalArgumentException("参数为 enqueue <request-id> <snapshot>、dispatch、consume、serve、"
+                    + "status <request-id>、replay <request-id> <command-id> <reason>、failures 或 check <snapshot>");
+        }
+        var json = new ObjectMapper();
+        if ("check".equals(args[0])) {
+            var reference = snapshot(json, UUID.randomUUID().toString(), args[1]);
+            var counts = new SearchReconciliation(json).check(reference);
+            System.out.println(json.writeValueAsString(new SearchReceipt(reference.releaseNo(), reference.sourceSha256(),
+                    reference.expectedModules(), counts.total(), counts.matching())));
+            return;
+        }
         var jdbc = SearchReconciliation.required("BIZATLAS_V2_RECONCILIATION_JDBC_URL");
         if (!jdbc.matches("jdbc:mysql://(127\\.0\\.0\\.1|host\\.docker\\.internal):[0-9]{1,5}/bizatlas_v2_reconciliation[a-z0-9_]*(\\?connectionTimeZone=UTC)?")) {
             throw new IllegalArgumentException("对账数据源须为本机独立 V2 库");
-        }
-        if (args.length == 0 || args.length != COMMAND_ARGUMENTS.getOrDefault(args[0], 0)) {
-            throw new IllegalArgumentException("参数为 enqueue <request-id> <snapshot>、dispatch、consume、serve、"
-                    + "status <request-id>、replay <request-id> <command-id> <reason> 或 failures");
         }
         var app = new SpringApplication(ReferenceReconciliation.class);
         app.setWebApplicationType(WebApplicationType.NONE);
@@ -43,16 +53,13 @@ public class ReferenceReconciliation {
             app.run("--spring.datasource.url=" + jdbc, "--bizatlas.reconciliation.scheduled=true");
             return;
         }
-        var json = new ObjectMapper();
         try (var context = app.run("--spring.datasource.url=" + jdbc)) {
             var store = context.getBean(ReconciliationStore.class);
             switch (args[0]) {
                 case "enqueue" -> {
-                    try (var file = Files.newInputStream(Path.of(args[2]))) {
-                        var request = ReconciliationRequest.fromSnapshot(args[1], json.readTree(file));
-                        store.enqueue(request);
-                        System.out.println(request.requestId());
-                    }
+                    var request = snapshot(json, args[1], args[2]);
+                    store.enqueue(request);
+                    System.out.println(request.requestId());
                 }
                 case "dispatch" -> {
                     var published = dispatch(store, json);
@@ -66,6 +73,12 @@ public class ReferenceReconciliation {
                 case "failures" -> System.out.println(json.writeValueAsString(store.failures()));
                 default -> throw new IllegalStateException();
             }
+        }
+    }
+
+    private static ReconciliationRequest snapshot(ObjectMapper json, String id, String path) throws IOException {
+        try (var file = Files.newInputStream(Path.of(path))) {
+            return ReconciliationRequest.fromSnapshot(id, json.readTree(file));
         }
     }
 
@@ -167,4 +180,6 @@ public class ReferenceReconciliation {
         }
         return request;
     }
+
+    private record SearchReceipt(long sequence, String sourceSha256, int expected, int indexed, int matched) {}
 }

@@ -31,3 +31,16 @@
 ## 治理撤回事件投递
 
 真实治理事务已撤回 R81 演练库中的精确知识版本。单次投递命令以 MySQL 时间领取一条，RocketMQ 确认前保留待投递状态。断开消息服务后尝试计数为 1 且未确认。恢复后两进程并发，数据库总尝试为 2，只有一个进程写入确认，消息服务可以按同一事件 UUID 查到实际消息。初跑发现共享数据库默认使用 UTC+08，修复后以 UTC 初始化可领取时间并重新演练。证据为 `.runtime/bizatlas-v2/governance-relay-r81.log` 与 `governance-relay-r81-receipt.json`。 [事件 Schema](../../../v2/knowledge-authority/events/knowledge-version-withdrawn-v1.schema.json)
+
+## 固定发行跨存储核对
+
+在参考服务已就绪时注入当前 JWT `BIZATLAS_V2_RELEASE_READ_BEARER`，包含 `catalog.read`、`knowledge.membership.read` 和 `resource.reference.read`。同时配置现有只读 Elasticsearch API Key、明确索引命名空间及 Neo4j 凭据。`check <snapshot>` 直接读取 Elasticsearch 的实际发行别名，不需要 MySQL 对账账号。
+
+```sh
+python3 v2/scripts/verify-reference-release.py \
+  --catalog /path/to/catalog-r81.json --module module.manufacturing.plm-change \
+  --graph /path/to/plm-r81-graph.json \
+  --resources /path/to/asset-registry.json --resources-sha256 "$BIZATLAS_V2_RESOURCE_MANIFEST_SHA256"
+```
+
+测试在一次本机 R81 演练中实际核对 MySQL 目录的精确发行与源摘要、Elasticsearch 175/175、Neo4j 图谱 9 个节点与 8 条关系，以及 MinIO 参考 PNG 的 175794 个字节和完整摘要。缩减预期目录条目或去掉令牌的素材范围时，命令均失败退出。该命令覆盖登记的固定发行与指定图谱、素材。连续的发行事件水位和增量补偿继续实施。证据为 `.runtime/bizatlas-v2/cross-store-reference-r81.log` 与同名 `-receipt.json`。
