@@ -105,11 +105,13 @@ python3 v2/scripts/aggregate-openapi.py \
 
 V2 浏览器从同源 `/api/v2/web/planning` 请求能力、项目列表和精确历史修订。开启隔离写入后，可经同路由创建或保存选型修订。浏览器写入带会话 CSRF、幂等键，保存修订还带 `If-Match`。Planning 继续校验 JWT、对应所有者、工作空间和固定发行。模块选择及链接经同源知识读取固定到项目发行。 [浏览器验收](LOCAL_RUNTIME.md#浏览器系统规划)
 
-`GET /api/v2/planning/projects/{key}/revisions/{revision}/evidence` 返回精确项目修订的设计证据，与浏览器 `/api/v2/web/planning` 路由对应。Planning 按实际解析出的项目所有者与参考空间校验。Authority 按固定探索发行在同一策略快照内生成系统计数、精确参考和条件依赖。Planning 再复核项目和策略修订。仅 `reference` 的项目可读取当前参考证据，个人项目的同号发行返回 409。浏览器下载前重新请求当前证据。 [浏览器验收](LOCAL_RUNTIME.md#浏览器系统规划)
+`GET /api/v2/planning/projects/{key}/revisions/{revision}/evidence` 返回精确项目修订的设计证据，与浏览器 `/api/v2/web/planning` 路由对应。Planning 按实际解析出的项目所有者与参考空间校验。Authority 按固定探索发行在同一策略快照内生成系统计数、精确参考和条件依赖。Planning 再复核项目和策略修订。个人或团队空间的证据与推荐先核对自身的探索发行，匹配后仍返回 409 `PROJECT_EVIDENCE_SCOPE_UNAVAILABLE`，直到该空间具备权威知识索引。浏览器下载前重新请求当前证据。 [浏览器验收](LOCAL_RUNTIME.md#浏览器系统规划)
 
 `POST /api/v2/planning/projects/recommendations` 接收 `release` 和项目简报 `context`。同源浏览器请求须通过会话 CSRF，当前 `reference` 工作区需要 `planning.read`。Planning 使用原调用者凭证读取 Authority 的固定探索发行推荐索引，按现有 V1 规则返回推荐、依据、排除项和条件依赖。目标及背景仅在 Planning 处理。结果用于研究选型，项目创建和修订仍需独立保存命令。 [浏览器验收](LOCAL_RUNTIME.md#浏览器系统规划)
 
 `GET /api/v2/planning/projects` 及 `GET /api/v2/planning/projects/{key}/revisions/{revision}` 要求 `planning.read`。可传 `workspace`，缺省沿 V1 的排序优先取个人工作空间。按当前授权快照核对外部身份及工作空间，再以工作空间和项目所有者共同限定查询。
+
+Planning 在披露个人或团队项目时，将原调用者的令牌传给 Authority 的 `GET /api/v2/knowledge/planning/workspaces/{workspace}/lane`。该接口同时要求 `planning.read` 和 `knowledge.membership.read`。回执只含 `workspace`、当前绑定 `account`、固定 `EXPLORE` 的 `channel`、`release` 和 `policyEpoch`。列表只复核空间资格，省略 `release` 并获得空发行字段。修订使用保存的固定序号复核本空间发行。同号其他空间及 `FORMAL` 发行不会参与匹配。两库账号绑定不一致或当前失权返回 403，精确发行缺失返回 404，权威不可用或回执不匹配返回 503。参考空间的列表和修订读取、项目写入和其他服务沿用原有权限链路。
 
 列表返回最近 50 项的 `key`、`title`、`release` 及 `latestRevision`。修订增加精确 `revision` 及保存时的 `context`。知识系统概览和用途授权在后续规划集成完成。无有效访问令牌返回 401，失权返回 403，其他所有者的项目或缺失修订返回 404。权限状态持续变化或数据不可用返回 503。两个接口在本机只读副本验收。 [R81 证据](SHADOW_VERIFICATION.md#规划与历史修订)
 

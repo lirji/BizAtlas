@@ -6,6 +6,18 @@
         FROM external_identity_binding b JOIN account a ON a.id=b.account_id
         WHERE b.issuer=#{issuer} AND b.subject=#{subject} AND b.state='ACTIVE' AND a.status='ACTIVE'
     </select>
+    <select id="planningLane" resultType="bizatlas.v2.authority.application.WorkspaceAccountStore$PlanningLane">
+        SELECT w.workspace_key AS workspace, a.login_key AS account, m.sequence_no AS `release`
+        FROM external_identity_binding b JOIN account a ON a.id=b.account_id
+        JOIN workspace w ON w.workspace_key=#{workspace} AND CAST(w.workspace_key AS BINARY)=CAST(#{workspace} AS BINARY)
+        LEFT JOIN release_manifest m ON m.workspace_id=w.id AND m.channel='EXPLORE' AND m.sequence_no=#{release,jdbcType=BIGINT}
+        WHERE b.issuer=#{issuer} AND b.subject=#{subject} AND b.state='ACTIVE' AND a.status='ACTIVE'
+          AND ((w.space_type='PERSONAL' AND w.personal_account_id=a.id)
+            OR (w.space_type IN ('TEAM','REFERENCE') AND EXISTS (
+                SELECT 1 FROM workspace_grant g WHERE g.workspace_id=w.id AND g.account_id=a.id
+                    AND g.domain_code='*' AND g.role_code IN ('ADMIN','READER')
+            )))
+    </select>
     <select id="spaces" resultType="bizatlas.v2.authority.application.WorkspaceAccounts$Space">
         SELECT w.workspace_key AS `key`, w.name, w.space_type AS type,
             CASE WHEN w.personal_account_id=#{accountId} THEN 'OWNER'

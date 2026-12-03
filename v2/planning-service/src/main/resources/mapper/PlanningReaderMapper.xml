@@ -8,7 +8,7 @@
         SELECT epoch FROM policy_clock WHERE id=1 FOR SHARE
     </select>
     <select id="resolve" resultType="bizatlas.v2.planning.application.ProjectReadStore$Scope">
-        SELECT w.id AS workspace_id, a.id AS owner_id
+        SELECT w.id AS workspace_id, a.id AS owner_id, w.workspace_key, a.login_key AS account_login
         FROM external_identity_binding b JOIN account a ON a.id=b.account_id
         JOIN workspace w ON (w.personal_account_id=a.id OR EXISTS(
             SELECT 1 FROM workspace_grant g WHERE g.account_id=a.id AND g.workspace_id=w.id

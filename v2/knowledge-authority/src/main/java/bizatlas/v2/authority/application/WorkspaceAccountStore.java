@@ -11,6 +11,8 @@ public interface WorkspaceAccountStore {
     long currentEpoch();
     Account boundAccount(IdentitySubject subject);
     List<WorkspaceAccounts.Space> spaces(long accountId, String after, int limit);
+    /** 以同一个绑定主体和工作空间定位自身发行，回执不包含任何知识内容。 */
+    PlanningLane planningLane(IdentitySubject subject, String workspace, Long release);
     List<String> readers(long workspaceId, String after, int limit);
     Target readerTarget(Administrator actor, String issuer, String login);
     Recorded previous(Administrator actor, String key);
@@ -24,6 +26,7 @@ public interface WorkspaceAccountStore {
     int audit(Administrator actor, String key, byte[] digest, WorkspaceAccounts.ReaderChange change);
 
     record Account(long id, String login) {}
+    record PlanningLane(String workspace, String account, Long release) {}
     record Target(long accountId, boolean administrator, boolean reader, boolean grantable) {}
     record Recorded(byte[] requestSha, boolean granted, boolean changed, long policyEpoch) {}
 }

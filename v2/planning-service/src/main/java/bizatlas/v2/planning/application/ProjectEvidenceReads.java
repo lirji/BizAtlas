@@ -29,7 +29,7 @@ public class ProjectEvidenceReads {
 
     /** 两次项目读取之间只请求冻结选型的知识，不把项目目标、背景和账号信息送往对外服务。 */
     public Evidence read(String issuer, String subject, String bearer, String workspace, String key, int revision) {
-        var before = require(projects.referenceRevision(issuer, subject, workspace, key, revision));
+        var before = require(projects.referenceRevision(issuer, subject, bearer, workspace, key, revision));
         var context = ProjectContextRules.checked(json.readValue(before.contextJson(), ProjectContext.class));
         var systems = context.systems().stream().map(choice -> new Selection(choice.topic(), choice.module())).toList();
         var snapshot = knowledge.snapshot(bearer, before.release(), systems);
@@ -38,7 +38,7 @@ public class ProjectEvidenceReads {
         }
         var modules = snapshot.modules().stream().filter(module -> systems.contains(module.system()))
                 .collect(Collectors.toMap(Overview::system, Function.identity()));
-        var current = require(projects.referenceRevision(issuer, subject, workspace, key, revision));
+        var current = require(projects.referenceRevision(issuer, subject, bearer, workspace, key, revision));
         if (!sameRevision(before, current) || !knowledge.current(bearer, before.release(), snapshot.policyEpoch())) {
             throw new BusinessException(ProjectEvidenceErrorCode.EVIDENCE_CHANGED);
         }

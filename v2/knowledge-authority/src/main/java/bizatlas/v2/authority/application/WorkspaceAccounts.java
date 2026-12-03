@@ -7,10 +7,12 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.List;
 import java.util.UUID;
+import java.util.regex.Pattern;
 
 import bizatlas.contract.error.BusinessException;
 import bizatlas.contract.error.SystemException;
 import bizatlas.v2.authority.application.GovernanceRepository.Administrator;
+import bizatlas.v2.authority.domain.ExactKnowledge;
 import bizatlas.v2.authority.domain.IdentitySubject;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
@@ -21,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class WorkspaceAccounts {
     private static final int PAGE_SIZE = 50;
     private static final int MAX_KEY_LENGTH = 191;
+    private static final Pattern WORKSPACE_KEY = Pattern.compile("[a-z][a-z0-9.-]{0,190}");
     private final WorkspaceAccountStore store;
     private final GovernanceRepository governance;
 
@@ -40,6 +43,25 @@ public class WorkspaceAccounts {
         boolean manage = readerScope && governance.administrator(subject) != null;
         return new AccountSpaces(account.login(), firstPage(spaces),
                 spaces.size() > PAGE_SIZE ? spaces.get(PAGE_SIZE - 1).key() : null, manage);
+    }
+
+    /** 项目归属可单独复核；指定序号时只接受该工作空间自己的探索清单。 */
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public ProjectLane planningLane(IdentitySubject subject, String workspace, String sequence) {
+        if (workspace == null || !WORKSPACE_KEY.matcher(workspace).matches()) throw new BusinessException(INVALID_REQUEST);
+        Long release = null;
+        if (sequence != null) {
+            try {
+                release = ExactKnowledge.parseNumber(sequence);
+            } catch (IllegalArgumentException failure) {
+                throw new BusinessException(INVALID_REQUEST, INVALID_REQUEST.message(), failure);
+            }
+        }
+        long epoch = store.currentEpoch();
+        var lane = store.planningLane(subject, workspace, release);
+        if (lane == null) throw new BusinessException(WORKSPACE_FORBIDDEN);
+        if (release != null && !release.equals(lane.release())) throw new BusinessException(EXPLORE_RELEASE_NOT_FOUND);
+        return new ProjectLane(lane.workspace(), lane.account(), ExactKnowledge.CHANNEL, lane.release(), epoch);
     }
 
     /** 只给已绑定且当前有参考空间管理权的人员显示现有全空间读者。 */
@@ -114,6 +136,7 @@ public class WorkspaceAccounts {
 
     public record Space(String key, String name, String type, String role) {}
     public record AccountSpaces(String login, List<Space> spaces, String nextAfter, boolean canManageReferenceReaders) {}
+    public record ProjectLane(String workspace, String account, String channel, Long release, long policyEpoch) {}
     public record Readers(List<String> logins, String nextAfter, long policyEpoch) {}
     public record ReaderChange(String login, boolean granted, boolean changed, long policyEpoch) {}
 }

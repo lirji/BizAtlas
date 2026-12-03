@@ -165,6 +165,8 @@ V2 业务地图的行业解决方案按探索发行读取。在隔离 R81 MySQL�
 
 规划服务通过 `BIZATLAS_V2_AUTHORITY_ORIGIN` 读取当前授权证据。R81 独立浏览器实测设计依据、精确模块研究包链接、JSON 和 Markdown 下载。撤回 `ux.shop.list@2` 后新生成的方案移除该引用，恢复后可重新读取。异主为 404，缺空间权限为 403，同发行号的个人项目证据为 409。回执为 `.runtime/bizatlas-v2/business-closure/planning-evidence-focused-browser.log` 和 `planning-evidence-http-current.log`。
 
+R81 源副本只有参考空间、探索发行和历史项目。隔离验收额外构造了个人及团队 `EXPLORE` 同号发行、仅有 `FORMAL` 的序号和同号异主项目。Authority 与 Planning 使用各自的 MySQL 库，共通过 40 个 HTTP 断言，覆盖项目归属、绑定不一致、精确空间与频道、实时失权、恢复及 Authority 停止。参考空间历史读取通过复验，账号与参考读者管理的 Keycloak、Gateway、Resource 和浏览器回归通过。项目写入、跨服务角色同步以及个人和团队的正文证据与推荐仍沿各自迁移任务验收。回执为 `.runtime/bizatlas-v2/business-closure/planning-lane/verify.log` 和 `account-regression.log`。
+
 系统推荐复用 V1 的别名、条款及条件依赖规则。R81 浏览器实测采购应付三单匹配，显式排除仓库收货后显示跨系统冲突和精确依据。打开依据保留表单，改变目标清空过期结果。撤回依赖端后新结果不再返回该关系，采纳推荐仅更新当前表单。V1 在相同 R81 库上五组推荐的 JSON 逐字节一致。回执在 `.runtime/bizatlas-v2/business-closure/recommendation/` 下的 `browser-v2-planning-recommendation.log` 和 `v1-recommendation-parity.log`。Authority 当前为参考空间提供推荐与设计依据，团队项目仍待验其自身发行和权限。 [业务矩阵](PROGRESS_STATE.md#产品业务迁移统计)
 
 ## 助手启动与故障回放

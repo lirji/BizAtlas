@@ -7,6 +7,7 @@ import bizatlas.v2.authority.application.WorkspaceAccounts;
 import bizatlas.v2.authority.application.WorkspaceAccountStore.Account;
 import bizatlas.v2.authority.application.WorkspaceAccountStore.Recorded;
 import bizatlas.v2.authority.application.WorkspaceAccountStore.Target;
+import bizatlas.v2.authority.application.WorkspaceAccountStore.PlanningLane;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -15,6 +16,8 @@ import org.apache.ibatis.annotations.Param;
 interface WorkspaceAccountMapper {
     Account boundAccount(@Param("issuer") byte[] issuer, @Param("subject") byte[] subject);
     List<WorkspaceAccounts.Space> spaces(@Param("accountId") long accountId, @Param("after") String after, @Param("limit") int limit);
+    PlanningLane planningLane(@Param("issuer") byte[] issuer, @Param("subject") byte[] subject,
+                              @Param("workspace") String workspace, @Param("release") Long release);
     List<String> readers(@Param("workspaceId") long workspaceId, @Param("after") String after, @Param("limit") int limit);
     Target readerTarget(@Param("actor") Administrator actor, @Param("issuer") byte[] issuer, @Param("login") String login);
     Recorded previous(@Param("actor") Administrator actor, @Param("key") String key);

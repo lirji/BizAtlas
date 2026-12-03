@@ -21,6 +21,7 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 import org.springframework.transaction.TransactionException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
@@ -32,6 +33,8 @@ import org.springframework.web.bind.annotation.RestController;
 class WorkspaceAccountApi {
     static final String SPACES = "/api/v2/account/workspaces";
     static final String READERS = "/api/v2/account/reference/readers";
+    static final String PLANNING_LANE = "/api/v2/knowledge/planning/workspaces/{workspace}/lane";
+    static final String PLANNING_SCOPE = "SCOPE_planning.read";
     static final String MANAGE_SCOPE = "SCOPE_identity.workspace.manage";
     private static final String IDEMPOTENCY_KEY = "Idempotency-Key";
     private static final Logger LOGGER = LoggerFactory.getLogger(WorkspaceAccountApi.class);
@@ -46,6 +49,13 @@ class WorkspaceAccountApi {
     ResponseEntity<WorkspaceAccounts.AccountSpaces> profile(JwtAuthenticationToken caller, @RequestParam(required = false) String after) {
         boolean mayInvoke = caller.getAuthorities().stream().anyMatch(authority -> MANAGE_SCOPE.equals(authority.getAuthority()));
         return privateResponse(accounts.profile(AuthorityApi.identity(caller.getToken()), after, mayInvoke));
+    }
+
+    /** 权威工作空间归属与精确探索发行，仅返回规划跨服务复核所需的字段。 */
+    @GetMapping(PLANNING_LANE)
+    ResponseEntity<WorkspaceAccounts.ProjectLane> planningLane(JwtAuthenticationToken caller, @PathVariable String workspace,
+            @RequestParam(required = false) String release) {
+        return privateResponse(accounts.planningLane(AuthorityApi.identity(caller.getToken()), workspace, release));
     }
 
     /** 管理范围在 Authority 核验，同一个账号在其他空间的角色不参与授权。 */

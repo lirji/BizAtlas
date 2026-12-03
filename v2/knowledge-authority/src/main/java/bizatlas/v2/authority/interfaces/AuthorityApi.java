@@ -280,6 +280,8 @@ class AuthorityApi {
                             .requestMatchers(HttpMethod.GET, HistoryAuthorityApi.OWNER).access(
                                     AllAuthoritiesAuthorizationManager.hasAllAuthorities(READ_SCOPE, HistoryAuthorityApi.SCOPE))
                             .requestMatchers(HttpMethod.GET, WorkspaceAccountApi.SPACES).hasAuthority(READ_SCOPE)
+                            .requestMatchers(HttpMethod.GET, WorkspaceAccountApi.PLANNING_LANE).access(
+                                    AllAuthoritiesAuthorizationManager.hasAllAuthorities(READ_SCOPE, WorkspaceAccountApi.PLANNING_SCOPE))
                             .requestMatchers(HttpMethod.GET, WorkspaceAccountApi.READERS).hasAuthority(WorkspaceAccountApi.MANAGE_SCOPE)
                             .requestMatchers(HttpMethod.PUT, WorkspaceAccountApi.READERS).hasAuthority(WorkspaceAccountApi.MANAGE_SCOPE)
                             .requestMatchers(HttpMethod.GET, ReviewReadApi.QUEUE, ReviewReadApi.DETAIL, ReviewReadApi.IMAGE, ReviewReadApi.HISTORY)

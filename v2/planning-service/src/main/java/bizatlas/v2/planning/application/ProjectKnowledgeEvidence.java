@@ -9,6 +9,9 @@ import tools.jackson.databind.JsonNode;
 
 /** Planning 只向知识权威请求项目选型所需的发行索引，发起人凭据仅在服务间传递。 */
 public interface ProjectKnowledgeEvidence {
+    /** 仅复核真实账号、指定工作空间及其可选的固定探索发行。 */
+    Lane lane(String bearer, String workspace, Long release);
+
     /** 读取当前允许的精确系统引用和关系。 */
     Snapshot snapshot(String bearer, long release, List<Selection> systems);
 
@@ -19,6 +22,7 @@ public interface ProjectKnowledgeEvidence {
     boolean current(String bearer, long release, long policyEpoch);
 
     record Selection(String topic, String module) {}
+    record Lane(String workspace, String account, String channel, Long release, long policyEpoch) {}
     record Exact(long sequence, String knowledgeId, long version) {}
     record Reference(Exact ref, String title, String type) {}
     record Dependency(Exact source, String sourceTitle, Exact target, String targetTitle,

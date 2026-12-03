@@ -17,7 +17,7 @@ public interface ProjectReadStore {
     /** 读取项目的指定不可变修订。 */
     Revision revision(Scope scope, String key, int revision);
 
-    record Scope(long workspaceId, long ownerId) {}
+    record Scope(long workspaceId, long ownerId, String workspaceKey, String accountLogin) {}
     record Project(String key, String title, long release, int latestRevision) {}
     record Revision(String key, String title, long release, int latestRevision, int revision, String contextJson) {}
 }

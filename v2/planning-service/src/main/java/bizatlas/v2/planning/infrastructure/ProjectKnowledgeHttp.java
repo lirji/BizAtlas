@@ -18,6 +18,7 @@ import org.springframework.web.client.RestClient;
 @Component
 final class ProjectKnowledgeHttp implements ProjectKnowledgeEvidence {
     private static final String RELEASE = "/api/v2/knowledge/reference/releases/{release}";
+    private static final String LANE = "/api/v2/knowledge/planning/workspaces/{workspace}/lane";
     private final RestClient authority;
 
     ProjectKnowledgeHttp(@Value("${BIZATLAS_V2_AUTHORITY_ORIGIN:http://127.0.0.1:18814}") URI origin) {
@@ -37,6 +38,15 @@ final class ProjectKnowledgeHttp implements ProjectKnowledgeEvidence {
                         default -> new BusinessException(ProjectWrites.Reason.UNAVAILABLE);
                     };
                 }).build();
+    }
+
+    @Override
+    public Lane lane(String bearer, String workspace, Long release) {
+        return authority.get().uri(builder -> {
+            var path = builder.path(LANE);
+            if (release == null) return path.build(workspace);
+            return path.queryParam("release", "{release}").build(workspace, release);
+        }).headers(headers -> headers.setBearerAuth(bearer)).retrieve().body(Lane.class);
     }
 
     @Override

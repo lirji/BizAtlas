@@ -25,7 +25,7 @@ public class ProjectRecommendationReads {
                                                     long release, ProjectContext input) {
         if (release < 1 || release > MAX_RELEASE) throw new BusinessException(ProjectWrites.Reason.INVALID);
         var context = ProjectContextRules.checked(input);
-        requireReference(issuer, subject, workspace);
+        requireReference(issuer, subject, bearer, workspace, release);
         var received = knowledge.recommendationIndex(bearer, release);
         if (received == null || received.release() != release || received.policyEpoch() < 1 || received.index() == null
                 || received.index().modules() == null || received.index().requirements() == null) {
@@ -33,15 +33,15 @@ public class ProjectRecommendationReads {
         }
         var advice = ProjectRecommendations.recommend(release, context, received.index().modules(),
                 received.index().requirements(), BusinessVocabulary::aliases);
-        requireReference(issuer, subject, workspace);
+        requireReference(issuer, subject, bearer, workspace, release);
         if (!knowledge.current(bearer, release, received.policyEpoch())) {
             throw new BusinessException(ProjectEvidenceErrorCode.EVIDENCE_CHANGED);
         }
         return advice;
     }
 
-    private void requireReference(String issuer, String subject, String workspace) {
-        var read = projects.referenceAccess(issuer, subject, workspace);
+    private void requireReference(String issuer, String subject, String bearer, String workspace, long release) {
+        var read = projects.referenceAccess(issuer, subject, bearer, workspace, release);
         switch (read.decision()) {
             case FOUND -> {
                 if (!Boolean.TRUE.equals(read.value())) {

@@ -30,6 +30,9 @@ class MySqlWorkspaceAccounts implements WorkspaceAccountStore {
     @Override public List<WorkspaceAccounts.Space> spaces(long accountId, String after, int limit) {
         return accounts.spaces(accountId, after, limit);
     }
+    @Override public PlanningLane planningLane(IdentitySubject subject, String workspace, Long release) {
+        return accounts.planningLane(subject.issuer().getBytes(UTF_8), subject.value().getBytes(UTF_8), workspace, release);
+    }
     @Override public List<String> readers(long workspaceId, String after, int limit) {
         return accounts.readers(workspaceId, after, limit);
     }
