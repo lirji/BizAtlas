@@ -67,6 +67,8 @@ class AssistantHttpRuntime {
                         .requestMatchers(HttpMethod.POST, AssistantReadApi.ANSWER, AssistantReadApi.ANSWER_STREAM).access(
                                 AllAuthoritiesAuthorizationManager.hasAllAuthorities("SCOPE_assistant.explain",
                                         "SCOPE_knowledge.membership.read", "SCOPE_knowledge.search.read", "SCOPE_knowledge.assistant.context"))
+                        .requestMatchers(HttpMethod.POST, AssistantReadApi.ANSWER_TOOLS).access(
+                                AllAuthoritiesAuthorizationManager.hasAllAuthorities("SCOPE_assistant.explain", "SCOPE_assistant.tools.read"))
                         .requestMatchers(HttpMethod.GET, AssistantHistoryApi.SESSIONS, AssistantHistoryApi.DETAILS).access(
                                 AllAuthoritiesAuthorizationManager.hasAllAuthorities("SCOPE_assistant.history.read",
                                         "SCOPE_knowledge.membership.read", "SCOPE_knowledge.assistant.history"))

@@ -7,6 +7,7 @@ import bizatlas.contract.error.BusinessHttpStatus;
 import bizatlas.contract.error.InfrastructureException;
 
 import java.io.IOException;
+import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
@@ -41,6 +42,7 @@ class AssistantReadApi {
     static final String CALCULATE = "/api/v2/assistant/reference/releases/{sequence}/calculations/{id}/{version}";
     static final String ANSWER = "/api/v2/assistant/reference/releases/{sequence}/answers";
     static final String ANSWER_STREAM = ANSWER + "/stream";
+    static final String ANSWER_TOOLS = ANSWER + "/tools";
     private static final int MAX_ACTIVE_CALCULATIONS = 4;
     private static final long STREAM_TIMEOUT_MS = 65_000;
     private final Semaphore available;
@@ -101,16 +103,51 @@ class AssistantReadApi {
             return problem(AssistantHttpErrorCode.BUSY);
         }
         try {
-            var receipt = ReferenceAnswer.answer(Long.parseLong(sequence), question, caller.getTokenValue());
-            if (receipt.model() != null) {
-                recordUsage(receipt.model());
-            }
+            var receipt = ReferenceAnswer.answer(Long.parseLong(sequence), question, caller.getTokenValue(),
+                    List.of(), stage -> {}, AssistantModel.mayUseExternal(caller), false, this::recordUsage);
             return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(receipt);
         } catch (GraphExplanation.SourceChanged changed) {
             return problem(AssistantHttpErrorCode.SOURCE_CHANGED);
         } catch (ReferenceAnswer.EvidenceUnavailable dependency) {
             var issue = issue(dependency.status);
             return problem(issue);
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+            return problem(AssistantHttpErrorCode.UNAVAILABLE);
+        } catch (Exception unavailable) {
+            return problem(AssistantHttpErrorCode.UNAVAILABLE);
+        } finally {
+            available.release();
+        }
+    }
+
+    /** 使用现有问答并发额度，模型仅能请求一个调用者获准的只读工具。 */
+    @PostMapping(path = ANSWER_TOOLS, consumes = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<?> tools(@AuthenticationPrincipal Jwt caller, @PathVariable String sequence, HttpServletRequest request) {
+        if (!Boolean.parseBoolean(System.getenv("BIZATLAS_V2_ASSISTANT_TOOLS_ENABLED"))) {
+            return ResponseEntity.notFound().build();
+        }
+        String question;
+        try {
+            question = query(sequence, request);
+        } catch (IllegalArgumentException | IOException | JacksonException malformed) {
+            return problem(AssistantHttpErrorCode.QUESTION_INVALID);
+        }
+        if (!available.tryAcquire()) {
+            return problem(AssistantHttpErrorCode.BUSY);
+        }
+        try {
+            var receipt = AssistantReadTools.read(Long.parseLong(sequence), question, caller);
+            return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(receipt);
+        } catch (bizatlas.contract.error.ValidationException rejected) {
+            return problem(rejected.error() == ModelErrorCode.TOOL_EXECUTION_NOT_ALLOWED
+                    ? AssistantHttpErrorCode.EVIDENCE_FORBIDDEN : AssistantHttpErrorCode.QUESTION_INVALID);
+        } catch (ReferenceAnswer.EvidenceUnavailable failure) {
+            return problem(issue(failure.status));
+        } catch (GraphReference.EvidenceUnavailable failure) {
+            return problem(issue(failure.status));
+        } catch (ReferenceFormula.FormulaUnavailable failure) {
+            return problem(issue(failure.status));
         } catch (InterruptedException interrupted) {
             Thread.currentThread().interrupt();
             return problem(AssistantHttpErrorCode.UNAVAILABLE);
@@ -137,7 +174,8 @@ class AssistantReadApi {
         try {
             long release = Long.parseLong(sequence);
             String token = caller.getTokenValue();
-            streams.execute(() -> runStream(stream, release, question, token));
+            boolean externalAuthorized = AssistantModel.mayUseExternal(caller);
+            streams.execute(() -> runStream(stream, release, question, token, externalAuthorized));
         } catch (RejectedExecutionException shutdown) {
             available.release();
             throw new StreamRejected(issue(503));
@@ -151,13 +189,11 @@ class AssistantReadApi {
         return problem(rejected.issue);
     }
 
-    private void runStream(AnswerStream stream, long sequence, String question, String token) {
+    private void runStream(AnswerStream stream, long sequence, String question, String token, boolean externalAuthorized) {
         stream.worker.set(Thread.currentThread());
         try {
-            var receipt = ReferenceAnswer.answer(sequence, question, token, stage -> stream.event("progress", stage.name()));
-            if (receipt.model() != null) {
-                recordUsage(receipt.model());
-            }
+            var receipt = ReferenceAnswer.answer(sequence, question, token, List.of(),
+                    stage -> stream.event("progress", stage.name()), externalAuthorized, true, this::recordUsage);
             stream.event("answer", receipt);
         } catch (GraphExplanation.SourceChanged changed) {
             stream.failed(AssistantHttpErrorCode.SOURCE_CHANGED);
@@ -235,6 +271,10 @@ class AssistantReadApi {
     static void recordUsage(MeterRegistry meters, LocalIntentModel.Usage usage) {
         meters.counter("bizatlas.assistant.tokens", "model", usage.model(), "direction", "input").increment(usage.inputTokens());
         meters.counter("bizatlas.assistant.tokens", "model", usage.model(), "direction", "output").increment(usage.outputTokens());
+        if (usage.estimatedCost() != null) {
+            meters.counter("bizatlas.assistant.estimated.cost", "model", usage.model(), "currency", usage.currency())
+                    .increment(usage.estimatedCost().doubleValue());
+        }
     }
 
     @PreDestroy

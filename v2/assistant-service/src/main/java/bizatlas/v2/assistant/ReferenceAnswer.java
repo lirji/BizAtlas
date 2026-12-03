@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.DeserializationFeature;
@@ -26,6 +27,7 @@ import tools.jackson.databind.ObjectMapper;
 final class ReferenceAnswer {
     private static final String PROMPT = "reference-search-evidence-v1";
     private static final int MAX_RESULTS = 4;
+    private static final Duration EVIDENCE_TIMEOUT = Duration.ofSeconds(10);
     static final int MAX_QUERY_LENGTH = 128;
     private static final ObjectMapper JSON = new ObjectMapper();
     private static final Map<String, Object> SCHEMA = Map.of("type", "object", "additionalProperties", false,
@@ -60,6 +62,12 @@ final class ReferenceAnswer {
 
     /** 追问可使用已授权会话自己的先前问题，旧回答内容不进入新模型请求。 */
     static Receipt answer(long sequence, String question, String token, List<String> previous, ProgressSink progress) throws Exception {
+        return answer(sequence, question, token, previous, progress, false, false, usage -> {});
+    }
+
+    /** 供应商外传授权来自当前请求，历史入口沿用本机模型。 */
+    static Receipt answer(long sequence, String question, String token, List<String> previous, ProgressSink progress,
+                          boolean externalAuthorized, boolean streaming, Consumer<LocalIntentModel.Usage> recordUsage) throws Exception {
         var search = ReferenceAssistant.localOrigin("BIZATLAS_V2_SEARCH_ORIGIN", "http://127.0.0.1:18813");
         var authority = ReferenceAssistant.localOrigin("BIZATLAS_V2_AUTHORITY_ORIGIN", "http://127.0.0.1:18814");
         try (var client = ReferenceAssistant.transport()) {
@@ -70,14 +78,19 @@ final class ReferenceAnswer {
                 int end = Math.min(query.length(), MAX_QUERY_LENGTH);
                 query = query.substring(0, Character.isHighSurrogate(query.charAt(end - 1)) ? end - 1 : end);
             }
-            var references = search(sequence, query, token, client, search);
-            if (references.isEmpty()) {
+            boolean rerank = RerankProvider.enabled();
+            var candidates = search(sequence, query, token, client, search,
+                    rerank ? RerankProvider.CANDIDATE_LIMIT : MAX_RESULTS);
+            if (candidates.isEmpty()) {
                 return new Receipt(sequence, PROMPT, Status.INSUFFICIENT_EVIDENCE, List.of(), null);
             }
-            var original = evidence(sequence, references, token, client, authority);
+            var references = rerank && candidates.size() > MAX_RESULTS
+                    ? RerankProvider.top(query, candidates, client,
+                            (batch, timeout) -> evidence(sequence, batch, token, client, authority, timeout), MAX_RESULTS)
+                    : candidates.stream().limit(MAX_RESULTS).toList();
+            var original = evidence(sequence, references, token, client, authority, EVIDENCE_TIMEOUT);
             progress.update(Stage.SELECTING_EVIDENCE);
-            var modelOrigin = ReferenceAssistant.localOrigin("BIZATLAS_V2_AI_OLLAMA_ORIGIN", "http://127.0.0.1:11434");
-            var model = new LocalIntentModel(client, modelOrigin, JSON);
+            var model = AssistantModel.forAnswer(client, JSON, externalAuthorized, streaming, recordUsage);
             var excerpts = new ArrayList<Map<String, Object>>();
             for (int index = 0; index < original.size(); index++) {
                 var item = original.get(index);
@@ -86,10 +99,13 @@ final class ReferenceAnswer {
             Map<String, ?> promptInput = previous.isEmpty() ? Map.of("question", question, "candidates", excerpts)
                     : Map.of("question", question, "previousQuestions", previous, "candidates", excerpts);
             var completion = model.structured(ReferenceAssistant.prompt(PROMPT), JSON.writeValueAsString(promptInput), SCHEMA);
+            if (model instanceof LocalIntentModel) {
+                recordUsage.accept(completion.usage());
+            }
             var positions = selected(completion.json(), original.size());
             progress.update(Stage.VERIFYING_SOURCES);
             try {
-                if (!original.equals(evidence(sequence, references, token, client, authority))) {
+                if (!original.equals(evidence(sequence, references, token, client, authority, EVIDENCE_TIMEOUT))) {
                     throw new GraphExplanation.SourceChanged();
                 }
             } catch (EvidenceUnavailable changed) {
@@ -108,13 +124,13 @@ final class ReferenceAnswer {
         }
     }
 
-    private static List<String> search(long sequence, String question, String token, HttpClient client, URI origin)
+    static List<String> search(long sequence, String question, String token, HttpClient client, URI origin, int limit)
             throws IOException, InterruptedException {
         var target = origin.resolve("/api/v2/search/reference/releases/" + sequence + "/knowledge?limit="
-                + MAX_RESULTS + "&q=" + URLEncoder.encode(question, StandardCharsets.UTF_8));
+                + limit + "&q=" + URLEncoder.encode(question, StandardCharsets.UTF_8));
         var response = read(client, request(target, token).GET().build());
         var rows = response.path("references");
-        if (response.path("sequence").asLong() != sequence || !rows.isArray() || rows.size() > MAX_RESULTS) {
+        if (response.path("sequence").asLong() != sequence || !rows.isArray() || rows.size() > limit) {
             throw new InfrastructureException(AssistantErrorCode.SEARCH_RECEIPT_OUT_OF_SCOPE);
         }
         var references = new ArrayList<String>();
@@ -130,11 +146,12 @@ final class ReferenceAnswer {
         return List.copyOf(references);
     }
 
-    private static List<JsonNode> evidence(long sequence, List<String> references, String token, HttpClient client, URI origin)
+    private static List<JsonNode> evidence(long sequence, List<String> references, String token, HttpClient client, URI origin,
+                                           Duration timeout)
             throws IOException, InterruptedException {
         var target = origin.resolve("/api/v2/knowledge/reference/releases/" + sequence + "/answer-evidence");
         var input = JSON.writeValueAsBytes(Map.of("references", references));
-        var response = read(client, request(target, token).header("Content-Type", "application/json")
+        var response = read(client, request(target, token).timeout(timeout).header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofByteArray(input)).build());
         var rows = response.path("evidence");
         if (response.path("sequence").asLong() != sequence || !rows.isArray() || rows.size() != references.size()) {

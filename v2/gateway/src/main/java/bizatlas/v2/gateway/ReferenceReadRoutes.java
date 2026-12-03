@@ -42,6 +42,7 @@ class ReferenceReadRoutes {
     static final String CALCULATE = "/api/v2/assistant/reference/releases/{sequence}/calculations/{id}/{version}";
     static final String ANSWER = "/api/v2/assistant/reference/releases/{sequence}/answers";
     static final String ANSWER_STREAM = ANSWER + "/stream";
+    static final String ANSWER_TOOLS = ANSWER + "/tools";
     static final String HISTORY = "/api/v2/assistant/reference/sessions";
     static final String HISTORY_DETAIL = HISTORY + "/{sessionId}";
     static final String HISTORY_ARCHIVE = HISTORY_DETAIL + "/archive";
@@ -106,7 +107,7 @@ class ReferenceReadRoutes {
                 .route("assistant-calculation", route -> route.path(CALCULATE).and().method(HttpMethod.POST)
                         .filters(filters -> protect(filters, "assistant-calculation", "forward:" + ASSISTANT_FAILURE))
                         .metadata(RouteMetadataUtils.RESPONSE_TIMEOUT_ATTR, CALCULATION_TIMEOUT_MS).uri(origin))
-                .route("assistant-reference-answer", route -> route.path(ANSWER, ANSWER_STREAM).and().method(HttpMethod.POST)
+                .route("assistant-reference-answer", route -> route.path(ANSWER, ANSWER_STREAM, ANSWER_TOOLS).and().method(HttpMethod.POST)
                         .filters(filters -> protectModel(filters, "assistant-reference-answer"))
                         .metadata(RouteMetadataUtils.RESPONSE_TIMEOUT_ATTR, EXPLANATION_TIMEOUT_MS).uri(origin))
                 .route("assistant-reference-history", route -> route.path(HISTORY, HISTORY_DETAIL).and().method(HttpMethod.GET)

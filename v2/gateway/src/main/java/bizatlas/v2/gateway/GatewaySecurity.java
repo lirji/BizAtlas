@@ -37,6 +37,8 @@ class GatewaySecurity {
                         .pathMatchers(HttpMethod.POST, ReferenceReadRoutes.ANSWER, ReferenceReadRoutes.ANSWER_STREAM).access(
                                 AllAuthoritiesReactiveAuthorizationManager.hasAllAuthorities("SCOPE_assistant.explain",
                                         "SCOPE_knowledge.membership.read", "SCOPE_knowledge.search.read", "SCOPE_knowledge.assistant.context"))
+                        .pathMatchers(HttpMethod.POST, ReferenceReadRoutes.ANSWER_TOOLS).access(
+                                AllAuthoritiesReactiveAuthorizationManager.hasAllAuthorities("SCOPE_assistant.explain", "SCOPE_assistant.tools.read"))
                         .pathMatchers(HttpMethod.GET, ReferenceReadRoutes.HISTORY, ReferenceReadRoutes.HISTORY_DETAIL).access(
                                 AllAuthoritiesReactiveAuthorizationManager.hasAllAuthorities("SCOPE_assistant.history.read",
                                         "SCOPE_knowledge.membership.read", "SCOPE_knowledge.assistant.history"))

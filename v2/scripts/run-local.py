@@ -129,6 +129,8 @@ def start(profile, state_file):
     if "assistant" in ports:
         environment["BIZATLAS_V2_AI_GRAPH_ORIGIN"] = environment["BIZATLAS_V2_GRAPH_ORIGIN"]
         environment.setdefault("BIZATLAS_V2_AI_CATALOG_ORIGIN", environment["BIZATLAS_V2_CATALOG_ORIGIN"])
+    if "planning" in ports:
+        environment.setdefault("BIZATLAS_V2_PLANNING_ORIGIN", f"http://127.0.0.1:{ports['planning']}")
     if profile == "full-read":
         # 全量进程演练固定为只读，独立写入继续使用已批准的隔离配置。
         environment["BIZATLAS_V2_PLANNING_WRITE_ENABLED"] = "false"
