@@ -69,7 +69,7 @@ python3 v2/scripts/aggregate-openapi.py \
 
 ## 审核撤回迁移演练
 
-`POST /api/v2/knowledge/reference/governance/reviews/{reviewId}/withdraw` 要求作用域 `knowledge.review.withdraw` 与当前参考空间管理员权限。请求头 `Idempotency-Key` 为 UUID，正文包含有效的 `reason`。仅已关联精确探索发行的已发行审核单可以撤回。入口通过配置显式开启，仅接受回环的 `bizatlas_v2_governance_sandbox_*` 专用库。
+`POST /api/v2/knowledge/reference/governance/reviews/{reviewId}/withdraw` 要求作用域 `knowledge.review.withdraw` 与当前参考空间管理员权限。请求头 `Idempotency-Key` 为 UUID，正文包含有效的 `reason`。已关联精确探索发行的审核单可以撤回。已纳入正式发行的同一知识版本同步失效，两个频道保留历史成员记录。入口通过配置显式开启，仅接受回环的 `bizatlas_v2_governance_sandbox_*` 专用库。
 
 200 回执含 `eventId`、`reviewId`、`knowledgeId`、`version`、`sequence` 和 `policyEpoch`。同一操作者重复提交相同命令返回原回执。同键异参或非法状态返回 409，参数错误返回 400，无权限返回 403，审核单缺失返回 404，事务依赖不可用返回 503。撤回与修订推进、治理决定、审计和 `KnowledgeVersionWithdrawn.v1` 出箱在同一事务落库。提交后权威读取立即依据撤回状态判断是否披露。
 
@@ -91,6 +91,14 @@ python3 v2/scripts/aggregate-openapi.py \
 
 200 回执包括 `eventId`、`reviewId`、`knowledgeId`、`version`、`sequence` 和 `policyEpoch`。同一操作者以同一参数和命令键重试可回读原回执。错误状态或同键异参为 409，无权限为 403，缺审核单为 404，不完整内容为 422，事务失败为 503。版本、搜索文档、探索清单、指针、审计和 `KnowledgeVersionPublished.v1` 共同提交。 [实际发布验证](SHADOW_VERIFICATION.md#探索发布演练)
 
+### 正式复核与发行演练
+
+`GET /api/v2/knowledge/reference/governance/reviews/{reviewId}/formal-review` 需要 `knowledge.review.read` 和参考空间管理员授权，返回正式序号 `sequence`、当前证据资格、独立复核状态、可操作标记及获许可的证据定位。正式候选必须是当前探索头中的精确编辑版本。每条结构化关键陈述须已登记 E2，拥有可读支持证据，且无待处理反证或受限来源。资格查询和正式发布均按当前来源许可判定。
+
+`POST .../{reviewId}/formal-review` 使用 `knowledge.review.decide`。审核者须与原作者的人员标识不同。命令记录审核人员、理由及精确证据指纹。`POST .../{reviewId}/formal-release` 使用 `knowledge.review.release`，复核当前审核者资格和相同证据。两端还需要参考空间管理员授权、UUID `Idempotency-Key` 及正文 `reason`。同键同载荷重放原 `reviewId` 和 `sequence`（复核为 `null`），同键异参及冲突状态返回 409，缺资格证据返回 422，越权返回 403，事务失败返回 503。
+
+首个正式头由单项卡片的发布事务建立。事务推进版本状态、正式清单及披露策略，追加治理记录和审计。同一知识在探索清单的精确成员保持原样，继续使用原探索投影；撤回仍通过已有出箱传播。含须联合复核的关系或编排的既有正式清单拒绝单卡推进。正式正文、媒体及设计参考按当前许可复核。浏览器通过已有同源 `/api/v2/web/governance` 路径和 CSRF 保护执行。 [治理运行](LOCAL_RUNTIME.md#浏览器知识管理)
+
 ## RocketMQ 事件契约
 
 治理出箱发送前、搜索和图谱消费解码前均验证随制品打包的 Draft 2020-12 Schema。治理消息正文的 `type` 和 Broker 标签必须一致，`eventId` 与 Broker 键必须一致。发布保持在线发行编号范围，撤回兼容历史发行。超过消息预算、重复字段、尾随 JSON、超范围数值及未知字段均拒绝。 [发布 Schema](../../../v2/knowledge-authority/events/knowledge-version-published-v1.schema.json) · [撤回 Schema](../../../v2/knowledge-authority/events/knowledge-version-withdrawn-v1.schema.json)
@@ -105,13 +113,13 @@ python3 v2/scripts/aggregate-openapi.py \
 
 V2 浏览器从同源 `/api/v2/web/planning` 请求能力、项目列表和精确历史修订。开启隔离写入后，可经同路由创建或保存选型修订。浏览器写入带会话 CSRF、幂等键，保存修订还带 `If-Match`。Planning 继续校验 JWT、对应所有者、工作空间和固定发行。模块选择及链接经同源知识读取固定到项目发行。 [浏览器验收](LOCAL_RUNTIME.md#浏览器系统规划)
 
-`GET /api/v2/planning/projects/{key}/revisions/{revision}/evidence` 返回精确项目修订的设计证据，与浏览器 `/api/v2/web/planning` 路由对应。Planning 按实际解析出的项目所有者与参考空间校验。Authority 按固定探索发行在同一策略快照内生成系统计数、精确参考和条件依赖。Planning 再复核项目和策略修订。个人或团队空间的证据与推荐先核对自身的探索发行，匹配后仍返回 409 `PROJECT_EVIDENCE_SCOPE_UNAVAILABLE`，直到该空间具备权威知识索引。浏览器下载前重新请求当前证据。 [浏览器验收](LOCAL_RUNTIME.md#浏览器系统规划)
+`GET /api/v2/planning/projects/{key}/revisions/{revision}/evidence` 返回实际 `workspace`、精确修订及设计证据，与浏览器 `/api/v2/web/planning` 路由对应。Authority 按所属空间固定探索发行的同一策略快照生成系统计数、精确参考和条件依赖。Planning 再复核项目、账号和策略修订。空间已有发行但缺冻结目录时返回 409 `PROJECT_EVIDENCE_SCOPE_UNAVAILABLE`。浏览器每次下载重新请求当前证据。个人及团队方案保留空间、发行、知识标识和版本。参考空间知识正文及研究包沿原授权入口读取。 [浏览器验收](LOCAL_RUNTIME.md#浏览器系统规划)
 
-`POST /api/v2/planning/projects/recommendations` 接收 `release` 和项目简报 `context`。同源浏览器请求须通过会话 CSRF，当前 `reference` 工作区需要 `planning.read`。Planning 使用原调用者凭证读取 Authority 的固定探索发行推荐索引，按现有 V1 规则返回推荐、依据、排除项和条件依赖。目标及背景仅在 Planning 处理。结果用于研究选型，项目创建和修订仍需独立保存命令。 [浏览器验收](LOCAL_RUNTIME.md#浏览器系统规划)
+`POST /api/v2/planning/projects/recommendations` 接收 `release` 和项目简报 `context`。同源请求使用会话 CSRF，需要 `planning.read`。Planning 以原调用者凭证读取实际工作空间固定探索发行的推荐索引，沿用 V1 规则。目标及背景仅在 Planning 处理。`GET /api/v2/planning/projects/catalog` 返回 `workspace`、`release`、专题名称及可选模块。两个接口均支持 `workspace`。目录还可指定 `release`，省略时使用所属空间的探索发行头。个人和团队的 Authority 路径位于 `/api/v2/knowledge/planning/workspaces/{workspace}`，要求 `planning.read` 与 `knowledge.membership.read`，分别使用 `releases/{sequence}/evidence`、`releases/{sequence}/recommendation-index` 及 `recommendation-index`。 [浏览器验收](LOCAL_RUNTIME.md#浏览器系统规划)
 
 `GET /api/v2/planning/projects` 及 `GET /api/v2/planning/projects/{key}/revisions/{revision}` 要求 `planning.read`。可传 `workspace`，缺省沿 V1 的排序优先取个人工作空间。按当前授权快照核对外部身份及工作空间，再以工作空间和项目所有者共同限定查询。
 
-Planning 在披露个人或团队项目时，将原调用者的令牌传给 Authority 的 `GET /api/v2/knowledge/planning/workspaces/{workspace}/lane`。该接口同时要求 `planning.read` 和 `knowledge.membership.read`。回执只含 `workspace`、当前绑定 `account`、固定 `EXPLORE` 的 `channel`、`release` 和 `policyEpoch`。列表只复核空间资格，省略 `release` 并获得空发行字段。修订使用保存的固定序号复核本空间发行。同号其他空间及 `FORMAL` 发行不会参与匹配。两库账号绑定不一致或当前失权返回 403，精确发行缺失返回 404，权威不可用或回执不匹配返回 503。参考空间的列表和修订读取、项目写入和其他服务沿用原有权限链路。
+Planning 在披露个人或团队项目时，将原调用者令牌传给 Authority 的 `GET /api/v2/knowledge/planning/workspaces/{workspace}/lane`。该接口要求 `planning.read` 和 `knowledge.membership.read`。回执包含 `workspace`、当前绑定的 `account`、固定 `EXPLORE` 的 `channel`、`release` 和 `policyEpoch`。列表只复核空间资格，省略 `release`。修订使用保存的固定序号。同号其他空间及正式发行不参与匹配。账号绑定不一致或当前失权返回 403，精确发行缺失返回 404，权威不可用或回执不匹配返回 503。显式团队空间使用 Authority 的实时成员资格，本地项目读取仍按所有者限定。参考空间的列表和修订沿原读取权限链路。
 
 列表返回最近 50 项的 `key`、`title`、`release` 及 `latestRevision`。修订增加精确 `revision` 及保存时的 `context`。知识系统概览和用途授权在后续规划集成完成。无有效访问令牌返回 401，失权返回 403，其他所有者的项目或缺失修订返回 404。权限状态持续变化或数据不可用返回 503。两个接口在本机只读副本验收。 [R81 证据](SHADOW_VERIFICATION.md#规划与历史修订)
 
@@ -119,7 +127,7 @@ Planning 在披露个人或团队项目时，将原调用者的令牌传给 Auth
 
 `POST /api/v2/planning/projects` 按 UUID 格式的 `Idempotency-Key` 创建项目，正文沿用 `title`、精确 `release` 和 `context`。成功返回 201 及首个修订的保存回执。 `POST /api/v2/planning/projects/{key}/choices` 接收原项目上下文、期望修订 `If-Match` 和新的 `Idempotency-Key`。修订提交与历史快照在同一事务写入。重放同一请求返回对应历史上下文，附当前 `latestRevision`。
 
-两个接口均要求 `planning.write`，核对实时身份、工作空间及所有者。每项选择需有固定发行内的精确可读知识支持。返回码包含 400 无效选型、403 失权、404 缺失、409 修订或重放冲突及 503 依赖不可用。写开关默认关闭，演练只接受回环 `bizatlas_v2_planning_write_*`。 [验证结果](SHADOW_VERIFICATION.md#规划创建与修订演练)
+两个接口均要求 `planning.write`。Planning 在本地事务前通过 Authority 的 `/lane/write` 核对当前身份绑定、工作空间、固定探索发行及所选系统的可读精确知识。创建、修订和旧回执重放使用同一门禁。本地事务再确认账号映射及工作空间，按所有者写入。返回码包含 400 无效选型、403 失权、404 缺失、409 修订或重放冲突以及 503 依赖不可用。写开关默认关闭，演练只接受回环 `bizatlas_v2_planning_write_*`。 [验证结果](SHADOW_VERIFICATION.md#规划创建与修订演练)
 
 ## 生产工作草稿
 
@@ -208,6 +216,8 @@ Planning 在披露个人或团队项目时，将原调用者的令牌传给 Auth
 同一路径加 `/stream` 使用 `text/event-stream`。`progress` 依次为 `SEARCHING`、`SELECTING_EVIDENCE` 和 `VERIFYING_SOURCES`，无候选时可直接结束搜索。成功的 `answer` 事件包含完整证据和实际 Token。证据撤回返回 409 或在已开始的流中以 `error` 事件交付 `{status,code}`。响应禁止缓存。 [实测](ASSISTANT_VERIFICATION.md#自动全文取证与进度流)
 
 默认提供方为 Ollama。部署侧选用 `deepseek` 且当前 JWT 有 `assistant.model.external` 时，此问答和进度流可使用外部模型。输出先聚合并复验精确证据，然后交付原协议。返回实际 Token 和基于部署配置的 USD 估算。既有历史入口使用本机提供方。可选重排使用独立回环提供方和最多 16 个候选，按四个一批读取已授权证据。超时、忙碌或排名输入无效时沿原召回顺序再验权。 [模型验收](ASSISTANT_VERIFICATION.md#模型提供方与实验重排)
+
+在隔离环境显式设置 `BIZATLAS_V2_ASSISTANT_BUSINESS_POINTS_ENABLED=true` 时，本机模型可在原问答回执中附加 `points`，默认关闭。最多两项，每项包含解读文字 `text`、连续原文 `quote` 和同发行精确 `reference`。引用必须来自本轮已选证据，引用原文由服务端从候选回填。缺少可核的解读时仍按既有证据状态返回。解读与证据同回合保存，当前来源失效时一并停止披露。页面明确标示助手解读，并将原文链接到该发行和版本。
 
 启用 `BIZATLAS_V2_ASSISTANT_TOOLS_ENABLED` 后，问答路径加 `/tools` 可请求只读模型工具。要求 `assistant.explain` 和 `assistant.tools.read`。模型仅看到当前 JWT 有权使用的工具定义，最多请求一次。应用校验名称、参数、发行及权限，再用同一 JWT 调用搜索、图谱、规划或公式服务。成功返回 `EVIDENCE` 与对应权威回执，缺少可执行输入返回 `NEEDS_INPUT`。助手调用额度继续适用。 [工具验收](ASSISTANT_VERIFICATION.md#模型工具调用)
 

@@ -4,6 +4,7 @@
 
 | 版本 | 变更入口 |
 | --- | --- |
+| V2.0 剩余业务收尾批次 | [正式卡片复核与发行](docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#正式卡片复核发行与撤回) · [个人及团队规划](docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#个人与团队固定发行及实时规划授权) · [搜索在线验收](docs/delivery/bizatlas-v2/SEARCH_VERIFICATION.md#浏览器搜索在线质量与尾延迟) · [助手验收](docs/delivery/bizatlas-v2/ASSISTANT_VERIFICATION.md) |
 | V2.0 助手来源转知识生产 | [精确会话、当前许可、任务和待核草稿](docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#浏览器本机起草) |
 | V2.0 首页、全局搜索及术语 | [专题、发行续页、术语别名和精确跳转](docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#浏览器首页全局搜索与术语) |
 | V2.0 助手浏览器生成与停止 | [流式进度、所有人停止及持久化回放](docs/delivery/bizatlas-v2/ASSISTANT_VERIFICATION.md#v2-浏览器生成与停止) |

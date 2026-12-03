@@ -93,6 +93,14 @@ Chromium 以 1360 和 390 像素视口验证隔离 R81 副本。作者新建草�
 
 在独立 Production 与 Authority 库追加审核退回的 17 项 HTTP 核验。作者携带审核 scope 仍不能自行批准其授权外部素材。独立审核员退回，重复命令回读原回执，同键不同理由和直接发行被拒。作者修改原工作稿后重提产生新的冻结快照，旧审核图和修订历史保留。新稿获独立批准后成功探索发行，Outbox 增加一次。回执为 `.runtime/bizatlas-v2/business-closure/draft-base-handoff/exact-base-2e182eed/review-return-receipt.json`。
 
+### 正式卡片复核、发行与撤回
+
+在独立 R81 MySQL、Keycloak、Gateway、Production、Authority 与 Chromium 上，作者完成保存、送审和 PNG 冻结，审核者确认探索发行。隔离候选附明确标识的构拟陈述与来源。缺证据、E1、作者自行复核及只有发布作用域的人员尝试复核均被拒。独立审核者通过键盘提交正式复核。修改证据定位会使旧复核失效。注入审计写入失败后，正式清单、状态和审计一同回滚。
+
+独立发布者在浏览器创建正式 R1。探索头保持原序号。同键同参重读原正式回执，同键异参返回 409。正式原图与探索冻结原图的 SHA-256 一致。测试来源失权与恢复后，正式正文返回 404 和 200，失权时精确原图也返回 404。键盘撤回后两个通道停止披露该版本，作者可回查历史，正式清单保留，Outbox 精确追加一个撤回事件。隔离的四种登录角色和 390 像素审核页均纳入验证。
+
+构拟 E2 用于验收软件门禁。R81 仍缺经实际领域审核的正式候选。该批完成单卡正式写事务，正式关系及编排的联合复核、当前候选的消费者与缓存和 AI 对账仍按独立门禁核验。运行日志为 `.runtime/bizatlas-v2/business-closure/formal-governance/verify-current.log` 和 `verify-delivery.log`，窄屏截图、浏览器与服务回执位于同目录 `formal-0b55c5f1/`。 [正式治理契约](CONTRACTS.md#正式复核与发行演练)
+
 ### 浏览器批量导入导出
 
 在独立 V2 Production 库应用 [V003 批量导入迁移](../../../v2/production-service/migrations/V003__draft_exchange_import.sql)。有权作者从 V2 知识管理进入 `/manage/imports`，上传交换 JSON 或 Markdown，查看逐项校验、确认选集和下载批次 JSON 回执。选集确认后，恢复入口继续执行原计划。
@@ -175,9 +183,15 @@ V2 业务地图的行业解决方案按探索发行读取。在隔离 R81 MySQL�
 
 规划服务通过 `BIZATLAS_V2_AUTHORITY_ORIGIN` 读取当前授权证据。R81 独立浏览器实测设计依据、精确模块研究包链接、JSON 和 Markdown 下载。撤回 `ux.shop.list@2` 后新生成的方案移除该引用，恢复后可重新读取。异主为 404，缺空间权限为 403，同发行号的个人项目证据为 409。回执为 `.runtime/bizatlas-v2/business-closure/planning-evidence-focused-browser.log` 和 `planning-evidence-http-current.log`。
 
-R81 源副本只有参考空间、探索发行和历史项目。隔离验收额外构造了个人及团队 `EXPLORE` 同号发行、仅有 `FORMAL` 的序号和同号异主项目。Authority 与 Planning 使用各自的 MySQL 库，共通过 40 个 HTTP 断言，覆盖项目归属、绑定不一致、精确空间与频道、实时失权、恢复及 Authority 停止。参考空间历史读取通过复验，账号与参考读者管理的 Keycloak、Gateway、Resource 和浏览器回归通过。项目写入、跨服务角色同步以及个人和团队的正文证据与推荐仍沿各自迁移任务验收。回执为 `.runtime/bizatlas-v2/business-closure/planning-lane/verify.log` 和 `account-regression.log`。
+R81 源副本只有参考空间、探索发行和历史项目。隔离验收额外构造了个人及团队 `EXPLORE` 同号发行、仅有 `FORMAL` 的序号和同号异主项目。Authority 与 Planning 使用各自的 MySQL 库，共通过 40 个 HTTP 断言，覆盖项目归属、绑定不一致、精确空间与频道、实时失权、恢复及 Authority 停止。参考空间历史读取通过复验，账号与参考读者管理的 Keycloak、Gateway、Resource 和浏览器回归通过。该批次只验证带空间身份的项目读取。回执为 `.runtime/bizatlas-v2/business-closure/planning-lane/verify.log` 和 `account-regression.log`。
 
-系统推荐复用 V1 的别名、条款及条件依赖规则。R81 浏览器实测采购应付三单匹配，显式排除仓库收货后显示跨系统冲突和精确依据。打开依据保留表单，改变目标清空过期结果。撤回依赖端后新结果不再返回该关系，采纳推荐仅更新当前表单。V1 在相同 R81 库上五组推荐的 JSON 逐字节一致。回执在 `.runtime/bizatlas-v2/business-closure/recommendation/` 下的 `browser-v2-planning-recommendation.log` 和 `v1-recommendation-parity.log`。Authority 当前为参考空间提供推荐与设计依据，团队项目仍待验其自身发行和权限。 [业务矩阵](PROGRESS_STATE.md#产品业务迁移统计)
+系统推荐复用 V1 的别名、条款及条件依赖规则。R81 浏览器实测采购应付三单匹配，显式排除仓库收货后显示跨系统冲突和精确依据。打开依据保留表单，改变目标清空过期结果。撤回依赖端后新结果不再返回该关系，采纳推荐仅更新当前表单。V1 在相同 R81 库上五组推荐的 JSON 逐字节一致。回执在 `.runtime/bizatlas-v2/business-closure/recommendation/` 下的 `browser-v2-planning-recommendation.log` 和 `v1-recommendation-parity.log`。该批次 Authority 只验证了参考空间的推荐与设计依据。 [业务矩阵](PROGRESS_STATE.md#产品业务迁移统计)
+
+### 个人与团队固定发行及实时规划授权
+
+隔离 Authority、Planning 分别使用真实 MySQL。个人与团队的探索发行、目录、精确知识及依赖为构拟验收数据，复用 R81 数据模型，刻意使用相同发行号和知识键。66 项签名 HTTP 检查覆盖所属目录、推荐、设计依据、修订历史和参考空间兼容。只在 Authority 授予团队成员即可读取和维护自己的项目。本地仍有旧授权或同名不一致账号时以权威结果为准。权威撤回团队依据后拒绝新项目写入，个人同键仍可读。团队失权后原令牌及幂等旧回执均拒绝，权威停止时写入返回 503。回执 `.runtime/bizatlas-v2/business-closure/final-closure/planning-scope-verified.log`。 [契约](CONTRACTS.md#规划与历史修订)
+
+隔离 Keycloak、Gateway 和 Chromium 补验实际会话中的团队推荐、创建、证据及 JSON 导出、历史只读、窄屏异主拒绝，以及默认个人空间选型和 Markdown 精确引用。保持登录时撤销团队授权，新取导出资料返回 403。个人和团队使用明确标注的构拟目录及知识。回执 `.runtime/bizatlas-v2/business-closure/final-closure/planning-browser-final.log`，桌面及窄屏实图在同目录 `browser-8894157f/`。私人知识包正文和附件仍按独立权限待验。
 
 ## 助手启动与故障回放
 

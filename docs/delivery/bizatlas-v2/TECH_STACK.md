@@ -72,6 +72,8 @@ MCP SDK、Neo4j、Elasticsearch、MySQL、HTTP 客户端及 JSON 契约补充了
 
 ## 技术栈明细
 
+剩余业务收尾批次为 Java、MySQL、Mapper XML、Spring Security、OIDC 和同源 Gateway 增加个人及团队规划的双库授权、精确证据和失权拒绝证据。Elasticsearch 与 Authority 分面已复验在线发行、权限与尾延迟。Spring AI、本机 Ollama、Neo4j 及确定性工具已取实际回执，回答候选使用显式开关。正式治理增加构拟 E2 单卡、独立复核、授权读及双频道撤回的 MySQL 和 Chromium 证据。54 项基础接入、53 项承担实际职责、6 项 L5。独立检索、完整答案和目标规模尾延迟继续按原门禁验收。 [规划](LOCAL_RUNTIME.md#个人与团队固定发行及实时规划授权) · [搜索](SEARCH_VERIFICATION.md#浏览器搜索在线质量与尾延迟) · [助手](ASSISTANT_VERIFICATION.md)
+
 能力树收尾补充 React、TypeScript、Ant Design、TanStack Query、React Router、Playwright、Keycloak、Gateway、MyBatis 和 MySQL 的业务回执。范围为隔离发行、筛选与焦点、精确历史、撤回、失权和依赖恢复。各维护单元继续按原行列出的全角色、依赖拓扑及容量验收，统计为 L3 一项、L4 四十七项、L5 六项。 [能力树收尾验收](LOCAL_RUNTIME.md#能力树收尾验收)
 
 业务流程补充 Gateway、Keycloak、Elasticsearch、MySQL、MyBatis 和 Playwright 的同发行搜索到流程、历史和故障恢复证据。Search 与 Authority 的故障边界以及流程和依赖撤回均已实测，相关性、长时容量及正式联调继续适用原有等级条件。 [流程验收](LOCAL_RUNTIME.md#业务流程收尾验收)
