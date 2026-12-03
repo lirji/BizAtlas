@@ -36,3 +36,9 @@ R81 的 9 个节点和 8 条关系全部匹配。对同源隔离演练副本修�
 从 R81 影子库及在线发行 `1000000000` 实际安装 2,196 节点、2,661 条关系。数量与 MySQL 精确发行对齐。网关在历史及在线发行分别返回 PLM 工程变更到工艺路线的正确两跳，并验证另一业务根可以独立查路径。撤回一条关系后网关在重建前停止披露；重建将关系数降为 2,660。证据为 `.runtime/bizatlas-v2/governed-graph-r81.log` 及同名 `-receipt.json`。
 
 `consume-publication` 用独立 RocketMQ 消费组读取 `KnowledgeVersionPublished.v1`。投影器需要 `knowledge.membership.read`、`knowledge.graph.rebuild` 与 `knowledge.projection.read`。确认发布成员或明确的撤回回执后，以当前可读发行重建拓扑，Neo4j 提交后确认消息。来自跨服务送审和独立批准的同一真实事件完成建图。缺 scope 保留消费位点，补齐后成功确认，下一次消费无重复。对已撤回版本重投旧发布，提交较新的策略修订 84，图谱仍是 2,660 条，没有恢复已撤回关系。在线网关通过实际 Qwen3 解释两个精确关系。证据为 `.runtime/bizatlas-v2/graph-publication-r81.log` 及同名 `-receipt.json`。 [发布索引](SEARCH_VERIFICATION.md#发布事件增量索引)
+
+## 图谱发布消费回执
+
+真实 RocketMQ 重投一次已发布的在线知识事件。权限不足时 Neo4j 未写入回执，正常权限恢复后同一事件消费成功。Neo4j 5.26.34 在安装拓扑的事务内登记首次回执，包括发行、策略修订、拓扑摘要以及实际节点和关系数。此次核对 2,196 个节点和 2,661 条关系，关系数与 MySQL 清单一致。
+
+再次投递同一正文回读相同结果，原回执仅一条。投递同 ID、不同策略修订的消息时消费失败，已存回执不变。正常回放仍可按最新权威策略收敛图谱。证据位于 `.runtime/bizatlas-v2/l5-graph-direct.log` 和 `l5-graph-inbox/receipt.json`。连续队列水位与治理死信仍待验。 [消息契约](CONTRACTS.md#rocketmq-事件契约)

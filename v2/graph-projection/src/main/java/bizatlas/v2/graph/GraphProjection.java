@@ -77,6 +77,7 @@ public final class GraphProjection {
             }
             if ("consume-publication".equals(args[0])) {
                 try (var authority = new ProjectionAccess(json)) {
+                    GraphGovernanceInbox.ensureConstraint(session);
                     var installed = new ArrayList<ReleaseTopology.Receipt>();
                     var feed = new GraphGovernanceFeed(json, namespace);
                     String token = System.getenv("BIZATLAS_V2_GRAPH_REBUILD_BEARER");
@@ -123,7 +124,8 @@ public final class GraphProjection {
         if (topology.epoch() < event.policyEpoch()) {
             throw new IOException("允许重建的策略修订早于发布事件");
         }
-        return ReleaseTopology.install(session, namespace, topology);
+        var inbox = new GraphGovernanceInbox(namespace + ":" + event.eventId(), json.writeValueAsString(event));
+        return ReleaseTopology.install(session, namespace, topology, inbox);
     }
 
     static Driver newDriver() {

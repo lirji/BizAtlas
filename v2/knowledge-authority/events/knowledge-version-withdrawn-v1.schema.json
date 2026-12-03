@@ -7,6 +7,8 @@
   "properties": {
     "eventId": {
       "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
       "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
     },
     "type": { "const": "KnowledgeVersionWithdrawn.v1" },
@@ -14,10 +16,10 @@
     "knowledgeId": {
       "type": "string",
       "maxLength": 191,
-      "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$"
+      "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+(?![\\s\\S])"
     },
-    "version": { "type": "integer", "minimum": 1 },
-    "originSequence": { "type": "integer", "minimum": 1 },
-    "policyEpoch": { "type": "integer", "minimum": 1 }
+    "version": { "type": "integer", "minimum": 1, "maximum": 4294967295 },
+    "originSequence": { "type": "integer", "minimum": 1, "maximum": 4294967295 },
+    "policyEpoch": { "type": "integer", "minimum": 1, "maximum": 9223372036854775807 }
   }
 }

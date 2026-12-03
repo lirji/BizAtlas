@@ -25,24 +25,16 @@ final class GraphWithdrawal {
     /** Neo4j 提交回执及失效标记后才提交 MQ 消费位点。 */
     int consume(Session session) throws Exception {
         session.run("CREATE CONSTRAINT reference_withdrawal_key IF NOT EXISTS FOR (v:ReferenceWithdrawal) REQUIRE v.key IS UNIQUE").consume();
-        session.run("CREATE CONSTRAINT reference_governance_inbox_key IF NOT EXISTS FOR (e:ReferenceGovernanceInbox) REQUIRE e.key IS UNIQUE").consume();
+        GraphGovernanceInbox.ensureConstraint(session);
         return new GraphGovernanceFeed(json, namespace).consume(GraphGovernanceFeed.Operation.WITHDRAWN, event -> apply(session, event));
     }
 
     private void apply(Session session, GraphGovernanceFeed.Event event) {
-        String body = json.writeValueAsString(event);
-        Map<String, Object> parameters = Map.of("messageKey", namespace + ":" + event.eventId(), "body", body,
-                "refKey", namespace + ":" + event.reference(),
+        var inbox = new GraphGovernanceInbox(namespace + ":" + event.eventId(), json.writeValueAsString(event));
+        Map<String, Object> parameters = Map.of("refKey", namespace + ":" + event.reference(),
                 "eventId", event.eventId(), "epoch", event.policyEpoch());
         session.executeWrite(tx -> {
-            String previous = tx.run("""
-                    MERGE (e:ReferenceGovernanceInbox {key: $messageKey})
-                    ON CREATE SET e.body = $body
-                    RETURN e.body AS body
-                    """, parameters).single().get("body").asString();
-            if (!body.equals(previous)) {
-                throw new IllegalArgumentException("图谱收到同事件编号的不同撤回内容");
-            }
+            inbox.claim(tx);
             tx.run("""
                     MERGE (v:ReferenceWithdrawal {key: $refKey})
                     ON CREATE SET v.epoch = 0

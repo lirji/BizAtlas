@@ -16,7 +16,7 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import tools.jackson.core.JacksonException;
-import tools.jackson.databind.DeserializationFeature;
+import bizatlas.v2.contracts.EventSchema;
 import tools.jackson.databind.ObjectMapper;
 
 /** 搜索对账支持独立命令和任务调度。两种入口复用同一租约及消息回执。 */
@@ -25,7 +25,6 @@ public class ReferenceReconciliation {
     private static final String TOPIC = "bizatlas_v2_reference_reconciliation";
     private static final String PRODUCER = "bizatlas_v2_projection_outbox";
     private static final String CONSUMER = "bizatlas_v2_projection_reconciliation";
-    private static final int EVENT_LIMIT_BYTES = 1024;
     private static final Map<String, Integer> COMMAND_ARGUMENTS = Map.of(
             "enqueue", 3, "dispatch", 1, "consume", 1, "serve", 1, "status", 2, "replay", 4, "failures", 1, "check", 2, "control", 5);
 
@@ -111,9 +110,11 @@ public class ReferenceReconciliation {
             return null;
         }
         try {
-            producer.start();
             var request = store.request(claimed);
-            var event = new Message(topic, ReconciliationRequest.EVENT_TYPE, request.requestId(), json.writeValueAsBytes(request));
+            byte[] payload = json.writeValueAsBytes(request);
+            EventSchema.RECONCILIATION.read(json, payload);
+            producer.start();
+            var event = new Message(topic, EventSchema.RECONCILIATION.type(), request.requestId(), payload);
             var confirmation = producer.send(event, 2200);
             if (confirmation.getSendStatus() != SendStatus.SEND_OK) {
                 throw new IllegalStateException("消息服务未确认参考目录请求");
@@ -165,17 +166,10 @@ public class ReferenceReconciliation {
     }
 
     private static ReconciliationRequest decode(ObjectMapper json, MessageExt event) {
-        if (!ReconciliationRequest.EVENT_TYPE.equals(event.getTags()) || event.getBody() == null
-                || event.getBody().length > EVENT_LIMIT_BYTES) {
+        if (!EventSchema.RECONCILIATION.type().equals(event.getTags())) {
             throw new IllegalArgumentException("参考目录对账事件编码不符");
         }
-        var body = json.reader().with(DeserializationFeature.FAIL_ON_READING_DUP_TREE_KEY)
-                .with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS).readTree(event.getBody());
-        if (body == null || !body.isObject() || body.size() != 4 || !body.path("requestId").isTextual()
-                || !body.path("sourceSha256").isTextual() || !body.path("releaseNo").isIntegralNumber()
-                || !body.path("expectedModules").isIntegralNumber()) {
-            throw new IllegalArgumentException("参考目录对账事件字段不符");
-        }
+        var body = EventSchema.RECONCILIATION.read(json, event.getBody());
         var request = json.treeToValue(body, ReconciliationRequest.class);
         if (!request.requestId().equals(event.getKeys())) {
             throw new IllegalArgumentException("参考目录对账事件键不符");

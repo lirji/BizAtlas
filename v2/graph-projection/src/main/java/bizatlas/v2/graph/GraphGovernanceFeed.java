@@ -1,19 +1,15 @@
 package bizatlas.v2.graph;
 
-import java.util.UUID;
-
 import org.apache.rocketmq.client.consumer.DefaultLitePullConsumer;
 import org.apache.rocketmq.common.consumer.ConsumeFromWhere;
 import org.apache.rocketmq.common.message.MessageExt;
-import tools.jackson.databind.DeserializationFeature;
-import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
+
+import bizatlas.v2.contracts.EventSchema;
 
 /** 发布与撤回各自使用消费位点，只有按权威收敛或确认幂等后才提交。 */
 final class GraphGovernanceFeed {
     private static final String TOPIC = "bizatlas_v2_knowledge_governance";
-    private static final long FIRST_ONLINE_SEQUENCE = 1_000_000_000L;
-    private static final long MAX_RELEASE = 0xffff_ffffL;
     private final ObjectMapper json;
     private final String namespace;
 
@@ -35,7 +31,7 @@ final class GraphGovernanceFeed {
         consumer.setConsumeFromWhere(ConsumeFromWhere.CONSUME_FROM_FIRST_OFFSET);
         consumer.setAutoCommit(false);
         consumer.setPullBatchSize(4);
-        consumer.subscribe(topic, operation.event);
+        consumer.subscribe(topic, operation.schema.type());
         try {
             consumer.start();
             var batch = consumer.poll(5000);
@@ -50,29 +46,12 @@ final class GraphGovernanceFeed {
     }
 
     private Event decode(MessageExt message, Operation operation) {
-        if (!operation.event.equals(message.getTags()) || message.getBody() == null || message.getBody().length > 4096) {
-            throw new IllegalArgumentException("图谱治理消息编码无效");
-        }
-        var body = json.reader().with(DeserializationFeature.FAIL_ON_READING_DUP_TREE_KEY)
-                .with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS).readTree(message.getBody());
-        if (body == null || !body.isObject() || body.size() != 7 || !positiveInteger(body, "version")
-                || !positiveInteger(body, "originSequence") || !positiveInteger(body, "policyEpoch")) {
-            throw new IllegalArgumentException("图谱治理消息字段无效");
-        }
+        var body = operation.schema.read(json, message.getBody());
         var event = json.treeToValue(body, Event.class);
-        if (!operation.event.equals(event.type()) || !"reference".equals(event.workspace())
-                || event.eventId() == null || !event.eventId().equals(message.getKeys())
-                || !UUID.fromString(event.eventId()).toString().equals(event.eventId())
-                || event.originSequence() > MAX_RELEASE || operation == Operation.PUBLISHED && event.originSequence() < FIRST_ONLINE_SEQUENCE
-                || !ReleaseTopology.precise(event.reference())) {
-            throw new IllegalArgumentException("图谱治理消息不符合精确版本契约");
+        if (!operation.schema.type().equals(message.getTags()) || !event.eventId().equals(message.getKeys())) {
+            throw new IllegalArgumentException("图谱治理消息标签或事件键不符");
         }
         return event;
-    }
-
-    private static boolean positiveInteger(JsonNode body, String field) {
-        var value = body.path(field);
-        return value.isIntegralNumber() && value.canConvertToLong() && value.asLong() > 0;
     }
 
     interface Handler {
@@ -80,14 +59,14 @@ final class GraphGovernanceFeed {
     }
 
     enum Operation {
-        PUBLISHED("KnowledgeVersionPublished.v1", "bizatlas_v2_graph_release_"),
-        WITHDRAWN("KnowledgeVersionWithdrawn.v1", "bizatlas_v2_graph_governance_");
+        PUBLISHED(EventSchema.PUBLISHED, "bizatlas_v2_graph_release_"),
+        WITHDRAWN(EventSchema.WITHDRAWN, "bizatlas_v2_graph_governance_");
 
-        private final String event;
+        private final EventSchema schema;
         private final String group;
 
-        Operation(String event, String group) {
-            this.event = event;
+        Operation(EventSchema schema, String group) {
+            this.schema = schema;
             this.group = group;
         }
     }

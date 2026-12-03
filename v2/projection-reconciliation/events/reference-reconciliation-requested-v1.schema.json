@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ReferenceReconciliationRequested.v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["requestId", "releaseNo", "sourceSha256", "expectedModules"],
+  "properties": {
+    "requestId": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "releaseNo": { "type": "integer", "minimum": 1, "maximum": 4294967295 },
+    "sourceSha256": { "type": "string", "minLength": 64, "maxLength": 64, "pattern": "^[a-f0-9]{64}$" },
+    "expectedModules": { "type": "integer", "minimum": 1, "maximum": 10000 }
+  }
+}

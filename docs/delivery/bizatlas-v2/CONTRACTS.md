@@ -76,6 +76,12 @@
 
 200 回执包括 `eventId`、`reviewId`、`knowledgeId`、`version`、`sequence` 和 `policyEpoch`。同一操作者以同一参数和命令键重试可回读原回执。错误状态或同键异参为 409，无权限为 403，缺审核单为 404，不完整内容为 422，事务失败为 503。版本、搜索文档、探索清单、指针、审计和 `KnowledgeVersionPublished.v1` 共同提交。 [实际发布验证](SHADOW_VERIFICATION.md#探索发布演练)
 
+## RocketMQ 事件契约
+
+治理出箱发送前、搜索和图谱消费解码前均验证随制品打包的 Draft 2020-12 Schema。治理消息正文的 `type` 和 Broker 标签必须一致，`eventId` 与 Broker 键必须一致。发布保持在线发行编号范围，撤回兼容历史发行。超过消息预算、重复字段、尾随 JSON、超范围数值及未知字段均拒绝。 [发布 Schema](../../../v2/knowledge-authority/events/knowledge-version-published-v1.schema.json) · [撤回 Schema](../../../v2/knowledge-authority/events/knowledge-version-withdrawn-v1.schema.json)
+
+目录对账发送与接收复用同一校验器，保留既有标签和四字段正文。消费者继续将格式错误与权威请求不匹配分别写入死信。治理消费者遇错误时保留未确认位点，治理死信恢复另行验收。Neo4j 同一事务保存首次发布回执和对应图谱代。同一业务键异参拒绝。重复发布可据当前权威推进拓扑，并保留原回执。 [对账 Schema](../../../v2/projection-reconciliation/events/reference-reconciliation-requested-v1.schema.json) · [验收](RECONCILIATION_VERIFICATION.md#事件-schema-运行校验) · [图谱回执](GRAPH_VERIFICATION.md#图谱发布消费回执)
+
 ## 在线参考插图
 
 `GET /api/v2/resources/reference/releases/{sequence}/knowledge/{id}/{version}/images/{asset}` 要求同时具备 `resource.reference.read` 与 `knowledge.membership.read`。知识权威检查调用者、精确探索成员及同发行阅读集合中该图片的原创研究用途。资源端按预先登记的 SHA-256 提取并复核字节，发送前重查权威。200 返回 PNG 和 `Cache-Control: no-store`。不可用依赖返回 503，授权拒绝返回 401 或 403，发行缺失、素材缺失或撤回返回 404。 [实际资源验证](RESOURCE_VERIFICATION.md#在线授权回读)

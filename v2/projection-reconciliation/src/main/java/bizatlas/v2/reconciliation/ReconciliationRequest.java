@@ -6,8 +6,6 @@ import tools.jackson.databind.JsonNode;
 
 /** 事件内容固定到可重放的来源目录，不携带知识正文或账号数据。 */
 record ReconciliationRequest(String requestId, long releaseNo, String sourceSha256, int expectedModules) {
-    static final String EVENT_TYPE = "ReferenceReconciliationRequested.v1";
-
     ReconciliationRequest {
         if (requestId == null || !UUID.fromString(requestId).toString().equals(requestId)
                 || releaseNo < 1 || releaseNo > 0xffff_ffffL || sourceSha256 == null || !sourceSha256.matches("[a-f0-9]{64}")

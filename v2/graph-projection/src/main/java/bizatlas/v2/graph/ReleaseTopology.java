@@ -92,6 +92,11 @@ final class ReleaseTopology {
 
     /** 在同一事务安装新代并推进策略水位，旧代仍可供演练账号核对。 */
     static Receipt install(Session session, String namespace, Publication graph) {
+        return install(session, namespace, graph, null);
+    }
+
+    /** 收到治理发布时将原始消费回执与图谱代一并提交。 */
+    static Receipt install(Session session, String namespace, Publication graph, GraphGovernanceInbox inbox) {
         session.run("CREATE CONSTRAINT governed_reference_release_key IF NOT EXISTS FOR (m:GovernedReferenceRelease) REQUIRE m.key IS UNIQUE").consume();
         session.run("CREATE CONSTRAINT governed_reference_node_key IF NOT EXISTS FOR (n:GovernedReferenceNode) REQUIRE n.key IS UNIQUE").consume();
         String scope = namespace + ":" + graph.sequence();
@@ -99,6 +104,8 @@ final class ReleaseTopology {
         var values = Map.<String, Object>of("scope", scope, "generation", generation, "digest", graph.digest(),
                 "epoch", graph.epoch(), "nodes", graph.nodes(), "edges", graph.edges());
         return session.executeWrite(tx -> {
+            // 回放仍按当前策略对齐图谱，首次提交后的原始回执保持可查。
+            boolean recordReceipt = inbox != null && inbox.claim(tx);
             var prior = tx.run("""
                     MERGE (m:GovernedReferenceRelease {key:$scope}) ON CREATE SET m.epoch=0
                     SET m.epoch=m.epoch
@@ -109,8 +116,12 @@ final class ReleaseTopology {
                 if (previousEpoch == graph.epoch() && !graph.digest().equals(prior.get("digest").asString())) {
                     throw new IllegalStateException("图谱同一策略修订得到不同拓扑");
                 }
-                return new Receipt(graph.sequence(), previousEpoch, prior.get("digest").asString(),
+                var result = new Receipt(graph.sequence(), previousEpoch, prior.get("digest").asString(),
                         prior.get("nodes").asInt(), prior.get("edges").asInt());
+                if (recordReceipt) {
+                    inbox.complete(tx, result);
+                }
+                return result;
             }
             int nodes = tx.run("""
                     UNWIND $nodes AS ref
@@ -133,7 +144,11 @@ final class ReleaseTopology {
                     SET m.epoch=$epoch,m.generation=$generation,m.digest=$digest,m.nodeCount=$nodes,m.edgeCount=$edges
                     """, Map.of("scope", scope, "generation", generation, "digest", graph.digest(), "epoch", graph.epoch(),
                     "nodes", nodes, "edges", edges)).consume();
-            return new Receipt(graph.sequence(), graph.epoch(), graph.digest(), nodes, edges);
+            var result = new Receipt(graph.sequence(), graph.epoch(), graph.digest(), nodes, edges);
+            if (recordReceipt) {
+                inbox.complete(tx, result);
+            }
+            return result;
         }, WRITE_LIMIT);
     }
 

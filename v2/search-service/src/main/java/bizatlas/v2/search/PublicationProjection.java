@@ -6,26 +6,22 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
-import java.util.UUID;
-import java.util.regex.Pattern;
 
 import org.apache.rocketmq.client.consumer.DefaultLitePullConsumer;
 import org.apache.rocketmq.common.consumer.ConsumeFromWhere;
 import org.apache.rocketmq.common.message.MessageExt;
-import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
+
+import bizatlas.v2.contracts.EventSchema;
 
 /** 已发布卡片按精确事件回读权威后才建立可重建的搜索投影。 */
 final class PublicationProjection {
     private static final String TOPIC = "bizatlas_v2_knowledge_governance";
     private static final String WITHDRAWN = "WITHDRAWN";
-    private static final int MAX_EVENT_BYTES = 4096;
     private static final int MAX_DOCUMENT_BYTES = 512 * 1024;
     private static final int WRITE_ATTEMPTS = 3;
-    private static final long MAX_REVISION = 0xffff_ffffL;
     private static final long FIRST_ONLINE_SEQUENCE = 1_000_000_000L;
-    private static final Pattern KNOWLEDGE_ID = Pattern.compile("[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+");
     private final ObjectMapper json;
     private final URI authority;
     private final URI search;
@@ -60,7 +56,7 @@ final class PublicationProjection {
         consumer.setConsumeFromWhere(ConsumeFromWhere.CONSUME_FROM_FIRST_OFFSET);
         consumer.setAutoCommit(false);
         consumer.setPullBatchSize(4);
-        consumer.subscribe(topic, operation.type);
+        consumer.subscribe(topic, operation.schema.type());
         try (var client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2)).build()) {
             consumer.start();
             var messages = consumer.poll(5000);
@@ -80,24 +76,10 @@ final class PublicationProjection {
     }
 
     private Event decode(MessageExt message, Operation operation) {
-        if (message.getBody() == null || message.getBody().length > MAX_EVENT_BYTES || !operation.type.equals(message.getTags())) {
-            throw new IllegalArgumentException("发布事件类型或大小无效");
-        }
-        var input = json.reader().with(DeserializationFeature.FAIL_ON_READING_DUP_TREE_KEY)
-                .with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS).readTree(message.getBody());
-        if (input == null || !input.isObject() || input.size() != 7 || !integer(input, "version")
-                || !integer(input, "originSequence") || !integer(input, "policyEpoch")) {
-            throw new IllegalArgumentException("发布事件字段无效");
-        }
+        var input = operation.schema.read(json, message.getBody());
         var event = json.treeToValue(input, Event.class);
-        if (!operation.type.equals(event.type()) || !"reference".equals(event.workspace())
-                || event.eventId() == null || !event.eventId().equals(message.getKeys())
-                || !UUID.fromString(event.eventId()).toString().equals(event.eventId())
-                || event.knowledgeId() == null || event.knowledgeId().length() > 191 || !KNOWLEDGE_ID.matcher(event.knowledgeId()).matches()
-                || event.version() < 1 || event.version() > MAX_REVISION || event.originSequence() < 1
-                || operation == Operation.PUBLISH && event.originSequence() < FIRST_ONLINE_SEQUENCE
-                || event.originSequence() > MAX_REVISION || event.policyEpoch() < 1) {
-            throw new IllegalArgumentException("发布事件的精确引用无效");
+        if (!operation.schema.type().equals(message.getTags()) || !event.eventId().equals(message.getKeys())) {
+            throw new IllegalArgumentException("搜索治理消息标签或事件键不符");
         }
         return event;
     }
@@ -110,11 +92,6 @@ final class PublicationProjection {
                 throw unavailable;
             }
         }
-    }
-
-    private static boolean integer(JsonNode input, String field) {
-        var value = input.path(field);
-        return value.isIntegralNumber() && value.canConvertToLong();
     }
 
     private Document fetch(HttpClient client, Event event) throws IOException, InterruptedException {
@@ -258,14 +235,14 @@ final class PublicationProjection {
     }
 
     enum Operation {
-        PUBLISH("KnowledgeVersionPublished.v1", "bizatlas_v2_search_release_"),
-        WITHDRAW("KnowledgeVersionWithdrawn.v1", "bizatlas_v2_search_withdrawal_");
+        PUBLISH(EventSchema.PUBLISHED, "bizatlas_v2_search_release_"),
+        WITHDRAW(EventSchema.WITHDRAWN, "bizatlas_v2_search_withdrawal_");
 
-        final String type;
+        final EventSchema schema;
         final String group;
 
-        Operation(String type, String group) {
-            this.type = type;
+        Operation(EventSchema schema, String group) {
+            this.schema = schema;
             this.group = group;
         }
     }

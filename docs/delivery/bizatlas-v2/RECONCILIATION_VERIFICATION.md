@@ -42,6 +42,14 @@
 
 在隔离 MySQL 使用已演练治理事件的副本，设置五条出箱记录，验证真实 RocketMQ 投递。批次首条已确认，第二条在故意过期后无法落库确认，未领取的记录仍保留。后续重新领取，以三个原业务键从 Broker 回读的消息条数分别为 1、2、1。三个事件最终都持久化确认，已耗尽和未来才可领取的记录保持原状态。单条调用、空批次及 26 条参数拒绝均有回执。原始证据位于 `.runtime/bizatlas-v2/stage2-relay-batch-proof.log`、`stage2-relay-batch-receipt.json` 及对应日志。本组验证出箱侧的可恢复投递，连续投影消费水位和重复副作用仍按各投影验收。
 
+## 事件 Schema 运行校验
+
+V2 用 V1 已接入的 networknt 3.0.7 执行 Draft 2020-12 校验。治理出箱、搜索、图谱和目录对账执行器从各自制品加载同一组版本化 Schema。保留原消息标签、业务键和正文结构，治理数值沿用既有消费者的边界。四项单元回归覆盖在线发布、历史撤回、错类型、越界数值、重复字段、尾随 JSON 和对账整数编码。
+
+真实 MySQL 8.4.11、RocketMQ 5.5.1 和 Elasticsearch 9.4.8 重跑目录对账。死信写权限缺失时两类回执均为零。恢复写权限后注入 ES 失联，两种错误已归档而正常对账继续等待。恢复 ES 后重拉，死信仍为两条，业务收件回执为一条，R81 目录核对 175/175。证据为 `.runtime/bizatlas-v2/l5-schema-reconciliation.log` 和 `l5-schema-reconciliation-r81-receipt.json`。
+
+V2 十个制品及 Maven 运行依赖清单构建通过。归档日志为 `.runtime/bizatlas-v2/l5-reactor.log`。治理消息持续消费、水位、跨版本演练及死信恢复继续单独验收。 [事件契约](CONTRACTS.md#rocketmq-事件契约) · [Neo4j 实测](GRAPH_VERIFICATION.md#图谱发布消费回执)
+
 ## 固定发行跨存储核对
 
 在参考服务已就绪时注入当前 JWT `BIZATLAS_V2_RELEASE_READ_BEARER`，包含 `catalog.read`、`knowledge.membership.read` 和 `resource.reference.read`。同时配置现有只读 Elasticsearch API Key、明确索引命名空间及 Neo4j 凭据。`check <snapshot>` 直接读取 Elasticsearch 的实际发行别名，不需要 MySQL 对账账号。

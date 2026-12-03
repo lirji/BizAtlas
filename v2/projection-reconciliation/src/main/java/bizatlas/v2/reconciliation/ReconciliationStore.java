@@ -9,6 +9,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import bizatlas.v2.contracts.EventSchema;
+
 /** 统一持有业务事务和消息状态，远端 IO 均发生在数据库事务之外。 */
 @Service
 class ReconciliationStore {
@@ -33,7 +35,7 @@ class ReconciliationStore {
         transaction.executeWithoutResult(status -> {
             mapper.create(request);
             verify(request, mapper.lockRequest(request.requestId()));
-            mapper.createOutbox(request.requestId(), ReconciliationRequest.EVENT_TYPE);
+            mapper.createOutbox(request.requestId(), EventSchema.RECONCILIATION.type());
         });
     }
 
@@ -153,7 +155,7 @@ class ReconciliationStore {
             verify(request, mapper.lockRequest(request.requestId()));
             if (ACTIVE.equals(controlState(request.requestId())) && !mapper.received(request.requestId())) {
                 mapper.saveReceipt(request.requestId(), counts.total(), counts.matching());
-                mapper.receive(request.requestId(), ReconciliationRequest.EVENT_TYPE);
+                mapper.receive(request.requestId(), EventSchema.RECONCILIATION.type());
             }
         });
     }

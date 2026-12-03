@@ -4,6 +4,7 @@ import java.util.UUID;
 import java.util.function.Consumer;
 
 import bizatlas.v2.authority.GovernanceSandbox;
+import bizatlas.v2.contracts.EventSchema;
 import org.apache.rocketmq.client.producer.DefaultMQProducer;
 import org.apache.rocketmq.client.producer.SendStatus;
 import org.apache.rocketmq.common.message.Message;
@@ -79,10 +80,12 @@ public class GovernanceRelay {
     private void sendClaim(DefaultMQProducer producer, Claim claim, boolean first) throws Exception {
         var event = claim.event();
         try {
+            byte[] payload = json.writeValueAsBytes(event);
+            EventSchema.governance(event.type()).read(json, payload);
             if (first) {
                 producer.start();
             }
-            var message = new Message(topic, event.type(), event.eventId(), json.writeValueAsBytes(event));
+            var message = new Message(topic, event.type(), event.eventId(), payload);
             if (producer.send(message, 2200).getSendStatus() != SendStatus.SEND_OK) {
                 throw new IllegalStateException("消息服务未确认治理事件");
             }
