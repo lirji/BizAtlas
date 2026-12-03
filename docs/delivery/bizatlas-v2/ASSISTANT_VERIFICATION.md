@@ -168,3 +168,7 @@ R73 八题在 V1 同发行、同题集的历史回执为前四 2/8、前六 4/8�
 独立合成规划题经过真实 DeepSeek 选择 `read_project_revision`，调用隔离的固定接口一次并得到已知修订，无外传 scope 时返回 `NEEDS_INPUT` 且无下游调用。该样例只验证模型工具协议、授权及精确参数执行。回执 `.runtime/bizatlas-v2/business-closure/remote-ai/deepseek-tool-synthetic.json`。
 
 当前 Assistant 的普通问答和 SSE 均使用真实 DeepSeek 验证，输入及精确引用均为构拟。普通用量为 168/5，流式用量为 168/5（输入/输出 Token）。普通、SSE 及无外传授权的检索回退各完成两次精确依据读取。回执 `.runtime/bizatlas-v2/business-closure/remote-ai/deepseek-answer-synthetic.json`。
+
+## 构拟业务题与资源采样
+
+通过真实 Spring AI 和 `deepseek-flash` 验证缺货收货、部分退款、工单版本三道构拟业务题，其中一题经 SSE。三题均覆盖预置的两项业务规则并返回精确版本和原文引用。无模型 scope 时返回 `RETRIEVAL_ONLY`。本轮总计 843 输入、149 输出 Token，按峰时无缓存公开费率估算 0.0004317 美元。用量来自供应商回执，账单尚无回执。单独启动的 Assistant 在本机以 `-Xmx192m` 和两个逻辑处理器演练，预热前 RSS 230.2 MiB，三次真实调用后 245.5 MiB。两点采样不计入整套 V2 容量验收。业务问题、检索候选和权威回执均为构拟。真实 R81 独立留出及综合多工具门禁仍待验。回执 `.runtime/bizatlas-v2/business-closure/remaining-four/assistant-03fad4a9/receipt.json`。 [DeepSeek 模型和费率](https://api-docs.deepseek.com/quick_start/pricing/)

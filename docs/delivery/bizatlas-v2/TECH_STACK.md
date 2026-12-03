@@ -72,6 +72,8 @@ MCP SDK、Neo4j、Elasticsearch、MySQL、HTTP 客户端及 JSON 契约补充了
 
 团队账号补齐实际 Keycloak 作用域、Gateway 同源命令、MyBatis 分页、MySQL 幂等审计和 Production 同令牌失权。当前仍按全角色、跨实例与容量条件验收，L5 为 7/52。 [团队角色验收](LOCAL_RUNTIME.md#组织账号与-production-授权)
 
+隔离 MySQL 增加了正式关系、集合与卡片的原子提交、证据变更后的审批失效及审计失败回滚证据。历史来源正式撤回已核同 UUID 续投、原位点确认与跨存储重启回读。百炼目录增加实际构拟索引、模型配置摘要、768 维拒绝及回退。专业 `qwen3-rerank` 取得完整构拟候选对照，暂未启用。DeepSeek 增加构拟业务规则、精确引用、SSE 和实例 RSS 证据。实际资料外传、真实留出、在线正式撤回和目标部署继续沿原等级条件验收。 [正式治理](LOCAL_RUNTIME.md#正式关系与集合联合复核) · [撤回回执](RECONCILIATION_VERIFICATION.md#正式联合发行撤回的跨投影回执) · [搜索](SEARCH_VERIFICATION.md#百炼构拟目录版本隔离) · [助手](ASSISTANT_VERIFICATION.md#构拟业务题与资源采样)
+
 ## 技术栈明细
 
 上轮 54 项基础接入、53 项实际职责和 6 项 L5 属历史统计。保留治理、规划、搜索及助手证据，按本轮统计和服务路径核对当前状态。 [业务矩阵](PROGRESS_STATE.md#产品业务迁移统计)
@@ -147,7 +149,7 @@ MCP SDK、Neo4j、Elasticsearch、MySQL、HTTP 客户端及 JSON 契约补充了
 | 自研身份签发服务 | 替代 | Keycloak 签发，知识权威负责应用成员与许可 | 已选身份服务无法覆盖实际授权场景 |
 | Ollama / 本机生成 | 替代 | V2 生成统一由 Assistant 的 DeepSeek 适配处理。本机验证证据继续归档 | 当前生成方案无法满足已批准业务条件 |
 | Nomic Embedding | 替代 | 迁移为百炼目录向量配合词法，使用独立授权及索引配置指纹 | 获准数据对照质量与成本 |
-| 本机实验 Rerank | 取消 | 保留已验证的词法路径，并记录历史实验。本轮未选专业服务 | 有独立评估显示显著质量收益，且满足延迟、数据用途和费用 |
+| 本机实验 Rerank | 取消 | 保留已验证的词法路径及历史实验。专业 `qwen3-rerank` 已用构拟候选验证，尚未进入在线运行 | 独立实际评估显示质量收益，且满足延迟、数据用途和费用 |
 | Redisson | 条件项 | 当前使用 InnoDB 条件更新和租约维护一致性，Redis 用于读缓存和入口预算 | 证据表明存在数据库不适合承担的分布式协调 |
 | Kubernetes | 条件项 | 当前可验入口为 Compose 与两服务 OCI 制品 | 正式目标拓扑和集群验收明确后 |
 | Spotless | 未立项 | 当前 Java 工程约束由 ArchUnit、Mapper 检查和差异检查验证 | 项目采用明确 Java 格式化规则时 |

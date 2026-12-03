@@ -22,6 +22,10 @@
 
 团队账号 T2 和 T3 复验覆盖作用域与空间管理员双判断、分页、浏览器建档与授权、撤回、精确原图和 Production 当前编辑权。领域角色、全服务及容量沿原门禁继续验收。 [团队账号验收](LOCAL_RUNTIME.md#组织账号与-production-授权)
 
+本轮 T2 补齐联合发行失败回滚和权威撤回、1024 维构拟索引版本隔离、专业 Rerank 对照，以及 DeepSeek 构拟业务答案和费用计量。构拟样本用于接口和工程验证。V2 Maven 22 项测试通过，含实际 MySQL Testcontainers 对账。正式治理及账号 T3 复验均通过窄屏浏览。L5 与正式切换维持既有技术范围和真实质量门禁。 [正式治理](LOCAL_RUNTIME.md#正式关系与集合联合复核) · [检索](SEARCH_VERIFICATION.md#百炼构拟目录版本隔离) · [助手](ASSISTANT_VERIFICATION.md#构拟业务题与资源采样)
+
+正式联合发行的历史来源撤回复验覆盖 RocketMQ 发送超时后同 UUID 续投、Search 索引故障后原位点恢复和 Search、Graph 独立重启后的持久回执核对。在线正式来源的墓碑以及缓存和 AI 的共同水位待验。 [正式撤回回执](RECONCILIATION_VERIFICATION.md#正式联合发行撤回的跨投影回执)
+
 ## L4 技术验收与业务用例
 
 当前批次可复用的实际回执包括规划双库固定发行和实时权限、搜索在线探索与权限回归，以及助手的 Neo4j、规划历史与确定性计算。搜索独立题与首屏尾延迟、助手完整业务答案及全角色、全服务容器与混合负载仍沿原验收标准，L5 统计沿技术总账。 [规划](LOCAL_RUNTIME.md#个人与团队固定发行及实时规划授权) · [搜索](SEARCH_VERIFICATION.md) · [助手](ASSISTANT_VERIFICATION.md)

@@ -215,7 +215,7 @@ R81 源副本只有参考空间、探索发行和历史项目。隔离验收额�
 
 ### 正式关系与集合联合复核
 
-隔离 MySQL 实测一张卡、一条 E2 精确关系和一个集合共同提交、独立复核与发布。23 个 HTTP 检查覆盖当前权限、提交人禁止自审、旧回执重放、旧复核随证据定位变化失效、审计故障回滚、原命令重试、联合成员随下一发行承接、卡片撤回后两端关系消失及同一撤回事件和策略修订。真实 Keycloak 和 Chromium 实测四个账号，分别完成原审核深链登录恢复、作者提交、390 px 独立审核、发布者发行和读者拒绝。另复验历史正式清单仍拒绝未经受治理流程的组合。证据见 `.runtime/bizatlas-v2/business-closure/remaining-four/` 下 `formal-joint-4fd730a3/receipt.json`、`formal-web-1c126019/browser-receipt.json` 和 `formal-read-regression.log`。目录、地图、菜单及知识包联合发布和同一撤回的跨投影水位仍待验。全部数据为构拟工程用例。
+隔离 MySQL 实测一张卡、一条 E2 精确关系和一个集合共同提交、独立复核与发布。23 个 HTTP 检查覆盖当前权限、提交人禁止自审、旧回执重放、旧复核随证据定位变化失效、审计故障回滚、原命令重试、联合成员随下一发行承接、卡片撤回后两端关系消失及同一撤回事件和策略修订。真实 Keycloak 和 Chromium 实测四个账号，分别完成原审核深链登录恢复、作者提交、390 px 独立审核、发布者发行和读者拒绝。另复验历史正式清单仍拒绝未经受治理流程的组合。证据见 `.runtime/bizatlas-v2/business-closure/remaining-four/` 下 `formal-joint-4fd730a3/receipt.json`、`formal-web-1c126019/browser-receipt.json` 和 `formal-read-regression.log`。后续继续目录、地图、菜单及知识包联合发行，以及在线正式来源的完整撤回链路。全部数据为构拟工程用例。 [同次撤回读回](RECONCILIATION_VERIFICATION.md#正式联合发行撤回的跨投影回执)
 
 ## 组织账号与 Production 授权
 

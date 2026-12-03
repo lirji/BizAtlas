@@ -249,4 +249,6 @@ Authority 对批量成员比对增加稳定标识索引预筛，随后仍按精�
 | 百炼 kNN | 4/8 | 2.09–5.38 s，含外部调用 |
 | RRF | 7/8 | 使用同批词法和向量候选 |
 
-样本仅支持检查索引兼容和观察延迟。RRF 对这批题没有 Top 1 增益。在线目录仍使用原有词法路径，独立留出继续沿原门禁。后续对照实际获准目录、正文索引和图谱召回。`qwen3-rerank` 列为专业文本重排的待测候选，待获准候选短文后在同一 BM25、RRF 基线上对照准确性、尾延迟和费用。当前尚未选择上线供应方。回执 `.runtime/bizatlas-v2/business-closure/remaining-four/embedding-6cf9dc0b/receipt.json`。 [百炼 Rerank 规格](https://docs.modelstudio.console.alibabacloud.com/en/model-studio/qwen3-rerank) · [重排接口](https://docs.modelstudio.console.alibabacloud.com/en/model-studio/text-rerank-api)
+这些样本用于检查索引兼容和观察延迟。RRF 对这批题没有 Top 1 增益。在线目录继续使用原有词法路径，独立留出沿原门禁。Embedding 回执 `.runtime/bizatlas-v2/business-closure/remaining-four/embedding-6cf9dc0b/receipt.json`。
+
+用同一组 8 道构拟题和每题 8 条完整构拟候选调用真实专业 `qwen3-rerank`。Top 1 为 8/8，单次 1.74–6.21 秒，3,168 输入 Token，按北京公开输入费率估算 0.000218592 美元。完整候选包含之前两条召回路径均漏掉的预约题目标，因此这项实验只验证重排质量，线上仍需先找齐授权候选。当前保留为候选，待实际获准目录、正文和图谱召回、端到端保密过滤及在线质量共同达标再判定是否启用。Rerank 回执 `.runtime/bizatlas-v2/business-closure/remaining-four/rerank-receipt.json`。 [百炼 Rerank 规格](https://docs.modelstudio.console.alibabacloud.com/en/model-studio/qwen3-rerank) · [重排接口](https://docs.modelstudio.console.alibabacloud.com/en/model-studio/text-rerank-api)

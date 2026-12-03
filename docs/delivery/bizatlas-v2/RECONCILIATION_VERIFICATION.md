@@ -94,6 +94,10 @@ Neo4j 首次取权威拓扑时因演练库缺少 `relation_version` 收到 503�
 
 回执为 `.runtime/bizatlas-v2/business-closure/governance-80922d74/common-watermark-resumed.json`，同目录保留 Broker 查询、失败日志及两组确认日志。此证据覆盖同一笔真实发行、撤回、搜索断连及原位点续读。长时混合负载、缓存及助手订阅仍待联合验收。 [业务进度](PROGRESS_STATE.md#业务迁移集中收尾)
 
+### 正式联合发行撤回的跨投影回执
+
+隔离 MySQL 中构拟联合发行撤回后，第一次 RocketMQ 发送超时。保留同一 Outbox UUID，核对尚未确认后续投。Search 的索引连接失败时确认数为零，恢复后与 Graph 在原队列 0 各确认一条，下一位点均为 1。重启 Elasticsearch 和 Neo4j 后读回同一 UUID、R81/v1 及策略修订 103。Search 核对历史发行完成日志，Graph 核对撤回标记和 Inbox。Authority 对撤回卡片返回 404，并隐藏触及该精确端点的正式关系。该历史发行测试沿既有权威过滤路径。后续验证在线正式来源使用的 Search 墓碑、缓存及助手共同水位。回执 `.runtime/bizatlas-v2/business-closure/remaining-four/formal-projected-retry-001bd7f0/persisted-watermark.json`。 [正式治理](LOCAL_RUNTIME.md#正式关系与集合联合复核)
+
 ## 固定发行跨存储核对
 
 在参考服务已就绪时注入当前 JWT `BIZATLAS_V2_RELEASE_READ_BEARER`，包含 `catalog.read`、`knowledge.membership.read` 和 `resource.reference.read`。同时配置现有只读 Elasticsearch API Key、明确索引命名空间及 Neo4j 凭据。`check <snapshot>` 直接读取 Elasticsearch 的实际发行别名，不需要 MySQL 对账账号。
