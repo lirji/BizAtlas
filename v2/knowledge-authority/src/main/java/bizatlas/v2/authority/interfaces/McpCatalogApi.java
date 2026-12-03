@@ -39,6 +39,14 @@ class McpCatalogApi {
         return confirmed(read.atlas(AuthorityApi.identity(user), ExactKnowledge.parseNumber(sequence)));
     }
 
+    @GetMapping(AuthorityApi.ROOT + "/{sequence}/mcp/maps/{topic:[a-z0-9][a-z0-9-]{0,79}}/modules/{module}")
+    ResponseEntity<ReadMcpCatalog.ModuleNotes> module(@AuthenticationPrincipal Jwt user, @PathVariable String sequence,
+            @PathVariable String topic, @PathVariable String module) {
+        long release = ExactKnowledge.parseNumber(sequence);
+        ExactKnowledge.parseReference(release, module + "@1");
+        return confirmed(read.moduleNotes(AuthorityApi.identity(user), release, topic, module));
+    }
+
     @GetMapping(AuthorityApi.ROOT + "/{sequence}/mcp/relations/{id}/{version}")
     ResponseEntity<List<ReadMcpCatalog.Edge>> relations(@AuthenticationPrincipal Jwt user, @PathVariable String sequence,
                                                         @PathVariable String id, @PathVariable String version) {

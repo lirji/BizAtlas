@@ -5,6 +5,8 @@ import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import java.util.TreeMap;
 
 import bizatlas.contract.error.SystemException;
@@ -22,6 +24,10 @@ public class ReadMcpCatalog {
     private static final int MAX_CATALOG_REFERENCES = 10_000;
     private static final List<String> BASE_TOPICS = List.of("ecommerce", "marketing", "discovery", "b-end", "c-end",
             "membership", "commercialization", "open-platform");
+    private static final Set<String> SHARED_PAGE_MODULES = Set.of("module.b-end.list", "module.b-end.form", "module.b-end.detail");
+    private static final Map<String, String> PAGE_EXCEPTIONS = Map.of(
+            "MENU", "此模块提供跨业务页面模式。菜单和终端入口由采用它的具体系统维护。",
+            "METRIC", "此模块提供页面模式。运营指标由使用该页面的具体业务定义。");
     private final VerifyMembership policy;
     private final MembershipRepository membership;
     private final PublicationReadStore publications;
@@ -81,11 +87,76 @@ public class ReadMcpCatalog {
 
     /** 必须先验证查询锚点，精确关系的两端及状态随后在同一权威快照复查。 */
     public VerifyMembership.Read<List<Edge>> relations(IdentitySubject subject, ExactKnowledge exact) {
-        return policy.protect(subject, () -> !membership.isMember(exact) ? null : store.edges(exact).stream()
-                .map(edge -> new Edge(new Ref(edge.id(), edge.version()), new Ref(edge.sourceId(), edge.sourceVersion()),
-                        new Ref(edge.targetId(), edge.targetVersion()), edge.sourceTitle(), edge.targetTitle(),
-                        edge.type(), edge.reason(), edge.strength(),
-                        edge.conditions() == null ? null : json.readTree(edge.conditions()), edge.declaredLevel())).toList());
+        return policy.protect(subject, () -> {
+            if (!membership.isMember(exact)) return null;
+            var rows = store.edges(exact);
+            var known = rows.stream().anyMatch(edge -> edge.conditions() != null) ? profile(exact) : Map.<String, List<String>>of();
+            return rows.stream().map(edge -> edge(edge, known)).toList();
+        });
+    }
+
+    /** 章节依赖的每个精确引用均须可读，否则整章不披露。 */
+    public VerifyMembership.Read<ModuleNotes> moduleNotes(IdentitySubject subject, long sequence, String topic, String key) {
+        return policy.protect(subject, () -> {
+            String selectedTopic = publications.topic(sequence, topic);
+            if (selectedTopic == null || modules(json.readTree(selectedTopic)).stream()
+                    .noneMatch(module -> key.equals(field(module, "key")))) {
+                return null;
+            }
+            String payload = store.guides(sequence, key);
+            var guides = payload == null ? json.createArrayNode() : json.readTree(payload);
+            var refs = guides.valueStream().flatMap(guide -> guide.path("chapters").valueStream())
+                    .flatMap(chapter -> chapter.path("links").valueStream())
+                    .map(link -> field(link, "ref")).filter(Objects::nonNull).distinct().toList();
+            if (refs.size() > MAX_CATALOG_REFERENCES) throw new SystemException(McpCatalogErrorCode.LIMIT_EXCEEDED);
+            var readable = visible(sequence, refs);
+            var result = new ArrayList<Guide>();
+            for (var guide : guides) {
+                var chapters = guide.path("chapters").valueStream().map(chapter -> chapter(chapter, readable))
+                        .filter(Objects::nonNull).toList();
+                if (!chapters.isEmpty()) result.add(new Guide(field(guide, "key"), field(guide, "title"), chapters));
+            }
+            return new ModuleNotes(sequence, key, SHARED_PAGE_MODULES.contains(key) ? PAGE_EXCEPTIONS : Map.of(),
+                    List.copyOf(result));
+        });
+    }
+
+    private static Chapter chapter(JsonNode chapter, Map<String, PublicationReadStore.Card> readable) {
+        var links = chapter.path("links");
+        if (!links.isArray() || links.isEmpty()) return null;
+        List<GuideLink> references = new ArrayList<>(links.size());
+        for (var link : links) {
+            String ref = field(link, "ref");
+            var card = readable.get(ref);
+            if (card == null) return null;
+            references.add(new GuideLink(ref, card.title(), field(link, "purpose")));
+        }
+        return new Chapter(field(chapter, "key"), field(chapter, "title"), field(chapter, "audience"),
+                chapter.path("paragraphs").valueStream().map(JsonNode::asString).toList(),
+                field(chapter, "example"), List.copyOf(references));
+    }
+
+    private Map<String, List<String>> profile(ExactKnowledge exact) {
+        var values = new HashMap<String, List<String>>();
+        var facets = store.facets(exact);
+        for (var facet : facets) {
+            if (facet.dimension() != null && facet.code() != null) {
+                values.computeIfAbsent(facet.dimension(), key -> new ArrayList<>()).add(facet.code());
+            }
+        }
+        if (!facets.isEmpty() && facets.getFirst().primaryDomain() != null) {
+            values.put("domain", List.of(facets.getFirst().primaryDomain()));
+        }
+        return values;
+    }
+
+    private Edge edge(McpCatalogStore.Edge edge, Map<String, List<String>> profile) {
+        var conditions = edge.conditions() == null ? null : json.readTree(edge.conditions());
+        var applicable = conditions == null ? SystemPacks.Applicability.MATCH : conditions.isObject()
+                ? SystemPacks.applicability(conditions, profile) : SystemPacks.Applicability.UNKNOWN;
+        return new Edge(new Ref(edge.id(), edge.version()), new Ref(edge.sourceId(), edge.sourceVersion()),
+                new Ref(edge.targetId(), edge.targetVersion()), edge.sourceTitle(), edge.targetTitle(), edge.type(),
+                edge.reason(), edge.strength(), applicable.code(), conditions, edge.declaredLevel());
     }
 
     private JsonNode topics(long sequence) {
@@ -144,11 +215,16 @@ public class ReadMcpCatalog {
     public record ModuleGroup(String title, List<Module> modules) {}
     public record Module(String key, String title, String domain, String topic, String status, int count,
                          String description, Map<String, Long> counts, String availability) {}
+    public record ModuleNotes(long sequence, String key, Map<String, String> inapplicable, List<Guide> guides) {}
+    public record Guide(String key, String title, List<Chapter> chapters) {}
+    public record Chapter(String key, String title, String audience, List<String> paragraphs, String example,
+                          List<GuideLink> links) {}
+    public record GuideLink(String ref, String title, String purpose) {}
     public record Ref(String workspace, String id, long version) {
         Ref(String id, long version) {
             this(ExactKnowledge.WORKSPACE, id, version);
         }
     }
     public record Edge(Ref ref, Ref source, Ref target, String sourceTitle, String targetTitle, String type,
-                       String reason, String strength, JsonNode conditions, String declaredLevel) {}
+                       String reason, String strength, String applicability, JsonNode conditions, String declaredLevel) {}
 }

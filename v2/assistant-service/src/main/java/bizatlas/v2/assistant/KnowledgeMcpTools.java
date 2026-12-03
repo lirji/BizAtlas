@@ -131,6 +131,14 @@ final class KnowledgeMcpTools {
             throw new BusinessException(AssistantErrorCode.CATALOG_REFERENCE_MISMATCH);
         }
         var result = requireObject(upstream).deepCopy();
+        JsonNode related = edges(call, card + "/" + version);
+        result.set("relations", related);
+        var references = json.createArrayNode();
+        related.valueStream().map(edge -> card.equals(edge.path("source").path("id").asString())
+                        && version == edge.path("source").path("version").asLong()
+                        ? edge.path("target") : edge.path("source"))
+                .distinct().forEach(references::add);
+        result.set("references", references);
         var summary = object();
         summary.set("ref", reference(card, version));
         copy(upstream, summary, "title", "type", "summary", "lifecycle");
@@ -152,9 +160,15 @@ final class KnowledgeMcpTools {
         String exact = args.path("card").stringValue() + "/" + args.path("version").longValue();
         String selection = "relations:" + exact;
         int offset = cursors.decode(args.path("cursor").asString(null), selection, call);
-        var rows = call.releaseGet("/mcp/relations/" + exact).valueStream().toList();
+        var rows = edges(call, exact).valueStream().toList();
         var result = page("items", rows, offset, selection, call);
         return result.set("release", call.release());
+    }
+
+    private JsonNode edges(KnowledgeMcpAuthority.Call call, String exact) throws IOException, InterruptedException {
+        var edges = call.releaseGet("/mcp/relations/" + exact);
+        if (!edges.isArray()) throw new BusinessException(AssistantErrorCode.UPSTREAM_RECEIPT_INCOMPLETE);
+        return edges;
     }
 
     private JsonNode map(KnowledgeMcpAuthority.Call call, JsonNode args) throws IOException, InterruptedException {
@@ -207,6 +221,8 @@ final class KnowledgeMcpTools {
         var result = object().put("key", module.path("key").asString()).put("menusAvailable", !module.path("menus").isEmpty());
         result.set("release", call.release());
         result.set("gaps", module.path("gaps"));
+        var exceptions = module.path("inapplicable");
+        if (exceptions.isObject()) result.set("inapplicable", exceptions);
         result.set("missingDirectTypes", json.valueToTree(SECTIONS.stream()
                 .filter(type -> !"MENU".equals(type) && !module.path("counts").has(type)).toList()));
         return result;
@@ -234,6 +250,12 @@ final class KnowledgeMcpTools {
         var result = moduleSummary(module);
         copy(module, result, "definition", "objects", "lifecycle", "gaps");
         result.set("knowledge", summaries(module.path("cards")));
+        var notes = call.releaseGet("/mcp/maps/" + topic + "/modules/" + key);
+        if (notes.path("sequence").asLong(0) != call.sequence() || !key.equals(notes.path("key").asString())) {
+            throw new BusinessException(AssistantErrorCode.CATALOG_REFERENCE_MISMATCH);
+        }
+        if (!notes.path("guides").isEmpty()) result.set("guides", notes.path("guides"));
+        if (!notes.path("inapplicable").isEmpty()) result.set("inapplicable", notes.path("inapplicable"));
         var menus = call.get("/design?kind=MENU&release=" + call.sequence() + "&purpose=" + KnowledgeMcpAuthority.PURPOSE
                 + "&module=" + key);
         result.set("menus", menus.path("menus"));

@@ -216,6 +216,11 @@ public class SystemPacks {
         var profile = new LinkedHashMap<>(facets.getOrDefault(card.versionId(), Map.of()));
         if (card.primaryDomain() != null) profile.put("domain", List.of(card.primaryDomain()));
         if (grants != null) profile.put(QUALIFICATION, List.of(grants.toString()));
+        return applicability(conditions, profile);
+    }
+
+    /** 适用性只使用已确认业务事实。缺少事实时保留待确认，供关系浏览与研究包共用。 */
+    static Applicability applicability(JsonNode conditions, Map<String, List<String>> profile) {
         boolean unknown = false;
         for (var condition : conditions.properties()) {
             if (condition.getValue().isTextual() && "ANY".equals(condition.getValue().asText())) continue;

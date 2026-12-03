@@ -56,4 +56,25 @@
           AND (r.from_day IS NULL OR r.from_day&lt;=UTC_DATE()) AND (r.until_day IS NULL OR UTC_DATE()&lt;r.until_day)
         ORDER BY r.stable_id,r.version_no
     </select>
+    <!-- 从锚点当前精确版本取条件分面，主领域优先于关联领域。 -->
+    <select id="facets" resultType="bizatlas.v2.authority.application.McpCatalogStore$Facet">
+        SELECT t.dimension,t.term_code AS code,
+               JSON_UNQUOTE(JSON_EXTRACT(v.wire_classification,'$.domain')) AS primaryDomain
+        <include refid="member"/>
+        JOIN knowledge_item k ON k.id=rc.item_id AND k.workspace_id=w.id
+        LEFT JOIN version_facet f ON f.version_id=v.id
+        LEFT JOIN taxonomy_term t ON t.id=f.term_id
+        WHERE <include refid="explore"/> AND m.sequence_no=#{exact.sequence}
+            AND k.stable_id=#{exact.knowledgeId} AND v.version_no=#{exact.version} AND v.state&lt;&gt;'WITHDRAWN'
+        ORDER BY t.dimension,t.term_code
+    </select>
+    <!-- 手册取自所选发行的设计集合，仅投影所选系统。 -->
+    <select id="guides" resultType="string">
+        SELECT CAST(JSON_EXTRACT(c.payload,CONCAT('$.teaching.modules.',JSON_QUOTE(#{module}))) AS CHAR)
+        <include refid="manifest"/>
+        JOIN release_collection r ON r.manifest_id=m.id
+        JOIN collection_version c ON c.id=r.collection_id AND c.workspace_id=w.id
+        WHERE <include refid="explore"/> AND m.sequence_no=#{sequence}
+          AND c.collection_key='design.reference' AND c.state&lt;&gt;'WITHDRAWN'
+    </select>
 </mapper>

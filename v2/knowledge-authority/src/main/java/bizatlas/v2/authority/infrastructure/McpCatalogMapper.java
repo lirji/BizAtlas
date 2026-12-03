@@ -13,4 +13,6 @@ interface McpCatalogMapper extends McpCatalogStore {
     @Override List<Domain> domains(@Param("sequence") long sequence);
     @Override List<TopicCount> topicCounts(@Param("sequence") long sequence);
     @Override List<Edge> edges(@Param("exact") ExactKnowledge exact);
+    @Override List<Facet> facets(@Param("exact") ExactKnowledge exact);
+    @Override String guides(@Param("sequence") long sequence, @Param("module") String module);
 }
