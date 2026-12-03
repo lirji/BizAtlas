@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="bizatlas.v2.authority.infrastructure.IssuedDraftBaseMapper">
+    <!-- 作者发行可沿探索清单向后沿用。同一个知识版本仍需在本次请求的精确清单中存在。 -->
+    <select id="available" resultType="bizatlas.v2.authority.application.IssuedDraftBaseStore$Member">
+        SELECT m.sequence_no AS sequence,k.stable_id AS knowledge_id,v.version_no AS version,k.type_code AS type
+        FROM release_manifest m
+        JOIN release_card c ON c.manifest_id=m.id
+        JOIN knowledge_item k ON k.id=c.item_id AND k.workspace_id=m.workspace_id
+        JOIN knowledge_version v ON v.id=c.version_id AND v.item_id=k.id
+        JOIN editor_review r ON r.knowledge_version_id=v.id AND r.workspace_id=m.workspace_id AND r.status='RELEASED'
+        WHERE m.workspace_id=#{workspaceId} AND m.channel='EXPLORE' AND m.sequence_no&gt;=1000000000
+          AND k.stable_id LIKE 'editor.%' AND v.state IN ('DRAFT','IN_REVIEW','PUBLISHED','DEPRECATED')
+          AND (m.sequence_no,k.stable_id,v.version_no) IN
+          <foreach collection="candidates" item="candidate" open="(" separator="," close=")">
+              (#{candidate.sequence},#{candidate.knowledgeId},#{candidate.version})
+          </foreach>
+    </select>
+</mapper>

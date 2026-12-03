@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.UUID;
 
 import bizatlas.draft.DraftContent;
+import bizatlas.v2.production.application.DraftCaller;
 import bizatlas.v2.production.application.DraftReadStore;
 import bizatlas.v2.production.application.DraftReads;
 import jakarta.servlet.DispatcherType;
@@ -52,7 +53,7 @@ class DraftReadApi {
     @GetMapping(CATALOG)
     ResponseEntity<List<Topic>> catalog(@AuthenticationPrincipal Jwt caller, @RequestParam(required = false) String workspace) {
         validateWorkspace(workspace);
-        var catalog = json.readTree(require(reads.catalog(caller.getClaimAsString("iss"), caller.getSubject(), workspace)));
+        var catalog = json.readTree(require(reads.catalog(identity(caller), workspace)));
         var topics = catalog.path("topics").properties().stream().map(topic -> new Topic(topic.getKey(),
                 title(topic.getValue()), topic.getValue().path("domains").properties().stream()
                         .map(domain -> new Domain(domain.getKey(), title(domain.getValue()))).toList())).toList();
@@ -67,7 +68,7 @@ class DraftReadApi {
     @GetMapping(ROOT)
     Listing list(@AuthenticationPrincipal Jwt caller, @RequestParam(required = false) String workspace) {
         validateWorkspace(workspace);
-        var found = require(reads.list(caller.getClaimAsString("iss"), caller.getSubject(), workspace));
+        var found = require(reads.list(identity(caller), workspace));
         return new Listing(found.workspace(), found.drafts().stream().map(draft -> project(draft, json)).toList());
     }
 
@@ -75,7 +76,7 @@ class DraftReadApi {
     @GetMapping(DETAIL)
     Draft detail(@AuthenticationPrincipal Jwt caller, @RequestParam(required = false) String workspace, @PathVariable String id) {
         validateWorkspace(workspace);
-        return project(require(reads.detail(caller.getClaimAsString("iss"), caller.getSubject(), workspace, resourceId(id))), json);
+        return project(require(reads.detail(identity(caller), workspace, resourceId(id))), json);
     }
 
     /** 返回原稿字节，避免共享缓存保留受限草稿。 */
@@ -83,9 +84,12 @@ class DraftReadApi {
     ResponseEntity<byte[]> image(@AuthenticationPrincipal Jwt caller, @RequestParam(required = false) String workspace,
                                  @PathVariable String id, @PathVariable String asset) {
         validateWorkspace(workspace);
-        var png = require(reads.image(caller.getClaimAsString("iss"), caller.getSubject(), workspace,
-                resourceId(id), resourceId(asset)));
+        var png = require(reads.image(identity(caller), workspace, resourceId(id), resourceId(asset)));
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).contentType(MediaType.IMAGE_PNG).body(png.bytes());
+    }
+
+    static DraftCaller identity(Jwt caller) {
+        return new DraftCaller(caller.getClaimAsString("iss"), caller.getSubject(), caller.getTokenValue());
     }
 
     static Draft project(DraftReads.Detail detail, ObjectMapper json) {

@@ -22,6 +22,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authorization.AllAuthoritiesAuthorizationManager;
+import org.springframework.security.authorization.AuthorizationManagers;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -37,6 +38,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
+
+import static org.springframework.security.authorization.AuthorityAuthorizationManager.hasAuthority;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
@@ -287,6 +290,8 @@ class AuthorityApi {
                             .requestMatchers(HttpMethod.POST, HistoryAuthorityApi.VERIFY).access(
                                     AllAuthoritiesAuthorizationManager.hasAllAuthorities(READ_SCOPE, HistoryAuthorityApi.SCOPE))
                             .requestMatchers(HttpMethod.POST, MEMBER_BATCH).hasAuthority(READ_SCOPE)
+                            .requestMatchers(HttpMethod.POST, IssuedDraftBaseApi.PATH).access(AuthorizationManagers.anyOf(
+                                hasAuthority(IssuedDraftBaseApi.DRAFT_READ), hasAuthority(IssuedDraftBaseApi.DRAFT_WRITE)))
                             .requestMatchers(HttpMethod.POST, GovernanceApi.WITHDRAW_PATH).hasAuthority(GovernanceApi.WITHDRAW_SCOPE)
                             .requestMatchers(HttpMethod.POST, GovernanceApi.DECISION_PATH).hasAuthority(GovernanceApi.DECISION_SCOPE)
                             .requestMatchers(HttpMethod.POST, GovernanceApi.RELEASE_PATH).hasAuthority(GovernanceApi.RELEASE_SCOPE)

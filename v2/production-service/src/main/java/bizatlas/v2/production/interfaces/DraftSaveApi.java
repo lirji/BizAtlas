@@ -45,7 +45,7 @@ class DraftSaveApi {
     DraftReadApi.Draft save(@AuthenticationPrincipal Jwt caller, @RequestParam(required = false) String workspace,
                            @PathVariable String id, @RequestBody DraftSaves.Command command) {
         DraftReadApi.validateWorkspace(workspace);
-        var result = saves.save(caller.getClaimAsString("iss"), caller.getSubject(), workspace, DraftReadApi.resourceId(id), command);
+        var result = saves.save(DraftReadApi.identity(caller), workspace, DraftReadApi.resourceId(id), command);
         return DraftReadApi.project(result, json);
     }
 
@@ -58,7 +58,7 @@ class DraftSaveApi {
                               @RequestParam String permissionNote, @RequestParam(required = false) String replaces) throws IOException {
         DraftReadApi.validateWorkspace(workspace);
         var metadata = new DraftReadStore.Image(DraftReadApi.resourceId(asset), caption, alt, reuse, sourceUrl, permissionNote);
-        return DraftReadApi.Image.from(images.attach(caller.getClaimAsString("iss"), caller.getSubject(), workspace,
+        return DraftReadApi.Image.from(images.attach(DraftReadApi.identity(caller), workspace,
                 DraftReadApi.resourceId(id), revision, metadata, replaces == null ? null : DraftReadApi.resourceId(replaces), file.getBytes()));
     }
 

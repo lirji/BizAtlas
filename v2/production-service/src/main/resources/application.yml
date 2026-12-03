@@ -20,6 +20,9 @@ spring:
         jwt:
           issuer-uri: ${BIZATLAS_V2_ISSUER}
           audiences: bizatlas-v2
+bizatlas:
+  production:
+    authority-origin: ${BIZATLAS_V2_AUTHORITY_ORIGIN:}
 mybatis-plus:
   mapper-locations: classpath:/mapper/*.xml
 management:

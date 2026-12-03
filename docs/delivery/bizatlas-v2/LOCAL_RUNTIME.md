@@ -81,7 +81,9 @@ Chromium 以 1360 和 390 像素视口验证隔离 R81 副本。作者新建草�
 
 同时启用 V2 知识读取及管理，授权作者可从精确知识详情进入修订编辑器，使用原始正文、类型、专题、领域和能力层级。保存及送审保留知识标识、版本和发行号。过期分类、错误版本及无权限的读者没有可提交的修订入口。
 
-隔离 R81、Gateway、Production、Authority、Keycloak 及 Chromium 已验证 `cap.shop.lifecycle@2` 的原文预填、同源保存、同作者重读、审核冻结和无权限拒绝，读取与写入均走 V2。运行回执为 `.runtime/bizatlas-v2/business-closure/revision-entry/browser-revision.log`。当前文档的这一批回执覆盖历史 R81，Authority 新发行的跨库交接见[迁移进度](PROGRESS_STATE.md#产品业务迁移统计)。
+隔离 R81、Gateway、Production、Authority、Keycloak 及 Chromium 已验证 `cap.shop.lifecycle@2` 的原文预填、同源保存、同作者重读、审核冻结和无权限拒绝，读取与写入均走 V2。运行回执为 `.runtime/bizatlas-v2/business-closure/revision-entry/browser-revision.log`。
+
+另在两个独立 MySQL 副本，以同一知识编号完成连续五次探索发行。验证新基准、幂等保存、类型和发行匹配、双库角色、工作区隔离、Authority 不可用后恢复和基准撤回。并行批准的稿件中，过期基准发行返回 409，发行头与 Outbox 保持原水位。旧版 PNG 保留原字节，新发行只返回本版图片。64 项 HTTP 断言及 4.07 秒超时回执见 `.runtime/bizatlas-v2/business-closure/draft-base-handoff/exact-base-f7030378/`。作者提取原文、继承内容和历史附件均可从准确的起草基准回查。 [配置与迁移](../../../v2/README.md)
 
 ### 图片替换与发行验收
 

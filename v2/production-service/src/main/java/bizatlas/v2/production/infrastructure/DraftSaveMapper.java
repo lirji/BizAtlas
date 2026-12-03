@@ -18,7 +18,7 @@ interface DraftSaveMapper extends DraftSaveStore {
 
     @Override
     int create(@Param("scope") Scope scope, @Param("id") String id, @Param("base") Long base,
-               @Param("release") Long release, @Param("payload") String payload);
+               @Param("release") Long release, @Param("authority") Base authority, @Param("payload") String payload);
 
     @Override
     int advance(@Param("scope") Scope scope, @Param("id") String id, @Param("revision") long revision,

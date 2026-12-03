@@ -129,6 +129,8 @@ python3 v2/scripts/aggregate-openapi.py \
 
 修订冲突返回 409，工作稿或基准缺失返回 404，无效输入返回 400，事务失败返回 503。成功保存与审计一起提交。写入默认关闭，启用时要求独立 `bizatlas_v2_production_write_*` 回环库。 [R81 写入证据](SHADOW_VERIFICATION.md#工作草稿保存演练)
 
+由 Authority 新发行的编辑知识在 Production 保存精确 `id`、`version` 和 `release`。仅 `reference` 工作区允许这类基准。Production 持原调用者凭证，经 `POST /api/v2/knowledge/reference/governance/draft-bases/verify` 一次复核最多 100 项基准。权威复核当前管理员资格、探索清单、编辑发行状态和类型。Production 在本地事务外完成远程复核，提交后和后续披露前重新检查。缺失或撤回返回 404，失权返回 403，依赖不可用返回 503。审核接收与探索发行在 Authority 独立复核基准。
+
 `PUT /api/v2/production/drafts/{id}/images/{asset}` 需要作者的 `production.draft.write` 及工作区管理员资格。multipart 表单提交 `revision`、`file`、`caption`、`alt`、`reuse`、`permissionNote` 及适用的 `sourceUrl`。传入可选 `replaces` 时，以新 UUID 取代同一草稿中仍使用的旧 UUID。PNG 上限 2 MiB、边长 4096 像素，每稿最多八张有效图片。使用许可沿用 `ORIGINAL`、`LICENSED`，后者需要 HTTPS 来源。相同 PNG、元数据及替换关系重放返回原结果。素材标识冲突、已被并发替换或首次上传遇到修订变化返回 409。新图片、旧关联及审计同事务保存，已冻结发行继续读取其原图。送审核验当前工作修订和完整有效图片集合。
 
 ## 浏览器知识管理

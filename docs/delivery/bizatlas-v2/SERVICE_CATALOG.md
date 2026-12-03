@@ -19,7 +19,7 @@ Authority 的治理 Outbox、Search 的撤回标记与 Graph 的 Inbox 实测同
 | Gateway `v2/gateway` | 接入、身份验证、路由、保护及隔离浏览器会话 | 无业务库，限流状态在 Caffeine 或专用 Redis 前缀 | `/api/v2/web`、目录、搜索、图谱、资源、权威发行头和助手允许列表。知识管理经显式路由到 Production 和 Authority，知识使用到 Authority。依赖 Keycloak、Nacos 和 V2 业务服务。[网关契约](CONTRACTS.md#本机参考网关) | 不生产或消费业务领域事件 |
 | Catalog `v2/catalog-service` | 知识编排。固定发行目录与模块查询 | MySQL 目录投影及来源摘要，可用固定输入重建。词表的完整权威链路仍在知识上下文 | 目录模块详情与候选，供 Gateway 与搜索的 MySQL 基线。缓存固定发行数据，已装载发行的空结果可短时留在本机 | 固定快照导入，后续发行事件接入待验证 |
 | Knowledge Authority `v2/knowledge-authority` | 知识中心、关系和来源、治理发行、应用成员权 | 独立 MySQL 影子库。权威事务拥有审核、清单和成员、撤回、策略 epoch、审计和 Outbox | 精确用途和成员、专题地图、流程、正文、历史、冻结发行媒体、设计目录、授权研究包、图谱与公式供给，以及送审、批准、退回、发布和撤回。依赖 Production 的冻结输入。[知识使用](CONTRACTS.md#浏览器知识使用) · [权威契约](CONTRACTS.md#权威精确成员检查) | 校验并发送发布和撤回事件。隔离维护命令可回放已确认原事件，或按同一 UUID 恢复耗尽的未确认出箱 |
-| Production `v2/production-service` | 作者工作草稿和生产修订 | 独立生产影子库。草稿、附件、基准归本上下文，冻结审核副本由权威保存 | 草稿读取、保存、附图及送审输入。权威用授权 HTTP 读取精确工作修订。[草稿接口](CONTRACTS.md#生产工作草稿) | 当前走同步送审交接，事件待建设 |
+| Production `v2/production-service` | 作者工作草稿和生产修订 | 独立生产影子库。保存草稿、附件及精确基准引用，已发行版本和冻结审核副本由 Authority 保存 | 草稿读取、保存、附图、替换及送审输入。新发行基准用当前作者凭证向 Authority 复核，Authority 用授权 HTTP 读取精确工作修订。[草稿接口](CONTRACTS.md#生产工作草稿) | 当前走同步送审交接，事件待建设 |
 | Planning `v2/planning-service` | 项目选型、方案及修订 | 独立规划影子库。项目、成员与方案快照归本上下文 | 创建、读取、修订、历史，保留精确知识引用。[规划接口](CONTRACTS.md#规划与历史修订) | 当前无已验事件 |
 | Search `v2/search-service` | 搜索投影与历史召回 | ES 全文和模块索引、独立本机 Lucene 目录。MySQL 权威内容由服务调用复核 | 目录检索和 `/api/v2/search/reference/releases/{sequence}/knowledge`。依赖 Authority、Catalog，启用向量时用本机 Ollama | 支持启用独立索引保存声明、完成回执和解码失败定位。持久化成功后确认 Broker 位点 |
 | Graph `v2/graph-projection` | 知识关系和路径投影 | Neo4j 拓扑、版本和消费信息。边的实际有效性由权威复验 | 路径、重建、状态、消费，读取权威图谱和逐边校验。[图谱接口](CONTRACTS.md#在线图谱) | 发布回执与图谱同事务。撤回通过权威确证后保存失效标记与 Inbox。可启用 Neo4j 治理死信 |

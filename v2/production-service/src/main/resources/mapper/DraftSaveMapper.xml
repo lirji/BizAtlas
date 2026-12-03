@@ -16,8 +16,10 @@
           AND author_account_id=#{scope.authorId} AND id=#{id})
     </select>
     <insert id="create">
-        INSERT INTO knowledge_draft(id,workspace_id,author_account_id,base_version_id,base_release,revision,payload,saved_at)
+        INSERT INTO knowledge_draft(id,workspace_id,author_account_id,base_version_id,base_release,
+          authority_base_id,authority_base_version,authority_base_release,revision,payload,saved_at)
         VALUES(#{id},#{scope.workspaceId},#{scope.authorId},#{base,jdbcType=BIGINT},#{release,jdbcType=INTEGER},
+          #{authority.id,jdbcType=VARCHAR},#{authority.version,jdbcType=INTEGER},#{authority.release,jdbcType=INTEGER},
           1,CAST(#{payload} AS JSON),UTC_TIMESTAMP(6))
     </insert>
     <update id="advance">

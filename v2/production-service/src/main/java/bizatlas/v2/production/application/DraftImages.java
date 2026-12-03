@@ -33,15 +33,9 @@ public class DraftImages {
     }
 
     /** 先核对草稿可见性，再在事务外解码。替换只改变当前草稿关联，旧素材不会被覆盖。 */
-    public Image attach(String issuer, String subject, String workspace, String id, long revision, Image metadata,
+    public Image attach(DraftCaller caller, String workspace, String id, long revision, Image metadata,
                         String replaces, byte[] bytes) {
-        var allowed = queries.detail(issuer, subject, workspace, id);
-        switch (allowed.decision()) {
-            case FORBIDDEN -> throw new Rejected(Reason.FORBIDDEN);
-            case MISSING -> throw new Rejected(Reason.MISSING);
-            case UNAVAILABLE -> throw new Rejected(Reason.UNAVAILABLE);
-            case FOUND -> { }
-        }
+        var allowed = DraftSaves.requireReadable(queries.detail(caller, workspace, id));
         Image image = checked(metadata);
         if (image.id().equals(replaces)) throw new Rejected(Reason.IMAGE_INVALID);
         byte[] png;
@@ -51,7 +45,7 @@ public class DraftImages {
             throw new Rejected(Reason.IMAGE_INVALID, invalid);
         }
         byte[] hash = digest(image, png);
-        return transactions.withWriter(issuer, subject, workspace, scope -> {
+        var attached = transactions.withWriter(caller, workspace, scope -> {
             var draft = reads.draft(scope, id);
             if (draft == null) throw new Rejected(Reason.MISSING);
             var replaced = replaces == null ? null : writes.imageState(scope, id, replaces);
@@ -76,6 +70,8 @@ public class DraftImages {
             DraftSaves.requireOne(writes.auditImage(scope, id, image.id(), replaces));
             return image;
         });
+        if (allowed.draft().authorityBase()) DraftSaves.requireReadable(queries.detail(caller, workspace, id));
+        return attached;
     }
 
     private static Image checked(Image image) {

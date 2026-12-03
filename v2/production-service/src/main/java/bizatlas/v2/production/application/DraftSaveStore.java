@@ -17,7 +17,7 @@ public interface DraftSaveStore {
     boolean exists(Scope scope, String id);
 
     /** 在作者边界内保存首个工作修订。 */
-    int create(Scope scope, String id, Long base, Long release, String payload);
+    int create(Scope scope, String id, Long base, Long release, Base authority, String payload);
 
     /** 编辑时只更新仍符合理解的工作修订。 */
     int advance(Scope scope, String id, long revision, String payload);

@@ -4,6 +4,7 @@
 
 | 版本 | 变更入口 |
 | --- | --- |
+| V2.0 新发行知识修订 | [跨库精确基准、撤回与竞争发行回执](docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#从已发行知识起草) |
 | V2.0 历史发行修订入口 | [精确起草、保存重读及审核冻结](docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#从已发行知识起草) |
 | V2.0 发行媒体迁移 | [草稿图片替换、发行原图、导出撤回及对象恢复](docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#图片替换与发行验收) |
 | V2.0 知识使用端收尾 | [地图授权研究包、正式用途详情及产品设计参考](docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#知识使用端收尾验收) · [单写者切换策略](docs/delivery/bizatlas-v2/MIGRATION_PLAN.md#切流预演与回退顺序) |

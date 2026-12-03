@@ -28,8 +28,10 @@
         ORDER BY w.space_type='PERSONAL' DESC,w.id LIMIT 1
     </select>
     <sql id="draftProjection">
-        SELECT d.id,d.revision,CAST(d.payload AS CHAR) AS payload,k.stable_id AS base_id,
-               v.version_no AS base_version,d.base_release
+        SELECT d.id,d.revision,CAST(d.payload AS CHAR) AS payload,JSON_UNQUOTE(JSON_EXTRACT(d.payload,'$.type')) AS type,
+               COALESCE(d.authority_base_id,k.stable_id) AS base_id,
+               COALESCE(d.authority_base_version,v.version_no) AS base_version,
+               COALESCE(d.authority_base_release,d.base_release) AS base_release,d.authority_base_id IS NOT NULL AS authority_base
         FROM knowledge_draft d
           LEFT JOIN knowledge_version v ON v.id=d.base_version_id
           LEFT JOIN knowledge_item k ON k.id=v.item_id

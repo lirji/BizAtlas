@@ -5,6 +5,7 @@ import bizatlas.contract.error.ErrorCode;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Objects;
+import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.function.Function;
 
@@ -24,14 +25,20 @@ import tools.jackson.databind.ObjectMapper;
 @ConditionalOnProperty(name = "bizatlas.production.draft-write-enabled", havingValue = "true")
 public class DraftSaves {
     private static final Pattern KNOWLEDGE_ID = Pattern.compile("[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+");
+    private static final long MAX_EXACT_NUMBER = 0xffff_ffffL;
     private final DraftReadStore reads;
     private final DraftSaveStore writes;
+    private final DraftReads queries;
+    private final DraftBaseLookup bases;
     private final ObjectMapper json;
     private final TransactionTemplate transaction;
 
-    public DraftSaves(DraftReadStore reads, DraftSaveStore writes, ObjectMapper json, PlatformTransactionManager manager) {
+    public DraftSaves(DraftReadStore reads, DraftSaveStore writes, DraftReads queries, DraftBaseLookup bases,
+                       ObjectMapper json, PlatformTransactionManager manager) {
         this.reads = reads;
         this.writes = writes;
+        this.queries = queries;
+        this.bases = bases;
         this.json = json;
         transaction = new TransactionTemplate(manager);
         transaction.setIsolationLevel(TransactionDefinition.ISOLATION_READ_COMMITTED);
@@ -39,15 +46,21 @@ public class DraftSaves {
     }
 
     /** 草稿变更不改变已发行内容，借用策略锁串行处理同版授权和基准状态。 */
-    public Detail save(String issuer, String subject, String workspace, String id, Command command) {
+    public Detail save(DraftCaller caller, String workspace, String id, Command command) {
         var content = DraftContentRules.checked(command.content());
         Base base = command.base();
         if (command.revision() < 0 || (base != null && (base.id() == null || base.id().length() > 191
-                || !KNOWLEDGE_ID.matcher(base.id()).matches() || base.version() < 1 || base.release() < 1))) {
+                || !KNOWLEDGE_ID.matcher(base.id()).matches() || base.version() < 1 || base.version() > MAX_EXACT_NUMBER
+                || base.release() < 1 || base.release() > MAX_EXACT_NUMBER))) {
             throw new Rejected(Reason.INVALID);
         }
+        Base authority = base != null && base.authorityEdition() ? base : null;
+        if (authority != null) requireAuthorityBase(caller, workspace, authority, content.type());
         String payload = json.writeValueAsString(content);
-        return withWriter(issuer, subject, workspace, scope -> {
+        var result = withWriter(caller, workspace, scope -> {
+            if (authority != null && !DraftBaseLookup.REFERENCE_WORKSPACE.equals(scope.workspaceKey())) {
+                throw new Rejected(Reason.MISSING);
+            }
             var current = reads.draft(scope, id);
             // 网络中断后作者可能重发已提交内容。同一基准和规范正文可回读当前修订，避免制造新修订。
             if (current != null && Objects.equals(base, current.base())
@@ -63,11 +76,11 @@ public class DraftSaves {
                     throw new Rejected(Reason.MISSING);
                 }
                 // 基准保留具体发行和知识版本，保证草稿后续送审和历史核对能够回到同一引用。
-                Long origin = base == null ? null : writes.visibleBase(scope, base, content.type());
-                if (base != null && origin == null) {
+                Long origin = base == null || authority != null ? null : writes.visibleBase(scope, base, content.type());
+                if (base != null && authority == null && origin == null) {
                     throw new Rejected(Reason.MISSING);
                 }
-                requireOne(writes.create(scope, id, origin, base == null ? null : base.release(), payload));
+                requireOne(writes.create(scope, id, origin, origin == null ? null : base.release(), authority, payload));
             } else if (!Objects.equals(base, current.base())
                     || !content.type().equals(json.readTree(current.payload()).path("type").asText())
                     || writes.advance(scope, id, command.revision(), payload) != 1) {
@@ -80,12 +93,27 @@ public class DraftSaves {
             requireOne(writes.audit(scope, id, id + "@" + saved.revision()));
             return new Detail(saved, reads.images(scope, id));
         });
+        // 两个服务的事务独立。若保存时权威基准失效，工作行保留给恢复处理，不披露提交结果。
+        if (authority != null) requireReadable(queries.detail(caller, workspace, id));
+        return result;
+    }
+
+    private void requireAuthorityBase(DraftCaller caller, String workspace, Base base, String type) {
+        if (!requireReadable(queries.referenceEditor(caller, workspace))) throw new Rejected(Reason.MISSING);
+        var checked = bases.verify(caller, Set.of(base));
+        switch (checked.decision()) {
+            case FORBIDDEN -> throw new Rejected(Reason.FORBIDDEN);
+            case UNAVAILABLE -> throw new Rejected(Reason.UNAVAILABLE);
+            case CHECKED -> {
+                if (!type.equals(checked.allowed().get(base))) throw new Rejected(Reason.MISSING);
+            }
+        }
     }
 
     /** 图片和正文共用策略锁，保证失权与工作稿变更按同一顺序处理。 */
-    <T> T withWriter(String issuer, String subject, String workspace, Function<DraftReadStore.Scope, T> command) {
-        byte[] issuingBytes = issuer == null ? new byte[0] : issuer.getBytes(StandardCharsets.UTF_8);
-        byte[] subjectBytes = subject == null ? new byte[0] : subject.getBytes(StandardCharsets.UTF_8);
+    <T> T withWriter(DraftCaller caller, String workspace, Function<DraftReadStore.Scope, T> command) {
+        byte[] issuingBytes = caller.issuer() == null ? new byte[0] : caller.issuer().getBytes(StandardCharsets.UTF_8);
+        byte[] subjectBytes = caller.subject() == null ? new byte[0] : caller.subject().getBytes(StandardCharsets.UTF_8);
         if (issuingBytes.length < 1 || issuingBytes.length > 512 || subjectBytes.length < 1 || subjectBytes.length > 255) {
             throw new Rejected(Reason.FORBIDDEN);
         }
@@ -97,6 +125,15 @@ public class DraftSaves {
             }
             return command.apply(scope);
         }));
+    }
+
+    static <T> T requireReadable(DraftReads.Read<T> read) {
+        return switch (read.decision()) {
+            case FOUND -> read.value();
+            case FORBIDDEN -> throw new Rejected(Reason.FORBIDDEN);
+            case MISSING -> throw new Rejected(Reason.MISSING);
+            case UNAVAILABLE -> throw new Rejected(Reason.UNAVAILABLE);
+        };
     }
 
     static void requireOne(int rows) {
