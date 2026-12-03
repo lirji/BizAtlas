@@ -1,0 +1,119 @@
+package bizatlas.v2.authority.application;
+
+import static bizatlas.v2.authority.domain.WorkspaceAccountErrorCode.*;
+import static java.nio.charset.StandardCharsets.UTF_8;
+
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.List;
+import java.util.UUID;
+
+import bizatlas.contract.error.BusinessException;
+import bizatlas.contract.error.SystemException;
+import bizatlas.v2.authority.application.GovernanceRepository.Administrator;
+import bizatlas.v2.authority.domain.IdentitySubject;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Transactional;
+
+/** 根据真实身份绑定提供空间目录，并用与知识披露相同的策略栅栏改变参考读者授权。 */
+@Service
+public class WorkspaceAccounts {
+    private static final int PAGE_SIZE = 50;
+    private static final int MAX_KEY_LENGTH = 191;
+    private final WorkspaceAccountStore store;
+    private final GovernanceRepository governance;
+
+    public WorkspaceAccounts(WorkspaceAccountStore store, GovernanceRepository governance) {
+        this.store = store;
+        this.governance = governance;
+    }
+
+    /** 只返回本人及可见空间，绑定存在但没有授权空间时返回空页。 */
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public AccountSpaces profile(IdentitySubject subject, String after, boolean readerScope) {
+        String cursor = cursor(after);
+        store.currentEpoch();
+        var account = store.boundAccount(subject);
+        if (account == null) throw new BusinessException(UNBOUND);
+        var spaces = store.spaces(account.id(), cursor, PAGE_SIZE + 1);
+        boolean manage = readerScope && governance.administrator(subject) != null;
+        return new AccountSpaces(account.login(), firstPage(spaces),
+                spaces.size() > PAGE_SIZE ? spaces.get(PAGE_SIZE - 1).key() : null, manage);
+    }
+
+    /** 只给已绑定且当前有参考空间管理权的人员显示现有全空间读者。 */
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public Readers readers(IdentitySubject subject, String after) {
+        String cursor = cursor(after);
+        long epoch = store.currentEpoch();
+        var actor = administrator(subject);
+        var readers = store.readers(actor.workspaceId(), cursor, PAGE_SIZE + 1);
+        return new Readers(firstPage(readers), readers.size() > PAGE_SIZE ? readers.get(PAGE_SIZE - 1) : null, epoch);
+    }
+
+    /** 同键重放恢复审计结果。新命令只在当前业务状态改变时推进策略修订。 */
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public ReaderChange setReader(IdentitySubject subject, UUID commandKey, String login, Boolean granted) {
+        if (commandKey == null || granted == null || login == null || login.isBlank()) {
+            throw new BusinessException(INVALID_REQUEST);
+        }
+        String targetLogin = cursor(login.strip());
+        String key = commandKey.toString();
+        byte[] digest = digest(targetLogin, granted);
+        // 先锁共同策略行，再复核操作者与目标。失权的操作者也不能读出旧命令回执。
+        long epoch = governance.lockPolicy();
+        var actor = administrator(subject);
+        var previous = store.previous(actor, key);
+        if (previous != null) {
+            if (!MessageDigest.isEqual(previous.requestSha(), digest)) throw new BusinessException(CONFLICT);
+            return new ReaderChange(targetLogin, previous.granted(), previous.changed(), previous.policyEpoch());
+        }
+        var target = store.readerTarget(actor, subject.issuer(), targetLogin);
+        if (target == null || target.administrator() || target.accountId() == actor.accountId()
+                || (granted && !target.grantable()) || (!target.grantable() && !target.reader())) {
+            throw new BusinessException(READER_NOT_FOUND);
+        }
+        boolean changed = target.reader() != granted;
+        if (changed) {
+            int updated = granted ? store.grantReader(actor.workspaceId(), target.accountId())
+                    : store.revokeReader(actor.workspaceId(), target.accountId());
+            if (updated != 1 || store.advancePolicy() != 1) throw new SystemException(UNAVAILABLE);
+            epoch++;
+        }
+        var receipt = new ReaderChange(targetLogin, granted, changed, epoch);
+        if (store.audit(actor, key, digest, receipt) != 1) throw new SystemException(UNAVAILABLE);
+        return receipt;
+    }
+
+    private Administrator administrator(IdentitySubject subject) {
+        var actor = governance.administrator(subject);
+        if (actor == null) throw new BusinessException(FORBIDDEN);
+        return actor;
+    }
+
+    private static String cursor(String value) {
+        if (value != null && (value.isBlank() || value.codePointCount(0, value.length()) > MAX_KEY_LENGTH
+                || value.codePoints().anyMatch(Character::isISOControl))) {
+            throw new BusinessException(INVALID_REQUEST);
+        }
+        return value;
+    }
+
+    private static <T> List<T> firstPage(List<T> rows) {
+        return List.copyOf(rows.subList(0, Math.min(PAGE_SIZE, rows.size())));
+    }
+
+    private static byte[] digest(String login, boolean granted) {
+        try {
+            return MessageDigest.getInstance("SHA-256").digest((login + "\n" + granted).getBytes(UTF_8));
+        } catch (NoSuchAlgorithmException error) {
+            throw new SystemException(UNAVAILABLE, UNAVAILABLE.message(), error);
+        }
+    }
+
+    public record Space(String key, String name, String type, String role) {}
+    public record AccountSpaces(String login, List<Space> spaces, String nextAfter, boolean canManageReferenceReaders) {}
+    public record Readers(List<String> logins, String nextAfter, long policyEpoch) {}
+    public record ReaderChange(String login, boolean granted, boolean changed, long policyEpoch) {}
+}

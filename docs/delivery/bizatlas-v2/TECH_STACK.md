@@ -62,6 +62,8 @@
 
 MCP SDK、Neo4j、Elasticsearch、MySQL、HTTP 客户端及 JSON 契约补充了实际 STDIO 注册、精确授权读取、全文分页隔离、撤回和服务重启的回执。实际在线发行、独立搜索质量与平台负载沿现有口径验收。 [MCP 实测](ASSISTANT_VERIFICATION.md#mcp-只读工具)
 
+账号目录与参考空间读者管理补充 Keycloak、MySQL 策略事务、Spring Security、Gateway、CSRF 和 Resource 精确权限复验的实际证据。完整团队授权和跨实例再按平台门禁验收。 [账号验收](LOCAL_RUNTIME.md#浏览器账号与参考空间权限)
+
 ## 技术栈明细
 
 能力树收尾补充 React、TypeScript、Ant Design、TanStack Query、React Router、Playwright、Keycloak、Gateway、MyBatis 和 MySQL 的业务回执。范围为隔离发行、筛选与焦点、精确历史、撤回、失权和依赖恢复。各维护单元继续按原行列出的全角色、依赖拓扑及容量验收，统计为 L3 一项、L4 四十七项、L5 六项。 [能力树收尾验收](LOCAL_RUNTIME.md#能力树收尾验收)

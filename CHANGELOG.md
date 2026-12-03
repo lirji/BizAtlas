@@ -4,6 +4,7 @@
 
 | 版本 | 变更入口 |
 | --- | --- |
+| V2.0 账号与参考空间权限 | [账号目录、读者授撤和资源权限复验](docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#浏览器账号与参考空间权限) |
 | V2.0 建设工作台迁移 | [任务与批次、精确草稿、发行验收和历史](docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#浏览器建设工作台) |
 | V2.0 MCP 知识工具迁移 | [原八项工具、精确全文分页及 V2 图谱与公式](docs/delivery/bizatlas-v2/ASSISTANT_VERIFICATION.md#mcp-只读工具) |
 | V2.0 批量知识导入导出 | [精确校验、草稿部分成功、恢复及授权回执](docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#浏览器批量导入导出) |

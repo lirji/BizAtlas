@@ -67,6 +67,12 @@ docker compose --env-file /path/to/restricted.env -f v2/runtime/compose.yaml dow
 
 1360 和 390 像素视口实际走查，窄屏无横向滚动，表单可使用键盘。真实停止目录服务后页面显示暂不可用，旧回执收起。服务恢复后重试取得同一摘要。容器身份服务的冷启动及租户导入超出本机演练预算，原生发行使用独立的本机身份库完成浏览器联调。运行证据为 `.runtime/bizatlas-v2/browser-preview-r81.log`、同名 `-receipt.json` 及 `browser-preview-verification/` 中的桌面与窄屏截图。
 
+## 浏览器账号与参考空间权限
+
+V2 `/account` 通过 Authority 回读绑定主体的当前账号及个人、团队和参考空间角色。开启参考成员管理后，具备 `identity.workspace.manage` 且持续拥有参考空间管理权的用户可操作已绑定账号的全局读者资格。权限、策略修订与审计在同一事务提交。
+
+隔离 R81、Keycloak、Authority、Gateway、Resource、真实 PNG 及 Chromium 验证登录回跳、窄屏、退出、未绑定及异空间拒绝。注入审计失败后授权和策略修订一同回滚。同一 Cookie 和 Bearer 对精确成员与 PNG 依次返回 403、200、403，成功图像与原件摘要一致。撤销后重放原授权命令只返回原回执，个人及团队授权保留。运行日志 `.runtime/bizatlas-v2/business-closure/workspace-account/verify-final.log`，回执在 `r81-d473486b/`。 [账号配置](../../../v2/README.md)
+
 ## 浏览器知识管理
 
 保留 V1 日常地址，V2 知识管理使用隔离前端端口和专用 OIDC 客户端。网关启用 `local-static,browser-preview` 及 `BIZATLAS_V2_WEB_GOVERNANCE_ENABLED=true`。设置同源回调、`BIZATLAS_V2_PRODUCTION_ORIGIN` 及已有 Authority 地址。生产服务使用隔离写库并开启草稿写入，知识权威使用独立治理库并开启治理和送审，设置 `BIZATLAS_V2_REVIEW_PRODUCTION_ORIGIN` 指向同一生产服务。

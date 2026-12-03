@@ -53,6 +53,8 @@ bizatlas:
   gateway:
     web-governance-enabled: ${BIZATLAS_V2_WEB_GOVERNANCE_ENABLED:false}
     web-reading-enabled: ${BIZATLAS_V2_WEB_READING_ENABLED:false}
+    web-account-enabled: ${BIZATLAS_V2_WEB_ACCOUNT_ENABLED:false}
+    web-workspace-readers-enabled: ${BIZATLAS_V2_WEB_WORKSPACE_READERS_ENABLED:false}
     web-planning-enabled: ${BIZATLAS_V2_WEB_PLANNING_ENABLED:false}
     web-planning-write-enabled: ${BIZATLAS_V2_PLANNING_WRITE_ENABLED:false}
     planning-origin: ${BIZATLAS_V2_PLANNING_ORIGIN:http://127.0.0.1:18822}

@@ -139,6 +139,10 @@ V2 浏览器从同源 `/api/v2/web/planning` 请求能力、项目列表和精�
 
 `PUT /api/v2/production/drafts/{id}/images/{asset}` 需要作者的 `production.draft.write` 及工作区管理员资格。multipart 表单提交 `revision`、`file`、`caption`、`alt`、`reuse`、`permissionNote` 及适用的 `sourceUrl`。传入可选 `replaces` 时，以新 UUID 取代同一草稿中仍使用的旧 UUID。PNG 上限 2 MiB、边长 4096 像素，每稿最多八张有效图片。使用许可沿用 `ORIGINAL`、`LICENSED`，后者需要 HTTPS 来源。相同 PNG、元数据及替换关系重放返回原结果。素材标识冲突、已被并发替换或首次上传遇到修订变化返回 409。新图片、旧关联及审计同事务保存，已冻结发行继续读取其原图。送审核验当前工作修订和完整有效图片集合。
 
+## 浏览器账号与参考空间权限
+
+同源 `/api/v2/web/account/workspaces` 使用当前会话的主体读取 Authority `/api/v2/account/workspaces`，支持 `after` 续页。开启成员管理后，同源及 Authority 均开放相对路径 `/account/reference/readers` 的 `GET`、`PUT`。写请求提交 `Idempotency-Key`、登录标识 `login`、期望读者资格 `granted`，浏览器另外提交 CSRF。Authority 同时核对 `identity.workspace.manage` 和当前参考空间管理员资格。当前所有者、管理员及其他工作区的资格不受命令影响。 [账号验收](LOCAL_RUNTIME.md#浏览器账号与参考空间权限)
+
 ## 浏览器知识管理
 
 隔离网关启用 `BIZATLAS_V2_WEB_GOVERNANCE_ENABLED=true` 时，OIDC 登录后进入 `/manage`。同源 `/api/v2/web/governance` 开放工作稿分类、读写和图片、批量导入、送审及作者审核历史、审核读取和图片、批准或退回、发行及撤回。浏览器写请求提交会话 CSRF 令牌，送审及治理命令还须以 UUID 作为 `Idempotency-Key`。网关向生产和知识权威转交原用户的服务端令牌，两端各校验 scope、当前身份和空间权限。生产操作使用 `reference` 工作区。成功的 JSON 或图片响应禁用缓存，失败返回业务状态，依赖超时或连接失败返回 503。 [运行配置](LOCAL_RUNTIME.md#浏览器知识管理)

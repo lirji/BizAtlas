@@ -46,7 +46,9 @@ const BrowserReference = import.meta.env.DEV && import.meta.env.VITE_BIZATLAS_V2
   ? lazy(() => import("./v2-reference-preview")) : null;
 const BrowserGovernance = import.meta.env.VITE_BIZATLAS_V2_GOVERNANCE === "true"
   ? lazy(() => import("./v2-governance")) : null;
-const BrowserReading = import.meta.env.VITE_BIZATLAS_V2_READING === "true"
+const browserReadingEnabled = import.meta.env.VITE_BIZATLAS_V2_READING === "true";
+const browserAccountEnabled = import.meta.env.VITE_BIZATLAS_V2_ACCOUNT === "true";
+const BrowserReading = browserReadingEnabled || browserAccountEnabled
   ? lazy(() => import("./v2-reading")) : null;
 const browserPlanning = import.meta.env.VITE_BIZATLAS_V2_PLANNING === "true";
 const browserAssistantHistory = import.meta.env.VITE_BIZATLAS_V2_ASSISTANT_HISTORY === "true";
@@ -409,15 +411,15 @@ function Entry() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   useEffect(() => {
-    if ((!BrowserReading && !BrowserGovernance) || (pathname !== "/map/atlas" && pathname !== "/manage")) return;
+    if ((!BrowserReading && !BrowserGovernance) || (pathname !== "/map/atlas" && pathname !== "/manage" && pathname !== "/account")) return;
     const key = "bizatlas-v2-reading-return";
     const target = sessionStorage.getItem(key);
     sessionStorage.removeItem(key);
-    if (target && /^\/(?:design|plan|assistant|workbench|manage\/tasks|(?:map|knowledge|domains)\/[a-z0-9./-]+)(?:\?[^#]*)?(?:#[a-zA-Z0-9_-]+)?$/.test(target)) navigate(target, { replace: true });
+    if (target && /^\/(?:account|design|plan|assistant|workbench|manage\/tasks|(?:map|knowledge|domains)\/[a-z0-9./-]+)(?:\?[^#]*)?(?:#[a-zA-Z0-9_-]+)?$/.test(target)) navigate(target, { replace: true });
   }, [navigate, pathname]);
-  if (BrowserReading && (pathname === "/map" || pathname === "/design" || (browserPlanning && pathname === "/plan")
+  if (BrowserReading && ((browserAccountEnabled && pathname === "/account") || browserReadingEnabled && (pathname === "/map" || pathname === "/design" || (browserPlanning && pathname === "/plan")
       || (browserAssistantHistory && pathname === "/assistant")
-      || pathname.startsWith("/map/") || pathname.startsWith("/knowledge/") || pathname.startsWith("/domains/"))) {
+      || pathname.startsWith("/map/") || pathname.startsWith("/knowledge/") || pathname.startsWith("/domains/")))) {
     return <Suspense fallback={<LoadingState message="正在连接 V2 网关…" />}><BrowserReading /></Suspense>;
   }
   if (BrowserGovernance && (pathname === "/workbench" || pathname === "/manage" || pathname.startsWith("/manage/"))) {
@@ -427,7 +429,7 @@ function Entry() {
     return <Suspense fallback={<LoadingState message="正在连接 V2 网关…" />}><BrowserReference /></Suspense>;
   }
   if (BrowserReading || BrowserGovernance) {
-    return <Navigate replace to={BrowserReading ? "/map/atlas" : "/manage"} />;
+    return <Navigate replace to={browserReadingEnabled ? "/map/atlas" : BrowserGovernance ? "/manage" : "/account"} />;
   }
   return <App />;
 }

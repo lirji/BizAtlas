@@ -49,6 +49,8 @@ class BrowserPreviewSecurity {
             @Value("${BIZATLAS_V2_WEB_ASSISTANT_ENABLED:false}") boolean assistant,
             @Value("${" + GOVERNANCE_ENABLED + ":false}") boolean governance,
             @Value("${" + READING_ENABLED + ":false}") boolean reading,
+            @Value("${" + BrowserAccount.ENABLED + ":false}") boolean account,
+            @Value("${" + BrowserAccount.MANAGEMENT_ENABLED + ":false}") boolean workspaceReaders,
             @Value("${" + PLANNING_ENABLED + ":false}") boolean planning,
             @Value("${" + PLANNING_WRITE_ENABLED + ":false}") boolean planningWrites,
             @Value("${" + BrowserAssistantHistory.ENABLED + ":false}") boolean history,
@@ -78,6 +80,10 @@ class BrowserPreviewSecurity {
             scopes.add("knowledge.membership.read");
             if (referenceRoutes) scopes.add("knowledge.search.read");
             if (referenceRoutes && researchMedia) scopes.add("resource.reference.read");
+        }
+        if (account) {
+            scopes.add("knowledge.membership.read");
+            if (workspaceReaders) scopes.add(BrowserAccount.MANAGEMENT_SCOPE);
         }
         if (planning) {
             scopes.add(BrowserPlanning.READ_SCOPE);
@@ -113,6 +119,8 @@ class BrowserPreviewSecurity {
                                         WebSessionServerOAuth2AuthorizedClientRepository clients,
                                         @Value("${" + GOVERNANCE_ENABLED + ":false}") boolean governance,
                                         @Value("${" + READING_ENABLED + ":false}") boolean reading,
+                                        @Value("${" + BrowserAccount.ENABLED + ":false}") boolean account,
+                                        @Value("${" + BrowserAccount.MANAGEMENT_ENABLED + ":false}") boolean workspaceReaders,
                                         @Value("${" + PLANNING_ENABLED + ":false}") boolean planning,
                                         @Value("${" + PLANNING_WRITE_ENABLED + ":false}") boolean planningWrites,
                                         @Value("${" + BrowserAssistantHistory.ENABLED + ":false}") boolean history,
@@ -130,6 +138,14 @@ class BrowserPreviewSecurity {
                     if (reading) {
                         exchanges.pathMatchers(HttpMethod.GET, ROOT + BrowserPublication.PREFIX + "/**").authenticated();
                         exchanges.pathMatchers(HttpMethod.POST, BrowserSystemPack.PATH).authenticated();
+                    }
+                    if (account) {
+                        String path = ROOT + BrowserAccount.PREFIX;
+                        exchanges.pathMatchers(HttpMethod.GET, path + BrowserAccount.WORKSPACES).authenticated();
+                        if (workspaceReaders) {
+                            exchanges.pathMatchers(HttpMethod.GET, path + BrowserAccount.READERS).authenticated();
+                            exchanges.pathMatchers(HttpMethod.PUT, path + BrowserAccount.READERS).authenticated();
+                        }
                     }
                     if (planning) {
                         String path = ROOT + BrowserPlanning.PREFIX;
@@ -157,7 +173,8 @@ class BrowserPreviewSecurity {
                 .oauth2Login(login -> login.clientRegistrationRepository(registrations).authorizedClientRepository(clients)
                         .authorizationRequestResolver(resolver)
                         .authenticationSuccessHandler(new RedirectServerAuthenticationSuccessHandler(
-                                governance ? "/manage" : reading ? "/map/atlas" : history ? "/assistant" : "/dev/v2-reference")))
+                                governance ? "/manage" : reading ? "/map/atlas" : account ? "/account"
+                                        : history ? "/assistant" : "/dev/v2-reference")))
                 .logout(ServerHttpSecurity.LogoutSpec::disable)
                 .build();
     }
