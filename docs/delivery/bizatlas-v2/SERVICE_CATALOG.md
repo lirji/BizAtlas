@@ -32,6 +32,8 @@
 | AI | Nacos Discovery 或静态，回环模型与可选会话库 | Spring AI、精确权威 HTTP、会话 Mapper | JVM 模型槽、Gateway 主体模型配额和引用复核。集中模型监控待补 | 同 JAR 支持 HTTP 与 STDIO 工具，真实模型、历史和追问。 [证据](ASSISTANT_VERIFICATION.md) | DeepSeek 供应商、模型网关、工具编排、成本与业务质量 |
 | Reconciliation | XXL-JOB Admin 注册，专用 DB 和 MQ 主题 | Flyway、MyBatis-Plus、持久化回执 | 租约、有界重试、死信、补投审计和任务状态 | 独立 JAR 与 Admin 演练，Testcontainers 升级和真实 ES/MQ 对账。 [证据](RECONCILIATION_VERIFICATION.md) | 多任务类、分片、运行中断点、持续一致性观察 |
 
+Catalog、Search、Graph、Resource、Authority、Assistant、Planning 和 Production 支持受 `openapi.read` 保护的开发采集入口。默认关闭，聚合从隔离进程回读。自动兼容基线已覆盖目录与搜索的参考读取。 [契约](CONTRACTS.md#多服务-openapi)
+
 ## 逻辑边界与候选服务
 
 - 知识中心、关系/来源、目录词表、治理和应用许可当前以业务事务和投影界定边界。审核及发行与知识精确版本保留同一 MySQL 权威。

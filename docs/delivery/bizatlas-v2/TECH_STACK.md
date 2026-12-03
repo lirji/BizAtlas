@@ -20,18 +20,18 @@
 | 指标 | 数量 | 口径 |
 | --- | ---: | --- |
 | 计划维护单元 | 54 | 技术明细行 |
-| 实际采用、已引入依赖或配置 | 50 | L1+，其中仅 L1 为 0 |
-| 连接已验 | 50 | L3+ |
-| 真实业务或工程职责已接入 | 50 | L4+ |
+| 实际采用、已引入依赖或配置 | 51 | L1+，其中仅 L1 为 0 |
+| 连接已验 | 51 | L3+ |
+| 真实业务或工程职责已接入 | 51 | L4+ |
 | 完整改造已验 | 6 | L5+ |
 | V2 正式运行 | 0 | L6 |
-| 尚未建设 | 4 | L0 |
+| 尚未建设 | 3 | L0 |
 | 被替代或取消 | 4 | 替代 4，取消 0，独立于分母 |
 | 当前待验或待建设 | 48 | L0–L4，明细逐行记录限制与后续 |
 
 | 分类 | L0 | L1 | L2 | L3 | L4 | L5 | L6 | 合计 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Java 与工程 | 1 | 0 | 0 | 0 | 4 | 1 | 0 | 6 |
+| Java 与工程 | 0 | 0 | 0 | 0 | 5 | 1 | 0 | 6 |
 | 微服务治理 | 0 | 0 | 0 | 0 | 8 | 0 | 0 | 8 |
 | 数据与缓存 | 0 | 0 | 0 | 0 | 6 | 0 | 0 | 6 |
 | 搜索与图谱 | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 3 |
@@ -41,10 +41,10 @@
 | 可观测性 | 0 | 0 | 0 | 0 | 7 | 0 | 0 | 7 |
 | 前端与部署 | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 4 |
 | 测试与交付 | 0 | 0 | 0 | 0 | 2 | 5 | 0 | 7 |
-| 合计 | 4 | 0 | 0 | 0 | 44 | 6 | 0 | 54 |
+| 合计 | 3 | 0 | 0 | 0 | 45 | 6 | 0 | 54 |
 <!-- technology-summary:end -->
 
-首批专项新增运行接入 JSON Schema 与 Loki，各到 L4。Neo4j 增加发布事务消费回执。L5 仍为 6 项，正式运行 L6 尚无。 [专项进度](PROGRESS_STATE.md#l5-深度改造当前批次)
+专项已实接 JSON Schema、Loki 和多服务 OpenAPI，各到 L4。Neo4j 增加发布事务消费回执。L5 仍为 6 项，正式运行 L6 尚无。 [专项进度](PROGRESS_STATE.md#l5-深度改造当前批次)
 
 ## 技术栈明细
 
@@ -57,7 +57,7 @@
 | Java 与工程 | Maven / BOM | 本机 3.9.12，V2 十个制品 | 单制品 | 新增独立 reactor | L5 | 锁定依赖并构建全部制品 | Java 构建 | `v2/pom.xml`、十个子 POM | V2 CI、BOM 属性 | [依赖树与架构检查][dependency] · [主线 V2 CI][v2-ci] | 有效版本需要随每次变更重新回读 | 维护独立构建与镜像验收 |
 | Java 与工程 | Jackson 3 | V2 3.1.8 | 知识和契约 JSON | 继承 JSON 回执与领域事件 | L4 | 草稿、知识交换、事件和 API 回执 | V1 后端、V2 权威、投影 | `ReviewIntakeApi`、`PublicationProjection` | 各模块 Boot BOM | [运行契约][contracts] | 消费约束各自维护 | 补跨版本契约和负例回归 |
 | Java 与工程 | JSON Schema | V1/V2 networknt 3.0.7，Draft 2020-12 | 知识交换运行时校验 | 三类事件在生产发送及消费解码执行 | L4 | 验证精确发行、撤回和对账消息的实际载荷 | Authority、Search、Graph、Task | `EventSchema`、`v2/knowledge-authority/events/`、`v2/projection-reconciliation/events/` | `v2/pom.xml` 与四个调用模块 | [实际 Schema 验收](RECONCILIATION_VERIFICATION.md#事件-schema-运行校验) | 治理死信、未来契约版本共存和持续负载待验 | 增加新旧制品滚动回放和消费异常验收 |
-| Java 与工程 | OpenAPI / springdoc | V1 springdoc 3.2.1；V2 聚合版本待定 | 实际 API 描述 | Markdown HTTP 契约已维护，OpenAPI 聚合待建设 | L0 | 计划校验跨服务接口及兼容性 | V1 后端、V2 HTTP 服务 | `docs/technical-design/openapi.draft.json`、`CONTRACTS.md` | `backend/pom.xml`、V2 生成配置待定 | [V1 读取基线][v1] · [V2 HTTP 契约][contracts] | V2 缺独立 OpenAPI 联动 | 聚合实际 HTTP 契约并做兼容门禁 |
+| Java 与工程 | OpenAPI / springdoc | V1/V2 springdoc 3.2.1、OpenAPI 3.1 | 实际 API 描述 | 八个服务发布描述与本机聚合 | L4 | 从实际 HTTP 端采集 27 个操作，CI 检查两个参考服务的已有契约 | Catalog、Search、Graph、Resource、Authority、Assistant、Planning、Production | `v2/scripts/aggregate-openapi.py`、`v2/contracts/openapi-reference-read.json` | 各服务启用开关和 `openapi.read` scope | [八服务实测](TECH_ACCEPTANCE.md#多服务-openapi-实测) | Gateway 路由、条件写接口及其余服务的 CI 基线仍待验 | 增加实际运行组合、角色及全契约兼容回归 |
 | 微服务治理 | Spring Cloud / Cloud Alibaba | 2025.1.5 / 2025.1.0.0 | 无独立服务治理 | 新增 | L4 | 路由、服务发现与配置 | Gateway、Catalog、参考服务 | `ReferenceReadRoutes` | `v2/pom.xml`、各模块 `nacos` 配置 | [依赖和实际路由][foundation] | 部分治理写服务仍用静态地址 | 服务身份、写路径和互相隔离 |
 | 微服务治理 | Nacos Discovery | 3.1.1 客户端与隔离服务端 | 未用 | 新增 | L4 | Gateway 寻找参考读服务和换端口恢复 | Gateway、Catalog、Search、Graph、Resource、AI | `ReferenceReadRoutes` | `v2/compose.yaml`、模块 application.yml | [参考动态寻址][runtime] | 控制面失联、多副本待验 | 摘除、恢复、跨实例与容量验证 |
 | 微服务治理 | Nacos Config | 3.1.1 | 本地配置 | 新增双应用回读 | L4 | 目录快照地址和网关连接配置 | Gateway、Catalog | `GatewayApplication`、`CatalogApplication` | 模块 application.yml 的 `spring.config.import` | [配置回读][foundation] | 目前为启动加载 | 异常值、版本审计、受控刷新及回滚 |
@@ -72,7 +72,7 @@
 | 数据与缓存 | HikariCP | V2 7.0.2 | 日常连接池 | 继承 | L4 | 有界数据库连接与活动监测 | 持久化服务 | `AssistantHistoryConfiguration`、Boot 数据源 | 各模块 `spring.datasource.hikari` | [实际连接池指标][obs] | 高并发与长时尾延迟待测 | 池容量和实例总连接预算 |
 | 数据与缓存 | Caffeine | 3.2.4 | 无该多级读链路 | 新增 | L4 | 固定目录 L1、网关本地桶 | Catalog、Gateway | `CatalogLookupCache`、`CatalogRouteProtection` | Catalog/Gateway YAML | [L1 命中及回源][foundation] | 读缓存局限于固定目录 | 热点、击穿、跨实例撤回和容量 |
 | 数据与缓存 | Redis / Lettuce | Redis 本机 7.4.11、CI 7.4.12；Lettuce 6.8.2.RELEASE | 无该共享缓存与配额 | 新增 | L4 | 目录 L2、双网关共享预算 | Catalog、Gateway | `CatalogLookupCache`、`CatalogRedisRateLimit` | `v2/.env.example`、各模块 YAML、V2 CI | [L2 与故障][foundation] · [CI][v2-ci] | 目前缓存素材与权限覆盖有限 | 强制逐权威复核与跨实例失效 |
-| 搜索与图谱 | Elasticsearch / SmartCN | 9.4.8，ES 内嵌 Lucene 10.4.0 | MySQL ngram 及业务规则 | 新增全文投影 | L4 | R81 2,327 张卡、历史别名与增量 | Search | `PublishedKnowledgeSearch`、`PublicationProjection` | `v2/elasticsearch/`、`v2/compose.yaml` | [历史、重建、撤回及同快照][search] | R73 前四 0/8 | 专业词典、结构字段、混合检索及留出益处 |
+| 搜索与图谱 | Elasticsearch / SmartCN | 9.4.8，ES 内嵌 Lucene 10.4.0 | MySQL ngram 及业务规则 | 新增全文投影 | L4 | R81 2,327 张卡、历史别名与增量 | Search | `PublishedKnowledgeSearch`、`PublicationProjection` | `v2/elasticsearch/`、`v2/compose.yaml` | [历史、重建、撤回及同快照][search] | R73 前四 0/8，Nomic/RRF 试验未通过相关性门禁 | 专业词表及系统、知识包成员补召回 |
 | 搜索与图谱 | 独立 Apache Lucene | 10.3.2 及同版 SmartCN | 未独立使用 | 本机目录提供器和离线全文试验 | L4 | 175 模块查询、同快照排名实验 | Search | `LuceneReferenceSearch`、测试 `ReferenceLuceneExperiment` | `v2/search-service/pom.xml`、模块 YAML | [三发行实验][search] | R73 前四仍为 0/8 | 验证 TokenFilter、术语及排序机制 |
 | 搜索与图谱 | Neo4j / Java Driver | Neo4j 5.26.34 LTS，Driver 6.1.0 | 关系由 MySQL 维护 | 新增可重建图投影 | L4 | 精确两跳、发行图谱及撤回 | Graph | `GraphProjection`、`GraphApi`、`ProjectionAccess` | `v2/compose.yaml`、Graph YAML | [路径、撤回与对账][graph] | 系统推荐和影响分析尚缺完整业务场景 | 补多跳依赖、规则影响及图谱 UI |
 | 消息与任务 | RocketMQ / Java Client | 5.5.1 | 无此事件物理队列 | 新增 | L4 | 发行撤回、目录对账和投影联动 | Authority、Task、Search、Graph | `GovernanceRelay`、`PublicationProjection`、`ReconciliationStore` | MQ 测试依赖、治理主题、模块 YAML | [限时投递、死信及真实 Broker][events] | 治理消费缺连续水位 | 消费者持久化回执与重放验收 |
