@@ -4,7 +4,7 @@
 
 | 验收项 | 已观察结果 | 仍需的证据 |
 | --- | --- | --- |
-| 制品及工程质量 | V2 十模块 Maven 构建，新增五个模型边界用例。主线基线 `d8e2ab3` 的 V1 与 V2 CI 均通过，V2 含真实 MySQL Testcontainers、SBOM、运行依赖扫描和网关验证。 [依赖验证](DEPENDENCY_VERIFICATION.md) · [V1 基线 CI](https://github.com/lirji/BizAtlas/actions/runs/47032988201) · [V2 基线 CI](https://github.com/lirji/BizAtlas/actions/runs/47032988199) | 非 Maven 镜像和独立发布件扫描、全服务容器交付 |
+| 制品及工程质量 | V2 十模块 Maven 构建，新增五个模型边界用例。提交 `693c42f` 的 V2 主线 CI 已通过真实 MySQL Testcontainers、SBOM、运行依赖扫描、网关及十个 OCI 制品核验。 [依赖验证](DEPENDENCY_VERIFICATION.md) · [V2 CI](https://github.com/lirji/BizAtlas/actions/runs/47038365374) | 非 Maven 镜像和独立发布件扫描、全服务容器交付 |
 | 基础服务、身份及权限 | Keycloak 登录与退出、JWT scope、Nacos 换端口恢复及启动加载式回滚、双网关 Redis 限流及失败降级。主体和路由组实际隔离。 [基础](FOUNDATION_VERIFICATION.md) · [浏览器](LOCAL_RUNTIME.md#浏览器目录预览) | Nacos 热刷新、每租户和每模型限额、完整角色与多实例会话 |
 | 域迁移及数据恢复 | V1 R81 35 表实际影子恢复，八项读取对照，稿件保存、送审、批准、发布、撤回与规划修订演练。 [影子核对](SHADOW_VERIFICATION.md) | 全角色写路径、增量追平、停写水位和退回后的增量保留 |
 | 事件契约 | 三类 Schema 实接生产与消费。对账失败留位后恢复至 175/175，治理坏消息隔离及新旧制品采用同一 v1 线格式续读已通过。 [运行校验](RECONCILIATION_VERIFICATION.md#治理死信与权威原事件回放) | 不同事件契约版本共存及持续混合负载 |
@@ -25,3 +25,5 @@
 八个独立 Spring MVC 服务以隔离配置实际启动。Springdoc 3.2.1 生成的描述汇总为 27 个操作，覆盖目录、搜索、图谱、资源、权威、助手、规划和生产。实测未认证 401、缺少文档 scope 403，目录关闭开关后返回 404。重新采集通过结构基线，缺少一个服务及更改响应结构均被检测。证据为 `.runtime/bizatlas-v2/l5-openapi-proof.log`、`l5-openapi/assembled.json` 和 `l5-openapi/receipt.json`。
 
 V2 CI 的基础 smoke 启动目录及搜索服务，比较固定读取基线。本机同命令通过采集权限、缺失操作、真实缓存和追踪回归。证据为 `.runtime/bizatlas-v2/l5-openapi-ci-smoke-final.log`。全服务、启用条件写入口及 Gateway 路由型接口的自动兼容基线仍待验收。 [采集契约](CONTRACTS.md#多服务-openapi) · [基准文件](../../../v2/contracts/openapi-reference-read.json)
+
+新增模型工具入口后，以本机九服务重新采集。八服务各回查匿名 401、无文档权限 403、授权 200，发布的操作合计 28，助手由 4 增至 5。证据 `.runtime/bizatlas-v2/product-model/nine-process-regression/receipt.json`。

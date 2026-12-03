@@ -79,6 +79,8 @@ HTTP 使用已验签的实际调用者令牌，验证两级 scope 与图谱权�
 
 重排在助手路径单独启用，使用独立回环地址、模型名称、最多 16 条候选和 18 秒模型预算。知识权限判定由搜索和权威服务提供。使用实际 R81 权威 MySQL、Elasticsearch 及本机 Ollama，PLM 工程变更与 WMS 波次拣配各选用 16 条已授权候选，实际采用的排序耗时分别为 6.48 秒和 6.71 秒，整请求为 14.90 秒和 12.48 秒，均返回精确引用。此前模型超时试验按原顺序复验前四候选并返回权威引用。上述两题为接入验证，搜索迁移继续按冻结集和独立留出门禁。原始回执 `.runtime/bizatlas-v2/product-model/real-business-delivery/receipt.json`，排序耗时见同目录 `assistant18825.log`。 [冻结搜索质量](SEARCH_VERIFICATION.md#三类检索的验收依据)
 
+同一 R81 数据、权威账号与模型复跑四道既有独立留出题。关闭重排时在服务端直连耗时 5.30–7.71 秒。开启后经网关耗时 13.01–18.87 秒，四题均实际采用重排，助手返回的前四证据两组均为 0/4。耗时包含不同入口的开销，四个样本不用于估算 p95。结果保留在 `.runtime/bizatlas-v2/product-model/independent-holdout/receipt.json`。实验开关继续默认关闭。 [题集](search-holdout-r81.json)
+
 ## 模型工具调用
 
 应用以 Spring AI 原生工具定义请求本机 Ollama 选择，只执行一次已获准的实际读取。图谱路径、确定性计算复用同一份 MCP 用例，知识搜索和项目修订使用原有服务契约和调用者 JWT。模型结果约束为允许列表内的名称及必需参数。实测模型选择 R81 知识检索并回读四条精确版本。缺少工具入口 scope 返回 403，选择无权项目工具返回 400，要求删除知识返回 `NEEDS_INPUT`。自动测试覆盖重复键、批量及未知工具。模型选择其他三个业务工具的端到端验收仍待补。 [Spring AI 工具](https://docs.spring.io/spring-ai/reference/api/tools.html)

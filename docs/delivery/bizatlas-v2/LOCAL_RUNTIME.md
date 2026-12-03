@@ -51,6 +51,12 @@ docker compose --env-file /path/to/restricted.env -f v2/runtime/compose.yaml dow
 
 本机实际构建 ARM64 镜像并校验两个制品 SHA-256。Compose 经真实 MySQL 装载 175 个 R81 模块。网关拒绝未认证和缺 scope 请求，允许授权请求回读精确摘要。停止目录容器后网关仍就绪并返回受控 503，重启目录后同一请求恢复。冷启动复验修正了挂载选项的 YAML 表达和就绪预算，并为本机已用尽的 Docker 默认地址池选择无冲突专用子网。若宿主网段重叠，可配置 `BIZATLAS_V2_CONTAINER_SERVICES_SUBNET`。本机证据为 `.runtime/bizatlas-v2/oci-foundation-r81.log` 及同名 `-receipt.json`。
 
+### 本轮容器和宿主机复验
+
+`693c42f` 的 V2 主线 CI 核验十个 `linux/amd64` 镜像。当前本机九服务及对账执行器用新制品重新完成只读拓扑，网关在目录停机时返回 503，重启后回读原 R81 结果。八服务 OpenAPI 共 28 个操作。回执为 `.runtime/bizatlas-v2/product-model/nine-process-regression/receipt.json`。 [主线 CI](https://github.com/lirji/BizAtlas/actions/runs/47038365374)
+
+本机尝试运行 Gateway、Authority、Search、Assistant 的隔离容器读链路。首次在默认 Docker 地址池无法分配网络。改用独立子网后，创建 Search 容器的调用超时。该组合未取得完整就绪及业务验收，现有 Docker 实测范围为原 Gateway 和 Catalog 容器联调。恢复点为在有独立资源预算的环境运行全服务、业务中间件、身份和故障闭环，进一步把检索及助手当前允许的回环地址接到适用的容器服务地址策略。详细记录在 `.runtime/bizatlas-v2/product-model/container-smoke-retry.log`。 [正式切换门禁](PROGRESS_STATE.md#正式切换门禁统计)
+
 ## 浏览器目录预览
 
 为开发预览登记单独的可信 OIDC 客户端，使用授权码、PKCE S256 和 `catalog.read`。回调须与浏览器实际地址一致，如 `http://127.0.0.1:15383/login/oauth2/code/bizatlas-v2-web`。网关使用 `local-static,browser-preview`，从受限配置注入客户端凭据。回环 HTTP 演练时显式开启 `BIZATLAS_V2_WEB_INSECURE_LOOPBACK`。默认要求 HTTPS 回调和受保护 Cookie。
