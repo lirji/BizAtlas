@@ -1,6 +1,6 @@
 # BizAtlas · V2.0 架构升级
 
-- 当前任务《全业务迁移与正式交付收尾专项》来自 `/Users/liruijun/Downloads/writing-block (7).md` 及六张图。在 `feat/v2-product-migration` 续作。隔离知识管理浏览器已通过工作草稿、PNG、审核、探索发行、精确成员、撤回和作者历史。独立 R81 的 V1 真实 MySQL 回归通过。当前沿 [18 项业务与切换门禁](docs/delivery/bizatlas-v2/PROGRESS_STATE.md#产品业务迁移统计) 接续同一发行的消息投影、前台展示、AI 和 MCP、规划页面及全服务容器。验证目录 `.runtime/bizatlas-v2/full-delivery/`。V1 正式切换及不可逆操作待确认。
+- 当前任务《全业务迁移与正式交付收尾专项》来自 `/Users/liruijun/Downloads/writing-block (7).md` 及六张图。在 `feat/v2-product-migration` 续作。隔离知识管理浏览器已通过工作草稿、PNG、审核、探索发行、精确成员、撤回和作者历史。独立 R81 的 V1 真实 MySQL 回归通过。同一笔浏览器发行经 Outbox、RocketMQ、Elasticsearch 和 Neo4j 回读，图谱从原位点恢复。代码 `fb6384c` 的 V1、V2 CI 均通过，日常入口回读 R81。沿 [18 项业务与切换门禁](docs/delivery/bizatlas-v2/PROGRESS_STATE.md#产品业务迁移统计) 接续撤回共同水位、前台展示、AI 和 MCP、规划页面及全服务容器。验证目录 `.runtime/bizatlas-v2/full-delivery/`。V1 正式切换及不可逆操作待确认。
 
 - 《Java 代码注释与工程可读性优化专项》来自 `/Users/liruijun/Downloads/writing-block (8).md`。独立分支 `docs/java-comment-readability` 从 `2cd6ef9` 开始。扫描 255 个文件，更新 37 个，语法树对比零差异。V1 单元与契约、V2 含 MySQL 的十制品回归、Java 错误门禁已通过。 [规范和验收](docs/technical-design/08-Java工程规范与重构.md#注释专项复验)
 

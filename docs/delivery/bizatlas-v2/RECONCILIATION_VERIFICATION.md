@@ -78,6 +78,14 @@ Search 启用独立 Elasticsearch 日志索引后，先登记事件声明，再�
 
 真实 MySQL 与 RocketMQ 联调中，普通投递任务跳过已耗尽事件，仍持有效租约时拒绝人工恢复。拒绝更新审计表时，出箱保持八次尝试及未确认。恢复权限后两个进程并发使用同一命令，持久化一次重排队。普通投递器随后以原事件 UUID 收到一次 Broker 确认。同命令确认后再次执行未增加消息。回执 `.runtime/bizatlas-v2/product-model/outbox-recovery/receipt.json`。
 
+## 浏览器发行事件跨投影恢复
+
+从隔离 R81 副本的真实浏览器操作新建草稿、提交审核、批准及探索发行。Authority 在 MySQL 提交在线发行 R1000000000、策略修订 82 及对应的 `KnowledgeVersionPublished.v1` 出箱。受限执行器向独立 RocketMQ 主题投递，Search 消费后 Elasticsearch 保存精确知识版本，分区 0 的下一位置为 1。
+
+Neo4j 首次取权威拓扑时因演练库缺少 `relation_version` 收到 503。Broker 回读该图谱消费组仍为位置 0。补齐同一 R81 的关系表，恢复投影调用凭据并延长有界拉取窗口后，使用同一主题、原消费组和原事件完成消费。Neo4j 保存 2,196 个节点、2,661 条边的发行拓扑，Inbox 回读的发行号与策略修订均与权威一致。图谱下一位置同样为 1。此次恢复核对单次发布，浏览器撤回后的权威拒绝另有回执。同一笔撤回的跨投影对账、知识缓存联动及连续混合负载仍需验收。
+
+证据位于 `.runtime/bizatlas-v2/full-delivery/browser-1647a9cf/` 的 `publication-relay.log`、`publication-search-service.log`、`publication-graph-projection.log`、`graph-recovery-broker-offset.log`、`graph-recovery-consume.log` 和 `browser-publication-recovery.json`。 [浏览器知识管理](LOCAL_RUNTIME.md#浏览器知识管理)
+
 ## 固定发行跨存储核对
 
 在参考服务已就绪时注入当前 JWT `BIZATLAS_V2_RELEASE_READ_BEARER`，包含 `catalog.read`、`knowledge.membership.read` 和 `resource.reference.read`。同时配置现有只读 Elasticsearch API Key、明确索引命名空间及 Neo4j 凭据。`check <snapshot>` 直接读取 Elasticsearch 的实际发行别名，不需要 MySQL 对账账号。
