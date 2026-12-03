@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="bizatlas.v2.authority.infrastructure.FormalReviewMapper">
+    <select id="candidate" resultType="bizatlas.v2.authority.application.FormalReviewStore$Candidate">
+        SELECT v.item_id AS item_id,v.id AS version_id,v.taxonomy_id AS taxonomy,a.person_key AS author,v.state,
+            EXISTS (
+                SELECT 1 FROM release_head h JOIN release_card latest ON latest.manifest_id=h.manifest_id
+                WHERE h.workspace_id=r.workspace_id AND h.channel='EXPLORE'
+                  AND latest.item_id=v.item_id AND latest.version_id=v.id
+            ) AS `current`
+        FROM editor_review r JOIN release_manifest origin ON origin.id=r.manifest_id
+            AND origin.workspace_id=r.workspace_id AND origin.channel='EXPLORE'
+        JOIN release_card card ON card.manifest_id=origin.id AND card.version_id=r.knowledge_version_id
+        JOIN knowledge_item k ON k.id=card.item_id AND k.workspace_id=r.workspace_id
+        JOIN knowledge_version v ON v.id=card.version_id AND v.item_id=k.id AND v.author_account_id=r.author_account_id
+        JOIN account a ON a.id=r.author_account_id
+        WHERE r.workspace_id=#{actor.workspaceId} AND r.id=#{reviewId} AND r.status='RELEASED'
+    </select>
+    <sql id="authorizedEvidence">
+        s.access_state='ALLOWED'
+        AND JSON_UNQUOTE(JSON_EXTRACT(s.metadata,'$.access'))='PUBLIC'
+        AND JSON_UNQUOTE(JSON_EXTRACT(s.metadata,'$.reuse'))='PARAPHRASE_LINK_ONLY'
+        AND JSON_UNQUOTE(JSON_EXTRACT(s.metadata,'$.url')) LIKE 'https://%'
+        AND LENGTH(TRIM(e.locator))&gt;0
+    </sql>
+    <select id="evidence" resultType="bizatlas.v2.authority.application.FormalReviewStore$Evidence">
+        SELECT c.id AS claim_id,c.claim_key AS `key`,c.claim_text AS text,c.declared_level AS level,
+               s.id AS source_id,JSON_UNQUOTE(JSON_EXTRACT(s.metadata,'$.title')) AS title,
+               JSON_UNQUOTE(JSON_EXTRACT(s.metadata,'$.url')) AS url,e.locator,e.stance,
+               IF(<include refid="authorizedEvidence"/>,1,0) AS readable
+        FROM knowledge_claim c LEFT JOIN evidence_link e ON e.claim_id=c.id
+        LEFT JOIN source_record s ON s.id=e.source_id AND s.workspace_id=#{actor.workspaceId}
+        WHERE c.version_id=#{versionId}
+        ORDER BY c.position,e.position LIMIT 501
+    </select>
+    <!-- 正式用途按每条关键陈述实时核对来源及证据，撤权后的旧清单也不披露。 -->
+    <sql id="currentEvidence">
+        EXISTS (SELECT 1 FROM knowledge_claim c WHERE c.version_id=${version})
+        AND NOT EXISTS (
+            SELECT 1 FROM knowledge_claim c
+            WHERE c.version_id=${version} AND (c.declared_level&lt;&gt;'E2'
+                OR NOT EXISTS (SELECT 1 FROM evidence_link supporting WHERE supporting.claim_id=c.id AND supporting.stance='SUPPORTS')
+                OR EXISTS (
+                    SELECT 1 FROM evidence_link e LEFT JOIN source_record s ON s.id=e.source_id AND s.workspace_id=${workspace}
+                    WHERE e.claim_id=c.id AND (e.stance NOT IN ('SUPPORTS','CONTEXT')
+                        OR NOT COALESCE((<include refid="bizatlas.v2.authority.infrastructure.FormalReviewMapper.authorizedEvidence"/>),FALSE))
+                )
+            )
+        )
+    </sql>
+    <sql id="currentRelationEvidence">
+        r.declared_level='E2'
+        AND EXISTS (SELECT 1 FROM evidence_link supporting WHERE supporting.relation_id=r.id AND supporting.stance='SUPPORTS')
+        AND NOT EXISTS (
+            SELECT 1 FROM evidence_link e LEFT JOIN source_record s ON s.id=e.source_id AND s.workspace_id=r.workspace_id
+            WHERE e.relation_id=r.id AND (e.stance NOT IN ('SUPPORTS','CONTEXT')
+                OR NOT COALESCE((<include refid="bizatlas.v2.authority.infrastructure.FormalReviewMapper.authorizedEvidence"/>),FALSE))
+        )
+    </sql>
+    <select id="command" resultType="bizatlas.v2.authority.application.FormalReviewStore$Recorded">
+        SELECT request_sha AS digest,CAST(result_ref AS UNSIGNED) AS sequence
+        FROM audit_event
+        WHERE workspace_id=#{actor.workspaceId} AND actor_id=#{actor.accountId}
+          AND command_key=#{key} AND action_code=#{action}
+    </select>
+    <select id="currentApproval" resultType="bizatlas.v2.authority.application.FormalReviewStore$Approval">
+        SELECT JSON_UNQUOTE(JSON_EXTRACT(a.details,'$.evidenceDigest')) AS evidence_digest
+        FROM audit_event a JOIN account reviewer ON reviewer.id=a.actor_id AND reviewer.status='ACTIVE'
+        JOIN workspace_grant g ON g.account_id=reviewer.id AND g.workspace_id=a.workspace_id
+            AND g.role_code='ADMIN' AND g.domain_code='*'
+        JOIN editor_review r ON r.id=#{reviewId} AND r.workspace_id=a.workspace_id
+        JOIN account author ON author.id=r.author_account_id AND author.person_key&lt;&gt;reviewer.person_key
+        WHERE a.id=(
+            SELECT recent.id FROM audit_event recent
+            WHERE recent.workspace_id=#{actor.workspaceId} AND recent.action_code=#{action}
+              AND recent.target_ref=CAST(#{reviewId} AS CHAR)
+            ORDER BY recent.id DESC LIMIT 1
+        )
+        AND JSON_UNQUOTE(JSON_EXTRACT(a.details,'$.reviewerPerson'))=reviewer.person_key
+    </select>
+    <select id="publishedSequence" resultType="long">
+        SELECT MIN(m.sequence_no)
+        FROM release_manifest m JOIN release_card c ON c.manifest_id=m.id
+        WHERE m.workspace_id=#{actor.workspaceId} AND m.channel=#{channel} AND c.version_id=#{versionId}
+    </select>
+    <select id="mayCarryForward" resultType="boolean">
+        SELECT NOT EXISTS (
+            SELECT 1 FROM release_head h JOIN release_card c ON c.manifest_id=h.manifest_id
+            JOIN knowledge_version v ON v.id=c.version_id AND v.item_id=c.item_id
+            WHERE h.workspace_id=#{actor.workspaceId} AND h.channel=#{channel} AND c.item_id&lt;&gt;#{c.itemId}
+              AND v.state&lt;&gt;'WITHDRAWN' AND (v.state&lt;&gt;'PUBLISHED' OR NOT (<include refid="currentEvidence">
+                  <property name="version" value="v.id"/>
+                  <property name="workspace" value="h.workspace_id"/>
+              </include>))
+        ) AND NOT EXISTS (
+            SELECT 1 FROM release_head h JOIN release_relation r ON r.manifest_id=h.manifest_id
+            WHERE h.workspace_id=#{actor.workspaceId} AND h.channel=#{channel}
+        ) AND NOT EXISTS (
+            SELECT 1 FROM release_head h JOIN release_collection c ON c.manifest_id=h.manifest_id
+            WHERE h.workspace_id=#{actor.workspaceId} AND h.channel=#{channel}
+        )
+    </select>
+    <select id="head" resultType="bizatlas.v2.authority.infrastructure.FormalReviewMapper$Head">
+        SELECT m.id AS manifest,m.sequence_no AS sequence
+        FROM release_head h JOIN release_manifest m ON m.id=h.manifest_id
+        WHERE h.workspace_id=#{actor.workspaceId} AND h.channel=#{channel}
+    </select>
+    <update id="markPublished">
+        UPDATE knowledge_version SET state='PUBLISHED',lock_version=lock_version+1
+        WHERE id=#{c.versionId} AND item_id=#{c.itemId} AND state='DRAFT'
+    </update>
+    <insert id="firstHead">
+        INSERT INTO release_head (workspace_id,channel,manifest_id) VALUES (#{actor.workspaceId},#{channel},#{manifest})
+    </insert>
+    <insert id="copyActive">
+        INSERT INTO release_card (manifest_id,item_id,version_id)
+        SELECT #{to},c.item_id,c.version_id FROM release_card c
+        JOIN knowledge_version v ON v.id=c.version_id AND v.item_id=c.item_id AND v.state='PUBLISHED'
+        WHERE c.manifest_id=#{from} AND c.item_id&lt;&gt;#{exceptItem}
+    </insert>
+    <insert id="audit">
+        <bind name="key" value="command.key.toString()"/>
+        INSERT INTO audit_event (workspace_id,actor_id,action_code,target_ref,command_key,request_sha,result_ref,details)
+        VALUES (#{actor.workspaceId},#{actor.accountId},#{action},#{command.reviewId},#{key},#{digest},
+            #{receipt.sequence,jdbcType=BIGINT},JSON_OBJECT('evidenceDigest',#{evidenceDigest},
+                'reviewerPerson',#{actor.personKey},'reason',#{command.reason}))
+    </insert>
+</mapper>

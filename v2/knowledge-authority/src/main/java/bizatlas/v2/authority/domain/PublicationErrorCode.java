@@ -16,6 +16,7 @@ public enum PublicationErrorCode implements ErrorCode {
     CONFLICT("PUBLICATION_STATE_CONFLICT", "治理命令与当前审核或发布状态冲突", FailureCategory.CONFLICT),
     INVALID_CONTENT("PUBLICATION_CONTENT_INVALID", "待发布内容不完整", FailureCategory.BUSINESS),
     REVIEW_ASSETS("PUBLICATION_REVIEW_ASSETS", "审核需要独立核验素材", FailureCategory.BUSINESS),
+    FORMAL_EVIDENCE_REQUIRED("PUBLICATION_FORMAL_EVIDENCE_REQUIRED", "正式发行需要有效的独立复核和已核验来源", FailureCategory.BUSINESS),
     INCOMPLETE("PUBLICATION_SNAPSHOT_INCOMPLETE", "送审快照不完整", FailureCategory.BUSINESS),
     UNAVAILABLE("PUBLICATION_DEPENDENCY_UNAVAILABLE", "治理依赖暂不可用", FailureCategory.DEPENDENCY);
 

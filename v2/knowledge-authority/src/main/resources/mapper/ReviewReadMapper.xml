@@ -7,7 +7,13 @@
         FROM editor_review r WHERE r.workspace_id=#{actor.workspaceId}
     </sql>
     <select id="queue" resultType="bizatlas.v2.authority.application.ReviewReadStore$Entry">
-        <include refid="entryProjection"/> AND r.status IN ('SUBMITTED','APPROVED')
+        <include refid="entryProjection"/>
+        AND (r.status IN ('SUBMITTED','APPROVED') OR (r.status='RELEASED' AND EXISTS (
+            SELECT 1 FROM knowledge_version v JOIN knowledge_claim c ON c.version_id=v.id
+            JOIN release_head h ON h.workspace_id=r.workspace_id AND h.channel='EXPLORE'
+            JOIN release_card published ON published.manifest_id=h.manifest_id AND published.version_id=v.id
+            WHERE v.id=r.knowledge_version_id AND v.state='DRAFT' AND c.declared_level='E2'
+        )))
         ORDER BY r.id DESC LIMIT 100
     </select>
     <select id="history" resultType="bizatlas.v2.authority.application.ReviewReadStore$Entry">

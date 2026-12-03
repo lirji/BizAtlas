@@ -20,7 +20,12 @@
     </sql>
     <sql id="readable">
         m.id=#{manifest} AND v.state &lt;&gt; 'WITHDRAWN'
-        <if test="formal">AND v.state='PUBLISHED'</if>
+        <if test="formal">
+            AND v.state='PUBLISHED' AND (<include refid="bizatlas.v2.authority.infrastructure.FormalReviewMapper.currentEvidence">
+                <property name="version" value="v.id"/>
+                <property name="workspace" value="m.workspace_id"/>
+            </include>)
+        </if>
     </sql>
     <sql id="matching">
         <include refid="membership"/>
@@ -71,6 +76,10 @@
                 JOIN knowledge_version v ON v.id=published.version_id AND v.item_id=k.id
                 WHERE v.state='PUBLISHED' AND k.stable_id=SUBSTRING_INDEX(ref.exact_key,'@',1)
                 AND CAST(v.version_no AS CHAR)=SUBSTRING_INDEX(ref.exact_key,'@',-1)
+                AND (<include refid="bizatlas.v2.authority.infrastructure.FormalReviewMapper.currentEvidence">
+                    <property name="version" value="v.id"/>
+                    <property name="workspace" value="m.workspace_id"/>
+                </include>)
             )
         </if>
         ORDER BY t.topic_key,item.title,item.module_key

@@ -5,6 +5,7 @@ import bizatlas.v2.authority.domain.PublicationErrorCode;
 import java.util.UUID;
 
 import bizatlas.v2.authority.application.DecideReview;
+import bizatlas.v2.authority.application.FormalReview;
 import bizatlas.v2.authority.application.PublishReview;
 import bizatlas.v2.authority.application.WithdrawReview;
 import bizatlas.v2.authority.domain.ReviewDecision;
@@ -14,12 +15,15 @@ import bizatlas.v2.authority.GovernanceSandbox;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.dao.DataAccessException;
+import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.transaction.CannotCreateTransactionException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -37,16 +41,20 @@ class GovernanceApi {
     static final String DECISION_SCOPE = "SCOPE_knowledge.review.decide";
     static final String RELEASE_PATH = "/api/v2/knowledge/reference/governance/reviews/{reviewId}/release";
     static final String RELEASE_SCOPE = "SCOPE_knowledge.review.release";
+    static final String FORMAL_REVIEW_PATH = "/api/v2/knowledge/reference/governance/reviews/{reviewId}/formal-review";
+    static final String FORMAL_RELEASE_PATH = "/api/v2/knowledge/reference/governance/reviews/{reviewId}/formal-release";
     private final WithdrawReview withdrawals;
     private final DecideReview decisions;
     private final PublishReview releases;
+    private final FormalReview formal;
 
-    GovernanceApi(WithdrawReview withdrawals, DecideReview decisions, PublishReview releases,
+    GovernanceApi(WithdrawReview withdrawals, DecideReview decisions, PublishReview releases, FormalReview formal,
                   @Value("${spring.datasource.url}") String database) {
         GovernanceSandbox.requireDatabase(database);
         this.withdrawals = withdrawals;
         this.decisions = decisions;
         this.releases = releases;
+        this.formal = formal;
     }
 
     /** 用规范命令键和当前身份提交撤回，返回精确失效事件回执。 */
@@ -95,6 +103,41 @@ class GovernanceApi {
         return releases.execute(subject, command);
     }
 
+    /** 返回当前正式条件、公开证据和调用者实际可执行的动作。 */
+    @GetMapping(FORMAL_REVIEW_PATH)
+    ResponseEntity<FormalReview.Status> formalStatus(@AuthenticationPrincipal Jwt user, Authentication authentication,
+                                                     @PathVariable long reviewId) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(
+                formal.status(AuthorityApi.identity(user), reviewId, hasScope(authentication, DECISION_SCOPE),
+                        hasScope(authentication, RELEASE_SCOPE)));
+    }
+
+    /** 独立人员核实同一份精确证据并落具名审核回执。 */
+    @PostMapping(FORMAL_REVIEW_PATH)
+    FormalReview.Receipt formalApprove(@AuthenticationPrincipal Jwt user, @PathVariable long reviewId,
+                                       @RequestHeader("Idempotency-Key") String key, @RequestBody Input input) {
+        return formal.execute(AuthorityApi.identity(user), formalCommand(reviewId, key, input), FormalReview.Action.APPROVE);
+    }
+
+    /** 发布者复查审核与来源许可后提交正式清单。 */
+    @PostMapping(FORMAL_RELEASE_PATH)
+    FormalReview.Receipt formalRelease(@AuthenticationPrincipal Jwt user, @PathVariable long reviewId,
+                                       @RequestHeader("Idempotency-Key") String key, @RequestBody Input input) {
+        return formal.execute(AuthorityApi.identity(user), formalCommand(reviewId, key, input), FormalReview.Action.RELEASE);
+    }
+
+    private static FormalReview.Command formalCommand(long reviewId, String key, Input input) {
+        try {
+            return new FormalReview.Command(reviewId, commandKey(key), input.reason());
+        } catch (IllegalArgumentException invalid) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, PublicationErrorCode.INVALID_RELEASE.message(), invalid);
+        }
+    }
+
+    private static boolean hasScope(Authentication authentication, String scope) {
+        return authentication.getAuthorities().stream().anyMatch(value -> scope.equals(value.getAuthority()));
+    }
+
     static UUID commandKey(String key) {
         UUID canonical = UUID.fromString(key);
         if (!canonical.toString().equalsIgnoreCase(key)) {
@@ -115,6 +158,11 @@ class GovernanceApi {
 
     @ExceptionHandler(PublishReview.Rejected.class)
     ResponseEntity<Void> rejectedRelease(PublishReview.Rejected rejection) {
+        return PublicationHttpErrors.rejected(rejection);
+    }
+
+    @ExceptionHandler(FormalReview.Rejected.class)
+    ResponseEntity<Void> rejectedFormal(FormalReview.Rejected rejection) {
         return PublicationHttpErrors.rejected(rejection);
     }
 

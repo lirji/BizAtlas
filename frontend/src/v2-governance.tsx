@@ -48,7 +48,23 @@ interface Review extends Omit<ReviewEntry, "title"> {
   published?: ExactKnowledge;
 }
 interface Receipt { reviewId: number; eventId?: string; sequence?: number }
-type ReviewAction = "APPROVE" | "REJECT" | "RELEASE" | "WITHDRAW";
+interface FormalSource {
+  claim: string;
+  text: string;
+  title: string | null;
+  url: string;
+  locator: string;
+  stance: string;
+}
+interface FormalStatus {
+  sequence: number | null;
+  evidenceReady: boolean;
+  approved: boolean;
+  mayApprove: boolean;
+  mayRelease: boolean;
+  evidence: FormalSource[];
+}
+type ReviewAction = "APPROVE" | "REJECT" | "RELEASE" | "FORMAL_APPROVE" | "FORMAL_RELEASE" | "WITHDRAW";
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response;
@@ -254,32 +270,43 @@ function DraftPage() {
 const reviewActions = {
   APPROVE: { path: "decision", label: "批准" }, REJECT: { path: "decision", label: "退回" },
   RELEASE: { path: "release", label: "探索发行" }, WITHDRAW: { path: "withdraw", label: "撤回" },
+  FORMAL_APPROVE: { path: "formal-review", label: "正式复核通过" },
+  FORMAL_RELEASE: { path: "formal-release", label: "正式发行" },
 } as const;
+const evidenceStance: Record<string, string> = { SUPPORTS: "支持", CONTEXT: "背景", CONTRADICTS: "反证" };
 
 function ReviewDetail({ review, reload }: { review: Review; reload: () => Promise<unknown> }) {
   const [reason, setReason] = useState("");
   const key = useCommandKey();
   const client = useQueryClient();
   const path = reviewsPath + "/" + review.reviewId;
+  const formal = useRead<FormalStatus>(path + "/formal-review", review.status === "RELEASED");
+  const formalStatus = formal.isError ? undefined : formal.data;
   const action = useMutation({
     mutationFn: (choice: ReviewAction) => {
       const operation = reviewActions[choice];
       const payload = operation.path === "decision" ? { reason: reason.trim(), action: choice } : { reason: reason.trim() };
       return write<Receipt>(`${path}/${operation.path}`, "POST", payload, key(choice + ":" + reason.trim()));
     },
-    onSuccess: async () => {
+    onSuccess: async (_receipt, choice) => {
       setReason("");
       await reload();
       await client.invalidateQueries({ queryKey: [...queryRoot, reviewsPath] });
+      if (choice === "FORMAL_APPROVE" || choice === "FORMAL_RELEASE") await formal.refetch();
     },
   });
   const actions: ReviewAction[] = {
     SUBMITTED: review.mayApprove ? ["APPROVE", "REJECT"] : ["REJECT"],
     APPROVED: ["RELEASE", "REJECT"], REJECTED: [], RELEASED: ["WITHDRAW"], WITHDRAWN: [],
   }[review.status] as ReviewAction[];
+  if (formalStatus?.mayApprove) actions.unshift("FORMAL_APPROVE");
+  if (formalStatus?.mayRelease) actions.unshift("FORMAL_RELEASE");
   const disabled = !reason.trim() || action.isPending;
+  const published = review.published;
+  const formalError = action.error instanceof ApiProblem && action.error.status === 422
+    && (action.variables === "FORMAL_APPROVE" || action.variables === "FORMAL_RELEASE");
   return <>
-    <PageHeader title="审核与探索发行" eyebrow={`草稿修订 ${review.revision}`}
+    <PageHeader title="审核与发行" eyebrow={`草稿修订 ${review.revision}`}
       actions={<Link to="/manage">返回知识管理</Link>} />
     <div className="context-band">
       <Tag>{REVIEW_STATUS[review.status]}</Tag>
@@ -290,7 +317,25 @@ function ReviewDetail({ review, reload }: { review: Review; reload: () => Promis
       <DraftPreview content={review.content} images={review.images} imageApi={web} imagePath={path + "/images"} />
       {review.base && <p>起草基准 R{review.base.sequence} · {review.base.knowledgeId}@{review.base.version}</p>}
     </section>
-    <Problem failure={action.error} />
+    {review.status === "RELEASED" && <section className="workspace-panel" aria-label="正式复核">
+      <h2>正式复核</h2>
+      {formal.isLoading && <LoadingState />}
+      {formal.error && <Alert type="error" showIcon title="无法读取当前正式复核资格。"
+        action={<Button onClick={() => formal.refetch()}>重试</Button>} />}
+      {formalStatus && <>
+        {formalStatus.sequence && published ? formalStatus.evidenceReady ? <Link
+          to={`/knowledge/${published.knowledgeId}/${published.version}?release=${formalStatus.sequence}&purpose=FORMAL_REVIEW`}>
+          查阅正式发行 R{formalStatus.sequence}</Link> : <p>正式发行 R{formalStatus.sequence} 的证据当前不可用。</p>
+          : <p>{formalStatus.approved ? "独立复核已通过，待有权发布者确认。"
+            : formalStatus.evidenceReady ? "待独立审核者核对来源、适用范围及反例。" : "待补齐正式复核所需的证据。"}</p>}
+        {formalStatus.evidence.length > 0 && <ul>{formalStatus.evidence.map((source, index) =>
+          <li key={`${source.claim}:${index}`}>{source.text} · <a href={source.url} target="_blank" rel="noreferrer">
+            {source.title || "来源"}</a> · {source.locator} · {evidenceStance[source.stance] ?? "待核对"}</li>)}</ul>}
+      </>}
+    </section>}
+    {formalError ? <Alert type="error" showIcon title="当前证据、复核或发行资格已变化，请重新核对。"
+      action={<Button onClick={() => formal.refetch()}>重新核对</Button>} />
+      : <Problem failure={action.error} />}
     {action.error instanceof ApiProblem && action.error.status === HTTP.conflict &&
       <Button onClick={() => reload()}>重新核对审核状态</Button>}
     {action.data?.eventId && <Alert type="success" title={`权威服务已提交 R${action.data.sequence} 治理事件`}
@@ -298,11 +343,12 @@ function ReviewDetail({ review, reload }: { review: Review; reload: () => Promis
     {actions.length > 0 && <section className="workspace-panel workspace-fieldset">
       <label>操作原因<Input.TextArea aria-label="操作原因" value={reason} rows={2} minLength={1} maxLength={1000}
         disabled={action.isPending} onChange={(event) => setReason(event.target.value)} /></label>
-      <Space wrap>{actions.map((choice) => choice === "WITHDRAW" || choice === "RELEASE" ?
-        <Popconfirm key={choice} title={choice === "WITHDRAW" ? "确认撤回该精确版本？" : "确认将该审核快照纳入探索发行？"}
+      <Space wrap>{actions.map((choice) => choice === "WITHDRAW" || choice === "RELEASE" || choice === "FORMAL_RELEASE" ?
+        <Popconfirm key={choice} title={choice === "WITHDRAW" ? "确认撤回该精确版本的发行和引用？"
+          : choice === "FORMAL_RELEASE" ? "确认将此精确版本纳入正式发行？" : "确认将该审核快照纳入探索发行？"}
           okText={choice === "WITHDRAW" ? "确认撤回" : "确认发行"} cancelText="取消"
           onConfirm={() => action.mutateAsync(choice).catch(() => undefined)} disabled={disabled}>
-          <Button type={choice === "RELEASE" ? "primary" : "default"} danger={choice === "WITHDRAW"}
+          <Button type={choice === "WITHDRAW" ? "default" : "primary"} danger={choice === "WITHDRAW"}
             disabled={disabled}>{reviewActions[choice].label}</Button>
         </Popconfirm> :
         <Button key={choice} type={choice === "REJECT" ? "default" : "primary"} disabled={disabled}

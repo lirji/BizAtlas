@@ -128,7 +128,12 @@
     </sql>
     <sql id="visibleState">
         m.channel=#{channel} AND v.state&lt;&gt;'WITHDRAWN'
-        AND (#{channel}='EXPLORE' OR v.state='PUBLISHED')
+        <if test="channel != 'EXPLORE'">
+            AND v.state='PUBLISHED' AND (<include refid="bizatlas.v2.authority.infrastructure.FormalReviewMapper.currentEvidence">
+                <property name="version" value="v.id"/>
+                <property name="workspace" value="w.id"/>
+            </include>)
+        </if>
     </sql>
     <select id="head" resultType="long">
         SELECT m.sequence_no
@@ -216,7 +221,14 @@
         WHERE <include refid="published"/> AND m.sequence_no=#{exact.sequence}
           AND k.stable_id=#{exact.knowledgeId} AND v.version_no=#{exact.version}
           AND r.state&lt;&gt;'WITHDRAWN' AND pv.state&lt;&gt;'WITHDRAWN'
-          AND (#{channel}='EXPLORE' OR (r.state='PUBLISHED' AND pv.state='PUBLISHED'))
+          <if test="channel != 'EXPLORE'">
+              AND r.state='PUBLISHED' AND pv.state='PUBLISHED'
+              AND (<include refid="bizatlas.v2.authority.infrastructure.FormalReviewMapper.currentRelationEvidence"/>)
+              AND (<include refid="bizatlas.v2.authority.infrastructure.FormalReviewMapper.currentEvidence">
+                  <property name="version" value="pv.id"/>
+                  <property name="workspace" value="w.id"/>
+              </include>)
+          </if>
           AND (r.from_day IS NULL OR r.from_day&lt;=UTC_DATE()) AND (r.until_day IS NULL OR UTC_DATE()&lt;r.until_day)
         ORDER BY r.stable_id,r.version_no
     </select>
@@ -229,11 +241,20 @@
         JOIN relation_version r ON r.id=rr.relation_id AND r.workspace_id=w.id AND r.source_vid=v.id
         LEFT JOIN release_card pc ON pc.manifest_id=m.id AND pc.version_id=r.target_vid
         LEFT JOIN knowledge_version pv ON pv.id=pc.version_id AND pv.item_id=pc.item_id AND pv.state&lt;&gt;'WITHDRAWN'
-          AND (#{channel}='EXPLORE' OR pv.state='PUBLISHED')
+          <if test="channel != 'EXPLORE'">
+              AND pv.state='PUBLISHED'
+              AND (<include refid="bizatlas.v2.authority.infrastructure.FormalReviewMapper.currentEvidence">
+                  <property name="version" value="pv.id"/>
+                  <property name="workspace" value="w.id"/>
+              </include>)
+          </if>
         LEFT JOIN knowledge_item peer ON peer.id=pv.item_id AND peer.workspace_id=w.id
         WHERE <include refid="published"/> AND m.sequence_no=#{exact.sequence}
           AND k.stable_id=#{exact.knowledgeId} AND v.version_no=#{exact.version}
-          AND r.type_code='VARIANT_OF' AND r.state&lt;&gt;'WITHDRAWN' AND (#{channel}='EXPLORE' OR r.state='PUBLISHED')
+          AND r.type_code='VARIANT_OF' AND r.state&lt;&gt;'WITHDRAWN'
+          <if test="channel != 'EXPLORE'">
+              AND r.state='PUBLISHED' AND (<include refid="bizatlas.v2.authority.infrastructure.FormalReviewMapper.currentRelationEvidence"/>)
+          </if>
           AND (r.from_day IS NULL OR r.from_day&lt;=UTC_DATE()) AND (r.until_day IS NULL OR UTC_DATE()&lt;r.until_day)
         ORDER BY r.stable_id,r.version_no
     </select>

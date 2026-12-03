@@ -10,7 +10,12 @@
     <sql id="visible">
         w.workspace_key='reference' AND m.channel=#{channel} AND m.sequence_no=#{exact.sequence}
         AND k.stable_id=#{exact.knowledgeId} AND v.version_no=#{exact.version} AND v.state&lt;&gt;'WITHDRAWN'
-        AND (m.channel='EXPLORE' OR v.state='PUBLISHED')
+        <if test="channel != 'EXPLORE'">
+            AND v.state='PUBLISHED' AND (<include refid="bizatlas.v2.authority.infrastructure.FormalReviewMapper.currentEvidence">
+                <property name="version" value="v.id"/>
+                <property name="workspace" value="w.id"/>
+            </include>)
+        </if>
     </sql>
     <sql id="review">
         r.workspace_id=w.id AND r.knowledge_version_id=v.id AND r.status='RELEASED'

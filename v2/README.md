@@ -43,6 +43,8 @@ docker compose --env-file v2/.env -f v2/compose.yaml --profile isolated-db up -d
 
 验证保存时显式设置 `BIZATLAS_V2_PRODUCTION_DRAFT_WRITE_ENABLED=true`，另用 `bizatlas_v2_production_write_*` 回环副本。把当前发行分类与历史精确成员纳入同版数据。验证 Authority 新发行基准需配置 `BIZATLAS_V2_AUTHORITY_ORIGIN` 指向当前回环知识权威，并在两库为同一 OIDC 主体绑定 `reference` 工作区管理员。账号补草稿及 `draft_illustration` 的 INSERT/UPDATE、审计 INSERT 和 policy clock 行锁所需的 UPDATE 权限。 [保存契约](../docs/delivery/bizatlas-v2/CONTRACTS.md#工作草稿保存演练)
 
+正式复核及发行沿用显式开启的 Authority 治理及 Gateway 浏览器治理配置。通过 `knowledge.review.decide` 执行独立复核，通过 `knowledge.review.release` 提交发行，两者均按当前参考空间授权检查。隔离首发需要 Authority 为 `release_head` 执行 INSERT 的权限，沿用已有的清单成员、知识版本、治理和审计权限。候选及来源仍由知识权威持有。 [正式治理契约](../docs/delivery/bizatlas-v2/CONTRACTS.md#正式复核与发行演练)
+
 验证 V2 批量导入前，在尚无回执表的 Production 写入副本应用 [V003 批次与回执](production-service/migrations/V003__draft_exchange_import.sql)。恢复副本已带同结构回执表时沿用原表及其主键。账号增加这两张表的 SELECT、INSERT、UPDATE。配置 V2 知识管理后，在 `/manage/imports` 预览带当前发行词表的 JSON 或 Markdown 交换件，确认选集并下载同作者的 JSON 回执。导入产生独立工作草稿，后续在知识管理送审。
 
 工作台验证使用同一个 Production 写入副本。若副本缺少 `content_task`，应用 [V004 任务表](production-service/migrations/V004__content_task.sql)。来自 V1 同结构的恢复表可沿用。Production 账号需该表 SELECT、INSERT、UPDATE，并复用现有审计权限及回环 Authority 地址。启用 V2 知识管理后从 `/workbench` 或 `/manage/tasks` 使用。 [工作台验收](../docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#浏览器建设工作台)

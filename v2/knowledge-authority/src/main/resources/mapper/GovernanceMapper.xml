@@ -32,7 +32,7 @@
     </update>
     <update id="withdrawVersion">
         UPDATE knowledge_version SET state=#{state}, lock_version=lock_version + 1
-        WHERE id=#{review.versionId} AND state='DRAFT'
+        WHERE id=#{review.versionId} AND state IN ('DRAFT','PUBLISHED')
     </update>
     <update id="advancePolicy">
         UPDATE policy_clock SET epoch=epoch+1, updated_at=UTC_TIMESTAMP(6) WHERE id=1

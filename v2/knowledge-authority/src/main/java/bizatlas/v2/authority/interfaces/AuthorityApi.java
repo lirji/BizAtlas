@@ -288,7 +288,8 @@ class AuthorityApi {
                                     .hasAuthority(WorkspaceAccountApi.PLANNING_WRITE_SCOPE)
                             .requestMatchers(HttpMethod.GET, WorkspaceAccountApi.READERS).hasAuthority(WorkspaceAccountApi.MANAGE_SCOPE)
                             .requestMatchers(HttpMethod.PUT, WorkspaceAccountApi.READERS).hasAuthority(WorkspaceAccountApi.MANAGE_SCOPE)
-                            .requestMatchers(HttpMethod.GET, ReviewReadApi.QUEUE, ReviewReadApi.DETAIL, ReviewReadApi.IMAGE, ReviewReadApi.HISTORY)
+                            .requestMatchers(HttpMethod.GET, ReviewReadApi.QUEUE, ReviewReadApi.DETAIL, ReviewReadApi.IMAGE, ReviewReadApi.HISTORY,
+                                    GovernanceApi.FORMAL_REVIEW_PATH)
                                 .hasAuthority(ReviewReadApi.SCOPE)
                             .requestMatchers(HttpMethod.GET, ROOT + "/**").hasAuthority(READ_SCOPE)
                             .requestMatchers(HttpMethod.POST, ROOT + "/*/paths/verify").hasAuthority(READ_SCOPE)
@@ -305,8 +306,10 @@ class AuthorityApi {
                                 hasAuthority(IssuedDraftBaseApi.DRAFT_READ), hasAuthority(IssuedDraftBaseApi.DRAFT_WRITE)))
                             .requestMatchers(HttpMethod.POST, ContentTaskDeliveryApi.PATH).hasAuthority(IssuedDraftBaseApi.DRAFT_WRITE)
                             .requestMatchers(HttpMethod.POST, GovernanceApi.WITHDRAW_PATH).hasAuthority(GovernanceApi.WITHDRAW_SCOPE)
-                            .requestMatchers(HttpMethod.POST, GovernanceApi.DECISION_PATH).hasAuthority(GovernanceApi.DECISION_SCOPE)
-                            .requestMatchers(HttpMethod.POST, GovernanceApi.RELEASE_PATH).hasAuthority(GovernanceApi.RELEASE_SCOPE)
+                            .requestMatchers(HttpMethod.POST, GovernanceApi.DECISION_PATH, GovernanceApi.FORMAL_REVIEW_PATH)
+                                    .hasAuthority(GovernanceApi.DECISION_SCOPE)
+                            .requestMatchers(HttpMethod.POST, GovernanceApi.RELEASE_PATH, GovernanceApi.FORMAL_RELEASE_PATH)
+                                    .hasAuthority(GovernanceApi.RELEASE_SCOPE)
                             .requestMatchers(HttpMethod.POST, ReviewIntakeApi.PATH).access(
                                     AllAuthoritiesAuthorizationManager.hasAllAuthorities(ReviewIntakeApi.SUBMIT_SCOPE, ReviewIntakeApi.DRAFT_SCOPE))
                             .anyRequest().denyAll())

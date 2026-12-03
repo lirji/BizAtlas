@@ -224,14 +224,19 @@ class BrowserGovernance {
         return read(exchange, user, authority, AUTHORITY + REVIEW, reviewId);
     }
 
+    @GetMapping(REVIEW + "/formal-review")
+    Mono<Void> formalStatus(ServerWebExchange exchange, OAuth2AuthenticationToken user, @PathVariable long reviewId) {
+        return read(exchange, user, authority, AUTHORITY + REVIEW + "/formal-review", reviewId);
+    }
+
     @GetMapping(REVIEW + IMAGE)
     Mono<Void> reviewImage(ServerWebExchange exchange, OAuth2AuthenticationToken user, @PathVariable long reviewId,
                            @PathVariable String asset) {
         return read(exchange, user, authority, AUTHORITY + REVIEW + IMAGE, reviewId, asset);
     }
 
-    /** 只有服务端声明的三种治理动作允许携带原命令键转发。 */
-    @PostMapping(path = REVIEW + "/{action:decision|release|withdraw}", consumes = MediaType.APPLICATION_JSON_VALUE)
+    /** 只转发已登记的治理动作，保持原用户凭证和命令键。 */
+    @PostMapping(path = REVIEW + "/{action:decision|release|withdraw|formal-review|formal-release}", consumes = MediaType.APPLICATION_JSON_VALUE)
     Mono<Void> act(ServerWebExchange exchange, OAuth2AuthenticationToken user, @PathVariable long reviewId,
                    @PathVariable String action, @RequestHeader(IDEMPOTENCY_KEY) String key) {
         return write(exchange, user, authority, HttpMethod.POST, AUTHORITY + REVIEW + "/{action}", key, reviewId, action);
