@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="bizatlas.v2.authority.infrastructure.McpCatalogMapper">
+    <sql id="manifest">
+        FROM workspace w JOIN release_manifest m ON m.workspace_id=w.id
+    </sql>
+    <sql id="member">
+        <include refid="manifest"/>
+        JOIN release_card rc ON rc.manifest_id=m.id
+        JOIN knowledge_version v ON v.id=rc.version_id AND v.item_id=rc.item_id
+    </sql>
+    <sql id="explore">w.workspace_key='reference' AND m.channel='EXPLORE'</sql>
+    <select id="domains" resultType="bizatlas.v2.authority.application.McpCatalogStore$Domain">
+        SELECT t.term_code AS code,t.label AS title,t.definition,tv.version_key AS taxonomyVersion,
+               COALESCE(d.member_count,0) AS count
+        <include refid="manifest"/>
+        JOIN taxonomy_version tv ON tv.id=m.taxonomy_id
+        JOIN taxonomy_term t ON t.taxonomy_id=m.taxonomy_id AND t.dimension='domain'
+        LEFT JOIN (
+            SELECT tt.term_code,COUNT(*) AS member_count
+            <include refid="member"/>
+            JOIN version_facet f ON f.version_id=v.id AND f.is_primary=TRUE
+            JOIN taxonomy_term tt ON tt.id=f.term_id AND tt.dimension='domain'
+            WHERE <include refid="explore"/> AND m.sequence_no=#{sequence} AND v.state&lt;&gt;'WITHDRAWN'
+            GROUP BY tt.term_code
+        ) d ON d.term_code=t.term_code
+        WHERE <include refid="explore"/> AND m.sequence_no=#{sequence}
+        ORDER BY t.term_code
+    </select>
+    <select id="topicCounts" resultType="bizatlas.v2.authority.application.McpCatalogStore$TopicCount">
+        SELECT t.term_code AS code,COUNT(*) AS count
+        <include refid="member"/>
+        JOIN version_facet f ON f.version_id=v.id
+        JOIN taxonomy_term t ON t.id=f.term_id AND t.dimension='topic'
+        WHERE <include refid="explore"/> AND m.sequence_no=#{sequence} AND v.state&lt;&gt;'WITHDRAWN'
+        GROUP BY t.term_code
+    </select>
+    <!-- 保留关系自己的精确身份和方向。关系或任一端点撤回后不出现在结果。 -->
+    <select id="edges" resultType="bizatlas.v2.authority.application.McpCatalogStore$Edge">
+        SELECT r.stable_id AS id,r.version_no AS version,s.stable_id AS sourceId,sv.version_no AS sourceVersion,
+               sv.title AS sourceTitle,t.stable_id AS targetId,tv.version_no AS targetVersion,tv.title AS targetTitle,
+               r.type_code AS type,r.reason,r.strength,CAST(r.condition_json AS CHAR) AS conditions,r.declared_level AS declaredLevel
+        <include refid="manifest"/>
+        JOIN release_relation rr ON rr.manifest_id=m.id
+        JOIN relation_version r ON r.id=rr.relation_id AND r.workspace_id=w.id
+        JOIN release_card sr ON sr.manifest_id=m.id AND sr.version_id=r.source_vid
+        JOIN release_card tr ON tr.manifest_id=m.id AND tr.version_id=r.target_vid
+        JOIN knowledge_item s ON s.id=sr.item_id AND s.workspace_id=w.id
+        JOIN knowledge_item t ON t.id=tr.item_id AND t.workspace_id=w.id
+        JOIN knowledge_version sv ON sv.id=sr.version_id AND sv.item_id=s.id
+        JOIN knowledge_version tv ON tv.id=tr.version_id AND tv.item_id=t.id
+        WHERE <include refid="explore"/> AND m.sequence_no=#{exact.sequence}
+          AND ((s.stable_id=#{exact.knowledgeId} AND sv.version_no=#{exact.version})
+            OR (t.stable_id=#{exact.knowledgeId} AND tv.version_no=#{exact.version}))
+          AND r.state&lt;&gt;'WITHDRAWN' AND sv.state&lt;&gt;'WITHDRAWN' AND tv.state&lt;&gt;'WITHDRAWN'
+          AND (r.from_day IS NULL OR r.from_day&lt;=UTC_DATE()) AND (r.until_day IS NULL OR UTC_DATE()&lt;r.until_day)
+        ORDER BY r.stable_id,r.version_no
+    </select>
+</mapper>

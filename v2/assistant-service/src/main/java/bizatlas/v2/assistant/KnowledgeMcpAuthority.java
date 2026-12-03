@@ -1,0 +1,107 @@
+package bizatlas.v2.assistant;
+
+import java.io.IOException;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Duration;
+import java.util.Map;
+
+import bizatlas.contract.error.BusinessException;
+import bizatlas.contract.error.ValidationException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+
+/** 将 STDIO 读取转到本机 Authority，所有请求沿用同一进程在启动时取得的个人凭据。 */
+final class KnowledgeMcpAuthority {
+    private static final String ROOT = "/api/v2/knowledge/reference/releases";
+    private static final int MAX_RESPONSE_BYTES = 4_000_000;
+    private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(5);
+    private static final Duration CALL_TIMEOUT = Duration.ofSeconds(12);
+    static final String PURPOSE = "RESEARCH";
+    private final ObjectMapper json;
+    private final String bearer = System.getenv("BIZATLAS_V2_MCP_BEARER");
+    private final java.net.http.HttpClient http = ReferenceAssistant.transport();
+
+    KnowledgeMcpAuthority(ObjectMapper json) {
+        this.json = json;
+    }
+
+    /** 显式或缺省发行都固定到具体发行，并保留当前策略修订作为本次读取边界。 */
+    Call pin(Long sequence) throws IOException, InterruptedException {
+        var call = new Call(System.nanoTime() + CALL_TIMEOUT.toNanos());
+        var receipt = sequence == null ? call.request("/head", null) : call.membership(sequence);
+        long actual = receipt.path("sequence").asLong(0);
+        if (actual < 1 || (sequence != null && actual != sequence) || !receipt.path("policyEpoch").isIntegralNumber()) {
+            throw new BusinessException(AssistantErrorCode.CATALOG_REFERENCE_MISMATCH);
+        }
+        call.sequence = actual;
+        call.epoch = receipt.path("policyEpoch").longValue();
+        return call;
+    }
+
+    final class Call {
+        private final long deadline;
+        private long sequence;
+        private long epoch;
+
+        private Call(long deadline) {
+            this.deadline = deadline;
+        }
+
+        long sequence() {
+            return sequence;
+        }
+
+        long epoch() {
+            return epoch;
+        }
+
+        JsonNode release() {
+            return json.valueToTree(Map.of("sequence", sequence, "channel", "EXPLORE", "workspace", "reference", "purpose", PURPOSE));
+        }
+
+        JsonNode releaseGet(String path) throws InterruptedException, IOException {
+            return request("/" + sequence + path, null);
+        }
+
+        JsonNode get(String path) throws InterruptedException, IOException {
+            return request(path, null);
+        }
+
+        JsonNode releasePost(String path, Map<String, Object> body) throws InterruptedException, IOException {
+            return request("/" + sequence + path, json.writeValueAsString(body));
+        }
+
+        /** 跨多个读接口的结果在交付前重验，失权或撤回期间整次读取失败。 */
+        void confirm() throws InterruptedException, IOException {
+            var receipt = membership(sequence);
+            if (receipt.path("sequence").asLong(0) != sequence || receipt.path("policyEpoch").asLong(-1) != epoch) {
+                throw new BusinessException(AssistantErrorCode.MCP_POLICY_CHANGED);
+            }
+        }
+
+        private JsonNode membership(long release) throws InterruptedException, IOException {
+            return request("/" + release + "/memberships/verify", "{\"references\":[]}");
+        }
+
+        private JsonNode request(String path, String body) throws IOException, InterruptedException {
+            if (bearer == null || bearer.isBlank()) throw new ValidationException(AssistantErrorCode.MCP_TOKEN_REQUIRED);
+            long remaining = deadline - System.nanoTime();
+            if (remaining <= 0) throw new java.net.http.HttpTimeoutException("MCP Authority deadline");
+            var origin = ReferenceAssistant.localOrigin("BIZATLAS_V2_AUTHORITY_ORIGIN", "http://127.0.0.1:18814");
+            var request = HttpRequest.newBuilder(origin.resolve(ROOT + path))
+                    .timeout(Duration.ofNanos(Math.min(remaining, REQUEST_TIMEOUT.toNanos())))
+                    .header("Accept", "application/json").header("Authorization", "Bearer " + bearer);
+            if (body == null) request.GET();
+            else request.header("Content-Type", "application/json").POST(HttpRequest.BodyPublishers.ofString(body));
+            var response = http.send(request.build(), HttpResponse.BodyHandlers.ofInputStream());
+            try (var stream = response.body()) {
+                if (response.statusCode() != 200) {
+                    var error = AssistantErrorCode.CATALOG_HTTP_ERROR;
+                    throw new BusinessException(error, error.message().formatted(response.statusCode()), null);
+                }
+                return json.readTree(ReferenceAssistant.boundedUtf8(stream, MAX_RESPONSE_BYTES));
+            }
+        }
+    }
+}

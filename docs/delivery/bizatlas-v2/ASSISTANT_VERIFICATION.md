@@ -31,6 +31,8 @@ Spring AI MCP 在标准流实际完成 2025-11-25 协商、工具枚举及调用
 
 回执为 `.runtime/bizatlas-v2/mcp-v2-r81-final.log`、`mcp-v2-r81-receipt.json` 与 `mcp-v2-osv-final.json`。 [Spring AI MCP STDIO](https://docs.spring.io/spring-ai/reference/api/mcp/mcp-stdio-sse-server-boot-starter-docs.html)
 
+本批用实际 STDIO 客户端验证 V2 注册九个只读工具，涵盖 V1 的领域、能力地图、系统总览、精确知识、一跳关系、缺口、知识包，以及 V2 已有图谱与公式。R9、R81 目录、地图两页、`ux.shop.list@2` 正文及关系、门店调拨注册包的预览和 JSON、真实 Neo4j 两跳与 APS 负荷率 62.5% 已实测。跨调用者、跨专题或发行的分页参数拒绝复用，普通读者拒绝研究包导出，撤回和身份停用立即约束披露。回执为 `.runtime/bizatlas-v2/business-closure/mcp-knowledge-stdio-replay.log`。V1 的 `search_knowledge` 仍需全文搜索的专题过滤与延续页契约，部分历史可选字段继续按实际 V2 读模型补齐。
+
 ## 图谱业务解释与 HTTP
 
 通过 `explain-graph` 或本机助手 HTTP 入口，对已授权的精确路径生成结构化解释。Qwen3 8B 收到问题、各步主题和关系方向，通过模型端 JSON Schema 选择解释侧重。应用逐条输出实际关系版本、端点、依据及条件。有效证据未登记条件时，回执说明需进一步核实。 [Ollama 原生结构化输出](https://docs.spring.io/spring-ai/reference/api/chat/ollama-chat.html#structured-outputs)

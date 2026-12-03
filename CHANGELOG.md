@@ -4,6 +4,7 @@
 
 | 版本 | 变更入口 |
 | --- | --- |
+| V2.0 MCP 知识工具迁移 | [七项知识工具与 V2 图谱、公式](docs/delivery/bizatlas-v2/ASSISTANT_VERIFICATION.md#mcp-只读工具) |
 | V2.0 批量知识导入导出 | [精确校验、草稿部分成功、恢复及授权回执](docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#浏览器批量导入导出) |
 | V2.0 助手对话历史迁移 | [R81 历史、改名、续问、归档及撤回](docs/delivery/bizatlas-v2/ASSISTANT_VERIFICATION.md#v2-浏览器会话历史) |
 | V2.0 系统规划推荐 | [同发行依据、排除项和精确条件依赖](docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#浏览器系统规划) |

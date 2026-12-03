@@ -1,8 +1,10 @@
 package bizatlas.v2.assistant;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Map;
 
+import io.modelcontextprotocol.server.McpServerFeatures.SyncToolSpecification;
 import org.springframework.ai.mcp.annotation.McpTool;
 import org.springframework.ai.mcp.annotation.McpToolParam;
 import org.springframework.boot.SpringApplication;
@@ -28,6 +30,11 @@ class McpStdioRuntime {
     @Bean
     ReferenceTools referenceTools(ObjectMapper json) {
         return new ReferenceTools(json);
+    }
+
+    @Bean
+    List<SyncToolSpecification> knowledgeMcpTools(ObjectMapper json) {
+        return new KnowledgeMcpTools(json).specifications();
     }
 
     /** 公开经过权限复查的路径和数值结果，用例逻辑与命令共用。 */

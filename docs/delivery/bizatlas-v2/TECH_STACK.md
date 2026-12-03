@@ -58,6 +58,8 @@
 
 批量导入补齐既有 JSON Schema、MyBatis、MySQL 单项事务、幂等恢复、同源 CSRF 及撤权后导出拒绝的证据。长期批量负载与多实例恢复继续按技术单元验收。 [批量验收](LOCAL_RUNTIME.md#浏览器批量导入导出)
 
+MCP SDK、Neo4j、HTTP 客户端及 JSON 契约补充了实际 STDIO 注册、精确授权读取、分页隔离、撤回及两种已有扩展工具的回执。全文分页与质量及平台负载沿各自口径验收。 [MCP 实测](ASSISTANT_VERIFICATION.md#mcp-只读工具)
+
 ## 技术栈明细
 
 能力树收尾补充 React、TypeScript、Ant Design、TanStack Query、React Router、Playwright、Keycloak、Gateway、MyBatis 和 MySQL 的业务回执。范围为隔离发行、筛选与焦点、精确历史、撤回、失权和依赖恢复。各维护单元继续按原行列出的全角色、依赖拓扑及容量验收，统计为 L3 一项、L4 四十七项、L5 六项。 [能力树收尾验收](LOCAL_RUNTIME.md#能力树收尾验收)
