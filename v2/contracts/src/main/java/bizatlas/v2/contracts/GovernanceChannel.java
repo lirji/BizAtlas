@@ -11,7 +11,7 @@ public final class GovernanceChannel {
     private GovernanceChannel() {}
 
     /** 用原命名空间派生组名，安装新制品可以继续使用原组。 */
-    public enum Group {
+    public enum ConsumerGroup {
         SEARCH_PUBLICATION(EventSchema.PUBLISHED, "bizatlas_v2_search_release_"),
         SEARCH_WITHDRAWAL(EventSchema.WITHDRAWN, "bizatlas_v2_search_withdrawal_"),
         GRAPH_PUBLICATION(EventSchema.PUBLISHED, "bizatlas_v2_graph_release_"),
@@ -20,7 +20,7 @@ public final class GovernanceChannel {
         private final EventSchema schema;
         private final String prefix;
 
-        Group(EventSchema schema, String prefix) {
+        ConsumerGroup(EventSchema schema, String prefix) {
             this.schema = schema;
             this.prefix = prefix;
         }

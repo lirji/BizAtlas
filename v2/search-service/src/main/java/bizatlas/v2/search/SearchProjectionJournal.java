@@ -9,6 +9,7 @@ import java.time.Duration;
 
 import bizatlas.contract.error.InfrastructureException;
 import bizatlas.v2.contracts.GovernanceDeadLetter;
+import org.springframework.http.HttpStatus;
 import tools.jackson.databind.ObjectMapper;
 
 /** 在业务索引旁保留执行声明、完成回执与死信，统一使用创建语义。 */
@@ -45,16 +46,16 @@ final class SearchProjectionJournal {
         var request = request("_create/" + id).header("Content-Type", "application/json")
                 .PUT(HttpRequest.BodyPublishers.ofByteArray(bytes)).build();
         int status = client.send(request, HttpResponse.BodyHandlers.discarding()).statusCode();
-        if (status == 201) {
+        if (status == HttpStatus.CREATED.value()) {
             return;
         }
-        if (status != 409) {
+        if (status != HttpStatus.CONFLICT.value()) {
             throw new InfrastructureException(SearchProjectionErrorCode.JOURNAL_UNAVAILABLE);
         }
         var prior = client.send(request("_doc/" + id).GET().build(), HttpResponse.BodyHandlers.ofInputStream());
         try (var body = prior.body()) {
             byte[] stored = body.readNBytes(MAX_RECEIPT_BYTES + 1);
-            if (prior.statusCode() != 200 || stored.length > MAX_RECEIPT_BYTES) {
+            if (prior.statusCode() != HttpStatus.OK.value() || stored.length > MAX_RECEIPT_BYTES) {
                 throw new InfrastructureException(SearchProjectionErrorCode.JOURNAL_UNAVAILABLE);
             }
             if (!json.readTree(bytes).equals(json.readTree(stored).path("_source"))) {

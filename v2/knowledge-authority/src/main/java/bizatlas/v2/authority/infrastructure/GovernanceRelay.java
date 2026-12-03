@@ -109,6 +109,7 @@ public class GovernanceRelay {
             }
             return new ReplayReceipt(commandId, eventId, topic, brokerId);
         } catch (Exception failed) {
+            // 发送、确认及输入校验共用租约。失败先释放租约，再保留原始异常供运维回查。
             try {
                 mapper.releaseReplay(commandId, lease);
             } catch (RuntimeException unavailable) {

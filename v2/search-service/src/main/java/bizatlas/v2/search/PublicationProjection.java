@@ -246,12 +246,12 @@ final class PublicationProjection {
     }
 
     enum Operation {
-        PUBLISH(GovernanceChannel.Group.SEARCH_PUBLICATION),
-        WITHDRAW(GovernanceChannel.Group.SEARCH_WITHDRAWAL);
+        PUBLISH(GovernanceChannel.ConsumerGroup.SEARCH_PUBLICATION),
+        WITHDRAW(GovernanceChannel.ConsumerGroup.SEARCH_WITHDRAWAL);
 
-        final GovernanceChannel.Group channel;
+        final GovernanceChannel.ConsumerGroup channel;
 
-        Operation(GovernanceChannel.Group channel) {
+        Operation(GovernanceChannel.ConsumerGroup channel) {
             this.channel = channel;
         }
     }

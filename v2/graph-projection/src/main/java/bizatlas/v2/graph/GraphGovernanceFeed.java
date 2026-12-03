@@ -65,12 +65,12 @@ final class GraphGovernanceFeed {
     }
 
     enum Operation {
-        PUBLISHED(GovernanceChannel.Group.GRAPH_PUBLICATION),
-        WITHDRAWN(GovernanceChannel.Group.GRAPH_WITHDRAWAL);
+        PUBLISHED(GovernanceChannel.ConsumerGroup.GRAPH_PUBLICATION),
+        WITHDRAWN(GovernanceChannel.ConsumerGroup.GRAPH_WITHDRAWAL);
 
-        private final GovernanceChannel.Group channel;
+        private final GovernanceChannel.ConsumerGroup channel;
 
-        Operation(GovernanceChannel.Group channel) {
+        Operation(GovernanceChannel.ConsumerGroup channel) {
             this.channel = channel;
         }
     }
