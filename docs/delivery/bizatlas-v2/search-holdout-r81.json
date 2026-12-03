@@ -1,0 +1,6 @@
+[
+  {"id":"V2F01","release":81,"question":"一台关键机床频繁跳停，交班时同一个故障又报了两次。维修主管先核查什么，按什么规则判断是否升级处理？","evidence":["rule.manufacturing.eam-maintenance.triage@1"]},
+  {"id":"V2F02","release":81,"question":"服务台收到跨部门开通共享盘的申请。代理经理只有本部门审批权，等批时组织又换过一次，这张申请如何保留审批依据？","evidence":["rule.itsm.service-requests.approval@1"]},
+  {"id":"V2F03","release":81,"question":"销售从线下活动拿来一份线索，号码和系统里的人相同，但姓名和许可来源冲突。导入时能先并到旧客户吗？","evidence":["rule.crm.identity-matching@1"]},
+  {"id":"V2F04","release":81,"question":"维修单完成了，仓库发现还剩没装上的配件。如何将仓库退料和工单实际耗用分别结算？","evidence":["rule.manufacturing.eam-maintenance.spares@1"]}
+]
