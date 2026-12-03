@@ -56,6 +56,12 @@ Search 与 Graph 的 `consume-publication [轮数]`、`consume-withdrawal [轮�
 
 复验使用隔离主题和发布消费组。用已落地的精确发行事件分段投递，保持消费者进程不退出。每次用 `mqadmin consumerProgress` 比较 Broker 尾部及两个消费组的确认位点。在后续消息前令回环权威代理返回 503。恢复后启动原组，复查待处理消息、ES 文档版本及 Neo4j 回执。本轮发布路径使用真实 RocketMQ、Elasticsearch、Neo4j 和 Authority/MySQL。使用一个物理队列、同一发行事件的十二次投递及从真实发行抽取的隔离图谱，共 188 个节点、240 条关系。两个消费组在各自同一进程内从位点 4 继续推进到 8。注入权威 503 后 Broker 尾部为 12，确认位点仍为 8。恢复后两组只处理剩余四条，强制停止后位点仍为 12。ES 精确文档版本为 1，Neo4j 只有一条发布回执，默认单轮空批输出沿用原格式。消费回执为 `.runtime/bizatlas-v2/l5-closure-consumers/receipt.json`，同目录保留 Broker 位点原始输出。多分区重平衡、隔离环境长时负载、撤回多轮和跨投影公共水位仍需验收。
 
+补做单进程双物理队列续读。两个消费组的队列 0 先齐平至 4，队列 1 再齐平至 4。503 后只有队列 1 累积 4 条，恢复后两组均收敛为队列 0 位点 4、队列 1 位点 8。ES 和 Neo4j 保持一份业务效果。独立消费者实例重平衡、长时负载和跨投影对账仍按完整专项门禁验收。 [进度](PROGRESS_STATE.md#核心技术集中验收) · 本机回执 `.runtime/bizatlas-v2/l5-closure-consumers-multiqueue/receipt.json`。
+
+在受控 R81 影子库的三个已批准草稿修订上实际发布并撤回。撤回前 ES 三个精确文档各为物理版本 1。拒绝 Outbox 写入时发布回滚，普通读者尝试撤回得到 403。管理员同键重试返回既有业务回执。每次撤回后，原精确成员接口均返回 404。
+
+实际 RocketMQ 在权威返回 503 时，Search 和 Graph 撤回组均保留在位点 0，队列尾为 6。使用原组恢复后均追至 6。三个 ES 墓碑均为物理版本 2，三个 Neo4j 失效标记及各自 Inbox 均已落库。额外重投旧撤回及迟到的首次发布后，发布组均追至 8，墓碑未恢复正文，Neo4j 失效标记仍为三条。回执保存于 `.runtime/bizatlas-v2/l5-specialty-governance-rounds-retry/receipt.json`，同目录保留命令及 Broker 原始回执。部署并行改写同一路径的第一次迟到重验失败，最终重验固定制品副本并续用原 Broker 位点。治理死信回放、缓存和 AI 订阅、HTTP/MQ 全追踪，以及持续高并发对账仍需验收。
+
 ## 固定发行跨存储核对
 
 在参考服务已就绪时注入当前 JWT `BIZATLAS_V2_RELEASE_READ_BEARER`，包含 `catalog.read`、`knowledge.membership.read` 和 `resource.reference.read`。同时配置现有只读 Elasticsearch API Key、明确索引命名空间及 Neo4j 凭据。`check <snapshot>` 直接读取 Elasticsearch 的实际发行别名，不需要 MySQL 对账账号。

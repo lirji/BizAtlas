@@ -25,6 +25,8 @@ python3 v2/scripts/run-local.py stop
 
 ## 容器基础入口
 
+全制品验证命令为 `python3 v2/scripts/build-runtime-image.py all --platform linux/arm64 --verify`。逐个构建十个可运行制品的 OCI 镜像，回读独立 SHA、运行用户和架构，在只读根、无网络和限定资源的实际容器内校验 Java 及 JAR 字节。V2 CI 使用相同命令验证 `linux/amd64` 并上传 JSONL。服务就绪、实接依赖和跨服务故障验证仍沿各服务验收记录。 [运行配置](../../../v2/runtime/Dockerfile) · [制品验收](TECH_ACCEPTANCE.md)
+
 使用已核验的 Java 21 制品构建两个独立镜像。可加 `--platform linux/amd64` 或 `--platform linux/arm64` 选择目标平台。构建上下文只包含所选 JAR，脚本返回镜像标签、镜像标识、JAR SHA-256 和架构。
 
 ```sh

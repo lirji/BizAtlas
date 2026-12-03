@@ -4,6 +4,9 @@ on:
   push:
     paths:
       - "v2/**"
+      - "shared/java/**"
+      - "scripts/JavaErrorGovernance.java"
+      - "scripts/java-error-diagnostics.tsv"
       - "backend/src/main/java/bizatlas/draft/**"
       - "backend/src/main/java/bizatlas/formula/**"
       - "backend/src/main/java/bizatlas/projectcontext/**"
@@ -11,6 +14,9 @@ on:
   pull_request:
     paths:
       - "v2/**"
+      - "shared/java/**"
+      - "scripts/JavaErrorGovernance.java"
+      - "scripts/java-error-diagnostics.tsv"
       - "backend/src/main/java/bizatlas/draft/**"
       - "backend/src/main/java/bizatlas/formula/**"
       - "backend/src/main/java/bizatlas/projectcontext/**"
@@ -92,11 +98,16 @@ jobs:
           digest=$(java -jar "$jar" store "$source_png")
           java -jar "$jar" read "$digest" "$RUNNER_TEMP/bizatlas-v2-plm.png"
           cmp "$source_png" "$RUNNER_TEMP/bizatlas-v2-plm.png"
-      - name: Verify the immutable non-root V2 gateway image
+      - name: Verify the immutable non-root V2 service images
         run: |
-          python3 v2/scripts/build-runtime-image.py gateway --platform linux/amd64 > "$RUNNER_TEMP/bizatlas-v2-gateway-image.json"
-          image=$(jq -r .image "$RUNNER_TEMP/bizatlas-v2-gateway-image.json")
-          docker run --rm --network none --read-only --entrypoint java "$image" -version 2>&1 | grep -F '21.0.13.1'
+          python3 v2/scripts/build-runtime-image.py all --platform linux/amd64 --verify > "$RUNNER_TEMP/bizatlas-v2-oci.jsonl"
+      - name: Upload V2 image verification receipts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: bizatlas-v2-oci
+          path: ${{ runner.temp }}/bizatlas-v2-oci.jsonl
+          if-no-files-found: error
+          retention-days: 14
       - name: Read failed service diagnostics
         if: failure()
         run: |

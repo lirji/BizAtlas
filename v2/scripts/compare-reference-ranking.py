@@ -16,7 +16,7 @@ from urllib.parse import urlsplit
 from urllib.request import ProxyHandler, Request, build_opener
 
 from reference_elasticsearch import NoRedirect
-from reference_ranking_diagnostics import diagnose, metrics
+from reference_ranking_diagnostics import diagnose, metrics, reciprocal_rank_fusion
 
 
 EXPERIMENT = "bizatlas.v2.search.ReferenceLuceneExperiment"
@@ -105,8 +105,7 @@ def score(ranking, expected):
     return {**ranking, "firstEvidenceRank": next(iter(matching), None), "evidenceAt4": sum(rank <= 4 for rank in matching)}
 
 
-def compare(search, documents, examples, classpath, *, diagnostic_request=None, sequence=None, passages=False):
-    depth = DIAGNOSTIC_DEPTH if diagnostic_request else RESULTS
+def compare(search, documents, examples, classpath, *, diagnostic_request=None, sequence=None, passages=False, depth=RESULTS):
     queries = [{"id": identifier, "text": text} for identifier, text, _ in examples]
     payload = json.dumps({"documents": documents, "queries": queries}, ensure_ascii=False).encode()
     command = ["java", "-cp", classpath, EXPERIMENT, str(depth)]
@@ -122,6 +121,8 @@ def compare(search, documents, examples, classpath, *, diagnostic_request=None, 
         if local["id"] != identifier or (not diagnostic_request and not expected <= cards):
             raise ValueError("题目或预定证据与已核的精确发行不一致")
         ranks = {"elasticBm25": elastic_ranking(search, text, depth), **local["rankings"]}
+        if passages:
+            ranks["elasticPassageRrf"] = reciprocal_rank_fusion(ranks["elasticBm25"], ranks["lucenePassageCjk"], depth)
         for ranking in ranks.values():
             refs = ranking["references"]
             if len(refs) > depth or len(set(refs)) != len(refs) or not set(refs) <= cards:
@@ -133,6 +134,10 @@ def compare(search, documents, examples, classpath, *, diagnostic_request=None, 
             row["diagnostics"] = diagnose(diagnostic_request, sequence, elastic_query(text), text,
                                           expected, cards, scored, depth)
         rows.append(row)
+    return rows
+
+
+def summarize(rows):
     summary = {}
     for name in rows[0]["rankings"]:
         ranks = [row["rankings"][name]["firstEvidenceRank"] for row in rows]
@@ -146,7 +151,7 @@ def compare(search, documents, examples, classpath, *, diagnostic_request=None, 
                                         for ranking in engines) / len(engines), 6)
                                               for metric in ("recall", "reciprocalRank", "ndcg")}
                                       for cutoff in engines[0]["metrics"]}}
-    return rows, summary
+    return summary
 
 
 def attach_history(result, source, *, v1=False):
@@ -182,6 +187,8 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--diagnose", action="store_true", help="逐题核对前 75 候选、索引词项和匹配解释")
     parser.add_argument("--passage-ranking", action="store_true", help="追加 Lucene CJK 重叠段落召回对照")
+    parser.add_argument("--candidate-depth", type=int, choices=(6, 25, 75), default=RESULTS,
+                        help="候选窗口，可独立于逐查询诊断用于批量评估")
     parser.add_argument("--v1-receipt", type=Path)
     parser.add_argument("--answer-receipt", type=Path)
     args = parser.parse_args()
@@ -203,17 +210,31 @@ def main():
     if (not examples or len({identifier for identifier, _, _ in examples}) != len(examples)
             or any(not 1 <= len(text) <= 128 or not evidence for _, text, evidence in examples)):
         parser.error("题集需要满足参考检索的长度和预定证据契约")
+    depth = DIAGNOSTIC_DEPTH if args.diagnose else args.candidate_depth
+    groups = {}
+    if args.corpus.suffix == ".json":
+        groups = {row["id"]: row["category"] for row in json.loads(args.corpus.read_bytes())
+                  if row["release"] == sequence and row.get("category")}
+        if groups and len(groups) != len(examples):
+            parser.error("分类题集中的本次发行题目均需登记类别")
     # 使用安装回执里的具体索引，避免评估过程中别名指向另一次重建。
     search = es_search(args.origin.rstrip("/"), receipt["index"], key)
     started = time.monotonic()
     documents = snapshot(search, receipt)
     diagnostic_request = es_request(args.origin.rstrip("/"), receipt["index"], key) if args.diagnose else None
-    rows, summary = compare(search, documents, examples, args.classpath,
-                            diagnostic_request=diagnostic_request, sequence=sequence, passages=args.passage_ranking)
+    rows = compare(search, documents, examples, args.classpath, depth=depth,
+                   diagnostic_request=diagnostic_request, sequence=sequence, passages=args.passage_ranking)
+    summary = summarize(rows)
     result = {"sequence": sequence, "documents": len(documents), "contentSha256": receipt["contentSha256"],
               "corpusSha256": hashlib.sha256(args.corpus.read_bytes()).hexdigest(),
-              "total": len(rows), "candidateDepth": DIAGNOSTIC_DEPTH if args.diagnose else RESULTS,
+              "total": len(rows), "candidateDepth": depth,
               "summary": summary, "cases": rows}
+    if groups:
+        for row in rows:
+            row["category"] = groups[row["id"]]
+        result["byCategory"] = {category: {"total": len(group), "summary": summarize(group)}
+                                for category in sorted(set(groups.values()))
+                                for group in [[row for row in rows if row["category"] == category]]}
     attach_history(result, args.v1_receipt, v1=True)
     attach_history(result, args.answer_receipt)
     usage = resource.getrusage(resource.RUSAGE_SELF)

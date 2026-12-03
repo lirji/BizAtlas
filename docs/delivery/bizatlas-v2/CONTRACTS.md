@@ -95,7 +95,7 @@ python3 v2/scripts/aggregate-openapi.py \
 
 治理出箱发送前、搜索和图谱消费解码前均验证随制品打包的 Draft 2020-12 Schema。治理消息正文的 `type` 和 Broker 标签必须一致，`eventId` 与 Broker 键必须一致。发布保持在线发行编号范围，撤回兼容历史发行。超过消息预算、重复字段、尾随 JSON、超范围数值及未知字段均拒绝。 [发布 Schema](../../../v2/knowledge-authority/events/knowledge-version-published-v1.schema.json) · [撤回 Schema](../../../v2/knowledge-authority/events/knowledge-version-withdrawn-v1.schema.json)
 
-目录对账发送与接收复用同一校验器，保留既有标签和四字段正文。消费者继续将格式错误与权威请求不匹配分别写入死信。治理消费者遇错误时保留未确认位点，治理死信恢复另行验收。Neo4j 同一事务保存首次发布回执和对应图谱代。同一业务键异参拒绝。重复发布可据当前权威推进拓扑，并保留原回执。 [对账 Schema](../../../v2/projection-reconciliation/events/reference-reconciliation-requested-v1.schema.json) · [验收](RECONCILIATION_VERIFICATION.md#事件-schema-运行校验) · [图谱回执](GRAPH_VERIFICATION.md#图谱发布消费回执)
+目录对账发送与接收复用同一校验器，保留既有标签和四字段正文。消费者继续将格式错误与权威请求不匹配分别写入死信。治理消费者遇错误时保留未确认位点，治理死信恢复另行验收。Neo4j 同一事务保存首次发布回执和对应图谱代。图谱撤回用 `BIZATLAS_V2_GRAPH_REBUILD_BEARER` 与 `knowledge.projection.read` 复核精确撤回，再在同一事务保存失效标记与完成的 Inbox。同一业务键异参拒绝。重复发布可据当前权威推进拓扑，并保留原回执。 [对账 Schema](../../../v2/projection-reconciliation/events/reference-reconciliation-requested-v1.schema.json) · [验收](RECONCILIATION_VERIFICATION.md#事件-schema-运行校验) · [图谱回执](GRAPH_VERIFICATION.md#图谱发布消费回执)
 
 ## 在线参考插图
 

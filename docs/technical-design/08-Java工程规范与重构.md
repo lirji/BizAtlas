@@ -19,6 +19,8 @@ V1 继续通过 `ApiError` 与原问题响应资源输出既有字段。细分�
 
 提交前从项目根目录运行 `java scripts/JavaErrorGovernance.java .`。V1 CI 扫描 V1、V2 和共享生产源码，并拒绝新增未审定的字面异常、响应错误码和重复编码。工具使用 JDK AST。已有公开兼容别名在门禁中具名登记。种子安装、JDK 算法、CLI 用法及内部资源读取各有精确例外。运行依赖的日志与追踪用现有 Trace ID 串联。测试文件以及框架内部的无固定提示异常可保留标准类型。 [源码检查](../../scripts/JavaErrorGovernance.java) · [诊断例外](../../scripts/java-error-diagnostics.tsv)
 
+同一 AST 规则在 `cd76af7` 的 207 个生产 Java 文件扫描出 244 个字面异常或响应编码位置。整改后的 235 个文件覆盖 V1、V2 十个制品、V2 事件契约和共享错误契约。剩 30 个有理由的技术诊断位置，净减少 214 处。已登记 310 个错误定义，门禁中未登记的位置与编码冲突均为零。V1 恢复 R81 的 MySQL 副本执行 17 项测试，V2 十制品、10 项代码测试及 1 项真实 MySQL 测试通过。通用质量门禁有格式化工具缺失限制。运行证据见 `.runtime/bizatlas-v2/l5-specialty-error-baseline.tsv`、`l5-specialty-v1-mysql-restored-retry.log`、`l5-specialty-v2-verify.log`、`l5-specialty-v2-final-2.log` 和 `l5-specialty-hygiene-final.json`。
+
 消息恢复按异常发生点验证。Schema 及格式失败仍进入原识别分支。权威 503、IO 失败和消费事务失败继续向上游传播，投影完成后才允许确认 Broker 位点。事务类型和幂等键沿各自用例维持。 [消息和事务验证](../delivery/bizatlas-v2/RECONCILIATION_VERIFICATION.md)
 
 ## 基线与范围

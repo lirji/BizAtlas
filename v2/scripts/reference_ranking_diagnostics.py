@@ -1,12 +1,27 @@
 """Read-only term, match and evidence diagnostics for a verified reference release."""
 
 import math
+from time import monotonic
 from urllib.parse import quote
 
 
 TEXT_FIELDS = ("title", "indexedText")
 TOKEN_SAMPLE = 40
 CUTOFFS = (4, 6, 25, 75)
+RRF_RANK_CONSTANT = 60
+
+
+def reciprocal_rank_fusion(lexical, passages, depth):
+    """Fuse card and passage ranks without relying on either score scale or evaluation labels."""
+    started = monotonic()
+    scores = {}
+    for engine in (lexical, passages):
+        for rank, ref in enumerate(engine["references"], 1):
+            scores[ref] = scores.get(ref, 0) + (1 / (RRF_RANK_CONSTANT + rank))
+    refs = sorted(scores, key=lambda ref: (-scores[ref], ref))[:depth]
+    # 顺序执行两路的检索时间加融合开销，不含索引、网关和权威复核时间。
+    millis = lexical["millis"] + passages["millis"] + (monotonic() - started) * 1000
+    return {"references": refs, "millis": round(millis, 3)}
 
 
 def metrics(references, expected, depth):

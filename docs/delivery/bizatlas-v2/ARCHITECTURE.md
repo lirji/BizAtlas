@@ -95,3 +95,12 @@ Gateway、独立模型进程、资源读流、搜索和图谱投影有清晰入�
 1. **发布与撤回。** 从生产草稿保存读起，经跨服务冻结、独立审批和权威同事务 Outbox，再看 RocketMQ 及两个投影。用探查历史和撤回前后的精确引用检查整个边界。 [送审与发布](SHADOW_VERIFICATION.md#跨服务送审) · [出箱与对账](RECONCILIATION_VERIFICATION.md)
 2. **查资料与解释。** 从 Gateway 的 JWT scope 和配额进入全文、Neo4j 路径与权威校验，再看助手如何引用或复算。与同快照的选择证据和分词结果一起读。 [搜索契约](CONTRACTS.md#已发布知识检索) · [助手](ASSISTANT_VERIFICATION.md)
 3. **部署、观察及排障。** 先看独立运行 profile 和权限范围，随后按指标、响应和 Trace ID 检查 Redis 回源、目录断连及 MQ 重投。 [运行](LOCAL_RUNTIME.md) · [观测](OBSERVABILITY_VERIFICATION.md) · [验收索引](TECH_ACCEPTANCE.md)
+
+### 专项实现学习笔记
+
+| 专项 | 业务起点与代码路径 | 机制、配置、失败与实测 |
+| --- | --- | --- |
+| 搜索 | 采购或制造人员从自然语言问题查可引用依据。按 `PublishedKnowledgeSearchApi` → `PublishedKnowledgeSearch` → 权威候选校验追踪一次真实请求。 | SmartCN/BM25 与 CJK 段落解决不同查询，RRF 按名次融合。实验从固定全文安装回执取数据，逐题看索引、分词、窗口和名次。80 题对照在 R81 改善，四道独立留出仍未命中。可复盘为什么离线延迟不能作为网页 SLA，以及授权补位为什么在引擎排行之后处理。 [搜索配置与验收](SEARCH_VERIFICATION.md#分类评估与段落融合) |
+| 消息与一致性 | 审核通过后沿 `PublishReview` 或 `WithdrawReview` → `GovernanceRelay` → `GovernanceBatchConsumer` → ES/Neo4j。 | 出箱租约绑定原业务事件。先落投影及回执，再等 Broker 确认物理队列位点。图谱消费撤回通过 `knowledge.projection.read` 复核当前权威，失败保留位点。可复盘发送成功而确认超时后的重复投递，以及撤回后为何保留精确墓碑。 [消息与故障](RECONCILIATION_VERIFICATION.md#治理投影逐批确认与恢复) |
+| 缓存 | 在 `CatalogLookupCache` 跟随固定发行目录读取。 | Caffeine 合并同进程、同键冷读，Redis 共享存活时间并加抖动，缓存失联后 MySQL 回源。许可由当期权威判定。压测需分别比较 L1、L2、MySQL 查询量与尾延迟，跨实例治理失效另验。可复盘热点、穿透及失权为何要求不同处理。 [配置与读层验证](FOUNDATION_VERIFICATION.md#固定发行目录缓存) |
+| 异常与契约 | 对照 `ApiError`、`PublicationHttpErrors` 和 `PublicationProjection`，从相同业务失败读到 HTTP 或 Broker。 | 显式编码与消息资源独立，分类帮助选择状态，现有客户端继续识别原字段。业务拒绝和 IO 校验保留原传播类型。可复盘为什么接口可以返回 503，而后台消费者仍需留下待处理位点。 [模块与质量门禁](../../technical-design/08-Java工程规范与重构.md#错误编码与恢复语义) |
