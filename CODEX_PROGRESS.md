@@ -1,6 +1,6 @@
 # BizAtlas · V2.0 架构升级
 
-- 当前任务《剩余业务迁移持续执行》与最终策略 `/Users/liruijun/Downloads/writing-block (11).md`。沿 `feat/v2-business-migration-closure` 接续 `a992af3`，MCP 和账号权限已推主线，已验证本机起草、助手流式停止与多工作区的规划只读。沿[迁移台账](docs/delivery/bizatlas-v2/PROGRESS_STATE.md#产品业务迁移统计)续作全局搜索分面及术语、助手缺口交接、团队完整规划和正式治理。回执在 `.runtime/bizatlas-v2/business-closure/` 下，待完成的浏览器和客户端验证用各任务最新日志校验。按[正式策略](docs/delivery/bizatlas-v2/MIGRATION_PLAN.md#切流预演与回退顺序)保留 V1 `15173` 及唯一正式写入权，切换与不可逆操作待批准。保留 `.idea/` 和验证证据。
+- 当前任务《剩余业务迁移持续执行》与最终策略 `/Users/liruijun/Downloads/writing-block (11).md`。从 `a992af3` 在 `feat/v2-business-migration-closure` 接续。完成 13/18，剩余 5 项按[迁移台账](docs/delivery/bizatlas-v2/PROGRESS_STATE.md#产品业务迁移统计)核对。已验收助手来源、首页与术语和浏览器分面，回执见 `.runtime/bizatlas-v2/business-closure/` 对应日志。后续核对正式治理候选的独立有效证据、个人和团队真实发行与权限、组织授权，以及原搜索和助手质量门禁。按[正式策略](docs/delivery/bizatlas-v2/MIGRATION_PLAN.md#切流预演与回退顺序)保留 V1 `15173` 及唯一正式写入权，切换与不可逆操作待批准。保留 `.idea/` 和验证证据。
 
 - 当前任务《V2 剩余业务迁移与正式验收》来自最新六张图及 `/Users/liruijun/Downloads/writing-block (9).md`。从 `65c2e71` 在 `feat/v2-knowledge-use-migration` 接续。采用个人架构规范的业务建模、持久化、接口、并发及发布章节。知识使用首批通过隔离 R81 MySQL、Keycloak、Gateway 和 Chromium 验收，包含地图、能力树、流程、精确详情、历史差异、撤回、失权和停机。证据为 `.runtime/bizatlas-v2/knowledge-use/browser-delivery.log` 及 `browser-4a107dea/`。Authority 追踪与依赖修正已通过同一浏览器读取的父子 Span，见 `browser-trace-proof.log`。默认及 V2 前端构建、Java 错误门禁、V2 全量 Maven（含实际 MySQL 对账，18 项）通过。按 [业务迁移矩阵](docs/delivery/bizatlas-v2/PROGRESS_STATE.md#产品业务迁移统计) 接续结构化详情、媒体、跨投影撤回、生产治理和正式门禁。V1 R81 继续承接日常入口。`.idea/` 为用户文件。正式切换及不可逆迁移仍待确认。
 

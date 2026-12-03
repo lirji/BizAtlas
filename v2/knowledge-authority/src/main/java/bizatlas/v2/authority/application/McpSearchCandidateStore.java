@@ -7,6 +7,11 @@ import bizatlas.v2.authority.domain.ExactKnowledge;
 /** 精确候选摘要与专题标签来自 Authority 的发行清单。 */
 public interface McpSearchCandidateStore {
     List<Card> verify(long sequence, String topic, List<ExactKnowledge> selected);
+    /** 空关键词从精确清单枚举可见成员，限额多查一项用于判断结果是否完整。 */
+    List<Card> browse(long sequence, String topic, int limit);
+    /** 只读取已通过清单校验的版本。来源必须仍可公开披露。 */
+    List<FacetValue> facetValues(long sequence, List<Long> versions, int limit);
 
-    record Card(String id, long version, String type, String title, String summary) {}
+    record Card(long versionId, String id, long version, String type, String title, String summary) {}
+    record FacetValue(long versionId, String dimension, String code, String label) {}
 }

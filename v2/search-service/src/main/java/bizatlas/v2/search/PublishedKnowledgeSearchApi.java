@@ -1,14 +1,19 @@
 package bizatlas.v2.search;
 
 import java.io.IOException;
+import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
 
 import bizatlas.contract.error.ValidationException;
+import bizatlas.v2.contracts.SearchFacets;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.util.MultiValueMap;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -33,17 +38,22 @@ class PublishedKnowledgeSearchApi {
 
     /** MCP 使用确定性续页，既有助手候选接口继续遵循它的短列表契约。 */
     @GetMapping(PAGE)
-    ResponseEntity<PublishedKnowledgeSearch.KnowledgePage> page(@AuthenticationPrincipal Jwt user, @PathVariable long sequence,
-            @RequestParam String q, @RequestParam(required = false) String topic,
-            @RequestParam(required = false) String cursor) {
-        if (sequence < 1 || sequence > 0xffff_ffffL || q.isBlank() || q.codePointCount(0, q.length()) > MAX_MCP_QUERY_LENGTH
+    ResponseEntity<?> page(@AuthenticationPrincipal Jwt user, @PathVariable long sequence,
+            @RequestParam(defaultValue = "") String q, @RequestParam(required = false) String topic,
+            @RequestParam(required = false) String cursor, @RequestParam(required = false) String view,
+            @RequestParam MultiValueMap<String, String> parameters) {
+        boolean faceted = SearchFacets.VIEW.equals(view);
+        if (sequence < 1 || sequence > 0xffff_ffffL || !faceted && q.isBlank() || view != null && !faceted
+                || q.codePointCount(0, q.length()) > MAX_MCP_QUERY_LENGTH
                 || topic != null && !topic.matches("[a-z][a-z0-9-]{0,79}") || cursor != null && cursor.length() > 240) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         }
+        var filters = faceted ? filters(parameters) : Map.<String, List<String>>of();
         try {
             var query = new PublishedKnowledgeSearch.PageQuery(sequence, q.strip(), topic == null ? "" : topic,
                     user.getClaimAsString("iss"), user.getSubject());
-            return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(search.page(query, cursor, user.getTokenValue()));
+            var page = faceted ? search.faceted(query, cursor, user.getTokenValue(), filters) : search.page(query, cursor, user.getTokenValue());
+            return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(page);
         } catch (PublishedKnowledgeSearch.Unavailable source) {
             var status = source.authority ? switch (source.status) {
                 case 400 -> HttpStatus.BAD_REQUEST;
@@ -59,6 +69,18 @@ class PublishedKnowledgeSearchApi {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE);
         } catch (IOException | JacksonException unavailable) {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE);
+        }
+    }
+
+    private static Map<String, List<String>> filters(MultiValueMap<String, String> parameters) {
+        var values = new HashMap<String, List<String>>();
+        SearchFacets.DIMENSIONS.forEach(dimension -> {
+            if (parameters.containsKey(dimension)) values.put(dimension, parameters.get(dimension));
+        });
+        try {
+            return SearchFacets.normalize(values);
+        } catch (ValidationException invalid) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         }
     }
 

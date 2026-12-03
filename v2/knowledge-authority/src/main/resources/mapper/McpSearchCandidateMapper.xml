@@ -1,20 +1,53 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="bizatlas.v2.authority.infrastructure.McpSearchCandidateMapper">
-    <select id="verify" resultType="bizatlas.v2.authority.application.McpSearchCandidateStore$Card">
-        SELECT k.stable_id AS id,v.version_no AS version,k.type_code AS type,v.title,v.summary
+    <sql id="visibleCandidates">
+        SELECT v.id AS version_id,k.stable_id AS id,v.version_no AS version,k.type_code AS type,v.title,v.summary
         FROM workspace w JOIN release_manifest m ON m.workspace_id=w.id
         JOIN release_card rc ON rc.manifest_id=m.id
         JOIN knowledge_item k ON k.id=rc.item_id AND k.workspace_id=w.id
         JOIN knowledge_version v ON v.id=rc.version_id AND v.item_id=k.id
         WHERE w.workspace_key='reference' AND m.channel='EXPLORE' AND m.sequence_no=#{sequence}
-          AND v.state&lt;&gt;'WITHDRAWN' AND (k.stable_id,v.version_no) IN
-          <foreach collection="selected" item="ref" open="(" separator="," close=")">
-              (#{ref.knowledgeId},#{ref.version})
-          </foreach>
+          AND v.state&lt;&gt;'WITHDRAWN'
         <if test="topic != null">
             AND EXISTS (SELECT 1 FROM version_facet f JOIN taxonomy_term t ON t.id=f.term_id
                 WHERE f.version_id=v.id AND t.dimension='topic' AND t.term_code=#{topic})
         </if>
+    </sql>
+    <select id="verify" resultType="bizatlas.v2.authority.application.McpSearchCandidateStore$Card">
+        <include refid="visibleCandidates"/>
+        AND (k.stable_id,v.version_no) IN
+        <foreach collection="selected" item="ref" open="(" separator="," close=")">
+            (#{ref.knowledgeId},#{ref.version})
+        </foreach>
+    </select>
+    <select id="browse" resultType="bizatlas.v2.authority.application.McpSearchCandidateStore$Card">
+        <include refid="visibleCandidates"/> ORDER BY k.stable_id,v.version_no DESC LIMIT #{limit}
+    </select>
+    <sql id="facetReleaseMembers">
+        FROM workspace w JOIN release_manifest m ON m.workspace_id=w.id
+        JOIN release_card rc ON rc.manifest_id=m.id JOIN knowledge_version v ON v.id=rc.version_id AND v.item_id=rc.item_id
+    </sql>
+    <sql id="facetMemberFilter">
+        WHERE w.workspace_key='reference' AND m.channel='EXPLORE' AND m.sequence_no=#{sequence}
+          AND v.state&lt;&gt;'WITHDRAWN' AND v.id IN
+          <foreach collection="versions" item="version" open="(" separator="," close=")">#{version}</foreach>
+    </sql>
+    <select id="facetValues" resultType="bizatlas.v2.authority.application.McpSearchCandidateStore$FacetValue">
+        SELECT v.id AS version_id,t.dimension,t.term_code AS code,COALESCE(pinned.label,t.term_code) AS label
+        <include refid="facetReleaseMembers"/>
+        JOIN version_facet f ON f.version_id=v.id JOIN taxonomy_term t ON t.id=f.term_id
+            AND t.dimension IN ('domain','industry','terminal','role','mode')
+        LEFT JOIN taxonomy_term pinned ON pinned.taxonomy_id=m.taxonomy_id AND pinned.dimension=t.dimension AND pinned.term_code=t.term_code
+        <include refid="facetMemberFilter"/>
+        UNION ALL
+        SELECT DISTINCT v.id AS version_id,'source' AS dimension,s.source_key AS code,
+            COALESCE(NULLIF(JSON_UNQUOTE(JSON_EXTRACT(s.metadata,'$.title')),''),s.source_key) AS label
+        <include refid="facetReleaseMembers"/>
+        JOIN knowledge_claim c ON c.version_id=v.id JOIN evidence_link e ON e.claim_id=c.id
+        JOIN source_record s ON s.id=e.source_id AND s.workspace_id=w.id AND s.access_state='ALLOWED'
+            AND JSON_UNQUOTE(JSON_EXTRACT(s.metadata,'$.access'))='PUBLIC'
+        <include refid="facetMemberFilter"/>
+        LIMIT #{limit}
     </select>
 </mapper>

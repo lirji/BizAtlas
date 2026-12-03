@@ -28,12 +28,13 @@ function useTermList(sequence: number, query: string, enabled = true) {
   return useReading<TermPage>(`/releases/${sequence}/terms?${params}`, enabled);
 }
 
-export function SearchTerminologyMatches({ query, sequence }: { query: string; sequence: number }) {
+export function SearchTerminologyMatches({ query, sequence, domain }: { query: string; sequence: number; domain?: string }) {
   const { data } = useTermList(sequence, query, Boolean(query));
-  if (!data?.items.length) return null;
+  const terms = data?.items.filter((term) => !domain || term.domain === domain);
+  if (!data || !terms?.length) return null;
   return <section className="workspace-panel" aria-label="匹配术语">
     <h2>匹配术语</h2>
-    <ul className="v2-reading-list">{data.items.map((term) => <li key={term.code}>
+    <ul className="v2-reading-list">{terms.map((term) => <li key={term.code}>
       <Link to={termLink(data.sequence, query, term.code)}>{term.label}</Link>
       {term.definition && <p>{term.definition}</p>}
     </li>)}</ul>

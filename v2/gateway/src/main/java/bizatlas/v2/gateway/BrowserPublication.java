@@ -2,6 +2,7 @@ package bizatlas.v2.gateway;
 
 import java.net.URI;
 import java.time.Duration;
+import java.util.List;
 import java.util.Set;
 import java.util.concurrent.TimeoutException;
 import java.util.function.Function;
@@ -37,6 +38,7 @@ class BrowserPublication {
     private static final String BROWSER_DETAIL = "/releases/{sequence}/knowledge/{id}/{version}";
     private static final String AUTHORITY_DETAIL = ROOT + "/{sequence}/read/{id}/{version}";
     private static final Set<Integer> PUBLIC_STATUSES = Set.of(400, 401, 403, 404, 409, 429, 503);
+    private static final List<String> SEARCH_DIMENSIONS = List.of("domain", "industry", "terminal", "role", "mode", "type", "evidence", "source");
     private final BrowserPreview browser;
     private final WebClient authority;
     private final WebClient reference;
@@ -95,12 +97,21 @@ class BrowserPublication {
 
     /** 专题、精确发行和续页由同一个受限检索读取，继续复用搜索权限及配额。 */
     @GetMapping("/releases/{sequence}/search-page")
-    Mono<Void> searchPage(@PathVariable String sequence, @RequestParam String q,
+    Mono<Void> searchPage(@PathVariable String sequence, @RequestParam(defaultValue = "") String q,
                           @RequestParam(required = false) String topic, @RequestParam(required = false) String cursor,
+                          @RequestParam(required = false) String view,
                           ServerWebExchange exchange, OAuth2AuthenticationToken user) {
-        return forward(exchange, user, reference.get().uri(builder -> builder.path(ReferenceReadRoutes.KNOWLEDGE_SEARCH_PAGE)
-                .queryParam("q", "{q}").queryParamIfPresent("topic", java.util.Optional.ofNullable(topic))
-                .queryParamIfPresent("cursor", java.util.Optional.ofNullable(cursor)).build(sequence, q)));
+        return forward(exchange, user, reference.get().uri(builder -> {
+            var path = builder.path(ReferenceReadRoutes.KNOWLEDGE_SEARCH_PAGE).queryParam("q", "{q}")
+                    .queryParamIfPresent("topic", java.util.Optional.ofNullable(topic))
+                    .queryParamIfPresent("cursor", java.util.Optional.ofNullable(cursor))
+                    .queryParamIfPresent("view", java.util.Optional.ofNullable(view));
+            var query = exchange.getRequest().getQueryParams();
+            for (var dimension : SEARCH_DIMENSIONS) {
+                if (query.containsKey(dimension)) path.queryParam(dimension, query.get(dimension));
+            }
+            return path.build(sequence, q);
+        }));
     }
 
     /** 从同一精确发行读取已授权的术语和当前可读的知识引用。 */

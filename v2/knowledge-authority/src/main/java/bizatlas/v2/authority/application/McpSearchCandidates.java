@@ -30,18 +30,32 @@ public class McpSearchCandidates {
     /** 专题以冻结目录校验，正文检索使用 Search 的候选顺序，权威只核验披露范围。 */
     public VerifyMembership.Read<List<Item>> verify(IdentitySubject subject, long sequence, String topic, List<ExactKnowledge> selected) {
         return policy.protect(subject, () -> {
-            if (!membership.hasRelease(sequence)) return null;
-            if (topic != null && publications.topic(sequence, topic) == null) {
-                throw new ValidationException(McpCatalogErrorCode.UNKNOWN_SEARCH_TOPIC);
-            }
-            var items = new ArrayList<Item>();
-            for (int offset = 0; offset < selected.size(); offset += SQL_BATCH) {
-                var batch = selected.subList(offset, Math.min(selected.size(), offset + SQL_BATCH));
-                candidates.verify(sequence, topic, batch).forEach(item -> items.add(
-                        new Item(new ReadMcpCatalog.Ref(item.id(), item.version()), item.type(), item.title(), item.summary())));
-            }
-            return List.copyOf(items);
+            if (!hasSelection(sequence, topic)) return null;
+            return exact(sequence, topic, selected).stream().map(McpSearchCandidates::item).toList();
         });
+    }
+
+    /** 调用方在原用户的披露事务内验证发行及冻结目录。 */
+    boolean hasSelection(long sequence, String topic) {
+        if (!membership.hasRelease(sequence)) return false;
+        if (topic != null && publications.topic(sequence, topic) == null) {
+            throw new ValidationException(McpCatalogErrorCode.UNKNOWN_SEARCH_TOPIC);
+        }
+        return true;
+    }
+
+    /** 两类搜索共享清单成员、专题和撤回判断，分批查询避免大元组拖长权威事务。 */
+    List<McpSearchCandidateStore.Card> exact(long sequence, String topic, List<ExactKnowledge> selected) {
+        var rows = new ArrayList<McpSearchCandidateStore.Card>();
+        for (int offset = 0; offset < selected.size(); offset += SQL_BATCH) {
+            var batch = selected.subList(offset, Math.min(selected.size(), offset + SQL_BATCH));
+            rows.addAll(candidates.verify(sequence, topic, batch));
+        }
+        return rows;
+    }
+
+    static Item item(McpSearchCandidateStore.Card row) {
+        return new Item(new ReadMcpCatalog.Ref(row.id(), row.version()), row.type(), row.title(), row.summary());
     }
 
     public record Item(ReadMcpCatalog.Ref ref, String type, String title, String summary) {}

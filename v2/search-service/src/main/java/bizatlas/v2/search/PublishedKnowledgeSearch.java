@@ -3,6 +3,9 @@ package bizatlas.v2.search;
 import bizatlas.contract.error.ValidationException;
 
 import bizatlas.contract.error.InfrastructureException;
+import bizatlas.v2.contracts.SearchFacets;
+import bizatlas.v2.contracts.SearchFacets.Bucket;
+import bizatlas.v2.contracts.SearchFacets.Facet;
 
 import java.io.IOException;
 import java.net.URI;
@@ -13,6 +16,7 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -127,13 +131,41 @@ class PublishedKnowledgeSearch {
         var items = ranked.stream().filter(receipt.items()::containsKey).map(receipt.items()::get).toList();
         var order = items.stream().map(item -> item.ref().id() + "@" + item.ref().version()).toList();
         byte[] binding = json.writeValueAsBytes(List.of(query, receipt.policyEpoch(), order));
+        var slice = slice(items, after, binding);
+        return new KnowledgePage(query.sequence(), receipt.policyEpoch(), slice.items(), slice.nextCursor(), items.size());
+    }
+
+    /** 展示分面使用现有全文排序。无关键词时读取权威清单的稳定顺序，与全文及 MCP 游标隔离。 */
+    FacetPage faceted(PageQuery query, String after, String token, Map<String, List<String>> filters)
+            throws IOException, InterruptedException {
+        boolean browse = query.text().isEmpty();
+        var ranked = browse ? List.<Reference>of() : completeCandidates(query.sequence(), query.text());
+        var body = new HashMap<String, Object>();
+        body.put("references", ranked.stream().map(Reference::combined).toList());
+        body.put("browse", browse);
+        body.put("filters", filters);
+        if (!query.topic().isEmpty()) body.put("topic", query.topic());
+        var endpoint = authority.resolve("/api/v2/knowledge/reference/releases/" + query.sequence() + "/search-facets");
+        var receipt = read(request(endpoint, "Bearer " + token, body, MEMBERSHIP_BUDGET), true, PAGE_AUTHORITY_RECEIPT_BYTES);
+        var verified = readPage(query, browse ? null : ranked, receipt);
+        var order = browse ? List.copyOf(verified.items().keySet())
+                : ranked.stream().filter(verified.items()::containsKey).toList();
+        var items = order.stream().map(verified.items()::get).toList();
+        var facets = facets(receipt.path("facets"), items.size());
+        byte[] binding = json.writeValueAsBytes(List.of(SearchFacets.VIEW, query, filters, verified.policyEpoch(),
+                order.stream().map(Reference::combined).toList()));
+        var slice = slice(items, after, binding);
+        return new FacetPage(query.sequence(), verified.policyEpoch(), slice.items(), slice.nextCursor(), items.size(), facets);
+    }
+
+    private Slice slice(List<Item> items, String after, byte[] binding) throws IOException {
         int start = cursor.decode(after, binding);
         if (start != 0 && start >= items.size()) {
             throw new ValidationException(SearchErrorCode.PAGE_CURSOR_INVALID);
         }
         int stop = Math.min(start + 20, items.size());
         String next = stop < items.size() ? cursor.encode(stop, binding) : null;
-        return new KnowledgePage(query.sequence(), receipt.policyEpoch(), List.copyOf(items.subList(start, stop)), next, items.size());
+        return new Slice(List.copyOf(items.subList(start, stop)), next);
     }
 
     private List<Reference> completeCandidates(long sequence, String text) throws IOException, InterruptedException {
@@ -162,18 +194,23 @@ class PublishedKnowledgeSearch {
         if (!query.topic().isEmpty()) body.put("topic", query.topic());
         var endpoint = authority.resolve("/api/v2/knowledge/reference/releases/" + query.sequence() + "/mcp/search-candidates");
         var receipt = read(request(endpoint, "Bearer " + token, body, MEMBERSHIP_BUDGET), true, PAGE_AUTHORITY_RECEIPT_BYTES);
+        return readPage(query, ranked, receipt);
+    }
+
+    private PageReceipt readPage(PageQuery query, List<Reference> ranked, JsonNode receipt) throws IOException {
         var result = receipt.path("items");
         long epoch = receipt.path("policyEpoch").asLong(0);
+        int maximum = ranked == null ? MAX_PAGE_CANDIDATES : ranked.size();
         if (receipt.path("sequence").asLong() != query.sequence() || epoch < 1 || !result.isArray()
-                || result.size() > ranked.size()) {
+                || result.size() > maximum) {
             throw new InfrastructureException(SearchErrorCode.VERIFICATION_QUERY_MISMATCH);
         }
-        var expected = Set.copyOf(ranked);
-        var byReference = new HashMap<Reference, Item>();
+        var expected = ranked == null ? null : Set.copyOf(ranked);
+        var byReference = new LinkedHashMap<Reference, Item>();
         for (var row : result) {
             var ref = row.path("ref");
             var exact = reference(ref.path("id"), ref.path("version"));
-            if (!"reference".equals(ref.path("workspace").asString(null)) || !expected.contains(exact)
+            if (!"reference".equals(ref.path("workspace").asString(null)) || expected != null && !expected.contains(exact)
                     || !row.path("title").isTextual() || !row.path("type").isTextual() || !row.has("summary")) {
                 throw new InfrastructureException(SearchErrorCode.VERIFICATION_REFERENCE_MISMATCH);
             }
@@ -183,7 +220,36 @@ class PublishedKnowledgeSearch {
                 throw new InfrastructureException(SearchErrorCode.VERIFICATION_REFERENCE_MISMATCH);
             }
         }
-        return new PageReceipt(epoch, Map.copyOf(byReference));
+        return new PageReceipt(epoch, byReference);
+    }
+
+    /** 只接受同一条权威回执中的已登记维度、正计数和唯一桶，避免与当前选集拼接。 */
+    private List<Facet> facets(JsonNode response, int total) throws IOException {
+        if (!response.isArray() || response.size() > SearchFacets.DIMENSIONS.size()) throw invalidFacets();
+        var dimensions = new HashSet<String>();
+        var facets = new ArrayList<Facet>();
+        for (var row : response) {
+            String dimension = row.path("dimension").asString("");
+            var buckets = row.path("buckets");
+            if (!dimensions.add(dimension) || !SearchFacets.DIMENSIONS.contains(dimension)
+                    || !buckets.isArray() || buckets.isEmpty()) throw invalidFacets();
+            var codes = new HashSet<String>();
+            var values = new ArrayList<Bucket>();
+            for (var bucket : buckets) {
+                String code = bucket.path("code").asString("");
+                var label = bucket.path("label");
+                int count = bucket.path("count").asInt(0);
+                if (code.isEmpty() || !codes.add(code) || !label.isTextual() || !bucket.path("count").isIntegralNumber()
+                        || count < 1 || count > total) throw invalidFacets();
+                values.add(new Bucket(code, label.asString(), count));
+            }
+            facets.add(new Facet(dimension, List.copyOf(values)));
+        }
+        return List.copyOf(facets);
+    }
+
+    private static InfrastructureException invalidFacets() {
+        return new InfrastructureException(SearchErrorCode.VERIFICATION_QUERY_MISMATCH);
     }
 
     private MembershipReceipt verify(long sequence, List<Reference> batch, String token, Duration remaining)
@@ -292,9 +358,11 @@ class PublishedKnowledgeSearch {
     record Result(long sequence, List<Reference> references) {}
     record PageQuery(long sequence, String text, String topic, String issuer, String subject) {}
     record KnowledgePage(long sequence, long policyEpoch, List<Item> items, String nextCursor, int total) {}
+    record FacetPage(long sequence, long policyEpoch, List<Item> items, String nextCursor, int total, List<Facet> facets) {}
     record Item(ExactRef ref, String type, String title, String summary) {}
     record ExactRef(String workspace, String id, long version) {}
     private record PageReceipt(long policyEpoch, Map<Reference, Item> items) {}
+    private record Slice(List<Item> items, String nextCursor) {}
     private record MembershipReceipt(long policyEpoch, Set<Reference> allowed) {}
     record Reference(String knowledgeId, long version) {
         String combined() { return knowledgeId + "@" + version; }

@@ -64,7 +64,7 @@
 
 助手浏览器验证了 UTF-8 SSE、会话执行权与取消的提交竞争、原模型配额、CSRF 和隔离 R81 真实 Ollama。业务答案质量、跨节点中断延迟和平台容量沿原口径验收。 [浏览器生成与停止](ASSISTANT_VERIFICATION.md#v2-浏览器生成与停止)
 
-V2 首页与全局搜索补齐真实浏览器目录、当前授权的 Elasticsearch 结果、数据库冻结术语、搜索权限及游标失效恢复。搜索独立题、业务语义和在线尾延迟沿原口径验收。 [首页与搜索验收](LOCAL_RUNTIME.md#浏览器首页全局搜索与术语)
+V2 首页与全局搜索补齐真实浏览器目录、当前授权的 Elasticsearch 结果、MySQL 冻结术语、多分面及游标失效恢复。搜索独立题、业务语义和在线尾延迟沿原口径验收。 [首页与搜索验收](LOCAL_RUNTIME.md#浏览器首页全局搜索与术语)
 
 MCP SDK、Neo4j、Elasticsearch、MySQL、HTTP 客户端及 JSON 契约补充了实际 STDIO 注册、精确授权读取、全文分页隔离、撤回和服务重启的回执。实际在线发行、独立搜索质量与平台负载沿现有口径验收。 [MCP 实测](ASSISTANT_VERIFICATION.md#mcp-只读工具)
 

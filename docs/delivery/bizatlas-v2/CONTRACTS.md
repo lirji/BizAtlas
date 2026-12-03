@@ -163,6 +163,8 @@ Planning 在披露个人或团队项目时，将原调用者的令牌传给 Auth
 
 `/releases/{sequence}/search-page` 要求搜索权限，接受关键词 `q`、可选专题 `topic` 和原查询返回的 `cursor`。旧游标与当前结果或授权不匹配时返回 409。`/releases/{sequence}/terms` 接受可选 `q`，`/terms/{code}` 取得该发行词条详情。术语列出冻结定义、别名及当前可读的精确知识链接。 [浏览器验收](LOCAL_RUNTIME.md#浏览器首页全局搜索与术语)
 
+请求增加 `view=facets` 时支持空 `q`、多选 `domain`、`industry`、`terminal`、`role`、`mode`、`type`、`evidence` 及 `source`。同维为并集、跨维为交集，`facets` 返回所有授权匹配的分面桶和计数。术语匹配可用首个领域条件进一步收敛。范围超出同步读取预算时返回 503，游标绑定完整筛选。 [分面验收](LOCAL_RUNTIME.md#浏览器首页全局搜索与术语)
+
 | 浏览器路径 | 权威数据与返回 |
 | --- | --- |
 | `GET /maps/{topic}?release={sequence}` | `atlas` 返回该探索发行的专题索引。具体专题返回业务领域、能力层级、系统模块、流程和关联专题。缺省发行从权威头指针读取。能力节点的 `stableKey` 沿用原深链接标识。有知识引用的节点必须匹配精确清单，撤回节点与其子树隐藏。`flowOptions=true` 附带可读流程的类别和默认顺序 |
