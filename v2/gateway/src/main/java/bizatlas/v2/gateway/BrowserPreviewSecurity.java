@@ -163,8 +163,10 @@ class BrowserPreviewSecurity {
                                 path + BrowserAssistantHistory.HEAD).authenticated();
                         if (historyWrites) {
                             exchanges.pathMatchers(HttpMethod.PUT, path + BrowserAssistantHistory.SESSION,
-                                    path + BrowserAssistantHistory.LABEL, path + BrowserAssistantHistory.TURN).authenticated()
-                                .pathMatchers(HttpMethod.POST, path + BrowserAssistantHistory.ARCHIVE).authenticated();
+                                    path + BrowserAssistantHistory.LABEL, path + BrowserAssistantHistory.TURN,
+                                    path + BrowserAssistantHistory.STREAM).authenticated()
+                                .pathMatchers(HttpMethod.POST, path + BrowserAssistantHistory.ARCHIVE, path + BrowserAssistantHistory.CANCEL)
+                                .authenticated();
                         }
                     }
                     exchanges.anyExchange().denyAll();

@@ -75,10 +75,10 @@ class AssistantHttpRuntime {
                         .requestMatchers(HttpMethod.PUT, AssistantHistoryApi.DETAILS, AssistantSessionWriteApi.LABEL)
                         .access(AllAuthoritiesAuthorizationManager.hasAllAuthorities("SCOPE_assistant.history.write",
                                 "SCOPE_knowledge.membership.read", "SCOPE_knowledge.assistant.history"))
-                        .requestMatchers(HttpMethod.POST, AssistantSessionWriteApi.ARCHIVE)
+                        .requestMatchers(HttpMethod.POST, AssistantSessionWriteApi.ARCHIVE, AssistantTurnApi.CANCEL)
                         .access(AllAuthoritiesAuthorizationManager.hasAllAuthorities("SCOPE_assistant.history.write",
                                 "SCOPE_knowledge.membership.read", "SCOPE_knowledge.assistant.history"))
-                        .requestMatchers(HttpMethod.PUT, AssistantTurnApi.PATH)
+                        .requestMatchers(HttpMethod.PUT, AssistantTurnApi.PATH, AssistantTurnApi.STREAM)
                         .access(AllAuthoritiesAuthorizationManager.hasAllAuthorities("SCOPE_assistant.history.write",
                                 "SCOPE_assistant.explain", "SCOPE_knowledge.membership.read", "SCOPE_knowledge.assistant.history",
                                 "SCOPE_knowledge.search.read", "SCOPE_knowledge.assistant.context"))

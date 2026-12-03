@@ -41,6 +41,8 @@ class BrowserAssistantHistory {
     static final String LABEL = SESSION + "/label";
     static final String ARCHIVE = SESSION + "/archive";
     static final String TURN = SESSION + "/turns/{turnId}";
+    static final String STREAM = TURN + "/stream";
+    static final String CANCEL = TURN + "/cancel";
     static final String CAPABILITIES = SESSIONS + "/capabilities";
     static final String HEAD = "/releases/head";
     static final Set<String> READ_SCOPES = Set.of("assistant.history.read", "knowledge.membership.read", "knowledge.assistant.history");
@@ -114,6 +116,23 @@ class BrowserAssistantHistory {
         return write(exchange, user, gateway.put().uri(ReferenceReadRoutes.HISTORY_TURN, sessionId, turnId), body, TURN_TIMEOUT);
     }
 
+    @PutMapping(path = STREAM, consumes = MediaType.APPLICATION_JSON_VALUE)
+    Mono<Void> stream(@PathVariable String sessionId, @PathVariable String turnId, @RequestBody byte[] body,
+                      ServerWebExchange exchange, OAuth2AuthenticationToken user) {
+        if (!writes) return empty(exchange, HttpStatus.NOT_FOUND);
+        if (body.length > BODY_LIMIT) return empty(exchange, HttpStatus.PAYLOAD_TOO_LARGE);
+        var request = gateway.put().uri(ReferenceReadRoutes.HISTORY_TURN_STREAM, sessionId, turnId)
+                .contentType(MediaType.APPLICATION_JSON).accept(MediaType.TEXT_EVENT_STREAM).bodyValue(body);
+        return forward(exchange, user, request, TURN_TIMEOUT, true);
+    }
+
+    @PostMapping(CANCEL)
+    Mono<Void> cancel(@PathVariable String sessionId, @PathVariable String turnId,
+                      ServerWebExchange exchange, OAuth2AuthenticationToken user) {
+        if (!writes) return empty(exchange, HttpStatus.NOT_FOUND);
+        return forward(exchange, user, gateway.post().uri(ReferenceReadRoutes.HISTORY_TURN_CANCEL, sessionId, turnId), WRITE_TIMEOUT);
+    }
+
     private Mono<Void> write(ServerWebExchange exchange, OAuth2AuthenticationToken user,
                              WebClient.RequestBodySpec request, byte[] body, Duration budget) {
         if (!writes) return empty(exchange, HttpStatus.NOT_FOUND);
@@ -124,6 +143,11 @@ class BrowserAssistantHistory {
     /** 原样返回授权后的会话数据，不重新解释、缓存或自行重试下游写入。 */
     private Mono<Void> forward(ServerWebExchange exchange, OAuth2AuthenticationToken user,
                                WebClient.RequestHeadersSpec<?> request, Duration budget) {
+        return forward(exchange, user, request, budget, false);
+    }
+
+    private Mono<Void> forward(ServerWebExchange exchange, OAuth2AuthenticationToken user,
+                               WebClient.RequestHeadersSpec<?> request, Duration budget, boolean streaming) {
         var response = exchange.getResponse();
         response.getHeaders().setCacheControl(CacheControl.noStore());
         return browser.access(user, exchange).switchIfEmpty(Mono.defer(() -> empty(exchange, HttpStatus.UNAUTHORIZED).then(Mono.empty())))
@@ -134,6 +158,11 @@ class BrowserAssistantHistory {
                         return reply.releaseBody().then(Mono.defer(() -> empty(exchange, HttpStatus.SERVICE_UNAVAILABLE)));
                     }
                     response.setStatusCode(code);
+                    if (streaming && code.value() == 200 && type.filter(MediaType.TEXT_EVENT_STREAM::isCompatibleWith).isPresent()) {
+                        response.getHeaders().setContentType(type.orElseThrow());
+                        response.getHeaders().set("X-Accel-Buffering", "no");
+                        return response.writeAndFlushWith(reply.body(BodyExtractors.toDataBuffers()).map(Mono::just));
+                    }
                     if (type.filter(BrowserAssistantHistory::json).isEmpty()) {
                         if (code.value() == 200) response.setStatusCode(HttpStatus.SERVICE_UNAVAILABLE);
                         return reply.releaseBody();

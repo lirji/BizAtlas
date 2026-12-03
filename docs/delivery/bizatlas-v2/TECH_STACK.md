@@ -58,9 +58,11 @@
 
 批量导入补齐既有 JSON Schema、MyBatis、MySQL 单项事务、幂等恢复、同源 CSRF 及撤权后导出拒绝的证据。长期批量负载与多实例恢复继续按技术单元验收。 [批量验收](LOCAL_RUNTIME.md#浏览器批量导入导出)
 
-建设工作台补齐 MySQL 任务与审计原子提交、MyBatis CAS、Gateway 同源 CSRF 和 Authority 精确验收的真实回执。跨实例容量、AI 起草及正式门禁沿现有验收标准。 [工作台验收](LOCAL_RUNTIME.md#浏览器建设工作台)
+建设工作台补齐 MySQL 任务与审计原子提交、MyBatis CAS、Gateway 同源 CSRF 和 Authority 精确验收的真实回执。跨实例容量及正式门禁沿现有验收标准。 [工作台验收](LOCAL_RUNTIME.md#浏览器建设工作台)
 
 知识生产追加实际本机 Ollama、输入许可、模型有界、事务外等待及权限复验。真实生成后的 E0 草稿已经过人工送审冻结，跨实例容量及已保存助手缺口交接待验。 [本机起草验收](LOCAL_RUNTIME.md#浏览器本机起草)
+
+助手浏览器验证了 UTF-8 SSE、会话执行权与取消的提交竞争、原模型配额、CSRF 和隔离 R81 真实 Ollama。业务答案质量、跨节点中断延迟和平台容量沿原口径验收。 [浏览器生成与停止](ASSISTANT_VERIFICATION.md#v2-浏览器生成与停止)
 
 MCP SDK、Neo4j、Elasticsearch、MySQL、HTTP 客户端及 JSON 契约补充了实际 STDIO 注册、精确授权读取、全文分页隔离、撤回和服务重启的回执。实际在线发行、独立搜索质量与平台负载沿现有口径验收。 [MCP 实测](ASSISTANT_VERIFICATION.md#mcp-只读工具)
 

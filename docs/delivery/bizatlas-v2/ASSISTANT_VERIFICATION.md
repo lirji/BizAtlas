@@ -99,6 +99,12 @@ V2 `/assistant` 工作区启用 `VITE_BIZATLAS_V2_READING`、`VITE_BIZATLAS_V2_A
 
 应用以 Spring AI 原生工具定义请求本机 Ollama 选择，只执行一次已获准的实际读取。图谱路径、确定性计算复用同一份 MCP 用例，知识搜索和项目修订使用原有服务契约和调用者 JWT。模型结果约束为允许列表内的名称及必需参数。实测模型选择 R81 知识检索并回读四条精确版本。缺少工具入口 scope 返回 403，选择无权项目工具返回 400，要求删除知识返回 `NEEDS_INPUT`。自动测试覆盖重复键、批量及未知工具。模型选择其他三个业务工具的端到端验收仍待补。 [Spring AI 工具](https://docs.spring.io/spring-ai/reference/api/tools.html)
 
+## V2 浏览器生成与停止
+
+`/assistant` 使用私有会话的流式生成。浏览器在权限及生成结果复核期间仅收到阶段，最终收到已保存回合。停止先写入该回合的终态，本实例中断活动执行。原命令重放停止成功，停止后的同一回合 UUID 无法生成，已保存回合继续可读。
+
+隔离 R81、Keycloak、Gateway、Authority、Assistant、Elasticsearch、真实 Ollama 和 Chromium 验证中文进度、实时停止、缺 CSRF 和异主拒绝。停止后可修改问题并提交。真实本机续问成功保存一个回合，原键重放和刷新均读回同一结果。SQL 核对一条 `CANCELLED`、一条 `SAVED` 及 17 条回合记录。模型回执为 `INSUFFICIENT_EVIDENCE`，仍按既有业务答案指标验收。日志为 `.runtime/bizatlas-v2/business-closure/assistant-history/stream-and-home-final.log` 的流式部分。
+
 ## 浏览器取证迁移
 
 沿用 V2 OIDC 预览会话、CSRF 和现有设计系统。Gateway 用服务端会话保存的用户访问令牌调用 V2 助手。实际 Chromium 以 Keycloak PKCE S256 登录后，在桌面和窄屏提交 R81 的 PLM 工程变更问题，获得三条精确引用。缺少 CSRF 和缺少读权限分别返回 403。助手进程停止时返回 503，页面保留输入。测试回执和截图位于 `.runtime/bizatlas-v2/product-model/browser-final/`。常规助手入口、会话页面与全角色验收见迁移统计。 [产品业务迁移统计](PROGRESS_STATE.md#产品业务迁移统计)

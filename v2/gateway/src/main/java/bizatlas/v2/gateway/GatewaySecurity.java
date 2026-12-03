@@ -45,10 +45,10 @@ class GatewaySecurity {
                         .pathMatchers(HttpMethod.PUT, ReferenceReadRoutes.HISTORY_DETAIL, ReferenceReadRoutes.HISTORY_LABEL).access(
                                 AllAuthoritiesReactiveAuthorizationManager.hasAllAuthorities("SCOPE_assistant.history.write",
                                         "SCOPE_knowledge.membership.read", "SCOPE_knowledge.assistant.history"))
-                        .pathMatchers(HttpMethod.POST, ReferenceReadRoutes.HISTORY_ARCHIVE).access(
+                        .pathMatchers(HttpMethod.POST, ReferenceReadRoutes.HISTORY_ARCHIVE, ReferenceReadRoutes.HISTORY_TURN_CANCEL).access(
                                 AllAuthoritiesReactiveAuthorizationManager.hasAllAuthorities("SCOPE_assistant.history.write",
                                         "SCOPE_knowledge.membership.read", "SCOPE_knowledge.assistant.history"))
-                        .pathMatchers(HttpMethod.PUT, ReferenceReadRoutes.HISTORY_TURN).access(
+                        .pathMatchers(HttpMethod.PUT, ReferenceReadRoutes.HISTORY_TURN, ReferenceReadRoutes.HISTORY_TURN_STREAM).access(
                                 AllAuthoritiesReactiveAuthorizationManager.hasAllAuthorities("SCOPE_assistant.history.write",
                                         "SCOPE_assistant.explain", "SCOPE_knowledge.membership.read", "SCOPE_knowledge.assistant.history",
                                         "SCOPE_knowledge.search.read", "SCOPE_knowledge.assistant.context"))

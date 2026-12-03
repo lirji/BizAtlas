@@ -7,6 +7,7 @@ import bizatlas.contract.error.BusinessHttpStatus;
 import bizatlas.contract.error.InfrastructureException;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -45,6 +46,7 @@ class AssistantReadApi {
     static final String ANSWER_TOOLS = ANSWER + "/tools";
     private static final int MAX_ACTIVE_CALCULATIONS = 4;
     private static final long STREAM_TIMEOUT_MS = 65_000;
+    private static final MediaType STREAM_MEDIA = new MediaType(MediaType.TEXT_EVENT_STREAM, StandardCharsets.UTF_8);
     private final Semaphore available;
     private final Semaphore calculations = new Semaphore(MAX_ACTIVE_CALCULATIONS);
     private final ExecutorService streams = Executors.newThreadPerTaskExecutor(Thread.ofVirtual().name("bizatlas-answer-stream-", 0).factory());
@@ -180,8 +182,7 @@ class AssistantReadApi {
             available.release();
             throw new StreamRejected(issue(503));
         }
-        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).header("X-Accel-Buffering", "no")
-                .contentType(MediaType.TEXT_EVENT_STREAM).body(stream.emitter);
+        return stream.response();
     }
 
     @ExceptionHandler(StreamRejected.class)
@@ -190,7 +191,7 @@ class AssistantReadApi {
     }
 
     private void runStream(AnswerStream stream, long sequence, String question, String token, boolean externalAuthorized) {
-        stream.worker.set(Thread.currentThread());
+        stream.bind();
         try {
             var receipt = ReferenceAnswer.answer(sequence, question, token, List.of(),
                     stage -> stream.event("progress", stage.name()), externalAuthorized, true, this::recordUsage);
@@ -204,9 +205,8 @@ class AssistantReadApi {
         } catch (Exception unavailable) {
             stream.failed(issue(503));
         } finally {
-            stream.worker.set(null);
             available.release();
-            stream.emitter.complete();
+            stream.finish();
         }
     }
 
@@ -290,7 +290,7 @@ class AssistantReadApi {
         };
     }
 
-    private static final class AnswerStream {
+    static final class AnswerStream {
         private final SseEmitter emitter = new SseEmitter(STREAM_TIMEOUT_MS);
         private final AtomicReference<Thread> worker = new AtomicReference<>();
         private final AtomicBoolean disconnected = new AtomicBoolean();
@@ -312,19 +312,31 @@ class AssistantReadApi {
             }
         }
 
-        private void event(String name, Object payload) throws IOException {
+        void event(String name, Object payload) throws IOException {
             if (disconnected.get()) {
                 throw new InfrastructureException(AssistantErrorCode.STREAM_CLOSED);
             }
             emitter.send(SseEmitter.event().name(name).data(payload, MediaType.APPLICATION_JSON));
         }
 
-        private void failed(AssistantHttpErrorCode failure) {
+        void failed(AssistantHttpErrorCode failure) {
             try {
                 event("error", new StreamFailure(BusinessHttpStatus.resolve(failure), failure.code()));
             } catch (IOException | IllegalStateException closed) {
                 disconnect();
             }
+        }
+
+        void bind() { worker.set(Thread.currentThread()); }
+
+        void finish() {
+            worker.set(null);
+            emitter.complete();
+        }
+
+        ResponseEntity<SseEmitter> response() {
+            return ResponseEntity.ok().cacheControl(CacheControl.noStore()).header("X-Accel-Buffering", "no")
+                    .contentType(STREAM_MEDIA).body(emitter);
         }
     }
 

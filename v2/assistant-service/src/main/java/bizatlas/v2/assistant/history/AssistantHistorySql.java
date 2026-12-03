@@ -24,6 +24,7 @@ interface AssistantHistorySql {
                  @Param("lease") String lease);
     int finish(@Param("id") String id, @Param("turnId") String turnId, @Param("lease") String lease,
                @Param("state") String state);
+    int cancel(@Param("id") String id, @Param("turnId") String turnId, @Param("state") String state);
     void saveTurn(@Param("id") String id, @Param("turn") TurnRow turn);
     void touch(@Param("owner") Owner owner, @Param("id") String id);
     List<String> earlierQuestions(@Param("owner") Owner owner, @Param("id") String id);

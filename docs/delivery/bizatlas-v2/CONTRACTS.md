@@ -214,3 +214,5 @@ V2 浏览器从同源 `/api/v2/web/planning` 请求能力、项目列表和精�
 `PUT .../{sessionId}/label` 接受 `label`、`expectedLabel` 和 UUID `Idempotency-Key`。当前作者只能修改活动会话。旧标题变化或同键异参返回 409，成功改名和审计原子提交。会话重放继续返回当前已获权限的状态，原创建路由的同 UUID 异标题语义保持 409。浏览器通过同源 `/api/v2/web/assistant/reference` 读取及提交，在写操作中提供会话 CSRF。
 
 `PUT .../{sessionId}/turns/{turnId}` 接受 `sequence`、`question` 和可选布尔 `followUp`。除会话写权限外，还需自动检索和模型作用域。请求以会话、回合 UUID 和输入指纹确定，模型等待期间执行权保留 90 秒。活动或异参重放及归档期间的未提交回合返回 409。提交后可按原 UUID 回读当前获准的存储结果。追问可复用本会话最近两个原始问题。 [写入与追问实测](ASSISTANT_VERIFICATION.md#会话写入与追问)
+
+同一回合的 `PUT .../stream` 使用 UTF-8 SSE，复用请求体、幂等和模型配额。`progress` 给出 `{stage}`，`answer` 交付已保存回合，`error` 给出安全的状态和错误码。`POST .../cancel` 由当前所有人发起，返回 `{stopped}`。停止与保存以相同的会话行锁择一完成。浏览器用同源会话及 CSRF。 [浏览器生成与停止](ASSISTANT_VERIFICATION.md#v2-浏览器生成与停止)

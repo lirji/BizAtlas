@@ -1,10 +1,10 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Alert, Button, Input, Popconfirm, Select, Space } from "antd";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useLocation, useSearchParams } from "react-router";
 
-import { ApiProblem } from "./api";
+import { ApiProblem, readStreamEvents } from "./api";
 import { RichText } from "./authored-content";
 import { Feedback, LoadingState, PageHeader } from "./components/presentation";
 import "./styles/workspaces.css";
@@ -24,6 +24,12 @@ const messages: Record<number, string> = {
   409: "会话或来源状态已变化。请刷新后重试。",
   429: "当前请求较多，请稍后重试。",
   503: "会话服务暂时不可用，请重试原操作。",
+};
+const progressMessages: Record<string, string> = {
+  STARTING: "正在开始生成。",
+  SEARCHING: "正在检索可用知识。",
+  SELECTING_EVIDENCE: "正在选取业务证据。",
+  VERIFYING_SOURCES: "正在复核来源和权限。",
 };
 
 interface Session { id: string; label: string; archived: boolean }
@@ -64,6 +70,26 @@ async function mutate<T>(path: string, method: "PUT" | "POST", body?: object, co
   return read<T>(path, { method, headers, body: body && JSON.stringify(body) });
 }
 
+async function streamTurn(command: TurnAttempt, signal: AbortSignal, progress: (text: string) => void) {
+  const csrf = await read<{ headerName: string; csrfToken: string }>("/session", { signal });
+  const response = await fetch(web + turnPath(command) + "/stream", {
+    credentials: "same-origin", cache: "no-store", method: "PUT", signal,
+    headers: { Accept: "text/event-stream", "Content-Type": "application/json", [csrf.headerName]: csrf.csrfToken },
+    body: JSON.stringify({ sequence: command.sequence, question: command.question, followUp: command.followUp }),
+  });
+  if (!response.ok) throw new ApiProblem(response.status, "V2_ASSISTANT_TURN", messages[response.status] || messages[503]);
+  let finished = false;
+  await readStreamEvents(response, (event, data) => {
+    if (event === "progress" && typeof data === "object" && data && "stage" in data && typeof data.stage === "string"
+        && Object.hasOwn(progressMessages, data.stage)) progress(progressMessages[data.stage]);
+    if (event === "answer" && typeof data === "object" && data && "id" in data && data.id === command.turn) finished = true;
+    if (event === "error" && typeof data === "object" && data && "status" in data && typeof data.status === "number") {
+      throw new ApiProblem(data.status, "V2_ASSISTANT_TURN", messages[data.status] || messages[503]);
+    }
+  });
+  if (!finished) throw new ApiProblem(503, "V2_ASSISTANT_TURN_DISCONNECTED", "生成连接已中断。可用原请求重试，已保存的回答会直接恢复。");
+}
+
 function ReadError({ error, retry }: { error: ApiProblem; retry: () => void }) {
   const location = useLocation();
   return <Feedback error message={error.message}>
@@ -86,6 +112,7 @@ export default function V2AssistantHistory() {
 type TurnAttempt = {
   session: string; turn: string; question: string; sequence: number; followUp: boolean; originalSelection: string;
 };
+const turnPath = (command: TurnAttempt) => `${sessionPath(command.session)}/turns/${command.turn}`;
 
 function Conversations({ capabilities }: { capabilities: Capabilities }) {
   const [params, select] = useSearchParams();
@@ -95,12 +122,15 @@ function Conversations({ capabilities }: { capabilities: Capabilities }) {
   const cache = useQueryClient();
   const [question, setQuestion] = useState("");
   const [notice, setNotice] = useState("");
+  const [progress, setProgress] = useState("");
   const attemptedTurn = useRef<TurnAttempt>(undefined);
+  const activeStream = useRef<AbortController>(undefined);
   const [label, setLabel] = useState<string>();
   const [expectedLabel, setExpectedLabel] = useState("");
   const attemptedRename = useRef<{ session: string; expected: string; label: string; key: string }>(undefined);
   const selected = detail.data?.session;
   const turns = detail.data?.turns ?? [];
+  useEffect(() => () => activeStream.current?.abort(), []);
 
   function refresh(id: string) {
     void cache.invalidateQueries({ queryKey: [...sessionKey, sessions], exact: true });
@@ -125,6 +155,7 @@ function Conversations({ capabilities }: { capabilities: Capabilities }) {
     onSuccess: (saved) => { setNotice("会话已归档。"); refresh(saved.id); } });
 
   const turn = useMutation({ mutationFn: async (text: string) => {
+    setProgress("");
     let command = attemptedTurn.current;
     if (!command || command.question !== text || (command.session !== session && command.originalSelection !== session)) {
       const head = await read<{ sequence: number }>(api + "/releases/head");
@@ -136,17 +167,41 @@ function Conversations({ capabilities }: { capabilities: Capabilities }) {
       await mutate(sessionPath(command.session), "PUT", { label: Array.from(text).slice(0, 55).join("") });
       select({ session: command.session }, { replace: true });
     }
-    const answer = await mutate<Turn>(sessionPath(command.session) + "/turns/" + command.turn, "PUT",
-      { sequence: command.sequence, question: text, followUp: command.followUp });
-    return { id: command.session, turn: answer };
+    const controller = new AbortController();
+    activeStream.current = controller;
+    try {
+      await streamTurn(command, controller.signal, setProgress);
+      return { id: command.session, stopped: controller.signal.aborted };
+    } catch (failure) {
+      if (controller.signal.aborted) return { id: command.session, stopped: true };
+      if (failure instanceof ApiProblem) throw failure;
+      throw new ApiProblem(503, "V2_ASSISTANT_TURN_DISCONNECTED", messages[503]);
+    } finally {
+      activeStream.current = undefined;
+      setProgress("");
+    }
   }, onSuccess: (saved) => {
+    refresh(saved.id);
+    if (saved.stopped) return;
     attemptedTurn.current = undefined;
     setQuestion("");
     setNotice("回合已保存。");
-    refresh(saved.id);
   } });
 
-  const busy = rename.isPending || archive.isPending || turn.isPending;
+  const stop = useMutation({ mutationFn: (command: TurnAttempt) =>
+    mutate<{ stopped: boolean }>(turnPath(command) + "/cancel", "POST"),
+  onSuccess: (receipt, command) => {
+    if (receipt.stopped) {
+      activeStream.current?.abort();
+      attemptedTurn.current = undefined;
+      setNotice("已停止生成。可修改问题后重新提交。");
+    } else {
+      setNotice("回合已完成，可在会话中查看。");
+    }
+    refresh(command.session);
+  } });
+
+  const busy = rename.isPending || archive.isPending || turn.isPending || stop.isPending;
   function choose(value: string) {
     setLabel(undefined);
     setNotice("");
@@ -156,6 +211,7 @@ function Conversations({ capabilities }: { capabilities: Capabilities }) {
     rename.reset();
     archive.reset();
     turn.reset();
+    stop.reset();
     select(value ? { session: value } : {});
   }
 
@@ -164,6 +220,7 @@ function Conversations({ capabilities }: { capabilities: Capabilities }) {
     const text = question.trim();
     if (text && Array.from(text).length <= 128 && !busy) {
       setNotice("");
+      stop.reset();
       turn.mutate(text);
     }
   }
@@ -221,15 +278,20 @@ function Conversations({ capabilities }: { capabilities: Capabilities }) {
         </article>)}
       </>}
     </section>}
-    {mayContinue && <section className="workspace-panel">
+    {(mayContinue || turn.isPending) && <section className="workspace-panel">
       <h2>{session ? "继续对话" : "发起新对话"}</h2>
       <form className="workspace-fieldset" onSubmit={send}>
         <label htmlFor="v2-assistant-question">业务问题</label>
         <Input.TextArea id="v2-assistant-question" rows={3} maxLength={256} value={question}
           onChange={(event) => setQuestion(event.target.value)} disabled={busy} />
-        {turn.error && <Alert type="error" title={turn.error.message} />}
+        {progress && <p role="status">{progress}</p>}
+        {turn.error && !stop.data?.stopped && <Alert type="error" title={turn.error.message} />}
+        {stop.error && <Alert type="error" title={stop.error.message} />}
         <Space wrap><Button type="primary" htmlType="submit" loading={turn.isPending}
-          disabled={busy || !question.trim() || Array.from(question.trim()).length > 128}>{turn.error ? "重试提交" : "提交问题"}</Button></Space>
+          disabled={busy || !question.trim() || Array.from(question.trim()).length > 128}>{turn.error && !stop.data?.stopped ? "重试提交" : "提交问题"}</Button>
+          {turn.isPending && progress && <Button loading={stop.isPending} onClick={() => {
+            if (attemptedTurn.current) stop.mutate(attemptedTurn.current);
+          }}>停止生成</Button>}</Space>
       </form>
     </section>}
   </>;

@@ -48,6 +48,8 @@ class ReferenceReadRoutes {
     static final String HISTORY_LABEL = HISTORY_DETAIL + "/label";
     static final String HISTORY_ARCHIVE = HISTORY_DETAIL + "/archive";
     static final String HISTORY_TURN = HISTORY_DETAIL + "/turns/{turnId}";
+    static final String HISTORY_TURN_STREAM = HISTORY_TURN + "/stream";
+    static final String HISTORY_TURN_CANCEL = HISTORY_TURN + "/cancel";
     private static final int EXPLANATION_TIMEOUT_MS = 70_000;
     private static final int CALCULATION_TIMEOUT_MS = 10_000;
     private static final int KNOWLEDGE_SEARCH_TIMEOUT_MS = 10_000;
@@ -120,9 +122,12 @@ class ReferenceReadRoutes {
                 .route("assistant-reference-session-archive", route -> route.path(HISTORY_ARCHIVE).and().method(HttpMethod.POST)
                         .filters(filters -> protect(filters, "assistant-reference-session-archive", "forward:" + ASSISTANT_FAILURE))
                         .metadata(RouteMetadataUtils.RESPONSE_TIMEOUT_ATTR, SESSION_WRITE_TIMEOUT_MS).uri(origin))
-                .route("assistant-reference-turn", route -> route.path(HISTORY_TURN).and().method(HttpMethod.PUT)
+                .route("assistant-reference-turn", route -> route.path(HISTORY_TURN, HISTORY_TURN_STREAM).and().method(HttpMethod.PUT)
                         .filters(filters -> protectModel(filters, "assistant-reference-turn"))
                         .metadata(RouteMetadataUtils.RESPONSE_TIMEOUT_ATTR, EXPLANATION_TIMEOUT_MS).uri(origin))
+                .route("assistant-reference-turn-cancel", route -> route.path(HISTORY_TURN_CANCEL).and().method(HttpMethod.POST)
+                        .filters(filters -> protect(filters, "assistant-reference-turn-cancel", "forward:" + ASSISTANT_FAILURE))
+                        .metadata(RouteMetadataUtils.RESPONSE_TIMEOUT_ATTR, SESSION_WRITE_TIMEOUT_MS).uri(origin))
                 .build();
     }
 

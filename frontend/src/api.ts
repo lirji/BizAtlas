@@ -99,6 +99,11 @@ export async function streamApi(path: string, body: object, signal: AbortSignal,
     headers: { "Content-Type": "application/json", Accept: "text/event-stream", [token.headerName]: token.token },
     body: JSON.stringify(body),
   });
+  await readStreamEvents(response, onEvent);
+}
+
+/** 浏览器会话与既有助手客户端使用同一套 SSE 报文解析。 */
+export async function readStreamEvents(response: Response, onEvent: (event: string, data: unknown) => void) {
   if (!response.body || !response.headers.get("content-type")?.includes("text/event-stream")) {
     throw new ApiProblem(502, "STREAM_FAILED", "生成连接未返回有效事件，请重试");
   }
@@ -109,15 +114,16 @@ export async function streamApi(path: string, body: object, signal: AbortSignal,
       const { done, value } = await reader.read();
       if (done) break;
       pending += value;
-      let delimiter: number;
-      while ((delimiter = pending.indexOf("\n\n")) >= 0) {
-        const frame = pending.slice(0, delimiter);
-        pending = pending.slice(delimiter + 2);
-        const lines = frame.split("\n");
+      let delimiter: RegExpExecArray | null;
+      while ((delimiter = /\r?\n\r?\n/.exec(pending))) {
+        const frame = pending.slice(0, delimiter.index);
+        pending = pending.slice(delimiter.index + delimiter[0].length);
+        const lines = frame.split(/\r?\n/);
         const event = lines.find((line) => line.startsWith("event:"))?.slice(6).trim();
         const data = lines.filter((line) => line.startsWith("data:")).map((line) => line.slice(5).trimStart()).join("\n");
         if (event && data) onEvent(event, JSON.parse(data));
       }
+      if (pending.length > 512 * 1024) throw new ApiProblem(502, "STREAM_FAILED", "生成连接返回了过大的事件，请重试");
     }
   } finally {
     await reader.cancel().catch(() => {});

@@ -108,4 +108,6 @@ Graph 的 `consume-withdrawal` 使用 `BIZATLAS_V2_GRAPH_REBUILD_BEARER` 中的 
 
 用 `explain-graph <sequence> <root@version> <target@version>` 取得指定路径的业务解释。用 `serve` 启动回环 HTTP 18825，设置 `BIZATLAS_V2_ISSUER`、`BIZATLAS_V2_AI_GRAPH_ORIGIN` 和本机 Ollama。HTTP 凭据以每次请求的 JWT 传入。 [HTTP 契约](../docs/delivery/bizatlas-v2/CONTRACTS.md#助手图谱解释)
 
+启用助手历史写入的隔离库按序应用 migrations 目录，包含 [V005 回合取消状态](assistant-service/migrations/V005__assistant_turn_cancel.sql)。浏览器在 `/assistant` 使用同一会话权限、流式阶段及停止操作。 [浏览器生成与停止](../docs/delivery/bizatlas-v2/ASSISTANT_VERIFICATION.md#v2-浏览器生成与停止)
+
 [首条契约](../docs/delivery/bizatlas-v2/CONTRACTS.md) · [迁移进度](../docs/delivery/bizatlas-v2/PROGRESS_STATE.md)

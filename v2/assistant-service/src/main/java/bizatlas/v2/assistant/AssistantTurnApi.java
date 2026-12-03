@@ -1,6 +1,10 @@
 package bizatlas.v2.assistant;
 
 import java.io.IOException;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 
@@ -9,6 +13,7 @@ import bizatlas.v2.assistant.history.AssistantHistoryApi;
 import bizatlas.v2.assistant.history.AssistantHistoryReads;
 import bizatlas.v2.assistant.history.AssistantTurnWrites;
 import io.micrometer.core.instrument.MeterRegistry;
+import jakarta.annotation.PreDestroy;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -20,6 +25,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RestController;
 import tools.jackson.core.JacksonException;
@@ -32,11 +38,15 @@ import tools.jackson.databind.ObjectMapper;
 @ConditionalOnProperty(prefix = "bizatlas.assistant.history", name = {"enabled", "write-enabled"}, havingValue = "true")
 class AssistantTurnApi {
     static final String PATH = AssistantHistoryApi.DETAILS + "/turns/{turnId}";
+    static final String STREAM = PATH + "/stream";
+    static final String CANCEL = PATH + "/cancel";
     private static final org.slf4j.Logger LOG = LoggerFactory.getLogger(AssistantTurnApi.class);
     private final AssistantTurnWrites turns;
     private final ObjectMapper json;
     private final Semaphore available;
     private final MeterRegistry meters;
+    private final ExecutorService streams = Executors.newThreadPerTaskExecutor(Thread.ofVirtual().name("bizatlas-turn-stream-", 0).factory());
+    private final ConcurrentHashMap<String, Thread> running = new ConcurrentHashMap<>();
 
     AssistantTurnApi(AssistantTurnWrites turns, ObjectMapper json, Semaphore available, MeterRegistry meters) {
         this.turns = turns;
@@ -65,24 +75,11 @@ class AssistantTurnApi {
             }
             return generated(pending, command, token);
         } catch (AssistantHistoryReads.Rejected rejected) {
-            var status = HttpStatus.valueOf(rejected.statusCode());
-            var error = switch (status) {
-                case CONFLICT -> AssistantHttpErrorCode.TURN_CONFLICT;
-                case FORBIDDEN -> AssistantHttpErrorCode.EVIDENCE_FORBIDDEN;
-                case NOT_FOUND -> AssistantHttpErrorCode.SESSION_MISSING;
-                default -> AssistantHttpErrorCode.UNAVAILABLE;
-            };
-            return AssistantReadApi.problem(status, error);
+            return AssistantReadApi.problem(HttpStatus.valueOf(rejected.statusCode()), rejection(rejected));
         } catch (GraphExplanation.SourceChanged changed) {
             return AssistantReadApi.problem(AssistantHttpErrorCode.SOURCE_CHANGED);
         } catch (ReferenceAnswer.EvidenceUnavailable dependency) {
-            if (dependency.status == 401 || dependency.status == 403) {
-                return AssistantReadApi.problem(AssistantHttpErrorCode.EVIDENCE_FORBIDDEN);
-            }
-            if (dependency.status == 404) {
-                return AssistantReadApi.problem(AssistantHttpErrorCode.EVIDENCE_MISSING);
-            }
-            return AssistantReadApi.problem(AssistantHttpErrorCode.UNAVAILABLE);
+            return AssistantReadApi.problem(evidenceFailure(dependency));
         } catch (InterruptedException interrupted) {
             Thread.currentThread().interrupt();
             return AssistantReadApi.problem(AssistantHttpErrorCode.UNAVAILABLE);
@@ -91,36 +88,157 @@ class AssistantTurnApi {
         }
     }
 
+    /** 已验写入和重放共用原会话事务，流中只发送阶段、已保存回执及公开错误。 */
+    @PutMapping(path = STREAM, consumes = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<?> stream(@AuthenticationPrincipal Jwt user, @PathVariable String sessionId, @PathVariable String turnId,
+                             HttpServletRequest request) {
+        AssistantHistoryApi.requireSessionId(sessionId);
+        AssistantHistoryApi.requireSessionId(turnId);
+        Command command;
+        try {
+            command = command(request);
+        } catch (IllegalArgumentException | JacksonException | IOException invalid) {
+            return AssistantReadApi.problem(AssistantHttpErrorCode.QUESTION_INVALID);
+        }
+        String token = user.getTokenValue();
+        try {
+            var pending = turns.reserve(sessionId, turnId, command.sequence(), command.question(), command.followUp(), token);
+            var stream = new AssistantReadApi.AnswerStream();
+            if (pending.saved()) {
+                stream.event("answer", turns.replay(pending, token));
+                stream.finish();
+                return stream.response();
+            }
+            if (!available.tryAcquire()) {
+                release(pending);
+                return AssistantReadApi.problem(AssistantHttpErrorCode.BUSY);
+            }
+            try {
+                streams.execute(() -> runStream(stream, pending, command, token));
+            } catch (RejectedExecutionException shutdown) {
+                available.release();
+                release(pending);
+                return AssistantReadApi.problem(AssistantHttpErrorCode.UNAVAILABLE);
+            }
+            return stream.response();
+        } catch (AssistantHistoryReads.Rejected rejected) {
+            return AssistantReadApi.problem(HttpStatus.valueOf(rejected.statusCode()), rejection(rejected));
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+            return AssistantReadApi.problem(AssistantHttpErrorCode.UNAVAILABLE);
+        } catch (Exception unavailable) {
+            return AssistantReadApi.problem(AssistantHttpErrorCode.UNAVAILABLE);
+        }
+    }
+
+    /** 原所有人可停止未提交回合。终态先持久化，同一实例随后中断本机生成。 */
+    @PostMapping(CANCEL)
+    ResponseEntity<?> cancel(@AuthenticationPrincipal Jwt user, @PathVariable String sessionId, @PathVariable String turnId) {
+        AssistantHistoryApi.requireSessionId(sessionId);
+        AssistantHistoryApi.requireSessionId(turnId);
+        try {
+            var outcome = turns.cancel(sessionId, turnId, user.getTokenValue());
+            if (outcome.lease() != null) running.computeIfPresent(outcome.lease(), (lease, worker) -> {
+                worker.interrupt();
+                return worker;
+            });
+            return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(new StopReceipt(outcome.stopped()));
+        } catch (AssistantHistoryReads.Rejected rejected) {
+            return AssistantReadApi.problem(HttpStatus.valueOf(rejected.statusCode()), rejection(rejected));
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+            return AssistantReadApi.problem(AssistantHttpErrorCode.UNAVAILABLE);
+        } catch (Exception unavailable) {
+            return AssistantReadApi.problem(AssistantHttpErrorCode.UNAVAILABLE);
+        }
+    }
+
+    private void runStream(AssistantReadApi.AnswerStream stream, AssistantTurnWrites.Reservation pending, Command command, String token) {
+        stream.bind();
+        running.put(pending.lease(), Thread.currentThread());
+        boolean complete = false;
+        try {
+            stream.event("progress", new TurnProgress("STARTING"));
+            var saved = execute(pending, command, token, stage -> stream.event("progress", new TurnProgress(stage.name())));
+            complete = true;
+            stream.event("answer", saved);
+        } catch (AssistantHistoryReads.Rejected rejected) {
+            stream.failed(rejection(rejected));
+        } catch (GraphExplanation.SourceChanged changed) {
+            stream.failed(AssistantHttpErrorCode.SOURCE_CHANGED);
+        } catch (ReferenceAnswer.EvidenceUnavailable dependency) {
+            stream.failed(evidenceFailure(dependency));
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+        } catch (Exception unavailable) {
+            stream.failed(AssistantHttpErrorCode.UNAVAILABLE);
+        } finally {
+            running.remove(pending.lease());
+            if (!complete) release(pending);
+            available.release();
+            stream.finish();
+        }
+    }
+
     private ResponseEntity<?> generated(AssistantTurnWrites.Reservation pending, Command command, String token) throws Exception {
         boolean acquired = available.tryAcquire();
-        boolean completed = false;
+        boolean complete = false;
         try {
             if (!acquired) {
                 return AssistantReadApi.problem(AssistantHttpErrorCode.BUSY);
             }
-            turns.verifyOwner(pending, token);
-            long start = System.nanoTime();
-            var result = ReferenceAnswer.answer(command.sequence(), command.question(), token, pending.previousQuestions(), stage -> {});
-            if (result.model() != null) {
-                AssistantReadApi.recordUsage(meters, result.model());
-            }
-            var stored = turns.complete(pending, command.question(), json.valueToTree(result),
-                    TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start), token);
-            completed = true;
-            return success(stored);
+            var saved = execute(pending, command, token, stage -> {});
+            complete = true;
+            return success(saved);
         } finally {
             if (acquired) {
                 available.release();
             }
-            if (!completed) {
-                try {
-                    turns.fail(pending);
-                } catch (RuntimeException cleanup) {
-                    LOG.warn("会话回合执行权暂未关闭，后续可按到期时间恢复");
-                }
-            }
+            if (!complete) release(pending);
         }
     }
+
+    private AssistantHistoryReads.Turn execute(AssistantTurnWrites.Reservation pending, Command command, String token,
+                                               ReferenceAnswer.ProgressSink progress) throws Exception {
+        turns.verifyOwner(pending, token);
+        long start = System.nanoTime();
+        var result = ReferenceAnswer.answer(command.sequence(), command.question(), token, pending.previousQuestions(), progress);
+        if (result.model() != null) AssistantReadApi.recordUsage(meters, result.model());
+        return turns.complete(pending, command.question(), json.valueToTree(result),
+                TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start), token);
+    }
+
+    private void release(AssistantTurnWrites.Reservation pending) {
+        // 已取消的虚拟线程仍需释放数据库执行权，清理期间保留 JDBC 正常使用连接的能力。
+        boolean interrupted = Thread.interrupted();
+        try {
+            turns.fail(pending);
+        } catch (RuntimeException cleanup) {
+            LOG.warn("会话回合执行权暂未关闭，后续可按到期时间恢复");
+        } finally {
+            if (interrupted) Thread.currentThread().interrupt();
+        }
+    }
+
+    private static AssistantHttpErrorCode rejection(AssistantHistoryReads.Rejected failure) {
+        return switch (failure.statusCode()) {
+            case 409 -> AssistantHttpErrorCode.TURN_CONFLICT;
+            case 403 -> AssistantHttpErrorCode.EVIDENCE_FORBIDDEN;
+            case 404 -> AssistantHttpErrorCode.SESSION_MISSING;
+            default -> AssistantHttpErrorCode.UNAVAILABLE;
+        };
+    }
+
+    private static AssistantHttpErrorCode evidenceFailure(ReferenceAnswer.EvidenceUnavailable failure) {
+        return switch (failure.status) {
+            case 401, 403 -> AssistantHttpErrorCode.EVIDENCE_FORBIDDEN;
+            case 404 -> AssistantHttpErrorCode.EVIDENCE_MISSING;
+            default -> AssistantHttpErrorCode.UNAVAILABLE;
+        };
+    }
+
+    @PreDestroy
+    void stopStreams() { streams.shutdownNow(); }
 
     private Command command(HttpServletRequest request) throws IOException {
         try (var body = request.getInputStream()) {
@@ -145,4 +263,6 @@ class AssistantTurnApi {
     }
 
     private record Command(long sequence, String question, boolean followUp) {}
+    private record TurnProgress(String stage) {}
+    private record StopReceipt(boolean stopped) {}
 }

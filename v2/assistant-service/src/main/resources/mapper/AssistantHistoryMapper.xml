@@ -66,6 +66,10 @@
         WHERE session_id=#{id} AND turn_id=#{turnId} AND state='RUNNING' AND lease_token=#{lease}
           AND lease_until&gt;UTC_TIMESTAMP(6)
     </update>
+    <update id="cancel">
+        UPDATE assistant_turn_request SET state=#{state},lease_token=NULL,lease_until=NULL
+        WHERE session_id=#{id} AND turn_id=#{turnId} AND state IN ('RUNNING','FAILED')
+    </update>
     <insert id="saveTurn">
         INSERT INTO assistant_turn (session_id,id,question,answer,answer_format,elapsed_ms,created_at)
         VALUES (#{id},#{turn.id},#{turn.question},#{turn.answer},#{turn.answerFormat},#{turn.elapsedMillis},UTC_TIMESTAMP(6))

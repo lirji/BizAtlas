@@ -50,7 +50,7 @@ public final class AssistantTurnWrites {
                 if (State.SAVED.code.equals(request.state())) {
                     return new Reservation(owner, session, turn, null, List.of());
                 }
-                if (request.leaseLive()) {
+                if (State.CANCELLED.code.equals(request.state()) || request.leaseLive()) {
                     throw new Rejected(409);
                 }
             }
@@ -98,6 +98,20 @@ public final class AssistantTurnWrites {
         transaction.executeWithoutResult(status -> history.finish(pending.sessionId(), pending.turnId(), pending.lease(), State.FAILED.code));
     }
 
+    /** 停止与提交使用同一会话行锁。取胜的一方决定终态，停止回执可以安全重放。 */
+    public Cancellation cancel(String session, String turn, String token) throws IOException, InterruptedException {
+        var owner = authority.owner(token);
+        return Objects.requireNonNull(transaction.execute(status -> {
+            if (history.lockSession(owner.owner(), session) == null) throw new Rejected(404);
+            var request = history.request(session, turn);
+            if (request == null) throw new Rejected(404);
+            if (State.SAVED.code.equals(request.state())) return new Cancellation(false, null);
+            if (State.CANCELLED.code.equals(request.state())) return new Cancellation(true, null);
+            if (history.cancel(session, turn, State.CANCELLED.code) != 1) throw new Rejected(409);
+            return new Cancellation(true, request.leaseToken());
+        }));
+    }
+
     private static byte[] digest(String input) {
         try {
             return MessageDigest.getInstance("SHA-256").digest(input.getBytes(StandardCharsets.UTF_8));
@@ -110,8 +124,10 @@ public final class AssistantTurnWrites {
         public boolean saved() { return lease == null; }
     }
 
+    public record Cancellation(boolean stopped, String lease) {}
+
     private enum State {
-        SAVED("SAVED"), FAILED("FAILED");
+        SAVED("SAVED"), FAILED("FAILED"), CANCELLED("CANCELLED");
         private final String code;
         State(String code) { this.code = code; }
     }
