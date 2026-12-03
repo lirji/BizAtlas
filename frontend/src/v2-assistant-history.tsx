@@ -7,6 +7,7 @@ import { Link, useLocation, useSearchParams } from "react-router";
 import { ApiProblem, readStreamEvents } from "./api";
 import { RichText } from "./authored-content";
 import { Feedback, LoadingState, PageHeader } from "./components/presentation";
+import { V2AssistantTaskHandoff } from "./v2-assistant-task-handoff";
 import "./styles/workspaces.css";
 
 const web = "/api/v2/web";
@@ -40,7 +41,7 @@ interface ExactCitation { knowledgeId: string; version: number; sequence: number
 interface Answer {
   status: string;
   release?: { sequence: number };
-  findings?: { text: string }[];
+  findings?: { kind?: string; text: string }[];
   knowledge?: { ref: { id: string; version: number }; title: string; summary: string }[];
   evidence?: { reference: ExactCitation; title: string; excerpt: string }[];
 }
@@ -275,6 +276,7 @@ function Conversations({ capabilities }: { capabilities: Capabilities }) {
         {turns.map((stored) => <article className="v2-reading-article" key={stored.id}>
           <h3>{stored.question}</h3>
           <SavedAnswer answer={stored.answer} />
+          <V2AssistantTaskHandoff session={selected.id} turn={stored.id} answer={stored.answer} />
         </article>)}
       </>}
     </section>}

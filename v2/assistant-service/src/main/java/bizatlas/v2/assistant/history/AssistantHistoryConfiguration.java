@@ -26,7 +26,7 @@ import tools.jackson.databind.ObjectMapper;
 @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
 @ConditionalOnProperty(prefix = "bizatlas.assistant.history", name = "enabled", havingValue = "true")
 @MapperScan(basePackageClasses = AssistantHistorySql.class)
-@Import({AssistantHistoryApi.class, AssistantSessionWriteApi.class})
+@Import({AssistantHistoryApi.class, AssistantSessionWriteApi.class, AssistantProductionGapApi.class})
 public class AssistantHistoryConfiguration {
     @Bean(destroyMethod = "close")
     HikariDataSource assistantHistoryDatabase(@Value("${bizatlas.assistant.history.jdbc-url}") String url,

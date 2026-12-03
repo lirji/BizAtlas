@@ -9,9 +9,13 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
@@ -81,6 +85,41 @@ public final class AssistantHistoryReads implements AutoCloseable {
             var answer = authorizedAnswer(row, owner.epoch(), token, new HashMap<>());
             return new Turn(row.id(), row.question(), answer, row.elapsedMillis());
         });
+    }
+
+    /** 只交接原所有人的单个已保存缺口，并保留不会受回放文案改变的原始回执指纹。 */
+    ProductionGap productionGap(String session, String turn, int finding, String token) throws IOException, InterruptedException {
+        return consistent(token, owner -> {
+            var row = history.turn(owner.owner(), session, turn);
+            if (row == null) throw new Rejected(404);
+            var authorized = authorizedAnswer(row, owner.epoch(), token, new HashMap<>());
+            if (authorized == null) throw new Rejected(409);
+            var selected = AssistantProductionGap.select(row, authorized, finding);
+            if (selected == null) throw new Rejected(404);
+            if (selected.emptyEvidence()) verifyGapRelease(selected.sequence(), owner.epoch(), token);
+            var fingerprint = json.writeValueAsString(List.of(session, turn, row.answerFormat(), row.question(), row.answer(), finding));
+            return new ProductionGap(session, turn, finding, row.answerFormat(), selected.kind(), selected.sequence(),
+                    receiptDigest(fingerprint), owner.epoch(), selected.text());
+        });
+    }
+
+    private void verifyGapRelease(long sequence, long epoch, String token) throws IOException, InterruptedException {
+        // 空证据仍须核对原始探索发行，避免仅凭旧的正整数标识建立任务。
+        var request = request("/api/v2/knowledge/reference/releases/" + sequence + "/memberships/verify", token)
+                .header("Content-Type", "application/json").POST(HttpRequest.BodyPublishers.ofString("{\"references\":[]}")).build();
+        var proof = read(request);
+        if (proof.path("policyEpoch").asLong() != epoch) throw new Changed();
+        if (proof.path("sequence").asLong() != sequence || !proof.path("members").isArray() || !proof.path("members").isEmpty()) {
+            throw new Rejected(503);
+        }
+    }
+
+    private static String receiptDigest(String original) {
+        try {
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(original.getBytes(StandardCharsets.UTF_8)));
+        } catch (NoSuchAlgorithmException impossible) {
+            throw new IllegalStateException(impossible);
+        }
     }
 
     private <T> T consistent(String token, AuthorizedRead<T> action) throws IOException, InterruptedException {
@@ -198,6 +237,8 @@ public final class AssistantHistoryReads implements AutoCloseable {
         static Session from(SessionRow row) { return new Session(row.id(), row.label(), row.archived()); }
     }
     public record Turn(String id, String question, JsonNode answer, long elapsedMillis) {}
+    record ProductionGap(String session, String turn, int finding, String format, String kind, long sequence,
+                         String receiptDigest, long policyEpoch, String text) {}
 
     public static final class Rejected extends RuntimeException {
         final int status;

@@ -5,6 +5,7 @@ import bizatlas.contract.error.ValidationException;
 import java.util.concurrent.Semaphore;
 
 import bizatlas.v2.assistant.history.AssistantHistoryApi;
+import bizatlas.v2.assistant.history.AssistantProductionGapApi;
 import bizatlas.v2.assistant.history.AssistantHistoryConfiguration;
 import bizatlas.v2.assistant.history.AssistantSessionWriteApi;
 import jakarta.servlet.DispatcherType;
@@ -72,6 +73,9 @@ class AssistantHttpRuntime {
                         .requestMatchers(HttpMethod.GET, AssistantHistoryApi.SESSIONS, AssistantHistoryApi.DETAILS).access(
                                 AllAuthoritiesAuthorizationManager.hasAllAuthorities("SCOPE_assistant.history.read",
                                         "SCOPE_knowledge.membership.read", "SCOPE_knowledge.assistant.history"))
+                        .requestMatchers(HttpMethod.GET, AssistantProductionGapApi.PATH).access(
+                                AllAuthoritiesAuthorizationManager.hasAllAuthorities("SCOPE_assistant.history.read",
+                                        "SCOPE_knowledge.membership.read", "SCOPE_knowledge.assistant.history", "SCOPE_production.draft.write"))
                         .requestMatchers(HttpMethod.PUT, AssistantHistoryApi.DETAILS, AssistantSessionWriteApi.LABEL)
                         .access(AllAuthoritiesAuthorizationManager.hasAllAuthorities("SCOPE_assistant.history.write",
                                 "SCOPE_knowledge.membership.read", "SCOPE_knowledge.assistant.history"))

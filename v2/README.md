@@ -49,6 +49,8 @@ docker compose --env-file v2/.env -f v2/compose.yaml --profile isolated-db up -d
 
 工作台本机起草默认关闭。隔离本机验收需设置 `BIZATLAS_V2_PRODUCTION_LOCAL_DRAFT_ENABLED=true`、`BIZATLAS_V2_AI_OLLAMA_ORIGIN` 和 `BIZATLAS_V2_AI_MODEL`。启用后由作者逐次确认材料许可并生成 E0 草稿。 [本机起草验收](../docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#浏览器本机起草)
 
+将已保存助手回合交给知识生产时，设置 `BIZATLAS_V2_PRODUCTION_ASSISTANT_ORIGIN` 为已启用会话历史的回环 Assistant。调用沿原用户的 `assistant.history.read`、`knowledge.membership.read`、`knowledge.assistant.history` 及 `production.draft.write` 复核。默认不配置助手来源。 [交接实测](../docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#浏览器本机起草)
+
 账号目录使用 `VITE_BIZATLAS_V2_ACCOUNT=true`、`BIZATLAS_V2_WEB_ACCOUNT_ENABLED=true`、已绑定的 Keycloak 主体和 `knowledge.membership.read` 权限，从 `/account` 查看当前空间。参考空间读者管理另启用 `BIZATLAS_V2_WEB_WORKSPACE_READERS_ENABLED=true`，为客户端登记可选 `identity.workspace.manage`。Authority 独立库账号另外具备 `workspace_grant` INSERT、DELETE，`policy_clock` UPDATE 和 `audit_event` INSERT。 [账号验收](../docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#浏览器账号与参考空间权限)
 
 目录默认使用有界 Caffeine 和 MySQL。启用 Redis 共享层时，设置 `BIZATLAS_V2_REDIS_ENABLED`、独立的 `BIZATLAS_V2_CACHE_NAMESPACE` 和连接地址。需测试跨进程回读与断连时，在独立库和 Redis 上运行 `v2/scripts/smoke-foundation.py --verify-cache` 并传入快照和日志目录。

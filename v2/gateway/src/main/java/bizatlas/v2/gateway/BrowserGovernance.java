@@ -26,6 +26,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.reactive.function.BodyExtractors;
 import org.springframework.web.reactive.function.client.ClientResponse;
@@ -62,13 +63,14 @@ class BrowserGovernance {
     private static final String BATCH = BATCHES + "/{batch}";
     private static final String TASK_ACTION = TASK + "/{action:start|draft|complete}";
     private static final String TASK_GENERATE = TASK + "/generate";
+    private static final String TASK_SOURCE = TASKS + "/assistant-source";
     private static final String PRODUCTION = "/api/v2/production";
     private static final String AUTHORITY = "/api/v2/knowledge/reference/governance";
     private static final String REFERENCE = "?workspace=reference";
     private static final String IDEMPOTENCY_KEY = "Idempotency-Key";
     private static final int BODY_LIMIT = 4 * 1024 * 1024;
     private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(15);
-    private static final Duration TASK_GENERATION_TIMEOUT = Duration.ofSeconds(48);
+    private static final Duration TASK_GENERATION_TIMEOUT = Duration.ofSeconds(62);
     private static final Set<Integer> OUTCOMES = Set.of(400, 401, 403, 404, 409, 413, 415, 422, 429, 503);
     private final BrowserPreview browser;
     private final WebClient production;
@@ -177,6 +179,15 @@ class BrowserGovernance {
     @GetMapping(TASK)
     Mono<Void> taskDetail(ServerWebExchange exchange, OAuth2AuthenticationToken user, @PathVariable long taskId) {
         return readProduction(exchange, user, TASKS + "/{taskId}", taskId);
+    }
+
+    /** 工作台预览仍由 Production 和原会话分别执行当前授权。 */
+    @GetMapping(TASK_SOURCE)
+    Mono<Void> taskSource(ServerWebExchange exchange, OAuth2AuthenticationToken user, @RequestParam String session,
+                          @RequestParam String turn, @RequestParam int finding) {
+        var request = production.get().uri(PRODUCTION + TASK_SOURCE + REFERENCE + "&session={session}&turn={turn}&finding={finding}",
+                session, turn, finding);
+        return forward(exchange, user, request, null, null, true);
     }
 
     @PutMapping(path = TASK, consumes = MediaType.APPLICATION_JSON_VALUE)

@@ -5,6 +5,7 @@ import java.util.List;
 import bizatlas.contract.error.BusinessException;
 import bizatlas.contract.error.BusinessHttpStatus;
 import bizatlas.v2.production.application.ContentTaskErrorCode;
+import bizatlas.v2.production.application.ContentTaskAssistantSource.Pointer;
 import bizatlas.v2.production.application.ContentTasks;
 import bizatlas.v2.production.application.ContentTasks.Detail;
 import bizatlas.v2.production.application.ContentTasks.Summary;
@@ -42,6 +43,7 @@ class ContentTaskApi {
     static final String DRAFT = TASK + "/draft";
     static final String COMPLETE = TASK + "/complete";
     static final String GENERATE = TASK + "/generate";
+    static final String SOURCE = "/assistant-source";
     private static final String COMMAND = "Idempotency-Key";
     private final ContentTasks tasks;
 
@@ -62,6 +64,14 @@ class ContentTaskApi {
                                   @PathVariable long id) {
         DraftReadApi.validateWorkspace(workspace);
         return response(tasks.detail(DraftReadApi.identity(caller), workspace, id));
+    }
+
+    /** 展示原回合的已授权来源供作者核对，不接受客户端提供的来源正文。 */
+    @GetMapping(SOURCE)
+    ResponseEntity<ContentTasks.SourcePreview> source(@AuthenticationPrincipal Jwt caller, @RequestParam(required = false) String workspace,
+                                                      @RequestParam String session, @RequestParam String turn, @RequestParam int finding) {
+        DraftReadApi.validateWorkspace(workspace);
+        return response(tasks.assistantSource(DraftReadApi.identity(caller), workspace, new Pointer(session, turn, finding)));
     }
 
     /** 使用由调用者保留的稳定命令键登记任务。 */

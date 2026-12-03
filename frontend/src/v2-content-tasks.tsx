@@ -28,16 +28,22 @@ const taskMessages: Record<string, string> = {
   PRODUCTION_TASK_MISSING: "任务或该发行模块中的精确知识当前不可用。",
   PRODUCTION_TASK_CONFLICT: "任务、命令或草稿修订已变化，请核对现有记录。",
   PRODUCTION_TASK_MATERIAL_PERMISSION: "请确认本次提交的标题与材料获准交由本机模型处理。",
+  PRODUCTION_TASK_MATERIAL_SIZE: "本次材料与原会话线索合计过长，请精简后重试。",
   PRODUCTION_TASK_MODEL_DISABLED: "当前环境未启用本机起草。",
   PRODUCTION_TASK_MODEL_CAPACITY: "本机模型正在处理另一份草稿，请稍后重试。",
   PRODUCTION_TASK_MODEL_UNAVAILABLE: "本机模型暂不可用，请重试原操作。",
   PRODUCTION_TASK_MODEL_OUTPUT: "模型没有返回完整草稿，请调整材料后重试。",
+  PRODUCTION_TASK_SOURCE_MISSING: "本账号没有可采用的已保存缺口或证据不足回合。",
+  PRODUCTION_TASK_SOURCE_CHANGED: "原回合或来源权限已改变，请重新核对。",
+  PRODUCTION_TASK_SOURCE_UNAVAILABLE: "助手来源暂不可用，请重试。",
   PRODUCTION_TASK_UNAVAILABLE: "任务或权威服务暂时不可用，请重试原操作。",
 };
 const typeOptions = Object.entries(TYPE).map(([value, label]) => ({ value, label }));
 
 type Kind = keyof typeof kinds;
-interface Input { title: string; kind: Kind; note?: string }
+interface SourcePointer { session: string; turn: string; finding: number }
+interface SourcePreview { kind: "GAP" | "NO_MATCH" | "INSUFFICIENT_EVIDENCE"; format: string; sequence: number; text: string }
+interface Input { title: string; kind: Kind; note?: string; source?: SourcePointer }
 interface Target { type: string; topic: string; domain: string }
 interface BatchInput { topic: string; domain: string; note?: string; items: { title: string; type: string }[] }
 interface Task {
@@ -50,6 +56,7 @@ interface Detail {
   history: { id: number; action: string; revision: number; status: string; occurredAt: string }[];
   generation?: { provider: string; model: string; digest: string; claimKind: string; evidenceLevel: string; draftId: string };
   localDraftEnabled: boolean;
+  assistantSource?: SourcePointer;
 }
 interface Draft { id: string; revision: number; content: Content }
 interface Acceptance { release: number; module: string; card: string; version: number }
@@ -62,6 +69,18 @@ interface Transport {
 
 function currentStatus(task: Task) {
   return task.status === "DONE" && !task.deliveryRecorded ? "待验收" : statuses[task.status];
+}
+
+function sourcePath(source?: SourcePointer) {
+  const route = root + "/assistant-source";
+  return source ? route + "?" + new URLSearchParams({
+    session: source.session, turn: source.turn, finding: String(source.finding),
+  }) : route;
+}
+
+function SourceDescription({ source }: { source: SourcePreview }) {
+  return <div className="context-band"><strong>R{source.sequence} · {source.kind === "GAP" ? "已记录的知识缺口" : "回合待查证问题"}</strong>
+    <p>{source.text}</p></div>;
 }
 
 function useRead<T>(transport: Transport, path: string, enabled = true) {
@@ -92,15 +111,22 @@ export function V2ContentTasks(transport: Transport) {
   const task = params.get("task");
   const batch = params.get("batch");
   const isBatchForm = params.get("create") === "batch";
+  const session = params.get("session");
+  const turn = params.get("turn");
+  const finding = params.get("finding");
+  const linked = !isBatchForm && [session, turn, finding].some((value) => value !== null);
+  const pointer = linked && session && turn && finding !== null && /^(?:0|[1-9][0-9]?)$/.test(finding)
+    ? { session, turn, finding: Number(finding) } : undefined;
   const list = useRead<Task[]>(transport, root);
   const selected = useRead<Detail>(transport, root + "/" + encodeURIComponent(task || ""), !!task);
   const grouped = useRead<Task[]>(transport, root + "/batches/" + encodeURIComponent(batch || ""), !!batch);
+  const source = useRead<SourcePreview>(transport, sourcePath(pointer), !!pointer);
   const api = useTaskCommand(transport);
   const client = useQueryClient();
-  const initial: Input = { kind: params.get("kind") === "QUALITY" ? "QUALITY" : "GAP",
-    title: params.get("title")?.slice(0, 240) || "", note: params.get("note")?.slice(0, 2000) || "" };
+  const initial: Input = { kind: !linked && params.get("kind") === "QUALITY" ? "QUALITY" : "GAP",
+    title: params.get("title")?.slice(0, 240) || (linked ? "跟进已保存的助手回合" : ""), note: params.get("note")?.slice(0, 2000) || "" };
   const create = useMutation({
-    mutationFn: (input: Input) => api<Detail>(root, "POST", input),
+    mutationFn: (input: Input) => api<Detail>(root, "POST", pointer ? { ...input, kind: "GAP", source: pointer } : input),
     onSuccess: (detail) => {
       client.setQueryData(queryKey(root + "/" + detail.task.id), detail);
       void client.invalidateQueries({ queryKey: queryKey(root) });
@@ -122,16 +148,25 @@ export function V2ContentTasks(transport: Transport) {
             <Button type={isBatchForm ? "default" : "primary"} onClick={() => setParams({})}>单项登记</Button>
             <Button type={isBatchForm ? "primary" : "default"} onClick={() => setParams({ create: "batch" })}>批量登记</Button>
           </Space>
+          {linked && <section className="preview-section">
+            <h2>核对已保存助手来源</h2>
+            {pointer ? <>
+              {source.isPending && <p role="status">正在重新核对原回合…</p>}
+              {source.data && !source.error && <SourceDescription source={source.data} />}
+              <Failure error={source.error} retry={() => void source.refetch()} />
+            </> : <Feedback error message="原会话的任务入口无效，请从已保存的回答进入。" />}
+          </section>}
           {isBatchForm ? <BatchForm {...transport} onCreated={(id) => setParams({ batch: id })} /> :
             <Form name="create-content-task" key={initial.title + initial.note + initial.kind} layout="vertical" initialValues={initial}
               onFinish={(values: Input) => create.mutate(values)}>
               <div className="workspace-columns">
                 <Form.Item name="title" label="任务标题" rules={[{ required: true, whitespace: true }]}><Input maxLength={240} /></Form.Item>
-                <Form.Item name="kind" label="任务类型" rules={[{ required: true }]}><Select
+                <Form.Item name="kind" label="任务类型" rules={[{ required: true }]}><Select disabled={linked}
                   options={Object.entries(kinds).map(([value, label]) => ({ value, label }))} /></Form.Item>
               </div>
               <Form.Item name="note" label="建设说明"><Input.TextArea rows={3} maxLength={2000} /></Form.Item>
-              <Button type="primary" htmlType="submit" loading={create.isPending}>创建任务</Button>
+              <Button type="primary" htmlType="submit" loading={create.isPending}
+                disabled={linked && (!source.data || source.isFetching || !!source.error)}>创建任务</Button>
             </Form>}
           <Failure error={create.error} />
         </section>
@@ -218,6 +253,7 @@ function TaskPane({ detail, refresh, ...transport }: Transport & { detail: Detai
   const command = useTaskCommand(transport);
   const editable = task.status === "OPEN" || task.status === "RUNNING";
   const awaitingAcceptance = editable || task.status === "DONE" && !task.deliveryRecorded;
+  const assistant = useRead<SourcePreview>(transport, sourcePath(detail.assistantSource), Boolean(detail.assistantSource));
   const drafts = useRead<{ items: Draft[] }>(transport, draftsPath, editable);
   const readyDrafts = drafts.data?.items.filter(({ content }) => !task.target ||
     task.target.type === content.type && task.target.topic === content.topic && task.target.domain === content.domain) || [];
@@ -233,6 +269,12 @@ function TaskPane({ detail, refresh, ...transport }: Transport & { detail: Detai
   return <div className="workspace-stack">
     <div className="context-band"><strong>{task.title}</strong><Tag>{currentStatus(task)}</Tag><span>修订 {task.revision}</span></div>
     {task.target && <p>{TYPE[task.target.type]} · {task.target.topic} · {task.target.domain}</p>}
+    {detail.assistantSource && <section className="preview-section">
+      <h3>助手来源</h3>
+      {assistant.isPending && <p role="status">正在重新核对原回合…</p>}
+      {assistant.data && !assistant.error && <SourceDescription source={assistant.data} />}
+      <Failure error={assistant.error} retry={() => void assistant.refetch()} />
+    </section>}
     {task.status === "OPEN" && <Space><Button type="primary" disabled={mutation.isPending}
       onClick={() => mutation.mutate({ suffix: "/start" })}>开始处理</Button></Space>}
     {editable ? <>
@@ -259,7 +301,9 @@ function TaskPane({ detail, refresh, ...transport }: Transport & { detail: Detai
       </section>
       {detail.localDraftEnabled && !task.draftId && <GenerationForm {...transport} target={task.target}
         pending={mutation.isPending && mutation.variables?.suffix === "/generate"}
-        disabled={mutation.isPending}
+        includesAssistant={Boolean(detail.assistantSource)}
+        assistedLength={assistant.data?.text.length}
+        disabled={mutation.isPending || Boolean(detail.assistantSource && (!assistant.data || assistant.isFetching || assistant.error))}
         generate={(data) => mutation.mutate({ suffix: "/generate", data })} />}
     </> : task.note && <p>{task.note}</p>}
     {awaitingAcceptance && <section className="preview-section">
@@ -296,19 +340,22 @@ function TaskPane({ detail, refresh, ...transport }: Transport & { detail: Detai
   </div>;
 }
 
-function GenerationForm({ target, pending, disabled, generate, ...transport }: Transport & {
+function GenerationForm({ target, pending, disabled, generate, includesAssistant, assistedLength, ...transport }: Transport & {
   target?: Target;
   pending: boolean;
   disabled: boolean;
+  includesAssistant: boolean;
+  assistedLength?: number;
   generate: (data: GenerationInput) => void;
 }) {
   const [form] = Form.useForm<GenerationInput>();
   const topic = Form.useWatch("topic", form);
   const catalog = useRead<DraftTopic[]>(transport, catalogPath, !target);
   const options = catalog.data || [];
+  const materialLimit = assistedLength ? maxMaterial - assistedLength - 80 : maxMaterial;
   return <details className="preview-section">
     <summary>从获许可材料生成候选草稿</summary>
-    <p>模型在本机处理本次任务标题和输入材料。生成稿的陈述会标为 E0 待核，编辑者可核对、修订后送审。</p>
+    <p>模型在本机处理本次任务标题和输入材料{includesAssistant && "，并重新核验上方原会话线索"}。生成稿的陈述会标为 E0 待核。</p>
     {!target && <Failure error={catalog.error} />}
     <Form name="generate-content-task-draft" form={form} layout="vertical" initialValues={target}
       onFinish={(values: GenerationInput) => generate({ ...values, ...target })}>
@@ -327,11 +374,11 @@ function GenerationForm({ target, pending, disabled, generate, ...transport }: T
         </Form.Item>
       </div>}
       <Form.Item name="material" label="本次获许可的材料" rules={[{ required: true, whitespace: true }]}><Input.TextArea rows={4}
-        maxLength={maxMaterial} disabled={disabled} /></Form.Item>
+        maxLength={materialLimit} disabled={disabled} /></Form.Item>
       <Form.Item name="materialAllowed" valuePropName="checked" rules={[{
         validator: (_, allowed) => allowed ? Promise.resolve() : Promise.reject(new Error("请确认材料和任务标题已获本机处理许可。")),
       }]}>
-        <Checkbox disabled={disabled}>我确认本次的任务标题与输入材料获准由本机模型处理</Checkbox>
+        <Checkbox disabled={disabled}>我确认本次的任务标题与输入材料{includesAssistant && "及上述回合线索"}获准由本机模型处理</Checkbox>
       </Form.Item>
       <Space wrap><Button type="primary" htmlType="submit" loading={pending} disabled={disabled}>生成待核草稿</Button>
         {pending && <span role="status">本机模型正在起草</span>}

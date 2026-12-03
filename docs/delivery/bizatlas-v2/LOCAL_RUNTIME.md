@@ -109,6 +109,8 @@ Chromium 以 1360 和 390 像素视口验证隔离 R81 副本。作者新建草�
 
 隔离 R81、Keycloak、Gateway、Production、Authority、Chromium 与真实 Ollama `qwen3:8b` 已验证授权、当前所有人、CSRF、原键重放和人工送审。以隔离模型响应验证畸形输出、同任务并行、模型等待时可编辑、审计及草稿写入一起回滚、权限撤销后拒绝保存。SQL 核对两份工作稿和配对审计。日志 `.runtime/bizatlas-v2/business-closure/local-draft-browser.log`，回执在 `local-draft-browser-c52db36d/`。
 
+同一工作台接收已保存助手来源。以此前真实 Ollama 保存的 R81 `INSUFFICIENT_EVIDENCE` 回合核对所有者、原问题、原发行及摘要，随后生成一份 E0 工作稿及配对审计。R81 旧库的 16 个 V1 回合均为 `RETRIEVAL_ONLY`，故 V1 `GAP` 和 `NO_MATCH` 兼容用例以隔离构拟回合验证，使用实际 R81 精确版本及许可来源。生成等待期间撤销来源许可会拒绝写入。另校验同键重放、拒绝跨会话和普通建议、缺失发行、窄屏和 CSRF。日志 `.runtime/bizatlas-v2/business-closure/assistant-production-handoff-delivery.log`，回执在 `assistant-production-handoff-41f636cd/`。
+
 ### 从已发行知识起草
 
 同时启用 V2 知识读取及管理，授权作者可从精确知识详情进入修订编辑器，使用原始正文、类型、专题、领域和能力层级。保存及送审保留知识标识、版本和发行号。过期分类、错误版本及无权限的读者没有可提交的修订入口。

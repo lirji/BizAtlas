@@ -14,9 +14,13 @@ import bizatlas.draft.DraftContent;
 import bizatlas.draft.DraftContent.Block;
 import bizatlas.draft.DraftContent.BlockKind;
 import bizatlas.draft.DraftContentRules;
+import bizatlas.v2.production.application.ContentTaskAssistantSource.Origin;
+import bizatlas.v2.production.application.ContentTaskAssistantSource.Pointer;
+import bizatlas.v2.production.application.ContentTaskAssistantSource.Proof;
 import bizatlas.v2.production.application.ContentTaskStore.NewTask;
 import bizatlas.v2.production.application.ContentTaskStore.Row;
 import bizatlas.v2.production.application.DraftReadStore.Scope;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.JsonNode;
@@ -31,6 +35,7 @@ public class ContentTasks {
     private static final int MAX_TITLE = 240;
     private static final int MAX_NOTE = 2000;
     private static final int MAX_MATERIAL = 5000;
+    private static final int MAX_FINDING = 25;
     private static final int MAX_KEY = 191;
     private static final long MAX_EXACT = 0xffff_ffffL;
     private static final Pattern KNOWLEDGE_ID = Pattern.compile("[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+");
@@ -46,16 +51,19 @@ public class ContentTasks {
     private final ContentTaskStore store;
     private final ContentTaskEvidence evidence;
     private final DraftCandidateGenerator generator;
+    private final ContentTaskAssistantSource assistantSources;
     private final ObjectMapper json;
 
     ContentTasks(DraftSaves drafts, DraftReads visibleDrafts, DraftReadStore reading, ContentTaskStore store,
-                 ContentTaskEvidence evidence, DraftCandidateGenerator generator, ObjectMapper json) {
+                 ContentTaskEvidence evidence, DraftCandidateGenerator generator, ContentTaskAssistantSource assistantSources,
+                 ObjectMapper json) {
         this.drafts = drafts;
         this.visibleDrafts = visibleDrafts;
         this.reading = reading;
         this.store = store;
         this.evidence = evidence;
         this.generator = generator;
+        this.assistantSources = assistantSources;
         this.json = json;
     }
 
@@ -77,7 +85,8 @@ public class ContentTasks {
                 return Boolean.TRUE;
             });
         }
-        return new Detail(current.summary(), visible ? receipt : null, current.history(), current.generation(), generator.enabled());
+        return new Detail(current.summary(), visible ? receipt : null, current.history(), current.generation(),
+                generator.enabled(), current.assistantSource() == null ? null : current.assistantSource().pointer());
     }
 
     /** 同命令、同内容返回原任务，不重复登记。 */
@@ -85,10 +94,42 @@ public class ContentTasks {
         String key = uuid(command);
         var normalized = checked(input);
         byte[] hash = digest(normalized);
+        if (normalized.source() != null) return createFromAssistant(caller, workspace, key, hash, normalized);
         long id = drafts.withWriter(caller, workspace, scope -> {
             var previous = previous(scope, Action.CREATE, key, hash);
             if (previous != null) return Long.parseLong(previous.result());
-            var row = insert(scope, normalized, null, null);
+            var row = insert(scope, normalized, null, null, null);
+            audit(scope, Action.CREATE, key, hash, target(row.id()), String.valueOf(row.id()), row);
+            return row.id();
+        });
+        return detail(caller, workspace, id);
+    }
+
+    /** 预览由原会话当前可读回执返回，客户端提供的标题、发行和缺口正文不作为来源。 */
+    public SourcePreview assistantSource(DraftCaller caller, String workspace, Pointer requested) {
+        var pointer = checkedSource(requested);
+        var fence = drafts.withWriter(caller, workspace, this::referenceFence);
+        var proof = assistantSources.verify(caller, pointer);
+        drafts.withWriter(caller, workspace, scope -> {
+            verifyFence(fence, scope);
+            return Boolean.TRUE;
+        });
+        return new SourcePreview(proof.origin().kind(), proof.origin().format(), proof.origin().sequence(), proof.text());
+    }
+
+    private Detail createFromAssistant(DraftCaller caller, String workspace, String key, byte[] hash, Input input) {
+        var prepared = drafts.withWriter(caller, workspace, scope -> {
+            var fence = referenceFence(scope);
+            var previous = previous(scope, Action.CREATE, key, hash);
+            return new SourceCreation(fence, previous == null ? null : Long.valueOf(previous.result()));
+        });
+        if (prepared.priorId() != null) return detail(caller, workspace, prepared.priorId());
+        var proof = assistantSources.verify(caller, input.source());
+        long id = drafts.withWriter(caller, workspace, scope -> {
+            verifyFence(prepared.fence(), scope);
+            var previous = previous(scope, Action.CREATE, key, hash);
+            if (previous != null) return Long.parseLong(previous.result());
+            var row = insert(scope, input, null, null, proof.origin());
             audit(scope, Action.CREATE, key, hash, target(row.id()), String.valueOf(row.id()), row);
             return row.id();
         });
@@ -113,7 +154,7 @@ public class ContentTasks {
             }
             for (var specification : items) classification(scope, specification.target());
             for (var specification : items) {
-                var row = insert(scope, specification.input(), key, specification.target());
+                var row = insert(scope, specification.input(), key, specification.target(), null);
                 audit(scope, Action.CREATE, null, null, target(row.id()), String.valueOf(row.id()), row);
             }
             requireOne(store.audit(scope, Action.BATCH.code, key, hash, BATCH_PREFIX + key, key, "{}"));
@@ -185,16 +226,18 @@ public class ContentTasks {
             if (!generator.enabled()) throw fail(ContentTaskErrorCode.MODEL_DISABLED);
             matching(row, input.revision());
             generationTarget(scope, row, target);
-            return new GenerationWork(scope, reading.snapshotEpoch(), row.title());
+            var source = storedSource(object(row.input()));
+            var fence = source == null ? scopeFence(scope) : referenceFence(scope);
+            return new GenerationWork(fence, row.title(), source);
         });
-        if (ready.scope() == null) return detail(caller, workspace, id);
-        var candidate = generator.generate(new DraftCandidateGenerator.Request(ready.title(), input.type(), input.material(), fields));
+        if (ready.fence() == null) return detail(caller, workspace, id);
+        var original = sourceProof(caller, ready.source());
+        var material = sourceMaterial(input.material(), original);
+        var candidate = generator.generate(new DraftCandidateGenerator.Request(ready.title(), input.type(), material, fields));
         var content = checkedCandidate(ready.title(), target, candidate);
+        if (original != null && !original.equals(sourceProof(caller, ready.source()))) throw fail(ContentTaskErrorCode.SOURCE_CHANGED);
         drafts.withWriter(caller, workspace, scope -> {
-            if (scope.workspaceId() != ready.scope().workspaceId() || scope.authorId() != ready.scope().authorId()) {
-                throw fail(ContentTaskErrorCode.FORBIDDEN);
-            }
-            if (reading.snapshotEpoch() != ready.epoch()) throw fail(ContentTaskErrorCode.CONFLICT);
+            verifyFence(ready.fence(), scope);
             write(scope, id, key, Action.GENERATE, input.revision(), hash, row -> {
                 generationTarget(scope, row, target);
                 String draft = UUID.randomUUID().toString();
@@ -202,11 +245,43 @@ public class ContentTasks {
                 var provenance = new Generation(MODEL_PROVIDER, candidate.model(), candidate.digest(), UNVERIFIED_KIND, UNVERIFIED_LEVEL, draft);
                 var result = object(row.result()).put("draftId", draft).put("draftRevision", saved.draft().revision());
                 result.set("generation", json.valueToTree(provenance));
-                return changed(row, row.title(), State.RUNNING.code, row.input(), result.toString());
+                var stored = object(row.input());
+                if (original != null) stored.set("assistantSource", json.valueToTree(original.origin()));
+                return changed(row, row.title(), State.RUNNING.code, stored.toString(), result.toString());
             });
             return Boolean.TRUE;
         });
         return detail(caller, workspace, id);
+    }
+
+    private ScopeFence referenceFence(Scope scope) {
+        if (!DraftBaseLookup.REFERENCE_WORKSPACE.equals(scope.workspaceKey())) throw fail(ContentTaskErrorCode.FORBIDDEN);
+        return scopeFence(scope);
+    }
+
+    private ScopeFence scopeFence(Scope scope) {
+        return new ScopeFence(scope.workspaceId(), scope.authorId(), reading.snapshotEpoch());
+    }
+
+    private void verifyFence(ScopeFence fence, Scope scope) {
+        if (scope.workspaceId() != fence.workspaceId() || scope.authorId() != fence.authorId()) {
+            throw fail(ContentTaskErrorCode.FORBIDDEN);
+        }
+        if (reading.snapshotEpoch() != fence.epoch()) throw fail(ContentTaskErrorCode.CONFLICT);
+    }
+
+    private Proof sourceProof(DraftCaller caller, SourceBinding binding) {
+        if (binding == null) return null;
+        var proof = assistantSources.verify(caller, binding.pointer());
+        if (binding.origin() != null && !binding.origin().equals(proof.origin())) throw fail(ContentTaskErrorCode.SOURCE_CHANGED);
+        return proof;
+    }
+
+    private static String sourceMaterial(String material, Proof source) {
+        if (source == null) return material;
+        var combined = material + "\n\n已获授权的原会话待核线索（" + source.origin().kind() + "）：\n" + source.text();
+        if (combined.length() > MAX_MATERIAL) throw fail(ContentTaskErrorCode.MATERIAL_SIZE);
+        return combined;
     }
 
     private List<String> generationFields(Generate input, Target target) {
@@ -302,11 +377,13 @@ public class ContentTasks {
         requireOne(store.audit(scope, action.code, command, hash, target, result, details));
     }
 
-    private Row insert(Scope scope, Input input, String batch, Target target) {
+    private Row insert(Scope scope, Input input, String batch, Target target, Origin assistantSource) {
         var data = json.valueToTree(input);
         var payload = (ObjectNode) data;
         if (batch != null) payload.put("batch", batch);
         if (target != null) payload.set("target", json.valueToTree(target));
+        payload.remove("source");
+        if (assistantSource != null) payload.set("assistantSource", json.valueToTree(assistantSource));
         var task = new NewTask(scope, input.kind(), input.title(), payload.toString());
         requireOne(store.create(task));
         return require(scope, task.id());
@@ -323,6 +400,7 @@ public class ContentTasks {
         var metadata = object(row.result()).path("generation");
         var generation = metadata.isObject() ? json.treeToValue(metadata, Generation.class) : null;
         return new Snapshot(summary(row), readDelivery(row), DraftBaseLookup.REFERENCE_WORKSPACE.equals(scope.workspaceKey()), generation,
+                storedSource(object(row.input())),
                 store.history(scope, target(id)).stream().map(item -> {
                     var detail = object(item.details());
                     return new History(item.id(), item.action(), detail.path("revision").asLong(), detail.path("status").asText(), item.occurredAt());
@@ -347,6 +425,20 @@ public class ContentTasks {
     private static Target readTarget(ObjectNode input) {
         var target = input.path("target");
         return target.isObject() ? new Target(target.path("type").asText(), target.path("topic").asText(), target.path("domain").asText()) : null;
+    }
+
+    private SourceBinding storedSource(ObjectNode input) {
+        var source = input.path("assistantSource");
+        if (source.isObject()) {
+            var original = json.treeToValue(source, Origin.class);
+            return new SourceBinding(checkedSource(original.pointer()), original);
+        }
+        // 旧任务只保存了源回合指针，首次重新授权并成功生成时回填确切证据。
+        if (input.path("session").isTextual()) {
+            return new SourceBinding(checkedSource(new Pointer(input.path("session").asText(), input.path("turn").asText(),
+                    input.path("finding").asInt(-1))), null);
+        }
+        return null;
     }
 
     private Delivery readDelivery(Row row) {
@@ -400,7 +492,14 @@ public class ContentTasks {
     private static Input checked(Input input) {
         if (input == null || !Kind.valid(input.kind()) || !present(input.title(), MAX_TITLE)
                 || input.note() != null && input.note().length() > MAX_NOTE) throw fail(ContentTaskErrorCode.INVALID);
-        return new Input(input.kind(), input.title().strip(), Objects.requireNonNullElse(input.note(), ""));
+        if (input.source() != null && !Kind.GAP.code.equals(input.kind())) throw fail(ContentTaskErrorCode.INVALID);
+        return new Input(input.kind(), input.title().strip(), Objects.requireNonNullElse(input.note(), ""),
+                input.source() == null ? null : checkedSource(input.source()));
+    }
+
+    private static Pointer checkedSource(Pointer pointer) {
+        if (pointer == null || pointer.finding() < 0 || pointer.finding() >= MAX_FINDING) throw fail(ContentTaskErrorCode.INVALID);
+        return new Pointer(uuid(pointer.session()), uuid(pointer.turn()), pointer.finding());
     }
 
     private static Delivery checkedDelivery(long release, String module, String card, long version) {
@@ -446,7 +545,9 @@ public class ContentTasks {
 
     private static BusinessException fail(ContentTaskErrorCode error) { return new BusinessException(error); }
 
-    public record Input(String kind, String title, String note) {}
+    public record Input(String kind, String title, String note, @JsonInclude(JsonInclude.Include.NON_NULL) Pointer source) {
+        Input(String kind, String title, String note) { this(kind, title, note, null); }
+    }
     public record Edit(long revision, String title, String note) {}
     public record Revision(long revision) {}
     public record Attach(long revision, String draftId, long draftRevision) {}
@@ -461,13 +562,19 @@ public class ContentTasks {
                           Target target, String draftId, Long draftRevision, boolean deliveryRecorded) {}
     public record History(long id, String action, long revision, String status, String occurredAt) {}
     public record Generation(String provider, String model, String digest, String claimKind, String evidenceLevel, String draftId) {}
-    public record Detail(Summary task, Delivery delivery, List<History> history, Generation generation, boolean localDraftEnabled) {}
+    public record Detail(Summary task, Delivery delivery, List<History> history, Generation generation, boolean localDraftEnabled,
+                         Pointer assistantSource) {}
+    public record SourcePreview(String kind, String format, long sequence, String text) {}
     private record Specification(Input input, Target target) {}
     private record Preparation(Row row, boolean replay, boolean referenceScope) {}
-    private record Snapshot(Summary summary, Delivery delivery, boolean referenceScope, Generation generation, List<History> history) {}
-    private record GenerationWork(Scope scope, long epoch, String title) {
-        static GenerationWork replayed() { return new GenerationWork(null, 0, null); }
+    private record Snapshot(Summary summary, Delivery delivery, boolean referenceScope, Generation generation,
+                            SourceBinding assistantSource, List<History> history) {}
+    private record GenerationWork(ScopeFence fence, String title, SourceBinding source) {
+        static GenerationWork replayed() { return new GenerationWork(null, null, null); }
     }
+    private record ScopeFence(long workspaceId, long authorId, long epoch) {}
+    private record SourceBinding(Pointer pointer, Origin origin) {}
+    private record SourceCreation(ScopeFence fence, Long priorId) {}
 
     private enum Kind {
         GAP("GAP"), QUALITY("QUALITY");

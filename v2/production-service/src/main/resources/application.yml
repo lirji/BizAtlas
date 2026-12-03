@@ -23,6 +23,7 @@ spring:
 bizatlas:
   production:
     authority-origin: ${BIZATLAS_V2_AUTHORITY_ORIGIN:}
+    assistant-origin: ${BIZATLAS_V2_PRODUCTION_ASSISTANT_ORIGIN:}
     local-draft:
       enabled: ${BIZATLAS_V2_PRODUCTION_LOCAL_DRAFT_ENABLED:false}
       origin: ${BIZATLAS_V2_AI_OLLAMA_ORIGIN:http://127.0.0.1:11434}
