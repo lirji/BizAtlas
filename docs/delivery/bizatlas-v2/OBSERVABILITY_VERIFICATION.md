@@ -49,3 +49,9 @@ export SPRING_APPLICATION_JSON='{"logging":{"level":{"bizatlas.v2.catalog.Catalo
 同时沿用本页 OTLP 追踪环境变量。启动日志目录须对当前用户可读。使用 LogQL 查询 `{service_namespace="bizatlas-v2",service_name="bizatlas-v2-gateway"} | traceId = "<trace-id>"`，同一标识可查询 Tempo。启用 Catalog 的 DEBUG 事件后也可查真实目录读成功。Collector 只读最近一小时的源文件，专用状态目录按本机演练保留。MQ、任务及 AI 日志随相应 Trace 链路继续实施。
 
 在共享 Loki 3.7.6 和 Tempo 3.0.0 上实测 R81 目录读取、目录进程停止时的 503 和恢复后读取，分别回读一条对应事件。停止 Collector 时请求仍按目录故障返回 503，重启后读取停机期间写入的事件。此前已入库的成功事件未重复，注入的未批准日志行未入库。成功和故障均能在 Tempo 查到同一 Trace ID。证据为 `.runtime/bizatlas-v2/l5-loki-verification-final.log`、`l5-loki-collector-validate.log` 和 `l5-loki/receipt.json`。长时日志量、Loki 接收端中断及跨 MQ 追踪尚待验收。
+
+## 知识使用的网关与权威追踪
+
+Knowledge Authority 复用 `BIZATLAS_V2_TRACE_EXPORT_ENABLED` 及既有 OTLP 端点配置。读取端口和浏览器会话沿原验收设置。Authority 的 RocketMQ 依赖图携带 Okio 3.4.0，会覆盖 OTLP 发送器使用的 OkHttp 5.5.0 配套 Okio，启用导出后实测出现 `NoSuchMethodError`。Authority 排除 RocketMQ 带入的旧版 Okio，制品内保留 OkHttp 配套的 3.18.1。
+
+隔离 R81 浏览器读取经 OIDC、Gateway 和 Authority 回读成功。隔离 OTLP 接收端回执显示，Authority 服务器 Span 的父节点是网关客户端 Span，二者共享 Trace ID。知识使用及撤回、失权、停机的浏览器回归通过。证据为 `.runtime/bizatlas-v2/knowledge-use/browser-trace-proof.log`。切换依赖后实测作者送审、审核员批准并发行和撤回，RocketMQ 分别确认一个真实事件。回执为 `.runtime/bizatlas-v2/knowledge-use/governance-dependency-regression.log`。HTTP 读取已取证，异步消息和全部服务的追踪仍按 [技术验收](TECH_ACCEPTANCE.md) 继续验证。

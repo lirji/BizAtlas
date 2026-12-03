@@ -1,6 +1,6 @@
 # BizAtlas · V2.0 架构升级
 
-- 当前任务《V2 剩余业务迁移与正式验收》来自最新六张图及 `/Users/liruijun/Downloads/writing-block (9).md`。从 `65c2e71` 在 `feat/v2-knowledge-use-migration` 接续。采用个人架构规范的业务建模、持久化、接口、并发及发布章节。知识使用首批通过隔离 R81 MySQL、Keycloak、Gateway 和 Chromium 验收，包含地图、能力树、流程、精确详情、历史差异、撤回、失权和停机。证据为 `.runtime/bizatlas-v2/knowledge-use/browser-delivery.log` 及 `browser-4a107dea/`。默认及 V2 前端构建、Java 错误门禁、V2 全量 Maven（含实际 MySQL 对账，18 项）通过。按 [业务迁移矩阵](docs/delivery/bizatlas-v2/PROGRESS_STATE.md#产品业务迁移统计) 接续结构化详情、媒体、跨投影撤回、生产治理和正式门禁。V1 R81 继续承接日常入口。`.idea/` 为用户文件。正式切换及不可逆迁移仍待确认。
+- 当前任务《V2 剩余业务迁移与正式验收》来自最新六张图及 `/Users/liruijun/Downloads/writing-block (9).md`。从 `65c2e71` 在 `feat/v2-knowledge-use-migration` 接续。采用个人架构规范的业务建模、持久化、接口、并发及发布章节。知识使用首批通过隔离 R81 MySQL、Keycloak、Gateway 和 Chromium 验收，包含地图、能力树、流程、精确详情、历史差异、撤回、失权和停机。证据为 `.runtime/bizatlas-v2/knowledge-use/browser-delivery.log` 及 `browser-4a107dea/`。Authority 追踪与依赖修正已通过同一浏览器读取的父子 Span，见 `browser-trace-proof.log`。默认及 V2 前端构建、Java 错误门禁、V2 全量 Maven（含实际 MySQL 对账，18 项）通过。按 [业务迁移矩阵](docs/delivery/bizatlas-v2/PROGRESS_STATE.md#产品业务迁移统计) 接续结构化详情、媒体、跨投影撤回、生产治理和正式门禁。V1 R81 继续承接日常入口。`.idea/` 为用户文件。正式切换及不可逆迁移仍待确认。
 
 - 当前任务《全业务迁移与正式交付收尾专项》来自 `/Users/liruijun/Downloads/writing-block (7).md` 及六张图。在 `feat/v2-product-migration` 续作。隔离知识管理浏览器已通过工作草稿、PNG、审核、探索发行、精确成员、撤回和作者历史。独立 R81 的 V1 真实 MySQL 回归通过。同一笔浏览器发行经 Outbox、RocketMQ、Elasticsearch 和 Neo4j 回读，图谱从原位点恢复。代码 `fb6384c` 的 V1、V2 CI 均通过，日常入口回读 R81。沿 [18 项业务与切换门禁](docs/delivery/bizatlas-v2/PROGRESS_STATE.md#产品业务迁移统计) 接续撤回共同水位、前台展示、AI 和 MCP、规划页面及全服务容器。验证目录 `.runtime/bizatlas-v2/full-delivery/`。V1 正式切换及不可逆操作待确认。
 

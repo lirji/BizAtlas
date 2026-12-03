@@ -27,6 +27,14 @@ bizatlas:
       enabled: ${BIZATLAS_V2_AUTHORITY_REVIEW_INTAKE_ENABLED:false}
       production-origin: ${BIZATLAS_V2_REVIEW_PRODUCTION_ORIGIN:http://127.0.0.1:18824}
 management:
+  otlp:
+    metrics:
+      export:
+        enabled: ${BIZATLAS_V2_METRICS_EXPORT_ENABLED:false}
+  tracing:
+    export:
+      otlp:
+        enabled: ${BIZATLAS_V2_TRACE_EXPORT_ENABLED:false}
   endpoints:
     web:
       exposure:
