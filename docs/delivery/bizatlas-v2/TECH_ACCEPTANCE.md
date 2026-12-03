@@ -12,9 +12,9 @@
 | 缓存和媒体 | Caffeine/Redis/MySQL 读层故障回源、MinIO 原图 175,794 字节 SHA-256 一致、策略改变后拒绝披露。 [缓存](FOUNDATION_VERIFICATION.md#固定发行目录缓存) · [对象存储](RESOURCE_VERIFICATION.md) | 撤回跨实例失效、真实热点、数据全量及灾备 |
 | 搜索正确性和相关性 | 历史精确过滤、授权后备、增量和回滚。80 题应用集两路融合前四 39/80，R73 冻结 1/8，R81 独立留出 0/4。 [分类评估](SEARCH_VERIFICATION.md#分类评估与段落融合) | 结构召回、词表及独立 Rerank 的收益，需同快照超过 V1 对照并另验独立留出 |
 | Java 错误与恢复 | 公用错误协议、领域分类、V1/V2 响应兼容和 AST 约束已实现。 [代码位置与实测范围](../../technical-design/08-Java工程规范与重构.md#错误编码与恢复语义) | 随服务和角色覆盖扩展 HTTP 状态、事务与恢复组合 |
-| 图谱和助手 | 真实两跳、在线治理图谱，助手取证、精确引用、历史及十五项公式，留出四题中两题选齐。 [Neo4j](GRAPH_VERIFICATION.md) · [AI](ASSISTANT_VERIFICATION.md) | 常规问答图谱融合、真实任务收益、模型安全和费用 |
+| 图谱和助手 | 真实两跳、在线治理图谱，助手取证、精确引用、历史及十五项公式。R81 既有 3 题本轮实测 2 题选齐，独立留出 0/4。 [Neo4j](GRAPH_VERIFICATION.md) · [AI](ASSISTANT_VERIFICATION.md) | 常规问答图谱融合、自然问法、真实任务收益、模型安全和费用 |
 | 观测与容量 | HTTP 父子 span、真实面板及 Loki 按 Trace ID 回查成功与 503，采集重启后续读。R81 全文 128/128，16 客户端 p95 1.72 秒。三档构拟索引和 V1/V2 PNG 短时对比已有回执。 [观测](OBSERVABILITY_VERIFICATION.md) · [容量](CAPACITY_VERIFICATION.md) | 独占环境长时测、异步追踪、Loki 接收端失联及持续负载、并发 AI、数据库和消息中断恢复全矩阵 |
-| 部署与生产迁移 | Gateway/Catalog OCI、非 root 及数据库故障恢复已测。日常 Web、Java、MySQL 仍一致为 R81。 [运行](LOCAL_RUNTIME.md) | 多环境制品、真实灾备、业务全量迁移及经确认的正式切换 |
+| 部署与生产迁移 | 十个 `linux/amd64` OCI 制品在 CI 通过 JAR 摘要与容器 Java 核验。Gateway/Catalog 有真实非 root 业务读链路及数据库故障恢复。 [运行](LOCAL_RUNTIME.md) | 全服务依赖拓扑、资源与健康、真实灾备、业务全量迁移及经确认的正式切换 |
 
 每批交付回读受影响项的版本、范围、功能、异常、性能和恢复。维持 [既有八阶段门禁](MIGRATION_PLAN.md)。用户授权正式迁移后另记录目标版本、职责、实际切换窗口和回滚证据。
 

@@ -12,6 +12,10 @@
 
 原始证据位于 `.runtime/bizatlas-v2/capacity-es-r81.log` 与 `capacity-es-r81-final.log`。脚本仅接受回环 Elasticsearch 和 `capacity-` 索引命名空间，使用只读短期密钥测试查询。 [容量脚本](../../../v2/scripts/rehearse-search-capacity.py)
 
+### 三档容量复验
+
+异常治理后的搜索容量复验使用隔离 Elasticsearch 的 5,000、10,000、50,000 个构拟知识项，每项三版。每档执行 16 并发、160 次搜索。只返回最新修订的断言均通过。三档 p95 分别为 25.77、36.42、26.24 ms，对应吞吐分别为 1,056.1、773.2、868.3 次每秒。该结果来自一台本机的直接 Elasticsearch 查询，网页网关、实时权威复核、持续压测和数据库并发另行验收。回执为 `.runtime/bizatlas-v2/l5-specialty-capacity.jsonl`。
+
 ## R81 网关混合读取
 
 同一 R81 经隔离 Gateway 访问目录 MySQL 与 Redis 二级缓存、Elasticsearch 全文、Neo4j 两跳和 MinIO 私有 PNG。每次响应校对精确发行、模块、知识候选、路径端点或原图摘要。每档预热后交替发送四类请求，每类 64 次。隔离网关仅在测试中将每主体目录限额调到每秒 200。 [压测脚本](../../../v2/scripts/rehearse-reference-capacity.py)

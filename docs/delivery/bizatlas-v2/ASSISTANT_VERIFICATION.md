@@ -75,6 +75,8 @@ HTTP 使用已验签的实际调用者令牌，验证两级 scope 与图谱权�
 
 ## 冻结题证据召回
 
+Java 异常治理后，隔离环境使用真实 Gateway、Search、Elasticsearch、权威 MySQL 和本机 `qwen3:8b` 复验 R81。原有 3 题前四召回及助手前三证据均为 3/3，全部预定证据选齐 2/3，回答 p95 为 9.897 秒。四道独立留出均未检索到预定证据，助手的预定证据命中仍为 0/4，回答 p95 为 6.115 秒。七题共 5,529 输入和 83 输出 Token，HTTP 错误为零。该结果衡量取证和筛选，答案正确性仍需按业务判断逐条审阅。完整回执见 `.runtime/bizatlas-v2/l5-specialty-assistant-verification/{legacy,independent}.json`。
+
 使用冻结题原文、预先登记的证据和各题指定的发行。R73 与 R80 在隔离环境分别安装 2,136 和 2,261 张原知识卡，R81 使用已核验的 2,327 张全文基线。每题经实际网关分别查询前四条候选并调用助手，用精确版本核对最多三条返回证据。 [运行脚本](../../../v2/scripts/evaluate-reference-answers.py) · [R73 题集](../bizatlas-v1/business-acceptance/holdout-r73-frozen.tsv) · [R80/R81 题集](../bizatlas-v1/business-acceptance/answer-holdout-r81.json)
 
 | 冻结范围 | 题数 | 前四候选至少一条预定证据 | 助手至少一条预定证据 | 助手选齐预定证据 |
