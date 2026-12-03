@@ -20,6 +20,28 @@
 
 本轮补投验证包含真实 MySQL 审计更新失败回滚、并发同键和 RocketMQ 原 UUID 确认。长时混合负载、跨投影共同水位、缓存及 AI 联动仍沿原 L5 条件验收。 [治理出箱补投](RECONCILIATION_VERIFICATION.md#未确认出箱耗尽补投)
 
+## L4 技术验收与业务用例
+
+总账当前 47 项 L4 各对应一个首选业务验收入口。单元只有取得总账所列的缺口证据后才进入 L5。依赖故障、容量、角色和恢复继续使用现行门禁。
+
+| 首选业务验收入口 | L4 单元 | 下一份证据 |
+| --- | --- | --- |
+| 地图、能力树、业务流程、知识详情 | React / TypeScript / Ant Design / Design System、TanStack Query / React Router、Node.js / Vite / npm / PostCSS、Playwright / Chromium | 用同一发行走完筛选、返回位置、历史、撤回、登录过期和全部适用角色，保留构建及桌面和窄屏回执 |
+| 用户、角色及权限 | Keycloak / OAuth2 / OIDC、Spring Security | 在多网关会话中完成组织和角色调整，核对授权生效、撤销、注销、服务侧审计及业务入口越权拒绝 |
+| 审核、发行及撤回 | Spring Cloud / Cloud Alibaba、Nacos Discovery、Nacos Config、Gateway / WebFlux / Reactor Netty、HTTP Service Client / JDK HttpClient、Spring Cloud LoadBalancer、Resilience4j、Bucket4j | 从同一写操作验证注册发现、配置回滚、故障摘除、跨实例重路由、调用超时、无重复提交和租户配额 |
+| 版本修订、批量导入导出、建设工作台 | MySQL / InnoDB / Connector/J、MyBatis-Plus / MyBatis、Flyway、HikariCP | 对含历史恢复数据执行升级和对账，验证批次部分失败、修订冲突、事务回滚、重启后续作及混合负载下连接池表现 |
+| 知识详情与关联知识、审核发行撤回 | Caffeine、Redis / Lettuce | 两个应用实例同时持有有权记录和空结果，撤回后追到共同水位，验证热点、Redis 断连回源及恢复 |
+| 发布撤回、批次和工作台 | RocketMQ / Java Client、XXL-JOB | 连续写活动产生事件和批次，在真实 Broker 及 Admin 验证失败留位、原事件回放、重复和迟到、调度抢占、执行器重启与对账 |
+| 治理发布、生产及批次接口 | Jackson 3、JSON Schema、OpenAPI / springdoc | 复核旧新发行和事件格式的兼容、坏消息隔离，以及受控写、读取失败、重试和公开路由生成的契约 |
+| 正式迁移容器预演 | Java / Temurin、Spring Boot / Spring Framework、Docker / Docker Compose / OCI | 用实际制品同步启动九个 HTTP 服务及对账执行器，核对运行用户、健康、依赖、混合读写、长时容量及恢复 |
+| 发行、撤回及生产任务的演练 | SLF4J / Logback / ECS、Loki、OpenTelemetry / Collector、Micrometer、Prometheus、Grafana、Tempo | 用一次发布或失败任务串起浏览器、网关、权威、消息及投影，回读 trace、脱敏日志、指标、告警和采集故障后的恢复 |
+| 首页及全局搜索 | Elasticsearch / SmartCN、独立 Apache Lucene、Embedding / Nomic、独立 Rerank、Python 评测与容量工具 | 固定快照对照已有应用集、自然语言、独立留出、授权撤回和现行尾延迟预算，记录长时容量及回退效果 |
+| 系统规划、行业解决方案 | Neo4j / Java Driver | 用真实方案任务验证条件与依赖、精确图谱关系、选型差异、撤回影响及失败回读，核对跨行业复用 |
+| AI 业务助手、对话历史、MCP | Spring AI、Ollama / 本机模型、MCP SDK、模型 Tool Calling / Agent 编排、SSE 与确定性计算 | 用获准的业务问题验收自然语言质量、工具及九项 MCP 覆盖、流中断、历史恢复、撤回后二次复验和资源预算 |
+| 图片及多媒体资源 | S3 / MinIO / AWS SDK v2 | 从草稿上传经发行到详情原图，核对摘要、版本替换、受控下载、撤回失效及对象库恢复 |
+
+[18 项产品迁移矩阵](PROGRESS_STATE.md#产品业务迁移统计) · [L4 技术总账](TECH_STACK.md)
+
 ## 多服务 OpenAPI 实测
 
 八个独立 Spring MVC 服务以隔离配置实际启动。Springdoc 3.2.1 生成的描述汇总为 27 个操作，覆盖目录、搜索、图谱、资源、权威、助手、规划和生产。实测未认证 401、缺少文档 scope 403，目录关闭开关后返回 404。重新采集通过结构基线，缺少一个服务及更改响应结构均被检测。证据为 `.runtime/bizatlas-v2/l5-openapi-proof.log`、`l5-openapi/assembled.json` 和 `l5-openapi/receipt.json`。
