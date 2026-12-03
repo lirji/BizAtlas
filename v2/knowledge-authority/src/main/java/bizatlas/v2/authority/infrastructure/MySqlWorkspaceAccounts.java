@@ -24,6 +24,7 @@ class MySqlWorkspaceAccounts implements WorkspaceAccountStore {
     }
 
     @Override public long currentEpoch() { return reads.currentEpoch(); }
+    @Override public Long planningHead(String workspace) { return accounts.planningHead(workspace); }
     @Override public Account boundAccount(IdentitySubject subject) {
         return accounts.boundAccount(subject.issuer().getBytes(UTF_8), subject.value().getBytes(UTF_8));
     }

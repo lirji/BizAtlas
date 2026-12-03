@@ -42,7 +42,7 @@ class ProjectWriteApi {
     ProjectReadApi.RevisionReceipt create(@AuthenticationPrincipal Jwt caller, @RequestParam(required = false) String workspace,
             @RequestHeader("Idempotency-Key") String request, @RequestBody ProjectWrites.Create input) {
         ProjectReadApi.validateWorkspace(workspace);
-        var receipt = writes.create(caller.getClaimAsString("iss"), caller.getSubject(), workspace,
+        var receipt = writes.create(caller.getClaimAsString("iss"), caller.getSubject(), caller.getTokenValue(), workspace,
                 ProjectReadApi.projectKey(request), input);
         return ProjectReadApi.project(receipt, json);
     }
@@ -53,7 +53,7 @@ class ProjectWriteApi {
             @PathVariable String key, @RequestHeader("If-Match") int expected, @RequestHeader("Idempotency-Key") String request,
             @RequestBody ProjectContext input) {
         ProjectReadApi.validateWorkspace(workspace);
-        var receipt = writes.revise(caller.getClaimAsString("iss"), caller.getSubject(), workspace, ProjectReadApi.projectKey(key),
+        var receipt = writes.revise(caller.getClaimAsString("iss"), caller.getSubject(), caller.getTokenValue(), workspace, ProjectReadApi.projectKey(key),
                 expected, ProjectReadApi.projectKey(request), input);
         return ProjectReadApi.project(receipt, json);
     }

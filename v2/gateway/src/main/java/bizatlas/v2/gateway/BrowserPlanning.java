@@ -39,6 +39,7 @@ class BrowserPlanning {
     static final String READ_SCOPE = "planning.read";
     static final String WRITE_SCOPE = "planning.write";
     static final String PROJECTS = "/projects";
+    static final String CATALOG = PROJECTS + "/catalog";
     static final String RECOMMENDATIONS = PROJECTS + "/recommendations";
     static final String CHOICES = PROJECTS + "/{key}/choices";
     static final String REVISION = PROJECTS + "/{key}/revisions/{revision}";
@@ -70,6 +71,19 @@ class BrowserPlanning {
     @GetMapping(PROJECTS)
     Mono<Void> projects(@RequestParam(required = false) String workspace, ServerWebExchange exchange, OAuth2AuthenticationToken user) {
         return forward(exchange, user, uri(planning.get(), PROJECTS, workspace));
+    }
+
+    /** 选型目录固定到服务器解析出的空间和发行，不接受浏览器提供的知识明细。 */
+    @GetMapping(CATALOG)
+    Mono<Void> catalog(@RequestParam(required = false) String workspace, @RequestParam(required = false) Long release,
+                       ServerWebExchange exchange, OAuth2AuthenticationToken user) {
+        var request = planning.get().uri(builder -> {
+            var path = builder.path(API + CATALOG);
+            if (workspace != null) path.queryParam("workspace", workspace);
+            if (release != null) path.queryParam("release", release);
+            return path.build();
+        });
+        return forward(exchange, user, request);
     }
 
     /** 简报只转给 Planning，浏览器继续使用同源会话及 CSRF 校验。 */

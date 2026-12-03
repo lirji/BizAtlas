@@ -1,11 +1,14 @@
 package bizatlas.v2.authority.interfaces;
 
+import java.util.List;
 import java.util.UUID;
 
 import bizatlas.contract.error.BusinessException;
 import bizatlas.contract.error.BusinessHttpStatus;
 import bizatlas.contract.error.ErrorCode;
 import bizatlas.contract.error.SystemException;
+import bizatlas.v2.authority.application.ReadPlanningEvidence;
+import bizatlas.v2.authority.application.VerifyMembership.Decision;
 import bizatlas.v2.authority.application.WorkspaceAccounts;
 import bizatlas.v2.authority.domain.WorkspaceAccountErrorCode;
 import org.slf4j.Logger;
@@ -33,15 +36,20 @@ import org.springframework.web.bind.annotation.RestController;
 class WorkspaceAccountApi {
     static final String SPACES = "/api/v2/account/workspaces";
     static final String READERS = "/api/v2/account/reference/readers";
-    static final String PLANNING_LANE = "/api/v2/knowledge/planning/workspaces/{workspace}/lane";
+    static final String PLANNING_WORKSPACE = "/api/v2/knowledge/planning/workspaces/{workspace}";
+    static final String PLANNING_LANE = PLANNING_WORKSPACE + "/lane";
+    static final String PLANNING_WRITE_LANE = PLANNING_LANE + "/write";
     static final String PLANNING_SCOPE = "SCOPE_planning.read";
+    static final String PLANNING_WRITE_SCOPE = "SCOPE_planning.write";
     static final String MANAGE_SCOPE = "SCOPE_identity.workspace.manage";
     private static final String IDEMPOTENCY_KEY = "Idempotency-Key";
     private static final Logger LOGGER = LoggerFactory.getLogger(WorkspaceAccountApi.class);
     private final WorkspaceAccounts accounts;
+    private final ReadPlanningEvidence evidence;
 
-    WorkspaceAccountApi(WorkspaceAccounts accounts) {
+    WorkspaceAccountApi(WorkspaceAccounts accounts, ReadPlanningEvidence evidence) {
         this.accounts = accounts;
+        this.evidence = evidence;
     }
 
     /** 本人目录允许当前没有知识空间成员资格的已绑定账号读空结果。 */
@@ -56,6 +64,27 @@ class WorkspaceAccountApi {
     ResponseEntity<WorkspaceAccounts.ProjectLane> planningLane(JwtAuthenticationToken caller, @PathVariable String workspace,
             @RequestParam(required = false) String release) {
         return privateResponse(accounts.planningLane(AuthorityApi.identity(caller.getToken()), workspace, release));
+    }
+
+    /** 规划写入和命令重放沿用同一空间及发行复核，调用范围由写入令牌决定。 */
+    @GetMapping(PLANNING_WRITE_LANE)
+    ResponseEntity<WorkspaceAccounts.ProjectLane> planningWriteLane(JwtAuthenticationToken caller, @PathVariable String workspace,
+            @RequestParam(required = false) String release, @RequestParam(name = "system", required = false) List<String> systems) {
+        var subject = AuthorityApi.identity(caller.getToken());
+        var lane = accounts.planningLane(subject, workspace, release);
+        if (systems != null && !systems.isEmpty()) {
+            if (lane.release() == null) throw new BusinessException(WorkspaceAccountErrorCode.INVALID_REQUEST);
+            var selected = PlanningEvidenceAuthorityApi.selections(systems);
+            var result = evidence.readWorkspace(subject, lane.workspace(), lane.release(), selected);
+            if (result.decision() == Decision.FORBIDDEN) throw new BusinessException(WorkspaceAccountErrorCode.WORKSPACE_FORBIDDEN);
+            if (result.decision() == Decision.UNAVAILABLE || result.policyEpoch() != lane.policyEpoch()) {
+                throw new SystemException(WorkspaceAccountErrorCode.UNAVAILABLE);
+            }
+            if (result.value() == null || result.value().size() != selected.size()) {
+                throw new BusinessException(WorkspaceAccountErrorCode.PLANNING_SYSTEM_UNAVAILABLE);
+            }
+        }
+        return privateResponse(lane);
     }
 
     /** 管理范围在 Authority 核验，同一个账号在其他空间的角色不参与授权。 */

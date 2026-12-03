@@ -10,7 +10,9 @@
     <select id="resolve" resultType="bizatlas.v2.planning.application.ProjectReadStore$Scope">
         SELECT w.id AS workspace_id, a.id AS owner_id, w.workspace_key, a.login_key AS account_login
         FROM external_identity_binding b JOIN account a ON a.id=b.account_id
-        JOIN workspace w ON (w.personal_account_id=a.id OR EXISTS(
+        <!-- 显式团队只在本库定位项目与账号键。团队成员资格由应用层请求 Authority 实时确认。 -->
+        JOIN workspace w ON (w.personal_account_id=a.id OR
+           (w.space_type='TEAM' AND #{workspace,jdbcType=VARCHAR} IS NOT NULL) OR EXISTS(
             SELECT 1 FROM workspace_grant g WHERE g.account_id=a.id AND g.workspace_id=w.id
               AND g.domain_code='*' AND g.role_code IN ('ADMIN','READER')
         ))

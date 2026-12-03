@@ -11,13 +11,14 @@ import org.apache.ibatis.annotations.Param;
 @Mapper
 interface PublicationReadMapper {
     List<PublicationReadStore.Topic> topics(@Param("sequence") long sequence);
-    String topic(@Param("sequence") long sequence, @Param("topic") String topic);
-    String catalog(@Param("sequence") long sequence);
+    String topic(@Param("workspace") String workspace, @Param("sequence") long sequence, @Param("topic") String topic);
+    String catalog(@Param("workspace") String workspace, @Param("sequence") long sequence);
     List<PublicationReadStore.IndustryModule> industryModules(@Param("sequence") long sequence,
                                                               @Param("packPrefix") String packPrefix);
-    List<PublicationReadStore.ModuleDependency> moduleDependencies(@Param("sequence") long sequence,
+    List<PublicationReadStore.ModuleDependency> moduleDependencies(@Param("workspace") String workspace, @Param("sequence") long sequence,
                                                                    @Param("refs") List<ExactKnowledge> references);
-    List<PublicationReadStore.Card> cards(@Param("sequence") long sequence, @Param("refs") List<ExactKnowledge> references, @Param("channel") String channel);
+    List<PublicationReadStore.Card> cards(@Param("workspace") String workspace, @Param("sequence") long sequence,
+                                         @Param("refs") List<ExactKnowledge> references, @Param("channel") String channel);
     List<PublicationReadStore.Card> flows(@Param("sequence") long sequence, @Param("topic") String topic);
     PublicationReadStore.DomainTerm domain(@Param("sequence") long sequence, @Param("code") String code);
     List<PublicationReadStore.DomainTopic> domainTopics(@Param("sequence") long sequence, @Param("code") String code);

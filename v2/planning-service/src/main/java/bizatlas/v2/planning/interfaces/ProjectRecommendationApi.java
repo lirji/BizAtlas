@@ -14,6 +14,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.transaction.TransactionException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -25,9 +26,19 @@ import tools.jackson.core.JacksonException;
 @RestController
 final class ProjectRecommendationApi {
     static final String PATH = ProjectReadApi.ROOT + "/recommendations";
+    static final String CATALOG = ProjectReadApi.ROOT + "/catalog";
     private final ProjectRecommendationReads recommendations;
 
     ProjectRecommendationApi(ProjectRecommendationReads recommendations) { this.recommendations = recommendations; }
+
+    /** 允许编辑器显式固定旧发行，创建时以当前空间目录中的发行头为准。 */
+    @GetMapping(CATALOG)
+    ResponseEntity<ProjectRecommendationReads.Catalog> catalog(@AuthenticationPrincipal Jwt caller,
+            @RequestParam(required = false) String workspace, @RequestParam(required = false) Long release) {
+        ProjectReadApi.validateWorkspace(workspace);
+        var result = recommendations.catalog(caller.getClaimAsString("iss"), caller.getSubject(), caller.getTokenValue(), workspace, release);
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(result);
+    }
 
     @PostMapping(PATH)
     ResponseEntity<Advice> recommend(@AuthenticationPrincipal Jwt caller, @RequestParam(required = false) String workspace,

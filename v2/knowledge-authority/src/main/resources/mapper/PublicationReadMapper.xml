@@ -14,7 +14,10 @@
     </sql>
     <sql id="catalog">
         <include refid="explore"/> AND m.sequence_no=#{sequence}
-        AND c.collection_key='catalog.atlas' AND c.state&lt;&gt;'WITHDRAWN'
+        AND <include refid="catalogCollection"/>
+    </sql>
+    <sql id="catalogCollection">
+        c.collection_key='catalog.atlas' AND c.state&lt;&gt;'WITHDRAWN'
     </sql>
     <!-- 总览只读取专题摘要，专题页只搬运自身的目录树和系统模块。 -->
     <select id="topics" resultType="bizatlas.v2.authority.application.PublicationReadStore$Topic">
@@ -28,13 +31,15 @@
     <select id="topic" resultType="string">
         SELECT CAST(JSON_EXTRACT(c.payload,CONCAT('$.topics."',#{topic},'"')) AS CHAR)
         <include refid="collection"/>
-        WHERE <include refid="catalog"/>
+        WHERE w.workspace_key=#{workspace} AND m.channel='EXPLORE' AND m.sequence_no=#{sequence}
+          AND <include refid="catalogCollection"/>
     </select>
     <!-- 推荐索引在权威事务内遍历同一冻结目录，避免分专题查询和跨快照读取。 -->
     <select id="catalog" resultType="string">
         SELECT CAST(c.payload AS CHAR)
         <include refid="collection"/>
-        WHERE <include refid="catalog"/>
+        WHERE w.workspace_key=#{workspace} AND m.channel='EXPLORE' AND m.sequence_no=#{sequence}
+          AND <include refid="catalogCollection"/>
     </select>
     <!-- 只投影冻结目录中关联方案包的模块，深度及可读成员由同一策略快照复核。 -->
     <select id="industryModules" resultType="bizatlas.v2.authority.application.PublicationReadStore$IndustryModule">
@@ -68,7 +73,7 @@
         JOIN knowledge_item t ON t.id=tr.item_id AND t.workspace_id=w.id
         JOIN knowledge_version sv ON sv.id=sr.version_id AND sv.item_id=s.id
         JOIN knowledge_version tv ON tv.id=tr.version_id AND tv.item_id=t.id
-        WHERE <include refid="explore"/> AND m.sequence_no=#{sequence} AND r.type_code='REQUIRES'
+        WHERE w.workspace_key=#{workspace} AND m.channel='EXPLORE' AND m.sequence_no=#{sequence} AND r.type_code='REQUIRES'
           AND r.state&lt;&gt;'WITHDRAWN' AND sv.state&lt;&gt;'WITHDRAWN' AND tv.state&lt;&gt;'WITHDRAWN'
           AND (r.from_day IS NULL OR r.from_day&lt;=UTC_DATE()) AND (r.until_day IS NULL OR UTC_DATE()&lt;r.until_day)
           AND ((s.stable_id,sv.version_no) IN <include refid="moduleDependencyReferences"/>
@@ -119,7 +124,10 @@
         JOIN knowledge_version v ON v.id=rc.version_id AND v.item_id=k.id
     </sql>
     <sql id="published">
-        w.workspace_key='reference' AND m.channel=#{channel} AND v.state&lt;&gt;'WITHDRAWN'
+        w.workspace_key='reference' AND <include refid="visibleState"/>
+    </sql>
+    <sql id="visibleState">
+        m.channel=#{channel} AND v.state&lt;&gt;'WITHDRAWN'
         AND (#{channel}='EXPLORE' OR v.state='PUBLISHED')
     </sql>
     <select id="head" resultType="long">
@@ -137,7 +145,7 @@
     </sql>
     <select id="cards" resultType="bizatlas.v2.authority.application.PublicationReadStore$Card">
         SELECT <include refid="card"/> <include refid="member"/>
-        WHERE <include refid="published"/> AND m.sequence_no=#{sequence}
+        WHERE w.workspace_key=#{workspace} AND <include refid="visibleState"/> AND m.sequence_no=#{sequence}
           AND (k.stable_id,v.version_no) IN
           <foreach collection="refs" item="ref" open="(" separator="," close=")">
             (#{ref.knowledgeId},#{ref.version})

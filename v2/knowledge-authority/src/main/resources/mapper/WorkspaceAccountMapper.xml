@@ -6,6 +6,11 @@
         FROM external_identity_binding b JOIN account a ON a.id=b.account_id
         WHERE b.issuer=#{issuer} AND b.subject=#{subject} AND b.state='ACTIVE' AND a.status='ACTIVE'
     </select>
+    <select id="planningHead" resultType="long">
+        SELECT m.sequence_no FROM workspace w JOIN release_head h ON h.workspace_id=w.id AND h.channel='EXPLORE'
+        JOIN release_manifest m ON m.id=h.manifest_id AND m.workspace_id=w.id AND m.channel=h.channel
+        WHERE w.workspace_key=#{workspace} AND CAST(w.workspace_key AS BINARY)=CAST(#{workspace} AS BINARY)
+    </select>
     <select id="planningLane" resultType="bizatlas.v2.authority.application.WorkspaceAccountStore$PlanningLane">
         SELECT w.workspace_key AS workspace, a.login_key AS account, m.sequence_no AS `release`
         FROM external_identity_binding b JOIN account a ON a.id=b.account_id

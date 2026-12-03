@@ -14,6 +14,7 @@ import org.apache.ibatis.annotations.Param;
 /** 所有账号查询都从已有主体绑定和授权关系获取。 */
 @Mapper
 interface WorkspaceAccountMapper {
+    Long planningHead(@Param("workspace") String workspace);
     Account boundAccount(@Param("issuer") byte[] issuer, @Param("subject") byte[] subject);
     List<WorkspaceAccounts.Space> spaces(@Param("accountId") long accountId, @Param("after") String after, @Param("limit") int limit);
     PlanningLane planningLane(@Param("issuer") byte[] issuer, @Param("subject") byte[] subject,

@@ -16,16 +16,16 @@ class MySqlPublicationRead implements PublicationReadStore {
     }
 
     public List<Topic> topics(long sequence) { return mapper.topics(sequence); }
-    public String topic(long sequence, String topic) { return mapper.topic(sequence, topic); }
-    public String catalog(long sequence) { return mapper.catalog(sequence); }
+    public String topic(String workspace, long sequence, String topic) { return mapper.topic(workspace, sequence, topic); }
+    public String catalog(String workspace, long sequence) { return mapper.catalog(workspace, sequence); }
     public List<IndustryModule> industryModules(long sequence, String packPrefix) {
         return mapper.industryModules(sequence, packPrefix);
     }
-    public List<ModuleDependency> moduleDependencies(long sequence, List<ExactKnowledge> references) {
-        return references.isEmpty() ? List.of() : mapper.moduleDependencies(sequence, references);
+    public List<ModuleDependency> moduleDependencies(String workspace, long sequence, List<ExactKnowledge> references) {
+        return references.isEmpty() ? List.of() : mapper.moduleDependencies(workspace, sequence, references);
     }
-    public List<Card> cards(long sequence, List<ExactKnowledge> references, String channel) {
-        return references.isEmpty() ? List.of() : mapper.cards(sequence, references, channel);
+    public List<Card> cards(String workspace, long sequence, List<ExactKnowledge> references, String channel) {
+        return references.isEmpty() ? List.of() : mapper.cards(workspace, sequence, references, channel);
     }
     public List<Card> flows(long sequence, String topic) { return mapper.flows(sequence, topic); }
     public DomainTerm domain(long sequence, String code) { return mapper.domain(sequence, code); }

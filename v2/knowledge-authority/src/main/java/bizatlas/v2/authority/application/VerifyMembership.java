@@ -3,6 +3,7 @@ package bizatlas.v2.authority.application;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
 import bizatlas.v2.authority.domain.ExactKnowledge;
@@ -144,12 +145,17 @@ public class VerifyMembership {
 
     /** 授权、成员及披露字段共享同一快照。最后检查当前修订，先前读取的结果随策略变化一并作废。 */
     <T> Read<T> protect(IdentitySubject subject, Supplier<T> load) {
+        return protect(() -> repository.mayReadReference(subject), load);
+    }
+
+    /** 授权谓词必须使用当前权威事务，使不同空间同样受策略修订约束。 */
+    <T> Read<T> protect(BooleanSupplier mayRead, Supplier<T> load) {
         for (int attempt = 0; attempt < 2; attempt++) {
             var checked = Objects.requireNonNull(transaction.execute(status -> {
                 long epoch = repository.snapshotEpoch();
                 Decision decision = Decision.FORBIDDEN;
                 T value = null;
-                if (repository.mayReadReference(subject)) {
+                if (mayRead.getAsBoolean()) {
                     value = load.get();
                     decision = value == null ? Decision.ABSENT : Decision.MEMBER;
                 }

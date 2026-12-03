@@ -1,6 +1,7 @@
 package bizatlas.v2.authority.interfaces;
 
 import bizatlas.contract.error.BusinessException;
+import bizatlas.contract.error.BusinessHttpStatus;
 import bizatlas.contract.error.ValidationException;
 import bizatlas.v2.authority.application.ReadPlanningRecommendationIndex;
 import bizatlas.v2.authority.domain.ExactKnowledge;
@@ -22,6 +23,8 @@ import tools.jackson.core.JacksonException;
 /** 规划使用原调用者令牌领取无项目文本的授权索引。 */
 @RestController
 final class PlanningRecommendationAuthorityApi {
+    static final String WORKSPACE_INDEX = WorkspaceAccountApi.PLANNING_WORKSPACE + "/releases/{sequence}/recommendation-index";
+    static final String WORKSPACE_CURRENT_INDEX = WorkspaceAccountApi.PLANNING_WORKSPACE + "/recommendation-index";
     private static final String PLANNING_SCOPE = "SCOPE_planning.read";
     private final ReadPlanningRecommendationIndex recommendation;
 
@@ -39,12 +42,35 @@ final class PlanningRecommendationAuthorityApi {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(new Receipt(release, read.policyEpoch(), read.value()));
     }
 
+    /** 只交付该空间当前授权的推荐依据，调用方简报保持在规划服务。 */
+    @GetMapping(WORKSPACE_INDEX)
+    ResponseEntity<Receipt> workspaceIndex(@AuthenticationPrincipal Jwt user, @PathVariable String workspace, @PathVariable String sequence) {
+        long release = ExactKnowledge.parseNumber(sequence);
+        var read = recommendation.readWorkspace(AuthorityApi.identity(user), workspace, release);
+        AuthorityApi.requireVisible(read.decision());
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(new Receipt(release, read.policyEpoch(), read.value()));
+    }
+
+    /** 最新目录保留已解析的探索发行序号，供浏览器新建时固定选型上下文。 */
+    @GetMapping(WORKSPACE_CURRENT_INDEX)
+    ResponseEntity<Receipt> workspaceCurrentIndex(@AuthenticationPrincipal Jwt user, @PathVariable String workspace) {
+        var read = recommendation.currentWorkspace(AuthorityApi.identity(user), workspace);
+        AuthorityApi.requireVisible(read.decision());
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .body(new Receipt(read.value().release(), read.policyEpoch(), read.value().index()));
+    }
+
     @ExceptionHandler(ValidationException.class)
     ResponseEntity<Void> invalid() {
         return ResponseEntity.badRequest().cacheControl(CacheControl.noStore()).build();
     }
 
-    @ExceptionHandler({DataAccessException.class, TransactionException.class, JacksonException.class, BusinessException.class})
+    @ExceptionHandler(BusinessException.class)
+    ResponseEntity<Void> rejected(BusinessException failure) {
+        return ResponseEntity.status(BusinessHttpStatus.resolve(failure.error())).cacheControl(CacheControl.noStore()).build();
+    }
+
+    @ExceptionHandler({DataAccessException.class, TransactionException.class, JacksonException.class})
     ResponseEntity<Void> unavailable() {
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).cacheControl(CacheControl.noStore()).build();
     }

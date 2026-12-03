@@ -34,11 +34,9 @@ const writeErrors: Record<number, string> = {
 
 type ProjectRow = { key: string; title: string; release: number; latestRevision: number };
 type Project = ProjectRow & { revision: number; context: PlanningBrief };
-type Topic = { key: string; title: string };
-type ModuleMap = {
-  sequence: number; topics: Topic[];
-  selected: { groups: { title: string; modules: { key: string; title: string; cards: unknown[] }[] }[] } | null;
-};
+type PlanningCatalog = { workspace: string; release: number; topics: Record<string, string>;
+  modules: { topic: string; key: string; title: string }[] };
+type Saved = (project: Project, workspace: string) => void;
 type Update = (changes: Record<string, string | null>) => void;
 
 function inWorkspace(path: string, workspace: string) {
@@ -89,13 +87,14 @@ export default function V2Planning() {
   const list = useReading<ProjectRow[]>(inWorkspace(projectsPath, workspace), true, planningRead);
   const capabilities = useReading<{ writable: boolean }>("/capabilities", list.isSuccess, planningRead);
   const writable = capabilities.data?.writable === true && !capabilities.isError;
-  const projectSaved = ({ key, revision }: Project) => update({ project: key, revision: String(revision), topic: null, module: null });
+  const projectSaved: Saved = ({ key, revision }, selectedWorkspace) =>
+    update({ workspace: selectedWorkspace, project: key, revision: String(revision), topic: null, module: null });
 
   return <div className="workspace-stack">
     <PageHeader title="系统规划" description="保存建设目标和系统选择，并按固定知识发行查看项目修订。"
       actions={projectKey && writable && <Button onClick={() => update({ project: null, revision: null })}>新建建设项目</Button>} />
     <PlanningWorkspace key={workspace} workspace={workspace}
-      choose={(value) => update({ workspace: value, project: null, revision: null })} />
+      choose={(value) => update({ workspace: value, project: null, revision: null, release: null, topic: null, module: null })} />
     <section className="workspace-panel">
       <h2>我的建设项目</h2>
       <ReadResult state={list} errors={readErrors}>{(items) => items.length ? <Select aria-label="我的建设项目" showSearch optionFilterProp="label"
@@ -134,7 +133,7 @@ function PlanningWorkspace({ workspace, choose }: { workspace: string; choose: (
 
 function PlanningRevision({ workspace, projectKey, revision, writable, onSaved, onSelect }: {
   workspace: string; projectKey: string; revision: string; writable: boolean;
-  onSaved: (project: Project) => void; onSelect: (revision: number) => void;
+  onSaved: Saved; onSelect: (revision: number) => void;
 }) {
   const path = inWorkspace(projectsPath + "/" + encodeURIComponent(projectKey) + "/revisions/" + encodeURIComponent(revision), workspace);
   const state = useReading<Project>(path, true, planningRead);
@@ -152,7 +151,7 @@ function PlanningRevision({ workspace, projectKey, revision, writable, onSaved, 
         {project.context.background && <p>{project.context.background}</p>}
         {!writable && current && <p>当前会话可以查看已保存的方案。</p>}
       </section>
-      <PlanningEvidence choices={project.context.systems} release={project.release}
+      <PlanningEvidence choices={project.context.systems}
         path={inWorkspace(projectsPath + "/" + encodeURIComponent(project.key) + "/revisions/" + project.revision + "/evidence", workspace)} />
       {writable && current && <PlanningEditor key={project.key + ":" + project.revision}
         workspace={workspace} pinnedRelease={String(project.release)} project={project} onSaved={onSaved} />}
@@ -162,17 +161,21 @@ function PlanningRevision({ workspace, projectKey, revision, writable, onSaved, 
 
 function PlanningEditor({ workspace, pinnedRelease, project, seed, onSaved, clearSeed }: {
   workspace: string; pinnedRelease: string | null; project?: Project; seed?: PlanningChoice;
-  onSaved: (project: Project) => void; clearSeed?: () => void;
+  onSaved: Saved; clearSeed?: () => void;
 }) {
-  const catalog = useReading<ModuleMap>("/maps/atlas" + (pinnedRelease ? "?" + new URLSearchParams({ release: pinnedRelease }) : ""),
-    true, stableForm);
+  const query = new URLSearchParams();
+  if (workspace) query.set("workspace", workspace);
+  if (pinnedRelease) query.set("release", pinnedRelease);
+  const catalog = useReading<PlanningCatalog>(`${projectsPath}/catalog?${query}`, true, planningRead);
   const source = useReading<IndustryDirectory>(industryDirectoryPath(pinnedRelease), Boolean(seed), stableForm);
-  const form = (data: ModuleMap) => <PlanningForm workspace={workspace} topics={data.topics} release={data.sequence}
+  const form = (data: PlanningCatalog) => <PlanningForm catalog={data}
     project={project} seed={seed} onSaved={onSaved} />;
   return <section className="workspace-panel">
     <h2>{project ? "更新项目方案" : "创建建设项目"}</h2>
-    <ReadResult state={catalog}>{(data) => !seed ? form(data) : <ReadResult state={source}>{(selected) => {
-      const visible = selected.sequence === data.sequence && selected.items.some(({ key, topic }) => key === seed.module && topic === seed.topic);
+    <ReadResult state={catalog} errors={{ ...readErrors, 409: "当前工作空间还没有可用于规划的探索目录。" }}>{(data) => !seed ? form(data) : <ReadResult state={source}>{(selected) => {
+      const visible = data.workspace === "reference" && selected.sequence === data.release
+        && data.modules.some(({ key, topic }) => key === seed.module && topic === seed.topic)
+        && selected.items.some(({ key, topic }) => key === seed.module && topic === seed.topic);
       return visible ? form(data) : <Feedback message="所选方案在此发行已不可用。">
         <Button onClick={clearSeed}>清除方案选型</Button>
       </Feedback>;
@@ -180,21 +183,17 @@ function PlanningEditor({ workspace, pinnedRelease, project, seed, onSaved, clea
   </section>;
 }
 
-function PlanningForm({ workspace, topics, release, project, seed, onSaved }: {
-  workspace: string; topics: Topic[]; release: number; project?: Project; seed?: PlanningChoice; onSaved: (project: Project) => void;
+function PlanningForm({ catalog, project, seed, onSaved }: {
+  catalog: PlanningCatalog; project?: Project; seed?: PlanningChoice; onSaved: Saved;
 }) {
+  const { workspace, modules, release, topics: topicLabels } = catalog;
   const [form] = Form.useForm<PlanningFormValues>();
   const [topic, setTopic] = useState<string | undefined>(project?.context.systems[0]?.topic ?? seed?.topic);
-  const [knownOptions, storeOptions] = useState<Record<string, string>>({});
   const selected = Form.useWatch("selected", form) ?? [];
-  const paths = topic ? "/maps/" + encodeURIComponent(topic) + "?release=" + release : "";
-  const modules = useReading<ModuleMap>(paths, !!topic);
-  const catalog = modules.isSuccess && !modules.isFetching ? modules.data.selected : null;
-  const current = catalog?.groups.flatMap((group) => group.modules.filter((module) => module.cards.length > 0)
-    .map((module) => ({ value: module.key, label: module.title }))) ?? [];
-  const labels = { ...knownOptions, ...Object.fromEntries(current.map(({ value, label }) => [value, label])) };
-  const selectedOnTopic = selected.filter((key) => key.split(".")[1] === topic);
-  const unavailable = catalog ? selectedOnTopic.filter((key) => !current.some(({ value }) => value === key)) : [];
+  const topics = [...new Set(modules.map((module) => module.topic))];
+  const current = modules.filter((module) => module.topic === topic).map(({ key, title }) => ({ value: key, label: title }));
+  const labels = Object.fromEntries(modules.map(({ key, title }) => [key, title]));
+  const unavailable = selected.filter((key) => !Object.hasOwn(labels, key));
   const choices = [...current, ...selected.filter((key) => !current.some(({ value }) => value === key) && !unavailable.includes(key))
     .map((value) => ({ value, label: labels[value] || value }))];
   const client = useQueryClient();
@@ -214,7 +213,7 @@ function PlanningForm({ workspace, topics, release, project, seed, onSaved }: {
         { key: result.key, title: result.title, release: result.release, latestRevision: result.latestRevision },
         ...items.filter((item) => item.key !== result.key),
       ]);
-      onSaved(result);
+      onSaved(result, workspace);
       void client.invalidateQueries({ queryKey: listKey, exact: true });
     },
   });
@@ -229,7 +228,6 @@ function PlanningForm({ workspace, topics, release, project, seed, onSaved }: {
   const accept = (choice: PlanningChoice) => {
     const chosen = form.getFieldValue("selected") ?? [];
     if (chosen.length >= 12 || chosen.includes(choice.module)) return;
-    storeOptions(recommendedLabels);
     setTopic(choice.topic);
     form.setFieldValue("selected", [...chosen, choice.module]);
     form.setFieldValue(["decisions", choice.module], choice.decision);
@@ -248,15 +246,14 @@ function PlanningForm({ workspace, topics, release, project, seed, onSaved }: {
     }}>分析目标并推荐系统</Button>
     {recommend.error && <Alert type="error" title={recommend.error.message} />}
     {recommend.data?.release === release && <Recommendations advice={recommend.data} selected={selected}
-      labels={recommendedLabels} accept={accept} openEvidenceInNewTab />}
+      labels={recommendedLabels} accept={accept} openEvidenceInNewTab referenceLinksOnly />}
     <Form.Item label="业务专题" htmlFor="v2-planning-topic">
       <Select id="v2-planning-topic" value={topic} allowClear showSearch optionFilterProp="label"
         placeholder="选择专题后浏览该发行的业务系统"
-        options={topics.map(({ key, title }) => ({ value: key, label: title }))}
-        onChange={(value) => { storeOptions(labels); setTopic(value); }} />
+        options={topics.map((key) => ({ value: key, label: topicLabels[key] || key }))}
+        onChange={setTopic} />
     </Form.Item>
-    {!!topic && modules.isError && <ReadResult state={modules}>{() => null}</ReadResult>}
-    <PlanningSystemFields selected={selected} systems={choices} unavailable={unavailable} loading={!!topic && modules.isFetching} />
+    <PlanningSystemFields selected={selected} systems={choices} unavailable={unavailable} />
     <Space wrap>
       <Button type="primary" htmlType="submit" loading={save.isPending} disabled={unavailable.length > 0}>
         {project ? "保存新修订" : "创建项目"}

@@ -22,7 +22,7 @@ type System = {
   } | null;
 };
 type ProjectEvidence = {
-  key: string; title: string; release: number; revision: number; latestRevision: number; context: PlanningBrief; systems: System[];
+  key: string; title: string; workspace: string; release: number; revision: number; latestRevision: number; context: PlanningBrief; systems: System[];
 };
 
 const formats: Record<PlanningExportFormat, string> = {
@@ -36,8 +36,8 @@ const errors: Record<number, string> = {
   503: "项目设计依据暂时无法读取，请稍后重试。",
 };
 
-function authorityRef(ref: Exact) {
-  return { workspace: "reference", id: ref.knowledgeId, version: ref.version };
+function authorityRef(workspace: string, ref: Exact) {
+  return { workspace, id: ref.knowledgeId, version: ref.version };
 }
 
 function exportIndex(project: ProjectEvidence): PlanningExport {
@@ -47,23 +47,26 @@ function exportIndex(project: ProjectEvidence): PlanningExport {
       title: overview.title,
       counts: overview.counts,
       gaps: overview.gaps,
-      references: overview.references.map(({ ref, ...card }) => ({ ...card, ref: authorityRef(ref) })),
+      references: overview.references.map(({ ref, ...card }) => ({ ...card, ref: authorityRef(project.workspace, ref) })),
       dependencies: overview.dependencies.map(({ source, target, conditions, ...edge }) => ({
-        ...edge, source: authorityRef(source), target: authorityRef(target), conditions: conditions ?? undefined,
+        ...edge, source: authorityRef(project.workspace, source), target: authorityRef(project.workspace, target), conditions: conditions ?? undefined,
       })),
     } : undefined,
   })) };
 }
 
-function cardHref(ref: Exact) {
-  return refLink(authorityRef(ref), ref.sequence);
+function exactKey(ref: Exact) { return ref.knowledgeId + "@" + ref.version; }
+
+function EvidenceTitle({ workspace, ref, title }: { workspace: string; ref: Exact; title: string }) {
+  return workspace === "reference" ? <Link to={refLink(authorityRef(workspace, ref), ref.sequence)}>{title}</Link>
+    : <span>{title} · {exactKey(ref)}</span>;
 }
 
 function moduleHref({ topic, module }: PlanningChoice, release: number) {
   return "/map/" + encodeURIComponent(topic) + "?" + new URLSearchParams({ module, release: String(release) });
 }
 
-export function PlanningEvidence({ path, choices, release }: { path: string; choices: PlanningChoice[]; release: number }) {
+export function PlanningEvidence({ path, choices }: { path: string; choices: PlanningChoice[] }) {
   const [expanded, setExpanded] = useState(false);
   const state = useReading<ProjectEvidence>(path, expanded, { area: "planning" });
   const download = useMutation({
@@ -92,19 +95,20 @@ export function PlanningEvidence({ path, choices, release }: { path: string; cho
         <summary>{overview?.title || "所选系统当前不可用"} · {planningDecisionLabels[choice.decision]}</summary>
         {overview && <>
           {overview.description && <p>{overview.description}</p>}
-          <Link to={moduleHref(choice, evidence.release)}>打开系统总览与知识包</Link>
+          {evidence.workspace === "reference" && <Link to={moduleHref(choice, evidence.release)}>打开系统总览与知识包</Link>}
           <div className="system-panel-stack">{[...Map.groupBy(overview.references, ({ type }) => type)].map(([type, cards]) =>
             <details key={type}><summary>{TYPE[type] || type} · {cards.length}</summary>
-              <ul className="v2-reading-list">{cards.map((card) => <li key={cardHref(card.ref)}>
-                <Link to={cardHref(card.ref)}>{card.title}</Link><small>{card.ref.knowledgeId}@{card.ref.version}</small>
+              <ul className="v2-reading-list">{cards.map((card) => <li key={exactKey(card.ref)}>
+                <EvidenceTitle workspace={evidence.workspace} {...card} />
+                {evidence.workspace === "reference" && <small>{exactKey(card.ref)}</small>}
               </li>)}</ul>
             </details>)}</div>
           {!!(overview.dependencies.length || overview.gaps.length) && <details>
             <summary>依赖及已登记缺口</summary>
             <ul className="v2-reading-list">
-              {overview.dependencies.map((edge, index) => <li key={cardHref(edge.source) + cardHref(edge.target) + index}>
-                <Link to={cardHref(edge.source)}>{edge.sourceTitle}</Link>{" → "}
-                <Link to={cardHref(edge.target)}>{edge.targetTitle}</Link>
+              {overview.dependencies.map((edge, index) => <li key={exactKey(edge.source) + exactKey(edge.target) + index}>
+                <EvidenceTitle workspace={evidence.workspace} ref={edge.source} title={edge.sourceTitle} />{" → "}
+                <EvidenceTitle workspace={evidence.workspace} ref={edge.target} title={edge.targetTitle} />
                 <p>{edge.strength === "HARD" ? "必要依赖" : "参考依赖"} · {edge.reason}</p>
                 {!!Object.keys(edge.conditions ?? {}).length && <small>适用条件 · {JSON.stringify(edge.conditions)}</small>}
               </li>)}
@@ -114,7 +118,7 @@ export function PlanningEvidence({ path, choices, release }: { path: string; cho
         </>}
       </details>) : <Feedback message="此修订未选择业务系统。" />}</ReadResult>
       : choices.length > 0 && <ul className="v2-reading-list">{choices.map((choice) => <li key={choice.module}>
-        <Link to={moduleHref(choice, release)}>{choice.module}</Link>{" "}· {planningDecisionLabels[choice.decision]}
+        {choice.module} · {planningDecisionLabels[choice.decision]}
       </li>)}</ul>}
   </section>;
 }

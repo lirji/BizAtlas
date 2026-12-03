@@ -13,6 +13,7 @@ public interface WorkspaceAccountStore {
     List<WorkspaceAccounts.Space> spaces(long accountId, String after, int limit);
     /** 以同一个绑定主体和工作空间定位自身发行，回执不包含任何知识内容。 */
     PlanningLane planningLane(IdentitySubject subject, String workspace, Long release);
+    Long planningHead(String workspace);
     List<String> readers(long workspaceId, String after, int limit);
     Target readerTarget(Administrator actor, String issuer, String login);
     Recorded previous(Administrator actor, String key);

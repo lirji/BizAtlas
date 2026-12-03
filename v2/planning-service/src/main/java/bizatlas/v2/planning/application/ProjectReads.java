@@ -6,7 +6,6 @@ import java.util.Objects;
 import java.util.function.Function;
 
 import bizatlas.contract.error.BusinessException;
-import bizatlas.v2.planning.ProjectEvidenceErrorCode;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
@@ -42,36 +41,33 @@ public class ProjectReads {
     /** 旧修订精确区分缺失和已登记的项目。 */
     public Read<ProjectReadStore.Revision> revision(String issuer, String subject, String bearer, String workspace,
             String key, int revision) {
-        return project(issuer, subject, bearer, workspace, key, revision, false);
+        var found = project(issuer, subject, bearer, workspace, key, revision);
+        return new Read<>(found.decision(), found.value() == null ? null : found.value().value());
     }
 
-    /** 来源和推荐仍只使用参考空间索引。其他空间需要自身的精确发行及授权来源。 */
-    public Read<ProjectReadStore.Revision> referenceRevision(String issuer, String subject, String bearer, String workspace,
+    /** 返回证据装配所需的实际工作空间，避免缺省空间指向已发行的同号参考资料。 */
+    Read<Scoped<ProjectReadStore.Revision>> evidenceRevision(String issuer, String subject, String bearer, String workspace,
             String key, int revision) {
-        return project(issuer, subject, bearer, workspace, key, revision, true);
+        return project(issuer, subject, bearer, workspace, key, revision);
     }
 
     /** 推荐尚无项目可查，以实际解析的空间复核其拟用发行。 */
-    public Read<Boolean> referenceAccess(String issuer, String subject, String bearer, String workspace, long release) {
+    Read<ProjectReadStore.Scope> recommendationScope(String issuer, String subject, String bearer, String workspace, Long release) {
         var found = read(issuer, subject, workspace, Function.identity());
-        if (found.decision() != Decision.FOUND) return new Read<>(found.decision(), null);
-        var scope = found.value();
-        boolean reference = referenceScope(scope);
-        if (!reference) requireLane(scope, bearer, release);
-        return new Read<>(Decision.FOUND, reference);
+        if (found.decision() == Decision.FOUND && !referenceScope(found.value())) requireLane(found.value(), bearer, release);
+        return found;
     }
 
-    private Read<ProjectReadStore.Revision> project(String issuer, String subject, String bearer, String workspace,
-            String key, int revision, boolean referenceEvidence) {
+    private Read<Scoped<ProjectReadStore.Revision>> project(String issuer, String subject, String bearer, String workspace,
+            String key, int revision) {
         var read = read(issuer, subject, workspace, scope -> new Scoped<>(scope, store.revision(scope, key, revision)));
         if (read.decision() != Decision.FOUND) return new Read<>(read.decision(), null);
         var selected = read.value();
         var found = selected.value();
         if (!referenceScope(selected.scope())) {
             requireLane(selected.scope(), bearer, found == null ? null : found.release());
-            if (referenceEvidence && found != null) throw new BusinessException(ProjectEvidenceErrorCode.EVIDENCE_SCOPE_UNAVAILABLE);
         }
-        return found == null ? new Read<>(Decision.MISSING, null) : new Read<>(Decision.FOUND, found);
+        return found == null ? new Read<>(Decision.MISSING, null) : read;
     }
 
     private static boolean referenceScope(ProjectReadStore.Scope scope) {
@@ -115,6 +111,6 @@ public class ProjectReads {
 
     public enum Decision { FOUND, MISSING, FORBIDDEN, UNAVAILABLE }
     public record Read<T>(Decision decision, T value) {}
-    private record Scoped<T>(ProjectReadStore.Scope scope, T value) {}
+    record Scoped<T>(ProjectReadStore.Scope scope, T value) {}
     private record Checked<T>(Read<T> read, boolean current) {}
 }

@@ -7,6 +7,8 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.LongFunction;
+import java.util.function.Supplier;
 import java.util.regex.Pattern;
 
 import bizatlas.contract.error.BusinessException;
@@ -26,10 +28,12 @@ public class WorkspaceAccounts {
     private static final Pattern WORKSPACE_KEY = Pattern.compile("[a-z][a-z0-9.-]{0,190}");
     private final WorkspaceAccountStore store;
     private final GovernanceRepository governance;
+    private final VerifyMembership policy;
 
-    public WorkspaceAccounts(WorkspaceAccountStore store, GovernanceRepository governance) {
+    public WorkspaceAccounts(WorkspaceAccountStore store, GovernanceRepository governance, VerifyMembership policy) {
         this.store = store;
         this.governance = governance;
+        this.policy = policy;
     }
 
     /** 只返回本人及可见空间，绑定存在但没有授权空间时返回空页。 */
@@ -48,7 +52,7 @@ public class WorkspaceAccounts {
     /** 项目归属可单独复核；指定序号时只接受该工作空间自己的探索清单。 */
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public ProjectLane planningLane(IdentitySubject subject, String workspace, String sequence) {
-        if (workspace == null || !WORKSPACE_KEY.matcher(workspace).matches()) throw new BusinessException(INVALID_REQUEST);
+        requireWorkspace(workspace);
         Long release = null;
         if (sequence != null) {
             try {
@@ -62,6 +66,28 @@ public class WorkspaceAccounts {
         if (lane == null) throw new BusinessException(WORKSPACE_FORBIDDEN);
         if (release != null && !release.equals(lane.release())) throw new BusinessException(EXPLORE_RELEASE_NOT_FOUND);
         return new ProjectLane(lane.workspace(), lane.account(), ExactKnowledge.CHANNEL, lane.release(), epoch);
+    }
+
+    /** 规划证据及推荐只使用该空间自身的授权及发行，结束前复核包括撤回在内的同一策略修订。 */
+    <T> VerifyMembership.Read<T> protectPlanning(IdentitySubject subject, String workspace, long release, Supplier<T> load) {
+        requireWorkspace(workspace);
+        return policy.protect(() -> store.planningLane(subject, workspace, null) != null, () -> {
+            var lane = store.planningLane(subject, workspace, release);
+            return lane != null && Long.valueOf(release).equals(lane.release()) ? load.get() : null;
+        });
+    }
+
+    /** 最新选型目录只从所属空间的探索发行头解析，读到的序号随目录一起冻结。 */
+    <T> VerifyMembership.Read<T> protectPlanningHead(IdentitySubject subject, String workspace, LongFunction<T> load) {
+        requireWorkspace(workspace);
+        return policy.protect(() -> store.planningLane(subject, workspace, null) != null, () -> {
+            Long release = store.planningHead(workspace);
+            return release == null ? null : load.apply(release);
+        });
+    }
+
+    private static void requireWorkspace(String workspace) {
+        if (workspace == null || !WORKSPACE_KEY.matcher(workspace).matches()) throw new BusinessException(INVALID_REQUEST);
     }
 
     /** 只给已绑定且当前有参考空间管理权的人员显示现有全空间读者。 */

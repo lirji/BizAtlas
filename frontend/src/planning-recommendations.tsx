@@ -14,10 +14,12 @@ export interface Advice {
   excluded: string[];
 }
 
-export function Recommendations({ advice, selected, labels, accept, openEvidenceInNewTab = false }: {
-  advice: Advice; selected: string[]; labels: Record<string, string>; accept: (choice: Choice) => void; openEvidenceInNewTab?: boolean;
+export function Recommendations({ advice, selected, labels, accept, openEvidenceInNewTab = false, referenceLinksOnly = false }: {
+  advice: Advice; selected: string[]; labels: Record<string, string>; accept: (choice: Choice) => void;
+  openEvidenceInNewTab?: boolean; referenceLinksOnly?: boolean;
 }) {
-  const link = ({ ref, title }: Evidence) => <Link to={refLink(ref, advice.release)}
+  const link = ({ ref, title }: Evidence) => referenceLinksOnly && ref.workspace !== "reference"
+    ? <span>{title} · {ref.id}@{ref.version}</span> : <Link to={refLink(ref, advice.release)}
     target={openEvidenceInNewTab ? "_blank" : undefined} rel={openEvidenceInNewTab ? "noopener" : undefined}>{title}</Link>;
   const canAdd = (choice: Choice) => labels[choice.module] && !selected.includes(choice.module) && selected.length < 12;
   return <section className="preview-section" aria-label="系统推荐结果">

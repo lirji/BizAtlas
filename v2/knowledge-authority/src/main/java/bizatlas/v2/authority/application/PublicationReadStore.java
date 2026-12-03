@@ -8,15 +8,23 @@ import bizatlas.v2.authority.domain.ReadingPurpose;
 /** 使用端从用途确定的发行读取正文与关系，专题导航沿用探索发行。 */
 public interface PublicationReadStore {
     List<Topic> topics(long sequence);
-    String topic(long sequence, String topic);
-    String catalog(long sequence);
+    default String topic(long sequence, String topic) { return topic(ExactKnowledge.WORKSPACE, sequence, topic); }
+    String topic(String workspace, long sequence, String topic);
+    default String catalog(long sequence) { return catalog(ExactKnowledge.WORKSPACE, sequence); }
+    String catalog(String workspace, long sequence);
     List<IndustryModule> industryModules(long sequence, String packPrefix);
     /** 按选中模块的精确引用读取当前发行上下游，双端均须可读。 */
-    List<ModuleDependency> moduleDependencies(long sequence, List<ExactKnowledge> references);
+    default List<ModuleDependency> moduleDependencies(long sequence, List<ExactKnowledge> references) {
+        return moduleDependencies(ExactKnowledge.WORKSPACE, sequence, references);
+    }
+    List<ModuleDependency> moduleDependencies(String workspace, long sequence, List<ExactKnowledge> references);
     default List<Card> cards(long sequence, List<ExactKnowledge> references) {
         return cards(sequence, references, ReadingPurpose.EXPLORATION.channel());
     }
-    List<Card> cards(long sequence, List<ExactKnowledge> references, String channel);
+    default List<Card> cards(long sequence, List<ExactKnowledge> references, String channel) {
+        return cards(ExactKnowledge.WORKSPACE, sequence, references, channel);
+    }
+    List<Card> cards(String workspace, long sequence, List<ExactKnowledge> references, String channel);
     List<Card> flows(long sequence, String topic);
     DomainTerm domain(long sequence, String code);
     List<DomainTopic> domainTopics(long sequence, String code);

@@ -4,21 +4,27 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.time.Duration;
 import java.util.List;
+import java.util.function.Supplier;
 
 import bizatlas.contract.error.BusinessException;
+import bizatlas.v2.planning.ProjectEvidenceErrorCode;
 import bizatlas.v2.planning.application.ProjectKnowledgeEvidence;
+import bizatlas.v2.planning.application.ProjectReadStore;
 import bizatlas.v2.planning.application.ProjectWrites;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
 
 /** 使用固定回环权威服务和原调用者权限读取发行证据，禁止跟随重定向。 */
 @Component
 final class ProjectKnowledgeHttp implements ProjectKnowledgeEvidence {
     private static final String RELEASE = "/api/v2/knowledge/reference/releases/{release}";
-    private static final String LANE = "/api/v2/knowledge/planning/workspaces/{workspace}/lane";
+    private static final String WORKSPACE = "/api/v2/knowledge/planning/workspaces/{workspace}";
+    private static final String LANE = WORKSPACE + "/lane";
+    private static final String WORKSPACE_RELEASE = WORKSPACE + "/releases/{release}";
     private final RestClient authority;
 
     ProjectKnowledgeHttp(@Value("${BIZATLAS_V2_AUTHORITY_ORIGIN:http://127.0.0.1:18814}") URI origin) {
@@ -42,36 +48,81 @@ final class ProjectKnowledgeHttp implements ProjectKnowledgeEvidence {
 
     @Override
     public Lane lane(String bearer, String workspace, Long release) {
+        return lane(LANE, bearer, workspace, release, List.of());
+    }
+
+    @Override
+    public Lane writeLane(String bearer, String workspace, Long release, List<Selection> systems) {
+        return lane(LANE + "/write", bearer, workspace, release, systems);
+    }
+
+    private Lane lane(String route, String bearer, String workspace, Long release, List<Selection> systems) {
         return authority.get().uri(builder -> {
-            var path = builder.path(LANE);
+            var path = builder.path(route);
+            if (!systems.isEmpty()) path.queryParam("system", systemKeys(systems));
             if (release == null) return path.build(workspace);
             return path.queryParam("release", "{release}").build(workspace, release);
-        }).headers(headers -> headers.setBearerAuth(bearer)).retrieve().body(Lane.class);
+        }).headers(headers -> headers.setBearerAuth(bearer)).retrieve()
+                .onStatus(status -> status.value() == 400, (request, response) -> {
+                    throw new BusinessException(systems.isEmpty() ? ProjectWrites.Reason.INVALID : ProjectWrites.Reason.SYSTEM_UNAVAILABLE);
+                }).body(Lane.class);
     }
 
     @Override
-    public Snapshot snapshot(String bearer, long release, List<Selection> systems) {
-        var choices = systems.stream().map(system -> system.topic() + "/" + system.module()).toArray(String[]::new);
-        return authority.get().uri(builder -> {
-            var route = builder.path(RELEASE + "/planning-evidence");
+    public Snapshot snapshot(String bearer, String workspace, long release, List<Selection> systems) {
+        var choices = systemKeys(systems);
+        boolean reference = "reference".equals(workspace);
+        return readIndex(reference, () -> authority.get().uri(builder -> {
+            var route = builder.path(reference ? RELEASE + "/planning-evidence" : WORKSPACE_RELEASE + "/evidence");
             if (choices.length > 0) route.queryParam("system", (Object[]) choices);
-            return route.build(release);
-        }).headers(headers -> headers.setBearerAuth(bearer)).retrieve().body(Snapshot.class);
+            return reference ? route.build(release) : route.build(workspace, release);
+        }).headers(headers -> headers.setBearerAuth(bearer)).retrieve().body(Snapshot.class));
     }
 
     @Override
-    public RecommendationSnapshot recommendationIndex(String bearer, long release) {
-        return authority.get().uri(RELEASE + "/planning-recommendation-index", release)
-                .headers(headers -> headers.setBearerAuth(bearer)).retrieve().body(RecommendationSnapshot.class);
+    public RecommendationSnapshot recommendationIndex(String bearer, String workspace, Long release) {
+        boolean reference = "reference".equals(workspace);
+        if (release == null) {
+            return readIndex(reference, () -> authority.get().uri(WORKSPACE + "/recommendation-index", workspace)
+                    .headers(headers -> headers.setBearerAuth(bearer)).retrieve().body(RecommendationSnapshot.class));
+        }
+        String route = reference ? RELEASE + "/planning-recommendation-index" : WORKSPACE_RELEASE + "/recommendation-index";
+        Object[] parameters = reference ? new Object[]{release} : new Object[]{workspace, release};
+        return readIndex(reference, () -> authority.get().uri(route, parameters)
+                .headers(headers -> headers.setBearerAuth(bearer)).retrieve().body(RecommendationSnapshot.class));
     }
 
     @Override
-    public boolean current(String bearer, long release, long policyEpoch) {
+    public boolean current(String bearer, ProjectReadStore.Scope scope, long release, long policyEpoch) {
+        if (!"reference".equals(scope.workspaceKey())) {
+            var receipt = lane(bearer, scope.workspaceKey(), release);
+            return receipt != null && scope.workspaceKey().equals(receipt.workspace()) && scope.accountLogin().equals(receipt.account())
+                    && "EXPLORE".equals(receipt.channel()) && Long.valueOf(release).equals(receipt.release())
+                    && receipt.policyEpoch() == policyEpoch;
+        }
         var receipt = authority.post().uri(RELEASE + "/memberships/verify", release)
                 .headers(headers -> headers.setBearerAuth(bearer)).body(new EpochRequest(List.of()))
                 .retrieve().body(EpochReceipt.class);
         return receipt != null && receipt.sequence() == release && receipt.policyEpoch() == policyEpoch
                 && receipt.members() != null && receipt.members().isEmpty();
+    }
+
+    private static String[] systemKeys(List<Selection> systems) {
+        return systems.stream().map(system -> system.topic() + "/" + system.module()).toArray(String[]::new);
+    }
+
+    private static <T> T readIndex(boolean reference, Supplier<T> request) {
+        try {
+            return request.get();
+        } catch (BusinessException failure) {
+            if (!reference && ProjectWrites.Reason.MISSING.equals(failure.error())) {
+                throw new BusinessException(ProjectEvidenceErrorCode.EVIDENCE_SCOPE_UNAVAILABLE,
+                        ProjectEvidenceErrorCode.EVIDENCE_SCOPE_UNAVAILABLE.message(), failure);
+            }
+            throw failure;
+        } catch (RestClientException failure) {
+            throw new BusinessException(ProjectWrites.Reason.UNAVAILABLE, ProjectWrites.Reason.UNAVAILABLE.message(), failure);
+        }
     }
 
     private record EpochRequest(List<String> references) {}
