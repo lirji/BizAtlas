@@ -41,6 +41,7 @@ class BrowserPlanning {
     static final String PROJECTS = "/projects";
     static final String CHOICES = PROJECTS + "/{key}/choices";
     static final String REVISION = PROJECTS + "/{key}/revisions/{revision}";
+    static final String EVIDENCE = REVISION + "/evidence";
     static final String CAPABILITIES = "/capabilities";
     private static final String API = "/api/v2/planning";
     private static final String COMMAND_ID = "Idempotency-Key";
@@ -74,6 +75,12 @@ class BrowserPlanning {
     Mono<Void> revision(@PathVariable String key, @PathVariable String revision, @RequestParam(required = false) String workspace,
                         ServerWebExchange exchange, OAuth2AuthenticationToken user) {
         return forward(exchange, user, uri(planning.get(), REVISION, workspace, key, revision));
+    }
+
+    @GetMapping(EVIDENCE)
+    Mono<Void> evidence(@PathVariable String key, @PathVariable String revision, @RequestParam(required = false) String workspace,
+                        ServerWebExchange exchange, OAuth2AuthenticationToken user) {
+        return forward(exchange, user, uri(planning.get(), EVIDENCE, workspace, key, revision));
     }
 
     @PostMapping(path = PROJECTS, consumes = MediaType.APPLICATION_JSON_VALUE)

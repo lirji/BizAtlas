@@ -77,6 +77,8 @@ Chromium 以 1360 和 390 像素视口验证隔离 R81 副本。作者新建草�
 
 回执位于 `.runtime/bizatlas-v2/full-delivery/browser-8ecdad79/browser-receipt.json`。同目录保留桌面编辑及窄屏审核截图，验证日志为 `.runtime/bizatlas-v2/full-delivery/browser-relay.log` 的浏览器部分。V1 对独立 R81 恢复副本执行 17 项测试通过。V2 十制品及 18 项测试通过，含 MySQL 对账。前端默认及 V2 知识管理构建通过。
 
+在独立 Production 与 Authority 库追加审核退回的 17 项 HTTP 核验。作者携带审核 scope 仍不能自行批准其授权外部素材。独立审核员退回，重复命令回读原回执，同键不同理由和直接发行被拒。作者修改原工作稿后重提产生新的冻结快照，旧审核图和修订历史保留。新稿获独立批准后成功探索发行，Outbox 增加一次。回执为 `.runtime/bizatlas-v2/business-closure/draft-base-handoff/exact-base-2e182eed/review-return-receipt.json`。
+
 ### 从已发行知识起草
 
 同时启用 V2 知识读取及管理，授权作者可从精确知识详情进入修订编辑器，使用原始正文、类型、专题、领域和能力层级。保存及送审保留知识标识、版本和发行号。过期分类、错误版本及无权限的读者没有可提交的修订入口。
@@ -135,7 +137,9 @@ V2 业务地图的行业解决方案按探索发行读取。在隔离 R81 MySQL�
 
 前端与网关同时开启知识读取，另启用 `VITE_BIZATLAS_V2_PLANNING=true` 及 `BIZATLAS_V2_WEB_PLANNING_ENABLED=true`。网关设置 `BIZATLAS_V2_PLANNING_ORIGIN` 指向回环规划服务。隔离演练写入还需 `BIZATLAS_V2_PLANNING_WRITE_ENABLED=true`、有 `planning.write` 的角色和 `bizatlas_v2_planning_write_*` 独立库。此库的选定工作空间必须有项目所用固定探索发行。 [规划契约](CONTRACTS.md#规划与历史修订)
 
-隔离 R81 MySQL、Keycloak、Gateway、Authority 及 Planning 的 Chromium 验收通过。作者从 V2 选择同发行的系统、创建项目、查看和保存修订，历史修订只读。核对重复命令、并发修订冲突、跨所有者读取、个人空间缺发行时拒写及读者拒绝写入。会话重连期间保留表单。回执为 `.runtime/bizatlas-v2/business-closure/planning-browser-contract.log`。推荐、项目设计依据和方案导出仍登记在[业务矩阵](PROGRESS_STATE.md#产品业务迁移统计)。
+隔离 R81 MySQL、Keycloak、Gateway、Authority 及 Planning 的 Chromium 验收通过。作者从 V2 选择同发行的系统、创建项目、查看和保存修订，历史修订只读。核对重复命令、并发修订冲突、跨所有者读取、个人空间缺发行时拒写及读者拒绝写入。会话重连期间保留表单。回执为 `.runtime/bizatlas-v2/business-closure/planning-browser-contract.log`。
+
+规划服务通过 `BIZATLAS_V2_AUTHORITY_ORIGIN` 读取当前授权证据。R81 独立浏览器实测设计依据、精确模块研究包链接、JSON 和 Markdown 下载。撤回 `ux.shop.list@2` 后新生成的方案移除该引用，恢复后可重新读取。异主为 404，缺空间权限为 403，同发行号的个人项目证据为 409。回执为 `.runtime/bizatlas-v2/business-closure/planning-evidence-focused-browser.log` 和 `planning-evidence-http-current.log`。系统推荐和团队项目运行继续按[业务矩阵](PROGRESS_STATE.md#产品业务迁移统计)验收。
 
 ## 助手启动与故障回放
 

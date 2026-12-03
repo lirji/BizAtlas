@@ -105,6 +105,8 @@ python3 v2/scripts/aggregate-openapi.py \
 
 V2 浏览器从同源 `/api/v2/web/planning` 请求能力、项目列表和精确历史修订。开启隔离写入后，可经同路由创建或保存选型修订。浏览器写入带会话 CSRF、幂等键，保存修订还带 `If-Match`。Planning 继续校验 JWT、对应所有者、工作空间和固定发行。模块选择及链接经同源知识读取固定到项目发行。 [浏览器验收](LOCAL_RUNTIME.md#浏览器系统规划)
 
+`GET /api/v2/planning/projects/{key}/revisions/{revision}/evidence` 返回精确项目修订的设计证据，与浏览器 `/api/v2/web/planning` 路由对应。Planning 按实际解析出的项目所有者与参考空间校验。Authority 按固定探索发行在同一策略快照内生成系统计数、精确参考和条件依赖。Planning 再复核项目和策略修订。仅 `reference` 的项目可读取当前参考证据，个人项目的同号发行返回 409。浏览器下载前重新请求当前证据。 [浏览器验收](LOCAL_RUNTIME.md#浏览器系统规划)
+
 `GET /api/v2/planning/projects` 及 `GET /api/v2/planning/projects/{key}/revisions/{revision}` 要求 `planning.read`。可传 `workspace`，缺省沿 V1 的排序优先取个人工作空间。按当前授权快照核对外部身份及工作空间，再以工作空间和项目所有者共同限定查询。
 
 列表返回最近 50 项的 `key`、`title`、`release` 及 `latestRevision`。修订增加精确 `revision` 及保存时的 `context`。知识系统概览和用途授权在后续规划集成完成。无有效访问令牌返回 401，失权返回 403，其他所有者的项目或缺失修订返回 404。权限状态持续变化或数据不可用返回 503。两个接口在本机只读副本验收。 [R81 证据](SHADOW_VERIFICATION.md#规划与历史修订)

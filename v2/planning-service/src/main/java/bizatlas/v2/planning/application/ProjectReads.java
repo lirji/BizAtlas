@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.Objects;
 import java.util.function.Function;
 
+import bizatlas.contract.error.BusinessException;
+import bizatlas.v2.planning.ProjectEvidenceErrorCode;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
@@ -32,6 +34,18 @@ public class ProjectReads {
     /** 旧修订精确区分缺失和已登记的项目。 */
     public Read<ProjectReadStore.Revision> revision(String issuer, String subject, String workspace, String key, int revision) {
         return read(issuer, subject, workspace, scope -> store.revision(scope, key, revision));
+    }
+
+    /** 当前知识权威仅持有参考空间，禁止用相同序号的其他空间项目引用其发行。 */
+    public Read<ProjectReadStore.Revision> referenceRevision(String issuer, String subject, String workspace, String key, int revision) {
+        return read(issuer, subject, workspace, scope -> {
+            var found = store.revision(scope, key, revision);
+            if (found != null && !scope.equals(store.resolve(issuer.getBytes(StandardCharsets.UTF_8),
+                    subject.getBytes(StandardCharsets.UTF_8), "reference"))) {
+                throw new BusinessException(ProjectEvidenceErrorCode.EVIDENCE_SCOPE_UNAVAILABLE);
+            }
+            return found;
+        });
     }
 
     private <T> Read<T> read(String issuer, String subject, String workspace, Function<ProjectReadStore.Scope, T> query) {

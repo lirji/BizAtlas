@@ -9,6 +9,7 @@ import { TYPE } from "./explore";
 import { PlanningContextFields, PlanningSystemFields, planningBrief as toBrief,
   planningDecisionLabels as decisionLabels, planningIdempotencyKey as idempotencyKey,
   type PlanningBrief as Brief, type PlanningChoice as Choice, type PlanningFormValues as FormValues } from "./project-planning-fields";
+import { downloadProjectPlan, type PlanningExport, type PlanningExportFormat } from "./project-plan-export";
 import "./styles/workspaces.css";
 
 const projectsPath = "/projects";
@@ -28,13 +29,6 @@ interface Project extends ProjectRow {
   context: Brief;
   systems: { choice: Choice; overview?: ModuleOverview }[];
 }
-interface ProjectExport extends Omit<Project, "systems"> {
-  systems: { choice: Choice; overview?: {
-    key: string; title: string; counts: Record<string, number>; references: Pick<Summary, "ref" | "type" | "title">[]; gaps: string[]; dependencies: ModuleOverview["dependencies"];
-  } }[];
-}
-type Format = "JSON" | "MARKDOWN" | "PRD" | "CODEX";
-
 export default function ProjectPlanning() {
   const [params, setParams] = useSearchParams();
   const key = params.get("project");
@@ -165,17 +159,9 @@ function Recommendations({ advice, selected, labels, accept }: {
 
 function ProjectView({ project, selectRevision }: { project: Project; selectRevision: (revision: number) => void }) {
   const exportPlan = useMutation({
-    mutationFn: async (format: Format) => {
+    mutationFn: async (format: PlanningExportFormat) => {
       const path = projectsPath + "/" + project.key + "/export?revision=" + project.revision;
-      const saved = await api<ProjectExport>(path);
-      const json = format === "JSON";
-      const content = json ? JSON.stringify({ ...saved, use: "RESEARCH" }, null, 2) : markdown(saved, format);
-      const url = URL.createObjectURL(new Blob([content], { type: json ? "application/json" : "text/markdown;charset=utf-8" }));
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = "BizAtlas-" + saved.key + "-r" + saved.revision + "-" + format.toLowerCase() + (json ? ".json" : ".md");
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      downloadProjectPlan(await api<PlanningExport>(path), format);
     },
   });
   const revisions = Array.from({ length: Math.min(project.latestRevision, 50) }, (_, offset) => project.latestRevision - offset);
@@ -228,37 +214,4 @@ function ProjectView({ project, selectRevision }: { project: Project; selectRevi
     </section>
     {project.revision === project.latestRevision && <ProjectEditor release={project.release} project={project} onSaved={() => selectRevision(project.latestRevision)} />}
   </>;
-}
-
-function markdown(project: ProjectExport, format: Exclude<Format, "JSON">) {
-  const intro = format === "CODEX"
-    ? "请依据下列目标和固定发行中的系统总览开展方案设计。先读取授权知识包并注明精确引用。列出功能、菜单、页面、上下游、异常和验收。把待确认事项留给业务负责人。"
-    : format === "PRD" ? "研究版产品需求。功能、交互、规则、依赖和验收沿所选系统的精确知识继续核对。" : "研究方案";
-  const phases = [
-    { title: "第一阶段 · 必选系统", decision: "REQUIRED" },
-    { title: "第二阶段 · 推荐系统", decision: "RECOMMENDED" },
-    { title: "后续评估 · 可选或待确认", decision: "OTHER" },
-  ];
-  return [
-    "# " + project.title, "", intro, "", "## 建设目标", "", project.context.goal,
-    "", "## 业务背景", "", project.context.background || "待补充", "",
-    "## 项目语境", "",
-    ...([["行业", project.context.industry], ["业务模式", project.context.mode], ["应用终端", project.context.terminal],
-      ["主要角色", project.context.role]] as const).map(([label, value]) => "- " + label + " · " + (value || "待确认")),
-    "", "## 系统选型", "", "探索发行 " + project.release + " · 修订 " + project.revision, "",
-    ...project.systems.flatMap(({ choice, overview }) => {
-      if (!overview) return ["- 所选系统当前不可用"];
-      const path = "/map/" + choice.topic + "?module=" + choice.module + "&release=" + project.release;
-      return [
-        "### " + overview.title + " · " + decisionLabels[choice.decision], "", "[系统总览与研究包](" + path + ")", "",
-        ...overview.references.map((item) => "- " + (TYPE[item.type] || item.type) + " · [" + item.title + "](" +
-          refLink(item.ref, project.release) + ") · " + item.ref.id + "@" + item.ref.version),
-        ...overview.dependencies.map(({ source, sourceTitle, target, targetTitle, strength, reason, conditions }) =>
-          "- " + (strength === "HARD" ? "强依赖" : "弱依赖") + " · [" + sourceTitle + "](" + refLink(source, project.release) +
-          ") → [" + targetTitle + "](" + refLink(target, project.release) + ") · " + reason +
-          (conditions && Object.keys(conditions).length ? " · 适用条件待确认 " + JSON.stringify(conditions) : "")),
-        ...overview.gaps.map((gap) => "- 已登记缺口 · " + gap), "",
-      ];
-    }),
-  ].join("\n") + "\n";
 }

@@ -1,13 +1,14 @@
 import { useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Alert, Button, Form, Input, Select, Space } from "antd";
-import { Link, useSearchParams } from "react-router";
+import { useSearchParams } from "react-router";
 import { ApiProblem } from "./api";
 import { Feedback, PageHeader } from "./components/presentation";
-import { PlanningContextFields, PlanningSystemFields, planningBrief, planningDecisionLabels,
+import { PlanningContextFields, PlanningSystemFields, planningBrief,
   planningIdempotencyKey, type PlanningBrief, type PlanningChoice, type PlanningFormValues } from "./project-planning-fields";
 import { industryDirectoryPath, type IndustryDirectory } from "./v2-industry-solutions";
 import { ReadResult, useReading } from "./v2-reading-request";
+import { PlanningEvidence } from "./v2-planning-evidence";
 import "./styles/workspaces.css";
 
 const projectsPath = "/projects";
@@ -146,16 +147,8 @@ function PlanningRevision({ workspace, projectKey, revision, writable, onSaved, 
         {project.context.background && <p>{project.context.background}</p>}
         {!writable && current && <p>当前会话可以查看已保存的方案。</p>}
       </section>
-      <section className="workspace-panel">
-        <h2>所选系统与知识发行</h2>
-        {project.context.systems.length ? <ul className="v2-reading-list">
-          {project.context.systems.map((choice) => <li key={choice.module}>
-            <Link to={`/map/${encodeURIComponent(choice.topic)}?${new URLSearchParams({ module: choice.module, release: String(project.release) })}`}>
-              {choice.module}
-            </Link>{" "}· {planningDecisionLabels[choice.decision]}
-          </li>)}
-        </ul> : <Feedback message="此修订未选择业务系统。" />}
-      </section>
+      <PlanningEvidence choices={project.context.systems} release={project.release}
+        path={inWorkspace(projectsPath + "/" + encodeURIComponent(project.key) + "/revisions/" + project.revision + "/evidence", workspace)} />
       {writable && current && <PlanningEditor key={project.key + ":" + project.revision}
         workspace={workspace} pinnedRelease={String(project.release)} project={project} onSaved={onSaved} />}
     </>;

@@ -126,7 +126,8 @@ class BrowserPreviewSecurity {
                     if (planning) {
                         String path = ROOT + BrowserPlanning.PREFIX;
                         exchanges.pathMatchers(HttpMethod.GET, path + BrowserPlanning.CAPABILITIES,
-                                path + BrowserPlanning.PROJECTS, path + BrowserPlanning.REVISION).authenticated();
+                                path + BrowserPlanning.PROJECTS, path + BrowserPlanning.REVISION,
+                                path + BrowserPlanning.EVIDENCE).authenticated();
                         if (planningWrites) exchanges.pathMatchers(HttpMethod.POST, path + BrowserPlanning.PROJECTS,
                                 path + BrowserPlanning.CHOICES).authenticated();
                     }
