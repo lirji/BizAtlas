@@ -1,0 +1,104 @@
+.v2-reading-header {
+  background: var(--color-bg-surface);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.v2-reading-header nav,
+.v2-reading-main {
+  max-width: var(--bp-wide);
+  margin-inline: auto;
+  padding: var(--space-16) var(--space-24);
+}
+
+.v2-reading-header nav,
+.v2-reading-brand,
+.v2-reading-steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-16);
+}
+
+.v2-reading-brand {
+  gap: var(--space-8);
+  font-weight: var(--font-weight-bold);
+}
+
+.v2-reading-main {
+  overflow-wrap: anywhere;
+}
+
+.v2-reading-topics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 30ch), 1fr));
+  gap: var(--space-16);
+}
+
+.v2-reading-stack {
+  display: grid;
+  gap: var(--space-16);
+  margin-block: var(--space-20);
+}
+
+.v2-reading-list,
+.v2-reading-tree,
+.v2-reading-steps {
+  list-style: none;
+  margin: var(--space-8) 0;
+  padding-inline-start: 0;
+}
+
+.v2-reading-tree .v2-reading-tree {
+  margin-inline-start: var(--space-16);
+  padding-inline-start: var(--space-12);
+  border-inline-start: var(--border-width) solid var(--color-border);
+}
+
+.v2-reading summary,
+.v2-tree-node {
+  padding-block: var(--space-8);
+}
+
+.v2-reading summary {
+  cursor: pointer;
+  font-weight: var(--font-weight-medium);
+}
+
+.v2-reading-list > li {
+  padding-block: var(--space-8);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.v2-reading-list small {
+  display: block;
+  color: var(--color-text-secondary);
+}
+
+.v2-reading-list p,
+.v2-tree-node p {
+  margin-block: var(--space-4) 0;
+}
+
+.v2-reading-steps [aria-pressed="true"] {
+  color: var(--color-primary);
+  background: var(--color-primary-light);
+  border-color: var(--color-primary-border);
+}
+
+.v2-reading-article p {
+  max-width: var(--reading-measure);
+  white-space: pre-line;
+}
+
+@media (max-width: var(--bp-compact)) {
+  .v2-reading-main,
+  .v2-reading-header nav {
+    padding-inline: var(--space-16);
+  }
+
+  .v2-reading .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-8);
+  }
+}

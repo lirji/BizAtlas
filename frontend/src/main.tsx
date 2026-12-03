@@ -45,6 +45,8 @@ const BrowserReference = import.meta.env.DEV && import.meta.env.VITE_BIZATLAS_V2
   ? lazy(() => import("./v2-reference-preview")) : null;
 const BrowserGovernance = import.meta.env.VITE_BIZATLAS_V2_GOVERNANCE === "true"
   ? lazy(() => import("./v2-governance")) : null;
+const BrowserReading = import.meta.env.VITE_BIZATLAS_V2_READING === "true"
+  ? lazy(() => import("./v2-reading")) : null;
 const designTheme = createDesignTheme();
 const DraftWorkspace = lazy(() => import("./draft-editor"));
 const AssistantWorkspace = lazy(() => import("./assistant-workspace"));
@@ -402,6 +404,17 @@ function App() {
 
 function Entry() {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
+  useEffect(() => {
+    if (!BrowserReading || (pathname !== "/map/atlas" && pathname !== "/manage")) return;
+    const key = "bizatlas-v2-reading-return";
+    const target = sessionStorage.getItem(key);
+    sessionStorage.removeItem(key);
+    if (target && /^\/(map|knowledge)\/[a-z0-9./-]+(?:\?[^#]*)?$/.test(target)) navigate(target, { replace: true });
+  }, [navigate, pathname]);
+  if (BrowserReading && (pathname === "/map" || pathname.startsWith("/map/") || pathname.startsWith("/knowledge/"))) {
+    return <Suspense fallback={<LoadingState message="正在连接 V2 网关…" />}><BrowserReading /></Suspense>;
+  }
   if (BrowserGovernance && (pathname === "/manage" || pathname.startsWith("/manage/"))) {
     return <Suspense fallback={<LoadingState message="正在连接 V2 网关…" />}><BrowserGovernance /></Suspense>;
   }

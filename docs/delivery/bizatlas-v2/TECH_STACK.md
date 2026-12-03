@@ -44,7 +44,7 @@
 | 合计 | 0 | 0 | 0 | 1 | 47 | 6 | 0 | 54 |
 <!-- technology-summary:end -->
 
-54 项分母沿用。DeepSeek 经批准的构拟调用达到 L3，独立重排和模型工具调用经 R81 真实业务读取达到 L4。RocketMQ 补齐未确认出箱耗尽后的同键补投。L5 为 6 项，L6 为 0 项。本批补充了 Gateway、Keycloak、MySQL 和前端知识管理的真实角色证据，另核对浏览器发行的 RocketMQ、Elasticsearch 和 Neo4j 回执。 [同事件恢复](RECONCILIATION_VERIFICATION.md#浏览器发行事件跨投影恢复)技术等级沿各单元原验收口径判定。 [知识管理运行](LOCAL_RUNTIME.md#浏览器知识管理) [专项进度](PROGRESS_STATE.md#核心技术集中验收)
+54 项分母沿用，L3 为 1 项，L4 为 47 项，L5 为 6 项，L6 为 0 项。知识使用首批为 Gateway、Spring Security、Keycloak、MySQL、MyBatis 与 Playwright 补充精确发行、历史、授权和读侧撤回证据。正式依赖拓扑、全角色、并发容量及跨投影继续沿各单元原口径验收。 [知识使用](LOCAL_RUNTIME.md#浏览器知识使用) · [跨投影恢复](RECONCILIATION_VERIFICATION.md#浏览器发行事件跨投影恢复) · [专项进度](PROGRESS_STATE.md#核心技术集中验收)
 
 ## 技术栈明细
 

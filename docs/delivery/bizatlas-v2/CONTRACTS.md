@@ -135,6 +135,18 @@ python3 v2/scripts/aggregate-openapi.py \
 
 隔离网关启用 `BIZATLAS_V2_WEB_GOVERNANCE_ENABLED=true` 时，OIDC 登录后进入 `/manage`。同源 `/api/v2/web/governance` 只开放工作稿分类、读写和图片、送审及作者审核历史、审核读取和图片、批准或退回、发行及撤回。浏览器写请求提交会话 CSRF 令牌，送审及治理命令还须以 UUID 作为 `Idempotency-Key`。网关向生产和知识权威转交原用户的服务端令牌，两端各校验 scope、当前身份和空间权限。生产操作使用 `reference` 工作区。成功的 JSON 或图片响应禁用缓存，失败返回业务状态，依赖超时或连接失败返回 503。 [运行配置](LOCAL_RUNTIME.md#浏览器知识管理)
 
+## 浏览器知识使用
+
+启用 `BIZATLAS_V2_WEB_READING_ENABLED=true` 时，同源网关在 `/api/v2/web/reading` 接受下列读取。网关把服务器会话持有的原用户令牌传给知识权威，经 `knowledge.membership.read` 和当前参考空间授权复核。响应禁止缓存。无会话返回 401，权限不足返回 403，不存在或不可披露的发行、专题和精确版本返回 404，权威或读取事务不可用时返回 503。
+
+| 浏览器路径 | 权威数据与返回 |
+| --- | --- |
+| `GET /maps/{topic}?release={sequence}` | `atlas` 返回该探索发行的专题索引。具体专题返回业务领域、能力层级、系统模块、流程和关联专题。缺省发行从权威头指针读取。有知识引用的节点必须匹配精确清单，撤回节点与其子树隐藏 |
+| `GET /releases/{sequence}/knowledge/{id}/{version}` | 固定发行与版本的原始文本、当前可读的有向关系、公开许可的陈述与来源、历史版本。流程从冻结步骤、泳道及异常原文生成 |
+| `GET /releases/{sequence}/knowledge/{id}/{version}/diff?baseRelease={sequence}&baseVersion={version}` | 同一知识两个精确版本的标题、摘要、范围与自有文本字段差异。两端在同一策略快照内复验 |
+
+领域 GET 以 `/api/v2/knowledge/reference/releases` 为根。地图对应 `/maps/{topic}`，详情和对比对应 `/{sequence}/read/{id}/{version}` 及其 `/diff` 子路径。知识使用端保持探索用途。 [运行配置](LOCAL_RUNTIME.md#浏览器知识使用)
+
 ## 本机参考网关
 
 启用 `BIZATLAS_V2_REFERENCE_ROUTES_ENABLED=true` 时，`local-static` 网关转发上述参考搜索、在线图谱和参考插图三个 GET 契约。保留原路径及查询条件，删除三个非权威身份请求头。每个下游使用独立熔断实例，依赖失联时返回 503 和 `REFERENCE_UNAVAILABLE`，权限拒绝沿用原状态。服务地址限于回环。精确成员、关系检查及写命令继续由各内部入口负责。 [运行记录](LOCAL_RUNTIME.md)

@@ -1,0 +1,97 @@
+package bizatlas.v2.gateway;
+
+import java.net.URI;
+import java.time.Duration;
+import java.util.Set;
+import java.util.concurrent.TimeoutException;
+
+import io.micrometer.observation.ObservationRegistry;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.context.annotation.Profile;
+import org.springframework.http.CacheControl;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.reactive.function.BodyExtractors;
+import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.reactive.function.client.WebClientRequestException;
+import org.springframework.web.server.ServerWebExchange;
+import reactor.core.publisher.Mono;
+
+/** 固定代理地图和详情，转交当前浏览器主体的 OIDC 凭据供权威服务核验。 */
+@RestController
+@Profile("browser-preview")
+@ConditionalOnProperty(name = BrowserPreviewSecurity.READING_ENABLED, havingValue = "true")
+@RequestMapping(BrowserPreviewSecurity.ROOT + BrowserPublication.PREFIX)
+class BrowserPublication {
+    static final String PREFIX = "/reading";
+    private static final String ROOT = "/api/v2/knowledge/reference/releases";
+    private static final String BROWSER_DETAIL = "/releases/{sequence}/knowledge/{id}/{version}";
+    private static final String AUTHORITY_DETAIL = ROOT + "/{sequence}/read/{id}/{version}";
+    private static final Set<Integer> PUBLIC_STATUSES = Set.of(400, 401, 403, 404, 429, 503);
+    private final BrowserPreview browser;
+    private final WebClient authority;
+
+    BrowserPublication(BrowserPreview browser, ObservationRegistry observations,
+                       @Value("${bizatlas.gateway.authority-origin}") URI origin) {
+        this.browser = browser;
+        authority = WebClient.builder().observationRegistry(observations)
+                .baseUrl(ReferenceReadRoutes.loopback(origin).toString()).build();
+    }
+
+    @GetMapping("/maps/{topic}")
+    Mono<Void> map(@PathVariable String topic, @RequestParam(required = false) String release,
+                   ServerWebExchange exchange, OAuth2AuthenticationToken user) {
+        return forward(exchange, user, authority.get().uri(builder -> {
+            var path = builder.path(ROOT + "/maps/{topic}");
+            if (release != null) path.queryParam("release", "{release}");
+            return release == null ? path.build(topic) : path.build(topic, release);
+        }));
+    }
+
+    @GetMapping(BROWSER_DETAIL)
+    Mono<Void> detail(@PathVariable String sequence, @PathVariable String id, @PathVariable String version,
+                      ServerWebExchange exchange, OAuth2AuthenticationToken user) {
+        return forward(exchange, user, authority.get().uri(AUTHORITY_DETAIL, sequence, id, version));
+    }
+
+    @GetMapping(BROWSER_DETAIL + "/diff")
+    Mono<Void> compare(@PathVariable String sequence, @PathVariable String id, @PathVariable String version,
+                       @RequestParam String baseRelease, @RequestParam String baseVersion,
+                       ServerWebExchange exchange, OAuth2AuthenticationToken user) {
+        return forward(exchange, user, authority.get().uri(builder -> builder.path(AUTHORITY_DETAIL + "/diff")
+                .queryParam("baseRelease", "{baseRelease}").queryParam("baseVersion", "{baseVersion}")
+                .build(sequence, id, version, baseRelease, baseVersion)));
+    }
+
+    /** 只转交成功的 JSON，保持读取失败的公开状态及禁止存储策略。 */
+    private Mono<Void> forward(ServerWebExchange exchange, OAuth2AuthenticationToken user, WebClient.RequestHeadersSpec<?> request) {
+        var response = exchange.getResponse();
+        response.getHeaders().setCacheControl(CacheControl.noStore());
+        return browser.access(user, exchange).switchIfEmpty(Mono.defer(() -> {
+            response.setStatusCode(HttpStatus.UNAUTHORIZED);
+            return Mono.empty();
+        })).flatMap(token -> request.headers(headers -> headers.setBearerAuth(token)).exchangeToMono(reply -> {
+            int status = reply.statusCode().value();
+            var media = reply.headers().contentType();
+            if (status == 200 && media.filter(MediaType.APPLICATION_JSON::isCompatibleWith).isPresent()) {
+                response.setStatusCode(HttpStatus.OK);
+                response.getHeaders().setContentType(MediaType.APPLICATION_JSON);
+                return response.writeWith(reply.body(BodyExtractors.toDataBuffers()));
+            }
+            response.setStatusCode(PUBLIC_STATUSES.contains(status) ? reply.statusCode() : HttpStatus.SERVICE_UNAVAILABLE);
+            return reply.releaseBody();
+        }).timeout(Duration.ofSeconds(8))).onErrorResume(
+                failure -> !response.isCommitted() && (failure instanceof TimeoutException || failure instanceof WebClientRequestException),
+                failure -> {
+                    response.setStatusCode(HttpStatus.SERVICE_UNAVAILABLE);
+                    return response.setComplete();
+                });
+    }
+}

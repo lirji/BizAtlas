@@ -77,6 +77,14 @@ Chromium 以 1360 和 390 像素视口验证隔离 R81 副本。作者新建草�
 
 回执位于 `.runtime/bizatlas-v2/full-delivery/browser-8ecdad79/browser-receipt.json`。同目录保留桌面编辑及窄屏审核截图，验证日志为 `.runtime/bizatlas-v2/full-delivery/browser-relay.log` 的浏览器部分。V1 对独立 R81 恢复副本执行 17 项测试通过。V2 十制品及 18 项测试通过，含 MySQL 对账。前端默认及 V2 知识管理构建通过。
 
+## 浏览器知识使用
+
+沿用同源 OIDC 客户端及 Authority 影子库。网关在 `local-static,browser-preview` 开启 `BIZATLAS_V2_WEB_READING_ENABLED=true`，OIDC 客户端及读者角色授予 `knowledge.membership.read`。现行身份绑定和参考空间角色由知识权威 MySQL 复验。前端启用 `VITE_BIZATLAS_V2_READING=true` 并指向独立网关，从 `/map/atlas`、`/map/:topic` 及 `/knowledge/:id/:version?release=<发行号>` 访问。与知识管理同时启用时，知识使用页登录后恢复原浏览地址。 [契约](CONTRACTS.md#浏览器知识使用)
+
+在隔离 R81 MySQL、Keycloak、V2 Gateway 上用 Chromium 从全景进入跨专题导航、系统模块、L0–L3 能力树及精确详情，并打开冻结流程步骤、异常与关系。历史版本和文本差异复查了正确及错误发行。1360 和 390 像素视口验收包含键盘展开和窄屏无横向溢出。已绑定但无读取 scope 的账号、有 scope 但无身份绑定的账号均被拒绝。隔离变更后，撤回节点和精确详情失效，空间授权移除后返回 403，停 Authority 后页面展示可重试的 503。浏览器请求使用 V2 同源路径，Bearer 凭据留在服务端。
+
+系统模块和能力树以发行冻结目录为准。专题只查询自身需要的精确成员。流程按知识版本原有词表中的稳定编码查询，历史版本复用时仍可从 R81 回读。本批属于隔离读侧验收，全部用户任务的状态单列。运行、故障和截图回执在 `.runtime/bizatlas-v2/knowledge-use/`。 [18 项迁移矩阵](PROGRESS_STATE.md#产品业务迁移统计)
+
 ## 助手启动与故障回放
 
 在七服务模式真实启动并就绪。相同 JWT 由网关和助手校验，未绑定主体由知识权威拒绝。一次 R81 PLM 图谱答复经过实际 Ollama，并额外等待一个有界的演练延迟。请求历时 14.57 秒，只调用一次模型，返回两条带引用的实际关系。

@@ -37,6 +37,7 @@ class BrowserPreviewSecurity {
     private static final String SIGN_IN = "/oauth2/authorization/" + CLIENT;
     static final String ANSWER = "/assistant/reference/releases/{sequence}/answers";
     static final String GOVERNANCE_ENABLED = "bizatlas.gateway.web-governance-enabled";
+    static final String READING_ENABLED = "bizatlas.gateway.web-reading-enabled";
 
     @Bean
     ReactiveClientRegistrationRepository browserRegistration(@Value("${BIZATLAS_V2_ISSUER}") String issuer,
@@ -45,6 +46,7 @@ class BrowserPreviewSecurity {
             @Value("${BIZATLAS_V2_WEB_INSECURE_LOOPBACK:false}") boolean insecure,
             @Value("${BIZATLAS_V2_WEB_ASSISTANT_ENABLED:false}") boolean assistant,
             @Value("${" + GOVERNANCE_ENABLED + ":false}") boolean governance,
+            @Value("${" + READING_ENABLED + ":false}") boolean reading,
             @Value("${server.address}") String address) {
         URI issuerUri = URI.create(issuer);
         boolean trustedIssuer = "https".equals(issuerUri.getScheme()) || insecure
@@ -63,6 +65,9 @@ class BrowserPreviewSecurity {
         }
         if (governance) {
             scopes.addAll(BrowserGovernance.SCOPES);
+        }
+        if (reading) {
+            scopes.add("knowledge.membership.read");
         }
         var registration = ClientRegistrations.fromIssuerLocation(issuer).registrationId(CLIENT).clientId(id).clientSecret(secret)
                 .clientAuthenticationMethod(ClientAuthenticationMethod.CLIENT_SECRET_BASIC).redirectUri(callback.toString())
@@ -88,7 +93,8 @@ class BrowserPreviewSecurity {
     @Order(0)
     SecurityWebFilterChain browserRoutes(ServerHttpSecurity http, ReactiveClientRegistrationRepository registrations,
                                         WebSessionServerOAuth2AuthorizedClientRepository clients,
-                                        @Value("${" + GOVERNANCE_ENABLED + ":false}") boolean governance) {
+                                        @Value("${" + GOVERNANCE_ENABLED + ":false}") boolean governance,
+                                        @Value("${" + READING_ENABLED + ":false}") boolean reading) {
         var resolver = new DefaultServerOAuth2AuthorizationRequestResolver(registrations);
         resolver.setAuthorizationRequestCustomizer(OAuth2AuthorizationRequestCustomizers.withPkce());
         return http.securityMatcher(ServerWebExchangeMatchers.pathMatchers(ROOT + "/**", SIGN_IN, CALLBACK))
@@ -99,12 +105,16 @@ class BrowserPreviewSecurity {
                     if (governance) {
                         exchanges.pathMatchers(ROOT + BrowserGovernance.PREFIX + "/**").authenticated();
                     }
+                    if (reading) {
+                        exchanges.pathMatchers(HttpMethod.GET, ROOT + BrowserPublication.PREFIX + "/**").authenticated();
+                    }
                     exchanges.anyExchange().denyAll();
                 })
                 .exceptionHandling(exceptions -> exceptions.authenticationEntryPoint(new HttpStatusServerEntryPoint(HttpStatus.UNAUTHORIZED)))
                 .oauth2Login(login -> login.clientRegistrationRepository(registrations).authorizedClientRepository(clients)
                         .authorizationRequestResolver(resolver)
-                        .authenticationSuccessHandler(new RedirectServerAuthenticationSuccessHandler(governance ? "/manage" : "/dev/v2-reference")))
+                        .authenticationSuccessHandler(new RedirectServerAuthenticationSuccessHandler(
+                                governance ? "/manage" : reading ? "/map/atlas" : "/dev/v2-reference")))
                 .logout(ServerHttpSecurity.LogoutSpec::disable)
                 .build();
     }

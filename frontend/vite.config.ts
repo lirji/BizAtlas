@@ -5,7 +5,8 @@ import react from "@vitejs/plugin-react";
 
 const browserGateway = process.env.BIZATLAS_V2_WEB_ORIGIN;
 const browserPreview = process.env.VITE_BIZATLAS_V2_WEB_PREVIEW === "true"
-  || process.env.VITE_BIZATLAS_V2_GOVERNANCE === "true";
+  || process.env.VITE_BIZATLAS_V2_GOVERNANCE === "true"
+  || process.env.VITE_BIZATLAS_V2_READING === "true";
 const browserPort = browserGateway?.match(/^http:\/\/127\.0\.0\.1:([1-9]\d{0,4})$/)?.[1];
 if (browserPreview && (!browserPort || Number(browserPort) > 65_535)) {
   throw new Error("V2 浏览器预览需要配置回环网关地址");

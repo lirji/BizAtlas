@@ -1,0 +1,338 @@
+import { useState, type ReactNode } from "react";
+import { useQuery, type UseQueryResult } from "@tanstack/react-query";
+import { Link, Navigate, Route, Routes, useLocation, useParams, useSearchParams } from "react-router";
+import { Segmented } from "antd";
+import { ApiProblem } from "./api";
+import { Feedback, Icon, LoadingState, PageHeader } from "./components/presentation";
+import { TYPE } from "./explore";
+import "./styles/workspaces.css";
+import "./styles/v2-reading.css";
+
+const reading = "/api/v2/web/reading";
+const signIn = "/oauth2/authorization/bizatlas-v2-web";
+const messages: Record<number, string> = {
+  400: "请核对发行号与知识版本。",
+  401: "请登录以阅读 V2 探索发行。",
+  403: "当前账号没有阅读参考空间的权限。",
+  404: "此发行、专题或知识版本已不可读。",
+  429: "读取请求过于频繁，请稍后再试。",
+  503: "知识权威服务暂时不可用，请稍后重试。",
+};
+const fields: Record<string, string> = {
+  title: "标题", summary: "摘要",
+  steps: "执行步骤", branches: "异常与补偿", startEnd: "起止条件",
+  definition: "定义", boundaries: "职责边界", boundary: "职责边界", value: "业务价值",
+  description: "说明", goal: "目标", trigger: "触发条件", result: "结果", preconditions: "前置条件",
+  inputs: "输入", outputs: "输出", exceptions: "异常处理", actions: "操作",
+  decision: "业务决策", rationale: "决策依据", formula: "公式", unit: "单位",
+  rule: "规则", procedure: "处理步骤", purpose: "用途", example: "示例", checks: "检查项",
+  actor: "业务参与方", responsibility: "责任", scope: "适用范围", explanation: "解读",
+  roles: "角色", interaction: "交互", fields: "字段", flow: "流程", metric: "指标",
+};
+const relationType: Record<string, string> = {
+  REQUIRES: "依赖", IMPLEMENTS: "实现", VARIANT_OF: "变体", RELATED_TO: "关联",
+  PRECEDES: "先于", USES: "使用", GOVERNED_BY: "受规则约束", MEASURES: "衡量",
+  PART_OF: "组成", SUPPORTS: "支撑", DEPENDS_ON: "依赖", ILLUSTRATES: "示例", REFERENCES: "参考与引用",
+};
+type Ref = { id: string; version: number };
+type Card = Ref & { type: string; title: string; summary: string };
+type Topic = { key: string; title: string; scope: string };
+type TreeNode = { key: string; title: string; level: string; definition: string; card: Card | null; children: TreeNode[] };
+type Module = { key: string; title: string; domain: string; cards: Card[] };
+type TopicPage = {
+  topic: Topic;
+  domains: { key: string; title: string; definition: string; nodes: TreeNode[] }[];
+  groups: { title: string; modules: Module[] }[];
+  flows: Card[];
+  related: Topic[];
+};
+type MapPage = { sequence: number; topics: Topic[]; selected: TopicPage | null };
+type Related = Ref & { type: string; reason: string | null; conditions: unknown; strength: string; title: string; outgoing: boolean };
+type Version = { sequence: number; version: number };
+type Flow = {
+  original: string;
+  exceptions: string;
+  steps: { label: string; lane: string; execution: string; branches: string[]; related: Related[] }[];
+};
+type Detail = {
+  reference: Version & { knowledgeId: string };
+  type: string;
+  title: string;
+  summary: string;
+  scope: string;
+  sections: Record<string, string>;
+  flow: Flow | null;
+  relations: Related[];
+  versions: Version[];
+  claims: { key: string; text: string; level: string; sources: { title: string; url: string; locator: string }[] }[];
+};
+type Change = { path: string; before: string | null; after: string | null };
+
+function useReading<T>(path: string, enabled = true) {
+  return useQuery<T, ApiProblem>({
+    queryKey: ["v2-reading", path], enabled, retry: false, gcTime: 0, staleTime: 0,
+    queryFn: async ({ signal }) => {
+      try {
+        const response = await fetch(reading + path, { signal, cache: "no-store" });
+        if (!response.ok) throw new ApiProblem(response.status, "V2_READING_FAILED", messages[response.status] || messages[503]);
+        return await response.json();
+      } catch (issue) {
+        if (signal.aborted || issue instanceof ApiProblem) throw issue;
+        throw new ApiProblem(503, "V2_READING_UNAVAILABLE", messages[503]);
+      }
+    },
+  });
+}
+
+function ReadResult<T>({ state, children }: { state: UseQueryResult<T, ApiProblem>; children: (data: T) => ReactNode }) {
+  const location = useLocation();
+  if (state.isPending || state.isFetching) return <LoadingState />;
+  if (state.error) return <Feedback error message={state.error.message}>
+    {state.error.status === 401 ? <a className="primary-button" href={signIn}
+      onClick={() => sessionStorage.setItem("bizatlas-v2-reading-return", location.pathname + location.search)}>登录 V2</a>
+      : state.error.status === 503 || state.error.status === 429
+        ? <button className="button" onClick={() => state.refetch()}>重试读取</button>
+        : <Link className="button" to="/map/atlas">返回业务地图</Link>}
+  </Feedback>;
+  return state.data ? children(state.data) : null;
+}
+
+function knowledgeHref(ref: Ref, release: number) {
+  return `/knowledge/${ref.id}/${ref.version}?release=${release}`;
+}
+
+function detailPath(id: string, version: string | number, sequence: string | number) {
+  return `/releases/${encodeURIComponent(sequence)}/knowledge/${encodeURIComponent(id)}/${encodeURIComponent(version)}`;
+}
+
+function mapHref(topic: string, release?: number, view?: string) {
+  const query = new URLSearchParams();
+  if (release) query.set("release", String(release));
+  if (view) query.set("view", view);
+  return `/map/${encodeURIComponent(topic)}${query.size ? "?" + query : ""}`;
+}
+
+function CardList({ cards, release }: { cards: Card[]; release: number }) {
+  return <ul className="v2-reading-list">
+    {cards.map((card) => <li key={card.id + "@" + card.version}>
+      <Link to={knowledgeHref(card, release)}>{card.title}</Link>
+      <small>{TYPE[card.type] || card.type} · v{card.version}</small>
+      {card.summary && <p>{card.summary}</p>}
+    </li>)}
+  </ul>;
+}
+
+function Tree({ nodes, release }: { nodes: TreeNode[]; release: number }) {
+  return <ul className="v2-reading-tree">
+    {nodes.map((node) => <li key={node.key}>
+      {node.children.length ? <details>
+        <summary>{node.level && <span className="quiet-label">{node.level} </span>}{node.title}</summary>
+        <TreeNodeContent node={node} release={release} />
+        <Tree nodes={node.children} release={release} />
+      </details> : <TreeNodeContent node={node} release={release} leaf />}
+    </li>)}
+  </ul>;
+}
+
+function TreeNodeContent({ node, release, leaf = false }: { node: TreeNode; release: number; leaf?: boolean }) {
+  return <div className="v2-tree-node">
+    {leaf && <span className="quiet-label">{node.level} </span>}
+    {node.card ? <Link to={knowledgeHref(node.card, release)}>{leaf ? node.title : "阅读知识卡片"}</Link>
+      : <span>{leaf ? node.title + " · 规划中" : "规划中"}</span>}
+    {node.definition && <p>{node.definition}</p>}
+  </div>;
+}
+
+function TopicView({ page, sequence }: { page: TopicPage; sequence: number }) {
+  const [params, setParams] = useSearchParams();
+  const tabs = [{ key: "systems", label: "系统导航" }, { key: "tree", label: "业务能力树" }, { key: "flow", label: "业务流程" }] as const;
+  const view = tabs.find((item) => item.key === params.get("view"))?.key || "systems";
+  return <>
+    <PageHeader title={page.topic.title} description={page.topic.scope}
+      eyebrow={<Link to={mapHref("atlas", sequence)}>业务地图</Link>} actions={<span className="quiet-label">探索发行 {sequence}</span>} />
+    <Segmented aria-label="专题视图" value={view} options={tabs.map(({ key, label }) => ({ value: key, label }))}
+      onChange={(next) => setParams({ release: String(sequence), view: String(next) })} />
+    {view === "systems" && <div className="v2-reading-stack">
+      {page.groups.map((group) => <section className="workspace-panel" key={group.title}><h2>{group.title}</h2>
+        {group.modules.map((module) => <details key={module.key}><summary>{module.title}</summary>
+          <CardList cards={module.cards} release={sequence} />
+        </details>)}
+      </section>)}
+      {!page.groups.length && <Feedback message="此专题暂无可读取的系统模块。" />}
+    </div>}
+    {view === "tree" && <div className="v2-reading-stack">
+      {page.domains.map((domain) => <section className="workspace-panel" key={domain.key}>
+        <h2><span className="quiet-label">L0 </span>{domain.title}</h2><p>{domain.definition}</p>
+        <Tree nodes={domain.nodes} release={sequence} />
+      </section>)}
+      {!page.domains.length && <Feedback message="此专题暂无能力树。" />}
+    </div>}
+    {view === "flow" && <section className="workspace-panel v2-reading-stack"><h2>业务流程</h2>
+      {page.flows.length ? <CardList cards={page.flows} release={sequence} /> : <Feedback message="此专题暂无可阅读的流程。" />}
+    </section>}
+    {page.related.length > 0 && <section className="workspace-panel"><h2>关联专题</h2>
+      <ul className="v2-reading-list">{page.related.map((item) => <li key={item.key}>
+        <Link to={mapHref(item.key, sequence, view)}>{item.title}</Link>
+      </li>)}</ul>
+    </section>}
+  </>;
+}
+
+function MapScreen() {
+  const { topic = "atlas" } = useParams();
+  const [params] = useSearchParams();
+  const release = params.get("release");
+  const map = useReading<MapPage>(`/maps/${encodeURIComponent(topic)}${release === null ? "" : "?release=" + encodeURIComponent(release)}`);
+  return <ReadResult state={map}>{(page) => page.selected ? <TopicView page={page.selected} sequence={page.sequence} /> : <>
+    <PageHeader title="业务地图" description="按专题查看系统模块、能力层级和业务流程。"
+      actions={<span className="quiet-label">探索发行 {page.sequence}</span>} />
+    <div className="v2-reading-topics">
+      {page.topics.map((item) => <section className="workspace-panel" key={item.key}>
+        <h2><Link to={mapHref(item.key, page.sequence)}>{item.title}</Link></h2><p>{item.scope}</p>
+      </section>)}
+    </div>
+  </>}</ReadResult>;
+}
+
+function RelatedLinks({ entries, release }: { entries: Related[]; release: number }) {
+  return <ul className="v2-reading-list">
+    {entries.map((entry, index) => <li key={`${entry.id}@${entry.version}:${entry.type}:${index}`}>
+      <Link to={knowledgeHref(entry, release)}>{entry.title}</Link>
+      <small>{entry.outgoing ? "下游" : "上游"} · {relationType[entry.type] || entry.type} · v{entry.version}</small>
+      {entry.reason && <p>{entry.reason}</p>}
+    </li>)}
+  </ul>;
+}
+
+function FlowSteps({ flow, release }: { flow: Flow; release: number }) {
+  const [selected, setSelected] = useState(0);
+  const step = flow.steps[selected];
+  return <section className="workspace-panel"><h2>执行链路</h2>
+    {step && <>
+      <ol className="v2-reading-steps">
+        {flow.steps.map((item, index) => <li key={index}><button type="button" className="button"
+          aria-pressed={index === selected} onClick={() => setSelected(index)}>{item.label}</button></li>)}
+      </ol>
+      <h3>{step.label}</h3>
+      {step.lane && <p className="quiet-label">{step.lane}</p>}
+      <p>{step.execution}</p>
+      {step.branches.length > 0 && <ul>{step.branches.map((item, index) => <li key={index}>{item}</li>)}</ul>}
+      {step.related.length > 0 && <RelatedLinks entries={step.related} release={release} />}
+    </>}
+    <details open={!step}><summary>流程原文与异常</summary>
+      <p>{flow.original || "此版本暂无已登记的执行步骤。"}</p>
+      {flow.exceptions && <><h3>异常与补偿</h3><p>{flow.exceptions}</p></>}
+    </details>
+  </section>;
+}
+
+function VersionCompare({ entry, versions }: { entry: Detail; versions: Version[] }) {
+  const [baseline, setBaseline] = useState("");
+  const picked = versions.find((version) => String(version.version) === baseline);
+  const { knowledgeId, version, sequence } = entry.reference;
+  const path = detailPath(knowledgeId, version, sequence);
+  const diff = useReading<Change[]>(path + "/diff?baseRelease=" + picked?.sequence + "&baseVersion=" + picked?.version, !!picked);
+  return <details><summary>比较原始文本字段</summary>
+    <label>基准版本{" "}<select value={baseline} onChange={(event) => setBaseline(event.target.value)}>
+      <option value="">请选择</option>
+      {versions.map((candidate) => <option key={candidate.version} value={candidate.version}>
+        v{candidate.version} · 发行 {candidate.sequence}
+      </option>)}
+    </select></label>
+    {picked && <ReadResult state={diff}>{(changes) => changes.length ? <div className="v2-reading-stack">
+      {changes.map((change) => {
+        const key = change.path.replace(/^body\//, "");
+        return <section className="v2-reading-article" key={change.path}>
+          <h3>{fields[key] || key}</h3>
+          <div className="v2-reading-topics">
+            <div><strong>v{picked.version}</strong><p>{change.before ?? "此版本没有该字段"}</p></div>
+            <div><strong>v{version}</strong><p>{change.after ?? "此版本没有该字段"}</p></div>
+          </div>
+        </section>;
+      })}
+    </div> : <p>所选版本的原始文本字段一致。</p>}</ReadResult>}
+  </details>;
+}
+
+function sourceUrl(value: string) {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && !url.username && !url.password ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
+function Content({ entry }: { entry: Detail }) {
+  const { reference: { knowledgeId, sequence, version } } = entry;
+  const sections = Object.entries(entry.sections).filter(([key]) => !entry.flow || (key !== "steps" && key !== "branches"));
+  const otherVersions = entry.versions.filter((item) => item.version !== version);
+  return <>
+    <PageHeader title={entry.title} description={entry.summary}
+      eyebrow={<Link to={mapHref("atlas", sequence)}>业务地图</Link>}
+      actions={<span className="quiet-label">{TYPE[entry.type] || entry.type} · v{version} · 发行 {sequence}</span>} />
+    <div className="v2-reading-stack">
+      {entry.flow && <FlowSteps flow={entry.flow} release={sequence} key={sequence + ":" + knowledgeId + "@" + version} />}
+      {(entry.scope || sections.length > 0) && <article className="workspace-panel v2-reading-article"><h2>知识正文</h2>
+        {entry.scope && <section><h3>适用范围</h3><p>{entry.scope}</p></section>}
+        {sections.filter(([key]) => key !== "scope" || !entry.scope).map(([key, value]) =>
+          <section key={key}><h3>{fields[key] || key}</h3><p>{value}</p></section>)}
+      </article>}
+      <section className="workspace-panel"><h2>关联知识</h2>
+        {entry.relations.length ? <RelatedLinks entries={entry.relations} release={sequence} />
+          : <p>此版本暂无可读的关联知识。</p>}
+      </section>
+      {entry.claims.length > 0 && <section className="workspace-panel"><h2>关键陈述与来源</h2>
+        <ul className="v2-reading-list">{entry.claims.map((claim) => <li key={claim.key}>
+          <p>{claim.text}</p><small>声明证据等级 {claim.level}</small>
+          {claim.sources.map((source, index) => {
+            const href = sourceUrl(source.url);
+            return href && <div key={index}>
+              <a href={href} target="_blank" rel="noreferrer">{source.title || "查看来源"}</a>
+              {source.locator && <small>{source.locator}</small>}
+            </div>;
+          })}
+        </li>)}</ul>
+      </section>}
+      <section className="workspace-panel"><h2>版本历史</h2>
+        <ul className="v2-reading-list">{entry.versions.map((past) => <li key={past.version}>
+          {past.version === version ? <span>v{past.version} · 当前阅读版本</span>
+            : <Link to={knowledgeHref({ id: knowledgeId, version: past.version }, past.sequence)}>阅读 v{past.version}</Link>}
+        </li>)}</ul>
+        {otherVersions.length > 0 && <VersionCompare entry={entry} versions={otherVersions} key={sequence + ":" + version} />}
+      </section>
+    </div>
+  </>;
+}
+
+function KnowledgeAt({ sequence, id, version }: { sequence: string; id: string; version: string }) {
+  const entry = useReading<Detail>(detailPath(id, version, sequence));
+  return <ReadResult state={entry}>{(detail) => <Content entry={detail} />}</ReadResult>;
+}
+
+function KnowledgeScreen() {
+  const [params] = useSearchParams();
+  const { id = "", version = "" } = useParams();
+  const release = params.get("release");
+  const head = useReading<MapPage>("/maps/atlas", release === null);
+  if (release !== null) return <KnowledgeAt id={id} version={version} sequence={release} />;
+  return <ReadResult state={head}>{(page) => <Navigate replace to={`/knowledge/${id}/${version}?release=${page.sequence}`} />}</ReadResult>;
+}
+
+export default function BrowserReading() {
+  return <div className="v2-reading">
+    <header className="v2-reading-header"><nav aria-label="V2 工作空间">
+      <Link className="v2-reading-brand" to="/map/atlas"><Icon name="atlas" />BizAtlas V2</Link>
+      <Link to="/map/atlas">业务地图</Link>
+      {import.meta.env.VITE_BIZATLAS_V2_GOVERNANCE === "true" && <Link to="/manage">知识管理</Link>}
+    </nav></header>
+    <main className="v2-reading-main">
+      <Routes>
+        <Route path="/map" element={<Navigate replace to="/map/atlas" />} />
+        <Route path="/map/:topic" element={<MapScreen />} />
+        <Route path="/knowledge/:id/:version" element={<KnowledgeScreen />} />
+        <Route path="*" element={<Feedback error message="请提供专题或精确知识版本。" />} />
+      </Routes>
+    </main>
+  </div>;
+}

@@ -1,0 +1,222 @@
+package bizatlas.v2.authority.application;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+
+import bizatlas.v2.authority.application.PublicationReadStore.Card;
+import bizatlas.v2.authority.application.PublicationReadStore.Topic;
+import bizatlas.v2.authority.domain.ExactKnowledge;
+import bizatlas.v2.authority.domain.IdentitySubject;
+import org.springframework.stereotype.Service;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+
+/** 将冻结目录和精确发行成员组合成使用端页面，并复用当前权限及撤回的策略修订检查。 */
+@Service
+public class ReadPublication {
+    private static final String ATLAS = "atlas";
+    private static final String FLOW = "FLOW";
+    private final VerifyMembership policy;
+    private final MembershipRepository membership;
+    private final PublicationReadStore store;
+    private final ObjectMapper json;
+
+    ReadPublication(VerifyMembership policy, MembershipRepository membership, PublicationReadStore store, ObjectMapper json) {
+        this.policy = policy;
+        this.membership = membership;
+        this.store = store;
+        this.json = json;
+    }
+
+    /** 默认取已提交探索头指针，指定历史发行时保持原选择。 */
+    public VerifyMembership.Read<MapPage> map(IdentitySubject subject, Long sequence, String topic) {
+        return policy.protect(subject, () -> {
+            Long selected = sequence == null ? membership.headSequence() : sequence;
+            return selected == null ? null : loadMap(selected, topic);
+        });
+    }
+
+    /** 详情与同页引用共享同一快照，历史链接也要仍可读。 */
+    public VerifyMembership.Read<Detail> detail(IdentitySubject subject, ExactKnowledge exact) {
+        return policy.protect(subject, () -> {
+            var entry = store.entry(exact);
+            if (entry == null) return null;
+            var body = json.readTree(entry.body());
+            var sections = textSections(body);
+            var relations = store.relations(exact).stream().map(row -> new Related(row.type(), row.reason(),
+                    json.readTree(row.conditions() == null ? "{}" : row.conditions()), row.strength(),
+                    row.id(), row.version(), row.title(), row.outgoing())).toList();
+            return new Detail(exact, entry.type(), entry.title(), entry.summary(), entry.scope(), sections,
+                    FLOW.equals(entry.type()) ? flow(exact, sections, relations) : null, relations,
+                    store.versions(exact.knowledgeId()), claims(exact));
+        });
+    }
+
+    /** 两个精确版本都在当前授权下可读时，才返回原始文本字段差异。 */
+    public VerifyMembership.Read<List<Change>> compare(IdentitySubject subject, ExactKnowledge current, ExactKnowledge base) {
+        return policy.protect(subject, () -> {
+            var after = store.entry(current);
+            var before = store.entry(base);
+            if (after == null || before == null) return null;
+            var previous = comparable(before);
+            var next = comparable(after);
+            var paths = new LinkedHashSet<>(previous.keySet());
+            paths.addAll(next.keySet());
+            return paths.stream().filter(path -> !Objects.equals(previous.get(path), next.get(path)))
+                    .map(path -> new Change(path, previous.get(path), next.get(path))).toList();
+        });
+    }
+
+    private Map<String, String> comparable(PublicationReadStore.Entry entry) {
+        var result = new LinkedHashMap<String, String>();
+        result.put("title", entry.title());
+        result.put("summary", entry.summary());
+        result.put("scope", entry.scope());
+        textSections(json.readTree(entry.body())).forEach((key, value) -> result.put("body/" + key, value));
+        return result;
+    }
+
+    private List<Claim> claims(ExactKnowledge exact) {
+        var claims = new LinkedHashMap<String, Claim>();
+        for (var row : store.claimSources(exact)) {
+            var claim = claims.computeIfAbsent(row.claimKey(), key -> new Claim(key, row.text(), row.level(), new ArrayList<>()));
+            if (row.url() != null) claim.sources().add(new Source(row.title(), row.url(), row.locator()));
+        }
+        return List.copyOf(claims.values());
+    }
+
+    private MapPage loadMap(long sequence, String topic) {
+        var index = store.topics(sequence);
+        if (index.isEmpty()) return null;
+        if (ATLAS.equals(topic)) return new MapPage(sequence, index, null);
+        var current = index.stream().filter(item -> item.key().equals(topic)).findFirst().orElse(null);
+        if (current == null) return null;
+        String stored = store.topic(sequence, topic);
+        if (stored == null) return null;
+        var selected = json.readTree(stored);
+        var visible = new HashMap<String, Card>();
+        var references = new LinkedHashSet<String>();
+        selected.path("domains").properties().forEach(domain -> treeReferences(domain.getValue().path("groups"), references));
+        for (JsonNode group : selected.path("moduleGroups")) {
+            for (JsonNode module : group.path("modules")) {
+                for (JsonNode ref : module.path("refs")) references.add(ref.asText());
+            }
+        }
+        store.cards(sequence, references.stream().map(ref -> ExactKnowledge.parseReference(sequence, ref)).toList())
+                .forEach(card -> visible.put(card.key(), card));
+        var domains = selected.path("domains").properties().stream().map(domain -> new Domain(domain.getKey(),
+                domain.getValue().path("title").asText(), domain.getValue().path("definition").asText(),
+                nodes(domain.getValue().path("groups"), visible))).toList();
+        var groups = new ArrayList<ModuleGroup>();
+        for (JsonNode group : selected.path("moduleGroups")) {
+            var modules = new ArrayList<Module>();
+            for (JsonNode module : group.path("modules")) {
+                var cards = new ArrayList<Card>();
+                for (JsonNode ref : module.path("refs")) {
+                    Card match = visible.get(ref.asText());
+                    if (match != null) cards.add(match);
+                }
+                if (!cards.isEmpty()) modules.add(new Module(module.path("key").asText(), module.path("title").asText(),
+                        module.path("domain").asText(), cards));
+            }
+            if (!modules.isEmpty()) groups.add(new ModuleGroup(group.path("title").asText(), modules));
+        }
+        var related = new ArrayList<Topic>();
+        for (JsonNode neighbor : selected.path("related")) {
+            index.stream().filter(item -> item.key().equals(neighbor.asText())).findFirst().ifPresent(related::add);
+        }
+        return new MapPage(sequence, index, new TopicPage(current, domains, groups, store.flows(sequence, topic), related));
+    }
+
+    private void treeReferences(JsonNode nodes, Set<String> references) {
+        for (JsonNode node : nodes) {
+            if (node.path("ref").isTextual()) references.add(node.path("ref").asText());
+            treeReferences(node.path("children"), references);
+        }
+    }
+
+    /** 目录中的撤回引用与下属节点一起隐藏。无引用的节点保留规划语义。 */
+    private List<Node> nodes(JsonNode source, Map<String, Card> visible) {
+        var result = new ArrayList<Node>();
+        for (JsonNode node : source) {
+            String exact = node.path("ref").asText(null);
+            var card = visible.get(exact);
+            if (exact != null && card == null) continue;
+            String title = card == null ? node.path("title").asText() : card.title();
+            String key = node.path("key").asText(title);
+            result.add(new Node(key, title, node.path("level").asText(), node.path("definition").asText(),
+                    card, nodes(node.path("children"), visible)));
+        }
+        return result;
+    }
+
+    private Map<String, String> textSections(JsonNode body) {
+        var fields = new LinkedHashMap<String, String>();
+        body.properties().forEach(field -> {
+            if (field.getValue().isTextual()) fields.put(field.getKey(), field.getValue().asText());
+        });
+        return fields;
+    }
+
+    /** 教学索引为步骤提供名称和泳道。关联链接以权威已经过滤的关系另一端为准。 */
+    private Flow flow(ExactKnowledge exact, Map<String, String> sections, List<Related> relations) {
+        String original = sections.getOrDefault("steps", "");
+        String exceptions = sections.getOrDefault("branches", "");
+        String stored = store.flowPresentation(exact);
+        if (stored == null) {
+            String[] publishedSteps = split(original, "→");
+            List<Step> steps = publishedSteps.length < 2 ? List.of() : Arrays.stream(publishedSteps)
+                    .map(text -> new Step(text, "", text, List.of(), List.of())).toList();
+            return new Flow(original, exceptions, steps);
+        }
+        var spec = json.readTree(stored);
+        String[] clauses = split(exceptions, "[；;]");
+        String[] execution = split(original, "SEMICOLON".equals(spec.path("separator").asText()) ? "[；;]" : "→");
+        if (execution.length != spec.path("steps").size()) return new Flow(original, exceptions, List.of());
+        var relationIndex = new HashMap<String, Related>();
+        relations.forEach(peer -> relationIndex.put(peer.id() + "@" + peer.version(), peer));
+        var steps = new ArrayList<Step>();
+        for (int i = 0; i < execution.length; i++) {
+            var step = spec.path("steps").path(i);
+            var branches = new ArrayList<String>();
+            var related = new ArrayList<Related>();
+            for (JsonNode branch : spec.path("branches")) {
+                int clause = branch.path("clause").asInt(-1);
+                if (branch.path("step").asInt(-1) == i && clause >= 0 && clause < clauses.length) branches.add(clauses[clause]);
+            }
+            for (JsonNode ref : step.path("related")) {
+                var link = relationIndex.get(ref.asText());
+                if (link != null) related.add(link);
+            }
+            steps.add(new Step(step.path("label").asText(execution[i]), step.path("lane").asText(), execution[i], branches, related));
+        }
+        return new Flow(original, exceptions, steps);
+    }
+
+    private static String[] split(String text, String separator) {
+        return Arrays.stream(text.split(separator)).map(String::strip).filter(value -> !value.isEmpty()).toArray(String[]::new);
+    }
+
+    public record MapPage(long sequence, List<Topic> topics, TopicPage selected) {}
+    public record TopicPage(Topic topic, List<Domain> domains, List<ModuleGroup> groups, List<Card> flows, List<Topic> related) {}
+    public record Domain(String key, String title, String definition, List<Node> nodes) {}
+    public record Node(String key, String title, String level, String definition, Card card, List<Node> children) {}
+    public record ModuleGroup(String title, List<Module> modules) {}
+    public record Module(String key, String title, String domain, List<Card> cards) {}
+    public record Detail(ExactKnowledge reference, String type, String title, String summary, String scope, Map<String, String> sections,
+                         Flow flow, List<Related> relations, List<PublicationReadStore.Version> versions, List<Claim> claims) {}
+    public record Claim(String key, String text, String level, List<Source> sources) {}
+    public record Source(String title, String url, String locator) {}
+    public record Change(String path, String before, String after) {}
+    public record Related(String type, String reason, JsonNode conditions, String strength, String id,
+                          long version, String title, boolean outgoing) {}
+    public record Flow(String original, String exceptions, List<Step> steps) {}
+    public record Step(String label, String lane, String execution, List<String> branches, List<Related> related) {}
+}

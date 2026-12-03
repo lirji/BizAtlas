@@ -4,6 +4,7 @@
 
 | 版本 | 变更入口 |
 | --- | --- |
+| V2.0 知识使用首批 | [地图、能力树、流程及精确详情](docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#浏览器知识使用) · [业务迁移回执](docs/delivery/bizatlas-v2/PROGRESS_STATE.md#产品业务迁移统计) |
 | V2.0 知识管理浏览器迁移 | [编辑、图片、审核与撤回](docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#浏览器知识管理) · [18 项业务迁移统计](docs/delivery/bizatlas-v2/PROGRESS_STATE.md#产品业务迁移统计) |
 | V1/V2 Java 注释与可读性 | [源码注释标准](docs/technical-design/08-Java工程规范与重构.md#源码注释) · [改动对照及验证](docs/technical-design/08-Java工程规范与重构.md#注释专项复验) |
 | V2.0 模型接入与产品迁移 | [DeepSeek、实验重排、只读工具与浏览器取证](docs/delivery/bizatlas-v2/ASSISTANT_VERIFICATION.md#模型提供方与实验重排) · [治理出箱补投](docs/delivery/bizatlas-v2/RECONCILIATION_VERIFICATION.md#未确认出箱耗尽补投) · [产品迁移与切换门禁](docs/delivery/bizatlas-v2/PROGRESS_STATE.md#产品业务迁移统计) |
