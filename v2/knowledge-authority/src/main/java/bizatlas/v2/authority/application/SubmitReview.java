@@ -46,6 +46,7 @@ public class SubmitReview {
         }
         return Objects.requireNonNull(transaction.execute(status -> {
             var actor = authorize(subject);
+            // 其他请求可能在生产跨服务读取期间已保存同键快照。持锁二查只提交一次。
             var replay = replay(actor, command);
             return replay == null ? store.save(actor, command, snapshot) : replay;
         }));

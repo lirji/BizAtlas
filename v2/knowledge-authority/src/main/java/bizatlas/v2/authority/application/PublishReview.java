@@ -68,6 +68,7 @@ public class PublishReview {
                 || candidate.baseVersionId() != null && !publications.validBase(actor, candidate, content.type())) {
             throw new Rejected(PublicationErrorCode.CONFLICT);
         }
+        // 新版本、探索指针、审计和 Outbox 在同一权威事务提交，投影可从稳定事件追平。
         return publications.install(actor, candidate, head, content, command, Math.incrementExact(epoch));
     }
 

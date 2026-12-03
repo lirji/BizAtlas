@@ -142,6 +142,7 @@ public class VerifyMembership {
         return protect(subject, () -> references.stream().allMatch(repository::historySourcesAllowed));
     }
 
+    /** 授权、成员及披露字段共享同一快照。最后检查当前修订，先前读取的结果随策略变化一并作废。 */
     private <T> Read<T> protect(IdentitySubject subject, Supplier<T> load) {
         for (int attempt = 0; attempt < 2; attempt++) {
             var checked = Objects.requireNonNull(transaction.execute(status -> {

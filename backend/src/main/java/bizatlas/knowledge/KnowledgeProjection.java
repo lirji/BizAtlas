@@ -123,6 +123,10 @@ class KnowledgeProjection {
         return values;
     }
 
+    /**
+     * 只沿当前发行可访问、适用条件已知的变体关系合成正文。局部读不到的基准如实标记为不完整，
+     * 原条目自身字段仍可使用。按路径记录已访问版本并限制深度，保护历史异常关系的读取。
+     */
     private Body resolve(View view, Map<String, Object> card, Set<Long> visited) {
         long id = number(card, "vid");
         var values = own(view, card);
@@ -143,6 +147,7 @@ class KnowledgeProjection {
             for (String path : strings(reader.node(edge.get("inherit")))) {
                 String key = fieldKey(path);
                 var value = baseBody.fields().get(key);
+                // 继承只补缺失字段。保留字段原始来源和直接基线，便于撤回后重新判定可见性。
                 if (value != null) values.putIfAbsent(key, new Value(value.data(), value.origin(), view.ref(base), "INHERITED"));
                 else partial = true;
             }

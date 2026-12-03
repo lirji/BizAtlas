@@ -106,6 +106,7 @@ class PublishedKnowledgeSearch {
                 start += MEMBERSHIP_BATCH_SIZE) {
             var batch = candidates.subList(start, Math.min(start + MEMBERSHIP_BATCH_SIZE, candidates.size()));
             var receipt = verify(sequence, batch, token, Duration.ofNanos(deadline - System.nanoTime()));
+            // 不能拼接不同授权修订下的引用。后续批次发现变化时放弃整次结果，由客户端重新查询。
             if (policyEpoch != 0 && receipt.policyEpoch() != policyEpoch) {
                 throw new InfrastructureException(SearchErrorCode.POLICY_CHANGED);
             }
@@ -140,6 +141,7 @@ class PublishedKnowledgeSearch {
     }
 
     private List<Reference> candidates(long sequence, String text) throws IOException, InterruptedException {
+        // 在线清单可继承较早的条目，搜索先取有界历次候选，再由权威验证目标发行的精确成员。
         boolean online = sequence >= FIRST_ONLINE_SEQUENCE;
         var sequenceFilter = online ? Map.of("range", Map.of("sequence", Map.of("lte", sequence)))
                 : Map.of("term", Map.of("sequence", sequence));

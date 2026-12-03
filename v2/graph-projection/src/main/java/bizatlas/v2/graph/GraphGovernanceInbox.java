@@ -21,6 +21,7 @@ record GraphGovernanceInbox(String key, String body) {
                 ON CREATE SET e.body = $body
                 RETURN e.body AS body, e.sequence IS NOT NULL AS completed
                 """, Map.of("key", key, "body", body)).single();
+        // 同一个事件键必须对应同一正文，否则不能沿用早先的完成回执。
         if (!body.equals(row.get("body").asString())) {
             throw new ValidationException(GraphErrorCode.MQ_EVENT_CONFLICT);
         }

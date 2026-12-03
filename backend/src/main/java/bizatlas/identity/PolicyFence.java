@@ -13,7 +13,12 @@ import org.springframework.transaction.support.TransactionTemplate;
 import bizatlas.common.ApiError;
 import bizatlas.configuration.SeedProperties;
 
-/** 授权、知识和结果披露共用一次读取栅栏。 */
+/**
+ * 为 V1 权威读取和改变披露范围的写操作协调同一策略修订。
+ *
+ * <p>读取先在独立的重复读事务中装配结果，提交前用共享锁读取最新修订。发布、撤回和授予变更
+ * 持排他锁完成业务更新和修订推进。这样可以发现查询装配期间提交的披露变更。
+ */
 @Service
 public class PolicyFence {
     public static final String REFERENCE_WORKSPACE = "reference";
@@ -48,7 +53,13 @@ public class PolicyFence {
         seedWriter.setTimeout(seed.installTimeoutSeconds());
     }
 
-    /** 最终在主库事务内显式加共享锁做当前读，锁持有至事务结束。 */
+    /**
+     * 在同一读快照装配结果，随后以加共享锁的当前读确认披露修订。
+     *
+     * @param load 接收本次快照修订的本地读取逻辑，可能因并发变更执行两次
+     * @return 经确认的结果
+     * @throws bizatlas.common.ApiError.Problem 两次读取均遇到并发策略变化时抛出不可用错误
+     */
     public <T> T protect(Function<Long, T> load) {
         for (int attempt = 0; attempt < 2; ++attempt) {
             Checked<T> result = snapshot.execute(status -> {
@@ -67,6 +78,7 @@ public class PolicyFence {
         return change(command, value -> true);
     }
 
+    /** 只有命令实际改变披露范围时才推进修订，幂等重放或作者私有操作可保持原值。 */
     public <T> T change(Supplier<T> command, Predicate<T> changed) {
         return write(writer, command, changed);
     }

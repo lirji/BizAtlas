@@ -91,6 +91,7 @@ final class ReferenceAnswer {
             var original = evidence(sequence, references, token, client, authority, EVIDENCE_TIMEOUT);
             progress.update(Stage.SELECTING_EVIDENCE);
             var model = AssistantModel.forAnswer(client, JSON, externalAuthorized, streaming, recordUsage);
+            // 只向模型传有界标题、摘要和本轮编号。令牌、检索回执和权威候选留在执行端。
             var excerpts = new ArrayList<Map<String, Object>>();
             for (int index = 0; index < original.size(); index++) {
                 var item = original.get(index);
@@ -105,6 +106,7 @@ final class ReferenceAnswer {
             var positions = selected(completion.json(), original.size());
             progress.update(Stage.VERIFYING_SOURCES);
             try {
+                // 等待模型期间可能撤回或失权。披露前重查完整候选，以保证最终文本仍来自同一权威回执。
                 if (!original.equals(evidence(sequence, references, token, client, authority, EVIDENCE_TIMEOUT))) {
                     throw new GraphExplanation.SourceChanged();
                 }

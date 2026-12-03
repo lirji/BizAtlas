@@ -58,6 +58,7 @@ public class DraftSaves {
                 throw new Rejected(Reason.FORBIDDEN);
             }
             var current = reads.draft(scope, id);
+            // 网络中断后作者可能重发已提交内容。同一基准和规范正文可回读当前修订，避免制造新修订。
             if (current != null && Objects.equals(base, current.base())
                     && json.readTree(current.payload()).equals(json.readTree(payload))) {
                 return new Detail(current, reads.images(scope, id));
@@ -70,6 +71,7 @@ public class DraftSaves {
                 if (command.revision() != 0 || writes.exists(scope, id)) {
                     throw new Rejected(Reason.MISSING);
                 }
+                // 基准保留具体发行和知识版本，保证草稿后续送审和历史核对能够回到同一引用。
                 Long origin = base == null ? null : writes.visibleBase(scope, base, content.type());
                 if (base != null && origin == null) {
                     throw new Rejected(Reason.MISSING);

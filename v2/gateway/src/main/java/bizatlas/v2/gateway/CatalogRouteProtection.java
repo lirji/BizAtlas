@@ -81,7 +81,7 @@ class CatalogRouteProtection {
         return RouterFunctions.route()
                 .GET("/internal/catalog-unavailable",
                         request -> Mono.deferContextual(context -> {
-                            // 回退可能换线程。从 Reactor 恢复观测范围，只输出固定错误码。
+                            // 回退可能换线程。从 Reactor 恢复观测范围，使固定错误日志能关联到原网关请求。
                             Observation observation = context.getOrDefault(ObservationThreadLocalAccessor.KEY, Observation.NOOP);
                             try (var scope = observation.openScope()) {
                                 LOGGER.atWarn().addKeyValue("event.code", GatewayErrorCode.CATALOG_UNAVAILABLE.code()).log("目录服务降级");

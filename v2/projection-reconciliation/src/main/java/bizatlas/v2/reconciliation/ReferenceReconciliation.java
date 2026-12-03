@@ -103,6 +103,10 @@ public class ReferenceReconciliation {
         return topic;
     }
 
+    /**
+     * 领取持久化任务后尝试投递。Broker 确认后更新持久化状态，异常时交给原租约重试。
+     * @return 对账请求标识。无可领取任务时返回 {@code null}
+     */
     static String dispatch(ReconciliationStore store, ObjectMapper json) throws Exception {
         String topic = topic();
         var producer = new DefaultMQProducer(PRODUCER + topic.substring(TOPIC.length()));
@@ -133,6 +137,10 @@ public class ReferenceReconciliation {
         }
     }
 
+    /**
+     * 对账数据不匹配和格式错误按原因登记死信。执行依赖失败继续抛出，让当前批次保留重试机会。
+     * @return 本批完成处理且已提交客户端消费位点的消息数
+     */
     static int consume(ReconciliationStore store, ObjectMapper json) throws Exception {
         var search = new SearchReconciliation(json);
         String topic = topic();

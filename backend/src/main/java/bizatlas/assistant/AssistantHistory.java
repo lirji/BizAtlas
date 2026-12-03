@@ -72,6 +72,7 @@ public class AssistantHistory {
         });
     }
 
+    /** 只有请求仍有效、会话可写且回答对应当前策略修订时，才将回合和活动时间一起保存。 */
     void save(String login, String workspace, String session, Turn turn) {
         if (session == null) return;
         fence.change(() -> {
@@ -99,6 +100,10 @@ public class AssistantHistory {
         });
     }
 
+    /**
+     * 旧回答可能包含推导自多个条目的结论。策略更新后整答复核引用和来源，任一失效时仅保留问题。
+     * 同一次会话读取按发行复用成员集合，避免逐回合重复查询。
+     */
     private BusinessAssistant.Answer authorize(Owner owner, long epoch, Map<Long, Map<String, Long>> byRelease,
                                                 BusinessAssistant.Answer answer) {
         if (answer.snapshot() == epoch) return answer;

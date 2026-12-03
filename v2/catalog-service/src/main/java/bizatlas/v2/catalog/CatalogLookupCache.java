@@ -15,12 +15,22 @@ import org.springframework.stereotype.Component;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
 
-/** 缓存经授权的不可变目录元数据，权威数据库仍负责首次读取和缓存故障时的读取。 */
+/**
+ * 加速固定发行的模块目录读取。按 Caffeine、Redis、目录 MySQL 投影的顺序查找。
+ *
+ * <p>版本和模块共同确定目录记录，Redis 另按部署命名空间隔离。Caffeine 合并本实例内
+ * 同键的并发冷读。只有已装载发行中的缺失模块可短时留在 L1，给尚未装载的发行保留立即可查的机会。
+ *
+ * <p>调用入口先验证目录读取权限。这里缓存固定目录的标题、摘要和来源摘要，
+ * 知识正文、动态用途和撤回状态由各自的权威读取路径决定。
+ */
 @Component
 class CatalogLookupCache {
     private static final Logger LOGGER = LoggerFactory.getLogger(CatalogLookupCache.class);
+    /** 最后一段版本标识绑定 Redis 键及其序列化结构。 */
     private static final String PREFIX = "bizatlas:v2:catalog:reference:v1:";
     private static final String READ_METRIC = "bizatlas.catalog.reads";
+    /** 以 Java 字符数限制待解码的 Redis 值，超限回查目录库。 */
     private static final int MAX_SHARED_CHARS = 16_384;
 
     private final CatalogMapper mapper;
@@ -28,9 +38,13 @@ class CatalogLookupCache {
     private final ObjectMapper json;
     private final CatalogCacheSettings settings;
     private final Cache<Lookup, CatalogEntry> local;
+    /** 直接命中已有 L1 记录的次数，包含内部空结果。 */
     private final Counter localHits;
+    /** 通过发行、模块和必要字段校验的 L2 命中次数。 */
     private final Counter sharedHits;
+    /** 实际尝试查询目录库的次数，含缺失结果。 */
     private final Counter databaseReads;
+    /** Redis 读取、回填或 JSON 编解码抛出异常的次数。字段不符按未命中处理。 */
     private final Counter sharedErrors;
 
     CatalogLookupCache(CatalogMapper mapper, StringRedisTemplate redis, ObjectMapper json,
@@ -39,6 +53,7 @@ class CatalogLookupCache {
         this.redis = redis;
         this.json = json;
         this.settings = settings;
+        // 缺失模块使用独立短时限，读命中时沿用条目创建时设置的过期时间。
         local = Caffeine.newBuilder().maximumSize(settings.localEntries())
                 .expireAfter(Expiry.creating((Lookup key, CatalogEntry entry) ->
                         entry.moduleKey() == null ? settings.expiryForMissingModule() : settings.localTtl()))
@@ -49,7 +64,13 @@ class CatalogLookupCache {
         sharedErrors = meters.counter("bizatlas.catalog.cache.errors", "tier", "l2");
     }
 
-    /** 同键冷读合并。只有已提交固定发行中的缺失模块可短时缓存。 */
+    /**
+     * 在已通过目录权限校验的请求中读取固定发行模块。
+     *
+     * @param sequence 已请求的发行号
+     * @param moduleKey 模块稳定标识
+     * @return 目录记录。发行未装载或模块缺失时返回 {@code null}
+     */
     CatalogEntry find(int sequence, String moduleKey) {
         var lookup = new Lookup(sequence, moduleKey);
         var existing = local.getIfPresent(lookup);
@@ -58,19 +79,23 @@ class CatalogLookupCache {
             LOGGER.debug("目录读取 L1 命中");
             return existing.moduleKey() == null ? null : existing;
         }
+        // Cache.get 合并本实例同键冷读。数据库返回 null 时 Caffeine 不建立条目。
         var loaded = local.get(lookup, this::load);
         return loaded == null || loaded.moduleKey() == null ? null : loaded;
     }
 
+    /** Redis 缺失或数据不符时回源，只有存在的模块才回填共享缓存。 */
     private CatalogEntry load(Lookup lookup) {
         if (!settings.redisEnabled()) {
             return fromDatabase(lookup);
         }
+        // 固定快照和部署环境同时参与键空间，避免同名模块或不同环境间复用记录。
         var key = PREFIX + settings.namespace() + ":" + lookup.sequence() + ":" + lookup.moduleKey();
         try {
             String value = redis.opsForValue().get(key);
             if (value != null && value.length() <= MAX_SHARED_CHARS) {
                 var cached = json.readValue(value, CatalogEntry.class);
+                // 回填值须自带精确身份。摘要长度与必要字段用于拦截旧格式和不完整值。
                 if (cached != null && cached.sequence() == lookup.sequence() && lookup.moduleKey().equals(cached.moduleKey())
                         && cached.sourceSha256() != null && cached.sourceSha256().length() == 64
                         && cached.topic() != null && cached.title() != null && cached.summary() != null) {
@@ -81,6 +106,7 @@ class CatalogLookupCache {
             }
         } catch (DataAccessException unavailable) {
             redisFailure("读取");
+            // 读 Redis 已失败，本次直接回源，避免再访问同一不可用依赖。
             return fromDatabase(lookup);
         } catch (JacksonException invalid) {
             redisFailure("解析");
@@ -88,6 +114,7 @@ class CatalogLookupCache {
         var current = fromDatabase(lookup);
         if (current != null && current.moduleKey() != null) {
             try {
+                // 为固定发行集中回填的条目错开过期时点，降低同时回源的压力。
                 long jitter = ThreadLocalRandom.current().nextLong(settings.sharedJitter().toMillis() + 1);
                 redis.opsForValue().set(key, json.writeValueAsString(current), settings.sharedTtl().plusMillis(jitter));
             } catch (DataAccessException | JacksonException unavailable) {
@@ -100,6 +127,7 @@ class CatalogLookupCache {
     private CatalogEntry fromDatabase(Lookup lookup) {
         databaseReads.increment();
         LOGGER.debug("目录读取 MySQL 回源");
+        // LEFT JOIN 用空模块字段保留已装载发行。整个结果为 null 表示发行尚未装载。
         return mapper.find(lookup.sequence(), lookup.moduleKey());
     }
 

@@ -46,6 +46,7 @@ final class ProjectAdvisor {
 
     private ProjectAdvisor() {}
 
+    /** 以项目简报对照发行内可读的系统及依赖。用户排除项保留为决策记录，下游依赖据此计算。 */
     static Advice recommend(AtlasRead.View view, long release, ProjectContext brief) {
         var modules = modules(view);
         var positive = new ArrayList<String>();

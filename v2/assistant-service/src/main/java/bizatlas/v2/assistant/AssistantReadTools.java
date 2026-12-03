@@ -29,6 +29,10 @@ final class AssistantReadTools {
 
     private AssistantReadTools() {}
 
+    /**
+     * 用模型选择本轮只读工具，再按注册参数及原调用者授权执行。无有效选择时返回无证据结果。
+     * 规划也只读取指定修订，公式则按已授权的精确版本做确定性计算。
+     */
     static Receipt read(long release, String question, Jwt caller) throws Exception {
         var scopes = new JwtGrantedAuthoritiesConverter().convert(caller).stream().map(GrantedAuthority::getAuthority).toList();
         var tools = Arrays.stream(ReadTool.values()).filter(tool -> tool.authorized(scopes)).toList();

@@ -33,7 +33,13 @@ public final class GovernanceBatchConsumer {
         return polls;
     }
 
-    /** 拉取允许空批等待。业务异常使当批不提交，恢复从 Broker 已确认位置接续。 */
+    /**
+     * 按物理队列记录下一条偏移量。先逐条提交领域结果，再确认仍拥有对应的队列分配。
+     * 当批中途失败时，已提交领域结果可能再次被消费，调用方要以持久化事件身份收敛重复效果。
+     *
+     * @param confirmed 只接收对应队列位置已经向 Broker 确认的批次
+     * @return 本次执行确认的消息数
+     */
     public static int run(DefaultLitePullConsumer consumer, int polls, Handler handler,
                           Consumer<BatchReceipt> confirmed) throws Exception {
         consumer.start();
@@ -43,6 +49,7 @@ public final class GovernanceBatchConsumer {
             if (messages.isEmpty()) {
                 continue;
             }
+            // 每个分区有独立水位。同一批消息不能用一个全局最大值确认。
             var offsets = new LinkedHashMap<MessageQueue, Long>();
             for (var message : messages) {
                 handler.apply(message);

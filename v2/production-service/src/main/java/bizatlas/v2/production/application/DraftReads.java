@@ -59,6 +59,7 @@ public class DraftReads {
                 boolean allowed = scope != null && scope.administrator();
                 T value = allowed ? query.apply(scope) : null;
                 Decision decision = allowed ? (value == null ? Decision.MISSING : Decision.FOUND) : Decision.FORBIDDEN;
+                // 最后读取当前策略修订。若并发失权已生效，丢弃刚装配的草稿和图片结果并重新判定。
                 return new Checked<>(new Read<>(decision, value), epoch == store.currentEpoch());
             }));
             if (checked.current()) {

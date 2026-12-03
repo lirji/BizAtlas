@@ -7,7 +7,17 @@ import java.time.Duration;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
 
-/** 限定固定发行查询的缓存容量、存活时间和部署空间。 */
+/**
+ * 固定发行目录的缓存配置。Redis 打开时必须指定独立命名空间，防止环境间共用快照。
+ *
+ * @param redisEnabled 是否使用跨实例 L2。关闭时保留 L1 和 MySQL
+ * @param namespace Redis 部署隔离名，仅允许小写字母、数字和连字符
+ * @param localEntries 单实例 L1 的最大条目数，包含缺失模块
+ * @param localTtl L1 正常目录的存活时间
+ * @param missingModuleTtl L1 缺失模块的存活时间，并受正常 TTL 约束
+ * @param sharedTtl L2 正常目录的基础存活时间
+ * @param sharedJitter 加在 L2 基础 TTL 上的最大随机偏移
+ */
 @ConfigurationProperties("bizatlas.catalog.cache")
 record CatalogCacheSettings(
         boolean redisEnabled,

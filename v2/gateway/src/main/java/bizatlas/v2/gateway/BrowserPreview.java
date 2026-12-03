@@ -47,6 +47,7 @@ class BrowserPreview {
                    @Value("${server.port}") int port, @Value("${BIZATLAS_V2_WEB_ASSISTANT_ENABLED:false}") boolean assistant) {
         this.clients = clients;
         this.assistant = assistant;
+        // 复用网关路由及观测配置，原用户凭据只在服务端经受保护的 API 转发。
         gateway = WebClient.builder().observationRegistry(observations).baseUrl("http://127.0.0.1:" + port).build();
     }
 

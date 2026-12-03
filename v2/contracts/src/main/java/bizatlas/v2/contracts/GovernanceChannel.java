@@ -2,15 +2,20 @@ package bizatlas.v2.contracts;
 
 /** 治理主题和消费组属于交付契约，保持历史隔离命名及 Broker 位点。 */
 public final class GovernanceChannel {
+    /** 默认主题承接权威发布和撤回。隔离演练使用登记后缀。 */
     public static final String TOPIC = "bizatlas_v2_knowledge_governance";
     public static final String TOPIC_ENV = "BIZATLAS_V2_GOVERNANCE_TOPIC";
     public static final String NAMESERVER_ENV = "BIZATLAS_V2_ROCKETMQ_NAMESERVER";
+    /** 出箱发送方的固定组名，修订组名时需检查原 Broker 观测和部署配置。 */
     public static final String PRODUCER = "bizatlas_v2_governance_outbox";
     public static final String JOURNAL_ENV = "BIZATLAS_V2_GOVERNANCE_JOURNAL_ENABLED";
 
     private GovernanceChannel() {}
 
-    /** 用原命名空间派生组名，安装新制品可以继续使用原组。 */
+    /**
+     * 搜索与图谱各自推进发布和撤回位点。组名保留历史前缀与部署命名空间，
+     * 替换制品时可从已有物理位点接续。
+     */
     public enum ConsumerGroup {
         SEARCH_PUBLICATION(EventSchema.PUBLISHED, "bizatlas_v2_search_release_"),
         SEARCH_WITHDRAWAL(EventSchema.WITHDRAWN, "bizatlas_v2_search_withdrawal_"),

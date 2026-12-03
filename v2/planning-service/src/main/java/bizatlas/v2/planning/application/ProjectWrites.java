@@ -118,6 +118,7 @@ public class ProjectWrites {
         }));
     }
 
+    /** 在项目固定发行核对每条已选择系统所依赖的精确知识，防止新发行或撤权改变历史选型的依据。 */
     private void verifySystems(Scope scope, long sequence, ProjectContext context) {
         var release = writes.release(scope, sequence);
         if (release == null) {
