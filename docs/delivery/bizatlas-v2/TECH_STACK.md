@@ -48,6 +48,8 @@
 
 ## 技术栈明细
 
+能力树收尾补充 React、TypeScript、Ant Design、TanStack Query、React Router、Playwright、Keycloak、Gateway、MyBatis 和 MySQL 的业务回执。范围为隔离发行、筛选与焦点、精确历史、撤回、失权和依赖恢复。各维护单元继续按原行列出的全角色、依赖拓扑及容量验收，统计为 L3 一项、L4 四十七项、L5 六项。 [能力树收尾验收](LOCAL_RUNTIME.md#能力树收尾验收)
+
 代码和配置路径均相对仓库根。应用内配置常位于对应模块的 `src/main/resources/application.yml`，`模块 application.yml` 为其简称。V2 技术状态由源码和验收交叉确认。
 
 | 分类 | 技术 | 实际版本 | V1 | V2 | 等级 | 业务场景 | 所属服务 | 代码位置 | 配置位置 | 验收证据 | 已知问题 | 剩余任务 |

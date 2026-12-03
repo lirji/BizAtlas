@@ -410,9 +410,9 @@ function Entry() {
     const key = "bizatlas-v2-reading-return";
     const target = sessionStorage.getItem(key);
     sessionStorage.removeItem(key);
-    if (target && /^\/(map|knowledge)\/[a-z0-9./-]+(?:\?[^#]*)?$/.test(target)) navigate(target, { replace: true });
+    if (target && /^\/(map|knowledge|domains)\/[a-z0-9./-]+(?:\?[^#]*)?$/.test(target)) navigate(target, { replace: true });
   }, [navigate, pathname]);
-  if (BrowserReading && (pathname === "/map" || pathname.startsWith("/map/") || pathname.startsWith("/knowledge/"))) {
+  if (BrowserReading && (pathname === "/map" || pathname.startsWith("/map/") || pathname.startsWith("/knowledge/") || pathname.startsWith("/domains/"))) {
     return <Suspense fallback={<LoadingState message="正在连接 V2 网关…" />}><BrowserReading /></Suspense>;
   }
   if (BrowserGovernance && (pathname === "/manage" || pathname.startsWith("/manage/"))) {

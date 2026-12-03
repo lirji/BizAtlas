@@ -32,6 +32,12 @@ class PublicationReadApi {
         this.read = read;
     }
 
+    @GetMapping(AuthorityApi.ROOT + "/{sequence}/domains/{code:[a-z][a-z0-9.-]{0,190}}")
+    ResponseEntity<ReadPublication.DomainPage> domain(@AuthenticationPrincipal Jwt user, @PathVariable String sequence,
+                                                      @PathVariable String code) {
+        return confirmed(read.domain(AuthorityApi.identity(user), ExactKnowledge.parseNumber(sequence), code));
+    }
+
     @GetMapping(AuthorityApi.ROOT + "/maps/{topic:[a-z0-9][a-z0-9-]{0,79}}")
     ResponseEntity<ReadPublication.MapPage> map(@AuthenticationPrincipal Jwt user, @PathVariable String topic,
                                                 @RequestParam(required = false) String release) {

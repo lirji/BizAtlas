@@ -14,6 +14,9 @@ interface PublicationReadMapper {
     String topic(@Param("sequence") long sequence, @Param("topic") String topic);
     List<PublicationReadStore.Card> cards(@Param("sequence") long sequence, @Param("refs") List<ExactKnowledge> references);
     List<PublicationReadStore.Card> flows(@Param("sequence") long sequence, @Param("topic") String topic);
+    PublicationReadStore.DomainTerm domain(@Param("sequence") long sequence, @Param("code") String code);
+    List<PublicationReadStore.DomainTopic> domainTopics(@Param("sequence") long sequence, @Param("code") String code);
+    List<PublicationReadStore.Card> domainCards(@Param("sequence") long sequence, @Param("code") String code);
     PublicationReadStore.Entry entry(@Param("exact") ExactKnowledge exact);
     String flowPresentation(@Param("exact") ExactKnowledge exact);
     List<PublicationReadStore.Relation> relations(@Param("exact") ExactKnowledge exact);

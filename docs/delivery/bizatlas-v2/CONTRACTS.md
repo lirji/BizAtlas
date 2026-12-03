@@ -141,11 +141,12 @@ python3 v2/scripts/aggregate-openapi.py \
 
 | 浏览器路径 | 权威数据与返回 |
 | --- | --- |
-| `GET /maps/{topic}?release={sequence}` | `atlas` 返回该探索发行的专题索引。具体专题返回业务领域、能力层级、系统模块、流程和关联专题。缺省发行从权威头指针读取。有知识引用的节点必须匹配精确清单，撤回节点与其子树隐藏 |
+| `GET /maps/{topic}?release={sequence}` | `atlas` 返回该探索发行的专题索引。具体专题返回业务领域、能力层级、系统模块、流程和关联专题。缺省发行从权威头指针读取。能力节点的 `stableKey` 沿用原深链接标识。有知识引用的节点必须匹配精确清单，撤回节点与其子树隐藏 |
+| `GET /releases/{sequence}/domains/{code}` | 按指定发行词表返回领域标题、定义、收录专题、已登记的规划缺口和可读的精确知识。当前授权及撤回规则与能力树一致。未知领域或发行返回 404 |
 | `GET /releases/{sequence}/knowledge/{id}/{version}` | 固定发行与版本的原始文本、当前可读的有向关系、公开许可的陈述与来源、历史版本。流程从冻结步骤、泳道及异常原文生成 |
 | `GET /releases/{sequence}/knowledge/{id}/{version}/diff?baseRelease={sequence}&baseVersion={version}` | 同一知识两个精确版本的标题、摘要、范围与自有文本字段差异。两端在同一策略快照内复验 |
 
-领域 GET 以 `/api/v2/knowledge/reference/releases` 为根。地图对应 `/maps/{topic}`，详情和对比对应 `/{sequence}/read/{id}/{version}` 及其 `/diff` 子路径。知识使用端保持探索用途。 [运行配置](LOCAL_RUNTIME.md#浏览器知识使用)
+权威 GET 以 `/api/v2/knowledge/reference/releases` 为根。地图对应 `/maps/{topic}`，领域百科对应 `/{sequence}/domains/{code}`，详情和对比对应 `/{sequence}/read/{id}/{version}` 及其 `/diff` 子路径。知识使用端保持探索用途。 [运行配置](LOCAL_RUNTIME.md#浏览器知识使用)
 
 ## 本机参考网关
 

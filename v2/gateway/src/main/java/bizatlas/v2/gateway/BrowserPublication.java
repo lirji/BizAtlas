@@ -45,6 +45,12 @@ class BrowserPublication {
                 .baseUrl(ReferenceReadRoutes.loopback(origin).toString()).build();
     }
 
+    @GetMapping("/releases/{sequence}/domains/{code}")
+    Mono<Void> domain(@PathVariable String sequence, @PathVariable String code,
+                      ServerWebExchange exchange, OAuth2AuthenticationToken user) {
+        return forward(exchange, user, authority.get().uri(ROOT + "/{sequence}/domains/{code}", sequence, code));
+    }
+
     @GetMapping("/maps/{topic}")
     Mono<Void> map(@PathVariable String topic, @RequestParam(required = false) String release,
                    ServerWebExchange exchange, OAuth2AuthenticationToken user) {

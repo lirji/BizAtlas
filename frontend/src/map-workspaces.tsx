@@ -201,9 +201,26 @@ export function CapabilityExplorer({ data, topic, params, change }: {
 }) {
   const tree = useCapabilityPages(data, topic);
   const nodes = useMemo(() => tree.data?.pages.flatMap((page) => page.nodes) || data.nodes, [tree.data, data.nodes]);
-  const [opened, setOpened] = useState<Set<string>>(() => new Set(data.nodes.filter((node) => !node.parentKey).map((node) => node.key)));
+  return <CapabilityDirectory nodes={nodes} params={params} change={change} pending={tree.hasNextPage || tree.isPending}
+    retry={tree.isError ? () => { void tree.refetch(); } : undefined}
+    renderPreview={(node) => <CapabilityPreview key={node.key} node={node} release={data.release?.sequence} />} />;
+}
+
+export type CapabilityNode = Pick<MapNode, "key" | "parentKey" | "label" | "definition" | "nodeKind" | "hasChildren" | "level" | "domain" | "ref" | "gap">;
+
+export function CapabilityDirectory({ nodes, params, change, pending, retry, renderPreview, restoreFocus = false }: {
+  nodes: CapabilityNode[];
+  params: URLSearchParams;
+  change: SetMapContext;
+  pending?: boolean;
+  retry?: () => void;
+  renderPreview: (node: CapabilityNode) => React.ReactNode;
+  restoreFocus?: boolean;
+}) {
+  const [opened, setOpened] = useState<Set<string>>(() => new Set(nodes.filter((node) => !node.parentKey).map((node) => node.key)));
   const query = params.get("nq") || "";
-  const status = params.get("status") || "all";
+  const rawStatus = params.get("status");
+  const status = rawStatus === "readable" || rawStatus === "planned" ? rawStatus : "all";
   const selected = params.get("capability") || params.get("node");
   const pick = nodes.find((node) => node.key === selected);
   const filtering = query.trim().length > 0 || status !== "all";
@@ -221,7 +238,7 @@ export function CapabilityExplorer({ data, topic, params, change }: {
       parent = lookup.get(parent)?.parentKey;
     }
   }
-  const children = new Map<string | null, MapNode[]>();
+  const children = new Map<string | null, CapabilityNode[]>();
   for (const node of nodes) {
     if (filtering && !included.has(node.key)) continue;
     const list = children.get(node.parentKey) || [];
@@ -242,11 +259,12 @@ export function CapabilityExplorer({ data, topic, params, change }: {
       return next;
     });
     const frame = requestAnimationFrame(() => {
-      const target = atOrBelowBreakpoint("compact") ? "capability-active-preview" : "cap-" + selected;
+      const target = !restoreFocus && atOrBelowBreakpoint("compact") ? "capability-active-preview" : "cap-" + selected;
+      if (restoreFocus) document.getElementById(target)?.querySelector<HTMLButtonElement>("button.tree-node-select")?.focus({ preventScroll: true });
       document.getElementById(target)?.scrollIntoView({ block: "nearest" });
     });
     return () => cancelAnimationFrame(frame);
-  }, [nodes, selected]);
+  }, [nodes, selected, restoreFocus]);
   function toggle(key: string) {
     setOpened((previous) => {
       const next = new Set(previous);
@@ -274,7 +292,7 @@ export function CapabilityExplorer({ data, topic, params, change }: {
                 if (node.hasChildren && !open) toggle(node.key);
                 change({ capability: node.key, node: null });
               }}>
-              <span>{index >= 0 ? <>{text.slice(0, index)}<mark>{text.slice(index, index + query.trim().length)}</mark>{text.slice(index + query.trim().length)}</> : text}</span>
+              <span>{node.level && <small aria-hidden="true">{node.level} </small>}{index >= 0 ? <>{text.slice(0, index)}<mark>{text.slice(index, index + query.trim().length)}</mark>{text.slice(index + query.trim().length)}</> : text}</span>
               {node.nodeKind === "PLANNED" && <small>待建设</small>}
               {matches && index < 0 && <small>匹配</small>}
             </button>
@@ -290,20 +308,20 @@ export function CapabilityExplorer({ data, topic, params, change }: {
         <div className="capability-tools">
           <Input allowClear placeholder="节点名称、说明或标识" aria-label="搜索能力节点" value={query}
             prefix={<Icon name="search" size={15} />} onChange={(e) => change({ nq: e.target.value || null }, true)} />
-          <Select aria-label="能力知识状态" value={status} onChange={(value) => change({ status: value === "all" ? null : value }, true)}
+          <Select aria-label="能力知识状态" value={status} virtual={false} onChange={(value) => change({ status: value === "all" ? null : value }, true)}
             options={[{ value: "all", label: "全部节点" }, { value: "readable", label: "可阅读" }, { value: "planned", label: "待建设" }]} />
           <div className="tree-commands">
             <button className="text-button" disabled={filtering} onClick={() => setOpened(new Set(nodes.map((node) => node.key)))}>全部展开</button>
             <button className="text-button" disabled={filtering} onClick={() => setOpened(new Set())}>全部折叠</button>
-            {filtering && <span>{direct.size} 个匹配{tree.hasNextPage || tree.isPending ? " · 加载中" : ""}</span>}
-            {tree.isError && <button className="text-button" onClick={() => tree.refetch()}>重试加载</button>}
+            {filtering && <span>{direct.size} 个匹配{pending ? " · 加载中" : ""}</span>}
+            {retry && <button className="text-button" onClick={retry}>重试加载</button>}
           </div>
         </div>
         <ul className="capability-branches">{renderBranch(null, 0)}</ul>
-        {!children.get(null)?.length && <Feedback message={tree.hasNextPage || tree.isPending ? "正在加载能力节点" : "没有匹配的能力节点"} />}
+        {!children.get(null)?.length && <Feedback message={pending ? "正在加载能力节点" : "没有匹配的能力节点"} />}
       </section>
       <div className="capability-preview">
-        {pick ? <CapabilityPreview key={pick.key} node={pick} release={data.release?.sequence} /> : (
+        {pick ? renderPreview(pick) : selected && !pending ? <Feedback message="所选能力在此发行中不可阅读。" /> : (
           <section className="capability-intro">
             <div className="workspace-symbol"><Icon name="branch" size={25} /></div>
             <h2>查看一项业务能力</h2><p>选择目录节点，阅读业务边界、关联场景、功能和规则。</p>
@@ -311,8 +329,8 @@ export function CapabilityExplorer({ data, topic, params, change }: {
               <div><dt>可读能力</dt><dd>{nodes.filter((node) => node.ref).length}</dd></div>
               <div><dt>待建设能力</dt><dd>{nodes.filter((node) => node.nodeKind === "PLANNED").length}</dd></div>
             </dl>
-            {(tree.hasNextPage || tree.isPending) && <p role="status">正在加载剩余节点</p>}
-            {!tree.hasNextPage && <p className="muted">目录节点与业务模块分别组织。同一模块可已有知识，下属能力仍处于待建设状态。</p>}
+            {pending && <p role="status">正在加载剩余节点</p>}
+            {!pending && <p className="muted">目录节点与业务模块分别组织。同一模块可已有知识，下属能力仍处于待建设状态。</p>}
           </section>
         )}
       </div>
@@ -320,7 +338,7 @@ export function CapabilityExplorer({ data, topic, params, change }: {
   );
 }
 
-function CapabilityPreview({ node, release }: { node: MapNode; release?: number }) {
+function CapabilityPreview({ node, release }: { node: CapabilityNode; release?: number }) {
   return (
     <section className="capability-content" id="capability-active-preview" aria-label="能力预览">
       <div className="preview-heading">

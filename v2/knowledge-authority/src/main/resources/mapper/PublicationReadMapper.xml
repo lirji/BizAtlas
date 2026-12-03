@@ -30,6 +30,21 @@
         <include refid="collection"/>
         WHERE <include refid="catalog"/>
     </select>
+    <select id="domain" resultType="bizatlas.v2.authority.application.PublicationReadStore$DomainTerm">
+        SELECT t.label AS title,t.definition
+        <include refid="manifest"/>
+        JOIN taxonomy_term t ON t.taxonomy_id=m.taxonomy_id AND t.dimension='domain' AND t.term_code=#{code}
+        WHERE <include refid="explore"/> AND m.sequence_no=#{sequence}
+    </select>
+    <select id="domainTopics" resultType="bizatlas.v2.authority.application.PublicationReadStore$DomainTopic">
+        SELECT t.topic_key AS `key`,
+          JSON_UNQUOTE(JSON_EXTRACT(c.payload,CONCAT('$.topics.',JSON_QUOTE(t.topic_key),'.title'))) AS title,
+          CAST(JSON_EXTRACT(c.payload,CONCAT('$.topics.',JSON_QUOTE(t.topic_key),'.domains.',JSON_QUOTE(#{code}),'.groups')) AS CHAR) AS `groups`
+        <include refid="collection"/>
+        JOIN JSON_TABLE(JSON_KEYS(c.payload,'$.topics'),'$[*]' COLUMNS (topic_key VARCHAR(80) PATH '$')) t
+        WHERE <include refid="catalog"/>
+          AND JSON_CONTAINS_PATH(c.payload,'one',CONCAT('$.topics.',JSON_QUOTE(t.topic_key),'.domains.',JSON_QUOTE(#{code})))
+    </select>
     <select id="flowPresentation" resultType="string">
         SELECT CAST(JSON_EXTRACT(c.payload, CONCAT('$.teaching.presentations."',#{exact.knowledgeId},'@',#{exact.version},'"')) AS CHAR)
         <include refid="collection"/>
@@ -63,6 +78,13 @@
           <!-- 跨发行复用的知识仍使用其原始版本词表；专题代码保持稳定。 -->
           AND EXISTS (SELECT 1 FROM version_facet f JOIN taxonomy_term t ON t.id=f.term_id
                       WHERE f.version_id=v.id AND t.dimension='topic' AND t.term_code=#{topic})
+        ORDER BY k.stable_id
+    </select>
+    <select id="domainCards" resultType="bizatlas.v2.authority.application.PublicationReadStore$Card">
+        SELECT <include refid="card"/> <include refid="member"/>
+        WHERE <include refid="published"/> AND m.sequence_no=#{sequence}
+          AND EXISTS (SELECT 1 FROM version_facet f JOIN taxonomy_term t ON t.id=f.term_id
+                      WHERE f.version_id=v.id AND t.dimension='domain' AND t.term_code=#{code})
         ORDER BY k.stable_id
     </select>
     <select id="entry" resultType="bizatlas.v2.authority.application.PublicationReadStore$Entry">

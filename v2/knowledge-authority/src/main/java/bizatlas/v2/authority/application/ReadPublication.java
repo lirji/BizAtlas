@@ -1,8 +1,12 @@
 package bizatlas.v2.authority.application;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -23,6 +27,7 @@ import tools.jackson.databind.ObjectMapper;
 public class ReadPublication {
     private static final String ATLAS = "atlas";
     private static final String FLOW = "FLOW";
+    private static final String PLANNED = "PLANNED";
     private final VerifyMembership policy;
     private final MembershipRepository membership;
     private final PublicationReadStore store;
@@ -40,6 +45,26 @@ public class ReadPublication {
         return policy.protect(subject, () -> {
             Long selected = sequence == null ? membership.headSequence() : sequence;
             return selected == null ? null : loadMap(selected, topic);
+        });
+    }
+
+    /** 领域百科用同一发行词表定位领域，知识列表只披露仍可读的精确成员。 */
+    public VerifyMembership.Read<DomainPage> domain(IdentitySubject subject, long sequence, String code) {
+        return policy.protect(subject, () -> {
+            var term = store.domain(sequence, code);
+            if (term == null) return null;
+            var topics = new ArrayList<DomainLink>();
+            var gaps = new ArrayList<String>();
+            for (var topic : store.domainTopics(sequence, code)) {
+                topics.add(new DomainLink(topic.key(), topic.title()));
+                if (topic.groups() == null) continue;
+                for (var group : json.readTree(topic.groups())) {
+                    if (!group.path("ref").isTextual() && PLANNED.equals(group.path("status").asText())) {
+                        gaps.add(group.path("title").asText());
+                    }
+                }
+            }
+            return new DomainPage(sequence, term.title(), term.definition(), topics, gaps, store.domainCards(sequence, code));
         });
     }
 
@@ -113,7 +138,7 @@ public class ReadPublication {
                 .forEach(card -> visible.put(card.key(), card));
         var domains = selected.path("domains").properties().stream().map(domain -> new Domain(domain.getKey(),
                 domain.getValue().path("title").asText(), domain.getValue().path("definition").asText(),
-                nodes(domain.getValue().path("groups"), visible))).toList();
+                nodes(domain.getValue().path("groups"), visible, topic + "." + domain.getKey()))).toList();
         var groups = new ArrayList<ModuleGroup>();
         for (JsonNode group : selected.path("moduleGroups")) {
             var modules = new ArrayList<Module>();
@@ -143,18 +168,29 @@ public class ReadPublication {
     }
 
     /** 目录中的撤回引用与下属节点一起隐藏。无引用的节点保留规划语义。 */
-    private List<Node> nodes(JsonNode source, Map<String, Card> visible) {
+    private List<Node> nodes(JsonNode source, Map<String, Card> visible, String prefix) {
         var result = new ArrayList<Node>();
         for (JsonNode node : source) {
             String exact = node.path("ref").asText(null);
             var card = visible.get(exact);
             if (exact != null && card == null) continue;
             String title = card == null ? node.path("title").asText() : card.title();
-            String key = node.path("key").asText(title);
-            result.add(new Node(key, title, node.path("level").asText(), node.path("definition").asText(),
-                    card, nodes(node.path("children"), visible)));
+            String segment = node.path("key").asText(null);
+            if (segment == null) segment = card == null ? plannedKey(title) : card.id();
+            result.add(new Node(node.path("key").asText(title), title, node.path("level").asText(), node.path("definition").asText(),
+                    card, nodes(node.path("children"), visible, prefix), prefix + "." + segment));
         }
         return result;
+    }
+
+    /** 早期目录未提供规划节点标识，沿用原深链接的标题摘要。 */
+    private static String plannedKey(String title) {
+        try {
+            return "planned-" + HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
+                    .digest(title.getBytes(StandardCharsets.UTF_8)), 0, 6);
+        } catch (NoSuchAlgorithmException impossible) {
+            throw new IllegalStateException(impossible);
+        }
     }
 
     private Map<String, String> textSections(JsonNode body) {
@@ -205,9 +241,11 @@ public class ReadPublication {
     }
 
     public record MapPage(long sequence, List<Topic> topics, TopicPage selected) {}
+    public record DomainPage(long sequence, String title, String definition, List<DomainLink> topics, List<String> gaps, List<Card> cards) {}
+    public record DomainLink(String key, String title) {}
     public record TopicPage(Topic topic, List<Domain> domains, List<ModuleGroup> groups, List<Card> flows, List<Topic> related) {}
     public record Domain(String key, String title, String definition, List<Node> nodes) {}
-    public record Node(String key, String title, String level, String definition, Card card, List<Node> children) {}
+    public record Node(String key, String title, String level, String definition, Card card, List<Node> children, String stableKey) {}
     public record ModuleGroup(String title, List<Module> modules) {}
     public record Module(String key, String title, String domain, List<Card> cards) {}
     public record Detail(ExactKnowledge reference, String type, String title, String summary, String scope, Map<String, String> sections,

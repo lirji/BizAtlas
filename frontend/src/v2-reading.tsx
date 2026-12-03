@@ -1,10 +1,11 @@
-import { useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import { Link, Navigate, Route, Routes, useLocation, useParams, useSearchParams } from "react-router";
-import { Segmented } from "antd";
+import { Link, Navigate, Route, Routes, useLocation, useNavigationType, useParams, useSearchParams } from "react-router";
+import { Segmented, Select } from "antd";
 import { ApiProblem } from "./api";
-import { Feedback, Icon, LoadingState, PageHeader } from "./components/presentation";
+import { Feedback, Icon, LoadingState, PageHeader, Status } from "./components/presentation";
 import { TYPE } from "./explore";
+import { CapabilityDirectory, type CapabilityNode, type SetMapContext } from "./map-workspaces";
 import "./styles/workspaces.css";
 import "./styles/v2-reading.css";
 
@@ -33,11 +34,13 @@ const relationType: Record<string, string> = {
   REQUIRES: "依赖", IMPLEMENTS: "实现", VARIANT_OF: "变体", RELATED_TO: "关联",
   PRECEDES: "先于", USES: "使用", GOVERNED_BY: "受规则约束", MEASURES: "衡量",
   PART_OF: "组成", SUPPORTS: "支撑", DEPENDS_ON: "依赖", ILLUSTRATES: "示例", REFERENCES: "参考与引用",
+  CONTAINS: "包含", HAS_SCENARIO: "业务场景", REALIZED_BY: "系统功能", GOVERNS: "业务规则",
+  DESIGNED_AS: "页面设计", IMPLEMENTED_BY: "实现参考", VALIDATED_BY: "验收场景",
 };
 type Ref = { id: string; version: number };
 type Card = Ref & { type: string; title: string; summary: string };
 type Topic = { key: string; title: string; scope: string };
-type TreeNode = { key: string; title: string; level: string; definition: string; card: Card | null; children: TreeNode[] };
+type TreeNode = { stableKey: string; title: string; level: string; definition: string; card: Card | null; children: TreeNode[] };
 type Module = { key: string; title: string; domain: string; cards: Card[] };
 type TopicPage = {
   topic: Topic;
@@ -47,6 +50,7 @@ type TopicPage = {
   related: Topic[];
 };
 type MapPage = { sequence: number; topics: Topic[]; selected: TopicPage | null };
+type DomainPage = { sequence: number; title: string; definition: string; topics: { key: string; title: string }[]; gaps: string[]; cards: Card[] };
 type Related = Ref & { type: string; reason: string | null; conditions: unknown; strength: string; title: string; outgoing: boolean };
 type Version = { sequence: number; version: number };
 type Flow = {
@@ -112,46 +116,99 @@ function mapHref(topic: string, release?: number, view?: string) {
   return `/map/${encodeURIComponent(topic)}${query.size ? "?" + query : ""}`;
 }
 
-function CardList({ cards, release }: { cards: Card[]; release: number }) {
+function ReadingOrigin({ release }: { release: number }) {
+  const fromReading: string | undefined = useLocation().state?.fromReading;
+  return fromReading && /^\/map\/[a-z0-9-]+\?/.test(fromReading)
+    ? <Link to={fromReading} state={{ restoreCapability: true }}>返回能力目录</Link>
+    : <Link to={mapHref("atlas", release)}>业务地图</Link>;
+}
+
+function CardList({ cards, release, fromReading }: { cards: Card[]; release: number; fromReading?: string }) {
   return <ul className="v2-reading-list">
     {cards.map((card) => <li key={card.id + "@" + card.version}>
-      <Link to={knowledgeHref(card, release)}>{card.title}</Link>
+      <Link to={knowledgeHref(card, release)} state={fromReading ? { fromReading } : undefined}>{card.title}</Link>
       <small>{TYPE[card.type] || card.type} · v{card.version}</small>
       {card.summary && <p>{card.summary}</p>}
     </li>)}
   </ul>;
 }
 
-function Tree({ nodes, release }: { nodes: TreeNode[]; release: number }) {
-  return <ul className="v2-reading-tree">
-    {nodes.map((node) => <li key={node.key}>
-      {node.children.length ? <details>
-        <summary>{node.level && <span className="quiet-label">{node.level} </span>}{node.title}</summary>
-        <TreeNodeContent node={node} release={release} />
-        <Tree nodes={node.children} release={release} />
-      </details> : <TreeNodeContent node={node} release={release} leaf />}
-    </li>)}
-  </ul>;
+function CapabilityPreview({ node, sequence }: { node: CapabilityNode; sequence: number }) {
+  const { pathname, search } = useLocation();
+  const fromReading = pathname + search;
+  return <section className="capability-content" id="capability-active-preview" aria-label="能力预览">
+    <div className="preview-heading"><h2>{node.label}</h2>{node.level && <span className="level">{node.level}</span>}</div>
+    {node.definition && <p>{node.definition}</p>}
+    {node.ref ? <CapabilityEvidence reference={node.ref} sequence={sequence} fromReading={fromReading} />
+      : node.nodeKind === "PLANNED" ? <Status value="PLANNED" />
+        : <Link to={`/domains/${node.domain}?release=${sequence}`} state={{ fromReading }}>查看领域百科</Link>}
+  </section>;
 }
 
-function TreeNodeContent({ node, release, leaf = false }: { node: TreeNode; release: number; leaf?: boolean }) {
-  return <div className="v2-tree-node">
-    {leaf && <span className="quiet-label">{node.level} </span>}
-    {node.card ? <Link to={knowledgeHref(node.card, release)}>{leaf ? node.title : "阅读知识卡片"}</Link>
-      : <span>{leaf ? node.title + " · 规划中" : "规划中"}</span>}
-    {node.definition && <p>{node.definition}</p>}
-  </div>;
+function CapabilityEvidence({ reference, sequence, fromReading }: { reference: Ref; sequence: number; fromReading: string }) {
+  const entry = useReading<Detail>(detailPath(reference.id, reference.version, sequence));
+  return <ReadResult state={entry}>{(detail) => <>
+    <div className="preview-section"><h3>适用范围</h3><p>{detail.scope || detail.summary}</p></div>
+    <Link to={knowledgeHref(reference, sequence)} state={{ fromReading }}>查看完整知识 <Icon name="arrow" size={15} /></Link>
+    {detail.relations.length > 0 && <div className="preview-section"><h3>关联知识</h3>
+      <RelatedLinks entries={detail.relations} release={sequence} fromReading={fromReading} />
+    </div>}
+    <details className="preview-section"><summary>来源与知识状态</summary>
+      <p><Status value="CANDIDATE" /> · 发行 {sequence} · {new Set(detail.claims.flatMap((claim) => claim.sources.map((source) => source.url))).size} 项可访问来源</p>
+      <ul className="v2-reading-list">{detail.claims.map((claim) => <li key={claim.key}>{claim.text}<small>{claim.level}</small></li>)}</ul>
+    </details>
+  </>}</ReadResult>;
+}
+
+function TopicCapabilities({ page, sequence, params, change }: {
+  page: TopicPage; sequence: number; params: URLSearchParams; change: SetMapContext;
+}) {
+  const navigation = useNavigationType();
+  const location = useLocation();
+  const nodes = useMemo(() => {
+    const flat: CapabilityNode[] = [];
+    function visit(node: TreeNode, parentKey: string) {
+      const ref = node.card ? { id: node.card.id, version: node.card.version, workspace: "reference" } : undefined;
+      flat.push({ key: node.stableKey, parentKey, label: node.title, level: node.level, definition: node.definition,
+        nodeKind: ref ? "KNOWLEDGE" : "PLANNED", hasChildren: node.children.length > 0, ref });
+      node.children.forEach((child) => visit(child, node.stableKey));
+    }
+    for (const domain of page.domains) {
+      const key = `${page.topic.key}.${domain.key}`;
+      flat.push({ key, parentKey: null, label: domain.title, level: "L0", definition: domain.definition,
+        nodeKind: "GROUP", hasChildren: domain.nodes.length > 0, domain: domain.key });
+      domain.nodes.forEach((child) => visit(child, key));
+    }
+    return flat;
+  }, [page]);
+  if (!nodes.length) return <Feedback message="此专题暂无能力树。" />;
+  return <CapabilityDirectory nodes={nodes} params={params} change={change}
+    restoreFocus={navigation === "POP" || location.state?.restoreCapability === true}
+    renderPreview={(node) => <CapabilityPreview key={node.key} node={node} sequence={sequence} />} />;
 }
 
 function TopicView({ page, sequence }: { page: TopicPage; sequence: number }) {
   const [params, setParams] = useSearchParams();
   const tabs = [{ key: "systems", label: "系统导航" }, { key: "tree", label: "业务能力树" }, { key: "flow", label: "业务流程" }] as const;
-  const view = tabs.find((item) => item.key === params.get("view"))?.key || "systems";
+  const view = tabs.find((item) => item.key === params.get("view"))?.key || (params.has("node") ? "tree" : "systems");
+  const change: SetMapContext = (patch, replace = false) => setParams((previous) => {
+    const next = new URLSearchParams(previous);
+    for (const [key, value] of Object.entries(patch)) {
+      if (value === null) next.delete(key);
+      else next.set(key, value);
+    }
+    return next;
+  }, { replace });
+  if (view === "tree" && !params.has("release")) {
+    const pinned = new URLSearchParams(params);
+    pinned.set("release", String(sequence));
+    return <Navigate replace to={{ search: "?" + pinned }} />;
+  }
   return <>
     <PageHeader title={page.topic.title} description={page.topic.scope}
       eyebrow={<Link to={mapHref("atlas", sequence)}>业务地图</Link>} actions={<span className="quiet-label">探索发行 {sequence}</span>} />
     <Segmented aria-label="专题视图" value={view} options={tabs.map(({ key, label }) => ({ value: key, label }))}
-      onChange={(next) => setParams({ release: String(sequence), view: String(next) })} />
+      onChange={(next) => change({ release: String(sequence), view: next })} />
     {view === "systems" && <div className="v2-reading-stack">
       {page.groups.map((group) => <section className="workspace-panel" key={group.title}><h2>{group.title}</h2>
         {group.modules.map((module) => <details key={module.key}><summary>{module.title}</summary>
@@ -160,13 +217,7 @@ function TopicView({ page, sequence }: { page: TopicPage; sequence: number }) {
       </section>)}
       {!page.groups.length && <Feedback message="此专题暂无可读取的系统模块。" />}
     </div>}
-    {view === "tree" && <div className="v2-reading-stack">
-      {page.domains.map((domain) => <section className="workspace-panel" key={domain.key}>
-        <h2><span className="quiet-label">L0 </span>{domain.title}</h2><p>{domain.definition}</p>
-        <Tree nodes={domain.nodes} release={sequence} />
-      </section>)}
-      {!page.domains.length && <Feedback message="此专题暂无能力树。" />}
-    </div>}
+    {view === "tree" && <TopicCapabilities key={page.topic.key + "@" + sequence} page={page} sequence={sequence} params={params} change={change} />}
     {view === "flow" && <section className="workspace-panel v2-reading-stack"><h2>业务流程</h2>
       {page.flows.length ? <CardList cards={page.flows} release={sequence} /> : <Feedback message="此专题暂无可阅读的流程。" />}
     </section>}
@@ -194,10 +245,58 @@ function MapScreen() {
   </>}</ReadResult>;
 }
 
-function RelatedLinks({ entries, release }: { entries: Related[]; release: number }) {
+function DomainAt({ sequence, code }: { sequence: string; code: string }) {
+  const state = useReading<DomainPage>(`/releases/${encodeURIComponent(sequence)}/domains/${encodeURIComponent(code)}`);
+  const { state: locationState } = useLocation();
+  const [params, setParams] = useSearchParams();
+  const type = params.get("type");
+  return <ReadResult state={state}>{(domain) => {
+    const types = [...new Set(domain.cards.map((card) => card.type))];
+    const selected = domain.cards.filter((card) => !type || card.type === type);
+    return <>
+      <PageHeader title={domain.title} description={domain.definition} eyebrow={<ReadingOrigin release={domain.sequence} />}
+        actions={<span className="quiet-label">L0 业务领域 · 发行 {domain.sequence}</span>} />
+      <div className="domain-content">
+        <div>
+          <div className="section-head"><h2>领域知识</h2>
+            <Select aria-label="筛选知识类型" value={type ?? ""} virtual={false} options={[
+              { value: "", label: "全部类型" }, ...types.map((value) => ({ value, label: TYPE[value] || value })),
+            ]} onChange={(value) => setParams((previous) => {
+              const next = new URLSearchParams(previous);
+              if (value) next.set("type", value);
+              else next.delete("type");
+              return next;
+            }, { replace: true, state: locationState })} />
+          </div>
+          {selected.length ? <CardList cards={selected} release={domain.sequence} fromReading={locationState?.fromReading} />
+            : <Feedback message="当前范围暂无可阅读的知识。" />}
+        </div>
+        <aside className="side-info">
+          <h2>建设缺口</h2>
+          {domain.gaps.length ? <ul>{domain.gaps.map((gap, index) => <li key={index}>{gap}</li>)}</ul> : <p>暂无登记的目录缺口。</p>}
+          <h2>收录专题</h2>
+          <ul className="v2-reading-list">{domain.topics.map((topic) => <li key={topic.key}>
+            <Link to={mapHref(topic.key, domain.sequence, "tree")}>{topic.title}</Link>
+          </li>)}</ul>
+        </aside>
+      </div>
+    </>;
+  }}</ReadResult>;
+}
+
+function DomainScreen() {
+  const { code = "" } = useParams();
+  const [params] = useSearchParams();
+  const release = params.get("release");
+  const head = useReading<MapPage>("/maps/atlas", release === null);
+  if (release !== null) return <DomainAt code={code} sequence={release} />;
+  return <ReadResult state={head}>{(page) => <Navigate replace to={`?release=${page.sequence}`} />}</ReadResult>;
+}
+
+function RelatedLinks({ entries, release, fromReading }: { entries: Related[]; release: number; fromReading?: string }) {
   return <ul className="v2-reading-list">
     {entries.map((entry, index) => <li key={`${entry.id}@${entry.version}:${entry.type}:${index}`}>
-      <Link to={knowledgeHref(entry, release)}>{entry.title}</Link>
+      <Link to={knowledgeHref(entry, release)} state={fromReading ? { fromReading } : undefined}>{entry.title}</Link>
       <small>{entry.outgoing ? "下游" : "上游"} · {relationType[entry.type] || entry.type} · v{entry.version}</small>
       {entry.reason && <p>{entry.reason}</p>}
     </li>)}
@@ -269,7 +368,7 @@ function Content({ entry }: { entry: Detail }) {
   const otherVersions = entry.versions.filter((item) => item.version !== version);
   return <>
     <PageHeader title={entry.title} description={entry.summary}
-      eyebrow={<Link to={mapHref("atlas", sequence)}>业务地图</Link>}
+      eyebrow={<ReadingOrigin release={sequence} />}
       actions={<span className="quiet-label">{TYPE[entry.type] || entry.type} · v{version} · 发行 {sequence}</span>} />
     <div className="v2-reading-stack">
       {entry.flow && <FlowSteps flow={entry.flow} release={sequence} key={sequence + ":" + knowledgeId + "@" + version} />}
@@ -330,6 +429,7 @@ export default function BrowserReading() {
       <Routes>
         <Route path="/map" element={<Navigate replace to="/map/atlas" />} />
         <Route path="/map/:topic" element={<MapScreen />} />
+        <Route path="/domains/:code" element={<DomainScreen />} />
         <Route path="/knowledge/:id/:version" element={<KnowledgeScreen />} />
         <Route path="*" element={<Feedback error message="请提供专题或精确知识版本。" />} />
       </Routes>
