@@ -292,6 +292,7 @@ class AuthorityApi {
                             .requestMatchers(HttpMethod.POST, MEMBER_BATCH).hasAuthority(READ_SCOPE)
                             .requestMatchers(HttpMethod.POST, IssuedDraftBaseApi.PATH).access(AuthorizationManagers.anyOf(
                                 hasAuthority(IssuedDraftBaseApi.DRAFT_READ), hasAuthority(IssuedDraftBaseApi.DRAFT_WRITE)))
+                            .requestMatchers(HttpMethod.POST, ContentTaskDeliveryApi.PATH).hasAuthority(IssuedDraftBaseApi.DRAFT_WRITE)
                             .requestMatchers(HttpMethod.POST, GovernanceApi.WITHDRAW_PATH).hasAuthority(GovernanceApi.WITHDRAW_SCOPE)
                             .requestMatchers(HttpMethod.POST, GovernanceApi.DECISION_PATH).hasAuthority(GovernanceApi.DECISION_SCOPE)
                             .requestMatchers(HttpMethod.POST, GovernanceApi.RELEASE_PATH).hasAuthority(GovernanceApi.RELEASE_SCOPE)

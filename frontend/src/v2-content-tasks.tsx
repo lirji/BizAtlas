@@ -1,0 +1,278 @@
+import { useRef } from "react";
+import { Alert, Button, Form, Input, InputNumber, Select, Space, Tag } from "antd";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link, useSearchParams } from "react-router";
+import { ApiProblem, refLink } from "./api";
+import { Feedback, Load, PageHeader, TableScroll } from "./components/presentation";
+import type { Content, DraftTopic } from "./draft-fields";
+import { TYPE } from "./explore";
+
+const root = "/governance/content-tasks";
+const draftsPath = "/governance/drafts";
+const catalogPath = "/governance/draft-catalog";
+const maxExact = 4_294_967_295;
+const maxBatch = 8;
+const queryKey = (path: string) => ["v2-governance", path];
+const kinds = { GAP: "补齐知识缺口", QUALITY: "质量整改" };
+const statuses: Record<string, string> = { OPEN: "待处理", RUNNING: "处理中", DONE: "已验收", CANCELLED: "已取消", FAILED: "处理失败" };
+const actions: Record<string, string> = {
+  PRODUCTION_TASK_CREATE: "登记任务", PRODUCTION_TASK_EDIT: "修改任务", PRODUCTION_TASK_START: "开始处理",
+  PRODUCTION_TASK_ATTACH: "关联工作草稿", PRODUCTION_TASK_COMPLETE: "登记验收",
+};
+const taskMessages: Record<string, string> = {
+  PRODUCTION_TASK_INVALID: "请检查任务及所填字段。",
+  PRODUCTION_TASK_CLASSIFICATION: "草稿或知识分类与任务要求不符。",
+  PRODUCTION_TASK_FORBIDDEN: "当前账号没有处理此任务的权限。",
+  PRODUCTION_TASK_MISSING: "任务或该发行模块中的精确知识当前不可用。",
+  PRODUCTION_TASK_CONFLICT: "任务、命令或草稿修订已变化，请核对现有记录。",
+  PRODUCTION_TASK_UNAVAILABLE: "任务或权威服务暂时不可用，请重试原操作。",
+};
+const typeOptions = Object.entries(TYPE).map(([value, label]) => ({ value, label }));
+
+type Kind = keyof typeof kinds;
+interface Input { title: string; kind: Kind; note?: string }
+interface Target { type: string; topic: string; domain: string }
+interface BatchInput { topic: string; domain: string; note?: string; items: { title: string; type: string }[] }
+interface Task {
+  id: number; title: string; kind: Kind; status: string; revision: number; note?: string; batch?: string;
+  target?: Target; draftId?: string; draftRevision?: number; deliveryRecorded: boolean;
+}
+interface Detail {
+  task: Task;
+  delivery?: { release: number; module: string; ref: { id: string; version: number } };
+  history: { id: number; action: string; revision: number; status: string; occurredAt: string }[];
+}
+interface Draft { id: string; revision: number; content: Content }
+interface Acceptance { release: number; module: string; card: string; version: number }
+type Method = "POST" | "PUT";
+interface Transport {
+  request: <T>(path: string, init?: RequestInit) => Promise<T>;
+  write: <T>(path: string, method: Method, payload: object, key: string) => Promise<T>;
+}
+
+function currentStatus(task: Task) {
+  return task.status === "DONE" && !task.deliveryRecorded ? "待验收" : statuses[task.status];
+}
+
+function useRead<T>(transport: Transport, path: string, enabled = true) {
+  return useQuery<T, ApiProblem>({
+    queryKey: queryKey(path), queryFn: ({ signal }) => transport.request(path, { signal }),
+    enabled, retry: false, gcTime: 0, refetchOnWindowFocus: false,
+  });
+}
+
+function useTaskCommand(transport: Transport) {
+  const last = useRef<{ signature: string; key: string }>(null);
+  return <T,>(path: string, method: Method, payload: object) => {
+    const signature = method + path + JSON.stringify(payload);
+    if (last.current?.signature !== signature) last.current = { signature, key: crypto.randomUUID() };
+    return transport.write<T>(path, method, payload, last.current.key);
+  };
+}
+
+function Failure({ error, retry }: { error: Error | null; retry?: () => void }) {
+  if (!error) return null;
+  const message = error instanceof ApiProblem ? taskMessages[error.code] || error.message : error.message;
+  return <Alert type="error" showIcon title={message}
+    action={retry && <Button onClick={retry}>重新读取任务</Button>} />;
+}
+
+export function V2ContentTasks(transport: Transport) {
+  const [params, setParams] = useSearchParams();
+  const task = params.get("task");
+  const batch = params.get("batch");
+  const isBatchForm = params.get("create") === "batch";
+  const list = useRead<Task[]>(transport, root);
+  const selected = useRead<Detail>(transport, root + "/" + encodeURIComponent(task || ""), !!task);
+  const grouped = useRead<Task[]>(transport, root + "/batches/" + encodeURIComponent(batch || ""), !!batch);
+  const api = useTaskCommand(transport);
+  const client = useQueryClient();
+  const initial: Input = { kind: params.get("kind") === "QUALITY" ? "QUALITY" : "GAP",
+    title: params.get("title")?.slice(0, 240) || "", note: params.get("note")?.slice(0, 2000) || "" };
+  const create = useMutation({
+    mutationFn: (input: Input) => api<Detail>(root, "POST", input),
+    onSuccess: (detail) => {
+      client.setQueryData(queryKey(root + "/" + detail.task.id), detail);
+      void client.invalidateQueries({ queryKey: queryKey(root) });
+      setParams({ task: String(detail.task.id) });
+    },
+  });
+
+  function show(id: number) {
+    setParams(batch ? { batch, task: String(id) } : { task: String(id) });
+  }
+
+  return <div className="workspace-stack">
+    <PageHeader title="知识生产工作台" description="登记、处理和验收本人负责的知识建设任务。"
+      actions={<Space wrap><Link to="/manage">知识管理</Link><Link to="/manage/imports">批量导入知识</Link></Space>} />
+    {list.isError ? <Failure error={list.error} retry={() => void list.refetch()} /> : list.isPending ? <Load state={list}>{() => null}</Load> :
+      <>
+        <section className="workspace-panel">
+          <Space wrap>
+            <Button type={isBatchForm ? "default" : "primary"} onClick={() => setParams({})}>单项登记</Button>
+            <Button type={isBatchForm ? "primary" : "default"} onClick={() => setParams({ create: "batch" })}>批量登记</Button>
+          </Space>
+          {isBatchForm ? <BatchForm {...transport} onCreated={(id) => setParams({ batch: id })} /> :
+            <Form name="create-content-task" key={initial.title + initial.note + initial.kind} layout="vertical" initialValues={initial}
+              onFinish={(values: Input) => create.mutate(values)}>
+              <div className="workspace-columns">
+                <Form.Item name="title" label="任务标题" rules={[{ required: true, whitespace: true }]}><Input maxLength={240} /></Form.Item>
+                <Form.Item name="kind" label="任务类型" rules={[{ required: true }]}><Select
+                  options={Object.entries(kinds).map(([value, label]) => ({ value, label }))} /></Form.Item>
+              </div>
+              <Form.Item name="note" label="建设说明"><Input.TextArea rows={3} maxLength={2000} /></Form.Item>
+              <Button type="primary" htmlType="submit" loading={create.isPending}>创建任务</Button>
+            </Form>}
+          <Failure error={create.error} />
+        </section>
+        {batch && <section className="workspace-panel">
+          <h2>批次任务</h2>
+          <Load state={grouped}>{(items) => <TaskRows items={items} show={show} />}</Load>
+        </section>}
+        {task && <section className="workspace-panel">
+          <h2>任务详情和验收</h2>
+          <Load state={selected}>{(detail) => <TaskPane key={detail.task.id + "@" + detail.task.revision}
+            {...transport} detail={detail} refresh={() => void selected.refetch()} />}</Load>
+        </section>}
+        <section className="workspace-panel">
+          <h2>我的任务</h2>
+          <TaskRows items={list.data} show={show} openBatch={(key) => setParams({ batch: key })} />
+        </section>
+      </>}
+  </div>;
+}
+
+function TaskRows({ items, show, openBatch }: { items: Task[]; show: (id: number) => void; openBatch?: (key: string) => void }) {
+  if (!items.length) return <Feedback message="当前还没有知识建设任务。" />;
+  return <TableScroll label="建设任务">
+    <table className="workspace-table">
+      <thead><tr><th scope="col">任务</th><th scope="col">状态</th><th scope="col">操作</th></tr></thead>
+      <tbody>{items.map((task) => <tr key={task.id}>
+        <td><strong>{task.title}</strong><p>{kinds[task.kind]}</p></td>
+        <td><Tag>{currentStatus(task)}</Tag>{task.draftId && <p>已关联草稿</p>}</td>
+        <td><Space wrap><Button onClick={() => show(task.id)}>查看任务</Button>
+          {task.batch && openBatch && <Button onClick={() => openBatch(task.batch!)}>查看所属批次</Button>}</Space></td>
+      </tr>)}</tbody>
+    </table>
+  </TableScroll>;
+}
+
+function BatchForm({ onCreated, ...transport }: Transport & { onCreated: (id: string) => void }) {
+  const [form] = Form.useForm<BatchInput>();
+  const topic = Form.useWatch("topic", form);
+  const catalog = useRead<DraftTopic[]>(transport, catalogPath);
+  const client = useQueryClient();
+  const command = useTaskCommand(transport);
+  const mutation = useMutation({
+    mutationFn: (values: BatchInput) => command<Task[]>(root + "/batches", "POST", { ...values, kind: "GAP" }),
+    onSuccess: (items) => {
+      if (items[0]?.batch) onCreated(items[0].batch);
+      void client.invalidateQueries({ queryKey: queryKey(root) });
+    },
+  });
+  return <Load state={catalog}>{(topics) => <Form name="create-content-task-batch" form={form} layout="vertical" initialValues={{ items: [{}, {}] }}
+    onFinish={(values: BatchInput) => mutation.mutate(values)}>
+    <div className="workspace-columns">
+      <Form.Item name="topic" label="批次专题" rules={[{ required: true }]}>
+        <Select options={topics.map(({ key, title }) => ({ value: key, label: title }))}
+          onChange={() => form.setFieldValue("domain", undefined)} showSearch optionFilterProp="label" />
+      </Form.Item>
+      <Form.Item name="domain" label="批次领域" rules={[{ required: true }]}>
+        <Select disabled={!topic} options={topics.find(({ key }) => key === topic)?.domains.map(({ code, title }) => ({
+          value: code, label: title,
+        }))} showSearch optionFilterProp="label" />
+      </Form.Item>
+    </div>
+    <Form.Item name="note" label="批次共用说明"><Input.TextArea rows={2} maxLength={2000} /></Form.Item>
+    <Form.List name="items">{(fields, { add, remove }) => <>
+      {fields.map(({ key, name }) => <div className="workspace-columns" key={key}>
+        <Form.Item name={[name, "title"]} label={`任务标题 ${name + 1}`} rules={[{ required: true, whitespace: true }]}>
+          <Input maxLength={240} />
+        </Form.Item>
+        <Form.Item name={[name, "type"]} label={`知识类型 ${name + 1}`} rules={[{ required: true }]}>
+          <Select options={typeOptions} showSearch optionFilterProp="label" />
+        </Form.Item>
+        {fields.length > 2 && <Button onClick={() => remove(name)}>移除该任务</Button>}
+      </div>)}
+      <Space wrap><Button onClick={() => add({})} disabled={fields.length >= maxBatch}>添加任务</Button>
+        <Button type="primary" htmlType="submit" loading={mutation.isPending}>登记批次</Button></Space>
+    </>}</Form.List>
+    <Failure error={mutation.error} />
+  </Form>}</Load>;
+}
+
+function TaskPane({ detail, refresh, ...transport }: Transport & { detail: Detail; refresh: () => void }) {
+  const { task } = detail;
+  const path = root + "/" + task.id;
+  const client = useQueryClient();
+  const command = useTaskCommand(transport);
+  const editable = task.status === "OPEN" || task.status === "RUNNING";
+  const awaitingAcceptance = editable || task.status === "DONE" && !task.deliveryRecorded;
+  const drafts = useRead<{ items: Draft[] }>(transport, draftsPath, editable);
+  const readyDrafts = drafts.data?.items.filter(({ content }) => !task.target ||
+    task.target.type === content.type && task.target.topic === content.topic && task.target.domain === content.domain) || [];
+  const mutation = useMutation({
+    mutationFn: (input: { suffix: string; method?: Method; data?: object }) => command<Detail>(path + input.suffix, input.method || "POST",
+      { ...input.data, revision: task.revision }),
+    onSuccess: (saved) => {
+      client.setQueryData(queryKey(path), saved);
+      void client.invalidateQueries({ queryKey: queryKey(root) });
+      if (task.batch) void client.invalidateQueries({ queryKey: queryKey(root + "/batches/" + task.batch) });
+    },
+  });
+  return <div className="workspace-stack">
+    <div className="context-band"><strong>{task.title}</strong><Tag>{currentStatus(task)}</Tag><span>修订 {task.revision}</span></div>
+    {task.target && <p>{TYPE[task.target.type]} · {task.target.topic} · {task.target.domain}</p>}
+    {task.status === "OPEN" && <Space><Button type="primary" disabled={mutation.isPending}
+      onClick={() => mutation.mutate({ suffix: "/start" })}>开始处理</Button></Space>}
+    {editable ? <>
+      <Form name="edit-content-task" layout="vertical" initialValues={{ title: task.title, note: task.note }}
+        onFinish={(values: { title: string; note?: string }) => mutation.mutate({ suffix: "", method: "PUT", data: values })}>
+        <Form.Item name="title" label="修改任务标题" rules={[{ required: true, whitespace: true }]}><Input maxLength={240} /></Form.Item>
+        <Form.Item name="note" label="修改建设说明"><Input.TextArea rows={3} maxLength={2000} /></Form.Item>
+        <Button htmlType="submit" disabled={mutation.isPending}>保存修改</Button>
+      </Form>
+      <section className="preview-section">
+        <h3>工作草稿</h3>
+        <Space wrap><Link to="/manage/new" target="_blank" rel="noopener">新建工作草稿</Link>
+          <Button disabled={drafts.isFetching} onClick={() => void drafts.refetch()}>刷新草稿</Button></Space>
+        <Failure error={drafts.error} />
+        {!drafts.isPending && !readyDrafts.length && <Feedback message="没有符合任务条件的本人工作草稿。" />}
+        {!!readyDrafts.length && <Form name="attach-content-task-draft" layout="vertical" onFinish={({ draftId }: { draftId: string }) => {
+          const selected = readyDrafts.find(({ id }) => id === draftId);
+          if (selected) mutation.mutate({ suffix: "/draft", data: { draftId, draftRevision: selected.revision } });
+        }}>
+          <Form.Item name="draftId" label="选择工作草稿" rules={[{ required: true }]}><Select showSearch optionFilterProp="label"
+            options={readyDrafts.map(({ id, revision, content }) => ({ value: id, label: `${content.title} · 修订 ${revision}` }))} /></Form.Item>
+          <Button htmlType="submit" disabled={mutation.isPending}>关联草稿修订</Button>
+        </Form>}
+      </section>
+    </> : task.note && <p>{task.note}</p>}
+    {awaitingAcceptance && <section className="preview-section">
+        <h3>探索发行验收</h3>
+        <p>从已授权的业务地图和知识详情核对发行、模块及知识版本。</p>
+        <Form name="complete-content-task" layout="vertical" onFinish={(data: Acceptance) => mutation.mutate({ suffix: "/complete", data })}>
+          <div className="workspace-columns">
+            <Form.Item name="release" label="探索发行序号" rules={[{ required: true }]}><InputNumber min={1} max={maxExact} precision={0} /></Form.Item>
+            <Form.Item name="module" label="模块标识" rules={[{ required: true }]}><Input maxLength={191} /></Form.Item>
+            <Form.Item name="card" label="知识标识" rules={[{ required: true }]}><Input maxLength={191} /></Form.Item>
+            <Form.Item name="version" label="知识版本" rules={[{ required: true }]}><InputNumber min={1} max={maxExact} precision={0} /></Form.Item>
+          </div>
+          <Button type="primary" htmlType="submit" disabled={mutation.isPending}>核验并登记交付</Button>
+        </Form>
+      </section>}
+    {task.draftId && <Link to={`/manage/${task.draftId}`}>打开已关联工作草稿{task.draftRevision && ` · 关联修订 ${task.draftRevision}`}</Link>}
+    {detail.delivery ? <Link to={refLink(detail.delivery.ref, detail.delivery.release)}>
+      查看 R{detail.delivery.release} 交付 · {detail.delivery.ref.id}@{detail.delivery.ref.version}
+    </Link> : task.deliveryRecorded && <Feedback message="交付记录已保存，精确知识当前不可用。" />}
+    <Failure error={mutation.error} retry={refresh} />
+    <section>
+      <h3>操作历史</h3>
+      {detail.history.length ? <TableScroll label="任务操作历史"><table className="workspace-table">
+        <thead><tr><th scope="col">操作</th><th scope="col">修订</th><th scope="col">状态</th><th scope="col">时间</th></tr></thead>
+        <tbody>{detail.history.map((entry) => <tr key={entry.id}><td>{actions[entry.action]}</td><td>{entry.revision}</td>
+          <td>{statuses[entry.status]}</td><td><time dateTime={entry.occurredAt}>{new Date(entry.occurredAt).toLocaleString("zh-CN")}</time></td></tr>)}</tbody>
+      </table></TableScroll> : <Feedback message="当前任务没有可读取的操作历史。" />}
+    </section>
+  </div>;
+}

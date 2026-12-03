@@ -1,0 +1,141 @@
+package bizatlas.v2.production.interfaces;
+
+import java.util.List;
+
+import bizatlas.contract.error.BusinessException;
+import bizatlas.contract.error.BusinessHttpStatus;
+import bizatlas.v2.production.application.ContentTaskErrorCode;
+import bizatlas.v2.production.application.ContentTasks;
+import bizatlas.v2.production.application.ContentTasks.Detail;
+import bizatlas.v2.production.application.ContentTasks.Summary;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.dao.DataAccessException;
+import org.springframework.http.CacheControl;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.transaction.TransactionException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+import tools.jackson.core.JacksonException;
+
+/** 建设任务从登记到精确发行验收都以当前责任人身份处理。 */
+@RestController
+@RequestMapping(ContentTaskApi.ROOT)
+@ConditionalOnProperty(name = "bizatlas.production.draft-write-enabled", havingValue = "true")
+class ContentTaskApi {
+    static final String ROOT = "/api/v2/production/content-tasks";
+    static final String TASK = "/{id:[0-9]+}";
+    static final String BATCHES = "/batches";
+    static final String BATCH = BATCHES + "/{batch}";
+    static final String START = TASK + "/start";
+    static final String DRAFT = TASK + "/draft";
+    static final String COMPLETE = TASK + "/complete";
+    private static final String COMMAND = "Idempotency-Key";
+    private final ContentTasks tasks;
+
+    ContentTaskApi(ContentTasks tasks) {
+        this.tasks = tasks;
+    }
+
+    /** 回读本人任务，不按调用方传入的责任人查询。 */
+    @GetMapping
+    ResponseEntity<List<Summary>> list(@AuthenticationPrincipal Jwt caller, @RequestParam(required = false) String workspace) {
+        DraftReadApi.validateWorkspace(workspace);
+        return response(tasks.list(DraftReadApi.identity(caller), workspace));
+    }
+
+    /** 返回当前修订、操作历史及授权后仍可用的交付。 */
+    @GetMapping(TASK)
+    ResponseEntity<Detail> detail(@AuthenticationPrincipal Jwt caller, @RequestParam(required = false) String workspace,
+                                  @PathVariable long id) {
+        DraftReadApi.validateWorkspace(workspace);
+        return response(tasks.detail(DraftReadApi.identity(caller), workspace, id));
+    }
+
+    /** 使用由调用者保留的稳定命令键登记任务。 */
+    @PostMapping
+    ResponseEntity<Detail> create(@AuthenticationPrincipal Jwt caller, @RequestParam(required = false) String workspace,
+                                  @RequestHeader(COMMAND) String command, @RequestBody ContentTasks.Input input) {
+        DraftReadApi.validateWorkspace(workspace);
+        return response(tasks.create(DraftReadApi.identity(caller), workspace, command, input));
+    }
+
+    @PostMapping(BATCHES)
+    ResponseEntity<List<Summary>> createBatch(@AuthenticationPrincipal Jwt caller, @RequestParam(required = false) String workspace,
+                                              @RequestHeader(COMMAND) String command, @RequestBody ContentTasks.Batch input) {
+        DraftReadApi.validateWorkspace(workspace);
+        return response(tasks.createBatch(DraftReadApi.identity(caller), workspace, command, input));
+    }
+
+    @GetMapping(BATCH)
+    ResponseEntity<List<Summary>> batch(@AuthenticationPrincipal Jwt caller, @RequestParam(required = false) String workspace,
+                                        @PathVariable String batch) {
+        DraftReadApi.validateWorkspace(workspace);
+        return response(tasks.batch(DraftReadApi.identity(caller), workspace, batch));
+    }
+
+    @PutMapping(TASK)
+    ResponseEntity<Detail> edit(@AuthenticationPrincipal Jwt caller, @RequestParam(required = false) String workspace,
+                                @PathVariable long id, @RequestHeader(COMMAND) String command, @RequestBody ContentTasks.Edit input) {
+        DraftReadApi.validateWorkspace(workspace);
+        return response(tasks.edit(DraftReadApi.identity(caller), workspace, id, command, input));
+    }
+
+    @PostMapping(START)
+    ResponseEntity<Detail> start(@AuthenticationPrincipal Jwt caller, @RequestParam(required = false) String workspace,
+                                 @PathVariable long id, @RequestHeader(COMMAND) String command, @RequestBody ContentTasks.Revision input) {
+        DraftReadApi.validateWorkspace(workspace);
+        return response(tasks.start(DraftReadApi.identity(caller), workspace, id, command, input));
+    }
+
+    @PostMapping(DRAFT)
+    ResponseEntity<Detail> attach(@AuthenticationPrincipal Jwt caller, @RequestParam(required = false) String workspace,
+                                  @PathVariable long id, @RequestHeader(COMMAND) String command, @RequestBody ContentTasks.Attach input) {
+        DraftReadApi.validateWorkspace(workspace);
+        return response(tasks.attach(DraftReadApi.identity(caller), workspace, id, command, input));
+    }
+
+    @PostMapping(COMPLETE)
+    ResponseEntity<Detail> complete(@AuthenticationPrincipal Jwt caller, @RequestParam(required = false) String workspace,
+                                    @PathVariable long id, @RequestHeader(COMMAND) String command, @RequestBody ContentTasks.Complete input) {
+        DraftReadApi.validateWorkspace(workspace);
+        return response(tasks.complete(DraftReadApi.identity(caller), workspace, id, command, input));
+    }
+
+    @ExceptionHandler(BusinessException.class)
+    ResponseEntity<ProblemDetail> business(BusinessException failure) {
+        if (failure.error() instanceof ContentTaskErrorCode reason) return problem(reason);
+        var reason = switch (failure.error().category()) {
+            case AUTHORIZATION -> ContentTaskErrorCode.FORBIDDEN;
+            case NOT_FOUND -> ContentTaskErrorCode.MISSING;
+            case CONFLICT -> ContentTaskErrorCode.CONFLICT;
+            default -> ContentTaskErrorCode.UNAVAILABLE;
+        };
+        return problem(reason);
+    }
+
+    @ExceptionHandler({DataAccessException.class, TransactionException.class, JacksonException.class})
+    ResponseEntity<ProblemDetail> unavailable() { return problem(ContentTaskErrorCode.UNAVAILABLE); }
+
+    private static <T> ResponseEntity<T> response(T body) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(body);
+    }
+
+    private static ResponseEntity<ProblemDetail> problem(ContentTaskErrorCode error) {
+        int status = BusinessHttpStatus.resolve(error);
+        var detail = ProblemDetail.forStatusAndDetail(HttpStatus.valueOf(status), error.message());
+        detail.setProperty("code", error.code());
+        return ResponseEntity.status(status).cacheControl(CacheControl.noStore()).body(detail);
+    }
+}

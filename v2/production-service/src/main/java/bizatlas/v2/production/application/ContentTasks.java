@@ -1,0 +1,405 @@
+package bizatlas.v2.production.application;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
+import java.util.UUID;
+import java.util.function.UnaryOperator;
+import java.util.regex.Pattern;
+
+import bizatlas.contract.error.BusinessException;
+import bizatlas.draft.DraftContentRules;
+import bizatlas.v2.production.application.ContentTaskStore.NewTask;
+import bizatlas.v2.production.application.ContentTaskStore.Row;
+import bizatlas.v2.production.application.DraftReadStore.Scope;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.stereotype.Service;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
+
+/** 作者任务、工作稿移交和探索发行验收的实际用例，状态变更与命令回执原子写入。 */
+@Service
+@ConditionalOnProperty(name = "bizatlas.production.draft-write-enabled", havingValue = "true")
+public class ContentTasks {
+    private static final int MAX_BATCH = 8;
+    private static final int MAX_TITLE = 240;
+    private static final int MAX_NOTE = 2000;
+    private static final int MAX_KEY = 191;
+    private static final long MAX_EXACT = 0xffff_ffffL;
+    private static final Pattern KNOWLEDGE_ID = Pattern.compile("[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+");
+    private static final Pattern MODULE = Pattern.compile("module\\.[a-z][a-z0-9-]*(?:\\.[a-z][a-z0-9-]*)+");
+    private static final String AUDIT_PREFIX = "content-task:";
+    private static final String BATCH_PREFIX = "content-task-batch:";
+    private final DraftSaves drafts;
+    private final DraftReads visibleDrafts;
+    private final DraftReadStore reading;
+    private final ContentTaskStore store;
+    private final ContentTaskEvidence evidence;
+    private final ObjectMapper json;
+
+    ContentTasks(DraftSaves drafts, DraftReads visibleDrafts, DraftReadStore reading, ContentTaskStore store,
+                 ContentTaskEvidence evidence, ObjectMapper json) {
+        this.drafts = drafts;
+        this.visibleDrafts = visibleDrafts;
+        this.reading = reading;
+        this.store = store;
+        this.evidence = evidence;
+        this.json = json;
+    }
+
+    /** 日常任务列表只投影作者本人，避免为未展开的交付记录读取权威内容。 */
+    public List<Summary> list(DraftCaller caller, String workspace) {
+        return drafts.withWriter(caller, workspace, scope -> store.latest(scope).stream().map(this::summary).toList());
+    }
+
+    /** 打开任务时重新查询已登记的发行引用，撤回或失权会隐藏具体链接。 */
+    public Detail detail(DraftCaller caller, String workspace, long id) {
+        var current = drafts.withWriter(caller, workspace, scope -> snapshot(scope, id));
+        var receipt = current.delivery();
+        boolean visible = receipt != null && current.referenceScope()
+                && evidence.verify(caller, receipt, current.summary().target()) == ContentTaskEvidence.Decision.VERIFIED;
+        if (receipt != null) {
+            // 两个服务使用各自事务。权威调用结束后重新确认本地任务和责任人仍为同一版本。
+            drafts.withWriter(caller, workspace, scope -> {
+                if (require(scope, id).revision() != current.summary().revision()) throw fail(ContentTaskErrorCode.CONFLICT);
+                return Boolean.TRUE;
+            });
+        }
+        return new Detail(current.summary(), visible ? receipt : null, current.history());
+    }
+
+    /** 同命令、同内容返回原任务，不重复登记。 */
+    public Detail create(DraftCaller caller, String workspace, String command, Input input) {
+        String key = uuid(command);
+        var normalized = checked(input);
+        byte[] hash = digest(normalized);
+        long id = drafts.withWriter(caller, workspace, scope -> {
+            var previous = previous(scope, Action.CREATE, key, hash);
+            if (previous != null) return Long.parseLong(previous.result());
+            var row = insert(scope, normalized, null, null);
+            audit(scope, Action.CREATE, key, hash, target(row.id()), String.valueOf(row.id()), row);
+            return row.id();
+        });
+        return detail(caller, workspace, id);
+    }
+
+    /** 整批登记与审计同一事务，已提交的批次可从原命令键打开。 */
+    public List<Summary> createBatch(DraftCaller caller, String workspace, String command, Batch input) {
+        String key = uuid(command);
+        var items = checkedBatch(input);
+        byte[] hash = digest(items);
+        return drafts.withWriter(caller, workspace, scope -> {
+            var previous = previous(scope, Action.BATCH, key, hash);
+            if (previous != null) return requireBatch(scope, key);
+            var legacy = store.batch(scope, key);
+            if (!legacy.isEmpty()) {
+                var original = legacy.stream().map(this::summary)
+                        .map(row -> new Specification(new Input(row.kind(), row.title(), row.note()), row.target())).toList();
+                if (!original.equals(items)) throw fail(ContentTaskErrorCode.CONFLICT);
+                requireOne(store.audit(scope, Action.BATCH.code, key, hash, BATCH_PREFIX + key, key, "{}"));
+                return legacy.stream().map(this::summary).toList();
+            }
+            for (var specification : items) classification(scope, specification.target());
+            for (var specification : items) {
+                var row = insert(scope, specification.input(), key, specification.target());
+                audit(scope, Action.CREATE, null, null, target(row.id()), String.valueOf(row.id()), row);
+            }
+            requireOne(store.audit(scope, Action.BATCH.code, key, hash, BATCH_PREFIX + key, key, "{}"));
+            return requireBatch(scope, key);
+        });
+    }
+
+    /** 从已登记的批次恢复，不试图重新创建或处理已经保存的子任务。 */
+    public List<Summary> batch(DraftCaller caller, String workspace, String batch) {
+        String key = uuid(batch);
+        return drafts.withWriter(caller, workspace, scope -> requireBatch(scope, key));
+    }
+
+    /** 工作中允许修改标题及说明，保留原批次、目标和既有关联。 */
+    public Detail edit(DraftCaller caller, String workspace, long id, String command, Edit input) {
+        var fields = checked(new Input(Kind.GAP.code, input.title(), input.note()));
+        return mutate(caller, workspace, id, uuid(command), Action.EDIT, input.revision(), digest(List.of(id, input.revision(), fields)),
+                row -> {
+                    editable(row);
+                    var data = object(row.input());
+                    data.put("title", fields.title()).put("note", fields.note());
+                    return changed(row, fields.title(), row.status(), data.toString(), row.result());
+                });
+    }
+
+    /** 当前责任人从待办进入处理，状态同一次修订围栏更新。 */
+    public Detail start(DraftCaller caller, String workspace, long id, String command, Revision input) {
+        return mutate(caller, workspace, id, uuid(command), Action.START, input.revision(), digest(List.of(id, input)),
+                row -> {
+                    if (!State.OPEN.is(row.status())) throw fail(ContentTaskErrorCode.CONFLICT);
+                    return changed(row, row.title(), State.RUNNING.code, row.input(), row.result());
+                });
+    }
+
+    /** 固定作者拥有的当前工作稿修订，任务与工作稿各自保留用途和独立审核流程。 */
+    public Detail attach(DraftCaller caller, String workspace, long id, String command, Attach input) {
+        String key = uuid(command);
+        String draftId = uuid(input.draftId());
+        if (input.draftRevision() < 1) throw fail(ContentTaskErrorCode.INVALID);
+        byte[] hash = digest(List.of(id, input));
+        if (!prepare(caller, workspace, id, key, Action.ATTACH, input.revision(), hash).replay()) {
+            var visible = DraftSaves.requireReadable(visibleDrafts.detail(caller, workspace, draftId));
+            if (visible.draft().revision() != input.draftRevision()) throw fail(ContentTaskErrorCode.CONFLICT);
+            drafts.withWriter(caller, workspace, scope -> {
+                write(scope, id, key, Action.ATTACH, input.revision(), hash, row -> {
+                    editable(row);
+                    var draft = reading.draft(scope, draftId);
+                    if (draft == null || draft.revision() != input.draftRevision()) throw fail(ContentTaskErrorCode.CONFLICT);
+                    var target = readTarget(object(row.input()));
+                    if (target != null) draftTarget(target, draft);
+                    var result = object(row.result()).put("draftId", draftId).put("draftRevision", input.draftRevision());
+                    return changed(row, row.title(), State.RUNNING.code, row.input(), result.toString());
+                });
+                return Boolean.TRUE;
+            });
+        }
+        return detail(caller, workspace, id);
+    }
+
+    /** 登记探索发行的正式验收回执。权威核验在本地事务之外进行，写回再次检查任务修订。 */
+    public Detail complete(DraftCaller caller, String workspace, long id, String command, Complete input) {
+        String key = uuid(command);
+        var delivery = checkedDelivery(input.release(), input.module(), input.card(), input.version());
+        byte[] hash = digest(List.of(id, input));
+        var prepared = prepare(caller, workspace, id, key, Action.COMPLETE, input.revision(), hash);
+        if (prepared.replay()) return detail(caller, workspace, id);
+        if (!prepared.referenceScope()) throw fail(ContentTaskErrorCode.MISSING);
+        var previous = readDelivery(prepared.row());
+        if (previous != null && !previous.equals(delivery)) throw fail(ContentTaskErrorCode.CONFLICT);
+        requireVerified(evidence.verify(caller, delivery, readTarget(object(prepared.row().input()))));
+        if (previous != null) return detail(caller, workspace, id);
+        return mutate(caller, workspace, id, key, Action.COMPLETE, input.revision(), hash, row -> {
+            if (State.CANCELLED.is(row.status()) || State.FAILED.is(row.status())) throw fail(ContentTaskErrorCode.CONFLICT);
+            var result = object(row.result());
+            result.set("delivery", json.valueToTree(delivery));
+            return changed(row, row.title(), State.DONE.code, row.input(), result.toString());
+        });
+    }
+
+    private Preparation prepare(DraftCaller caller, String workspace, long id, String command, Action action, long revision, byte[] hash) {
+        return drafts.withWriter(caller, workspace, scope -> {
+            var row = require(scope, id);
+            boolean replay = previous(scope, action, command, hash) != null;
+            if (!replay) matching(row, revision);
+            return new Preparation(row, replay, DraftBaseLookup.REFERENCE_WORKSPACE.equals(scope.workspaceKey()));
+        });
+    }
+
+    private Detail mutate(DraftCaller caller, String workspace, long id, String command, Action action, long expected, byte[] hash,
+                          UnaryOperator<Row> update) {
+        drafts.withWriter(caller, workspace, scope -> {
+            write(scope, id, command, action, expected, hash, update);
+            return Boolean.TRUE;
+        });
+        return detail(caller, workspace, id);
+    }
+
+    private void write(Scope scope, long id, String command, Action action, long expected, byte[] hash, UnaryOperator<Row> update) {
+        var row = require(scope, id);
+        if (previous(scope, action, command, hash) != null) return;
+        matching(row, expected);
+        var next = update.apply(row);
+        if (store.change(scope, next, expected) != 1) throw fail(ContentTaskErrorCode.CONFLICT);
+        audit(scope, action, command, hash, target(id), String.valueOf(id), next);
+    }
+
+    private ContentTaskStore.CommandReceipt previous(Scope scope, Action action, String command, byte[] hash) {
+        var saved = store.command(scope, action.code, command);
+        if (saved != null && !saved.digest().equals(DraftExchange.hex(hash))) throw fail(ContentTaskErrorCode.CONFLICT);
+        return saved;
+    }
+
+    private void audit(Scope scope, Action action, String command, byte[] hash, String target, String result, Row row) {
+        String details = json.createObjectNode().put("revision", row.revision()).put("status", row.status()).toString();
+        requireOne(store.audit(scope, action.code, command, hash, target, result, details));
+    }
+
+    private Row insert(Scope scope, Input input, String batch, Target target) {
+        var data = json.valueToTree(input);
+        var payload = (ObjectNode) data;
+        if (batch != null) payload.put("batch", batch);
+        if (target != null) payload.set("target", json.valueToTree(target));
+        var task = new NewTask(scope, input.kind(), input.title(), payload.toString());
+        requireOne(store.create(task));
+        return require(scope, task.id());
+    }
+
+    private List<Summary> requireBatch(Scope scope, String key) {
+        var items = store.batch(scope, key);
+        if (items.isEmpty()) throw fail(ContentTaskErrorCode.MISSING);
+        return items.stream().map(this::summary).toList();
+    }
+
+    private Snapshot snapshot(Scope scope, long id) {
+        var row = require(scope, id);
+        return new Snapshot(summary(row), readDelivery(row), DraftBaseLookup.REFERENCE_WORKSPACE.equals(scope.workspaceKey()),
+                store.history(scope, target(id)).stream().map(item -> {
+                    var detail = object(item.details());
+                    return new History(item.id(), item.action(), detail.path("revision").asLong(), detail.path("status").asText(), item.occurredAt());
+                }).toList());
+    }
+
+    private Row require(Scope scope, long id) {
+        var row = store.task(scope, id);
+        if (row == null) throw fail(ContentTaskErrorCode.MISSING);
+        return row;
+    }
+
+    private Summary summary(Row row) {
+        var input = object(row.input());
+        var result = object(row.result());
+        String draftId = result.path("draftId").asText(null);
+        Long draftRevision = result.path("draftRevision").isIntegralNumber() ? result.path("draftRevision").asLong() : null;
+        return new Summary(row.id(), row.kind(), row.title(), row.status(), row.revision(), input.path("note").asText(""),
+                input.path("batch").asText(null), readTarget(input), draftId, draftRevision, result.path("delivery").isObject());
+    }
+
+    private static Target readTarget(ObjectNode input) {
+        var target = input.path("target");
+        return target.isObject() ? new Target(target.path("type").asText(), target.path("topic").asText(), target.path("domain").asText()) : null;
+    }
+
+    private Delivery readDelivery(Row row) {
+        var value = object(row.result()).path("delivery");
+        if (!value.isObject()) return null;
+        var ref = value.path("ref");
+        return checkedDelivery(value.path("release").asLong(), value.path("module").asText(), ref.path("id").asText(), ref.path("version").asLong());
+    }
+
+    private ObjectNode object(String content) {
+        if (content == null) return json.createObjectNode();
+        JsonNode input = json.readTree(content);
+        if (input instanceof ObjectNode result) return result;
+        throw fail(ContentTaskErrorCode.UNAVAILABLE);
+    }
+
+    private void draftTarget(Target expected, DraftReadStore.Draft draft) {
+        var body = object(draft.payload());
+        if (!expected.type().equals(draft.type()) || !expected.topic().equals(body.path("topic").asText())
+                || !expected.domain().equals(body.path("domain").asText())) {
+            throw fail(ContentTaskErrorCode.CLASSIFICATION);
+        }
+    }
+
+    private void classification(Scope scope, Target target) {
+        String payload = reading.classificationCatalog(scope);
+        if (payload == null || !json.readTree(payload).path("topics").path(target.topic()).path("domains").has(target.domain())) {
+            throw fail(ContentTaskErrorCode.CLASSIFICATION);
+        }
+    }
+
+    private List<Specification> checkedBatch(Batch input) {
+        if (input == null || input.items() == null || input.items().size() < 2 || input.items().size() > MAX_BATCH
+                || !present(input.topic(), MAX_KEY) || !present(input.domain(), MAX_KEY)) throw fail(ContentTaskErrorCode.INVALID);
+        var titles = new HashSet<String>();
+        var items = new ArrayList<Specification>();
+        for (var item : input.items()) {
+            if (item == null || item.type() == null) throw fail(ContentTaskErrorCode.INVALID);
+            var fields = checked(new Input(input.kind(), item.title(), input.note()));
+            if (!titles.add(fields.title().toLowerCase(Locale.ROOT))) throw fail(ContentTaskErrorCode.INVALID);
+            try {
+                DraftContentRules.expectedFields(item.type());
+            } catch (DraftContentRules.Invalid invalid) {
+                throw fail(ContentTaskErrorCode.INVALID);
+            }
+            items.add(new Specification(fields, new Target(item.type(), input.topic(), input.domain())));
+        }
+        return items;
+    }
+
+    private static Input checked(Input input) {
+        if (input == null || !Kind.valid(input.kind()) || !present(input.title(), MAX_TITLE)
+                || input.note() != null && input.note().length() > MAX_NOTE) throw fail(ContentTaskErrorCode.INVALID);
+        return new Input(input.kind(), input.title().strip(), Objects.requireNonNullElse(input.note(), ""));
+    }
+
+    private static Delivery checkedDelivery(long release, String module, String card, long version) {
+        if (release < 1 || release > MAX_EXACT || version < 1 || version > MAX_EXACT || !present(module, MAX_KEY)
+                || !MODULE.matcher(module).matches() || !present(card, MAX_KEY) || !KNOWLEDGE_ID.matcher(card).matches()) {
+            throw fail(ContentTaskErrorCode.INVALID);
+        }
+        return new Delivery(release, module, new Reference(card, version));
+    }
+
+    private static void requireVerified(ContentTaskEvidence.Decision decision) {
+        switch (decision) {
+            case VERIFIED -> { }
+            case FORBIDDEN -> throw fail(ContentTaskErrorCode.FORBIDDEN);
+            case MISSING -> throw fail(ContentTaskErrorCode.MISSING);
+            case CLASSIFICATION -> throw fail(ContentTaskErrorCode.CLASSIFICATION);
+            case UNAVAILABLE -> throw fail(ContentTaskErrorCode.UNAVAILABLE);
+        }
+    }
+
+    private byte[] digest(Object value) { return DraftExchange.digest(json.writeValueAsString(value)); }
+    private static String target(long id) { return AUDIT_PREFIX + id; }
+    private static boolean present(String value, int limit) { return value != null && !value.isBlank() && value.strip().length() <= limit; }
+    private static void requireOne(int count) { if (count != 1) throw fail(ContentTaskErrorCode.UNAVAILABLE); }
+    private static void matching(Row row, long expected) { if (row.revision() != expected) throw fail(ContentTaskErrorCode.CONFLICT); }
+
+    private static void editable(Row row) {
+        if (!State.OPEN.is(row.status()) && !State.RUNNING.is(row.status())) throw fail(ContentTaskErrorCode.CONFLICT);
+    }
+
+    private static Row changed(Row row, String title, String status, String input, String result) {
+        return new Row(row.id(), row.kind(), title, status, input, result, row.revision() + 1);
+    }
+
+    private static String uuid(String key) {
+        try {
+            if (key != null && UUID.fromString(key).toString().equals(key)) return key;
+        } catch (IllegalArgumentException invalid) {
+            throw fail(ContentTaskErrorCode.INVALID);
+        }
+        throw fail(ContentTaskErrorCode.INVALID);
+    }
+
+    private static BusinessException fail(ContentTaskErrorCode error) { return new BusinessException(error); }
+
+    public record Input(String kind, String title, String note) {}
+    public record Edit(long revision, String title, String note) {}
+    public record Revision(long revision) {}
+    public record Attach(long revision, String draftId, long draftRevision) {}
+    public record Complete(long revision, long release, String module, String card, long version) {}
+    public record Target(String type, String topic, String domain) {}
+    public record Batch(String kind, String note, String topic, String domain, List<Item> items) {}
+    public record Item(String title, String type) {}
+    public record Reference(String id, long version) {}
+    public record Delivery(long release, String module, Reference ref) {}
+    public record Summary(long id, String kind, String title, String status, long revision, String note, String batch,
+                          Target target, String draftId, Long draftRevision, boolean deliveryRecorded) {}
+    public record History(long id, String action, long revision, String status, String occurredAt) {}
+    public record Detail(Summary task, Delivery delivery, List<History> history) {}
+    private record Specification(Input input, Target target) {}
+    private record Preparation(Row row, boolean replay, boolean referenceScope) {}
+    private record Snapshot(Summary summary, Delivery delivery, boolean referenceScope, List<History> history) {}
+
+    private enum Kind {
+        GAP("GAP"), QUALITY("QUALITY");
+        private final String code;
+        Kind(String code) { this.code = code; }
+        static boolean valid(String value) { return GAP.code.equals(value) || QUALITY.code.equals(value); }
+    }
+
+    private enum State {
+        OPEN("OPEN"), RUNNING("RUNNING"), DONE("DONE"), CANCELLED("CANCELLED"), FAILED("FAILED");
+        private final String code;
+        State(String code) { this.code = code; }
+        boolean is(String value) { return code.equals(value); }
+    }
+
+    private enum Action {
+        CREATE("PRODUCTION_TASK_CREATE"), BATCH("PRODUCTION_TASK_BATCH"), EDIT("PRODUCTION_TASK_EDIT"),
+        START("PRODUCTION_TASK_START"), ATTACH("PRODUCTION_TASK_ATTACH"), COMPLETE("PRODUCTION_TASK_COMPLETE");
+        private final String code;
+        Action(String code) { this.code = code; }
+    }
+}

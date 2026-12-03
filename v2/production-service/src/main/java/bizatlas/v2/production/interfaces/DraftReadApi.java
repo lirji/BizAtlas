@@ -161,6 +161,12 @@ class DraftReadApi {
                                             revision + DraftImportApi.RESUME).hasAuthority("SCOPE_production.draft.write")
                                     .requestMatchers(HttpMethod.GET, revision, revision + DraftImportApi.EXPORT)
                                             .hasAuthority("SCOPE_production.draft.write");
+                            var tasks = ContentTaskApi.ROOT;
+                            request.requestMatchers(HttpMethod.GET, tasks, tasks + ContentTaskApi.TASK, tasks + ContentTaskApi.BATCH)
+                                            .hasAuthority("SCOPE_production.draft.write")
+                                    .requestMatchers(HttpMethod.PUT, tasks + ContentTaskApi.TASK).hasAuthority("SCOPE_production.draft.write")
+                                    .requestMatchers(HttpMethod.POST, tasks, tasks + ContentTaskApi.BATCHES, tasks + ContentTaskApi.START,
+                                            tasks + ContentTaskApi.DRAFT, tasks + ContentTaskApi.COMPLETE).hasAuthority("SCOPE_production.draft.write");
                         }
                         request
                             .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()

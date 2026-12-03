@@ -112,7 +112,8 @@ class AuthorityDraftBaseClient implements DraftBaseLookup {
         return new Receipt(Decision.CHECKED, Map.copyOf(allowed));
     }
 
-    private static URI loopback(String value) {
+    /** Production 向 Authority 转发原凭证时共用固定回环地址校验。 */
+    static URI loopback(String value) {
         try {
             URI uri = URI.create(value);
             if ("http".equals(uri.getScheme()) && "127.0.0.1".equals(uri.getHost()) && uri.getPort() > 0 && uri.getPort() <= 65_535

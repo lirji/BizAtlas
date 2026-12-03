@@ -85,6 +85,12 @@ Chromium 以 1360 和 390 像素视口验证隔离 R81 副本。作者新建草�
 
 隔离 R81 MySQL、Keycloak、Gateway、Production 及 Chromium 实测 JSON 部分成功、页内定位缺失字段与待审关系、Markdown 等价重放和修正后的新修订。模拟回执写入失败，确认单项草稿和审计一起回滚，随后并发恢复只保存一次。核对旧 ETag、缺 CSRF、普通读者、异主和撤权后的拒绝。两次提交合计生成两份工作草稿及两条审计。浏览器只调用 V2，回执在 `.runtime/bizatlas-v2/business-closure/import-browser-acceptance.log`，窄屏截图为 `import-browser-542751ad/import-receipt-mobile.png`。 [批量契约](CONTRACTS.md#浏览器知识管理)
 
+### 浏览器建设工作台
+
+使用独立 Production 数据库与知识管理 OIDC 配置，从 `/workbench` 或 `/manage/tasks` 登记单项和小批次、开始处理、修改任务、关联本人工作草稿精确修订及提交验收。验收由 Authority 核对当前探索发行、模块成员、受控草稿发布和登记分类。撤回后任务保留历史并隐藏发布链接。恢复的旧任务如果已有工作草稿而未登记验收，可继续提交精确验收。
+
+隔离 R81 MySQL、Keycloak、Gateway、Production、Authority 与 Chromium 验证旧深链登录恢复、窄屏、同命令重放、CAS、CSRF、审计失败后的原事务回滚与重试。核对异主、普通读者、撤权、错误模块或发行拒绝以及撤回后的历史与链接。兼容性用例使用一条按 V1 结构构拟的旧任务。日志 `.runtime/bizatlas-v2/business-closure/content-tasks-browser-compat.log`，截图在 `workbench-browser-0d4f50de/workbench-mobile.png`。 [接口契约](CONTRACTS.md#浏览器知识管理)
+
 ### 从已发行知识起草
 
 同时启用 V2 知识读取及管理，授权作者可从精确知识详情进入修订编辑器，使用原始正文、类型、专题、领域和能力层级。保存及送审保留知识标识、版本和发行号。过期分类、错误版本及无权限的读者没有可提交的修订入口。

@@ -56,6 +56,11 @@ class BrowserGovernance {
     private static final String IMPORT_COMMIT = IMPORT_REVISION + "/commit";
     private static final String IMPORT_RESUME = IMPORT_REVISION + "/resume";
     private static final String IMPORT_EXPORT = IMPORT_REVISION + "/export";
+    private static final String TASKS = "/content-tasks";
+    private static final String TASK = TASKS + "/{taskId:[0-9]+}";
+    private static final String BATCHES = TASKS + "/batches";
+    private static final String BATCH = BATCHES + "/{batch}";
+    private static final String TASK_ACTION = TASK + "/{action:start|draft|complete}";
     private static final String PRODUCTION = "/api/v2/production";
     private static final String AUTHORITY = "/api/v2/knowledge/reference/governance";
     private static final String REFERENCE = "?workspace=reference";
@@ -128,32 +133,70 @@ class BrowserGovernance {
     /** 只转发原始 multipart 文件，不在网关解析交换内容。 */
     @PostMapping(path = IMPORTS, consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     Mono<Void> importPreview(ServerWebExchange exchange, OAuth2AuthenticationToken user, @RequestHeader(IDEMPOTENCY_KEY) String key) {
-        return writeImport(exchange, user, IMPORTS, key, null);
+        return writeProduction(exchange, user, HttpMethod.POST, IMPORTS, key, null);
     }
 
     @GetMapping(IMPORT_REVISION)
     Mono<Void> importReceipt(ServerWebExchange exchange, OAuth2AuthenticationToken user,
                              @PathVariable String batchId, @PathVariable long revision) {
-        return readImport(exchange, user, IMPORT_REVISION, batchId, revision);
+        return readProduction(exchange, user, IMPORT_REVISION, batchId, revision);
     }
 
     @PostMapping(path = IMPORT_COMMIT, consumes = MediaType.APPLICATION_JSON_VALUE)
     Mono<Void> importCommit(ServerWebExchange exchange, OAuth2AuthenticationToken user, @PathVariable String batchId,
                             @PathVariable long revision, @RequestHeader(IDEMPOTENCY_KEY) String key,
                             @RequestHeader(HttpHeaders.IF_MATCH) String etag) {
-        return writeImport(exchange, user, IMPORT_COMMIT, key, etag, batchId, revision);
+        return writeProduction(exchange, user, HttpMethod.POST, IMPORT_COMMIT, key, etag, batchId, revision);
     }
 
     @PostMapping(IMPORT_RESUME)
     Mono<Void> importResume(ServerWebExchange exchange, OAuth2AuthenticationToken user,
                             @PathVariable String batchId, @PathVariable long revision) {
-        return writeImport(exchange, user, IMPORT_RESUME, null, null, batchId, revision);
+        return writeProduction(exchange, user, HttpMethod.POST, IMPORT_RESUME, null, null, batchId, revision);
     }
 
     @GetMapping(IMPORT_EXPORT)
     Mono<Void> importExport(ServerWebExchange exchange, OAuth2AuthenticationToken user,
                             @PathVariable String batchId, @PathVariable long revision) {
-        return readImport(exchange, user, IMPORT_EXPORT, batchId, revision);
+        return readProduction(exchange, user, IMPORT_EXPORT, batchId, revision);
+    }
+
+    /** 同源工作台转发原用户凭证及冻结的命令键，不让浏览器选择目标空间。 */
+    @GetMapping(TASKS)
+    Mono<Void> taskList(ServerWebExchange exchange, OAuth2AuthenticationToken user) {
+        return readProduction(exchange, user, TASKS);
+    }
+
+    @PostMapping(path = TASKS, consumes = MediaType.APPLICATION_JSON_VALUE)
+    Mono<Void> taskCreate(ServerWebExchange exchange, OAuth2AuthenticationToken user, @RequestHeader(IDEMPOTENCY_KEY) String key) {
+        return writeProduction(exchange, user, HttpMethod.POST, TASKS, key, null);
+    }
+
+    @GetMapping(TASK)
+    Mono<Void> taskDetail(ServerWebExchange exchange, OAuth2AuthenticationToken user, @PathVariable long taskId) {
+        return readProduction(exchange, user, TASKS + "/{taskId}", taskId);
+    }
+
+    @PutMapping(path = TASK, consumes = MediaType.APPLICATION_JSON_VALUE)
+    Mono<Void> taskEdit(ServerWebExchange exchange, OAuth2AuthenticationToken user, @PathVariable long taskId,
+                        @RequestHeader(IDEMPOTENCY_KEY) String key) {
+        return writeProduction(exchange, user, HttpMethod.PUT, TASKS + "/{taskId}", key, null, taskId);
+    }
+
+    @PostMapping(path = TASK_ACTION, consumes = MediaType.APPLICATION_JSON_VALUE)
+    Mono<Void> taskAction(ServerWebExchange exchange, OAuth2AuthenticationToken user, @PathVariable long taskId,
+                          @PathVariable String action, @RequestHeader(IDEMPOTENCY_KEY) String key) {
+        return writeProduction(exchange, user, HttpMethod.POST, TASKS + "/{taskId}/{action}", key, null, taskId, action);
+    }
+
+    @GetMapping(BATCH)
+    Mono<Void> taskBatch(ServerWebExchange exchange, OAuth2AuthenticationToken user, @PathVariable String batch) {
+        return readProduction(exchange, user, BATCH, batch);
+    }
+
+    @PostMapping(path = BATCHES, consumes = MediaType.APPLICATION_JSON_VALUE)
+    Mono<Void> taskBatchCreate(ServerWebExchange exchange, OAuth2AuthenticationToken user, @RequestHeader(IDEMPOTENCY_KEY) String key) {
+        return writeProduction(exchange, user, HttpMethod.POST, BATCHES, key, null);
     }
 
     @GetMapping(REVIEW)
@@ -179,14 +222,14 @@ class BrowserGovernance {
         return forward(exchange, user, upstream.get().uri(path, variables), null, null);
     }
 
-    private Mono<Void> readImport(ServerWebExchange exchange, OAuth2AuthenticationToken user,
-                                  String path, Object... variables) {
+    private Mono<Void> readProduction(ServerWebExchange exchange, OAuth2AuthenticationToken user,
+                                      String path, Object... variables) {
         return forward(exchange, user, production.get().uri(PRODUCTION + path + REFERENCE, variables), null, null, true);
     }
 
-    private Mono<Void> writeImport(ServerWebExchange exchange, OAuth2AuthenticationToken user, String path, String key,
-                                   String etag, Object... variables) {
-        var request = production.post().uri(PRODUCTION + path + REFERENCE, variables);
+    private Mono<Void> writeProduction(ServerWebExchange exchange, OAuth2AuthenticationToken user, HttpMethod method,
+                                       String path, String key, String etag, Object... variables) {
+        var request = production.method(method).uri(PRODUCTION + path + REFERENCE, variables);
         var type = exchange.getRequest().getHeaders().getContentType();
         if (type != null) request.contentType(type);
         if (etag != null) request.header(HttpHeaders.IF_MATCH, etag);
@@ -256,7 +299,7 @@ class BrowserGovernance {
     private Mono<Void> importProblem(ClientResponse reply, ServerHttpResponse response, HttpStatus status) {
         return reply.bodyToMono(JsonNode.class).map(node -> node.path("code").asText("")).onErrorReturn("")
                 .defaultIfEmpty("").flatMap(code -> {
-                    if (!code.matches("(?:AUTHORING_IMPORT_|IMPORT_)[A-Z_]{1,48}|UNSUPPORTED_SCHEMA")) return empty(response, status);
+                    if (!code.matches("(?:AUTHORING_IMPORT_|IMPORT_|PRODUCTION_TASK_)[A-Z_]{1,48}|UNSUPPORTED_SCHEMA")) return empty(response, status);
                     response.setStatusCode(status);
                     response.getHeaders().setContentType(MediaType.APPLICATION_JSON);
                     var payload = ("{\"code\":\"" + code + "\"}").getBytes(StandardCharsets.US_ASCII);

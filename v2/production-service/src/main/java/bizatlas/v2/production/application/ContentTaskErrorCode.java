@@ -1,0 +1,27 @@
+package bizatlas.v2.production.application;
+
+import bizatlas.contract.error.ErrorCode;
+
+/** 任务编辑、回执和权威核验的稳定失败语义。 */
+public enum ContentTaskErrorCode implements ErrorCode {
+    INVALID("PRODUCTION_TASK_INVALID", "请检查任务及所填字段", FailureCategory.VALIDATION),
+    CLASSIFICATION("PRODUCTION_TASK_CLASSIFICATION", "分类与任务要求不符", FailureCategory.VALIDATION),
+    FORBIDDEN("PRODUCTION_TASK_FORBIDDEN", "当前身份不能处理这项任务", FailureCategory.AUTHORIZATION),
+    MISSING("PRODUCTION_TASK_MISSING", "在当前范围内未找到任务或交付引用", FailureCategory.NOT_FOUND),
+    CONFLICT("PRODUCTION_TASK_CONFLICT", "任务、命令或草稿修订已发生变化", FailureCategory.CONFLICT),
+    UNAVAILABLE("PRODUCTION_TASK_UNAVAILABLE", "任务服务暂时不可用，请读取现有记录后重试", FailureCategory.DEPENDENCY);
+
+    private final String code;
+    private final String message;
+    private final FailureCategory category;
+
+    ContentTaskErrorCode(String code, String message, FailureCategory category) {
+        this.code = code;
+        this.message = message;
+        this.category = category;
+    }
+
+    @Override public String code() { return code; }
+    @Override public String message() { return message; }
+    @Override public FailureCategory category() { return category; }
+}

@@ -45,6 +45,8 @@ docker compose --env-file v2/.env -f v2/compose.yaml --profile isolated-db up -d
 
 验证 V2 批量导入前，在尚无回执表的 Production 写入副本应用 [V003 批次与回执](production-service/migrations/V003__draft_exchange_import.sql)。恢复副本已带同结构回执表时沿用原表及其主键。账号增加这两张表的 SELECT、INSERT、UPDATE。配置 V2 知识管理后，在 `/manage/imports` 预览带当前发行词表的 JSON 或 Markdown 交换件，确认选集并下载同作者的 JSON 回执。导入产生独立工作草稿，后续在知识管理送审。
 
+工作台验证使用同一个 Production 写入副本。若副本缺少 `content_task`，应用 [V004 任务表](production-service/migrations/V004__content_task.sql)。来自 V1 同结构的恢复表可沿用。Production 账号需该表 SELECT、INSERT、UPDATE，并复用现有审计权限及回环 Authority 地址。启用 V2 知识管理后从 `/workbench` 或 `/manage/tasks` 使用。 [工作台验收](../docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#浏览器建设工作台)
+
 目录默认使用有界 Caffeine 和 MySQL。启用 Redis 共享层时，设置 `BIZATLAS_V2_REDIS_ENABLED`、独立的 `BIZATLAS_V2_CACHE_NAMESPACE` 和连接地址。需测试跨进程回读与断连时，在独立库和 Redis 上运行 `v2/scripts/smoke-foundation.py --verify-cache` 并传入快照和日志目录。
 
 已提交发行中的缺失模块在 Caffeine 中短暂保留。通过 Spring 配置键 `bizatlas.catalog.cache.missing-module-ttl` 调整缺失项时长，默认两秒，受本地正项 TTL 和统一容量限制。未装载的发行继续回查 MySQL。

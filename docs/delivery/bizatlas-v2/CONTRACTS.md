@@ -145,6 +145,8 @@ V2 浏览器从同源 `/api/v2/web/planning` 请求能力、项目列表和精�
 
 批量导入通过同源 `/api/v2/web/governance/imports` 转至 Production 的 `/api/v2/production/imports`。`POST` 上传交换 JSON 或含单一 JSON 围栏的 Markdown，输入上限为 512 KiB、50 项。`GET /{batchId}/revisions/{revision}` 读回精确预览和逐条回执。`POST .../commit` 使用原 `If-Match`、`Idempotency-Key` 和明确选集，`POST .../resume` 使用服务端冻结选集继续。`GET .../export` 下载当前作者的 JSON 回执。所有入口复核同一作者和当前空间写权限，写请求另外验证同源 CSRF。导入条目仅创建工作草稿，关系及需独立治理的内容保留逐项说明。 [批量验收](LOCAL_RUNTIME.md#浏览器批量导入导出)
 
+工作台通过同源 `/api/v2/web/governance/content-tasks` 转发至 Production 的 `/api/v2/production/content-tasks`。支持列表、详情、单项及最多八项批次登记、修改、开始、关联草稿和完成验收。写命令使用 UUID 幂等键，已有任务携带当前修订。关联草稿须归当前作者所有。完成验收须提供探索发行序号、模块及知识的精确标识和版本，由 Authority 校验发布、模块成员及任务分类。成功后发出的详情链接仍受当前授权和撤回复核约束。 [工作台验收](LOCAL_RUNTIME.md#浏览器建设工作台)
+
 ## 浏览器知识使用
 
 启用 `BIZATLAS_V2_WEB_READING_ENABLED=true` 时，同源网关在 `/api/v2/web/reading` 接受下列读取。网关把服务器会话持有的原用户令牌传给知识权威，经 `knowledge.membership.read` 和当前参考空间授权复核。响应禁止缓存。无会话返回 401，权限不足返回 403，不存在或不可披露的发行、专题和精确版本返回 404，权威或读取事务不可用时返回 503。

@@ -409,18 +409,18 @@ function Entry() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   useEffect(() => {
-    if (!BrowserReading || (pathname !== "/map/atlas" && pathname !== "/manage")) return;
+    if ((!BrowserReading && !BrowserGovernance) || (pathname !== "/map/atlas" && pathname !== "/manage")) return;
     const key = "bizatlas-v2-reading-return";
     const target = sessionStorage.getItem(key);
     sessionStorage.removeItem(key);
-    if (target && /^\/(?:design|plan|assistant|(?:map|knowledge|domains)\/[a-z0-9./-]+)(?:\?[^#]*)?(?:#[a-zA-Z0-9_-]+)?$/.test(target)) navigate(target, { replace: true });
+    if (target && /^\/(?:design|plan|assistant|workbench|manage\/tasks|(?:map|knowledge|domains)\/[a-z0-9./-]+)(?:\?[^#]*)?(?:#[a-zA-Z0-9_-]+)?$/.test(target)) navigate(target, { replace: true });
   }, [navigate, pathname]);
   if (BrowserReading && (pathname === "/map" || pathname === "/design" || (browserPlanning && pathname === "/plan")
       || (browserAssistantHistory && pathname === "/assistant")
       || pathname.startsWith("/map/") || pathname.startsWith("/knowledge/") || pathname.startsWith("/domains/"))) {
     return <Suspense fallback={<LoadingState message="正在连接 V2 网关…" />}><BrowserReading /></Suspense>;
   }
-  if (BrowserGovernance && (pathname === "/manage" || pathname.startsWith("/manage/"))) {
+  if (BrowserGovernance && (pathname === "/workbench" || pathname === "/manage" || pathname.startsWith("/manage/"))) {
     return <Suspense fallback={<LoadingState message="正在连接 V2 网关…" />}><BrowserGovernance /></Suspense>;
   }
   if (BrowserReference && pathname === "/dev/v2-reference") {

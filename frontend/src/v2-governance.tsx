@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Alert, Button, Input, Popconfirm, Select, Space, Tabs, Tag } from "antd";
-import { Link, Route, Routes, useBeforeUnload, useNavigate, useParams, useSearchParams } from "react-router";
+import { Link, Route, Routes, useBeforeUnload, useLocation, useNavigate, useParams, useSearchParams } from "react-router";
 import { ApiProblem } from "./api";
 import { Feedback, Load, LoadingState, PageHeader, TableScroll } from "./components/presentation";
 import { AuthoredSections } from "./authored-content";
@@ -9,6 +9,7 @@ import { DraftFields, DraftPreview, ImageUpload, REVIEW_STATUS, type Content, ty
   type ReviewStatus } from "./draft-fields";
 import { TYPE } from "./explore";
 import { ImportWorkspace } from "./import-workspace";
+import { V2ContentTasks } from "./v2-content-tasks";
 import { hasDraftRevision, originalRevisionLink, ReadRevisionSeed, useV2DraftCatalog, type RevisionSeed } from "./v2-revision-source";
 
 const web = "/api/v2/web";
@@ -57,7 +58,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     if (init?.signal?.aborted) throw failure;
     throw new ApiProblem(503, "V2_UNAVAILABLE", messages[503]);
   }
-  if (!response.ok) throw new ApiProblem(response.status, "V2_REQUEST_FAILED", messages[response.status] || messages[503]);
+  if (!response.ok) {
+    const failure = await response.json().catch(() => ({}));
+    throw new ApiProblem(response.status, failure.code || "V2_REQUEST_FAILED", messages[response.status] || messages[503]);
+  }
   if (response.status === HTTP.noContent) return undefined as T;
   return response.json().catch(() => { throw new ApiProblem(503, "V2_BAD_RESPONSE", messages[503]); });
 }
@@ -105,7 +109,7 @@ function Index() {
   const reviews = useRead<ReviewEntry[]>(reviewsPath);
   return <>
     <PageHeader title="V2 知识管理" description="管理工作草稿、审核和探索发行。"
-      actions={drafts.isSuccess && <Space wrap><Link to="/manage/imports">批量导入知识</Link>
+      actions={drafts.isSuccess && <Space wrap><Link to="/workbench">知识生产工作台</Link><Link to="/manage/imports">批量导入知识</Link>
         <Link className="primary-button" to="/manage/new">新建草稿</Link></Space>} />
     <section className="workspace-panel">
       <h2>我的工作草稿</h2>
@@ -317,6 +321,11 @@ function ReviewPage() {
 }
 
 export default function V2Governance() {
+  const location = useLocation();
+  const taskPage = location.pathname === "/workbench" || location.pathname === "/manage/tasks";
+  const rememberTask = () => {
+    if (taskPage) sessionStorage.setItem("bizatlas-v2-reading-return", location.pathname + location.search);
+  };
   const session = useRead<Session>("/session");
   const logout = useMutation({ mutationFn: () => write<void>("/logout", "POST"),
     onSuccess: () => window.location.replace("/manage") });
@@ -324,7 +333,7 @@ export default function V2Governance() {
     {session.isPending ? <LoadingState message="正在连接 V2 网关…" /> : session.isError ?
       <><PageHeader title="V2 知识管理" />
         <Feedback error={session.error.status !== HTTP.unauthorized} message={session.error.message}>
-          {session.error.status === HTTP.unauthorized ? <Button type="primary" href={signIn}>登录 V2</Button> :
+          {session.error.status === HTTP.unauthorized ? <Button type="primary" href={signIn} onClick={rememberTask}>登录 V2</Button> :
             <Button onClick={() => session.refetch()}>重新连接</Button>}
         </Feedback></> :
       <>
@@ -333,6 +342,8 @@ export default function V2Governance() {
         <Routes>
           <Route path="/manage" element={<Index />} />
           <Route path="/manage/imports" element={<ImportWorkspace v2 />} />
+          <Route path="/manage/tasks" element={<V2ContentTasks request={request} write={write} />} />
+          <Route path="/workbench" element={<V2ContentTasks request={request} write={write} />} />
           <Route path="/manage/:id" element={<DraftPage />} />
           <Route path="/manage/review/:reviewId" element={<ReviewPage />} />
           <Route path="*" element={<Feedback error message="此 V2 知识管理入口不存在。"><Link to="/manage">返回知识管理</Link></Feedback>} />

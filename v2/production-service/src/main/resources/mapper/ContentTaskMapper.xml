@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="bizatlas.v2.production.infrastructure.ContentTaskMapper">
+    <sql id="owned">
+        workspace_id=#{scope.workspaceId} AND assignee_id=#{scope.authorId} AND kind IN ('GAP','QUALITY')
+    </sql>
+    <sql id="fields">
+        id,kind,title,status,CAST(input_details AS CHAR) AS input,CAST(result_details AS CHAR) AS result,
+        lock_version AS revision
+    </sql>
+    <sql id="actor">
+        workspace_id=#{scope.workspaceId} AND actor_id=#{scope.authorId}
+    </sql>
+    <select id="latest" resultType="bizatlas.v2.production.application.ContentTaskStore$Row">
+        SELECT <include refid="fields"/> FROM content_task WHERE <include refid="owned"/> ORDER BY id DESC LIMIT 100
+    </select>
+    <select id="task" resultType="bizatlas.v2.production.application.ContentTaskStore$Row">
+        SELECT <include refid="fields"/> FROM content_task WHERE <include refid="owned"/> AND id=#{id}
+    </select>
+    <select id="batch" resultType="bizatlas.v2.production.application.ContentTaskStore$Row">
+        SELECT <include refid="fields"/> FROM content_task WHERE <include refid="owned"/>
+          AND CAST(JSON_UNQUOTE(JSON_EXTRACT(input_details,'$.batch')) AS BINARY)=CAST(#{batch} AS BINARY)
+        ORDER BY id LIMIT 8
+    </select>
+    <insert id="create" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO content_task(workspace_id,assignee_id,kind,title,input_details)
+        VALUES(#{scope.workspaceId},#{scope.authorId},#{kind},#{title},CAST(#{input} AS JSON))
+    </insert>
+    <update id="change">
+        UPDATE content_task SET title=#{next.title},status=#{next.status},input_details=CAST(#{next.input} AS JSON),
+          result_details=CAST(#{next.result,jdbcType=VARCHAR} AS JSON),lock_version=lock_version+1
+        WHERE <include refid="owned"/> AND id=#{next.id} AND lock_version=#{expected}
+    </update>
+    <select id="command" resultType="bizatlas.v2.production.application.ContentTaskStore$CommandReceipt">
+        SELECT LOWER(HEX(request_sha)) AS digest,result_ref AS result FROM audit_event
+        WHERE <include refid="actor"/> AND action_code=#{action} AND command_key=#{command}
+    </select>
+    <insert id="audit">
+        INSERT INTO audit_event(workspace_id,actor_id,action_code,target_ref,command_key,request_sha,result_ref,details)
+        VALUES(#{scope.workspaceId},#{scope.authorId},#{action},#{target},#{command},#{digest},#{result},CAST(#{details} AS JSON))
+    </insert>
+    <select id="history" resultType="bizatlas.v2.production.application.ContentTaskStore$History">
+        SELECT id,action_code AS action,CAST(details AS CHAR) AS details,
+          DATE_FORMAT(created_at,'%Y-%m-%dT%H:%i:%s.%fZ') AS occurredAt
+        FROM audit_event WHERE <include refid="actor"/> AND target_ref=#{target}
+        ORDER BY id DESC LIMIT 100
+    </select>
+</mapper>
