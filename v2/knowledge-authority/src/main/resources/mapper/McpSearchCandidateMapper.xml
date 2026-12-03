@@ -24,30 +24,33 @@
     <select id="browse" resultType="bizatlas.v2.authority.application.McpSearchCandidateStore$Card">
         <include refid="visibleCandidates"/> ORDER BY k.stable_id,v.version_no DESC LIMIT #{limit}
     </select>
-    <sql id="facetReleaseMembers">
+    <sql id="facetRelease">
         FROM workspace w JOIN release_manifest m ON m.workspace_id=w.id
-        JOIN release_card rc ON rc.manifest_id=m.id JOIN knowledge_version v ON v.id=rc.version_id AND v.item_id=rc.item_id
     </sql>
-    <sql id="facetMemberFilter">
+    <sql id="facetReleaseFilter">
         WHERE w.workspace_key='reference' AND m.channel='EXPLORE' AND m.sequence_no=#{sequence}
-          AND v.state&lt;&gt;'WITHDRAWN' AND v.id IN
-          <foreach collection="versions" item="version" open="(" separator="," close=")">#{version}</foreach>
+    </sql>
+    <sql id="facetVersionIds">
+        <foreach collection="versions" item="version" open="(" separator="," close=")">#{version}</foreach>
     </sql>
     <select id="facetValues" resultType="bizatlas.v2.authority.application.McpSearchCandidateStore$FacetValue">
-        SELECT v.id AS version_id,t.dimension,t.term_code AS code,COALESCE(pinned.label,t.term_code) AS label
-        <include refid="facetReleaseMembers"/>
-        JOIN version_facet f ON f.version_id=v.id JOIN taxonomy_term t ON t.id=f.term_id
+        <!-- 版本已在同一权威事务中确认发行、专题及撤回状态，分面从已确认的主键取值。 -->
+        SELECT f.version_id,t.dimension,t.term_code AS code,COALESCE(pinned.label,t.term_code) AS label
+        <include refid="facetRelease"/>
+        CROSS JOIN version_facet f JOIN taxonomy_term t ON t.id=f.term_id
             AND t.dimension IN ('domain','industry','terminal','role','mode')
         LEFT JOIN taxonomy_term pinned ON pinned.taxonomy_id=m.taxonomy_id AND pinned.dimension=t.dimension AND pinned.term_code=t.term_code
-        <include refid="facetMemberFilter"/>
+        <include refid="facetReleaseFilter"/>
+        AND f.version_id IN <include refid="facetVersionIds"/>
         UNION ALL
-        SELECT DISTINCT v.id AS version_id,'source' AS dimension,s.source_key AS code,
+        SELECT DISTINCT c.version_id,'source' AS dimension,s.source_key AS code,
             COALESCE(NULLIF(JSON_UNQUOTE(JSON_EXTRACT(s.metadata,'$.title')),''),s.source_key) AS label
-        <include refid="facetReleaseMembers"/>
-        JOIN knowledge_claim c ON c.version_id=v.id JOIN evidence_link e ON e.claim_id=c.id
+        <include refid="facetRelease"/>
+        CROSS JOIN knowledge_claim c JOIN evidence_link e ON e.claim_id=c.id
         JOIN source_record s ON s.id=e.source_id AND s.workspace_id=w.id AND s.access_state='ALLOWED'
             AND JSON_UNQUOTE(JSON_EXTRACT(s.metadata,'$.access'))='PUBLIC'
-        <include refid="facetMemberFilter"/>
+        <include refid="facetReleaseFilter"/>
+        AND c.version_id IN <include refid="facetVersionIds"/>
         LIMIT #{limit}
     </select>
 </mapper>

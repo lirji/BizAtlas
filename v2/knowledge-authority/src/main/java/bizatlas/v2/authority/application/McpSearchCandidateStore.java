@@ -9,7 +9,7 @@ public interface McpSearchCandidateStore {
     List<Card> verify(long sequence, String topic, List<ExactKnowledge> selected);
     /** 空关键词从精确清单枚举可见成员，限额多查一项用于判断结果是否完整。 */
     List<Card> browse(long sequence, String topic, int limit);
-    /** 只读取已通过清单校验的版本。来源必须仍可公开披露。 */
+    /** 只接收同一权威披露事务已按发行、专题及撤回状态核验的版本主键，复核来源当前是否可公开披露。 */
     List<FacetValue> facetValues(long sequence, List<Long> versions, int limit);
 
     record Card(long versionId, String id, long version, String type, String title, String summary) {}
