@@ -1,12 +1,13 @@
 import { useEffect, useRef } from "react";
 import { Input, Select, Tabs } from "antd";
-import { Link, useLocation } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import { Feedback, Icon } from "./components/presentation";
 import type { ModuleOverview } from "./contracts";
 import type { SetMapContext } from "./map-workspaces";
 import { MenuReference } from "./menu-reference";
 import { atOrBelowBreakpoint } from "./styles/theme";
 import { SystemPackExport } from "./system-pack";
+import { industrySolutionsHref } from "./v2-industry-solutions";
 import { ReadResult, useReading } from "./v2-reading-request";
 import "./styles/system-workspace.css";
 
@@ -57,6 +58,9 @@ function ModuleFacts({ module }: { module: Module }) {
 }
 
 export function V2MapModules({ groups, topic, sequence, params, change }: Context & { groups: Catalog }) {
+  const navigate = useNavigate();
+  const fromSolutions = params.get("origin") === "solutions";
+  const backLabel = fromSolutions ? "返回行业解决方案" : "返回模块列表";
   const moduleKey = params.get("module");
   const modules = groups.flatMap((group) => group.modules);
   const selected = modules.find((module) => module.key === moduleKey);
@@ -68,13 +72,15 @@ export function V2MapModules({ groups, topic, sequence, params, change }: Contex
       [module.title, module.key, module.description, module.definition].some((entry) => entry?.toLowerCase().includes(normalized))) }))
     .filter((group) => group.modules.length);
   const preview = visible.flatMap((group) => group.modules).find((module) => module.key === params.get("preview"));
-  const back = () => change({ module: null, area: null, section: null, asset: null, release: String(sequence),
-    preview: selected?.key || null });
+  const back = () => {
+    if (fromSolutions) navigate(industrySolutionsHref(sequence));
+    else change({ module: null, area: null, section: null, asset: null, release: String(sequence), preview: selected?.key || null });
+  };
 
   if (moduleKey) return selected
     ? <ModuleWorkspace key={selected.key + "@" + sequence} module={selected} topic={topic} sequence={sequence}
-      params={params} change={change} back={back} />
-    : <Feedback message="此发行未找到可读取的系统模块。"><button type="button" className="button" onClick={back}>返回模块列表</button></Feedback>;
+      params={params} change={change} back={back} backLabel={backLabel} />
+    : <Feedback message="此发行未找到可读取的系统模块。"><button type="button" className="button" onClick={back}>{backLabel}</button></Feedback>;
 
   return <div className="v2-reading-stack">
     <div className="catalog-toolbar">
@@ -143,7 +149,9 @@ function ModuleQuickView({ module, sequence, params, close }: {
   </aside>;
 }
 
-function ModuleWorkspace({ module, topic, sequence, params, change, back }: Context & { module: Module; back: () => void }) {
+function ModuleWorkspace({ module, topic, sequence, params, change, back, backLabel }: Context & {
+  module: Module; back: () => void; backLabel: string;
+}) {
   const location = useLocation();
   const groups = Map.groupBy(module.cards, ({ type }) => type);
   const counts = Object.fromEntries([...groups].map(([type, entries]) => [type, entries.length]));
@@ -208,7 +216,7 @@ function ModuleWorkspace({ module, topic, sequence, params, change, back }: Cont
   return <article className="system-workspace">
     <header className="system-masthead">
       <div className="system-masthead-main"><div>
-        <button type="button" className="system-back" onClick={back}><Icon name="chevron" size={15} /> 返回模块列表</button>
+        <button type="button" className="system-back" onClick={back}><Icon name="chevron" size={15} /> {backLabel}</button>
         <h2>{module.title}</h2>
       </div>
         {module.cards.length > 0 && <div className="system-actions">

@@ -125,6 +125,12 @@ Chromium 以 1360 和 390 像素视口验证隔离 R81 副本。作者新建草�
 
 最终联合验收采用隔离 R81 MySQL、Keycloak、真实 V2 Gateway、Authority 和 Chromium。R53 检查条件依赖，R9 检查角色菜单，R81 检查目录分页、窄屏和精确导航。用独立的正式发行验收数据核对同号探索和正式隔离、继承及原文差异、冻结 PNG 字节摘要、错发行、授权变化及撤回。正式库继续由 V1 承接。Maven 定向打包及 9 项单元测试、V1 默认和 V2 前端构建、静态设计与错误码门禁通过。联合日志为 `.runtime/bizatlas-v2/business-closure/knowledge-use-browser-release-candidate.log`，截图在同目录 `knowledge-use-a7885fc3/`，正式继承接口回执为 `knowledge-use-shared-resolver-http-final.log`。最后新增的模块依赖及旧地址使用 `knowledge-use-map-dependencies-browser.log` 和 `knowledge-use-map-alias-browser.log` 定向复验。 [业务矩阵](PROGRESS_STATE.md#产品业务迁移统计) · [知识使用契约](CONTRACTS.md#浏览器知识使用)
 
+## 浏览器行业解决方案
+
+V2 业务地图的行业解决方案按探索发行读取。在隔离 R81 MySQL、Keycloak、Gateway、Authority 和 Chromium 上，连锁门店补货调拨与到店自提可打开原模块及注册研究包 `pkg.solution.retail-store-transfer@1`，按所选内容组成预览以及授权 Markdown 下载，并从包内回查精确 `fn.retail.store-transfer.receive@1` 处理部分收货。R9 历史发行显示空目录。普通读者可浏览但下载返回 403，当前审核锚点撤回后相应方案从目录移除。运行回执为 `.runtime/bizatlas-v2/business-closure/industry-solutions/browser-industry-solutions.log`。
+
+进入系统规划时再次按原发行核实方案与专题，预填待确认选型。隔离浏览器实测进入时无项目写入，作者明确保存后才创建项目，并从持久化修订重新打开同一模块。错误专题与方案组合无法预填。回执为 `.runtime/bizatlas-v2/business-closure/industry-solutions/browser-industry-planning.log`。 [规划验收](#浏览器系统规划)
+
 ## 浏览器系统规划
 
 前端与网关同时开启知识读取，另启用 `VITE_BIZATLAS_V2_PLANNING=true` 及 `BIZATLAS_V2_WEB_PLANNING_ENABLED=true`。网关设置 `BIZATLAS_V2_PLANNING_ORIGIN` 指向回环规划服务。隔离演练写入还需 `BIZATLAS_V2_PLANNING_WRITE_ENABLED=true`、有 `planning.write` 的角色和 `bizatlas_v2_planning_write_*` 独立库。此库的选定工作空间必须有项目所用固定探索发行。 [规划契约](CONTRACTS.md#规划与历史修订)

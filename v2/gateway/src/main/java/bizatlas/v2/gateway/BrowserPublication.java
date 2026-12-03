@@ -68,6 +68,16 @@ class BrowserPublication {
         }));
     }
 
+    /** 方案目录只转发选定的探索发行，使用知识阅读的会话和权威校验。 */
+    @GetMapping("/maps/industry-solutions")
+    Mono<Void> industrySolutions(@RequestParam(required = false) String release,
+                                 ServerWebExchange exchange, OAuth2AuthenticationToken user) {
+        return forward(exchange, user, authorityGet(builder -> {
+            var path = builder.path(ROOT + "/maps/industry-solutions");
+            return release == null ? path.build() : path.queryParam("release", "{release}").build(release);
+        }));
+    }
+
     @GetMapping("/releases/{sequence}/maps/{topic}/modules/{module}/dependencies")
     Mono<Void> moduleDependencies(@PathVariable String sequence, @PathVariable String topic, @PathVariable String module,
                                   ServerWebExchange exchange, OAuth2AuthenticationToken user) {

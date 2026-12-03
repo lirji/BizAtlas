@@ -146,6 +146,7 @@ V2 浏览器从同源 `/api/v2/web/planning` 请求能力、项目列表和精�
 | 浏览器路径 | 权威数据与返回 |
 | --- | --- |
 | `GET /maps/{topic}?release={sequence}` | `atlas` 返回该探索发行的专题索引。具体专题返回业务领域、能力层级、系统模块、流程和关联专题。缺省发行从权威头指针读取。能力节点的 `stableKey` 沿用原深链接标识。有知识引用的节点必须匹配精确清单，撤回节点与其子树隐藏。`flowOptions=true` 附带可读流程的类别和默认顺序 |
+| `GET /maps/industry-solutions?release={sequence}` | 返回探索清单中有行业研究包且可核对已验深度的模块。当前授权与精确走查锚点失效时，目录移除对应方案 |
 | `GET /releases/{sequence}/maps/{topic}/modules/{module}/dependencies` | 打开模块上下游时批量读取同版有效的 `REQUIRES` 关系，保留方向、强度、适用条件和原因。任一端撤回后关系收敛 |
 | `GET /releases/{sequence}/domains/{code}` | 按指定发行词表返回领域标题、定义、收录专题、已登记的规划缺口和可读的精确知识。当前授权及撤回规则与能力树一致。未知领域或发行返回 404 |
 | `GET /releases/{sequence}/search?q={keyword}` | 浏览器经同源会话使用参考搜索网关，要求 `knowledge.search.read` 和 `knowledge.membership.read`。复用该网关配额及权威复核，返回至多 25 个精确引用。流程页面从同版专题成员筛选可跳转流程 |

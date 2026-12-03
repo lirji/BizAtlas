@@ -50,6 +50,8 @@
 
 知识版本修订补齐 MySQL 和 MyBatis 的双库精确基准、幂等、竞争发行，及 HTTP 客户端完整响应超时和依赖恢复证据。等级继续按各单元容量及运行拓扑验收。 [修订验收](LOCAL_RUNTIME.md#从已发行知识起草)
 
+行业解决方案和系统规划补齐真实同源、精确方案读取、受控研究包导出、项目选型、权限隔离及并发修订证据。 [行业方案](LOCAL_RUNTIME.md#浏览器行业解决方案) · [规划验收](LOCAL_RUNTIME.md#浏览器系统规划)
+
 ## 技术栈明细
 
 能力树收尾补充 React、TypeScript、Ant Design、TanStack Query、React Router、Playwright、Keycloak、Gateway、MyBatis 和 MySQL 的业务回执。范围为隔离发行、筛选与焦点、精确历史、撤回、失权和依赖恢复。各维护单元继续按原行列出的全角色、依赖拓扑及容量验收，统计为 L3 一项、L4 四十七项、L5 六项。 [能力树收尾验收](LOCAL_RUNTIME.md#能力树收尾验收)

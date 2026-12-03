@@ -34,12 +34,14 @@ public class ReadPublication {
     private static final String PLANNED = "PLANNED";
     private static final String READABLE_MODULE = "READABLE";
     private static final String UNREADABLE_MODULE = "NO_READABLE_REFERENCE";
+    private static final String SOLUTION_PACK_PREFIX = "pkg.solution.";
     private static final String SEMICOLON = "SEMICOLON";
     private final VerifyMembership policy;
     private final MembershipRepository membership;
     private final PublicationReadStore store;
     private final ObjectMapper json;
     private final JsonNode legacyFlows;
+    private final JsonNode moduleReviews;
     private final JsonNode legacyOrderDesign;
     private final PublicationBody bodies;
     private final ReadPublishedMedia media;
@@ -54,7 +56,9 @@ public class ReadPublication {
         this.media = media;
         // 旧发行尚未冻结部分流程图示，兼容 V1 已存在的精确版本规格。
         try (var input = new ClassPathResource("seed/product-design/map-presentations.json").getInputStream()) {
-            legacyFlows = json.readTree(input).path("flows");
+            var presentations = json.readTree(input);
+            legacyFlows = presentations.path("flows");
+            moduleReviews = presentations.path("modules");
         }
         try (var input = new ClassPathResource("contract/verification/订单列表结构化示例.json").getInputStream()) {
             legacyOrderDesign = json.readTree(input);
@@ -67,6 +71,74 @@ public class ReadPublication {
             Long selected = sequence == null ? membership.headSequence() : sequence;
             return selected == null ? null : loadMap(selected, topic, includeFlowOptions);
         });
+    }
+
+    /** 方案必须有冻结包关联、当前可读模块成员及当期已核对的精确锚点。 */
+    public VerifyMembership.Read<IndustrySolutions> industrySolutions(IdentitySubject subject, Long sequence) {
+        return policy.protect(subject, () -> {
+            Long selected = sequence == null ? membership.headSequence() : sequence;
+            return selected == null ? null : loadIndustrySolutions(selected);
+        });
+    }
+
+    private IndustrySolutions loadIndustrySolutions(long sequence) {
+        var rows = store.industryModules(sequence, SOLUTION_PACK_PREFIX);
+        if (rows.isEmpty() && store.topics(sequence).isEmpty()) return null;
+        var moduleRefs = new LinkedHashMap<PublicationReadStore.IndustryModule, List<String>>();
+        var references = new LinkedHashSet<String>();
+        for (var row : rows) {
+            var refs = row.refs() == null ? List.<String>of() : json.readTree(row.refs()).valueStream().map(JsonNode::stringValue).toList();
+            moduleRefs.put(row, refs);
+            references.addAll(refs);
+            addReviewAnchors(references, sequence, row.key());
+        }
+        var visible = visibleCards(sequence, references);
+        var solutions = new ArrayList<IndustrySolution>();
+        moduleRefs.forEach((row, refs) -> {
+            var cards = refs.stream().map(visible::get).filter(Objects::nonNull).toList();
+            String depth = reviewedDepth(sequence, row.key(), visible.keySet());
+            if (!cards.isEmpty() && depth != null) {
+                solutions.add(new IndustrySolution(row.topic(), row.topicTitle(), row.key(), row.title(),
+                        description(row.definition(), cards), depth));
+            }
+        });
+        return new IndustrySolutions(sequence, List.copyOf(solutions));
+    }
+
+    private void addReviewAnchors(Set<String> references, long sequence, String module) {
+        for (var review : applicableReviews(sequence, module)) {
+            review.path("anchors").valueStream().map(JsonNode::stringValue).forEach(references::add);
+        }
+    }
+
+    private String reviewedDepth(long sequence, String module, Set<String> visible) {
+        for (var review : applicableReviews(sequence, module)) {
+            if (review.path("anchors").valueStream().map(JsonNode::stringValue).allMatch(visible::contains)) {
+                return review.path("depth").stringValue(null);
+            }
+        }
+        return null;
+    }
+
+    private List<JsonNode> applicableReviews(long sequence, String module) {
+        var result = new ArrayList<JsonNode>();
+        for (var review = moduleReviews.path(module); review.isObject(); review = review.path("previous")) {
+            if (sequence >= review.path("since").asLong()) result.add(review);
+        }
+        return result;
+    }
+
+    private Map<String, Card> visibleCards(long sequence, Set<String> references) {
+        var visible = new HashMap<String, Card>();
+        store.cards(sequence, references.stream().map(ref -> ExactKnowledge.parseReference(sequence, ref)).toList())
+                .forEach(card -> visible.put(card.key(), card));
+        return visible;
+    }
+
+    private static String description(String definition, List<Card> cards) {
+        if (definition != null || cards.isEmpty()) return definition;
+        return cards.stream().filter(card -> "CAPABILITY".equals(card.type())).findFirst()
+                .orElse(cards.getFirst()).summary();
     }
 
     /** 仅在模块依赖面板打开时读取，模块范围只能取自本次探索发行的冻结目录。 */
@@ -234,16 +306,15 @@ public class ReadPublication {
         String stored = store.topic(sequence, topic);
         if (stored == null) return null;
         var selected = json.readTree(stored);
-        var visible = new HashMap<String, Card>();
         var references = new LinkedHashSet<String>();
         selected.path("domains").properties().forEach(domain -> treeReferences(domain.getValue().path("groups"), references));
         for (JsonNode group : selected.path("moduleGroups")) {
             for (JsonNode module : group.path("modules")) {
                 for (JsonNode ref : module.path("refs")) references.add(ref.asText());
+                addReviewAnchors(references, sequence, module.path("key").asText());
             }
         }
-        store.cards(sequence, references.stream().map(ref -> ExactKnowledge.parseReference(sequence, ref)).toList())
-                .forEach(card -> visible.put(card.key(), card));
+        var visible = visibleCards(sequence, references);
         var domains = selected.path("domains").properties().stream().map(domain -> new Domain(domain.getKey(),
                 domain.getValue().path("title").asText(), domain.getValue().path("definition").asText(),
                 nodes(domain.getValue().path("groups"), visible, topic + "." + domain.getKey()))).toList();
@@ -257,15 +328,11 @@ public class ReadPublication {
                     if (match != null) cards.add(match);
                 }
                 String definition = module.path("definition").asText(null);
-                String description = definition;
-                if (description == null && !cards.isEmpty()) {
-                    description = cards.stream().filter(card -> "CAPABILITY".equals(card.type())).findFirst()
-                            .orElse(cards.getFirst()).summary();
-                }
                 String availability = !cards.isEmpty() ? READABLE_MODULE
                         : module.path("refs").isEmpty() ? PLANNED : UNREADABLE_MODULE;
                 modules.add(new Module(module.path("key").asText(), module.path("title").asText(),
-                        module.path("domain").asText(), cards, description, definition, availability,
+                        module.path("domain").asText(), cards, description(definition, cards), definition, availability,
+                        cards.isEmpty() ? null : reviewedDepth(sequence, module.path("key").asText(), visible.keySet()),
                         module.path("objects").valueStream().map(JsonNode::asText).toList(),
                         module.path("lifecycle").valueStream().map(JsonNode::asText).toList(),
                         module.path("gaps").valueStream().map(JsonNode::asText).toList()));
@@ -432,6 +499,8 @@ public class ReadPublication {
     }
 
     public record MapPage(long sequence, List<Topic> topics, TopicPage selected) {}
+    public record IndustrySolutions(long sequence, List<IndustrySolution> items) {}
+    public record IndustrySolution(String topic, String topicTitle, String key, String title, String description, String depth) {}
     public record DomainPage(long sequence, String title, String definition, List<DomainLink> topics, List<String> gaps, List<Card> cards) {}
     public record DomainLink(String key, String title) {}
     public record TopicPage(Topic topic, List<Domain> domains, List<ModuleGroup> groups, List<Card> flows,
@@ -441,7 +510,7 @@ public class ReadPublication {
     public record Node(String key, String title, String level, String definition, Card card, List<Node> children, String stableKey) {}
     public record ModuleGroup(String title, List<Module> modules) {}
     public record Module(String key, String title, String domain, List<Card> cards, String description, String definition,
-                         String availability, List<String> objects, List<String> lifecycle, List<String> gaps) {}
+                         String availability, String depth, List<String> objects, List<String> lifecycle, List<String> gaps) {}
     public record ModuleDependency(ExactKnowledge reference, ExactKnowledge source, String sourceTitle,
                                    ExactKnowledge target, String targetTitle, String reason,
                                    String strength, JsonNode conditions) {}

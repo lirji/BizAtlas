@@ -4,6 +4,7 @@
 
 | 版本 | 变更入口 |
 | --- | --- |
+| V2.0 行业解决方案迁移 | [按发行浏览、组合研究包和复用于项目](docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#浏览器行业解决方案) |
 | V2.0 系统规划浏览器路径 | [项目创建、固定发行选型、修订和只读历史](docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#浏览器系统规划) |
 | V2.0 新发行知识修订 | [跨库精确基准、撤回与竞争发行回执](docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#从已发行知识起草) |
 | V2.0 历史发行修订入口 | [精确起草、保存重读及审核冻结](docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#从已发行知识起草) |

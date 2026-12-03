@@ -30,6 +30,19 @@
         <include refid="collection"/>
         WHERE <include refid="catalog"/>
     </select>
+    <!-- 只投影冻结目录中关联方案包的模块，深度及可读成员由同一策略快照复核。 -->
+    <select id="industryModules" resultType="bizatlas.v2.authority.application.PublicationReadStore$IndustryModule">
+        SELECT t.topic_key AS topic,
+               JSON_UNQUOTE(JSON_EXTRACT(c.payload,CONCAT('$.topics.',JSON_QUOTE(t.topic_key),'.title'))) AS topicTitle,
+               item.module_key AS `key`,item.title,item.definition,CAST(item.refs AS CHAR) AS refs
+        <include refid="collection"/>
+        JOIN JSON_TABLE(JSON_KEYS(c.payload,'$.topics'),'$[*]' COLUMNS(topic_key VARCHAR(80) PATH '$')) t
+        JOIN JSON_TABLE(JSON_EXTRACT(c.payload,CONCAT('$.topics.',JSON_QUOTE(t.topic_key),'.moduleGroups')),
+            '$[*].modules[*]' COLUMNS(module_key VARCHAR(191) PATH '$.key', title VARCHAR(240) PATH '$.title',
+            definition TEXT PATH '$.definition', refs JSON PATH '$.refs', pack_key VARCHAR(210) PATH '$.researchPack')) item
+        WHERE <include refid="catalog"/> AND item.pack_key LIKE CONCAT(#{packPrefix},'%')
+        ORDER BY t.topic_key,item.module_key
+    </select>
     <sql id="moduleDependencyReferences">
         <foreach collection="refs" item="ref" open="(" separator="," close=")">
             (#{ref.knowledgeId},#{ref.version})

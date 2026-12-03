@@ -9,6 +9,7 @@ import bizatlas.v2.authority.domain.ReadingPurpose;
 public interface PublicationReadStore {
     List<Topic> topics(long sequence);
     String topic(long sequence, String topic);
+    List<IndustryModule> industryModules(long sequence, String packPrefix);
     /** 按选中模块的精确引用读取当前发行上下游，双端均须可读。 */
     List<ModuleDependency> moduleDependencies(long sequence, List<ExactKnowledge> references);
     default List<Card> cards(long sequence, List<ExactKnowledge> references) {
@@ -34,6 +35,7 @@ public interface PublicationReadStore {
         String key() { return id + "@" + version; }
     }
     record Topic(String key, String title, String scope) {}
+    record IndustryModule(String topic, String topicTitle, String key, String title, String definition, String refs) {}
     record DomainTerm(String title, String definition) {}
     record DomainTopic(String key, String title, String groups) {}
     record Entry(String type, String title, String summary, String scope, String body, String lifecycle, String classification) {}

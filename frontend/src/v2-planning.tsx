@@ -5,7 +5,8 @@ import { Link, useSearchParams } from "react-router";
 import { ApiProblem } from "./api";
 import { Feedback, PageHeader } from "./components/presentation";
 import { PlanningContextFields, PlanningSystemFields, planningBrief, planningDecisionLabels,
-  planningIdempotencyKey, type PlanningBrief, type PlanningFormValues } from "./project-planning-fields";
+  planningIdempotencyKey, type PlanningBrief, type PlanningChoice, type PlanningFormValues } from "./project-planning-fields";
+import { industryDirectoryPath, type IndustryDirectory } from "./v2-industry-solutions";
 import { ReadResult, useReading } from "./v2-reading-request";
 import "./styles/workspaces.css";
 
@@ -66,6 +67,11 @@ export default function V2Planning() {
   const [params, setParams] = useSearchParams();
   const workspace = params.get("workspace") || "";
   const projectKey = params.get("project");
+  const release = params.get("release");
+  const topic = params.get("topic");
+  const module = params.get("module");
+  const seed: PlanningChoice | undefined = release && topic && module
+    ? { topic, module, decision: "UNCONFIRMED" } : undefined;
   const update: Update = (changes) => setParams((previous) => {
     const next = new URLSearchParams(previous);
     for (const [key, value] of Object.entries(changes)) {
@@ -77,7 +83,7 @@ export default function V2Planning() {
   const list = useReading<ProjectRow[]>(inWorkspace(projectsPath, workspace), true, planningRead);
   const capabilities = useReading<{ writable: boolean }>("/capabilities", list.isSuccess, planningRead);
   const writable = capabilities.data?.writable === true && !capabilities.isError;
-  const projectSaved = ({ key, revision }: Project) => update({ project: key, revision: String(revision) });
+  const projectSaved = ({ key, revision }: Project) => update({ project: key, revision: String(revision), topic: null, module: null });
 
   return <div className="workspace-stack">
     <PageHeader title="系统规划" description="保存建设目标和系统选择，并按固定知识发行查看项目修订。"
@@ -100,8 +106,9 @@ export default function V2Planning() {
           workspace={workspace} projectKey={projectKey} revision={revision} writable={writable}
           onSaved={projectSaved} onSelect={(value) => update({ revision: String(value) })} />
         : <Feedback message="当前列表未找到该项目。请从列表打开项目，或使用带修订号的链接。" />;
-    }}</ReadResult> : writable && list.isSuccess && <PlanningEditor key={workspace + ":" + params.get("release")}
-      workspace={workspace} pinnedRelease={params.get("release")} onSaved={projectSaved} />}
+    }}</ReadResult> : writable && list.isSuccess && <PlanningEditor key={`${workspace}:${release}:${seed?.module}`}
+      workspace={workspace} pinnedRelease={release} seed={seed} onSaved={projectSaved}
+      clearSeed={() => update({ topic: null, module: null })} />}
   </div>;
 }
 
@@ -155,23 +162,31 @@ function PlanningRevision({ workspace, projectKey, revision, writable, onSaved, 
   }}</ReadResult>;
 }
 
-function PlanningEditor({ workspace, pinnedRelease, project, onSaved }: {
-  workspace: string; pinnedRelease: string | null; project?: Project; onSaved: (project: Project) => void;
+function PlanningEditor({ workspace, pinnedRelease, project, seed, onSaved, clearSeed }: {
+  workspace: string; pinnedRelease: string | null; project?: Project; seed?: PlanningChoice;
+  onSaved: (project: Project) => void; clearSeed?: () => void;
 }) {
   const catalog = useReading<ModuleMap>("/maps/atlas" + (pinnedRelease ? "?" + new URLSearchParams({ release: pinnedRelease }) : ""),
     true, stableForm);
+  const source = useReading<IndustryDirectory>(industryDirectoryPath(pinnedRelease), Boolean(seed), stableForm);
+  const form = (data: ModuleMap) => <PlanningForm workspace={workspace} topics={data.topics} release={data.sequence}
+    project={project} seed={seed} onSaved={onSaved} />;
   return <section className="workspace-panel">
     <h2>{project ? "更新项目方案" : "创建建设项目"}</h2>
-    <ReadResult state={catalog}>{(data) => <PlanningForm workspace={workspace} topics={data.topics}
-      release={data.sequence} project={project} onSaved={onSaved} />}</ReadResult>
+    <ReadResult state={catalog}>{(data) => !seed ? form(data) : <ReadResult state={source}>{(selected) => {
+      const visible = selected.sequence === data.sequence && selected.items.some(({ key, topic }) => key === seed.module && topic === seed.topic);
+      return visible ? form(data) : <Feedback message="所选方案在此发行已不可用。">
+        <Button onClick={clearSeed}>清除方案选型</Button>
+      </Feedback>;
+    }}</ReadResult>}</ReadResult>
   </section>;
 }
 
-function PlanningForm({ workspace, topics, release, project, onSaved }: {
-  workspace: string; topics: Topic[]; release: number; project?: Project; onSaved: (project: Project) => void;
+function PlanningForm({ workspace, topics, release, project, seed, onSaved }: {
+  workspace: string; topics: Topic[]; release: number; project?: Project; seed?: PlanningChoice; onSaved: (project: Project) => void;
 }) {
   const [form] = Form.useForm<PlanningFormValues>();
-  const [topic, setTopic] = useState<string | undefined>(project?.context.systems[0]?.topic);
+  const [topic, setTopic] = useState<string | undefined>(project?.context.systems[0]?.topic ?? seed?.topic);
   const [knownOptions, storeOptions] = useState<Record<string, string>>({});
   const selected = Form.useWatch("selected", form) ?? [];
   const paths = topic ? "/maps/" + encodeURIComponent(topic) + "?release=" + release : "";
@@ -205,10 +220,10 @@ function PlanningForm({ workspace, topics, release, project, onSaved }: {
       void client.invalidateQueries({ queryKey: listKey, exact: true });
     },
   });
-  const initial: PlanningFormValues | undefined = project && {
+  const initial: PlanningFormValues | undefined = project ? {
     ...project.context, selected: project.context.systems.map(({ module }) => module),
     decisions: Object.fromEntries(project.context.systems.map(({ module, decision }) => [module, decision])),
-  };
+  } : seed ? { goal: "", selected: [seed.module], decisions: { [seed.module]: seed.decision } } : undefined;
 
   return <Form form={form} layout="vertical" initialValues={initial} onFinish={(values) => save.mutate(values)}>
     <p>探索发行 {release}</p>

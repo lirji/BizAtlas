@@ -49,6 +49,14 @@ class PublicationReadApi {
         return confirmed(read.map(AuthorityApi.identity(user), selected, topic, flowOptions));
     }
 
+    /** 行业方案沿用当前或指定探索发行，并过滤当期已失效的走查锚点。 */
+    @GetMapping(AuthorityApi.ROOT + "/maps/industry-solutions")
+    ResponseEntity<ReadPublication.IndustrySolutions> industrySolutions(@AuthenticationPrincipal Jwt user,
+            @RequestParam(required = false) String release) {
+        Long selected = release == null ? null : ExactKnowledge.parseNumber(release);
+        return confirmed(read.industrySolutions(AuthorityApi.identity(user), selected));
+    }
+
     /** 读取专题冻结目录所选模块的当前可读依赖，两端保留相同发行的精确版本。 */
     @GetMapping(AuthorityApi.ROOT + "/{sequence}/maps/{topic:[a-z0-9][a-z0-9-]{0,79}}/modules/{module}/dependencies")
     ResponseEntity<List<ReadPublication.ModuleDependency>> moduleDependencies(@AuthenticationPrincipal Jwt user,

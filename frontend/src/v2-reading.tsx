@@ -9,6 +9,7 @@ import type { AuthoredContent, DesignExample, FlowPresentation } from "./contrac
 import { DesignPreview } from "./knowledge";
 import { PublishedMedia, publishedResearchIllustration } from "./published-media";
 import { PublishedDesignIndex } from "./v2-design-reference";
+import { IndustrySolutions, industrySolutionsHref } from "./v2-industry-solutions";
 import { V2MapModules } from "./v2-map-modules";
 import { ReadResult, useReading } from "./v2-reading-request";
 import { RevisionEntry, type DraftClassification } from "./v2-revision-source";
@@ -214,13 +215,18 @@ function MapScreen() {
   const { topic = "atlas" } = useParams();
   const [params] = useSearchParams();
   const release = params.get("release");
+  const showSolutions = topic === "atlas" && params.get("view") === "solutions";
   const request = new URLSearchParams();
   if (release !== null) request.set("release", release);
   if (params.get("view") === "flow") request.set("flowOptions", "true");
-  const map = useReading<MapPage>(`/maps/${encodeURIComponent(topic)}${request.size ? "?" + request : ""}`);
+  const map = useReading<MapPage>(`/maps/${encodeURIComponent(topic)}${request.size ? "?" + request : ""}`, !showSolutions);
+  if (showSolutions) return <IndustrySolutions release={release} />;
   return <ReadResult state={map}>{(page) => page.selected ? <TopicView page={page.selected} sequence={page.sequence} /> : <>
     <PageHeader title="业务地图" description="按专题查看系统模块、能力层级和业务流程。"
-      actions={<span className="quiet-label">探索发行 {page.sequence}</span>} />
+      actions={<>
+        <span className="quiet-label">探索发行 {page.sequence}</span>
+        <Link className="button" to={industrySolutionsHref(page.sequence)}>行业解决方案</Link>
+      </>} />
     <div className="v2-reading-topics">
       {page.topics.map((item) => <section className="workspace-panel" key={item.key}>
         <h2><Link to={mapHref(item.key, page.sequence)}>{item.title}</Link></h2><p>{item.scope}</p>
