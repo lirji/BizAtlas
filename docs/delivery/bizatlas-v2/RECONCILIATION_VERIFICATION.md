@@ -86,6 +86,14 @@ Neo4j 首次取权威拓扑时因演练库缺少 `relation_version` 收到 503�
 
 证据位于 `.runtime/bizatlas-v2/full-delivery/browser-1647a9cf/` 的 `publication-relay.log`、`publication-search-service.log`、`publication-graph-projection.log`、`graph-recovery-broker-offset.log`、`graph-recovery-consume.log` 和 `browser-publication-recovery.json`。 [浏览器知识管理](LOCAL_RUNTIME.md#浏览器知识管理)
 
+### 同一次发行及撤回的跨投影水位
+
+用 `2409097` 制品在两套独立 R81 MySQL 库和真实 Keycloak、Gateway、Production、Authority 上执行作者草稿、PNG 上传、送审、独立审核员批准、探索发行和撤回。发行 R1000000000/v1 的策略修订为 82，撤回为 83。浏览器在治理发行后回读精确 V2 知识标题，当同一版本撤回后得到 404。真实 RocketMQ 在同一物理队列登记该次发布和撤回，源 Outbox 每条只确认发送一次。
+
+初次启动撤回消费者时，四轮拉取均未取到消息。由 Broker 按原事件 UUID 查到队列 1 偏移量 1，使用原主题、原消费组和原索引继续，沿用源库已有结果。Search 连接未监听的 ES 地址时没有确认消息。回到隔离 Elasticsearch 后，Search 与 Graph 各确认原事件一条，队列 1 的下一位置均为 2。Elasticsearch 留下同版本的 `WITHDRAWN` 标记并移除索引正文，Neo4j 的撤回记录与 Inbox 同时返回修订 83，精确发行和事件与权威记录一致。
+
+回执为 `.runtime/bizatlas-v2/business-closure/governance-80922d74/common-watermark-resumed.json`，同目录保留 Broker 查询、失败日志及两组确认日志。此证据覆盖同一笔真实发行、撤回、搜索断连及原位点续读。长时混合负载、缓存及助手订阅仍待联合验收。 [业务进度](PROGRESS_STATE.md#业务迁移集中收尾)
+
 ## 固定发行跨存储核对
 
 在参考服务已就绪时注入当前 JWT `BIZATLAS_V2_RELEASE_READ_BEARER`，包含 `catalog.read`、`knowledge.membership.read` 和 `resource.reference.read`。同时配置现有只读 Elasticsearch API Key、明确索引命名空间及 Neo4j 凭据。`check <snapshot>` 直接读取 Elasticsearch 的实际发行别名，不需要 MySQL 对账账号。

@@ -12,6 +12,8 @@
 
 流程的图、异常及教学由知识权威在发行内读取。Gateway 的浏览器检索复用 Search 的参考路由、配额和精确成员复验。Search 停机时，Authority 仍提供目录和详情。 [业务流程收尾验收](LOCAL_RUNTIME.md#业务流程收尾验收)
 
+Authority 的治理 Outbox、Search 的撤回标记与 Graph 的 Inbox 实测同一事件及修订。两个消费者通过独立组从原位点续读。 [对账回执](RECONCILIATION_VERIFICATION.md#同一次发行及撤回的跨投影水位)
+
 | 服务与 Maven 模块 | 限界上下文与职责 | 数据所有权 | 接口与依赖 | 事件生产／消费 |
 | --- | --- | --- | --- | --- |
 | Gateway `v2/gateway` | 接入、身份验证、路由、保护及隔离浏览器会话 | 无业务库，限流状态在 Caffeine 或专用 Redis 前缀 | `/api/v2/web`、目录、搜索、图谱、资源、权威发行头和助手允许列表。知识管理经显式路由到 Production 和 Authority，知识使用到 Authority。依赖 Keycloak、Nacos 和 V2 业务服务。[网关契约](CONTRACTS.md#本机参考网关) | 不生产或消费业务领域事件 |
