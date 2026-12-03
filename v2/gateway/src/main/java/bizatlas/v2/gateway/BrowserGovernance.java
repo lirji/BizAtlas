@@ -61,12 +61,14 @@ class BrowserGovernance {
     private static final String BATCHES = TASKS + "/batches";
     private static final String BATCH = BATCHES + "/{batch}";
     private static final String TASK_ACTION = TASK + "/{action:start|draft|complete}";
+    private static final String TASK_GENERATE = TASK + "/generate";
     private static final String PRODUCTION = "/api/v2/production";
     private static final String AUTHORITY = "/api/v2/knowledge/reference/governance";
     private static final String REFERENCE = "?workspace=reference";
     private static final String IDEMPOTENCY_KEY = "Idempotency-Key";
     private static final int BODY_LIMIT = 4 * 1024 * 1024;
     private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(15);
+    private static final Duration TASK_GENERATION_TIMEOUT = Duration.ofSeconds(48);
     private static final Set<Integer> OUTCOMES = Set.of(400, 401, 403, 404, 409, 413, 415, 422, 429, 503);
     private final BrowserPreview browser;
     private final WebClient production;
@@ -189,6 +191,13 @@ class BrowserGovernance {
         return writeProduction(exchange, user, HttpMethod.POST, TASKS + "/{taskId}/{action}", key, null, taskId, action);
     }
 
+    /** 单独限定本机起草的等待预算，不延长工作台其他请求。 */
+    @PostMapping(path = TASK_GENERATE, consumes = MediaType.APPLICATION_JSON_VALUE)
+    Mono<Void> taskGenerate(ServerWebExchange exchange, OAuth2AuthenticationToken user, @PathVariable long taskId,
+                            @RequestHeader(IDEMPOTENCY_KEY) String key) {
+        return writeProduction(exchange, user, HttpMethod.POST, TASKS + "/{taskId}/generate", key, null, TASK_GENERATION_TIMEOUT, taskId);
+    }
+
     @GetMapping(BATCH)
     Mono<Void> taskBatch(ServerWebExchange exchange, OAuth2AuthenticationToken user, @PathVariable String batch) {
         return readProduction(exchange, user, BATCH, batch);
@@ -229,11 +238,16 @@ class BrowserGovernance {
 
     private Mono<Void> writeProduction(ServerWebExchange exchange, OAuth2AuthenticationToken user, HttpMethod method,
                                        String path, String key, String etag, Object... variables) {
+        return writeProduction(exchange, user, method, path, key, etag, REQUEST_TIMEOUT, variables);
+    }
+
+    private Mono<Void> writeProduction(ServerWebExchange exchange, OAuth2AuthenticationToken user, HttpMethod method,
+                                       String path, String key, String etag, Duration timeout, Object... variables) {
         var request = production.method(method).uri(PRODUCTION + path + REFERENCE, variables);
         var type = exchange.getRequest().getHeaders().getContentType();
         if (type != null) request.contentType(type);
         if (etag != null) request.header(HttpHeaders.IF_MATCH, etag);
-        return forward(exchange, user, request, key, exchange.getRequest().getBody(), true)
+        return forward(exchange, user, request, key, exchange.getRequest().getBody(), true, timeout)
                 .onErrorResume(DataBufferLimitException.class, failure -> empty(exchange.getResponse(), HttpStatus.PAYLOAD_TOO_LARGE));
     }
 
@@ -253,6 +267,11 @@ class BrowserGovernance {
 
     private Mono<Void> forward(ServerWebExchange exchange, OAuth2AuthenticationToken user, WebClient.RequestHeadersSpec<?> request,
                                String key, Flux<DataBuffer> input, boolean exchangeImport) {
+        return forward(exchange, user, request, key, input, exchangeImport, REQUEST_TIMEOUT);
+    }
+
+    private Mono<Void> forward(ServerWebExchange exchange, OAuth2AuthenticationToken user, WebClient.RequestHeadersSpec<?> request,
+                               String key, Flux<DataBuffer> input, boolean exchangeImport, Duration timeout) {
         var response = exchange.getResponse();
         response.getHeaders().setCacheControl(CacheControl.noStore());
         return browser.access(user, exchange).switchIfEmpty(Mono.defer(() -> {
@@ -264,7 +283,7 @@ class BrowserGovernance {
                 if (key != null) headers.set(IDEMPOTENCY_KEY, key);
             });
             if (input == null) {
-                return relay(request, response, exchangeImport);
+                return relay(request, response, exchangeImport, timeout);
             }
             return DataBufferUtils.join(input, BODY_LIMIT).map(buffer -> {
                 try {
@@ -275,14 +294,14 @@ class BrowserGovernance {
                     DataBufferUtils.release(buffer);
                 }
             }).defaultIfEmpty(new byte[0]).flatMap(body ->
-                    relay(((WebClient.RequestBodySpec) request).bodyValue(body), response, exchangeImport));
+                    relay(((WebClient.RequestBodySpec) request).bodyValue(body), response, exchangeImport, timeout));
         }).onErrorResume(failure -> !response.isCommitted()
                         && (failure instanceof TimeoutException || failure instanceof WebClientRequestException),
                 failure -> empty(response, HttpStatus.SERVICE_UNAVAILABLE));
     }
 
     /** 导入界面需要定位稳定错误，其他业务继续保留既有响应策略。 */
-    private Mono<Void> relay(WebClient.RequestHeadersSpec<?> request, ServerHttpResponse response, boolean exchangeImport) {
+    private Mono<Void> relay(WebClient.RequestHeadersSpec<?> request, ServerHttpResponse response, boolean exchangeImport, Duration timeout) {
         return request.exchangeToMono(reply -> {
             if (!reply.statusCode().is2xxSuccessful()) {
                 var status = OUTCOMES.contains(reply.statusCode().value())
@@ -293,7 +312,7 @@ class BrowserGovernance {
                 return reply.releaseBody().then(Mono.defer(() -> empty(response, status)));
             }
             return success(reply, response, exchangeImport);
-        }).timeout(REQUEST_TIMEOUT);
+        }).timeout(timeout);
     }
 
     private Mono<Void> importProblem(ClientResponse reply, ServerHttpResponse response, HttpStatus status) {

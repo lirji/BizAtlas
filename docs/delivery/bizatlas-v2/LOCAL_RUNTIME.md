@@ -97,6 +97,12 @@ Chromium 以 1360 和 390 像素视口验证隔离 R81 副本。作者新建草�
 
 隔离 R81 MySQL、Keycloak、Gateway、Production、Authority 与 Chromium 验证旧深链登录恢复、窄屏、同命令重放、CAS、CSRF、审计失败后的原事务回滚与重试。核对异主、普通读者、撤权、错误模块或发行拒绝以及撤回后的历史与链接。兼容性用例使用一条按 V1 结构构拟的旧任务。日志 `.runtime/bizatlas-v2/business-closure/content-tasks-browser-compat.log`，截图在 `workbench-browser-0d4f50de/workbench-mobile.png`。 [接口契约](CONTRACTS.md#浏览器知识管理)
 
+### 浏览器本机起草
+
+工作台作者确认本次材料获许可后，可调用编入部署配置的本机模型生成其名下的草稿。模型仅收到任务标题、知识类型和本次材料。草稿保留待核内容和 E0 标记，随后仍须由作者核对并人工送审。送审冻结保留标记。
+
+隔离 R81、Keycloak、Gateway、Production、Authority、Chromium 与真实 Ollama `qwen3:8b` 已验证授权、当前所有人、CSRF、原键重放和人工送审。以隔离模型响应验证畸形输出、同任务并行、模型等待时可编辑、审计及草稿写入一起回滚、权限撤销后拒绝保存。SQL 核对两份工作稿和配对审计。日志 `.runtime/bizatlas-v2/business-closure/local-draft-browser.log`，回执在 `local-draft-browser-c52db36d/`。
+
 ### 从已发行知识起草
 
 同时启用 V2 知识读取及管理，授权作者可从精确知识详情进入修订编辑器，使用原始正文、类型、专题、领域和能力层级。保存及送审保留知识标识、版本和发行号。过期分类、错误版本及无权限的读者没有可提交的修订入口。

@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { Alert, Button, Form, Input, InputNumber, Select, Space, Tag } from "antd";
+import { Alert, Button, Checkbox, Form, Input, InputNumber, Select, Space, Tag } from "antd";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useSearchParams } from "react-router";
 import { ApiProblem, refLink } from "./api";
@@ -12,12 +12,14 @@ const draftsPath = "/governance/drafts";
 const catalogPath = "/governance/draft-catalog";
 const maxExact = 4_294_967_295;
 const maxBatch = 8;
+const maxMaterial = 5000;
 const queryKey = (path: string) => ["v2-governance", path];
 const kinds = { GAP: "补齐知识缺口", QUALITY: "质量整改" };
 const statuses: Record<string, string> = { OPEN: "待处理", RUNNING: "处理中", DONE: "已验收", CANCELLED: "已取消", FAILED: "处理失败" };
 const actions: Record<string, string> = {
   PRODUCTION_TASK_CREATE: "登记任务", PRODUCTION_TASK_EDIT: "修改任务", PRODUCTION_TASK_START: "开始处理",
   PRODUCTION_TASK_ATTACH: "关联工作草稿", PRODUCTION_TASK_COMPLETE: "登记验收",
+  PRODUCTION_TASK_GENERATE: "生成待核草稿",
 };
 const taskMessages: Record<string, string> = {
   PRODUCTION_TASK_INVALID: "请检查任务及所填字段。",
@@ -25,6 +27,11 @@ const taskMessages: Record<string, string> = {
   PRODUCTION_TASK_FORBIDDEN: "当前账号没有处理此任务的权限。",
   PRODUCTION_TASK_MISSING: "任务或该发行模块中的精确知识当前不可用。",
   PRODUCTION_TASK_CONFLICT: "任务、命令或草稿修订已变化，请核对现有记录。",
+  PRODUCTION_TASK_MATERIAL_PERMISSION: "请确认本次提交的标题与材料获准交由本机模型处理。",
+  PRODUCTION_TASK_MODEL_DISABLED: "当前环境未启用本机起草。",
+  PRODUCTION_TASK_MODEL_CAPACITY: "本机模型正在处理另一份草稿，请稍后重试。",
+  PRODUCTION_TASK_MODEL_UNAVAILABLE: "本机模型暂不可用，请重试原操作。",
+  PRODUCTION_TASK_MODEL_OUTPUT: "模型没有返回完整草稿，请调整材料后重试。",
   PRODUCTION_TASK_UNAVAILABLE: "任务或权威服务暂时不可用，请重试原操作。",
 };
 const typeOptions = Object.entries(TYPE).map(([value, label]) => ({ value, label }));
@@ -41,9 +48,12 @@ interface Detail {
   task: Task;
   delivery?: { release: number; module: string; ref: { id: string; version: number } };
   history: { id: number; action: string; revision: number; status: string; occurredAt: string }[];
+  generation?: { provider: string; model: string; digest: string; claimKind: string; evidenceLevel: string; draftId: string };
+  localDraftEnabled: boolean;
 }
 interface Draft { id: string; revision: number; content: Content }
 interface Acceptance { release: number; module: string; card: string; version: number }
+type GenerationInput = Target & { material: string; materialAllowed: boolean };
 type Method = "POST" | "PUT";
 interface Transport {
   request: <T>(path: string, init?: RequestInit) => Promise<T>;
@@ -247,6 +257,10 @@ function TaskPane({ detail, refresh, ...transport }: Transport & { detail: Detai
           <Button htmlType="submit" disabled={mutation.isPending}>关联草稿修订</Button>
         </Form>}
       </section>
+      {detail.localDraftEnabled && !task.draftId && <GenerationForm {...transport} target={task.target}
+        pending={mutation.isPending && mutation.variables?.suffix === "/generate"}
+        disabled={mutation.isPending}
+        generate={(data) => mutation.mutate({ suffix: "/generate", data })} />}
     </> : task.note && <p>{task.note}</p>}
     {awaitingAcceptance && <section className="preview-section">
         <h3>探索发行验收</h3>
@@ -262,6 +276,11 @@ function TaskPane({ detail, refresh, ...transport }: Transport & { detail: Detai
         </Form>
       </section>}
     {task.draftId && <Link to={`/manage/${task.draftId}`}>打开已关联工作草稿{task.draftRevision && ` · 关联修订 ${task.draftRevision}`}</Link>}
+    {detail.generation && <div className="context-band"><Tag>{detail.generation.evidenceLevel} 待核</Tag>
+      <span>本机模型 {detail.generation.model}</span>
+      {detail.generation.draftId !== task.draftId &&
+        <Link to={`/manage/${detail.generation.draftId}`}>查看本机生成稿</Link>}
+    </div>}
     {detail.delivery ? <Link to={refLink(detail.delivery.ref, detail.delivery.release)}>
       查看 R{detail.delivery.release} 交付 · {detail.delivery.ref.id}@{detail.delivery.ref.version}
     </Link> : task.deliveryRecorded && <Feedback message="交付记录已保存，精确知识当前不可用。" />}
@@ -275,4 +294,48 @@ function TaskPane({ detail, refresh, ...transport }: Transport & { detail: Detai
       </table></TableScroll> : <Feedback message="当前任务没有可读取的操作历史。" />}
     </section>
   </div>;
+}
+
+function GenerationForm({ target, pending, disabled, generate, ...transport }: Transport & {
+  target?: Target;
+  pending: boolean;
+  disabled: boolean;
+  generate: (data: GenerationInput) => void;
+}) {
+  const [form] = Form.useForm<GenerationInput>();
+  const topic = Form.useWatch("topic", form);
+  const catalog = useRead<DraftTopic[]>(transport, catalogPath, !target);
+  const options = catalog.data || [];
+  return <details className="preview-section">
+    <summary>从获许可材料生成候选草稿</summary>
+    <p>模型在本机处理本次任务标题和输入材料。生成稿的陈述会标为 E0 待核，编辑者可核对、修订后送审。</p>
+    {!target && <Failure error={catalog.error} />}
+    <Form name="generate-content-task-draft" form={form} layout="vertical" initialValues={target}
+      onFinish={(values: GenerationInput) => generate({ ...values, ...target })}>
+      {!target && <div className="workspace-columns">
+        <Form.Item name="type" label="起草知识类型" rules={[{ required: true }]}>
+          <Select options={typeOptions} showSearch optionFilterProp="label" disabled={disabled} />
+        </Form.Item>
+        <Form.Item name="topic" label="起草专题" rules={[{ required: true }]}>
+          <Select options={options.map(({ key, title }) => ({ value: key, label: title }))}
+            onChange={() => form.setFieldValue("domain", undefined)} disabled={disabled} showSearch optionFilterProp="label" />
+        </Form.Item>
+        <Form.Item name="domain" label="起草领域" rules={[{ required: true }]}>
+          <Select disabled={!topic || disabled} options={options.find(({ key }) => key === topic)?.domains.map(({ code, title }) => ({
+            value: code, label: title,
+          }))} showSearch optionFilterProp="label" />
+        </Form.Item>
+      </div>}
+      <Form.Item name="material" label="本次获许可的材料" rules={[{ required: true, whitespace: true }]}><Input.TextArea rows={4}
+        maxLength={maxMaterial} disabled={disabled} /></Form.Item>
+      <Form.Item name="materialAllowed" valuePropName="checked" rules={[{
+        validator: (_, allowed) => allowed ? Promise.resolve() : Promise.reject(new Error("请确认材料和任务标题已获本机处理许可。")),
+      }]}>
+        <Checkbox disabled={disabled}>我确认本次的任务标题与输入材料获准由本机模型处理</Checkbox>
+      </Form.Item>
+      <Space wrap><Button type="primary" htmlType="submit" loading={pending} disabled={disabled}>生成待核草稿</Button>
+        {pending && <span role="status">本机模型正在起草</span>}
+      </Space>
+    </Form>
+  </details>;
 }

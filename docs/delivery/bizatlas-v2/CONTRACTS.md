@@ -151,6 +151,8 @@ V2 浏览器从同源 `/api/v2/web/planning` 请求能力、项目列表和精�
 
 工作台通过同源 `/api/v2/web/governance/content-tasks` 转发至 Production 的 `/api/v2/production/content-tasks`。支持列表、详情、单项及最多八项批次登记、修改、开始、关联草稿和完成验收。写命令使用 UUID 幂等键，已有任务携带当前修订。关联草稿须归当前作者所有。完成验收须提供探索发行序号、模块及知识的精确标识和版本，由 Authority 校验发布、模块成员及任务分类。成功后发出的详情链接仍受当前授权和撤回复核约束。 [工作台验收](LOCAL_RUNTIME.md#浏览器建设工作台)
 
+启用本机起草时工作台同源与 Production 均提供 `POST .../content-tasks/{id}/generate`。作者提交当前任务修订、类型、专题、领域、许可材料及确认，使用原命令 UUID 幂等读取。模型在数据库事务外运行，活动任务和当前权限在落稿前复核。稿件保留 E0 待核，草稿、任务和审计一起提交。 [本机起草验收](LOCAL_RUNTIME.md#浏览器本机起草)
+
 ## 浏览器知识使用
 
 启用 `BIZATLAS_V2_WEB_READING_ENABLED=true` 时，同源网关在 `/api/v2/web/reading` 接受下列读取。网关把服务器会话持有的原用户令牌传给知识权威，经 `knowledge.membership.read` 和当前参考空间授权复核。响应禁止缓存。无会话返回 401，权限不足返回 403，不存在或不可披露的发行、专题和精确版本返回 404，权威或读取事务不可用时返回 503。

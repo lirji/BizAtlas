@@ -10,6 +10,9 @@ import java.util.function.UnaryOperator;
 import java.util.regex.Pattern;
 
 import bizatlas.contract.error.BusinessException;
+import bizatlas.draft.DraftContent;
+import bizatlas.draft.DraftContent.Block;
+import bizatlas.draft.DraftContent.BlockKind;
 import bizatlas.draft.DraftContentRules;
 import bizatlas.v2.production.application.ContentTaskStore.NewTask;
 import bizatlas.v2.production.application.ContentTaskStore.Row;
@@ -27,26 +30,32 @@ public class ContentTasks {
     private static final int MAX_BATCH = 8;
     private static final int MAX_TITLE = 240;
     private static final int MAX_NOTE = 2000;
+    private static final int MAX_MATERIAL = 5000;
     private static final int MAX_KEY = 191;
     private static final long MAX_EXACT = 0xffff_ffffL;
     private static final Pattern KNOWLEDGE_ID = Pattern.compile("[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+");
     private static final Pattern MODULE = Pattern.compile("module\\.[a-z][a-z0-9-]*(?:\\.[a-z][a-z0-9-]*)+");
     private static final String AUDIT_PREFIX = "content-task:";
     private static final String BATCH_PREFIX = "content-task-batch:";
+    private static final String MODEL_PROVIDER = "ollama";
+    private static final String UNVERIFIED_KIND = "TO_VERIFY";
+    private static final String UNVERIFIED_LEVEL = "E0";
     private final DraftSaves drafts;
     private final DraftReads visibleDrafts;
     private final DraftReadStore reading;
     private final ContentTaskStore store;
     private final ContentTaskEvidence evidence;
+    private final DraftCandidateGenerator generator;
     private final ObjectMapper json;
 
     ContentTasks(DraftSaves drafts, DraftReads visibleDrafts, DraftReadStore reading, ContentTaskStore store,
-                 ContentTaskEvidence evidence, ObjectMapper json) {
+                 ContentTaskEvidence evidence, DraftCandidateGenerator generator, ObjectMapper json) {
         this.drafts = drafts;
         this.visibleDrafts = visibleDrafts;
         this.reading = reading;
         this.store = store;
         this.evidence = evidence;
+        this.generator = generator;
         this.json = json;
     }
 
@@ -68,7 +77,7 @@ public class ContentTasks {
                 return Boolean.TRUE;
             });
         }
-        return new Detail(current.summary(), visible ? receipt : null, current.history());
+        return new Detail(current.summary(), visible ? receipt : null, current.history(), current.generation(), generator.enabled());
     }
 
     /** 同命令、同内容返回原任务，不重复登记。 */
@@ -164,6 +173,77 @@ public class ContentTasks {
         return detail(caller, workspace, id);
     }
 
+    /** 模型只能起草作者本次授权的资料，等待模型期间不占用数据库事务。 */
+    public Detail generate(DraftCaller caller, String workspace, long id, String command, Generate input) {
+        String key = uuid(command);
+        var target = new Target(input.type(), input.topic(), input.domain());
+        var fields = generationFields(input, target);
+        byte[] hash = digest(List.of(id, input));
+        var ready = drafts.withWriter(caller, workspace, scope -> {
+            var row = require(scope, id);
+            if (previous(scope, Action.GENERATE, key, hash) != null) return GenerationWork.replayed();
+            if (!generator.enabled()) throw fail(ContentTaskErrorCode.MODEL_DISABLED);
+            matching(row, input.revision());
+            generationTarget(scope, row, target);
+            return new GenerationWork(scope, reading.snapshotEpoch(), row.title());
+        });
+        if (ready.scope() == null) return detail(caller, workspace, id);
+        var candidate = generator.generate(new DraftCandidateGenerator.Request(ready.title(), input.type(), input.material(), fields));
+        var content = checkedCandidate(ready.title(), target, candidate);
+        drafts.withWriter(caller, workspace, scope -> {
+            if (scope.workspaceId() != ready.scope().workspaceId() || scope.authorId() != ready.scope().authorId()) {
+                throw fail(ContentTaskErrorCode.FORBIDDEN);
+            }
+            if (reading.snapshotEpoch() != ready.epoch()) throw fail(ContentTaskErrorCode.CONFLICT);
+            write(scope, id, key, Action.GENERATE, input.revision(), hash, row -> {
+                generationTarget(scope, row, target);
+                String draft = UUID.randomUUID().toString();
+                var saved = drafts.save(caller, workspace, draft, new DraftSaves.Command(0, null, content));
+                var provenance = new Generation(MODEL_PROVIDER, candidate.model(), candidate.digest(), UNVERIFIED_KIND, UNVERIFIED_LEVEL, draft);
+                var result = object(row.result()).put("draftId", draft).put("draftRevision", saved.draft().revision());
+                result.set("generation", json.valueToTree(provenance));
+                return changed(row, row.title(), State.RUNNING.code, row.input(), result.toString());
+            });
+            return Boolean.TRUE;
+        });
+        return detail(caller, workspace, id);
+    }
+
+    private List<String> generationFields(Generate input, Target target) {
+        if (!Boolean.TRUE.equals(input.materialAllowed())) throw fail(ContentTaskErrorCode.MATERIAL_PERMISSION);
+        if (!present(input.material(), MAX_MATERIAL) || input.material().length() > MAX_MATERIAL
+                || !present(target.topic(), MAX_KEY) || !present(target.domain(), MAX_KEY)) {
+            throw fail(ContentTaskErrorCode.INVALID);
+        }
+        try {
+            return DraftContentRules.expectedFields(target.type());
+        } catch (DraftContentRules.Invalid invalid) {
+            throw fail(ContentTaskErrorCode.INVALID);
+        }
+    }
+
+    private void generationTarget(Scope scope, Row task, Target target) {
+        editable(task);
+        var original = readTarget(object(task.input()));
+        if (original != null && !original.equals(target)) throw fail(ContentTaskErrorCode.CLASSIFICATION);
+        if (object(task.result()).path("draftId").isTextual()) throw fail(ContentTaskErrorCode.CONFLICT);
+        classification(scope, target);
+    }
+
+    private static DraftContent checkedCandidate(String title, Target target, DraftCandidateGenerator.Candidate candidate) {
+        // 待核说明写入既有正文块，作者打开编辑器和审核冻结正文时均可见。
+        var notice = new Block(BlockKind.TEXT, "AI 起草 · E0 待核", List.of("陈述级别"),
+                List.of(List.of("TO_VERIFY · 本草稿中的模型陈述均待人工核对，核对前不作正式依据。")));
+        try {
+            var content = DraftContentRules.checked(new DraftContent(title, candidate.summary(), candidate.scope(), target.type(),
+                    target.topic(), target.domain(), candidate.fields(), List.of(notice)));
+            DraftContentRules.requireComplete(content);
+            return content;
+        } catch (DraftContentRules.Invalid invalid) {
+            throw fail(ContentTaskErrorCode.MODEL_OUTPUT);
+        }
+    }
+
     /** 登记探索发行的正式验收回执。权威核验在本地事务之外进行，写回再次检查任务修订。 */
     public Detail complete(DraftCaller caller, String workspace, long id, String command, Complete input) {
         String key = uuid(command);
@@ -240,7 +320,9 @@ public class ContentTasks {
 
     private Snapshot snapshot(Scope scope, long id) {
         var row = require(scope, id);
-        return new Snapshot(summary(row), readDelivery(row), DraftBaseLookup.REFERENCE_WORKSPACE.equals(scope.workspaceKey()),
+        var metadata = object(row.result()).path("generation");
+        var generation = metadata.isObject() ? json.treeToValue(metadata, Generation.class) : null;
+        return new Snapshot(summary(row), readDelivery(row), DraftBaseLookup.REFERENCE_WORKSPACE.equals(scope.workspaceKey()), generation,
                 store.history(scope, target(id)).stream().map(item -> {
                     var detail = object(item.details());
                     return new History(item.id(), item.action(), detail.path("revision").asLong(), detail.path("status").asText(), item.occurredAt());
@@ -368,6 +450,7 @@ public class ContentTasks {
     public record Edit(long revision, String title, String note) {}
     public record Revision(long revision) {}
     public record Attach(long revision, String draftId, long draftRevision) {}
+    public record Generate(long revision, String type, String topic, String domain, String material, Boolean materialAllowed) {}
     public record Complete(long revision, long release, String module, String card, long version) {}
     public record Target(String type, String topic, String domain) {}
     public record Batch(String kind, String note, String topic, String domain, List<Item> items) {}
@@ -377,10 +460,14 @@ public class ContentTasks {
     public record Summary(long id, String kind, String title, String status, long revision, String note, String batch,
                           Target target, String draftId, Long draftRevision, boolean deliveryRecorded) {}
     public record History(long id, String action, long revision, String status, String occurredAt) {}
-    public record Detail(Summary task, Delivery delivery, List<History> history) {}
+    public record Generation(String provider, String model, String digest, String claimKind, String evidenceLevel, String draftId) {}
+    public record Detail(Summary task, Delivery delivery, List<History> history, Generation generation, boolean localDraftEnabled) {}
     private record Specification(Input input, Target target) {}
     private record Preparation(Row row, boolean replay, boolean referenceScope) {}
-    private record Snapshot(Summary summary, Delivery delivery, boolean referenceScope, List<History> history) {}
+    private record Snapshot(Summary summary, Delivery delivery, boolean referenceScope, Generation generation, List<History> history) {}
+    private record GenerationWork(Scope scope, long epoch, String title) {
+        static GenerationWork replayed() { return new GenerationWork(null, 0, null); }
+    }
 
     private enum Kind {
         GAP("GAP"), QUALITY("QUALITY");
@@ -398,7 +485,8 @@ public class ContentTasks {
 
     private enum Action {
         CREATE("PRODUCTION_TASK_CREATE"), BATCH("PRODUCTION_TASK_BATCH"), EDIT("PRODUCTION_TASK_EDIT"),
-        START("PRODUCTION_TASK_START"), ATTACH("PRODUCTION_TASK_ATTACH"), COMPLETE("PRODUCTION_TASK_COMPLETE");
+        START("PRODUCTION_TASK_START"), ATTACH("PRODUCTION_TASK_ATTACH"), COMPLETE("PRODUCTION_TASK_COMPLETE"),
+        GENERATE("PRODUCTION_TASK_GENERATE");
         private final String code;
         Action(String code) { this.code = code; }
     }

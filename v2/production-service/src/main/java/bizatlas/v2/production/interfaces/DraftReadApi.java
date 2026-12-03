@@ -166,7 +166,8 @@ class DraftReadApi {
                                             .hasAuthority("SCOPE_production.draft.write")
                                     .requestMatchers(HttpMethod.PUT, tasks + ContentTaskApi.TASK).hasAuthority("SCOPE_production.draft.write")
                                     .requestMatchers(HttpMethod.POST, tasks, tasks + ContentTaskApi.BATCHES, tasks + ContentTaskApi.START,
-                                            tasks + ContentTaskApi.DRAFT, tasks + ContentTaskApi.COMPLETE).hasAuthority("SCOPE_production.draft.write");
+                                            tasks + ContentTaskApi.DRAFT, tasks + ContentTaskApi.COMPLETE,
+                                            tasks + ContentTaskApi.GENERATE).hasAuthority("SCOPE_production.draft.write");
                         }
                         request
                             .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()

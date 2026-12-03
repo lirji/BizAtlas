@@ -41,6 +41,7 @@ class ContentTaskApi {
     static final String START = TASK + "/start";
     static final String DRAFT = TASK + "/draft";
     static final String COMPLETE = TASK + "/complete";
+    static final String GENERATE = TASK + "/generate";
     private static final String COMMAND = "Idempotency-Key";
     private final ContentTasks tasks;
 
@@ -111,6 +112,14 @@ class ContentTaskApi {
                                     @PathVariable long id, @RequestHeader(COMMAND) String command, @RequestBody ContentTasks.Complete input) {
         DraftReadApi.validateWorkspace(workspace);
         return response(tasks.complete(DraftReadApi.identity(caller), workspace, id, command, input));
+    }
+
+    /** 授权材料只用于本次本机起草，返回已持久保存的候选草稿引用。 */
+    @PostMapping(GENERATE)
+    ResponseEntity<Detail> generate(@AuthenticationPrincipal Jwt caller, @RequestParam(required = false) String workspace,
+                                    @PathVariable long id, @RequestHeader(COMMAND) String command, @RequestBody ContentTasks.Generate input) {
+        DraftReadApi.validateWorkspace(workspace);
+        return response(tasks.generate(DraftReadApi.identity(caller), workspace, id, command, input));
     }
 
     @ExceptionHandler(BusinessException.class)

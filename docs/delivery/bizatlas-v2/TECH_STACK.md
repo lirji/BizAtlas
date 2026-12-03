@@ -60,6 +60,8 @@
 
 建设工作台补齐 MySQL 任务与审计原子提交、MyBatis CAS、Gateway 同源 CSRF 和 Authority 精确验收的真实回执。跨实例容量、AI 起草及正式门禁沿现有验收标准。 [工作台验收](LOCAL_RUNTIME.md#浏览器建设工作台)
 
+知识生产追加实际本机 Ollama、输入许可、模型有界、事务外等待及权限复验。真实生成后的 E0 草稿已经过人工送审冻结，跨实例容量及已保存助手缺口交接待验。 [本机起草验收](LOCAL_RUNTIME.md#浏览器本机起草)
+
 MCP SDK、Neo4j、Elasticsearch、MySQL、HTTP 客户端及 JSON 契约补充了实际 STDIO 注册、精确授权读取、全文分页隔离、撤回和服务重启的回执。实际在线发行、独立搜索质量与平台负载沿现有口径验收。 [MCP 实测](ASSISTANT_VERIFICATION.md#mcp-只读工具)
 
 账号目录与参考空间读者管理补充 Keycloak、MySQL 策略事务、Spring Security、Gateway、CSRF 和 Resource 精确权限复验的实际证据。完整团队授权和跨实例再按平台门禁验收。 [账号验收](LOCAL_RUNTIME.md#浏览器账号与参考空间权限)
