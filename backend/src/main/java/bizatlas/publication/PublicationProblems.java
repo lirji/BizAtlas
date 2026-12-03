@@ -3,8 +3,6 @@ package bizatlas.publication;
 import java.util.Locale;
 import java.util.ResourceBundle;
 
-import org.springframework.http.HttpStatus;
-
 import bizatlas.assistant.AssistantModel;
 import bizatlas.common.ApiError;
 
@@ -14,11 +12,7 @@ final class PublicationProblems {
 
     private PublicationProblems() {}
 
-    static ApiError.Problem invalid(String key) {
-        return ApiError.invalid(MESSAGES.getString(key));
-    }
-
     static ApiError.Problem modelFailure(AssistantModel.Failure failure) {
-        return new ApiError.Problem(HttpStatus.BAD_GATEWAY, failure.issue().code(), MESSAGES.getString("task.model-failure"));
+        return ApiError.dependency(failure.issue(), MESSAGES.getString("task.model-failure"), failure);
     }
 }

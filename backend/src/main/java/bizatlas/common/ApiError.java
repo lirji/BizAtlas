@@ -6,6 +6,8 @@ import java.util.Map;
 import java.util.ResourceBundle;
 import java.util.UUID;
 
+import bizatlas.contract.error.BusinessException;
+import bizatlas.contract.error.ErrorCode;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -23,7 +25,7 @@ public class ApiError {
     private static final ResourceBundle MESSAGES = ResourceBundle.getBundle("bizatlas-problems", Locale.ROOT);
 
     /** 响应编码和默认文案独立演进。安全过滤器的拒绝沿用原公开代码。 */
-    public enum Code {
+    public enum Code implements ErrorCode {
         NOT_FOUND("NOT_FOUND", HttpStatus.NOT_FOUND, "knowledge.not-found"),
         INVALID_ARGUMENT("INVALID_ARGUMENT", HttpStatus.BAD_REQUEST, "request.invalid"),
         INVALID_RESOURCE_ID("INVALID_ARGUMENT", HttpStatus.BAD_REQUEST, "request.invalid-resource-id"),
@@ -52,15 +54,28 @@ public class ApiError {
             this.status = status;
             this.messageKey = messageKey;
         }
+
+        @Override public String code() { return wireCode; }
+        @Override public String message() { return MESSAGES.getString(messageKey); }
+        @Override public FailureCategory category() {
+            return switch (status) {
+                case BAD_REQUEST, PAYLOAD_TOO_LARGE -> FailureCategory.VALIDATION;
+                case UNAUTHORIZED -> FailureCategory.AUTHENTICATION;
+                case FORBIDDEN -> FailureCategory.AUTHORIZATION;
+                case NOT_FOUND -> FailureCategory.NOT_FOUND;
+                case CONFLICT -> FailureCategory.CONFLICT;
+                default -> FailureCategory.DEPENDENCY;
+            };
+        }
     }
 
     /** 只携带调用端可见的状态、稳定代码及可公开提示。 */
-    public static final class Problem extends RuntimeException {
+    public static final class Problem extends BusinessException {
         private final HttpStatus status;
         private final String code;
 
-        public Problem(HttpStatus status, String code, String message) {
-            super(message);
+        private Problem(HttpStatus status, String code, ErrorCode error, String message, Throwable cause) {
+            super(error, message, cause);
             this.status = status;
             this.code = code;
         }
@@ -71,11 +86,21 @@ public class ApiError {
 
     /** 从项目消息资源构造按契约返回的业务错误。 */
     public static Problem problem(Code code) {
-        return new Problem(code.status, code.wireCode, MESSAGES.getString(code.messageKey));
+        return new Problem(code.status, code.code(), code, code.message(), null);
     }
 
     public static Problem missing() { return problem(Code.NOT_FOUND); }
-    public static Problem invalid(String message) { return new Problem(Code.INVALID_ARGUMENT.status, Code.INVALID_ARGUMENT.wireCode, message); }
+    /** 细分校验错误供服务端定位，V1 继续返回原 INVALID_ARGUMENT 协议值。 */
+    public static Problem invalid(ErrorCode error) { return invalid(error, null); }
+
+    public static Problem invalid(ErrorCode error, Throwable cause) {
+        return new Problem(HttpStatus.BAD_REQUEST, Code.INVALID_ARGUMENT.code(), error, error.message(), cause);
+    }
+
+    /** 保留调用端依赖的模型错误码及工作区提示，底层原因只留在进程内。 */
+    public static Problem dependency(ErrorCode error, String message, Throwable cause) {
+        return new Problem(HttpStatus.BAD_GATEWAY, error.code(), error, message, cause);
+    }
     public static Problem forbidden() { return problem(Code.FORBIDDEN); }
     public static Problem changed() { return problem(Code.READ_CONTEXT_CHANGED); }
     public static Problem batchConflict() { return problem(Code.BATCH_REQUEST_CONFLICT); }

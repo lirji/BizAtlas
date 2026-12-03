@@ -45,7 +45,7 @@ public class AssistantHistory {
 
     Session create(String login, String workspace, Create input) {
         if (input == null || input.label() == null || input.label().isBlank() || input.label().strip().length() > 120) {
-            throw ApiError.invalid("请输入 1 至 120 字的会话名称");
+            throw ApiError.invalid(AssistantErrorCode.INVALID_SESSION_TITLE);
         }
         return fence.change(() -> {
             var owner = owner(login, workspace, UUID.randomUUID().toString());
@@ -67,7 +67,7 @@ public class AssistantHistory {
         if (session == null) return List.of();
         return fence.protect(epoch -> {
             var owner = owner(login, workspace, session);
-            if (require(owner).archived()) throw ApiError.invalid("此会话已经归档");
+            if (require(owner).archived()) throw ApiError.invalid(AssistantErrorCode.SESSION_ARCHIVED);
             return history.earlier(owner).reversed().stream().map(q -> q.substring(0, Math.min(q.length(), 400))).toList();
         });
     }

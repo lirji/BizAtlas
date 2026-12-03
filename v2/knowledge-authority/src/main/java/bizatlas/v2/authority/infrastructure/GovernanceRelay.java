@@ -1,5 +1,11 @@
 package bizatlas.v2.authority.infrastructure;
 
+import bizatlas.contract.error.SystemException;
+
+import bizatlas.contract.error.ValidationException;
+
+import bizatlas.v2.authority.GovernanceRelayErrorCode;
+
 import java.util.UUID;
 import java.util.function.Consumer;
 
@@ -32,7 +38,7 @@ public class GovernanceRelay {
                     @Value("${BIZATLAS_V2_GOVERNANCE_TOPIC:" + TOPIC + "}") String topic) {
         GovernanceSandbox.requireDatabase(jdbc);
         if (!nameserver.matches("127\\.0\\.0\\.1:[0-9]{1,5}") || !topic.matches(TOPIC + "(_[a-z0-9]{1,20})?")) {
-            throw new IllegalArgumentException("治理事件演练只使用隔离回环消息服务");
+            throw new ValidationException(GovernanceRelayErrorCode.MQ_CONFIGURATION_INVALID);
         }
         this.mapper = mapper;
         this.transaction = transaction;
@@ -43,7 +49,7 @@ public class GovernanceRelay {
     /** 有界批次共用连接。逐条持久化回执，失败后已确认的事件可从数据库回读。 */
     public void send(int limit, Consumer<String> acknowledged) throws Exception {
         if (limit < 1 || limit > MAX_BATCH_SIZE) {
-            throw new IllegalArgumentException("治理事件投递条数超出范围");
+            throw new ValidationException(GovernanceRelayErrorCode.BATCH_SIZE_OUT_OF_RANGE);
         }
         var producer = new DefaultMQProducer("bizatlas_v2_governance_outbox");
         producer.setNamesrvAddr(nameserver);
@@ -71,7 +77,7 @@ public class GovernanceRelay {
             }
             var token = UUID.randomUUID().toString();
             if (mapper.claim(event.eventId(), token) != 1) {
-                throw new IllegalStateException("治理事件领取异常");
+                throw new SystemException(GovernanceRelayErrorCode.CLAIM_FAILED);
             }
             return new Claim(event, token);
         });
@@ -87,10 +93,10 @@ public class GovernanceRelay {
             }
             var message = new Message(topic, event.type(), event.eventId(), payload);
             if (producer.send(message, 2200).getSendStatus() != SendStatus.SEND_OK) {
-                throw new IllegalStateException("消息服务未确认治理事件");
+                throw new SystemException(GovernanceRelayErrorCode.BROKER_CONFIRMATION_MISSING);
             }
             if (mapper.confirm(event.eventId(), claim.token()) != 1) {
-                throw new IllegalStateException("消息服务确认后治理租约已变化");
+                throw new SystemException(GovernanceRelayErrorCode.LEASE_LOST_AFTER_CONFIRMATION);
             }
         } catch (Exception failed) {
             try {

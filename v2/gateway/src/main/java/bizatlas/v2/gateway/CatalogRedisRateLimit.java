@@ -1,5 +1,7 @@
 package bizatlas.v2.gateway;
 
+import bizatlas.contract.error.ValidationException;
+
 import java.time.Duration;
 
 import io.github.bucket4j.distributed.ExpirationAfterWriteStrategy;
@@ -32,7 +34,7 @@ class CatalogRedisRateLimit {
     RedisClient rateLimitRedisClient(@Value("${bizatlas.gateway.redis-rate-limit.url:}") String source,
                                     @Value("${bizatlas.gateway.redis-rate-limit.namespace:}") String namespace) {
         if (namespace.isBlank()) {
-            throw new IllegalArgumentException("共享配额需要独立限流命名空间");
+            throw new ValidationException(GatewayErrorCode.RATE_LIMIT_NAMESPACE_REQUIRED);
         }
         RedisURI uri;
         try {
@@ -40,7 +42,7 @@ class CatalogRedisRateLimit {
             uri.setTimeout(COMMAND_BUDGET);
         } catch (IllegalArgumentException invalid) {
             // 配置错误不输出连接字符串或其中的凭据。
-            throw new IllegalArgumentException("共享配额 Redis 地址无效");
+            throw new ValidationException(GatewayErrorCode.RATE_LIMIT_REDIS_INVALID);
         }
         var client = RedisClient.create(uri);
         client.setOptions(ClientOptions.builder().requestQueueSize(MAX_PENDING)

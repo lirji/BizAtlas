@@ -1,5 +1,7 @@
 package bizatlas.v2.catalog;
 
+import bizatlas.contract.error.ValidationException;
+
 import java.time.Duration;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -17,11 +19,11 @@ record CatalogCacheSettings(
 
     CatalogCacheSettings {
         if (redisEnabled && (namespace == null || !namespace.matches("[a-z0-9][a-z0-9-]{0,47}"))) {
-            throw new IllegalArgumentException("共享目录缓存需要独立部署空间");
+            throw new ValidationException(CacheErrorCode.NAMESPACE_NOT_ISOLATED);
         }
         if (localEntries <= 0 || localTtl.isNegative() || localTtl.isZero()
                 || sharedTtl.isNegative() || sharedTtl.isZero() || sharedJitter.isNegative()) {
-            throw new IllegalArgumentException("目录缓存的容量与存活时间设置无效");
+            throw new ValidationException(CacheErrorCode.CAPACITY_OR_TTL_INVALID);
         }
     }
 }

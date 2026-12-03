@@ -50,7 +50,8 @@ class AssistantStreams {
                 return null;
             } catch (RuntimeException unexpected) {
                 LOG.warn("后台生成失败，类型 {}", unexpected.getClass().getSimpleName());
-                send(emitter, "error", java.util.Map.of("code", "STREAM_FAILED", "message", "生成中断，请重试"));
+                var error = AssistantErrorCode.STREAM_FAILED;
+                send(emitter, "error", java.util.Map.of("code", error.code(), "message", error.message()));
             } finally {
                 active.computeIfPresent(id, (key, current) -> current.emitter() == emitter ? null : current);
                 emitter.complete();

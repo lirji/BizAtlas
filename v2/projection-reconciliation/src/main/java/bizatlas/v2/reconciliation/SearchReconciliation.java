@@ -1,5 +1,9 @@
 package bizatlas.v2.reconciliation;
 
+import bizatlas.contract.error.ValidationException;
+
+import bizatlas.contract.error.InfrastructureException;
+
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -28,7 +32,7 @@ final class SearchReconciliation {
                 || origin.getQuery() != null || origin.getFragment() != null
                 || !(origin.getPath().isEmpty() || "/".equals(origin.getPath()))
                 || !namespace.matches("[a-z0-9][a-z0-9-]{0,39}")) {
-            throw new IllegalArgumentException("对账需要明确的回环搜索入口和独立索引命名空间");
+            throw new ValidationException(TaskErrorCode.SEARCH_CONFIGURATION_INVALID);
         }
     }
 
@@ -45,7 +49,7 @@ final class SearchReconciliation {
         try (var client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2)).build()) {
             var response = client.send(request, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() != 200) {
-                throw new IOException("搜索投影暂不可对账");
+                throw new InfrastructureException(TaskErrorCode.SEARCH_UNAVAILABLE);
             }
             var body = json.readTree(response.body());
             var total = body.path("hits").path("total");
@@ -53,7 +57,7 @@ final class SearchReconciliation {
             int matching = body.path("aggregations").path("same_snapshot").path("doc_count").asInt(-1);
             if (body.path("timed_out").asBoolean(true) || !"eq".equals(total.path("relation").asString())
                     || indexed < 0 || matching < 0 || matching > indexed) {
-                throw new IOException("搜索投影的完整对账回执无效");
+                throw new InfrastructureException(TaskErrorCode.SEARCH_RECEIPT_INVALID);
             }
             return new ReconciliationStore.ProjectionCounts(indexed, matching);
         }
@@ -62,7 +66,7 @@ final class SearchReconciliation {
     static String required(String key) {
         var value = System.getenv(key);
         if (value == null || value.isBlank()) {
-            throw new IllegalArgumentException("缺少对账配置 " + key);
+            throw new ValidationException(TaskErrorCode.CONFIGURATION_MISSING, TaskErrorCode.CONFIGURATION_MISSING.format(key));
         }
         return value;
     }

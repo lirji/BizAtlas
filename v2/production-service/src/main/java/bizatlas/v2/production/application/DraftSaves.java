@@ -1,5 +1,8 @@
 package bizatlas.v2.production.application;
 
+import bizatlas.contract.error.BusinessException;
+import bizatlas.contract.error.ErrorCode;
+
 import java.nio.charset.StandardCharsets;
 import java.util.Objects;
 import java.util.regex.Pattern;
@@ -93,13 +96,37 @@ public class DraftSaves {
     }
 
     public record Command(long revision, Base base, DraftContent content) {}
-    public enum Reason { INVALID, CLASSIFICATION, FORBIDDEN, MISSING, CONFLICT, UNAVAILABLE }
+    /** 实际写用例的错误原因与已发布的响应编码共用一个定义。 */
+    public enum Reason implements ErrorCode {
+        INVALID("DRAFT_INVALID", "草稿标识或请求无效", FailureCategory.VALIDATION),
+        CLASSIFICATION("DRAFT_CLASSIFICATION_INVALID", "草稿分类无效", FailureCategory.VALIDATION),
+        FORBIDDEN("DRAFT_FORBIDDEN", "当前身份不能编辑草稿", FailureCategory.AUTHORIZATION),
+        MISSING("DRAFT_NOT_FOUND", "草稿不存在", FailureCategory.NOT_FOUND),
+        CONFLICT("DRAFT_REVISION_CONFLICT", "草稿修订冲突", FailureCategory.CONFLICT),
+        UNAVAILABLE("DRAFT_UNAVAILABLE", "工作草稿依赖不可用", FailureCategory.DEPENDENCY),
+        CONTENT_INVALID("DRAFT_CONTENT_INVALID", "草稿正文校验失败", FailureCategory.VALIDATION);
+
+        private final String code;
+        private final String message;
+        private final FailureCategory category;
+
+        Reason(String code, String message, FailureCategory category) {
+            this.code = code;
+            this.message = message;
+            this.category = category;
+        }
+
+        @Override public String code() { return code; }
+        @Override public String message() { return message; }
+        @Override public FailureCategory category() { return category; }
+    }
 
     /** 稳定业务原因由 HTTP 适配器映射，事务对拒绝与失败统一回滚。 */
-    public static final class Rejected extends RuntimeException {
+    public static final class Rejected extends BusinessException {
         private final Reason reason;
 
         Rejected(Reason reason) {
+            super(reason);
             this.reason = reason;
         }
 

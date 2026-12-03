@@ -1,5 +1,7 @@
 package bizatlas.v2.assistant;
 
+import bizatlas.contract.error.SystemException;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -69,7 +71,7 @@ final class GraphExplanation {
                 // 未登记的任务编码不能影响业务回答。
             }
         }
-        throw new IllegalStateException("模型返回了无效的业务解释侧重");
+        throw new SystemException(ModelErrorCode.GRAPH_EXPLANATION_FOCUS_INVALID);
     }
 
     private static List<Step> verifiedSteps(JsonNode path) {
@@ -83,7 +85,7 @@ final class GraphExplanation {
             String sourceRef = required(source, "ref");
             String targetRef = required(target, "ref");
             if (!sourceRef.equals(required(edge, "source")) || !targetRef.equals(required(edge, "target"))) {
-                throw new IllegalStateException("业务关系的方向与路径证据不一致");
+                throw new SystemException(AssistantErrorCode.GRAPH_DIRECTION_MISMATCH);
             }
             var conditions = edge.get("conditions");
             boolean hasConditions = conditions != null && !conditions.isNull()
@@ -98,7 +100,7 @@ final class GraphExplanation {
     private static String required(JsonNode object, String key) {
         var value = object.path(key);
         if (!value.isString() || value.asString().isBlank()) {
-            throw new IllegalStateException("图谱缺少解释所需的精确字段");
+            throw new SystemException(AssistantErrorCode.GRAPH_EVIDENCE_INCOMPLETE);
         }
         return value.asString();
     }

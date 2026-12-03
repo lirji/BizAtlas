@@ -22,6 +22,14 @@
     <resource><directory>${project.basedir}/../docs/technical-design</directory><targetPath>contract</targetPath><includes><include>openapi.draft.json</include><include>verification/订单列表结构化示例.json</include></includes></resource>
     <resource><directory>${project.basedir}/../knowledge-data</directory><targetPath>seed</targetPath><includes><include>**/*.json</include><include>illustrations/*.png</include></includes></resource>
   </resources>
-  <plugins><plugin><groupId>org.springframework.boot</groupId><artifactId>spring-boot-maven-plugin</artifactId></plugin></plugins>
+  <plugins>
+    <plugin><groupId>org.springframework.boot</groupId><artifactId>spring-boot-maven-plugin</artifactId></plugin>
+    <plugin>
+      <groupId>org.codehaus.mojo</groupId><artifactId>build-helper-maven-plugin</artifactId><version>3.6.1</version>
+      <executions><execution><id>shared-error-contract</id><goals><goal>add-source</goal></goals>
+        <configuration><sources><source>${project.basedir}/../shared/java</source></sources></configuration>
+      </execution></executions>
+    </plugin>
+  </plugins>
 </build>
 </project>

@@ -14,6 +14,7 @@ import bizatlas.catalog.BusinessVocabulary;
 import bizatlas.common.ApiError;
 import bizatlas.knowledge.AtlasRead.View;
 import bizatlas.knowledge.AtlasRead;
+import bizatlas.knowledge.KnowledgeErrorCode;
 import bizatlas.knowledge.ExploreRead;
 import bizatlas.knowledge.KnowledgeDiscovery;
 import bizatlas.knowledge.ReleaseChannel;
@@ -121,7 +122,7 @@ class BusinessAssistant {
 
     Answer ask(String login, HttpServletRequest request, Question input, BiConsumer<String, Object> events, List<String> earlier) {
         if (input == null || input.question() == null || input.question().isBlank() || input.question().length() > 1600
-                || input.task() == null) throw ApiError.invalid("请输入问题并选择一种业务任务，问题最多 1,600 字");
+                || input.task() == null) throw ApiError.invalid(AssistantErrorCode.INVALID_QUESTION);
         var configuration = model.status();
         boolean allowExternal = Boolean.TRUE.equals(input.allowExternal());
         boolean retrieveOnly = Boolean.TRUE.equals(input.retrieveOnly());
@@ -243,7 +244,7 @@ class BusinessAssistant {
     /** 浏览器下载前重新核对原发行、用户授权和所有引用。 */
     void verifyExport(String login, HttpServletRequest request, Export input) {
         if (input == null || input.refs() == null || input.refs().isEmpty() || input.refs().size() > CONTEXT_LIMIT) {
-            throw ApiError.invalid("导出需要本次回答的发行与引用");
+            throw ApiError.invalid(AssistantErrorCode.MISSING_EXPORT_EVIDENCE);
         }
         atlas.open(login, request, view -> {
             if (view.channel() != ReleaseChannel.EXPLORE || (view.context() == null || !"PINNED".equals(view.context().selection()))
@@ -261,9 +262,9 @@ class BusinessAssistant {
         String[] requested = view.selectedTopics();
         var selectedTopics = new LinkedHashSet<String>();
         if (requested != null) {
-            if (requested.length > 4) throw ApiError.invalid("最多选择四个业务专题");
+            if (requested.length > 4) throw ApiError.invalid(AssistantErrorCode.TOO_MANY_TOPICS);
             for (String topic : requested) {
-                if (!view.catalog().path("topics").has(topic)) throw ApiError.invalid("请选择此发行收录的专题");
+                if (!view.catalog().path("topics").has(topic)) throw ApiError.invalid(KnowledgeErrorCode.TOPIC_NOT_IN_RELEASE);
                 selectedTopics.add(topic);
             }
         }

@@ -1,5 +1,9 @@
 package bizatlas.v2.resources;
 
+import bizatlas.contract.error.ValidationException;
+
+import bizatlas.contract.error.InfrastructureException;
+
 import java.io.IOException;
 import java.net.URI;
 import java.time.Duration;
@@ -24,7 +28,7 @@ final class S3StorageProvider implements StorageProvider {
                 || origin.getQuery() != null || origin.getFragment() != null
                 || !(origin.getPath().isEmpty() || "/".equals(origin.getPath()))
                 || !bucket.matches("bizatlas-v2-[a-z0-9][a-z0-9-]{0,49}")) {
-            throw new IllegalArgumentException("本地演练需要回环对象网关和 BizAtlas 专用桶");
+            throw new ValidationException(ResourceErrorCode.OBJECT_STORE_NOT_ISOLATED);
         }
         this.bucket = bucket;
         client = S3Client.builder().endpointOverride(origin).region(Region.US_EAST_1).forcePathStyle(true)
@@ -46,7 +50,7 @@ final class S3StorageProvider implements StorageProvider {
                 read(image.digest());
                 return;
             }
-            throw new IOException("参考素材写入失败", failure);
+            throw new InfrastructureException(ResourceErrorCode.OBJECT_WRITE_FAILED, ResourceErrorCode.OBJECT_WRITE_FAILED.message(), failure);
         }
     }
 
@@ -55,11 +59,11 @@ final class S3StorageProvider implements StorageProvider {
         var key = PREFIX + ReferenceImage.pathKey(digest);
         try (var body = client.getObject(request -> request.bucket(bucket).key(key))) {
             if (!digest.equals(body.response().metadata().get("sha256")) || !"image/png".equals(body.response().contentType())) {
-                throw new IOException("参考素材元数据与请求不符");
+                throw new InfrastructureException(ResourceErrorCode.OBJECT_METADATA_MISMATCH);
             }
             return ReferenceImage.checked(body, digest);
         } catch (S3Exception failure) {
-            throw new IOException("参考素材读取失败", failure);
+            throw new InfrastructureException(ResourceErrorCode.OBJECT_READ_FAILED, ResourceErrorCode.OBJECT_READ_FAILED.message(), failure);
         }
     }
 

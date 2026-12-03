@@ -1,5 +1,7 @@
 package bizatlas.v2.resources;
 
+import bizatlas.contract.error.ValidationException;
+
 import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -41,14 +43,14 @@ public final class ReferenceResource {
             case "local" -> new LocalStorageProvider(Path.of(required("BIZATLAS_V2_STORAGE_DIR")));
             case "s3" -> new S3StorageProvider(URI.create(required("BIZATLAS_V2_S3_ORIGIN")),
                     required("BIZATLAS_V2_S3_BUCKET"), required("BIZATLAS_V2_S3_ACCESS_KEY"), required("BIZATLAS_V2_S3_SECRET_KEY"));
-            default -> throw new IllegalArgumentException("参考素材存储类型无效");
+            default -> throw new ValidationException(ResourceErrorCode.STORAGE_TYPE_INVALID);
         };
     }
 
     private static String required(String key) {
         String value = System.getenv(key);
         if (value == null || value.isBlank()) {
-            throw new IllegalArgumentException("缺少参考存储配置 " + key);
+            throw new ValidationException(ResourceErrorCode.STORAGE_CONFIGURATION_MISSING, ResourceErrorCode.STORAGE_CONFIGURATION_MISSING.format(key));
         }
         return value;
     }

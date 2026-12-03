@@ -1,5 +1,8 @@
 package bizatlas.v2.authority.application;
 
+import bizatlas.contract.error.BusinessException;
+import bizatlas.v2.authority.domain.PublicationErrorCode;
+
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
@@ -56,7 +59,7 @@ public class ReadReviews {
             var base = snapshot.baseSequence() == null ? null : new ExactKnowledge(snapshot.baseSequence(), snapshot.baseId(), snapshot.baseVersion());
             var content = json.readValue(snapshot.payload(), DraftContent.class);
             if (content == null) {
-                throw new Rejected(Problem.UNAVAILABLE);
+                throw new Rejected(PublicationErrorCode.UNAVAILABLE);
             }
             var eligibility = hasDecisionScope && ReviewDecision.awaitingDecision(snapshot.status())
                     ? governance.reviewForDecision(actor, reviewId) : null;
@@ -81,33 +84,25 @@ public class ReadReviews {
             }));
             if (result.current()) {
                 if (!result.authorized()) {
-                    throw new Rejected(Problem.FORBIDDEN);
+                    throw new Rejected(PublicationErrorCode.FORBIDDEN);
                 }
                 if (result.value() == null) {
-                    throw new Rejected(Problem.MISSING);
+                    throw new Rejected(PublicationErrorCode.MISSING);
                 }
                 return result.value();
             }
         }
-        throw new Rejected(Problem.UNAVAILABLE);
+        throw new Rejected(PublicationErrorCode.UNAVAILABLE);
     }
 
     public record Detail(long reviewId, String draftId, long revision, String status, String reason, LocalDateTime submittedAt,
                          DraftContent content, List<Image> images, ExactKnowledge base, ExactKnowledge published, boolean mayApprove) {}
-    public enum Problem { FORBIDDEN, MISSING, UNAVAILABLE }
     private record Checked<T>(boolean authorized, T value, boolean current) {}
 
     /** 区分审核权限、无匹配快照和授权服务不稳定。 */
-    public static final class Rejected extends RuntimeException {
-        private final Problem problem;
-
-        public Rejected(Problem problem) {
-            super(problem.name());
-            this.problem = problem;
-        }
-
-        public Problem problem() {
-            return problem;
+    public static final class Rejected extends BusinessException {
+        public Rejected(PublicationErrorCode error) {
+            super(error);
         }
     }
 }

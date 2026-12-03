@@ -78,7 +78,8 @@ class ModuleBoundaryTest {
             String to = module(matcher.group(2));
             packages.add(from);
             packages.add(to);
-            assertTrue(from.equals(to) || DEPENDENCIES.getOrDefault(from, Set.of()).contains(to), matcher.group());
+            assertTrue(from.equals(to) || matcher.group(2).startsWith("bizatlas.contract.error.")
+                    || DEPENDENCIES.getOrDefault(from, Set.of()).contains(to), matcher.group());
             // 同包的 HTTP 接入也必须经过用例或投影，包含 Mapper 的嵌套行类型。
             assertFalse(MAPPER_TYPE.matcher(matcher.group(2)).matches()
                     && (!from.equals(to) || controllers.contains(matcher.group(1))), matcher.group());

@@ -1,5 +1,9 @@
 package bizatlas.v2.assistant;
 
+import bizatlas.contract.error.ValidationException;
+
+import bizatlas.contract.error.InfrastructureException;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.math.BigDecimal;
@@ -42,7 +46,7 @@ final class ReferenceFormula {
                 .readTree(ReferenceAssistant.boundedUtf8(source, INPUT_BYTES));
         if (input == null || !input.isObject() || input.size() != 2
                 || !input.path("label").isTextual() || !input.path("facts").isObject()) {
-            throw new IllegalArgumentException("计算请求需要公式名称和数值字段对象");
+            throw new ValidationException(AssistantErrorCode.FORMULA_INPUT_INVALID);
         }
         return new Command(input.path("label").asText(), input.path("facts"));
     }
@@ -53,13 +57,13 @@ final class ReferenceFormula {
         if (!ReferenceAssistant.validExactNumber(sequence) || !ReferenceAssistant.validExactNumber(version)
                 || id == null || id.length() > 191 || !id.matches("[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+")
                 || label == null || label.isBlank() || label.length() > 128) {
-            throw new IllegalArgumentException("需要精确知识版本和该版本的公式名称");
+            throw new ValidationException(AssistantErrorCode.FORMULA_REFERENCE_REQUIRED);
         }
         if (token == null || token.isBlank()) {
-            throw new IllegalArgumentException("需要公式的精确知识读取令牌");
+            throw new ValidationException(AssistantErrorCode.FORMULA_TOKEN_REQUIRED);
         }
         if (data == null || !data.isObject() || data.size() > 32) {
-            throw new IllegalArgumentException("计算输入须为有限个数值字段");
+            throw new ValidationException(AssistantErrorCode.FORMULA_INPUT_LIMIT);
         }
         var authority = ReferenceAssistant.localOrigin("BIZATLAS_V2_AUTHORITY_ORIGIN", "http://127.0.0.1:18814");
         var uri = authority.resolve("/api/v2/knowledge/reference/releases/" + sequence + "/calculations/" + id + "/" + version);
@@ -80,7 +84,7 @@ final class ReferenceFormula {
             if (reference.path("sequence").asLong() != Long.parseLong(sequence)
                     || reference.path("version").asLong() != Long.parseLong(version)
                     || !id.equals(reference.path("knowledgeId").asString("")) || !receipt.path("definition").isObject()) {
-                throw new IOException("公式定义与精确发行回执不符");
+                throw new InfrastructureException(AssistantErrorCode.FORMULA_RECEIPT_MISMATCH);
             }
             var result = evaluate(receipt.path("definition"), label, data);
             return new Receipt(reference, label, result);
@@ -96,7 +100,7 @@ final class ReferenceFormula {
             }
         }
         if (formula == null) {
-            throw new IllegalArgumentException("精确知识中没有指定公式");
+            throw new ValidationException(AssistantErrorCode.FORMULA_NOT_FOUND);
         }
         var facts = new HashMap<String, Boolean>();
         for (var field : definition.path("facts")) {
@@ -106,11 +110,11 @@ final class ReferenceFormula {
         for (var input : data.properties()) {
             var whole = facts.get(input.getKey());
             if (whole == null || !input.getValue().isNumber()) {
-                throw new IllegalArgumentException("未知的计算字段或非数值");
+                throw new ValidationException(AssistantErrorCode.FORMULA_FIELD_INVALID);
             }
             var value = input.getValue().decimalValue().stripTrailingZeros();
             if (value.signum() < 0 || value.compareTo(MAX_INPUT) > 0 || value.scale() > 6 || whole && value.scale() > 0) {
-                throw new IllegalArgumentException("输入数值超出固定范围或精度");
+                throw new ValidationException(AssistantErrorCode.FORMULA_INPUT_RANGE);
             }
             values.put(input.getKey(), value);
         }
@@ -133,7 +137,7 @@ final class ReferenceFormula {
             }
             int scale = formula.path("scale").asInt();
             if (scale < 0 || scale > 6) {
-                throw new IllegalArgumentException("公式结果精度不在已发布范围");
+                throw new ValidationException(AssistantErrorCode.FORMULA_OUTPUT_RANGE);
             }
             return new Result(Status.CALCULATED, amount.value().setScale(scale, RoundingMode.HALF_UP).stripTrailingZeros(),
                     amount.expression(), unit, conditions, List.of());

@@ -436,7 +436,7 @@ public class ExploreRead {
         String q = view.query;
         var terms = q.isEmpty() ? List.<Map<String, Object>>of() : terms(view);
         String topic = view.request.getParameter("topic");
-        if (topic != null && !view.catalog().path("topics").has(topic)) throw ApiError.invalid("请选择此发行收录的专题");
+        if (topic != null && !view.catalog().path("topics").has(topic)) throw ApiError.invalid(KnowledgeErrorCode.TOPIC_NOT_IN_RELEASE);
         var candidates = ranked(view, topic, q, terms, false);
         if (candidates.isEmpty() && q.length() >= 4) {
             candidates = KnowledgeDiscovery.rank(view, topic, q, List.of(), List.of(), 32).cards();

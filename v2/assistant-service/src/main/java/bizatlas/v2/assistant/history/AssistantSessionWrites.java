@@ -1,5 +1,9 @@
 package bizatlas.v2.assistant.history;
 
+import bizatlas.contract.error.SystemException;
+
+import bizatlas.v2.assistant.AssistantErrorCode;
+
 import java.io.IOException;
 import java.util.Objects;
 import java.util.function.Function;
@@ -34,7 +38,7 @@ final class AssistantSessionWrites {
             if (affected == 1) {
                 history.audit(owner, id, Action.CREATED.code);
             } else if (affected != 0) {
-                throw new IllegalStateException("会话创建没有收到单行或同键重放回执");
+                throw new SystemException(AssistantErrorCode.SESSION_WRITE_RECEIPT_INVALID);
             }
             return new Created(session.id(), session.label());
         });

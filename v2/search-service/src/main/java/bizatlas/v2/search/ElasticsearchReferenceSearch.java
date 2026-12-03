@@ -1,5 +1,7 @@
 package bizatlas.v2.search;
 
+import bizatlas.contract.error.ValidationException;
+
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -48,7 +50,7 @@ class ElasticsearchReferenceSearch implements SearchProvider {
                                  @Value("${bizatlas.search.elasticsearch.embedding.model-digest:}") String modelDigest) {
         if (!SearchEndpoint.isAllowed(origin) || !alias.matches("bizatlas-v2-[a-z0-9-]{1,40}-reference-r" + snapshot.sequence())
                 || !apiKey.matches("[A-Za-z0-9+/=]{1,512}")) {
-            throw new IllegalArgumentException("参考搜索需要明确的 Elasticsearch 读地址、发行别名与 API Key");
+            throw new ValidationException(SearchErrorCode.ELASTIC_CONFIGURATION_INVALID);
         }
         this.json = json;
         this.snapshot = snapshot;

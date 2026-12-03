@@ -1,5 +1,9 @@
 package bizatlas.v2.resources;
 
+import bizatlas.contract.error.ValidationException;
+
+import bizatlas.contract.error.InfrastructureException;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.security.MessageDigest;
@@ -16,7 +20,7 @@ record ReferenceImage(String digest, byte[] bytes) {
         var content = source.readNBytes(MAX_BYTES + 1);
         if (content.length > MAX_BYTES || content.length < SIGNATURE.length
                 || !Arrays.equals(content, 0, SIGNATURE.length, SIGNATURE, 0, SIGNATURE.length)) {
-            throw new IOException("只支持尺寸受限并有 PNG 签名的参考素材");
+            throw new InfrastructureException(ResourceErrorCode.PNG_REJECTED);
         }
         return new ReferenceImage(sha256(content), content);
     }
@@ -33,14 +37,14 @@ record ReferenceImage(String digest, byte[] bytes) {
     static ReferenceImage checked(InputStream content, String expected) throws IOException {
         var image = read(content);
         if (!image.digest().equals(expected)) {
-            throw new IOException("参考素材内容摘要不符");
+            throw new InfrastructureException(ResourceErrorCode.CONTENT_DIGEST_MISMATCH);
         }
         return image;
     }
 
     static String pathKey(String digest) {
         if (!digest.matches("[a-f0-9]{64}")) {
-            throw new IllegalArgumentException("素材键必须为以小写十六进制记录的 SHA-256");
+            throw new ValidationException(ResourceErrorCode.ASSET_KEY_INVALID);
         }
         return digest + ".png";
     }

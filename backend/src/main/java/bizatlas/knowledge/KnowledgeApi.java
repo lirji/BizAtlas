@@ -133,7 +133,7 @@ class KnowledgeApi {
             var card = view.card(cardId(id), version(version));
             String direction = Objects.requireNonNullElse(request.getParameter("direction"), "BOTH");
             String depth = Objects.requireNonNullElse(request.getParameter("depth"), "1");
-            if (!Set.of("IN", "OUT", "BOTH").contains(direction) || !Set.of("1", "2", "3").contains(depth)) throw ApiError.invalid("关系方向或深度无效");
+            if (!Set.of("IN", "OUT", "BOTH").contains(direction) || !Set.of("1", "2", "3").contains(depth)) throw ApiError.invalid(KnowledgeErrorCode.INVALID_RELATION_QUERY);
             var type = request.getParameterValues("type");
             var result = view.page(projection.adjacent(view, card, direction, type == null ? Set.of() : new HashSet<>(Arrays.asList(type)), Integer.parseInt(depth)));
             return row("items", result.items(), "nextCursor", result.nextCursor(), "truncated", result.nextCursor() != null, "release", view.context);

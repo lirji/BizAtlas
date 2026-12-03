@@ -24,6 +24,6 @@ enum UsePurpose {
 
     static UsePurpose fromCode(String raw) {
         return Arrays.stream(values()).filter(purpose -> purpose.code.equals(raw)).findFirst()
-                .orElseThrow(() -> ApiError.invalid("使用目的无效"));
+                .orElseThrow(() -> ApiError.invalid(KnowledgeErrorCode.INVALID_USE_PURPOSE));
     }
 }

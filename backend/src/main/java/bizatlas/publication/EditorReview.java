@@ -89,7 +89,7 @@ class EditorReview {
 
     /** 客户端带已预览的插图集合，防止在另一窗口上传的素材悄悄加入送审。 */
     Review submit(String login, String workspace, String draft, Submit command) {
-        if (command == null || command.images() == null) throw PublicationProblems.invalid("review.snapshot");
+        if (command == null || command.images() == null) throw ApiError.invalid(PublicationErrorCode.REVIEW_SNAPSHOT);
         return fence.change(() -> {
             var target = editor.target(login, workspace, draft);
             var saved = editor.get(target);
@@ -118,7 +118,7 @@ class EditorReview {
     Review decide(String login, String workspace, long id, Decision command) {
         if (command == null || command.action() == null || command.reason() == null
                 || command.reason().isBlank() || command.reason().strip().length() > 1000) {
-            throw PublicationProblems.invalid("review.reason");
+            throw ApiError.invalid(PublicationErrorCode.REVIEW_REASON);
         }
         String reason = command.reason().strip();
         return fence.change(() -> {
@@ -136,7 +136,7 @@ class EditorReview {
                 case APPROVE -> {
                     if (images(space, review).stream().anyMatch(i -> Reuse.LICENSED.code.equals(i.reuse()))
                             && review.authorPerson().equals(fence.actor(login).personKey())) {
-                        throw PublicationProblems.invalid("review.independent-license-review");
+                        throw ApiError.invalid(PublicationErrorCode.REVIEW_INDEPENDENT_LICENSE_REVIEW);
                     }
                     transition(space, review, Status.SUBMITTED, requested, reason);
                 }
@@ -182,7 +182,7 @@ class EditorReview {
                 base.id(), base.version(), base.release(), content.type()) == null) throw ApiError.changed();
         var catalog = atlas.catalogAt(space, headId);
         if (!catalog.path("topics").path(content.topic()).path("domains").has(content.domain())) {
-            throw PublicationProblems.invalid("review.classification-changed");
+            throw ApiError.invalid(PublicationErrorCode.REVIEW_CLASSIFICATION_CHANGED);
         }
         var stable = base != null && base.id().startsWith(ONLINE_PREFIX) ? base.id() : ONLINE_PREFIX + "n" + review.draft();
         Long item = reviews.editorItem(space, stable);

@@ -82,10 +82,10 @@ class EditorImports {
 
     Receipt preview(String login, String workspace, String command, byte[] bytes) {
         commandKey(command);
-        if (bytes.length == 0 || bytes.length > MAX_BYTES) throw PublicationProblems.invalid("import.size");
+        if (bytes.length == 0 || bytes.length > MAX_BYTES) throw ApiError.invalid(PublicationErrorCode.IMPORT_SIZE);
         String raw = new String(bytes, StandardCharsets.UTF_8);
         if (!Arrays.equals(raw.getBytes(StandardCharsets.UTF_8), bytes) || raw.startsWith("\ufeff")) {
-            throw PublicationProblems.invalid("import.utf8");
+            throw ApiError.invalid(PublicationErrorCode.IMPORT_UTF8);
         }
         JsonNode data = parse(raw);
         String name = textField(data, "batchId");
@@ -138,9 +138,9 @@ class EditorImports {
     Receipt commit(String login, String workspace, String name, long revision, String etag, String command, Commit request) {
         commandKey(command);
         if (request == null || request.selected() == null || request.selected().isEmpty() || request.selected().size() > MAX_ROWS
-                || request.selected().stream().anyMatch(Objects::isNull)) throw PublicationProblems.invalid("import.selection");
+                || request.selected().stream().anyMatch(Objects::isNull)) throw ApiError.invalid(PublicationErrorCode.IMPORT_SELECTION);
         var keys = new TreeSet<>(request.selected());
-        if (keys.size() != request.selected().size()) throw PublicationProblems.invalid("import.duplicate-selection");
+        if (keys.size() != request.selected().size()) throw ApiError.invalid(PublicationErrorCode.IMPORT_DUPLICATE_SELECTION);
         byte[] selection = sha256(json.writeValueAsString(keys));
         policy.change(() -> {
             var scope = scope(login, workspace, name, revision);
@@ -150,7 +150,7 @@ class EditorImports {
                 var items = imports.items(batch.id());
                 var allowed = items.stream().filter(item -> State.READY.code().equals(item.state()))
                         .map(ImportMapper.Entry::itemKey).toList();
-                if (!allowed.containsAll(keys)) throw PublicationProblems.invalid("import.unavailable-selection");
+                if (!allowed.containsAll(keys)) throw ApiError.invalid(PublicationErrorCode.IMPORT_UNAVAILABLE_SELECTION);
                 if (imports.begin(batch.id(), command, selection, json.writeValueAsString(keys)) != 1) throw conflict();
             } else if (!HEX.formatHex(selection).equals(batch.selectionHex())) {
                 throw conflict();
@@ -203,7 +203,7 @@ class EditorImports {
     private JsonNode parse(String raw) {
         var fenced = FENCE.matcher(raw);
         String input = raw.stripLeading().startsWith("{") ? raw : (fenced.find() ? fenced.group(2) : "");
-        if (!raw.stripLeading().startsWith("{") && fenced.find()) throw PublicationProblems.invalid("import.markdown-fence");
+        if (!raw.stripLeading().startsWith("{") && fenced.find()) throw ApiError.invalid(PublicationErrorCode.IMPORT_MARKDOWN_FENCE);
         try {
             var value = json.reader().with(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
                     .with(tools.jackson.databind.DeserializationFeature.FAIL_ON_TRAILING_TOKENS).readTree(input);
@@ -213,11 +213,11 @@ class EditorImports {
                     || !value.path("batchId").isTextual() || !BATCH_KEY.matcher(value.path("batchId").asText()).matches()
                     || !value.path("taxonomyVersion").isTextual() || !value.path("cards").isArray() || value.path("cards").isEmpty()
                     || !value.path("relations").isArray() || value.path("cards").size() + value.path("relations").size() > MAX_ROWS) {
-                throw PublicationProblems.invalid("import.envelope");
+                throw ApiError.invalid(PublicationErrorCode.IMPORT_ENVELOPE);
             }
             return value;
         } catch (tools.jackson.core.JacksonException invalid) {
-            throw PublicationProblems.invalid("import.json");
+            throw ApiError.invalid(PublicationErrorCode.IMPORT_JSON);
         }
     }
 
@@ -306,6 +306,6 @@ class EditorImports {
         return ApiError.problem(ApiError.Code.IMPORT_PREVIEW_CONFLICT);
     }
     private void commandKey(String key) {
-        if (key == null || !key.matches("[a-zA-Z0-9_-]{16,128}")) throw PublicationProblems.invalid("import.command");
+        if (key == null || !key.matches("[a-zA-Z0-9_-]{16,128}")) throw ApiError.invalid(PublicationErrorCode.IMPORT_COMMAND);
     }
 }

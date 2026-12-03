@@ -1,5 +1,9 @@
 package bizatlas.v2.graph;
 
+import bizatlas.contract.error.ValidationException;
+
+import bizatlas.contract.error.InfrastructureException;
+
 import java.io.IOException;
 import java.net.URI;
 import java.net.URLEncoder;
@@ -26,7 +30,7 @@ final class ProjectionAccess implements AutoCloseable {
         if (!"http".equals(origin.getScheme()) || !"127.0.0.1".equals(origin.getHost())
                 || origin.getUserInfo() != null || origin.getQuery() != null || origin.getFragment() != null
                 || !(origin.getPath().isEmpty() || "/".equals(origin.getPath()))) {
-            throw new IllegalArgumentException("需要回环知识权威入口");
+            throw new ValidationException(GraphErrorCode.AUTHORITY_ENDPOINT_INVALID);
         }
         client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2)).build();
     }
@@ -48,7 +52,7 @@ final class ProjectionAccess implements AutoCloseable {
         if (receipt.path("sequence").asLong() != sequence
                 || !exact[0].equals(receipt.path("knowledgeId").asString(""))
                 || Long.parseLong(exact[1]) != receipt.path("version").asLong()) {
-            throw new IOException("图谱根节点与权威回执不一致");
+            throw new InfrastructureException(GraphErrorCode.ROOT_RECEIPT_MISMATCH);
         }
         return true;
     }
@@ -95,14 +99,14 @@ final class ProjectionAccess implements AutoCloseable {
         }
         if (receipt.path("sequence").asInt() != graph.release().sequence()
                 || receipt.path("hops").asInt() != path.edges().size()) {
-            throw new IOException("图谱路径回执的发行或关系数量不一致");
+            throw new InfrastructureException(GraphErrorCode.PATH_SCOPE_MISMATCH);
         }
         return true;
     }
 
     private HttpRequest.Builder request(URI endpoint, String token) {
         if (token == null || token.isBlank()) {
-            throw new IllegalArgumentException("需要调用者令牌");
+            throw new ValidationException(GraphErrorCode.ACCESS_TOKEN_REQUIRED);
         }
         return HttpRequest.newBuilder(endpoint).timeout(Duration.ofSeconds(4)).header("Authorization", "Bearer " + token);
     }
@@ -117,11 +121,11 @@ final class ProjectionAccess implements AutoCloseable {
                 throw new ScopeRejected();
             }
             if (response.statusCode() != 200) {
-                throw new IOException("知识权威未确认图谱范围 HTTP " + response.statusCode());
+                throw new InfrastructureException(GraphErrorCode.AUTHORITY_HTTP_ERROR, GraphErrorCode.AUTHORITY_HTTP_ERROR.format(response.statusCode()), null);
             }
             byte[] bytes = body.readNBytes(MAX_RECEIPT_BYTES + 1);
             if (bytes.length > MAX_RECEIPT_BYTES) {
-                throw new IOException("图谱回执超出读取预算");
+                throw new InfrastructureException(GraphErrorCode.AUTHORITY_RESPONSE_TOO_LARGE);
             }
             return json.readTree(bytes);
         }

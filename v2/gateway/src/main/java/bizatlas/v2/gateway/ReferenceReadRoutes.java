@@ -1,5 +1,9 @@
 package bizatlas.v2.gateway;
 
+import bizatlas.contract.error.AssistantHttpErrorCode;
+
+import bizatlas.contract.error.ValidationException;
+
 import java.net.URI;
 import java.util.Map;
 import java.util.Set;
@@ -124,13 +128,13 @@ class ReferenceReadRoutes {
     @Bean
     RouterFunction<ServerResponse> referenceFallback() {
         return RouterFunctions.route().GET(FAILURE, request -> ServerResponse.status(HttpStatus.SERVICE_UNAVAILABLE)
-                .bodyValue(Map.of("code", "REFERENCE_UNAVAILABLE")))
+                .bodyValue(Map.of("code", GatewayErrorCode.REFERENCE_UNAVAILABLE.code())))
                 .GET(ASSISTANT_FAILURE, request -> ServerResponse.status(HttpStatus.SERVICE_UNAVAILABLE)
-                        .bodyValue(Map.of("code", "ASSISTANT_UNAVAILABLE")))
+                        .bodyValue(Map.of("code", AssistantHttpErrorCode.UNAVAILABLE.code())))
                 .PUT(ASSISTANT_FAILURE, request -> ServerResponse.status(HttpStatus.SERVICE_UNAVAILABLE)
-                        .bodyValue(Map.of("code", "ASSISTANT_UNAVAILABLE")))
+                        .bodyValue(Map.of("code", AssistantHttpErrorCode.UNAVAILABLE.code())))
                 .POST(ASSISTANT_FAILURE, request -> ServerResponse.status(HttpStatus.SERVICE_UNAVAILABLE)
-                        .bodyValue(Map.of("code", "ASSISTANT_UNAVAILABLE")))
+                        .bodyValue(Map.of("code", AssistantHttpErrorCode.UNAVAILABLE.code())))
                 .build();
     }
 
@@ -163,7 +167,7 @@ class ReferenceReadRoutes {
         if (!"http".equals(origin.getScheme()) || !"127.0.0.1".equals(origin.getHost()) || origin.getPort() < 1024
                 || origin.getPort() > 65535 || origin.getUserInfo() != null || !origin.getPath().isEmpty()
                 || origin.getQuery() != null || origin.getFragment() != null) {
-            throw new IllegalArgumentException("本机参考网关只允许回环服务地址");
+            throw new ValidationException(GatewayErrorCode.ROUTE_ENDPOINT_INVALID);
         }
         return origin;
     }

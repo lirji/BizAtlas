@@ -1,5 +1,7 @@
 package bizatlas.v2.authority.interfaces;
 
+import bizatlas.v2.authority.domain.PublicationErrorCode;
+
 import java.util.UUID;
 
 import bizatlas.v2.authority.application.DecideReview;
@@ -56,7 +58,7 @@ class GovernanceApi {
         try {
             command = new ReviewWithdrawal(reviewId, commandKey(key), input.reason());
         } catch (IllegalArgumentException invalid) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "撤回需要审核单、命令键及有效理由");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, PublicationErrorCode.INVALID_WITHDRAWAL.message(), invalid);
         }
         return withdrawals.execute(subject, command);
     }
@@ -72,7 +74,7 @@ class GovernanceApi {
         try {
             command = new ReviewDecision(reviewId, commandKey(key), input.action(), input.reason());
         } catch (IllegalArgumentException invalid) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "审核需要审核单、命令键、决定及有效理由");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, PublicationErrorCode.INVALID_DECISION.message(), invalid);
         }
         return decisions.execute(subject, command);
     }
@@ -88,7 +90,7 @@ class GovernanceApi {
         try {
             command = new ReviewRelease(reviewId, commandKey(key), input.reason());
         } catch (IllegalArgumentException invalid) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "发布需要审核单、命令键及有效理由");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, PublicationErrorCode.INVALID_RELEASE.message(), invalid);
         }
         return releases.execute(subject, command);
     }
@@ -103,34 +105,17 @@ class GovernanceApi {
 
     @ExceptionHandler(WithdrawReview.Rejected.class)
     ResponseEntity<Void> rejected(WithdrawReview.Rejected rejection) {
-        HttpStatus status = switch (rejection.problem()) {
-            case FORBIDDEN -> HttpStatus.FORBIDDEN;
-            case MISSING -> HttpStatus.NOT_FOUND;
-            case CONFLICT -> HttpStatus.CONFLICT;
-        };
-        return ResponseEntity.status(status).build();
+        return PublicationHttpErrors.rejected(rejection);
     }
 
     @ExceptionHandler(DecideReview.Rejected.class)
     ResponseEntity<Void> rejectedDecision(DecideReview.Rejected rejection) {
-        HttpStatus status = switch (rejection.problem()) {
-            case FORBIDDEN -> HttpStatus.FORBIDDEN;
-            case MISSING -> HttpStatus.NOT_FOUND;
-            case CONFLICT -> HttpStatus.CONFLICT;
-            case REVIEW_ASSETS -> HttpStatus.UNPROCESSABLE_CONTENT;
-        };
-        return ResponseEntity.status(status).build();
+        return PublicationHttpErrors.rejected(rejection);
     }
 
     @ExceptionHandler(PublishReview.Rejected.class)
     ResponseEntity<Void> rejectedRelease(PublishReview.Rejected rejection) {
-        HttpStatus status = switch (rejection.problem()) {
-            case FORBIDDEN -> HttpStatus.FORBIDDEN;
-            case MISSING -> HttpStatus.NOT_FOUND;
-            case CONFLICT -> HttpStatus.CONFLICT;
-            case INVALID_CONTENT -> HttpStatus.UNPROCESSABLE_CONTENT;
-        };
-        return ResponseEntity.status(status).build();
+        return PublicationHttpErrors.rejected(rejection);
     }
 
     @ExceptionHandler({DataAccessException.class, CannotCreateTransactionException.class})

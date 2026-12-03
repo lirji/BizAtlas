@@ -1,5 +1,8 @@
 package bizatlas.v2.authority.application;
 
+import bizatlas.contract.error.BusinessException;
+import bizatlas.v2.authority.domain.PublicationErrorCode;
+
 import java.security.MessageDigest;
 
 import bizatlas.v2.authority.domain.IdentitySubject;
@@ -25,26 +28,26 @@ public class DecideReview {
         store.lockPolicy();
         var actor = store.administrator(owner);
         if (actor == null) {
-            throw new Rejected(Problem.FORBIDDEN);
+            throw new Rejected(PublicationErrorCode.FORBIDDEN);
         }
         String key = command.key().toString();
         byte[] digest = command.requestDigest();
         var previous = store.previousDecision(actor, key);
         if (previous != null) {
             if (!MessageDigest.isEqual(previous.digest(), digest)) {
-                throw new Rejected(Problem.CONFLICT);
+                throw new Rejected(PublicationErrorCode.CONFLICT);
             }
             return new Receipt(command.reviewId(), previous.status(), previous.reason());
         }
         var review = store.reviewForDecision(actor, command.reviewId());
         if (review == null) {
-            throw new Rejected(Problem.MISSING);
+            throw new Rejected(PublicationErrorCode.MISSING);
         }
         if (!command.canApplyTo(review.status())) {
-            throw new Rejected(Problem.CONFLICT);
+            throw new Rejected(PublicationErrorCode.CONFLICT);
         }
         if (command.action() == Action.APPROVE && review.approvalBlocked()) {
-            throw new Rejected(Problem.REVIEW_ASSETS);
+            throw new Rejected(PublicationErrorCode.REVIEW_ASSETS);
         }
         var receipt = new Receipt(command.reviewId(), command.action().status, command.reason());
         store.recordDecision(actor, command, review.status(), digest, receipt);
@@ -52,19 +55,11 @@ public class DecideReview {
     }
 
     public record Receipt(long reviewId, String status, String reason) {}
-    public enum Problem { FORBIDDEN, MISSING, CONFLICT, REVIEW_ASSETS }
 
     /** HTTP 层按稳定业务原因返回受控拒绝。 */
-    public static final class Rejected extends RuntimeException {
-        private final Problem problem;
-
-        public Rejected(Problem problem) {
-            super(problem.name());
-            this.problem = problem;
-        }
-
-        public Problem problem() {
-            return problem;
+    public static final class Rejected extends BusinessException {
+        public Rejected(PublicationErrorCode error) {
+            super(error);
         }
     }
 }

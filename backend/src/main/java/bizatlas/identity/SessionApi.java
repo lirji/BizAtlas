@@ -47,7 +47,7 @@ class SessionApi {
     Map<String, Object> login(@RequestBody Login body, HttpServletRequest request, HttpServletResponse response) {
         if (body.username() == null || body.username().isBlank() || body.username().length() > 191
                 || body.password() == null || body.password().isEmpty() || body.password().getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) {
-            throw ApiError.invalid("请提供有效的登录名和口令");
+            throw ApiError.invalid(AuthErrorCode.INVALID_LOGIN_INPUT);
         }
         Authentication auth;
         try {

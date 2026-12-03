@@ -1,5 +1,9 @@
 package bizatlas.v2.graph;
 
+import bizatlas.contract.error.ValidationException;
+
+import bizatlas.contract.error.InfrastructureException;
+
 import java.util.Map;
 import java.util.function.Consumer;
 import org.neo4j.driver.Session;
@@ -20,7 +24,7 @@ final class GraphWithdrawal {
     static String namespace() {
         String configured = System.getenv().getOrDefault("BIZATLAS_V2_GRAPH_PROJECTION_NAMESPACE", "reference");
         if (!configured.matches("[a-z][a-z0-9-]{0,31}")) {
-            throw new IllegalArgumentException("图谱治理投影命名空间无效");
+            throw new ValidationException(GraphErrorCode.NAMESPACE_INVALID);
         }
         return configured;
     }
@@ -29,8 +33,16 @@ final class GraphWithdrawal {
     int consume(Session session, int polls, Consumer<GovernanceBatchConsumer.BatchReceipt> confirmed) throws Exception {
         session.run("CREATE CONSTRAINT reference_withdrawal_key IF NOT EXISTS FOR (v:ReferenceWithdrawal) REQUIRE v.key IS UNIQUE").consume();
         GraphGovernanceInbox.ensureConstraint(session);
-        return new GraphGovernanceFeed(json, namespace).consume(GraphGovernanceFeed.Operation.WITHDRAWN,
-                polls, event -> apply(session, event), confirmed);
+        String token = System.getenv("BIZATLAS_V2_GRAPH_REBUILD_BEARER");
+        try (var authority = new ProjectionAccess(json)) {
+            return new GraphGovernanceFeed(json, namespace).consume(GraphGovernanceFeed.Operation.WITHDRAWN, polls, event -> {
+                // 消息格式合法仍不足以确认撤回。权威拒绝或失联时，保留原队列位点以便恢复。
+                if (!authority.confirmedWithdrawal(event, token)) {
+                    throw new InfrastructureException(GraphErrorCode.WITHDRAWAL_NOT_CONFIRMED);
+                }
+                apply(session, event);
+            }, confirmed);
+        }
     }
 
     private void apply(Session session, GraphGovernanceFeed.Event event) {
@@ -38,7 +50,9 @@ final class GraphWithdrawal {
         Map<String, Object> parameters = Map.of("refKey", namespace + ":" + event.reference(),
                 "eventId", event.eventId(), "epoch", event.policyEpoch());
         session.executeWrite(tx -> {
-            inbox.claim(tx);
+            if (!inbox.claim(tx)) {
+                return null;
+            }
             tx.run("""
                     MERGE (v:ReferenceWithdrawal {key: $refKey})
                     ON CREATE SET v.epoch = 0
@@ -46,6 +60,7 @@ final class GraphWithdrawal {
                         SET v.epoch = $epoch, v.eventId = $eventId
                     )
                     """, parameters).consume();
+            inbox.completeWithdrawal(tx, event);
             return null;
         });
     }

@@ -1,5 +1,9 @@
 package bizatlas.v2.contracts;
 
+import bizatlas.contract.error.SystemException;
+
+import bizatlas.contract.error.ValidationException;
+
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.List;
@@ -65,17 +69,17 @@ public enum EventSchema {
         if (WITHDRAWN.type.equals(type)) {
             return WITHDRAWN;
         }
-        throw new IllegalArgumentException("未知治理事件版本");
+        throw new ValidationException(MessageErrorCode.EVENT_VERSION_UNKNOWN);
     }
 
     private IllegalArgumentException invalid() {
-        return new IllegalArgumentException("消息不符合事件契约 " + type);
+        return new ValidationException(MessageErrorCode.EVENT_SCHEMA_MISMATCH, MessageErrorCode.EVENT_SCHEMA_MISMATCH.format(type));
     }
 
     private static Schema load(String file) {
         try (var source = EventSchema.class.getResourceAsStream("/event-schemas/" + file + ".schema.json")) {
             if (source == null) {
-                throw new IllegalStateException("制品缺少事件契约 " + file);
+                throw new SystemException(MessageErrorCode.EVENT_SCHEMA_MISSING, MessageErrorCode.EVENT_SCHEMA_MISSING.format(file), null);
             }
             return SchemaRegistry.withDefaultDialect(SpecificationVersion.DRAFT_2020_12).getSchema(source);
         } catch (IOException unavailable) {

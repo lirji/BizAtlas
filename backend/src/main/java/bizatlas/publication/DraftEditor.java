@@ -72,12 +72,12 @@ class DraftEditor {
 
     /** 在授权锁内同时提交工作稿及审计。重新提交相同工作内容时可读取原回执。 */
     Draft save(String login, String workspace, String id, Save command) {
-        if (command == null || command.revision() < 0) throw PublicationProblems.invalid("draft.revision");
+        if (command == null || command.revision() < 0) throw ApiError.invalid(PublicationErrorCode.DRAFT_REVISION);
         DraftContent content = checked(command.content());
         String payload = json.writeValueAsString(content);
         Base base = command.base();
         if (base != null && (base.id() == null || base.version() <= 0 || base.release() <= 0)) {
-            throw PublicationProblems.invalid("draft.base");
+            throw ApiError.invalid(PublicationErrorCode.DRAFT_BASE);
         }
         return policy.change(() -> {
             Target target = target(login, workspace, id);
@@ -87,7 +87,7 @@ class DraftEditor {
             var head = atlas.exploreHead(target.space());
             var catalog = head == null ? null : atlas.catalogAt(target.space(), head.id());
             if (catalog == null || !catalog.path("topics").path(content.topic())
-                    .path("domains").has(content.domain())) throw PublicationProblems.invalid("draft.classification");
+                    .path("domains").has(content.domain())) throw ApiError.invalid(PublicationErrorCode.DRAFT_CLASSIFICATION);
             if (current == null) {
                 if (command.revision() != 0 || store.draftExists(target)) throw ApiError.missing();
                 Long origin = base == null ? null : store.base(target, cardId(base.id()), base.version(), base.release(), content.type());
@@ -108,8 +108,8 @@ class DraftEditor {
     Image addImage(String login, String workspace, String id, String asset, String caption, String alt,
                       Reuse reuse, String sourceUrl, String permissionNote, byte[] bytes) {
         String source = sourceUrl == null || sourceUrl.isBlank() ? null : sourceUrl.strip();
-        if (reuse == null || reuse == Reuse.LICENSED && source == null) throw PublicationProblems.invalid("draft.source-required");
-        if (source != null && !publicAddress(source)) throw PublicationProblems.invalid("draft.source-url");
+        if (reuse == null || reuse == Reuse.LICENSED && source == null) throw ApiError.invalid(PublicationErrorCode.DRAFT_SOURCE_REQUIRED);
+        if (source != null && !publicAddress(source)) throw ApiError.invalid(PublicationErrorCode.DRAFT_SOURCE_URL);
         var metadata = new ImageRow(requireResourceUuid(asset), text(caption, 200), text(alt, 400), reuse.code, source, text(permissionNote, 400));
         policy.protect(epoch -> target(login, workspace, id));
         byte[] image = normalizePng(bytes);
@@ -122,7 +122,7 @@ class DraftEditor {
                 if (!MessageDigest.isEqual(existing.bytes(), digest)) throw ApiError.draftConflict();
                 return Image.from(metadata);
             }
-            if (store.images(target).size() >= MAX_DRAFT_IMAGES) throw PublicationProblems.invalid("draft.image-count");
+            if (store.images(target).size() >= MAX_DRAFT_IMAGES) throw ApiError.invalid(PublicationErrorCode.DRAFT_IMAGE_COUNT);
             store.insertImage(target, metadata, digest, image);
             store.audit(target, "ATTACH_DRAFT_IMAGE", metadata.id());
             return Image.from(metadata);
@@ -172,7 +172,7 @@ class DraftEditor {
         try {
             return DraftContentRules.expectedFields(type);
         } catch (DraftContentRules.Invalid invalid) {
-            throw PublicationProblems.invalid(invalid.key());
+            throw ApiError.invalid(PublicationErrorCode.forDraftRule(invalid.key()), invalid);
         }
     }
 
@@ -181,7 +181,7 @@ class DraftEditor {
         try {
             DraftContentRules.requireComplete(content);
         } catch (DraftContentRules.Invalid invalid) {
-            throw PublicationProblems.invalid(invalid.key());
+            throw ApiError.invalid(PublicationErrorCode.forDraftRule(invalid.key()), invalid);
         }
     }
 
@@ -189,12 +189,12 @@ class DraftEditor {
         try {
             return DraftContentRules.checked(content);
         } catch (DraftContentRules.Invalid invalid) {
-            throw PublicationProblems.invalid(invalid.key());
+            throw ApiError.invalid(PublicationErrorCode.forDraftRule(invalid.key()), invalid);
         }
     }
 
     private String text(String value, int max) {
-        if (value == null || value.isBlank() || value.strip().length() > max) throw PublicationProblems.invalid("draft.field-length");
+        if (value == null || value.isBlank() || value.strip().length() > max) throw ApiError.invalid(PublicationErrorCode.DRAFT_FIELD_LENGTH);
         return value.strip();
     }
 
@@ -209,20 +209,20 @@ class DraftEditor {
     }
 
     private byte[] normalizePng(byte[] bytes) {
-        if (bytes.length == 0 || bytes.length > MAX_PNG_BYTES) throw PublicationProblems.invalid("draft.png-size");
+        if (bytes.length == 0 || bytes.length > MAX_PNG_BYTES) throw ApiError.invalid(PublicationErrorCode.DRAFT_PNG_SIZE);
         var readers = ImageIO.getImageReadersByFormatName("PNG");
         var reader = readers.next();
         try (var input = new MemoryCacheImageInputStream(new ByteArrayInputStream(bytes));
              var output = new ByteArrayOutputStream()) {
             reader.setInput(input, true, true);
             if (reader.getWidth(0) > MAX_IMAGE_EDGE || reader.getHeight(0) > MAX_IMAGE_EDGE) {
-                throw PublicationProblems.invalid("draft.png-edge");
+                throw ApiError.invalid(PublicationErrorCode.DRAFT_PNG_EDGE);
             }
             ImageIO.write(reader.read(0), "PNG", output);
-            if (output.size() > MAX_PNG_BYTES) throw PublicationProblems.invalid("draft.png-processed-size");
+            if (output.size() > MAX_PNG_BYTES) throw ApiError.invalid(PublicationErrorCode.DRAFT_PNG_PROCESSED_SIZE);
             return output.toByteArray();
         } catch (IOException invalid) {
-            throw PublicationProblems.invalid("draft.png-decode");
+            throw ApiError.invalid(PublicationErrorCode.DRAFT_PNG_DECODE);
         } finally {
             reader.dispose();
         }

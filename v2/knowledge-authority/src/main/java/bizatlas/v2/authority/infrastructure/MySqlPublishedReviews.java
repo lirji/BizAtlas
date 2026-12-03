@@ -11,7 +11,7 @@ import java.util.UUID;
 import bizatlas.draft.DraftContent;
 import bizatlas.v2.authority.application.GovernanceRepository.Administrator;
 import bizatlas.v2.authority.application.PublishReview;
-import bizatlas.v2.authority.application.PublishReview.Problem;
+import bizatlas.v2.authority.domain.PublicationErrorCode;
 import bizatlas.v2.authority.application.PublishReview.Rejected;
 import bizatlas.v2.authority.application.PublishedReviewStore;
 import bizatlas.v2.authority.domain.ExactKnowledge;
@@ -68,7 +68,7 @@ class MySqlPublishedReviews implements PublishedReviewStore {
         } else {
             boolean sameOrigin = inheritsIdentity ? Objects.equals(item.headVersionId(), candidate.baseVersionId()) : item.sameDraft();
             if (!content.type().equals(item.type()) || item.latestVersion() == null || !sameOrigin) {
-                throw new Rejected(Problem.CONFLICT);
+                throw new Rejected(PublicationErrorCode.CONFLICT);
             }
             itemId = item.itemId();
             versionNo = Math.incrementExact(item.latestVersion());
@@ -121,7 +121,7 @@ class MySqlPublishedReviews implements PublishedReviewStore {
         try {
             return new ExactKnowledge(Math.max(FIRST_ONLINE_SEQUENCE, Math.incrementExact(head.sequence())), stable, version);
         } catch (IllegalArgumentException invalid) {
-            throw new Rejected(Problem.CONFLICT);
+            throw new Rejected(PublicationErrorCode.CONFLICT);
         }
     }
 
@@ -135,7 +135,7 @@ class MySqlPublishedReviews implements PublishedReviewStore {
 
     private static void requireOne(int rows) {
         if (rows != 1) {
-            throw new Rejected(Problem.CONFLICT);
+            throw new Rejected(PublicationErrorCode.CONFLICT);
         }
     }
 }

@@ -1,5 +1,8 @@
 package bizatlas.v2.authority.application;
 
+import bizatlas.contract.error.BusinessException;
+import bizatlas.v2.authority.domain.PublicationErrorCode;
+
 import java.security.MessageDigest;
 import java.util.Objects;
 
@@ -39,7 +42,7 @@ public class SubmitReview {
         try {
             DraftContentRules.requireComplete(DraftContentRules.checked(snapshot.content()));
         } catch (DraftContentRules.Invalid invalid) {
-            throw new Rejected(Problem.INCOMPLETE);
+            throw new Rejected(PublicationErrorCode.INCOMPLETE);
         }
         return Objects.requireNonNull(transaction.execute(status -> {
             var actor = authorize(subject);
@@ -52,7 +55,7 @@ public class SubmitReview {
         governance.lockPolicy();
         var actor = governance.administrator(subject);
         if (actor == null) {
-            throw new Rejected(Problem.FORBIDDEN);
+            throw new Rejected(PublicationErrorCode.FORBIDDEN);
         }
         return actor;
     }
@@ -63,25 +66,21 @@ public class SubmitReview {
             return null;
         }
         if (!MessageDigest.isEqual(previous.requestDigest(), command.requestDigest())) {
-            throw new Rejected(Problem.CONFLICT);
+            throw new Rejected(PublicationErrorCode.CONFLICT);
         }
         return new Receipt(previous.reviewId(), previous.draftId(), previous.revision(), previous.snapshotSha256());
     }
 
     public record Receipt(long reviewId, String draftId, long revision, String snapshotSha256) {}
-    public enum Problem { FORBIDDEN, MISSING, CONFLICT, INCOMPLETE, UNAVAILABLE }
 
     /** 适配器只暴露稳定业务结果，撤销其他失败产生的中间写入。 */
-    public static final class Rejected extends RuntimeException {
-        private final Problem problem;
-
-        public Rejected(Problem problem) {
-            super(problem.name());
-            this.problem = problem;
+    public static final class Rejected extends BusinessException {
+        public Rejected(PublicationErrorCode error) {
+            super(error);
         }
 
-        public Problem problem() {
-            return problem;
+        public Rejected(PublicationErrorCode error, Throwable cause) {
+            super(error, error.message(), cause);
         }
     }
 }

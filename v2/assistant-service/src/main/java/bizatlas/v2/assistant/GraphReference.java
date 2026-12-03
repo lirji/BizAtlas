@@ -1,5 +1,9 @@
 package bizatlas.v2.assistant;
 
+import bizatlas.contract.error.SystemException;
+
+import bizatlas.contract.error.ValidationException;
+
 import java.net.URI;
 import java.net.URLEncoder;
 import java.net.http.HttpClient;
@@ -32,7 +36,7 @@ final class GraphReference {
         var verdict = model.classify(ReferenceAssistant.prompt(PROMPT_VERSION),
                 JSON.writeValueAsString(Map.of("question", question, "evidence", evidence.path("paths").path(0))));
         if (!evidence.equals(read(client, graph, release, root, target, bearer))) {
-            throw new IllegalStateException("生成期间图谱证据已变化");
+            throw new SystemException(AssistantErrorCode.GRAPH_EVIDENCE_CHANGED);
         }
         System.out.println(JSON.writeValueAsString(new Receipt(PROMPT_VERSION, evidence, verdict)));
     }
@@ -54,7 +58,7 @@ final class GraphReference {
     private static JsonNode read(HttpClient client, URI graph, String release, String root, String target, String bearer)
             throws Exception {
         if (bearer == null || bearer.isBlank()) {
-            throw new IllegalArgumentException("图谱任务需要带精确知识读取范围的令牌");
+            throw new ValidationException(AssistantErrorCode.GRAPH_TOKEN_REQUIRED);
         }
         var endpoint = graph.resolve("/api/v2/graph/reference/releases/" + release + "/path?root="
                 + URLEncoder.encode(root, StandardCharsets.UTF_8) + "&target=" + URLEncoder.encode(target, StandardCharsets.UTF_8));
@@ -97,7 +101,7 @@ final class GraphReference {
 
     static void validate(String release, String root, String target) {
         if (!ReferenceAssistant.validExactNumber(release) || !exact(root) || !exact(target)) {
-            throw new IllegalArgumentException("图谱任务需要精确发行、起点和终点");
+            throw new ValidationException(AssistantErrorCode.GRAPH_INPUT_INVALID);
         }
     }
 

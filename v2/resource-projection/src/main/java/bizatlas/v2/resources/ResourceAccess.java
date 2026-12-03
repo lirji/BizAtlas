@@ -1,5 +1,9 @@
 package bizatlas.v2.resources;
 
+import bizatlas.contract.error.ValidationException;
+
+import bizatlas.contract.error.InfrastructureException;
+
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -19,7 +23,7 @@ final class ResourceAccess implements AutoCloseable {
         if (!"http".equals(origin.getScheme()) || !"127.0.0.1".equals(origin.getHost()) || origin.getPort() < 1
                 || origin.getRawUserInfo() != null || origin.getQuery() != null || origin.getFragment() != null
                 || !(origin.getPath().isEmpty() || "/".equals(origin.getPath()))) {
-            throw new IllegalArgumentException("素材授权需要回环知识权威入口");
+            throw new ValidationException(ResourceErrorCode.AUTHORITY_ENDPOINT_INVALID);
         }
         this.origin = origin;
         this.json = json;
@@ -40,14 +44,14 @@ final class ResourceAccess implements AutoCloseable {
             throw new ScopeRejected();
         }
         if (reply.statusCode() != 200 || reply.body().length > 2048) {
-            throw new IOException("素材用途权威回执不可用");
+            throw new InfrastructureException(ResourceErrorCode.AUTHORITY_RECEIPT_UNAVAILABLE);
         }
         var data = json.readTree(reply.body());
         if (data.path("sequence").asInt() != key.sequence() || data.path("version").asInt() != key.version()
                 || !key.knowledgeId().equals(data.path("knowledgeId").asString(""))
                 || !key.assetId().equals(data.path("assetId").asString(""))
                 || !"AUTHORIZED_RESEARCH".equals(data.path("reuse").asString(""))) {
-            throw new IOException("素材权威回执与精确引用不符");
+            throw new InfrastructureException(ResourceErrorCode.AUTHORITY_REFERENCE_MISMATCH);
         }
         return true;
     }

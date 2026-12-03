@@ -1,5 +1,8 @@
 package bizatlas.v2.authority.application;
 
+import bizatlas.contract.error.BusinessException;
+import bizatlas.v2.authority.domain.PublicationErrorCode;
+
 import java.security.MessageDigest;
 
 import bizatlas.draft.DraftContent;
@@ -33,55 +36,47 @@ public class PublishReview {
         long epoch = governance.lockPolicy();
         var actor = governance.administrator(caller);
         if (actor == null) {
-            throw new Rejected(Problem.FORBIDDEN);
+            throw new Rejected(PublicationErrorCode.FORBIDDEN);
         }
         var previous = governance.previous(actor, command.key().toString());
         if (previous != null) {
             if (!MessageDigest.isEqual(previous.requestSha(), command.requestDigest())) {
-                throw new Rejected(Problem.CONFLICT);
+                throw new Rejected(PublicationErrorCode.CONFLICT);
             }
             return new Receipt(previous.eventId(), previous.reviewId(), previous.knowledgeId(), previous.version(),
                     previous.sequence(), previous.epoch());
         }
         var candidate = publications.candidate(actor, command.reviewId());
         if (candidate == null) {
-            throw new Rejected(Problem.MISSING);
+            throw new Rejected(PublicationErrorCode.MISSING);
         }
         if (!ReviewDecision.Action.APPROVE.status.equals(candidate.status()) || !candidate.assetsComplete()) {
-            throw new Rejected(Problem.CONFLICT);
+            throw new Rejected(PublicationErrorCode.CONFLICT);
         }
         var head = publications.head(actor);
         if (head == null || head.catalog() == null) {
-            throw new Rejected(Problem.CONFLICT);
+            throw new Rejected(PublicationErrorCode.CONFLICT);
         }
         DraftContent content;
         try {
             content = json.readValue(candidate.payload(), DraftContent.class);
             DraftContentRules.requireComplete(DraftContentRules.checked(content));
         } catch (JacksonException | DraftContentRules.Invalid invalid) {
-            throw new Rejected(Problem.INVALID_CONTENT);
+            throw new Rejected(PublicationErrorCode.INVALID_CONTENT);
         }
         if (!json.readTree(head.catalog()).path("topics").path(content.topic()).path("domains").has(content.domain())
                 || candidate.baseVersionId() != null && !publications.validBase(actor, candidate, content.type())) {
-            throw new Rejected(Problem.CONFLICT);
+            throw new Rejected(PublicationErrorCode.CONFLICT);
         }
         return publications.install(actor, candidate, head, content, command, Math.incrementExact(epoch));
     }
 
     public record Receipt(String eventId, long reviewId, String knowledgeId, long version, long sequence, long policyEpoch) {}
-    public enum Problem { FORBIDDEN, MISSING, CONFLICT, INVALID_CONTENT }
 
     /** 稳定业务拒绝交由 HTTP 层转换。 */
-    public static final class Rejected extends RuntimeException {
-        private final Problem problem;
-
-        public Rejected(Problem problem) {
-            super(problem.name());
-            this.problem = problem;
-        }
-
-        public Problem problem() {
-            return problem;
+    public static final class Rejected extends BusinessException {
+        public Rejected(PublicationErrorCode error) {
+            super(error);
         }
     }
 }

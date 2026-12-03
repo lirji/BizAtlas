@@ -54,14 +54,14 @@ public class AtlasRead {
     /** 在同一事务读模型内生成一次响应，使用时仍检查当前账号权限。 */
     public <T> T open(String user, HttpServletRequest request, Function<View, T> action) {
         String key = request.getParameter("workspace");
-        if (key != null && (key.length() > 191 || !key.matches("[a-z][a-z0-9.-]*"))) throw ApiError.invalid("空间编码无效");
+        if (key != null && (key.length() > 191 || !key.matches("[a-z][a-z0-9.-]*"))) throw ApiError.invalid(KnowledgeErrorCode.INVALID_WORKSPACE_KEY);
         var channel = UsePurpose.fromCode(Objects.requireNonNullElse(request.getParameter("purpose"),
                 UsePurpose.EXPLORATION.code())).channel();
         Long sequence = request.getParameter("release") == null ? null : version(request.getParameter("release"));
         String query = normalize(Objects.requireNonNullElse(request.getParameter("q"), ""));
-        if (query.length() > 200) throw ApiError.invalid("搜索词最多 200 字符");
+        if (query.length() > 200) throw ApiError.invalid(KnowledgeErrorCode.QUERY_TOO_LONG);
         if (request.getParameter("profile") != null && !"card".equals(request.getParameter("profile"))) {
-            throw ApiError.invalid("首期业务语境使用卡片分类，请传 card");
+            throw ApiError.invalid(KnowledgeErrorCode.INVALID_BUSINESS_CONTEXT);
         }
         return policy.protect(epoch -> {
             var space = policy.require(user, key);
@@ -98,14 +98,14 @@ public class AtlasRead {
     public record ReleaseHead(long id, long taxonomyId, long sequence) {}
 
     public static String cardId(String id) {
-        if (id.length() > 191 || !CARD_ID.matcher(id).matches()) throw ApiError.invalid("知识稳定 ID 格式无效");
+        if (id.length() > 191 || !CARD_ID.matcher(id).matches()) throw ApiError.invalid(KnowledgeErrorCode.INVALID_KNOWLEDGE_ID);
         return id;
     }
 
     public static long version(String raw) {
-        if (raw == null || !raw.matches("[1-9][0-9]{0,9}")) throw ApiError.invalid("版本必须为正整数");
+        if (raw == null || !raw.matches("[1-9][0-9]{0,9}")) throw ApiError.invalid(KnowledgeErrorCode.VERSION_NOT_POSITIVE);
         long value = Long.parseLong(raw);
-        if (value > MAX_VERSION) throw ApiError.invalid("版本超出范围");
+        if (value > MAX_VERSION) throw ApiError.invalid(KnowledgeErrorCode.VERSION_OUT_OF_RANGE);
         return value;
     }
 
@@ -326,7 +326,7 @@ public class AtlasRead {
                 String[] requested = request.getParameterValues(dimension);
                 if (requested == null) continue;
                 if (requested.length > 20 || Arrays.stream(requested).anyMatch(s -> s.isEmpty() || s.length() > 191)) {
-                    throw ApiError.invalid("筛选值超出范围");
+                    throw ApiError.invalid(KnowledgeErrorCode.FILTER_VALUE_OUT_OF_RANGE);
                 }
                 List<String> codes = switch (dimension) {
                     case "type" -> List.of(string(card, "type"));
@@ -342,7 +342,7 @@ public class AtlasRead {
         /** 游标绑定账号、过滤条件、发行和授权序号，过期或变更需重新查询。 */
         <T> Page<T> page(List<T> items) {
             String limitParam = Objects.requireNonNullElse(request.getParameter("limit"), "20");
-            if (!limitParam.matches("[1-9][0-9]?") || Integer.parseInt(limitParam) > 50) throw ApiError.invalid("分页大小必须为 1–50");
+            if (!limitParam.matches("[1-9][0-9]?") || Integer.parseInt(limitParam) > 50) throw ApiError.invalid(KnowledgeErrorCode.PAGE_SIZE_OUT_OF_RANGE);
             int limit = Integer.parseInt(limitParam);
             var params = new TreeMap<String, List<String>>();
             request.getParameterMap().forEach((k, v) -> { if (!"cursor".equals(k)) params.put(k, Arrays.stream(v).sorted().toList()); });
@@ -367,7 +367,7 @@ public class AtlasRead {
 
     private int parseCursor(String cursor, String binding) {
         if (cursor == null) return 0;
-        if (cursor.length() > 240) throw ApiError.invalid("游标格式无效");
+        if (cursor.length() > 240) throw ApiError.invalid(KnowledgeErrorCode.INVALID_CURSOR);
         try {
             String[] parts = cursor.split("\\.", -1);
             if (parts.length != 2) throw new IllegalArgumentException();
@@ -377,7 +377,7 @@ public class AtlasRead {
             if (!binding.equals(token[2]) || Long.parseLong(token[1]) < Instant.now().getEpochSecond()) throw ApiError.changed();
             return Integer.parseInt(token[0]);
         } catch (IllegalArgumentException | IndexOutOfBoundsException invalid) {
-            throw ApiError.invalid("游标格式无效");
+            throw ApiError.invalid(KnowledgeErrorCode.INVALID_CURSOR);
         }
     }
 

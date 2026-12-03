@@ -1,5 +1,7 @@
 package bizatlas.v2.authority.domain;
 
+import bizatlas.contract.error.ValidationException;
+
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -13,7 +15,7 @@ public record ReviewSubmission(String draftId, UUID key, long revision, List<Str
     public ReviewSubmission {
         if (!canonicalUuid(draftId) || key == null || revision < 1 || assetIds == null || assetIds.size() > MAX_DRAFT_IMAGES
                 || assetIds.stream().anyMatch(asset -> !canonicalUuid(asset)) || assetIds.stream().distinct().count() != assetIds.size()) {
-            throw new IllegalArgumentException("送审需要精确草稿、修订和预览插图集合");
+            throw new ValidationException(PublicationErrorCode.INVALID_SUBMISSION);
         }
         assetIds = assetIds.stream().sorted().toList();
     }

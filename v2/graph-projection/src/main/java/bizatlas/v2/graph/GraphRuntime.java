@@ -1,5 +1,7 @@
 package bizatlas.v2.graph;
 
+import bizatlas.contract.error.ValidationException;
+
 import java.nio.file.Path;
 
 import jakarta.servlet.DispatcherType;
@@ -32,7 +34,7 @@ class GraphRuntime {
                                   @Value("${bizatlas.graph.expected-sha256}") String expected) throws Exception {
         var graph = ReferenceGraph.read(path, json);
         if (!graph.graphSha256().equals(expected)) {
-            throw new IllegalArgumentException("登记的图谱来源摘要与实际快照不符");
+            throw new ValidationException(GraphErrorCode.SNAPSHOT_DIGEST_MISMATCH);
         }
         return graph;
     }

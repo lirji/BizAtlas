@@ -1,5 +1,9 @@
 package bizatlas.v2.assistant;
 
+import bizatlas.contract.error.ValidationException;
+
+import bizatlas.contract.error.InfrastructureException;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
@@ -35,11 +39,11 @@ final class ReferenceAnswer {
         var input = JSON.reader().with(DeserializationFeature.FAIL_ON_READING_DUP_TREE_KEY)
                 .with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS).readTree(ReferenceAssistant.boundedUtf8(body, 4096));
         if (input == null || !input.isObject() || input.size() != 1 || !input.path("question").isTextual()) {
-            throw new IllegalArgumentException("需要单个业务问题");
+            throw new ValidationException(AssistantErrorCode.QUESTION_REQUIRED);
         }
         String question = ReferenceAssistant.question(input.path("question").asText());
         if (question.length() > MAX_QUERY_LENGTH) {
-            throw new IllegalArgumentException("检索问题超出长度");
+            throw new ValidationException(AssistantErrorCode.SEARCH_QUESTION_TOO_LONG);
         }
         return question;
     }
@@ -111,17 +115,17 @@ final class ReferenceAnswer {
         var response = read(client, request(target, token).GET().build());
         var rows = response.path("references");
         if (response.path("sequence").asLong() != sequence || !rows.isArray() || rows.size() > MAX_RESULTS) {
-            throw new IOException("搜索回执超出当前问题的精确范围");
+            throw new InfrastructureException(AssistantErrorCode.SEARCH_RECEIPT_OUT_OF_SCOPE);
         }
         var references = new ArrayList<String>();
         for (var row : rows) {
             if (!row.path("version").isIntegralNumber()) {
-                throw new IOException("搜索缺少精确知识版次");
+                throw new InfrastructureException(AssistantErrorCode.SEARCH_VERSION_MISSING);
             }
             references.add(reference(row));
         }
         if (new HashSet<>(references).size() != references.size()) {
-            throw new IOException("搜索出现重复精确版本");
+            throw new InfrastructureException(AssistantErrorCode.SEARCH_REFERENCE_DUPLICATE);
         }
         return List.copyOf(references);
     }
@@ -134,7 +138,7 @@ final class ReferenceAnswer {
                 .POST(HttpRequest.BodyPublishers.ofByteArray(input)).build());
         var rows = response.path("evidence");
         if (response.path("sequence").asLong() != sequence || !rows.isArray() || rows.size() != references.size()) {
-            throw new IOException("权威证据未覆盖全部精确候选");
+            throw new InfrastructureException(AssistantErrorCode.AUTHORITY_CANDIDATES_INCOMPLETE);
         }
         var result = new ArrayList<JsonNode>();
         for (int index = 0; index < references.size(); index++) {
@@ -143,7 +147,7 @@ final class ReferenceAnswer {
             if (ref.path("sequence").asLong() != sequence || !references.get(index).equals(reference(ref))
                     || !row.path("title").isTextual() || !row.path("excerpt").isTextual() || !row.path("truncated").isBoolean()
                     || !row.path("inputSha256").asText("").matches("[a-f0-9]{64}")) {
-                throw new IOException("证据引用或正文与精确请求不一致");
+                throw new InfrastructureException(AssistantErrorCode.AUTHORITY_EVIDENCE_MISMATCH);
             }
             result.add(row);
         }
@@ -155,7 +159,7 @@ final class ReferenceAnswer {
         String version = value.path("version").asText("");
         if (id.length() > 191 || !id.matches("[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+")
                 || !ReferenceAssistant.validExactNumber(version)) {
-            throw new IOException("需要权威知识的稳定编号和精确版本");
+            throw new InfrastructureException(AssistantErrorCode.AUTHORITY_REFERENCE_INVALID);
         }
         return id + "@" + version;
     }
@@ -163,13 +167,13 @@ final class ReferenceAnswer {
     private static List<Integer> selected(JsonNode value, int candidates) throws IOException {
         var positions = value.path("positions");
         if (value.size() != 1 || !positions.isArray() || positions.size() > 3) {
-            throw new IOException("模型未返回允许的证据选择");
+            throw new InfrastructureException(ModelErrorCode.EVIDENCE_SELECTION_INVALID);
         }
         var result = new ArrayList<Integer>();
         for (var item : positions) {
             int position = item.asInt(0);
             if (!item.isIntegralNumber() || !item.canConvertToInt() || position < 1 || position > candidates || result.contains(position)) {
-                throw new IOException("模型选择包含未登记的证据编号");
+                throw new InfrastructureException(ModelErrorCode.EVIDENCE_ID_UNKNOWN);
             }
             result.add(position);
         }
@@ -188,7 +192,7 @@ final class ReferenceAnswer {
             }
             var parsed = JSON.readTree(ReferenceAssistant.boundedUtf8(input, 64 * 1024));
             if (parsed == null || !parsed.isObject()) {
-                throw new IOException("助手依赖没有返回完整业务回执");
+                throw new InfrastructureException(AssistantErrorCode.UPSTREAM_RECEIPT_INCOMPLETE);
             }
             return parsed;
         }

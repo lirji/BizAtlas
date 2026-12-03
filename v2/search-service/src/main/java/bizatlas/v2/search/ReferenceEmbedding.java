@@ -1,5 +1,7 @@
 package bizatlas.v2.search;
 
+import bizatlas.contract.error.ValidationException;
+
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -26,7 +28,7 @@ final class ReferenceEmbedding {
         if (!SearchEndpoint.isAllowed(origin) || !"http".equals(origin.getScheme())
                 || !"127.0.0.1".equals(origin.getHost()) || origin.getPort() < 1
                 || !digest.matches("[a-f0-9]{64}")) {
-            throw new IllegalArgumentException("启用参考向量检索须配置回环模型及索引装载时的摘要");
+            throw new ValidationException(SearchErrorCode.VECTOR_CONFIGURATION_INVALID);
         }
         this.client = client;
         this.json = json;

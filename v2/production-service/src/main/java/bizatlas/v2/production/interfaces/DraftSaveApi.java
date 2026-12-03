@@ -1,5 +1,7 @@
 package bizatlas.v2.production.interfaces;
 
+import bizatlas.contract.error.BusinessHttpStatus;
+
 import bizatlas.draft.DraftContentRules;
 import bizatlas.v2.production.application.DraftSaves;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -41,31 +43,24 @@ class DraftSaveApi {
 
     @ExceptionHandler(DraftSaves.Rejected.class)
     ProblemDetail rejected(DraftSaves.Rejected failure) {
-        return switch (failure.reason()) {
-            case INVALID -> problem(HttpStatus.BAD_REQUEST, "DRAFT_INVALID");
-            case CLASSIFICATION -> problem(HttpStatus.BAD_REQUEST, "DRAFT_CLASSIFICATION_INVALID");
-            case FORBIDDEN -> problem(HttpStatus.FORBIDDEN, "DRAFT_FORBIDDEN");
-            case MISSING -> problem(HttpStatus.NOT_FOUND, "DRAFT_NOT_FOUND");
-            case CONFLICT -> problem(HttpStatus.CONFLICT, "DRAFT_REVISION_CONFLICT");
-            case UNAVAILABLE -> problem(HttpStatus.SERVICE_UNAVAILABLE, "DRAFT_UNAVAILABLE");
-        };
+        return problem(failure.reason());
     }
 
     @ExceptionHandler(DraftContentRules.Invalid.class)
     ProblemDetail invalid(DraftContentRules.Invalid failure) {
-        var response = problem(HttpStatus.BAD_REQUEST, "DRAFT_CONTENT_INVALID");
+        var response = problem(DraftSaves.Reason.CONTENT_INVALID);
         response.setProperty("validationKey", failure.key());
         return response;
     }
 
     @ExceptionHandler({DataAccessException.class, CannotCreateTransactionException.class, JacksonException.class})
     ProblemDetail unavailable() {
-        return problem(HttpStatus.SERVICE_UNAVAILABLE, "DRAFT_UNAVAILABLE");
+        return problem(DraftSaves.Reason.UNAVAILABLE);
     }
 
-    private static ProblemDetail problem(HttpStatus status, String code) {
-        var detail = ProblemDetail.forStatus(status);
-        detail.setProperty("code", code);
+    private static ProblemDetail problem(DraftSaves.Reason reason) {
+        var detail = ProblemDetail.forStatus(BusinessHttpStatus.resolve(reason));
+        detail.setProperty("code", reason.code());
         return detail;
     }
 }

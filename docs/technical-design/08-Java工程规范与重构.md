@@ -1,5 +1,26 @@
 # Java 工程规范与重构
 
+## 错误编码与恢复语义
+
+V1 和 V2 编译同一份 JDK 错误基础代码。每个业务模块定义稳定 `code()`、默认 `message()` 与失败类别。`BusinessException` 用于已识别的业务拒绝。`ValidationException`、`SystemException` 与 `InfrastructureException` 兼容既有参数、状态和 IO 捕获路径。底层原因随异常保留。程序优先使用所属枚举、明确分类或协议状态判断，模板参数限定在当前受众可见的范围。外部请求中的连接地址、密钥、数据库错误和堆栈不得写入 HTTP 或 SSE 响应。 [共享契约](../../shared/java/bizatlas/contract/error/ErrorCode.java)
+
+V1 继续通过 `ApiError` 与原问题响应资源输出既有字段。细分校验在服务内部有独立标识，HTTP 保持 `INVALID_ARGUMENT`。V2 审核、发行、撤回和送审复用发布分类到空响应体的 HTTP 映射。生产、规划和助手保持各自的 ProblemDetail 与流式协议。Gateway 与助手共享已发布的助手降级编码。相同语义的 V1/V2 修订冲突沿用已有兼容编码。 [HTTP 契约](../delivery/bizatlas-v2/CONTRACTS.md) · [V1 兼容测试](../../backend/src/test/java/bizatlas/common/WireCompatibilityTest.java)
+
+| 业务归属 | 错误定义位置 |
+| --- | --- |
+| V1 公用与认证 | `common.ApiError.Code`、`identity.AuthErrorCode` |
+| V1 知识、编辑、规划、公式和助手 | `knowledge.KnowledgeErrorCode`、`publication.PublicationErrorCode`、`planning.PlanningErrorCode`、`formula.FormulaExpression`、`assistant.AssistantErrorCode` 及 `AssistantModel.Issue` |
+| V2 网关与目录 | `gateway.GatewayErrorCode`、`catalog.CacheErrorCode` |
+| V2 知识权威 | `authority.domain.KnowledgeErrorCode`、`authority.domain.PublicationErrorCode`、`authority.GovernanceRelayErrorCode` |
+| V2 搜索、图谱与资源 | `search.SearchErrorCode`、`search.SearchProjectionErrorCode`、`graph.GraphErrorCode`、`resources.ResourceErrorCode` |
+| V2 消息与对账 | `contracts.MessageErrorCode`、`reconciliation.TaskErrorCode` |
+| V2 规划与生产 | `planning.PlanningErrorCode`、`planning.application.ProjectWrites.Reason`、`production.ProductionErrorCode`、`production.application.DraftSaves.Reason` |
+| V2 助手与模型 | `assistant.AssistantErrorCode`、`assistant.ModelErrorCode`、共享 `AssistantHttpErrorCode` |
+
+提交前从项目根目录运行 `java scripts/JavaErrorGovernance.java .`。V1 CI 扫描 V1、V2 和共享生产源码，并拒绝新增未审定的字面异常、响应错误码和重复编码。工具使用 JDK AST。已有公开兼容别名在门禁中具名登记。种子安装、JDK 算法、CLI 用法及内部资源读取各有精确例外。运行依赖的日志与追踪用现有 Trace ID 串联。测试文件以及框架内部的无固定提示异常可保留标准类型。 [源码检查](../../scripts/JavaErrorGovernance.java) · [诊断例外](../../scripts/java-error-diagnostics.tsv)
+
+消息恢复按异常发生点验证。Schema 及格式失败仍进入原识别分支。权威 503、IO 失败和消费事务失败继续向上游传播，投影完成后才允许确认 Broker 位点。事务类型和幂等键沿各自用例维持。 [消息和事务验证](../delivery/bizatlas-v2/RECONCILIATION_VERIFICATION.md)
+
 ## 基线与范围
 
 R75 的正式分支基线为 `cc38383`，运行依旧采用单个 Java 21 / Spring Boot 4.1.3 应用、MyBatis-Plus XML、MySQL 8.4 和同源网页。重构前有 41 个 Java 源文件同处 `bizatlas`。已有 Java/MySQL、23 项 HTTP 契约、浏览器、历史发行与 MCP 验收。固定 [基线流水线](https://github.com/lirji/BizAtlas/actions/runs/46777791721) 和 [发行回执](../delivery/bizatlas-v1/industry-acceptance-r75.json)。

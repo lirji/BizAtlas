@@ -1,5 +1,7 @@
 package bizatlas.v2.graph;
 
+import bizatlas.contract.error.ValidationException;
+
 import java.util.function.Consumer;
 import org.apache.rocketmq.client.consumer.DefaultLitePullConsumer;
 import org.apache.rocketmq.common.consumer.ConsumeFromWhere;
@@ -26,7 +28,7 @@ final class GraphGovernanceFeed {
         String nameserver = System.getenv("BIZATLAS_V2_ROCKETMQ_NAMESERVER");
         String topic = System.getenv().getOrDefault("BIZATLAS_V2_GOVERNANCE_TOPIC", TOPIC);
         if (nameserver == null || !nameserver.matches("127\\.0\\.0\\.1:[0-9]{1,5}") || !topic.matches(TOPIC + "(_[a-z0-9]{1,20})?")) {
-            throw new IllegalArgumentException("图谱变更演练只使用隔离回环消息服务");
+            throw new ValidationException(GraphErrorCode.MQ_CONFIGURATION_INVALID);
         }
         var consumer = new DefaultLitePullConsumer(operation.group + namespace.replace('-', '_'));
         consumer.setNamesrvAddr(nameserver);
@@ -46,7 +48,7 @@ final class GraphGovernanceFeed {
         var body = operation.schema.read(json, message.getBody());
         var event = json.treeToValue(body, Event.class);
         if (!operation.schema.type().equals(message.getTags()) || !event.eventId().equals(message.getKeys())) {
-            throw new IllegalArgumentException("图谱治理消息标签或事件键不符");
+            throw new ValidationException(GraphErrorCode.MQ_IDENTITY_MISMATCH);
         }
         return event;
     }

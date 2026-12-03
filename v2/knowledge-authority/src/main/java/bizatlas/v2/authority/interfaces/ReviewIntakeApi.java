@@ -1,5 +1,7 @@
 package bizatlas.v2.authority.interfaces;
 
+import bizatlas.v2.authority.domain.PublicationErrorCode;
+
 import java.util.List;
 
 import bizatlas.v2.authority.GovernanceSandbox;
@@ -43,21 +45,14 @@ class ReviewIntakeApi {
         try {
             command = new ReviewSubmission(draftId, GovernanceApi.commandKey(key), input.revision(), input.images());
         } catch (IllegalArgumentException invalid) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "送审需要精确草稿、修订和预览插图集合");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, PublicationErrorCode.INVALID_SUBMISSION.message(), invalid);
         }
         return submissions.execute(AuthorityApi.identity(user), command, user.getTokenValue());
     }
 
     @ExceptionHandler(SubmitReview.Rejected.class)
     ResponseEntity<Void> rejected(SubmitReview.Rejected rejection) {
-        var status = switch (rejection.problem()) {
-            case FORBIDDEN -> HttpStatus.FORBIDDEN;
-            case MISSING -> HttpStatus.NOT_FOUND;
-            case CONFLICT -> HttpStatus.CONFLICT;
-            case INCOMPLETE -> HttpStatus.UNPROCESSABLE_CONTENT;
-            case UNAVAILABLE -> HttpStatus.SERVICE_UNAVAILABLE;
-        };
-        return ResponseEntity.status(status).build();
+        return PublicationHttpErrors.rejected(rejection);
     }
 
     @ExceptionHandler({DataAccessException.class, CannotCreateTransactionException.class})

@@ -1,5 +1,7 @@
 package bizatlas.v2.planning.interfaces;
 
+import bizatlas.contract.error.BusinessHttpStatus;
+
 import bizatlas.projectcontext.ProjectContext;
 import bizatlas.projectcontext.ProjectContextRules;
 import bizatlas.v2.planning.application.ProjectWrites;
@@ -58,31 +60,24 @@ class ProjectWriteApi {
 
     @ExceptionHandler(ProjectWrites.Rejected.class)
     ProblemDetail rejected(ProjectWrites.Rejected failure) {
-        return switch (failure.reason()) {
-            case INVALID -> problem(HttpStatus.BAD_REQUEST, "PROJECT_INVALID");
-            case FORBIDDEN -> problem(HttpStatus.FORBIDDEN, "PROJECT_FORBIDDEN");
-            case MISSING -> problem(HttpStatus.NOT_FOUND, "PROJECT_NOT_FOUND");
-            case CONFLICT -> problem(HttpStatus.CONFLICT, "PROJECT_REVISION_CONFLICT");
-            case SYSTEM_UNAVAILABLE -> problem(HttpStatus.BAD_REQUEST, "PROJECT_SYSTEM_UNAVAILABLE");
-            case UNAVAILABLE -> problem(HttpStatus.SERVICE_UNAVAILABLE, "PROJECT_UNAVAILABLE");
-        };
+        return problem(failure.reason());
     }
 
     @ExceptionHandler(ProjectContextRules.Invalid.class)
     ProblemDetail invalid(ProjectContextRules.Invalid failure) {
-        var result = problem(HttpStatus.BAD_REQUEST, "PROJECT_CONTEXT_INVALID");
+        var result = problem(ProjectWrites.Reason.CONTENT_INVALID);
         result.setProperty("reason", failure.reason().name());
         return result;
     }
 
     @ExceptionHandler({DataAccessException.class, CannotCreateTransactionException.class, JacksonException.class})
     ProblemDetail unavailable() {
-        return problem(HttpStatus.SERVICE_UNAVAILABLE, "PROJECT_UNAVAILABLE");
+        return problem(ProjectWrites.Reason.UNAVAILABLE);
     }
 
-    private static ProblemDetail problem(HttpStatus status, String code) {
-        var detail = ProblemDetail.forStatus(status);
-        detail.setProperty("code", code);
+    private static ProblemDetail problem(ProjectWrites.Reason reason) {
+        var detail = ProblemDetail.forStatus(BusinessHttpStatus.resolve(reason));
+        detail.setProperty("code", reason.code());
         return detail;
     }
 }

@@ -1,5 +1,9 @@
 package bizatlas.v2.assistant.history;
 
+import bizatlas.contract.error.InfrastructureException;
+
+import bizatlas.v2.assistant.AssistantErrorCode;
+
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -140,7 +144,7 @@ public final class AssistantHistoryReads implements AutoCloseable {
         var result = new OwnerProof(new Owner(owner.path("spaceId").asLong(), owner.path("accountId").asLong()),
                 detail.path("policyEpoch").asLong());
         if (result.owner().spaceId() < 1 || result.owner().accountId() < 1 || result.epoch() < 1) {
-            throw new IOException("历史会话未收到完整权威身份回执");
+            throw new InfrastructureException(AssistantErrorCode.HISTORY_IDENTITY_UNCONFIRMED);
         }
         return result;
     }
@@ -154,7 +158,7 @@ public final class AssistantHistoryReads implements AutoCloseable {
             throw new Changed();
         }
         if (reply.path("sequence").asLong() != Long.parseLong(evidence.release()) || !reply.path("allowed").isBoolean()) {
-            throw new IOException("历史精确引用的权威回执不一致");
+            throw new InfrastructureException(AssistantErrorCode.HISTORY_REFERENCE_MISMATCH);
         }
         return reply.path("allowed").asBoolean();
     }
@@ -171,7 +175,7 @@ public final class AssistantHistoryReads implements AutoCloseable {
             }
             var result = json.readTree(ReferenceAssistant.boundedUtf8(body, MAX_RECEIPT_BYTES));
             if (result == null || !result.isObject()) {
-                throw new IOException("历史权威依赖没有返回完整回执");
+                throw new InfrastructureException(AssistantErrorCode.HISTORY_RECEIPT_INCOMPLETE);
             }
             return result;
         }

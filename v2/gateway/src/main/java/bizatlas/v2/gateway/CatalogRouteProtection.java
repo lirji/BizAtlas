@@ -1,5 +1,7 @@
 package bizatlas.v2.gateway;
 
+import bizatlas.contract.error.ValidationException;
+
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -34,7 +36,6 @@ import reactor.core.publisher.Mono;
 @Configuration(proxyBeanMethods = false)
 class CatalogRouteProtection {
     private static final Logger LOGGER = LoggerFactory.getLogger(CatalogRouteProtection.class);
-    private static final String UNAVAILABLE = "CATALOG_UNAVAILABLE";
 
     /** Gateway 使用已经验签的主体名限流，桶容量有界且在闲置后移除。 */
     @Bean
@@ -49,7 +50,7 @@ class CatalogRouteProtection {
     @Bean
     KeyResolver catalogSubjectKeyResolver(@Value("${bizatlas.gateway.redis-rate-limit.namespace:}") String namespace) {
         if (!namespace.isEmpty() && !namespace.matches("[a-z][a-z0-9-]{0,63}")) {
-            throw new IllegalArgumentException("目录限流命名空间格式无效");
+            throw new ValidationException(GatewayErrorCode.RATE_LIMIT_NAMESPACE_INVALID);
         }
         var prefix = "bizatlas:v2:catalog:budget:" + (namespace.isEmpty() ? "local" : namespace) + ":";
         return exchange -> exchange.getPrincipal().ofType(JwtAuthenticationToken.class)
@@ -83,9 +84,9 @@ class CatalogRouteProtection {
                             // 回退可能换线程。从 Reactor 恢复观测范围，只输出固定错误码。
                             Observation observation = context.getOrDefault(ObservationThreadLocalAccessor.KEY, Observation.NOOP);
                             try (var scope = observation.openScope()) {
-                                LOGGER.atWarn().addKeyValue("event.code", UNAVAILABLE).log("目录服务降级");
+                                LOGGER.atWarn().addKeyValue("event.code", GatewayErrorCode.CATALOG_UNAVAILABLE.code()).log("目录服务降级");
                             }
-                            return ServerResponse.status(HttpStatus.SERVICE_UNAVAILABLE).bodyValue(Map.of("code", UNAVAILABLE));
+                            return ServerResponse.status(HttpStatus.SERVICE_UNAVAILABLE).bodyValue(Map.of("code", GatewayErrorCode.CATALOG_UNAVAILABLE.code()));
                         }))
                 .build();
     }

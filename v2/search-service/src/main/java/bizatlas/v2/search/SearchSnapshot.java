@@ -1,5 +1,7 @@
 package bizatlas.v2.search;
 
+import bizatlas.contract.error.ValidationException;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -18,7 +20,7 @@ record SearchSnapshot(int sequence, String sourceSha256, List<Module> modules) {
     SearchSnapshot {
         if (sequence <= 0 || sourceSha256 == null || !sourceSha256.matches("[a-f0-9]{64}")
                 || modules == null || modules.isEmpty() || modules.size() > MAX_MODULES) {
-            throw new IllegalArgumentException("参考搜索的发行输入无效");
+            throw new ValidationException(SearchErrorCode.INVALID_RELEASE);
         }
         var keys = new HashSet<String>();
         for (Module module : modules) {
@@ -26,7 +28,7 @@ record SearchSnapshot(int sequence, String sourceSha256, List<Module> modules) {
                     || !module.key().matches("module\\.[a-z0-9.-]{1,110}")
                     || !module.key().startsWith("module." + module.topic() + ".")
                     || !valid(module.title(), 180) || !valid(module.summary(), 1800) || !keys.add(module.key())) {
-                throw new IllegalArgumentException("参考搜索的模块输入无效");
+                throw new ValidationException(SearchErrorCode.INVALID_MODULE);
             }
         }
         modules = List.copyOf(modules);

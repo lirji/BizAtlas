@@ -1,5 +1,7 @@
 package bizatlas.v2.gateway;
 
+import bizatlas.contract.error.ValidationException;
+
 import java.time.Duration;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -10,7 +12,7 @@ record ReferenceQuotaSettings(Budget search, Budget model) {
     record Budget(long burst, long refill, Duration period) {
         Budget {
             if (burst < 1 || refill < 1 || refill > burst || period == null || period.isZero() || period.isNegative()) {
-                throw new IllegalArgumentException("参考服务入口配额配置无效");
+                throw new ValidationException(GatewayErrorCode.REFERENCE_QUOTA_INVALID);
             }
         }
     }

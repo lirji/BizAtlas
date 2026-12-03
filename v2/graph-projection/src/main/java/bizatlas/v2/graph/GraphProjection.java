@@ -1,6 +1,11 @@
 package bizatlas.v2.graph;
 
-import java.io.IOException;
+import bizatlas.contract.error.SystemException;
+
+import bizatlas.contract.error.ValidationException;
+
+import bizatlas.contract.error.InfrastructureException;
+
 import java.io.PrintStream;
 import java.net.URI;
 import java.nio.file.Path;
@@ -137,11 +142,11 @@ public final class GraphProjection {
     private static ReleaseTopology.Receipt installPublication(Session session, String namespace, GraphGovernanceFeed.Event event,
             ProjectionAccess authority, String token, ObjectMapper json) throws Exception {
         if (!authority.canReadRoot(event.originSequence(), event.reference(), token) && !authority.confirmedWithdrawal(event, token)) {
-            throw new IOException("权威尚未确认该发布事件指向的精确成员");
+            throw new InfrastructureException(GraphErrorCode.PUBLICATION_NOT_CONFIRMED);
         }
         var topology = ReleaseTopology.read(event.originSequence(), authority, token, json);
         if (topology.epoch() < event.policyEpoch()) {
-            throw new IOException("允许重建的策略修订早于发布事件");
+            throw new InfrastructureException(GraphErrorCode.PUBLICATION_POLICY_BEHIND);
         }
         var inbox = new GraphGovernanceInbox(namespace + ":" + event.eventId(), json.writeValueAsString(event));
         return ReleaseTopology.install(session, namespace, topology, inbox);
@@ -150,12 +155,12 @@ public final class GraphProjection {
     static Driver newDriver() {
         var endpoint = URI.create(System.getenv().getOrDefault("BIZATLAS_V2_NEO4J_URI", "bolt://127.0.0.1:17687"));
         if (!"bolt".equals(endpoint.getScheme()) || !"127.0.0.1".equals(endpoint.getHost()) || endpoint.getRawUserInfo() != null) {
-            throw new IllegalArgumentException("本地投影验证只接受 Neo4j 回环地址");
+            throw new ValidationException(GraphErrorCode.NEO4J_ENDPOINT_INVALID);
         }
         var user = System.getenv().getOrDefault("BIZATLAS_V2_NEO4J_USER", "neo4j");
         var password = System.getenv("BIZATLAS_V2_NEO4J_PASSWORD");
         if (password == null || password.isBlank()) {
-            throw new IllegalArgumentException("需要 Neo4j 专用凭据");
+            throw new ValidationException(GraphErrorCode.NEO4J_CREDENTIALS_MISSING);
         }
         var config = Config.builder().withConnectionTimeout(3, TimeUnit.SECONDS)
                 .withConnectionAcquisitionTimeout(5, TimeUnit.SECONDS)
@@ -172,7 +177,7 @@ public final class GraphProjection {
         return session.executeWrite(tx -> {
             var counts = tx.run(UPSERT, params).single();
             if (counts.get("nodeCount").asInt() != graph.nodes().size() || counts.get("edgeCount").asInt() != graph.edges().size()) {
-                throw new IllegalStateException("Neo4j 回执与精确关系投影不一致");
+                throw new SystemException(GraphErrorCode.PROJECTION_COUNT_MISMATCH);
             }
             return Map.of("sequence", graph.release().sequence(), "graphSha256", graph.graphSha256(),
                     "nodes", counts.get("nodeCount").asInt(), "edges", counts.get("edgeCount").asInt());

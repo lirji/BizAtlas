@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.List;
 
+import bizatlas.contract.error.ErrorCode;
+import bizatlas.contract.error.InfrastructureException;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
 import tools.jackson.databind.json.JsonMapper;
@@ -32,5 +34,20 @@ class WireCompatibilityTest {
         assertEquals("请求未通过访问校验", failure.get("message"));
         assertEquals("fixed-test-trace", failure.get("traceId"));
         assertEquals("urn:bizatlas:problem:forbidden", failure.get("type"));
+    }
+
+    @Test void internalValidationIdentityAndCauseAreIsolatedFromWirePayload() {
+        var cause = new IllegalArgumentException("内部解析细节");
+        var error = ApiError.invalid(ApiError.Code.INVALID_RESOURCE_ID, cause);
+        var wire = ApiError.payload(new MockHttpServletRequest(), error);
+        assertEquals("INVALID_ARGUMENT", wire.get("code"));
+        assertEquals("草稿或插图标识无效", wire.get("message"));
+        assertSame(cause, error.getCause());
+        assertSame(ApiError.Code.INVALID_RESOURCE_ID, error.error());
+        assertEquals(ErrorCode.FailureCategory.VALIDATION, error.error().category());
+        assertFalse(wire.containsValue(cause.getMessage()));
+        var io = new InfrastructureException(ApiError.Code.READ_RETRY, "依赖回执暂不可用", cause);
+        assertInstanceOf(java.io.IOException.class, io);
+        assertSame(cause, io.getCause());
     }
 }

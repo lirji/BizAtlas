@@ -1,5 +1,7 @@
 package bizatlas.v2.search;
 
+import bizatlas.contract.error.ValidationException;
+
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -34,7 +36,7 @@ class MySqlReferenceSearch implements SearchProvider {
 
     MySqlReferenceSearch(SearchSnapshot snapshot, @Value("${bizatlas.search.catalog-origin}") URI origin) {
         if (!SearchEndpoint.isAllowed(origin)) {
-            throw new IllegalArgumentException("MySQL 搜索比较需要受控目录服务的地址");
+            throw new ValidationException(SearchErrorCode.MYSQL_CONFIGURATION_INVALID);
         }
         this.snapshot = snapshot;
         topics = snapshot.modules().stream().collect(Collectors.toUnmodifiableMap(SearchSnapshot.Module::key, SearchSnapshot.Module::topic));

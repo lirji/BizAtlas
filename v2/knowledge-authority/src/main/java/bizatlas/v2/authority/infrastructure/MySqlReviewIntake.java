@@ -9,7 +9,7 @@ import bizatlas.v2.authority.application.GovernanceRepository.Administrator;
 import bizatlas.v2.authority.application.ReviewIntakeSource;
 import bizatlas.v2.authority.application.ReviewIntakeStore;
 import bizatlas.v2.authority.application.SubmitReview;
-import bizatlas.v2.authority.application.SubmitReview.Problem;
+import bizatlas.v2.authority.domain.PublicationErrorCode;
 import bizatlas.v2.authority.application.SubmitReview.Rejected;
 import bizatlas.v2.authority.domain.ReviewSubmission;
 import org.springframework.stereotype.Repository;
@@ -40,7 +40,7 @@ class MySqlReviewIntake implements ReviewIntakeStore {
         Long review = mapper.matching(actor, command.draftId(), sha);
         if (review == null) {
             if (mapper.activeReview(actor, command.draftId())) {
-                throw new Rejected(Problem.CONFLICT);
+                throw new Rejected(PublicationErrorCode.CONFLICT);
             }
             archive(actor, command, snapshot, payload);
             for (var attachment : snapshot.images()) {
@@ -49,7 +49,7 @@ class MySqlReviewIntake implements ReviewIntakeStore {
             requireOne(mapper.insertReview(actor, command, sha, payload, assets));
             review = mapper.matching(actor, command.draftId(), sha);
             if (review == null) {
-                throw new Rejected(Problem.UNAVAILABLE);
+                throw new Rejected(PublicationErrorCode.UNAVAILABLE);
             }
         }
         requireOne(mapper.audit(actor, command, command.key().toString(), command.requestDigest(), review, ACTION));
@@ -59,7 +59,7 @@ class MySqlReviewIntake implements ReviewIntakeStore {
     private void archive(Administrator actor, ReviewSubmission command, ReviewIntakeSource.Snapshot snapshot, String payload) {
         Long base = snapshot.base() == null ? null : mapper.validBase(actor, snapshot.base(), snapshot.content().type());
         if (base == null && snapshot.base() != null) {
-            throw new Rejected(Problem.MISSING);
+            throw new Rejected(PublicationErrorCode.MISSING);
         }
         Long release = snapshot.base() == null ? null : snapshot.base().release();
         var old = mapper.archive(actor, command.draftId());
@@ -69,12 +69,12 @@ class MySqlReviewIntake implements ReviewIntakeStore {
         }
         if (!Objects.equals(base, old.versionId()) || !Objects.equals(release, old.baseRelease())
                 || old.revision() > command.revision()) {
-            throw new Rejected(Problem.CONFLICT);
+            throw new Rejected(PublicationErrorCode.CONFLICT);
         }
         if (old.revision() < command.revision()) {
             requireOne(mapper.updateArchive(actor, command, old.revision(), payload));
         } else if (!json.readTree(payload).equals(json.readTree(old.payload()))) {
-            throw new Rejected(Problem.CONFLICT);
+            throw new Rejected(PublicationErrorCode.CONFLICT);
         }
     }
 
@@ -84,7 +84,7 @@ class MySqlReviewIntake implements ReviewIntakeStore {
         if (saved == null) {
             requireOne(mapper.insertImage(actor, draft, attachment, digest));
         } else if (!MessageDigest.isEqual(saved.sha(), digest)) {
-            throw new Rejected(Problem.CONFLICT);
+            throw new Rejected(PublicationErrorCode.CONFLICT);
         }
     }
 
@@ -100,7 +100,7 @@ class MySqlReviewIntake implements ReviewIntakeStore {
 
     private static void requireOne(int rows) {
         if (rows != 1) {
-            throw new Rejected(Problem.UNAVAILABLE);
+            throw new Rejected(PublicationErrorCode.UNAVAILABLE);
         }
     }
 }

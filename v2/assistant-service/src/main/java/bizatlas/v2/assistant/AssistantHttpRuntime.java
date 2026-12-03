@@ -1,5 +1,7 @@
 package bizatlas.v2.assistant;
 
+import bizatlas.contract.error.ValidationException;
+
 import java.util.concurrent.Semaphore;
 
 import bizatlas.v2.assistant.history.AssistantHistoryApi;
@@ -36,7 +38,7 @@ class AssistantHttpRuntime {
     static void serve() {
         var issuer = System.getenv("BIZATLAS_V2_ISSUER");
         if (issuer == null || issuer.isBlank()) {
-            throw new IllegalArgumentException("本机助手需要配置 OIDC 发行者");
+            throw new ValidationException(AssistantErrorCode.OIDC_ISSUER_REQUIRED);
         }
         var app = new SpringApplication(AssistantHttpRuntime.class);
         app.setWebApplicationType(WebApplicationType.SERVLET);

@@ -51,7 +51,7 @@ class KnowledgeProjection {
     /** 原始字段、覆盖字段和继承字段的来源独立披露，撤回基线时仅返回可读部分。 */
     Map<String, Object> detail(View view, Map<String, Object> card) {
         String mode = Objects.requireNonNullElse(view.request.getParameter("representation"), "RESOLVED");
-        if (!Set.of("RAW", "RESOLVED").contains(mode)) throw ApiError.invalid("知识展示方式无效");
+        if (!Set.of("RAW", "RESOLVED").contains(mode)) throw ApiError.invalid(KnowledgeErrorCode.INVALID_VIEW_MODE);
         return detail(view, card, "RAW".equals(mode), true);
     }
 

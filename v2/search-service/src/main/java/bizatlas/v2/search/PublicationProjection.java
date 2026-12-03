@@ -1,5 +1,9 @@
 package bizatlas.v2.search;
 
+import bizatlas.contract.error.ValidationException;
+
+import bizatlas.contract.error.InfrastructureException;
+
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -45,7 +49,7 @@ final class PublicationProjection {
         if (!index.matches("bizatlas-v2-knowledge-sandbox-[a-z0-9-]{1,24}")
                 || !apiKey.matches("[A-Za-z0-9+/=]{1,512}") || !nameserver.matches("127\\.0\\.0\\.1:[0-9]{1,5}")
                 || !topic.matches(TOPIC + "(_[a-z0-9]{1,20})?")) {
-            throw new IllegalArgumentException("知识发布投影需配置隔离索引、专用密钥和回环消息服务");
+            throw new ValidationException(SearchProjectionErrorCode.CONFIGURATION_INVALID);
         }
     }
 
@@ -77,7 +81,7 @@ final class PublicationProjection {
         var input = operation.schema.read(json, message.getBody());
         var event = json.treeToValue(input, Event.class);
         if (!operation.schema.type().equals(message.getTags()) || !event.eventId().equals(message.getKeys())) {
-            throw new IllegalArgumentException("搜索治理消息标签或事件键不符");
+            throw new ValidationException(SearchProjectionErrorCode.MESSAGE_IDENTITY_MISMATCH);
         }
         return event;
     }
@@ -98,7 +102,7 @@ final class PublicationProjection {
         var sha = doc.path("inputSha256").asString("");
         if (!sha.matches("[a-f0-9]{64}") || !doc.path("title").isTextual()
                 || !doc.path("indexedText").isTextual() || !doc.path("truncated").isBoolean()) {
-            throw new IOException("权威文本与发布事件的精确引用不一致");
+            throw new InfrastructureException(SearchProjectionErrorCode.PUBLICATION_REFERENCE_MISMATCH);
         }
         return new Document(event.workspace(), event.originSequence(), event.knowledgeId(), event.version(), event.eventId(),
                 event.policyEpoch(), sha, doc.path("title").asText(), doc.path("indexedText").asText(), doc.path("truncated").asBoolean());
@@ -113,7 +117,7 @@ final class PublicationProjection {
         if (ref.path("sequence").asLong() != event.originSequence() || ref.path("version").asLong() != event.version()
                 || !event.knowledgeId().equals(ref.path("knowledgeId").asString(""))
                 || receipt.path("policyEpoch").asLong() < event.policyEpoch()) {
-            throw new IOException("权威回执与事件的精确引用不一致");
+            throw new InfrastructureException(SearchProjectionErrorCode.AUTHORITY_RECEIPT_MISMATCH);
         }
         return receipt;
     }
@@ -129,12 +133,12 @@ final class PublicationProjection {
                 return;
             }
             if (result.statusCode() != 409) {
-                throw new IOException("Elasticsearch 未能安装已发布的搜索投影");
+                throw new InfrastructureException(SearchProjectionErrorCode.INDEX_INSTALL_FAILED);
             }
         }
         var existing = read(client.send(elastic("/_doc/" + id).GET().build(), HttpResponse.BodyHandlers.ofInputStream()), 200);
         if (!json.readTree(source).equals(existing.path("_source")) && !isTombstone(existing.path("_source"), event)) {
-            throw new IOException("同一精确发布版本已有不同搜索投影");
+            throw new InfrastructureException(SearchProjectionErrorCode.PUBLISHED_VERSION_CONFLICT);
         }
     }
 
@@ -156,7 +160,7 @@ final class PublicationProjection {
                 return;
             }
             if (prior != null && (!sameReference(prior, event) || prior.path("policyEpoch").asLong() >= event.policyEpoch())) {
-                throw new IOException("撤回与已安装的索引版本冲突");
+                throw new InfrastructureException(SearchProjectionErrorCode.WITHDRAWAL_VERSION_CONFLICT);
             }
             String suffix = existing == null ? "/_create/" + event.documentId()
                     : "/_doc/" + event.documentId() + "?if_seq_no=" + existing.path("_seq_no").asLong()
@@ -168,10 +172,10 @@ final class PublicationProjection {
                 return;
             }
             if (status != 409) {
-                throw new IOException("Elasticsearch 未确认撤回投影");
+                throw new InfrastructureException(SearchProjectionErrorCode.WITHDRAWAL_UNCONFIRMED);
             }
         }
-        throw new IOException("撤回索引并发更新超出重试次数");
+        throw new InfrastructureException(SearchProjectionErrorCode.WITHDRAWAL_CAS_EXHAUSTED);
     }
 
     private JsonNode current(HttpClient client, Event event) throws IOException, InterruptedException {
@@ -210,7 +214,7 @@ final class PublicationProjection {
             }
             byte[] bytes = body.readNBytes(MAX_DOCUMENT_BYTES + 1);
             if (bytes.length > MAX_DOCUMENT_BYTES) {
-                throw new IOException("发布投影回执超出读取预算");
+                throw new InfrastructureException(SearchProjectionErrorCode.RECEIPT_LIMIT_EXCEEDED);
             }
             return json.readTree(bytes);
         }
@@ -219,7 +223,7 @@ final class PublicationProjection {
     private static URI local(String key) {
         var origin = URI.create(required(key));
         if (!SearchEndpoint.isAllowed(origin) || !"127.0.0.1".equals(origin.getHost()) || origin.getPort() < 1) {
-            throw new IllegalArgumentException("发布投影依赖仅接受明确的回环地址");
+            throw new ValidationException(SearchProjectionErrorCode.UNSAFE_ENDPOINT);
         }
         return origin;
     }
@@ -227,7 +231,7 @@ final class PublicationProjection {
     private static String required(String key) {
         String value = System.getenv(key);
         if (value == null || value.isBlank()) {
-            throw new IllegalArgumentException("缺少发布投影配置 " + key);
+            throw new ValidationException(SearchProjectionErrorCode.MISSING_CONFIGURATION, SearchProjectionErrorCode.MISSING_CONFIGURATION.format(key));
         }
         return value;
     }
@@ -245,11 +249,12 @@ final class PublicationProjection {
         }
     }
 
-    static final class HttpFailure extends IOException {
+    static final class HttpFailure extends InfrastructureException {
         final int status;
 
         HttpFailure(int status) {
-            super("发布投影依赖未返回已授权的精确回执 HTTP " + status);
+            super(SearchProjectionErrorCode.DEPENDENCY_HTTP_ERROR,
+                    SearchProjectionErrorCode.DEPENDENCY_HTTP_ERROR.format(status), null);
             this.status = status;
         }
     }

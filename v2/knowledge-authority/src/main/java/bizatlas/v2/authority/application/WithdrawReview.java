@@ -1,5 +1,8 @@
 package bizatlas.v2.authority.application;
 
+import bizatlas.contract.error.BusinessException;
+import bizatlas.v2.authority.domain.PublicationErrorCode;
+
 import java.security.MessageDigest;
 import java.util.UUID;
 
@@ -25,25 +28,25 @@ public class WithdrawReview {
         long epoch = store.lockPolicy();
         var actor = store.administrator(subject);
         if (actor == null) {
-            throw new Rejected(Problem.FORBIDDEN);
+            throw new Rejected(PublicationErrorCode.FORBIDDEN);
         }
         String key = command.key().toString();
         byte[] digest = command.requestDigest();
         var previous = store.previous(actor, key);
         if (previous != null) {
             if (!MessageDigest.isEqual(previous.requestSha(), digest)) {
-                throw new Rejected(Problem.CONFLICT);
+                throw new Rejected(PublicationErrorCode.CONFLICT);
             }
             return new Receipt(previous.eventId(), previous.reviewId(), previous.knowledgeId(), previous.version(),
                     previous.sequence(), previous.epoch());
         }
         var review = store.review(actor, command.reviewId());
         if (review == null) {
-            throw new Rejected(Problem.MISSING);
+            throw new Rejected(PublicationErrorCode.MISSING);
         }
         if (!ReviewWithdrawal.ReviewState.RELEASED.code.equals(review.status()) || review.versionId() == null
                 || review.sequence() == null || review.knowledgeId() == null || review.version() == null) {
-            throw new Rejected(Problem.CONFLICT);
+            throw new Rejected(PublicationErrorCode.CONFLICT);
         }
         store.revoke(actor, review, command.reason());
         var receipt = new Receipt(UUID.randomUUID().toString(), review.reviewId(), review.knowledgeId(),
@@ -53,18 +56,10 @@ public class WithdrawReview {
     }
 
     public record Receipt(String eventId, long reviewId, String knowledgeId, long version, long sequence, long policyEpoch) {}
-    public enum Problem { FORBIDDEN, MISSING, CONFLICT }
 
-    public static final class Rejected extends RuntimeException {
-        private final Problem problem;
-
-        public Rejected(Problem problem) {
-            super(problem.name());
-            this.problem = problem;
-        }
-
-        public Problem problem() {
-            return problem;
+    public static final class Rejected extends BusinessException {
+        public Rejected(PublicationErrorCode error) {
+            super(error);
         }
     }
 }

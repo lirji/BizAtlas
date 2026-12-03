@@ -92,16 +92,16 @@ class ContentTasks {
     List<Task> createBatch(String login, String workspace, String request, Batch batch) {
         if (!isUuid(request) || batch == null || batch.items() == null
                 || batch.items().size() < 2 || batch.items().size() > MAX_BATCH_SIZE) {
-            throw PublicationProblems.invalid("task.batch-shape");
+            throw ApiError.invalid(PublicationErrorCode.TASK_BATCH_SHAPE);
         }
         var specs = new ArrayList<Stored>();
         var titles = new HashSet<String>();
         for (Item item : batch.items()) {
-            if (item == null) throw PublicationProblems.invalid("task.batch-item");
+            if (item == null) throw ApiError.invalid(PublicationErrorCode.TASK_BATCH_ITEM);
             var input = new Input(batch.kind(), item.title(), batch.note(), null, null, null);
             checkInput(input);
             DraftEditor.expectedFields(item.type());
-            if (!titles.add(item.title().strip().toLowerCase(Locale.ROOT))) throw PublicationProblems.invalid("task.batch-title");
+            if (!titles.add(item.title().strip().toLowerCase(Locale.ROOT))) throw ApiError.invalid(PublicationErrorCode.TASK_BATCH_TITLE);
             specs.add(new Stored(input.kind(), item.title().strip(), input.note(), null, null, null,
                     request, new Target(item.type(), batch.topic(), batch.domain())));
         }
@@ -140,19 +140,19 @@ class ContentTasks {
     private void checkInput(Input input) {
         if (input == null || input.kind() == null || input.title() == null || input.title().isBlank()
                 || input.title().strip().length() > 240 || input.note() != null && input.note().length() > 2000) {
-            throw PublicationProblems.invalid("task.task-title");
+            throw ApiError.invalid(PublicationErrorCode.TASK_TASK_TITLE);
         }
     }
 
     private void checkClassification(long space, String topic, String domain) {
         var release = read.exploreHead(space);
         if (topic == null || domain == null || release == null || !read.catalogAt(space, release.id())
-                .path("topics").path(topic).path("domains").has(domain)) throw PublicationProblems.invalid("task.classification");
+                .path("topics").path(topic).path("domains").has(domain)) throw ApiError.invalid(PublicationErrorCode.TASK_CLASSIFICATION);
     }
 
     Task generate(String login, String workspace, long id, Generate input) {
         if (input == null || input.topic() == null || input.domain() == null || input.material() != null && input.material().length() > 5000) {
-            throw PublicationProblems.invalid("task.generation-input");
+            throw ApiError.invalid(PublicationErrorCode.TASK_GENERATION_INPUT);
         }
         var fields = DraftEditor.expectedFields(input.type());
         Work work = policy.protect(epoch -> {
@@ -163,16 +163,16 @@ class ContentTasks {
         });
         Stored stored = json.readValue(work.task().input(), Stored.class);
         if (stored.target() != null && !stored.target().equals(new Target(input.type(), input.topic(), input.domain()))) {
-            throw PublicationProblems.invalid("task.generation-classification");
+            throw ApiError.invalid(PublicationErrorCode.TASK_GENERATION_CLASSIFICATION);
         }
         if (work.task().delivery() != null) throw ApiError.changed();
         if (work.task().draftId() != null) return project(work.task());
         var configuration = model.status();
         if (configuration.availability() != AssistantModel.Availability.CONFIGURED) {
-            throw PublicationProblems.invalid("task.model-required");
+            throw ApiError.invalid(PublicationErrorCode.TASK_MODEL_REQUIRED);
         }
         if (configuration.external() && !Boolean.TRUE.equals(input.allowExternal())) {
-            throw PublicationProblems.invalid("task.model-consent");
+            throw ApiError.invalid(PublicationErrorCode.TASK_MODEL_CONSENT);
         }
         Input original = stored.input();
         // 关联的助手回答仍须可读。外部请求仅发送编辑者本次确认的任务及资料。
@@ -207,7 +207,7 @@ class ContentTasks {
     Task complete(String login, String workspace, long id, Complete input) {
         if (input == null || input.release() == null || input.version() == null || input.card() == null
                 || input.module() == null || input.module().length() > 191 || !MODULE_ID.matcher(input.module()).matches()) {
-            throw PublicationProblems.invalid("task.receipt-exact");
+            throw ApiError.invalid(PublicationErrorCode.TASK_RECEIPT_EXACT);
         }
         long sequence = AtlasRead.version(input.release().toString());
         String exact = AtlasRead.cardId(input.card()) + "@" + AtlasRead.version(input.version().toString());
@@ -222,12 +222,12 @@ class ContentTasks {
             if (card == null) throw ApiError.missing();
             String topic = input.module().split("\\.", 3)[1];
             if (!view.facets(card).getOrDefault("topic", List.of()).contains(topic)) {
-                throw PublicationProblems.invalid("task.receipt-classification");
+                throw ApiError.invalid(PublicationErrorCode.TASK_RECEIPT_CLASSIFICATION);
             }
             Target target = task.target();
             if (target != null && (!target.type().equals(card.get("type")) || !target.topic().equals(topic)
                     || !target.domain().equals(view.classification(card).get("primaryDomain")))) {
-                throw PublicationProblems.invalid("task.receipt-classification");
+                throw ApiError.invalid(PublicationErrorCode.TASK_RECEIPT_CLASSIFICATION);
             }
             boolean member = false;
             for (var group : view.catalog().path("topics").path(topic).path("moduleGroups")) {
@@ -237,7 +237,7 @@ class ContentTasks {
                     }
                 }
             }
-            if (!member) throw PublicationProblems.invalid("task.receipt-membership");
+            if (!member) throw ApiError.invalid(PublicationErrorCode.TASK_RECEIPT_MEMBERSHIP);
             var receipt = new Receipt(sequence, input.module(), view.ref(card));
             if (receipt.equals(task.delivery())) return task;
             if (task.delivery() != null || tasks.recordDelivery(space.id(), actor, id, json.writeValueAsString(receipt)) != 1) {
@@ -249,7 +249,7 @@ class ContentTasks {
 
     private String gap(String login, String workspace, Input input) {
         if (input.kind() != Kind.GAP || input.turn() == null || input.finding() == null || input.finding() < 0) {
-            throw PublicationProblems.invalid("task.assistant-gap");
+            throw ApiError.invalid(PublicationErrorCode.TASK_ASSISTANT_GAP);
         }
         return history.savedGap(login, workspace, input.session(), input.turn(), input.finding());
     }

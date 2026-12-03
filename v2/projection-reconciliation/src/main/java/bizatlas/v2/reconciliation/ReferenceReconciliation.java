@@ -1,5 +1,9 @@
 package bizatlas.v2.reconciliation;
 
+import bizatlas.contract.error.SystemException;
+
+import bizatlas.contract.error.ValidationException;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -45,7 +49,7 @@ public class ReferenceReconciliation {
         }
         var jdbc = SearchReconciliation.required("BIZATLAS_V2_RECONCILIATION_JDBC_URL");
         if (!jdbc.matches("jdbc:mysql://(127\\.0\\.0\\.1|host\\.docker\\.internal):[0-9]{1,5}/bizatlas_v2_reconciliation[a-z0-9_]*(\\?connectionTimeZone=UTC)?")) {
-            throw new IllegalArgumentException("对账数据源须为本机独立 V2 库");
+            throw new ValidationException(TaskErrorCode.DATABASE_NOT_ISOLATED);
         }
         var app = new SpringApplication(ReferenceReconciliation.class);
         app.setWebApplicationType(WebApplicationType.NONE);
@@ -86,7 +90,7 @@ public class ReferenceReconciliation {
     private static String nameserver() {
         var address = SearchReconciliation.required("BIZATLAS_V2_ROCKETMQ_NAMESERVER");
         if (!address.matches("127\\.0\\.0\\.1:[0-9]{1,5}")) {
-            throw new IllegalArgumentException("对账事件演练仅使用回环消息服务");
+            throw new ValidationException(TaskErrorCode.MQ_ENDPOINT_INVALID);
         }
         return address;
     }
@@ -94,7 +98,7 @@ public class ReferenceReconciliation {
     private static String topic() {
         String topic = System.getenv().getOrDefault("BIZATLAS_V2_RECONCILIATION_TOPIC", TOPIC);
         if (!topic.matches(TOPIC + "(_[a-z0-9]{1,20})?")) {
-            throw new IllegalArgumentException("对账仅接受参考主题或隔离演练后缀");
+            throw new ValidationException(TaskErrorCode.MQ_TOPIC_INVALID);
         }
         return topic;
     }
@@ -117,7 +121,7 @@ public class ReferenceReconciliation {
             var event = new Message(topic, EventSchema.RECONCILIATION.type(), request.requestId(), payload);
             var confirmation = producer.send(event, 2200);
             if (confirmation.getSendStatus() != SendStatus.SEND_OK) {
-                throw new IllegalStateException("消息服务未确认参考目录请求");
+                throw new SystemException(TaskErrorCode.BROKER_CONFIRMATION_MISSING);
             }
             store.confirm(claimed);
             return request.requestId();
@@ -167,12 +171,12 @@ public class ReferenceReconciliation {
 
     private static ReconciliationRequest decode(ObjectMapper json, MessageExt event) {
         if (!EventSchema.RECONCILIATION.type().equals(event.getTags())) {
-            throw new IllegalArgumentException("参考目录对账事件编码不符");
+            throw new ValidationException(TaskErrorCode.MQ_BODY_INVALID);
         }
         var body = EventSchema.RECONCILIATION.read(json, event.getBody());
         var request = json.treeToValue(body, ReconciliationRequest.class);
         if (!request.requestId().equals(event.getKeys())) {
-            throw new IllegalArgumentException("参考目录对账事件键不符");
+            throw new ValidationException(TaskErrorCode.MQ_KEY_INVALID);
         }
         return request;
     }

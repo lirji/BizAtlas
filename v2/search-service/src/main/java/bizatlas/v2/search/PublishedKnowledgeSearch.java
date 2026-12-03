@@ -1,5 +1,9 @@
 package bizatlas.v2.search;
 
+import bizatlas.contract.error.ValidationException;
+
+import bizatlas.contract.error.InfrastructureException;
+
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -51,7 +55,7 @@ class PublishedKnowledgeSearch {
         if (!SearchEndpoint.isAllowed(elastic) || !SearchEndpoint.isAllowed(authority)
                 || !"127.0.0.1".equals(elastic.getHost()) || !"127.0.0.1".equals(authority.getHost())
                 || !index.matches("bizatlas-v2-knowledge-sandbox-[a-z0-9-]{1,24}") || !apiKey.matches("[A-Za-z0-9+/=]{1,512}")) {
-            throw new IllegalArgumentException("已发布知识检索需要隔离索引、只读密钥和本机权威");
+            throw new ValidationException(SearchErrorCode.FULLTEXT_CONFIGURATION_INVALID);
         }
         this.json = json;
         this.elastic = endpoint(elastic, index);
@@ -62,7 +66,7 @@ class PublishedKnowledgeSearch {
         if (!historicalAliases.isEmpty()) {
             var aliases = historicalAliases.split(",", -1);
             if (aliases.length > MAX_HISTORICAL_ALIASES) {
-                throw new IllegalArgumentException("历史发行全文别名数量超出范围");
+                throw new ValidationException(SearchErrorCode.HISTORY_LIMIT_EXCEEDED);
             }
             for (String alias : aliases) {
                 addHistorical(configured, elastic, alias.strip());
@@ -79,11 +83,11 @@ class PublishedKnowledgeSearch {
     private static void addHistorical(Map<Long, URI> aliases, URI origin, String alias) {
         var installed = BASELINE_ALIAS.matcher(alias);
         if (!installed.matches()) {
-            throw new IllegalArgumentException("参考全文基线必须指定已安装的隔离发行别名");
+            throw new ValidationException(SearchErrorCode.HISTORY_ALIAS_MISSING);
         }
         long sequence = Long.parseLong(installed.group(1));
         if (aliases.putIfAbsent(sequence, endpoint(origin, alias)) != null) {
-            throw new IllegalArgumentException("同一历史发行只能配置一个全文别名");
+            throw new ValidationException(SearchErrorCode.HISTORY_ALIAS_DUPLICATE);
         }
     }
 
@@ -103,7 +107,7 @@ class PublishedKnowledgeSearch {
             var batch = candidates.subList(start, Math.min(start + MEMBERSHIP_BATCH_SIZE, candidates.size()));
             var receipt = verify(sequence, batch, token, Duration.ofNanos(deadline - System.nanoTime()));
             if (policyEpoch != 0 && receipt.policyEpoch() != policyEpoch) {
-                throw new IOException("搜索候选核验期间披露策略发生变化");
+                throw new InfrastructureException(SearchErrorCode.POLICY_CHANGED);
             }
             policyEpoch = receipt.policyEpoch();
             batch.stream().filter(receipt.allowed()::contains).limit(limit - accepted.size()).forEach(accepted::add);
@@ -114,7 +118,7 @@ class PublishedKnowledgeSearch {
     private MembershipReceipt verify(long sequence, List<Reference> batch, String token, Duration remaining)
             throws IOException, InterruptedException {
         if (remaining.isNegative() || remaining.isZero()) {
-            throw new IOException("搜索候选核验超出读取预算");
+            throw new InfrastructureException(SearchErrorCode.VERIFICATION_LIMIT_EXCEEDED);
         }
         var keys = batch.stream().map(Reference::combined).toList();
         var decision = read(request(authority.resolve("/api/v2/knowledge/reference/releases/" + sequence + "/memberships/verify"),
@@ -123,13 +127,13 @@ class PublishedKnowledgeSearch {
         var epoch = decision.path("policyEpoch");
         if (decision.path("sequence").asLong() != sequence || !epoch.isIntegralNumber() || !epoch.canConvertToLong()
                 || epoch.asLong() < 1 || !verified.isArray() || verified.size() > batch.size()) {
-            throw new IOException("权威候选回执与本次查询不一致");
+            throw new InfrastructureException(SearchErrorCode.VERIFICATION_QUERY_MISMATCH);
         }
         Set<Reference> allowed = new HashSet<>();
         for (var item : verified) {
             var ref = reference(item.path("knowledgeId"), item.path("version"));
             if (item.path("sequence").asLong() != sequence || !batch.contains(ref) || !allowed.add(ref)) {
-                throw new IOException("权威候选回执包含未知引用");
+                throw new InfrastructureException(SearchErrorCode.VERIFICATION_REFERENCE_MISMATCH);
             }
         }
         return new MembershipReceipt(epoch.asLong(), allowed);
@@ -149,7 +153,7 @@ class PublishedKnowledgeSearch {
         var reply = read(request(index, "ApiKey " + apiKey, query, Duration.ofSeconds(3)), false);
         var hits = reply.path("hits").path("hits");
         if (reply.path("timed_out").asBoolean(true) || !hits.isArray() || hits.size() > MAX_CANDIDATES) {
-            throw new IOException("索引候选回执不完整");
+            throw new InfrastructureException(SearchErrorCode.CANDIDATES_INCOMPLETE);
         }
         var result = new ArrayList<Reference>(hits.size());
         for (var item : hits) {
@@ -172,11 +176,11 @@ class PublishedKnowledgeSearch {
             }
             byte[] input = body.readNBytes(JSON_LIMIT_BYTES + 1);
             if (input.length > JSON_LIMIT_BYTES) {
-                throw new IOException("精确知识搜索回执超出读取预算");
+                throw new InfrastructureException(SearchErrorCode.RECEIPT_LIMIT_EXCEEDED);
             }
             var parsed = json.readTree(input);
             if (parsed == null || !parsed.isObject()) {
-                throw new IOException("精确知识搜索依赖的回执不是对象");
+                throw new InfrastructureException(SearchErrorCode.RECEIPT_TYPE_INVALID);
             }
             return parsed;
         }
@@ -186,7 +190,7 @@ class PublishedKnowledgeSearch {
         String key = id.asString("");
         long number = version.isIntegralNumber() && version.canConvertToLong() ? version.asLong() : 0;
         if (key.length() > 191 || !ID.matcher(key).matches() || number < 1 || number > 0xffff_ffffL) {
-            throw new IOException("精确知识索引引用无效");
+            throw new InfrastructureException(SearchErrorCode.INDEX_REFERENCE_INVALID);
         }
         return new Reference(key, number);
     }

@@ -1,6 +1,11 @@
 package bizatlas.v2.graph;
 
-import java.io.IOException;
+import bizatlas.contract.error.SystemException;
+
+import bizatlas.contract.error.ValidationException;
+
+import bizatlas.contract.error.InfrastructureException;
+
 import java.security.MessageDigest;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -51,7 +56,7 @@ final class ReleaseTopology {
     /** 固定策略修订读取完整发行拓扑，超过预算及重复见证均不得接替当前代。 */
     static Publication read(long sequence, ProjectionAccess authority, String token, ObjectMapper json) throws Exception {
         if (sequence < 1 || sequence > MAX_SEQUENCE) {
-            throw new IllegalArgumentException("需要正数精确发行编号");
+            throw new ValidationException(GraphErrorCode.INVALID_RELEASE);
         }
         var nodes = new LinkedHashSet<String>();
         var seen = new LinkedHashSet<String>();
@@ -62,12 +67,12 @@ final class ReleaseTopology {
             var page = authority.topology(sequence, after, epoch, token);
             if (page == null || page.path("sequence").asLong() != sequence || page.path("policyEpoch").asLong() < 1
                     || epoch > 0 && page.path("policyEpoch").asLong() != epoch) {
-                throw new IOException("图谱拓扑发行或策略修订未确认");
+                throw new InfrastructureException(GraphErrorCode.TOPOLOGY_POLICY_UNCONFIRMED);
             }
             epoch = page.path("policyEpoch").asLong();
             var rows = page.path("edges");
             if (!rows.isArray() || rows.size() > PAGE_SIZE || edges.size() + rows.size() > MAX_EDGES) {
-                throw new IOException("图谱拓扑分页超出预算");
+                throw new InfrastructureException(GraphErrorCode.TOPOLOGY_BUDGET_EXCEEDED);
             }
             if (rows.isEmpty()) {
                 break;
@@ -77,7 +82,7 @@ final class ReleaseTopology {
                 String from = row.path("source").asString("");
                 String to = row.path("target").asString("");
                 if (!precise(ref) || !precise(from) || !precise(to) || from.equals(to) || !seen.add(ref)) {
-                    throw new IOException("拓扑包含无效或重复的关系引用");
+                    throw new InfrastructureException(GraphErrorCode.TOPOLOGY_REFERENCE_INVALID);
                 }
                 nodes.add(from);
                 nodes.add(to);
@@ -114,7 +119,7 @@ final class ReleaseTopology {
             long previousEpoch = prior.get("epoch").asLong();
             if (previousEpoch >= graph.epoch()) {
                 if (previousEpoch == graph.epoch() && !graph.digest().equals(prior.get("digest").asString())) {
-                    throw new IllegalStateException("图谱同一策略修订得到不同拓扑");
+                    throw new SystemException(GraphErrorCode.TOPOLOGY_POLICY_CONFLICT);
                 }
                 var result = new Receipt(graph.sequence(), previousEpoch, prior.get("digest").asString(),
                         prior.get("nodes").asInt(), prior.get("edges").asInt());
@@ -137,7 +142,7 @@ final class ReleaseTopology {
                     RETURN count(r) AS edges
                     """, values).single().get("edges").asInt();
             if (nodes != graph.nodes().size() || edges != graph.edges().size()) {
-                throw new IllegalStateException("图谱拓扑入库计数不一致");
+                throw new SystemException(GraphErrorCode.TOPOLOGY_COUNT_MISMATCH);
             }
             tx.run("""
                     MATCH (m:GovernedReferenceRelease {key:$scope})

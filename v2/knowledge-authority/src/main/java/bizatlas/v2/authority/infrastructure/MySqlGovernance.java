@@ -1,11 +1,15 @@
 package bizatlas.v2.authority.infrastructure;
 
+import bizatlas.contract.error.SystemException;
+
+import bizatlas.v2.authority.domain.PublicationErrorCode;
+
 import static java.nio.charset.StandardCharsets.UTF_8;
 
 import bizatlas.v2.authority.application.DecideReview;
 import bizatlas.v2.authority.application.GovernanceRepository;
 import bizatlas.v2.authority.application.WithdrawReview;
-import bizatlas.v2.authority.application.WithdrawReview.Problem;
+import bizatlas.v2.authority.domain.PublicationErrorCode;
 import bizatlas.v2.authority.application.WithdrawReview.Rejected;
 import bizatlas.v2.authority.domain.ExactKnowledge;
 import bizatlas.v2.authority.domain.IdentitySubject;
@@ -48,7 +52,7 @@ class MySqlGovernance implements GovernanceRepository {
     public void revoke(Administrator actor, Review review, String reason) {
         if (mapper.transitionReview(actor, review.reviewId(), ReviewState.RELEASED.code, ReviewState.WITHDRAWN.code, reason) != 1
                 || mapper.withdrawVersion(review, ReviewState.WITHDRAWN.code) != 1) {
-            throw new Rejected(Problem.CONFLICT);
+            throw new Rejected(PublicationErrorCode.CONFLICT);
         }
     }
 
@@ -60,7 +64,7 @@ class MySqlGovernance implements GovernanceRepository {
         if (mapper.advancePolicy() != 1 || mapper.addDecision(actor, review.versionId(), ReviewState.WITHDRAWN.code, reason) != 1
                 || mapper.audit(actor, key, digest, AUDIT_ACTION, event) != 1
                 || mapper.outbox(actor, key, digest, EVENT_TYPE, event) != 1) {
-            throw new IllegalStateException("未能保存完整的治理撤回回执");
+            throw new SystemException(PublicationErrorCode.WITHDRAWAL_RECEIPT_INCOMPLETE);
         }
     }
 
@@ -78,10 +82,10 @@ class MySqlGovernance implements GovernanceRepository {
     public void recordDecision(Administrator actor, ReviewDecision command, String from, byte[] digest,
                                DecideReview.Receipt receipt) {
         if (mapper.transitionReview(actor, command.reviewId(), from, receipt.status(), receipt.reason()) != 1) {
-            throw new DecideReview.Rejected(DecideReview.Problem.CONFLICT);
+            throw new DecideReview.Rejected(PublicationErrorCode.CONFLICT);
         }
         if (mapper.auditDecision(actor, command.key().toString(), digest, command.action().auditCode, receipt) != 1) {
-            throw new IllegalStateException("未能保存完整的审核决定回执");
+            throw new SystemException(PublicationErrorCode.DECISION_RECEIPT_INCOMPLETE);
         }
     }
 }

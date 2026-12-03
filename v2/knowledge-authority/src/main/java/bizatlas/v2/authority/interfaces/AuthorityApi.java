@@ -1,5 +1,8 @@
 package bizatlas.v2.authority.interfaces;
 
+import bizatlas.contract.error.ValidationException;
+import bizatlas.v2.authority.domain.KnowledgeErrorCode;
+
 import java.util.List;
 import java.util.Set;
 
@@ -77,7 +80,8 @@ class AuthorityApi {
         try {
             reference = ExactKnowledge.parse(sequence, id, version);
         } catch (IllegalArgumentException invalid) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, invalid.getMessage());
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    invalid instanceof ValidationException checked ? checked.getMessage() : null, invalid);
         }
         requireVisible(useCase.verify(subject, reference));
         return reference;
@@ -91,7 +95,8 @@ class AuthorityApi {
         try {
             path = ExactPath.parse(sequence, input.nodes(), input.relations());
         } catch (IllegalArgumentException invalid) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, invalid.getMessage());
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    invalid instanceof ValidationException checked ? checked.getMessage() : null, invalid);
         }
         requireVisible(useCase.verifyPath(subject, path));
         return new PathReceipt(path.nodes().getFirst().sequence(), path.relations().size());
@@ -106,7 +111,8 @@ class AuthorityApi {
         try {
             probe = new ReferenceIllustration(ExactKnowledge.parse(sequence, id, version), asset);
         } catch (IllegalArgumentException invalid) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, invalid.getMessage());
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    invalid instanceof ValidationException checked ? checked.getMessage() : null, invalid);
         }
         requireVisible(useCase.verifyIllustration(subject, probe));
         return new IllustrationReceipt(probe.reference().sequence(), id, probe.reference().version(), asset,
@@ -122,7 +128,8 @@ class AuthorityApi {
         try {
             reference = ExactKnowledge.parse(sequence, id, version);
         } catch (IllegalArgumentException invalid) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, invalid.getMessage());
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    invalid instanceof ValidationException checked ? checked.getMessage() : null, invalid);
         }
         var read = useCase.calculation(subject, reference);
         requireVisible(read.decision());
@@ -142,7 +149,8 @@ class AuthorityApi {
         try {
             reference = ExactKnowledge.parse(sequence, id, version);
         } catch (IllegalArgumentException invalid) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, invalid.getMessage());
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    invalid instanceof ValidationException checked ? checked.getMessage() : null, invalid);
         }
         var read = useCase.searchDocument(subject, reference);
         requireVisible(read.decision());
@@ -187,11 +195,13 @@ class AuthorityApi {
         try {
             release = ExactKnowledge.parseNumber(sequence);
             if (input.references() == null || input.references().size() > MAX_MEMBER_BATCH) {
-                throw new IllegalArgumentException("精确候选最多接受 25 项");
+                throw new ValidationException(KnowledgeErrorCode.CANDIDATES_TOO_MANY,
+                        KnowledgeErrorCode.CANDIDATES_TOO_MANY.format(MAX_MEMBER_BATCH));
             }
             candidates = input.references().stream().map(candidate -> ExactKnowledge.parseReference(release, candidate)).distinct().toList();
         } catch (IllegalArgumentException invalid) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, invalid.getMessage());
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    invalid instanceof ValidationException checked ? checked.getMessage() : null, invalid);
         }
         var checked = useCase.verifyMembers(identity(user), release, candidates);
         requireVisible(checked.decision());
@@ -236,7 +246,8 @@ class AuthorityApi {
         try {
             reference = ExactKnowledge.parse(sequence, id, version);
         } catch (IllegalArgumentException invalid) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, invalid.getMessage());
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    invalid instanceof ValidationException checked ? checked.getMessage() : null, invalid);
         }
         var result = useCase.withdrawal(identity(user), reference);
         requireVisible(result.decision());

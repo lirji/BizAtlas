@@ -1,5 +1,9 @@
 package bizatlas.v2.assistant.history;
 
+import bizatlas.contract.error.ValidationException;
+
+import bizatlas.v2.assistant.AssistantErrorCode;
+
 import javax.sql.DataSource;
 
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
@@ -30,10 +34,10 @@ public class AssistantHistoryConfiguration {
             @Value("${bizatlas.assistant.history.write-enabled}") boolean write) {
         if (!url.matches("jdbc:mysql://127\\.0\\.0\\.1:[0-9]{1,5}/bizatlas_v2_assistant_history_[a-z0-9_]+(\\?connectionTimeZone=UTC)?")
                 || user.isBlank() || password.isBlank()) {
-            throw new IllegalArgumentException("助手历史只接受独立回环历史库及专用凭据");
+            throw new ValidationException(AssistantErrorCode.HISTORY_DATABASE_INVALID);
         }
         if (write && !url.matches("jdbc:mysql://127\\.0\\.0\\.1:[0-9]{1,5}/bizatlas_v2_assistant_history_write_[a-z0-9_]+(\\?connectionTimeZone=UTC)?")) {
-            throw new IllegalArgumentException("助手会话写入只接受独立写入演练库");
+            throw new ValidationException(AssistantErrorCode.HISTORY_WRITE_DATABASE_INVALID);
         }
         var source = new HikariDataSource();
         source.setJdbcUrl(url);

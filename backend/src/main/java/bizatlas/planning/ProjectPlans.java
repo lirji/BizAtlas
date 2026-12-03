@@ -21,8 +21,6 @@ import static bizatlas.planning.ProjectPlanMapper.*;
 @Service
 class ProjectPlans {
     private static final int MAX_PROJECTS_PER_LIST = 50;
-    private static final String INVALID_RELEASE = "请选择固定的探索发行";
-    private static final String INVALID_REVISION = "项目修订无效";
 
     record Create(String title, long release, ProjectContext context) {}
     record Recommend(long release, ProjectContext context) {}
@@ -53,7 +51,7 @@ class ProjectPlans {
     /** 推荐只读取项目相同用途的发行，不保存或替用户确认选型。 */
     ProjectAdvisor.Advice recommend(String login, String workspace, Recommend input) {
         if (input == null || !AtlasRead.validVersion(input.release())) {
-            throw ApiError.invalid(INVALID_RELEASE);
+            throw ApiError.invalid(PlanningErrorCode.INVALID_RELEASE);
         }
         var brief = checked(input.context());
         return policy.protect(epoch -> {
@@ -65,7 +63,7 @@ class ProjectPlans {
     /** 采用客户端稳定请求 ID 创建，使同一操作在响应丢失后可以安全重放。 */
     Plan create(String login, String workspace, String key, Create create) {
         validateKey(key);
-        if (create == null || !AtlasRead.validVersion(create.release())) throw ApiError.invalid(INVALID_RELEASE);
+        if (create == null || !AtlasRead.validVersion(create.release())) throw ApiError.invalid(PlanningErrorCode.INVALID_RELEASE);
         String title = checkedTitle(create.title());
         ProjectContext brief = checked(create.context());
         return policy.change(() -> {
@@ -91,7 +89,7 @@ class ProjectPlans {
     Plan save(String login, String workspace, String key, int expected, String request, ProjectContext input) {
         validateKey(key);
         validateKey(request);
-        if (expected < 1 || expected == Integer.MAX_VALUE) throw ApiError.invalid(INVALID_REVISION);
+        if (expected < 1 || expected == Integer.MAX_VALUE) throw ApiError.invalid(PlanningErrorCode.INVALID_REVISION);
         ProjectContext brief = checked(input);
         return policy.change(() -> {
             var access = access(login, workspace);
@@ -112,7 +110,7 @@ class ProjectPlans {
 
     Plan read(String login, String workspace, String key, Integer revision, boolean export) {
         validateKey(key);
-        if (revision != null && revision < 1) throw ApiError.invalid(INVALID_REVISION);
+        if (revision != null && revision < 1) throw ApiError.invalid(PlanningErrorCode.INVALID_REVISION);
         return policy.protect(epoch -> {
             var access = access(login, workspace);
             var project = require(access.scope(), key);
@@ -145,7 +143,7 @@ class ProjectPlans {
     private void validateSystems(AtlasRead.View view, ProjectContext brief) {
         for (var choice : brief.systems()) {
             if (explore.projectModule(view, choice.topic(), choice.module()) == null) {
-                throw ApiError.invalid("请选择该发行仍可读的业务系统");
+                throw ApiError.invalid(PlanningErrorCode.UNREADABLE_SYSTEM);
             }
         }
     }
@@ -172,10 +170,10 @@ class ProjectPlans {
 
     private ApiError.Problem invalidContext(ProjectContextRules.Invalid invalid) {
         return ApiError.invalid(switch (invalid.reason()) {
-            case CONTEXT -> "填写项目目标并选择最多 12 个业务系统";
-            case CHOICE -> "业务系统或选型决定无效";
-            case TEXT -> "填写必填项目字段并检查文字长度";
-        });
+            case CONTEXT -> PlanningErrorCode.INVALID_CONTEXT;
+            case CHOICE -> PlanningErrorCode.INVALID_SYSTEM_CHOICE;
+            case TEXT -> PlanningErrorCode.INVALID_CONTEXT_TEXT;
+        }, invalid);
     }
 
     private Project require(Scope scope, String key) {
@@ -191,6 +189,6 @@ class ProjectPlans {
     }
 
     private void validateKey(String key) {
-        if (!RequestIds.isUuid(key)) throw ApiError.invalid("项目或请求标识无效");
+        if (!RequestIds.isUuid(key)) throw ApiError.invalid(PlanningErrorCode.INVALID_PROJECT_OR_REQUEST_ID);
     }
 }

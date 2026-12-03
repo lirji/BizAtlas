@@ -4,6 +4,8 @@ import java.math.BigDecimal;
 import java.math.MathContext;
 import java.util.function.Function;
 
+import bizatlas.contract.error.ErrorCode;
+import bizatlas.contract.error.ValidationException;
 import tools.jackson.databind.JsonNode;
 
 /** 发行公式的纯十进制运算。自然语言识别和知识授权留给调用方。 */
@@ -19,7 +21,7 @@ public final class FormulaExpression {
 
     private static Value evaluate(JsonNode expression, Function<String, BigDecimal> fields, int depth) {
         if (expression == null || depth > MAX_DEPTH) {
-            throw new IllegalArgumentException("公式表达式无效");
+            throw new ValidationException(FormulaError.INVALID_EXPRESSION);
         }
         if (expression.isNumber()) {
             var value = expression.decimalValue();
@@ -31,7 +33,7 @@ public final class FormulaExpression {
         }
         var args = expression.path("args");
         if (!args.isArray() || args.size() != 2) {
-            throw new IllegalArgumentException("发行公式需要两个操作数");
+            throw new ValidationException(FormulaError.OPERAND_COUNT_INVALID);
         }
         var left = evaluate(args.get(0), fields, depth + 1);
         var right = evaluate(args.get(1), fields, depth + 1);
@@ -48,4 +50,21 @@ public final class FormulaExpression {
 
     public record Value(BigDecimal value, String expression) {}
     private enum Operator { ADD, SUBTRACT, MULTIPLY, DIVIDE, PERCENT }
+
+    private enum FormulaError implements ErrorCode {
+        INVALID_EXPRESSION("FORMULA_EXPRESSION_INVALID", "公式表达式无效"),
+        OPERAND_COUNT_INVALID("FORMULA_OPERAND_COUNT_INVALID", "发行公式需要两个操作数");
+
+        private final String code;
+        private final String message;
+
+        FormulaError(String code, String message) {
+            this.code = code;
+            this.message = message;
+        }
+
+        @Override public String code() { return code; }
+        @Override public String message() { return message; }
+        @Override public FailureCategory category() { return FailureCategory.VALIDATION; }
+    }
 }

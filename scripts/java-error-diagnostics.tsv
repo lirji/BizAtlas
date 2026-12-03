@@ -1,0 +1,31 @@
+# 源码路径	异常类型	诊断字面值	保留原因
+backend/src/main/java/bizatlas/assistant/PromptTemplates.java	UncheckedIOException	无法读取助手生成模板 	制品内部资源读取诊断，保留资源名与 IOException 原因
+backend/src/main/java/bizatlas/publication/SeedData.java	IllegalStateException	研究种子要求两个不同且至少 12 位的本地账号口令	离线种子安装失败诊断，保留准备阶段的具体不变量及定位
+backend/src/main/java/bizatlas/publication/SeedData.java	IllegalStateException	探索发行计划必须连续	离线种子安装失败诊断，保留准备阶段的具体不变量及定位
+backend/src/main/java/bizatlas/publication/SeedData.java	IllegalStateException	已登记的探索发行输入发生变更 R，数据库摘要 ，当前构建摘要 	离线种子安装失败诊断，保留准备阶段的具体不变量及定位
+backend/src/main/java/bizatlas/publication/SeedData.java	IllegalStateException	种子交换校验失败 	离线种子安装失败诊断，保留准备阶段的具体不变量及定位
+backend/src/main/java/bizatlas/publication/SeedData.java	IllegalStateException	当前探索发行与计划前序不符 	离线种子安装失败诊断，保留准备阶段的具体不变量及定位
+backend/src/main/java/bizatlas/publication/SeedData.java	IllegalStateException	重复知识版本 	离线种子安装失败诊断，保留准备阶段的具体不变量及定位
+backend/src/main/java/bizatlas/publication/SeedData.java	IllegalStateException	已存在的关系必须通过原始批次复用 	离线种子安装失败诊断，保留准备阶段的具体不变量及定位
+backend/src/main/java/bizatlas/publication/SeedData.java	IllegalStateException	历史关系端点不符 	离线种子安装失败诊断，保留准备阶段的具体不变量及定位
+backend/src/main/java/bizatlas/publication/SeedData.java	IllegalStateException	重复关系版本 	离线种子安装失败诊断，保留准备阶段的具体不变量及定位
+backend/src/main/java/bizatlas/publication/SeedData.java	IllegalStateException	批次局部端点无法解析 	离线种子安装失败诊断，保留准备阶段的具体不变量及定位
+backend/src/main/java/bizatlas/publication/SeedData.java	IllegalStateException	种子引用无法解析 	离线种子安装失败诊断，保留准备阶段的具体不变量及定位
+backend/src/main/java/bizatlas/publication/SeedData.java	IllegalStateException	知识身份类型发生变更 	离线种子安装失败诊断，保留准备阶段的具体不变量及定位
+backend/src/main/java/bizatlas/publication/SeedData.java	IllegalStateException	已冻结载荷不能改写 	离线种子安装失败诊断，保留准备阶段的具体不变量及定位
+backend/src/main/java/bizatlas/publication/SeedData.java	IllegalStateException	已冻结内容摘要不符 	离线种子安装失败诊断，保留准备阶段的具体不变量及定位
+v2/assistant-service/src/main/java/bizatlas/v2/assistant/ReferenceAssistant.java	IllegalArgumentException	需要精确发行编号和模块键，问题从标准输入读取	运维 CLI 参数说明
+v2/contracts/src/main/java/bizatlas/v2/contracts/EventSchema.java	UncheckedIOException	无法读取事件契约 	制品内部资源读取诊断，保留资源名与 IOException 原因
+v2/gateway/src/main/java/bizatlas/v2/gateway/CatalogRouteProtection.java	IllegalStateException	当前 JDK 缺少主体摘要算法	JDK 算法缺失属于启动或运行环境故障，保留原因
+v2/graph-projection/src/main/java/bizatlas/v2/graph/GraphProjection.java	IllegalArgumentException	参数为 load、status、paths、verified-path、rebuild-release、consume-publication 或 consume-withdrawal	运维 CLI 参数说明
+v2/knowledge-authority/src/main/java/bizatlas/v2/authority/KnowledgeAuthority.java	IllegalArgumentException	参数为 relay-governance [投递条数]	运维 CLI 参数说明
+v2/knowledge-authority/src/main/java/bizatlas/v2/authority/domain/ReviewDecision.java	IllegalStateException	运行环境未提供 SHA-256	JDK 算法缺失属于启动或运行环境故障，保留原因
+v2/knowledge-authority/src/main/java/bizatlas/v2/authority/domain/ReviewRelease.java	IllegalStateException	运行环境未提供 SHA-256	JDK 算法缺失属于启动或运行环境故障，保留原因
+v2/knowledge-authority/src/main/java/bizatlas/v2/authority/domain/ReviewSubmission.java	IllegalStateException	运行环境未提供 SHA-256	JDK 算法缺失属于启动或运行环境故障，保留原因
+v2/knowledge-authority/src/main/java/bizatlas/v2/authority/domain/ReviewWithdrawal.java	IllegalStateException	运行环境未提供 SHA-256	JDK 算法缺失属于启动或运行环境故障，保留原因
+v2/knowledge-authority/src/main/java/bizatlas/v2/authority/infrastructure/MySqlPublishedReviews.java	IllegalStateException	运行环境未提供 SHA-256	JDK 算法缺失属于启动或运行环境故障，保留原因
+v2/knowledge-authority/src/main/java/bizatlas/v2/authority/infrastructure/MySqlReviewIntake.java	IllegalStateException	运行环境未提供 SHA-256	JDK 算法缺失属于启动或运行环境故障，保留原因
+v2/projection-reconciliation/src/main/java/bizatlas/v2/reconciliation/DeadLetter.java	IllegalStateException	运行环境未提供 SHA-256	JDK 算法缺失属于启动或运行环境故障，保留原因
+v2/projection-reconciliation/src/main/java/bizatlas/v2/reconciliation/ReferenceReconciliation.java	IllegalArgumentException	参数为 enqueue <request-id> <snapshot>、dispatch、consume、serve、status <request-id>、replay <request-id> <command-id> <reason>、failures、check <snapshot> 或 control <request-id> <command-id> <pause|resume|cancel> <reason>	运维 CLI 参数说明
+v2/resource-projection/src/main/java/bizatlas/v2/resources/ReferenceImage.java	IllegalStateException	运行环境需要 SHA-256	JDK 算法缺失属于启动或运行环境故障，保留原因
+v2/resource-projection/src/main/java/bizatlas/v2/resources/ReferenceResource.java	IllegalArgumentException	参数为 store <png> 或 read <sha256> <new-file>	运维 CLI 参数说明

@@ -1,5 +1,7 @@
 package bizatlas.v2.graph;
 
+import bizatlas.contract.error.InfrastructureException;
+
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -99,7 +101,7 @@ class GraphApi {
     private Route fromAuthority(long sequence, ReleaseTopology.CandidatePath path, JsonNode proof) throws IOException {
         var details = proof.path("edges");
         if (proof.path("sequence").asLong() != sequence || !details.isArray() || details.size() != path.edges().size()) {
-            throw new IOException("图谱路径详情与权威候选不一致");
+            throw new InfrastructureException(GraphErrorCode.PATH_RECEIPT_MISMATCH);
         }
         var routeNodes = new ArrayList<ReferenceGraph.Node>();
         var routeEdges = new ArrayList<ReferenceGraph.Edge>();
@@ -111,7 +113,7 @@ class GraphApi {
             if (!source.equals(row.path("source").asString("")) || !target.equals(row.path("target").asString(""))
                     || !ref.equals(row.path("ref").asString("")) || !row.path("sourceTitle").isTextual()
                     || !row.path("targetTitle").isTextual() || !row.path("type").isTextual()) {
-                throw new IOException("图谱路径详情包含未核对的节点或关系");
+                throw new InfrastructureException(GraphErrorCode.UNVERIFIED_PATH_ELEMENT);
             }
             if (index == 0) {
                 routeNodes.add(new ReferenceGraph.Node(source, row.path("sourceTitle").asText()));
@@ -128,7 +130,7 @@ class GraphApi {
     private Route fromSnapshot(GraphProjection.ProjectedPath path) throws IOException {
         var routeNodes = path.versions().stream().map(nodes::get).toList();
         if (routeNodes.contains(null) || path.edges().size() + 1 != routeNodes.size()) {
-            throw new IOException("图谱端点与登记来源不一致");
+            throw new InfrastructureException(GraphErrorCode.NODE_SOURCE_MISMATCH);
         }
         var routeEdges = new ArrayList<ReferenceGraph.Edge>();
         for (int position = 0; position < path.edges().size(); position++) {
@@ -136,7 +138,7 @@ class GraphApi {
             var match = edges.get(ref);
             if (match == null || !match.source().equals(routeNodes.get(position).ref())
                     || !match.target().equals(routeNodes.get(position + 1).ref())) {
-                throw new IOException("图谱关系与登记来源不一致");
+                throw new InfrastructureException(GraphErrorCode.EDGE_SOURCE_MISMATCH);
             }
             routeEdges.add(match);
         }

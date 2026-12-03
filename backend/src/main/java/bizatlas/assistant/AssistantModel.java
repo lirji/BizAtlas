@@ -20,6 +20,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 
 import com.fasterxml.jackson.annotation.JsonValue;
+import bizatlas.contract.error.ErrorCode;
 import jakarta.annotation.PreDestroy;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -51,23 +52,34 @@ public class AssistantModel {
         @JsonValue public String code() { return code; }
     }
     /** 模型降级原因同时用于助手和生产任务，使用原响应编码。 */
-    public enum Issue {
-        MODEL_UNAVAILABLE("MODEL_UNAVAILABLE"), MODEL_BUSY("MODEL_BUSY"),
-        MODEL_TIMEOUT("MODEL_TIMEOUT"), INVALID_MODEL_RESPONSE("INVALID_MODEL_RESPONSE");
+    public enum Issue implements ErrorCode {
+        MODEL_UNAVAILABLE("MODEL_UNAVAILABLE", "模型暂不可用"), MODEL_BUSY("MODEL_BUSY", "模型并发额度已用完"),
+        MODEL_TIMEOUT("MODEL_TIMEOUT", "模型调用已超时"), INVALID_MODEL_RESPONSE("INVALID_MODEL_RESPONSE", "模型回执无效");
 
         private final String code;
+        private final String message;
 
-        Issue(String code) { this.code = code; }
+        Issue(String code, String message) {
+            this.code = code;
+            this.message = message;
+        }
 
-        public String code() { return code; }
+        @Override public String code() { return code; }
+        @Override public String message() { return message; }
+        @Override public FailureCategory category() { return FailureCategory.DEPENDENCY; }
     }
     public record Status(Availability availability, String provider, String model, boolean external) {}
     record Usage(long inputTokens, long outputTokens) {}
     record Answer(String output, Usage usage) {}
 
+    /** 模型故障一直使用原降级分支，内部保留网络和解析原因。 */
     public static final class Failure extends RuntimeException {
         final Issue issue;
-        Failure(Issue issue) { this.issue = issue; }
+        Failure(Issue issue) { this(issue, null); }
+        Failure(Issue issue, Throwable cause) {
+            super(issue.message(), cause);
+            this.issue = issue;
+        }
         public Issue issue() { return issue; }
     }
 
@@ -197,15 +209,15 @@ public class AssistantModel {
                 }
             }
         } catch (java.net.http.HttpTimeoutException exhausted) {
-            throw new Failure(Issue.MODEL_TIMEOUT);
+            throw new Failure(Issue.MODEL_TIMEOUT, exhausted);
         } catch (InterruptedException interrupted) {
             Thread.currentThread().interrupt();
             throw new CancellationException();
         } catch (IOException | IllegalArgumentException unavailable) {
             if (Thread.currentThread().isInterrupted()) throw new CancellationException();
-            throw new Failure(Issue.MODEL_UNAVAILABLE);
+            throw new Failure(Issue.MODEL_UNAVAILABLE, unavailable);
         } catch (tools.jackson.core.JacksonException invalid) {
-            throw new Failure(Issue.INVALID_MODEL_RESPONSE);
+            throw new Failure(Issue.INVALID_MODEL_RESPONSE, invalid);
         } finally {
             slots.release();
         }
@@ -288,18 +300,18 @@ public class AssistantModel {
                 return json.readTree(response.body());
             } catch (TimeoutException timeoutExceeded) {
                 pending.cancel(true);
-                throw new Failure(Issue.MODEL_TIMEOUT);
+                throw new Failure(Issue.MODEL_TIMEOUT, timeoutExceeded);
             } catch (InterruptedException interrupted) {
                 pending.cancel(true);
                 Thread.currentThread().interrupt();
-                throw new Failure(Issue.MODEL_UNAVAILABLE);
+                throw new Failure(Issue.MODEL_UNAVAILABLE, interrupted);
             } catch (ExecutionException failure) {
-                throw new Failure(Issue.MODEL_UNAVAILABLE);
+                throw new Failure(Issue.MODEL_UNAVAILABLE, failure.getCause());
             } catch (tools.jackson.core.JacksonException invalid) {
-                throw new Failure(Issue.INVALID_MODEL_RESPONSE);
+                throw new Failure(Issue.INVALID_MODEL_RESPONSE, invalid);
             }
         } catch (IllegalArgumentException invalidRequest) {
-            throw new Failure(Issue.MODEL_UNAVAILABLE);
+            throw new Failure(Issue.MODEL_UNAVAILABLE, invalidRequest);
         } finally {
             slots.release();
         }

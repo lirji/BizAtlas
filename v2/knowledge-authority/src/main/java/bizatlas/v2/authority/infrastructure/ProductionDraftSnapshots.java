@@ -1,9 +1,13 @@
 package bizatlas.v2.authority.infrastructure;
 
-import static bizatlas.v2.authority.application.SubmitReview.Problem.CONFLICT;
-import static bizatlas.v2.authority.application.SubmitReview.Problem.FORBIDDEN;
-import static bizatlas.v2.authority.application.SubmitReview.Problem.MISSING;
-import static bizatlas.v2.authority.application.SubmitReview.Problem.UNAVAILABLE;
+import bizatlas.contract.error.ValidationException;
+
+import bizatlas.v2.authority.domain.PublicationErrorCode;
+
+import static bizatlas.v2.authority.domain.PublicationErrorCode.CONFLICT;
+import static bizatlas.v2.authority.domain.PublicationErrorCode.FORBIDDEN;
+import static bizatlas.v2.authority.domain.PublicationErrorCode.MISSING;
+import static bizatlas.v2.authority.domain.PublicationErrorCode.UNAVAILABLE;
 
 import java.io.IOException;
 import java.net.URI;
@@ -44,7 +48,7 @@ class ProductionDraftSnapshots implements ReviewIntakeSource {
         if (!"http".equals(origin.getScheme()) || !"127.0.0.1".equals(origin.getHost()) || origin.getPort() < 1
                 || origin.getRawUserInfo() != null || origin.getQuery() != null || origin.getFragment() != null
                 || !origin.getPath().isEmpty() && !"/".equals(origin.getPath())) {
-            throw new IllegalArgumentException("生产送审演练要求明确的回环生产服务地址");
+            throw new ValidationException(PublicationErrorCode.PRODUCTION_ENDPOINT_INVALID);
         }
         this.json = json;
         this.origin = origin;
@@ -73,9 +77,9 @@ class ProductionDraftSnapshots implements ReviewIntakeSource {
             return new Snapshot(represented.content(), represented.base(), List.copyOf(images));
         } catch (InterruptedException interrupted) {
             Thread.currentThread().interrupt();
-            throw new Rejected(UNAVAILABLE);
+            throw new Rejected(UNAVAILABLE, interrupted);
         } catch (IOException | JacksonException failure) {
-            throw new Rejected(UNAVAILABLE);
+            throw new Rejected(UNAVAILABLE, failure);
         }
     }
 

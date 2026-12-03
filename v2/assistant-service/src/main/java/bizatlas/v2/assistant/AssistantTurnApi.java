@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 
+import bizatlas.contract.error.AssistantHttpErrorCode;
 import bizatlas.v2.assistant.history.AssistantHistoryApi;
 import bizatlas.v2.assistant.history.AssistantHistoryReads;
 import bizatlas.v2.assistant.history.AssistantTurnWrites;
@@ -54,7 +55,7 @@ class AssistantTurnApi {
         try {
             command = command(request);
         } catch (IllegalArgumentException | JacksonException | IOException invalid) {
-            return AssistantReadApi.problem(HttpStatus.BAD_REQUEST, "ASSISTANT_QUESTION_INVALID");
+            return AssistantReadApi.problem(AssistantHttpErrorCode.QUESTION_INVALID);
         }
         String token = user.getTokenValue();
         try {
@@ -65,28 +66,28 @@ class AssistantTurnApi {
             return generated(pending, command, token);
         } catch (AssistantHistoryReads.Rejected rejected) {
             var status = HttpStatus.valueOf(rejected.statusCode());
-            String code = switch (status) {
-                case CONFLICT -> "ASSISTANT_TURN_CONFLICT";
-                case FORBIDDEN -> "ASSISTANT_EVIDENCE_FORBIDDEN";
-                case NOT_FOUND -> "ASSISTANT_SESSION_MISSING";
-                default -> "ASSISTANT_UNAVAILABLE";
+            var error = switch (status) {
+                case CONFLICT -> AssistantHttpErrorCode.TURN_CONFLICT;
+                case FORBIDDEN -> AssistantHttpErrorCode.EVIDENCE_FORBIDDEN;
+                case NOT_FOUND -> AssistantHttpErrorCode.SESSION_MISSING;
+                default -> AssistantHttpErrorCode.UNAVAILABLE;
             };
-            return AssistantReadApi.problem(status, code);
+            return AssistantReadApi.problem(status, error);
         } catch (GraphExplanation.SourceChanged changed) {
-            return AssistantReadApi.problem(HttpStatus.CONFLICT, "ASSISTANT_SOURCE_CHANGED");
+            return AssistantReadApi.problem(AssistantHttpErrorCode.SOURCE_CHANGED);
         } catch (ReferenceAnswer.EvidenceUnavailable dependency) {
             if (dependency.status == 401 || dependency.status == 403) {
-                return AssistantReadApi.problem(HttpStatus.FORBIDDEN, "ASSISTANT_EVIDENCE_FORBIDDEN");
+                return AssistantReadApi.problem(AssistantHttpErrorCode.EVIDENCE_FORBIDDEN);
             }
             if (dependency.status == 404) {
-                return AssistantReadApi.problem(HttpStatus.NOT_FOUND, "ASSISTANT_EVIDENCE_MISSING");
+                return AssistantReadApi.problem(AssistantHttpErrorCode.EVIDENCE_MISSING);
             }
-            return AssistantReadApi.problem(HttpStatus.SERVICE_UNAVAILABLE, "ASSISTANT_UNAVAILABLE");
+            return AssistantReadApi.problem(AssistantHttpErrorCode.UNAVAILABLE);
         } catch (InterruptedException interrupted) {
             Thread.currentThread().interrupt();
-            return AssistantReadApi.problem(HttpStatus.SERVICE_UNAVAILABLE, "ASSISTANT_UNAVAILABLE");
+            return AssistantReadApi.problem(AssistantHttpErrorCode.UNAVAILABLE);
         } catch (Exception unavailable) {
-            return AssistantReadApi.problem(HttpStatus.SERVICE_UNAVAILABLE, "ASSISTANT_UNAVAILABLE");
+            return AssistantReadApi.problem(AssistantHttpErrorCode.UNAVAILABLE);
         }
     }
 
@@ -95,7 +96,7 @@ class AssistantTurnApi {
         boolean completed = false;
         try {
             if (!acquired) {
-                return AssistantReadApi.problem(HttpStatus.TOO_MANY_REQUESTS, "ASSISTANT_BUSY");
+                return AssistantReadApi.problem(AssistantHttpErrorCode.BUSY);
             }
             turns.verifyOwner(pending, token);
             long start = System.nanoTime();

@@ -75,12 +75,7 @@ class ReviewReadApi {
 
     @ExceptionHandler(ReadReviews.Rejected.class)
     ResponseEntity<Void> rejected(ReadReviews.Rejected failure) {
-        var status = switch (failure.problem()) {
-            case FORBIDDEN -> HttpStatus.FORBIDDEN;
-            case MISSING -> HttpStatus.NOT_FOUND;
-            case UNAVAILABLE -> HttpStatus.SERVICE_UNAVAILABLE;
-        };
-        return ResponseEntity.status(status).build();
+        return PublicationHttpErrors.rejected(failure);
     }
 
     @ExceptionHandler({DataAccessException.class, CannotCreateTransactionException.class, JacksonException.class})

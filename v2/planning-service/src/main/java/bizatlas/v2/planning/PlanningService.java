@@ -1,5 +1,7 @@
 package bizatlas.v2.planning;
 
+import bizatlas.contract.error.ValidationException;
+
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
@@ -11,10 +13,10 @@ public class PlanningService {
         String source = System.getenv("BIZATLAS_V2_PLANNING_JDBC_URL");
         boolean write = Boolean.parseBoolean(System.getenv("BIZATLAS_V2_PLANNING_WRITE_ENABLED"));
         if (source == null || !source.matches("jdbc:mysql://127\\.0\\.0\\.1:[0-9]{1,5}/bizatlas_v2_planning_[a-z0-9_]+(\\?connectionTimeZone=UTC)?")) {
-            throw new IllegalArgumentException("规划回放需要独立 V2 演练库");
+            throw new ValidationException(PlanningErrorCode.REPLAY_DATABASE_INVALID);
         }
         if (write && !source.matches("jdbc:mysql://127\\.0\\.0\\.1:[0-9]{1,5}/bizatlas_v2_planning_write_[a-z0-9_]+(\\?connectionTimeZone=UTC)?")) {
-            throw new IllegalArgumentException("规划写入需要单独的写入演练库");
+            throw new ValidationException(PlanningErrorCode.WRITE_DATABASE_INVALID);
         }
         var app = new SpringApplication(PlanningService.class);
         app.run("--spring.datasource.url=" + source, "--bizatlas.planning.write-enabled=" + write);

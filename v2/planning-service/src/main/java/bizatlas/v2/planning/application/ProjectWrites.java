@@ -1,5 +1,8 @@
 package bizatlas.v2.planning.application;
 
+import bizatlas.contract.error.BusinessException;
+import bizatlas.contract.error.ErrorCode;
+
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -171,13 +174,37 @@ public class ProjectWrites {
     }
 
     public record Create(String title, long release, ProjectContext context) {}
-    public enum Reason { INVALID, FORBIDDEN, MISSING, CONFLICT, SYSTEM_UNAVAILABLE, UNAVAILABLE }
+    /** 实际写用例的错误原因与已发布的响应编码共用一个定义。 */
+    public enum Reason implements ErrorCode {
+        INVALID("PROJECT_INVALID", "规划请求无效", FailureCategory.VALIDATION),
+        FORBIDDEN("PROJECT_FORBIDDEN", "当前身份不能维护该项目", FailureCategory.AUTHORIZATION),
+        MISSING("PROJECT_NOT_FOUND", "项目不存在", FailureCategory.NOT_FOUND),
+        CONFLICT("PROJECT_REVISION_CONFLICT", "项目修订冲突", FailureCategory.CONFLICT),
+        SYSTEM_UNAVAILABLE("PROJECT_SYSTEM_UNAVAILABLE", "当前发行无法选用该业务系统", FailureCategory.VALIDATION),
+        UNAVAILABLE("PROJECT_UNAVAILABLE", "系统规划依赖不可用", FailureCategory.DEPENDENCY),
+        CONTENT_INVALID("PROJECT_CONTEXT_INVALID", "系统规划语境无效", FailureCategory.VALIDATION);
+
+        private final String code;
+        private final String message;
+        private final FailureCategory category;
+
+        Reason(String code, String message, FailureCategory category) {
+            this.code = code;
+            this.message = message;
+            this.category = category;
+        }
+
+        @Override public String code() { return code; }
+        @Override public String message() { return message; }
+        @Override public FailureCategory category() { return category; }
+    }
 
     /** 执行失败通过事务回滚并保留可区分的接口结果。 */
-    public static final class Rejected extends RuntimeException {
+    public static final class Rejected extends BusinessException {
         private final Reason reason;
 
         Rejected(Reason reason) {
+            super(reason);
             this.reason = reason;
         }
 

@@ -1,5 +1,9 @@
 package bizatlas.v2.assistant;
 
+import bizatlas.contract.error.SystemException;
+
+import bizatlas.contract.error.ValidationException;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
@@ -65,7 +69,7 @@ public final class ReferenceAssistant {
     static String question(String input) {
         String question = input == null ? "" : input.strip();
         if (question.isBlank() || question.length() > 500) {
-            throw new IllegalArgumentException("问题须为 1 到 500 字");
+            throw new ValidationException(AssistantErrorCode.QUESTION_INVALID);
         }
         return question;
     }
@@ -79,7 +83,7 @@ public final class ReferenceAssistant {
     static String prompt(String version) throws Exception {
         try (var resource = ReferenceAssistant.class.getResourceAsStream("/prompts/" + version + ".txt")) {
             if (resource == null) {
-                throw new IllegalStateException("缺少固定版本提示模板");
+                throw new SystemException(AssistantErrorCode.PROMPT_TEMPLATE_MISSING);
             }
             return boundedUtf8(resource, 4096);
         }
@@ -88,7 +92,7 @@ public final class ReferenceAssistant {
     private static Module loadModule(HttpClient client, URI origin, int sequence, String key) throws Exception {
         String token = System.getenv("BIZATLAS_V2_AI_CATALOG_BEARER");
         if (token == null || token.isBlank()) {
-            throw new IllegalArgumentException("需要参考目录读取令牌");
+            throw new ValidationException(AssistantErrorCode.CATALOG_TOKEN_REQUIRED);
         }
         var uri = origin.resolve("/api/v2/catalog/releases/" + sequence + "/modules/" + key);
         var request = HttpRequest.newBuilder(uri).timeout(Duration.ofSeconds(5))
@@ -96,14 +100,14 @@ public final class ReferenceAssistant {
         var reply = client.send(request, HttpResponse.BodyHandlers.ofInputStream());
         try (var input = reply.body()) {
             if (reply.statusCode() != 200) {
-                throw new IllegalStateException("精确目录读取失败，HTTP " + reply.statusCode());
+                throw new SystemException(AssistantErrorCode.CATALOG_HTTP_ERROR, AssistantErrorCode.CATALOG_HTTP_ERROR.format(reply.statusCode()), null);
             }
             var result = JSON.readValue(boundedUtf8(input, MAX_RESPONSE_BYTES), Module.class);
             if (result == null || result.sequence() != sequence || !key.equals(result.moduleKey())
                     || result.sourceSha256() == null || !result.sourceSha256().matches("[a-f0-9]{64}")
                     || result.title() == null || result.topic() == null || result.summary() == null
                     || result.title().length() > 240 || result.topic().length() > 150 || result.summary().length() > 2000) {
-                throw new IllegalStateException("目录回执与请求的精确来源不一致");
+                throw new SystemException(AssistantErrorCode.CATALOG_REFERENCE_MISMATCH);
             }
             return result;
         }
@@ -113,7 +117,7 @@ public final class ReferenceAssistant {
     public static String boundedUtf8(InputStream stream, int limit) throws IOException {
         byte[] bytes = stream.readNBytes(limit + 1);
         if (bytes.length > limit) {
-            throw new IllegalArgumentException("输入超出本地参考分析的容量");
+            throw new ValidationException(AssistantErrorCode.INPUT_TOO_LARGE);
         }
         return new String(bytes, StandardCharsets.UTF_8);
     }
@@ -125,7 +129,7 @@ public final class ReferenceAssistant {
                 || origin.getPort() < 1 || origin.getPort() > 65535 || origin.getRawUserInfo() != null
                 || origin.getQuery() != null || origin.getFragment() != null
                 || !(origin.getPath().isEmpty() || "/".equals(origin.getPath()))) {
-            throw new IllegalArgumentException("参考模型演练仅接受有端口的回环服务");
+            throw new ValidationException(AssistantErrorCode.MODEL_ENDPOINT_INVALID);
         }
         return origin;
     }

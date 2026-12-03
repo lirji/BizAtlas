@@ -1,5 +1,9 @@
 package bizatlas.v2.assistant;
 
+import bizatlas.contract.error.SystemException;
+
+import bizatlas.contract.error.ValidationException;
+
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -33,7 +37,7 @@ final class LocalIntentModel {
         this.json = json;
         model = System.getenv().getOrDefault("BIZATLAS_V2_AI_MODEL", "qwen3:8b");
         if (!LOCAL_MODELS.contains(model)) {
-            throw new IllegalArgumentException("当前参考分析仅允许登记的本机模型");
+            throw new ValidationException(ModelErrorCode.MODEL_NOT_ALLOWED);
         }
         digest = installedDigest(transport, origin);
         var factory = new JdkClientHttpRequestFactory(transport);
@@ -49,7 +53,7 @@ final class LocalIntentModel {
         var response = transport.send(request, HttpResponse.BodyHandlers.ofInputStream());
         try (var body = response.body()) {
             if (response.statusCode() != 200) {
-                throw new IllegalStateException("本机模型目录不可用");
+                throw new SystemException(ModelErrorCode.MODEL_REGISTRY_UNAVAILABLE);
             }
             for (var description : json.readTree(ReferenceAssistant.boundedUtf8(body, 32 * 1024)).path("models")) {
                 if (model.equals(description.path("name").asString())) {
@@ -60,7 +64,7 @@ final class LocalIntentModel {
                 }
             }
         }
-        throw new IllegalStateException("所选模型没有本机安装回执");
+        throw new SystemException(ModelErrorCode.MODEL_NOT_INSTALLED);
     }
 
     /** 仅接受模型给出的任务分类，来源与事实字段不允许由模型写入。 */
@@ -68,13 +72,13 @@ final class LocalIntentModel {
         Completion completion = structured(prompt, input, "json");
         var value = completion.json();
         if (value.size() != 1 || !value.path("intent").isString()) {
-            throw new IllegalStateException("模型未返回约定的参考任务分类");
+            throw new SystemException(ModelErrorCode.TASK_CLASSIFICATION_MISSING);
         }
         Intent intent;
         try {
             intent = Intent.valueOf(value.path("intent").asString());
         } catch (IllegalArgumentException invalid) {
-            throw new IllegalStateException("模型返回未知的参考任务分类");
+            throw new SystemException(ModelErrorCode.TASK_CLASSIFICATION_UNKNOWN);
         }
         var usage = completion.usage();
         return new Verdict(intent, usage.provider(), usage.model(), usage.modelDigest(), usage.inputTokens(), usage.outputTokens());
@@ -85,7 +89,7 @@ final class LocalIntentModel {
         var result = client.call(new Prompt(List.of(new SystemMessage(prompt), new UserMessage(input)), options(format)));
         var value = json.readTree(result.getResult().getOutput().getText());
         if (value == null || !value.isObject()) {
-            throw new IllegalStateException("模型未返回约定的参考 JSON 对象");
+            throw new SystemException(ModelErrorCode.STRUCTURED_OUTPUT_INVALID);
         }
         var usage = result.getMetadata().getUsage();
         return new Completion(value, new Usage("ollama", model, digest, usage.getPromptTokens().longValue(),

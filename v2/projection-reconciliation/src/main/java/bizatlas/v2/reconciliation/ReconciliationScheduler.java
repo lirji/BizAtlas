@@ -1,5 +1,7 @@
 package bizatlas.v2.reconciliation;
 
+import bizatlas.contract.error.ValidationException;
+
 import java.net.URI;
 
 import com.xxl.job.core.context.XxlJobHelper;
@@ -28,11 +30,11 @@ class ReconciliationScheduler {
         var admin = URI.create(SearchReconciliation.required("BIZATLAS_V2_XXL_ADMIN_ORIGIN"));
         if (!"http".equals(admin.getScheme()) || !"127.0.0.1".equals(admin.getHost()) || admin.getRawUserInfo() != null
                 || admin.getQuery() != null || admin.getFragment() != null || !validPort(admin.getPort())) {
-            throw new IllegalArgumentException("需要隔离运行空间内的调度中心回环地址");
+            throw new ValidationException(TaskErrorCode.SCHEDULER_ENDPOINT_INVALID);
         }
         int port = Integer.parseInt(SearchReconciliation.required("BIZATLAS_V2_XXL_EXECUTOR_PORT"));
         if (!validPort(port)) {
-            throw new IllegalArgumentException("执行器端口超出有效范围");
+            throw new ValidationException(TaskErrorCode.EXECUTOR_PORT_INVALID);
         }
         var executor = new XxlJobSpringExecutor();
         executor.setAdminAddresses(admin.toString());

@@ -98,13 +98,16 @@ public final class DraftContentRules {
 
     /** 保留稳定文案键，调用方负责对外错误契约。 */
     public static final class Invalid extends RuntimeException {
+        private final String key;
+
         private Invalid(String key) {
             super(key);
+            this.key = key;
         }
 
         /** 原作者空间提示的稳定键。 */
         public String key() {
-            return getMessage();
+            return key;
         }
     }
 }

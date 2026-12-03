@@ -1,5 +1,7 @@
 package bizatlas.v2.gateway;
 
+import bizatlas.contract.error.ValidationException;
+
 import java.net.URI;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -46,7 +48,7 @@ class BrowserPreviewSecurity {
                 || issuerUri.getHost() == null || issuerUri.getRawUserInfo() != null || id.isBlank() || secret.isBlank()
                 || (insecure ? !("127.0.0.1".equals(address) && "127.0.0.1".equals(callback.getHost()) && "http".equals(callback.getScheme()))
                         : !"https".equals(callback.getScheme()))) {
-            throw new IllegalArgumentException("V2 浏览器预览需要已登记的安全回调和独立客户端");
+            throw new ValidationException(GatewayErrorCode.PREVIEW_CALLBACK_INVALID);
         }
         var registration = ClientRegistrations.fromIssuerLocation(issuer).registrationId(CLIENT).clientId(id).clientSecret(secret)
                 .clientAuthenticationMethod(ClientAuthenticationMethod.CLIENT_SECRET_BASIC).redirectUri(callback.toString())

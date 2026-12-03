@@ -1,5 +1,7 @@
 package bizatlas.v2.authority.domain;
 
+import bizatlas.contract.error.ValidationException;
+
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -12,7 +14,7 @@ public record ReviewDecision(long reviewId, UUID key, Action action, String reas
     public ReviewDecision {
         reason = reason == null ? "" : reason.strip();
         if (reviewId < 1 || key == null || action == null || reason.isEmpty() || reason.length() > 1_000) {
-            throw new IllegalArgumentException("审核需要审核单、命令键、决定及有效理由");
+            throw new ValidationException(PublicationErrorCode.INVALID_DECISION);
         }
     }
 

@@ -45,7 +45,8 @@ class SystemPack {
 
         static Section fromCode(String code) {
             return Arrays.stream(values()).filter(section -> section.code.equals(code)).findFirst()
-                    .orElseThrow(() -> new IllegalArgumentException("未知的知识包栏目 " + code));
+                    .orElseThrow(() -> new bizatlas.contract.error.ValidationException(KnowledgeErrorCode.UNKNOWN_PACKAGE_SECTION,
+                            KnowledgeErrorCode.UNKNOWN_PACKAGE_SECTION.format(code)));
         }
     }
     enum Issue { OPTIONAL_UNAVAILABLE, REQUIRED_UNAVAILABLE, UNKNOWN_CONDITION, SOURCE_RESTRICTED, SELECTION_EMPTY, LIMIT_EXCEEDED }
@@ -79,12 +80,12 @@ class SystemPack {
         }
         if (request.format() == null || request.sections() == null || request.sections().isEmpty()
                 || request.sections().stream().anyMatch(Objects::isNull)) {
-            throw ApiError.invalid("请选择至少一类知识及文件格式");
+            throw ApiError.invalid(KnowledgeErrorCode.MISSING_PACKAGE_FILTER);
         }
 
         var module = module(view, topic, moduleKey);
         Boolean grants = request.grantsOperatingQualification();
-        if (grants != null && !QUALIFICATION_MODULES.contains(moduleKey)) throw ApiError.invalid("该模块不使用经营资格研究条件");
+        if (grants != null && !QUALIFICATION_MODULES.contains(moduleKey)) throw ApiError.invalid(KnowledgeErrorCode.PACKAGE_QUALIFICATION_NOT_APPLICABLE);
         var issues = EnumSet.noneOf(Issue.class);
         var packKey = textField(module, "researchPack");
         var membership = registry.membership(view, seedRelease, packKey, strings(module.path("refs")), issues);

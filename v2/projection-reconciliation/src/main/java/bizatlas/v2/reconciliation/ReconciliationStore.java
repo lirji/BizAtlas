@@ -1,5 +1,9 @@
 package bizatlas.v2.reconciliation;
 
+import bizatlas.contract.error.SystemException;
+
+import bizatlas.contract.error.ValidationException;
+
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Locale;
@@ -52,7 +56,7 @@ class ReconciliationStore {
             }
             var token = UUID.randomUUID().toString();
             if (mapper.claim(id, token) != 1) {
-                throw new IllegalStateException("参考目录事件领取失败");
+                throw new SystemException(TaskErrorCode.CLAIM_FAILED);
             }
             return new Claimed(id, token);
         });
@@ -64,7 +68,7 @@ class ReconciliationStore {
 
     void confirm(Claimed claimed) {
         if (mapper.published(claimed.requestId(), claimed.token()) != 1) {
-            throw new IllegalStateException("参考目录事件已失去投递租约");
+            throw new SystemException(TaskErrorCode.LEASE_LOST);
         }
     }
 
@@ -77,7 +81,7 @@ class ReconciliationStore {
         requireUuid(requestId);
         var current = mapper.delivery(requestId);
         if (current == null) {
-            throw new IllegalArgumentException("未找到参考目录对账请求");
+            throw new ValidationException(TaskErrorCode.REQUEST_NOT_FOUND);
         }
         return current;
     }
@@ -89,18 +93,18 @@ class ReconciliationStore {
         requireReason(reason, "补投递");
         return transaction.execute(status -> {
             if (mapper.lockRequest(requestId) == null) {
-                throw new IllegalArgumentException("未找到参考目录对账请求");
+                throw new ValidationException(TaskErrorCode.REQUEST_NOT_FOUND);
             }
             var previous = mapper.findReplay(requestId, command);
             if (previous != null) {
                 if (!previous.reason().equals(reason)) {
-                    throw new IllegalArgumentException("补投递操作标识已用于不同原因");
+                    throw new ValidationException(TaskErrorCode.REPLAY_COMMAND_MISMATCH);
                 }
                 return previous;
             }
             var current = delivery(requestId);
             if (!FAILED.equals(current.state()) || mapper.requeue(requestId) != 1) {
-                throw new IllegalStateException("只有耗尽且未入账的请求可补投递");
+                throw new SystemException(TaskErrorCode.REPLAY_STATE_INVALID);
             }
             mapper.recordReplay(requestId, command, current.replayGeneration() + 1, current.lastFailureCode(), reason);
             return mapper.findReplay(requestId, command);
@@ -115,18 +119,18 @@ class ReconciliationStore {
         var action = Action.valueOf(actionCode.toUpperCase(Locale.ROOT));
         return transaction.execute(status -> {
             if (mapper.lockRequest(requestId) == null) {
-                throw new IllegalArgumentException("未找到参考目录对账请求");
+                throw new ValidationException(TaskErrorCode.REQUEST_NOT_FOUND);
             }
             var previous = mapper.findControl(requestId, command);
             if (previous != null) {
                 if (!previous.reason().equals(reason) || !previous.actionCode().equals(action.code)) {
-                    throw new IllegalArgumentException("对账控制操作标识已用于不同输入");
+                    throw new ValidationException(TaskErrorCode.CONTROL_COMMAND_MISMATCH);
                 }
                 return previous;
             }
             String prior = controlState(requestId);
             if (!action.canApply(prior) || mapper.control(requestId, prior, action.next) != 1) {
-                throw new IllegalStateException("对账请求已进入首次投递或当前状态不接受该控制");
+                throw new SystemException(TaskErrorCode.CONTROL_STATE_INVALID);
             }
             mapper.recordControl(requestId, command, action.code, prior, action.next, reason);
             return mapper.findControl(requestId, command);
@@ -163,7 +167,7 @@ class ReconciliationStore {
     private String controlState(String id) {
         String state = mapper.controlState(id);
         if (state == null) {
-            throw new IllegalStateException("对账请求缺少原投递记录");
+            throw new SystemException(TaskErrorCode.DELIVERY_RECORD_MISSING);
         }
         return state;
     }
@@ -171,7 +175,7 @@ class ReconciliationStore {
     private static void requireReason(String reason, String operation) {
         if (reason == null || reason.isBlank() || reason.codePointCount(0, reason.length()) > 200
                 || reason.codePoints().anyMatch(Character::isISOControl)) {
-            throw new IllegalArgumentException(operation + "原因需要 1 至 200 个可打印字符");
+            throw new ValidationException(TaskErrorCode.CONTROL_REASON_INVALID, TaskErrorCode.CONTROL_REASON_INVALID.format(operation));
         }
     }
 
@@ -183,7 +187,7 @@ class ReconciliationStore {
 
     private static void requireUuid(String id) {
         if (id == null || !UUID.fromString(id).toString().equals(id)) {
-            throw new IllegalArgumentException("需要标准 UUID 标识");
+            throw new ValidationException(TaskErrorCode.UUID_INVALID);
         }
     }
 

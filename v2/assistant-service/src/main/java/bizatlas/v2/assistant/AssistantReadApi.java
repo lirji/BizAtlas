@@ -1,5 +1,11 @@
 package bizatlas.v2.assistant;
 
+import bizatlas.contract.error.AssistantHttpErrorCode;
+import bizatlas.contract.error.BusinessException;
+import bizatlas.contract.error.BusinessHttpStatus;
+
+import bizatlas.contract.error.InfrastructureException;
+
 import java.io.IOException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -55,28 +61,28 @@ class AssistantReadApi {
             GraphReference.validate(sequence, input.root(), input.target());
             ReferenceAssistant.question(input.question());
         } catch (IllegalArgumentException invalid) {
-            return problem(HttpStatus.BAD_REQUEST, "ASSISTANT_QUESTION_INVALID");
+            return problem(AssistantHttpErrorCode.QUESTION_INVALID);
         }
         if (!available.tryAcquire()) {
-            return problem(HttpStatus.TOO_MANY_REQUESTS, "ASSISTANT_BUSY");
+            return problem(AssistantHttpErrorCode.BUSY);
         }
         try {
             var receipt = GraphExplanation.explain(sequence, input.root(), input.target(), input.question(), caller.getTokenValue());
             recordUsage(receipt.model());
             return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(receipt);
         } catch (GraphExplanation.SourceChanged changed) {
-            return problem(HttpStatus.CONFLICT, "ASSISTANT_SOURCE_CHANGED");
+            return problem(AssistantHttpErrorCode.SOURCE_CHANGED);
         } catch (GraphReference.EvidenceUnavailable dependency) {
             return switch (dependency.status) {
-                case 401, 403 -> problem(HttpStatus.FORBIDDEN, "ASSISTANT_EVIDENCE_FORBIDDEN");
-                case 404 -> problem(HttpStatus.NOT_FOUND, "ASSISTANT_EVIDENCE_MISSING");
-                default -> problem(HttpStatus.SERVICE_UNAVAILABLE, "ASSISTANT_UNAVAILABLE");
+                case 401, 403 -> problem(AssistantHttpErrorCode.EVIDENCE_FORBIDDEN);
+                case 404 -> problem(AssistantHttpErrorCode.EVIDENCE_MISSING);
+                default -> problem(AssistantHttpErrorCode.UNAVAILABLE);
             };
         } catch (InterruptedException interrupted) {
             Thread.currentThread().interrupt();
-            return problem(HttpStatus.SERVICE_UNAVAILABLE, "ASSISTANT_UNAVAILABLE");
+            return problem(AssistantHttpErrorCode.UNAVAILABLE);
         } catch (Exception dependency) {
-            return problem(HttpStatus.SERVICE_UNAVAILABLE, "ASSISTANT_UNAVAILABLE");
+            return problem(AssistantHttpErrorCode.UNAVAILABLE);
         } finally {
             available.release();
         }
@@ -89,10 +95,10 @@ class AssistantReadApi {
         try {
             question = query(sequence, request);
         } catch (IllegalArgumentException | IOException | JacksonException malformed) {
-            return problem(HttpStatus.BAD_REQUEST, "ASSISTANT_QUESTION_INVALID");
+            return problem(AssistantHttpErrorCode.QUESTION_INVALID);
         }
         if (!available.tryAcquire()) {
-            return problem(HttpStatus.TOO_MANY_REQUESTS, "ASSISTANT_BUSY");
+            return problem(AssistantHttpErrorCode.BUSY);
         }
         try {
             var receipt = ReferenceAnswer.answer(Long.parseLong(sequence), question, caller.getTokenValue());
@@ -101,15 +107,15 @@ class AssistantReadApi {
             }
             return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(receipt);
         } catch (GraphExplanation.SourceChanged changed) {
-            return problem(HttpStatus.CONFLICT, "ASSISTANT_SOURCE_CHANGED");
+            return problem(AssistantHttpErrorCode.SOURCE_CHANGED);
         } catch (ReferenceAnswer.EvidenceUnavailable dependency) {
             var issue = issue(dependency.status);
-            return problem(issue.status(), issue.code());
+            return problem(issue);
         } catch (InterruptedException interrupted) {
             Thread.currentThread().interrupt();
-            return problem(HttpStatus.SERVICE_UNAVAILABLE, "ASSISTANT_UNAVAILABLE");
+            return problem(AssistantHttpErrorCode.UNAVAILABLE);
         } catch (Exception unavailable) {
-            return problem(HttpStatus.SERVICE_UNAVAILABLE, "ASSISTANT_UNAVAILABLE");
+            return problem(AssistantHttpErrorCode.UNAVAILABLE);
         } finally {
             available.release();
         }
@@ -122,10 +128,10 @@ class AssistantReadApi {
         try {
             question = query(sequence, request);
         } catch (IllegalArgumentException | IOException | JacksonException malformed) {
-            throw new StreamRejected(new Issue(HttpStatus.BAD_REQUEST, "ASSISTANT_QUESTION_INVALID"));
+            throw new StreamRejected(AssistantHttpErrorCode.QUESTION_INVALID);
         }
         if (!available.tryAcquire()) {
-            throw new StreamRejected(new Issue(HttpStatus.TOO_MANY_REQUESTS, "ASSISTANT_BUSY"));
+            throw new StreamRejected(AssistantHttpErrorCode.BUSY);
         }
         var stream = new AnswerStream();
         try {
@@ -142,7 +148,7 @@ class AssistantReadApi {
 
     @ExceptionHandler(StreamRejected.class)
     ResponseEntity<ProblemDetail> rejectedStream(StreamRejected rejected) {
-        return problem(rejected.issue.status(), rejected.issue.code());
+        return problem(rejected.issue);
     }
 
     private void runStream(AnswerStream stream, long sequence, String question, String token) {
@@ -154,7 +160,7 @@ class AssistantReadApi {
             }
             stream.event("answer", receipt);
         } catch (GraphExplanation.SourceChanged changed) {
-            stream.failed(new Issue(HttpStatus.CONFLICT, "ASSISTANT_SOURCE_CHANGED"));
+            stream.failed(AssistantHttpErrorCode.SOURCE_CHANGED);
         } catch (ReferenceAnswer.EvidenceUnavailable dependency) {
             stream.failed(issue(dependency.status));
         } catch (InterruptedException interrupted) {
@@ -182,38 +188,43 @@ class AssistantReadApi {
     ResponseEntity<?> calculate(@AuthenticationPrincipal Jwt caller, @PathVariable String sequence, @PathVariable String id,
                                 @PathVariable String version, HttpServletRequest request) {
         if (!calculations.tryAcquire()) {
-            return problem(HttpStatus.TOO_MANY_REQUESTS, "ASSISTANT_CALCULATION_BUSY");
+            return problem(AssistantHttpErrorCode.CALCULATION_BUSY);
         }
         try {
             ReferenceFormula.Command command;
             try (var body = request.getInputStream()) {
                 command = ReferenceFormula.readCommand(body);
             } catch (JacksonException | IOException malformed) {
-                return problem(HttpStatus.BAD_REQUEST, "ASSISTANT_CALCULATION_INVALID");
+                return problem(AssistantHttpErrorCode.CALCULATION_INVALID);
             }
             var receipt = ReferenceFormula.compute(sequence, id, version, command.label(), command.facts(), caller.getTokenValue());
             return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(receipt);
         } catch (IllegalArgumentException invalid) {
-            return problem(HttpStatus.BAD_REQUEST, "ASSISTANT_CALCULATION_INVALID");
+            return problem(AssistantHttpErrorCode.CALCULATION_INVALID);
         } catch (ReferenceFormula.FormulaUnavailable unavailable) {
             return switch (unavailable.status) {
-                case 401, 403 -> problem(HttpStatus.FORBIDDEN, "ASSISTANT_EVIDENCE_FORBIDDEN");
-                case 404 -> problem(HttpStatus.NOT_FOUND, "ASSISTANT_EVIDENCE_MISSING");
-                default -> problem(HttpStatus.SERVICE_UNAVAILABLE, "ASSISTANT_UNAVAILABLE");
+                case 401, 403 -> problem(AssistantHttpErrorCode.EVIDENCE_FORBIDDEN);
+                case 404 -> problem(AssistantHttpErrorCode.EVIDENCE_MISSING);
+                default -> problem(AssistantHttpErrorCode.UNAVAILABLE);
             };
         } catch (InterruptedException interrupted) {
             Thread.currentThread().interrupt();
-            return problem(HttpStatus.SERVICE_UNAVAILABLE, "ASSISTANT_UNAVAILABLE");
+            return problem(AssistantHttpErrorCode.UNAVAILABLE);
         } catch (IOException | JacksonException dependency) {
-            return problem(HttpStatus.SERVICE_UNAVAILABLE, "ASSISTANT_UNAVAILABLE");
+            return problem(AssistantHttpErrorCode.UNAVAILABLE);
         } finally {
             calculations.release();
         }
     }
 
-    static ResponseEntity<ProblemDetail> problem(HttpStatus status, String code) {
+    static ResponseEntity<ProblemDetail> problem(AssistantHttpErrorCode error) {
+        return problem(HttpStatus.valueOf(BusinessHttpStatus.resolve(error)), error);
+    }
+
+    /** 会话适配层保留原 HTTP 状态及共同的错误响应字段。 */
+    static ResponseEntity<ProblemDetail> problem(HttpStatus status, AssistantHttpErrorCode error) {
         var detail = ProblemDetail.forStatus(status);
-        detail.setProperty("code", code);
+        detail.setProperty("code", error.code());
         return ResponseEntity.status(status).cacheControl(CacheControl.noStore()).body(detail);
     }
 
@@ -231,11 +242,11 @@ class AssistantReadApi {
         streams.shutdownNow();
     }
 
-    private static Issue issue(int status) {
+    private static AssistantHttpErrorCode issue(int status) {
         return switch (status) {
-            case 401, 403 -> new Issue(HttpStatus.FORBIDDEN, "ASSISTANT_EVIDENCE_FORBIDDEN");
-            case 404 -> new Issue(HttpStatus.NOT_FOUND, "ASSISTANT_EVIDENCE_MISSING");
-            default -> new Issue(HttpStatus.SERVICE_UNAVAILABLE, "ASSISTANT_UNAVAILABLE");
+            case 401, 403 -> AssistantHttpErrorCode.EVIDENCE_FORBIDDEN;
+            case 404 -> AssistantHttpErrorCode.EVIDENCE_MISSING;
+            default -> AssistantHttpErrorCode.UNAVAILABLE;
         };
     }
 
@@ -263,14 +274,14 @@ class AssistantReadApi {
 
         private void event(String name, Object payload) throws IOException {
             if (disconnected.get()) {
-                throw new IOException("助手连接已关闭");
+                throw new InfrastructureException(AssistantErrorCode.STREAM_CLOSED);
             }
             emitter.send(SseEmitter.event().name(name).data(payload, MediaType.APPLICATION_JSON));
         }
 
-        private void failed(Issue failure) {
+        private void failed(AssistantHttpErrorCode failure) {
             try {
-                event("error", new StreamFailure(failure.status().value(), failure.code()));
+                event("error", new StreamFailure(BusinessHttpStatus.resolve(failure), failure.code()));
             } catch (IOException | IllegalStateException closed) {
                 disconnect();
             }
@@ -278,14 +289,14 @@ class AssistantReadApi {
     }
 
     record Question(long sequence, String root, String target, String question) {}
-    private record Issue(HttpStatus status, String code) {}
     private record StreamFailure(int status, String code) {}
 
     /** SSE 协商前仍以常规 HTTP 状态交付参数和容量错误。 */
-    private static final class StreamRejected extends RuntimeException {
-        private final Issue issue;
+    private static final class StreamRejected extends BusinessException {
+        private final AssistantHttpErrorCode issue;
 
-        StreamRejected(Issue issue) {
+        StreamRejected(AssistantHttpErrorCode issue) {
+            super(issue);
             this.issue = issue;
         }
     }

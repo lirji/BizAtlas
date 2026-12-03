@@ -1,5 +1,9 @@
 package bizatlas.v2.contracts;
 
+import bizatlas.contract.error.SystemException;
+
+import bizatlas.contract.error.ValidationException;
+
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -20,11 +24,11 @@ public final class GovernanceBatchConsumer {
     /** 限定独立维护命令的拉取次数，缺省仍只拉一个批次。 */
     public static int limit(String[] args) {
         if (args.length == 0 || args.length > 2) {
-            throw new IllegalArgumentException("治理消费者可附加一个拉取次数参数");
+            throw new ValidationException(MessageErrorCode.POLL_ARGUMENT_COUNT);
         }
         int polls = args.length == 1 ? 1 : Integer.parseInt(args[1]);
         if (polls < 1 || polls > MAX_POLLS) {
-            throw new IllegalArgumentException("治理消费者拉取次数应在 1 至 120 之间");
+            throw new ValidationException(MessageErrorCode.POLL_LIMIT_OUT_OF_RANGE);
         }
         return polls;
     }
@@ -46,7 +50,7 @@ public final class GovernanceBatchConsumer {
                 offsets.merge(queue, message.getQueueOffset() + 1, Math::max);
             }
             if (!consumer.assignment().containsAll(offsets.keySet())) {
-                throw new IllegalStateException("治理消费队列分配已变化");
+                throw new SystemException(MessageErrorCode.CONSUMER_ASSIGNMENT_CHANGED);
             }
             // 无参 commitSync 只更新客户端位置。这里等待 Broker 响应后才报告批次成功。
             consumer.commit(offsets, false);

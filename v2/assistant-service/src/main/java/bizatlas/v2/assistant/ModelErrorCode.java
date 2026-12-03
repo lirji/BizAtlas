@@ -1,0 +1,30 @@
+package bizatlas.v2.assistant;
+
+import bizatlas.contract.error.ErrorCode;
+
+/** 当前模块异常的稳定编码、默认提示和分类。 */
+enum ModelErrorCode implements ErrorCode {
+    MODEL_NOT_ALLOWED("V2_MODEL_MODEL_NOT_ALLOWED", "当前参考分析仅允许登记的本机模型", FailureCategory.VALIDATION),
+    MODEL_REGISTRY_UNAVAILABLE("V2_MODEL_MODEL_REGISTRY_UNAVAILABLE", "本机模型目录不可用", FailureCategory.DEPENDENCY),
+    MODEL_NOT_INSTALLED("V2_MODEL_MODEL_NOT_INSTALLED", "所选模型没有本机安装回执", FailureCategory.DEPENDENCY),
+    TASK_CLASSIFICATION_MISSING("V2_MODEL_TASK_CLASSIFICATION_MISSING", "模型未返回约定的参考任务分类", FailureCategory.DEPENDENCY),
+    TASK_CLASSIFICATION_UNKNOWN("V2_MODEL_TASK_CLASSIFICATION_UNKNOWN", "模型返回未知的参考任务分类", FailureCategory.DEPENDENCY),
+    STRUCTURED_OUTPUT_INVALID("V2_MODEL_STRUCTURED_OUTPUT_INVALID", "模型未返回约定的参考 JSON 对象", FailureCategory.DEPENDENCY),
+    GRAPH_EXPLANATION_FOCUS_INVALID("V2_MODEL_GRAPH_EXPLANATION_FOCUS_INVALID", "模型返回了无效的业务解释侧重", FailureCategory.DEPENDENCY),
+    EVIDENCE_SELECTION_INVALID("V2_MODEL_EVIDENCE_SELECTION_INVALID", "模型未返回允许的证据选择", FailureCategory.DEPENDENCY),
+    EVIDENCE_ID_UNKNOWN("V2_MODEL_EVIDENCE_ID_UNKNOWN", "模型选择包含未登记的证据编号", FailureCategory.DEPENDENCY);
+
+    private final String code;
+    private final String message;
+    private final FailureCategory category;
+
+    ModelErrorCode(String code, String message, FailureCategory category) {
+        this.code = code;
+        this.message = message;
+        this.category = category;
+    }
+
+    @Override public String code() { return code; }
+    @Override public String message() { return message; }
+    @Override public FailureCategory category() { return category; }
+}
