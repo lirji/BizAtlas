@@ -13,7 +13,10 @@ public enum GovernanceRelayErrorCode implements ErrorCode {
     REPLAY_INPUT_INVALID("GOVERNANCE_REPLAY_INPUT_INVALID", "治理回放需要隔离主题、精确事件、命令标识和理由", FailureCategory.VALIDATION),
     REPLAY_EVENT_NOT_FOUND("GOVERNANCE_REPLAY_EVENT_NOT_FOUND", "找不到已确认发布的权威事件", FailureCategory.NOT_FOUND),
     REPLAY_COMMAND_CONFLICT("GOVERNANCE_REPLAY_COMMAND_CONFLICT", "回放命令标识已绑定其他输入", FailureCategory.CONFLICT),
-    REPLAY_ALREADY_RUNNING("GOVERNANCE_REPLAY_ALREADY_RUNNING", "该回放命令正在执行", FailureCategory.CONFLICT);
+    REPLAY_ALREADY_RUNNING("GOVERNANCE_REPLAY_ALREADY_RUNNING", "该回放命令正在执行", FailureCategory.CONFLICT),
+    RECOVERY_NOT_ELIGIBLE("GOVERNANCE_RECOVERY_NOT_ELIGIBLE", "治理事件尚未达到可补投条件", FailureCategory.CONFLICT),
+    RECOVERY_COMMAND_CONFLICT("GOVERNANCE_RECOVERY_COMMAND_CONFLICT", "补投命令标识已绑定其他输入", FailureCategory.CONFLICT),
+    RECOVERY_WRITE_FAILED("GOVERNANCE_RECOVERY_WRITE_FAILED", "治理补投未能保存完整回执", FailureCategory.INTERNAL);
 
     private final String code;
     private final String message;

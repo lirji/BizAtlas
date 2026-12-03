@@ -71,11 +71,7 @@ public class GovernanceRelay {
 
     /** 回放只取已确认的权威事件。原 UUID、正文及出箱记录保持可用于下游幂等核对。 */
     public ReplayReceipt replay(String eventId, String commandId, String reason) throws Exception {
-        if (GovernanceChannel.TOPIC.equals(topic) || !GovernanceDeadLetter.uuid(eventId) || !GovernanceDeadLetter.uuid(commandId)
-                || reason.isBlank() || reason.length() > REPLAY_REASON_LIMIT || reason.codePoints().anyMatch(Character::isISOControl)) {
-            throw new ValidationException(GovernanceRelayErrorCode.REPLAY_INPUT_INVALID);
-        }
-        String note = reason.strip();
+        String note = validateOperatorCommand(eventId, commandId, reason);
         var lease = UUID.randomUUID().toString();
         var request = transaction.execute(status -> {
             if (mapper.published(eventId) == null) {
@@ -119,6 +115,38 @@ public class GovernanceRelay {
         } finally {
             producer.shutdown();
         }
+    }
+
+    /** 恢复正常发送资格与保存审计共用事务，正常投递器随后负责 Broker 确认。 */
+    public RecoveryReceipt recover(String eventId, String commandId, String reason) {
+        String note = validateOperatorCommand(eventId, commandId, reason);
+        return transaction.execute(status -> {
+            mapper.registerRecovery(commandId, eventId, note);
+            var existing = mapper.recovery(commandId);
+            if (!eventId.equals(existing.eventId()) || !note.equals(existing.reason())) {
+                throw new ValidationException(GovernanceRelayErrorCode.RECOVERY_COMMAND_CONFLICT);
+            }
+            if (existing.previousAttempts() != null) {
+                return existing;
+            }
+            Integer attempts = mapper.exhaustedAttempts(eventId);
+            if (attempts == null) {
+                throw new ValidationException(GovernanceRelayErrorCode.RECOVERY_NOT_ELIGIBLE);
+            }
+            if (mapper.requeueExhausted(eventId, attempts) != 1 || mapper.finishRecovery(commandId, attempts) != 1) {
+                throw new SystemException(GovernanceRelayErrorCode.RECOVERY_WRITE_FAILED);
+            }
+            return new RecoveryReceipt(commandId, eventId, note, attempts);
+        });
+    }
+
+    private String validateOperatorCommand(String eventId, String commandId, String reason) {
+        if (GovernanceChannel.TOPIC.equals(topic) || !GovernanceDeadLetter.uuid(eventId) || !GovernanceDeadLetter.uuid(commandId)
+                || reason == null || reason.isBlank() || reason.length() > REPLAY_REASON_LIMIT
+                || reason.codePoints().anyMatch(Character::isISOControl)) {
+            throw new ValidationException(GovernanceRelayErrorCode.REPLAY_INPUT_INVALID);
+        }
+        return reason.strip();
     }
 
     private Claim claim() {
@@ -183,4 +211,5 @@ public class GovernanceRelay {
                  long originSequence, long policyEpoch) {}
     record Replay(String commandId, String eventId, String targetTopic, String reason, String brokerMessageId) {}
     public record ReplayReceipt(String commandId, String eventId, String targetTopic, String brokerMessageId) {}
+    public record RecoveryReceipt(String commandId, String eventId, String reason, Integer previousAttempts) {}
 }

@@ -49,4 +49,28 @@
         UPDATE governance_replay SET lease_token=NULL,lease_until=NULL
         WHERE command_id=#{commandId} AND confirmed_at IS NULL AND lease_token=#{token}
     </update>
+    <insert id="registerRecovery">
+        INSERT INTO governance_outbox_recovery (command_id,event_id,reason)
+        VALUES (#{commandId},#{eventId},#{reason})
+        ON DUPLICATE KEY UPDATE command_id=governance_outbox_recovery.command_id
+    </insert>
+    <select id="recovery" resultType="bizatlas.v2.authority.infrastructure.GovernanceRelay$RecoveryReceipt"
+            useCache="false" flushCache="true">
+        SELECT command_id,event_id,reason,previous_attempts
+        FROM governance_outbox_recovery WHERE command_id=#{commandId} FOR UPDATE
+    </select>
+    <!-- 仍在最后一次领取期限内的事件由旧执行器确认，补投等租约及退避结束。 -->
+    <select id="exhaustedAttempts" resultType="java.lang.Integer" useCache="false" flushCache="true">
+        SELECT attempt_count FROM governance_outbox WHERE event_id=#{eventId} AND published_at IS NULL
+          AND attempt_count &gt;= 8 AND available_at &lt;= UTC_TIMESTAMP(6) FOR UPDATE
+    </select>
+    <update id="requeueExhausted">
+        UPDATE governance_outbox SET attempt_count=0, lease_token=NULL, available_at=UTC_TIMESTAMP(6)
+        WHERE event_id=#{eventId} AND published_at IS NULL AND attempt_count=#{attempts}
+          AND available_at &lt;= UTC_TIMESTAMP(6)
+    </update>
+    <update id="finishRecovery">
+        UPDATE governance_outbox_recovery SET previous_attempts=#{attempts},requeued_at=UTC_TIMESTAMP(6)
+        WHERE command_id=#{commandId} AND requeued_at IS NULL
+    </update>
 </mapper>

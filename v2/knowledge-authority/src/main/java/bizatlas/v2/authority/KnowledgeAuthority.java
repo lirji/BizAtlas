@@ -25,13 +25,15 @@ public class KnowledgeAuthority {
             try (var context = application.run("--bizatlas.authority.relay.enabled=true")) {
                 context.getBean(GovernanceRelay.class).send(limit, System.out::println);
             }
-        } else if (args.length > 0 && "replay-governance".equals(args[0])) {
+        } else if (args.length > 0 && ("replay-governance".equals(args[0]) || "recover-governance".equals(args[0]))) {
             if (args.length != 4) {
                 throw new ValidationException(GovernanceRelayErrorCode.REPLAY_INPUT_INVALID);
             }
             application.setWebApplicationType(WebApplicationType.NONE);
             try (var context = application.run("--bizatlas.authority.relay.enabled=true")) {
-                var receipt = context.getBean(GovernanceRelay.class).replay(args[1], args[2], args[3]);
+                var relay = context.getBean(GovernanceRelay.class);
+                Object receipt = "recover-governance".equals(args[0]) ? relay.recover(args[1], args[2], args[3])
+                        : relay.replay(args[1], args[2], args[3]);
                 var output = System.out;
                 output.println(new ObjectMapper().writeValueAsString(receipt));
             }

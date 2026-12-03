@@ -18,4 +18,9 @@ interface GovernanceRelayMapper {
     int confirmReplay(@Param("commandId") String commandId, @Param("token") String token,
                       @Param("brokerMessageId") String brokerMessageId);
     int releaseReplay(@Param("commandId") String commandId, @Param("token") String token);
+    int registerRecovery(@Param("commandId") String commandId, @Param("eventId") String eventId, @Param("reason") String reason);
+    GovernanceRelay.RecoveryReceipt recovery(@Param("commandId") String commandId);
+    Integer exhaustedAttempts(@Param("eventId") String eventId);
+    int requeueExhausted(@Param("eventId") String eventId, @Param("attempts") int attempts);
+    int finishRecovery(@Param("commandId") String commandId, @Param("attempts") int attempts);
 }
