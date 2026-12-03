@@ -17,6 +17,7 @@ from urllib.parse import urlencode
 
 release_check = import_module("verify-reference-release")
 DELIVERY = Path(__file__).resolve().parents[2] / "docs/delivery"
+QUERY_SUCCEEDED = "OK"
 CORPORA = {
     "applicationR81": DELIVERY / "bizatlas-v2/search-evaluation-r81.json",
     "independentR81": DELIVERY / "bizatlas-v2/search-holdout-r81.json",
@@ -85,7 +86,7 @@ def latency(fetch, sequence, workers, rounds):
         start = monotonic()
         try:
             items = request_page(fetch, sequence, QUERY_SAMPLES[label])
-            return label, (monotonic() - start) * 1000, "OK" if items else "EMPTY"
+            return label, (monotonic() - start) * 1000, QUERY_SUCCEEDED if items else "EMPTY"
         except HTTPError as error:
             with error:
                 return label, None, f"HTTP_{error.code}"
@@ -100,8 +101,8 @@ def latency(fetch, sequence, workers, rounds):
     outcomes = {}
     for label in QUERY_SAMPLES:
         rows = [row for row in observations if row[0] == label]
-        success = sorted(elapsed for _, elapsed, status in rows if status == "OK")
-        outcomes[label] = {"success": len(success), "errors": dict(Counter(status for _, _, status in rows if status != "OK")),
+        success = sorted(elapsed for _, elapsed, status in rows if status == QUERY_SUCCEEDED)
+        outcomes[label] = {"success": len(success), "errors": dict(Counter(status for _, _, status in rows if status != QUERY_SUCCEEDED)),
                            "millis": {f"p{p}": round(success[ceil(p * len(success) / 100) - 1], 2)
                                       for p in (50, 95, 99)} if success else {}}
     return {"release": sequence, "workers": workers, "rounds": rounds, "warmup": warmup,

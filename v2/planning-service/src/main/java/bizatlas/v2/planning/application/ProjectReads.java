@@ -15,7 +15,6 @@ import org.springframework.transaction.support.TransactionTemplate;
 @Service
 public class ProjectReads {
     private static final String REFERENCE = "reference";
-    private static final String EXPLORE = "EXPLORE";
     private final ProjectReadStore store;
     private final ProjectKnowledgeEvidence knowledge;
     private final TransactionTemplate transaction;
@@ -78,7 +77,7 @@ public class ProjectReads {
     private void requireLane(ProjectReadStore.Scope scope, String bearer, Long release) {
         var confirmed = knowledge.lane(bearer, scope.workspaceKey(), release);
         if (confirmed == null || !scope.workspaceKey().equals(confirmed.workspace())
-                || !EXPLORE.equals(confirmed.channel()) || !Objects.equals(confirmed.release(), release)
+                || !ProjectKnowledgeEvidence.EXPLORE_CHANNEL.equals(confirmed.channel()) || !Objects.equals(confirmed.release(), release)
                 || confirmed.policyEpoch() < 1) {
             throw new BusinessException(ProjectWrites.Reason.UNAVAILABLE);
         }

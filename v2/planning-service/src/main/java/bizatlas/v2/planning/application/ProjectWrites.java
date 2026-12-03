@@ -146,7 +146,7 @@ public class ProjectWrites {
             throw new Rejected(Reason.UNAVAILABLE, failure);
         }
         if (confirmed == null || !scope.workspaceKey().equals(confirmed.workspace())
-                || !"EXPLORE".equals(confirmed.channel()) || !Objects.equals(release, confirmed.release())
+                || !ProjectKnowledgeEvidence.EXPLORE_CHANNEL.equals(confirmed.channel()) || !Objects.equals(release, confirmed.release())
                 || confirmed.policyEpoch() < 1) {
             throw new Rejected(Reason.UNAVAILABLE);
         }

@@ -97,7 +97,7 @@ final class ProjectKnowledgeHttp implements ProjectKnowledgeEvidence {
         if (!"reference".equals(scope.workspaceKey())) {
             var receipt = lane(bearer, scope.workspaceKey(), release);
             return receipt != null && scope.workspaceKey().equals(receipt.workspace()) && scope.accountLogin().equals(receipt.account())
-                    && "EXPLORE".equals(receipt.channel()) && Long.valueOf(release).equals(receipt.release())
+                    && EXPLORE_CHANNEL.equals(receipt.channel()) && Long.valueOf(release).equals(receipt.release())
                     && receipt.policyEpoch() == policyEpoch;
         }
         var receipt = authority.post().uri(RELEASE + "/memberships/verify", release)

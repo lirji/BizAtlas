@@ -29,6 +29,9 @@ public class FormalReview {
     private static final String VERIFIED = "E2";
     private static final String SUPPORTS = "SUPPORTS";
     private static final String CONTEXT = "CONTEXT";
+    /** 查询和状态变更共享策略锁。写事务另留同库复制清单及写审计的时间，单位为秒。 */
+    private static final int STATUS_TIMEOUT_SECONDS = 8;
+    private static final int COMMAND_TIMEOUT_SECONDS = 12;
     private static final int MAX_EVIDENCE_ROWS = 500;
     private final GovernanceRepository governance;
     private final FormalReviewStore store;
@@ -41,7 +44,7 @@ public class FormalReview {
     }
 
     /** 管理端读取当前提交资格及公开证据，展示范围随当前许可重新计算。 */
-    @Transactional(timeout = 8)
+    @Transactional(timeout = STATUS_TIMEOUT_SECONDS)
     public Status status(IdentitySubject caller, long reviewId, boolean reviewer, boolean publisher) {
         governance.lockPolicy();
         var actor = administrator(caller);
@@ -60,7 +63,7 @@ public class FormalReview {
     }
 
     /** 串行复核当前身份、证据与审核回执。成功操作可重试并回读同一正式序号。 */
-    @Transactional(timeout = 12)
+    @Transactional(timeout = COMMAND_TIMEOUT_SECONDS)
     public Receipt execute(IdentitySubject caller, Command command, Action action) {
         governance.lockPolicy();
         var actor = administrator(caller);

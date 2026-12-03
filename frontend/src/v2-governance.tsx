@@ -20,7 +20,8 @@ const queryRoot = ["v2-governance"] as const;
 const draftsPath = api + "/drafts";
 const reviewsPath = api + "/reviews";
 const blank: Content = { title: "", summary: "", scope: "", type: "CAPABILITY", topic: "", domain: "", fields: {} };
-const HTTP = { noContent: 204, unauthorized: 401, conflict: 409 } as const;
+const HTTP = { noContent: 204, unauthorized: 401, conflict: 409, invalidContent: 422 } as const;
+const EXPLORATION_RELEASED: ReviewStatus = "RELEASED";
 const messages: Record<number, string> = {
   400: "请检查名称、分类和正文格式。",
   401: "会话已结束，请登录 V2。",
@@ -280,7 +281,8 @@ function ReviewDetail({ review, reload }: { review: Review; reload: () => Promis
   const key = useCommandKey();
   const client = useQueryClient();
   const path = reviewsPath + "/" + review.reviewId;
-  const formal = useRead<FormalStatus>(path + "/formal-review", review.status === "RELEASED");
+  const showFormal = review.status === EXPLORATION_RELEASED;
+  const formal = useRead<FormalStatus>(path + "/formal-review", showFormal);
   const formalStatus = formal.isError ? undefined : formal.data;
   const action = useMutation({
     mutationFn: (choice: ReviewAction) => {
@@ -303,7 +305,7 @@ function ReviewDetail({ review, reload }: { review: Review; reload: () => Promis
   if (formalStatus?.mayRelease) actions.unshift("FORMAL_RELEASE");
   const disabled = !reason.trim() || action.isPending;
   const published = review.published;
-  const formalError = action.error instanceof ApiProblem && action.error.status === 422
+  const formalError = action.error instanceof ApiProblem && action.error.status === HTTP.invalidContent
     && (action.variables === "FORMAL_APPROVE" || action.variables === "FORMAL_RELEASE");
   return <>
     <PageHeader title="审核与发行" eyebrow={`草稿修订 ${review.revision}`}
@@ -317,7 +319,7 @@ function ReviewDetail({ review, reload }: { review: Review; reload: () => Promis
       <DraftPreview content={review.content} images={review.images} imageApi={web} imagePath={path + "/images"} />
       {review.base && <p>起草基准 R{review.base.sequence} · {review.base.knowledgeId}@{review.base.version}</p>}
     </section>
-    {review.status === "RELEASED" && <section className="workspace-panel" aria-label="正式复核">
+    {showFormal && <section className="workspace-panel" aria-label="正式复核">
       <h2>正式复核</h2>
       {formal.isLoading && <LoadingState />}
       {formal.error && <Alert type="error" showIcon title="无法读取当前正式复核资格。"

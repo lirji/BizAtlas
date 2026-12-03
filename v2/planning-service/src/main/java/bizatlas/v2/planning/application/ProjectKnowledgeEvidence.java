@@ -9,6 +9,8 @@ import tools.jackson.databind.JsonNode;
 
 /** Planning 只向知识权威请求项目选型所需的发行索引，发起人凭据仅在服务间传递。 */
 public interface ProjectKnowledgeEvidence {
+    /** 规划接口及写入门禁共用的固定发行通道。 */
+    String EXPLORE_CHANNEL = "EXPLORE";
     /** 仅复核真实账号、指定工作空间及其可选的固定探索发行。 */
     Lane lane(String bearer, String workspace, Long release);
 
