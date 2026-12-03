@@ -1,17 +1,18 @@
 # BizAtlas V2 技术验收索引
 
-验收基线为 V2 `3b611ed` 与 V1 日常 R81。总体进度看 [实施进度](PROGRESS_STATE.md)，技术分级和数量看 [技术栈总账](TECH_STACK.md)。本索引引用原始验收文档，运行回执保存在受控 `.runtime/bizatlas-v2/`。各覆盖范围独立判定。
+验收基线为 V2 L5 专项起点 `6840fd7` 与 V1 日常 R81。总体进度看 [实施进度](PROGRESS_STATE.md)，技术分级和数量看 [技术栈总账](TECH_STACK.md)。本索引引用原始验收文档，运行回执保存在受控 `.runtime/bizatlas-v2/`。各覆盖范围独立判定。
 
 | 验收项 | 已观察结果 | 仍需的证据 |
 | --- | --- | --- |
 | 制品及工程质量 | V2 十模块 Maven 构建，JUnit 搜索回归三项、ArchUnit 权威边界三项、真实 MySQL Testcontainers 一项。独立 CI 含 SBOM、运行依赖扫描和两类网关验证。 [依赖验证](DEPENDENCY_VERIFICATION.md) · [V2 CI](https://github.com/lirji/BizAtlas/actions/runs/46924151866) | 非 Maven 镜像和独立发布件扫描、全服务容器交付 |
 | 基础服务、身份及权限 | Keycloak 登录与退出、JWT scope、Nacos 换端口恢复、双网关 Redis 限流及失败降级。主体和路由组实际隔离。 [基础](FOUNDATION_VERIFICATION.md) · [浏览器](LOCAL_RUNTIME.md#浏览器目录预览) | 每租户、每模型、任务并发、完整角色与多实例会话 |
 | 域迁移及数据恢复 | V1 R81 35 表实际影子恢复，八项读取对照，稿件保存、送审、批准、发布、撤回与规划修订演练。 [影子核对](SHADOW_VERIFICATION.md) | 全角色写路径、增量追平、停写水位和退回后的增量保留 |
-| 消息可靠性与任务 | 真 MySQL、RocketMQ、ES 及 XXL-JOB 对账，独立消费死信和补投。治理出箱三键按 1/2/1 核对 Broker，过期执行不能确认。 [投递及调度](RECONCILIATION_VERIFICATION.md) | 治理消费者的持续运行、统一回执、重放和多投影一致性 |
+| 事件契约 | 三类 Schema 实接生产与消费。真实对账发生死信写权限不足和 ES 失联时保留可恢复位点，恢复后 175/175。 [运行校验](RECONCILIATION_VERIFICATION.md#事件-schema-运行校验) | 治理消费者死信恢复、事件版本共存与滚动升级演练 |
+| 消息可靠性与任务 | 真 MySQL、RocketMQ、ES 及 XXL-JOB 对账，独立消费死信和补投。治理出箱三键按 1/2/1 核对 Broker，过期执行不能确认。 [投递及调度](RECONCILIATION_VERIFICATION.md) | 图谱发布已验首次回执、同键重放和异参拒绝。治理消费者持续运行、其他投影回执和共同水位待验 |
 | 缓存和媒体 | Caffeine/Redis/MySQL 读层故障回源、MinIO 原图 175,794 字节 SHA-256 一致、策略改变后拒绝披露。 [缓存](FOUNDATION_VERIFICATION.md#固定发行目录缓存) · [对象存储](RESOURCE_VERIFICATION.md) | 撤回跨实例失效、真实热点、数据全量及灾备 |
 | 搜索正确性和相关性 | 历史精确过滤、授权后备候选、增量和回滚。固定 R73 原八题前四 0/8，V1 为 2/8；留出 R80/R81 4/4 至少一条。 [搜索实测](SEARCH_VERIFICATION.md) | 专业相关性需同快照超过 V1 对照并签收独立保留题，完成词典、多路、结构过滤及 Rerank |
 | 图谱和助手 | 真实两跳、在线治理图谱，助手取证、精确引用、历史及十五项公式，留出四题中两题选齐。 [Neo4j](GRAPH_VERIFICATION.md) · [AI](ASSISTANT_VERIFICATION.md) | 常规问答图谱融合、真实任务收益、模型安全和费用 |
-| 观测与容量 | HTTP 父子 span、真实面板和 503。R81 全文 128/128，16 客户端 p95 1.72 秒。三档构拟索引和 V1/V2 PNG 短时对比已有回执。 [观测](OBSERVABILITY_VERIFICATION.md) · [容量](CAPACITY_VERIFICATION.md) | 独占环境长时测、异步追踪、Loki 查询、并发 AI、数据库和消息中断恢复全矩阵 |
+| 观测与容量 | HTTP 父子 span、真实面板及 Loki 按 Trace ID 回查成功与 503，采集重启后续读。R81 全文 128/128，16 客户端 p95 1.72 秒。三档构拟索引和 V1/V2 PNG 短时对比已有回执。 [观测](OBSERVABILITY_VERIFICATION.md) · [容量](CAPACITY_VERIFICATION.md) | 独占环境长时测、异步追踪、Loki 接收端失联及持续负载、并发 AI、数据库和消息中断恢复全矩阵 |
 | 部署与生产迁移 | Gateway/Catalog OCI、非 root 及数据库故障恢复已测。日常 Web、Java、MySQL 仍一致为 R81。 [运行](LOCAL_RUNTIME.md) | 多环境制品、真实灾备、业务全量迁移及经确认的正式切换 |
 
 每批交付回读受影响项的版本、范围、功能、异常、性能和恢复。维持 [既有八阶段门禁](MIGRATION_PLAN.md)。用户授权正式迁移后另记录目标版本、职责、实际切换窗口和回滚证据。

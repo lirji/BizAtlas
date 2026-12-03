@@ -1,6 +1,6 @@
 # BizAtlas 技术栈与技术资产总账
 
-核对基线为 V1 日常 R81 (`8d60cca`) 与 V2 第二阶段已集成代码 `3b611ed`。V2 技术等级按实际验收范围编辑。版本优先取解析后的依赖、前端锁文件及运行回执。共享开发基座、CI 和本机运行的版本有差异时随行注明。空缺版本以 `—` 表示。模式及脚本的适用版本见源码、契约或制品。最终切流条件见 [迁移计划](MIGRATION_PLAN.md)。
+核对基线为 V1 日常 R81 (`8d60cca`) 与 V2 L5 专项起点 `6840fd7` 及本轮运行证据。V2 技术等级按实际验收范围编辑。版本优先取解析后的依赖、前端锁文件及运行回执。共享开发基座、CI 和本机运行的版本有差异时随行注明。空缺版本以 `—` 表示。模式及脚本的适用版本见源码、契约或制品。最终切流条件见 [迁移计划](MIGRATION_PLAN.md)。
 
 ## 等级与统计口径
 
@@ -20,9 +20,9 @@
 | 指标 | 数量 | 口径 |
 | --- | ---: | --- |
 | 计划维护单元 | 54 | 技术明细行 |
-| 实际采用、已引入依赖或配置 | 50 | L1+，其中仅 L1 为 1 |
-| 连接已验 | 48 | L3+ |
-| 真实业务或工程职责已接入 | 48 | L4+ |
+| 实际采用、已引入依赖或配置 | 50 | L1+，其中仅 L1 为 0 |
+| 连接已验 | 50 | L3+ |
+| 真实业务或工程职责已接入 | 50 | L4+ |
 | 完整改造已验 | 6 | L5+ |
 | V2 正式运行 | 0 | L6 |
 | 尚未建设 | 4 | L0 |
@@ -31,18 +31,20 @@
 
 | 分类 | L0 | L1 | L2 | L3 | L4 | L5 | L6 | 合计 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Java 与工程 | 1 | 1 | 0 | 0 | 3 | 1 | 0 | 6 |
+| Java 与工程 | 1 | 0 | 0 | 0 | 4 | 1 | 0 | 6 |
 | 微服务治理 | 0 | 0 | 0 | 0 | 8 | 0 | 0 | 8 |
 | 数据与缓存 | 0 | 0 | 0 | 0 | 6 | 0 | 0 | 6 |
 | 搜索与图谱 | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 3 |
 | 消息与任务 | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 2 |
 | 身份与资源 | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 3 |
 | AI 与工具 | 3 | 0 | 0 | 0 | 5 | 0 | 0 | 8 |
-| 可观测性 | 0 | 0 | 1 | 0 | 6 | 0 | 0 | 7 |
+| 可观测性 | 0 | 0 | 0 | 0 | 7 | 0 | 0 | 7 |
 | 前端与部署 | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 4 |
 | 测试与交付 | 0 | 0 | 0 | 0 | 2 | 5 | 0 | 7 |
-| 合计 | 4 | 1 | 1 | 0 | 42 | 6 | 0 | 54 |
+| 合计 | 4 | 0 | 0 | 0 | 44 | 6 | 0 | 54 |
 <!-- technology-summary:end -->
+
+首批专项新增运行接入 JSON Schema 与 Loki，各到 L4。Neo4j 增加发布事务消费回执。L5 仍为 6 项，正式运行 L6 尚无。 [专项进度](PROGRESS_STATE.md#l5-深度改造当前批次)
 
 ## 技术栈明细
 
@@ -54,7 +56,7 @@
 | Java 与工程 | Spring Boot / Spring Framework | V1 Boot 4.1.3，V2 Boot 4.0.10；Framework 两端均为 7.0.11 | 日常单体 | 独立兼容线 | L4 | HTTP、配置、事务和健康检查 | JVM 服务 | `KnowledgeAuthority`、`GatewayApplication` 等 | `backend/pom.xml`、`v2/pom.xml` | [基础与恢复][foundation] | 部分组件只在回环运行 | 全服务拓扑与混部验收 |
 | Java 与工程 | Maven / BOM | 本机 3.9.12，V2 十个制品 | 单制品 | 新增独立 reactor | L5 | 锁定依赖并构建全部制品 | Java 构建 | `v2/pom.xml`、十个子 POM | V2 CI、BOM 属性 | [依赖树与架构检查][dependency] · [主线 V2 CI][v2-ci] | 有效版本需要随每次变更重新回读 | 维护独立构建与镜像验收 |
 | Java 与工程 | Jackson 3 | V2 3.1.8 | 知识和契约 JSON | 继承 JSON 回执与领域事件 | L4 | 草稿、知识交换、事件和 API 回执 | V1 后端、V2 权威、投影 | `ReviewIntakeApi`、`PublicationProjection` | 各模块 Boot BOM | [运行契约][contracts] | 消费约束各自维护 | 补跨版本契约和负例回归 |
-| Java 与工程 | JSON Schema | V1 networknt 3.0.7；V2 事件 Schema Draft 2020-12 | 知识交换运行时校验 | 新增版本化事件 Schema | L1 | 统一发布、撤回和对账消息字段 | Authority、Task 和投影 | `schemas/`、`v2/knowledge-authority/events/` | `backend/pom.xml`、V2 事件 Schema | [事件和对账][events] | V2 消费用自有校验，Schema 自动验收待补 | 统一生产/消费的版本化契约测试 |
+| Java 与工程 | JSON Schema | V1/V2 networknt 3.0.7，Draft 2020-12 | 知识交换运行时校验 | 三类事件在生产发送及消费解码执行 | L4 | 验证精确发行、撤回和对账消息的实际载荷 | Authority、Search、Graph、Task | `EventSchema`、`v2/knowledge-authority/events/`、`v2/projection-reconciliation/events/` | `v2/pom.xml` 与四个调用模块 | [实际 Schema 验收](RECONCILIATION_VERIFICATION.md#事件-schema-运行校验) | 治理死信、未来契约版本共存和持续负载待验 | 增加新旧制品滚动回放和消费异常验收 |
 | Java 与工程 | OpenAPI / springdoc | V1 springdoc 3.2.1；V2 聚合版本待定 | 实际 API 描述 | Markdown HTTP 契约已维护，OpenAPI 聚合待建设 | L0 | 计划校验跨服务接口及兼容性 | V1 后端、V2 HTTP 服务 | `docs/technical-design/openapi.draft.json`、`CONTRACTS.md` | `backend/pom.xml`、V2 生成配置待定 | [V1 读取基线][v1] · [V2 HTTP 契约][contracts] | V2 缺独立 OpenAPI 联动 | 聚合实际 HTTP 契约并做兼容门禁 |
 | 微服务治理 | Spring Cloud / Cloud Alibaba | 2025.1.5 / 2025.1.0.0 | 无独立服务治理 | 新增 | L4 | 路由、服务发现与配置 | Gateway、Catalog、参考服务 | `ReferenceReadRoutes` | `v2/pom.xml`、各模块 `nacos` 配置 | [依赖和实际路由][foundation] | 部分治理写服务仍用静态地址 | 服务身份、写路径和互相隔离 |
 | 微服务治理 | Nacos Discovery | 3.1.1 客户端与隔离服务端 | 未用 | 新增 | L4 | Gateway 寻找参考读服务和换端口恢复 | Gateway、Catalog、Search、Graph、Resource、AI | `ReferenceReadRoutes` | `v2/compose.yaml`、模块 application.yml | [参考动态寻址][runtime] | 控制面失联、多副本待验 | 摘除、恢复、跨实例与容量验证 |
@@ -87,7 +89,7 @@
 | AI 与工具 | 模型 Tool Calling / Agent 编排 | — | 业务助手由应用编排 | 待实现模型自主工具调度 | L0 | 计划按权限调用已登记工具 | AI | `ReferenceAnswer` 为当前应用编排 | 对应模型、提示和权限配置待定 | [实际 MCP 与计算][ai] | 已验 MCP 由客户端调用 | 受控工具决策与副作用验收 |
 | AI 与工具 | SSE 与确定性计算 | SSE 协议，JDK `BigDecimal` | 业务流与公式 | 继承服务契约 | L4 | 模型进度、精确引用及结构化复算 | AI、Authority | `AssistantReadApi`、`ReferenceFormula` | Assistant 路由与公式数据 | [15 项公式、流式与历史][ai] | 复杂规则及完整业务答案覆盖待补 | 规则解释与独立质量评估 |
 | 可观测性 | SLF4J / Logback / ECS | 2.0.20 / 1.5.38；ECS 格式 | 应用日志 | 可启用结构化输出 | L4 | 网关故障定位与服务日志关联 | Gateway、Java 应用 | `CatalogLookupCache`、Boot 日志 | `LOGGING_STRUCTURED_FORMAT_CONSOLE` | [ECS 与真实 503][obs] | 敏感字段和平台汇聚需补验 | 日志目录、脱敏与 Trace ID 联查 |
-| 可观测性 | Loki | 共享基座 3.7.6 | 无项目专属链路 | 复用已启动组件 | L2 | 集中日志计划 | 共享基座 | V2 结构化日志生产代码 | 基座 Compose、V2 待接采集 | [当前观测接入][obs] | V2 日志入库没有回执 | Loki 入库、查询和采集故障 |
+| 可观测性 | Loki | 共享基座 3.7.6，Collector 0.159.0 | 无项目专属链路 | Gateway、Catalog 的 ECS 日志回读 | L4 | 按 Trace ID 查询 R81 目录成功、503 和重启恢复 | Gateway、Catalog、共享基座 | `CatalogApi`、`CatalogRouteProtection`、`v2/observability/logs.yaml` | `v2/observability/compose.yaml` 的 `logs` profile | [实际入库、恢复与 Tempo 关联](OBSERVABILITY_VERIFICATION.md#loki-目录排障) | 当前覆盖两种目录事件，日志接收端失联和长时负载待验 | 加入治理、MQ、任务、AI 并实测持续容量及接收端恢复 |
 | 可观测性 | OpenTelemetry / Collector | SDK BOM 1.67.0，Collector 0.159.0 | 无此跨服务追踪 | 新增 | L4 | Gateway 至目录父子跨度和 503 回查 | Gateway、Catalog、指标桥 | Boot OTel starter、`smoke-foundation.py` | `v2/observability/`、各导出开关 | [实际 HTTP Trace][obs] | 仅覆盖首条链路 | 延伸至 Outbox、MQ、检索、图谱、AI |
 | 可观测性 | Micrometer | V1 1.17.3，V2 1.16.9 | Actuator 指标 | 新增桥接业务指标 | L4 | HTTP 延迟、缓存层及连接池 | Gateway、Catalog | `CatalogLookupCache`、Actuator | Gateway/Catalog YAML、指标桥 | [Prometheus 实际样本][obs] | 索引、消息与模型成本待补 | 全链路业务指标及基数控制 |
 | 可观测性 | Prometheus | 共享 v3.13.1 | 无项目专属看板 | 复用远程写入 | L4 | 请求、缓存、故障和资源指标 | 基座、V2 桥接器 | `v2/observability/metrics.yaml` | 共享观测基座 Compose | [实测查询与 503][obs] | 指标仅部分服务 | 增加跨服务指标与告警验收 |

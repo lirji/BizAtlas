@@ -4,6 +4,7 @@
 
 | 版本 | 变更入口 |
 | --- | --- |
+| V2.0 L5 深度改造首批 | [事件 Schema](docs/delivery/bizatlas-v2/RECONCILIATION_VERIFICATION.md#事件-schema-运行校验) · [图谱发布回执](docs/delivery/bizatlas-v2/GRAPH_VERIFICATION.md#图谱发布消费回执) · [Loki 目录排障](docs/delivery/bizatlas-v2/OBSERVABILITY_VERIFICATION.md#loki-目录排障) · [技术等级](docs/delivery/bizatlas-v2/TECH_STACK.md) |
 | V2.0 长期技术资产 | [技术栈总账](docs/delivery/bizatlas-v2/TECH_STACK.md) · [服务目录](docs/delivery/bizatlas-v2/SERVICE_CATALOG.md) · [技术验收](docs/delivery/bizatlas-v2/TECH_ACCEPTANCE.md) · [V1／V2 对比](docs/delivery/bizatlas-v2/V1_V2_COMPARISON.md) · [技术亮点](docs/delivery/bizatlas-v2/TECH_HIGHLIGHTS.md) |
 | V2.0 分布式迁移第二阶段 | [技术与角色盘点](docs/delivery/bizatlas-v2/TECH_STACK.md) · [全文精确授权与跨引擎验证](docs/delivery/bizatlas-v2/SEARCH_VERIFICATION.md#候选补召回与授权) · [网关配额](docs/delivery/bizatlas-v2/FOUNDATION_VERIFICATION.md#全文检索与模型入口配额) · [治理出箱](docs/delivery/bizatlas-v2/RECONCILIATION_VERIFICATION.md#治理撤回事件投递) |
 | V1.0 多领域业务建设 · 探索发行 81 | [PLM、EAM、AI 应用运营与存量](docs/delivery/bizatlas-v1/DELIVERY_STATUS.md#r81-多领域知识与业务分析) · [复算和规则证据](docs/delivery/bizatlas-v1/business-acceptance/README.md#r81-跨领域复算及规则覆盖) |

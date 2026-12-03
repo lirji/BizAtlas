@@ -1,6 +1,6 @@
 # BizAtlas V2 服务与领域模块目录
 
-以实际 Maven 制品、启动方式和 [HTTP／事件契约](CONTRACTS.md) 盘点。十个 V2 Maven 模块均可单独构建并在隔离环境运行。其中九个有独立进程，另一个为可独立运行的补偿执行器。Gateway、Catalog 有独立 OCI 容器验收，其他进程有可运行制品及分项验证。正式切流资格由 [技术验收](TECH_ACCEPTANCE.md) 和 [迁移计划](MIGRATION_PLAN.md) 共同决定。
+以实际 Maven 制品、启动方式和 [HTTP／事件契约](CONTRACTS.md) 盘点。十个 V2 Maven 模块均可单独构建并在隔离环境运行。其中九个有独立进程，另一个为可独立运行的补偿执行器。Gateway、Catalog 有独立 OCI 容器验收，并经 Loki 实测目录排障。其他进程有可运行制品及分项验证。正式切流资格由 [技术验收](TECH_ACCEPTANCE.md) 和 [迁移计划](MIGRATION_PLAN.md) 共同决定。
 
 ## 服务职责、数据与接口
 
@@ -8,11 +8,11 @@
 | --- | --- | --- | --- | --- |
 | Gateway `v2/gateway` | 接入、身份验证、路由、保护及预览会话 | 无业务库，限流状态在 Caffeine 或专用 Redis 前缀 | `/api/v2/web`、目录、搜索、图谱、资源、权威发行头和助手允许列表。依赖 Keycloak、Nacos、读端服务。[网关契约](CONTRACTS.md#本机参考网关) | 不生产或消费业务领域事件 |
 | Catalog `v2/catalog-service` | 知识编排。固定发行目录与模块查询 | MySQL 目录投影及来源摘要，可用固定输入重建。词表的完整权威链路仍在知识上下文 | 目录模块详情与候选，供 Gateway 与搜索的 MySQL 基线。依赖 MySQL，按需连接 Redis | 固定快照导入，后续发行事件接入待验证 |
-| Knowledge Authority `v2/knowledge-authority` | 知识中心、关系和来源、治理发行、应用成员权 | 独立 MySQL 影子库。权威事务拥有审核、清单和成员、撤回、策略 epoch、审计和 Outbox | 精确成员、批量校验、派生数据、图谱与公式供给、送审、批准、退回、发布、撤回。依赖 Production 的冻结输入。[权威契约](CONTRACTS.md#权威精确成员检查) | 生产 `KnowledgeVersionPublished.v1`、`KnowledgeVersionWithdrawn.v1`，由独立命令发送 |
+| Knowledge Authority `v2/knowledge-authority` | 知识中心、关系和来源、治理发行、应用成员权 | 独立 MySQL 影子库。权威事务拥有审核、清单和成员、撤回、策略 epoch、审计和 Outbox | 精确成员、批量校验、派生数据、图谱与公式供给、送审、批准、退回、发布、撤回。依赖 Production 的冻结输入。[权威契约](CONTRACTS.md#权威精确成员检查) | 生产 `KnowledgeVersionPublished.v1`、`KnowledgeVersionWithdrawn.v1`，由独立命令校验 Schema 并发送 |
 | Production `v2/production-service` | 作者工作草稿和生产修订 | 独立生产影子库。草稿、附件、基准归本上下文，冻结审核副本由权威保存 | 草稿读取、保存、附图及送审输入。权威用授权 HTTP 读取精确工作修订。[草稿接口](CONTRACTS.md#生产工作草稿) | 当前走同步送审交接，事件待建设 |
 | Planning `v2/planning-service` | 项目选型、方案及修订 | 独立规划影子库。项目、成员与方案快照归本上下文 | 创建、读取、修订、历史，保留精确知识引用。[规划接口](CONTRACTS.md#规划与历史修订) | 当前无已验事件 |
-| Search `v2/search-service` | 搜索投影与历史召回 | ES 全文和模块索引、独立本机 Lucene 目录。MySQL 权威内容由服务调用复核 | 目录检索和 `/api/v2/search/reference/releases/{sequence}/knowledge`。依赖 Authority、Catalog，启用向量时用本机 Ollama | 消费两个治理事件，增量索引或墓碑。目录对账另由执行器承接 |
-| Graph `v2/graph-projection` | 知识关系和路径投影 | Neo4j 拓扑、版本和消费信息。边的实际有效性由权威复验 | 路径、重建、状态、消费，读取权威图谱和逐边校验。[图谱接口](CONTRACTS.md#在线图谱) | 消费两个治理事件，按发行重建及撤回 |
+| Search `v2/search-service` | 搜索投影与历史召回 | ES 全文和模块索引、独立本机 Lucene 目录。MySQL 权威内容由服务调用复核 | 目录检索和 `/api/v2/search/reference/releases/{sequence}/knowledge`。依赖 Authority、Catalog，启用向量时用本机 Ollama | 校验后消费两个治理事件，增量索引或墓碑。目录对账另由执行器承接 |
+| Graph `v2/graph-projection` | 知识关系和路径投影 | Neo4j 拓扑、版本和消费信息。边的实际有效性由权威复验 | 路径、重建、状态、消费，读取权威图谱和逐边校验。[图谱接口](CONTRACTS.md#在线图谱) | 校验后消费两个治理事件，发布回执与图谱事务提交 |
 | Resource `v2/resource-projection` | 精确素材读取和存储适配 | 本机或 MinIO 对象及摘要。权威拥有知识引用和许可 | 精确素材 PNG 入口及 CLI。依赖 Authority、S3 或本地对象目录。[素材接口](CONTRACTS.md#在线参考插图) | 当前按登记清单读取，资源事件回执待验证 |
 | AI `v2/assistant-service` | 证据选取、对话、Graph RAG 及计算 | 独立会话影子 MySQL。对话和审计归本上下文，证据、权限、公式按权威版本 | HTTP 问答、SSE、计算、历史以及同制品 STDIO MCP。依赖 Search、Graph、Authority 和 Ollama。[助手接口](CONTRACTS.md#助手自动全文取证) | 当前同步回读，无已验治理订阅 |
 | Projection Reconciliation `v2/projection-reconciliation` | 独立任务执行器。负责对账请求、调度、投递及结果 | 专用 MySQL，任务、Outbox、Inbox、死信及回执 | CLI `enqueue`、`dispatch`、`consume`、`status` 等及 XXL-JOB handlers。依赖 Elasticsearch、RocketMQ、XXL-JOB Admin | 生产并消费 `ReferenceReconciliationRequested.v1`。 [任务证据](RECONCILIATION_VERIFICATION.md) |

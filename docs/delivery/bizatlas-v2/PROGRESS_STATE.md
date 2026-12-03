@@ -36,6 +36,16 @@ V2 CI 的首次 Lucene 运行遇 Maven Central 429，重跑成功。V1 应用进
 
 本轮 V2 Maven 共十个业务制品构建通过，含三项搜索回归、三项架构边界及一项真实 MySQL Testcontainers。V1 日常网页、数据库和种子回读仍一致为 R81。记录在 `.runtime/bizatlas-v2/stage2-maven.log` 和 `stage2-v1-readback.log`。
 
+## L5 深度改造当前批次
+
+| 交付 | 实际验收及下一门禁 |
+| --- | --- |
+| 事件 Schema | 三类事件实接四个制品。四项契约回归通过，真实对账失败重拉后 175/175。L1 升 L4，治理版本共存与死信仍待验。 [证据](RECONCILIATION_VERIFICATION.md#事件-schema-运行校验) |
+| Neo4j 发布回执 | 真实 Broker、MySQL 和 Neo4j 回读 2,196 节点、2,661 关系，重复投递只保存一个回执，同键异参失败。继续覆盖 ES 治理消费水位、持续运行及跨投影对账。 [证据](GRAPH_VERIFICATION.md#图谱发布消费回执) |
+| Loki 与 Tempo | R81 目录成功、503 与重启恢复均入库可查。L2 升 L4，Loki 接收端故障、长时及 MQ 追踪继续验证。 [证据](OBSERVABILITY_VERIFICATION.md#loki-目录排障) |
+
+计划维护单元 54，实际接入 50，完整验收 6，正式运行 0。Maven 构建十个制品，搜索三项、权威架构三项、事件契约四项和真实 MySQL 一项通过。检查点及回执使用本仓库隔离运行目录的 `l5-` 前缀。专业搜索仍须用同快照和新留出实测，正式切换依八阶段门禁。 [总账](TECH_STACK.md) · [专项](MIGRATION_PLAN.md#l5-深度改造专项)
+
 ## 技术建设进度总览
 
 各项技术等级与分母维护于 [技术栈总账](TECH_STACK.md#等级与统计口径)。下表按业务验收域查看。技术明细、架构能力和服务的数量各有不同口径。
@@ -49,13 +59,13 @@ V2 CI 的首次 Lucene 运行遇 Maven Central 429，重跑成功。V1 应用进
 | 多级缓存 | 固定目录 L1/L2/MySQL 及异常回源 | 跨实例失效、许可和热点容量 |
 | Elasticsearch 与 Lucene | 同版本索引、历史授权查询及同快照对照 | R73 专业排名、独立盲测及结构化检索 |
 | 知识图谱 | Neo4j 精确路径和线上重建 | 影响分析、复用、推荐和可视化 |
-| RocketMQ 消息驱动 | 治理 Outbox 和跨 ES/Neo4j 投影 | 持续消费、统一回执、死信重放 |
+| RocketMQ 消息驱动 | 治理 Outbox 和跨 ES/Neo4j 投影 | 搜索及其他消费回执、共同水位、持续运行和死信重放 |
 | 任务调度 | XXL-JOB 实际对账任务及暂停/重试 | 更多任务种类、并发、断点与审计 |
 | 跨存储一致性 | 固定发行对账、租约重复消息实测 | 连续水位、补偿与安全回放 |
 | AI 知识工程 | Ollama、SSE、公式、图谱解释、历史、MCP | DeepSeek、一般问答图谱融合、费用及模型工具 |
 | 安全及权限 | 真实 Keycloak、失权、JWT scope、权威复核 | 组织账号及完整数据角色迁移 |
 | 对象存储与多媒体 | MinIO 原 PNG、精确许可与隔离恢复 | 全量媒体、上传和备份恢复 |
-| 日志及链路追踪 | ECS、Gateway/Catalog 跨 HTTP 及故障查询 | Loki 回读、HTTP 到 MQ 的完整 Trace ID |
+| 日志及链路追踪 | ECS、Gateway/Catalog 跨 HTTP、Loki 成功及故障查询 | HTTP 到 MQ 的 Trace ID、全服务及 Loki 接收端恢复 |
 | 监控及可观测性 | Prometheus 指标、Grafana 六面板 | 一致性/消息/模型告警及技术运营入口 |
 | 容器化与交付 | 两制品只读根与非 root、CI 独立验证 | 完整制品、环境多样性和灾备 |
 | 工程质量与性能 | ArchUnit、Testcontainers、浏览器预览、短时与构拟容量 | 长时、同路径 V1/V2 和业务完整回归 |
