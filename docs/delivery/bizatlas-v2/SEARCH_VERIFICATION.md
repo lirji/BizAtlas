@@ -238,3 +238,15 @@ Authority 对批量成员比对增加稳定标识索引预筛，随后仍按精�
 单条构拟输入在中国区域的百炼原生接口返回 HTTP 200。`text-embedding-v4` 返回 1,024 维，记录 13 个输入词元，耗时 226 毫秒。这份 L3 接通回执位于 `.runtime/bizatlas-v2/business-closure/remote-ai/bailian-synthetic.json`，输入范围限于构拟文本。搜索 Java 定向测试通过 7 项，Python 构拟响应核对通过。目录建索引、独立检索质量和成本仍待在取得外传许可的输入上验收。
 
 实际 Java 适配器使用同一百炼凭据和构拟查询返回 1024 维向量。当前环境短时冷连接曾触发两秒预算，连接就绪后构拟请求在 1048 ms 完成。词法回退保留；该回执不纳入 600 ms 目标门禁或实际目录召回质量。证据 `.runtime/bizatlas-v2/business-closure/remote-ai/bailian-java-synthetic.json`。
+
+## 百炼构拟目录版本隔离
+
+在隔离 Elasticsearch 9.4.8 用百炼 `text-embedding-v4` 建立 8 条构拟目录向量。使用两个独立物理索引回读模型配置摘要和 1024 维映射，验证原子别名替换及回退。将同一发行命名空间的 768 维测试索引设为回退目标时，在修改别名前拒绝。两次构建各 199 输入 Token，8 次查询共 81 输入 Token。真实 R81 目录和正文均未进入这批供应商调用。 [百炼模型规格](https://www.alibabacloud.com/help/en/model-studio/embedding-rerank-model) · [向量映射](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/dense-vector)
+
+| 构拟问法 | Top 1 | 单次请求耗时 |
+| --- | ---: | --- |
+| Elasticsearch BM25 | 7/8 | 7.47–208.30 ms |
+| 百炼 kNN | 4/8 | 2.09–5.38 s，含外部调用 |
+| RRF | 7/8 | 使用同批词法和向量候选 |
+
+样本仅支持检查索引兼容和观察延迟。RRF 对这批题没有 Top 1 增益。在线目录仍使用原有词法路径，独立留出继续沿原门禁。后续对照实际获准目录、正文索引和图谱召回。`qwen3-rerank` 列为专业文本重排的待测候选，待获准候选短文后在同一 BM25、RRF 基线上对照准确性、尾延迟和费用。当前尚未选择上线供应方。回执 `.runtime/bizatlas-v2/business-closure/remaining-four/embedding-6cf9dc0b/receipt.json`。 [百炼 Rerank 规格](https://docs.modelstudio.console.alibabacloud.com/en/model-studio/qwen3-rerank) · [重排接口](https://docs.modelstudio.console.alibabacloud.com/en/model-studio/text-rerank-api)

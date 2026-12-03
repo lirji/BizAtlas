@@ -31,6 +31,7 @@ EMBEDDING_BATCH_SIZE = 10
 EMBEDDING_PATH = "/api/v1/services/embeddings/text-embedding/text-embedding"
 EMBEDDING_PROFILE_VERSION = "query-document-v1"
 EMBEDDING_PROFILE_FIELD = "embeddingProfileSha256"
+EMBEDDING_VECTOR_FIELD = "embeddingVector"
 EMBEDDING_HOSTS = {"dashscope.aliyuncs.com", "dashscope-intl.aliyuncs.com", "cn-hongkong.dashscope.aliyuncs.com"}
 EMBEDDING_WORKSPACE_HOST = re.compile(
     r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.(?:cn-beijing|ap-southeast-1|cn-hongkong)\.maas\.aliyuncs\.com"
@@ -53,6 +54,8 @@ class BailianEmbedding:
         self.endpoint = canonical_origin + EMBEDDING_PATH
         self.api_key = api_key
         self.opener = build_opener(NoRedirect())
+        self.input_tokens = 0
+        self.usage_complete = True
         binding = "|".join(("dashscope", canonical_origin, EMBEDDING_MODEL,
                             str(EMBEDDING_DIMENSIONS), EMBEDDING_PROFILE_VERSION))
         self.profile_sha256 = sha256(binding.encode()).hexdigest()
@@ -73,7 +76,8 @@ class BailianEmbedding:
                 data = response.read(limit + 1)
                 if response.status != 200 or len(data) > limit:
                     raise ValueError("unexpected response")
-            rows = json.loads(data)["output"]["embeddings"]
+            receipt = json.loads(data)
+            rows = receipt["output"]["embeddings"]
             if not isinstance(rows, list) or len(rows) != len(modules):
                 raise ValueError("unexpected vector count")
             by_index = {}
@@ -89,6 +93,12 @@ class BailianEmbedding:
                 if not math.isfinite(norm) or norm == 0:
                     raise ValueError("invalid embedding norm")
                 by_index[index] = vector
+            usage = receipt.get("usage")
+            tokens = usage.get("total_tokens") if isinstance(usage, dict) else None
+            if type(tokens) is int and tokens > 0:
+                self.input_tokens += tokens
+            else:
+                self.usage_complete = False
             return [by_index[index] for index in range(len(modules))]
         except (OSError, KeyError, ValueError, AttributeError, TypeError, OverflowError) as failure:
             if isinstance(failure, HTTPError):
@@ -126,12 +136,23 @@ def add_documents(engine, index, sequence, sha, modules, embedding=None):
             document = {**{field: module[field] for field in ("topic", "title", "summary")},
                         "moduleKey": key, "sequence": sequence, "sourceSha256": sha}
             if embedding:
-                document.update({EMBEDDING_PROFILE_FIELD: embedding.profile_sha256, "embeddingVector": vector})
+                document.update({EMBEDDING_PROFILE_FIELD: embedding.profile_sha256, EMBEDDING_VECTOR_FIELD: vector})
             rows.append(document)
         payload = "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows).encode()
         result = engine.send("POST", f"/{index}/_bulk", payload, ndjson=True)
         if result.get("errors") or len(result["items"]) * 2 != len(rows):
             raise RuntimeError("Bulk 有失败或未回执的条目，发行别名保留原值")
+
+
+def verify_embedding_mapping(engine, index, embedding):
+    """回退也验证向量空间，避免把 768 维历史索引推进到百炼别名。"""
+    mapping = engine.send("GET", f"/{index}/_mapping")[index]["mappings"]
+    field = mapping.get("properties", {}).get(EMBEDDING_VECTOR_FIELD, {})
+    profile = mapping.get("_meta", {}).get(EMBEDDING_PROFILE_FIELD)
+    if (field.get("type") != "dense_vector" or field.get("dims") != EMBEDDING_DIMENSIONS
+            or field.get("similarity", "cosine") != "cosine" or field.get("index", True) is not True
+            or profile is not None and profile != embedding.profile_sha256):
+        raise RuntimeError("索引向量维度、相似度或模型配置不兼容，未切换别名")
 
 
 def main():
@@ -156,17 +177,20 @@ def main():
         parser.error("回退索引必须属于当前命名空间和同一冻结发行")
     if options.restore_index is None:
         properties = dict(MAPPING["properties"])
+        mapping = {**MAPPING, "properties": properties}
         if embedding:
             properties[EMBEDDING_PROFILE_FIELD] = {"type": "keyword"}
-            properties["embeddingVector"] = {"type": "dense_vector", "dims": EMBEDDING_DIMENSIONS, "index": True,
-                                              "similarity": "cosine", "index_options": {"type": "hnsw"}}
+            properties[EMBEDDING_VECTOR_FIELD] = {"type": "dense_vector", "dims": EMBEDDING_DIMENSIONS, "index": True,
+                                                  "similarity": "cosine", "index_options": {"type": "hnsw"}}
+            mapping["_meta"] = {EMBEDDING_PROFILE_FIELD: embedding.profile_sha256}
         engine.send("PUT", f"/{index}", {"settings": {"number_of_shards": 1, "number_of_replicas": 0},
-                                            "mappings": {**MAPPING, "properties": properties}})
+                                            "mappings": mapping})
         add_documents(engine, index, sequence, sha, modules, embedding)
         engine.send("POST", f"/{index}/_refresh")
     filters = [{"term": {"sequence": sequence}}, {"term": {"sourceSha256": sha}}]
     if embedding:
-        filters.extend([{"term": {EMBEDDING_PROFILE_FIELD: embedding.profile_sha256}}, {"exists": {"field": "embeddingVector"}}])
+        verify_embedding_mapping(engine, index, embedding)
+        filters.extend([{"term": {EMBEDDING_PROFILE_FIELD: embedding.profile_sha256}}, {"exists": {"field": EMBEDDING_VECTOR_FIELD}}])
     total = engine.send("GET", f"/{index}/_count")["count"]
     matched = engine.send("POST", f"/{index}/_count", {"query": {"bool": {"filter": filters}}})["count"]
     if total != len(modules) or matched != total:
@@ -183,6 +207,8 @@ def main():
               "sourceSha256": sha, "previousIndices": sorted(current)}
     if embedding:
         output[EMBEDDING_PROFILE_FIELD] = embedding.profile_sha256
+        if options.restore_index is None:
+            output["embeddingInputTokens"] = embedding.input_tokens if embedding.usage_complete else None
     print(json.dumps(output, ensure_ascii=False))
 
 
