@@ -2,10 +2,12 @@ package bizatlas.v2.gateway;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 import java.util.Set;
 import java.util.concurrent.TimeoutException;
 import java.util.regex.Pattern;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import io.micrometer.observation.ObservationRegistry;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
@@ -20,6 +22,7 @@ import org.springframework.security.web.server.csrf.CsrfToken;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -35,13 +38,15 @@ import reactor.core.publisher.Mono;
 @RequestMapping(BrowserPreviewSecurity.ROOT)
 class BrowserPreview {
     private static final Pattern MODULE = Pattern.compile("module(?:\\.[a-z0-9][a-z0-9-]*)+");
-    private static final Set<Integer> OUTCOMES = Set.of(400, 401, 403, 404, 429, 503);
+    private static final Set<Integer> OUTCOMES = Set.of(400, 401, 403, 404, 409, 429, 503);
     private final WebSessionServerOAuth2AuthorizedClientRepository clients;
     private final WebClient gateway;
+    private final boolean assistant;
 
     BrowserPreview(WebSessionServerOAuth2AuthorizedClientRepository clients, ObservationRegistry observations,
-                   @Value("${server.port}") int port) {
+                   @Value("${server.port}") int port, @Value("${BIZATLAS_V2_WEB_ASSISTANT_ENABLED:false}") boolean assistant) {
         this.clients = clients;
+        this.assistant = assistant;
         gateway = WebClient.builder().observationRegistry(observations).baseUrl("http://127.0.0.1:" + port).build();
     }
 
@@ -50,7 +55,34 @@ class BrowserPreview {
     Mono<ResponseEntity<BrowserSession>> session(ServerWebExchange exchange, OAuth2AuthenticationToken principal) {
         Mono<CsrfToken> csrf = exchange.getRequiredAttribute(CsrfToken.class.getName());
         return access(principal, exchange).flatMap(token -> csrf.map(value -> ResponseEntity.ok()
-                .cacheControl(CacheControl.noStore()).body(new BrowserSession(value.getHeaderName(), value.getToken()))))
+                .cacheControl(CacheControl.noStore()).body(new BrowserSession(value.getHeaderName(), value.getToken(),
+                        assistant ? Boolean.TRUE : null))))
+                .switchIfEmpty(Mono.fromSupplier(() -> empty(HttpStatus.UNAUTHORIZED)));
+    }
+
+    /** 浏览器只提交问题，服务端凭据和业务路由的权限仍在网关与助手核对。 */
+    @PostMapping(BrowserPreviewSecurity.ANSWER)
+    Mono<ResponseEntity<Answer>> answer(@PathVariable int sequence, @RequestBody Question input,
+                                       ServerWebExchange exchange, OAuth2AuthenticationToken principal) {
+        if (!assistant) {
+            return Mono.just(empty(HttpStatus.NOT_FOUND));
+        }
+        if (sequence < 1 || input.question() == null || input.question().isBlank() || input.question().length() > 128) {
+            return Mono.just(empty(HttpStatus.BAD_REQUEST));
+        }
+        return access(principal, exchange).flatMap(token -> gateway.post()
+                        .uri(ReferenceReadRoutes.ANSWER, sequence)
+                        .headers(headers -> headers.setBearerAuth(token)).bodyValue(input)
+                        .<ResponseEntity<Answer>>exchangeToMono(reply -> reply.statusCode().equals(HttpStatus.OK)
+                                ? reply.bodyToMono(Answer.class).filter(body -> body.sequence() == sequence && body.evidence() != null)
+                                        .map(body -> ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(body))
+                                        .switchIfEmpty(Mono.just(empty(HttpStatus.SERVICE_UNAVAILABLE)))
+                                : Mono.just(empty(OUTCOMES.contains(reply.statusCode().value())
+                                        ? reply.statusCode() : HttpStatus.SERVICE_UNAVAILABLE)))
+                        .timeout(Duration.ofSeconds(60))
+                        .onErrorResume(error -> error instanceof TimeoutException || error instanceof WebClientRequestException
+                                        || error instanceof DecodingException,
+                                error -> Mono.just(empty(HttpStatus.SERVICE_UNAVAILABLE))))
                 .switchIfEmpty(Mono.fromSupplier(() -> empty(HttpStatus.UNAUTHORIZED)));
     }
 
@@ -95,6 +127,11 @@ class BrowserPreview {
         return ResponseEntity.status(status).cacheControl(CacheControl.noStore()).build();
     }
 
-    record BrowserSession(String headerName, String csrfToken) {}
+    record BrowserSession(String headerName, String csrfToken,
+                          @JsonInclude(JsonInclude.Include.NON_NULL) Boolean assistantAvailable) {}
     record Entry(int sequence, String sourceSha256, String topic, String moduleKey, String title, String summary) {}
+    record Question(String question) {}
+    record Answer(int sequence, String status, List<Evidence> evidence) {}
+    record Evidence(Reference reference, String title, String excerpt, boolean truncated) {}
+    record Reference(int sequence, String knowledgeId, long version) {}
 }

@@ -3,6 +3,7 @@ package bizatlas.v2.gateway;
 import bizatlas.contract.error.ValidationException;
 
 import java.net.URI;
+import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -33,12 +34,14 @@ class BrowserPreviewSecurity {
     static final String CLIENT = "bizatlas-v2-web";
     static final String CALLBACK = "/login/oauth2/code/" + CLIENT;
     private static final String SIGN_IN = "/oauth2/authorization/" + CLIENT;
+    static final String ANSWER = "/assistant/reference/releases/{sequence}/answers";
 
     @Bean
     ReactiveClientRegistrationRepository browserRegistration(@Value("${BIZATLAS_V2_ISSUER}") String issuer,
             @Value("${BIZATLAS_V2_WEB_CLIENT_ID}") String id, @Value("${BIZATLAS_V2_WEB_CLIENT_SECRET}") String secret,
             @Value("${BIZATLAS_V2_WEB_CALLBACK}") URI callback,
             @Value("${BIZATLAS_V2_WEB_INSECURE_LOOPBACK:false}") boolean insecure,
+            @Value("${BIZATLAS_V2_WEB_ASSISTANT_ENABLED:false}") boolean assistant,
             @Value("${server.address}") String address) {
         URI issuerUri = URI.create(issuer);
         boolean trustedIssuer = "https".equals(issuerUri.getScheme()) || insecure
@@ -52,7 +55,8 @@ class BrowserPreviewSecurity {
         }
         var registration = ClientRegistrations.fromIssuerLocation(issuer).registrationId(CLIENT).clientId(id).clientSecret(secret)
                 .clientAuthenticationMethod(ClientAuthenticationMethod.CLIENT_SECRET_BASIC).redirectUri(callback.toString())
-                .scope("openid", "catalog.read").build();
+                .scope(assistant ? Set.of("openid", "catalog.read", "assistant.explain", "knowledge.membership.read",
+                        "knowledge.search.read", "knowledge.assistant.context") : Set.of("openid", "catalog.read")).build();
         return new InMemoryReactiveClientRegistrationRepository(registration);
     }
 
@@ -79,7 +83,7 @@ class BrowserPreviewSecurity {
         return http.securityMatcher(ServerWebExchangeMatchers.pathMatchers(ROOT + "/**", SIGN_IN, CALLBACK))
                 .authorizeExchange(exchanges -> exchanges.pathMatchers(HttpMethod.GET, SIGN_IN, CALLBACK).permitAll()
                         .pathMatchers(HttpMethod.GET, ROOT + "/session", ROOT + "/catalog/releases/*/modules/*").authenticated()
-                        .pathMatchers(HttpMethod.POST, ROOT + "/logout").authenticated()
+                        .pathMatchers(HttpMethod.POST, ROOT + "/logout", ROOT + ANSWER).authenticated()
                         .anyExchange().denyAll())
                 .exceptionHandling(exceptions -> exceptions.authenticationEntryPoint(new HttpStatusServerEntryPoint(HttpStatus.UNAUTHORIZED)))
                 .oauth2Login(login -> login.clientRegistrationRepository(registrations).authorizedClientRepository(clients)
