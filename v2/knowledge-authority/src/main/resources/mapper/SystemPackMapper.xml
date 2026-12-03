@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="bizatlas.v2.authority.infrastructure.SystemPackMapper">
+    <select id="release" resultType="bizatlas.v2.authority.application.SystemPackStore$Release">
+        SELECT m.workspace_id,m.id AS manifest_id,m.sequence_no AS sequence,
+               origin.sequence_no AS research_base,t.version_key AS taxonomy_version
+        FROM release_manifest m
+        JOIN taxonomy_version t ON t.id=m.taxonomy_id
+        JOIN collection_version c ON c.workspace_id=m.workspace_id
+          AND c.collection_key='seed.receipt' AND c.taxonomy_id=m.taxonomy_id AND c.state&lt;&gt;'WITHDRAWN'
+        JOIN release_manifest origin ON origin.workspace_id=c.workspace_id AND origin.channel='EXPLORE'
+          AND origin.sequence_no=c.version_no AND origin.id=JSON_EXTRACT(c.payload,'$.manifest')
+        WHERE m.workspace_id=#{workspace} AND m.sequence_no=#{sequence} AND m.channel='EXPLORE'
+          AND (m.id=origin.id OR (m.sequence_no&gt;=1000000000 AND EXISTS (
+            SELECT 1 FROM release_collection rc JOIN collection_version cat ON cat.id=rc.collection_id
+            WHERE rc.manifest_id=m.id AND cat.workspace_id=m.workspace_id
+              AND cat.collection_key='catalog.atlas' AND cat.version_no=origin.sequence_no AND cat.state&lt;&gt;'WITHDRAWN')))
+    </select>
+    <select id="registeredPack" resultType="string">
+        SELECT CAST(payload AS CHAR) FROM collection_version
+        WHERE workspace_id=#{workspace} AND collection_key=#{id} AND version_no=#{version}
+          AND kind='PACKAGE' AND state&lt;&gt;'WITHDRAWN'
+          AND JSON_UNQUOTE(JSON_EXTRACT(payload,'$.use'))='RESEARCH'
+    </select>
+    <select id="design" resultType="string">
+        SELECT CAST(c.payload AS CHAR)
+        FROM release_collection r JOIN collection_version c ON c.id=r.collection_id
+        WHERE r.manifest_id=#{release.manifestId} AND c.workspace_id=#{release.workspaceId}
+          AND c.collection_key='design.reference' AND c.state&lt;&gt;'WITHDRAWN'
+    </select>
+    <sql id="cardsInRelease">
+        FROM release_card r
+        JOIN knowledge_item k ON k.id=r.item_id
+        JOIN knowledge_version v ON v.id=r.version_id AND v.item_id=k.id
+    </sql>
+    <sql id="visible">
+        r.manifest_id=#{release.manifestId} AND k.workspace_id=#{release.workspaceId} AND v.state&lt;&gt;'WITHDRAWN'
+    </sql>
+    <select id="cards" resultType="bizatlas.v2.authority.application.SystemPackStore$Card">
+        SELECT v.id AS version_id,k.stable_id AS id,v.version_no AS version,k.type_code AS type,
+               v.title,v.summary,v.state AS lifecycle,
+               JSON_UNQUOTE(JSON_EXTRACT(v.wire_classification,'$.domain')) AS primary_domain,
+               JSON_UNQUOTE(JSON_EXTRACT(v.body,'$.level')) AS capability_level
+        <include refid="cardsInRelease"/>
+        WHERE <include refid="visible"/>
+        ORDER BY k.stable_id,v.version_no
+    </select>
+    <select id="facets" resultType="bizatlas.v2.authority.application.SystemPackStore$Facet">
+        SELECT f.version_id,t.dimension,t.term_code AS code
+        FROM release_card r JOIN version_facet f ON f.version_id=r.version_id
+        JOIN taxonomy_term t ON t.id=f.term_id
+        WHERE r.manifest_id=#{release.manifestId}
+        ORDER BY t.dimension,t.term_code
+    </select>
+    <!-- 已撤回的必要关系参与阻断判定，但不会出现在披露关系中。 -->
+    <select id="edges" resultType="bizatlas.v2.authority.application.SystemPackStore$Edge">
+        SELECT e.id AS relation_id,e.stable_id AS id,e.version_no AS version,e.type_code AS type,e.state,
+               e.reason,e.source_vid AS source_id,e.target_vid AS target_id,e.strength,
+               CAST(e.condition_json AS CHAR) AS conditions,CAST(e.inherit_paths AS CHAR) AS inherit_paths,
+               CAST(e.override_paths AS CHAR) AS override_paths,e.declared_level
+        FROM release_relation r JOIN relation_version e ON e.id=r.relation_id AND e.workspace_id=#{release.workspaceId}
+        WHERE r.manifest_id=#{release.manifestId}
+          AND (e.from_day IS NULL OR e.from_day&lt;=UTC_DATE()) AND (e.until_day IS NULL OR UTC_DATE()&lt;e.until_day)
+        ORDER BY e.stable_id,e.version_no
+    </select>
+    <select id="bodies" resultType="bizatlas.v2.authority.application.SystemPackStore$Body">
+        SELECT v.id AS version_id,v.body_schema,v.scope_text AS scope,CAST(v.body AS CHAR) AS fields,
+               CAST(v.applicability AS CHAR) AS conditions,
+               EXISTS(SELECT 1 FROM editor_review e WHERE e.workspace_id=k.workspace_id
+                 AND e.knowledge_version_id=v.id AND e.status='RELEASED') AS authored
+        <include refid="cardsInRelease"/>
+        WHERE <include refid="visible"/>
+          AND v.id IN <foreach collection="versions" item="id" open="(" separator="," close=")">#{id}</foreach>
+    </select>
+    <select id="claims" resultType="bizatlas.v2.authority.application.SystemPackStore$Claim">
+        SELECT version_id,claim_key AS `key`,kind,claim_text AS text,declared_level AS level
+        FROM knowledge_claim
+        WHERE version_id IN <foreach collection="versions" item="id" open="(" separator="," close=")">#{id}</foreach>
+        ORDER BY version_id,position
+    </select>
+    <!-- 许可判定收全证据，受限、撤回和缺失记录均阻断选集。 -->
+    <select id="evidence" resultType="bizatlas.v2.authority.application.SystemPackStore$Evidence">
+        SELECT c.version_id,e.relation_id,c.claim_key,s.source_key,COALESCE(s.revision_no,0) AS source_version,
+               JSON_UNQUOTE(JSON_EXTRACT(s.metadata,'$.title')) AS title,
+               JSON_UNQUOTE(JSON_EXTRACT(s.metadata,'$.url')) AS url,e.locator,e.stance,
+               COALESCE((s.workspace_id=#{workspace} AND s.access_state='ALLOWED'
+                  AND JSON_UNQUOTE(JSON_EXTRACT(s.metadata,'$.access'))='PUBLIC'
+                  AND JSON_UNQUOTE(JSON_EXTRACT(s.metadata,'$.reuse'))='PARAPHRASE_LINK_ONLY'
+                  AND JSON_UNQUOTE(JSON_EXTRACT(s.metadata,'$.url')) LIKE 'https://%'),FALSE) AS permitted
+        FROM evidence_link e
+        LEFT JOIN source_record s ON s.id=e.source_id
+        LEFT JOIN knowledge_claim c ON c.id=e.claim_id
+        WHERE (c.version_id IN <foreach collection="versions" item="id" open="(" separator="," close=")">#{id}</foreach>
+          <if test="!relations.isEmpty()">
+            OR e.relation_id IN <foreach collection="relations" item="id" open="(" separator="," close=")">#{id}</foreach>
+          </if>)
+        ORDER BY e.id
+    </select>
+</mapper>

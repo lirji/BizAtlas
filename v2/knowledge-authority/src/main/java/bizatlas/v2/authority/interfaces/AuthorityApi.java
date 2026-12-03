@@ -280,6 +280,7 @@ class AuthorityApi {
                                 .hasAuthority(ReviewReadApi.SCOPE)
                             .requestMatchers(HttpMethod.GET, ROOT + "/**").hasAuthority(READ_SCOPE)
                             .requestMatchers(HttpMethod.POST, ROOT + "/*/paths/verify").hasAuthority(READ_SCOPE)
+                            .requestMatchers(HttpMethod.POST, SystemPackApi.PATH).hasAuthority(READ_SCOPE)
                             .requestMatchers(HttpMethod.POST, GraphAuthorityApi.DETAIL).hasAuthority(READ_SCOPE)
                             .requestMatchers(HttpMethod.POST, AnswerAuthorityApi.PATH).access(
                                     AllAuthoritiesAuthorizationManager.hasAllAuthorities(READ_SCOPE, AnswerAuthorityApi.SCOPE))

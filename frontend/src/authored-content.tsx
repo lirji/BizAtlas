@@ -1,7 +1,8 @@
 import { Link } from "react-router";
+import { useState } from "react";
 import { refLink } from "./api";
 import { TableScroll } from "./components/presentation";
-import type { AuthoredContent } from "./contracts";
+import type { AuthoredContent, AuthoredImage } from "./contracts";
 
 export const BLOCK_LABEL = {
   TEXT: "富文本", TABLE: "业务表格", FLOW: "流程步骤", CASE: "业务案例", PROTOTYPE: "页面原型说明",
@@ -17,8 +18,8 @@ export function RichText({ text }: { text: string }) {
   </p>)}</div>;
 }
 
-export function AuthoredSections({ content, imagePath, imageQuery = "", imageApi = "/api/v1" }: {
-  content: AuthoredContent; imagePath: string; imageQuery?: string; imageApi?: string;
+export function AuthoredSections({ content, imagePath, imageQuery = "", imageApi = "/api/v1", imageActions = false }: {
+  content: AuthoredContent; imagePath: string; imageQuery?: string; imageApi?: string; imageActions?: boolean;
 }) {
   return <>
     {content.blocks?.map((block, i) => <section className="preview-section authored-block" key={i}>
@@ -32,12 +33,22 @@ export function AuthoredSections({ content, imagePath, imageQuery = "", imageApi
       </TableScroll> : block.kind === "FLOW" ? <ol>{block.rows.map(([text], index) => <li key={index}><RichText text={text} /></li>)}</ol> :
         block.rows.map(([text], index) => <RichText key={index} text={text} />)}
     </section>)}
-    {content.images.map((image) => <figure className="reader-illustration" key={image.id}>
-      <figcaption>{image.caption} · {image.reuse === "ORIGINAL" ? "原创" : "已获许可"}</figcaption>
-      <img loading="lazy" src={`${imageApi}${imagePath}/${image.id}${imageQuery}`} alt={image.alt} />
-      <p>{image.permissionNote}</p>
-      {image.sourceUrl && <a href={image.sourceUrl} target="_blank" rel="noreferrer">查看图片来源</a>}
-    </figure>)}
+    {content.images.map((image) => {
+      const url = `${imageApi}${imagePath}/${image.id}${imageQuery}`;
+      return <AuthoredFigure key={url} image={image} url={url} actions={imageActions} />;
+    })}
     {content.base && <p><Link to={refLink(content.base, content.base.release)}>查看精确原稿 · 发行 #{content.base.release}</Link></p>}
   </>;
+}
+
+function AuthoredFigure({ image, url, actions }: { image: AuthoredImage; url: string; actions: boolean }) {
+  const [failed, setFailed] = useState(false);
+  return <figure className="reader-illustration">
+    <figcaption>{image.caption} · {image.reuse === "ORIGINAL" ? "原创" : "已获许可"}</figcaption>
+    {failed ? <p role="status">原图暂时不可读。 <button type="button" className="button" onClick={() => setFailed(false)}>重试图片</button></p>
+      : <img loading="lazy" src={url} alt={image.alt} onError={actions ? () => setFailed(true) : undefined} />}
+    <p>{image.permissionNote}</p>
+    {actions && !failed && <p><a href={url} download={`${image.id}.png`} aria-label={`下载原图 · ${image.caption}`}>下载原图</a></p>}
+    {image.sourceUrl && <a href={image.sourceUrl} target="_blank" rel="noreferrer">查看图片来源</a>}
+  </figure>;
 }

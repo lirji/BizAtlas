@@ -12,6 +12,7 @@ import { createRoot } from "react-dom/client";
 import {
   BrowserRouter,
   Link,
+  Navigate,
   NavLink,
   Route,
   Routes,
@@ -410,9 +411,9 @@ function Entry() {
     const key = "bizatlas-v2-reading-return";
     const target = sessionStorage.getItem(key);
     sessionStorage.removeItem(key);
-    if (target && /^\/(map|knowledge|domains)\/[a-z0-9./-]+(?:\?[^#]*)?$/.test(target)) navigate(target, { replace: true });
+    if (target && /^\/(?:design|(?:map|knowledge|domains)\/[a-z0-9./-]+)(?:\?[^#]*)?(?:#[a-zA-Z0-9_-]+)?$/.test(target)) navigate(target, { replace: true });
   }, [navigate, pathname]);
-  if (BrowserReading && (pathname === "/map" || pathname.startsWith("/map/") || pathname.startsWith("/knowledge/") || pathname.startsWith("/domains/"))) {
+  if (BrowserReading && (pathname === "/map" || pathname === "/design" || pathname.startsWith("/map/") || pathname.startsWith("/knowledge/") || pathname.startsWith("/domains/"))) {
     return <Suspense fallback={<LoadingState message="正在连接 V2 网关…" />}><BrowserReading /></Suspense>;
   }
   if (BrowserGovernance && (pathname === "/manage" || pathname.startsWith("/manage/"))) {
@@ -420,6 +421,9 @@ function Entry() {
   }
   if (BrowserReference && pathname === "/dev/v2-reference") {
     return <Suspense fallback={<LoadingState message="正在连接 V2 网关…" />}><BrowserReference /></Suspense>;
+  }
+  if (BrowserReading || BrowserGovernance) {
+    return <Navigate replace to={BrowserReading ? "/map/atlas" : "/manage"} />;
   }
   return <App />;
 }

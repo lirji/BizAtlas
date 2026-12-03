@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="bizatlas.v2.authority.infrastructure.DesignReferenceMapper">
+    <!-- 只在用途对应的发行通道内查找显式发行或当前头，不跨通道回退。 -->
+    <select id="release" resultType="bizatlas.v2.authority.application.DesignReferenceStore$Snapshot">
+        SELECT m.id AS manifest,m.sequence_no AS sequence,m.taxonomy_id AS taxonomy
+        FROM workspace w JOIN release_manifest m ON m.workspace_id=w.id
+        WHERE w.workspace_key='reference' AND m.channel=#{channel}
+        <choose>
+            <when test="sequence != null">AND m.sequence_no=#{sequence}</when>
+            <otherwise>
+                AND EXISTS (SELECT 1 FROM release_head h WHERE h.workspace_id=w.id AND h.channel=m.channel AND h.manifest_id=m.id)
+            </otherwise>
+        </choose>
+    </select>
+    <sql id="membership">
+        FROM release_manifest m JOIN release_card rc ON rc.manifest_id=m.id
+        JOIN knowledge_item k ON k.id=rc.item_id AND k.workspace_id=m.workspace_id
+        JOIN knowledge_version v ON v.id=rc.version_id AND v.item_id=k.id
+    </sql>
+    <sql id="readable">
+        m.id=#{manifest} AND v.state &lt;&gt; 'WITHDRAWN'
+        <if test="formal">AND v.state='PUBLISHED'</if>
+    </sql>
+    <sql id="matching">
+        <include refid="membership"/>
+        <if test="filter.q != null">LEFT JOIN search_document d ON d.version_id=v.id</if>
+        WHERE <include refid="readable"/> AND k.type_code=#{filter.kind.code}
+        <if test="filter.domain != null">
+            AND EXISTS (SELECT 1 FROM version_facet f JOIN taxonomy_term t ON t.id=f.term_id
+                        WHERE f.version_id=v.id AND t.dimension='domain' AND t.term_code=#{filter.domain})
+        </if>
+        <if test="filter.q != null">
+            AND LOCATE(LOWER(#{filter.q}),LOWER(CONCAT_WS(' ',k.stable_id,v.title,v.summary,d.search_text))) &gt; 0
+        </if>
+    </sql>
+    <sql id="card">k.stable_id AS id,v.version_no AS version,v.title,v.summary</sql>
+    <select id="total" resultType="long">
+        SELECT COUNT(*) <include refid="matching"/>
+    </select>
+    <select id="browse" resultType="bizatlas.v2.authority.application.DesignReferenceStore$Card">
+        SELECT <include refid="card"/> <include refid="matching"/>
+        <if test="filter.after != null">AND k.stable_id &gt; #{filter.after}</if>
+        ORDER BY k.stable_id LIMIT #{limit}
+    </select>
+    <select id="domains" resultType="bizatlas.v2.authority.application.DesignReferenceStore$Domain">
+        SELECT term_code AS code,label AS title FROM taxonomy_term
+        WHERE taxonomy_id=#{taxonomy} AND dimension='domain'
+        ORDER BY label,term_code
+    </select>
+    <sql id="collection">
+        FROM release_manifest m JOIN release_collection rc ON rc.manifest_id=m.id
+        JOIN collection_version c ON c.id=rc.collection_id AND c.workspace_id=m.workspace_id
+    </sql>
+    <select id="modules" resultType="bizatlas.v2.authority.application.DesignReferenceStore$ModuleRow">
+        SELECT t.topic_key AS topic,
+            JSON_UNQUOTE(JSON_EXTRACT(c.payload, CONCAT('$.topics.', JSON_QUOTE(t.topic_key), '.title'))) AS topicTitle,
+            item.module_key AS `key`,item.title,
+            IF(item.module_key=#{selected},CAST(item.refs AS CHAR),NULL) AS refs
+        <include refid="collection"/>
+        JOIN JSON_TABLE(JSON_KEYS(c.payload,'$.topics'),'$[*]' COLUMNS(topic_key VARCHAR(80) PATH '$')) t
+        JOIN JSON_TABLE(JSON_EXTRACT(c.payload,CONCAT('$.topics.',JSON_QUOTE(t.topic_key),'.moduleGroups')),
+            '$[*].modules[*]' COLUMNS(module_key VARCHAR(191) PATH '$.key',title VARCHAR(240) PATH '$.title',refs JSON PATH '$.refs')) item
+        WHERE m.id=#{manifest} AND c.collection_key='catalog.atlas' AND c.state &lt;&gt; 'WITHDRAWN'
+        <if test="formal">
+            <!-- 系统名称只在存在至少一项正式精确成员时出现，避免披露仍在探索的目录。 -->
+            AND EXISTS (
+                SELECT 1 FROM JSON_TABLE(item.refs,'$[*]' COLUMNS(exact_key VARCHAR(202) PATH '$')) ref
+                JOIN release_card published ON published.manifest_id=m.id
+                JOIN knowledge_item k ON k.id=published.item_id AND k.workspace_id=m.workspace_id
+                JOIN knowledge_version v ON v.id=published.version_id AND v.item_id=k.id
+                WHERE v.state='PUBLISHED' AND k.stable_id=SUBSTRING_INDEX(ref.exact_key,'@',1)
+                AND CAST(v.version_no AS CHAR)=SUBSTRING_INDEX(ref.exact_key,'@',-1)
+            )
+        </if>
+        ORDER BY t.topic_key,item.title,item.module_key
+    </select>
+    <select id="menus" resultType="bizatlas.v2.authority.application.DesignReferenceStore$MenuRow">
+        SELECT item.terminal,item.role_label AS role,CAST(item.entries AS CHAR) AS entries
+        <include refid="collection"/>
+        <!-- 先取出菜单数组，使 MySQL 在快照视图上也收到 JSON 类型的输入。 -->
+        JOIN JSON_TABLE(COALESCE(JSON_EXTRACT(c.payload,'$.menus'),JSON_ARRAY()),'$[*]' COLUMNS(module_key VARCHAR(191) PATH '$.module',
+            terminal VARCHAR(191) PATH '$.terminal',role_label VARCHAR(240) PATH '$.role',entries JSON PATH '$.entries')) item
+        WHERE m.id=#{manifest} AND c.collection_key='design.reference' AND c.state &lt;&gt; 'WITHDRAWN' AND item.module_key=#{module}
+        ORDER BY item.terminal,item.role_label
+    </select>
+    <select id="references" resultType="bizatlas.v2.authority.application.DesignReferenceStore$Card">
+        SELECT <include refid="card"/> <include refid="membership"/>
+        WHERE <include refid="readable"/> AND (k.stable_id,v.version_no) IN
+        <foreach collection="exact" item="ref" open="(" separator="," close=")">
+            (#{ref.knowledgeId},#{ref.version})
+        </foreach>
+        ORDER BY k.stable_id
+    </select>
+</mapper>

@@ -11,6 +11,7 @@
 - [步骤 05 内容标准、证据、知识包及工程增量决策](docs/knowledge-standard/07-质量验证与技术交接.md#阶段决策与文件变更)
 - [第二阶段产品详细设计取舍与待确认事项](docs/product-design/12-设计取舍与阶段交接.md#决策记录)
 
+- [V2 隔离验收、一次性正式迁移及回退](docs/delivery/bizatlas-v2/MIGRATION_PLAN.md#切流预演与回退顺序)
 
 ## 步骤 09 优先级
 

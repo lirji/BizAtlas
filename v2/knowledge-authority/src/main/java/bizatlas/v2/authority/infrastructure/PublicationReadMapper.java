@@ -12,15 +12,21 @@ import org.apache.ibatis.annotations.Param;
 interface PublicationReadMapper {
     List<PublicationReadStore.Topic> topics(@Param("sequence") long sequence);
     String topic(@Param("sequence") long sequence, @Param("topic") String topic);
-    List<PublicationReadStore.Card> cards(@Param("sequence") long sequence, @Param("refs") List<ExactKnowledge> references);
+    List<PublicationReadStore.ModuleDependency> moduleDependencies(@Param("sequence") long sequence,
+                                                                   @Param("refs") List<ExactKnowledge> references);
+    List<PublicationReadStore.Card> cards(@Param("sequence") long sequence, @Param("refs") List<ExactKnowledge> references, @Param("channel") String channel);
     List<PublicationReadStore.Card> flows(@Param("sequence") long sequence, @Param("topic") String topic);
     PublicationReadStore.DomainTerm domain(@Param("sequence") long sequence, @Param("code") String code);
     List<PublicationReadStore.DomainTopic> domainTopics(@Param("sequence") long sequence, @Param("code") String code);
     List<PublicationReadStore.Card> domainCards(@Param("sequence") long sequence, @Param("code") String code);
-    PublicationReadStore.Entry entry(@Param("exact") ExactKnowledge exact);
-    String flowPresentation(@Param("exact") ExactKnowledge exact);
+    Long head(@Param("channel") String channel);
+    Long currentVersion(@Param("sequence") long sequence, @Param("id") String id, @Param("channel") String channel);
+    PublicationReadStore.Entry entry(@Param("exact") ExactKnowledge exact, @Param("channel") String channel);
+    String flowPresentation(@Param("exact") ExactKnowledge exact, @Param("channel") String channel);
+    String design(@Param("exact") ExactKnowledge exact, @Param("channel") String channel);
+    List<PublicationReadStore.Variation> variations(@Param("exact") ExactKnowledge exact, @Param("channel") String channel);
     String flowPresentations(@Param("sequence") long sequence);
-    List<PublicationReadStore.Relation> relations(@Param("exact") ExactKnowledge exact);
-    List<PublicationReadStore.Version> versions(@Param("id") String knowledgeId);
-    List<PublicationReadStore.ClaimSource> claimSources(@Param("exact") ExactKnowledge exact);
+    List<PublicationReadStore.Relation> relations(@Param("exact") ExactKnowledge exact, @Param("channel") String channel);
+    List<PublicationReadStore.Version> versions(@Param("id") String knowledgeId, @Param("channel") String channel);
+    List<PublicationReadStore.ClaimSource> claimSources(@Param("exact") ExactKnowledge exact, @Param("channel") String channel);
 }

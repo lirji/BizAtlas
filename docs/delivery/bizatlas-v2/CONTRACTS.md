@@ -142,12 +142,17 @@ python3 v2/scripts/aggregate-openapi.py \
 | 浏览器路径 | 权威数据与返回 |
 | --- | --- |
 | `GET /maps/{topic}?release={sequence}` | `atlas` 返回该探索发行的专题索引。具体专题返回业务领域、能力层级、系统模块、流程和关联专题。缺省发行从权威头指针读取。能力节点的 `stableKey` 沿用原深链接标识。有知识引用的节点必须匹配精确清单，撤回节点与其子树隐藏。`flowOptions=true` 附带可读流程的类别和默认顺序 |
+| `GET /releases/{sequence}/maps/{topic}/modules/{module}/dependencies` | 打开模块上下游时批量读取同版有效的 `REQUIRES` 关系，保留方向、强度、适用条件和原因。任一端撤回后关系收敛 |
 | `GET /releases/{sequence}/domains/{code}` | 按指定发行词表返回领域标题、定义、收录专题、已登记的规划缺口和可读的精确知识。当前授权及撤回规则与能力树一致。未知领域或发行返回 404 |
 | `GET /releases/{sequence}/search?q={keyword}` | 浏览器经同源会话使用参考搜索网关，要求 `knowledge.search.read` 和 `knowledge.membership.read`。复用该网关配额及权威复核，返回至多 25 个精确引用。流程页面从同版专题成员筛选可跳转流程 |
-| `GET /releases/{sequence}/knowledge/{id}/{version}` | 固定发行与版本的原始文本、有向关系、公开许可的陈述与来源及历史版本。流程可返回与正文对齐的图示、异常和教学。教学的引用须全在同一发行并可读 |
-| `GET /releases/{sequence}/knowledge/{id}/{version}/diff?baseRelease={sequence}&baseVersion={version}` | 同一知识两个精确版本的标题、摘要、范围与自有文本字段差异。两端在同一策略快照内复验 |
+| `GET /current/{id}?purpose={purpose}&release={sequence}` | 将缺省版本链接解析为当前用途、指定或最新发行中的精确成员。未找到可读成员时返回 404 |
+| `GET /releases/{sequence}/knowledge/{id}/{version}` | 固定发行与版本的正文、继承出处、有向关系、可公开来源、历史版本、结构示例及冻结媒体元数据。`representation=RAW` 仅返回自有正文。教学与原型引用只披露同用途发行中仍可读的精确成员 |
+| `GET /releases/{sequence}/knowledge/{id}/{version}/diff?baseRelease={sequence}&baseVersion={version}` | 同一知识两个精确版本的标题、摘要、范围与自有文本字段差异。两端在同一用途和策略快照内复验 |
+| `GET /releases/{sequence}/knowledge/{id}/{version}/media[/{asset}]` | 返回冻结媒体元数据或单个 PNG。素材 UUID、授权、精确发行成员和审核快照均须匹配，原图回传前比对 SHA-256。既有授权研读插图走同源 `/illustrations/{asset}`，由 Resource 验证 |
+| `GET /design` | 按 `purpose`、`release`、`kind`、`q`、`domain`、`cursor`、`module` 浏览原型、功能或角色菜单，返回可用于精确快览的同发行引用 |
+| `GET/POST /releases/{sequence}/maps/{topic}/system-pack?module={module}&purpose=RESEARCH` | GET 检查是否可用。POST 携带同源 CSRF，按精确模块、选集和适用条件预览或返回 JSON、Markdown 附件。预览及每次下载均重验全局管理角色、当前知识及来源授权、撤回和必要依赖 |
 
-权威 GET 以 `/api/v2/knowledge/reference/releases` 为根。地图对应 `/maps/{topic}`，领域百科对应 `/{sequence}/domains/{code}`，详情和对比对应 `/{sequence}/read/{id}/{version}` 及其 `/diff` 子路径。知识使用端保持探索用途。 [运行配置](LOCAL_RUNTIME.md#浏览器知识使用)
+地图和流程目录读取探索发行。详情、差异、媒体和设计读取接受 `EXPLORATION`、`RESEARCH`、`DESIGN_REFERENCE`、`SYSTEM_PLAN`、`FORMAL_REVIEW`，缺省为 `EXPLORATION`。前三个用途使用探索发行。`SYSTEM_PLAN` 及 `FORMAL_REVIEW` 使用正式发行且要求成员已正式发布。同发行号的两个通道独立解析，缺少正式材料时返回 404。权威路径以 `/api/v2/knowledge/reference/releases` 为根，详情使用 `/{sequence}/read/{id}/{version}`。地图和领域百科路径分别为 `/maps/{topic}` 和 `/{sequence}/domains/{code}`。 [运行配置](LOCAL_RUNTIME.md#浏览器知识使用)
 
 ## 本机参考网关
 

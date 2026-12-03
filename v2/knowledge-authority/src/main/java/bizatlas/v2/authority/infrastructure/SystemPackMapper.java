@@ -1,0 +1,23 @@
+package bizatlas.v2.authority.infrastructure;
+
+import java.util.List;
+import java.util.Set;
+
+import bizatlas.v2.authority.application.SystemPackStore;
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+
+/** 直接实现只读仓储端口，所有查询和权限数据边界维护在 Mapper XML。 */
+@Mapper
+interface SystemPackMapper extends SystemPackStore {
+    @Override Release release(@Param("workspace") long workspace, @Param("sequence") long sequence);
+    @Override String registeredPack(@Param("workspace") long workspace, @Param("id") String id, @Param("version") long version);
+    @Override String design(@Param("release") Release release);
+    @Override List<Card> cards(@Param("release") Release release);
+    @Override List<Facet> facets(@Param("release") Release release);
+    @Override List<Edge> edges(@Param("release") Release release);
+    @Override List<Body> bodies(@Param("release") Release release, @Param("versions") Set<Long> versions);
+    @Override List<Claim> claims(@Param("versions") Set<Long> versions);
+    @Override List<Evidence> evidence(@Param("workspace") long workspace, @Param("versions") Set<Long> versions,
+                                      @Param("relations") Set<Long> relations);
+}

@@ -37,7 +37,10 @@ export type SetMapContext = (patch: Record<string, string | null>, replace?: boo
 
 function KnowledgeLink({ reference, release, children }: { reference: Ref; release?: number; children: React.ReactNode }) {
   const location = useLocation();
-  return <Link to={refLink(reference, release)} state={{ fromMap: location.pathname + location.search }}>{children}</Link>;
+  const purpose = new URLSearchParams(location.search).get("purpose");
+  const target = refLink(reference, release);
+  const href = purpose ? target + (release ? "&" : "?") + "purpose=" + encodeURIComponent(purpose) : target;
+  return <Link to={href} state={{ fromMap: location.pathname + location.search }}>{children}</Link>;
 }
 
 function ModuleFacts({ module }: { module: ModuleSummary }) {

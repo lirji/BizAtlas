@@ -10,7 +10,13 @@ const TERMINAL: Record<string, string> = {
 };
 type Entry = ModuleOverview["menus"][number]["entries"][number];
 
-export function MenuReference({ menus, release }: { menus: ModuleOverview["menus"]; release?: number }) {
+export function MenuReference({ menus, release, linkFor, linkState }: {
+  menus: ModuleOverview["menus"];
+  release?: number;
+  linkFor?: (reference: Entry["ref"]) => string;
+  linkState?: Record<string, string>;
+}) {
+  const href = linkFor ?? ((reference: Entry["ref"]) => refLink(reference, release));
   return (
     <div className="menu-reference-grid">
       {menus.map((menu) => {
@@ -22,9 +28,9 @@ export function MenuReference({ menus, release }: { menus: ModuleOverview["menus
               {[...groups].map(([group, entries]) => group ? (
                 <li key={group}>
                   <strong>{group}</strong>
-                  <ul>{entries.map((entry) => <MenuEntry key={entry.path.join("/")} entry={entry} release={release} nested />)}</ul>
+                  <ul>{entries.map((entry) => <MenuEntry key={entry.path.join("/")} entry={entry} href={href(entry.ref)} linkState={linkState} nested />)}</ul>
                 </li>
-              ) : entries.map((entry) => <MenuEntry key={entry.path.join("/")} entry={entry} release={release} />))}
+              ) : entries.map((entry) => <MenuEntry key={entry.path.join("/")} entry={entry} href={href(entry.ref)} linkState={linkState} />))}
             </ul>
           </article>
         );
@@ -33,10 +39,12 @@ export function MenuReference({ menus, release }: { menus: ModuleOverview["menus
   );
 }
 
-function MenuEntry({ entry, release, nested = false }: { entry: Entry; release?: number; nested?: boolean }) {
+function MenuEntry({ entry, href, linkState, nested = false }: {
+  entry: Entry; href: string; linkState?: Record<string, string>; nested?: boolean;
+}) {
   return (
     <li>
-      <Link to={refLink(entry.ref, release)} aria-label={entry.path.join(" / ")}>
+      <Link to={href} state={linkState} aria-label={entry.path.join(" / ")}>
         <span>{entry.path.slice(nested ? 1 : 0).join(" / ")}</span><Icon name="chevron" size={14} />
       </Link>
     </li>

@@ -758,10 +758,12 @@ export function DesignPreview({
   sample,
   title,
   release,
+  purpose,
 }: {
   sample: DesignExample;
   title: string;
   release?: number;
+  purpose?: string;
 }) {
   const [selectedStep, setStep] = useState(0);
   const [selectedState, setState] = useState(0);
@@ -786,7 +788,8 @@ export function DesignPreview({
   const sampleAction = actions.find((action) => action.key === feedback);
   function designLink(exact: string) {
     const [id, version] = exact.split("@");
-    return refLink({ id, version: Number(version) }, release);
+    const path = refLink({ id, version: Number(version) }, release);
+    return purpose ? path + (release ? "&" : "?") + "purpose=" + encodeURIComponent(purpose) : path;
   }
   return (
     <section id="preview" className="article-section ux-preview">

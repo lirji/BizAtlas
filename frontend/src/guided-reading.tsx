@@ -7,12 +7,15 @@ import { Icon } from "./components/presentation";
 
 function LearningLinks({ links, release }: { links: LearningLink[]; release?: number }) {
   const location = useLocation();
+  const readingPurpose = new URLSearchParams(location.search).get("purpose");
   return <ul className="learning-links">
     {links.map(({ ref, title, purpose }) => {
       const [id, version] = ref.split("@");
+      const target = refLink({ id: id!, version: Number(version) }, release);
+      const href = readingPurpose ? target + (release ? "&" : "?") + "purpose=" + encodeURIComponent(readingPurpose) : target;
       return <li key={ref}>
         <span>{purpose}</span>
-        <Link to={refLink({ id: id!, version: Number(version) }, release)}
+        <Link to={href}
           state={{ ...location.state, fromMap: location.pathname + location.search }}>
           {title}<Icon name="arrow" size={14} />
         </Link>

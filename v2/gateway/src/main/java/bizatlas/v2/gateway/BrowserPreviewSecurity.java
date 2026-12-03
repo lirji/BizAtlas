@@ -48,6 +48,7 @@ class BrowserPreviewSecurity {
             @Value("${" + GOVERNANCE_ENABLED + ":false}") boolean governance,
             @Value("${" + READING_ENABLED + ":false}") boolean reading,
             @Value("${bizatlas.gateway.reference-routes-enabled:false}") boolean referenceRoutes,
+            @Value("${BIZATLAS_V2_WEB_RESEARCH_MEDIA_ENABLED:false}") boolean researchMedia,
             @Value("${server.address}") String address) {
         URI issuerUri = URI.create(issuer);
         boolean trustedIssuer = "https".equals(issuerUri.getScheme()) || insecure
@@ -70,6 +71,7 @@ class BrowserPreviewSecurity {
         if (reading) {
             scopes.add("knowledge.membership.read");
             if (referenceRoutes) scopes.add("knowledge.search.read");
+            if (referenceRoutes && researchMedia) scopes.add("resource.reference.read");
         }
         var registration = ClientRegistrations.fromIssuerLocation(issuer).registrationId(CLIENT).clientId(id).clientSecret(secret)
                 .clientAuthenticationMethod(ClientAuthenticationMethod.CLIENT_SECRET_BASIC).redirectUri(callback.toString())
@@ -109,6 +111,7 @@ class BrowserPreviewSecurity {
                     }
                     if (reading) {
                         exchanges.pathMatchers(HttpMethod.GET, ROOT + BrowserPublication.PREFIX + "/**").authenticated();
+                        exchanges.pathMatchers(HttpMethod.POST, BrowserSystemPack.PATH).authenticated();
                     }
                     exchanges.anyExchange().denyAll();
                 })

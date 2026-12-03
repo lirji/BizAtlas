@@ -44,7 +44,7 @@
 | 合计 | 0 | 0 | 0 | 1 | 47 | 6 | 0 | 54 |
 <!-- technology-summary:end -->
 
-54 项分母沿用，L3 为 1 项，L4 为 47 项，L5 为 6 项，L6 为 0 项。知识使用首批为 Gateway、Spring Security、Keycloak、MySQL、MyBatis 与 Playwright 补充精确发行、历史、授权和读侧撤回证据。正式依赖拓扑、全角色、并发容量及跨投影继续沿各单元原口径验收。 [知识使用](LOCAL_RUNTIME.md#浏览器知识使用) · [跨投影恢复](RECONCILIATION_VERIFICATION.md#浏览器发行事件跨投影恢复) · [专项进度](PROGRESS_STATE.md#核心技术集中验收)
+54 项分母沿用，L3 为 1 项，L4 为 47 项，L5 为 6 项，L6 为 0 项。知识使用首批为 Gateway、Spring Security、Keycloak、MySQL、MyBatis、前端和 Playwright 补充同源研究包、正式用途精确读、授权撤回和发行媒体字节完整性证据。正式依赖拓扑、全角色、并发容量及跨投影继续沿各单元原口径验收。 [知识使用收尾](LOCAL_RUNTIME.md#知识使用端收尾验收) · [跨投影恢复](RECONCILIATION_VERIFICATION.md#浏览器发行事件跨投影恢复) · [专项进度](PROGRESS_STATE.md#核心技术集中验收)
 
 ## 技术栈明细
 

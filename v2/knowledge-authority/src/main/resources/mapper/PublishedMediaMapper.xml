@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="bizatlas.v2.authority.infrastructure.PublishedMediaMapper">
+    <sql id="member">
+        FROM workspace w JOIN release_manifest m ON m.workspace_id=w.id
+        JOIN release_card rc ON rc.manifest_id=m.id
+        JOIN knowledge_item k ON k.id=rc.item_id AND k.workspace_id=w.id
+        JOIN knowledge_version v ON v.id=rc.version_id AND v.item_id=k.id
+    </sql>
+    <sql id="visible">
+        w.workspace_key='reference' AND m.channel=#{channel} AND m.sequence_no=#{exact.sequence}
+        AND k.stable_id=#{exact.knowledgeId} AND v.version_no=#{exact.version} AND v.state&lt;&gt;'WITHDRAWN'
+        AND (m.channel='EXPLORE' OR v.state='PUBLISHED')
+    </sql>
+    <sql id="review">
+        r.workspace_id=w.id AND r.knowledge_version_id=v.id AND r.status='RELEASED'
+    </sql>
+    <!-- 正文块取自发送审核时冻结的 payload，发行后的草稿修改不会进入读侧。 -->
+    <select id="snapshot" resultType="bizatlas.v2.authority.application.PublishedMediaStore$Snapshot">
+        SELECT v.id AS version_id,CAST(r.payload AS CHAR) AS payload,
+               CASE WHEN JSON_TYPE(r.asset_ids)='ARRAY' THEN JSON_LENGTH(r.asset_ids) END AS asset_count
+        <include refid="member"/>
+        LEFT JOIN editor_review r ON <include refid="review"/>
+        WHERE <include refid="visible"/>
+    </select>
+    <sql id="publishedImages">
+        <include refid="member"/>
+        JOIN editor_review r ON <include refid="review"/>
+        JOIN draft_illustration a ON a.workspace_id=r.workspace_id AND a.author_account_id=r.author_account_id
+          AND a.draft_id=r.draft_id AND JSON_TYPE(r.asset_ids)='ARRAY' AND JSON_CONTAINS(r.asset_ids,JSON_QUOTE(a.id),'$')
+        WHERE <include refid="visible"/>
+    </sql>
+    <!-- 每次取图都重新绑定审核快照的素材集合，避免串用先前或下一次修订的 UUID。 -->
+    <select id="images" resultType="bizatlas.v2.authority.application.PublishedMediaStore$Image">
+        SELECT a.id,a.caption,a.alt_text AS alt,a.reuse_code AS reuse,a.source_url,a.permission_note
+        <include refid="publishedImages"/> ORDER BY a.created_at,a.id
+    </select>
+    <select id="image" resultType="bizatlas.v2.authority.application.PublishedMediaStore$Binary">
+        SELECT a.id,a.caption,a.alt_text AS alt,a.reuse_code AS reuse,a.source_url,a.permission_note,
+               a.asset_sha,a.image_bytes AS bytes
+        <include refid="publishedImages"/> AND a.id=#{asset}
+    </select>
+</mapper>

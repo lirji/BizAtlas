@@ -58,7 +58,7 @@ flowchart LR
 
 独立浏览器知识管理以 Gateway 承载 OIDC 会话和 CSRF 检查。生产草稿正文、PNG 和许可由 Production 保存。Authority 按同一调用者读取指定工作修订和图片，在自身事务内落冻结审核、发行及撤回。作者审核历史读取保留精确审核和发行引用。 [运行验证](LOCAL_RUNTIME.md#浏览器知识管理)
 
-独立浏览器知识使用从 Gateway 进入。Authority 在同一个 MySQL 策略快照中选择探索发行、读取冻结地图、交叉核对精确成员，并投影正文、有效关系、可披露来源和历史版本。事务结束前复验当前策略修订。静态目录投影沿既有 Catalog 契约独立继续提供定版模块读取。 [知识使用契约](CONTRACTS.md#浏览器知识使用)
+独立浏览器知识使用从 Gateway 进入。Authority 按用途选择探索或正式发行，在同一 MySQL 策略快照中核对精确成员、冻结正文和继承、有效关系、可披露来源、媒体与历史版本，事务完成前复验策略修订。地图研究包的预览和下载调用同一权威授权和适用条件校验，正文继承沿用详情规则。产品设计原型、功能及角色菜单沿同一用途和精确引用读取。Catalog 独立提供固定发行的目录投影。 [知识使用契约](CONTRACTS.md#浏览器知识使用)
 
 ## 关键不变量
 
@@ -97,7 +97,7 @@ Gateway、独立模型进程、资源读流、搜索和图谱投影有清晰入�
 | 图谱同步、路径及推导 | Neo4j 重建拓扑时保留方向、稳定关系、端点版本。逐边回权威查当前许可和条件 | `GraphProjection`、`ProjectionAccess`、`GraphApi` | PLM 精确两跳和在线 2,661 关系实证。多跳影响、推荐及真实任务收益待验。 [图谱证据](GRAPH_VERIFICATION.md) |
 | 搜索分词与排名 | V1 MySQL ngram 加词表和业务规则，V2 SmartCN、BM25、稳定键平分排序。目录实验支持 Nomic kNN 与词法向量名次融合。助手可将最多 16 个已授权候选交给独立实验重排，逾时按搜索顺序复核权威证据 | `KnowledgeDiscovery`、`LuceneReferenceSearch`、`ElasticsearchReferenceSearch`、`PublishedKnowledgeSearch`、`RerankProvider` | R73 两引擎 BM25 前四 0/8，离线双字段落路径前四 1/8、Recall@75 62.5%，R81 新留出前四 0/4。R81 两道实际业务问题采用实验排序回传引用。 [比较](SEARCH_VERIFICATION.md#逐查询检索诊断) · [重排验收](ASSISTANT_VERIFICATION.md#模型提供方与实验重排) |
 | Graph RAG、问答与确定性规则 | 读取精确关系提供图谱解释；取证后按权限选择 Ollama 或显式授权的 DeepSeek，复查引用再出结果。本机模型可以选择允许列表中的一个只读工具，业务接口按调用者 scope 复验。财务与费用计算走精确十进制规则 | `GraphExplanation`、`ReferenceAnswer`、`DeepSeekAssistantModel`、`AssistantReadTools`、`ReferenceFormula`、`McpStdioRuntime` | 图谱解释、十五项公式、追问历史有既有回执。R81 实测模型选择知识搜索、OIDC 浏览器取证与构拟 DeepSeek 费用计量。图谱多路融合、真实任务质量和账单待验。 [AI 验收](ASSISTANT_VERIFICATION.md) |
-| 分布式链路追踪与灰度恢复 | W3C 上下文贯穿网关与目录 HTTP，OTLP 可回查 503。灰度切换和写权回退沿独立验收，已做隔离快照、应用和依赖回放 | `v2/observability/`、Gateway/Catalog YAML、`run-local.py` | 当前实测 HTTP 父子跨度及 Loki 与 Tempo 的目录事件回查。异步消息与全链路、正式发布窗口尚待验。 [追踪](OBSERVABILITY_VERIFICATION.md) · [切换计划](MIGRATION_PLAN.md#切流预演与回退顺序) |
+| 分布式链路追踪与切换回退 | W3C 上下文贯穿网关与目录 HTTP，OTLP 可回查 503。一次性切换和唯一写入权回退沿隔离验收，已做隔离快照、应用和依赖回放 | `v2/observability/`、Gateway/Catalog YAML、`run-local.py` | 当前实测 HTTP 父子跨度及 Loki 与 Tempo 的目录事件回查。异步消息与全链路、正式发布窗口尚待验。 [追踪](OBSERVABILITY_VERIFICATION.md) · [切换计划](MIGRATION_PLAN.md#切流预演与回退顺序) |
 | 已使用的设计模式 | 存储通过统一接口选择本地或 S3，搜索通过 provider 选择 MySQL/ES/Lucene，HTTP 和持久化适配边界由领域端口保护 | `StorageProvider`、`SearchProvider`、`MembershipRepository`、`GovernanceRepository` | 三种搜索提供器和两类存储有真实回执。规则流水按既有业务谓词及用例组织，模式适用性以可读实现为依据。 [搜索](SEARCH_VERIFICATION.md) · [素材](RESOURCE_VERIFICATION.md) |
 
 ### 用业务任务阅读实现

@@ -1,6 +1,6 @@
 # BizAtlas · V2.0 架构升级
 
-- 当前任务《业务迁移集中收尾与任务闭环》来自 `/Users/liruijun/Downloads/writing-block (10).md`。分支 `feat/v2-business-migration-closure`。能力树 `9d43847` 和流程 `2409097` 已合入 `main`，V1 与 V2 CI 通过。R81 隔离浏览器及同一发行撤回的 Search、Graph 原位点复验通过，日志及回执在 `.runtime/bizatlas-v2/business-closure/`。当前业务统计 3/10/5。沿[逐项验收与依赖](docs/delivery/bizatlas-v2/PROGRESS_STATE.md#业务迁移集中收尾)接续地图知识包、知识详情的媒体与用途。隔离 R81 正式发行头为 0，正式用途验收需要授权基线。V1 日常入口 `15173` 已回读 R81，正式切换及不可逆操作待确认。保留用户 `.idea/` 及本轮运行证据。
+- 当前任务《剩余业务迁移持续执行》与最终策略 `/Users/liruijun/Downloads/writing-block (11).md`。沿 `feat/v2-business-migration-closure` 接续 `a992af3`。地图、知识详情及设计参考通过 T1–T3，回执见[知识使用收尾](docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#知识使用端收尾验收)。图片替换的 Production 隔离验证及浏览器回执另按[迁移台账](docs/delivery/bizatlas-v2/PROGRESS_STATE.md#产品业务迁移统计)记入，随后处理版本精确基准及其余治理。沿[正式策略](docs/delivery/bizatlas-v2/MIGRATION_PLAN.md#切流预演与回退顺序)持续，V1 `15173` 承担唯一正式写入，切换与不可逆操作待批准。保留 `.idea/` 和验证证据。
 
 - 当前任务《V2 剩余业务迁移与正式验收》来自最新六张图及 `/Users/liruijun/Downloads/writing-block (9).md`。从 `65c2e71` 在 `feat/v2-knowledge-use-migration` 接续。采用个人架构规范的业务建模、持久化、接口、并发及发布章节。知识使用首批通过隔离 R81 MySQL、Keycloak、Gateway 和 Chromium 验收，包含地图、能力树、流程、精确详情、历史差异、撤回、失权和停机。证据为 `.runtime/bizatlas-v2/knowledge-use/browser-delivery.log` 及 `browser-4a107dea/`。Authority 追踪与依赖修正已通过同一浏览器读取的父子 Span，见 `browser-trace-proof.log`。默认及 V2 前端构建、Java 错误门禁、V2 全量 Maven（含实际 MySQL 对账，18 项）通过。按 [业务迁移矩阵](docs/delivery/bizatlas-v2/PROGRESS_STATE.md#产品业务迁移统计) 接续结构化详情、媒体、跨投影撤回、生产治理和正式门禁。V1 R81 继续承接日常入口。`.idea/` 为用户文件。正式切换及不可逆迁移仍待确认。
 

@@ -11,6 +11,9 @@ on:
       - "backend/src/main/java/bizatlas/formula/**"
       - "backend/src/main/java/bizatlas/projectcontext/**"
       - "knowledge-data/product-design/map-presentations.json"
+      - "knowledge-data/releases.json"
+      - "knowledge-data/packages/**"
+      - "docs/technical-design/verification/订单列表结构化示例.json"
       - ".github/workflows/bizatlas-v2-ci.yml"
   pull_request:
     paths:
@@ -22,6 +25,9 @@ on:
       - "backend/src/main/java/bizatlas/formula/**"
       - "backend/src/main/java/bizatlas/projectcontext/**"
       - "knowledge-data/product-design/map-presentations.json"
+      - "knowledge-data/releases.json"
+      - "knowledge-data/packages/**"
+      - "docs/technical-design/verification/订单列表结构化示例.json"
       - ".github/workflows/bizatlas-v2-ci.yml"
 
 permissions:

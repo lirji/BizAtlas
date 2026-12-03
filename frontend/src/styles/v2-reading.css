@@ -86,4 +86,8 @@
     align-items: flex-start;
     gap: var(--space-8);
   }
+
+  .v2-design-toolbar form {
+    flex-basis: 100%;
+  }
 }

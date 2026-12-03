@@ -66,6 +66,19 @@
     </dependencies>
     <build>
         <resources>
+            <resource>
+                <directory>${project.basedir}/../../docs/technical-design</directory>
+                <targetPath>contract</targetPath>
+                <includes><include>verification/订单列表结构化示例.json</include></includes>
+            </resource>
+            <resource>
+                <directory>${project.basedir}/../../knowledge-data</directory>
+                <targetPath>seed</targetPath>
+                <includes>
+                    <include>releases.json</include>
+                    <include>packages/*.json</include>
+                </includes>
+            </resource>
             <resource><directory>src/main/resources</directory></resource>
             <resource>
                 <directory>${project.basedir}/../../knowledge-data/product-design</directory>

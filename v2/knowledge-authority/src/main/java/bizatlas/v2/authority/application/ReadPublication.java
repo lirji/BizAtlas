@@ -19,6 +19,7 @@ import bizatlas.v2.authority.application.PublicationReadStore.Card;
 import bizatlas.v2.authority.application.PublicationReadStore.Topic;
 import bizatlas.v2.authority.domain.ExactKnowledge;
 import bizatlas.v2.authority.domain.IdentitySubject;
+import bizatlas.v2.authority.domain.ReadingPurpose;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.JsonNode;
@@ -31,21 +32,32 @@ public class ReadPublication {
     private static final String ATLAS = "atlas";
     private static final String FLOW = "FLOW";
     private static final String PLANNED = "PLANNED";
+    private static final String READABLE_MODULE = "READABLE";
+    private static final String UNREADABLE_MODULE = "NO_READABLE_REFERENCE";
     private static final String SEMICOLON = "SEMICOLON";
     private final VerifyMembership policy;
     private final MembershipRepository membership;
     private final PublicationReadStore store;
     private final ObjectMapper json;
     private final JsonNode legacyFlows;
+    private final JsonNode legacyOrderDesign;
+    private final PublicationBody bodies;
+    private final ReadPublishedMedia media;
 
-    ReadPublication(VerifyMembership policy, MembershipRepository membership, PublicationReadStore store, ObjectMapper json) throws IOException {
+    ReadPublication(VerifyMembership policy, MembershipRepository membership, PublicationReadStore store, ObjectMapper json,
+                    PublicationBody bodies, ReadPublishedMedia media) throws IOException {
         this.policy = policy;
         this.membership = membership;
         this.store = store;
         this.json = json;
+        this.bodies = bodies;
+        this.media = media;
         // 旧发行尚未冻结部分流程图示，兼容 V1 已存在的精确版本规格。
         try (var input = new ClassPathResource("seed/product-design/map-presentations.json").getInputStream()) {
             legacyFlows = json.readTree(input).path("flows");
+        }
+        try (var input = new ClassPathResource("contract/verification/订单列表结构化示例.json").getInputStream()) {
+            legacyOrderDesign = json.readTree(input);
         }
     }
 
@@ -54,6 +66,26 @@ public class ReadPublication {
         return policy.protect(subject, () -> {
             Long selected = sequence == null ? membership.headSequence() : sequence;
             return selected == null ? null : loadMap(selected, topic, includeFlowOptions);
+        });
+    }
+
+    /** 仅在模块依赖面板打开时读取，模块范围只能取自本次探索发行的冻结目录。 */
+    public VerifyMembership.Read<List<ModuleDependency>> moduleDependencies(IdentitySubject subject, long sequence, String topic, String module) {
+        ExactKnowledge.parseReference(sequence, module + "@1");
+        return policy.protect(subject, () -> {
+            String catalog = store.topic(sequence, topic);
+            if (catalog == null) return null;
+            var selected = json.readTree(catalog).path("moduleGroups").valueStream()
+                    .flatMap(group -> group.path("modules").valueStream())
+                    .filter(item -> module.equals(item.path("key").asText())).findFirst().orElse(null);
+            if (selected == null) return null;
+            var references = selected.path("refs").valueStream()
+                    .map(ref -> ExactKnowledge.parseReference(sequence, ref.asText())).distinct().toList();
+            return store.moduleDependencies(sequence, references).stream().map(edge -> new ModuleDependency(
+                    new ExactKnowledge(sequence, edge.id(), edge.version()),
+                    new ExactKnowledge(sequence, edge.sourceId(), edge.sourceVersion()), edge.sourceTitle(),
+                    new ExactKnowledge(sequence, edge.targetId(), edge.targetVersion()), edge.targetTitle(), edge.reason(),
+                    edge.strength(), edge.conditions() == null ? null : json.readTree(edge.conditions()))).toList();
         });
     }
 
@@ -77,27 +109,41 @@ public class ReadPublication {
         });
     }
 
-    /** 详情与同页引用共享同一快照，历史链接也要仍可读。 */
-    public VerifyMembership.Read<Detail> detail(IdentitySubject subject, ExactKnowledge exact) {
+    /** 缺省链接先解析目标用途的提交头，再选择清单上的精确成员。 */
+    public VerifyMembership.Read<ExactKnowledge> current(IdentitySubject subject, String id, Long sequence, ReadingPurpose purpose) {
         return policy.protect(subject, () -> {
-            var entry = store.entry(exact);
-            if (entry == null) return null;
-            var body = json.readTree(entry.body());
-            var sections = textSections(body);
-            var relations = store.relations(exact).stream().map(row -> new Related(row.type(), row.reason(),
-                    json.readTree(row.conditions() == null ? "{}" : row.conditions()), row.strength(),
-                    row.id(), row.version(), row.title(), row.outgoing())).toList();
-            return new Detail(exact, entry.type(), entry.title(), entry.summary(), entry.scope(), sections,
-                    FLOW.equals(entry.type()) ? flow(exact, sections, relations) : null, relations,
-                    store.versions(exact.knowledgeId()), claims(exact));
+            Long selected = sequence == null ? store.head(purpose.channel()) : sequence;
+            if (selected == null) return null;
+            Long version = store.currentVersion(selected, id, purpose.channel());
+            return version == null ? null : new ExactKnowledge(selected, id, version);
         });
     }
 
-    /** 两个精确版本都在当前授权下可读时，才返回原始文本字段差异。 */
-    public VerifyMembership.Read<List<Change>> compare(IdentitySubject subject, ExactKnowledge current, ExactKnowledge base) {
+    /** 固定用途、精确版本、继承、媒体及历史均采用同一策略快照。 */
+    public VerifyMembership.Read<Detail> detail(IdentitySubject subject, ExactKnowledge exact, ReadingPurpose purpose, boolean raw) {
         return policy.protect(subject, () -> {
-            var after = store.entry(current);
-            var before = store.entry(base);
+            String channel = purpose.channel();
+            var entry = store.entry(exact, channel);
+            if (entry == null) return null;
+            var body = bodies.read(exact, entry, channel, raw);
+            var relations = store.relations(exact, channel).stream().map(row -> new Related(row.type(), row.reason(),
+                    json.readTree(row.conditions() == null ? "{}" : row.conditions()), row.strength(),
+                    row.id(), row.version(), row.title(), row.outgoing())).toList();
+            String source = store.design(exact, channel);
+            var design = source == null ? json.createObjectNode() : json.readTree(source);
+            return new Detail(exact, entry.type(), entry.title(), entry.summary(), entry.scope(), body.fields(),
+                    FLOW.equals(entry.type()) ? flow(exact, body.fields(), relations, channel) : null, relations,
+                    store.versions(exact.knowledgeId(), channel), claims(exact, channel), purpose.code(), entry.lifecycle(),
+                    body.inherited(), body.partial(), designExample(exact, channel, design.path("structured")),
+                    purpose.formal() ? null : researchIllustration(design.path("illustration")), media.readSnapshot(exact, purpose));
+        });
+    }
+
+    /** 两个精确版本在指定用途下均可读时，才返回原始文本字段差异。 */
+    public VerifyMembership.Read<List<Change>> compare(IdentitySubject subject, ExactKnowledge current, ExactKnowledge base, ReadingPurpose purpose) {
+        return policy.protect(subject, () -> {
+            var after = store.entry(current, purpose.channel());
+            var before = store.entry(base, purpose.channel());
             if (after == null || before == null) return null;
             var previous = comparable(before);
             var next = comparable(after);
@@ -106,6 +152,50 @@ public class ReadPublication {
             return paths.stream().filter(path -> !Objects.equals(previous.get(path), next.get(path)))
                     .map(path -> new Change(path, previous.get(path), next.get(path))).toList();
         });
+    }
+
+    /** 结构化原型只公开同用途发行能够解析的精确功能、规则和指标链接。 */
+    private JsonNode designExample(ExactKnowledge exact, String channel, JsonNode input) {
+        if ("ux.order.list".equals(exact.knowledgeId()) && exact.version() == 1) input = legacyOrderDesign;
+        if (!input.isObject()) return null;
+        var edges = Map.of("references", "", "rules", "ref", "metrics", "metricRef", "actions", "functionRef");
+        var refs = new LinkedHashSet<String>();
+        for (var field : edges.entrySet()) {
+            for (var node : input.path(field.getKey())) {
+                String value = designReference(node, field.getValue());
+                if (value != null) refs.add(value);
+            }
+        }
+        var visible = new LinkedHashSet<String>();
+        store.cards(exact.sequence(), refs.stream().map(ref -> ExactKnowledge.parseReference(exact.sequence(), ref)).toList(), channel)
+                .forEach(card -> visible.add(card.key()));
+        var output = (ObjectNode) input.deepCopy();
+        for (var field : edges.entrySet()) {
+            if (!output.path(field.getKey()).isArray()) continue;
+            if ("actions".equals(field.getKey())) {
+                for (var node : output.path("actions")) {
+                    if (node.isObject() && !visible.contains(designReference(node, field.getValue()))) {
+                        ((ObjectNode) node).remove(field.getValue());
+                    }
+                }
+            } else {
+                var list = output.putArray(field.getKey());
+                for (var node : input.path(field.getKey())) {
+                    if (visible.contains(designReference(node, field.getValue()))) list.add(node);
+                }
+            }
+        }
+        return output;
+    }
+
+    private static String designReference(JsonNode node, String field) {
+        return (field.isEmpty() ? node : node.path(field)).asText(null);
+    }
+
+    private static ResearchIllustration researchIllustration(JsonNode source) {
+        if (!"ORIGINAL".equals(source.path("provenance").asText())
+                || !"AUTHORIZED_RESEARCH".equals(source.path("reuse").asText())) return null;
+        return new ResearchIllustration(source.path("assetId").asText(), source.path("title").asText(), source.path("alt").asText());
     }
 
     private Map<String, String> comparable(PublicationReadStore.Entry entry) {
@@ -117,9 +207,9 @@ public class ReadPublication {
         return result;
     }
 
-    private List<Claim> claims(ExactKnowledge exact) {
+    private List<Claim> claims(ExactKnowledge exact, String channel) {
         var claims = new LinkedHashMap<String, Claim>();
-        for (var row : store.claimSources(exact)) {
+        for (var row : store.claimSources(exact, channel)) {
             var claim = claims.computeIfAbsent(row.claimKey(), key -> new Claim(key, row.text(), row.level(), new ArrayList<>()));
             if (row.url() != null) claim.sources().add(new Source(row.title(), row.url(), row.locator()));
         }
@@ -157,8 +247,19 @@ public class ReadPublication {
                     Card match = visible.get(ref.asText());
                     if (match != null) cards.add(match);
                 }
-                if (!cards.isEmpty()) modules.add(new Module(module.path("key").asText(), module.path("title").asText(),
-                        module.path("domain").asText(), cards));
+                String definition = module.path("definition").asText(null);
+                String description = definition;
+                if (description == null && !cards.isEmpty()) {
+                    description = cards.stream().filter(card -> "CAPABILITY".equals(card.type())).findFirst()
+                            .orElse(cards.getFirst()).summary();
+                }
+                String availability = !cards.isEmpty() ? READABLE_MODULE
+                        : module.path("refs").isEmpty() ? PLANNED : UNREADABLE_MODULE;
+                modules.add(new Module(module.path("key").asText(), module.path("title").asText(),
+                        module.path("domain").asText(), cards, description, definition, availability,
+                        module.path("objects").valueStream().map(JsonNode::asText).toList(),
+                        module.path("lifecycle").valueStream().map(JsonNode::asText).toList(),
+                        module.path("gaps").valueStream().map(JsonNode::asText).toList()));
             }
             if (!modules.isEmpty()) groups.add(new ModuleGroup(group.path("title").asText(), modules));
         }
@@ -229,10 +330,10 @@ public class ReadPublication {
     }
 
     /** 提供与正文一致的图示及教学。引用和讲解先经过同发行权威过滤。 */
-    private Flow flow(ExactKnowledge exact, Map<String, String> sections, List<Related> relations) {
+    private Flow flow(ExactKnowledge exact, Map<String, String> sections, List<Related> relations, String channel) {
         String original = sections.getOrDefault("steps", "");
         String exceptions = sections.getOrDefault("branches", "");
-        String stored = store.flowPresentation(exact);
+        String stored = store.flowPresentation(exact, channel);
         JsonNode teaching = stored == null ? json.createObjectNode() : json.readTree(stored);
         String key = exact.knowledgeId() + "@" + exact.version();
         JsonNode layout = presentation(teaching.path("presentation"), key);
@@ -260,7 +361,7 @@ public class ReadPublication {
         var relationIndex = new HashMap<String, Related>();
         relations.forEach(peer -> relationIndex.put(peer.id() + "@" + peer.version(), peer));
         var notes = teaching.path("notes");
-        var guideCards = guideCards(exact.sequence(), notes);
+        var guideCards = guideCards(exact.sequence(), notes, channel);
         var steps = new ArrayList<Step>();
         for (int i = 0; i < execution.length; i++) {
             var step = (ObjectNode) layoutSteps.path(i);
@@ -291,7 +392,7 @@ public class ReadPublication {
         return frozen.isObject() ? frozen : legacyFlows.path(key);
     }
 
-    private Map<String, Card> guideCards(long sequence, JsonNode notes) {
+    private Map<String, Card> guideCards(long sequence, JsonNode notes, String channel) {
         var references = new LinkedHashSet<String>();
         for (var note : notes) {
             for (var link : note.path("links")) {
@@ -299,7 +400,7 @@ public class ReadPublication {
             }
         }
         var visible = new HashMap<String, Card>();
-        store.cards(sequence, references.stream().map(key -> ExactKnowledge.parseReference(sequence, key)).toList())
+        store.cards(sequence, references.stream().map(key -> ExactKnowledge.parseReference(sequence, key)).toList(), channel)
                 .forEach(card -> visible.put(card.key(), card));
         return visible;
     }
@@ -330,9 +431,16 @@ public class ReadPublication {
     public record Domain(String key, String title, String definition, List<Node> nodes) {}
     public record Node(String key, String title, String level, String definition, Card card, List<Node> children, String stableKey) {}
     public record ModuleGroup(String title, List<Module> modules) {}
-    public record Module(String key, String title, String domain, List<Card> cards) {}
+    public record Module(String key, String title, String domain, List<Card> cards, String description, String definition,
+                         String availability, List<String> objects, List<String> lifecycle, List<String> gaps) {}
+    public record ModuleDependency(ExactKnowledge reference, ExactKnowledge source, String sourceTitle,
+                                   ExactKnowledge target, String targetTitle, String reason,
+                                   String strength, JsonNode conditions) {}
     public record Detail(ExactKnowledge reference, String type, String title, String summary, String scope, Map<String, String> sections,
-                         Flow flow, List<Related> relations, List<PublicationReadStore.Version> versions, List<Claim> claims) {}
+                         Flow flow, List<Related> relations, List<PublicationReadStore.Version> versions, List<Claim> claims,
+                         String purpose, String lifecycle, Map<String, ExactKnowledge> inherited, boolean partial,
+                         JsonNode designExample, ResearchIllustration researchIllustration, ReadPublishedMedia.Media authoredContent) {}
+    public record ResearchIllustration(String assetId, String title, String alt) {}
     public record Claim(String key, String text, String level, List<Source> sources) {}
     public record Source(String title, String url, String locator) {}
     public record Change(String path, String before, String after) {}

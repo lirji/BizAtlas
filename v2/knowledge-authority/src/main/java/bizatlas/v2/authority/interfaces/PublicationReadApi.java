@@ -4,8 +4,11 @@ import java.util.List;
 
 import bizatlas.contract.error.ValidationException;
 import bizatlas.v2.authority.application.ReadPublication;
+import bizatlas.v2.authority.application.ReadPublishedMedia;
 import bizatlas.v2.authority.application.VerifyMembership;
 import bizatlas.v2.authority.domain.ExactKnowledge;
+import bizatlas.v2.authority.domain.KnowledgeErrorCode;
+import bizatlas.v2.authority.domain.ReadingPurpose;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessException;
@@ -46,18 +49,44 @@ class PublicationReadApi {
         return confirmed(read.map(AuthorityApi.identity(user), selected, topic, flowOptions));
     }
 
+    /** 读取专题冻结目录所选模块的当前可读依赖，两端保留相同发行的精确版本。 */
+    @GetMapping(AuthorityApi.ROOT + "/{sequence}/maps/{topic:[a-z0-9][a-z0-9-]{0,79}}/modules/{module}/dependencies")
+    ResponseEntity<List<ReadPublication.ModuleDependency>> moduleDependencies(@AuthenticationPrincipal Jwt user,
+            @PathVariable String sequence, @PathVariable String topic, @PathVariable String module) {
+        return confirmed(read.moduleDependencies(AuthorityApi.identity(user), ExactKnowledge.parseNumber(sequence), topic, module));
+    }
+
+    /** 缺省知识链接在指定用途的发行内定位精确版本。 */
+    @GetMapping(AuthorityApi.ROOT + "/current/{id}")
+    ResponseEntity<ExactKnowledge> current(@AuthenticationPrincipal Jwt user, @PathVariable String id,
+                                          @RequestParam(required = false) String release,
+                                          @RequestParam(required = false) String purpose) {
+        Long selected = release == null ? null : ExactKnowledge.parseNumber(release);
+        new ExactKnowledge(1, id, 1);
+        return confirmed(read.current(AuthorityApi.identity(user), id, selected, ReadingPurpose.parse(purpose)));
+    }
+
     @GetMapping(AuthorityApi.ROOT + "/{sequence}/read/{id}/{version}")
     ResponseEntity<ReadPublication.Detail> detail(@AuthenticationPrincipal Jwt user, @PathVariable String sequence,
-                                                   @PathVariable String id, @PathVariable String version) {
-        return confirmed(read.detail(AuthorityApi.identity(user), ExactKnowledge.parse(sequence, id, version)));
+                                                   @PathVariable String id, @PathVariable String version,
+                                                   @RequestParam(required = false) String purpose,
+                                                   @RequestParam(defaultValue = "RESOLVED") String representation) {
+        boolean raw = switch (representation) {
+            case "RAW" -> true;
+            case "RESOLVED" -> false;
+            default -> throw new ValidationException(KnowledgeErrorCode.INVALID_REPRESENTATION);
+        };
+        return confirmed(read.detail(AuthorityApi.identity(user), ExactKnowledge.parse(sequence, id, version),
+                ReadingPurpose.parse(purpose), raw));
     }
 
     @GetMapping(AuthorityApi.ROOT + "/{sequence}/read/{id}/{version}/diff")
     ResponseEntity<List<ReadPublication.Change>> compare(@AuthenticationPrincipal Jwt user, @PathVariable String sequence,
                                                          @PathVariable String id, @PathVariable String version,
-                                                         @RequestParam String baseRelease, @RequestParam String baseVersion) {
+                                                         @RequestParam String baseRelease, @RequestParam String baseVersion,
+                                                         @RequestParam(required = false) String purpose) {
         return confirmed(read.compare(AuthorityApi.identity(user), ExactKnowledge.parse(sequence, id, version),
-                ExactKnowledge.parse(baseRelease, id, baseVersion)));
+                ExactKnowledge.parse(baseRelease, id, baseVersion), ReadingPurpose.parse(purpose)));
     }
 
     private static <T> ResponseEntity<T> confirmed(VerifyMembership.Read<T> result) {
@@ -71,7 +100,7 @@ class PublicationReadApi {
     }
 
     /** 无法完成数据库或冻结资料的读校验时禁止返回旧投影。 */
-    @ExceptionHandler({DataAccessException.class, TransactionException.class, JacksonException.class})
+    @ExceptionHandler({DataAccessException.class, TransactionException.class, JacksonException.class, ReadPublishedMedia.Unavailable.class})
     ResponseEntity<Void> unavailable(RuntimeException failure) {
         LOGGER.warn("知识使用权威读取失败, failure={}", failure.getClass().getSimpleName());
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).cacheControl(CacheControl.noStore()).build();

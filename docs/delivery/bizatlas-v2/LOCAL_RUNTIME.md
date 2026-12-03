@@ -101,6 +101,14 @@ Chromium 以 1360 和 390 像素视口验证隔离 R81 副本。作者新建草�
 
 最终日志 `.runtime/bizatlas-v2/business-closure/browser-flow-recheck.log`，相关桌面和窄屏截图位于同目录 `browser-65cc1e43/`。V2 Maven 18 项测试通过，受改动的制品重新打包及静态门禁通过。默认和 V2 前端构建通过，V1 能力树、流程及搜索四条回归通过。搜索证据覆盖业务跳转与故障恢复，独立质量评估继续使用既有基线。 [验收索引](TECH_ACCEPTANCE.md) · [搜索评估](SEARCH_VERIFICATION.md)
 
+### 知识使用端收尾验收
+
+从 `/map/:topic` 进入模块，按分组和关键字筛选并打开概览。模块上下游在打开相应标签时从同一探索发行读取。地图研究包由有权管理员预览并下载 Markdown 或 JSON，读者可以浏览地图。普通读者、缺 CSRF、撤回的依赖或失权的来源分别由同源会话和权威策略处理。下载每次复核时变条件。保留同发行快览、精确知识链接、词表、历史和返回上下文。
+
+知识详情支持继承字段及精确出处、原始正文、关系、历史对比、结构化示例和冻结媒体。`/design` 以同一用途和授权浏览页面原型、系统功能及角色菜单，支持筛选、精确快览和深链。启用 `BIZATLAS_V2_WEB_RESEARCH_MEDIA_ENABLED=true` 时，参考网关可使用 `resource.reference.read` 转发既有研读插图。新发行作者 PNG 由 Authority 读取其审核冻结快照。
+
+最终联合验收采用隔离 R81 MySQL、Keycloak、真实 V2 Gateway、Authority 和 Chromium。R53 检查条件依赖，R9 检查角色菜单，R81 检查目录分页、窄屏和精确导航。用独立的正式发行验收数据核对同号探索和正式隔离、继承及原文差异、冻结 PNG 字节摘要、错发行、授权变化及撤回。正式库继续由 V1 承接。Maven 定向打包及 9 项单元测试、V1 默认和 V2 前端构建、静态设计与错误码门禁通过。联合日志为 `.runtime/bizatlas-v2/business-closure/knowledge-use-browser-release-candidate.log`，截图在同目录 `knowledge-use-a7885fc3/`，正式继承接口回执为 `knowledge-use-shared-resolver-http-final.log`。最后新增的模块依赖及旧地址使用 `knowledge-use-map-dependencies-browser.log` 和 `knowledge-use-map-alias-browser.log` 定向复验。 [业务矩阵](PROGRESS_STATE.md#产品业务迁移统计) · [知识使用契约](CONTRACTS.md#浏览器知识使用)
+
 ## 助手启动与故障回放
 
 在七服务模式真实启动并就绪。相同 JWT 由网关和助手校验，未绑定主体由知识权威拒绝。一次 R81 PLM 图谱答复经过实际 Ollama，并额外等待一个有界的演练延迟。请求历时 14.57 秒，只调用一次模型，返回两条带引用的实际关系。

@@ -4,6 +4,7 @@
 
 | 版本 | 变更入口 |
 | --- | --- |
+| V2.0 知识使用端收尾 | [地图授权研究包、正式用途详情及产品设计参考](docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#知识使用端收尾验收) · [单写者切换策略](docs/delivery/bizatlas-v2/MIGRATION_PLAN.md#切流预演与回退顺序) |
 | V2.0 发行撤回跨投影复验 | [同一发行、撤回及原位点续读](docs/delivery/bizatlas-v2/RECONCILIATION_VERIFICATION.md#同一次发行及撤回的跨投影水位) |
 | V2.0 业务流程收尾 | [分类、图式、历史、教学及搜索跳转](docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#业务流程收尾验收) |
 | V2.0 业务能力树收尾 | [筛选、精确预览、领域百科与历史恢复](docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#能力树收尾验收) · [集中收尾台账](docs/delivery/bizatlas-v2/PROGRESS_STATE.md#业务迁移集中收尾) |

@@ -1,7 +1,8 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Checkbox, Modal, Radio } from "antd";
-import { Link } from "react-router";
-import { refLink, researchPackRequest, useRead } from "./api";
+import { Link, useLocation } from "react-router";
+import { ApiProblem, refLink, researchPackRequest, useRead } from "./api";
 import type { Edge, ModuleOverview, Session, Summary } from "./contracts";
 
 const ISSUE: Record<string, string> = {
@@ -23,15 +24,54 @@ interface Preview {
   menus: ModuleOverview["menus"];
 }
 
+type PackModule = Pick<ModuleOverview, "key" | "title"> & Partial<Pick<ModuleOverview, "counts" | "menus">>;
+type PackTransport = "v1" | "v2";
+const PACK_UNAVAILABLE = "知识包暂时无法生成，请稍后重试。";
+
+async function requestV2Pack(endpoint: string, selection: Record<string, unknown>) {
+  const response = await fetch("/api/v2/web/session", { cache: "no-store" });
+  if (!response.ok) throw new ApiProblem(response.status, "PACK_SESSION_UNAVAILABLE", PACK_UNAVAILABLE);
+  const { headerName, csrfToken } = await response.json();
+  const result = await fetch(endpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", [headerName]: csrfToken },
+    body: JSON.stringify(selection),
+    cache: "no-store",
+  });
+  if (!result.ok) {
+    const problem = await result.json().catch(() => ({}));
+    throw new ApiProblem(result.status, problem.code || "PACK_REQUEST_FAILED", problem.detail || PACK_UNAVAILABLE);
+  }
+  return result;
+}
+
 export function SystemPackExport({
-  module, topic, release, labels,
+  module, topic, release, labels, transport = "v1",
 }: {
-  module: ModuleOverview;
+  module: PackModule;
   topic: string;
   release: number;
   labels: string[][];
+  transport?: PackTransport;
 }) {
-  const { data: session } = useRead<Session>("/session");
+  const location = useLocation();
+  const linkState = transport === "v2" ? { fromReading: location.pathname + location.search + location.hash } : undefined;
+  const { data: session } = useRead<Session>("/session", transport === "v1");
+  const query = new URLSearchParams({ module: module.key, purpose: "RESEARCH" });
+  const endpoint = transport === "v2"
+    ? "/api/v2/web/reading/releases/" + release + "/maps/" + encodeURIComponent(topic) + "/system-pack?" + query
+    : "/maps/" + encodeURIComponent(topic) + "/system-pack?" + new URLSearchParams({
+      module: module.key, release: String(release), purpose: "RESEARCH", workspace: session?.activeWorkspace || "",
+    });
+  const available = useQuery({
+    queryKey: ["v2-pack-available", endpoint], enabled: transport === "v2", retry: false, gcTime: 0, staleTime: 0,
+    queryFn: async ({ signal }) => {
+      const response = await fetch(endpoint, { cache: "no-store", signal });
+      if ([401, 403, 404].includes(response.status)) return false;
+      if (!response.ok) throw new ApiProblem(response.status, "PACK_UNAVAILABLE", PACK_UNAVAILABLE);
+      return response.status === 204;
+    },
+  });
   const choices = [...labels, ["MENU", "运营菜单"]];
   const [selected, select] = useState(choices.map(([code]) => code));
   const [open, setOpen] = useState(false);
@@ -39,21 +79,19 @@ export function SystemPackExport({
   const [feedback, setFeedback] = useState("");
   const [busy, setBusy] = useState(false);
   const [grants, setGrants] = useState<boolean>();
-  if (!session?.permissions.includes("WORKSPACE_ADMIN")) return null;
-
-  const endpoint = "/maps/" + encodeURIComponent(topic) + "/system-pack?" + new URLSearchParams({
-    module: module.key,
-    release: String(release),
-    purpose: "RESEARCH",
-    workspace: session.activeWorkspace,
-  });
+  if (transport === "v2" && available.isError) return <div role="status">
+    <p>{PACK_UNAVAILABLE}</p>
+    <button type="button" className="button small" onClick={() => available.refetch()}>重试导出检查</button>
+  </div>;
+  if (transport === "v1" ? !session?.permissions.includes("WORKSPACE_ADMIN") : !available.data) return null;
 
   async function generate(format: "PREVIEW" | "JSON" | "MARKDOWN") {
     setBusy(true);
     setFeedback("");
     if (format === "PREVIEW") setPreview(undefined);
     try {
-      const response = await researchPackRequest(endpoint, { format, sections: selected, grantsOperatingQualification: grants });
+      const request = transport === "v2" ? requestV2Pack : researchPackRequest;
+      const response = await request(endpoint, { format, sections: selected, grantsOperatingQualification: grants });
       if (format === "PREVIEW") {
         setPreview(await response.json());
         return;
@@ -69,7 +107,7 @@ export function SystemPackExport({
       setFeedback("已发起下载");
     } catch (error) {
       setPreview(undefined);
-      setFeedback(error instanceof Error ? error.message : "生成失败，请重新预览");
+      setFeedback(error instanceof ApiProblem ? error.message : PACK_UNAVAILABLE);
     } finally {
       setBusy(false);
     }
@@ -102,7 +140,8 @@ export function SystemPackExport({
               <div className="pack-choice" key={code}>
                 <Checkbox aria-label={label} checked={selected.includes(code)}
                   onChange={(event) => change(event.target.checked ? [...selected, code] : selected.filter((key) => key !== code))}>{label}</Checkbox>
-                <small>{code === "MENU" ? module.menus.length : (module.counts[code] || 0)}</small>
+                {code === "MENU" ? module.menus && <small>{module.menus.length}</small>
+                  : module.counts && <small>{module.counts[code] || 0}</small>}
               </div>
             ))}
           </div>
@@ -151,7 +190,7 @@ export function SystemPackExport({
                   <ul>
                     {preview.members.map(({ summary, includedAsDependency }) => (
                       <li key={summary.ref.id + "@" + summary.ref.version}>
-                        <Link to={refLink(summary.ref, release)}>{summary.title}</Link>{" "}
+                        <Link to={refLink(summary.ref, release)} state={linkState}>{summary.title}</Link>{" "}
                         <small>{summary.ref.id}@{summary.ref.version} · {summary.lifecycle === "PUBLISHED" ? "已发布" : "研究候选"}{includedAsDependency ? " · 自动补齐" : ""}</small>
                       </li>
                     ))}

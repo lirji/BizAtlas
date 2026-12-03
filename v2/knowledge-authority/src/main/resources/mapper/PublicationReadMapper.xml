@@ -30,6 +30,32 @@
         <include refid="collection"/>
         WHERE <include refid="catalog"/>
     </select>
+    <sql id="moduleDependencyReferences">
+        <foreach collection="refs" item="ref" open="(" separator="," close=")">
+            (#{ref.knowledgeId},#{ref.version})
+        </foreach>
+    </sql>
+    <!-- 选中模块任一端的精确依赖。两端、关系及有效期都须在同一当前策略快照内复核。 -->
+    <select id="moduleDependencies" resultType="bizatlas.v2.authority.application.PublicationReadStore$ModuleDependency">
+        SELECT r.stable_id AS id,r.version_no AS version,s.stable_id AS source_id,sv.version_no AS source_version,
+               sv.title AS source_title,t.stable_id AS target_id,tv.version_no AS target_version,tv.title AS target_title,
+               r.reason,r.strength,CAST(r.condition_json AS CHAR) AS conditions
+        <include refid="manifest"/>
+        JOIN release_relation rr ON rr.manifest_id=m.id
+        JOIN relation_version r ON r.id=rr.relation_id AND r.workspace_id=w.id
+        JOIN release_card sr ON sr.manifest_id=m.id AND sr.version_id=r.source_vid
+        JOIN release_card tr ON tr.manifest_id=m.id AND tr.version_id=r.target_vid
+        JOIN knowledge_item s ON s.id=sr.item_id AND s.workspace_id=w.id
+        JOIN knowledge_item t ON t.id=tr.item_id AND t.workspace_id=w.id
+        JOIN knowledge_version sv ON sv.id=sr.version_id AND sv.item_id=s.id
+        JOIN knowledge_version tv ON tv.id=tr.version_id AND tv.item_id=t.id
+        WHERE <include refid="explore"/> AND m.sequence_no=#{sequence} AND r.type_code='REQUIRES'
+          AND r.state&lt;&gt;'WITHDRAWN' AND sv.state&lt;&gt;'WITHDRAWN' AND tv.state&lt;&gt;'WITHDRAWN'
+          AND (r.from_day IS NULL OR r.from_day&lt;=UTC_DATE()) AND (r.until_day IS NULL OR UTC_DATE()&lt;r.until_day)
+          AND ((s.stable_id,sv.version_no) IN <include refid="moduleDependencyReferences"/>
+            OR (t.stable_id,tv.version_no) IN <include refid="moduleDependencyReferences"/>)
+        ORDER BY r.stable_id,r.version_no
+    </select>
     <select id="domain" resultType="bizatlas.v2.authority.application.PublicationReadStore$DomainTerm">
         SELECT t.label AS title,t.definition
         <include refid="manifest"/>
@@ -47,18 +73,25 @@
     </select>
     <sql id="flowDesign">
         <include refid="collection"/>
-        WHERE <include refid="explore"/> AND c.collection_key='design.reference' AND c.state&lt;&gt;'WITHDRAWN'
+        WHERE w.workspace_key='reference' AND c.collection_key='design.reference' AND c.state&lt;&gt;'WITHDRAWN'
     </sql>
     <select id="flowPresentation" resultType="string">
         SELECT CAST(JSON_OBJECT(
           'presentation', JSON_EXTRACT(c.payload,CONCAT('$.teaching.presentations."',#{exact.knowledgeId},'@',#{exact.version},'"')),
           'notes', JSON_EXTRACT(c.payload,CONCAT('$.teaching.flows."',#{exact.knowledgeId},'@',#{exact.version},'"'))
         ) AS CHAR)
-        <include refid="flowDesign"/> AND m.sequence_no=#{exact.sequence}
+        <include refid="flowDesign"/> AND m.sequence_no=#{exact.sequence} AND m.channel=#{channel}
     </select>
     <select id="flowPresentations" resultType="string">
         SELECT CAST(JSON_EXTRACT(c.payload,'$.teaching.presentations') AS CHAR)
-        <include refid="flowDesign"/> AND m.sequence_no=#{sequence}
+        <include refid="flowDesign"/> AND m.sequence_no=#{sequence} AND m.channel='EXPLORE'
+    </select>
+    <select id="design" resultType="string">
+        SELECT CAST(JSON_OBJECT(
+          'structured',JSON_EXTRACT(c.payload,CONCAT('$.structured."',#{exact.knowledgeId},'@',#{exact.version},'"')),
+          'illustration',JSON_EXTRACT(c.payload,CONCAT('$.reading."',#{exact.knowledgeId},'@',#{exact.version},'".example.illustration'))
+        ) AS CHAR)
+        <include refid="flowDesign"/> AND m.sequence_no=#{exact.sequence} AND m.channel=#{channel}
     </select>
     <sql id="member">
         <include refid="manifest"/>
@@ -67,8 +100,19 @@
         JOIN knowledge_version v ON v.id=rc.version_id AND v.item_id=k.id
     </sql>
     <sql id="published">
-        <include refid="explore"/> AND v.state&lt;&gt;'WITHDRAWN'
+        w.workspace_key='reference' AND m.channel=#{channel} AND v.state&lt;&gt;'WITHDRAWN'
+        AND (#{channel}='EXPLORE' OR v.state='PUBLISHED')
     </sql>
+    <select id="head" resultType="long">
+        SELECT m.sequence_no
+        <include refid="manifest"/>
+        JOIN release_head h ON h.workspace_id=w.id AND h.channel=m.channel AND h.manifest_id=m.id
+        WHERE w.workspace_key='reference' AND m.channel=#{channel}
+    </select>
+    <select id="currentVersion" resultType="long">
+        SELECT v.version_no <include refid="member"/>
+        WHERE <include refid="published"/> AND m.sequence_no=#{sequence} AND k.stable_id=#{id}
+    </select>
     <sql id="card">
         k.stable_id AS id,v.version_no AS version,k.type_code AS type,v.title,v.summary
     </sql>
@@ -83,7 +127,7 @@
     </select>
     <select id="flows" resultType="bizatlas.v2.authority.application.PublicationReadStore$Card">
         SELECT <include refid="card"/> <include refid="member"/>
-        WHERE <include refid="published"/> AND m.sequence_no=#{sequence} AND k.type_code='FLOW'
+        WHERE <include refid="explore"/> AND v.state&lt;&gt;'WITHDRAWN' AND m.sequence_no=#{sequence} AND k.type_code='FLOW'
           <!-- 跨发行复用的知识仍使用其原始版本词表；专题代码保持稳定。 -->
           AND EXISTS (SELECT 1 FROM version_facet f JOIN taxonomy_term t ON t.id=f.term_id
                       WHERE f.version_id=v.id AND t.dimension='topic' AND t.term_code=#{topic})
@@ -91,13 +135,14 @@
     </select>
     <select id="domainCards" resultType="bizatlas.v2.authority.application.PublicationReadStore$Card">
         SELECT <include refid="card"/> <include refid="member"/>
-        WHERE <include refid="published"/> AND m.sequence_no=#{sequence}
+        WHERE <include refid="explore"/> AND v.state&lt;&gt;'WITHDRAWN' AND m.sequence_no=#{sequence}
           AND EXISTS (SELECT 1 FROM version_facet f JOIN taxonomy_term t ON t.id=f.term_id
                       WHERE f.version_id=v.id AND t.dimension='domain' AND t.term_code=#{code})
         ORDER BY k.stable_id
     </select>
     <select id="entry" resultType="bizatlas.v2.authority.application.PublicationReadStore$Entry">
-        SELECT k.type_code AS type,v.title,v.summary,v.scope_text AS scope,CAST(v.body AS CHAR) AS body
+        SELECT k.type_code AS type,v.title,v.summary,v.scope_text AS scope,CAST(v.body AS CHAR) AS body,
+               v.state AS lifecycle,CAST(v.wire_classification AS CHAR) AS classification
         <include refid="member"/>
         WHERE <include refid="published"/> AND m.sequence_no=#{exact.sequence}
           AND k.stable_id=#{exact.knowledgeId} AND v.version_no=#{exact.version}
@@ -144,6 +189,24 @@
         WHERE <include refid="published"/> AND m.sequence_no=#{exact.sequence}
           AND k.stable_id=#{exact.knowledgeId} AND v.version_no=#{exact.version}
           AND r.state&lt;&gt;'WITHDRAWN' AND pv.state&lt;&gt;'WITHDRAWN'
+          AND (#{channel}='EXPLORE' OR (r.state='PUBLISHED' AND pv.state='PUBLISHED'))
+          AND (r.from_day IS NULL OR r.from_day&lt;=UTC_DATE()) AND (r.until_day IS NULL OR UTC_DATE()&lt;r.until_day)
+        ORDER BY r.stable_id,r.version_no
+    </select>
+    <!-- 保留不可读的基线作为内部缺口信号，未通过当前发行校验的目标没有外部标识。 -->
+    <select id="variations" resultType="bizatlas.v2.authority.application.PublicationReadStore$Variation">
+        SELECT peer.stable_id AS id,pv.version_no AS version,CAST(r.condition_json AS CHAR) AS conditions,
+               CAST(r.inherit_paths AS CHAR) AS inherit,CAST(r.override_paths AS CHAR) AS overrides
+        <include refid="member"/>
+        JOIN release_relation rr ON rr.manifest_id=m.id
+        JOIN relation_version r ON r.id=rr.relation_id AND r.workspace_id=w.id AND r.source_vid=v.id
+        LEFT JOIN release_card pc ON pc.manifest_id=m.id AND pc.version_id=r.target_vid
+        LEFT JOIN knowledge_version pv ON pv.id=pc.version_id AND pv.item_id=pc.item_id AND pv.state&lt;&gt;'WITHDRAWN'
+          AND (#{channel}='EXPLORE' OR pv.state='PUBLISHED')
+        LEFT JOIN knowledge_item peer ON peer.id=pv.item_id AND peer.workspace_id=w.id
+        WHERE <include refid="published"/> AND m.sequence_no=#{exact.sequence}
+          AND k.stable_id=#{exact.knowledgeId} AND v.version_no=#{exact.version}
+          AND r.type_code='VARIANT_OF' AND r.state&lt;&gt;'WITHDRAWN' AND (#{channel}='EXPLORE' OR r.state='PUBLISHED')
           AND (r.from_day IS NULL OR r.from_day&lt;=UTC_DATE()) AND (r.until_day IS NULL OR UTC_DATE()&lt;r.until_day)
         ORDER BY r.stable_id,r.version_no
     </select>
