@@ -19,6 +19,7 @@ interface PublicationReadMapper {
     List<PublicationReadStore.Card> domainCards(@Param("sequence") long sequence, @Param("code") String code);
     PublicationReadStore.Entry entry(@Param("exact") ExactKnowledge exact);
     String flowPresentation(@Param("exact") ExactKnowledge exact);
+    String flowPresentations(@Param("sequence") long sequence);
     List<PublicationReadStore.Relation> relations(@Param("exact") ExactKnowledge exact);
     List<PublicationReadStore.Version> versions(@Param("id") String knowledgeId);
     List<PublicationReadStore.ClaimSource> claimSources(@Param("exact") ExactKnowledge exact);

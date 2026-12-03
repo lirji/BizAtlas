@@ -24,7 +24,7 @@ import org.springframework.web.reactive.function.client.WebClientRequestExceptio
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
 
-/** 固定代理地图和详情，转交当前浏览器主体的 OIDC 凭据供权威服务核验。 */
+/** 固定代理地图、详情和参考检索，转交当前浏览器主体的 OIDC 凭据。 */
 @RestController
 @Profile("browser-preview")
 @ConditionalOnProperty(name = BrowserPreviewSecurity.READING_ENABLED, havingValue = "true")
@@ -37,12 +37,15 @@ class BrowserPublication {
     private static final Set<Integer> PUBLIC_STATUSES = Set.of(400, 401, 403, 404, 429, 503);
     private final BrowserPreview browser;
     private final WebClient authority;
+    private final WebClient reference;
 
     BrowserPublication(BrowserPreview browser, ObservationRegistry observations,
-                       @Value("${bizatlas.gateway.authority-origin}") URI origin) {
+                       @Value("${bizatlas.gateway.authority-origin}") URI origin,
+                       @Value("${server.port}") int port) {
         this.browser = browser;
         authority = WebClient.builder().observationRegistry(observations)
                 .baseUrl(ReferenceReadRoutes.loopback(origin).toString()).build();
+        reference = WebClient.builder().observationRegistry(observations).baseUrl("http://127.0.0.1:" + port).build();
     }
 
     @GetMapping("/releases/{sequence}/domains/{code}")
@@ -53,12 +56,22 @@ class BrowserPublication {
 
     @GetMapping("/maps/{topic}")
     Mono<Void> map(@PathVariable String topic, @RequestParam(required = false) String release,
+                   @RequestParam(defaultValue = "false") boolean flowOptions,
                    ServerWebExchange exchange, OAuth2AuthenticationToken user) {
         return forward(exchange, user, authority.get().uri(builder -> {
             var path = builder.path(ROOT + "/maps/{topic}");
             if (release != null) path.queryParam("release", "{release}");
+            if (flowOptions) path.queryParam("flowOptions", true);
             return release == null ? path.build(topic) : path.build(topic, release);
         }));
+    }
+
+    /** 与持证客户端共用检索的权限、配额及权威复核，浏览器仅接收精确引用。 */
+    @GetMapping("/releases/{sequence}/search")
+    Mono<Void> search(@PathVariable String sequence, @RequestParam String q,
+                      ServerWebExchange exchange, OAuth2AuthenticationToken user) {
+        return forward(exchange, user, reference.get().uri(builder -> builder.path(ReferenceReadRoutes.KNOWLEDGE_SEARCH)
+                .queryParam("q", "{q}").queryParam("limit", 25).build(sequence, q)));
     }
 
     @GetMapping(BROWSER_DETAIL)

@@ -26,6 +26,7 @@ class MySqlPublicationRead implements PublicationReadStore {
     public List<Card> domainCards(long sequence, String code) { return mapper.domainCards(sequence, code); }
     public Entry entry(ExactKnowledge exact) { return mapper.entry(exact); }
     public String flowPresentation(ExactKnowledge exact) { return mapper.flowPresentation(exact); }
+    public String flowPresentations(long sequence) { return mapper.flowPresentations(sequence); }
     public List<Relation> relations(ExactKnowledge exact) { return mapper.relations(exact); }
     public List<Version> versions(String knowledgeId) { return mapper.versions(knowledgeId); }
     public List<ClaimSource> claimSources(ExactKnowledge exact) { return mapper.claimSources(exact); }

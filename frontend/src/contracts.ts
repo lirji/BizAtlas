@@ -85,12 +85,14 @@ export interface Search extends Page<Summary> {
   total: number;
   gap?: string;
 }
+export const CAPABILITY_NODE_KIND = { group: "GROUP", planned: "PLANNED", knowledge: "KNOWLEDGE" } as const;
+
 export interface MapNode {
   key: string;
   parentKey: string | null;
   label: string;
   definition?: string;
-  nodeKind: "GROUP" | "PLANNED" | "KNOWLEDGE";
+  nodeKind: (typeof CAPABILITY_NODE_KIND)[keyof typeof CAPABILITY_NODE_KIND];
   status: Topic["status"];
   hasChildren: boolean;
   level?: string;

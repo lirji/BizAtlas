@@ -45,11 +45,20 @@
         WHERE <include refid="catalog"/>
           AND JSON_CONTAINS_PATH(c.payload,'one',CONCAT('$.topics.',JSON_QUOTE(t.topic_key),'.domains.',JSON_QUOTE(#{code})))
     </select>
-    <select id="flowPresentation" resultType="string">
-        SELECT CAST(JSON_EXTRACT(c.payload, CONCAT('$.teaching.presentations."',#{exact.knowledgeId},'@',#{exact.version},'"')) AS CHAR)
+    <sql id="flowDesign">
         <include refid="collection"/>
-        WHERE <include refid="explore"/> AND m.sequence_no=#{exact.sequence}
-          AND c.collection_key='design.reference' AND c.state&lt;&gt;'WITHDRAWN'
+        WHERE <include refid="explore"/> AND c.collection_key='design.reference' AND c.state&lt;&gt;'WITHDRAWN'
+    </sql>
+    <select id="flowPresentation" resultType="string">
+        SELECT CAST(JSON_OBJECT(
+          'presentation', JSON_EXTRACT(c.payload,CONCAT('$.teaching.presentations."',#{exact.knowledgeId},'@',#{exact.version},'"')),
+          'notes', JSON_EXTRACT(c.payload,CONCAT('$.teaching.flows."',#{exact.knowledgeId},'@',#{exact.version},'"'))
+        ) AS CHAR)
+        <include refid="flowDesign"/> AND m.sequence_no=#{exact.sequence}
+    </select>
+    <select id="flowPresentations" resultType="string">
+        SELECT CAST(JSON_EXTRACT(c.payload,'$.teaching.presentations') AS CHAR)
+        <include refid="flowDesign"/> AND m.sequence_no=#{sequence}
     </select>
     <sql id="member">
         <include refid="manifest"/>

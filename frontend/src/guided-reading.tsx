@@ -12,7 +12,8 @@ function LearningLinks({ links, release }: { links: LearningLink[]; release?: nu
       const [id, version] = ref.split("@");
       return <li key={ref}>
         <span>{purpose}</span>
-        <Link to={refLink({ id: id!, version: Number(version) }, release)} state={{ ...location.state, fromMap: true }}>
+        <Link to={refLink({ id: id!, version: Number(version) }, release)}
+          state={{ ...location.state, fromMap: location.pathname + location.search }}>
           {title}<Icon name="arrow" size={14} />
         </Link>
       </li>;

@@ -40,9 +40,10 @@ class PublicationReadApi {
 
     @GetMapping(AuthorityApi.ROOT + "/maps/{topic:[a-z0-9][a-z0-9-]{0,79}}")
     ResponseEntity<ReadPublication.MapPage> map(@AuthenticationPrincipal Jwt user, @PathVariable String topic,
-                                                @RequestParam(required = false) String release) {
+                                                @RequestParam(required = false) String release,
+                                                @RequestParam(defaultValue = "false") boolean flowOptions) {
         Long selected = release == null ? null : ExactKnowledge.parseNumber(release);
-        return confirmed(read.map(AuthorityApi.identity(user), selected, topic));
+        return confirmed(read.map(AuthorityApi.identity(user), selected, topic, flowOptions));
     }
 
     @GetMapping(AuthorityApi.ROOT + "/{sequence}/read/{id}/{version}")

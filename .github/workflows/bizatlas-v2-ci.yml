@@ -10,6 +10,7 @@ on:
       - "backend/src/main/java/bizatlas/draft/**"
       - "backend/src/main/java/bizatlas/formula/**"
       - "backend/src/main/java/bizatlas/projectcontext/**"
+      - "knowledge-data/product-design/map-presentations.json"
       - ".github/workflows/bizatlas-v2-ci.yml"
   pull_request:
     paths:
@@ -20,6 +21,7 @@ on:
       - "backend/src/main/java/bizatlas/draft/**"
       - "backend/src/main/java/bizatlas/formula/**"
       - "backend/src/main/java/bizatlas/projectcontext/**"
+      - "knowledge-data/product-design/map-presentations.json"
       - ".github/workflows/bizatlas-v2-ci.yml"
 
 permissions:

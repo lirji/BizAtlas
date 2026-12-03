@@ -26,7 +26,7 @@
 
 | 首选业务验收入口 | L4 单元 | 下一份证据 |
 | --- | --- | --- |
-| 地图、能力树、业务流程、知识详情 | React / TypeScript / Ant Design / Design System、TanStack Query / React Router、Node.js / Vite / npm / PostCSS、Playwright / Chromium | 能力树已验证筛选、焦点、历史、撤回与重试，保留双构建及桌面和窄屏回执。地图、流程及详情继续核对同套门禁与全部适用角色。 [能力树收尾](LOCAL_RUNTIME.md#能力树收尾验收) |
+| 地图、能力树、业务流程、知识详情 | React / TypeScript / Ant Design / Design System、TanStack Query / React Router、Node.js / Vite / npm / PostCSS、Playwright / Chromium | 能力树和流程已验证筛选、焦点或深链、历史、撤回与重试，保留双构建及桌面和窄屏回执。地图和详情继续核对同套门禁与全部适用角色。 [能力树收尾](LOCAL_RUNTIME.md#能力树收尾验收) · [流程收尾](LOCAL_RUNTIME.md#业务流程收尾验收) |
 | 用户、角色及权限 | Keycloak / OAuth2 / OIDC、Spring Security | 在多网关会话中完成组织和角色调整，核对授权生效、撤销、注销、服务侧审计及业务入口越权拒绝 |
 | 审核、发行及撤回 | Spring Cloud / Cloud Alibaba、Nacos Discovery、Nacos Config、Gateway / WebFlux / Reactor Netty、HTTP Service Client / JDK HttpClient、Spring Cloud LoadBalancer、Resilience4j、Bucket4j | 从同一写操作验证注册发现、配置回滚、故障摘除、跨实例重路由、调用超时、无重复提交和租户配额 |
 | 版本修订、批量导入导出、建设工作台 | MySQL / InnoDB / Connector/J、MyBatis-Plus / MyBatis、Flyway、HikariCP | 对含历史恢复数据执行升级和对账，验证批次部分失败、修订冲突、事务回滚、重启后续作及混合负载下连接池表现 |

@@ -65,6 +65,14 @@
         </dependency>
     </dependencies>
     <build>
+        <resources>
+            <resource><directory>src/main/resources</directory></resource>
+            <resource>
+                <directory>${project.basedir}/../../knowledge-data/product-design</directory>
+                <targetPath>seed/product-design</targetPath>
+                <includes><include>map-presentations.json</include></includes>
+            </resource>
+        </resources>
         <plugins>
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>

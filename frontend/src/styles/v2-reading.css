@@ -11,8 +11,7 @@
 }
 
 .v2-reading-header nav,
-.v2-reading-brand,
-.v2-reading-steps {
+.v2-reading-brand {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -40,8 +39,7 @@
   margin-block: var(--space-20);
 }
 
-.v2-reading-list,
-.v2-reading-steps {
+.v2-reading-list {
   list-style: none;
   margin: var(--space-8) 0;
   padding-inline-start: 0;
@@ -67,15 +65,14 @@
   margin-block: var(--space-4) 0;
 }
 
-.v2-reading-steps [aria-pressed="true"] {
-  color: var(--color-primary);
-  background: var(--color-primary-light);
-  border-color: var(--color-primary-border);
-}
-
 .v2-reading-article p {
   max-width: var(--reading-measure);
   white-space: pre-line;
+}
+
+.v2-flow-search {
+  grid-column: 1 / -1;
+  margin-block-end: var(--space-8);
 }
 
 @media (max-width: var(--bp-compact)) {

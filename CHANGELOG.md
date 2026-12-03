@@ -4,6 +4,7 @@
 
 | 版本 | 变更入口 |
 | --- | --- |
+| V2.0 业务流程收尾 | [分类、图式、历史、教学及搜索跳转](docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#业务流程收尾验收) |
 | V2.0 业务能力树收尾 | [筛选、精确预览、领域百科与历史恢复](docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#能力树收尾验收) · [集中收尾台账](docs/delivery/bizatlas-v2/PROGRESS_STATE.md#业务迁移集中收尾) |
 | V2.0 知识使用首批 | [地图、能力树、流程及精确详情](docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#浏览器知识使用) · [业务迁移回执](docs/delivery/bizatlas-v2/PROGRESS_STATE.md#产品业务迁移统计) |
 | V2.0 知识管理浏览器迁移 | [编辑、图片、审核与撤回](docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#浏览器知识管理) · [18 项业务迁移统计](docs/delivery/bizatlas-v2/PROGRESS_STATE.md#产品业务迁移统计) |

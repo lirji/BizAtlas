@@ -1,11 +1,13 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { Link, Navigate, Route, Routes, useLocation, useNavigationType, useParams, useSearchParams } from "react-router";
-import { Segmented, Select } from "antd";
+import { Input, Segmented, Select } from "antd";
 import { ApiProblem } from "./api";
 import { Feedback, Icon, LoadingState, PageHeader, Status } from "./components/presentation";
 import { TYPE } from "./explore";
-import { CapabilityDirectory, type CapabilityNode, type SetMapContext } from "./map-workspaces";
+import { ALL_FLOW_KINDS, CapabilityDirectory, FlowArticle, FLOW_KINDS, type CapabilityNode, type FlowArticleDetail, type SetMapContext } from "./map-workspaces";
+import { CAPABILITY_NODE_KIND } from "./contracts";
+import type { FlowPresentation } from "./contracts";
 import "./styles/workspaces.css";
 import "./styles/v2-reading.css";
 
@@ -18,6 +20,12 @@ const messages: Record<number, string> = {
   404: "此发行、专题或知识版本已不可读。",
   429: "读取请求过于频繁，请稍后再试。",
   503: "知识权威服务暂时不可用，请稍后重试。",
+};
+const flowSearchMessages: Record<number, string> = {
+  400: "请输入有效的流程关键词。",
+  403: "当前账号没有已发行知识的搜索权限。",
+  404: "当前环境未提供该发行的流程搜索。",
+  503: "流程搜索暂时不可用，请稍后重试。",
 };
 const fields: Record<string, string> = {
   title: "标题", summary: "摘要",
@@ -48,16 +56,12 @@ type TopicPage = {
   groups: { title: string; modules: Module[] }[];
   flows: Card[];
   related: Topic[];
+  flowOptions: Record<string, { kind: FlowPresentation["kind"]; primary: boolean }>;
 };
 type MapPage = { sequence: number; topics: Topic[]; selected: TopicPage | null };
 type DomainPage = { sequence: number; title: string; definition: string; topics: { key: string; title: string }[]; gaps: string[]; cards: Card[] };
 type Related = Ref & { type: string; reason: string | null; conditions: unknown; strength: string; title: string; outgoing: boolean };
 type Version = { sequence: number; version: number };
-type Flow = {
-  original: string;
-  exceptions: string;
-  steps: { label: string; lane: string; execution: string; branches: string[]; related: Related[] }[];
-};
 type Detail = {
   reference: Version & { knowledgeId: string };
   type: string;
@@ -65,7 +69,7 @@ type Detail = {
   summary: string;
   scope: string;
   sections: Record<string, string>;
-  flow: Flow | null;
+  flow: { presentation: FlowPresentation | null } | null;
   relations: Related[];
   versions: Version[];
   claims: { key: string; text: string; level: string; sources: { title: string; url: string; locator: string }[] }[];
@@ -88,10 +92,12 @@ function useReading<T>(path: string, enabled = true) {
   });
 }
 
-function ReadResult<T>({ state, children }: { state: UseQueryResult<T, ApiProblem>; children: (data: T) => ReactNode }) {
+function ReadResult<T>({ state, children, errors = messages }: {
+  state: UseQueryResult<T, ApiProblem>; children: (data: T) => ReactNode; errors?: Record<number, string>;
+}) {
   const location = useLocation();
   if (state.isPending || state.isFetching) return <LoadingState />;
-  if (state.error) return <Feedback error message={state.error.message}>
+  if (state.error) return <Feedback error message={errors[state.error.status] || state.error.message}>
     {state.error.status === 401 ? <a className="primary-button" href={signIn}
       onClick={() => sessionStorage.setItem("bizatlas-v2-reading-return", location.pathname + location.search)}>登录 V2</a>
       : state.error.status === 503 || state.error.status === 429
@@ -117,9 +123,12 @@ function mapHref(topic: string, release?: number, view?: string) {
 }
 
 function ReadingOrigin({ release }: { release: number }) {
-  const fromReading: string | undefined = useLocation().state?.fromReading;
-  return fromReading && /^\/map\/[a-z0-9-]+\?/.test(fromReading)
-    ? <Link to={fromReading} state={{ restoreCapability: true }}>返回能力目录</Link>
+  const { state } = useLocation();
+  const origin: unknown = state?.fromReading ?? state?.fromMap;
+  const fromReading = typeof origin === "string" && /^\/map\/[a-z0-9-]+\?/.test(origin) ? origin : null;
+  const fromFlow = fromReading && new URLSearchParams(fromReading.slice(fromReading.indexOf("?") + 1)).get("view") === "flow";
+  return fromReading
+    ? <Link to={fromReading} state={{ restoreCapability: !fromFlow }}>{fromFlow ? "返回流程目录" : "返回能力目录"}</Link>
     : <Link to={mapHref("atlas", release)}>业务地图</Link>;
 }
 
@@ -140,7 +149,7 @@ function CapabilityPreview({ node, sequence }: { node: CapabilityNode; sequence:
     <div className="preview-heading"><h2>{node.label}</h2>{node.level && <span className="level">{node.level}</span>}</div>
     {node.definition && <p>{node.definition}</p>}
     {node.ref ? <CapabilityEvidence reference={node.ref} sequence={sequence} fromReading={fromReading} />
-      : node.nodeKind === "PLANNED" ? <Status value="PLANNED" />
+      : node.nodeKind === CAPABILITY_NODE_KIND.planned ? <Status value={CAPABILITY_NODE_KIND.planned} />
         : <Link to={`/domains/${node.domain}?release=${sequence}`} state={{ fromReading }}>查看领域百科</Link>}
   </section>;
 }
@@ -170,13 +179,13 @@ function TopicCapabilities({ page, sequence, params, change }: {
     function visit(node: TreeNode, parentKey: string) {
       const ref = node.card ? { id: node.card.id, version: node.card.version, workspace: "reference" } : undefined;
       flat.push({ key: node.stableKey, parentKey, label: node.title, level: node.level, definition: node.definition,
-        nodeKind: ref ? "KNOWLEDGE" : "PLANNED", hasChildren: node.children.length > 0, ref });
+        nodeKind: ref ? CAPABILITY_NODE_KIND.knowledge : CAPABILITY_NODE_KIND.planned, hasChildren: node.children.length > 0, ref });
       node.children.forEach((child) => visit(child, node.stableKey));
     }
     for (const domain of page.domains) {
       const key = `${page.topic.key}.${domain.key}`;
       flat.push({ key, parentKey: null, label: domain.title, level: "L0", definition: domain.definition,
-        nodeKind: "GROUP", hasChildren: domain.nodes.length > 0, domain: domain.key });
+        nodeKind: CAPABILITY_NODE_KIND.group, hasChildren: domain.nodes.length > 0, domain: domain.key });
       domain.nodes.forEach((child) => visit(child, key));
     }
     return flat;
@@ -199,7 +208,7 @@ function TopicView({ page, sequence }: { page: TopicPage; sequence: number }) {
     }
     return next;
   }, { replace });
-  if (view === "tree" && !params.has("release")) {
+  if ((view === "tree" || view === "flow") && !params.has("release")) {
     const pinned = new URLSearchParams(params);
     pinned.set("release", String(sequence));
     return <Navigate replace to={{ search: "?" + pinned }} />;
@@ -218,9 +227,7 @@ function TopicView({ page, sequence }: { page: TopicPage; sequence: number }) {
       {!page.groups.length && <Feedback message="此专题暂无可读取的系统模块。" />}
     </div>}
     {view === "tree" && <TopicCapabilities key={page.topic.key + "@" + sequence} page={page} sequence={sequence} params={params} change={change} />}
-    {view === "flow" && <section className="workspace-panel v2-reading-stack"><h2>业务流程</h2>
-      {page.flows.length ? <CardList cards={page.flows} release={sequence} /> : <Feedback message="此专题暂无可阅读的流程。" />}
-    </section>}
+    {view === "flow" && <TopicFlows page={page} sequence={sequence} params={params} change={change} />}
     {page.related.length > 0 && <section className="workspace-panel"><h2>关联专题</h2>
       <ul className="v2-reading-list">{page.related.map((item) => <li key={item.key}>
         <Link to={mapHref(item.key, sequence, view)}>{item.title}</Link>
@@ -233,7 +240,10 @@ function MapScreen() {
   const { topic = "atlas" } = useParams();
   const [params] = useSearchParams();
   const release = params.get("release");
-  const map = useReading<MapPage>(`/maps/${encodeURIComponent(topic)}${release === null ? "" : "?release=" + encodeURIComponent(release)}`);
+  const request = new URLSearchParams();
+  if (release !== null) request.set("release", release);
+  if (params.get("view") === "flow") request.set("flowOptions", "true");
+  const map = useReading<MapPage>(`/maps/${encodeURIComponent(topic)}${request.size ? "?" + request : ""}`);
   return <ReadResult state={map}>{(page) => page.selected ? <TopicView page={page.selected} sequence={page.sequence} /> : <>
     <PageHeader title="业务地图" description="按专题查看系统模块、能力层级和业务流程。"
       actions={<span className="quiet-label">探索发行 {page.sequence}</span>} />
@@ -303,26 +313,90 @@ function RelatedLinks({ entries, release, fromReading }: { entries: Related[]; r
   </ul>;
 }
 
-function FlowSteps({ flow, release }: { flow: Flow; release: number }) {
-  const [selected, setSelected] = useState(0);
-  const step = flow.steps[selected];
-  return <section className="workspace-panel"><h2>执行链路</h2>
-    {step && <>
-      <ol className="v2-reading-steps">
-        {flow.steps.map((item, index) => <li key={index}><button type="button" className="button"
-          aria-pressed={index === selected} onClick={() => setSelected(index)}>{item.label}</button></li>)}
-      </ol>
-      <h3>{step.label}</h3>
-      {step.lane && <p className="quiet-label">{step.lane}</p>}
-      <p>{step.execution}</p>
-      {step.branches.length > 0 && <ul>{step.branches.map((item, index) => <li key={index}>{item}</li>)}</ul>}
-      {step.related.length > 0 && <RelatedLinks entries={step.related} release={release} />}
-    </>}
-    <details open={!step}><summary>流程原文与异常</summary>
-      <p>{flow.original || "此版本暂无已登记的执行步骤。"}</p>
-      {flow.exceptions && <><h3>异常与补偿</h3><p>{flow.exceptions}</p></>}
-    </details>
+function flowKey(card: Ref) { return `${card.id}@${card.version}`; }
+
+function TopicFlows({ page, sequence, params, change }: {
+  page: TopicPage; sequence: number; params: URLSearchParams; change: SetMapContext;
+}) {
+  const kind = params.get("kind") || ALL_FLOW_KINDS;
+  const requested = params.get("flow");
+  const options = page.flowOptions || {};
+  const query = params.get("q") || "";
+  const inTopic = page.flows.filter((card) => kind === ALL_FLOW_KINDS || options[flowKey(card)]?.kind === kind)
+    .sort((left, right) => Number(!!options[flowKey(right)]?.primary) - Number(!!options[flowKey(left)]?.primary));
+  const selected = requested ? inTopic.find((flow) => flowKey(flow) === requested) : inTopic[0];
+  if (!page.flows.length) return <Feedback message="此专题暂无可阅读的流程。" />;
+  return <div className="flow-workspace">
+    <section className="flow-directory" aria-label="流程目录">
+      <div className="flow-directory-title"><h2>流程目录</h2>
+        <Select aria-label="筛选流程类别" virtual={false} value={kind} onChange={(value) => change({
+          kind: value === ALL_FLOW_KINDS ? null : value, flow: null, step: null, diagram: null,
+        })} options={[{ value: ALL_FLOW_KINDS, label: "全部链路" }, ...Object.entries(FLOW_KINDS)
+          .filter(([value]) => Object.values(options).some((item) => item.kind === value))
+          .map(([value, label]) => ({ value, label }))]} />
+      </div>
+      <div className="v2-flow-search">
+        <Input.Search key={query} defaultValue={query} allowClear maxLength={128} aria-label="搜索已发行流程"
+          placeholder="流程名称或业务关键词" onSearch={(value) => change({ q: value.trim() || null })} />
+        {query && <FlowMatches sequence={sequence} query={query} cards={page.flows} choose={(flow) => change({
+          kind: null, flow: flowKey(flow), step: null, diagram: null,
+        })} />}
+      </div>
+      {inTopic.map((card) => <button className="flow-directory-item" key={flowKey(card)} aria-pressed={selected === card}
+        onClick={() => change({ flow: flowKey(card), step: null, diagram: null })}>
+        <Icon name="branch" size={16} /><span>{card.title}</span>
+        {options[flowKey(card)] && <small>{FLOW_KINDS[options[flowKey(card)]!.kind]}</small>}
+      </button>)}
+    </section>
+    {selected ? <FlowAt reference={selected} sequence={sequence} params={params} change={change} />
+      : <Feedback message={requested ? "所选流程在此发行中不可阅读。" : "此类别暂无流程知识。"} />}
+  </div>;
+}
+
+function FlowMatches({ sequence, query, cards, choose }: {
+  sequence: number; query: string; cards: Card[]; choose: (card: Card) => void;
+}) {
+  const result = useReading<{ references: { knowledgeId: string; version: number }[] }>(
+    `/releases/${sequence}/search?q=${encodeURIComponent(query)}`,
+  );
+  return <section className="preview-section" aria-label="流程搜索结果"><h3>本专题匹配结果</h3>
+    <ReadResult state={result} errors={flowSearchMessages}>{({ references }) => {
+      const byRef = new Map(cards.map((card) => [flowKey(card), card]));
+      const matches = references.flatMap((ref) => byRef.get(`${ref.knowledgeId}@${ref.version}`) || []);
+      return matches.length ? <ul className="v2-reading-list">{matches.map((card) => <li key={flowKey(card)}>
+        <button className="text-button" onClick={() => choose(card)}>{card.title}</button>
+      </li>)}</ul> : <p>本专题无匹配流程，可从下方目录选择。</p>;
+    }}</ReadResult>
   </section>;
+}
+
+function FlowAt({ reference, sequence, params, change }: {
+  reference: Ref; sequence: number; params: URLSearchParams; change: SetMapContext;
+}) {
+  const entry = useReading<Detail>(detailPath(reference.id, reference.version, sequence));
+  return <ReadResult state={entry}>{(detail) => <PublishedFlow detail={detail} params={params} change={(patch) => change({
+    flow: flowKey(reference), ...patch,
+  }, true)} />}</ReadResult>;
+}
+
+function PublishedFlow({ detail, params, change, embedded }: {
+  detail: Detail; params: URLSearchParams; change: SetMapContext; embedded?: boolean;
+}) {
+  const ref = { id: detail.reference.knowledgeId, version: detail.reference.version, workspace: "reference" };
+  const model: FlowArticleDetail = {
+    summary: { ref, title: detail.title, summary: detail.summary }, release: { sequence: detail.reference.sequence },
+    sections: Object.entries(detail.sections).map(([key, text]) => ({ key, text })),
+    relations: detail.relations.map(({ id, version, title, outgoing, type }) => {
+      const peer = { id, version, workspace: "reference" };
+      const current = { ref, title: detail.title };
+      const other = { ref: peer, title };
+      const [source, target] = outgoing ? [current, other] : [other, current];
+      return { source: source.ref, sourceTitle: source.title, target: target.ref, targetTitle: target.title, type };
+    }),
+  };
+  return <FlowArticle detail={model} spec={detail.flow?.presentation || undefined} embedded={embedded}
+    selectedIndex={Number(params.get("step") || 0)} setStep={(step) => change({ step: String(step) })}
+    display={params.get("diagram")} setDisplay={(diagram) => change({ diagram: diagram === "sequence" ? null : diagram })} />;
 }
 
 function VersionCompare({ entry, versions }: { entry: Detail; versions: Version[] }) {
@@ -363,6 +437,8 @@ function sourceUrl(value: string) {
 }
 
 function Content({ entry }: { entry: Detail }) {
+  const location = useLocation();
+  const [params, setParams] = useSearchParams();
   const { reference: { knowledgeId, sequence, version } } = entry;
   const sections = Object.entries(entry.sections).filter(([key]) => !entry.flow || (key !== "steps" && key !== "branches"));
   const otherVersions = entry.versions.filter((item) => item.version !== version);
@@ -371,7 +447,14 @@ function Content({ entry }: { entry: Detail }) {
       eyebrow={<ReadingOrigin release={sequence} />}
       actions={<span className="quiet-label">{TYPE[entry.type] || entry.type} · v{version} · 发行 {sequence}</span>} />
     <div className="v2-reading-stack">
-      {entry.flow && <FlowSteps flow={entry.flow} release={sequence} key={sequence + ":" + knowledgeId + "@" + version} />}
+      {entry.flow && <PublishedFlow detail={entry} params={params} embedded change={(patch) => setParams((previous) => {
+        const next = new URLSearchParams(previous);
+        for (const [key, value] of Object.entries(patch)) {
+          if (value === null) next.delete(key);
+          else next.set(key, value);
+        }
+        return next;
+      }, { replace: true, state: location.state })} />}
       {(entry.scope || sections.length > 0) && <article className="workspace-panel v2-reading-article"><h2>知识正文</h2>
         {entry.scope && <section><h3>适用范围</h3><p>{entry.scope}</p></section>}
         {sections.filter(([key]) => key !== "scope" || !entry.scope).map(([key, value]) =>

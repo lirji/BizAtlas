@@ -4,6 +4,7 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import { Input, Select, Segmented } from "antd";
 import { Link, useLocation } from "react-router";
 import { api, refLink, useRead } from "./api";
+import { CAPABILITY_NODE_KIND } from "./contracts";
 import type { Detail, FlowPresentation, MapNode, MapResult, ModuleOverview, ModuleSummary, Ref, Summary } from "./contracts";
 import { Feedback, Icon, Load, Status } from "./components/presentation";
 import { StepGuide } from "./guided-reading";
@@ -14,11 +15,23 @@ const KNOWLEDGE_TYPES: Record<string, string> = {
   ACCESS_PATTERN: "权限模式", TECHNIQUE: "技术参考", CHECK: "验收场景", CASE: "业务案例",
 };
 const DETAIL_TYPES = ["CAPABILITY", "SCENARIO", "FUNCTION", "UX_PATTERN", "RULE", "FLOW"];
-const FLOW_KINDS: Record<string, string> = {
+const CAPABILITY_FILTER = { all: "all", readable: "readable", planned: "planned" } as const;
+export const ALL_FLOW_KINDS = "ALL";
+export const FLOW_KINDS: Record<string, string> = {
   FORWARD: "正向", REVERSE: "逆向", LIFECYCLE: "生命周期", CROSS_SYSTEM: "跨系统",
 };
 const exact = (ref: Ref) => ref.id + "@" + ref.version;
-const sectionText = (detail: Detail, key: string) => detail.sections.find((s) => s.key === key)?.text || "";
+const sectionText = (detail: FlowArticleDetail, key: string) => detail.sections.find((s) => s.key === key)?.text || "";
+
+type FlowRelationDetail = {
+  summary: Pick<Summary, "ref">;
+  release: Pick<Detail["release"], "sequence">;
+  relations: Pick<Detail["relations"][number], "type" | "source" | "target" | "sourceTitle" | "targetTitle">[];
+};
+export type FlowArticleDetail = FlowRelationDetail & {
+  summary: Pick<Summary, "ref" | "title" | "summary">;
+  sections: Pick<Detail["sections"][number], "key" | "text">[];
+};
 
 export type SetMapContext = (patch: Record<string, string | null>, replace?: boolean) => void;
 
@@ -220,14 +233,14 @@ export function CapabilityDirectory({ nodes, params, change, pending, retry, ren
   const [opened, setOpened] = useState<Set<string>>(() => new Set(nodes.filter((node) => !node.parentKey).map((node) => node.key)));
   const query = params.get("nq") || "";
   const rawStatus = params.get("status");
-  const status = rawStatus === "readable" || rawStatus === "planned" ? rawStatus : "all";
+  const status = rawStatus === CAPABILITY_FILTER.readable || rawStatus === CAPABILITY_FILTER.planned ? rawStatus : CAPABILITY_FILTER.all;
   const selected = params.get("capability") || params.get("node");
   const pick = nodes.find((node) => node.key === selected);
-  const filtering = query.trim().length > 0 || status !== "all";
+  const filtering = query.trim().length > 0 || status !== CAPABILITY_FILTER.all;
   const lookup = new Map(nodes.map((node) => [node.key, node]));
   const direct = new Set(nodes.filter((node) => {
     const text = [node.label, node.definition, node.ref?.id].join(" ").toLowerCase();
-    return text.includes(query.trim().toLowerCase()) && (status === "all" || (status === "readable" ? !!node.ref : node.nodeKind === "PLANNED"));
+    return text.includes(query.trim().toLowerCase()) && (status === CAPABILITY_FILTER.all || (status === CAPABILITY_FILTER.readable ? !!node.ref : node.nodeKind === CAPABILITY_NODE_KIND.planned));
   }).map((node) => node.key));
   const included = new Set(direct);
   // 筛选仅强调实际命中，父节点用于保留定位路径。
@@ -293,7 +306,7 @@ export function CapabilityDirectory({ nodes, params, change, pending, retry, ren
                 change({ capability: node.key, node: null });
               }}>
               <span>{node.level && <small aria-hidden="true">{node.level} </small>}{index >= 0 ? <>{text.slice(0, index)}<mark>{text.slice(index, index + query.trim().length)}</mark>{text.slice(index + query.trim().length)}</> : text}</span>
-              {node.nodeKind === "PLANNED" && <small>待建设</small>}
+              {node.nodeKind === CAPABILITY_NODE_KIND.planned && <small>待建设</small>}
               {matches && index < 0 && <small>匹配</small>}
             </button>
           </div>
@@ -308,8 +321,8 @@ export function CapabilityDirectory({ nodes, params, change, pending, retry, ren
         <div className="capability-tools">
           <Input allowClear placeholder="节点名称、说明或标识" aria-label="搜索能力节点" value={query}
             prefix={<Icon name="search" size={15} />} onChange={(e) => change({ nq: e.target.value || null }, true)} />
-          <Select aria-label="能力知识状态" value={status} virtual={false} onChange={(value) => change({ status: value === "all" ? null : value }, true)}
-            options={[{ value: "all", label: "全部节点" }, { value: "readable", label: "可阅读" }, { value: "planned", label: "待建设" }]} />
+          <Select aria-label="能力知识状态" value={status} virtual={false} onChange={(value) => change({ status: value === CAPABILITY_FILTER.all ? null : value }, true)}
+            options={[{ value: CAPABILITY_FILTER.all, label: "全部节点" }, { value: CAPABILITY_FILTER.readable, label: "可阅读" }, { value: CAPABILITY_FILTER.planned, label: "待建设" }]} />
           <div className="tree-commands">
             <button className="text-button" disabled={filtering} onClick={() => setOpened(new Set(nodes.map((node) => node.key)))}>全部展开</button>
             <button className="text-button" disabled={filtering} onClick={() => setOpened(new Set())}>全部折叠</button>
@@ -327,7 +340,7 @@ export function CapabilityDirectory({ nodes, params, change, pending, retry, ren
             <h2>查看一项业务能力</h2><p>选择目录节点，阅读业务边界、关联场景、功能和规则。</p>
             <dl>
               <div><dt>可读能力</dt><dd>{nodes.filter((node) => node.ref).length}</dd></div>
-              <div><dt>待建设能力</dt><dd>{nodes.filter((node) => node.nodeKind === "PLANNED").length}</dd></div>
+              <div><dt>待建设能力</dt><dd>{nodes.filter((node) => node.nodeKind === CAPABILITY_NODE_KIND.planned).length}</dd></div>
             </dl>
             {pending && <p role="status">正在加载剩余节点</p>}
             {!pending && <p className="muted">目录节点与业务模块分别组织。同一模块可已有知识，下属能力仍处于待建设状态。</p>}
@@ -342,13 +355,13 @@ function CapabilityPreview({ node, release }: { node: CapabilityNode; release?: 
   return (
     <section className="capability-content" id="capability-active-preview" aria-label="能力预览">
       <div className="preview-heading">
-        <div><span className="quiet-label">{node.nodeKind === "GROUP" ? "业务领域" : "能力详情"}</span><h2>{node.label}</h2></div>
+        <div><span className="quiet-label">{node.nodeKind === CAPABILITY_NODE_KIND.group ? "业务领域" : "能力详情"}</span><h2>{node.label}</h2></div>
         {node.level && <span className="level">{node.level}</span>}
       </div>
       {node.definition && <p>{node.definition}</p>}
       {node.ref ? <CapabilityDetail reference={node.ref} release={release} hasDefinition={!!node.definition} /> : (
         <div className="preview-section">
-          {node.nodeKind === "PLANNED" ? <><Status value="PLANNED" /><p>{node.gap || "此目录节点尚无可读能力卡片。"}</p></> :
+          {node.nodeKind === CAPABILITY_NODE_KIND.planned ? <><Status value={CAPABILITY_NODE_KIND.planned} /><p>{node.gap || "此目录节点尚无可读能力卡片。"}</p></> :
             node.domain && <Link className="button" to={"/domains/" + node.domain + (release ? "?release=" + release : "")}>查看领域百科</Link>}
         </div>
       )}
@@ -381,7 +394,7 @@ function CapabilityDetail({ reference, release, hasDefinition }: { reference: Re
   );
 }
 
-function RelatedKnowledge({ detail }: { detail: Detail }) {
+function RelatedKnowledge({ detail }: { detail: FlowRelationDetail }) {
   const groups = new Map<string, { ref: Ref; title: string }[]>();
   const current = exact(detail.summary.ref);
   const types: Record<string, string> = {
@@ -412,9 +425,9 @@ function RelatedKnowledge({ detail }: { detail: Detail }) {
 }
 
 export function FlowExplorer({ data, params, change }: { data: MapResult; params: URLSearchParams; change: SetMapContext }) {
-  const kind = params.get("kind") || "ALL";
+  const kind = params.get("kind") || ALL_FLOW_KINDS;
   const priorities = (flow: Summary) => data.flowViews?.[exact(flow.ref)]?.primary ? 1 : 0;
-  const matches = data.flows.filter((flow) => kind === "ALL" || data.flowViews?.[exact(flow.ref)]?.kind === kind)
+  const matches = data.flows.filter((flow) => kind === ALL_FLOW_KINDS || data.flowViews?.[exact(flow.ref)]?.kind === kind)
     .sort((left, right) => priorities(right) - priorities(left));
   const picked = matches.find((flow) => exact(flow.ref) === params.get("flow"))
     || matches.find((flow) => data.flowViews?.[exact(flow.ref)]?.primary) || matches[0];
@@ -425,8 +438,8 @@ export function FlowExplorer({ data, params, change }: { data: MapResult; params
       <section className="flow-directory" aria-label="流程目录">
         <div className="flow-directory-title">
           <h2>流程目录</h2>
-          <Select aria-label="筛选流程类别" value={kind} onChange={(value) => change({ kind: value === "ALL" ? null : value, flow: null, step: null, diagram: null })}
-            options={[{ value: "ALL", label: "全部链路" }, ...filterOptions.map(([value, label]) => ({ value, label }))]} />
+          <Select aria-label="筛选流程类别" value={kind} onChange={(value) => change({ kind: value === ALL_FLOW_KINDS ? null : value, flow: null, step: null, diagram: null })}
+            options={[{ value: ALL_FLOW_KINDS, label: "全部链路" }, ...filterOptions.map(([value, label]) => ({ value, label }))]} />
         </div>
         {matches.map((flow) => (
           <button className="flow-directory-item" aria-pressed={picked?.ref.id === flow.ref.id} key={exact(flow.ref)}
@@ -456,7 +469,7 @@ function FlowDetail({ item, release, selectedIndex, setStep, display, setDisplay
 }
 
 export function FlowArticle({ detail, spec, selectedIndex, setStep, display, setDisplay, embedded = false }: {
-  detail: Detail;
+  detail: FlowArticleDetail;
   spec?: FlowPresentation;
   selectedIndex: number;
   setStep: (index: number) => void;

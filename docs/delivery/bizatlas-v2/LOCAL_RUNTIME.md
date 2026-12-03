@@ -93,6 +93,14 @@ Chromium 以 1360 和 390 像素视口验证隔离 R81 副本。作者新建草�
 
 运行日志 `.runtime/bizatlas-v2/business-closure/browser-capability-accepted.log`，截图及进程证据位于同目录的 `browser-bfa1c8ea/`。前端双构建、Java 质量门禁、V2 Maven 十制品及 18 项测试通过，包含真实 MySQL 对账。 [业务状态](PROGRESS_STATE.md#产品业务迁移统计) · [技术验收](TECH_ACCEPTANCE.md#l4-技术验收与业务用例)
 
+### 业务流程收尾验收
+
+流程浏览沿用能力树的独立运行入口。启用参考网关及 Search 已发布知识读路径后，OIDC 客户端允许 `knowledge.search.read`，并向有搜索权限的角色授予该 scope。流程目录及详情按 `knowledge.membership.read` 通过 Authority 读。搜索从同发行的精确引用匹配专题流程，停机时可从目录读取和切换流程。
+
+在隔离 R81 MySQL、Keycloak、Gateway、Authority、Search 与 R81 Elasticsearch 索引快照上，用 Chromium 完成分类筛选、精确搜索进入、横向流程、跨系统泳道、状态流转、异常原文、教学、历史发行和步骤深链恢复。营销示例核对抽奖回执超时应查询原参与意图及权益回补。缺搜索 scope 的管理读者仍可读流程。停止并恢复 Search 后重试成功，教学依据撤回后整步回到流程正文，流程撤回后目录、详情和新查询同步收敛。能力树冷启动的八个并发请求复验通过。浏览器链路只使用 V2 API。
+
+最终日志 `.runtime/bizatlas-v2/business-closure/browser-flow-recheck.log`，相关桌面和窄屏截图位于同目录 `browser-65cc1e43/`。V2 Maven 18 项测试通过，受改动的制品重新打包及静态门禁通过。默认和 V2 前端构建通过，V1 能力树、流程及搜索四条回归通过。搜索证据覆盖业务跳转与故障恢复，独立质量评估继续使用既有基线。 [验收索引](TECH_ACCEPTANCE.md) · [搜索评估](SEARCH_VERIFICATION.md)
+
 ## 助手启动与故障回放
 
 在七服务模式真实启动并就绪。相同 JWT 由网关和助手校验，未绑定主体由知识权威拒绝。一次 R81 PLM 图谱答复经过实际 Ollama，并额外等待一个有界的演练延迟。请求历时 14.57 秒，只调用一次模型，返回两条带引用的实际关系。

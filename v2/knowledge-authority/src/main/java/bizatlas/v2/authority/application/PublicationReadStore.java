@@ -15,6 +15,7 @@ public interface PublicationReadStore {
     List<Card> domainCards(long sequence, String code);
     Entry entry(ExactKnowledge exact);
     String flowPresentation(ExactKnowledge exact);
+    String flowPresentations(long sequence);
     List<Relation> relations(ExactKnowledge exact);
     List<Version> versions(String knowledgeId);
     List<ClaimSource> claimSources(ExactKnowledge exact);

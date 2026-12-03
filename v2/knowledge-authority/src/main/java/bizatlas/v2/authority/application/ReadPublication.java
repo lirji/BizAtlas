@@ -1,5 +1,6 @@
 package bizatlas.v2.authority.application;
 
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -18,9 +19,11 @@ import bizatlas.v2.authority.application.PublicationReadStore.Card;
 import bizatlas.v2.authority.application.PublicationReadStore.Topic;
 import bizatlas.v2.authority.domain.ExactKnowledge;
 import bizatlas.v2.authority.domain.IdentitySubject;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 /** 将冻结目录和精确发行成员组合成使用端页面，并复用当前权限及撤回的策略修订检查。 */
 @Service
@@ -28,23 +31,29 @@ public class ReadPublication {
     private static final String ATLAS = "atlas";
     private static final String FLOW = "FLOW";
     private static final String PLANNED = "PLANNED";
+    private static final String SEMICOLON = "SEMICOLON";
     private final VerifyMembership policy;
     private final MembershipRepository membership;
     private final PublicationReadStore store;
     private final ObjectMapper json;
+    private final JsonNode legacyFlows;
 
-    ReadPublication(VerifyMembership policy, MembershipRepository membership, PublicationReadStore store, ObjectMapper json) {
+    ReadPublication(VerifyMembership policy, MembershipRepository membership, PublicationReadStore store, ObjectMapper json) throws IOException {
         this.policy = policy;
         this.membership = membership;
         this.store = store;
         this.json = json;
+        // 旧发行尚未冻结部分流程图示，兼容 V1 已存在的精确版本规格。
+        try (var input = new ClassPathResource("seed/product-design/map-presentations.json").getInputStream()) {
+            legacyFlows = json.readTree(input).path("flows");
+        }
     }
 
     /** 默认取已提交探索头指针，指定历史发行时保持原选择。 */
-    public VerifyMembership.Read<MapPage> map(IdentitySubject subject, Long sequence, String topic) {
+    public VerifyMembership.Read<MapPage> map(IdentitySubject subject, Long sequence, String topic, boolean includeFlowOptions) {
         return policy.protect(subject, () -> {
             Long selected = sequence == null ? membership.headSequence() : sequence;
-            return selected == null ? null : loadMap(selected, topic);
+            return selected == null ? null : loadMap(selected, topic, includeFlowOptions);
         });
     }
 
@@ -117,7 +126,7 @@ public class ReadPublication {
         return List.copyOf(claims.values());
     }
 
-    private MapPage loadMap(long sequence, String topic) {
+    private MapPage loadMap(long sequence, String topic, boolean includeFlowOptions) {
         var index = store.topics(sequence);
         if (index.isEmpty()) return null;
         if (ATLAS.equals(topic)) return new MapPage(sequence, index, null);
@@ -157,7 +166,25 @@ public class ReadPublication {
         for (JsonNode neighbor : selected.path("related")) {
             index.stream().filter(item -> item.key().equals(neighbor.asText())).findFirst().ifPresent(related::add);
         }
-        return new MapPage(sequence, index, new TopicPage(current, domains, groups, store.flows(sequence, topic), related));
+        var flows = store.flows(sequence, topic);
+        return new MapPage(sequence, index, new TopicPage(current, domains, groups, flows, related,
+                includeFlowOptions ? flowOptions(sequence, flows) : Map.of()));
+    }
+
+    /** 仅在流程视图查询教学索引，保持能力树和模块导航的原有读取预算。 */
+    private Map<String, FlowOption> flowOptions(long sequence, List<Card> flows) {
+        if (flows.isEmpty()) return Map.of();
+        var options = new LinkedHashMap<String, FlowOption>();
+        String storedPresentations = store.flowPresentations(sequence);
+        var presentations = storedPresentations == null ? json.createObjectNode() : json.readTree(storedPresentations);
+        for (var card : flows) {
+            var spec = presentation(presentations.path(card.key()), card.key());
+            if (spec.isObject()) {
+                options.put(card.key(), new FlowOption(spec.path("kind").asText(),
+                        spec.path("primary").asBoolean() || legacyFlows.path(card.key()).path("primary").asBoolean()));
+            }
+        }
+        return options;
     }
 
     private void treeReferences(JsonNode nodes, Set<String> references) {
@@ -201,26 +228,42 @@ public class ReadPublication {
         return fields;
     }
 
-    /** 教学索引为步骤提供名称和泳道。关联链接以权威已经过滤的关系另一端为准。 */
+    /** 提供与正文一致的图示及教学。引用和讲解先经过同发行权威过滤。 */
     private Flow flow(ExactKnowledge exact, Map<String, String> sections, List<Related> relations) {
         String original = sections.getOrDefault("steps", "");
         String exceptions = sections.getOrDefault("branches", "");
         String stored = store.flowPresentation(exact);
-        if (stored == null) {
+        JsonNode teaching = stored == null ? json.createObjectNode() : json.readTree(stored);
+        String key = exact.knowledgeId() + "@" + exact.version();
+        JsonNode layout = presentation(teaching.path("presentation"), key);
+        if (!layout.isObject()) {
             String[] publishedSteps = split(original, "→");
             List<Step> steps = publishedSteps.length < 2 ? List.of() : Arrays.stream(publishedSteps)
                     .map(text -> new Step(text, "", text, List.of(), List.of())).toList();
-            return new Flow(original, exceptions, steps);
+            return new Flow(original, exceptions, steps, null);
         }
-        var spec = json.readTree(stored);
+        var spec = (ObjectNode) layout.deepCopy();
         String[] clauses = split(exceptions, "[；;]");
-        String[] execution = split(original, "SEMICOLON".equals(spec.path("separator").asText()) ? "[；;]" : "→");
-        if (execution.length != spec.path("steps").size()) return new Flow(original, exceptions, List.of());
+        String[] execution = split(original, SEMICOLON.equals(spec.path("separator").asText()) ? "[；;]" : "→");
+        var layoutSteps = spec.path("steps");
+        if (!layoutSteps.isArray() || execution.length != layoutSteps.size()
+                || !layoutSteps.valueStream().allMatch(JsonNode::isObject)) {
+            return new Flow(original, exceptions, List.of(), null);
+        }
+        if (spec.has("transitions")) {
+            var transitions = spec.path("transitions").valueStream().filter(edge -> {
+                String evidence = edge.path("evidence").asText();
+                return !evidence.isBlank() && (original.contains(evidence) || exceptions.contains(evidence));
+            }).toList();
+            spec.putArray("transitions").addAll(transitions);
+        }
         var relationIndex = new HashMap<String, Related>();
         relations.forEach(peer -> relationIndex.put(peer.id() + "@" + peer.version(), peer));
+        var notes = teaching.path("notes");
+        var guideCards = guideCards(exact.sequence(), notes);
         var steps = new ArrayList<Step>();
         for (int i = 0; i < execution.length; i++) {
-            var step = spec.path("steps").path(i);
+            var step = (ObjectNode) layoutSteps.path(i);
             var branches = new ArrayList<String>();
             var related = new ArrayList<Related>();
             for (JsonNode branch : spec.path("branches")) {
@@ -231,9 +274,47 @@ public class ReadPublication {
                 var link = relationIndex.get(ref.asText());
                 if (link != null) related.add(link);
             }
+            var allowed = step.putArray("related");
+            related.forEach(link -> allowed.add(link.id() + "@" + link.version()));
+            step.remove("guide");
+            var note = notes.path(i);
+            if (note.isObject() && step.path("label").asText().equals(note.path("step").asText())) {
+                var guide = accessibleGuide((ObjectNode) note, guideCards);
+                if (guide != null) step.set("guide", guide);
+            }
             steps.add(new Step(step.path("label").asText(execution[i]), step.path("lane").asText(), execution[i], branches, related));
         }
-        return new Flow(original, exceptions, steps);
+        return new Flow(original, exceptions, steps, spec);
+    }
+
+    private JsonNode presentation(JsonNode frozen, String key) {
+        return frozen.isObject() ? frozen : legacyFlows.path(key);
+    }
+
+    private Map<String, Card> guideCards(long sequence, JsonNode notes) {
+        var references = new LinkedHashSet<String>();
+        for (var note : notes) {
+            for (var link : note.path("links")) {
+                if (link.path("ref").isTextual()) references.add(link.path("ref").asText());
+            }
+        }
+        var visible = new HashMap<String, Card>();
+        store.cards(sequence, references.stream().map(key -> ExactKnowledge.parseReference(sequence, key)).toList())
+                .forEach(card -> visible.put(card.key(), card));
+        return visible;
+    }
+
+    /** 讲解引用一旦失效，整段回退到当前流程原文，避免从附属叙述推断已撤回的依据。 */
+    private ObjectNode accessibleGuide(ObjectNode note, Map<String, Card> visible) {
+        var guide = note.deepCopy();
+        var links = guide.path("links");
+        if (!links.isArray() || links.isEmpty()) return null;
+        for (var link : links) {
+            var card = visible.get(link.path("ref").asText());
+            if (card == null) return null;
+            ((ObjectNode) link).put("title", card.title());
+        }
+        return guide;
     }
 
     private static String[] split(String text, String separator) {
@@ -243,7 +324,9 @@ public class ReadPublication {
     public record MapPage(long sequence, List<Topic> topics, TopicPage selected) {}
     public record DomainPage(long sequence, String title, String definition, List<DomainLink> topics, List<String> gaps, List<Card> cards) {}
     public record DomainLink(String key, String title) {}
-    public record TopicPage(Topic topic, List<Domain> domains, List<ModuleGroup> groups, List<Card> flows, List<Topic> related) {}
+    public record TopicPage(Topic topic, List<Domain> domains, List<ModuleGroup> groups, List<Card> flows,
+                            List<Topic> related, Map<String, FlowOption> flowOptions) {}
+    public record FlowOption(String kind, boolean primary) {}
     public record Domain(String key, String title, String definition, List<Node> nodes) {}
     public record Node(String key, String title, String level, String definition, Card card, List<Node> children, String stableKey) {}
     public record ModuleGroup(String title, List<Module> modules) {}
@@ -255,6 +338,6 @@ public class ReadPublication {
     public record Change(String path, String before, String after) {}
     public record Related(String type, String reason, JsonNode conditions, String strength, String id,
                           long version, String title, boolean outgoing) {}
-    public record Flow(String original, String exceptions, List<Step> steps) {}
+    public record Flow(String original, String exceptions, List<Step> steps, JsonNode presentation) {}
     public record Step(String label, String lane, String execution, List<String> branches, List<Related> related) {}
 }
