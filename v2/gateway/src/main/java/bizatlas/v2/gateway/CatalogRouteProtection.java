@@ -11,6 +11,10 @@ import com.github.benmanes.caffeine.cache.Caffeine;
 import io.github.bucket4j.caffeine.Bucket4jCaffeine;
 import io.github.bucket4j.distributed.ExpirationAfterWriteStrategy;
 import io.github.bucket4j.distributed.proxy.AsyncProxyManager;
+import io.micrometer.observation.Observation;
+import io.micrometer.observation.contextpropagation.ObservationThreadLocalAccessor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.cloud.gateway.filter.ratelimit.Bucket4jRateLimiter;
@@ -29,6 +33,7 @@ import reactor.core.publisher.Mono;
 /** 以网关实例隔离读压力，故障时返回统一的无内容降级响应。 */
 @Configuration(proxyBeanMethods = false)
 class CatalogRouteProtection {
+    private static final Logger LOGGER = LoggerFactory.getLogger(CatalogRouteProtection.class);
     private static final String UNAVAILABLE = "CATALOG_UNAVAILABLE";
 
     /** Gateway 使用已经验签的主体名限流，桶容量有界且在闲置后移除。 */
@@ -74,7 +79,14 @@ class CatalogRouteProtection {
     RouterFunction<ServerResponse> catalogFallback() {
         return RouterFunctions.route()
                 .GET("/internal/catalog-unavailable",
-                        request -> ServerResponse.status(HttpStatus.SERVICE_UNAVAILABLE).bodyValue(Map.of("code", UNAVAILABLE)))
+                        request -> Mono.deferContextual(context -> {
+                            // 回退可能换线程。从 Reactor 恢复观测范围，只输出固定错误码。
+                            Observation observation = context.getOrDefault(ObservationThreadLocalAccessor.KEY, Observation.NOOP);
+                            try (var scope = observation.openScope()) {
+                                LOGGER.atWarn().addKeyValue("event.code", UNAVAILABLE).log("目录服务降级");
+                            }
+                            return ServerResponse.status(HttpStatus.SERVICE_UNAVAILABLE).bodyValue(Map.of("code", UNAVAILABLE));
+                        }))
                 .build();
     }
 

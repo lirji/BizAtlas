@@ -33,3 +33,19 @@ export LOGGING_STRUCTURED_FORMAT_CONSOLE=ecs
 ## 指标桥健康检查
 
 指标桥通过 Collector 自带的 `http://127.0.0.1:14319/health/ready` 检查实际运行状态。原容器定时执行配置验证，机器负载升高时曾花费约 34 秒并被误判为不健康。将配置验证留在启动及交付环节。实际重建后健康接口返回 200，向 `14318/v1/metrics` 发出标识样本，已在共享 Prometheus 核对值 `1` 与项目标签。证据见 `.runtime/bizatlas-v2/metrics-bridge-health-r81.log` 及同名 `-receipt.json`。 [Collector 健康扩展](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/extension/healthcheckextension/README.md)
+
+## Loki 目录排障
+
+可选 `logs` profile 从本机 Gateway 和 Catalog 的 ECS 文件收集目录降级与成功事件。Collector 保留事件码和 Trace ID，按固定服务名入库。日志正文、请求载荷、令牌和任意 ECS 附加字段留在本机原始文件。采集端使用专用状态目录保存文件位点和有界发送队列，遇 Loki 不可用按队列和重试时间预算恢复。 [Collector 文件接收](https://raw.githubusercontent.com/open-telemetry/opentelemetry-collector-contrib/v0.159.0/receiver/filelogreceiver/README.md) · [Loki OTLP 接入](https://grafana.com/docs/loki/latest/send-data/otel/)
+
+```sh
+mkdir -p -m 700 .runtime/bizatlas-v2/local .runtime/bizatlas-v2/log-bridge
+export BIZATLAS_V2_LOG_UID="$(id -u)" BIZATLAS_V2_LOG_GID="$(id -g)"
+docker compose -f v2/observability/compose.yaml --profile logs up -d --no-deps logs-bridge
+export LOGGING_STRUCTURED_FORMAT_CONSOLE=ecs
+export SPRING_APPLICATION_JSON='{"logging":{"level":{"bizatlas.v2.catalog.CatalogApi":"DEBUG"}}}'
+```
+
+同时沿用本页 OTLP 追踪环境变量。启动日志目录须对当前用户可读。使用 LogQL 查询 `{service_namespace="bizatlas-v2",service_name="bizatlas-v2-gateway"} | traceId = "<trace-id>"`，同一标识可查询 Tempo。启用 Catalog 的 DEBUG 事件后也可查真实目录读成功。Collector 只读最近一小时的源文件，专用状态目录按本机演练保留。MQ、任务及 AI 日志随相应 Trace 链路继续实施。
+
+在共享 Loki 3.7.6 和 Tempo 3.0.0 上实测 R81 目录读取、目录进程停止时的 503 和恢复后读取，分别回读一条对应事件。停止 Collector 时请求仍按目录故障返回 503，重启后读取停机期间写入的事件。此前已入库的成功事件未重复，注入的未批准日志行未入库。成功和故障均能在 Tempo 查到同一 Trace ID。证据为 `.runtime/bizatlas-v2/l5-loki-verification-final.log`、`l5-loki-collector-validate.log` 和 `l5-loki/receipt.json`。长时日志量、Loki 接收端中断及跨 MQ 追踪尚待验收。

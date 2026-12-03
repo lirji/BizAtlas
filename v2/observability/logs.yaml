@@ -1,0 +1,75 @@
+extensions:
+  file_storage:
+    directory: /state
+
+receivers:
+  file_log/gateway: &ecs_file
+    include: [/logs/*/gateway.log]
+    resource:
+      service.name: bizatlas-v2-gateway
+      service.namespace: bizatlas-v2
+    start_at: beginning
+    exclude_older_than: 1h
+    include_file_name: false
+    max_log_size: 32KiB
+    max_log_size_behavior: truncate
+    max_concurrent_files: 8
+    storage: file_storage
+    retry_on_failure:
+      enabled: true
+      max_elapsed_time: 2m
+    operators:
+      - type: json_parser
+        on_error: drop_quiet
+        timestamp:
+          parse_from: 'attributes["@timestamp"]'
+          layout_type: gotime
+          layout: '2006-01-02T15:04:05.999999999Z07:00'
+        severity:
+          parse_from: attributes.log.level
+  file_log/catalog:
+    <<: *ecs_file
+    include: [/logs/*/catalog.log]
+    resource:
+      service.name: bizatlas-v2-catalog
+      service.namespace: bizatlas-v2
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 120
+    spike_limit_mib: 30
+  filter/bizatlas:
+    error_mode: propagate
+    logs:
+      log_record:
+        - 'attributes["service"]["name"] != resource.attributes["service.name"]'
+        - 'not ((attributes["service"]["name"] == "bizatlas-v2-gateway" and attributes["event"]["code"] == "CATALOG_UNAVAILABLE") or (attributes["service"]["name"] == "bizatlas-v2-catalog" and attributes["event"]["code"] == "CATALOG_MODULE_READ"))'
+        - 'not IsMatch(attributes["traceId"], "^[0-9a-f]{32}$")'
+  transform/allowlist:
+    error_mode: propagate
+    log_statements:
+      - set(log.body, log.attributes["event"]["code"])
+      - keep_keys(log.attributes, ["traceId"])
+
+exporters:
+  otlp_http/loki:
+    endpoint: ${env:BIZATLAS_V2_LOKI_OTLP_URL}
+    timeout: 3s
+    sending_queue:
+      storage: file_storage
+      queue_size: 64
+      num_consumers: 1
+      block_on_overflow: true
+    retry_on_failure:
+      initial_interval: 1s
+      max_interval: 10s
+      max_elapsed_time: 10m
+
+service:
+  extensions: [file_storage]
+  pipelines:
+    logs:
+      receivers: [file_log/gateway, file_log/catalog]
+      processors: [memory_limiter, filter/bizatlas, transform/allowlist]
+      exporters: [otlp_http/loki]
