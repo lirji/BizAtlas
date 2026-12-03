@@ -7,6 +7,7 @@ import bizatlas.v2.authority.application.FormalReviewStore.Approval;
 import bizatlas.v2.authority.application.FormalReviewStore.Candidate;
 import bizatlas.v2.authority.application.FormalReviewStore.Evidence;
 import bizatlas.v2.authority.application.FormalReviewStore.Recorded;
+import bizatlas.v2.authority.application.FormalReviewStore.Submission;
 import bizatlas.v2.authority.application.GovernanceRepository.Administrator;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -18,6 +19,7 @@ interface FormalReviewMapper {
     List<Evidence> evidence(@Param("actor") Administrator actor, @Param("versionId") long versionId);
     Recorded command(@Param("actor") Administrator actor, @Param("action") String action, @Param("key") String key);
     Approval currentApproval(@Param("actor") Administrator actor, @Param("reviewId") long reviewId, @Param("action") String action);
+    Submission currentSubmission(@Param("actor") Administrator actor, @Param("reviewId") long reviewId, @Param("action") String action);
     Long publishedSequence(@Param("actor") Administrator actor, @Param("versionId") long versionId, @Param("channel") String channel);
     boolean mayCarryForward(@Param("actor") Administrator actor, @Param("c") Candidate candidate, @Param("channel") String channel);
     Head head(@Param("actor") Administrator actor, @Param("channel") String channel);

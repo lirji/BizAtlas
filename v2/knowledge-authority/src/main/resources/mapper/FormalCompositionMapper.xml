@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="bizatlas.v2.authority.infrastructure.FormalCompositionMapper">
+    <select id="relation" resultType="bizatlas.v2.authority.application.FormalComposition$Relation">
+        SELECT r.id,r.stable_id AS `key`,r.version_no AS version,r.type_code AS type,
+            CONCAT(sk.stable_id,'@',sv.version_no) AS source,CONCAT(tk.stable_id,'@',tv.version_no) AS target,
+            r.reason,CAST(r.condition_json AS CHAR) AS conditions,r.strength,r.is_primary AS `primary`,
+            CAST(r.inherit_paths AS CHAR) AS inherit_paths,CAST(r.override_paths AS CHAR) AS override_paths,CAST(r.from_day AS CHAR) AS valid_from,
+            CAST(r.until_day AS CHAR) AS valid_until,HEX(r.assertion_sha) AS assertion
+        FROM release_head h JOIN release_relation rr ON rr.manifest_id=h.manifest_id
+        JOIN relation_version r ON r.id=rr.relation_id AND r.workspace_id=h.workspace_id AND r.assertion_sha=rr.assertion_sha
+        JOIN knowledge_version sv ON sv.id=r.source_vid JOIN knowledge_item sk ON sk.id=sv.item_id AND sk.workspace_id=h.workspace_id
+        JOIN knowledge_version tv ON tv.id=r.target_vid JOIN knowledge_item tk ON tk.id=tv.item_id AND tk.workspace_id=h.workspace_id
+        JOIN release_head official ON official.workspace_id=h.workspace_id AND official.channel=#{channel}
+        JOIN release_card peer ON peer.manifest_id=official.manifest_id
+          AND peer.version_id=IF(r.source_vid=#{c.versionId},r.target_vid,r.source_vid)
+        JOIN knowledge_version p ON p.id=peer.version_id AND p.item_id=peer.item_id AND p.state='PUBLISHED'
+        JOIN release_card explore_peer ON explore_peer.manifest_id=h.manifest_id AND explore_peer.version_id=p.id
+        WHERE h.workspace_id=#{actor.workspaceId} AND h.channel='EXPLORE'
+            AND r.stable_id=#{ref.knowledgeId} AND r.version_no=#{ref.version} AND r.state='DRAFT'
+            AND #{c.versionId} IN (r.source_vid,r.target_vid)
+            AND NOT EXISTS (SELECT 1 FROM release_relation prior JOIN relation_version older ON older.id=prior.relation_id
+                WHERE prior.manifest_id=official.manifest_id AND (older.stable_id=r.stable_id OR prior.assertion_sha=r.assertion_sha))
+    </select>
+
+    <!-- 首批支持明确逐条列举成员的集合。复杂目录的 JSON 引用还需要独立的结构校验。 -->
+    <select id="bundle" resultType="bizatlas.v2.authority.application.FormalComposition$Bundle">
+        SELECT c.id,c.collection_key AS `key`,c.version_no AS version,c.title
+        FROM release_head h JOIN release_collection rc ON rc.manifest_id=h.manifest_id
+        JOIN collection_version c ON c.id=rc.collection_id AND c.workspace_id=h.workspace_id
+        WHERE h.workspace_id=#{actor.workspaceId} AND h.channel='EXPLORE'
+            AND c.collection_key=#{ref.knowledgeId} AND c.version_no=#{ref.version} AND c.state='DRAFT'
+            AND c.taxonomy_id=#{c.taxonomy} AND c.kind='SET' AND JSON_TYPE(c.payload)='OBJECT' AND JSON_LENGTH(c.payload)=0
+            AND NOT EXISTS (SELECT 1 FROM release_head official JOIN release_collection prior ON prior.manifest_id=official.manifest_id
+                JOIN collection_version older ON older.id=prior.collection_id AND older.collection_key=c.collection_key
+                WHERE official.workspace_id=h.workspace_id AND official.channel=#{channel})
+    </select>
+
+    <select id="evidence" resultType="bizatlas.v2.authority.application.FormalReviewStore$Evidence">
+        SELECT r.id AS claim_id,r.stable_id AS `key`,r.reason AS text,r.declared_level AS level,s.id AS source_id,
+            s.metadata-&gt;&gt;'$.title' AS title,s.metadata-&gt;&gt;'$.url' AS url,e.locator,e.stance,
+            IF(<include refid="bizatlas.v2.authority.infrastructure.FormalReviewMapper.authorizedEvidence"/>,1,0) AS readable
+        FROM relation_version r LEFT JOIN evidence_link e ON e.relation_id=r.id
+        LEFT JOIN source_record s ON s.id=e.source_id AND s.workspace_id=r.workspace_id
+        WHERE r.workspace_id=#{actor.workspaceId} AND r.id=#{relation}
+        ORDER BY e.position LIMIT 501
+    </select>
+
+    <select id="entries" resultType="bizatlas.v2.authority.application.FormalComposition$Entry">
+        SELECT e.entry_key AS `key`,parent.entry_key AS parent,e.position,e.entry_kind AS kind,e.label,
+            CASE WHEN e.entry_kind='CARD' THEN CONCAT(k.stable_id,'@',v.version_no)
+                 WHEN e.entry_kind='RELATION' THEN CONCAT(r.stable_id,'@',r.version_no) ELSE NULL END AS member,
+            e.member_role,CAST(e.condition_json AS CHAR) AS conditions,e.note,
+            CASE e.entry_kind WHEN 'GROUP' THEN TRUE WHEN 'RELATION' THEN COALESCE(r.id=#{relation},FALSE)
+                 WHEN 'CARD' THEN COALESCE(v.id=#{c.versionId} OR (v.state='PUBLISHED' AND k.id&lt;&gt;#{c.itemId}
+                     AND EXISTS (SELECT 1 FROM release_head h JOIN release_card rc ON rc.manifest_id=h.manifest_id
+                         WHERE h.workspace_id=#{actor.workspaceId} AND h.channel=#{channel} AND rc.version_id=v.id)),FALSE)
+                 ELSE FALSE END AS eligible
+        FROM collection_entry e
+        LEFT JOIN collection_entry parent ON parent.collection_id=e.collection_id AND parent.id=e.parent_id
+        LEFT JOIN knowledge_version v ON v.id=e.card_version_id
+        LEFT JOIN knowledge_item k ON k.id=v.item_id AND k.workspace_id=#{actor.workspaceId}
+        LEFT JOIN relation_version r ON r.id=e.relation_version_id AND r.workspace_id=#{actor.workspaceId}
+        WHERE e.collection_id=#{bundle}
+        ORDER BY e.id LIMIT 501
+    </select>
+
+    <update id="publishRelation">
+        UPDATE relation_version SET state='PUBLISHED' WHERE id=#{id} AND workspace_id=#{actor.workspaceId} AND state='DRAFT'
+    </update>
+    <update id="publishBundle">
+        UPDATE collection_version SET state='PUBLISHED' WHERE id=#{id} AND workspace_id=#{actor.workspaceId} AND state='DRAFT'
+    </update>
+    <insert id="includeRelation">
+        INSERT INTO release_relation (manifest_id,relation_id,assertion_sha)
+        SELECT #{manifest},id,assertion_sha FROM relation_version WHERE id=#{id}
+    </insert>
+    <insert id="includeBundle">
+        INSERT INTO release_collection (manifest_id,collection_id) VALUES (#{manifest},#{id})
+    </insert>
+    <insert id="copyRelations">
+        INSERT INTO release_relation (manifest_id,relation_id,assertion_sha)
+        SELECT #{to},relation_id,assertion_sha FROM release_relation WHERE manifest_id=#{from}
+    </insert>
+    <insert id="copyBundles">
+        INSERT INTO release_collection (manifest_id,collection_id)
+        SELECT #{to},collection_id FROM release_collection WHERE manifest_id=#{from}
+    </insert>
+    <insert id="record">
+        INSERT INTO governance_record (workspace_id,target_kind,target_pk,decision,actor_id,actor_person_key,reason)
+        VALUES (#{actor.workspaceId},#{type},#{id},#{decision},#{actor.accountId},#{actor.personKey},#{reason})
+    </insert>
+</mapper>

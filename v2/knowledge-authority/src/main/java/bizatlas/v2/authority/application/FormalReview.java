@@ -4,9 +4,12 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import bizatlas.contract.error.BusinessException;
 import bizatlas.contract.error.SystemException;
@@ -45,21 +48,31 @@ public class FormalReview {
 
     /** 管理端读取当前提交资格及公开证据，展示范围随当前许可重新计算。 */
     @Transactional(timeout = STATUS_TIMEOUT_SECONDS)
-    public Status status(IdentitySubject caller, long reviewId, boolean reviewer, boolean publisher) {
+    public Status status(IdentitySubject caller, long reviewId, boolean submitter, boolean reviewer, boolean publisher,
+                         FormalComposition.Selection selection) {
         governance.lockPolicy();
         var actor = administrator(caller);
         var candidate = candidate(actor, reviewId);
         Long sequence = store.publishedSequence(actor, candidate.versionId());
         var evidence = store.evidence(actor, candidate.versionId());
-        boolean evidenceReady = qualified(evidence);
+        var composition = selection == null ? null : store.composition(actor, candidate, selection);
+        boolean evidenceReady = qualified(evidence) && qualified(selection, composition);
         boolean candidateReady = candidate.current() && DRAFT.equals(candidate.state()) && evidenceReady;
-        boolean approved = candidateReady && approvedNow(actor, reviewId, evidence);
-        return new Status(sequence, evidenceReady, approved, reviewer && candidateReady && !approved
-                && !candidate.author().equals(actor.personKey()),
+        String digest = candidateReady ? fingerprint(evidence, composition) : null;
+        var latest = store.currentSubmission(actor, reviewId, Action.SUBMIT.code);
+        var submission = matchingSubmission(latest, composition, digest);
+        boolean needsSubmission = selection != null && submission == null;
+        boolean blockedSingle = selection == null && latest != null;
+        boolean approved = candidateReady && !needsSubmission && !blockedSingle
+                && approvedNow(actor, reviewId, approvalDigest(digest, submission));
+        return new Status(sequence, evidenceReady, approved, submitter && candidateReady && needsSubmission,
+                reviewer && candidateReady && !approved && !needsSubmission && !blockedSingle && independent(actor, candidate, submission),
                 publisher && approved && store.mayCarryForward(actor, candidate),
-                evidence.stream().filter(Evidence::readable)
-                        .map(evidenceRow -> new Source(evidenceRow.key(), evidenceRow.text(), evidenceRow.title(),
-                                evidenceRow.url(), evidenceRow.locator(), evidenceRow.stance())).toList());
+                latest == null ? null : new Submitted(latest.relation(), latest.bundle()),
+                sources(evidence), composition == null ? null : new Assembly(composition.relation().key(),
+                composition.relation().version(), composition.relation().source(), composition.relation().target(),
+                composition.relation().reason(), composition.relation().conditions(), composition.bundle().key(),
+                composition.bundle().version(), composition.bundle().title(), composition.entries(), sources(composition.evidence())));
     }
 
     /** 串行复核当前身份、证据与审核回执。成功操作可重试并回读同一正式序号。 */
@@ -67,8 +80,10 @@ public class FormalReview {
     public Receipt execute(IdentitySubject caller, Command command, Action action) {
         governance.lockPolicy();
         var actor = administrator(caller);
-        var digest = sha((action.code + "\n" + command.reviewId() + "\n" + command.reason())
-                .getBytes(StandardCharsets.UTF_8));
+        byte[] commandBody = command.selection() == null
+                ? (action.code + "\n" + command.reviewId() + "\n" + command.reason()).getBytes(StandardCharsets.UTF_8)
+                : json.writeValueAsBytes(List.of(action.code, command.reviewId(), command.reason(), command.selection()));
+        var digest = sha(commandBody);
         var previous = store.command(actor, action.code, command.key().toString());
         if (previous != null) {
             if (!MessageDigest.isEqual(previous.digest(), digest)) throw rejected(PublicationErrorCode.CONFLICT);
@@ -76,13 +91,25 @@ public class FormalReview {
         }
 
         var candidate = candidate(actor, command.reviewId());
-        if (action == Action.APPROVE && candidate.author().equals(actor.personKey())) {
-            throw rejected(PublicationErrorCode.FORBIDDEN);
-        }
         if (!DRAFT.equals(candidate.state()) || !candidate.current()) throw rejected(PublicationErrorCode.CONFLICT);
         var evidence = store.evidence(actor, candidate.versionId());
-        if (!qualified(evidence)) throw rejected(PublicationErrorCode.FORMAL_EVIDENCE_REQUIRED);
-        boolean approved = approvedNow(actor, command.reviewId(), evidence);
+        var selection = command.selection();
+        var composition = selection == null ? null : store.composition(actor, candidate, selection);
+        if (!qualified(evidence) || !qualified(selection, composition)) throw rejected(PublicationErrorCode.FORMAL_EVIDENCE_REQUIRED);
+        String fingerprint = fingerprint(evidence, composition);
+        var latest = store.currentSubmission(actor, command.reviewId(), Action.SUBMIT.code);
+        var submission = matchingSubmission(latest, composition, fingerprint);
+        if (latest != null && selection == null) throw rejected(PublicationErrorCode.CONFLICT);
+        if (action == Action.SUBMIT) {
+            if (selection == null || submission != null) throw rejected(PublicationErrorCode.CONFLICT);
+            var receipt = new Receipt(command.reviewId(), null);
+            store.audit(actor, command, action, digest, receipt, fingerprint);
+            return receipt;
+        }
+        if (action == Action.APPROVE && !independent(actor, candidate, submission)) throw rejected(PublicationErrorCode.FORBIDDEN);
+        if (selection != null && submission == null) throw rejected(PublicationErrorCode.FORMAL_EVIDENCE_REQUIRED);
+        String approvedDigest = approvalDigest(fingerprint, submission);
+        boolean approved = approvedNow(actor, command.reviewId(), approvedDigest);
         if (action == Action.APPROVE && approved) throw rejected(PublicationErrorCode.CONFLICT);
 
         Long sequence = null;
@@ -90,10 +117,10 @@ public class FormalReview {
             if (!approved || !store.mayCarryForward(actor, candidate)) {
                 throw rejected(PublicationErrorCode.FORMAL_EVIDENCE_REQUIRED);
             }
-            sequence = store.publish(actor, candidate, command.reason());
+            sequence = store.publish(actor, candidate, composition, command.reason());
         }
         var receipt = new Receipt(command.reviewId(), sequence);
-        store.audit(actor, command, action, digest, receipt, fingerprint(evidence));
+        store.audit(actor, command, action, digest, receipt, approvedDigest);
         return receipt;
     }
 
@@ -108,14 +135,51 @@ public class FormalReview {
                 == evidence.stream().map(Evidence::claimId).distinct().count();
     }
 
-    private boolean approvedNow(Administrator actor, long reviewId, List<Evidence> evidence) {
-        var approval = store.currentApproval(actor, reviewId, Action.APPROVE.code);
-        return approval != null && Objects.equals(approval.evidenceDigest(), fingerprint(evidence));
+    private static boolean qualified(FormalComposition.Selection selection, FormalComposition composition) {
+        return selection == null || composition != null && qualified(composition.evidence())
+                && !composition.entries().isEmpty() && composition.entries().size() <= MAX_EVIDENCE_ROWS
+                && composition.entries().stream().allMatch(FormalComposition.Entry::eligible) && validTree(composition);
     }
 
-    private String fingerprint(List<Evidence> evidence) {
+    /** 集合只能包含同一发行的成员，父节点必须是组，循环无法成为可审核的目录。 */
+    private static boolean validTree(FormalComposition composition) {
+        var entries = composition.entries().stream().collect(Collectors.toMap(FormalComposition.Entry::key, Function.identity()));
+        for (var item : composition.entries()) {
+            var visited = new HashSet<String>();
+            for (String parent = item.parent(); parent != null; parent = entries.get(parent).parent()) {
+                var group = entries.get(parent);
+                if (group == null || group.kind() != FormalComposition.EntryKind.GROUP || !visited.add(parent)) return false;
+            }
+        }
+        return composition.entries().stream().anyMatch(entry -> entry.kind() == FormalComposition.EntryKind.RELATION);
+    }
+
+    private static FormalReviewStore.Submission matchingSubmission(FormalReviewStore.Submission latest,
+                                                                    FormalComposition composition, String digest) {
+        return composition != null && digest != null && latest != null && digest.equals(latest.evidenceDigest()) ? latest : null;
+    }
+
+    private static boolean independent(Administrator actor, Candidate candidate, FormalReviewStore.Submission submission) {
+        return !candidate.author().equals(actor.personKey()) && (submission == null || !submission.person().equals(actor.personKey()));
+    }
+
+    private static String approvalDigest(String digest, FormalReviewStore.Submission submission) {
+        return submission == null ? digest : HexFormat.of().formatHex(sha((submission.id() + "\n" + digest).getBytes(StandardCharsets.UTF_8)));
+    }
+
+    private static List<Source> sources(List<Evidence> evidence) {
+        return evidence.stream().filter(Evidence::readable).map(row -> new Source(row.key(), row.text(),
+                row.title(), row.url(), row.locator(), row.stance())).toList();
+    }
+
+    private boolean approvedNow(Administrator actor, long reviewId, String digest) {
+        var approval = store.currentApproval(actor, reviewId, Action.APPROVE.code);
+        return approval != null && Objects.equals(approval.evidenceDigest(), digest);
+    }
+
+    private String fingerprint(List<Evidence> evidence, FormalComposition composition) {
         // 排序稳定的精确来源和定位构成复核输入。证据变更时旧复核不会授予新输入发布资格。
-        return HexFormat.of().formatHex(sha(json.writeValueAsBytes(evidence)));
+        return HexFormat.of().formatHex(sha(json.writeValueAsBytes(composition == null ? evidence : List.of(evidence, composition))));
     }
 
     private Administrator administrator(IdentitySubject caller) {
@@ -143,12 +207,12 @@ public class FormalReview {
     }
 
     public enum Action {
-        APPROVE("EDITOR_FORMAL_APPROVE"), RELEASE("EDITOR_FORMAL_RELEASE");
+        SUBMIT("EDITOR_FORMAL_COMPOSITION_SUBMIT"), APPROVE("EDITOR_FORMAL_APPROVE"), RELEASE("EDITOR_FORMAL_RELEASE");
         public final String code;
         Action(String code) { this.code = code; }
     }
 
-    public record Command(long reviewId, UUID key, String reason) {
+    public record Command(long reviewId, UUID key, String reason, FormalComposition.Selection selection) {
         public Command {
             reason = reason == null ? "" : reason.strip();
             if (reviewId < 1 || key == null || reason.isEmpty() || reason.length() > 1_000) {
@@ -157,8 +221,12 @@ public class FormalReview {
         }
     }
 
-    public record Status(Long sequence, boolean evidenceReady, boolean approved, boolean mayApprove, boolean mayRelease,
-                         List<Source> evidence) {}
+    public record Status(Long sequence, boolean evidenceReady, boolean approved, boolean maySubmit, boolean mayApprove, boolean mayRelease,
+                         Submitted submitted, List<Source> evidence, Assembly composition) {}
+    public record Submitted(String relation, String bundle) {}
+    public record Assembly(String relation, long relationVersion, String source, String target, String reason, String conditions,
+                           String bundle, long bundleVersion, String title, List<FormalComposition.Entry> entries,
+                           List<Source> evidence) {}
     public record Source(String claim, String text, String title, String url, String locator, String stance) {}
     public record Receipt(long reviewId, Long sequence) {}
     public static final class Rejected extends BusinessException {

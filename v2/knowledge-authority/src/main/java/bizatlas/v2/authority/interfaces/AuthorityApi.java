@@ -315,6 +315,8 @@ class AuthorityApi {
                             .requestMatchers(HttpMethod.POST, GovernanceApi.WITHDRAW_PATH).hasAuthority(GovernanceApi.WITHDRAW_SCOPE)
                             .requestMatchers(HttpMethod.POST, GovernanceApi.DECISION_PATH, GovernanceApi.FORMAL_REVIEW_PATH)
                                     .hasAuthority(GovernanceApi.DECISION_SCOPE)
+                            .requestMatchers(HttpMethod.POST, GovernanceApi.FORMAL_COMPOSITION_PATH)
+                                    .hasAuthority(ReviewIntakeApi.SUBMIT_SCOPE)
                             .requestMatchers(HttpMethod.POST, GovernanceApi.RELEASE_PATH, GovernanceApi.FORMAL_RELEASE_PATH)
                                     .hasAuthority(GovernanceApi.RELEASE_SCOPE)
                             .requestMatchers(HttpMethod.POST, ReviewIntakeApi.PATH).access(

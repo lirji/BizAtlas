@@ -415,7 +415,7 @@ function Entry() {
     const key = "bizatlas-v2-reading-return";
     const target = sessionStorage.getItem(key);
     sessionStorage.removeItem(key);
-    if (target && /^\/(?:account|design|search|terms(?:\/[a-z0-9.-]+)?|plan|assistant|workbench|manage\/tasks|(?:map|knowledge|domains)\/[a-z0-9./-]+)?(?:\?[^#]*)?(?:#[a-zA-Z0-9_-]+)?$/.test(target)) navigate(target, { replace: true });
+    if (target && /^\/(?:account|design|search|terms(?:\/[a-z0-9.-]+)?|plan|assistant|workbench|manage(?:\/tasks|\/imports|\/review\/[1-9][0-9]*|\/[a-f0-9-]{36})?|(?:map|knowledge|domains)\/[a-z0-9./-]+)?(?:\?[^#]*)?(?:#[a-zA-Z0-9_-]+)?$/.test(target)) navigate(target, { replace: true });
   }, [navigate, pathname]);
   if (BrowserReading && ((browserAccountEnabled && pathname === "/account") || browserReadingEnabled && (pathname === "/" || pathname === "/search" || pathname === "/terms" || pathname.startsWith("/terms/") || pathname === "/map" || pathname === "/design" || (browserPlanning && pathname === "/plan")
       || (browserAssistantHistory && pathname === "/assistant")

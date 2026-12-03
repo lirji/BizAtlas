@@ -12,11 +12,17 @@ public interface FormalReviewStore {
     /** 按原陈述和证据顺序返回候选材料，未获许可的引用保留为资格失败信号。 */
     List<Evidence> evidence(Administrator actor, long versionId);
 
+    /** 收集精确关系、集合、依赖和当前许可，缺失时停止联合复核。 */
+    FormalComposition composition(Administrator actor, Candidate candidate, FormalComposition.Selection selection);
+
     /** 在当前空间、操作类型和操作者的命令范围内恢复审计回执。 */
     Recorded command(Administrator actor, String action, String commandKey);
 
     /** 最新独立复核只有在评审者仍符合授权与人员约束时有效。 */
     Approval currentApproval(Administrator actor, long reviewId, String action);
+
+    /** 最新组合提交的精确快照及提交者，可据此阻止本人复核自己的组合。 */
+    Submission currentSubmission(Administrator actor, long reviewId, String action);
 
     /** 供审核详情链接该精确版本首次加入的正式清单。 */
     Long publishedSequence(Administrator actor, long versionId);
@@ -25,7 +31,7 @@ public interface FormalReviewStore {
     boolean mayCarryForward(Administrator actor, Candidate candidate);
 
     /** 在当前策略事务内保存正式清单与知识状态并返回序号。 */
-    long publish(Administrator actor, Candidate candidate, String reason);
+    long publish(Administrator actor, Candidate candidate, FormalComposition composition, String reason);
 
     /** 追加具名操作理由和可重放回执，与业务提交保持原子。 */
     void audit(Administrator actor, FormalReview.Command command, FormalReview.Action action, byte[] digest,
@@ -36,4 +42,5 @@ public interface FormalReviewStore {
                     String title, String url, String locator, String stance, boolean readable) {}
     record Recorded(byte[] digest, Long sequence) {}
     record Approval(String evidenceDigest) {}
+    record Submission(long id, String person, String evidenceDigest, String relation, String bundle) {}
 }

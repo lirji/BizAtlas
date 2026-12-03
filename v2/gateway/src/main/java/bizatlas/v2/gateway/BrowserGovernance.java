@@ -225,8 +225,13 @@ class BrowserGovernance {
     }
 
     @GetMapping(REVIEW + "/formal-review")
-    Mono<Void> formalStatus(ServerWebExchange exchange, OAuth2AuthenticationToken user, @PathVariable long reviewId) {
-        return read(exchange, user, authority, AUTHORITY + REVIEW + "/formal-review", reviewId);
+    Mono<Void> formalStatus(ServerWebExchange exchange, OAuth2AuthenticationToken user, @PathVariable long reviewId,
+            @RequestParam(required = false) String relation, @RequestParam(required = false) String bundle) {
+        if (relation == null && bundle == null) return read(exchange, user, authority, AUTHORITY + REVIEW + "/formal-review", reviewId);
+        var request = authority.get().uri(builder -> builder.path(AUTHORITY + REVIEW + "/formal-review")
+                .queryParam("relation", "{relation}").queryParam("bundle", "{bundle}")
+                .build(reviewId, relation == null ? "" : relation, bundle == null ? "" : bundle));
+        return forward(exchange, user, request, null, null);
     }
 
     @GetMapping(REVIEW + IMAGE)
@@ -236,7 +241,7 @@ class BrowserGovernance {
     }
 
     /** 只转发已登记的治理动作，保持原用户凭证和命令键。 */
-    @PostMapping(path = REVIEW + "/{action:decision|release|withdraw|formal-review|formal-release}", consumes = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(path = REVIEW + "/{action:decision|release|withdraw|formal-review|formal-release|formal-composition}", consumes = MediaType.APPLICATION_JSON_VALUE)
     Mono<Void> act(ServerWebExchange exchange, OAuth2AuthenticationToken user, @PathVariable long reviewId,
                    @PathVariable String action, @RequestHeader(IDEMPOTENCY_KEY) String key) {
         return write(exchange, user, authority, HttpMethod.POST, AUTHORITY + REVIEW + "/{action}", key, reviewId, action);

@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Alert, Button, Input, Popconfirm, Select, Space, Tabs, Tag } from "antd";
-import { Link, Route, Routes, useBeforeUnload, useLocation, useNavigate, useParams, useSearchParams } from "react-router";
+import { Link, Route, Routes, useBeforeUnload, useNavigate, useParams, useSearchParams } from "react-router";
 import { ApiProblem } from "./api";
 import { Feedback, Load, LoadingState, PageHeader, TableScroll } from "./components/presentation";
 import { AuthoredSections } from "./authored-content";
@@ -35,6 +35,10 @@ const messages: Record<number, string> = {
   503: "V2 服务暂时不可用，请重试原操作。",
 };
 
+function rememberGovernanceEntry() {
+  sessionStorage.setItem("bizatlas-v2-reading-return", window.location.pathname + window.location.search);
+}
+
 interface Session { headerName: string; csrfToken: string }
 interface Draft { id: string; revision: number; base?: DraftBase; content: Content; images: DraftImage[] }
 interface ReviewEntry { reviewId: number; revision: number; status: ReviewStatus; title: string }
@@ -61,11 +65,18 @@ interface FormalStatus {
   sequence: number | null;
   evidenceReady: boolean;
   approved: boolean;
+  maySubmit?: boolean;
   mayApprove: boolean;
   mayRelease: boolean;
   evidence: FormalSource[];
+  submitted?: FormalSelection;
+  composition?: { relation: string; relationVersion: number; source: string; target: string; reason: string;
+    conditions: string | null; bundle: string; bundleVersion: number; title: string;
+    entries: { key: string; label: string; member: string | null; conditions: string | null; eligible: boolean }[];
+    evidence: FormalSource[] };
 }
-type ReviewAction = "APPROVE" | "REJECT" | "RELEASE" | "FORMAL_APPROVE" | "FORMAL_RELEASE" | "WITHDRAW";
+type FormalSelection = { relation: string; bundle: string };
+type ReviewAction = "APPROVE" | "REJECT" | "RELEASE" | "FORMAL_SUBMIT" | "FORMAL_APPROVE" | "FORMAL_RELEASE" | "WITHDRAW";
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response;
@@ -108,7 +119,8 @@ function useCommandKey() {
 function Problem({ failure }: { failure: Error | null }) {
   if (!failure) return null;
   return <Alert type="error" showIcon title={failure.message}
-    action={failure instanceof ApiProblem && failure.status === HTTP.unauthorized ? <Button href={signIn}>重新登录</Button> : undefined} />;
+    action={failure instanceof ApiProblem && failure.status === HTTP.unauthorized
+      ? <Button href={signIn} onClick={rememberGovernanceEntry}>重新登录</Button> : undefined} />;
 }
 
 function ReviewList({ items, label, empty }: { items: ReviewEntry[]; label: string; empty: string }) {
@@ -271,42 +283,55 @@ function DraftPage() {
 const reviewActions = {
   APPROVE: { path: "decision", label: "批准" }, REJECT: { path: "decision", label: "退回" },
   RELEASE: { path: "release", label: "探索发行" }, WITHDRAW: { path: "withdraw", label: "撤回" },
+  FORMAL_SUBMIT: { path: "formal-composition", label: "提交联合复核" },
   FORMAL_APPROVE: { path: "formal-review", label: "正式复核通过" },
   FORMAL_RELEASE: { path: "formal-release", label: "正式发行" },
 } as const;
 const evidenceStance: Record<string, string> = { SUPPORTS: "支持", CONTEXT: "背景", CONTRADICTS: "反证" };
 
+function FormalSources({ evidence }: { evidence: FormalSource[] }) {
+  return evidence.length > 0 && <ul>{evidence.map((source, index) =>
+    <li key={`${source.claim}:${index}`}>{source.text} · <a href={source.url} target="_blank" rel="noreferrer">
+      {source.title || "来源"}</a> · {source.locator} · {evidenceStance[source.stance] ?? "待核对"}</li>)}</ul>;
+}
+
 function ReviewDetail({ review, reload }: { review: Review; reload: () => Promise<unknown> }) {
   const [reason, setReason] = useState("");
+  const [selectionInput, setSelectionInput] = useState<FormalSelection>({ relation: "", bundle: "" });
+  const [selection, setSelection] = useState<FormalSelection>();
   const key = useCommandKey();
   const client = useQueryClient();
   const path = reviewsPath + "/" + review.reviewId;
   const showFormal = review.status === EXPLORATION_RELEASED;
-  const formal = useRead<FormalStatus>(path + "/formal-review", showFormal);
+  const formal = useRead<FormalStatus>(path + "/formal-review" + (selection ? "?" + new URLSearchParams(selection) : ""), showFormal);
   const formalStatus = formal.isError ? undefined : formal.data;
   const action = useMutation({
     mutationFn: (choice: ReviewAction) => {
       const operation = reviewActions[choice];
-      const payload = operation.path === "decision" ? { reason: reason.trim(), action: choice } : { reason: reason.trim() };
-      return write<Receipt>(`${path}/${operation.path}`, "POST", payload, key(choice + ":" + reason.trim()));
+      const payload = { reason: reason.trim(), ...(operation.path === "decision" ? { action: choice } : {}),
+        ...(choice.startsWith("FORMAL_") ? selection : {}) };
+      return write<Receipt>(`${path}/${operation.path}`, "POST", payload, key(JSON.stringify([choice, payload])));
     },
     onSuccess: async (_receipt, choice) => {
       setReason("");
       await reload();
       await client.invalidateQueries({ queryKey: [...queryRoot, reviewsPath] });
-      if (choice === "FORMAL_APPROVE" || choice === "FORMAL_RELEASE") await formal.refetch();
+      if (choice === "FORMAL_RELEASE") setSelection(undefined);
+      if (choice.startsWith("FORMAL_")) await client.invalidateQueries({ queryKey: [...queryRoot, path + "/formal-review"] });
+      if (choice === "FORMAL_SUBMIT" || choice === "FORMAL_APPROVE") await formal.refetch();
     },
   });
   const actions: ReviewAction[] = {
     SUBMITTED: review.mayApprove ? ["APPROVE", "REJECT"] : ["REJECT"],
     APPROVED: ["RELEASE", "REJECT"], REJECTED: [], RELEASED: ["WITHDRAW"], WITHDRAWN: [],
   }[review.status] as ReviewAction[];
+  if (formalStatus?.maySubmit) actions.unshift("FORMAL_SUBMIT");
   if (formalStatus?.mayApprove) actions.unshift("FORMAL_APPROVE");
   if (formalStatus?.mayRelease) actions.unshift("FORMAL_RELEASE");
   const disabled = !reason.trim() || action.isPending;
   const published = review.published;
   const formalError = action.error instanceof ApiProblem && action.error.status === HTTP.invalidContent
-    && (action.variables === "FORMAL_APPROVE" || action.variables === "FORMAL_RELEASE");
+    && action.variables?.startsWith("FORMAL_");
   return <>
     <PageHeader title="审核与发行" eyebrow={`草稿修订 ${review.revision}`}
       actions={<Link to="/manage">返回知识管理</Link>} />
@@ -321,6 +346,24 @@ function ReviewDetail({ review, reload }: { review: Review; reload: () => Promis
     </section>
     {showFormal && <section className="workspace-panel" aria-label="正式复核">
       <h2>正式复核</h2>
+      {!formalStatus?.sequence && <details open={selection ? true : undefined}>
+        <summary>关系与集合联合复核</summary>
+        <form className="workspace-filters" onSubmit={(event) => {
+          event.preventDefault();
+          setSelection({ relation: selectionInput.relation.trim(), bundle: selectionInput.bundle.trim() });
+        }}>
+          <Input aria-label="精确关系引用" placeholder="关系标识@版本" required maxLength={202} value={selectionInput.relation}
+            onChange={(event) => setSelectionInput({ ...selectionInput, relation: event.target.value })} />
+          <Input aria-label="精确集合引用" placeholder="集合标识@版本" required maxLength={202} value={selectionInput.bundle}
+            onChange={(event) => setSelectionInput({ ...selectionInput, bundle: event.target.value })} />
+          <Button htmlType="submit" disabled={action.isPending || !selectionInput.relation.trim() || !selectionInput.bundle.trim()}>读取联合候选</Button>
+          {selection && <Button disabled={action.isPending} onClick={() => setSelection(undefined)}>返回正式复核</Button>}
+        </form>
+      </details>}
+      {formalStatus?.submitted && !selection && !formalStatus.sequence && <Button onClick={() => {
+        setSelection(formalStatus.submitted);
+        if (formalStatus.submitted) setSelectionInput(formalStatus.submitted);
+      }}>打开已提交组合</Button>}
       {formal.isLoading && <LoadingState />}
       {formal.error && <Alert type="error" showIcon title="无法读取当前正式复核资格。"
         action={<Button onClick={() => formal.refetch()}>重试</Button>} />}
@@ -329,10 +372,18 @@ function ReviewDetail({ review, reload }: { review: Review; reload: () => Promis
           to={`/knowledge/${published.knowledgeId}/${published.version}?release=${formalStatus.sequence}&purpose=FORMAL_REVIEW`}>
           查阅正式发行 R{formalStatus.sequence}</Link> : <p>正式发行 R{formalStatus.sequence} 的证据当前不可用。</p>
           : <p>{formalStatus.approved ? "独立复核已通过，待有权发布者确认。"
-            : formalStatus.evidenceReady ? "待独立审核者核对来源、适用范围及反例。" : "待补齐正式复核所需的证据。"}</p>}
-        {formalStatus.evidence.length > 0 && <ul>{formalStatus.evidence.map((source, index) =>
-          <li key={`${source.claim}:${index}`}>{source.text} · <a href={source.url} target="_blank" rel="noreferrer">
-            {source.title || "来源"}</a> · {source.locator} · {evidenceStance[source.stance] ?? "待核对"}</li>)}</ul>}
+            : formalStatus.maySubmit ? "已核对精确候选，可以提交独立复核。"
+            : formalStatus.evidenceReady ? "待独立审核者核对来源、适用范围及反例。" : "当前候选缺少符合条件的成员或证据。"}</p>}
+        {formalStatus.composition && <div className="workspace-lines">
+          <h3>{formalStatus.composition.title} · {formalStatus.composition.bundle}@{formalStatus.composition.bundleVersion}</h3>
+          <p>{formalStatus.composition.relation}@{formalStatus.composition.relationVersion} · {formalStatus.composition.source} → {formalStatus.composition.target}</p>
+          <p>{formalStatus.composition.reason}</p>
+          {formalStatus.composition.conditions && <p>{formalStatus.composition.conditions}</p>}
+          <ul>{formalStatus.composition.entries.map((entry) => <li key={entry.key}>{entry.label}
+            {entry.member && ` · ${entry.member}`}{entry.conditions && ` · ${entry.conditions}`}{!entry.eligible && " · 成员不可用"}</li>)}</ul>
+          <FormalSources evidence={formalStatus.composition.evidence} />
+        </div>}
+        <FormalSources evidence={formalStatus.evidence} />
       </>}
     </section>}
     {formalError ? <Alert type="error" showIcon title="当前证据、复核或发行资格已变化，请重新核对。"
@@ -347,7 +398,8 @@ function ReviewDetail({ review, reload }: { review: Review; reload: () => Promis
         disabled={action.isPending} onChange={(event) => setReason(event.target.value)} /></label>
       <Space wrap>{actions.map((choice) => choice === "WITHDRAW" || choice === "RELEASE" || choice === "FORMAL_RELEASE" ?
         <Popconfirm key={choice} title={choice === "WITHDRAW" ? "确认撤回该精确版本的发行和引用？"
-          : choice === "FORMAL_RELEASE" ? "确认将此精确版本纳入正式发行？" : "确认将该审核快照纳入探索发行？"}
+          : choice === "FORMAL_RELEASE" ? selection ? "确认联合发行卡片、关系与集合？" : "确认将此精确版本纳入正式发行？"
+            : "确认将该审核快照纳入探索发行？"}
           okText={choice === "WITHDRAW" ? "确认撤回" : "确认发行"} cancelText="取消"
           onConfirm={() => action.mutateAsync(choice).catch(() => undefined)} disabled={disabled}>
           <Button type={choice === "WITHDRAW" ? "default" : "primary"} danger={choice === "WITHDRAW"}
@@ -369,11 +421,6 @@ function ReviewPage() {
 }
 
 export default function V2Governance() {
-  const location = useLocation();
-  const taskPage = location.pathname === "/workbench" || location.pathname === "/manage/tasks";
-  const rememberTask = () => {
-    if (taskPage) sessionStorage.setItem("bizatlas-v2-reading-return", location.pathname + location.search);
-  };
   const session = useRead<Session>("/session");
   const logout = useMutation({ mutationFn: () => write<void>("/logout", "POST"),
     onSuccess: () => window.location.replace("/manage") });
@@ -381,7 +428,7 @@ export default function V2Governance() {
     {session.isPending ? <LoadingState message="正在连接 V2 网关…" /> : session.isError ?
       <><PageHeader title="V2 知识管理" />
         <Feedback error={session.error.status !== HTTP.unauthorized} message={session.error.message}>
-          {session.error.status === HTTP.unauthorized ? <Button type="primary" href={signIn} onClick={rememberTask}>登录 V2</Button> :
+          {session.error.status === HTTP.unauthorized ? <Button type="primary" href={signIn} onClick={rememberGovernanceEntry}>登录 V2</Button> :
             <Button onClick={() => session.refetch()}>重新连接</Button>}
         </Feedback></> :
       <>

@@ -211,7 +211,11 @@ R81 源副本只有参考空间、探索发行和历史项目。隔离验收额�
 
 ## 正式编排读侧隔离
 
-隔离 MySQL 和签名 OIDC 环境复验旧探索示例及草稿编排在正式频道不可见，同一正式清单只读发布态内容，关系来源撤权后保留两端仍可读的卡片。符合要求的构拟卡片可由独立审核人通过，含关系或编排的清单拒绝单卡发行。拒绝时无新清单或审计写入。关系及编排联合发行仍需精确候选提交、独立复核与发布事务。真实领域核验继续执行 E2 门禁。证据为 `.runtime/bizatlas-v2/business-closure/formal-governance/formal-read-7e9f731a/receipt.json`。
+隔离 MySQL 和签名 OIDC 环境复验旧探索示例及草稿编排在正式频道不可见，同一正式清单只读发布态内容，关系来源撤权后保留两端仍可读的卡片。符合要求的构拟卡片可由独立审核人通过，含未经联合复核的关系或编排的清单拒绝单卡发行。拒绝时无新清单或审计写入。真实领域核验继续执行 E2 门禁。证据为 `.runtime/bizatlas-v2/business-closure/formal-governance/formal-read-7e9f731a/receipt.json`。
+
+### 正式关系与集合联合复核
+
+隔离 MySQL 实测一张卡、一条 E2 精确关系和一个集合共同提交、独立复核与发布。23 个 HTTP 检查覆盖当前权限、提交人禁止自审、旧回执重放、旧复核随证据定位变化失效、审计故障回滚、原命令重试、联合成员随下一发行承接、卡片撤回后两端关系消失及同一撤回事件和策略修订。真实 Keycloak 和 Chromium 实测四个账号，分别完成原审核深链登录恢复、作者提交、390 px 独立审核、发布者发行和读者拒绝。另复验历史正式清单仍拒绝未经受治理流程的组合。证据见 `.runtime/bizatlas-v2/business-closure/remaining-four/` 下 `formal-joint-4fd730a3/receipt.json`、`formal-web-1c126019/browser-receipt.json` 和 `formal-read-regression.log`。目录、地图、菜单及知识包联合发布和同一撤回的跨投影水位仍待验。全部数据为构拟工程用例。
 
 ## 组织账号与 Production 授权
 

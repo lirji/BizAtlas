@@ -6,6 +6,7 @@ import java.util.UUID;
 
 import bizatlas.v2.authority.application.DecideReview;
 import bizatlas.v2.authority.application.FormalReview;
+import bizatlas.v2.authority.application.FormalComposition;
 import bizatlas.v2.authority.application.PublishReview;
 import bizatlas.v2.authority.application.WithdrawReview;
 import bizatlas.v2.authority.domain.ReviewDecision;
@@ -28,6 +29,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -43,6 +45,7 @@ class GovernanceApi {
     static final String RELEASE_SCOPE = "SCOPE_knowledge.review.release";
     static final String FORMAL_REVIEW_PATH = "/api/v2/knowledge/reference/governance/reviews/{reviewId}/formal-review";
     static final String FORMAL_RELEASE_PATH = "/api/v2/knowledge/reference/governance/reviews/{reviewId}/formal-release";
+    static final String FORMAL_COMPOSITION_PATH = "/api/v2/knowledge/reference/governance/reviews/{reviewId}/formal-composition";
     private final WithdrawReview withdrawals;
     private final DecideReview decisions;
     private final PublishReview releases;
@@ -72,6 +75,7 @@ class GovernanceApi {
     }
 
     record Input(String reason) {}
+    record FormalInput(String reason, String relation, String bundle) {}
 
     /** 提交批准或退回，快照及插图引用保持为送审时的精确版本。 */
     @PostMapping(DECISION_PATH)
@@ -106,29 +110,46 @@ class GovernanceApi {
     /** 返回当前正式条件、公开证据和调用者实际可执行的动作。 */
     @GetMapping(FORMAL_REVIEW_PATH)
     ResponseEntity<FormalReview.Status> formalStatus(@AuthenticationPrincipal Jwt user, Authentication authentication,
-                                                     @PathVariable long reviewId) {
+            @PathVariable long reviewId, @RequestParam(required = false) String relation, @RequestParam(required = false) String bundle) {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(
-                formal.status(AuthorityApi.identity(user), reviewId, hasScope(authentication, DECISION_SCOPE),
-                        hasScope(authentication, RELEASE_SCOPE)));
+                formal.status(AuthorityApi.identity(user), reviewId, hasScope(authentication, ReviewIntakeApi.SUBMIT_SCOPE),
+                        hasScope(authentication, DECISION_SCOPE), hasScope(authentication, RELEASE_SCOPE),
+                        formalSelection(relation, bundle)));
+    }
+
+    /** 提交者冻结同一组精确候选，绑定后续不同人员的复核输入。 */
+    @PostMapping(FORMAL_COMPOSITION_PATH)
+    FormalReview.Receipt submitComposition(@AuthenticationPrincipal Jwt user, @PathVariable long reviewId,
+            @RequestHeader("Idempotency-Key") String key, @RequestBody FormalInput input) {
+        return formal.execute(AuthorityApi.identity(user), formalCommand(reviewId, key, input), FormalReview.Action.SUBMIT);
     }
 
     /** 独立人员核实同一份精确证据并落具名审核回执。 */
     @PostMapping(FORMAL_REVIEW_PATH)
     FormalReview.Receipt formalApprove(@AuthenticationPrincipal Jwt user, @PathVariable long reviewId,
-                                       @RequestHeader("Idempotency-Key") String key, @RequestBody Input input) {
+                                       @RequestHeader("Idempotency-Key") String key, @RequestBody FormalInput input) {
         return formal.execute(AuthorityApi.identity(user), formalCommand(reviewId, key, input), FormalReview.Action.APPROVE);
     }
 
     /** 发布者复查审核与来源许可后提交正式清单。 */
     @PostMapping(FORMAL_RELEASE_PATH)
     FormalReview.Receipt formalRelease(@AuthenticationPrincipal Jwt user, @PathVariable long reviewId,
-                                       @RequestHeader("Idempotency-Key") String key, @RequestBody Input input) {
+                                       @RequestHeader("Idempotency-Key") String key, @RequestBody FormalInput input) {
         return formal.execute(AuthorityApi.identity(user), formalCommand(reviewId, key, input), FormalReview.Action.RELEASE);
     }
 
-    private static FormalReview.Command formalCommand(long reviewId, String key, Input input) {
+    private static FormalReview.Command formalCommand(long reviewId, String key, FormalInput input) {
         try {
-            return new FormalReview.Command(reviewId, commandKey(key), input.reason());
+            return new FormalReview.Command(reviewId, commandKey(key), input.reason(),
+                    formalSelection(input.relation(), input.bundle()));
+        } catch (IllegalArgumentException invalid) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, PublicationErrorCode.INVALID_RELEASE.message(), invalid);
+        }
+    }
+
+    private static FormalComposition.Selection formalSelection(String relation, String bundle) {
+        try {
+            return FormalComposition.Selection.parse(relation, bundle);
         } catch (IllegalArgumentException invalid) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, PublicationErrorCode.INVALID_RELEASE.message(), invalid);
         }

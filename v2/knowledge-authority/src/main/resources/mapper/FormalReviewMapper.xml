@@ -78,6 +78,13 @@
         )
         AND JSON_UNQUOTE(JSON_EXTRACT(a.details,'$.reviewerPerson'))=reviewer.person_key
     </select>
+    <select id="currentSubmission" resultType="bizatlas.v2.authority.application.FormalReviewStore$Submission">
+        SELECT id,details-&gt;&gt;'$.reviewerPerson' AS person,details-&gt;&gt;'$.evidenceDigest' AS evidence_digest,
+            details-&gt;&gt;'$.relation' AS relation,details-&gt;&gt;'$.bundle' AS bundle
+        FROM audit_event WHERE workspace_id=#{actor.workspaceId} AND action_code=#{action}
+          AND target_ref=CAST(#{reviewId} AS CHAR)
+        ORDER BY id DESC LIMIT 1
+    </select>
     <select id="publishedSequence" resultType="long">
         SELECT MIN(m.sequence_no)
         FROM release_manifest m JOIN release_card c ON c.manifest_id=m.id
@@ -93,11 +100,31 @@
                   <property name="workspace" value="h.workspace_id"/>
               </include>))
         ) AND NOT EXISTS (
-            SELECT 1 FROM release_head h JOIN release_relation r ON r.manifest_id=h.manifest_id
+            SELECT 1 FROM release_head h JOIN release_relation rr ON rr.manifest_id=h.manifest_id
+            JOIN relation_version r ON r.id=rr.relation_id
             WHERE h.workspace_id=#{actor.workspaceId} AND h.channel=#{channel}
+              AND (r.workspace_id&lt;&gt;h.workspace_id OR r.state&lt;&gt;'PUBLISHED' OR rr.assertion_sha&lt;&gt;r.assertion_sha
+                OR NOT (<include refid="currentRelationEvidence"/>)
+                OR (SELECT COUNT(*) FROM release_card card JOIN knowledge_version v ON v.id=card.version_id
+                    WHERE card.manifest_id=h.manifest_id AND card.version_id IN (r.source_vid,r.target_vid)
+                      AND card.item_id&lt;&gt;#{c.itemId} AND v.state='PUBLISHED')&lt;&gt;2
+                OR NOT EXISTS (SELECT 1 FROM governance_record g WHERE g.workspace_id=h.workspace_id
+                    AND g.target_kind='RELATION' AND g.target_pk=r.id AND g.decision='FORMAL_PUBLISHED'))
         ) AND NOT EXISTS (
-            SELECT 1 FROM release_head h JOIN release_collection c ON c.manifest_id=h.manifest_id
+            SELECT 1 FROM release_head h JOIN release_collection rc ON rc.manifest_id=h.manifest_id
+            JOIN collection_version coll ON coll.id=rc.collection_id
             WHERE h.workspace_id=#{actor.workspaceId} AND h.channel=#{channel}
+              AND (coll.workspace_id&lt;&gt;h.workspace_id OR coll.state&lt;&gt;'PUBLISHED' OR coll.kind&lt;&gt;'SET'
+                OR coll.taxonomy_id&lt;&gt;#{c.taxonomy} OR JSON_TYPE(coll.payload)&lt;&gt;'OBJECT' OR JSON_LENGTH(coll.payload)&lt;&gt;0
+                OR NOT EXISTS (SELECT 1 FROM governance_record g WHERE g.workspace_id=h.workspace_id
+                    AND g.target_kind='COLLECTION' AND g.target_pk=coll.id AND g.decision='FORMAL_PUBLISHED')
+                OR EXISTS (SELECT 1 FROM collection_entry entry WHERE entry.collection_id=coll.id
+                    AND NOT (entry.entry_kind='GROUP'
+                      OR (entry.entry_kind='CARD' AND EXISTS (SELECT 1 FROM release_card card
+                          JOIN knowledge_version v ON v.id=card.version_id AND v.state='PUBLISHED'
+                          WHERE card.manifest_id=h.manifest_id AND card.version_id=entry.card_version_id AND card.item_id&lt;&gt;#{c.itemId}))
+                      OR (entry.entry_kind='RELATION' AND EXISTS (SELECT 1 FROM release_relation edge
+                          WHERE edge.manifest_id=h.manifest_id AND edge.relation_id=entry.relation_version_id)))))
         )
     </select>
     <select id="head" resultType="bizatlas.v2.authority.infrastructure.FormalReviewMapper$Head">
@@ -123,6 +150,10 @@
         INSERT INTO audit_event (workspace_id,actor_id,action_code,target_ref,command_key,request_sha,result_ref,details)
         VALUES (#{actor.workspaceId},#{actor.accountId},#{action},#{command.reviewId},#{key},#{digest},
             #{receipt.sequence,jdbcType=BIGINT},JSON_OBJECT('evidenceDigest',#{evidenceDigest},
-                'reviewerPerson',#{actor.personKey},'reason',#{command.reason}))
+                'reviewerPerson',#{actor.personKey},'reason',#{command.reason}
+                <if test="command.selection != null">
+                    ,'relation',CONCAT(#{command.selection.relation.knowledgeId},'@',#{command.selection.relation.version})
+                    ,'bundle',CONCAT(#{command.selection.bundle.knowledgeId},'@',#{command.selection.bundle.version})
+                </if>))
     </insert>
 </mapper>
