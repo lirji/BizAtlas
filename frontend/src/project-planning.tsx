@@ -1,24 +1,19 @@
 import { useRef } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Alert, Button, Form, Input, Select, Space } from "antd";
+import { Alert, Button, Form, Select, Space } from "antd";
 import { Link, useSearchParams } from "react-router";
 import { api, mutateApi, refLink, useRead } from "./api";
 import { Feedback, Load, PageHeader } from "./components/presentation";
 import type { Home, MapResult, ModuleOverview, Summary } from "./contracts";
 import { TYPE } from "./explore";
+import { PlanningContextFields, PlanningSystemFields, planningBrief as toBrief,
+  planningDecisionLabels as decisionLabels, planningIdempotencyKey as idempotencyKey,
+  type PlanningBrief as Brief, type PlanningChoice as Choice, type PlanningFormValues as FormValues } from "./project-planning-fields";
 import "./styles/workspaces.css";
 
 const projectsPath = "/projects";
-const decisions = [
-  { value: "REQUIRED", label: "必选" }, { value: "RECOMMENDED", label: "推荐" },
-  { value: "OPTIONAL", label: "可选" }, { value: "UNCONFIRMED", label: "待确认" },
-] as const;
-const decisionLabels = Object.fromEntries(decisions.map(({ value, label }) => [value, label]));
 const designTypes = ["CAPABILITY", "SCENARIO", "FUNCTION", "UX_PATTERN", "RULE", "FLOW"];
 
-type Decision = typeof decisions[number]["value"];
-interface Choice { topic: string; module: string; decision: Decision }
-interface Brief { goal: string; background?: string; industry?: string; mode?: string; terminal?: string; role?: string; systems: Choice[] }
 type Evidence = Pick<Summary, "ref" | "title">;
 interface Advice {
   release: number;
@@ -38,23 +33,7 @@ interface ProjectExport extends Omit<Project, "systems"> {
     key: string; title: string; counts: Record<string, number>; references: Pick<Summary, "ref" | "type" | "title">[]; gaps: string[]; dependencies: ModuleOverview["dependencies"];
   } }[];
 }
-interface FormValues extends Omit<Brief, "systems"> {
-  title?: string;
-  selected?: string[];
-  decisions?: Record<string, Decision>;
-}
 type Format = "JSON" | "MARKDOWN" | "PRD" | "CODEX";
-
-function toBrief({ title, selected, decisions, ...context }: FormValues): Brief {
-  return { ...context, systems: (selected || []).map((key) => ({
-    module: key, topic: key.split(".")[1], decision: decisions?.[key] || "UNCONFIRMED",
-  })) };
-}
-
-function idempotencyKey(previous: { payload: string; key: string } | undefined, payload: object) {
-  const body = JSON.stringify(payload);
-  return previous?.payload === body ? previous : { payload: body, key: crypto.randomUUID() };
-}
 
 export default function ProjectPlanning() {
   const [params, setParams] = useSearchParams();
@@ -133,30 +112,14 @@ function ProjectEditor({ release, project, onSaved }: { release: number; project
         onValuesChange={(changed) => {
           if (Object.keys(changed).some((key) => ["goal", "background", "industry", "mode", "terminal", "role"].includes(key))) recommend.reset();
         }}>
-        {!project && <Form.Item name="title" label="项目名称" rules={[{ required: true, whitespace: true }]}><Input maxLength={240} /></Form.Item>}
-        <Form.Item name="goal" label="建设目标" rules={[{ required: true, whitespace: true }]}><Input.TextArea maxLength={1600} rows={3} /></Form.Item>
-        <Form.Item name="background" label="业务背景"><Input.TextArea maxLength={1600} rows={2} /></Form.Item>
-        <div className="workspace-columns">
-          <Form.Item name="industry" label="行业"><Input maxLength={100} /></Form.Item>
-          <Form.Item name="mode" label="业务模式"><Input maxLength={100} /></Form.Item>
-          <Form.Item name="terminal" label="应用终端"><Input maxLength={100} /></Form.Item>
-          <Form.Item name="role" label="主要角色"><Input maxLength={100} /></Form.Item>
-        </div>
+        <PlanningContextFields creating={!project} />
         <Button loading={recommend.isPending} onClick={() => {
           void form.validateFields(["goal"]).then(() => recommend.mutate(form.getFieldsValue()), () => undefined);
         }}>分析目标并推荐系统</Button>
         {recommend.error && <Alert type="error" title={recommend.error.message} />}
         {recommend.data && <Recommendations advice={recommend.data} selected={selected}
           labels={Object.fromEntries(systems.map(({ value, label }) => [value, label]))} accept={accept} />}
-        <Form.Item name="selected" label="业务系统" help="可输入系统或专题名称，最多选择 12 项。">
-          <Select mode="multiple" maxCount={12} showSearch optionFilterProp="label"
-            options={[...systems, ...unavailable.map((value) => ({ value, label: "不可用 · " + value }))]} />
-        </Form.Item>
-        {unavailable.length > 0 && <Alert type="warning" title="部分已选系统当前不可读，请移除后再保存。" />}
-        {selected.map((module) => <Form.Item key={module} name={["decisions", module]} initialValue="UNCONFIRMED"
-          label={"选型决定 · " + (systems.find(({ value }) => value === module)?.label || module)}>
-          <Select options={decisions.map((item) => ({ ...item }))} />
-        </Form.Item>)}
+        <PlanningSystemFields selected={selected} systems={systems} unavailable={unavailable} help="可输入系统或专题名称，最多选择 12 项。" />
         <Space wrap>
           <Button htmlType="submit" type="primary" disabled={unavailable.length > 0}
             loading={save.isPending}>{project ? "保存新修订" : "创建项目"}</Button>

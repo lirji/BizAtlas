@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { lazy, useMemo, useState } from "react";
 import { Link, Navigate, Route, Routes, useLocation, useNavigationType, useParams, useSearchParams } from "react-router";
 import { Input, Segmented, Select } from "antd";
 import { Feedback, Icon, PageHeader, Status } from "./components/presentation";
@@ -14,6 +14,8 @@ import { ReadResult, useReading } from "./v2-reading-request";
 import { RevisionEntry, type DraftClassification } from "./v2-revision-source";
 import "./styles/workspaces.css";
 import "./styles/v2-reading.css";
+
+const V2Planning = import.meta.env.VITE_BIZATLAS_V2_PLANNING === "true" ? lazy(() => import("./v2-planning")) : null;
 
 const flowSearchMessages: Record<number, string> = {
   400: "请输入有效的流程关键词。",
@@ -542,6 +544,7 @@ export default function BrowserReading() {
       <Link className="v2-reading-brand" to="/map/atlas"><Icon name="atlas" />BizAtlas V2</Link>
       <Link to="/map/atlas">业务地图</Link>
       <Link to="/design">产品设计</Link>
+      {V2Planning && <Link to="/plan">系统规划</Link>}
       {import.meta.env.VITE_BIZATLAS_V2_GOVERNANCE === "true" && <Link to="/manage">知识管理</Link>}
     </nav></header>
     <main className="v2-reading-main">
@@ -551,6 +554,7 @@ export default function BrowserReading() {
         <Route path="/domains/:code" element={<DomainScreen />} />
         <Route path="/knowledge/:id/:version?" element={<KnowledgeScreen />} />
         <Route path="/design" element={<PublishedDesignIndex />} />
+        {V2Planning && <Route path="/plan" element={<V2Planning />} />}
         <Route path="*" element={<Feedback error message="请提供专题或精确知识版本。" />} />
       </Routes>
     </main>

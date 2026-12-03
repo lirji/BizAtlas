@@ -38,6 +38,8 @@ class BrowserPreviewSecurity {
     static final String ANSWER = "/assistant/reference/releases/{sequence}/answers";
     static final String GOVERNANCE_ENABLED = "bizatlas.gateway.web-governance-enabled";
     static final String READING_ENABLED = "bizatlas.gateway.web-reading-enabled";
+    static final String PLANNING_ENABLED = "bizatlas.gateway.web-planning-enabled";
+    static final String PLANNING_WRITE_ENABLED = "bizatlas.gateway.web-planning-write-enabled";
 
     @Bean
     ReactiveClientRegistrationRepository browserRegistration(@Value("${BIZATLAS_V2_ISSUER}") String issuer,
@@ -47,6 +49,8 @@ class BrowserPreviewSecurity {
             @Value("${BIZATLAS_V2_WEB_ASSISTANT_ENABLED:false}") boolean assistant,
             @Value("${" + GOVERNANCE_ENABLED + ":false}") boolean governance,
             @Value("${" + READING_ENABLED + ":false}") boolean reading,
+            @Value("${" + PLANNING_ENABLED + ":false}") boolean planning,
+            @Value("${" + PLANNING_WRITE_ENABLED + ":false}") boolean planningWrites,
             @Value("${bizatlas.gateway.reference-routes-enabled:false}") boolean referenceRoutes,
             @Value("${BIZATLAS_V2_WEB_RESEARCH_MEDIA_ENABLED:false}") boolean researchMedia,
             @Value("${server.address}") String address) {
@@ -73,6 +77,10 @@ class BrowserPreviewSecurity {
             if (referenceRoutes) scopes.add("knowledge.search.read");
             if (referenceRoutes && researchMedia) scopes.add("resource.reference.read");
         }
+        if (planning) {
+            scopes.add(BrowserPlanning.READ_SCOPE);
+            if (planningWrites) scopes.add(BrowserPlanning.WRITE_SCOPE);
+        }
         var registration = ClientRegistrations.fromIssuerLocation(issuer).registrationId(CLIENT).clientId(id).clientSecret(secret)
                 .clientAuthenticationMethod(ClientAuthenticationMethod.CLIENT_SECRET_BASIC).redirectUri(callback.toString())
                 .scope(scopes).build();
@@ -98,7 +106,9 @@ class BrowserPreviewSecurity {
     SecurityWebFilterChain browserRoutes(ServerHttpSecurity http, ReactiveClientRegistrationRepository registrations,
                                         WebSessionServerOAuth2AuthorizedClientRepository clients,
                                         @Value("${" + GOVERNANCE_ENABLED + ":false}") boolean governance,
-                                        @Value("${" + READING_ENABLED + ":false}") boolean reading) {
+                                        @Value("${" + READING_ENABLED + ":false}") boolean reading,
+                                        @Value("${" + PLANNING_ENABLED + ":false}") boolean planning,
+                                        @Value("${" + PLANNING_WRITE_ENABLED + ":false}") boolean planningWrites) {
         var resolver = new DefaultServerOAuth2AuthorizationRequestResolver(registrations);
         resolver.setAuthorizationRequestCustomizer(OAuth2AuthorizationRequestCustomizers.withPkce());
         return http.securityMatcher(ServerWebExchangeMatchers.pathMatchers(ROOT + "/**", SIGN_IN, CALLBACK))
@@ -112,6 +122,13 @@ class BrowserPreviewSecurity {
                     if (reading) {
                         exchanges.pathMatchers(HttpMethod.GET, ROOT + BrowserPublication.PREFIX + "/**").authenticated();
                         exchanges.pathMatchers(HttpMethod.POST, BrowserSystemPack.PATH).authenticated();
+                    }
+                    if (planning) {
+                        String path = ROOT + BrowserPlanning.PREFIX;
+                        exchanges.pathMatchers(HttpMethod.GET, path + BrowserPlanning.CAPABILITIES,
+                                path + BrowserPlanning.PROJECTS, path + BrowserPlanning.REVISION).authenticated();
+                        if (planningWrites) exchanges.pathMatchers(HttpMethod.POST, path + BrowserPlanning.PROJECTS,
+                                path + BrowserPlanning.CHOICES).authenticated();
                     }
                     exchanges.anyExchange().denyAll();
                 })
