@@ -15,6 +15,8 @@
 
 本机尚有两项工程观察。Flyway 在 MySQL 8.4 输出官方验证版本提示，当前迁移和幂等重读已实测通过。Mac Netty 使用系统 DNS 回退，本条回环路由仍可完成。复验中的本地 MySQL 启动耗时超过了最初的测试等待窗口，重新运行时已观察到追踪和权限断言通过。原始日志存于 `.runtime/bizatlas-v2/`，包括 `smoke-dev-infra-final.log`、`smoke-nacos.log`、`tracing-nacos.log` 和 `cache-nacos-smoke.log`。 [首条契约](CONTRACTS.md) · [迁移进度](PROGRESS_STATE.md) · [Spring Boot 可观测性](https://docs.spring.io/spring-boot/4.0/reference/actuator/observability.html)
 
+本轮在隔离 Nacos 3.1.1 命名空间发布 R80 目录配置，更新至 R81，再回滚至 R80。三个实例分别用独立 MySQL 库启动并注册。授权请求核对各自快照 SHA 和另一发行的 404。已运行实例继续读取启动时的发行。此路径覆盖配置变更和启动加载式回滚。回执为 `.runtime/bizatlas-v2/l5-close-nacos-rollback/receipt.json`。 [Nacos 3.1 鉴权配置](https://nacos.io/en/docs/v3.1/guide/user/auth/)
+
 ## 固定发行目录缓存
 
 缓存服务于已授权的参考目录投影。键包含部署空间、精确发行编号及稳定模块键。Caffeine 每实例上限 2048 条，默认 45 秒。Redis 保留 10 分钟并附加 0 至 60 秒随机抖动；独立部署空间必须在启用时指定。已装载固定发行的缺失模块只在本机短暂缓存，默认两秒，共享本机容量。未装载发行继续回查。同一实例合并同键冷读，Redis 断连时有界回源。使用 `bizatlas.catalog.reads` 分别计量 L1、L2 和 MySQL，并记录 L2 异常。

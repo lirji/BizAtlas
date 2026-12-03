@@ -1,6 +1,6 @@
 # BizAtlas · V2.0 架构升级
 
-- 当前任务《Java 工程规范收尾与核心技术完整验收》来自 `/Users/liruijun/Downloads/writing-block (5).md`。在 `feat/v2-l5-depth` 从 `4810f75` 接续。已验证治理死信与原事件回放、固定目录缓存并发及静态门禁，按 [集中验收](docs/delivery/bizatlas-v2/PROGRESS_STATE.md#核心技术集中验收) 接续双队列复验、持续业务水位及各专题门禁。运行证据前缀 `.runtime/bizatlas-v2/l5-close-`。仅使用隔离数据、主题和索引，正式切换及不可逆操作待确认。`.idea/` 为已有用户文件。
+- 当前任务《Java 工程规范收尾与核心技术完整验收》来自 `/Users/liruijun/Downloads/writing-block (5).md`。在 `feat/v2-l5-depth` 从 `4810f75` 接续。治理死信、回放、双队列换实例、缓存冷读并发、Nacos 启动配置回滚和九进程只读拓扑已有实测。按 [集中验收](docs/delivery/bizatlas-v2/PROGRESS_STATE.md#核心技术集中验收) 接续业务共同水位、撤回跨实例失效和完整容器拓扑。运行证据前缀 `.runtime/bizatlas-v2/l5-close-`。正式切换及不可逆操作待确认。`.idea/` 为已有用户文件。
 
 - 当前任务《核心技术专项持续建设与完整验收》来自 `/Users/liruijun/Downloads/writing-block (3).md` 和本轮六张图。沿 `feat/v2-l5-depth` 从 `cd76af7` 继续。专项验收和恢复顺序见 [当前进度](docs/delivery/bizatlas-v2/PROGRESS_STATE.md#核心技术集中验收)。当前工作树有用户保留的 `.idea/`。本轮只写隔离环境，已有代码交付授权适用，正式切换及不可逆数据操作待确认。
 - 本轮追加《Java 异常体系及错误码规范化专项》，任务书为 `/Users/liruijun/Downloads/writing-block (4).md`。扫描 V1、V2 生产 Java，先保留 HTTP 与消费恢复基线，随后按所属领域迁移并加静态门禁。基线、隔离运行及复验证据以 `.runtime/bizatlas-v2/l5-specialty-` 为前缀。

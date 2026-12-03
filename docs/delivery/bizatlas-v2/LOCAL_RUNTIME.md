@@ -7,6 +7,7 @@
 | `foundation` | 目录 18812，搜索 18813，网关 18811 | JWT 发行者，独立目录 MySQL，R81 目录及检索快照 |
 | `reference` | 另启动权威 18814、图谱 18818、资源 18820 | 只读影子库、已登记图谱及素材摘要、Neo4j、素材存储 |
 | `assistant` | 在参考配置上启动助手 18825 | 回环 Ollama、已安装的模型、各接口所需 JWT 作用域。自动取证还需启用全文搜索 |
+| `full-read` | 在助手模式上增加规划 18822 与生产 18824 | 独立只读规划、生产库及授权绑定。对账执行器单独运行 |
 
 ```sh
 mvn -f v2/pom.xml verify
@@ -22,6 +23,14 @@ python3 v2/scripts/run-local.py stop
 六服务的 `local-static` 模式为精确目录、R81 参考搜索、两跳图谱和参考 PNG 提供统一回环入口。网关与各读服务分别校验 JWT 及 scope。图谱与图片继续调用内部知识权威核对实际披露权。停止搜索进程后，入口返回 503 和 `REFERENCE_UNAVAILABLE`，图谱继续可读。切回三服务配置时三个扩展路由关闭。复验保存在 `.runtime/bizatlas-v2/gateway-reference-r81.log` 及 `gateway-reference-r81-receipt.json`。 [参考网关契约](CONTRACTS.md#本机参考网关)
 
 该回放使用同一冻结发行和独立的本机拓扑。多环境容器编排、两端同时接流量、迁移对账及最终切换继续按阶段门禁推进。 [分阶段计划](MIGRATION_PLAN.md)
+
+## 九服务只读演练
+
+`python3 v2/scripts/run-local.py start --profile full-read` 依次启动 Catalog、Authority、Search、Graph、Resource、Planning、Production、Assistant 和 Gateway。各服务沿用自己的 JDBC、OIDC、投影或素材配置和独立端口。规划、生产和助手的业务写入关闭，目录固定投影可按版本幂等安装。第十个制品 Projection Reconciliation 沿用独立命令，`failures` 可在已迁移的隔离对账库回读失败记录。
+
+`status` 可以逐项检查 HTTP readiness，`stop` 只停止当前登记的进程。该演练使用宿主机独立 JVM 及回环依赖地址。容器部署以实际 Compose 配置与单独验收为准。 [服务配置](../../../v2/README.md)
+
+九个 HTTP 进程同时就绪期间，八个服务共读回 27 个受保护的 OpenAPI 操作，规划读取 20 项真实 R81 项目，生产读取一份实际草稿。独立对账制品同时读取真实 MySQL 的失败列表。停止目录进程后网关返回 503，重启目录后返回与故障前相同的 R81 内容。证据为 `.runtime/bizatlas-v2/l5-close-topology/receipt.json`。
 
 ## 容器基础入口
 

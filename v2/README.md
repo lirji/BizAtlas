@@ -27,6 +27,8 @@ docker compose --env-file v2/.env -f v2/compose.yaml --profile isolated-db up -d
 
 `--profile assistant` 在参考配置上启动助手，经同一个 18811 网关提供图谱业务解释。需要回环 Ollama 及已安装模型。 [助手实测](../docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#助手启动与故障回放)
 
+`--profile full-read` 再启动规划与生产，共九个回环 HTTP 服务。配置各自的隔离库及 OIDC，按独立端口访问规划和生产。业务写入开关关闭，目录仍在启动时按同摘要安装固定投影。对账执行器使用独立 CLI。 [本机拓扑](../docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#九服务只读演练)
+
 本机观察网关和目录时可复用 dev-infra 的 Tempo、Prometheus 与 Grafana。桥接器、看板及实际故障回放见 [V2 请求链路与运行指标](../docs/delivery/bizatlas-v2/OBSERVABILITY_VERIFICATION.md)。
 
 `identity-local` profile 提供回环 Keycloak 联调，使用 `docker compose --env-file v2/.env -f v2/compose.yaml --profile identity-local up -d keycloak` 启动。专用 MySQL 用户只可管理自身库，导入文件、登录凭据及启动配置由操作者从受限本机文件注入。浏览器客户端使用 Authorization Code + PKCE S256、精确回调 URI、受众 `bizatlas-v2` 和约定 scope。保留 Keycloak 的 `basic` 主体映射，使访问令牌携带稳定 `sub`。将与发现文档一致的 realm 发行者设置为各应用的 `BIZATLAS_V2_ISSUER`。

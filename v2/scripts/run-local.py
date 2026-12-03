@@ -46,11 +46,14 @@ AUTHORITY = Service("authority", "knowledge-authority", "knowledge-authority", 1
 GRAPH = Service("graph", "graph-projection", "graph-projection", 18818, ("serve",))
 RESOURCE = Service("resource", "resource-projection", "resource-projection", 18820, ("serve",))
 ASSISTANT = Service("assistant", "assistant-service", "assistant-service", 18825, ("serve",))
+PLANNING = Service("planning", "planning-service", "planning-service", 18822)
+PRODUCTION = Service("production", "production-service", "production-service", 18824)
 REFERENCE_SERVICES = (CATALOG, AUTHORITY, SEARCH, GRAPH, RESOURCE)
 PROFILES = {
     "foundation": (CATALOG, SEARCH, GATEWAY),
     "reference": (*REFERENCE_SERVICES, GATEWAY),
     "assistant": (*REFERENCE_SERVICES, ASSISTANT, GATEWAY),
+    "full-read": (*REFERENCE_SERVICES, PLANNING, PRODUCTION, ASSISTANT, GATEWAY),
 }
 
 
@@ -119,12 +122,18 @@ def start(profile, state_file):
     if "authority" in ports:
         environment["BIZATLAS_V2_AUTHORITY_ORIGIN"] = f"http://127.0.0.1:{ports['authority']}"
     environment["BIZATLAS_V2_REFERENCE_ROUTES_ENABLED"] = str(profile != "foundation").lower()
-    environment["BIZATLAS_V2_ASSISTANT_ROUTE_ENABLED"] = str(profile == "assistant").lower()
+    environment["BIZATLAS_V2_ASSISTANT_ROUTE_ENABLED"] = str("assistant" in ports).lower()
     for name in ("search", "graph", "resource", "assistant"):
         if name in ports:
             environment[f"BIZATLAS_V2_{name.upper()}_ORIGIN"] = f"http://127.0.0.1:{ports[name]}"
     if "assistant" in ports:
         environment["BIZATLAS_V2_AI_GRAPH_ORIGIN"] = environment["BIZATLAS_V2_GRAPH_ORIGIN"]
+        environment.setdefault("BIZATLAS_V2_AI_CATALOG_ORIGIN", environment["BIZATLAS_V2_CATALOG_ORIGIN"])
+    if profile == "full-read":
+        # 全量进程演练固定为只读，独立写入继续使用已批准的隔离配置。
+        environment["BIZATLAS_V2_PLANNING_WRITE_ENABLED"] = "false"
+        environment["BIZATLAS_V2_PRODUCTION_DRAFT_WRITE_ENABLED"] = "false"
+        environment["BIZATLAS_V2_ASSISTANT_HISTORY_WRITE_ENABLED"] = "false"
     java_home = environment.get("JAVA_HOME")
     java = str(Path(java_home) / "bin/java") if java_home else "java"
     run = secrets.token_hex(10)
