@@ -72,6 +72,12 @@ Search 启用独立 Elasticsearch 日志索引后，先登记事件声明，再�
 
 回放与重平衡回执分别保存在 `.runtime/bizatlas-v2/l5-close-governance-93cee95e/` 与 `.runtime/bizatlas-v2/l5-close-governance-317c1c10/`。未来契约版本共存、全业务共同水位、关联补偿和长时间混合负载继续验收。
 
+## 未确认出箱耗尽补投
+
+隔离治理库应用 `V005__governance_outbox_recovery.sql` 后可执行 `recover-governance <eventId> <commandId> <reason>`。只有未确认、已达到普通投递尝试上限且领取或退避期限结束的事件才能恢复。原事件保留 UUID 和业务数据。恢复领取资格及保存原尝试数同事务提交，同命令重复执行复用回执。实际发送和确认继续由 `relay-governance` 负责。
+
+真实 MySQL 与 RocketMQ 联调中，普通投递任务跳过已耗尽事件，仍持有效租约时拒绝人工恢复。拒绝更新审计表时，出箱保持八次尝试及未确认。恢复权限后两个进程并发使用同一命令，持久化一次重排队。普通投递器随后以原事件 UUID 收到一次 Broker 确认。同命令确认后再次执行未增加消息。回执 `.runtime/bizatlas-v2/product-model/outbox-recovery/receipt.json`。
+
 ## 固定发行跨存储核对
 
 在参考服务已就绪时注入当前 JWT `BIZATLAS_V2_RELEASE_READ_BEARER`，包含 `catalog.read`、`knowledge.membership.read` 和 `resource.reference.read`。同时配置现有只读 Elasticsearch API Key、明确索引命名空间及 Neo4j 凭据。`check <snapshot>` 直接读取 Elasticsearch 的实际发行别名，不需要 MySQL 对账账号。

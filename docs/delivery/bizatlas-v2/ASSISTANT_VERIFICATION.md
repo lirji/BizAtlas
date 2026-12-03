@@ -73,6 +73,20 @@ HTTP 使用已验签的实际调用者令牌，验证两级 scope 与图谱权�
 
 恢复核对包含 17 个会话、16 条 V1 回合、3 条 V2 回合、2 条会话审计，以及 3 个成功和 1 个失败的生成请求回执。压缩备份为 10,422 字节，导出至恢复提交共 10.68 秒。这是小样本和本机演练的实际耗时。证据为 `.runtime/bizatlas-v2/assistant-history-restore-r81.log` 及同名 `-receipt.json`，原备份仅保留在受限本机目录。 [切流预演](MIGRATION_PLAN.md#切流预演与回退顺序)
 
+## 模型提供方与实验重排
+
+通过 Spring AI 2.0.3 将 DeepSeek 和 Ollama 接入同一问答选择接口。两个经用户授权的付费请求仅提供构拟问题和构拟证据，通过真实 DeepSeek `deepseek-flash` 验证普通响应和供应端流式生成，各返回精确引用及模型 Token。普通请求 170/5，流式 173/5。按配置的 USD 费率估算合计 0.0001149 美元。进度流返回三个阶段事件和一个已复验的答复。配置费率按公开峰时且未命中缓存的价格估算，供应商账单独立核对。原始回执 `.runtime/bizatlas-v2/product-model/deepseek-live-receipt.json`。 [供应商费率](https://api-docs.deepseek.com/quick_start/pricing/)
+
+重排在助手路径单独启用，使用独立回环地址、模型名称、最多 16 条候选和 18 秒模型预算。知识权限判定由搜索和权威服务提供。使用实际 R81 权威 MySQL、Elasticsearch 及本机 Ollama，PLM 工程变更与 WMS 波次拣配各选用 16 条已授权候选，实际采用的排序耗时分别为 6.48 秒和 6.71 秒，整请求为 14.90 秒和 12.48 秒，均返回精确引用。此前模型超时试验按原顺序复验前四候选并返回权威引用。上述两题为接入验证，搜索迁移继续按冻结集和独立留出门禁。原始回执 `.runtime/bizatlas-v2/product-model/real-business-delivery/receipt.json`，排序耗时见同目录 `assistant18825.log`。 [冻结搜索质量](SEARCH_VERIFICATION.md#三类检索的验收依据)
+
+## 模型工具调用
+
+应用以 Spring AI 原生工具定义请求本机 Ollama 选择，只执行一次已获准的实际读取。图谱路径、确定性计算复用同一份 MCP 用例，知识搜索和项目修订使用原有服务契约和调用者 JWT。模型结果约束为允许列表内的名称及必需参数。实测模型选择 R81 知识检索并回读四条精确版本。缺少工具入口 scope 返回 403，选择无权项目工具返回 400，要求删除知识返回 `NEEDS_INPUT`。自动测试覆盖重复键、批量及未知工具。模型选择其他三个业务工具的端到端验收仍待补。 [Spring AI 工具](https://docs.spring.io/spring-ai/reference/api/tools.html)
+
+## 浏览器取证迁移
+
+沿用 V2 OIDC 预览会话、CSRF 和现有设计系统。Gateway 用服务端会话保存的用户访问令牌调用 V2 助手。实际 Chromium 以 Keycloak PKCE S256 登录后，在桌面和窄屏提交 R81 的 PLM 工程变更问题，获得三条精确引用。缺少 CSRF 和缺少读权限分别返回 403。助手进程停止时返回 503，页面保留输入。测试回执和截图位于 `.runtime/bizatlas-v2/product-model/browser-final/`。常规助手入口、会话页面与全角色验收见迁移统计。 [产品业务迁移统计](PROGRESS_STATE.md#产品业务迁移统计)
+
 ## 冻结题证据召回
 
 Java 异常治理后，隔离环境使用真实 Gateway、Search、Elasticsearch、权威 MySQL 和本机 `qwen3:8b` 复验 R81。原有 3 题前四召回及助手前三证据均为 3/3，全部预定证据选齐 2/3，回答 p95 为 9.897 秒。四道独立留出均未检索到预定证据，助手的预定证据命中仍为 0/4，回答 p95 为 6.115 秒。七题共 5,529 输入和 83 输出 Token，HTTP 错误为零。该结果衡量取证和筛选，答案正确性仍需按业务判断逐条审阅。完整回执见 `.runtime/bizatlas-v2/l5-specialty-assistant-verification/{legacy,independent}.json`。

@@ -1,5 +1,7 @@
 # BizAtlas · V2.0 架构升级
 
+- 当前任务《完整业务迁移与技术专项收尾》来自 `/Users/liruijun/Downloads/writing-block (6).md`。从 `d8e2ab3` 在 `feat/v2-product-migration` 续作。DeepSeek 两次获准构拟生成、R81 本机工具和重排、浏览器取证、治理出箱补投均已有回执，证据目录 `.runtime/bizatlas-v2/product-model/`。继续按 [迁移统计](docs/delivery/bizatlas-v2/PROGRESS_STATE.md#产品业务迁移统计) 接日常业务入口、完整容器拓扑、共同水位和长时负载。正式切换和不可逆数据操作待确认。用户文件 `.idea/` 保留。
+
 - 当前任务《Java 工程规范收尾与核心技术完整验收》来自 `/Users/liruijun/Downloads/writing-block (5).md`。在 `feat/v2-l5-depth` 从 `4810f75` 接续。治理死信、回放、双队列换实例、缓存冷读并发、Nacos 启动配置回滚和九进程只读拓扑已有实测。按 [集中验收](docs/delivery/bizatlas-v2/PROGRESS_STATE.md#核心技术集中验收) 接续业务共同水位、撤回跨实例失效和完整容器拓扑。运行证据前缀 `.runtime/bizatlas-v2/l5-close-`。正式切换及不可逆操作待确认。`.idea/` 为已有用户文件。
 
 - 当前任务《核心技术专项持续建设与完整验收》来自 `/Users/liruijun/Downloads/writing-block (3).md` 和本轮六张图。沿 `feat/v2-l5-depth` 从 `cd76af7` 继续。专项验收和恢复顺序见 [当前进度](docs/delivery/bizatlas-v2/PROGRESS_STATE.md#核心技术集中验收)。当前工作树有用户保留的 `.idea/`。本轮只写隔离环境，已有代码交付授权适用，正式切换及不可逆数据操作待确认。

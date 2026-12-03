@@ -70,6 +70,8 @@ java -jar v2/knowledge-authority/target/knowledge-authority-2.0.0-SNAPSHOT.jar \
 
 消费者只将解码及契约拒绝记入治理死信，记录 SHA-256、事件键与物理坐标。权威或中间件失联保留可恢复的原位点。 [验收与排查](../docs/delivery/bizatlas-v2/RECONCILIATION_VERIFICATION.md#治理死信与权威原事件回放)
 
+未确认出箱达到普通投递上限后，在隔离库应用 [V005](knowledge-authority/migrations/V005__governance_outbox_recovery.sql)。运维账号需有该审计表的读写权限及原出箱更新权限。使用 `recover-governance "$EVENT_ID" "$COMMAND_ID" '已核对恢复依据'` 重新安排一次投递，再用原 `relay-governance` 确认 Broker。命令会保留原事件标识及恢复前的尝试数。 [真实补投回执](../docs/delivery/bizatlas-v2/RECONCILIATION_VERIFICATION.md#未确认出箱耗尽补投)
+
 同一制品用 `consume-withdrawal` 读取撤回事务的已确认消息。命名空间需要与图谱读取一致，演练使用独立值。Neo4j 写入消费回执和版本失效标记后确认 MQ 位点。在线披露继续调用知识权威的精确路径校验。 [撤回消费](../docs/delivery/bizatlas-v2/GRAPH_VERIFICATION.md#治理事件与重建)
 
 用图谱制品的 `serve` 参数启动回环读取服务。配置权威服务地址、同一 JWT 发行者、核对过的源快照及摘要。AI 制品的 `graph <sequence> <root@version> <target@version>` 接受标准输入的问题，配置 `BIZATLAS_V2_AI_GRAPH_BEARER` 后可验证两次取证与模型回执。 [在线图谱契约](../docs/delivery/bizatlas-v2/CONTRACTS.md#在线图谱)

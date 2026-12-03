@@ -20,12 +20,12 @@
 | 指标 | 数量 | 口径 |
 | --- | ---: | --- |
 | 计划维护单元 | 54 | 技术明细行 |
-| 实际采用、已引入依赖或配置 | 51 | L1+，其中仅 L1 为 0 |
-| 连接已验 | 51 | L3+ |
-| 真实业务或工程职责已接入 | 51 | L4+ |
+| 实际采用、已引入依赖或配置 | 54 | L1+，其中仅 L1 为 0 |
+| 连接已验 | 54 | L3+ |
+| 真实业务或工程职责已接入 | 53 | L4+ |
 | 完整改造已验 | 6 | L5+ |
 | V2 正式运行 | 0 | L6 |
-| 尚未建设 | 3 | L0 |
+| 尚未建设 | 0 | L0 |
 | 被替代或取消 | 4 | 替代 4，取消 0，独立于分母 |
 | 当前待验或待建设 | 48 | L0–L4，明细逐行记录限制与后续 |
 
@@ -37,14 +37,14 @@
 | 搜索与图谱 | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 3 |
 | 消息与任务 | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 2 |
 | 身份与资源 | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 3 |
-| AI 与工具 | 3 | 0 | 0 | 0 | 5 | 0 | 0 | 8 |
+| AI 与工具 | 0 | 0 | 0 | 1 | 7 | 0 | 0 | 8 |
 | 可观测性 | 0 | 0 | 0 | 0 | 7 | 0 | 0 | 7 |
 | 前端与部署 | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 4 |
 | 测试与交付 | 0 | 0 | 0 | 0 | 2 | 5 | 0 | 7 |
-| 合计 | 3 | 0 | 0 | 0 | 45 | 6 | 0 | 54 |
+| 合计 | 0 | 0 | 0 | 1 | 47 | 6 | 0 | 54 |
 <!-- technology-summary:end -->
 
-本轮未新增技术维护单元。JSON Schema 增加坏消息落账及 v1 线格式跨制品续读的证据，RocketMQ 增加权威原事件的受控回放，目录缓存补齐同键并发验证。L5 仍为 6 项，正式运行 L6 为 0 项。 [专项进度](PROGRESS_STATE.md#核心技术集中验收)
+54 项分母沿用。DeepSeek 经批准的构拟调用达到 L3，独立重排和模型工具调用经 R81 真实业务读取达到 L4。RocketMQ 补齐未确认出箱耗尽后的同键补投。L5 为 6 项，L6 为 0 项。 [专项进度](PROGRESS_STATE.md#核心技术集中验收)
 
 ## 技术栈明细
 
@@ -75,18 +75,18 @@
 | 搜索与图谱 | Elasticsearch / SmartCN | 9.4.8，ES 内嵌 Lucene 10.4.0 | MySQL ngram 及业务规则 | 新增全文投影 | L4 | R81 2,327 张卡、历史别名与增量 | Search | `PublishedKnowledgeSearch`、`PublicationProjection` | `v2/elasticsearch/`、`v2/compose.yaml` | [历史、重建、撤回及同快照][search] | 80 题 ES 前四 33/80，融合 39/80；R73 引擎基线前四 0/8 | [分类评估](SEARCH_VERIFICATION.md#分类评估与段落融合) 后复验词表、系统及知识包成员召回 |
 | 搜索与图谱 | 独立 Apache Lucene | 10.3.2 及同版 SmartCN | 未独立使用 | 本机目录提供器和离线全文试验 | L4 | 175 模块查询、同快照排名实验 | Search | `LuceneReferenceSearch`、测试 `ReferenceLuceneExperiment` | `v2/search-service/pom.xml`、模块 YAML | [三发行实验与 80 题对照](SEARCH_VERIFICATION.md#分类评估与段落融合) | 全卡 BM25 的 R73 前四 0/8；段落试验前四 1/8、Recall@75 62.5% | [同快照诊断](SEARCH_VERIFICATION.md#逐查询检索诊断) 后复验 TokenFilter、术语及排序 |
 | 搜索与图谱 | Neo4j / Java Driver | Neo4j 5.26.34 LTS，Driver 6.1.0 | 关系由 MySQL 维护 | 新增可重建图投影 | L4 | 精确两跳、发行图谱及撤回 | Graph | `GraphProjection`、`GraphApi`、`ProjectionAccess` | `v2/compose.yaml`、Graph YAML | [路径、撤回与对账][graph] | 系统推荐和影响分析尚缺完整业务场景 | 补多跳依赖、规则影响及图谱 UI |
-| 消息与任务 | RocketMQ / Java Client | 5.5.1 | 无此事件物理队列 | 新增 | L4 | 发行撤回、目录对账和投影联动 | Authority、Task、Search、Graph | `GovernanceRelay`、`PublicationProjection`、`ReconciliationStore` | MQ 测试依赖、治理主题、模块 YAML | [治理死信、回放与真实 Broker](RECONCILIATION_VERIFICATION.md#治理死信与权威原事件回放) | 权威 503 恢复、坏消息隔离与原事件回放已验。跨业务共同水位、长时混合负载和关联订阅待验 | 验收多副本负载、业务对账、缓存与 AI 订阅 |
+| 消息与任务 | RocketMQ / Java Client | 5.5.1 | 无此事件物理队列 | 新增 | L4 | 发行撤回、目录对账和投影联动 | Authority、Task、Search、Graph | `GovernanceRelay`、`PublicationProjection`、`ReconciliationStore` | MQ 测试依赖、治理主题、模块 YAML | [治理死信与回放](RECONCILIATION_VERIFICATION.md#治理死信与权威原事件回放) · [未确认出箱补投](RECONCILIATION_VERIFICATION.md#未确认出箱耗尽补投) | 原组续读、坏消息隔离、回放与补投通过。跨业务共同水位、长时混合负载和关联订阅待验 | 验收多副本负载、业务对账、缓存与 AI 订阅 |
 | 消息与任务 | XXL-JOB | 3.5.0 | 人工建设任务与进程内执行 | 新增 | L4 | 对账定时投递与消费 | Projection Reconciliation | `ReconciliationScheduler` | `v2/projection-reconciliation/src/main/resources/application.yml` | [Admin、注册和回调][events] | 当前覆盖对账作业 | 接入重建、导入、质量及补偿 |
 | 身份与资源 | Keycloak / OAuth2 / OIDC | Keycloak 26.8.2；OAuth2/OIDC 为协议 | 平台本地登录 | 新增独立签发 | L4 | 浏览器登录、PKCE、注销、JWT 权限 | Keycloak、Gateway、Authority | `BrowserPreviewSecurity`、`IdentityBindings` | `v2/compose.yaml`、网关配置、身份绑定迁移 | [真实身份回执][runtime] | 多实例会话和组织目录待验 | 主体迁移、全角色及故障恢复 |
 | 身份与资源 | Spring Security | V1 7.1.3，V2 7.0.9 | 平台会话与角色 | OAuth2 客户端、资源服务器及 scope | L4 | 各服务复验 JWT，权威校验空间和用途 | Gateway、业务 HTTP | `GatewaySecurity`、`AuthorityApi`、各应用安全链 | V1/V2 POM、模块 YAML | [认证、失权与授权][foundation] · [权威契约][contracts] | 部分写服务未进统一浏览器链路 | 全角色、跨服务身份和撤回回归 |
 | 身份与资源 | S3 / MinIO / AWS SDK v2 | MinIO RELEASE.2025-09-07T16-13-09Z，SDK 2.59.11 | 原有存储方式和 HTTP 原图 | 新增 S3 适配 | L4 | 原图摘要、条件写与受控回读 | Resource | `S3StorageProvider`、`LocalStorageProvider`、`ResourceAccess` | `v2/.env.example`、资源运行配置 | [MinIO 精确原图与撤回][resource] | 仅验证指定原图流 | 全量媒体、上传、多格式及恢复 |
-| AI 与工具 | Spring AI | 2.0.3 | 自有模型适配 | 新增 Ollama 与 MCP 接口 | L4 | 参考问答、路径解释与工具暴露 | AI | `ReferenceAssistant`、`LocalIntentModel`、`McpStdioRuntime` | `v2/pom.xml`、Assistant YAML | [实际模型回执][ai] | 模型供应商与治理未齐 | Prompt 版本、路由、失败恢复及成本 |
+| AI 与工具 | Spring AI | 2.0.3 | 自有模型适配 | Ollama、授权 DeepSeek 与 MCP | L4 | 参考问答、路径解释与工具调度 | AI | `ReferenceAnswer`、`AssistantModel`、`AssistantReadTools`、`McpStdioRuntime` | `v2/pom.xml`、`v2/.env.example` | [实际模型回执][ai] | 外部供应商目前完成构拟调用 | 真实授权业务样本、成本对账和恢复演练 |
 | AI 与工具 | Ollama / 本机模型 | CLI 0.24.0 本机回读；历史验收含 `qwen3:8b`，服务端版本按验收环境 | 已支持本地模型 | 继承并重构 | L4 | 知识取证、图谱解释及确定性结果表达 | AI | `LocalIntentModel`、`ReferenceAnswer` | `v2/.env.example`、模型环境变量 | [引用、追问及历史][ai] | 当前未保留独立常驻模型进程 | 统一模型治理、长时资源容量与降级 |
-| AI 与工具 | DeepSeek | V1 供应商适配，按实际配置选择模型 | 已实现 | 供应商适配待移植 | L0 | 计划保留授权业务分析 | AI | V1 `backend/src/main/java/bizatlas/assistant/` | V1 `backend/src/main/resources/application.yml` | [V1 R81 基线][v1] | 费用及外传依赖实际配置 | 迁移模型路由并对照质量与成本 |
+| AI 与工具 | DeepSeek | Spring AI DeepSeek 2.0.3，真实端点测得 `deepseek-flash` | 供应商适配 | 独立配置及 scope 授权 | L3 | 精确取证后的普通及流式生成 | AI | `DeepSeekAssistantModel`、`ReferenceAnswer` | `v2/.env.example` | [两次构拟调用及 Token 回执](ASSISTANT_VERIFICATION.md#模型提供方与实验重排) | 构拟内容，费用为估算 | 经授权的真实业务质量、供应商账单及压力验证 |
 | AI 与工具 | Embedding / Nomic | `nomic-embed-text`，768 维，验收锁实际 digest | 无独立向量目录路径 | 新增目录试验 | L4 | 目录语义召回与 BM25 补充 | Search | `ReferenceEmbedding`、`ElasticsearchReferenceSearch` | Search YAML、重建脚本 | [同摘要目录融合][search] | 全文未接入，长时模型并存有压力 | 全文语义、独立 Rerank 与回退基准 |
-| AI 与工具 | 独立 Rerank | 离线 Qwen3 8B，回执固定实际摘要 | 应用内候选打分 | 本机实验 | L0 | 计划提高精确业务依据排序 | Search、AI | 同快照评估，模型输入为有界候选 | 16 候选及 25 秒离线预算 | [时间与相关性对照](SEARCH_VERIFICATION.md#分类评估与段落融合) | R73 前四 2/8、p95 9.68 秒，R81 留出 0/4 | 业务接入前补候选覆盖、模型选型和并发降级 |
+| AI 与工具 | 独立 Rerank | 本机 `qwen3:8b`，实际摘要随回执 | 应用内候选打分 | 显式实验开关、独立本机端点 | L4 | R81 PLM 与 WMS 业务问题的权威候选排序 | Search、AI | `RerankProvider`、`ReferenceAnswer` | `v2/.env.example`，最多 16 候选和 18 秒模型预算 | [R81 排序和超时回退](ASSISTANT_VERIFICATION.md#模型提供方与实验重排) · [冻结题对照](SEARCH_VERIFICATION.md#分类评估与段落融合) | 既有留出 0/4，真实样本规模 2 | 同快照质量、独立泛化和并发尾延迟 |
 | AI 与工具 | MCP SDK | V2 SDK 2.1.0 | 人工及外部只读调用 | Spring AI STDIO | L4 | Graph 路径与确定性公式工具 | AI/MCP | `McpStdioRuntime`、V1 `scripts/bizatlas_mcp.py` | Assistant POM、工具启动命令 | [真实 MCP 两工具][ai] | V1 全部工具尚未迁移 | 外部身份、审计与工具覆盖 |
-| AI 与工具 | 模型 Tool Calling / Agent 编排 | — | 业务助手由应用编排 | 待实现模型自主工具调度 | L0 | 计划按权限调用已登记工具 | AI | `ReferenceAnswer` 为当前应用编排 | 对应模型、提示和权限配置待定 | [实际 MCP 与计算][ai] | 已验 MCP 由客户端调用 | 受控工具决策与副作用验收 |
+| AI 与工具 | 模型 Tool Calling / Agent 编排 | Spring AI Tool Calling 2.0.3、本机 `qwen3:8b` | 业务助手由应用编排 | 原生工具选择、只读允许列表 | L4 | R81 知识搜索、图谱路径、确定性计算及规划历史读取 | AI | `AssistantReadTools`、`reference-tools-v1.txt` | 工具开关、JWT scope 和用例请求预算 | [真实知识检索与拒绝用例](ASSISTANT_VERIFICATION.md#模型工具调用) | 真实端到端已验证知识检索 | 图谱、公式及规划全路径、独立任务评估和 MCP 对照 |
 | AI 与工具 | SSE 与确定性计算 | SSE 协议，JDK `BigDecimal` | 业务流与公式 | 继承服务契约 | L4 | 模型进度、精确引用及结构化复算 | AI、Authority | `AssistantReadApi`、`ReferenceFormula` | Assistant 路由与公式数据 | [15 项公式、流式与历史][ai] | 复杂规则及完整业务答案覆盖待补 | 规则解释与独立质量评估 |
 | 可观测性 | SLF4J / Logback / ECS | 2.0.20 / 1.5.38；ECS 格式 | 应用日志 | 可启用结构化输出 | L4 | 网关故障定位与服务日志关联 | Gateway、Java 应用 | `CatalogLookupCache`、Boot 日志 | `LOGGING_STRUCTURED_FORMAT_CONSOLE` | [ECS 与真实 503][obs] | 敏感字段和平台汇聚需补验 | 日志目录、脱敏与 Trace ID 联查 |
 | 可观测性 | Loki | 共享基座 3.7.6，Collector 0.159.0 | 无项目专属链路 | Gateway、Catalog 的 ECS 日志回读 | L4 | 按 Trace ID 查询 R81 目录成功、503 和重启恢复 | Gateway、Catalog、共享基座 | `CatalogApi`、`CatalogRouteProtection`、`v2/observability/logs.yaml` | `v2/observability/compose.yaml` 的 `logs` profile | [实际入库、恢复与 Tempo 关联](OBSERVABILITY_VERIFICATION.md#loki-目录排障) | 当前覆盖两种目录事件，日志接收端失联和长时负载待验 | 加入治理、MQ、任务、AI 并实测持续容量及接收端恢复 |

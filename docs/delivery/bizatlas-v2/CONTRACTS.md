@@ -149,6 +149,12 @@ python3 v2/scripts/aggregate-openapi.py \
 
 同一路径加 `/stream` 使用 `text/event-stream`。`progress` 依次为 `SEARCHING`、`SELECTING_EVIDENCE` 和 `VERIFYING_SOURCES`，无候选时可直接结束搜索。成功的 `answer` 事件包含完整证据和实际 Token。证据撤回返回 409 或在已开始的流中以 `error` 事件交付 `{status,code}`。响应禁止缓存。 [实测](ASSISTANT_VERIFICATION.md#自动全文取证与进度流)
 
+默认提供方为 Ollama。部署侧选用 `deepseek` 且当前 JWT 有 `assistant.model.external` 时，此问答和进度流可使用外部模型。输出先聚合并复验精确证据，然后交付原协议。返回实际 Token 和基于部署配置的 USD 估算。既有历史入口使用本机提供方。可选重排使用独立回环提供方和最多 16 个候选，按四个一批读取已授权证据。超时、忙碌或排名输入无效时沿原召回顺序再验权。 [模型验收](ASSISTANT_VERIFICATION.md#模型提供方与实验重排)
+
+启用 `BIZATLAS_V2_ASSISTANT_TOOLS_ENABLED` 后，问答路径加 `/tools` 可请求只读模型工具。要求 `assistant.explain` 和 `assistant.tools.read`。模型仅看到当前 JWT 有权使用的工具定义，最多请求一次。应用校验名称、参数、发行及权限，再用同一 JWT 调用搜索、图谱、规划或公式服务。成功返回 `EVIDENCE` 与对应权威回执，缺少可执行输入返回 `NEEDS_INPUT`。助手调用额度继续适用。 [工具验收](ASSISTANT_VERIFICATION.md#模型工具调用)
+
+浏览器预览可启用 `BIZATLAS_V2_WEB_ASSISTANT_ENABLED`，然后经 `POST /api/v2/web/assistant/reference/releases/{sequence}/answers` 在服务端转发同一问答合同。预览用会话 CSRF 保护 POST，应用页只接收当前发行的精确引用。 [页面与角色验收](ASSISTANT_VERIFICATION.md#浏览器取证迁移)
+
 ## 助手历史回读
 
 启用历史库后，`GET /api/v2/assistant/reference/sessions` 和 `GET /api/v2/assistant/reference/sessions/{sessionId}` 经网关要求 `assistant.history.read`、`knowledge.membership.read` 及 `knowledge.assistant.history`。列表按原所有人和参考空间返回最多 100 个活动会话，详情最多返回最近 20 条已保存回合。通过知识权威匹配现有 OIDC 账号绑定，在同一披露修订核对旧回答涉及的精确版本和来源许可。失效回合返回原问题且 `answer` 为空。其他所有人的会话返回 404，无权返回 403，依赖失联时返回 503。成功响应禁止缓存。 [真实回读](ASSISTANT_VERIFICATION.md#旧会话恢复与授权)
