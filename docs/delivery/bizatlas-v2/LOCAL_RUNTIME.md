@@ -77,6 +77,12 @@ Chromium 以 1360 和 390 像素视口验证隔离 R81 副本。作者新建草�
 
 回执位于 `.runtime/bizatlas-v2/full-delivery/browser-8ecdad79/browser-receipt.json`。同目录保留桌面编辑及窄屏审核截图，验证日志为 `.runtime/bizatlas-v2/full-delivery/browser-relay.log` 的浏览器部分。V1 对独立 R81 恢复副本执行 17 项测试通过。V2 十制品及 18 项测试通过，含 MySQL 对账。前端默认及 V2 知识管理构建通过。
 
+### 从已发行知识起草
+
+同时启用 V2 知识读取及管理，授权作者可从精确知识详情进入修订编辑器，使用原始正文、类型、专题、领域和能力层级。保存及送审保留知识标识、版本和发行号。过期分类、错误版本及无权限的读者没有可提交的修订入口。
+
+隔离 R81、Gateway、Production、Authority、Keycloak 及 Chromium 已验证 `cap.shop.lifecycle@2` 的原文预填、同源保存、同作者重读、审核冻结和无权限拒绝，读取与写入均走 V2。运行回执为 `.runtime/bizatlas-v2/business-closure/revision-entry/browser-revision.log`。当前文档的这一批回执覆盖历史 R81，Authority 新发行的跨库交接见[迁移进度](PROGRESS_STATE.md#产品业务迁移统计)。
+
 ### 图片替换与发行验收
 
 先在 V2 Production 库应用 [草稿图片替换迁移](../../../v2/production-service/migrations/V001__draft_media_replacement.sql)。草稿的图片资源页可选中既有素材，上传带新 UUID 和许可的 PNG。冻结时只接受当前有效图片集。已发行素材由知识权威按精确发行和版本提供。 [运行配置](../../../v2/README.md) · [草稿契约](CONTRACTS.md#工作草稿保存演练)

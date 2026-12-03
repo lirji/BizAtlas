@@ -1,16 +1,18 @@
 import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Alert, Button, Input, Popconfirm, Select, Space, Tabs, Tag } from "antd";
-import { Link, Route, Routes, useBeforeUnload, useNavigate, useParams } from "react-router";
+import { Link, Route, Routes, useBeforeUnload, useNavigate, useParams, useSearchParams } from "react-router";
 import { ApiProblem } from "./api";
 import { Feedback, Load, LoadingState, PageHeader, TableScroll } from "./components/presentation";
 import { AuthoredSections } from "./authored-content";
 import { DraftFields, DraftPreview, ImageUpload, REVIEW_STATUS, type Content, type DraftBase, type DraftImage, type DraftTopic,
   type ReviewStatus } from "./draft-fields";
 import { TYPE } from "./explore";
+import { hasDraftRevision, originalRevisionLink, ReadRevisionSeed, useV2DraftCatalog, type RevisionSeed } from "./v2-revision-source";
 
 const web = "/api/v2/web";
 const api = "/governance";
+const readingEnabled = import.meta.env.VITE_BIZATLAS_V2_READING === "true";
 const signIn = "/oauth2/authorization/bizatlas-v2-web";
 const queryRoot = ["v2-governance"] as const;
 const draftsPath = api + "/drafts";
@@ -121,18 +123,20 @@ function Index() {
   </>;
 }
 
-function Editor({ initial, topics }: { initial?: Draft; topics: DraftTopic[] }) {
+function Editor({ initial, topics, seed }: { initial?: Draft; topics: DraftTopic[]; seed?: RevisionSeed }) {
   const navigate = useNavigate();
   const client = useQueryClient();
   const [id] = useState(() => initial?.id || crypto.randomUUID());
   const [saved, setSaved] = useState(initial);
-  const [content, setContent] = useState(initial?.content || blank);
+  const [content, setContent] = useState(initial?.content ?? seed?.content ?? blank);
   const [dirty, setDirty] = useState(false);
+  const base = saved?.base ?? seed?.base;
+  const baseLabel = base && `起草基准 R${base.release} · ${base.id}@${base.version}`;
   const path = draftsPath + "/" + id;
   const history = useRead<ReviewEntry[]>(path + "/reviews", Boolean(saved));
   const key = useCommandKey();
   const save = useMutation({
-    mutationFn: () => write<Draft>(path, "PUT", { revision: saved?.revision ?? 0, base: saved?.base, content }),
+    mutationFn: () => write<Draft>(path, "PUT", { revision: saved?.revision ?? 0, base, content }),
     onSuccess: (draft) => {
       setSaved(draft);
       setContent(draft.content);
@@ -168,23 +172,24 @@ function Editor({ initial, topics }: { initial?: Draft; topics: DraftTopic[] }) 
   const pending = save.isPending || submit.isPending || upload.isPending;
   const [tab, setTab] = useState("edit");
   return <>
-    <PageHeader title={saved ? "编辑知识草稿" : "起草知识"} eyebrow="V2 知识管理"
+    <PageHeader title={saved ? "编辑知识草稿" : base ? "起草知识修订" : "起草知识"} eyebrow="V2 知识管理"
       actions={<Space wrap>
         <Button onClick={() => { if (!dirty || window.confirm("本次修改尚未保存，返回草稿列表？")) navigate("/manage"); }}>
           返回列表
         </Button>
-        <Button type="primary" loading={save.isPending} disabled={pending || !content.title.trim() || !content.domain}
+        <Button type="primary" loading={save.isPending} disabled={pending || !content.title.trim() || !content.topic || !content.domain}
           onClick={() => save.mutate()}>保存草稿</Button>
       </Space>} />
-    {saved && <div className="context-band"><strong>已保存修订 {saved.revision}</strong>
-      {saved.base && <span>起草基准 R{saved.base.release} · {saved.base.id}@{saved.base.version}</span>}</div>}
+    {(saved || base) && <div className="context-band">{saved && <strong>已保存修订 {saved.revision}</strong>}
+      {base && (readingEnabled ? <Link to={originalRevisionLink(base)} target="_blank" rel="noopener">{baseLabel}</Link> :
+        <span>{baseLabel}</span>)}</div>}
     <Problem failure={save.error} />
     {save.error instanceof ApiProblem && save.error.status === HTTP.conflict && saved &&
       <Link target="_blank" to={`/manage/${id}`}>在新标签页核对已保存版本</Link>}
     <section className="workspace-panel">
       <Tabs activeKey={tab} onChange={setTab} items={[
         { key: "edit", label: "编辑内容", children: <DraftFields content={content} topics={topics} disabled={pending}
-          fixedType={Boolean(saved)} change={(update) => {
+          fixedType={Boolean(saved || base)} change={(update) => {
             setContent((current) => ({ ...current, ...update }));
             setDirty(true);
           }} /> },
@@ -223,12 +228,21 @@ function ExistingEditor({ topics, id }: { topics: DraftTopic[]; id: string }) {
 
 function DraftPage() {
   const { id = "new" } = useParams();
-  const topics = useRead<DraftTopic[]>(api + "/draft-catalog");
+  const [params] = useSearchParams();
+  const topics = useV2DraftCatalog();
   if (id !== "new" && !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(id)) {
     return <Feedback message="此工作入口尚未迁移到 V2。"><Link to="/manage">返回知识管理</Link></Feedback>;
   }
-  return <Load state={topics}>{(data) => id === "new" ? <Editor topics={data} /> :
-    <ExistingEditor topics={data} id={id} />}</Load>;
+  return <Load state={topics}>{(data) => {
+    if (id !== "new") return <ExistingEditor topics={data} id={id} />;
+    if (!hasDraftRevision(params)) return <Editor topics={data} />;
+    if (!readingEnabled) {
+      return <Feedback error message="当前环境未开启 V2 知识读取，无法回查起草基准。" />;
+    }
+    return <ReadRevisionSeed params={params} topics={data}>{(seed) =>
+      <Editor key={`${seed.base.id}@${seed.base.version}:${seed.base.release}`} topics={data} seed={seed} />}
+    </ReadRevisionSeed>;
+  }}</Load>;
 }
 
 const reviewActions = {

@@ -154,6 +154,8 @@ python3 v2/scripts/aggregate-openapi.py \
 
 地图和流程目录读取探索发行。详情、差异、媒体和设计读取接受 `EXPLORATION`、`RESEARCH`、`DESIGN_REFERENCE`、`SYSTEM_PLAN`、`FORMAL_REVIEW`，缺省为 `EXPLORATION`。前三个用途使用探索发行。`SYSTEM_PLAN` 及 `FORMAL_REVIEW` 使用正式发行且要求成员已正式发布。同发行号的两个通道独立解析，缺少正式材料时返回 404。权威路径以 `/api/v2/knowledge/reference/releases` 为根，详情使用 `/{sequence}/read/{id}/{version}`。地图和领域百科路径分别为 `/maps/{topic}` 和 `/{sequence}/domains/{code}`。 [运行配置](LOCAL_RUNTIME.md#浏览器知识使用)
 
+探索详情可携带冻结的 `draftClassification`。修订编辑器读取 `RAW`，并与当前 Production 分类目录校验原专题与领域。原分类失效时提示核对基准，草稿保存仍按现行基准和权限规则执行。 [起草验收](LOCAL_RUNTIME.md#从已发行知识起草)
+
 ## 本机参考网关
 
 启用 `BIZATLAS_V2_REFERENCE_ROUTES_ENABLED=true` 时，`local-static` 网关转发上述参考搜索、在线图谱和参考插图三个 GET 契约。保留原路径及查询条件，删除三个非权威身份请求头。每个下游使用独立熔断实例，依赖失联时返回 503 和 `REFERENCE_UNAVAILABLE`，权限拒绝沿用原状态。服务地址限于回环。精确成员、关系检查及写命令继续由各内部入口负责。 [运行记录](LOCAL_RUNTIME.md)

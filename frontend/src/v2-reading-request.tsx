@@ -1,5 +1,5 @@
 import { type ReactNode } from "react";
-import { useQuery, type UseQueryResult } from "@tanstack/react-query";
+import { useQuery, type UseQueryOptions, type UseQueryResult } from "@tanstack/react-query";
 import { Link, useLocation } from "react-router";
 import { ApiProblem } from "./api";
 import { Feedback, LoadingState } from "./components/presentation";
@@ -14,9 +14,12 @@ const messages: Record<number, string> = {
   429: "读取请求过于频繁，请稍后再试。",
   503: "知识权威服务暂时不可用，请稍后重试。",
 };
-export function useReading<T>(path: string, enabled = true) {
+type Refresh<T> = Pick<UseQueryOptions<T, ApiProblem>, "refetchOnWindowFocus" | "refetchOnReconnect">;
+
+export function useReading<T>(path: string, enabled = true, refresh?: Refresh<T>) {
   return useQuery<T, ApiProblem>({
     queryKey: ["v2-reading", path], enabled, retry: false, gcTime: 0, staleTime: 0,
+    ...refresh,
     queryFn: async ({ signal }) => {
       try {
         const response = await fetch(reading + path, { signal, cache: "no-store" });

@@ -135,8 +135,17 @@ public class ReadPublication {
                     FLOW.equals(entry.type()) ? flow(exact, body.fields(), relations, channel) : null, relations,
                     store.versions(exact.knowledgeId(), channel), claims(exact, channel), purpose.code(), entry.lifecycle(),
                     body.inherited(), body.partial(), designExample(exact, channel, design.path("structured")),
-                    purpose.formal() ? null : researchIllustration(design.path("illustration")), media.readSnapshot(exact, purpose));
+                    purpose.formal() ? null : researchIllustration(design.path("illustration")), media.readSnapshot(exact, purpose),
+                    purpose.formal() ? null : draftClassification(entry));
         });
+    }
+
+    /** 修订起草只用探索发行的原始分类，不披露其他分面或把历史条目归入新的专题。 */
+    private DraftClassification draftClassification(PublicationReadStore.Entry entry) {
+        var stored = json.readTree(entry.classification());
+        String topic = stored.path("topic").stringValue(null);
+        String domain = stored.path("domain").stringValue(null);
+        return topic == null || domain == null ? null : new DraftClassification(topic, domain);
     }
 
     /** 两个精确版本在指定用途下均可读时，才返回原始文本字段差异。 */
@@ -439,7 +448,9 @@ public class ReadPublication {
     public record Detail(ExactKnowledge reference, String type, String title, String summary, String scope, Map<String, String> sections,
                          Flow flow, List<Related> relations, List<PublicationReadStore.Version> versions, List<Claim> claims,
                          String purpose, String lifecycle, Map<String, ExactKnowledge> inherited, boolean partial,
-                         JsonNode designExample, ResearchIllustration researchIllustration, ReadPublishedMedia.Media authoredContent) {}
+                         JsonNode designExample, ResearchIllustration researchIllustration, ReadPublishedMedia.Media authoredContent,
+                         DraftClassification draftClassification) {}
+    public record DraftClassification(String topic, String domain) {}
     public record ResearchIllustration(String assetId, String title, String alt) {}
     public record Claim(String key, String text, String level, List<Source> sources) {}
     public record Source(String title, String url, String locator) {}

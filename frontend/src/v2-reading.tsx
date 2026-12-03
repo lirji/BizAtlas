@@ -11,6 +11,7 @@ import { PublishedMedia, publishedResearchIllustration } from "./published-media
 import { PublishedDesignIndex } from "./v2-design-reference";
 import { V2MapModules } from "./v2-map-modules";
 import { ReadResult, useReading } from "./v2-reading-request";
+import { RevisionEntry, type DraftClassification } from "./v2-revision-source";
 import "./styles/workspaces.css";
 import "./styles/v2-reading.css";
 
@@ -68,6 +69,7 @@ type Detail = {
   inherited: Record<string, { sequence: number; knowledgeId: string; version: number }>;
   designExample?: DesignExample | null;
   authoredContent?: AuthoredContent | null;
+  draftClassification?: DraftClassification | null;
   researchIllustration?: { assetId: string; title: string; alt: string } | null;
   flow: { presentation: FlowPresentation | null } | null;
   relations: Related[];
@@ -430,7 +432,11 @@ function Content({ entry }: { entry: Detail }) {
   return <>
     <PageHeader title={entry.title} description={entry.summary}
       eyebrow={<ReadingOrigin release={sequence} />}
-      actions={<span className="quiet-label">{TYPE[entry.type] || entry.type} · v{version} · {formal ? "正式发行" : "探索发行"} {sequence}</span>} />
+      actions={<>
+        <span className="quiet-label">{TYPE[entry.type] || entry.type} · v{version} · {formal ? "正式发行" : "探索发行"} {sequence}</span>
+        {import.meta.env.VITE_BIZATLAS_V2_GOVERNANCE === "true" && !formal && <RevisionEntry
+          reference={entry.reference} type={entry.type} classification={entry.draftClassification} />}
+      </>} />
     <section className="context-band" aria-label="知识阅读设置">
       <Select aria-label="阅读用途" value={purpose} virtual={false} onChange={choosePurpose} options={[
         { value: "EXPLORATION", label: "探索阅读" }, { value: "RESEARCH", label: "研究参考" },
