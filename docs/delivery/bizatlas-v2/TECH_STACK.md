@@ -46,6 +46,8 @@
 
 54 项分母沿用，L3 为 1 项，L4 为 47 项，L5 为 6 项，L6 为 0 项。知识使用首批为 Gateway、Spring Security、Keycloak、MySQL、MyBatis、前端和 Playwright 补充同源研究包、正式用途精确读、授权撤回和发行媒体字节完整性证据。正式依赖拓扑、全角色、并发容量及跨投影继续沿各单元原口径验收。 [知识使用收尾](LOCAL_RUNTIME.md#知识使用端收尾验收) · [跨投影恢复](RECONCILIATION_VERIFICATION.md#浏览器发行事件跨投影恢复) · [专项进度](PROGRESS_STATE.md#核心技术集中验收)
 
+图片替换补齐 MySQL 快照、并发写及许可冲突的证据。S3 原件完成独立对象恢复和权限复验，等级继续沿完整拓扑、容量与灾备条件验收。 [媒体验收](LOCAL_RUNTIME.md#图片替换与发行验收)
+
 ## 技术栈明细
 
 能力树收尾补充 React、TypeScript、Ant Design、TanStack Query、React Router、Playwright、Keycloak、Gateway、MyBatis 和 MySQL 的业务回执。范围为隔离发行、筛选与焦点、精确历史、撤回、失权和依赖恢复。各维护单元继续按原行列出的全角色、依赖拓扑及容量验收，统计为 L3 一项、L4 四十七项、L5 六项。 [能力树收尾验收](LOCAL_RUNTIME.md#能力树收尾验收)

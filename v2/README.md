@@ -39,9 +39,9 @@ docker compose --env-file v2/.env -f v2/compose.yaml --profile isolated-db up -d
 
 规划写入演练需设置 `BIZATLAS_V2_PLANNING_WRITE_ENABLED=true`，使用 `bizatlas_v2_planning_write_*` 同版副本。库内补齐固定发行及其成员。写入账号增加项目 INSERT/UPDATE、快照 INSERT 及策略行锁所需的 UPDATE 权限。 [规划写入契约](../docs/delivery/bizatlas-v2/CONTRACTS.md#规划创建与修订演练)
 
-工作草稿、基准和插图读取使用 `java -jar v2/production-service/target/production-service-2.0.0-SNAPSHOT.jar`。在独立回环 `bizatlas_v2_production_*` 库中恢复同版草稿、附件、基准、身份及授权，应用身份绑定迁移。以 SELECT 账号运行，持 `production.draft.read` 令牌调用默认端口 18824。 [接口与实测](../docs/delivery/bizatlas-v2/CONTRACTS.md#生产工作草稿)
+工作草稿、基准和插图读取使用 `java -jar v2/production-service/target/production-service-2.0.0-SNAPSHOT.jar`。在独立回环 `bizatlas_v2_production_*` 库中恢复同版草稿、附件、基准、身份及授权，应用身份绑定迁移和 Production 的 [V001 草稿图片替换迁移](production-service/migrations/V001__draft_media_replacement.sql)，再启动当前制品。以 SELECT 账号运行，持 `production.draft.read` 令牌调用默认端口 18824。 [接口与实测](../docs/delivery/bizatlas-v2/CONTRACTS.md#生产工作草稿)
 
-验证保存时显式设置 `BIZATLAS_V2_PRODUCTION_DRAFT_WRITE_ENABLED=true`，另用 `bizatlas_v2_production_write_*` 回环副本。把当前发行分类与精确成员纳入同版数据。账号补草稿 INSERT/UPDATE、审计 INSERT 和 policy clock 行锁所需的 UPDATE 权限。 [保存契约](../docs/delivery/bizatlas-v2/CONTRACTS.md#工作草稿保存演练)
+验证保存时显式设置 `BIZATLAS_V2_PRODUCTION_DRAFT_WRITE_ENABLED=true`，另用 `bizatlas_v2_production_write_*` 回环副本。把当前发行分类与精确成员纳入同版数据。账号补草稿及 `draft_illustration` 的 INSERT/UPDATE、审计 INSERT 和 policy clock 行锁所需的 UPDATE 权限。 [保存契约](../docs/delivery/bizatlas-v2/CONTRACTS.md#工作草稿保存演练)
 
 目录默认使用有界 Caffeine 和 MySQL。启用 Redis 共享层时，设置 `BIZATLAS_V2_REDIS_ENABLED`、独立的 `BIZATLAS_V2_CACHE_NAMESPACE` 和连接地址。需测试跨进程回读与断连时，在独立库和 Redis 上运行 `v2/scripts/smoke-foundation.py --verify-cache` 并传入快照和日志目录。
 

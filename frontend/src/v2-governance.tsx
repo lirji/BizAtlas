@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Alert, Button, Input, Popconfirm, Space, Tabs, Tag } from "antd";
+import { Alert, Button, Input, Popconfirm, Select, Space, Tabs, Tag } from "antd";
 import { Link, Route, Routes, useBeforeUnload, useNavigate, useParams } from "react-router";
 import { ApiProblem } from "./api";
 import { Feedback, Load, LoadingState, PageHeader, TableScroll } from "./components/presentation";
@@ -149,8 +149,23 @@ function Editor({ initial, topics }: { initial?: Draft; topics: DraftTopic[] }) 
     },
     onSuccess: ({ reviewId }) => navigate(`/manage/review/${reviewId}`, { state: { draft: id } }),
   });
+  const [replaces, setReplaces] = useState<string>();
+  const upload = useMutation({
+    mutationFn: ({ asset, data, revision, replaced }: { asset: string; data: FormData; revision: number; replaced?: string }) => {
+      data.set("revision", String(revision));
+      if (replaced) data.set("replaces", replaced);
+      return write<DraftImage>(`${path}/images/${asset}`, "PUT", data);
+    },
+    onSuccess: (image, { replaced }) => {
+      const update = (draft: Draft | undefined) => draft && ({
+        ...draft, images: [...draft.images.filter(({ id }) => id !== replaced && id !== image.id), image],
+      });
+      setSaved(update);
+      client.setQueryData<Draft>([...queryRoot, path], update);
+    },
+  });
   useBeforeUnload((event) => { if (dirty) event.preventDefault(); });
-  const pending = save.isPending || submit.isPending;
+  const pending = save.isPending || submit.isPending || upload.isPending;
   const [tab, setTab] = useState("edit");
   return <>
     <PageHeader title={saved ? "编辑知识草稿" : "起草知识"} eyebrow="V2 知识管理"
@@ -181,12 +196,14 @@ function Editor({ initial, topics }: { initial?: Draft; topics: DraftTopic[] }) 
             onClick={() => saved && submit.mutate(saved)}>提交审核</Button>
         </> },
         { key: "images", label: "图片资源", children: saved ? <>
-          <ImageUpload disabled={pending} send={(asset, data) => {
-            data.set("revision", String(saved.revision));
-            return write<DraftImage>(`${path}/images/${asset}`, "PUT", data);
-          }} onSaved={(image) => setSaved((previous) => previous && ({
-            ...previous, images: [...previous.images.filter(({ id }) => id !== image.id), image],
-          }))} />
+          {saved.images.length > 0 && <div className="workspace-columns"><label>替换草稿中的图片
+            <Select aria-label="替换草稿中的图片" placeholder="新增图片" value={replaces} allowClear disabled={pending}
+              virtual={false}
+              options={saved.images.map((image) => ({ value: image.id, label: `${image.caption} · ${image.alt}` }))}
+              onChange={setReplaces} />
+          </label></div>}
+          <ImageUpload disabled={pending} send={(asset, data) => upload.mutateAsync({ asset, data,
+            revision: saved.revision, replaced: replaces })} onSaved={() => setReplaces(undefined)} />
           <AuthoredSections imageApi={web} imagePath={path + "/images"} content={{ images: saved.images }} />
         </> : <Feedback message="保存草稿后可以上传并关联 PNG。" /> },
       ]} />

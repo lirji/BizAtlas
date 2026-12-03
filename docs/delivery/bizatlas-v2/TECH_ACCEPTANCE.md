@@ -38,7 +38,7 @@
 | 首页及全局搜索 | Elasticsearch / SmartCN、独立 Apache Lucene、Embedding / Nomic、独立 Rerank、Python 评测与容量工具 | 固定快照对照已有应用集、自然语言、独立留出、授权撤回和现行尾延迟预算，记录长时容量及回退效果 |
 | 系统规划、行业解决方案 | Neo4j / Java Driver | 用真实方案任务验证条件与依赖、精确图谱关系、选型差异、撤回影响及失败回读，核对跨行业复用 |
 | AI 业务助手、对话历史、MCP | Spring AI、Ollama / 本机模型、MCP SDK、模型 Tool Calling / Agent 编排、SSE 与确定性计算 | 用获准的业务问题验收自然语言质量、工具及九项 MCP 覆盖、流中断、历史恢复、撤回后二次复验和资源预算 |
-| 图片及多媒体资源 | S3 / MinIO / AWS SDK v2 | 从草稿上传经发行到详情原图，核对摘要、版本替换、受控下载、撤回失效及对象库恢复 |
+| 图片及多媒体资源 | S3 / MinIO / AWS SDK v2 | 草稿替换、双发行冻结与授权下载通过。已登记研读图完成独立对象恢复。S3 仍需全量对象、服务拓扑及长时故障容量。 [媒体验收](LOCAL_RUNTIME.md#图片替换与发行验收) |
 
 [18 项产品迁移矩阵](PROGRESS_STATE.md#产品业务迁移统计) · [L4 技术总账](TECH_STACK.md)
 

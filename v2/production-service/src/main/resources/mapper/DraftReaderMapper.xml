@@ -46,6 +46,7 @@
     <sql id="imageScope">
         FROM draft_illustration
         WHERE workspace_id=#{scope.workspaceId} AND author_account_id=#{scope.authorId} AND draft_id=#{id}
+          AND superseded_by IS NULL
     </sql>
     <select id="images" resultType="bizatlas.v2.production.application.DraftReadStore$Image">
         SELECT id,caption,alt_text AS alt,reuse_code AS reuse,source_url,permission_note

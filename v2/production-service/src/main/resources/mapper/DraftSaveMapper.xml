@@ -28,17 +28,29 @@
         INSERT INTO audit_event(workspace_id,actor_id,action_code,target_ref,result_ref,created_at)
         VALUES(#{scope.workspaceId},#{scope.authorId},'SAVE_WORKING_DRAFT',#{id},#{result},UTC_TIMESTAMP(6))
     </insert>
-    <select id="imageDigest" resultType="bizatlas.v2.production.application.DraftReadStore$Binary">
-        SELECT asset_sha AS bytes FROM draft_illustration
-        WHERE workspace_id=#{scope.workspaceId} AND author_account_id=#{scope.authorId} AND draft_id=#{id} AND id=#{asset}
+    <sql id="draftImageScope">
+        workspace_id=#{scope.workspaceId} AND author_account_id=#{scope.authorId} AND draft_id=#{id}
+    </sql>
+    <select id="imageState" resultType="bizatlas.v2.production.application.DraftSaveStore$ImageState">
+        SELECT asset_sha AS digest,superseded_by FROM draft_illustration
+        WHERE <include refid="draftImageScope"/> AND id=#{asset}
     </select>
     <insert id="addImage">
         INSERT INTO draft_illustration(workspace_id,author_account_id,draft_id,id,asset_sha,caption,alt_text,reuse_code,source_url,permission_note,image_bytes)
         VALUES(#{scope.workspaceId},#{scope.authorId},#{id},#{image.id},#{digest},#{image.caption},#{image.alt},
                #{image.reuse},#{image.sourceUrl,jdbcType=VARCHAR},#{image.permissionNote},#{bytes})
     </insert>
+    <update id="supersedeImage">
+        UPDATE draft_illustration SET superseded_by=#{asset}
+        WHERE <include refid="draftImageScope"/> AND id=#{replaced} AND superseded_by IS NULL
+    </update>
     <insert id="auditImage">
         INSERT INTO audit_event(workspace_id,actor_id,action_code,target_ref,result_ref,created_at)
-        VALUES(#{scope.workspaceId},#{scope.authorId},'ATTACH_DRAFT_IMAGE',#{id},#{asset},UTC_TIMESTAMP(6))
+        VALUES(#{scope.workspaceId},#{scope.authorId},
+          <choose>
+            <when test="replaced == null">'ATTACH_DRAFT_IMAGE',#{id},</when>
+            <otherwise>'REPLACE_DRAFT_IMAGE',CONCAT(#{id},'/',#{replaced}),</otherwise>
+          </choose>
+          #{asset},UTC_TIMESTAMP(6))
     </insert>
 </mapper>

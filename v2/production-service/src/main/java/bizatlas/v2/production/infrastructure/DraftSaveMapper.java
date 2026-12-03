@@ -1,7 +1,6 @@
 package bizatlas.v2.production.infrastructure;
 
 import bizatlas.v2.production.application.DraftReadStore.Base;
-import bizatlas.v2.production.application.DraftReadStore.Binary;
 import bizatlas.v2.production.application.DraftReadStore.Image;
 import bizatlas.v2.production.application.DraftReadStore.Scope;
 import bizatlas.v2.production.application.DraftSaveStore;
@@ -29,12 +28,17 @@ interface DraftSaveMapper extends DraftSaveStore {
     int audit(@Param("scope") Scope scope, @Param("id") String id, @Param("result") String result);
 
     @Override
-    Binary imageDigest(@Param("scope") Scope scope, @Param("id") String id, @Param("asset") String asset);
+    ImageState imageState(@Param("scope") Scope scope, @Param("id") String id, @Param("asset") String asset);
 
     @Override
     int addImage(@Param("scope") Scope scope, @Param("id") String id, @Param("image") Image image,
                  @Param("digest") byte[] digest, @Param("bytes") byte[] bytes);
 
     @Override
-    int auditImage(@Param("scope") Scope scope, @Param("id") String id, @Param("asset") String asset);
+    int supersedeImage(@Param("scope") Scope scope, @Param("id") String id, @Param("replaced") String replaced,
+                       @Param("asset") String asset);
+
+    @Override
+    int auditImage(@Param("scope") Scope scope, @Param("id") String id, @Param("asset") String asset,
+                   @Param("replaced") String replaced);
 }

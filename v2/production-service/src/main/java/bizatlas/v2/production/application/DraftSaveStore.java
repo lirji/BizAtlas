@@ -26,10 +26,16 @@ public interface DraftSaveStore {
     int audit(Scope scope, String id, String result);
 
     /** 按工作区、作者和草稿核对同一素材的幂等内容。 */
-    DraftReadStore.Binary imageDigest(Scope scope, String id, String asset);
+    ImageState imageState(Scope scope, String id, String asset);
 
     /** 图片和许可登记由草稿服务同事务持久化。 */
     int addImage(Scope scope, String id, DraftReadStore.Image image, byte[] digest, byte[] bytes);
 
-    int auditImage(Scope scope, String id, String asset);
+    /** 保留旧标识的占用，只把它从当前草稿的素材集合中移出。 */
+    int supersedeImage(Scope scope, String id, String replaced, String asset);
+
+    /** 记录新素材标识；替换还记录草稿内被替换的旧标识。 */
+    int auditImage(Scope scope, String id, String asset, String replaced);
+
+    record ImageState(byte[] digest, String supersededBy) {}
 }

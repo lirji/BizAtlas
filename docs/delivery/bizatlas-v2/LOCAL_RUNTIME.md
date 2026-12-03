@@ -77,6 +77,14 @@ Chromium 以 1360 和 390 像素视口验证隔离 R81 副本。作者新建草�
 
 回执位于 `.runtime/bizatlas-v2/full-delivery/browser-8ecdad79/browser-receipt.json`。同目录保留桌面编辑及窄屏审核截图，验证日志为 `.runtime/bizatlas-v2/full-delivery/browser-relay.log` 的浏览器部分。V1 对独立 R81 恢复副本执行 17 项测试通过。V2 十制品及 18 项测试通过，含 MySQL 对账。前端默认及 V2 知识管理构建通过。
 
+### 图片替换与发行验收
+
+先在 V2 Production 库应用 [草稿图片替换迁移](../../../v2/production-service/migrations/V001__draft_media_replacement.sql)。草稿的图片资源页可选中既有素材，上传带新 UUID 和许可的 PNG。冻结时只接受当前有效图片集。已发行素材由知识权威按精确发行和版本提供。 [运行配置](../../../v2/README.md) · [草稿契约](CONTRACTS.md#工作草稿保存演练)
+
+隔离 MySQL、Keycloak、Gateway、Production、Authority 和 Chromium 验证桌面、窄屏及键盘替换。两次真实探索发行使用同一知识编号和同名不同图。68 项 HTTP 断言覆盖修订、并发替换、幂等、满八图替换、许可、冻结原字节及两次独立撤回。另以两版受控研究包的四份 JSON 和 Markdown 核对撤回输出，旧稿地址和被撤回发行均停止披露。运行回执为 `.runtime/bizatlas-v2/business-closure/replacement-browser-63315bd5/browser-receipt.json` 及同批 `published-media/lifecycle-949131d1/`。
+
+已登记的 R81 PLM 研读图通过隔离 MinIO 版本化桶完成备份、活动对象缺失与同键回灌。实际 Resource API 依次响应 200、503、200，恢复件为 175,794 字节，SHA-256 与原件相同，失权后响应 403。回执为 `.runtime/bizatlas-v2/business-closure/published-media/resource-recovery-65ee1e2f/receipt.json`。全服务跨域灾备和实际切换仍按 T4 门禁验收。 [对象存储验收](RESOURCE_VERIFICATION.md)
+
 ## 浏览器知识使用
 
 沿用同源 OIDC 客户端及 Authority 影子库。网关在 `local-static,browser-preview` 开启 `BIZATLAS_V2_WEB_READING_ENABLED=true`，OIDC 客户端及读者角色授予 `knowledge.membership.read`。现行身份绑定和参考空间角色由知识权威 MySQL 复验。前端启用 `VITE_BIZATLAS_V2_READING=true` 并指向独立网关，从 `/map/atlas`、`/map/:topic` 及 `/knowledge/:id/:version?release=<发行号>` 访问。与知识管理同时启用时，知识使用页登录后恢复原浏览地址。 [契约](CONTRACTS.md#浏览器知识使用)
