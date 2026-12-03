@@ -29,6 +29,7 @@ class ReviewReadApi {
     static final String QUEUE = "/api/v2/knowledge/reference/governance/reviews";
     static final String DETAIL = QUEUE + "/{reviewId}";
     static final String IMAGE = DETAIL + "/images/{asset}";
+    static final String HISTORY = ReviewIntakeApi.PATH;
     static final String SCOPE = "SCOPE_knowledge.review.read";
     private final ReadReviews reviews;
 
@@ -40,6 +41,13 @@ class ReviewReadApi {
     @GetMapping(QUEUE)
     ResponseEntity<List<ReviewReadStore.Entry>> queue(@AuthenticationPrincipal Jwt user) {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(reviews.queue(AuthorityApi.identity(user)));
+    }
+
+    /** 已发行和撤回的审核仍可从作者草稿定位，不占用待处理队列。 */
+    @GetMapping(HISTORY)
+    ResponseEntity<List<ReviewReadStore.Entry>> history(@AuthenticationPrincipal Jwt user, @PathVariable String draftId) {
+        requireUuid(draftId);
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(reviews.history(AuthorityApi.identity(user), draftId));
     }
 
     /** 返回冻结修订、许可记录和可执行的批准提示。 */
@@ -56,15 +64,19 @@ class ReviewReadApi {
     @GetMapping(value = IMAGE, produces = MediaType.IMAGE_PNG_VALUE)
     ResponseEntity<byte[]> preview(@AuthenticationPrincipal Jwt user, @PathVariable long reviewId, @PathVariable String asset) {
         requireReviewId(reviewId);
+        requireUuid(asset);
+        var file = reviews.preview(AuthorityApi.identity(user), reviewId, asset);
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).contentType(MediaType.IMAGE_PNG).body(file.bytes());
+    }
+
+    private static void requireUuid(String value) {
         try {
-            if (!UUID.fromString(asset).toString().equals(asset)) {
+            if (!UUID.fromString(value).toString().equals(value)) {
                 throw new IllegalArgumentException();
             }
         } catch (IllegalArgumentException invalid) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         }
-        var file = reviews.preview(AuthorityApi.identity(user), reviewId, asset);
-        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).contentType(MediaType.IMAGE_PNG).body(file.bytes());
     }
 
     private static void requireReviewId(long reviewId) {

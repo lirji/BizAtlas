@@ -43,6 +43,8 @@ import "./style.css";
 const DesignSystem = import.meta.env.DEV ? lazy(() => import("./design-system")) : null;
 const BrowserReference = import.meta.env.DEV && import.meta.env.VITE_BIZATLAS_V2_WEB_PREVIEW === "true"
   ? lazy(() => import("./v2-reference-preview")) : null;
+const BrowserGovernance = import.meta.env.VITE_BIZATLAS_V2_GOVERNANCE === "true"
+  ? lazy(() => import("./v2-governance")) : null;
 const designTheme = createDesignTheme();
 const DraftWorkspace = lazy(() => import("./draft-editor"));
 const AssistantWorkspace = lazy(() => import("./assistant-workspace"));
@@ -400,6 +402,9 @@ function App() {
 
 function Entry() {
   const { pathname } = useLocation();
+  if (BrowserGovernance && (pathname === "/manage" || pathname.startsWith("/manage/"))) {
+    return <Suspense fallback={<LoadingState message="正在连接 V2 网关…" />}><BrowserGovernance /></Suspense>;
+  }
   if (BrowserReference && pathname === "/dev/v2-reference") {
     return <Suspense fallback={<LoadingState message="正在连接 V2 网关…" />}><BrowserReference /></Suspense>;
   }

@@ -67,6 +67,16 @@ docker compose --env-file /path/to/restricted.env -f v2/runtime/compose.yaml dow
 
 1360 和 390 像素视口实际走查，窄屏无横向滚动，表单可使用键盘。真实停止目录服务后页面显示暂不可用，旧回执收起。服务恢复后重试取得同一摘要。容器身份服务的冷启动及租户导入超出本机演练预算，原生发行使用独立的本机身份库完成浏览器联调。运行证据为 `.runtime/bizatlas-v2/browser-preview-r81.log`、同名 `-receipt.json` 及 `browser-preview-verification/` 中的桌面与窄屏截图。
 
+## 浏览器知识管理
+
+保留 V1 日常地址，V2 知识管理使用隔离前端端口和专用 OIDC 客户端。网关启用 `local-static,browser-preview` 及 `BIZATLAS_V2_WEB_GOVERNANCE_ENABLED=true`。设置同源回调、`BIZATLAS_V2_PRODUCTION_ORIGIN` 及已有 Authority 地址。生产服务使用隔离写库并开启草稿写入，知识权威使用独立治理库并开启治理和送审，设置 `BIZATLAS_V2_REVIEW_PRODUCTION_ORIGIN` 指向同一生产服务。
+
+独立前端进程设置 `VITE_BIZATLAS_V2_GOVERNANCE=true` 和 `BIZATLAS_V2_WEB_ORIGIN`，从回调同源的 `/manage` 进入。OIDC 租户按角色授予草稿和治理 scope，并在相应服务库中绑定真实业务身份。回环开发与网关相同安全配置用于本机演练。 [同源 HTTP 契约](CONTRACTS.md#浏览器知识管理)
+
+Chromium 以 1360 和 390 像素视口验证隔离 R81 副本。作者新建草稿，连续保存三版，旧标签页提交返回 409 并保留输入。缺失 CSRF 返回 403，不完整草稿拒绝送审。原 PNG 及许可落生产库，独立审核员从冻结快照读取。探索发行后读者能查权威精确成员，撤回后返回 404。作者仍可查该次审核历史，普通读者不能读取私有稿件，审核员无法枚举其他作者的草稿历史。本地注销后原会话返回 401。浏览器业务请求使用 V2 路径。
+
+回执位于 `.runtime/bizatlas-v2/full-delivery/browser-8ecdad79/browser-receipt.json`。同目录保留桌面编辑及窄屏审核截图，验证日志为 `.runtime/bizatlas-v2/full-delivery/browser-relay.log` 的浏览器部分。V1 对独立 R81 恢复副本执行 17 项测试通过。V2 十制品及 18 项测试通过，含 MySQL 对账。前端默认及 V2 知识管理构建通过。
+
 ## 助手启动与故障回放
 
 在七服务模式真实启动并就绪。相同 JWT 由网关和助手校验，未绑定主体由知识权威拒绝。一次 R81 PLM 图谱答复经过实际 Ollama，并额外等待一个有界的演练延迟。请求历时 14.57 秒，只调用一次模型，返回两条带引用的实际关系。

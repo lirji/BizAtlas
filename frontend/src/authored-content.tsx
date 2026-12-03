@@ -17,8 +17,8 @@ export function RichText({ text }: { text: string }) {
   </p>)}</div>;
 }
 
-export function AuthoredSections({ content, imagePath, imageQuery = "" }: {
-  content: AuthoredContent; imagePath: string; imageQuery?: string;
+export function AuthoredSections({ content, imagePath, imageQuery = "", imageApi = "/api/v1" }: {
+  content: AuthoredContent; imagePath: string; imageQuery?: string; imageApi?: string;
 }) {
   return <>
     {content.blocks?.map((block, i) => <section className="preview-section authored-block" key={i}>
@@ -34,7 +34,7 @@ export function AuthoredSections({ content, imagePath, imageQuery = "" }: {
     </section>)}
     {content.images.map((image) => <figure className="reader-illustration" key={image.id}>
       <figcaption>{image.caption} · {image.reuse === "ORIGINAL" ? "原创" : "已获许可"}</figcaption>
-      <img loading="lazy" src={`/api/v1${imagePath}/${image.id}${imageQuery}`} alt={image.alt} />
+      <img loading="lazy" src={`${imageApi}${imagePath}/${image.id}${imageQuery}`} alt={image.alt} />
       <p>{image.permissionNote}</p>
       {image.sourceUrl && <a href={image.sourceUrl} target="_blank" rel="noreferrer">查看图片来源</a>}
     </figure>)}

@@ -1,0 +1,308 @@
+import { useRef, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Alert, Button, Input, Popconfirm, Space, Tabs, Tag } from "antd";
+import { Link, Route, Routes, useBeforeUnload, useNavigate, useParams } from "react-router";
+import { ApiProblem } from "./api";
+import { Feedback, Load, LoadingState, PageHeader, TableScroll } from "./components/presentation";
+import { AuthoredSections } from "./authored-content";
+import { DraftFields, DraftPreview, ImageUpload, REVIEW_STATUS, type Content, type DraftBase, type DraftImage, type DraftTopic,
+  type ReviewStatus } from "./draft-fields";
+import { TYPE } from "./explore";
+
+const web = "/api/v2/web";
+const api = "/governance";
+const signIn = "/oauth2/authorization/bizatlas-v2-web";
+const queryRoot = ["v2-governance"] as const;
+const draftsPath = api + "/drafts";
+const reviewsPath = api + "/reviews";
+const blank: Content = { title: "", summary: "", scope: "", type: "CAPABILITY", topic: "", domain: "", fields: {} };
+const HTTP = { noContent: 204, unauthorized: 401, conflict: 409 } as const;
+const messages: Record<number, string> = {
+  400: "请检查名称、分类和正文格式。",
+  401: "会话已结束，请登录 V2。",
+  403: "当前账号没有执行此操作的权限。",
+  404: "该条目已不可用，请核对地址和当前权限。",
+  409: "修订或审核状态已变化，请核对服务端记录后再操作。",
+  413: "提交内容超出大小限制。",
+  415: "请选择 PNG 图片或检查提交格式。",
+  422: "请补齐摘要、适用范围和此知识类型要求的正文后重新送审。",
+  429: "操作过于频繁，请稍后再试。",
+  503: "V2 服务暂时不可用，请重试原操作。",
+};
+
+interface Session { headerName: string; csrfToken: string }
+interface Draft { id: string; revision: number; base?: DraftBase; content: Content; images: DraftImage[] }
+interface ReviewEntry { reviewId: number; revision: number; status: ReviewStatus; title: string }
+interface ExactKnowledge { sequence: number; knowledgeId: string; version: number }
+interface Review extends Omit<ReviewEntry, "title"> {
+  draftId: string;
+  content: Content;
+  reason: string;
+  mayApprove: boolean;
+  images: DraftImage[];
+  base?: ExactKnowledge;
+  published?: ExactKnowledge;
+}
+interface Receipt { reviewId: number; eventId?: string; sequence?: number }
+type ReviewAction = "APPROVE" | "REJECT" | "RELEASE" | "WITHDRAW";
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(web + path, { credentials: "same-origin", cache: "no-store", ...init });
+  } catch (failure) {
+    if (init?.signal?.aborted) throw failure;
+    throw new ApiProblem(503, "V2_UNAVAILABLE", messages[503]);
+  }
+  if (!response.ok) throw new ApiProblem(response.status, "V2_REQUEST_FAILED", messages[response.status] || messages[503]);
+  if (response.status === HTTP.noContent) return undefined as T;
+  return response.json().catch(() => { throw new ApiProblem(503, "V2_BAD_RESPONSE", messages[503]); });
+}
+
+function useRead<T>(path: string, enabled = true) {
+  return useQuery<T, ApiProblem>({
+    queryKey: [...queryRoot, path], queryFn: ({ signal }) => request(path, { signal }), retry: false, gcTime: 0, enabled,
+  });
+}
+
+async function write<T>(path: string, method: "PUT" | "POST", payload?: object | FormData, key?: string) {
+  const session = await request<Session>("/session");
+  const headers: Record<string, string> = { [session.headerName]: session.csrfToken };
+  if (payload && !(payload instanceof FormData)) headers["Content-Type"] = "application/json";
+  if (key) headers["Idempotency-Key"] = key;
+  return request<T>(path, { method, headers, body: payload instanceof FormData ? payload : payload && JSON.stringify(payload) });
+}
+
+function useCommandKey() {
+  const previous = useRef<{ fingerprint: string; key: string }>(null);
+  return (fingerprint: string) => {
+    if (previous.current?.fingerprint !== fingerprint) previous.current = { fingerprint, key: crypto.randomUUID() };
+    return previous.current.key;
+  };
+}
+
+function Problem({ failure }: { failure: Error | null }) {
+  if (!failure) return null;
+  return <Alert type="error" showIcon title={failure.message}
+    action={failure instanceof ApiProblem && failure.status === HTTP.unauthorized ? <Button href={signIn}>重新登录</Button> : undefined} />;
+}
+
+function ReviewList({ items, label, empty }: { items: ReviewEntry[]; label: string; empty: string }) {
+  return items.length ? <TableScroll label={label}>
+    <table className="workspace-table">
+      <thead><tr><th scope="col">知识</th><th scope="col">草稿修订</th><th scope="col">状态</th></tr></thead>
+      <tbody>{items.map((item) => <tr key={item.reviewId}><td><Link to={`/manage/review/${item.reviewId}`}>{item.title}</Link></td>
+        <td>{item.revision}</td><td>{REVIEW_STATUS[item.status]}</td></tr>)}</tbody>
+    </table>
+  </TableScroll> : <Feedback message={empty} />;
+}
+
+function Index() {
+  const drafts = useRead<{ items: Draft[] }>(draftsPath);
+  const reviews = useRead<ReviewEntry[]>(reviewsPath);
+  return <>
+    <PageHeader title="V2 知识管理" description="管理工作草稿、审核和探索发行。"
+      actions={drafts.isSuccess && <Link className="primary-button" to="/manage/new">新建草稿</Link>} />
+    <section className="workspace-panel">
+      <h2>我的工作草稿</h2>
+      <Load state={drafts}>{({ items }) => items.length ? <TableScroll label="工作草稿">
+        <table className="workspace-table">
+          <thead><tr><th scope="col">标题</th><th scope="col">知识类型</th><th scope="col">已保存修订</th></tr></thead>
+          <tbody>{items.map((item) => <tr key={item.id}><td><Link to={`/manage/${item.id}`}>{item.content.title}</Link></td>
+            <td>{TYPE[item.content.type]}</td><td>{item.revision}</td></tr>)}</tbody>
+        </table>
+      </TableScroll> : <Feedback message="暂无工作草稿。" />}</Load>
+    </section>
+    <section className="workspace-panel">
+      <h2>待审核和待发行</h2>
+      <Load state={reviews}>{(items) => <ReviewList items={items} label="待审核和待发行"
+        empty="当前没有待审核或待发行的知识。" />}</Load>
+    </section>
+  </>;
+}
+
+function Editor({ initial, topics }: { initial?: Draft; topics: DraftTopic[] }) {
+  const navigate = useNavigate();
+  const client = useQueryClient();
+  const [id] = useState(() => initial?.id || crypto.randomUUID());
+  const [saved, setSaved] = useState(initial);
+  const [content, setContent] = useState(initial?.content || blank);
+  const [dirty, setDirty] = useState(false);
+  const path = draftsPath + "/" + id;
+  const history = useRead<ReviewEntry[]>(path + "/reviews", Boolean(saved));
+  const key = useCommandKey();
+  const save = useMutation({
+    mutationFn: () => write<Draft>(path, "PUT", { revision: saved?.revision ?? 0, base: saved?.base, content }),
+    onSuccess: (draft) => {
+      setSaved(draft);
+      setContent(draft.content);
+      setDirty(false);
+      client.setQueryData([...queryRoot, path], draft);
+      void client.invalidateQueries({ queryKey: [...queryRoot, draftsPath] });
+      if (!initial) navigate(`/manage/${draft.id}`, { replace: true });
+    },
+  });
+  const submit = useMutation({
+    mutationFn: (draft: Draft) => {
+      const payload = { revision: draft.revision, images: draft.images.map((image) => image.id) };
+      return write<Receipt>(path + "/reviews", "POST", payload, key(JSON.stringify(payload)));
+    },
+    onSuccess: ({ reviewId }) => navigate(`/manage/review/${reviewId}`, { state: { draft: id } }),
+  });
+  useBeforeUnload((event) => { if (dirty) event.preventDefault(); });
+  const pending = save.isPending || submit.isPending;
+  const [tab, setTab] = useState("edit");
+  return <>
+    <PageHeader title={saved ? "编辑知识草稿" : "起草知识"} eyebrow="V2 知识管理"
+      actions={<Space wrap>
+        <Button onClick={() => { if (!dirty || window.confirm("本次修改尚未保存，返回草稿列表？")) navigate("/manage"); }}>
+          返回列表
+        </Button>
+        <Button type="primary" loading={save.isPending} disabled={pending || !content.title.trim() || !content.domain}
+          onClick={() => save.mutate()}>保存草稿</Button>
+      </Space>} />
+    {saved && <div className="context-band"><strong>已保存修订 {saved.revision}</strong>
+      {saved.base && <span>起草基准 R{saved.base.release} · {saved.base.id}@{saved.base.version}</span>}</div>}
+    <Problem failure={save.error} />
+    {save.error instanceof ApiProblem && save.error.status === HTTP.conflict && saved &&
+      <Link target="_blank" to={`/manage/${id}`}>在新标签页核对已保存版本</Link>}
+    <section className="workspace-panel">
+      <Tabs activeKey={tab} onChange={setTab} items={[
+        { key: "edit", label: "编辑内容", children: <DraftFields content={content} topics={topics} disabled={pending}
+          fixedType={Boolean(saved)} change={(update) => {
+            setContent((current) => ({ ...current, ...update }));
+            setDirty(true);
+          }} /> },
+        { key: "preview", label: "阅读预览", children: <>
+          <DraftPreview content={content} images={saved?.images ?? []} imageApi={web} imagePath={path + "/images"} />
+          <Problem failure={submit.error} />
+          {dirty && <p>保存当前修改后可送审。</p>}
+          <Button type="primary" loading={submit.isPending} disabled={dirty || !saved || pending}
+            onClick={() => saved && submit.mutate(saved)}>提交审核</Button>
+        </> },
+        { key: "images", label: "图片资源", children: saved ? <>
+          <ImageUpload disabled={pending} send={(asset, data) => {
+            data.set("revision", String(saved.revision));
+            return write<DraftImage>(`${path}/images/${asset}`, "PUT", data);
+          }} onSaved={(image) => setSaved((previous) => previous && ({
+            ...previous, images: [...previous.images.filter(({ id }) => id !== image.id), image],
+          }))} />
+          <AuthoredSections imageApi={web} imagePath={path + "/images"} content={{ images: saved.images }} />
+        </> : <Feedback message="保存草稿后可以上传并关联 PNG。" /> },
+      ]} />
+    </section>
+    {saved && <section className="workspace-panel">
+      <h2>审核与发行记录</h2>
+      <Load state={history}>{(items) => <ReviewList items={items} label="审核与发行记录"
+        empty="尚无审核记录。" />}</Load>
+    </section>}
+  </>;
+}
+
+function ExistingEditor({ topics, id }: { topics: DraftTopic[]; id: string }) {
+  const draft = useRead<Draft>(draftsPath + "/" + encodeURIComponent(id));
+  return <Load state={draft}>{(initial) => <Editor key={initial.id} topics={topics} initial={initial} />}</Load>;
+}
+
+function DraftPage() {
+  const { id = "new" } = useParams();
+  const topics = useRead<DraftTopic[]>(api + "/draft-catalog");
+  if (id !== "new" && !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(id)) {
+    return <Feedback message="此工作入口尚未迁移到 V2。"><Link to="/manage">返回知识管理</Link></Feedback>;
+  }
+  return <Load state={topics}>{(data) => id === "new" ? <Editor topics={data} /> :
+    <ExistingEditor topics={data} id={id} />}</Load>;
+}
+
+const reviewActions = {
+  APPROVE: { path: "decision", label: "批准" }, REJECT: { path: "decision", label: "退回" },
+  RELEASE: { path: "release", label: "探索发行" }, WITHDRAW: { path: "withdraw", label: "撤回" },
+} as const;
+
+function ReviewDetail({ review, reload }: { review: Review; reload: () => Promise<unknown> }) {
+  const [reason, setReason] = useState("");
+  const key = useCommandKey();
+  const client = useQueryClient();
+  const path = reviewsPath + "/" + review.reviewId;
+  const action = useMutation({
+    mutationFn: (choice: ReviewAction) => {
+      const operation = reviewActions[choice];
+      const payload = operation.path === "decision" ? { reason: reason.trim(), action: choice } : { reason: reason.trim() };
+      return write<Receipt>(`${path}/${operation.path}`, "POST", payload, key(choice + ":" + reason.trim()));
+    },
+    onSuccess: async () => {
+      setReason("");
+      await reload();
+      await client.invalidateQueries({ queryKey: [...queryRoot, reviewsPath] });
+    },
+  });
+  const actions: ReviewAction[] = {
+    SUBMITTED: review.mayApprove ? ["APPROVE", "REJECT"] : ["REJECT"],
+    APPROVED: ["RELEASE", "REJECT"], REJECTED: [], RELEASED: ["WITHDRAW"], WITHDRAWN: [],
+  }[review.status] as ReviewAction[];
+  const disabled = !reason.trim() || action.isPending;
+  return <>
+    <PageHeader title="审核与探索发行" eyebrow={`草稿修订 ${review.revision}`}
+      actions={<Link to="/manage">返回知识管理</Link>} />
+    <div className="context-band">
+      <Tag>{REVIEW_STATUS[review.status]}</Tag>
+      {review.reason && <span>{review.reason}</span>}
+      {review.published && <span>R{review.published.sequence} · {review.published.knowledgeId}@{review.published.version}</span>}
+    </div>
+    <section className="workspace-panel">
+      <DraftPreview content={review.content} images={review.images} imageApi={web} imagePath={path + "/images"} />
+      {review.base && <p>起草基准 R{review.base.sequence} · {review.base.knowledgeId}@{review.base.version}</p>}
+    </section>
+    <Problem failure={action.error} />
+    {action.error instanceof ApiProblem && action.error.status === HTTP.conflict &&
+      <Button onClick={() => reload()}>重新核对审核状态</Button>}
+    {action.data?.eventId && <Alert type="success" title={`权威服务已提交 R${action.data.sequence} 治理事件`}
+      description={`事件回执 ${action.data.eventId}。搜索和图谱按各自投影进度更新。`} />}
+    {actions.length > 0 && <section className="workspace-panel workspace-fieldset">
+      <label>操作原因<Input.TextArea aria-label="操作原因" value={reason} rows={2} minLength={1} maxLength={1000}
+        disabled={action.isPending} onChange={(event) => setReason(event.target.value)} /></label>
+      <Space wrap>{actions.map((choice) => choice === "WITHDRAW" || choice === "RELEASE" ?
+        <Popconfirm key={choice} title={choice === "WITHDRAW" ? "确认撤回该精确版本？" : "确认将该审核快照纳入探索发行？"}
+          okText={choice === "WITHDRAW" ? "确认撤回" : "确认发行"} cancelText="取消"
+          onConfirm={() => action.mutateAsync(choice).catch(() => undefined)} disabled={disabled}>
+          <Button type={choice === "RELEASE" ? "primary" : "default"} danger={choice === "WITHDRAW"}
+            disabled={disabled}>{reviewActions[choice].label}</Button>
+        </Popconfirm> :
+        <Button key={choice} type={choice === "REJECT" ? "default" : "primary"} disabled={disabled}
+          loading={action.isPending && action.variables === choice} onClick={() => action.mutate(choice)}>
+          {reviewActions[choice].label}
+        </Button>)}</Space>
+    </section>}
+  </>;
+}
+
+function ReviewPage() {
+  const { reviewId = "" } = useParams();
+  const review = useRead<Review>(reviewsPath + "/" + encodeURIComponent(reviewId));
+  return <Load state={review}>{(record) => <ReviewDetail key={record.reviewId}
+    review={record} reload={review.refetch} />}</Load>;
+}
+
+export default function V2Governance() {
+  const session = useRead<Session>("/session");
+  const logout = useMutation({ mutationFn: () => write<void>("/logout", "POST"),
+    onSuccess: () => window.location.replace("/manage") });
+  return <main className="content-frame workspace-stack">
+    {session.isPending ? <LoadingState message="正在连接 V2 网关…" /> : session.isError ?
+      <><PageHeader title="V2 知识管理" />
+        <Feedback error={session.error.status !== HTTP.unauthorized} message={session.error.message}>
+          {session.error.status === HTTP.unauthorized ? <Button type="primary" href={signIn}>登录 V2</Button> :
+            <Button onClick={() => session.refetch()}>重新连接</Button>}
+        </Feedback></> :
+      <>
+        <nav aria-label="V2 会话"><Button onClick={() => logout.mutate()} loading={logout.isPending}>退出 V2 会话</Button></nav>
+        <Problem failure={logout.error} />
+        <Routes>
+          <Route path="/manage" element={<Index />} />
+          <Route path="/manage/:id" element={<DraftPage />} />
+          <Route path="/manage/review/:reviewId" element={<ReviewPage />} />
+          <Route path="*" element={<Feedback error message="此 V2 知识管理入口不存在。"><Link to="/manage">返回知识管理</Link></Feedback>} />
+        </Routes>
+      </>}
+  </main>;
+}

@@ -11,6 +11,9 @@ public interface ReviewReadStore {
     /** 查看当前空间待处理的送审及已批准记录。 */
     List<Entry> queue(Administrator actor);
 
+    /** 只列出当前作者这份草稿的冻结历史，包含已终止的审核记录。 */
+    List<Entry> history(Administrator actor, String draftId);
+
     /** 读取一份精确历史审核的原始副本。 */
     Snapshot snapshot(Administrator actor, long reviewId);
 

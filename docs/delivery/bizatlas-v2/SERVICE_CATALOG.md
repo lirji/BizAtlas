@@ -10,7 +10,7 @@
 
 | 服务与 Maven 模块 | 限界上下文与职责 | 数据所有权 | 接口与依赖 | 事件生产／消费 |
 | --- | --- | --- | --- | --- |
-| Gateway `v2/gateway` | 接入、身份验证、路由、保护及预览会话 | 无业务库，限流状态在 Caffeine 或专用 Redis 前缀 | `/api/v2/web`、目录、搜索、图谱、资源、权威发行头和助手允许列表。依赖 Keycloak、Nacos、读端服务。[网关契约](CONTRACTS.md#本机参考网关) | 不生产或消费业务领域事件 |
+| Gateway `v2/gateway` | 接入、身份验证、路由、保护及隔离浏览器会话 | 无业务库，限流状态在 Caffeine 或专用 Redis 前缀 | `/api/v2/web`、目录、搜索、图谱、资源、权威发行头和助手允许列表。知识管理仅经显式路由到 Production 和 Authority。依赖 Keycloak、Nacos 和 V2 业务服务。[网关契约](CONTRACTS.md#本机参考网关) | 不生产或消费业务领域事件 |
 | Catalog `v2/catalog-service` | 知识编排。固定发行目录与模块查询 | MySQL 目录投影及来源摘要，可用固定输入重建。词表的完整权威链路仍在知识上下文 | 目录模块详情与候选，供 Gateway 与搜索的 MySQL 基线。缓存固定发行数据，已装载发行的空结果可短时留在本机 | 固定快照导入，后续发行事件接入待验证 |
 | Knowledge Authority `v2/knowledge-authority` | 知识中心、关系和来源、治理发行、应用成员权 | 独立 MySQL 影子库。权威事务拥有审核、清单和成员、撤回、策略 epoch、审计和 Outbox | 精确成员、批量校验、派生数据、图谱与公式供给、送审、批准、退回、发布、撤回。依赖 Production 的冻结输入。[权威契约](CONTRACTS.md#权威精确成员检查) | 校验并发送发布和撤回事件。隔离维护命令可回放已确认原事件，或按同一 UUID 恢复耗尽的未确认出箱 |
 | Production `v2/production-service` | 作者工作草稿和生产修订 | 独立生产影子库。草稿、附件、基准归本上下文，冻结审核副本由权威保存 | 草稿读取、保存、附图及送审输入。权威用授权 HTTP 读取精确工作修订。[草稿接口](CONTRACTS.md#生产工作草稿) | 当前走同步送审交接，事件待建设 |
@@ -25,10 +25,10 @@
 
 | 服务 | 注册及配置 | 数据访问及缓存 | 服务保护和观测 | 构建部署与隔离验收 | 尚待迁移 |
 | --- | --- | --- | --- | --- | --- |
-| Gateway | Nacos Discovery/Config 或本机显式地址 | Caffeine/Redis 桶，浏览器会话保持在网关 | Spring Security、Bucket4j、Resilience4j、OTLP、ECS 和指标 | 独立 JAR 与非 root OCI。Keycloak 目录预览、跨网关配额和依赖故障通过。 [实测](FOUNDATION_VERIFICATION.md) | 管理／作者路由、组织和多实例会话 |
+| Gateway | Nacos Discovery/Config 或本机显式地址 | Caffeine/Redis 桶，浏览器会话保持在网关 | Spring Security、Bucket4j、Resilience4j、OTLP、ECS 和指标 | 独立 JAR 与非 root OCI。Keycloak 目录预览、跨网关配额和依赖故障通过。 [实测](FOUNDATION_VERIFICATION.md) | 其他管理路由、组织和多实例会话 |
 | Catalog | Nacos Discovery/Config 或静态 | MyBatis-Plus Mapper XML，Caffeine L1／Redis L2／MySQL | 同 JWT 复验，Actuator、业务计数、OTLP | 独立 JAR 和 OCI，跨实例回读及 Redis/MySQL 故障恢复通过。 [实测](FOUNDATION_VERIFICATION.md#固定发行目录缓存) | 业务地图、词表、系统总览和全量角色浏览器 |
 | Authority | 隔离库与静态地址，专用治理和投递启用开关 | Mapper XML、有界连接池、权威事务及策略修订 | JWT、业务授权、幂等、审计与 Actuator 健康 | 独立 HTTP JAR 与投递 CLI。35 表恢复、审核发布和撤回、租约已验。 [影子证据](SHADOW_VERIFICATION.md) | 正式发布、词表组织、完整全角色治理与全链路追踪 |
-| Production | 静态地址、单独库和写入开关 | Mapper XML、工作修订、受控附件 | JWT、乐观修订、记录审计、Actuator 健康 | 独立 JAR，实际保存和跨服务送审演练。 [证据](SHADOW_VERIFICATION.md#跨服务送审) | 图片上传、导入导出、研究及工作台 |
+| Production | 静态地址、单独库和写入开关 | Mapper XML、工作修订、受控附件 | JWT、乐观修订、记录审计、Actuator 健康 | 独立 JAR，浏览器保存、并行修订、PNG 上传和跨服务送审。 [证据](LOCAL_RUNTIME.md#浏览器知识管理) | 从已有发行起草、导入导出、研究及工作台 |
 | Planning | 静态地址、单独库和写入开关 | Mapper XML、版本化项目快照 | JWT、成员权限、条件更新、Actuator 健康 | 独立 JAR，创建与修订的隔离演练。 [证据](SHADOW_VERIFICATION.md#规划创建与修订演练) | 系统／行业方案、知识包及跨角色页面 |
 | Search | Nacos Discovery 或静态，ES 只读密钥与历史别名单独装载 | 读取 ES/Lucene，按块校验 MySQL 权威，RBAC 由下游业务授予 | JWT、网关全文配额、HTTP 有界、健康检查。搜索相关性和容量各留回执 | 独立 JAR、投影 CLI，真实历史查询、重建、撤回和同快照实验。 [证据](SEARCH_VERIFICATION.md) | 持续水位、专业词典、版本化结构字段、Rerank 和独立保留题提升 |
 | Graph | Nacos Discovery 或静态，隔离 Neo4j 命名空间 | Neo4j Java Driver、权威读取、静态及线上图谱 | JWT、逐边授权、事务及回查，统一追踪待补 | 独立 JAR、图谱重建与消费 CLI，真实两跳、发布投影和撤回。 [证据](GRAPH_VERIFICATION.md) | 规则影响、跨行业复用、系统推荐和可视化 |

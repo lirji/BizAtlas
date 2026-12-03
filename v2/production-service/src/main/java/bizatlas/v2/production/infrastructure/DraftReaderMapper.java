@@ -13,6 +13,9 @@ interface DraftReaderMapper extends DraftReadStore {
     Scope resolve(@Param("issuer") byte[] issuer, @Param("subject") byte[] subject, @Param("workspace") String workspace);
 
     @Override
+    String classificationCatalog(@Param("scope") Scope scope);
+
+    @Override
     List<Draft> drafts(@Param("scope") Scope scope);
 
     @Override

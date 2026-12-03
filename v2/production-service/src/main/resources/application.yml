@@ -4,6 +4,10 @@ server:
 spring:
   application:
     name: bizatlas-v2-production
+  servlet:
+    multipart:
+      max-file-size: 2MB
+      max-request-size: 3MB
   datasource:
     username: ${BIZATLAS_V2_PRODUCTION_DB_USER}
     password: ${BIZATLAS_V2_PRODUCTION_DB_PASSWORD}

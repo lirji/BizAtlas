@@ -15,6 +15,9 @@ interface ReviewReadMapper extends ReviewReadStore {
     List<Entry> queue(@Param("actor") Administrator actor);
 
     @Override
+    List<Entry> history(@Param("actor") Administrator actor, @Param("draftId") String draftId);
+
+    @Override
     Snapshot snapshot(@Param("actor") Administrator actor, @Param("reviewId") long reviewId);
 
     @Override

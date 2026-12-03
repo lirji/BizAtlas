@@ -30,20 +30,37 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 /** 对照 V1 编辑端读契约，草稿内容及图片均走独立生产读用例。 */
 @RestController
 class DraftReadApi {
     private static final String ROOT = "/api/v2/production/drafts";
+    private static final String CATALOG = "/api/v2/production/draft-catalog";
     static final String DETAIL = ROOT + "/{id}";
-    private static final String IMAGE = DETAIL + "/images/{asset}";
+    static final String IMAGE = DETAIL + "/images/{asset}";
     private final DraftReads reads;
     private final ObjectMapper json;
 
     DraftReadApi(DraftReads reads, ObjectMapper json) {
         this.reads = reads;
         this.json = json;
+    }
+
+    /** 仅返回当前发行可用于草稿编辑的专题及领域，避免把整个目录交给编辑器。 */
+    @GetMapping(CATALOG)
+    ResponseEntity<List<Topic>> catalog(@AuthenticationPrincipal Jwt caller, @RequestParam(required = false) String workspace) {
+        validateWorkspace(workspace);
+        var catalog = json.readTree(require(reads.catalog(caller.getClaimAsString("iss"), caller.getSubject(), workspace)));
+        var topics = catalog.path("topics").properties().stream().map(topic -> new Topic(topic.getKey(),
+                title(topic.getValue()), topic.getValue().path("domains").properties().stream()
+                        .map(domain -> new Domain(domain.getKey(), title(domain.getValue()))).toList())).toList();
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(topics);
+    }
+
+    private static String title(JsonNode node) {
+        return node.path("title").asText();
     }
 
     /** 以原始签发者和主体读取自己的草稿列表。 */
@@ -117,6 +134,8 @@ class DraftReadApi {
 
     record Draft(String id, long revision, DraftReadStore.Base base, DraftContent content, List<Image> images) {}
     record Listing(String workspace, List<Draft> items) {}
+    record Topic(String key, String title, List<Domain> domains) {}
+    record Domain(String code, String title) {}
     record Image(String id, String caption, String alt, String reuse, String sourceUrl, String permissionNote) {
         static Image from(DraftReadStore.Image row) {
             return new Image(row.id(), row.caption(), row.alt(), row.reuse(), row.sourceUrl(), row.permissionNote());
@@ -132,13 +151,13 @@ class DraftReadApi {
                     .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                     .authorizeHttpRequests(request -> {
                         if (writeEnabled) {
-                            request.requestMatchers(HttpMethod.PUT, DETAIL).hasAuthority("SCOPE_production.draft.write");
+                            request.requestMatchers(HttpMethod.PUT, DETAIL, IMAGE).hasAuthority("SCOPE_production.draft.write");
                         }
                         request
                             .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                             .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/readiness").permitAll()
                             .requestMatchers(HttpMethod.GET, "/internal/v2/openapi").hasAuthority("SCOPE_openapi.read")
-                            .requestMatchers(HttpMethod.GET, ROOT, DETAIL, IMAGE).hasAuthority("SCOPE_production.draft.read")
+                            .requestMatchers(HttpMethod.GET, ROOT, CATALOG, DETAIL, IMAGE).hasAuthority("SCOPE_production.draft.read")
                             .anyRequest().denyAll();
                     })
                     .oauth2ResourceServer(server -> server.jwt(Customizer.withDefaults()))

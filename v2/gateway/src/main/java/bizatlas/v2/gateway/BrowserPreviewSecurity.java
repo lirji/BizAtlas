@@ -3,6 +3,7 @@ package bizatlas.v2.gateway;
 import bizatlas.contract.error.ValidationException;
 
 import java.net.URI;
+import java.util.HashSet;
 import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -35,6 +36,7 @@ class BrowserPreviewSecurity {
     static final String CALLBACK = "/login/oauth2/code/" + CLIENT;
     private static final String SIGN_IN = "/oauth2/authorization/" + CLIENT;
     static final String ANSWER = "/assistant/reference/releases/{sequence}/answers";
+    static final String GOVERNANCE_ENABLED = "bizatlas.gateway.web-governance-enabled";
 
     @Bean
     ReactiveClientRegistrationRepository browserRegistration(@Value("${BIZATLAS_V2_ISSUER}") String issuer,
@@ -42,6 +44,7 @@ class BrowserPreviewSecurity {
             @Value("${BIZATLAS_V2_WEB_CALLBACK}") URI callback,
             @Value("${BIZATLAS_V2_WEB_INSECURE_LOOPBACK:false}") boolean insecure,
             @Value("${BIZATLAS_V2_WEB_ASSISTANT_ENABLED:false}") boolean assistant,
+            @Value("${" + GOVERNANCE_ENABLED + ":false}") boolean governance,
             @Value("${server.address}") String address) {
         URI issuerUri = URI.create(issuer);
         boolean trustedIssuer = "https".equals(issuerUri.getScheme()) || insecure
@@ -53,10 +56,17 @@ class BrowserPreviewSecurity {
                         : !"https".equals(callback.getScheme()))) {
             throw new ValidationException(GatewayErrorCode.PREVIEW_CALLBACK_INVALID);
         }
+        Set<String> scopes = new HashSet<>(Set.of("openid", "catalog.read"));
+        if (assistant) {
+            scopes.addAll(Set.of("assistant.explain", "knowledge.membership.read",
+                    "knowledge.search.read", "knowledge.assistant.context"));
+        }
+        if (governance) {
+            scopes.addAll(BrowserGovernance.SCOPES);
+        }
         var registration = ClientRegistrations.fromIssuerLocation(issuer).registrationId(CLIENT).clientId(id).clientSecret(secret)
                 .clientAuthenticationMethod(ClientAuthenticationMethod.CLIENT_SECRET_BASIC).redirectUri(callback.toString())
-                .scope(assistant ? Set.of("openid", "catalog.read", "assistant.explain", "knowledge.membership.read",
-                        "knowledge.search.read", "knowledge.assistant.context") : Set.of("openid", "catalog.read")).build();
+                .scope(scopes).build();
         return new InMemoryReactiveClientRegistrationRepository(registration);
     }
 
@@ -77,18 +87,24 @@ class BrowserPreviewSecurity {
     @Bean
     @Order(0)
     SecurityWebFilterChain browserRoutes(ServerHttpSecurity http, ReactiveClientRegistrationRepository registrations,
-                                        WebSessionServerOAuth2AuthorizedClientRepository clients) {
+                                        WebSessionServerOAuth2AuthorizedClientRepository clients,
+                                        @Value("${" + GOVERNANCE_ENABLED + ":false}") boolean governance) {
         var resolver = new DefaultServerOAuth2AuthorizationRequestResolver(registrations);
         resolver.setAuthorizationRequestCustomizer(OAuth2AuthorizationRequestCustomizers.withPkce());
         return http.securityMatcher(ServerWebExchangeMatchers.pathMatchers(ROOT + "/**", SIGN_IN, CALLBACK))
-                .authorizeExchange(exchanges -> exchanges.pathMatchers(HttpMethod.GET, SIGN_IN, CALLBACK).permitAll()
-                        .pathMatchers(HttpMethod.GET, ROOT + "/session", ROOT + "/catalog/releases/*/modules/*").authenticated()
-                        .pathMatchers(HttpMethod.POST, ROOT + "/logout", ROOT + ANSWER).authenticated()
-                        .anyExchange().denyAll())
+                .authorizeExchange(exchanges -> {
+                    exchanges.pathMatchers(HttpMethod.GET, SIGN_IN, CALLBACK).permitAll()
+                            .pathMatchers(HttpMethod.GET, ROOT + "/session", ROOT + "/catalog/releases/*/modules/*").authenticated()
+                            .pathMatchers(HttpMethod.POST, ROOT + "/logout", ROOT + ANSWER).authenticated();
+                    if (governance) {
+                        exchanges.pathMatchers(ROOT + BrowserGovernance.PREFIX + "/**").authenticated();
+                    }
+                    exchanges.anyExchange().denyAll();
+                })
                 .exceptionHandling(exceptions -> exceptions.authenticationEntryPoint(new HttpStatusServerEntryPoint(HttpStatus.UNAUTHORIZED)))
                 .oauth2Login(login -> login.clientRegistrationRepository(registrations).authorizedClientRepository(clients)
                         .authorizationRequestResolver(resolver)
-                        .authenticationSuccessHandler(new RedirectServerAuthenticationSuccessHandler("/dev/v2-reference")))
+                        .authenticationSuccessHandler(new RedirectServerAuthenticationSuccessHandler(governance ? "/manage" : "/dev/v2-reference")))
                 .logout(ServerHttpSecurity.LogoutSpec::disable)
                 .build();
     }

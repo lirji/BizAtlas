@@ -164,7 +164,7 @@ class ReferenceReadRoutes {
         return loopback(origin);
     }
 
-    private static URI loopback(URI origin) {
+    static URI loopback(URI origin) {
         if (!"http".equals(origin.getScheme()) || !"127.0.0.1".equals(origin.getHost()) || origin.getPort() < 1024
                 || origin.getPort() > 65535 || origin.getUserInfo() != null || !origin.getPath().isEmpty()
                 || origin.getQuery() != null || origin.getFragment() != null) {

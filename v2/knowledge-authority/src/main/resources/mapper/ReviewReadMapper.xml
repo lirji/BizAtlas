@@ -1,10 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="bizatlas.v2.authority.infrastructure.ReviewReadMapper">
-    <select id="queue" resultType="bizatlas.v2.authority.application.ReviewReadStore$Entry">
+    <sql id="entryProjection">
         SELECT r.id AS review_id,r.draft_id,r.revision,r.status,JSON_UNQUOTE(JSON_EXTRACT(r.payload,'$.title')) AS title,
             r.created_at AS submitted_at
-        FROM editor_review r WHERE r.workspace_id=#{actor.workspaceId} AND r.status IN ('SUBMITTED','APPROVED')
+        FROM editor_review r WHERE r.workspace_id=#{actor.workspaceId}
+    </sql>
+    <select id="queue" resultType="bizatlas.v2.authority.application.ReviewReadStore$Entry">
+        <include refid="entryProjection"/> AND r.status IN ('SUBMITTED','APPROVED')
+        ORDER BY r.id DESC LIMIT 100
+    </select>
+    <select id="history" resultType="bizatlas.v2.authority.application.ReviewReadStore$Entry">
+        <include refid="entryProjection"/> AND r.author_account_id=#{actor.accountId} AND r.draft_id=#{draftId}
         ORDER BY r.id DESC LIMIT 100
     </select>
     <select id="snapshot" resultType="bizatlas.v2.authority.application.ReviewReadStore$Snapshot">

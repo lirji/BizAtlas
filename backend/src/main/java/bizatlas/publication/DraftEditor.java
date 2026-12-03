@@ -1,14 +1,9 @@
 package bizatlas.publication;
 
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
 import java.net.URI;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.*;
-import javax.imageio.ImageIO;
-import javax.imageio.stream.MemoryCacheImageInputStream;
 
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;
@@ -16,6 +11,7 @@ import tools.jackson.databind.ObjectMapper;
 import bizatlas.common.ApiError;
 import bizatlas.draft.DraftContent;
 import bizatlas.draft.DraftContentRules;
+import bizatlas.draft.DraftPng;
 import bizatlas.identity.PolicyFence;
 import bizatlas.knowledge.AtlasRead;
 
@@ -26,8 +22,6 @@ import static bizatlas.publication.EditorMapper.*;
 /** 保存审核前工作态。正式知识版本由后续送审动作生成，避免与种子版本互相占号。 */
 @Service
 class DraftEditor {
-    private static final int MAX_PNG_BYTES = 2 * 1024 * 1024;
-    private static final int MAX_IMAGE_EDGE = 4096;
     private static final int MAX_DRAFT_IMAGES = 8;
 
     record Base(String id, long version, long release) {}
@@ -209,22 +203,15 @@ class DraftEditor {
     }
 
     private byte[] normalizePng(byte[] bytes) {
-        if (bytes.length == 0 || bytes.length > MAX_PNG_BYTES) throw ApiError.invalid(PublicationErrorCode.DRAFT_PNG_SIZE);
-        var readers = ImageIO.getImageReadersByFormatName("PNG");
-        var reader = readers.next();
-        try (var input = new MemoryCacheImageInputStream(new ByteArrayInputStream(bytes));
-             var output = new ByteArrayOutputStream()) {
-            reader.setInput(input, true, true);
-            if (reader.getWidth(0) > MAX_IMAGE_EDGE || reader.getHeight(0) > MAX_IMAGE_EDGE) {
-                throw ApiError.invalid(PublicationErrorCode.DRAFT_PNG_EDGE);
-            }
-            ImageIO.write(reader.read(0), "PNG", output);
-            if (output.size() > MAX_PNG_BYTES) throw ApiError.invalid(PublicationErrorCode.DRAFT_PNG_PROCESSED_SIZE);
-            return output.toByteArray();
-        } catch (IOException invalid) {
-            throw ApiError.invalid(PublicationErrorCode.DRAFT_PNG_DECODE);
-        } finally {
-            reader.dispose();
+        try {
+            return DraftPng.normalize(bytes);
+        } catch (DraftPng.Invalid invalid) {
+            throw ApiError.invalid(switch (invalid.reason()) {
+                case SIZE -> PublicationErrorCode.DRAFT_PNG_SIZE;
+                case EDGE -> PublicationErrorCode.DRAFT_PNG_EDGE;
+                case PROCESSED_SIZE -> PublicationErrorCode.DRAFT_PNG_PROCESSED_SIZE;
+                case DECODE -> PublicationErrorCode.DRAFT_PNG_DECODE;
+            });
         }
     }
 

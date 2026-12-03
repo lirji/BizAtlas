@@ -1,12 +1,17 @@
 package bizatlas.v2.production.interfaces;
 
+import java.io.IOException;
+
 import bizatlas.contract.error.BusinessHttpStatus;
 
 import bizatlas.draft.DraftContentRules;
+import bizatlas.v2.production.application.DraftImages;
+import bizatlas.v2.production.application.DraftReadStore;
 import bizatlas.v2.production.application.DraftSaves;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -17,6 +22,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
 
@@ -25,10 +31,12 @@ import tools.jackson.databind.ObjectMapper;
 @ConditionalOnProperty(name = "bizatlas.production.draft-write-enabled", havingValue = "true")
 class DraftSaveApi {
     private final DraftSaves saves;
+    private final DraftImages images;
     private final ObjectMapper json;
 
-    DraftSaveApi(DraftSaves saves, ObjectMapper json) {
+    DraftSaveApi(DraftSaves saves, DraftImages images, ObjectMapper json) {
         this.saves = saves;
+        this.images = images;
         this.json = json;
     }
 
@@ -39,6 +47,19 @@ class DraftSaveApi {
         DraftReadApi.validateWorkspace(workspace);
         var result = saves.save(caller.getClaimAsString("iss"), caller.getSubject(), workspace, DraftReadApi.resourceId(id), command);
         return DraftReadApi.project(result, json);
+    }
+
+    /** 使用稳定素材标识与当前工作修订上传 PNG，响应只含许可与说明。 */
+    @PutMapping(path = DraftReadApi.IMAGE, consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    DraftReadApi.Image upload(@AuthenticationPrincipal Jwt caller, @RequestParam(required = false) String workspace,
+                              @PathVariable String id, @PathVariable String asset, @RequestParam long revision,
+                              @RequestParam MultipartFile file, @RequestParam String caption, @RequestParam String alt,
+                              @RequestParam String reuse, @RequestParam(required = false) String sourceUrl,
+                              @RequestParam String permissionNote) throws IOException {
+        DraftReadApi.validateWorkspace(workspace);
+        var metadata = new DraftReadStore.Image(DraftReadApi.resourceId(asset), caption, alt, reuse, sourceUrl, permissionNote);
+        return DraftReadApi.Image.from(images.attach(caller.getClaimAsString("iss"), caller.getSubject(), workspace,
+                DraftReadApi.resourceId(id), revision, metadata, file.getBytes()));
     }
 
     @ExceptionHandler(DraftSaves.Rejected.class)
@@ -53,7 +74,7 @@ class DraftSaveApi {
         return response;
     }
 
-    @ExceptionHandler({DataAccessException.class, CannotCreateTransactionException.class, JacksonException.class})
+    @ExceptionHandler({DataAccessException.class, CannotCreateTransactionException.class, JacksonException.class, IOException.class})
     ProblemDetail unavailable() {
         return problem(DraftSaves.Reason.UNAVAILABLE);
     }

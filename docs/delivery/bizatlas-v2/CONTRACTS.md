@@ -119,11 +119,21 @@ python3 v2/scripts/aggregate-openapi.py \
 
 列表返回最近 100 项的工作版次、已保存的内容及精确基准，详情增加图片许可等元数据。旧稿缺少结构化内容块时保留 `blocks: null`。图片返回源 PNG 与 `Cache-Control: no-store`。身份或工作空间失权返回 403，其他作者的草稿、精确基准撤回及缺失素材返回 404。基准状态在同版影子快照中验证。 [R81 证据](SHADOW_VERIFICATION.md#生产工作草稿)
 
+`GET /api/v2/production/draft-catalog` 使用相同 scope 及工作区检查，返回当前探索发行可供起草的专题、领域标识和名称。分类和许可在草稿保存时按当前权威再次校验。
+
+`GET /api/v2/knowledge/reference/governance/drafts/{draftId}/reviews` 需要 `knowledge.review.read` 与当前参考空间管理员资格。按当前作者及草稿精确标识返回近 100 项冻结记录，包含已发行及已撤回审核。其他作者无法通过草稿标识枚举其历史。
+
 ## 工作草稿保存演练
 
 `PUT /api/v2/production/drafts/{id}` 要求 `production.draft.write` 及当前空间的管理员资格。请求沿用 V1 的 `revision`、`base` 和 `content`。按当前探索发行校验分类，从已有知识起草时固定精确基准。创建传修订 0，成功返回 1。编辑按工作修订条件更新，正文与基准相同的重放返回原保存结果。
 
-修订冲突返回 409，工作稿或基准缺失返回 404，无效输入返回 400，事务失败返回 503。成功保存与审计一起提交。写入默认关闭，启用时要求独立 `bizatlas_v2_production_write_*` 回环库。审核提交与跨服务实时基准权留待后续迁移。 [R81 写入证据](SHADOW_VERIFICATION.md#工作草稿保存演练)
+修订冲突返回 409，工作稿或基准缺失返回 404，无效输入返回 400，事务失败返回 503。成功保存与审计一起提交。写入默认关闭，启用时要求独立 `bizatlas_v2_production_write_*` 回环库。 [R81 写入证据](SHADOW_VERIFICATION.md#工作草稿保存演练)
+
+`PUT /api/v2/production/drafts/{id}/images/{asset}` 需要作者的 `production.draft.write` 及工作区管理员资格。multipart 表单提交 `revision`、`file`、`caption`、`alt`、`reuse`、`permissionNote` 及适用的 `sourceUrl`。PNG 上限 2 MiB、边长 4096 像素，每稿最多八张。使用许可沿用 `ORIGINAL`、`LICENSED`，后者需要 HTTPS 来源。上传完成后，同一草稿和素材标识下相同 PNG 与许可重放返回原结果。素材标识冲突或首次上传遇到修订变化返回 409。图片、许可与审计同事务保存。送审仍核验当前工作修订和完整图片集合。
+
+## 浏览器知识管理
+
+隔离网关启用 `BIZATLAS_V2_WEB_GOVERNANCE_ENABLED=true` 时，OIDC 登录后进入 `/manage`。同源 `/api/v2/web/governance` 只开放工作稿分类、读写和图片、送审及作者审核历史、审核读取和图片、批准或退回、发行及撤回。浏览器写请求提交会话 CSRF 令牌，送审及治理命令还须以 UUID 作为 `Idempotency-Key`。网关向生产和知识权威转交原用户的服务端令牌，两端各校验 scope、当前身份和空间权限。生产操作使用 `reference` 工作区。成功的 JSON 或图片响应禁用缓存，失败返回业务状态，依赖超时或连接失败返回 503。 [运行配置](LOCAL_RUNTIME.md#浏览器知识管理)
 
 ## 本机参考网关
 

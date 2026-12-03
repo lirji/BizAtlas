@@ -9,7 +9,6 @@ public interface DraftSaveStore {
     long lockEpoch();
 
     /** 取当前空间探索发行的工作分类。 */
-    String classificationCatalog(Scope scope);
 
     /** 按原始工作空间、发行、类型和精确修订核对起草基准。 */
     Long visibleBase(Scope scope, Base base, String type);
@@ -25,4 +24,12 @@ public interface DraftSaveStore {
 
     /** 审计和业务写入在同一事务完成。 */
     int audit(Scope scope, String id, String result);
+
+    /** 按工作区、作者和草稿核对同一素材的幂等内容。 */
+    DraftReadStore.Binary imageDigest(Scope scope, String id, String asset);
+
+    /** 图片和许可登记由草稿服务同事务持久化。 */
+    int addImage(Scope scope, String id, DraftReadStore.Image image, byte[] digest, byte[] bytes);
+
+    int auditImage(Scope scope, String id, String asset);
 }

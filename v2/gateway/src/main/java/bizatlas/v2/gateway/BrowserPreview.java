@@ -116,7 +116,8 @@ class BrowserPreview {
                 .switchIfEmpty(Mono.fromSupplier(() -> empty(HttpStatus.UNAUTHORIZED)));
     }
 
-    private Mono<String> access(OAuth2AuthenticationToken principal, ServerWebExchange exchange) {
+    /** 沿用会话持有者的原始凭据，过期后要求重新认证。 */
+    Mono<String> access(OAuth2AuthenticationToken principal, ServerWebExchange exchange) {
         return clients.loadAuthorizedClient(BrowserPreviewSecurity.CLIENT, principal, exchange)
                 .map(client -> client.getAccessToken())
                 .filter(token -> token.getExpiresAt() != null && token.getExpiresAt().isAfter(Instant.now()))

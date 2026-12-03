@@ -48,6 +48,11 @@ public class ReadReviews {
         return protect(subject, reviews::queue);
     }
 
+    /** 从当前作者的草稿定位历史审核，按空间授权栅栏保护回执。 */
+    public List<ReviewReadStore.Entry> history(IdentitySubject subject, String draftId) {
+        return protect(subject, actor -> reviews.history(actor, draftId));
+    }
+
     /** 详情保留冻结内容及首次纳入的精确出版引用。 */
     public Detail detail(IdentitySubject subject, long reviewId, boolean hasDecisionScope) {
         return protect(subject, actor -> {

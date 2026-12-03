@@ -6,6 +6,7 @@ import bizatlas.contract.error.ErrorCode;
 import java.nio.charset.StandardCharsets;
 import java.util.Objects;
 import java.util.regex.Pattern;
+import java.util.function.Function;
 
 import bizatlas.draft.DraftContent;
 import bizatlas.draft.DraftContentRules;
@@ -45,24 +46,14 @@ public class DraftSaves {
                 || !KNOWLEDGE_ID.matcher(base.id()).matches() || base.version() < 1 || base.release() < 1))) {
             throw new Rejected(Reason.INVALID);
         }
-        byte[] issuingBytes = issuer == null ? new byte[0] : issuer.getBytes(StandardCharsets.UTF_8);
-        byte[] subjectBytes = subject == null ? new byte[0] : subject.getBytes(StandardCharsets.UTF_8);
-        if (issuingBytes.length < 1 || issuingBytes.length > 512 || subjectBytes.length < 1 || subjectBytes.length > 255) {
-            throw new Rejected(Reason.FORBIDDEN);
-        }
         String payload = json.writeValueAsString(content);
-        return Objects.requireNonNull(transaction.execute(status -> {
-            writes.lockEpoch();
-            var scope = reads.resolve(issuingBytes, subjectBytes, workspace);
-            if (scope == null || !scope.administrator()) {
-                throw new Rejected(Reason.FORBIDDEN);
-            }
+        return withWriter(issuer, subject, workspace, scope -> {
             var current = reads.draft(scope, id);
             if (current != null && Objects.equals(base, current.base())
                     && json.readTree(current.payload()).equals(json.readTree(payload))) {
                 return new Detail(current, reads.images(scope, id));
             }
-            String catalog = writes.classificationCatalog(scope);
+            String catalog = reads.classificationCatalog(scope);
             if (catalog == null || !json.readTree(catalog).path("topics").path(content.topic()).path("domains").has(content.domain())) {
                 throw new Rejected(Reason.CLASSIFICATION);
             }
@@ -86,10 +77,27 @@ public class DraftSaves {
             }
             requireOne(writes.audit(scope, id, id + "@" + saved.revision()));
             return new Detail(saved, reads.images(scope, id));
+        });
+    }
+
+    /** 图片和正文共用策略锁，保证失权与工作稿变更按同一顺序处理。 */
+    <T> T withWriter(String issuer, String subject, String workspace, Function<DraftReadStore.Scope, T> command) {
+        byte[] issuingBytes = issuer == null ? new byte[0] : issuer.getBytes(StandardCharsets.UTF_8);
+        byte[] subjectBytes = subject == null ? new byte[0] : subject.getBytes(StandardCharsets.UTF_8);
+        if (issuingBytes.length < 1 || issuingBytes.length > 512 || subjectBytes.length < 1 || subjectBytes.length > 255) {
+            throw new Rejected(Reason.FORBIDDEN);
+        }
+        return Objects.requireNonNull(transaction.execute(status -> {
+            writes.lockEpoch();
+            var scope = reads.resolve(issuingBytes, subjectBytes, workspace);
+            if (scope == null || !scope.administrator()) {
+                throw new Rejected(Reason.FORBIDDEN);
+            }
+            return command.apply(scope);
         }));
     }
 
-    private static void requireOne(int rows) {
+    static void requireOne(int rows) {
         if (rows != 1) {
             throw new Rejected(Reason.UNAVAILABLE);
         }
@@ -104,7 +112,9 @@ public class DraftSaves {
         MISSING("DRAFT_NOT_FOUND", "草稿不存在", FailureCategory.NOT_FOUND),
         CONFLICT("DRAFT_REVISION_CONFLICT", "草稿修订冲突", FailureCategory.CONFLICT),
         UNAVAILABLE("DRAFT_UNAVAILABLE", "工作草稿依赖不可用", FailureCategory.DEPENDENCY),
-        CONTENT_INVALID("DRAFT_CONTENT_INVALID", "草稿正文校验失败", FailureCategory.VALIDATION);
+        CONTENT_INVALID("DRAFT_CONTENT_INVALID", "草稿正文校验失败", FailureCategory.VALIDATION),
+        IMAGE_INVALID("DRAFT_IMAGE_INVALID", "PNG 内容或使用许可无效", FailureCategory.VALIDATION),
+        IMAGE_COUNT("DRAFT_IMAGE_COUNT", "工作草稿图片数量超出上限", FailureCategory.VALIDATION);
 
         private final String code;
         private final String message;
@@ -126,7 +136,11 @@ public class DraftSaves {
         private final Reason reason;
 
         Rejected(Reason reason) {
-            super(reason);
+            this(reason, null);
+        }
+
+        Rejected(Reason reason, Throwable cause) {
+            super(reason, reason.message(), cause);
             this.reason = reason;
         }
 

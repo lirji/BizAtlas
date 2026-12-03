@@ -51,6 +51,8 @@ spring:
                     bucket4j-rate-limiter.refillPeriod: ${BIZATLAS_V2_CATALOG_RATE_PERIOD:1s}
 bizatlas:
   gateway:
+    web-governance-enabled: ${BIZATLAS_V2_WEB_GOVERNANCE_ENABLED:false}
+    production-origin: ${BIZATLAS_V2_PRODUCTION_ORIGIN:http://127.0.0.1:18824}
     reference-routes-enabled: ${BIZATLAS_V2_REFERENCE_ROUTES_ENABLED:false}
     assistant-route-enabled: ${BIZATLAS_V2_ASSISTANT_ROUTE_ENABLED:false}
     reference-quotas:

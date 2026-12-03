@@ -24,6 +24,11 @@ public class DraftReads {
         transaction.setTimeout(6);
     }
 
+    /** 分类与工作稿沿用相同的空间授权及当前策略检查。 */
+    public Read<String> catalog(String issuer, String subject, String workspace) {
+        return read(issuer, subject, workspace, store::classificationCatalog);
+    }
+
     /** 保持列表轻量，图片元数据由详情读取。 */
     public Read<Listing> list(String issuer, String subject, String workspace) {
         return read(issuer, subject, workspace, scope -> new Listing(scope.workspaceKey(),

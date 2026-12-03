@@ -11,6 +11,9 @@ public interface DraftReadStore {
     long snapshotEpoch();
     long currentEpoch();
 
+    /** 读取工作草稿保存所用的探索发行分类。 */
+    String classificationCatalog(Scope scope);
+
     /** 列出自己拥有且基准版本仍有效的工作草稿。 */
     List<Draft> drafts(Scope scope);
 

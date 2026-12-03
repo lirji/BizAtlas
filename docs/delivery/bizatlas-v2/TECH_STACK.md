@@ -44,7 +44,7 @@
 | 合计 | 0 | 0 | 0 | 1 | 47 | 6 | 0 | 54 |
 <!-- technology-summary:end -->
 
-54 项分母沿用。DeepSeek 经批准的构拟调用达到 L3，独立重排和模型工具调用经 R81 真实业务读取达到 L4。RocketMQ 补齐未确认出箱耗尽后的同键补投。L5 为 6 项，L6 为 0 项。 [专项进度](PROGRESS_STATE.md#核心技术集中验收)
+54 项分母沿用。DeepSeek 经批准的构拟调用达到 L3，独立重排和模型工具调用经 R81 真实业务读取达到 L4。RocketMQ 补齐未确认出箱耗尽后的同键补投。L5 为 6 项，L6 为 0 项。本批补充了 Gateway、Keycloak、MySQL 和前端知识管理的真实角色证据。技术等级沿各单元原验收口径判定。 [知识管理运行](LOCAL_RUNTIME.md#浏览器知识管理) [专项进度](PROGRESS_STATE.md#核心技术集中验收)
 
 ## 技术栈明细
 
@@ -61,7 +61,7 @@
 | 微服务治理 | Spring Cloud / Cloud Alibaba | 2025.1.5 / 2025.1.0.0 | 无独立服务治理 | 新增 | L4 | 路由、服务发现与配置 | Gateway、Catalog、参考服务 | `ReferenceReadRoutes` | `v2/pom.xml`、各模块 `nacos` 配置 | [依赖和实际路由][foundation] | 部分治理写服务仍用静态地址 | 服务身份、写路径和互相隔离 |
 | 微服务治理 | Nacos Discovery | 3.1.1 客户端与隔离服务端 | 未用 | 新增 | L4 | Gateway 寻找参考读服务和换端口恢复 | Gateway、Catalog、Search、Graph、Resource、AI | `ReferenceReadRoutes` | `v2/compose.yaml`、模块 application.yml | [参考动态寻址][runtime] | 控制面失联、多副本待验 | 摘除、恢复、跨实例与容量验证 |
 | 微服务治理 | Nacos Config | 3.1.1 | 本地配置 | 新增双应用回读 | L4 | 目录快照地址和网关连接配置 | Gateway、Catalog | `GatewayApplication`、`CatalogApplication` | 模块 application.yml 的 `spring.config.import` | [配置发布及启动加载式回滚][foundation] | 已验 R80→R81→R80 和三个目录实例注册 | 热刷新、异常值和完整控制面恢复 |
-| 微服务治理 | Gateway / WebFlux / Reactor Netty | Gateway 5.0.5，Reactor Core 3.8.9，Netty HTTP 1.3.9 | 单体入口兼前端代理 | 新增独立网关 | L4 | 精确路由、JWT scope、OIDC 预览与降级 | Gateway | `ReferenceReadRoutes`、`GatewaySecurity`、`BrowserPreview` | `v2/gateway/src/main/resources/application.yml` | [真实入口][foundation] · [容器预览][runtime] | 管理写入口迁移中 | 全角色浏览器、实例切换与真实负载 |
+| 微服务治理 | Gateway / WebFlux / Reactor Netty | Gateway 5.0.5，Reactor Core 3.8.9，Netty HTTP 1.3.9 | 单体入口兼前端代理 | 新增独立网关 | L4 | 精确路由、JWT scope、OIDC 预览、知识管理及降级 | Gateway | `ReferenceReadRoutes`、`GatewaySecurity`、`BrowserPreview`、`BrowserGovernance` | `v2/gateway/src/main/resources/application.yml` | [真实入口][foundation] · [容器预览][runtime] | 管理写入口迁移中 | 全角色浏览器、实例切换与真实负载 |
 | 微服务治理 | HTTP Service Client / JDK HttpClient | 随 Spring Framework / Java 21 | HTTP 模型和集成调用 | 新增跨服务调用 | L4 | 目录基线、精确权威复核和内部适配 | Search、Authority、Graph、AI、Resource | `MySqlReferenceSearch`、`PublishedKnowledgeSearch`、`ProjectionAccess` | 各模块依赖地址，`v2/.env.example` | [真实搜索][search] · [跨服务送审][shadow] | 服务身份与异常预算仍有差异 | 慢依赖、身份和统一调用预算 |
 | 微服务治理 | Spring Cloud LoadBalancer | 5.0.5 | 无独立寻址 | 新增 | L4 | 注册发现下的读路由转发 | Gateway | `ReferenceReadRoutes` | `v2/gateway/src/main/resources/application.yml` | [换端口后恢复][runtime] | 多副本故障隔离待压测 | 验证实例分配、故障摘除和重启 |
 | 微服务治理 | Resilience4j | 2.3.0 | 单体故障处理 | 新增 | L4 | 配置路由断路、超时及受控 503 | Gateway | `CatalogRouteProtection`、`ReferenceReadRoutes` | Gateway `resilience4j` 配置 | [断连恢复][foundation] | 尚缺全链路资源隔离 | 下游慢响应、并发隔离及恢复 |
@@ -95,14 +95,14 @@
 | 可观测性 | Prometheus | 共享 v3.13.1 | 无项目专属看板 | 复用远程写入 | L4 | 请求、缓存、故障和资源指标 | 基座、V2 桥接器 | `v2/observability/metrics.yaml` | 共享观测基座 Compose | [实测查询与 503][obs] | 指标仅部分服务 | 增加跨服务指标与告警验收 |
 | 可观测性 | Grafana | 隔离浏览器验收 13.3.2 | 无 V2 看板 | 新增真实看板 | L4 | 统一看请求、延迟、连接及调用图 | 基座、Gateway、Catalog | `v2/observability/request-path-dashboard.json` | 现有 Prometheus 数据源 | [六个面板真实回读][obs] | 尚无完整技术运营入口 | 引用现有控制台并补一致性看板 |
 | 可观测性 | Tempo | 共享 3.0.0 | 无此服务链路 | 复用 | L4 | 通过 Trace ID 定位 Gateway 与 Catalog 故障 | 基座 | Gateway/Catalog 插桩 | 基座 Compose、V2 OTLP 配置 | [完整父子 Span][obs] | HTTP 到 MQ 路径待验证 | 消息传播、断链恢复与安全字段 |
-| 前端与部署 | React / TypeScript / Ant Design / Design System | React 19.3.1，TS 6.0.3，AntD 6.7.2 | 日常 UI | 复用目录预览 | L4 | 用户导航、设计控件和精确目录 | Web | `frontend/src/v2-reference-preview.tsx`、`frontend/src/styles/tokens.css` | `frontend/package-lock.json`、主题 | [预览浏览器][runtime] · [设计系统](../../design-system/README.md) | 角色和写页面迁移不足 | 通用设计与完整业务回归 |
+| 前端与部署 | React / TypeScript / Ant Design / Design System | React 19.3.1，TS 6.0.3，AntD 6.7.2 | 日常 UI | 复用目录预览及知识管理 | L4 | 用户导航、精确目录、草稿编辑与审核 | Web | `frontend/src/v2-reference-preview.tsx`、`frontend/src/styles/tokens.css` | `frontend/package-lock.json`、主题 | [预览浏览器][runtime] · [设计系统](../../design-system/README.md) | 角色和写页面迁移不足 | 通用设计与完整业务回归 |
 | 前端与部署 | TanStack Query / React Router | 5.108.4 / 7.18.7 | 日常导航与请求 | 复用 | L4 | 会话读写状态、失权恢复与页面路由 | Web | `frontend/src/main.tsx`、`v2-reference-preview.tsx` | `frontend/package.json`、锁文件 | [授权和窄屏回归][runtime] | 业务用例页面未齐 | 全角色导航、过期授权和重试契约 |
 | 前端与部署 | Node.js / Vite / npm / PostCSS | 本机 Node 24.12.0、npm 11.6.2，Vite 8.4.0，PostCSS 8.5.34 | 日常 Web 构建 | 复用并加预览开关 | L4 | 生成共享 Web 应用与开发代理 | Web、V1 CI | `frontend/vite.config.ts`、`frontend/scripts/` | package/lock、V1 CI Node 24 | [V1 日常与 V2 预览][runtime] | V2 入口仍为预览 | 独立打包与生产运行验收 |
 | 前端与部署 | Docker / Docker Compose / OCI | 本机 Engine 29.8.2、Compose 5.5.1；Temurin 固定 digest | MySQL 编排，Java 和 Web 本机 | 独立 Compose，上一批十个制品已核双架构 | L4 | 依赖隔离、非 root 运行与 JAR 摘要核验 | Runtime | `v2/runtime/Dockerfile`、`build-runtime-image.py` | 根和 `v2` 的 Compose、`.env.example` | [十制品与容器回执](LOCAL_RUNTIME.md#容器基础入口) | 九服务与对账在本机通过。容器联动覆盖网关和目录 | 全容器业务拓扑、资源约束、灾备及混合负载 |
 | 测试与交付 | JUnit Jupiter | 6.0.3 | HTTP、业务测试 | 继承并增加搜索 HTTP 回归 | L5 | 核对后备候选、策略变化及零候选验权 | Search、Authority、测试 | `PublishedKnowledgeSearchTest`、`AuthorityBoundariesTest` | 模块 POM / Surefire | [搜索回归][search] · [CI][v2-ci] | 实际服务仍需另行联调 | 随用例保持回归覆盖 |
 | 测试与交付 | Testcontainers MySQL | 2.0.5、MySQL 8.4.11 | V1 CI 独立 MySQL | V2 对账测试新增 | L5 | 从旧 Schema 升级、租约争用与持久化 | Task 测试 | `ReconciliationMysqlTest` | `v2/projection-reconciliation/pom.xml` | [真实容器回执][events] · [CI][v2-ci] | 当前覆盖对账模块 | 扩及核心治理等关键事务 |
 | 测试与交付 | ArchUnit | 1.5.1 | 自有工程检查 | 新增边界自动判定 | L5 | 权威层的依赖方向、持久化隔离及 SQL XML | Authority 测试 | `AuthorityBoundariesTest` | 模块 POM、V2 CI | [三项架构门禁][dependency] · [CI][v2-ci] | 当前覆盖权威制品 | 扩充其他领域禁止依赖和契约 |
-| 测试与交付 | Playwright / Chromium | 1.65.1；浏览器由该锁版下载 | V1 业务端到端 | 复用 V2 目录预览走查 | L4 | 角色登录、读知识、授权及窄屏 | Web 测试 | `frontend/tests/`、预览演练 | `frontend/playwright.config.ts`、锁文件 | [预览真实浏览器][runtime] | V2 自动回归覆盖范围窄 | 管理、规划、助手与回滚全角色走查 |
+| 测试与交付 | Playwright / Chromium | 1.65.1；浏览器由该锁版下载 | V1 业务端到端 | 复用 V2 目录预览及知识管理走查 | L4 | 三类身份、真实写入、授权及窄屏 | Web 测试 | `frontend/tests/`、预览演练 | `frontend/playwright.config.ts`、锁文件 | [预览真实浏览器][runtime] | V2 自动回归覆盖范围窄 | 管理、规划、助手与回滚全角色走查 |
 | 测试与交付 | Python 评测与容量工具 | V1 CI 3.12，本机 3.14 | 发布、数据和 MCP 验证 | 新增快照、压测和故障工具 | L4 | 三个真实发行排序对照，128 次短测 | Search、交付工具 | `v2/scripts/compare-reference-ranking.py`、`rehearse-*` | CI、`v2/.env.example`、实际隔离输入 | [跨引擎][search] · [容量][capacity] | 同路径 V1 长时资源缺对照 | 独占环境、长时混合和真实故障矩阵 |
 | 测试与交付 | CycloneDX / OSV Scanner | Maven 插件 2.9.3，扫描器 2.7.1 | 部分工程检查 | V2 制品依赖清单及扫描 | L5 | 检查 Maven 运行依赖及修补回执 | V2 CI | V2 CI 的 SBOM 与扫描步骤 | `.github/workflows/bizatlas-v2-ci.yml` | [补丁与复扫][dependency] · [CI][v2-ci] | 容器及独立发布物另验 | 镜像和独立中间件清单治理 |
 | 测试与交付 | GitHub Actions | 两套工作流，Action 版本见 YAML | 实际 CI | 独立 V2 CI | L5 | 构建、测试、依赖扫描与基础容器回验 | CI | `.github/workflows/` | 两个 workflow YAML | [主线 V2 CI][v2-ci] · [V1 R81 CI][v1] | 正式环境发布门禁仍待建立 | 全链路制品与切换回执门禁 |
