@@ -8,6 +8,7 @@ import { AuthoredSections } from "./authored-content";
 import { DraftFields, DraftPreview, ImageUpload, REVIEW_STATUS, type Content, type DraftBase, type DraftImage, type DraftTopic,
   type ReviewStatus } from "./draft-fields";
 import { TYPE } from "./explore";
+import { ImportWorkspace } from "./import-workspace";
 import { hasDraftRevision, originalRevisionLink, ReadRevisionSeed, useV2DraftCatalog, type RevisionSeed } from "./v2-revision-source";
 
 const web = "/api/v2/web";
@@ -104,7 +105,8 @@ function Index() {
   const reviews = useRead<ReviewEntry[]>(reviewsPath);
   return <>
     <PageHeader title="V2 知识管理" description="管理工作草稿、审核和探索发行。"
-      actions={drafts.isSuccess && <Link className="primary-button" to="/manage/new">新建草稿</Link>} />
+      actions={drafts.isSuccess && <Space wrap><Link to="/manage/imports">批量导入知识</Link>
+        <Link className="primary-button" to="/manage/new">新建草稿</Link></Space>} />
     <section className="workspace-panel">
       <h2>我的工作草稿</h2>
       <Load state={drafts}>{({ items }) => items.length ? <TableScroll label="工作草稿">
@@ -330,6 +332,7 @@ export default function V2Governance() {
         <Problem failure={logout.error} />
         <Routes>
           <Route path="/manage" element={<Index />} />
+          <Route path="/manage/imports" element={<ImportWorkspace v2 />} />
           <Route path="/manage/:id" element={<DraftPage />} />
           <Route path="/manage/review/:reviewId" element={<ReviewPage />} />
           <Route path="*" element={<Feedback error message="此 V2 知识管理入口不存在。"><Link to="/manage">返回知识管理</Link></Feedback>} />

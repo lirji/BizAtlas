@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Alert, Button, Checkbox, Space, Tag } from "antd";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useSearchParams } from "react-router";
-import { mutateApi, useRead } from "./api";
+import { api, ApiProblem, mutateApi } from "./api";
 import { Feedback, Load, PageHeader, TableScroll } from "./components/presentation";
 
 interface Item {
@@ -21,26 +21,102 @@ const labels: Record<string, string> = {
   STRUCTURED_FIELD_REVIEW_REQUIRED: "结构化字段需要先映射到编辑器",
   TAXONOMY_TERM_MISSING: "当前发行未收录所选专题或领域",
   EDITOR_FIELD_INVALID: "字段超出编辑器支持的类型或长度",
+  IMPORT_PRODUCTION_SIZE: "请选择不超过 512 KiB 的非空文件。",
+  IMPORT_PRODUCTION_UTF8: "请将交换文件另存为不带 BOM 的 UTF-8 文本。",
+  IMPORT_PRODUCTION_MARKDOWN_FENCE: "Markdown 必须包含一份 JSON 交换围栏。",
+  IMPORT_PRODUCTION_JSON: "JSON 格式无法读取，请检查重复字段和围栏内容。",
+  IMPORT_PRODUCTION_ENVELOPE: "请检查批次标识、修订号、词表和必填字段。",
+  IMPORT_PRODUCTION_TAXONOMY: "请核对交换文件的词表版本与当前发行。",
+  IMPORT_PRODUCTION_SELECTION: "请选择当前预览内可以导入的条目。",
+  UNSUPPORTED_SCHEMA: "交换协议版本暂未支持。",
+  IMPORT_PRODUCTION_PREVIEW_CONFLICT: "批次内容或选择发生冲突，请重新核对回执。",
 };
 const importsPath = "/manage/imports";
 const path = (batch: string, revision: string | number) => `${importsPath}/${encodeURIComponent(batch)}/revisions/${revision}`;
+const v2Base = "/api/v2/web";
+const gatewayPath = (path: string) => v2Base + "/governance" + path.slice("/manage".length);
+const v2Query = (path: string) => ["v2-imports", path];
+const v1Query = (path: string) => [path];
+const importStatus: Record<number, string> = {
+  400: "请检查交换文件或重新读取回执。",
+  401: "会话已结束，请重新登录。",
+  403: "当前账号没有操作该批次的权限。",
+  404: "当前账号下没有找到该批次修订。",
+  409: labels.IMPORT_PRODUCTION_PREVIEW_CONFLICT,
+  413: labels.IMPORT_PRODUCTION_SIZE,
+  415: "请使用 JSON 或 Markdown 交换文件。",
+  503: "导入服务暂时不可用，请查询回执后重试原操作。",
+};
 
-export function ImportWorkspace() {
+async function v2Response(path: string, init?: RequestInit) {
+  let response: Response;
+  try {
+    response = await fetch(path, { cache: "no-store", credentials: "same-origin", ...init });
+  } catch (error) {
+    if (init?.signal?.aborted) throw error;
+    throw new ApiProblem(503, "IMPORT_UNAVAILABLE", importStatus[503]);
+  }
+  if (!response.ok) {
+    const problem = await response.json().catch(() => ({}));
+    throw new ApiProblem(response.status, problem.code || "IMPORT_FAILED", labels[problem.code] || importStatus[response.status] || importStatus[503]);
+  }
+  return response;
+}
+
+async function v2Receipt(response: Response): Promise<Receipt> {
+  return response.json().catch(() => { throw new ApiProblem(503, "IMPORT_UNAVAILABLE", importStatus[503]); });
+}
+
+function v1Mutate(path: string, body: object | FormData, headers: Record<string, string>) {
+  return mutateApi<Receipt>(path, "POST", body, headers);
+}
+
+async function v2Mutate(path: string, body: object | FormData, headers: Record<string, string>) {
+  const { csrfToken, headerName } = await (await v2Response(v2Base + "/session")).json() as { csrfToken: string; headerName: string };
+  const data = body instanceof FormData ? body : JSON.stringify(body);
+  return v2Receipt(await v2Response(gatewayPath(path), {
+    method: "POST",
+    headers: { ...headers, [headerName]: csrfToken, ...(typeof data === "string" ? { "Content-Type": "application/json" } : {}) },
+    body: data,
+  }));
+}
+
+async function downloadReceipt(lookup: string, receipt: Receipt) {
+  const response = await v2Response(gatewayPath(lookup) + "/export");
+  if (!response.headers.get("Content-Type")?.includes("application/json")) {
+    throw new ApiProblem(503, "IMPORT_UNAVAILABLE", importStatus[503]);
+  }
+  const url = URL.createObjectURL(await response.blob());
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `${receipt.batchId}-r${receipt.revision}.json`;
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export function ImportWorkspace({ v2 = false }: { v2?: boolean } = {}) {
   const [params, setParams] = useSearchParams();
   const [file, setFile] = useState<File>();
   const [command, setCommand] = useState(() => crypto.randomUUID());
   const batchId = params.get("batch") || "";
   const revision = params.get("revision") || "";
-  const receipt = useRead<Receipt>(path(batchId, revision), !!batchId && !!revision);
+  const lookup = path(batchId, revision);
+  const query = v2 ? v2Query : v1Query;
+  const mutate = v2 ? v2Mutate : v1Mutate;
+  const receipt = useQuery<Receipt, ApiProblem>({
+    queryKey: query(lookup),
+    queryFn: async ({ signal }) => v2 ? v2Receipt(await v2Response(gatewayPath(lookup), { signal })) : api<Receipt>(lookup),
+    retry: false, enabled: !!batchId && !!revision, gcTime: v2 ? 0 : undefined,
+  });
   const client = useQueryClient();
   const upload = useMutation({
     mutationFn: () => {
       const body = new FormData();
       body.append("file", file!);
-      return mutateApi<Receipt>(importsPath, "POST", body, { "Idempotency-Key": command });
+      return mutate(importsPath, body, { "Idempotency-Key": command });
     },
     onSuccess: (result) => {
-      client.setQueryData([path(result.batchId, result.revision)], result);
+      client.setQueryData(query(path(result.batchId, result.revision)), result);
       setParams({ batch: result.batchId, revision: String(result.revision) });
     },
   });
@@ -57,24 +133,27 @@ export function ImportWorkspace() {
       <p>每批最多 50 条，512 KiB。Markdown 使用标准 JSON 交换围栏。提交结果可用本页地址重新打开。</p>
       {upload.error && <Alert showIcon type="error" title={upload.error.message} />}
     </section>
-    {batchId && <Load state={receipt}>{(result) => <ImportReceipt key={batchId + "@" + revision} receipt={result} />}</Load>}
+    {batchId && <Load state={receipt}>{(result) => <ImportReceipt key={batchId + "@" + revision} receipt={result} v2={v2} />}</Load>}
   </div>;
 }
 
-function ImportReceipt({ receipt }: { receipt: Receipt }) {
+function ImportReceipt({ receipt, v2 }: { receipt: Receipt; v2: boolean }) {
   const [selected, setSelected] = useState(() => receipt.items.filter(({ state }) => state === "READY").map(({ itemKey }) => itemKey));
   const [command] = useState(() => crypto.randomUUID());
   const client = useQueryClient();
   const lookup = path(receipt.batchId, receipt.revision);
+  const query = v2 ? v2Query : v1Query;
+  const mutate = v2 ? v2Mutate : v1Mutate;
   const commit = useMutation({
-    mutationFn: (action: "commit" | "resume") => mutateApi<Receipt>(lookup + "/" + action, "POST",
+    mutationFn: (action: "commit" | "resume") => mutate(lookup + "/" + action,
       action === "commit" ? { selected } : {}, { "If-Match": receipt.previewEtag, "Idempotency-Key": command }),
     onSuccess: (result) => {
-      client.setQueryData([lookup], result);
-      void client.invalidateQueries({ queryKey: ["/manage/drafts"] });
+      client.setQueryData(query(lookup), result);
+      void client.invalidateQueries({ queryKey: v2 ? ["v2-governance", "/governance/drafts"] : ["/manage/drafts"] });
     },
-    onError: () => { void client.invalidateQueries({ queryKey: [lookup] }); },
+    onError: () => { void client.invalidateQueries({ queryKey: query(lookup) }); },
   });
+  const download = useMutation({ mutationFn: () => downloadReceipt(lookup, receipt) });
   const selectable = receipt.state === "PREVIEW_READY";
   return <section className="workspace-panel">
     <h2>导入回执</h2>
@@ -100,7 +179,9 @@ function ImportReceipt({ receipt }: { receipt: Receipt }) {
       onClick={() => commit.mutate("commit")}>确认导入 {selected.length} 项</Button>}
     {receipt.state === "RUNNING" && <Button loading={commit.isPending}
       onClick={() => commit.mutate("resume")}>恢复未完成条目</Button>}
+    {v2 && <Button loading={download.isPending} onClick={() => download.mutate()}>下载 JSON 回执</Button>}
     {receipt.state === "PARTIAL" && <p>修复指出的字段后提高交换文件的批次修订号，再上传预览。已成功的相同条目会标为重复。</p>}
     {commit.error && <Alert showIcon type="error" title={commit.error.message} />}
+    {download.error && <Alert showIcon type="error" title={download.error.message} />}
   </section>;
 }

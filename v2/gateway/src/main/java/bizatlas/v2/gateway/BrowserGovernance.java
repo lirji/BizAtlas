@@ -1,6 +1,7 @@
 package bizatlas.v2.gateway;
 
 import java.net.URI;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Set;
 import java.util.concurrent.TimeoutException;
@@ -14,6 +15,7 @@ import org.springframework.core.io.buffer.DataBufferLimitException;
 import org.springframework.core.io.buffer.DataBufferUtils;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.server.reactive.ServerHttpResponse;
@@ -32,6 +34,7 @@ import org.springframework.web.reactive.function.client.WebClientRequestExceptio
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+import tools.jackson.databind.JsonNode;
 
 /** 仅为知识管理页面接出固定的生产与治理契约，领域服务仍以原调用者授权执行。 */
 @RestController
@@ -48,6 +51,11 @@ class BrowserGovernance {
     private static final String REVIEWS = "/reviews";
     private static final String REVIEW = REVIEWS + "/{reviewId}";
     private static final String IMAGE = "/images/{asset}";
+    private static final String IMPORTS = "/imports";
+    private static final String IMPORT_REVISION = IMPORTS + "/{batchId}/revisions/{revision}";
+    private static final String IMPORT_COMMIT = IMPORT_REVISION + "/commit";
+    private static final String IMPORT_RESUME = IMPORT_REVISION + "/resume";
+    private static final String IMPORT_EXPORT = IMPORT_REVISION + "/export";
     private static final String PRODUCTION = "/api/v2/production";
     private static final String AUTHORITY = "/api/v2/knowledge/reference/governance";
     private static final String REFERENCE = "?workspace=reference";
@@ -117,6 +125,37 @@ class BrowserGovernance {
         return read(exchange, user, authority, AUTHORITY + REVIEWS);
     }
 
+    /** 只转发原始 multipart 文件，不在网关解析交换内容。 */
+    @PostMapping(path = IMPORTS, consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    Mono<Void> importPreview(ServerWebExchange exchange, OAuth2AuthenticationToken user, @RequestHeader(IDEMPOTENCY_KEY) String key) {
+        return writeImport(exchange, user, IMPORTS, key, null);
+    }
+
+    @GetMapping(IMPORT_REVISION)
+    Mono<Void> importReceipt(ServerWebExchange exchange, OAuth2AuthenticationToken user,
+                             @PathVariable String batchId, @PathVariable long revision) {
+        return readImport(exchange, user, IMPORT_REVISION, batchId, revision);
+    }
+
+    @PostMapping(path = IMPORT_COMMIT, consumes = MediaType.APPLICATION_JSON_VALUE)
+    Mono<Void> importCommit(ServerWebExchange exchange, OAuth2AuthenticationToken user, @PathVariable String batchId,
+                            @PathVariable long revision, @RequestHeader(IDEMPOTENCY_KEY) String key,
+                            @RequestHeader(HttpHeaders.IF_MATCH) String etag) {
+        return writeImport(exchange, user, IMPORT_COMMIT, key, etag, batchId, revision);
+    }
+
+    @PostMapping(IMPORT_RESUME)
+    Mono<Void> importResume(ServerWebExchange exchange, OAuth2AuthenticationToken user,
+                            @PathVariable String batchId, @PathVariable long revision) {
+        return writeImport(exchange, user, IMPORT_RESUME, null, null, batchId, revision);
+    }
+
+    @GetMapping(IMPORT_EXPORT)
+    Mono<Void> importExport(ServerWebExchange exchange, OAuth2AuthenticationToken user,
+                            @PathVariable String batchId, @PathVariable long revision) {
+        return readImport(exchange, user, IMPORT_EXPORT, batchId, revision);
+    }
+
     @GetMapping(REVIEW)
     Mono<Void> review(ServerWebExchange exchange, OAuth2AuthenticationToken user, @PathVariable long reviewId) {
         return read(exchange, user, authority, AUTHORITY + REVIEW, reviewId);
@@ -140,6 +179,21 @@ class BrowserGovernance {
         return forward(exchange, user, upstream.get().uri(path, variables), null, null);
     }
 
+    private Mono<Void> readImport(ServerWebExchange exchange, OAuth2AuthenticationToken user,
+                                  String path, Object... variables) {
+        return forward(exchange, user, production.get().uri(PRODUCTION + path + REFERENCE, variables), null, null, true);
+    }
+
+    private Mono<Void> writeImport(ServerWebExchange exchange, OAuth2AuthenticationToken user, String path, String key,
+                                   String etag, Object... variables) {
+        var request = production.post().uri(PRODUCTION + path + REFERENCE, variables);
+        var type = exchange.getRequest().getHeaders().getContentType();
+        if (type != null) request.contentType(type);
+        if (etag != null) request.header(HttpHeaders.IF_MATCH, etag);
+        return forward(exchange, user, request, key, exchange.getRequest().getBody(), true)
+                .onErrorResume(DataBufferLimitException.class, failure -> empty(exchange.getResponse(), HttpStatus.PAYLOAD_TOO_LARGE));
+    }
+
     /** 缓冲量按编辑器协议限制，服务端不自动重放写请求。 */
     private Mono<Void> write(ServerWebExchange exchange, OAuth2AuthenticationToken user, WebClient upstream,
                              HttpMethod method, String path, String key, Object... variables) {
@@ -151,6 +205,11 @@ class BrowserGovernance {
 
     private Mono<Void> forward(ServerWebExchange exchange, OAuth2AuthenticationToken user, WebClient.RequestHeadersSpec<?> request,
                                String key, Flux<DataBuffer> input) {
+        return forward(exchange, user, request, key, input, false);
+    }
+
+    private Mono<Void> forward(ServerWebExchange exchange, OAuth2AuthenticationToken user, WebClient.RequestHeadersSpec<?> request,
+                               String key, Flux<DataBuffer> input, boolean exchangeImport) {
         var response = exchange.getResponse();
         response.getHeaders().setCacheControl(CacheControl.noStore());
         return browser.access(user, exchange).switchIfEmpty(Mono.defer(() -> {
@@ -162,7 +221,7 @@ class BrowserGovernance {
                 if (key != null) headers.set(IDEMPOTENCY_KEY, key);
             });
             if (input == null) {
-                return relay(request, response);
+                return relay(request, response, exchangeImport);
             }
             return DataBufferUtils.join(input, BODY_LIMIT).map(buffer -> {
                 try {
@@ -173,30 +232,49 @@ class BrowserGovernance {
                     DataBufferUtils.release(buffer);
                 }
             }).defaultIfEmpty(new byte[0]).flatMap(body ->
-                    relay(((WebClient.RequestBodySpec) request).bodyValue(body), response));
+                    relay(((WebClient.RequestBodySpec) request).bodyValue(body), response, exchangeImport));
         }).onErrorResume(failure -> !response.isCommitted()
                         && (failure instanceof TimeoutException || failure instanceof WebClientRequestException),
                 failure -> empty(response, HttpStatus.SERVICE_UNAVAILABLE));
     }
 
-    /** 接入层只透传成功的 JSON 或原图，业务服务的内部错误正文留在服务端。 */
-    private Mono<Void> relay(WebClient.RequestHeadersSpec<?> request, ServerHttpResponse response) {
+    /** 导入界面需要定位稳定错误，其他业务继续保留既有响应策略。 */
+    private Mono<Void> relay(WebClient.RequestHeadersSpec<?> request, ServerHttpResponse response, boolean exchangeImport) {
         return request.exchangeToMono(reply -> {
             if (!reply.statusCode().is2xxSuccessful()) {
-                return reply.releaseBody().then(Mono.defer(() -> empty(response, OUTCOMES.contains(reply.statusCode().value())
-                        ? HttpStatus.valueOf(reply.statusCode().value()) : HttpStatus.SERVICE_UNAVAILABLE)));
+                var status = OUTCOMES.contains(reply.statusCode().value())
+                        ? HttpStatus.valueOf(reply.statusCode().value()) : HttpStatus.SERVICE_UNAVAILABLE;
+                if (exchangeImport && reply.headers().contentType().filter(MediaType.APPLICATION_PROBLEM_JSON::isCompatibleWith).isPresent()) {
+                    return importProblem(reply, response, status);
+                }
+                return reply.releaseBody().then(Mono.defer(() -> empty(response, status)));
             }
-            return success(reply, response);
+            return success(reply, response, exchangeImport);
         }).timeout(REQUEST_TIMEOUT);
     }
 
-    private Mono<Void> success(ClientResponse reply, ServerHttpResponse response) {
+    private Mono<Void> importProblem(ClientResponse reply, ServerHttpResponse response, HttpStatus status) {
+        return reply.bodyToMono(JsonNode.class).map(node -> node.path("code").asText("")).onErrorReturn("")
+                .defaultIfEmpty("").flatMap(code -> {
+                    if (!code.matches("(?:AUTHORING_IMPORT_|IMPORT_)[A-Z_]{1,48}|UNSUPPORTED_SCHEMA")) return empty(response, status);
+                    response.setStatusCode(status);
+                    response.getHeaders().setContentType(MediaType.APPLICATION_JSON);
+                    var payload = ("{\"code\":\"" + code + "\"}").getBytes(StandardCharsets.US_ASCII);
+                    return response.writeWith(Mono.just(response.bufferFactory().wrap(payload)));
+                });
+    }
+
+    private Mono<Void> success(ClientResponse reply, ServerHttpResponse response, boolean exchangeImport) {
         var type = reply.headers().contentType().orElse(MediaType.APPLICATION_OCTET_STREAM);
         if (!MediaType.APPLICATION_JSON.isCompatibleWith(type) && !MediaType.IMAGE_PNG.isCompatibleWith(type)) {
             return reply.releaseBody().then(Mono.defer(() -> empty(response, HttpStatus.SERVICE_UNAVAILABLE)));
         }
         response.setStatusCode(reply.statusCode());
         response.getHeaders().setContentType(type);
+        if (exchangeImport) {
+            var disposition = reply.headers().asHttpHeaders().getFirst(HttpHeaders.CONTENT_DISPOSITION);
+            if (disposition != null) response.getHeaders().set(HttpHeaders.CONTENT_DISPOSITION, disposition);
+        }
         return response.writeWith(reply.body(BodyExtractors.toDataBuffers()));
     }
 

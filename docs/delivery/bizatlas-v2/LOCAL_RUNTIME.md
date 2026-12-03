@@ -79,6 +79,12 @@ Chromium 以 1360 和 390 像素视口验证隔离 R81 副本。作者新建草�
 
 在独立 Production 与 Authority 库追加审核退回的 17 项 HTTP 核验。作者携带审核 scope 仍不能自行批准其授权外部素材。独立审核员退回，重复命令回读原回执，同键不同理由和直接发行被拒。作者修改原工作稿后重提产生新的冻结快照，旧审核图和修订历史保留。新稿获独立批准后成功探索发行，Outbox 增加一次。回执为 `.runtime/bizatlas-v2/business-closure/draft-base-handoff/exact-base-2e182eed/review-return-receipt.json`。
 
+### 浏览器批量导入导出
+
+在独立 V2 Production 库应用 [V003 批量导入迁移](../../../v2/production-service/migrations/V003__draft_exchange_import.sql)。有权作者从 V2 知识管理进入 `/manage/imports`，上传交换 JSON 或 Markdown，查看逐项校验、确认选集和下载批次 JSON 回执。选集确认后，恢复入口继续执行原计划。
+
+隔离 R81 MySQL、Keycloak、Gateway、Production 及 Chromium 实测 JSON 部分成功、页内定位缺失字段与待审关系、Markdown 等价重放和修正后的新修订。模拟回执写入失败，确认单项草稿和审计一起回滚，随后并发恢复只保存一次。核对旧 ETag、缺 CSRF、普通读者、异主和撤权后的拒绝。两次提交合计生成两份工作草稿及两条审计。浏览器只调用 V2，回执在 `.runtime/bizatlas-v2/business-closure/import-browser-acceptance.log`，窄屏截图为 `import-browser-542751ad/import-receipt-mobile.png`。 [批量契约](CONTRACTS.md#浏览器知识管理)
+
 ### 从已发行知识起草
 
 同时启用 V2 知识读取及管理，授权作者可从精确知识详情进入修订编辑器，使用原始正文、类型、专题、领域和能力层级。保存及送审保留知识标识、版本和发行号。过期分类、错误版本及无权限的读者没有可提交的修订入口。

@@ -4,6 +4,7 @@
 
 | 版本 | 变更入口 |
 | --- | --- |
+| V2.0 批量知识导入导出 | [精确校验、草稿部分成功、恢复及授权回执](docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#浏览器批量导入导出) |
 | V2.0 助手对话历史迁移 | [R81 历史、改名、续问、归档及撤回](docs/delivery/bizatlas-v2/ASSISTANT_VERIFICATION.md#v2-浏览器会话历史) |
 | V2.0 系统规划推荐 | [同发行依据、排除项和精确条件依赖](docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#浏览器系统规划) |
 | V2.0 规划方案授权导出 | [按项目修订复核设计证据及引用撤回](docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#浏览器系统规划) |

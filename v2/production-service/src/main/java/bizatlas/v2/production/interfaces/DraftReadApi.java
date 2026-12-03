@@ -156,6 +156,11 @@ class DraftReadApi {
                     .authorizeHttpRequests(request -> {
                         if (writeEnabled) {
                             request.requestMatchers(HttpMethod.PUT, DETAIL, IMAGE).hasAuthority("SCOPE_production.draft.write");
+                            String revision = DraftImportApi.ROOT + DraftImportApi.REVISION;
+                            request.requestMatchers(HttpMethod.POST, DraftImportApi.ROOT, revision + DraftImportApi.COMMIT,
+                                            revision + DraftImportApi.RESUME).hasAuthority("SCOPE_production.draft.write")
+                                    .requestMatchers(HttpMethod.GET, revision, revision + DraftImportApi.EXPORT)
+                                            .hasAuthority("SCOPE_production.draft.write");
                         }
                         request
                             .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()

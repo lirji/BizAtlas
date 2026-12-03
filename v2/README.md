@@ -43,6 +43,8 @@ docker compose --env-file v2/.env -f v2/compose.yaml --profile isolated-db up -d
 
 验证保存时显式设置 `BIZATLAS_V2_PRODUCTION_DRAFT_WRITE_ENABLED=true`，另用 `bizatlas_v2_production_write_*` 回环副本。把当前发行分类与历史精确成员纳入同版数据。验证 Authority 新发行基准需配置 `BIZATLAS_V2_AUTHORITY_ORIGIN` 指向当前回环知识权威，并在两库为同一 OIDC 主体绑定 `reference` 工作区管理员。账号补草稿及 `draft_illustration` 的 INSERT/UPDATE、审计 INSERT 和 policy clock 行锁所需的 UPDATE 权限。 [保存契约](../docs/delivery/bizatlas-v2/CONTRACTS.md#工作草稿保存演练)
 
+验证 V2 批量导入前，在尚无回执表的 Production 写入副本应用 [V003 批次与回执](production-service/migrations/V003__draft_exchange_import.sql)。恢复副本已带同结构回执表时沿用原表及其主键。账号增加这两张表的 SELECT、INSERT、UPDATE。配置 V2 知识管理后，在 `/manage/imports` 预览带当前发行词表的 JSON 或 Markdown 交换件，确认选集并下载同作者的 JSON 回执。导入产生独立工作草稿，后续在知识管理送审。
+
 目录默认使用有界 Caffeine 和 MySQL。启用 Redis 共享层时，设置 `BIZATLAS_V2_REDIS_ENABLED`、独立的 `BIZATLAS_V2_CACHE_NAMESPACE` 和连接地址。需测试跨进程回读与断连时，在独立库和 Redis 上运行 `v2/scripts/smoke-foundation.py --verify-cache` 并传入快照和日志目录。
 
 已提交发行中的缺失模块在 Caffeine 中短暂保留。通过 Spring 配置键 `bizatlas.catalog.cache.missing-module-ttl` 调整缺失项时长，默认两秒，受本地正项 TTL 和统一容量限制。未装载的发行继续回查 MySQL。

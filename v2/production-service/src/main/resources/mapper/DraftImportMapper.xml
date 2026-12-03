@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="bizatlas.v2.production.infrastructure.DraftImportMapper">
+    <sql id="columns">
+        b.id,b.batch_key AS batchId,b.revision_no AS revision,b.status,CAST(b.input_payload AS CHAR) AS payload,
+        CAST(b.execution_plan AS CHAR) AS plan,LOWER(HEX(b.input_sha)) AS inputHex,LOWER(HEX(b.preview_sha)) AS previewHex,
+        LOWER(HEX(b.selection_sha)) AS selectionHex
+    </sql>
+    <sql id="ownedBatch">
+        b.workspace_id=#{key.scope.workspaceId} AND b.actor_id=#{key.scope.authorId}
+          AND b.batch_key=#{key.batchId} AND b.revision_no=#{key.revision}
+    </sql>
+    <sql id="entry">
+        e.position,e.item_key AS itemKey,e.state,LOWER(HEX(e.content_sha)) AS digestHex,
+        e.error_code AS code,e.pointer_text AS pointer,e.result_ref AS draftId
+    </sql>
+    <select id="batch" resultType="bizatlas.v2.production.application.DraftImportStore$Batch">
+        SELECT <include refid="columns"/> FROM import_batch b WHERE <include refid="ownedBatch"/>
+    </select>
+    <select id="byCommand" resultType="bizatlas.v2.production.application.DraftImportStore$Batch">
+        SELECT <include refid="columns"/> FROM import_batch b
+        WHERE b.workspace_id=#{scope.workspaceId} AND b.actor_id=#{scope.authorId} AND b.preview_key=#{command}
+    </select>
+    <select id="items" resultType="bizatlas.v2.production.application.DraftImportStore$Entry">
+        SELECT <include refid="entry"/> FROM import_entry e JOIN import_batch b ON b.id=e.batch_id
+        WHERE <include refid="ownedBatch"/> ORDER BY e.position
+    </select>
+    <select id="item" resultType="bizatlas.v2.production.application.DraftImportStore$Entry">
+        SELECT <include refid="entry"/> FROM import_entry e JOIN import_batch b ON b.id=e.batch_id
+        WHERE <include refid="ownedBatch"/> AND e.position=#{position}
+    </select>
+    <select id="prior" resultType="bizatlas.v2.production.application.DraftImportStore$Entry">
+        SELECT <include refid="entry"/> FROM import_entry e JOIN import_batch b ON b.id=e.batch_id
+        WHERE b.workspace_id=#{scope.workspaceId} AND b.actor_id=#{scope.authorId} AND e.item_key=#{itemKey} AND e.state='IMPORTED'
+        ORDER BY e.id LIMIT 1
+    </select>
+    <select id="existingKnowledge" resultType="boolean">
+        SELECT EXISTS(SELECT 1 FROM knowledge_item WHERE workspace_id=#{scope.workspaceId} AND stable_id=#{stableId})
+    </select>
+    <insert id="create">
+        INSERT INTO import_batch(workspace_id,actor_id,batch_key,revision_no,input_sha,preview_sha,preview_key,artifact_key,input_payload,artifact_text,status)
+        VALUES(#{key.scope.workspaceId},#{key.scope.authorId},#{key.batchId},#{key.revision},#{digest},#{preview},
+               #{command},#{artifact},CAST(#{payload} AS JSON),#{raw},#{status})
+    </insert>
+    <insert id="add">
+        INSERT INTO import_entry(batch_id,item_key,position,state,content_sha,error_code,pointer_text,result_ref)
+        SELECT b.id,#{entry.itemKey},#{entry.position},#{entry.state},UNHEX(#{entry.digestHex,jdbcType=VARCHAR}),
+               #{entry.code,jdbcType=VARCHAR},#{entry.pointer},#{entry.draftId,jdbcType=VARCHAR}
+        FROM import_batch b WHERE <include refid="ownedBatch"/>
+    </insert>
+    <update id="freeze">
+        UPDATE import_batch b SET b.status=#{to},b.commit_key=#{command},b.selection_sha=#{selection},
+          b.execution_plan=CAST(#{plan} AS JSON)
+        WHERE <include refid="ownedBatch"/> AND b.status=#{from}
+    </update>
+    <update id="save">
+        UPDATE import_entry e JOIN import_batch b ON b.id=e.batch_id
+        SET e.state=#{entry.state},e.error_code=#{entry.code,jdbcType=VARCHAR},e.pointer_text=#{entry.pointer},
+          e.result_ref=#{entry.draftId,jdbcType=VARCHAR}
+        WHERE <include refid="ownedBatch"/> AND b.status=#{running}
+          AND e.position=#{entry.position} AND e.state=#{from}
+    </update>
+    <update id="finish">
+        UPDATE import_batch b SET b.status=#{to} WHERE <include refid="ownedBatch"/> AND b.status=#{from}
+    </update>
+</mapper>

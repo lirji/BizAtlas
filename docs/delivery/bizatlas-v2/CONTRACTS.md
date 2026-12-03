@@ -141,7 +141,9 @@ V2 浏览器从同源 `/api/v2/web/planning` 请求能力、项目列表和精�
 
 ## 浏览器知识管理
 
-隔离网关启用 `BIZATLAS_V2_WEB_GOVERNANCE_ENABLED=true` 时，OIDC 登录后进入 `/manage`。同源 `/api/v2/web/governance` 只开放工作稿分类、读写和图片、送审及作者审核历史、审核读取和图片、批准或退回、发行及撤回。浏览器写请求提交会话 CSRF 令牌，送审及治理命令还须以 UUID 作为 `Idempotency-Key`。网关向生产和知识权威转交原用户的服务端令牌，两端各校验 scope、当前身份和空间权限。生产操作使用 `reference` 工作区。成功的 JSON 或图片响应禁用缓存，失败返回业务状态，依赖超时或连接失败返回 503。 [运行配置](LOCAL_RUNTIME.md#浏览器知识管理)
+隔离网关启用 `BIZATLAS_V2_WEB_GOVERNANCE_ENABLED=true` 时，OIDC 登录后进入 `/manage`。同源 `/api/v2/web/governance` 开放工作稿分类、读写和图片、批量导入、送审及作者审核历史、审核读取和图片、批准或退回、发行及撤回。浏览器写请求提交会话 CSRF 令牌，送审及治理命令还须以 UUID 作为 `Idempotency-Key`。网关向生产和知识权威转交原用户的服务端令牌，两端各校验 scope、当前身份和空间权限。生产操作使用 `reference` 工作区。成功的 JSON 或图片响应禁用缓存，失败返回业务状态，依赖超时或连接失败返回 503。 [运行配置](LOCAL_RUNTIME.md#浏览器知识管理)
+
+批量导入通过同源 `/api/v2/web/governance/imports` 转至 Production 的 `/api/v2/production/imports`。`POST` 上传交换 JSON 或含单一 JSON 围栏的 Markdown，输入上限为 512 KiB、50 项。`GET /{batchId}/revisions/{revision}` 读回精确预览和逐条回执。`POST .../commit` 使用原 `If-Match`、`Idempotency-Key` 和明确选集，`POST .../resume` 使用服务端冻结选集继续。`GET .../export` 下载当前作者的 JSON 回执。所有入口复核同一作者和当前空间写权限，写请求另外验证同源 CSRF。导入条目仅创建工作草稿，关系及需独立治理的内容保留逐项说明。 [批量验收](LOCAL_RUNTIME.md#浏览器批量导入导出)
 
 ## 浏览器知识使用
 
