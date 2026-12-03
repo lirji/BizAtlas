@@ -293,6 +293,7 @@ class AuthorityApi {
                             .requestMatchers(HttpMethod.PUT, OrganizationAccountApi.REGISTER).access(
                                     AllAuthoritiesAuthorizationManager.hasAllAuthorities(WorkspaceAccountApi.MANAGE_SCOPE,
                                             OrganizationAccountApi.REGISTRATION_SCOPE))
+                            .requestMatchers(HttpMethod.GET, OrganizationAccountApi.ROLES).hasAuthority(WorkspaceAccountApi.MANAGE_SCOPE)
                             .requestMatchers(HttpMethod.PUT, OrganizationAccountApi.ROLES).hasAuthority(WorkspaceAccountApi.MANAGE_SCOPE)
                             .requestMatchers(HttpMethod.GET, ReviewReadApi.QUEUE, ReviewReadApi.DETAIL, ReviewReadApi.IMAGE, ReviewReadApi.HISTORY,
                                     GovernanceApi.FORMAL_REVIEW_PATH)

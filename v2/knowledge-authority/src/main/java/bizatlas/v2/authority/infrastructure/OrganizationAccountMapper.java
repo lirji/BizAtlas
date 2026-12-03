@@ -1,5 +1,7 @@
 package bizatlas.v2.authority.infrastructure;
 
+import java.util.List;
+
 import bizatlas.v2.authority.application.OrganizationAccountStore;
 import bizatlas.v2.authority.application.OrganizationAccounts;
 import org.apache.ibatis.annotations.Mapper;
@@ -10,6 +12,8 @@ import org.apache.ibatis.annotations.Param;
 interface OrganizationAccountMapper extends OrganizationAccountStore {
     String productionEditor(@Param("issuer") byte[] issuer, @Param("subject") byte[] subject, @Param("workspace") String workspace);
     Actor teamAdmin(@Param("issuer") byte[] issuer, @Param("subject") byte[] subject, @Param("workspace") String workspace);
+    List<RoleRow> roles(@Param("workspace") long workspace, @Param("cursor") OrganizationAccounts.RoleCursor cursor,
+                        @Param("limit") int limit);
     Member member(@Param("login") String login);
     Binding binding(@Param("issuer") byte[] issuer, @Param("subject") byte[] subject);
     int create(@Param("login") String login, @Param("person") String person);

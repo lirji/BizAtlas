@@ -70,6 +70,8 @@ MCP SDK、Neo4j、Elasticsearch、MySQL、HTTP 客户端及 JSON 契约补充了
 
 账号目录与参考空间读者管理补充 Keycloak、MySQL 策略事务、Spring Security、Gateway、CSRF 和 Resource 精确权限复验的实际证据。完整团队授权和跨实例再按平台门禁验收。 [账号验收](LOCAL_RUNTIME.md#浏览器账号与参考空间权限)
 
+团队账号补齐实际 Keycloak 作用域、Gateway 同源命令、MyBatis 分页、MySQL 幂等审计和 Production 同令牌失权。当前仍按全角色、跨实例与容量条件验收，L5 为 7/52。 [团队角色验收](LOCAL_RUNTIME.md#组织账号与-production-授权)
+
 ## 技术栈明细
 
 上轮 54 项基础接入、53 项实际职责和 6 项 L5 属历史统计。保留治理、规划、搜索及助手证据，按本轮统计和服务路径核对当前状态。 [业务矩阵](PROGRESS_STATE.md#产品业务迁移统计)

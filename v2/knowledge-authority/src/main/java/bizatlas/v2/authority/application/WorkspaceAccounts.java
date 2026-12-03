@@ -46,7 +46,7 @@ public class WorkspaceAccounts {
         var spaces = store.spaces(account.id(), cursor, PAGE_SIZE + 1);
         boolean manage = readerScope && governance.administrator(subject) != null;
         return new AccountSpaces(account.login(), firstPage(spaces),
-                spaces.size() > PAGE_SIZE ? spaces.get(PAGE_SIZE - 1).key() : null, manage);
+                spaces.size() > PAGE_SIZE ? spaces.get(PAGE_SIZE - 1).key() : null, manage, readerScope);
     }
 
     /** 项目归属可单独复核；指定序号时只接受该工作空间自己的探索清单。 */
@@ -161,7 +161,8 @@ public class WorkspaceAccounts {
     }
 
     public record Space(String key, String name, String type, String role) {}
-    public record AccountSpaces(String login, List<Space> spaces, String nextAfter, boolean canManageReferenceReaders) {}
+    public record AccountSpaces(String login, List<Space> spaces, String nextAfter,
+                                boolean canManageReferenceReaders, boolean canManageTeamRoles) {}
     public record ProjectLane(String workspace, String account, String channel, Long release, long policyEpoch) {}
     public record Readers(List<String> logins, String nextAfter, long policyEpoch) {}
     public record ReaderChange(String login, boolean granted, boolean changed, long policyEpoch) {}

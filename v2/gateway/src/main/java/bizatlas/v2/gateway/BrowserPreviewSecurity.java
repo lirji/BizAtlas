@@ -51,6 +51,7 @@ class BrowserPreviewSecurity {
             @Value("${" + READING_ENABLED + ":false}") boolean reading,
             @Value("${" + BrowserAccount.ENABLED + ":false}") boolean account,
             @Value("${" + BrowserAccount.MANAGEMENT_ENABLED + ":false}") boolean workspaceReaders,
+            @Value("${" + BrowserAccount.REGISTRATION_SCOPE_ENABLED + ":false}") boolean organizationRegistration,
             @Value("${" + PLANNING_ENABLED + ":false}") boolean planning,
             @Value("${" + PLANNING_WRITE_ENABLED + ":false}") boolean planningWrites,
             @Value("${" + BrowserAssistantHistory.ENABLED + ":false}") boolean history,
@@ -85,7 +86,10 @@ class BrowserPreviewSecurity {
         }
         if (account) {
             scopes.add("knowledge.membership.read");
-            if (workspaceReaders) scopes.add(BrowserAccount.MANAGEMENT_SCOPE);
+            if (workspaceReaders) {
+                scopes.add(BrowserAccount.MANAGEMENT_SCOPE);
+                if (organizationRegistration) scopes.add(BrowserAccount.REGISTRATION_SCOPE);
+            }
         }
         if (planning) {
             scopes.add(BrowserPlanning.READ_SCOPE);
@@ -147,8 +151,9 @@ class BrowserPreviewSecurity {
                         String path = ROOT + BrowserAccount.PREFIX;
                         exchanges.pathMatchers(HttpMethod.GET, path + BrowserAccount.WORKSPACES).authenticated();
                         if (workspaceReaders) {
-                            exchanges.pathMatchers(HttpMethod.GET, path + BrowserAccount.READERS).authenticated();
-                            exchanges.pathMatchers(HttpMethod.PUT, path + BrowserAccount.READERS).authenticated();
+                            exchanges.pathMatchers(HttpMethod.GET, path + BrowserAccount.READERS, path + BrowserAccount.TEAM_ROLES).authenticated();
+                            exchanges.pathMatchers(HttpMethod.PUT, path + BrowserAccount.READERS,
+                                    path + BrowserAccount.TEAM_ROLES, path + BrowserAccount.TEAM_MEMBERS).authenticated();
                         }
                     }
                     if (planning) {

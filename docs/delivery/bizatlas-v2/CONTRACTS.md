@@ -241,6 +241,10 @@ HTTP 问答和进度流先由 Assistant 获取权威证据。具备 `assistant.m
 
 ## 组织账号和应用角色
 
+`GET /api/v2/account/teams/{workspace}/roles` 由当前团队管理员在 `identity.workspace.manage` 下读取授权。按授权主键分页，每页至多 50 项。返回账号、角色、领域、操作资格、当前策略修订和续页游标。账号人员标识和身份主体仅作为建档输入。读写响应禁止缓存，策略变更后用原会话也须复核当前权限。
+
 Authority 的 `PUT /api/v2/account/teams/{workspace}/members` 登记已核对的同发行者主体。需同时具备身份运营与空间管理 scope，以及当前参考空间和目标团队的管理员权限。 `PUT /api/v2/account/teams/{workspace}/roles` 由当前团队管理员在空间管理 scope 下完成，支持显式角色和领域编码。两个命令使用 UUID 幂等键，审计与策略修订同事务。
+
+浏览器 `/account` 的团队管理经同源 `/api/v2/web/account/teams` 执行。写入保留原命令键并校验会话 CSRF。网关经现有 `BIZATLAS_V2_WEB_WORKSPACE_READERS_ENABLED` 开放管理路径，额外开启 `BIZATLAS_V2_WEB_ORGANIZATION_REGISTRATION_SCOPE_ENABLED` 向身份提供方请求 `identity.organization.manage`。建档资格仍由 Authority 按当前策略裁定。
 
 `GET /api/v2/identity/production/workspaces/{workspace}` 使用原编辑者的草稿读或写 scope，确认该主体为个人所有者或当前团队、参考空间的全域管理员或编辑。独立 Production 配置 Authority 地址后按次查验，以相同登录标识和本地绑定读取工作草稿。领域角色的跨服务使用各遵循对应契约。

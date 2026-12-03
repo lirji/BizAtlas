@@ -1,5 +1,7 @@
 package bizatlas.v2.authority.application;
 
+import java.util.List;
+
 /** 账号绑定、角色和审计都由知识权威持有，调用方只保存自己的业务作者映射。 */
 public interface OrganizationAccountStore {
     /** 按验签主体和精确空间确认工作稿编辑资格。 */
@@ -7,6 +9,9 @@ public interface OrganizationAccountStore {
 
     /** 组织写命令限定到有全空间 ADMIN 角色的现存团队。 */
     Actor teamAdmin(byte[] issuer, byte[] subject, String workspace);
+
+    /** 按授权主键读取当前团队这一页的角色。 */
+    List<RoleRow> roles(long workspace, OrganizationAccounts.RoleCursor cursor, int limit);
 
     Member member(String login);
     Binding binding(byte[] issuer, byte[] subject);
@@ -21,6 +26,7 @@ public interface OrganizationAccountStore {
     int audit(Actor actor, String action, String key, byte[] hash, OrganizationAccounts.Receipt receipt);
 
     record Actor(long workspaceId, long accountId) {}
+    record RoleRow(long accountId, String login, String role, String domain) {}
     record Member(long id, String person, boolean active) {}
     record Binding(long accountId, boolean active) {}
     record Recorded(byte[] requestSha, boolean changed, long policyEpoch) {}

@@ -24,6 +24,7 @@ public class OrganizationAccounts {
     private static final String ALL_DOMAINS = "*";
     private static final String REGISTER = "ORGANIZATION_ACCOUNT_REGISTER";
     private static final String GRANT = "ORGANIZATION_ROLE_SET";
+    private static final int PAGE_SIZE = 50;
     private final OrganizationAccountStore store;
     private final WorkspaceAccountStore policy;
     private final GovernanceRepository governance;
@@ -42,6 +43,21 @@ public class OrganizationAccounts {
         String account = store.productionEditor(caller.issuer().getBytes(UTF_8), caller.value().getBytes(UTF_8), workspace);
         if (account == null) throw new BusinessException(WORKSPACE_FORBIDDEN);
         return new EditorAccess(workspace, account, epoch);
+    }
+
+    /** 仅当前团队管理员可查看授权，策略共享锁把列表和本次权限判断绑定在同一修订。 */
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public TeamRoles roles(IdentitySubject caller, String workspace, String after, boolean writes, boolean registrationScope) {
+        requireSpace(workspace);
+        var cursor = RoleCursor.parse(after);
+        long epoch = policy.currentEpoch();
+        var actor = administrator(caller, workspace);
+        var rows = store.roles(actor.workspaceId(), cursor, PAGE_SIZE + 1);
+        var visible = rows.stream().limit(PAGE_SIZE).map(row -> new Assignment(row.login(), row.role(), row.domain(),
+                writes && (row.accountId() != actor.accountId() || !Role.ADMIN.code().equals(row.role())))).toList();
+        var next = rows.size() > PAGE_SIZE ? RoleCursor.after(rows.get(PAGE_SIZE - 1)) : null;
+        boolean canRegister = writes && registrationScope && governance.administrator(caller) != null;
+        return new TeamRoles(visible, next, writes, canRegister, epoch);
     }
 
     /** 只登记已由身份运营员核对的同一发行者主体。已有绑定不会被改给其他账号或人员。 */
@@ -166,6 +182,33 @@ public class OrganizationAccounts {
 
         @com.fasterxml.jackson.annotation.JsonValue public String code() { return code; }
     }
+
+    /** 使用现有授权主键作为翻页顺序，避免同账号跨页时丢失领域角色。 */
+    public record RoleCursor(long accountId, String role, String domain) {
+        static RoleCursor parse(String raw) {
+            if (raw == null) return null;
+            String[] parts = raw.split("\\|", 3);
+            if (parts.length != 3 || parts[0].length() > 19
+                    || invalidIdentifier(parts[1], 40) || invalidIdentifier(parts[2], 764)) {
+                throw new BusinessException(INVALID_REQUEST);
+            }
+            try {
+                long id = Long.parseLong(parts[0]);
+                if (id > 0) return new RoleCursor(id, parts[1], parts[2]);
+            } catch (NumberFormatException invalid) {
+                throw new BusinessException(INVALID_REQUEST, null, invalid);
+            }
+            throw new BusinessException(INVALID_REQUEST);
+        }
+
+        static String after(OrganizationAccountStore.RoleRow row) {
+            return row.accountId() + "|" + row.role() + "|" + row.domain();
+        }
+    }
+
+    public record TeamRoles(List<Assignment> assignments, String nextAfter, boolean canChangeRoles,
+                            boolean canRegister, long policyEpoch) {}
+    public record Assignment(String login, String role, String domain, boolean canRevoke) {}
 
     public record EditorAccess(String workspace, String account, long policyEpoch) {}
     public record Registration(String login, String person, String subject) {}

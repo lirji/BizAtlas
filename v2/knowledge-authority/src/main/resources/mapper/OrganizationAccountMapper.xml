@@ -19,6 +19,15 @@
         AND w.space_type='TEAM' AND EXISTS (SELECT 1 FROM workspace_grant g WHERE g.workspace_id=w.id
           AND g.account_id=a.id AND g.role_code='ADMIN' AND g.domain_code='*')
     </select>
+    <select id="roles" resultType="bizatlas.v2.authority.application.OrganizationAccountStore$RoleRow">
+        SELECT g.account_id,a.login_key AS login,g.role_code AS `role`,g.domain_code AS domain
+        FROM workspace_grant g JOIN account a ON a.id=g.account_id
+        WHERE g.workspace_id=#{workspace}
+        <if test="cursor != null">
+            AND (g.account_id,g.role_code,g.domain_code) &gt; (#{cursor.accountId},#{cursor.role},#{cursor.domain})
+        </if>
+        ORDER BY g.account_id,g.role_code,g.domain_code LIMIT #{limit}
+    </select>
     <select id="member" resultType="bizatlas.v2.authority.application.OrganizationAccountStore$Member">
         SELECT id,person_key AS person,status='ACTIVE' AS active FROM account WHERE login_key=#{login}
     </select>

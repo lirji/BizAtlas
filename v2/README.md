@@ -55,6 +55,8 @@ docker compose --env-file v2/.env -f v2/compose.yaml --profile isolated-db up -d
 
 账号目录使用 `VITE_BIZATLAS_V2_ACCOUNT=true`、`BIZATLAS_V2_WEB_ACCOUNT_ENABLED=true`、已绑定的 Keycloak 主体和 `knowledge.membership.read` 权限，从 `/account` 查看当前空间。参考空间读者管理另启用 `BIZATLAS_V2_WEB_WORKSPACE_READERS_ENABLED=true`，为客户端登记可选 `identity.workspace.manage`。Authority 独立库账号另外具备 `workspace_grant` INSERT、DELETE，`policy_clock` UPDATE 和 `audit_event` INSERT。 [账号验收](../docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#浏览器账号与参考空间权限)
 
+团队管理员沿同一账号管理开关浏览角色。团队角色写入需要 Authority 隔离治理开关。网页建档还需 `BIZATLAS_V2_WEB_ORGANIZATION_REGISTRATION_SCOPE_ENABLED=true`、由身份方按运营角色授予可选 `identity.organization.manage`，及隔离库账号对 `account`、`external_identity_binding` 的 INSERT 权限。 [角色契约](../docs/delivery/bizatlas-v2/CONTRACTS.md#组织账号和应用角色)
+
 目录默认使用有界 Caffeine 和 MySQL。启用 Redis 共享层时，设置 `BIZATLAS_V2_REDIS_ENABLED`、独立的 `BIZATLAS_V2_CACHE_NAMESPACE` 和连接地址。需测试跨进程回读与断连时，在独立库和 Redis 上运行 `v2/scripts/smoke-foundation.py --verify-cache` 并传入快照和日志目录。
 
 已提交发行中的缺失模块在 Caffeine 中短暂保留。通过 Spring 配置键 `bizatlas.catalog.cache.missing-module-ttl` 调整缺失项时长，默认两秒，受本地正项 TTL 和统一容量限制。未装载的发行继续回查 MySQL。

@@ -215,7 +215,9 @@ R81 源副本只有参考空间、探索发行和历史项目。隔离验收额�
 
 ## 组织账号与 Production 授权
 
-两个隔离 MySQL 库与实际 HTTP 制品验证 13 项操作。新账号登记、身份运营 scope、参考空间与团队管理员双判断、命令重放与绑定冲突均按契约处理。领域不存在与跨团队拒绝。在 Production 保留过期管理员副本的情况下，同一令牌只有 Authority 当前编辑授权时才能读取工作列表，撤回后立即拒绝下一次访问。回执见 `.runtime/bizatlas-v2/business-closure/remote-ai/organization-0bd302c8/receipt.json`。其余领域角色和组织后台页面继续按业务矩阵验收。
+两个隔离 MySQL 库与实际 HTTP 制品验证 13 项操作。新账号登记、身份运营 scope、参考空间与团队管理员双判断、命令重放与绑定冲突均按契约处理。领域不存在与跨团队拒绝。在 Production 保留过期管理员副本的情况下，同一令牌只有 Authority 当前编辑授权时才能读取工作列表，撤回后立即拒绝下一次访问。回执见 `.runtime/bizatlas-v2/business-closure/remote-ai/organization-0bd302c8/receipt.json`。
+
+真实 Keycloak、Gateway、Authority、Resource、MySQL 和 Chromium 已补验账号页的团队授权。54 条授权以 50 和 4 两页完整回读。管理员登记已核对主体，团队管理员用窄屏入口授予及撤销编辑。验证同键回放、CSRF、跨团队、独立身份运营 scope、保护当前管理员、参考读者事务回滚和精确 PNG 撤权。两类命令各留下 3 条审计，策略推进 5 次。源库修订一致，无 V1 API 请求。Production 同令牌实时失权复验通过。证据位于 `.runtime/bizatlas-v2/business-closure/remaining-four/r81-6c2e7021/` 及 `organization-production.log`。其余领域角色跨业务授权仍待验。
 
 ## 移除本机生成服务后的资源边界
 

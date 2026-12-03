@@ -16,6 +16,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.transaction.TransactionException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -23,6 +24,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /** 组织管理员在隔离 Authority 上登记已核对的外部主体并调整应用角色。 */
@@ -52,6 +54,15 @@ class OrganizationAccountApi {
             @RequestHeader(COMMAND) String command, @RequestBody OrganizationAccounts.Registration input) {
         requireWrites();
         return response(accounts.register(AuthorityApi.identity(caller), workspace, command(command), input));
+    }
+
+    /** 浏览器发现能力时复用命令 scope，登记仍须独立身份运营资格。 */
+    @GetMapping(ROLES)
+    ResponseEntity<OrganizationAccounts.TeamRoles> roles(JwtAuthenticationToken caller, @PathVariable String workspace,
+            @RequestParam(required = false) String after) {
+        boolean registrationScope = caller.getAuthorities().stream()
+                .anyMatch(authority -> REGISTRATION_SCOPE.equals(authority.getAuthority()));
+        return response(accounts.roles(AuthorityApi.identity(caller.getToken()), workspace, after, writesEnabled, registrationScope));
     }
 
     @PutMapping(ROLES)

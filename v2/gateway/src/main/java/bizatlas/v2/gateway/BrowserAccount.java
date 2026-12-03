@@ -17,6 +17,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
@@ -28,7 +29,7 @@ import org.springframework.web.reactive.function.client.WebClientRequestExceptio
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
 
-/** 同源账号入口只转交当前用户凭证、已知查询或受 CSRF 保护的读者命令。 */
+/** 同源账号入口只转交当前用户凭证、已知查询或受 CSRF 保护的角色命令。 */
 @RestController
 @Profile("browser-preview")
 @ConditionalOnProperty(name = BrowserAccount.ENABLED, havingValue = "true")
@@ -37,9 +38,13 @@ class BrowserAccount {
     static final String ENABLED = "bizatlas.gateway.web-account-enabled";
     static final String MANAGEMENT_ENABLED = "bizatlas.gateway.web-workspace-readers-enabled";
     static final String MANAGEMENT_SCOPE = "identity.workspace.manage";
+    static final String REGISTRATION_SCOPE_ENABLED = "bizatlas.gateway.web-organization-registration-scope-enabled";
+    static final String REGISTRATION_SCOPE = "identity.organization.manage";
     static final String PREFIX = "/account";
     static final String WORKSPACES = "/workspaces";
     static final String READERS = "/reference/readers";
+    static final String TEAM_ROLES = "/teams/{workspace}/roles";
+    static final String TEAM_MEMBERS = "/teams/{workspace}/members";
     private static final String AUTHORITY = "/api/v2/account";
     private static final String COMMAND = "Idempotency-Key";
     private static final int COMMAND_BODY_LIMIT = 4_096;
@@ -70,15 +75,41 @@ class BrowserAccount {
     @PutMapping(path = READERS, consumes = MediaType.APPLICATION_JSON_VALUE)
     Mono<ResponseEntity<byte[]>> setReader(@RequestHeader(COMMAND) String key, @RequestBody byte[] body,
             ServerWebExchange exchange, OAuth2AuthenticationToken user) {
+        return command(READERS, key, body, exchange, user);
+    }
+
+    @GetMapping(TEAM_ROLES)
+    Mono<ResponseEntity<byte[]>> teamRoles(@PathVariable String workspace, @RequestParam(required = false) String after,
+            ServerWebExchange exchange, OAuth2AuthenticationToken user) {
+        return forward(exchange, user, page(TEAM_ROLES, after, workspace));
+    }
+
+    @PutMapping(path = TEAM_ROLES, consumes = MediaType.APPLICATION_JSON_VALUE)
+    Mono<ResponseEntity<byte[]>> setRole(@PathVariable String workspace, @RequestHeader(COMMAND) String key,
+            @RequestBody byte[] body, ServerWebExchange exchange, OAuth2AuthenticationToken user) {
+        return command(TEAM_ROLES, key, body, exchange, user, workspace);
+    }
+
+    @PutMapping(path = TEAM_MEMBERS, consumes = MediaType.APPLICATION_JSON_VALUE)
+    Mono<ResponseEntity<byte[]>> register(@PathVariable String workspace, @RequestHeader(COMMAND) String key,
+            @RequestBody byte[] body, ServerWebExchange exchange, OAuth2AuthenticationToken user) {
+        return command(TEAM_MEMBERS, key, body, exchange, user, workspace);
+    }
+
+    private Mono<ResponseEntity<byte[]>> command(String path, String key, byte[] body, ServerWebExchange exchange,
+            OAuth2AuthenticationToken user, Object... variables) {
         if (body.length > COMMAND_BODY_LIMIT) return Mono.just(empty(HttpStatus.PAYLOAD_TOO_LARGE));
-        return forward(exchange, user, authority.put().uri(AUTHORITY + READERS).header(COMMAND, key)
+        return forward(exchange, user, authority.put().uri(AUTHORITY + path, variables).header(COMMAND, key)
                 .contentType(MediaType.APPLICATION_JSON).bodyValue(body));
     }
 
-    private WebClient.RequestHeadersSpec<?> page(String path, String after) {
+    private WebClient.RequestHeadersSpec<?> page(String path, String after, Object... variables) {
         return authority.get().uri(builder -> {
             var target = builder.path(AUTHORITY + path);
-            return after == null ? target.build() : target.queryParam("after", "{after}").build(after);
+            if (after == null) return target.build(variables);
+            Object[] parameters = java.util.Arrays.copyOf(variables, variables.length + 1);
+            parameters[variables.length] = after;
+            return target.queryParam("after", "{after}").build(parameters);
         });
     }
 

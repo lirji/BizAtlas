@@ -4,6 +4,7 @@
 
 | 版本 | 变更入口 |
 | --- | --- |
+| V2.0 团队账号与角色管理 | [团队角色分页、建档、授撤及实时编辑权](docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#组织账号与-production-授权) |
 | V2.0 DeepSeek、百炼向量与并行业务收尾 | [模型统一](docs/delivery/bizatlas-v2/ASSISTANT_VERIFICATION.md#deepseek-统一运行与候选草稿) · [私人规划知识包](docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#私人规划知识包) · [Flyway 验收](docs/delivery/bizatlas-v2/TECH_ACCEPTANCE.md#flyway-逐库迁移与回读) |
 | V2.0 剩余业务收尾批次 | [正式卡片复核与发行](docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#正式卡片复核发行与撤回) · [个人及团队规划](docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#个人与团队固定发行及实时规划授权) · [搜索在线验收](docs/delivery/bizatlas-v2/SEARCH_VERIFICATION.md#浏览器搜索在线质量与尾延迟) · [助手验收](docs/delivery/bizatlas-v2/ASSISTANT_VERIFICATION.md) |
 | V2.0 助手来源转知识生产 | [精确会话、当前许可、任务和待核草稿](docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#浏览器本机起草) |
