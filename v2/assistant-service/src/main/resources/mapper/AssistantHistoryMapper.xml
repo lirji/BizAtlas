@@ -26,6 +26,19 @@
         UPDATE assistant_session s SET s.archived_at=UTC_TIMESTAMP(6),s.updated_at=UTC_TIMESTAMP(6)
         WHERE <include refid="byOwner"/> AND s.id=#{id} AND s.archived_at IS NULL
     </update>
+    <update id="rename">
+        UPDATE assistant_session s SET s.label=#{label},s.updated_at=UTC_TIMESTAMP(6)
+        WHERE <include refid="byOwner"/> AND s.id=#{id} AND s.archived_at IS NULL
+    </update>
+    <select id="priorRename" resultType="bizatlas.v2.assistant.history.AssistantHistorySql$RenameEvent">
+        SELECT e.request_sha FROM assistant_session_rename_event e
+        JOIN assistant_session s ON s.id=e.session_id AND s.workspace_id=e.workspace_id AND s.account_id=e.actor_id
+        WHERE <include refid="byOwner"/> AND s.id=#{id} AND e.command_id=#{command}
+    </select>
+    <insert id="auditRename">
+        INSERT INTO assistant_session_rename_event (session_id,command_id,request_sha,workspace_id,actor_id)
+        VALUES (#{id},#{command},#{digest},#{owner.spaceId},#{owner.accountId})
+    </insert>
     <insert id="audit">
         INSERT INTO assistant_session_event (session_id,action_code,workspace_id,actor_id)
         VALUES (#{id},#{action},#{owner.spaceId},#{owner.accountId})

@@ -1,0 +1,164 @@
+package bizatlas.v2.gateway;
+
+import java.time.Duration;
+import java.util.Set;
+import java.util.concurrent.TimeoutException;
+
+import io.micrometer.observation.ObservationRegistry;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.context.annotation.Profile;
+import org.springframework.http.CacheControl;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.reactive.function.BodyExtractors;
+import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.reactive.function.client.WebClientRequestException;
+import org.springframework.web.server.ServerWebExchange;
+import reactor.core.publisher.Mono;
+
+/** 同源会话只复用固定的助手路由。转发原持有人凭证，续问保留现有网关配额。 */
+@RestController
+@Profile("browser-preview")
+@ConditionalOnProperty(name = BrowserAssistantHistory.ENABLED, havingValue = "true")
+@RequestMapping(BrowserPreviewSecurity.ROOT + BrowserAssistantHistory.PREFIX)
+class BrowserAssistantHistory {
+    static final String ENABLED = "BIZATLAS_V2_WEB_ASSISTANT_HISTORY_ENABLED";
+    static final String WRITE_ENABLED = "BIZATLAS_V2_WEB_ASSISTANT_HISTORY_WRITE_ENABLED";
+    static final String PREFIX = "/assistant/reference";
+    static final String SESSIONS = "/sessions";
+    static final String SESSION = SESSIONS + "/{sessionId}";
+    static final String LABEL = SESSION + "/label";
+    static final String ARCHIVE = SESSION + "/archive";
+    static final String TURN = SESSION + "/turns/{turnId}";
+    static final String CAPABILITIES = SESSIONS + "/capabilities";
+    static final String HEAD = "/releases/head";
+    static final Set<String> READ_SCOPES = Set.of("assistant.history.read", "knowledge.membership.read", "knowledge.assistant.history");
+    private static final String WRITE_SCOPE = "assistant.history.write";
+    private static final Set<String> MODEL_SCOPES = Set.of("assistant.explain", "knowledge.search.read", "knowledge.assistant.context");
+    static final Set<String> WRITE_SCOPES = Set.of(WRITE_SCOPE, "assistant.explain", "knowledge.search.read", "knowledge.assistant.context");
+    private static final String COMMAND = "Idempotency-Key";
+    private static final int BODY_LIMIT = 4096;
+    private static final Set<Integer> OUTCOMES = Set.of(200, 400, 401, 403, 404, 409, 413, 415, 422, 429, 503);
+    private static final Duration READ_TIMEOUT = Duration.ofSeconds(12);
+    private static final Duration WRITE_TIMEOUT = Duration.ofSeconds(16);
+    private static final Duration TURN_TIMEOUT = Duration.ofSeconds(88);
+    private final BrowserPreview browser;
+    private final WebClient gateway;
+    private final boolean writes;
+
+    BrowserAssistantHistory(BrowserPreview browser, ObservationRegistry observations, @Value("${server.port}") int port,
+                            @Value("${" + WRITE_ENABLED + ":false}") boolean writes) {
+        this.browser = browser;
+        this.gateway = WebClient.builder().baseUrl("http://127.0.0.1:" + port).observationRegistry(observations).build();
+        this.writes = writes;
+    }
+
+    /** 控件能力取部署开关和登录会话的授权，业务服务仍重新判定。 */
+    @GetMapping(CAPABILITIES)
+    Mono<ResponseEntity<Capabilities>> capabilities(ServerWebExchange exchange, OAuth2AuthenticationToken user) {
+        return browser.access(user, exchange).map(token -> {
+            boolean write = writes && hasScope(user, WRITE_SCOPE);
+            boolean continuation = write && MODEL_SCOPES.stream().allMatch(scope -> hasScope(user, scope));
+            return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(new Capabilities(write, continuation));
+        }).defaultIfEmpty(ResponseEntity.status(HttpStatus.UNAUTHORIZED).cacheControl(CacheControl.noStore()).build());
+    }
+
+    @GetMapping(SESSIONS)
+    Mono<Void> sessions(ServerWebExchange exchange, OAuth2AuthenticationToken user) {
+        return forward(exchange, user, gateway.get().uri(ReferenceReadRoutes.HISTORY), READ_TIMEOUT);
+    }
+
+    @GetMapping(SESSION)
+    Mono<Void> session(@PathVariable String sessionId, ServerWebExchange exchange, OAuth2AuthenticationToken user) {
+        return forward(exchange, user, gateway.get().uri(ReferenceReadRoutes.HISTORY_DETAIL, sessionId), READ_TIMEOUT);
+    }
+
+    @GetMapping(HEAD)
+    Mono<Void> head(ServerWebExchange exchange, OAuth2AuthenticationToken user) {
+        return forward(exchange, user, gateway.get().uri(ReferenceReadRoutes.RELEASE_HEAD), READ_TIMEOUT);
+    }
+
+    @PutMapping(path = SESSION, consumes = MediaType.APPLICATION_JSON_VALUE)
+    Mono<Void> create(@PathVariable String sessionId, @RequestBody byte[] body,
+                      ServerWebExchange exchange, OAuth2AuthenticationToken user) {
+        return write(exchange, user, gateway.put().uri(ReferenceReadRoutes.HISTORY_DETAIL, sessionId), body, WRITE_TIMEOUT);
+    }
+
+    @PutMapping(path = LABEL, consumes = MediaType.APPLICATION_JSON_VALUE)
+    Mono<Void> rename(@PathVariable String sessionId, @RequestHeader(COMMAND) String command, @RequestBody byte[] body,
+                      ServerWebExchange exchange, OAuth2AuthenticationToken user) {
+        var request = gateway.put().uri(ReferenceReadRoutes.HISTORY_LABEL, sessionId).header(COMMAND, command);
+        return write(exchange, user, request, body, WRITE_TIMEOUT);
+    }
+
+    @PostMapping(ARCHIVE)
+    Mono<Void> archive(@PathVariable String sessionId, ServerWebExchange exchange, OAuth2AuthenticationToken user) {
+        if (!writes) return empty(exchange, HttpStatus.NOT_FOUND);
+        return forward(exchange, user, gateway.post().uri(ReferenceReadRoutes.HISTORY_ARCHIVE, sessionId), WRITE_TIMEOUT);
+    }
+
+    @PutMapping(path = TURN, consumes = MediaType.APPLICATION_JSON_VALUE)
+    Mono<Void> turn(@PathVariable String sessionId, @PathVariable String turnId, @RequestBody byte[] body,
+                    ServerWebExchange exchange, OAuth2AuthenticationToken user) {
+        return write(exchange, user, gateway.put().uri(ReferenceReadRoutes.HISTORY_TURN, sessionId, turnId), body, TURN_TIMEOUT);
+    }
+
+    private Mono<Void> write(ServerWebExchange exchange, OAuth2AuthenticationToken user,
+                             WebClient.RequestBodySpec request, byte[] body, Duration budget) {
+        if (!writes) return empty(exchange, HttpStatus.NOT_FOUND);
+        if (body.length > BODY_LIMIT) return empty(exchange, HttpStatus.PAYLOAD_TOO_LARGE);
+        return forward(exchange, user, request.contentType(MediaType.APPLICATION_JSON).bodyValue(body), budget);
+    }
+
+    /** 原样返回授权后的会话数据，不重新解释、缓存或自行重试下游写入。 */
+    private Mono<Void> forward(ServerWebExchange exchange, OAuth2AuthenticationToken user,
+                               WebClient.RequestHeadersSpec<?> request, Duration budget) {
+        var response = exchange.getResponse();
+        response.getHeaders().setCacheControl(CacheControl.noStore());
+        return browser.access(user, exchange).switchIfEmpty(Mono.defer(() -> empty(exchange, HttpStatus.UNAUTHORIZED).then(Mono.empty())))
+                .flatMap(token -> request.headers(headers -> headers.setBearerAuth(token)).exchangeToMono(reply -> {
+                    var code = reply.statusCode();
+                    var type = reply.headers().contentType();
+                    if (!OUTCOMES.contains(code.value())) {
+                        return reply.releaseBody().then(Mono.defer(() -> empty(exchange, HttpStatus.SERVICE_UNAVAILABLE)));
+                    }
+                    response.setStatusCode(code);
+                    if (type.filter(BrowserAssistantHistory::json).isEmpty()) {
+                        if (code.value() == 200) response.setStatusCode(HttpStatus.SERVICE_UNAVAILABLE);
+                        return reply.releaseBody();
+                    }
+                    response.getHeaders().setContentType(type.orElseThrow());
+                    return response.writeWith(reply.body(BodyExtractors.toDataBuffers()));
+                }).timeout(budget)).onErrorResume(failure -> !response.isCommitted()
+                        && (failure instanceof TimeoutException || failure instanceof WebClientRequestException),
+                        failure -> empty(exchange, HttpStatus.SERVICE_UNAVAILABLE));
+    }
+
+    private static boolean json(MediaType type) {
+        return MediaType.APPLICATION_JSON.isCompatibleWith(type) || MediaType.APPLICATION_PROBLEM_JSON.isCompatibleWith(type);
+    }
+
+    private static boolean hasScope(OAuth2AuthenticationToken user, String scope) {
+        return user.getAuthorities().stream().anyMatch(authority -> ("SCOPE_" + scope).equals(authority.getAuthority()));
+    }
+
+    private static Mono<Void> empty(ServerWebExchange exchange, HttpStatus status) {
+        var response = exchange.getResponse();
+        response.getHeaders().setCacheControl(CacheControl.noStore());
+        response.setStatusCode(status);
+        return response.setComplete();
+    }
+
+    record Capabilities(boolean writable, boolean continuation) {}
+}

@@ -49,6 +49,7 @@ const BrowserGovernance = import.meta.env.VITE_BIZATLAS_V2_GOVERNANCE === "true"
 const BrowserReading = import.meta.env.VITE_BIZATLAS_V2_READING === "true"
   ? lazy(() => import("./v2-reading")) : null;
 const browserPlanning = import.meta.env.VITE_BIZATLAS_V2_PLANNING === "true";
+const browserAssistantHistory = import.meta.env.VITE_BIZATLAS_V2_ASSISTANT_HISTORY === "true";
 const designTheme = createDesignTheme();
 const DraftWorkspace = lazy(() => import("./draft-editor"));
 const AssistantWorkspace = lazy(() => import("./assistant-workspace"));
@@ -412,9 +413,10 @@ function Entry() {
     const key = "bizatlas-v2-reading-return";
     const target = sessionStorage.getItem(key);
     sessionStorage.removeItem(key);
-    if (target && /^\/(?:design|plan|(?:map|knowledge|domains)\/[a-z0-9./-]+)(?:\?[^#]*)?(?:#[a-zA-Z0-9_-]+)?$/.test(target)) navigate(target, { replace: true });
+    if (target && /^\/(?:design|plan|assistant|(?:map|knowledge|domains)\/[a-z0-9./-]+)(?:\?[^#]*)?(?:#[a-zA-Z0-9_-]+)?$/.test(target)) navigate(target, { replace: true });
   }, [navigate, pathname]);
   if (BrowserReading && (pathname === "/map" || pathname === "/design" || (browserPlanning && pathname === "/plan")
+      || (browserAssistantHistory && pathname === "/assistant")
       || pathname.startsWith("/map/") || pathname.startsWith("/knowledge/") || pathname.startsWith("/domains/"))) {
     return <Suspense fallback={<LoadingState message="正在连接 V2 网关…" />}><BrowserReading /></Suspense>;
   }

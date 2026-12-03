@@ -67,6 +67,14 @@ HTTP 使用已验签的实际调用者令牌，验证两级 scope 与图谱权�
 
 通过真实 Gateway、Elasticsearch、MySQL 权威和 Qwen3 生成 EAM 备件回合。原调用仍在模型返回通道等待时，同 UUID 重放被拒；实际模型只调用一次。保存后的回执可在助手重启后按原键读回。追问的实际模型输入带有本会话此前问题。实测过期执行权能够恢复，模型运行中归档返回 409 且未保存新回合。原 R81 的 16 条回答逐行摘要仍一致。运行证据为 `.runtime/bizatlas-v2/assistant-session-write-r81.log`、`assistant-turn-write-r81.log` 及各自 `-receipt.json`。 [契约](CONTRACTS.md#助手历史回读)
 
+### V2 浏览器会话历史
+
+V2 `/assistant` 工作区启用 `VITE_BIZATLAS_V2_READING`、`VITE_BIZATLAS_V2_ASSISTANT_HISTORY` 与对应 Gateway 读取开关，并启用参考及助手路由。写入另启用 `BIZATLAS_V2_WEB_ASSISTANT_HISTORY_WRITE_ENABLED` 及助手写入开关。隔离历史库按顺序应用 V001 到 [V004 改名审计](../../../v2/assistant-service/migrations/V004__assistant_session_rename_audit.sql)，专用写账号需要新审计表的 SELECT 和 INSERT 权限。 [接口契约](CONTRACTS.md#助手历史回读)
+
+在隔离 R81 MySQL 复制的 16 个会话、Keycloak、Gateway、Authority、Assistant、Search 及本地 Ollama 上验收。Chromium 显示旧答与精确引用，异主拒绝、只读账号看不到写控件。两次改名、同键重放、旧标题冲突、缺少 CSRF 和审计写权限撤销后的事务回滚及重试均通过。一次真实本机续问持久化，重复回合返回既有结果。该次模型返回 `INSUFFICIENT_EVIDENCE`，验证范围为续问和历史恢复。撤回依据后只保留原问题，归档后会话移出活动列表，所有人仍可打开深链。回执为 `.runtime/bizatlas-v2/business-closure/assistant-history/browser-186f2041/browser-receipt.json`。
+
+重启 Assistant 与 Authority 后再次读取归档会话、V2 新回合与撤回的空答案，原 16 条回合的存储摘要保持一致。重启核对见同目录 `restart-receipt.json`。
+
 ## 私有会话库备份恢复
 
 对产生上述业务回执的独立 V2 MySQL 执行 `mysqldump --single-transaction --quick --no-tablespaces --set-gtid-purged=OFF`。将四张表压缩到受限本地文件，解压复核并恢复至另一个空演练库。原库和恢复库的 DDL 与按主键排序的全部行摘要逐表一致。

@@ -18,10 +18,12 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 /** 可选的私有会话写入，每个输入都限定到当前身份和会话。 */
@@ -30,6 +32,8 @@ import tools.jackson.databind.ObjectMapper;
 @ConditionalOnProperty(prefix = "bizatlas.assistant.history", name = {"enabled", "write-enabled"}, havingValue = "true")
 public class AssistantSessionWriteApi {
     public static final String ARCHIVE = AssistantHistoryApi.DETAILS + "/archive";
+    public static final String LABEL = AssistantHistoryApi.DETAILS + "/label";
+    private static final String COMMAND_ID = "Idempotency-Key";
     private static final int MAX_LABEL = 120;
     private final AssistantSessionWrites writes;
     private final ObjectMapper json;
@@ -44,21 +48,45 @@ public class AssistantSessionWriteApi {
     ResponseEntity<AssistantSessionWrites.Created> create(@AuthenticationPrincipal Jwt caller, @PathVariable String sessionId,
             HttpServletRequest input) throws IOException, InterruptedException {
         AssistantHistoryApi.requireSessionId(sessionId);
-        String label;
-        try (var body = input.getInputStream()) {
+        var parsed = input(input, 1);
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(writes.create(sessionId, nextLabel(parsed), caller.getTokenValue()));
+    }
+
+    /** 读取时拿到的旧标题和独立命令键约束改名；原创建接口继续保留异参 409。 */
+    @PutMapping(path = LABEL, consumes = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<AssistantHistoryReads.Session> rename(@AuthenticationPrincipal Jwt caller, @PathVariable String sessionId,
+            @RequestHeader(COMMAND_ID) String command, HttpServletRequest request) throws IOException, InterruptedException {
+        AssistantHistoryApi.requireSessionId(sessionId);
+        AssistantHistoryApi.requireSessionId(command);
+        var parsed = input(request, 2);
+        String label = nextLabel(parsed);
+        var previous = parsed.path("expectedLabel");
+        String expected = previous.asText("");
+        if (!previous.isTextual() || expected.codePointCount(0, expected.length()) > MAX_LABEL || label.equals(expected)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        }
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .body(writes.rename(sessionId, command, expected, label, caller.getTokenValue()));
+    }
+
+    private JsonNode input(HttpServletRequest request, int fields) throws IOException {
+        try (var body = request.getInputStream()) {
             var parsed = json.reader().with(DeserializationFeature.FAIL_ON_READING_DUP_TREE_KEY)
                     .with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS).readTree(ReferenceAssistant.boundedUtf8(body, 4096));
-            if (parsed == null || !parsed.isObject() || parsed.size() != 1 || !parsed.path("label").isTextual()) {
-                throw new IllegalArgumentException();
-            }
-            label = parsed.path("label").asText().strip();
-            if (label.isEmpty() || label.codePointCount(0, label.length()) > MAX_LABEL) {
-                throw new IllegalArgumentException();
-            }
+            if (parsed == null || !parsed.isObject() || parsed.size() != fields) throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+            return parsed;
         } catch (IllegalArgumentException | JacksonException invalid) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         }
-        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(writes.create(sessionId, label, caller.getTokenValue()));
+    }
+
+    private static String nextLabel(JsonNode input) {
+        var field = input.path("label");
+        String label = field.asText("").strip();
+        if (!field.isTextual() || label.isEmpty() || label.codePointCount(0, label.length()) > MAX_LABEL) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        }
+        return label;
     }
 
     /** 归档动作可以重试，问答原记录继续通过详情的权限与来源检查。 */

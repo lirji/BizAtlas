@@ -54,6 +54,8 @@
 
 规划推荐使用同一套已验证的确定性规则，验证了 V1 对照、权威精确索引、当前授权及撤回、同源 CSRF 和项目表单的显式保存。完整团队路径和长时容量继续沿既有门禁验证。 [规划验收](LOCAL_RUNTIME.md#浏览器系统规划)
 
+会话历史补齐 MySQL 改名审计回滚、同源授权、同键回合重放、撤回隐蔽及重启恢复证据。会话本机续问仅验证真实调用与持久化，答案质量和切换门禁仍按既有指标验收。 [会话验收](ASSISTANT_VERIFICATION.md#v2-浏览器会话历史)
+
 ## 技术栈明细
 
 能力树收尾补充 React、TypeScript、Ant Design、TanStack Query、React Router、Playwright、Keycloak、Gateway、MyBatis 和 MySQL 的业务回执。范围为隔离发行、筛选与焦点、精确历史、撤回、失权和依赖恢复。各维护单元继续按原行列出的全角色、依赖拓扑及容量验收，统计为 L3 一项、L4 四十七项、L5 六项。 [能力树收尾验收](LOCAL_RUNTIME.md#能力树收尾验收)

@@ -51,6 +51,8 @@ class BrowserPreviewSecurity {
             @Value("${" + READING_ENABLED + ":false}") boolean reading,
             @Value("${" + PLANNING_ENABLED + ":false}") boolean planning,
             @Value("${" + PLANNING_WRITE_ENABLED + ":false}") boolean planningWrites,
+            @Value("${" + BrowserAssistantHistory.ENABLED + ":false}") boolean history,
+            @Value("${" + BrowserAssistantHistory.WRITE_ENABLED + ":false}") boolean historyWrites,
             @Value("${bizatlas.gateway.reference-routes-enabled:false}") boolean referenceRoutes,
             @Value("${BIZATLAS_V2_WEB_RESEARCH_MEDIA_ENABLED:false}") boolean researchMedia,
             @Value("${server.address}") String address) {
@@ -81,6 +83,10 @@ class BrowserPreviewSecurity {
             scopes.add(BrowserPlanning.READ_SCOPE);
             if (planningWrites) scopes.add(BrowserPlanning.WRITE_SCOPE);
         }
+        if (history) {
+            scopes.addAll(BrowserAssistantHistory.READ_SCOPES);
+            if (historyWrites) scopes.addAll(BrowserAssistantHistory.WRITE_SCOPES);
+        }
         var registration = ClientRegistrations.fromIssuerLocation(issuer).registrationId(CLIENT).clientId(id).clientSecret(secret)
                 .clientAuthenticationMethod(ClientAuthenticationMethod.CLIENT_SECRET_BASIC).redirectUri(callback.toString())
                 .scope(scopes).build();
@@ -108,7 +114,9 @@ class BrowserPreviewSecurity {
                                         @Value("${" + GOVERNANCE_ENABLED + ":false}") boolean governance,
                                         @Value("${" + READING_ENABLED + ":false}") boolean reading,
                                         @Value("${" + PLANNING_ENABLED + ":false}") boolean planning,
-                                        @Value("${" + PLANNING_WRITE_ENABLED + ":false}") boolean planningWrites) {
+                                        @Value("${" + PLANNING_WRITE_ENABLED + ":false}") boolean planningWrites,
+                                        @Value("${" + BrowserAssistantHistory.ENABLED + ":false}") boolean history,
+                                        @Value("${" + BrowserAssistantHistory.WRITE_ENABLED + ":false}") boolean historyWrites) {
         var resolver = new DefaultServerOAuth2AuthorizationRequestResolver(registrations);
         resolver.setAuthorizationRequestCustomizer(OAuth2AuthorizationRequestCustomizers.withPkce());
         return http.securityMatcher(ServerWebExchangeMatchers.pathMatchers(ROOT + "/**", SIGN_IN, CALLBACK))
@@ -132,13 +140,24 @@ class BrowserPreviewSecurity {
                         if (planningWrites) exchanges.pathMatchers(HttpMethod.POST, path + BrowserPlanning.PROJECTS,
                                 path + BrowserPlanning.CHOICES).authenticated();
                     }
+                    if (history) {
+                        String path = ROOT + BrowserAssistantHistory.PREFIX;
+                        exchanges.pathMatchers(HttpMethod.GET, path + BrowserAssistantHistory.SESSIONS,
+                                path + BrowserAssistantHistory.SESSION, path + BrowserAssistantHistory.CAPABILITIES,
+                                path + BrowserAssistantHistory.HEAD).authenticated();
+                        if (historyWrites) {
+                            exchanges.pathMatchers(HttpMethod.PUT, path + BrowserAssistantHistory.SESSION,
+                                    path + BrowserAssistantHistory.LABEL, path + BrowserAssistantHistory.TURN).authenticated()
+                                .pathMatchers(HttpMethod.POST, path + BrowserAssistantHistory.ARCHIVE).authenticated();
+                        }
+                    }
                     exchanges.anyExchange().denyAll();
                 })
                 .exceptionHandling(exceptions -> exceptions.authenticationEntryPoint(new HttpStatusServerEntryPoint(HttpStatus.UNAUTHORIZED)))
                 .oauth2Login(login -> login.clientRegistrationRepository(registrations).authorizedClientRepository(clients)
                         .authorizationRequestResolver(resolver)
                         .authenticationSuccessHandler(new RedirectServerAuthenticationSuccessHandler(
-                                governance ? "/manage" : reading ? "/map/atlas" : "/dev/v2-reference")))
+                                governance ? "/manage" : reading ? "/map/atlas" : history ? "/assistant" : "/dev/v2-reference")))
                 .logout(ServerHttpSecurity.LogoutSpec::disable)
                 .build();
     }

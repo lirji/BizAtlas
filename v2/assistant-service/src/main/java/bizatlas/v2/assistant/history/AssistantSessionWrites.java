@@ -5,6 +5,9 @@ import bizatlas.contract.error.SystemException;
 import bizatlas.v2.assistant.AssistantErrorCode;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.Objects;
 import java.util.function.Function;
 
@@ -52,6 +55,36 @@ final class AssistantSessionWrites {
             }
             return require(owner, id);
         });
+    }
+
+    /** 同键重放复用当前会话。异参、旧标题和归档状态均拒绝写入，避免覆盖另一处改名。 */
+    Session rename(String id, String command, String expected, String label, String token) throws IOException, InterruptedException {
+        byte[] digest = renameDigest(expected, label);
+        return commit(token, owner -> {
+            var current = history.lockSession(owner, id);
+            if (current == null) throw new Rejected(404);
+            var prior = history.priorRename(owner, id, command);
+            if (prior != null) {
+                if (!MessageDigest.isEqual(prior.requestSha(), digest)) throw new Rejected(409);
+                return Session.from(current);
+            }
+            if (current.archived() || !current.label().equals(expected)) throw new Rejected(409);
+            if (history.rename(owner, id, label) != 1 || history.auditRename(owner, id, command, digest) != 1) {
+                throw new SystemException(AssistantErrorCode.SESSION_WRITE_RECEIPT_INVALID);
+            }
+            return new Session(id, label, false);
+        });
+    }
+
+    private static byte[] renameDigest(String expected, String label) {
+        try {
+            // 旧标题长度区分两个可能含换行或分隔符的原始字符串。
+            return MessageDigest.getInstance("SHA-256")
+                    .digest((expected.length() + ":" + expected + label).getBytes(StandardCharsets.UTF_8));
+        } catch (NoSuchAlgorithmException unavailable) {
+            var error = AssistantErrorCode.SESSION_WRITE_RECEIPT_INVALID;
+            throw new SystemException(error, error.message(), unavailable);
+        }
     }
 
     private <T> T commit(String token, Function<Owner, T> work) throws IOException, InterruptedException {

@@ -4,6 +4,7 @@
 
 | 版本 | 变更入口 |
 | --- | --- |
+| V2.0 助手对话历史迁移 | [R81 历史、改名、续问、归档及撤回](docs/delivery/bizatlas-v2/ASSISTANT_VERIFICATION.md#v2-浏览器会话历史) |
 | V2.0 系统规划推荐 | [同发行依据、排除项和精确条件依赖](docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#浏览器系统规划) |
 | V2.0 规划方案授权导出 | [按项目修订复核设计证据及引用撤回](docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#浏览器系统规划) |
 | V2.0 行业解决方案迁移 | [按发行浏览、组合研究包和复用于项目](docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#浏览器行业解决方案) |

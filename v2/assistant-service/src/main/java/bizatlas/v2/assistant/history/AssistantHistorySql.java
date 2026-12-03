@@ -13,6 +13,9 @@ interface AssistantHistorySql {
     List<TurnRow> turns(@Param("owner") Owner owner, @Param("id") String id);
     int create(@Param("owner") Owner owner, @Param("id") String id, @Param("label") String label);
     int archive(@Param("owner") Owner owner, @Param("id") String id);
+    int rename(@Param("owner") Owner owner, @Param("id") String id, @Param("label") String label);
+    RenameEvent priorRename(@Param("owner") Owner owner, @Param("id") String id, @Param("command") String command);
+    int auditRename(@Param("owner") Owner owner, @Param("id") String id, @Param("command") String command, @Param("digest") byte[] digest);
     void audit(@Param("owner") Owner owner, @Param("id") String id, @Param("action") String action);
     SessionRow lockSession(@Param("owner") Owner owner, @Param("id") String id);
     TurnRow turn(@Param("owner") Owner owner, @Param("id") String id, @Param("turnId") String turnId);
@@ -27,6 +30,7 @@ interface AssistantHistorySql {
 
     record Owner(long spaceId, long accountId) {}
     record SessionRow(String id, String label, boolean archived) {}
+    record RenameEvent(byte[] requestSha) {}
     record TurnRow(String id, String question, String answer, String answerFormat, long elapsedMillis) {}
     record RequestRow(byte[] inputSha, String state, String leaseToken, boolean leaseLive) {}
 }

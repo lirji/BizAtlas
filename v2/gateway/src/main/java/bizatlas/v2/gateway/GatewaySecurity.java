@@ -42,7 +42,7 @@ class GatewaySecurity {
                         .pathMatchers(HttpMethod.GET, ReferenceReadRoutes.HISTORY, ReferenceReadRoutes.HISTORY_DETAIL).access(
                                 AllAuthoritiesReactiveAuthorizationManager.hasAllAuthorities("SCOPE_assistant.history.read",
                                         "SCOPE_knowledge.membership.read", "SCOPE_knowledge.assistant.history"))
-                        .pathMatchers(HttpMethod.PUT, ReferenceReadRoutes.HISTORY_DETAIL).access(
+                        .pathMatchers(HttpMethod.PUT, ReferenceReadRoutes.HISTORY_DETAIL, ReferenceReadRoutes.HISTORY_LABEL).access(
                                 AllAuthoritiesReactiveAuthorizationManager.hasAllAuthorities("SCOPE_assistant.history.write",
                                         "SCOPE_knowledge.membership.read", "SCOPE_knowledge.assistant.history"))
                         .pathMatchers(HttpMethod.POST, ReferenceReadRoutes.HISTORY_ARCHIVE).access(
