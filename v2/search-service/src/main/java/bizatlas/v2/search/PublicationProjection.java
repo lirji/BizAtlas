@@ -6,6 +6,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.util.function.Consumer;
 
 import org.apache.rocketmq.client.consumer.DefaultLitePullConsumer;
 import org.apache.rocketmq.common.consumer.ConsumeFromWhere;
@@ -14,6 +15,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 import bizatlas.v2.contracts.EventSchema;
+import bizatlas.v2.contracts.GovernanceBatchConsumer;
 
 /** 已发布卡片按精确事件回读权威后才建立可重建的搜索投影。 */
 final class PublicationProjection {
@@ -48,7 +50,7 @@ final class PublicationProjection {
     }
 
     /** 发布与撤回使用各自的消费组及确认位置。 */
-    int consume(Operation operation) throws Exception {
+    int consume(Operation operation, int polls, Consumer<GovernanceBatchConsumer.BatchReceipt> confirmed) throws Exception {
         var namespace = index.substring("bizatlas-v2-knowledge-sandbox-".length()).replace('-', '_');
         var consumer = new DefaultLitePullConsumer(operation.group + namespace);
         consumer.setNamesrvAddr(nameserver);
@@ -58,18 +60,14 @@ final class PublicationProjection {
         consumer.setPullBatchSize(4);
         consumer.subscribe(topic, operation.schema.type());
         try (var client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2)).build()) {
-            consumer.start();
-            var messages = consumer.poll(5000);
-            for (var raw : messages) {
+            return GovernanceBatchConsumer.run(consumer, polls, raw -> {
                 var event = decode(raw, operation);
                 if (operation == Operation.PUBLISH) {
                     publish(client, event);
                 } else if (event.originSequence() >= FIRST_ONLINE_SEQUENCE) {
                     withdraw(client, event);
                 }
-            }
-            consumer.commitSync();
-            return messages.size();
+            }, confirmed);
         } finally {
             consumer.shutdown();
         }

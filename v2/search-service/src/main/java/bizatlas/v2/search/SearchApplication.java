@@ -12,18 +12,28 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import tools.jackson.databind.ObjectMapper;
 
+import bizatlas.v2.contracts.GovernanceBatchConsumer;
+
 /** 独立启动参考目录的召回服务，精确知识版本仍由业务权威查询。 */
 @SpringBootApplication
 public class SearchApplication {
     public static void main(String[] args) throws Exception {
-        if (args.length == 1) {
+        if (args.length > 0) {
             var operation = switch (args[0]) {
                 case "consume-publication" -> PublicationProjection.Operation.PUBLISH;
                 case "consume-withdrawal" -> PublicationProjection.Operation.WITHDRAW;
                 default -> null;
             };
             if (operation != null) {
-                System.out.println(new PublicationProjection(new ObjectMapper()).consume(operation));
+                int polls = GovernanceBatchConsumer.limit(args);
+                var json = new ObjectMapper();
+                // 维护命令以标准输出提供既有计数及可选的机器可读批次回执。
+                var output = System.out;
+                output.println(new PublicationProjection(json).consume(operation, polls, receipt -> {
+                    if (polls > 1) {
+                        output.println(json.writeValueAsString(receipt));
+                    }
+                }));
                 return;
             }
         }

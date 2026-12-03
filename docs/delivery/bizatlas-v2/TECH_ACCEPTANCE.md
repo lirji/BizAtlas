@@ -8,7 +8,7 @@
 | 基础服务、身份及权限 | Keycloak 登录与退出、JWT scope、Nacos 换端口恢复、双网关 Redis 限流及失败降级。主体和路由组实际隔离。 [基础](FOUNDATION_VERIFICATION.md) · [浏览器](LOCAL_RUNTIME.md#浏览器目录预览) | 每租户、每模型、任务并发、完整角色与多实例会话 |
 | 域迁移及数据恢复 | V1 R81 35 表实际影子恢复，八项读取对照，稿件保存、送审、批准、发布、撤回与规划修订演练。 [影子核对](SHADOW_VERIFICATION.md) | 全角色写路径、增量追平、停写水位和退回后的增量保留 |
 | 事件契约 | 三类 Schema 实接生产与消费。真实对账发生死信写权限不足和 ES 失联时保留可恢复位点，恢复后 175/175。 [运行校验](RECONCILIATION_VERIFICATION.md#事件-schema-运行校验) | 治理消费者死信恢复、事件版本共存与滚动升级演练 |
-| 消息可靠性与任务 | 真 MySQL、RocketMQ、ES 及 XXL-JOB 对账，独立消费死信和补投。治理出箱三键按 1/2/1 核对 Broker，过期执行不能确认。 [投递及调度](RECONCILIATION_VERIFICATION.md) | 图谱发布已验首次回执、同键重放和异参拒绝。治理消费者持续运行、其他投影回执和共同水位待验 |
+| 消息可靠性与任务 | 真 MySQL、RocketMQ、ES 及 XXL-JOB 对账，独立消费死信和补投。治理出箱三键按 1/2/1 核对 Broker，过期执行不能确认。 [投递及调度](RECONCILIATION_VERIFICATION.md) | 发布两组真实 Broker 位点在权威 503 后从 8 续到 12。多分区、撤回多轮、持续负载与投影共同水位待验。 [续读实测](RECONCILIATION_VERIFICATION.md#治理投影逐批确认与恢复) |
 | 缓存和媒体 | Caffeine/Redis/MySQL 读层故障回源、MinIO 原图 175,794 字节 SHA-256 一致、策略改变后拒绝披露。 [缓存](FOUNDATION_VERIFICATION.md#固定发行目录缓存) · [对象存储](RESOURCE_VERIFICATION.md) | 撤回跨实例失效、真实热点、数据全量及灾备 |
 | 搜索正确性和相关性 | 历史精确过滤、授权后备、增量和回滚。R73 的 16 条预定证据均在索引且 BM25 可匹配，其中 11 条进入前 75 以外。R73 前四 0/8，V1 历史对照 2/8。新 R81 留出前四 0/4。 [逐查询诊断](SEARCH_VERIFICATION.md#逐查询检索诊断) | 结构召回、词表及独立 Rerank 的收益，需同快照超过 V1 对照并另验独立留出 |
 | 图谱和助手 | 真实两跳、在线治理图谱，助手取证、精确引用、历史及十五项公式，留出四题中两题选齐。 [Neo4j](GRAPH_VERIFICATION.md) · [AI](ASSISTANT_VERIFICATION.md) | 常规问答图谱融合、真实任务收益、模型安全和费用 |

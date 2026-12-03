@@ -1,11 +1,13 @@
 package bizatlas.v2.graph;
 
+import java.util.function.Consumer;
 import org.apache.rocketmq.client.consumer.DefaultLitePullConsumer;
 import org.apache.rocketmq.common.consumer.ConsumeFromWhere;
 import org.apache.rocketmq.common.message.MessageExt;
 import tools.jackson.databind.ObjectMapper;
 
 import bizatlas.v2.contracts.EventSchema;
+import bizatlas.v2.contracts.GovernanceBatchConsumer;
 
 /** 发布与撤回各自使用消费位点，只有按权威收敛或确认幂等后才提交。 */
 final class GraphGovernanceFeed {
@@ -18,8 +20,9 @@ final class GraphGovernanceFeed {
         this.namespace = namespace;
     }
 
-    /** 空批次安全提交，异常批次保留原位点等待重试。 */
-    int consume(Operation operation, Handler handler) throws Exception {
+    /** 空批等待新消息，异常批次保留原位点等待重试。 */
+    int consume(Operation operation, int polls, Handler handler,
+                Consumer<GovernanceBatchConsumer.BatchReceipt> confirmed) throws Exception {
         String nameserver = System.getenv("BIZATLAS_V2_ROCKETMQ_NAMESERVER");
         String topic = System.getenv().getOrDefault("BIZATLAS_V2_GOVERNANCE_TOPIC", TOPIC);
         if (nameserver == null || !nameserver.matches("127\\.0\\.0\\.1:[0-9]{1,5}") || !topic.matches(TOPIC + "(_[a-z0-9]{1,20})?")) {
@@ -33,13 +36,7 @@ final class GraphGovernanceFeed {
         consumer.setPullBatchSize(4);
         consumer.subscribe(topic, operation.schema.type());
         try {
-            consumer.start();
-            var batch = consumer.poll(5000);
-            for (var message : batch) {
-                handler.apply(decode(message, operation));
-            }
-            consumer.commitSync();
-            return batch.size();
+            return GovernanceBatchConsumer.run(consumer, polls, message -> handler.apply(decode(message, operation)), confirmed);
         } finally {
             consumer.shutdown();
         }

@@ -50,6 +50,12 @@ V2 用 V1 已接入的 networknt 3.0.7 执行 Draft 2020-12 校验。治理出�
 
 V2 十个制品及 Maven 运行依赖清单构建通过。归档日志为 `.runtime/bizatlas-v2/l5-reactor.log`。治理消息持续消费、水位、跨版本演练及死信恢复继续单独验收。 [事件契约](CONTRACTS.md#rocketmq-事件契约) · [Neo4j 实测](GRAPH_VERIFICATION.md#图谱发布消费回执)
 
+## 治理投影逐批确认与恢复
+
+Search 与 Graph 的 `consume-publication [轮数]`、`consume-withdrawal [轮数]` 保留原单轮调用，指定 2 至 120 轮时输出逐批 JSON 回执。单次拉取最多四条，空轮最多等待五秒。沿用各投影自己的发布、撤回消费组。每批先验证事件并完成全部业务处理，再按实际收到的物理队列推进 Broker 位点。Broker 响应后输出 `poll`、`acknowledged` 和 `positions`，空批次无位点可提交。批处理失败结束本次调用，已经写入的效果可依原事件键幂等重放。多队列的 Broker 位点确认逐个完成，重启从每个队列各自已确认的位点续读。 [RocketMQ 客户端实现](https://github.com/apache/rocketmq/blob/rocketmq-all-5.5.1/client/src/main/java/org/apache/rocketmq/client/impl/consumer/DefaultLitePullConsumerImpl.java)
+
+复验使用隔离主题和发布消费组。用已落地的精确发行事件分段投递，保持消费者进程不退出。每次用 `mqadmin consumerProgress` 比较 Broker 尾部及两个消费组的确认位点。在后续消息前令回环权威代理返回 503。恢复后启动原组，复查待处理消息、ES 文档版本及 Neo4j 回执。本轮发布路径使用真实 RocketMQ、Elasticsearch、Neo4j 和 Authority/MySQL。使用一个物理队列、同一发行事件的十二次投递及从真实发行抽取的隔离图谱，共 188 个节点、240 条关系。两个消费组在各自同一进程内从位点 4 继续推进到 8。注入权威 503 后 Broker 尾部为 12，确认位点仍为 8。恢复后两组只处理剩余四条，强制停止后位点仍为 12。ES 精确文档版本为 1，Neo4j 只有一条发布回执，默认单轮空批输出沿用原格式。消费回执为 `.runtime/bizatlas-v2/l5-closure-consumers/receipt.json`，同目录保留 Broker 位点原始输出。多分区重平衡、隔离环境长时负载、撤回多轮和跨投影公共水位仍需验收。
+
 ## 固定发行跨存储核对
 
 在参考服务已就绪时注入当前 JWT `BIZATLAS_V2_RELEASE_READ_BEARER`，包含 `catalog.read`、`knowledge.membership.read` 和 `resource.reference.read`。同时配置现有只读 Elasticsearch API Key、明确索引命名空间及 Neo4j 凭据。`check <snapshot>` 直接读取 Elasticsearch 的实际发行别名，不需要 MySQL 对账账号。

@@ -1,8 +1,11 @@
 package bizatlas.v2.graph;
 
 import java.util.Map;
+import java.util.function.Consumer;
 import org.neo4j.driver.Session;
 import tools.jackson.databind.ObjectMapper;
+
+import bizatlas.v2.contracts.GovernanceBatchConsumer;
 
 /** 按精确版本给已撤回节点加失效标记，保留已入库投影和旧发行历史。 */
 final class GraphWithdrawal {
@@ -23,10 +26,11 @@ final class GraphWithdrawal {
     }
 
     /** Neo4j 提交回执及失效标记后才提交 MQ 消费位点。 */
-    int consume(Session session) throws Exception {
+    int consume(Session session, int polls, Consumer<GovernanceBatchConsumer.BatchReceipt> confirmed) throws Exception {
         session.run("CREATE CONSTRAINT reference_withdrawal_key IF NOT EXISTS FOR (v:ReferenceWithdrawal) REQUIRE v.key IS UNIQUE").consume();
         GraphGovernanceInbox.ensureConstraint(session);
-        return new GraphGovernanceFeed(json, namespace).consume(GraphGovernanceFeed.Operation.WITHDRAWN, event -> apply(session, event));
+        return new GraphGovernanceFeed(json, namespace).consume(GraphGovernanceFeed.Operation.WITHDRAWN,
+                polls, event -> apply(session, event), confirmed);
     }
 
     private void apply(Session session, GraphGovernanceFeed.Event event) {

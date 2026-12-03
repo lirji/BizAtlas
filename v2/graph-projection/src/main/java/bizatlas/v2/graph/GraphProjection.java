@@ -1,12 +1,14 @@
 package bizatlas.v2.graph;
 
 import java.io.IOException;
+import java.io.PrintStream;
 import java.net.URI;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
 
 import org.neo4j.driver.AuthTokens;
 import org.neo4j.driver.Config;
@@ -17,6 +19,8 @@ import org.neo4j.driver.SessionConfig;
 import org.neo4j.driver.Value;
 import org.springframework.boot.SpringApplication;
 import tools.jackson.databind.ObjectMapper;
+
+import bizatlas.v2.contracts.GovernanceBatchConsumer;
 
 /** 用独立 Neo4j 保存可重建的版本关系，并在本地验证多跳关系中的准确编码。 */
 public final class GraphProjection {
@@ -59,7 +63,7 @@ public final class GraphProjection {
             return;
         }
         if (args.length < 1 || !switch (args[0]) {
-            case "consume-withdrawal", "consume-publication" -> args.length == 1;
+            case "consume-withdrawal", "consume-publication" -> args.length <= 2;
             case "load", "status", "rebuild-release" -> args.length == 2;
             case "paths" -> args.length == 2 || args.length == 3;
             case "verified-path" -> args.length == 3;
@@ -72,7 +76,10 @@ public final class GraphProjection {
         try (var driver = newDriver();
              var session = driver.session(SessionConfig.forDatabase("neo4j"))) {
             if ("consume-withdrawal".equals(args[0])) {
-                System.out.println(json.writeValueAsString(Map.of("acknowledged", new GraphWithdrawal(json, namespace).consume(session))));
+                int polls = GovernanceBatchConsumer.limit(args);
+                var output = System.out;
+                output.println(json.writeValueAsString(Map.of("acknowledged",
+                        new GraphWithdrawal(json, namespace).consume(session, polls, batchReceipts(json, output, polls)))));
                 return;
             }
             if ("consume-publication".equals(args[0])) {
@@ -81,9 +88,12 @@ public final class GraphProjection {
                     var installed = new ArrayList<ReleaseTopology.Receipt>();
                     var feed = new GraphGovernanceFeed(json, namespace);
                     String token = System.getenv("BIZATLAS_V2_GRAPH_REBUILD_BEARER");
-                    int acknowledged = feed.consume(GraphGovernanceFeed.Operation.PUBLISHED,
-                            event -> installed.add(installPublication(session, namespace, event, authority, token, json)));
-                    System.out.println(json.writeValueAsString(Map.of("acknowledged", acknowledged, "releases", installed)));
+                    int polls = GovernanceBatchConsumer.limit(args);
+                    var output = System.out;
+                    int acknowledged = feed.consume(GraphGovernanceFeed.Operation.PUBLISHED, polls,
+                            event -> installed.add(installPublication(session, namespace, event, authority, token, json)),
+                            batchReceipts(json, output, polls));
+                    output.println(json.writeValueAsString(Map.of("acknowledged", acknowledged, "releases", installed)));
                 }
                 return;
             }
@@ -113,6 +123,15 @@ public final class GraphProjection {
             };
             System.out.println(json.writeValueAsString(result));
         }
+    }
+
+    // CLI 保留单批的原总结，多轮模式才额外输出逐批 JSON。
+    private static Consumer<GovernanceBatchConsumer.BatchReceipt> batchReceipts(ObjectMapper json, PrintStream output, int polls) {
+        return receipt -> {
+            if (polls > 1) {
+                output.println(json.writeValueAsString(receipt));
+            }
+        };
     }
 
     private static ReleaseTopology.Receipt installPublication(Session session, String namespace, GraphGovernanceFeed.Event event,

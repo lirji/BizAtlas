@@ -1,0 +1,77 @@
+package bizatlas.v2.contracts;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.function.Consumer;
+
+import org.apache.rocketmq.client.consumer.DefaultLitePullConsumer;
+import org.apache.rocketmq.common.message.MessageExt;
+import org.apache.rocketmq.common.message.MessageQueue;
+
+/** 治理投影先提交业务效果，再向 Broker 确认本批完成的物理队列位置。 */
+public final class GovernanceBatchConsumer {
+    private static final int MAX_POLLS = 120;
+    private static final long POLL_MILLIS = 5_000;
+
+    private GovernanceBatchConsumer() {
+    }
+
+    /** 限定独立维护命令的拉取次数，缺省仍只拉一个批次。 */
+    public static int limit(String[] args) {
+        if (args.length == 0 || args.length > 2) {
+            throw new IllegalArgumentException("治理消费者可附加一个拉取次数参数");
+        }
+        int polls = args.length == 1 ? 1 : Integer.parseInt(args[1]);
+        if (polls < 1 || polls > MAX_POLLS) {
+            throw new IllegalArgumentException("治理消费者拉取次数应在 1 至 120 之间");
+        }
+        return polls;
+    }
+
+    /** 拉取允许空批等待。业务异常使当批不提交，恢复从 Broker 已确认位置接续。 */
+    public static int run(DefaultLitePullConsumer consumer, int polls, Handler handler,
+                          Consumer<BatchReceipt> confirmed) throws Exception {
+        consumer.start();
+        int total = 0;
+        for (int poll = 1; poll <= polls; poll++) {
+            var messages = consumer.poll(POLL_MILLIS);
+            if (messages.isEmpty()) {
+                continue;
+            }
+            var offsets = new LinkedHashMap<MessageQueue, Long>();
+            for (var message : messages) {
+                handler.apply(message);
+                var queue = new MessageQueue(message.getTopic(), message.getBrokerName(), message.getQueueId());
+                offsets.merge(queue, message.getQueueOffset() + 1, Math::max);
+            }
+            if (!consumer.assignment().containsAll(offsets.keySet())) {
+                throw new IllegalStateException("治理消费队列分配已变化");
+            }
+            // 无参 commitSync 只更新客户端位置。这里等待 Broker 响应后才报告批次成功。
+            consumer.commit(offsets, false);
+            var positions = new ArrayList<QueuePosition>(offsets.size());
+            for (var entry : offsets.entrySet()) {
+                var queue = entry.getKey();
+                long next = entry.getValue();
+                consumer.getOffsetStore().updateConsumeOffsetToBroker(queue, next, false);
+                positions.add(new QueuePosition(queue.getTopic(), queue.getBrokerName(), queue.getQueueId(), next));
+            }
+            total += messages.size();
+            confirmed.accept(new BatchReceipt(poll, messages.size(), List.copyOf(positions)));
+        }
+        return total;
+    }
+
+    /** 投影应用由各领域负责，正常返回表示对应副作用已提交。 */
+    @FunctionalInterface
+    public interface Handler {
+        void apply(MessageExt message) throws Exception;
+    }
+
+    /** 只包含已收到 Broker 响应的批次结果与位置。 */
+    public record BatchReceipt(int poll, int acknowledged, List<QueuePosition> positions) {}
+
+    /** 物理队列位置是下一条读取偏移量。 */
+    public record QueuePosition(String topic, String broker, int queueId, long nextOffset) {}
+}
