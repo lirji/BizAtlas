@@ -8,6 +8,7 @@ import org.apache.ibatis.annotations.Param;
 /** 目录服务自有投影表的只读查询和受控快照装载接口。 */
 @Mapper
 interface CatalogMapper {
+    /** 发行已安装但模块缺失时保留发行行，允许读取层区分尚未安装的发行。 */
     CatalogEntry find(@Param("sequence") int sequence, @Param("moduleKey") String moduleKey);
 
     List<String> candidateKeys(@Param("sequence") int sequence, @Param("digest") String digest,

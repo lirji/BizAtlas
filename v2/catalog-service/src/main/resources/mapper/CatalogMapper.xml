@@ -2,10 +2,10 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="bizatlas.v2.catalog.CatalogMapper">
     <select id="find" resultType="bizatlas.v2.catalog.CatalogEntry">
-        SELECT m.release_no, r.source_sha256, m.topic_key, m.module_key, m.title, m.summary
-        FROM catalog_module m
-        JOIN catalog_release r ON r.release_no = m.release_no
-        WHERE m.release_no = #{sequence} AND m.module_key = #{moduleKey}
+        SELECT r.release_no, r.source_sha256, m.topic_key, m.module_key, m.title, m.summary
+        FROM catalog_release r
+        LEFT JOIN catalog_module m ON m.release_no = r.release_no AND m.module_key = #{moduleKey}
+        WHERE r.release_no = #{sequence}
     </select>
 
     <select id="candidateKeys" resultType="string" timeout="3">

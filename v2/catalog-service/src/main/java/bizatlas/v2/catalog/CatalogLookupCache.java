@@ -4,6 +4,7 @@ import java.util.concurrent.ThreadLocalRandom;
 
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
+import com.github.benmanes.caffeine.cache.Expiry;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import org.slf4j.Logger;
@@ -38,23 +39,27 @@ class CatalogLookupCache {
         this.redis = redis;
         this.json = json;
         this.settings = settings;
-        local = Caffeine.newBuilder().maximumSize(settings.localEntries()).expireAfterWrite(settings.localTtl()).build();
+        local = Caffeine.newBuilder().maximumSize(settings.localEntries())
+                .expireAfter(Expiry.creating((Lookup key, CatalogEntry entry) ->
+                        entry.moduleKey() == null ? settings.expiryForMissingModule() : settings.localTtl()))
+                .build();
         localHits = meters.counter(READ_METRIC, "tier", "l1");
         sharedHits = meters.counter(READ_METRIC, "tier", "l2");
         databaseReads = meters.counter(READ_METRIC, "tier", "mysql");
         sharedErrors = meters.counter("bizatlas.catalog.cache.errors", "tier", "l2");
     }
 
-    /** Caffeine 合并同键冷读。找不到的模块不写入缓存，后续装载仍然可以及时读到。 */
+    /** 同键冷读合并。只有已提交固定发行中的缺失模块可短时缓存。 */
     CatalogEntry find(int sequence, String moduleKey) {
         var lookup = new Lookup(sequence, moduleKey);
         var existing = local.getIfPresent(lookup);
         if (existing != null) {
             localHits.increment();
             LOGGER.debug("目录读取 L1 命中");
-            return existing;
+            return existing.moduleKey() == null ? null : existing;
         }
-        return local.get(lookup, this::load);
+        var loaded = local.get(lookup, this::load);
+        return loaded == null || loaded.moduleKey() == null ? null : loaded;
     }
 
     private CatalogEntry load(Lookup lookup) {
@@ -81,7 +86,7 @@ class CatalogLookupCache {
             redisFailure("解析");
         }
         var current = fromDatabase(lookup);
-        if (current != null) {
+        if (current != null && current.moduleKey() != null) {
             try {
                 long jitter = ThreadLocalRandom.current().nextLong(settings.sharedJitter().toMillis() + 1);
                 redis.opsForValue().set(key, json.writeValueAsString(current), settings.sharedTtl().plusMillis(jitter));

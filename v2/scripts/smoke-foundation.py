@@ -210,6 +210,32 @@ def check_rate_limit(path, origin, private_key):
     raise AssertionError("限流主体未恢复")
 
 
+def check_cache_bursts(path, token, snapshot, log_path):
+    """核对真实并发下的同键回源次数，以及 401 和未装载发行不会写入负缓存。"""
+    module = next(item["key"] for item in snapshot["modules"] if item["key"] != MODULE)
+    cold = path.rsplit("/", 1)[0] + "/" + module
+    absent = path + "-cache-fixture"
+    uninstalled = f"/api/v2/catalog/releases/2147483647/modules/{module}"
+
+    def reads():
+        return log_path.read_text().count("目录读取 MySQL 回源")
+
+    for endpoint, status in ((cold, 200), (absent, 404)):
+        before = reads()
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            codes = list(pool.map(lambda _: request(CATALOG_PORT, endpoint, token)[0], range(16)))
+        assert codes == [status] * 16, codes
+        assert reads() - before == 1, endpoint
+        assert request(CATALOG_PORT, endpoint)[0] == 401
+        assert reads() - before == 1
+
+    before = reads()
+    for _ in range(2):
+        assert request(CATALOG_PORT, uninstalled, token)[0] == 404
+    assert reads() - before == 2
+    print("PASS 16 请求同键冷读一次，固定发行缺失模块冷读一次，未装载发行不缓存", flush=True)
+
+
 def check_reference_search(snapshot, seed_path, env, logs, origin, private_key, samples):
     search_env = dict(env, BIZATLAS_V2_SEARCH_SEED=str(seed_path.resolve()), BIZATLAS_V2_SEARCH_PORT=str(SEARCH_PORT))
     provider = search_env.get("BIZATLAS_V2_SEARCH_PROVIDER", "lucene")
@@ -332,7 +358,8 @@ def main():
             if not env.get("BIZATLAS_V2_REDIS_URL"):
                 parser.error("--verify-cache requires BIZATLAS_V2_REDIS_URL")
             env.update(BIZATLAS_V2_REDIS_ENABLED="true",
-                       BIZATLAS_V2_CACHE_NAMESPACE="fixture-" + secrets.token_hex(8))
+                       BIZATLAS_V2_CACHE_NAMESPACE="fixture-" + secrets.token_hex(8),
+                       BIZATLAS_CATALOG_CACHE_MISSINGMODULETTL="10s")
             spring = json.loads(env.get("SPRING_APPLICATION_JSON", "{}"))
             spring.setdefault("logging", {}).setdefault("level", {})["bizatlas.v2.catalog.CatalogLookupCache"] = "DEBUG"
             env["SPRING_APPLICATION_JSON"] = json.dumps(spring)
@@ -355,6 +382,7 @@ def main():
                 cold_log = (args.logs / "catalog-service.log").read_text()
                 assert "目录读取 MySQL 回源" in cold_log and "目录读取 L1 命中" in cold_log
                 print("PASS 冷查 MySQL、同实例 L1，暖缓存仍校验权限", flush=True)
+                check_cache_bursts(path, token, snapshot, args.logs / "catalog-service.log")
             if args.verify_tracing:
                 trace_id = secrets.token_hex(16)
                 traceparent = f"00-{trace_id}-{secrets.token_hex(8)}-01"
