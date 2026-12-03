@@ -43,6 +43,7 @@ class ResourceRuntime {
                 .authorizeHttpRequests(request -> request
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/readiness").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/internal/v2/openapi").hasAuthority("SCOPE_openapi.read")
                         .requestMatchers(HttpMethod.GET, ResourceApi.PATH).access(AuthorizationManagers.allOf(
                                 hasAuthority("SCOPE_resource.reference.read"), hasAuthority("SCOPE_knowledge.membership.read")))
                         .anyRequest().denyAll())

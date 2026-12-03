@@ -137,6 +137,7 @@ class DraftReadApi {
                         request
                             .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                             .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/readiness").permitAll()
+                            .requestMatchers(HttpMethod.GET, "/internal/v2/openapi").hasAuthority("SCOPE_openapi.read")
                             .requestMatchers(HttpMethod.GET, ROOT, DETAIL, IMAGE).hasAuthority("SCOPE_production.draft.read")
                             .anyRequest().denyAll();
                     })

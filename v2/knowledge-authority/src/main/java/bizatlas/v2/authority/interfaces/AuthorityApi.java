@@ -259,6 +259,7 @@ class AuthorityApi {
                     .authorizeHttpRequests(request -> request
                             .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                             .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/readiness").permitAll()
+                            .requestMatchers(HttpMethod.GET, "/internal/v2/openapi").hasAuthority("SCOPE_openapi.read")
                             .requestMatchers(HttpMethod.GET, DOCUMENT, WITHDRAWAL).hasAuthority(PROJECTION_SCOPE)
                             .requestMatchers(HttpMethod.GET, DOCUMENTS).hasAuthority(REBUILD_SCOPE)
                             .requestMatchers(HttpMethod.GET, GraphAuthorityApi.TOPOLOGY).hasAuthority(GraphAuthorityApi.REBUILD_SCOPE)

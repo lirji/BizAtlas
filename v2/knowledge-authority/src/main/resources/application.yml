@@ -38,3 +38,9 @@ management:
       group:
         readiness:
           include: readinessState,db
+
+springdoc:
+  api-docs:
+    enabled: ${BIZATLAS_V2_OPENAPI_ENABLED:false}
+    path: /internal/v2/openapi
+  paths-to-match: /api/v2/**

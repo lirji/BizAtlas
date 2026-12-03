@@ -48,10 +48,16 @@
         <lz4-java.version>1.11.4</lz4-java.version>
         <opentelemetry.version>1.67.0</opentelemetry.version>
         <json-schema-validator.version>3.0.7</json-schema-validator.version>
+        <springdoc.version>3.2.1</springdoc.version>
     </properties>
 
     <dependencyManagement>
         <dependencies>
+            <dependency>
+                <groupId>org.springdoc</groupId>
+                <artifactId>springdoc-openapi-starter-webmvc-api</artifactId>
+                <version>${springdoc.version}</version>
+            </dependency>
             <dependency>
                 <groupId>com.networknt</groupId>
                 <artifactId>json-schema-validator</artifactId>

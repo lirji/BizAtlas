@@ -8,6 +8,7 @@ import os
 import secrets
 import socket
 import subprocess
+import sys
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -267,6 +268,30 @@ def check_reference_search(snapshot, seed_path, env, logs, origin, private_key, 
         stop(service, catalog)
 
 
+def check_openapi(seed, env, logs, origin, private_key):
+    search_env = dict(env, BIZATLAS_V2_SEARCH_PROVIDER="lucene", BIZATLAS_V2_SEARCH_SEED=str(seed.resolve()),
+                      BIZATLAS_V2_SEARCH_PORT=str(SEARCH_PORT))
+    search = start_service("search-service", "search-service", search_env, logs, "-openapi")
+    try:
+        wait_ready(search, SEARCH_PORT)
+        wrong_scope = signed_token(private_key, origin, "catalog.read")
+        for port in (CATALOG_PORT, SEARCH_PORT):
+            assert request(port, "/internal/v2/openapi")[0] == 401
+            assert request(port, "/internal/v2/openapi", wrong_scope)[0] == 403
+        collector = [sys.executable, str(ROOT / "v2/scripts/aggregate-openapi.py"),
+                     "--service", f"catalog-service=http://127.0.0.1:{CATALOG_PORT}",
+                     "--baseline", str(ROOT / "v2/contracts/openapi-reference-read.json")]
+        docs_env = dict(env, BIZATLAS_V2_OPENAPI_TOKEN=signed_token(private_key, origin, "openapi.read"))
+        result = subprocess.run(collector, env=docs_env, capture_output=True, text=True, timeout=25)
+        assert result.returncode == 1 and "接口契约变化" in result.stderr
+        with (logs / "openapi-reference-read.json").open("wb") as snapshot:
+            subprocess.run(collector + ["--service", f"search-service=http://127.0.0.1:{SEARCH_PORT}"],
+                           env=docs_env, stdout=snapshot, timeout=35, check=True)
+        print("PASS 目录和搜索运行时 OpenAPI 聚合，认证隔离与契约缺失门禁", flush=True)
+    finally:
+        stop(search)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--snapshot", type=Path, required=True)
@@ -275,6 +300,7 @@ def main():
     parser.add_argument("--verify-tracing", action="store_true")
     parser.add_argument("--verify-cache", action="store_true")
     parser.add_argument("--verify-governance", action="store_true")
+    parser.add_argument("--verify-openapi", action="store_true")
     parser.add_argument("--search-only", action="store_true")
     parser.add_argument("--search-samples", type=int, default=0, choices=range(0, 121), metavar="0–120")
     args = parser.parse_args()
@@ -313,12 +339,16 @@ def main():
         if args.verify_governance:
             env.update(BIZATLAS_V2_CATALOG_RATE_BURST="12", BIZATLAS_V2_CATALOG_RATE_REFILL="2",
                        BIZATLAS_V2_CATALOG_RATE_PERIOD="10s")
+        if args.verify_openapi:
+            env["BIZATLAS_V2_OPENAPI_ENABLED"] = "true"
         try:
             catalog = start_service("catalog-service", "catalog-service", env, args.logs)
             gateway = start_service("gateway", "bizatlas-gateway", env, args.logs)
             wait_ready(catalog, CATALOG_PORT)
             wait_ready(gateway, GATEWAY_PORT)
             path, token = check(snapshot["sequence"], snapshot["sourceSha256"], origin, private_key)
+            if args.verify_openapi:
+                check_openapi(args.snapshot, env, args.logs, origin, private_key)
             if args.verify_cache:
                 assert request(CATALOG_PORT, path, token)[0] == 200
                 assert request(CATALOG_PORT, path)[0] == 401

@@ -16,3 +16,9 @@
 | 部署与生产迁移 | Gateway/Catalog OCI、非 root 及数据库故障恢复已测。日常 Web、Java、MySQL 仍一致为 R81。 [运行](LOCAL_RUNTIME.md) | 多环境制品、真实灾备、业务全量迁移及经确认的正式切换 |
 
 每批交付回读受影响项的版本、范围、功能、异常、性能和恢复。维持 [既有八阶段门禁](MIGRATION_PLAN.md)。用户授权正式迁移后另记录目标版本、职责、实际切换窗口和回滚证据。
+
+## 多服务 OpenAPI 实测
+
+八个独立 Spring MVC 服务以隔离配置实际启动。Springdoc 3.2.1 生成的描述汇总为 27 个操作，覆盖目录、搜索、图谱、资源、权威、助手、规划和生产。实测未认证 401、缺少文档 scope 403，目录关闭开关后返回 404。重新采集通过结构基线，缺少一个服务及更改响应结构均被检测。证据为 `.runtime/bizatlas-v2/l5-openapi-proof.log`、`l5-openapi/assembled.json` 和 `l5-openapi/receipt.json`。
+
+V2 CI 的基础 smoke 启动目录及搜索服务，比较固定读取基线。本机同命令通过采集权限、缺失操作、真实缓存和追踪回归。证据为 `.runtime/bizatlas-v2/l5-openapi-ci-smoke-final.log`。全服务、启用条件写入口及 Gateway 路由型接口的自动兼容基线仍待验收。 [采集契约](CONTRACTS.md#多服务-openapi) · [基准文件](../../../v2/contracts/openapi-reference-read.json)

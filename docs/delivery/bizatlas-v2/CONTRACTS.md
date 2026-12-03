@@ -8,6 +8,21 @@
 
 受控的快照导入由运维设置外部文件。相同发行和内容摘要的重启复用原数据。已登记版本摘要冲突、目录缺字段、同一模块重复或数据不全时终止导入。V2 库只保留目录投影表，数据图、索引和授权动态变更在后续阶段按依赖上线。 [迁移 DAG](MIGRATION_PLAN.md)
 
+## 多服务 OpenAPI
+
+启用 `BIZATLAS_V2_OPENAPI_ENABLED=true` 后，Catalog、Search、Graph、Resource、Knowledge Authority、Assistant、Planning、Production 在各自的 `/internal/v2/openapi` 提供 Springdoc 生成的 OpenAPI 3.1 JSON。需要有效的 V2 JWT、受众 `bizatlas-v2` 和 `openapi.read` scope。各业务操作继续按自己的 scope 验权。采集关闭时持相应 scope 请求返回 404。
+
+`v2/scripts/aggregate-openapi.py` 只从明确的回环端口读取服务描述，将组件及操作标识按服务命名，生成标准 OpenAPI JSON。HTTP 操作保留服务归属、当前端口和 Bearer 认证信息。缺失基线操作、已有请求、响应或组件结构变化会使检查失败。
+
+```sh
+python3 v2/scripts/aggregate-openapi.py \
+  --service catalog-service=http://127.0.0.1:18812 \
+  --service search-service=http://127.0.0.1:18813 \
+  --baseline v2/contracts/openapi-reference-read.json
+```
+
+在采集进程环境中注入 `BIZATLAS_V2_OPENAPI_TOKEN`。当前自动比较冻结到目录与搜索的参考读取面。扩展到其他服务时继续使用各自实际启动配置。 [实测范围](TECH_ACCEPTANCE.md#多服务-openapi-实测) · [Springdoc 配置](https://springdoc.org/properties.html)
+
 ## 浏览器目录预览
 
 启用 `browser-preview` 的独立参考网关可通过 `/oauth2/authorization/bizatlas-v2-web` 发起登录，回调为 `/login/oauth2/code/bizatlas-v2-web`。登录成功后进入 `/dev/v2-reference`。浏览器应用通过当前同源会话请求 `GET /api/v2/web/session`。已登录返回 `headerName` 和 `csrfToken`，用于 `POST /api/v2/web/logout`。会话缺失或访问令牌过期返回 401。注销清除本端会话并返回 204。

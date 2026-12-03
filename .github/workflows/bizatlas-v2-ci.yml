@@ -75,11 +75,11 @@ jobs:
             v2/target/osv-report.json
           if-no-files-found: error
           retention-days: 14
-      - name: Check catalog authorization, cache tiers, gateway quotas and tracing
+      - name: Check catalog authorization, cache tiers, gateway quotas, tracing and OpenAPI
         run: |
           mkdir -p .runtime/bizatlas-v2
           python3 v2/scripts/export-reference-directory.py 81 .runtime/bizatlas-v2/catalog-r81.json
-          python3 v2/scripts/smoke-foundation.py --verify-tracing --verify-cache --verify-governance --snapshot .runtime/bizatlas-v2/catalog-r81.json --logs .runtime/bizatlas-v2/smoke
+          python3 v2/scripts/smoke-foundation.py --verify-tracing --verify-cache --verify-governance --verify-openapi --snapshot .runtime/bizatlas-v2/catalog-r81.json --logs .runtime/bizatlas-v2/smoke
           python3 v2/scripts/smoke-foundation.py --search-only --snapshot .runtime/bizatlas-v2/catalog-r81.json --logs .runtime/bizatlas-v2/search
           BIZATLAS_V2_SEARCH_PROVIDER=mysql python3 v2/scripts/smoke-foundation.py --search-only --snapshot .runtime/bizatlas-v2/catalog-r81.json --logs .runtime/bizatlas-v2/search-mysql
       - name: Verify shared search and model gateway quotas

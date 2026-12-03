@@ -55,6 +55,7 @@ class AssistantHttpRuntime {
                 .authorizeHttpRequests(request -> request
                         .dispatcherTypeMatchers(DispatcherType.ERROR, DispatcherType.ASYNC).permitAll()
                         .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/readiness").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/internal/v2/openapi").hasAuthority("SCOPE_openapi.read")
                         .requestMatchers(HttpMethod.POST, AssistantReadApi.PATH).access(
                                 AllAuthoritiesAuthorizationManager.hasAllAuthorities(
                                         "SCOPE_assistant.explain", "SCOPE_knowledge.membership.read"))

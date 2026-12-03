@@ -38,6 +38,7 @@ public class SearchApplication {
                 .authorizeHttpRequests(request -> request
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/readiness").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/internal/v2/openapi").hasAuthority("SCOPE_openapi.read")
                         .requestMatchers(HttpMethod.GET, PublishedKnowledgeSearchApi.PATH).access(
                                 AllAuthoritiesAuthorizationManager.hasAllAuthorities(
                                         "SCOPE_knowledge.membership.read", "SCOPE_knowledge.search.read"))

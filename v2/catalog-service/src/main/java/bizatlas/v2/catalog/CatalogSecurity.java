@@ -19,6 +19,7 @@ class CatalogSecurity {
                 .authorizeHttpRequests(request -> request
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/readiness").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/internal/v2/openapi").hasAuthority("SCOPE_openapi.read")
                         .requestMatchers(HttpMethod.GET, "/api/v2/catalog/**").hasAuthority("SCOPE_catalog.read")
                         .requestMatchers(HttpMethod.GET, "/internal/v2/catalog/reference/**").hasAuthority("SCOPE_catalog.read")
                         .anyRequest().denyAll())
