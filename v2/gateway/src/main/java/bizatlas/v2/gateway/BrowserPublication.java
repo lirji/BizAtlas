@@ -36,7 +36,7 @@ class BrowserPublication {
     private static final String ROOT = "/api/v2/knowledge/reference/releases";
     private static final String BROWSER_DETAIL = "/releases/{sequence}/knowledge/{id}/{version}";
     private static final String AUTHORITY_DETAIL = ROOT + "/{sequence}/read/{id}/{version}";
-    private static final Set<Integer> PUBLIC_STATUSES = Set.of(400, 401, 403, 404, 429, 503);
+    private static final Set<Integer> PUBLIC_STATUSES = Set.of(400, 401, 403, 404, 409, 429, 503);
     private final BrowserPreview browser;
     private final WebClient authority;
     private final WebClient reference;
@@ -91,6 +91,32 @@ class BrowserPublication {
                       ServerWebExchange exchange, OAuth2AuthenticationToken user) {
         return forward(exchange, user, reference.get().uri(builder -> builder.path(ReferenceReadRoutes.KNOWLEDGE_SEARCH)
                 .queryParam("q", "{q}").queryParam("limit", 25).build(sequence, q)));
+    }
+
+    /** 专题、精确发行和续页由同一个受限检索读取，继续复用搜索权限及配额。 */
+    @GetMapping("/releases/{sequence}/search-page")
+    Mono<Void> searchPage(@PathVariable String sequence, @RequestParam String q,
+                          @RequestParam(required = false) String topic, @RequestParam(required = false) String cursor,
+                          ServerWebExchange exchange, OAuth2AuthenticationToken user) {
+        return forward(exchange, user, reference.get().uri(builder -> builder.path(ReferenceReadRoutes.KNOWLEDGE_SEARCH_PAGE)
+                .queryParam("q", "{q}").queryParamIfPresent("topic", java.util.Optional.ofNullable(topic))
+                .queryParamIfPresent("cursor", java.util.Optional.ofNullable(cursor)).build(sequence, q)));
+    }
+
+    /** 从同一精确发行读取已授权的术语和当前可读的知识引用。 */
+    @GetMapping("/releases/{sequence}/terms")
+    Mono<Void> terms(@PathVariable String sequence, @RequestParam(required = false) String q,
+                     ServerWebExchange exchange, OAuth2AuthenticationToken user) {
+        return forward(exchange, user, authorityGet(builder -> {
+            var path = builder.path(ROOT + "/{sequence}/terms");
+            return q == null ? path.build(sequence) : path.queryParam("q", "{q}").build(sequence, q);
+        }));
+    }
+
+    @GetMapping("/releases/{sequence}/terms/{code}")
+    Mono<Void> term(@PathVariable String sequence, @PathVariable String code,
+                    ServerWebExchange exchange, OAuth2AuthenticationToken user) {
+        return forward(exchange, user, authority.get().uri(ROOT + "/{sequence}/terms/{code}", sequence, code));
     }
 
     @GetMapping(BROWSER_DETAIL)

@@ -73,6 +73,12 @@ V2 `/account` 通过 Authority 回读绑定主体的当前账号及个人、团�
 
 隔离 R81、Keycloak、Authority、Gateway、Resource、真实 PNG 及 Chromium 验证登录回跳、窄屏、退出、未绑定及异空间拒绝。注入审计失败后授权和策略修订一同回滚。同一 Cookie 和 Bearer 对精确成员与 PNG 依次返回 403、200、403，成功图像与原件摘要一致。撤销后重放原授权命令只返回原回执，个人及团队授权保留。运行日志 `.runtime/bizatlas-v2/business-closure/workspace-account/verify-final.log`，回执在 `r81-d473486b/`。 [账号配置](../../../v2/README.md)
 
+## 浏览器首页、全局搜索与术语
+
+启用 V2 知识读侧后，浏览器 `/` 从权威发行读取专题。`/search` 使用同源真实参考搜索，支持专题、指定发行、稳定续页及精确结果跳转。当前授权或查询条件变化导致游标失效时，页面提供重新查询。术语从所选发行的冻结词表读取，支持中文别名及全角英文输入，领域及知识链接保留确切发行和版本。
+
+独立 R81、Keycloak、Gateway、Authority、Elasticsearch 与 Chromium 验证了首页、精确结果、专题、续页、旧游标恢复、搜索 scope 及 390 像素布局。浏览器固定快照中「订单」为 670 条，电商专题 184 条。R81 和 R9 的五个术语及 13 个别名对照日常 V1，撤回后两次历史发行都移除对应知识链接。日志分别为 `.runtime/bizatlas-v2/business-closure/home-terminology-browser.log` 和 `terminology/authority.log`。 [同源知识读取](CONTRACTS.md#浏览器知识使用)
+
 ## 浏览器知识管理
 
 保留 V1 日常地址，V2 知识管理使用隔离前端端口和专用 OIDC 客户端。网关启用 `local-static,browser-preview` 及 `BIZATLAS_V2_WEB_GOVERNANCE_ENABLED=true`。设置同源回调、`BIZATLAS_V2_PRODUCTION_ORIGIN` 及已有 Authority 地址。生产服务使用隔离写库并开启草稿写入，知识权威使用独立治理库并开启治理和送审，设置 `BIZATLAS_V2_REVIEW_PRODUCTION_ORIGIN` 指向同一生产服务。

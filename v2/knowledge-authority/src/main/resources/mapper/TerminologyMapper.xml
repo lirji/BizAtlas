@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="bizatlas.v2.authority.infrastructure.TerminologyMapper">
+    <sql id="release">
+        FROM workspace w JOIN release_manifest m ON m.workspace_id=w.id
+    </sql>
+    <sql id="explore">
+        w.workspace_key='reference' AND m.channel='EXPLORE' AND m.sequence_no=#{sequence}
+    </sql>
+    <select id="terms" resultType="bizatlas.v2.authority.application.TerminologyStore$TermRow">
+        SELECT t.term_code AS code,d.term_code AS domain,d.label AS domainTitle,t.label,t.definition,a.display_alias AS displayAlias
+        <include refid="release"/>
+        JOIN taxonomy_term t ON t.taxonomy_id=m.taxonomy_id AND t.dimension='term'
+        LEFT JOIN taxonomy_term d ON d.id=t.domain_association_id AND d.taxonomy_id=t.taxonomy_id AND d.dimension='domain'
+        LEFT JOIN term_alias a ON a.term_id=t.id
+        WHERE <include refid="explore"/>
+        <if test="code != null">AND t.term_code=#{code}</if>
+        ORDER BY t.label,t.term_code,a.display_alias,a.normalized_alias
+    </select>
+    <!-- 词条引用登记稳定标识。版本与标题只能由选中发行的可读成员给出。 -->
+    <select id="related" resultType="bizatlas.v2.authority.application.TerminologyStore$Knowledge">
+        SELECT k.stable_id AS id,v.version_no AS version,v.title
+        <include refid="release"/>
+        JOIN release_card r ON r.manifest_id=m.id
+        JOIN knowledge_item k ON k.id=r.item_id AND k.workspace_id=w.id
+        JOIN knowledge_version v ON v.id=r.version_id AND v.item_id=k.id
+        WHERE <include refid="explore"/> AND v.state&lt;&gt;'WITHDRAWN' AND k.stable_id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+        ORDER BY k.stable_id
+    </select>
+</mapper>

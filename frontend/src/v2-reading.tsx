@@ -11,6 +11,8 @@ import { PublishedMedia, publishedResearchIllustration } from "./published-media
 import { PublishedDesignIndex } from "./v2-design-reference";
 import { IndustrySolutions, industrySolutionsHref } from "./v2-industry-solutions";
 import { V2MapModules } from "./v2-map-modules";
+import { V2HomePage, V2SearchPage } from "./v2-home-search";
+import { PublishedTerminology } from "./v2-terminology";
 import { ReadResult, useReading } from "./v2-reading-request";
 import { RevisionEntry, type DraftClassification } from "./v2-revision-source";
 import "./styles/workspaces.css";
@@ -551,8 +553,10 @@ export default function BrowserReading() {
   const { search, hash, state } = useLocation();
   return <div className="v2-reading">
     <header className="v2-reading-header"><nav aria-label="V2 工作空间">
-      <Link className="v2-reading-brand" to={readingEnabled ? "/map/atlas" : "/account"}><Icon name="atlas" />BizAtlas V2</Link>
-      {readingEnabled && <><Link to="/map/atlas">业务地图</Link>
+      <Link className="v2-reading-brand" to={readingEnabled ? "/" : "/account"}><Icon name="atlas" />BizAtlas V2</Link>
+      {readingEnabled && <><Link to="/search">搜索</Link>
+        <Link to="/terms">术语</Link>
+        <Link to="/map/atlas">业务地图</Link>
         <Link to="/design">产品设计</Link>
         {V2Planning && <Link to="/plan">系统规划</Link>}
         {V2AssistantHistory && <Link to="/assistant">业务助手</Link>}
@@ -562,6 +566,9 @@ export default function BrowserReading() {
     </nav></header>
     <main className="v2-reading-main">
       <Routes>
+        {readingEnabled && <Route path="/" element={<V2HomePage />} />}
+        {readingEnabled && <Route path="/search" element={<V2SearchPage />} />}
+        {readingEnabled && <Route path="/terms/:code?" element={<PublishedTerminology />} />}
         <Route path="/map" element={<Navigate replace to={{ pathname: "/map/atlas", search, hash }} state={state} />} />
         <Route path="/map/:topic" element={<MapScreen />} />
         <Route path="/domains/:code" element={<DomainScreen />} />

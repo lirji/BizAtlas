@@ -35,6 +35,7 @@ import org.springframework.web.reactive.function.server.ServerResponse;
 class ReferenceReadRoutes {
     static final String SEARCH = "/api/v2/search/reference/releases/{sequence}/modules";
     static final String KNOWLEDGE_SEARCH = "/api/v2/search/reference/releases/{sequence}/knowledge";
+    static final String KNOWLEDGE_SEARCH_PAGE = "/api/v2/search/reference/releases/{sequence}/knowledge-page";
     static final String GRAPH = "/api/v2/graph/reference/releases/{sequence}/path";
     static final String RELEASE_HEAD = "/api/v2/knowledge/reference/releases/head";
     static final String IMAGE = "/api/v2/resources/reference/releases/{sequence}/knowledge/{id}/{version}/images/{asset}";
@@ -80,7 +81,7 @@ class ReferenceReadRoutes {
                 .route("reference-search", route -> route.path(SEARCH).and().method(HttpMethod.GET)
                         .filters(filters -> protect(filters, "reference-search", FALLBACK))
                         .uri(upstream(environment, "bizatlas-v2-search", search)))
-                .route("reference-knowledge-search", route -> route.path(KNOWLEDGE_SEARCH).and().method(HttpMethod.GET)
+                .route("reference-knowledge-search", route -> route.path(KNOWLEDGE_SEARCH, KNOWLEDGE_SEARCH_PAGE).and().method(HttpMethod.GET)
                         .filters(filters -> limit(protect(filters, "reference-knowledge-search", FALLBACK), quotas.search(), searchSubject))
                         .metadata(RouteMetadataUtils.RESPONSE_TIMEOUT_ATTR, KNOWLEDGE_SEARCH_TIMEOUT_MS)
                         .uri(upstream(environment, "bizatlas-v2-search", search)))

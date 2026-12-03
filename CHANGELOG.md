@@ -4,6 +4,7 @@
 
 | 版本 | 变更入口 |
 | --- | --- |
+| V2.0 首页、全局搜索及术语 | [专题、发行续页、术语别名和精确跳转](docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#浏览器首页全局搜索与术语) |
 | V2.0 助手浏览器生成与停止 | [流式进度、所有人停止及持久化回放](docs/delivery/bizatlas-v2/ASSISTANT_VERIFICATION.md#v2-浏览器生成与停止) |
 | V2.0 工作台本机 AI 起草 | [许可输入、E0 待核、人工送审及回滚](docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#浏览器本机起草) |
 | V2.0 账号与参考空间权限 | [账号目录、读者授撤和资源权限复验](docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#浏览器账号与参考空间权限) |

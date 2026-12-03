@@ -159,6 +159,8 @@ Planning 在披露个人或团队项目时，将原调用者的令牌传给 Auth
 
 启用 `BIZATLAS_V2_WEB_READING_ENABLED=true` 时，同源网关在 `/api/v2/web/reading` 接受下列读取。网关把服务器会话持有的原用户令牌传给知识权威，经 `knowledge.membership.read` 和当前参考空间授权复核。响应禁止缓存。无会话返回 401，权限不足返回 403，不存在或不可披露的发行、专题和精确版本返回 404，权威或读取事务不可用时返回 503。
 
+`/releases/{sequence}/search-page` 要求搜索权限，接受关键词 `q`、可选专题 `topic` 和原查询返回的 `cursor`。旧游标与当前结果或授权不匹配时返回 409。`/releases/{sequence}/terms` 接受可选 `q`，`/terms/{code}` 取得该发行词条详情。术语列出冻结定义、别名及当前可读的精确知识链接。 [浏览器验收](LOCAL_RUNTIME.md#浏览器首页全局搜索与术语)
+
 | 浏览器路径 | 权威数据与返回 |
 | --- | --- |
 | `GET /maps/{topic}?release={sequence}` | `atlas` 返回该探索发行的专题索引。具体专题返回业务领域、能力层级、系统模块、流程和关联专题。缺省发行从权威头指针读取。能力节点的 `stableKey` 沿用原深链接标识。有知识引用的节点必须匹配精确清单，撤回节点与其子树隐藏。`flowOptions=true` 附带可读流程的类别和默认顺序 |
