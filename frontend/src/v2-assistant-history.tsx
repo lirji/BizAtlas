@@ -44,6 +44,7 @@ interface Answer {
   findings?: { kind?: string; text: string }[];
   knowledge?: { ref: { id: string; version: number }; title: string; summary: string }[];
   evidence?: { reference: ExactCitation; title: string; excerpt: string }[];
+  points?: { text: string; quote: string; reference: ExactCitation }[];
 }
 
 async function read<T>(path: string, init?: RequestInit): Promise<T> {
@@ -306,6 +307,14 @@ function citedKnowledge(id: string, version: number, sequence?: number) {
 function SavedAnswer({ answer }: { answer?: Answer | null }) {
   if (!answer) return <p>当前来源已不可用，此回合仅保留原问题。</p>;
   return <>
+    {answer.points?.length ? <>
+      <p><strong>助手解读</strong></p>
+      <ul className="v2-reading-list">{answer.points.map(({ reference, text, quote }) =>
+        <li key={`${reference.sequence}:${reference.knowledgeId}@${reference.version}:${quote}`}>
+          <p>{text}</p>
+          <Link to={citedKnowledge(reference.knowledgeId, reference.version, reference.sequence)}><q>{quote}</q></Link>
+        </li>)}</ul>
+    </> : null}
     {answer.findings?.map((finding, index) => typeof finding.text === "string" && <RichText key={index} text={finding.text} />)}
     {answer.knowledge?.length ? <ul className="v2-reading-list">{answer.knowledge.map((item) =>
       <li key={`${item.ref.id}@${item.ref.version}`}>

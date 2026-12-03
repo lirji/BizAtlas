@@ -97,13 +97,27 @@ V2 `/assistant` 工作区启用 `VITE_BIZATLAS_V2_READING`、`VITE_BIZATLAS_V2_A
 
 ## 模型工具调用
 
-应用以 Spring AI 原生工具定义请求本机 Ollama 选择，只执行一次已获准的实际读取。图谱路径、确定性计算复用同一份 MCP 用例，知识搜索和项目修订使用原有服务契约和调用者 JWT。模型结果约束为允许列表内的名称及必需参数。实测模型选择 R81 知识检索并回读四条精确版本。缺少工具入口 scope 返回 403，选择无权项目工具返回 400，要求删除知识返回 `NEEDS_INPUT`。自动测试覆盖重复键、批量及未知工具。模型选择其他三个业务工具的端到端验收仍待补。 [Spring AI 工具](https://docs.spring.io/spring-ai/reference/api/tools.html)
+应用以 Spring AI 原生工具定义请求本机 Ollama 选择，只执行一次已获准的实际读取。图谱路径、确定性计算复用同一份 MCP 用例，知识搜索和项目修订使用原有服务契约和调用者 JWT。模型结果约束为允许列表内的名称及必需参数。实测模型选择 R81 知识检索并回读四条精确版本。缺少工具入口 scope 返回 403，选择无权项目工具返回 400，要求删除知识返回 `NEEDS_INPUT`。自动测试覆盖重复键、批量及未知工具。 [Spring AI 工具](https://docs.spring.io/spring-ai/reference/api/tools.html)
+
+隔离 R81 数据恢复后，真实 Qwen3 经 Gateway 选择图谱、规划和公式工具。Neo4j 回读 R81 PLM 至 BOM 的两跳精确路径，MySQL 规划服务回读当前所有人在 R67 项目中的第 1 次修订，R81 确定性公式计算计划 75 除以可用产能 120 得 62.5%。缺工具 scope 返回 403，超长输入返回 400。回执在 `.runtime/bizatlas-v2/business-closure/assistant-answer/{tools-14f3f253,formula-8174d0f0}/receipt.json`。浏览器综合问答的多工具编排和全角色业务验收仍待完成。
 
 ## V2 浏览器生成与停止
 
 `/assistant` 使用私有会话的流式生成。浏览器在权限及生成结果复核期间仅收到阶段，最终收到已保存回合。停止先写入该回合的终态，本实例中断活动执行。原命令重放停止成功，停止后的同一回合 UUID 无法生成，已保存回合继续可读。
 
 隔离 R81、Keycloak、Gateway、Authority、Assistant、Elasticsearch、真实 Ollama 和 Chromium 验证中文进度、实时停止、缺 CSRF 和异主拒绝。停止后可修改问题并提交。真实本机续问成功保存一个回合，原键重放和刷新均读回同一结果。SQL 核对一条 `CANCELLED`、一条 `SAVED` 及 17 条回合记录。模型回执为 `INSUFFICIENT_EVIDENCE`，仍按既有业务答案指标验收。日志为 `.runtime/bizatlas-v2/business-closure/assistant-history/stream-and-home-final.log` 的流式部分。
+
+### 带原文的业务解读
+
+本机问答可在隔离环境用 `BIZATLAS_V2_ASSISTANT_BUSINESS_POINTS_ENABLED=true` 验证，默认关闭。模型一次生成最多两个业务要点，并从候选摘录选择有编号的连续原文。服务端按所选编号回填同发行原文及精确引用。角色校验、最终来源复查、保存、重放和撤回沿既有会话契约。页面将原文链接到对应发行和知识版本。缺少合格解读时继续交付可读证据；外部模型沿当前取证契约。
+
+隔离 Chromium 在桌面和 390px 宽度显示 R81「APS 排程负荷率怎样计算」的真实 Ollama 解读和精确原文。键盘可聚焦，刷新及原键重放回读同一回合。撤回其中一条来源后，服务端隐藏该回答，页面保留原问题。真实 Keycloak 核对异主、只读和缺 CSRF 拒绝，SQL 保留 16 个旧回合，新增一条成功回合及一条取消终态。模型给出了正确公式，也附带了一段无关试排内容。回执及截图在 `.runtime/bizatlas-v2/business-closure/assistant-answer/browser-e62b16f3/`。
+
+评估脚本核对解读引用是否来自已选证据、原文是否连续匹配。使用 `--include-answer-points` 保存可人工复核的解读文字、原文及精确引用。精确匹配证明引用可定位，业务答案是否覆盖问题、保留适用条件及计算正确性需逐题复核。 [评估脚本](../../../v2/scripts/evaluate-reference-answers.py)
+
+真实 R81、Gateway、Search、Elasticsearch、MySQL Authority 与本机 `qwen3:8b` 复跑既有 3 题。预定证据命中 3/3，全部预定证据选齐 2/3，3/3 生成了可定位原文的解读，样本 p95 为 17.950 秒。完整业务答案人工核对为 0/3。领退料和直接维修成本算对 5 件、430.50 元，遗漏生产验收条件。退料差异题未正确处理超退。模型成本题写出算式，未算出 0.02068 元或处理结果未知的重试。逐题回执 `.runtime/bizatlas-v2/business-closure/assistant-answer/quality-2b3a8718/existing.json`。
+
+隔离 MySQL 恢复后，用当前显式启用的制品重跑四道独立留出。预定证据在检索前四、助手引用中均为 0/4，HTTP 错误为零，样本 p95 为 16.950 秒。三题生成了可定位原文的解读，人工核对四题均未完整回答。机床报修题返回证据不足，跨部门审批题遗漏组织变更时的授权依据，线索题引入无关合同内容，备件退料题引用无关团购口径。逐题回执 `.runtime/bizatlas-v2/business-closure/assistant-answer/holdout-96857e1f/independent.json`。本机解读继续默认关闭。
 
 ## 浏览器取证迁移
 

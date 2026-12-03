@@ -14,25 +14,41 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.ObjectMapper;
 
-/** 以当前用户召回精确候选，模型选择证据，输出只使用二次核对的权威文本。 */
+/** 以当前用户召回精确候选。模型解读绑定权威原文和引用，披露前复验全部输入证据。 */
 final class ReferenceAnswer {
-    private static final String PROMPT = "reference-search-evidence-v1";
+    private static final String EVIDENCE_PROMPT = "reference-search-evidence-v1";
+    private static final String ANSWER_PROMPT = "reference-business-answer-v1";
+    private static final String BUSINESS_POINTS_ENABLED = "BIZATLAS_V2_ASSISTANT_BUSINESS_POINTS_ENABLED";
     private static final int MAX_RESULTS = 4;
+    private static final int MAX_SELECTED = 3;
+    private static final int MAX_POINTS = 2;
+    private static final int MAX_POINT_LENGTH = 100;
+    private static final int MIN_QUOTE_LENGTH = 8;
     private static final Duration EVIDENCE_TIMEOUT = Duration.ofSeconds(10);
     static final int MAX_QUERY_LENGTH = 128;
     private static final ObjectMapper JSON = new ObjectMapper();
-    private static final Map<String, Object> SCHEMA = Map.of("type", "object", "additionalProperties", false,
-            "required", List.of("positions"), "properties", Map.of("positions", Map.of("type", "array", "maxItems", 3,
-                    "items", Map.of("type", "integer", "minimum", 1, "maximum", MAX_RESULTS))));
+    private static final Map<String, Object> POSITION = Map.of("type", "integer", "minimum", 1, "maximum", MAX_RESULTS);
+    private static final Map<String, Object> POSITIONS = Map.of("type", "array", "maxItems", MAX_SELECTED, "items", POSITION);
+    private static final Map<String, Object> EVIDENCE_SCHEMA = Map.of("type", "object", "additionalProperties", false,
+            "required", List.of("positions"), "properties", Map.of("positions", POSITIONS));
+    private static final Map<String, Object> POINT = Map.of("type", "object", "additionalProperties", false,
+            "required", List.of("position", "text", "quoteNumber"), "properties", Map.of("position", POSITION,
+                    "text", Map.of("type", "string", "maxLength", MAX_POINT_LENGTH),
+                    "quoteNumber", Map.of("type", "integer", "minimum", 1)));
+    private static final Map<String, Object> ANSWER_SCHEMA = Map.of("type", "object", "additionalProperties", false,
+            "required", List.of("positions", "points"), "properties",
+            Map.of("positions", POSITIONS, "points", Map.of("type", "array", "maxItems", MAX_POINTS, "items", POINT)));
 
     private ReferenceAnswer() {}
 
@@ -82,7 +98,7 @@ final class ReferenceAnswer {
             var candidates = search(sequence, query, token, client, search,
                     rerank ? RerankProvider.CANDIDATE_LIMIT : MAX_RESULTS);
             if (candidates.isEmpty()) {
-                return new Receipt(sequence, PROMPT, Status.INSUFFICIENT_EVIDENCE, List.of(), null);
+                return new Receipt(sequence, EVIDENCE_PROMPT, Status.INSUFFICIENT_EVIDENCE, List.of(), null, List.of());
             }
             var references = rerank && candidates.size() > MAX_RESULTS
                     ? RerankProvider.top(query, candidates, client,
@@ -90,20 +106,28 @@ final class ReferenceAnswer {
                     : candidates.stream().limit(MAX_RESULTS).toList();
             var original = evidence(sequence, references, token, client, authority, EVIDENCE_TIMEOUT);
             progress.update(Stage.SELECTING_EVIDENCE);
-            var model = AssistantModel.forAnswer(client, JSON, externalAuthorized, streaming, recordUsage);
+            // 引用匹配与完整答案质检分别验收，部署侧须显式启用本机解读。
+            boolean businessPoints = Boolean.parseBoolean(System.getenv(BUSINESS_POINTS_ENABLED));
+            var model = AssistantModel.forAnswer(client, JSON, externalAuthorized, streaming, businessPoints, recordUsage);
+            boolean localAnswer = businessPoints && model instanceof LocalIntentModel;
+            String prompt = localAnswer ? ANSWER_PROMPT : EVIDENCE_PROMPT;
+            var quotes = localAnswer ? original.stream().map(ReferenceAnswer::sourceQuotes).toList() : List.<List<String>>of();
             // 只向模型传有界标题、摘要和本轮编号。令牌、检索回执和权威候选留在执行端。
             var excerpts = new ArrayList<Map<String, Object>>();
             for (int index = 0; index < original.size(); index++) {
                 var item = original.get(index);
-                excerpts.add(Map.of("number", index + 1, "title", item.path("title").asText(), "excerpt", item.path("excerpt").asText()));
+                String title = item.path("title").asText();
+                excerpts.add(localAnswer ? Map.of("number", index + 1, "title", title, "quotes", quotes.get(index))
+                        : Map.of("number", index + 1, "title", title, "excerpt", item.path("excerpt").asText()));
             }
             Map<String, ?> promptInput = previous.isEmpty() ? Map.of("question", question, "candidates", excerpts)
                     : Map.of("question", question, "previousQuestions", previous, "candidates", excerpts);
-            var completion = model.structured(ReferenceAssistant.prompt(PROMPT), JSON.writeValueAsString(promptInput), SCHEMA);
+            var completion = model.structured(ReferenceAssistant.prompt(prompt), JSON.writeValueAsString(promptInput),
+                    localAnswer ? ANSWER_SCHEMA : EVIDENCE_SCHEMA);
             if (model instanceof LocalIntentModel) {
                 recordUsage.accept(completion.usage());
             }
-            var positions = selected(completion.json(), original.size());
+            var positions = selected(completion.json(), original.size(), localAnswer);
             progress.update(Stage.VERIFYING_SOURCES);
             try {
                 // 等待模型期间可能撤回或失权。披露前重查完整候选，以保证最终文本仍来自同一权威回执。
@@ -121,8 +145,9 @@ final class ReferenceAnswer {
                 return new Context(item.path("reference"), item.path("title").asText(), item.path("excerpt").asText(),
                         item.path("truncated").asBoolean());
             }).toList();
-            return new Receipt(sequence, PROMPT, returned.isEmpty() ? Status.INSUFFICIENT_EVIDENCE : Status.REFERENCES,
-                    returned, completion.usage());
+            var points = localAnswer ? verifiedPoints(completion.json().path("points"), positions, original, quotes) : List.<AnswerPoint>of();
+            return new Receipt(sequence, prompt, returned.isEmpty() ? Status.INSUFFICIENT_EVIDENCE : Status.REFERENCES,
+                    returned, completion.usage(), points);
         }
     }
 
@@ -183,9 +208,10 @@ final class ReferenceAnswer {
         return id + "@" + version;
     }
 
-    private static List<Integer> selected(JsonNode value, int candidates) throws IOException {
+    private static List<Integer> selected(JsonNode value, int candidates, boolean localAnswer) throws IOException {
         var positions = value.path("positions");
-        if (value.size() != 1 || !positions.isArray() || positions.size() > 3) {
+        int allowedFields = localAnswer && value.has("points") ? 2 : 1;
+        if (value.size() != allowedFields || !positions.isArray() || positions.size() > MAX_SELECTED) {
             throw new InfrastructureException(ModelErrorCode.EVIDENCE_SELECTION_INVALID);
         }
         var result = new ArrayList<Integer>();
@@ -197,6 +223,40 @@ final class ReferenceAnswer {
             result.add(position);
         }
         return result;
+    }
+
+    /** 用连续原文生成可选片段，保留字词及标点。向模型传编号，避免重写引用。 */
+    static List<String> sourceQuotes(JsonNode evidence) {
+        return Arrays.stream(evidence.path("excerpt").asText().split("(?<=[。！？；])|\\R"))
+                .map(String::strip)
+                .filter(quote -> quote.codePointCount(0, quote.length()) >= MIN_QUOTE_LENGTH)
+                .distinct()
+                .toList();
+    }
+
+    /** 模型只能引用已选证据的连续原文。解读结构或编号不合格时，保留既有权威证据。 */
+    static List<AnswerPoint> verifiedPoints(JsonNode points, List<Integer> selected, List<JsonNode> evidence,
+                                            List<List<String>> quotes) {
+        if (!points.isArray() || points.size() > MAX_POINTS) {
+            return List.of();
+        }
+        var result = new ArrayList<AnswerPoint>();
+        var used = new HashSet<List<Integer>>();
+        for (var point : points) {
+            var position = point.path("position");
+            var quoteNumber = point.path("quoteNumber");
+            int index = position.asInt(0);
+            int quoteIndex = quoteNumber.asInt(0);
+            var text = point.path("text").asText("").strip();
+            if (point.size() != 3 || !position.isIntegralNumber() || !position.canConvertToInt()
+                    || !selected.contains(index) || !quoteNumber.isIntegralNumber() || !quoteNumber.canConvertToInt()
+                    || quoteIndex < 1 || quoteIndex > quotes.get(index - 1).size() || !used.add(List.of(index, quoteIndex))
+                    || !point.path("text").isTextual() || text.isEmpty() || text.codePointCount(0, text.length()) > MAX_POINT_LENGTH) {
+                return List.of();
+            }
+            result.add(new AnswerPoint(text, quotes.get(index - 1).get(quoteIndex - 1), evidence.get(index - 1).path("reference")));
+        }
+        return List.copyOf(result);
     }
 
     private static HttpRequest.Builder request(URI endpoint, String token) {
@@ -230,5 +290,8 @@ final class ReferenceAnswer {
     enum Stage { SEARCHING, SELECTING_EVIDENCE, VERIFYING_SOURCES }
     interface ProgressSink { void update(Stage state) throws IOException; }
     record Context(JsonNode reference, String title, String excerpt, boolean truncated) {}
-    record Receipt(long sequence, String promptVersion, Status status, List<Context> evidence, LocalIntentModel.Usage model) {}
+    /** 解读和原文分别保留，精确引用只从复验过的权威候选生成。 */
+    record AnswerPoint(String text, String quote, JsonNode reference) {}
+    record Receipt(long sequence, String promptVersion, Status status, List<Context> evidence, LocalIntentModel.Usage model,
+                   @JsonInclude(JsonInclude.Include.NON_EMPTY) List<AnswerPoint> points) {}
 }

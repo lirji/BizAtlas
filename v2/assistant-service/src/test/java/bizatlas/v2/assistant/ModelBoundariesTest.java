@@ -44,6 +44,26 @@ class ModelBoundariesTest {
     }
 
     @Test
+    void onlyReturnsAnswerPointsWithExactSupportFromSelectedEvidence() {
+        var source = json.readTree("""
+                {"reference":{"knowledgeId":"fixture.aps.capacity","version":1,"sequence":81},
+                 "excerpt":"仅纳入已确认的可用产能。按资源和班次分别核对计划负荷。"}
+                """);
+        var accepted = json.readTree("""
+                [{"position":1,"text":"核算时采用已确认的可用产能。","quoteNumber":1}]
+                """);
+        var quotes = List.of(ReferenceAnswer.sourceQuotes(source));
+        var point = ReferenceAnswer.verifiedPoints(accepted, List.of(1), List.of(source), quotes).getFirst();
+        assertEquals(source.path("reference"), point.reference());
+        assertEquals("仅纳入已确认的可用产能。", point.quote());
+        assertTrue(ReferenceAnswer.verifiedPoints(accepted, List.of(), List.of(source), quotes).isEmpty());
+        assertTrue(ReferenceAnswer.verifiedPoints(json.readTree(accepted.toString().replace("\"quoteNumber\":1", "\"quoteNumber\":3")),
+                List.of(1), List.of(source), quotes).isEmpty());
+        assertTrue(ReferenceAnswer.verifiedPoints(json.readTree("[" + accepted.get(0) + "," + accepted.get(0) + "]"),
+                List.of(1), List.of(source), quotes).isEmpty());
+    }
+
+    @Test
     void neverExecutesMultipleOrUnregisteredToolsAndRejectsDuplicateInput() {
         var allowed = List.of(AssistantReadTools.ReadTool.SEARCH);
         var query = new AssistantMessage.ToolCall("one", "function", "search_reference_knowledge", "{\"query\":\"库存\"}");

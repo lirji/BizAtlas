@@ -26,12 +26,16 @@ import org.springframework.core.retry.RetryPolicy;
 import org.springframework.core.retry.RetryTemplate;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
+import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 /** 只调用已登记且实际安装的本机模型，访问凭据留在目录调用侧。 */
 final class LocalIntentModel implements AssistantModel {
     private static final Set<String> LOCAL_MODELS = Set.of("qwen3:8b", "llama3.1:latest");
+    private static final Duration MODEL_TIMEOUT = Duration.ofSeconds(40);
+    private static final int ANSWER_OUTPUT_TOKENS = 256;
+    private static final int ANSWER_CONTEXT_TOKENS = 4096;
     private final ObjectMapper json;
     private final OllamaChatModel client;
     private final String model;
@@ -41,7 +45,13 @@ final class LocalIntentModel implements AssistantModel {
 
     LocalIntentModel(HttpClient transport, URI origin, ObjectMapper json) throws Exception {
         this(transport, origin, json, System.getenv().getOrDefault("BIZATLAS_V2_AI_MODEL", "qwen3:8b"),
-                Duration.ofSeconds(40), 48, 2048);
+                MODEL_TIMEOUT, 48, 2048);
+    }
+
+    /** 业务解读在单次调用预算内生成短句及原文。分类和工具沿用各自预算。 */
+    static LocalIntentModel forBusinessAnswer(HttpClient transport, URI origin, ObjectMapper json) throws Exception {
+        return new LocalIntentModel(transport, origin, json, System.getenv().getOrDefault("BIZATLAS_V2_AI_MODEL", "qwen3:8b"),
+                MODEL_TIMEOUT, ANSWER_OUTPUT_TOKENS, ANSWER_CONTEXT_TOKENS);
     }
 
     /** 实验能力单独限定模型和调用预算，常规问答仍使用原配置。 */
@@ -104,7 +114,9 @@ final class LocalIntentModel implements AssistantModel {
     public Completion structured(String prompt, String input, Object format) {
         var result = client.call(new Prompt(List.of(new SystemMessage(prompt), new UserMessage(input)),
                 options().format(format).build()));
-        var value = json.readTree(result.getResult().getOutput().getText());
+        var value = json.reader().with(DeserializationFeature.FAIL_ON_READING_DUP_TREE_KEY)
+                .with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+                .readTree(result.getResult().getOutput().getText());
         if (value == null || !value.isObject()) {
             throw new SystemException(ModelErrorCode.STRUCTURED_OUTPUT_INVALID);
         }

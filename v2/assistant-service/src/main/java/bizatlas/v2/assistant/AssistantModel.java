@@ -1,5 +1,6 @@
 package bizatlas.v2.assistant;
 
+import java.net.URI;
 import java.net.http.HttpClient;
 import java.util.function.Consumer;
 
@@ -20,18 +21,26 @@ interface AssistantModel {
     }
 
     static AssistantModel forAnswer(HttpClient transport, ObjectMapper json, boolean externalAuthorized,
-                                    boolean streaming, Consumer<LocalIntentModel.Usage> recordUsage) throws Exception {
+                                    boolean streaming, boolean businessPoints,
+                                    Consumer<LocalIntentModel.Usage> recordUsage) throws Exception {
         var provider = System.getenv().getOrDefault("BIZATLAS_V2_ASSISTANT_MODEL_PROVIDER", "ollama");
         return switch (provider) {
-            case "ollama" -> local(transport, json);
+            case "ollama" -> localAnswer(transport, json, businessPoints);
             case "deepseek" -> externalAuthorized
-                    ? DeepSeekAssistantModel.create(transport, json, streaming, recordUsage) : local(transport, json);
+                    ? DeepSeekAssistantModel.create(transport, json, streaming, recordUsage) : localAnswer(transport, json, businessPoints);
             default -> throw new ValidationException(ModelErrorCode.PROVIDER_CONFIGURATION_INVALID);
         };
     }
 
+    private static LocalIntentModel localAnswer(HttpClient transport, ObjectMapper json, boolean businessPoints) throws Exception {
+        return businessPoints ? LocalIntentModel.forBusinessAnswer(transport, ollamaOrigin(), json) : local(transport, json);
+    }
+
     static LocalIntentModel local(HttpClient client, ObjectMapper json) throws Exception {
-        return new LocalIntentModel(client,
-                ReferenceAssistant.localOrigin("BIZATLAS_V2_AI_OLLAMA_ORIGIN", "http://127.0.0.1:11434"), json);
+        return new LocalIntentModel(client, ollamaOrigin(), json);
+    }
+
+    private static URI ollamaOrigin() {
+        return ReferenceAssistant.localOrigin("BIZATLAS_V2_AI_OLLAMA_ORIGIN", "http://127.0.0.1:11434");
     }
 }
