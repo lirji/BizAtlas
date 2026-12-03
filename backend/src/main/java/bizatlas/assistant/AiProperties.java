@@ -3,7 +3,15 @@ package bizatlas.assistant;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
 
-/** 维持原模型环境变量和配置键，统一绑定供应方、凭据及调用预算。 */
+/**
+ * 统一 V1 模型接入开关、供应方连接和请求预算，沿用运行环境提供的原配置键。
+ *
+ * @param provider 启用的供应方，默认关闭模型
+ * @param allowExternal 部署方是否允许外部供应方。场景仍可要求当前请求明确确认
+ * @param timeoutSeconds 单次调用等待上限，单位为秒
+ * @param concurrency 同时执行的模型调用上限
+ * @param taskEvidenceEnabled 是否允许按业务任务扩展检索证据
+ */
 @ConfigurationProperties("bizatlas.ai")
 public record AiProperties(
         @DefaultValue("OFF") String provider,

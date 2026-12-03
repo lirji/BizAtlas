@@ -48,6 +48,7 @@ class ResourceApi {
         if (digest == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
+        // 内容摘要是内部对象地址。存储读出后还需复核知识版本和用途，以覆盖读取期间的撤回或撤权。
         var image = storage.read(digest);
         if (!access.mayRead(key, token)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);

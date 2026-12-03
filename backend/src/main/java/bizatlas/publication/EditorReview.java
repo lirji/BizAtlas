@@ -133,6 +133,7 @@ class EditorReview {
             };
             if (requested.code.equals(review.status())) return new Change(project(space, review), false);
             switch (command.action()) {
+                // 按自然人要求外部素材独立复核，避免同一人更换账号后批准自己的许可判断。
                 case APPROVE -> {
                     if (images(space, review).stream().anyMatch(i -> Reuse.LICENSED.code.equals(i.reuse()))
                             && review.authorPerson().equals(fence.actor(login).personKey())) {
@@ -169,6 +170,10 @@ class EditorReview {
 
     private record Change(Review review, boolean visibility) {}
 
+    /**
+     * 将批准的冻结稿安装到新的探索清单。调用方持有披露写锁。
+     * 在线知识修订沿用原标识并校验当前基准。文件发行的起草来源仍保留，编辑候选使用独立标识。
+     */
     private void release(long space, long actor, String login, ReviewMapper.ReviewRow review, String reason) {
         if (!Status.APPROVED.code.equals(review.status())) throw ApiError.reviewConflict();
         var head = atlas.exploreHead(space);
@@ -189,6 +194,7 @@ class EditorReview {
         long version = 1;
         if (item != null) {
             var current = reviews.currentMember(headId, item);
+            // 编辑期间可能已有另一修订发行。过期的在线基准需要重新核对，避免覆盖新的当前成员。
             if (base != null && stable.equals(base.id()) && (current == null || number(current, "version") != base.version())) {
                 throw ApiError.changed();
             }

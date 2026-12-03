@@ -150,6 +150,10 @@ class ContentTasks {
                 .path("topics").path(topic).path("domains").has(domain)) throw ApiError.invalid(PublicationErrorCode.TASK_CLASSIFICATION);
     }
 
+    /**
+     * 从当前负责人的研究任务生成编辑草稿。模型调用在数据库事务之外执行。
+     * 返回后重新检查策略修订和任务状态，再在同一事务保存草稿并登记交付进度。
+     */
     Task generate(String login, String workspace, long id, Generate input) {
         if (input == null || input.topic() == null || input.domain() == null || input.material() != null && input.material().length() > 5000) {
             throw ApiError.invalid(PublicationErrorCode.TASK_GENERATION_INPUT);
@@ -198,6 +202,7 @@ class ContentTasks {
             if (current.draftId() != null) return project(current);
             String draft = UUID.randomUUID().toString();
             editor.save(login, workspace, draft, new DraftEditor.Save(0, null, pending));
+            // 草稿保存与任务回填必须同时成功，失败时让外层事务回滚，避免产生无归属草稿。
             if (tasks.finish(space, actor, id, draft) != 1) throw ApiError.changed();
             return project(require(space, actor, id));
         }, ignored -> false);

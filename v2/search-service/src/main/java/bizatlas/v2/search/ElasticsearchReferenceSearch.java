@@ -128,7 +128,10 @@ class ElasticsearchReferenceSearch implements SearchProvider {
         }
     }
 
-    /** 在当前中文向量质量下保留前两条词法结果，再用名次融合补召回。 */
+    /**
+     * 保留前两条词法候选，再根据各路名次融合其余结果。词法权重是向量的两倍。
+     * 名次融合避免直接比较词法分数与向量相似度，并用模块键稳定处理同分。
+     */
     private static List<String> fuse(List<String> lexical, List<String> vector, int limit) {
         Map<String, Double> scores = new HashMap<>();
         for (int rank = 0; rank < lexical.size(); rank++) {

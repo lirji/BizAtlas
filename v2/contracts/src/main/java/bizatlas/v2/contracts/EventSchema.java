@@ -46,6 +46,7 @@ public enum EventSchema {
         if (payload == null || payload.length == 0 || payload.length > maxBytes) {
             throw invalid();
         }
+        // 先完成严格解析再做 Schema 校验，防止重复键覆盖已经审定的事件身份字段。
         var node = json.reader().with(DeserializationFeature.FAIL_ON_READING_DUP_TREE_KEY)
                 .with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS).readTree(payload);
         if (node == null || !schema.validate(node).isEmpty()) {

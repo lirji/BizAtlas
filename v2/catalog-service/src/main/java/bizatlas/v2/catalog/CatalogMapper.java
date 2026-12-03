@@ -11,6 +11,7 @@ interface CatalogMapper {
     /** 发行已安装但模块缺失时保留发行行，允许读取层区分尚未安装的发行。 */
     CatalogEntry find(@Param("sequence") int sequence, @Param("moduleKey") String moduleKey);
 
+    /** 按同一发行及摘要召回模块键，SQL 以标题权重和稳定键约束有限候选的顺序。 */
     List<String> candidateKeys(@Param("sequence") int sequence, @Param("digest") String digest,
                                @Param("topic") String topic, @Param("patterns") List<String> patterns,
                                @Param("limit") int limit);

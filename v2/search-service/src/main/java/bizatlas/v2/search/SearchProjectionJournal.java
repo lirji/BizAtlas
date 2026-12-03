@@ -41,6 +41,7 @@ final class SearchProjectionJournal {
         store("dead-" + failure.failureId(), failure);
     }
 
+    /** 使用 ES 创建语义保存回执，冲突时回读内容识别同一事件重放及异参冲突。 */
     private void store(String id, Object receipt) throws IOException, InterruptedException {
         byte[] bytes = json.writeValueAsBytes(receipt);
         var request = request("_create/" + id).header("Content-Type", "application/json")

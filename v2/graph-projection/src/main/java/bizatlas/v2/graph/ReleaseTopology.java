@@ -116,6 +116,7 @@ final class ReleaseTopology {
                     SET m.epoch=m.epoch
                     RETURN m.epoch AS epoch,m.digest AS digest,m.nodeCount AS nodes,m.edgeCount AS edges
                     """, values).single();
+            // 迟到事件可结束消费，但不能让已安装发行切回更早的策略修订。
             long previousEpoch = prior.get("epoch").asLong();
             if (previousEpoch >= graph.epoch()) {
                 if (previousEpoch == graph.epoch() && !graph.digest().equals(prior.get("digest").asString())) {
@@ -141,6 +142,7 @@ final class ReleaseTopology {
                     MERGE (a)-[r:GOVERNED_REFERENCE_RELATION {ref:row.ref}]->(b)
                     RETURN count(r) AS edges
                     """, values).single().get("edges").asInt();
+            // 缺失端点会让 Cypher 跳过该边。计数回执符合清单后才允许切换当前拓扑代。
             if (nodes != graph.nodes().size() || edges != graph.edges().size()) {
                 throw new SystemException(GraphErrorCode.TOPOLOGY_COUNT_MISMATCH);
             }

@@ -49,6 +49,7 @@ class LuceneReferenceSearch implements SearchProvider, AutoCloseable {
             for (var module : snapshot.modules()) {
                 var document = new Document();
                 document.add(new StringField(KEY, module.key(), Field.Store.YES));
+                // 相同分数按稳定模块键排序，避免重建索引后候选顺序随文档内部编号变化。
                 document.add(new SortedDocValuesField(KEY, new BytesRef(module.key())));
                 document.add(new StringField(TOPIC, module.topic(), Field.Store.NO));
                 document.add(new TextField(TITLE, module.title(), Field.Store.NO));

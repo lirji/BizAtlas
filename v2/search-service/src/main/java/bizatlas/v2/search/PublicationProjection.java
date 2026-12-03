@@ -95,6 +95,7 @@ final class PublicationProjection {
         return event;
     }
 
+    /** 正文只能由权威回执生成。索引已有精确撤回墓碑时，迟到的发布保持该失效结果。 */
     private void publish(HttpClient client, Event event) throws IOException, InterruptedException {
         try {
             save(client, event, fetch(client, event));

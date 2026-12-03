@@ -54,6 +54,7 @@ final class S3StorageProvider implements StorageProvider {
         }
     }
 
+    /** 先验证对象的登记摘要和媒体类型，再用实际字节校验内容地址。 */
     @Override
     public ReferenceImage read(String digest) throws IOException {
         var key = PREFIX + ReferenceImage.pathKey(digest);

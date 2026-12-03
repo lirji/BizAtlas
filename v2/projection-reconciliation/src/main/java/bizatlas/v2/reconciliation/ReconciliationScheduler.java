@@ -44,6 +44,7 @@ class ReconciliationScheduler {
         executor.setAccessToken(SearchReconciliation.required("BIZATLAS_V2_XXL_ACCESS_TOKEN"));
         executor.setLogPath(SearchReconciliation.required("BIZATLAS_V2_XXL_LOG_PATH"));
         executor.setLogRetentionDays(7);
+        // 生产执行路径只使用随制品交付的处理器，调度后台不能替换为运行时脚本。
         executor.setGlueEnabled(false);
         return executor;
     }

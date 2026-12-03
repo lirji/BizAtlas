@@ -149,6 +149,7 @@ public class GovernanceRelay {
         return reason.strip();
     }
 
+    /** 在短事务中领取待发送事件，将临时令牌用作发送回执和重试登记的所有权凭证。 */
     private Claim claim() {
         return transaction.execute(status -> {
             var event = mapper.ready();
@@ -171,6 +172,7 @@ public class GovernanceRelay {
                 producer.start();
             }
             sendMessage(producer, message);
+            // Broker 应答与数据库确认是两个步骤。租约失效时不能由旧发送者覆盖新领取状态。
             if (mapper.confirm(event.eventId(), claim.token()) != 1) {
                 throw new SystemException(GovernanceRelayErrorCode.LEASE_LOST_AFTER_CONFIRMATION);
             }
