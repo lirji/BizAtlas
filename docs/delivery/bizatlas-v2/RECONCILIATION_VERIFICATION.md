@@ -62,6 +62,14 @@ Search 与 Graph 的 `consume-publication [轮数]`、`consume-withdrawal [轮�
 
 实际 RocketMQ 在权威返回 503 时，Search 和 Graph 撤回组均保留在位点 0，队列尾为 6。使用原组恢复后均追至 6。三个 ES 墓碑均为物理版本 2，三个 Neo4j 失效标记及各自 Inbox 均已落库。额外重投旧撤回及迟到的首次发布后，发布组均追至 8，墓碑未恢复正文，Neo4j 失效标记仍为三条。回执保存于 `.runtime/bizatlas-v2/l5-specialty-governance-rounds-retry/receipt.json`，同目录保留命令及 Broker 原始回执。部署并行改写同一路径的第一次迟到重验失败，最终重验固定制品副本并续用原 Broker 位点。治理死信回放、缓存和 AI 订阅、HTTP/MQ 全追踪，以及持续高并发对账仍需验收。
 
+## 治理死信与权威原事件回放
+
+Search 启用独立 Elasticsearch 日志索引后，先登记事件声明，再处理投影，完成后追加持久回执。Neo4j 沿用原投影事务及 Inbox，另行持久化解码失败。两个消费者按消费组、主题、Broker、队列和物理位点派生死信键，只保留已校验的事件 UUID、错误编码与正文摘要。只有成功落库的解码失败可确认位点。权威、事务和网络异常留在原消费路径。Search 回执索引使用创建语义和内容复核，重复确认复用同一记录。 [RocketMQ 消费重试](https://rocketmq.apache.org/docs/featureBehavior/10consumerretrypolicy/) · [Elasticsearch 创建操作](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-create)
+
+真实 RocketMQ 5.5.1、MySQL 8.4、Elasticsearch 9.4.8 及 Neo4j 5.26.34 通过撤回演练。旧制品先提交位点 1，新制品复用同一消费组进到 2。随后在旧 Tag 上送入未知 `.v2` 正文，搜索日志索引无写权限时提交位置为 2，队尾为 3。恢复权限并回放原 Outbox 后，Search 和 Graph 在该队列均确认到 4，各落一条同摘要死信。同一回放命令重复执行得到相同 Broker 回执，改写原因被拒绝。MySQL 已确认 Outbox 仍为 6 条，ES 精确墓碑版本为 1，Neo4j 对应撤回 Inbox 一条。 [操作步骤](../../../v2/README.md#治理事件隔离与回放)
+
+回执、Broker 位点、拒绝日志及制品运行保存在 `.runtime/bizatlas-v2/l5-close-governance-93cee95e/`。本次使用隔离主题、索引和 MySQL 副本，证明同一 v1 线格式在新旧制品交接时可续读。未来契约版本共存、业务共同水位、全联动补偿与长时间混合负载继续验收。
+
 ## 固定发行跨存储核对
 
 在参考服务已就绪时注入当前 JWT `BIZATLAS_V2_RELEASE_READ_BEARER`，包含 `catalog.read`、`knowledge.membership.read` 和 `resource.reference.read`。同时配置现有只读 Elasticsearch API Key、明确索引命名空间及 Neo4j 凭据。`check <snapshot>` 直接读取 Elasticsearch 的实际发行别名，不需要 MySQL 对账账号。

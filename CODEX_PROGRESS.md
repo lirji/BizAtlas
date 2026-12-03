@@ -1,5 +1,7 @@
 # BizAtlas · V2.0 架构升级
 
+- 当前任务《Java 工程规范收尾与核心技术完整验收》来自 `/Users/liruijun/Downloads/writing-block (5).md`。在 `feat/v2-l5-depth` 从 `4810f75` 接续。已验证治理死信与原事件回放、固定目录缓存并发及静态门禁，按 [集中验收](docs/delivery/bizatlas-v2/PROGRESS_STATE.md#核心技术集中验收) 接续双队列复验、持续业务水位及各专题门禁。运行证据前缀 `.runtime/bizatlas-v2/l5-close-`。仅使用隔离数据、主题和索引，正式切换及不可逆操作待确认。`.idea/` 为已有用户文件。
+
 - 当前任务《核心技术专项持续建设与完整验收》来自 `/Users/liruijun/Downloads/writing-block (3).md` 和本轮六张图。沿 `feat/v2-l5-depth` 从 `cd76af7` 继续。专项验收和恢复顺序见 [当前进度](docs/delivery/bizatlas-v2/PROGRESS_STATE.md#核心技术集中验收)。当前工作树有用户保留的 `.idea/`。本轮只写隔离环境，已有代码交付授权适用，正式切换及不可逆数据操作待确认。
 - 本轮追加《Java 异常体系及错误码规范化专项》，任务书为 `/Users/liruijun/Downloads/writing-block (4).md`。扫描 V1、V2 生产 Java，先保留 HTTP 与消费恢复基线，随后按所属领域迁移并加静态门禁。基线、隔离运行及复验证据以 `.runtime/bizatlas-v2/l5-specialty-` 为前缀。
 - 本轮恢复入口为 [核心专项进度](docs/delivery/bizatlas-v2/PROGRESS_STATE.md#核心技术集中验收) 和 [Java 专项证据](docs/technical-design/08-Java工程规范与重构.md#错误编码与恢复语义)。Java 落账提交 `fcf301c`。V1/V2、80 题搜索、重排、缓存与撤回实测的回执分别位于 `.runtime/bizatlas-v2/l5-specialty-*`。OCI 顺序构建日志为 `l5-specialty-oci.log`，有效结果逐行落 `l5-specialty-oci.jsonl`。后续沿进度中的相关性、治理死信和整体迁移门禁接续。

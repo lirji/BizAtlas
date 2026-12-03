@@ -4,6 +4,7 @@
 
 | 版本 | 变更入口 |
 | --- | --- |
+| V2.0 治理回放与目录缓存 | [治理回放和消费位点](docs/delivery/bizatlas-v2/RECONCILIATION_VERIFICATION.md#治理死信与权威原事件回放) · [固定发行目录缓存](docs/delivery/bizatlas-v2/FOUNDATION_VERIFICATION.md#固定发行目录缓存) · [Java 代码质量清单](docs/technical-design/08-Java工程规范与重构.md#java-代码质量验收清单) |
 | V2.0 核心技术与 Java 异常治理 | [V1/V2 错误定义、兼容与质量门禁](docs/technical-design/08-Java工程规范与重构.md#错误编码与恢复语义) · [80 题分类检索](docs/delivery/bizatlas-v2/SEARCH_VERIFICATION.md#分类评估与段落融合) · [集中验收进度](docs/delivery/bizatlas-v2/PROGRESS_STATE.md#核心技术集中验收) |
 | V2.0 核心技术集中验收 | [同快照逐查询诊断](docs/delivery/bizatlas-v2/SEARCH_VERIFICATION.md#逐查询检索诊断) · [治理逐批确认与恢复](docs/delivery/bizatlas-v2/RECONCILIATION_VERIFICATION.md#治理投影逐批确认与恢复) · [集中验收进度](docs/delivery/bizatlas-v2/PROGRESS_STATE.md#核心技术集中验收) |
 | V2.0 L5 深度改造第二批 | [OpenAPI 聚合与门禁](docs/delivery/bizatlas-v2/TECH_ACCEPTANCE.md#多服务-openapi-实测) · [全文向量及融合实验](docs/delivery/bizatlas-v2/SEARCH_VERIFICATION.md#全文向量与融合复验) |

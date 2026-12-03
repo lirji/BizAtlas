@@ -8,8 +8,8 @@
 | 基础服务、身份及权限 | Keycloak 登录与退出、JWT scope、Nacos 换端口恢复、双网关 Redis 限流及失败降级。主体和路由组实际隔离。 [基础](FOUNDATION_VERIFICATION.md) · [浏览器](LOCAL_RUNTIME.md#浏览器目录预览) | 每租户、每模型、任务并发、完整角色与多实例会话 |
 | 域迁移及数据恢复 | V1 R81 35 表实际影子恢复，八项读取对照，稿件保存、送审、批准、发布、撤回与规划修订演练。 [影子核对](SHADOW_VERIFICATION.md) | 全角色写路径、增量追平、停写水位和退回后的增量保留 |
 | 事件契约 | 三类 Schema 实接生产与消费。真实对账发生死信写权限不足和 ES 失联时保留可恢复位点，恢复后 175/175。 [运行校验](RECONCILIATION_VERIFICATION.md#事件-schema-运行校验) | 治理消费者死信恢复、事件版本共存与滚动升级演练 |
-| 消息可靠性与任务 | 真 MySQL、RocketMQ、ES 及 XXL-JOB 对账，独立消费死信和补投。治理出箱核对重复投递，发布双队列及三轮发布撤回实测，两个撤回消费组在 503 后从 0 追至 6，ES 与 Neo4j 各三个精确失效结果。 [续读实测](RECONCILIATION_VERIFICATION.md#治理投影逐批确认与恢复) | 治理死信、多实例重平衡、高并发持续负载、投影共同水位及缓存、AI 订阅 |
-| 缓存和媒体 | Caffeine/Redis/MySQL 读层故障回源、MinIO 原图 175,794 字节 SHA-256 一致、策略改变后拒绝披露。 [缓存](FOUNDATION_VERIFICATION.md#固定发行目录缓存) · [对象存储](RESOURCE_VERIFICATION.md) | 撤回跨实例失效、真实热点、数据全量及灾备 |
+| 消息可靠性与任务 | 真 MySQL、RocketMQ、ES 及 XXL-JOB 对账。治理消息双投影死信、失败留位、权限恢复及原事件回放已验。旧制品至新制品原位点续读，两个投影重复回放各保留一份效果。 [消息回执](RECONCILIATION_VERIFICATION.md#治理死信与权威原事件回放) | 混合业务长时负载、共同水位、缓存与 AI 订阅以及完整补偿 |
+| 缓存和媒体 | Caffeine/Redis/MySQL 故障回源，同键 16 并发的冷模块和空结果各回源一次，已验缓存跨实例回读。MinIO 原图 175,794 字节 SHA-256 一致、策略改变后拒绝披露。 [缓存](FOUNDATION_VERIFICATION.md#固定发行目录缓存) · [对象存储](RESOURCE_VERIFICATION.md) | 知识撤回跨实例失效、持续热点、数据全量及灾备 |
 | 搜索正确性和相关性 | 历史精确过滤、授权后备、增量和回滚。80 题应用集两路融合前四 39/80，R73 冻结 1/8，R81 独立留出 0/4。 [分类评估](SEARCH_VERIFICATION.md#分类评估与段落融合) | 结构召回、词表及独立 Rerank 的收益，需同快照超过 V1 对照并另验独立留出 |
 | Java 错误与恢复 | 公用错误协议、领域分类、V1/V2 响应兼容和 AST 约束已实现。 [代码位置与实测范围](../../technical-design/08-Java工程规范与重构.md#错误编码与恢复语义) | 随服务和角色覆盖扩展 HTTP 状态、事务与恢复组合 |
 | 图谱和助手 | 真实两跳、在线治理图谱，助手取证、精确引用、历史及十五项公式。R81 既有 3 题本轮实测 2 题选齐，独立留出 0/4。 [Neo4j](GRAPH_VERIFICATION.md) · [AI](ASSISTANT_VERIFICATION.md) | 常规问答图谱融合、自然问法、真实任务收益、模型安全和费用 |

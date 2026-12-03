@@ -43,6 +43,8 @@ docker compose --env-file v2/.env -f v2/compose.yaml --profile isolated-db up -d
 
 目录默认使用有界 Caffeine 和 MySQL。启用 Redis 共享层时，设置 `BIZATLAS_V2_REDIS_ENABLED`、独立的 `BIZATLAS_V2_CACHE_NAMESPACE` 和连接地址。需测试跨进程回读与断连时，在独立库和 Redis 上运行 `v2/scripts/smoke-foundation.py --verify-cache` 并传入快照和日志目录。
 
+已提交发行中的缺失模块在 Caffeine 中短暂保留。通过 Spring 配置键 `bizatlas.catalog.cache.missing-module-ttl` 调整缺失项时长，默认两秒，受本地正项 TTL 和统一容量限制。未装载的发行继续回查 MySQL。
+
 参考检索进程读取和目录相同的快照。设置 `BIZATLAS_V2_SEARCH_SEED` 与 OIDC 发行者，运行 `java -jar v2/search-service/target/search-service-2.0.0-SNAPSHOT.jar`，或运行 `v2/scripts/smoke-foundation.py --search-only` 加快照与日志目录完成本机回归。
 
 启用目录向量试验时，为已安装的 `nomic-embed-text:latest` 准备回环 Ollama。在独立索引命名空间运行 `v2/scripts/rebuild-reference-search.py` 并传入 `--embedding-origin`，发布回执包含模型摘要。用相同摘要设置 `BIZATLAS_V2_SEARCH_EMBEDDING_MODEL_DIGEST` 后开启 `BIZATLAS_V2_SEARCH_EMBEDDING_ENABLED`。 [融合验证](../docs/delivery/bizatlas-v2/SEARCH_VERIFICATION.md#目录关键词与向量融合)
@@ -52,6 +54,19 @@ docker compose --env-file v2/.env -f v2/compose.yaml --profile isolated-db up -d
 图谱投影读取 V1 权威关系接口返回的快照。通过本机读者凭据运行 `v2/scripts/export-reference-graph.py 81 cap.plm.engineering-change@1 <snapshot>`，在回环 Neo4j 用 `java -jar v2/graph-projection/target/graph-projection-2.0.0-SNAPSHOT.jar load <snapshot>` 装载，再用 `paths <snapshot> scn.p2m.bom-route@1` 对照两跳路径。 [图谱实测](../docs/delivery/bizatlas-v2/GRAPH_VERIFICATION.md)
 
 `status <snapshot>` 核对实际 Neo4j 中的已登记发行、节点与逐条关系，并输出该快照观察到的撤回修订。 [图谱对账](../docs/delivery/bizatlas-v2/GRAPH_VERIFICATION.md#图谱精确对账)
+
+## 治理事件隔离与回放
+
+在隔离治理库审核应用 [V004](knowledge-authority/migrations/V004__governance_replay.sql)，向维护账号授予该库必要的读权限及 `governance_replay` 的 INSERT、UPDATE。按[映射](elasticsearch/governance-projection-journal-index.json)预创建 `<投影索引>-journal`，为搜索消费者增加该索引的 `create_doc` 和 `read`。图谱消费者需要同命名空间的写权限和唯一约束 `governance_dead_letter_id`。两个消费者可用 `BIZATLAS_V2_GOVERNANCE_JOURNAL_ENABLED=true` 启用。升级时保留原消费组，可在审核部署开关后继续读取原 Broker 位点。
+
+人工回放先核对消费者的死信摘要、物理队列及原 Outbox 的发布确认。使用隔离主题和既有权威投递配置，执行下列命令。命令 UUID、原事件、目标主题、原因及 Broker 回执写入 MySQL。使用相同 UUID 和参数重试可取得已有确认。Broker 接收后数据库确认失败时可能再次投递，消费者按原事件 UUID 幂等处理。
+
+```sh
+java -jar v2/knowledge-authority/target/knowledge-authority-2.0.0-SNAPSHOT.jar \
+  replay-governance "$EVENT_ID" "$COMMAND_ID" '回放依据及审计记录编号'
+```
+
+消费者只将解码及契约拒绝记入治理死信，记录 SHA-256、事件键与物理坐标。权威或中间件失联保留可恢复的原位点。 [验收与排查](../docs/delivery/bizatlas-v2/RECONCILIATION_VERIFICATION.md#治理死信与权威原事件回放)
 
 同一制品用 `consume-withdrawal` 读取撤回事务的已确认消息。命名空间需要与图谱读取一致，演练使用独立值。Neo4j 写入消费回执和版本失效标记后确认 MQ 位点。在线披露继续调用知识权威的精确路径校验。 [撤回消费](../docs/delivery/bizatlas-v2/GRAPH_VERIFICATION.md#治理事件与重建)
 
