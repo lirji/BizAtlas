@@ -19,7 +19,7 @@ interface DesignReferenceMapper extends DesignReferenceStore {
     List<Domain> domains(@Param("taxonomy") long taxonomy);
     List<ModuleRow> modules(@Param("manifest") long manifest, @Param("formal") boolean formal,
                             @Param("selected") String selected);
-    List<MenuRow> menus(@Param("manifest") long manifest, @Param("module") String module);
+    List<MenuRow> menus(@Param("manifest") long manifest, @Param("formal") boolean formal, @Param("module") String module);
     List<Card> references(@Param("manifest") long manifest, @Param("formal") boolean formal,
                           @Param("exact") List<ExactKnowledge> exact);
 }

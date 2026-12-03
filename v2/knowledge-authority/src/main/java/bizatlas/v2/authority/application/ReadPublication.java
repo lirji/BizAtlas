@@ -204,9 +204,9 @@ public class ReadPublication {
             String source = store.design(exact, channel);
             var design = source == null ? json.createObjectNode() : json.readTree(source);
             return new Detail(exact, entry.type(), entry.title(), entry.summary(), entry.scope(), body.fields(),
-                    FLOW.equals(entry.type()) ? flow(exact, body.fields(), relations, channel) : null, relations,
+                    FLOW.equals(entry.type()) ? flow(exact, body.fields(), relations, purpose) : null, relations,
                     store.versions(exact.knowledgeId(), channel), claims(exact, channel), purpose.code(), entry.lifecycle(),
-                    body.inherited(), body.partial(), designExample(exact, channel, design.path("structured")),
+                    body.inherited(), body.partial(), designExample(exact, purpose, design.path("structured")),
                     purpose.formal() ? null : researchIllustration(design.path("illustration")), media.readSnapshot(exact, purpose),
                     purpose.formal() ? null : draftClassification(entry));
         });
@@ -235,9 +235,9 @@ public class ReadPublication {
         });
     }
 
-    /** 结构化原型只公开同用途发行能够解析的精确功能、规则和指标链接。 */
-    private JsonNode designExample(ExactKnowledge exact, String channel, JsonNode input) {
-        if ("ux.order.list".equals(exact.knowledgeId()) && exact.version() == 1) input = legacyOrderDesign;
+    /** 结构化原型只公开同用途发行内可读的精确链接。历史探索示例没有正式编排资格。 */
+    private JsonNode designExample(ExactKnowledge exact, ReadingPurpose purpose, JsonNode input) {
+        if (!purpose.formal() && "ux.order.list".equals(exact.knowledgeId()) && exact.version() == 1) input = legacyOrderDesign;
         if (!input.isObject()) return null;
         var edges = Map.of("references", "", "rules", "ref", "metrics", "metricRef", "actions", "functionRef");
         var refs = new LinkedHashSet<String>();
@@ -248,7 +248,7 @@ public class ReadPublication {
             }
         }
         var visible = new LinkedHashSet<String>();
-        store.cards(exact.sequence(), refs.stream().map(ref -> ExactKnowledge.parseReference(exact.sequence(), ref)).toList(), channel)
+        store.cards(exact.sequence(), refs.stream().map(ref -> ExactKnowledge.parseReference(exact.sequence(), ref)).toList(), purpose.channel())
                 .forEach(card -> visible.add(card.key()));
         var output = (ObjectNode) input.deepCopy();
         for (var field : edges.entrySet()) {
@@ -406,13 +406,15 @@ public class ReadPublication {
     }
 
     /** 提供与正文一致的图示及教学。引用和讲解先经过同发行权威过滤。 */
-    private Flow flow(ExactKnowledge exact, Map<String, String> sections, List<Related> relations, String channel) {
+    private Flow flow(ExactKnowledge exact, Map<String, String> sections, List<Related> relations, ReadingPurpose purpose) {
         String original = sections.getOrDefault("steps", "");
         String exceptions = sections.getOrDefault("branches", "");
-        String stored = store.flowPresentation(exact, channel);
+        String stored = store.flowPresentation(exact, purpose.channel());
         JsonNode teaching = stored == null ? json.createObjectNode() : json.readTree(stored);
         String key = exact.knowledgeId() + "@" + exact.version();
-        JsonNode layout = presentation(teaching.path("presentation"), key);
+        // 缺少正式编排时只用精确知识正文推导流程步骤，保留旧图示作为探索兼容。
+        var frozen = teaching.path("presentation");
+        JsonNode layout = purpose.formal() ? frozen : presentation(frozen, key);
         if (!layout.isObject()) {
             String[] publishedSteps = split(original, "→");
             List<Step> steps = publishedSteps.length < 2 ? List.of() : Arrays.stream(publishedSteps)
@@ -437,7 +439,7 @@ public class ReadPublication {
         var relationIndex = new HashMap<String, Related>();
         relations.forEach(peer -> relationIndex.put(peer.id() + "@" + peer.version(), peer));
         var notes = teaching.path("notes");
-        var guideCards = guideCards(exact.sequence(), notes, channel);
+        var guideCards = guideCards(exact.sequence(), notes, purpose.channel());
         var steps = new ArrayList<Step>();
         for (int i = 0; i < execution.length; i++) {
             var step = (ObjectNode) layoutSteps.path(i);

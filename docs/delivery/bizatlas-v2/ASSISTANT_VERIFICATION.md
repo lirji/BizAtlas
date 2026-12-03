@@ -166,3 +166,5 @@ R73 八题在 V1 同发行、同题集的历史回执为前四 2/8、前六 4/8�
 实际回环 Assistant 在已获准构拟材料上调用 DeepSeek `deepseek-flash`，返回固定 JSON 字段。无外部模型 scope 为 403，有 scope 且无本次许可为 400。另用真实 Production 加隔离 MySQL、受控助手接口验证原键重放只调用一次，生成 E0 待核草稿，关联来源前后复核，等候期间撤权和畸形响应均不新增草稿回执。实测日志位于 `.runtime/bizatlas-v2/business-closure/remote-ai/assistant-draft-synthetic.log` 和 `.runtime/bizatlas-v2/business-closure/parallel-l5/production-remote/api-fb0941a9/receipt.json`。独立留出在原运行的完整正确答案为 0/4，本轮真实供应商回执采用构拟材料，真实业务样本和账单继续验收。
 
 独立合成规划题经过真实 DeepSeek 选择 `read_project_revision`，调用隔离的固定接口一次并得到已知修订，无外传 scope 时返回 `NEEDS_INPUT` 且无下游调用。该样例只验证模型工具协议、授权及精确参数执行。回执 `.runtime/bizatlas-v2/business-closure/remote-ai/deepseek-tool-synthetic.json`。
+
+当前 Assistant 的普通问答和 SSE 均使用真实 DeepSeek 验证，输入及精确引用均为构拟。普通用量为 168/5，流式用量为 168/5（输入/输出 Token）。普通、SSE 及无外传授权的检索回退各完成两次精确依据读取。回执 `.runtime/bizatlas-v2/business-closure/remote-ai/deepseek-answer-synthetic.json`。

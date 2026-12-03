@@ -99,12 +99,17 @@
         <include refid="collection"/>
         WHERE w.workspace_key='reference' AND c.collection_key='design.reference' AND c.state&lt;&gt;'WITHDRAWN'
     </sql>
+    <!-- 流程教学与设计示例须取正式发布的编排，正式卡片资格不能替代编排资格。 -->
+    <sql id="formalFlowDesignState">
+        <if test="channel != 'EXPLORE'">AND c.state='PUBLISHED'</if>
+    </sql>
     <select id="flowPresentation" resultType="string">
         SELECT CAST(JSON_OBJECT(
           'presentation', JSON_EXTRACT(c.payload,CONCAT('$.teaching.presentations."',#{exact.knowledgeId},'@',#{exact.version},'"')),
           'notes', JSON_EXTRACT(c.payload,CONCAT('$.teaching.flows."',#{exact.knowledgeId},'@',#{exact.version},'"'))
         ) AS CHAR)
         <include refid="flowDesign"/> AND m.sequence_no=#{exact.sequence} AND m.channel=#{channel}
+        <include refid="formalFlowDesignState"/>
     </select>
     <select id="flowPresentations" resultType="string">
         SELECT CAST(JSON_EXTRACT(c.payload,'$.teaching.presentations') AS CHAR)
@@ -116,6 +121,7 @@
           'illustration',JSON_EXTRACT(c.payload,CONCAT('$.reading."',#{exact.knowledgeId},'@',#{exact.version},'".example.illustration'))
         ) AS CHAR)
         <include refid="flowDesign"/> AND m.sequence_no=#{exact.sequence} AND m.channel=#{channel}
+        <include refid="formalFlowDesignState"/>
     </select>
     <sql id="member">
         <include refid="manifest"/>

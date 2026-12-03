@@ -11,11 +11,12 @@ import org.apache.ibatis.annotations.Param;
 @Mapper
 interface PublishedMediaMapper extends PublishedMediaStore {
     @Override
-    Snapshot snapshot(@Param("exact") ExactKnowledge exact, @Param("channel") String channel);
+    Snapshot snapshot(@Param("workspace") String workspace, @Param("exact") ExactKnowledge exact, @Param("channel") String channel);
 
     @Override
-    List<Image> images(@Param("exact") ExactKnowledge exact, @Param("channel") String channel);
+    List<Image> images(@Param("workspace") String workspace, @Param("exact") ExactKnowledge exact, @Param("channel") String channel);
 
     @Override
-    Binary image(@Param("exact") ExactKnowledge exact, @Param("channel") String channel, @Param("asset") String asset);
+    Binary image(@Param("workspace") String workspace, @Param("exact") ExactKnowledge exact, @Param("channel") String channel,
+                 @Param("asset") String asset);
 }

@@ -42,6 +42,8 @@ public class SystemPacks {
     private static final String QUALIFICATION = "grantsOperatingQualification";
     private static final Set<String> QUALIFICATION_MODULES = Set.of("module.ecommerce.store", "module.ecommerce.merchant");
     private static final Pattern TOPIC = Pattern.compile("[a-z0-9][a-z0-9-]{0,79}");
+    private static final Pattern WORKSPACE = Pattern.compile("[a-z][a-z0-9.-]{0,190}");
+    private static final Pattern ASSET_ID = Pattern.compile("[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}");
     private static final int CARD_LIMIT = 200;
     private static final int RELATION_LIMIT = 1500;
     private final VerifyMembership policy;
@@ -50,55 +52,89 @@ public class SystemPacks {
     private final SystemPackStore store;
     private final RegisteredResearchPacks registry;
     private final SystemPackProjection projection;
+    private final ReadPublishedMedia media;
     private final ObjectMapper json;
 
     SystemPacks(VerifyMembership policy, GovernanceRepository grants, PublicationReadStore publications,
-                SystemPackStore store, RegisteredResearchPacks registry, SystemPackProjection projection, ObjectMapper json) {
+                SystemPackStore store, RegisteredResearchPacks registry, SystemPackProjection projection, ReadPublishedMedia media,
+                ObjectMapper json) {
         this.policy = policy;
         this.grants = grants;
         this.publications = publications;
         this.store = store;
         this.registry = registry;
         this.projection = projection;
+        this.media = media;
         this.json = json;
     }
 
     /** 仅用于入口可见性，不代表任何具体选择已获得下载许可。 */
-    public VerifyMembership.Read<Boolean> available(IdentitySubject subject, long sequence, String topic,
+    public VerifyMembership.Read<Boolean> available(IdentitySubject subject, String workspace, long sequence, String topic,
                                                      String module, String purpose) {
-        return authorized(subject, sequence, topic, module, purpose, target -> Boolean.TRUE);
+        return authorized(subject, workspace, sequence, topic, module, purpose, target -> Boolean.TRUE);
     }
 
     /** 预览不给出正文，下载继续使用本次权威快照且不会信任客户端缓存。 */
-    public VerifyMembership.Read<Export> build(IdentitySubject subject, long sequence, String topic,
+    public VerifyMembership.Read<Export> build(IdentitySubject subject, String workspace, long sequence, String topic,
                                                String module, String purpose, Selection selection) {
         if (selection == null || selection.format() == null || selection.sections() == null || selection.sections().isEmpty()
                 || selection.sections().stream().anyMatch(Objects::isNull)
                 || selection.grantsOperatingQualification() != null && !QUALIFICATION_MODULES.contains(module)) {
             throw new ValidationException(SystemPackErrorCode.INVALID_REQUEST);
         }
-        return authorized(subject, sequence, topic, module, purpose, target -> assemble(target, selection));
+        return authorized(subject, workspace, sequence, topic, module, purpose, target -> assemble(target, selection));
     }
 
-    private <T> VerifyMembership.Read<T> authorized(IdentitySubject subject, long sequence, String topic, String module,
+    /** 按包内的精确成员及附件标识回读原图，每次重新核验当前导出角色、许可及冻结审核件。 */
+    public VerifyMembership.Read<byte[]> attachment(IdentitySubject subject, String workspace, ExactKnowledge exact, String asset) {
+        if (asset == null || !ASSET_ID.matcher(asset).matches()) throw new ValidationException(SystemPackErrorCode.INVALID_REQUEST);
+        return privateExport(subject, workspace, exact.sequence(), release -> {
+            Long version = store.memberVersion(release, exact);
+            if (version == null) return null;
+            if (!licensed(store.evidence(release.workspaceId(), Set.of(version), Set.of()))) {
+                throw new BusinessException(SystemPackErrorCode.SOURCE_RESTRICTED);
+            }
+            return media.readImage(release.workspace(), exact, ReadingPurpose.RESEARCH, asset);
+        });
+    }
+
+    private <T> VerifyMembership.Read<T> authorized(IdentitySubject subject, String workspace, long sequence, String topic, String module,
                                                      String purpose, Function<Target, T> action) {
         if (topic == null || !TOPIC.matcher(topic).matches()) throw new ValidationException(SystemPackErrorCode.INVALID_REQUEST);
         ExactKnowledge.parseReference(sequence, module + "@1");
         if (!PURPOSE.equals(purpose)) throw new BusinessException(SystemPackErrorCode.FORBIDDEN);
+        if (workspace != null && !ExactKnowledge.WORKSPACE.equals(workspace)) {
+            return privateExport(subject, workspace, sequence, release -> module(release, topic, module, action));
+        }
         return policy.protect(subject, () -> {
             var administrator = grants.administrator(subject);
             if (administrator == null) throw new BusinessException(SystemPackErrorCode.FORBIDDEN);
             var release = store.release(administrator.workspaceId(), sequence);
-            if (release == null) return null;
-            String catalog = publications.topic(sequence, topic);
-            if (catalog == null) return null;
-            for (var group : json.readTree(catalog).path("moduleGroups")) {
-                for (var node : group.path("modules")) {
-                    if (module.equals(node.path("key").asText())) return action.apply(new Target(release, node));
-                }
-            }
-            return null;
+            return release == null ? null : module(release, topic, module, action);
         });
+    }
+
+    private <T> VerifyMembership.Read<T> privateExport(IdentitySubject subject, String workspace, long sequence,
+                                                       Function<Release, T> action) {
+        if (workspace == null || !WORKSPACE.matcher(workspace).matches()) throw new ValidationException(SystemPackErrorCode.INVALID_REQUEST);
+        return policy.protect(() -> true, () -> {
+            Long id = store.exportWorkspace(subject.issuer().getBytes(StandardCharsets.UTF_8),
+                    subject.value().getBytes(StandardCharsets.UTF_8), workspace);
+            if (id == null) throw new BusinessException(SystemPackErrorCode.FORBIDDEN);
+            var release = store.privateRelease(id, sequence);
+            return release == null ? null : action.apply(release);
+        });
+    }
+
+    private <T> T module(Release release, String topic, String key, Function<Target, T> action) {
+        String catalog = publications.topic(release.workspace(), release.sequence(), topic);
+        if (catalog == null) return null;
+        for (var group : json.readTree(catalog).path("moduleGroups")) {
+            for (var node : group.path("modules")) {
+                if (key.equals(node.path("key").asText())) return action.apply(new Target(release, node));
+            }
+        }
+        return null;
     }
 
     private Export assemble(Target target, Selection request) {
@@ -121,7 +157,7 @@ public class SystemPacks {
         }
         var additions = new HashSet<Long>();
         var design = projection.parse(store.design(release));
-        var menus = menus(module.path("key").asText(), design, byKey, request, selected, additions, issues);
+        var menus = menus(release.workspace(), module.path("key").asText(), design, byKey, request, selected, additions, issues);
         var edges = store.edges(release);
         var facets = store.facets(release).stream().collect(Collectors.groupingBy(SystemPackStore.Facet::versionId,
                 Collectors.groupingBy(SystemPackStore.Facet::dimension,
@@ -136,7 +172,7 @@ public class SystemPacks {
         if (!blocked(issues)) {
             var ids = outputEdges.stream().map(Edge::relationId).collect(Collectors.toSet());
             var currentEvidence = store.evidence(release.workspaceId(), selected.keySet(), ids);
-            if (currentEvidence.stream().anyMatch(item -> !item.permitted())) issues.add(Issue.SOURCE_RESTRICTED);
+            if (!licensed(currentEvidence)) issues.add(Issue.SOURCE_RESTRICTED);
             else evidence = currentEvidence;
         }
         boolean ready = !blocked(issues);
@@ -152,7 +188,7 @@ public class SystemPacks {
             if (request.grantsOperatingQualification() != null) {
                 gaps.add(request.grantsOperatingQualification() ? "本次研究场景审核授予经营资格" : "本次研究场景审核仅核对资料");
             }
-            relations = projection.relations(selected, facets, outputEdges, evidence, request.grantsOperatingQualification());
+            relations = projection.relations(release.workspace(), selected, facets, outputEdges, evidence, request.grantsOperatingQualification());
             members = projection.members(release, request.format(), context, selected, additions, facets, outputEdges, design, evidence, gaps);
         }
         var header = SystemPackProjection.row("key", module.path("key").asText(), "title", module.path("title").asText(),
@@ -162,11 +198,17 @@ public class SystemPacks {
                 "sections", request.sections().stream().sorted().toList(), "researchPack", ready ? packKey : null,
                 "ready", ready, "issues", issues, "gaps", gaps, "members", members, "relations", relations,
                 "menus", ready ? menus : List.of(), "sources", evidence.stream().map(SystemPackProjection::sourceSummary).distinct().toList());
+        if (!release.reference() && ready) {
+            var attachments = store.attachments(release, selected.keySet()).stream().map(asset -> SystemPackProjection.row(
+                    "ref", SystemPackProjection.ref(release.workspace(), selected.get(asset.versionId())),
+                    "asset", asset.asset(), "caption", asset.caption())).toList();
+            content.put("attachments", attachments);
+        }
         return format(request.format(), module.path("key").asText(), release.sequence(), content, members);
     }
 
     /** 同一发行的菜单保留可读精确入口。撤回入口不会通过角色菜单泄露标题。 */
-    private List<Map<String, Object>> menus(String module, JsonNode design, Map<String, Card> byKey, Selection request,
+    private List<Map<String, Object>> menus(String workspace, String module, JsonNode design, Map<String, Card> byKey, Selection request,
                                             Map<Long, Card> selected, Set<Long> additions, Set<Issue> issues) {
         if (!request.sections().contains(Section.MENU)) return List.of();
         var menus = new ArrayList<Map<String, Object>>();
@@ -180,7 +222,7 @@ public class SystemPacks {
                 } else {
                     include(card, selected, additions);
                     entries.add(SystemPackProjection.row("path", SystemPackProjection.strings(entry.path("path")),
-                            "ref", SystemPackProjection.ref(card), "title", card.title()));
+                            "ref", SystemPackProjection.ref(workspace, card), "title", card.title()));
                 }
             }
             if (!entries.isEmpty()) {
@@ -189,6 +231,10 @@ public class SystemPacks {
             }
         }
         return menus;
+    }
+
+    private static boolean licensed(List<Evidence> evidence) {
+        return evidence.stream().allMatch(Evidence::permitted);
     }
 
     /** 有界加载硬依赖及变体基线。未知适用条件与需要但不可访问的端点均阻断。 */

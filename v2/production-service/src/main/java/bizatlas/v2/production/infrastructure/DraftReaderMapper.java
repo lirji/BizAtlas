@@ -10,7 +10,8 @@ import org.apache.ibatis.annotations.Param;
 @Mapper
 interface DraftReaderMapper extends DraftReadStore {
     @Override
-    Scope resolve(@Param("issuer") byte[] issuer, @Param("subject") byte[] subject, @Param("workspace") String workspace);
+    Scope resolve(@Param("issuer") byte[] issuer, @Param("subject") byte[] subject,
+                  @Param("workspace") String workspace, @Param("liveAccess") boolean liveAccess);
 
     @Override
     String classificationCatalog(@Param("scope") Scope scope);

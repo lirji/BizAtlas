@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | `foundation` | 目录 18812，搜索 18813，网关 18811 | JWT 发行者，独立目录 MySQL，R81 目录及检索快照 |
 | `reference` | 另启动权威 18814、图谱 18818、资源 18820 | 只读影子库、已登记图谱及素材摘要、Neo4j、素材存储 |
-| `assistant` | 在参考配置上启动助手 18825 | 回环 Ollama、已安装的模型、各接口所需 JWT 作用域。自动取证还需启用全文搜索 |
+| `assistant` | 在参考配置上启动助手 18825 | 各接口所需 JWT scope。自动取证需启用全文搜索，获准使用 DeepSeek 时向 Assistant 注入 `DEEPSEEK_API_KEY` |
 | `full-read` | 在助手模式上增加规划 18822 与生产 18824 | 独立只读规划、生产库及授权绑定。对账执行器单独运行 |
 
 ```sh
@@ -204,3 +204,19 @@ R81 源副本只有参考空间、探索发行和历史项目。隔离验收额�
 向本机启停器提供 `SPRING_PROFILES_ACTIVE=nacos`，并注入 Nacos 地址、业务账号及独立命名空间。网关在该模式通过固定服务名发现目录、搜索、图谱、资源和助手。权威服务继续在后端回环地址上检查精确引用。参考和助手仍按同名启动模式启用。CLI 与 MCP 标准流本身无需注册。
 
 实际七服务启动完成，Gateway、目录、搜索、图谱、资源和助手在真实 Nacos 注册。经网关回读 R81 搜索、原 PNG 和带两跳引用的真实模型结果。将搜索停掉后返回 503，在 18913 以原服务名重新注册后，网关自动恢复。首次本机停机等待 12 秒超时，Nacos 下线先等待约 10 秒。启停器扩大优雅停止预算至 30 秒，复验清空了本次进程账本，V1 日常入口仍回读 R81。证据为 `.runtime/bizatlas-v2/gateway-nacos-reference-r81.log` 和同名 `-receipt.json`。 [Nacos 服务发现](https://sca.aliyun.com/en/docs/2025.x/user-guide/nacos/quick-start/)
+
+## 私人规划知识包
+
+在隔离的个人及团队发行上以实际 Keycloak、Gateway、Planning、Authority、MySQL 和 Chromium 验证预览、JSON、Markdown 及精确原图。八组浏览器断言覆盖所有者、获许团队只读者、异主、参考空间主体、同号同键跨空间隔离、当前来源失权及冻结依赖缺失。规划项目及授权按既有系统规划路径验收。证据见 `.runtime/bizatlas-v2/business-closure/private-packs/browser-0889faa1/receipt.json`。
+
+## 正式编排读侧隔离
+
+隔离 MySQL 和签名 OIDC 环境复验旧探索示例及草稿编排在正式频道不可见，同一正式清单只读发布态内容，关系来源撤权后保留两端仍可读的卡片。符合要求的构拟卡片可由独立审核人通过，含关系或编排的清单拒绝单卡发行。拒绝时无新清单或审计写入。关系及编排联合发行仍需精确候选提交、独立复核与发布事务。真实领域核验继续执行 E2 门禁。证据为 `.runtime/bizatlas-v2/business-closure/formal-governance/formal-read-7e9f731a/receipt.json`。
+
+## 组织账号与 Production 授权
+
+两个隔离 MySQL 库与实际 HTTP 制品验证 13 项操作。新账号登记、身份运营 scope、参考空间与团队管理员双判断、命令重放与绑定冲突均按契约处理。领域不存在与跨团队拒绝。在 Production 保留过期管理员副本的情况下，同一令牌只有 Authority 当前编辑授权时才能读取工作列表，撤回后立即拒绝下一次访问。回执见 `.runtime/bizatlas-v2/business-closure/remote-ai/organization-0bd302c8/receipt.json`。其余领域角色和组织后台页面继续按业务矩阵验收。
+
+## 移除本机生成服务后的资源边界
+
+V2 Compose、JAR 与按能力启停的运行脚本均不再要求本机推理进程、模型权重或其健康检查。隔离候选草稿实测 Assistant JVM 使用 `-Xmx192m` 和两颗逻辑处理器的演练配置。现有参考配置中的 Elasticsearch 固定 512 MiB 堆、Neo4j 上限 512 MiB 堆及 256 MiB 页缓存、Authority 与 Production 每实例最多六个数据库连接，继续沿混合负载验证。运行少量服务时选择已有分项配置。当前只有无需本机模型的启动及业务回执，整机内存、CPU 和长期容器负载尚无同条件前后对照。

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="bizatlas.v2.authority.infrastructure.OrganizationAccountMapper">
+    <sql id="boundWorkspace">
+        FROM external_identity_binding b JOIN account a ON a.id=b.account_id
+        JOIN workspace w ON w.workspace_key=#{workspace} AND CAST(w.workspace_key AS BINARY)=CAST(#{workspace} AS BINARY)
+        WHERE b.issuer=#{issuer} AND b.subject=#{subject} AND b.state='ACTIVE' AND a.status='ACTIVE'
+    </sql>
+    <select id="productionEditor" resultType="string">
+        SELECT a.login_key <include refid="boundWorkspace"/>
+        AND ((w.space_type='PERSONAL' AND w.personal_account_id=a.id)
+            OR (w.space_type IN ('TEAM','REFERENCE') AND EXISTS (
+              SELECT 1 FROM workspace_grant g WHERE g.workspace_id=w.id AND g.account_id=a.id
+                AND g.domain_code='*' AND g.role_code IN ('ADMIN','EDITOR')
+            )))
+    </select>
+    <select id="teamAdmin" resultType="bizatlas.v2.authority.application.OrganizationAccountStore$Actor">
+        SELECT w.id AS workspace_id,a.id AS account_id <include refid="boundWorkspace"/>
+        AND w.space_type='TEAM' AND EXISTS (SELECT 1 FROM workspace_grant g WHERE g.workspace_id=w.id
+          AND g.account_id=a.id AND g.role_code='ADMIN' AND g.domain_code='*')
+    </select>
+    <select id="member" resultType="bizatlas.v2.authority.application.OrganizationAccountStore$Member">
+        SELECT id,person_key AS person,status='ACTIVE' AS active FROM account WHERE login_key=#{login}
+    </select>
+    <select id="binding" resultType="bizatlas.v2.authority.application.OrganizationAccountStore$Binding">
+        SELECT account_id,state='ACTIVE' AS active FROM external_identity_binding WHERE issuer=#{issuer} AND subject=#{subject}
+    </select>
+    <select id="hasBinding" resultType="boolean">
+        SELECT EXISTS(SELECT 1 FROM external_identity_binding WHERE issuer=#{issuer} AND account_id=#{account} AND state='ACTIVE')
+    </select>
+    <insert id="create">
+        INSERT INTO account(login_key,person_key) VALUES(#{login},#{person})
+    </insert>
+    <insert id="bind">
+        INSERT INTO external_identity_binding(issuer,subject,account_id) VALUES(#{issuer},#{subject},#{account})
+    </insert>
+    <select id="hasDomain" resultType="boolean">
+        SELECT EXISTS(SELECT 1 FROM release_head h JOIN release_manifest m ON m.id=h.manifest_id AND m.workspace_id=h.workspace_id
+          JOIN taxonomy_term t ON t.taxonomy_id=m.taxonomy_id
+          WHERE h.workspace_id=#{workspace} AND h.channel='EXPLORE' AND t.dimension='domain' AND t.term_code=#{domain})
+    </select>
+    <select id="hasRole" resultType="boolean">
+        SELECT EXISTS(SELECT 1 FROM workspace_grant WHERE workspace_id=#{workspace} AND account_id=#{account}
+          AND role_code=#{role} AND domain_code=#{domain})
+    </select>
+    <insert id="grant">
+        INSERT INTO workspace_grant(workspace_id,account_id,role_code,domain_code) VALUES(#{workspace},#{account},#{role},#{domain})
+    </insert>
+    <delete id="revoke">
+        DELETE FROM workspace_grant WHERE workspace_id=#{workspace} AND account_id=#{account} AND role_code=#{role} AND domain_code=#{domain}
+    </delete>
+    <select id="command" resultType="bizatlas.v2.authority.application.OrganizationAccountStore$Recorded">
+        SELECT request_sha,CAST(details-&gt;&gt;'$.changed' AS UNSIGNED) AS changed,
+          CAST(details-&gt;&gt;'$.policyEpoch' AS UNSIGNED) AS policy_epoch
+        FROM audit_event WHERE workspace_id=#{actor.workspaceId} AND actor_id=#{actor.accountId}
+          AND action_code=#{action} AND command_key=#{key}
+    </select>
+    <insert id="audit">
+        INSERT INTO audit_event(workspace_id,actor_id,action_code,target_ref,command_key,request_sha,result_ref,details)
+        VALUES(#{actor.workspaceId},#{actor.accountId},#{action},#{receipt.login},#{key},#{hash},
+          IF(#{receipt.granted},'GRANTED','REVOKED'),JSON_OBJECT('role',#{receipt.role.code},'domain',#{receipt.domain},
+          'changed',IF(#{receipt.changed},1,0),'policyEpoch',#{receipt.policyEpoch}))
+    </insert>
+</mapper>

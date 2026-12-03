@@ -20,11 +20,13 @@ import org.springframework.transaction.support.TransactionTemplate;
 public class DraftReads {
     private final DraftReadStore store;
     private final DraftBaseLookup bases;
+    private final DraftAccess access;
     private final TransactionTemplate transaction;
 
-    public DraftReads(DraftReadStore store, DraftBaseLookup bases, PlatformTransactionManager manager) {
+    public DraftReads(DraftReadStore store, DraftBaseLookup bases, DraftAccess access, PlatformTransactionManager manager) {
         this.store = store;
         this.bases = bases;
+        this.access = access;
         transaction = new TransactionTemplate(manager);
         transaction.setReadOnly(true);
         transaction.setIsolationLevel(TransactionDefinition.ISOLATION_REPEATABLE_READ);
@@ -79,17 +81,19 @@ public class DraftReads {
         for (int attempt = 0; attempt < 2; attempt++) {
             var local = Objects.requireNonNull(transaction.execute(status -> {
                 long epoch = store.snapshotEpoch();
-                var scope = store.resolve(issuingBytes, subjectBytes, workspace);
-                boolean allowed = scope != null && scope.administrator();
+                var scope = store.resolve(issuingBytes, subjectBytes, workspace, access.live());
+                boolean allowed = scope != null && (access.live() || scope.administrator());
                 Prepared<T> value = allowed ? query.apply(scope) : null;
                 boolean reference = allowed && DraftBaseLookup.REFERENCE_WORKSPACE.equals(scope.workspaceKey());
-                return new Snapshot<>(value, allowed, reference, epoch, epoch == store.currentEpoch());
+                return new Snapshot<>(value, allowed ? scope : null, reference, epoch, epoch == store.currentEpoch());
             }));
             if (!local.current()) continue;
-            if (!local.allowed()) return new Read<>(Decision.FORBIDDEN, null);
+            var permission = access.check(caller, local.scope());
+            if (permission == DraftAccess.Decision.FORBIDDEN) return new Read<>(Decision.FORBIDDEN, null);
+            if (permission == DraftAccess.Decision.UNAVAILABLE) return new Read<>(Decision.UNAVAILABLE, null);
             if (local.value() == null) return new Read<>(Decision.MISSING, null);
-            if (!local.reference() || local.value().candidates().isEmpty()) return visibleResult(local.value().select().apply(Map.of()));
-            var remote = bases.verify(caller, local.value().candidates());
+            var candidates = local.reference() ? local.value().candidates() : Set.<Base>of();
+            var remote = bases.verify(caller, candidates);
             if (remote.decision() == DraftBaseLookup.Decision.FORBIDDEN) return new Read<>(Decision.FORBIDDEN, null);
             if (remote.decision() == DraftBaseLookup.Decision.UNAVAILABLE) return new Read<>(Decision.UNAVAILABLE, null);
             // 权威调用期间不持有本地数据库锁。返回前重查本地修订，失权时丢弃已装配的内容。
@@ -112,7 +116,7 @@ public class DraftReads {
     public record Read<T>(Decision decision, T value) {}
     public record Detail(DraftReadStore.Draft draft, List<DraftReadStore.Image> images) {}
     public record Listing(String workspace, List<Detail> drafts) {}
-    private record Snapshot<T>(Prepared<T> value, boolean allowed, boolean reference, long epoch, boolean current) {}
+    private record Snapshot<T>(Prepared<T> value, DraftReadStore.Scope scope, boolean reference, long epoch, boolean current) {}
 
     private record Prepared<T>(Set<Base> candidates, Function<Map<Base, String>, T> select) {
         static <T> Prepared<T> plain(T value) {

@@ -288,6 +288,12 @@ class AuthorityApi {
                                     .hasAuthority(WorkspaceAccountApi.PLANNING_WRITE_SCOPE)
                             .requestMatchers(HttpMethod.GET, WorkspaceAccountApi.READERS).hasAuthority(WorkspaceAccountApi.MANAGE_SCOPE)
                             .requestMatchers(HttpMethod.PUT, WorkspaceAccountApi.READERS).hasAuthority(WorkspaceAccountApi.MANAGE_SCOPE)
+                            .requestMatchers(HttpMethod.GET, OrganizationAccountApi.PRODUCTION).access(AuthorizationManagers.anyOf(
+                                    hasAuthority(IssuedDraftBaseApi.DRAFT_READ), hasAuthority(IssuedDraftBaseApi.DRAFT_WRITE)))
+                            .requestMatchers(HttpMethod.PUT, OrganizationAccountApi.REGISTER).access(
+                                    AllAuthoritiesAuthorizationManager.hasAllAuthorities(WorkspaceAccountApi.MANAGE_SCOPE,
+                                            OrganizationAccountApi.REGISTRATION_SCOPE))
+                            .requestMatchers(HttpMethod.PUT, OrganizationAccountApi.ROLES).hasAuthority(WorkspaceAccountApi.MANAGE_SCOPE)
                             .requestMatchers(HttpMethod.GET, ReviewReadApi.QUEUE, ReviewReadApi.DETAIL, ReviewReadApi.IMAGE, ReviewReadApi.HISTORY,
                                     GovernanceApi.FORMAL_REVIEW_PATH)
                                 .hasAuthority(ReviewReadApi.SCOPE)

@@ -4,8 +4,10 @@ import java.nio.charset.StandardCharsets;
 
 import bizatlas.contract.error.BusinessException;
 import bizatlas.contract.error.BusinessHttpStatus;
+import bizatlas.contract.error.ValidationException;
 import bizatlas.v2.authority.application.SystemPacks;
 import bizatlas.v2.authority.domain.ExactKnowledge;
+import bizatlas.v2.authority.domain.IdentitySubject;
 import bizatlas.v2.authority.domain.SystemPackErrorCode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,8 +19,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.transaction.TransactionException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -33,6 +34,7 @@ import tools.jackson.core.JacksonException;
 @RestController
 class SystemPackApi {
     static final String PATH = AuthorityApi.ROOT + "/{sequence}/maps/{topic}/system-pack";
+    private static final String ATTACHMENT = AuthorityApi.ROOT + "/{sequence}/system-pack/knowledge/{id}/{version}/images/{asset}";
     private static final Logger LOGGER = LoggerFactory.getLogger(SystemPackApi.class);
     private static final MediaType UTF8_MARKDOWN = new MediaType("text", "markdown", StandardCharsets.UTF_8);
     private final SystemPacks packs;
@@ -42,18 +44,20 @@ class SystemPackApi {
     }
 
     @GetMapping(PATH)
-    ResponseEntity<Void> available(@AuthenticationPrincipal Jwt caller, @PathVariable String sequence,
-                                   @PathVariable String topic, @RequestParam String module, @RequestParam String purpose) {
-        var result = packs.available(AuthorityApi.identity(caller), ExactKnowledge.parseNumber(sequence), topic, module, purpose);
+    ResponseEntity<Void> available(JwtAuthenticationToken caller, @PathVariable String sequence,
+                                   @PathVariable String topic, @RequestParam String module, @RequestParam String purpose,
+                                   @RequestParam(required = false) String workspace) {
+        var result = packs.available(subject(caller, workspace), workspace, ExactKnowledge.parseNumber(sequence), topic, module, purpose);
         AuthorityApi.requireVisible(result.decision());
         return ResponseEntity.noContent().cacheControl(CacheControl.noStore()).build();
     }
 
     @PostMapping(path = PATH, consumes = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<byte[]> previewOrDownload(@AuthenticationPrincipal Jwt caller, @PathVariable String sequence,
+    ResponseEntity<byte[]> previewOrDownload(JwtAuthenticationToken caller, @PathVariable String sequence,
                                               @PathVariable String topic, @RequestParam String module, @RequestParam String purpose,
+                                              @RequestParam(required = false) String workspace,
                                               @RequestBody SystemPacks.Selection selection) {
-        var result = packs.build(AuthorityApi.identity(caller), ExactKnowledge.parseNumber(sequence), topic, module, purpose, selection);
+        var result = packs.build(subject(caller, workspace), workspace, ExactKnowledge.parseNumber(sequence), topic, module, purpose, selection);
         AuthorityApi.requireVisible(result.decision());
         var file = result.value();
         var response = ResponseEntity.ok().cacheControl(CacheControl.noStore())
@@ -64,6 +68,25 @@ class SystemPackApi {
         return response.body(file.bytes());
     }
 
+    /** 从研究包按自己的发行和版本取回原图。再次查询时当前许可证及空间角色必须有效。 */
+    @GetMapping(ATTACHMENT)
+    ResponseEntity<byte[]> attachment(JwtAuthenticationToken caller, @PathVariable String sequence, @PathVariable String id,
+                                      @PathVariable String version, @PathVariable String asset, @RequestParam String workspace) {
+        var result = packs.attachment(subject(caller, workspace), workspace, ExactKnowledge.parse(sequence, id, version), asset);
+        AuthorityApi.requireVisible(result.decision());
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).contentType(MediaType.IMAGE_PNG)
+                .headers(headers -> headers.setContentDisposition(ContentDisposition.attachment().filename(asset + ".png").build()))
+                .body(result.value());
+    }
+
+    private static IdentitySubject subject(JwtAuthenticationToken caller, String workspace) {
+        if (workspace != null && !ExactKnowledge.WORKSPACE.equals(workspace)
+                && caller.getAuthorities().stream().noneMatch(authority -> WorkspaceAccountApi.PLANNING_SCOPE.equals(authority.getAuthority()))) {
+            throw new BusinessException(SystemPackErrorCode.FORBIDDEN);
+        }
+        return AuthorityApi.identity(caller.getToken());
+    }
+
     @ExceptionHandler(BusinessException.class)
     ResponseEntity<ProblemDetail> rejected(BusinessException failure) {
         return problem(failure.error(), failure.getMessage());
@@ -72,6 +95,11 @@ class SystemPackApi {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     ResponseEntity<ProblemDetail> malformed() {
         return problem(SystemPackErrorCode.INVALID_REQUEST, SystemPackErrorCode.INVALID_REQUEST.message());
+    }
+
+    @ExceptionHandler(ValidationException.class)
+    ResponseEntity<ProblemDetail> invalid(ValidationException failure) {
+        return problem(failure.error(), failure.getMessage());
     }
 
     @ExceptionHandler({DataAccessException.class, TransactionException.class, JacksonException.class})

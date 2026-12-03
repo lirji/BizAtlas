@@ -7,6 +7,7 @@ import { Feedback } from "./components/presentation";
 import { TYPE } from "./explore";
 import { planningDecisionLabels, type PlanningBrief, type PlanningChoice } from "./project-planning-fields";
 import { downloadProjectPlan, type PlanningExport, type PlanningExportFormat } from "./project-plan-export";
+import { SystemPackExport } from "./system-pack";
 import { ReadResult, useReading } from "./v2-reading-request";
 
 type Exact = { sequence: number; knowledgeId: string; version: number };
@@ -95,7 +96,12 @@ export function PlanningEvidence({ path, choices }: { path: string; choices: Pla
         <summary>{overview?.title || "所选系统当前不可用"} · {planningDecisionLabels[choice.decision]}</summary>
         {overview && <>
           {overview.description && <p>{overview.description}</p>}
-          {evidence.workspace === "reference" && <Link to={moduleHref(choice, evidence.release)}>打开系统总览与知识包</Link>}
+          {evidence.workspace === "reference"
+            ? <Link to={moduleHref(choice, evidence.release)}>打开系统总览与知识包</Link>
+            : <SystemPackExport key={`${evidence.workspace}:${evidence.release}:${choice.module}`}
+                module={{ key: choice.module, title: overview.title, counts: overview.counts }} topic={choice.topic}
+                release={evidence.release} workspace={evidence.workspace} transport="v2"
+                labels={Object.entries(TYPE).filter(([code]) => overview.counts[code] > 0)} />}
           <div className="system-panel-stack">{[...Map.groupBy(overview.references, ({ type }) => type)].map(([type, cards]) =>
             <details key={type}><summary>{TYPE[type] || type} · {cards.length}</summary>
               <ul className="v2-reading-list">{cards.map((card) => <li key={exactKey(card.ref)}>

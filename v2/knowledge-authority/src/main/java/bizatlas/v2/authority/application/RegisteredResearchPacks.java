@@ -59,13 +59,14 @@ final class RegisteredResearchPacks {
     private void expand(SystemPackStore.Release release, String key, Membership membership,
                         EnumSet<SystemPacks.Issue> issues, Set<String> visited, Set<String> active) {
         if (active.contains(key) || active.size() >= DEPENDENCY_HOPS || visited.size() >= PACK_LIMIT
-                || !registered.getOrDefault(release.researchBase(), Set.of()).contains(key)) {
+                || release.reference() && !registered.getOrDefault(release.researchBase(), Set.of()).contains(key)) {
             issues.add(SystemPacks.Issue.REQUIRED_UNAVAILABLE);
             return;
         }
         if (!visited.add(key)) return;
         var ref = ExactKnowledge.parseReference(release.sequence(), key);
-        String raw = store.registeredPack(release.workspaceId(), ref.knowledgeId(), ref.version());
+        String raw = release.reference() ? store.registeredPack(release.workspaceId(), ref.knowledgeId(), ref.version())
+                : store.frozenPack(release, ref.knowledgeId(), ref.version());
         if (raw == null) {
             issues.add(SystemPacks.Issue.REQUIRED_UNAVAILABLE);
             return;

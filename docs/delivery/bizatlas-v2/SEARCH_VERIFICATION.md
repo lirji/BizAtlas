@@ -236,3 +236,5 @@ Authority 对批量成员比对增加稳定标识索引预筛，随后仍按精�
 `BIZATLAS_V2_SEARCH_EMBEDDING_ENABLED` 默认关闭，`BIZATLAS_V2_SEARCH_EMBEDDING_ORIGIN` 默认指向 `https://dashscope.aliyuncs.com`。经确认的参考目录可通过 `rebuild-reference-search.py --embedding-origin <百炼 HTTPS 区域地址>` 构建专用投影，密钥由 `DASHSCOPE_API_KEY` 注入。已有目录恢复可按相同摘要做本地对账。在线向量分支还要求当前可信令牌具有 `search.embedding.external`，只外传检索词。响应限额为 64 KiB，完整接收限时两秒。向量服务失败时返回已核对发行的 BM25 结果。发布知识全文仍按已有 BM25 及当前权威校验路径运行。
 
 单条构拟输入在中国区域的百炼原生接口返回 HTTP 200。`text-embedding-v4` 返回 1,024 维，记录 13 个输入词元，耗时 226 毫秒。这份 L3 接通回执位于 `.runtime/bizatlas-v2/business-closure/remote-ai/bailian-synthetic.json`，输入范围限于构拟文本。搜索 Java 定向测试通过 7 项，Python 构拟响应核对通过。目录建索引、独立检索质量和成本仍待在取得外传许可的输入上验收。
+
+实际 Java 适配器使用同一百炼凭据和构拟查询返回 1024 维向量。当前环境短时冷连接曾触发两秒预算，连接就绪后构拟请求在 1048 ms 完成。词法回退保留；该回执不纳入 600 ms 目标门禁或实际目录召回质量。证据 `.runtime/bizatlas-v2/business-closure/remote-ai/bailian-java-synthetic.json`。

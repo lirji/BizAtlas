@@ -60,7 +60,7 @@ final class SystemPackProjection {
         }
     }
 
-    List<Map<String, Object>> relations(Map<Long, Card> selected, Map<Long, Map<String, List<String>>> facets,
+    List<Map<String, Object>> relations(String workspace, Map<Long, Card> selected, Map<Long, Map<String, List<String>>> facets,
                                         List<Edge> edges, List<Evidence> evidence, Boolean grants) {
         var sources = evidence.stream().filter(item -> item.relationId() != null)
                 .collect(Collectors.groupingBy(Evidence::relationId));
@@ -69,7 +69,7 @@ final class SystemPackProjection {
             var target = selected.get(edge.targetId());
             var conditions = parse(edge.conditions());
             var applicability = SystemPacks.applicability(conditions, source, facets, REQUIREMENT.equals(edge.type()) ? grants : null);
-            return row("ref", ref(edge.id(), edge.version()), "source", ref(source), "target", ref(target),
+            return row("ref", ref(workspace, edge.id(), edge.version()), "source", ref(workspace, source), "target", ref(workspace, target),
                     "sourceTitle", source.title(), "targetTitle", target.title(), "type", edge.type(), "reason", edge.reason(),
                     "strength", edge.strength(), "applicability", applicability, "conditions", edge.conditions() == null ? null : conditions,
                     "declaredLevel", edge.declaredLevel(), "lifecycle", edge.state(),
@@ -95,7 +95,7 @@ final class SystemPackProjection {
         for (var card : selected.values()) {
             long vid = card.versionId();
             var reading = design.path("reading").path(card.key());
-            var summary = row("ref", ref(card), "type", card.type(), "title", card.title(), "summary", card.summary(),
+            var summary = row("ref", ref(release.workspace(), card), "type", card.type(), "title", card.title(), "summary", card.summary(),
                     "channel", ExactKnowledge.CHANNEL, "lifecycle", card.lifecycle(), "evidenceStatus", "UNASSESSED",
                     "classification", row("primaryDomain", card.primaryDomain(), "facets", facets.getOrDefault(vid, Map.of())),
                     "capabilityLevel", card.capabilityLevel(), "readingBrief", reading.path("brief").asText(null));
@@ -109,13 +109,13 @@ final class SystemPackProjection {
                         "viewStatus", "COMPLETE", "scope", body.scope(), "representation", "RESOLVED", "release", context,
                         "applicability", SystemPacks.applicability(parse(body.conditions()), card, facets, null),
                         "sections", resolved.fields().entrySet().stream()
-                                .map(field -> section(field.getKey(), field.getValue())).toList(),
+                                .map(field -> section(release.workspace(), field.getKey(), field.getValue())).toList(),
                         "claims", claimViews(claims.getOrDefault(vid, List.of()), sources.getOrDefault(vid, List.of())),
                         "references", List.of(), "relations", List.of(), "authoredContent", null,
-                        "designExample", designExample(card, design, byKey.keySet()), "reading", reading.isObject() ? reading : null,
-                        "flowView", flowView(card, design, byKey, gaps));
+                        "designExample", designExample(release, card, design, byKey.keySet()), "reading", reading.isObject() ? reading : null,
+                        "flowView", flowView(release, card, design, byKey, gaps));
                 if (body.authored()) {
-                    var authored = media.readSnapshot(exact(release.sequence(), card), ReadingPurpose.RESEARCH);
+                    var authored = media.readSnapshot(release.workspace(), exact(release.sequence(), card), ReadingPurpose.RESEARCH);
                     if (authored == null) throw new BusinessException(SystemPackErrorCode.INCOMPLETE);
                     detail.put("authoredContent", authored);
                 }
@@ -154,13 +154,13 @@ final class SystemPackProjection {
         });
     }
 
-    private static Map<String, Object> section(String key, PublicationBody.Field field) {
+    private static Map<String, Object> section(String workspace, String key, PublicationBody.Field field) {
         var data = field.value();
         return row("key", key, "label", SECTION_LABELS.getOrDefault(key, key), "format", data.isTextual() ? "TEXT" : "STRUCTURED",
                 "text", data.isTextual() ? data.asText() : null, "value", data.isTextual() ? null : data,
-                "provenance", row("kind", field.kind().code(), "ref", ref(field.origin()),
+                "provenance", row("kind", field.kind().code(), "ref", ref(workspace, field.origin()),
                         "path", PublicationBody.BODY_POINTER + key.replace("~", "~0").replace("/", "~1"),
-                        "base", field.base() == null ? null : ref(field.base())));
+                        "base", field.base() == null ? null : ref(workspace, field.base())));
     }
 
     private static List<Map<String, Object>> claimViews(List<Claim> claims, List<Evidence> sources) {
@@ -173,8 +173,9 @@ final class SystemPackProjection {
                                 "stance", e.stance(), "publicUrl", e.url())).toList())).toList();
     }
 
-    private JsonNode designExample(Card card, JsonNode design, Set<String> keys) {
-        var original = LEGACY_ORDER_LIST.equals(card.key()) ? legacyOrderDesign : design.path("structured").path(card.key());
+    private JsonNode designExample(Release release, Card card, JsonNode design, Set<String> keys) {
+        var original = release.reference() && LEGACY_ORDER_LIST.equals(card.key())
+                ? legacyOrderDesign : design.path("structured").path(card.key());
         if (!(original instanceof ObjectNode object)) return null;
         var copy = object.deepCopy();
         var refFields = Map.of("references", "", "rules", "ref", "metrics", "metricRef");
@@ -192,10 +193,10 @@ final class SystemPackProjection {
         return copy;
     }
 
-    private JsonNode flowView(Card card, JsonNode design, Map<String, Card> byKey, Set<String> gaps) {
+    private JsonNode flowView(Release release, Card card, JsonNode design, Map<String, Card> byKey, Set<String> gaps) {
         var teaching = design.path("teaching");
         var presentation = teaching.path("presentations").path(card.key());
-        if (!presentation.isObject()) presentation = legacyFlows.path(card.key());
+        if (!presentation.isObject() && release.reference()) presentation = legacyFlows.path(card.key());
         if (!(presentation instanceof ObjectNode source)) return null;
         var copy = source.deepCopy();
         var notes = teaching.path("flows").path(card.key());
@@ -223,7 +224,7 @@ final class SystemPackProjection {
     }
 
     static Map<String, Object> context(Release release) {
-        return row("workspace", ExactKnowledge.WORKSPACE, "channel", ExactKnowledge.CHANNEL, "sequence", release.sequence(),
+        return row("workspace", release.workspace(), "channel", ExactKnowledge.CHANNEL, "sequence", release.sequence(),
                 "taxonomyVersion", release.taxonomyVersion(), "selection", "PINNED");
     }
 
@@ -238,14 +239,14 @@ final class SystemPackProjection {
         return project;
     }
 
-    static Map<String, Object> ref(Card card) { return ref(card.id(), card.version()); }
+    static Map<String, Object> ref(String workspace, Card card) { return ref(workspace, card.id(), card.version()); }
 
     private static ExactKnowledge exact(long sequence, Card card) { return new ExactKnowledge(sequence, card.id(), card.version()); }
 
-    private static Map<String, Object> ref(ExactKnowledge exact) { return ref(exact.knowledgeId(), exact.version()); }
+    private static Map<String, Object> ref(String workspace, ExactKnowledge exact) { return ref(workspace, exact.knowledgeId(), exact.version()); }
 
-    private static Map<String, Object> ref(String id, long version) {
-        return row("workspace", ExactKnowledge.WORKSPACE, "id", id, "version", version);
+    private static Map<String, Object> ref(String workspace, String id, long version) {
+        return row("workspace", workspace, "id", id, "version", version);
     }
 
     JsonNode parse(String raw) { return raw == null ? json.createObjectNode() : json.readTree(raw); }

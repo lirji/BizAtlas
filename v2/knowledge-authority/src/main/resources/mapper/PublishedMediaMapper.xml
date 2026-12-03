@@ -8,7 +8,8 @@
         JOIN knowledge_version v ON v.id=rc.version_id AND v.item_id=k.id
     </sql>
     <sql id="visible">
-        w.workspace_key='reference' AND m.channel=#{channel} AND m.sequence_no=#{exact.sequence}
+        w.workspace_key=#{workspace} AND CAST(w.workspace_key AS BINARY)=CAST(#{workspace} AS BINARY)
+        AND m.channel=#{channel} AND m.sequence_no=#{exact.sequence}
         AND k.stable_id=#{exact.knowledgeId} AND v.version_no=#{exact.version} AND v.state&lt;&gt;'WITHDRAWN'
         <if test="channel != 'EXPLORE'">
             AND v.state='PUBLISHED' AND (<include refid="bizatlas.v2.authority.infrastructure.FormalReviewMapper.currentEvidence">

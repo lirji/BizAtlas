@@ -11,7 +11,7 @@ public interface DesignReferenceStore {
     List<Card> browse(long manifest, boolean formal, ReadDesignReference.Filter filter, int limit);
     List<Domain> domains(long taxonomy);
     List<ModuleRow> modules(long manifest, boolean formal, String selected);
-    List<MenuRow> menus(long manifest, String module);
+    List<MenuRow> menus(long manifest, boolean formal, String module);
     List<Card> references(long manifest, boolean formal, List<ExactKnowledge> exact);
 
     record Snapshot(long manifest, long sequence, long taxonomy) {}

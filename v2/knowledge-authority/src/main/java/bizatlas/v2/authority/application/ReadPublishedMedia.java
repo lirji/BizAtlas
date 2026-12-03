@@ -44,7 +44,12 @@ public class ReadPublishedMedia {
 
     /** 供已持有知识权威策略快照的详情用例复用，避免正文与媒体读取分属不同修订。 */
     Media readSnapshot(ExactKnowledge exact, ReadingPurpose purpose) {
-        var snapshot = store.snapshot(exact, purpose.channel());
+        return readSnapshot(ExactKnowledge.WORKSPACE, exact, purpose);
+    }
+
+    /** 包的导出权已由调用者在同一策略快照核对，读侧继续绑定实际空间和精确审核版。 */
+    Media readSnapshot(String workspace, ExactKnowledge exact, ReadingPurpose purpose) {
+        var snapshot = store.snapshot(workspace, exact, purpose.channel());
         if (snapshot == null) return null;
         if (snapshot.payload() == null) return new Media(List.of(), List.of());
         Integer assetCount = snapshot.assetCount();
@@ -56,7 +61,7 @@ public class ReadPublishedMedia {
             throw new Unavailable(invalid);
         }
         if (assetCount == 0) return new Media(blocks, List.of());
-        var images = store.images(exact, purpose.channel()).stream()
+        var images = store.images(workspace, exact, purpose.channel()).stream()
                 .map(image -> checkedImage(new Image(image.id(), image.caption(), image.alt(), image.reuse(),
                         image.sourceUrl(), image.permissionNote()))).toList();
         if (images.size() != assetCount) throw new Unavailable();
@@ -65,19 +70,22 @@ public class ReadPublishedMedia {
 
     /** 无论网页是否已取得素材列表，原图都须重新核对当前授权、撤回及审核集合。 */
     public VerifyMembership.Read<byte[]> image(IdentitySubject caller, ExactKnowledge exact, ReadingPurpose purpose, String asset) {
-        return policy.protect(caller, () -> {
-            var image = store.image(exact, purpose.channel(), asset);
-            if (image == null) return null;
-            var metadata = checkedImage(new Image(image.id(), image.caption(), image.alt(), image.reuse(),
-                    image.sourceUrl(), image.permissionNote()));
-            byte[] bytes = image.bytes();
-            if (bytes == null || bytes.length < PNG_SIGNATURE.length || bytes.length > MAX_PNG_BYTES
-                    || !Arrays.equals(bytes, 0, PNG_SIGNATURE.length, PNG_SIGNATURE, 0, PNG_SIGNATURE.length)
-                    || !matchesDigest(image.assetSha(), json.writeValueAsBytes(metadata), bytes)) {
-                throw new Unavailable();
-            }
-            return bytes;
-        });
+        return policy.protect(caller, () -> readImage(ExactKnowledge.WORKSPACE, exact, purpose, asset));
+    }
+
+    /** 复用当前披露快照，校验同空间冻结元数据和 PNG 原件的组合摘要。 */
+    byte[] readImage(String workspace, ExactKnowledge exact, ReadingPurpose purpose, String asset) {
+        var image = store.image(workspace, exact, purpose.channel(), asset);
+        if (image == null) return null;
+        var metadata = checkedImage(new Image(image.id(), image.caption(), image.alt(), image.reuse(),
+                image.sourceUrl(), image.permissionNote()));
+        byte[] bytes = image.bytes();
+        if (bytes == null || bytes.length < PNG_SIGNATURE.length || bytes.length > MAX_PNG_BYTES
+                || !Arrays.equals(bytes, 0, PNG_SIGNATURE.length, PNG_SIGNATURE, 0, PNG_SIGNATURE.length)
+                || !matchesDigest(image.assetSha(), json.writeValueAsBytes(metadata), bytes)) {
+            throw new Unavailable();
+        }
+        return bytes;
     }
 
     private static Image checkedImage(Image image) {

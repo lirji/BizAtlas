@@ -5,7 +5,7 @@ import java.util.List;
 /** 生产域的草稿只读端口，存储操作必须同时约束空间与作者。 */
 public interface DraftReadStore {
     /** 先按原空间顺序解析调用方，再由用例核对管理员权限。 */
-    Scope resolve(byte[] issuer, byte[] subject, String workspace);
+    Scope resolve(byte[] issuer, byte[] subject, String workspace, boolean liveAccess);
 
     /** 同一事务的普通快照读和最终加锁当前读。 */
     long snapshotEpoch();
@@ -26,7 +26,7 @@ public interface DraftReadStore {
     /** 图片以作者和草稿归属查找。 */
     Binary image(Scope scope, String id, String asset);
 
-    record Scope(long workspaceId, String workspaceKey, long authorId, boolean administrator) {}
+    record Scope(long workspaceId, String workspaceKey, long authorId, String accountLogin, boolean administrator) {}
     record Base(String id, long version, long release) {
         private static final long FIRST_AUTHORITY_RELEASE = 1_000_000_000L;
         private static final String AUTHORED_ID_PREFIX = "editor.";

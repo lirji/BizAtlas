@@ -215,7 +215,7 @@ Planning 在披露个人或团队项目时，将原调用者令牌传给 Authori
 
 同一路径加 `/stream` 使用 `text/event-stream`。`progress` 依次为 `SEARCHING`、`SELECTING_EVIDENCE` 和 `VERIFYING_SOURCES`，无候选时可直接结束搜索。成功的 `answer` 事件包含完整证据和实际 Token。证据撤回返回 409 或在已开始的流中以 `error` 事件交付 `{status,code}`。响应禁止缓存。 [实测](ASSISTANT_VERIFICATION.md#自动全文取证与进度流)
 
-默认提供方为 Ollama。部署侧选用 `deepseek` 且当前 JWT 有 `assistant.model.external` 时，此问答和进度流可使用外部模型。输出先聚合并复验精确证据，然后交付原协议。返回实际 Token 和基于部署配置的 USD 估算。既有历史入口使用本机提供方。可选重排使用独立回环提供方和最多 16 个候选，按四个一批读取已授权证据。超时、忙碌或排名输入无效时沿原召回顺序再验权。 [模型验收](ASSISTANT_VERIFICATION.md#模型提供方与实验重排)
+HTTP 问答和进度流先由 Assistant 获取权威证据。具备 `assistant.model.external`、对应证据用途且部署配置有效时使用 DeepSeek；无外传权限或不可用时可返回 `RETRIEVAL_ONLY` 和仍有效的精确依据。输出先聚合及复验，进度流只交付已复验的最终答复。Token 来自供应端，USD 估算采用明确配置的费率。独立只读工具入口受允许列表及当前调用者 scope 限制。 [当前模型验收](ASSISTANT_VERIFICATION.md#deepseek-统一运行与候选草稿)
 
 在隔离环境显式设置 `BIZATLAS_V2_ASSISTANT_BUSINESS_POINTS_ENABLED=true` 时，本机模型可在原问答回执中附加 `points`，默认关闭。最多两项，每项包含解读文字 `text`、连续原文 `quote` 和同发行精确 `reference`。引用必须来自本轮已选证据，引用原文由服务端从候选回填。缺少可核的解读时仍按既有证据状态返回。解读与证据同回合保存，当前来源失效时一并停止披露。页面明确标示助手解读，并将原文链接到该发行和版本。
 
@@ -234,3 +234,13 @@ Planning 在披露个人或团队项目时，将原调用者令牌传给 Authori
 `PUT .../{sessionId}/turns/{turnId}` 接受 `sequence`、`question` 和可选布尔 `followUp`。除会话写权限外，还需自动检索和模型作用域。请求以会话、回合 UUID 和输入指纹确定，模型等待期间执行权保留 90 秒。活动或异参重放及归档期间的未提交回合返回 409。提交后可按原 UUID 回读当前获准的存储结果。追问可复用本会话最近两个原始问题。 [写入与追问实测](ASSISTANT_VERIFICATION.md#会话写入与追问)
 
 同一回合的 `PUT .../stream` 使用 UTF-8 SSE，复用请求体、幂等和模型配额。`progress` 给出 `{stage}`，`answer` 交付已保存回合，`error` 给出安全的状态和错误码。`POST .../cancel` 由当前所有人发起，返回 `{stopped}`。停止与保存以相同的会话行锁择一完成。浏览器用同源会话及 CSRF。 [浏览器生成与停止](ASSISTANT_VERIFICATION.md#v2-浏览器生成与停止)
+
+## DeepSeek 候选草稿
+
+`POST /api/v2/assistant/production/draft-candidates` 是部署显式开启的回环服务接口。Production 携原作者 JWT 访问，同时要求 `production.draft.write`、`assistant.model.external` 与本次 `externalMaterialAllowed=true`。仅发送标题、类型、许可材料和字段名。返回候选摘要、范围、正文、供应商模型名和供应商、模型、提示版本指纹。Production 在事务外等待，保存前复核任务、编辑权与引用，结果进入 E0 待核草稿。原会话正文及任务内部备注留在服务内。
+
+## 组织账号和应用角色
+
+Authority 的 `PUT /api/v2/account/teams/{workspace}/members` 登记已核对的同发行者主体。需同时具备身份运营与空间管理 scope，以及当前参考空间和目标团队的管理员权限。 `PUT /api/v2/account/teams/{workspace}/roles` 由当前团队管理员在空间管理 scope 下完成，支持显式角色和领域编码。两个命令使用 UUID 幂等键，审计与策略修订同事务。
+
+`GET /api/v2/identity/production/workspaces/{workspace}` 使用原编辑者的草稿读或写 scope，确认该主体为个人所有者或当前团队、参考空间的全域管理员或编辑。独立 Production 配置 Authority 地址后按次查验，以相同登录标识和本地绑定读取工作草稿。领域角色的跨服务使用各遵循对应契约。

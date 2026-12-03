@@ -57,6 +57,13 @@
         FROM release_manifest m JOIN release_collection rc ON rc.manifest_id=m.id
         JOIN collection_version c ON c.id=rc.collection_id AND c.workspace_id=m.workspace_id
     </sql>
+    <!-- 正式清单内的卡片已发布，并不代表引用它的目录和菜单也经过正式复核。 -->
+    <sql id="collectionState">
+        <choose>
+            <when test="formal">c.state='PUBLISHED'</when>
+            <otherwise>c.state&lt;&gt;'WITHDRAWN'</otherwise>
+        </choose>
+    </sql>
     <select id="modules" resultType="bizatlas.v2.authority.application.DesignReferenceStore$ModuleRow">
         SELECT t.topic_key AS topic,
             JSON_UNQUOTE(JSON_EXTRACT(c.payload, CONCAT('$.topics.', JSON_QUOTE(t.topic_key), '.title'))) AS topicTitle,
@@ -66,7 +73,7 @@
         JOIN JSON_TABLE(JSON_KEYS(c.payload,'$.topics'),'$[*]' COLUMNS(topic_key VARCHAR(80) PATH '$')) t
         JOIN JSON_TABLE(JSON_EXTRACT(c.payload,CONCAT('$.topics.',JSON_QUOTE(t.topic_key),'.moduleGroups')),
             '$[*].modules[*]' COLUMNS(module_key VARCHAR(191) PATH '$.key',title VARCHAR(240) PATH '$.title',refs JSON PATH '$.refs')) item
-        WHERE m.id=#{manifest} AND c.collection_key='catalog.atlas' AND c.state &lt;&gt; 'WITHDRAWN'
+        WHERE m.id=#{manifest} AND c.collection_key='catalog.atlas' AND <include refid="collectionState"/>
         <if test="formal">
             <!-- 系统名称只在存在至少一项正式精确成员时出现，避免披露仍在探索的目录。 -->
             AND EXISTS (
@@ -90,7 +97,8 @@
         <!-- 先取出菜单数组，使 MySQL 在快照视图上也收到 JSON 类型的输入。 -->
         JOIN JSON_TABLE(COALESCE(JSON_EXTRACT(c.payload,'$.menus'),JSON_ARRAY()),'$[*]' COLUMNS(module_key VARCHAR(191) PATH '$.module',
             terminal VARCHAR(191) PATH '$.terminal',role_label VARCHAR(240) PATH '$.role',entries JSON PATH '$.entries')) item
-        WHERE m.id=#{manifest} AND c.collection_key='design.reference' AND c.state &lt;&gt; 'WITHDRAWN' AND item.module_key=#{module}
+        WHERE m.id=#{manifest} AND c.collection_key='design.reference' AND <include refid="collectionState"/>
+          AND item.module_key=#{module}
         ORDER BY item.terminal,item.role_label
     </select>
     <select id="references" resultType="bizatlas.v2.authority.application.DesignReferenceStore$Card">

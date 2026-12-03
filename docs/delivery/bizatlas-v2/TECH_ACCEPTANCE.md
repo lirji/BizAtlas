@@ -37,9 +37,9 @@
 | 治理发布、生产及批次接口 | Jackson 3、JSON Schema、OpenAPI / springdoc | 复核旧新发行和事件格式的兼容、坏消息隔离，以及受控写、读取失败、重试和公开路由生成的契约 |
 | 正式迁移容器预演 | Java / Temurin、Spring Boot / Spring Framework、Docker / Docker Compose / OCI | 用实际制品同步启动九个 HTTP 服务及对账执行器，核对运行用户、健康、依赖、混合读写、长时容量及恢复 |
 | 发行、撤回及生产任务的演练 | SLF4J / Logback / ECS、Loki、OpenTelemetry / Collector、Micrometer、Prometheus、Grafana、Tempo | 用一次发布或失败任务串起浏览器、网关、权威、消息及投影，回读 trace、脱敏日志、指标、告警和采集故障后的恢复 |
-| 首页及全局搜索 | Elasticsearch / SmartCN、独立 Apache Lucene、Embedding / Nomic、独立 Rerank、Python 评测与容量工具 | 固定快照对照已有应用集、自然语言、独立留出、授权撤回和现行尾延迟预算，记录长时容量及回退效果 |
+| 首页及全局搜索 | Elasticsearch / SmartCN、独立 Apache Lucene、可选百炼目录 Embedding、Python 评测与容量工具 | 固定快照对照应用集、自然语言、独立留出和授权撤回。按现有尾延迟预算验证长时容量及回退 |
 | 系统规划、行业解决方案 | Neo4j / Java Driver | 用真实方案任务验证条件与依赖、精确图谱关系、选型差异、撤回影响及失败回读，核对跨行业复用 |
-| AI 业务助手、对话历史、MCP | Spring AI、Ollama / 本机模型、MCP SDK、模型 Tool Calling / Agent 编排、SSE 与确定性计算 | 用获准的业务问题验收自然语言质量、工具及九项 MCP 覆盖、流中断、历史恢复、撤回后二次复验和资源预算 |
+| AI 业务助手、对话历史、MCP | Spring AI、DeepSeek、MCP SDK、Tool Calling、SSE 与确定性计算 | 用获准业务问题验收答案、只读工具、MCP、流中断、历史恢复、撤回后复验和资源预算 |
 | 图片及多媒体资源 | S3 / MinIO / AWS SDK v2 | 草稿替换、双发行冻结与授权下载通过。已登记研读图完成独立对象恢复。S3 仍需全量对象、服务拓扑及长时故障容量。 [媒体验收](LOCAL_RUNTIME.md#图片替换与发行验收) |
 
 [18 项产品迁移矩阵](PROGRESS_STATE.md#产品业务迁移统计) · [L4 技术总账](TECH_STACK.md)
@@ -51,3 +51,7 @@
 V2 CI 的基础 smoke 启动目录及搜索服务，比较固定读取基线。本机同命令通过采集权限、缺失操作、真实缓存和追踪回归。证据为 `.runtime/bizatlas-v2/l5-openapi-ci-smoke-final.log`。全服务、启用条件写入口及 Gateway 路由型接口的自动兼容基线仍待验收。 [采集契约](CONTRACTS.md#多服务-openapi) · [基准文件](../../../v2/contracts/openapi-reference-read.json)
 
 新增模型工具入口后，以本机九服务重新采集。八服务各回查匿名 401、无文档权限 403、授权 200，发布的操作合计 28，助手由 4 增至 5。证据 `.runtime/bizatlas-v2/product-model/nine-process-regression/receipt.json`。
+
+## Flyway 逐库迁移与回读
+
+使用隔离 MySQL 8.4.11 和实际制品，验证 Catalog 空库由 V001 建设、R81 中 175 个目录模块读取、错误校验和阻断、恢复后重验及独立逻辑恢复。Reconciliation 以历史 `7f31691` 的 V001 制品写入并升级至 V004，验证新旧制品混合读写及排队、历史尝试次数、校验和恢复与独立数据库回读。Flyway 在这两个模块的逐库验收达到 L5。证据为 `.runtime/bizatlas-v2/business-closure/parallel-l5/flyway/run-ac057cc1/receipt.json`。

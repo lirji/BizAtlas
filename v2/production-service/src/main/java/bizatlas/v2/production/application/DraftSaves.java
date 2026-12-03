@@ -30,15 +30,17 @@ public class DraftSaves {
     private final DraftSaveStore writes;
     private final DraftReads queries;
     private final DraftBaseLookup bases;
+    private final DraftAccess access;
     private final ObjectMapper json;
     private final TransactionTemplate transaction;
 
-    public DraftSaves(DraftReadStore reads, DraftSaveStore writes, DraftReads queries, DraftBaseLookup bases,
+    public DraftSaves(DraftReadStore reads, DraftSaveStore writes, DraftReads queries, DraftBaseLookup bases, DraftAccess access,
                        ObjectMapper json, PlatformTransactionManager manager) {
         this.reads = reads;
         this.writes = writes;
         this.queries = queries;
         this.bases = bases;
+        this.access = access;
         this.json = json;
         transaction = new TransactionTemplate(manager);
         transaction.setIsolationLevel(TransactionDefinition.ISOLATION_READ_COMMITTED);
@@ -56,46 +58,53 @@ public class DraftSaves {
         }
         Base authority = base != null && base.authorityEdition() ? base : null;
         if (authority != null) requireAuthorityBase(caller, workspace, authority, content.type());
-        String payload = json.writeValueAsString(content);
-        var result = withWriter(caller, workspace, scope -> {
-            if (authority != null && !DraftBaseLookup.REFERENCE_WORKSPACE.equals(scope.workspaceKey())) {
-                throw new Rejected(Reason.MISSING);
-            }
-            var current = reads.draft(scope, id);
-            // 网络中断后作者可能重发已提交内容。同一基准和规范正文可回读当前修订，避免制造新修订。
-            if (current != null && Objects.equals(base, current.base())
-                    && json.readTree(current.payload()).equals(json.readTree(payload))) {
-                return new Detail(current, reads.images(scope, id));
-            }
-            String catalog = reads.classificationCatalog(scope);
-            if (catalog == null || !json.readTree(catalog).path("topics").path(content.topic()).path("domains").has(content.domain())) {
-                throw new Rejected(Reason.CLASSIFICATION);
-            }
-            if (current == null) {
-                if (command.revision() != 0 || writes.exists(scope, id)) {
-                    throw new Rejected(Reason.MISSING);
-                }
-                // 基准保留具体发行和知识版本，保证草稿后续送审和历史核对能够回到同一引用。
-                Long origin = base == null || authority != null ? null : writes.visibleBase(scope, base, content.type());
-                if (base != null && authority == null && origin == null) {
-                    throw new Rejected(Reason.MISSING);
-                }
-                requireOne(writes.create(scope, id, origin, origin == null ? null : base.release(), authority, payload));
-            } else if (!Objects.equals(base, current.base())
-                    || !content.type().equals(json.readTree(current.payload()).path("type").asText())
-                    || writes.advance(scope, id, command.revision(), payload) != 1) {
-                throw new Rejected(Reason.CONFLICT);
-            }
-            var saved = reads.draft(scope, id);
-            if (saved == null) {
-                throw new Rejected(Reason.UNAVAILABLE);
-            }
-            requireOne(writes.audit(scope, id, id + "@" + saved.revision()));
-            return new Detail(saved, reads.images(scope, id));
-        });
+        var result = withWriter(caller, workspace, scope -> persist(scope, id, command.revision(), content, base, authority));
         // 两个服务的事务独立。若保存时权威基准失效，工作行保留给恢复处理，不披露提交结果。
         if (authority != null) requireReadable(queries.detail(caller, workspace, id));
         return result;
+    }
+
+    /** 导入条目的草稿和回执属于同一事务。外层已复核工作空间，条目没有外部基准。 */
+    void saveImported(DraftReadStore.Scope scope, String id, DraftContent content) {
+        persist(scope, id, 0, DraftContentRules.checked(content), null, null);
+    }
+
+    private Detail persist(DraftReadStore.Scope scope, String id, long revision, DraftContent content, Base base, Base authority) {
+        String payload = json.writeValueAsString(content);
+        if (authority != null && !DraftBaseLookup.REFERENCE_WORKSPACE.equals(scope.workspaceKey())) {
+            throw new Rejected(Reason.MISSING);
+        }
+        var current = reads.draft(scope, id);
+        // 网络中断后作者可能重发已提交内容。同一基准和规范正文可回读当前修订，避免制造新修订。
+        if (current != null && Objects.equals(base, current.base())
+                && json.readTree(current.payload()).equals(json.readTree(payload))) {
+            return new Detail(current, reads.images(scope, id));
+        }
+        String catalog = reads.classificationCatalog(scope);
+        if (catalog == null || !json.readTree(catalog).path("topics").path(content.topic()).path("domains").has(content.domain())) {
+            throw new Rejected(Reason.CLASSIFICATION);
+        }
+        if (current == null) {
+            if (revision != 0 || writes.exists(scope, id)) {
+                throw new Rejected(Reason.MISSING);
+            }
+            // 基准保留具体发行和知识版本，保证草稿后续送审和历史核对能够回到同一引用。
+            Long origin = base == null || authority != null ? null : writes.visibleBase(scope, base, content.type());
+            if (base != null && authority == null && origin == null) {
+                throw new Rejected(Reason.MISSING);
+            }
+            requireOne(writes.create(scope, id, origin, origin == null ? null : base.release(), authority, payload));
+        } else if (!Objects.equals(base, current.base())
+                || !content.type().equals(json.readTree(current.payload()).path("type").asText())
+                || writes.advance(scope, id, revision, payload) != 1) {
+            throw new Rejected(Reason.CONFLICT);
+        }
+        var saved = reads.draft(scope, id);
+        if (saved == null) {
+            throw new Rejected(Reason.UNAVAILABLE);
+        }
+        requireOne(writes.audit(scope, id, id + "@" + saved.revision()));
+        return new Detail(saved, reads.images(scope, id));
     }
 
     private void requireAuthorityBase(DraftCaller caller, String workspace, Base base, String type) {
@@ -117,10 +126,17 @@ public class DraftSaves {
         if (issuingBytes.length < 1 || issuingBytes.length > 512 || subjectBytes.length < 1 || subjectBytes.length > 255) {
             throw new Rejected(Reason.FORBIDDEN);
         }
+        var resolved = reads.resolve(issuingBytes, subjectBytes, workspace, access.live());
+        // Authority 的网络复核放在事务前，防止外部等待持有本地策略和导入事务的锁。
+        switch (access.check(caller, resolved)) {
+            case FORBIDDEN -> throw new Rejected(Reason.FORBIDDEN);
+            case UNAVAILABLE -> throw new Rejected(Reason.UNAVAILABLE);
+            case ALLOWED -> { /* 事务内继续核对同一本地身份。 */ }
+        }
         return Objects.requireNonNull(transaction.execute(status -> {
             writes.lockEpoch();
-            var scope = reads.resolve(issuingBytes, subjectBytes, workspace);
-            if (scope == null || !scope.administrator()) {
+            var scope = reads.resolve(issuingBytes, subjectBytes, workspace, access.live());
+            if (!resolved.equals(scope)) {
                 throw new Rejected(Reason.FORBIDDEN);
             }
             return command.apply(scope);

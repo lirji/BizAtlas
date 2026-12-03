@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Checkbox, Modal, Radio } from "antd";
 import { Link, useLocation } from "react-router";
 import { ApiProblem, refLink, researchPackRequest, useRead } from "./api";
-import type { Edge, ModuleOverview, Session, Summary } from "./contracts";
+import type { Edge, ModuleOverview, Ref, Session, Summary } from "./contracts";
 
 const ISSUE: Record<string, string> = {
   OPTIONAL_UNAVAILABLE: "有成员当前不可读，包将仅放入可披露的内容。",
@@ -22,6 +22,7 @@ interface Preview {
   issues: string[];
   gaps: string[];
   menus: ModuleOverview["menus"];
+  attachments?: { ref: Ref; asset: string; caption: string }[];
 }
 
 type PackModule = Pick<ModuleOverview, "key" | "title"> & Partial<Pick<ModuleOverview, "counts" | "menus">>;
@@ -46,18 +47,20 @@ async function requestV2Pack(endpoint: string, selection: Record<string, unknown
 }
 
 export function SystemPackExport({
-  module, topic, release, labels, transport = "v1",
+  module, topic, release, labels, transport = "v1", workspace,
 }: {
   module: PackModule;
   topic: string;
   release: number;
   labels: string[][];
   transport?: PackTransport;
+  workspace?: string;
 }) {
   const location = useLocation();
   const linkState = transport === "v2" ? { fromReading: location.pathname + location.search + location.hash } : undefined;
   const { data: session } = useRead<Session>("/session", transport === "v1");
   const query = new URLSearchParams({ module: module.key, purpose: "RESEARCH" });
+  if (workspace) query.set("workspace", workspace);
   const endpoint = transport === "v2"
     ? "/api/v2/web/reading/releases/" + release + "/maps/" + encodeURIComponent(topic) + "/system-pack?" + query
     : "/maps/" + encodeURIComponent(topic) + "/system-pack?" + new URLSearchParams({
@@ -129,7 +132,7 @@ export function SystemPackExport({
         footer={null}
         width={760}
       >
-        <p className="muted">探索发行 {release} · 研究候选 · 保留每项来源及精确版本</p>
+        <p className="muted">{workspace && <>工作空间 {workspace} · </>}探索发行 {release} · 研究候选 · 保留每项来源及精确版本</p>
         <fieldset className="pack-options" disabled={busy}>
           <legend>选择知识内容</legend>
           <button type="button" className="button small" onClick={() => change(selected.length === choices.length ? [] : choices.map(([code]) => code))}>
@@ -190,12 +193,24 @@ export function SystemPackExport({
                   <ul>
                     {preview.members.map(({ summary, includedAsDependency }) => (
                       <li key={summary.ref.id + "@" + summary.ref.version}>
-                        <Link to={refLink(summary.ref, release)} state={linkState}>{summary.title}</Link>{" "}
+                        {workspace ? summary.title : <Link to={refLink(summary.ref, release)} state={linkState}>{summary.title}</Link>}{" "}
                         <small>{summary.ref.id}@{summary.ref.version} · {summary.lifecycle === "PUBLISHED" ? "已发布" : "研究候选"}{includedAsDependency ? " · 自动补齐" : ""}</small>
                       </li>
                     ))}
                   </ul>
                 </details>
+                {!!preview.attachments?.length && <details>
+                  <summary>查看可回读附件</summary>
+                  <ul>
+                    {preview.attachments.map(({ ref, asset, caption }) => (
+                      <li key={`${ref.workspace}:${ref.id}@${ref.version}:${asset}`}>
+                        <a href={`/api/v2/web/reading/releases/${release}/system-pack/knowledge/${encodeURIComponent(ref.id)}/${ref.version}/images/${encodeURIComponent(asset)}?${new URLSearchParams({ workspace: ref.workspace })}`}>
+                          {caption}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </details>}
                 <details>
                   <summary>查看关系与适用条件</summary>
                   <ul>

@@ -80,7 +80,7 @@ public class ReadDesignReference {
         if (cards.isEmpty()) return List.of();
 
         var menus = new ArrayList<Menu>();
-        for (var row : store.menus(snapshot.manifest(), module.key())) {
+        for (var row : store.menus(snapshot.manifest(), purpose.formal(), module.key())) {
             var entries = new ArrayList<MenuEntry>();
             if (row.entries() == null) continue;
             for (JsonNode node : json.readTree(row.entries())) {
