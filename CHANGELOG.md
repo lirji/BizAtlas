@@ -4,6 +4,7 @@
 
 | 版本 | 变更入口 |
 | --- | --- |
+| V2.0 核心技术集中验收 | [同快照逐查询诊断](docs/delivery/bizatlas-v2/SEARCH_VERIFICATION.md#逐查询检索诊断) · [集中验收进度](docs/delivery/bizatlas-v2/PROGRESS_STATE.md#核心技术集中验收) |
 | V2.0 L5 深度改造第二批 | [OpenAPI 聚合与门禁](docs/delivery/bizatlas-v2/TECH_ACCEPTANCE.md#多服务-openapi-实测) · [全文向量及融合实验](docs/delivery/bizatlas-v2/SEARCH_VERIFICATION.md#全文向量与融合复验) |
 | V2.0 L5 深度改造首批 | [事件 Schema](docs/delivery/bizatlas-v2/RECONCILIATION_VERIFICATION.md#事件-schema-运行校验) · [图谱发布回执](docs/delivery/bizatlas-v2/GRAPH_VERIFICATION.md#图谱发布消费回执) · [Loki 目录排障](docs/delivery/bizatlas-v2/OBSERVABILITY_VERIFICATION.md#loki-目录排障) · [技术等级](docs/delivery/bizatlas-v2/TECH_STACK.md) |
 | V2.0 长期技术资产 | [技术栈总账](docs/delivery/bizatlas-v2/TECH_STACK.md) · [服务目录](docs/delivery/bizatlas-v2/SERVICE_CATALOG.md) · [技术验收](docs/delivery/bizatlas-v2/TECH_ACCEPTANCE.md) · [V1／V2 对比](docs/delivery/bizatlas-v2/V1_V2_COMPARISON.md) · [技术亮点](docs/delivery/bizatlas-v2/TECH_HIGHLIGHTS.md) |

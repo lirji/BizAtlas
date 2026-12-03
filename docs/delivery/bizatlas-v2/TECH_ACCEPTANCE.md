@@ -10,7 +10,7 @@
 | 事件契约 | 三类 Schema 实接生产与消费。真实对账发生死信写权限不足和 ES 失联时保留可恢复位点，恢复后 175/175。 [运行校验](RECONCILIATION_VERIFICATION.md#事件-schema-运行校验) | 治理消费者死信恢复、事件版本共存与滚动升级演练 |
 | 消息可靠性与任务 | 真 MySQL、RocketMQ、ES 及 XXL-JOB 对账，独立消费死信和补投。治理出箱三键按 1/2/1 核对 Broker，过期执行不能确认。 [投递及调度](RECONCILIATION_VERIFICATION.md) | 图谱发布已验首次回执、同键重放和异参拒绝。治理消费者持续运行、其他投影回执和共同水位待验 |
 | 缓存和媒体 | Caffeine/Redis/MySQL 读层故障回源、MinIO 原图 175,794 字节 SHA-256 一致、策略改变后拒绝披露。 [缓存](FOUNDATION_VERIFICATION.md#固定发行目录缓存) · [对象存储](RESOURCE_VERIFICATION.md) | 撤回跨实例失效、真实热点、数据全量及灾备 |
-| 搜索正确性和相关性 | 历史精确过滤、授权后备候选、增量和回滚。固定 R73 原八题前四 0/8，V1 为 2/8；留出 R80/R81 4/4 至少一条。 [搜索实测](SEARCH_VERIFICATION.md) | 专业相关性需同快照超过 V1 对照并签收独立保留题，完成词典、多路、结构过滤及 Rerank |
+| 搜索正确性和相关性 | 历史精确过滤、授权后备、增量和回滚。R73 的 16 条预定证据均在索引且 BM25 可匹配，其中 11 条进入前 75 以外。R73 前四 0/8，V1 历史对照 2/8。新 R81 留出前四 0/4。 [逐查询诊断](SEARCH_VERIFICATION.md#逐查询检索诊断) | 结构召回、词表及独立 Rerank 的收益，需同快照超过 V1 对照并另验独立留出 |
 | 图谱和助手 | 真实两跳、在线治理图谱，助手取证、精确引用、历史及十五项公式，留出四题中两题选齐。 [Neo4j](GRAPH_VERIFICATION.md) · [AI](ASSISTANT_VERIFICATION.md) | 常规问答图谱融合、真实任务收益、模型安全和费用 |
 | 观测与容量 | HTTP 父子 span、真实面板及 Loki 按 Trace ID 回查成功与 503，采集重启后续读。R81 全文 128/128，16 客户端 p95 1.72 秒。三档构拟索引和 V1/V2 PNG 短时对比已有回执。 [观测](OBSERVABILITY_VERIFICATION.md) · [容量](CAPACITY_VERIFICATION.md) | 独占环境长时测、异步追踪、Loki 接收端失联及持续负载、并发 AI、数据库和消息中断恢复全矩阵 |
 | 部署与生产迁移 | Gateway/Catalog OCI、非 root 及数据库故障恢复已测。日常 Web、Java、MySQL 仍一致为 R81。 [运行](LOCAL_RUNTIME.md) | 多环境制品、真实灾备、业务全量迁移及经确认的正式切换 |

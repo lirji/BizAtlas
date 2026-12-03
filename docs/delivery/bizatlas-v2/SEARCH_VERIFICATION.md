@@ -117,3 +117,29 @@ R73 有五题在 BM25 前 75 有证据，其中四题排在第 21 至 38，另�
 本机 R73 首次编码 2,136 张卡用时 63.35 秒。八个查询中，BM25 中位 29.2 毫秒，向量召回 139.9 毫秒，融合 173.3 毫秒。向量排序由离线评估器扫描内存向量，延迟只用于比较本次试验。证据为 `.runtime/bizatlas-v2/l5-search-hybrid.py`、`l5-search-hybrid.log` 和 `l5-search-hybrid-receipt.json`。下一试验优先用已发布的业务词表、系统成员及知识包关系提高候选覆盖，再独立验证 Rerank。
 
 继续用各发行目录所登记的真实系统和精确成员做独立复验。Qwen3 8B 从目录标题选择最多三个业务系统，并生成通用检索词。比较原 BM25、重写全文、系统成员限定和前两位加两条补召回。输入只包含问题、目录标题和原索引。在 R73 冻结八题中，四种方案前四命中依次为 0、2、1、2。保护 BM25 前两位的方案保住既有留出 4/4，新留出仍为 0/4。R73 模型查询中位 2.67 秒。该方案以额外模型开销持平 V1 的 R73 结果，相关性与延迟均待继续验证。证据为 `.runtime/bizatlas-v2/l5-search-structured.log` 和 `l5-search-structured-receipt.json`。
+
+## 逐查询检索诊断
+
+在同一安装回执上用 `compare-reference-ranking.py --diagnose` 扩展到前 75 候选。回执逐题记录 ES 索引字段词项、精确证据匹配分数及排名，同时回读 Lucene 查询词项和相同候选深度。传入 `--v1-receipt` 或 `--answer-receipt` 时，以发行与题集 SHA-256 连接原 V1 及助手回执。实验只读取回环隔离索引，需要目标索引的 read 权限。预定证据仅在排序后用于诊断和评分。 [Elasticsearch 词向量](https://www.elastic.co/docs/api/elasticsearch/operation/operation-termvectors) · [匹配解释](https://www.elastic.co/docs/api/elasticsearch/operation/operation-explain)
+
+| 真实样本 | 精确证据存在 | ES BM25 前四 / 前 75 题命中 | Lucene BM25 前四 / 前 75 | ES Recall@75 |
+| --- | --- | --- | --- | ---: |
+| R73 冻结 8 题 | 16/16 | 0/8 · 5/8 | 0/8 · 5/8 | 31.25% |
+| R80 与 R81 既有 4 题 | 7/7 | 4/4 · 4/4 | 4/4 · 4/4 | 100% |
+| R81 新留出 4 题 | 4/4 | 0/4 · 1/4 | 0/4 · 1/4 | 25% |
+
+R73 预定证据均能匹配。11 条排在第 75 之后。X01、X07、X08 在前 75 完全没有预定证据。X08 的两张证据卡标题与问句均无共同词项，正文分别命中四个、三个词项。R81 新留出中 V2F02 在第 32，另外三题的证据有匹配但出窗。Lucene 提高最少词项覆盖的对照路径在新留出前四命中 1/4，R73 仍为 0/8。R73 历史 V1 回执前四为 2/8，历史助手回执八题均未选中预定证据。
+
+报告同时保存 Recall@K、MRR、NDCG、单查询延迟和评估器 CPU/RSS。R73 ES 前 75 查询八次的本次 p95 为 134.12 ms，含回环请求。Lucene 在独立进程内的 BM25 p95 为 86.76 ms，两者覆盖边界不同。证据为 `.runtime/bizatlas-v2/l5-closure-diagnostics.log` 及 `l5-closure-diagnose-{r73,r80,r81,r81fresh}.json`。当前输出能定位索引、词项、窗口、排序及可连接的历史回答证据。向量、图谱、权限拒绝和重排的实时逐站诊断仍待接入，相关性门禁继续 HOLD。
+
+### CJK 段落召回复验
+
+在同一命令追加 `--passage-ranking`，对比全卡 SmartCN 与 CJK 双字分词的段落 BM25。正文按 320 个 Unicode 码点切段，相邻段落重叠 80 个码点。同一张卡只保留得分最高的段落。索引在实验进程内建立，题集和证据口径沿用上表。 [Lucene CJK 分词](https://lucene.apache.org/core/10_3_1/analysis/common/org/apache/lucene/analysis/cjk/CJKAnalyzer.html)
+
+| 样本 | 段落前四命中 | 段落前 75 题命中 | 段落 Recall@75 |
+| --- | ---: | ---: | ---: |
+| R73 冻结 8 题 | 1/8 | 6/8 | 62.5% |
+| R80 与 R81 既有 4 题 | 4/4 | 4/4 | 100% |
+| R81 新留出 4 题 | 0/4 | 1/4 | 25% |
+
+R73 前 75 从 5 条预定证据增至 10 条，段落检索进程内 p95 为 30.05 ms。新留出题的前四命中未改善，固定八题仍低于 V1 历史 2/8。本轮将该路径保留为候选覆盖对照，线上配置沿用原排序。证据为 `.runtime/bizatlas-v2/l5-closure-passages-final.log` 及 `l5-closure-passages-final-{r73,r80,r81,r81fresh}.json`。
