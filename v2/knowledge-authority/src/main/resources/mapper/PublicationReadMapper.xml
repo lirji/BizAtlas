@@ -30,6 +30,12 @@
         <include refid="collection"/>
         WHERE <include refid="catalog"/>
     </select>
+    <!-- 推荐索引在权威事务内遍历同一冻结目录，避免分专题查询和跨快照读取。 -->
+    <select id="catalog" resultType="string">
+        SELECT CAST(c.payload AS CHAR)
+        <include refid="collection"/>
+        WHERE <include refid="catalog"/>
+    </select>
     <!-- 只投影冻结目录中关联方案包的模块，深度及可读成员由同一策略快照复核。 -->
     <select id="industryModules" resultType="bizatlas.v2.authority.application.PublicationReadStore$IndustryModule">
         SELECT t.topic_key AS topic,

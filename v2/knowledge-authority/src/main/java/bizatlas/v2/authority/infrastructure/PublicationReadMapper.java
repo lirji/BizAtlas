@@ -12,6 +12,7 @@ import org.apache.ibatis.annotations.Param;
 interface PublicationReadMapper {
     List<PublicationReadStore.Topic> topics(@Param("sequence") long sequence);
     String topic(@Param("sequence") long sequence, @Param("topic") String topic);
+    String catalog(@Param("sequence") long sequence);
     List<PublicationReadStore.IndustryModule> industryModules(@Param("sequence") long sequence,
                                                               @Param("packPrefix") String packPrefix);
     List<PublicationReadStore.ModuleDependency> moduleDependencies(@Param("sequence") long sequence,

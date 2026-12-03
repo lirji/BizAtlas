@@ -50,6 +50,12 @@ final class ProjectKnowledgeHttp implements ProjectKnowledgeEvidence {
     }
 
     @Override
+    public RecommendationSnapshot recommendationIndex(String bearer, long release) {
+        return authority.get().uri(RELEASE + "/planning-recommendation-index", release)
+                .headers(headers -> headers.setBearerAuth(bearer)).retrieve().body(RecommendationSnapshot.class);
+    }
+
+    @Override
     public boolean current(String bearer, long release, long policyEpoch) {
         var receipt = authority.post().uri(RELEASE + "/memberships/verify", release)
                 .headers(headers -> headers.setBearerAuth(bearer)).body(new EpochRequest(List.of()))

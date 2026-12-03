@@ -40,12 +40,20 @@ public class ProjectReads {
     public Read<ProjectReadStore.Revision> referenceRevision(String issuer, String subject, String workspace, String key, int revision) {
         return read(issuer, subject, workspace, scope -> {
             var found = store.revision(scope, key, revision);
-            if (found != null && !scope.equals(store.resolve(issuer.getBytes(StandardCharsets.UTF_8),
-                    subject.getBytes(StandardCharsets.UTF_8), "reference"))) {
+            if (found != null && !referenceScope(issuer, subject, scope)) {
                 throw new BusinessException(ProjectEvidenceErrorCode.EVIDENCE_SCOPE_UNAVAILABLE);
             }
             return found;
         });
+    }
+
+    /** 新项目尚未保存时仍须确认选定空间可用且属于权威参考空间。 */
+    public Read<Boolean> referenceAccess(String issuer, String subject, String workspace) {
+        return read(issuer, subject, workspace, scope -> referenceScope(issuer, subject, scope));
+    }
+
+    private boolean referenceScope(String issuer, String subject, ProjectReadStore.Scope scope) {
+        return scope.equals(store.resolve(issuer.getBytes(StandardCharsets.UTF_8), subject.getBytes(StandardCharsets.UTF_8), "reference"));
     }
 
     private <T> Read<T> read(String issuer, String subject, String workspace, Function<ProjectReadStore.Scope, T> query) {

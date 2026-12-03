@@ -52,6 +52,8 @@
 
 行业解决方案和系统规划补齐真实同源、精确方案读取、受控研究包导出、项目选型、权限隔离及并发修订证据。 [行业方案](LOCAL_RUNTIME.md#浏览器行业解决方案) · [规划验收](LOCAL_RUNTIME.md#浏览器系统规划)
 
+规划推荐使用同一套已验证的确定性规则，验证了 V1 对照、权威精确索引、当前授权及撤回、同源 CSRF 和项目表单的显式保存。完整团队路径和长时容量继续沿既有门禁验证。 [规划验收](LOCAL_RUNTIME.md#浏览器系统规划)
+
 ## 技术栈明细
 
 能力树收尾补充 React、TypeScript、Ant Design、TanStack Query、React Router、Playwright、Keycloak、Gateway、MyBatis 和 MySQL 的业务回执。范围为隔离发行、筛选与焦点、精确历史、撤回、失权和依赖恢复。各维护单元继续按原行列出的全角色、依赖拓扑及容量验收，统计为 L3 一项、L4 四十七项、L5 六项。 [能力树收尾验收](LOCAL_RUNTIME.md#能力树收尾验收)

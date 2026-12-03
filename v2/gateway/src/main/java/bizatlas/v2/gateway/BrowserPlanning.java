@@ -39,6 +39,7 @@ class BrowserPlanning {
     static final String READ_SCOPE = "planning.read";
     static final String WRITE_SCOPE = "planning.write";
     static final String PROJECTS = "/projects";
+    static final String RECOMMENDATIONS = PROJECTS + "/recommendations";
     static final String CHOICES = PROJECTS + "/{key}/choices";
     static final String REVISION = PROJECTS + "/{key}/revisions/{revision}";
     static final String EVIDENCE = REVISION + "/evidence";
@@ -69,6 +70,14 @@ class BrowserPlanning {
     @GetMapping(PROJECTS)
     Mono<Void> projects(@RequestParam(required = false) String workspace, ServerWebExchange exchange, OAuth2AuthenticationToken user) {
         return forward(exchange, user, uri(planning.get(), PROJECTS, workspace));
+    }
+
+    /** 简报只转给 Planning，浏览器继续使用同源会话及 CSRF 校验。 */
+    @PostMapping(path = RECOMMENDATIONS, consumes = MediaType.APPLICATION_JSON_VALUE)
+    Mono<Void> recommend(@RequestParam(required = false) String workspace, @RequestBody JsonNode input,
+                         ServerWebExchange exchange, OAuth2AuthenticationToken user) {
+        return forward(exchange, user, uri(planning.post(), RECOMMENDATIONS, workspace)
+                .contentType(MediaType.APPLICATION_JSON).bodyValue(input));
     }
 
     @GetMapping(REVISION)

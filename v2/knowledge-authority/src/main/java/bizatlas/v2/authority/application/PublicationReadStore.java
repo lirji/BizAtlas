@@ -9,6 +9,7 @@ import bizatlas.v2.authority.domain.ReadingPurpose;
 public interface PublicationReadStore {
     List<Topic> topics(long sequence);
     String topic(long sequence, String topic);
+    String catalog(long sequence);
     List<IndustryModule> industryModules(long sequence, String packPrefix);
     /** 按选中模块的精确引用读取当前发行上下游，双端均须可读。 */
     List<ModuleDependency> moduleDependencies(long sequence, List<ExactKnowledge> references);

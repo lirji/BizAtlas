@@ -7,6 +7,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import bizatlas.projectcontext.ProjectContext;
+import bizatlas.projectcontext.ProjectRecommendations.Advice;
 
 /** 系统规划使用现有会话和 CSRF。历史修订与导出按原项目重新核验。 */
 @RestController
@@ -29,7 +30,7 @@ class ProjectPlanApi {
     }
 
     @PostMapping("/recommendations")
-    ProjectAdvisor.Advice recommend(Authentication user, @RequestParam(required = false) String workspace,
+    Advice recommend(Authentication user, @RequestParam(required = false) String workspace,
                                     @RequestBody ProjectPlans.Recommend input) {
         return plans.recommend(user.getName(), workspace, input);
     }

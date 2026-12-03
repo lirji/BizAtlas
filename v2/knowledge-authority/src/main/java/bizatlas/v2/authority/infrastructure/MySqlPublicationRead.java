@@ -17,6 +17,7 @@ class MySqlPublicationRead implements PublicationReadStore {
 
     public List<Topic> topics(long sequence) { return mapper.topics(sequence); }
     public String topic(long sequence, String topic) { return mapper.topic(sequence, topic); }
+    public String catalog(long sequence) { return mapper.catalog(sequence); }
     public List<IndustryModule> industryModules(long sequence, String packPrefix) {
         return mapper.industryModules(sequence, packPrefix);
     }

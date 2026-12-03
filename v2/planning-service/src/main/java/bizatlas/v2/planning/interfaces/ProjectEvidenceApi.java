@@ -53,7 +53,7 @@ class ProjectEvidenceApi {
         return problemOf(ProjectWrites.Reason.UNAVAILABLE);
     }
 
-    private static ResponseEntity<ProblemDetail> problemOf(bizatlas.contract.error.ErrorCode error) {
+    static ResponseEntity<ProblemDetail> problemOf(bizatlas.contract.error.ErrorCode error) {
         var status = BusinessHttpStatus.resolve(error);
         var body = ProblemDetail.forStatus(status);
         body.setProperty("code", error.code());

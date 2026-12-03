@@ -123,6 +123,7 @@ class ProjectReadApi {
                             .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/readiness").permitAll()
                             .requestMatchers(HttpMethod.GET, "/internal/v2/openapi").hasAuthority("SCOPE_openapi.read")
                             .requestMatchers(HttpMethod.GET, ROOT, REVISION, ProjectEvidenceApi.PATH).hasAuthority("SCOPE_planning.read")
+                            .requestMatchers(HttpMethod.POST, ProjectRecommendationApi.PATH).hasAuthority("SCOPE_planning.read")
                             .anyRequest().denyAll();
                     })
                     .oauth2ResourceServer(server -> server.jwt(Customizer.withDefaults()))

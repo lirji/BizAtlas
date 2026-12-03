@@ -50,6 +50,7 @@
                         <configuration>
                             <sources>
                                 <source>${project.basedir}/../../backend/src/main/java/bizatlas/projectcontext</source>
+                                <source>${project.basedir}/../../backend/src/main/java/bizatlas/catalog</source>
                             </sources>
                         </configuration>
                     </execution>

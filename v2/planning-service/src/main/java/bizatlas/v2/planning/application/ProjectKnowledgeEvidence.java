@@ -3,12 +3,17 @@ package bizatlas.v2.planning.application;
 import java.util.List;
 import java.util.Map;
 
+import bizatlas.projectcontext.ProjectRecommendations.Module;
+import bizatlas.projectcontext.ProjectRecommendations.Requirement;
 import tools.jackson.databind.JsonNode;
 
 /** Planning 只向知识权威请求项目选型所需的发行索引，发起人凭据仅在服务间传递。 */
 public interface ProjectKnowledgeEvidence {
     /** 读取当前允许的精确系统引用和关系。 */
     Snapshot snapshot(String bearer, long release, List<Selection> systems);
+
+    /** 只读候选索引，不向权威服务发送用户简报。 */
+    RecommendationSnapshot recommendationIndex(String bearer, long release);
 
     /** 确认该发行与当前权限仍属于同一权威策略修订。 */
     boolean current(String bearer, long release, long policyEpoch);
@@ -21,4 +26,6 @@ public interface ProjectKnowledgeEvidence {
     record Overview(Selection system, String title, String description, Map<String, Long> counts,
                     List<Reference> references, List<String> gaps, List<Dependency> dependencies) {}
     record Snapshot(long release, long policyEpoch, List<Overview> modules) {}
+    record RecommendationIndex(List<Module> modules, List<Requirement> requirements) {}
+    record RecommendationSnapshot(long release, long policyEpoch, RecommendationIndex index) {}
 }

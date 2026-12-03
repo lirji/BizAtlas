@@ -13,6 +13,7 @@ import bizatlas.knowledge.ExploreRead;
 import bizatlas.projectcontext.ProjectContext;
 import bizatlas.projectcontext.ProjectContext.Choice;
 import bizatlas.projectcontext.ProjectContextRules;
+import bizatlas.projectcontext.ProjectRecommendations.Advice;
 
 import static bizatlas.common.Rows.row;
 import static bizatlas.planning.ProjectPlanMapper.*;
@@ -49,7 +50,7 @@ class ProjectPlans {
     }
 
     /** 推荐只读取项目相同用途的发行，不保存或替用户确认选型。 */
-    ProjectAdvisor.Advice recommend(String login, String workspace, Recommend input) {
+    Advice recommend(String login, String workspace, Recommend input) {
         if (input == null || !AtlasRead.validVersion(input.release())) {
             throw ApiError.invalid(PlanningErrorCode.INVALID_RELEASE);
         }

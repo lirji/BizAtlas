@@ -9,11 +9,13 @@ import { PlanningContextFields, PlanningSystemFields, planningBrief,
 import { industryDirectoryPath, type IndustryDirectory } from "./v2-industry-solutions";
 import { ReadResult, useReading } from "./v2-reading-request";
 import { PlanningEvidence } from "./v2-planning-evidence";
+import { Recommendations, type Advice } from "./planning-recommendations";
 import "./styles/workspaces.css";
 
 const projectsPath = "/projects";
 const stableForm = { refetchOnWindowFocus: false, refetchOnReconnect: false } as const;
 const planningRead = { area: "planning", ...stableForm } as const;
+const recommendationInputs = new Set(["goal", "background", "industry", "mode", "terminal", "role", "selected"]);
 const readErrors: Record<number, string> = {
   400: "请核对工作空间、项目链接或修订号。",
   401: "请登录以访问 V2 系统规划。",
@@ -43,18 +45,21 @@ function inWorkspace(path: string, workspace: string) {
   return path + (workspace ? "?" + new URLSearchParams({ workspace }) : "");
 }
 
-async function saveProject(path: string, requestId: string, body: object, revision?: number): Promise<Project> {
+async function postPlanning<T>(path: string, body: object, requestId?: string, revision?: number): Promise<T> {
   try {
     const session = await fetch("/api/v2/web/session", { cache: "no-store" });
     if (!session.ok) throw new ApiProblem(session.status, "PLANNING_SESSION_FAILED", writeErrors[session.status] || writeErrors[503]);
     const { headerName, csrfToken } = await session.json();
-    const headers: Record<string, string> = { "Content-Type": "application/json", "Idempotency-Key": requestId, [headerName]: csrfToken };
+    const headers: Record<string, string> = { "Content-Type": "application/json", [headerName]: csrfToken };
+    if (requestId) headers["Idempotency-Key"] = requestId;
     if (revision !== undefined) headers["If-Match"] = String(revision);
     const response = await fetch("/api/v2/web/planning" + path, { method: "POST", headers, body: JSON.stringify(body), cache: "no-store" });
     if (!response.ok) {
       const problem = await response.json().catch(() => ({}));
       const message = problem.code === "PROJECT_SYSTEM_UNAVAILABLE" ? "所选系统在本发行中不可用，请核对后再保存。"
-        : writeErrors[response.status] || writeErrors[503];
+        : problem.code === "PROJECT_EVIDENCE_CHANGED" ? "知识依据有变化，请重新分析。"
+          : problem.code === "PROJECT_EVIDENCE_SCOPE_UNAVAILABLE" ? "当前工作空间没有可用于推荐的参考发行。"
+            : writeErrors[response.status] || writeErrors[503];
       throw new ApiProblem(response.status, problem.code || "PLANNING_SAVE_FAILED", message);
     }
     return await response.json();
@@ -200,7 +205,7 @@ function PlanningForm({ workspace, topics, release, project, seed, onSaved }: {
       const body = project ? brief : { title: values.title, release, context: brief };
       command.current = planningIdempotencyKey(command.current, body);
       const path = project ? projectsPath + "/" + encodeURIComponent(project.key) + "/choices" : projectsPath;
-      return saveProject(inWorkspace(path, workspace), command.current.key, body, project?.revision);
+      return postPlanning<Project>(inWorkspace(path, workspace), body, command.current.key, project?.revision);
     },
     onSuccess: async (result) => {
       const listKey = ["v2-planning", inWorkspace(projectsPath, workspace)];
@@ -213,14 +218,37 @@ function PlanningForm({ workspace, topics, release, project, seed, onSaved }: {
       void client.invalidateQueries({ queryKey: listKey, exact: true });
     },
   });
+  const recommend = useMutation({
+    mutationFn: (values: PlanningFormValues) => postPlanning<Advice>(inWorkspace(projectsPath + "/recommendations", workspace),
+      { release, context: planningBrief(values) }),
+  });
+  const recommendedLabels = { ...labels, ...Object.fromEntries([
+    ...(recommend.data?.dependencies.flatMap((edge) => edge.candidates.map(({ module }) => [module, labels[module] || module])) ?? []),
+    ...(recommend.data?.candidates.map(({ choice, title }) => [choice.module, title]) ?? []),
+  ]) };
+  const accept = (choice: PlanningChoice) => {
+    const chosen = form.getFieldValue("selected") ?? [];
+    if (chosen.length >= 12 || chosen.includes(choice.module)) return;
+    storeOptions(recommendedLabels);
+    setTopic(choice.topic);
+    form.setFieldValue("selected", [...chosen, choice.module]);
+    form.setFieldValue(["decisions", choice.module], choice.decision);
+  };
   const initial: PlanningFormValues | undefined = project ? {
     ...project.context, selected: project.context.systems.map(({ module }) => module),
     decisions: Object.fromEntries(project.context.systems.map(({ module, decision }) => [module, decision])),
   } : seed ? { goal: "", selected: [seed.module], decisions: { [seed.module]: seed.decision } } : undefined;
 
-  return <Form form={form} layout="vertical" initialValues={initial} onFinish={(values) => save.mutate(values)}>
+  return <Form form={form} layout="vertical" initialValues={initial} onFinish={(values) => save.mutate(values)}
+    onValuesChange={(changed) => { if (Object.keys(changed).some((key) => recommendationInputs.has(key))) recommend.reset(); }}>
     <p>探索发行 {release}</p>
     <PlanningContextFields creating={!project} />
+    <Button loading={recommend.isPending} onClick={() => {
+      void form.validateFields(["goal"]).then(() => recommend.mutate(form.getFieldsValue()), () => undefined);
+    }}>分析目标并推荐系统</Button>
+    {recommend.error && <Alert type="error" title={recommend.error.message} />}
+    {recommend.data?.release === release && <Recommendations advice={recommend.data} selected={selected}
+      labels={recommendedLabels} accept={accept} openEvidenceInNewTab />}
     <Form.Item label="业务专题" htmlFor="v2-planning-topic">
       <Select id="v2-planning-topic" value={topic} allowClear showSearch optionFilterProp="label"
         placeholder="选择专题后浏览该发行的业务系统"

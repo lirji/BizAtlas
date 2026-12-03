@@ -128,6 +128,7 @@ class BrowserPreviewSecurity {
                         exchanges.pathMatchers(HttpMethod.GET, path + BrowserPlanning.CAPABILITIES,
                                 path + BrowserPlanning.PROJECTS, path + BrowserPlanning.REVISION,
                                 path + BrowserPlanning.EVIDENCE).authenticated();
+                        exchanges.pathMatchers(HttpMethod.POST, path + BrowserPlanning.RECOMMENDATIONS).authenticated();
                         if (planningWrites) exchanges.pathMatchers(HttpMethod.POST, path + BrowserPlanning.PROJECTS,
                                 path + BrowserPlanning.CHOICES).authenticated();
                     }
