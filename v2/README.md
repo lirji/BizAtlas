@@ -100,7 +100,7 @@ Graph 的 `consume-withdrawal` 使用 `BIZATLAS_V2_GRAPH_REBUILD_BEARER` 中的 
 
 用 `mcp` 参数将助手制品接入本机 MCP 客户端的 STDIO。领域、能力地图、精确知识、关系、系统概览、缺口和知识包工具使用本机 Authority 与带 `knowledge.membership.read` 范围的个人令牌 `BIZATLAS_V2_MCP_BEARER`。知识包预览及 JSON 导出还需当前参考空间的全域管理员权限。领域和能力地图可省略 `release`，其余知识工具须传入精确发行。续页需使用同一进程、发行、选集和当前授权状态下返回的 `nextCursor`。
 
-图谱与公式工具分别使用 `BIZATLAS_V2_AI_GRAPH_BEARER`、`BIZATLAS_V2_AI_FORMULA_BEARER`，需要对应的回环 HTTP 服务。旧版 `search_knowledge` 待 V2 搜索支持专题过滤和续页后再迁移。 [MCP 工具实测](../docs/delivery/bizatlas-v2/ASSISTANT_VERIFICATION.md#mcp-只读工具)
+全文 `search_knowledge` 使用同一 MCP 用户令牌并要求 `knowledge.search.read`，通过 `BIZATLAS_V2_SEARCH_ORIGIN` 访问回环搜索。可选 `topic` 由 Authority 按精确发行复核。游标还绑定当前 Search 进程及完整结果顺序，过期或结果变化时重新发起查询。图谱与公式分别使用 `BIZATLAS_V2_AI_GRAPH_BEARER`、`BIZATLAS_V2_AI_FORMULA_BEARER` 及对应回环服务。 [MCP 工具实测](../docs/delivery/bizatlas-v2/ASSISTANT_VERIFICATION.md#mcp-只读工具)
 
 用 `explain-graph <sequence> <root@version> <target@version>` 取得指定路径的业务解释。用 `serve` 启动回环 HTTP 18825，设置 `BIZATLAS_V2_ISSUER`、`BIZATLAS_V2_AI_GRAPH_ORIGIN` 和本机 Ollama。HTTP 凭据以每次请求的 JWT 传入。 [HTTP 契约](../docs/delivery/bizatlas-v2/CONTRACTS.md#助手图谱解释)
 

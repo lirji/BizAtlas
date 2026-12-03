@@ -33,6 +33,9 @@ class PublishedKnowledgeSearch {
     private static final Duration MEMBERSHIP_BUDGET = Duration.ofSeconds(5);
     private static final int MAX_HISTORICAL_ALIASES = 32;
     private static final int JSON_LIMIT_BYTES = 64 * 1024;
+    private static final int MAX_PAGE_CANDIDATES = 4096;
+    private static final int PAGE_INDEX_RECEIPT_BYTES = 2 * 1024 * 1024;
+    private static final int PAGE_AUTHORITY_RECEIPT_BYTES = 8 * 1024 * 1024;
     private static final long FIRST_ONLINE_SEQUENCE = 1_000_000_000L;
     private static final Pattern ID = Pattern.compile("[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+");
     private static final Pattern BASELINE_ALIAS =
@@ -44,6 +47,7 @@ class PublishedKnowledgeSearch {
     private final Map<Long, URI> historical;
     private final URI authority;
     private final String apiKey;
+    private final PublishedSearchCursor cursor = new PublishedSearchCursor();
 
     PublishedKnowledgeSearch(ObjectMapper json,
                              @Value("${bizatlas.search.elasticsearch.origin}") URI elastic,
@@ -116,6 +120,72 @@ class PublishedKnowledgeSearch {
         return new Result(sequence, List.copyOf(accepted));
     }
 
+    /** 续页需要完整、确定的可读顺序。超过预算时整次查询失败，不返回无法继续的截断页。 */
+    KnowledgePage page(PageQuery query, String after, String token) throws IOException, InterruptedException {
+        var ranked = completeCandidates(query.sequence(), query.text());
+        var receipt = verifyPage(query, ranked, token);
+        var items = ranked.stream().filter(receipt.items()::containsKey).map(receipt.items()::get).toList();
+        var order = items.stream().map(item -> item.ref().id() + "@" + item.ref().version()).toList();
+        byte[] binding = json.writeValueAsBytes(List.of(query, receipt.policyEpoch(), order));
+        int start = cursor.decode(after, binding);
+        if (start != 0 && start >= items.size()) {
+            throw new ValidationException(SearchErrorCode.PAGE_CURSOR_INVALID);
+        }
+        int stop = Math.min(start + 20, items.size());
+        String next = stop < items.size() ? cursor.encode(stop, binding) : null;
+        return new KnowledgePage(query.sequence(), receipt.policyEpoch(), List.copyOf(items.subList(start, stop)), next, items.size());
+    }
+
+    private List<Reference> completeCandidates(long sequence, String text) throws IOException, InterruptedException {
+        boolean online = sequence >= FIRST_ONLINE_SEQUENCE;
+        URI index = online ? onlineWithBaseline : historical.get(sequence);
+        if (index == null || online && onlineWithBaseline.equals(elastic)) {
+            throw new InfrastructureException(SearchErrorCode.PAGE_INDEX_MISSING);
+        }
+        var reply = read(request(index, "ApiKey " + apiKey, query(sequence, text, MAX_PAGE_CANDIDATES, true),
+                Duration.ofSeconds(3)), false, PAGE_INDEX_RECEIPT_BYTES);
+        var hits = reply.path("hits").path("hits");
+        var total = reply.path("hits").path("total");
+        if (total.path("value").asLong(0) > MAX_PAGE_CANDIDATES) {
+            throw new InfrastructureException(SearchErrorCode.PAGE_CANDIDATES_LIMIT);
+        }
+        if (!"eq".equals(total.path("relation").asString(null)) || !total.path("value").isIntegralNumber()
+                || total.path("value").asLong() != hits.size()) {
+            throw new InfrastructureException(SearchErrorCode.CANDIDATES_INCOMPLETE);
+        }
+        return orderedReferences(reply, MAX_PAGE_CANDIDATES);
+    }
+
+    private PageReceipt verifyPage(PageQuery query, List<Reference> ranked, String token) throws IOException, InterruptedException {
+        var body = new HashMap<String, Object>();
+        body.put("references", ranked.stream().map(Reference::combined).toList());
+        if (!query.topic().isEmpty()) body.put("topic", query.topic());
+        var endpoint = authority.resolve("/api/v2/knowledge/reference/releases/" + query.sequence() + "/mcp/search-candidates");
+        var receipt = read(request(endpoint, "Bearer " + token, body, MEMBERSHIP_BUDGET), true, PAGE_AUTHORITY_RECEIPT_BYTES);
+        var result = receipt.path("items");
+        long epoch = receipt.path("policyEpoch").asLong(0);
+        if (receipt.path("sequence").asLong() != query.sequence() || epoch < 1 || !result.isArray()
+                || result.size() > ranked.size()) {
+            throw new InfrastructureException(SearchErrorCode.VERIFICATION_QUERY_MISMATCH);
+        }
+        var expected = Set.copyOf(ranked);
+        var byReference = new HashMap<Reference, Item>();
+        for (var row : result) {
+            var ref = row.path("ref");
+            var exact = reference(ref.path("id"), ref.path("version"));
+            if (!"reference".equals(ref.path("workspace").asString(null)) || !expected.contains(exact)
+                    || !row.path("title").isTextual() || !row.path("type").isTextual() || !row.has("summary")) {
+                throw new InfrastructureException(SearchErrorCode.VERIFICATION_REFERENCE_MISMATCH);
+            }
+            var item = new Item(new ExactRef("reference", exact.knowledgeId(), exact.version()),
+                    row.path("type").asString(), row.path("title").asString(), row.path("summary").asString(null));
+            if (byReference.putIfAbsent(exact, item) != null) {
+                throw new InfrastructureException(SearchErrorCode.VERIFICATION_REFERENCE_MISMATCH);
+            }
+        }
+        return new PageReceipt(epoch, Map.copyOf(byReference));
+    }
+
     private MembershipReceipt verify(long sequence, List<Reference> batch, String token, Duration remaining)
             throws IOException, InterruptedException {
         if (remaining.isNegative() || remaining.isZero()) {
@@ -141,20 +211,27 @@ class PublishedKnowledgeSearch {
     }
 
     private List<Reference> candidates(long sequence, String text) throws IOException, InterruptedException {
+        URI index = sequence >= FIRST_ONLINE_SEQUENCE ? onlineWithBaseline : historical.getOrDefault(sequence, elastic);
+        var reply = read(request(index, "ApiKey " + apiKey, query(sequence, text, MAX_CANDIDATES, false), Duration.ofSeconds(3)), false);
+        return orderedReferences(reply, MAX_CANDIDATES);
+    }
+
+    private static Map<String, ?> query(long sequence, String text, int maxCandidates, boolean exactTotal) {
         // 在线清单可继承较早的条目，搜索先取有界历次候选，再由权威验证目标发行的精确成员。
         boolean online = sequence >= FIRST_ONLINE_SEQUENCE;
         var sequenceFilter = online ? Map.of("range", Map.of("sequence", Map.of("lte", sequence)))
                 : Map.of("term", Map.of("sequence", sequence));
         var filters = List.of(Map.of("term", Map.of("workspace", "reference")), sequenceFilter);
-        var query = Map.of("size", MAX_CANDIDATES, "timeout", "2s", "track_total_hits", false, "_source", false,
+        return Map.of("size", maxCandidates, "timeout", "2s", "track_total_hits", exactTotal, "_source", false,
                 "fields", List.of("knowledgeId", "version"),
                 "sort", List.of(Map.of("_score", "desc"), Map.of("knowledgeId", "asc"), Map.of("version", "desc")),
                 "query", Map.of("bool", Map.of("filter", filters, "must_not", Map.of("term", Map.of("state", "WITHDRAWN")), "must", Map.of("multi_match",
                         Map.of("query", text, "fields", List.of("title^3", "indexedText"))))));
-        URI index = online ? onlineWithBaseline : historical.getOrDefault(sequence, elastic);
-        var reply = read(request(index, "ApiKey " + apiKey, query, Duration.ofSeconds(3)), false);
+    }
+
+    private static List<Reference> orderedReferences(JsonNode reply, int maxCandidates) throws IOException {
         var hits = reply.path("hits").path("hits");
-        if (reply.path("timed_out").asBoolean(true) || !hits.isArray() || hits.size() > MAX_CANDIDATES) {
+        if (reply.path("timed_out").asBoolean(true) || !hits.isArray() || hits.size() > maxCandidates) {
             throw new InfrastructureException(SearchErrorCode.CANDIDATES_INCOMPLETE);
         }
         var result = new ArrayList<Reference>(hits.size());
@@ -171,13 +248,17 @@ class PublishedKnowledgeSearch {
     }
 
     private JsonNode read(HttpRequest request, boolean authority) throws IOException, InterruptedException {
+        return read(request, authority, JSON_LIMIT_BYTES);
+    }
+
+    private JsonNode read(HttpRequest request, boolean authority, int limit) throws IOException, InterruptedException {
         var reply = client.send(request, HttpResponse.BodyHandlers.ofInputStream());
         try (var body = reply.body()) {
             if (reply.statusCode() != 200) {
                 throw new Unavailable(reply.statusCode(), authority);
             }
-            byte[] input = body.readNBytes(JSON_LIMIT_BYTES + 1);
-            if (input.length > JSON_LIMIT_BYTES) {
+            byte[] input = body.readNBytes(limit + 1);
+            if (input.length > limit) {
                 throw new InfrastructureException(SearchErrorCode.RECEIPT_LIMIT_EXCEEDED);
             }
             var parsed = json.readTree(input);
@@ -209,6 +290,11 @@ class PublishedKnowledgeSearch {
     }
 
     record Result(long sequence, List<Reference> references) {}
+    record PageQuery(long sequence, String text, String topic, String issuer, String subject) {}
+    record KnowledgePage(long sequence, long policyEpoch, List<Item> items, String nextCursor, int total) {}
+    record Item(ExactRef ref, String type, String title, String summary) {}
+    record ExactRef(String workspace, String id, long version) {}
+    private record PageReceipt(long policyEpoch, Map<Reference, Item> items) {}
     private record MembershipReceipt(long policyEpoch, Set<Reference> allowed) {}
     record Reference(String knowledgeId, long version) {
         String combined() { return knowledgeId + "@" + version; }

@@ -290,6 +290,8 @@ class AuthorityApi {
                             .requestMatchers(HttpMethod.POST, HistoryAuthorityApi.VERIFY).access(
                                     AllAuthoritiesAuthorizationManager.hasAllAuthorities(READ_SCOPE, HistoryAuthorityApi.SCOPE))
                             .requestMatchers(HttpMethod.POST, MEMBER_BATCH).hasAuthority(READ_SCOPE)
+                            .requestMatchers(HttpMethod.POST, McpSearchAuthorityApi.PATH).access(
+                                    AllAuthoritiesAuthorizationManager.hasAllAuthorities(READ_SCOPE, "SCOPE_knowledge.search.read"))
                             .requestMatchers(HttpMethod.POST, IssuedDraftBaseApi.PATH).access(AuthorizationManagers.anyOf(
                                 hasAuthority(IssuedDraftBaseApi.DRAFT_READ), hasAuthority(IssuedDraftBaseApi.DRAFT_WRITE)))
                             .requestMatchers(HttpMethod.POST, ContentTaskDeliveryApi.PATH).hasAuthority(IssuedDraftBaseApi.DRAFT_WRITE)

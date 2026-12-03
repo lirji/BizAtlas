@@ -20,7 +20,11 @@ enum SearchErrorCode implements ErrorCode {
     CANDIDATES_INCOMPLETE("SEARCH_CANDIDATES_INCOMPLETE", "索引候选回执不完整", FailureCategory.DEPENDENCY),
     RECEIPT_LIMIT_EXCEEDED("SEARCH_RECEIPT_LIMIT_EXCEEDED", "精确知识搜索回执超出读取预算", FailureCategory.DEPENDENCY),
     RECEIPT_TYPE_INVALID("SEARCH_RECEIPT_TYPE_INVALID", "精确知识搜索依赖的回执不是对象", FailureCategory.DEPENDENCY),
-    INDEX_REFERENCE_INVALID("SEARCH_INDEX_REFERENCE_INVALID", "精确知识索引引用无效", FailureCategory.DEPENDENCY);
+    INDEX_REFERENCE_INVALID("SEARCH_INDEX_REFERENCE_INVALID", "精确知识索引引用无效", FailureCategory.DEPENDENCY),
+    PAGE_CURSOR_INVALID("SEARCH_PAGE_CURSOR_INVALID", "搜索选集或授权已变化，请重新读取第一页", FailureCategory.CONFLICT),
+    PAGE_INDEX_MISSING("SEARCH_PAGE_INDEX_MISSING", "所选发行尚未登记完整搜索基线", FailureCategory.DEPENDENCY),
+    PAGE_CANDIDATES_LIMIT("SEARCH_PAGE_CANDIDATES_LIMIT", "完整搜索候选超出读取预算，请缩小关键词范围", FailureCategory.DEPENDENCY),
+    PAGE_SIGNATURE_UNAVAILABLE("SEARCH_PAGE_SIGNATURE_UNAVAILABLE", "搜索续页签名不可用", FailureCategory.INTERNAL);
 
     private final String code;
     private final String message;

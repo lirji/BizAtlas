@@ -31,7 +31,9 @@ Spring AI MCP 在标准流实际完成 2025-11-25 协商、工具枚举及调用
 
 回执为 `.runtime/bizatlas-v2/mcp-v2-r81-final.log`、`mcp-v2-r81-receipt.json` 与 `mcp-v2-osv-final.json`。 [Spring AI MCP STDIO](https://docs.spring.io/spring-ai/reference/api/mcp/mcp-stdio-sse-server-boot-starter-docs.html)
 
-本批用实际 STDIO 客户端验证 V2 注册九个只读工具，涵盖 V1 的领域、能力地图、系统总览、精确知识、一跳关系、缺口、知识包，以及 V2 已有图谱与公式。R9、R81 目录、地图两页、`ux.shop.list@2` 正文及关系、门店调拨注册包的预览和 JSON、真实 Neo4j 两跳与 APS 负荷率 62.5% 已实测。跨调用者、跨专题或发行的分页参数拒绝复用，普通读者拒绝研究包导出，撤回和身份停用立即约束披露。回执为 `.runtime/bizatlas-v2/business-closure/mcp-knowledge-stdio-replay.log`。V1 的 `search_knowledge` 仍需全文搜索的专题过滤与延续页契约，部分历史可选字段继续按实际 V2 读模型补齐。
+本批用实际 STDIO 客户端验证 V1 原有八个工具全部注册，另保留 V2 图谱与公式。R9、R81 目录、地图两页、`ux.shop.list@2` 正文及关系、门店调拨注册包的预览和 JSON、真实 Neo4j 两跳与 APS 负荷率 62.5% 已实测。跨调用者、跨专题或发行的分页参数拒绝复用，普通读者拒绝研究包导出，撤回和身份停用立即约束披露。回执为 `.runtime/bizatlas-v2/business-closure/mcp-knowledge-stdio-replay.log`。系统专题指引、不适用维度与关系适用性仍按 V1 实际字段补齐。
+
+`search_knowledge` 在隔离 Elasticsearch、Authority MySQL 和 STDIO 上实测 R81 全文「订单」返回 671 条可读结果，电商专题返回 184 条，重放第二页结果一致，R80 可按精确发行查询。查询、主体、专题、发行、授权或结果顺序变化时拒绝旧游标。撤回后专题结果为 183 条，原游标失效。Search 重启后重新查询可恢复。既有相关性查询接口继续通过。日志 `.runtime/bizatlas-v2/business-closure/mcp-search/replay-final.log`，回执 `mcp-search/a9286650/receipt.json`。在线增量大版本与搜索质量沿各自门禁验收。
 
 ## 图谱业务解释与 HTTP
 

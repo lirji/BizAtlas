@@ -1,9 +1,12 @@
 package bizatlas.v2.assistant;
 
 import java.io.IOException;
+import java.net.URI;
+import java.net.URLEncoder;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
 import bizatlas.contract.error.BusinessException;
@@ -68,6 +71,19 @@ final class KnowledgeMcpAuthority {
             return request(path, null);
         }
 
+        /** 将用户搜索词发送到同样验签的本机 Search。Authority 只收到候选引用。 */
+        JsonNode search(String query, String topic, String cursor) throws InterruptedException, IOException {
+            var origin = ReferenceAssistant.localOrigin("BIZATLAS_V2_SEARCH_ORIGIN", "http://127.0.0.1:18813");
+            String path = "/api/v2/search/reference/releases/" + sequence + "/knowledge-page?q=" + encoded(query);
+            if (topic != null) path += "&topic=" + encoded(topic);
+            if (cursor != null) path += "&cursor=" + encoded(cursor);
+            return request(origin.resolve(path), null);
+        }
+
+        private String encoded(String value) {
+            return URLEncoder.encode(value, StandardCharsets.UTF_8);
+        }
+
         JsonNode releasePost(String path, Map<String, Object> body) throws InterruptedException, IOException {
             return request("/" + sequence + path, json.writeValueAsString(body));
         }
@@ -85,11 +101,15 @@ final class KnowledgeMcpAuthority {
         }
 
         private JsonNode request(String path, String body) throws IOException, InterruptedException {
+            var origin = ReferenceAssistant.localOrigin("BIZATLAS_V2_AUTHORITY_ORIGIN", "http://127.0.0.1:18814");
+            return request(origin.resolve(ROOT + path), body);
+        }
+
+        private JsonNode request(URI endpoint, String body) throws IOException, InterruptedException {
             if (bearer == null || bearer.isBlank()) throw new ValidationException(AssistantErrorCode.MCP_TOKEN_REQUIRED);
             long remaining = deadline - System.nanoTime();
             if (remaining <= 0) throw new java.net.http.HttpTimeoutException("MCP Authority deadline");
-            var origin = ReferenceAssistant.localOrigin("BIZATLAS_V2_AUTHORITY_ORIGIN", "http://127.0.0.1:18814");
-            var request = HttpRequest.newBuilder(origin.resolve(ROOT + path))
+            var request = HttpRequest.newBuilder(endpoint)
                     .timeout(Duration.ofNanos(Math.min(remaining, REQUEST_TIMEOUT.toNanos())))
                     .header("Accept", "application/json").header("Authorization", "Bearer " + bearer);
             if (body == null) request.GET();

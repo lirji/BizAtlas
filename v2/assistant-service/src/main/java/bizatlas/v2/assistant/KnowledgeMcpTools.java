@@ -23,6 +23,8 @@ final class KnowledgeMcpTools {
     private static final String CODE_PATTERN = "^[a-z][a-z0-9.-]{0,190}$";
     private static final long MAX_UNSIGNED = 0xffff_ffffL;
     private static final Map<String, Object> CODE = Map.of("type", "string", "pattern", CODE_PATTERN);
+    private static final int MAX_QUERY_LENGTH = 200;
+    private static final Map<String, Object> QUERY = Map.of("type", "string", "minLength", 1, "maxLength", MAX_QUERY_LENGTH);
     private static final Map<String, Object> RELEASE = Map.of("type", "integer", "minimum", 1, "maximum", MAX_UNSIGNED);
     private static final Map<String, Object> CURSOR = Map.of("type", "string", "minLength", 1, "maxLength", 240);
     private static final Map<String, Object> BOOLEAN = Map.of("type", "boolean");
@@ -49,6 +51,8 @@ final class KnowledgeMcpTools {
     /** 注册已能按精确发行完整读取的工具，沿用原输入名称和分页语义。 */
     List<SyncToolSpecification> specifications() {
         return List.of(
+                tool("search_knowledge", "用关键词或业务描述搜索可读探索知识，返回精确引用及分页。",
+                        Map.of("query", QUERY, "topic", CODE, "release", RELEASE, "cursor", CURSOR), List.of("query"), this::search),
                 tool("list_domains", "读取发行的业务领域和候选状态。", Map.of("release", RELEASE),
                         List.of(), this::domains),
                 tool("get_business_system", "按专题和系统键查知识、菜单及依赖。", SYSTEM, SYSTEM_REQUIRED, this::system),
@@ -102,6 +106,19 @@ final class KnowledgeMcpTools {
 
     private JsonNode domains(KnowledgeMcpAuthority.Call call, JsonNode args) throws IOException, InterruptedException {
         return object().set("items", call.releaseGet("/mcp/domains")).putNull("nextCursor").set("release", call.release());
+    }
+
+    private JsonNode search(KnowledgeMcpAuthority.Call call, JsonNode args) throws IOException, InterruptedException {
+        var receipt = call.search(args.path("query").stringValue(), args.path("topic").asString(null),
+                args.path("cursor").asString(null));
+        if (receipt.path("sequence").asLong(0) != call.sequence() || receipt.path("policyEpoch").asLong(-1) != call.epoch()
+                || !receipt.path("items").isArray() || receipt.path("items").size() > PAGE_SIZE) {
+            throw new BusinessException(AssistantErrorCode.CATALOG_REFERENCE_MISMATCH);
+        }
+        var result = object();
+        copy(receipt, result, "items", "total", "nextCursor");
+        result.set("release", call.release());
+        return result;
     }
 
     private JsonNode knowledge(KnowledgeMcpAuthority.Call call, JsonNode args) throws IOException, InterruptedException {
@@ -352,6 +369,8 @@ final class KnowledgeMcpTools {
 
     private static boolean valid(JsonNode node, Object schema) {
         if (schema == CODE) return node.isTextual() && node.stringValue().matches(CODE_PATTERN);
+        if (schema == QUERY) return node.isTextual() && !node.stringValue().isBlank()
+                && node.stringValue().codePointCount(0, node.stringValue().length()) <= MAX_QUERY_LENGTH;
         if (schema == RELEASE) return node.isIntegralNumber() && node.canConvertToLong()
                 && node.longValue() > 0 && node.longValue() <= MAX_UNSIGNED;
         if (schema == CURSOR) return node.isTextual() && !node.stringValue().isEmpty() && node.stringValue().length() <= 240;

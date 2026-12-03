@@ -60,7 +60,7 @@
 
 建设工作台补齐 MySQL 任务与审计原子提交、MyBatis CAS、Gateway 同源 CSRF 和 Authority 精确验收的真实回执。跨实例容量、AI 起草及正式门禁沿现有验收标准。 [工作台验收](LOCAL_RUNTIME.md#浏览器建设工作台)
 
-MCP SDK、Neo4j、HTTP 客户端及 JSON 契约补充了实际 STDIO 注册、精确授权读取、分页隔离、撤回及两种已有扩展工具的回执。全文分页与质量及平台负载沿各自口径验收。 [MCP 实测](ASSISTANT_VERIFICATION.md#mcp-只读工具)
+MCP SDK、Neo4j、Elasticsearch、MySQL、HTTP 客户端及 JSON 契约补充了实际 STDIO 注册、精确授权读取、全文分页隔离、撤回和服务重启的回执。实际在线发行、独立搜索质量与平台负载沿现有口径验收。 [MCP 实测](ASSISTANT_VERIFICATION.md#mcp-只读工具)
 
 ## 技术栈明细
 
