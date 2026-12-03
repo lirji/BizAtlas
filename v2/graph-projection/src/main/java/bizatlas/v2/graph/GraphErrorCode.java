@@ -30,7 +30,8 @@ enum GraphErrorCode implements ErrorCode {
     MQ_IDENTITY_MISMATCH("GRAPH_MQ_IDENTITY_MISMATCH", "图谱治理消息标签或事件键不符", FailureCategory.VALIDATION),
     SNAPSHOT_DIGEST_MISMATCH("GRAPH_SNAPSHOT_DIGEST_MISMATCH", "登记的图谱来源摘要与实际快照不符", FailureCategory.VALIDATION),
     MQ_EVENT_CONFLICT("GRAPH_MQ_EVENT_CONFLICT", "图谱收到同事件编号的不同治理内容", FailureCategory.CONFLICT),
-    NAMESPACE_INVALID("GRAPH_NAMESPACE_INVALID", "图谱治理投影命名空间无效", FailureCategory.VALIDATION);
+    NAMESPACE_INVALID("GRAPH_NAMESPACE_INVALID", "图谱治理投影命名空间无效", FailureCategory.VALIDATION),
+    MQ_DEAD_LETTER_CONFLICT("GRAPH_MQ_DEAD_LETTER_CONFLICT", "同一图谱死信编号的记录不一致", FailureCategory.CONFLICT);
 
     private final String code;
     private final String message;

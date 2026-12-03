@@ -29,11 +29,15 @@ import com.sun.source.util.JavacTask;
 import com.sun.source.util.TreeScanner;
 import com.sun.source.util.Trees;
 
-/** 扫描生产源码中的内嵌错误、已审定诊断和稳定编码冲突。 */
+/** 扫描生产源码中的内嵌错误、已审定诊断和治理消息契约。 */
 public class JavaErrorGovernance {
     private static final String SPRING_HTTP_ERROR_TYPE = "ResponseStatusException";
     private static final Set<String> STANDARD_TYPES = Set.of("RuntimeException", "IllegalArgumentException", "IllegalStateException",
             "IOException", "UncheckedIOException", SPRING_HTTP_ERROR_TYPE, "BusinessException");
+    private static final Set<String> GOVERNANCE_WIRE = Set.of("bizatlas_v2_knowledge_governance", "bizatlas_v2_governance_outbox",
+            "bizatlas_v2_search_release_", "bizatlas_v2_search_withdrawal_", "bizatlas_v2_graph_release_",
+            "bizatlas_v2_graph_governance_");
+    private static final String GOVERNANCE_OWNER = "bizatlas.v2.contracts.GovernanceChannel";
     // 这些协议别名已被 V1/V2 客户端共同使用。新领域编码仍须唯一。
     private static final Map<String, Set<String>> PUBLIC_ALIASES = Map.of(
             "INVALID_ARGUMENT", Set.of("bizatlas.common.ApiError.Code"),
@@ -93,6 +97,16 @@ public class JavaErrorGovernance {
                                     });
                         }
                         return super.visitClass(type, current);
+                    }
+
+                    @Override
+                    public Void visitLiteral(LiteralTree literal, String owner) {
+                        if (file.startsWith("v2") && !owner.equals(GOVERNANCE_OWNER)
+                                && !owner.startsWith(GOVERNANCE_OWNER + ".") && literal.getValue() instanceof String value
+                                && GOVERNANCE_WIRE.stream().anyMatch(value::startsWith)) {
+                            add(literal, "GOVERNANCE_WIRE", value);
+                        }
+                        return super.visitLiteral(literal, owner);
                     }
 
                     @Override

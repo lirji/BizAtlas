@@ -4,8 +4,10 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import bizatlas.contract.error.ValidationException;
 import bizatlas.v2.authority.infrastructure.IdentityBindings;
 import bizatlas.v2.authority.infrastructure.GovernanceRelay;
+import tools.jackson.databind.ObjectMapper;
 
 /** 以独立进程验证 V2 对同版影子库的精确成员判断。 */
 @SpringBootApplication
@@ -22,6 +24,16 @@ public class KnowledgeAuthority {
             application.setWebApplicationType(WebApplicationType.NONE);
             try (var context = application.run("--bizatlas.authority.relay.enabled=true")) {
                 context.getBean(GovernanceRelay.class).send(limit, System.out::println);
+            }
+        } else if (args.length > 0 && "replay-governance".equals(args[0])) {
+            if (args.length != 4) {
+                throw new ValidationException(GovernanceRelayErrorCode.REPLAY_INPUT_INVALID);
+            }
+            application.setWebApplicationType(WebApplicationType.NONE);
+            try (var context = application.run("--bizatlas.authority.relay.enabled=true")) {
+                var receipt = context.getBean(GovernanceRelay.class).replay(args[1], args[2], args[3]);
+                var output = System.out;
+                output.println(new ObjectMapper().writeValueAsString(receipt));
             }
         } else {
             application.run(args);

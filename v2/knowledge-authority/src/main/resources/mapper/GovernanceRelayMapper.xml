@@ -23,4 +23,30 @@
             LEAST(POWER(2,attempt_count),60), UTC_TIMESTAMP(6))
         WHERE event_id=#{eventId} AND published_at IS NULL AND lease_token=#{token} AND available_at &gt; UTC_TIMESTAMP(6)
     </update>
+    <select id="published" resultType="bizatlas.v2.authority.infrastructure.GovernanceRelay$Event" useCache="false">
+        SELECT o.event_id, o.event_type, w.workspace_key, o.knowledge_id, o.version_no, o.origin_sequence, o.policy_epoch
+        FROM governance_outbox o JOIN workspace w ON w.id=o.workspace_id
+        WHERE o.event_id=#{eventId} AND o.published_at IS NOT NULL
+    </select>
+    <insert id="registerReplay">
+        INSERT INTO governance_replay (command_id,event_id,target_topic,reason,requested_at)
+        VALUES (#{commandId},#{eventId},#{targetTopic},#{reason},UTC_TIMESTAMP(6))
+        ON DUPLICATE KEY UPDATE command_id=governance_replay.command_id
+    </insert>
+    <select id="replay" resultType="bizatlas.v2.authority.infrastructure.GovernanceRelay$Replay" useCache="false" flushCache="true">
+        SELECT command_id,event_id,target_topic,reason,broker_message_id FROM governance_replay
+        WHERE command_id=#{commandId} FOR UPDATE
+    </select>
+    <update id="claimReplay">
+        UPDATE governance_replay SET lease_token=#{token},lease_until=TIMESTAMPADD(SECOND,15,UTC_TIMESTAMP(6))
+        WHERE command_id=#{commandId} AND confirmed_at IS NULL AND (lease_until IS NULL OR lease_until &lt;= UTC_TIMESTAMP(6))
+    </update>
+    <update id="confirmReplay">
+        UPDATE governance_replay SET confirmed_at=UTC_TIMESTAMP(6),broker_message_id=#{brokerMessageId},lease_token=NULL,lease_until=NULL
+        WHERE command_id=#{commandId} AND confirmed_at IS NULL AND lease_token=#{token} AND lease_until &gt; UTC_TIMESTAMP(6)
+    </update>
+    <update id="releaseReplay">
+        UPDATE governance_replay SET lease_token=NULL,lease_until=NULL
+        WHERE command_id=#{commandId} AND confirmed_at IS NULL AND lease_token=#{token}
+    </update>
 </mapper>

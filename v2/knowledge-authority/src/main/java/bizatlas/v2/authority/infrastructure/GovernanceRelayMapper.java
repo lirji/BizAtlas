@@ -10,4 +10,12 @@ interface GovernanceRelayMapper {
     int claim(@Param("eventId") String eventId, @Param("token") String token);
     int confirm(@Param("eventId") String eventId, @Param("token") String token);
     int retry(@Param("eventId") String eventId, @Param("token") String token);
+    GovernanceRelay.Event published(@Param("eventId") String eventId);
+    int registerReplay(@Param("commandId") String commandId, @Param("eventId") String eventId,
+                       @Param("targetTopic") String targetTopic, @Param("reason") String reason);
+    GovernanceRelay.Replay replay(@Param("commandId") String commandId);
+    int claimReplay(@Param("commandId") String commandId, @Param("token") String token);
+    int confirmReplay(@Param("commandId") String commandId, @Param("token") String token,
+                      @Param("brokerMessageId") String brokerMessageId);
+    int releaseReplay(@Param("commandId") String commandId, @Param("token") String token);
 }

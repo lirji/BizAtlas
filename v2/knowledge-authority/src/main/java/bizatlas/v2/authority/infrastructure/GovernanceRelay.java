@@ -11,6 +11,8 @@ import java.util.function.Consumer;
 
 import bizatlas.v2.authority.GovernanceSandbox;
 import bizatlas.v2.contracts.EventSchema;
+import bizatlas.v2.contracts.GovernanceChannel;
+import bizatlas.v2.contracts.GovernanceDeadLetter;
 import org.apache.rocketmq.client.producer.DefaultMQProducer;
 import org.apache.rocketmq.client.producer.SendStatus;
 import org.apache.rocketmq.common.message.Message;
@@ -24,8 +26,9 @@ import tools.jackson.databind.ObjectMapper;
 @Component
 @ConditionalOnProperty(prefix = "bizatlas.authority.relay", name = "enabled", havingValue = "true")
 public class GovernanceRelay {
-    private static final String TOPIC = "bizatlas_v2_knowledge_governance";
     private static final int MAX_BATCH_SIZE = 25;
+    private static final int REPLAY_REASON_LIMIT = 200;
+    private static final String REPLAY_COMMAND_PROPERTY = "bizatlasReplayCommand";
     private final GovernanceRelayMapper mapper;
     private final TransactionTemplate transaction;
     private final String nameserver;
@@ -34,10 +37,10 @@ public class GovernanceRelay {
 
     GovernanceRelay(GovernanceRelayMapper mapper, TransactionTemplate transaction,
                     @Value("${spring.datasource.url}") String jdbc,
-                    @Value("${BIZATLAS_V2_ROCKETMQ_NAMESERVER}") String nameserver,
-                    @Value("${BIZATLAS_V2_GOVERNANCE_TOPIC:" + TOPIC + "}") String topic) {
+                    @Value("${" + GovernanceChannel.NAMESERVER_ENV + "}") String nameserver,
+                    @Value("${" + GovernanceChannel.TOPIC_ENV + ":" + GovernanceChannel.TOPIC + "}") String topic) {
         GovernanceSandbox.requireDatabase(jdbc);
-        if (!nameserver.matches("127\\.0\\.0\\.1:[0-9]{1,5}") || !topic.matches(TOPIC + "(_[a-z0-9]{1,20})?")) {
+        if (!GovernanceChannel.allowed(nameserver, topic)) {
             throw new ValidationException(GovernanceRelayErrorCode.MQ_CONFIGURATION_INVALID);
         }
         this.mapper = mapper;
@@ -51,10 +54,7 @@ public class GovernanceRelay {
         if (limit < 1 || limit > MAX_BATCH_SIZE) {
             throw new ValidationException(GovernanceRelayErrorCode.BATCH_SIZE_OUT_OF_RANGE);
         }
-        var producer = new DefaultMQProducer("bizatlas_v2_governance_outbox");
-        producer.setNamesrvAddr(nameserver);
-        producer.setVipChannelEnabled(false);
-        producer.setRetryTimesWhenSendFailed(0);
+        var producer = producer();
         try {
             for (int sent = 0; sent < limit; sent++) {
                 var claim = claim();
@@ -64,6 +64,57 @@ public class GovernanceRelay {
                 sendClaim(producer, claim, sent == 0);
                 acknowledged.accept(claim.event().eventId());
             }
+        } finally {
+            producer.shutdown();
+        }
+    }
+
+    /** 回放只取已确认的权威事件。原 UUID、正文及出箱记录保持可用于下游幂等核对。 */
+    public ReplayReceipt replay(String eventId, String commandId, String reason) throws Exception {
+        if (GovernanceChannel.TOPIC.equals(topic) || !GovernanceDeadLetter.uuid(eventId) || !GovernanceDeadLetter.uuid(commandId)
+                || reason.isBlank() || reason.length() > REPLAY_REASON_LIMIT || reason.codePoints().anyMatch(Character::isISOControl)) {
+            throw new ValidationException(GovernanceRelayErrorCode.REPLAY_INPUT_INVALID);
+        }
+        String note = reason.strip();
+        var lease = UUID.randomUUID().toString();
+        var request = transaction.execute(status -> {
+            if (mapper.published(eventId) == null) {
+                throw new ValidationException(GovernanceRelayErrorCode.REPLAY_EVENT_NOT_FOUND);
+            }
+            mapper.registerReplay(commandId, eventId, topic, note);
+            var row = mapper.replay(commandId);
+            if (!eventId.equals(row.eventId()) || !topic.equals(row.targetTopic()) || !note.equals(row.reason())) {
+                throw new ValidationException(GovernanceRelayErrorCode.REPLAY_COMMAND_CONFLICT);
+            }
+            if (row.brokerMessageId() == null && mapper.claimReplay(commandId, lease) != 1) {
+                throw new SystemException(GovernanceRelayErrorCode.REPLAY_ALREADY_RUNNING);
+            }
+            return row;
+        });
+        if (request.brokerMessageId() != null) {
+            return new ReplayReceipt(commandId, eventId, topic, request.brokerMessageId());
+        }
+        var producer = producer();
+        try {
+            var event = mapper.published(eventId);
+            if (event == null) {
+                throw new ValidationException(GovernanceRelayErrorCode.REPLAY_EVENT_NOT_FOUND);
+            }
+            var message = message(event);
+            message.putUserProperty(REPLAY_COMMAND_PROPERTY, commandId);
+            producer.start();
+            var brokerId = sendMessage(producer, message);
+            if (mapper.confirmReplay(commandId, lease, brokerId) != 1) {
+                throw new SystemException(GovernanceRelayErrorCode.LEASE_LOST_AFTER_CONFIRMATION);
+            }
+            return new ReplayReceipt(commandId, eventId, topic, brokerId);
+        } catch (Exception failed) {
+            try {
+                mapper.releaseReplay(commandId, lease);
+            } catch (RuntimeException unavailable) {
+                failed.addSuppressed(unavailable);
+            }
+            throw failed;
         } finally {
             producer.shutdown();
         }
@@ -86,15 +137,11 @@ public class GovernanceRelay {
     private void sendClaim(DefaultMQProducer producer, Claim claim, boolean first) throws Exception {
         var event = claim.event();
         try {
-            byte[] payload = json.writeValueAsBytes(event);
-            EventSchema.governance(event.type()).read(json, payload);
+            var message = message(event);
             if (first) {
                 producer.start();
             }
-            var message = new Message(topic, event.type(), event.eventId(), payload);
-            if (producer.send(message, 2200).getSendStatus() != SendStatus.SEND_OK) {
-                throw new SystemException(GovernanceRelayErrorCode.BROKER_CONFIRMATION_MISSING);
-            }
+            sendMessage(producer, message);
             if (mapper.confirm(event.eventId(), claim.token()) != 1) {
                 throw new SystemException(GovernanceRelayErrorCode.LEASE_LOST_AFTER_CONFIRMATION);
             }
@@ -108,7 +155,31 @@ public class GovernanceRelay {
         }
     }
 
+    private DefaultMQProducer producer() {
+        var producer = new DefaultMQProducer(GovernanceChannel.PRODUCER);
+        producer.setNamesrvAddr(nameserver);
+        producer.setVipChannelEnabled(false);
+        producer.setRetryTimesWhenSendFailed(0);
+        return producer;
+    }
+
+    private Message message(Event event) {
+        byte[] payload = json.writeValueAsBytes(event);
+        EventSchema.governance(event.type()).read(json, payload);
+        return new Message(topic, event.type(), event.eventId(), payload);
+    }
+
+    private String sendMessage(DefaultMQProducer producer, Message message) throws Exception {
+        var confirmation = producer.send(message, 2200);
+        if (confirmation.getSendStatus() != SendStatus.SEND_OK || confirmation.getMsgId() == null) {
+            throw new SystemException(GovernanceRelayErrorCode.BROKER_CONFIRMATION_MISSING);
+        }
+        return confirmation.getMsgId();
+    }
+
     private record Claim(Event event, String token) {}
     record Event(String eventId, String type, String workspace, String knowledgeId, long version,
                  long originSequence, long policyEpoch) {}
+    record Replay(String commandId, String eventId, String targetTopic, String reason, String brokerMessageId) {}
+    public record ReplayReceipt(String commandId, String eventId, String targetTopic, String brokerMessageId) {}
 }

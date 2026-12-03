@@ -16,7 +16,9 @@ enum SearchProjectionErrorCode implements ErrorCode {
     RECEIPT_LIMIT_EXCEEDED("SEARCH_PROJECTION_RECEIPT_LIMIT_EXCEEDED", "发布投影回执超出读取预算", FailureCategory.DEPENDENCY),
     UNSAFE_ENDPOINT("SEARCH_PROJECTION_UNSAFE_ENDPOINT", "发布投影依赖仅接受明确的回环地址", FailureCategory.VALIDATION),
     MISSING_CONFIGURATION("SEARCH_PROJECTION_MISSING_CONFIGURATION", "缺少发布投影配置 %s", FailureCategory.VALIDATION),
-    DEPENDENCY_HTTP_ERROR("SEARCH_PROJECTION_DEPENDENCY_HTTP_ERROR", "发布投影依赖未返回已授权的精确回执 HTTP %s", FailureCategory.DEPENDENCY);
+    DEPENDENCY_HTTP_ERROR("SEARCH_PROJECTION_DEPENDENCY_HTTP_ERROR", "发布投影依赖未返回已授权的精确回执 HTTP %s", FailureCategory.DEPENDENCY),
+    JOURNAL_UNAVAILABLE("SEARCH_PROJECTION_JOURNAL_UNAVAILABLE", "搜索投影回执未持久化或无法核查", FailureCategory.DEPENDENCY),
+    JOURNAL_CONFLICT("SEARCH_PROJECTION_JOURNAL_CONFLICT", "同一搜索投影回执编号的内容不一致", FailureCategory.CONFLICT);
 
     private final String code;
     private final String message;

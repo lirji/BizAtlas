@@ -18,12 +18,12 @@ import org.apache.rocketmq.common.message.MessageExt;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
-import bizatlas.v2.contracts.EventSchema;
 import bizatlas.v2.contracts.GovernanceBatchConsumer;
+import bizatlas.v2.contracts.GovernanceChannel;
+import bizatlas.v2.contracts.GovernanceDeadLetter;
 
 /** 已发布卡片按精确事件回读权威后才建立可重建的搜索投影。 */
 final class PublicationProjection {
-    private static final String TOPIC = "bizatlas_v2_knowledge_governance";
     private static final String WITHDRAWN = "WITHDRAWN";
     private static final int MAX_DOCUMENT_BYTES = 512 * 1024;
     private static final int WRITE_ATTEMPTS = 3;
@@ -44,43 +44,52 @@ final class PublicationProjection {
         index = required("BIZATLAS_V2_SEARCH_PUBLICATION_INDEX");
         bearer = required("BIZATLAS_V2_SEARCH_PROJECTION_BEARER");
         apiKey = required("BIZATLAS_V2_SEARCH_PROJECTION_API_KEY");
-        nameserver = required("BIZATLAS_V2_ROCKETMQ_NAMESERVER");
-        topic = System.getenv().getOrDefault("BIZATLAS_V2_GOVERNANCE_TOPIC", TOPIC);
+        nameserver = required(GovernanceChannel.NAMESERVER_ENV);
+        topic = System.getenv().getOrDefault(GovernanceChannel.TOPIC_ENV, GovernanceChannel.TOPIC);
         if (!index.matches("bizatlas-v2-knowledge-sandbox-[a-z0-9-]{1,24}")
-                || !apiKey.matches("[A-Za-z0-9+/=]{1,512}") || !nameserver.matches("127\\.0\\.0\\.1:[0-9]{1,5}")
-                || !topic.matches(TOPIC + "(_[a-z0-9]{1,20})?")) {
+                || !apiKey.matches("[A-Za-z0-9+/=]{1,512}") || !GovernanceChannel.allowed(nameserver, topic)) {
             throw new ValidationException(SearchProjectionErrorCode.CONFIGURATION_INVALID);
         }
     }
 
     /** 发布与撤回使用各自的消费组及确认位置。 */
     int consume(Operation operation, int polls, Consumer<GovernanceBatchConsumer.BatchReceipt> confirmed) throws Exception {
-        var namespace = index.substring("bizatlas-v2-knowledge-sandbox-".length()).replace('-', '_');
-        var consumer = new DefaultLitePullConsumer(operation.group + namespace);
+        var namespace = index.substring("bizatlas-v2-knowledge-sandbox-".length());
+        var group = operation.channel.nameFor(namespace);
+        var consumer = new DefaultLitePullConsumer(group);
         consumer.setNamesrvAddr(nameserver);
         consumer.setVipChannelEnabled(false);
         consumer.setConsumeFromWhere(ConsumeFromWhere.CONSUME_FROM_FIRST_OFFSET);
         consumer.setAutoCommit(false);
         consumer.setPullBatchSize(4);
-        consumer.subscribe(topic, operation.schema.type());
+        var schema = operation.channel.schema();
+        consumer.subscribe(topic, schema.type());
         try (var client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2)).build()) {
-            return GovernanceBatchConsumer.run(consumer, polls, raw -> {
-                var event = decode(raw, operation);
+            var journal = GovernanceChannel.journalEnabled() ? new SearchProjectionJournal(client, json, search, index, apiKey) : null;
+            var handler = GovernanceDeadLetter.isolate(group, schema, raw -> decode(raw, operation), event -> {
+                if (journal != null) {
+                    journal.claim(event);
+                }
                 if (operation == Operation.PUBLISH) {
                     publish(client, event);
                 } else if (event.originSequence() >= FIRST_ONLINE_SEQUENCE) {
                     withdraw(client, event);
                 }
-            }, confirmed);
+                if (journal != null) {
+                    journal.complete(event);
+                }
+            }, journal == null ? null : journal::reject);
+            return GovernanceBatchConsumer.run(consumer, polls, handler, confirmed);
         } finally {
             consumer.shutdown();
         }
     }
 
     private Event decode(MessageExt message, Operation operation) {
-        var input = operation.schema.read(json, message.getBody());
+        var schema = operation.channel.schema();
+        var input = schema.read(json, message.getBody());
         var event = json.treeToValue(input, Event.class);
-        if (!operation.schema.type().equals(message.getTags()) || !event.eventId().equals(message.getKeys())) {
+        if (!schema.type().equals(message.getTags()) || !event.eventId().equals(message.getKeys())) {
             throw new ValidationException(SearchProjectionErrorCode.MESSAGE_IDENTITY_MISMATCH);
         }
         return event;
@@ -237,15 +246,13 @@ final class PublicationProjection {
     }
 
     enum Operation {
-        PUBLISH(EventSchema.PUBLISHED, "bizatlas_v2_search_release_"),
-        WITHDRAW(EventSchema.WITHDRAWN, "bizatlas_v2_search_withdrawal_");
+        PUBLISH(GovernanceChannel.Group.SEARCH_PUBLICATION),
+        WITHDRAW(GovernanceChannel.Group.SEARCH_WITHDRAWAL);
 
-        final EventSchema schema;
-        final String group;
+        final GovernanceChannel.Group channel;
 
-        Operation(EventSchema schema, String group) {
-            this.schema = schema;
-            this.group = group;
+        Operation(GovernanceChannel.Group channel) {
+            this.channel = channel;
         }
     }
 

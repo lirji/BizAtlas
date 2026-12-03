@@ -62,7 +62,9 @@ jobs:
           cache-dependency-path: v2/**/pom.xml
       - name: Verify V2 boundaries and generate a runtime SBOM
         id: build
-        run: mvn -B -ntp -f v2/pom.xml verify org.cyclonedx:cyclonedx-maven-plugin:2.9.3:makeAggregateBom -DincludeTestScope=false
+        run: |
+          java scripts/JavaErrorGovernance.java .
+          mvn -B -ntp -f v2/pom.xml verify org.cyclonedx:cyclonedx-maven-plugin:2.9.3:makeAggregateBom -DincludeTestScope=false
       - name: Scan runtime dependencies
         run: |
           curl --fail --silent --show-error --location --retry 2 --max-time 60 \

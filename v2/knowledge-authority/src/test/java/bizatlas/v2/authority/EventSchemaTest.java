@@ -1,17 +1,22 @@
 package bizatlas.v2.authority;
 
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.UUID;
 
+import org.apache.rocketmq.common.message.MessageExt;
 import org.junit.jupiter.api.Test;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ObjectNode;
 
 import bizatlas.v2.contracts.EventSchema;
+import bizatlas.v2.contracts.GovernanceDeadLetter;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** 保护已落库事件的线格式，以及会阻断消费或改变精确引用的坏消息。 */
 class EventSchemaTest {
@@ -58,6 +63,43 @@ class EventSchemaTest {
         body.put("expectedModules", 175);
         body.put("type", EventSchema.RECONCILIATION.type());
         assertThrows(IllegalArgumentException.class, () -> EventSchema.RECONCILIATION.read(json, json.writeValueAsBytes(body)));
+    }
+
+    @Test
+    void isolatesMalformedPayloadOnlyAfterDurableDisposition() throws Exception {
+        var raw = new MessageExt();
+        raw.setTopic("test");
+        raw.setBrokerName("broker");
+        raw.setQueueId(2);
+        raw.setQueueOffset(17);
+        raw.setKeys("外部键原文不入审计");
+        raw.setBody("{".getBytes(StandardCharsets.UTF_8));
+        var saved = new ArrayList<GovernanceDeadLetter>();
+        var type = EventSchema.WITHDRAWN;
+        var handler = GovernanceDeadLetter.isolate("fixture", type, message -> type.read(json, message.getBody()),
+                event -> { throw new AssertionError(); }, saved::add);
+        handler.apply(raw);
+        handler.apply(raw);
+        assertEquals(2, saved.size());
+        assertEquals(saved.getFirst(), saved.getLast());
+        assertEquals("", saved.getFirst().eventKey());
+        assertEquals("MESSAGE_EVENT_JSON_INVALID", saved.getFirst().reason());
+        assertEquals(64, saved.getFirst().payloadSha256().length());
+        var unavailable = GovernanceDeadLetter.isolate("fixture", type, message -> type.read(json, message.getBody()),
+                event -> { throw new AssertionError(); }, failure -> { throw new IOException(); });
+        assertThrows(IOException.class, () -> unavailable.apply(raw));
+    }
+
+    @Test
+    void downstreamFailureMustStillBlockTheOffset() {
+        var type = EventSchema.WITHDRAWN;
+        var raw = new MessageExt();
+        raw.setBody(json.writeValueAsBytes(governance(type, 81)));
+        var saved = new ArrayList<GovernanceDeadLetter>();
+        var handler = GovernanceDeadLetter.isolate("fixture", type, message -> type.read(json, message.getBody()),
+                event -> { throw new IOException(); }, saved::add);
+        assertThrows(IOException.class, () -> handler.apply(raw));
+        assertTrue(saved.isEmpty());
     }
 
     private ObjectNode governance(EventSchema schema, int sequence) {

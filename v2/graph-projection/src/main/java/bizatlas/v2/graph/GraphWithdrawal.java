@@ -35,7 +35,7 @@ final class GraphWithdrawal {
         GraphGovernanceInbox.ensureConstraint(session);
         String token = System.getenv("BIZATLAS_V2_GRAPH_REBUILD_BEARER");
         try (var authority = new ProjectionAccess(json)) {
-            return new GraphGovernanceFeed(json, namespace).consume(GraphGovernanceFeed.Operation.WITHDRAWN, polls, event -> {
+            return new GraphGovernanceFeed(json, namespace).consume(session, GraphGovernanceFeed.Operation.WITHDRAWN, polls, event -> {
                 // 消息格式合法仍不足以确认撤回。权威拒绝或失联时，保留原队列位点以便恢复。
                 if (!authority.confirmedWithdrawal(event, token)) {
                     throw new InfrastructureException(GraphErrorCode.WITHDRAWAL_NOT_CONFIRMED);

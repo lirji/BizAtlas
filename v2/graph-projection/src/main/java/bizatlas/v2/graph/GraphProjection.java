@@ -95,7 +95,7 @@ public final class GraphProjection {
                     String token = System.getenv("BIZATLAS_V2_GRAPH_REBUILD_BEARER");
                     int polls = GovernanceBatchConsumer.limit(args);
                     var output = System.out;
-                    int acknowledged = feed.consume(GraphGovernanceFeed.Operation.PUBLISHED, polls,
+                    int acknowledged = feed.consume(session, GraphGovernanceFeed.Operation.PUBLISHED, polls,
                             event -> installed.add(installPublication(session, namespace, event, authority, token, json)),
                             batchReceipts(json, output, polls));
                     output.println(json.writeValueAsString(Map.of("acknowledged", acknowledged, "releases", installed)));

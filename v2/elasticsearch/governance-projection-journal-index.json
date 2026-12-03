@@ -1,0 +1,24 @@
+{
+  "mappings": {
+    "dynamic": "strict",
+    "properties": {
+      "eventId": {"type": "keyword"},
+      "type": {"type": "keyword"},
+      "workspace": {"type": "keyword"},
+      "knowledgeId": {"type": "keyword"},
+      "version": {"type": "long"},
+      "originSequence": {"type": "long"},
+      "policyEpoch": {"type": "long"},
+      "failureId": {"type": "keyword"},
+      "group": {"type": "keyword"},
+      "topic": {"type": "keyword"},
+      "broker": {"type": "keyword"},
+      "queueId": {"type": "integer"},
+      "queueOffset": {"type": "long"},
+      "expectedType": {"type": "keyword"},
+      "eventKey": {"type": "keyword"},
+      "payloadSha256": {"type": "keyword"},
+      "reason": {"type": "keyword"}
+    }
+  }
+}

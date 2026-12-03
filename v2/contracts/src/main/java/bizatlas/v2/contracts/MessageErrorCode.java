@@ -9,6 +9,7 @@ enum MessageErrorCode implements ErrorCode {
     CONSUMER_ASSIGNMENT_CHANGED("MESSAGE_CONSUMER_ASSIGNMENT_CHANGED", "治理消费队列分配已变化", FailureCategory.CONFLICT),
     EVENT_VERSION_UNKNOWN("MESSAGE_EVENT_VERSION_UNKNOWN", "未知治理事件版本", FailureCategory.VALIDATION),
     EVENT_SCHEMA_MISMATCH("MESSAGE_EVENT_SCHEMA_MISMATCH", "消息不符合事件契约 %s", FailureCategory.VALIDATION),
+    EVENT_JSON_INVALID("MESSAGE_EVENT_JSON_INVALID", "事件 JSON 无法解析", FailureCategory.VALIDATION),
     EVENT_SCHEMA_MISSING("MESSAGE_EVENT_SCHEMA_MISSING", "制品缺少事件契约 %s", FailureCategory.INTERNAL);
 
     private final String code;
