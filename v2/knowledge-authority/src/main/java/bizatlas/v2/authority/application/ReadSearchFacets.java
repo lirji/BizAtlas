@@ -22,7 +22,6 @@ import org.springframework.stereotype.Service;
 @Service
 public class ReadSearchFacets {
     private static final int MAX_FACET_ROWS = 16_384;
-    private static final int SQL_BATCH = 256;
     private final VerifyMembership policy;
     private final McpSearchCandidates search;
     private final McpSearchCandidateStore store;
@@ -47,14 +46,11 @@ public class ReadSearchFacets {
 
     private Map<Long, List<FacetValue>> values(long sequence, List<Card> cards) {
         var byVersion = new HashMap<Long, List<FacetValue>>();
-        int remaining = MAX_FACET_ROWS;
-        for (int from = 0; from < cards.size(); from += SQL_BATCH) {
-            var next = cards.subList(from, Math.min(from + SQL_BATCH, cards.size()));
-            var rows = store.facetValues(sequence, next.stream().map(Card::versionId).toList(), remaining + 1);
-            if (rows.size() > remaining) throw limit();
-            remaining -= rows.size();
-            for (var row : rows) byVersion.computeIfAbsent(row.versionId(), ignored -> new ArrayList<>()).add(row);
-        }
+        if (cards.isEmpty()) return byVersion;
+        // 已授权的版本数及返回行数均有上限。同一条语句计算分面，减少连接往返与重复来源扫描。
+        var rows = store.facetValues(sequence, cards.stream().map(Card::versionId).toList(), MAX_FACET_ROWS + 1);
+        if (rows.size() > MAX_FACET_ROWS) throw limit();
+        for (var row : rows) byVersion.computeIfAbsent(row.versionId(), ignored -> new ArrayList<>()).add(row);
         return byVersion;
     }
 

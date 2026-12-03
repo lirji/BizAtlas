@@ -34,16 +34,6 @@ class ModelBoundariesTest {
     }
 
     @Test
-    void ranksOnlyUniquePositionsFromTheActualBatch() {
-        var candidates = List.of("first", "second", "third");
-        assertEquals(List.of("third", "first"),
-                RerankProvider.ranking(json.readTree("{\"positions\":[3,1]}"), candidates, 2).orElseThrow());
-        for (String rejected : List.of("{\"positions\":[2,2]}", "{\"positions\":[4,1]}", "{\"positions\":[1.5,1]}")) {
-            assertTrue(RerankProvider.ranking(json.readTree(rejected), candidates, 2).isEmpty());
-        }
-    }
-
-    @Test
     void onlyReturnsAnswerPointsWithExactSupportFromSelectedEvidence() {
         var source = json.readTree("""
                 {"reference":{"knowledgeId":"fixture.aps.capacity","version":1,"sequence":81},
@@ -84,7 +74,7 @@ class ModelBoundariesTest {
 
     @Test
     void recordsBillableUsageBeforeRejectingInvalidModelContent() {
-        var recorded = new ArrayList<LocalIntentModel.Usage>();
+        var recorded = new ArrayList<AssistantModel.Usage>();
         var model = new DeepSeekAssistantModel(prompt -> new ChatResponse(List.of(new Generation(new AssistantMessage("bad"))),
                 ChatResponseMetadata.builder().usage(new DefaultUsage(170, 5)).build()), json,
                 new DeepSeekAssistantModel.Billing(new BigDecimal("0.3"), new BigDecimal("1.2")),

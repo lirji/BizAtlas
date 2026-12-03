@@ -327,5 +327,6 @@ function SavedAnswer({ answer }: { answer?: Answer | null }) {
         {typeof excerpt === "string" && <RichText text={excerpt} />}
       </li>)}</ul> : null}
     {answer.status === "INSUFFICIENT_EVIDENCE" || answer.status === "NO_MATCH" ? <p>本次没有命中可引用的知识。</p> : null}
+    {answer.status === "RETRIEVAL_ONLY" && <p>本次返回了可引用的检索依据。</p>}
   </>;
 }

@@ -25,7 +25,7 @@ docker compose --env-file v2/.env -f v2/compose.yaml --profile isolated-db up -d
 
 本机可使用 `python3 v2/scripts/run-local.py start` 启动三服务配置，或加 `--profile reference` 启动含权威、图谱和资源的六服务配置。在 `local-static` 下，六服务模式同时通过 18811 暴露 R81 搜索、图谱与正式登记的参考插图读取。键入 `status` 检查就绪，`stop` 停止该实例。 [运行前置与实测](../docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md)
 
-`--profile assistant` 在参考配置上启动助手，经同一个 18811 网关提供图谱业务解释。需要回环 Ollama 及已安装模型。 [助手实测](../docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#助手启动与故障回放)
+`--profile assistant` 在参考配置上启动助手，经同一网关提供业务解释。将 `DEEPSEEK_API_KEY` 注入 Assistant。获准调用需 `assistant.model.external` 和对应证据用途。无外传许可或供应端不可用时，仍可返回权威依据及确定性解释。浏览器额外 scope 由 `BIZATLAS_V2_WEB_ASSISTANT_EXTERNAL_ENABLED` 启用，并由发行方限定角色。 [当前模型验收](../docs/delivery/bizatlas-v2/ASSISTANT_VERIFICATION.md#deepseek-统一运行与候选草稿)
 
 `--profile full-read` 再启动规划与生产，共九个回环 HTTP 服务。配置各自的隔离库及 OIDC，按独立端口访问规划和生产。业务写入开关关闭，目录仍在启动时按同摘要安装固定投影。对账执行器使用独立 CLI。 [本机拓扑](../docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#九服务只读演练)
 
@@ -49,7 +49,7 @@ docker compose --env-file v2/.env -f v2/compose.yaml --profile isolated-db up -d
 
 工作台验证使用同一个 Production 写入副本。若副本缺少 `content_task`，应用 [V004 任务表](production-service/migrations/V004__content_task.sql)。来自 V1 同结构的恢复表可沿用。Production 账号需该表 SELECT、INSERT、UPDATE，并复用现有审计权限及回环 Authority 地址。启用 V2 知识管理后从 `/workbench` 或 `/manage/tasks` 使用。 [工作台验收](../docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#浏览器建设工作台)
 
-工作台本机起草默认关闭。隔离本机验收需设置 `BIZATLAS_V2_PRODUCTION_LOCAL_DRAFT_ENABLED=true`、`BIZATLAS_V2_AI_OLLAMA_ORIGIN` 和 `BIZATLAS_V2_AI_MODEL`。启用后由作者逐次确认材料许可并生成 E0 草稿。 [本机起草验收](../docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#浏览器本机起草)
+工作台 DeepSeek 起草默认关闭。隔离验收设置 `BIZATLAS_V2_PRODUCTION_REMOTE_DRAFT_ENABLED=true`、`BIZATLAS_V2_ASSISTANT_REMOTE_DRAFT_ENABLED=true`，并将 `BIZATLAS_V2_PRODUCTION_ASSISTANT_ORIGIN` 指向同环境的回环 Assistant。作者逐次许可本次材料，结果作为 E0 工作草稿人工送审。 [模型契约](../docs/delivery/bizatlas-v2/CONTRACTS.md#deepseek-候选草稿)
 
 将已保存助手回合交给知识生产时，设置 `BIZATLAS_V2_PRODUCTION_ASSISTANT_ORIGIN` 为已启用会话历史的回环 Assistant。调用沿原用户的 `assistant.history.read`、`knowledge.membership.read`、`knowledge.assistant.history` 及 `production.draft.write` 复核。默认不配置助手来源。 [交接实测](../docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#浏览器本机起草)
 
@@ -61,7 +61,7 @@ docker compose --env-file v2/.env -f v2/compose.yaml --profile isolated-db up -d
 
 参考检索进程读取和目录相同的快照。设置 `BIZATLAS_V2_SEARCH_SEED` 与 OIDC 发行者，运行 `java -jar v2/search-service/target/search-service-2.0.0-SNAPSHOT.jar`，或运行 `v2/scripts/smoke-foundation.py --search-only` 加快照与日志目录完成本机回归。
 
-启用目录向量试验时，为已安装的 `nomic-embed-text:latest` 准备回环 Ollama。在独立索引命名空间运行 `v2/scripts/rebuild-reference-search.py` 并传入 `--embedding-origin`，发布回执包含模型摘要。用相同摘要设置 `BIZATLAS_V2_SEARCH_EMBEDDING_MODEL_DIGEST` 后开启 `BIZATLAS_V2_SEARCH_EMBEDDING_ENABLED`。 [融合验证](../docs/delivery/bizatlas-v2/SEARCH_VERIFICATION.md#目录关键词与向量融合)
+目录向量默认关闭。获准处理指定目录后，只向 Search 和重建进程注入 `DASHSCOPE_API_KEY`。通过 `v2/scripts/rebuild-reference-search.py --embedding-origin https://dashscope.aliyuncs.com` 在隔离索引生成 1024 维目录向量。Search 使用相同 `BIZATLAS_V2_SEARCH_EMBEDDING_ORIGIN`，并启用 `BIZATLAS_V2_SEARCH_EMBEDDING_ENABLED`。在线查询需要 `search.embedding.external`，浏览器 scope 由 `BIZATLAS_V2_WEB_EMBEDDING_EXTERNAL_ENABLED` 启用，并由发行方限定角色。配置指纹用于隔离旧向量。 [检索证据](../docs/delivery/bizatlas-v2/SEARCH_VERIFICATION.md)
 
 选择 `BIZATLAS_V2_SEARCH_PROVIDER=mysql` 可通过目录服务对照真实 MySQL。配置 Elasticsearch 时启用 Compose 的 `search` profile，使用 `v2/scripts/rebuild-reference-search.py` 在独立命名空间构建，等待发行别名切换回执。应用进程传入 `elasticsearch`、选定别名和该别名的读 API Key。权威目录仍由 MySQL 保存。 [搜索实测](../docs/delivery/bizatlas-v2/SEARCH_VERIFICATION.md)
 
@@ -110,7 +110,7 @@ Graph 的 `consume-withdrawal` 使用 `BIZATLAS_V2_GRAPH_REBUILD_BEARER` 中的 
 
 全文 `search_knowledge` 使用同一 MCP 用户令牌并要求 `knowledge.search.read`，通过 `BIZATLAS_V2_SEARCH_ORIGIN` 访问回环搜索。可选 `topic` 由 Authority 按精确发行复核。游标还绑定当前 Search 进程及完整结果顺序，过期或结果变化时重新发起查询。图谱与公式分别使用 `BIZATLAS_V2_AI_GRAPH_BEARER`、`BIZATLAS_V2_AI_FORMULA_BEARER` 及对应回环服务。 [MCP 工具实测](../docs/delivery/bizatlas-v2/ASSISTANT_VERIFICATION.md#mcp-只读工具)
 
-用 `explain-graph <sequence> <root@version> <target@version>` 取得指定路径的业务解释。用 `serve` 启动回环 HTTP 18825，设置 `BIZATLAS_V2_ISSUER`、`BIZATLAS_V2_AI_GRAPH_ORIGIN` 和本机 Ollama。HTTP 凭据以每次请求的 JWT 传入。 [HTTP 契约](../docs/delivery/bizatlas-v2/CONTRACTS.md#助手图谱解释)
+用 `explain-graph <sequence> <root@version> <target@version>` 取得指定路径的业务解释。用 `serve` 启动回环 HTTP 18825，设置 `BIZATLAS_V2_ISSUER` 和 `BIZATLAS_V2_AI_GRAPH_ORIGIN`。HTTP 凭据按次使用 JWT。CLI 需明确启用 `BIZATLAS_V2_DEEPSEEK_CLI_EXTERNAL_ENABLED` 并限于获准输入。 [HTTP 契约](../docs/delivery/bizatlas-v2/CONTRACTS.md#助手图谱解释)
 
 启用助手历史写入的隔离库按序应用 migrations 目录，包含 [V005 回合取消状态](assistant-service/migrations/V005__assistant_turn_cancel.sql)。浏览器在 `/assistant` 使用同一会话权限、流式阶段及停止操作。 [浏览器生成与停止](../docs/delivery/bizatlas-v2/ASSISTANT_VERIFICATION.md#v2-浏览器生成与停止)
 

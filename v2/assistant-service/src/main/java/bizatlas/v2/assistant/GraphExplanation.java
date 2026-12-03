@@ -22,26 +22,33 @@ final class GraphExplanation {
 
     /** 模型识别解释侧重，业务理由与条件来自经过二次校验的实际路径。 */
     static void answer(String release, String root, String target) throws Exception {
-        var result = explain(release, root, target, ReferenceAssistant.question(), System.getenv("BIZATLAS_V2_AI_GRAPH_BEARER"));
+        var result = explain(release, root, target, ReferenceAssistant.question(), System.getenv("BIZATLAS_V2_AI_GRAPH_BEARER"),
+                AssistantModel.cliExternalEnabled());
         System.out.println(JSON.writeValueAsString(result));
     }
 
     /** 同时供命令和在线读取使用，所有引用在提交响应之前复核。 */
-    static Receipt explain(String release, String root, String target, String question, String bearer) throws Exception {
+    static Receipt explain(String release, String root, String target, String question, String bearer,
+                           boolean externalAuthorized) throws Exception {
         question = ReferenceAssistant.question(question);
         var evidence = GraphReference.path(release, root, target, bearer);
-        var local = ReferenceAssistant.localOrigin("BIZATLAS_V2_AI_OLLAMA_ORIGIN", "http://127.0.0.1:11434");
         var steps = verifiedSteps(evidence.path("paths").path(0));
-        LocalIntentModel.Completion response;
+        AssistantModel.Completion response = null;
+        Focus focus = Focus.RELATIONSHIP;
         try (var client = ReferenceAssistant.transport()) {
-            var model = new LocalIntentModel(client, local, JSON);
+            var model = AssistantModel.available(client, JSON, externalAuthorized, false, false, usage -> {});
             // 模型只需要主题和关系方向，完整规则条件保留在已授权响应侧。
-            var subjects = steps.stream().map(step -> Map.of("from", step.sourceTitle(), "to", step.targetTitle(),
-                    "relation", step.relationType())).toList();
-            response = model.structured(ReferenceAssistant.prompt(PROMPT_VERSION),
-                    JSON.writeValueAsString(Map.of("question", question, "path", subjects)), OUTPUT_SCHEMA);
+            if (model != null) {
+                var subjects = steps.stream().map(step -> Map.of("from", step.sourceTitle(), "to", step.targetTitle(),
+                        "relation", step.relationType())).toList();
+                var candidate = model.structured(ReferenceAssistant.prompt(PROMPT_VERSION),
+                        JSON.writeValueAsString(Map.of("question", question, "path", subjects)), OUTPUT_SCHEMA);
+                focus = checkedFocus(candidate.json());
+                response = candidate;
+            }
+        } catch (SystemException failure) {
+            // 模型响应无效时，由已核对的原始关系生成确定性说明。
         }
-        Focus focus = checkedFocus(response.json());
         try {
             if (!evidence.equals(GraphReference.path(release, root, target, bearer))) {
                 throw new SourceChanged();
@@ -60,7 +67,7 @@ final class GraphExplanation {
                 ? new Answer(focus, "该路径的证据不足以回答这个问题。", List.of(), null)
                 : new Answer(focus, summary, steps, missing);
         return new Receipt(PROMPT_VERSION, evidence.path("sequence").asLong(), evidence.path("graphSha256").asString(),
-                result, response.usage());
+                result, response == null ? null : response.usage());
     }
 
     private static Focus checkedFocus(JsonNode value) {
@@ -109,7 +116,7 @@ final class GraphExplanation {
     record Step(String relationRef, String relationType, String sourceRef, String sourceTitle, String targetRef,
                 String targetTitle, String reason, JsonNode conditions) {}
     record Answer(Focus focus, String summary, List<Step> steps, String conditionsToConfirm) {}
-    record Receipt(String promptVersion, long sequence, String graphSha256, Answer answer, LocalIntentModel.Usage model) {}
+    record Receipt(String promptVersion, long sequence, String graphSha256, Answer answer, AssistantModel.Usage model) {}
 
     static final class SourceChanged extends IllegalStateException {
         SourceChanged() {

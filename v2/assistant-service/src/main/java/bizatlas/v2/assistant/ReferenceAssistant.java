@@ -54,11 +54,10 @@ public final class ReferenceAssistant {
         var http = transport();
         var catalogOrigin = localOrigin("BIZATLAS_V2_AI_CATALOG_ORIGIN", "http://127.0.0.1:18812");
         var module = loadModule(http, catalogOrigin, Integer.parseInt(args[0]), args[1]);
-        var modelOrigin = localOrigin("BIZATLAS_V2_AI_OLLAMA_ORIGIN", "http://127.0.0.1:11434");
-        var model = new LocalIntentModel(http, modelOrigin, JSON);
+        var model = AssistantModel.available(http, JSON, AssistantModel.cliExternalEnabled(), false, false, usage -> {});
         String context = JSON.writeValueAsString(Map.of("question", question, "title", module.title(),
                 "topic", module.topic(), "summary", module.summary()));
-        var verdict = model.classify(prompt(PROMPT_VERSION), context);
+        var verdict = model == null ? null : model.classify(prompt(PROMPT_VERSION), context);
         System.out.println(JSON.writeValueAsString(new Receipt(PROMPT_VERSION, module, verdict)));
     }
 
@@ -140,5 +139,5 @@ public final class ReferenceAssistant {
     }
 
     record Module(int sequence, String sourceSha256, String topic, String moduleKey, String title, String summary) {}
-    record Receipt(String promptVersion, Module reference, LocalIntentModel.Verdict model) {}
+    record Receipt(String promptVersion, Module reference, AssistantModel.Verdict model) {}
 }

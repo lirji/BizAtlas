@@ -42,7 +42,7 @@ public class ContentTasks {
     private static final Pattern MODULE = Pattern.compile("module\\.[a-z][a-z0-9-]*(?:\\.[a-z][a-z0-9-]*)+");
     private static final String AUDIT_PREFIX = "content-task:";
     private static final String BATCH_PREFIX = "content-task-batch:";
-    private static final String MODEL_PROVIDER = "ollama";
+    private static final String MODEL_PROVIDER = "deepseek";
     private static final String UNVERIFIED_KIND = "TO_VERIFY";
     private static final String UNVERIFIED_LEVEL = "E0";
     private final DraftSaves drafts;
@@ -86,7 +86,8 @@ public class ContentTasks {
             });
         }
         return new Detail(current.summary(), visible ? receipt : null, current.history(), current.generation(),
-                generator.enabled(), current.assistantSource() == null ? null : current.assistantSource().pointer());
+                generator.enabled() && caller.externalDraftAuthorized(),
+                current.assistantSource() == null ? null : current.assistantSource().pointer());
     }
 
     /** 同命令、同内容返回原任务，不重复登记。 */
@@ -214,7 +215,7 @@ public class ContentTasks {
         return detail(caller, workspace, id);
     }
 
-    /** 模型只能起草作者本次授权的资料，等待模型期间不占用数据库事务。 */
+    /** 仅将作者确认的本次材料及标题交给助手。等待外部生成时释放本地事务。 */
     public Detail generate(DraftCaller caller, String workspace, long id, String command, Generate input) {
         String key = uuid(command);
         var target = new Target(input.type(), input.topic(), input.domain());
@@ -223,6 +224,8 @@ public class ContentTasks {
         var ready = drafts.withWriter(caller, workspace, scope -> {
             var row = require(scope, id);
             if (previous(scope, Action.GENERATE, key, hash) != null) return GenerationWork.replayed();
+            if (!caller.externalDraftAuthorized()) throw fail(ContentTaskErrorCode.FORBIDDEN);
+            if (!Boolean.TRUE.equals(input.externalMaterialAllowed())) throw fail(ContentTaskErrorCode.MATERIAL_PERMISSION);
             if (!generator.enabled()) throw fail(ContentTaskErrorCode.MODEL_DISABLED);
             matching(row, input.revision());
             generationTarget(scope, row, target);
@@ -232,8 +235,9 @@ public class ContentTasks {
         });
         if (ready.fence() == null) return detail(caller, workspace, id);
         var original = sourceProof(caller, ready.source());
-        var material = sourceMaterial(input.material(), original);
-        var candidate = generator.generate(new DraftCandidateGenerator.Request(ready.title(), input.type(), material, fields));
+        // 已关联的会话仍按原权限核验。只有作者本次明确输入并授权的材料进入外部载荷。
+        var candidate = generator.generate(caller,
+                new DraftCandidateGenerator.Request(ready.title(), input.type(), input.material(), fields, true));
         var content = checkedCandidate(ready.title(), target, candidate);
         if (original != null && !original.equals(sourceProof(caller, ready.source()))) throw fail(ContentTaskErrorCode.SOURCE_CHANGED);
         drafts.withWriter(caller, workspace, scope -> {
@@ -275,13 +279,6 @@ public class ContentTasks {
         var proof = assistantSources.verify(caller, binding.pointer());
         if (binding.origin() != null && !binding.origin().equals(proof.origin())) throw fail(ContentTaskErrorCode.SOURCE_CHANGED);
         return proof;
-    }
-
-    private static String sourceMaterial(String material, Proof source) {
-        if (source == null) return material;
-        var combined = material + "\n\n已获授权的原会话待核线索（" + source.origin().kind() + "）：\n" + source.text();
-        if (combined.length() > MAX_MATERIAL) throw fail(ContentTaskErrorCode.MATERIAL_SIZE);
-        return combined;
     }
 
     private List<String> generationFields(Generate input, Target target) {
@@ -551,7 +548,8 @@ public class ContentTasks {
     public record Edit(long revision, String title, String note) {}
     public record Revision(long revision) {}
     public record Attach(long revision, String draftId, long draftRevision) {}
-    public record Generate(long revision, String type, String topic, String domain, String material, Boolean materialAllowed) {}
+    public record Generate(long revision, String type, String topic, String domain, String material, Boolean materialAllowed,
+                           @JsonInclude(JsonInclude.Include.NON_NULL) Boolean externalMaterialAllowed) {}
     public record Complete(long revision, long release, String module, String card, long version) {}
     public record Target(String type, String topic, String domain) {}
     public record Batch(String kind, String note, String topic, String domain, List<Item> items) {}

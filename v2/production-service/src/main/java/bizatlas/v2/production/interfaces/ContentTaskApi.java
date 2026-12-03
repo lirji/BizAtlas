@@ -9,6 +9,7 @@ import bizatlas.v2.production.application.ContentTaskAssistantSource.Pointer;
 import bizatlas.v2.production.application.ContentTasks;
 import bizatlas.v2.production.application.ContentTasks.Detail;
 import bizatlas.v2.production.application.ContentTasks.Summary;
+import bizatlas.v2.production.application.DraftCaller;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.dao.DataAccessException;
 import org.springframework.http.CacheControl;
@@ -17,6 +18,7 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.transaction.TransactionException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -45,6 +47,8 @@ class ContentTaskApi {
     static final String GENERATE = TASK + "/generate";
     static final String SOURCE = "/assistant-source";
     private static final String COMMAND = "Idempotency-Key";
+    private static final String EXTERNAL_MODEL_SCOPE = "SCOPE_assistant.model.external";
+    private static final JwtGrantedAuthoritiesConverter AUTHORITIES = new JwtGrantedAuthoritiesConverter();
     private final ContentTasks tasks;
 
     ContentTaskApi(ContentTasks tasks) {
@@ -55,7 +59,7 @@ class ContentTaskApi {
     @GetMapping
     ResponseEntity<List<Summary>> list(@AuthenticationPrincipal Jwt caller, @RequestParam(required = false) String workspace) {
         DraftReadApi.validateWorkspace(workspace);
-        return response(tasks.list(DraftReadApi.identity(caller), workspace));
+        return response(tasks.list(taskCaller(caller), workspace));
     }
 
     /** 返回当前修订、操作历史及授权后仍可用的交付。 */
@@ -63,7 +67,7 @@ class ContentTaskApi {
     ResponseEntity<Detail> detail(@AuthenticationPrincipal Jwt caller, @RequestParam(required = false) String workspace,
                                   @PathVariable long id) {
         DraftReadApi.validateWorkspace(workspace);
-        return response(tasks.detail(DraftReadApi.identity(caller), workspace, id));
+        return response(tasks.detail(taskCaller(caller), workspace, id));
     }
 
     /** 展示原回合的已授权来源供作者核对，不接受客户端提供的来源正文。 */
@@ -71,7 +75,7 @@ class ContentTaskApi {
     ResponseEntity<ContentTasks.SourcePreview> source(@AuthenticationPrincipal Jwt caller, @RequestParam(required = false) String workspace,
                                                       @RequestParam String session, @RequestParam String turn, @RequestParam int finding) {
         DraftReadApi.validateWorkspace(workspace);
-        return response(tasks.assistantSource(DraftReadApi.identity(caller), workspace, new Pointer(session, turn, finding)));
+        return response(tasks.assistantSource(taskCaller(caller), workspace, new Pointer(session, turn, finding)));
     }
 
     /** 使用由调用者保留的稳定命令键登记任务。 */
@@ -79,57 +83,63 @@ class ContentTaskApi {
     ResponseEntity<Detail> create(@AuthenticationPrincipal Jwt caller, @RequestParam(required = false) String workspace,
                                   @RequestHeader(COMMAND) String command, @RequestBody ContentTasks.Input input) {
         DraftReadApi.validateWorkspace(workspace);
-        return response(tasks.create(DraftReadApi.identity(caller), workspace, command, input));
+        return response(tasks.create(taskCaller(caller), workspace, command, input));
     }
 
     @PostMapping(BATCHES)
     ResponseEntity<List<Summary>> createBatch(@AuthenticationPrincipal Jwt caller, @RequestParam(required = false) String workspace,
                                               @RequestHeader(COMMAND) String command, @RequestBody ContentTasks.Batch input) {
         DraftReadApi.validateWorkspace(workspace);
-        return response(tasks.createBatch(DraftReadApi.identity(caller), workspace, command, input));
+        return response(tasks.createBatch(taskCaller(caller), workspace, command, input));
     }
 
     @GetMapping(BATCH)
     ResponseEntity<List<Summary>> batch(@AuthenticationPrincipal Jwt caller, @RequestParam(required = false) String workspace,
                                         @PathVariable String batch) {
         DraftReadApi.validateWorkspace(workspace);
-        return response(tasks.batch(DraftReadApi.identity(caller), workspace, batch));
+        return response(tasks.batch(taskCaller(caller), workspace, batch));
     }
 
     @PutMapping(TASK)
     ResponseEntity<Detail> edit(@AuthenticationPrincipal Jwt caller, @RequestParam(required = false) String workspace,
                                 @PathVariable long id, @RequestHeader(COMMAND) String command, @RequestBody ContentTasks.Edit input) {
         DraftReadApi.validateWorkspace(workspace);
-        return response(tasks.edit(DraftReadApi.identity(caller), workspace, id, command, input));
+        return response(tasks.edit(taskCaller(caller), workspace, id, command, input));
     }
 
     @PostMapping(START)
     ResponseEntity<Detail> start(@AuthenticationPrincipal Jwt caller, @RequestParam(required = false) String workspace,
                                  @PathVariable long id, @RequestHeader(COMMAND) String command, @RequestBody ContentTasks.Revision input) {
         DraftReadApi.validateWorkspace(workspace);
-        return response(tasks.start(DraftReadApi.identity(caller), workspace, id, command, input));
+        return response(tasks.start(taskCaller(caller), workspace, id, command, input));
     }
 
     @PostMapping(DRAFT)
     ResponseEntity<Detail> attach(@AuthenticationPrincipal Jwt caller, @RequestParam(required = false) String workspace,
                                   @PathVariable long id, @RequestHeader(COMMAND) String command, @RequestBody ContentTasks.Attach input) {
         DraftReadApi.validateWorkspace(workspace);
-        return response(tasks.attach(DraftReadApi.identity(caller), workspace, id, command, input));
+        return response(tasks.attach(taskCaller(caller), workspace, id, command, input));
     }
 
     @PostMapping(COMPLETE)
     ResponseEntity<Detail> complete(@AuthenticationPrincipal Jwt caller, @RequestParam(required = false) String workspace,
                                     @PathVariable long id, @RequestHeader(COMMAND) String command, @RequestBody ContentTasks.Complete input) {
         DraftReadApi.validateWorkspace(workspace);
-        return response(tasks.complete(DraftReadApi.identity(caller), workspace, id, command, input));
+        return response(tasks.complete(taskCaller(caller), workspace, id, command, input));
     }
 
-    /** 授权材料只用于本次本机起草，返回已持久保存的候选草稿引用。 */
+    /** 授权材料只提交给本次 AI 起草，返回已持久保存的候选草稿引用。 */
     @PostMapping(GENERATE)
     ResponseEntity<Detail> generate(@AuthenticationPrincipal Jwt caller, @RequestParam(required = false) String workspace,
                                     @PathVariable long id, @RequestHeader(COMMAND) String command, @RequestBody ContentTasks.Generate input) {
         DraftReadApi.validateWorkspace(workspace);
-        return response(tasks.generate(DraftReadApi.identity(caller), workspace, id, command, input));
+        return response(tasks.generate(taskCaller(caller), workspace, id, command, input));
+    }
+
+    private static DraftCaller taskCaller(Jwt caller) {
+        var identity = DraftReadApi.identity(caller);
+        boolean external = AUTHORITIES.convert(caller).stream().anyMatch(authority -> EXTERNAL_MODEL_SCOPE.equals(authority.getAuthority()));
+        return new DraftCaller(identity.issuer(), identity.subject(), identity.token(), external);
     }
 
     @ExceptionHandler(BusinessException.class)

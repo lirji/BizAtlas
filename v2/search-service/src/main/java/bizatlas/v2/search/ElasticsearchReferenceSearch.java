@@ -46,8 +46,8 @@ class ElasticsearchReferenceSearch implements SearchProvider {
                                  @Value("${bizatlas.search.elasticsearch.alias}") String alias,
                                  @Value("${bizatlas.search.elasticsearch.api-key}") String apiKey,
                                  @Value("${bizatlas.search.elasticsearch.embedding.enabled:false}") boolean vectorEnabled,
-                                 @Value("${bizatlas.search.elasticsearch.embedding.origin:http://127.0.0.1:11434}") URI embeddingOrigin,
-                                 @Value("${bizatlas.search.elasticsearch.embedding.model-digest:}") String modelDigest) {
+                                 @Value("${bizatlas.search.elasticsearch.embedding.origin}") URI embeddingOrigin,
+                                 @Value("${bizatlas.search.elasticsearch.embedding.api-key:}") String embeddingApiKey) {
         if (!SearchEndpoint.isAllowed(origin) || !alias.matches("bizatlas-v2-[a-z0-9-]{1,40}-reference-r" + snapshot.sequence())
                 || !apiKey.matches("[A-Za-z0-9+/=]{1,512}")) {
             throw new ValidationException(SearchErrorCode.ELASTIC_CONFIGURATION_INVALID);
@@ -57,27 +57,29 @@ class ElasticsearchReferenceSearch implements SearchProvider {
         topics = snapshot.modules().stream().collect(Collectors.toUnmodifiableMap(SearchSnapshot.Module::key, SearchSnapshot.Module::topic));
         endpoint = origin.resolve("/" + alias + "/_search?allow_partial_search_results=false");
         authorization = "ApiKey " + apiKey;
-        embedding = vectorEnabled ? new ReferenceEmbedding(client, json, embeddingOrigin, modelDigest) : null;
+        embedding = vectorEnabled ? new ReferenceEmbedding(client, json, embeddingOrigin, embeddingApiKey) : null;
     }
 
     /** 使用数字发行、字节摘要和可选专题共同过滤，避免别名误切后披露混合版本。 */
     @Override
-    public List<String> findModuleKeys(String text, String topic, int limit, String callerToken) throws IOException {
+    public List<String> findModuleKeys(String text, String topic, int limit, String callerToken,
+                                       boolean externalEmbeddingAllowed) throws IOException {
         var filters = new ArrayList<>(List.of(term("sequence", snapshot.sequence()), term("sourceSha256", snapshot.sourceSha256())));
         if (topic != null) {
             filters.add(term("topic", topic));
         }
-        int window = embedding == null ? limit : Math.max(limit, FUSION_WINDOW);
+        boolean useEmbedding = embedding != null && externalEmbeddingAllowed;
+        int window = useEmbedding ? Math.max(limit, FUSION_WINDOW) : limit;
         var query = Map.of("size", window, "timeout", "2s", "track_total_hits", false, "_source", false, "fields", List.of("moduleKey"),
                 "sort", List.of(Map.of("_score", "desc"), Map.of("moduleKey", "asc")),
                 "query", Map.of("bool", Map.of("filter", filters, "must",
                         Map.of("multi_match", Map.of("query", text, "fields", List.of("title^3", "summary"), "type", "most_fields")))));
         var lexical = search(query, topic, window, READ_TIMEOUT);
-        if (embedding == null) {
+        if (!useEmbedding) {
             return lexical;
         }
         try {
-            filters.add(term("embeddingModelDigest", embedding.digest()));
+            filters.add(term("embeddingProfileSha256", embedding.profileSha256()));
             var neighbors = Map.of("field", "embeddingVector", "query_vector", embedding.forQuery(text),
                     "k", window, "num_candidates", window * 4, "similarity", MINIMUM_COSINE, "filter", filters);
             var vector = Map.of("size", window, "timeout", "1s", "_source", false, "fields", List.of("moduleKey"),

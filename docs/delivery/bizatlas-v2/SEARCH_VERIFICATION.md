@@ -200,3 +200,39 @@ R81 以空白浏览、聚焦关键词、宽关键词及带专题和类型筛选�
 | 带筛选的关键词 | 885 / 1,898 ms | 269 / 366 ms |
 
 两档按顺序执行，四条路由均各预热两次，后测的四客户端档位也受先前预热和共享负载影响。单客户端仍有超出 600 毫秒的记录，目标规模与混合负载继续验收。测量位于同一目录的 `online-76c55820/receipt.json`。`authority-optimized-package.log` 记录 Authority 的 9 项 Maven 测试。R81 与 R80 共通过 36 项真实 HTTP 回归，覆盖分面与 MCP 游标、来源撤销、知识撤回、同一令牌失权及权威停机。回执为 `regression-5a8bef2e/receipt.json`。
+
+### 分面路径的增量对照
+
+Authority 对批量成员比对增加稳定标识索引预筛，随后仍按精确版本和当前授权逐条确定成员。在同一事务内通过成员校验的版本主键合并读取分面，保留现有候选和分面行数上限。隔离 MySQL 对照返回相同的 2,328 个成员和 5,042 条分面记录。三轮 `EXPLAIN ANALYZE` 计时总和的中位数，成员复验由 73.70 降至 19.44 毫秒，分面读取由 44.31 降至 22.80 毫秒。计时回执为 `.runtime/bizatlas-v2/business-closure/line-b-final/sql-profile.log`。
+
+修订前后走同一隔离 MySQL 和 Elasticsearch。真实 Gateway 对照验收 R80、R81 和 R1000000000 下 12 组首屏和翻页，结果、可见总数、分面桶相同。用各自返回的游标成功翻页。两组应用预热后交替发起相同请求，每组每档每条路径各 24 次，共 384 次成功返回。合并两轮计算最近秩 P95 / P99，单位为毫秒。
+
+| R1000000000 在线路由 | 1 客户端修订前 | 1 客户端修订后 | 4 客户端修订前 | 4 客户端修订后 |
+| --- | ---: | ---: | ---: | ---: |
+| 空白浏览 | 872 / 878 | 427 / 555 | 1,170 / 1,183 | 398 / 430 |
+| 聚焦关键词 | 220 / 366 | 297 / 435 | 530 / 606 | 235 / 249 |
+| 宽关键词 | 517 / 543 | 447 / 794 | 837 / 1,049 | 433 / 519 |
+| 带筛选的关键词 | 424 / 521 | 375 / 445 | 686 / 1,081 | 437 / 655 |
+
+四客户端的四条路径 P95 均下降，单客户端聚焦关键词 P95 上升。修订后的四条路径在本次短时对照的汇总 P95 均低于 600 毫秒，单客户端宽关键词的第二轮 P95 为 794 毫秒。目标规模、10 并发读取叠加导入、长时稳定性和 600 毫秒门禁继续验收。逐请求回执为 `.runtime/bizatlas-v2/business-closure/line-b-final/online-c861abbd/ab-latency.json`。
+
+### 独立留出题的实际失败阶段
+
+按冻结题的精确引用核对 R81 原始 Elasticsearch 排序和同一调用者的 Authority 读取。四题的预定证据均已入索引且可读。按原检索 Top 75 计算，一题召回、三题未召回。浏览器前四全部未中。此前助手回执显示四题均未选中预定证据，完整正确回答为 0/4。
+
+| 冻结题 | 预定证据的 Elasticsearch 原始名次 | 浏览器与助手观察 |
+| --- | ---: | --- |
+| `V2F01` | 82 | 维修分诊规则落在候选窗口之外。助手未选到证据，回答证据不足。 |
+| `V2F02` | 32 | ITSM 请求审批规则进入候选窗口，未进入浏览器前四或助手引用。助手选取了任务委托、费用审批和 ERP 主数据片段。 |
+| `V2F03` | 466 | 客户身份去重规则落在候选窗口之外。助手引用相近的重复登记情形和无关的财务证据，缺少真实匹配条件。 |
+| `V2F04` | 284 | 维修备件规则落在候选窗口之外。助手选取维护成本和团购资源指标，缺少分批退回及核销依据。 |
+
+这四题的已知最早失败落在候选召回或排序。原回答链路由检索结果组装证据，本次没有观察到能把这四题归到错误工具选择的调用轨迹。为避免把上游候选缺失计为模型单独退化，完整回答和多工具选择继续保留各自的独立验收。逐题搜索回执为 `.runtime/bizatlas-v2/business-closure/line-b-final/online-c861abbd/failure-ranks.json`，已存助手回执为 `.runtime/bizatlas-v2/business-closure/assistant-answer/holdout-96857e1f/independent.json`。本次性能修改沿用原排名和冻结样本，质量门禁待通过。
+
+## 百炼目录向量与部署条件
+
+目录向量查询和装载使用百炼 `text-embedding-v4` 的 1,024 维稠密向量。原生 API 分别以 `text_type=query` 和 `text_type=document` 接收检索词与目录字段。只接受登记的百炼 HTTPS 区域地址，同一端点、模型、维数和协议组成查询与索引共用的配置摘要。该摘要写入 `embeddingProfileSha256`，历史 Nomic 索引的旧字段无法通过新向量过滤。摘要标识配置，模型权重版本仍由服务提供商管理。 [百炼文本向量 API](https://help.aliyun.com/zh/model-studio/text-embedding-synchronous-api)
+
+`BIZATLAS_V2_SEARCH_EMBEDDING_ENABLED` 默认关闭，`BIZATLAS_V2_SEARCH_EMBEDDING_ORIGIN` 默认指向 `https://dashscope.aliyuncs.com`。经确认的参考目录可通过 `rebuild-reference-search.py --embedding-origin <百炼 HTTPS 区域地址>` 构建专用投影，密钥由 `DASHSCOPE_API_KEY` 注入。已有目录恢复可按相同摘要做本地对账。在线向量分支还要求当前可信令牌具有 `search.embedding.external`，只外传检索词。响应限额为 64 KiB，完整接收限时两秒。向量服务失败时返回已核对发行的 BM25 结果。发布知识全文仍按已有 BM25 及当前权威校验路径运行。
+
+单条构拟输入在中国区域的百炼原生接口返回 HTTP 200。`text-embedding-v4` 返回 1,024 维，记录 13 个输入词元，耗时 226 毫秒。这份 L3 接通回执位于 `.runtime/bizatlas-v2/business-closure/remote-ai/bailian-synthetic.json`，输入范围限于构拟文本。搜索 Java 定向测试通过 7 项，Python 构拟响应核对通过。目录建索引、独立检索质量和成本仍待在取得外传许可的输入上验收。

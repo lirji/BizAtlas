@@ -27,11 +27,11 @@ const taskMessages: Record<string, string> = {
   PRODUCTION_TASK_FORBIDDEN: "当前账号没有处理此任务的权限。",
   PRODUCTION_TASK_MISSING: "任务或该发行模块中的精确知识当前不可用。",
   PRODUCTION_TASK_CONFLICT: "任务、命令或草稿修订已变化，请核对现有记录。",
-  PRODUCTION_TASK_MATERIAL_PERMISSION: "请确认本次提交的标题与材料获准交由本机模型处理。",
-  PRODUCTION_TASK_MATERIAL_SIZE: "本次材料与原会话线索合计过长，请精简后重试。",
-  PRODUCTION_TASK_MODEL_DISABLED: "当前环境未启用本机起草。",
-  PRODUCTION_TASK_MODEL_CAPACITY: "本机模型正在处理另一份草稿，请稍后重试。",
-  PRODUCTION_TASK_MODEL_UNAVAILABLE: "本机模型暂不可用，请重试原操作。",
+  PRODUCTION_TASK_MATERIAL_PERMISSION: "请确认本次提交的标题与材料获准发送给 DeepSeek。",
+  PRODUCTION_TASK_MATERIAL_SIZE: "本次材料过长，请精简后重试。",
+  PRODUCTION_TASK_MODEL_DISABLED: "当前环境未启用 DeepSeek 起草。",
+  PRODUCTION_TASK_MODEL_CAPACITY: "模型正在处理另一份草稿，请稍后重试。",
+  PRODUCTION_TASK_MODEL_UNAVAILABLE: "模型暂不可用，请重试原操作。",
   PRODUCTION_TASK_MODEL_OUTPUT: "模型没有返回完整草稿，请调整材料后重试。",
   PRODUCTION_TASK_SOURCE_MISSING: "本账号没有可采用的已保存缺口或证据不足回合。",
   PRODUCTION_TASK_SOURCE_CHANGED: "原回合或来源权限已改变，请重新核对。",
@@ -60,7 +60,7 @@ interface Detail {
 }
 interface Draft { id: string; revision: number; content: Content }
 interface Acceptance { release: number; module: string; card: string; version: number }
-type GenerationInput = Target & { material: string; materialAllowed: boolean };
+type GenerationInput = Target & { material: string; materialAllowed: boolean; externalMaterialAllowed: boolean };
 type Method = "POST" | "PUT";
 interface Transport {
   request: <T>(path: string, init?: RequestInit) => Promise<T>;
@@ -302,7 +302,6 @@ function TaskPane({ detail, refresh, ...transport }: Transport & { detail: Detai
       {detail.localDraftEnabled && !task.draftId && <GenerationForm {...transport} target={task.target}
         pending={mutation.isPending && mutation.variables?.suffix === "/generate"}
         includesAssistant={Boolean(detail.assistantSource)}
-        assistedLength={assistant.data?.text.length}
         disabled={mutation.isPending || Boolean(detail.assistantSource && (!assistant.data || assistant.isFetching || assistant.error))}
         generate={(data) => mutation.mutate({ suffix: "/generate", data })} />}
     </> : task.note && <p>{task.note}</p>}
@@ -321,9 +320,9 @@ function TaskPane({ detail, refresh, ...transport }: Transport & { detail: Detai
       </section>}
     {task.draftId && <Link to={`/manage/${task.draftId}`}>打开已关联工作草稿{task.draftRevision && ` · 关联修订 ${task.draftRevision}`}</Link>}
     {detail.generation && <div className="context-band"><Tag>{detail.generation.evidenceLevel} 待核</Tag>
-      <span>本机模型 {detail.generation.model}</span>
+      <span>{detail.generation.provider} · {detail.generation.model}</span>
       {detail.generation.draftId !== task.draftId &&
-        <Link to={`/manage/${detail.generation.draftId}`}>查看本机生成稿</Link>}
+        <Link to={`/manage/${detail.generation.draftId}`}>查看生成稿</Link>}
     </div>}
     {detail.delivery ? <Link to={refLink(detail.delivery.ref, detail.delivery.release)}>
       查看 R{detail.delivery.release} 交付 · {detail.delivery.ref.id}@{detail.delivery.ref.version}
@@ -340,25 +339,23 @@ function TaskPane({ detail, refresh, ...transport }: Transport & { detail: Detai
   </div>;
 }
 
-function GenerationForm({ target, pending, disabled, generate, includesAssistant, assistedLength, ...transport }: Transport & {
+function GenerationForm({ target, pending, disabled, generate, includesAssistant, ...transport }: Transport & {
   target?: Target;
   pending: boolean;
   disabled: boolean;
   includesAssistant: boolean;
-  assistedLength?: number;
   generate: (data: GenerationInput) => void;
 }) {
   const [form] = Form.useForm<GenerationInput>();
   const topic = Form.useWatch("topic", form);
   const catalog = useRead<DraftTopic[]>(transport, catalogPath, !target);
   const options = catalog.data || [];
-  const materialLimit = assistedLength ? maxMaterial - assistedLength - 80 : maxMaterial;
   return <details className="preview-section">
     <summary>从获许可材料生成候选草稿</summary>
-    <p>模型在本机处理本次任务标题和输入材料{includesAssistant && "，并重新核验上方原会话线索"}。生成稿的陈述会标为 E0 待核。</p>
+    <p>本次任务标题和手填材料会发送至 DeepSeek。{includesAssistant && "关联回合留在 BizAtlas 内供核对。"}生成稿标为 E0 待核。</p>
     {!target && <Failure error={catalog.error} />}
     <Form name="generate-content-task-draft" form={form} layout="vertical" initialValues={target}
-      onFinish={(values: GenerationInput) => generate({ ...values, ...target })}>
+      onFinish={(values: GenerationInput) => generate({ ...values, ...target, externalMaterialAllowed: values.materialAllowed })}>
       {!target && <div className="workspace-columns">
         <Form.Item name="type" label="起草知识类型" rules={[{ required: true }]}>
           <Select options={typeOptions} showSearch optionFilterProp="label" disabled={disabled} />
@@ -374,14 +371,14 @@ function GenerationForm({ target, pending, disabled, generate, includesAssistant
         </Form.Item>
       </div>}
       <Form.Item name="material" label="本次获许可的材料" rules={[{ required: true, whitespace: true }]}><Input.TextArea rows={4}
-        maxLength={materialLimit} disabled={disabled} /></Form.Item>
+        maxLength={maxMaterial} disabled={disabled} /></Form.Item>
       <Form.Item name="materialAllowed" valuePropName="checked" rules={[{
-        validator: (_, allowed) => allowed ? Promise.resolve() : Promise.reject(new Error("请确认材料和任务标题已获本机处理许可。")),
+        validator: (_, allowed) => allowed ? Promise.resolve() : Promise.reject(new Error("请确认材料和任务标题已获外部处理许可。")),
       }]}>
-        <Checkbox disabled={disabled}>我确认本次的任务标题与输入材料{includesAssistant && "及上述回合线索"}获准由本机模型处理</Checkbox>
+        <Checkbox disabled={disabled}>我确认任务标题与本次手填材料获准提交给 DeepSeek</Checkbox>
       </Form.Item>
       <Space wrap><Button type="primary" htmlType="submit" loading={pending} disabled={disabled}>生成待核草稿</Button>
-        {pending && <span role="status">本机模型正在起草</span>}
+        {pending && <span role="status">DeepSeek 正在起草</span>}
       </Space>
     </Form>
   </details>;

@@ -1,46 +1,62 @@
 package bizatlas.v2.assistant;
 
-import java.net.URI;
+import java.math.BigDecimal;
 import java.net.http.HttpClient;
 import java.util.function.Consumer;
 
-import bizatlas.contract.error.ValidationException;
+import bizatlas.contract.error.SystemException;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
-/** 问答只向管理员启用且调用者授权的模型提交最小证据。 */
+/** 只有当前获授外部模型权限的入口才能向配置的供应商提交经过限缩的输入。 */
 interface AssistantModel {
     String EXTERNAL_SCOPE = "SCOPE_assistant.model.external";
 
-    LocalIntentModel.Completion structured(String prompt, String input, Object format);
+    Completion structured(String prompt, String input, Object format);
 
     static boolean mayUseExternal(Jwt caller) {
         return new JwtGrantedAuthoritiesConverter().convert(caller).stream()
                 .anyMatch(authority -> authority.getAuthority().equals(EXTERNAL_SCOPE));
     }
 
-    static AssistantModel forAnswer(HttpClient transport, ObjectMapper json, boolean externalAuthorized,
-                                    boolean streaming, boolean businessPoints,
-                                    Consumer<LocalIntentModel.Usage> recordUsage) throws Exception {
-        var provider = System.getenv().getOrDefault("BIZATLAS_V2_ASSISTANT_MODEL_PROVIDER", "ollama");
-        return switch (provider) {
-            case "ollama" -> localAnswer(transport, json, businessPoints);
-            case "deepseek" -> externalAuthorized
-                    ? DeepSeekAssistantModel.create(transport, json, streaming, recordUsage) : localAnswer(transport, json, businessPoints);
-            default -> throw new ValidationException(ModelErrorCode.PROVIDER_CONFIGURATION_INVALID);
-        };
+    static boolean cliExternalEnabled() {
+        return Boolean.parseBoolean(System.getenv("BIZATLAS_V2_DEEPSEEK_CLI_EXTERNAL_ENABLED"));
     }
 
-    private static LocalIntentModel localAnswer(HttpClient transport, ObjectMapper json, boolean businessPoints) throws Exception {
-        return businessPoints ? LocalIntentModel.forBusinessAnswer(transport, ollamaOrigin(), json) : local(transport, json);
+    /** 没有模型授权或凭据时，由业务用例继续交付本地可核验的证据。 */
+    static DeepSeekAssistantModel available(HttpClient transport, ObjectMapper json, boolean externalAuthorized,
+                                           boolean streaming, boolean expanded, Consumer<Usage> recordUsage) {
+        if (!externalAuthorized || !DeepSeekAssistantModel.configured()) return null;
+        return DeepSeekAssistantModel.create(transport, json, streaming, expanded, recordUsage);
     }
 
-    static LocalIntentModel local(HttpClient client, ObjectMapper json) throws Exception {
-        return new LocalIntentModel(client, ollamaOrigin(), json);
+    default Verdict classify(String prompt, String input) {
+        var completion = structured(prompt, input, "json");
+        var value = completion.json();
+        if (value.size() != 1 || !value.path("intent").isString()) {
+            throw new SystemException(ModelErrorCode.TASK_CLASSIFICATION_MISSING);
+        }
+        Intent intent;
+        try {
+            intent = Intent.valueOf(value.path("intent").asString());
+        } catch (IllegalArgumentException invalid) {
+            throw new SystemException(ModelErrorCode.TASK_CLASSIFICATION_UNKNOWN, null, invalid);
+        }
+        var usage = completion.usage();
+        return new Verdict(intent, usage.provider(), usage.model(), usage.modelDigest(), usage.inputTokens(), usage.outputTokens());
     }
 
-    private static URI ollamaOrigin() {
-        return ReferenceAssistant.localOrigin("BIZATLAS_V2_AI_OLLAMA_ORIGIN", "http://127.0.0.1:11434");
+    record Completion(JsonNode json, Usage usage) {}
+    record Usage(String provider, String model, String modelDigest, long inputTokens, long outputTokens,
+                 @JsonInclude(JsonInclude.Include.NON_NULL) BigDecimal estimatedCost,
+                 @JsonInclude(JsonInclude.Include.NON_NULL) String currency) {
+        Usage(String provider, String model, String modelDigest, long inputTokens, long outputTokens) {
+            this(provider, model, modelDigest, inputTokens, outputTokens, null, null);
+        }
     }
+    enum Intent { KNOWLEDGE_LOOKUP, DESIGN_REFERENCE, OUT_OF_SCOPE }
+    record Verdict(Intent intent, String provider, String model, String modelDigest, long inputTokens, long outputTokens) {}
 }

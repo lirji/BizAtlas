@@ -31,10 +31,9 @@ final class GraphReference {
         var graph = ReferenceAssistant.localOrigin("BIZATLAS_V2_AI_GRAPH_ORIGIN", "http://127.0.0.1:18818");
         var bearer = System.getenv("BIZATLAS_V2_AI_GRAPH_BEARER");
         var evidence = read(client, graph, release, root, target, bearer);
-        var local = ReferenceAssistant.localOrigin("BIZATLAS_V2_AI_OLLAMA_ORIGIN", "http://127.0.0.1:11434");
-        var model = new LocalIntentModel(client, local, JSON);
-        var verdict = model.classify(ReferenceAssistant.prompt(PROMPT_VERSION),
-                JSON.writeValueAsString(Map.of("question", question, "evidence", evidence.path("paths").path(0))));
+        var model = AssistantModel.available(client, JSON, AssistantModel.cliExternalEnabled(), false, false, usage -> {});
+        var verdict = model == null ? null : model.classify(ReferenceAssistant.prompt(PROMPT_VERSION),
+                JSON.writeValueAsString(Map.of("question", question, "root", root, "target", target)));
         if (!evidence.equals(read(client, graph, release, root, target, bearer))) {
             throw new SystemException(AssistantErrorCode.GRAPH_EVIDENCE_CHANGED);
         }
@@ -105,5 +104,5 @@ final class GraphReference {
         }
     }
 
-    record Receipt(String promptVersion, JsonNode evidence, LocalIntentModel.Verdict model) {}
+    record Receipt(String promptVersion, JsonNode evidence, AssistantModel.Verdict model) {}
 }

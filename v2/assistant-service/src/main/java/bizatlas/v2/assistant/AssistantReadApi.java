@@ -71,8 +71,9 @@ class AssistantReadApi {
             return problem(AssistantHttpErrorCode.BUSY);
         }
         try {
-            var receipt = GraphExplanation.explain(sequence, input.root(), input.target(), input.question(), caller.getTokenValue());
-            recordUsage(receipt.model());
+            var receipt = GraphExplanation.explain(sequence, input.root(), input.target(), input.question(), caller.getTokenValue(),
+                    AssistantModel.mayUseExternal(caller));
+            if (receipt.model() != null) recordUsage(receipt.model());
             return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(receipt);
         } catch (GraphExplanation.SourceChanged changed) {
             return problem(AssistantHttpErrorCode.SOURCE_CHANGED);
@@ -139,7 +140,7 @@ class AssistantReadApi {
             return problem(AssistantHttpErrorCode.BUSY);
         }
         try {
-            var receipt = AssistantReadTools.read(Long.parseLong(sequence), question, caller);
+            var receipt = AssistantReadTools.read(Long.parseLong(sequence), question, caller, this::recordUsage);
             return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(receipt);
         } catch (bizatlas.contract.error.ValidationException rejected) {
             return problem(rejected.error() == ModelErrorCode.TOOL_EXECUTION_NOT_ALLOWED
@@ -264,11 +265,11 @@ class AssistantReadApi {
         return ResponseEntity.status(status).cacheControl(CacheControl.noStore()).body(detail);
     }
 
-    private void recordUsage(LocalIntentModel.Usage usage) {
+    private void recordUsage(AssistantModel.Usage usage) {
         recordUsage(meters, usage);
     }
 
-    static void recordUsage(MeterRegistry meters, LocalIntentModel.Usage usage) {
+    static void recordUsage(MeterRegistry meters, AssistantModel.Usage usage) {
         meters.counter("bizatlas.assistant.tokens", "model", usage.model(), "direction", "input").increment(usage.inputTokens());
         meters.counter("bizatlas.assistant.tokens", "model", usage.model(), "direction", "output").increment(usage.outputTokens());
         if (usage.estimatedCost() != null) {

@@ -8,6 +8,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Consumer;
 
 import bizatlas.contract.error.ValidationException;
 import org.springframework.ai.chat.messages.AssistantMessage;
@@ -33,17 +34,16 @@ final class AssistantReadTools {
      * 用模型选择本轮只读工具，再按注册参数及原调用者授权执行。无有效选择时返回无证据结果。
      * 规划也只读取指定修订，公式则按已授权的精确版本做确定性计算。
      */
-    static Receipt read(long release, String question, Jwt caller) throws Exception {
+    static Receipt read(long release, String question, Jwt caller, Consumer<AssistantModel.Usage> usage) throws Exception {
         var scopes = new JwtGrantedAuthoritiesConverter().convert(caller).stream().map(GrantedAuthority::getAuthority).toList();
         var tools = Arrays.stream(ReadTool.values()).filter(tool -> tool.authorized(scopes)).toList();
         if (tools.isEmpty()) {
             throw new ValidationException(ModelErrorCode.TOOL_EXECUTION_NOT_ALLOWED);
         }
         try (var client = ReferenceAssistant.transport()) {
-            var local = new LocalIntentModel(client,
-                    ReferenceAssistant.localOrigin("BIZATLAS_V2_AI_OLLAMA_ORIGIN", "http://127.0.0.1:11434"),
-                    JSON, System.getenv().getOrDefault("BIZATLAS_V2_AI_MODEL", "qwen3:8b"), Duration.ofSeconds(16), 384, 4096);
-            var calls = local.tools(ReferenceAssistant.prompt(PROMPT), question, tools.stream().map(ReadTool::definition).toList());
+            var model = AssistantModel.available(client, JSON, AssistantModel.mayUseExternal(caller), false, true, usage);
+            if (model == null) return new Receipt(release, Status.NEEDS_INPUT, null, null);
+            var calls = model.tools(ReferenceAssistant.prompt(PROMPT), question, tools.stream().map(ReadTool::definition).toList());
             var call = verifiedChoice(calls, tools);
             if (call == null) {
                 return new Receipt(release, Status.NEEDS_INPUT, null, null);

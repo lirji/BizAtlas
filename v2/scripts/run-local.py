@@ -147,9 +147,14 @@ def start(profile, state_file):
     print(f"运行日志 {logs}", flush=True)
     try:
         for service in services:
+            service_environment = dict(environment)
+            if service.name != "assistant":
+                service_environment.pop("DEEPSEEK_API_KEY", None)
+            if service.name != "search":
+                service_environment.pop("DASHSCOPE_API_KEY", None)
             with (logs / f"{service.name}.log").open("wb") as output:
                 process = subprocess.Popen([java, marker, "-jar", str(service.jar), *service.arguments],
-                                           cwd=ROOT, env=environment, stdin=subprocess.DEVNULL,
+                                           cwd=ROOT, env=service_environment, stdin=subprocess.DEVNULL,
                                            stdout=output, stderr=subprocess.STDOUT, start_new_session=True)
             processes.append(process)
             port = ports[service.name]

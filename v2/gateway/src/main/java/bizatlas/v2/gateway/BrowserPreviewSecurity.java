@@ -55,6 +55,8 @@ class BrowserPreviewSecurity {
             @Value("${" + PLANNING_WRITE_ENABLED + ":false}") boolean planningWrites,
             @Value("${" + BrowserAssistantHistory.ENABLED + ":false}") boolean history,
             @Value("${" + BrowserAssistantHistory.WRITE_ENABLED + ":false}") boolean historyWrites,
+            @Value("${BIZATLAS_V2_WEB_ASSISTANT_EXTERNAL_ENABLED:false}") boolean assistantExternal,
+            @Value("${BIZATLAS_V2_WEB_EMBEDDING_EXTERNAL_ENABLED:false}") boolean embeddingExternal,
             @Value("${bizatlas.gateway.reference-routes-enabled:false}") boolean referenceRoutes,
             @Value("${BIZATLAS_V2_WEB_RESEARCH_MEDIA_ENABLED:false}") boolean researchMedia,
             @Value("${server.address}") String address) {
@@ -93,6 +95,8 @@ class BrowserPreviewSecurity {
             scopes.addAll(BrowserAssistantHistory.READ_SCOPES);
             if (historyWrites) scopes.addAll(BrowserAssistantHistory.WRITE_SCOPES);
         }
+        if (assistantExternal && (assistant || history || governance)) scopes.add("assistant.model.external");
+        if (embeddingExternal && (reading || assistant || history)) scopes.add("search.embedding.external");
         var registration = ClientRegistrations.fromIssuerLocation(issuer).registrationId(CLIENT).clientId(id).clientSecret(secret)
                 .clientAuthenticationMethod(ClientAuthenticationMethod.CLIENT_SECRET_BASIC).redirectUri(callback.toString())
                 .scope(scopes).build();

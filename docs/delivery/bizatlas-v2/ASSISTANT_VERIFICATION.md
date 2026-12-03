@@ -1,5 +1,7 @@
 # V2 本机 AI 接入与参考目录验证
 
+当前运行见 [DeepSeek 统一运行与候选草稿](#deepseek-统一运行与候选草稿)。保留的本机模型、实验重排及离线向量证据为历史验收。
+
 Spring AI 2.0.3 支持当前 Boot 4.0.10。LangChain4j 也提供 Boot 4 starter、模型接口和结构化输出。BizAtlas 采用 Spring AI 作为 V2 主框架，复用现有 Spring 依赖、运行治理和模型用量接口。已有 V1.x 业务助手继续提供原有使用入口。 [Spring AI 2.0.3](https://spring.io/blog/2026/11/20/spring-ai-2-1-0-GA-available-now/) · [LangChain4j Spring Boot](https://docs.langchain4j.dev/tutorials/spring-boot-integration/)
 
 首批制品先持调用者令牌读取真实 R81 模块，再把模块标题、摘要和问题提交给回环 Ollama。令牌只用于目录。固定提示 `reference-intent-v1` 返回三个枚举值之一，模型无法提供回执中的目录来源或业务事实。两种模型均为已安装版本，配置拒绝远程地址及其他模型。实际回执记录模型摘要、Prompt 版本和输入输出 Token。 [Ollama Chat](https://docs.spring.io/spring-ai/reference/api/chat/ollama-chat.html)
@@ -156,3 +158,11 @@ R73 八题在 V1 同发行、同题集的历史回执为前四 2/8、前六 4/8�
 改写及合成结果保存在 `.runtime/bizatlas-v2/rewrite-receipt.json` 和 `.runtime/bizatlas-v2/reference-module-ranking/posthoc-combination-receipt.json`。
 
 逐题结果为 `.runtime/bizatlas-v2/v2-answer-evaluation-r73-bm25-before.json`、`v2-answer-evaluation-r80-holdout.json` 和 `v2-answer-evaluation-r81-holdout.json`。汇总为 `v2-answer-evaluation-summary.json`，R73 精确证据回读为 `reference-ranking-r73-analysis.log`。
+
+## DeepSeek 统一运行与候选草稿
+
+本节为当前运行证据。前述本机模型、Nomic 和实验重排为历史对照。当前 V2 生成由 Assistant 统一经 Spring AI 调用 DeepSeek。未配置外部访问或缺少相应用途时保留权威检索及确定性解释。助手按当前 JWT scope、精确证据和调用上限执行。公开 SSE 保留进度、最终引用校验和停止。Tool Calling 入口使用单次只读调度，综合多工具和独立留出质量仍待验。
+
+实际回环 Assistant 在已获准构拟材料上调用 DeepSeek `deepseek-flash`，返回固定 JSON 字段。无外部模型 scope 为 403，有 scope 且无本次许可为 400。另用真实 Production 加隔离 MySQL、受控助手接口验证原键重放只调用一次，生成 E0 待核草稿，关联来源前后复核，等候期间撤权和畸形响应均不新增草稿回执。实测日志位于 `.runtime/bizatlas-v2/business-closure/remote-ai/assistant-draft-synthetic.log` 和 `.runtime/bizatlas-v2/business-closure/parallel-l5/production-remote/api-fb0941a9/receipt.json`。独立留出在原运行的完整正确答案为 0/4，本轮真实供应商回执采用构拟材料，真实业务样本和账单继续验收。
+
+独立合成规划题经过真实 DeepSeek 选择 `read_project_revision`，调用隔离的固定接口一次并得到已知修订，无外传 scope 时返回 `NEEDS_INPUT` 且无下游调用。该样例只验证模型工具协议、授权及精确参数执行。回执 `.runtime/bizatlas-v2/business-closure/remote-ai/deepseek-tool-synthetic.json`。

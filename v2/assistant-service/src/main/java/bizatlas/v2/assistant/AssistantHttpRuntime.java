@@ -27,7 +27,7 @@ import org.springframework.security.web.SecurityFilterChain;
 @Configuration(proxyBeanMethods = false)
 @EnableAutoConfiguration
 @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
-@Import({AssistantReadApi.class, AssistantHistoryConfiguration.class, AssistantTurnApi.class})
+@Import({AssistantReadApi.class, AssistantHistoryConfiguration.class, AssistantTurnApi.class, AssistantDraftCandidateApi.class})
 class AssistantHttpRuntime {
     private static final int MAX_ACTIVE_MODEL_REQUESTS = 2;
 
@@ -70,6 +70,8 @@ class AssistantHttpRuntime {
                                         "SCOPE_knowledge.membership.read", "SCOPE_knowledge.search.read", "SCOPE_knowledge.assistant.context"))
                         .requestMatchers(HttpMethod.POST, AssistantReadApi.ANSWER_TOOLS).access(
                                 AllAuthoritiesAuthorizationManager.hasAllAuthorities("SCOPE_assistant.explain", "SCOPE_assistant.tools.read"))
+                        .requestMatchers(HttpMethod.POST, AssistantDraftCandidateApi.PATH).access(
+                                AllAuthoritiesAuthorizationManager.hasAllAuthorities("SCOPE_production.draft.write", AssistantModel.EXTERNAL_SCOPE))
                         .requestMatchers(HttpMethod.GET, AssistantHistoryApi.SESSIONS, AssistantHistoryApi.DETAILS).access(
                                 AllAuthoritiesAuthorizationManager.hasAllAuthorities("SCOPE_assistant.history.read",
                                         "SCOPE_knowledge.membership.read", "SCOPE_knowledge.assistant.history"))

@@ -16,6 +16,11 @@
     </sql>
     <select id="verify" resultType="bizatlas.v2.authority.application.McpSearchCandidateStore$Card">
         <include refid="visibleCandidates"/>
+        <!-- 显式限定稳定标识以使用空间内的唯一索引，精确版本仍由下方成对条件确认。 -->
+        AND k.stable_id IN
+        <foreach collection="selected" item="ref" open="(" separator="," close=")">
+            #{ref.knowledgeId}
+        </foreach>
         AND (k.stable_id,v.version_no) IN
         <foreach collection="selected" item="ref" open="(" separator="," close=")">
             (#{ref.knowledgeId},#{ref.version})

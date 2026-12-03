@@ -1,8 +1,10 @@
 """Provision a new immutable reference search index and atomically advance its release alias."""
 
 import argparse
+from hashlib import sha256
 import json
 import math
+import os
 import re
 import secrets
 from pathlib import Path
@@ -23,42 +25,75 @@ MAPPING = {
         "summary": {"type": "text", "analyzer": "smartcn"},
     },
 }
-EMBEDDING_MODEL = "nomic-embed-text:latest"
-EMBEDDING_DIMENSIONS = 768
+EMBEDDING_MODEL = "text-embedding-v4"
+EMBEDDING_DIMENSIONS = 1024
+EMBEDDING_BATCH_SIZE = 10
+EMBEDDING_PATH = "/api/v1/services/embeddings/text-embedding/text-embedding"
+EMBEDDING_PROFILE_VERSION = "query-document-v1"
+EMBEDDING_PROFILE_FIELD = "embeddingProfileSha256"
+EMBEDDING_HOSTS = {"dashscope.aliyuncs.com", "dashscope-intl.aliyuncs.com", "cn-hongkong.dashscope.aliyuncs.com"}
+EMBEDDING_WORKSPACE_HOST = re.compile(
+    r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.(?:cn-beijing|ap-southeast-1|cn-hongkong)\.maas\.aliyuncs\.com"
+)
 
 
-class LocalEmbedding:
-    def __init__(self, origin):
+class BailianEmbedding:
+    """许可的冻结目录可使用百炼文档向量，索引用配置摘要与查询端对账。"""
+
+    def __init__(self, origin, api_key):
         parsed = urlsplit(origin)
-        if (parsed.scheme != "http" or parsed.hostname != "127.0.0.1" or not parsed.port
-                or parsed.username or parsed.password or parsed.path not in ("", "/") or parsed.query or parsed.fragment):
-            raise ValueError("目录向量只使用有端口的回环 Ollama")
+        host = parsed.hostname or ""
+        if (parsed.scheme != "https" or (host not in EMBEDDING_HOSTS and not EMBEDDING_WORKSPACE_HOST.fullmatch(host))
+                or parsed.port not in (None, 443) or parsed.username is not None or parsed.password is not None
+                or parsed.path not in ("", "/") or parsed.query or parsed.fragment
+                or api_key and not re.fullmatch("[A-Za-z0-9._-]{8,512}", api_key)):
+            raise ValueError("目录向量须使用百炼 HTTPS 区域端点和有效的 DASHSCOPE_API_KEY")
 
-        self.origin = origin.rstrip("/")
+        canonical_origin = f"https://{host}"
+        self.endpoint = canonical_origin + EMBEDDING_PATH
+        self.api_key = api_key
         self.opener = build_opener(NoRedirect())
-        models = self.request("/api/tags")["models"]
-        self.digest = next((item["digest"] for item in models if item["name"] == EMBEDDING_MODEL), "")
-        if not re.fullmatch("[a-f0-9]{64}", self.digest):
-            raise RuntimeError("未安装参考检索的固定嵌入模型")
-
-    def request(self, path, body=None):
-        data = json.dumps(body, ensure_ascii=False).encode() if body is not None else None
-        request = Request(self.origin + path, data=data, headers={"Content-Type": "application/json"})
-        with self.opener.open(request, timeout=30) as response:
-            data = response.read(512 * 1024 + 1)
-        if len(data) > 512 * 1024:
-            raise RuntimeError("本机嵌入响应超过索引批次预算")
-        return json.loads(data)
+        binding = "|".join(("dashscope", canonical_origin, EMBEDDING_MODEL,
+                            str(EMBEDDING_DIMENSIONS), EMBEDDING_PROFILE_VERSION))
+        self.profile_sha256 = sha256(binding.encode()).hexdigest()
 
     def embed(self, modules):
-        texts = ["search_document: " + module["title"] + "\n" + module["summary"] for module in modules]
-        result = self.request("/api/embed", {"model": EMBEDDING_MODEL, "input": texts, "truncate": False, "keep_alive": "25s"})
-        vectors = result["embeddings"]
-        if (len(vectors) != len(modules) or not all(
-                len(vector) == EMBEDDING_DIMENSIONS and all(type(value) in (float, int) and math.isfinite(value) for value in vector)
-                and any(value != 0 for value in vector) for vector in vectors)):
-            raise RuntimeError("向量数量、维度或数值无效，发行别名保留原值")
-        return vectors
+        if not self.api_key or not 1 <= len(modules) <= EMBEDDING_BATCH_SIZE:
+            raise ValueError("生成目录向量须配置 DASHSCOPE_API_KEY 并遵循模型批次限制")
+        texts = [module["title"] + "\n" + module["summary"] for module in modules]
+        request = Request(self.endpoint, data=json.dumps({
+            "model": EMBEDDING_MODEL,
+            "input": {"texts": texts},
+            "parameters": {"dimension": EMBEDDING_DIMENSIONS, "text_type": "document", "output_type": "dense"},
+        }, ensure_ascii=False).encode(), headers={"Content-Type": "application/json",
+                                                   "Authorization": "Bearer " + self.api_key})
+        limit = 512 * 1024
+        try:
+            with self.opener.open(request, timeout=12) as response:
+                data = response.read(limit + 1)
+                if response.status != 200 or len(data) > limit:
+                    raise ValueError("unexpected response")
+            rows = json.loads(data)["output"]["embeddings"]
+            if not isinstance(rows, list) or len(rows) != len(modules):
+                raise ValueError("unexpected vector count")
+            by_index = {}
+            for row in rows:
+                index = row.get("index", row.get("text_index"))
+                vector = row["embedding"]
+                if (type(index) is not int or not 0 <= index < len(modules) or index in by_index
+                        or type(row.get("text_index", index)) is not int or row.get("text_index", index) != index
+                        or not isinstance(vector, list) or len(vector) != EMBEDDING_DIMENSIONS
+                        or not all(type(value) in (float, int) and math.isfinite(value) for value in vector)):
+                    raise ValueError("invalid embedding result")
+                norm = sum(value * value for value in vector)
+                if not math.isfinite(norm) or norm == 0:
+                    raise ValueError("invalid embedding norm")
+                by_index[index] = vector
+            return [by_index[index] for index in range(len(modules))]
+        except (OSError, KeyError, ValueError, AttributeError, TypeError, OverflowError) as failure:
+            if isinstance(failure, HTTPError):
+                failure.close()
+            raise RuntimeError("百炼目录向量请求或回执校验失败，发行别名保留原值") from None
 
 
 def validate_snapshot(snapshot):
@@ -80,7 +115,7 @@ def validate_snapshot(snapshot):
 
 
 def add_documents(engine, index, sequence, sha, modules, embedding=None):
-    batch_size = 12 if embedding else 250
+    batch_size = EMBEDDING_BATCH_SIZE if embedding else 250
     for offset in range(0, len(modules), batch_size):
         rows = []
         batch = modules[offset:offset + batch_size]
@@ -91,7 +126,7 @@ def add_documents(engine, index, sequence, sha, modules, embedding=None):
             document = {**{field: module[field] for field in ("topic", "title", "summary")},
                         "moduleKey": key, "sequence": sequence, "sourceSha256": sha}
             if embedding:
-                document.update(embeddingModelDigest=embedding.digest, embeddingVector=vector)
+                document.update({EMBEDDING_PROFILE_FIELD: embedding.profile_sha256, "embeddingVector": vector})
             rows.append(document)
         payload = "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows).encode()
         result = engine.send("POST", f"/{index}/_bulk", payload, ndjson=True)
@@ -105,13 +140,16 @@ def main():
     parser.add_argument("--origin", required=True)
     parser.add_argument("--namespace", required=True)
     parser.add_argument("--restore-index")
-    parser.add_argument("--embedding-origin")
+    parser.add_argument("--embedding-origin", help="明确授权的目录文本可使用指定的百炼 HTTPS 区域端点")
     options = parser.parse_args()
     if not re.fullmatch("[a-z0-9][a-z0-9-]{0,39}", options.namespace):
         parser.error("需要独立的索引命名空间")
     sequence, sha, modules = validate_snapshot(json.loads(options.snapshot.read_bytes()))
     engine = Elasticsearch(options.origin)
-    embedding = LocalEmbedding(options.embedding_origin) if options.embedding_origin else None
+    api_key = os.getenv("DASHSCOPE_API_KEY", "")
+    if options.embedding_origin and options.restore_index is None and not api_key:
+        parser.error("生成百炼目录向量须通过环境提供 DASHSCOPE_API_KEY")
+    embedding = BailianEmbedding(options.embedding_origin, api_key) if options.embedding_origin else None
     alias = f"bizatlas-v2-{options.namespace}-reference-r{sequence}"
     index = options.restore_index or f"{alias}-{sha[:12]}-{secrets.token_hex(5)}"
     if not re.fullmatch(re.escape(alias) + "-" + re.escape(sha[:12]) + "-[a-f0-9]{10}", index):
@@ -119,7 +157,7 @@ def main():
     if options.restore_index is None:
         properties = dict(MAPPING["properties"])
         if embedding:
-            properties["embeddingModelDigest"] = {"type": "keyword"}
+            properties[EMBEDDING_PROFILE_FIELD] = {"type": "keyword"}
             properties["embeddingVector"] = {"type": "dense_vector", "dims": EMBEDDING_DIMENSIONS, "index": True,
                                               "similarity": "cosine", "index_options": {"type": "hnsw"}}
         engine.send("PUT", f"/{index}", {"settings": {"number_of_shards": 1, "number_of_replicas": 0},
@@ -128,7 +166,7 @@ def main():
         engine.send("POST", f"/{index}/_refresh")
     filters = [{"term": {"sequence": sequence}}, {"term": {"sourceSha256": sha}}]
     if embedding:
-        filters.extend([{"term": {"embeddingModelDigest": embedding.digest}}, {"exists": {"field": "embeddingVector"}}])
+        filters.extend([{"term": {EMBEDDING_PROFILE_FIELD: embedding.profile_sha256}}, {"exists": {"field": "embeddingVector"}}])
     total = engine.send("GET", f"/{index}/_count")["count"]
     matched = engine.send("POST", f"/{index}/_count", {"query": {"bool": {"filter": filters}}})["count"]
     if total != len(modules) or matched != total:
@@ -144,7 +182,7 @@ def main():
     output = {"alias": alias, "index": index, "sequence": sequence, "documents": total,
               "sourceSha256": sha, "previousIndices": sorted(current)}
     if embedding:
-        output["embeddingModelDigest"] = embedding.digest
+        output[EMBEDDING_PROFILE_FIELD] = embedding.profile_sha256
     print(json.dumps(output, ensure_ascii=False))
 
 

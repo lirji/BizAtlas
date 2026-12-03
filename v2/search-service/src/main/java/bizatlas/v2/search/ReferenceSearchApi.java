@@ -4,8 +4,7 @@ import java.io.IOException;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -22,6 +21,7 @@ class ReferenceSearchApi {
     private static final String INVALID_QUERY = "请输入有效的检索词、专题和结果数量";
     private static final String RELEASE_UNAVAILABLE = "未装载该参考目录发行";
     private static final String PROVIDER_UNAVAILABLE = "参考目录搜索暂不可用";
+    private static final String EXTERNAL_EMBEDDING_SCOPE = "SCOPE_search.embedding.external";
     private final SearchSnapshot snapshot;
     private final SearchProvider provider;
 
@@ -33,7 +33,7 @@ class ReferenceSearchApi {
     /** 搜索结果以请求的精确发行回读，未装载的发行返回 404。 */
     @GetMapping("/{sequence}/modules")
     Result search(@PathVariable int sequence, @RequestParam String q,
-                  @AuthenticationPrincipal Jwt caller,
+                  JwtAuthenticationToken caller,
                   @RequestParam(required = false) String topic, @RequestParam(defaultValue = "10") int limit) {
         if (sequence != snapshot.sequence()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, RELEASE_UNAVAILABLE);
@@ -43,7 +43,10 @@ class ReferenceSearchApi {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, INVALID_QUERY);
         }
         try {
-            return new Result(sequence, snapshot.sourceSha256(), provider.findModuleKeys(q.strip(), topic, limit, caller.getTokenValue()));
+            boolean mayEmbed = caller.getAuthorities().stream()
+                    .anyMatch(authority -> EXTERNAL_EMBEDDING_SCOPE.equals(authority.getAuthority()));
+            return new Result(sequence, snapshot.sourceSha256(),
+                    provider.findModuleKeys(q.strip(), topic, limit, caller.getToken().getTokenValue(), mayEmbed));
         } catch (IOException unavailable) {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, PROVIDER_UNAVAILABLE, unavailable);
         }

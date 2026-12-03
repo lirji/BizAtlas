@@ -49,7 +49,8 @@ class MySqlReferenceSearch implements SearchProvider {
 
     /** 目录服务根据同一发行摘要复核请求，用已验签原令牌避免代理扩大授权。 */
     @Override
-    public List<String> findModuleKeys(String text, String topic, int limit, String callerToken) throws IOException {
+    public List<String> findModuleKeys(String text, String topic, int limit, String callerToken,
+                                       boolean externalEmbeddingAllowed) throws IOException {
         try {
             var keys = lookup.candidates(snapshot.sequence(), text, snapshot.sourceSha256(), topic, limit, "Bearer " + callerToken);
             if (keys == null || keys.size() > limit || new HashSet<>(keys).size() != keys.size()) {

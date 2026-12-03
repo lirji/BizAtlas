@@ -63,7 +63,8 @@ class LuceneReferenceSearch implements SearchProvider, AutoCloseable {
 
     /** 类查询使用自然语言；按专题过滤，分数相同时按稳定键排序。 */
     @Override
-    public List<String> findModuleKeys(String text, String topic, int limit, String callerToken) throws IOException {
+    public List<String> findModuleKeys(String text, String topic, int limit, String callerToken,
+                                       boolean externalEmbeddingAllowed) throws IOException {
         var parser = new MultiFieldQueryParser(new String[]{TITLE, SUMMARY}, analyzer, Map.of(TITLE, 3f));
         var query = new BooleanQuery.Builder();
         try {

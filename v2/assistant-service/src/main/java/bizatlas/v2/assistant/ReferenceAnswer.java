@@ -3,6 +3,7 @@ package bizatlas.v2.assistant;
 import bizatlas.contract.error.ValidationException;
 
 import bizatlas.contract.error.InfrastructureException;
+import bizatlas.contract.error.SystemException;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -81,9 +82,9 @@ final class ReferenceAnswer {
         return answer(sequence, question, token, previous, progress, false, false, usage -> {});
     }
 
-    /** 供应商外传授权来自当前请求，历史入口沿用本机模型。 */
+    /** 供应商外传授权来自当前请求。证据保留在当前发行，模型不可用时可交付精确检索回执。 */
     static Receipt answer(long sequence, String question, String token, List<String> previous, ProgressSink progress,
-                          boolean externalAuthorized, boolean streaming, Consumer<LocalIntentModel.Usage> recordUsage) throws Exception {
+                          boolean externalAuthorized, boolean streaming, Consumer<AssistantModel.Usage> recordUsage) throws Exception {
         var search = ReferenceAssistant.localOrigin("BIZATLAS_V2_SEARCH_ORIGIN", "http://127.0.0.1:18813");
         var authority = ReferenceAssistant.localOrigin("BIZATLAS_V2_AUTHORITY_ORIGIN", "http://127.0.0.1:18814");
         try (var client = ReferenceAssistant.transport()) {
@@ -94,40 +95,26 @@ final class ReferenceAnswer {
                 int end = Math.min(query.length(), MAX_QUERY_LENGTH);
                 query = query.substring(0, Character.isHighSurrogate(query.charAt(end - 1)) ? end - 1 : end);
             }
-            boolean rerank = RerankProvider.enabled();
-            var candidates = search(sequence, query, token, client, search,
-                    rerank ? RerankProvider.CANDIDATE_LIMIT : MAX_RESULTS);
-            if (candidates.isEmpty()) {
+            var references = search(sequence, query, token, client, search, MAX_RESULTS);
+            if (references.isEmpty()) {
                 return new Receipt(sequence, EVIDENCE_PROMPT, Status.INSUFFICIENT_EVIDENCE, List.of(), null, List.of());
             }
-            var references = rerank && candidates.size() > MAX_RESULTS
-                    ? RerankProvider.top(query, candidates, client,
-                            (batch, timeout) -> evidence(sequence, batch, token, client, authority, timeout), MAX_RESULTS)
-                    : candidates.stream().limit(MAX_RESULTS).toList();
             var original = evidence(sequence, references, token, client, authority, EVIDENCE_TIMEOUT);
             progress.update(Stage.SELECTING_EVIDENCE);
-            // 引用匹配与完整答案质检分别验收，部署侧须显式启用本机解读。
             boolean businessPoints = Boolean.parseBoolean(System.getenv(BUSINESS_POINTS_ENABLED));
-            var model = AssistantModel.forAnswer(client, JSON, externalAuthorized, streaming, businessPoints, recordUsage);
-            boolean localAnswer = businessPoints && model instanceof LocalIntentModel;
-            String prompt = localAnswer ? ANSWER_PROMPT : EVIDENCE_PROMPT;
-            var quotes = localAnswer ? original.stream().map(ReferenceAnswer::sourceQuotes).toList() : List.<List<String>>of();
-            // 只向模型传有界标题、摘要和本轮编号。令牌、检索回执和权威候选留在执行端。
-            var excerpts = new ArrayList<Map<String, Object>>();
-            for (int index = 0; index < original.size(); index++) {
-                var item = original.get(index);
-                String title = item.path("title").asText();
-                excerpts.add(localAnswer ? Map.of("number", index + 1, "title", title, "quotes", quotes.get(index))
-                        : Map.of("number", index + 1, "title", title, "excerpt", item.path("excerpt").asText()));
+            var model = AssistantModel.available(client, JSON, externalAuthorized, streaming, businessPoints, recordUsage);
+            var quotes = businessPoints && model != null
+                    ? original.stream().map(ReferenceAnswer::sourceQuotes).toList() : List.<List<String>>of();
+            var generated = generate(model, question, previous, original, quotes);
+            List<Integer> positions;
+            try {
+                positions = generated == null ? fallbackPositions(original.size())
+                        : selected(generated.json(), original.size(), businessPoints);
+            } catch (InfrastructureException malformedSelection) {
+                // 候选编号不可信时仅返回重新校验的搜索依据。
+                generated = null;
+                positions = fallbackPositions(original.size());
             }
-            Map<String, ?> promptInput = previous.isEmpty() ? Map.of("question", question, "candidates", excerpts)
-                    : Map.of("question", question, "previousQuestions", previous, "candidates", excerpts);
-            var completion = model.structured(ReferenceAssistant.prompt(prompt), JSON.writeValueAsString(promptInput),
-                    localAnswer ? ANSWER_SCHEMA : EVIDENCE_SCHEMA);
-            if (model instanceof LocalIntentModel) {
-                recordUsage.accept(completion.usage());
-            }
-            var positions = selected(completion.json(), original.size(), localAnswer);
             progress.update(Stage.VERIFYING_SOURCES);
             try {
                 // 等待模型期间可能撤回或失权。披露前重查完整候选，以保证最终文本仍来自同一权威回执。
@@ -145,10 +132,39 @@ final class ReferenceAnswer {
                 return new Context(item.path("reference"), item.path("title").asText(), item.path("excerpt").asText(),
                         item.path("truncated").asBoolean());
             }).toList();
-            var points = localAnswer ? verifiedPoints(completion.json().path("points"), positions, original, quotes) : List.<AnswerPoint>of();
-            return new Receipt(sequence, prompt, returned.isEmpty() ? Status.INSUFFICIENT_EVIDENCE : Status.REFERENCES,
-                    returned, completion.usage(), points);
+            var points = businessPoints && generated != null
+                    ? verifiedPoints(generated.json().path("points"), positions, original, quotes) : List.<AnswerPoint>of();
+            var status = returned.isEmpty() ? Status.INSUFFICIENT_EVIDENCE
+                    : generated == null ? Status.RETRIEVAL_ONLY : Status.REFERENCES;
+            String prompt = businessPoints && generated != null ? ANSWER_PROMPT : EVIDENCE_PROMPT;
+            return new Receipt(sequence, prompt, status, returned, generated == null ? null : generated.usage(), points);
         }
+    }
+
+    private static AssistantModel.Completion generate(AssistantModel model, String question, List<String> previous,
+                                                       List<JsonNode> original, List<List<String>> quotes) throws Exception {
+        if (model == null) return null;
+        boolean points = !quotes.isEmpty();
+        var excerpts = new ArrayList<Map<String, Object>>();
+        for (int index = 0; index < original.size(); index++) {
+            var item = original.get(index);
+            String title = item.path("title").asText();
+            excerpts.add(points ? Map.of("number", index + 1, "title", title, "quotes", quotes.get(index))
+                    : Map.of("number", index + 1, "title", title, "excerpt", item.path("excerpt").asText()));
+        }
+        Map<String, ?> input = previous.isEmpty() ? Map.of("question", question, "candidates", excerpts)
+                : Map.of("question", question, "previousQuestions", previous, "candidates", excerpts);
+        try {
+            return model.structured(ReferenceAssistant.prompt(points ? ANSWER_PROMPT : EVIDENCE_PROMPT),
+                    JSON.writeValueAsString(input), points ? ANSWER_SCHEMA : EVIDENCE_SCHEMA);
+        } catch (SystemException failure) {
+            // 模型不可用、格式错误或输出超预算时仍可交付权威证据。
+            return null;
+        }
+    }
+
+    private static List<Integer> fallbackPositions(int candidates) {
+        return java.util.stream.IntStream.rangeClosed(1, candidates).boxed().toList();
     }
 
     static List<String> search(long sequence, String question, String token, HttpClient client, URI origin, int limit)
@@ -208,9 +224,9 @@ final class ReferenceAnswer {
         return id + "@" + version;
     }
 
-    private static List<Integer> selected(JsonNode value, int candidates, boolean localAnswer) throws IOException {
+    private static List<Integer> selected(JsonNode value, int candidates, boolean businessAnswer) throws InfrastructureException {
         var positions = value.path("positions");
-        int allowedFields = localAnswer && value.has("points") ? 2 : 1;
+        int allowedFields = businessAnswer && value.has("points") ? 2 : 1;
         if (value.size() != allowedFields || !positions.isArray() || positions.size() > MAX_SELECTED) {
             throw new InfrastructureException(ModelErrorCode.EVIDENCE_SELECTION_INVALID);
         }
@@ -286,12 +302,12 @@ final class ReferenceAnswer {
         }
     }
 
-    enum Status { REFERENCES, INSUFFICIENT_EVIDENCE }
+    enum Status { REFERENCES, RETRIEVAL_ONLY, INSUFFICIENT_EVIDENCE }
     enum Stage { SEARCHING, SELECTING_EVIDENCE, VERIFYING_SOURCES }
     interface ProgressSink { void update(Stage state) throws IOException; }
     record Context(JsonNode reference, String title, String excerpt, boolean truncated) {}
     /** 解读和原文分别保留，精确引用只从复验过的权威候选生成。 */
     record AnswerPoint(String text, String quote, JsonNode reference) {}
-    record Receipt(long sequence, String promptVersion, Status status, List<Context> evidence, LocalIntentModel.Usage model,
+    record Receipt(long sequence, String promptVersion, Status status, List<Context> evidence, AssistantModel.Usage model,
                    @JsonInclude(JsonInclude.Include.NON_EMPTY) List<AnswerPoint> points) {}
 }

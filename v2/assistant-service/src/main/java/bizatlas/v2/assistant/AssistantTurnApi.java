@@ -73,7 +73,7 @@ class AssistantTurnApi {
             if (pending.saved()) {
                 return success(turns.replay(pending, token));
             }
-            return generated(pending, command, token);
+            return generated(pending, command, token, AssistantModel.mayUseExternal(user));
         } catch (AssistantHistoryReads.Rejected rejected) {
             return AssistantReadApi.problem(HttpStatus.valueOf(rejected.statusCode()), rejection(rejected));
         } catch (GraphExplanation.SourceChanged changed) {
@@ -114,7 +114,8 @@ class AssistantTurnApi {
                 return AssistantReadApi.problem(AssistantHttpErrorCode.BUSY);
             }
             try {
-                streams.execute(() -> runStream(stream, pending, command, token));
+                boolean externalAuthorized = AssistantModel.mayUseExternal(user);
+                streams.execute(() -> runStream(stream, pending, command, token, externalAuthorized));
             } catch (RejectedExecutionException shutdown) {
                 available.release();
                 release(pending);
@@ -153,13 +154,15 @@ class AssistantTurnApi {
         }
     }
 
-    private void runStream(AssistantReadApi.AnswerStream stream, AssistantTurnWrites.Reservation pending, Command command, String token) {
+    private void runStream(AssistantReadApi.AnswerStream stream, AssistantTurnWrites.Reservation pending, Command command, String token,
+                           boolean externalAuthorized) {
         stream.bind();
         running.put(pending.lease(), Thread.currentThread());
         boolean complete = false;
         try {
             stream.event("progress", new TurnProgress("STARTING"));
-            var saved = execute(pending, command, token, stage -> stream.event("progress", new TurnProgress(stage.name())));
+            var saved = execute(pending, command, token, stage -> stream.event("progress", new TurnProgress(stage.name())),
+                    externalAuthorized, true);
             complete = true;
             stream.event("answer", saved);
         } catch (AssistantHistoryReads.Rejected rejected) {
@@ -180,14 +183,15 @@ class AssistantTurnApi {
         }
     }
 
-    private ResponseEntity<?> generated(AssistantTurnWrites.Reservation pending, Command command, String token) throws Exception {
+    private ResponseEntity<?> generated(AssistantTurnWrites.Reservation pending, Command command, String token,
+                                          boolean externalAuthorized) throws Exception {
         boolean acquired = available.tryAcquire();
         boolean complete = false;
         try {
             if (!acquired) {
                 return AssistantReadApi.problem(AssistantHttpErrorCode.BUSY);
             }
-            var saved = execute(pending, command, token, stage -> {});
+            var saved = execute(pending, command, token, stage -> {}, externalAuthorized, false);
             complete = true;
             return success(saved);
         } finally {
@@ -199,11 +203,12 @@ class AssistantTurnApi {
     }
 
     private AssistantHistoryReads.Turn execute(AssistantTurnWrites.Reservation pending, Command command, String token,
-                                               ReferenceAnswer.ProgressSink progress) throws Exception {
+                                               ReferenceAnswer.ProgressSink progress, boolean externalAuthorized,
+                                               boolean streaming) throws Exception {
         turns.verifyOwner(pending, token);
         long start = System.nanoTime();
-        var result = ReferenceAnswer.answer(command.sequence(), command.question(), token, pending.previousQuestions(), progress);
-        if (result.model() != null) AssistantReadApi.recordUsage(meters, result.model());
+        var result = ReferenceAnswer.answer(command.sequence(), command.question(), token, pending.previousQuestions(), progress,
+                externalAuthorized, streaming, usage -> AssistantReadApi.recordUsage(meters, usage));
         return turns.complete(pending, command.question(), json.valueToTree(result),
                 TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start), token);
     }
