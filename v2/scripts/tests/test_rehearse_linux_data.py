@@ -39,6 +39,17 @@ class DataRehearsalTest(unittest.TestCase):
         self.assertNotEqual(digest(io.BytesIO(source)),
                             digest(io.BytesIO(restored.replace(b"0900_as_cs", b"0900_ai_ci"))))
 
+    def test_restore_schema_treats_only_nullable_integer_null_default_as_equivalent(self):
+        implicit = b"  `flag` tinyint,\n"
+        source = DDL.replace(b"  `id`", implicit + b"  `id`")
+        restored = source.replace(implicit, b"  `flag` tinyint DEFAULT NULL,\n")
+        digest = DATA["dump_digest"]
+        self.assertNotEqual(digest(io.BytesIO(source)), digest(io.BytesIO(restored)))
+        verified = digest(io.BytesIO(source), normalize_integer_null=True)
+        self.assertEqual(verified, digest(io.BytesIO(restored), normalize_integer_null=True))
+        self.assertNotEqual(verified, digest(io.BytesIO(restored.replace(b"DEFAULT NULL", b"DEFAULT 0")),
+                                             normalize_integer_null=True))
+
     def test_rejects_unregistered_names_and_undeclared_dump_tables(self):
         with self.assertRaises(ValueError):
             DATA["ident"]("x`; DROP TABLE project;")

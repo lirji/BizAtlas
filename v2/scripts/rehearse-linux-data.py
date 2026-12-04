@@ -51,6 +51,7 @@ SHAPE = set().union(*R81.values(), {"flyway_schema_history"})
 CREATE_TABLE = re.compile(rb"^CREATE TABLE `([a-zA-Z0-9_]+)` ")
 INSERT_ROW = re.compile(rb"^INSERT INTO `([a-zA-Z0-9_]+)` VALUES ")
 REDUNDANT_CHARSET = re.compile(rb"^(  `[^`]+` [^'\n]+? )CHARACTER SET ([a-z0-9]+) (?=COLLATE \2_)")
+IMPLICIT_INTEGER_NULL = re.compile(rb"^(  `[^`]+` (?:tinyint|smallint|mediumint|int|bigint)(?: unsigned)?) DEFAULT NULL(?=[,\r\n])")
 MAX_SQL_BYTES = 32 * 1024**3
 CHANGE_GUARD_SQL = ("CREATE TEMPORARY TABLE change_guard (valid BOOL COMMENT '当前事务对账断言' CHECK(valid=1)) "
                     "ENGINE=InnoDB COMMENT='隔离迁移事务断言'")
@@ -212,7 +213,7 @@ def sha(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def dump_digest(stream):
+def dump_digest(stream, *, normalize_integer_null=False):
     tables = {}
     ddl = None
     for line in stream:
@@ -224,7 +225,10 @@ def dump_digest(stream):
             tables[name] = ddl, []
         if ddl is not None:
             # 相同显式排序规则已经限定字符集。MySQL 重建列时可能展开原始定义中的冗余字符集。
-            ddl.update(REDUNDANT_CHARSET.sub(rb"\1", line))
+            normalized = REDUNDANT_CHARSET.sub(rb"\1", line)
+            if normalize_integer_null:
+                normalized = IMPLICIT_INTEGER_NULL.sub(rb"\1", normalized)
+            ddl.update(normalized)
             if line.rstrip().endswith(b";"):
                 ddl = None
             continue
@@ -493,13 +497,19 @@ def restore(db, args):
     for schema, expected in manifest.items():
         require(sha(args.bundle / f"{schema}.sql.gz") == expected["sha256"], f"备份分片不匹配 {schema}")
     for schema, expected in manifest.items():
-        imported = import_archive(db, schema, args.bundle / f"{schema}.sql.gz", expected["sha256"],
-                                  transactional_rows=True)
+        archive = args.bundle / f"{schema}.sql.gz"
+        imported = import_archive(db, schema, archive, expected["sha256"], transactional_rows=True)
+        require(imported == expected["tables"], f"备份逐表摘要与封存清单不符 {schema}")
         with tempfile.TemporaryFile() as raw:
             db.dump(schema, (), raw)
             raw.seek(0)
             actual = dump_digest(raw)
-        require(imported == expected["tables"] == actual, f"恢复后逐表摘要不符 {schema}")
+            if actual != imported:
+                # Keycloak 迁移遗留的隐式空默认值在 MySQL 重建后会显式写回。旧备份原始摘要仍须先通过。
+                raw.seek(0)
+                with gzip.open(archive, "rb") as backup:
+                    require(dump_digest(raw, normalize_integer_null=True) ==
+                            dump_digest(backup, normalize_integer_null=True), f"恢复后逐表摘要不符 {schema}")
     return {"scope": "静止状态下的八个 V2 数据库逐表恢复", "schemas": list(LIVE),
             "databaseRpoRows": 0, "manifestSha256": args.manifest_sha256}
 
