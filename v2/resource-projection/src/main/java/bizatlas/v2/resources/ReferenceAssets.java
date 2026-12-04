@@ -36,6 +36,11 @@ final class ReferenceAssets {
         return digests.get(key);
     }
 
+    /** 多个知识引用可以共用同一原件，迁移只处理唯一内容地址。 */
+    List<String> objectDigests() {
+        return digests.values().stream().distinct().sorted().toList();
+    }
+
     record Key(int sequence, String knowledgeId, int version, String assetId) {
         Key {
             if (sequence < 1 || version < 1 || knowledgeId == null || knowledgeId.length() > 191

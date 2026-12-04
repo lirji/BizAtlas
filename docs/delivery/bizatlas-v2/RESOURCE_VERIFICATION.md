@@ -17,3 +17,18 @@ dev-infra 的 Docker Hub 镜像及 Quay 同版本访问未成功。本轮使用 
 使用 R81 影子副本的实际阅读集合和用户权限，通过资源 HTTP 服务从 MinIO 取回上述 PNG。确认 175,794 字节与原件一致，响应禁止缓存。验证缺令牌、缺 scope、未绑定账号和旧发行。由受限的演练代理读完真正对象后，原样转回对象前撤回阅读集合并推进权威修订。资源入口二次检查返回 404，没有返回 PNG。同一精确知识成员继续返回 200。证据见 `.runtime/bizatlas-v2/online-resource-r81.log` 与 `online-resource-r81-receipt.json`。 [契约](CONTRACTS.md#在线参考插图)
 
 在独立版本化桶以该原件完成备份和活动对象缺失恢复。授权的 Resource HTTP 请求依次返回 200、503、200，缺失时 Authority 的精确知识仍为 200。回灌后 HTTP 字节与 S3 元数据的 SHA-256 均与原件一致，失权用户读取返回 403。回执为 `.runtime/bizatlas-v2/business-closure/published-media/resource-recovery-65ee1e2f/receipt.json`。 [媒体业务验收](LOCAL_RUNTIME.md#图片替换与发行验收)
+
+## 冻结发行的整批素材迁移
+
+按发行阅读集合导出授权研究的原创图片。导出工具用精确发行、知识版本、`assetId` 和内容 SHA-256 生成运行登记清单及内容地址目录。素材迁移前核对清单摘要。Resource 现有本地或 S3 适配作为活动存储，参照凭据、隔离桶及入口配置。 [配置入口](../../../v2/README.md)
+
+```sh
+python3 v2/scripts/export-reference-media.py 81 /path/to/new-r81-media
+java -jar /path/to/resource-projection.jar import-manifest /path/to/new-r81-media/manifest.json "$MANIFEST_SHA256" /path/to/new-r81-media/objects
+java -jar /path/to/resource-projection.jar backup-manifest /path/to/new-r81-media/manifest.json "$MANIFEST_SHA256" /path/to/backup-objects
+java -jar /path/to/resource-projection.jar verify-manifest /path/to/new-r81-media/manifest.json "$MANIFEST_SHA256"
+```
+
+切换到专用恢复桶后，用 `import-manifest` 读取备份目录，再运行 `verify-manifest`。迁移沿冻结清单去重，已存在的地址按原摘要校验。回灌先校验整个本地包，拒绝缺件和错摘要。存储中途失败时保留已校验的同摘要对象，修复故障后可原参数重跑。完成回执仅在整批验证通过后输出对象数、字节总量及清单摘要。
+
+在核过发行 SHA-256 的 MinIO `RELEASE.2025-09-07T16-13-09Z` 回环进程建立三个专用版本化桶。R81 阅读集合中 32 个精确引用、32 个对象、3,309,289 字节全部导入、备份和回灌。重复回灌后原桶和恢复桶各有 32 个对象版本，坏清单及不完整本地包均未写入任何对象，既有错误媒体类型拒绝覆写。恢复导入约 1.15 秒，逐件复核约 1.14 秒，均为本机 32 张 PNG 的命令耗时。整体灾备和技术总账中的其他媒体格式继续按原门槛验收。原始回执为 `.runtime/bizatlas-v2/parallel-closure/media-32d103c0/receipt.json`。
