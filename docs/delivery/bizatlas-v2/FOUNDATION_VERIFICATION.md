@@ -65,3 +65,5 @@
 首次冷却版本的联合作业恢复了全部冷读，Docker 逐次取样未见同一时刻 12 条 SQL，不能计为饱和验收。健康 Redis 的 20 并发冷读又观察到允许请求被拒，因此补充公开冷读的短等待，并继续使用原 20 并发回归确认正常路径。采样工具改用一个连接持续读取 MySQL 活动查询。
 
 候选在健康 Redis 的 20 并发回归中完成 2,430 个请求，两实例的获准请求 P95 均约 71 ms。加入 Redis 超时后仍出现 `CATALOG_DATABASE_BUSY`，提高连接池空闲连接到六个后同样复现。交付候选已恢复到 `f8a81d1` 的 Catalog 实现及配置。本轮不计 Catalog 限额改造完成，继续保留原缓存回源和恢复证据。失败日志为 `cache-recovery-bounded-wait.log` 与 `cache-recovery-reserved-pool.log`，实验代码保存在 `feat/v2-closure-data`。
+
+交付制品随后按原 20 并发重新验证真实 Redis 7.4.12 与两个 Catalog。健康、B 副本 Redis 超时、恢复各 30 秒，6,480 次均匹配预期。5,760 次获准请求回读精确摘要，720 次无 scope 请求均拒绝。B 副本的 P95 依次为 55.49、532.83、32.96 ms，恢复段重新观察到真实 L2 命中。回执 `.runtime/bizatlas-v2/parallel-closure/cache-recovery-delivery/receipt.json`。

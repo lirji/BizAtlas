@@ -61,3 +61,5 @@ python3 v2/scripts/prepare-independent-review.py \
 每维填写 `满足`、`错误`、`缺失`，题目确实与该维度无关时填写 `不适用` 并说明原因。`ruleDecisions` 按密封评分表编号登记规则判定与凭证定位。多工具题把同回合业务和工具回执位置写入 `conversationReceipt`。按原门槛汇总独立评测，保留机器量测与人工结论的对应关系。
 
 真实题集、业务判断与独立评分待受理。研发可使用构拟数据验收评估入口、错误反馈和权限约束。
+
+当前工程候选源版本为 `1852181`。主线冻结 10 个 JAR、17 项配置与 R81 输入、35 个前端制品文件。清单位于 `.runtime/bizatlas-v2/parallel-closure/candidate-1852181e91ae/candidate.json`，SHA-256 为 `91c8c86a80933d2d9555d41b17101ba336d49e08b35d95117f82aca450812291`。运行端点、角色、实际索引、模型授权、独立题及评分表待独立签收。

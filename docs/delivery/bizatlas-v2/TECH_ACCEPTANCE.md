@@ -175,7 +175,7 @@ T1 使用实际 V2 Maven reactor，38 项均通过，含真实 Testcontainers My
 
 组 `BIZATLAS_V2` 中的数据项 `bizatlas-v2-gateway-catalog-budget.properties` 只接受 `bizatlas.gateway.catalog-read-response-timeout-ms`，有效范围 200–5,000 ms。现有读路由授权及外层超时继续生效。此次补齐既有启动配置、热刷新、坏配置和控制面恢复条件，Nacos Config 升 L5。Nacos Discovery 在完整拓扑仍须验证所有注册服务的摘除、恢复和持续容量。治理起草另使用 Resilience4j 的实例级非排队并发许可，回环验证受控 503、读取旁路、401 优先、客户端取消释放及原幂等键重放。其他写链路及长时隔离继续验收。
 
-复现入口 `v2/scripts/smoke-nacos-catalog-budget.py`。原始回执位于治理工作树 `.runtime/nacos-hot/run-04/receipt.json`。对应提交 `e4d073a`、`2d03a8e`。
+复现入口 `v2/scripts/smoke-nacos-catalog-budget.py`。原始回执位于治理工作树 `.runtime/nacos-hot/run-04/receipt.json`。对应交付提交 `5fa348a`、`ef04a48`。
 
 ### 专线任务和集成边界
 
@@ -184,10 +184,10 @@ T1 使用实际 V2 Maven reactor，38 项均通过，含真实 Testcontainers My
 | 业务与权限 | 统一编辑、读者和管理员的全域授权语义，保存历史命令重放与撤销。真实 Keycloak、隔离 Authority 和 Production 双库、Gateway 与 Chromium 共 7 个构拟身份、27 项回执。覆盖建档、授予、分域建批、草稿冻结、独立角色审批、指定模块探索发行、精确任务交付、即时撤权与撤回，390 px 无页级横向溢出。证据 `team-browser-3a504ede/team-governance-browser.json` | 真实团队签收、正式 E2、目标多实例会话与长时权限恢复 |
 | 搜索 | 在线 150 候选解决旧版遮蔽，仍只向索引发一次请求，授权最多六批且共用 5 秒预算。12 项模块回归。真实 Elasticsearch 和独立 Authority 再跑 12 个 HTTP 用例，双系统候选通过。R81 应用集前四 33/80、前二十 58/80，既有留出 0/4。独立入口回读精确正文并记录原名次、响应状态和可计分名次 | 新的独立题、实际排序质量和长时 P95 |
 | AI | 回环验证所有工具参数在首次读取前统一核验。独立答案报告校验实际前三条引用的可读性，保留显式引用、失权及失败。当前 Assistant 与真实 MySQL 复验原 28 项，受控权威响应覆盖本地工具、六类角色、复算失权和会话回放。真实 DeepSeek 新调用 0 | 获准数据、账单、独立完整答案评分及真实综合工具 |
-| 数据与消息 | 对账 Outbox 保留 Broker 投递失败和延期登记异常。隔离 MySQL 观察到两个 Catalog 并行占用 12 条 SQL，单独饱和的最慢超额回复为 18.54 ms。Redis 超时下的回源限额候选影响正常可用性，本次交付恢复原目录路径。 [目录候选](FOUNDATION_VERIFICATION.md#双-catalog-实例的回源预算候选) | 全应用连接池与长时尾延迟，治理、缓存、消息持续共位和分域追平 |
+| 数据与消息 | 对账 Outbox 保留 Broker 投递失败和延期登记异常。隔离 MySQL 观察到两个 Catalog 并行占用 12 条 SQL，单独饱和的最慢超额回复为 18.54 ms。Redis 超时下的回源限额候选影响正常可用性。交付制品采用原目录路径，真实 Redis 两副本三阶段 6,480 次回归全部符合预期。 [目录候选](FOUNDATION_VERIFICATION.md#双-catalog-实例的回源预算候选) | 全应用连接池与长时尾延迟，治理、缓存、消息持续共位和分域追平 |
 | 服务治理 | Nacos Config 升 L5，治理起草按既有 Resilience4j 接入在途保护。 [实时配置及恢复](#nacos-config-实时配置验收) | 服务发现全拓扑、统一写路由保护、租户配额及 MQ 到 AI 的可观测性 |
 | 部署与质量 | Compose 计划与真实容器两阶段预检，识别 25 个必需角色、实例数、资源、网络与卷。实际旧预览配置缺 23 个角色并使用共享网络，预检拒绝启动全拓扑。新增规划只读 Compose，静态确认隔离 MySQL、Authority 与 Planning，合计 1,856 MiB。本机预检还差约 736 MiB，三容器待实跑。R81 32 个原件在隔离 MinIO 全部完成备份、恢复和摘要对账。 [资源与容量](CAPACITY_VERIFICATION.md#本机分时与独立-linux-窗口) | 完整环境、两小时混合负载、持续共同位点和全链路灾备回滚 |
 
 可重跑的角色验收入口为 `v2/scripts/smoke-team-governance-browser.py`。该回执只使用构拟身份，真实人员复核通过 [E2 候选](E2_REVIEW_CANDIDATES.md) 及 [逐题独立入口](INDEPENDENT_EVALUATION.md) 签收。命令输出及验收脚本结果以 `.runtime/bizatlas-v2/parallel-closure/` 为根。
 
-T1 使用离线 Maven reactor、Python 脚本、错误编码门禁及两种前端构建。T2 重验发生变更的搜索、助手、缓存回源和配置故障；受控依赖与真实 MySQL、Elasticsearch、Nacos 独立记录。T3 在真实隔离 Keycloak、两个应用库及浏览器流程重跑团队治理。T4 延用两轮 35 表零差异与既有同次撤回的搜索、图谱实际位点，本轮新增对象恢复；目标跨域增量、连续共同位点、全应用长时资源和整套灾备继续待验。涉及排序与引用的变化使原独立分数只适用于历史候选，当前候选需新的独立签收。
+T1 在交付代码上使用干净的 Maven reactor，51 项通过，含真实 Testcontainers MySQL。Python 15 项、Java 错误编码门禁、2,327 张知识的静态验证与默认及 V2 两种前端构建通过。执行日志见本轮证据目录。T2 重验搜索、助手和配置故障。缓存回源限额保留为隔离研究，交付按原目录路径。受控依赖与真实 MySQL、Elasticsearch、Nacos 各按回执标记。T3 在真实隔离 Keycloak、两个应用库及浏览器流程重跑团队治理。T4 延用两轮 35 表零差异与既有同次撤回的搜索、图谱实际位点，本轮新增对象恢复；目标跨域增量、连续共同位点、全应用长时资源和整套灾备继续待验。涉及排序与引用的变化使原独立分数只适用于历史候选，当前候选需新的独立签收。
