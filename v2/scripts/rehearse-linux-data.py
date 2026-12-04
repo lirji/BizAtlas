@@ -147,10 +147,13 @@ class Mysql:
         count = self.sql(f"SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='{schema}'")
         require(count == ["0"], f"{schema} 已有表，需使用新项目或保留已有证据")
 
-    def dump(self, schema, table_names, stream, *, extended=False):
+    def dump(self, schema, table_names, stream, *, extended=False, ddl_only=False):
         args = ["--single-transaction", "--quick", "--skip-comments", "--skip-dump-date", "--skip-add-drop-table",
                 "--skip-lock-tables", "--set-gtid-purged=OFF", "--no-tablespaces", "--hex-blob",
-                "--skip-triggers", "--extended-insert" if extended else "--skip-extended-insert", schema, *table_names]
+                "--skip-triggers", "--extended-insert" if extended else "--skip-extended-insert"]
+        if ddl_only:
+            args.append("--no-data")
+        args.extend((schema, *table_names))
         run(self.command("mysqldump", args), f"导出 {schema}", output=stream)
 
     def load(self, schema, stream):
@@ -234,11 +237,18 @@ def dump_digest(stream):
             for name, (ddl_hash, rows) in sorted(tables.items())}
 
 
-def transfer_dump(db, schema, names, destination):
-    with tempfile.TemporaryFile() as raw:
-        db.dump(schema, names, raw, extended=True)
-        raw.seek(0)
-        db.load(destination, raw)
+def copy_snapshot(db, source, tables, destination):
+    # 保留冻结 DDL 与外键，大内容直接走同一 InnoDB 实例，避免逐域穿过 Docker 导出并回传。
+    with tempfile.TemporaryFile() as ddl:
+        db.dump(source, tables, ddl, ddl_only=True)
+        ddl.seek(0)
+        db.load(destination, ddl)
+    copies = [f"INSERT INTO {table_ref(destination, table)} SELECT * FROM {table_ref(source, table)}"
+              for table in tables]
+    checks = [f"INSERT INTO change_guard VALUES ({check})" for check in db.foreign_key_checks(destination)]
+    commands = [f"USE {ident(destination)}", CHANGE_GUARD_SQL, "START TRANSACTION", "SET FOREIGN_KEY_CHECKS=0",
+                *copies, "SET FOREIGN_KEY_CHECKS=1", *checks, "COMMIT"]
+    db.sql(";\n".join(commands))
 
 
 def import_archive(db, schema, archive, digest, *, source=False):
@@ -328,7 +338,7 @@ def migrate_r81(db, args):
                 cols = ",".join(map(ident, db.columns(SOURCE, table)))
                 db.sql(f"INSERT INTO {table_ref(ASSISTANT, table)} ({cols}) SELECT {cols} FROM {table_ref(SOURCE, table)}")
             continue
-        transfer_dump(db, SOURCE, tables, schema)
+        copy_snapshot(db, SOURCE, tables, schema)
         if schema == AUTHORITY:
             db.migrations(schema, sorted(authority_sql.glob("V*.sql")))
         else:
@@ -351,7 +361,7 @@ def make_cutoff_fixture(db, args):
     """在 R81 冻结副本中构造新增、更新和删除，并将完整截止点打包。"""
     require(not args.archive.exists(), "构拟截止文件已存在，不能覆盖")
     db.empty(FIXTURE, create=True)
-    transfer_dump(db, SOURCE, sorted(SHAPE), FIXTURE)
+    copy_snapshot(db, SOURCE, sorted(SHAPE), FIXTURE)
     project = table_ref(FIXTURE, "project")
     task = table_ref(FIXTURE, "content_task")
     session = table_ref(FIXTURE, "assistant_session")
@@ -440,7 +450,7 @@ def reverse(db, _args):
     for (owner, table, _), verified in zip(checks, outcomes, strict=True):
         require(verified == "1", f"{owner}.{table} 有未映射业务写入，需另行补偿")
     db.empty(ROLLBACK, create=True)
-    transfer_dump(db, CUTOFF, sorted(SHAPE), ROLLBACK)
+    copy_snapshot(db, CUTOFF, sorted(SHAPE), ROLLBACK)
     changes = [change_set(db, CUTOFF, schema, ROLLBACK, table, "reverse")
                for schema, tables in REVERSE.items() for table in tables]
     return {"scope": "隔离回退库中的 V1 可表示业务写入", "rollbackSchema": ROLLBACK,
