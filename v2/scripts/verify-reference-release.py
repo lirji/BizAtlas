@@ -105,7 +105,9 @@ class AcceptanceProjections:
 
     def invoke(self, service, action, *arguments):
         container = self.containers[service]
-        return projection_receipt(docker("exec", container, "java", "-jar", "/opt/bizatlas/service.jar", action,
+        # 对账命令与在线服务使用同一容器配额，限制额外的诊断 JVM。
+        return projection_receipt(docker("exec", container, "java", "-Xmx96m", "-XX:ActiveProcessorCount=1",
+                                         "-jar", "/opt/bizatlas/service.jar", action,
                                          MOUNTED_INPUT[service], *arguments, timeout=180))
 
     def projection(self, service, action, digest):
