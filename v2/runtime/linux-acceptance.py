@@ -901,7 +901,7 @@ WHERE g.app_name='{XXL_GROUP}' AND g.address_type=1 AND g.address_list='{XXL_ADD
         for role, command in (
                 ("graph", ["load", "/run/bizatlas/graph.json"]),
                 ("resource", ["import-manifest", "/run/bizatlas/media/manifest.json",
-                              self.values["ACCEPTANCE_MEDIA_SHA256"], "/run/bizatlas/media"])):
+                              self.values["ACCEPTANCE_MEDIA_SHA256"], "/run/bizatlas/media/objects"])):
             # 在线服务启动前，通过同一镜像内的固定回环映射导入初始投影。
             self.compose("run", "--no-deps", "--rm", role, *command, timeout=300)
 
