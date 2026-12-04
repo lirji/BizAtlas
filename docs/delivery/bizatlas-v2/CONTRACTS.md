@@ -10,6 +10,8 @@
 
 ## 多服务 OpenAPI
 
+完整服务基线从启用条件接口的八个运行制品采集。网关参考转发同时核对下游契约、HTTP 方法与最低权限。基线保留操作归属、参数、请求体、响应和组件。CI 检测已有操作移除和结构变化。 [本轮验收](TECH_ACCEPTANCE.md#工程验收集中收尾)
+
 启用 `BIZATLAS_V2_OPENAPI_ENABLED=true` 后，Catalog、Search、Graph、Resource、Knowledge Authority、Assistant、Planning、Production 在各自的 `/internal/v2/openapi` 提供 Springdoc 生成的 OpenAPI 3.1 JSON。需要有效的 V2 JWT、受众 `bizatlas-v2` 和 `openapi.read` scope。各业务操作继续按自己的 scope 验权。采集关闭时持相应 scope 请求返回 404。
 
 `v2/scripts/aggregate-openapi.py` 只从明确的回环端口读取服务描述，将组件及操作标识按服务命名，生成标准 OpenAPI JSON。HTTP 操作保留服务归属、当前端口和 Bearer 认证信息。缺失基线操作、已有请求、响应或组件结构变化会使检查失败。

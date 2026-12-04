@@ -40,7 +40,7 @@ permissions:
 jobs:
   foundation:
     runs-on: ubuntu-24.04
-    timeout-minutes: 16
+    timeout-minutes: 18
     services:
       mysql:
         image: mysql:8.4
@@ -104,6 +104,30 @@ jobs:
           BIZATLAS_V2_SEARCH_PROVIDER=mysql python3 v2/scripts/smoke-foundation.py --search-only --snapshot .runtime/bizatlas-v2/catalog-r81.json --logs .runtime/bizatlas-v2/search-mysql
       - name: Verify shared search and model gateway quotas
         run: python3 v2/scripts/smoke-reference-quotas.py --logs .runtime/bizatlas-v2/reference-quotas
+      - name: Verify the OpenAPI compatibility baseline with conditional writes enabled
+        env:
+          BIZATLAS_OPENAPI_MYSQL_CONTAINER: ${{ job.services.mysql.id }}
+        run: |
+          docker exec -i "$BIZATLAS_OPENAPI_MYSQL_CONTAINER" sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" exec mysql -uroot' <<'SQL'
+          CREATE DATABASE bizatlas_v2_governance_sandbox_openapi;
+          CREATE DATABASE bizatlas_v2_planning_write_openapi;
+          CREATE DATABASE bizatlas_v2_production_write_openapi;
+          CREATE DATABASE bizatlas_v2_assistant_history_write_openapi;
+          GRANT SELECT ON bizatlas_v2_governance_sandbox_openapi.* TO 'bizatlas_v2'@'%';
+          GRANT SELECT ON bizatlas_v2_planning_write_openapi.* TO 'bizatlas_v2'@'%';
+          GRANT SELECT ON bizatlas_v2_production_write_openapi.* TO 'bizatlas_v2'@'%';
+          GRANT SELECT ON bizatlas_v2_assistant_history_write_openapi.* TO 'bizatlas_v2'@'%';
+          SQL
+          export BIZATLAS_V2_AUTHORITY_JDBC_URL=jdbc:mysql://127.0.0.1:33337/bizatlas_v2_governance_sandbox_openapi
+          export BIZATLAS_V2_PLANNING_JDBC_URL=jdbc:mysql://127.0.0.1:33337/bizatlas_v2_planning_write_openapi
+          export BIZATLAS_V2_PRODUCTION_JDBC_URL=jdbc:mysql://127.0.0.1:33337/bizatlas_v2_production_write_openapi
+          export BIZATLAS_V2_ASSISTANT_HISTORY_JDBC_URL=jdbc:mysql://127.0.0.1:33337/bizatlas_v2_assistant_history_write_openapi
+          for service in AUTHORITY PLANNING PRODUCTION ASSISTANT_HISTORY; do
+            export "BIZATLAS_V2_${service}_DB_USER=$BIZATLAS_V2_DB_USER"
+            export "BIZATLAS_V2_${service}_DB_PASSWORD=$BIZATLAS_V2_DB_PASSWORD"
+          done
+          python3 v2/scripts/verify-openapi.py --snapshot .runtime/bizatlas-v2/catalog-r81.json \
+            --baseline v2/contracts/openapi-complete.json --logs .runtime/bizatlas-v2/openapi
       - name: Verify a R81 image round trip through local storage
         run: |
           export BIZATLAS_V2_STORAGE_DIR="$RUNNER_TEMP/bizatlas-v2-assets"
@@ -126,6 +150,7 @@ jobs:
         if: failure()
         run: |
           if [ -d .runtime/bizatlas-v2/smoke ]; then tail -n 60 .runtime/bizatlas-v2/smoke/*.log; fi
+          if [ -d .runtime/bizatlas-v2/openapi ]; then tail -n 30 .runtime/bizatlas-v2/openapi/*.log; fi
           if [ -f .runtime/bizatlas-v2/search/search-service.log ]; then tail -n 60 .runtime/bizatlas-v2/search/search-service.log; fi
           if [ -d .runtime/bizatlas-v2/search-mysql ]; then tail -n 60 .runtime/bizatlas-v2/search-mysql/*.log; fi
           if [ -d .runtime/bizatlas-v2/reference-quotas ]; then tail -n 60 .runtime/bizatlas-v2/reference-quotas/*.log; fi

@@ -16,6 +16,7 @@ PUBLIC_PREFIX = "/api/v2/"
 METHODS = {"get", "post", "put", "patch", "delete", "head", "options", "trace"}
 MAX_DOCUMENT_BYTES = 1024 * 1024
 OPERATION_CONTRACT = ("parameters", "requestBody", "responses", "security")
+OPERATION_IDENTITY = ("operationId", "x-bizatlas-service")
 
 
 def origin_of(value):
@@ -101,7 +102,8 @@ def changed_contract(baseline, current):
             defects.append(f"{path} 路径参数变化")
         for method in sorted(item.keys() & METHODS):
             before, after = item[method], present.get(method)
-            if after is None or any(before.get(field) != after.get(field) for field in OPERATION_CONTRACT):
+            fields = OPERATION_CONTRACT + tuple(field for field in OPERATION_IDENTITY if field in before)
+            if after is None or any(before.get(field) != after.get(field) for field in fields):
                 defects.append(f"{method.upper()} {path} 接口契约变化")
     for kind, values in baseline["components"].items():
         present = current["components"].get(kind, {})
@@ -109,10 +111,23 @@ def changed_contract(baseline, current):
     return defects
 
 
+def contract_snapshot(document):
+    """Keep compatibility inputs and omit environment-specific server addresses."""
+    paths = {}
+    for path, item in document["paths"].items():
+        paths[path] = {method: {field: operation[field] for field in OPERATION_CONTRACT + OPERATION_IDENTITY
+                                if field in operation}
+                       for method, operation in item.items() if method in METHODS}
+        if "parameters" in item:
+            paths[path]["parameters"] = item["parameters"]
+    return {"paths": paths, "components": document["components"], "security": document["security"]}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--service", action="append", required=True, metavar="NAME=http://127.0.0.1:PORT")
     parser.add_argument("--baseline", type=Path)
+    parser.add_argument("--contract-only", action="store_true", help="输出兼容基线，省略环境地址和展示说明")
     args = parser.parse_args()
     token = os.environ.get("BIZATLAS_V2_OPENAPI_TOKEN", "")
     if not re.fullmatch(r"[A-Za-z0-9._~-]{1,8192}", token):
@@ -132,6 +147,8 @@ def main():
                 parser.exit(1, "\n".join(differences) + "\n")
     except (OSError, ValueError) as failed:
         parser.exit(1, str(failed) + "\n")
+    if args.contract_only:
+        document = contract_snapshot(document)
     print(json.dumps(document, ensure_ascii=False, indent=2, sort_keys=True))
 
 

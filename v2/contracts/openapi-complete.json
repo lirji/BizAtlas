@@ -1,0 +1,7804 @@
+{
+  "components": {
+    "schemas": {
+      "assistant-service.Created": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "assistant-service.Input": {
+        "properties": {
+          "externalMaterialAllowed": {
+            "type": "boolean"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "material": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "assistant-service.JsonNode": {},
+      "assistant-service.ProductionGap": {
+        "properties": {
+          "finding": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "format": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "policyEpoch": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "receiptDigest": {
+            "type": "string"
+          },
+          "sequence": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "session": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "turn": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "assistant-service.Question": {
+        "properties": {
+          "question": {
+            "type": "string"
+          },
+          "root": {
+            "type": "string"
+          },
+          "sequence": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "target": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "assistant-service.Result": {
+        "properties": {
+          "session": {
+            "$ref": "#/components/schemas/assistant-service.Session"
+          },
+          "turns": {
+            "items": {
+              "$ref": "#/components/schemas/assistant-service.Turn"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "assistant-service.Session": {
+        "properties": {
+          "archived": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "assistant-service.SseEmitter": {
+        "properties": {
+          "timeout": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "assistant-service.Turn": {
+        "properties": {
+          "answer": {
+            "$ref": "#/components/schemas/assistant-service.JsonNode"
+          },
+          "elapsedMillis": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "id": {
+            "type": "string"
+          },
+          "question": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "catalog-service.CatalogEntry": {
+        "properties": {
+          "moduleKey": {
+            "type": "string"
+          },
+          "sequence": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "sourceSha256": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "topic": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "graph-projection.Edge": {
+        "properties": {
+          "conditions": {},
+          "declaredLevel": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "ref": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "strength": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "graph-projection.Node": {
+        "properties": {
+          "ref": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "graph-projection.Receipt": {
+        "properties": {
+          "graphSha256": {
+            "type": "string"
+          },
+          "paths": {
+            "items": {
+              "$ref": "#/components/schemas/graph-projection.Route"
+            },
+            "type": "array"
+          },
+          "sequence": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "graph-projection.Route": {
+        "properties": {
+          "edges": {
+            "items": {
+              "$ref": "#/components/schemas/graph-projection.Edge"
+            },
+            "type": "array"
+          },
+          "nodes": {
+            "items": {
+              "$ref": "#/components/schemas/graph-projection.Node"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.AccountSpaces": {
+        "properties": {
+          "canManageReferenceReaders": {
+            "type": "boolean"
+          },
+          "canManageTeamRoles": {
+            "type": "boolean"
+          },
+          "login": {
+            "type": "string"
+          },
+          "nextAfter": {
+            "type": "string"
+          },
+          "spaces": {
+            "items": {
+              "$ref": "#/components/schemas/knowledge-authority.Space"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.Assembly": {
+        "properties": {
+          "additionalBundles": {
+            "items": {
+              "$ref": "#/components/schemas/knowledge-authority.BundleView"
+            },
+            "type": "array"
+          },
+          "additionalRelations": {
+            "items": {
+              "$ref": "#/components/schemas/knowledge-authority.RelationView"
+            },
+            "type": "array"
+          },
+          "bundle": {
+            "type": "string"
+          },
+          "bundleVersion": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "conditions": {
+            "type": "string"
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/knowledge-authority.Entry"
+            },
+            "type": "array"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/knowledge-authority.Source"
+            },
+            "type": "array"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "relation": {
+            "type": "string"
+          },
+          "relationVersion": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "source": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.Assignment": {
+        "properties": {
+          "canRevoke": {
+            "type": "boolean"
+          },
+          "domain": {
+            "type": "string"
+          },
+          "login": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.Atlas": {
+        "properties": {
+          "moduleGroups": {
+            "items": {
+              "$ref": "#/components/schemas/knowledge-authority.ModuleGroup"
+            },
+            "type": "array"
+          },
+          "topics": {
+            "items": {
+              "$ref": "#/components/schemas/knowledge-authority.Topic"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.Block": {
+        "properties": {
+          "columns": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "kind": {
+            "enum": [
+              "TEXT",
+              "TABLE",
+              "FLOW",
+              "CASE",
+              "PROTOTYPE"
+            ],
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.BundleView": {
+        "properties": {
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/knowledge-authority.Entry"
+            },
+            "type": "array"
+          },
+          "key": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "version": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.CalculationReceipt": {
+        "properties": {
+          "definition": {
+            "$ref": "#/components/schemas/knowledge-authority.JsonNode"
+          },
+          "reference": {
+            "$ref": "#/components/schemas/knowledge-authority.ExactKnowledge"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.Card": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "version": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.Catalog": {
+        "properties": {
+          "domains": {
+            "items": {
+              "$ref": "#/components/schemas/knowledge-authority.Domain"
+            },
+            "type": "array"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/knowledge-authority.ModuleGroup"
+            },
+            "type": "array"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/knowledge-authority.Card"
+            },
+            "type": "array"
+          },
+          "menus": {
+            "items": {
+              "$ref": "#/components/schemas/knowledge-authority.Menu"
+            },
+            "type": "array"
+          },
+          "nextCursor": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "selected": {
+            "$ref": "#/components/schemas/knowledge-authority.Module"
+          },
+          "sequence": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "total": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.Change": {
+        "properties": {
+          "after": {
+            "type": "string"
+          },
+          "before": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.Chapter": {
+        "properties": {
+          "audience": {
+            "type": "string"
+          },
+          "example": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/knowledge-authority.GuideLink"
+            },
+            "type": "array"
+          },
+          "paragraphs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.DecisionInput": {
+        "properties": {
+          "action": {
+            "enum": [
+              "APPROVE",
+              "REJECT"
+            ],
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.Description": {
+        "properties": {
+          "edges": {
+            "items": {
+              "$ref": "#/components/schemas/knowledge-authority.GraphDetail"
+            },
+            "type": "array"
+          },
+          "sequence": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.Detail": {
+        "properties": {
+          "sequence": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "term": {
+            "$ref": "#/components/schemas/knowledge-authority.Term"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.Domain": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "count": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "definition": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "taxonomyVersion": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "topicKeys": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.DomainLink": {
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.DomainPage": {
+        "properties": {
+          "cards": {
+            "items": {
+              "$ref": "#/components/schemas/knowledge-authority.Card"
+            },
+            "type": "array"
+          },
+          "definition": {
+            "type": "string"
+          },
+          "gaps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "sequence": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          },
+          "topics": {
+            "items": {
+              "$ref": "#/components/schemas/knowledge-authority.DomainLink"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.Edge": {
+        "properties": {
+          "applicability": {
+            "type": "string"
+          },
+          "conditions": {
+            "$ref": "#/components/schemas/knowledge-authority.JsonNode"
+          },
+          "declaredLevel": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "ref": {
+            "$ref": "#/components/schemas/knowledge-authority.Ref"
+          },
+          "source": {
+            "$ref": "#/components/schemas/knowledge-authority.Ref"
+          },
+          "sourceTitle": {
+            "type": "string"
+          },
+          "strength": {
+            "type": "string"
+          },
+          "target": {
+            "$ref": "#/components/schemas/knowledge-authority.Ref"
+          },
+          "targetTitle": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.EditorAccess": {
+        "properties": {
+          "account": {
+            "type": "string"
+          },
+          "policyEpoch": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "workspace": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.Entry": {
+        "properties": {
+          "draftId": {
+            "type": "string"
+          },
+          "reviewId": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "revision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "status": {
+            "type": "string"
+          },
+          "submittedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.Evidence": {
+        "properties": {
+          "ref": {
+            "$ref": "#/components/schemas/knowledge-authority.Reference"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.ExactKnowledge": {
+        "properties": {
+          "knowledgeId": {
+            "type": "string"
+          },
+          "sequence": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "version": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.FlowOption": {
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "primary": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.FormalInput": {
+        "properties": {
+          "additionalBundles": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "additionalRelations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "bundle": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "relation": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.Grant": {
+        "properties": {
+          "domain": {
+            "type": "string"
+          },
+          "granted": {
+            "type": "boolean"
+          },
+          "login": {
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "ADMIN",
+              "READER",
+              "EDITOR",
+              "CONTENT_OWNER",
+              "REVIEWER",
+              "PUBLISHER"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.GraphDetail": {
+        "properties": {
+          "conditionsJson": {
+            "type": "string"
+          },
+          "declaredLevel": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "ref": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "sourceTitle": {
+            "type": "string"
+          },
+          "strength": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          },
+          "targetTitle": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.GraphEdge": {
+        "properties": {
+          "ref": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.Guide": {
+        "properties": {
+          "chapters": {
+            "items": {
+              "$ref": "#/components/schemas/knowledge-authority.Chapter"
+            },
+            "type": "array"
+          },
+          "key": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.GuideLink": {
+        "properties": {
+          "purpose": {
+            "type": "string"
+          },
+          "ref": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.HeadReceipt": {
+        "properties": {
+          "channel": {
+            "type": "string"
+          },
+          "policyEpoch": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "sequence": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "workspace": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.HistoryOwner": {
+        "properties": {
+          "accountId": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "spaceId": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.HistoryReceipt": {
+        "properties": {
+          "allowed": {
+            "type": "boolean"
+          },
+          "policyEpoch": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "sequence": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.IllustrationReceipt": {
+        "properties": {
+          "assetId": {
+            "type": "string"
+          },
+          "knowledgeId": {
+            "type": "string"
+          },
+          "reuse": {
+            "type": "string"
+          },
+          "sequence": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "version": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.Image": {
+        "properties": {
+          "alt": {
+            "type": "string"
+          },
+          "caption": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "permissionNote": {
+            "type": "string"
+          },
+          "reuse": {
+            "type": "string"
+          },
+          "sourceUrl": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.IndustrySolution": {
+        "properties": {
+          "depth": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "topic": {
+            "type": "string"
+          },
+          "topicTitle": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.IndustrySolutions": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/knowledge-authority.IndustrySolution"
+            },
+            "type": "array"
+          },
+          "sequence": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.Input": {
+        "properties": {
+          "browse": {
+            "type": "boolean"
+          },
+          "filters": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "object"
+          },
+          "offset": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "phrase": {
+            "type": "string"
+          },
+          "references": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "topic": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.JsonNode": {},
+      "knowledge-authority.MapPage": {
+        "properties": {
+          "selected": {
+            "$ref": "#/components/schemas/knowledge-authority.TopicPage"
+          },
+          "sequence": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "topics": {
+            "items": {
+              "$ref": "#/components/schemas/knowledge-authority.Topic"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.Media": {
+        "properties": {
+          "blocks": {
+            "items": {
+              "$ref": "#/components/schemas/knowledge-authority.Block"
+            },
+            "type": "array"
+          },
+          "images": {
+            "items": {
+              "$ref": "#/components/schemas/knowledge-authority.Image"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.Member": {
+        "properties": {
+          "evidence": {
+            "$ref": "#/components/schemas/knowledge-authority.Evidence"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.MembershipBatchInput": {
+        "properties": {
+          "references": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.MembershipBatchReceipt": {
+        "properties": {
+          "members": {
+            "items": {
+              "$ref": "#/components/schemas/knowledge-authority.ExactKnowledge"
+            },
+            "type": "array"
+          },
+          "policyEpoch": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "sequence": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.Menu": {
+        "properties": {
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/knowledge-authority.MenuEntry"
+            },
+            "type": "array"
+          },
+          "role": {
+            "type": "string"
+          },
+          "terminal": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.MenuEntry": {
+        "properties": {
+          "path": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "ref": {
+            "$ref": "#/components/schemas/knowledge-authority.Ref"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.Module": {
+        "properties": {
+          "gaps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "key": {
+            "type": "string"
+          },
+          "members": {
+            "items": {
+              "$ref": "#/components/schemas/knowledge-authority.Member"
+            },
+            "type": "array"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "topic": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.ModuleDependency": {
+        "properties": {
+          "conditions": {
+            "$ref": "#/components/schemas/knowledge-authority.JsonNode"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "reference": {
+            "$ref": "#/components/schemas/knowledge-authority.ExactKnowledge"
+          },
+          "source": {
+            "$ref": "#/components/schemas/knowledge-authority.ExactKnowledge"
+          },
+          "sourceTitle": {
+            "type": "string"
+          },
+          "strength": {
+            "type": "string"
+          },
+          "target": {
+            "$ref": "#/components/schemas/knowledge-authority.ExactKnowledge"
+          },
+          "targetTitle": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.ModuleGroup": {
+        "properties": {
+          "modules": {
+            "items": {
+              "$ref": "#/components/schemas/knowledge-authority.Module"
+            },
+            "type": "array"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.ModuleNotes": {
+        "properties": {
+          "guides": {
+            "items": {
+              "$ref": "#/components/schemas/knowledge-authority.Guide"
+            },
+            "type": "array"
+          },
+          "inapplicable": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "key": {
+            "type": "string"
+          },
+          "sequence": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.OwnerReceipt": {
+        "properties": {
+          "owner": {
+            "$ref": "#/components/schemas/knowledge-authority.HistoryOwner"
+          },
+          "policyEpoch": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.Page": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/knowledge-authority.Term"
+            },
+            "type": "array"
+          },
+          "sequence": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.PathInput": {
+        "properties": {
+          "nodes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "relations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.PathReceipt": {
+        "properties": {
+          "hops": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "sequence": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.ProjectLane": {
+        "properties": {
+          "account": {
+            "type": "string"
+          },
+          "channel": {
+            "type": "string"
+          },
+          "policyEpoch": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "release": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "workspace": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.ReaderChange": {
+        "properties": {
+          "changed": {
+            "type": "boolean"
+          },
+          "granted": {
+            "type": "boolean"
+          },
+          "login": {
+            "type": "string"
+          },
+          "policyEpoch": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.ReaderInput": {
+        "properties": {
+          "granted": {
+            "type": "boolean"
+          },
+          "login": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.Readers": {
+        "properties": {
+          "logins": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "nextAfter": {
+            "type": "string"
+          },
+          "policyEpoch": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.Receipt": {
+        "properties": {
+          "changed": {
+            "type": "boolean"
+          },
+          "domain": {
+            "type": "string"
+          },
+          "granted": {
+            "type": "boolean"
+          },
+          "login": {
+            "type": "string"
+          },
+          "policyEpoch": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "role": {
+            "enum": [
+              "ADMIN",
+              "READER",
+              "EDITOR",
+              "CONTENT_OWNER",
+              "REVIEWER",
+              "PUBLISHER"
+            ],
+            "type": "string"
+          },
+          "workspace": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.Ref": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "version": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "workspace": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.Reference": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "release": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "version": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.Registration": {
+        "properties": {
+          "login": {
+            "type": "string"
+          },
+          "person": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.Related": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "version": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.RelationView": {
+        "properties": {
+          "conditions": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          },
+          "version": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.ReleaseInput": {
+        "properties": {
+          "module": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.SearchDocument": {
+        "properties": {
+          "indexedText": {
+            "type": "string"
+          },
+          "inputSha256": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "truncated": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.SearchDocumentReceipt": {
+        "properties": {
+          "document": {
+            "$ref": "#/components/schemas/knowledge-authority.SearchDocument"
+          },
+          "policyEpoch": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "reference": {
+            "$ref": "#/components/schemas/knowledge-authority.ExactKnowledge"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.SearchPage": {
+        "properties": {
+          "documents": {
+            "items": {
+              "$ref": "#/components/schemas/knowledge-authority.SearchRow"
+            },
+            "type": "array"
+          },
+          "policyEpoch": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "sequence": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.SearchRow": {
+        "properties": {
+          "indexedText": {
+            "type": "string"
+          },
+          "inputSha256": {
+            "type": "string"
+          },
+          "knowledgeId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "version": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.Selection": {
+        "properties": {
+          "format": {
+            "enum": [
+              "PREVIEW",
+              "JSON",
+              "MARKDOWN"
+            ],
+            "type": "string"
+          },
+          "grantsOperatingQualification": {
+            "type": "boolean"
+          },
+          "sections": {
+            "items": {
+              "enum": [
+                "CAPABILITY",
+                "SCENARIO",
+                "FUNCTION",
+                "UX_PATTERN",
+                "RULE",
+                "FLOW",
+                "METRIC",
+                "DOMAIN_MODEL",
+                "ACCESS_PATTERN",
+                "TECHNIQUE",
+                "CHECK",
+                "CASE",
+                "MENU"
+              ],
+              "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.Source": {
+        "properties": {
+          "locator": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.Space": {
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "reviewAccess": {
+            "type": "boolean"
+          },
+          "role": {
+            "type": "string"
+          },
+          "taskAccess": {
+            "type": "boolean"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.Status": {
+        "properties": {
+          "approved": {
+            "type": "boolean"
+          },
+          "composition": {
+            "$ref": "#/components/schemas/knowledge-authority.Assembly"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/knowledge-authority.Source"
+            },
+            "type": "array"
+          },
+          "evidenceReady": {
+            "type": "boolean"
+          },
+          "mayApprove": {
+            "type": "boolean"
+          },
+          "mayRelease": {
+            "type": "boolean"
+          },
+          "maySubmit": {
+            "type": "boolean"
+          },
+          "sequence": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "submitted": {
+            "$ref": "#/components/schemas/knowledge-authority.Submitted"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.Submitted": {
+        "properties": {
+          "additionalBundles": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "additionalRelations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "bundle": {
+            "type": "string"
+          },
+          "relation": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.TeamRoles": {
+        "properties": {
+          "assignments": {
+            "items": {
+              "$ref": "#/components/schemas/knowledge-authority.Assignment"
+            },
+            "type": "array"
+          },
+          "canChangeRoles": {
+            "type": "boolean"
+          },
+          "canRegister": {
+            "type": "boolean"
+          },
+          "nextAfter": {
+            "type": "string"
+          },
+          "policyEpoch": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.Term": {
+        "properties": {
+          "aliases": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "code": {
+            "type": "string"
+          },
+          "definition": {
+            "type": "string"
+          },
+          "domain": {
+            "type": "string"
+          },
+          "domainTitle": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "related": {
+            "items": {
+              "$ref": "#/components/schemas/knowledge-authority.Related"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.Topic": {
+        "properties": {
+          "definition": {
+            "type": "string"
+          },
+          "gap": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.TopicPage": {
+        "properties": {
+          "domains": {
+            "items": {
+              "$ref": "#/components/schemas/knowledge-authority.Domain"
+            },
+            "type": "array"
+          },
+          "flowOptions": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/knowledge-authority.FlowOption"
+            },
+            "type": "object"
+          },
+          "flows": {
+            "items": {
+              "$ref": "#/components/schemas/knowledge-authority.Card"
+            },
+            "type": "array"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/knowledge-authority.ModuleGroup"
+            },
+            "type": "array"
+          },
+          "related": {
+            "items": {
+              "$ref": "#/components/schemas/knowledge-authority.Topic"
+            },
+            "type": "array"
+          },
+          "topic": {
+            "$ref": "#/components/schemas/knowledge-authority.Topic"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.Topology": {
+        "properties": {
+          "edges": {
+            "items": {
+              "$ref": "#/components/schemas/knowledge-authority.GraphEdge"
+            },
+            "type": "array"
+          },
+          "policyEpoch": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "sequence": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "knowledge-authority.WithdrawalReceipt": {
+        "properties": {
+          "policyEpoch": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "reference": {
+            "$ref": "#/components/schemas/knowledge-authority.ExactKnowledge"
+          }
+        },
+        "type": "object"
+      },
+      "planning-service.Advice": {
+        "properties": {
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/planning-service.Candidate"
+            },
+            "type": "array"
+          },
+          "dependencies": {
+            "items": {
+              "$ref": "#/components/schemas/planning-service.Dependency"
+            },
+            "type": "array"
+          },
+          "excluded": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "release": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "planning-service.Candidate": {
+        "properties": {
+          "choice": {
+            "$ref": "#/components/schemas/planning-service.Choice"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/planning-service.Evidence"
+            },
+            "type": "array"
+          },
+          "gaps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "matched": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "planning-service.Catalog": {
+        "properties": {
+          "modules": {
+            "items": {
+              "$ref": "#/components/schemas/planning-service.CatalogModule"
+            },
+            "type": "array"
+          },
+          "release": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "topics": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "workspace": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "planning-service.CatalogModule": {
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "topic": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "planning-service.Choice": {
+        "properties": {
+          "decision": {
+            "enum": [
+              "REQUIRED",
+              "RECOMMENDED",
+              "OPTIONAL",
+              "UNCONFIRMED"
+            ],
+            "type": "string"
+          },
+          "module": {
+            "type": "string"
+          },
+          "topic": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "planning-service.Create": {
+        "properties": {
+          "context": {
+            "$ref": "#/components/schemas/planning-service.ProjectContext"
+          },
+          "release": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "planning-service.Dependency": {
+        "properties": {
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/planning-service.Choice"
+            },
+            "type": "array"
+          },
+          "conditions": {},
+          "conflictsWithScope": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/planning-service.Evidence"
+          },
+          "strength": {
+            "type": "string"
+          },
+          "target": {
+            "$ref": "#/components/schemas/planning-service.Evidence"
+          }
+        },
+        "type": "object"
+      },
+      "planning-service.Evidence": {
+        "properties": {
+          "ref": {
+            "$ref": "#/components/schemas/planning-service.Reference"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "planning-service.Input": {
+        "properties": {
+          "context": {
+            "$ref": "#/components/schemas/planning-service.ProjectContext"
+          },
+          "release": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "planning-service.JsonNode": {},
+      "planning-service.ProjectContext": {
+        "properties": {
+          "background": {
+            "type": "string"
+          },
+          "goal": {
+            "type": "string"
+          },
+          "industry": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "systems": {
+            "items": {
+              "$ref": "#/components/schemas/planning-service.Choice"
+            },
+            "type": "array"
+          },
+          "terminal": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "planning-service.ProjectSummary": {
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "latestRevision": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "release": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "planning-service.Reference": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "version": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "workspace": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "planning-service.RevisionReceipt": {
+        "properties": {
+          "context": {
+            "$ref": "#/components/schemas/planning-service.JsonNode"
+          },
+          "key": {
+            "type": "string"
+          },
+          "latestRevision": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "release": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "revision": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "production-service.Attach": {
+        "properties": {
+          "draftId": {
+            "type": "string"
+          },
+          "draftRevision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "revision": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "production-service.Base": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "release": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "version": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "production-service.Batch": {
+        "properties": {
+          "domain": {
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/production-service.Item"
+            },
+            "type": "array"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "topic": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "production-service.Block": {
+        "properties": {
+          "columns": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "kind": {
+            "enum": [
+              "TEXT",
+              "TABLE",
+              "FLOW",
+              "CASE",
+              "PROTOTYPE"
+            ],
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "production-service.Command": {
+        "properties": {
+          "base": {
+            "$ref": "#/components/schemas/production-service.Base"
+          },
+          "content": {
+            "$ref": "#/components/schemas/production-service.DraftContent"
+          },
+          "revision": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "production-service.Commit": {
+        "properties": {
+          "selected": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "production-service.Complete": {
+        "properties": {
+          "card": {
+            "type": "string"
+          },
+          "module": {
+            "type": "string"
+          },
+          "release": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "revision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "version": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "production-service.Delivery": {
+        "properties": {
+          "module": {
+            "type": "string"
+          },
+          "ref": {
+            "$ref": "#/components/schemas/production-service.Reference"
+          },
+          "release": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "production-service.Detail": {
+        "properties": {
+          "assistantSource": {
+            "$ref": "#/components/schemas/production-service.Pointer"
+          },
+          "delivery": {
+            "$ref": "#/components/schemas/production-service.Delivery"
+          },
+          "generation": {
+            "$ref": "#/components/schemas/production-service.Generation"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/production-service.History"
+            },
+            "type": "array"
+          },
+          "localDraftEnabled": {
+            "type": "boolean"
+          },
+          "task": {
+            "$ref": "#/components/schemas/production-service.Summary"
+          }
+        },
+        "type": "object"
+      },
+      "production-service.Domain": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "production-service.Draft": {
+        "properties": {
+          "base": {
+            "$ref": "#/components/schemas/production-service.Base"
+          },
+          "content": {
+            "$ref": "#/components/schemas/production-service.DraftContent"
+          },
+          "id": {
+            "type": "string"
+          },
+          "images": {
+            "items": {
+              "$ref": "#/components/schemas/production-service.Image"
+            },
+            "type": "array"
+          },
+          "revision": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "production-service.DraftContent": {
+        "properties": {
+          "blocks": {
+            "items": {
+              "$ref": "#/components/schemas/production-service.Block"
+            },
+            "type": "array"
+          },
+          "domain": {
+            "type": "string"
+          },
+          "fields": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "topic": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "production-service.Edit": {
+        "properties": {
+          "note": {
+            "type": "string"
+          },
+          "revision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "production-service.Generate": {
+        "properties": {
+          "domain": {
+            "type": "string"
+          },
+          "externalMaterialAllowed": {
+            "type": "boolean"
+          },
+          "material": {
+            "type": "string"
+          },
+          "materialAllowed": {
+            "type": "boolean"
+          },
+          "revision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "topic": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "production-service.Generation": {
+        "properties": {
+          "claimKind": {
+            "type": "string"
+          },
+          "digest": {
+            "type": "string"
+          },
+          "draftId": {
+            "type": "string"
+          },
+          "evidenceLevel": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "production-service.History": {
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "occurredAt": {
+            "type": "string"
+          },
+          "revision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "production-service.Image": {
+        "properties": {
+          "alt": {
+            "type": "string"
+          },
+          "caption": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "permissionNote": {
+            "type": "string"
+          },
+          "reuse": {
+            "type": "string"
+          },
+          "sourceUrl": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "production-service.Input": {
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/production-service.Pointer"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "production-service.Item": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "draftId": {
+            "type": "string"
+          },
+          "itemKey": {
+            "type": "string"
+          },
+          "pointer": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "production-service.Listing": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/production-service.Draft"
+            },
+            "type": "array"
+          },
+          "workspace": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "production-service.Pointer": {
+        "properties": {
+          "finding": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "session": {
+            "type": "string"
+          },
+          "turn": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "production-service.Receipt": {
+        "properties": {
+          "batchId": {
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/production-service.Item"
+            },
+            "type": "array"
+          },
+          "previewEtag": {
+            "type": "string"
+          },
+          "revision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "state": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "production-service.Reference": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "version": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "production-service.Revision": {
+        "properties": {
+          "revision": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "production-service.SourcePreview": {
+        "properties": {
+          "format": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "sequence": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "production-service.Summary": {
+        "properties": {
+          "batch": {
+            "type": "string"
+          },
+          "deliveryRecorded": {
+            "type": "boolean"
+          },
+          "draftId": {
+            "type": "string"
+          },
+          "draftRevision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "revision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "status": {
+            "type": "string"
+          },
+          "target": {
+            "$ref": "#/components/schemas/production-service.Target"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "production-service.Target": {
+        "properties": {
+          "domain": {
+            "type": "string"
+          },
+          "topic": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "production-service.TaskCatalog": {
+        "properties": {
+          "allDomains": {
+            "type": "boolean"
+          },
+          "topics": {
+            "items": {
+              "$ref": "#/components/schemas/production-service.TaskTopic"
+            },
+            "type": "array"
+          },
+          "workspace": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "production-service.TaskDomain": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "production-service.TaskTopic": {
+        "properties": {
+          "domains": {
+            "items": {
+              "$ref": "#/components/schemas/production-service.TaskDomain"
+            },
+            "type": "array"
+          },
+          "key": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "production-service.Topic": {
+        "properties": {
+          "domains": {
+            "items": {
+              "$ref": "#/components/schemas/production-service.Domain"
+            },
+            "type": "array"
+          },
+          "key": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "search-service.MultiValueMapStringString": {
+        "additionalProperties": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "properties": {
+          "all": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "writeOnly": true
+          },
+          "empty": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "search-service.Result": {
+        "properties": {
+          "moduleKeys": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "sequence": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "sourceSha256": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "BizAtlasBearer": {
+        "bearerFormat": "JWT",
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "paths": {
+    "/api/v2/account/reference/readers": {
+      "get": {
+        "operationId": "knowledge-authority.readers",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "after",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/knowledge-authority.Readers"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      },
+      "put": {
+        "operationId": "knowledge-authority.setReader",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/knowledge-authority.ReaderInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/knowledge-authority.ReaderChange"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      }
+    },
+    "/api/v2/account/reference/roles": {
+      "get": {
+        "operationId": "knowledge-authority.roles",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "after",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/knowledge-authority.TeamRoles"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      },
+      "put": {
+        "operationId": "knowledge-authority.role",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/knowledge-authority.Grant"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/knowledge-authority.Receipt"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      }
+    },
+    "/api/v2/account/teams/{workspace}/members": {
+      "put": {
+        "operationId": "knowledge-authority.register",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/knowledge-authority.Registration"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/knowledge-authority.Receipt"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      }
+    },
+    "/api/v2/account/teams/{workspace}/roles": {
+      "get": {
+        "operationId": "knowledge-authority.roles_1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "after",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/knowledge-authority.TeamRoles"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      },
+      "put": {
+        "operationId": "knowledge-authority.role_1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/knowledge-authority.Grant"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/knowledge-authority.Receipt"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      }
+    },
+    "/api/v2/account/workspaces": {
+      "get": {
+        "operationId": "knowledge-authority.profile",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "after",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/knowledge-authority.AccountSpaces"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      }
+    },
+    "/api/v2/assistant/production/draft-candidates": {
+      "post": {
+        "operationId": "assistant-service.generate",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/assistant-service.Input"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "assistant-service"
+      }
+    },
+    "/api/v2/assistant/reference/graph-explanations": {
+      "post": {
+        "operationId": "assistant-service.explain",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/assistant-service.Question"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "assistant-service"
+      }
+    },
+    "/api/v2/assistant/reference/releases/{sequence}/answers": {
+      "post": {
+        "operationId": "assistant-service.answer",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sequence",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "assistant-service"
+      }
+    },
+    "/api/v2/assistant/reference/releases/{sequence}/answers/stream": {
+      "post": {
+        "operationId": "assistant-service.stream_1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sequence",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/assistant-service.SseEmitter"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "assistant-service"
+      }
+    },
+    "/api/v2/assistant/reference/releases/{sequence}/answers/tools": {
+      "post": {
+        "operationId": "assistant-service.tools",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sequence",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "multiple",
+            "required": false,
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "allowPartial",
+            "required": false,
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "assistant-service"
+      }
+    },
+    "/api/v2/assistant/reference/releases/{sequence}/calculations/{id}/{version}": {
+      "post": {
+        "operationId": "assistant-service.calculate",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sequence",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "version",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "assistant-service"
+      }
+    },
+    "/api/v2/assistant/reference/sessions": {
+      "get": {
+        "operationId": "assistant-service.list",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/assistant-service.Session"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "assistant-service"
+      }
+    },
+    "/api/v2/assistant/reference/sessions/{sessionId}": {
+      "get": {
+        "operationId": "assistant-service.detail",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sessionId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/assistant-service.Result"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "assistant-service"
+      },
+      "put": {
+        "operationId": "assistant-service.create",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sessionId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/assistant-service.Created"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "assistant-service"
+      }
+    },
+    "/api/v2/assistant/reference/sessions/{sessionId}/archive": {
+      "post": {
+        "operationId": "assistant-service.archive",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sessionId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/assistant-service.Session"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "assistant-service"
+      }
+    },
+    "/api/v2/assistant/reference/sessions/{sessionId}/label": {
+      "put": {
+        "operationId": "assistant-service.rename",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sessionId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/assistant-service.Session"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "assistant-service"
+      }
+    },
+    "/api/v2/assistant/reference/sessions/{sessionId}/turns/{turnId}": {
+      "put": {
+        "operationId": "assistant-service.write",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sessionId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "turnId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "assistant-service"
+      }
+    },
+    "/api/v2/assistant/reference/sessions/{sessionId}/turns/{turnId}/cancel": {
+      "post": {
+        "operationId": "assistant-service.cancel",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sessionId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "turnId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "assistant-service"
+      }
+    },
+    "/api/v2/assistant/reference/sessions/{sessionId}/turns/{turnId}/production-gap": {
+      "get": {
+        "operationId": "assistant-service.source",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sessionId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "turnId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "finding",
+            "required": true,
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/assistant-service.ProductionGap"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "assistant-service"
+      }
+    },
+    "/api/v2/assistant/reference/sessions/{sessionId}/turns/{turnId}/stream": {
+      "put": {
+        "operationId": "assistant-service.stream",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sessionId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "turnId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "assistant-service"
+      }
+    },
+    "/api/v2/catalog/releases/{sequence}/modules/{moduleKey}": {
+      "get": {
+        "operationId": "catalog-service.module",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sequence",
+            "required": true,
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "moduleKey",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/catalog-service.CatalogEntry"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "catalog-service"
+      }
+    },
+    "/api/v2/graph/reference/releases/{sequence}/path": {
+      "get": {
+        "operationId": "graph-projection.path",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sequence",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "root",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "target",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/graph-projection.Receipt"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "graph-projection"
+      }
+    },
+    "/api/v2/identity/production/workspaces/{workspace}": {
+      "get": {
+        "operationId": "knowledge-authority.production",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/knowledge-authority.EditorAccess"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      }
+    },
+    "/api/v2/identity/production/workspaces/{workspace}/content-tasks": {
+      "get": {
+        "operationId": "knowledge-authority.contentTasks",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "includeDomains",
+            "required": false,
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      }
+    },
+    "/api/v2/knowledge/planning/workspaces/{workspace}/lane": {
+      "get": {
+        "operationId": "knowledge-authority.planningLane",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "release",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/knowledge-authority.ProjectLane"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      }
+    },
+    "/api/v2/knowledge/planning/workspaces/{workspace}/lane/write": {
+      "get": {
+        "operationId": "knowledge-authority.planningWriteLane",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "release",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "system",
+            "required": false,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/knowledge-authority.ProjectLane"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      }
+    },
+    "/api/v2/knowledge/planning/workspaces/{workspace}/recommendation-index": {
+      "get": {
+        "operationId": "knowledge-authority.workspaceCurrentIndex",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/knowledge-authority.Receipt"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      }
+    },
+    "/api/v2/knowledge/planning/workspaces/{workspace}/releases/{sequence}/evidence": {
+      "get": {
+        "operationId": "knowledge-authority.workspaceEvidence",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "sequence",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "system",
+            "required": false,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/knowledge-authority.Receipt"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      }
+    },
+    "/api/v2/knowledge/planning/workspaces/{workspace}/releases/{sequence}/recommendation-index": {
+      "get": {
+        "operationId": "knowledge-authority.workspaceIndex",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "sequence",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/knowledge-authority.Receipt"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      }
+    },
+    "/api/v2/knowledge/reference/assistant-owner": {
+      "get": {
+        "operationId": "knowledge-authority.owner",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/knowledge-authority.OwnerReceipt"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      }
+    },
+    "/api/v2/knowledge/reference/governance/content-task-delivery/verify": {
+      "post": {
+        "operationId": "knowledge-authority.verify_2",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/knowledge-authority.Input"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      }
+    },
+    "/api/v2/knowledge/reference/governance/draft-bases/verify": {
+      "post": {
+        "operationId": "knowledge-authority.verify_1",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/knowledge-authority.Input"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/knowledge-authority.Receipt"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      }
+    },
+    "/api/v2/knowledge/reference/governance/drafts/{draftId}/reviews": {
+      "get": {
+        "operationId": "knowledge-authority.history_1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "draftId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "workspace",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/knowledge-authority.Entry"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      },
+      "post": {
+        "operationId": "knowledge-authority.submit",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "draftId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "workspace",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/knowledge-authority.Input"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/knowledge-authority.Receipt"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      }
+    },
+    "/api/v2/knowledge/reference/governance/reviews": {
+      "get": {
+        "operationId": "knowledge-authority.queue",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "workspace",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/knowledge-authority.Entry"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      }
+    },
+    "/api/v2/knowledge/reference/governance/reviews/{reviewId}": {
+      "get": {
+        "operationId": "knowledge-authority.detail_2",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "reviewId",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "workspace",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/knowledge-authority.Detail"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      }
+    },
+    "/api/v2/knowledge/reference/governance/reviews/{reviewId}/decision": {
+      "post": {
+        "operationId": "knowledge-authority.decide",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "reviewId",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "workspace",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/knowledge-authority.DecisionInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/knowledge-authority.Receipt"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      }
+    },
+    "/api/v2/knowledge/reference/governance/reviews/{reviewId}/formal-composition": {
+      "post": {
+        "operationId": "knowledge-authority.submitComposition",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "reviewId",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/knowledge-authority.FormalInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/knowledge-authority.Receipt"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      }
+    },
+    "/api/v2/knowledge/reference/governance/reviews/{reviewId}/formal-release": {
+      "post": {
+        "operationId": "knowledge-authority.formalRelease",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "reviewId",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/knowledge-authority.FormalInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/knowledge-authority.Receipt"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      }
+    },
+    "/api/v2/knowledge/reference/governance/reviews/{reviewId}/formal-review": {
+      "get": {
+        "operationId": "knowledge-authority.formalStatus",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "reviewId",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "relation",
+            "required": false,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "in": "query",
+            "name": "bundle",
+            "required": false,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/knowledge-authority.Status"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      },
+      "post": {
+        "operationId": "knowledge-authority.formalApprove",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "reviewId",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/knowledge-authority.FormalInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/knowledge-authority.Receipt"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      }
+    },
+    "/api/v2/knowledge/reference/governance/reviews/{reviewId}/images/{asset}": {
+      "get": {
+        "operationId": "knowledge-authority.preview",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "reviewId",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "asset",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "workspace",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "image/png": {
+                "schema": {
+                  "format": "byte",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      }
+    },
+    "/api/v2/knowledge/reference/governance/reviews/{reviewId}/release": {
+      "post": {
+        "operationId": "knowledge-authority.release",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "reviewId",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "workspace",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/knowledge-authority.ReleaseInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/knowledge-authority.Receipt"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      }
+    },
+    "/api/v2/knowledge/reference/governance/reviews/{reviewId}/withdraw": {
+      "post": {
+        "operationId": "knowledge-authority.withdraw",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "reviewId",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "workspace",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/knowledge-authority.Input"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/knowledge-authority.Receipt"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      }
+    },
+    "/api/v2/knowledge/reference/releases/current/{id}": {
+      "get": {
+        "operationId": "knowledge-authority.current",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "release",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "purpose",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/knowledge-authority.ExactKnowledge"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      }
+    },
+    "/api/v2/knowledge/reference/releases/design": {
+      "get": {
+        "operationId": "knowledge-authority.browse",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "purpose",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "release",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "domain",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "module",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/knowledge-authority.Catalog"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      }
+    },
+    "/api/v2/knowledge/reference/releases/head": {
+      "get": {
+        "operationId": "knowledge-authority.head",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/knowledge-authority.HeadReceipt"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      }
+    },
+    "/api/v2/knowledge/reference/releases/maps/industry-solutions": {
+      "get": {
+        "operationId": "knowledge-authority.industrySolutions",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "release",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/knowledge-authority.IndustrySolutions"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      }
+    },
+    "/api/v2/knowledge/reference/releases/maps/{topic}": {
+      "get": {
+        "operationId": "knowledge-authority.map",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "topic",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "release",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "flowOptions",
+            "required": false,
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/knowledge-authority.MapPage"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      }
+    },
+    "/api/v2/knowledge/reference/releases/{sequence}/answer-evidence": {
+      "post": {
+        "operationId": "knowledge-authority.evidence",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sequence",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/knowledge-authority.MembershipBatchInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/knowledge-authority.Receipt"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      }
+    },
+    "/api/v2/knowledge/reference/releases/{sequence}/assistant-history/verify": {
+      "post": {
+        "operationId": "knowledge-authority.history",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sequence",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/knowledge-authority.MembershipBatchInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/knowledge-authority.HistoryReceipt"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      }
+    },
+    "/api/v2/knowledge/reference/releases/{sequence}/calculations/{id}/{version}": {
+      "get": {
+        "operationId": "knowledge-authority.calculation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sequence",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "version",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/knowledge-authority.CalculationReceipt"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      }
+    },
+    "/api/v2/knowledge/reference/releases/{sequence}/domains/{code}": {
+      "get": {
+        "operationId": "knowledge-authority.domain",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sequence",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/knowledge-authority.DomainPage"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      }
+    },
+    "/api/v2/knowledge/reference/releases/{sequence}/graph-edges": {
+      "get": {
+        "operationId": "knowledge-authority.topology",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sequence",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "after",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "policyEpoch",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/knowledge-authority.Topology"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      }
+    },
+    "/api/v2/knowledge/reference/releases/{sequence}/illustrations/{id}/{version}/{asset}": {
+      "get": {
+        "operationId": "knowledge-authority.illustration",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sequence",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "version",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "asset",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/knowledge-authority.IllustrationReceipt"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      }
+    },
+    "/api/v2/knowledge/reference/releases/{sequence}/maps/{topic}/modules/{module}/dependencies": {
+      "get": {
+        "operationId": "knowledge-authority.moduleDependencies",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sequence",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "topic",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "module",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/knowledge-authority.ModuleDependency"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      }
+    },
+    "/api/v2/knowledge/reference/releases/{sequence}/maps/{topic}/system-pack": {
+      "get": {
+        "operationId": "knowledge-authority.available",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sequence",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "topic",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "module",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "purpose",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "workspace",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      },
+      "post": {
+        "operationId": "knowledge-authority.previewOrDownload",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sequence",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "topic",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "module",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "purpose",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "workspace",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/knowledge-authority.Selection"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "format": "byte",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      }
+    },
+    "/api/v2/knowledge/reference/releases/{sequence}/mcp/atlas": {
+      "get": {
+        "operationId": "knowledge-authority.atlas",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sequence",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/knowledge-authority.Atlas"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      }
+    },
+    "/api/v2/knowledge/reference/releases/{sequence}/mcp/domains": {
+      "get": {
+        "operationId": "knowledge-authority.domains",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sequence",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/knowledge-authority.Domain"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      }
+    },
+    "/api/v2/knowledge/reference/releases/{sequence}/mcp/maps/{topic}/modules/{module}": {
+      "get": {
+        "operationId": "knowledge-authority.module",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sequence",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "topic",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "module",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/knowledge-authority.ModuleNotes"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      }
+    },
+    "/api/v2/knowledge/reference/releases/{sequence}/mcp/relations/{id}/{version}": {
+      "get": {
+        "operationId": "knowledge-authority.relations",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sequence",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "version",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/knowledge-authority.Edge"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      }
+    },
+    "/api/v2/knowledge/reference/releases/{sequence}/mcp/search-candidates": {
+      "post": {
+        "operationId": "knowledge-authority.verify",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sequence",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/knowledge-authority.Input"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/knowledge-authority.Receipt"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      }
+    },
+    "/api/v2/knowledge/reference/releases/{sequence}/membership/{id}/{version}": {
+      "get": {
+        "operationId": "knowledge-authority.check",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sequence",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "version",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/knowledge-authority.ExactKnowledge"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      }
+    },
+    "/api/v2/knowledge/reference/releases/{sequence}/memberships/verify": {
+      "post": {
+        "operationId": "knowledge-authority.verifyMembers",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sequence",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/knowledge-authority.MembershipBatchInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/knowledge-authority.MembershipBatchReceipt"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      }
+    },
+    "/api/v2/knowledge/reference/releases/{sequence}/paths/describe": {
+      "post": {
+        "operationId": "knowledge-authority.describe",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sequence",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/knowledge-authority.PathInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/knowledge-authority.Description"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      }
+    },
+    "/api/v2/knowledge/reference/releases/{sequence}/paths/verify": {
+      "post": {
+        "operationId": "knowledge-authority.verifyPath",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sequence",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/knowledge-authority.PathInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/knowledge-authority.PathReceipt"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      }
+    },
+    "/api/v2/knowledge/reference/releases/{sequence}/planning-evidence": {
+      "get": {
+        "operationId": "knowledge-authority.evidence_1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sequence",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "system",
+            "required": false,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/knowledge-authority.Receipt"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      }
+    },
+    "/api/v2/knowledge/reference/releases/{sequence}/planning-recommendation-index": {
+      "get": {
+        "operationId": "knowledge-authority.index",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sequence",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/knowledge-authority.Receipt"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      }
+    },
+    "/api/v2/knowledge/reference/releases/{sequence}/read/{id}/{version}": {
+      "get": {
+        "operationId": "knowledge-authority.detail_1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sequence",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "version",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "purpose",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "representation",
+            "required": false,
+            "schema": {
+              "default": "RESOLVED",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/knowledge-authority.Detail"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      }
+    },
+    "/api/v2/knowledge/reference/releases/{sequence}/read/{id}/{version}/diff": {
+      "get": {
+        "operationId": "knowledge-authority.compare",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sequence",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "version",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "baseRelease",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "baseVersion",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "purpose",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/knowledge-authority.Change"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      }
+    },
+    "/api/v2/knowledge/reference/releases/{sequence}/read/{id}/{version}/media": {
+      "get": {
+        "operationId": "knowledge-authority.media",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sequence",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "version",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "purpose",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/knowledge-authority.Media"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      }
+    },
+    "/api/v2/knowledge/reference/releases/{sequence}/read/{id}/{version}/media/{asset}": {
+      "get": {
+        "operationId": "knowledge-authority.image",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sequence",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "version",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "asset",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "purpose",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "image/png": {
+                "schema": {
+                  "format": "byte",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      }
+    },
+    "/api/v2/knowledge/reference/releases/{sequence}/search-documents": {
+      "get": {
+        "operationId": "knowledge-authority.searchPage",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sequence",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "after",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "policyEpoch",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/knowledge-authority.SearchPage"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      }
+    },
+    "/api/v2/knowledge/reference/releases/{sequence}/search-documents/{id}/{version}": {
+      "get": {
+        "operationId": "knowledge-authority.searchDocument",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sequence",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "version",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/knowledge-authority.SearchDocumentReceipt"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      }
+    },
+    "/api/v2/knowledge/reference/releases/{sequence}/search-facets": {
+      "post": {
+        "operationId": "knowledge-authority.select",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sequence",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/knowledge-authority.Input"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/knowledge-authority.Receipt"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      }
+    },
+    "/api/v2/knowledge/reference/releases/{sequence}/system-pack/knowledge/{id}/{version}/images/{asset}": {
+      "get": {
+        "operationId": "knowledge-authority.attachment",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sequence",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "version",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "asset",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "format": "byte",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      }
+    },
+    "/api/v2/knowledge/reference/releases/{sequence}/terms": {
+      "get": {
+        "operationId": "knowledge-authority.terms",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sequence",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "default": "",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "mentions",
+            "required": false,
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/knowledge-authority.Page"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      }
+    },
+    "/api/v2/knowledge/reference/releases/{sequence}/terms/{code}": {
+      "get": {
+        "operationId": "knowledge-authority.detail",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sequence",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/knowledge-authority.Detail"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      }
+    },
+    "/api/v2/knowledge/reference/releases/{sequence}/withdrawals/{id}/{version}": {
+      "get": {
+        "operationId": "knowledge-authority.withdrawal",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sequence",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "version",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/knowledge-authority.WithdrawalReceipt"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "knowledge-authority"
+      }
+    },
+    "/api/v2/planning/projects": {
+      "get": {
+        "operationId": "planning-service.projects",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "workspace",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/planning-service.ProjectSummary"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "planning-service"
+      },
+      "post": {
+        "operationId": "planning-service.create",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "workspace",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/planning-service.Create"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/planning-service.RevisionReceipt"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        },
+        "x-bizatlas-service": "planning-service"
+      }
+    },
+    "/api/v2/planning/projects/catalog": {
+      "get": {
+        "operationId": "planning-service.catalog",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "workspace",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "release",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/planning-service.Catalog"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "planning-service"
+      }
+    },
+    "/api/v2/planning/projects/recommendations": {
+      "post": {
+        "operationId": "planning-service.recommend",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "workspace",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/planning-service.Input"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/planning-service.Advice"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "planning-service"
+      }
+    },
+    "/api/v2/planning/projects/{key}/choices": {
+      "post": {
+        "operationId": "planning-service.revise",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "workspace",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-Match",
+            "required": true,
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/planning-service.ProjectContext"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/planning-service.RevisionReceipt"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "planning-service"
+      }
+    },
+    "/api/v2/planning/projects/{key}/revisions/{revision}": {
+      "get": {
+        "operationId": "planning-service.revision",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "workspace",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "revision",
+            "required": true,
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/planning-service.RevisionReceipt"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "planning-service"
+      }
+    },
+    "/api/v2/planning/projects/{key}/revisions/{revision}/evidence": {
+      "get": {
+        "operationId": "planning-service.evidence",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "workspace",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "revision",
+            "required": true,
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/planning-service.Evidence"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "planning-service"
+      }
+    },
+    "/api/v2/production/content-tasks": {
+      "get": {
+        "operationId": "production-service.list",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "workspace",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/production-service.Summary"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "production-service"
+      },
+      "post": {
+        "operationId": "production-service.create",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "workspace",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/production-service.Input"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/production-service.Detail"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "production-service"
+      }
+    },
+    "/api/v2/production/content-tasks/assistant-source": {
+      "get": {
+        "operationId": "production-service.source",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "workspace",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "session",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "turn",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "finding",
+            "required": true,
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/production-service.SourcePreview"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "production-service"
+      }
+    },
+    "/api/v2/production/content-tasks/batches": {
+      "post": {
+        "operationId": "production-service.createBatch",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "workspace",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/production-service.Batch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/production-service.Summary"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "production-service"
+      }
+    },
+    "/api/v2/production/content-tasks/batches/{batch}": {
+      "get": {
+        "operationId": "production-service.batch",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "workspace",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "batch",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/production-service.Summary"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "production-service"
+      }
+    },
+    "/api/v2/production/content-tasks/catalog": {
+      "get": {
+        "operationId": "production-service.catalog_1",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "workspace",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/production-service.TaskCatalog"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "production-service"
+      }
+    },
+    "/api/v2/production/content-tasks/{id}": {
+      "get": {
+        "operationId": "production-service.detail_1",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "workspace",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/production-service.Detail"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "production-service"
+      },
+      "put": {
+        "operationId": "production-service.edit",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "workspace",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/production-service.Edit"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/production-service.Detail"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "production-service"
+      }
+    },
+    "/api/v2/production/content-tasks/{id}/complete": {
+      "post": {
+        "operationId": "production-service.complete",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "workspace",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/production-service.Complete"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/production-service.Detail"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "production-service"
+      }
+    },
+    "/api/v2/production/content-tasks/{id}/draft": {
+      "post": {
+        "operationId": "production-service.attach",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "workspace",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/production-service.Attach"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/production-service.Detail"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "production-service"
+      }
+    },
+    "/api/v2/production/content-tasks/{id}/generate": {
+      "post": {
+        "operationId": "production-service.generate",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "workspace",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/production-service.Generate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/production-service.Detail"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "production-service"
+      }
+    },
+    "/api/v2/production/content-tasks/{id}/start": {
+      "post": {
+        "operationId": "production-service.start",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "workspace",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/production-service.Revision"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/production-service.Detail"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "production-service"
+      }
+    },
+    "/api/v2/production/draft-catalog": {
+      "get": {
+        "operationId": "production-service.catalog",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "workspace",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/production-service.Topic"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "production-service"
+      }
+    },
+    "/api/v2/production/drafts": {
+      "get": {
+        "operationId": "production-service.list_1",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "workspace",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/production-service.Listing"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "production-service"
+      }
+    },
+    "/api/v2/production/drafts/{id}": {
+      "get": {
+        "operationId": "production-service.detail",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "workspace",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/production-service.Draft"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "production-service"
+      },
+      "put": {
+        "operationId": "production-service.save",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "workspace",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/production-service.Command"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/production-service.Draft"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "production-service"
+      }
+    },
+    "/api/v2/production/drafts/{id}/images/{asset}": {
+      "get": {
+        "operationId": "production-service.image",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "workspace",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "asset",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "image/png": {
+                "schema": {
+                  "format": "byte",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "production-service"
+      },
+      "put": {
+        "operationId": "production-service.upload",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "workspace",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "asset",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "revision",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "caption",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "alt",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "reuse",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sourceUrl",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "permissionNote",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "replaces",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "file": {
+                    "format": "binary",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/production-service.Image"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "production-service"
+      }
+    },
+    "/api/v2/production/imports": {
+      "post": {
+        "operationId": "production-service.preview",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "workspace",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "file": {
+                    "format": "binary",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/production-service.Receipt"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "production-service"
+      }
+    },
+    "/api/v2/production/imports/{batchId}/revisions/{revision}": {
+      "get": {
+        "operationId": "production-service.read",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "workspace",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "batchId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "revision",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/production-service.Receipt"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "production-service"
+      }
+    },
+    "/api/v2/production/imports/{batchId}/revisions/{revision}/commit": {
+      "post": {
+        "operationId": "production-service.commit",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "workspace",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "batchId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "revision",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-Match",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/production-service.Commit"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/production-service.Receipt"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "production-service"
+      }
+    },
+    "/api/v2/production/imports/{batchId}/revisions/{revision}/export": {
+      "get": {
+        "operationId": "production-service.export",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "workspace",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "batchId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "revision",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/production-service.Receipt"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "production-service"
+      }
+    },
+    "/api/v2/production/imports/{batchId}/revisions/{revision}/resume": {
+      "post": {
+        "operationId": "production-service.resume",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "workspace",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "batchId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "revision",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/production-service.Receipt"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "production-service"
+      }
+    },
+    "/api/v2/resources/reference/releases/{sequence}/knowledge/{id}/{version}/images/{asset}": {
+      "get": {
+        "operationId": "resource-projection.image",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sequence",
+            "required": true,
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "version",
+            "required": true,
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "asset",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "format": "byte",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "resource-projection"
+      }
+    },
+    "/api/v2/search/reference/releases/{sequence}/knowledge": {
+      "get": {
+        "operationId": "search-service.search_1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sequence",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 10,
+              "format": "int32",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/search-service.Result"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "search-service"
+      }
+    },
+    "/api/v2/search/reference/releases/{sequence}/knowledge-page": {
+      "get": {
+        "operationId": "search-service.page",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sequence",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "default": "",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "topic",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "view",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "parameters",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/search-service.MultiValueMapStringString"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "search-service"
+      }
+    },
+    "/api/v2/search/reference/releases/{sequence}/modules": {
+      "get": {
+        "operationId": "search-service.search",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sequence",
+            "required": true,
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "topic",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 10,
+              "format": "int32",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/search-service.Result"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "x-bizatlas-service": "search-service"
+      }
+    }
+  },
+  "security": [
+    {
+      "BizAtlasBearer": []
+    }
+  ]
+}
