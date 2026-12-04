@@ -25,6 +25,12 @@
 
 本轮在真实 MySQL 和 Redis 上分别执行 16 个并发的模块冷读和缺失模块读取，每组各一次 MySQL 回源。重复读取未装载发行两次，均回源。缓存暖态验签、换实例读取 Redis、Redis 失联、网关 429 和 503 及同 Trace ID 父子跨度均复验通过。缓存可用范围仍是固定发行目录，知识详情随撤回的跨实例失效及故障负载待验。运行记录 `.runtime/bizatlas-v2/l5-close-cache.log`，使用 `v2/scripts/smoke-foundation.py --verify-cache` 复跑。
 
+### 双实例 Redis 超时与恢复尾延迟
+
+两个实际 Catalog 实例使用同一隔离 MySQL、真实 Redis 和专用缓存命名空间。对第二个实例的回环代理注入 250 ms Redis 命令超时。20 并发、三阶段共发 270 次请求。240 次获准请求均返回同一 R81 模块和来源摘要，30 次无目录 scope 的请求全部拒绝。健康时 P95 分别为 75、77 ms。故障时正常实例为 21 ms，受影响实例回源为 525 ms。复通后两实例为 35、35 ms。缓存范围为固定目录，动态知识授权与撤回由独立 Authority 策略复验。以上为短时并发的故障恢复数据。 [同撤回权限回执](RECONCILIATION_VERIFICATION.md#独立验收批次的撤回补发)
+
+逐档 P50/P99 与结果在 `.runtime/bizatlas-v2/independent-acceptance/cache-peak-retry/receipt.json`，同目录保留两实例运行日志。
+
 ## 跨网关共享目录预算
 
 部署显式配置 `BIZATLAS_V2_RATE_LIMIT_REDIS_ENABLED`、`BIZATLAS_V2_RATE_LIMIT_NAMESPACE` 及 `BIZATLAS_V2_RATE_LIMIT_REDIS_URL` 后，两个实例使用同一个 Redis 桶。键以已验证的签发者与主体生成。连接和命令预算分别为 500 毫秒和 400 毫秒，命令队列上限 64。补满后闲置两分钟的桶可过期。默认配置仍使用实例内 Caffeine。 [Bucket4j 8.15 Redis 参考](https://bucket4j.com/8.15.0/toc.html)
