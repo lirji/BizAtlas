@@ -1,4 +1,4 @@
-"""汇总独立 Linux 验收回执，保留证据摘要和正式签收缺口。"""
+"""汇总本地或企业扩展窗口的回执及正式签收缺口。"""
 
 import argparse
 from hashlib import sha256
@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import re
+from runpy import run_path
 
 STAGES = ("preflight", "health", "initial", "catch-up", "catch-up-repeat", "reverse", "projections",
           "steady", "cache-failure", "sealed-events", "backup", "restored", "restored-events", "restored-projections")
@@ -14,7 +15,7 @@ DB_ACTIONS = {"initial": "init-r81", "catch-up": "catch-up", "catch-up-repeat": 
               "reverse": "reverse", "backup": "backup", "restored": "restore"}
 
 
-def stage_pass(stage, record, project, recovery_project):
+def stage_pass(stage, record, project, recovery_project, local_services=None):
     if stage in DB_ACTIONS:
         expected_project = recovery_project if stage == "restored" else project
         if record["project"] != expected_project or record["action"] != DB_ACTIONS[stage] or record["status"] != "pass":
@@ -27,9 +28,19 @@ def stage_pass(stage, record, project, recovery_project):
                     and (stage != "reverse" or record.get("formalWriteHandoff") is False))
         return len(record["schemas"]) == 8 and (stage != "restored" or record["databaseRpoRows"] == 0)
     if stage == "preflight":
+        if local_services:
+            return (record["passed"] is True and record["scope"] == "mac-docker" and record["profile"] == "local"
+                    and record["fullScope"] is True and record["dockerCpus"] >= 4
+                    and record["compose"]["project"] == project and local_services <= record["compose"]["services"].keys()
+                    and set(record["plannedActiveServices"]) == record["compose"]["services"].keys())
         return (record["passed"] is True and record["scope"] == "linux-host" and record["dockerCpus"] >= 8
                 and record["compose"]["project"] == project and len(record["compose"]["services"]) >= 28)
     if stage == "health":
+        if local_services:
+            return (record["passed"] is True and record["project"] == project and record["scope"] == "mac-docker"
+                    and record["profile"] == "local" and record["fullScope"] is True
+                    and local_services <= record["services"].keys() and set(record["services"].values()) == {"healthy"}
+                    and re.fullmatch(r"[0-9a-f]{64}", record["topologySha256"]) is not None)
         return record["project"] == project and len(record["services"]) >= 28 and set(record["services"].values()) == {"healthy"}
     if stage in ("projections", "restored-projections"):
         expected_project = recovery_project if stage == "restored-projections" else project
@@ -38,9 +49,15 @@ def stage_pass(stage, record, project, recovery_project):
                 and all(record["graph"][key] is True for key in ("markerMatches", "nodesMatch", "edgesMatch"))
                 and record["resourceStorage"]["objects"] == len({item["sha256"] for item in record["resources"]}) > 0)
     if stage == "steady":
+        seconds = 7200
+        if local_services:
+            seconds = record["targetSeconds"]
+            if (not 1800 <= seconds <= 3600 or record["acceptanceScope"] != "mac-docker-local"
+                    or record["readClients"] != 4 or not re.fullmatch(r"[0-9a-f]{64}", record["topologySha256"])):
+                return False
         return (record["project"] == project and record["state"] == "PASS" and record["mode"] == "STEADY"
-                and record["durationSeconds"] >= 7200 and record["resources"]["isolationVerified"] is True
-                and record["resources"]["elapsedSeconds"] >= 7200 and record["workflowCycles"]["complete"] >= 2
+                and record["durationSeconds"] >= seconds and record["resources"]["isolationVerified"] is True
+                and record["resources"]["elapsedSeconds"] >= seconds and record["workflowCycles"]["complete"] >= 2
                 and record["watermarkSamples"] >= 2 and record["finalRelevantEventsCaughtUp"] is True)
     if stage == "sealed-events":
         return (record["project"] == project and record["phase"] == "seal-events" and record["state"] == "passed"
@@ -51,7 +68,11 @@ def stage_pass(stage, record, project, recovery_project):
     return record["project"] == project and record["phase"] == stage and record["state"] == "passed"
 
 
-def summarize(paths, project, recovery_project, recovery_seconds=None):
+def summarize(paths, project, recovery_project, recovery_seconds=None, *, profile="enterprise"):
+    local_services = None
+    if profile == "local":
+        runtime = Path(__file__).resolve().parents[1] / "runtime" / "linux-acceptance.py"
+        local_services = set(run_path(str(runtime))["LOCAL_REQUIRED"])
     receipts = {}
     parsed = {}
     for stage in STAGES:
@@ -63,7 +84,7 @@ def summarize(paths, project, recovery_project, recovery_seconds=None):
         try:
             record = json.loads(source)
             parsed[stage] = record
-            passed = stage_pass(stage, record, project, recovery_project)
+            passed = stage_pass(stage, record, project, recovery_project, local_services)
         except (ValueError, KeyError, TypeError):
             passed = False
         receipts[stage] = {"state": "PASS" if passed else "FAIL", "sha256": sha256(source).hexdigest(), "name": path.name}
@@ -80,6 +101,14 @@ def summarize(paths, project, recovery_project, recovery_seconds=None):
         if parsed["restored-events"]["checkpointSha256"] != receipts["sealed-events"]["sha256"]:
             receipts["restored-events"].update(state="FAIL", reason="CHECKPOINT_MISMATCH")
 
+    if local_services:
+        if all(receipts[stage]["state"] == "PASS" for stage in ("preflight", "health")):
+            if parsed["preflight"]["compose"]["services"].keys() != parsed["health"]["services"].keys():
+                receipts["health"].update(state="FAIL", reason="TOPOLOGY_SCOPE_MISMATCH")
+        if all(receipts[stage]["state"] == "PASS" for stage in ("health", "steady")):
+            if parsed["health"]["topologySha256"] != parsed["steady"]["topologySha256"]:
+                receipts["steady"].update(state="FAIL", reason="TOPOLOGY_MISMATCH")
+
     def covered(*phases):
         return "ENGINEERING_EVIDENCE_READY" if all(receipts[phase]["state"] == "PASS" for phase in phases) else "PENDING"
 
@@ -89,6 +118,7 @@ def summarize(paths, project, recovery_project, recovery_seconds=None):
         recovery = "RTO_PENDING_OR_EXCEEDED"
 
     return {"project": project, "recoveryProject": recovery_project, "recoverySeconds": recovery_seconds,
+            "acceptanceScope": "mac-docker-local" if local_services else "enterprise-extension",
             "recoveryTimeTargetSeconds": 1800,
             "state": "ENGINEERING_EVIDENCE_READY" if rto_passed and all(row["state"] == "PASS" for row in receipts.values()) else "PENDING",
             "receipts": receipts, "formalSwitchAuthorized": False,
@@ -111,6 +141,7 @@ def main():
     parser.add_argument("--project", required=True)
     parser.add_argument("--recovery-project", required=True)
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--profile", choices=("local", "enterprise"), default="enterprise")
     parser.add_argument("--recovery-seconds", type=int, help="停写到恢复业务回读的实际总秒数")
     for stage in STAGES:
         parser.add_argument("--" + stage, type=Path)
@@ -120,7 +151,7 @@ def main():
         parser.error("主窗口与恢复窗口必须使用两个不同的独立项目")
     paths = {stage: getattr(args, stage.replace("-", "_")) for stage in STAGES}
     os.umask(0o077)
-    result = summarize(paths, args.project, args.recovery_project, args.recovery_seconds)
+    result = summarize(paths, args.project, args.recovery_project, args.recovery_seconds, profile=args.profile)
     with args.output.open("x", encoding="utf-8") as stream:
         json.dump(result, stream, ensure_ascii=False, indent=2)
         stream.write("\n")

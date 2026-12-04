@@ -425,7 +425,8 @@ def main():
             private_json(args.governance_config)
             release.require(args.env_file.is_file() and not args.env_file.stat().st_mode & 0o077,
                             "专用 Compose env 文件必须为当前用户私有文件")
-        topology = json.loads(args.topology.read_bytes())
+        topology_bytes = args.topology.read_bytes()
+        topology = json.loads(topology_bytes)
         for service, origin in (("gateway", args.gateway), ("keycloak", args.keycloak)):
             binding(service, origin, args.project, topology)
         scope = "local" if args.local_minutes else "enterprise"
@@ -435,6 +436,8 @@ def main():
         args.output.mkdir()
         try:
             report = measure(args, credentials, sampler)
+            release.require(args.topology.read_bytes() == topology_bytes, "拓扑清单在混合负载期间发生变化")
+            report["topologySha256"] = sha256(topology_bytes).hexdigest()
         except (OSError, ValueError, KeyError, TypeError, RuntimeError, subprocess.SubprocessError) as failure:
             write_report(args.output / "load.json", {"state": "FAIL", "errorType": type(failure).__name__})
             raise

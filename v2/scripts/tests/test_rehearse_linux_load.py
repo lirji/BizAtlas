@@ -11,6 +11,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 load = import_module("rehearse-linux-load")
+summary = import_module("summarize-linux-acceptance")
 
 
 class LinuxWindowTest(unittest.TestCase):
@@ -29,6 +30,22 @@ class LinuxWindowTest(unittest.TestCase):
             load.parse_args(required + ["--local-minutes", "30"])
         with redirect_stderr(StringIO()), self.assertRaises(SystemExit):
             load.parse_args(required + workflow + ["--local-minutes", "29"])
+
+    def test_local_receipt_cannot_replace_enterprise_or_a_complete_steady_run(self):
+        project = "bizatlas-v2-acceptance-mac"
+        local = {"gateway", "web", "rocketmq", "rocketmq-nameserver"}
+        result = {"project": project, "state": "PASS", "mode": "STEADY", "targetSeconds": 1800,
+                  "acceptanceScope": "mac-docker-local", "readClients": 4, "durationSeconds": 1800,
+                  "topologySha256": "a" * 64, "resources": {"isolationVerified": True, "elapsedSeconds": 1800},
+                  "workflowCycles": {"complete": 6}, "watermarkSamples": 30, "finalRelevantEventsCaughtUp": True}
+        self.assertTrue(summary.stage_pass("steady", result, project, None, local))
+        self.assertFalse(summary.stage_pass("steady", result, project, None))
+        self.assertFalse(summary.stage_pass("steady", result | {"mode": "CALIBRATION"}, project, None, local))
+        health = {"passed": True, "project": project, "scope": "mac-docker", "profile": "local", "fullScope": True,
+                  "topologySha256": "a" * 64, "services": dict.fromkeys(local, "healthy")}
+        self.assertTrue(summary.stage_pass("health", health, project, None, local))
+        del health["services"]["rocketmq-nameserver"]
+        self.assertFalse(summary.stage_pass("health", health, project, None, local))
 
     def test_sse_requires_terminal_evidence_and_local_only_response(self):
         valid = {"sequence": 81, "evidence": ["one"], "model": None}
