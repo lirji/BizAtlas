@@ -637,14 +637,21 @@ WHERE g.app_name='{XXL_GROUP}' AND g.address_type=1 AND g.address_list='{XXL_ADD
             compile_relay(work)
             shutil.copy(SUPPORT / "launch", work)
             for module in BUILD["SERVICES"]:
-                prepared = BUILD["build_image"](module, platform_name, artifact_path=candidate / artifact(module))
                 image = f"bizatlas-v2-acceptance/{module}:{tag}"
+                jar = jars[artifact(module)]
+                if self.args.reuse_dependencies:
+                    cached = self.verify_cached_application(image, platform_name, jar)
+                    if cached:
+                        built[module] = cached
+                        continue
+                prepared = BUILD["build_image"](module, platform_name, artifact_path=candidate / artifact(module))
+                build_options = ["--no-cache"] if self.args.reuse_dependencies else []
                 self.docker("build", "--platform", platform_name, "-f", str(SUPPORT / "Dockerfile.application"), "-t", image,
-                            "--build-arg", f"BASE_IMAGE={prepared['image']}", str(work), timeout=600)
+                            "--build-arg", f"BASE_IMAGE={prepared['image']}", *build_options, str(work), timeout=600)
                 state = json.loads(self.docker("image", "inspect", image, capture=True).stdout)[0]
-                if state["Config"]["Labels"]["io.bizatlas.artifact-sha256"] != jars[artifact(module)]:
+                if state["Config"]["Labels"]["io.bizatlas.artifact-sha256"] != jar:
                     raise ValueError(f"{module} 封装后的制品摘要标签不匹配")
-                built[module] = {"image": image, "id": state["Id"], "jarSha256": jars[artifact(module)]}
+                built[module] = {"image": image, "id": state["Id"], "jarSha256": jar}
             rocket_dir = work / "rocketmq"
             rocket_dir.mkdir()
             with ZipFile(self.args.rocketmq_dist) as archive:
@@ -675,6 +682,24 @@ WHERE g.app_name='{XXL_GROUP}' AND g.address_type=1 AND g.address_list='{XXL_ADD
                                 "imageTag": tag, "applications": built,
                                 "dependencies": pulled, "rocketmqBinarySha512": ROCKET_SHA512,
                                 "smartcnBinarySha512": SMARTCN_SHA512 if smartcn else None})
+
+    def verify_cached_application(self, image, platform_name, jar):
+        """复用当前冻结标签前从镜像实际读取 JAR，拦截只有标签的镜像及残留快照。"""
+        try:
+            inspected = json.loads(self.docker("image", "inspect", image, capture=True).stdout)[0]
+            config = inspected["Config"]
+            if (f"{inspected['Os']}/{inspected['Architecture']}" != platform_name or config["User"] != "10001:10001"
+                    or config.get("Entrypoint") != ["/opt/bizatlas/acceptance"]
+                    or (config.get("Labels") or {}).get("io.bizatlas.artifact-sha256") != jar):
+                return None
+            content = self.docker("run", "--rm", "--pull", "never", "--network", "none", "--read-only",
+                                  "--memory", "64m", "--cpus", "0.5", "--entrypoint", "sha256sum",
+                                  inspected["Id"], "/opt/bizatlas/service.jar", capture=True, timeout=30).stdout.decode()
+        except (subprocess.SubprocessError, ValueError, KeyError):
+            return None
+        if content.split()[:1] == [jar]:
+            return {"image": image, "id": inspected["Id"], "jarSha256": jar, "verifiedInsideContainer": True}
+        return None
 
     def prepare_dependencies(self, platform_name):
         dependencies = {}
@@ -883,7 +908,7 @@ def main():
     parser.add_argument("--rocketmq-dist", type=Path)
     parser.add_argument("--smartcn-dist", type=Path, help="已核对的 SmartCN 9.4.8 官方 ZIP")
     parser.add_argument("--reuse-dependencies", action="store_true",
-                        help="本机构建时复用已信任且摘要和架构可读取的本地依赖镜像")
+                        help="复用已核对的本地依赖镜像和同一候选的应用镜像")
     parser.add_argument("action", choices=("plan", "preflight", "images", "up-infra", "configure", "seed-projections",
                                            "up-authority", "up-recovery", "up", "health", "stop-writes", "stop"))
     args = parser.parse_args()

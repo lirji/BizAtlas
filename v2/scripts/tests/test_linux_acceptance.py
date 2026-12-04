@@ -39,6 +39,20 @@ class SchedulerBootstrapTest(unittest.TestCase):
 
 
 class LocalDependencyCacheTest(unittest.TestCase):
+    def test_frozen_application_cache_reads_the_jar_from_the_image(self):
+        window = WINDOW.__new__(WINDOW)
+        image = "bizatlas-v2-acceptance/graph-projection:fixture"
+        jar = "a" * 64
+        config = {"User": "10001:10001", "Entrypoint": ["/opt/bizatlas/acceptance"],
+                  "Labels": {"io.bizatlas.artifact-sha256": jar}}
+        state = {"Os": "linux", "Architecture": "arm64", "Config": config, "Id": "image-id"}
+        metadata = SimpleNamespace(stdout=json.dumps([state]).encode())
+        good = SimpleNamespace(stdout=(jar + "  /opt/bizatlas/service.jar\n").encode())
+        bad = SimpleNamespace(stdout=("0" * 64 + "  /opt/bizatlas/service.jar\n").encode())
+        with patch.object(window, "docker", side_effect=[metadata, good, metadata, bad]):
+            self.assertTrue(window.verify_cached_application(image, "linux/arm64", jar)["verifiedInsideContainer"])
+            self.assertIsNone(window.verify_cached_application(image, "linux/arm64", jar))
+
     def test_cache_requires_resolved_digest_and_matching_platform(self):
         window = WINDOW.__new__(WINDOW)
         window.local = True
