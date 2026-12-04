@@ -2,6 +2,7 @@ package bizatlas.v2.authority.application;
 
 import java.text.Normalizer;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.LinkedHashSet;
@@ -59,8 +60,9 @@ final class StructuredSearchCandidates {
                 .limit(MAX_MODULES_PER_QUERY).toList();
         if (modules.isEmpty()) return List.of();
         var release = modules.stream().anyMatch(module -> module.pack() != null) ? packs.referenceRelease(sequence) : null;
-        var result = new LinkedHashSet<String>();
+        var candidates = new ArrayList<List<String>>(modules.size());
         for (var module : modules) {
+            var result = new LinkedHashSet<String>();
             if (release != null && module.pack() != null) {
                 var issues = EnumSet.noneOf(SystemPacks.Issue.class);
                 var members = registry.resolve(release, module.pack(), List.of(), issues);
@@ -71,9 +73,22 @@ final class StructuredSearchCandidates {
             } else {
                 result.addAll(module.references());
             }
+            candidates.add(List.copyOf(result));
         }
-        return result.stream().limit(SearchFacets.STRUCTURED_LIMIT)
-                .map(value -> ExactKnowledge.parseReference(sequence, value)).toList();
+        return balancedPrefix(candidates).stream().map(value -> ExactKnowledge.parseReference(sequence, value)).toList();
+    }
+
+    /** 系统对照保留每个系统的优先成员。共同成员只占一个槽位，空余位置交给后续成员。 */
+    static List<String> balancedPrefix(List<List<String>> candidates) {
+        var result = new LinkedHashSet<String>();
+        int depth = candidates.stream().mapToInt(List::size).max().orElse(0);
+        for (int rank = 0; rank < depth && result.size() < SearchFacets.STRUCTURED_LIMIT; rank++) {
+            for (var module : candidates) {
+                if (rank < module.size()) result.add(module.get(rank));
+                if (result.size() == SearchFacets.STRUCTURED_LIMIT) break;
+            }
+        }
+        return List.copyOf(result);
     }
 
     private List<Module> directory(Revision revision) {
