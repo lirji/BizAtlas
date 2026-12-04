@@ -88,6 +88,7 @@ x-authority-env: &authority-env
   BIZATLAS_V2_AUTHORITY_REVIEW_INTAKE_ENABLED: "true"
   BIZATLAS_V2_REVIEW_PRODUCTION_ORIGIN: http://127.0.0.1:18824
   BIZATLAS_V2_ROCKETMQ_NAMESERVER: 127.0.0.1:19876
+  BIZATLAS_V2_GOVERNANCE_TOPIC: bizatlas_v2_knowledge_governance_acceptance
 
 services:
   mysql:
@@ -416,6 +417,7 @@ services:
       BIZATLAS_V2_SEARCH_PROJECTION_API_KEY: ${ACCEPTANCE_ES_WRITE_KEY:-unprepared}
       BIZATLAS_V2_GOVERNANCE_JOURNAL_ENABLED: "true"
       BIZATLAS_V2_ROCKETMQ_NAMESERVER: 127.0.0.1:19876
+      BIZATLAS_V2_GOVERNANCE_TOPIC: bizatlas_v2_knowledge_governance_acceptance
     volumes: [*assets]
     depends_on:
       authority: {condition: service_healthy}
@@ -442,6 +444,7 @@ services:
       BIZATLAS_V2_GRAPH_GOVERNED_ENABLED: "true"
       BIZATLAS_V2_GRAPH_PROJECTION_NAMESPACE: acceptance
       BIZATLAS_V2_ROCKETMQ_NAMESERVER: 127.0.0.1:19876
+      BIZATLAS_V2_GOVERNANCE_TOPIC: bizatlas_v2_knowledge_governance_acceptance
     volumes: [*assets]
     depends_on:
       authority: {condition: service_healthy}

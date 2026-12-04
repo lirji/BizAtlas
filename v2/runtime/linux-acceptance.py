@@ -36,7 +36,7 @@ XXL_SHA256 = "0ab12dbda74de586dd71a044f52136ae17ebfcde82ee8e5693a689a34f56b600"
 PROJECT = re.compile(r"bizatlas-v2-acceptance(?:-[a-z0-9]{1,18})?")
 HEX = re.compile(r"[0-9a-f]{64}")
 SECRET = re.compile(r"[A-Za-z0-9_-]{24,128}")
-TOPICS = ("bizatlas_v2_knowledge_governance", "bizatlas_v2_reference_reconciliation_acceptance")
+TOPICS = ("bizatlas_v2_knowledge_governance_acceptance", "bizatlas_v2_reference_reconciliation_acceptance")
 INFRA = ("mysql", "redis", "elasticsearch", "neo4j", "rocketmq-nameserver", "rocketmq", "minio",
          "nacos", "otel", "prometheus", "loki", "tempo", "grafana")
 HEALTH_HTTP = {
