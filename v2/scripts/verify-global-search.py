@@ -11,6 +11,7 @@ import json
 from math import ceil
 from pathlib import Path
 from time import monotonic
+from typing import NamedTuple, Optional
 from urllib.error import HTTPError
 from urllib.parse import urlencode
 
@@ -18,6 +19,8 @@ from urllib.parse import urlencode
 release_check = import_module("verify-reference-release")
 DELIVERY = Path(__file__).resolve().parents[2] / "docs/delivery"
 QUERY_SUCCEEDED = "OK"
+PAGE_SIZE = 20
+MAX_DIAGNOSTIC_DEPTH = 500
 CORPORA = {
     "applicationR81": DELIVERY / "bizatlas-v2/search-evaluation-r81.json",
     "independentR81": DELIVERY / "bizatlas-v2/search-holdout-r81.json",
@@ -74,17 +77,58 @@ def precise_reference(value):
             and 1 <= len(version) <= 10 and version.isascii() and version.isdecimal() and not version.startswith("0"))
 
 
-def request_page(fetch, sequence, query):
-    params = urlencode({"view": "facets", **query}, doseq=True)
-    path = f"/api/v2/search/reference/releases/{sequence}/knowledge-page?{params}"
+class SearchPage(NamedTuple):
+    references: list[str]
+    policy_epoch: int
+    total: int
+    cursor: Optional[str]
+
+
+def read_page(fetch, sequence, query, cursor=None):
+    params = {"view": "facets", **query}
+    if cursor is not None:
+        params["cursor"] = cursor
+    path = f"/api/v2/search/reference/releases/{sequence}/knowledge-page?" + urlencode(params, doseq=True)
     page = json.loads(fetch(path, "application/json", release_check.MAX_ASSET_BYTES))
     rows = page["items"]
     references = [f'{row["ref"]["id"]}@{row["ref"]["version"]}' for row in rows]
-    if (page["sequence"] != sequence or page["policyEpoch"] < 1 or len(rows) > 20
-            or len(rows) != len(set(references)) or page["total"] < len(rows)
-            or any(row["ref"]["workspace"] != "reference" or row["ref"]["version"] < 1 for row in rows)):
+    if (type(page["sequence"]) is not int or page["sequence"] != sequence
+            or type(page["policyEpoch"]) is not int or page["policyEpoch"] < 1
+            or type(page["total"]) is not int or page["total"] < len(rows)
+            or len(rows) > PAGE_SIZE or len(rows) != len(set(references))
+            or any(row["ref"]["workspace"] != "reference" or type(row["ref"]["version"]) is not int for row in rows)
+            or not all(precise_reference(ref) for ref in references)):
         raise ValueError("搜索响应中的发行、分面分页或精确引用无效")
-    return references
+    return SearchPage(references, page["policyEpoch"], page["total"], page.get("nextCursor"))
+
+
+def request_page(fetch, sequence, query):
+    return read_page(fetch, sequence, query).references
+
+
+def diagnostic_references(fetch, sequence, query, first, depth):
+    """只沿当前角色的同一授权选集续页，遇到策略变化或游标失效就放弃本轮诊断。"""
+    page = first
+    ranked = []
+    references_seen = set()
+    cursors_seen = set()
+    while True:
+        expected = min(PAGE_SIZE, first.total - len(ranked))
+        if (page.policy_epoch != first.policy_epoch or page.total != first.total
+                or len(page.references) != expected or references_seen.intersection(page.references)):
+            raise ValueError("诊断分页的策略、总数或精确引用发生变化")
+        ranked.extend(page.references)
+        references_seen.update(page.references)
+        more = len(ranked) < first.total
+        if more:
+            if not isinstance(page.cursor, str) or not 0 < len(page.cursor) <= 240 or page.cursor in cursors_seen:
+                raise ValueError("诊断分页缺少有效续页游标")
+        elif page.cursor is not None:
+            raise ValueError("诊断分页已遍历完授权选集，仍收到续页游标")
+        if not more or len(ranked) >= depth:
+            return ranked[:depth]
+        cursors_seen.add(page.cursor)
+        page = read_page(fetch, sequence, query, page.cursor)
 
 
 def evidence_ranks(expected, references):
@@ -101,18 +145,34 @@ def relevance(fetch, path):
     return score_cases(fetch, *load_cases(path))
 
 
-def score_cases(fetch, cases, digest):
+def score_cases(fetch, cases, digest, diagnostic_depth=None):
     rows = []
     for case in cases:
-        references = request_page(fetch, case["release"], {"q": case["question"]})
-        rows.append({"id": case["id"], "category": case.get("category", "frozen"),
-                     "firstFour": references[:4], "ranks": evidence_ranks(case["evidence"], references)})
+        query = {"q": case["question"]}
+        first = read_page(fetch, case["release"], query)
+        references = first.references
+        row = {"id": case["id"], "category": case.get("category", "frozen"),
+               "firstFour": references[:4], "ranks": evidence_ranks(case["evidence"], references)}
+        if diagnostic_depth is not None:
+            try:
+                scanned = diagnostic_references(fetch, case["release"], query, first, diagnostic_depth)
+            except (HTTPError, ValueError) as invalid:
+                if isinstance(invalid, HTTPError):
+                    invalid.close()
+                raise ValueError(f"题目 {case['id']} 的授权分页诊断失效，请复验同一候选") from invalid
+            row["diagnostic"] = {"scanned": len(scanned), "authorizedTotal": first.total,
+                                 "policyEpoch": first.policy_epoch, "ranks": evidence_ranks(case["evidence"], scanned)}
+        rows.append(row)
     by_category = {}
     for category in sorted({row["category"] for row in rows}):
         items = [row for row in rows if row["category"] == category]
         by_category[category] = {"cases": len(items), "hitAt4": count_hits(items, 4), "hitAt20": count_hits(items, 20)}
-    return {"corpusSha256": digest, "cases": len(rows), "hitAt4": count_hits(rows, 4),
-            "hitAt20": count_hits(rows, 20), "categories": by_category, "queries": rows}
+    report = {"corpusSha256": digest, "cases": len(rows), "hitAt4": count_hits(rows, 4),
+              "hitAt20": count_hits(rows, 20), "categories": by_category, "queries": rows}
+    if diagnostic_depth is not None:
+        report["diagnosticDepth"] = diagnostic_depth
+        report["hitAtDiagnosticDepth"] = count_hits([row["diagnostic"] for row in rows], diagnostic_depth)
+    return report
 
 
 def latency(fetch, sequence, workers, rounds):
@@ -174,6 +234,8 @@ def main():
     parser.add_argument("--workers", type=int, action="append", default=[])
     parser.add_argument("--independent-corpus", type=Path, help="只执行该本地封存题集。提供并发档位时同时测延迟")
     parser.add_argument("--rounds", type=int, default=32)
+    parser.add_argument("--diagnostic-depth", type=int,
+                        help="针对封存题沿同一授权选集最多检查 500 条，前四和前二十门槛照常")
     parser.add_argument("--latency-only", action="store_true", help="复用冻结题回执，只测指定发行的尾延迟")
     parser.add_argument("--min-hit-at-four", action="append", default=[], type=quality_floor,
                         metavar="CORPUS=HITS", help="按已有参考门槛核验指定冻结题集，可重复使用")
@@ -183,6 +245,9 @@ def main():
     if not (0 < len(args.release) <= 4 and len(args.workers) <= 4 and 1 <= args.rounds <= 250
             and all(sequence > 0 for sequence in args.release) and all(1 <= workers <= 32 for workers in args.workers)):
         parser.error("需要 1 至 4 个发行、最多 4 档并发、每档 1 至 32 个客户端及 1 至 250 轮")
+    if args.diagnostic_depth is not None and (
+            not args.independent_corpus or not PAGE_SIZE < args.diagnostic_depth <= MAX_DIAGNOSTIC_DEPTH):
+        parser.error("诊断深度需使用独立题集，且为 21 至 500 条")
     if args.independent_corpus:
         if len(args.release) != 1 or args.latency_only or any(name != "independent" for name, _ in args.min_hit_at_four):
             parser.error("独立题集需要一个发行和 independent 计分口径")
@@ -200,7 +265,10 @@ def main():
     fetch = release_check.gateway_reader(args.gateway)
     report = {}
     if args.independent_corpus:
-        report["quality"] = {"independent": score_cases(fetch, *frozen)}
+        try:
+            report["quality"] = {"independent": score_cases(fetch, *frozen, diagnostic_depth=args.diagnostic_depth)}
+        except ValueError as invalid:
+            parser.error(str(invalid))
     elif not args.latency_only:
         report["quality"] = {name: relevance(fetch, path) for name, path in CORPORA.items()}
     report["latency"] = [latency(fetch, sequence, workers, args.rounds)
