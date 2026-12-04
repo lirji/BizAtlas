@@ -75,13 +75,15 @@ V2 CI 的基础 smoke 启动目录及搜索服务，比较固定读取基线。�
 
 ## 产品建设批次验证
 
-依据代码、配置和契约的改动范围，复验权威角色、Production、Gateway、正式治理、Search 和 Assistant。RocketMQ、Outbox、Neo4j、缓存及资源的原部署与事件契约未变，继续引用现有回执。正式多关系复用的本批回执覆盖同一撤回事件及权威读取，跨投影的原有证据见对应验收文档。
+依据代码、配置和契约的改动范围，复验权威角色、Production、Gateway、正式治理、Search 和 Assistant。RocketMQ、Outbox、Neo4j 及资源的原部署与事件契约沿用现有回执。正式多关系复用的本批回执覆盖同一撤回事件及权威读取，跨投影的原有证据见对应验收文档。
 
 | 技术范围 | 本批证据 | 下一份完整验收 |
 | --- | --- | --- |
 | MySQL、MyBatis、Gateway、Spring Security、Keycloak | 独立双库分域任务读写和失权，1280/390 px 的真实 OIDC 工作台，正式嵌套集合原子发行及回滚。 [运行验收](LOCAL_RUNTIME.md#组织账号与-production-授权) | 团队审核、发行及会话故障切换，按数据所有权独立验证恢复和容量 |
 | Elasticsearch、SmartCN、HTTP 客户端 | 三个发行的新旧分页结果一致，36 项真实 HTTP 回归，包含撤回、失权、失效游标、历史和依赖停机。权威回执缩小约 65%，短测 P95 均低于 600 ms，双快照 120 轮 P95 门槛仍未通过。 [检索验收](SEARCH_VERIFICATION.md#分面回执瘦身与词项覆盖试验) | 完整容量、冻结留出、获准真实向量和深度检索 |
 | Spring AI、Tool Calling、OpenAPI | 受控模型的缺失、超时、部分结果和 403 中止。真实 Assistant HTTP 验证兼容查询参数及生成的 OpenAPI。 [助手验收](ASSISTANT_VERIFICATION.md#多工具故障降级) | 混合多工具答案、获准真实 DeepSeek 质量及供应商账单，其他条件接口的运行契约兼容 |
+| Redis、Caffeine、Gateway、OpenTelemetry | 16 并发同键单次 MySQL 回源、新实例从 Redis 回读、Redis 断连返回同一授权发行。双网关 Redis 共享主体预算、全文与模型配额隔离、429 及父子 span 复验通过。目录与搜索运行时 OpenAPI 聚合通过 | 跨实例知识撤回、混合写入、异步消息及告警演练 |
 | Flyway、JUnit、Testcontainers | V2 全 Maven 26 项通过，包含真实 MySQL 测试及 V001 至 V004 迁移回归。Java 错误门禁、前端默认和 V2 构建、Compose 配置解析通过 | 继续覆盖这些技术的后续变更 |
+| Java / Temurin、Docker / OCI | 10 个 `linux/arm64` 镜像逐个核对非 root 用户、容器内 Java 21 和实际 JAR 摘要。回执 `oci-arm64.jsonl` | 同一容器拓扑的业务、混合负载和故障恢复 |
 
-证据目录 `.runtime/bizatlas-v2/product-completion/`，Maven 为 `full-java.log`，搜索权限回归为 `search-regression-6b943cbb/receipt.json`，助手 HTTP 及 OpenAPI 为 `assistant-http-a0c76537/`。本批技术等级保持 7/52 项 L5。
+证据目录 `.runtime/bizatlas-v2/product-completion/`，Maven 为 `full-java.log`，搜索权限回归为 `search-regression-6b943cbb/receipt.json`，助手 HTTP 及 OpenAPI 为 `assistant-http-a0c76537/`，基础及配额复验为 `foundation-current.log`、`quotas-current.log`。本批技术等级保持 7/52 项 L5。

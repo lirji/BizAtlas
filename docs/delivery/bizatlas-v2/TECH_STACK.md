@@ -76,7 +76,7 @@ MCP SDK、Neo4j、Elasticsearch、MySQL、HTTP 客户端及 JSON 契约补充了
 
 ## 技术栈明细
 
-产品建设批次按同一 52 项口径复核，52 项已验证接入，50 项承担实际职责，L5 仍为 7 项。MySQL、MyBatis、Gateway、Keycloak、Spring Security 新增分域工作台和正式嵌套集合证据。Elasticsearch 与 HTTP 客户端新增同快照 P95 和回执字节数。Spring AI 新增多工具安全降级受控验证，OpenAPI 回读新增可选参数。Flyway 与 Testcontainers 回归通过原四项迁移。各技术的独立缺口仍由明细表末列维护。 [本批验收](TECH_ACCEPTANCE.md#产品建设批次验证)
+产品建设批次按同一 52 项口径复核，52 项已验证接入，50 项承担实际职责，L5 仍为 7 项。MySQL、MyBatis、Gateway、Keycloak、Spring Security 新增分域工作台和正式嵌套集合证据。Elasticsearch 与 HTTP 客户端新增同快照 P95 和回执字节数。Spring AI 新增多工具安全降级受控验证，OpenAPI 回读新增可选参数。Flyway 与 Testcontainers 回归通过原四项迁移。Redis、Caffeine、OpenTelemetry 和双网关配额复验通过。本批 10 个 ARM64 OCI 制品均已在容器内核对 Java 及 JAR 摘要。各技术的独立缺口仍由明细表末列维护。 [本批验收](TECH_ACCEPTANCE.md#产品建设批次验证)
 
 
 收尾复核覆盖全部 52 项，分级为 L5 七项、L4 四十三项及 L3 两项。此次技术证据扩展到领域权限的真实双库、Keycloak/Gateway 调用、条件写入的 OpenAPI 描述，以及在线撤回的 RocketMQ、Outbox、Elasticsearch 和 Neo4j 共同水位。Spring AI 多工具使用受控模型验证选择和边界。逐项的完整验收条件继续由本表末列维护，已取得的新证据见 [集中验收](TECH_ACCEPTANCE.md#收尾验收证据)。
