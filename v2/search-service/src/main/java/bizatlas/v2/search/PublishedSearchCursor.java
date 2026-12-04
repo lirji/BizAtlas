@@ -37,17 +37,28 @@ final class PublishedSearchCursor {
 
     int decode(String cursor, byte[] binding) throws InfrastructureException {
         if (cursor == null) return 0;
-        if (!cursor.matches("[A-Za-z0-9_-]{59}")) throw new ValidationException(SearchErrorCode.PAGE_CURSOR_INVALID);
-        byte[] encoded = Base64.getUrlDecoder().decode(cursor);
+        byte[] encoded = encoded(cursor);
         byte[] body = Arrays.copyOf(encoded, BODY_SIZE);
         var values = ByteBuffer.wrap(body);
         int offset = values.getInt();
         long expiry = values.getLong();
-        if (offset < 1 || expiry <= Instant.now().getEpochSecond() || encoded.length != BODY_SIZE + SIGNATURE_SIZE
+        if (offset < 1 || expiry <= Instant.now().getEpochSecond()
                 || !MessageDigest.isEqual(sign(body, binding), Arrays.copyOfRange(encoded, BODY_SIZE, encoded.length))) {
             throw new ValidationException(SearchErrorCode.PAGE_CURSOR_INVALID);
         }
         return offset;
+    }
+
+    /** 只作权威回查的窗口提示，披露前还须用最新授权顺序验签。 */
+    int offsetHint(String cursor) {
+        return cursor == null ? 0 : ByteBuffer.wrap(encoded(cursor)).getInt();
+    }
+
+    private static byte[] encoded(String cursor) {
+        if (!cursor.matches("[A-Za-z0-9_-]{59}")) throw new ValidationException(SearchErrorCode.PAGE_CURSOR_INVALID);
+        byte[] encoded = Base64.getUrlDecoder().decode(cursor);
+        if (encoded.length != BODY_SIZE + SIGNATURE_SIZE) throw new ValidationException(SearchErrorCode.PAGE_CURSOR_INVALID);
+        return encoded;
     }
 
     private byte[] sign(byte[] body, byte[] binding) throws InfrastructureException {

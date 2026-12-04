@@ -7,9 +7,11 @@ import bizatlas.contract.error.BusinessException;
 import bizatlas.contract.error.ValidationException;
 import bizatlas.v2.authority.application.McpSearchCandidates;
 import bizatlas.v2.authority.application.ReadSearchFacets;
+import bizatlas.v2.authority.application.ReadMcpCatalog;
 import bizatlas.v2.authority.domain.ExactKnowledge;
 import bizatlas.v2.authority.domain.SearchFacetErrorCode;
 import bizatlas.v2.contracts.SearchFacets;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import org.springframework.dao.DataAccessException;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
@@ -36,15 +38,16 @@ class SearchFacetAuthorityApi {
         long release = ExactKnowledge.parseNumber(sequence);
         if (input.references() == null || input.references().size() > McpSearchCandidates.MAX_REFERENCES
                 || input.browse() && !input.references().isEmpty()
+                || input.offset() != null && (input.offset() < 0 || input.offset() >= McpSearchCandidates.MAX_REFERENCES)
                 || input.topic() != null && !input.topic().matches("[a-z][a-z0-9-]{0,79}")) {
             throw new ValidationException(SearchFacetErrorCode.INVALID);
         }
         var filters = SearchFacets.normalize(input.filters() == null ? Map.of() : input.filters());
         var selected = input.references().stream().map(ref -> ExactKnowledge.parseReference(release, ref)).distinct().toList();
-        var result = facets.select(AuthorityApi.identity(user), release, input.topic(), input.browse(), selected, filters);
+        var result = facets.select(AuthorityApi.identity(user), release, input.topic(), input.browse(), selected, filters, input.offset());
         AuthorityApi.requireVisible(result.decision());
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(new Receipt(release, result.policyEpoch(),
-                result.value().items(), result.value().facets()));
+                result.value().items(), result.value().facets(), result.value().order()));
     }
 
     @ExceptionHandler(ValidationException.class)
@@ -55,6 +58,7 @@ class SearchFacetAuthorityApi {
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).cacheControl(CacheControl.noStore()).build();
     }
 
-    record Input(String topic, List<String> references, boolean browse, Map<String, List<String>> filters) {}
-    record Receipt(long sequence, long policyEpoch, List<McpSearchCandidates.Item> items, List<SearchFacets.Facet> facets) {}
+    record Input(String topic, List<String> references, boolean browse, Map<String, List<String>> filters, Integer offset) {}
+    record Receipt(long sequence, long policyEpoch, List<McpSearchCandidates.Item> items, List<SearchFacets.Facet> facets,
+                   @JsonInclude(JsonInclude.Include.NON_NULL) List<ReadMcpCatalog.Ref> order) {}
 }

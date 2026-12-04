@@ -11,6 +11,8 @@ import bizatlas.contract.error.ValidationException;
 /** 浏览器分面契约。维度与取值编码用于授权检索和游标，界面标签可独立演进。 */
 public final class SearchFacets {
     public static final String VIEW = "facets";
+    /** 分面权威回执与 Search 续页使用相同的固定窗口。 */
+    public static final int PAGE_SIZE = 20;
     public static final String TYPE = "type";
     public static final String EVIDENCE = "evidence";
     public static final String SOURCE = "source";

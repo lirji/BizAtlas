@@ -12,6 +12,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Function;
 import java.util.stream.IntStream;
 
+import bizatlas.contract.error.ValidationException;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.AfterEach;
@@ -40,7 +41,7 @@ class PublishedKnowledgeSearchTest {
         server.createContext("/", this::respond);
         server.start();
         var origin = URI.create("http://127.0.0.1:" + server.getAddress().getPort());
-        search = new PublishedKnowledgeSearch(json, origin, DELTA, "test", origin, BASELINE, "");
+        search = new PublishedKnowledgeSearch(json, origin, DELTA, "test", origin, BASELINE, "", false);
     }
 
     @AfterEach
@@ -77,6 +78,45 @@ class PublishedKnowledgeSearchTest {
         assertEquals(List.of(0), checked.stream().map(JsonNode::size).toList());
     }
 
+    @Test
+    void compactFacetReceiptBindsTheCursorToTheWholeAuthorizedOrder() throws Exception {
+        var query = new PublishedKnowledgeSearch.PageQuery(HISTORICAL, "", "", "fixture", "reader");
+        var order = IntStream.rangeClosed(1, 21)
+                .mapToObj(id -> new PublishedKnowledgeSearch.ExactRef("reference", "card.fixture-" + id, 1)).toList();
+        membership = input -> facetReceipt(order, 8, input.path("offset").asInt());
+        var first = search.faceted(query, null, "test", Map.of());
+        var second = search.faceted(query, first.nextCursor(), "test", Map.of());
+        assertEquals(21, first.total());
+        assertEquals(20, first.items().size());
+        assertEquals(order.getLast(), second.items().getFirst().ref());
+        assertEquals(List.of(0, 20), checked.stream().map(node -> node.path("offset").asInt()).toList());
+
+        membership = input -> facetReceipt(order.reversed(), 8, input.path("offset").asInt());
+        assertThrows(ValidationException.class, () -> search.faceted(query, first.nextCursor(), "test", Map.of()));
+    }
+
+    @Test
+    void compactFacetRejectsAnUnexpectedPageAndCanReadTheLegacyShape() throws Exception {
+        var query = new PublishedKnowledgeSearch.PageQuery(HISTORICAL, "", "", "fixture", "reader");
+        var first = new PublishedKnowledgeSearch.ExactRef("reference", "card.fixture-a", 1);
+        var second = new PublishedKnowledgeSearch.ExactRef("reference", "card.fixture-b", 1);
+        membership = input -> Map.of("sequence", HISTORICAL, "policyEpoch", 8, "order", List.of(first),
+                "facets", List.of(), "items", List.of(facetItem(second)));
+        assertThrows(IOException.class, () -> search.faceted(query, null, "test", Map.of()));
+
+        membership = input -> Map.of("sequence", HISTORICAL, "policyEpoch", 8, "facets", List.of(), "items", List.of(facetItem(first)));
+        assertEquals(first, search.faceted(query, null, "test", Map.of()).items().getFirst().ref());
+    }
+
+    private static Map<String, ?> facetReceipt(List<PublishedKnowledgeSearch.ExactRef> order, long epoch, int offset) {
+        return Map.of("sequence", HISTORICAL, "policyEpoch", epoch, "order", order, "facets", List.of(),
+                "items", order.stream().skip(offset).limit(20).map(PublishedKnowledgeSearchTest::facetItem).toList());
+    }
+
+    private static PublishedKnowledgeSearch.Item facetItem(PublishedKnowledgeSearch.ExactRef reference) {
+        return new PublishedKnowledgeSearch.Item(reference, "RULE", "构拟规则", "本页摘要");
+    }
+
     private static Map<String, ?> receipt(long sequence, long epoch, int... indexes) {
         return Map.of("sequence", sequence, "policyEpoch", epoch, "members", IntStream.of(indexes)
                 .mapToObj(index -> Map.of("sequence", sequence, "knowledgeId", "card.test-" + index, "version", 1)).toList());
@@ -92,9 +132,9 @@ class PublishedKnowledgeSearchTest {
                         Map.of("knowledgeId", List.of("card.test-" + index), "version", List.of(1)))).toList();
                 response = Map.of("timed_out", false, "hits", Map.of("hits", result));
             } else {
-                var references = request.path("references");
-                checked.add(references);
-                response = membership.apply(references);
+                var input = exchange.getRequestURI().getPath().endsWith("/search-facets") ? request : request.path("references");
+                checked.add(input);
+                response = membership.apply(input);
             }
             byte[] body = json.writeValueAsBytes(response);
             exchange.sendResponseHeaders(200, body.length);

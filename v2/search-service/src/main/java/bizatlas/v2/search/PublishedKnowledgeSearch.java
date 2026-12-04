@@ -51,6 +51,7 @@ class PublishedKnowledgeSearch {
     private final Map<Long, URI> historical;
     private final URI authority;
     private final String apiKey;
+    private final boolean coverageRanking;
     private final PublishedSearchCursor cursor = new PublishedSearchCursor();
 
     PublishedKnowledgeSearch(ObjectMapper json,
@@ -59,7 +60,8 @@ class PublishedKnowledgeSearch {
                              @Value("${bizatlas.search.publication.api-key}") String apiKey,
                              @Value("${bizatlas.search.publication.authority}") URI authority,
                              @Value("${bizatlas.search.publication.baseline-alias}") String baselineAlias,
-                             @Value("${bizatlas.search.publication.historical-aliases}") String historicalAliases) {
+                             @Value("${bizatlas.search.publication.historical-aliases}") String historicalAliases,
+                             @Value("${bizatlas.search.publication.coverage-ranking}") boolean coverageRanking) {
         if (!SearchEndpoint.isAllowed(elastic) || !SearchEndpoint.isAllowed(authority)
                 || !"127.0.0.1".equals(elastic.getHost()) || !"127.0.0.1".equals(authority.getHost())
                 || !index.matches("bizatlas-v2-knowledge-sandbox-[a-z0-9-]{1,24}") || !apiKey.matches("[A-Za-z0-9+/=]{1,512}")) {
@@ -86,6 +88,7 @@ class PublishedKnowledgeSearch {
                 : URI.create(endpoint(elastic, baselineAlias + "," + index) + "&search_type=dfs_query_then_fetch");
         this.authority = authority;
         this.apiKey = apiKey;
+        this.coverageRanking = coverageRanking;
     }
 
     private static void addHistorical(Map<Long, URI> aliases, URI origin, String alias) {
@@ -138,15 +141,24 @@ class PublishedKnowledgeSearch {
     /** 展示分面使用现有全文排序。无关键词时读取权威清单的稳定顺序，与全文及 MCP 游标隔离。 */
     FacetPage faceted(PageQuery query, String after, String token, Map<String, List<String>> filters)
             throws IOException, InterruptedException {
+        int offset = cursor.offsetHint(after);
+        if (offset < 0 || offset >= MAX_PAGE_CANDIDATES || after != null && offset == 0) {
+            throw new ValidationException(SearchErrorCode.PAGE_CURSOR_INVALID);
+        }
         boolean browse = query.text().isEmpty();
         var ranked = browse ? List.<Reference>of() : completeCandidates(query.sequence(), query.text());
         var body = new HashMap<String, Object>();
         body.put("references", ranked.stream().map(Reference::combined).toList());
         body.put("browse", browse);
         body.put("filters", filters);
+        body.put("offset", offset);
         if (!query.topic().isEmpty()) body.put("topic", query.topic());
         var endpoint = authority.resolve("/api/v2/knowledge/reference/releases/" + query.sequence() + "/search-facets");
         var receipt = read(request(endpoint, "Bearer " + token, body, MEMBERSHIP_BUDGET), true, PAGE_AUTHORITY_RECEIPT_BYTES);
+        if (receipt.has("order")) {
+            return compactFacetPage(query, after, filters, browse ? null : ranked, receipt);
+        }
+        // 老版 Authority 沿用整组选集回执，支持新旧制品分步启动。
         var verified = readPage(query, browse ? null : ranked, receipt);
         var order = browse ? List.copyOf(verified.items().keySet())
                 : ranked.stream().filter(verified.items()::containsKey).toList();
@@ -158,12 +170,46 @@ class PublishedKnowledgeSearch {
         return new FacetPage(query.sequence(), verified.policyEpoch(), slice.items(), slice.nextCursor(), items.size(), facets);
     }
 
+    private FacetPage compactFacetPage(PageQuery query, String after, Map<String, List<String>> filters, List<Reference> ranked,
+                                      JsonNode receipt) throws IOException {
+        var orderNode = receipt.path("order");
+        if (!orderNode.isArray() || orderNode.size() > (ranked == null ? MAX_PAGE_CANDIDATES : ranked.size())) {
+            throw new InfrastructureException(SearchErrorCode.VERIFICATION_QUERY_MISMATCH);
+        }
+        var order = new ArrayList<Reference>(orderNode.size());
+        var unique = new HashSet<Reference>();
+        for (var row : orderNode) {
+            var exact = reference(row.path("id"), row.path("version"));
+            if (!"reference".equals(row.path("workspace").asString(null)) || !unique.add(exact)) {
+                throw new InfrastructureException(SearchErrorCode.VERIFICATION_REFERENCE_MISMATCH);
+            }
+            order.add(exact);
+        }
+        if (ranked != null && !ranked.stream().filter(unique::contains).toList().equals(order)) {
+            throw new InfrastructureException(SearchErrorCode.VERIFICATION_REFERENCE_MISMATCH);
+        }
+        long epoch = receipt.path("policyEpoch").asLong(0);
+        byte[] binding = json.writeValueAsBytes(List.of(SearchFacets.VIEW, query, filters, epoch,
+                order.stream().map(Reference::combined).toList()));
+        int start = cursor.decode(after, binding);
+        if (start != 0 && start >= order.size()) throw new ValidationException(SearchErrorCode.PAGE_CURSOR_INVALID);
+        int stop = Math.min(start + SearchFacets.PAGE_SIZE, order.size());
+        var page = order.subList(start, stop);
+        var verified = readPage(query, page, receipt);
+        if (!List.copyOf(verified.items().keySet()).equals(page)) {
+            throw new InfrastructureException(SearchErrorCode.VERIFICATION_REFERENCE_MISMATCH);
+        }
+        String next = stop < order.size() ? cursor.encode(stop, binding) : null;
+        return new FacetPage(query.sequence(), epoch, List.copyOf(verified.items().values()), next, order.size(),
+                facets(receipt.path("facets"), order.size()));
+    }
+
     private Slice slice(List<Item> items, String after, byte[] binding) throws IOException {
         int start = cursor.decode(after, binding);
         if (start != 0 && start >= items.size()) {
             throw new ValidationException(SearchErrorCode.PAGE_CURSOR_INVALID);
         }
-        int stop = Math.min(start + 20, items.size());
+        int stop = Math.min(start + SearchFacets.PAGE_SIZE, items.size());
         String next = stop < items.size() ? cursor.encode(stop, binding) : null;
         return new Slice(List.copyOf(items.subList(start, stop)), next);
     }
@@ -282,17 +328,30 @@ class PublishedKnowledgeSearch {
         return orderedReferences(reply, MAX_CANDIDATES);
     }
 
-    private static Map<String, ?> query(long sequence, String text, int maxCandidates, boolean exactTotal) {
+    private Map<String, ?> query(long sequence, String text, int maxCandidates, boolean exactTotal) {
         // 在线清单可继承较早的条目，搜索先取有界历次候选，再由权威验证目标发行的精确成员。
         boolean online = sequence >= FIRST_ONLINE_SEQUENCE;
         var sequenceFilter = online ? Map.of("range", Map.of("sequence", Map.of("lte", sequence)))
                 : Map.of("term", Map.of("sequence", sequence));
         var filters = List.of(Map.of("term", Map.of("workspace", "reference")), sequenceFilter);
+        var criteria = new HashMap<String, Object>();
+        criteria.put("filter", filters);
+        criteria.put("must_not", Map.of("term", Map.of("state", "WITHDRAWN")));
+        var fields = List.of("title^3", "indexedText");
+        criteria.put("must", Map.of("multi_match", Map.of("query", text, "fields", fields)));
+        if (coverageRanking) {
+            // 基线负责召回。软条件奖励标题和正文同时覆盖更多业务词的候选，保持总数和精确筛选语义。
+            criteria.put("should", List.of(coverage(text, fields, "2<35%", 2), coverage(text, fields, "2<60%", 1)));
+        }
         return Map.of("size", maxCandidates, "timeout", "2s", "track_total_hits", exactTotal, "_source", false,
                 "fields", List.of("knowledgeId", "version"),
                 "sort", List.of(Map.of("_score", "desc"), Map.of("knowledgeId", "asc"), Map.of("version", "desc")),
-                "query", Map.of("bool", Map.of("filter", filters, "must_not", Map.of("term", Map.of("state", "WITHDRAWN")), "must", Map.of("multi_match",
-                        Map.of("query", text, "fields", List.of("title^3", "indexedText"))))));
+                "query", Map.of("bool", criteria));
+    }
+
+    private static Map<String, ?> coverage(String text, List<String> fields, String minimum, int boost) {
+        return Map.of("multi_match", Map.of("query", text, "fields", fields, "type", "cross_fields",
+                "minimum_should_match", minimum, "boost", boost));
     }
 
     private static List<Reference> orderedReferences(JsonNode reply, int maxCandidates) throws IOException {
