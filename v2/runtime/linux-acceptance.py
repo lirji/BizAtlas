@@ -526,10 +526,21 @@ WHERE g.app_name='{XXL_GROUP}' AND g.address_type=1 AND g.address_list='{XXL_ADD
             if failure.code not in (400, 403):
                 raise
         token = auth("/nacos/v3/auth/user/login", {"username": "nacos", "password": password})["accessToken"]
-        response = auth("/nacos/v3/admin/core/namespace",
-                        {"namespaceId": "bizatlas-v2-acceptance", "namespaceName": "BizAtlas V2 Acceptance"}, token)
-        if response.get("code") != 0 and "exist" not in str(response.get("message", "")).lower():
-            raise ValueError("Nacos 专用 namespace 初始化未收到确认")
+        namespace = "/nacos/v3/admin/core/namespace"
+        identity = {"namespaceId": "bizatlas-v2-acceptance", "namespaceName": "BizAtlas V2 Acceptance"}
+        lookup = namespace + "?" + urlencode({"namespaceId": identity["namespaceId"]})
+        headers = {"accessToken": token}
+        try:
+            response = json.loads(local_http(port, lookup, headers=headers))
+        except HTTPError as failure:
+            if failure.code != 404:
+                raise
+            auth(namespace, identity, token)
+            response = json.loads(local_http(port, lookup, headers=headers))
+        observed = response.get("data") or {}
+        if (response.get("code") != 0 or observed.get("namespace") != identity["namespaceId"]
+                or observed.get("namespaceShowName") != identity["namespaceName"]):
+            raise ValueError("Nacos 专用 namespace 的实际身份与验收配置不符")
 
     def prepare_bucket(self):
         # S3 签名绑定实际回环，凭据仅在本进程内存使用。
