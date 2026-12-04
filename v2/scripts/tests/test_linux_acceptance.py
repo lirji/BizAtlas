@@ -15,6 +15,16 @@ OBSERVED_JOBS = ("referenceReconciliationConsume\t2\tNONE\t0\tFIRST\n"
                  "referenceReconciliationDispatch\t1\tNONE\t0\tSHARDING_BROADCAST\n")
 
 
+class RocketRouteTest(unittest.TestCase):
+    def test_route_allows_the_actual_rocketmq_numeric_broker_keys(self):
+        report = (
+            '{"brokerDatas":[{"brokerAddrs":{0:"broker:10911"}}],\n'
+            '"queueDatas" : [{"readQueueNums":4,"writeQueueNums":4}]}')
+        self.assertEqual(RUNTIME["topic_queues"](report), [{"readQueueNums": 4, "writeQueueNums": 4}])
+        with self.assertRaises(ValueError):
+            RUNTIME["topic_queues"]('{"brokerDatas":[]}')
+
+
 class SchedulerBootstrapTest(unittest.TestCase):
     def test_fresh_schema_omits_vendor_samples_and_registers_only_paused_jobs(self):
         window = WINDOW.__new__(WINDOW)

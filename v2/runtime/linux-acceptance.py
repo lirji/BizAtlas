@@ -124,6 +124,15 @@ def normalize_roles(services):
     return roles
 
 
+def topic_queues(raw):
+    # RocketMQ 5.5.1 的 topicRoute 以未加引号的数字输出 brokerAddrs 键，queueDatas 本身为 JSON。
+    field = re.search(r'"queueDatas"\s*:\s*(?=\[)', raw)
+    if field is None:
+        raise ValueError("RocketMQ 路由缺少物理队列清单")
+    rows, _ = json.JSONDecoder().raw_decode(raw, idx=field.end())
+    return rows
+
+
 def compose_budget(config, profile):
     for service in config["services"].values():
         if any(name in ("DEEPSEEK_API_KEY", "DASHSCOPE_API_KEY") for name in service.get("environment", {})):
@@ -578,9 +587,8 @@ WHERE g.app_name='{XXL_GROUP}' AND g.address_type=1 AND g.address_list='{XXL_ADD
         self.prepare_nacos()
         for topic in TOPICS:
             self.mqadmin("updateTopic", "-c", "BizAtlasAcceptance", "-t", topic, "-r", "4", "-w", "4")
-            raw = self.mqadmin("topicRoute", "-t", topic)
-            route, _end = json.JSONDecoder().raw_decode(raw[raw.index("{"):])
-            if not any(row["readQueueNums"] == row["writeQueueNums"] == 4 for row in route["queueDatas"]):
+            queues = topic_queues(self.mqadmin("topicRoute", "-t", topic))
+            if not queues or any(row["readQueueNums"] != 4 or row["writeQueueNums"] != 4 for row in queues):
                 raise ValueError("治理及对账主题未回读预定的四个物理位点")
         projections = self.prepare_projection_indices()
         names = ["bizatlas-v2-reference-sandbox-acceptance-r*", "bizatlas-v2-acceptance-reference-r*", *projections]
