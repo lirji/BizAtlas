@@ -1,4 +1,4 @@
-# Apple Silicon Docker Desktop。继承原隔离服务、健康检查、所有权与访问边界。
+# Apple Silicon 本机 Docker。继承原隔离服务、健康检查、所有权与访问边界。
 x-local-java: &local-java
   cpus: 1.0
   mem_limit: 384m
@@ -18,8 +18,9 @@ x-local-projection: &local-projection
 services:
   mysql:
     cpus: 1.5
-    mem_limit: 896m
-    command: [--character-set-server=utf8mb4, --collation-server=utf8mb4_0900_as_cs, --innodb-buffer-pool-size=256M, --max-connections=96]
+    # 保留批量恢复瞬时空间。R81 导入曾触及 896 MiB，并出现 redo 等待。
+    mem_limit: 1280m
+    command: [--character-set-server=utf8mb4, --collation-server=utf8mb4_0900_as_cs, --innodb-buffer-pool-size=192M, --innodb-redo-log-capacity=512M, --temptable-max-ram=128M, --max-connections=80]
   redis:
     cpus: 0.75
     mem_limit: 192m
