@@ -662,12 +662,18 @@ WHERE g.app_name='{XXL_GROUP}' AND g.address_type=1 AND g.address_list='{XXL_ADD
                         "-t", "bizatlas-v2-acceptance/rocketmq:5.5.1", str(work), timeout=600)
             search = V2 / "elasticsearch"
             search_build = search
+            search_options = []
             if smartcn:
                 search_build = work / "search-plugin"
                 search_build.mkdir()
-                shutil.copyfile(smartcn, search_build / "analysis-smartcn.zip")
+                search_build.chmod(0o755)
+                archive_path = search_build / "analysis-smartcn.zip"
+                shutil.copyfile(smartcn, archive_path)
+                archive_path.chmod(0o644)
+                search_options = ["--build-arg", "SMARTCN_OFFLINE=1"]
             self.docker("build", "--platform", platform_name, "-f", str(search / "Dockerfile"),
-                        "-t", "bizatlas-v2-acceptance/elasticsearch:9.4.8-smartcn", str(search_build), timeout=900)
+                        "-t", "bizatlas-v2-acceptance/elasticsearch:9.4.8-smartcn", *search_options,
+                        str(search_build), timeout=900)
         for component, image in (("rocketmq", "bizatlas-v2-acceptance/rocketmq:5.5.1"),
                                  ("elasticsearch", "bizatlas-v2-acceptance/elasticsearch:9.4.8-smartcn")):
             inspected = json.loads(self.docker("image", "inspect", image, capture=True).stdout)[0]
