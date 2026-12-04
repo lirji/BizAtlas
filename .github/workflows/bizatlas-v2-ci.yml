@@ -77,6 +77,12 @@ jobs:
         run: |
           java scripts/JavaErrorGovernance.java .
           mvn -B -ntp -f v2/pom.xml verify org.cyclonedx:cyclonedx-maven-plugin:2.9.3:makeAggregateBom -DincludeTestScope=false
+      - name: Verify acceptance tooling and STDIO identity
+        run: |
+          python3 -m unittest discover -s v2/scripts/tests
+          python3 v2/scripts/smoke-mcp-identity.py --output "$RUNNER_TEMP/bizatlas-v2-mcp-identity.json"
+          javac --release 21 -d "$RUNNER_TEMP/bizatlas-v2-relay" v2/runtime/acceptance/RehearsalRelay{,Check}.java
+          java -cp "$RUNNER_TEMP/bizatlas-v2-relay" RehearsalRelayCheck
       - name: Scan runtime dependencies
         run: |
           curl --fail --silent --show-error --location --retry 2 --max-time 60 \
