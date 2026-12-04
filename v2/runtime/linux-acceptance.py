@@ -236,7 +236,10 @@ class Window:
                 used.add(published)
         details = {"compose": planned, "candidateMemoryLimitBytes": budget, "scope": "compose-plan" if static else "linux-host"}
         if not static:
-            self.host_budget(details, violations, budget, used)
+            try:
+                self.host_budget(details, violations, budget, used)
+            except (OSError, subprocess.SubprocessError) as failure:
+                violations.append({"check": "dockerPreflightUnavailable", "errorType": type(failure).__name__})
         details.update(passed=not violations, violations=violations)
         self.receipt("static" if static else "preflight", details)
         if require_pass and violations:
@@ -244,23 +247,30 @@ class Window:
         return not violations
 
     def host_budget(self, details, violations, budget, ports):
-        info = json.loads(self.docker("info", "--format", "{{json .}}", capture=True).stdout)
-        current = self.guarded_services()
-        initial = {value["Id"] for value in current.values() if value["State"]["Running"]}
-        all_running = set(self.docker("ps", "-q", "--no-trunc", capture=True).stdout.decode().split())
-        others = dict.fromkeys(all_running - initial)
-        used = sum(row["workingSetBytes"] for row in SAMPLE["usage"](others).values())
+        info = json.loads(self.docker("info", "--format", "{{json .}}", capture=True, timeout=20).stdout)
         reserve = 1792 * 1024 ** 2
         memory = info["MemTotal"]
-        cpu = info["NCPU"]
-        details.update(dockerMemoryBytes=memory, dockerCpus=cpu, reserveBytes=reserve, otherWorkingSetBytes=used)
-        if budget + reserve + used > memory:
-            violations.append({"check": "dockerMemory", "shortfallBytes": budget + reserve + used - memory})
+        cpu = min(info["NCPU"], len(os.sched_getaffinity(0))) if hasattr(os, "sched_getaffinity") else info["NCPU"]
+        details.update(dockerMemoryBytes=memory, dockerCpus=cpu, reserveBytes=reserve)
+        minimum = budget + reserve
+        if minimum > memory:
+            violations.append({"check": "dockerMemoryLowerBound", "shortfallBytes": minimum - memory})
         if cpu < 8:
             violations.append({"check": "dockerCpus", "required": 8, "available": cpu})
         if sys.platform != "linux":
             violations.append({"check": "hostOS", "required": "linux"})
+        if violations:
+            # 仅候选下界已超限时不采样其他项目的实时容器，避免干扰共享实例。
+            details["otherWorkingSetSampled"] = False
             return
+        current = self.guarded_services()
+        initial = {value["Id"] for value in current.values() if value["State"]["Running"]}
+        all_running = set(self.docker("ps", "-q", "--no-trunc", capture=True, timeout=20).stdout.decode().split())
+        others = dict.fromkeys(all_running - initial)
+        used = sum(row["workingSetBytes"] for row in SAMPLE["usage"](others).values())
+        details.update(otherWorkingSetBytes=used, otherWorkingSetSampled=True)
+        if minimum + used > memory:
+            violations.append({"check": "dockerMemory", "shortfallBytes": minimum + used - memory})
         context = self.docker("context", "show", capture=True).stdout.decode().strip()
         endpoint = self.docker("context", "inspect", context, "--format", "{{.Endpoints.docker.Host}}",
                                capture=True).stdout.decode().strip()
@@ -546,12 +556,17 @@ WHERE NOT EXISTS (SELECT 1 FROM xxl_job_group WHERE app_name='bizatlas-v2-projec
                      "authority", "authority-replica", timeout=330)
 
     def health(self):
+        self.require_assets()
+        self.require_images()
         containers = self.guarded_services()
+        approved = json.loads(self.freeze_manifest.read_text())["localImageIds"]
         checks = {}
-        for name in self.config["services"]:
+        for name, service in self.config["services"].items():
             item = containers.get(name)
             if not item or not item["State"]["Running"] or item["State"]["OOMKilled"]:
                 checks[name] = "unavailable"
+            elif item["Image"] != approved.get(service["image"]):
+                checks[name] = "image-drift"
             elif name in HEALTH_HTTP:
                 call = subprocess.run(["docker", "exec", containers["web"]["Id"], "wget", "-T", "4",
                                        "-q", "-O", "/dev/null", HEALTH_HTTP[name]], timeout=8, check=False) if "web" in containers else None
