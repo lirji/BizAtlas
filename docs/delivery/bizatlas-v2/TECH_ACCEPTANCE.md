@@ -12,6 +12,8 @@ XXL-JOB 3.5.0 已通过 7 项 Maven 验证，包括实际 MySQL 的分片领取�
 
 冻结应用候选 `7f972f0` 含十个 JAR 与 35 个 Web 文件。十个 `linux/arm64` 应用镜像均实测 OpenJDK 21.0.13.1，容器内 JAR SHA-256 与冻结清单一致。SmartCN ZIP 与官方 SHA-512 一致。专用 MySQL、Redis、Elasticsearch、Neo4j、RocketMQ NameServer 和 Broker、MinIO、Nacos 已实测就绪，Keycloak 回环发行者已独立回读。实际初始化核对了 Nacos namespace、两个四队列 RocketMQ 主题、对象桶、投影映射与两项暂停的对账作业。主窗口证据为 `isolated/evidence-retry/images-*.json`、`configure-*.json` 和 `isolated/jvm-container-evidence.jsonl`。SmartCN 在线下载和 OCI 解包中断原始日志保留，续建选用同一候选并重新读取容器内实际 JAR。
 
+验收配置候选 `dec4535` 复用了同一编译制品，补齐 XXL-JOB 3.5.0 应用名探针，21 个必要容器的就绪探针及实际镜像身份全部通过。R81 全文 2,327 条、目录 175 条，初始图谱 9 节点与 8 关系，32 个登记对象共 3,309,289 字节按摘要导入。本机隔离 ES 的构拟档为 2,327 项和 3,491 项，每项三版，4 客户端直连 P95 为 71.05 和 86.99 ms。浏览器使用该候选的 V2 同源入口，在 1280/390 像素使用两类构拟身份取得账号 HTTP 200，每档成功加载 25 项静态资源。Node.js、Vite、npm、PostCSS 的本地制品范围达到 L5，技术总数为 13/52。对应回执为 `health-20261204T140925597007.json`、`local-growth.jsonl`、`browser-xxl-health-candidate.json`。
+
 现行目标为 MacBook Pro M1 Max 32 GB 与本机 Docker 的 `linux/arm64` 必要业务拓扑。独立 Linux、28 容器同时运行、两小时及五万知识容量的原规程和失败回执保留在企业级扩展。当前以真实发行、合理增长样本、30–60 分钟本地混合业务和实际故障恢复判定适用技术。 [调整前后对照及运行方法](CAPACITY_VERIFICATION.md#本地目标环境与容量验收)
 
 每次由主线核对候选 Git、镜像和冻结数据摘要，再按 T1–T4 合并同一证据。优先独立验证 XXL-JOB 的业务接入、分片、重试和续办，再调度本机分组及必要全拓扑。基础健康只证明实际运行，L5 同时需要该技术所服务的真实业务、权限、失败及恢复结果与适用的性能指标。按总账逐行注明已运行的 Compose 项目、服务和角色。涉真实业务、独立评审或模型外发的条件由既有签收入口继续核验。 [逐项矩阵](TECH_STACK.md#剩余技术验收分类) · [业务方签收](PROGRESS_STATE.md#独立验收的业务方操作清单)

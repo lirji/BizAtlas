@@ -23,11 +23,11 @@
 | 实际采用、已引入依赖或配置 | 52 | L1+，其中仅 L1 为 0 |
 | 连接已验 | 52 | L3+ |
 | 真实业务或工程职责已接入 | 50 | L4+ |
-| 完整改造已验 | 12 | L5+ |
+| 完整改造已验 | 13 | L5+ |
 | V2 正式运行 | 0 | L6 |
 | 尚未建设 | 0 | L0 |
 | 被替代或取消 | 7 | 替代 6，取消 1，独立于分母 |
-| 当前待验或待建设 | 40 | L0–L4，明细逐行记录限制与后续 |
+| 当前待验或待建设 | 39 | L0–L4，明细逐行记录限制与后续 |
 
 | 分类 | L0 | L1 | L2 | L3 | L4 | L5 | L6 | 合计 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -39,9 +39,9 @@
 | 身份与资源 | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 3 |
 | AI 与工具 | 0 | 0 | 0 | 2 | 3 | 1 | 0 | 6 |
 | 可观测性 | 0 | 0 | 0 | 0 | 7 | 0 | 0 | 7 |
-| 前端与部署 | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 4 |
+| 前端与部署 | 0 | 0 | 0 | 0 | 3 | 1 | 0 | 4 |
 | 测试与交付 | 0 | 0 | 0 | 0 | 2 | 5 | 0 | 7 |
-| 合计 | 0 | 0 | 0 | 2 | 38 | 12 | 0 | 52 |
+| 合计 | 0 | 0 | 0 | 2 | 37 | 13 | 0 | 52 |
 <!-- technology-summary:end -->
 
 历史分母从 54 项（L3 一项、L4 四十七项、L5 六项）调整为当前 52 项。Ollama 和本机独立重排从活跃分母移出，百炼目录向量替代原 Nomic 对应维护行。Flyway 逐库验证达到 L5。正式运行继续沿本地拓扑、容量及全部切换门禁。 [逐库验收](TECH_ACCEPTANCE.md#flyway-逐库迁移与回读)
@@ -140,7 +140,7 @@ MCP SDK、Neo4j、Elasticsearch、MySQL、HTTP 客户端及 JSON 契约补充了
 | 可观测性 | Tempo | 共享 3.0.0 | 无此服务链路 | 复用 | L4 | 通过 Trace ID 定位 Gateway 与 Catalog 故障 | 基座 | Gateway/Catalog 插桩 | 基座 Compose、V2 OTLP 配置 | [完整父子 Span][obs] | HTTP 到 MQ 路径待验证 | 消息传播、断链恢复与安全字段 |
 | 前端与部署 | React / TypeScript / Ant Design / Design System | React 19.3.1，TS 6.0.3，AntD 6.7.2 | 日常 UI | 复用目录预览及知识管理 | L4 | 用户导航、精确目录、草稿编辑与审核 | Web | `frontend/src/v2-reference-preview.tsx`、`frontend/src/styles/tokens.css` | `frontend/package-lock.json`、主题 | [预览浏览器][runtime] · [设计系统](../../design-system/README.md) | 角色和写页面迁移不足 | 通用设计与完整业务回归 |
 | 前端与部署 | TanStack Query / React Router | 5.108.4 / 7.18.7 | 日常导航与请求 | 复用 | L4 | 会话读写状态、失权恢复与页面路由 | Web | `frontend/src/main.tsx`、`v2-reference-preview.tsx` | `frontend/package.json`、锁文件 | [授权和窄屏回归][runtime] | 业务用例页面未齐 | 全角色导航、过期授权和重试契约 |
-| 前端与部署 | Node.js / Vite / npm / PostCSS | 本机 Node 24.12.0、npm 11.6.2，Vite 8.4.0，PostCSS 8.5.34 | 日常 Web 构建 | 复用并加预览开关 | L4 | 生成共享 Web 应用与开发代理 | Web、V1 CI | `frontend/vite.config.ts`、`frontend/scripts/` | package/lock、V1 CI Node 24 | [V1 日常与 V2 预览][runtime] | V2 入口仍为预览 | 独立打包与生产运行验收 |
+| 前端与部署 | Node.js / Vite / npm / PostCSS | 本机 Node 24.12.0、npm 11.6.2，Vite 8.4.0，PostCSS 8.5.34 | 日常 Web 构建 | 复用并加预览开关 | L5 | 生成共享 Web 应用与开发代理 | Web、V1 CI | `frontend/vite.config.ts`、`frontend/scripts/` | package/lock、V1 CI Node 24 | [Mac + Docker 锁版制品与同源验证](TECH_ACCEPTANCE.md#本地目标验收与签收) | 冻结 35 个 Web 文件，实测 nginx 静态部署和两个视口各 25 个资源、同源账号 HTTP 200 | 后续 Web 构建或入口变化按同一范围复验 |
 | 前端与部署 | Docker / Docker Compose / OCI | 本机 Desktop Engine 29.8.2、Compose 5.5.1，Temurin 固定 digest | MySQL 编排，Java 和 Web 本机 | 独立 Compose | L4 | 依赖隔离、非 root 运行与 JAR 摘要核验 | Runtime | `v2/runtime/Dockerfile`、`build-runtime-image.py` | 根和 `v2` 的 Compose、`.env.example` | [本地 ARM64 制品和运行](TECH_ACCEPTANCE.md#本地目标验收与签收) | CI 有十个 AMD64 制品，独立本机有十个 ARM64 应用制品。XXL-JOB Admin 有固定 amd64 例外 | 必要业务全链、资源限制、灾备及 30–60 分钟混合稳态 |
 | 测试与交付 | JUnit Jupiter | 6.0.3 | HTTP、业务测试 | 继承并增加搜索 HTTP 回归 | L5 | 核对后备候选、策略变化及零候选验权 | Search、Authority、测试 | `PublishedKnowledgeSearchTest`、`AuthorityBoundariesTest` | 模块 POM / Surefire | [搜索回归][search] · [CI][v2-ci] | 实际服务仍需另行联调 | 随用例保持回归覆盖 |
 | 测试与交付 | Testcontainers MySQL | 2.0.5、MySQL 8.4.11 | V1 CI 独立 MySQL | V2 对账测试新增 | L5 | 从旧 Schema 升级、租约争用与持久化 | Task 测试 | `ReconciliationMysqlTest` | `v2/projection-reconciliation/pom.xml` | [真实容器回执][events] · [CI][v2-ci] | 当前覆盖对账模块 | 扩及核心治理等关键事务 |
@@ -194,7 +194,7 @@ MCP SDK、Neo4j、Elasticsearch、MySQL、HTTP 客户端及 JSON 契约补充了
 | Tempo | 完整容器拓扑 | 分组 | 真实 HTTP 到消息的 Span、传播、安全字段和故障恢复 | — | 多节点观测容量 |
 | React / TypeScript / Ant Design / Design System | 真实资料或独立评审 | 必要全拓扑 | 同一候选各角色、知识任务和系统 UI 的正式浏览器回归 | 独立角色和业务签收 | — |
 | TanStack Query / React Router | 真实资料或独立评审 | 必要全拓扑 | 各角色授权过期、重授权、失败重试、历史深链和真实入口导航 | 独立角色和业务签收 | — |
-| Node.js / Vite / npm / PostCSS | 完整容器拓扑 | 必要全拓扑 | 锁版独立 Web 制品、静态部署、同源及资源浏览器回读 | — | 其他架构制品 |
+| Node.js / Vite / npm / PostCSS | 完整容器拓扑 | 必要全拓扑 | 锁版独立 Web 制品、静态部署、同源及资源浏览器回读。本轮已在 Mac + Docker 通过 L5 | — | 其他架构制品 |
 | Docker / Docker Compose / OCI | 两小时混合负载及容量 | 必要全拓扑 | 本地 ARM64 冻结制品、必要服务、硬限额、混合运行及同机异项目灾备 | — | 专用 Linux、28 容器、120 分钟及 HA |
 | Playwright / Chromium | 真实资料或独立评审 | 必要全拓扑 | 当前正式候选完整业务、角色、恢复和回退浏览器回归 | 真实角色签收 | — |
 | Python 评测与容量工具 | 两小时混合负载及容量 | 必要全拓扑 | 本地长时采样、故障矩阵和同路径 V1 对照，评测工具实际读取冻结独立输入 | 独立评测输入 | 五万项、大并发及 120 分钟采样 |

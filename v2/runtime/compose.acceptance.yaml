@@ -26,6 +26,10 @@ x-discovery: &discovery
   BIZATLAS_V2_NACOS_USER: nacos
   BIZATLAS_V2_NACOS_PASSWORD: ${ACCEPTANCE_NACOS_ADMIN_PASSWORD:?需要隔离配置中心凭据}
 
+x-reference-discovery: &reference-discovery
+  <<: [*identity, *discovery]
+  SPRING_PROFILES_ACTIVE: nacos
+
 x-frozen-bind: &frozen-bind
   type: bind
   read_only: true
@@ -405,7 +409,7 @@ services:
     mem_limit: 640m
     image: bizatlas-v2-acceptance/search-service:${ACCEPTANCE_IMAGE_TAG:-unprepared}
     environment:
-      <<: *identity
+      <<: *reference-discovery
       ACCEPTANCE_ROLE: search
       BIZATLAS_V2_SEARCH_SEED: /run/bizatlas/search.json
       BIZATLAS_V2_SEARCH_PROVIDER: elasticsearch
@@ -427,6 +431,7 @@ services:
     depends_on:
       authority: {condition: service_healthy}
       elasticsearch: {condition: service_healthy}
+      nacos: {condition: service_healthy}
     healthcheck:
       test: [CMD, curl, -fsS, --max-time, '3', http://127.0.0.1:18813/actuator/health/readiness]
       interval: 8s
@@ -440,7 +445,7 @@ services:
     image: bizatlas-v2-acceptance/graph-projection:${ACCEPTANCE_IMAGE_TAG:-unprepared}
     command: [serve]
     environment:
-      <<: *identity
+      <<: *reference-discovery
       ACCEPTANCE_ROLE: graph
       BIZATLAS_V2_NEO4J_URI: bolt://127.0.0.1:17687
       BIZATLAS_V2_NEO4J_PASSWORD: ${ACCEPTANCE_NEO4J_PASSWORD:?需要隔离图谱凭据}
@@ -458,6 +463,7 @@ services:
     depends_on:
       authority: {condition: service_healthy}
       neo4j: {condition: service_healthy}
+      nacos: {condition: service_healthy}
     healthcheck:
       test: [CMD, curl, -fsS, --max-time, '3', http://127.0.0.1:18818/actuator/health/readiness]
       interval: 8s
@@ -470,7 +476,7 @@ services:
     image: bizatlas-v2-acceptance/resource-projection:${ACCEPTANCE_IMAGE_TAG:-unprepared}
     command: [serve]
     environment:
-      <<: *identity
+      <<: *reference-discovery
       ACCEPTANCE_ROLE: resource
       BIZATLAS_V2_RESOURCE_MANIFEST: /run/bizatlas/media/manifest.json
       BIZATLAS_V2_RESOURCE_MANIFEST_SHA256: ${ACCEPTANCE_MEDIA_SHA256:?需要冻结素材摘要}
@@ -486,6 +492,7 @@ services:
     depends_on:
       authority: {condition: service_healthy}
       minio: {condition: service_started}
+      nacos: {condition: service_healthy}
     healthcheck:
       test: [CMD, curl, -fsS, --max-time, '3', http://127.0.0.1:18820/actuator/health/readiness]
       interval: 8s
@@ -498,7 +505,7 @@ services:
     image: bizatlas-v2-acceptance/assistant-service:${ACCEPTANCE_IMAGE_TAG:-unprepared}
     command: [serve]
     environment:
-      <<: *identity
+      <<: *reference-discovery
       ACCEPTANCE_ROLE: assistant
       BIZATLAS_V2_ASSISTANT_HISTORY_ENABLED: "true"
       BIZATLAS_V2_ASSISTANT_HISTORY_WRITE_ENABLED: "true"
@@ -510,6 +517,7 @@ services:
     depends_on:
       mysql: {condition: service_healthy}
       authority: {condition: service_healthy}
+      nacos: {condition: service_healthy}
     healthcheck:
       test: [CMD, curl, -fsS, --max-time, '3', http://127.0.0.1:18825/actuator/health/readiness]
       interval: 8s
