@@ -32,3 +32,9 @@ java -jar /path/to/resource-projection.jar verify-manifest /path/to/new-r81-medi
 切换到专用恢复桶后，用 `import-manifest` 读取备份目录，再运行 `verify-manifest`。迁移沿冻结清单去重，已存在的地址按原摘要校验。回灌先校验整个本地包，拒绝缺件和错摘要。存储中途失败时保留已校验的同摘要对象，修复故障后可原参数重跑。完成回执仅在整批验证通过后输出对象数、字节总量及清单摘要。
 
 在核过发行 SHA-256 的 MinIO `RELEASE.2025-09-07T16-13-09Z` 回环进程建立三个专用版本化桶。R81 阅读集合中 32 个精确引用、32 个对象、3,309,289 字节全部导入、备份和回灌。重复回灌后原桶和恢复桶各有 32 个对象版本，坏清单及不完整本地包均未写入任何对象，既有错误媒体类型拒绝覆写。恢复导入约 1.15 秒，逐件复核约 1.14 秒，均为本机 32 张 PNG 的命令耗时。整体灾备和技术总账中的其他媒体格式继续按原门槛验收。原始回执为 `.runtime/bizatlas-v2/parallel-closure/media-32d103c0/receipt.json`。
+
+## 本机隔离恢复后的 PNG 权限与可用性
+
+Mac + Docker 候选 `cd481ed` 在隔离项目 `bizatlas-v2-acceptance-macrecovery` 使用实际导出备份恢复新桶。经 21 个必要容器的同一候选入口回读 R81 的 32 个 PNG 原图，逐件字节和 SHA-256 一致。实际资源网关对缺少凭据、缺少素材作用域和错误版本依次返回 401、403、404。使用同一读者令牌验证撤权为 403，恢复授权后以 `no-store` 返回精确原图。模拟对象服务中断返回 503，复启同一桶后按原 SHA-256 回读。该 L5 适用于已登记 PNG 和本机单桶业务，新接入格式及多节点部署各按其验收范围登记。
+
+回执位于 `.runtime/bizatlas-v2/local-target-acceptance/isolated/recovery-final/evidence/`，包括 `restored-business-verified.json`、`restored-media-permissions.json` 和 `window.json`。 [技术分级](TECH_STACK.md#技术栈明细) · [本机整套恢复](TECH_ACCEPTANCE.md#本地目标验收与签收)

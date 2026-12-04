@@ -23,11 +23,11 @@
 | 实际采用、已引入依赖或配置 | 52 | L1+，其中仅 L1 为 0 |
 | 连接已验 | 52 | L3+ |
 | 真实业务或工程职责已接入 | 50 | L4+ |
-| 完整改造已验 | 13 | L5+ |
+| 完整改造已验 | 14 | L5+ |
 | V2 正式运行 | 0 | L6 |
 | 尚未建设 | 0 | L0 |
 | 被替代或取消 | 7 | 替代 6，取消 1，独立于分母 |
-| 当前待验或待建设 | 39 | L0–L4，明细逐行记录限制与后续 |
+| 当前待验或待建设 | 38 | L0–L4，明细逐行记录限制与后续 |
 
 | 分类 | L0 | L1 | L2 | L3 | L4 | L5 | L6 | 合计 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -36,17 +36,17 @@
 | 数据与缓存 | 0 | 0 | 0 | 0 | 5 | 1 | 0 | 6 |
 | 搜索与图谱 | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 3 |
 | 消息与任务 | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 2 |
-| 身份与资源 | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 3 |
+| 身份与资源 | 0 | 0 | 0 | 0 | 2 | 1 | 0 | 3 |
 | AI 与工具 | 0 | 0 | 0 | 2 | 3 | 1 | 0 | 6 |
 | 可观测性 | 0 | 0 | 0 | 0 | 7 | 0 | 0 | 7 |
 | 前端与部署 | 0 | 0 | 0 | 0 | 3 | 1 | 0 | 4 |
 | 测试与交付 | 0 | 0 | 0 | 0 | 2 | 5 | 0 | 7 |
-| 合计 | 0 | 0 | 0 | 2 | 37 | 13 | 0 | 52 |
+| 合计 | 0 | 0 | 0 | 2 | 36 | 14 | 0 | 52 |
 <!-- technology-summary:end -->
 
 历史分母从 54 项（L3 一项、L4 四十七项、L5 六项）调整为当前 52 项。Ollama 和本机独立重排从活跃分母移出，百炼目录向量替代原 Nomic 对应维护行。Flyway 逐库验证达到 L5。正式运行继续沿本地拓扑、容量及全部切换门禁。 [逐库验收](TECH_ACCEPTANCE.md#flyway-逐库迁移与回读)
 
-图片替换补齐 MySQL 快照、并发写及许可冲突的证据。S3 原件完成独立对象恢复和权限复验，等级继续沿完整拓扑、容量与灾备条件验收。 [媒体验收](LOCAL_RUNTIME.md#图片替换与发行验收)
+图片替换已验证 MySQL 快照、并发写和许可冲突。当前本机 R81 登记的 PNG 原件已通过独立桶恢复、同源权限复验及存储中断恢复，S3 / MinIO / AWS SDK v2 达到本地 PNG 业务范围 L5。 [媒体验收](RESOURCE_VERIFICATION.md#本机隔离恢复后的-png-权限与可用性)
 
 知识版本修订补齐 MySQL 和 MyBatis 的双库精确基准、幂等、竞争发行，及 HTTP 客户端完整响应超时和依赖恢复证据。等级继续按各单元容量及运行拓扑验收。 [修订验收](LOCAL_RUNTIME.md#从已发行知识起草)
 
@@ -124,7 +124,7 @@ MCP SDK、Neo4j、Elasticsearch、MySQL、HTTP 客户端及 JSON 契约补充了
 | 消息与任务 | XXL-JOB | 3.5.0 | 人工建设任务与进程内执行 | 新增 | L4 | 对账调度、分片投递与消费 | Projection Reconciliation | `ReconciliationScheduler`、`ReconciliationStore` | `v2/projection-reconciliation/src/main/resources/application.yml`、`v2/runtime/linux-acceptance.py` | [历史 Admin、注册和回调][events] · [本机单双执行器实测](TECH_ACCEPTANCE.md#本地目标验收与签收) | 真实 MySQL 通过分片领取、租约续办和缩容。单双执行器有 Admin 回调，双执行器故障后缩容，Broker 消费后两条请求均精确对账 | 在线混合负载隔离，接齐重建、导入、质量及补偿的授权入口 |
 | 身份与资源 | Keycloak / OAuth2 / OIDC | Keycloak 26.8.2；OAuth2/OIDC 为协议 | 平台本地登录 | 新增独立签发 | L4 | 浏览器登录、PKCE、注销、JWT 权限 | Keycloak、Gateway、Authority | `BrowserPreviewSecurity`、`IdentityBindings` | `v2/compose.yaml`、网关配置、身份绑定迁移 | [真实身份回执][runtime] | 多实例会话和组织目录待验 | 主体迁移、全角色及故障恢复 |
 | 身份与资源 | Spring Security | V1 7.1.3，V2 7.0.9 | 平台会话与角色 | OAuth2 客户端、资源服务器及 scope | L4 | 各服务复验 JWT，权威校验空间和用途 | Gateway、业务 HTTP | `GatewaySecurity`、`AuthorityApi`、各应用安全链 | V1/V2 POM、模块 YAML | [认证、失权与授权][foundation] · [权威契约][contracts] | 部分写服务未进统一浏览器链路 | 全角色、跨服务身份和撤回回归 |
-| 身份与资源 | S3 / MinIO / AWS SDK v2 | MinIO RELEASE.2025-09-07T16-13-09Z，SDK 2.59.11 | 原有存储方式和 HTTP 原图 | 新增 S3 适配 | L4 | 原图摘要、条件写与受控回读 | Resource | `S3StorageProvider`、`LocalStorageProvider`、`ResourceAccess` | `v2/.env.example`、资源运行配置 | [MinIO 精确原图与撤回][resource] · [冻结发行素材回灌](RESOURCE_VERIFICATION.md#冻结发行的整批素材迁移) | R81 32 张 PNG 已整批导入、备份和核账回灌，已验作者 PNG 上传 | 其他媒体格式及目标全拓扑素材恢复 |
+| 身份与资源 | S3 / MinIO / AWS SDK v2 | MinIO RELEASE.2025-09-07T16-13-09Z，SDK 2.59.11 | 原有存储方式和 HTTP 原图 | 新增 S3 适配 | L5 | 原图摘要、条件写与受控回读 | Resource | `S3StorageProvider`、`LocalStorageProvider`、`ResourceAccess` | `v2/.env.example`、资源运行配置 | [MinIO 精确原图与撤回][resource] · [本机全拓扑恢复](RESOURCE_VERIFICATION.md#本机隔离恢复后的-png-权限与可用性) | 本机 R81 32 个 PNG 精确回读、新桶恢复、当前权限、失败处置和恢复已验 | 新接入媒体格式和企业对象存储扩展依各自范围验收 |
 | AI 与工具 | Spring AI | 2.0.3 | 供应商独立适配 | Assistant 统一 DeepSeek 与 MCP | L4 | 参考问答、候选草稿、工具调度 | AI | `AssistantModel`、`AssistantReadTools`、`McpStdioRuntime` | `v2/pom.xml`、`v2/.env.example` | [适配与运行][ai] | 目前只有构拟数据完成新版供应商验证 | 获准业务样本、成本和恢复演练 |
 | AI 与工具 | DeepSeek | Spring AI DeepSeek 2.0.3，已验 `deepseek-flash` | V1 供应商适配 | V2 唯一生成模型，Assistant 统一访问 | L3 | 参考问答、结构化解释、工作台草稿及只读工具选择 | AI | `DeepSeekAssistantModel`、`AssistantDraftCandidateApi` | `v2/.env.example`、环境凭据和当前 scope | [构拟普通、流式和候选草稿](ASSISTANT_VERIFICATION.md#deepseek-统一运行与候选草稿) | 费用为估算，证据为构拟 | 获准真实业务质量、账单和压力验证 |
 | AI 与工具 | Embedding / 百炼 | `text-embedding-v4`，1024 维 | 无独立向量目录路径 | 按独立用途授权，默认关闭 | L3 | 为目录补充语义召回 | Search | `ReferenceEmbedding`、`ElasticsearchReferenceSearch`、重建脚本 | Search YAML、`DASHSCOPE_API_KEY` | [构拟连通](SEARCH_VERIFICATION.md#百炼目录向量与部署条件) | 已完成单条请求，业务目录及全文尚未实测 | 独立授权后同快照验质量、费用和回退 |
@@ -179,7 +179,7 @@ MCP SDK、Neo4j、Elasticsearch、MySQL、HTTP 客户端及 JSON 契约补充了
 | XXL-JOB | 当前环境独立验收 | 分组 | Admin、真正的业务执行器及其权威依赖，补重建、导入、质量与补偿，实核分片、领取、重试、续办和在线负载隔离 | — | 多节点调度容量 |
 | Keycloak / OAuth2 / OIDC | 真实资料或独立评审 | 必要全拓扑 | 真实映射及全角色浏览器，另开双 Gateway 分组核多应用会话、身份服务恢复与原身份回读 | 具名团队主体映射 | 身份集群及 HA |
 | Spring Security | 真实资料或独立评审 | 必要全拓扑 | 全角色写、精确历史、当前授权、撤回与跨服务拒绝的同候选回归 | 具名团队主体映射和业务签收 | 多节点大并发授权 |
-| S3 / MinIO / AWS SDK v2 | 完整容器拓扑 | 必要全拓扑 | 所有已登记格式与实际权限下的字节回读及独立恢复，分组对账后在完整候选确认可用 | 获准的真实媒体及许可清单 | 多节点媒体容量和 HA |
+| S3 / MinIO / AWS SDK v2 | 完整容器拓扑 | 必要全拓扑 | 本轮已达本地 L5，适用 R81 已登记且受控披露的 PNG 原图，已在完整候选复验独立恢复、精确内容、撤权和故障恢复 | 新媒体与其他用途继续核对许可 | 多节点媒体容量和 HA |
 | Spring AI | 外部模型授权 | 必要全拓扑 | 受控模型全链路覆盖工具隔离、故障降级，获准窗口验证代表题、实际调用与成本 | 独立评审、真实样本和外部模型授权 | 获准后供应商大并发 |
 | DeepSeek | 外部模型授权 | 必要全拓扑 | 获准代表题、真实账单、失败降级、请求预算及会话功能，结合客户端响应与持久一致性 | 独立评审、真实样本和供应商授权 | 获准后供应商大并发 |
 | Embedding / 百炼 | 外部模型授权 | 分组 | 限定字段、用途和区域后跑同快照质量与费用、索引指纹、分组恢复及正式候选回退 | 独立评审、真实样本和供应商授权 | 获准后大规模向量索引 |
