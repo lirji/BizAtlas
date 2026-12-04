@@ -51,10 +51,11 @@ class LinuxWindowTest(unittest.TestCase):
         valid = {"sequence": 81, "evidence": ["one"], "model": None}
 
         def sse(answer, error=False):
-            body = f'event:progress\r\ndata:"READING"\r\n\r\nevent:answer\r\ndata:{json.dumps(answer)}\r\n\r\n'
+            body = f'event:progress\r\ndata:SEARCHING\r\n\r\nevent:answer\r\ndata:{json.dumps(answer)}\r\n\r\n'
             return (body + ('event:error\ndata:{}\n\n' if error else '')).encode()
 
         self.assertTrue(load.assistant_answer(sse(valid)))
+        self.assertFalse(load.assistant_answer(sse(valid).replace(b"SEARCHING", b"")))
         self.assertFalse(load.assistant_answer(sse(valid | {"model": {"provider": "external"}})))
         self.assertFalse(load.assistant_answer(sse(valid, error=True)))
         self.assertFalse(load.assistant_answer(sse(valid | {"evidence": []})))

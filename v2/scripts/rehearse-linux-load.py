@@ -174,9 +174,10 @@ def assistant_answer(raw):
         name = next((line[6:].strip() for line in block.splitlines() if line.startswith("event:")), "")
         if name:
             data = "\n".join(line[5:].strip() for line in block.splitlines() if line.startswith("data:"))
-            events.append((name, json.loads(data)))
+            # 网关透传纯文本进度阶段，最终答案才按 JSON 契约检查。
+            events.append((name, json.loads(data) if name == "answer" else data))
     answers = [payload for name, payload in events if name == "answer"]
-    return (len(answers) == 1 and any(name == "progress" for name, _ in events)
+    return (len(answers) == 1 and any(name == "progress" and payload for name, payload in events)
             and not any(name == "error" for name, _ in events)
             and answers[0]["sequence"] == 81 and bool(answers[0]["evidence"])
             and answers[0].get("model") is None)
