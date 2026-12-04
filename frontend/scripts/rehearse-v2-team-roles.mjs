@@ -78,10 +78,25 @@ try {
   }
 
   async function select(page, label, option) {
-    await page.getByLabel(label, { exact: true }).click();
-    // 虚拟下拉的可访问选项可能隐藏，点击当前打开菜单中的可见选项。
-    await page.locator(".ant-select-dropdown:not(.ant-select-dropdown-hidden)")
-      .getByText(option, { exact: true }).click();
+    const field = page.getByLabel(label, { exact: true });
+    // 窄屏表单下方的弹层可能超出视窗，先把控件滚动到可操作位置。
+    await field.evaluate((element) => element.scrollIntoView({ block: "center" }));
+    await field.click();
+    const controls = await field.getAttribute("aria-controls");
+    assert(controls);
+    const popup = page.locator(".ant-select-dropdown").filter({ has: page.locator(`[id="${controls}"]`) });
+    const active = popup.locator(".ant-select-item-option-active").getByText(option, { exact: true });
+    if (await field.isEditable()) {
+      await field.fill(option);
+    } else {
+      // 非搜索下拉用方向键定位。窄屏虚拟列表中的选项可能超出指针可点击区域。
+      for (let step = 0; step < 25 && !(await active.count()); step++) {
+        await field.press("ArrowDown");
+      }
+    }
+    await expect(active).toBeVisible();
+    await field.press("Enter");
+    await expect(field).toHaveAttribute("aria-expanded", "false");
   }
 
   async function prepareDraft(page, title, label) {
@@ -121,7 +136,13 @@ try {
   for (const [role, label, domain] of assignments) {
     await teamPanel.getByLabel("待授权团队账号").fill(credentials[role].username);
     await select(manager, "团队角色", label);
-    await teamPanel.getByLabel("授权领域编码").fill(domain);
+    const domainField = teamPanel.getByLabel("授权领域编码");
+    if (domain === "*") {
+      await expect(domainField).toBeDisabled();
+      await expect(domainField).toHaveValue("*");
+    } else {
+      await domainField.fill(domain);
+    }
     const grant = nextResponse(manager, teamRoles, "PUT");
     await teamPanel.getByRole("button", { name: "授予团队角色" }).click();
     const receipt = await (await checkedResponse(grant, 200, `管理员授予 ${role} ${label} ${domain}`)).json();

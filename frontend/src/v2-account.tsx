@@ -18,7 +18,7 @@ const ROLE_CHANGE = "role";
 const scopeLabels: Record<string, string> = { PERSONAL: "个人空间", [TEAM]: "团队空间", [REFERENCE]: "参考空间" };
 const teamRoleLabels = { ADMIN: "管理员", READER: "读者", EDITOR: "编辑", CONTENT_OWNER: "内容负责人", REVIEWER: "审核员", PUBLISHER: "发行员" };
 const roleLabels: Record<string, string> = { OWNER: "所有者", ...teamRoleLabels };
-const referenceRoles: TeamRole[] = ["CONTENT_OWNER", "REVIEWER", "PUBLISHER"];
+const domainRoles: TeamRole[] = ["CONTENT_OWNER", "REVIEWER", "PUBLISHER"];
 const messages: Record<number, string> = {
   400: "请检查账号或请求参数。",
   401: "请登录以查看账号和空间。",
@@ -183,7 +183,7 @@ function TeamRoleManager({ space }: { space: Workspace }) {
   const save = useAccountCommand<TeamCommand, TeamReceipt>(({ kind, ...body }) => ({ path: kind === ROLE_CHANGE ? roles : members, body }), () => {
     first();
   });
-  const canChooseDomain = role !== ADMIN;
+  const canChooseDomain = domainRoles.includes(role);
   const values = { login: registration.login.trim(), person: registration.person.trim(), subject: registration.subject.trim() };
   const canRegister = Boolean(values.login && values.person && values.subject);
   return <section className="workspace-panel" id="team-role-manager" aria-label={`${space.name}${area}角色`}>
@@ -212,7 +212,7 @@ function TeamRoleManager({ space }: { space: Workspace }) {
         <Input aria-label={`待授权${area}账号`} placeholder="已绑定的 BizAtlas 账号" required maxLength={191} value={login}
           onChange={(event) => setLogin(event.target.value)} />
         <Select<TeamRole> aria-label={`${area}角色`} value={role} onChange={setRole} virtual={false}
-          options={(reference ? referenceRoles : Object.keys(teamRoleLabels) as TeamRole[])
+          options={(reference ? domainRoles : Object.keys(teamRoleLabels) as TeamRole[])
             .map((value) => ({ value, label: teamRoleLabels[value] }))} />
         <Input aria-label="授权领域编码" placeholder={`领域编码，留空表示全${area}`} disabled={!canChooseDomain}
           value={canChooseDomain ? domain : allDomains} maxLength={191} onChange={(event) => setDomain(event.target.value)} />

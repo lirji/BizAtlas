@@ -116,7 +116,7 @@ public class OrganizationAccounts {
         return record(actor, REGISTER, command, hash, workspace, input.login(), role, ALL_DOMAINS, true, grantedNow, epoch);
     }
 
-    /** 团队授权支持精确领域。编辑全空间工作稿只接受全空间编辑或管理员资格。 */
+    /** 只有治理职责支持精确领域，管理员、编辑和读者资格按全空间生效。 */
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public Receipt setRole(IdentitySubject caller, String workspace, UUID command, Grant input) {
         boolean reference = workspace == null;
@@ -139,7 +139,9 @@ public class OrganizationAccounts {
             throw new BusinessException(READER_NOT_FOUND);
         }
         if (actor.accountId() == target.id() && input.role() == Role.ADMIN) throw new BusinessException(FORBIDDEN);
-        if (input.granted() && !ALL_DOMAINS.equals(input.domain()) && !store.hasDomain(actor.workspaceId(), input.domain())) {
+        // 保留历史命令重放和撤销。新增带领域的授权必须对应实际可执行的治理职责。
+        if (input.granted() && !ALL_DOMAINS.equals(input.domain())
+                && (!input.role().isGovernanceDuty() || !store.hasDomain(actor.workspaceId(), input.domain()))) {
             throw new BusinessException(INVALID_REQUEST);
         }
         boolean changed = store.hasRole(actor.workspaceId(), target.id(), input.role().code(), input.domain()) != input.granted();
