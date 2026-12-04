@@ -2,8 +2,6 @@ package bizatlas.v2.authority.infrastructure;
 
 import bizatlas.contract.error.SystemException;
 
-import bizatlas.v2.authority.domain.PublicationErrorCode;
-
 import static java.nio.charset.StandardCharsets.UTF_8;
 
 import bizatlas.v2.authority.application.DecideReview;
@@ -36,6 +34,12 @@ class MySqlGovernance implements GovernanceRepository {
     @Override
     public Administrator administrator(IdentitySubject subject) {
         return mapper.administrator(subject.issuer().getBytes(UTF_8), subject.value().getBytes(UTF_8), ExactKnowledge.WORKSPACE);
+    }
+
+    @Override
+    public Administrator reviewActor(IdentitySubject subject, Long reviewId, ReviewDuty duty, boolean wholeWorkspace) {
+        return mapper.reviewActor(subject.issuer().getBytes(UTF_8), subject.value().getBytes(UTF_8),
+                ExactKnowledge.WORKSPACE, reviewId, duty.codes(), wholeWorkspace);
     }
 
     @Override

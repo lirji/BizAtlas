@@ -1,6 +1,7 @@
 package bizatlas.v2.authority.application;
 
 import bizatlas.contract.error.BusinessException;
+import bizatlas.v2.authority.application.GovernanceRepository.ReviewDuty;
 import bizatlas.v2.authority.domain.PublicationErrorCode;
 
 import java.security.MessageDigest;
@@ -26,7 +27,7 @@ public class WithdrawReview {
     @Transactional(timeout = 8)
     public Receipt execute(IdentitySubject subject, ReviewWithdrawal command) {
         long epoch = store.lockPolicy();
-        var actor = store.administrator(subject);
+        var actor = store.reviewActor(subject, command.reviewId(), ReviewDuty.PUBLISH, false);
         if (actor == null) {
             throw new Rejected(PublicationErrorCode.FORBIDDEN);
         }

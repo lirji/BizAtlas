@@ -5,13 +5,13 @@ import java.util.List;
 /** 账号绑定、角色和审计都由知识权威持有，调用方只保存自己的业务作者映射。 */
 public interface OrganizationAccountStore {
     /** 按验签主体和精确空间确认工作稿编辑资格。 */
-    String productionEditor(byte[] issuer, byte[] subject, String workspace);
+    String productionEditor(byte[] issuer, byte[] subject, String workspace, boolean contentTasks);
 
-    /** 组织写命令限定到有全空间 ADMIN 角色的现存团队。 */
-    Actor teamAdmin(byte[] issuer, byte[] subject, String workspace);
+    /** 按命令所属的空间类型核对全域管理权。 */
+    Actor workspaceAdmin(byte[] issuer, byte[] subject, String workspace, boolean reference);
 
     /** 按授权主键读取当前团队这一页的角色。 */
-    List<RoleRow> roles(long workspace, OrganizationAccounts.RoleCursor cursor, int limit);
+    List<RoleRow> roles(long workspace, OrganizationAccounts.RoleCursor cursor, int limit, boolean reference);
 
     Member member(String login);
     Binding binding(byte[] issuer, byte[] subject);

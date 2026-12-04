@@ -48,6 +48,9 @@ interface Review extends Omit<ReviewEntry, "title"> {
   content: Content;
   reason: string;
   mayApprove: boolean;
+  mayReject: boolean;
+  mayRelease: boolean;
+  mayWithdraw: boolean;
   images: DraftImage[];
   base?: ExactKnowledge;
   published?: ExactKnowledge;
@@ -321,10 +324,11 @@ function ReviewDetail({ review, reload }: { review: Review; reload: () => Promis
       if (choice === "FORMAL_SUBMIT" || choice === "FORMAL_APPROVE") await formal.refetch();
     },
   });
-  const actions: ReviewAction[] = {
-    SUBMITTED: review.mayApprove ? ["APPROVE", "REJECT"] : ["REJECT"],
-    APPROVED: ["RELEASE", "REJECT"], REJECTED: [], RELEASED: ["WITHDRAW"], WITHDRAWN: [],
-  }[review.status] as ReviewAction[];
+  const actions: ReviewAction[] = [];
+  if (review.mayApprove) actions.push("APPROVE");
+  if (review.mayRelease) actions.push("RELEASE");
+  if (review.mayReject) actions.push("REJECT");
+  if (review.mayWithdraw) actions.push("WITHDRAW");
   if (formalStatus?.maySubmit) actions.unshift("FORMAL_SUBMIT");
   if (formalStatus?.mayApprove) actions.unshift("FORMAL_APPROVE");
   if (formalStatus?.mayRelease) actions.unshift("FORMAL_RELEASE");

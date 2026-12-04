@@ -1,6 +1,7 @@
 package bizatlas.v2.authority.application;
 
 import bizatlas.contract.error.BusinessException;
+import bizatlas.v2.authority.application.GovernanceRepository.ReviewDuty;
 import bizatlas.v2.authority.domain.PublicationErrorCode;
 
 import java.security.MessageDigest;
@@ -34,7 +35,7 @@ public class PublishReview {
     @Transactional(timeout = 12)
     public Receipt execute(IdentitySubject caller, ReviewRelease command) {
         long epoch = governance.lockPolicy();
-        var actor = governance.administrator(caller);
+        var actor = governance.reviewActor(caller, command.reviewId(), ReviewDuty.PUBLISH, false);
         if (actor == null) {
             throw new Rejected(PublicationErrorCode.FORBIDDEN);
         }

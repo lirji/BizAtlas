@@ -5,6 +5,9 @@
         SELECT r.id AS review_id,r.draft_id,r.revision,r.status,JSON_UNQUOTE(JSON_EXTRACT(r.payload,'$.title')) AS title,
             r.created_at AS submitted_at
         FROM editor_review r WHERE r.workspace_id=#{actor.workspaceId}
+        AND EXISTS (SELECT 1 FROM workspace_grant g WHERE g.workspace_id=r.workspace_id AND g.account_id=#{actor.accountId}
+            AND ((g.role_code='ADMIN' AND g.domain_code='*') OR (g.role_code IN ('CONTENT_OWNER','REVIEWER','PUBLISHER')
+                AND (<include refid="bizatlas.v2.authority.infrastructure.GovernanceMapper.reviewDomain"/>))))
     </sql>
     <select id="queue" resultType="bizatlas.v2.authority.application.ReviewReadStore$Entry">
         <include refid="entryProjection"/>

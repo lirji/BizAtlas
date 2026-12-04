@@ -17,6 +17,7 @@ import bizatlas.contract.error.ValidationException;
 import bizatlas.v2.authority.application.FormalReviewStore.Candidate;
 import bizatlas.v2.authority.application.FormalReviewStore.Evidence;
 import bizatlas.v2.authority.application.GovernanceRepository.Administrator;
+import bizatlas.v2.authority.application.GovernanceRepository.ReviewDuty;
 import bizatlas.v2.authority.domain.IdentitySubject;
 import bizatlas.v2.authority.domain.PublicationErrorCode;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -51,7 +52,7 @@ public class FormalReview {
     public Status status(IdentitySubject caller, long reviewId, boolean submitter, boolean reviewer, boolean publisher,
                          FormalComposition.Selection selection) {
         governance.lockPolicy();
-        var actor = administrator(caller);
+        var actor = actor(caller, reviewId, ReviewDuty.READ, selection != null);
         var candidate = candidate(actor, reviewId);
         Long sequence = store.publishedSequence(actor, candidate.versionId());
         var evidence = store.evidence(actor, candidate.versionId());
@@ -65,10 +66,16 @@ public class FormalReview {
         boolean blockedSingle = selection == null && latest != null;
         boolean approved = candidateReady && !needsSubmission && !blockedSingle
                 && approvedNow(actor, reviewId, approvalDigest(digest, submission));
-        return new Status(sequence, evidenceReady, approved, submitter && candidateReady && needsSubmission,
-                reviewer && candidateReady && !approved && !needsSubmission && !blockedSingle && independent(actor, candidate, submission),
-                publisher && approved && store.mayCarryForward(actor, candidate),
-                latest == null ? null : new Submitted(latest.relation(), latest.bundle()),
+        boolean canSubmit = submitter && candidateReady && needsSubmission
+                && governance.reviewActor(caller, reviewId, ReviewDuty.SUBMIT, true) != null;
+        boolean canApprove = reviewer && candidateReady && !approved && !needsSubmission && !blockedSingle
+                && independent(actor, candidate, submission)
+                && governance.reviewActor(caller, reviewId, ReviewDuty.DECIDE, selection != null) != null;
+        boolean canRelease = publisher && approved && governance.reviewActor(caller, reviewId, ReviewDuty.PUBLISH, selection != null) != null
+                && store.mayCarryForward(actor, candidate);
+        boolean canReadJoint = selection != null || governance.reviewActor(caller, reviewId, ReviewDuty.READ, true) != null;
+        return new Status(sequence, evidenceReady, approved, canSubmit, canApprove, canRelease,
+                latest == null || !canReadJoint ? null : new Submitted(latest.relation(), latest.bundle()),
                 sources(evidence), composition == null ? null : new Assembly(composition.relation().key(),
                 composition.relation().version(), composition.relation().source(), composition.relation().target(),
                 composition.relation().reason(), composition.relation().conditions(), composition.bundle().key(),
@@ -79,7 +86,7 @@ public class FormalReview {
     @Transactional(timeout = COMMAND_TIMEOUT_SECONDS)
     public Receipt execute(IdentitySubject caller, Command command, Action action) {
         governance.lockPolicy();
-        var actor = administrator(caller);
+        var actor = actor(caller, command.reviewId(), action.duty, command.selection() != null);
         byte[] commandBody = command.selection() == null
                 ? (action.code + "\n" + command.reviewId() + "\n" + command.reason()).getBytes(StandardCharsets.UTF_8)
                 : json.writeValueAsBytes(List.of(action.code, command.reviewId(), command.reason(), command.selection()));
@@ -182,8 +189,8 @@ public class FormalReview {
         return HexFormat.of().formatHex(sha(json.writeValueAsBytes(composition == null ? evidence : List.of(evidence, composition))));
     }
 
-    private Administrator administrator(IdentitySubject caller) {
-        var actor = governance.administrator(caller);
+    private Administrator actor(IdentitySubject caller, long reviewId, ReviewDuty duty, boolean wholeWorkspace) {
+        var actor = governance.reviewActor(caller, reviewId, duty, wholeWorkspace);
         if (actor == null) throw rejected(PublicationErrorCode.FORBIDDEN);
         return actor;
     }
@@ -207,9 +214,17 @@ public class FormalReview {
     }
 
     public enum Action {
-        SUBMIT("EDITOR_FORMAL_COMPOSITION_SUBMIT"), APPROVE("EDITOR_FORMAL_APPROVE"), RELEASE("EDITOR_FORMAL_RELEASE");
+        SUBMIT("EDITOR_FORMAL_COMPOSITION_SUBMIT", ReviewDuty.SUBMIT),
+        APPROVE("EDITOR_FORMAL_APPROVE", ReviewDuty.DECIDE),
+        RELEASE("EDITOR_FORMAL_RELEASE", ReviewDuty.PUBLISH);
+
         public final String code;
-        Action(String code) { this.code = code; }
+        private final ReviewDuty duty;
+
+        Action(String code, ReviewDuty duty) {
+            this.code = code;
+            this.duty = duty;
+        }
     }
 
     public record Command(long reviewId, UUID key, String reason, FormalComposition.Selection selection) {

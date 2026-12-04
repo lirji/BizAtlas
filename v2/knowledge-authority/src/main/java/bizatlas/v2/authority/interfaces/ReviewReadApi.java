@@ -55,9 +55,11 @@ class ReviewReadApi {
     ResponseEntity<ReadReviews.Detail> detail(JwtAuthenticationToken authentication, @PathVariable long reviewId) {
         requireReviewId(reviewId);
         var subject = AuthorityApi.identity(authentication.getToken());
-        boolean hasDecisionScope = authentication.getAuthorities().stream()
-                .anyMatch(authority -> GovernanceApi.DECISION_SCOPE.equals(authority.getAuthority()));
-        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(reviews.detail(subject, reviewId, hasDecisionScope));
+        var scopes = authentication.getAuthorities();
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(reviews.detail(subject, reviewId,
+                scopes.stream().anyMatch(authority -> GovernanceApi.DECISION_SCOPE.equals(authority.getAuthority())),
+                scopes.stream().anyMatch(authority -> GovernanceApi.RELEASE_SCOPE.equals(authority.getAuthority())),
+                scopes.stream().anyMatch(authority -> GovernanceApi.WITHDRAW_SCOPE.equals(authority.getAuthority()))));
     }
 
     /** 只在该审核的原素材集合中读取图片。 */

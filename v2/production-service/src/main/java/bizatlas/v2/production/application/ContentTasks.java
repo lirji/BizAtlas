@@ -69,18 +69,18 @@ public class ContentTasks {
 
     /** 日常任务列表只投影作者本人，避免为未展开的交付记录读取权威内容。 */
     public List<Summary> list(DraftCaller caller, String workspace) {
-        return drafts.withWriter(caller, workspace, scope -> store.latest(scope).stream().map(this::summary).toList());
+        return drafts.withTaskWriter(caller, workspace, scope -> store.latest(scope).stream().map(this::summary).toList());
     }
 
     /** 打开任务时重新查询已登记的发行引用，撤回或失权会隐藏具体链接。 */
     public Detail detail(DraftCaller caller, String workspace, long id) {
-        var current = drafts.withWriter(caller, workspace, scope -> snapshot(scope, id));
+        var current = drafts.withTaskWriter(caller, workspace, scope -> snapshot(scope, id));
         var receipt = current.delivery();
         boolean visible = receipt != null && current.referenceScope()
                 && evidence.verify(caller, receipt, current.summary().target()) == ContentTaskEvidence.Decision.VERIFIED;
         if (receipt != null) {
             // 两个服务使用各自事务。权威调用结束后重新确认本地任务和责任人仍为同一版本。
-            drafts.withWriter(caller, workspace, scope -> {
+            drafts.withTaskWriter(caller, workspace, scope -> {
                 if (require(scope, id).revision() != current.summary().revision()) throw fail(ContentTaskErrorCode.CONFLICT);
                 return Boolean.TRUE;
             });
@@ -96,7 +96,7 @@ public class ContentTasks {
         var normalized = checked(input);
         byte[] hash = digest(normalized);
         if (normalized.source() != null) return createFromAssistant(caller, workspace, key, hash, normalized);
-        long id = drafts.withWriter(caller, workspace, scope -> {
+        long id = drafts.withTaskWriter(caller, workspace, scope -> {
             var previous = previous(scope, Action.CREATE, key, hash);
             if (previous != null) return Long.parseLong(previous.result());
             var row = insert(scope, normalized, null, null, null);
@@ -109,9 +109,9 @@ public class ContentTasks {
     /** 预览由原会话当前可读回执返回，客户端提供的标题、发行和缺口正文不作为来源。 */
     public SourcePreview assistantSource(DraftCaller caller, String workspace, Pointer requested) {
         var pointer = checkedSource(requested);
-        var fence = drafts.withWriter(caller, workspace, this::referenceFence);
+        var fence = drafts.withTaskWriter(caller, workspace, this::referenceFence);
         var proof = assistantSources.verify(caller, pointer);
-        drafts.withWriter(caller, workspace, scope -> {
+        drafts.withTaskWriter(caller, workspace, scope -> {
             verifyFence(fence, scope);
             return Boolean.TRUE;
         });
@@ -119,14 +119,14 @@ public class ContentTasks {
     }
 
     private Detail createFromAssistant(DraftCaller caller, String workspace, String key, byte[] hash, Input input) {
-        var prepared = drafts.withWriter(caller, workspace, scope -> {
+        var prepared = drafts.withTaskWriter(caller, workspace, scope -> {
             var fence = referenceFence(scope);
             var previous = previous(scope, Action.CREATE, key, hash);
             return new SourceCreation(fence, previous == null ? null : Long.valueOf(previous.result()));
         });
         if (prepared.priorId() != null) return detail(caller, workspace, prepared.priorId());
         var proof = assistantSources.verify(caller, input.source());
-        long id = drafts.withWriter(caller, workspace, scope -> {
+        long id = drafts.withTaskWriter(caller, workspace, scope -> {
             verifyFence(prepared.fence(), scope);
             var previous = previous(scope, Action.CREATE, key, hash);
             if (previous != null) return Long.parseLong(previous.result());
@@ -142,7 +142,7 @@ public class ContentTasks {
         String key = uuid(command);
         var items = checkedBatch(input);
         byte[] hash = digest(items);
-        return drafts.withWriter(caller, workspace, scope -> {
+        return drafts.withTaskWriter(caller, workspace, scope -> {
             var previous = previous(scope, Action.BATCH, key, hash);
             if (previous != null) return requireBatch(scope, key);
             var legacy = store.batch(scope, key);
@@ -166,7 +166,7 @@ public class ContentTasks {
     /** 从已登记的批次恢复，不试图重新创建或处理已经保存的子任务。 */
     public List<Summary> batch(DraftCaller caller, String workspace, String batch) {
         String key = uuid(batch);
-        return drafts.withWriter(caller, workspace, scope -> requireBatch(scope, key));
+        return drafts.withTaskWriter(caller, workspace, scope -> requireBatch(scope, key));
     }
 
     /** 工作中允许修改标题及说明，保留原批次、目标和既有关联。 */
@@ -337,7 +337,7 @@ public class ContentTasks {
     }
 
     private Preparation prepare(DraftCaller caller, String workspace, long id, String command, Action action, long revision, byte[] hash) {
-        return drafts.withWriter(caller, workspace, scope -> {
+        return drafts.withTaskWriter(caller, workspace, scope -> {
             var row = require(scope, id);
             boolean replay = previous(scope, action, command, hash) != null;
             if (!replay) matching(row, revision);
@@ -347,7 +347,7 @@ public class ContentTasks {
 
     private Detail mutate(DraftCaller caller, String workspace, long id, String command, Action action, long expected, byte[] hash,
                           UnaryOperator<Row> update) {
-        drafts.withWriter(caller, workspace, scope -> {
+        drafts.withTaskWriter(caller, workspace, scope -> {
             write(scope, id, command, action, expected, hash, update);
             return Boolean.TRUE;
         });

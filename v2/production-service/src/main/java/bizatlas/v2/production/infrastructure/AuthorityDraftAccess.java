@@ -34,12 +34,13 @@ class AuthorityDraftAccess implements DraftAccess {
     @Override public boolean live() { return authority != null; }
 
     @Override
-    public Decision check(DraftCaller caller, Scope scope) {
+    public Decision check(DraftCaller caller, Scope scope, Use use) {
         if (scope == null) return Decision.FORBIDDEN;
         if (!live()) return scope.administrator() ? Decision.ALLOWED : Decision.FORBIDDEN;
         if (caller.token() == null || caller.token().isBlank()) return Decision.FORBIDDEN;
         try {
-            return authority.get().uri(PATH, scope.workspaceKey()).headers(headers -> headers.setBearerAuth(caller.token()))
+            String path = use == Use.CONTENT_TASK ? PATH + "/content-tasks" : PATH;
+            return authority.get().uri(path, scope.workspaceKey()).headers(headers -> headers.setBearerAuth(caller.token()))
                     .exchange((request, response) -> {
                         if (response.getStatusCode().value() == 401 || response.getStatusCode().value() == 403) {
                             return Decision.FORBIDDEN;

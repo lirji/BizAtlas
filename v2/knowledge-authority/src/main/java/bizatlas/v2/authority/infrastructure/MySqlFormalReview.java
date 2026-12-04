@@ -66,7 +66,7 @@ class MySqlFormalReview implements FormalReviewStore {
         long manifest = inserted.getId();
         requireOne(formal.markPublished(candidate));
         if (head != null) {
-            // 已独立复核、依赖仍可读的组合原样承接，历史发行保持其独立成员。
+            // 已撤回的精确依赖随新发行移出，避免一个已撤回的组合阻断后续正式发行。历史成员留在原清单。
             formal.copyActive(head.manifest(), manifest, candidate.itemId());
             compositions.copyRelations(head.manifest(), manifest);
             compositions.copyBundles(head.manifest(), manifest);

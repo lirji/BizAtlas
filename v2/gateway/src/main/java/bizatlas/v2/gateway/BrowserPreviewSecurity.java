@@ -151,9 +151,11 @@ class BrowserPreviewSecurity {
                         String path = ROOT + BrowserAccount.PREFIX;
                         exchanges.pathMatchers(HttpMethod.GET, path + BrowserAccount.WORKSPACES).authenticated();
                         if (workspaceReaders) {
-                            exchanges.pathMatchers(HttpMethod.GET, path + BrowserAccount.READERS, path + BrowserAccount.TEAM_ROLES).authenticated();
+                            exchanges.pathMatchers(HttpMethod.GET, path + BrowserAccount.READERS, path + BrowserAccount.TEAM_ROLES,
+                                    path + BrowserAccount.REFERENCE_ROLES).authenticated();
                             exchanges.pathMatchers(HttpMethod.PUT, path + BrowserAccount.READERS,
-                                    path + BrowserAccount.TEAM_ROLES, path + BrowserAccount.TEAM_MEMBERS).authenticated();
+                                    path + BrowserAccount.TEAM_ROLES, path + BrowserAccount.TEAM_MEMBERS,
+                                    path + BrowserAccount.REFERENCE_ROLES).authenticated();
                         }
                     }
                     if (planning) {

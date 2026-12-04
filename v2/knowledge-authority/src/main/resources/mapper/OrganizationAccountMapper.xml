@@ -11,18 +11,22 @@
         AND ((w.space_type='PERSONAL' AND w.personal_account_id=a.id)
             OR (w.space_type IN ('TEAM','REFERENCE') AND EXISTS (
               SELECT 1 FROM workspace_grant g WHERE g.workspace_id=w.id AND g.account_id=a.id
-                AND g.domain_code='*' AND g.role_code IN ('ADMIN','EDITOR')
+                AND g.domain_code='*' AND (g.role_code IN ('ADMIN','EDITOR')
+                    OR (#{contentTasks} AND g.role_code='CONTENT_OWNER'))
             )))
     </select>
-    <select id="teamAdmin" resultType="bizatlas.v2.authority.application.OrganizationAccountStore$Actor">
+    <select id="workspaceAdmin" resultType="bizatlas.v2.authority.application.OrganizationAccountStore$Actor">
         SELECT w.id AS workspace_id,a.id AS account_id <include refid="boundWorkspace"/>
-        AND w.space_type='TEAM' AND EXISTS (SELECT 1 FROM workspace_grant g WHERE g.workspace_id=w.id
+        AND w.space_type=IF(#{reference},'REFERENCE','TEAM') AND EXISTS (SELECT 1 FROM workspace_grant g WHERE g.workspace_id=w.id
           AND g.account_id=a.id AND g.role_code='ADMIN' AND g.domain_code='*')
     </select>
     <select id="roles" resultType="bizatlas.v2.authority.application.OrganizationAccountStore$RoleRow">
         SELECT g.account_id,a.login_key AS login,g.role_code AS `role`,g.domain_code AS domain
         FROM workspace_grant g JOIN account a ON a.id=g.account_id
         WHERE g.workspace_id=#{workspace}
+        <if test="reference">
+            AND g.role_code IN ('CONTENT_OWNER','REVIEWER','PUBLISHER')
+        </if>
         <if test="cursor != null">
             AND (g.account_id,g.role_code,g.domain_code) &gt; (#{cursor.accountId},#{cursor.role},#{cursor.domain})
         </if>

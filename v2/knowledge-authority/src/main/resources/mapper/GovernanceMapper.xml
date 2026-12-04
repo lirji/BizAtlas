@@ -4,6 +4,29 @@
     <select id="lockPolicy" resultType="long" useCache="false" flushCache="true">
         SELECT epoch FROM policy_clock WHERE id=1 FOR UPDATE
     </select>
+    <!-- 送审单的领域在冻结时固定。读队列只先要求有职责，具体行在投影查询内筛选。 -->
+    <sql id="reviewDomain">
+        g.domain_code='*' OR g.domain_code=JSON_UNQUOTE(JSON_EXTRACT(r.payload,'$.domain'))
+    </sql>
+    <select id="reviewActor" resultType="bizatlas.v2.authority.application.GovernanceRepository$Administrator">
+        SELECT w.id AS workspace_id,a.id AS account_id,a.person_key
+        FROM external_identity_binding b JOIN account a ON a.id=b.account_id
+        JOIN workspace w ON w.workspace_key=#{space} AND w.space_type='REFERENCE'
+        WHERE b.issuer=#{issuer} AND b.subject=#{subject} AND b.state='ACTIVE' AND a.status='ACTIVE'
+          AND EXISTS (
+            SELECT 1 FROM workspace_grant g WHERE g.account_id=a.id AND g.workspace_id=w.id
+            AND ((g.role_code='ADMIN' AND g.domain_code='*') OR (
+                g.role_code IN <foreach collection="roles" item="role" open="(" separator="," close=")">#{role}</foreach>
+                <choose>
+                    <when test="wholeWorkspace">AND g.domain_code='*'</when>
+                    <when test="reviewId != null">
+                        AND EXISTS (SELECT 1 FROM editor_review r WHERE r.id=#{reviewId} AND r.workspace_id=w.id
+                            AND (<include refid="reviewDomain"/>))
+                    </when>
+                </choose>
+            ))
+          )
+    </select>
     <select id="administrator" resultType="bizatlas.v2.authority.application.GovernanceRepository$Administrator">
         SELECT w.id AS workspace_id, a.id AS account_id, a.person_key
         FROM external_identity_binding b JOIN account a ON a.id=b.account_id

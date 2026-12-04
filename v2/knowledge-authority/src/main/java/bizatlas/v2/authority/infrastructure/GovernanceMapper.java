@@ -1,5 +1,7 @@
 package bizatlas.v2.authority.infrastructure;
 
+import java.util.List;
+
 import bizatlas.v2.authority.application.DecideReview;
 import bizatlas.v2.authority.application.GovernanceRepository.Administrator;
 import bizatlas.v2.authority.application.GovernanceRepository.Recorded;
@@ -15,6 +17,9 @@ interface GovernanceMapper {
     long lockPolicy();
     Administrator administrator(@Param("issuer") byte[] issuer, @Param("subject") byte[] subject,
                                 @Param("space") String space);
+    Administrator reviewActor(@Param("issuer") byte[] issuer, @Param("subject") byte[] subject,
+                              @Param("space") String space, @Param("reviewId") Long reviewId,
+                              @Param("roles") List<String> roles, @Param("wholeWorkspace") boolean wholeWorkspace);
     Recorded previous(@Param("actor") Administrator actor, @Param("key") String commandKey);
     Review review(@Param("actor") Administrator actor, @Param("reviewId") long reviewId,
                   @Param("channel") String channel);

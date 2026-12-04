@@ -44,6 +44,7 @@ class BrowserAccount {
     static final String WORKSPACES = "/workspaces";
     static final String READERS = "/reference/readers";
     static final String TEAM_ROLES = "/teams/{workspace}/roles";
+    static final String REFERENCE_ROLES = "/reference/roles";
     static final String TEAM_MEMBERS = "/teams/{workspace}/members";
     private static final String AUTHORITY = "/api/v2/account";
     private static final String COMMAND = "Idempotency-Key";
@@ -78,16 +79,17 @@ class BrowserAccount {
         return command(READERS, key, body, exchange, user);
     }
 
-    @GetMapping(TEAM_ROLES)
-    Mono<ResponseEntity<byte[]>> teamRoles(@PathVariable String workspace, @RequestParam(required = false) String after,
+    @GetMapping({TEAM_ROLES, REFERENCE_ROLES})
+    Mono<ResponseEntity<byte[]>> teamRoles(@PathVariable(required = false) String workspace, @RequestParam(required = false) String after,
             ServerWebExchange exchange, OAuth2AuthenticationToken user) {
-        return forward(exchange, user, page(TEAM_ROLES, after, workspace));
+        return forward(exchange, user, workspace == null ? page(REFERENCE_ROLES, after) : page(TEAM_ROLES, after, workspace));
     }
 
-    @PutMapping(path = TEAM_ROLES, consumes = MediaType.APPLICATION_JSON_VALUE)
-    Mono<ResponseEntity<byte[]>> setRole(@PathVariable String workspace, @RequestHeader(COMMAND) String key,
+    @PutMapping(path = {TEAM_ROLES, REFERENCE_ROLES}, consumes = MediaType.APPLICATION_JSON_VALUE)
+    Mono<ResponseEntity<byte[]>> setRole(@PathVariable(required = false) String workspace, @RequestHeader(COMMAND) String key,
             @RequestBody byte[] body, ServerWebExchange exchange, OAuth2AuthenticationToken user) {
-        return command(TEAM_ROLES, key, body, exchange, user, workspace);
+        return workspace == null ? command(REFERENCE_ROLES, key, body, exchange, user)
+                : command(TEAM_ROLES, key, body, exchange, user, workspace);
     }
 
     @PutMapping(path = TEAM_MEMBERS, consumes = MediaType.APPLICATION_JSON_VALUE)

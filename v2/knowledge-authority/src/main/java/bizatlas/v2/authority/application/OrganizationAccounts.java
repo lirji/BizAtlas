@@ -12,6 +12,7 @@ import java.util.regex.Pattern;
 import bizatlas.contract.error.BusinessException;
 import bizatlas.contract.error.SystemException;
 import bizatlas.v2.authority.domain.IdentitySubject;
+import bizatlas.v2.authority.domain.ExactKnowledge;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,26 +38,28 @@ public class OrganizationAccounts {
 
     /** 授权发生在业务操作前，当前策略共享锁保证回执与成员关系属于同一修订。 */
     @Transactional(isolation = Isolation.READ_COMMITTED)
-    public EditorAccess productionAccess(IdentitySubject caller, String workspace) {
+    public EditorAccess productionAccess(IdentitySubject caller, String workspace, boolean contentTasks) {
         requireSpace(workspace);
         long epoch = policy.currentEpoch();
-        String account = store.productionEditor(caller.issuer().getBytes(UTF_8), caller.value().getBytes(UTF_8), workspace);
+        String account = store.productionEditor(caller.issuer().getBytes(UTF_8), caller.value().getBytes(UTF_8), workspace, contentTasks);
         if (account == null) throw new BusinessException(WORKSPACE_FORBIDDEN);
         return new EditorAccess(workspace, account, epoch);
     }
 
-    /** 仅当前团队管理员可查看授权，策略共享锁把列表和本次权限判断绑定在同一修订。 */
+    /** 团队与参考空间使用各自管理权限，列表和授权判断绑定同一策略修订。 */
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public TeamRoles roles(IdentitySubject caller, String workspace, String after, boolean writes, boolean registrationScope) {
+        boolean reference = workspace == null;
+        if (reference) workspace = ExactKnowledge.WORKSPACE;
         requireSpace(workspace);
         var cursor = RoleCursor.parse(after);
         long epoch = policy.currentEpoch();
-        var actor = administrator(caller, workspace);
-        var rows = store.roles(actor.workspaceId(), cursor, PAGE_SIZE + 1);
+        var actor = administrator(caller, workspace, reference);
+        var rows = store.roles(actor.workspaceId(), cursor, PAGE_SIZE + 1, reference);
         var visible = rows.stream().limit(PAGE_SIZE).map(row -> new Assignment(row.login(), row.role(), row.domain(),
                 writes && (row.accountId() != actor.accountId() || !Role.ADMIN.code().equals(row.role())))).toList();
         var next = rows.size() > PAGE_SIZE ? RoleCursor.after(rows.get(PAGE_SIZE - 1)) : null;
-        boolean canRegister = writes && registrationScope && governance.administrator(caller) != null;
+        boolean canRegister = !reference && writes && registrationScope && governance.administrator(caller) != null;
         return new TeamRoles(visible, next, writes, canRegister, epoch);
     }
 
@@ -69,7 +72,7 @@ public class OrganizationAccounts {
             throw new BusinessException(INVALID_REQUEST);
         }
         long epoch = governance.lockPolicy();
-        var actor = administrator(caller, workspace);
+        var actor = administrator(caller, workspace, false);
         // 参考空间管理员 + 独立运营 scope 才可建立全局账号，同团队管理权限仍须有效。
         if (governance.administrator(caller) == null) throw new BusinessException(FORBIDDEN);
         var role = Role.READER;
@@ -99,15 +102,18 @@ public class OrganizationAccounts {
     /** 团队授权支持精确领域。编辑全空间工作稿只接受全空间编辑或管理员资格。 */
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public Receipt setRole(IdentitySubject caller, String workspace, UUID command, Grant input) {
+        boolean reference = workspace == null;
+        if (reference) workspace = ExactKnowledge.WORKSPACE;
         requireSpace(workspace);
         if (command == null || input == null || input.login() == null || !LOGIN.matcher(input.login()).matches()
                 || input.role() == null || input.domain() == null || input.granted() == null
                 || (!ALL_DOMAINS.equals(input.domain()) && !SPACE.matcher(input.domain()).matches())
-                || (input.role() == Role.ADMIN && !ALL_DOMAINS.equals(input.domain()))) {
+                || (input.role() == Role.ADMIN && !ALL_DOMAINS.equals(input.domain()))
+                || (reference && !input.role().isGovernanceDuty())) {
             throw new BusinessException(INVALID_REQUEST);
         }
         long epoch = governance.lockPolicy();
-        var actor = administrator(caller, workspace);
+        var actor = administrator(caller, workspace, reference);
         byte[] hash = digest(List.of(input.login(), input.role().code(), input.domain(), input.granted().toString()));
         var replay = replay(actor, GRANT, command, hash, workspace, input.login(), input.role(), input.domain(), input.granted());
         if (replay != null) return replay;
@@ -128,8 +134,8 @@ public class OrganizationAccounts {
         return record(actor, GRANT, command, hash, workspace, input.login(), input.role(), input.domain(), input.granted(), changed, epoch);
     }
 
-    private OrganizationAccountStore.Actor administrator(IdentitySubject caller, String workspace) {
-        var actor = store.teamAdmin(caller.issuer().getBytes(UTF_8), caller.value().getBytes(UTF_8), workspace);
+    private OrganizationAccountStore.Actor administrator(IdentitySubject caller, String workspace, boolean reference) {
+        var actor = store.workspaceAdmin(caller.issuer().getBytes(UTF_8), caller.value().getBytes(UTF_8), workspace, reference);
         if (actor == null) throw new BusinessException(WORKSPACE_FORBIDDEN);
         return actor;
     }
@@ -181,6 +187,8 @@ public class OrganizationAccounts {
         Role(String code) { this.code = code; }
 
         @com.fasterxml.jackson.annotation.JsonValue public String code() { return code; }
+
+        boolean isGovernanceDuty() { return this == CONTENT_OWNER || this == REVIEWER || this == PUBLISHER; }
     }
 
     /** 使用现有授权主键作为翻页顺序，避免同账号跨页时丢失领域角色。 */

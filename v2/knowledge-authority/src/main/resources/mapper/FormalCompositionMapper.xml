@@ -78,13 +78,29 @@
     <insert id="includeBundle">
         INSERT INTO release_collection (manifest_id,collection_id) VALUES (#{manifest},#{id})
     </insert>
+    <!-- 历史清单保留原引用。新清单只移除明确撤回的精确依赖，来源失效仍须复核。 -->
+    <sql id="withdrawnEndpoints">
+        EXISTS (SELECT 1 FROM knowledge_version endpoint
+            WHERE endpoint.id IN (r.source_vid,r.target_vid) AND endpoint.state='WITHDRAWN')
+    </sql>
+    <sql id="withdrawnMembers">
+        EXISTS (SELECT 1 FROM collection_entry hidden
+            LEFT JOIN knowledge_version member ON member.id=hidden.card_version_id
+            LEFT JOIN relation_version r ON r.id=hidden.relation_version_id
+            WHERE hidden.collection_id=coll.id
+              AND (member.state='WITHDRAWN' OR (<include refid="bizatlas.v2.authority.infrastructure.FormalCompositionMapper.withdrawnEndpoints"/>)))
+    </sql>
     <insert id="copyRelations">
         INSERT INTO release_relation (manifest_id,relation_id,assertion_sha)
-        SELECT #{to},relation_id,assertion_sha FROM release_relation WHERE manifest_id=#{from}
+        SELECT #{to},rr.relation_id,rr.assertion_sha FROM release_relation rr
+        JOIN relation_version r ON r.id=rr.relation_id
+        WHERE rr.manifest_id=#{from} AND NOT (<include refid="withdrawnEndpoints"/>)
     </insert>
     <insert id="copyBundles">
         INSERT INTO release_collection (manifest_id,collection_id)
-        SELECT #{to},collection_id FROM release_collection WHERE manifest_id=#{from}
+        SELECT #{to},rc.collection_id FROM release_collection rc
+        JOIN collection_version coll ON coll.id=rc.collection_id
+        WHERE rc.manifest_id=#{from} AND NOT (<include refid="withdrawnMembers"/>)
     </insert>
     <insert id="record">
         INSERT INTO governance_record (workspace_id,target_kind,target_pk,decision,actor_id,actor_person_key,reason)

@@ -31,8 +31,10 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 class OrganizationAccountApi {
     static final String PRODUCTION = "/api/v2/identity/production/workspaces/{workspace}";
+    static final String CONTENT_TASKS = PRODUCTION + "/content-tasks";
     static final String REGISTER = "/api/v2/account/teams/{workspace}/members";
     static final String ROLES = "/api/v2/account/teams/{workspace}/roles";
+    static final String REFERENCE_ROLES = "/api/v2/account/reference/roles";
     static final String REGISTRATION_SCOPE = "SCOPE_identity.organization.manage";
     private static final String COMMAND = "Idempotency-Key";
     private final OrganizationAccounts accounts;
@@ -46,7 +48,13 @@ class OrganizationAccountApi {
     /** 原调用者权限只允许确认本人、空间及当前策略修订。 */
     @GetMapping(PRODUCTION)
     ResponseEntity<OrganizationAccounts.EditorAccess> production(@AuthenticationPrincipal Jwt caller, @PathVariable String workspace) {
-        return response(accounts.productionAccess(AuthorityApi.identity(caller), workspace));
+        return response(accounts.productionAccess(AuthorityApi.identity(caller), workspace, false));
+    }
+
+    /** 工作台任务权限与稿件正文权限分别查询，避免负责人因排期取得编辑资格。 */
+    @GetMapping(CONTENT_TASKS)
+    ResponseEntity<OrganizationAccounts.EditorAccess> contentTasks(@AuthenticationPrincipal Jwt caller, @PathVariable String workspace) {
+        return response(accounts.productionAccess(AuthorityApi.identity(caller), workspace, true));
     }
 
     @PutMapping(REGISTER)
@@ -57,16 +65,16 @@ class OrganizationAccountApi {
     }
 
     /** 浏览器发现能力时复用命令 scope，登记仍须独立身份运营资格。 */
-    @GetMapping(ROLES)
-    ResponseEntity<OrganizationAccounts.TeamRoles> roles(JwtAuthenticationToken caller, @PathVariable String workspace,
+    @GetMapping({ROLES, REFERENCE_ROLES})
+    ResponseEntity<OrganizationAccounts.TeamRoles> roles(JwtAuthenticationToken caller, @PathVariable(required = false) String workspace,
             @RequestParam(required = false) String after) {
         boolean registrationScope = caller.getAuthorities().stream()
                 .anyMatch(authority -> REGISTRATION_SCOPE.equals(authority.getAuthority()));
         return response(accounts.roles(AuthorityApi.identity(caller.getToken()), workspace, after, writesEnabled, registrationScope));
     }
 
-    @PutMapping(ROLES)
-    ResponseEntity<OrganizationAccounts.Receipt> role(@AuthenticationPrincipal Jwt caller, @PathVariable String workspace,
+    @PutMapping({ROLES, REFERENCE_ROLES})
+    ResponseEntity<OrganizationAccounts.Receipt> role(@AuthenticationPrincipal Jwt caller, @PathVariable(required = false) String workspace,
             @RequestHeader(COMMAND) String command, @RequestBody OrganizationAccounts.Grant input) {
         requireWrites();
         return response(accounts.setRole(AuthorityApi.identity(caller), workspace, command(command), input));

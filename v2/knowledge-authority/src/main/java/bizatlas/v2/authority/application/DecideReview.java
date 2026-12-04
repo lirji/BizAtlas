@@ -1,6 +1,7 @@
 package bizatlas.v2.authority.application;
 
 import bizatlas.contract.error.BusinessException;
+import bizatlas.v2.authority.application.GovernanceRepository.ReviewDuty;
 import bizatlas.v2.authority.domain.PublicationErrorCode;
 
 import java.security.MessageDigest;
@@ -22,11 +23,11 @@ public class DecideReview {
         this.store = store;
     }
 
-    /** 对已提交的操作仅重放原回执，回读时仍需要当前空间管理权限。 */
+    /** 对已提交的操作仅重放原回执，回读时仍需要当前领域审核职责。 */
     @Transactional(timeout = 8)
     public Receipt execute(IdentitySubject owner, ReviewDecision command) {
         store.lockPolicy();
-        var actor = store.administrator(owner);
+        var actor = store.reviewActor(owner, command.reviewId(), ReviewDuty.DECIDE, false);
         if (actor == null) {
             throw new Rejected(PublicationErrorCode.FORBIDDEN);
         }

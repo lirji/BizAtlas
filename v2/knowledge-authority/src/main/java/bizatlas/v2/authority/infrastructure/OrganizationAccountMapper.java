@@ -10,10 +10,12 @@ import org.apache.ibatis.annotations.Param;
 /** 团队权限及账户所有权使用已有权威表，授撤与审计共用策略事务。 */
 @Mapper
 interface OrganizationAccountMapper extends OrganizationAccountStore {
-    String productionEditor(@Param("issuer") byte[] issuer, @Param("subject") byte[] subject, @Param("workspace") String workspace);
-    Actor teamAdmin(@Param("issuer") byte[] issuer, @Param("subject") byte[] subject, @Param("workspace") String workspace);
+    String productionEditor(@Param("issuer") byte[] issuer, @Param("subject") byte[] subject, @Param("workspace") String workspace,
+                            @Param("contentTasks") boolean contentTasks);
+    Actor workspaceAdmin(@Param("issuer") byte[] issuer, @Param("subject") byte[] subject, @Param("workspace") String workspace,
+                         @Param("reference") boolean reference);
     List<RoleRow> roles(@Param("workspace") long workspace, @Param("cursor") OrganizationAccounts.RoleCursor cursor,
-                        @Param("limit") int limit);
+                        @Param("limit") int limit, @Param("reference") boolean reference);
     Member member(@Param("login") String login);
     Binding binding(@Param("issuer") byte[] issuer, @Param("subject") byte[] subject);
     int create(@Param("login") String login, @Param("person") String person);

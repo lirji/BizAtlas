@@ -121,6 +121,15 @@ public class DraftSaves {
 
     /** 图片和正文共用策略锁，保证失权与工作稿变更按同一顺序处理。 */
     <T> T withWriter(DraftCaller caller, String workspace, Function<DraftReadStore.Scope, T> command) {
+        return withWriter(caller, workspace, DraftAccess.Use.DRAFT, command);
+    }
+
+    /** 负责人可操作自己的任务。涉及正文的用例另行使用稿件写入围栏。 */
+    <T> T withTaskWriter(DraftCaller caller, String workspace, Function<DraftReadStore.Scope, T> command) {
+        return withWriter(caller, workspace, DraftAccess.Use.CONTENT_TASK, command);
+    }
+
+    private <T> T withWriter(DraftCaller caller, String workspace, DraftAccess.Use use, Function<DraftReadStore.Scope, T> command) {
         byte[] issuingBytes = caller.issuer() == null ? new byte[0] : caller.issuer().getBytes(StandardCharsets.UTF_8);
         byte[] subjectBytes = caller.subject() == null ? new byte[0] : caller.subject().getBytes(StandardCharsets.UTF_8);
         if (issuingBytes.length < 1 || issuingBytes.length > 512 || subjectBytes.length < 1 || subjectBytes.length > 255) {
@@ -128,7 +137,7 @@ public class DraftSaves {
         }
         var resolved = reads.resolve(issuingBytes, subjectBytes, workspace, access.live());
         // Authority 的网络复核放在事务前，防止外部等待持有本地策略和导入事务的锁。
-        switch (access.check(caller, resolved)) {
+        switch (access.check(caller, resolved, use)) {
             case FORBIDDEN -> throw new Rejected(Reason.FORBIDDEN);
             case UNAVAILABLE -> throw new Rejected(Reason.UNAVAILABLE);
             case ALLOWED -> { /* 事务内继续核对同一本地身份。 */ }

@@ -1,7 +1,10 @@
 package bizatlas.v2.authority.application;
 
+import java.util.List;
+
 import bizatlas.v2.authority.domain.IdentitySubject;
 import bizatlas.v2.authority.domain.ReviewDecision;
+import bizatlas.v2.authority.application.OrganizationAccounts.Role;
 
 /** 审核决定与撤回共用知识权威事务。仓储统一写入约定的状态和审计。 */
 public interface GovernanceRepository {
@@ -10,6 +13,23 @@ public interface GovernanceRepository {
 
     /** 当前已绑定且具有参考空间管理权的人员。 */
     Administrator administrator(IdentitySubject subject);
+
+    /** 按冻结审核单的领域复核当前职责。联合编排需要能覆盖全部成员的全域授权。 */
+    Administrator reviewActor(IdentitySubject subject, Long reviewId, ReviewDuty duty, boolean wholeWorkspace);
+
+    /** 用途与角色的映射由权威服务维护，令牌 scope 仍在 HTTP 入口独立检查。 */
+    enum ReviewDuty {
+        READ(List.of(Role.CONTENT_OWNER, Role.REVIEWER, Role.PUBLISHER)),
+        SUBMIT(List.of(Role.CONTENT_OWNER)),
+        DECIDE(List.of(Role.REVIEWER)),
+        PUBLISH(List.of(Role.PUBLISHER));
+
+        private final List<Role> roles;
+
+        ReviewDuty(List<Role> roles) { this.roles = roles; }
+
+        public List<String> codes() { return roles.stream().map(Role::code).toList(); }
+    }
 
     /** 按工作空间、操作者和幂等键查找已提交结果。 */
     Recorded previous(Administrator actor, String commandKey);
