@@ -18,7 +18,11 @@ XXL-JOB 3.5.0 已通过 7 项 Maven 验证，包括实际 MySQL 的分片领取�
 
 混跑第三次启动时九类业务预热通过。实际维持 71.654 秒，194 个读取请求及 11 个本地助手回合成功，采到了两次 Broker 位点。治理写入持久化了草稿、审批和原发行，权威出箱投递命令失败，稳态提前中止。常规检索、精确词、宽词和条件词 P95 分别为 1,700.53、2,217.87、1,608.49 和 2,083.44 毫秒，均超出 600 毫秒。失败回执位于 `steady-local-bounded/`，完整窗口、恢复和尾延迟继续待验。构拟索引直连延迟单独保留。
 
-前一轮构拟撤回在同一原 UUID 上补验通过。已核对 Authority Outbox 确认、Broker 两个消费组、Elasticsearch 原事件日志和 Neo4j 唯一 Inbox、精确撤回标记。32 个登记对象已从运行中的桶按 SHA-256 导出，备份总量 3,309,289 字节。见 `governance-withdrawal-final.json`、`projections-backup-final.json`。混跑中止形成的两条构拟发布按各自回合另记，独立撤回回执适用于原撤回事件。
+调优候选 `cd481ed` 使用认证的 Neo4j HTTP 事务探针，Authority 的硬限额为 640 MiB，全部 21 个必要容器硬限合计 10.97 GiB，另预留 1.25 GiB。实际镜像、有效配置与就绪全过。冷启动阶段图谱首次业务查询返回 503，同请求随后返回 200。带有后台治理复验的 45.275 秒读取校准中九类业务测量均无 HTTP 错误，实际约 6.58 读请求/秒。四种关键词查询 P95 降至 727.66–1,101.64 毫秒，600 毫秒门槛仍待通过。见 `health-20261204T145919458506.json`、`calibration-budget/warmup.json` 和 `calibration-budget-warm/load.json`。
+
+后台验收结束后的 45.428 秒读取校准实际达到 7.33 读请求/秒。宽词和条件词 P95 为 510.94 与 550.34 毫秒，精确词与常规检索为 729.81 与 797.99 毫秒，后两项继续超过门槛。见 `calibration-budget-quiet/load.json`。两条原治理回合续跑后，最终 Broker 水位、双投影持久回执与权威出箱已对齐，待投递数为 0。见 `current-governance-tail.json`。
+
+前一轮构拟撤回在同一原 UUID 上补验通过。已核对 Authority Outbox 确认、Broker 两个消费组、Elasticsearch 原事件日志和 Neo4j 唯一 Inbox、精确撤回标记。32 个登记对象已从运行中的桶按 SHA-256 导出，备份总量 3,309,289 字节。见 `governance-withdrawal-final.json`、`projections-backup-final.json`。混跑中止的两条构拟发行随后沿原 UUID 各通过 14 项断言和发行、撤回的跨存储核对。见 `steady-local-retry-governance-resumed.json` 和 `steady-local-bounded-governance-resumed.json`。
 
 独立停写窗口已备份全部八个数据库，耗时 36.638 秒。首个恢复卷的逐行提交耗时过长，第二个卷定位到 Keycloak 的隐式空默认值被 MySQL 写为等价定义。按原封存清单校验后，新卷按表提交并重新导出比对，八库 189 张表、463,315 行通过，数据库恢复耗时 108.166 秒，缺失 0 行。回执为 `database-backup-local.json` 和 `database-restore-verified.json`。治理事件封存因混跑中的待确认出箱拒绝，跨存储恢复、在线业务与正式迁移 RPO 仍沿正式门禁验证。
 
