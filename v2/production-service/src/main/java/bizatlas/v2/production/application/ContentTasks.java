@@ -19,7 +19,7 @@ import bizatlas.v2.production.application.ContentTaskAssistantSource.Pointer;
 import bizatlas.v2.production.application.ContentTaskAssistantSource.Proof;
 import bizatlas.v2.production.application.ContentTaskStore.NewTask;
 import bizatlas.v2.production.application.ContentTaskStore.Row;
-import bizatlas.v2.production.application.DraftReadStore.Scope;
+import bizatlas.v2.production.application.ContentTaskStore.TaskScope;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
@@ -72,6 +72,21 @@ public class ContentTasks {
         return drafts.withTaskWriter(caller, workspace, scope -> store.latest(scope).stream().map(this::summary).toList());
     }
 
+    /** 工作台只展示当前职责授权的分类，单独读取分类不会扩大草稿访问权限。 */
+    public TaskCatalog catalog(DraftCaller caller, String workspace) {
+        return drafts.withTaskWriter(caller, workspace, scope -> {
+            String payload = reading.classificationCatalog(scope.identity());
+            var topics = payload == null ? List.<TaskTopic>of() : json.readTree(payload).path("topics").properties().stream()
+                    .map(topic -> new TaskTopic(topic.getKey(), topic.getValue().path("title").asText(),
+                            topic.getValue().path("domains").properties().stream()
+                                    .filter(domain -> scope.allows(domain.getKey()))
+                                    .map(domain -> new TaskDomain(domain.getKey(), domain.getValue().path("title").asText()))
+                                    .toList()))
+                    .filter(topic -> !topic.domains().isEmpty()).toList();
+            return new TaskCatalog(scope.workspaceKey(), scope.allDomains(), topics);
+        });
+    }
+
     /** 打开任务时重新查询已登记的发行引用，撤回或失权会隐藏具体链接。 */
     public Detail detail(DraftCaller caller, String workspace, long id) {
         var current = drafts.withTaskWriter(caller, workspace, scope -> snapshot(scope, id));
@@ -97,6 +112,7 @@ public class ContentTasks {
         byte[] hash = digest(normalized);
         if (normalized.source() != null) return createFromAssistant(caller, workspace, key, hash, normalized);
         long id = drafts.withTaskWriter(caller, workspace, scope -> {
+            requireDomain(scope, null);
             var previous = previous(scope, Action.CREATE, key, hash);
             if (previous != null) return Long.parseLong(previous.result());
             var row = insert(scope, normalized, null, null, null);
@@ -128,6 +144,7 @@ public class ContentTasks {
         var proof = assistantSources.verify(caller, input.source());
         long id = drafts.withTaskWriter(caller, workspace, scope -> {
             verifyFence(prepared.fence(), scope);
+            requireDomain(scope, null);
             var previous = previous(scope, Action.CREATE, key, hash);
             if (previous != null) return Long.parseLong(previous.result());
             var row = insert(scope, input, null, null, proof.origin());
@@ -143,6 +160,7 @@ public class ContentTasks {
         var items = checkedBatch(input);
         byte[] hash = digest(items);
         return drafts.withTaskWriter(caller, workspace, scope -> {
+            items.forEach(item -> requireDomain(scope, item.target()));
             var previous = previous(scope, Action.BATCH, key, hash);
             if (previous != null) return requireBatch(scope, key);
             var legacy = store.batch(scope, key);
@@ -199,10 +217,11 @@ public class ContentTasks {
         if (!prepare(caller, workspace, id, key, Action.ATTACH, input.revision(), hash).replay()) {
             var visible = DraftSaves.requireReadable(visibleDrafts.detail(caller, workspace, draftId));
             if (visible.draft().revision() != input.draftRevision()) throw fail(ContentTaskErrorCode.CONFLICT);
-            drafts.withWriter(caller, workspace, scope -> {
+            drafts.withWriter(caller, workspace, draftScope -> {
+                var scope = TaskScope.full(draftScope);
                 write(scope, id, key, Action.ATTACH, input.revision(), hash, row -> {
                     editable(row);
-                    var draft = reading.draft(scope, draftId);
+                    var draft = reading.draft(scope.identity(), draftId);
                     if (draft == null || draft.revision() != input.draftRevision()) throw fail(ContentTaskErrorCode.CONFLICT);
                     var target = readTarget(object(row.input()));
                     if (target != null) draftTarget(target, draft);
@@ -221,7 +240,8 @@ public class ContentTasks {
         var target = new Target(input.type(), input.topic(), input.domain());
         var fields = generationFields(input, target);
         byte[] hash = digest(List.of(id, input));
-        var ready = drafts.withWriter(caller, workspace, scope -> {
+        var ready = drafts.withWriter(caller, workspace, draftScope -> {
+            var scope = TaskScope.full(draftScope);
             var row = require(scope, id);
             if (previous(scope, Action.GENERATE, key, hash) != null) return GenerationWork.replayed();
             if (!caller.externalDraftAuthorized()) throw fail(ContentTaskErrorCode.FORBIDDEN);
@@ -240,7 +260,8 @@ public class ContentTasks {
                 new DraftCandidateGenerator.Request(ready.title(), input.type(), input.material(), fields, true));
         var content = checkedCandidate(ready.title(), target, candidate);
         if (original != null && !original.equals(sourceProof(caller, ready.source()))) throw fail(ContentTaskErrorCode.SOURCE_CHANGED);
-        drafts.withWriter(caller, workspace, scope -> {
+        drafts.withWriter(caller, workspace, draftScope -> {
+            var scope = TaskScope.full(draftScope);
             verifyFence(ready.fence(), scope);
             write(scope, id, key, Action.GENERATE, input.revision(), hash, row -> {
                 generationTarget(scope, row, target);
@@ -258,16 +279,17 @@ public class ContentTasks {
         return detail(caller, workspace, id);
     }
 
-    private ScopeFence referenceFence(Scope scope) {
+    private ScopeFence referenceFence(TaskScope scope) {
+        requireDomain(scope, null);
         if (!DraftBaseLookup.REFERENCE_WORKSPACE.equals(scope.workspaceKey())) throw fail(ContentTaskErrorCode.FORBIDDEN);
         return scopeFence(scope);
     }
 
-    private ScopeFence scopeFence(Scope scope) {
+    private ScopeFence scopeFence(TaskScope scope) {
         return new ScopeFence(scope.workspaceId(), scope.authorId(), reading.snapshotEpoch());
     }
 
-    private void verifyFence(ScopeFence fence, Scope scope) {
+    private void verifyFence(ScopeFence fence, TaskScope scope) {
         if (scope.workspaceId() != fence.workspaceId() || scope.authorId() != fence.authorId()) {
             throw fail(ContentTaskErrorCode.FORBIDDEN);
         }
@@ -294,7 +316,7 @@ public class ContentTasks {
         }
     }
 
-    private void generationTarget(Scope scope, Row task, Target target) {
+    private void generationTarget(TaskScope scope, Row task, Target target) {
         editable(task);
         var original = readTarget(object(task.input()));
         if (original != null && !original.equals(target)) throw fail(ContentTaskErrorCode.CLASSIFICATION);
@@ -354,7 +376,7 @@ public class ContentTasks {
         return detail(caller, workspace, id);
     }
 
-    private void write(Scope scope, long id, String command, Action action, long expected, byte[] hash, UnaryOperator<Row> update) {
+    private void write(TaskScope scope, long id, String command, Action action, long expected, byte[] hash, UnaryOperator<Row> update) {
         var row = require(scope, id);
         if (previous(scope, action, command, hash) != null) return;
         matching(row, expected);
@@ -363,18 +385,19 @@ public class ContentTasks {
         audit(scope, action, command, hash, target(id), String.valueOf(id), next);
     }
 
-    private ContentTaskStore.CommandReceipt previous(Scope scope, Action action, String command, byte[] hash) {
+    private ContentTaskStore.CommandReceipt previous(TaskScope scope, Action action, String command, byte[] hash) {
         var saved = store.command(scope, action.code, command);
         if (saved != null && !saved.digest().equals(DraftExchange.hex(hash))) throw fail(ContentTaskErrorCode.CONFLICT);
         return saved;
     }
 
-    private void audit(Scope scope, Action action, String command, byte[] hash, String target, String result, Row row) {
+    private void audit(TaskScope scope, Action action, String command, byte[] hash, String target, String result, Row row) {
         String details = json.createObjectNode().put("revision", row.revision()).put("status", row.status()).toString();
         requireOne(store.audit(scope, action.code, command, hash, target, result, details));
     }
 
-    private Row insert(Scope scope, Input input, String batch, Target target, Origin assistantSource) {
+    private Row insert(TaskScope scope, Input input, String batch, Target target, Origin assistantSource) {
+        requireDomain(scope, target);
         var data = json.valueToTree(input);
         var payload = (ObjectNode) data;
         if (batch != null) payload.put("batch", batch);
@@ -386,13 +409,13 @@ public class ContentTasks {
         return require(scope, task.id());
     }
 
-    private List<Summary> requireBatch(Scope scope, String key) {
+    private List<Summary> requireBatch(TaskScope scope, String key) {
         var items = store.batch(scope, key);
         if (items.isEmpty()) throw fail(ContentTaskErrorCode.MISSING);
         return items.stream().map(this::summary).toList();
     }
 
-    private Snapshot snapshot(Scope scope, long id) {
+    private Snapshot snapshot(TaskScope scope, long id) {
         var row = require(scope, id);
         var metadata = object(row.result()).path("generation");
         var generation = metadata.isObject() ? json.treeToValue(metadata, Generation.class) : null;
@@ -404,7 +427,7 @@ public class ContentTasks {
                 }).toList());
     }
 
-    private Row require(Scope scope, long id) {
+    private Row require(TaskScope scope, long id) {
         var row = store.task(scope, id);
         if (row == null) throw fail(ContentTaskErrorCode.MISSING);
         return row;
@@ -460,8 +483,12 @@ public class ContentTasks {
         }
     }
 
-    private void classification(Scope scope, Target target) {
-        String payload = reading.classificationCatalog(scope);
+    private static void requireDomain(TaskScope scope, Target target) {
+        if (!scope.allows(target == null ? null : target.domain())) throw fail(ContentTaskErrorCode.FORBIDDEN);
+    }
+
+    private void classification(TaskScope scope, Target target) {
+        String payload = reading.classificationCatalog(scope.identity());
         if (payload == null || !json.readTree(payload).path("topics").path(target.topic()).path("domains").has(target.domain())) {
             throw fail(ContentTaskErrorCode.CLASSIFICATION);
         }
@@ -552,6 +579,9 @@ public class ContentTasks {
                            @JsonInclude(JsonInclude.Include.NON_NULL) Boolean externalMaterialAllowed) {}
     public record Complete(long revision, long release, String module, String card, long version) {}
     public record Target(String type, String topic, String domain) {}
+    public record TaskCatalog(String workspace, boolean allDomains, List<TaskTopic> topics) {}
+    public record TaskTopic(String key, String title, List<TaskDomain> domains) {}
+    public record TaskDomain(String code, String title) {}
     public record Batch(String kind, String note, String topic, String domain, List<Item> items) {}
     public record Item(String title, String type) {}
     public record Reference(String id, long version) {}

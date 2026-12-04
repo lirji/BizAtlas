@@ -229,6 +229,10 @@ V2 产品建设批次复验两次真实 Authority/MySQL 正式发行。第二次
 
 在真实 Keycloak、Gateway、Chromium 与隔离 MySQL 上验证参考空间治理授撤、团队 54 条授权分页、桌面和窄屏键盘、同源 CSRF 与注销。Authority 与 Production 的独立 MySQL 回执验证全域内容负责人创建并开始本人任务、原键重放、团队隔离和草稿拒绝。撤权后同一令牌不能列出、修改或重放任务，任务及审计条数保持一致。证据位于 `.runtime/bizatlas-v2/business-closure/final-acceptance/` 的 `organization-browser-retry.log`、`content-owner-final.log` 和对应隔离回执。
 
+产品建设批次使用两个隔离库完成 32 项真实 HTTP 检查。团队内容负责人仅持甲领域时，目录只提供甲领域，可以登记批次并开始处理，跨领域写入和无分类旧路径被拒绝。追加乙领域再撤销甲领域时，同一令牌仍可查看乙领域，甲领域详情、修改和命令重放均不可用。旧版 Authority 权限契约保留全域口径。详见 `.runtime/bizatlas-v2/product-completion/production-a2209cc9/receipt.json`。团队审核、发行以及团队知识的精确交付验收仍待接续。
+
+真实 Keycloak、Gateway 和 Chromium 从账号进入团队工作台，1280 px 页面完成授权分类、批次创建和开始处理，390 px 页面核对授权分类及窄屏展示。参考空间越权返回 403，浏览器未接触原 Bearer，未请求 V1 API。回执和页面留存位于 `.runtime/bizatlas-v2/product-completion/workbench-88f4458c/`。
+
 ## 移除本机生成服务后的资源边界
 
 V2 Compose、JAR 与按能力启停的运行脚本均不再要求本机推理进程、模型权重或其健康检查。隔离候选草稿实测 Assistant JVM 使用 `-Xmx192m` 和两颗逻辑处理器的演练配置。现有参考配置中的 Elasticsearch 固定 512 MiB 堆、Neo4j 上限 512 MiB 堆及 256 MiB 页缓存、Authority 与 Production 每实例最多六个数据库连接，继续沿混合负载验证。运行少量服务时选择已有分项配置。当前只有无需本机模型的启动及业务回执，整机内存、CPU 和长期容器负载尚无同条件前后对照。

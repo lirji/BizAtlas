@@ -2,14 +2,21 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="bizatlas.v2.production.infrastructure.ContentTaskMapper">
     <sql id="owned">
-        workspace_id=#{scope.workspaceId} AND assignee_id=#{scope.authorId} AND kind IN ('GAP','QUALITY')
+        workspace_id=#{scope.identity.workspaceId} AND assignee_id=#{scope.identity.authorId} AND kind IN ('GAP','QUALITY')
+        <if test="!scope.allDomains()">
+            <!-- 先按冻结目标过滤，再执行分页。无领域的历史任务仅供全域责任人处理。 -->
+            AND CAST(input_details-&gt;&gt;'$.target.domain' AS BINARY) IN
+            <foreach collection="scope.domains" item="domain" open="(" separator="," close=")">
+                CAST(#{domain} AS BINARY)
+            </foreach>
+        </if>
     </sql>
     <sql id="fields">
         id,kind,title,status,CAST(input_details AS CHAR) AS input,CAST(result_details AS CHAR) AS result,
         lock_version AS revision
     </sql>
     <sql id="actor">
-        workspace_id=#{scope.workspaceId} AND actor_id=#{scope.authorId}
+        workspace_id=#{scope.identity.workspaceId} AND actor_id=#{scope.identity.authorId}
     </sql>
     <select id="latest" resultType="bizatlas.v2.production.application.ContentTaskStore$Row">
         SELECT <include refid="fields"/> FROM content_task WHERE <include refid="owned"/> ORDER BY id DESC LIMIT 100
@@ -24,7 +31,7 @@
     </select>
     <insert id="create" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO content_task(workspace_id,assignee_id,kind,title,input_details)
-        VALUES(#{scope.workspaceId},#{scope.authorId},#{kind},#{title},CAST(#{input} AS JSON))
+        VALUES(#{scope.identity.workspaceId},#{scope.identity.authorId},#{kind},#{title},CAST(#{input} AS JSON))
     </insert>
     <update id="change">
         UPDATE content_task SET title=#{next.title},status=#{next.status},input_details=CAST(#{next.input} AS JSON),
@@ -37,7 +44,7 @@
     </select>
     <insert id="audit">
         INSERT INTO audit_event(workspace_id,actor_id,action_code,target_ref,command_key,request_sha,result_ref,details)
-        VALUES(#{scope.workspaceId},#{scope.authorId},#{action},#{target},#{command},#{digest},#{result},CAST(#{details} AS JSON))
+        VALUES(#{scope.identity.workspaceId},#{scope.identity.authorId},#{action},#{target},#{command},#{digest},#{result},CAST(#{details} AS JSON))
     </insert>
     <select id="history" resultType="bizatlas.v2.production.application.ContentTaskStore$History">
         SELECT id,action_code AS action,CAST(details AS CHAR) AS details,

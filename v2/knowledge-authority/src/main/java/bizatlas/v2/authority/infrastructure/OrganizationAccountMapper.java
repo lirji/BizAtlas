@@ -12,6 +12,8 @@ import org.apache.ibatis.annotations.Param;
 interface OrganizationAccountMapper extends OrganizationAccountStore {
     String productionEditor(@Param("issuer") byte[] issuer, @Param("subject") byte[] subject, @Param("workspace") String workspace,
                             @Param("contentTasks") boolean contentTasks);
+    List<TaskDomain> productionTaskDomains(@Param("issuer") byte[] issuer, @Param("subject") byte[] subject,
+                                           @Param("workspace") String workspace, @Param("limit") int limit);
     Actor workspaceAdmin(@Param("issuer") byte[] issuer, @Param("subject") byte[] subject, @Param("workspace") String workspace,
                          @Param("reference") boolean reference);
     List<RoleRow> roles(@Param("workspace") long workspace, @Param("cursor") OrganizationAccounts.RoleCursor cursor,

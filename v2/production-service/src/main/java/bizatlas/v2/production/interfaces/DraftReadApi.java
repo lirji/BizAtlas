@@ -162,7 +162,8 @@ class DraftReadApi {
                                     .requestMatchers(HttpMethod.GET, revision, revision + DraftImportApi.EXPORT)
                                             .hasAuthority("SCOPE_production.draft.write");
                             var tasks = ContentTaskApi.ROOT;
-                            request.requestMatchers(HttpMethod.GET, tasks, tasks + ContentTaskApi.TASK, tasks + ContentTaskApi.BATCH,
+                            request.requestMatchers(HttpMethod.GET, tasks, tasks + ContentTaskApi.CATALOG,
+                                            tasks + ContentTaskApi.TASK, tasks + ContentTaskApi.BATCH,
                                             tasks + ContentTaskApi.SOURCE)
                                             .hasAuthority("SCOPE_production.draft.write")
                                     .requestMatchers(HttpMethod.PUT, tasks + ContentTaskApi.TASK).hasAuthority("SCOPE_production.draft.write")

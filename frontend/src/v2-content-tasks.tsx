@@ -10,10 +10,12 @@ import { TYPE } from "./explore";
 const root = "/governance/content-tasks";
 const draftsPath = "/governance/drafts";
 const catalogPath = "/governance/draft-catalog";
+const taskCatalogPath = root + "/catalog";
+const referenceWorkspace = "reference";
 const maxExact = 4_294_967_295;
 const maxBatch = 8;
 const maxMaterial = 5000;
-const queryKey = (path: string) => ["v2-governance", path];
+const queryKey = (path: string, workspace?: string) => ["v2-governance", workspace, path];
 const kinds = { GAP: "补齐知识缺口", QUALITY: "质量整改" };
 const statuses: Record<string, string> = { OPEN: "待处理", RUNNING: "处理中", DONE: "已验收", CANCELLED: "已取消", FAILED: "处理失败" };
 const actions: Record<string, string> = {
@@ -46,6 +48,7 @@ interface SourcePreview { kind: "GAP" | "NO_MATCH" | "INSUFFICIENT_EVIDENCE"; fo
 interface Input { title: string; kind: Kind; note?: string; source?: SourcePointer }
 interface Target { type: string; topic: string; domain: string }
 interface BatchInput { topic: string; domain: string; note?: string; items: { title: string; type: string }[] }
+interface TaskCatalog { workspace: string; allDomains: boolean; topics: DraftTopic[] }
 interface Task {
   id: number; title: string; kind: Kind; status: string; revision: number; note?: string; batch?: string;
   target?: Target; draftId?: string; draftRevision?: number; deliveryRecorded: boolean;
@@ -63,6 +66,7 @@ interface Acceptance { release: number; module: string; card: string; version: n
 type GenerationInput = Target & { material: string; materialAllowed: boolean; externalMaterialAllowed: boolean };
 type Method = "POST" | "PUT";
 interface Transport {
+  workspace?: string;
   request: <T>(path: string, init?: RequestInit) => Promise<T>;
   write: <T>(path: string, method: Method, payload: object, key: string) => Promise<T>;
 }
@@ -85,7 +89,7 @@ function SourceDescription({ source }: { source: SourcePreview }) {
 
 function useRead<T>(transport: Transport, path: string, enabled = true) {
   return useQuery<T, ApiProblem>({
-    queryKey: queryKey(path), queryFn: ({ signal }) => transport.request(path, { signal }),
+    queryKey: queryKey(path, transport.workspace), queryFn: ({ signal }) => transport.request(path, { signal }),
     enabled, retry: false, gcTime: 0, refetchOnWindowFocus: false,
   });
 }
@@ -107,10 +111,25 @@ function Failure({ error, retry }: { error: Error | null; retry?: () => void }) 
 }
 
 export function V2ContentTasks(transport: Transport) {
-  const [params, setParams] = useSearchParams();
+  const [params] = useSearchParams();
+  const workspace = params.get("workspace") || referenceWorkspace;
+  const scoped = (path: string) => path === root || path.startsWith(root + "/")
+    ? path + (path.includes("?") ? "&" : "?") + new URLSearchParams({ workspace }) : path;
+  return <WorkspaceTasks key={workspace} workspace={workspace}
+    request={(path, init) => transport.request(scoped(path), init)}
+    write={(path, method, payload, key) => transport.write(scoped(path), method, payload, key)} />;
+}
+
+function WorkspaceTasks(transport: Transport) {
+  const workspace = transport.workspace || referenceWorkspace;
+  const [params, setLocation] = useSearchParams();
+  const setParams = (next: Record<string, string>) => setLocation(
+    params.has("workspace") ? { ...next, workspace } : next);
+  const catalog = useRead<TaskCatalog>(transport, taskCatalogPath);
+  const domainRestricted = catalog.data?.allDomains === false;
   const task = params.get("task");
   const batch = params.get("batch");
-  const isBatchForm = params.get("create") === "batch";
+  const isBatchForm = params.get("create") === "batch" || domainRestricted;
   const session = params.get("session");
   const turn = params.get("turn");
   const finding = params.get("finding");
@@ -128,8 +147,8 @@ export function V2ContentTasks(transport: Transport) {
   const create = useMutation({
     mutationFn: (input: Input) => api<Detail>(root, "POST", pointer ? { ...input, kind: "GAP", source: pointer } : input),
     onSuccess: (detail) => {
-      client.setQueryData(queryKey(root + "/" + detail.task.id), detail);
-      void client.invalidateQueries({ queryKey: queryKey(root) });
+      client.setQueryData(queryKey(root + "/" + detail.task.id, workspace), detail);
+      void client.invalidateQueries({ queryKey: queryKey(root, workspace) });
       setParams({ task: String(detail.task.id) });
     },
   });
@@ -139,15 +158,16 @@ export function V2ContentTasks(transport: Transport) {
   }
 
   return <div className="workspace-stack">
-    <PageHeader title="知识生产工作台" description="登记、处理和验收本人负责的知识建设任务。"
-      actions={<Space wrap><Link to="/manage">知识管理</Link><Link to="/manage/imports">批量导入知识</Link></Space>} />
+    <PageHeader title="知识生产工作台" description={workspace === referenceWorkspace ? "登记、处理和验收本人负责的知识建设任务。" : `当前空间 ${workspace}`}
+      actions={<Space wrap>{workspace === referenceWorkspace && <><Link to="/manage">知识管理</Link>
+        <Link to="/manage/imports">批量导入知识</Link></>}<Link to="/account">授权空间</Link></Space>} />
     {list.isError ? <Failure error={list.error} retry={() => void list.refetch()} /> : list.isPending ? <Load state={list}>{() => null}</Load> :
       <>
         <section className="workspace-panel">
-          <Space wrap>
+          {catalog.isSuccess && !domainRestricted && <Space wrap>
             <Button type={isBatchForm ? "default" : "primary"} onClick={() => setParams({})}>单项登记</Button>
             <Button type={isBatchForm ? "primary" : "default"} onClick={() => setParams({ create: "batch" })}>批量登记</Button>
-          </Space>
+          </Space>}
           {linked && <section className="preview-section">
             <h2>核对已保存助手来源</h2>
             {pointer ? <>
@@ -156,7 +176,8 @@ export function V2ContentTasks(transport: Transport) {
               <Failure error={source.error} retry={() => void source.refetch()} />
             </> : <Feedback error message="原会话的任务入口无效，请从已保存的回答进入。" />}
           </section>}
-          {isBatchForm ? <BatchForm {...transport} onCreated={(id) => setParams({ batch: id })} /> :
+          <Load state={catalog}>{(classification) => isBatchForm ?
+            <BatchForm {...transport} topics={classification.topics} onCreated={(id) => setParams({ batch: id })} /> :
             <Form name="create-content-task" key={initial.title + initial.note + initial.kind} layout="vertical" initialValues={initial}
               onFinish={(values: Input) => create.mutate(values)}>
               <div className="workspace-columns">
@@ -167,7 +188,7 @@ export function V2ContentTasks(transport: Transport) {
               <Form.Item name="note" label="建设说明"><Input.TextArea rows={3} maxLength={2000} /></Form.Item>
               <Button type="primary" htmlType="submit" loading={create.isPending}
                 disabled={linked && (!source.data || source.isFetching || !!source.error)}>创建任务</Button>
-            </Form>}
+            </Form>}</Load>
           <Failure error={create.error} />
         </section>
         {batch && <section className="workspace-panel">
@@ -177,7 +198,8 @@ export function V2ContentTasks(transport: Transport) {
         {task && <section className="workspace-panel">
           <h2>任务详情和验收</h2>
           <Load state={selected}>{(detail) => <TaskPane key={detail.task.id + "@" + detail.task.revision}
-            {...transport} detail={detail} refresh={() => void selected.refetch()} />}</Load>
+            {...transport} detail={detail} referenceDrafts={workspace === referenceWorkspace && catalog.data?.allDomains === true}
+            refresh={() => void selected.refetch()} />}</Load>
         </section>}
         <section className="workspace-panel">
           <h2>我的任务</h2>
@@ -202,20 +224,20 @@ function TaskRows({ items, show, openBatch }: { items: Task[]; show: (id: number
   </TableScroll>;
 }
 
-function BatchForm({ onCreated, ...transport }: Transport & { onCreated: (id: string) => void }) {
+function BatchForm({ onCreated, topics, ...transport }: Transport & { topics: DraftTopic[]; onCreated: (id: string) => void }) {
   const [form] = Form.useForm<BatchInput>();
   const topic = Form.useWatch("topic", form);
-  const catalog = useRead<DraftTopic[]>(transport, catalogPath);
   const client = useQueryClient();
   const command = useTaskCommand(transport);
   const mutation = useMutation({
     mutationFn: (values: BatchInput) => command<Task[]>(root + "/batches", "POST", { ...values, kind: "GAP" }),
     onSuccess: (items) => {
       if (items[0]?.batch) onCreated(items[0].batch);
-      void client.invalidateQueries({ queryKey: queryKey(root) });
+      void client.invalidateQueries({ queryKey: queryKey(root, transport.workspace) });
     },
   });
-  return <Load state={catalog}>{(topics) => <Form name="create-content-task-batch" form={form} layout="vertical" initialValues={{ items: [{}, {}] }}
+  if (!topics.length) return <Feedback message="当前空间尚无可用于登记任务的领域。" />;
+  return <Form name="create-content-task-batch" form={form} layout="vertical" initialValues={{ items: [{}, {}] }}
     onFinish={(values: BatchInput) => mutation.mutate(values)}>
     <div className="workspace-columns">
       <Form.Item name="topic" label="批次专题" rules={[{ required: true }]}>
@@ -243,27 +265,31 @@ function BatchForm({ onCreated, ...transport }: Transport & { onCreated: (id: st
         <Button type="primary" htmlType="submit" loading={mutation.isPending}>登记批次</Button></Space>
     </>}</Form.List>
     <Failure error={mutation.error} />
-  </Form>}</Load>;
+  </Form>;
 }
 
-function TaskPane({ detail, refresh, ...transport }: Transport & { detail: Detail; refresh: () => void }) {
+function TaskPane({ detail, refresh, referenceDrafts, ...transport }: Transport & {
+  detail: Detail;
+  refresh: () => void;
+  referenceDrafts: boolean;
+}) {
   const { task } = detail;
   const path = root + "/" + task.id;
   const client = useQueryClient();
   const command = useTaskCommand(transport);
   const editable = task.status === "OPEN" || task.status === "RUNNING";
-  const awaitingAcceptance = editable || task.status === "DONE" && !task.deliveryRecorded;
+  const awaitingAcceptance = transport.workspace === referenceWorkspace && (editable || task.status === "DONE" && !task.deliveryRecorded);
   const assistant = useRead<SourcePreview>(transport, sourcePath(detail.assistantSource), Boolean(detail.assistantSource));
-  const drafts = useRead<{ items: Draft[] }>(transport, draftsPath, editable);
+  const drafts = useRead<{ items: Draft[] }>(transport, draftsPath, editable && referenceDrafts);
   const readyDrafts = drafts.data?.items.filter(({ content }) => !task.target ||
     task.target.type === content.type && task.target.topic === content.topic && task.target.domain === content.domain) || [];
   const mutation = useMutation({
     mutationFn: (input: { suffix: string; method?: Method; data?: object }) => command<Detail>(path + input.suffix, input.method || "POST",
       { ...input.data, revision: task.revision }),
     onSuccess: (saved) => {
-      client.setQueryData(queryKey(path), saved);
-      void client.invalidateQueries({ queryKey: queryKey(root) });
-      if (task.batch) void client.invalidateQueries({ queryKey: queryKey(root + "/batches/" + task.batch) });
+      client.setQueryData(queryKey(path, transport.workspace), saved);
+      void client.invalidateQueries({ queryKey: queryKey(root, transport.workspace) });
+      if (task.batch) void client.invalidateQueries({ queryKey: queryKey(root + "/batches/" + task.batch, transport.workspace) });
     },
   });
   return <div className="workspace-stack">
@@ -284,7 +310,7 @@ function TaskPane({ detail, refresh, ...transport }: Transport & { detail: Detai
         <Form.Item name="note" label="修改建设说明"><Input.TextArea rows={3} maxLength={2000} /></Form.Item>
         <Button htmlType="submit" disabled={mutation.isPending}>保存修改</Button>
       </Form>
-      <section className="preview-section">
+      {referenceDrafts && <section className="preview-section">
         <h3>工作草稿</h3>
         <Space wrap><Link to="/manage/new" target="_blank" rel="noopener">新建工作草稿</Link>
           <Button disabled={drafts.isFetching} onClick={() => void drafts.refetch()}>刷新草稿</Button></Space>
@@ -298,8 +324,8 @@ function TaskPane({ detail, refresh, ...transport }: Transport & { detail: Detai
             options={readyDrafts.map(({ id, revision, content }) => ({ value: id, label: `${content.title} · 修订 ${revision}` }))} /></Form.Item>
           <Button htmlType="submit" disabled={mutation.isPending}>关联草稿修订</Button>
         </Form>}
-      </section>
-      {detail.localDraftEnabled && !task.draftId && <GenerationForm {...transport} target={task.target}
+      </section>}
+      {referenceDrafts && detail.localDraftEnabled && !task.draftId && <GenerationForm {...transport} target={task.target}
         pending={mutation.isPending && mutation.variables?.suffix === "/generate"}
         includesAssistant={Boolean(detail.assistantSource)}
         disabled={mutation.isPending || Boolean(detail.assistantSource && (!assistant.data || assistant.isFetching || assistant.error))}
@@ -318,7 +344,7 @@ function TaskPane({ detail, refresh, ...transport }: Transport & { detail: Detai
           <Button type="primary" htmlType="submit" disabled={mutation.isPending}>核验并登记交付</Button>
         </Form>
       </section>}
-    {task.draftId && <Link to={`/manage/${task.draftId}`}>打开已关联工作草稿{task.draftRevision && ` · 关联修订 ${task.draftRevision}`}</Link>}
+    {referenceDrafts && task.draftId && <Link to={`/manage/${task.draftId}`}>打开已关联工作草稿{task.draftRevision && ` · 关联修订 ${task.draftRevision}`}</Link>}
     {detail.generation && <div className="context-band"><Tag>{detail.generation.evidenceLevel} 待核</Tag>
       <span>{detail.generation.provider} · {detail.generation.model}</span>
       {detail.generation.draftId !== task.draftId &&

@@ -160,7 +160,7 @@ public class WorkspaceAccounts {
         }
     }
 
-    public record Space(String key, String name, String type, String role) {}
+    public record Space(String key, String name, String type, String role, boolean taskAccess) {}
     public record AccountSpaces(String login, List<Space> spaces, String nextAfter,
                                 boolean canManageReferenceReaders, boolean canManageTeamRoles) {}
     public record ProjectLane(String workspace, String account, String channel, Long release, long policyEpoch) {}

@@ -26,13 +26,19 @@
     <select id="spaces" resultType="bizatlas.v2.authority.application.WorkspaceAccounts$Space">
         SELECT w.workspace_key AS `key`, w.name, w.space_type AS type,
             CASE WHEN w.personal_account_id=#{accountId} THEN 'OWNER'
-                 WHEN g.admin_grant=1 THEN 'ADMIN' ELSE 'READER' END AS role
+                 WHEN g.admin_grant=1 THEN 'ADMIN'
+                 WHEN g.editor_grant=1 THEN 'EDITOR'
+                 WHEN g.task_owner=1 THEN 'CONTENT_OWNER' ELSE 'READER' END AS role,
+            IF(w.personal_account_id=#{accountId} OR g.admin_grant=1 OR g.editor_grant=1 OR g.task_owner=1,1,0) AS task_access
         FROM workspace w
         LEFT JOIN (
-            SELECT workspace_id, MAX(role_code='ADMIN') AS admin_grant FROM workspace_grant
-            WHERE account_id=#{accountId} AND domain_code='*' AND role_code IN ('ADMIN','READER') GROUP BY workspace_id
+            SELECT workspace_id, MAX(role_code='ADMIN') AS admin_grant,
+                MAX(role_code='EDITOR') AS editor_grant, MAX(role_code='CONTENT_OWNER') AS task_owner
+            FROM workspace_grant WHERE account_id=#{accountId}
+              AND ((domain_code='*' AND role_code IN ('ADMIN','READER','EDITOR')) OR role_code='CONTENT_OWNER')
+            GROUP BY workspace_id
         ) g ON g.workspace_id=w.id
-        WHERE (w.personal_account_id=#{accountId} OR g.workspace_id IS NOT NULL)
+        WHERE (w.personal_account_id=#{accountId} OR (w.space_type IN ('TEAM','REFERENCE') AND g.workspace_id IS NOT NULL))
         <if test="after != null">AND w.workspace_key &gt; #{after}</if>
         ORDER BY w.workspace_key LIMIT #{limit}
     </select>

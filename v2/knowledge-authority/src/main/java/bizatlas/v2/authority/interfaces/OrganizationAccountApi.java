@@ -53,8 +53,11 @@ class OrganizationAccountApi {
 
     /** 工作台任务权限与稿件正文权限分别查询，避免负责人因排期取得编辑资格。 */
     @GetMapping(CONTENT_TASKS)
-    ResponseEntity<OrganizationAccounts.EditorAccess> contentTasks(@AuthenticationPrincipal Jwt caller, @PathVariable String workspace) {
-        return response(accounts.productionAccess(AuthorityApi.identity(caller), workspace, true));
+    ResponseEntity<?> contentTasks(@AuthenticationPrincipal Jwt caller, @PathVariable String workspace,
+                                   @RequestParam(defaultValue = "false") boolean includeDomains) {
+        var subject = AuthorityApi.identity(caller);
+        return includeDomains ? response(accounts.productionTaskAccess(subject, workspace))
+                : response(accounts.productionAccess(subject, workspace, true));
     }
 
     @PutMapping(REGISTER)

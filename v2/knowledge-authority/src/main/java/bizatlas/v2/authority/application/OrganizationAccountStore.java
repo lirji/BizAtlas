@@ -7,6 +7,9 @@ public interface OrganizationAccountStore {
     /** 按验签主体和精确空间确认工作稿编辑资格。 */
     String productionEditor(byte[] issuer, byte[] subject, String workspace, boolean contentTasks);
 
+    /** 只读取已绑定主体在指定空间承担的工作台领域。 */
+    List<TaskDomain> productionTaskDomains(byte[] issuer, byte[] subject, String workspace, int limit);
+
     /** 按命令所属的空间类型核对全域管理权。 */
     Actor workspaceAdmin(byte[] issuer, byte[] subject, String workspace, boolean reference);
 
@@ -26,6 +29,7 @@ public interface OrganizationAccountStore {
     int audit(Actor actor, String action, String key, byte[] hash, OrganizationAccounts.Receipt receipt);
 
     record Actor(long workspaceId, long accountId) {}
+    record TaskDomain(String account, String domain) {}
     record RoleRow(long accountId, String login, String role, String domain) {}
     record Member(long id, String person, boolean active) {}
     record Binding(long accountId, boolean active) {}

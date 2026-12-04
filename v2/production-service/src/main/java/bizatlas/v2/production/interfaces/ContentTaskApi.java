@@ -46,6 +46,7 @@ class ContentTaskApi {
     static final String COMPLETE = TASK + "/complete";
     static final String GENERATE = TASK + "/generate";
     static final String SOURCE = "/assistant-source";
+    static final String CATALOG = "/catalog";
     private static final String COMMAND = "Idempotency-Key";
     private static final String EXTERNAL_MODEL_SCOPE = "SCOPE_assistant.model.external";
     private static final JwtGrantedAuthoritiesConverter AUTHORITIES = new JwtGrantedAuthoritiesConverter();
@@ -60,6 +61,14 @@ class ContentTaskApi {
     ResponseEntity<List<Summary>> list(@AuthenticationPrincipal Jwt caller, @RequestParam(required = false) String workspace) {
         DraftReadApi.validateWorkspace(workspace);
         return response(tasks.list(taskCaller(caller), workspace));
+    }
+
+    /** 工作台分类使用当前任务权限，返回可发起批次的专题和领域。 */
+    @GetMapping(CATALOG)
+    ResponseEntity<ContentTasks.TaskCatalog> catalog(@AuthenticationPrincipal Jwt caller,
+                                                     @RequestParam(required = false) String workspace) {
+        DraftReadApi.validateWorkspace(workspace);
+        return response(tasks.catalog(taskCaller(caller), workspace));
     }
 
     /** 返回当前修订、操作历史及授权后仍可用的交付。 */

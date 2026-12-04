@@ -15,6 +15,15 @@
                     OR (#{contentTasks} AND g.role_code='CONTENT_OWNER'))
             )))
     </select>
+    <select id="productionTaskDomains" resultType="bizatlas.v2.authority.application.OrganizationAccountStore$TaskDomain">
+        SELECT a.login_key AS account,g.domain_code AS domain
+        FROM external_identity_binding b JOIN account a ON a.id=b.account_id
+        JOIN workspace w ON CAST(w.workspace_key AS BINARY)=CAST(#{workspace} AS BINARY)
+        JOIN workspace_grant g ON g.workspace_id=w.id AND g.account_id=a.id
+        WHERE b.issuer=#{issuer} AND b.subject=#{subject} AND b.state='ACTIVE' AND a.status='ACTIVE'
+          AND w.space_type IN ('TEAM','REFERENCE') AND g.role_code='CONTENT_OWNER' AND g.domain_code&lt;&gt;'*'
+        ORDER BY g.domain_code LIMIT #{limit}
+    </select>
     <select id="workspaceAdmin" resultType="bizatlas.v2.authority.application.OrganizationAccountStore$Actor">
         SELECT w.id AS workspace_id,a.id AS account_id <include refid="boundWorkspace"/>
         AND w.space_type=IF(#{reference},'REFERENCE','TEAM') AND EXISTS (SELECT 1 FROM workspace_grant g WHERE g.workspace_id=w.id

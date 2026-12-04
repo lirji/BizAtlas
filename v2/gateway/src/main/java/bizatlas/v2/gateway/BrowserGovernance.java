@@ -3,8 +3,10 @@ package bizatlas.v2.gateway;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.Arrays;
 import java.util.Set;
 import java.util.concurrent.TimeoutException;
+import java.util.function.Function;
 
 import io.micrometer.observation.ObservationRegistry;
 import org.springframework.beans.factory.annotation.Value;
@@ -32,6 +34,7 @@ import org.springframework.web.reactive.function.BodyExtractors;
 import org.springframework.web.reactive.function.client.ClientResponse;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientRequestException;
+import org.springframework.web.util.UriBuilder;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -64,6 +67,7 @@ class BrowserGovernance {
     private static final String TASK_ACTION = TASK + "/{action:start|draft|complete}";
     private static final String TASK_GENERATE = TASK + "/generate";
     private static final String TASK_SOURCE = TASKS + "/assistant-source";
+    private static final String TASK_CATALOG = TASKS + "/catalog";
     private static final String PRODUCTION = "/api/v2/production";
     private static final String AUTHORITY = "/api/v2/knowledge/reference/governance";
     private static final String REFERENCE = "?workspace=reference";
@@ -165,10 +169,15 @@ class BrowserGovernance {
         return readProduction(exchange, user, IMPORT_EXPORT, batchId, revision);
     }
 
-    /** 同源工作台转发原用户凭证及冻结的命令键，不让浏览器选择目标空间。 */
+    /** 同源工作台转发原用户凭证和所选空间，Production 对各路径重新授权。 */
     @GetMapping(TASKS)
     Mono<Void> taskList(ServerWebExchange exchange, OAuth2AuthenticationToken user) {
         return readProduction(exchange, user, TASKS);
+    }
+
+    @GetMapping(TASK_CATALOG)
+    Mono<Void> taskCatalog(ServerWebExchange exchange, OAuth2AuthenticationToken user) {
+        return readProduction(exchange, user, TASK_CATALOG);
     }
 
     @PostMapping(path = TASKS, consumes = MediaType.APPLICATION_JSON_VALUE)
@@ -185,8 +194,9 @@ class BrowserGovernance {
     @GetMapping(TASK_SOURCE)
     Mono<Void> taskSource(ServerWebExchange exchange, OAuth2AuthenticationToken user, @RequestParam String session,
                           @RequestParam String turn, @RequestParam int finding) {
-        var request = production.get().uri(PRODUCTION + TASK_SOURCE + REFERENCE + "&session={session}&turn={turn}&finding={finding}",
-                session, turn, finding);
+        var request = production.get().uri(PRODUCTION + TASK_SOURCE
+                        + "?workspace={workspace}&session={session}&turn={turn}&finding={finding}",
+                taskWorkspace(exchange), session, turn, finding);
         return forward(exchange, user, request, null, null, true);
     }
 
@@ -202,7 +212,7 @@ class BrowserGovernance {
         return writeProduction(exchange, user, HttpMethod.POST, TASKS + "/{taskId}/{action}", key, null, taskId, action);
     }
 
-    /** 单独限定本机起草的等待预算，不延长工作台其他请求。 */
+    /** DeepSeek 起草有专用等待预算，常规工作台请求继续使用交互预算。 */
     @PostMapping(path = TASK_GENERATE, consumes = MediaType.APPLICATION_JSON_VALUE)
     Mono<Void> taskGenerate(ServerWebExchange exchange, OAuth2AuthenticationToken user, @PathVariable long taskId,
                             @RequestHeader(IDEMPOTENCY_KEY) String key) {
@@ -254,7 +264,7 @@ class BrowserGovernance {
 
     private Mono<Void> readProduction(ServerWebExchange exchange, OAuth2AuthenticationToken user,
                                       String path, Object... variables) {
-        return forward(exchange, user, production.get().uri(PRODUCTION + path + REFERENCE, variables), null, null, true);
+        return forward(exchange, user, production.get().uri(productionPath(exchange, path, variables)), null, null, true);
     }
 
     private Mono<Void> writeProduction(ServerWebExchange exchange, OAuth2AuthenticationToken user, HttpMethod method,
@@ -264,12 +274,24 @@ class BrowserGovernance {
 
     private Mono<Void> writeProduction(ServerWebExchange exchange, OAuth2AuthenticationToken user, HttpMethod method,
                                        String path, String key, String etag, Duration timeout, Object... variables) {
-        var request = production.method(method).uri(PRODUCTION + path + REFERENCE, variables);
+        var request = production.method(method).uri(productionPath(exchange, path, variables));
         var type = exchange.getRequest().getHeaders().getContentType();
         if (type != null) request.contentType(type);
         if (etag != null) request.header(HttpHeaders.IF_MATCH, etag);
         return forward(exchange, user, request, key, exchange.getRequest().getBody(), true, timeout)
                 .onErrorResume(DataBufferLimitException.class, failure -> empty(exchange.getResponse(), HttpStatus.PAYLOAD_TOO_LARGE));
+    }
+
+    private static Function<UriBuilder, URI> productionPath(ServerWebExchange exchange, String path, Object... variables) {
+        String workspace = path.equals(TASKS) || path.startsWith(TASKS + "/") ? taskWorkspace(exchange) : "reference";
+        var arguments = Arrays.copyOf(variables, variables.length + 1);
+        arguments[variables.length] = workspace;
+        return builder -> builder.path(PRODUCTION + path).queryParam("workspace", "{workspace}").build(arguments);
+    }
+
+    private static String taskWorkspace(ServerWebExchange exchange) {
+        var workspace = exchange.getRequest().getQueryParams().getFirst("workspace");
+        return workspace == null ? "reference" : workspace;
     }
 
     /** 缓冲量按编辑器协议限制，服务端不自动重放写请求。 */

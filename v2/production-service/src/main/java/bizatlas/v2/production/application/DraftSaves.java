@@ -8,6 +8,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.function.Function;
+import java.util.function.BiFunction;
 
 import bizatlas.draft.DraftContent;
 import bizatlas.draft.DraftContentRules;
@@ -121,15 +122,17 @@ public class DraftSaves {
 
     /** 图片和正文共用策略锁，保证失权与工作稿变更按同一顺序处理。 */
     <T> T withWriter(DraftCaller caller, String workspace, Function<DraftReadStore.Scope, T> command) {
-        return withWriter(caller, workspace, DraftAccess.Use.DRAFT, command);
+        return withWriter(caller, workspace, DraftAccess.Use.DRAFT, (scope, permission) -> command.apply(scope));
     }
 
     /** 负责人可操作自己的任务。涉及正文的用例另行使用稿件写入围栏。 */
-    <T> T withTaskWriter(DraftCaller caller, String workspace, Function<DraftReadStore.Scope, T> command) {
-        return withWriter(caller, workspace, DraftAccess.Use.CONTENT_TASK, command);
+    <T> T withTaskWriter(DraftCaller caller, String workspace, Function<ContentTaskStore.TaskScope, T> command) {
+        return withWriter(caller, workspace, DraftAccess.Use.CONTENT_TASK,
+                (scope, permission) -> command.apply(new ContentTaskStore.TaskScope(scope, permission.domains())));
     }
 
-    private <T> T withWriter(DraftCaller caller, String workspace, DraftAccess.Use use, Function<DraftReadStore.Scope, T> command) {
+    private <T> T withWriter(DraftCaller caller, String workspace, DraftAccess.Use use,
+                             BiFunction<DraftReadStore.Scope, DraftAccess.Permission, T> command) {
         byte[] issuingBytes = caller.issuer() == null ? new byte[0] : caller.issuer().getBytes(StandardCharsets.UTF_8);
         byte[] subjectBytes = caller.subject() == null ? new byte[0] : caller.subject().getBytes(StandardCharsets.UTF_8);
         if (issuingBytes.length < 1 || issuingBytes.length > 512 || subjectBytes.length < 1 || subjectBytes.length > 255) {
@@ -137,7 +140,8 @@ public class DraftSaves {
         }
         var resolved = reads.resolve(issuingBytes, subjectBytes, workspace, access.live());
         // Authority 的网络复核放在事务前，防止外部等待持有本地策略和导入事务的锁。
-        switch (access.check(caller, resolved, use)) {
+        var permission = access.check(caller, resolved, use);
+        switch (permission.decision()) {
             case FORBIDDEN -> throw new Rejected(Reason.FORBIDDEN);
             case UNAVAILABLE -> throw new Rejected(Reason.UNAVAILABLE);
             case ALLOWED -> { /* 事务内继续核对同一本地身份。 */ }
@@ -148,7 +152,7 @@ public class DraftSaves {
             if (!resolved.equals(scope)) {
                 throw new Rejected(Reason.FORBIDDEN);
             }
-            return command.apply(scope);
+            return command.apply(scope, permission);
         }));
     }
 

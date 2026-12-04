@@ -88,7 +88,7 @@ public class DraftReads {
                 return new Snapshot<>(value, allowed ? scope : null, reference, epoch, epoch == store.currentEpoch());
             }));
             if (!local.current()) continue;
-            var permission = access.check(caller, local.scope(), DraftAccess.Use.DRAFT);
+            var permission = access.check(caller, local.scope(), DraftAccess.Use.DRAFT).decision();
             if (permission == DraftAccess.Decision.FORBIDDEN) return new Read<>(Decision.FORBIDDEN, null);
             if (permission == DraftAccess.Decision.UNAVAILABLE) return new Read<>(Decision.UNAVAILABLE, null);
             if (local.value() == null) return new Read<>(Decision.MISSING, null);

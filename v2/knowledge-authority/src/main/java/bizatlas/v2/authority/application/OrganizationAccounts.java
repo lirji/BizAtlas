@@ -26,6 +26,7 @@ public class OrganizationAccounts {
     private static final String REGISTER = "ORGANIZATION_ACCOUNT_REGISTER";
     private static final String GRANT = "ORGANIZATION_ROLE_SET";
     private static final int PAGE_SIZE = 50;
+    private static final int MAX_TASK_DOMAINS = 256;
     private final OrganizationAccountStore store;
     private final WorkspaceAccountStore policy;
     private final GovernanceRepository governance;
@@ -44,6 +45,22 @@ public class OrganizationAccounts {
         String account = store.productionEditor(caller.issuer().getBytes(UTF_8), caller.value().getBytes(UTF_8), workspace, contentTasks);
         if (account == null) throw new BusinessException(WORKSPACE_FORBIDDEN);
         return new EditorAccess(workspace, account, epoch);
+    }
+
+    /** 新版工作台显式请求带领域的回执，旧版继续获得原有的全域检查结果。 */
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public TaskAccess productionTaskAccess(IdentitySubject caller, String workspace) {
+        requireSpace(workspace);
+        long epoch = policy.currentEpoch();
+        byte[] issuer = caller.issuer().getBytes(UTF_8);
+        byte[] subject = caller.value().getBytes(UTF_8);
+        String global = store.productionEditor(issuer, subject, workspace, true);
+        if (global != null) return new TaskAccess(workspace, global, epoch, List.of(ALL_DOMAINS));
+        var grants = store.productionTaskDomains(issuer, subject, workspace, MAX_TASK_DOMAINS + 1);
+        if (grants.isEmpty()) throw new BusinessException(WORKSPACE_FORBIDDEN);
+        if (grants.size() > MAX_TASK_DOMAINS) throw new SystemException(UNAVAILABLE);
+        return new TaskAccess(workspace, grants.getFirst().account(), epoch,
+                grants.stream().map(OrganizationAccountStore.TaskDomain::domain).toList());
     }
 
     /** 团队与参考空间使用各自管理权限，列表和授权判断绑定同一策略修订。 */
@@ -219,6 +236,7 @@ public class OrganizationAccounts {
     public record Assignment(String login, String role, String domain, boolean canRevoke) {}
 
     public record EditorAccess(String workspace, String account, long policyEpoch) {}
+    public record TaskAccess(String workspace, String account, long policyEpoch, List<String> domains) {}
     public record Registration(String login, String person, String subject) {}
     public record Grant(String login, Role role, String domain, Boolean granted) {}
     public record Receipt(String workspace, String login, Role role, String domain, boolean granted,
