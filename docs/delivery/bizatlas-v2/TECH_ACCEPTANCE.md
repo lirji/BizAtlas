@@ -8,7 +8,7 @@
 
 R81 首次恢复在 896 MiB MySQL 发生 OOM，保留独立卷和失败回执。将上限调整至 1,280 MiB，使用 192 MiB Buffer Pool、512 MiB redo 和有界临时表，使用新项目与卷顺序重试。实际 `MySQL 8.4.11` 恢复后通过四域 61 项逐表对账及外键检查，耗时约 114 秒。业务域计数为 Authority 27、Planning 14、Production 18、Assistant 2。构拟截止点正向新增、更新和删除共 3 行，61 项检查通过。同一截止点重放为零变更，反向回退保全 3 条写入并核对 10 项。原 R81 源备份校验通过，V1 的网页、API 和数据库回读 R81。失败见 `.runtime/bizatlas-v2/local-target-acceptance/isolated/evidence/initial.json`，通过证据在同目录层级的 `evidence-retry/`。
 
-XXL-JOB 3.5.0 已通过 7 项 Maven 验证，包括实际 MySQL 的分片领取、租约续办、缩容和旧执行器确认拒绝。独立 Mac 候选已实际登录 Admin，触发投递和消费，两个触发及回调均为 200，R81 对账请求持久化为 `COMPLETED`。双执行器窗口的最终回调仍待复验，投影重建、导入和质量任务的授权执行入口待接齐。等级维持 L4。 [按调度分片投递和继续处理](RECONCILIATION_VERIFICATION.md#按调度分片投递和继续处理)
+XXL-JOB 3.5.0 已通过 7 项 Maven 验证，包括实际 MySQL 的分片领取、租约续办、缩容和旧执行器确认拒绝。独立 Mac 候选已实际登录 Admin，单执行器的投递和消费回调均为 200。双执行器实测覆盖 `0/2` 成功、`1/2` 因 Broker 隔离失败以及缩容后 `0/1` 成功续办，两个请求分别领取一次和两次，最终均完成 R81 的 175/175 目录对账，各有一条 Inbox。见 `xxl-two-workers-completed.json`。投影重建、导入、质量任务及补偿的授权执行入口和混合稳态隔离仍待验，等级维持 L4。 [按调度分片投递和继续处理](RECONCILIATION_VERIFICATION.md#按调度分片投递和继续处理)
 
 冻结应用候选 `7f972f0` 含十个 JAR 与 35 个 Web 文件。十个 `linux/arm64` 应用镜像均实测 OpenJDK 21.0.13.1，容器内 JAR SHA-256 与冻结清单一致。SmartCN ZIP 与官方 SHA-512 一致。专用 MySQL、Redis、Elasticsearch、Neo4j、RocketMQ NameServer 和 Broker、MinIO、Nacos 已实测就绪，Keycloak 回环发行者已独立回读。实际初始化核对了 Nacos namespace、两个四队列 RocketMQ 主题、对象桶、投影映射与两项暂停的对账作业。主窗口证据为 `isolated/evidence-retry/images-*.json`、`configure-*.json` 和 `isolated/jvm-container-evidence.jsonl`。SmartCN 在线下载和 OCI 解包中断原始日志保留，续建选用同一候选并重新读取容器内实际 JAR。
 
@@ -17,6 +17,8 @@ XXL-JOB 3.5.0 已通过 7 项 Maven 验证，包括实际 MySQL 的分片领取�
 候选 `48803c1` 在同一 R81 上经网关和底层存储核对了搜索目录、图谱和全部 32 个原图。治理演练已回读草稿、独立主体审批、发行和重复提交、撤权与恢复、撤回和精确成员披露。图谱在撤回持久对账中触及 768 MiB 限额，助手首轮网关预热返回 503。候选 `16dc642` 将 Neo4j 容器限额调至 1 GiB，限制探针和对账客户端 JVM，补齐 Nacos 可写缓存及助手私有发现端口。最新配置的 21 个必要容器已通过实际镜像、有效 Compose 配置摘要及就绪检查，硬限总计 10.84 GiB，另预留 1.25 GiB。回执为 `projections-local.json`、`governance-resume-reader.json`、`preflight-20261204T142954700753.json` 和 `health-20261204T143254509426.json`。V1 的正式写入与 `15173` 入口继续保留，候选重启期间一次网页发行探查超时，后续同入口及数据库复验回读 R81。
 
 混跑第三次启动时九类业务预热通过。实际维持 71.654 秒，194 个读取请求及 11 个本地助手回合成功，采到了两次 Broker 位点。治理写入持久化了草稿、审批和原发行，权威出箱投递命令失败，稳态提前中止。常规检索、精确词、宽词和条件词 P95 分别为 1,700.53、2,217.87、1,608.49 和 2,083.44 毫秒，均超出 600 毫秒。失败回执位于 `steady-local-bounded/`，完整窗口、恢复和尾延迟继续待验。构拟索引直连延迟单独保留。
+
+前一轮构拟撤回在同一原 UUID 上补验通过。已核对 Authority Outbox 确认、Broker 两个消费组、Elasticsearch 原事件日志和 Neo4j 唯一 Inbox、精确撤回标记。32 个登记对象已从运行中的桶按 SHA-256 导出，备份总量 3,309,289 字节。见 `governance-withdrawal-final.json`、`projections-backup-final.json`。混跑中止形成的两条构拟发布按各自回合另记，独立撤回回执适用于原撤回事件。
 
 现行目标为 MacBook Pro M1 Max 32 GB 与本机 Docker 的 `linux/arm64` 必要业务拓扑。独立 Linux、28 容器同时运行、两小时及五万知识容量的原规程和失败回执保留在企业级扩展。当前以真实发行、合理增长样本、30–60 分钟本地混合业务和实际故障恢复判定适用技术。 [调整前后对照及运行方法](CAPACITY_VERIFICATION.md#本地目标环境与容量验收)
 
