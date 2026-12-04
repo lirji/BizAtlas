@@ -400,6 +400,27 @@ def catch_up(db, args):
     return {"scope": "V1 截止快照至 V2 分域增量", "cutoffSha256": args.sha256, **apply_changes(db, changes, schemas=R81)}
 
 
+
+def make_rollback_fixture(db, _args):
+    """以三个域的 V1 兼容变更确认回退真正保全了已提交写入。"""
+    require(db.sql(f"SELECT COUNT(*) FROM {table_ref(CUTOFF, 'acceptance_snapshot')}") == ["1"],
+            "需先追平已封存的截止数据")
+    for schema in (AUTHORITY, PLANNING, PRODUCTION):
+        require(db.sql(f"SELECT COUNT(*) FROM {table_ref(schema, 'external_identity_binding')}") == ["0"],
+                "构拟回退写入应先于工程身份绑定")
+    project = table_ref(PLANNING, "project")
+    task = table_ref(PRODUCTION, "content_task")
+    sessions = table_ref(ASSISTANT, "assistant_session")
+    counts = db.sql("START TRANSACTION; "
+                    f"UPDATE {project} SET title='隔离回退保全项目',lock_version=lock_version+1 "
+                    "WHERE title<>'隔离回退保全项目' ORDER BY id LIMIT 1; SELECT ROW_COUNT(); "
+                    f"UPDATE {task} SET title='隔离回退保全任务',lock_version=lock_version+1 "
+                    "WHERE title<>'隔离回退保全任务' ORDER BY id LIMIT 1; SELECT ROW_COUNT(); "
+                    f"UPDATE {sessions} SET label='隔离回退保全会话',updated_at=UTC_TIMESTAMP(6) "
+                    "WHERE label<>'隔离回退保全会话' ORDER BY id LIMIT 1; SELECT ROW_COUNT(); COMMIT")
+    require(counts == ["1", "1", "1"], "三域构拟写入未各提交一条")
+    return {"scope": "隔离 V2 构拟提交", "writes": {"planning": 1, "production": 1, "assistant": 1}}
+
 def reverse(db, _args):
     for table in ("governance_outbox", "governance_replay", "governance_outbox_recovery"):
         require(db.sql(f"SELECT COUNT(*) FROM {table_ref(AUTHORITY, table)}") == ["0"], "V2 已有需另行补偿的治理写入")
@@ -474,6 +495,7 @@ def main():
     command = actions.add_parser("make-cutoff-fixture")
     command.add_argument("--archive", required=True, type=Path)
     command.set_defaults(handler=make_cutoff_fixture)
+    actions.add_parser("make-rollback-fixture").set_defaults(handler=make_rollback_fixture)
     actions.add_parser("reverse").set_defaults(handler=reverse)
     command = actions.add_parser("backup")
     command.add_argument("--bundle", required=True, type=Path)

@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import re
+import runpy
 import subprocess
 import sys
 from uuid import uuid4
@@ -68,32 +69,46 @@ class AcceptanceProjections:
                 "只允许本机 Docker Unix socket")
         ids = docker("ps", "-q", "--filter", f"label=com.docker.compose.project={name}").splitlines()
         require(ids, "独立验收项目未运行")
-        instances = json.loads(docker("inspect", *(item.decode() for item in ids)))
-        self.instances = {}
-        gateway_ports = [binding for item in instances
-                         if item["Config"]["Labels"].get("com.docker.compose.service") == "gateway"
-                         for bindings in item["NetworkSettings"]["Ports"].values() for binding in (bindings or ())]
-        port = urlsplit(gateway).port
-        require(port != 15173 and any(binding["HostIp"] == "127.0.0.1" and int(binding["HostPort"]) == port
-                                      for binding in gateway_ports), "网关必须是该项目的回环容器入口")
-        for service in MOUNTED_INPUT:
-            matches = [item for item in instances if item["Config"]["Labels"].get("com.docker.compose.service") == service]
-            require(len(matches) == 1 and not matches[0]["HostConfig"]["Privileged"], f"找不到专用容器 {service}")
-            self.instances[service] = matches[0]["Id"]
+        self.instances = json.loads(docker("inspect", *(item.decode() for item in ids)))
+        self.containers = {service: self.service(service)["Id"] for service in MOUNTED_INPUT}
+        self.check_port("gateway", gateway)
+
+    def service(self, service):
+        matches = [item for item in self.instances if item["Config"]["Labels"].get("com.docker.compose.service") == service]
+        require(len(matches) == 1 and not matches[0]["HostConfig"]["Privileged"], f"找不到专用容器 {service}")
+        return matches[0]
+
+    def check_port(self, service, origin, container_port=None):
+        endpoint = urlsplit(origin)
+        port = endpoint.port
+        require(port and port != 15173 and origin == f"http://127.0.0.1:{port}", "需要项目回环端口")
+        published = self.service(service)["NetworkSettings"]["Ports"]
+        bindings = [binding for key, values in published.items() if container_port is None or key == container_port
+                    for binding in (values or ())]
+        require(any(binding["HostIp"] == "127.0.0.1" and int(binding["HostPort"]) == port for binding in bindings),
+                f"回环入口未绑定到验收容器 {service}")
+
+    def baseline_token(self, path):
+        require(path.is_file() and not path.is_symlink(), "验收身份配置需为本机普通文件")
+        governance = runpy.run_path(str(ROOT / "scripts" / "verify-rehearsal-governance.py"))
+        config = governance["load_config"](path)
+        issuer = config["issuer"].split("/realms/", 1)[0]
+        self.check_port("keycloak", issuer, "8080/tcp")
+        return governance["login"](config, "baseline")
 
     def invoke(self, service, action, *arguments):
-        container = self.instances[service]
+        container = self.containers[service]
         return json.loads(docker("exec", container, "java", "-jar", "/opt/bizatlas/service.jar", action,
                                  MOUNTED_INPUT[service], *arguments, timeout=180))
 
     def projection(self, service, action, digest):
-        output = docker("exec", self.instances[service], "sha256sum", MOUNTED_INPUT[service]).decode()
+        output = docker("exec", self.containers[service], "sha256sum", MOUNTED_INPUT[service]).decode()
         require(output.split()[0] == digest, f"挂载的 {service} 快照摘要不符")
         return self.invoke(service, action)
 
     def resources(self, digest, destination, assets, byte_count):
         source = MOUNTED_INPUT["resource"]
-        container = self.instances["resource"]
+        container = self.containers["resource"]
         receipt = self.invoke("resource", "verify-manifest", digest)
         digests = {item["sha256"] for item in assets}
         require(receipt["manifestSha256"] == digest and receipt["objects"] == len(digests)
@@ -160,7 +175,10 @@ def verify(args):
     destination = getattr(args, "backup_resources", None)
     require(destination is None or project is not None, "对象备份需指定独立 Compose 项目")
     containers = AcceptanceProjections(project, args.gateway) if project else None
-    fetch = gateway_reader(args.gateway)
+    fixture = getattr(args, "fixture_config", None)
+    require(fixture is None or containers is not None, "验收身份配置只能用于同一 Compose 项目")
+    token = containers.baseline_token(fixture) if fixture else None
+    fetch = gateway_reader(args.gateway, token=token)
     module = json.loads(fetch(f"/api/v2/catalog/releases/{sequence}/modules/{args.module}", "application/json", 64 * 1024))
     require(module["sequence"] == sequence and module["sourceSha256"] == catalog["sourceSha256"]
             and module["moduleKey"] == args.module, "MySQL 目录与登记发行不一致")
@@ -201,6 +219,7 @@ def main():
     parser.add_argument("--gateway", default="http://127.0.0.1:18811")
     parser.add_argument("--compose-project", help="复用隔离 Compose 容器检查 Elasticsearch、Neo4j、对象桶")
     parser.add_argument("--backup-resources", type=Path, help="实际对象桶的只读备份输出新目录")
+    parser.add_argument("--fixture-config", type=Path, help="使用项目 Keycloak 的受限验收身份文件获取只读令牌")
     try:
         print(json.dumps(verify(parser.parse_args()), ensure_ascii=False, indent=2))
     except (ValueError, KeyError, TypeError, OSError, IndexError, subprocess.TimeoutExpired) as error:
