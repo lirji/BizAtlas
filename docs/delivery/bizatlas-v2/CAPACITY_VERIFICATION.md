@@ -224,7 +224,7 @@ python3 v2/scripts/rehearse-linux-load.py --project "$project" \
 
 故障段单独运行 `governance cache-failure --output "$window/evidence/cache-failure.json"`。只有确认候选身份后，按同一回合分别中断并恢复独立 RocketMQ、Elasticsearch 与观测接收端，记录待发事件、Search/Graph 处理位点、回执、响应尾延迟、恢复时间与日志/追踪回读。对受控停机仅操作该项目的指定服务。容错回执区分失败窗口和恢复稳态。
 
-灾备从此窗口停写，先冻结任务及持久水位，完成对象备份，停下候选应用和身份/调度写方，再运行 `governance seal-events --output "$window/evidence/sealed-events.json"`。使用 `data_check backup backup --bundle "$window/database-backup"`，保留清单摘要。停止源演练项目后，用第二套项目名和子网配置在私有证据目录启动空存储，运行 `restore --bundle "$window/database-backup" --manifest-sha256 "$database_sha256"`。按相同冻结候选初始化依赖、恢复 MinIO 字节与权威来源、重建索引和图谱。恢复窗口继续使用原身份文件、issuer、UID 与域库映射。运行 `governance restore-events --checkpoint "$window/evidence/sealed-events.json" --checkpoint-sha256 "$sealed_events_sha256" --output "$recovery_evidence/restored-events.json"` 时，`governance` 须使用恢复项目、端口和身份配置。回读同角色和历史，验证投影与共同水位。报告从停止到业务回读的实际耗时，已提交回执与缺失量分别计量。目标为 RTO 30 分钟，正式已提交记录的 RPO 0 要在独立切流窗口按最后有效水位核对。反向工具只保全 V1 能表示的字段和交易。治理、素材替换、新版助手等超出 V1 表达范围时，保留隔离原库和回执，记录待补偿项目。
+灾备从此窗口停写，先冻结任务及持久水位，完成对象备份，用 `runtime stop-writes` 停下候选应用和身份/调度写方，再运行 `governance seal-events --output "$window/evidence/sealed-events.json"`。使用 `data_check backup backup --bundle "$window/database-backup"`，保留清单摘要。停止源演练项目后，用第二套项目名和子网配置在私有证据目录启动空存储，运行 `restore --bundle "$window/database-backup" --manifest-sha256 "$database_sha256"`。按相同冻结候选初始化依赖、恢复 MinIO 字节与权威来源、重建索引和图谱。恢复窗口继续使用原身份文件、issuer、UID 与域库映射。运行 `runtime up-recovery` 仅启恢复所需读取和投影进程，然后运行 `governance restore-events --checkpoint "$window/evidence/sealed-events.json" --checkpoint-sha256 "$sealed_events_sha256" --output "$recovery_evidence/restored-events.json"` 时，`governance` 须使用恢复项目、端口和身份配置。成功后用 `runtime up`、`runtime health`，回读同角色和历史，验证投影与共同水位。报告从停止到业务回读的实际耗时，已提交回执与缺失量分别计量。目标为 RTO 30 分钟，正式已提交记录的 RPO 0 要在独立切流窗口按最后有效水位核对。反向工具只保全 V1 能表示的字段和交易。治理、素材替换、新版助手等超出 V1 表达范围时，保留隔离原库和回执，记录待补偿项目。
 
 ### 集中窗口与门禁
 
@@ -238,4 +238,4 @@ python3 v2/scripts/rehearse-linux-load.py --project "$project" \
 
 一个 Linux 集中窗口主要覆盖七项待验门禁中的目标环境工程验证。真实材料和独立角色签收、正式业务数据的 RPO 和写权转移、外部模型费用和质量，以及正式切换授权分别记录。
 
-最后用 `python3 v2/scripts/summarize-linux-acceptance.py --help` 查看所有具名回执参数。通过 `--recovery-seconds` 登记实际停写到恢复业务回读的总秒数。至少传入实际的预检、健康、基线、两次增量、回退、原环境对账、稳态、缓存恢复、备份、恢复、事件恢复及恢复后投影文件。汇总校验储存、截止点和素材三组前后摘要，确认实际稳态与共同位点，独立记录缺失或失败。输出为技术签收所用工程材料。正式门禁继续沿[正式切换统计](PROGRESS_STATE.md#正式切换门禁统计)核验。
+最后用 `python3 v2/scripts/summarize-linux-acceptance.py --help` 查看所有具名回执参数。通过 `--recovery-seconds` 登记实际停写到恢复业务回读的总秒数。至少传入实际的预检、健康、基线、两次增量、回退、原环境对账、稳态、缓存恢复、停写事件封存、备份、恢复、事件恢复及恢复后投影。汇总校验储存、截止点和素材三组前后摘要，确认实际稳态与共同位点，独立记录缺失或失败。输出为技术签收所用工程材料。正式门禁继续沿[正式切换统计](PROGRESS_STATE.md#正式切换门禁统计)核验。
