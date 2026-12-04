@@ -21,6 +21,7 @@ import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import tools.jackson.core.JacksonException;
 import bizatlas.v2.contracts.EventSchema;
+import bizatlas.v2.contracts.GovernanceBatchConsumer;
 import tools.jackson.databind.ObjectMapper;
 
 /** 搜索对账支持独立命令和任务调度。两种入口复用同一租约及消息回执。 */
@@ -139,7 +140,7 @@ public class ReferenceReconciliation {
 
     /**
      * 对账数据不匹配和格式错误按原因登记死信。执行依赖失败继续抛出，让当前批次保留重试机会。
-     * @return 本批完成处理且已提交客户端消费位点的消息数
+     * @return 已持久化处理结果且收到 Broker 位点确认的消息数
      */
     static int consume(ReconciliationStore store, ObjectMapper json) throws Exception {
         var search = new SearchReconciliation(json);
@@ -152,29 +153,40 @@ public class ReferenceReconciliation {
         consumer.setPullBatchSize(4);
         consumer.subscribe(topic, "*");
         try {
-            consumer.start();
-            var events = consumer.poll(5000);
-            for (var event : events) {
-                ReconciliationRequest request;
-                try {
-                    request = decode(json, event);
-                } catch (JacksonException | IllegalArgumentException malformed) {
-                    store.deadLetter(DeadLetter.from(event, DeadLetter.MALFORMED));
-                    continue;
-                }
-                try {
-                    if (store.shouldReconcile(request)) {
-                        store.complete(request, search.check(request));
-                    }
-                } catch (ReconciliationStore.RequestMismatch mismatch) {
-                    store.deadLetter(DeadLetter.from(event, DeadLetter.MISMATCH));
-                }
-            }
-            consumer.commitSync();
-            return events.size();
+            return consumeBatch(consumer, store, json, search::check);
         } finally {
             consumer.shutdown();
         }
+    }
+
+    static int consumeBatch(DefaultLitePullConsumer consumer, ReconciliationStore store, ObjectMapper json,
+                            ProjectionCheck search) throws Exception {
+        // 目录对账沿用调度和命令行的单轮计数。确认前复用治理投影的物理队列及重平衡校验。
+        return GovernanceBatchConsumer.run(consumer, 1, event -> reconcile(store, json, search, event), receipt -> {});
+    }
+
+    /** 坏消息必须先入死信。依赖失败中断本批，已经提交的效果由原请求标识处理重复。 */
+    private static void reconcile(ReconciliationStore store, ObjectMapper json, ProjectionCheck search, MessageExt event)
+            throws IOException, InterruptedException {
+        ReconciliationRequest request;
+        try {
+            request = decode(json, event);
+        } catch (JacksonException | IllegalArgumentException malformed) {
+            store.deadLetter(DeadLetter.from(event, DeadLetter.MALFORMED));
+            return;
+        }
+        try {
+            if (store.shouldReconcile(request)) {
+                store.complete(request, search.check(request));
+            }
+        } catch (ReconciliationStore.RequestMismatch mismatch) {
+            store.deadLetter(DeadLetter.from(event, DeadLetter.MISMATCH));
+        }
+    }
+
+    @FunctionalInterface
+    interface ProjectionCheck {
+        ReconciliationStore.ProjectionCounts check(ReconciliationRequest request) throws IOException, InterruptedException;
     }
 
     private static ReconciliationRequest decode(ObjectMapper json, MessageExt event) {
