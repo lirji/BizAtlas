@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
@@ -54,9 +55,7 @@ final class ReferenceFormula {
     /** 本机交互使用当前请求经过校验的 JWT 向精确权威取证。 */
     static Receipt compute(String sequence, String id, String version, String label, JsonNode data, String token)
             throws IOException, InterruptedException {
-        if (!ReferenceAssistant.validExactNumber(sequence) || !ReferenceAssistant.validExactNumber(version)
-                || id == null || id.length() > 191 || !id.matches("[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+")
-                || label == null || label.isBlank() || label.length() > 128) {
+        if (!validReference(sequence, id, version, label)) {
             throw new ValidationException(AssistantErrorCode.FORMULA_REFERENCE_REQUIRED);
         }
         if (token == null || token.isBlank()) {
@@ -65,16 +64,33 @@ final class ReferenceFormula {
         if (data == null || !data.isObject() || data.size() > 32) {
             throw new ValidationException(AssistantErrorCode.FORMULA_INPUT_LIMIT);
         }
-        var authority = ReferenceAssistant.localOrigin("BIZATLAS_V2_AUTHORITY_ORIGIN", "http://127.0.0.1:18814");
-        var uri = authority.resolve("/api/v2/knowledge/reference/releases/" + sequence + "/calculations/" + id + "/" + version);
-        var request = HttpRequest.newBuilder(uri).timeout(Duration.ofSeconds(6)).header("Authorization", "Bearer " + token).GET().build();
         try (var client = ReferenceAssistant.transport()) {
-            return receive(sequence, id, version, label, data, client.send(request, HttpResponse.BodyHandlers.ofInputStream()));
+            var receipt = definition(sequence, id, version, token, client);
+            var result = evaluate(receipt.path("definition"), label, data);
+            return new Receipt(receipt.path("reference"), label, result);
         }
     }
 
-    private static Receipt receive(String sequence, String id, String version, String label, JsonNode data,
-                                   HttpResponse<java.io.InputStream> response) throws IOException {
+    /** 历史复算沿原公式入口确认当前用途许可，无需再次读取或计算用户输入。 */
+    static boolean stillVisible(String sequence, String id, String version, String label, String token, HttpClient client)
+            throws IOException, InterruptedException {
+        if (!validReference(sequence, id, version, label)) return false;
+        return definition(sequence, id, version, token, client).path("definition").path("formulas").valueStream()
+                .anyMatch(item -> label.equals(item.path("label").asString("")));
+    }
+
+    private static boolean validReference(String sequence, String id, String version, String label) {
+        return ReferenceAssistant.validExactNumber(sequence) && ReferenceAssistant.validExactNumber(version)
+                && id != null && id.length() <= 191 && id.matches("[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+")
+                && label != null && !label.isBlank() && label.length() <= 128;
+    }
+
+    private static JsonNode definition(String sequence, String id, String version, String token, HttpClient client)
+            throws IOException, InterruptedException {
+        var authority = ReferenceAssistant.localOrigin("BIZATLAS_V2_AUTHORITY_ORIGIN", "http://127.0.0.1:18814");
+        var uri = authority.resolve("/api/v2/knowledge/reference/releases/" + sequence + "/calculations/" + id + "/" + version);
+        var request = HttpRequest.newBuilder(uri).timeout(Duration.ofSeconds(6)).header("Authorization", "Bearer " + token).GET().build();
+        var response = client.send(request, HttpResponse.BodyHandlers.ofInputStream());
         try (var input = response.body()) {
             if (response.statusCode() != 200) {
                 throw new FormulaUnavailable(response.statusCode());
@@ -86,8 +102,7 @@ final class ReferenceFormula {
                     || !id.equals(reference.path("knowledgeId").asString("")) || !receipt.path("definition").isObject()) {
                 throw new InfrastructureException(AssistantErrorCode.FORMULA_RECEIPT_MISMATCH);
             }
-            var result = evaluate(receipt.path("definition"), label, data);
-            return new Receipt(reference, label, result);
+            return receipt;
         }
     }
 

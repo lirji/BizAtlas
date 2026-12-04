@@ -106,27 +106,54 @@ public final class ConversationBusinessTools {
         return new Project(status, null, null, null, null, null);
     }
 
-    /** 规划权限独立于会话所有权，即使旧回合仍可读，当前失权时也隐去项目和上下文。 */
+    /** 规划和公式按各自的权威入口复验，保留仍可披露的其他独立证据。 */
     public static JsonNode replay(JsonNode answer, String token, HttpClient client) throws InterruptedException {
-        var project = answer.path("businessTools").path("project");
-        if (!Status.VERIFIED.name().equals(project.path("status").asText())) return answer;
-        long sequence = answer.path("sequence").asLong();
+        var tools = answer.path("businessTools");
+        var project = tools.path("project");
+        var formula = tools.path("formula");
+        boolean hideProject = verified(project) && !projectVisible(answer.path("sequence").asLong(), project, token, client);
+        boolean hideFormula = verified(formula) && !formulaVisible(answer.path("sequence").asText(""), formula, token, client);
+        if (!hideProject && !hideFormula) return answer;
+        var restricted = (ObjectNode) answer.deepCopy();
+        var visibleTools = (ObjectNode) restricted.path("businessTools");
+        if (hideProject) visibleTools.set("project", JSON.valueToTree(failedProject(Status.UNAVAILABLE)));
+        if (hideFormula) visibleTools.set("formula", JSON.valueToTree(new Formula(Status.UNAVAILABLE, null, null)));
+        return restricted;
+    }
+
+    private static boolean verified(JsonNode tool) {
+        return Status.VERIFIED.name().equals(tool.path("status").asText(""));
+    }
+
+    private static boolean projectVisible(long sequence, JsonNode project, String token, HttpClient client)
+            throws InterruptedException {
         String key = project.path("key").asText("");
         long revision = project.path("revision").asLong();
         try {
             if (PROJECT.matcher(key).matches() && revision > 0 && revision <= Integer.MAX_VALUE) {
                 var current = readProject(sequence, key, revision, token, client);
                 // JSON 落库回读可能将小整数解成不同节点类型，比较实际业务值。
-                if (Objects.equals(current.title(), project.path("title").stringValue(null))
+                return Objects.equals(current.title(), project.path("title").stringValue(null))
                         && Objects.equals(current.goal(), project.path("goal").stringValue(null))
-                        && current.systemCount() == project.path("systemCount").asInt(-1)) return answer;
+                        && current.systemCount() == project.path("systemCount").asInt(-1);
             }
         } catch (IOException unavailable) {
-            // 回放仍可交付已核验的独立知识证据，项目失败状态不披露旧内容。
+            return false;
         }
-        var restricted = (ObjectNode) answer.deepCopy();
-        ((ObjectNode) restricted.path("businessTools")).set("project", JSON.valueToTree(failedProject(Status.UNAVAILABLE)));
-        return restricted;
+        return false;
+    }
+
+    private static boolean formulaVisible(String sequence, JsonNode formula, String token, HttpClient client)
+            throws InterruptedException {
+        var receipt = formula.path("receipt");
+        var reference = receipt.path("reference");
+        if (!sequence.equals(reference.path("sequence").asText(""))) return false;
+        try {
+            return ReferenceFormula.stillVisible(sequence, reference.path("knowledgeId").asText(""),
+                    reference.path("version").asText(""), receipt.path("label").asText(""), token, client);
+        } catch (IOException unavailable) {
+            return false;
+        }
     }
 
     enum Status { VERIFIED, NEEDS_INPUT, NOT_AUTHORIZED, UNAVAILABLE }
