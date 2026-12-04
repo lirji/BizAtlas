@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Function;
+import java.util.function.IntFunction;
 import java.util.stream.IntStream;
 
 import bizatlas.contract.error.ValidationException;
@@ -33,6 +34,7 @@ class PublishedKnowledgeSearchTest {
     private HttpServer server;
     private PublishedKnowledgeSearch search;
     private volatile int hits;
+    private volatile IntFunction<Map<String, ?>> indexedHit = index -> hit("card.test-" + index, 1);
     private volatile Function<JsonNode, Map<String, ?>> membership;
 
     @BeforeEach
@@ -61,6 +63,33 @@ class PublishedKnowledgeSearchTest {
         assertEquals(List.of(25, 25), checked.stream().map(JsonNode::size).toList());
         assertEquals(75, queries.getFirst().path("size").asInt());
         assertEquals(HISTORICAL, queries.getFirst().at("/query/bool/filter/1/term/sequence").asLong());
+    }
+
+    @Test
+    void verifiesOnlineBackfillWhenRevisionHistoryMasksTheCurrentVersion() throws Exception {
+        hits = 150;
+        indexedHit = index -> hit("card.revised", index + 1);
+        membership = references -> checked.size() < 4 ? receipt(ONLINE, 8)
+                : Map.of("sequence", ONLINE, "policyEpoch", 8, "members",
+                        List.of(Map.of("sequence", ONLINE, "knowledgeId", "card.revised", "version", 76)));
+
+        var result = search.search(ONLINE, "分批结算", 1, "test");
+        assertEquals(List.of("card.revised@76"), result.references().stream()
+                .map(PublishedKnowledgeSearch.Reference::combined).toList());
+        assertEquals(List.of(25, 25, 25, 25), checked.stream().map(JsonNode::size).toList());
+        assertEquals("card.revised@76", checked.getLast().get(0).asString());
+        assertEquals(1, queries.size());
+        assertEquals(150, queries.getFirst().path("size").asInt());
+    }
+
+    @Test
+    void stopsOnlineBackfillAtTheCandidateBudget() throws Exception {
+        hits = 151;
+        membership = references -> receipt(ONLINE, 8);
+        assertEquals(List.of(), search.search(ONLINE, "分批结算", 1, "test").references());
+        assertEquals(List.of(25, 25, 25, 25, 25, 25), checked.stream().map(JsonNode::size).toList());
+        assertEquals("card.test-149@1", checked.getLast().get(24).asString());
+        assertEquals(1, queries.size());
     }
 
     @Test
@@ -140,14 +169,18 @@ class PublishedKnowledgeSearchTest {
                 .mapToObj(index -> Map.of("sequence", sequence, "knowledgeId", "card.test-" + index, "version", 1)).toList());
     }
 
+    private static Map<String, ?> hit(String knowledgeId, long version) {
+        return Map.of("fields", Map.of("knowledgeId", List.of(knowledgeId), "version", List.of(version)));
+    }
+
     private void respond(HttpExchange exchange) throws IOException {
         try (exchange) {
             var request = json.readTree(exchange.getRequestBody());
             Map<String, ?> response;
             if (exchange.getRequestURI().getPath().endsWith("/_search")) {
                 queries.add(request);
-                var result = IntStream.range(0, hits).mapToObj(index -> Map.of("fields",
-                        Map.of("knowledgeId", List.of("card.test-" + index), "version", List.of(1)))).toList();
+                int size = request.path("size").asInt();
+                var result = IntStream.range(0, Math.min(hits, size)).mapToObj(indexedHit).toList();
                 response = Map.of("timed_out", false, "hits", Map.of("hits", result, "total", Map.of("value", hits, "relation", "eq")));
             } else {
                 var input = exchange.getRequestURI().getPath().endsWith("/search-facets") ? request : request.path("references");

@@ -36,6 +36,7 @@ import tools.jackson.databind.ObjectMapper;
 class PublishedKnowledgeSearch {
     private static final int MEMBERSHIP_BATCH_SIZE = 25;
     private static final int MAX_CANDIDATES = 3 * MEMBERSHIP_BATCH_SIZE;
+    private static final int MAX_ONLINE_CANDIDATES = 2 * MAX_CANDIDATES;
     private static final Duration MEMBERSHIP_BUDGET = Duration.ofSeconds(5);
     private static final int MAX_HISTORICAL_ALIASES = 32;
     private static final int JSON_LIMIT_BYTES = 64 * 1024;
@@ -391,9 +392,12 @@ class PublishedKnowledgeSearch {
     }
 
     private List<Reference> candidates(long sequence, String text) throws IOException, InterruptedException {
-        URI index = sequence >= FIRST_ONLINE_SEQUENCE ? onlineWithBaseline : historical.getOrDefault(sequence, elastic);
-        var reply = read(request(index, "ApiKey " + apiKey, query(sequence, text, MAX_CANDIDATES, false), Duration.ofSeconds(3)), false);
-        return orderedReferences(reply, MAX_CANDIDATES);
+        boolean online = sequence >= FIRST_ONLINE_SEQUENCE;
+        URI index = online ? onlineWithBaseline : historical.getOrDefault(sequence, elastic);
+        // 在线索引的旧版本可能排在当前可读版本之前。一次取有界后备，权威只核验凑足结果所需的批次。
+        int recallLimit = online ? MAX_ONLINE_CANDIDATES : MAX_CANDIDATES;
+        var reply = read(request(index, "ApiKey " + apiKey, query(sequence, text, recallLimit, false), Duration.ofSeconds(3)), false);
+        return orderedReferences(reply, recallLimit);
     }
 
     private Map<String, ?> query(long sequence, String text, int maxCandidates, boolean exactTotal) {
