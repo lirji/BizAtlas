@@ -54,7 +54,8 @@ public final class ReferenceAssistant {
         var http = transport();
         var catalogOrigin = localOrigin("BIZATLAS_V2_AI_CATALOG_ORIGIN", "http://127.0.0.1:18812");
         var module = loadModule(http, catalogOrigin, Integer.parseInt(args[0]), args[1]);
-        var model = AssistantModel.available(http, JSON, AssistantModel.cliExternalEnabled(), false, false, usage -> {});
+        var model = AssistantModel.available(http, JSON,
+                AssistantModel.cliExternalEnabled() && !ConversationBusinessTools.usesLocalInputs(question), false, false, usage -> {});
         String context = JSON.writeValueAsString(Map.of("question", question, "title", module.title(),
                 "topic", module.topic(), "summary", module.summary()));
         var verdict = model == null ? null : model.classify(prompt(PROMPT_VERSION), context);

@@ -48,7 +48,7 @@ final class AssistantReadTools {
     static Receipt read(long release, String question, Jwt caller, Consumer<AssistantModel.Usage> usage) throws Exception {
         var tools = allowedTools(scopes(caller));
         try (var client = ReferenceAssistant.transport()) {
-            var model = AssistantModel.available(client, JSON, AssistantModel.mayUseExternal(caller), false, true, usage);
+            var model = AssistantModel.available(client, JSON, AssistantModel.maySendQuestion(caller, question), false, true, usage);
             if (model == null) return new Receipt(release, Status.NEEDS_INPUT, null, null);
             var calls = model.tools(ReferenceAssistant.prompt(PROMPT), question, tools.stream().map(ReadTool::definition).toList());
             var call = verifiedChoice(calls, tools);
@@ -71,7 +71,7 @@ final class AssistantReadTools {
         try (var client = ReferenceAssistant.transport()) {
             String token = caller.getTokenValue();
             long before = policy(release, client, token);
-            var model = AssistantModel.available(client, JSON, AssistantModel.mayUseExternal(caller), false, true, usage);
+            var model = AssistantModel.available(client, JSON, AssistantModel.maySendQuestion(caller, question), false, true, usage);
             if (model == null) return new ToolBatch(release, Status.NEEDS_INPUT, List.of(), List.of());
             var calls = model.tools(ReferenceAssistant.prompt(MULTIPLE_PROMPT), question, tools.stream().map(ReadTool::definition).toList());
             var choices = verifiedChoices(calls, tools);

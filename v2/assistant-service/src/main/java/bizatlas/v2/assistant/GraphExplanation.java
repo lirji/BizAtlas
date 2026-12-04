@@ -36,7 +36,8 @@ final class GraphExplanation {
         AssistantModel.Completion response = null;
         Focus focus = Focus.RELATIONSHIP;
         try (var client = ReferenceAssistant.transport()) {
-            var model = AssistantModel.available(client, JSON, externalAuthorized, false, false, usage -> {});
+            var model = AssistantModel.available(client, JSON,
+                    externalAuthorized && !ConversationBusinessTools.usesLocalInputs(question), false, false, usage -> {});
             // 模型只需要主题和关系方向，完整规则条件保留在已授权响应侧。
             if (model != null) {
                 var subjects = steps.stream().map(step -> Map.of("from", step.sourceTitle(), "to", step.targetTitle(),

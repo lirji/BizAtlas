@@ -196,4 +196,6 @@ Chromium 用实际隔离 HTTP 回执在 1280 和 390 像素验证结果、规则
 
 ## 六类测试主体的本地助手验收
 
+本轮将对话的本地输入边界应用到单工具、多工具、图谱解释及目录命令入口。获授外部模型 scope 的调用者带项目标识、公式或原始复算值时，继续按现有本地路径处理，模型工具选择入口返回待补充信息。受控测试覆盖授权的普通问题和各类本地输入。真实 DeepSeek 调用 0，独立答案质量仍待具名评审。证据为 `.runtime/bizatlas-v2/concentrated-acceptance/assistant-verify.log`。
+
 实际 Assistant 与 MySQL 会话库接入受控的构拟检索、权威、图谱和规划回执。六类主体逐一以获授及缺少助手 scope 的令牌调用，获准时能取得同发行的知识及图谱依据，缺 scope 时拒绝且无下游取证。异主读取私有历史被拒。沿同一对话验证规划修订 2、确定性计算 14、知识与图谱合成、同键重放及实时失权。共 22 项 HTTP 回执，MySQL 持久化三个实际回合。单次进程采样约 295 MiB RSS，测试 JVM 堆上限 224 MiB。这组回执用于软件权限和本地工具链，真实模型综合答案与独立评分继续等待资料和外发授权。回执为 `.runtime/bizatlas-v2/independent-acceptance/assistant-conversation-65902ee2/receipt.json`。

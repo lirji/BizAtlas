@@ -22,6 +22,11 @@ interface AssistantModel {
                 .anyMatch(authority -> authority.getAuthority().equals(EXTERNAL_SCOPE));
     }
 
+    /** 已授权调用者仍须将项目标识、规划修订和复算原始参数留在本地。 */
+    static boolean maySendQuestion(Jwt caller, String question) {
+        return mayUseExternal(caller) && !ConversationBusinessTools.usesLocalInputs(question);
+    }
+
     static boolean cliExternalEnabled() {
         return Boolean.parseBoolean(System.getenv("BIZATLAS_V2_DEEPSEEK_CLI_EXTERNAL_ENABLED"));
     }

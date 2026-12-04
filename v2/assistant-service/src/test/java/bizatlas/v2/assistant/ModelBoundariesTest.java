@@ -34,6 +34,16 @@ class ModelBoundariesTest {
     }
 
     @Test
+    void excludesPrivateToolInputsEvenForAuthorizedModelCallers() {
+        var authorized = caller("assistant.explain assistant.model.external");
+        assertTrue(AssistantModel.maySendQuestion(authorized, "说明排产审批有哪些业务边界"));
+        assertFalse(AssistantModel.maySendQuestion(authorized, "检查项目 12345678-1234-1234-1234-123456789abc 的修订 3"));
+        assertFalse(AssistantModel.maySendQuestion(authorized, "用公式“实际负荷”检查计划"));
+        assertFalse(AssistantModel.maySendQuestion(authorized, "用 required=15.5 复算"));
+        assertFalse(AssistantModel.maySendQuestion(caller("assistant.explain"), "说明排产审批有哪些业务边界"));
+    }
+
+    @Test
     void onlyReturnsAnswerPointsWithExactSupportFromSelectedEvidence() {
         var source = json.readTree("""
                 {"reference":{"knowledgeId":"fixture.aps.capacity","version":1,"sequence":81},
