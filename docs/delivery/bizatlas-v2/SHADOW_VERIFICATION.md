@@ -11,6 +11,10 @@
 
 本次验证覆盖原制品使用恢复数据的读兼容性。后续需要对 V2 领域入口分别核身份映射、实时授权与撤回、写权限、增量追平和失败补偿。日志为 `.runtime/bizatlas-v2/v1-r81-shadow-restore.log`、`v1-r81-shadow-http.log`、`v1-after-resource-recovery.log`。 [阶段门禁](MIGRATION_PLAN.md)
 
+### 受限 MySQL 容器重启回读
+
+原 R81 冻结备份校验 SHA-256 后，在新建隔离卷使用 MySQL 8.4.13 及 896 MiB 容器上限恢复。冷启动含导入实际 108 秒。首次回导附加排序，触发大 JSON 表的 sort buffer 报错。复用已恢复卷，重启后按原备份的 `--hex-blob` 等相同选项重导，35 张表的建表和数据摘要无差异。启动到逐表验算 110 秒，容器采样 568.9 MiB，无 OOM。R81、20 项项目、564 项任务及 2,336 个知识历史版本均可回读。范围为 V1 基线备份的隔离恢复。V2 分域增量和应用写权回退需要正式预演链路验证。回执位于 `.runtime/bizatlas-v2/independent-acceptance/mysql-rehearsal.log` 和 `mysql-matched-verification.log`。
+
 ## V2 首条权威读
 
 新进程按接入、应用用例、领域值和 MyBatis 适配器实现精确成员核对。JWT 测试发行者对应显式主体绑定，影子 MySQL 查当前空间访问。验证 R81 的 PLM 成员读和 R80 无同一成员，覆盖错误受众、缺 scope、未映射、无权限、不合法编号和异版。

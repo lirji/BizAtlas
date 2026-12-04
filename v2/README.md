@@ -21,6 +21,8 @@ mvn -f v2/pom.xml verify
 docker compose --env-file v2/.env -f v2/compose.yaml --profile isolated-db up -d --wait mysql
 ```
 
+隔离 MySQL 默认容器 896 MiB、InnoDB Buffer Pool 128 MiB、连接上限 80。环境高峰、恢复和大批导入按专用窗口执行。 [资源预算](../docs/delivery/bizatlas-v2/CAPACITY_VERIFICATION.md#32-gib-本机资源预算与预演)
+
 从受限本地配置注入环境变量后，分别运行 `java -jar v2/catalog-service/target/catalog-service-2.0.0-SNAPSHOT.jar` 和 `java -jar v2/gateway/target/bizatlas-gateway-2.0.0-SNAPSHOT.jar`。将 `BIZATLAS_V2_CATALOG_SEED` 指向导出的快照即可装载。相同版本和摘要可重启复用。持对应 OIDC 的只读令牌调用 `/api/v2/catalog/releases/81/modules/module.manufacturing.plm-change`。
 
 本机可使用 `python3 v2/scripts/run-local.py start` 启动三服务配置，或加 `--profile reference` 启动含权威、图谱和资源的六服务配置。在 `local-static` 下，六服务模式同时通过 18811 暴露 R81 搜索、图谱与正式登记的参考插图读取。键入 `status` 检查就绪，`stop` 停止该实例。 [运行前置与实测](../docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md)

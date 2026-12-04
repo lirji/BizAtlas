@@ -16,7 +16,7 @@ python3 v2/scripts/run-local.py status
 python3 v2/scripts/run-local.py stop
 ```
 
-默认 `foundation`。各服务按 readiness 依次启动，失败时停止本次登记的进程。停止前后通过 JVM 启动标记确认进程归属。日志及进程账本在 `.runtime/bizatlas-v2/local/`。写型治理演练仍从指定独立库的入口启动。
+默认 `foundation`。各服务按 readiness 依次启动，失败时停止本次登记的进程。未显式传入 `JAVA_TOOL_OPTIONS` 时，回环进程的默认最大堆为 256 MiB，CPU 基数为 2。已按负载测定的 JVM 参数可通过该环境变量覆盖。停止前后通过 JVM 启动标记确认进程归属。日志及进程账本在 `.runtime/bizatlas-v2/local/`。写型治理演练仍从指定独立库的入口启动。
 
 已实测资产摘要错误时启动回滚，随后在同一端口启动六服务。持 JWT 回读 R81 网关目录、检索、成员、两跳图谱及原字节 PNG。停止六服务后启动三服务配置，再两次停止，V1 日常入口依旧回读 R81。证据为 `.runtime/bizatlas-v2/launcher-r81.log` 和 `launcher-r81-receipt.json`。
 
@@ -254,3 +254,18 @@ V2 Compose、JAR 与按能力启停的运行脚本均不再要求本机推理进
 V1 日常入口 `15173` 和数据库的探索发行均回读 R81，种子回执为 `7ff4a49ce487607a`。在独立 `33312` MySQL 中验证助手、对账升级和正式撤回可见性。搜索 84 题工程复验期间隔离 MySQL 因内存不足退出 137，Docker 标记 `OOMKilled=true`。原隔离实例已恢复健康，临时搜索账号已锁定。证据 `.runtime/bizatlas-v2/engineering-closure/` 下 `v1-stable.log`、`search-isolated-window.log` 和 `acceptance-mysql-recovery.log`。
 
 主线代码 `88a83dc` 的 CI 通过十个 `linux/amd64` 非 root OCI 制品的容器内 JVM 和 JAR 摘要校验。本机通过当前 Gateway 的 ARM64 校验，顺序重建全部 ARM64 制品超过 600 秒。目标全服务联动、持续读写、资源、高可用、备份恢复和正式写入交接继续按预演门禁执行。 [V2 CI](https://github.com/lirji/BizAtlas/actions/runs/47254921016)
+
+## 独立团队工程验收
+
+隔离 Keycloak 以一次性测试 realm 签发真实访问令牌。Authority 与 Production 使用独立 MySQL Schema。初始只引导系统管理员，剩余成员经组织登记 API 建档，按现有业务角色授权。Production 的身份投影由演练显式装载同一组主体映射。一次性账号只用于工程验收，环境在验证后停止。
+
+| 工程身份 | 实际业务角色和验收 |
+| --- | --- |
+| 系统管理员 | `ADMIN` 与组织运营 scope。登记成员，授权及撤权。普通读者对建档返回 403。 |
+| 分域作者 | `EDITOR` 使用现有团队编辑权限创建本人归属业务域的工作稿。只有作者权限时送审被拒。当前团队编辑授权为全空间，不应描述成角色级分域写入。 |
+| 内容负责人 | 权限 `CONTENT_OWNER` 按业务域变更，跨服务验证任务范围、原令牌失权及旧命令无法重放。显式建立本人草稿并送审时还需 `EDITOR`，无法代投另一作者的私有草稿。 |
+| 独立审核人 | `REVIEWER` 按领域查看和决定，其他领域审核人无法访问。本人送审单拒绝自审。 |
+| 发行人 | `PUBLISHER` 校验模块，发行精确版本，重试回读原回执，再撤回。审核人调用撤回被拒。 |
+| 普通读者 | `READER` 可以读取团队工作空间上下文。读者无法打开作者草稿或治理审核，撤销角色后同一令牌的工作空间列表立即收窄。 |
+
+一共 78 项登录、授权和跨库 HTTP 回执，含一个其他领域对照主体。浏览器授权及真实原件回放沿用既有回执，见上文组织账号验收。本轮六类身份以真实 OIDC 及 API 执行。证据位于 `.runtime/bizatlas-v2/independent-acceptance/roles-final.log` 和 `production-88e60a98/receipt.json`。真实团队试点的具名角色、操作回执及评价由业务方独立记录。 [业务方操作入口](PROGRESS_STATE.md#独立验收的业务方操作清单)

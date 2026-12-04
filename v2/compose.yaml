@@ -51,7 +51,13 @@ services:
       MYSQL_USER: ${BIZATLAS_V2_DB_USER:-bizatlas_v2}
       MYSQL_PASSWORD: ${BIZATLAS_V2_DB_PASSWORD:-}
       MYSQL_ROOT_PASSWORD: ${BIZATLAS_V2_DB_ROOT_PASSWORD:-}
-    command: [--character-set-server=utf8mb4, --collation-server=utf8mb4_0900_as_cs]
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_as_cs
+      # 隔离预演预留连接和临时执行内存，V1 日常实例沿用自己的配置。
+      - --innodb-buffer-pool-size=${BIZATLAS_V2_MYSQL_BUFFER_POOL_SIZE:-128M}
+      - --max-connections=${BIZATLAS_V2_MYSQL_MAX_CONNECTIONS:-80}
+    mem_limit: ${BIZATLAS_V2_MYSQL_MEMORY_LIMIT:-896m}
     ports:
       - "127.0.0.1:${BIZATLAS_V2_MYSQL_PORT:-33337}:3306"
     volumes:

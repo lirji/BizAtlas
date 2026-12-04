@@ -115,6 +115,8 @@ def start(profile, state_file):
             raise RuntimeError(f"缺少 {service.name} 制品，请先构建 V2 reactor")
     environment = dict(os.environ, BIZATLAS_V2_BIND_ADDRESS="127.0.0.1",
                        BIZATLAS_V2_AUTHORITY_GOVERNANCE_ENABLED="false")
+    # 宿主 JVM 看不到业务容器配额。默认限制每个回环进程的堆和线程池 CPU 基数，保留显式参数。
+    environment.setdefault("JAVA_TOOL_OPTIONS", "-Xmx256m -XX:ActiveProcessorCount=2")
     if not environment.get("BIZATLAS_V2_ISSUER"):
         raise RuntimeError("缺少 V2 OIDC 发行者配置")
     ports = require_free_ports(services, environment)

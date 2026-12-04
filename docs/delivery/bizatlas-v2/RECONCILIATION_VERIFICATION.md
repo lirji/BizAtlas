@@ -1,5 +1,13 @@
 # R81 搜索投影对账与可靠消息验证
 
+## 独立验收批次的撤回补发
+
+上次隔离 MySQL 因内存不足退出，Authority 的领取事务不能取得连接。MySQL 恢复后，原正式撤回事件 `ba4279a8-b121-4878-834a-2db812e0eafb` 仍有一次尝试且待确认。用原隔离库、原主题和本轮 Authority 制品执行 `relay-governance`。RocketMQ 成功应答后，MySQL 登记 `published_at` 并释放租约，尝试数为 2。随后的空批次回读无变化。
+
+Broker 按原 UUID 查到同一队列的原消息和补发各一条。用各自原持久化投影和原消费组续读，Search 和 Graph 在队列 1 的共同下一位点由 1 到 2。Elasticsearch 单一完成回执的版本仍为 1，撤回文档内容一致且无索引正文。Neo4j 重启后按同一 UUID 回读一个 Inbox，保留发行 `1000000000`、策略修订 103。双 Authority 和助手失权继续沿用同一事件的原回读证据。长时、多副本、队列失联后的连续对账单独验证。
+
+证据目录 `.runtime/bizatlas-v2/independent-acceptance/`，见 `outbox.json`、`rocketmq-event.log`、`projection-final.log` 和 `projection-resume-77d23059/common-watermark.json`。
+
 独立执行器从冻结 R81 目录接受精确发行、来源摘要和 175 个模块的预期总数。MyBatis-Plus、Mapper XML 与 Flyway 管理专用 MySQL。对账请求和 `ReferenceReconciliationRequested.v1` 在一个事务登记，事件使用同一个稳定 UUID 作为业务键及消费幂等键。该事件只携带发行定位、摘要和数量。
 
 - 投递用 InnoDB 行锁和租约领取，提交后才发送。收到 RocketMQ 确认再落回执。断连按递增时间重试，最多八次。租约丢失后旧执行者不能确认，允许下游看到重复消息。

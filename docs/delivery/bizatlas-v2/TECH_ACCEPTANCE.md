@@ -116,3 +116,15 @@ Jackson 3 从 L4 到 L5。两版独立运行的 Authority 在同一隔离 R81 �
 实际对账断言的回执为 `.runtime/bizatlas-v2/engineering-closure/reconciliation-direct.log`。交付边界与独立验收输入见 [业务方操作清单](PROGRESS_STATE.md#独立验收的业务方操作清单)。
 
 主线代码 `88a83dc` 的 V1、V2 CI 均通过。V2 本机范围为 26 项 Java 测试及未改动对账模块的同组 Testcontainers 与隔离 MySQL 断言。默认和 V2 前端构建、Java 错误门禁、浏览器桌面与窄屏均通过。 [V1 CI](https://github.com/lirji/BizAtlas/actions/runs/47254921075) · [V2 CI](https://github.com/lirji/BizAtlas/actions/runs/47254921016)
+
+## 独立验收准备批次
+
+| 范围 | 本轮通过 | 仍需验收 |
+| --- | --- | --- |
+| 组织与跨库业务 | 真实 Keycloak 七测试账号，包括六类权限角色及其他领域对照。独立 Authority/Production 两库共 78 项回执，覆盖登录、建档、编辑、送审、发行、撤回、失权及重放拦截 | 完整六类身份浏览器矩阵、团队试点、正式身份映射与目标拓扑。 [角色验收](LOCAL_RUNTIME.md#独立团队工程验收) |
+| 治理消息与投影 | 原撤回 UUID 的实际 Outbox 确认、空批重跑、Broker 重复、两类读侧分别重启、共用位点和持久化幂等 | 多副本长时混合、故障补偿与共同水位。 [撤回补发](RECONCILIATION_VERIFICATION.md#独立验收批次的撤回补发) |
+| 独立评审与授权 | 八项 R81 候选的精确 MySQL 成员及来源登记一致。封存题格式、逐题排名、助手引用和同稿摘要用构拟 HTTP 回执通过 | 独立题与评分、E2 具名复核、模型字段和预算签收。 [独立评审](INDEPENDENT_EVALUATION.md) · [授权](MODEL_AUTHORIZATION.md) |
+| 本机资源与搜索 | 实测 Docker、JVM 和 MySQL 预算。R81 分面链路短测，1、10、20 并发关键词最高 P95 为 115、148、299 ms。R80/R81 Gateway 双快照跑 1,920 次，所有关键词 P95 低于 600 ms | 独立相关性、长时混合和目标拓扑。 [资源和恢复目标](CAPACITY_VERIFICATION.md#32-gib-本机资源预算与预演) |
+| 数据及灾备 | 896 MiB 的独立 MySQL 8.4.13 恢复冻结 R81，重启重导 35 张表零差异 | V2 分域增量、对象、投影、端到端写权回退及合格环境 RTO。 [影子回读](SHADOW_VERIFICATION.md#受限-mysql-容器重启回读) |
+
+本轮按原门槛复算仍为完整迁移 14/18、L5 8/52、正式门禁 1/10。各技术待验条件逐项维护于[技术总账](TECH_STACK.md#技术栈明细)。
