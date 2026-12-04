@@ -101,7 +101,7 @@ python3 v2/scripts/aggregate-openapi.py \
 
 首个正式头由单项卡片的发布事务建立。事务推进版本状态、正式清单及披露策略，追加治理记录和审计。同一知识在探索清单的精确成员保持原样，继续使用原探索投影。撤回通过已有出箱传播。正式正文、媒体及设计参考按当前许可复核。浏览器通过已有同源 `/api/v2/web/governance` 路径和 CSRF 保护执行。 [治理运行](LOCAL_RUNTIME.md#浏览器知识管理)
 
-联合候选通过 `formal-review?relation=<标识@版本>&bundle=<标识@版本>` 核对。首批支持一张候选卡、与既有可读正式卡连接的一条 E2 精确关系，以及当前探索发行内的一个 `SET` 集合。集合的成员必须是该发行的精确卡片或本次关系，组节点必须可从根到达。缺来源、成员或引用超范围时禁止流转。`POST .../{reviewId}/formal-composition` 需要 `knowledge.review.submit` 和当前管理员授权，并接受 `reason`、`relation`、`bundle` 和 UUID 命令键。提交形成固定组合，复核及发行必须携相同精确引用。复核人员与卡片作者及组合提交者须分别不同。最新提交与已核证据或编排快照发生变化时，重新提交及复核。成功发布原子写入卡片、关系、集合、治理记录、审计及当前正式头。已通过该事务的组合在依赖仍可披露时原样随下一次发行承接。塞入草稿或未经此治理的正式清单依旧阻断推进。
+联合候选通过 `formal-review?relation=<标识@版本>&bundle=<标识@版本>` 核对。一次联合发行包括一张候选卡、一条联系既有正式卡的新 E2 精确关系，以及当前探索发行内的一个 `SET` 集合。集合必须包含本次关系，也可以在嵌套组中编排多条已正式发行的关系。复用关系必须在当前正式清单具有匹配的冻结断言、已发行治理记录和两个仍有效的精确端点。组节点必须可从根到达。缺来源、成员或引用超范围时禁止流转。`POST .../{reviewId}/formal-composition` 需要 `knowledge.review.submit` 和当前全域内容治理资格，并接受 `reason`、`relation`、`bundle` 和 UUID 命令键。提交固定编排及所有关系证据，复核及发行须携相同精确引用。复核人员与卡片作者及组合提交者须分别不同。来源失效、证据定位或编排快照发生变化时，重新提交及复核。成功发布原子写入卡片、关系、集合、治理记录、审计及当前正式头。已通过该事务的组合在依赖仍可披露时原样随下一次发行承接。
 
 ## RocketMQ 事件契约
 
@@ -225,6 +225,8 @@ HTTP 问答和进度流先由 Assistant 获取权威证据。具备 `assistant.m
 
 启用 `BIZATLAS_V2_ASSISTANT_TOOLS_ENABLED` 后，问答路径加 `/tools` 可请求只读模型工具。要求 `assistant.explain` 和 `assistant.tools.read`。默认一次选择，成功返回 `sequence`、`status`、`tool` 和 `evidence`。显式传入 `?multiple=true` 另需 `knowledge.membership.read`，一次 Spring AI 选择至多三个不同的工具，返回 `sequence`、`status` 和 `results`，每项包含原工具名及对应证据。应用使用同一 JWT 校验参数、发行及权限，并在选取之前与所有操作结束后复核精确发行及策略修订。修订变化返回 409，依赖拒绝或失败时整批交付对应错误。没有可执行输入时返回 `NEEDS_INPUT`。模型调用使用既有额度，工具结果在服务端保留供本次响应。 [工具验收](ASSISTANT_VERIFICATION.md#模型工具调用)
 
+调用方可在多工具请求上显式设置 `allowPartial=true`。至少一个工具返回证据时，允许缺失或暂时不可用的工具跳过，回执提供 `PARTIAL_EVIDENCE`、已核 `results` 及 `omissions`。省略项仅含工具名与 `MISSING` 或 `UNAVAILABLE` 编码。权限拒绝、输入无效、策略修订变化及没有成功工具时仍返回原错误。工具回执只在服务端保留。
+
 浏览器预览可启用 `BIZATLAS_V2_WEB_ASSISTANT_ENABLED`，然后经 `POST /api/v2/web/assistant/reference/releases/{sequence}/answers` 在服务端转发同一问答合同。预览用会话 CSRF 保护 POST，应用页只接收当前发行的精确引用。 [页面与角色验收](ASSISTANT_VERIFICATION.md#浏览器取证迁移)
 
 ## 助手历史回读
@@ -255,6 +257,8 @@ Authority 的 `PUT /api/v2/account/teams/{workspace}/members` 登记已核对的
 
 参考空间审核队列、冻结详情和图片按当前职责及冻结的领域过滤。领域审核者批准或退回，发行员执行发行和撤回，内容负责人可提交关系及集合联合复核。各操作仍要求对应 JWT scope。跨领域联合编排要求该操作的全域角色，正式批准复核当前审核资格，并按人员标识判断独立性。撤权后，原令牌及原幂等键立即按当前授权检查。详情返回 `mayApprove`、`mayReject`、`mayRelease` 和 `mayWithdraw`，供浏览器显示当前可执行的动作。
 
-`GET /api/v2/identity/production/workspaces/{workspace}` 使用原调用者的草稿读或写 scope，确认个人所有者或团队、参考空间的全域管理员或编辑。独立 Production 配置 Authority 地址后按次查验，按回执中的空间和账号匹配本地绑定。工作台查询对应地址的 `/content-tasks`，全域内容负责人可操作自己的补缺和质量任务。草稿读取、编辑及从任务生成稿件继续复核稿件权限。
+`GET /api/v2/identity/production/workspaces/{workspace}` 使用原调用者的草稿读或写 scope，确认个人所有者或团队、参考空间的全域管理员或编辑。独立 Production 配置 Authority 地址后按次查验，按回执中的空间和账号匹配本地绑定。工作台通过对应地址的 `/content-tasks?includeDomains=true` 获取当前任务授权领域。全域角色可操作自己的补缺和质量任务，分域 `CONTENT_OWNER` 只可登记、读取和更新所属领域的本人任务。未分域任务及跨领域重放在这条路径受到保护。旧调用方未传 `includeDomains` 时沿用全域授权。草稿读取、编辑及从任务生成稿件继续复核稿件权限。
+
+`GET /api/v2/production/content-tasks/catalog?workspace={workspace}` 返回当前空间可登记任务的专题和领域，以及 `allDomains`。`/account` 可从 `taskAccess` 为真的空间进入 `/workbench?workspace={workspace}`。同源任务入口携各次操作的空间参数，按原会话执行实际授权及 CSRF 检查。
 
 正式清单在下一次发行时跳过精确端点已撤回的关系，以及含有已撤回卡片或关系端点的集合。原清单保留历史成员。证据变更、其他无效依赖或未经复核的组合继续沿既有发行门禁处理。

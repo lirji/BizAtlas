@@ -282,7 +282,18 @@ Authority 对批量成员比对增加稳定标识索引预筛，随后仍按精�
 | 宽关键词 | 633 / 573 | 451 / 570 |
 | 带筛选关键词 | 597 / 601 | 520 / 543 |
 
-优化制品四条路径的隔离复测均低于 600 ms。原验收的 120 轮、冻结 R81 与在线发行双快照、长时混合读写仍需执行。对照回执分别为 `.runtime/bizatlas-v2/product-completion/online-fb7f5772/sequential-ab.json` 和 `online-20fc3172/ab-latency.json`。
+优化制品四条路径的短时隔离复测均低于 600 ms。对照回执分别为 `.runtime/bizatlas-v2/product-completion/online-fb7f5772/sequential-ab.json` 和 `online-20fc3172/ab-latency.json`。
+
+随后按原四种路径、两份快照、两档并发各复跑 120 轮，1,920 次请求全部成功。下表为 P95，单位为毫秒。同一宿主机期间还有其他独立验收进程，完整轮次的尾延迟门槛仍未通过。详见 `.runtime/bizatlas-v2/product-completion/online-4e56ba0e/full-latency.json`。
+
+| 发行 | 并发 | 空词浏览 | 聚焦关键词 | 宽关键词 | 带筛选关键词 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| R81 | 4 | 922 | 673 | 964 | 1,046 |
+| R81 | 10 | 744 | 601 | 785 | 902 |
+| 1000000000 | 4 | 711 | 431 | 667 | 747 |
+| 1000000000 | 10 | 1,444 | 1,135 | 1,626 | 1,612 |
+
+另以隔离 R81/R80 复跑 36 项权限及故障检查。来源撤权、知识撤回会收敛分面计数及选集，旧游标返回 409，同令牌失权返回 403，权威停机返回 503。原 MCP 分页、历史引用和精确版本检查仍通过。回执 `.runtime/bizatlas-v2/product-completion/search-regression-6b943cbb/receipt.json`。
 
 词项覆盖方案沿用 BM25 候选集合，在原全文查询上增加两个跨字段词项覆盖奖励。参数按应用集选定后，固定索引和参数跑原留出。`BIZATLAS_V2_SEARCH_COVERAGE_RANKING` 默认关闭。
 
@@ -293,4 +304,4 @@ Authority 对批量成员比对增加稳定标识索引预筛，随后仍按精�
 | R73 冻结 8 题 | 0 / 1 | 0 / 1 |
 | R80/R81 既有 4 题 | 4 / 4 | 4 / 4 |
 
-应用集自然问法前四由 0/6 到 2/6，精确名称 8/8，术语组由 5/6 到 4/6。质量门禁继续待通过。下一步补齐术语、跨系统实体与知识包候选召回，独立留出保持冻结。普通搜索继续走词法路径。真实资料的百炼向量和专业 Rerank 需要供应商用途授权，并沿 AI 深度检索独立评估。逐题回执见 `.runtime/bizatlas-v2/product-completion/online-20fc3172/{baseline,coverage}-quality.json`。
+应用集自然问法前四由 0/6 到 2/6，精确名称 8/8，术语组由 5/6 到 4/6。独立题 V2F02 的 ITSM 审批规则进入第 6 位。机床故障分级、线索身份匹配、备件退料三条预定规则仍未进入前 20。下一步补齐术语、跨系统实体与知识包候选召回，独立留出保持冻结。普通搜索继续走词法路径。真实资料的百炼向量和专业 Rerank 需要供应商用途授权，并沿 AI 深度检索独立评估。逐题回执见 `.runtime/bizatlas-v2/product-completion/online-20fc3172/{baseline,coverage}-quality.json`。

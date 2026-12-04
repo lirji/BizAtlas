@@ -47,7 +47,7 @@ docker compose --env-file v2/.env -f v2/compose.yaml --profile isolated-db up -d
 
 验证 V2 批量导入前，在尚无回执表的 Production 写入副本应用 [V003 批次与回执](production-service/migrations/V003__draft_exchange_import.sql)。恢复副本已带同结构回执表时沿用原表及其主键。账号增加这两张表的 SELECT、INSERT、UPDATE。配置 V2 知识管理后，在 `/manage/imports` 预览带当前发行词表的 JSON 或 Markdown 交换件，确认选集并下载同作者的 JSON 回执。导入产生独立工作草稿，后续在知识管理送审。
 
-工作台验证使用同一个 Production 写入副本。若副本缺少 `content_task`，应用 [V004 任务表](production-service/migrations/V004__content_task.sql)。来自 V1 同结构的恢复表可沿用。Production 账号需该表 SELECT、INSERT、UPDATE，并复用现有审计权限及回环 Authority 地址。启用 V2 知识管理后从 `/workbench` 或 `/manage/tasks` 使用。 [工作台验收](../docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#浏览器建设工作台)
+工作台验证使用同一个 Production 写入副本。若副本缺少 `content_task`，应用 [V004 任务表](production-service/migrations/V004__content_task.sql)。来自 V1 同结构的恢复表可沿用。Production 账号需该表 SELECT、INSERT、UPDATE，并复用现有审计权限及回环 Authority 地址。启用 V2 知识管理后从 `/workbench` 或 `/manage/tasks` 使用。团队成员可经 `/account` 进入获授空间，按照当前分类目录登记本人获授领域的任务。 [工作台验收](../docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#组织账号与-production-授权)
 
 工作台 DeepSeek 起草默认关闭。隔离验收设置 `BIZATLAS_V2_PRODUCTION_REMOTE_DRAFT_ENABLED=true`、`BIZATLAS_V2_ASSISTANT_REMOTE_DRAFT_ENABLED=true`，并将 `BIZATLAS_V2_PRODUCTION_ASSISTANT_ORIGIN` 指向同环境的回环 Assistant。作者逐次许可本次材料，结果作为 E0 工作草稿人工送审。 [模型契约](../docs/delivery/bizatlas-v2/CONTRACTS.md#deepseek-候选草稿)
 
@@ -104,7 +104,7 @@ Graph 的 `consume-withdrawal` 使用 `BIZATLAS_V2_GRAPH_REBUILD_BEARER` 中的 
 
 以 `serve` 启用 XXL-JOB 执行器。在私有网络命名空间中启动调度中心和执行器，配置同一组应用令牌。调度中心用自动注册应用 `bizatlas-v2-projection-reconciliation`，绑定 `referenceReconciliationDispatch` 与 `referenceReconciliationConsume` 两个 BEAN 任务。选择丢弃后续重叠调度，重试由持久化投递租约控制。测试时可使用两个任务或对应 CLI，消费任务只运行一个实例。执行器监听端口不映射到宿主机。 [调度配置与实测](../docs/delivery/bizatlas-v2/RECONCILIATION_VERIFICATION.md#实际调度)
 
-`assistant-service` 首批制品用已授权的精确目录测试本机任务分类。运行 `java -jar v2/assistant-service/target/assistant-service-2.0.0-SNAPSHOT.jar 81 module.manufacturing.plm-change < question.txt`，配置只读目录令牌和已安装的本机模型。回执含提示版本、原目录资料、模型摘要和实际 Token。 [模型实测](../docs/delivery/bizatlas-v2/ASSISTANT_VERIFICATION.md)
+`assistant-service` 可用已授权的精确目录执行任务分类。运行 `java -jar v2/assistant-service/target/assistant-service-2.0.0-SNAPSHOT.jar 81 module.manufacturing.plm-change < question.txt`，以只读目录令牌取得冻结资料。外部分类需显式启用 `BIZATLAS_V2_DEEPSEEK_CLI_EXTERNAL_ENABLED`、配置 DeepSeek 凭据，并确认输入及目录资料可发送。 [模型验收](../docs/delivery/bizatlas-v2/ASSISTANT_VERIFICATION.md)
 
 同一制品的 `calculate <sequence> <knowledge-id> <version> <label>` 从标准输入接收 JSON 数值字段，使用 `BIZATLAS_V2_AI_FORMULA_BEARER` 查权威公式。V1 与 V2 构建共用仓库 `backend/src/main/java/bizatlas/formula` 的十进制运算源码。 [计算实测](../docs/delivery/bizatlas-v2/ASSISTANT_VERIFICATION.md#确定性计算)
 

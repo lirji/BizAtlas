@@ -4,6 +4,7 @@
 
 | 版本 | 变更入口 |
 | --- | --- |
+| V2.0 分域工作台、正式编排及检索质量 | [工作台](docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#组织账号与-production-授权) · [正式编排](docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#正式关系与集合联合复核) · [分面检索](docs/delivery/bizatlas-v2/SEARCH_VERIFICATION.md#分面回执瘦身与词项覆盖试验) · [助手降级](docs/delivery/bizatlas-v2/ASSISTANT_VERIFICATION.md#多工具故障降级) |
 | V2.0 参考空间治理职责、在线撤回和多工具 | [角色与工作台](docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#组织账号与-production-授权) · [撤回和投影](docs/delivery/bizatlas-v2/RECONCILIATION_VERIFICATION.md#正式联合发行撤回的跨投影回执) · [工具](docs/delivery/bizatlas-v2/ASSISTANT_VERIFICATION.md#模型工具调用) |
 | V2.0 团队账号与角色管理 | [团队角色分页、建档、授撤及实时编辑权](docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#组织账号与-production-授权) |
 | V2.0 正式联合发行 | [精确关系、集合、多人复核及事务回滚](docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#正式关系与集合联合复核) |

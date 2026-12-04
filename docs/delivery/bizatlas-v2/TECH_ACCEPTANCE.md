@@ -72,3 +72,16 @@ V2 CI 的基础 smoke 启动目录及搜索服务，比较固定读取基线。�
 | Redis 与 Caffeine、Nacos、MinIO、XXL-JOB 及可观测性 | 复用已核适用的现行缓存故障、启动配置回滚、精确 PNG 恢复、对账调度及 HTTP 链路回执 | 依次验证跨实例撤回缓存、注册失联和配置热刷新、全量对象灾备、实际调度补偿与异步消息追踪。 [技术明细](TECH_STACK.md#技术栈明细) |
 
 本轮无新增 L5。组件等级和总数见总账，正式切换沿十项门禁核对。 [正式切换门禁](PROGRESS_STATE.md#正式切换门禁统计)
+
+## 产品建设批次验证
+
+依据代码、配置和契约的改动范围，复验权威角色、Production、Gateway、正式治理、Search 和 Assistant。RocketMQ、Outbox、Neo4j、缓存及资源的原部署与事件契约未变，继续引用现有回执。正式多关系复用的本批回执覆盖同一撤回事件及权威读取，跨投影的原有证据见对应验收文档。
+
+| 技术范围 | 本批证据 | 下一份完整验收 |
+| --- | --- | --- |
+| MySQL、MyBatis、Gateway、Spring Security、Keycloak | 独立双库分域任务读写和失权，1280/390 px 的真实 OIDC 工作台，正式嵌套集合原子发行及回滚。 [运行验收](LOCAL_RUNTIME.md#组织账号与-production-授权) | 团队审核、发行及会话故障切换，按数据所有权独立验证恢复和容量 |
+| Elasticsearch、SmartCN、HTTP 客户端 | 三个发行的新旧分页结果一致，36 项真实 HTTP 回归，包含撤回、失权、失效游标、历史和依赖停机。权威回执缩小约 65%，短测 P95 均低于 600 ms，双快照 120 轮 P95 门槛仍未通过。 [检索验收](SEARCH_VERIFICATION.md#分面回执瘦身与词项覆盖试验) | 完整容量、冻结留出、获准真实向量和深度检索 |
+| Spring AI、Tool Calling、OpenAPI | 受控模型的缺失、超时、部分结果和 403 中止。真实 Assistant HTTP 验证兼容查询参数及生成的 OpenAPI。 [助手验收](ASSISTANT_VERIFICATION.md#多工具故障降级) | 混合多工具答案、获准真实 DeepSeek 质量及供应商账单，其他条件接口的运行契约兼容 |
+| Flyway、JUnit、Testcontainers | V2 全 Maven 26 项通过，包含真实 MySQL 测试及 V001 至 V004 迁移回归。Java 错误门禁、前端默认和 V2 构建、Compose 配置解析通过 | 继续覆盖这些技术的后续变更 |
+
+证据目录 `.runtime/bizatlas-v2/product-completion/`，Maven 为 `full-java.log`，搜索权限回归为 `search-regression-6b943cbb/receipt.json`，助手 HTTP 及 OpenAPI 为 `assistant-http-a0c76537/`。本批技术等级保持 7/52 项 L5。
