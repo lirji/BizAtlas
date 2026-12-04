@@ -100,6 +100,14 @@ Neo4j 首次取权威拓扑时因演练库缺少 `relation_version` 收到 503�
 
 在线探索来源序号 `1000000000` 纳入正式发行后，在隔离环境撤回。Authority 即时停止披露该精确卡片及其关系。重启 Elasticsearch 与 Neo4j 后，Outbox、Search 墓碑和日志、Graph 墓碑和 Inbox 均回读同 UUID `9454ffb9-4062-4aa4-987f-9327ffba6789`、版本 1、策略修订 103。两个消费组各自在队列 1 确认至位点 1。Search 在索引不可用时保留位点，恢复后完成一次持久化确认。证据 `.runtime/bizatlas-v2/business-closure/final-acceptance/formal-projected-506029c3/persisted-watermark.json`。缓存和助手的共同水位仍待验。
 
+### 正式撤回的双实例缓存和助手回读
+
+新一轮构拟正式联合发行完成独立复核、变更后审批失效、回执重放和原子回滚。两台 Authority 实例在策略修订 102 分别预热同一授权分面。策略修订 103 的一次正式撤回后，两台实例都停止披露该精确知识，助手真实 MySQL 历史回放仅保留原问题。正式活跃读入口同时拒绝卡片并移除对应关系。回执 `.runtime/bizatlas-v2/business-closure/final-acceptance/formal-projected-cd3f0e7f/readside-watermark.json`。
+
+原事件 `ba4279a8-b121-4878-834a-2db812e0eafb` 在 RocketMQ 队列 1、偏移 0 已查到。发送方等待 Broker 确认超时，Outbox 仍保留待确认状态。Search 索引断连后，从原位置接续。Graph 在权威超时后保留位点，权威恢复后串行消费原事件。两组均确认至队列 1、下一位置 1。分别重启 Elasticsearch 和 Neo4j 后，读回同 UUID、发行 `1000000000`、版本 1 和策略修订 103 对应的失效记录。Search 移除索引正文，Neo4j 的 Inbox 与失效记录一致。 [运行环境](LOCAL_RUNTIME.md#集中收尾的隔离环境复验)
+
+本次复核使用 Broker 已存在的消息，没有再提交撤回。联合回执 `.runtime/bizatlas-v2/engineering-closure/formal-common-watermark.json`，保留两个投影的消费日志及回读记录。持续混合运行和未确认 Outbox 的后续处理按原门禁执行。
+
 ## 固定发行跨存储核对
 
 在参考服务已就绪时注入当前 JWT `BIZATLAS_V2_RELEASE_READ_BEARER`，包含 `catalog.read`、`knowledge.membership.read` 和 `resource.reference.read`。同时配置现有只读 Elasticsearch API Key、明确索引命名空间及 Neo4j 凭据。`check <snapshot>` 直接读取 Elasticsearch 的实际发行别名，不需要 MySQL 对账账号。

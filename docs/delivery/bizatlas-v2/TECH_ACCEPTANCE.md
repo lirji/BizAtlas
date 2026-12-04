@@ -30,7 +30,7 @@
 
 当前批次可复用的实际回执包括规划双库固定发行和实时权限、搜索在线探索与权限回归，以及助手的 Neo4j、规划历史与确定性计算。搜索独立题与首屏尾延迟、助手完整业务答案及全角色、全服务容器与混合负载仍沿原验收标准，L5 统计沿技术总账。 [规划](LOCAL_RUNTIME.md#个人与团队固定发行及实时规划授权) · [搜索](SEARCH_VERIFICATION.md) · [助手](ASSISTANT_VERIFICATION.md)
 
-总账当前 43 项 L4 各有首选业务验收范围。单元取得总账所列的缺口证据后进入 L5。依赖故障、容量、角色和恢复继续使用现行门禁。
+总账逐项登记 L4 的首选业务验收范围。单元取得所列缺口证据后进入 L5。依赖故障、容量、角色和恢复继续使用现行门禁。
 
 | 首选业务验收入口 | L4 单元 | 下一份证据 |
 | --- | --- | --- |
@@ -100,3 +100,19 @@ V2 CI 的基础 smoke 启动目录及搜索服务，比较固定读取基线。�
 | 工程 | V2 全 Maven 26 项通过，含 Testcontainers 的 MySQL 对账；V1 默认 Maven 16 项通过、1 项跳过；默认和 V2 前端构建、设计检查与 Java 错误门禁通过 | 平台目标环境、全容器联动及长时故障演练 |
 
 依赖、配置、业务与运行证据按 [技术总账](TECH_STACK.md) 原行维护。本轮复算 2 项 L3、43 项 L4、7 项 L5。验证日志目录 `.runtime/bizatlas-v2/product-completion-phase2/`。参考业务的 RocketMQ、Neo4j、S3、Redis、Nacos、OpenTelemetry 与限流已有的有效回执由原章节承接，等级变化以各项完整验收为准。
+
+## 剩余工程集中验收
+
+Jackson 3 从 L4 到 L5。两版独立运行的 Authority 在同一隔离 R81 数据上各通过六项 HTTP 验收。旧请求在两版均保持发行、策略修订及精确引用。带新增结构召回字段的请求在旧版仍返回原有结果，在新版返回已获授权的前缀。两版都拒绝不完整 JSON、非法稳定引用、显式空布尔值和数组偏移。此批沿用已验的正式发行、历史重放和事件 JSON 范围。回执 `.runtime/bizatlas-v2/engineering-closure/json-contract-85df5528/receipt.json`。52 项中 L3 两项、L4 四十二项、L5 八项。
+
+| 专项 | 本轮可复用或补齐的证据 | 仍需证据 |
+| --- | --- | --- |
+| 数据库与事务 | 对账 Testcontainers 启动异常后最终通过。同一组断言也在新建隔离 MySQL 8.4.11 库通过，覆盖 Flyway V001 至 V004、租约、并发补投和执行恢复 | 跨库真实角色写入、完整增量、目标数据库连接容量与灾备 |
+| 缓存与消息 | 同一正式撤回前后两实例权威分面和助手历史回执，原 Broker 消息带动 Search、Graph 同位点确认。重启后回读两处失效记录。 [共同水位](RECONCILIATION_VERIFICATION.md#正式撤回的双实例缓存和助手回读) | 当前 Outbox 仍待发送确认。两实例长期热点、共享 Redis 故障尾延迟、目标拓扑写入、队列及对账混合运行 |
+| 微服务与运行 | `88a83dc` 的 V2 CI 通过十个 AMD64 容器内的 JAR 摘要、运行用户和 JVM 核验。本机当前 Gateway 的 ARM64 制品核验通过。V1 `15173` 回读 R81 | 全服务独占运行、路由与实例切换、限流与长时混合、目标资源和故障恢复 |
+| 搜索与 AI | 搜索 14 项 HTTP 核验通过。R81 应用集前四 33/80，留出 0/4。共享环境 R81 P95 1,725–2,288 ms。助手组合本地规划、复算、规则条件、知识及图谱，支持回放失权 | 600 ms 门槛、段落召回与实际排序收益、百炼和 DeepSeek 真实数据授权、独立评测、全角色及费用回执 |
+| 存储、任务及观测 | 继承 S3 原件恢复、真实 XXL-JOB 对账、目录至 Authority 的既有运行证据 | 全量媒体、更多工作台任务类型、HTTP 至消息的共同追踪、端到端指标及告警恢复 |
+
+实际对账断言的回执为 `.runtime/bizatlas-v2/engineering-closure/reconciliation-direct.log`。交付边界与独立验收输入见 [业务方操作清单](PROGRESS_STATE.md#独立验收的业务方操作清单)。
+
+主线代码 `88a83dc` 的 V1、V2 CI 均通过。V2 本机范围为 26 项 Java 测试及未改动对账模块的同组 Testcontainers 与隔离 MySQL 断言。默认和 V2 前端构建、Java 错误门禁、浏览器桌面与窄屏均通过。 [V1 CI](https://github.com/lirji/BizAtlas/actions/runs/47254921075) · [V2 CI](https://github.com/lirji/BizAtlas/actions/runs/47254921016)

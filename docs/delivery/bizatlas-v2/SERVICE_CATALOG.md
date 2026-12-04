@@ -16,6 +16,8 @@ Authority 的治理 Outbox、Search 的撤回标记与 Graph 的 Inbox 实测同
 
 团队角色及参考空间治理职责由 Authority 保存并审计。Gateway 转交同源会话和授撤命令。Production 分别复核草稿与工作台职责，Authority 依据冻结领域控制审核、发行、撤回和回执重放。助手的多工具证据按同一权威策略修订交付。 [账号契约](CONTRACTS.md#组织账号和应用角色) · [助手契约](CONTRACTS.md#助手自动全文取证)
 
+Authority 在当前发行和授权分面内提供系统及研究包候选，Search 可在隔离环境启用和验证。Assistant 读取规划修订、公式及当前权限，继续由 Planning 持有项目历史。 [搜索验证](SEARCH_VERIFICATION.md#冻结系统与研究包候选) · [助手验证](ASSISTANT_VERIFICATION.md#规划与复算进入对话)
+
 | 服务与 Maven 模块 | 限界上下文与职责 | 数据所有权 | 接口与依赖 | 事件生产／消费 |
 | --- | --- | --- | --- | --- |
 | Gateway `v2/gateway` | 接入、身份验证、路由、保护及隔离浏览器会话 | 无业务库，限流状态在 Caffeine 或专用 Redis 前缀 | `/api/v2/web`、目录、搜索、图谱、资源、权威发行头和助手允许列表。知识管理经显式路由到 Production 和 Authority，知识使用到 Authority。依赖 Keycloak、Nacos 和 V2 业务服务。[网关契约](CONTRACTS.md#本机参考网关) | 不生产或消费业务领域事件 |

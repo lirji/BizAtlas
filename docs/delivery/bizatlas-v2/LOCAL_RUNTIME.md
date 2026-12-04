@@ -248,3 +248,9 @@ V2 Compose、JAR 与按能力启停的运行脚本均不再要求本机推理进
 真实 Keycloak、Gateway 和 Chromium 在 1280 px、390 px 下回读原团队审核版次、模块及交付回执，检查授权入口、窄屏和同源请求。团队管理员可预览、下载当前模块的精确知识包，编辑职责不能取得导出权限。先前发行保留原成员。回执 `.runtime/bizatlas-v2/product-completion-phase2/production-29b5940f/browser-receipt.json`、`production-b9f61821/pack-receipt.json` 及同批 `team-release.log`。
 
 正式单组选集还经过新旧 Authority 更换验证。旧制品保存的提交及独立复核在新制品启动后可按原键重放并发行。回执 `.runtime/bizatlas-v2/product-completion-phase2/formal-joint-7dd8e092/receipt.json`。
+
+## 集中收尾的隔离环境复验
+
+V1 日常入口 `15173` 和数据库的探索发行均回读 R81，种子回执为 `7ff4a49ce487607a`。在独立 `33312` MySQL 中验证助手、对账升级和正式撤回可见性。搜索 84 题工程复验期间隔离 MySQL 因内存不足退出 137，Docker 标记 `OOMKilled=true`。原隔离实例已恢复健康，临时搜索账号已锁定。证据 `.runtime/bizatlas-v2/engineering-closure/` 下 `v1-stable.log`、`search-isolated-window.log` 和 `acceptance-mysql-recovery.log`。
+
+主线代码 `88a83dc` 的 CI 通过十个 `linux/amd64` 非 root OCI 制品的容器内 JVM 和 JAR 摘要校验。本机通过当前 Gateway 的 ARM64 校验，顺序重建全部 ARM64 制品超过 600 秒。目标全服务联动、持续读写、资源、高可用、备份恢复和正式写入交接继续按预演门禁执行。 [V2 CI](https://github.com/lirji/BizAtlas/actions/runs/47254921016)

@@ -23,15 +23,15 @@
 | 实际采用、已引入依赖或配置 | 52 | L1+，其中仅 L1 为 0 |
 | 连接已验 | 52 | L3+ |
 | 真实业务或工程职责已接入 | 50 | L4+ |
-| 完整改造已验 | 7 | L5+ |
+| 完整改造已验 | 8 | L5+ |
 | V2 正式运行 | 0 | L6 |
 | 尚未建设 | 0 | L0 |
 | 被替代或取消 | 7 | 替代 6，取消 1，独立于分母 |
-| 当前待验或待建设 | 45 | L0–L4，明细逐行记录限制与后续 |
+| 当前待验或待建设 | 44 | L0–L4，明细逐行记录限制与后续 |
 
 | 分类 | L0 | L1 | L2 | L3 | L4 | L5 | L6 | 合计 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Java 与工程 | 0 | 0 | 0 | 0 | 5 | 1 | 0 | 6 |
+| Java 与工程 | 0 | 0 | 0 | 0 | 4 | 2 | 0 | 6 |
 | 微服务治理 | 0 | 0 | 0 | 0 | 8 | 0 | 0 | 8 |
 | 数据与缓存 | 0 | 0 | 0 | 0 | 5 | 1 | 0 | 6 |
 | 搜索与图谱 | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 3 |
@@ -41,7 +41,7 @@
 | 可观测性 | 0 | 0 | 0 | 0 | 7 | 0 | 0 | 7 |
 | 前端与部署 | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 4 |
 | 测试与交付 | 0 | 0 | 0 | 0 | 2 | 5 | 0 | 7 |
-| 合计 | 0 | 0 | 0 | 2 | 43 | 7 | 0 | 52 |
+| 合计 | 0 | 0 | 0 | 2 | 42 | 8 | 0 | 52 |
 <!-- technology-summary:end -->
 
 本轮从历史 54 项（L3 一项、L4 四十七项、L5 六项）调整为当前 52 项。Ollama 和本机独立重排从活跃分母移出，百炼目录向量替代原 Nomic 对应维护行。Flyway 逐库验证达到 L5。正式运行继续沿原拓扑、容量及切换门禁。 [逐库验收](TECH_ACCEPTANCE.md#flyway-逐库迁移与回读)
@@ -70,7 +70,7 @@ MCP SDK、Neo4j、Elasticsearch、MySQL、HTTP 客户端及 JSON 契约补充了
 
 账号目录与参考空间读者管理补充 Keycloak、MySQL 策略事务、Spring Security、Gateway、CSRF 和 Resource 精确权限复验的实际证据。完整团队授权和跨实例再按平台门禁验收。 [账号验收](LOCAL_RUNTIME.md#浏览器账号与参考空间权限)
 
-团队账号补齐实际 Keycloak 作用域、Gateway 同源命令、MyBatis 分页、MySQL 幂等审计和 Production 同令牌失权。当前仍按全角色、跨实例与容量条件验收，L5 为 7/52。 [团队角色验收](LOCAL_RUNTIME.md#组织账号与-production-授权)
+团队账号补齐实际 Keycloak 作用域、Gateway 同源命令、MyBatis 分页、MySQL 幂等审计和 Production 同令牌失权。后续按全角色、跨实例与容量条件验收。 [团队角色验收](LOCAL_RUNTIME.md#组织账号与-production-授权)
 
 隔离 MySQL 增加了正式关系、集合与卡片的原子提交、证据变更后的审批失效及审计失败回滚证据。历史来源正式撤回已核同 UUID 续投、原位点确认与跨存储重启回读。百炼目录增加实际构拟索引、模型配置摘要、768 维拒绝及回退。专业 `qwen3-rerank` 取得完整构拟候选对照，暂未启用。DeepSeek 增加构拟业务规则、精确引用、SSE 和实例 RSS 证据。实际资料外传、真实留出、在线正式撤回和目标部署继续沿原等级条件验收。 [正式治理](LOCAL_RUNTIME.md#正式关系与集合联合复核) · [撤回回执](RECONCILIATION_VERIFICATION.md#正式联合发行撤回的跨投影回执) · [搜索](SEARCH_VERIFICATION.md#百炼构拟目录版本隔离) · [助手](ASSISTANT_VERIFICATION.md#构拟业务题与资源采样)
 
@@ -96,7 +96,7 @@ MCP SDK、Neo4j、Elasticsearch、MySQL、HTTP 客户端及 JSON 契约补充了
 | Java 与工程 | Java / Temurin | Java 21，本机 21.0.11，容器 21.0.13.1+2 | 日常 JDK 21 | 继承 | L4 | 分布式服务运行与 CLI | JVM 服务 | `v2/*/src/main/java` | `v2/pom.xml`、`v2/runtime/Dockerfile` | [JDK、制品与运行][dependency] | 独立制品验收以两镜像为主 | 所有服务运行制品与环境兼容 |
 | Java 与工程 | Spring Boot / Spring Framework | V1 Boot 4.1.3，V2 Boot 4.0.10；Framework 两端均为 7.0.11 | 日常单体 | 独立兼容线 | L4 | HTTP、配置、事务和健康检查 | JVM 服务 | `KnowledgeAuthority`、`GatewayApplication` 等 | `backend/pom.xml`、`v2/pom.xml` | [基础与恢复][foundation] | 部分组件只在回环运行 | 全服务拓扑与混部验收 |
 | Java 与工程 | Maven / BOM | 本机 3.9.12，V2 十个制品 | 单制品 | 新增独立 reactor | L5 | 锁定依赖并构建全部制品 | Java 构建 | `v2/pom.xml`、十个子 POM | V2 CI、BOM 属性 | [依赖树与架构检查][dependency] · [主线 V2 CI][v2-ci] | 有效版本需要随每次变更重新回读 | 维护独立构建与镜像验收 |
-| Java 与工程 | Jackson 3 | V2 3.1.8 | 知识和契约 JSON | 继承 JSON 回执与领域事件 | L4 | 草稿、知识交换、事件和 API 回执 | V1 后端、V2 权威、投影 | `ReviewIntakeApi`、`PublicationProjection` | 各模块 Boot BOM | [运行契约][contracts] | 消费约束各自维护 | 补跨版本契约和负例回归 |
+| Java 与工程 | Jackson 3 | V2 3.1.8 | 知识和契约 JSON | 继承 JSON 回执与领域事件 | L5 | 草稿、知识交换、事件和 API 回执 | V1 后端、V2 权威、投影 | `ReviewIntakeApi`、`SearchFacetAuthorityApi`、`PublicationProjection` | 各模块 Boot BOM | [运行契约][contracts] · [旧新 JSON 验收](TECH_ACCEPTANCE.md#剩余工程集中验收) | 两版实际 Authority 复验原请求及新增可选字段，独立拒绝损坏 JSON、非法引用、空布尔值和数组偏移。治理事件及草稿沿各自既有验收 | 后续契约变化继续检查序列化兼容 |
 | Java 与工程 | JSON Schema | V1/V2 networknt 3.0.7，Draft 2020-12 | 知识交换运行时校验 | 三类事件在生产发送及消费解码执行 | L4 | 验证精确发行、撤回和对账消息的实际载荷 | Authority、Search、Graph、Task | `EventSchema`、`v2/knowledge-authority/events/`、`v2/projection-reconciliation/events/` | `v2/pom.xml` 与四个调用模块 | [运行校验和原组续读](RECONCILIATION_VERIFICATION.md#治理死信与权威原事件回放) | 已验错误版本正文的失败处置及同一 v1 线格式。跨契约版本兼容及持续混合负载待验 | 对下一版契约独立验收路由、生产消费共存和恢复 |
 | Java 与工程 | OpenAPI / springdoc | V1/V2 springdoc 3.2.1、OpenAPI 3.1 | 实际 API 描述 | 八个服务发布描述与本机聚合 | L4 | 从实际 HTTP 端采集 28 个操作，CI 检查两个参考服务的已有契约 | Catalog、Search、Graph、Resource、Authority、Assistant、Planning、Production | `v2/scripts/aggregate-openapi.py`、`v2/contracts/openapi-reference-read.json` | 各服务启用开关和 `openapi.read` scope | [八服务实测](TECH_ACCEPTANCE.md#多服务-openapi-实测) | Gateway 路由、条件写接口及其余服务的 CI 基线仍待验 | 增加实际运行组合、角色及全契约兼容回归 |
 | 微服务治理 | Spring Cloud / Cloud Alibaba | 2025.1.5 / 2025.1.0.0 | 无独立服务治理 | 新增 | L4 | 路由、服务发现与配置 | Gateway、Catalog、参考服务 | `ReferenceReadRoutes` | `v2/pom.xml`、各模块 `nacos` 配置 | [依赖和实际路由][foundation] | 部分治理写服务仍用静态地址 | 服务身份、写路径和互相隔离 |
@@ -111,9 +111,9 @@ MCP SDK、Neo4j、Elasticsearch、MySQL、HTTP 客户端及 JSON 契约补充了
 | 数据与缓存 | MyBatis-Plus / MyBatis | 3.5.18 / 3.5.19 | Mapper XML | 继承 | L4 | 用例事务的显式查询及更新 | 各持久化服务 | `MembershipMapper.xml`、`GovernanceRelayMapper.xml` 等 | 各模块 POM、Mapper 扫描设置 | [业务事务][shadow] · [对账][events] | 部分业务仅有隔离试验 | 全角色读写并发及性能回归 |
 | 数据与缓存 | Flyway | V1 12.4.0，V2 11.14.1 | 日常 Schema | Catalog 与任务分库迁移 | L5 | Catalog V001 冷迁移、任务 V001–V004 升级 | Catalog、Projection Reconciliation | 两模块的 `db/migration/` | 模块 POM、DB 配置 | [逐库迁移](TECH_ACCEPTANCE.md#flyway-逐库迁移与回读) | 权威服务另走受控 SQL | 持续验证后续迁移及新旧制品 |
 | 数据与缓存 | HikariCP | V2 7.0.2 | 日常连接池 | 继承 | L4 | 有界数据库连接与活动监测 | 持久化服务 | `AssistantHistoryConfiguration`、Boot 数据源 | 各模块 `spring.datasource.hikari` | [实际连接池指标][obs] | 高并发与长时尾延迟待测 | 池容量和实例总连接预算 |
-| 数据与缓存 | Caffeine | 3.2.4 | 无该多级读链路 | 新增 | L4 | 固定目录 L1、网关本地桶、授权分面选集 | Catalog、Gateway、Authority | `CatalogLookupCache`、`CatalogRouteProtection`、`ReadSearchFacets` | Catalog/Gateway YAML、Authority POM | [L1 命中、同键并发及回源][foundation] | 已装载发行的空结果可短期缓存。真实知识详情撤回联动、持续热点和容量待验 | 多实例失效、容量与故障尾延迟 |
+| 数据与缓存 | Caffeine | 3.2.4 | 无该多级读链路 | 新增 | L4 | 固定目录 L1、网关本地桶、授权分面选集 | Catalog、Gateway、Authority | `CatalogLookupCache`、`CatalogRouteProtection`、`ReadSearchFacets` | Catalog/Gateway YAML、Authority POM | [L1 命中、同键并发及回源][foundation] · [双实例正式撤回](RECONCILIATION_VERIFICATION.md#正式撤回的双实例缓存和助手回读) | 已装载发行的空结果可短期缓存。两实例已验证同次撤回，持续热点及故障尾延迟待验 | 在目标资源下验证容量与故障尾延迟 |
 | 数据与缓存 | Redis / Lettuce | Redis 本机 7.4.11、CI 7.4.12；Lettuce 6.8.2.RELEASE | 无该共享缓存与配额 | 新增 | L4 | 目录 L2、双网关共享预算 | Catalog、Gateway | `CatalogLookupCache`、`CatalogRedisRateLimit` | `v2/.env.example`、各模块 YAML、V2 CI | [L2 与故障][foundation] · [CI][v2-ci] | 目前缓存素材与权限覆盖有限 | 强制逐权威复核与跨实例失效 |
-| 搜索与图谱 | Elasticsearch / SmartCN | 9.4.8，ES 内嵌 Lucene 10.4.0 | MySQL ngram 及业务规则 | 新增全文投影 | L4 | R81 2,327 张卡、历史别名与增量 | Search | `PublishedKnowledgeSearch`、`PublicationProjection` | `v2/elasticsearch/`、`v2/compose.yaml` | [历史、重建、撤回及同快照][search] | 80 题 BM25 前四 33/80，实验加权 46/80；R81 留出前四 0/4 | [分面与词项验证](SEARCH_VERIFICATION.md#分面回执瘦身与词项覆盖试验) 后复验术语、实体、知识包与完整 P95 门禁 |
+| 搜索与图谱 | Elasticsearch / SmartCN | 9.4.8，ES 内嵌 Lucene 10.4.0 | MySQL ngram 及业务规则 | 新增全文投影 | L4 | R81 2,327 张卡、历史别名与增量 | Search | `PublishedKnowledgeSearch`、`PublicationProjection` | `v2/elasticsearch/`、`v2/compose.yaml` | [历史、重建、撤回及同快照][search] · [系统和研究包](SEARCH_VERIFICATION.md#冻结系统与研究包候选) | 默认 BM25 前四历史基线 33/80，R81 留出 0/4。结构化候选完成隔离授权复验 | 段落、实体、独立题、实际排序收益与完整 P95 门禁 |
 | 搜索与图谱 | 独立 Apache Lucene | 10.3.2 及同版 SmartCN | 未独立使用 | 本机目录提供器和离线全文试验 | L4 | 175 模块查询、同快照排名实验 | Search | `LuceneReferenceSearch`、测试 `ReferenceLuceneExperiment` | `v2/search-service/pom.xml`、模块 YAML | [三发行实验与 80 题对照](SEARCH_VERIFICATION.md#分类评估与段落融合) | 全卡 BM25 的 R73 前四 0/8；段落试验前四 1/8、Recall@75 62.5% | [同快照诊断](SEARCH_VERIFICATION.md#逐查询检索诊断) 后复验 TokenFilter、术语及排序 |
 | 搜索与图谱 | Neo4j / Java Driver | Neo4j 5.26.34 LTS，Driver 6.1.0 | 关系由 MySQL 维护 | 新增可重建图投影 | L4 | 精确两跳、发行图谱、撤回及助手关系回放 | Graph、AI | `GraphProjection`、`GraphApi`、`ProjectionAccess`、`ConversationGraph` | `v2/compose.yaml`、Graph YAML | [路径、撤回与对账][graph] | 系统推荐和影响分析尚缺完整业务场景 | 补多跳依赖、规则影响及图谱 UI |
 | 消息与任务 | RocketMQ / Java Client | 5.5.1 | 无此事件物理队列 | 新增 | L4 | 发行撤回、目录对账和投影联动 | Authority、Task、Search、Graph | `GovernanceRelay`、`PublicationProjection`、`ReconciliationStore` | MQ 测试依赖、治理主题、模块 YAML | [治理死信与回放](RECONCILIATION_VERIFICATION.md#治理死信与权威原事件回放) · [未确认出箱补投](RECONCILIATION_VERIFICATION.md#未确认出箱耗尽补投) | 原组续读、坏消息隔离、回放与补投通过。同一次发行及撤回的 Search 和 Graph 均按原位点确认。 [撤回回执](RECONCILIATION_VERIFICATION.md#同一次发行及撤回的跨投影水位) 长时混合负载和关联订阅待验 | 验收多副本负载、业务对账、缓存与 AI 订阅 |
@@ -125,7 +125,7 @@ MCP SDK、Neo4j、Elasticsearch、MySQL、HTTP 客户端及 JSON 契约补充了
 | AI 与工具 | DeepSeek | Spring AI DeepSeek 2.0.3，已验 `deepseek-flash` | V1 供应商适配 | V2 唯一生成模型，Assistant 统一访问 | L3 | 参考问答、结构化解释、工作台草稿及只读工具选择 | AI | `DeepSeekAssistantModel`、`AssistantDraftCandidateApi` | `v2/.env.example`、环境凭据和当前 scope | [构拟普通、流式和候选草稿](ASSISTANT_VERIFICATION.md#deepseek-统一运行与候选草稿) | 费用为估算，证据为构拟 | 获准真实业务质量、账单和压力验证 |
 | AI 与工具 | Embedding / 百炼 | `text-embedding-v4`，1024 维 | 无独立向量目录路径 | 按独立用途授权，默认关闭 | L3 | 为目录补充语义召回 | Search | `ReferenceEmbedding`、`ElasticsearchReferenceSearch`、重建脚本 | Search YAML、`DASHSCOPE_API_KEY` | [构拟连通](SEARCH_VERIFICATION.md#百炼目录向量与部署条件) | 已完成单条请求，业务目录及全文尚未实测 | 独立授权后同快照验质量、费用和回退 |
 | AI 与工具 | MCP SDK | V2 SDK 2.1.0 | 人工及外部只读调用 | Spring AI STDIO | L4 | Graph 路径与确定性公式工具 | AI/MCP | `McpStdioRuntime`、V1 `scripts/bizatlas_mcp.py` | Assistant POM、工具启动命令 | [真实 MCP 两工具][ai] | V1 全部工具尚未迁移 | 外部身份、审计与工具覆盖 |
-| AI 与工具 | 模型 Tool Calling / Agent 编排 | Spring AI Tool Calling 2.0.3 | 业务助手由应用编排 | DeepSeek 原生选择，精确只读允许列表 | L4 | 知识检索、图谱路径、确定性计算、规划历史 | AI | `AssistantReadTools`、`reference-tools-v1.txt` | 工具开关、JWT scope 与请求预算 | [模型工具和业务回执][ai] | 支持三类不同工具组合及显式降级。真实供应商证据为构拟输入 | 知识和图谱综合回答已接入。规划、计算跨工具综合及独立业务任务、实际角色继续验收 |
+| AI 与工具 | 模型 Tool Calling / Agent 编排 | Spring AI Tool Calling 2.0.3 | 业务助手由应用编排 | DeepSeek 原生选择，精确只读允许列表 | L4 | 知识检索、图谱路径、确定性计算、规划历史 | AI | `AssistantReadTools`、`ConversationBusinessTools` | 工具开关、JWT scope 与请求预算 | [模型工具和业务回执][ai] · [本地证据组合](ASSISTANT_VERIFICATION.md#规划与复算进入对话) | 规划、计算、知识及图谱以同一对话回合交付。模型工具选择的实际供应商证据仍为构拟输入 | 真实综合模型工具、答案及全部角色继续验收 |
 | AI 与工具 | SSE 与确定性计算 | SSE 协议，JDK `BigDecimal` | 业务流与公式 | 继承服务契约 | L4 | 模型进度、精确引用及结构化复算 | AI、Authority | `AssistantReadApi`、`ReferenceFormula` | Assistant 路由与公式数据 | [15 项公式、流式与历史][ai] | 复杂规则及完整业务答案覆盖待补 | 规则解释与独立质量评估 |
 | 可观测性 | SLF4J / Logback / ECS | 2.0.20 / 1.5.38；ECS 格式 | 应用日志 | 可启用结构化输出 | L4 | 网关故障定位与服务日志关联 | Gateway、Java 应用 | `CatalogLookupCache`、Boot 日志 | `LOGGING_STRUCTURED_FORMAT_CONSOLE` | [ECS 与真实 503][obs] | 敏感字段和平台汇聚需补验 | 日志目录、脱敏与 Trace ID 联查 |
 | 可观测性 | Loki | 共享基座 3.7.6，Collector 0.159.0 | 无项目专属链路 | Gateway、Catalog 的 ECS 日志回读 | L4 | 按 Trace ID 查询 R81 目录成功、503 和重启恢复 | Gateway、Catalog、共享基座 | `CatalogApi`、`CatalogRouteProtection`、`v2/observability/logs.yaml` | `v2/observability/compose.yaml` 的 `logs` profile | [实际入库、恢复与 Tempo 关联](OBSERVABILITY_VERIFICATION.md#loki-目录排障) | 当前覆盖两种目录事件，日志接收端失联和长时负载待验 | 加入治理、MQ、任务、AI 并实测持续容量及接收端恢复 |
@@ -137,7 +137,7 @@ MCP SDK、Neo4j、Elasticsearch、MySQL、HTTP 客户端及 JSON 契约补充了
 | 前端与部署 | React / TypeScript / Ant Design / Design System | React 19.3.1，TS 6.0.3，AntD 6.7.2 | 日常 UI | 复用目录预览及知识管理 | L4 | 用户导航、精确目录、草稿编辑与审核 | Web | `frontend/src/v2-reference-preview.tsx`、`frontend/src/styles/tokens.css` | `frontend/package-lock.json`、主题 | [预览浏览器][runtime] · [设计系统](../../design-system/README.md) | 角色和写页面迁移不足 | 通用设计与完整业务回归 |
 | 前端与部署 | TanStack Query / React Router | 5.108.4 / 7.18.7 | 日常导航与请求 | 复用 | L4 | 会话读写状态、失权恢复与页面路由 | Web | `frontend/src/main.tsx`、`v2-reference-preview.tsx` | `frontend/package.json`、锁文件 | [授权和窄屏回归][runtime] | 业务用例页面未齐 | 全角色导航、过期授权和重试契约 |
 | 前端与部署 | Node.js / Vite / npm / PostCSS | 本机 Node 24.12.0、npm 11.6.2，Vite 8.4.0，PostCSS 8.5.34 | 日常 Web 构建 | 复用并加预览开关 | L4 | 生成共享 Web 应用与开发代理 | Web、V1 CI | `frontend/vite.config.ts`、`frontend/scripts/` | package/lock、V1 CI Node 24 | [V1 日常与 V2 预览][runtime] | V2 入口仍为预览 | 独立打包与生产运行验收 |
-| 前端与部署 | Docker / Docker Compose / OCI | 本机 Engine 29.8.2、Compose 5.5.1；Temurin 固定 digest | MySQL 编排，Java 和 Web 本机 | 独立 Compose，上一批十个制品已核双架构 | L4 | 依赖隔离、非 root 运行与 JAR 摘要核验 | Runtime | `v2/runtime/Dockerfile`、`build-runtime-image.py` | 根和 `v2` 的 Compose、`.env.example` | [十制品与容器回执](LOCAL_RUNTIME.md#容器基础入口) | 九服务与对账在本机通过。容器联动覆盖网关和目录 | 全容器业务拓扑、资源约束、灾备及混合负载 |
+| 前端与部署 | Docker / Docker Compose / OCI | 本机 Engine 29.8.2、Compose 5.5.1，Temurin 固定 digest | MySQL 编排，Java 和 Web 本机 | 独立 Compose | L4 | 依赖隔离、非 root 运行与 JAR 摘要核验 | Runtime | `v2/runtime/Dockerfile`、`build-runtime-image.py` | 根和 `v2` 的 Compose、`.env.example` | [当前制品与环境回执](LOCAL_RUNTIME.md#集中收尾的隔离环境复验) | 当前 CI 十个 AMD64 制品及本机 Gateway ARM64 通过。既有网关和目录已实际容器联动 | 全容器业务拓扑、资源约束、灾备及混合负载 |
 | 测试与交付 | JUnit Jupiter | 6.0.3 | HTTP、业务测试 | 继承并增加搜索 HTTP 回归 | L5 | 核对后备候选、策略变化及零候选验权 | Search、Authority、测试 | `PublishedKnowledgeSearchTest`、`AuthorityBoundariesTest` | 模块 POM / Surefire | [搜索回归][search] · [CI][v2-ci] | 实际服务仍需另行联调 | 随用例保持回归覆盖 |
 | 测试与交付 | Testcontainers MySQL | 2.0.5、MySQL 8.4.11 | V1 CI 独立 MySQL | V2 对账测试新增 | L5 | 从旧 Schema 升级、租约争用与持久化 | Task 测试 | `ReconciliationMysqlTest` | `v2/projection-reconciliation/pom.xml` | [真实容器回执][events] · [CI][v2-ci] | 当前覆盖对账模块 | 扩及核心治理等关键事务 |
 | 测试与交付 | ArchUnit | 1.5.1 | 自有工程检查 | 新增边界自动判定 | L5 | 权威层的依赖方向、持久化隔离及 SQL XML | Authority 测试 | `AuthorityBoundariesTest` | 模块 POM、V2 CI | [三项架构门禁][dependency] · [CI][v2-ci] | 当前覆盖权威制品 | 扩充其他领域禁止依赖和契约 |
