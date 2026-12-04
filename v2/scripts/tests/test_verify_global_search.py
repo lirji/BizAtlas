@@ -21,6 +21,12 @@ DETAIL = {"reference": {"sequence": SEQUENCE, "knowledgeId": "card.review", "ver
 
 
 class IndependentSearchScoringTest(unittest.TestCase):
+    def test_reference_requires_the_unsigned_version_used_by_the_authority(self):
+        self.assertTrue(search.precise_reference("card.review@4294967295"))
+        for invalid in ("card.review@4294967296", "card.review@01", {"version": 1}):
+            with self.subTest(value=invalid):
+                self.assertFalse(search.precise_reference(invalid))
+
     def run_scoring(self, detail=DETAIL, status=200, verify_evidence=True):
         self.reads = []
 

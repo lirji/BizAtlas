@@ -1,0 +1,101 @@
+"""从已提交源码打包十个 Java 制品和 V2 Web，固定开窗输入的摘要。"""
+
+import argparse
+from hashlib import file_digest
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+from zipfile import ZipFile
+
+ROOT = Path(__file__).resolve().parents[2]
+MODULES = ("gateway", "catalog-service", "search-service", "knowledge-authority", "graph-projection",
+           "resource-projection", "assistant-service", "planning-service", "production-service",
+           "projection-reconciliation")
+FEATURES = ("READING", "ACCOUNT", "GOVERNANCE", "PLANNING", "ASSISTANT_HISTORY")
+INPUTS = ("catalog.json", "search.json", "graph.json", "media/manifest.json", "realm.json", "xxl-job.sql")
+
+
+def sha(path):
+    with path.open("rb") as stream:
+        return file_digest(stream, "sha256").hexdigest()
+
+
+def revision():
+    return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+
+
+def clean(rev):
+    for args in (["git", "diff", "--quiet", rev, "--"], ["git", "diff", "--cached", "--quiet", rev, "--"]):
+        subprocess.run(args, cwd=ROOT, check=True)
+    for name in ("v2", "frontend", "backend", "shared", "scripts", "knowledge-data"):
+        files = subprocess.check_output(["git", "ls-files", "--others", "--exclude-standard", "--", name], cwd=ROOT)
+        if files:
+            raise ValueError("构件源目录存在未提交内容，请先完成候选提交")
+
+
+def bundle(args):
+    commit = revision()
+    clean(commit)
+    inputs = {f"assets/{name}": sha(args.assets / name) for name in INPUTS}
+    catalog = json.loads((args.assets / "catalog.json").read_bytes())
+    if catalog["sequence"] != 81 or sha(args.assets / "search.json") != inputs["assets/catalog.json"]:
+        raise ValueError("候选目录和 Search 启动快照必须来自同一 R81 发行")
+    output = args.output.resolve()
+    logs = output / "build.log"
+    output.mkdir(mode=0o700)
+    with logs.open("xb") as log:
+        subprocess.run(["mvn", "-B", "-ntp", "-f", "v2/pom.xml", "clean", "package", "-DskipTests"],
+                       cwd=ROOT, check=True, stdout=log, stderr=subprocess.STDOUT)
+        front = ROOT / "frontend"
+        subprocess.run(["npm", "ci"], cwd=front, check=True, stdout=log, stderr=subprocess.STDOUT)
+        flags = {f"VITE_BIZATLAS_V2_{feature}": "true" for feature in FEATURES}
+        env = {key: value for key, value in os.environ.items() if not key.startswith("VITE_BIZATLAS_V2_")} | flags
+        subprocess.run(["npm", "run", "build", "--", "--outDir", str(output / "web")], cwd=front, env=env,
+                       check=True, stdout=log, stderr=subprocess.STDOUT)
+    if revision() != commit or any(sha(args.assets / name) != inputs[f"assets/{name}"] for name in INPUTS):
+        raise ValueError("候选打包期间提交或输入发生了变化")
+    clean(commit)
+    jars = {}
+    for module in MODULES:
+        artifact = "bizatlas-gateway" if module == "gateway" else module
+        path = Path("v2") / module / "target" / f"{artifact}-2.0.0-SNAPSHOT.jar"
+        target = output / path
+        target.parent.mkdir(parents=True)
+        shutil.copyfile(ROOT / path, target)
+        with ZipFile(target) as jar:
+            if b"Spring-Boot-Classes:" not in jar.read("META-INF/MANIFEST.MF"):
+                raise ValueError(f"{module} 未生成可执行制品")
+        jars[path.as_posix()] = sha(target)
+    configuration = {"v2/runtime/compose.acceptance.yaml": sha(ROOT / "v2/runtime/compose.acceptance.yaml"),
+                     "frontend/package-lock.json": sha(ROOT / "frontend/package-lock.json")}
+    for module in MODULES:
+        for path in (ROOT / "v2" / module / "src/main/resources").glob("application*.yml"):
+            configuration[path.relative_to(ROOT).as_posix()] = sha(path)
+    web = {path.relative_to(output).as_posix(): sha(path) for path in sorted((output / "web").rglob("*")) if path.is_file()}
+    if "web/index.html" not in web:
+        raise ValueError("缺少可部署的 Web 首页")
+    report = {"commit": commit, "release": {"sequence": 81, "workspace": "reference", "channel": "EXPLORE"},
+              "jars": jars, "configurationAndSnapshotSha256": configuration | inputs, "web": web}
+    receipt = output / "candidate.json"
+    with receipt.open("x", encoding="utf-8") as stream:
+        json.dump(report, stream, ensure_ascii=False, indent=2)
+        stream.write("\n")
+    print(json.dumps({"candidate": str(receipt), "sha256": sha(receipt), "jars": len(jars), "webFiles": len(web)}))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--assets", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    os.umask(0o077)
+    try:
+        bundle(args)
+    except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as failure:
+        parser.exit(1, f"候选冻结失败 · {type(failure).__name__} · 查看私有 build.log\n")
+
+
+if __name__ == "__main__":
+    main()

@@ -21,6 +21,7 @@ DELIVERY = Path(__file__).resolve().parents[2] / "docs/delivery"
 QUERY_SUCCEEDED = "OK"
 PAGE_SIZE = 20
 MAX_DIAGNOSTIC_DEPTH = 500
+MAX_EXACT_VERSION = 4_294_967_295
 CORPORA = {
     "applicationR81": DELIVERY / "bizatlas-v2/search-evaluation-r81.json",
     "independentR81": DELIVERY / "bizatlas-v2/search-holdout-r81.json",
@@ -74,7 +75,8 @@ def precise_reference(value):
         return False
     key, separator, version = value.partition("@")
     return (bool(separator) and len(key) <= 191 and release_check.KNOWLEDGE_ID.fullmatch(key) is not None
-            and 1 <= len(version) <= 10 and version.isascii() and version.isdecimal() and not version.startswith("0"))
+            and 1 <= len(version) <= 10 and version.isascii() and version.isdecimal() and not version.startswith("0")
+            and int(version) <= MAX_EXACT_VERSION)
 
 
 class SearchPage(NamedTuple):

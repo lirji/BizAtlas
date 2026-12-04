@@ -1,6 +1,7 @@
 """Measure isolated Elasticsearch search at three synthetic corpus sizes."""
 
 import argparse
+from importlib import import_module
 import json
 import math
 import re
@@ -49,7 +50,7 @@ def flush(engine, index, rows):
         raise RuntimeError("构拟知识索引批次未完整写入")
 
 
-def benchmark(engine, reader, index, seeds, size):
+def benchmark(engine, reader, index, seeds, size, workers):
     started = time.monotonic()
     engine.send("PUT", f"/{index}", {"settings": {"number_of_shards": 1, "number_of_replicas": 0,
                                                   "refresh_interval": "-1"},
@@ -77,16 +78,16 @@ def benchmark(engine, reader, index, seeds, size):
             raise RuntimeError("检索未返回一致的最新修订")
         return elapsed
 
-    for sample in range(CONCURRENCY):
+    for sample in range(workers):
         search(sample)
     measured_at = time.monotonic()
-    with ThreadPoolExecutor(max_workers=CONCURRENCY) as pool:
+    with ThreadPoolExecutor(max_workers=workers) as pool:
         samples = sorted(pool.map(search, range(SEARCHES)))
     duration = time.monotonic() - measured_at
     stats = engine.send("GET", f"/{index}/_stats/store")["indices"][index]["primaries"]
     node = next(iter(engine.send("GET", "/_nodes/_local/stats/jvm,process")["nodes"].values()))
     result = {"index": index, "syntheticKnowledgeItems": size, "versionRows": count, "historicalRows": count - size,
-              "concurrency": CONCURRENCY, "requests": SEARCHES, "buildSeconds": build_seconds,
+              "concurrency": workers, "requests": SEARCHES, "buildSeconds": build_seconds,
               "throughputPerSecond": round(SEARCHES / duration, 1), "indexBytes": stats["store"]["size_in_bytes"],
               "nodeJvmHeapUsedBytes": node["jvm"]["mem"]["heap_used_in_bytes"],
               "nodeCpuPercent": node["process"]["cpu"]["percent"]}
@@ -99,24 +100,35 @@ def main():
     parser.add_argument("reference_snapshot", type=Path)
     parser.add_argument("--origin", required=True)
     parser.add_argument("--namespace", required=True)
+    parser.add_argument("--items", type=int, choices=SIZES, help="只构建指定容量档，省略时运行全部三档")
+    parser.add_argument("--workers", type=int, default=CONCURRENCY, choices=(10, 16, 20, 50))
+    parser.add_argument("--compose-project", help="独立开窗时验证 Elasticsearch 回环端口属于指定候选")
     args = parser.parse_args()
     origin = urlsplit(args.origin)
     if (origin.scheme != "http" or origin.hostname != "127.0.0.1" or not origin.port
             or not re.fullmatch(r"capacity-[a-z0-9-]{1,22}", args.namespace)):
         parser.error("容量演练仅接受回环地址和 capacity- 命名空间")
+    if args.compose_project:
+        load = import_module("rehearse-linux-load")
+        if not load.PROJECT.fullmatch(args.compose_project):
+            parser.error("容量窗口必须属于 BizAtlas V2 独立验收项目")
+        identities = load.resources.docker("ps", "-q", "--filter", f"label=com.docker.compose.project={args.compose_project}",
+                                           "--filter", "label=com.docker.compose.service=elasticsearch").splitlines()
+        load.binding("elasticsearch", args.origin, args.compose_project, {"elasticsearch": identities})
     helper = runpy.run_path(str(Path(__file__).with_name("rebuild-reference-search.py")))
     sequence, sha, modules = helper["validate_snapshot"](json.loads(args.reference_snapshot.read_bytes()))
     engine = helper["Elasticsearch"](args.origin)
     reader = helper["Elasticsearch"](args.origin)
     run = secrets.token_hex(4)
-    names = [f"bizatlas-v2-{args.namespace}-r{sequence}-{size}-{run}" for size in SIZES]
+    sizes = (args.items,) if args.items else SIZES
+    names = [f"bizatlas-v2-{args.namespace}-r{sequence}-{size}-{run}" for size in sizes]
     key = engine.send("POST", "/_security/api_key", {"name": f"{args.namespace}-{run}", "expiration": "2h",
         "role_descriptors": {"capacity": {"indices": [{"names": names, "privileges": ["read"]}]}}})
     reader.authorization = "ApiKey " + key["encoded"]
     try:
-        for index, size in zip(names, SIZES, strict=True):
-            result = benchmark(engine, reader, index, modules, size)
-            print(json.dumps({"referenceSha256": sha, **result}, ensure_ascii=False), flush=True)
+        for index, size in zip(names, sizes, strict=True):
+            result = benchmark(engine, reader, index, modules, size, args.workers)
+            print(json.dumps({"referenceSha256": sha, "composeProject": args.compose_project, **result}, ensure_ascii=False), flush=True)
     finally:
         engine.send("DELETE", "/_security/api_key", {"ids": [key["id"]]})
 
