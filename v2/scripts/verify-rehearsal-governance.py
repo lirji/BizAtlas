@@ -41,7 +41,7 @@ SCOPES = {
     "baseline": CATALOG + " resource.reference.read knowledge.search.read planning.read",
     "assistant": (CATALOG + " assistant.explain assistant.history.read assistant.history.write knowledge.assistant.history"
                   " knowledge.search.read knowledge.assistant.context"),
-    "projection": "knowledge.projection.read knowledge.projection.rebuild",
+    "projection": "knowledge.projection.read knowledge.projection.rebuild knowledge.graph.rebuild",
 }
 for actor in SCOPES:
     SCOPES[actor] += " " + VIEW
@@ -264,8 +264,10 @@ class Topology:
         for service, bearer in (("search", "BIZATLAS_V2_SEARCH_PROJECTION_BEARER"),
                                 ("graph", "BIZATLAS_V2_GRAPH_REBUILD_BEARER")):
             value = token() if callable(token) else token
-            self.compose("exec", "-T", "-e", bearer, service, "java", "-Xmx112m", "-jar", "/opt/bizatlas/service.jar",
-                         action, str(polls), timeout=timeout, environment={bearer: value})
+            authority = "BIZATLAS_V2_AUTHORITY_ORIGIN"
+            self.compose("exec", "-T", "-e", bearer, "-e", authority, service,
+                         "java", "-Xmx112m", "-jar", "/opt/bizatlas/service.jar", action, str(polls), timeout=timeout,
+                         environment={bearer: value, authority: "http://127.0.0.1:18814"})
 
     def replay(self, event_id, command_id):
         response = self.compose("exec", "-T", "authority", "java", "-Xmx112m", "-jar", "/opt/bizatlas/service.jar",
