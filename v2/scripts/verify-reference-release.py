@@ -129,15 +129,17 @@ class AcceptanceProjections:
         scratch = "/tmp/bizatlas-objects-" + uuid4().hex
         backed_up = self.invoke("resource", "backup-manifest", digest, scratch)
         require(backed_up == receipt, "活跃桶备份与刚校验的对象清单不符")
-        docker("cp", f"{container}:{source}", str(destination / "manifest.json"))
-        docker("cp", f"{container}:{scratch}/.", str(destination / "objects"))
-        require(sha256((destination / "manifest.json").read_bytes()).hexdigest() == digest, "复制后的对象清单摘要不符")
-        for expected in digests:
-            path = destination / "objects" / f"{expected}.png"
-            require(not path.is_symlink(), "对象备份包含链接")
-            with path.open("rb") as stream:
-                original = stream.read(MAX_ASSET_BYTES + 1)
+        # 备份落在容器 tmpfs。由容器内读取内容，避免 Docker cp 看不到该挂载。
+        manifest = docker("exec", container, "cat", source)
+        require(sha256(manifest).hexdigest() == digest, "复制后的对象清单摘要不符")
+        with (destination / "manifest.json").open("xb") as output:
+            output.write(manifest)
+        for expected in sorted(digests):
+            name = f"{expected}.png"
+            original = docker("exec", container, "cat", f"{scratch}/{name}")
             require(len(original) <= MAX_ASSET_BYTES and sha256(original).hexdigest() == expected, "对象备份摘要不符")
+            with (destination / "objects" / name).open("xb") as output:
+                output.write(original)
         return {**receipt, "backupVerified": True}
 
 
