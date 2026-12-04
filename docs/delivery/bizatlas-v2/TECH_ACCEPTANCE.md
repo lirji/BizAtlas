@@ -30,7 +30,7 @@
 
 当前批次可复用的实际回执包括规划双库固定发行和实时权限、搜索在线探索与权限回归，以及助手的 Neo4j、规划历史与确定性计算。搜索独立题与首屏尾延迟、助手完整业务答案及全角色、全服务容器与混合负载仍沿原验收标准，L5 统计沿技术总账。 [规划](LOCAL_RUNTIME.md#个人与团队固定发行及实时规划授权) · [搜索](SEARCH_VERIFICATION.md) · [助手](ASSISTANT_VERIFICATION.md)
 
-总账当前 47 项 L4 各对应一个首选业务验收入口。单元只有取得总账所列的缺口证据后才进入 L5。依赖故障、容量、角色和恢复继续使用现行门禁。
+总账当前 43 项 L4 各有首选业务验收范围。单元取得总账所列的缺口证据后进入 L5。依赖故障、容量、角色和恢复继续使用现行门禁。
 
 | 首选业务验收入口 | L4 单元 | 下一份证据 |
 | --- | --- | --- |
@@ -61,3 +61,14 @@ V2 CI 的基础 smoke 启动目录及搜索服务，比较固定读取基线。�
 ## Flyway 逐库迁移与回读
 
 使用隔离 MySQL 8.4.11 和实际制品，验证 Catalog 空库由 V001 建设、R81 中 175 个目录模块读取、错误校验和阻断、恢复后重验及独立逻辑恢复。Reconciliation 以历史 `7f31691` 的 V001 制品写入并升级至 V004，验证新旧制品混合读写及排队、历史尝试次数、校验和恢复与独立数据库回读。Flyway 在这两个模块的逐库验收达到 L5。证据为 `.runtime/bizatlas-v2/business-closure/parallel-l5/flyway/run-ac057cc1/receipt.json`。
+
+## 收尾验收证据
+
+| 范围 | 本轮回执 | 对应的剩余验收 |
+| --- | --- | --- |
+| MySQL、MyBatis、Gateway、Keycloak 与 Spring Security | 双库任务读写保护、三角色分工、同令牌撤权、浏览器实际 OIDC 与 CSRF、正式清单更新及失败回滚 | MySQL 逐库增量及灾备。Gateway 和身份需多实例、全部角色和会话故障切换。 [权限](LOCAL_RUNTIME.md#组织账号与-production-授权) |
+| RocketMQ、Outbox、JSON Schema、Elasticsearch 与 Neo4j | 在线正式来源撤回同 UUID，索引故障后原位点恢复，重启后回读两投影持久记录 | 消费及 Outbox 的持续混合负载、缓存和助手的共同水位。JSON Schema 维持 v1 生产消费的回归证据，跨版本共存须有下一契约的真实验收。 [共同水位](RECONCILIATION_VERIFICATION.md#正式联合发行撤回的跨投影回执) |
+| OpenAPI | 在启用治理写入的 Authority 验证新角色 GET、PUT 和 Production 工作台的权威权限回读描述，以及文档 scope 拒绝 | 网关及其他服务的条件路径兼容、全契约 CI 检查。原八服务基线继续有效。 [契约](CONTRACTS.md#组织账号和应用角色) |
+| Redis 与 Caffeine、Nacos、MinIO、XXL-JOB 及可观测性 | 复用已核适用的现行缓存故障、启动配置回滚、精确 PNG 恢复、对账调度及 HTTP 链路回执 | 依次验证跨实例撤回缓存、注册失联和配置热刷新、全量对象灾备、实际调度补偿与异步消息追踪。 [技术明细](TECH_STACK.md#技术栈明细) |
+
+本轮无新增 L5。组件等级和总数见总账，正式切换沿十项门禁核对。 [正式切换门禁](PROGRESS_STATE.md#正式切换门禁统计)

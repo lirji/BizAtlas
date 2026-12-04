@@ -217,11 +217,15 @@ R81 源副本只有参考空间、探索发行和历史项目。隔离验收额�
 
 隔离 MySQL 实测一张卡、一条 E2 精确关系和一个集合共同提交、独立复核与发布。23 个 HTTP 检查覆盖当前权限、提交人禁止自审、旧回执重放、旧复核随证据定位变化失效、审计故障回滚、原命令重试、联合成员随下一发行承接、卡片撤回后两端关系消失及同一撤回事件和策略修订。真实 Keycloak 和 Chromium 实测四个账号，分别完成原审核深链登录恢复、作者提交、390 px 独立审核、发布者发行和读者拒绝。另复验历史正式清单仍拒绝未经受治理流程的组合。证据见 `.runtime/bizatlas-v2/business-closure/remaining-four/` 下 `formal-joint-4fd730a3/receipt.json`、`formal-web-1c126019/browser-receipt.json` 和 `formal-read-regression.log`。后续继续目录、地图、菜单及知识包联合发行，以及在线正式来源的完整撤回链路。全部数据为构拟工程用例。 [同次撤回读回](RECONCILIATION_VERIFICATION.md#正式联合发行撤回的跨投影回执)
 
+本轮以构拟卡、关系及嵌套集合复验分工、变更后的独立复核、审计写入回滚及后续发行。第三项候选在此前版本被旧清单的已撤回关系阻塞、返回 422。修正后正式序号 4 含新卡，R3 保留原关系及集合的历史成员，R4 移除其已撤回依赖。领域审核者、内容负责人和发行员用原令牌撤权后无法重放相应命令。证据 `.runtime/bizatlas-v2/business-closure/final-acceptance/formal-post-withdrawal-verified.log`。领域核验仍需获准的真实候选和独立复核。
+
 ## 组织账号与 Production 授权
 
 两个隔离 MySQL 库与实际 HTTP 制品验证 13 项操作。新账号登记、身份运营 scope、参考空间与团队管理员双判断、命令重放与绑定冲突均按契约处理。领域不存在与跨团队拒绝。在 Production 保留过期管理员副本的情况下，同一令牌只有 Authority 当前编辑授权时才能读取工作列表，撤回后立即拒绝下一次访问。回执见 `.runtime/bizatlas-v2/business-closure/remote-ai/organization-0bd302c8/receipt.json`。
 
 真实 Keycloak、Gateway、Authority、Resource、MySQL 和 Chromium 已补验账号页的团队授权。54 条授权以 50 和 4 两页完整回读。管理员登记已核对主体，团队管理员用窄屏入口授予及撤销编辑。验证同键回放、CSRF、跨团队、独立身份运营 scope、保护当前管理员、参考读者事务回滚和精确 PNG 撤权。两类命令各留下 3 条审计，策略推进 5 次。源库修订一致，无 V1 API 请求。Production 同令牌实时失权复验通过。证据位于 `.runtime/bizatlas-v2/business-closure/remaining-four/r81-6c2e7021/` 及 `organization-production.log`。其余领域角色跨业务授权仍待验。
+
+在真实 Keycloak、Gateway、Chromium 与隔离 MySQL 上验证参考空间治理授撤、团队 54 条授权分页、桌面和窄屏键盘、同源 CSRF 与注销。Authority 与 Production 的独立 MySQL 回执验证全域内容负责人创建并开始本人任务、原键重放、团队隔离和草稿拒绝。撤权后同一令牌不能列出、修改或重放任务，任务及审计条数保持一致。证据位于 `.runtime/bizatlas-v2/business-closure/final-acceptance/` 的 `organization-browser-retry.log`、`content-owner-final.log` 和对应隔离回执。
 
 ## 移除本机生成服务后的资源边界
 

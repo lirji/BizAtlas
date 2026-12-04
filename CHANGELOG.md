@@ -4,6 +4,7 @@
 
 | 版本 | 变更入口 |
 | --- | --- |
+| V2.0 参考空间治理职责、在线撤回和多工具 | [角色与工作台](docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#组织账号与-production-授权) · [撤回和投影](docs/delivery/bizatlas-v2/RECONCILIATION_VERIFICATION.md#正式联合发行撤回的跨投影回执) · [工具](docs/delivery/bizatlas-v2/ASSISTANT_VERIFICATION.md#模型工具调用) |
 | V2.0 团队账号与角色管理 | [团队角色分页、建档、授撤及实时编辑权](docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#组织账号与-production-授权) |
 | V2.0 正式联合发行 | [精确关系、集合、多人复核及事务回滚](docs/delivery/bizatlas-v2/LOCAL_RUNTIME.md#正式关系与集合联合复核) |
 | V2.0 搜索及助手验收 | [百炼维度隔离与专业重排](docs/delivery/bizatlas-v2/SEARCH_VERIFICATION.md#百炼构拟目录版本隔离) · [DeepSeek 用量及资源](docs/delivery/bizatlas-v2/ASSISTANT_VERIFICATION.md#构拟业务题与资源采样) |

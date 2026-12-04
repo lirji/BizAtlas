@@ -103,6 +103,8 @@ V2 `/assistant` 工作区启用 `VITE_BIZATLAS_V2_READING`、`VITE_BIZATLAS_V2_A
 
 隔离 R81 数据恢复后，真实 Qwen3 经 Gateway 选择图谱、规划和公式工具。Neo4j 回读 R81 PLM 至 BOM 的两跳精确路径，MySQL 规划服务回读当前所有人在 R67 项目中的第 1 次修订，R81 确定性公式计算计划 75 除以可用产能 120 得 62.5%。缺工具 scope 返回 403，超长输入返回 400。回执在 `.runtime/bizatlas-v2/business-closure/assistant-answer/{tools-14f3f253,formula-8174d0f0}/receipt.json`。浏览器综合问答的多工具编排和全角色业务验收仍待完成。
 
+本轮增加显式多工具读取。Spring AI 模型由测试控制，验证搜索、两端点图谱、确定性计算的三工具选择，以及指定项目修订的指令。超过调用上限、重复工具、无权选择和类型不符的计划均被拒绝。运行时逐项使用当前 JWT，并在工具前后检查同一精确发行和策略修订。证据 `.runtime/bizatlas-v2/business-closure/final-acceptance/assistant-multi.log`。多工具结果的端到端业务答案、全角色及真实独立题仍待验。 [接口](CONTRACTS.md#助手自动全文取证)
+
 ## V2 浏览器生成与停止
 
 `/assistant` 使用私有会话的流式生成。浏览器在权限及生成结果复核期间仅收到阶段，最终收到已保存回合。停止先写入该回合的终态，本实例中断活动执行。原命令重放停止成功，停止后的同一回合 UUID 无法生成，已保存回合继续可读。
@@ -161,7 +163,7 @@ R73 八题在 V1 同发行、同题集的历史回执为前四 2/8、前六 4/8�
 
 ## DeepSeek 统一运行与候选草稿
 
-本节为当前运行证据。前述本机模型、Nomic 和实验重排为历史对照。当前 V2 生成由 Assistant 统一经 Spring AI 调用 DeepSeek。未配置外部访问或缺少相应用途时保留权威检索及确定性解释。助手按当前 JWT scope、精确证据和调用上限执行。公开 SSE 保留进度、最终引用校验和停止。Tool Calling 入口使用单次只读调度，综合多工具和独立留出质量仍待验。
+本节为当前运行证据。前述本机模型、Nomic 和实验重排为历史对照。当前 V2 生成由 Assistant 统一经 Spring AI 调用 DeepSeek。未配置外部访问或缺少相应用途时保留权威检索及确定性解释。助手按当前 JWT scope、精确证据和调用上限执行。公开 SSE 保留进度、最终引用校验和停止。Tool Calling 入口提供单工具及显式多工具读取，综合业务答案和独立留出质量沿原门禁。 [工具契约](CONTRACTS.md#助手自动全文取证)
 
 实际回环 Assistant 在已获准构拟材料上调用 DeepSeek `deepseek-flash`，返回固定 JSON 字段。无外部模型 scope 为 403，有 scope 且无本次许可为 400。另用真实 Production 加隔离 MySQL、受控助手接口验证原键重放只调用一次，生成 E0 待核草稿，关联来源前后复核，等候期间撤权和畸形响应均不新增草稿回执。实测日志位于 `.runtime/bizatlas-v2/business-closure/remote-ai/assistant-draft-synthetic.log` 和 `.runtime/bizatlas-v2/business-closure/parallel-l5/production-remote/api-fb0941a9/receipt.json`。独立留出在原运行的完整正确答案为 0/4，本轮真实供应商回执采用构拟材料，真实业务样本和账单继续验收。
 

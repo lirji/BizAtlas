@@ -76,6 +76,8 @@ MCP SDK、Neo4j、Elasticsearch、MySQL、HTTP 客户端及 JSON 契约补充了
 
 ## 技术栈明细
 
+收尾复核覆盖全部 52 项，分级为 L5 七项、L4 四十三项及 L3 两项。此次技术证据扩展到领域权限的真实双库、Keycloak/Gateway 调用、条件写入的 OpenAPI 描述，以及在线撤回的 RocketMQ、Outbox、Elasticsearch 和 Neo4j 共同水位。Spring AI 多工具使用受控模型验证选择和边界。逐项的完整验收条件继续由本表末列维护，已取得的新证据见 [集中验收](TECH_ACCEPTANCE.md#收尾验收证据)。
+
 上轮 54 项基础接入、53 项实际职责和 6 项 L5 属历史统计。保留治理、规划、搜索及助手证据，按本轮统计和服务路径核对当前状态。 [业务矩阵](PROGRESS_STATE.md#产品业务迁移统计)
 
 能力树收尾补充 React、TypeScript、Ant Design、TanStack Query、React Router、Playwright、Keycloak、Gateway、MyBatis 和 MySQL 的业务回执。范围为隔离发行、筛选与焦点、精确历史、撤回、失权和依赖恢复。各维护单元继续按原行列出的全角色、依赖拓扑及容量验收，统计为 L3 一项、L4 四十七项、L5 六项。 [能力树收尾验收](LOCAL_RUNTIME.md#能力树收尾验收)

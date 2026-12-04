@@ -252,3 +252,19 @@ Authority 对批量成员比对增加稳定标识索引预筛，随后仍按精�
 这些样本用于检查索引兼容和观察延迟。RRF 对这批题没有 Top 1 增益。在线目录继续使用原有词法路径，独立留出沿原门禁。Embedding 回执 `.runtime/bizatlas-v2/business-closure/remaining-four/embedding-6cf9dc0b/receipt.json`。
 
 用同一组 8 道构拟题和每题 8 条完整构拟候选调用真实专业 `qwen3-rerank`。Top 1 为 8/8，单次 1.74–6.21 秒，3,168 输入 Token，按北京公开输入费率估算 0.000218592 美元。完整候选包含之前两条召回路径均漏掉的预约题目标，因此这项实验只验证重排质量，线上仍需先找齐授权候选。当前保留为候选，待实际获准目录、正文和图谱召回、端到端保密过滤及在线质量共同达标再判定是否启用。Rerank 回执 `.runtime/bizatlas-v2/business-closure/remaining-four/rerank-receipt.json`。 [百炼 Rerank 规格](https://docs.modelstudio.console.alibabacloud.com/en/model-studio/qwen3-rerank) · [重排接口](https://docs.modelstudio.console.alibabacloud.com/en/model-studio/text-rerank-api)
+
+
+## 收尾批次的 R81 复验
+
+当前普通路径在隔离 Gateway、Search、Elasticsearch 和 Authority 实际回读冻结 R81 以及在线探索序号 `1000000000`。精确版本的增量候选只在对应发行出现。同一计分表的 R81 应用集前四 33/80，现有 R80/R81 为 4/4，R73 冻结题 0/8，R81 独立留出前四及前二十均为 0/4。新跑未向模型供应商提交真实资料。
+
+两份发行分别按 4 和 10 客户端各走 120 轮，每轮覆盖四种浏览和检索任务。1,920 次响应全成功，其中关键词 P95 如下。既有门槛为 600 ms。
+
+| 发行 | 客户端 | 聚焦关键词 | 宽关键词 | 带筛选关键词 |
+| --- | ---: | ---: | ---: | ---: |
+| R81 | 4 | 355 ms | 582 ms | 674 ms |
+| R81 | 10 | 1,213 ms | 1,514 ms | 1,848 ms |
+| 1000000000 | 4 | 394 ms | 581 ms | 593 ms |
+| 1000000000 | 10 | 391 ms | 646 ms | 618 ms |
+
+本机隔离测试保留既有容量门禁。持续混合写入、目标知识规模与端到端 AI 深度检索继续单独验收。逐题和 P99 回执 `.runtime/bizatlas-v2/business-closure/final-acceptance/online-a452771c/receipt.json`。

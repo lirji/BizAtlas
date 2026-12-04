@@ -221,7 +221,7 @@ HTTP 问答和进度流先由 Assistant 获取权威证据。具备 `assistant.m
 
 在隔离环境显式设置 `BIZATLAS_V2_ASSISTANT_BUSINESS_POINTS_ENABLED=true` 时，本机模型可在原问答回执中附加 `points`，默认关闭。最多两项，每项包含解读文字 `text`、连续原文 `quote` 和同发行精确 `reference`。引用必须来自本轮已选证据，引用原文由服务端从候选回填。缺少可核的解读时仍按既有证据状态返回。解读与证据同回合保存，当前来源失效时一并停止披露。页面明确标示助手解读，并将原文链接到该发行和版本。
 
-启用 `BIZATLAS_V2_ASSISTANT_TOOLS_ENABLED` 后，问答路径加 `/tools` 可请求只读模型工具。要求 `assistant.explain` 和 `assistant.tools.read`。模型仅看到当前 JWT 有权使用的工具定义，最多请求一次。应用校验名称、参数、发行及权限，再用同一 JWT 调用搜索、图谱、规划或公式服务。成功返回 `EVIDENCE` 与对应权威回执，缺少可执行输入返回 `NEEDS_INPUT`。助手调用额度继续适用。 [工具验收](ASSISTANT_VERIFICATION.md#模型工具调用)
+启用 `BIZATLAS_V2_ASSISTANT_TOOLS_ENABLED` 后，问答路径加 `/tools` 可请求只读模型工具。要求 `assistant.explain` 和 `assistant.tools.read`。默认一次选择，成功返回 `sequence`、`status`、`tool` 和 `evidence`。显式传入 `?multiple=true` 另需 `knowledge.membership.read`，一次 Spring AI 选择至多三个不同的工具，返回 `sequence`、`status` 和 `results`，每项包含原工具名及对应证据。应用使用同一 JWT 校验参数、发行及权限，并在选取之前与所有操作结束后复核精确发行及策略修订。修订变化返回 409，依赖拒绝或失败时整批交付对应错误。没有可执行输入时返回 `NEEDS_INPUT`。模型调用使用既有额度，工具结果在服务端保留供本次响应。 [工具验收](ASSISTANT_VERIFICATION.md#模型工具调用)
 
 浏览器预览可启用 `BIZATLAS_V2_WEB_ASSISTANT_ENABLED`，然后经 `POST /api/v2/web/assistant/reference/releases/{sequence}/answers` 在服务端转发同一问答合同。预览用会话 CSRF 保护 POST，应用页只接收当前发行的精确引用。 [页面与角色验收](ASSISTANT_VERIFICATION.md#浏览器取证迁移)
 
@@ -249,4 +249,10 @@ Authority 的 `PUT /api/v2/account/teams/{workspace}/members` 登记已核对的
 
 浏览器 `/account` 的团队管理经同源 `/api/v2/web/account/teams` 执行。写入保留原命令键并校验会话 CSRF。网关经现有 `BIZATLAS_V2_WEB_WORKSPACE_READERS_ENABLED` 开放管理路径，额外开启 `BIZATLAS_V2_WEB_ORGANIZATION_REGISTRATION_SCOPE_ENABLED` 向身份提供方请求 `identity.organization.manage`。建档资格仍由 Authority 按当前策略裁定。
 
-`GET /api/v2/identity/production/workspaces/{workspace}` 使用原编辑者的草稿读或写 scope，确认该主体为个人所有者或当前团队、参考空间的全域管理员或编辑。独立 Production 配置 Authority 地址后按次查验，以相同登录标识和本地绑定读取工作草稿。领域角色的跨服务使用各遵循对应契约。
+`GET/PUT /api/v2/account/reference/roles` 及对应同源路径提供参考空间的 `CONTENT_OWNER`、`REVIEWER` 和 `PUBLISHER` 授撤和分页。使用已登记主体、现有空间管理 scope、当前参考空间管理员资格及原 CSRF、幂等和审计规则。
+
+参考空间审核队列、冻结详情和图片按当前职责及冻结的领域过滤。领域审核者批准或退回，发行员执行发行和撤回，内容负责人可提交关系及集合联合复核。各操作仍要求对应 JWT scope。跨领域联合编排要求该操作的全域角色，正式批准复核当前审核资格，并按人员标识判断独立性。撤权后，原令牌及原幂等键立即按当前授权检查。详情返回 `mayApprove`、`mayReject`、`mayRelease` 和 `mayWithdraw`，供浏览器显示当前可执行的动作。
+
+`GET /api/v2/identity/production/workspaces/{workspace}` 使用原调用者的草稿读或写 scope，确认个人所有者或团队、参考空间的全域管理员或编辑。独立 Production 配置 Authority 地址后按次查验，按回执中的空间和账号匹配本地绑定。工作台查询对应地址的 `/content-tasks`，全域内容负责人可操作自己的补缺和质量任务。草稿读取、编辑及从任务生成稿件继续复核稿件权限。
+
+正式清单在下一次发行时跳过精确端点已撤回的关系，以及含有已撤回卡片或关系端点的集合。原清单保留历史成员。证据变更、其他无效依赖或未经复核的组合继续沿既有发行门禁处理。

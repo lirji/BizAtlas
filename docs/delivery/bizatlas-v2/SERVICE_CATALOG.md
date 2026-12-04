@@ -14,7 +14,7 @@
 
 Authority 的治理 Outbox、Search 的撤回标记与 Graph 的 Inbox 实测同一事件及修订。两个消费者通过独立组从原位点续读。 [对账回执](RECONCILIATION_VERIFICATION.md#同一次发行及撤回的跨投影水位)
 
-团队角色由 Authority 保存并审计。Gateway 负责同源会话和命令转交，Production 发起实时编辑权复核。 [账号契约](CONTRACTS.md#组织账号和应用角色)
+团队角色及参考空间治理职责由 Authority 保存并审计。Gateway 转交同源会话和授撤命令。Production 分别复核草稿与工作台职责，Authority 依据冻结领域控制审核、发行、撤回和回执重放。助手的多工具证据按同一权威策略修订交付。 [账号契约](CONTRACTS.md#组织账号和应用角色) · [助手契约](CONTRACTS.md#助手自动全文取证)
 
 | 服务与 Maven 模块 | 限界上下文与职责 | 数据所有权 | 接口与依赖 | 事件生产／消费 |
 | --- | --- | --- | --- | --- |
