@@ -253,15 +253,20 @@ def copy_snapshot(db, source, tables, destination):
     db.sql(";\n".join(commands))
 
 
-def import_archive(db, schema, archive, digest, *, source=False):
+def import_archive(db, schema, archive, digest, *, source=False, transactional_rows=False):
     require(archive.is_file() and not archive.is_symlink(), "导入件需要为本机普通文件")
     require(SHA256.fullmatch(digest) and sha(archive) == digest, "备份 SHA-256 与封存摘要不符")
     with gzip.open(archive, "rb") as compressed, tempfile.TemporaryFile() as raw:
+        if transactional_rows:
+            # 逐行备份保留原始比对粒度。隔离恢复按表提交，避免每行单独请求磁盘持久化。
+            raw.write(b"SET SESSION autocommit=0;\n")
         size = 0
         while chunk := compressed.read(2**20):
             size += len(chunk)
             require(size <= MAX_SQL_BYTES, "解压后的备份超过单库 32 GiB 预算")
             raw.write(chunk)
+        if transactional_rows:
+            raw.write(b"\nCOMMIT;\n")
         raw.seek(0)
         baseline = dump_digest(raw)
         if source:
@@ -488,7 +493,8 @@ def restore(db, args):
     for schema, expected in manifest.items():
         require(sha(args.bundle / f"{schema}.sql.gz") == expected["sha256"], f"备份分片不匹配 {schema}")
     for schema, expected in manifest.items():
-        imported = import_archive(db, schema, args.bundle / f"{schema}.sql.gz", expected["sha256"])
+        imported = import_archive(db, schema, args.bundle / f"{schema}.sql.gz", expected["sha256"],
+                                  transactional_rows=True)
         with tempfile.TemporaryFile() as raw:
             db.dump(schema, (), raw)
             raw.seek(0)
