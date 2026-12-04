@@ -125,13 +125,15 @@ class AssistantReadApi {
         }
     }
 
-    /** 使用现有问答并发额度。调用者显式请求多工具模式时，结果共用同一策略修订。 */
+    /** 使用现有问答并发额度。多工具结果和显式启用的部分证据共用同一策略修订。 */
     @PostMapping(path = ANSWER_TOOLS, consumes = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<?> tools(@AuthenticationPrincipal Jwt caller, @PathVariable String sequence,
-                           @RequestParam(defaultValue = "false") boolean multiple, HttpServletRequest request) {
+                           @RequestParam(defaultValue = "false") boolean multiple,
+                           @RequestParam(defaultValue = "false") boolean allowPartial, HttpServletRequest request) {
         if (!Boolean.parseBoolean(System.getenv("BIZATLAS_V2_ASSISTANT_TOOLS_ENABLED"))) {
             return ResponseEntity.notFound().build();
         }
+        if (allowPartial && !multiple) return problem(AssistantHttpErrorCode.QUESTION_INVALID);
         String question;
         try {
             question = query(sequence, request);
@@ -143,7 +145,7 @@ class AssistantReadApi {
         }
         try {
             long release = Long.parseLong(sequence);
-            var receipt = multiple ? AssistantReadTools.readMultiple(release, question, caller, this::recordUsage)
+            var receipt = multiple ? AssistantReadTools.readMultiple(release, question, caller, allowPartial, this::recordUsage)
                     : AssistantReadTools.read(release, question, caller, this::recordUsage);
             return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(receipt);
         } catch (GraphExplanation.SourceChanged changed) {

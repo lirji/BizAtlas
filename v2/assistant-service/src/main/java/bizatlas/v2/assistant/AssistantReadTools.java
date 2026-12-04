@@ -1,5 +1,6 @@
 package bizatlas.v2.assistant;
 
+import java.io.IOException;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
@@ -13,6 +14,7 @@ import java.util.Set;
 import java.util.function.Consumer;
 
 import bizatlas.contract.error.ValidationException;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.function.FunctionToolCallback;
@@ -58,8 +60,9 @@ final class AssistantReadTools {
         }
     }
 
-    /** 一次模型选择最多三种不同工具，所有本地回执留在服务端，待共同策略复验后再披露。 */
-    static ToolBatch readMultiple(long release, String question, Jwt caller, Consumer<AssistantModel.Usage> usage) throws Exception {
+    /** 一次执行至多三种只读工具。失权、发行变化及输入错误仍中止整个批次。 */
+    static ToolBatch readMultiple(long release, String question, Jwt caller, boolean allowPartial,
+                                  Consumer<AssistantModel.Usage> usage) throws Exception {
         var granted = scopes(caller);
         if (!granted.contains(MEMBERSHIP_SCOPE)) {
             throw new ValidationException(ModelErrorCode.TOOL_EXECUTION_NOT_ALLOWED);
@@ -69,17 +72,53 @@ final class AssistantReadTools {
             String token = caller.getTokenValue();
             long before = policy(release, client, token);
             var model = AssistantModel.available(client, JSON, AssistantModel.mayUseExternal(caller), false, true, usage);
-            if (model == null) return new ToolBatch(release, Status.NEEDS_INPUT, List.of());
+            if (model == null) return new ToolBatch(release, Status.NEEDS_INPUT, List.of(), List.of());
             var calls = model.tools(ReferenceAssistant.prompt(MULTIPLE_PROMPT), question, tools.stream().map(ReadTool::definition).toList());
             var choices = verifiedChoices(calls, tools);
-            if (choices.isEmpty()) return new ToolBatch(release, Status.NEEDS_INPUT, List.of());
-            var evidence = new ArrayList<ToolEvidence>(choices.size());
-            for (var choice : choices) {
-                evidence.add(new ToolEvidence(choice.tool().wireName, execute(choice.tool(), release, choice.arguments(), token, client)));
-            }
+            if (choices.isEmpty()) return new ToolBatch(release, Status.NEEDS_INPUT, List.of(), List.of());
+            var batch = executeBatch(release, choices, allowPartial,
+                    choice -> execute(choice.tool(), release, choice.arguments(), token, client));
             if (before != policy(release, client, token)) throw new GraphExplanation.SourceChanged();
-            return new ToolBatch(release, Status.EVIDENCE, List.copyOf(evidence));
+            return batch;
         }
+    }
+
+    /** 对可恢复失败只返回稳定编码，故障服务的错误内容和请求参数留在该服务内。 */
+    static ToolBatch executeBatch(long release, List<Choice> choices, boolean allowPartial, ToolReader reader) throws Exception {
+        var evidence = new ArrayList<ToolEvidence>(choices.size());
+        var omissions = new ArrayList<ToolOmission>();
+        Exception failed = null;
+        for (var choice : choices) {
+            try {
+                evidence.add(new ToolEvidence(choice.tool().wireName, reader.read(choice)));
+            } catch (ReferenceAnswer.EvidenceUnavailable failure) {
+                omissions.add(omission(choice, allowPartial, failure.status, failure));
+                failed = failure;
+            } catch (GraphReference.EvidenceUnavailable failure) {
+                omissions.add(omission(choice, allowPartial, failure.status, failure));
+                failed = failure;
+            } catch (ReferenceFormula.FormulaUnavailable failure) {
+                omissions.add(omission(choice, allowPartial, failure.status, failure));
+                failed = failure;
+            } catch (IOException failure) {
+                omissions.add(omission(choice, allowPartial, 503, failure));
+                failed = failure;
+            }
+        }
+        if (evidence.isEmpty() && failed != null) throw failed;
+        var status = omissions.isEmpty() ? Status.EVIDENCE : Status.PARTIAL_EVIDENCE;
+        return new ToolBatch(release, status, List.copyOf(evidence), List.copyOf(omissions));
+    }
+
+    private static ToolOmission omission(Choice choice, boolean allowPartial, int status, Exception failure) throws Exception {
+        if (allowPartial && status == 404) return new ToolOmission(choice.tool().wireName, Omission.MISSING);
+        if (allowPartial && status >= 500) return new ToolOmission(choice.tool().wireName, Omission.UNAVAILABLE);
+        throw failure;
+    }
+
+    @FunctionalInterface
+    interface ToolReader {
+        Object read(Choice choice) throws Exception;
     }
 
     private static List<String> scopes(Jwt caller) {
@@ -98,7 +137,6 @@ final class AssistantReadTools {
         var used = EnumSet.noneOf(ReadTool.class);
         var choices = new ArrayList<Choice>(calls.size());
         for (var call : calls) {
-            if (!FUNCTION_CALL.equals(call.type())) throw new ValidationException(ModelErrorCode.TOOL_EXECUTION_NOT_ALLOWED);
             var choice = verifiedChoice(List.of(call), tools);
             if (!used.add(choice.tool())) throw new ValidationException(ModelErrorCode.TOOL_EXECUTION_NOT_ALLOWED);
             if (!choice.tool().acceptsTypes(choice.arguments())) throw new ValidationException(ModelErrorCode.TOOL_ARGUMENTS_INVALID);
@@ -134,6 +172,7 @@ final class AssistantReadTools {
             throw new ValidationException(ModelErrorCode.TOOL_EXECUTION_NOT_ALLOWED);
         }
         var raw = calls.getFirst();
+        if (!FUNCTION_CALL.equals(raw.type())) throw new ValidationException(ModelErrorCode.TOOL_EXECUTION_NOT_ALLOWED);
         var tool = tools.stream().filter(item -> item.wireName.equals(raw.name())).findFirst()
                 .orElseThrow(() -> new ValidationException(ModelErrorCode.TOOL_EXECUTION_NOT_ALLOWED));
         if (raw.arguments() == null || raw.arguments().length() > TOOL_ARGUMENT_LIMIT) {
@@ -248,9 +287,12 @@ final class AssistantReadTools {
         }
     }
 
-    enum Status { NEEDS_INPUT, EVIDENCE }
+    enum Status { NEEDS_INPUT, EVIDENCE, PARTIAL_EVIDENCE }
+    enum Omission { MISSING, UNAVAILABLE }
     record Choice(ReadTool tool, JsonNode arguments) {}
     record Receipt(long sequence, Status status, String tool, Object evidence) {}
     record ToolEvidence(String tool, Object evidence) {}
-    record ToolBatch(long sequence, Status status, List<ToolEvidence> results) {}
+    record ToolOmission(String tool, Omission code) {}
+    record ToolBatch(long sequence, Status status, List<ToolEvidence> results,
+                     @JsonInclude(JsonInclude.Include.NON_EMPTY) List<ToolOmission> omissions) {}
 }

@@ -61,9 +61,40 @@ class ModelBoundariesTest {
         assertNull(AssistantReadTools.verifiedChoice(List.of(), allowed));
         assertThrows(ValidationException.class, () -> AssistantReadTools.verifiedChoice(List.of(query, query), allowed));
         assertThrows(ValidationException.class, () -> AssistantReadTools.verifiedChoice(List.of(query), List.of()));
+        var wrongKind = new AssistantMessage.ToolCall("one", "custom", query.name(), query.arguments());
+        assertThrows(ValidationException.class, () -> AssistantReadTools.verifiedChoice(List.of(wrongKind), allowed));
         var duplicate = new AssistantMessage.ToolCall("one", "function", query.name(), "{\"query\":\"库存\",\"query\":\"草稿\"}");
         assertThrows(JacksonException.class, () -> AssistantReadTools.verifiedChoice(List.of(duplicate), allowed));
         assertFalse(AssistantReadTools.ReadTool.PROJECT.authorized(List.of("SCOPE_assistant.tools.read")));
+    }
+
+    @Test
+    void partialEvidenceRetainsSuccessfulToolsAndNeverMasksPermissionErrors() throws Exception {
+        var search = new AssistantReadTools.Choice(AssistantReadTools.ReadTool.SEARCH, json.createObjectNode());
+        var graph = new AssistantReadTools.Choice(AssistantReadTools.ReadTool.GRAPH, json.createObjectNode());
+        var formula = new AssistantReadTools.Choice(AssistantReadTools.ReadTool.FORMULA, json.createObjectNode());
+        var choices = List.of(search, graph, formula);
+        var partial = AssistantReadTools.executeBatch(81, choices, true, choice -> switch (choice.tool()) {
+            case SEARCH -> List.of("metric.aps.capacity@1");
+            case GRAPH -> throw new GraphReference.EvidenceUnavailable(404, "internal detail");
+            default -> throw new java.net.http.HttpTimeoutException("internal address");
+        });
+        assertEquals(AssistantReadTools.Status.PARTIAL_EVIDENCE, partial.status());
+        assertEquals(1, partial.results().size());
+        assertEquals(List.of(AssistantReadTools.Omission.MISSING, AssistantReadTools.Omission.UNAVAILABLE),
+                partial.omissions().stream().map(AssistantReadTools.ToolOmission::code).toList());
+        assertFalse(json.writeValueAsString(partial).contains("internal"));
+
+        assertThrows(ReferenceAnswer.EvidenceUnavailable.class, () -> AssistantReadTools.executeBatch(81, choices, true, choice -> {
+            if (choice == search) return List.of("metric.aps.capacity@1");
+            throw new ReferenceAnswer.EvidenceUnavailable(403);
+        }));
+        assertThrows(GraphReference.EvidenceUnavailable.class, () -> AssistantReadTools.executeBatch(81, choices, false, choice -> {
+            if (choice == search) return List.of("metric.aps.capacity@1");
+            throw new GraphReference.EvidenceUnavailable(404, "unavailable");
+        }));
+        assertThrows(ReferenceAnswer.EvidenceUnavailable.class, () -> AssistantReadTools.executeBatch(81, choices, true,
+                choice -> { throw new ReferenceAnswer.EvidenceUnavailable(503); }));
     }
 
     @Test
