@@ -239,6 +239,8 @@ HTTP 问答和进度流先由 Assistant 获取权威证据。具备 `assistant.m
 
 关系问题优先使用提问中的精确引用。主动追问可使用本会话最近问题中的精确引用，普通关系问题用关键词候选查一条有向路径。可选的 `graph` 回执包含状态、精确节点、边及适用条件。图谱故障时保留独立可读的知识证据，历史回放重查原路径。模型输入继续使用问题、获准的会话上下文和权威知识摘录。
 
+常规问答、SSE 和会话回合可返回 `businessTools`。提问中提供个人项目 UUID 和 `修订 2` 这样的精确修订号时，凭 `planning.read` 读取该发行的项目标题、目标和系统数。使用 `公式 <知识标识@版本> “公式名” 字段=数值` 可凭 `assistant.calculate` 复算。问题只有一个精确知识引用时，公式前可省略重复引用。计算保留精确来源、规则和待确认条件，`exactValue` 以十进制文本供展示。无权、缺输入和不可用有独立状态。含这些私有输入的本轮问题在本地处理，先前含私有输入的问题也不进入 DeepSeek。SSE 可报告 `BUSINESS_TOOLS` 阶段。历史回放重新读取规划修订，失权时隐去项目字段。浏览器按需启用 `BIZATLAS_V2_WEB_ASSISTANT_CALCULATE_ENABLED`，并由身份方授予可选 `assistant.calculate`。
+
 ## 助手历史回读
 
 启用历史库后，`GET /api/v2/assistant/reference/sessions` 和 `GET /api/v2/assistant/reference/sessions/{sessionId}` 经网关要求 `assistant.history.read`、`knowledge.membership.read` 及 `knowledge.assistant.history`。列表按原所有人和参考空间返回最多 100 个活动会话，详情最多返回最近 20 条已保存回合。通过知识权威匹配现有 OIDC 账号绑定，在同一披露修订核对旧回答涉及的精确版本和来源许可。失效回合返回原问题且 `answer` 为空。其他所有人的会话返回 404，无权返回 403，依赖失联时返回 503。成功响应禁止缓存。 [真实回读](ASSISTANT_VERIFICATION.md#旧会话恢复与授权)

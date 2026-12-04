@@ -107,8 +107,8 @@ class AssistantReadApi {
             return problem(AssistantHttpErrorCode.BUSY);
         }
         try {
-            var receipt = ReferenceAnswer.answer(Long.parseLong(sequence), question, caller.getTokenValue(),
-                    List.of(), stage -> {}, AssistantModel.mayUseExternal(caller), false, this::recordUsage);
+            var receipt = ReferenceAnswer.answer(Long.parseLong(sequence), question, caller,
+                    List.of(), stage -> {}, false, this::recordUsage);
             return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(receipt);
         } catch (GraphExplanation.SourceChanged changed) {
             return problem(AssistantHttpErrorCode.SOURCE_CHANGED);
@@ -186,9 +186,7 @@ class AssistantReadApi {
         var stream = new AnswerStream();
         try {
             long release = Long.parseLong(sequence);
-            String token = caller.getTokenValue();
-            boolean externalAuthorized = AssistantModel.mayUseExternal(caller);
-            streams.execute(() -> runStream(stream, release, question, token, externalAuthorized));
+            streams.execute(() -> runStream(stream, release, question, caller));
         } catch (RejectedExecutionException shutdown) {
             available.release();
             throw new StreamRejected(issue(503));
@@ -201,11 +199,11 @@ class AssistantReadApi {
         return problem(rejected.issue);
     }
 
-    private void runStream(AnswerStream stream, long sequence, String question, String token, boolean externalAuthorized) {
+    private void runStream(AnswerStream stream, long sequence, String question, Jwt caller) {
         stream.bind();
         try {
-            var receipt = ReferenceAnswer.answer(sequence, question, token, List.of(),
-                    stage -> stream.event("progress", stage.name()), externalAuthorized, true, this::recordUsage);
+            var receipt = ReferenceAnswer.answer(sequence, question, caller, List.of(),
+                    stage -> stream.event("progress", stage.name()), true, this::recordUsage);
             stream.event("answer", receipt);
         } catch (GraphExplanation.SourceChanged changed) {
             stream.failed(AssistantHttpErrorCode.SOURCE_CHANGED);

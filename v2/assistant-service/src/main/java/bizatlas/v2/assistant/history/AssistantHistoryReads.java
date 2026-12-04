@@ -4,6 +4,7 @@ import bizatlas.contract.error.InfrastructureException;
 
 import bizatlas.v2.assistant.AssistantErrorCode;
 import bizatlas.v2.assistant.ConversationGraph;
+import bizatlas.v2.assistant.ConversationBusinessTools;
 
 import java.io.IOException;
 import java.net.URI;
@@ -156,7 +157,7 @@ public final class AssistantHistoryReads implements AutoCloseable {
         if (knowledge.isEmpty()) {
             boolean mayRead = legacy ? answer.path("snapshot").asLong() == epoch
                     : "INSUFFICIENT_EVIDENCE".equals(answer.path("status").asText(""));
-            return mayRead ? answer : null;
+            return mayRead ? ConversationBusinessTools.replay(answer, token, http) : null;
         }
         var references = new ArrayList<String>();
         for (var item : knowledge) {
@@ -174,7 +175,8 @@ public final class AssistantHistoryReads implements AutoCloseable {
         if (!permissions.containsKey(evidence)) {
             permissions.put(evidence, verifies(evidence, epoch, token));
         }
-        return permissions.get(evidence) ? ConversationGraph.replay(answer, token, http) : null;
+        return permissions.get(evidence)
+                ? ConversationBusinessTools.replay(ConversationGraph.replay(answer, token, http), token, http) : null;
     }
 
     /** 写入前也从权威确认当前所有人，应用从不接受客户端的所有人参数。 */

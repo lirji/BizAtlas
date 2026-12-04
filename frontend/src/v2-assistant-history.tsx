@@ -29,6 +29,7 @@ const messages: Record<number, string> = {
 const progressMessages: Record<string, string> = {
   STARTING: "正在开始生成。",
   SEARCHING: "正在检索可用知识。",
+  BUSINESS_TOOLS: "正在读取规划修订和复算。",
   SELECTING_EVIDENCE: "正在选取业务证据。",
   GRAPH_LOOKUP: "正在核对知识之间的关系。",
   VERIFYING_SOURCES: "正在复核来源和权限。",
@@ -47,6 +48,11 @@ interface Answer {
   knowledge?: { ref: { id: string; version: number }; title: string; summary: string }[];
   evidence?: { reference: ExactCitation; title: string; excerpt: string }[];
   points?: { text: string; quote: string; reference: ExactCitation }[];
+  businessTools?: {
+    project?: { status: string; title?: string; goal?: string; revision?: number; systemCount?: number };
+    formula?: { status: string; exactValue?: string; receipt?: { label: string; reference: ExactCitation;
+      calculation: { status: string; unit?: string; conditionsToConfirm: string[]; affectedFields: string[] } } };
+  };
   graph?: { status: string; route?: {
     nodes: { ref: string; title: string }[];
     edges: { ref: string; source: string; target: string; type: string; reason?: string; conditions?: unknown }[];
@@ -349,6 +355,7 @@ function SavedAnswer({ answer }: { answer?: Answer | null }) {
         </li>)}</ul>
     </> : null}
     {answer.graph && answer.sequence && <GraphAnswer graph={answer.graph} sequence={answer.sequence} />}
+    {answer.businessTools && <BusinessToolAnswer tools={answer.businessTools} />}
     {answer.findings?.map((finding, index) => typeof finding.text === "string" && <RichText key={index} text={finding.text} />)}
     {answer.knowledge?.length ? <ul className="v2-reading-list">{answer.knowledge.map((item) =>
       <li key={`${item.ref.id}@${item.ref.version}`}>
@@ -362,5 +369,36 @@ function SavedAnswer({ answer }: { answer?: Answer | null }) {
       </li>)}</ul> : null}
     {answer.status === "INSUFFICIENT_EVIDENCE" || answer.status === "NO_MATCH" ? <p>本次没有命中可引用的知识。</p> : null}
     {answer.status === "RETRIEVAL_ONLY" && <p>本次返回了可引用的检索依据。</p>}
+  </>;
+}
+
+const calculationMessages: Record<string, string> = {
+  MISSING_INPUT: "需要补充数值参数。",
+  INCONSISTENT_INPUT: "输入值与公式规则不一致。",
+  ZERO_DENOMINATOR: "分母为零，无法计算。",
+  OUT_OF_RANGE: "输入超出公式适用范围。",
+};
+
+function BusinessToolAnswer({ tools: { project, formula } }: { tools: NonNullable<Answer["businessTools"]> }) {
+  const calculation = formula?.receipt?.calculation;
+  const citation = formula?.receipt?.reference;
+  return <>
+    {project && <section aria-label="系统规划">
+      <p><strong>系统规划</strong></p>
+      {project.status === "VERIFIED"
+        ? <><p>{project.title} · 修订 {project.revision} · {project.systemCount} 项系统选型</p>{project.goal && <p>{project.goal}</p>}</>
+        : <p>{project.status === "NEEDS_INPUT" ? "请提供一个项目标识和对应修订号。" : "当前无法读取该规划修订。"}</p>}
+    </section>}
+    {formula && <section aria-label="业务计算">
+      <p><strong>业务计算</strong></p>
+      {calculation && citation ? <>
+        <Link to={citedKnowledge(citation.knowledgeId, citation.version, citation.sequence)}>{formula.receipt?.label}</Link>
+        <p>{calculation.status === "CALCULATED" ? [formula.exactValue, calculation.unit].filter(Boolean).join(" ")
+          : calculationMessages[calculation.status] ?? "当前无法复算。"}</p>
+        {!!calculation.affectedFields.length && <p>{calculation.affectedFields.join("、")}</p>}
+        {!!calculation.conditionsToConfirm.length && <ul>{calculation.conditionsToConfirm.map((condition, index) =>
+          <li key={index}>{condition}</li>)}</ul>}
+      </> : <p>{formula.status === "NEEDS_INPUT" ? "请提供精确知识引用、带引号的公式名及数值参数。" : "当前无法读取该公式。"}</p>}
+    </section>}
   </>;
 }

@@ -121,7 +121,7 @@ final class AssistantReadTools {
         Object read(Choice choice) throws Exception;
     }
 
-    private static List<String> scopes(Jwt caller) {
+    static List<String> scopes(Jwt caller) {
         return new JwtGrantedAuthoritiesConverter().convert(caller).stream().map(GrantedAuthority::getAuthority).toList();
     }
 
@@ -199,7 +199,9 @@ final class AssistantReadTools {
         };
     }
 
-    private static JsonNode project(long release, String key, long revision, String token, HttpClient client) throws Exception {
+    /** 同一读取用于对话和独立工具，规划服务按原调用者重新授权。 */
+    static JsonNode project(long release, String key, long revision, String token, HttpClient client)
+            throws IOException, InterruptedException {
         if (!key.matches("[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}") || revision > Integer.MAX_VALUE) {
             throw new ValidationException(ModelErrorCode.TOOL_ARGUMENTS_INVALID);
         }

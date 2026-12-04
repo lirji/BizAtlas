@@ -24,6 +24,7 @@ import java.util.function.Consumer;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import org.slf4j.LoggerFactory;
+import org.springframework.security.oauth2.jwt.Jwt;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.ObjectMapper;
@@ -88,6 +89,19 @@ final class ReferenceAnswer {
     /** 供应商外传授权来自当前请求。证据保留在当前发行，模型不可用时可交付精确检索回执。 */
     static Receipt answer(long sequence, String question, String token, List<String> previous, ProgressSink progress,
                           boolean externalAuthorized, boolean streaming, Consumer<AssistantModel.Usage> recordUsage) throws Exception {
+        return answer(sequence, question, token, previous, progress, externalAuthorized, streaming, recordUsage, List.of());
+    }
+
+    /** 普通问答和回合使用同一个调用者，规划、计算分别核对既有作用域。 */
+    static Receipt answer(long sequence, String question, Jwt caller, List<String> previous, ProgressSink progress,
+                          boolean streaming, Consumer<AssistantModel.Usage> recordUsage) throws Exception {
+        return answer(sequence, question, caller.getTokenValue(), previous, progress, AssistantModel.mayUseExternal(caller),
+                streaming, recordUsage, AssistantReadTools.scopes(caller));
+    }
+
+    private static Receipt answer(long sequence, String question, String token, List<String> previous, ProgressSink progress,
+                                  boolean externalAuthorized, boolean streaming, Consumer<AssistantModel.Usage> recordUsage,
+                                  List<String> scopes) throws Exception {
         var search = ReferenceAssistant.localOrigin("BIZATLAS_V2_SEARCH_ORIGIN", "http://127.0.0.1:18813");
         var authority = ReferenceAssistant.localOrigin("BIZATLAS_V2_AUTHORITY_ORIGIN", "http://127.0.0.1:18814");
         try (var client = ReferenceAssistant.transport()) {
@@ -114,16 +128,24 @@ final class ReferenceAnswer {
                 }
             }
             var references = candidates.stream().limit(MAX_RESULTS).toList();
+            boolean localInputs = ConversationBusinessTools.usesLocalInputs(question);
+            ConversationBusinessTools.Result tools = null;
+            if (localInputs && !scopes.isEmpty()) {
+                progress.update(Stage.BUSINESS_TOOLS);
+                tools = ConversationBusinessTools.read(sequence, question, scopes, token, client);
+            }
             if (references.isEmpty()) {
-                return new Receipt(sequence, EVIDENCE_PROMPT, Status.INSUFFICIENT_EVIDENCE, List.of(), null, List.of(), null);
+                return new Receipt(sequence, EVIDENCE_PROMPT, Status.INSUFFICIENT_EVIDENCE, List.of(), null, List.of(), null, tools);
             }
             var original = evidence(sequence, references, token, client, authority, EVIDENCE_TIMEOUT);
             progress.update(Stage.SELECTING_EVIDENCE);
             boolean businessPoints = Boolean.parseBoolean(System.getenv(BUSINESS_POINTS_ENABLED));
-            var model = AssistantModel.available(client, JSON, externalAuthorized, streaming, businessPoints, recordUsage);
+            // 含项目或原始数值参数的问题在本地完成，旧回合的私有参数也不进入供应商提示。
+            var model = AssistantModel.available(client, JSON, externalAuthorized && !localInputs, streaming, businessPoints, recordUsage);
             var quotes = businessPoints && model != null
                     ? original.stream().map(ReferenceAnswer::sourceQuotes).toList() : List.<List<String>>of();
-            var generated = generate(model, question, previous, original, quotes);
+            var publicHistory = previous.stream().filter(text -> !ConversationBusinessTools.usesLocalInputs(text)).toList();
+            var generated = generate(model, question, publicHistory, original, quotes);
             List<Integer> positions;
             try {
                 positions = generated == null ? fallbackPositions(original.size())
@@ -166,7 +188,7 @@ final class ReferenceAnswer {
             var status = returned.isEmpty() ? Status.INSUFFICIENT_EVIDENCE
                     : generated == null ? Status.RETRIEVAL_ONLY : Status.REFERENCES;
             String prompt = businessPoints && generated != null ? ANSWER_PROMPT : EVIDENCE_PROMPT;
-            return new Receipt(sequence, prompt, status, returned, generated == null ? null : generated.usage(), points, graph);
+            return new Receipt(sequence, prompt, status, returned, generated == null ? null : generated.usage(), points, graph, tools);
         }
     }
 
@@ -356,12 +378,13 @@ final class ReferenceAnswer {
     }
 
     enum Status { REFERENCES, RETRIEVAL_ONLY, INSUFFICIENT_EVIDENCE }
-    enum Stage { SEARCHING, SELECTING_EVIDENCE, GRAPH_LOOKUP, VERIFYING_SOURCES }
+    enum Stage { SEARCHING, BUSINESS_TOOLS, SELECTING_EVIDENCE, GRAPH_LOOKUP, VERIFYING_SOURCES }
     interface ProgressSink { void update(Stage state) throws IOException; }
     record Context(JsonNode reference, String title, String excerpt, boolean truncated) {}
     /** 解读和原文分别保留，精确引用只从复验过的权威候选生成。 */
     record AnswerPoint(String text, String quote, JsonNode reference) {}
     record Receipt(long sequence, String promptVersion, Status status, List<Context> evidence, AssistantModel.Usage model,
                    @JsonInclude(JsonInclude.Include.NON_EMPTY) List<AnswerPoint> points,
-                   @JsonInclude(JsonInclude.Include.NON_NULL) ConversationGraph.Result graph) {}
+                   @JsonInclude(JsonInclude.Include.NON_NULL) ConversationGraph.Result graph,
+                   @JsonInclude(JsonInclude.Include.NON_NULL) ConversationBusinessTools.Result businessTools) {}
 }
