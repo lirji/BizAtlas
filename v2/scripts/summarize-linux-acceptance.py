@@ -8,7 +8,7 @@ from pathlib import Path
 import re
 
 STAGES = ("preflight", "health", "initial", "catch-up", "catch-up-repeat", "reverse", "projections",
-          "steady", "cache-failure", "backup", "restored", "restored-events", "restored-projections")
+          "steady", "cache-failure", "sealed-events", "backup", "restored", "restored-events", "restored-projections")
 PROJECT = re.compile(r"bizatlas-v2-acceptance(?:-[a-z0-9]{1,18})?")
 DB_ACTIONS = {"initial": "init-r81", "catch-up": "catch-up", "catch-up-repeat": "catch-up",
               "reverse": "reverse", "backup": "backup", "restored": "restore"}
@@ -42,8 +42,12 @@ def stage_pass(stage, record, project, recovery_project):
                 and record["durationSeconds"] >= 7200 and record["resources"]["isolationVerified"] is True
                 and record["resources"]["elapsedSeconds"] >= 7200 and record["workflowCycles"]["complete"] >= 2
                 and record["watermarkSamples"] >= 2 and record["finalRelevantEventsCaughtUp"] is True)
+    if stage == "sealed-events":
+        return (record["project"] == project and record["phase"] == "seal-events" and record["state"] == "passed"
+                and len(record["events"]) >= 2)
     if stage == "restored-events":
-        return record["project"] == recovery_project and record["phase"] == "restore-events" and record["state"] == "passed"
+        return (record["project"] == recovery_project and record["phase"] == "restore-events" and record["state"] == "passed"
+                and record["sourceProject"] == project and record["verifiedEvents"] >= 2)
     return record["project"] == project and record["phase"] == stage and record["state"] == "passed"
 
 
@@ -72,10 +76,14 @@ def summarize(paths, project, recovery_project, recovery_seconds=None):
             if not digest or parsed[followup].get(field) != digest:
                 receipts[followup].update(state="FAIL", reason="DIGEST_MISMATCH")
 
+    if all(receipts[stage]["state"] == "PASS" for stage in ("sealed-events", "restored-events")):
+        if parsed["restored-events"]["checkpointSha256"] != receipts["sealed-events"]["sha256"]:
+            receipts["restored-events"].update(state="FAIL", reason="CHECKPOINT_MISMATCH")
+
     def covered(*phases):
         return "ENGINEERING_EVIDENCE_READY" if all(receipts[phase]["state"] == "PASS" for phase in phases) else "PENDING"
 
-    recovery = covered("backup", "restored", "restored-events", "restored-projections")
+    recovery = covered("sealed-events", "backup", "restored", "restored-events", "restored-projections")
     rto_passed = recovery_seconds is not None and 0 < recovery_seconds <= 1800
     if recovery == "ENGINEERING_EVIDENCE_READY" and not rto_passed:
         recovery = "RTO_PENDING_OR_EXCEEDED"
