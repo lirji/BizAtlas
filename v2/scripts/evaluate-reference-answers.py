@@ -3,6 +3,7 @@
 import argparse
 import csv
 import hashlib
+from importlib import import_module
 import json
 import os
 import time
@@ -81,6 +82,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sequence", type=int, required=True)
     parser.add_argument("--corpus", type=Path, required=True)
+    parser.add_argument("--independent", action="store_true", help="要求逐题使用同一发行的精确知识版本")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--origin", default="http://127.0.0.1:18811")
     parser.add_argument("--include-answer-points", action="store_true", help="保留供人工复核的实际解读与引用原文")
@@ -89,15 +91,26 @@ def main():
     if (parsed.scheme != "http" or parsed.hostname != "127.0.0.1" or not parsed.port
             or parsed.username or parsed.password or parsed.path not in ("", "/") or parsed.query or parsed.fragment):
         parser.error("评估令牌只用于明确的回环网关地址")
-    token = os.environ["BIZATLAS_V2_EVALUATION_BEARER"]
+    if options.independent and options.output.exists():
+        parser.error("独立评估回执已存在，请使用新的输出路径")
+    token = os.environ.get("BIZATLAS_V2_EVALUATION_BEARER", "")
     if not token or not token.isascii() or any(char.isspace() for char in token):
         parser.error("缺少有效的评估令牌")
-    examples = cases(options.corpus, options.sequence)
+    if options.independent:
+        validate = import_module("verify-global-search").independent_cases
+        try:
+            frozen, digest = validate(options.corpus, options.sequence)
+        except ValueError as invalid:
+            parser.error(str(invalid))
+        examples = [(row["id"], row["question"], set(row["evidence"])) for row in frozen]
+    else:
+        examples = cases(options.corpus, options.sequence)
+        digest = hashlib.sha256(options.corpus.read_bytes()).hexdigest()
     if not examples or any(not expected for _, _, expected in examples):
         parser.error("题集需要包含预先确定的证据")
     rows = list(evaluated(options.origin.rstrip("/"), token, options.sequence, examples, options.include_answer_points))
     delays = sorted(row["answerMillis"] for row in rows)
-    result = {"sequence": options.sequence, "corpusSha256": hashlib.sha256(options.corpus.read_bytes()).hexdigest(),
+    result = {"sequence": options.sequence, "corpusSha256": digest,
               "total": len(rows), "retrievalHitAt4": sum(row["retrievedExpected"] > 0 for row in rows),
               "answerEvidenceHitAt3": sum(row["selectedExpected"] > 0 for row in rows),
               "allExpectedSelected": sum(row["selectedExpected"] == len(row["expected"]) for row in rows),
@@ -106,7 +119,8 @@ def main():
               "inputTokens": sum((row["model"] or {}).get("inputTokens") or 0 for row in rows),
               "outputTokens": sum((row["model"] or {}).get("outputTokens") or 0 for row in rows),
               "answerP95Millis": delays[(len(rows) * 95 + 99) // 100 - 1], "cases": rows}
-    options.output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    with options.output.open("x" if options.independent else "w", encoding="utf-8") as output:
+        output.write(json.dumps(result, ensure_ascii=False, indent=2) + "\n")
     print(json.dumps({key: value for key, value in result.items() if key != "cases"}, ensure_ascii=False))
     if result["httpErrors"]:
         raise SystemExit(1)

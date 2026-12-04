@@ -43,6 +43,37 @@ def load_cases(path):
     return cases, sha256(raw).hexdigest()
 
 
+def independent_cases(path, sequence):
+    """校验本轮封存题格式。评审人独立性与业务评分仍以签收回执为准。"""
+    raw = path.read_bytes()
+    cases = json.loads(raw)
+    if not isinstance(cases, list) or not cases:
+        raise ValueError("独立题集必须是非空数组")
+    ids = set()
+    for case in cases:
+        if not isinstance(case, dict) or not all(
+            isinstance(case.get(field), str) and case[field].strip() for field in ("id", "category", "question")
+        ):
+            raise ValueError("每道独立题须有编号、领域和题面")
+        if case["id"] in ids or type(case.get("release")) is not int or case["release"] != sequence:
+            raise ValueError("独立题编号须唯一且使用同一评测发行")
+        ids.add(case["id"])
+        evidence = case.get("evidence")
+        if not isinstance(evidence, list) or not evidence or not all(
+            precise_reference(ref) for ref in evidence
+        ) or len(evidence) != len(set(evidence)):
+            raise ValueError("预期证据须是去重的知识 ID@版本")
+    return cases, sha256(raw).hexdigest()
+
+
+def precise_reference(value):
+    if not isinstance(value, str):
+        return False
+    key, separator, version = value.partition("@")
+    return (bool(separator) and len(key) <= 191 and release_check.KNOWLEDGE_ID.fullmatch(key) is not None
+            and 1 <= len(version) <= 10 and version.isascii() and version.isdecimal() and not version.startswith("0"))
+
+
 def request_page(fetch, sequence, query):
     params = urlencode({"view": "facets", **query}, doseq=True)
     path = f"/api/v2/search/reference/releases/{sequence}/knowledge-page?{params}"
@@ -67,7 +98,10 @@ def count_hits(rows, limit):
 
 
 def relevance(fetch, path):
-    cases, digest = load_cases(path)
+    return score_cases(fetch, *load_cases(path))
+
+
+def score_cases(fetch, cases, digest):
     rows = []
     for case in cases:
         references = request_page(fetch, case["release"], {"q": case["question"]})
@@ -111,7 +145,7 @@ def latency(fetch, sequence, workers, rounds):
 
 def quality_floor(value):
     name, separator, count = value.partition("=")
-    if not separator or name not in CORPORA or not count.isascii() or not count.isdecimal():
+    if not separator or name not in (*CORPORA, "independent") or not count.isascii() or not count.isdecimal():
         raise argparse.ArgumentTypeError("请使用冻结题集名称=最少前四命中数")
     return name, int(count)
 
@@ -136,8 +170,9 @@ def gates(report, floors, p95_limit):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--gateway", default="http://127.0.0.1:18811")
-    parser.add_argument("--release", type=int, action="append", required=True, help="可重复指定延迟测试发行")
-    parser.add_argument("--workers", type=int, action="append", required=True)
+    parser.add_argument("--release", type=int, action="append", default=[], help="可重复指定延迟测试发行")
+    parser.add_argument("--workers", type=int, action="append", default=[])
+    parser.add_argument("--independent-corpus", type=Path, help="只执行该本地封存题集。提供并发档位时同时测延迟")
     parser.add_argument("--rounds", type=int, default=32)
     parser.add_argument("--latency-only", action="store_true", help="复用冻结题回执，只测指定发行的尾延迟")
     parser.add_argument("--min-hit-at-four", action="append", default=[], type=quality_floor,
@@ -145,15 +180,28 @@ def main():
     parser.add_argument("--max-keyword-p95-ms", type=int, help="全文和全文筛选的已登记 P95 延迟门槛")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    if not (0 < len(args.release) <= 4 and 0 < len(args.workers) <= 4 and 1 <= args.rounds <= 250
+    if not (0 < len(args.release) <= 4 and len(args.workers) <= 4 and 1 <= args.rounds <= 250
             and all(sequence > 0 for sequence in args.release) and all(1 <= workers <= 32 for workers in args.workers)):
-        parser.error("需要 1 至 4 个发行和并发档位、1 至 32 个客户端及 1 至 250 轮")
+        parser.error("需要 1 至 4 个发行、最多 4 档并发、每档 1 至 32 个客户端及 1 至 250 轮")
+    if args.independent_corpus:
+        if len(args.release) != 1 or args.latency_only or any(name != "independent" for name, _ in args.min_hit_at_four):
+            parser.error("独立题集需要一个发行和 independent 计分口径")
+        try:
+            frozen = independent_cases(args.independent_corpus, args.release[0])
+        except ValueError as invalid:
+            parser.error(str(invalid))
+        if any(minimum > len(frozen[0]) for _, minimum in args.min_hit_at_four):
+            parser.error("前四命中门槛不能超过题数")
+    elif not args.workers or any(name == "independent" for name, _ in args.min_hit_at_four):
+        parser.error("既有题集模式需要并发档位，independent 计分须指定独立题集")
     if (args.latency_only and args.min_hit_at_four
-            or args.max_keyword_p95_ms is not None and args.max_keyword_p95_ms < 1):
+            or args.max_keyword_p95_ms is not None and (args.max_keyword_p95_ms < 1 or not args.workers)):
         parser.error("质量门槛需要执行冻结题集，全文延迟门槛须为正数")
     fetch = release_check.gateway_reader(args.gateway)
     report = {}
-    if not args.latency_only:
+    if args.independent_corpus:
+        report["quality"] = {"independent": score_cases(fetch, *frozen)}
+    elif not args.latency_only:
         report["quality"] = {name: relevance(fetch, path) for name, path in CORPORA.items()}
     report["latency"] = [latency(fetch, sequence, workers, args.rounds)
                          for sequence in args.release for workers in args.workers]
