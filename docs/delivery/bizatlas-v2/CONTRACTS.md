@@ -101,7 +101,15 @@ python3 v2/scripts/aggregate-openapi.py \
 
 首个正式头由单项卡片的发布事务建立。事务推进版本状态、正式清单及披露策略，追加治理记录和审计。同一知识在探索清单的精确成员保持原样，继续使用原探索投影。撤回通过已有出箱传播。正式正文、媒体及设计参考按当前许可复核。浏览器通过已有同源 `/api/v2/web/governance` 路径和 CSRF 保护执行。 [治理运行](LOCAL_RUNTIME.md#浏览器知识管理)
 
-联合候选通过 `formal-review?relation=<标识@版本>&bundle=<标识@版本>` 核对。一次联合发行包括一张候选卡、一条联系既有正式卡的新 E2 精确关系，以及当前探索发行内的一个 `SET` 集合。集合必须包含本次关系，也可以在嵌套组中编排多条已正式发行的关系。复用关系必须在当前正式清单具有匹配的冻结断言、已发行治理记录和两个仍有效的精确端点。组节点必须可从根到达。缺来源、成员或引用超范围时禁止流转。`POST .../{reviewId}/formal-composition` 需要 `knowledge.review.submit` 和当前全域内容治理资格，并接受 `reason`、`relation`、`bundle` 和 UUID 命令键。提交固定编排及所有关系证据，复核及发行须携相同精确引用。复核人员与卡片作者及组合提交者须分别不同。来源失效、证据定位或编排快照发生变化时，重新提交及复核。成功发布原子写入卡片、关系、集合、治理记录、审计及当前正式头。已通过该事务的组合在依赖仍可披露时原样随下一次发行承接。
+联合候选通过 `formal-review?relation=<标识@版本>&bundle=<标识@版本>` 核对，可重复传入两类参数。一次可以联合发行一张候选卡、至多八条联系既有正式卡的新 E2 精确关系及至多八个当前探索发行内的 `SET` 集合。每条新增关系须属于本次选集。嵌套组可编排已有正式关系，沿用冻结断言、治理记录和两个精确端点的有效性核验。
+
+`POST .../{reviewId}/formal-composition` 需要 `knowledge.review.submit` 和当前全域内容治理资格。正文包含 `reason`、`relation`、`bundle`，可选 `additionalRelations`、`additionalBundles`，并携 UUID 命令键。复核与发行须携同一完整组合。审核人与卡片作者及组合提交者须分别不同。来源许可、证据定位或编排变化使原审批失效。卡片、全部关系及集合、治理记录、审计和正式头同事务提交。原单卡及单关系单集合请求继续按原契约处理。
+
+### 团队探索审核与发行
+
+`/manage?workspace=<团队键>` 和同源治理请求携带团队键。Authority 的草稿送审、队列、详情、图片、决定、探索发行及撤回接受同名查询参数，省略时使用参考空间。送审查 Production 当前作者和冻结修订，并核对团队内容负责人当前领域职责。独立审核员与发布者按冻结领域获权。团队发行正文增加 `module`，在同一事务新建知识版本、更新同团队冻结模块清单、推进探索头、审计与披露修订。团队回执在 Authority 审计回放。参考空间的发布和撤回继续通过原 RocketMQ 主题向投影传播。
+
+任务验收核对同一团队、专题、领域、模块和精确发行。已关联草稿的团队任务要求选定版本由该冻结草稿修订发行。Production 保存验收回执，读取时复核撤回与失权。编辑职责授予工作稿权限，团队任务由管理员和当前内容负责人访问。
 
 ## RocketMQ 事件契约
 
@@ -159,7 +167,7 @@ Planning 在披露个人或团队项目时，将原调用者令牌传给 Authori
 
 ## 浏览器知识管理
 
-隔离网关启用 `BIZATLAS_V2_WEB_GOVERNANCE_ENABLED=true` 时，OIDC 登录后进入 `/manage`。同源 `/api/v2/web/governance` 开放工作稿分类、读写和图片、批量导入、送审及作者审核历史、审核读取和图片、批准或退回、发行及撤回。浏览器写请求提交会话 CSRF 令牌，送审及治理命令还须以 UUID 作为 `Idempotency-Key`。网关向生产和知识权威转交原用户的服务端令牌，两端各校验 scope、当前身份和空间权限。生产操作使用 `reference` 工作区。成功的 JSON 或图片响应禁用缓存，失败返回业务状态，依赖超时或连接失败返回 503。 [运行配置](LOCAL_RUNTIME.md#浏览器知识管理)
+隔离网关启用 `BIZATLAS_V2_WEB_GOVERNANCE_ENABLED=true` 时，OIDC 登录后进入 `/manage`。同源 `/api/v2/web/governance` 开放工作稿分类、读写和图片、批量导入、送审及作者审核历史、审核读取和图片、批准或退回、发行及撤回。浏览器写请求提交会话 CSRF 令牌，送审及治理命令还须以 UUID 作为 `Idempotency-Key`。网关向生产和知识权威转交原用户的服务端令牌，两端各校验 scope、当前身份和空间权限。参考空间批量导入和正式复核沿原入口，团队探索发行沿团队键路由。成功的 JSON 或图片响应禁用缓存，失败返回业务状态，依赖超时或连接失败返回 503。 [运行配置](LOCAL_RUNTIME.md#浏览器知识管理)
 
 批量导入通过同源 `/api/v2/web/governance/imports` 转至 Production 的 `/api/v2/production/imports`。`POST` 上传交换 JSON 或含单一 JSON 围栏的 Markdown，输入上限为 512 KiB、50 项。`GET /{batchId}/revisions/{revision}` 读回精确预览和逐条回执。`POST .../commit` 使用原 `If-Match`、`Idempotency-Key` 和明确选集，`POST .../resume` 使用服务端冻结选集继续。`GET .../export` 下载当前作者的 JSON 回执。所有入口复核同一作者和当前空间写权限，写请求另外验证同源 CSRF。导入条目仅创建工作草稿，关系及需独立治理的内容保留逐项说明。 [批量验收](LOCAL_RUNTIME.md#浏览器批量导入导出)
 
@@ -217,17 +225,19 @@ Planning 在披露个人或团队项目时，将原调用者令牌传给 Authori
 
 `POST /api/v2/assistant/reference/releases/{sequence}/answers` 接受包含 1 至 128 字 `question` 的 JSON。助手、搜索与权威使用同一调用者 JWT，要求 `assistant.explain`、`knowledge.membership.read`、`knowledge.search.read` 和 `knowledge.assistant.context`。全文召回后，通过内部 `POST /api/v2/knowledge/reference/releases/{sequence}/answer-evidence` 一次读取最多四个精确版本的标题与至多 300 字摘录。模型选择候选编号，最终返回只使用二次核验的权威摘录和精确引用。没有候选时直接返回 `INSUFFICIENT_EVIDENCE`。检索和图谱解释共享两个模型并发槽，计算单独限额。问答、流式问答、图谱解释和追问共享网关的主体模型请求配额，耗尽返回 429。 [入口配额](FOUNDATION_VERIFICATION.md#全文检索与模型入口配额)
 
-同一路径加 `/stream` 使用 `text/event-stream`。`progress` 依次为 `SEARCHING`、`SELECTING_EVIDENCE` 和 `VERIFYING_SOURCES`，无候选时可直接结束搜索。成功的 `answer` 事件包含完整证据和实际 Token。证据撤回返回 409 或在已开始的流中以 `error` 事件交付 `{status,code}`。响应禁止缓存。 [实测](ASSISTANT_VERIFICATION.md#自动全文取证与进度流)
+同一路径加 `/stream` 使用 `text/event-stream`。`progress` 依次为 `SEARCHING`、`SELECTING_EVIDENCE`、适用时的 `GRAPH_LOOKUP` 和 `VERIFYING_SOURCES`，无候选时可直接结束搜索。成功的 `answer` 事件包含完整证据和实际 Token。证据撤回返回 409 或在已开始的流中以 `error` 事件交付 `{status,code}`。响应禁止缓存。 [实测](ASSISTANT_VERIFICATION.md#自动全文取证与进度流)
 
 HTTP 问答和进度流先由 Assistant 获取权威证据。具备 `assistant.model.external`、对应证据用途且部署配置有效时使用 DeepSeek；无外传权限或不可用时可返回 `RETRIEVAL_ONLY` 和仍有效的精确依据。输出先聚合及复验，进度流只交付已复验的最终答复。Token 来自供应端，USD 估算采用明确配置的费率。独立只读工具入口受允许列表及当前调用者 scope 限制。 [当前模型验收](ASSISTANT_VERIFICATION.md#deepseek-统一运行与候选草稿)
 
-在隔离环境显式设置 `BIZATLAS_V2_ASSISTANT_BUSINESS_POINTS_ENABLED=true` 时，本机模型可在原问答回执中附加 `points`，默认关闭。最多两项，每项包含解读文字 `text`、连续原文 `quote` 和同发行精确 `reference`。引用必须来自本轮已选证据，引用原文由服务端从候选回填。缺少可核的解读时仍按既有证据状态返回。解读与证据同回合保存，当前来源失效时一并停止披露。页面明确标示助手解读，并将原文链接到该发行和版本。
+在隔离环境显式设置 `BIZATLAS_V2_ASSISTANT_BUSINESS_POINTS_ENABLED=true` 时，获授权的 DeepSeek 可在原问答回执中附加 `points`，默认关闭。最多两项，每项包含解读文字 `text`、连续原文 `quote` 和同发行精确 `reference`。引用必须来自本轮已选证据，引用原文由服务端从候选回填。缺少可核的解读时仍按既有证据状态返回。解读与证据同回合保存，当前来源失效时一并停止披露。页面明确标示助手解读，并将原文链接到该发行和版本。
 
 启用 `BIZATLAS_V2_ASSISTANT_TOOLS_ENABLED` 后，问答路径加 `/tools` 可请求只读模型工具。要求 `assistant.explain` 和 `assistant.tools.read`。默认一次选择，成功返回 `sequence`、`status`、`tool` 和 `evidence`。显式传入 `?multiple=true` 另需 `knowledge.membership.read`，一次 Spring AI 选择至多三个不同的工具，返回 `sequence`、`status` 和 `results`，每项包含原工具名及对应证据。应用使用同一 JWT 校验参数、发行及权限，并在选取之前与所有操作结束后复核精确发行及策略修订。修订变化返回 409，依赖拒绝或失败时整批交付对应错误。没有可执行输入时返回 `NEEDS_INPUT`。模型调用使用既有额度，工具结果在服务端保留供本次响应。 [工具验收](ASSISTANT_VERIFICATION.md#模型工具调用)
 
 调用方可在多工具请求上显式设置 `allowPartial=true`。至少一个工具返回证据时，允许缺失或暂时不可用的工具跳过，回执提供 `PARTIAL_EVIDENCE`、已核 `results` 及 `omissions`。省略项仅含工具名与 `MISSING` 或 `UNAVAILABLE` 编码。权限拒绝、输入无效、策略修订变化及没有成功工具时仍返回原错误。工具回执只在服务端保留。
 
 浏览器预览可启用 `BIZATLAS_V2_WEB_ASSISTANT_ENABLED`，然后经 `POST /api/v2/web/assistant/reference/releases/{sequence}/answers` 在服务端转发同一问答合同。预览用会话 CSRF 保护 POST，应用页只接收当前发行的精确引用。 [页面与角色验收](ASSISTANT_VERIFICATION.md#浏览器取证迁移)
+
+关系问题优先使用提问中的精确引用。主动追问可使用本会话最近问题中的精确引用，普通关系问题用关键词候选查一条有向路径。可选的 `graph` 回执包含状态、精确节点、边及适用条件。图谱故障时保留独立可读的知识证据，历史回放重查原路径。模型输入继续使用问题、获准的会话上下文和权威知识摘录。
 
 ## 助手历史回读
 

@@ -87,3 +87,16 @@ V2 CI 的基础 smoke 启动目录及搜索服务，比较固定读取基线。�
 | Java / Temurin、Docker / OCI | 10 个 `linux/arm64` 镜像逐个核对非 root 用户、容器内 Java 21 和实际 JAR 摘要。回执 `oci-arm64.jsonl` | 同一容器拓扑的业务、混合负载和故障恢复 |
 
 证据目录 `.runtime/bizatlas-v2/product-completion/`，Maven 为 `full-java.log`，搜索权限回归为 `search-regression-6b943cbb/receipt.json`，助手 HTTP 及 OpenAPI 为 `assistant-http-a0c76537/`，基础及配额复验为 `foundation-current.log`、`quotas-current.log`。本批技术等级保持 7/52 项 L5。
+
+
+## 产品闭环续批验证
+
+| 路径 | 已验 | 剩余 |
+| --- | --- | --- |
+| 团队双库 | 当前作者保存及送审，按领域的独立审核及团队模块发行，精确草稿修订验收、重复回执、同令牌撤权及撤回。团队发布和撤回的参考投影出箱均为零 | 真实组织及全角色业务试点 |
+| 正式治理 | 两条新增关系和两个集合共同提交、独立复核、审核失效、原子发行、写失败回滚及已发行节点撤回 | 真实 E2 及目标拓扑的同次撤回 |
+| 分面与术语 | 隔离 MySQL、Elasticsearch、Search 和网关复验 40 项。十主体双快照四场景 P95 低于 211 ms，冻结应用集和留出按原规则评分 | 独立题质量、真实向量、长时与目标数据规模 |
+| 关系问答 | 真实 MySQL 会话、受控图谱降级及撤回、合成资料的真实 DeepSeek 综合回答和精确引用 | 真实独立答案、全角色及各工具组合、账单对账 |
+| 工程 | V2 全 Maven 26 项通过，含 Testcontainers 的 MySQL 对账；V1 默认 Maven 16 项通过、1 项跳过；默认和 V2 前端构建、设计检查与 Java 错误门禁通过 | 平台目标环境、全容器联动及长时故障演练 |
+
+依赖、配置、业务与运行证据按 [技术总账](TECH_STACK.md) 原行维护。本轮复算 2 项 L3、43 项 L4、7 项 L5。验证日志目录 `.runtime/bizatlas-v2/product-completion-phase2/`。参考业务的 RocketMQ、Neo4j、S3、Redis、Nacos、OpenTelemetry 与限流已有的有效回执由原章节承接，等级变化以各项完整验收为准。
