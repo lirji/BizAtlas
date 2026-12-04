@@ -179,9 +179,11 @@ class Window:
                      self.assets / "realm.json", self.assets / "media" / "manifest.json", self.web / "index.html")
         if any(not path.is_file() or path.is_symlink() for path in mandatory):
             raise ValueError("缺少冻结目录、检索、图谱、身份、素材或 Web 输入文件")
-        for key, path in (("ACCEPTANCE_GRAPH_SHA256", mandatory[2]), ("ACCEPTANCE_MEDIA_SHA256", mandatory[4])):
-            if digest(path) != self.values.get(key):
-                raise ValueError(f"{key} 与挂载文件摘要不符")
+        graph_digest = json.loads(mandatory[2].read_bytes())["graphSha256"]
+        if not HEX.fullmatch(graph_digest) or graph_digest != self.values.get("ACCEPTANCE_GRAPH_SHA256"):
+            raise ValueError("ACCEPTANCE_GRAPH_SHA256 与冻结图的 canonical 摘要字段不符")
+        if digest(mandatory[4]) != self.values.get("ACCEPTANCE_MEDIA_SHA256"):
+            raise ValueError("ACCEPTANCE_MEDIA_SHA256 与冻结媒体 manifest 的文件摘要不符")
         realm = json.loads(mandatory[3].read_bytes())
         expected = f"http://127.0.0.1:{self.port('web')}/login/oauth2/code/bizatlas-v2-web"
         eligible = [client for client in realm.get("clients", [])
@@ -403,6 +405,26 @@ WHERE NOT EXISTS (SELECT 1 FROM xxl_job_group WHERE app_name='bizatlas-v2-projec
             if failure.code != 409 or b"BucketAlreadyOwnedByYou" not in failure.read(16384):
                 raise
 
+    def prepare_projection_indices(self):
+        index = self.config["services"]["search"]["environment"]["BIZATLAS_V2_SEARCH_PUBLICATION_INDEX"]
+        definitions = {index: "knowledge-publication-index.json",
+                       f"{index}-journal": "governance-projection-journal-index.json"}
+        for name, mapping in definitions.items():
+            definition = json.loads((V2 / "elasticsearch" / mapping).read_text())
+            definition["settings"] = {"number_of_shards": 1, "number_of_replicas": 0}
+            try:
+                current = self.es(f"/{name}/_mapping")
+            except HTTPError as failure:
+                if failure.code != 404:
+                    raise
+                created = self.es(f"/{name}", "PUT", definition)
+                if not created.get("acknowledged"):
+                    raise ValueError(f"隔离索引 {name} 没有收到创建确认")
+                current = self.es(f"/{name}/_mapping")
+            if current[name]["mappings"] != definition["mappings"]:
+                raise ValueError(f"隔离索引 {name} 的映射与仓库契约不符")
+        return tuple(definitions)
+
     def configure(self):
         self.preflight(require_pass=True)
         self.require_assets()
@@ -418,13 +440,14 @@ WHERE NOT EXISTS (SELECT 1 FROM xxl_job_group WHERE app_name='bizatlas-v2-projec
             route, _end = json.JSONDecoder().raw_decode(raw[raw.index("{"):])
             if not any(row["readQueueNums"] == row["writeQueueNums"] == 4 for row in route["queueDatas"]):
                 raise ValueError("治理及对账主题未回读预定的四个物理位点")
-        alias = self.config["services"]["search"]["environment"]["BIZATLAS_V2_ELASTICSEARCH_ALIAS"]
-        names = [alias, "bizatlas-v2-acceptance-reference-r*", "bizatlas-v2-knowledge-sandbox-acceptance*"]
+        projections = self.prepare_projection_indices()
+        names = ["bizatlas-v2-reference-sandbox-acceptance-r*", "bizatlas-v2-acceptance-reference-r*", *projections]
         if "ACCEPTANCE_ES_READ_KEY" not in self.runtime:
             read = self.get_index_key("bizatlas-acceptance-read", ["read", "view_index_metadata"], names)
-            write = self.get_index_key("bizatlas-acceptance-projection", ["read", "write", "manage"], names[-1:])
+            write = self.get_index_key("bizatlas-acceptance-projection", ["read", "write"], projections)
             self.save_runtime({"ACCEPTANCE_ES_READ_KEY": read, "ACCEPTANCE_ES_WRITE_KEY": write})
-        self.receipt("configure", {"passed": True, "scheduler": True, "bucket": True, "namespace": True, "topics": list(TOPICS)})
+        self.receipt("configure", {"passed": True, "scheduler": True, "bucket": True, "namespace": True,
+                                   "topics": list(TOPICS), "projectionIndices": list(projections)})
 
     def mqadmin(self, command, *options):
         result = self.compose("exec", "-T", "rocketmq", "sh", "-ec", 'exec "$ROCKETMQ_HOME/bin/mqadmin" "$@"', "mqadmin",

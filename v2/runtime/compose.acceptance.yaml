@@ -408,9 +408,9 @@ services:
       BIZATLAS_V2_SEARCH_SEED: /run/bizatlas/search.json
       BIZATLAS_V2_SEARCH_PROVIDER: elasticsearch
       BIZATLAS_V2_ELASTICSEARCH_ORIGIN: http://127.0.0.1:19283
-      BIZATLAS_V2_ELASTICSEARCH_ALIAS: ${ACCEPTANCE_SEARCH_ALIAS:-bizatlas-v2-reference-sandbox-acceptance-r81}
+      BIZATLAS_V2_ELASTICSEARCH_ALIAS: bizatlas-v2-acceptance-reference-r81
       BIZATLAS_V2_ELASTICSEARCH_API_KEY: ${ACCEPTANCE_ES_READ_KEY:-unprepared}
-      BIZATLAS_V2_SEARCH_BASELINE_ALIAS: ${ACCEPTANCE_SEARCH_ALIAS:-bizatlas-v2-reference-sandbox-acceptance-r81}
+      BIZATLAS_V2_SEARCH_BASELINE_ALIAS: bizatlas-v2-reference-sandbox-acceptance-r81
       BIZATLAS_V2_SEARCH_PUBLICATION_READ_ENABLED: "true"
       BIZATLAS_V2_SEARCH_PUBLICATION_INDEX: bizatlas-v2-knowledge-sandbox-acceptance
       BIZATLAS_V2_SEARCH_PUBLICATION_READ_API_KEY: ${ACCEPTANCE_ES_READ_KEY:-unprepared}
@@ -568,7 +568,7 @@ services:
       BIZATLAS_V2_RECONCILIATION_NAMESPACE: acceptance
       BIZATLAS_V2_ELASTICSEARCH_ORIGIN: http://127.0.0.1:19283
       BIZATLAS_V2_ELASTICSEARCH_API_KEY: ${ACCEPTANCE_ES_READ_KEY:-unprepared}
-      BIZATLAS_V2_ELASTICSEARCH_ALIAS: ${ACCEPTANCE_SEARCH_ALIAS:-bizatlas-v2-reference-sandbox-acceptance-r81}
+      BIZATLAS_V2_ELASTICSEARCH_ALIAS: bizatlas-v2-acceptance-reference-r81
       BIZATLAS_V2_XXL_ADMIN_ORIGIN: http://127.0.0.1:19885/xxl-job-admin
       BIZATLAS_V2_XXL_EXECUTOR_PORT: "19886"
       BIZATLAS_V2_XXL_ACCESS_TOKEN: ${ACCEPTANCE_XXL_ACCESS_TOKEN:?需要独立调度凭据}
