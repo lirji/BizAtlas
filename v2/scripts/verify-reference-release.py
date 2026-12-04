@@ -41,6 +41,13 @@ def read_document(path):
     return json.loads(raw), sha256(raw).hexdigest()
 
 
+def projection_receipt(output):
+    # 驱动可能在命令回执之前输出启动日志。只接受唯一一条完整 JSON 回执。
+    records = [line for line in output.splitlines() if line.lstrip().startswith(b"{")]
+    require(len(records) == 1, "投影命令没有输出唯一的 JSON 回执")
+    return json.loads(records[0])
+
+
 def projection(module, action, path):
     java_home = os.environ.get("JAVA_HOME")
     java = str(Path(java_home) / "bin/java") if java_home else "java"
@@ -49,7 +56,7 @@ def projection(module, action, path):
     response = subprocess.run([java, "-jar", str(jar), action, str(path.resolve())],
                               check=False, capture_output=True, timeout=25)
     require(response.returncode == 0, f"{module} 无法读取实际投影")
-    return json.loads(response.stdout)
+    return projection_receipt(response.stdout)
 
 
 def docker(*args, timeout=25):
@@ -98,8 +105,8 @@ class AcceptanceProjections:
 
     def invoke(self, service, action, *arguments):
         container = self.containers[service]
-        return json.loads(docker("exec", container, "java", "-jar", "/opt/bizatlas/service.jar", action,
-                                 MOUNTED_INPUT[service], *arguments, timeout=180))
+        return projection_receipt(docker("exec", container, "java", "-jar", "/opt/bizatlas/service.jar", action,
+                                         MOUNTED_INPUT[service], *arguments, timeout=180))
 
     def projection(self, service, action, digest):
         output = docker("exec", self.containers[service], "sha256sum", MOUNTED_INPUT[service]).decode()
