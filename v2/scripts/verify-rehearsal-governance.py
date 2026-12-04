@@ -186,11 +186,18 @@ def login(config, actor):
 
 
 class Topology:
-    def __init__(self, project, env_file):
-        require(re.fullmatch(PROJECT_PREFIX + r"(?:-[a-z0-9][a-z0-9-]{0,22})?", project), "需要独立 Linux 验收项目名")
+    def __init__(self, project, env_file, profile="enterprise"):
+        require(re.fullmatch(PROJECT_PREFIX + r"(?:-[a-z0-9][a-z0-9-]{0,22})?", project), "需要独立验收项目名")
         self.project = project
+        self.profile = profile
+        self.files = [str(COMPOSE_FILE)]
+        if profile == "local":
+            self.files.append(str(COMPOSE_FILE.with_name("compose.acceptance.local.yaml")))
         self.command = ["docker", "compose", "--project-name", project, "--env-file", str(env_file.resolve()),
                         "-f", str(COMPOSE_FILE)]
+        if profile == "local":
+            # profile 仅允许定位已运行的容器，业务演练不因探针补装组件或扩大拓扑。
+            self.command.extend(("-f", self.files[-1], "--profile", "*"))
 
     def compose(self, *args, text=None, timeout=35, environment=None):
         result = subprocess.run([*self.command, *args], input=text, text=True, capture_output=True, timeout=timeout,
@@ -206,6 +213,7 @@ class Topology:
         row = json.loads(options.stdout)[0]
         labels = row["Config"]["Labels"]
         require(labels["com.docker.compose.project"] == self.project and labels["com.docker.compose.service"] == service
+                and (self.profile != "local" or labels.get("com.docker.compose.project.config_files", "").split(",") == self.files)
                 and row["State"]["Running"], f"服务脱离验收项目 · {service}")
 
     def require_quiet(self, recovery=False):
@@ -440,7 +448,11 @@ def workflow(args, topology, result):
     config = load_config(args.config)
     topology.check_port("keycloak", 8080, config["issuer"].removesuffix("/realms/" + REALM))
     topology.check_port("authority", 18814, args.authority)
-    topology.check_port("authority-replica", 18814, args.authority_replica)
+    origins = [args.authority]
+    if args.authority_replica:
+        topology.check_port("authority-replica", 18814, args.authority_replica)
+        origins.append(args.authority_replica)
+    result["authorityInstancesVerified"] = len(origins)
     topology.check_port("production", 18824, args.production)
     for service in ("mysql", "rocketmq", "search", "graph", "elasticsearch", "neo4j"):
         topology.check_service(service)
@@ -483,7 +495,6 @@ def workflow(args, topology, result):
     result["publicationWatermark"] = verify_event(topology, UUID(event["eventId"]))
     release = f"{RELEASES}/{event['sequence']}"
     ref = f"{event['knowledgeId']}@{event['version']}"
-    origins = (args.authority, args.authority_replica)
     for index, origin in enumerate(origins):
         facets = call(origin, release + "/search-facets", "reader", method="POST", label=f"facets-warm-{index}",
                       body={"references": [ref], "browse": False, "filters": {}})
@@ -691,6 +702,7 @@ def parse_args():
     parser.add_argument("phase", choices=("prepare-identities", "bind-identities", "round", "monitor", "positions", "cache-failure",
                                           "seal-events", "restore-events"))
     parser.add_argument("--project", default=PROJECT_PREFIX)
+    parser.add_argument("--profile", choices=("enterprise", "local"), default="enterprise")
     parser.add_argument("--env-file", type=Path)
     parser.add_argument("--config", type=Path)
     parser.add_argument("--realm-output", type=Path)
@@ -698,7 +710,7 @@ def parse_args():
     parser.add_argument("--web-origin", default="http://127.0.0.1:28800")
     parser.add_argument("--web-client", default="bizatlas-v2-web")
     parser.add_argument("--authority", default="http://127.0.0.1:28814")
-    parser.add_argument("--authority-replica", default="http://127.0.0.1:28834")
+    parser.add_argument("--authority-replica", help="企业扩展默认使用 28834，本机可显式登记第二实例")
     parser.add_argument("--production", default="http://127.0.0.1:28824")
     parser.add_argument("--catalog", default="http://127.0.0.1:28812")
     parser.add_argument("--catalog-replica", default="http://127.0.0.1:28832")
@@ -713,6 +725,8 @@ def parse_args():
     parser.add_argument("--checkpoint-sha256")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
+    if args.profile == "enterprise" and args.authority_replica is None:
+        args.authority_replica = "http://127.0.0.1:28834"
     if args.phase in ("prepare-identities", "bind-identities", "round", "cache-failure", "restore-events") and not args.config:
         parser.error("当前阶段需要 --config")
     if args.phase == "prepare-identities" and not args.realm_output:
@@ -747,7 +761,7 @@ def main():
         if args.phase == "prepare-identities":
             result.update(configure(args))
         else:
-            topology = Topology(args.project, args.env_file)
+            topology = Topology(args.project, args.env_file, args.profile)
             if args.phase == "bind-identities":
                 result.update(bind(args, topology))
             elif args.phase == "round":

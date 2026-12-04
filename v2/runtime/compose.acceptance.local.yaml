@@ -1,0 +1,138 @@
+# Apple Silicon Docker Desktop。继承原隔离服务、健康检查、所有权与访问边界。
+x-local-java: &local-java
+  cpus: 1.0
+  mem_limit: 384m
+
+x-local-telemetry: &local-telemetry
+  BIZATLAS_V2_TRACE_EXPORT_ENABLED: "${ACCEPTANCE_LOCAL_TELEMETRY:-false}"
+  BIZATLAS_V2_METRICS_EXPORT_ENABLED: "${ACCEPTANCE_LOCAL_TELEMETRY:-false}"
+
+x-local-small-jvm: &local-small-jvm
+  <<: *local-telemetry
+  JAVA_TOOL_OPTIONS: -Xmx192m -XX:ActiveProcessorCount=1
+
+x-local-projection: &local-projection
+  <<: *local-telemetry
+  JAVA_TOOL_OPTIONS: -Xmx256m -XX:ActiveProcessorCount=2
+
+services:
+  mysql:
+    cpus: 1.5
+    mem_limit: 896m
+    command: [--character-set-server=utf8mb4, --collation-server=utf8mb4_0900_as_cs, --innodb-buffer-pool-size=256M, --max-connections=96]
+  redis:
+    cpus: 0.75
+    mem_limit: 192m
+    command: [sh, -ec, 'exec redis-server --requirepass "$${REDISCLI_AUTH}" --appendonly yes --maxmemory 96mb --maxmemory-policy noeviction']
+  elasticsearch:
+    cpus: 1.5
+    mem_limit: 1152m
+    environment:
+      ES_JAVA_OPTS: -Xms384m -Xmx384m -XX:ActiveProcessorCount=2
+  neo4j:
+    cpus: 1.25
+    mem_limit: 768m
+    environment:
+      NEO4J_server_memory_heap_initial__size: 192m
+      NEO4J_server_memory_heap_max__size: 320m
+      NEO4J_server_memory_pagecache_size: 160m
+  rocketmq-nameserver:
+    cpus: 0.5
+    mem_limit: 256m
+    environment:
+      JAVA_OPT_EXT: -server -Xms64m -Xmx96m -XX:ActiveProcessorCount=1
+  rocketmq:
+    cpus: 1.0
+    mem_limit: 768m
+    environment:
+      JAVA_OPT_EXT: -server -Xms128m -Xmx256m -XX:MaxDirectMemorySize=192m -XX:ActiveProcessorCount=2
+  minio:
+    # 复用已核对的上游 ARM64 制品，启动器核验 OCI 配置摘要后才建立此专用标签。
+    image: bizatlas-v2-acceptance/minio:RELEASE.2025-09-07T16-13-09Z-arm64
+    cpus: 0.75
+    mem_limit: 256m
+  nacos:
+    cpus: 1.0
+    mem_limit: 672m
+    environment:
+      JVM_XMS: 128m
+      JVM_XMX: 320m
+      JVM_XMN: 96m
+  keycloak:
+    cpus: 1.25
+    mem_limit: 640m
+    environment:
+      JAVA_OPTS_KC_HEAP: -Xms128m -Xmx320m -XX:ActiveProcessorCount=2
+  xxl-job:
+    # 发布方 3.5.0 容器只提供 amd64；本机回执独立记录此模拟执行依赖。
+    image: xuxueli/xxl-job-admin:3.5.0@sha256:194e423ec1c0a892f8346355f5b4ec9a471380e5a6eb2182ee135e82f1dfca05
+    platform: linux/amd64
+    cpus: 0.75
+    mem_limit: 512m
+    environment:
+      JAVA_TOOL_OPTIONS: -Xmx224m -XX:ActiveProcessorCount=1
+  otel:
+    profiles: [observability]
+    cpus: 0.5
+  prometheus:
+    profiles: [observability]
+    cpus: 0.75
+  loki:
+    profiles: [observability]
+    cpus: 0.75
+  tempo:
+    profiles: [observability]
+    cpus: 0.75
+  grafana:
+    profiles: [observability]
+    cpus: 0.5
+  gateway:
+    <<: *local-java
+    environment: *local-projection
+    depends_on: !override
+      catalog: {condition: service_healthy}
+      keycloak: {condition: service_started}
+  catalog:
+    <<: *local-java
+    environment: *local-small-jvm
+  catalog-replica:
+    <<: *local-java
+    profiles: [replicas]
+    environment: *local-small-jvm
+  authority:
+    cpus: 1.0
+    mem_limit: 512m
+    environment: *local-projection
+  authority-replica:
+    cpus: 1.0
+    mem_limit: 512m
+    profiles: [replicas]
+    environment: *local-projection
+  search:
+    cpus: 1.25
+    mem_limit: 512m
+    environment: *local-projection
+  graph:
+    cpus: 1.25
+    mem_limit: 512m
+    environment: *local-projection
+  resource:
+    <<: *local-java
+    environment: *local-small-jvm
+  assistant:
+    <<: *local-java
+    environment: *local-small-jvm
+  planning:
+    <<: *local-java
+    environment: *local-small-jvm
+  production:
+    cpus: 1.0
+    mem_limit: 448m
+    environment: *local-projection
+  projection-reconciliation:
+    <<: *local-java
+    environment:
+      JAVA_TOOL_OPTIONS: -Xmx160m -XX:ActiveProcessorCount=1
+  web:
+    cpus: 0.5
+    mem_limit: 64m

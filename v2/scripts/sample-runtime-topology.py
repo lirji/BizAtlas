@@ -25,9 +25,11 @@ APPLICATIONS = {
     "web": {"web"},
 }
 MIB = 1024 ** 2
+OBSERVABILITY = {"otel", "loki", "tempo", "prometheus", "grafana"}
 DEPENDENCIES = {"mysql", "redis", "elasticsearch", "neo4j", "rocketmq", "nacos",
-                "keycloak", "minio", "xxl-job", "otel", "loki", "tempo", "prometheus", "grafana"}
+                "keycloak", "minio", "xxl-job"} | OBSERVABILITY
 REQUIRED_ROLES = APPLICATIONS.keys() | DEPENDENCIES
+REQUIRED_BY_SCOPE = {"enterprise": REQUIRED_ROLES, "local": REQUIRED_ROLES - OBSERVABILITY}
 COMPONENT_ROLES = {"otel-collector": "otel", "metrics-bridge": "otel",
                    "rocketmq-broker": "rocketmq", "rocketmq-nameserver": "rocketmq",
                    "xxl-job-admin": "xxl-job"}
@@ -48,13 +50,16 @@ def bytes_from(docker_size):
     return round(float(value) * UNITS[unit])
 
 
-def read_topology(path):
+def read_topology(path, *, scope="enterprise"):
     topology = json.loads(path.read_text())
     if not isinstance(topology, dict):
         raise ValueError("拓扑须为角色到容器列表的 JSON 对象")
-    missing = REQUIRED_ROLES - topology.keys()
+    missing = REQUIRED_BY_SCOPE[scope] - topology.keys()
     if missing:
         raise ValueError("拓扑缺少 " + "、".join(sorted(missing)))
+    if scope == "local" and (not isinstance(topology["rocketmq"], list) or len(topology["rocketmq"]) != 2 or
+                             (topology.keys() & OBSERVABILITY) not in (set(), OBSERVABILITY)):
+        raise ValueError("本机拓扑须登记两个 RocketMQ 容器，观测组须完整启停")
     roles = {}
     for role, names in topology.items():
         if not isinstance(names, list) or not names or not all(isinstance(name, str) and name for name in names):
@@ -65,7 +70,7 @@ def read_topology(path):
         for identity in found:
             roles.setdefault(identity, []).append(role)
     for identity, names in roles.items():
-        if len(names) > 1 and APPLICATIONS.keys() & set(names):
+        if len(names) > 1 and (scope == "local" or APPLICATIONS.keys() & set(names)):
             raise ValueError(f"应用必须单独登记：{identity} 被用于 " + "、".join(names))
     return roles
 
@@ -74,7 +79,7 @@ def private_compose_resource(resource, project):
     return resource and not resource.get("external") and resource.get("name", "").startswith(project + "_")
 
 
-def compose_plan(source):
+def compose_plan(source, *, scope="enterprise"):
     """从展开后的 Compose JSON 计算候选全量限额，不保存环境配置。"""
     spec = json.load(source)
     if not isinstance(spec, dict) or not isinstance(spec.get("services"), dict) or not spec.get("name"):
@@ -112,7 +117,7 @@ def compose_plan(source):
                 violations.append({"check": "composeVolume", "service": name, "target": mount["target"]})
             if mount["type"] == "bind" and not mount.get("read_only"):
                 violations.append({"check": "composeWritableBind", "service": name, "target": mount["target"]})
-    missing = REQUIRED_ROLES - {service["role"] for service in services.values()}
+    missing = REQUIRED_BY_SCOPE[scope] - {service["role"] for service in services.values()}
     if missing:
         violations.append({"check": "composeMissingRoles", "roles": sorted(missing)})
     planned = {"project": project, "services": services}
@@ -165,7 +170,7 @@ def loopback(address):
         return False
 
 
-def isolation_violations(topology, projects):
+def isolation_violations(topology, projects, *, scope="enterprise"):
     template = ('{"id":{{json .Id}},"project":{{json (index .Config.Labels "com.docker.compose.project")}},'
                 '"service":{{json (index .Config.Labels "com.docker.compose.service")}},'
                 '"mode":{{json .HostConfig.NetworkMode}},"networks":{{json .NetworkSettings.Networks}},'
@@ -175,13 +180,19 @@ def isolation_violations(topology, projects):
         raise ValueError("无法核对所有候选容器的身份和网络")
     violations = []
     network_ids = set()
+    rocketmq_services = set()
     for row in containers:
         if row["project"] not in projects:
             violations.append({"check": "containerProject", "containerId": row["id"], "project": row["project"]})
         for role in topology[row["id"]]:
-            if role in APPLICATIONS and row["service"] not in APPLICATIONS[role]:
+            service = row["service"]
+            wrong_application = role in APPLICATIONS and service not in APPLICATIONS[role]
+            wrong_component = scope == "local" and SERVICE_ROLES.get(service, service) != role
+            if wrong_application or wrong_component:
                 violations.append({"check": "containerService", "containerId": row["id"],
-                                   "role": role, "service": row["service"]})
+                                   "role": role, "service": service})
+            if role == "rocketmq":
+                rocketmq_services.add(service)
         if row["privileged"]:
             violations.append({"check": "containerPrivileged", "containerId": row["id"]})
         for port, bindings in (row["ports"] or {}).items():
@@ -190,6 +201,8 @@ def isolation_violations(topology, projects):
         if row["mode"] == "host" or row["mode"].startswith("container:") or not row["networks"]:
             violations.append({"check": "containerNetworkMode", "containerId": row["id"], "mode": row["mode"]})
         network_ids.update(network["NetworkID"] for network in (row["networks"] or {}).values())
+    if scope == "local" and rocketmq_services != {"rocketmq", "rocketmq-nameserver"}:
+        violations.append({"check": "rocketmqServices", "actual": sorted(rocketmq_services)})
     if not network_ids:
         return violations
     template = ('{"id":{{json .Id}},"project":{{json (index .Labels "com.docker.compose.project")}},'
@@ -206,13 +219,13 @@ def isolation_violations(topology, projects):
     return violations
 
 
-def preflight(stream, topology, projects, planned_memory, reserve, minimum_cpus, plan=None):
+def preflight(stream, topology, projects, planned_memory, reserve, minimum_cpus, plan=None, *, scope="enterprise"):
     docker_memory, docker_cpus = capacity()
     running = dict.fromkeys(docker("ps", "-q", "--no-trunc").splitlines())
     if not topology.keys() <= running.keys():
         raise ValueError("存在未运行的候选容器")
     initial = state(topology) if topology else {}
-    violations = isolation_violations(topology, projects) if topology else []
+    violations = isolation_violations(topology, projects, scope=scope) if topology else []
     if any(row["memoryLimitBytes"] <= 0 for row in initial.values()):
         violations.append({"check": "containerMemoryLimit",
                            "containerIds": sorted(key for key, row in initial.items() if row["memoryLimitBytes"] <= 0)})
@@ -236,7 +249,7 @@ def preflight(stream, topology, projects, planned_memory, reserve, minimum_cpus,
                     "containers": initial, "violations": violations})
     return not violations
 
-def sample(stream, topology, duration, interval, projects=()):
+def sample(stream, topology, duration, interval, projects=(), *, scope="enterprise"):
     initial = state(topology)
     docker_memory, cpus = capacity()
     start = time.monotonic()
@@ -244,14 +257,14 @@ def sample(stream, topology, duration, interval, projects=()):
     record(stream, {"event": "start", "at": datetime.now(timezone.utc).isoformat(),
                     "dockerCapacityBytes": docker_memory, "dockerCpus": cpus,
                     "durationSeconds": duration, "intervalSeconds": interval,
-                    "isolatedProjects": sorted(projects),
+                    "isolatedProjects": sorted(projects), "profile": scope,
                     "containers": {key: {"roles": roles, **initial[key]} for key, roles in topology.items()}})
     while True:
         metrics = usage(topology)
         if state(topology) != initial:
             raise ValueError("采样期间出现容器重启、替换、OOM 或配额变化")
         if projects:
-            violations = isolation_violations(topology, projects)
+            violations = isolation_violations(topology, projects, scope=scope)
             if violations or any(row["memoryLimitBytes"] <= 0 for row in initial.values()):
                 record(stream, {"event": "rejected", "violations": violations,
                                 "hardMemoryLimits": all(row["memoryLimitBytes"] > 0 for row in initial.values())})
@@ -265,13 +278,15 @@ def sample(stream, topology, duration, interval, projects=()):
         if elapsed >= duration:
             break
         time.sleep(min(interval, duration - elapsed))
-    record(stream, {"event": "complete", "samples": ordinal, "elapsedSeconds": round(elapsed, 2),
+    record(stream, {"event": "complete", "samples": ordinal, "elapsedSeconds": round(elapsed, 2), "profile": scope,
                     "isolationVerified": bool(projects), "peakSampledWorkingSetBytes": peak})
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--topology", type=Path, help="角色到容器名列表的 JSON 对象")
+    parser.add_argument("--scope", choices=REQUIRED_BY_SCOPE, default="enterprise",
+                        help="按目标验收范围验证必需角色")
     parser.add_argument("--output", type=Path, required=True, help="新建 JSONL 预检或采样回执")
     parser.add_argument("--duration-seconds", type=int, default=7200, choices=range(1, 28801), metavar="1–28800")
     parser.add_argument("--interval-seconds", type=int, default=15, choices=range(1, 61), metavar="1–60")
@@ -298,29 +313,29 @@ def main():
         if args.preflight:
             with args.output.open("x") as stream:
                 try:
-                    topology = read_topology(args.topology) if args.topology else {}
+                    topology = read_topology(args.topology, scope=args.scope) if args.topology else {}
                     planned_memory = (args.planned_memory_mib or 0) * MIB
                     plan = None
                     if args.compose_plan:
                         if args.compose_plan == "-":
-                            plan, planned_memory, violations = compose_plan(sys.stdin)
+                            plan, planned_memory, violations = compose_plan(sys.stdin, scope=args.scope)
                         else:
                             with Path(args.compose_plan).open() as source:
-                                plan, planned_memory, violations = compose_plan(source)
+                                plan, planned_memory, violations = compose_plan(source, scope=args.scope)
                         if violations:
                             record(stream, {"event": "preflight", "at": datetime.now(timezone.utc).isoformat(),
                                             "scope": "compose-plan", "passed": False, **plan,
                                             "candidateMemoryLimitBytes": planned_memory, "violations": violations})
                             return 1
                     passed = preflight(stream, topology, set(args.isolated_project), planned_memory,
-                                       args.reserve_mib * MIB, args.minimum_cpus or 1, plan)
+                                       args.reserve_mib * MIB, args.minimum_cpus or 1, plan, scope=args.scope)
                 except errors as failure:
                     record(stream, {"event": "preflight", "passed": False, "error": str(failure)})
                     raise
             return 0 if passed else 1
-        topology = read_topology(args.topology)
+        topology = read_topology(args.topology, scope=args.scope)
         with args.output.open("x") as stream:
-            sample(stream, topology, args.duration_seconds, args.interval_seconds, set(args.isolated_project))
+            sample(stream, topology, args.duration_seconds, args.interval_seconds, set(args.isolated_project), scope=args.scope)
     except errors as failure:
         parser.exit(1, str(failure) + "\n")
     return 0

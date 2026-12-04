@@ -1,4 +1,4 @@
-"""准备、预检及运行 BizAtlas V2 独立 Linux 验收拓扑。"""
+"""准备、预检及运行 BizAtlas V2 本机或企业扩展验收拓扑。"""
 
 import argparse
 import base64
@@ -9,6 +9,7 @@ import io
 import ipaddress
 import json
 import os
+import platform
 import re
 import runpy
 import shutil
@@ -29,6 +30,7 @@ RUNTIME = Path(__file__).resolve().parent
 V2 = RUNTIME.parent
 SUPPORT = RUNTIME / "acceptance"
 COMPOSE_FILE = RUNTIME / "compose.acceptance.yaml"
+LOCAL_COMPOSE_FILE = RUNTIME / "compose.acceptance.local.yaml"
 SAMPLE = runpy.run_path(str(V2 / "scripts" / "sample-runtime-topology.py"))
 BUILD = runpy.run_path(str(V2 / "scripts" / "build-runtime-image.py"))
 ROCKET_SHA512 = "21555d9bd79792ac89f246566f19f58e300784c59b96289fd0c74db14787861081fb60ebb95cf541bf20a3e508bf3b70feb9596ea3ba6dc5dc88fa6081f00577"
@@ -37,12 +39,24 @@ PROJECT = re.compile(r"bizatlas-v2-acceptance(?:-[a-z0-9]{1,18})?")
 HEX = re.compile(r"[0-9a-f]{64}")
 SECRET = re.compile(r"[A-Za-z0-9_-]{24,128}")
 TOPICS = ("bizatlas_v2_knowledge_governance_acceptance", "bizatlas_v2_reference_reconciliation_acceptance")
-INFRA = ("mysql", "redis", "elasticsearch", "neo4j", "rocketmq-nameserver", "rocketmq", "minio",
-         "nacos", "otel", "prometheus", "loki", "tempo", "grafana")
+STORAGE = ("mysql", "redis", "elasticsearch", "neo4j", "rocketmq-nameserver", "rocketmq", "minio", "nacos")
+SUPPLEMENTS = {
+    "observability": ("otel", "prometheus", "loki", "tempo", "grafana"),
+    "replicas": ("catalog-replica", "authority-replica"),
+}
+INFRA = STORAGE + SUPPLEMENTS["observability"]
 RECOVERY = ("keycloak", "authority", "catalog", "search", "graph", "resource")
+APPLICATIONS = ("gateway", "catalog", "authority", "search", "graph", "resource", "assistant", "planning",
+                "production", "projection-reconciliation", "web")
+IDENTITY_AND_SCHEDULER = ("keycloak", "xxl-job")
+LOCAL_REQUIRED = set(STORAGE + APPLICATIONS + IDENTITY_AND_SCHEDULER)
+MIB = 1024 ** 2
+GIB = 1024 ** 3
+LOCAL_PROBE_IMAGE = "redis:7.4.12-alpine"
+LOCAL_MINIO_ID = "sha256:14cea493d9a34af32f524e538b8346cf79f3321eff8e708c1e2960462bd8936e"
 HEALTH_HTTP = {
     "keycloak": "http://keycloak:9000/health/ready",
-    "xxl-job": "http://xxl-job:8080/xxl-job-admin/toLogin",
+    "xxl-job": "http://xxl-job:8080/auth/login",
     "otel": "http://otel:13133/health/ready",
     "prometheus": "http://prometheus:9090/-/ready",
     "loki": "http://loki:3100/ready",
@@ -61,9 +75,9 @@ class NoRedirect(HTTPRedirectHandler):
 HTTP = build_opener(ProxyHandler({}), NoRedirect())
 
 
-def execute(args, *, data=None, capture=False, timeout=60):
+def execute(args, *, data=None, capture=False, timeout=60, env=None):
     return subprocess.run(args, input=data, stdout=subprocess.PIPE if capture else None,
-                          check=True, timeout=timeout)
+                          check=True, timeout=timeout, env=env)
 
 
 def digest(path, algorithm="sha256"):
@@ -101,20 +115,25 @@ def normalize_roles(services):
     return roles
 
 
-def compose_budget(config):
+def compose_budget(config, profile):
     for service in config["services"].values():
         if any(name in ("DEEPSEEK_API_KEY", "DASHSCOPE_API_KEY") for name in service.get("environment", {})):
             raise ValueError("独立验收配置意外包含外部模型凭据")
-    return SAMPLE["compose_plan"](io.StringIO(json.dumps(config)))
+    return SAMPLE["compose_plan"](io.StringIO(json.dumps(config)), scope=profile)
 
 
 class Window:
     def __init__(self, args):
         self.args = args
+        self.local = args.profile == "local"
+        self.files = (COMPOSE_FILE, LOCAL_COMPOSE_FILE) if self.local else (COMPOSE_FILE,)
+        self.supplements = set(args.supplement) if self.local else set(SUPPLEMENTS)
+        self.infra = INFRA if "observability" in self.supplements else STORAGE
         self.values = env_values(args.env_file)
         if not PROJECT.fullmatch(args.project):
             raise ValueError("项目名须为 bizatlas-v2-acceptance 或其专用后缀")
-        if any(key in ("ACCEPTANCE_IMAGE_TAG", "ACCEPTANCE_ES_READ_KEY", "ACCEPTANCE_ES_WRITE_KEY")
+        if any(key in ("ACCEPTANCE_IMAGE_TAG", "ACCEPTANCE_ES_READ_KEY", "ACCEPTANCE_ES_WRITE_KEY",
+                       "ACCEPTANCE_LOCAL_TELEMETRY")
                for key in self.values):
             raise ValueError("镜像标识和索引凭据由 images 或 configure 回执注入")
         self.private = args.evidence_dir.resolve()
@@ -134,9 +153,17 @@ class Window:
         self.config = json.loads(self.compose("config", "--format", "json", capture=True).stdout)
 
     def compose(self, *args, **options):
-        cmd = ["docker", "compose", "--project-name", self.args.project, "--file", str(COMPOSE_FILE),
-               "--env-file", str(self.args.env_file.resolve()), "--env-file", str(self.generated), *args]
-        return execute(cmd, **options)
+        cmd = ["docker", "compose", "--project-name", self.args.project,
+               "--env-file", str(self.args.env_file.resolve()), "--env-file", str(self.generated)]
+        for path in self.files:
+            cmd.extend(("--file", str(path)))
+        if self.local:
+            cmd.extend(("--parallel", "2"))
+            for profile in sorted(self.supplements):
+                cmd.extend(("--profile", profile))
+            options["env"] = os.environ | {"ACCEPTANCE_LOCAL_TELEMETRY": str(
+                "observability" in self.supplements).lower()}
+        return execute([*cmd, *args], **options)
 
     def docker(self, *args, **options):
         return execute(["docker", *args], **options)
@@ -163,8 +190,13 @@ class Window:
             labels = item["Config"]["Labels"]
             role = labels.get("com.docker.compose.service")
             files = labels.get("com.docker.compose.project.config_files", "").split(",")
-            if files != [str(COMPOSE_FILE)] or role not in self.config["services"] or role in found:
+            if files != [str(path) for path in self.files] or role in found:
                 raise RuntimeError("同名项目含未登记容器，停止执行")
+            if role not in self.config["services"]:
+                inactive = {name for names in SUPPLEMENTS.values() for name in names}
+                if self.local and role in inactive and not item["State"]["Running"]:
+                    continue
+                raise RuntimeError("同名项目含未登记或仍在运行的补充组容器，停止执行")
             found[role] = item
         return found
 
@@ -208,7 +240,7 @@ class Window:
         snapshots = receipt["configurationAndSnapshotSha256"]
         names = ("catalog.json", "search.json", "graph.json", "media/manifest.json", "realm.json", "xxl-job.sql")
         files = [(self.assets / name, snapshots["assets/" + name]) for name in names]
-        files.append((COMPOSE_FILE, snapshots["v2/runtime/compose.acceptance.yaml"]))
+        files.extend((path, snapshots[path.relative_to(V2.parent).as_posix()]) for path in self.files)
         web = receipt["web"]
         if "web/index.html" not in web:
             raise ValueError("候选回执没有 Web 入口摘要")
@@ -221,11 +253,28 @@ class Window:
             if not HEX.fullmatch(expected) or not path.is_file() or path.is_symlink() or digest(path) != expected:
                 raise ValueError(f"验收资产与冻结回执不符：{path.name}")
 
-    def preflight(self, *, static=False, require_pass=False):
-        planned, budget, violations = compose_budget(self.config)
+    def preflight(self, *, static=False, require_pass=False, services=None):
+        planned, budget, violations = compose_budget(self.config, self.args.profile)
         for name, network in self.config["networks"].items():
             if name != "access" and not network.get("internal"):
                 violations.append({"check": "privateEgress", "network": name})
+        enabled = set(self.config["services"])
+        if self.local:
+            expected = LOCAL_REQUIRED.union(*(set(SUPPLEMENTS[name]) for name in self.supplements))
+            if enabled != expected:
+                violations.append({"check": "localComposeServices", "missing": sorted(expected - enabled),
+                                   "unexpected": sorted(enabled - expected)})
+            for name, service in self.config["services"].items():
+                if float(service.get("cpus") or 0) <= 0:
+                    violations.append({"check": "composeCpuLimit", "service": name})
+        active = enabled
+        if services is not None and self.local:
+            # 只在分组启动时缩小本次预算，已经运行的同项目容器和实际依赖仍计入。
+            active = self.running_services() | set(services)
+            for name in tuple(active):
+                self.add_dependencies(name, active)
+            budget = sum(planned["services"][name]["memoryLimitBytes"] * planned["services"][name]["replicas"]
+                         for name in active)
         used = set()
         oidc_port = self.port("keycloak")
         if oidc_port in (3306, 18811, 18812, 18813, 18814, 18818, 18820, 18822, 18824, 18825,
@@ -237,10 +286,16 @@ class Window:
                 if published in used or not 1024 <= published <= 65_535 or published == 15173:
                     violations.append({"check": "invalidHostPort", "service": name, "port": published})
                 used.add(published)
-        details = {"compose": planned, "candidateMemoryLimitBytes": budget, "scope": "compose-plan" if static else "linux-host"}
+        active_ports = {int(port["published"]) for name in active
+                        for port in self.config["services"][name].get("ports", [])}
+        details = {"compose": planned, "candidateMemoryLimitBytes": budget, "profile": self.args.profile,
+                   "scope": "compose-plan" if static else "mac-docker" if self.local else "linux-host",
+                   "requiredServices": sorted(LOCAL_REQUIRED if self.local else enabled),
+                   "plannedActiveServices": sorted(active), "supplements": sorted(self.supplements),
+                   "fullScope": active == enabled}
         if not static:
             try:
-                self.host_budget(details, violations, budget, used)
+                self.host_budget(details, violations, budget, active_ports, "elasticsearch" in active)
             except (OSError, subprocess.SubprocessError) as failure:
                 violations.append({"check": "dockerPreflightUnavailable", "errorType": type(failure).__name__})
         details.update(passed=not violations, violations=violations)
@@ -249,19 +304,41 @@ class Window:
             raise RuntimeError("验收预检未通过，未启动目标拓扑")
         return not violations
 
-    def host_budget(self, details, violations, budget, ports):
+    def add_dependencies(self, service, active):
+        for dependency in self.config["services"][service].get("depends_on", {}):
+            if dependency not in active:
+                active.add(dependency)
+                self.add_dependencies(dependency, active)
+
+    def host_budget(self, details, violations, budget, ports, needs_elasticsearch):
         info = json.loads(self.docker("info", "--format", "{{json .}}", capture=True, timeout=20).stdout)
-        reserve = 1792 * 1024 ** 2
+        reserve = (1280 if self.local else 1792) * MIB
+        minimum_cpus = 4 if self.local else 8
         memory = info["MemTotal"]
         cpu = min(info["NCPU"], len(os.sched_getaffinity(0))) if hasattr(os, "sched_getaffinity") else info["NCPU"]
-        details.update(dockerMemoryBytes=memory, dockerCpus=cpu, reserveBytes=reserve)
+        host_architecture = platform.machine().lower()
+        docker_architecture = info["Architecture"]
+        context = self.docker("context", "show", capture=True).stdout.decode().strip()
+        endpoint = self.docker("context", "inspect", context, "--format", "{{.Endpoints.docker.Host}}",
+                               capture=True).stdout.decode().strip()
+        details.update(dockerMemoryBytes=memory, dockerCpus=cpu, reserveBytes=reserve, hostOS=sys.platform,
+                       hostArchitecture=host_architecture, dockerArchitecture=docker_architecture,
+                       dockerContext=context, minimumCpus=minimum_cpus)
         minimum = budget + reserve
         if minimum > memory:
             violations.append({"check": "dockerMemoryLowerBound", "shortfallBytes": minimum - memory})
-        if cpu < 8:
-            violations.append({"check": "dockerCpus", "required": 8, "available": cpu})
-        if sys.platform != "linux":
+        if cpu < minimum_cpus:
+            violations.append({"check": "dockerCpus", "required": minimum_cpus, "available": cpu})
+        if self.local:
+            if sys.platform != "darwin" or host_architecture not in ("arm64", "aarch64"):
+                violations.append({"check": "hostPlatform", "required": "darwin/arm64"})
+            if docker_architecture not in ("arm64", "aarch64"):
+                violations.append({"check": "dockerPlatform", "required": "linux/arm64"})
+        elif sys.platform != "linux":
             violations.append({"check": "hostOS", "required": "linux"})
+        effective_endpoint = endpoint if self.local and os.environ.get("DOCKER_CONTEXT") else os.environ.get("DOCKER_HOST", endpoint)
+        if info["OSType"] != "linux" or not effective_endpoint.startswith("unix://"):
+            violations.append({"check": "localDockerSocket"})
         if violations:
             # 仅候选下界已超限时不采样其他项目的实时容器，避免干扰共享实例。
             details["otherWorkingSetSampled"] = False
@@ -274,26 +351,19 @@ class Window:
         details.update(otherWorkingSetBytes=used, otherWorkingSetSampled=True)
         if minimum + used > memory:
             violations.append({"check": "dockerMemory", "shortfallBytes": minimum + used - memory})
-        context = self.docker("context", "show", capture=True).stdout.decode().strip()
-        endpoint = self.docker("context", "inspect", context, "--format", "{{.Endpoints.docker.Host}}",
-                               capture=True).stdout.decode().strip()
-        if info["OSType"] != "linux" or not os.environ.get("DOCKER_HOST", endpoint).startswith("unix://"):
-            violations.append({"check": "localDockerSocket"})
-        docker_disk = Path(info["DockerRootDir"])
-        sizes = {}
-        for directory in (docker_disk, self.private):
-            try:
-                sizes[str(directory)] = shutil.disk_usage(directory).free
-            except PermissionError:
-                violations.append({"check": "dockerStorageNotReadable", "path": str(directory)})
-        details["freeDiskBytes"] = sizes
-        # 初始窗口预留 100 GiB。镜像建成后仍保留 60 GiB 给混合、对象副本和灾备输出。
-        minimum_disk_gib = 60 if self.runtime.get("ACCEPTANCE_IMAGE_TAG") else 100
-        for directory, free in sizes.items():
-            if free < minimum_disk_gib * 1024 ** 3:
-                violations.append({"check": "disk", "path": directory, "available": free, "requiredGiB": minimum_disk_gib})
-        if not Path("/proc/sys/vm/max_map_count").exists() or int(Path("/proc/sys/vm/max_map_count").read_text()) < 1048576:
-            violations.append({"check": "vm.max_map_count", "minimum": 1048576})
+        if self.local:
+            self.local_disk_and_kernel(details, violations, needs_elasticsearch)
+        else:
+            sizes = {}
+            for directory in (Path(info["DockerRootDir"]), self.private):
+                try:
+                    sizes[str(directory)] = shutil.disk_usage(directory).free
+                except PermissionError:
+                    violations.append({"check": "dockerStorageNotReadable", "path": str(directory)})
+            minimum_disk_gib = 60 if self.runtime.get("ACCEPTANCE_IMAGE_TAG") else 100
+            self.disk_budget(details, violations, sizes, minimum_disk_gib)
+            kernel_setting = Path("/proc/sys/vm/max_map_count")
+            self.check_mmap(violations, int(kernel_setting.read_text()) if kernel_setting.exists() else 0)
         owned_ports = {int(binding["HostPort"]) for row in current.values() if row["State"]["Running"]
                        for bindings in row["NetworkSettings"]["Ports"].values() for binding in bindings or []}
         for port in sorted(ports - owned_ports):
@@ -304,6 +374,38 @@ class Window:
                 except OSError:
                     violations.append({"check": "hostPortOccupied", "port": port})
         self.network_overlap(violations)
+
+    def local_disk_and_kernel(self, details, violations, needs_elasticsearch):
+        sizes = {"macEvidenceFilesystem": shutil.disk_usage(self.private).free}
+        probe = "df -Pk / | awk 'NR == 2 {print $4}'; cat /proc/sys/vm/max_map_count"
+        try:
+            output = self.docker("run", "--rm", "--pull", "never", "--platform", "linux/arm64", "--network", "none",
+                                 "--read-only", "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true",
+                                 "--user", "65534:65534", "--memory", "32m", "--cpus", "0.15", "--entrypoint", "sh",
+                                 LOCAL_PROBE_IMAGE, "-ec", probe, capture=True, timeout=20).stdout
+            available_kib, mmap_count = map(int, output.split())
+        except (ValueError, subprocess.SubprocessError) as failure:
+            violations.append({"check": "localDockerVmProbe", "image": LOCAL_PROBE_IMAGE,
+                               "errorType": type(failure).__name__})
+        else:
+            sizes["dockerVmFilesystem"] = available_kib * 1024
+            details["dockerVmMaxMapCount"] = mmap_count
+            if needs_elasticsearch:
+                self.check_mmap(violations, mmap_count)
+        minimum_disk_gib = 24 if self.runtime.get("ACCEPTANCE_IMAGE_TAG") else 40
+        self.disk_budget(details, violations, sizes, minimum_disk_gib)
+
+    @staticmethod
+    def disk_budget(details, violations, sizes, minimum_disk_gib):
+        details["freeDiskBytes"] = sizes
+        for directory, free in sizes.items():
+            if free < minimum_disk_gib * GIB:
+                violations.append({"check": "disk", "path": directory, "available": free, "requiredGiB": minimum_disk_gib})
+
+    @staticmethod
+    def check_mmap(violations, value):
+        if value < 1048576:
+            violations.append({"check": "vm.max_map_count", "minimum": 1048576, "available": value})
 
     def network_overlap(self, violations):
         planned = [(value["name"], ipaddress.ip_network(value["ipam"]["config"][0]["subnet"]))
@@ -427,10 +529,10 @@ WHERE NOT EXISTS (SELECT 1 FROM xxl_job_group WHERE app_name='bizatlas-v2-projec
         return tuple(definitions)
 
     def configure(self):
-        self.preflight(require_pass=True)
+        self.preflight(require_pass=True, services=self.infra)
         self.require_assets()
         active = {name for name, item in self.guarded_services().items() if item["State"]["Running"]}
-        if active - set(INFRA):
+        if active - set(self.infra):
             raise RuntimeError("配置初始化要求仅启动基础设施，先停止业务容器")
         self.prepare_xxl()
         self.prepare_bucket()
@@ -475,7 +577,9 @@ WHERE NOT EXISTS (SELECT 1 FROM xxl_job_group WHERE app_name='bizatlas-v2-projec
         architecture = {"aarch64": "arm64", "arm64": "arm64", "x86_64": "amd64", "amd64": "amd64"}.get(info["Architecture"])
         if info["OSType"] != "linux" or architecture is None:
             raise ValueError("镜像构建需要 Linux 容器引擎上的 amd64 或 arm64")
-        platform = f"linux/{architecture}"
+        platform_name = f"linux/{architecture}"
+        if self.local and (sys.platform != "darwin" or architecture != "arm64"):
+            raise ValueError("本机制品使用 Apple Silicon 和 Linux/arm64 Docker")
         tools_hash = hashlib.sha256()
         for path in sorted(SUPPORT.iterdir()):
             if path.is_file():
@@ -484,15 +588,16 @@ WHERE NOT EXISTS (SELECT 1 FROM xxl_job_group WHERE app_name='bizatlas-v2-projec
         for path in sorted(jars):
             tools_hash.update(jars[path].encode())
         tag = f"{revision[:12]}-{tools_hash.hexdigest()[:12]}"
+        pulled = self.prepare_dependencies(platform_name)
         built = {}
         with tempfile.TemporaryDirectory(prefix="bizatlas-acceptance-images-") as directory:
             work = Path(directory)
             compile_relay(work)
             shutil.copy(SUPPORT / "launch", work)
             for module in BUILD["SERVICES"]:
-                prepared = BUILD["build_image"](module, platform, artifact_path=candidate / artifact(module))
+                prepared = BUILD["build_image"](module, platform_name, artifact_path=candidate / artifact(module))
                 image = f"bizatlas-v2-acceptance/{module}:{tag}"
-                self.docker("build", "--platform", platform, "-f", str(SUPPORT / "Dockerfile.application"), "-t", image,
+                self.docker("build", "--platform", platform_name, "-f", str(SUPPORT / "Dockerfile.application"), "-t", image,
                             "--build-arg", f"BASE_IMAGE={prepared['image']}", str(work), timeout=600)
                 state = json.loads(self.docker("image", "inspect", image, capture=True).stdout)[0]
                 if state["Config"]["Labels"]["io.bizatlas.artifact-sha256"] != jars[artifact(module)]:
@@ -504,16 +609,10 @@ WHERE NOT EXISTS (SELECT 1 FROM xxl_job_group WHERE app_name='bizatlas-v2-projec
                 archive.extractall(rocket_dir)
             shutil.move(rocket_dir / "rocketmq-all-5.5.1-bin-release", work / "dist")
             shutil.copy(SUPPORT / "start-rocketmq", work)
-            self.docker("build", "--platform", platform, "-f", str(SUPPORT / "Dockerfile.rocketmq"),
+            self.docker("build", "--platform", platform_name, "-f", str(SUPPORT / "Dockerfile.rocketmq"),
                         "-t", "bizatlas-v2-acceptance/rocketmq:5.5.1", str(work), timeout=600)
-        self.docker("build", "--platform", platform, "-t", "bizatlas-v2-acceptance/elasticsearch:9.4.8-smartcn",
+        self.docker("build", "--platform", platform_name, "-t", "bizatlas-v2-acceptance/elasticsearch:9.4.8-smartcn",
                     str(V2 / "elasticsearch"), timeout=900)
-        pulled = {}
-        for image in sorted({spec["image"] for spec in self.config["services"].values()
-                             if not spec["image"].startswith("bizatlas-v2-acceptance/")}):
-            self.docker("pull", "--platform", platform, image, timeout=600)
-            inspected = json.loads(self.docker("image", "inspect", image, capture=True).stdout)[0]
-            pulled[image] = {"id": inspected["Id"], "digests": inspected["RepoDigests"]}
         for component, image in (("rocketmq", "bizatlas-v2-acceptance/rocketmq:5.5.1"),
                                  ("elasticsearch", "bizatlas-v2-acceptance/elasticsearch:9.4.8-smartcn")):
             inspected = json.loads(self.docker("image", "inspect", image, capture=True).stdout)[0]
@@ -524,14 +623,40 @@ WHERE NOT EXISTS (SELECT 1 FROM xxl_job_group WHERE app_name='bizatlas-v2-projec
         manifest.write_text(json.dumps(receipt | {"localImageIds": locked}, indent=2) + "\n")
         manifest.replace(self.freeze_manifest)
         self.save_runtime({"ACCEPTANCE_IMAGE_TAG": tag})
-        self.receipt("images", {"candidate": revision, "platform": platform, "imageTag": tag, "applications": built,
+        self.receipt("images", {"candidate": revision, "profile": self.args.profile, "platform": platform_name,
+                                "imageTag": tag, "applications": built,
                                 "dependencies": pulled, "rocketmqBinarySha512": ROCKET_SHA512})
 
+    def prepare_dependencies(self, platform_name):
+        dependencies = {}
+        if self.local:
+            try:
+                minio = json.loads(self.docker("image", "inspect", LOCAL_MINIO_ID, capture=True).stdout)[0]
+            except subprocess.CalledProcessError as failure:
+                raise ValueError("本机 Docker 缺少已核验的 MinIO ARM64 制品。请按配置说明导入固定上游镜像") from failure
+            if minio["Id"] != LOCAL_MINIO_ID or (minio["Os"], minio["Architecture"]) != ("linux", "arm64"):
+                raise ValueError("MinIO 原始 OCI 配置摘要或架构不匹配")
+            local_image = self.config["services"]["minio"]["image"]
+            self.docker("image", "tag", LOCAL_MINIO_ID, local_image)
+            dependencies[local_image] = {"id": LOCAL_MINIO_ID, "platform": "linux/arm64", "source": "verified-cache"}
+        managed = {spec["image"]: spec.get("platform", platform_name) for spec in self.config["services"].values()
+                   if not spec["image"].startswith("bizatlas-v2-acceptance/")}
+        for image, image_platform in sorted(managed.items()):
+            if self.local and image_platform != platform_name and image != self.config["services"]["xxl-job"]["image"]:
+                raise ValueError("本机 Compose 仅允许已登记的 XXL-JOB Admin 使用 amd64 制品")
+            self.docker("pull", "--platform", image_platform, image, timeout=600)
+            inspected = json.loads(self.docker("image", "inspect", image, capture=True).stdout)[0]
+            actual_platform = f"{inspected['Os']}/{inspected['Architecture']}"
+            if actual_platform != image_platform:
+                raise ValueError("依赖镜像架构与候选验收配置不符")
+            dependencies[image] = {"id": inspected["Id"], "digests": inspected["RepoDigests"], "platform": actual_platform}
+        return dependencies
+
     def up_infra(self):
-        self.preflight(require_pass=True)
+        self.preflight(require_pass=True, services=self.infra)
         self.require_assets()
         self.require_images()
-        self.compose("up", "-d", "--pull", "never", "--wait", "--wait-timeout", "300", *INFRA, timeout=330)
+        self.compose("up", "-d", "--pull", "never", "--wait", "--wait-timeout", "300", *self.infra, timeout=330)
         self.wait_http("minio", "/minio/health/ready")
 
     def require_images(self):
@@ -575,20 +700,21 @@ WHERE NOT EXISTS (SELECT 1 FROM xxl_job_group WHERE app_name='bizatlas-v2-projec
             raise ValueError("浏览器可访问的 Keycloak 发行者回读不匹配")
 
     def up_authority(self):
-        self.preflight(require_pass=True)
+        authority = ("authority", "authority-replica") if "replicas" in self.supplements else ("authority",)
+        self.preflight(require_pass=True, services=IDENTITY_AND_SCHEDULER + authority)
         self.require_assets()
         self.require_images()
         self.start_identity()
         self.compose("up", "-d", "--pull", "never", "--wait", "--wait-timeout", "300",
-                     "authority", "authority-replica", timeout=330)
+                     *authority, timeout=330)
 
     def stop_writes(self):
         running = self.running_services()
-        stopped = sorted(running - set(INFRA))
+        stopped = sorted(running - set(self.infra))
         if stopped:
             self.compose("stop", "--timeout", "40", *stopped, timeout=120)
         remaining = self.running_services()
-        passed = remaining <= set(INFRA)
+        passed = remaining <= set(self.infra)
         self.receipt("stop-writes", {"passed": passed, "project": self.args.project,
                                     "stopped": stopped, "running": sorted(remaining)})
         if not passed:
@@ -598,15 +724,15 @@ WHERE NOT EXISTS (SELECT 1 FROM xxl_job_group WHERE app_name='bizatlas-v2-projec
         return {name for name, item in self.guarded_services().items() if item["State"]["Running"]}
 
     def up_recovery(self):
-        self.preflight(require_pass=True)
+        self.preflight(require_pass=True, services=self.infra + RECOVERY)
         self.require_assets()
         self.require_images()
         if not all(key in self.runtime for key in ("ACCEPTANCE_ES_READ_KEY", "ACCEPTANCE_ES_WRITE_KEY")):
             raise ValueError("请先完成恢复项目的基础设施 configure")
         ready = self.running_services()
-        expected = set(INFRA) | set(RECOVERY)
+        expected = set(self.infra) | set(RECOVERY)
         # 原项目封存后只在恢复项目读精确版本和补投影。日常入口与其他写入方继续停止。
-        if not set(INFRA) <= ready <= expected:
+        if not set(self.infra) <= ready <= expected:
             raise RuntimeError("恢复启动需要完整基建，且业务运行范围仅限恢复子集")
         self.compose("up", "-d", "--pull", "never", "--wait", "--wait-timeout", "300",
                      "keycloak", timeout=330)
@@ -624,7 +750,8 @@ WHERE NOT EXISTS (SELECT 1 FROM xxl_job_group WHERE app_name='bizatlas-v2-projec
         self.require_assets()
         self.require_images()
         containers = self.guarded_services()
-        approved = json.loads(self.freeze_manifest.read_text())["localImageIds"]
+        manifest = json.loads(self.freeze_manifest.read_text())
+        approved = manifest["localImageIds"]
         checks = {}
         for name, service in self.config["services"].items():
             item = containers.get(name)
@@ -639,8 +766,12 @@ WHERE NOT EXISTS (SELECT 1 FROM xxl_job_group WHERE app_name='bizatlas-v2-projec
             else:
                 checks[name] = item["State"].get("Health", {}).get("Status", "unverified")
         passed = all(result == "healthy" for result in checks.values())
-        self.receipt("health", {"passed": passed, "project": self.args.project, "services": checks})
+        details = {"passed": passed, "project": self.args.project, "profile": self.args.profile,
+                   "scope": "mac-docker" if self.local else "linux-host", "candidate": manifest["commit"],
+                   "requiredServices": sorted(LOCAL_REQUIRED if self.local else checks),
+                   "supplements": sorted(self.supplements), "fullScope": True, "services": checks}
         if not passed:
+            self.receipt("health", details)
             raise RuntimeError("全服务健康检查未通过，请核对 health 回执")
         ids = {name: item["Id"] for name, item in containers.items()}
         topology = normalize_roles(ids)
@@ -649,9 +780,11 @@ WHERE NOT EXISTS (SELECT 1 FROM xxl_job_group WHERE app_name='bizatlas-v2-projec
         temporary = path.with_suffix(".new")
         temporary.write_text(json.dumps(topology, indent=2) + "\n")
         temporary.replace(path)
+        details["topologySha256"] = digest(path)
+        self.receipt("health", details)
 
     def seed_projections(self):
-        self.preflight(require_pass=True)
+        self.preflight(require_pass=True, services=("graph", "resource"))
         self.require_assets()
         self.require_images()
         for role, command in (
@@ -681,12 +814,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--env-file", type=Path, required=True)
     parser.add_argument("--project", required=True)
+    parser.add_argument("--profile", choices=("enterprise", "local"), default="enterprise")
+    parser.add_argument("--supplement", action="append", choices=SUPPLEMENTS, default=[],
+                        help="本机窗口可额外启用的分组")
     parser.add_argument("--evidence-dir", type=Path, required=True)
     parser.add_argument("--candidate-dir", type=Path)
     parser.add_argument("--rocketmq-dist", type=Path)
     parser.add_argument("action", choices=("plan", "preflight", "images", "up-infra", "configure", "seed-projections",
                                            "up-authority", "up-recovery", "up", "health", "stop-writes", "stop"))
     args = parser.parse_args()
+    if args.supplement and args.profile != "local":
+        parser.error("--supplement 仅用于本机验收")
     os.umask(0o077)
     for name in tuple(os.environ):
         if name.startswith(("ACCEPTANCE_", "COMPOSE_")):

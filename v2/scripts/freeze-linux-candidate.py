@@ -71,6 +71,7 @@ def bundle(args):
                 raise ValueError(f"{module} 未生成可执行制品")
         jars[path.as_posix()] = sha(target)
     configuration = {"v2/runtime/compose.acceptance.yaml": sha(ROOT / "v2/runtime/compose.acceptance.yaml"),
+                     "v2/runtime/compose.acceptance.local.yaml": sha(ROOT / "v2/runtime/compose.acceptance.local.yaml"),
                      "frontend/package-lock.json": sha(ROOT / "frontend/package-lock.json")}
     for module in MODULES:
         for path in (ROOT / "v2" / module / "src/main/resources").glob("application*.yml"):

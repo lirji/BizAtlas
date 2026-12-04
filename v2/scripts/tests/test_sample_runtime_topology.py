@@ -61,6 +61,25 @@ class ComposePreflightTest(unittest.TestCase):
 
 
 class ResourcePreflightTest(unittest.TestCase):
+    def test_local_scope_keeps_every_business_service_and_both_rocketmq_containers(self):
+        topology = {role: [role] for role in runtime.REQUIRED_BY_SCOPE["local"]}
+        topology["rocketmq"].append("rocketmq-nameserver")
+        with tempfile.TemporaryDirectory() as directory, patch.object(
+                runtime, "docker", side_effect=lambda *args: "\n".join(args[6:])):
+            path = Path(directory) / "topology.json"
+            path.write_text(json.dumps(topology))
+            self.assertEqual(runtime.read_topology(path, scope="local")["rocketmq-nameserver"], ["rocketmq"])
+            with self.assertRaisesRegex(ValueError, "otel"):
+                runtime.read_topology(path)
+            topology["rocketmq"].pop()
+            path.write_text(json.dumps(topology))
+            with self.assertRaisesRegex(ValueError, "两个 RocketMQ"):
+                runtime.read_topology(path, scope="local")
+            del topology["projection-reconciliation"]
+            path.write_text(json.dumps(topology))
+            with self.assertRaisesRegex(ValueError, "projection-reconciliation"):
+                runtime.read_topology(path, scope="local")
+
     def test_plan_reports_both_cpu_and_memory_shortfalls(self):
         stream = io.StringIO()
         metrics = {"other": {"workingSetBytes": 400 * MIB}}
