@@ -239,8 +239,7 @@ public class ContentTasks {
         var target = new Target(input.type(), input.topic(), input.domain());
         var fields = generationFields(input, target);
         byte[] hash = digest(List.of(id, input));
-        var ready = drafts.withWriter(caller, workspace, draftScope -> {
-            var scope = TaskScope.full(draftScope);
+        var ready = drafts.withDraftTaskWriter(caller, workspace, scope -> {
             var row = require(scope, id);
             if (previous(scope, Action.GENERATE, key, hash) != null) return GenerationWork.replayed();
             if (!caller.externalDraftAuthorized()) throw fail(ContentTaskErrorCode.FORBIDDEN);
@@ -254,18 +253,25 @@ public class ContentTasks {
         });
         if (ready.fence() == null) return detail(caller, workspace, id);
         var original = sourceProof(caller, ready.source());
+        if (original != null) {
+            // 助手取证可能等待远端响应，提交材料之前再复核当前任务和两项权限。
+            drafts.withDraftTaskWriter(caller, workspace, scope -> {
+                verifyFence(ready.fence(), scope);
+                matching(require(scope, id), input.revision());
+                return Boolean.TRUE;
+            });
+        }
         // 已关联的会话仍按原权限核验。只有作者本次明确输入并授权的材料进入外部载荷。
         var candidate = generator.generate(caller,
                 new DraftCandidateGenerator.Request(ready.title(), input.type(), input.material(), fields, true));
         var content = checkedCandidate(ready.title(), target, candidate);
         if (original != null && !original.equals(sourceProof(caller, ready.source()))) throw fail(ContentTaskErrorCode.SOURCE_CHANGED);
-        drafts.withWriter(caller, workspace, draftScope -> {
-            var scope = TaskScope.full(draftScope);
+        drafts.withDraftTaskWriter(caller, workspace, scope -> {
             verifyFence(ready.fence(), scope);
             write(scope, id, key, Action.GENERATE, input.revision(), hash, row -> {
                 generationTarget(scope, row, target);
                 String draft = UUID.randomUUID().toString();
-                var saved = drafts.save(caller, workspace, draft, new DraftSaves.Command(0, null, content));
+                var saved = drafts.saveUnbased(scope.identity(), draft, content);
                 var provenance = new Generation(MODEL_PROVIDER, candidate.model(), candidate.digest(), UNVERIFIED_KIND, UNVERIFIED_LEVEL, draft);
                 var result = object(row.result()).put("draftId", draft).put("draftRevision", saved.draft().revision());
                 result.set("generation", json.valueToTree(provenance));

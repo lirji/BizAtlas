@@ -65,9 +65,9 @@ public class DraftSaves {
         return result;
     }
 
-    /** 导入条目的草稿和回执属于同一事务。外层已复核工作空间，条目没有外部基准。 */
-    void saveImported(DraftReadStore.Scope scope, String id, DraftContent content) {
-        persist(scope, id, 0, DraftContentRules.checked(content), null, null);
+    /** 导入及模型候选都没有发行基准。外层已复核作者资格，草稿和业务回执随同一事务提交。 */
+    Detail saveUnbased(DraftReadStore.Scope scope, String id, DraftContent content) {
+        return persist(scope, id, 0, DraftContentRules.checked(content), null, null);
     }
 
     private Detail persist(DraftReadStore.Scope scope, String id, long revision, DraftContent content, Base base, Base authority) {
@@ -122,16 +122,22 @@ public class DraftSaves {
 
     /** 图片和正文共用策略锁，保证失权与工作稿变更按同一顺序处理。 */
     <T> T withWriter(DraftCaller caller, String workspace, Function<DraftReadStore.Scope, T> command) {
-        return withWriter(caller, workspace, DraftAccess.Use.DRAFT, (scope, permission) -> command.apply(scope));
+        return withWriter(caller, workspace, DraftAccess.Use.DRAFT, false, (scope, permission) -> command.apply(scope));
     }
 
     /** 负责人可操作自己的任务。涉及正文的用例另行使用稿件写入围栏。 */
     <T> T withTaskWriter(DraftCaller caller, String workspace, Function<ContentTaskStore.TaskScope, T> command) {
-        return withWriter(caller, workspace, DraftAccess.Use.CONTENT_TASK,
+        return withWriter(caller, workspace, DraftAccess.Use.CONTENT_TASK, false,
                 (scope, permission) -> command.apply(new ContentTaskStore.TaskScope(scope, permission.domains())));
     }
 
-    private <T> T withWriter(DraftCaller caller, String workspace, DraftAccess.Use use,
+    /** 生成草稿同时涉及正文及分域任务。沿两种用途确认权限，仍按任务回执的领域访问任务。 */
+    <T> T withDraftTaskWriter(DraftCaller caller, String workspace, Function<ContentTaskStore.TaskScope, T> command) {
+        return withWriter(caller, workspace, DraftAccess.Use.CONTENT_TASK, true,
+                (scope, permission) -> command.apply(new ContentTaskStore.TaskScope(scope, permission.domains())));
+    }
+
+    private <T> T withWriter(DraftCaller caller, String workspace, DraftAccess.Use use, boolean alsoDraft,
                              BiFunction<DraftReadStore.Scope, DraftAccess.Permission, T> command) {
         byte[] issuingBytes = caller.issuer() == null ? new byte[0] : caller.issuer().getBytes(StandardCharsets.UTF_8);
         byte[] subjectBytes = caller.subject() == null ? new byte[0] : caller.subject().getBytes(StandardCharsets.UTF_8);
@@ -140,12 +146,8 @@ public class DraftSaves {
         }
         var resolved = reads.resolve(issuingBytes, subjectBytes, workspace, access.live());
         // Authority 的网络复核放在事务前，防止外部等待持有本地策略和导入事务的锁。
-        var permission = access.check(caller, resolved, use);
-        switch (permission.decision()) {
-            case FORBIDDEN -> throw new Rejected(Reason.FORBIDDEN);
-            case UNAVAILABLE -> throw new Rejected(Reason.UNAVAILABLE);
-            case ALLOWED -> { /* 事务内继续核对同一本地身份。 */ }
-        }
+        if (alsoDraft) requirePermission(access.check(caller, resolved, DraftAccess.Use.DRAFT));
+        var permission = requirePermission(access.check(caller, resolved, use));
         return Objects.requireNonNull(transaction.execute(status -> {
             writes.lockEpoch();
             var scope = reads.resolve(issuingBytes, subjectBytes, workspace, access.live());
@@ -154,6 +156,14 @@ public class DraftSaves {
             }
             return command.apply(scope, permission);
         }));
+    }
+
+    private static DraftAccess.Permission requirePermission(DraftAccess.Permission permission) {
+        return switch (permission.decision()) {
+            case FORBIDDEN -> throw new Rejected(Reason.FORBIDDEN);
+            case UNAVAILABLE -> throw new Rejected(Reason.UNAVAILABLE);
+            case ALLOWED -> permission;
+        };
     }
 
     static <T> T requireReadable(DraftReads.Read<T> read) {

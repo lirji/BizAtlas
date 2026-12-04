@@ -16,10 +16,6 @@ public interface ContentTaskStore {
 
     /** 领域是 Authority 本次可授予的范围，任务仍只能由所属空间的当前责任人操作。 */
     record TaskScope(DraftReadStore.Scope identity, Set<String> domains) {
-        static TaskScope full(DraftReadStore.Scope identity) {
-            return new TaskScope(identity, Set.of(DraftAccess.ALL_DOMAINS));
-        }
-
         public long workspaceId() { return identity.workspaceId(); }
         public long authorId() { return identity.authorId(); }
         public String workspaceKey() { return identity.workspaceKey(); }

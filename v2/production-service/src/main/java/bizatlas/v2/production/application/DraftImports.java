@@ -170,7 +170,7 @@ public class DraftImports {
                     checked = result(item, State.BLOCKED, Issue.VERSION);
                 } else {
                     // 新草稿不带权威基准，因此只走本地保存并加入此事务。回执失败也将回滚草稿和审计。
-                    saves.saveImported(scope, draft, exchange.draft(card));
+                    saves.saveUnbased(scope, draft, exchange.draft(card));
                     checked = item.withResult(State.IMPORTED.code, null, draft);
                 }
             }
