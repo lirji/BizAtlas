@@ -4,7 +4,15 @@
 
 ## 本地目标验收与签收
 
-现行目标为 MacBook Pro M1 Max 32 GB 与 Docker Desktop 的 `linux/arm64` 必要业务拓扑。独立 Linux、28 容器同时运行、两小时及五万知识容量的原规程和失败回执保留在企业级扩展。当前以真实发行、合理增长样本、30–60 分钟本地混合业务和实际故障恢复判定适用技术。 [调整前后对照及运行方法](CAPACITY_VERIFICATION.md#本地目标环境与容量验收)
+2026-12-04 首轮本机验证使用独立 ARM64 Docker 上下文 `colima-bizatlas-v2-local`，保留 Docker Desktop 及其他项目。原共享引擎实测 4 vCPU、11.67 GiB，其他容器工作集 9.42 GiB，21 个必要服务预检失败。独立引擎实测 4 vCPU、12.64 GiB。MySQL 恢复调优后，必要容器硬限合计 10.59 GiB，另预留 1.25 GiB，资源与隔离预检通过。预检为启动预算证据。
+
+R81 首次恢复在 896 MiB MySQL 发生 OOM，保留独立卷和失败回执。将上限调整至 1,280 MiB，使用 192 MiB Buffer Pool、512 MiB redo 和有界临时表，使用新项目与卷顺序重试。实际 `MySQL 8.4.11` 恢复后通过四域 61 项逐表对账及外键检查，耗时约 114 秒。业务域计数为 Authority 27、Planning 14、Production 18、Assistant 2。构拟截止点正向新增、更新和删除共 3 行，61 项检查通过。同一截止点重放为零变更，反向回退保全 3 条写入并核对 10 项。原 R81 源备份校验通过，V1 的网页、API 和数据库回读 R81。失败见 `.runtime/bizatlas-v2/local-target-acceptance/isolated/evidence/initial.json`，通过证据在同目录层级的 `evidence-retry/`。
+
+XXL-JOB 3.5.0 已通过 7 项 Maven 验证，包括实际 MySQL 的分片领取、租约续办、缩容和旧执行器确认拒绝。实际 Admin 登录、隔离主题及两条 R81 请求入库有回执。双执行器回调及 Broker 对账复验未通过启动时限，投影重建、导入和质量任务的授权执行入口仍待接齐。等级维持 L4。 [按调度分片投递和继续处理](RECONCILIATION_VERIFICATION.md#按调度分片投递和继续处理)
+
+冻结应用候选 `7f972f0` 含十个 JAR 与 35 个 Web 文件。十个 `linux/arm64` 应用镜像均实测 OpenJDK 21.0.13.1，容器内 JAR SHA-256 与冻结清单一致。SmartCN ZIP 与官方 SHA-512 一致。专用 MySQL、Redis、Elasticsearch、Neo4j、RocketMQ NameServer 和 Broker、MinIO、Nacos 已实测就绪，Keycloak 回环发行者已独立回读。实际初始化核对了 Nacos namespace、两个四队列 RocketMQ 主题、对象桶、投影映射与两项暂停的对账作业。主窗口证据为 `isolated/evidence-retry/images-*.json`、`configure-*.json` 和 `isolated/jvm-container-evidence.jsonl`。SmartCN 在线下载和 OCI 解包中断原始日志保留，续建选用同一候选并重新读取容器内实际 JAR。
+
+现行目标为 MacBook Pro M1 Max 32 GB 与本机 Docker 的 `linux/arm64` 必要业务拓扑。独立 Linux、28 容器同时运行、两小时及五万知识容量的原规程和失败回执保留在企业级扩展。当前以真实发行、合理增长样本、30–60 分钟本地混合业务和实际故障恢复判定适用技术。 [调整前后对照及运行方法](CAPACITY_VERIFICATION.md#本地目标环境与容量验收)
 
 每次由主线核对候选 Git、镜像和冻结数据摘要，再按 T1–T4 合并同一证据。优先独立验证 XXL-JOB 的业务接入、分片、重试和续办，再调度本机分组及必要全拓扑。基础健康只证明实际运行，L5 同时需要该技术所服务的真实业务、权限、失败及恢复结果与适用的性能指标。按总账逐行注明已运行的 Compose 项目、服务和角色。涉真实业务、独立评审或模型外发的条件由既有签收入口继续核验。 [逐项矩阵](TECH_STACK.md#剩余技术验收分类) · [业务方签收](PROGRESS_STATE.md#独立验收的业务方操作清单)
 

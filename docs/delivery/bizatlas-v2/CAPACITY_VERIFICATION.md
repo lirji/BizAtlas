@@ -88,6 +88,8 @@ runtime --supplement observability plan
 
 全拓扑预检通过后，用同一配置执行镜像读取及构建、基础依赖启动、R81 隔离快照恢复、投影及身份配置、必要服务启动、就绪和业务回读。应用运行时的 CPU 分配、JVM 堆、连接数和缓存限额以实际 Compose 和容器探针为证。业务路径依赖均在清单中点名。先运行具代表性的同候选角色与故障用例，再进入稳态。 [运行和回退命令](#分域追平写入保全与目标启动)
 
+本地 Docker 上下文已有可信依赖时，可在 `runtime images` 增加 `--reuse-dependencies`，按精确引用、镜像架构和摘要登记复用来源。MinIO ARM64 使用启动器登记的固定上游 OCI 配置摘要校验。只提供 amd64 的 XXL-JOB Admin 3.5.0 使用固定摘要制品，由本机 Docker 提供兼容执行。SmartCN 拉取受阻时，可用 `--smartcn-dist` 提供官方 9.4.8 ZIP，构建前核 SHA-512。 [SmartCN 官方摘要](https://artifacts.elastic.co/downloads/elasticsearch-plugins/analysis-smartcn/analysis-smartcn-9.4.8.zip.sha512)
+
 ### 本地稳态、规模及恢复
 
 1. **真实规模与增长。** R81 的目录基线为 2,327 张卡。对当期发布重新读取真实快照、数据库行数、历史版本、关系、对象数和字节摘要。真实全量用于权限、版本、召回和正式候选对照。增长档以覆盖约 1.5 倍的有效知识项为目标，用独立引用和有效版本补足。R81 对应基线至少 3,491 项。同步记录历史深度、文档字节、媒体和投影规模，以及哪些路径使用了简化数据。小型对账种子和引擎直连样本各记各自的分母。
