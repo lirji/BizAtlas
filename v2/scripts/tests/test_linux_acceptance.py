@@ -27,6 +27,12 @@ class RocketRouteTest(unittest.TestCase):
 
 
 class ReadinessProbeTest(unittest.TestCase):
+    def test_local_start_groups_cover_all_applications_including_web(self):
+        groups = RUNTIME["LOCAL_START_GROUPS"]
+        ordered = [name for group in groups for name in group]
+        self.assertCountEqual(ordered, RUNTIME["APPLICATIONS"])
+        self.assertEqual(groups[-1], ("gateway", "web"))
+
     def test_local_forwarder_may_close_connection_before_service_is_ready(self):
         window = WINDOW.__new__(WINDOW)
         with patch.object(window, "port", return_value=28819), \

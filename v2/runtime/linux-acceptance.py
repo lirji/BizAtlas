@@ -57,6 +57,8 @@ INFRA = STORAGE + SUPPLEMENTS["observability"]
 RECOVERY = ("keycloak", "authority", "catalog", "search", "graph", "resource")
 APPLICATIONS = ("gateway", "catalog", "authority", "search", "graph", "resource", "assistant", "planning",
                 "production", "projection-reconciliation", "web")
+LOCAL_START_GROUPS = (("authority", "catalog", "planning"), ("search", "graph", "resource"),
+                      ("assistant", "production"), ("projection-reconciliation",), ("gateway", "web"))
 IDENTITY_AND_SCHEDULER = ("keycloak", "xxl-job")
 LOCAL_REQUIRED = set(STORAGE + APPLICATIONS + IDENTITY_AND_SCHEDULER)
 MIB = 1024 ** 2
@@ -780,9 +782,9 @@ WHERE g.app_name='{XXL_GROUP}' AND g.address_type=1 AND g.address_list='{XXL_ADD
                                               for image, content in zip(images, actual)):
             raise ValueError("当前本地镜像与冻结的 OCI 镜像身份不匹配")
 
-    def wait_http(self, service, path):
+    def wait_http(self, service, path, attempts=40):
         latest = None
-        for _ in range(40):
+        for _ in range(attempts):
             try:
                 return local_http(self.port(service), path)
             except (URLError, ConnectionError, TimeoutError) as failure:
@@ -797,12 +799,23 @@ WHERE g.app_name='{XXL_GROUP}' AND g.address_type=1 AND g.address_list='{XXL_ADD
         if not all(key in self.runtime for key in ("ACCEPTANCE_ES_READ_KEY", "ACCEPTANCE_ES_WRITE_KEY")):
             raise ValueError("请先准备目标索引凭据")
         self.start_identity()
-        self.compose("up", "-d", "--pull", "never", "--wait", "--wait-timeout", "400", timeout=430)
+        if self.local:
+            # 冷启动错开 JVM 和 JDBC 建连峰值，稳态与健康核验仍使用完整必要拓扑。
+            replicas = tuple(name for name in SUPPLEMENTS["replicas"] if name in self.config["services"])
+            for group in (*LOCAL_START_GROUPS, replicas):
+                if group:
+                    self.compose("up", "-d", "--pull", "never", "--wait", "--wait-timeout", "300", *group,
+                                 timeout=330)
+        else:
+            self.compose("up", "-d", "--pull", "never", "--wait", "--wait-timeout", "400", timeout=430)
         self.health()
 
     def start_identity(self):
         self.compose("up", "-d", "--pull", "never", "--wait", "--wait-timeout", "300", "keycloak", "xxl-job", timeout=330)
         self.require_issuer()
+        if self.local:
+            # 官方 amd64 Admin 在本机模拟冷启需要等待实际 HTTP，就绪前暂缓执行器注册。
+            self.wait_http("xxl-job", "/auth/login", attempts=120)
 
     def require_issuer(self):
         metadata = json.loads(self.wait_http("keycloak", "/realms/bizatlas-v2/.well-known/openid-configuration"))
