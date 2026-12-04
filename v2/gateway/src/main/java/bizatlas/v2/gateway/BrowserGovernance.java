@@ -9,7 +9,13 @@ import java.util.Set;
 import java.util.concurrent.TimeoutException;
 import java.util.function.Function;
 
+import bizatlas.contract.error.ValidationException;
+import io.github.resilience4j.bulkhead.Bulkhead;
+import io.github.resilience4j.bulkhead.BulkheadConfig;
+import io.github.resilience4j.bulkhead.BulkheadFullException;
+import io.github.resilience4j.reactor.bulkhead.operator.BulkheadOperator;
 import io.micrometer.observation.ObservationRegistry;
+import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Profile;
@@ -75,18 +81,27 @@ class BrowserGovernance {
     private static final int BODY_LIMIT = 4 * 1024 * 1024;
     private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(15);
     private static final Duration TASK_GENERATION_TIMEOUT = Duration.ofSeconds(62);
+    private static final int MAX_CONFIGURED_GENERATION_CONCURRENCY = 32;
+    private static final String GENERATION_BULKHEAD = "governance-draft-generation";
     private static final Set<Integer> OUTCOMES = Set.of(400, 401, 403, 404, 409, 413, 415, 422, 429, 503);
     private final BrowserPreview browser;
     private final WebClient production;
     private final WebClient authority;
+    private final Bulkhead generation;
 
     BrowserGovernance(BrowserPreview browser, ObservationRegistry observations,
                       @Value("${bizatlas.gateway.production-origin}") URI production,
-                      @Value("${bizatlas.gateway.authority-origin}") URI authority) {
+                      @Value("${bizatlas.gateway.authority-origin}") URI authority,
+                      @Value("${bizatlas.gateway.governance-generation-concurrency}") int generationConcurrency) {
+        if (generationConcurrency < 1 || generationConcurrency > MAX_CONFIGURED_GENERATION_CONCURRENCY) {
+            throw new ValidationException(GatewayErrorCode.GOVERNANCE_GENERATION_CONCURRENCY_INVALID);
+        }
         this.browser = browser;
         var client = WebClient.builder().observationRegistry(observations);
         this.production = client.clone().baseUrl(ReferenceReadRoutes.loopback(production).toString()).build();
         this.authority = client.baseUrl(ReferenceReadRoutes.loopback(authority).toString()).build();
+        generation = Bulkhead.of(GENERATION_BULKHEAD, BulkheadConfig.custom()
+                .maxConcurrentCalls(generationConcurrency).maxWaitDuration(Duration.ZERO).build());
     }
 
     @GetMapping("/draft-catalog")
@@ -212,11 +227,12 @@ class BrowserGovernance {
         return writeProduction(exchange, user, HttpMethod.POST, TASKS + "/{taskId}/{action}", key, null, taskId, action);
     }
 
-    /** DeepSeek 起草有专用等待预算，常规工作台请求继续使用交互预算。 */
+    /** 长耗时起草使用专用在途预算，普通工作台操作保留独立处理能力。 */
     @PostMapping(path = TASK_GENERATE, consumes = MediaType.APPLICATION_JSON_VALUE)
     Mono<Void> taskGenerate(ServerWebExchange exchange, OAuth2AuthenticationToken user, @PathVariable long taskId,
                             @RequestHeader(IDEMPOTENCY_KEY) String key) {
-        return writeProduction(exchange, user, HttpMethod.POST, TASKS + "/{taskId}/generate", key, null, TASK_GENERATION_TIMEOUT, taskId);
+        return writeProduction(exchange, user, HttpMethod.POST, TASKS + "/{taskId}/generate", key, null,
+                TASK_GENERATION_TIMEOUT, generation, taskId);
     }
 
     @GetMapping(BATCH)
@@ -277,16 +293,16 @@ class BrowserGovernance {
 
     private Mono<Void> writeProduction(ServerWebExchange exchange, OAuth2AuthenticationToken user, HttpMethod method,
                                        String path, String key, String etag, Object... variables) {
-        return writeProduction(exchange, user, method, path, key, etag, REQUEST_TIMEOUT, variables);
+        return writeProduction(exchange, user, method, path, key, etag, REQUEST_TIMEOUT, null, variables);
     }
 
     private Mono<Void> writeProduction(ServerWebExchange exchange, OAuth2AuthenticationToken user, HttpMethod method,
-                                       String path, String key, String etag, Duration timeout, Object... variables) {
+                                       String path, String key, String etag, Duration timeout, @Nullable Bulkhead bulkhead, Object... variables) {
         var request = production.method(method).uri(productionPath(exchange, path, variables));
         var type = exchange.getRequest().getHeaders().getContentType();
         if (type != null) request.contentType(type);
         if (etag != null) request.header(HttpHeaders.IF_MATCH, etag);
-        return forward(exchange, user, request, key, exchange.getRequest().getBody(), true, timeout)
+        return forward(exchange, user, request, key, exchange.getRequest().getBody(), true, timeout, bulkhead)
                 .onErrorResume(DataBufferLimitException.class, failure -> empty(exchange.getResponse(), HttpStatus.PAYLOAD_TOO_LARGE));
     }
 
@@ -330,37 +346,46 @@ class BrowserGovernance {
 
     private Mono<Void> forward(ServerWebExchange exchange, OAuth2AuthenticationToken user, WebClient.RequestHeadersSpec<?> request,
                                String key, Flux<DataBuffer> input, boolean exchangeImport) {
-        return forward(exchange, user, request, key, input, exchangeImport, REQUEST_TIMEOUT);
+        return forward(exchange, user, request, key, input, exchangeImport, REQUEST_TIMEOUT, null);
     }
 
     private Mono<Void> forward(ServerWebExchange exchange, OAuth2AuthenticationToken user, WebClient.RequestHeadersSpec<?> request,
-                               String key, Flux<DataBuffer> input, boolean exchangeImport, Duration timeout) {
+                               String key, Flux<DataBuffer> input, boolean exchangeImport, Duration timeout, @Nullable Bulkhead bulkhead) {
         var response = exchange.getResponse();
         response.getHeaders().setCacheControl(CacheControl.noStore());
         return browser.access(user, exchange).switchIfEmpty(Mono.defer(() -> {
             response.setStatusCode(HttpStatus.UNAUTHORIZED);
             return Mono.empty();
         })).flatMap(token -> {
-            request.headers(headers -> {
-                headers.setBearerAuth(token);
-                if (key != null) headers.set(IDEMPOTENCY_KEY, key);
-            });
-            if (input == null) {
-                return relay(request, response, exchangeImport, timeout);
-            }
-            return DataBufferUtils.join(input, BODY_LIMIT).map(buffer -> {
-                try {
-                    byte[] bytes = new byte[buffer.readableByteCount()];
-                    buffer.read(bytes);
-                    return bytes;
-                } finally {
-                    DataBufferUtils.release(buffer);
-                }
-            }).defaultIfEmpty(new byte[0]).flatMap(body ->
-                    relay(((WebClient.RequestBodySpec) request).bodyValue(body), response, exchangeImport, timeout));
+            // 已核对当前浏览器凭据。取得起草槽位后才读取正文或连接下游。
+            Mono<Void> send = Mono.defer(() -> relayAuthorized(token, request, response, key, input, exchangeImport, timeout));
+            // 读取起草正文也计入总时限，客户端中断或慢上传不会无限占用专用槽位。
+            return bulkhead == null ? send : send.timeout(timeout).transformDeferred(BulkheadOperator.of(bulkhead));
         }).onErrorResume(failure -> !response.isCommitted()
-                        && (failure instanceof TimeoutException || failure instanceof WebClientRequestException),
+                        && (failure instanceof TimeoutException || failure instanceof WebClientRequestException
+                            || failure instanceof BulkheadFullException),
                 failure -> empty(response, HttpStatus.SERVICE_UNAVAILABLE));
+    }
+
+    private Mono<Void> relayAuthorized(String token, WebClient.RequestHeadersSpec<?> request, ServerHttpResponse response,
+                                       String key, Flux<DataBuffer> input, boolean exchangeImport, Duration timeout) {
+        request.headers(headers -> {
+            headers.setBearerAuth(token);
+            if (key != null) headers.set(IDEMPOTENCY_KEY, key);
+        });
+        if (input == null) {
+            return relay(request, response, exchangeImport, timeout);
+        }
+        return DataBufferUtils.join(input, BODY_LIMIT).map(buffer -> {
+            try {
+                byte[] bytes = new byte[buffer.readableByteCount()];
+                buffer.read(bytes);
+                return bytes;
+            } finally {
+                DataBufferUtils.release(buffer);
+            }
+        }).defaultIfEmpty(new byte[0]).flatMap(body ->
+                relay(((WebClient.RequestBodySpec) request).bodyValue(body), response, exchangeImport, timeout));
     }
 
     /** 导入界面需要定位稳定错误，其他业务继续保留既有响应策略。 */

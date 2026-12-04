@@ -51,6 +51,7 @@ spring:
                     bucket4j-rate-limiter.refillPeriod: ${BIZATLAS_V2_CATALOG_RATE_PERIOD:1s}
 bizatlas:
   gateway:
+    governance-generation-concurrency: ${BIZATLAS_V2_GOVERNANCE_GENERATION_CONCURRENCY:4}
     web-governance-enabled: ${BIZATLAS_V2_WEB_GOVERNANCE_ENABLED:false}
     web-reading-enabled: ${BIZATLAS_V2_WEB_READING_ENABLED:false}
     web-account-enabled: ${BIZATLAS_V2_WEB_ACCOUNT_ENABLED:false}
