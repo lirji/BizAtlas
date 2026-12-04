@@ -125,6 +125,25 @@ class GovernanceEvidenceTest(unittest.TestCase):
         self.assertFalse(result["caughtUpAtObservation"])
         self.assertEqual(33, result["watermarks"]["withdraw"]["common"][1]["nextOffset"])
 
+    def test_final_tail_proof_uses_relevant_events_even_when_raw_offsets_differ(self):
+        result = GOVERNANCE["common_positions"](BrokerProjectionFixture("withdraw", graph_offset=33))
+        self.assertFalse(result["caughtUpAtObservation"])
+        checks = []
+        def verify(_, event, allow_superseded=False):
+            checks.append((event, allow_superseded))
+            return {"state": "passed"}
+
+        statements = SimpleNamespace(mysql=lambda _: f"0\n{PUBLISHED}\t{EVENT_ID}\n{WITHDRAWN}\t{WITHDRAWAL_ID}")
+        with patch.dict(GOVERNANCE["verify_tail"].__globals__, {"verify_event": verify}):
+            GOVERNANCE["verify_tail"](statements, result)
+            self.assertEqual([(EVENT_ID, True), (WITHDRAWAL_ID, False)], checks)
+            self.assertTrue(result["relevantEventsCaughtUp"])
+            self.assertFalse(result["caughtUpAtObservation"])
+            statements.mysql = lambda _: "1"
+            with self.assertRaisesRegex(ValueError, "未确认"):
+                GOVERNANCE["verify_tail"](statements, result)
+            self.assertFalse(result["relevantEventsCaughtUp"])
+
     def test_checkpoint_rejects_pending_outbox_instead_of_dropping_rows(self):
         with self.assertRaisesRegex(ValueError, "待发送"):
             GOVERNANCE["seal_events"](RecoveryFixture(pending=True))

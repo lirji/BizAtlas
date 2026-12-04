@@ -418,6 +418,24 @@ def common_positions(topology):
     return {"state": "observed", "topic": TOPIC, "caughtUpAtObservation": caught_up, "watermarks": groups}
 
 
+def verify_tail(topology, result):
+    database = DATABASES[0] + ".governance_outbox"
+    kinds = ",".join(f"'{event_type}'" for event_type in EVENT_TYPES.values())
+    rows = topology.mysql(f"SELECT COUNT(*) FROM {database} WHERE published_at IS NULL;"
+                          f"SELECT event_type,event_id FROM (SELECT event_type,event_id,ROW_NUMBER() OVER "
+                          f"(PARTITION BY event_type ORDER BY policy_epoch DESC,event_id) AS topic_rank "
+                          f"FROM {database} WHERE published_at IS NOT NULL AND event_type IN ({kinds})) AS confirmed "
+                          "WHERE topic_rank=1 ORDER BY event_type;").splitlines()
+    result["pendingOutbox"] = int(rows[0])
+    result["relevantEventsCaughtUp"] = False
+    require(result["pendingOutbox"] == 0, "权威出箱尚有未确认事件")
+    entries = dict(line.split("\t") for line in rows[1:])
+    require(set(entries) == set(EVENT_TYPES.values()), "缺少发布或撤回的最终业务事件")
+    result["relevantTail"] = [verify_event(topology, event_id, allow_superseded=event_type == EVENT_TYPES["publish"])
+                              for event_type, event_id in entries.items()]
+    result["relevantEventsCaughtUp"] = True
+
+
 def workflow(args, topology, result):
     config = load_config(args.config)
     topology.check_port("keycloak", 8080, config["issuer"].removesuffix("/realms/" + REALM))
@@ -690,6 +708,7 @@ def parse_args():
     parser.add_argument("--domain", default="domain.shop")
     parser.add_argument("--run-id", type=UUID)
     parser.add_argument("--event-id", type=UUID)
+    parser.add_argument("--verify-tail", action="store_true", help="停写后按原事件核对两个带标签消费组，保留物理队列观测")
     parser.add_argument("--checkpoint", type=Path)
     parser.add_argument("--checkpoint-sha256")
     parser.add_argument("--output", type=Path)
@@ -702,6 +721,8 @@ def parse_args():
         parser.error("运行阶段需要 --env-file")
     if args.phase == "monitor" and not args.event_id:
         parser.error("单事件监控需要 --event-id")
+    if args.verify_tail and args.phase != "positions":
+        parser.error("--verify-tail 仅用于 positions")
     if args.phase == "round" and not (args.run_id and args.output):
         parser.error("每轮治理需要独立的 --run-id 和 --output")
     if args.phase in ("cache-failure", "seal-events", "restore-events") and not args.output:
@@ -743,7 +764,10 @@ def main():
                 restore_events(args, topology, result)
             else:
                 result.update(common_positions(topology))
+                if args.verify_tail:
+                    verify_tail(topology, result)
     except (KeyboardInterrupt, OSError, ValueError, KeyError, TypeError, IndexError, subprocess.SubprocessError) as failure:
+        result["state"] = "failed"
         result["error"] = (str(failure) if isinstance(failure, (ValueError, KeyError, IndexError, TypeError))
                            else type(failure).__name__)
     if args.output:
