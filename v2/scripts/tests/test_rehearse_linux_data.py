@@ -29,7 +29,17 @@ class DataRehearsalTest(unittest.TestCase):
         self.assertNotEqual(first, digest(io.BytesIO(DDL + row(b"1") + row(b"1"))))
         self.assertNotEqual(first, digest(io.BytesIO(DDL + row(b"1"))))
 
-    def test_rejects_unregistered_names_and_undelared_dump_tables(self):
+    def test_dump_digest_normalizes_only_charset_implied_by_the_same_collation(self):
+        compact = b"  `label` varchar(20) COLLATE utf8mb4_0900_as_cs DEFAULT NULL,\n"
+        expanded = compact.replace(b"COLLATE", b"CHARACTER SET utf8mb4 COLLATE")
+        source = DDL.replace(b"  `id`", compact + b"  `id`")
+        restored = source.replace(compact, expanded)
+        digest = DATA["dump_digest"]
+        self.assertEqual(digest(io.BytesIO(source)), digest(io.BytesIO(restored)))
+        self.assertNotEqual(digest(io.BytesIO(source)),
+                            digest(io.BytesIO(restored.replace(b"0900_as_cs", b"0900_ai_ci"))))
+
+    def test_rejects_unregistered_names_and_undeclared_dump_tables(self):
         with self.assertRaises(ValueError):
             DATA["ident"]("x`; DROP TABLE project;")
         with self.assertRaises(ValueError):

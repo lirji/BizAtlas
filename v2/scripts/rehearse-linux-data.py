@@ -50,6 +50,7 @@ REVERSE = {PLANNING: PLANNING_WRITES, PRODUCTION: (*PRODUCTION_WRITES, "audit_ev
 SHAPE = set().union(*R81.values(), {"flyway_schema_history"})
 CREATE_TABLE = re.compile(rb"^CREATE TABLE `([a-zA-Z0-9_]+)` ")
 INSERT_ROW = re.compile(rb"^INSERT INTO `([a-zA-Z0-9_]+)` VALUES ")
+REDUNDANT_CHARSET = re.compile(rb"^(  `[^`]+` [^'\n]+? )CHARACTER SET ([a-z0-9]+) (?=COLLATE \2_)")
 MAX_SQL_BYTES = 32 * 1024**3
 CHANGE_GUARD_SQL = ("CREATE TEMPORARY TABLE change_guard (valid BOOL COMMENT '当前事务对账断言' CHECK(valid=1)) "
                     "ENGINE=InnoDB COMMENT='隔离迁移事务断言'")
@@ -222,7 +223,8 @@ def dump_digest(stream):
             ddl = hashlib.sha256()
             tables[name] = ddl, []
         if ddl is not None:
-            ddl.update(line)
+            # 相同显式排序规则已经限定字符集。MySQL 重建列时可能展开原始定义中的冗余字符集。
+            ddl.update(REDUNDANT_CHARSET.sub(rb"\1", line))
             if line.rstrip().endswith(b";"):
                 ddl = None
             continue
