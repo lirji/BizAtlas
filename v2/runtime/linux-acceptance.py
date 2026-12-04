@@ -35,6 +35,14 @@ SAMPLE = runpy.run_path(str(V2 / "scripts" / "sample-runtime-topology.py"))
 BUILD = runpy.run_path(str(V2 / "scripts" / "build-runtime-image.py"))
 ROCKET_SHA512 = "21555d9bd79792ac89f246566f19f58e300784c59b96289fd0c74db14787861081fb60ebb95cf541bf20a3e508bf3b70feb9596ea3ba6dc5dc88fa6081f00577"
 XXL_SHA256 = "0ab12dbda74de586dd71a044f52136ae17ebfcde82ee8e5693a689a34f56b600"
+XXL_GROUP = "bizatlas-v2-projection-reconciliation"
+XXL_ADDRESS = "http://projection-reconciliation:29886/"
+XXL_DEFAULT_DATA = "-- ================== for default data =================="
+XXL_FACTORY_PASSWORD_SHA256 = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92"
+XXL_JOBS = (
+    ("referenceReconciliationDispatch", "投影对账请求投递", "SHARDING_BROADCAST", 18),
+    ("referenceReconciliationConsume", "投影对账事件消费", "FIRST", 20),
+)
 PROJECT = re.compile(r"bizatlas-v2-acceptance(?:-[a-z0-9]{1,18})?")
 HEX = re.compile(r"[0-9a-f]{64}")
 SECRET = re.compile(r"[A-Za-z0-9_-]{24,128}")
@@ -424,7 +432,7 @@ class Window:
 
     def mysql(self, sql):
         return self.compose("exec", "-T", "mysql", "sh", "-ec",
-                            'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" exec mysql -uroot -B -N bizatlas_v2_xxl_job',
+                            'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" exec mysql -uroot -B -N --default-character-set=utf8mb4 bizatlas_v2_xxl_job',
                             data=sql.encode(), capture=True).stdout.decode()
 
     def es(self, path, method="GET", data=None):
@@ -441,28 +449,58 @@ class Window:
         return result["encoded"]
 
     def prepare_xxl(self):
-        tables = self.mysql("SHOW TABLES;").splitlines()
+        tables = set(self.mysql("SHOW TABLES;").splitlines())
         if not tables:
             file = self.assets / "xxl-job.sql"
             if digest(file) != XXL_SHA256:
                 raise ValueError("xxl-job.sql 与上游 3.5.0 固定摘要不符")
-            ddl = "\n".join(line for line in file.read_text().splitlines()
+            schema, marker, _ = file.read_text().partition(XXL_DEFAULT_DATA)
+            if not marker:
+                raise ValueError("上游 SQL 缺少可独立初始化的表定义")
+            # 仅导入已验签的表结构，隔离库不加入供应商示例、默认口令或 Ollama 作业。
+            ddl = "\n".join(line for line in schema.splitlines()
                             if not line.startswith(("CREATE DATABASE", "USE ")))
             self.mysql(ddl)
-        elif "xxl_job_info" not in tables or "xxl_job_group" not in tables:
+        elif not {"xxl_job_info", "xxl_job_group", "xxl_job_user", "xxl_job_lock"} <= tables:
             raise ValueError("调度库中发现部分初始化内容，请核对恢复件")
-        elif self.mysql("SELECT 1 FROM xxl_job_group WHERE app_name='bizatlas-v2-projection-reconciliation' "
-                        "AND address_type=1 AND address_list='http://projection-reconciliation:29886/';").strip() == "1":
-            # 灾备回灌的调度配置已保留同名服务发现路径，保持原审批及后台用户历史。
-            return
         password = hashlib.sha256(self.values["ACCEPTANCE_XXL_ADMIN_PASSWORD"].encode()).hexdigest()
         token = self.values["ACCEPTANCE_XXL_ACCESS_TOKEN"]
-        self.mysql(f"""
-UPDATE xxl_job_user SET password='{password}' WHERE username='admin';
+        # 该初始化事务只在应用和调度未启动时执行，保留恢复库既有凭据、作业和日志。
+        registration = [f"""
+START TRANSACTION;
+INSERT INTO xxl_job_user(username,password,role,permission)
+SELECT 'admin','{password}',1,NULL
+WHERE NOT EXISTS (SELECT 1 FROM xxl_job_user WHERE username='admin');
+UPDATE xxl_job_user SET password='{password}' WHERE username='admin' AND password='{XXL_FACTORY_PASSWORD_SHA256}';
+INSERT INTO xxl_job_lock(lock_name)
+SELECT 'schedule_lock' WHERE NOT EXISTS (SELECT 1 FROM xxl_job_lock WHERE lock_name='schedule_lock');
 INSERT INTO xxl_job_group(app_name,name,address_type,address_list,access_token,update_time)
-SELECT 'bizatlas-v2-projection-reconciliation','BizAtlas V2',1,'http://projection-reconciliation:29886/','{token}',now()
-WHERE NOT EXISTS (SELECT 1 FROM xxl_job_group WHERE app_name='bizatlas-v2-projection-reconciliation');
+SELECT '{XXL_GROUP}','BizAtlas V2',1,'{XXL_ADDRESS}','{token}',NOW()
+WHERE NOT EXISTS (SELECT 1 FROM xxl_job_group WHERE app_name='{XXL_GROUP}');
+"""]
+        for handler, name, route, timeout in XXL_JOBS:
+            registration.append(f"""
+INSERT INTO xxl_job_info(job_group,name,author,schedule_type,schedule_conf,misfire_strategy,executor_route_strategy,
+                         executor_handler,executor_param,executor_block_strategy,executor_timeout,executor_fail_retry_count,
+                         glue_type,glue_source,glue_updatetime,trigger_status,add_time,update_time)
+SELECT g.id,'{name}','BizAtlas','NONE','','DO_NOTHING','{route}','{handler}','','DISCARD_LATER',{timeout},0,
+       'BEAN','',NOW(),0,NOW(),NOW() FROM xxl_job_group g
+WHERE g.app_name='{XXL_GROUP}' AND g.address_type=1 AND g.address_list='{XXL_ADDRESS}'
+  AND NOT EXISTS (SELECT 1 FROM xxl_job_info j WHERE j.job_group=g.id AND j.executor_handler='{handler}');
 """)
+        self.mysql("".join(registration) + "COMMIT;")
+        names = ",".join(f"'{handler}'" for handler, *_ in XXL_JOBS)
+        jobs = self.mysql(f"""
+SELECT j.executor_handler,j.id,j.schedule_type,j.trigger_status,j.executor_route_strategy
+FROM xxl_job_info j JOIN xxl_job_group g ON g.id=j.job_group
+WHERE g.app_name='{XXL_GROUP}' AND g.address_type=1 AND g.address_list='{XXL_ADDRESS}'
+  AND j.glue_type='BEAN' AND j.executor_handler IN ({names}) ORDER BY j.executor_handler;
+""")
+        rows = [line.split("\t") for line in jobs.splitlines()]
+        if [row[0] for row in rows] != sorted(job[0] for job in XXL_JOBS):
+            raise ValueError("已登记的对账执行器或作业与当前隔离验收范围不符")
+        return [{"handler": handler, "id": int(job_id), "schedule": schedule, "active": status == "1", "route": route}
+                for handler, job_id, schedule, status, route in rows]
 
     def prepare_nacos(self):
         password = self.values["ACCEPTANCE_NACOS_ADMIN_PASSWORD"]
@@ -534,7 +572,7 @@ WHERE NOT EXISTS (SELECT 1 FROM xxl_job_group WHERE app_name='bizatlas-v2-projec
         active = {name for name, item in self.guarded_services().items() if item["State"]["Running"]}
         if active - set(self.infra):
             raise RuntimeError("配置初始化要求仅启动基础设施，先停止业务容器")
-        self.prepare_xxl()
+        jobs = self.prepare_xxl()
         self.prepare_bucket()
         self.prepare_nacos()
         for topic in TOPICS:
@@ -549,7 +587,7 @@ WHERE NOT EXISTS (SELECT 1 FROM xxl_job_group WHERE app_name='bizatlas-v2-projec
             read = self.get_index_key("bizatlas-acceptance-read", ["read", "view_index_metadata"], names)
             write = self.get_index_key("bizatlas-acceptance-projection", ["read", "write"], projections)
             self.save_runtime({"ACCEPTANCE_ES_READ_KEY": read, "ACCEPTANCE_ES_WRITE_KEY": write})
-        self.receipt("configure", {"passed": True, "scheduler": True, "bucket": True, "namespace": True,
+        self.receipt("configure", {"passed": True, "scheduler": True, "schedulerJobs": jobs, "bucket": True, "namespace": True,
                                    "topics": list(TOPICS), "projectionIndices": list(projections)})
 
     def mqadmin(self, command, *options):
