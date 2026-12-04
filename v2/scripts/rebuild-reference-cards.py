@@ -2,6 +2,7 @@
 
 import argparse
 import hashlib
+from importlib import import_module
 import json
 import os
 import re
@@ -22,14 +23,14 @@ MAX_RELEASE_BYTES = 64 * 1024 * 1024
 
 
 class Authority:
-    def __init__(self, origin, sequence):
+    def __init__(self, origin, sequence, token=None):
         parsed = urlsplit(origin)
         if (parsed.scheme != "http" or parsed.hostname != "127.0.0.1" or not parsed.port
                 or parsed.username or parsed.password or parsed.path not in ("", "/") or parsed.query or parsed.fragment):
             raise ValueError("全文回填只从已配置的本机权威读取")
         self.url = f"{origin.rstrip('/')}/api/v2/knowledge/reference/releases/{sequence}/search-documents"
         self.sequence = sequence
-        self.token = os.environ["BIZATLAS_V2_SEARCH_REBUILD_BEARER"]
+        self.token = token if token is not None else os.environ["BIZATLAS_V2_SEARCH_REBUILD_BEARER"]
         self.opener = build_opener(NoRedirect())
 
     def page(self, after=None, epoch=None):
@@ -120,14 +121,29 @@ def main():
     parser.add_argument("--namespace", required=True)
     parser.add_argument("--sequence", required=True, type=int)
     parser.add_argument("--expected", required=True, type=int)
+    parser.add_argument("--compose-project", help="指定独立 Linux 验收项目")
+    parser.add_argument("--env-file", type=Path, help="专用 Compose 环境文件")
+    parser.add_argument("--fixture-config", type=Path, help="私有角色配置，由当前 Keycloak 换发短期令牌")
     args = parser.parse_args()
     if (not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,23}", args.namespace) or not 1 <= args.sequence < 1_000_000_000
             or not 1 <= args.expected <= 50_000):
         parser.error("需要隔离索引空间、已导入的 V1 精确发行及验收数量")
+    fixture_inputs = (args.compose_project, args.env_file, args.fixture_config)
+    token = None
+    if any(fixture_inputs):
+        if not all(fixture_inputs) or args.namespace != "acceptance":
+            parser.error("Linux 预演需提供专用项目、环境、身份配置及 acceptance 索引空间")
+        governance = import_module("verify-rehearsal-governance")
+        topology = governance.Topology(args.compose_project, args.env_file)
+        config = governance.load_config(args.fixture_config)
+        topology.check_port("authority", 18814, args.authority)
+        topology.check_port("elasticsearch", 9200, args.origin)
+        topology.check_port("keycloak", 8080, config["issuer"].removesuffix("/realms/" + governance.REALM))
+        token = governance.login(config, "projection")
     alias = f"bizatlas-v2-reference-sandbox-{args.namespace}-r{args.sequence}"
     index = f"{alias}-{secrets.token_hex(6)}"
     engine = Elasticsearch(args.origin)
-    authority = Authority(args.authority, args.sequence)
+    authority = Authority(args.authority, args.sequence, token)
     previous = engine.send("GET", f"/_alias/{alias}", missing=True)
     epoch, last_key, documents = source_documents(authority, args.expected)
     digest = install_documents(engine, index, documents)
