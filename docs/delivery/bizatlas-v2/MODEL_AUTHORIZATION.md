@@ -39,3 +39,5 @@ DeepSeek 首轮可只批准公开且另获处理授权的 R81 短摘录、公开
 部署签收时填写 DeepSeek 的 `BIZATLAS_V2_DEEPSEEK_MODEL=deepseek-flash`、每百万输入和输出计费配置、模型授权 scope 及对应入口开关。百炼填写 `BIZATLAS_V2_SEARCH_EMBEDDING_ORIGIN`、获准索引与 1024 维、区域及模型 ID。Rerank 保留候选，评估签收后核对模型、区域、片段和用量，线上继续关闭。凭据通过部署环境注入。DeepSeek 输出已有应用上限，估算表按审批上界预留。额度闸门及账单控制需账户或独立评测入口核定。 [配置字段](../../../v2/.env.example)
 
 独立助手评测先签 DeepSeek 的允许字段和预算即可。百炼向量与重排可独立签收，词法搜索评估沿原授权路径执行。
+
+续批先冻结本地候选和合成测试配置。实际服务账务及数据处理授权仍保持 0。核准单一服务时，在私有部署回执填写服务、区域、唯一用途、可发送版本和字段、令牌及费用硬停、结束日期、授权人及签收记录，并把回执标识填入独立评审的 `modelAuthorization`。DeepSeek、Embedding、Rerank 分别签收。没有真实授权回执时按 `local-deterministic` 运行本地评估，保留实际能力与外部质量的验收结果。 [逐题评审签收](INDEPENDENT_EVALUATION.md#逐题复核入口)

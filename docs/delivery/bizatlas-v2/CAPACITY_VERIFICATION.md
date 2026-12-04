@@ -91,11 +91,12 @@
 
 候选拓扑包含 Gateway、Catalog、Search、Authority、Graph、Resource、Assistant、Planning、Production、对账执行器和 Web，以及隔离 MySQL、Redis、Elasticsearch、Neo4j、RocketMQ、Nacos、Keycloak、MinIO、XXL-JOB 和观测链路。应用起始堆预算分别为 Gateway/Catalog/Search/Graph/Resource/Assistant/Planning 各 256 MiB、Authority/Production 各 320 MiB、对账 192 MiB。对应容器起点是 448/512/384 MiB，连同非堆、线程栈、直接内存和启动峰值进行复核。十个 Java 实例按该上限合计 4.44 GiB。单套 MySQL、Redis、ES、Neo4j、RocketMQ、Keycloak 叠加上文上限约 5.70 GiB。还需给 Nacos、MinIO、XXL-JOB、Web、观测和系统留出容量。开窗前核对实际 Docker CPU、内存、磁盘与副本数。所有估算须与采样回执分别保存。
 
-按拓扑为每个角色登记实际容器名数组。共享同容器的多个角色会合计一次。脚本绑定容器 ID、镜像、启动时间与配额，每次采样计算同一时刻工作集总量，保留 CPU、PIDs 和容器退出或重启的影响。输出最后一行为 `complete` 才表示采样窗口走完。故障注入单独留阶段回执，恢复后重新冻结稳定采样窗口。在取样同时验证业务状态、延迟与中间件积压。 [采样脚本](../../../v2/scripts/sample-runtime-topology.py)
+按拓扑为每个角色登记实际容器名数组，每个应用使用其独立且与实际 Compose 服务一致的容器。脚本绑定容器 ID、镜像、启动时间与配额，复查专用网络、回环端口和硬限额，每次采样计算同一时刻工作集总量，保留 CPU、PIDs 和容器退出或重启的影响。输出最后一行为 `complete` 且 `isolationVerified=true` 才满足隔离资源采样。故障注入单独留阶段回执，恢复后重新冻结稳定采样窗口。在取样同时验证业务状态、延迟与中间件积压。 [采样脚本](../../../v2/scripts/sample-runtime-topology.py)
 
 ```sh
 python3 v2/scripts/sample-runtime-topology.py --topology /path/to/runtime-containers.json \
-  --duration-seconds 7200 --interval-seconds 15 --output /path/to/steady-topology.jsonl
+  --isolated-project bizatlas-v2-rehearsal --duration-seconds 7200 \
+  --interval-seconds 15 --output /path/to/steady-topology.jsonl
 ```
 
 逐级回放 5千、1万及5万项，并验证 10、20、50 并发，逐档保留样本体量、热键、命中率、错误率、吞吐和 P95/P99。选定规模后连续混跑目录/搜索、图谱、原图、授权变更、草稿写入、发行撤回、对账和本地助手流式回合。模型质量单独在获准额度内运行。常态搜索按各关键词路径保持 P95 严格低于 600 ms。另记录受控断开 Redis、消息、索引及观测链路后的回源、积压、消费追平和恢复时间。最终在冻结记录中核对权威交易与对象摘要，登记中止、重试、回退的时点及最后成功回执。
@@ -113,3 +114,14 @@ python3 v2/scripts/sample-runtime-topology.py --preflight \
 ```
 
 建议确认一台独立 Linux 预演主机，起点 8 vCPU、24 GiB 可分配内存、100 GiB 可用磁盘，安排 4 小时。前 30 分钟完成制品、资源与身份核对，再按 5 千、1 万、5 万项和 10、20、50 并发逐档校准。稳定混跑单独计 120 分钟，灾备、回退和资源清点在剩余窗口单独计时。保留全体应用和依赖的现有预算，按实际峰值调整独立实例的堆、连接、缓存和消息并发，若内存余量、CPU 或磁盘不足先停止进档。混合阶段使用本地确定性和受控模型。双方继续按现有 600 ms 关键词 P95 门槛、建议 RTO 30 分钟、正式迁移已提交记录 RPO 0 签收。正式 RPO 通过停写边界及完整增量核对，容量预演按各阶段的恢复缺口实测。以上为环境起点，需开窗实测确认。 [正式门禁](PROGRESS_STATE.md#正式切换门禁统计)
+
+### 本机分时与独立 Linux 窗口
+
+| 场地 | 资源与运行方式 | 验收范围和费用 |
+| --- | --- | --- |
+| 现有主机分时 | 继续使用共享 Docker 的 11.67 GiB / 4 vCPU，保留至少 1 GiB 给 Docker 并逐窗重测余量。角色窗口使用 1 套已有隔离验收 MySQL 和 4 个限堆宿主 JVM，数据库窗口使用 1 个 896 MiB / 1 vCPU 的隔离 MySQL 和 2 个 192 MiB 堆的 Catalog JVM。配置中心窗口只使用隔离 Nacos 和 Gateway 进程。素材用回环 MinIO 进程和一个 128 MiB 堆的 Resource CLI，分窗口启动、记录及回收。 | 覆盖真实浏览器角色、热刷新与故障、池保护、消息组件及素材回灌。每个回执保存实际运行组合。新增基础设施租用费为 0，运行取证不覆盖整套峰值和两小时连续负载。 |
+| 独立 Linux | 优先现有可专用 Linux。收集到完整容器限额后重跑预检，最低起点为 8 vCPU、24 GiB 可分配内存、100 GiB 可用磁盘。受限租用规格可对照 8 个专用 vCPU、32 GB、240 GB NVMe。部署同一冻结制品，使用独立 Compose 项目、数据库、索引、媒体桶与观测网络。 | 依次验启动、用户混合业务、两小时负载、分域追平、灾备及回滚。已有专用主机没有新增租用费。Hetzner CCX33 德国/芬兰调整价为 €0.2219/小时、€138.49/月封顶，4 小时主机计费估算约 €0.89，未计税、额外 IP、备份和流量。以实际地域、配额和报价为准。 [实例规格](https://www.hetzner.com/cloud/general-purpose/) · [公示价格](https://docs.hetzner.com/general/infrastructure-and-availability/price-adjustment/) |
+
+本地每窗开跑前读 `scripts/mvp-local status --require-current` 和 Docker 预检结果，挂载隔离库与候选输入，只回收本窗登记的进程、容器和账户。Linux 开窗从同一候选的本地镜像摘要、专用配置、密钥注入和套件清单开始。先将实际 `docker compose config --format json` 送入计划校验，按启用角色和副本数核算总限额。原预览实际只有 Gateway 与 Catalog，合计 896 MiB，缺少其余 23 个角色并连接共享网络，预检按预期拒绝。待完整拓扑就绪后再次校验网络隔离和硬限额，再启动 `7200` 秒采样。两小时稳定段、故障与灾备段独立记录。超出 4 小时时以真实阶段结果及用时重新核算。当前服务器租用、上传原始材料和正式迁移的授权均为 0。 [执行命令](LOCAL_RUNTIME.md#独立拓扑采样验收) · [素材恢复验收](RESOURCE_VERIFICATION.md#冻结发行的整批素材迁移) · [迁移与回退](MIGRATION_PLAN.md#切流预演与回退顺序)
+
+三容器只读规划方案的 Compose 静态核对通过，MySQL、Authority、Planning 硬内存上限合计 1,856 MiB。实际开窗预检使用同期 33 个容器工作集和 1 GiB 保留项，内存差约 736 MiB。此窗口只完成结构和资源检查。待独立窗口再验证实际身份、冻结读取、证据回查以及权威失联。 [只读规划演练](LOCAL_RUNTIME.md#只读规划容器演练)

@@ -98,6 +98,8 @@ java -jar v2/knowledge-authority/target/knowledge-authority-2.0.0-SNAPSHOT.jar \
 
 参考素材投影使用 `java -jar v2/resource-projection/target/resource-projection-2.0.0-SNAPSHOT.jar store <png>` 返回内容摘要，`read <sha256> <new-file>` 回读并复核。提供本地对象目录或者回环 S3 专用桶。 [素材实测](../docs/delivery/bizatlas-v2/RESOURCE_VERIFICATION.md)
 
+批次迁移使用 `export-reference-media.py` 从指定发行打包原始 PNG，再按清单摘要执行 `import-manifest`、`backup-manifest` 和 `verify-manifest`。回灌前逐件核对本地包，结束回执登记实际对象数及字节数。 [批次操作](../docs/delivery/bizatlas-v2/RESOURCE_VERIFICATION.md#冻结发行的整批素材迁移)
+
 搜索对账使用 `projection-reconciliation` 制品。通过 `enqueue <request-id> <snapshot>` 登记实际目录，`dispatch` 投递，`consume` 读取、核对并保存回执。`status <request-id>` 查询持久化回执和当前投递状态。投递耗尽可用 `replay <request-id> <command-id> <reason>` 记录补投决定。各操作使用同一专用库，消息使用隔离 RocketMQ 的 `bizatlas_v2_reference_reconciliation`。 [可靠消息验证](../docs/delivery/bizatlas-v2/RECONCILIATION_VERIFICATION.md)
 
 `v2/scripts/verify-reference-release.py` 只读检查同一固定发行在目录 MySQL、Elasticsearch、Neo4j 和素材存储中的实际回执。提供登记的目录、图谱和素材文件，使用当前 JWT 读取网关。 [运行参数与实际回执](../docs/delivery/bizatlas-v2/RECONCILIATION_VERIFICATION.md#固定发行跨存储核对)

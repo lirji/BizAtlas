@@ -59,7 +59,7 @@ python3 v2/scripts/aggregate-openapi.py \
 
 默认保持全文候选及现有分面协议。隔离启用 `BIZATLAS_V2_SEARCH_STRUCTURED_CANDIDATES_ENABLED` 后，Search 可在内部 `/search-facets` 请求附加 `phrase`。Authority 在同一发行的授权事务中解析明确系统或知识包意图，可在返回的完整 `order` 前附加最多四项 `promoted`。候选经过同一精确成员、撤回、专题及筛选检查。旧 Authority 可按旧形态返回，网页响应保持原形态。
 
-`GET /api/v2/search/reference/releases/{sequence}/knowledge?q={keyword}&limit={limit}` 通过搜索服务及参考网关提供精确知识版本引用。要求 `knowledge.search.read`、`knowledge.membership.read` 及当前空间成员权限。搜索先在独立索引召回最多 75 个候选，再用同一调用者令牌按每批至多 25 项核验，凑足 `limit` 后结束。三批共用五秒核验预算和同一权威策略修订。核验中发生策略变更或依赖失联时返回 503。200 返回 `sequence` 和最多 25 个 `references`。响应禁止缓存。参数错误返回 400，无权返回 401 或 403，未知发行返回 404，全文网关配额耗尽返回 429。已安装的历史发行查询自己登记的别名，并按精确发行号过滤。在线发行同时搜索指定继承基线和增量索引，再从权威核对所请求发行的精确成员。 [实际检索证据](SEARCH_VERIFICATION.md#候选补召回与授权)
+`GET /api/v2/search/reference/releases/{sequence}/knowledge?q={keyword}&limit={limit}` 通过搜索服务及参考网关提供精确知识版本引用。要求 `knowledge.search.read`、`knowledge.membership.read` 及当前空间成员权限。搜索从历史索引召回最多 75 个候选，在线发行的继承和增量查询一次召回最多 150 个候选，避免旧版本遮蔽当前可读结果。两条路径都用同一调用者令牌按每批至多 25 项核验，凑足 `limit` 后结束。最多三批或六批，共用五秒核验预算和同一权威策略修订。核验中发生策略变更或依赖失联时返回 503。200 返回 `sequence` 和最多 25 个 `references`。响应禁止缓存。参数错误返回 400，无权返回 401 或 403，未知发行返回 404，全文网关配额耗尽返回 429。已安装的历史发行查询自己登记的别名，并按精确发行号过滤。在线发行同时搜索指定继承基线和增量索引，再从权威核对所请求发行的精确成员。 [实际检索证据](SEARCH_VERIFICATION.md#候选补召回与授权)
 
 浏览器分面使用内部 `POST /api/v2/knowledge/reference/releases/{sequence}/search-facets`。Search 传入可选 `offset`，Authority 在同一策略快照返回全量有序的精确 `order`、分面及当前页最多 20 个 `items` 摘要。Search 用当前授权、查询和完整成员顺序复验签名游标，并核对待返回摘要对应的精确成员。未传 `offset` 保留原内部回执。浏览器入口和响应格式沿用现有契约。 [对照验收](SEARCH_VERIFICATION.md#分面回执瘦身与词项覆盖试验)
 
@@ -265,7 +265,7 @@ HTTP 问答和进度流先由 Assistant 获取权威证据。具备 `assistant.m
 
 `GET /api/v2/account/teams/{workspace}/roles` 由当前团队管理员在 `identity.workspace.manage` 下读取授权。按授权主键分页，每页至多 50 项。返回账号、角色、领域、操作资格、当前策略修订和续页游标。账号人员标识和身份主体仅作为建档输入。读写响应禁止缓存，策略变更后用原会话也须复核当前权限。
 
-Authority 的 `PUT /api/v2/account/teams/{workspace}/members` 登记已核对的同发行者主体。需同时具备身份运营与空间管理 scope，以及当前参考空间和目标团队的管理员权限。 `PUT /api/v2/account/teams/{workspace}/roles` 由当前团队管理员在空间管理 scope 下完成，支持显式角色和领域编码。两个命令使用 UUID 幂等键，审计与策略修订同事务。
+Authority 的 `PUT /api/v2/account/teams/{workspace}/members` 登记已核对的同发行者主体。需同时具备身份运营与空间管理 scope，以及当前参考空间和目标团队的管理员权限。 `PUT /api/v2/account/teams/{workspace}/roles` 由当前团队管理员在空间管理 scope 下完成，支持显式角色和领域编码。新增的 `ADMIN`、`EDITOR`、`READER` 仅支持全团队 `*`，治理职责可指定有效领域。已有的历史命令仍能使用原键重放和撤销。两个命令使用 UUID 幂等键，审计与策略修订同事务。
 
 浏览器 `/account` 的团队管理经同源 `/api/v2/web/account/teams` 执行。写入保留原命令键并校验会话 CSRF。网关经现有 `BIZATLAS_V2_WEB_WORKSPACE_READERS_ENABLED` 开放管理路径，额外开启 `BIZATLAS_V2_WEB_ORGANIZATION_REGISTRATION_SCOPE_ENABLED` 向身份提供方请求 `identity.organization.manage`。建档资格仍由 Authority 按当前策略裁定。
 

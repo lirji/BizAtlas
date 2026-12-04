@@ -58,6 +58,14 @@
 2. 由和作者分离的具名领域人员打开公开原文，逐项记录 `支持 / 补证 / 不适用 / 驳回`、适用业务、例外、实读定位、许可与复核日期。资金、权限及状态规则至少补一个能改变决定的反例。涉及企业材料只登记已获授权的独立凭证定位。
 3. 内容负责人在隔离 V2 知识管理按精确版本起草并送审。取得真实 `reviewId` 后，将 `/manage/review/{reviewId}` 发给独立领域审核人。此表的八个入口为 R81 知识查证，正式工单链接随具名送审回执生成。 [隔离治理操作](LOCAL_RUNTIME.md#正式卡片复核发行与撤回)
 
+首批可直接按下表录入证据定位。每条决定关联实际的 `reviewId` 和快照版本。构拟样例只用来问清边界，E2 签收须附独立复核人确实审过的原文和业务凭证。
+
+| 录入的精确陈述 | 记录适用条件及反例 | 当前可核线索 |
+| --- | --- | --- |
+| `scn.payment.partial-refund@1#c2` | 登记支付渠道、地区、币种、支付状态、单次和累计可退条件。核对同时有已退与处理中金额时，新申请是否仍在可退上限内。 | `src.stripe.refunds` 的退款状态和余额约束。附商家对账回执定位，不附客户或真实交易标识。 [Stripe 部分退款](https://docs.stripe.com/refunds#issue-refunds) |
+| `case.coupon.product-stacking-observation@1#c3` | 登记平台套餐、结账终端、两种折扣类别与活动版本。核对不适用行、先应用的商品折扣及随后订单优惠的基数。 | `src.shopify.discount-combinations` 的顺序及同品项叠加。附试算和分摊回执定位。 [Shopify 官方折扣组合](https://help.shopify.com/en/manual/discounts/discount-combinations) |
+| `case.coupon.product-stacking-observation@1#c2` | 单独记录有赞商品范围、券种、终端和配置开关。核对同样购物车在支持与不支持该叠加配置时的两个结果。 | `src.youzan.coupon-combinations` 的适用范围和门槛段落。待补可独立核对的规则版本及回执。 |
+
 | 复核人及领域 | 卡片、陈述及关系或包 | 决定及原因 | 证据位置、许可、条件及反例 | 日期与回执 |
 | --- | --- | --- | --- | --- |
 | 待填写 | 待填写 | 待填写 | 待填写 | 待填写 |

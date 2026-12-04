@@ -30,7 +30,7 @@ python3 v2/scripts/evaluate-reference-answers.py --origin http://127.0.0.1:18811
   --include-answer-points --output /path/to/assistant-receipt.json
 ```
 
-搜索冻结门槛确认后使用 `--min-hit-at-four independent=数量`。延迟门槛复验另加相应的 `--workers`、`--rounds` 和 `--max-keyword-p95-ms 600`。搜索回执的 `queries` 给出每题前四和预期证据排名，助手回执的 `cases` 给出检索、选择、支持引用和逐题时延。助手 CLI 运行单轮答案契约。涉及对话、规划、复算或工具选择的题目，通过冻结浏览器或会话 API 保存同一回合的脱敏回执，并用同一评分表人工复核。带答案原文的输出保留于评审人受限目录。
+搜索冻结门槛确认后使用 `--min-hit-at-four independent=数量`。延迟门槛复验另加相应的 `--workers`、`--rounds` 和 `--max-keyword-p95-ms 600`。搜索回执的 `queries` 保留 `searchCandidateRanks`、`evidenceReadHttp` 和可计分的 `ranks`。同一读角色用同一发行回读精确探索正文后，前四的 403 或 404 不计命中，依赖失败中止执行。助手 `cases` 另记录 `selectedEvidenceReadHttp` 和 `selectedOutsideKeywordResults`，区分显式引用与关键词结果。只对实际前三条可读引用计分，403 和 404 不计。失败或缺少回读证据的机器回执不能生成逐题评审表。助手 CLI 运行单轮答案契约。涉及对话、规划、复算或工具选择的题目，通过冻结浏览器或会话 API 保存同一回合的脱敏回执，并用同一评分表人工复核。带答案原文的输出保留于评审人受限目录。
 
 搜索可选 `--diagnostic-depth 21` 至 `--diagnostic-depth 500`，用同一角色和发行沿签名游标区分靠后命中与扫描范围内未召回。报告记录扫描数、授权选集总数、策略修订及精确版本名次。策略和总数变动、游标异常或候选重复时重跑本轮诊断。前四、前二十以及合格门槛继续走原口径。
 

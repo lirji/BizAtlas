@@ -50,3 +50,18 @@
 采用隔离 Nacos 3.1.1 命名空间、真实 Gateway、临时签发者及三套独立目录库。两个 Catalog 先同时提供同一 R81 快照。8 并发发出 40 次请求，按实际下游回执 20/20 分流，发行和源摘要均一致。分别演练正常关闭和直接结束目录进程。恢复单实例路由观察为 10.85 秒及 1.17 秒。进程退出到摘除之间出现受控 503，收敛后 24 次均从存活实例返回。替换实例更换端口加入同一服务，再次 20/20，网关无需重启。证据在 `.runtime/bizatlas-v2/concentrated-acceptance/{nacos-multi,nacos-crash}/receipt.json`。参考搜索、图谱和助手的动态路由沿同一 LoadBalancer，既有实际换端口记录保留。Nacos 控制面失联及目标持续容量沿技术总账验收。 [已有参考路由](LOCAL_RUNTIME.md#nacos-参考路由)
 
 随后在同一预演类型中停止 Nacos 控制面。停机时两个已注册目录继续以 20/20 返回 40 个准确 R81 回执。控制面恢复后换端口加入新实例，再实测 20/20 分流。证据 `.runtime/bizatlas-v2/concentrated-acceptance/nacos-control/receipt.json`。目标拓扑的持续容量和跨服务治理依赖仍待验收。
+
+
+### 双 Catalog 实例的回源预算候选
+
+候选曾让目录模块读取和内部候选共用每实例六个 JDBC 许可。公开读最多再有六个候补，每次至多等待 150 ms。内部候选保留立即拒绝。连接池每实例最多八个连接，等待连接预算 500 ms。Redis L2 每实例最多四个在途尝试，失败触发默认 2 秒冷却，溢出或冷却时直达独立的数据库门槛。未获目录作用域的请求不参与回源。公开 OpenAPI 同基线核验通过。
+
+真实 MySQL 8.4.13 在 896 MiB 独立容器中，两个 Catalog JVM 各用 192 MiB 堆及 1 CPU 基数。用受控锁占用目录表，实见 12 个连接与 12 条同时等待的查询。MySQL 单独饱和时，26 个超额请求全部返回 `CATALOG_DATABASE_BUSY`，端到端最慢 18.54 ms，首字节最慢 17.37 ms。两次热缓存读正常，四次缺 scope 请求返回 403。解除锁后 24 个冷读和两次内部候选均恢复。同一 MySQL 最大连接数 80，计入维护操作的已用连接峰值为 23。
+
+数据专线保留 `v2/scripts/verify-catalog-jdbc-budget.py`，可在对应工作树单独运行 `db-only` 与 `redis-offline`。两个场景保持超额响应严格小于 1,000 ms、受阻查询超时严格小于 4,500 ms。报告记录连接、发送、实际首字节及完整回执的时刻，失败仍记录解锁后的冷读和候选恢复。本机短窗无法覆盖其他服务、真实长时混合和总体池容量。原始回执位于 `.runtime/bizatlas-v2/parallel-closure/catalog-db-only/receipt.json`。
+
+当 Redis 拒连叠加相同的 MySQL 饱和时，26 次超额均返回预期错误并恢复全部冷读。此轮 3 次超过 1,000 ms，最慢 1,270.94 ms，首字节 1,270.29 ms。三个样本从连接到请求发送均低于 6 ms，问题集中在服务响应阶段。失败原始回执位于 `.runtime/bizatlas-v2/parallel-closure/catalog-redis-offline-retry/receipt.json`。
+
+首次冷却版本的联合作业恢复了全部冷读，Docker 逐次取样未见同一时刻 12 条 SQL，不能计为饱和验收。健康 Redis 的 20 并发冷读又观察到允许请求被拒，因此补充公开冷读的短等待，并继续使用原 20 并发回归确认正常路径。采样工具改用一个连接持续读取 MySQL 活动查询。
+
+候选在健康 Redis 的 20 并发回归中完成 2,430 个请求，两实例的获准请求 P95 均约 71 ms。加入 Redis 超时后仍出现 `CATALOG_DATABASE_BUSY`，提高连接池空闲连接到六个后同样复现。交付候选已恢复到 `f8a81d1` 的 Catalog 实现及配置。本轮不计 Catalog 限额改造完成，继续保留原缓存回源和恢复证据。失败日志为 `cache-recovery-bounded-wait.log` 与 `cache-recovery-reserved-pool.log`，实验代码保存在 `feat/v2-closure-data`。
