@@ -1,7 +1,9 @@
 """Regression tests for the isolated scheduler bootstrap."""
 
+import json
 from pathlib import Path
 import runpy
+from types import SimpleNamespace
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -34,3 +36,28 @@ class SchedulerBootstrapTest(unittest.TestCase):
         self.assertTrue(setup.endswith("COMMIT;"))
         self.assertEqual([row["route"] for row in jobs], ["FIRST", "SHARDING_BROADCAST"])
         self.assertTrue(all(row["schedule"] == "NONE" and not row["active"] for row in jobs))
+
+
+class LocalDependencyCacheTest(unittest.TestCase):
+    def test_cache_requires_resolved_digest_and_matching_platform(self):
+        window = WINDOW.__new__(WINDOW)
+        window.local = True
+        window.args = SimpleNamespace(reuse_dependencies=True)
+        window.config = {"services": {
+            "minio": {"image": "bizatlas-v2-acceptance/minio:arm64"},
+            "mysql": {"image": "mysql:8.4.11"},
+            "redis": {"image": "redis:7.4.12-alpine"},
+        }}
+        native = {"Os": "linux", "Architecture": "arm64", "RepoDigests": ["repo@sha256:expected"], "Id": "expected"}
+
+        def inspected(image):
+            return SimpleNamespace(stdout=json.dumps([image]).encode())
+
+        replies = [inspected(native | {"Id": RUNTIME["LOCAL_MINIO_ID"]}), None, inspected(native),
+                   inspected(native | {"RepoDigests": []}), None, inspected(native)]
+        with patch.object(window, "docker", side_effect=replies) as docker:
+            dependencies = window.prepare_dependencies("linux/arm64")
+        self.assertEqual(dependencies["mysql:8.4.11"]["source"], "local-cache")
+        self.assertEqual(dependencies["redis:7.4.12-alpine"]["source"], "registry")
+        self.assertEqual([call.args for call in docker.call_args_list if call.args[0] == "pull"],
+                         [("pull", "--platform", "linux/arm64", "redis:7.4.12-alpine")])

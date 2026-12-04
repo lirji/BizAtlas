@@ -682,12 +682,24 @@ WHERE g.app_name='{XXL_GROUP}' AND g.address_type=1 AND g.address_list='{XXL_ADD
         for image, image_platform in sorted(managed.items()):
             if self.local and image_platform != platform_name and image != self.config["services"]["xxl-job"]["image"]:
                 raise ValueError("本机 Compose 仅允许已登记的 XXL-JOB Admin 使用 amd64 制品")
-            self.docker("pull", "--platform", image_platform, image, timeout=600)
-            inspected = json.loads(self.docker("image", "inspect", image, capture=True).stdout)[0]
+            inspected = None
+            source = "registry"
+            if self.args.reuse_dependencies:
+                try:
+                    cached = json.loads(self.docker("image", "inspect", image, capture=True).stdout)[0]
+                except subprocess.CalledProcessError:
+                    pass
+                else:
+                    if f"{cached['Os']}/{cached['Architecture']}" == image_platform and cached.get("RepoDigests"):
+                        inspected, source = cached, "local-cache"
+            if inspected is None:
+                self.docker("pull", "--platform", image_platform, image, timeout=600)
+                inspected = json.loads(self.docker("image", "inspect", image, capture=True).stdout)[0]
             actual_platform = f"{inspected['Os']}/{inspected['Architecture']}"
             if actual_platform != image_platform:
                 raise ValueError("依赖镜像架构与候选验收配置不符")
-            dependencies[image] = {"id": inspected["Id"], "digests": inspected["RepoDigests"], "platform": actual_platform}
+            dependencies[image] = {"id": inspected["Id"], "digests": inspected["RepoDigests"],
+                                   "platform": actual_platform, "source": source}
         return dependencies
 
     def up_infra(self):
@@ -858,11 +870,15 @@ def main():
     parser.add_argument("--evidence-dir", type=Path, required=True)
     parser.add_argument("--candidate-dir", type=Path)
     parser.add_argument("--rocketmq-dist", type=Path)
+    parser.add_argument("--reuse-dependencies", action="store_true",
+                        help="本机构建时复用已信任且摘要和架构可读取的本地依赖镜像")
     parser.add_argument("action", choices=("plan", "preflight", "images", "up-infra", "configure", "seed-projections",
                                            "up-authority", "up-recovery", "up", "health", "stop-writes", "stop"))
     args = parser.parse_args()
     if args.supplement and args.profile != "local":
         parser.error("--supplement 仅用于本机验收")
+    if args.reuse_dependencies and (args.profile != "local" or args.action != "images"):
+        parser.error("--reuse-dependencies 仅用于本机构建镜像")
     os.umask(0o077)
     for name in tuple(os.environ):
         if name.startswith(("ACCEPTANCE_", "COMPOSE_")):
