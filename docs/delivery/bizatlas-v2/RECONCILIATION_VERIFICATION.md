@@ -54,6 +54,10 @@ Broker 按原 UUID 查到同一队列的原消息和补发各一条。用各自�
 
 `referenceReconciliationConsume` 仍可按单执行器定时触发，物理队列分配和位点由 RocketMQ 消费组管理。处理失败可用 `status <request-id>` 查询退避、尝试和租约。周期任务到期后续办。尝试耗尽的人工补投继续使用带审计的 `replay` 命令。生产导入仍由原作者当前授权下的 Production 用例续办，质量任务保留既有人工审核，投影重建沿现有精确快照和调用凭据。上述三类作业尚待调度接入与独立验收。
 
+本机候选 `2c711a1` 的对账模块 Maven 验证 7 项通过、零跳过。真实 MySQL 核对两分片各自领取和耗尽扫描，有效租约在缩容后仍受保护，过期后由单执行器领取并拒绝旧令牌确认。
+
+另开 ARM64 Docker 隔离窗口验证 Admin 3.5.0。实际 `/auth/login` 返回 200，隔离专用库应用四项迁移并登记两条 R81 请求，RocketMQ 单独建主题。首次执行器启动超过 Docker API 等待预算。后续检查时执行器容器进入 running 状态，未发生 OOM。复用原输入恢复时，Admin 未在就绪窗口内响应。同时观测到宿主 swap 使用约 10.8 GiB。两次均停止了验收进程，真实双执行器回调、缩容续投及 Broker 对账待复验。本轮 XXL-JOB 保持 L4。证据位于 `.runtime/bizatlas-v2/local-target-acceptance/xxl/`，其中 `maven-verify.log` 为通过结果，`live-admin.log` 和 `live-admin-worker-start-timeout.log` 为实测边界。
+
 ## 治理撤回事件投递
 
 真实治理事务已撤回 R81 演练库中的精确知识版本。单次投递命令以 MySQL 时间领取一条，RocketMQ 确认前保留待投递状态。断开消息服务后尝试计数为 1 且未确认。恢复后两进程并发，数据库总尝试为 2，只有一个进程写入确认，消息服务可以按同一事件 UUID 查到实际消息。初跑发现共享数据库默认使用 UTC+08，修复后以 UTC 初始化可领取时间并重新演练。证据为 `.runtime/bizatlas-v2/governance-relay-r81.log` 与 `governance-relay-r81-receipt.json`。 [事件 Schema](../../../v2/knowledge-authority/events/knowledge-version-withdrawn-v1.schema.json)
