@@ -52,6 +52,8 @@ def bundle(args):
         subprocess.run(["npm", "ci"], cwd=front, check=True, stdout=log, stderr=subprocess.STDOUT)
         flags = {f"VITE_BIZATLAS_V2_{feature}": "true" for feature in FEATURES}
         env = {key: value for key, value in os.environ.items() if not key.startswith("VITE_BIZATLAS_V2_")} | flags
+        # Vite 在打包时也读取开发代理配置，线上候选由 Compose Web 按同源规则反代。
+        env["BIZATLAS_V2_WEB_ORIGIN"] = "http://127.0.0.1:28811"
         subprocess.run(["npm", "run", "build", "--", "--outDir", str(output / "web")], cwd=front, env=env,
                        check=True, stdout=log, stderr=subprocess.STDOUT)
     if revision() != commit or any(sha(args.assets / name) != inputs[f"assets/{name}"] for name in INPUTS):
