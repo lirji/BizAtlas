@@ -34,6 +34,7 @@ LOCAL_COMPOSE_FILE = RUNTIME / "compose.acceptance.local.yaml"
 SAMPLE = runpy.run_path(str(V2 / "scripts" / "sample-runtime-topology.py"))
 BUILD = runpy.run_path(str(V2 / "scripts" / "build-runtime-image.py"))
 ROCKET_SHA512 = "21555d9bd79792ac89f246566f19f58e300784c59b96289fd0c74db14787861081fb60ebb95cf541bf20a3e508bf3b70feb9596ea3ba6dc5dc88fa6081f00577"
+SMARTCN_SHA512 = "f396c6b0c269b34847e99dce50034053190733c67a136c2abeed34b99994484d55d7bcbb292805aa77d755867d2f4667bf9fe35ba4aee7285df215babeb0d12a"
 XXL_SHA256 = "0ab12dbda74de586dd71a044f52136ae17ebfcde82ee8e5693a689a34f56b600"
 XXL_GROUP = "bizatlas-v2-projection-reconciliation"
 XXL_ADDRESS = "http://projection-reconciliation:29886/"
@@ -607,6 +608,9 @@ WHERE g.app_name='{XXL_GROUP}' AND g.address_type=1 AND g.address_list='{XXL_ADD
         jars = receipt["jars"]
         if digest(self.args.rocketmq_dist, "sha512") != ROCKET_SHA512:
             raise ValueError("RocketMQ 发行 ZIP 摘要不匹配")
+        smartcn = self.args.smartcn_dist
+        if smartcn and digest(smartcn, "sha512") != SMARTCN_SHA512:
+            raise ValueError("SmartCN 9.4.8 发布包摘要不匹配")
         for module in BUILD["SERVICES"]:
             path = artifact(module)
             if digest(candidate / path) != jars[path]:
@@ -649,8 +653,14 @@ WHERE g.app_name='{XXL_GROUP}' AND g.address_type=1 AND g.address_list='{XXL_ADD
             shutil.copy(SUPPORT / "start-rocketmq", work)
             self.docker("build", "--platform", platform_name, "-f", str(SUPPORT / "Dockerfile.rocketmq"),
                         "-t", "bizatlas-v2-acceptance/rocketmq:5.5.1", str(work), timeout=600)
-        self.docker("build", "--platform", platform_name, "-t", "bizatlas-v2-acceptance/elasticsearch:9.4.8-smartcn",
-                    str(V2 / "elasticsearch"), timeout=900)
+            search = V2 / "elasticsearch"
+            search_build = search
+            if smartcn:
+                search_build = work / "search-plugin"
+                search_build.mkdir()
+                shutil.copyfile(smartcn, search_build / "analysis-smartcn.zip")
+            self.docker("build", "--platform", platform_name, "-f", str(search / "Dockerfile"),
+                        "-t", "bizatlas-v2-acceptance/elasticsearch:9.4.8-smartcn", str(search_build), timeout=900)
         for component, image in (("rocketmq", "bizatlas-v2-acceptance/rocketmq:5.5.1"),
                                  ("elasticsearch", "bizatlas-v2-acceptance/elasticsearch:9.4.8-smartcn")):
             inspected = json.loads(self.docker("image", "inspect", image, capture=True).stdout)[0]
@@ -663,7 +673,8 @@ WHERE g.app_name='{XXL_GROUP}' AND g.address_type=1 AND g.address_list='{XXL_ADD
         self.save_runtime({"ACCEPTANCE_IMAGE_TAG": tag})
         self.receipt("images", {"candidate": revision, "profile": self.args.profile, "platform": platform_name,
                                 "imageTag": tag, "applications": built,
-                                "dependencies": pulled, "rocketmqBinarySha512": ROCKET_SHA512})
+                                "dependencies": pulled, "rocketmqBinarySha512": ROCKET_SHA512,
+                                "smartcnBinarySha512": SMARTCN_SHA512 if smartcn else None})
 
     def prepare_dependencies(self, platform_name):
         dependencies = {}
@@ -870,6 +881,7 @@ def main():
     parser.add_argument("--evidence-dir", type=Path, required=True)
     parser.add_argument("--candidate-dir", type=Path)
     parser.add_argument("--rocketmq-dist", type=Path)
+    parser.add_argument("--smartcn-dist", type=Path, help="已核对的 SmartCN 9.4.8 官方 ZIP")
     parser.add_argument("--reuse-dependencies", action="store_true",
                         help="本机构建时复用已信任且摘要和架构可读取的本地依赖镜像")
     parser.add_argument("action", choices=("plan", "preflight", "images", "up-infra", "configure", "seed-projections",
@@ -879,6 +891,8 @@ def main():
         parser.error("--supplement 仅用于本机验收")
     if args.reuse_dependencies and (args.profile != "local" or args.action != "images"):
         parser.error("--reuse-dependencies 仅用于本机构建镜像")
+    if args.smartcn_dist and args.action != "images":
+        parser.error("--smartcn-dist 仅用于构建镜像")
     os.umask(0o077)
     for name in tuple(os.environ):
         if name.startswith(("ACCEPTANCE_", "COMPOSE_")):
