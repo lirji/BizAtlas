@@ -1,9 +1,13 @@
 import csv
+from hashlib import sha256
 import io
 import json
 from pathlib import Path
 import runpy
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 from uuid import UUID
 
 SCRIPTS = Path(__file__).resolve().parents[1]
@@ -13,6 +17,7 @@ EVENT_ID = "3d1d5108-3e7a-4072-8b49-26b77b7ed57a"
 KNOWLEDGE_ID = "editor.n654bd79f-d8d1-4ce1-9758-93e5e376a3bb"
 PUBLISHED = GOVERNANCE["EVENT_TYPES"]["publish"]
 WITHDRAWN = GOVERNANCE["EVENT_TYPES"]["withdraw"]
+WITHDRAWAL_ID = "86777dff-352c-4b96-96ad-f073728aee16"
 
 
 class BrokerProjectionFixture:
@@ -55,6 +60,41 @@ class BrokerProjectionFixture:
         return "body, sequence, epoch\n" + data.getvalue().strip()
 
 
+class RecoveryFixture:
+    project = "bizatlas-v2-acceptance-dr"
+
+    def __init__(self, *, same_server=False, pending=False):
+        self.trace = []
+        self.same_server = same_server
+        self.pending = pending
+
+    def require_quiet(self, recovery=False):
+        self.trace.append(("fenced", recovery))
+
+    def check_service(self, service):
+        pass
+
+    def check_port(self, service, port, origin):
+        pass
+
+    def check_governance_topic(self):
+        pass
+
+    def mysql(self, _):
+        server = ("source" if self.same_server else "target").encode().hex()
+        return (f"{server}\t2026-12-04 00:00:00.000\t103\n"
+                f"{EVENT_ID}\t{PUBLISHED}\t{KNOWLEDGE_ID}\t1\t1000000000\t102\t2026-12-03 00:00:00\n"
+                f"{WITHDRAWAL_ID}\t{WITHDRAWN}\t{KNOWLEDGE_ID}\t1\t1000000000\t103\t"
+                + ("pending" if self.pending else "2026-12-04 00:00:00"))
+
+    def replay(self, event_id, command_id):
+        self.trace.append(("replay", event_id, command_id))
+        return {"eventId": event_id, "commandId": command_id, "targetTopic": TOPIC, "brokerMessageId": event_id}
+
+    def consume(self, kind, token, polls, *, timeout):
+        self.trace.append(("consume", kind))
+
+
 class GovernanceEvidenceTest(unittest.TestCase):
     def test_release_and_withdrawal_require_both_physical_groups_and_durable_receipts(self):
         for kind in ("publish", "withdraw"):
@@ -84,6 +124,41 @@ class GovernanceEvidenceTest(unittest.TestCase):
         result = GOVERNANCE["common_positions"](BrokerProjectionFixture("withdraw", graph_offset=33))
         self.assertFalse(result["caughtUpAtObservation"])
         self.assertEqual(33, result["watermarks"]["withdraw"]["common"][1]["nextOffset"])
+
+    def test_checkpoint_rejects_pending_outbox_instead_of_dropping_rows(self):
+        with self.assertRaisesRegex(ValueError, "待发送"):
+            GOVERNANCE["seal_events"](RecoveryFixture(pending=True))
+
+    def test_restore_replays_withdrawal_first_and_rejects_same_mysql_server(self):
+        original = RecoveryFixture(same_server=True)
+        manifest = GOVERNANCE["seal_events"](original) | {"phase": "seal-events", "project": "bizatlas-v2-acceptance"}
+        with TemporaryDirectory() as folder:
+            checkpoint = Path(folder) / "checkpoint.json"
+            checkpoint.write_text(json.dumps(manifest))
+            args = SimpleNamespace(checkpoint=checkpoint, checkpoint_sha256=sha256(checkpoint.read_bytes()).hexdigest(),
+                                   config="fixture")
+            result = {}
+            target = RecoveryFixture()
+            bindings = GOVERNANCE["restore_events"].__globals__
+            def evidence(_, event, allow_superseded=False):
+                return {"state": "passed", "publicationSupersededByWithdrawal": allow_superseded}
+
+            with patch.dict(bindings, {"load_config": lambda _: {"issuer": "http://127.0.0.1:28819/realms/bizatlas-v2"},
+                                       "verify_event": evidence}):
+                GOVERNANCE["restore_events"](args, target, result)
+                self.assertEqual(2, result["verifiedEvents"])
+                self.assertEqual(1, result["supersededPublications"])
+                runs = [entry[:2] for entry in target.trace if entry[0] != "fenced"]
+                self.assertEqual([("replay", WITHDRAWAL_ID), ("consume", "withdraw"),
+                                  ("replay", EVENT_ID), ("consume", "publish")], runs)
+                with self.assertRaisesRegex(ValueError, "仍连接原 MySQL"):
+                    GOVERNANCE["restore_events"](args, RecoveryFixture(same_server=True), {})
+
+    def test_replay_uses_structured_receipt_before_shutdown_logs(self):
+        event = {"commandId": EVENT_ID, "eventId": WITHDRAWAL_ID, "targetTopic": TOPIC, "brokerMessageId": "012A"}
+        result = GOVERNANCE["exact_replay_receipt"]("Spring startup\n" + json.dumps(event)
+                                                  + '\n{"message":"Hikari shutdown complete"}')
+        self.assertEqual(event, result)
 
     def test_unrelated_output_and_non_rehearsal_http_port_fail_closed(self):
         with self.assertRaises(ValueError):

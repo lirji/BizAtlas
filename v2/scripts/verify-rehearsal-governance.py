@@ -3,6 +3,7 @@
 import argparse
 import base64
 import csv
+from hashlib import sha256
 import json
 import os
 from pathlib import Path
@@ -20,7 +21,7 @@ from uuid import UUID, uuid4, uuid5
 PROJECT_PREFIX = "bizatlas-v2-acceptance"
 REALM = "bizatlas-v2"
 CLIENT = "bizatlas-acceptance-probe"
-TOPIC = "bizatlas_v2_knowledge_governance"
+TOPIC = "bizatlas_v2_knowledge_governance_acceptance"
 NAMESPACE = "acceptance"
 SEARCH_INDEX = "bizatlas-v2-knowledge-sandbox-acceptance"
 DATABASES = ("bizatlas_v2_governance_sandbox_acceptance", "bizatlas_v2_production_write_acceptance",
@@ -51,6 +52,11 @@ GROUPS = {
     "withdraw": ("bizatlas_v2_search_withdrawal_", "bizatlas_v2_graph_governance_"),
 }
 MAX_REPLY = 2 * 1024 * 1024
+MAX_RECOVERY_EVENTS = 120
+CHECKPOINT_VERSION = "bizatlas-v2-governance-recovery/v1"
+STORAGE_SERVICES = frozenset({"mysql", "redis", "elasticsearch", "neo4j", "rocketmq-nameserver",
+                              "rocketmq", "minio", "nacos", "otel", "prometheus", "grafana", "loki", "tempo"})
+RECOVERY_SERVICES = STORAGE_SERVICES | {"keycloak", "authority", "catalog", "search", "graph", "resource"}
 COMPOSE_FILE = Path(__file__).resolve().parents[1] / "runtime" / "compose.acceptance.yaml"
 
 
@@ -202,6 +208,14 @@ class Topology:
         require(labels["com.docker.compose.project"] == self.project and labels["com.docker.compose.service"] == service
                 and row["State"]["Running"], f"服务脱离验收项目 · {service}")
 
+    def require_quiet(self, recovery=False):
+        result = subprocess.run(["docker", "ps", "--filter", f"label=com.docker.compose.project={self.project}",
+                                 "--format", '{{.Label "com.docker.compose.service"}}'],
+                                check=True, capture_output=True, text=True, timeout=15)
+        running = set(result.stdout.splitlines())
+        allowed = RECOVERY_SERVICES if recovery else STORAGE_SERVICES
+        require(running <= allowed, "治理停写边界仍有活动入口 · " + ", ".join(sorted(running - allowed)))
+
     def check_port(self, service, container_port, origin):
         self.check_service(service)
         require(self.compose("port", service, str(container_port)) == check_origin(origin).removeprefix("http://"),
@@ -227,14 +241,31 @@ class Topology:
                             'exec cypher-shell -a bolt://localhost:7687 -d neo4j -u "${NEO4J_AUTH%%/*}" -p "${NEO4J_AUTH#*/}" --format plain',
                             text=query)
 
+    def check_governance_topic(self):
+        for service in ("authority", "search", "graph"):
+            configured = self.compose("exec", "-T", service, "printenv", "BIZATLAS_V2_GOVERNANCE_TOPIC")
+            require(configured == TOPIC, f"治理程序未使用已登记的独立主题 · {service}")
+
     def advance(self, kind, token, polls):
         self.compose("exec", "-T", "authority", "java", "-Xmx112m", "-jar", "/opt/bizatlas/service.jar",
                      "relay-governance", "12", timeout=45)
+        self.consume(kind, token, polls, timeout=60)
+
+    def consume(self, kind, token, polls, *, timeout):
+        action = "consume-publication" if kind == "publish" else "consume-withdrawal"
         for service, bearer in (("search", "BIZATLAS_V2_SEARCH_PROJECTION_BEARER"),
                                 ("graph", "BIZATLAS_V2_GRAPH_REBUILD_BEARER")):
-            action = "consume-publication" if kind == "publish" else "consume-withdrawal"
+            value = token() if callable(token) else token
             self.compose("exec", "-T", "-e", bearer, service, "java", "-Xmx112m", "-jar", "/opt/bizatlas/service.jar",
-                         action, str(polls), timeout=60, environment={bearer: token})
+                         action, str(polls), timeout=timeout, environment={bearer: value})
+
+    def replay(self, event_id, command_id):
+        response = self.compose("exec", "-T", "authority", "java", "-Xmx112m", "-jar", "/opt/bizatlas/service.jar",
+                                "replay-governance", event_id, command_id, "恢复已停写的独立治理事件封存", timeout=55)
+        receipt = exact_replay_receipt(response)
+        require(receipt["eventId"] == event_id and receipt["commandId"] == command_id
+                and receipt["targetTopic"] == TOPIC and receipt["brokerMessageId"], "权威回放回执与封存事件不符")
+        return receipt
 
 
 def quoted_sql(value):
@@ -395,6 +426,7 @@ def workflow(args, topology, result):
     topology.check_port("production", 18824, args.production)
     for service in ("mysql", "rocketmq", "search", "graph", "elasticsearch", "neo4j"):
         topology.check_service(service)
+    topology.check_governance_topic()
     tokens = {actor: login(config, actor) for actor in ("author", "reviewer", "publisher", "manager", "reader", "projection")}
     checks = result["checks"] = []
     draft_id = str(args.run_id)
@@ -465,6 +497,99 @@ def workflow(args, topology, result):
         require(not expired["items"] and expired["policyEpoch"] == withdrawal["policyEpoch"], "撤回后分面仍披露或策略修订不符")
     topology.advance("withdraw", tokens["projection"], 2)
     result["withdrawalWatermark"] = verify_event(topology, UUID(withdrawal["eventId"]))
+
+
+def exact_replay_receipt(output):
+    for line in reversed(output.splitlines()):
+        if not line.startswith("{"):
+            continue
+        try:
+            candidate = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(candidate, dict) and set(candidate) == {"eventId", "commandId", "targetTopic", "brokerMessageId"}:
+            return candidate
+    raise ValueError("权威回放缺少结构化命令回执")
+
+
+def authoritative_checkpoint(topology):
+    raw = topology.mysql(f"SELECT HEX(@@server_uuid), UTC_TIMESTAMP(6), epoch FROM {DATABASES[0]}.policy_clock WHERE id=1;"
+                         f"SELECT event_id,event_type,knowledge_id,version_no,origin_sequence,policy_epoch,"
+                         f"COALESCE(published_at,'pending') FROM {DATABASES[0]}.governance_outbox "
+                         f"ORDER BY policy_epoch,event_id LIMIT {MAX_RECOVERY_EVENTS + 1};").splitlines()
+    require(1 < len(raw) <= MAX_RECOVERY_EVENTS + 1, "封存需要实际治理事件且不能超过本次恢复计数上限")
+    server, observed, epoch = raw[0].split("\t")
+    events = []
+    for line in raw[1:]:
+        event, event_type, key, version, sequence, revision, confirmed_at = line.split("\t")
+        require(confirmed_at != "pending", "出箱仍有待发送事件。先完成停写前追平，再重新封存")
+        require(event_type in EVENT_TYPES.values() and re.fullmatch(r"[a-z0-9][a-z0-9.-]{0,190}", key)
+                and 0 < int(version) and 0 < int(revision) <= int(epoch) and int(sequence) >= 1_000_000_000,
+                "封存含历史或未支持的治理条目。必须单独按原发行和历史投影裁定")
+        events.append({"eventId": str(UUID(event)), "type": event_type, "knowledgeId": key,
+                       "version": int(version), "originSequence": int(sequence), "policyEpoch": int(revision),
+                       "publishedAt": confirmed_at})
+    require(set(event["type"] for event in events) == set(EVENT_TYPES.values()), "封存未同时覆盖真实发行和撤回")
+    return {"serverId": bytes.fromhex(server).decode(), "observedAtUtc": observed, "policyEpoch": int(epoch), "events": events}
+
+
+def seal_events(topology):
+    topology.require_quiet()
+    topology.check_service("mysql")
+    snapshot = authoritative_checkpoint(topology)
+    topology.require_quiet()
+    return {"state": "passed", "checkpointVersion": CHECKPOINT_VERSION, "topic": TOPIC,
+            "writeFenceObserved": True, "eventLimit": MAX_RECOVERY_EVENTS, **snapshot}
+
+
+def restore_events(args, topology, result):
+    with args.checkpoint.open("rb") as stream:
+        source = stream.read(MAX_REPLY + 1)
+    measured = sha256(source).hexdigest()
+    require(len(source) <= MAX_REPLY and measured == args.checkpoint_sha256, "停写封存摘要不符")
+    checkpoint = json.loads(source)
+    require(checkpoint["state"] == "passed" and checkpoint["phase"] == "seal-events" and checkpoint["writeFenceObserved"]
+            and checkpoint["checkpointVersion"] == CHECKPOINT_VERSION and checkpoint["topic"] == TOPIC
+            and checkpoint["project"] != topology.project, "恢复必须使用不同项目的停写、同主题封存")
+    result["checkpointSha256"] = measured
+    result["sourceProject"] = checkpoint["project"]
+    topology.require_quiet(recovery=True)
+    for service in ("mysql", "authority", "search", "graph", "rocketmq", "elasticsearch", "neo4j"):
+        topology.check_service(service)
+    topology.check_governance_topic()
+    target = authoritative_checkpoint(topology)
+    fields = ("events", "policyEpoch")
+    require(target["serverId"] != checkpoint["serverId"] and all(target[field] == checkpoint[field] for field in fields),
+            "目标权威未精确恢复封存事件，或仍连接原 MySQL")
+    config = load_config(args.config)
+    topology.check_port("keycloak", 8080, config["issuer"].removesuffix("/realms/" + REALM))
+    replayed = result["events"] = []
+    started = time.monotonic()
+    # 先安装撤回墓碑。恢复发布日志时，迟到的原发布只能保留墓碑并补齐消费回执。
+    for kind in ("withdraw", "publish"):
+        events = [event for event in target["events"] if event["type"] == EVENT_TYPES[kind]]
+        entries = []
+        for event in events:
+            event_id = event["eventId"]
+            command_id = str(uuid5(UUID(event_id), f"{topology.project}:{measured}"))
+            entry = {"eventId": event_id, "type": event["type"], "state": "replay-pending", "commandId": command_id}
+            replayed.append(entry)
+            entries.append(entry)
+            entry["replay"] = topology.replay(event_id, command_id)
+            entry["state"] = "broker-confirmed"
+        polls = max(2, len(events) + 1)
+        topology.consume(kind, lambda: login(config, "projection"), polls, timeout=35 + 7 * polls + 8 * len(events))
+        for entry in entries:
+            verified = verify_event(topology, entry["eventId"], allow_superseded=kind == "publish")
+            entry["verification"] = verified
+            entry["state"] = "passed"
+    topology.require_quiet(recovery=True)
+    final = authoritative_checkpoint(topology)
+    require(all(final[field] == target[field] for field in fields), "恢复期间权威出箱或策略发生写入漂移")
+    result.update(state="passed", verifiedEvents=len(replayed), policyEpoch=target["policyEpoch"],
+                  elapsedSeconds=round(time.monotonic() - started, 2),
+                  supersededPublications=sum(bool(entry["verification"]["publicationSupersededByWithdrawal"])
+                                             for entry in replayed))
 
 
 def cache_snapshot(topology):
@@ -545,7 +670,8 @@ def cache_failure(args, topology, result):
 
 def parse_args():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("phase", choices=("prepare-identities", "bind-identities", "round", "monitor", "positions", "cache-failure"))
+    parser.add_argument("phase", choices=("prepare-identities", "bind-identities", "round", "monitor", "positions", "cache-failure",
+                                          "seal-events", "restore-events"))
     parser.add_argument("--project", default=PROJECT_PREFIX)
     parser.add_argument("--env-file", type=Path)
     parser.add_argument("--config", type=Path)
@@ -564,9 +690,11 @@ def parse_args():
     parser.add_argument("--domain", default="domain.shop")
     parser.add_argument("--run-id", type=UUID)
     parser.add_argument("--event-id", type=UUID)
+    parser.add_argument("--checkpoint", type=Path)
+    parser.add_argument("--checkpoint-sha256")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
-    if args.phase in ("prepare-identities", "bind-identities", "round", "cache-failure") and not args.config:
+    if args.phase in ("prepare-identities", "bind-identities", "round", "cache-failure", "restore-events") and not args.config:
         parser.error("当前阶段需要 --config")
     if args.phase == "prepare-identities" and not args.realm_output:
         parser.error("准备身份需要 --realm-output")
@@ -576,8 +704,11 @@ def parse_args():
         parser.error("单事件监控需要 --event-id")
     if args.phase == "round" and not (args.run_id and args.output):
         parser.error("每轮治理需要独立的 --run-id 和 --output")
-    if args.phase == "cache-failure" and not args.output:
-        parser.error("缓存故障验证需要 --output")
+    if args.phase in ("cache-failure", "seal-events", "restore-events") and not args.output:
+        parser.error("故障与灾备阶段需要 --output")
+    if args.phase == "restore-events" and not (args.checkpoint and args.checkpoint_sha256
+                                                and re.fullmatch("[a-f0-9]{64}", args.checkpoint_sha256)):
+        parser.error("恢复需要封存文件及其 SHA-256")
     if args.output and (args.output.exists() or not args.output.parent.is_dir()):
         parser.error("回执必须位于已存在的目录且使用新文件")
     return args
@@ -606,6 +737,10 @@ def main():
                 result.update(verify_event(topology, args.event_id, allow_superseded=True))
             elif args.phase == "cache-failure":
                 cache_failure(args, topology, result)
+            elif args.phase == "seal-events":
+                result.update(seal_events(topology))
+            elif args.phase == "restore-events":
+                restore_events(args, topology, result)
             else:
                 result.update(common_positions(topology))
     except (KeyboardInterrupt, OSError, ValueError, KeyError, TypeError, IndexError, subprocess.SubprocessError) as failure:
