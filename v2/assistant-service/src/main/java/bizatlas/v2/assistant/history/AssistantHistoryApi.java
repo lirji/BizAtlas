@@ -44,7 +44,7 @@ public class AssistantHistoryApi {
     ResponseEntity<AssistantHistoryReads.Result> detail(@AuthenticationPrincipal Jwt caller, @PathVariable String sessionId)
             throws IOException, InterruptedException {
         requireSessionId(sessionId);
-        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(reads.get(sessionId, caller.getTokenValue()));
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(reads.get(sessionId, caller));
     }
 
     /** 会话与回合统一使用已有 UUID 格式。 */

@@ -41,7 +41,7 @@ public class AssistantProductionGapApi {
         AssistantHistoryApi.requireSessionId(turnId);
         if (finding < 0 || finding >= MAX_FINDING) throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         return ResponseEntity.ok().cacheControl(CacheControl.noStore())
-                .body(reads.productionGap(sessionId, turnId, finding, caller.getTokenValue()));
+                .body(reads.productionGap(sessionId, turnId, finding, caller));
     }
 
     @ExceptionHandler(AssistantHistoryReads.Rejected.class)

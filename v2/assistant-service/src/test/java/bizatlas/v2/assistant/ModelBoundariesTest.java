@@ -44,6 +44,29 @@ class ModelBoundariesTest {
     }
 
     @Test
+    void replayHidesStoredFormulaWithoutBothCurrentScopesAndPreservesOtherEvidence() throws Exception {
+        var stored = json.readTree("""
+                {"sequence":81,"status":"REFERENCES",
+                 "evidence":[{"reference":{"knowledgeId":"fixture.aps.capacity","version":1,"sequence":81}}],
+                 "businessTools":{"project":{"status":"NEEDS_INPUT"},
+                                  "formula":{"status":"VERIFIED","exactValue":"14",
+                                             "receipt":{"reference":{"knowledgeId":"fixture.aps.capacity","version":1,
+                                                                     "sequence":81},"label":"复核合计",
+                                                        "calculation":{"expression":"7 × 2"}}}}}
+                """);
+        for (String grant : List.of("knowledge.membership.read", "assistant.calculate")) {
+            // 缺少任一用途时不应访问权威公式入口，令回放无法使用 HTTP 客户端。
+            var disclosed = ConversationBusinessTools.replay(stored, caller("assistant.history.read " + grant), null);
+            assertEquals(json.readTree("""
+                    {"status":"UNAVAILABLE"}
+                    """), disclosed.path("businessTools").path("formula"));
+            assertEquals(stored.path("evidence"), disclosed.path("evidence"));
+            assertEquals(stored.path("businessTools").path("project"), disclosed.path("businessTools").path("project"));
+        }
+        assertEquals("14", stored.path("businessTools").path("formula").path("exactValue").asText());
+    }
+
+    @Test
     void onlyReturnsAnswerPointsWithExactSupportFromSelectedEvidence() {
         var source = json.readTree("""
                 {"reference":{"knowledgeId":"fixture.aps.capacity","version":1,"sequence":81},

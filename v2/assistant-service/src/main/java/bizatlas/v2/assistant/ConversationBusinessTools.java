@@ -9,6 +9,7 @@ import java.util.regex.Pattern;
 
 import bizatlas.contract.error.ValidationException;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import org.springframework.security.oauth2.jwt.Jwt;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ObjectNode;
@@ -107,12 +108,15 @@ public final class ConversationBusinessTools {
     }
 
     /** 规划和公式按各自的权威入口复验，保留仍可披露的其他独立证据。 */
-    public static JsonNode replay(JsonNode answer, String token, HttpClient client) throws InterruptedException {
+    public static JsonNode replay(JsonNode answer, Jwt caller, HttpClient client) throws InterruptedException {
+        String token = caller.getTokenValue();
         var tools = answer.path("businessTools");
         var project = tools.path("project");
         var formula = tools.path("formula");
         boolean hideProject = verified(project) && !projectVisible(answer.path("sequence").asLong(), project, token, client);
-        boolean hideFormula = verified(formula) && !formulaVisible(answer.path("sequence").asText(""), formula, token, client);
+        // 权威接口的知识读取许可不能代替助手的复算用途许可，两项许可都要用本次身份验证。
+        boolean hideFormula = verified(formula) && (!AssistantReadTools.ReadTool.FORMULA.authorized(AssistantReadTools.scopes(caller))
+                || !formulaVisible(answer.path("sequence").asText(""), formula, token, client));
         if (!hideProject && !hideFormula) return answer;
         var restricted = (ObjectNode) answer.deepCopy();
         var visibleTools = (ObjectNode) restricted.path("businessTools");

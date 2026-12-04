@@ -12,6 +12,7 @@ import bizatlas.v2.assistant.history.AssistantHistoryReads.OwnerProof;
 import bizatlas.v2.assistant.history.AssistantHistoryReads.Rejected;
 import bizatlas.v2.assistant.history.AssistantHistoryReads.Turn;
 import bizatlas.v2.assistant.history.AssistantHistorySql.TurnRow;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.JsonNode;
@@ -72,9 +73,9 @@ public final class AssistantTurnWrites {
     }
 
     /** 归档或过期后，旧执行者无法提交。回合与请求终态同一事务落库。 */
-    public Turn complete(Reservation pending, String question, JsonNode answer, long millis, String token)
+    public Turn complete(Reservation pending, String question, JsonNode answer, long millis, Jwt caller)
             throws IOException, InterruptedException {
-        verifyOwner(pending, token);
+        verifyOwner(pending, caller.getTokenValue());
         transaction.executeWithoutResult(status -> {
             var row = history.lockSession(pending.owner().owner(), pending.sessionId());
             if (row == null || row.archived()
@@ -85,12 +86,12 @@ public final class AssistantTurnWrites {
                     json.writeValueAsString(answer), "V2", millis));
             history.touch(pending.owner().owner(), pending.sessionId());
         });
-        return replay(pending, token);
+        return replay(pending, caller);
     }
 
     /** 回执取决于当前用途和证据权限，已完成请求无需再次调用模型。 */
-    public Turn replay(Reservation pending, String token) throws IOException, InterruptedException {
-        return authority.replay(pending.sessionId(), pending.turnId(), token);
+    public Turn replay(Reservation pending, Jwt caller) throws IOException, InterruptedException {
+        return authority.replay(pending.sessionId(), pending.turnId(), caller);
     }
 
     /** 只结束当前尚有执行权的尝试，其他执行者和已保存回执保持安全。 */

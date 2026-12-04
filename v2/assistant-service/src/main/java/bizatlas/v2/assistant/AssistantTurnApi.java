@@ -71,7 +71,7 @@ class AssistantTurnApi {
         try {
             var pending = turns.reserve(sessionId, turnId, command.sequence(), command.question(), command.followUp(), token);
             if (pending.saved()) {
-                return success(turns.replay(pending, token));
+                return success(turns.replay(pending, user));
             }
             return generated(pending, command, user);
         } catch (AssistantHistoryReads.Rejected rejected) {
@@ -105,7 +105,7 @@ class AssistantTurnApi {
             var pending = turns.reserve(sessionId, turnId, command.sequence(), command.question(), command.followUp(), token);
             var stream = new AssistantReadApi.AnswerStream();
             if (pending.saved()) {
-                stream.event("answer", turns.replay(pending, token));
+                stream.event("answer", turns.replay(pending, user));
                 stream.finish();
                 return stream.response();
             }
@@ -206,7 +206,7 @@ class AssistantTurnApi {
         var result = ReferenceAnswer.answer(command.sequence(), command.question(), caller, pending.previousQuestions(), progress,
                 streaming, usage -> AssistantReadApi.recordUsage(meters, usage));
         return turns.complete(pending, command.question(), json.valueToTree(result),
-                TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start), token);
+                TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start), caller);
     }
 
     private void release(AssistantTurnWrites.Reservation pending) {

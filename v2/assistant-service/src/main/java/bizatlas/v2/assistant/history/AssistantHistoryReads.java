@@ -26,6 +26,7 @@ import bizatlas.v2.assistant.ReferenceAssistant;
 import bizatlas.v2.assistant.history.AssistantHistorySql.Owner;
 import bizatlas.v2.assistant.history.AssistantHistorySql.SessionRow;
 import bizatlas.v2.assistant.history.AssistantHistorySql.TurnRow;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -58,8 +59,8 @@ public final class AssistantHistoryReads implements AutoCloseable {
     }
 
     /** 数据库事务只读取本地快照，出事务后向权威检查该页的精确证据。 */
-    Result get(String id, String token) throws IOException, InterruptedException {
-        return consistent(token, owner -> {
+    Result get(String id, Jwt caller) throws IOException, InterruptedException {
+        return consistent(caller.getTokenValue(), owner -> {
             var stored = snapshot.execute(status -> {
                 var session = history.session(owner.owner(), id);
                 return session == null ? null : new Stored(session, history.turns(owner.owner(), id));
@@ -70,7 +71,7 @@ public final class AssistantHistoryReads implements AutoCloseable {
             var permissions = new HashMap<Evidence, Boolean>();
             var turns = new ArrayList<Turn>();
             for (var row : stored.turns().reversed()) {
-                var answer = authorizedAnswer(row, owner.epoch(), token, permissions);
+                var answer = authorizedAnswer(row, owner.epoch(), caller, permissions);
                 turns.add(new Turn(row.id(), row.question(), answer, row.elapsedMillis()));
             }
             return new Result(Session.from(stored.session()), List.copyOf(turns));
@@ -78,23 +79,24 @@ public final class AssistantHistoryReads implements AutoCloseable {
     }
 
     /** 幂等回放单个回合也重新核对所有人和精确来源。 */
-    Turn replay(String id, String turnId, String token) throws IOException, InterruptedException {
-        return consistent(token, owner -> {
+    Turn replay(String id, String turnId, Jwt caller) throws IOException, InterruptedException {
+        return consistent(caller.getTokenValue(), owner -> {
             var row = history.turn(owner.owner(), id, turnId);
             if (row == null) {
                 throw new Rejected(404);
             }
-            var answer = authorizedAnswer(row, owner.epoch(), token, new HashMap<>());
+            var answer = authorizedAnswer(row, owner.epoch(), caller, new HashMap<>());
             return new Turn(row.id(), row.question(), answer, row.elapsedMillis());
         });
     }
 
     /** 只交接原所有人的单个已保存缺口，并保留不会受回放文案改变的原始回执指纹。 */
-    ProductionGap productionGap(String session, String turn, int finding, String token) throws IOException, InterruptedException {
+    ProductionGap productionGap(String session, String turn, int finding, Jwt caller) throws IOException, InterruptedException {
+        String token = caller.getTokenValue();
         return consistent(token, owner -> {
             var row = history.turn(owner.owner(), session, turn);
             if (row == null) throw new Rejected(404);
-            var authorized = authorizedAnswer(row, owner.epoch(), token, new HashMap<>());
+            var authorized = authorizedAnswer(row, owner.epoch(), caller, new HashMap<>());
             if (authorized == null) throw new Rejected(409);
             var selected = AssistantProductionGap.select(row, authorized, finding);
             if (selected == null) throw new Rejected(404);
@@ -140,8 +142,9 @@ public final class AssistantHistoryReads implements AutoCloseable {
         throw new Rejected(503);
     }
 
-    private JsonNode authorizedAnswer(TurnRow row, long epoch, String token, Map<Evidence, Boolean> permissions)
+    private JsonNode authorizedAnswer(TurnRow row, long epoch, Jwt caller, Map<Evidence, Boolean> permissions)
             throws IOException, InterruptedException {
+        String token = caller.getTokenValue();
         boolean legacy = "V1".equals(row.answerFormat());
         if (!legacy && !"V2".equals(row.answerFormat())) {
             return null;
@@ -157,7 +160,7 @@ public final class AssistantHistoryReads implements AutoCloseable {
         if (knowledge.isEmpty()) {
             boolean mayRead = legacy ? answer.path("snapshot").asLong() == epoch
                     : "INSUFFICIENT_EVIDENCE".equals(answer.path("status").asText(""));
-            return mayRead ? ConversationBusinessTools.replay(answer, token, http) : null;
+            return mayRead ? ConversationBusinessTools.replay(answer, caller, http) : null;
         }
         var references = new ArrayList<String>();
         for (var item : knowledge) {
@@ -176,7 +179,7 @@ public final class AssistantHistoryReads implements AutoCloseable {
             permissions.put(evidence, verifies(evidence, epoch, token));
         }
         return permissions.get(evidence)
-                ? ConversationBusinessTools.replay(ConversationGraph.replay(answer, token, http), token, http) : null;
+                ? ConversationBusinessTools.replay(ConversationGraph.replay(answer, token, http), caller, http) : null;
     }
 
     /** 写入前也从权威确认当前所有人，应用从不接受客户端的所有人参数。 */
