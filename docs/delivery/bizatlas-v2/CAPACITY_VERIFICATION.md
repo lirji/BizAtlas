@@ -55,7 +55,7 @@
 
 ## 本地目标环境与容量验收
 
-2026-12-04 起，BizAtlas V2 的正式运行及迁移验收目标为 MacBook Pro M1 Max、32 GB 内存和 Docker Desktop。宿主架构为 ARM64，容器运行平台为 `linux/arm64`。开窗时登记实际 Docker vCPU、内存、磁盘和同机其他负载。可用资源以预检回执为准。V1 日常继续在 `15173` 提供服务并持有唯一正式写入权。下列调整为同一次基线修订。
+2026-12-04 起，BizAtlas V2 的正式运行及迁移验收目标为 MacBook Pro M1 Max、32 GB 内存和本机 Docker。宿主架构为 ARM64，应用容器运行平台为 `linux/arm64`，基础镜像的架构例外随制品回执登记。开窗可使用 Docker Desktop 或同机隔离 Docker 上下文。登记实际上下文、vCPU、内存、磁盘和同机其他负载，可用资源以预检回执为准。V1 日常继续在 `15173` 提供服务并持有唯一正式写入权。下列调整为同一次基线修订。
 
 | 验收维度 | 修订前的集中验收 | 当前本地验收 |
 | --- | --- | --- |
@@ -96,6 +96,8 @@ runtime --supplement observability plan
 4. **故障和灾备。** 在候选隔离项目依次验证关键依赖中断、重启、原位点保全、回补和权限复验。数据库与媒体用独立卷和专用桶恢复，重建可重建投影并核精确历史。记录备份、增量、同一水位下的恢复时间与缺失量，继续以 RTO 30 分钟为恢复目标，正式迁移用停写水位、可追溯业务回执和已提交数据 RPO 0 验收。源、恢复环境可分时运行，同一候选复验业务和回滚。
 
 稳态脚本入口为 `python3 v2/scripts/rehearse-linux-load.py --local-minutes 30`，传入实际拓扑、私有测试身份、治理配置和原图摘要。短时峰值增加 `--calibrate 60 --workers 8`。构拟增长独立运行 `python3 v2/scripts/rehearse-search-capacity.py --local-reference-items 2327 --workers 4 --compose-project "$project"`，并传入专用 ES 端点、命名空间和快照。该入口构建 2,327 与 3,491 个不同引用各三版的构拟索引。真实索引计数和权限精确查询由上一步另取回执。故障、恢复工具沿下面各节读取。记录候选版本、Compose 实际服务清单、身份范围、样本规模、每路观测和故障窗口。无法完成的阶段按实测状态登记。 [逐项技术范围](TECH_STACK.md#剩余技术验收分类) · [正式切换门禁](PROGRESS_STATE.md#正式切换门禁统计)
+
+汇总当前窗口时使用 `python3 v2/scripts/summarize-linux-acceptance.py --profile local`，并传入主项目、恢复项目和具名回执。汇总检查本地必要服务清单、健康与稳态拓扑摘要、实际负载时长和共同位点。正式业务签收、领域评审及切换授权另有门禁。
 
 ## 32 GiB 本机资源预算与预演
 
