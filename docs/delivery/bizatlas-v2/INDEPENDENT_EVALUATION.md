@@ -62,4 +62,4 @@ python3 v2/scripts/prepare-independent-review.py \
 
 真实题集、业务判断与独立评分待受理。研发可使用构拟数据验收评估入口、错误反馈和权限约束。
 
-当前工程候选源版本为 `1852181`。主线冻结 10 个 JAR、17 项配置与 R81 输入、35 个前端制品文件。清单位于 `.runtime/bizatlas-v2/parallel-closure/candidate-1852181e91ae/candidate.json`，SHA-256 为 `91c8c86a80933d2d9555d41b17101ba336d49e08b35d95117f82aca450812291`。运行端点、角色、实际索引、模型授权、独立题及评分表待独立签收。
+当前工程候选源版本为 `1226da4bf0f9`。冻结并复核十个 JAR、35 个前端制品文件、Compose 和 R81 输入。清单位于 `.runtime/bizatlas-v2/acceptance-closure/candidate-1226da4bf0f9/candidate.json`，SHA-256 为 `b3df93258f7e7dd8a5bbfb7b0ed9f12db647e399722f297e670a0d056ec7d815`。签收时填写目标端点、角色、实际索引、模型授权、独立题及评分表。

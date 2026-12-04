@@ -200,9 +200,11 @@ T1 在交付代码上使用干净的 Maven reactor，51 项通过，含真实 Te
 
 | 分层 | 新证据 |
 | --- | --- |
-| T1 | Python 聚合回归、Java 错误门禁、候选打包及 Compose 静态检查按本批回执保存。搜索封存校验拒绝超过权威无符号整数上界的引用版本 |
-| T2 | STDIO 十个只读工具注册，同一凭据的三个入口、拒绝和恢复、旧令牌冲突拒绝启动。实际 Authority、独立 MySQL 和签名 JWK 核对绑定及未绑定主体。独立 Keycloak 8 个构拟身份的 issuer/sub/scope 实测。隔离 MySQL 单事务真实插入、更新、删除，重放零写，冲突保留原内容。冻结 R81 源恢复 35 表，Authority 27 张基表入库。共享 Docker 查询开始超时后停下本试验 MySQL，完整四域对账中止，未判通过 |
+| T1 | Python 35 项通过。Java 错误门禁及 TCP 固定转发的半关闭、断线、恢复通过。候选十个 JAR、35 个 Web 文件、输入与 Compose 摘要均复核通过。搜索封存校验拒绝超过权威无符号整数上界的引用版本 |
+| T2 | STDIO 十个只读工具注册，同一凭据的三个入口、拒绝和恢复、旧令牌冲突拒绝启动。实际 Authority、独立 MySQL 和签名 JWK 核对绑定及未绑定主体。独立 Keycloak 8 个构拟身份的 issuer/sub/scope 实测。隔离 MySQL 单事务真实插入、更新、删除，重放零写，冲突保留原内容。冻结 R81 源恢复 35 表，Authority 27 张基表入库并创建 V001 身份绑定表。共享 Docker 查询开始超时后，在 V002 建表前停下本试验 MySQL。完整四域对账中止，保留卷与回执 |
 | T3 | 构拟业务回合、双实例权限与缓存工具已准备。沿已有回执保留浏览器和原 Broker 物理位点解析。当前候选完整 Linux 浏览器、跨投影恢复和具名业务待验 |
 | T4 | 独立拓扑的静态预算可复算。全服务实际启动、两小时混合、端到端对象与消息恢复、切流预演和正式写入权交接等待独立 Linux |
 
 本轮模型外发调用为零。后续直接由[用户操作入口](PROGRESS_STATE.md#独立验收的业务方操作清单)提交具名身份、E2 复核、独立评测、模型授权和专用环境。 [运行手册](CAPACITY_VERIFICATION.md#独立-linux-集中验收)
+
+工程候选 `1226da4bf0f9` 已通过 SSH 快进远程 `main`。候选目录与本机证据位于 `.runtime/bizatlas-v2/acceptance-closure/`。R81 源恢复与停测阶段查看 `.runtime/bizatlas-v2/concentrated-acceptance-final/data/`。GitHub 回执对应同一工程候选。 [V1 CI](https://github.com/lirji/BizAtlas/actions/runs/47299076394) · [V2 CI](https://github.com/lirji/BizAtlas/actions/runs/47299076381)
