@@ -127,19 +127,26 @@ class AcceptanceProjections:
         destination.mkdir(mode=0o700)
         (destination / "objects").mkdir(mode=0o700)
         scratch = "/tmp/bizatlas-objects-" + uuid4().hex
-        backed_up = self.invoke("resource", "backup-manifest", digest, scratch)
-        require(backed_up == receipt, "活跃桶备份与刚校验的对象清单不符")
-        # 备份落在容器 tmpfs。由容器内读取内容，避免 Docker cp 看不到该挂载。
-        manifest = docker("exec", container, "cat", source)
-        require(sha256(manifest).hexdigest() == digest, "复制后的对象清单摘要不符")
-        with (destination / "manifest.json").open("xb") as output:
-            output.write(manifest)
-        for expected in sorted(digests):
-            name = f"{expected}.png"
-            original = docker("exec", container, "cat", f"{scratch}/{name}")
-            require(len(original) <= MAX_ASSET_BYTES and sha256(original).hexdigest() == expected, "对象备份摘要不符")
-            with (destination / "objects" / name).open("xb") as output:
-                output.write(original)
+        try:
+            backed_up = self.invoke("resource", "backup-manifest", digest, scratch)
+            require(backed_up == receipt, "活跃桶备份与刚校验的对象清单不符")
+            # 备份落在容器 tmpfs。由容器内读取内容，避免 Docker cp 看不到该挂载。
+            manifest = docker("exec", container, "cat", source)
+            require(sha256(manifest).hexdigest() == digest, "复制后的对象清单摘要不符")
+            with (destination / "manifest.json").open("xb") as output:
+                output.write(manifest)
+            for expected in sorted(digests):
+                name = f"{expected}.png"
+                original = docker("exec", container, "cat", f"{scratch}/{name}")
+                require(len(original) <= MAX_ASSET_BYTES and sha256(original).hexdigest() == expected, "对象备份摘要不符")
+                with (destination / "objects" / name).open("xb") as output:
+                    output.write(original)
+        finally:
+            try:
+                docker("exec", container, "rm", "-rf", "--", scratch)
+            except (OSError, ValueError, subprocess.TimeoutExpired):
+                # 容器退出时 tmpfs 自行回收，保留原始备份异常或已校验的导出结果。
+                print("未能清理容器内的临时媒体副本", file=sys.stderr)
         return {**receipt, "backupVerified": True}
 
 
