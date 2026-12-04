@@ -130,3 +130,7 @@ Gateway、Assistant 的外部模型出口、资源读流、搜索和图谱投影
 | 消息与一致性 | 审核通过后沿 `PublishReview` 或 `WithdrawReview` → `GovernanceRelay` → `GovernanceBatchConsumer` → ES/Neo4j。 | 出箱租约绑定原业务事件。先落投影及回执，再等 Broker 确认物理队列位点。图谱消费撤回通过 `knowledge.projection.read` 复核当前权威，失败保留位点。可复盘发送成功而确认超时后的重复投递，以及撤回后为何保留精确墓碑。 [消息与故障](RECONCILIATION_VERIFICATION.md#治理投影逐批确认与恢复) |
 | 缓存 | 在 `CatalogLookupCache` 跟随固定发行目录读取。 | Caffeine 合并同进程、同键冷读，Redis 共享存活时间并加抖动，缓存失联后 MySQL 回源。许可由当期权威判定。压测需分别比较 L1、L2、MySQL 查询量与尾延迟，跨实例治理失效另验。可复盘热点、穿透及失权为何要求不同处理。 [配置与读层验证](FOUNDATION_VERIFICATION.md#固定发行目录缓存) |
 | 异常与契约 | 对照 `ApiError`、`PublicationHttpErrors` 和 `PublicationProjection`，从相同业务失败读到 HTTP 或 Broker。 | 显式编码与消息资源独立，分类帮助选择状态，现有客户端继续识别原字段。业务拒绝和 IO 校验保留原传播类型。可复盘为什么接口可以返回 503，而后台消费者仍需留下待处理位点。 [模块与质量门禁](../../technical-design/08-Java工程规范与重构.md#错误编码与恢复语义) |
+
+## 独立验收部署形态
+
+独立 Compose 使用同一权威写入域和契约。候选容器里的 Java 固定转发只连该 Compose 的登记服务，承接既有严格回环端点。两个 Catalog 与两个 Authority 实例分别用于读侧一致性及权限复验。账目、事件、对象与投影采用独立项目、存储和账号；候选窗口不承接正式数据写入。回执、限额与服务清单见 [集中验收](CAPACITY_VERIFICATION.md#独立-linux-集中验收)。

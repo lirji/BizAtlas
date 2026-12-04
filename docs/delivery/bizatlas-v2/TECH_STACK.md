@@ -23,11 +23,11 @@
 | 实际采用、已引入依赖或配置 | 52 | L1+，其中仅 L1 为 0 |
 | 连接已验 | 52 | L3+ |
 | 真实业务或工程职责已接入 | 50 | L4+ |
-| 完整改造已验 | 11 | L5+ |
+| 完整改造已验 | 12 | L5+ |
 | V2 正式运行 | 0 | L6 |
 | 尚未建设 | 0 | L0 |
 | 被替代或取消 | 7 | 替代 6，取消 1，独立于分母 |
-| 当前待验或待建设 | 41 | L0–L4，明细逐行记录限制与后续 |
+| 当前待验或待建设 | 40 | L0–L4，明细逐行记录限制与后续 |
 
 | 分类 | L0 | L1 | L2 | L3 | L4 | L5 | L6 | 合计 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -37,11 +37,11 @@
 | 搜索与图谱 | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 3 |
 | 消息与任务 | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 2 |
 | 身份与资源 | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 3 |
-| AI 与工具 | 0 | 0 | 0 | 2 | 4 | 0 | 0 | 6 |
+| AI 与工具 | 0 | 0 | 0 | 2 | 3 | 1 | 0 | 6 |
 | 可观测性 | 0 | 0 | 0 | 0 | 7 | 0 | 0 | 7 |
 | 前端与部署 | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 4 |
 | 测试与交付 | 0 | 0 | 0 | 0 | 2 | 5 | 0 | 7 |
-| 合计 | 0 | 0 | 0 | 2 | 39 | 11 | 0 | 52 |
+| 合计 | 0 | 0 | 0 | 2 | 38 | 12 | 0 | 52 |
 <!-- technology-summary:end -->
 
 本轮从历史 54 项（L3 一项、L4 四十七项、L5 六项）调整为当前 52 项。Ollama 和本机独立重排从活跃分母移出，百炼目录向量替代原 Nomic 对应维护行。Flyway 逐库验证达到 L5。正式运行继续沿原拓扑、容量及切换门禁。 [逐库验收](TECH_ACCEPTANCE.md#flyway-逐库迁移与回读)
@@ -128,7 +128,7 @@ MCP SDK、Neo4j、Elasticsearch、MySQL、HTTP 客户端及 JSON 契约补充了
 | AI 与工具 | Spring AI | 2.0.3 | 供应商独立适配 | Assistant 统一 DeepSeek 与 MCP | L4 | 参考问答、候选草稿、工具调度 | AI | `AssistantModel`、`AssistantReadTools`、`McpStdioRuntime` | `v2/pom.xml`、`v2/.env.example` | [适配与运行][ai] | 目前只有构拟数据完成新版供应商验证 | 获准业务样本、成本和恢复演练 |
 | AI 与工具 | DeepSeek | Spring AI DeepSeek 2.0.3，已验 `deepseek-flash` | V1 供应商适配 | V2 唯一生成模型，Assistant 统一访问 | L3 | 参考问答、结构化解释、工作台草稿及只读工具选择 | AI | `DeepSeekAssistantModel`、`AssistantDraftCandidateApi` | `v2/.env.example`、环境凭据和当前 scope | [构拟普通、流式和候选草稿](ASSISTANT_VERIFICATION.md#deepseek-统一运行与候选草稿) | 费用为估算，证据为构拟 | 获准真实业务质量、账单和压力验证 |
 | AI 与工具 | Embedding / 百炼 | `text-embedding-v4`，1024 维 | 无独立向量目录路径 | 按独立用途授权，默认关闭 | L3 | 为目录补充语义召回 | Search | `ReferenceEmbedding`、`ElasticsearchReferenceSearch`、重建脚本 | Search YAML、`DASHSCOPE_API_KEY` | [构拟连通](SEARCH_VERIFICATION.md#百炼目录向量与部署条件) | 已完成单条请求，业务目录及全文尚未实测 | 独立授权后同快照验质量、费用和回退 |
-| AI 与工具 | MCP SDK | V2 SDK 2.1.0 | 人工及外部只读调用 | Spring AI STDIO | L4 | Graph 路径与确定性公式工具 | AI/MCP | `McpStdioRuntime`、V1 `scripts/bizatlas_mcp.py` | Assistant POM、工具启动命令 | [真实 MCP 两工具][ai] | V1 全部工具尚未迁移 | 外部身份、审计与工具覆盖 |
+| AI 与工具 | MCP SDK | V2 SDK 2.1.0 | 人工及外部只读调用 | Spring AI STDIO | L5 | V1 八项精确知识工具及 V2 图谱、确定性公式；同会话只使用一个令牌，输出成功及拒绝审计 | AI/MCP | `McpStdioRuntime`、`McpAccess`、`KnowledgeMcpTools` | Assistant POM、STDIO 专用令牌与 stderr 审计 | [STDIO 实测与身份审计](ASSISTANT_VERIFICATION.md#mcp-只读工具) | 本 L5 覆盖 STDIO，搜索独立质量沿搜索门禁 | 契约或权限变化时按相同角色与发行复验 |
 | AI 与工具 | 模型 Tool Calling / Agent 编排 | Spring AI Tool Calling 2.0.3 | 业务助手由应用编排 | DeepSeek 原生选择，精确只读允许列表 | L4 | 知识检索、图谱路径、确定性计算、规划历史 | AI | `AssistantReadTools`、`ConversationBusinessTools` | 工具开关、JWT scope 与请求预算 | [模型工具和业务回执][ai] · [本地证据组合](ASSISTANT_VERIFICATION.md#规划与复算进入对话) | 规划、计算、知识及图谱以同一对话回合交付。模型工具选择的实际供应商证据仍为构拟输入 | 真实综合模型工具、答案及全部角色继续验收 |
 | AI 与工具 | SSE 与确定性计算 | SSE 协议，JDK `BigDecimal` | 业务流与公式 | 继承服务契约 | L4 | 模型进度、精确引用及结构化复算 | AI、Authority | `AssistantReadApi`、`ReferenceFormula` | Assistant 路由与公式数据 | [15 项公式、流式与历史][ai] | 复杂规则及完整业务答案覆盖待补 | 规则解释与独立质量评估 |
 | 可观测性 | SLF4J / Logback / ECS | 2.0.20 / 1.5.38；ECS 格式 | 应用日志 | 可启用结构化输出 | L4 | 网关故障定位与服务日志关联 | Gateway、Java 应用 | `CatalogLookupCache`、Boot 日志 | `LOGGING_STRUCTURED_FORMAT_CONSOLE` | [ECS 与真实 503][obs] | 敏感字段和平台汇聚需补验 | 日志目录、脱敏与 Trace ID 联查 |
@@ -149,6 +149,67 @@ MCP SDK、Neo4j、Elasticsearch、MySQL、HTTP 客户端及 JSON 契约补充了
 | 测试与交付 | Python 评测与容量工具 | V1 CI 3.12，本机 3.14 | 发布、数据和 MCP 验证 | 新增快照、压测和故障工具 | L4 | 三个真实发行排序对照，128 次短测 | Search、交付工具 | `v2/scripts/compare-reference-ranking.py`、`rehearse-*` | CI、`v2/.env.example`、实际隔离输入 | [跨引擎][search] · [容量][capacity] | 独立题可沿同一授权快照诊断至 500 位。缺同路径 V1 长时资源对照 | 独占环境、长时混合和真实故障矩阵 |
 | 测试与交付 | CycloneDX / OSV Scanner | Maven 插件 2.9.3，扫描器 2.7.1 | 部分工程检查 | V2 制品依赖清单及扫描 | L5 | 检查 Maven 运行依赖及修补回执 | V2 CI | V2 CI 的 SBOM 与扫描步骤 | `.github/workflows/bizatlas-v2-ci.yml` | [补丁与复扫][dependency] · [CI][v2-ci] | 容器及独立发布物另验 | 镜像和独立中间件清单治理 |
 | 测试与交付 | GitHub Actions | 两套工作流，Action 版本见 YAML | 实际 CI | 独立 V2 CI | L5 | 构建、测试、依赖扫描与基础容器回验 | CI | `.github/workflows/` | 两个 workflow YAML | [主线 V2 CI][v2-ci] · [V1 R81 CI][v1] | 正式环境发布门禁仍待建立 | 全链路制品与切换回执门禁 |
+
+## 剩余技术验收分类
+
+以 `5021668` 的 41 项 L3/L4 为基线。主类用于排队，每项只计一次。依赖列用于开窗，允许重叠。**拓**为 8 vCPU、24 GiB、100 GiB 的独立容器拓扑及其业务或恢复窗口，**载**为长时及容量，**评**为具名使用、身份映射或独立质量评审，**授**为获准的真实外部模型，**资料**为真实许可对象清单，**实**为可自主实施与分段验证。JSON Schema 另需下一实际版本。
+
+| 主类 | 基线 | 剩余 |
+| --- | ---: | ---: |
+| 当前环境独立验收 | 2 | 1 |
+| 完整容器拓扑 | 11 | 11 |
+| 两小时混合负载及容量 | 15 | 15 |
+| 真实资料或独立评审 | 9 | 9 |
+| 外部模型授权 | 4 | 4 |
+| 合计 | 41 | 40 |
+
+按全部依赖计算，涉及完整拓扑 38 项，长时或容量 23 项，真实资料或独立评审 17 项，外部授权 6 项。主类和依赖数用于不同问题。
+
+| 技术维护单元 | 主类 | 所有实际阻断 | 集中验收条件 |
+| --- | --- | --- | --- |
+| Java / Temurin | 完整容器拓扑 | 拓 | 冻结的十个制品和架构、入口、堆与容器内版本，完整启动和重启 |
+| Spring Boot / Spring Framework | 完整容器拓扑 | 拓 | 全应用就绪探针、同环境业务链、启动及配置兼容 |
+| JSON Schema | 两小时混合负载及容量 | 拓、载、版本 | 真实下一版事件契约的生产消费共存、坏消息隔离及混跑。当前只存在已验的 v1 链路 |
+| Spring Cloud / Cloud Alibaba | 完整容器拓扑 | 拓 | 全服务发现清单、受控身份、调用失败及隔离写路径 |
+| Nacos Discovery | 两小时混合负载及容量 | 拓、载 | 所有登记角色、摘除与复归及持续请求。Config 的 L5 复用 |
+| Gateway / WebFlux / Reactor Netty | 两小时混合负载及容量 | 拓、载、评 | 全角色浏览器、会话和入站写路径，路由实例切换及尾延迟 |
+| HTTP Service Client / JDK HttpClient | 完整容器拓扑 | 拓 | 实际各调用身份、慢依赖与端到端超时，恢复及透传核对 |
+| Resilience4j | 两小时混合负载及容量 | 拓、载 | 所有有保护的关键写路由与混合资源隔离，故障后释放与幂等重试 |
+| Bucket4j | 两小时混合负载及容量 | 拓、载、授 | 租户、上传、任务与模型范围的多实例限额、失联、恢复及公平性。真实模型预算沿授权验 |
+| MySQL / InnoDB / Connector/J | 完整容器拓扑 | 拓 | 目标域数据与所有权、前后向增量、数据库灾备及业务重入 |
+| MyBatis-Plus / MyBatis | 两小时混合负载及容量 | 拓、载、评 | 按真实角色、跨服务并发与重试核以各域 Mapper 持久化及性能 |
+| HikariCP | 两小时混合负载及容量 | 拓、载 | 全应用数据库连接预算，混合慢 SQL、Redis 超时、调度并发尾延迟 |
+| Caffeine | 两小时混合负载及容量 | 拓、载 | 持续混跑、双实例同次撤回与故障回源，分层命中和尾延迟 |
+| Redis / Lettuce | 两小时混合负载及容量 | 拓、载 | 回源、权限收敛及跨实例失效，持续混跑与故障 |
+| Elasticsearch / SmartCN | 真实资料或独立评审 | 拓、载、评 | 冻结快照和独立题的排序门禁，持续授权投影、关键词尾延迟及索引回退 |
+| 独立 Apache Lucene | 真实资料或独立评审 | 载、评 | 同快照术语/分词及排序独立对照，保持原质量门槛并核性能及回退 |
+| Neo4j / Java Driver | 真实资料或独立评审 | 拓、载、评 | 真实多跳、影响分析、图谱 UI 和独立质量，持续出箱投影及恢复 |
+| RocketMQ / Java Client | 两小时混合负载及容量 | 拓、载 | 多实例治理消息与实际订阅，Broker 与权威发送确认、两投影持续共同位点，重启后追平 |
+| XXL-JOB | 当前环境独立验收 | 实 | 重建、导入、质量及补偿的真实任务接入、领取、重试及续办可在独立调度窗口验 |
+| Keycloak / OAuth2 / OIDC | 真实资料或独立评审 | 拓、评 | 真实团队主体映射，浏览器 OIDC、多应用会话与身份服务恢复 |
+| Spring Security | 真实资料或独立评审 | 拓、评 | 全角色写入口、真实映射、当前授权、历史与撤回的跨服务回归 |
+| S3 / MinIO / AWS SDK v2 | 完整容器拓扑 | 拓、资料 | 目标媒体清单、所有已登记格式，有权限字节回读及独立恢复 |
+| Spring AI | 外部模型授权 | 拓、载、评、授 | 获准实际样本、工具选择、退化复验及可核模型成本 |
+| DeepSeek | 外部模型授权 | 拓、载、评、授 | 获准代表题、独立质量、账单、供应商故障与实际压力 |
+| Embedding / 百炼 | 外部模型授权 | 拓、载、评、授 | 逐用途与字段授权后，同快照质量、费用、索引指纹及回退 |
+| MCP SDK | 当前环境独立验收 | 本轮关闭 | 十项工具既有实测，补同会话凭据隔离与已验签主体审计。 [回执](ASSISTANT_VERIFICATION.md#mcp-只读工具) |
+| 模型 Tool Calling / Agent 编排 | 外部模型授权 | 拓、载、评、授 | 获准综合工具选择、精确引用、全角色、失败、取消与用量 |
+| SSE 与确定性计算 | 真实资料或独立评审 | 拓、载、评 | 复杂规则独立评分、断流和恢复、稳定负载与历史一致性 |
+| SLF4J / Logback / ECS | 完整容器拓扑 | 拓 | 全依赖真实事件汇聚、脱敏与 Trace ID 联查，采集端故障后复查 |
+| Loki | 两小时混合负载及容量 | 拓、载 | 治理、消息、任务和助手日志汇聚、断链恢复及持续容量 |
+| OpenTelemetry / Collector | 完整容器拓扑 | 拓 | 同链路回读 HTTP、Outbox、消息、索引、图谱与 AI Span，采集端故障和安全字段 |
+| Micrometer | 两小时混合负载及容量 | 拓、载、授 | 持续读写、索引/消息与模型成本路径的实际指标、有限基数 |
+| Prometheus | 两小时混合负载及容量 | 拓、载 | 完整业务指标覆盖、故障触发与告警恢复，长期抓取和时间窗口 |
+| Grafana | 完整容器拓扑 | 拓 | 完整业务指标、共同位点和故障恢复可查询、看板可追溯 |
+| Tempo | 完整容器拓扑 | 拓 | HTTP 到消息的 Span、传播、安全字段及断链恢复 |
+| React / TypeScript / Ant Design / Design System | 真实资料或独立评审 | 拓、评 | 各角色读写及系统 UI、浏览器和业务签收 |
+| TanStack Query / React Router | 真实资料或独立评审 | 拓、评 | 各角色过期、重授权、失败重试及真实入口导航 |
+| Node.js / Vite / npm / PostCSS | 完整容器拓扑 | 拓 | 候选锁版独立制品、Web 静态部署、同源及浏览器资源 |
+| Docker / Docker Compose / OCI | 两小时混合负载及容量 | 拓、载 | 各架构实际候选、完整容器拓扑、硬限额、多窗口灾备及混合运行 |
+| Playwright / Chromium | 真实资料或独立评审 | 拓、评 | 所有角色、管理、规划、助手、恢复和回退的真实浏览器 |
+| Python 评测与容量工具 | 两小时混合负载及容量 | 拓、载、评 | 长时采样、故障矩阵及同路径 V1 对照，独立评测的实际输入 |
+
+同一窗口和门禁映射见 [独立 Linux 集中验收](CAPACITY_VERIFICATION.md#独立-linux-集中验收)。
 
 ## 组件取舍与适用性
 

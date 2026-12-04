@@ -4,6 +4,7 @@
 
 | 版本 | 变更入口 |
 | --- | --- |
+| V2.0 验收阻断解除与技术集中收尾 | [技术验收与证据](docs/delivery/bizatlas-v2/TECH_ACCEPTANCE.md#验收阻断解除与技术集中收尾) · [Linux 预演](docs/delivery/bizatlas-v2/CAPACITY_VERIFICATION.md#独立-linux-集中验收) |
 | V2.0 多 Agent 持续验收 | [六条专线与原始回执](docs/delivery/bizatlas-v2/TECH_ACCEPTANCE.md#多-agent-持续验收) · [Nacos Config L5](docs/delivery/bizatlas-v2/TECH_ACCEPTANCE.md#nacos-config-实时配置验收) · [角色与外部签收](docs/delivery/bizatlas-v2/PROGRESS_STATE.md#四类进度与本批任务) |
 | V2.0 六条专线集中验收 | [工程集成与真实回执](docs/delivery/bizatlas-v2/TECH_ACCEPTANCE.md#六条专线集中验收) · [独立评测](docs/delivery/bizatlas-v2/INDEPENDENT_EVALUATION.md#逐题复核入口) · [资源预检](docs/delivery/bizatlas-v2/CAPACITY_VERIFICATION.md#全拓扑采样与两小时混合窗口) |
 | V2.0 工程验收集中收尾 | [OpenAPI 与真实网关回执](docs/delivery/bizatlas-v2/TECH_ACCEPTANCE.md#工程验收集中收尾) · [四维迁移矩阵](docs/delivery/bizatlas-v2/PROGRESS_STATE.md#产品业务迁移统计) · [具名 E2 复核入口](docs/delivery/bizatlas-v2/E2_REVIEW_CANDIDATES.md) |

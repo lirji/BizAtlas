@@ -125,3 +125,117 @@ python3 v2/scripts/sample-runtime-topology.py --preflight \
 本地每窗开跑前读 `scripts/mvp-local status --require-current` 和 Docker 预检结果，挂载隔离库与候选输入，只回收本窗登记的进程、容器和账户。Linux 开窗从同一候选的本地镜像摘要、专用配置、密钥注入和套件清单开始。先将实际 `docker compose config --format json` 送入计划校验，按启用角色和副本数核算总限额。原预览实际只有 Gateway 与 Catalog，合计 896 MiB，缺少其余 23 个角色并连接共享网络，预检按预期拒绝。待完整拓扑就绪后再次校验网络隔离和硬限额，再启动 `7200` 秒采样。两小时稳定段、故障与灾备段独立记录。超出 4 小时时以真实阶段结果及用时重新核算。当前服务器租用、上传原始材料和正式迁移的授权均为 0。 [执行命令](LOCAL_RUNTIME.md#独立拓扑采样验收) · [素材恢复验收](RESOURCE_VERIFICATION.md#冻结发行的整批素材迁移) · [迁移与回退](MIGRATION_PLAN.md#切流预演与回退顺序)
 
 三容器只读规划方案的 Compose 静态核对通过，MySQL、Authority、Planning 硬内存上限合计 1,856 MiB。实际开窗预检使用同期 33 个容器工作集和 1 GiB 保留项，内存差约 736 MiB。此窗口只完成结构和资源检查。待独立窗口再验证实际身份、冻结读取、证据回查以及权威失联。 [只读规划演练](LOCAL_RUNTIME.md#只读规划容器演练)
+
+## 独立 Linux 集中验收
+
+使用一台专用 Linux 主机。预检按 Docker 可分配的 8 vCPU、24 GiB、100 GiB 空闲磁盘规划。Compose 的 28 个服务实例包括十个 Java 制品、Web、两个读侧副本、RocketMQ 的 NameServer 与 Broker，以及各项已选基础设施和观测组件。主拓扑与备用恢复拓扑分时运行，分别使用自己的项目名、子网、回环端口、数据卷和证据目录。中间件内存可在受限环境文件内调整，调整后复查总限额、进程堆和实测峰值。原 V1 继续使用 R81 与 `15173`。
+
+### 候选与环境
+
+在已提交的候选 checkout 内执行。主机需要 Docker Engine 与 Compose、Java 21、Maven、Node 24 与 Python 3.11+。把获准的 R81 冻结 MySQL 备份、已登记 SHA-256、冻结的 R81 图谱和媒体放入专用目录。候选工具从版本化配置和当前源码打包十个 JAR 及 V2 Web，并封存摘要。下载已登记版本的基础制品，使用 CLI 内置摘要校验 XXL-JOB SQL 与 RocketMQ 发行 ZIP。固定图谱、媒体与所有运行输入应和候选清单一致。
+
+```bash
+umask 077
+window=$(realpath /path/to/private-window)
+assets="$window/assets"
+candidate="$window/candidate"
+project=bizatlas-v2-acceptance
+mkdir -p "$assets" "$window/evidence"
+cp v2/runtime/acceptance.env.example "$window/window.env"
+chmod 600 "$window/window.env"
+# 填写专用值。准备 Realm 时从同一私有配置提供 ACCEPTANCE_WEB_CLIENT_SECRET。
+python3 v2/scripts/export-reference-directory.py 81 "$assets/catalog.json"
+cp "$assets/catalog.json" "$assets/search.json"
+python3 v2/scripts/export-reference-media.py 81 "$assets/media"
+# 将已冻结的 R81 精确图谱复制到 "$assets/graph.json"。
+python3 v2/scripts/verify-rehearsal-governance.py prepare-identities \
+  --config "$window/identities.json" --realm-output "$assets/realm.json"
+curl -fL https://raw.githubusercontent.com/xuxueli/xxl-job/3.5.0/doc/db/tables_xxl_job.sql -o "$assets/xxl-job.sql"
+curl -fL https://archive.apache.org/dist/rocketmq/5.5.1/rocketmq-all-5.5.1-bin-release.zip -o "$window/rocketmq.zip"
+python3 v2/scripts/freeze-linux-candidate.py --assets "$assets" --output "$candidate"
+```
+
+在 `window.env` 中使用绝对 `ACCEPTANCE_ASSETS_DIR`、`ACCEPTANCE_WEB_DIST=$candidate/web` 的实际值、`graph.json` 的 `graphSha256` 和 `media/manifest.json` 的文件 SHA-256。凭据仅存私有文件或受控环境变量。Web/OIDC 固定使用配置的回环端口，远端查看通过 SSH 端口转发。此处 `plan` 只校验 Compose，`preflight` 执行宿主和实际 Docker 预算，先读回执再启动。
+
+```bash
+runtime() { python3 v2/runtime/linux-acceptance.py --project "$project" \
+  --env-file "$window/window.env" --evidence-dir "$window/evidence" "$@"; }
+data_check() { local receipt=$1; shift; python3 v2/scripts/rehearse-linux-data.py \
+  --project "$project" --output "$window/evidence/$receipt.json" "$@"; }
+governance() { python3 v2/scripts/verify-rehearsal-governance.py --project "$project" \
+  --env-file "$window/window.env" --config "$window/identities.json" "$@"; }
+runtime plan
+runtime preflight
+runtime --candidate-dir "$candidate" --rocketmq-dist "$window/rocketmq.zip" images
+runtime up-infra
+data_check initial init-r81 --dump "$window/source-r81.sql.gz" --sha256 "$source_sha256"
+```
+
+### 分域追平、写入保全与目标启动
+
+在治理和身份绑定开始前，运行下列停写窗口。工具按业务归属检查逐表内容与外键。若没有第二份获准的截止快照，使用构拟截止点覆盖规划新增、助手更新、任务删除。将两次相同快照应用的回执分别保存，第二次的影响行数要求为零。然后写入三个构拟回退业务提交，验证反向保全。正向截止点和反向恢复库均位于独立 Docker 项目。
+
+```bash
+data_check cutoff make-cutoff-fixture --archive "$window/cutoff.sql.gz"
+cutoff_sha256=$(sha256sum "$window/cutoff.sql.gz" | cut -d' ' -f1)
+data_check catch-up catch-up --dump "$window/cutoff.sql.gz" --sha256 "$cutoff_sha256"
+data_check catch-up-repeat catch-up --dump "$window/cutoff.sql.gz" --sha256 "$cutoff_sha256"
+data_check rollback-fixture make-rollback-fixture
+data_check reverse reverse
+runtime configure
+runtime up-authority
+governance bind-identities --output "$window/evidence/identities-bound.json"
+```
+
+先用 `rebuild-reference-search.py "$assets/catalog.json" --origin http://127.0.0.1:29200 --namespace acceptance` 建立目录别名。再按 [精确全文投影](SEARCH_VERIFICATION.md#参考知识全文基线) 运行 `rebuild-reference-cards.py --authority http://127.0.0.1:28814 --origin http://127.0.0.1:29200 --namespace acceptance --sequence 81 --expected 2327 --compose-project "$project" --env-file "$window/window.env" --fixture-config "$window/identities.json"`。两命令使用本项目 Elasticsearch 管理凭据，全文回填按私有身份文件取得当前 `projection` 令牌。输出记录精确发行、索引别名、文档数量、策略修订和正文摘要。导入项目 Neo4j 和 MinIO 后再启动整个拓扑。确认所有服务健康，并将完整拓扑的最新清单与运行回执一起封存。默认 Web 入口 `127.0.0.1:28800`。
+
+```bash
+runtime seed-projections
+runtime up
+runtime health
+governance round --run-id "$(cat /proc/sys/kernel/random/uuid)" --output "$window/evidence/governance-initial.json"
+governance positions --output "$window/evidence/positions-initial.json"
+```
+
+运行精确目录、Elasticsearch 目录数量及来源摘要、Neo4j、在线原图与活跃对象桶对账。工具使用身份文件中的 `baseline` 从当前项目 Keycloak 换取短期令牌。另以当前独立身份走通同源登录、历史、规划、助手、送审、发行、撤回、失权和恢复。全角色用例与实际结果随窗口封存。 [独立工程角色](LOCAL_RUNTIME.md#独立团队工程验收)
+
+```bash
+python3 v2/scripts/verify-reference-release.py --compose-project "$project" --fixture-config "$window/identities.json" \
+  --gateway http://127.0.0.1:28811 --catalog "$assets/catalog.json" \
+  --module module.manufacturing.plm-change --graph "$assets/graph.json" \
+  --resources "$assets/media/manifest.json" --resources-sha256 "$media_sha256" \
+  --backup-resources "$window/object-backup" > "$window/evidence/projections.json"
+```
+
+### 容量、故障与恢复
+
+准备专用 Elasticsearch 管理环境变量，通过 `rehearse-search-capacity.py` 使用 `--items 5000 --workers 10`、`--items 10000 --workers 20`、`--items 50000 --workers 50` 三档。每档用 `--compose-project "$project" --origin http://127.0.0.1:29200 --namespace capacity-acceptance` 与 `$assets/catalog.json`，输出构拟索引条数、历史修订、吞吐、P95/P99 与资源。选择可持续档位前，在实际 Gateway 分别用 `--calibrate 60 --workers 10`、20、50 走查同一业务读混合。构拟索引和网关混跑是两组回执。
+
+```bash
+png_sha256=$(python3 -c 'import json,sys; print(next(row["sha256"] for row in json.load(open(sys.argv[1]))["assets"] if row["assetId"]=="plm-engineering-change-v1"))' "$assets/media/manifest.json")
+python3 v2/scripts/rehearse-linux-load.py --project "$project" \
+  --topology "$window/evidence/topology.json" --credentials "$window/identities.json" \
+  --governance-config "$window/identities.json" --env-file "$window/window.env" \
+  --png-sha256 "$png_sha256" --workers 20 --requests-per-second 30 \
+  --output "$window/evidence/steady"
+```
+
+稳定段要求连续 7,200 秒且实际容器未重启或 OOM，读取覆盖目录、各关键词及分面、图谱、PNG 和本地助手 SSE，定期执行起草、审批、权限变更、发行、撤回和投影对账。每 30 秒读取 Broker 物理共同队列水位，记录最大积压与尾部追平。每 15 秒记录 CPU、PIDs 及同时工作集。程序分别报告各路 P95/P99 与失败数，关键词 P95 要求严格低于 600 ms。JSON 回执与长时拓扑使用同一候选。调用真实模型沿独立批准窗口。
+
+故障段单独运行 `governance cache-failure --output "$window/evidence/cache-failure.json"`。只有确认候选身份后，按同一回合分别中断并恢复独立 RocketMQ、Elasticsearch 与观测接收端，记录待发事件、Search/Graph 处理位点、回执、响应尾延迟、恢复时间与日志/追踪回读。对受控停机仅操作该项目的指定服务。容错回执区分失败窗口和恢复稳态。
+
+灾备从此窗口停写，先冻结待处理事件、任务及持久水位，完成对象备份并停下候选应用和身份/调度写方。使用 `data_check backup backup --bundle "$window/database-backup"`，保留清单摘要。停止源演练项目后，用第二套项目名、私有证据目录、端口及子网配置启动空存储，运行 `restore --bundle "$window/database-backup" --manifest-sha256 "$database_sha256"`。按相同冻结候选初始化依赖、恢复 MinIO 字节与权威来源、重建索引和图谱、回读同角色和历史、验证投影与共同水位。报告从停止到业务回读的实际耗时，已提交回执与缺失量分别计量。目标为 RTO 30 分钟，正式已提交记录的 RPO 0 要在独立切流窗口按最后有效水位核对。反向工具只保全 V1 能表示的字段和交易。治理、素材替换、新版助手等超出 V1 表达范围时，保留隔离原库和回执，记录待补偿项目。
+
+### 集中窗口与门禁
+
+| 窗口 | 可以共同验证的维护单元 | 对应正式门禁 |
+| --- | --- | --- |
+| 同一候选全拓扑与全角色浏览器 | Java、Boot、Cloud、Discovery、Gateway、HTTP 客户端、Keycloak、Spring Security、前端交互、Node/Vite、Playwright、Docker | 全功能与角色浏览器、全服务依赖和业务闭环。真实团队签收另取 |
+| 稳态读写、容量及共同位点 | Resilience4j、Bucket4j、MyBatis、HikariCP、Caffeine、Redis、RocketMQ、Elasticsearch、Neo4j、SSE、Micrometer、Prometheus、Python 和 Docker | 长时负载、尾延迟及恢复。提供搜索/助手相关的性能证据，质量和授权另取 |
+| 单次发布撤回与依赖恢复 | RocketMQ、Redis、Caffeine、Elasticsearch、Neo4j、S3、HTTP 客户端、SLF4J、Loki、OpenTelemetry、Grafana、Tempo，与业务权限回执同事件关联 | 全服务业务闭环、增量与唯一写入方前置、故障恢复。JSON Schema 跨版本另需真实下一版契约 |
+| 灾备、对账和回退 | MySQL、S3、目录与双投影、Docker、身份、调度、跨服务权限和恢复 | 全量及历史精确对账、目标分域追平、备份恢复、切流预演及回退。已收敛的工程证据可申请签收 |
+| 独立评审与获准外部模型 | 搜索质量、独立 Lucene、图谱业务、Spring AI、DeepSeek、百炼、Tool Calling 和业务答案 | 搜索与 AI 质量性能及授权。正式切换时间与操作授权仍由用户确认 |
+
+一个 Linux 集中窗口主要覆盖七项待验门禁中的目标环境工程验证。真实材料和独立角色签收、正式业务数据的 RPO 和写权转移、外部模型费用和质量，以及正式切换授权分别记录。
+
+最后用 `python3 v2/scripts/summarize-linux-acceptance.py --help` 查看所有具名回执参数。至少传入实际的预检、健康、基线、两次增量、回退、原环境对账、稳态、缓存恢复、备份、恢复、事件恢复及恢复后投影文件。汇总校验储存、截止点和素材三组前后摘要，确认实际稳态与共同位点，独立记录缺失或失败。输出为技术签收所用工程材料。正式门禁继续沿[正式切换统计](PROGRESS_STATE.md#正式切换门禁统计)核验。
