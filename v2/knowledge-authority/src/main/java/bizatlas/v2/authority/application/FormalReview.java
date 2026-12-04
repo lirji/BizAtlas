@@ -158,7 +158,9 @@ public class FormalReview {
                 if (group == null || group.kind() != FormalComposition.EntryKind.GROUP || !visited.add(parent)) return false;
             }
         }
-        return composition.entries().stream().anyMatch(entry -> entry.kind() == FormalComposition.EntryKind.RELATION);
+        String selected = composition.relation().key() + "@" + composition.relation().version();
+        return composition.entries().stream().anyMatch(entry -> entry.kind() == FormalComposition.EntryKind.RELATION
+                && selected.equals(entry.member()));
     }
 
     private static FormalReviewStore.Submission matchingSubmission(FormalReviewStore.Submission latest,

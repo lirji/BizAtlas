@@ -42,16 +42,33 @@
             IF(<include refid="bizatlas.v2.authority.infrastructure.FormalReviewMapper.authorizedEvidence"/>,1,0) AS readable
         FROM relation_version r LEFT JOIN evidence_link e ON e.relation_id=r.id
         LEFT JOIN source_record s ON s.id=e.source_id AND s.workspace_id=r.workspace_id
-        WHERE r.workspace_id=#{actor.workspaceId} AND r.id=#{relation}
-        ORDER BY e.position LIMIT 501
+        WHERE r.workspace_id=#{actor.workspaceId} AND (r.id=#{relation} OR EXISTS (
+            SELECT 1 FROM collection_entry entry WHERE entry.collection_id=#{bundle}
+                AND entry.entry_kind='RELATION' AND entry.relation_version_id=r.id))
+        ORDER BY r.id,e.position LIMIT 501
     </select>
+
+    <!-- 已正式发行的关系允许复用，精确两端、冻结断言和发行事实必须同时仍有效。 -->
+    <sql id="carriedRelation">
+        r.state='PUBLISHED' AND EXISTS (
+            SELECT 1 FROM release_head h JOIN release_relation rr ON rr.manifest_id=h.manifest_id
+                AND rr.relation_id=r.id AND rr.assertion_sha=r.assertion_sha
+            WHERE h.workspace_id=#{actor.workspaceId} AND h.channel=#{channel}
+              AND (SELECT COUNT(*) FROM release_card card JOIN knowledge_version v ON v.id=card.version_id
+                    AND v.item_id=card.item_id AND v.state='PUBLISHED'
+                  WHERE card.manifest_id=h.manifest_id AND card.version_id IN (r.source_vid,r.target_vid)
+                    AND card.item_id&lt;&gt;#{c.itemId})=2
+              AND EXISTS (SELECT 1 FROM governance_record g WHERE g.workspace_id=h.workspace_id
+                    AND g.target_kind='RELATION' AND g.target_pk=r.id AND g.decision='FORMAL_PUBLISHED'))
+    </sql>
 
     <select id="entries" resultType="bizatlas.v2.authority.application.FormalComposition$Entry">
         SELECT e.entry_key AS `key`,parent.entry_key AS parent,e.position,e.entry_kind AS kind,e.label,
             CASE WHEN e.entry_kind='CARD' THEN CONCAT(k.stable_id,'@',v.version_no)
                  WHEN e.entry_kind='RELATION' THEN CONCAT(r.stable_id,'@',r.version_no) ELSE NULL END AS member,
             e.member_role,CAST(e.condition_json AS CHAR) AS conditions,e.note,
-            CASE e.entry_kind WHEN 'GROUP' THEN TRUE WHEN 'RELATION' THEN COALESCE(r.id=#{relation},FALSE)
+            CASE e.entry_kind WHEN 'GROUP' THEN TRUE
+                 WHEN 'RELATION' THEN COALESCE(r.id=#{relation} OR (<include refid="carriedRelation"/>),FALSE)
                  WHEN 'CARD' THEN COALESCE(v.id=#{c.versionId} OR (v.state='PUBLISHED' AND k.id&lt;&gt;#{c.itemId}
                      AND EXISTS (SELECT 1 FROM release_head h JOIN release_card rc ON rc.manifest_id=h.manifest_id
                          WHERE h.workspace_id=#{actor.workspaceId} AND h.channel=#{channel} AND rc.version_id=v.id)),FALSE)

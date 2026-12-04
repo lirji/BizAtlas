@@ -39,7 +39,7 @@ class MySqlFormalReview implements FormalReviewStore {
         var bundle = compositions.bundle(actor, candidate, selection.bundle(), CHANNEL);
         if (relation == null || bundle == null) return null;
         return new FormalComposition(relation, bundle, compositions.entries(actor, candidate, bundle.id(), relation.id(), CHANNEL),
-                compositions.evidence(actor, relation.id()));
+                compositions.evidence(actor, relation.id(), bundle.id()));
     }
     @Override public Recorded command(Administrator actor, String action, String key) { return formal.command(actor, action, key); }
     @Override public Approval currentApproval(Administrator actor, long reviewId, String action) {

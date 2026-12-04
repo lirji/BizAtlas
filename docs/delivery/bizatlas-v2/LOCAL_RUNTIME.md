@@ -219,6 +219,8 @@ R81 源副本只有参考空间、探索发行和历史项目。隔离验收额�
 
 本轮以构拟卡、关系及嵌套集合复验分工、变更后的独立复核、审计写入回滚及后续发行。第三项候选在此前版本被旧清单的已撤回关系阻塞、返回 422。修正后正式序号 4 含新卡，R3 保留原关系及集合的历史成员，R4 移除其已撤回依赖。领域审核者、内容负责人和发行员用原令牌撤权后无法重放相应命令。证据 `.runtime/bizatlas-v2/business-closure/final-acceptance/formal-post-withdrawal-verified.log`。领域核验仍需获准的真实候选和独立复核。
 
+V2 产品建设批次复验两次真实 Authority/MySQL 正式发行。第二次集合的嵌套组同时引用本次新增关系和上一发行的精确关系。探索状态关系不具备资格。复用关系的来源失效或定位修改均阻止发行，完整重提及独立复核后才能原子发布新清单。回执也核对审计写入失败回滚、撤回事件及正式读侧关系收敛。候选和证据均为构拟。详见 `.runtime/bizatlas-v2/product-completion/formal-joint-8857dd67/receipt.json`。
+
 ## 组织账号与 Production 授权
 
 两个隔离 MySQL 库与实际 HTTP 制品验证 13 项操作。新账号登记、身份运营 scope、参考空间与团队管理员双判断、命令重放与绑定冲突均按契约处理。领域不存在与跨团队拒绝。在 Production 保留过期管理员副本的情况下，同一令牌只有 Authority 当前编辑授权时才能读取工作列表，撤回后立即拒绝下一次访问。回执见 `.runtime/bizatlas-v2/business-closure/remote-ai/organization-0bd302c8/receipt.json`。
