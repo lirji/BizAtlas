@@ -215,6 +215,7 @@ def measure(args, credentials, sampler):
     observations = Observations()
     cycles = Counter()
     queue_lags = []
+    final_caught_up = False
 
     def read(label):
         start = monotonic()
@@ -275,7 +276,8 @@ def measure(args, credentials, sampler):
         while running():
             started = monotonic()
             try:
-                queue_lags.append(message_lag(governance_command(args, "positions", len(queue_lags) + 1)))
+                receipt = governance_command(args, "positions", len(queue_lags) + 1)
+                queue_lags.append(message_lag(receipt))
                 observations.sample("messageWatermark", started, "OK")
             except (OSError, ValueError, KeyError, subprocess.SubprocessError):
                 observations.sample("messageWatermark", started, "FAIL")
@@ -296,7 +298,9 @@ def measure(args, credentials, sampler):
             stop.set()
     elapsed = monotonic() - start
     if args.governance_config and cycles["complete"] and queue_lags:
-        queue_lags.append(message_lag(governance_command(args, "positions", len(queue_lags) + 1)))
+        receipt = governance_command(args, "positions", len(queue_lags) + 1)
+        queue_lags.append(message_lag(receipt))
+        final_caught_up = receipt["caughtUpAtObservation"] is True
     metrics = observations.summary()
     resource_report = sampler.finish()
     keyword_routes = {"search", "focusedKeyword", "broadKeyword", "filteredKeyword"}
@@ -306,14 +310,16 @@ def measure(args, credentials, sampler):
     errors = sum(sum(row["errors"].values()) for row in metrics.values())
     all_pass = (reads_pass and keyword_pass and errors == 0 and not cycles["failed"]
                 and elapsed >= args.seconds and resource_report["isolationVerified"]
-                and (not steady or cycles["complete"] >= 2 and len(queue_lags) >= 2 and queue_lags[-1] == 0))
+                and (not steady or cycles["complete"] >= 2 and len(queue_lags) >= 2 and final_caught_up))
     return {"state": "PASS" if all_pass else "FAIL", "mode": "STEADY" if steady else "CALIBRATION",
             "startedAt": opened, "closedAt": datetime.now(timezone.utc).isoformat(),
             "release": 81, "project": args.project, "durationSeconds": round(elapsed, 3),
             "targetSeconds": args.seconds, "readClients": args.workers, "targetReadRps": args.requests_per_second,
             "achievedRps": round(sum(row["success"] + sum(row["errors"].values()) for row in metrics.values()) / elapsed, 3),
             "workflowCycles": dict(cycles), "watermarkSamples": len(queue_lags),
-            "maxCommonLag": max(queue_lags, default=None), "finalCommonLag": queue_lags[-1] if queue_lags else None,
+            "maxObservedBrokerOffsetGap": max(queue_lags, default=None),
+            "finalObservedBrokerOffsetGap": queue_lags[-1] if queue_lags else None,
+            "finalRelevantEventsCaughtUp": final_caught_up,
             "workload": metrics, "keywordRoutes": sorted(keyword_routes), "keywordP95LimitMs": KEYWORD_P95_MS, "resources": resource_report}
 
 

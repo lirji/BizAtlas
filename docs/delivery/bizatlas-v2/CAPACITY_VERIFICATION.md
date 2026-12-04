@@ -132,7 +132,7 @@ python3 v2/scripts/sample-runtime-topology.py --preflight \
 
 ### 候选与环境
 
-在已提交的候选 checkout 内执行。主机需要 Docker Engine 与 Compose、Java 21、Maven、Node 24 与 Python 3.11+。把获准的 R81 冻结 MySQL 备份、已登记 SHA-256、冻结的 R81 图谱和媒体放入专用目录。候选工具从版本化配置和当前源码打包十个 JAR 及 V2 Web，并封存摘要。下载已登记版本的基础制品，使用 CLI 内置摘要校验 XXL-JOB SQL 与 RocketMQ 发行 ZIP。固定图谱、媒体与所有运行输入应和候选清单一致。
+在已提交的候选 checkout 内执行。主机需要 Docker Engine 与 Compose、Java 21、Maven、Node 24 与 Python 3.11+。把获准的 R81 冻结 MySQL 备份、已登记 SHA-256、冻结的 R81 图谱和媒体放入专用目录。候选工具从版本化配置和当前源码打包十个 JAR 及 V2 Web，并封存摘要。下载已登记版本的基础制品，使用 CLI 内置摘要校验 XXL-JOB SQL 与 RocketMQ 发行 ZIP。固定图谱、媒体与所有运行输入应和候选清单一致。Linux 预检还核查 Elasticsearch 所需的 `vm.max_map_count >= 1048576`。候选输入的宿主目录保持私有，用 ACL 给予运行 UID 精确读权限。应用 UID 为 10001，Keycloak 的 `realm.json` 给 UID 1000，Web 制品给镜像内 Nginx worker UID。
 
 ```bash
 umask 077
@@ -220,11 +220,11 @@ python3 v2/scripts/rehearse-linux-load.py --project "$project" \
   --output "$window/evidence/steady"
 ```
 
-稳定段要求连续 7,200 秒且实际容器未重启或 OOM，读取覆盖目录、各关键词及分面、图谱、PNG 和本地助手 SSE，定期执行起草、审批、权限变更、发行、撤回和投影对账。每 30 秒读取 Broker 物理共同队列水位，记录最大积压与尾部追平。每 15 秒记录 CPU、PIDs 及同时工作集。程序分别报告各路 P95/P99 与失败数，关键词 P95 要求严格低于 600 ms。JSON 回执与长时拓扑使用同一候选。调用真实模型沿独立批准窗口。
+稳定段要求连续 7,200 秒且实际容器未重启或 OOM，读取覆盖目录、各关键词及分面、图谱、PNG 和本地助手 SSE，定期执行起草、审批、权限变更、发行、撤回和投影对账。每 30 秒读取 Broker 物理共同队列水位，记录物理位点距离及相同事件类型的尾部追平。每 15 秒记录 CPU、PIDs 及同时工作集。程序分别报告各路 P95/P99 与失败数，关键词 P95 要求严格低于 600 ms。JSON 回执与长时拓扑使用同一候选。调用真实模型沿独立批准窗口。
 
 故障段单独运行 `governance cache-failure --output "$window/evidence/cache-failure.json"`。只有确认候选身份后，按同一回合分别中断并恢复独立 RocketMQ、Elasticsearch 与观测接收端，记录待发事件、Search/Graph 处理位点、回执、响应尾延迟、恢复时间与日志/追踪回读。对受控停机仅操作该项目的指定服务。容错回执区分失败窗口和恢复稳态。
 
-灾备从此窗口停写，先冻结待处理事件、任务及持久水位，完成对象备份并停下候选应用和身份/调度写方。使用 `data_check backup backup --bundle "$window/database-backup"`，保留清单摘要。停止源演练项目后，用第二套项目名、私有证据目录、端口及子网配置启动空存储，运行 `restore --bundle "$window/database-backup" --manifest-sha256 "$database_sha256"`。按相同冻结候选初始化依赖、恢复 MinIO 字节与权威来源、重建索引和图谱、回读同角色和历史、验证投影与共同水位。报告从停止到业务回读的实际耗时，已提交回执与缺失量分别计量。目标为 RTO 30 分钟，正式已提交记录的 RPO 0 要在独立切流窗口按最后有效水位核对。反向工具只保全 V1 能表示的字段和交易。治理、素材替换、新版助手等超出 V1 表达范围时，保留隔离原库和回执，记录待补偿项目。
+灾备从此窗口停写，先冻结任务及持久水位，完成对象备份，停下候选应用和身份/调度写方，再运行 `governance seal-events --output "$window/evidence/sealed-events.json"`。使用 `data_check backup backup --bundle "$window/database-backup"`，保留清单摘要。停止源演练项目后，用第二套项目名、私有证据目录、端口及子网配置启动空存储，运行 `restore --bundle "$window/database-backup" --manifest-sha256 "$database_sha256"`。按相同冻结候选初始化依赖、恢复 MinIO 字节与权威来源、重建索引和图谱。恢复窗口继续使用原 UID 与域库映射。运行 `governance restore-events --checkpoint "$window/evidence/sealed-events.json" --checkpoint-sha256 "$sealed_events_sha256" --output "$recovery_evidence/restored-events.json"` 时，`governance` 须使用恢复项目、端口和身份配置。回读同角色和历史，验证投影与共同水位。报告从停止到业务回读的实际耗时，已提交回执与缺失量分别计量。目标为 RTO 30 分钟，正式已提交记录的 RPO 0 要在独立切流窗口按最后有效水位核对。反向工具只保全 V1 能表示的字段和交易。治理、素材替换、新版助手等超出 V1 表达范围时，保留隔离原库和回执，记录待补偿项目。
 
 ### 集中窗口与门禁
 

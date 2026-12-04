@@ -41,7 +41,7 @@ def stage_pass(stage, record, project, recovery_project):
         return (record["project"] == project and record["state"] == "PASS" and record["mode"] == "STEADY"
                 and record["durationSeconds"] >= 7200 and record["resources"]["isolationVerified"] is True
                 and record["resources"]["elapsedSeconds"] >= 7200 and record["workflowCycles"]["complete"] >= 2
-                and record["watermarkSamples"] >= 2 and record["finalCommonLag"] == 0)
+                and record["watermarkSamples"] >= 2 and record["finalRelevantEventsCaughtUp"] is True)
     if stage == "restored-events":
         return record["project"] == recovery_project and record["phase"] == "restore-events" and record["state"] == "passed"
     return record["project"] == project and record["phase"] == stage and record["state"] == "passed"
