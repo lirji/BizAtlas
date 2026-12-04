@@ -878,6 +878,10 @@ WHERE g.app_name='{XXL_GROUP}' AND g.address_type=1 AND g.address_list='{XXL_ADD
         containers = self.guarded_services()
         manifest = json.loads(self.freeze_manifest.read_text())
         approved = manifest["localImageIds"]
+        rendered = self.compose("config", "--hash", "*", capture=True).stdout.decode()
+        config_hashes = dict(line.split() for line in rendered.splitlines() if line.strip())
+        if config_hashes.keys() != self.config["services"].keys():
+            raise ValueError("服务配置摘要与冻结拓扑清单不一致")
         checks = {}
         for name, service in self.config["services"].items():
             item = containers.get(name)
@@ -885,6 +889,8 @@ WHERE g.app_name='{XXL_GROUP}' AND g.address_type=1 AND g.address_list='{XXL_ADD
                 checks[name] = "unavailable"
             elif item["Image"] != approved.get(service["image"]):
                 checks[name] = "image-drift"
+            elif item["Config"]["Labels"].get("com.docker.compose.config-hash") != config_hashes[name]:
+                checks[name] = "config-drift"
             elif name in HEALTH_HTTP:
                 call = subprocess.run(["docker", "exec", containers["web"]["Id"], "wget", "-T", "4",
                                        "-q", "-O", "/dev/null", HEALTH_HTTP[name]], timeout=8, check=False) if "web" in containers else None
@@ -895,7 +901,8 @@ WHERE g.app_name='{XXL_GROUP}' AND g.address_type=1 AND g.address_list='{XXL_ADD
         details = {"passed": passed, "project": self.args.project, "profile": self.args.profile,
                    "scope": "mac-docker" if self.local else "linux-host", "candidate": manifest["commit"],
                    "requiredServices": sorted(LOCAL_REQUIRED if self.local else checks),
-                   "supplements": sorted(self.supplements), "fullScope": True, "services": checks}
+                   "supplements": sorted(self.supplements), "fullScope": True, "services": checks,
+                   "composeConfigHashesVerified": all(status != "config-drift" for status in checks.values())}
         if not passed:
             self.receipt("health", details)
             raise RuntimeError("全服务健康检查未通过，请核对 health 回执")

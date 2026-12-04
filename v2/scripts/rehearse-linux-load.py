@@ -239,6 +239,7 @@ def measure(args, credentials, sampler):
         return start, result
 
     warmup = {label: read(label)[1] for label in readers}
+    write_report(args.output / "warmup.json", warmup)
     release.require(all(status == "OK" for status in warmup.values()), f"业务预热未通过 {warmup}")
     sampler.start()
     opened = datetime.now(timezone.utc).isoformat()
@@ -277,7 +278,7 @@ def measure(args, credentials, sampler):
                 return
             observations.sample("governance", started, "OK")
             cycles["complete"] += 1
-            stop.wait(min(args.workflow_interval, max(0, deadline - monotonic())))
+            stop.wait(max(0, min(started + args.workflow_interval, deadline) - monotonic()))
 
     def monitor_worker():
         while running():
@@ -290,7 +291,7 @@ def measure(args, credentials, sampler):
                 observations.sample("messageWatermark", started, "FAIL")
                 stop.set()
                 return
-            stop.wait(min(30, max(0, deadline - monotonic())))
+            stop.wait(max(0, min(started + 30, deadline) - monotonic()))
 
     with ThreadPoolExecutor(max_workers=args.workers + 3) as pool:
         tasks = [pool.submit(worker, index) for index in range(args.workers)]
