@@ -229,6 +229,8 @@ Authority 对批量成员比对增加稳定标识索引预筛，随后仍按精�
 
 这四题的已知最早失败落在候选召回或排序。原回答链路由检索结果组装证据，本次没有观察到能把这四题归到错误工具选择的调用轨迹。为避免把上游候选缺失计为模型单独退化，完整回答和多工具选择继续保留各自的独立验收。逐题搜索回执为 `.runtime/bizatlas-v2/business-closure/line-b-final/online-c861abbd/failure-ranks.json`，已存助手回执为 `.runtime/bizatlas-v2/business-closure/assistant-answer/holdout-96857e1f/independent.json`。本次性能修改沿用原排名和冻结样本，质量门禁待通过。
 
+后续独立搜索回执使用同一网关和令牌打开每条预期证据的探索正文，核对精确发行和版本。逐题的 `searchCandidateRanks` 记录搜索排序，`evidenceReadHttp` 记录正文回读状态，`ranks` 只给正文可读的命中计分。403 或 404 保留原始名次和状态。服务错误、非预期状态或正文身份不符会中止当次评估。公开回归仍按既有计分口径。
+
 ## 百炼目录向量与部署条件
 
 目录向量查询和装载使用百炼 `text-embedding-v4` 的 1,024 维稠密向量。原生 API 分别以 `text_type=query` 和 `text_type=document` 接收检索词与目录字段。只接受登记的百炼 HTTPS 区域地址，同一端点、模型、维数和协议组成查询与索引共用的配置摘要。该摘要写入 `embeddingProfileSha256`，历史 Nomic 索引的旧字段无法通过新向量过滤。摘要标识配置，模型权重版本仍由服务提供商管理。 [百炼文本向量 API](https://help.aliyun.com/zh/model-studio/text-embedding-synchronous-api)

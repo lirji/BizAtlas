@@ -137,6 +137,29 @@ def evidence_ranks(expected, references):
             for value in expected}
 
 
+def evidence_read_status(fetch, sequence, reference):
+    """用搜索同一令牌打开精确正文，仅保留状态与版本核对结果。"""
+    key, version = reference.split("@")
+    path = f"/api/v2/knowledge/reference/releases/{sequence}/read/{key}/{version}?purpose=EXPLORATION"
+    try:
+        detail = json.loads(fetch(path, "application/json", release_check.MAX_ASSET_BYTES))
+    except HTTPError as error:
+        with error:
+            if error.code in (403, 404):
+                return error.code
+            raise ValueError(f"回读预期证据 {reference} 发生 HTTP {error.code}") from error
+    receipt = detail.get("reference") if isinstance(detail, dict) else None
+    if (not isinstance(receipt, dict) or type(receipt.get("sequence")) is not int or receipt["sequence"] != sequence
+            or receipt.get("knowledgeId") != key or type(receipt.get("version")) is not int
+            or receipt["version"] != int(version) or detail.get("purpose") != "EXPLORATION"):
+        raise ValueError(f"回读预期证据 {reference} 的发行、精确版本或用途不符")
+    return 200
+
+
+def readable_ranks(ranks, read_status):
+    return {reference: rank if read_status[reference] == 200 else None for reference, rank in ranks.items()}
+
+
 def count_hits(rows, limit):
     return sum(any(rank is not None and rank <= limit for rank in row["ranks"].values()) for row in rows)
 
@@ -145,14 +168,18 @@ def relevance(fetch, path):
     return score_cases(fetch, *load_cases(path))
 
 
-def score_cases(fetch, cases, digest, diagnostic_depth=None):
+def score_cases(fetch, cases, digest, diagnostic_depth=None, *, verify_evidence=False):
     rows = []
     for case in cases:
         query = {"q": case["question"]}
         first = read_page(fetch, case["release"], query)
         references = first.references
+        ranks = evidence_ranks(case["evidence"], references)
         row = {"id": case["id"], "category": case.get("category", "frozen"),
-               "firstFour": references[:4], "ranks": evidence_ranks(case["evidence"], references)}
+               "firstFour": references[:4], "ranks": ranks}
+        if verify_evidence:
+            read_status = {ref: evidence_read_status(fetch, case["release"], ref) for ref in ranks}
+            row.update(searchCandidateRanks=ranks, evidenceReadHttp=read_status, ranks=readable_ranks(ranks, read_status))
         if diagnostic_depth is not None:
             try:
                 scanned = diagnostic_references(fetch, case["release"], query, first, diagnostic_depth)
@@ -160,8 +187,12 @@ def score_cases(fetch, cases, digest, diagnostic_depth=None):
                 if isinstance(invalid, HTTPError):
                     invalid.close()
                 raise ValueError(f"题目 {case['id']} 的授权分页诊断失效，请复验同一候选") from invalid
+            scanned_ranks = evidence_ranks(case["evidence"], scanned)
             row["diagnostic"] = {"scanned": len(scanned), "authorizedTotal": first.total,
-                                 "policyEpoch": first.policy_epoch, "ranks": evidence_ranks(case["evidence"], scanned)}
+                                 "policyEpoch": first.policy_epoch, "ranks": scanned_ranks}
+            if verify_evidence:
+                row["diagnostic"].update(searchCandidateRanks=scanned_ranks,
+                                         ranks=readable_ranks(scanned_ranks, read_status))
         rows.append(row)
     by_category = {}
     for category in sorted({row["category"] for row in rows}):
@@ -169,6 +200,8 @@ def score_cases(fetch, cases, digest, diagnostic_depth=None):
         by_category[category] = {"cases": len(items), "hitAt4": count_hits(items, 4), "hitAt20": count_hits(items, 20)}
     report = {"corpusSha256": digest, "cases": len(rows), "hitAt4": count_hits(rows, 4),
               "hitAt20": count_hits(rows, 20), "categories": by_category, "queries": rows}
+    if verify_evidence:
+        report["evidenceVerification"] = "EXACT_DETAIL_SAME_READER"
     if diagnostic_depth is not None:
         report["diagnosticDepth"] = diagnostic_depth
         report["hitAtDiagnosticDepth"] = count_hits([row["diagnostic"] for row in rows], diagnostic_depth)
@@ -266,7 +299,8 @@ def main():
     report = {}
     if args.independent_corpus:
         try:
-            report["quality"] = {"independent": score_cases(fetch, *frozen, diagnostic_depth=args.diagnostic_depth)}
+            report["quality"] = {"independent": score_cases(fetch, *frozen, diagnostic_depth=args.diagnostic_depth,
+                                                            verify_evidence=True)}
         except ValueError as invalid:
             parser.error(str(invalid))
     elif not args.latency_only:
