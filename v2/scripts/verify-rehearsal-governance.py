@@ -37,7 +37,7 @@ SCOPES = {
     "reviewer": "knowledge.review.read knowledge.review.decide",
     "publisher": "knowledge.review.read knowledge.review.release knowledge.review.withdraw",
     "manager": "identity.workspace.manage identity.organization.manage",
-    "reader": "production.draft.read",
+    "reader": "production.draft.read knowledge.search.read",
     "baseline": CATALOG + " resource.reference.read knowledge.search.read planning.read",
     "assistant": (CATALOG + " assistant.explain assistant.history.read assistant.history.write knowledge.assistant.history"
                   " knowledge.search.read knowledge.assistant.context"),
