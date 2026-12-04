@@ -23,16 +23,16 @@
 | 实际采用、已引入依赖或配置 | 52 | L1+，其中仅 L1 为 0 |
 | 连接已验 | 52 | L3+ |
 | 真实业务或工程职责已接入 | 50 | L4+ |
-| 完整改造已验 | 8 | L5+ |
+| 完整改造已验 | 10 | L5+ |
 | V2 正式运行 | 0 | L6 |
 | 尚未建设 | 0 | L0 |
 | 被替代或取消 | 7 | 替代 6，取消 1，独立于分母 |
-| 当前待验或待建设 | 44 | L0–L4，明细逐行记录限制与后续 |
+| 当前待验或待建设 | 42 | L0–L4，明细逐行记录限制与后续 |
 
 | 分类 | L0 | L1 | L2 | L3 | L4 | L5 | L6 | 合计 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Java 与工程 | 0 | 0 | 0 | 0 | 4 | 2 | 0 | 6 |
-| 微服务治理 | 0 | 0 | 0 | 0 | 8 | 0 | 0 | 8 |
+| Java 与工程 | 0 | 0 | 0 | 0 | 3 | 3 | 0 | 6 |
+| 微服务治理 | 0 | 0 | 0 | 0 | 7 | 1 | 0 | 8 |
 | 数据与缓存 | 0 | 0 | 0 | 0 | 5 | 1 | 0 | 6 |
 | 搜索与图谱 | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 3 |
 | 消息与任务 | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 2 |
@@ -41,7 +41,7 @@
 | 可观测性 | 0 | 0 | 0 | 0 | 7 | 0 | 0 | 7 |
 | 前端与部署 | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 4 |
 | 测试与交付 | 0 | 0 | 0 | 0 | 2 | 5 | 0 | 7 |
-| 合计 | 0 | 0 | 0 | 2 | 42 | 8 | 0 | 52 |
+| 合计 | 0 | 0 | 0 | 2 | 40 | 10 | 0 | 52 |
 <!-- technology-summary:end -->
 
 本轮从历史 54 项（L3 一项、L4 四十七项、L5 六项）调整为当前 52 项。Ollama 和本机独立重排从活跃分母移出，百炼目录向量替代原 Nomic 对应维护行。Flyway 逐库验证达到 L5。正式运行继续沿原拓扑、容量及切换门禁。 [逐库验收](TECH_ACCEPTANCE.md#flyway-逐库迁移与回读)
@@ -89,7 +89,7 @@ MCP SDK、Neo4j、Elasticsearch、MySQL、HTTP 客户端及 JSON 契约补充了
 
 业务流程补充 Gateway、Keycloak、Elasticsearch、MySQL、MyBatis 和 Playwright 的同发行搜索到流程、历史和故障恢复证据。Search 与 Authority 的故障边界以及流程和依赖撤回均已实测，相关性、长时容量及正式联调继续适用原有等级条件。 [流程验收](LOCAL_RUNTIME.md#业务流程收尾验收)
 
-独立验收准备批次复核 52 个维护单元。现有 44 项逐行保留限制和下一项必要验收。组织权限、撤回补发、独立题入口及资源测量补齐部分证据，L3 两项、L4 四十二项、L5 八项。短时测量和单事件回执沿各行的长时负载及恢复条件继续验收。 [独立验收证据](TECH_ACCEPTANCE.md#独立验收准备批次)
+集中验收新增 OpenAPI / springdoc 和 Spring Cloud LoadBalancer L5。八个实际服务覆盖 105 路径和 117 操作，网关 20 条参考路由核对方法、目标、完整 scope 和身份头清除。业务相关性、生产启用及容量沿各自门禁验收。 [运行证据](TECH_ACCEPTANCE.md#工程验收集中收尾)
 
 代码和配置路径均相对仓库根。应用内配置常位于对应模块的 `src/main/resources/application.yml`，`模块 application.yml` 为其简称。V2 技术状态由源码和验收交叉确认。
 
@@ -100,13 +100,13 @@ MCP SDK、Neo4j、Elasticsearch、MySQL、HTTP 客户端及 JSON 契约补充了
 | Java 与工程 | Maven / BOM | 本机 3.9.12，V2 十个制品 | 单制品 | 新增独立 reactor | L5 | 锁定依赖并构建全部制品 | Java 构建 | `v2/pom.xml`、十个子 POM | V2 CI、BOM 属性 | [依赖树与架构检查][dependency] · [主线 V2 CI][v2-ci] | 有效版本需要随每次变更重新回读 | 维护独立构建与镜像验收 |
 | Java 与工程 | Jackson 3 | V2 3.1.8 | 知识和契约 JSON | 继承 JSON 回执与领域事件 | L5 | 草稿、知识交换、事件和 API 回执 | V1 后端、V2 权威、投影 | `ReviewIntakeApi`、`SearchFacetAuthorityApi`、`PublicationProjection` | 各模块 Boot BOM | [运行契约][contracts] · [旧新 JSON 验收](TECH_ACCEPTANCE.md#剩余工程集中验收) | 两版实际 Authority 复验原请求及新增可选字段，独立拒绝损坏 JSON、非法引用、空布尔值和数组偏移。治理事件及草稿沿各自既有验收 | 后续契约变化继续检查序列化兼容 |
 | Java 与工程 | JSON Schema | V1/V2 networknt 3.0.7，Draft 2020-12 | 知识交换运行时校验 | 三类事件在生产发送及消费解码执行 | L4 | 验证精确发行、撤回和对账消息的实际载荷 | Authority、Search、Graph、Task | `EventSchema`、`v2/knowledge-authority/events/`、`v2/projection-reconciliation/events/` | `v2/pom.xml` 与四个调用模块 | [运行校验和原组续读](RECONCILIATION_VERIFICATION.md#治理死信与权威原事件回放) | 已验错误版本正文的失败处置及同一 v1 线格式。跨契约版本兼容及持续混合负载待验 | 对下一版契约独立验收路由、生产消费共存和恢复 |
-| Java 与工程 | OpenAPI / springdoc | V1/V2 springdoc 3.2.1、OpenAPI 3.1 | 实际 API 描述 | 八个服务发布描述与本机聚合 | L4 | 从实际 HTTP 端采集 28 个操作，CI 检查两个参考服务的已有契约 | Catalog、Search、Graph、Resource、Authority、Assistant、Planning、Production | `v2/scripts/aggregate-openapi.py`、`v2/contracts/openapi-reference-read.json` | 各服务启用开关和 `openapi.read` scope | [八服务实测](TECH_ACCEPTANCE.md#多服务-openapi-实测) | Gateway 路由、条件写接口及其余服务的 CI 基线仍待验 | 增加实际运行组合、角色及全契约兼容回归 |
+| Java 与工程 | OpenAPI / springdoc | V1/V2 springdoc 3.2.1、OpenAPI 3.1 | 实际 API 描述 | 八个服务发布描述并聚合，网关参考路由与下游对照 | L5 | 条件治理、规划、任务、草稿、历史及发布态检索均进入基线 | Catalog、Search、Graph、Resource、Authority、Assistant、Planning、Production、Gateway | `v2/scripts/verify-openapi.py`、`v2/contracts/openapi-complete.json` | 各服务启用开关、`openapi.read` scope 与 V2 CI | [八服务和网关实测](TECH_ACCEPTANCE.md#工程验收集中收尾) | 浏览器会话界面沿同源契约单独验收 | 公开契约变化时复验实际启用组合、授权与兼容 |
 | 微服务治理 | Spring Cloud / Cloud Alibaba | 2025.1.5 / 2025.1.0.0 | 无独立服务治理 | 新增 | L4 | 路由、服务发现与配置 | Gateway、Catalog、参考服务 | `ReferenceReadRoutes` | `v2/pom.xml`、各模块 `nacos` 配置 | [依赖和实际路由][foundation] | 部分治理写服务仍用静态地址 | 服务身份、写路径和互相隔离 |
-| 微服务治理 | Nacos Discovery | 3.1.1 客户端与隔离服务端 | 未用 | 新增 | L4 | Gateway 寻找参考读服务和换端口恢复 | Gateway、Catalog、Search、Graph、Resource、AI | `ReferenceReadRoutes` | `v2/compose.yaml`、模块 application.yml | [参考动态寻址][runtime] | 控制面失联、多副本待验 | 摘除、恢复、跨实例与容量验证 |
+| 微服务治理 | Nacos Discovery | 3.1.1 客户端与隔离服务端 | 未用 | 新增 | L4 | Gateway 寻找参考读服务和换端口恢复 | Gateway、Catalog、Search、Graph、Resource、AI | `ReferenceReadRoutes` | `v2/compose.yaml`、模块 application.yml | [参考动态寻址][runtime] · [隔离控制面失联和重启][foundation] | Catalog 双实例故障和控制面恢复已验，证据为本机短时场景 | 在目标拓扑核对所有已注册服务的故障恢复与持续容量 |
 | 微服务治理 | Nacos Config | 3.1.1 | 本地配置 | 新增双应用回读 | L4 | 目录快照地址和网关连接配置 | Gateway、Catalog | `GatewayApplication`、`CatalogApplication` | 模块 application.yml 的 `spring.config.import` | [配置发布及启动加载式回滚][foundation] | 已验 R80→R81→R80 和三个目录实例注册 | 热刷新、异常值和完整控制面恢复 |
 | 微服务治理 | Gateway / WebFlux / Reactor Netty | Gateway 5.0.5，Reactor Core 3.8.9，Netty HTTP 1.3.9 | 单体入口兼前端代理 | 新增独立网关 | L4 | 精确路由、JWT scope、OIDC 预览、知识管理及降级 | Gateway | `ReferenceReadRoutes`、`GatewaySecurity`、`BrowserPreview`、`BrowserGovernance` | `v2/gateway/src/main/resources/application.yml` | [真实入口][foundation] · [容器预览][runtime] | 管理写入口迁移中 | 全角色浏览器、实例切换与真实负载 |
 | 微服务治理 | HTTP Service Client / JDK HttpClient | 随 Spring Framework / Java 21 | HTTP 模型和集成调用 | 新增跨服务调用 | L4 | 目录基线、精确权威复核和内部适配 | Search、Authority、Graph、AI、Resource | `MySqlReferenceSearch`、`PublishedKnowledgeSearch`、`ProjectionAccess` | 各模块依赖地址，`v2/.env.example` | [真实搜索][search] · [跨服务送审][shadow] | 服务身份与异常预算仍有差异 | 慢依赖、身份和统一调用预算 |
-| 微服务治理 | Spring Cloud LoadBalancer | 5.0.5 | 无独立寻址 | 新增 | L4 | 注册发现下的读路由转发 | Gateway | `ReferenceReadRoutes` | `v2/gateway/src/main/resources/application.yml` | [换端口后恢复][runtime] | 多副本故障隔离待压测 | 验证实例分配、故障摘除和重启 |
+| 微服务治理 | Spring Cloud LoadBalancer | 5.0.5 | 无独立寻址 | 新增 | L5 | 参考读路由按 Nacos 注册分流、摘除和换实例 | Gateway | `ReferenceReadRoutes` | `v2/gateway/src/main/resources/application.yml` | [同发行双实例与进程退出][foundation] · [搜索换端口][runtime] | 故障摘除前短暂返回受控 503 | 目标拓扑或发现策略变化后复验分流、失联和恢复 |
 | 微服务治理 | Resilience4j | 2.3.0 | 单体故障处理 | 新增 | L4 | 配置路由断路、超时及受控 503 | Gateway | `CatalogRouteProtection`、`ReferenceReadRoutes` | Gateway `resilience4j` 配置 | [断连恢复][foundation] | 尚缺全链路资源隔离 | 下游慢响应、并发隔离及恢复 |
 | 微服务治理 | Bucket4j | 8.15.0 | 单体侧控制 | 新增 | L4 | 主体目录／全文／模型入口限流 | Gateway | `CatalogRouteProtection`、`CatalogRedisRateLimit`、`ReferenceQuotaSettings` | `v2/.env.example`、Gateway YAML | [双 Gateway + Redis][foundation] · [V2 CI][v2-ci] | 现有桶配置沿用至过期 | 租户、上传、任务并发、模型实例预算 |
 | 数据与缓存 | MySQL / InnoDB / Connector/J | 8.4.11 业务实测，V2 Compose 8.4 标签本轮回读 8.4.13，JDBC 26.10.0 | 日常权威库 | 继承并拆分隔离库 | L4 | 发行、许可、规划、草稿和出箱持久化 | Authority、Catalog、Production、Planning、AI、Task | `*Mapper.xml`、`v2/knowledge-authority/migrations/` | 根 Compose、V2 Compose 与各 JDBC | [35 表备份核对][shadow] | 共享实例曾有内存压力。896 MiB 独立容器冻结备份重启回读 35 表无差异 | 数据所有权转换、增量追平及目标拓扑灾备 |

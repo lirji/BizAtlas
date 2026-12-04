@@ -13,9 +13,22 @@
 | 会员权益 · `case.points.refund-kind-and-expiry@1 / c2` | R81 登记积分抵现、兑换、获赠扣回三类按不同规则处理退回及有效期。 | 已定位退款后积分有效期条目，三个分支的现行原文未取得。 [有赞](https://help.youzan.com/displaylist/detail_5_5-1-267267) | 补原账本、活动期限、已消费赠分及部分退款的反例，标清平台配置。当前先追证。 |
 | 开放平台 · `case.open-platform.signature-operator-receipts.practice@1 / c3` | Stripe 允许滚动轮换端点签署密钥，业务处理还需独立去重。 | 已读 Roll endpoint signing secrets periodically 和 Handle duplicate events。 [Stripe webhooks](https://docs.stripe.com/webhooks) | 确认端点、事件 ID 与业务对象键的边界，补换代窗口、迟到事件和重复入账回执。 |
 
-1. 在日常知识入口打开 R81，按卡片 ID 复查精确版本及指定陈述。也可直接在对应批次 `batch.json` 的 `cards[].claims[]` 核对原始陈述。冻结复核记录中的卡片、涉及的关系或包版本，以及来源版本或获取日期。
+首批复核可先签收店铺调拨、B2B 订单、部分退款和优惠叠加，已定位这些陈述的原文。品牌委派可同批复核 Amazon 条款，抖店旧单规则沿原口径补证。抽奖和权益先由熟悉产品的人员补原文和业务回执，再进入 E2 签收。
+
+| 候选场景 | R81 精确知识入口 | 仓库陈述 |
+| --- | --- | --- |
+| 店铺调拨 | [打开 R81 卡片](http://127.0.0.1:15173/knowledge/case.retail.store-transfer.sources/1?workspace=reference&release=81) | [c3 所在批次](../../../knowledge-data/chain-retail-store-transfer/batch.json#L36) |
+| B2B 订单 | [打开 R81 卡片](http://127.0.0.1:15173/knowledge/scn.order.accept-b2b-quotation/1?workspace=reference&release=81) | [c2 所在批次](../../../knowledge-data/commerce-order-depth/batch.json#L62) |
+| 部分退款 | [打开 R81 卡片](http://127.0.0.1:15173/knowledge/scn.payment.partial-refund/1?workspace=reference&release=81) | [c2 所在批次](../../../knowledge-data/ecommerce-foundation/batch.json#L1682) |
+| 优惠叠加 | [打开 R81 卡片](http://127.0.0.1:15173/knowledge/case.coupon.product-stacking-observation/1?workspace=reference&release=81) | [c3 所在批次](../../../knowledge-data/coupon-multi-source/batch.json#L8) |
+| 品牌委派 | [打开 R81 卡片](http://127.0.0.1:15173/knowledge/case.ecommerce.brand-operator-receipts.practice/1?workspace=reference&release=81) | [c3 所在批次](../../../knowledge-data/ecommerce-topic-closure/batch.json#L92) |
+| 抽奖风控 | [打开 R81 卡片](http://127.0.0.1:15173/knowledge/case.draw.prize-inventory-risk/1?workspace=reference&release=81) | [c2 所在批次](../../../knowledge-data/marketing-growth-topic-closure/batch.json#L516) |
+| 积分权益 | [打开 R81 卡片](http://127.0.0.1:15173/knowledge/case.points.refund-kind-and-expiry/1?workspace=reference&release=81) | [c2 所在批次](../../../knowledge-data/membership-topic-closure/batch.json#L925) |
+| 签名轮换 | [打开 R81 卡片](http://127.0.0.1:15173/knowledge/case.open-platform.signature-operator-receipts.practice/1?workspace=reference&release=81) | [c3 所在批次](../../../knowledge-data/open-platform-topic-closure/batch.json#L92) |
+
+1. 具名评审人可从上表进入日常 R81 知识详情。使用独立预演环境时沿相同的精确卡片路径。冻结复核记录中的卡片、涉及的关系或包版本，以及来源版本或获取日期。
 2. 由和作者分离的具名领域人员打开公开原文，逐项记录 `支持 / 补证 / 不适用 / 驳回`、适用业务、例外、实读定位、许可与复核日期。资金、权限及状态规则至少补一个能改变决定的反例。涉及企业材料只登记已获授权的独立凭证定位。
-3. 内容负责人将待修改的陈述和规则转回草稿。符合正式用例时走隔离送审、领域复核及发行流程。保留签收与失败回执，再按 E2 治理规则更新证据等级和用途。
+3. 内容负责人在隔离 V2 知识管理按精确版本起草并送审。取得真实 `reviewId` 后，将 `/manage/review/{reviewId}` 发给独立领域审核人。此表的八个入口为 R81 知识查证，正式工单链接随具名送审回执生成。 [隔离治理操作](LOCAL_RUNTIME.md#正式卡片复核发行与撤回)
 
 | 复核人及领域 | 卡片、陈述及关系或包 | 决定及原因 | 证据位置、许可、条件及反例 | 日期与回执 |
 | --- | --- | --- | --- | --- |

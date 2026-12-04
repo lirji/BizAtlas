@@ -86,3 +86,18 @@
 2. 隔离拓扑登记 V2 独立库、MQ 主题与消费组、索引别名、图谱命名空间、对象桶、身份 realm、备份目标和观测标签。使用相同候选制品和同一发行。当前 Compose 已实际支持 Gateway 和 Catalog，治理 CLI 及部分业务依赖仍约束回环地址和隔离数据库命名。全容器预演需确认这些路径的身份、寻址和故障回执。 [运行拓扑](LOCAL_RUNTIME.md)
 3. 建议按 5,000、10,000、50,000 项及 10、20、50 并发递增。每档先预热，再测稳定读、批量发行、对账和权限撤销。长时窗口先按至少 2 小时规划。模型压力由受控模型模拟，获准小样本单独核真实调用。正式普通搜索保持原 P95 严格低于 600 ms，并记录 P99、错误率和授权通过率。
 4. 建议初始恢复目标 RTO 30 分钟。正式迁移维持 V1 唯一写入，停写后记录边界并追平，已提交正式数据的迁移 RPO 为 0。按原门禁核对身份、项目、历史、对象、索引、图谱及未完成消息。切换前失败时回读 V1，产生正式 V2 写入后先保全 V2 增量再回退。RTO、容量和资源窗口仍需按实际业务确认。 [正式门禁](PROGRESS_STATE.md#正式切换门禁统计) · [预演与回退顺序](MIGRATION_PLAN.md#切流预演与回退顺序)
+
+### 全拓扑采样与两小时混合窗口
+
+候选拓扑包含 Gateway、Catalog、Search、Authority、Graph、Resource、Assistant、Planning、Production、对账执行器和 Web，以及隔离 MySQL、Redis、Elasticsearch、Neo4j、RocketMQ、Nacos、Keycloak、MinIO、XXL-JOB 和观测链路。应用起始堆预算分别为 Gateway/Catalog/Search/Graph/Resource/Assistant/Planning 各 256 MiB、Authority/Production 各 320 MiB、对账 192 MiB。对应容器起点是 448/512/384 MiB，连同非堆、线程栈、直接内存和启动峰值进行复核。十个 Java 实例按该上限合计 4.44 GiB。单套 MySQL、Redis、ES、Neo4j、RocketMQ、Keycloak 叠加上文上限约 5.70 GiB。还需给 Nacos、MinIO、XXL-JOB、Web、观测和系统留出容量。开窗前核对实际 Docker CPU、内存、磁盘与副本数。所有估算须与采样回执分别保存。
+
+按拓扑为每个角色登记实际容器名数组。共享同容器的多个角色会合计一次。脚本绑定容器 ID、镜像、启动时间与配额，每次采样计算同一时刻工作集总量，保留 CPU、PIDs 和容器退出或重启的影响。输出最后一行为 `complete` 才表示采样窗口走完。故障注入单独留阶段回执，恢复后重新冻结稳定采样窗口。在取样同时验证业务状态、延迟与中间件积压。 [采样脚本](../../../v2/scripts/sample-runtime-topology.py)
+
+```sh
+python3 v2/scripts/sample-runtime-topology.py --topology /path/to/runtime-containers.json \
+  --duration-seconds 7200 --interval-seconds 15 --output /path/to/steady-topology.jsonl
+```
+
+逐级回放 5千、1万及5万项，并验证 10、20、50 并发，逐档保留样本体量、热键、命中率、错误率、吞吐和 P95/P99。选定规模后连续混跑目录/搜索、图谱、原图、授权变更、草稿写入、发行撤回、对账和本地助手流式回合。模型质量单独在获准额度内运行。常态搜索按各关键词路径保持 P95 严格低于 600 ms。另记录受控断开 Redis、消息、索引及观测链路后的回源、积压、消费追平和恢复时间。最终在冻结记录中核对权威交易与对象摘要，登记中止、重试、回退的时点及最后成功回执。
+
+本机 Docker VM 的总内存约 11.67 GiB。本批恢复期间实际完成 33 容器的同轮采样，Docker 报告工作集合计约 8.97 GiB，名义差额约 2.70 GiB。隔离 MySQL 在该采样中为 686.5 MiB，配置上限 896 MiB。此回执来自共享宿主，包含其他项目。当前可验证 Java 放置形态为两服务容器和九服务宿主运行，隔离应用仍有回环 JDBC、HTTP 及对象服务端点要求。全拓扑资源峰值和两小时验收保持待测。采样保存于 `.runtime/bizatlas-v2/concentrated-acceptance/docker-ambient.jsonl`。 [运行拓扑](LOCAL_RUNTIME.md#容器基础入口)

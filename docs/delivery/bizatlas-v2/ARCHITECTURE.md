@@ -97,7 +97,7 @@ Gateway、Assistant 的外部模型出口、资源读流、搜索和图谱投影
 
 ## 高级架构能力与实现手册
 
-下表记录当前 V2 实际能力和验收边界。上文领域图描述演进方向，实际独立进程、配置、接口和事件边以 [服务目录](SERVICE_CATALOG.md) 和 [契约](CONTRACTS.md) 为准。模式和算法不进入技术组件计数。八个 HTTP 服务可从独立运行制品采集 OpenAPI 描述，Gateway 仍按自己的路由与权限契约转发。 [HTTP 契约](CONTRACTS.md#多服务-openapi)
+下表记录当前 V2 实际能力和验收边界。上文领域图描述演进方向，实际独立进程、配置、接口和事件边以 [服务目录](SERVICE_CATALOG.md) 和 [契约](CONTRACTS.md) 为准。模式和算法不进入技术组件计数。八个 HTTP 服务的条件接口进入 OpenAPI 运行基线，Gateway 的参考转发通过路由、下游及权限对照。 [HTTP 契约](CONTRACTS.md#多服务-openapi)
 
 | 能力 | 实际业务和机制 | 实现定位 | 验收及限制 |
 | --- | --- | --- | --- |
