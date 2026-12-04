@@ -114,6 +114,11 @@ public class ReferenceReconciliation {
         producer.setNamesrvAddr(nameserver());
         producer.setVipChannelEnabled(false);
         producer.setRetryTimesWhenSendFailed(0);
+        return dispatch(store, json, producer, topic);
+    }
+
+    static String dispatch(ReconciliationStore store, ObjectMapper json, DefaultMQProducer producer, String topic)
+            throws Exception {
         var claimed = store.claim();
         if (claimed == null) {
             return null;
@@ -131,7 +136,12 @@ public class ReferenceReconciliation {
             store.confirm(claimed);
             return request.requestId();
         } catch (Exception unavailable) {
-            store.postpone(claimed);
+            try {
+                store.postpone(claimed);
+            } catch (RuntimeException postponeFailed) {
+                // 重试状态无法落库时仍可依靠租约到期恢复，调用方保留首次投递失败作为主因。
+                unavailable.addSuppressed(postponeFailed);
+            }
             throw unavailable;
         } finally {
             producer.shutdown();
