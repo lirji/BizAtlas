@@ -32,10 +32,13 @@ function mark(name, status) {
 }
 
 function nextResponse(page, path, method = "GET") {
-  return page.waitForResponse((response) => {
+  const pending = page.waitForResponse((response) => {
     const url = new URL(response.url());
     return url.origin === origin && url.pathname === path && response.request().method() === method;
   });
+  // 先等控件操作时也要保留网络失败，以便输出当时的页面证据。
+  void pending.catch(() => undefined);
+  return pending;
 }
 
 async function checkedResponse(pending, status, label) {
@@ -203,7 +206,7 @@ try {
   await owner.getByRole("button", { name: "提交审核" }).click();
   const { reviewId } = await (await checkedResponse(submit, 200, "负责人送审并冻结精确草稿修订")).json();
   await expect(owner.getByRole("heading", { name: "审核与发行", exact: true })).toBeVisible();
-  await expect(owner.getByRole("button", { name: "批准", exact: true })).toHaveCount(0);
+  await expect(owner.getByRole("button", { name: /^批\s*准$/ })).toHaveCount(0);
   const reviewPath = `${governance}/reviews/${reviewId}`;
 
   const other = await enter("other");
@@ -223,13 +226,13 @@ try {
   await expect(reviewer.getByRole("button", { name: "探索发行", exact: true })).toHaveCount(0);
   await reviewer.getByLabel("操作原因", { exact: true }).fill("独立浏览器账号核对构拟任务和草稿");
   const approve = nextResponse(reviewer, reviewPath + "/decision", "POST");
-  await reviewer.getByRole("button", { name: "批准", exact: true }).click();
+  await reviewer.getByRole("button", { name: /^批\s*准$/ }).click();
   await checkedResponse(approve, 200, "独立审核员批准冻结的修订");
   await expect(reviewer.getByText("已通过，待发行", { exact: true })).toBeVisible();
 
   const publisher = await enter("publisher");
   await openReview(publisher, reviewId, 200, "发行员回读独立审批");
-  await expect(publisher.getByRole("button", { name: "批准", exact: true })).toHaveCount(0);
+  await expect(publisher.getByRole("button", { name: /^批\s*准$/ })).toHaveCount(0);
   await select(publisher, "发行至团队模块", "团队交付模块");
   await publisher.getByLabel("操作原因", { exact: true }).fill("将构拟审核修订登记到指定团队模块");
   await publisher.getByRole("button", { name: "探索发行", exact: true }).click();
@@ -259,7 +262,7 @@ try {
   const revoke = teamPanel.getByRole("button", { name: /撤销 fixture-reader 的读者角色/ });
   await revoke.click();
   const revokeReceipt = nextResponse(manager, teamRoles, "PUT");
-  await manager.getByRole("button", { name: "撤销", exact: true }).click();
+  await manager.getByRole("button", { name: /^撤\s*销$/ }).click();
   const revoked = await (await checkedResponse(revokeReceipt, 200, "管理员撤销既有浏览器会话中的读者角色")).json();
   expect(revoked.granted).toBe(false);
   await reader.reload();
@@ -267,7 +270,7 @@ try {
   await expect(reader.getByText(credentials.reader.username, { exact: true })).toBeVisible();
 
   await publisher.getByLabel("操作原因", { exact: true }).fill("工程验收撤回团队交付");
-  await publisher.getByRole("button", { name: "撤回", exact: true }).click();
+  await publisher.getByRole("button", { name: /^撤\s*回$/ }).click();
   const withdrawal = nextResponse(publisher, reviewPath + "/withdraw", "POST");
   await publisher.getByRole("button", { name: "确认撤回", exact: true }).click();
   await checkedResponse(withdrawal, 200, "发行员撤回同一精确团队发行");
