@@ -4,7 +4,9 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -21,11 +23,18 @@ import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
-/** 单轮模型工具选择最多执行一个只读用例，由权威服务重新验证当前调用者。 */
+/** 单轮工具编排只执行允许的读取。各服务复核调用者，多工具结果另核对共同策略修订。 */
 final class AssistantReadTools {
     private static final int TOOL_ARGUMENT_LIMIT = 4096;
+    private static final int MAX_TOOL_READS = 3;
     private static final int SEARCH_LIMIT = 4;
     private static final String PROMPT = "reference-tools-v1";
+    private static final String MULTIPLE_PROMPT = "reference-multiple-tools-v1";
+    private static final String MEMBERSHIP_SCOPE = "SCOPE_knowledge.membership.read";
+    private static final String FUNCTION_CALL = "function";
+    private static final String MEMBERSHIP_CHECK = "/api/v2/knowledge/reference/releases/%d/memberships/verify";
+    private static final String EMPTY_REFERENCES = "{\"references\":[]}";
+    private static final Duration AUTHORITY_TIMEOUT = Duration.ofSeconds(5);
     private static final ObjectMapper JSON = new ObjectMapper();
 
     private AssistantReadTools() {}
@@ -35,11 +44,7 @@ final class AssistantReadTools {
      * 规划也只读取指定修订，公式则按已授权的精确版本做确定性计算。
      */
     static Receipt read(long release, String question, Jwt caller, Consumer<AssistantModel.Usage> usage) throws Exception {
-        var scopes = new JwtGrantedAuthoritiesConverter().convert(caller).stream().map(GrantedAuthority::getAuthority).toList();
-        var tools = Arrays.stream(ReadTool.values()).filter(tool -> tool.authorized(scopes)).toList();
-        if (tools.isEmpty()) {
-            throw new ValidationException(ModelErrorCode.TOOL_EXECUTION_NOT_ALLOWED);
-        }
+        var tools = allowedTools(scopes(caller));
         try (var client = ReferenceAssistant.transport()) {
             var model = AssistantModel.available(client, JSON, AssistantModel.mayUseExternal(caller), false, true, usage);
             if (model == null) return new Receipt(release, Status.NEEDS_INPUT, null, null);
@@ -50,6 +55,73 @@ final class AssistantReadTools {
             }
             var data = execute(call.tool(), release, call.arguments(), caller.getTokenValue(), client);
             return new Receipt(release, Status.EVIDENCE, call.tool().wireName, data);
+        }
+    }
+
+    /** 一次模型选择最多三种不同工具，所有本地回执留在服务端，待共同策略复验后再披露。 */
+    static ToolBatch readMultiple(long release, String question, Jwt caller, Consumer<AssistantModel.Usage> usage) throws Exception {
+        var granted = scopes(caller);
+        if (!granted.contains(MEMBERSHIP_SCOPE)) {
+            throw new ValidationException(ModelErrorCode.TOOL_EXECUTION_NOT_ALLOWED);
+        }
+        var tools = allowedTools(granted);
+        try (var client = ReferenceAssistant.transport()) {
+            String token = caller.getTokenValue();
+            long before = policy(release, client, token);
+            var model = AssistantModel.available(client, JSON, AssistantModel.mayUseExternal(caller), false, true, usage);
+            if (model == null) return new ToolBatch(release, Status.NEEDS_INPUT, List.of());
+            var calls = model.tools(ReferenceAssistant.prompt(MULTIPLE_PROMPT), question, tools.stream().map(ReadTool::definition).toList());
+            var choices = verifiedChoices(calls, tools);
+            if (choices.isEmpty()) return new ToolBatch(release, Status.NEEDS_INPUT, List.of());
+            var evidence = new ArrayList<ToolEvidence>(choices.size());
+            for (var choice : choices) {
+                evidence.add(new ToolEvidence(choice.tool().wireName, execute(choice.tool(), release, choice.arguments(), token, client)));
+            }
+            if (before != policy(release, client, token)) throw new GraphExplanation.SourceChanged();
+            return new ToolBatch(release, Status.EVIDENCE, List.copyOf(evidence));
+        }
+    }
+
+    private static List<String> scopes(Jwt caller) {
+        return new JwtGrantedAuthoritiesConverter().convert(caller).stream().map(GrantedAuthority::getAuthority).toList();
+    }
+
+    private static List<ReadTool> allowedTools(List<String> scopes) {
+        var tools = Arrays.stream(ReadTool.values()).filter(tool -> tool.authorized(scopes)).toList();
+        if (tools.isEmpty()) throw new ValidationException(ModelErrorCode.TOOL_EXECUTION_NOT_ALLOWED);
+        return tools;
+    }
+
+    /** 启动任何工具前验证整个选择，重复工具也计为越过调用预算。 */
+    static List<Choice> verifiedChoices(List<AssistantMessage.ToolCall> calls, List<ReadTool> tools) {
+        if (calls.size() > MAX_TOOL_READS) throw new ValidationException(ModelErrorCode.TOOL_EXECUTION_NOT_ALLOWED);
+        var used = EnumSet.noneOf(ReadTool.class);
+        var choices = new ArrayList<Choice>(calls.size());
+        for (var call : calls) {
+            if (!FUNCTION_CALL.equals(call.type())) throw new ValidationException(ModelErrorCode.TOOL_EXECUTION_NOT_ALLOWED);
+            var choice = verifiedChoice(List.of(call), tools);
+            if (!used.add(choice.tool())) throw new ValidationException(ModelErrorCode.TOOL_EXECUTION_NOT_ALLOWED);
+            if (!choice.tool().acceptsTypes(choice.arguments())) throw new ValidationException(ModelErrorCode.TOOL_ARGUMENTS_INVALID);
+            choices.add(choice);
+        }
+        return List.copyOf(choices);
+    }
+
+    /** 精确发行的策略修订随撤回及应用授权变化推进，任一变化均丢弃聚合证据。 */
+    private static long policy(long release, HttpClient client, String token) throws Exception {
+        var authority = ReferenceAssistant.localOrigin("BIZATLAS_V2_AUTHORITY_ORIGIN", "http://127.0.0.1:18814");
+        var request = HttpRequest.newBuilder(authority.resolve(MEMBERSHIP_CHECK.formatted(release)))
+                .timeout(AUTHORITY_TIMEOUT).header("Authorization", "Bearer " + token)
+                .header("Content-Type", "application/json").POST(HttpRequest.BodyPublishers.ofString(EMPTY_REFERENCES)).build();
+        var response = client.send(request, HttpResponse.BodyHandlers.ofInputStream());
+        try (var body = response.body()) {
+            if (response.statusCode() != 200) throw new ReferenceAnswer.EvidenceUnavailable(response.statusCode());
+            var receipt = JSON.readTree(ReferenceAssistant.boundedUtf8(body, 2048));
+            if (receipt.path("sequence").asLong(-1) != release || !receipt.path("policyEpoch").isIntegralNumber()
+                    || !receipt.path("members").isArray() || !receipt.path("members").isEmpty()) {
+                throw new ReferenceAnswer.EvidenceUnavailable(503);
+            }
+            return receipt.path("policyEpoch").asLong();
         }
     }
 
@@ -152,6 +224,18 @@ final class AssistantReadTools {
             return scopes.stream().allMatch(scope -> granted.contains("SCOPE_" + scope));
         }
 
+        private boolean acceptsTypes(JsonNode input) {
+            return properties.entrySet().stream().allMatch(property -> {
+                var value = input.path(property.getKey());
+                return switch (property.getValue()) {
+                    case "string" -> value.isTextual() && !value.asString().isBlank();
+                    case "integer" -> value.isIntegralNumber() && value.canConvertToLong() && value.asLong() > 0;
+                    case "object" -> value.isObject();
+                    default -> false;
+                };
+            });
+        }
+
         ToolCallback definition() {
             var fields = JSON.createObjectNode();
             properties.forEach((name, type) -> fields.putObject(name).put("type", type));
@@ -167,4 +251,6 @@ final class AssistantReadTools {
     enum Status { NEEDS_INPUT, EVIDENCE }
     record Choice(ReadTool tool, JsonNode arguments) {}
     record Receipt(long sequence, Status status, String tool, Object evidence) {}
+    record ToolEvidence(String tool, Object evidence) {}
+    record ToolBatch(long sequence, Status status, List<ToolEvidence> results) {}
 }

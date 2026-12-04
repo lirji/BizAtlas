@@ -67,6 +67,33 @@ class ModelBoundariesTest {
     }
 
     @Test
+    void acceptsAControlledSpringAiToolPlanAndRejectsTheEntireInvalidSelection() {
+        var search = new AssistantMessage.ToolCall("1", "function", "search_reference_knowledge", "{\"query\":\"库存\"}");
+        var graph = new AssistantMessage.ToolCall("2", "function", "read_reference_path",
+                "{\"root\":\"cap.plm.engineering-change@1\",\"target\":\"scn.p2m.bom-route@1\"}");
+        var formula = new AssistantMessage.ToolCall("3", "function", "calculate_reference_formula",
+                "{\"knowledgeId\":\"metric.aps.capacity\",\"version\":1,\"label\":\"负荷\",\"facts\":{\"required\":5,\"available\":8}}");
+        var project = new AssistantMessage.ToolCall("4", "function", "read_project_revision",
+                "{\"key\":\"12345678-1234-1234-1234-123456789abc\",\"revision\":2}");
+        var plan = List.of(search, graph, formula);
+        var assistant = AssistantMessage.builder().content("").toolCalls(plan).build();
+        var model = new DeepSeekAssistantModel(prompt -> new ChatResponse(List.of(new Generation(assistant))), json,
+                null, "deepseek-flash", false, usage -> {});
+        var returned = model.tools("fixture", "fixture", List.of());
+        var allowed = List.of(AssistantReadTools.ReadTool.values());
+        assertEquals(List.of(AssistantReadTools.ReadTool.SEARCH, AssistantReadTools.ReadTool.GRAPH, AssistantReadTools.ReadTool.FORMULA),
+                AssistantReadTools.verifiedChoices(returned, allowed).stream().map(AssistantReadTools.Choice::tool).toList());
+        assertEquals(AssistantReadTools.ReadTool.PROJECT, AssistantReadTools.verifiedChoices(List.of(project), allowed).getFirst().tool());
+        assertThrows(ValidationException.class, () -> AssistantReadTools.verifiedChoices(List.of(search, graph, formula, project), allowed));
+        assertThrows(ValidationException.class, () -> AssistantReadTools.verifiedChoices(List.of(search, search), allowed));
+        assertThrows(ValidationException.class, () -> AssistantReadTools.verifiedChoices(List.of(search, project),
+                List.of(AssistantReadTools.ReadTool.SEARCH)));
+        var invalid = new AssistantMessage.ToolCall("4", "function", project.name(),
+                "{\"key\":\"12345678-1234-1234-1234-123456789abc\",\"revision\":\"2\"}");
+        assertThrows(ValidationException.class, () -> AssistantReadTools.verifiedChoices(List.of(search, invalid), allowed));
+    }
+
+    @Test
     void estimatesCostsWithoutRoundingAwaySmallCalls() {
         var billing = new DeepSeekAssistantModel.Billing(new BigDecimal("0.3"), new BigDecimal("1.2"));
         assertEquals(new BigDecimal("0.0000570"), billing.estimate(170, 5));

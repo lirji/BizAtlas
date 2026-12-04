@@ -31,6 +31,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import tools.jackson.core.JacksonException;
@@ -124,9 +125,10 @@ class AssistantReadApi {
         }
     }
 
-    /** 使用现有问答并发额度，模型仅能请求一个调用者获准的只读工具。 */
+    /** 使用现有问答并发额度。调用者显式请求多工具模式时，结果共用同一策略修订。 */
     @PostMapping(path = ANSWER_TOOLS, consumes = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<?> tools(@AuthenticationPrincipal Jwt caller, @PathVariable String sequence, HttpServletRequest request) {
+    ResponseEntity<?> tools(@AuthenticationPrincipal Jwt caller, @PathVariable String sequence,
+                           @RequestParam(defaultValue = "false") boolean multiple, HttpServletRequest request) {
         if (!Boolean.parseBoolean(System.getenv("BIZATLAS_V2_ASSISTANT_TOOLS_ENABLED"))) {
             return ResponseEntity.notFound().build();
         }
@@ -140,11 +142,17 @@ class AssistantReadApi {
             return problem(AssistantHttpErrorCode.BUSY);
         }
         try {
-            var receipt = AssistantReadTools.read(Long.parseLong(sequence), question, caller, this::recordUsage);
+            long release = Long.parseLong(sequence);
+            var receipt = multiple ? AssistantReadTools.readMultiple(release, question, caller, this::recordUsage)
+                    : AssistantReadTools.read(release, question, caller, this::recordUsage);
             return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(receipt);
+        } catch (GraphExplanation.SourceChanged changed) {
+            return problem(AssistantHttpErrorCode.SOURCE_CHANGED);
         } catch (bizatlas.contract.error.ValidationException rejected) {
             return problem(rejected.error() == ModelErrorCode.TOOL_EXECUTION_NOT_ALLOWED
                     ? AssistantHttpErrorCode.EVIDENCE_FORBIDDEN : AssistantHttpErrorCode.QUESTION_INVALID);
+        } catch (JacksonException malformed) {
+            return problem(multiple ? AssistantHttpErrorCode.QUESTION_INVALID : AssistantHttpErrorCode.UNAVAILABLE);
         } catch (ReferenceAnswer.EvidenceUnavailable failure) {
             return problem(issue(failure.status));
         } catch (GraphReference.EvidenceUnavailable failure) {
