@@ -1,4 +1,4 @@
-"""Measure the same running V2 topology over a resource acceptance window."""
+"""Preflight an isolated V2 resource window or measure its running topology."""
 
 import argparse
 import json
@@ -11,6 +11,7 @@ from pathlib import Path
 
 APPLICATIONS = {"gateway", "catalog", "search", "authority", "graph", "resource",
                 "assistant", "planning", "production", "projection-reconciliation", "web"}
+MIB = 1024 ** 2
 DEPENDENCIES = {"mysql", "redis", "elasticsearch", "neo4j", "rocketmq", "nacos",
                 "keycloak", "minio", "xxl-job", "otel", "loki", "tempo", "prometheus", "grafana"}
 UNITS = {"B": 1, "kB": 1000, "KiB": 1024, "MB": 1000 ** 2, "MiB": 1024 ** 2,
@@ -51,7 +52,9 @@ def read_topology(path):
 def state(identities):
     template = ('{"id":{{json .Id}},"image":{{json .Image}},"running":{{.State.Running}},'
                 '"oomKilled":{{.State.OOMKilled}},"restartCount":{{.RestartCount}},'
-                '"startedAt":{{json .State.StartedAt}},"memoryLimitBytes":{{.HostConfig.Memory}}}')
+                '"startedAt":{{json .State.StartedAt}},"memoryLimitBytes":{{.HostConfig.Memory}},'
+                '"nanoCpus":{{.HostConfig.NanoCpus}},"cpuQuota":{{.HostConfig.CpuQuota}},'
+                '"cpuPeriod":{{.HostConfig.CpuPeriod}},"cpusetCpus":{{json .HostConfig.CpusetCpus}}}')
     rows = [json.loads(line) for line in docker("inspect", "--format", template, *identities).splitlines()]
     if len(rows) != len(identities) or any(not row["running"] or row["oomKilled"] for row in rows):
         raise ValueError("采样要求同一候选的全部容器处于运行状态且无 OOM 记录")
@@ -59,6 +62,8 @@ def state(identities):
 
 
 def usage(identities):
+    if not identities:
+        return {}
     result = {}
     for line in docker("stats", "--no-stream", "--no-trunc", "--format", "{{json .}}", *identities).splitlines():
         row = json.loads(line)
@@ -75,13 +80,75 @@ def record(stream, value):
     stream.flush()
 
 
+def capacity():
+    memory, cpus = map(int, docker("info", "--format", "{{.MemTotal}} {{.NCPU}}").split())
+    if memory <= 0 or cpus <= 0:
+        raise ValueError("Docker 未返回可用的内存及 CPU 容量")
+    return memory, cpus
+
+
+def isolation_violations(topology, projects):
+    template = ('{"id":{{json .Id}},"project":{{json (index .Config.Labels "com.docker.compose.project")}},'
+                '"mode":{{json .HostConfig.NetworkMode}},"networks":{{json .NetworkSettings.Networks}}}')
+    containers = [json.loads(line) for line in docker("inspect", "--format", template, *topology).splitlines()]
+    violations = []
+    network_ids = set()
+    for row in containers:
+        if row["project"] not in projects:
+            violations.append({"check": "containerProject", "containerId": row["id"], "project": row["project"]})
+        if row["mode"] == "host" or row["mode"].startswith("container:") or not row["networks"]:
+            violations.append({"check": "containerNetworkMode", "containerId": row["id"], "mode": row["mode"]})
+        network_ids.update(network["NetworkID"] for network in (row["networks"] or {}).values())
+    if not network_ids:
+        return violations
+    template = ('{"id":{{json .Id}},"project":{{json (index .Labels "com.docker.compose.project")}},'
+                '"containers":{{json .Containers}}}')
+    networks = docker("network", "inspect", "--format", template, *sorted(network_ids)).splitlines()
+    for row in map(json.loads, networks):
+        outside = sorted(set(row["containers"] or {}) - topology.keys())
+        if row["project"] not in projects or outside:
+            violations.append({"check": "isolatedNetwork", "networkId": row["id"], "project": row["project"],
+                               "outsideContainerIds": outside})
+    return violations
+
+
+def preflight(stream, topology, projects, planned_memory, reserve, minimum_cpus):
+    docker_memory, docker_cpus = capacity()
+    running = dict.fromkeys(docker("ps", "-q", "--no-trunc").splitlines())
+    if not topology.keys() <= running.keys():
+        raise ValueError("存在未运行的候选容器")
+    initial = state(topology) if topology else {}
+    violations = isolation_violations(topology, projects) if topology else []
+    if any(row["memoryLimitBytes"] <= 0 for row in initial.values()):
+        violations.append({"check": "containerMemoryLimit",
+                           "containerIds": sorted(key for key, row in initial.items() if row["memoryLimitBytes"] <= 0)})
+    working_set = usage(running)
+    if set(docker("ps", "-q", "--no-trunc").splitlines()) != running.keys() or (topology and state(topology) != initial):
+        raise ValueError("预检期间运行容器或候选配置变化，请重新采样")
+    # 候选按硬上限预算；其他常驻容器仍占内存，同一候选不与当前工作集重复相加。
+    other = sum(row["workingSetBytes"] for key, row in working_set.items() if key not in topology)
+    candidate = sum(row["memoryLimitBytes"] for row in initial.values()) if topology else planned_memory
+    required = other + candidate + reserve
+    if required > docker_memory:
+        violations.append({"check": "dockerMemory", "shortfallBytes": required - docker_memory})
+    if docker_cpus < minimum_cpus:
+        violations.append({"check": "dockerCpus", "available": docker_cpus, "minimum": minimum_cpus})
+    record(stream, {"event": "preflight", "at": datetime.now(timezone.utc).isoformat(),
+                    "scope": "running-topology" if topology else "planned-budget", "passed": not violations,
+                    "dockerCapacityBytes": docker_memory, "dockerCpus": docker_cpus,
+                    "runningContainers": len(running), "otherWorkingSetBytes": other,
+                    "candidateMemoryLimitBytes": candidate, "reserveBytes": reserve, "requiredBytes": required,
+                    "containers": initial, "violations": violations})
+    return not violations
+
 def sample(stream, topology, duration, interval):
     initial = state(topology)
-    capacity, cpus = map(int, docker("info", "--format", "{{.MemTotal}} {{.NCPU}}").split())
+    docker_memory, cpus = capacity()
     start = time.monotonic()
     ordinal = peak = 0
     record(stream, {"event": "start", "at": datetime.now(timezone.utc).isoformat(),
-                    "dockerCapacityBytes": capacity, "dockerCpus": cpus,
+                    "dockerCapacityBytes": docker_memory, "dockerCpus": cpus,
+                    "durationSeconds": duration, "intervalSeconds": interval,
                     "containers": {key: {"roles": roles, **initial[key]} for key, roles in topology.items()}})
     while True:
         metrics = usage(topology)
@@ -102,18 +169,45 @@ def sample(stream, topology, duration, interval):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--topology", type=Path, required=True, help="角色到容器名列表的 JSON 对象")
-    parser.add_argument("--output", type=Path, required=True, help="新建 JSONL 回执，结束行标识采样完成")
+    parser.add_argument("--topology", type=Path, help="角色到容器名列表的 JSON 对象")
+    parser.add_argument("--output", type=Path, required=True, help="新建 JSONL 预检或采样回执")
     parser.add_argument("--duration-seconds", type=int, default=7200, choices=range(1, 28801), metavar="1–28800")
     parser.add_argument("--interval-seconds", type=int, default=15, choices=range(1, 61), metavar="1–60")
+    parser.add_argument("--preflight", action="store_true", help="只读检查资源余量，指定拓扑时同时检查容器隔离")
+    parser.add_argument("--planned-memory-mib", type=int, help="启动前预检使用的整套候选内存上限总和")
+    parser.add_argument("--reserve-mib", type=int, help="预检保留的 Docker 内存，覆盖估算外的开销")
+    parser.add_argument("--minimum-cpus", type=int, help="预检所需的最小 Docker CPU 数")
+    parser.add_argument("--isolated-project", action="append", default=[], help="允许的隔离 Compose 项目，可重复指定")
     args = parser.parse_args()
+    values = (args.planned_memory_mib, args.reserve_mib, args.minimum_cpus)
+    if any(value is not None and value <= 0 for value in values):
+        parser.error("内存和 CPU 参数须为正整数")
+    if args.preflight:
+        if not args.reserve_mib or bool(args.topology) == bool(args.planned_memory_mib):
+            parser.error("预检须指定保留内存，并提供运行拓扑或整套计划内存")
+        if bool(args.topology) != bool(args.isolated_project):
+            parser.error("运行拓扑预检须同时登记隔离 Compose 项目")
+    elif args.topology is None or any(value is not None for value in values) or args.isolated_project:
+        parser.error("采样须指定运行拓扑，预算和隔离项目参数用于预检")
+    errors = (OSError, ValueError, KeyError, subprocess.SubprocessError)
     try:
+        if args.preflight:
+            with args.output.open("x") as stream:
+                try:
+                    topology = read_topology(args.topology) if args.topology else {}
+                    passed = preflight(stream, topology, set(args.isolated_project), (args.planned_memory_mib or 0) * MIB,
+                                       args.reserve_mib * MIB, args.minimum_cpus or 1)
+                except errors as failure:
+                    record(stream, {"event": "preflight", "passed": False, "error": str(failure)})
+                    raise
+            return 0 if passed else 1
         topology = read_topology(args.topology)
         with args.output.open("x") as stream:
             sample(stream, topology, args.duration_seconds, args.interval_seconds)
-    except (OSError, ValueError, KeyError, subprocess.SubprocessError) as failure:
+    except errors as failure:
         parser.exit(1, str(failure) + "\n")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
