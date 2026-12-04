@@ -47,12 +47,13 @@ def projection(module, action, path):
     return json.loads(response.stdout)
 
 
-def gateway_reader(origin):
+def gateway_reader(origin, *, token=None):
     endpoint = urlsplit(origin)
     require(endpoint.scheme == "http" and endpoint.hostname == "127.0.0.1"
             and endpoint.port and not any((endpoint.path, endpoint.query, endpoint.fragment,
                                           endpoint.username, endpoint.password)), "对账需配置回环网关地址")
-    token = os.environ.get("BIZATLAS_V2_RELEASE_READ_BEARER", "")
+    if token is None:
+        token = os.environ.get("BIZATLAS_V2_RELEASE_READ_BEARER", "")
     require(token != "" and token.isascii() and not any(char.isspace() for char in token), "缺少参考对账令牌")
     opener = build_opener(ProxyHandler({}), NoRedirect())
 

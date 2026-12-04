@@ -54,6 +54,10 @@ def prepare(candidate_path, seal_path, corpus_path, search_path, assistant_path)
     if (search["corpusSha256"] != corpus_sha or answer_report["corpusSha256"] != corpus_sha
             or answer_report["sequence"] != sequence):
         raise ValueError("机器回执与封存题集或精确发行不符")
+    if any(receipt.get("evidenceVerification") != "EXACT_DETAIL_SAME_READER" for receipt in (search, answer_report)):
+        raise ValueError("逐题评审需要已执行同角色精确正文回读的机器回执")
+    if answer_report["httpErrors"] != 0:
+        raise ValueError("助手机器回执含失败请求，复验后再生成评审表")
     ids = [case["id"] for case in questions]
     results = checked_rows(search["queries"], ids, "搜索回执")
     answers = checked_rows(answer_report["cases"], ids, "助手回执")
@@ -61,12 +65,16 @@ def prepare(candidate_path, seal_path, corpus_path, search_path, assistant_path)
     for case in questions:
         key = case["id"]
         result, answer = results[key], answers[key]
+        if any(answer[field] != 200 for field in ("searchHttp", "answerHttp")):
+            raise ValueError(f"第 {key} 题的助手机器回执含失败请求")
         if (result["category"] != case["category"] or set(result["ranks"]) != set(case["evidence"])
                 or sorted(answer["expected"]) != sorted(case["evidence"])):
             raise ValueError(f"第 {key} 题的领域或预期证据与封存题集不符")
         rows.append({"id": key, "category": case["category"], "expectedEvidence": case["evidence"],
                      "searchFirstFour": result["firstFour"], "expectedEvidenceRanks": result["ranks"],
-                     "assistantRetrieved": answer["retrieved"], "assistantSelected": answer["selected"],
+                     "searchEvidenceReadHttp": result["evidenceReadHttp"], "assistantRetrieved": answer["retrieved"],
+                     "assistantSelected": answer["selected"], "assistantSelectedEvidenceReadHttp": answer["selectedEvidenceReadHttp"],
+                     "assistantSelectedOutsideKeywordResults": answer["selectedOutsideKeywordResults"],
                      "assistantSupportedPoints": answer["supportedAnswerPoints"], "assistantStatus": answer["status"],
                      "answerHttp": answer["answerHttp"], "assistantMillis": answer["answerMillis"],
                      "review": {"dimensions": dict.fromkeys(DIMENSIONS), "ruleDecisions": [],
