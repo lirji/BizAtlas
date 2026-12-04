@@ -18,7 +18,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
-/** 使用固定回环权威服务和原调用者权限读取发行证据，禁止跟随重定向。 */
+/** 使用本机或隔离容器内的固定权威服务及调用者权限读取发行证据，禁止跟随重定向。 */
 @Component
 final class ProjectKnowledgeHttp implements ProjectKnowledgeEvidence {
     private static final String RELEASE = "/api/v2/knowledge/reference/releases/{release}";
@@ -27,8 +27,13 @@ final class ProjectKnowledgeHttp implements ProjectKnowledgeEvidence {
     private static final String WORKSPACE_RELEASE = WORKSPACE + "/releases/{release}";
     private final RestClient authority;
 
-    ProjectKnowledgeHttp(@Value("${BIZATLAS_V2_AUTHORITY_ORIGIN:http://127.0.0.1:18814}") URI origin) {
-        if (!"http".equals(origin.getScheme()) || !"127.0.0.1".equals(origin.getHost()) || origin.getPort() < 1
+    ProjectKnowledgeHttp(@Value("${BIZATLAS_V2_AUTHORITY_ORIGIN:http://127.0.0.1:18814}") URI origin,
+                         @Value("${bizatlas.planning.isolated-container:false}") boolean isolatedContainer) {
+        // 权威请求携带调用者令牌，容器模式只允许指定服务身份和端口。
+        boolean allowedAddress = isolatedContainer
+                ? "authority".equals(origin.getHost()) && origin.getPort() == 18814
+                : "127.0.0.1".equals(origin.getHost()) && origin.getPort() > 0 && origin.getPort() <= 65_535;
+        if (!"http".equals(origin.getScheme()) || !allowedAddress
                 || origin.getUserInfo() != null || origin.getQuery() != null || origin.getFragment() != null
                 || (!origin.getPath().isEmpty() && !"/".equals(origin.getPath()))) {
             throw new BusinessException(ProjectWrites.Reason.UNAVAILABLE);

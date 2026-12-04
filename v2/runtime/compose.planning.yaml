@@ -1,0 +1,69 @@
+name: bizatlas-v2-planning-rehearsal
+
+x-planning-runtime: &planning-runtime
+  profiles: [planning-read]
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  tmpfs: ["/tmp:rw,nosuid,size=64m"]
+
+services:
+  authority:
+    <<: *planning-runtime
+    image: ${BIZATLAS_V2_CONTAINER_AUTHORITY_IMAGE:?需要已核对的权威服务镜像}
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+      BIZATLAS_V2_AUTHORITY_PORT: "18814"
+      BIZATLAS_V2_ISSUER: ${BIZATLAS_V2_CONTAINER_ISSUER:?需要容器可访问的隔离 JWT 发行者}
+      BIZATLAS_V2_AUTHORITY_JDBC_URL: jdbc:mysql://mysql:3306/bizatlas_v2_authority_planning_rehearsal?connectionTimeZone=UTC
+      BIZATLAS_V2_AUTHORITY_DB_USER: ${BIZATLAS_V2_CONTAINER_AUTHORITY_DB_USER:?需要隔离权威库只读账号}
+      BIZATLAS_V2_AUTHORITY_DB_PASSWORD: ${BIZATLAS_V2_CONTAINER_AUTHORITY_DB_PASSWORD:?需要隔离权威库凭据}
+      BIZATLAS_V2_AUTHORITY_GOVERNANCE_ENABLED: "false"
+      BIZATLAS_V2_AUTHORITY_REVIEW_INTAKE_ENABLED: "false"
+      SPRING_DATASOURCE_HIKARI_READ_ONLY: "true"
+      JAVA_TOOL_OPTIONS: -Xmx256m -XX:ActiveProcessorCount=2
+    mem_limit: 512m
+    depends_on:
+      mysql:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, curl, -fsS, --max-time, '3', http://127.0.0.1:18814/actuator/health/readiness]
+      interval: 10s
+      timeout: 5s
+      start_period: 120s
+      retries: 12
+
+  planning:
+    <<: *planning-runtime
+    image: ${BIZATLAS_V2_CONTAINER_PLANNING_IMAGE:?需要已核对的规划服务镜像}
+    environment:
+      BIZATLAS_V2_PLANNING_ISOLATED_CONTAINER: "true"
+      BIZATLAS_V2_PLANNING_WRITE_ENABLED: "false"
+      SPRING_DATASOURCE_HIKARI_READ_ONLY: "true"
+      BIZATLAS_V2_PLANNING_PORT: "18822"
+      BIZATLAS_V2_ISSUER: ${BIZATLAS_V2_CONTAINER_ISSUER:?需要容器可访问的隔离 JWT 发行者}
+      BIZATLAS_V2_AUTHORITY_ORIGIN: http://authority:18814
+      BIZATLAS_V2_PLANNING_JDBC_URL: jdbc:mysql://mysql:3306/bizatlas_v2_planning_rehearsal?connectionTimeZone=UTC
+      BIZATLAS_V2_PLANNING_DB_USER: ${BIZATLAS_V2_CONTAINER_PLANNING_DB_USER:?需要隔离规划库只读账号}
+      BIZATLAS_V2_PLANNING_DB_PASSWORD: ${BIZATLAS_V2_CONTAINER_PLANNING_DB_PASSWORD:?需要隔离规划库凭据}
+      JAVA_TOOL_OPTIONS: -Xmx256m -XX:ActiveProcessorCount=2
+    mem_limit: 448m
+    ports:
+      - "127.0.0.1:${BIZATLAS_V2_CONTAINER_PLANNING_PORT:-18842}:18822"
+    depends_on:
+      authority:
+        condition: service_healthy
+      mysql:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, curl, -fsS, --max-time, '3', http://127.0.0.1:18822/actuator/health/readiness]
+      interval: 10s
+      timeout: 5s
+      start_period: 120s
+      retries: 12
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: ${BIZATLAS_V2_CONTAINER_PLANNING_SUBNET:-10.250.245.0/28}

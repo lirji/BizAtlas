@@ -51,6 +51,25 @@ docker compose --env-file /path/to/restricted.env -f v2/runtime/compose.yaml dow
 
 本机实际构建 ARM64 镜像并校验两个制品 SHA-256。Compose 经真实 MySQL 装载 175 个 R81 模块。网关拒绝未认证和缺 scope 请求，允许授权请求回读精确摘要。停止目录容器后网关仍就绪并返回受控 503，重启目录后同一请求恢复。冷启动复验修正了挂载选项的 YAML 表达和就绪预算，并为本机已用尽的 Docker 默认地址池选择无冲突专用子网。若宿主网段重叠，可配置 `BIZATLAS_V2_CONTAINER_SERVICES_SUBNET`。本机证据为 `.runtime/bizatlas-v2/oci-foundation-r81.log` 及同名 `-receipt.json`。
 
+### 只读规划容器演练
+
+运行配置复用 `v2/compose.yaml` 的隔离 MySQL，并通过 [规划运行覆盖](../../../v2/runtime/compose.planning.yaml) 启用固定私网服务名 `mysql`、`authority` 及 `planning`。只读规划容器只接受 `mysql:3306/bizatlas_v2_planning_*` 的 JDBC 连接及 `http://authority:18814` 的证据读取。Authority 只在内部网络监听，规划的宿主端口默认是回环 `18842`。两个服务以各自 SELECT 账号运行，Authority 治理写入关闭，规划容器拒绝启动写入模式。宿主机规划原有回环读、写和库名约束继续由同一启动入口验证。
+
+在独立资源窗口从同一冻结候选构建两个 OCI 制品。在受限配置文件中填入对应的 `BIZATLAS_V2_CONTAINER_*_IMAGE`、容器可访问的隔离 OIDC issuer、各库凭据和 MySQL 专用回环端口。指定与现有环境不同的项目名并确认私网网段不冲突。三容器默认硬内存上限合计 1,856 MiB，预检时再计入同一 Docker 的常驻工作集和保留预算。启动 MySQL 后，从同一发行恢复独立的 `bizatlas_v2_authority_planning_rehearsal` 和 `bizatlas_v2_planning_rehearsal`，按[影子库和身份绑定说明](../../../v2/README.md)配置两个库的同一隔离发行者及主体。使用独立维护凭据完成恢复，再以各库仅有 SELECT 权限的服务账号启动应用。
+
+```sh
+planning_compose=(docker compose -p bizatlas-v2-planning-rehearsal --env-file /path/to/restricted.env
+  -f v2/compose.yaml -f v2/runtime/compose.planning.yaml --profile isolated-db --profile planning-read)
+"${planning_compose[@]}" config --quiet
+"${planning_compose[@]}" up -d --wait mysql
+# 恢复两个隔离库并核对 SELECT 账号后启动应用。
+"${planning_compose[@]}" up -d --wait --wait-timeout 350 planning
+curl -fsS http://127.0.0.1:18842/actuator/health/readiness
+"${planning_compose[@]}" down
+```
+
+窗口内用隔离 issuer 签发的 `planning.read` 令牌核对所属项目、精确版本及工作空间权限，再验证缺少权限和 Authority 停止时的受控行为。当前配置及限定寻址已通过静态检查和离线模块测试。容器内真实身份、MySQL 数据回读和失败恢复待该资源窗口验证。
+
 ### 独立拓扑采样验收
 
 在 Linux 独立窗口开机前，使用目标 Compose 文件、项目名和全部验收 profile 展开一次规范配置。预检从实际启用的服务、副本数和硬内存限额计算总预算，同时核对全部应用和依赖角色、专用网络、命名卷及回环端口。环境变量只经过管道，回执仅保存服务、限额和失败位置。下列命令中的候选 Compose 文件应由该次目标环境提供。
