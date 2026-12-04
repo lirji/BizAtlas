@@ -30,6 +30,7 @@ const progressMessages: Record<string, string> = {
   STARTING: "正在开始生成。",
   SEARCHING: "正在检索可用知识。",
   SELECTING_EVIDENCE: "正在选取业务证据。",
+  GRAPH_LOOKUP: "正在核对知识之间的关系。",
   VERIFYING_SOURCES: "正在复核来源和权限。",
 };
 
@@ -40,11 +41,16 @@ interface History { session: Session; turns: Turn[] }
 interface ExactCitation { knowledgeId: string; version: number; sequence: number }
 interface Answer {
   status: string;
+  sequence?: number;
   release?: { sequence: number };
   findings?: { kind?: string; text: string }[];
   knowledge?: { ref: { id: string; version: number }; title: string; summary: string }[];
   evidence?: { reference: ExactCitation; title: string; excerpt: string }[];
   points?: { text: string; quote: string; reference: ExactCitation }[];
+  graph?: { status: string; route?: {
+    nodes: { ref: string; title: string }[];
+    edges: { ref: string; source: string; target: string; type: string; reason?: string; conditions?: unknown }[];
+  } };
 }
 
 async function read<T>(path: string, init?: RequestInit): Promise<T> {
@@ -304,6 +310,33 @@ function citedKnowledge(id: string, version: number, sequence?: number) {
   return `/knowledge/${encodeURIComponent(id)}/${version}${sequence ? `?release=${sequence}` : ""}`;
 }
 
+const relationLabels: Record<string, string> = {
+  REQUIRES: "依赖", PRODUCES: "产生", PRECEDES: "先于", RELATED: "关联", INHERITS: "继承",
+};
+
+function GraphAnswer({ graph, sequence }: { graph: NonNullable<Answer["graph"]>; sequence: number }) {
+  if (!graph.route) {
+    const hint = graph.status === "NEEDS_ENDPOINTS" ? "可补充两个条目的精确引用后继续查关系。"
+      : graph.status === "NO_PATH" ? "当前发行中未找到这两个条目之间可核对的关系。"
+        : "图谱关系目前无法复核。";
+    return <p>{hint}</p>;
+  }
+  const titles = new Map(graph.route.nodes.map(({ ref, title }) => [ref, title]));
+  function link(ref: string) {
+    const [id, version] = ref.split("@");
+    return <Link to={citedKnowledge(id, Number(version), sequence)}>{titles.get(ref) ?? ref}</Link>;
+  }
+  return <section aria-label="已核对的知识关系">
+    <p><strong>知识关系</strong></p>
+    <ol className="v2-reading-list">{graph.route.edges.map((edge) => <li key={edge.ref}>
+      <p>{link(edge.source)} · {relationLabels[edge.type] ?? edge.type} · {link(edge.target)}</p>
+      {edge.reason && <RichText text={edge.reason} />}
+      {edge.conditions != null && <details><summary>适用条件</summary><p>{JSON.stringify(edge.conditions)}</p></details>}
+      <small>{edge.ref}</small>
+    </li>)}</ol>
+  </section>;
+}
+
 function SavedAnswer({ answer }: { answer?: Answer | null }) {
   if (!answer) return <p>当前来源已不可用，此回合仅保留原问题。</p>;
   return <>
@@ -315,6 +348,7 @@ function SavedAnswer({ answer }: { answer?: Answer | null }) {
           <Link to={citedKnowledge(reference.knowledgeId, reference.version, reference.sequence)}><q>{quote}</q></Link>
         </li>)}</ul>
     </> : null}
+    {answer.graph && answer.sequence && <GraphAnswer graph={answer.graph} sequence={answer.sequence} />}
     {answer.findings?.map((finding, index) => typeof finding.text === "string" && <RichText key={index} text={finding.text} />)}
     {answer.knowledge?.length ? <ul className="v2-reading-list">{answer.knowledge.map((item) =>
       <li key={`${item.ref.id}@${item.ref.version}`}>

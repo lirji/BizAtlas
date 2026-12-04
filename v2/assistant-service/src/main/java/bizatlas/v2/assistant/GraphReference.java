@@ -4,6 +4,7 @@ import bizatlas.contract.error.SystemException;
 
 import bizatlas.contract.error.ValidationException;
 
+import java.io.IOException;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.net.http.HttpClient;
@@ -30,11 +31,11 @@ final class GraphReference {
         var client = ReferenceAssistant.transport();
         var graph = ReferenceAssistant.localOrigin("BIZATLAS_V2_AI_GRAPH_ORIGIN", "http://127.0.0.1:18818");
         var bearer = System.getenv("BIZATLAS_V2_AI_GRAPH_BEARER");
-        var evidence = read(client, graph, release, root, target, bearer);
+        var evidence = read(client, graph, release, root, target, bearer, Duration.ofSeconds(13));
         var model = AssistantModel.available(client, JSON, AssistantModel.cliExternalEnabled(), false, false, usage -> {});
         var verdict = model == null ? null : model.classify(ReferenceAssistant.prompt(PROMPT_VERSION),
                 JSON.writeValueAsString(Map.of("question", question, "root", root, "target", target)));
-        if (!evidence.equals(read(client, graph, release, root, target, bearer))) {
+        if (!evidence.equals(read(client, graph, release, root, target, bearer, Duration.ofSeconds(13)))) {
             throw new SystemException(AssistantErrorCode.GRAPH_EVIDENCE_CHANGED);
         }
         System.out.println(JSON.writeValueAsString(new Receipt(PROMPT_VERSION, evidence, verdict)));
@@ -50,18 +51,18 @@ final class GraphReference {
         validate(release, root, target);
         var graph = ReferenceAssistant.localOrigin("BIZATLAS_V2_AI_GRAPH_ORIGIN", "http://127.0.0.1:18818");
         try (var client = ReferenceAssistant.transport()) {
-            return read(client, graph, release, root, target, bearer);
+            return read(client, graph, release, root, target, bearer, Duration.ofSeconds(13));
         }
     }
 
-    private static JsonNode read(HttpClient client, URI graph, String release, String root, String target, String bearer)
-            throws Exception {
+    static JsonNode read(HttpClient client, URI graph, String release, String root, String target, String bearer, Duration timeout)
+            throws IOException, InterruptedException {
         if (bearer == null || bearer.isBlank()) {
             throw new ValidationException(AssistantErrorCode.GRAPH_TOKEN_REQUIRED);
         }
         var endpoint = graph.resolve("/api/v2/graph/reference/releases/" + release + "/path?root="
                 + URLEncoder.encode(root, StandardCharsets.UTF_8) + "&target=" + URLEncoder.encode(target, StandardCharsets.UTF_8));
-        var request = HttpRequest.newBuilder(endpoint).timeout(Duration.ofSeconds(13))
+        var request = HttpRequest.newBuilder(endpoint).timeout(timeout)
                 .header("Authorization", "Bearer " + bearer).GET().build();
         var reply = client.send(request, HttpResponse.BodyHandlers.ofInputStream());
         try (var input = reply.body()) {

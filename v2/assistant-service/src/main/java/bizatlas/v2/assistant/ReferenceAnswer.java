@@ -17,17 +17,20 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import org.slf4j.LoggerFactory;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.ObjectMapper;
 
 /** 以当前用户召回精确候选。模型解读绑定权威原文和引用，披露前复验全部输入证据。 */
 final class ReferenceAnswer {
+    private static final org.slf4j.Logger LOG = LoggerFactory.getLogger(ReferenceAnswer.class);
     private static final String EVIDENCE_PROMPT = "reference-search-evidence-v1";
     private static final String ANSWER_PROMPT = "reference-business-answer-v1";
     private static final String BUSINESS_POINTS_ENABLED = "BIZATLAS_V2_ASSISTANT_BUSINESS_POINTS_ENABLED";
@@ -89,15 +92,30 @@ final class ReferenceAnswer {
         var authority = ReferenceAssistant.localOrigin("BIZATLAS_V2_AUTHORITY_ORIGIN", "http://127.0.0.1:18814");
         try (var client = ReferenceAssistant.transport()) {
             progress.update(Stage.SEARCHING);
+            var requested = ConversationGraph.exactReferences(question);
+            boolean graphRequested = ConversationGraph.requested(question);
+            if (requested.isEmpty() && graphRequested && !previous.isEmpty()) {
+                requested = ConversationGraph.exactReferences(previous.getLast());
+            }
+            var pinned = visibleReferences(sequence, requested, token, client, authority);
             String query = question;
             if (!previous.isEmpty() && query.length() < MAX_QUERY_LENGTH - 1) {
                 query += " " + previous.getLast();
                 int end = Math.min(query.length(), MAX_QUERY_LENGTH);
                 query = query.substring(0, Character.isHighSurrogate(query.charAt(end - 1)) ? end - 1 : end);
             }
-            var references = search(sequence, query, token, client, search, MAX_RESULTS);
+            // 用户显式指定的精确知识优先。仅在候选不足时使用关键词补充背景。
+            var candidates = new LinkedHashSet<>(pinned);
+            if (pinned.size() < MAX_RESULTS && (!graphRequested || pinned.size() < 2)) {
+                try {
+                    candidates.addAll(search(sequence, query, token, client, search, MAX_RESULTS));
+                } catch (EvidenceUnavailable failure) {
+                    if (pinned.isEmpty() || failure.status < 500) throw failure;
+                }
+            }
+            var references = candidates.stream().limit(MAX_RESULTS).toList();
             if (references.isEmpty()) {
-                return new Receipt(sequence, EVIDENCE_PROMPT, Status.INSUFFICIENT_EVIDENCE, List.of(), null, List.of());
+                return new Receipt(sequence, EVIDENCE_PROMPT, Status.INSUFFICIENT_EVIDENCE, List.of(), null, List.of(), null);
             }
             var original = evidence(sequence, references, token, client, authority, EVIDENCE_TIMEOUT);
             progress.update(Stage.SELECTING_EVIDENCE);
@@ -112,8 +130,19 @@ final class ReferenceAnswer {
                         : selected(generated.json(), original.size(), businessPoints);
             } catch (InfrastructureException malformedSelection) {
                 // 候选编号不可信时仅返回重新校验的搜索依据。
+                LOG.warn("助手回退到检索证据，原因 {}", malformedSelection.error().code());
                 generated = null;
                 positions = fallbackPositions(original.size());
+            }
+            if (!pinned.isEmpty()) {
+                var retained = new LinkedHashSet<>(fallbackPositions(pinned.size()));
+                retained.addAll(positions);
+                positions = List.copyOf(retained);
+            }
+            ConversationGraph.Result graph = null;
+            if (graphRequested) {
+                progress.update(Stage.GRAPH_LOOKUP);
+                graph = ConversationGraph.read(sequence, requested.isEmpty() ? references : pinned, token, client);
             }
             progress.update(Stage.VERIFYING_SOURCES);
             try {
@@ -137,8 +166,29 @@ final class ReferenceAnswer {
             var status = returned.isEmpty() ? Status.INSUFFICIENT_EVIDENCE
                     : generated == null ? Status.RETRIEVAL_ONLY : Status.REFERENCES;
             String prompt = businessPoints && generated != null ? ANSWER_PROMPT : EVIDENCE_PROMPT;
-            return new Receipt(sequence, prompt, status, returned, generated == null ? null : generated.usage(), points);
+            return new Receipt(sequence, prompt, status, returned, generated == null ? null : generated.usage(), points, graph);
         }
+    }
+
+    private static List<String> visibleReferences(long sequence, List<String> requested, String token, HttpClient client,
+                                                  URI authority) throws IOException, InterruptedException {
+        if (requested.isEmpty()) return List.of();
+        var endpoint = authority.resolve("/api/v2/knowledge/reference/releases/" + sequence + "/memberships/verify");
+        byte[] payload = JSON.writeValueAsBytes(Map.of("references", requested));
+        var result = read(client, request(endpoint, token).header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofByteArray(payload)).build());
+        var members = result.path("members");
+        if (result.path("sequence").asLong() != sequence || !members.isArray() || members.size() > requested.size()) {
+            throw new InfrastructureException(AssistantErrorCode.AUTHORITY_EVIDENCE_MISMATCH);
+        }
+        var visible = new HashSet<String>();
+        for (var member : members) {
+            var exact = reference(member);
+            if (member.path("sequence").asLong() != sequence || !requested.contains(exact) || !visible.add(exact)) {
+                throw new InfrastructureException(AssistantErrorCode.AUTHORITY_EVIDENCE_MISMATCH);
+            }
+        }
+        return requested.stream().filter(visible::contains).toList();
     }
 
     private static AssistantModel.Completion generate(AssistantModel model, String question, List<String> previous,
@@ -159,6 +209,9 @@ final class ReferenceAnswer {
                     JSON.writeValueAsString(input), points ? ANSWER_SCHEMA : EVIDENCE_SCHEMA);
         } catch (SystemException failure) {
             // 模型不可用、格式错误或输出超预算时仍可交付权威证据。
+            String cause = failure.getCause() == null ? failure.getClass().getSimpleName()
+                    : failure.getCause().getClass().getSimpleName();
+            LOG.warn("助手回退到检索证据，原因 {}，异常类别 {}", failure.error().code(), cause);
             return null;
         }
     }
@@ -303,11 +356,12 @@ final class ReferenceAnswer {
     }
 
     enum Status { REFERENCES, RETRIEVAL_ONLY, INSUFFICIENT_EVIDENCE }
-    enum Stage { SEARCHING, SELECTING_EVIDENCE, VERIFYING_SOURCES }
+    enum Stage { SEARCHING, SELECTING_EVIDENCE, GRAPH_LOOKUP, VERIFYING_SOURCES }
     interface ProgressSink { void update(Stage state) throws IOException; }
     record Context(JsonNode reference, String title, String excerpt, boolean truncated) {}
     /** 解读和原文分别保留，精确引用只从复验过的权威候选生成。 */
     record AnswerPoint(String text, String quote, JsonNode reference) {}
     record Receipt(long sequence, String promptVersion, Status status, List<Context> evidence, AssistantModel.Usage model,
-                   @JsonInclude(JsonInclude.Include.NON_EMPTY) List<AnswerPoint> points) {}
+                   @JsonInclude(JsonInclude.Include.NON_EMPTY) List<AnswerPoint> points,
+                   @JsonInclude(JsonInclude.Include.NON_NULL) ConversationGraph.Result graph) {}
 }

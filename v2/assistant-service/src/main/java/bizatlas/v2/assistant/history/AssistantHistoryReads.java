@@ -3,6 +3,7 @@ package bizatlas.v2.assistant.history;
 import bizatlas.contract.error.InfrastructureException;
 
 import bizatlas.v2.assistant.AssistantErrorCode;
+import bizatlas.v2.assistant.ConversationGraph;
 
 import java.io.IOException;
 import java.net.URI;
@@ -173,7 +174,7 @@ public final class AssistantHistoryReads implements AutoCloseable {
         if (!permissions.containsKey(evidence)) {
             permissions.put(evidence, verifies(evidence, epoch, token));
         }
-        return permissions.get(evidence) ? answer : null;
+        return permissions.get(evidence) ? ConversationGraph.replay(answer, token, http) : null;
     }
 
     /** 写入前也从权威确认当前所有人，应用从不接受客户端的所有人参数。 */
