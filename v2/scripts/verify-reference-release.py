@@ -204,6 +204,7 @@ def verify(args):
     receipt = {"sequence": sequence, "catalog": {"moduleKey": args.module, "sourceSha256": catalog["sourceSha256"]},
                "search": search, "graph": graph, "resourceManifestSha256": manifest_sha, "resources": pictures}
     if containers:
+        receipt["composeProject"] = project
         unique_bytes = {picture["sha256"]: picture["bytes"] for picture in pictures}
         receipt["resourceStorage"] = containers.resources(manifest_sha, destination, assets, sum(unique_bytes.values()))
     return receipt
