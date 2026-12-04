@@ -3,6 +3,7 @@
 import importlib.util
 import io
 import json
+import tempfile
 from pathlib import Path
 import unittest
 from unittest.mock import patch
@@ -49,14 +50,27 @@ class ResourcePreflightTest(unittest.TestCase):
         self.assertTrue(receipt["passed"])
 
     def test_foreign_project_and_network_members_are_rejected(self):
-        containers = {"id": "candidate", "project": "shared", "mode": "host",
-                      "networks": {"shared_network": {"NetworkID": "net"}}}
+        containers = {"id": "candidate", "project": "shared", "service": "unrelated", "mode": "host",
+                      "networks": {"shared_network": {"NetworkID": "net"}},
+                      "ports": {"18811/tcp": [{"HostIp": "0.0.0.0"}]}, "privileged": False}
         networks = {"id": "net", "project": "shared", "containers": {"candidate": {}, "other": {}}}
         with patch.object(runtime, "docker", side_effect=[json.dumps(containers), json.dumps(networks)]):
             violations = runtime.isolation_violations({"candidate": ["gateway"]}, {"rc"})
         self.assertEqual([entry["check"] for entry in violations],
-                         ["containerProject", "containerNetworkMode", "isolatedNetwork"])
+                         ["containerProject", "containerService", "containerPublicPort", "containerNetworkMode",
+                          "isolatedNetwork"])
         self.assertEqual(violations[-1]["outsideContainerIds"], ["other"])
+
+    def test_application_cannot_reuse_the_same_container_as_another_role(self):
+        profiles = {role: [role] for role in runtime.APPLICATIONS.keys() | runtime.DEPENDENCIES}
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "topology.json"
+            path.write_text(json.dumps(profiles))
+            def resolve(*args):
+                return "gateway" if args[-1] == "catalog" else args[-1]
+            with patch.object(runtime, "docker", side_effect=resolve):
+                with self.assertRaisesRegex(ValueError, "应用必须单独登记"):
+                    runtime.read_topology(path)
 
     def test_unlimited_container_is_rejected_and_restarted_candidate_aborts_preflight(self):
         topology = {"candidate": ["gateway"]}
@@ -90,12 +104,40 @@ class ResourcePreflightTest(unittest.TestCase):
             self.assertEqual([event["event"] for event in events], ["start", "sample", "complete"])
             self.assertEqual(events[0]["durationSeconds"], 1)
             self.assertEqual(events[-1]["peakSampledWorkingSetBytes"], 120 * MIB)
+            self.assertFalse(events[-1]["isolationVerified"])
 
             state.side_effect = [candidate, {"candidate": {"memoryLimitBytes": 400 * MIB, "cpuQuota": 50000}}]
             interrupted = io.StringIO()
             with self.assertRaisesRegex(ValueError, "配额变化"):
                 runtime.sample(interrupted, topology, 1, 1)
             self.assertNotIn('"complete"', interrupted.getvalue())
+
+
+    def test_isolated_sampling_rechecks_every_observation(self):
+        topology = {"candidate": ["catalog"]}
+        candidate = {"candidate": {"memoryLimitBytes": 400 * MIB}}
+        metrics = {"candidate": {"workingSetBytes": 120 * MIB}}
+        violation = {"check": "isolatedNetwork", "networkId": "shared"}
+        with patch.object(runtime, "capacity", return_value=(900 * MIB, 8)), \
+                patch.object(runtime, "state", return_value=candidate), \
+                patch.object(runtime, "usage", return_value=metrics), \
+                patch.object(runtime.time, "monotonic", side_effect=[10, 11]), \
+                patch.object(runtime.time, "sleep"), \
+                patch.object(runtime, "isolation_violations", side_effect=[[], [violation]]):
+            output = io.StringIO()
+            with self.assertRaisesRegex(ValueError, "候选隔离"):
+                runtime.sample(output, topology, 10, 1, {"rc"})
+            events = [json.loads(line) for line in output.getvalue().splitlines()]
+            self.assertEqual([event["event"] for event in events], ["start", "sample", "rejected"])
+            self.assertEqual(events[-1]["violations"], [violation])
+
+    def test_valid_isolated_ports_and_compose_identity(self):
+        containers = {"id": "candidate", "project": "rc", "service": "catalog-service", "mode": "rc_default",
+                      "networks": {"rc_default": {"NetworkID": "net"}}, "privileged": False,
+                      "ports": {"18812/tcp": [{"HostIp": "::1"}, {"HostIp": "127.0.0.1"}], "9999/tcp": None}}
+        networks = {"id": "net", "project": "rc", "containers": {"candidate": {}}}
+        with patch.object(runtime, "docker", side_effect=[json.dumps(containers), json.dumps(networks)]):
+            self.assertEqual(runtime.isolation_violations({"candidate": ["catalog"]}, {"rc"}), [])
 
 
 if __name__ == "__main__":

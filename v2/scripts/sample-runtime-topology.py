@@ -1,6 +1,7 @@
 """Preflight an isolated V2 resource window or measure its running topology."""
 
 import argparse
+import ipaddress
 import json
 import re
 import subprocess
@@ -9,8 +10,19 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 
-APPLICATIONS = {"gateway", "catalog", "search", "authority", "graph", "resource",
-                "assistant", "planning", "production", "projection-reconciliation", "web"}
+APPLICATIONS = {
+    "gateway": {"gateway"},
+    "catalog": {"catalog", "catalog-service"},
+    "search": {"search", "search-service"},
+    "authority": {"authority", "knowledge-authority"},
+    "graph": {"graph", "graph-projection"},
+    "resource": {"resource", "resource-projection"},
+    "assistant": {"assistant", "assistant-service"},
+    "planning": {"planning", "planning-service"},
+    "production": {"production", "production-service"},
+    "projection-reconciliation": {"projection-reconciliation"},
+    "web": {"web"},
+}
 MIB = 1024 ** 2
 DEPENDENCIES = {"mysql", "redis", "elasticsearch", "neo4j", "rocketmq", "nacos",
                 "keycloak", "minio", "xxl-job", "otel", "loki", "tempo", "prometheus", "grafana"}
@@ -34,7 +46,7 @@ def read_topology(path):
     topology = json.loads(path.read_text())
     if not isinstance(topology, dict):
         raise ValueError("拓扑须为角色到容器列表的 JSON 对象")
-    missing = (APPLICATIONS | DEPENDENCIES) - topology.keys()
+    missing = (APPLICATIONS.keys() | DEPENDENCIES) - topology.keys()
     if missing:
         raise ValueError("拓扑缺少 " + "、".join(sorted(missing)))
     roles = {}
@@ -46,6 +58,9 @@ def read_topology(path):
             raise ValueError(f"{role} 容器清单不完整")
         for identity in found:
             roles.setdefault(identity, []).append(role)
+    for identity, names in roles.items():
+        if len(names) > 1 and APPLICATIONS.keys() & set(names):
+            raise ValueError(f"应用必须单独登记：{identity} 被用于 " + "、".join(names))
     return roles
 
 
@@ -87,15 +102,35 @@ def capacity():
     return memory, cpus
 
 
+def loopback(address):
+    try:
+        return ipaddress.ip_address(address).is_loopback
+    except ValueError:
+        return False
+
+
 def isolation_violations(topology, projects):
     template = ('{"id":{{json .Id}},"project":{{json (index .Config.Labels "com.docker.compose.project")}},'
-                '"mode":{{json .HostConfig.NetworkMode}},"networks":{{json .NetworkSettings.Networks}}}')
+                '"service":{{json (index .Config.Labels "com.docker.compose.service")}},'
+                '"mode":{{json .HostConfig.NetworkMode}},"networks":{{json .NetworkSettings.Networks}},'
+                '"ports":{{json .NetworkSettings.Ports}},"privileged":{{.HostConfig.Privileged}}}')
     containers = [json.loads(line) for line in docker("inspect", "--format", template, *topology).splitlines()]
+    if {row["id"] for row in containers} != topology.keys():
+        raise ValueError("无法核对所有候选容器的身份和网络")
     violations = []
     network_ids = set()
     for row in containers:
         if row["project"] not in projects:
             violations.append({"check": "containerProject", "containerId": row["id"], "project": row["project"]})
+        for role in topology[row["id"]]:
+            if role in APPLICATIONS and row["service"] not in APPLICATIONS[role]:
+                violations.append({"check": "containerService", "containerId": row["id"],
+                                   "role": role, "service": row["service"]})
+        if row["privileged"]:
+            violations.append({"check": "containerPrivileged", "containerId": row["id"]})
+        for port, bindings in (row["ports"] or {}).items():
+            if any(not loopback(binding["HostIp"]) for binding in bindings or []):
+                violations.append({"check": "containerPublicPort", "containerId": row["id"], "port": port})
         if row["mode"] == "host" or row["mode"].startswith("container:") or not row["networks"]:
             violations.append({"check": "containerNetworkMode", "containerId": row["id"], "mode": row["mode"]})
         network_ids.update(network["NetworkID"] for network in (row["networks"] or {}).values())
@@ -103,8 +138,11 @@ def isolation_violations(topology, projects):
         return violations
     template = ('{"id":{{json .Id}},"project":{{json (index .Labels "com.docker.compose.project")}},'
                 '"containers":{{json .Containers}}}')
-    networks = docker("network", "inspect", "--format", template, *sorted(network_ids)).splitlines()
-    for row in map(json.loads, networks):
+    networks = [json.loads(line) for line in
+                docker("network", "inspect", "--format", template, *sorted(network_ids)).splitlines()]
+    if {row["id"] for row in networks} != network_ids:
+        raise ValueError("无法核对所有候选网络的实际成员")
+    for row in networks:
         outside = sorted(set(row["containers"] or {}) - topology.keys())
         if row["project"] not in projects or outside:
             violations.append({"check": "isolatedNetwork", "networkId": row["id"], "project": row["project"],
@@ -141,7 +179,7 @@ def preflight(stream, topology, projects, planned_memory, reserve, minimum_cpus)
                     "containers": initial, "violations": violations})
     return not violations
 
-def sample(stream, topology, duration, interval):
+def sample(stream, topology, duration, interval, projects=()):
     initial = state(topology)
     docker_memory, cpus = capacity()
     start = time.monotonic()
@@ -149,11 +187,18 @@ def sample(stream, topology, duration, interval):
     record(stream, {"event": "start", "at": datetime.now(timezone.utc).isoformat(),
                     "dockerCapacityBytes": docker_memory, "dockerCpus": cpus,
                     "durationSeconds": duration, "intervalSeconds": interval,
+                    "isolatedProjects": sorted(projects),
                     "containers": {key: {"roles": roles, **initial[key]} for key, roles in topology.items()}})
     while True:
         metrics = usage(topology)
         if state(topology) != initial:
             raise ValueError("采样期间出现容器重启、替换、OOM 或配额变化")
+        if projects:
+            violations = isolation_violations(topology, projects)
+            if violations or any(row["memoryLimitBytes"] <= 0 for row in initial.values()):
+                record(stream, {"event": "rejected", "violations": violations,
+                                "hardMemoryLimits": all(row["memoryLimitBytes"] > 0 for row in initial.values())})
+                raise ValueError("候选隔离或内存限额不满足采样要求")
         total = sum(row["workingSetBytes"] for row in metrics.values())
         peak = max(peak, total)
         elapsed = time.monotonic() - start
@@ -164,7 +209,7 @@ def sample(stream, topology, duration, interval):
             break
         time.sleep(min(interval, duration - elapsed))
     record(stream, {"event": "complete", "samples": ordinal, "elapsedSeconds": round(elapsed, 2),
-                    "peakSampledWorkingSetBytes": peak})
+                    "isolationVerified": bool(projects), "peakSampledWorkingSetBytes": peak})
 
 
 def main():
@@ -177,7 +222,7 @@ def main():
     parser.add_argument("--planned-memory-mib", type=int, help="启动前预检使用的整套候选内存上限总和")
     parser.add_argument("--reserve-mib", type=int, help="预检保留的 Docker 内存，覆盖估算外的开销")
     parser.add_argument("--minimum-cpus", type=int, help="预检所需的最小 Docker CPU 数")
-    parser.add_argument("--isolated-project", action="append", default=[], help="允许的隔离 Compose 项目，可重复指定")
+    parser.add_argument("--isolated-project", action="append", default=[], help="预检或长时采样允许的隔离 Compose 项目，可重复指定")
     args = parser.parse_args()
     values = (args.planned_memory_mib, args.reserve_mib, args.minimum_cpus)
     if any(value is not None and value <= 0 for value in values):
@@ -187,8 +232,8 @@ def main():
             parser.error("预检须指定保留内存，并提供运行拓扑或整套计划内存")
         if bool(args.topology) != bool(args.isolated_project):
             parser.error("运行拓扑预检须同时登记隔离 Compose 项目")
-    elif args.topology is None or any(value is not None for value in values) or args.isolated_project:
-        parser.error("采样须指定运行拓扑，预算和隔离项目参数用于预检")
+    elif args.topology is None or any(value is not None for value in values):
+        parser.error("采样须指定运行拓扑，预算参数用于预检")
     errors = (OSError, ValueError, KeyError, subprocess.SubprocessError)
     try:
         if args.preflight:
@@ -203,7 +248,7 @@ def main():
             return 0 if passed else 1
         topology = read_topology(args.topology)
         with args.output.open("x") as stream:
-            sample(stream, topology, args.duration_seconds, args.interval_seconds)
+            sample(stream, topology, args.duration_seconds, args.interval_seconds, set(args.isolated_project))
     except errors as failure:
         parser.exit(1, str(failure) + "\n")
     return 0

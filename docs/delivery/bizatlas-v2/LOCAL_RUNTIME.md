@@ -51,6 +51,10 @@ docker compose --env-file /path/to/restricted.env -f v2/runtime/compose.yaml dow
 
 本机实际构建 ARM64 镜像并校验两个制品 SHA-256。Compose 经真实 MySQL 装载 175 个 R81 模块。网关拒绝未认证和缺 scope 请求，允许授权请求回读精确摘要。停止目录容器后网关仍就绪并返回受控 503，重启目录后同一请求恢复。冷启动复验修正了挂载选项的 YAML 表达和就绪预算，并为本机已用尽的 Docker 默认地址池选择无冲突专用子网。若宿主网段重叠，可配置 `BIZATLAS_V2_CONTAINER_SERVICES_SUBNET`。本机证据为 `.runtime/bizatlas-v2/oci-foundation-r81.log` 及同名 `-receipt.json`。
 
+### 独立拓扑采样验收
+
+在独立资源窗口把每个业务应用及 Web 分别登记成独立容器。应用角色须匹配实际 Compose 服务标签，例如 `catalog` 或 Maven 模块名 `catalog-service`。运行预检及长时采样均传入获准的 `--isolated-project`。采样逐点检查容器身份、外部网络成员、宿主端口绑定、重启、OOM 及硬内存限额。只有最终产生 `complete` 且 `isolationVerified` 为 `true` 的回执可用于该阶段的资源验收。未指定项目的采样用于资源诊断。数据用途、业务结果及中间件容量继续按原门禁记录。 [采样脚本](../../../v2/scripts/sample-runtime-topology.py) · [容量验收](CAPACITY_VERIFICATION.md#全拓扑采样与两小时混合窗口)
+
 ### 本轮容器和宿主机复验
 
 `693c42f` 的 V2 主线 CI 核验十个 `linux/amd64` 镜像。当前本机九服务及对账执行器用新制品重新完成只读拓扑，网关在目录停机时返回 503，重启后回读原 R81 结果。八服务 OpenAPI 共 28 个操作。回执为 `.runtime/bizatlas-v2/product-model/nine-process-regression/receipt.json`。 [主线 CI](https://github.com/lirji/BizAtlas/actions/runs/47038365374)
