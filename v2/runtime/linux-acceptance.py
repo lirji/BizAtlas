@@ -419,10 +419,10 @@ WHERE NOT EXISTS (SELECT 1 FROM xxl_job_group WHERE app_name='bizatlas-v2-projec
             if not any(row["readQueueNums"] == row["writeQueueNums"] == 4 for row in route["queueDatas"]):
                 raise ValueError("治理及对账主题未回读预定的四个物理位点")
         alias = self.config["services"]["search"]["environment"]["BIZATLAS_V2_ELASTICSEARCH_ALIAS"]
-        names = [alias, "bizatlas-v2-knowledge-sandbox-acceptance*"]
+        names = [alias, "bizatlas-v2-acceptance-reference-r*", "bizatlas-v2-knowledge-sandbox-acceptance*"]
         if "ACCEPTANCE_ES_READ_KEY" not in self.runtime:
             read = self.get_index_key("bizatlas-acceptance-read", ["read", "view_index_metadata"], names)
-            write = self.get_index_key("bizatlas-acceptance-projection", ["read", "write", "manage"], names[1:])
+            write = self.get_index_key("bizatlas-acceptance-projection", ["read", "write", "manage"], names[-1:])
             self.save_runtime({"ACCEPTANCE_ES_READ_KEY": read, "ACCEPTANCE_ES_WRITE_KEY": write})
         self.receipt("configure", {"passed": True, "scheduler": True, "bucket": True, "namespace": True, "topics": list(TOPICS)})
 
