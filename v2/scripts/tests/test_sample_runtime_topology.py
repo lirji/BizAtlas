@@ -17,6 +17,49 @@ SPEC.loader.exec_module(runtime)
 MIB = runtime.MIB
 
 
+
+class ComposePreflightTest(unittest.TestCase):
+    def test_assigns_real_service_names_counts_replicas_and_omits_environment(self):
+        plan = {
+            "name": "rc",
+            "networks": {"default": {"name": "rc_default"}},
+            "services": {role: {"networks": {"default": None}, "mem_limit": str(128 * MIB)}
+                         for role in runtime.REQUIRED_ROLES},
+        }
+        services = plan["services"]
+        services["catalog-service"] = services.pop("catalog")
+        services["catalog-service"]["deploy"] = {"replicas": 2}
+        services["catalog-service"]["environment"] = {"SECRET": "sensitive-placeholder"}
+        services["metrics-bridge"] = services.pop("otel")
+        summary, memory, violations = runtime.compose_plan(io.StringIO(json.dumps(plan)))
+        self.assertEqual(violations, [])
+        self.assertEqual(memory, (len(runtime.REQUIRED_ROLES) + 1) * 128 * MIB)
+        self.assertEqual(summary["services"]["catalog-service"]["role"], "catalog")
+        self.assertEqual(summary["services"]["metrics-bridge"]["role"], "otel")
+        self.assertNotIn("sensitive-placeholder", json.dumps(summary))
+
+    def test_partial_compose_plan_rejects_public_ports_shared_state_and_missing_roles(self):
+        plan = {
+            "name": "rc",
+            "networks": {"ambient": {"name": "dev-infra", "external": True}},
+            "volumes": {"data": {"name": "bizatlas-local_mysql"}},
+            "services": {
+                "gateway": {"networks": {"ambient": None}, "ports": [{"target": 18811}], "privileged": True},
+                "catalog": {"network_mode": "host", "mem_limit": str(448 * MIB),
+                            "volumes": [{"type": "volume", "source": "data", "target": "/db"},
+                                        {"type": "bind", "source": "/staging", "target": "/state"}]},
+                "web": {"scale": 0},
+            },
+        }
+        summary, memory, violations = runtime.compose_plan(io.StringIO(json.dumps(plan)))
+        self.assertEqual(memory, 448 * MIB)
+        self.assertNotIn("web", summary["services"])
+        self.assertEqual([violation["check"] for violation in violations],
+                         ["composeMemoryLimit", "composeNetwork", "composePrivileged", "composePublicPort",
+                          "composeNetworkMode", "composeVolume", "composeWritableBind", "composeMissingRoles"])
+        self.assertEqual(set(violations[-1]["roles"]), runtime.REQUIRED_ROLES - {"gateway", "catalog"})
+
+
 class ResourcePreflightTest(unittest.TestCase):
     def test_plan_reports_both_cpu_and_memory_shortfalls(self):
         stream = io.StringIO()

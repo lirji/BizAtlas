@@ -5,6 +5,7 @@ import ipaddress
 import json
 import re
 import subprocess
+import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -26,6 +27,10 @@ APPLICATIONS = {
 MIB = 1024 ** 2
 DEPENDENCIES = {"mysql", "redis", "elasticsearch", "neo4j", "rocketmq", "nacos",
                 "keycloak", "minio", "xxl-job", "otel", "loki", "tempo", "prometheus", "grafana"}
+REQUIRED_ROLES = APPLICATIONS.keys() | DEPENDENCIES
+COMPONENT_ROLES = {"otel-collector": "otel", "metrics-bridge": "otel",
+                   "rocketmq-broker": "rocketmq", "xxl-job-admin": "xxl-job"}
+SERVICE_ROLES = {name: role for role, names in APPLICATIONS.items() for name in names} | COMPONENT_ROLES
 UNITS = {"B": 1, "kB": 1000, "KiB": 1024, "MB": 1000 ** 2, "MiB": 1024 ** 2,
          "GB": 1000 ** 3, "GiB": 1024 ** 3, "TB": 1000 ** 4, "TiB": 1024 ** 4}
 
@@ -46,7 +51,7 @@ def read_topology(path):
     topology = json.loads(path.read_text())
     if not isinstance(topology, dict):
         raise ValueError("拓扑须为角色到容器列表的 JSON 对象")
-    missing = (APPLICATIONS.keys() | DEPENDENCIES) - topology.keys()
+    missing = REQUIRED_ROLES - topology.keys()
     if missing:
         raise ValueError("拓扑缺少 " + "、".join(sorted(missing)))
     roles = {}
@@ -62,6 +67,56 @@ def read_topology(path):
         if len(names) > 1 and APPLICATIONS.keys() & set(names):
             raise ValueError(f"应用必须单独登记：{identity} 被用于 " + "、".join(names))
     return roles
+
+
+def private_compose_resource(resource, project):
+    return resource and not resource.get("external") and resource.get("name", "").startswith(project + "_")
+
+
+def compose_plan(source):
+    """从展开后的 Compose JSON 计算候选全量限额，不保存环境配置。"""
+    spec = json.load(source)
+    if not isinstance(spec, dict) or not isinstance(spec.get("services"), dict) or not spec.get("name"):
+        raise ValueError("需要 docker compose config --format json 的规范输出")
+    project = spec["name"]
+    networks = spec.get("networks") or {}
+    volumes = spec.get("volumes") or {}
+    services = {}
+    violations = []
+    for name, service in spec["services"].items():
+        deploy = service.get("deploy") or {}
+        replicas = int(service.get("scale", deploy.get("replicas", 1)))
+        if replicas < 0:
+            raise ValueError(f"{name} 副本数无效")
+        if replicas == 0:
+            continue
+        limit = int(service.get("mem_limit") or ((deploy.get("resources") or {}).get("limits") or {}).get("memory") or 0)
+        services[name] = {"role": SERVICE_ROLES.get(name, name), "replicas": replicas, "memoryLimitBytes": limit}
+        if limit <= 0:
+            violations.append({"check": "composeMemoryLimit", "service": name})
+        mode = service.get("network_mode", "")
+        if mode or not service.get("networks"):
+            violations.append({"check": "composeNetworkMode", "service": name})
+        for network in service.get("networks") or []:
+            if not private_compose_resource(networks.get(network), project):
+                violations.append({"check": "composeNetwork", "service": name, "network": network})
+        if service.get("privileged"):
+            violations.append({"check": "composePrivileged", "service": name})
+        for port in service.get("ports") or []:
+            if not loopback(port.get("host_ip", "")):
+                violations.append({"check": "composePublicPort", "service": name, "target": port["target"]})
+        for mount in service.get("volumes") or []:
+            if mount["type"] == "volume" and mount.get("source") \
+                    and not private_compose_resource(volumes.get(mount["source"]), project):
+                violations.append({"check": "composeVolume", "service": name, "target": mount["target"]})
+            if mount["type"] == "bind" and not mount.get("read_only"):
+                violations.append({"check": "composeWritableBind", "service": name, "target": mount["target"]})
+    missing = REQUIRED_ROLES - {service["role"] for service in services.values()}
+    if missing:
+        violations.append({"check": "composeMissingRoles", "roles": sorted(missing)})
+    planned = {"project": project, "services": services}
+    candidate = sum(service["memoryLimitBytes"] * service["replicas"] for service in services.values())
+    return planned, candidate, violations
 
 
 def state(identities):
@@ -150,7 +205,7 @@ def isolation_violations(topology, projects):
     return violations
 
 
-def preflight(stream, topology, projects, planned_memory, reserve, minimum_cpus):
+def preflight(stream, topology, projects, planned_memory, reserve, minimum_cpus, plan=None):
     docker_memory, docker_cpus = capacity()
     running = dict.fromkeys(docker("ps", "-q", "--no-trunc").splitlines())
     if not topology.keys() <= running.keys():
@@ -172,7 +227,8 @@ def preflight(stream, topology, projects, planned_memory, reserve, minimum_cpus)
     if docker_cpus < minimum_cpus:
         violations.append({"check": "dockerCpus", "available": docker_cpus, "minimum": minimum_cpus})
     record(stream, {"event": "preflight", "at": datetime.now(timezone.utc).isoformat(),
-                    "scope": "running-topology" if topology else "planned-budget", "passed": not violations,
+                    "scope": "compose-plan" if plan else "running-topology" if topology else "planned-budget",
+                    "passed": not violations, **(plan or {}),
                     "dockerCapacityBytes": docker_memory, "dockerCpus": docker_cpus,
                     "runningContainers": len(running), "otherWorkingSetBytes": other,
                     "candidateMemoryLimitBytes": candidate, "reserveBytes": reserve, "requiredBytes": required,
@@ -220,6 +276,7 @@ def main():
     parser.add_argument("--interval-seconds", type=int, default=15, choices=range(1, 61), metavar="1–60")
     parser.add_argument("--preflight", action="store_true", help="只读检查资源余量，指定拓扑时同时检查容器隔离")
     parser.add_argument("--planned-memory-mib", type=int, help="启动前预检使用的整套候选内存上限总和")
+    parser.add_argument("--compose-plan", help="从 Compose 规范 JSON 验证全量拓扑及限额，- 读取标准输入")
     parser.add_argument("--reserve-mib", type=int, help="预检保留的 Docker 内存，覆盖估算外的开销")
     parser.add_argument("--minimum-cpus", type=int, help="预检所需的最小 Docker CPU 数")
     parser.add_argument("--isolated-project", action="append", default=[], help="预检或长时采样允许的隔离 Compose 项目，可重复指定")
@@ -228,20 +285,34 @@ def main():
     if any(value is not None and value <= 0 for value in values):
         parser.error("内存和 CPU 参数须为正整数")
     if args.preflight:
-        if not args.reserve_mib or bool(args.topology) == bool(args.planned_memory_mib):
-            parser.error("预检须指定保留内存，并提供运行拓扑或整套计划内存")
+        sources = (args.topology, args.planned_memory_mib, args.compose_plan)
+        if not args.reserve_mib or sum(bool(source) for source in sources) != 1:
+            parser.error("预检须指定保留内存，并选择运行拓扑、计划内存或 Compose 规范")
         if bool(args.topology) != bool(args.isolated_project):
             parser.error("运行拓扑预检须同时登记隔离 Compose 项目")
-    elif args.topology is None or any(value is not None for value in values):
+    elif args.topology is None or args.compose_plan is not None or any(value is not None for value in values):
         parser.error("采样须指定运行拓扑，预算参数用于预检")
-    errors = (OSError, ValueError, KeyError, subprocess.SubprocessError)
+    errors = (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError)
     try:
         if args.preflight:
             with args.output.open("x") as stream:
                 try:
                     topology = read_topology(args.topology) if args.topology else {}
-                    passed = preflight(stream, topology, set(args.isolated_project), (args.planned_memory_mib or 0) * MIB,
-                                       args.reserve_mib * MIB, args.minimum_cpus or 1)
+                    planned_memory = (args.planned_memory_mib or 0) * MIB
+                    plan = None
+                    if args.compose_plan:
+                        if args.compose_plan == "-":
+                            plan, planned_memory, violations = compose_plan(sys.stdin)
+                        else:
+                            with Path(args.compose_plan).open() as source:
+                                plan, planned_memory, violations = compose_plan(source)
+                        if violations:
+                            record(stream, {"event": "preflight", "at": datetime.now(timezone.utc).isoformat(),
+                                            "scope": "compose-plan", "passed": False, **plan,
+                                            "candidateMemoryLimitBytes": planned_memory, "violations": violations})
+                            return 1
+                    passed = preflight(stream, topology, set(args.isolated_project), planned_memory,
+                                       args.reserve_mib * MIB, args.minimum_cpus or 1, plan)
                 except errors as failure:
                     record(stream, {"event": "preflight", "passed": False, "error": str(failure)})
                     raise

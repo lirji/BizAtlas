@@ -53,6 +53,18 @@ docker compose --env-file /path/to/restricted.env -f v2/runtime/compose.yaml dow
 
 ### 独立拓扑采样验收
 
+在 Linux 独立窗口开机前，使用目标 Compose 文件、项目名和全部验收 profile 展开一次规范配置。预检从实际启用的服务、副本数和硬内存限额计算总预算，同时核对全部应用和依赖角色、专用网络、命名卷及回环端口。环境变量只经过管道，回执仅保存服务、限额和失败位置。下列命令中的候选 Compose 文件应由该次目标环境提供。
+
+```sh
+set -o pipefail
+docker compose -p bizatlas-v2-rehearsal --env-file /path/to/restricted.env \
+  -f /path/to/candidate.compose.yaml config --format json \
+  | python3 v2/scripts/sample-runtime-topology.py --preflight --compose-plan - \
+      --reserve-mib 1024 --minimum-cpus 8 --output /path/to/topology-preflight.jsonl
+```
+
+当基础预览配置仅提供 Gateway 和 Catalog 且仍连接 dev-infra 时，完整拓扑预检会明确列出缺少的角色及共享网络。正常的两服务预览仍使用前一节原有入口。
+
 在独立资源窗口把每个业务应用及 Web 分别登记成独立容器。应用角色须匹配实际 Compose 服务标签，例如 `catalog` 或 Maven 模块名 `catalog-service`。运行预检及长时采样均传入获准的 `--isolated-project`。采样逐点检查容器身份、外部网络成员、宿主端口绑定、重启、OOM 及硬内存限额。只有最终产生 `complete` 且 `isolationVerified` 为 `true` 的回执可用于该阶段的资源验收。未指定项目的采样用于资源诊断。数据用途、业务结果及中间件容量继续按原门禁记录。 [采样脚本](../../../v2/scripts/sample-runtime-topology.py) · [容量验收](CAPACITY_VERIFICATION.md#全拓扑采样与两小时混合窗口)
 
 ### 本轮容器和宿主机复验
