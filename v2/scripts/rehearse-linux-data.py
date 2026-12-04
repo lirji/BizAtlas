@@ -51,6 +51,8 @@ SHAPE = set().union(*R81.values(), {"flyway_schema_history"})
 CREATE_TABLE = re.compile(rb"^CREATE TABLE `([a-zA-Z0-9_]+)` ")
 INSERT_ROW = re.compile(rb"^INSERT INTO `([a-zA-Z0-9_]+)` VALUES ")
 MAX_SQL_BYTES = 32 * 1024**3
+CHANGE_GUARD_SQL = ("CREATE TEMPORARY TABLE change_guard (valid BOOL COMMENT '当前事务对账断言' CHECK(valid=1)) "
+                    "ENGINE=InnoDB COMMENT='隔离迁移事务断言'")
 
 
 def require(condition, message):
@@ -302,9 +304,7 @@ def change_set(db, before, after, target, table, direction):
 
 
 def apply_changes(db, changes, *, schemas=(), schema=SOURCE):
-    prefix = [f"USE {ident(schema)}",
-              "CREATE TEMPORARY TABLE change_guard (valid BOOL COMMENT '当前事务对账断言' CHECK(valid=1)) "
-              "ENGINE=InnoDB COMMENT='隔离迁移事务断言'", "START TRANSACTION"]
+    prefix = [f"USE {ident(schema)}", CHANGE_GUARD_SQL, "START TRANSACTION"]
     baseline_checks = [f"INSERT INTO change_guard VALUES (({old}) OR ({checks[0]}))" for old, checks, _ in changes]
     invariants = [check for target in schemas for check in db.foreign_key_checks(target)]
     final_checks = [f"INSERT INTO change_guard VALUES ({check})"
@@ -411,15 +411,19 @@ def make_rollback_fixture(db, _args):
     project = table_ref(PLANNING, "project")
     task = table_ref(PRODUCTION, "content_task")
     sessions = table_ref(ASSISTANT, "assistant_session")
-    counts = db.sql("START TRANSACTION; "
-                    f"UPDATE {project} SET title='隔离回退保全项目',lock_version=lock_version+1 "
-                    "WHERE title<>'隔离回退保全项目' ORDER BY id LIMIT 1; SELECT ROW_COUNT(); "
-                    f"UPDATE {task} SET title='隔离回退保全任务',lock_version=lock_version+1 "
-                    "WHERE title<>'隔离回退保全任务' ORDER BY id LIMIT 1; SELECT ROW_COUNT(); "
-                    f"UPDATE {sessions} SET label='隔离回退保全会话',updated_at=UTC_TIMESTAMP(6) "
-                    "WHERE label<>'隔离回退保全会话' ORDER BY id LIMIT 1; SELECT ROW_COUNT(); COMMIT")
-    require(counts == ["1", "1", "1"], "三域构拟写入未各提交一条")
-    return {"scope": "隔离 V2 构拟提交", "writes": {"planning": 1, "production": 1, "assistant": 1}}
+    targets = db.sql(f"SELECT MIN(id) FROM {project}; SELECT MIN(id) FROM {task}; SELECT MIN(id) FROM {sessions}")
+    require(len(targets) == 3 and "NULL" not in targets, "缺少三域构拟写入所需的既有记录")
+    counts = db.sql(f"USE {ident(CUTOFF)}; {CHANGE_GUARD_SQL}; START TRANSACTION; "
+                    f"UPDATE {project} SET lock_version=lock_version+(title<>'隔离回退保全项目'), "
+                    "title='隔离回退保全项目' ORDER BY id LIMIT 1; SET @planning=ROW_COUNT(); "
+                    f"UPDATE {task} SET lock_version=lock_version+(title<>'隔离回退保全任务'), "
+                    "title='隔离回退保全任务' ORDER BY id LIMIT 1; SET @production=ROW_COUNT(); "
+                    f"UPDATE {sessions} SET updated_at=IF(label='隔离回退保全会话',updated_at,UTC_TIMESTAMP(6)), "
+                    "label='隔离回退保全会话' ORDER BY id LIMIT 1; SET @assistant=ROW_COUNT(); "
+                    "INSERT INTO change_guard VALUES (@planning=@production AND @production=@assistant); "
+                    "SELECT @planning; SELECT @production; SELECT @assistant; COMMIT")
+    return {"scope": "隔离 V2 构拟提交", "writes": dict(zip(("planning", "production", "assistant"),
+                                                                     map(int, counts), strict=True))}
 
 def reverse(db, _args):
     for table in ("governance_outbox", "governance_replay", "governance_outbox_recovery"):
