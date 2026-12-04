@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 import sys
 import unittest
+from contextlib import redirect_stderr
+from io import StringIO
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -12,6 +14,22 @@ load = import_module("rehearse-linux-load")
 
 
 class LinuxWindowTest(unittest.TestCase):
+    def test_local_window_preserves_enterprise_defaults_and_short_runs_are_calibration(self):
+        required = ["--project", "bizatlas-v2-acceptance", "--topology", "topology.json", "--credentials",
+                    "credentials.json", "--output", "receipts", "--png-sha256", "1" * 64]
+        workflow = ["--governance-config", "governance.json", "--env-file", "candidate.env"]
+        _, enterprise = load.parse_args(required + workflow)
+        self.assertEqual((7200, 20, 30), (enterprise.seconds, enterprise.workers, enterprise.requests_per_second))
+        _, local = load.parse_args(required + workflow + ["--local-minutes", "30"])
+        self.assertEqual((1800, 4, 8), (local.seconds, local.workers, local.requests_per_second))
+        self.assertEqual(["--scope", "local"], load.Sampler(local).command[-2:])
+        _, burst = load.parse_args(required + ["--local-minutes", "60", "--calibrate", "60", "--workers", "8"])
+        self.assertEqual((60, 8, 60), (burst.seconds, burst.workers, burst.calibrate))
+        with redirect_stderr(StringIO()), self.assertRaises(SystemExit):
+            load.parse_args(required + ["--local-minutes", "30"])
+        with redirect_stderr(StringIO()), self.assertRaises(SystemExit):
+            load.parse_args(required + workflow + ["--local-minutes", "29"])
+
     def test_sse_requires_terminal_evidence_and_local_only_response(self):
         valid = {"sequence": 81, "evidence": ["one"], "model": None}
 

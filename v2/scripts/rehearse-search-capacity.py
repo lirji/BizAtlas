@@ -1,4 +1,4 @@
-"""Measure isolated Elasticsearch search at three synthetic corpus sizes."""
+"""Measure isolated Elasticsearch search for local growth or enterprise extension."""
 
 import argparse
 from importlib import import_module
@@ -17,6 +17,7 @@ VERSIONS = 3
 BATCH = 500
 SEARCHES = 160
 CONCURRENCY = 16
+MAX_LOCAL_REFERENCE_ITEMS = 50_000
 
 PROPERTIES = {
     "recordKey": {"type": "keyword"},
@@ -100,10 +101,26 @@ def main():
     parser.add_argument("reference_snapshot", type=Path)
     parser.add_argument("--origin", required=True)
     parser.add_argument("--namespace", required=True)
-    parser.add_argument("--items", type=int, choices=SIZES, help="只构建指定容量档，省略时运行全部三档")
-    parser.add_argument("--workers", type=int, default=CONCURRENCY, choices=(10, 16, 20, 50))
+    corpus = parser.add_mutually_exclusive_group()
+    corpus.add_argument("--items", type=int, choices=SIZES, help="只构建指定企业扩展容量档，省略时运行全部三档")
+    corpus.add_argument("--local-reference-items", type=int, metavar="COUNT",
+                        help="使用已核对的真实发行成员数，分别构建同规模与 1.5 倍的构拟容量档")
+    parser.add_argument("--workers", type=int)
     parser.add_argument("--compose-project", help="独立开窗时验证 Elasticsearch 回环端口属于指定候选")
     args = parser.parse_args()
+    local = args.local_reference_items is not None
+    workers = args.workers if args.workers is not None else (4 if local else CONCURRENCY)
+    if local:
+        reference_items = args.local_reference_items
+        if not (2 <= reference_items <= MAX_LOCAL_REFERENCE_ITEMS and args.compose_project and workers in (4, 8)):
+            parser.error("本地容量需要已核对的真实成员数、独立项目名和 4 或 8 个客户端")
+        sizes = (reference_items, (reference_items * 3 + 1) // 2)
+        scope = {"acceptanceScope": "mac-docker-local", "referenceKnowledgeItems": reference_items}
+    else:
+        if workers not in (10, 16, 20, 50):
+            parser.error("企业扩展容量要求 10、16、20 或 50 个客户端")
+        sizes = (args.items,) if args.items else SIZES
+        scope = {"acceptanceScope": "enterprise-extension"}
     origin = urlsplit(args.origin)
     if (origin.scheme != "http" or origin.hostname != "127.0.0.1" or not origin.port
             or not re.fullmatch(r"capacity-[a-z0-9-]{1,22}", args.namespace)):
@@ -120,15 +137,15 @@ def main():
     engine = helper["Elasticsearch"](args.origin)
     reader = helper["Elasticsearch"](args.origin)
     run = secrets.token_hex(4)
-    sizes = (args.items,) if args.items else SIZES
     names = [f"bizatlas-v2-{args.namespace}-r{sequence}-{size}-{run}" for size in sizes]
     key = engine.send("POST", "/_security/api_key", {"name": f"{args.namespace}-{run}", "expiration": "2h",
         "role_descriptors": {"capacity": {"indices": [{"names": names, "privileges": ["read"]}]}}})
     reader.authorization = "ApiKey " + key["encoded"]
     try:
         for index, size in zip(names, sizes, strict=True):
-            result = benchmark(engine, reader, index, modules, size, args.workers)
-            print(json.dumps({"referenceSha256": sha, "composeProject": args.compose_project, **result}, ensure_ascii=False), flush=True)
+            result = benchmark(engine, reader, index, modules, size, workers)
+            print(json.dumps({"referenceSha256": sha, "composeProject": args.compose_project, **scope, **result},
+                             ensure_ascii=False), flush=True)
     finally:
         engine.send("DELETE", "/_security/api_key", {"ids": [key["id"]]})
 

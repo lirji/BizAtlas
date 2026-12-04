@@ -1,4 +1,4 @@
-"""在专用 Compose 上校准并运行两小时混合业务负载，同时采样实际容器。"""
+"""在专用 Compose 上校准并运行本地或企业扩展混合业务负载。"""
 
 import argparse
 from collections import Counter
@@ -26,6 +26,9 @@ search_checks = import_module("verify-global-search")
 resources = import_module("sample-runtime-topology")
 
 STEADY_SECONDS = 7200
+LOCAL_MINUTES = range(30, 61)
+LOCAL_READ_WORKERS = 4
+LOCAL_READ_RPS = 8
 KEYWORD_P95_MS = 600
 MAX_REPLY = 1024 * 1024
 PROJECT = re.compile(r"bizatlas-v2-acceptance(?:-[a-z0-9][a-z0-9-]{0,24})?")
@@ -133,6 +136,8 @@ def governance_command(args, phase, ordinal, *, verify_tail=False):
     output = args.output / (filename + ".json")
     command = [sys.executable, str(script), phase, "--env-file", str(args.env_file),
                "--project", args.project, "--output", str(output)]
+    if args.local_minutes:
+        command.extend(["--profile", "local"])
     if phase == "round":
         # 每轮新的稳定标识贯穿草稿、审核、发行和撤回，不复用已有业务交易。
         command.extend(["--run-id", str(uuid4()), "--config", str(args.governance_config)])
@@ -310,13 +315,17 @@ def measure(args, credentials, sampler):
                        for route in keyword_routes)
     reads_pass = all(metrics.get(label, {}).get("success", 0) > 0 for label in readers)
     errors = sum(sum(row["errors"].values()) for row in metrics.values())
+    read_count = sum(metrics.get(label, {}).get("success", 0) for label in readers if label != "assistant")
     all_pass = (reads_pass and keyword_pass and errors == 0 and not cycles["failed"]
                 and elapsed >= args.seconds and resource_report["isolationVerified"]
+                and resource_report["elapsedSeconds"] >= args.seconds
                 and (not steady or cycles["complete"] >= 2 and len(queue_lags) >= 2 and final_caught_up))
     return {"state": "PASS" if all_pass else "FAIL", "mode": "STEADY" if steady else "CALIBRATION",
+            "acceptanceScope": "mac-docker-local" if args.local_minutes else "enterprise-extension",
             "startedAt": opened, "closedAt": datetime.now(timezone.utc).isoformat(),
             "release": 81, "project": args.project, "durationSeconds": round(elapsed, 3),
             "targetSeconds": args.seconds, "readClients": args.workers, "targetReadRps": args.requests_per_second,
+            "achievedReadRps": round(read_count / elapsed, 3),
             "achievedRps": round(sum(row["success"] + sum(row["errors"].values()) for row in metrics.values()) / elapsed, 3),
             "workflowCycles": dict(cycles), "watermarkSamples": len(queue_lags),
             "maxObservedBrokerOffsetGap": max(queue_lags, default=None),
@@ -331,6 +340,8 @@ class Sampler:
         self.command = [sys.executable, str(Path(resources.__file__)), "--topology", str(args.topology),
                         "--isolated-project", args.project, "--duration-seconds", str(args.seconds + 5),
                         "--interval-seconds", str(min(15, args.seconds)), "--output", str(self.output)]
+        if args.local_minutes:
+            self.command.extend(["--scope", "local"])
         self.log = args.output / "sampler.log"
         self.process = None
 
@@ -368,7 +379,7 @@ class Sampler:
                 self.process.wait()
 
 
-def main():
+def parse_args(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--project", required=True)
     parser.add_argument("--gateway", default="http://127.0.0.1:28811")
@@ -379,16 +390,34 @@ def main():
     parser.add_argument("--governance-config", type=Path)
     parser.add_argument("--env-file", type=Path)
     parser.add_argument("--png-sha256", required=True)
-    parser.add_argument("--workers", type=int, default=20, choices=(10, 20, 50))
-    parser.add_argument("--requests-per-second", type=int, default=30, choices=range(1, 201), metavar="1–200")
+    parser.add_argument("--workers", type=int, metavar="CLIENTS")
+    parser.add_argument("--requests-per-second", type=int, choices=range(1, 201), metavar="1–200")
     parser.add_argument("--workflow-interval", type=int, default=300, choices=range(10, 601), metavar="10–600")
     parser.add_argument("--calibrate", type=int, choices=range(10, 601), metavar="SECONDS")
-    args = parser.parse_args()
-    args.seconds = args.calibrate or STEADY_SECONDS
+    parser.add_argument("--local-minutes", type=int, choices=LOCAL_MINUTES, metavar="30–60",
+                        help="选用 Mac + Docker 必要拓扑。可同时使用 --calibrate 做短测")
+    args = parser.parse_args(argv)
+    if args.local_minutes:
+        choices = (4, 8) if args.calibrate else (4,)
+        args.workers = LOCAL_READ_WORKERS if args.workers is None else args.workers
+        args.requests_per_second = args.requests_per_second or LOCAL_READ_RPS
+        args.seconds = args.calibrate or args.local_minutes * 60
+    else:
+        choices = (10, 20, 50)
+        args.workers = 20 if args.workers is None else args.workers
+        args.requests_per_second = args.requests_per_second or 30
+        args.seconds = args.calibrate or STEADY_SECONDS
+    if args.workers not in choices:
+        parser.error(f"当前验收场景的客户端数必须为 {choices}")
     if not (PROJECT.fullmatch(args.project) and release.SHA256.fullmatch(args.png_sha256)
             and (args.governance_config or args.calibrate)
             and bool(args.governance_config) == bool(args.env_file)):
         parser.error("需要专用项目、R81 原图摘要和稳态构拟业务工作流")
+    return parser, args
+
+
+def main():
+    parser, args = parse_args()
     sampler = Sampler(args)
     try:
         credentials = Credentials(args.keycloak, args.realm, private_json(args.credentials))
@@ -399,7 +428,8 @@ def main():
         topology = json.loads(args.topology.read_bytes())
         for service, origin in (("gateway", args.gateway), ("keycloak", args.keycloak)):
             binding(service, origin, args.project, topology)
-        identities = resources.read_topology(args.topology)
+        scope = "local" if args.local_minutes else "enterprise"
+        identities = resources.read_topology(args.topology, scope=scope)
         release.require(not resources.isolation_violations(identities, {args.project}), "目标容器隔离未通过")
         os.umask(0o077)
         args.output.mkdir()
