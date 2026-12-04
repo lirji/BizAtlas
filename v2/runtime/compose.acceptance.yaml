@@ -26,18 +26,21 @@ x-discovery: &discovery
   BIZATLAS_V2_NACOS_USER: nacos
   BIZATLAS_V2_NACOS_PASSWORD: ${ACCEPTANCE_NACOS_ADMIN_PASSWORD:?需要隔离配置中心凭据}
 
-x-assets: &assets
+x-frozen-bind: &frozen-bind
   type: bind
-  source: ${ACCEPTANCE_ASSETS_DIR:?需要冻结资产目录}
-  target: /run/bizatlas
   read_only: true
   bind:
     create_host_path: false
 
+x-catalog-snapshot: &catalog-snapshot
+  <<: *frozen-bind
+  source: ${ACCEPTANCE_ASSETS_DIR:?需要冻结资产目录}/catalog.json
+  target: /run/bizatlas/catalog.json
+
 x-catalog: &catalog
   <<: *java
   image: bizatlas-v2-acceptance/catalog-service:${ACCEPTANCE_IMAGE_TAG:-unprepared}
-  volumes: [*assets, "app-logs:/var/log/bizatlas"]
+  volumes: [*catalog-snapshot, "app-logs:/var/log/bizatlas"]
   depends_on:
     mysql: {condition: service_healthy}
     keycloak: {condition: service_started}
@@ -251,11 +254,10 @@ services:
     networks: [default, access]
     ports: ["127.0.0.1:${ACCEPTANCE_KEYCLOAK_PORT:-28819}:8080"]
     volumes:
-      - type: bind
+      # Realm 含隔离身份的凭据，权限与目录、图谱和媒体素材不共享。
+      - <<: *frozen-bind
         source: ${ACCEPTANCE_ASSETS_DIR:?需要冻结资产目录}/realm.json
         target: /opt/keycloak/data/import/bizatlas-v2-realm.json
-        read_only: true
-        bind: {create_host_path: false}
     depends_on:
       mysql: {condition: service_healthy}
 
@@ -418,7 +420,10 @@ services:
       BIZATLAS_V2_GOVERNANCE_JOURNAL_ENABLED: "true"
       BIZATLAS_V2_ROCKETMQ_NAMESERVER: 127.0.0.1:19876
       BIZATLAS_V2_GOVERNANCE_TOPIC: bizatlas_v2_knowledge_governance_acceptance
-    volumes: [*assets]
+    volumes:
+      - <<: *frozen-bind
+        source: ${ACCEPTANCE_ASSETS_DIR:?需要冻结资产目录}/search.json
+        target: /run/bizatlas/search.json
     depends_on:
       authority: {condition: service_healthy}
       elasticsearch: {condition: service_healthy}
@@ -446,7 +451,10 @@ services:
       BIZATLAS_V2_GRAPH_PROJECTION_NAMESPACE: acceptance
       BIZATLAS_V2_ROCKETMQ_NAMESERVER: 127.0.0.1:19876
       BIZATLAS_V2_GOVERNANCE_TOPIC: bizatlas_v2_knowledge_governance_acceptance
-    volumes: [*assets]
+    volumes:
+      - <<: *frozen-bind
+        source: ${ACCEPTANCE_ASSETS_DIR:?需要冻结资产目录}/graph.json
+        target: /run/bizatlas/graph.json
     depends_on:
       authority: {condition: service_healthy}
       neo4j: {condition: service_healthy}
@@ -471,7 +479,10 @@ services:
       BIZATLAS_V2_S3_BUCKET: bizatlas-v2-acceptance
       BIZATLAS_V2_S3_ACCESS_KEY: ${ACCEPTANCE_MINIO_ACCESS_KEY:?需要独立对象存储账号}
       BIZATLAS_V2_S3_SECRET_KEY: ${ACCEPTANCE_MINIO_SECRET_KEY:?需要独立对象存储凭据}
-    volumes: [*assets]
+    volumes:
+      - <<: *frozen-bind
+        source: ${ACCEPTANCE_ASSETS_DIR:?需要冻结资产目录}/media
+        target: /run/bizatlas/media
     depends_on:
       authority: {condition: service_healthy}
       minio: {condition: service_started}
@@ -557,7 +568,7 @@ services:
     mem_limit: 448m
     image: bizatlas-v2-acceptance/projection-reconciliation:${ACCEPTANCE_IMAGE_TAG:-unprepared}
     command: [serve]
-    volumes: [*assets]
+    volumes: [*catalog-snapshot]
     environment:
       ACCEPTANCE_ROLE: projection-reconciliation
       JAVA_TOOL_OPTIONS: -Xmx192m -XX:ActiveProcessorCount=2
