@@ -39,6 +39,10 @@ Spring AI MCP 在标准流实际完成 2025-11-25 协商、工具枚举及调用
 
 以日常 V1 R81 和隔离 V2 STDIO 对照八个系统模块的手册正文与精确链接，三个后台共享页面的 MENU／METRIC 不适用说明，以及四个精确知识的一跳关系、适用条件和判断状态。撤回 `ux.plm.engineering-change.release@1` 后隐藏使用该引用的整个手册章节，其余章节仍可读。日志 `.runtime/bizatlas-v2/business-closure/mcp-parity/replay.log`，同目录 `d8d7aef2/receipt.json`。
 
+同一 STDIO 进程的全部工具现在使用 `BIZATLAS_V2_MCP_BEARER`。旧的图谱、公式变量只在专用值缺省且能确定唯一凭据时作为兼容输入。读取服务继续分别验签和授权。STDIO 把工具、成败和已经验真的主体摘要写至 stderr，stdout 保持 MCP 协议，拒绝时使用未验真标识。图谱和公式的独立命令继续使用各自的凭据。
+
+`smoke-mcp-identity.py` 在实际 MCP 制品上通过 2025-11-25 协商和十项只读工具注册。受控 HTTP 回执验证十个请求携带同一凭据、成功与拒绝日志覆盖、拒绝后恢复，以及旧凭据冲突拒绝启动。实际隔离 Authority 和 R81 MySQL 另使用签名 JWK，已绑定身份成功，未绑定身份被拒，审计字段和 stdout 协议均匹配。依据既有八项知识工具、实际图谱与公式及本批新增凭据与审计回执，MCP SDK 的 STDIO 业务范围达到 L5。证据位于 `.runtime/bizatlas-v2/acceptance-closure/` 下 `mcp-identity.json` 和 `mcp-verified-identity.json`。
+
 ## 图谱业务解释与 HTTP
 
 通过 `explain-graph` 或本机助手 HTTP 入口，对已授权的精确路径生成结构化解释。Qwen3 8B 收到问题、各步主题和关系方向，通过模型端 JSON Schema 选择解释侧重。应用逐条输出实际关系版本、端点、依据及条件。有效证据未登记条件时，回执说明需进一步核实。 [Ollama 原生结构化输出](https://docs.spring.io/spring-ai/reference/api/chat/ollama-chat.html#structured-outputs)

@@ -22,11 +22,12 @@ final class KnowledgeMcpAuthority {
     private static final Duration CALL_TIMEOUT = Duration.ofSeconds(12);
     static final String PURPOSE = "RESEARCH";
     private final ObjectMapper json;
-    private final String bearer = System.getenv("BIZATLAS_V2_MCP_BEARER");
+    private final String bearer;
     private final java.net.http.HttpClient http = ReferenceAssistant.transport();
 
-    KnowledgeMcpAuthority(ObjectMapper json) {
+    KnowledgeMcpAuthority(ObjectMapper json, String bearer) {
         this.json = json;
+        this.bearer = bearer;
     }
 
     /** 显式或缺省发行都固定到具体发行，并保留当前策略修订作为本次读取边界。 */

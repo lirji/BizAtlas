@@ -40,12 +40,14 @@ final class KnowledgeMcpTools {
             .readOnlyHint(true).destructiveHint(false).idempotentHint(true).openWorldHint(false).build();
 
     private final ObjectMapper json;
+    private final McpAccess access;
     private final KnowledgeMcpAuthority authority;
     private final KnowledgeMcpCursor cursors = new KnowledgeMcpCursor();
 
-    KnowledgeMcpTools(ObjectMapper json) {
+    KnowledgeMcpTools(ObjectMapper json, McpAccess access) {
         this.json = json;
-        authority = new KnowledgeMcpAuthority(json);
+        this.access = access;
+        authority = new KnowledgeMcpAuthority(json, access.bearer());
     }
 
     /** 注册已能按精确发行完整读取的工具，沿用原输入名称和分页语义。 */
@@ -74,13 +76,16 @@ final class KnowledgeMcpTools {
         var schema = Map.of("type", "object", "properties", properties, "required", required, "additionalProperties", false);
         var tool = McpSchema.Tool.builder(name, schema).description(description).annotations(READ_ONLY).build();
         return new SyncToolSpecification(tool, (exchange, request) -> {
+            boolean accepted = false;
             try {
                 var arguments = json.valueToTree(request.arguments() == null ? Map.of() : request.arguments());
                 validate(arguments, properties, required);
                 var call = authority.pin(arguments.has("release") ? arguments.path("release").longValue() : null);
                 var result = reading.read(call, arguments);
                 call.confirm();
-                return McpSchema.CallToolResult.builder().addTextContent(json.writeValueAsString(result)).isError(false).build();
+                var reply = McpSchema.CallToolResult.builder().addTextContent(json.writeValueAsString(result)).isError(false).build();
+                accepted = true;
+                return reply;
             } catch (BusinessException failure) {
                 return error(failure.error(), failure.getMessage());
             } catch (ValidationException invalid) {
@@ -90,6 +95,8 @@ final class KnowledgeMcpTools {
                 return unavailable();
             } catch (IOException | JacksonException | IllegalArgumentException failure) {
                 return unavailable();
+            } finally {
+                access.audit(name, accepted);
             }
         });
     }

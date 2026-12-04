@@ -1,0 +1,12 @@
+<configuration>
+    <appender name="MCP_AUDIT" class="ch.qos.logback.core.ConsoleAppender">
+        <target>System.err</target>
+        <encoder>
+            <pattern>%date{ISO8601,UTC} %logger %msg%n</pattern>
+        </encoder>
+    </appender>
+    <logger name="bizatlas.v2.assistant.mcp.audit" level="INFO" additivity="false">
+        <appender-ref ref="MCP_AUDIT"/>
+    </logger>
+    <root level="OFF"/>
+</configuration>

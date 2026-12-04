@@ -21,37 +21,51 @@ class McpStdioRuntime {
         var app = new SpringApplication(McpStdioRuntime.class);
         app.setWebApplicationType(WebApplicationType.NONE);
         app.run("--spring.main.banner-mode=off", "--logging.level.root=OFF", "--spring.main.keep-alive=true",
-                "--spring.cloud.nacos.discovery.enabled=false",
+                "--logging.config=classpath:logback-mcp.xml", "--spring.cloud.nacos.discovery.enabled=false",
                 "--spring.ai.mcp.server.stdio=true", "--spring.ai.mcp.server.name=bizatlas-v2-reference",
                 "--spring.ai.mcp.server.version=2.0.0", "--spring.ai.mcp.server.capabilities.resource=false",
                 "--spring.ai.mcp.server.capabilities.prompt=false", "--spring.ai.mcp.server.capabilities.completion=false");
     }
 
     @Bean
-    ReferenceTools referenceTools(ObjectMapper json) {
-        return new ReferenceTools(json);
+    McpAccess mcpAccess(ObjectMapper json) {
+        return new McpAccess(json);
     }
 
     @Bean
-    List<SyncToolSpecification> knowledgeMcpTools(ObjectMapper json) {
-        return new KnowledgeMcpTools(json).specifications();
+    ReferenceTools referenceTools(ObjectMapper json, McpAccess access) {
+        return new ReferenceTools(json, access);
+    }
+
+    @Bean
+    List<SyncToolSpecification> knowledgeMcpTools(ObjectMapper json, McpAccess access) {
+        return new KnowledgeMcpTools(json, access).specifications();
     }
 
     /** 公开经过权限复查的路径和数值结果，用例逻辑与命令共用。 */
-    public record ReferenceTools(ObjectMapper json) {
+    public record ReferenceTools(ObjectMapper json, McpAccess access) {
+        private static final String READ_PATH = "read_reference_path";
+        private static final String CALCULATE_FORMULA = "calculate_reference_formula";
         /** 返回指定发行已授权的精确关系路径。 */
-        @McpTool(name = "read_reference_path", description = "核对指定发行、起点和终点的一条业务关系路径",
+        @McpTool(name = READ_PATH, description = "核对指定发行、起点和终点的一条业务关系路径",
                 annotations = @McpTool.McpAnnotations(readOnlyHint = true, destructiveHint = false,
                         idempotentHint = true, openWorldHint = false))
         public JsonNode graph(
                 @McpToolParam(description = "精确探索发行编号", required = true) long sequence,
                 @McpToolParam(description = "起点的 id@version", required = true) String root,
                 @McpToolParam(description = "终点的 id@version", required = true) String target) throws Exception {
-            return GraphReference.path(Long.toString(sequence), root, target);
+            boolean accepted = false;
+            try {
+                var result = GraphReference.path(Long.toString(sequence), root, target, access.bearer());
+                accepted = true;
+                return result;
+            } finally {
+                access.audit(READ_PATH, accepted);
+            }
         }
 
         /** 计算已授权发行中由数值事实支持的指定公式。 */
-        @McpTool(name = "calculate_reference_formula", description = "按授权的知识公式计算结构化数值，返回精确引用和待核条件",
+        @McpTool(name = CALCULATE_FORMULA, description = "按授权的知识公式计算结构化数值，返回精确引用和待核条件",
                 annotations = @McpTool.McpAnnotations(readOnlyHint = true, destructiveHint = false,
                         idempotentHint = true, openWorldHint = false))
         public ReferenceFormula.Receipt calculate(
@@ -60,8 +74,15 @@ class McpStdioRuntime {
                 @McpToolParam(description = "知识修订", required = true) long version,
                 @McpToolParam(description = "发行中登记的公式名称", required = true) String label,
                 @McpToolParam(description = "事实字段与十进制数值的映射", required = true) Map<String, BigDecimal> facts) throws Exception {
-            return ReferenceFormula.compute(Long.toString(sequence), knowledgeId, Long.toString(version), label,
-                    json.valueToTree(facts));
+            boolean accepted = false;
+            try {
+                var result = ReferenceFormula.compute(Long.toString(sequence), knowledgeId, Long.toString(version), label,
+                        json.valueToTree(facts), access.bearer());
+                accepted = true;
+                return result;
+            } finally {
+                access.audit(CALCULATE_FORMULA, accepted);
+            }
         }
     }
 }

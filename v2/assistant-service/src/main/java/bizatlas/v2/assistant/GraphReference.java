@@ -41,11 +41,6 @@ final class GraphReference {
         System.out.println(JSON.writeValueAsString(new Receipt(PROMPT_VERSION, evidence, verdict)));
     }
 
-    /** MCP 和其他确定性调用直接读取同一权限控制的图谱证据。 */
-    static JsonNode path(String release, String root, String target) throws Exception {
-        return path(release, root, target, System.getenv("BIZATLAS_V2_AI_GRAPH_BEARER"));
-    }
-
     /** 交互式入口将已经验签的调用者凭据沿精确契约传递。 */
     static JsonNode path(String release, String root, String target, String bearer) throws Exception {
         validate(release, root, target);
