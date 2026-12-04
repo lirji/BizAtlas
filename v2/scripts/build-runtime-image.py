@@ -16,9 +16,9 @@ SERVICES = ("gateway", "catalog-service", "search-service", "knowledge-authority
             "resource-projection", "assistant-service", "planning-service", "production-service", "projection-reconciliation")
 
 
-def build_image(service, platform):
+def build_image(service, platform, artifact_path=None):
     artifact_name = "bizatlas-gateway" if service == "gateway" else service
-    artifact = V2 / service / "target" / (artifact_name + "-2.0.0-SNAPSHOT.jar")
+    artifact = artifact_path or V2 / service / "target" / (artifact_name + "-2.0.0-SNAPSHOT.jar")
     if not artifact.is_file():
         raise ValueError(f"需要先构建 {service} 的可执行制品")
     with TemporaryDirectory(prefix="bizatlas-v2-image-") as directory:

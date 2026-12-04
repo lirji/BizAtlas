@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+if [ -n "${BIZATLAS_V2_NACOS_ADDRESS:-}" ]; then
+    # 发布容器的真实网卡地址，避免多个 Catalog 副本注册成同一回环实例。
+    addresses=$(hostname -i)
+    export BIZATLAS_V2_DISCOVERY_IP="${addresses%% *}"
+fi
+exec java "-javaagent:/opt/bizatlas/acceptance-relay.jar=${ACCEPTANCE_ROLE:?}" -jar /opt/bizatlas/service.jar "$@"

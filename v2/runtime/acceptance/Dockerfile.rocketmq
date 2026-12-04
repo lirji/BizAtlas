@@ -1,0 +1,10 @@
+FROM eclipse-temurin:21.0.13.1_2-jre-noble@sha256:4a673699672c04b06a19246c9e8e9ddfc2ef1bfc92a9a0848700703029a4f28b
+WORKDIR /opt/rocketmq
+COPY --chown=10001:10001 dist/ /opt/rocketmq/
+COPY --chown=10001:10001 --chmod=755 start-rocketmq /opt/rocketmq/bin/start-rocketmq
+ENV PATH="/opt/rocketmq/bin:${PATH}" ROCKETMQ_HOME=/opt/rocketmq HOME=/var/lib/rocketmq
+RUN mkdir -p /var/lib/rocketmq && chown 10001:10001 /var/lib/rocketmq \
+    && chmod +x /opt/rocketmq/bin/* \
+    && sed -i 's/-Xms1g -Xmx1g -Xmn256m -XX:MetaspaceSize=128m -XX:MaxMetaspaceSize=128m/-Xms48m -Xmx112m -XX:ActiveProcessorCount=1/' /opt/rocketmq/bin/tools.sh
+USER 10001:10001
+ENTRYPOINT ["/opt/rocketmq/bin/start-rocketmq"]

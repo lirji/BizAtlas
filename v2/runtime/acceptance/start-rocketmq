@@ -1,0 +1,22 @@
+#!/bin/sh
+set -eu
+mkdir -p "$HOME"/store
+case "${1:-}" in
+  nameserver) exec sh bin/mqnamesrv ;;
+  broker)
+    # Broker 报告其专用网地址。客户端解析 nameserver 后直接连接公布的 Broker。
+    cat > /tmp/bizatlas-broker.properties <<CONFIG
+brokerClusterName=BizAtlasAcceptance
+brokerName=bizatlas-acceptance
+brokerId=0
+brokerIP1=$(hostname -i)
+listenPort=10911
+storePathRootDir=$HOME/store
+storePathCommitLog=$HOME/store/commitlog
+autoCreateTopicEnable=false
+deleteWhen=04
+fileReservedTime=24
+CONFIG
+    exec sh bin/mqbroker -n rocketmq-nameserver:9876 -c /tmp/bizatlas-broker.properties ;;
+  *) exit 2 ;;
+esac

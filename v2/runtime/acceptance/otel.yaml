@@ -1,0 +1,78 @@
+extensions:
+  health_check:
+    endpoint: 0.0.0.0:13133
+    path: /health/ready
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+  file_log/gateway: &ecs
+    include: [/var/log/bizatlas/gateway.log]
+    resource: {service.name: bizatlas-v2-gateway}
+    start_at: end
+    max_log_size: 32KiB
+    max_log_size_behavior: truncate
+    operators:
+      - type: json_parser
+        on_error: drop_quiet
+  file_log/catalog:
+    <<: *ecs
+    include: [/var/log/bizatlas/catalog.log, /var/log/bizatlas/catalog-replica.log]
+    resource: {service.name: bizatlas-v2-catalog}
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 220
+    spike_limit_mib: 45
+  batch:
+    timeout: 2s
+    send_batch_size: 256
+    send_batch_max_size: 512
+  filter/bizatlas:
+    error_mode: propagate
+    logs:
+      log_record:
+        - 'attributes["service"]["name"] != resource.attributes["service.name"]'
+        - 'not ((attributes["service"]["name"] == "bizatlas-v2-gateway" and attributes["event"]["code"] == "CATALOG_UNAVAILABLE") or (attributes["service"]["name"] == "bizatlas-v2-catalog" and attributes["event"]["code"] == "CATALOG_MODULE_READ"))'
+        - 'not IsMatch(attributes["traceId"], "^[0-9a-f]{32}$")'
+  transform/allowlist:
+    error_mode: propagate
+    logs:
+      log_statements:
+        - set(log.body, log.attributes["event"]["code"])
+        - keep_keys(log.attributes, ["traceId"])
+exporters:
+  prometheus_remote_write:
+    http:
+      endpoint: http://prometheus:9090/api/v1/write
+      timeout: 3s
+      tls: {insecure: true}
+    external_labels: {observability_owner: bizatlas-v2}
+    remote_write_queue:
+      num_consumers: 1
+      queue_size: 64
+    max_batch_request_parallelism: 1
+  otlp_http/loki:
+    endpoint: http://loki:3100/otlp
+    timeout: 3s
+    sending_queue: {queue_size: 64, num_consumers: 1}
+  otlp_http/tempo:
+    endpoint: http://tempo:4318
+    timeout: 3s
+    sending_queue: {queue_size: 64, num_consumers: 1}
+service:
+  extensions: [health_check]
+  pipelines:
+    metrics:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [prometheus_remote_write]
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [otlp_http/tempo]
+    logs:
+      receivers: [file_log/gateway, file_log/catalog]
+      processors: [memory_limiter, filter/bizatlas, transform/allowlist, batch]
+      exporters: [otlp_http/loki]

@@ -13,9 +13,9 @@ from pathlib import Path
 
 APPLICATIONS = {
     "gateway": {"gateway"},
-    "catalog": {"catalog", "catalog-service"},
+    "catalog": {"catalog", "catalog-replica", "catalog-service"},
     "search": {"search", "search-service"},
-    "authority": {"authority", "knowledge-authority"},
+    "authority": {"authority", "authority-replica", "knowledge-authority"},
     "graph": {"graph", "graph-projection"},
     "resource": {"resource", "resource-projection"},
     "assistant": {"assistant", "assistant-service"},
@@ -29,7 +29,8 @@ DEPENDENCIES = {"mysql", "redis", "elasticsearch", "neo4j", "rocketmq", "nacos",
                 "keycloak", "minio", "xxl-job", "otel", "loki", "tempo", "prometheus", "grafana"}
 REQUIRED_ROLES = APPLICATIONS.keys() | DEPENDENCIES
 COMPONENT_ROLES = {"otel-collector": "otel", "metrics-bridge": "otel",
-                   "rocketmq-broker": "rocketmq", "xxl-job-admin": "xxl-job"}
+                   "rocketmq-broker": "rocketmq", "rocketmq-nameserver": "rocketmq",
+                   "xxl-job-admin": "xxl-job"}
 SERVICE_ROLES = {name: role for role, names in APPLICATIONS.items() for name in names} | COMPONENT_ROLES
 UNITS = {"B": 1, "kB": 1000, "KiB": 1024, "MB": 1000 ** 2, "MiB": 1024 ** 2,
          "GB": 1000 ** 3, "GiB": 1024 ** 3, "TB": 1000 ** 4, "TiB": 1024 ** 4}

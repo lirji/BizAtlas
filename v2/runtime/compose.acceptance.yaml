@@ -1,0 +1,634 @@
+name: bizatlas-v2-acceptance
+
+x-java: &java
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  tmpfs: ["/tmp:rw,nosuid,size=128m,uid=10001,gid=10001"]
+  mem_limit: 512m
+
+x-identity: &identity
+  BIZATLAS_V2_ISSUER: http://127.0.0.1:${ACCEPTANCE_KEYCLOAK_PORT:-28819}/realms/bizatlas-v2
+  ACCEPTANCE_KEYCLOAK_PORT: ${ACCEPTANCE_KEYCLOAK_PORT:-28819}
+  SERVER_ADDRESS: 0.0.0.0
+  BIZATLAS_V2_BIND_ADDRESS: 0.0.0.0
+  JAVA_TOOL_OPTIONS: -Xmx256m -XX:ActiveProcessorCount=2 -Dnetworkaddress.cache.ttl=1
+  BIZATLAS_V2_OPENAPI_ENABLED: "true"
+  BIZATLAS_V2_TRACE_EXPORT_ENABLED: "true"
+  BIZATLAS_V2_METRICS_EXPORT_ENABLED: "true"
+  MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT: http://otel:4318/v1/traces
+  MANAGEMENT_OTLP_METRICS_EXPORT_URL: http://otel:4318/v1/metrics
+  MANAGEMENT_TRACING_SAMPLING_PROBABILITY: "0.1"
+
+x-discovery: &discovery
+  BIZATLAS_V2_NACOS_ADDRESS: nacos:8848
+  BIZATLAS_V2_NACOS_NAMESPACE: bizatlas-v2-acceptance
+  BIZATLAS_V2_NACOS_USER: nacos
+  BIZATLAS_V2_NACOS_PASSWORD: ${ACCEPTANCE_NACOS_ADMIN_PASSWORD:?需要隔离配置中心凭据}
+
+x-assets: &assets
+  type: bind
+  source: ${ACCEPTANCE_ASSETS_DIR:?需要冻结资产目录}
+  target: /run/bizatlas
+  read_only: true
+  bind:
+    create_host_path: false
+
+x-catalog: &catalog
+  <<: *java
+  image: bizatlas-v2-acceptance/catalog-service:${ACCEPTANCE_IMAGE_TAG:-unprepared}
+  volumes: [*assets, "app-logs:/var/log/bizatlas"]
+  depends_on:
+    mysql: {condition: service_healthy}
+    keycloak: {condition: service_started}
+    nacos: {condition: service_healthy}
+    redis: {condition: service_healthy}
+  healthcheck:
+    test: [CMD, curl, -fsS, --max-time, '3', http://127.0.0.1:18812/actuator/health/readiness]
+    interval: 8s
+    timeout: 5s
+    start_period: 150s
+    retries: 15
+
+x-catalog-env: &catalog-env
+  <<: [*identity, *discovery]
+  ACCEPTANCE_ROLE: catalog
+  SPRING_PROFILES_ACTIVE: nacos
+  BIZATLAS_V2_CATALOG_SEED: /run/bizatlas/catalog.json
+  BIZATLAS_V2_JDBC_URL: jdbc:mysql://127.0.0.1:3306/bizatlas_v2_catalog?connectionTimeZone=UTC
+  BIZATLAS_V2_DB_USER: catalog
+  BIZATLAS_V2_DB_PASSWORD: ${ACCEPTANCE_CATALOG_DB_PASSWORD:?需要隔离账号凭据}
+  BIZATLAS_V2_REDIS_ENABLED: "true"
+  BIZATLAS_V2_CACHE_NAMESPACE: acceptance
+  BIZATLAS_V2_REDIS_URL: redis://:${ACCEPTANCE_REDIS_PASSWORD:?需要隔离 Redis 凭据}@redis:6379
+  LOGGING_STRUCTURED_FORMAT_FILE: ecs
+
+x-authority: &authority
+  <<: *java
+  mem_limit: 640m
+  image: bizatlas-v2-acceptance/knowledge-authority:${ACCEPTANCE_IMAGE_TAG:-unprepared}
+  depends_on:
+    mysql: {condition: service_healthy}
+    keycloak: {condition: service_started}
+  healthcheck:
+    test: [CMD, curl, -fsS, --max-time, '3', http://127.0.0.1:18814/actuator/health/readiness]
+    interval: 8s
+    timeout: 5s
+    start_period: 150s
+    retries: 15
+
+x-authority-env: &authority-env
+  <<: *identity
+  ACCEPTANCE_ROLE: authority
+  JAVA_TOOL_OPTIONS: -Xmx320m -XX:ActiveProcessorCount=2
+  BIZATLAS_V2_AUTHORITY_JDBC_URL: jdbc:mysql://127.0.0.1:3306/bizatlas_v2_governance_sandbox_acceptance?connectionTimeZone=UTC
+  BIZATLAS_V2_AUTHORITY_DB_USER: authority
+  BIZATLAS_V2_AUTHORITY_DB_PASSWORD: ${ACCEPTANCE_AUTHORITY_DB_PASSWORD:?需要隔离账号凭据}
+  BIZATLAS_V2_AUTHORITY_GOVERNANCE_ENABLED: "true"
+  BIZATLAS_V2_AUTHORITY_REVIEW_INTAKE_ENABLED: "true"
+  BIZATLAS_V2_REVIEW_PRODUCTION_ORIGIN: http://127.0.0.1:18824
+  BIZATLAS_V2_ROCKETMQ_NAMESERVER: 127.0.0.1:19876
+
+services:
+  mysql:
+    image: mysql:8.4.11
+    mem_limit: ${ACCEPTANCE_MYSQL_MEMORY:-2048m}
+    environment:
+      MYSQL_ROOT_PASSWORD: ${ACCEPTANCE_DB_ROOT_PASSWORD:?需要隔离管理员凭据}
+      ACCEPTANCE_CATALOG_DB_PASSWORD: ${ACCEPTANCE_CATALOG_DB_PASSWORD:?需要隔离账号凭据}
+      ACCEPTANCE_AUTHORITY_DB_PASSWORD: ${ACCEPTANCE_AUTHORITY_DB_PASSWORD:?需要隔离账号凭据}
+      ACCEPTANCE_PLANNING_DB_PASSWORD: ${ACCEPTANCE_PLANNING_DB_PASSWORD:?需要隔离账号凭据}
+      ACCEPTANCE_PRODUCTION_DB_PASSWORD: ${ACCEPTANCE_PRODUCTION_DB_PASSWORD:?需要隔离账号凭据}
+      ACCEPTANCE_ASSISTANT_DB_PASSWORD: ${ACCEPTANCE_ASSISTANT_DB_PASSWORD:?需要隔离账号凭据}
+      ACCEPTANCE_RECONCILIATION_DB_PASSWORD: ${ACCEPTANCE_RECONCILIATION_DB_PASSWORD:?需要隔离账号凭据}
+      ACCEPTANCE_KEYCLOAK_DB_PASSWORD: ${ACCEPTANCE_KEYCLOAK_DB_PASSWORD:?需要隔离账号凭据}
+      ACCEPTANCE_XXL_DB_PASSWORD: ${ACCEPTANCE_XXL_DB_PASSWORD:?需要隔离账号凭据}
+    command: [--character-set-server=utf8mb4, --collation-server=utf8mb4_0900_as_cs, "--innodb-buffer-pool-size=${ACCEPTANCE_MYSQL_BUFFER_POOL:-640M}", --max-connections=96]
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./acceptance/init-mysql.sh:/docker-entrypoint-initdb.d/10-domains.sh:ro
+    healthcheck:
+      test: [CMD-SHELL, 'MYSQL_PWD="$${MYSQL_ROOT_PASSWORD}" mysql -N -uroot -h 127.0.0.1 -e "SELECT 1 FROM information_schema.SCHEMATA WHERE SCHEMA_NAME=CONCAT(0x62697a61746c61735f76325f,0x78786c5f6a6f62)" | grep -qx 1']
+      interval: 5s
+      timeout: 4s
+      start_period: 30s
+      retries: 35
+
+  redis:
+    image: redis:7.4.12-alpine
+    mem_limit: ${ACCEPTANCE_REDIS_MEMORY:-384m}
+    environment:
+      REDISCLI_AUTH: ${ACCEPTANCE_REDIS_PASSWORD:?需要隔离 Redis 凭据}
+    command: [sh, -ec, 'exec redis-server --requirepass "$${REDISCLI_AUTH}" --appendonly yes --maxmemory 160mb --maxmemory-policy noeviction']
+    volumes: [redis-data:/data]
+    healthcheck:
+      test: [CMD-SHELL, 'redis-cli ping | grep -qx PONG']
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+  elasticsearch:
+    image: bizatlas-v2-acceptance/elasticsearch:9.4.8-smartcn
+    mem_limit: ${ACCEPTANCE_ELASTICSEARCH_MEMORY:-2048m}
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "true"
+      xpack.security.http.ssl.enabled: "false"
+      xpack.security.enrollment.enabled: "false"
+      xpack.ml.enabled: "false"
+      xpack.security.transport.ssl.enabled: "false"
+      ELASTIC_PASSWORD: ${ACCEPTANCE_ES_PASSWORD:?需要隔离索引凭据}
+      ES_JAVA_OPTS: -Xms768m -Xmx768m
+    networks: [default, access]
+    ports: ["127.0.0.1:${ACCEPTANCE_ES_PORT:-29200}:9200"]
+    volumes: [search-data:/usr/share/elasticsearch/data]
+    healthcheck:
+      test: [CMD-SHELL, 'curl -fsS --max-time 3 -u "elastic:$${ELASTIC_PASSWORD}" http://127.0.0.1:9200/_cluster/health >/dev/null']
+      interval: 8s
+      timeout: 5s
+      start_period: 60s
+      retries: 20
+
+  neo4j:
+    image: neo4j:5.26.34-community
+    mem_limit: ${ACCEPTANCE_NEO4J_MEMORY:-1536m}
+    environment:
+      NEO4J_AUTH: neo4j/${ACCEPTANCE_NEO4J_PASSWORD:?需要隔离图谱凭据}
+      NEO4J_dbms_usage__report_enabled: "false"
+      NEO4J_server_memory_heap_initial__size: 256m
+      NEO4J_server_memory_heap_max__size: 512m
+      NEO4J_server_memory_pagecache_size: 256m
+    networks: [default, access]
+    ports: ["127.0.0.1:${ACCEPTANCE_NEO4J_PORT:-27687}:7687"]
+    volumes: [graph-data:/data]
+    healthcheck:
+      test: [CMD-SHELL, 'cypher-shell -u neo4j -p "$${NEO4J_AUTH#neo4j/}" "RETURN 1" >/dev/null']
+      interval: 12s
+      timeout: 10s
+      start_period: 60s
+      retries: 15
+
+  rocketmq-nameserver:
+    image: bizatlas-v2-acceptance/rocketmq:5.5.1
+    mem_limit: 448m
+    command: [nameserver]
+    environment:
+      JAVA_TOOL_OPTIONS: -Duser.home=/var/lib/rocketmq
+      JAVA_OPT_EXT: -server -Xms128m -Xmx192m -XX:ActiveProcessorCount=2
+    volumes: [rocketmq-nameserver-data:/var/lib/rocketmq]
+    healthcheck:
+      test: [CMD-SHELL, 'timeout 3 bash -c "</dev/tcp/127.0.0.1/9876"']
+      interval: 8s
+      timeout: 5s
+      start_period: 20s
+      retries: 15
+
+  rocketmq:
+    image: bizatlas-v2-acceptance/rocketmq:5.5.1
+    mem_limit: ${ACCEPTANCE_ROCKETMQ_MEMORY:-1408m}
+    command: [broker]
+    environment:
+      JAVA_TOOL_OPTIONS: -Duser.home=/var/lib/rocketmq
+      JAVA_OPT_EXT: -server -Xms256m -Xmx384m -XX:MaxDirectMemorySize=320m -XX:ActiveProcessorCount=2
+    depends_on:
+      rocketmq-nameserver: {condition: service_healthy}
+    volumes: [rocketmq-data:/var/lib/rocketmq]
+    healthcheck:
+      test: [CMD-SHELL, 'timeout 3 bash -c "</dev/tcp/127.0.0.1/10911"']
+      interval: 8s
+      timeout: 5s
+      start_period: 40s
+      retries: 15
+
+  minio:
+    image: quay.io/minio/minio:RELEASE.2025-09-07T16-13-09Z
+    mem_limit: 768m
+    command: [server, /data, --console-address, ":9001"]
+    environment:
+      MINIO_ROOT_USER: ${ACCEPTANCE_MINIO_ACCESS_KEY:?需要独立对象存储账号}
+      MINIO_ROOT_PASSWORD: ${ACCEPTANCE_MINIO_SECRET_KEY:?需要独立对象存储凭据}
+      MINIO_BROWSER: "off"
+    networks: [default, access]
+    ports: ["127.0.0.1:${ACCEPTANCE_MINIO_PORT:-29000}:9000"]
+    volumes: [object-data:/data]
+
+  nacos:
+    image: nacos/nacos-server:v3.1.1
+    mem_limit: 1280m
+    environment:
+      MODE: standalone
+      NACOS_AUTH_ENABLE: "true"
+      NACOS_AUTH_TOKEN: ${ACCEPTANCE_NACOS_AUTH_TOKEN:?需要独立认证密钥}
+      NACOS_AUTH_IDENTITY_KEY: ${ACCEPTANCE_NACOS_IDENTITY_KEY:?需要独立实例标识}
+      NACOS_AUTH_IDENTITY_VALUE: ${ACCEPTANCE_NACOS_IDENTITY_VALUE:?需要独立实例标识值}
+      JVM_XMS: 256m
+      JVM_XMX: 512m
+    networks: [default, access]
+    ports: ["127.0.0.1:${ACCEPTANCE_NACOS_PORT:-28848}:8848"]
+    volumes: [nacos-data:/home/nacos/data]
+    healthcheck:
+      test: [CMD-SHELL, 'curl -fsS --max-time 3 http://127.0.0.1:8848/nacos/v3/admin/core/state/readiness >/dev/null']
+      interval: 8s
+      timeout: 5s
+      start_period: 60s
+      retries: 20
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2@sha256:7e66a96e4739239070aeaf72e4c5decf0f7f682cfc725b9f7ea2b336eaba38b3
+    mem_limit: 1024m
+    command: [start-dev, --import-realm]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: bizatlas-bootstrap
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${ACCEPTANCE_KEYCLOAK_ADMIN_PASSWORD:?需要独立发行者凭据}
+      KC_DB: mysql
+      KC_DB_URL: jdbc:mysql://mysql:3306/bizatlas_v2_keycloak?connectionTimeZone=UTC
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${ACCEPTANCE_KEYCLOAK_DB_PASSWORD:?需要隔离账号凭据}
+      KC_HOSTNAME: http://127.0.0.1:${ACCEPTANCE_KEYCLOAK_PORT:-28819}
+      KC_HEALTH_ENABLED: "true"
+      JAVA_OPTS_KC_HEAP: -Xms192m -Xmx448m -XX:ActiveProcessorCount=2
+    networks: [default, access]
+    ports: ["127.0.0.1:${ACCEPTANCE_KEYCLOAK_PORT:-28819}:8080"]
+    volumes:
+      - type: bind
+        source: ${ACCEPTANCE_ASSETS_DIR:?需要冻结资产目录}/realm.json
+        target: /opt/keycloak/data/import/bizatlas-v2-realm.json
+        read_only: true
+        bind: {create_host_path: false}
+    depends_on:
+      mysql: {condition: service_healthy}
+
+  xxl-job:
+    image: xuxueli/xxl-job-admin:3.5.0
+    mem_limit: 768m
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/bizatlas_v2_xxl_job?connectionTimeZone=UTC
+      SPRING_DATASOURCE_USERNAME: xxl_job
+      SPRING_DATASOURCE_PASSWORD: ${ACCEPTANCE_XXL_DB_PASSWORD:?需要隔离账号凭据}
+      XXL_JOB_ACCESSTOKEN: ${ACCEPTANCE_XXL_ACCESS_TOKEN:?需要独立调度凭据}
+      JAVA_TOOL_OPTIONS: -Xmx320m -XX:ActiveProcessorCount=2
+    networks: [default, access]
+    ports: ["127.0.0.1:${ACCEPTANCE_XXL_PORT:-29885}:8080"]
+    volumes: [xxl-data:/data/applogs]
+    depends_on:
+      mysql: {condition: service_healthy}
+
+  otel:
+    image: otel/opentelemetry-collector-contrib:0.159.0@sha256:1f2c54a30e713fac6b3ae77a1ec84010c2007e29ced8ec666214fc2f6739c1cc
+    mem_limit: 320m
+    user: "10001:10001"
+    command: [--config=/etc/bizatlas/otel.yaml]
+    volumes:
+      - ./acceptance/otel.yaml:/etc/bizatlas/otel.yaml:ro
+      - app-logs:/var/log/bizatlas:ro
+
+  prometheus:
+    image: prom/prometheus:v3.13.1
+    mem_limit: 768m
+    command: [--config.file=/etc/prometheus/prometheus.yml, --web.enable-remote-write-receiver, --storage.tsdb.path=/prometheus, --storage.tsdb.retention.time=48h, --storage.tsdb.retention.size=2GB]
+    volumes: [prometheus-data:/prometheus]
+
+  loki:
+    image: grafana/loki:3.7.6
+    mem_limit: 896m
+    command: [-config.file=/etc/loki/acceptance.yaml]
+    volumes:
+      - ./acceptance/loki.yaml:/etc/loki/acceptance.yaml:ro
+      - loki-data:/loki
+
+  tempo:
+    image: grafana/tempo:3.0.0
+    mem_limit: 768m
+    command: [-config.file=/etc/tempo/acceptance.yaml]
+    volumes:
+      - ./acceptance/tempo.yaml:/etc/tempo/acceptance.yaml:ro
+      - tempo-data:/var/tempo
+
+  grafana:
+    image: grafana/grafana:13.3.2
+    mem_limit: 384m
+    environment:
+      GF_SECURITY_ADMIN_USER: bizatlas
+      GF_SECURITY_ADMIN_PASSWORD: ${ACCEPTANCE_GRAFANA_PASSWORD:?需要隔离观测凭据}
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./acceptance/grafana-datasources.yaml:/etc/grafana/provisioning/datasources/acceptance.yaml:ro
+      - ./acceptance/grafana-dashboards.yaml:/etc/grafana/provisioning/dashboards/acceptance.yaml:ro
+      - ../observability/request-path-dashboard.json:/var/lib/bizatlas/request-path-dashboard.json:ro
+    networks: [default, access]
+    ports: ["127.0.0.1:${ACCEPTANCE_GRAFANA_PORT:-23000}:3000"]
+
+  gateway:
+    <<: *java
+    image: bizatlas-v2-acceptance/gateway:${ACCEPTANCE_IMAGE_TAG:-unprepared}
+    environment:
+      <<: [*identity, *discovery]
+      SERVER_ADDRESS: 127.0.0.1
+      BIZATLAS_V2_BIND_ADDRESS: 127.0.0.1
+      ACCEPTANCE_ROLE: gateway
+      SPRING_PROFILES_ACTIVE: nacos,browser-preview
+      SPRING_CLOUD_NACOS_DISCOVERY_PORT: "28811"
+      BIZATLAS_V2_REFERENCE_ROUTES_ENABLED: "true"
+      BIZATLAS_V2_ASSISTANT_ROUTE_ENABLED: "true"
+      BIZATLAS_V2_WEB_ASSISTANT_ENABLED: "true"
+      BIZATLAS_V2_WEB_ASSISTANT_HISTORY_ENABLED: "true"
+      BIZATLAS_V2_WEB_ASSISTANT_HISTORY_WRITE_ENABLED: "true"
+      BIZATLAS_V2_WEB_RESEARCH_MEDIA_ENABLED: "true"
+      BIZATLAS_V2_WEB_READING_ENABLED: "true"
+      BIZATLAS_V2_WEB_GOVERNANCE_ENABLED: "true"
+      BIZATLAS_V2_WEB_ACCOUNT_ENABLED: "true"
+      BIZATLAS_V2_WEB_WORKSPACE_READERS_ENABLED: "true"
+      BIZATLAS_V2_WEB_ORGANIZATION_REGISTRATION_SCOPE_ENABLED: "true"
+      BIZATLAS_V2_WEB_PLANNING_ENABLED: "true"
+      BIZATLAS_V2_PLANNING_WRITE_ENABLED: "true"
+      BIZATLAS_V2_WEB_INSECURE_LOOPBACK: "true"
+      BIZATLAS_V2_WEB_CLIENT_ID: ${ACCEPTANCE_WEB_CLIENT_ID:-bizatlas-v2-web}
+      BIZATLAS_V2_WEB_CLIENT_SECRET: ${ACCEPTANCE_WEB_CLIENT_SECRET:?需要隔离浏览器 OAuth 凭据}
+      BIZATLAS_V2_WEB_CALLBACK: http://127.0.0.1:${ACCEPTANCE_WEB_PORT:-28800}/login/oauth2/code/bizatlas-v2-web
+      BIZATLAS_V2_WEB_ORIGIN: http://127.0.0.1:${ACCEPTANCE_WEB_PORT:-28800}
+      BIZATLAS_V2_RATE_LIMIT_REDIS_ENABLED: "true"
+      BIZATLAS_V2_RATE_LIMIT_NAMESPACE: acceptance
+      BIZATLAS_V2_RATE_LIMIT_REDIS_URL: redis://:${ACCEPTANCE_REDIS_PASSWORD:?需要独立 Redis 凭据}@redis:6379
+      LOGGING_STRUCTURED_FORMAT_FILE: ecs
+      LOGGING_FILE_NAME: /var/log/bizatlas/gateway.log
+    volumes: ["app-logs:/var/log/bizatlas"]
+    networks: [default, access]
+    ports: ["127.0.0.1:${ACCEPTANCE_GATEWAY_PORT:-28811}:28811"]
+    depends_on:
+      catalog: {condition: service_healthy}
+      catalog-replica: {condition: service_healthy}
+      keycloak: {condition: service_started}
+    healthcheck:
+      test: [CMD, curl, -fsS, --max-time, '3', http://127.0.0.1:18811/actuator/health/readiness]
+      interval: 8s
+      timeout: 5s
+      start_period: 90s
+      retries: 15
+
+  catalog:
+    <<: *catalog
+    environment:
+      <<: *catalog-env
+      LOGGING_FILE_NAME: /var/log/bizatlas/catalog.log
+    networks: [default, access]
+    ports: ["127.0.0.1:${ACCEPTANCE_CATALOG_PORT:-28812}:18812"]
+
+  catalog-replica:
+    <<: *catalog
+    environment:
+      <<: *catalog-env
+      LOGGING_FILE_NAME: /var/log/bizatlas/catalog-replica.log
+    networks: [default, access]
+    ports: ["127.0.0.1:${ACCEPTANCE_CATALOG_REPLICA_PORT:-28832}:18812"]
+
+  authority:
+    <<: *authority
+    environment: *authority-env
+    networks: [default, access]
+    ports: ["127.0.0.1:${ACCEPTANCE_AUTHORITY_PORT:-28814}:18814"]
+
+  authority-replica:
+    <<: *authority
+    environment:
+      <<: *authority-env
+    networks: [default, access]
+    ports: ["127.0.0.1:${ACCEPTANCE_AUTHORITY_REPLICA_PORT:-28834}:18814"]
+
+  search:
+    <<: *java
+    mem_limit: 640m
+    image: bizatlas-v2-acceptance/search-service:${ACCEPTANCE_IMAGE_TAG:-unprepared}
+    environment:
+      <<: *identity
+      ACCEPTANCE_ROLE: search
+      BIZATLAS_V2_SEARCH_SEED: /run/bizatlas/search.json
+      BIZATLAS_V2_SEARCH_PROVIDER: elasticsearch
+      BIZATLAS_V2_ELASTICSEARCH_ORIGIN: http://127.0.0.1:19283
+      BIZATLAS_V2_ELASTICSEARCH_ALIAS: ${ACCEPTANCE_SEARCH_ALIAS:-bizatlas-v2-reference-sandbox-acceptance-r81}
+      BIZATLAS_V2_ELASTICSEARCH_API_KEY: ${ACCEPTANCE_ES_READ_KEY:-unprepared}
+      BIZATLAS_V2_SEARCH_BASELINE_ALIAS: ${ACCEPTANCE_SEARCH_ALIAS:-bizatlas-v2-reference-sandbox-acceptance-r81}
+      BIZATLAS_V2_SEARCH_PUBLICATION_READ_ENABLED: "true"
+      BIZATLAS_V2_SEARCH_PUBLICATION_INDEX: bizatlas-v2-knowledge-sandbox-acceptance
+      BIZATLAS_V2_SEARCH_PUBLICATION_READ_API_KEY: ${ACCEPTANCE_ES_READ_KEY:-unprepared}
+      BIZATLAS_V2_SEARCH_PROJECTION_API_KEY: ${ACCEPTANCE_ES_WRITE_KEY:-unprepared}
+      BIZATLAS_V2_GOVERNANCE_JOURNAL_ENABLED: "true"
+      BIZATLAS_V2_ROCKETMQ_NAMESERVER: 127.0.0.1:19876
+    volumes: [*assets]
+    depends_on:
+      authority: {condition: service_healthy}
+      elasticsearch: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, curl, -fsS, --max-time, '3', http://127.0.0.1:18813/actuator/health/readiness]
+      interval: 8s
+      timeout: 5s
+      start_period: 100s
+      retries: 15
+
+  graph:
+    <<: *java
+    mem_limit: 640m
+    image: bizatlas-v2-acceptance/graph-projection:${ACCEPTANCE_IMAGE_TAG:-unprepared}
+    command: [serve]
+    environment:
+      <<: *identity
+      ACCEPTANCE_ROLE: graph
+      BIZATLAS_V2_NEO4J_URI: bolt://127.0.0.1:17687
+      BIZATLAS_V2_NEO4J_PASSWORD: ${ACCEPTANCE_NEO4J_PASSWORD:?需要隔离图谱凭据}
+      BIZATLAS_V2_GRAPH_SNAPSHOT: /run/bizatlas/graph.json
+      BIZATLAS_V2_GRAPH_EXPECTED_SHA256: ${ACCEPTANCE_GRAPH_SHA256:?需要冻结图谱摘要}
+      BIZATLAS_V2_GRAPH_GOVERNED_ENABLED: "true"
+      BIZATLAS_V2_GRAPH_PROJECTION_NAMESPACE: acceptance
+      BIZATLAS_V2_ROCKETMQ_NAMESERVER: 127.0.0.1:19876
+    volumes: [*assets]
+    depends_on:
+      authority: {condition: service_healthy}
+      neo4j: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, curl, -fsS, --max-time, '3', http://127.0.0.1:18818/actuator/health/readiness]
+      interval: 8s
+      timeout: 5s
+      start_period: 90s
+      retries: 15
+
+  resource:
+    <<: *java
+    image: bizatlas-v2-acceptance/resource-projection:${ACCEPTANCE_IMAGE_TAG:-unprepared}
+    command: [serve]
+    environment:
+      <<: *identity
+      ACCEPTANCE_ROLE: resource
+      BIZATLAS_V2_RESOURCE_MANIFEST: /run/bizatlas/media/manifest.json
+      BIZATLAS_V2_RESOURCE_MANIFEST_SHA256: ${ACCEPTANCE_MEDIA_SHA256:?需要冻结素材摘要}
+      BIZATLAS_V2_STORAGE_PROVIDER: s3
+      BIZATLAS_V2_S3_ORIGIN: http://127.0.0.1:19000
+      BIZATLAS_V2_S3_BUCKET: bizatlas-v2-acceptance
+      BIZATLAS_V2_S3_ACCESS_KEY: ${ACCEPTANCE_MINIO_ACCESS_KEY:?需要独立对象存储账号}
+      BIZATLAS_V2_S3_SECRET_KEY: ${ACCEPTANCE_MINIO_SECRET_KEY:?需要独立对象存储凭据}
+    volumes: [*assets]
+    depends_on:
+      authority: {condition: service_healthy}
+      minio: {condition: service_started}
+    healthcheck:
+      test: [CMD, curl, -fsS, --max-time, '3', http://127.0.0.1:18820/actuator/health/readiness]
+      interval: 8s
+      timeout: 5s
+      start_period: 90s
+      retries: 15
+
+  assistant:
+    <<: *java
+    image: bizatlas-v2-acceptance/assistant-service:${ACCEPTANCE_IMAGE_TAG:-unprepared}
+    command: [serve]
+    environment:
+      <<: *identity
+      ACCEPTANCE_ROLE: assistant
+      BIZATLAS_V2_ASSISTANT_HISTORY_ENABLED: "true"
+      BIZATLAS_V2_ASSISTANT_HISTORY_WRITE_ENABLED: "true"
+      BIZATLAS_V2_ASSISTANT_HISTORY_JDBC_URL: jdbc:mysql://127.0.0.1:3306/bizatlas_v2_assistant_history_write_acceptance?connectionTimeZone=UTC
+      BIZATLAS_V2_ASSISTANT_HISTORY_DB_USER: assistant
+      BIZATLAS_V2_ASSISTANT_HISTORY_DB_PASSWORD: ${ACCEPTANCE_ASSISTANT_DB_PASSWORD:?需要隔离账号凭据}
+      BIZATLAS_V2_ASSISTANT_TOOLS_ENABLED: "true"
+      BIZATLAS_V2_ASSISTANT_BUSINESS_POINTS_ENABLED: "true"
+    depends_on:
+      mysql: {condition: service_healthy}
+      authority: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, curl, -fsS, --max-time, '3', http://127.0.0.1:18825/actuator/health/readiness]
+      interval: 8s
+      timeout: 5s
+      start_period: 90s
+      retries: 15
+
+  planning:
+    <<: *java
+    image: bizatlas-v2-acceptance/planning-service:${ACCEPTANCE_IMAGE_TAG:-unprepared}
+    environment:
+      <<: *identity
+      ACCEPTANCE_ROLE: planning
+      BIZATLAS_V2_PLANNING_JDBC_URL: jdbc:mysql://127.0.0.1:3306/bizatlas_v2_planning_write_acceptance?connectionTimeZone=UTC
+      BIZATLAS_V2_PLANNING_DB_USER: planning
+      BIZATLAS_V2_PLANNING_DB_PASSWORD: ${ACCEPTANCE_PLANNING_DB_PASSWORD:?需要隔离账号凭据}
+      BIZATLAS_V2_PLANNING_WRITE_ENABLED: "true"
+    depends_on:
+      mysql: {condition: service_healthy}
+      authority: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, curl, -fsS, --max-time, '3', http://127.0.0.1:18822/actuator/health/readiness]
+      interval: 8s
+      timeout: 5s
+      start_period: 90s
+      retries: 15
+
+  production:
+    <<: *java
+    networks: [default, access]
+    ports: ["127.0.0.1:${ACCEPTANCE_PRODUCTION_PORT:-28824}:18824"]
+    mem_limit: 576m
+    image: bizatlas-v2-acceptance/production-service:${ACCEPTANCE_IMAGE_TAG:-unprepared}
+    environment:
+      <<: *identity
+      ACCEPTANCE_ROLE: production
+      JAVA_TOOL_OPTIONS: -Xmx320m -XX:ActiveProcessorCount=2
+      BIZATLAS_V2_PRODUCTION_JDBC_URL: jdbc:mysql://127.0.0.1:3306/bizatlas_v2_production_write_acceptance?connectionTimeZone=UTC
+      BIZATLAS_V2_PRODUCTION_DB_USER: production
+      BIZATLAS_V2_PRODUCTION_DB_PASSWORD: ${ACCEPTANCE_PRODUCTION_DB_PASSWORD:?需要隔离账号凭据}
+      BIZATLAS_V2_PRODUCTION_DRAFT_WRITE_ENABLED: "true"
+      BIZATLAS_V2_AUTHORITY_ORIGIN: http://127.0.0.1:18814
+      BIZATLAS_V2_PRODUCTION_ASSISTANT_ORIGIN: http://127.0.0.1:18825
+    depends_on:
+      mysql: {condition: service_healthy}
+      authority: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, curl, -fsS, --max-time, '3', http://127.0.0.1:18824/actuator/health/readiness]
+      interval: 8s
+      timeout: 5s
+      start_period: 90s
+      retries: 15
+
+  projection-reconciliation:
+    <<: *java
+    mem_limit: 448m
+    image: bizatlas-v2-acceptance/projection-reconciliation:${ACCEPTANCE_IMAGE_TAG:-unprepared}
+    command: [serve]
+    volumes: [*assets]
+    environment:
+      ACCEPTANCE_ROLE: projection-reconciliation
+      JAVA_TOOL_OPTIONS: -Xmx192m -XX:ActiveProcessorCount=2
+      BIZATLAS_V2_RECONCILIATION_JDBC_URL: jdbc:mysql://127.0.0.1:3306/bizatlas_v2_reconciliation_acceptance?connectionTimeZone=UTC
+      BIZATLAS_V2_RECONCILIATION_DB_USER: reconciliation
+      BIZATLAS_V2_RECONCILIATION_DB_PASSWORD: ${ACCEPTANCE_RECONCILIATION_DB_PASSWORD:?需要隔离账号凭据}
+      BIZATLAS_V2_ROCKETMQ_NAMESERVER: 127.0.0.1:19876
+      BIZATLAS_V2_RECONCILIATION_TOPIC: bizatlas_v2_reference_reconciliation_acceptance
+      BIZATLAS_V2_ELASTICSEARCH_ORIGIN: http://127.0.0.1:19283
+      BIZATLAS_V2_ELASTICSEARCH_API_KEY: ${ACCEPTANCE_ES_READ_KEY:-unprepared}
+      BIZATLAS_V2_ELASTICSEARCH_ALIAS: ${ACCEPTANCE_SEARCH_ALIAS:-bizatlas-v2-reference-sandbox-acceptance-r81}
+      BIZATLAS_V2_XXL_ADMIN_ORIGIN: http://127.0.0.1:19885/xxl-job-admin
+      BIZATLAS_V2_XXL_EXECUTOR_PORT: "19886"
+      BIZATLAS_V2_XXL_ACCESS_TOKEN: ${ACCEPTANCE_XXL_ACCESS_TOKEN:?需要独立调度凭据}
+      BIZATLAS_V2_XXL_LOG_PATH: /tmp/xxl-job
+    depends_on:
+      mysql: {condition: service_healthy}
+      xxl-job: {condition: service_started}
+      rocketmq: {condition: service_healthy}
+    healthcheck:
+      test: [CMD-SHELL, 'curl -fsS --max-time 3 -H "XXL-JOB-ACCESS-TOKEN: $${BIZATLAS_V2_XXL_ACCESS_TOKEN}" -H "Content-Type: application/json" -d "{}" http://127.0.0.1:19886/beat | grep -Eq ''"code"[[:space:]]*:[[:space:]]*200''']
+      interval: 10s
+      timeout: 5s
+      start_period: 75s
+      retries: 12
+
+  web:
+    image: nginx:1.27-alpine
+    mem_limit: 96m
+    environment:
+      NGINX_ENTRYPOINT_QUIET_LOGS: "1"
+    volumes:
+      - ./acceptance/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - type: bind
+        source: ${ACCEPTANCE_WEB_DIST:?需要冻结前端资产}
+        target: /usr/share/nginx/html
+        read_only: true
+        bind: {create_host_path: false}
+    networks: [default, access]
+    ports: ["127.0.0.1:${ACCEPTANCE_WEB_PORT:-28800}:8080"]
+    depends_on:
+      gateway: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, wget, -q, --spider, http://127.0.0.1:8080/healthz]
+      interval: 8s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  mysql-data:
+  redis-data:
+  search-data:
+  graph-data:
+  rocketmq-data:
+  rocketmq-nameserver-data:
+  object-data:
+  nacos-data:
+  xxl-data:
+  app-logs:
+  prometheus-data:
+  loki-data:
+  tempo-data:
+  grafana-data:
+
+networks:
+  default:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: ${ACCEPTANCE_SUBNET:-10.251.81.0/26}
+  access:
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.host_binding_ipv4: 127.0.0.1
+    ipam:
+      config:
+        - subnet: ${ACCEPTANCE_ACCESS_SUBNET:-10.251.82.0/27}
