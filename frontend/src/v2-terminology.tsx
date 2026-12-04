@@ -23,13 +23,14 @@ function termLink(sequence: number, query = "", code?: string) {
   return `/terms${code ? "/" + encodeURIComponent(code) : ""}?${params}`;
 }
 
-function useTermList(sequence: number, query: string, enabled = true) {
+function useTermList(sequence: number, query: string, enabled = true, mentions = false) {
   const params = new URLSearchParams({ q: query });
+  if (mentions) params.set("mentions", "true");
   return useReading<TermPage>(`/releases/${sequence}/terms?${params}`, enabled);
 }
 
 export function SearchTerminologyMatches({ query, sequence, domain }: { query: string; sequence: number; domain?: string }) {
-  const { data } = useTermList(sequence, query, Boolean(query));
+  const { data } = useTermList(sequence, query, Boolean(query), true);
   const terms = data?.items.filter((term) => !domain || term.domain === domain);
   if (!data || !terms?.length) return null;
   return <section className="workspace-panel" aria-label="匹配术语">
@@ -37,6 +38,11 @@ export function SearchTerminologyMatches({ query, sequence, domain }: { query: s
     <ul className="v2-reading-list">{terms.map((term) => <li key={term.code}>
       <Link to={termLink(data.sequence, query, term.code)}>{term.label}</Link>
       {term.definition && <p>{term.definition}</p>}
+      {term.related.length > 0 && <ul>{term.related.slice(0, 3).map(({ id, version, title }) => (
+        <li key={id + "@" + version}>
+          <Link to={`/knowledge/${encodeURIComponent(id)}/${version}?release=${data.sequence}`}>{title}</Link>
+        </li>
+      ))}</ul>}
     </li>)}</ul>
   </section>;
 }

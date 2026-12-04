@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.BooleanSupplier;
+import java.util.function.LongFunction;
 import java.util.function.Supplier;
 
 import bizatlas.v2.authority.domain.ExactKnowledge;
@@ -148,15 +149,24 @@ public class VerifyMembership {
         return protect(() -> repository.mayReadReference(subject), load);
     }
 
+    /** 派生读取可以按本次授权事务的策略修订隔离复用，仍接受末尾策略锁复核。 */
+    <T> Read<T> protect(IdentitySubject subject, LongFunction<T> load) {
+        return protect(() -> repository.mayReadReference(subject), load);
+    }
+
     /** 授权谓词必须使用当前权威事务，使不同空间同样受策略修订约束。 */
     <T> Read<T> protect(BooleanSupplier mayRead, Supplier<T> load) {
+        return protect(mayRead, epoch -> load.get());
+    }
+
+    private <T> Read<T> protect(BooleanSupplier mayRead, LongFunction<T> load) {
         for (int attempt = 0; attempt < 2; attempt++) {
             var checked = Objects.requireNonNull(transaction.execute(status -> {
                 long epoch = repository.snapshotEpoch();
                 Decision decision = Decision.FORBIDDEN;
                 T value = null;
                 if (mayRead.getAsBoolean()) {
-                    value = load.get();
+                    value = load.apply(epoch);
                     decision = value == null ? Decision.ABSENT : Decision.MEMBER;
                 }
                 return new Result<>(new Read<>(decision, value, epoch), epoch == repository.currentEpoch());

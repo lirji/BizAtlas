@@ -22,6 +22,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
 
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.Timer;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
@@ -52,6 +54,9 @@ class PublishedKnowledgeSearch {
     private final URI authority;
     private final String apiKey;
     private final boolean coverageRanking;
+    private final Timer recallTimer;
+    private final Timer authorityTimer;
+    private final Timer pageTimer;
     private final PublishedSearchCursor cursor = new PublishedSearchCursor();
 
     PublishedKnowledgeSearch(ObjectMapper json,
@@ -61,7 +66,8 @@ class PublishedKnowledgeSearch {
                              @Value("${bizatlas.search.publication.authority}") URI authority,
                              @Value("${bizatlas.search.publication.baseline-alias}") String baselineAlias,
                              @Value("${bizatlas.search.publication.historical-aliases}") String historicalAliases,
-                             @Value("${bizatlas.search.publication.coverage-ranking}") boolean coverageRanking) {
+                             @Value("${bizatlas.search.publication.coverage-ranking}") boolean coverageRanking,
+                             MeterRegistry metrics) {
         if (!SearchEndpoint.isAllowed(elastic) || !SearchEndpoint.isAllowed(authority)
                 || !"127.0.0.1".equals(elastic.getHost()) || !"127.0.0.1".equals(authority.getHost())
                 || !index.matches("bizatlas-v2-knowledge-sandbox-[a-z0-9-]{1,24}") || !apiKey.matches("[A-Za-z0-9+/=]{1,512}")) {
@@ -89,6 +95,9 @@ class PublishedKnowledgeSearch {
         this.authority = authority;
         this.apiKey = apiKey;
         this.coverageRanking = coverageRanking;
+        this.recallTimer = metrics.timer("bizatlas.search.facets", "phase", "recall");
+        this.authorityTimer = metrics.timer("bizatlas.search.facets", "phase", "authority");
+        this.pageTimer = metrics.timer("bizatlas.search.facets", "phase", "pagination");
     }
 
     private static void addHistorical(Map<Long, URI> aliases, URI origin, String alias) {
@@ -146,7 +155,27 @@ class PublishedKnowledgeSearch {
             throw new ValidationException(SearchErrorCode.PAGE_CURSOR_INVALID);
         }
         boolean browse = query.text().isEmpty();
-        var ranked = browse ? List.<Reference>of() : completeCandidates(query.sequence(), query.text());
+        var ranked = browse ? List.<Reference>of() : facetCandidates(query);
+        var receipt = facetReceipt(query, token, filters, offset, browse, ranked);
+        long start = System.nanoTime();
+        try {
+            return verifiedFacetPage(query, after, filters, browse, ranked, receipt);
+        } finally {
+            pageTimer.record(Duration.ofNanos(System.nanoTime() - start));
+        }
+    }
+
+    private List<Reference> facetCandidates(PageQuery query) throws IOException, InterruptedException {
+        long start = System.nanoTime();
+        try {
+            return completeCandidates(query.sequence(), query.text());
+        } finally {
+            recallTimer.record(Duration.ofNanos(System.nanoTime() - start));
+        }
+    }
+
+    private JsonNode facetReceipt(PageQuery query, String token, Map<String, List<String>> filters, int offset,
+                                  boolean browse, List<Reference> ranked) throws IOException, InterruptedException {
         var body = new HashMap<String, Object>();
         body.put("references", ranked.stream().map(Reference::combined).toList());
         body.put("browse", browse);
@@ -154,7 +183,16 @@ class PublishedKnowledgeSearch {
         body.put("offset", offset);
         if (!query.topic().isEmpty()) body.put("topic", query.topic());
         var endpoint = authority.resolve("/api/v2/knowledge/reference/releases/" + query.sequence() + "/search-facets");
-        var receipt = read(request(endpoint, "Bearer " + token, body, MEMBERSHIP_BUDGET), true, PAGE_AUTHORITY_RECEIPT_BYTES);
+        long start = System.nanoTime();
+        try {
+            return read(request(endpoint, "Bearer " + token, body, MEMBERSHIP_BUDGET), true, PAGE_AUTHORITY_RECEIPT_BYTES);
+        } finally {
+            authorityTimer.record(Duration.ofNanos(System.nanoTime() - start));
+        }
+    }
+
+    private FacetPage verifiedFacetPage(PageQuery query, String after, Map<String, List<String>> filters, boolean browse,
+                                       List<Reference> ranked, JsonNode receipt) throws IOException {
         if (receipt.has("order")) {
             return compactFacetPage(query, after, filters, browse ? null : ranked, receipt);
         }

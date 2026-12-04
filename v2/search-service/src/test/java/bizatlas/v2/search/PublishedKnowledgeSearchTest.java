@@ -41,7 +41,8 @@ class PublishedKnowledgeSearchTest {
         server.createContext("/", this::respond);
         server.start();
         var origin = URI.create("http://127.0.0.1:" + server.getAddress().getPort());
-        search = new PublishedKnowledgeSearch(json, origin, DELTA, "test", origin, BASELINE, "", false);
+        search = new PublishedKnowledgeSearch(json, origin, DELTA, "test", origin, BASELINE, "", false,
+                new io.micrometer.core.instrument.simple.SimpleMeterRegistry());
     }
 
     @AfterEach

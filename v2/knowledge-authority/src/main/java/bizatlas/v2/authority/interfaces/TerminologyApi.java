@@ -29,8 +29,9 @@ class TerminologyApi {
 
     @GetMapping(TERMS)
     ResponseEntity<ReadTerminology.Page> terms(@AuthenticationPrincipal Jwt user, @PathVariable String sequence,
-                                              @RequestParam(defaultValue = "") String q) {
-        return confirmed(read.search(AuthorityApi.identity(user), ExactKnowledge.parseNumber(sequence), q));
+                                              @RequestParam(defaultValue = "") String q,
+                                              @RequestParam(defaultValue = "false") boolean mentions) {
+        return confirmed(read.search(AuthorityApi.identity(user), ExactKnowledge.parseNumber(sequence), q, mentions));
     }
 
     @GetMapping(TERMS + "/{code:[a-z][a-z0-9.-]{0,190}}")

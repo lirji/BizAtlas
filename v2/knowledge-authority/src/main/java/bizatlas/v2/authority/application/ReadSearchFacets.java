@@ -1,15 +1,18 @@
 package bizatlas.v2.authority.application;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.TreeMap;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import bizatlas.contract.error.BusinessException;
 import bizatlas.v2.authority.application.McpSearchCandidateStore.Card;
+import bizatlas.v2.authority.application.McpSearchCandidateStore.FacetCard;
 import bizatlas.v2.authority.application.McpSearchCandidateStore.FacetValue;
 import bizatlas.v2.authority.domain.ExactKnowledge;
 import bizatlas.v2.authority.domain.IdentitySubject;
@@ -18,47 +21,106 @@ import bizatlas.v2.authority.application.ReadMcpCatalog.Ref;
 import bizatlas.v2.contracts.SearchFacets;
 import bizatlas.v2.contracts.SearchFacets.Bucket;
 import bizatlas.v2.contracts.SearchFacets.Facet;
+import com.github.benmanes.caffeine.cache.Cache;
+import com.github.benmanes.caffeine.cache.Caffeine;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.Timer;
+import io.micrometer.core.instrument.binder.cache.CaffeineCacheMetrics;
 import org.springframework.stereotype.Service;
 
 /** 仅从当前可披露的精确知识计算分面、总数和选集，所有读取共享同一权威修订。 */
 @Service
 public class ReadSearchFacets {
     private static final int MAX_FACET_ROWS = 16_384;
+    private static final int MEMBERSHIP_BATCH_SIZE = 256;
+    /** 权重含输入和输出引用，防止少量大查询占满服务内存。 */
+    private static final int MAX_CACHED_ROWS = 48_000;
+    private static final Duration CACHE_TTL = Duration.ofSeconds(30);
     private final VerifyMembership policy;
     private final McpSearchCandidates search;
     private final McpSearchCandidateStore store;
+    private final Cache<FacetQuery, Matches> selections;
+    private final Timer candidatesTimer;
+    private final Timer facetsTimer;
+    private final Timer summariesTimer;
 
-    ReadSearchFacets(VerifyMembership policy, McpSearchCandidates search, McpSearchCandidateStore store) {
+    ReadSearchFacets(VerifyMembership policy, McpSearchCandidates search, McpSearchCandidateStore store,
+                     MeterRegistry metrics) {
         this.policy = policy;
         this.search = search;
         this.store = store;
+        selections = Caffeine.newBuilder().expireAfterWrite(CACHE_TTL).maximumWeight(MAX_CACHED_ROWS)
+                .weigher((FacetQuery key, Matches match) -> 1 + key.ranked().size() + match.items().size()
+                        + match.facets().stream().mapToInt(facet -> facet.buckets().size()).sum())
+                .recordStats().build();
+        CaffeineCacheMetrics.monitor(metrics, selections, "authority.search.facets");
+        this.candidatesTimer = metrics.timer("bizatlas.authority.search.facets", "phase", "membership");
+        this.facetsTimer = metrics.timer("bizatlas.authority.search.facets", "phase", "facets");
+        this.summariesTimer = metrics.timer("bizatlas.authority.search.facets", "phase", "summaries");
     }
 
     /** 非空关键词由 Search 提供有序候选。空关键词从精确清单枚举，避免纳入其他发行。 */
     public VerifyMembership.Read<Selection> select(IdentitySubject subject, long sequence, String topic, boolean browse,
             List<ExactKnowledge> ranked, Map<String, List<String>> filters, Integer offset) {
-        return policy.protect(subject, () -> {
-            if (!search.hasSelection(sequence, topic)) return null;
-            var cards = browse ? store.browse(sequence, topic, McpSearchCandidates.MAX_REFERENCES + 1)
-                    : search.exact(sequence, topic, ranked);
-            if (cards.size() > McpSearchCandidates.MAX_REFERENCES) throw limit();
-            return matches(cards, values(sequence, cards), filters, ranked, offset);
+        return policy.protect(subject, epoch -> {
+            // 参考空间的披露是整空间许可。每次先核身份再命中，来源撤销、版本撤回与许可变动必须推进策略修订。
+            var key = new FacetQuery(epoch, sequence, topic, browse, List.copyOf(ranked), Map.copyOf(filters));
+            var matches = selections.get(key, this::load);
+            if (matches == null) return null;
+            var ordered = matches.items();
+            if (offset == null) return new Selection(summaries(ordered), matches.facets(), null);
+            // 完整引用供 Search 绑定续页签名，仅装载已通过筛选的当前页摘要。
+            int start = Math.min(offset, ordered.size());
+            int end = Math.min(start + SearchFacets.PAGE_SIZE, ordered.size());
+            return new Selection(summaries(ordered.subList(start, end)), matches.facets(),
+                    ordered.stream().map(ReadSearchFacets::ref).toList());
         });
     }
 
-    private Map<Long, List<FacetValue>> values(long sequence, List<Card> cards) {
+    private Matches load(FacetQuery query) {
+        if (!search.hasSelection(query.sequence(), query.topic())) return null;
+        var cards = candidatesTimer.record(() -> candidates(query));
+        if (cards.size() > McpSearchCandidates.MAX_REFERENCES) throw limit();
+        return facetsTimer.record(() -> {
+            var matches = matches(cards, values(query.sequence(), cards), query.filters());
+            var ordered = query.ranked().isEmpty() ? List.copyOf(matches.items()) : order(matches.items(), query.ranked());
+            return new Matches(ordered, matches.facets());
+        });
+    }
+
+    private List<FacetCard> candidates(FacetQuery query) {
+        int limit = McpSearchCandidates.MAX_REFERENCES + 1;
+        if (query.browse()) return store.facetCandidates(query.sequence(), query.topic(), null, limit);
+        var ranked = query.ranked();
+        var cards = new ArrayList<FacetCard>(ranked.size());
+        for (int start = 0; start < ranked.size(); start += MEMBERSHIP_BATCH_SIZE) {
+            var batch = ranked.subList(start, Math.min(start + MEMBERSHIP_BATCH_SIZE, ranked.size()));
+            cards.addAll(store.facetCandidates(query.sequence(), query.topic(), batch, limit));
+        }
+        return cards;
+    }
+
+    private List<McpSearchCandidates.Item> summaries(List<FacetCard> ordered) {
+        if (ordered.isEmpty()) return List.of();
+        return summariesTimer.record(() -> {
+            var rows = store.summaries(ordered.stream().map(FacetCard::versionId).toList());
+            var byVersion = rows.stream().collect(Collectors.toMap(Card::versionId, Function.identity()));
+            return ordered.stream().map(card -> byVersion.get(card.versionId())).map(McpSearchCandidates::item).toList();
+        });
+    }
+
+    private Map<Long, List<FacetValue>> values(long sequence, List<FacetCard> cards) {
         var byVersion = new HashMap<Long, List<FacetValue>>();
         if (cards.isEmpty()) return byVersion;
         // 已授权的版本数及返回行数均有上限。同一条语句计算分面，减少连接往返与重复来源扫描。
-        var rows = store.facetValues(sequence, cards.stream().map(Card::versionId).toList(), MAX_FACET_ROWS + 1);
+        var rows = store.facetValues(sequence, cards.stream().map(FacetCard::versionId).toList(), MAX_FACET_ROWS + 1);
         if (rows.size() > MAX_FACET_ROWS) throw limit();
         for (var row : rows) byVersion.computeIfAbsent(row.versionId(), ignored -> new ArrayList<>()).add(row);
         return byVersion;
     }
 
-    private Selection matches(List<Card> cards, Map<Long, List<FacetValue>> byVersion, Map<String, List<String>> filters,
-                              List<ExactKnowledge> ranked, Integer offset) {
-        var items = new ArrayList<Card>();
+    private Matches matches(List<FacetCard> cards, Map<Long, List<FacetValue>> byVersion, Map<String, List<String>> filters) {
+        var items = new ArrayList<FacetCard>();
         var counts = new HashMap<String, Map<String, Bucket>>();
         for (var card : cards) {
             var values = facets(card, byVersion.getOrDefault(card.versionId(), List.of()));
@@ -73,28 +135,19 @@ public class ReadSearchFacets {
         }
         var facets = SearchFacets.DIMENSIONS.stream().filter(counts::containsKey)
                 .map(dimension -> new Facet(dimension, List.copyOf(counts.get(dimension).values()))).toList();
-        if (offset == null) {
-            return new Selection(items.stream().map(McpSearchCandidates::item).toList(), facets, null);
-        }
-        // 分批 SQL 返回顺序不决定排名。空关键词则沿用清单的稳定顺序。
-        var ordered = ranked.isEmpty() ? items : order(items, ranked);
-        // 完整引用供 Search 绑定续页签名。每页仅交付本页摘要，避免把已核的整份结果集反复序列化。
-        int start = Math.min(offset, ordered.size());
-        int end = Math.min(start + SearchFacets.PAGE_SIZE, ordered.size());
-        return new Selection(ordered.subList(start, end).stream().map(McpSearchCandidates::item).toList(), facets,
-                ordered.stream().map(ReadSearchFacets::ref).toList());
+        return new Matches(items, facets);
     }
 
-    private static List<Card> order(List<Card> items, List<ExactKnowledge> ranked) {
-        var byReference = new HashMap<Ref, Card>();
+    private static List<FacetCard> order(List<FacetCard> items, List<ExactKnowledge> ranked) {
+        var byReference = new HashMap<Ref, FacetCard>();
         items.forEach(card -> byReference.put(ref(card), card));
         return ranked.stream().map(ref -> byReference.get(new Ref(ref.knowledgeId(), ref.version())))
                 .filter(Objects::nonNull).toList();
     }
 
-    private static Ref ref(Card card) { return new Ref(card.id(), card.version()); }
+    private static Ref ref(FacetCard card) { return new Ref(card.id(), card.version()); }
 
-    private static Map<String, Map<String, String>> facets(Card card, List<FacetValue> rows) {
+    private static Map<String, Map<String, String>> facets(FacetCard card, List<FacetValue> rows) {
         var values = rows.stream().collect(Collectors.groupingBy(FacetValue::dimension,
                 Collectors.toMap(FacetValue::code, FacetValue::label, ReadSearchFacets::firstLabel)));
         values.put(SearchFacets.TYPE, Map.of(card.type(), card.type()));
@@ -110,4 +163,7 @@ public class ReadSearchFacets {
     private static BusinessException limit() { return new BusinessException(SearchFacetErrorCode.LIMIT); }
 
     public record Selection(List<McpSearchCandidates.Item> items, List<Facet> facets, List<Ref> order) {}
+    private record Matches(List<FacetCard> items, List<Facet> facets) {}
+    private record FacetQuery(long epoch, long sequence, String topic, boolean browse, List<ExactKnowledge> ranked,
+                              Map<String, List<String>> filters) {}
 }

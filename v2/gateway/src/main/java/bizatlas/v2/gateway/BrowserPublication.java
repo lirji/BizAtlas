@@ -117,9 +117,11 @@ class BrowserPublication {
     /** 从同一精确发行读取已授权的术语和当前可读的知识引用。 */
     @GetMapping("/releases/{sequence}/terms")
     Mono<Void> terms(@PathVariable String sequence, @RequestParam(required = false) String q,
+                     @RequestParam(defaultValue = "false") boolean mentions,
                      ServerWebExchange exchange, OAuth2AuthenticationToken user) {
         return forward(exchange, user, authorityGet(builder -> {
             var path = builder.path(ROOT + "/{sequence}/terms");
+            if (mentions) path.queryParam("mentions", true);
             return q == null ? path.build(sequence) : path.queryParam("q", "{q}").build(sequence, q);
         }));
     }
