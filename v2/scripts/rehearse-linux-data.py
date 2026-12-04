@@ -1,0 +1,510 @@
+"""Restore, compare and rehearse data transfer in the isolated Linux acceptance project."""
+
+import argparse
+import gzip
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import secrets
+import stat
+import subprocess
+import sys
+import tempfile
+import time
+
+
+V2 = Path(__file__).resolve().parents[1]
+PROJECT = re.compile(r"bizatlas-v2-acceptance(?:-[a-z0-9]+)*")
+IDENTIFIER = re.compile(r"[a-z][a-z_0-9]{0,63}")
+SHA256 = re.compile(r"[0-9a-f]{64}")
+SOURCE = "bizatlas_v2_r81_source"
+CUTOFF = "bizatlas_v2_r81_cutoff"
+FIXTURE = "bizatlas_v2_r81_fixture"
+ROLLBACK = "bizatlas_v2_r81_rollback"
+AUTHORITY = "bizatlas_v2_governance_sandbox_acceptance"
+PLANNING = "bizatlas_v2_planning_write_acceptance"
+PRODUCTION = "bizatlas_v2_production_write_acceptance"
+ASSISTANT = "bizatlas_v2_assistant_history_write_acceptance"
+LIVE = (AUTHORITY, PLANNING, PRODUCTION, ASSISTANT, "bizatlas_v2_catalog",
+        "bizatlas_v2_reconciliation_acceptance", "bizatlas_v2_keycloak", "bizatlas_v2_xxl_job")
+INFRA = frozenset({"mysql", "redis", "elasticsearch", "neo4j", "rocketmq-nameserver", "rocketmq",
+                   "nacos", "minio", "otel", "prometheus", "grafana", "loki", "tempo"})
+IDENTITY = ("account", "workspace", "workspace_grant", "policy_clock")
+REFERENCE = ("taxonomy_version", "collection_version", "knowledge_item", "knowledge_version", "release_manifest",
+             "release_card", "release_collection", "release_head")
+DRAFT = ("knowledge_draft", "draft_illustration")
+PLANNING_WRITES = ("project", "project_snapshot")
+PRODUCTION_WRITES = (*DRAFT, "content_task", "import_batch", "import_entry")
+ASSISTANT_WRITES = ("assistant_session", "assistant_turn")
+R81 = {
+    AUTHORITY: (*IDENTITY, *REFERENCE, *DRAFT, "audit_event", "collection_entry", "editor_review", "evidence_link",
+                "governance_record", "knowledge_claim", "relation_version", "release_relation", "search_document",
+                "source_record", "taxonomy_term", "term_alias", "version_facet"),
+    PLANNING: (*IDENTITY, *REFERENCE, *PLANNING_WRITES),
+    PRODUCTION: (*IDENTITY, *REFERENCE, *PRODUCTION_WRITES, "audit_event"),
+    ASSISTANT: ASSISTANT_WRITES,
+}
+REVERSE = {PLANNING: PLANNING_WRITES, PRODUCTION: (*PRODUCTION_WRITES, "audit_event"), ASSISTANT: ASSISTANT_WRITES}
+SHAPE = set().union(*R81.values(), {"flyway_schema_history"})
+CREATE_TABLE = re.compile(rb"^CREATE TABLE `([a-zA-Z0-9_]+)` ")
+INSERT_ROW = re.compile(rb"^INSERT INTO `([a-zA-Z0-9_]+)` VALUES ")
+MAX_SQL_BYTES = 32 * 1024**3
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def ident(value):
+    require(IDENTIFIER.fullmatch(value), f"不支持的数据库标识 {value}")
+    return f"`{value}`"
+
+
+def table_ref(schema, table):
+    return f"{ident(schema)}.{ident(table)}"
+
+
+def run(command, label, *, data=None, stream=None, env=None, output=None, timeout=1800):
+    response = subprocess.run(command, input=data, stdin=stream, stdout=output or subprocess.PIPE,
+                              stderr=subprocess.PIPE, timeout=timeout, env=env, check=False)
+    code = re.search(rb"ERROR (\d+)(?: \([A-Z0-9]+\))?(?: at line (\d+))?", response.stderr)
+    sql_error = "" if code is None else "，MySQL " + code[0].decode()
+    require(response.returncode == 0, f"{label} 失败（退出码 {response.returncode}{sql_error}）")
+    return response.stdout
+
+
+def docker(*args):
+    return run(["docker", *args], "Docker 实例核对", timeout=60).decode()
+
+
+class Mysql:
+    """只通过 Compose 标签定位本机容器，业务写入前要求专用应用已停写。"""
+
+    def __init__(self, project):
+        require(PROJECT.fullmatch(project), "仅支持 bizatlas-v2-acceptance 命名空间")
+        context = docker("context", "show").strip()
+        host = json.loads(docker("context", "inspect", context))[0]["Endpoints"]["docker"]["Host"]
+        require(host.startswith("unix://") and os.environ.get("DOCKER_HOST", host).startswith("unix://"),
+                "只允许本机 Docker Unix socket")
+        ids = self.project_containers(project)
+        require(ids, "未找到专用项目容器")
+        containers = json.loads(docker("inspect", *ids))
+        databases = [item for item in containers if item["Config"]["Labels"].get("com.docker.compose.service") == "mysql"]
+        require(len(databases) == 1, "专用项目必须只有一个 MySQL 容器")
+        instance = databases[0]
+        require(instance["State"]["Status"] == "running" and not instance["HostConfig"]["Privileged"],
+                "专用 MySQL 未运行或使用特权模式")
+        mounts = [item for item in instance["Mounts"] if item["Destination"] == "/var/lib/mysql"]
+        require(len(mounts) == 1 and mounts[0]["Type"] == "volume", "MySQL 数据须使用专用命名卷")
+        volume = json.loads(docker("volume", "inspect", mounts[0]["Name"]))[0]
+        require((volume.get("Labels") or {}).get("com.docker.compose.project") == project, "MySQL 数据卷归属不符")
+        networks = instance["NetworkSettings"]["Networks"]
+        require(len(networks) == 1, "MySQL 必须只连接一个专用网络")
+        network = json.loads(docker("network", "inspect", next(iter(networks))))[0]
+        require((network.get("Labels") or {}).get("com.docker.compose.project") == project, "MySQL 网络归属不符")
+        network_members = set((network.get("Containers") or {}).keys())
+        require(network_members <= {item["Id"] for item in containers}, "MySQL 网络存在项目外容器")
+        require(all(binding["HostIp"] == "127.0.0.1" and binding["HostPort"] != "15173"
+                    for bindings in instance["NetworkSettings"]["Ports"].values() for binding in (bindings or ())),
+                "MySQL 的所有对外映射须使用隔离回环端口")
+        self.project = project
+        self.container = instance["Id"]
+        self.column_catalog = {}
+        self.assert_quiet()
+
+    @staticmethod
+    def project_containers(project):
+        return docker("ps", "-aq", "--filter", f"label=com.docker.compose.project={project}").splitlines()
+
+    def assert_quiet(self):
+        containers = json.loads(docker("inspect", *self.project_containers(self.project)))
+        active = {item["Config"]["Labels"].get("com.docker.compose.service") for item in containers
+                  if item["State"]["Status"] in {"running", "restarting"}}
+        require(active <= INFRA, f"先按验收工具停写，仍活跃的服务 {sorted(active - INFRA, key=str)}")
+
+    def command(self, binary, args, user=None):
+        options = ["docker", "exec", "-i"]
+        if user:
+            return [*options, "-e", "MYSQL_PWD", self.container, binary, "--protocol=socket", "--user=" + user, *args]
+        return [*options, self.container, "sh", "-ec", 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" exec "$@"',
+                "rehearsal", binary, "--protocol=socket", "--user=root", *args]
+
+    def sql(self, statement):
+        return run(self.command("mysql", ["--batch", "--raw", "--skip-column-names"]), "专用 MySQL SQL",
+                   data=statement.encode()).decode().splitlines()
+
+    def empty(self, schema, create=False):
+        exists = self.sql(f"SELECT COUNT(*) FROM information_schema.schemata WHERE schema_name='{schema}'")
+        require(exists[0] in ("0", "1"), "无法确定库状态")
+        if exists[0] == "0":
+            require(create, f"预检尚未创建专用库 {schema}")
+            self.sql(f"CREATE DATABASE {ident(schema)} CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_as_cs")
+        count = self.sql(f"SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='{schema}'")
+        require(count == ["0"], f"{schema} 已有表，需使用新项目或保留已有证据")
+
+    def dump(self, schema, table_names, stream, *, extended=False):
+        args = ["--single-transaction", "--quick", "--skip-comments", "--skip-dump-date", "--skip-add-drop-table",
+                "--skip-lock-tables", "--set-gtid-purged=OFF", "--no-tablespaces", "--hex-blob",
+                "--skip-triggers", "--extended-insert" if extended else "--skip-extended-insert", schema, *table_names]
+        run(self.command("mysqldump", args), f"导出 {schema}", output=stream)
+
+    def load(self, schema, stream):
+        # 导入凭据仅能访问目标库。即使文件含跨库 SQL，也无法修改其他域。
+        user = "accept_" + secrets.token_hex(7)
+        password = secrets.token_hex(24)
+        self.sql(f"CREATE USER '{user}'@'localhost' IDENTIFIED BY '{password}'; "
+                 f"GRANT ALL ON {ident(schema)}.* TO '{user}'@'localhost'")
+        try:
+            run(self.command("mysql", ["--binary-mode", schema], user=user), f"恢复 {schema}", stream=stream,
+                env={**os.environ, "MYSQL_PWD": password})
+        finally:
+            self.sql(f"DROP USER '{user}'@'localhost'")
+            self.column_catalog.pop(schema, None)
+
+    def migrations(self, schema, paths):
+        for path in paths:
+            with path.open("rb") as stream:
+                self.load(schema, stream)
+
+    def columns(self, schema, table):
+        if schema not in self.column_catalog:
+            rows = self.sql("SELECT table_name, column_name, column_key FROM information_schema.columns "
+                            f"WHERE table_schema='{schema}' ORDER BY table_name, ordinal_position")
+            catalog = {}
+            for row in rows:
+                name, column, kind = row.split("\t")
+                catalog.setdefault(name, {})[column] = kind
+            self.column_catalog[schema] = catalog
+        columns = self.column_catalog[schema].get(table)
+        require(columns, f"{schema}.{table} 缺少物理结构")
+        return columns
+
+    def foreign_key_checks(self, schema):
+        rows = self.sql("SELECT table_name, constraint_name, column_name, referenced_table_schema, "
+                        "referenced_table_name, referenced_column_name FROM information_schema.key_column_usage "
+                        f"WHERE table_schema='{schema}' AND referenced_table_name IS NOT NULL "
+                        "ORDER BY table_name, constraint_name, ordinal_position")
+        constraints = {}
+        for row in rows:
+            child, constraint, child_col, parent_schema, parent, parent_col = row.split("\t")
+            require(parent_schema == schema, "出现未登记的跨域外键")
+            constraints.setdefault((child, constraint, parent), []).append((child_col, parent_col))
+        checks = []
+        for (child, _, parent), pairs in constraints.items():
+            present = " AND ".join(f"c.{ident(child_col)} IS NOT NULL" for child_col, _ in pairs)
+            related = " AND ".join(f"p.{ident(parent_col)}=c.{ident(child_col)}" for child_col, parent_col in pairs)
+            checks.append(f"NOT EXISTS(SELECT 1 FROM {table_ref(schema, child)} c WHERE {present} "
+                          f"AND NOT EXISTS(SELECT 1 FROM {table_ref(schema, parent)} p WHERE {related}))")
+        return checks
+
+
+def sha(path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def dump_digest(stream):
+    tables = {}
+    ddl = None
+    for line in stream:
+        declaration = CREATE_TABLE.match(line)
+        if declaration:
+            name = declaration[1].decode()
+            require(name not in tables, f"备份重复声明表 {name}")
+            ddl = hashlib.sha256()
+            tables[name] = ddl, []
+        if ddl is not None:
+            ddl.update(line)
+            if line.rstrip().endswith(b";"):
+                ddl = None
+            continue
+        insert = INSERT_ROW.match(line)
+        if insert:
+            name = insert[1].decode()
+            require(name in tables, f"缺少表 {name} 的建表语句")
+            tables[name][1].append(hashlib.sha256(line[insert.end():]).digest())
+    require(tables and ddl is None, "备份缺少完整表结构")
+    return {name: {"ddlSha256": ddl_hash.hexdigest(), "insertStatements": len(rows),
+                   "rowMultisetSha256": hashlib.sha256(b"".join(sorted(rows))).hexdigest()}
+            for name, (ddl_hash, rows) in sorted(tables.items())}
+
+
+def transfer_dump(db, schema, names, destination):
+    with tempfile.TemporaryFile() as raw:
+        db.dump(schema, names, raw, extended=True)
+        raw.seek(0)
+        db.load(destination, raw)
+
+
+def import_archive(db, schema, archive, digest, *, source=False):
+    require(archive.is_file() and not archive.is_symlink(), "导入件需要为本机普通文件")
+    require(SHA256.fullmatch(digest) and sha(archive) == digest, "备份 SHA-256 与封存摘要不符")
+    with gzip.open(archive, "rb") as compressed, tempfile.TemporaryFile() as raw:
+        size = 0
+        while chunk := compressed.read(2**20):
+            size += len(chunk)
+            require(size <= MAX_SQL_BYTES, "解压后的备份超过单库 32 GiB 预算")
+            raw.write(chunk)
+        raw.seek(0)
+        baseline = dump_digest(raw)
+        if source:
+            require(set(baseline) == SHAPE, "R81 源备份的 35 表与登记的分域映射不一致")
+        raw.seek(0)
+        db.load(schema, raw)
+    if source:
+        heads = db.sql(f"SELECT m.sequence_no FROM {table_ref(schema, 'workspace')} w "
+                       f"JOIN {table_ref(schema, 'release_head')} h ON h.workspace_id=w.id "
+                       f"JOIN {table_ref(schema, 'release_manifest')} m ON m.id=h.manifest_id "
+                       "WHERE m.workspace_id=w.id AND m.channel=h.channel "
+                       "AND w.workspace_key='reference' AND h.channel='EXPLORE'")
+        require(heads == ["81"], "源备份缺少冻结的参考空间 R81 探索发行")
+    return baseline
+
+
+def match(source_alias, target_alias, columns, *, exact=False):
+    prefix = "BINARY " if exact else ""
+    return " AND ".join(f"{prefix}{source_alias}.{ident(column)} <=> {prefix}{target_alias}.{ident(column)}"
+                        for column in columns)
+
+
+def change_set(db, before, after, target, table, direction):
+    before_cols = db.columns(before, table)
+    after_cols = db.columns(after, table)
+    target_cols = db.columns(target, table)
+    columns = set(before_cols) & set(after_cols) & set(target_cols)
+    cols = [column for column in before_cols if column in columns]
+    key = [column for column in cols if before_cols[column] == "PRI"]
+    require(key and set(key) == {c for c, kind in after_cols.items() if kind == "PRI"}
+            == {c for c, kind in target_cols.items() if kind == "PRI"}, f"{table} 的主键映射不一致")
+    require(set(before_cols) <= columns, f"{table} 存在未支持的 V1 列映射")
+    dst, old, new = [table_ref(schema, table) for schema in (target, before, after)]
+    def equivalent(left, right):
+        equality = f"{match('l', 'r', key)} AND {match('l', 'r', cols, exact=True)}"
+        return (f"NOT EXISTS(SELECT 1 FROM {left} l WHERE NOT EXISTS(SELECT 1 FROM {right} r WHERE {equality}))"
+                f" AND NOT EXISTS(SELECT 1 FROM {right} r WHERE NOT EXISTS(SELECT 1 FROM {left} l WHERE {equality}))")
+    nonkey = [column for column in cols if column not in key]
+    target_key = match("t", "n", key)
+    statements = [f"DELETE t FROM {dst} t WHERE NOT EXISTS(SELECT 1 FROM {new} n WHERE {target_key})"]
+    if nonkey:
+        setters = ",".join(f"t.{ident(column)}=n.{ident(column)}" for column in nonkey)
+        statements.append(f"UPDATE {dst} t JOIN {new} n ON {target_key} SET {setters} "
+                          f"WHERE NOT ({match('t', 'n', nonkey, exact=True)})")
+    names = ",".join(map(ident, cols))
+    statements.append(f"INSERT INTO {dst} ({names}) SELECT {names} FROM {new} n "
+                      f"WHERE NOT EXISTS(SELECT 1 FROM {dst} t WHERE {target_key})")
+    checks = [equivalent(dst, new)]
+    if direction == "reverse" and table == "assistant_turn":
+        checks.append(f"NOT EXISTS(SELECT 1 FROM {new} WHERE answer_format <> 'V1')")
+    return equivalent(dst, old), checks, statements
+
+
+def apply_changes(db, changes, *, schemas=(), schema=SOURCE):
+    prefix = [f"USE {ident(schema)}",
+              "CREATE TEMPORARY TABLE change_guard (valid BOOL COMMENT '当前事务对账断言' CHECK(valid=1)) "
+              "ENGINE=InnoDB COMMENT='隔离迁移事务断言'", "START TRANSACTION"]
+    baseline_checks = [f"INSERT INTO change_guard VALUES (({old}) OR ({checks[0]}))" for old, checks, _ in changes]
+    invariants = [check for target in schemas for check in db.foreign_key_checks(target)]
+    final_checks = [f"INSERT INTO change_guard VALUES ({check})"
+                    for check in [*(item for _, checks, _ in changes for item in checks), *invariants]]
+    writes = [f"{statement}; SELECT ROW_COUNT()" for _, _, statements in changes for statement in statements]
+    result = db.sql(";\n".join([*prefix, *baseline_checks, "SET FOREIGN_KEY_CHECKS=0", *writes,
+                                "SET FOREIGN_KEY_CHECKS=1", *final_checks, "COMMIT"]))
+    return {"affectedRows": sum(map(int, result)), "verifiedTables": len(changes)}
+
+
+def migrate_r81(db, args):
+    db.empty(SOURCE, create=True)
+    for schema in R81:
+        db.empty(schema)
+    import_archive(db, SOURCE, args.dump, args.sha256, source=True)
+    authority_sql = V2 / "knowledge-authority/migrations"
+    for schema, tables in R81.items():
+        if schema == ASSISTANT:
+            db.migrations(ASSISTANT, sorted((V2 / "assistant-service/migrations").glob("V*.sql")))
+            for table in ASSISTANT_WRITES:
+                cols = ",".join(map(ident, db.columns(SOURCE, table)))
+                db.sql(f"INSERT INTO {table_ref(ASSISTANT, table)} ({cols}) SELECT {cols} FROM {table_ref(SOURCE, table)}")
+            continue
+        transfer_dump(db, SOURCE, tables, schema)
+        if schema == AUTHORITY:
+            db.migrations(schema, sorted(authority_sql.glob("V*.sql")))
+        else:
+            db.migrations(schema, [authority_sql / "V001__external_identity.sql"])
+        if schema == PRODUCTION:
+            # R81 已有导入和任务表，只增加两项生产工作稿兼容迁移。
+            db.migrations(schema, sorted((V2 / "production-service/migrations").glob("V00[12]__*.sql")))
+    changes = [change_set(db, SOURCE, SOURCE, schema, table, "forward")
+               for schema, tables in R81.items() for table in tables]
+    checks = [items[0] for _, items, _ in changes]
+    checks.extend(check for schema in R81 for check in db.foreign_key_checks(schema))
+    require(db.sql(";\n".join(f"SELECT {check}" for check in checks)) == ["1"] * len(checks),
+            "分域初始快照逐表对账或外键校验失败")
+    return {"sourceSha256": args.sha256, "scope": "R81 分域初始快照",
+            "domainTables": {schema: len(names) for schema, names in R81.items()}, "verifiedTables": len(changes)}
+
+
+
+def make_cutoff_fixture(db, args):
+    """在 R81 冻结副本中构造新增、更新和删除，并将完整截止点打包。"""
+    require(not args.archive.exists(), "构拟截止文件已存在，不能覆盖")
+    db.empty(FIXTURE, create=True)
+    transfer_dump(db, SOURCE, sorted(SHAPE), FIXTURE)
+    project = table_ref(FIXTURE, "project")
+    task = table_ref(FIXTURE, "content_task")
+    session = table_ref(FIXTURE, "assistant_session")
+    targets = db.sql(f"SELECT MIN(id) FROM {task}; SELECT MIN(id) FROM {session}; SELECT MIN(id) FROM {project}")
+    require(len(targets) == 3 and "NULL" not in targets, "冻结快照缺少构拟增量所需的既有记录")
+    counts = db.sql(f"START TRANSACTION; INSERT INTO {project} "
+                    "(workspace_id,owner_id,project_key,title,release_sequence,created_at) "
+                    "SELECT workspace_id,owner_id,'linux-acceptance-fixture','隔离验收构拟项目',release_sequence,UTC_TIMESTAMP(6) "
+                    f"FROM {table_ref(SOURCE, 'project')} ORDER BY id LIMIT 1; SELECT ROW_COUNT(); "
+                    f"UPDATE {session} SET label='隔离验收构拟会话' ORDER BY id LIMIT 1; SELECT ROW_COUNT(); "
+                    f"DELETE FROM {task} ORDER BY id LIMIT 1; SELECT ROW_COUNT(); COMMIT")
+    require(counts == ["1", "1", "1"], "构拟快照的新增、更新或删除未各提交一条")
+    with tempfile.TemporaryFile() as raw:
+        db.dump(FIXTURE, (), raw, extended=True)
+        raw.seek(0)
+        with args.archive.open("xb") as output, gzip.GzipFile(fileobj=output, mode="wb", mtime=0) as archive:
+            while chunk := raw.read(2**20):
+                archive.write(chunk)
+    return {"scope": "构拟 R81 截止快照", "cutoffSha256": sha(args.archive),
+            "changes": {"planningInsert": 1, "assistantUpdate": 1, "productionDelete": 1}}
+
+def catch_up(db, args):
+    require(SHA256.fullmatch(args.sha256), "截止快照需要摘要")
+    seal = table_ref(CUTOFF, "acceptance_snapshot")
+    sealed = db.sql("SELECT COUNT(*) FROM information_schema.tables "
+                    f"WHERE table_schema='{CUTOFF}' AND table_name='acceptance_snapshot'")
+    if sealed == ["0"]:
+        db.empty(CUTOFF, create=True)
+        import_archive(db, CUTOFF, args.dump, args.sha256, source=True)
+        db.sql(f"CREATE TABLE {seal} (digest CHAR(64) CHARACTER SET ascii PRIMARY KEY "
+               "COMMENT '封存的截止快照 SHA-256') ENGINE=InnoDB COMMENT='隔离增量截止点' ; "
+               f"INSERT INTO {seal} VALUES ('{args.sha256}')")
+    else:
+        require(db.sql(f"SELECT digest FROM {seal}") == [args.sha256], "已登记另一截止快照，禁止覆盖")
+    for schema in (AUTHORITY, PLANNING, PRODUCTION):
+        require(db.sql(f"SELECT COUNT(*) FROM {table_ref(schema, 'external_identity_binding')}") == ["0"],
+                "V1 截止快照必须在加载 V2 身份绑定前追平")
+    require(db.sql(f"SELECT COUNT(*) FROM {table_ref(AUTHORITY, 'governance_outbox')}") == ["0"], "已有 V2 发行写入")
+    require(db.sql(f"SELECT COUNT(*) FROM {table_ref(ASSISTANT, 'assistant_turn_request')}") == ["0"], "已有 V2 助手运行回执")
+    require(db.sql(f"SELECT COUNT(*) FROM {table_ref(PRODUCTION, 'draft_illustration')} WHERE superseded_by IS NOT NULL")
+            == ["0"], "V2 已有素材替换，无法安全套用 V1 截止快照")
+    require(db.sql(f"SELECT COUNT(*) FROM {table_ref(PRODUCTION, 'knowledge_draft')} WHERE authority_base_id IS NOT NULL")
+            == ["0"], "V2 已有工作稿使用新治理基准")
+    changes = [change_set(db, SOURCE, CUTOFF, schema, table, "forward")
+               for schema, tables in R81.items() for table in tables]
+    return {"scope": "V1 截止快照至 V2 分域增量", "cutoffSha256": args.sha256, **apply_changes(db, changes, schemas=R81)}
+
+
+def reverse(db, _args):
+    for table in ("governance_outbox", "governance_replay", "governance_outbox_recovery"):
+        require(db.sql(f"SELECT COUNT(*) FROM {table_ref(AUTHORITY, table)}") == ["0"], "V2 已有需另行补偿的治理写入")
+    require(db.sql(f"SELECT COUNT(*) FROM {table_ref(PRODUCTION, 'knowledge_draft')} WHERE authority_base_id IS NOT NULL")
+            == ["0"], "V2 工作稿依赖 V1 无法表示的精确基准")
+    require(db.sql(f"SELECT COUNT(*) FROM {table_ref(PRODUCTION, 'draft_illustration')} WHERE superseded_by IS NOT NULL")
+            == ["0"], "V2 已有需另行补偿的素材替换")
+    require(db.sql(f"SELECT COUNT(*) FROM {table_ref(ASSISTANT, 'assistant_turn')} WHERE answer_format <> 'V1'")
+            == ["0"], "V2 私有回合格式需要独立补偿，已保留原库")
+    checks = [(owner, table, change_set(db, CUTOFF, CUTOFF, owner, table, "forward")[0])
+              for owner, all_tables in R81.items() for table in sorted(set(all_tables) - set(REVERSE.get(owner, ())))]
+    outcomes = db.sql(";\n".join(f"SELECT {check}" for _, _, check in checks))
+    for (owner, table, _), verified in zip(checks, outcomes, strict=True):
+        require(verified == "1", f"{owner}.{table} 有未映射业务写入，需另行补偿")
+    db.empty(ROLLBACK, create=True)
+    transfer_dump(db, CUTOFF, sorted(SHAPE), ROLLBACK)
+    changes = [change_set(db, CUTOFF, schema, ROLLBACK, table, "reverse")
+               for schema, tables in REVERSE.items() for table in tables]
+    return {"scope": "隔离回退库中的 V1 可表示业务写入", "rollbackSchema": ROLLBACK,
+            **apply_changes(db, changes, schema=CUTOFF, schemas=(ROLLBACK,)), "formalWriteHandoff": False}
+
+
+def backup(db, args):
+    args.bundle.mkdir(mode=0o700)
+    manifest = {}
+    for schema in LIVE:
+        with tempfile.TemporaryFile() as raw:
+            db.dump(schema, (), raw)
+            raw.seek(0)
+            tables = dump_digest(raw)
+            raw.seek(0)
+            target = args.bundle / f"{schema}.sql.gz"
+            with gzip.open(target, "wb") as archive:
+                while chunk := raw.read(2**20):
+                    archive.write(chunk)
+        manifest[schema] = {"sha256": sha(target), "tables": tables}
+    path = args.bundle / "manifest.json"
+    path.write_text(json.dumps(manifest, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+    return {"scope": "已停写的八个 V2 数据库", "schemas": list(LIVE), "manifestSha256": sha(path)}
+
+
+def restore(db, args):
+    path = args.bundle / "manifest.json"
+    require(path.is_file() and not path.is_symlink() and sha(path) == args.manifest_sha256, "备份清单摘要不符")
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    require(set(manifest) == set(LIVE), "恢复清单没有完整覆盖八个 V2 数据库")
+    for schema in LIVE:
+        db.empty(schema)
+    for schema, expected in manifest.items():
+        require(sha(args.bundle / f"{schema}.sql.gz") == expected["sha256"], f"备份分片不匹配 {schema}")
+    for schema, expected in manifest.items():
+        imported = import_archive(db, schema, args.bundle / f"{schema}.sql.gz", expected["sha256"])
+        with tempfile.TemporaryFile() as raw:
+            db.dump(schema, (), raw)
+            raw.seek(0)
+            actual = dump_digest(raw)
+        require(imported == expected["tables"] == actual, f"恢复后逐表摘要不符 {schema}")
+    return {"scope": "静止状态下的八个 V2 数据库逐表恢复", "schemas": list(LIVE),
+            "databaseRpoRows": 0, "manifestSha256": args.manifest_sha256}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--project", required=True)
+    parser.add_argument("--output", required=True, type=Path)
+    actions = parser.add_subparsers(dest="action", required=True)
+    for action, handler in (("init-r81", migrate_r81), ("catch-up", catch_up)):
+        command = actions.add_parser(action)
+        command.add_argument("--dump", required=True, type=Path)
+        command.add_argument("--sha256", required=True)
+        command.set_defaults(handler=handler)
+    command = actions.add_parser("make-cutoff-fixture")
+    command.add_argument("--archive", required=True, type=Path)
+    command.set_defaults(handler=make_cutoff_fixture)
+    actions.add_parser("reverse").set_defaults(handler=reverse)
+    command = actions.add_parser("backup")
+    command.add_argument("--bundle", required=True, type=Path)
+    command.set_defaults(handler=backup)
+    command = actions.add_parser("restore")
+    command.add_argument("--bundle", required=True, type=Path)
+    command.add_argument("--manifest-sha256", required=True)
+    command.set_defaults(handler=restore)
+    args = parser.parse_args()
+    os.umask(0o077)
+    start = time.monotonic()
+    try:
+        descriptor = os.open(args.output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, stat.S_IRUSR | stat.S_IWUSR)
+    except OSError as error:
+        print(f"无法创建受限回执 · {error}", file=sys.stderr)
+        return 1
+    with os.fdopen(descriptor, "w") as output:
+        receipt = {"project": args.project, "action": args.action}
+        try:
+            db = Mysql(args.project)
+            receipt.update(args.handler(db, args))
+            db.assert_quiet()
+            receipt["status"] = "pass"
+        except (OSError, ValueError, subprocess.TimeoutExpired, KeyError) as error:
+            receipt.update(status="failed", error=str(error))
+            print(f"数据预演受阻 · {error}", file=sys.stderr)
+        receipt["elapsedSeconds"] = round(time.monotonic() - start, 3)
+        json.dump(receipt, output, ensure_ascii=False, indent=2)
+        output.write("\n")
+    return int(receipt["status"] != "pass")
+
+
+if __name__ == "__main__":
+    sys.exit(main())

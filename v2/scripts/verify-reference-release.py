@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+from uuid import uuid4
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
@@ -17,6 +18,9 @@ MAX_ASSET_BYTES = 8 * 1024 * 1024
 SHA256 = re.compile(r"[a-f0-9]{64}")
 KNOWLEDGE_ID = re.compile(r"[a-z][a-z0-9-]*(?:\.[a-z][a-z0-9-]*)+")
 ASSET_ID = re.compile(r"[a-z][a-z0-9-]{1,60}-v[1-9][0-9]{0,3}")
+ACCEPTANCE_PROJECT = re.compile(r"bizatlas-v2-acceptance(?:-[a-z0-9]+)*")
+MOUNTED_INPUT = {"projection-reconciliation": "/run/bizatlas/catalog.json", "graph": "/run/bizatlas/graph.json",
+                 "resource": "/run/bizatlas/media/manifest.json"}
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -45,6 +49,72 @@ def projection(module, action, path):
                               check=False, capture_output=True, timeout=25)
     require(response.returncode == 0, f"{module} 无法读取实际投影")
     return json.loads(response.stdout)
+
+
+def docker(*args, timeout=25):
+    response = subprocess.run(["docker", *args], check=False, capture_output=True, timeout=timeout)
+    require(response.returncode == 0, f"隔离 Docker {args[0]} 操作失败")
+    return response.stdout
+
+
+class AcceptanceProjections:
+    """定位样本所在项目的在线制品，复用容器凭据及冻结输入。"""
+
+    def __init__(self, name, gateway):
+        require(ACCEPTANCE_PROJECT.fullmatch(name), "只允许 BizAtlas 独立验收项目")
+        context = docker("context", "show").decode().strip()
+        host = json.loads(docker("context", "inspect", context))[0]["Endpoints"]["docker"]["Host"]
+        require(host.startswith("unix://") and os.environ.get("DOCKER_HOST", host).startswith("unix://"),
+                "只允许本机 Docker Unix socket")
+        ids = docker("ps", "-q", "--filter", f"label=com.docker.compose.project={name}").splitlines()
+        require(ids, "独立验收项目未运行")
+        instances = json.loads(docker("inspect", *(item.decode() for item in ids)))
+        self.instances = {}
+        gateway_ports = [binding for item in instances
+                         if item["Config"]["Labels"].get("com.docker.compose.service") == "gateway"
+                         for bindings in item["NetworkSettings"]["Ports"].values() for binding in (bindings or ())]
+        port = urlsplit(gateway).port
+        require(port != 15173 and any(binding["HostIp"] == "127.0.0.1" and int(binding["HostPort"]) == port
+                                      for binding in gateway_ports), "网关必须是该项目的回环容器入口")
+        for service in MOUNTED_INPUT:
+            matches = [item for item in instances if item["Config"]["Labels"].get("com.docker.compose.service") == service]
+            require(len(matches) == 1 and not matches[0]["HostConfig"]["Privileged"], f"找不到专用容器 {service}")
+            self.instances[service] = matches[0]["Id"]
+
+    def invoke(self, service, action, *arguments):
+        container = self.instances[service]
+        return json.loads(docker("exec", container, "java", "-jar", "/opt/bizatlas/service.jar", action,
+                                 MOUNTED_INPUT[service], *arguments, timeout=180))
+
+    def projection(self, service, action, digest):
+        output = docker("exec", self.instances[service], "sha256sum", MOUNTED_INPUT[service]).decode()
+        require(output.split()[0] == digest, f"挂载的 {service} 快照摘要不符")
+        return self.invoke(service, action)
+
+    def resources(self, digest, destination, assets, byte_count):
+        source = MOUNTED_INPUT["resource"]
+        container = self.instances["resource"]
+        receipt = self.invoke("resource", "verify-manifest", digest)
+        digests = {item["sha256"] for item in assets}
+        require(receipt["manifestSha256"] == digest and receipt["objects"] == len(digests)
+                and receipt["bytes"] == byte_count, "对象存储整批回读与精确发行清单不符")
+        if destination is None:
+            return receipt
+        destination.mkdir(mode=0o700)
+        (destination / "objects").mkdir(mode=0o700)
+        scratch = "/tmp/bizatlas-objects-" + uuid4().hex
+        backed_up = self.invoke("resource", "backup-manifest", digest, scratch)
+        require(backed_up == receipt, "活跃桶备份与刚校验的对象清单不符")
+        docker("cp", f"{container}:{source}", str(destination / "manifest.json"))
+        docker("cp", f"{container}:{scratch}/.", str(destination / "objects"))
+        require(sha256((destination / "manifest.json").read_bytes()).hexdigest() == digest, "复制后的对象清单摘要不符")
+        for expected in digests:
+            path = destination / "objects" / f"{expected}.png"
+            require(not path.is_symlink(), "对象备份包含链接")
+            with path.open("rb") as stream:
+                original = stream.read(MAX_ASSET_BYTES + 1)
+            require(len(original) <= MAX_ASSET_BYTES and sha256(original).hexdigest() == expected, "对象备份摘要不符")
+        return {**receipt, "backupVerified": True}
 
 
 def gateway_reader(origin, *, token=None):
@@ -78,7 +148,7 @@ def assets_for_release(manifest, sequence):
 
 
 def verify(args):
-    catalog, _ = read_document(args.catalog)
+    catalog, catalog_sha = read_document(args.catalog)
     sequence = catalog["sequence"]
     require(type(sequence) is int and 0 < sequence <= 999_999_999 and SHA256.fullmatch(catalog["sourceSha256"]), "目录的发行或摘要无效")
     require(KNOWLEDGE_ID.fullmatch(args.module) and len(args.module) <= 191
@@ -86,15 +156,24 @@ def verify(args):
     manifest, manifest_sha = read_document(args.resources)
     require(manifest_sha == args.resources_sha256, "素材清单与登记摘要不符")
     assets = assets_for_release(manifest, sequence)
+    project = getattr(args, "compose_project", None)
+    destination = getattr(args, "backup_resources", None)
+    require(destination is None or project is not None, "对象备份需指定独立 Compose 项目")
+    containers = AcceptanceProjections(project, args.gateway) if project else None
     fetch = gateway_reader(args.gateway)
     module = json.loads(fetch(f"/api/v2/catalog/releases/{sequence}/modules/{args.module}", "application/json", 64 * 1024))
     require(module["sequence"] == sequence and module["sourceSha256"] == catalog["sourceSha256"]
             and module["moduleKey"] == args.module, "MySQL 目录与登记发行不一致")
-    search = projection("projection-reconciliation", "check", args.catalog)
+    search = (containers.projection("projection-reconciliation", "check", catalog_sha) if containers
+              else projection("projection-reconciliation", "check", args.catalog))
     require(search["sequence"] == sequence and search["sourceSha256"] == catalog["sourceSha256"]
             and search["indexed"] == search["matched"] == search["expected"] == len(catalog["modules"]),
             "Elasticsearch 目录数量或来源不一致")
-    graph = projection("graph-projection", "status", args.graph)
+    if containers:
+        _, graph_sha = read_document(args.graph)
+        graph = containers.projection("graph", "status", graph_sha)
+    else:
+        graph = projection("graph-projection", "status", args.graph)
     require(graph["sequence"] == sequence and all(graph[key] is True for key in ("markerMatches", "nodesMatch", "edgesMatch")),
             "Neo4j 与登记图谱不一致")
     pictures = []
@@ -104,8 +183,12 @@ def verify(args):
         data = fetch(path, "image/png", MAX_ASSET_BYTES)
         require(sha256(data).hexdigest() == asset["sha256"], "在线素材内容与登记摘要不符")
         pictures.append({"assetId": asset["assetId"], "sha256": asset["sha256"], "bytes": len(data)})
-    return {"sequence": sequence, "catalog": {"moduleKey": args.module, "sourceSha256": catalog["sourceSha256"]},
-            "search": search, "graph": graph, "resourceManifestSha256": manifest_sha, "resources": pictures}
+    receipt = {"sequence": sequence, "catalog": {"moduleKey": args.module, "sourceSha256": catalog["sourceSha256"]},
+               "search": search, "graph": graph, "resourceManifestSha256": manifest_sha, "resources": pictures}
+    if containers:
+        unique_bytes = {picture["sha256"]: picture["bytes"] for picture in pictures}
+        receipt["resourceStorage"] = containers.resources(manifest_sha, destination, assets, sum(unique_bytes.values()))
+    return receipt
 
 
 def main():
@@ -116,9 +199,11 @@ def main():
     parser.add_argument("--resources", type=Path, required=True)
     parser.add_argument("--resources-sha256", required=True)
     parser.add_argument("--gateway", default="http://127.0.0.1:18811")
+    parser.add_argument("--compose-project", help="复用隔离 Compose 容器检查 Elasticsearch、Neo4j、对象桶")
+    parser.add_argument("--backup-resources", type=Path, help="实际对象桶的只读备份输出新目录")
     try:
         print(json.dumps(verify(parser.parse_args()), ensure_ascii=False, indent=2))
-    except (ValueError, KeyError, TypeError, OSError, subprocess.TimeoutExpired) as error:
+    except (ValueError, KeyError, TypeError, OSError, IndexError, subprocess.TimeoutExpired) as error:
         print(f"参考发行对账失败 · {error}", file=sys.stderr)
         return 1
     return 0
