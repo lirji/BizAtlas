@@ -200,10 +200,14 @@ class Topology:
             self.command.extend(("-f", self.files[-1], "--profile", "*"))
 
     def compose(self, *args, text=None, timeout=35, environment=None):
-        result = subprocess.run([*self.command, *args], input=text, text=True, capture_output=True, timeout=timeout,
-                                env=os.environ | (environment or {}))
+        operation = " ".join(args[:3])
+        try:
+            result = subprocess.run([*self.command, *args], input=text, text=True, capture_output=True, timeout=timeout,
+                                    env=os.environ | (environment or {}))
+        except subprocess.TimeoutExpired:
+            raise ValueError(f"验收 Compose 操作超时 · {operation} · {timeout} 秒") from None
         # 子进程可持有凭据。报错只登记本地操作位置，不把 stdout/stderr 扩散到公共回执。
-        require(result.returncode == 0, "验收 Compose 操作失败 · " + " ".join(args[:3]))
+        require(result.returncode == 0, "验收 Compose 操作失败 · " + operation)
         return result.stdout.strip()
 
     def check_service(self, service):
@@ -258,9 +262,11 @@ class Topology:
             require(configured == TOPIC, f"治理程序未使用已登记的独立主题 · {service}")
 
     def advance(self, kind, token, polls):
+        # 本地与读取任务混跑时需要为限额内的临时 JVM 启动留出时间。
+        relay_timeout, consumer_timeout = (90, 90) if self.profile == "local" else (45, 60)
         self.compose("exec", "-T", "authority", "java", "-Xmx112m", "-jar", "/opt/bizatlas/service.jar",
-                     "relay-governance", "12", timeout=45)
-        self.consume(kind, token, polls, timeout=60)
+                     "relay-governance", "12", timeout=relay_timeout)
+        self.consume(kind, token, polls, timeout=consumer_timeout)
 
     def consume(self, kind, token, polls, *, timeout):
         action = "consume-publication" if kind == "publish" else "consume-withdrawal"

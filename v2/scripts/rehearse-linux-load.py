@@ -143,8 +143,9 @@ def governance_command(args, phase, ordinal, *, verify_tail=False):
         command.extend(["--run-id", str(uuid4()), "--config", str(args.governance_config)])
     if verify_tail:
         command.append("--verify-tail")
+    timeout = 480 if args.local_minutes else 300
     with (args.output / (filename + ".log")).open("xb") as stream:
-        subprocess.run(command, stdout=stream, stderr=subprocess.STDOUT, timeout=300 if phase == "round" else 120 if verify_tail else 60,
+        subprocess.run(command, stdout=stream, stderr=subprocess.STDOUT, timeout=timeout if phase == "round" else 120 if verify_tail else 60,
                        check=True)
     result = json.loads(output.read_bytes())
     expected = "passed" if phase == "round" else "observed"
@@ -311,7 +312,7 @@ def measure(args, credentials, sampler):
         queue_lags.append(message_lag(receipt))
         final_caught_up = receipt["relevantEventsCaughtUp"] is True
     metrics = observations.summary()
-    resource_report = sampler.finish()
+    resource_report = sampler.finish(elapsed >= args.seconds)
     keyword_routes = {"search", "focusedKeyword", "broadKeyword", "filteredKeyword"}
     keyword_pass = all(metrics.get(route, {}).get("millis", {}).get("p95", float("inf")) < KEYWORD_P95_MS
                        for route in keyword_routes)
@@ -360,13 +361,17 @@ class Sampler:
     def active(self):
         return self.process.poll() is None
 
-    def finish(self):
-        self.process.wait(timeout=90)
+    def finish(self, completed_window):
+        if completed_window:
+            self.process.wait(timeout=90)
+        else:
+            self.close()
         with self.output.open(encoding="utf-8") as stream:
             records = [json.loads(line) for line in stream]
         final = records[-1]
         return {"file": self.output.name, "sha256": sha256(self.output.read_bytes()).hexdigest(),
-                "elapsedSeconds": final.get("elapsedSeconds"), "samples": final.get("samples"),
+                "elapsedSeconds": final.get("elapsedSeconds"),
+                "samples": sum(row.get("event") == "sample" for row in records),
                 "peakSampledWorkingSetBytes": final.get("peakSampledWorkingSetBytes"),
                 "isolationVerified": (self.process.returncode == 0 and final.get("event") == "complete"
                                       and final.get("isolationVerified") is True)}
