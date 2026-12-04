@@ -90,14 +90,14 @@ class ModelBoundariesTest {
     void neverExecutesMultipleOrUnregisteredToolsAndRejectsDuplicateInput() {
         var allowed = List.of(AssistantReadTools.ReadTool.SEARCH);
         var query = new AssistantMessage.ToolCall("one", "function", "search_reference_knowledge", "{\"query\":\"库存\"}");
-        assertEquals(AssistantReadTools.ReadTool.SEARCH, AssistantReadTools.verifiedChoice(List.of(query), allowed).tool());
-        assertNull(AssistantReadTools.verifiedChoice(List.of(), allowed));
-        assertThrows(ValidationException.class, () -> AssistantReadTools.verifiedChoice(List.of(query, query), allowed));
-        assertThrows(ValidationException.class, () -> AssistantReadTools.verifiedChoice(List.of(query), List.of()));
+        assertEquals(AssistantReadTools.ReadTool.SEARCH, AssistantReadTools.verifiedChoice(81, List.of(query), allowed).tool());
+        assertNull(AssistantReadTools.verifiedChoice(81, List.of(), allowed));
+        assertThrows(ValidationException.class, () -> AssistantReadTools.verifiedChoice(81, List.of(query, query), allowed));
+        assertThrows(ValidationException.class, () -> AssistantReadTools.verifiedChoice(81, List.of(query), List.of()));
         var wrongKind = new AssistantMessage.ToolCall("one", "custom", query.name(), query.arguments());
-        assertThrows(ValidationException.class, () -> AssistantReadTools.verifiedChoice(List.of(wrongKind), allowed));
+        assertThrows(ValidationException.class, () -> AssistantReadTools.verifiedChoice(81, List.of(wrongKind), allowed));
         var duplicate = new AssistantMessage.ToolCall("one", "function", query.name(), "{\"query\":\"库存\",\"query\":\"草稿\"}");
-        assertThrows(JacksonException.class, () -> AssistantReadTools.verifiedChoice(List.of(duplicate), allowed));
+        assertThrows(JacksonException.class, () -> AssistantReadTools.verifiedChoice(81, List.of(duplicate), allowed));
         assertFalse(AssistantReadTools.ReadTool.PROJECT.authorized(List.of("SCOPE_assistant.tools.read")));
     }
 
@@ -146,15 +146,37 @@ class ModelBoundariesTest {
         var returned = model.tools("fixture", "fixture", List.of());
         var allowed = List.of(AssistantReadTools.ReadTool.values());
         assertEquals(List.of(AssistantReadTools.ReadTool.SEARCH, AssistantReadTools.ReadTool.GRAPH, AssistantReadTools.ReadTool.FORMULA),
-                AssistantReadTools.verifiedChoices(returned, allowed).stream().map(AssistantReadTools.Choice::tool).toList());
-        assertEquals(AssistantReadTools.ReadTool.PROJECT, AssistantReadTools.verifiedChoices(List.of(project), allowed).getFirst().tool());
-        assertThrows(ValidationException.class, () -> AssistantReadTools.verifiedChoices(List.of(search, graph, formula, project), allowed));
-        assertThrows(ValidationException.class, () -> AssistantReadTools.verifiedChoices(List.of(search, search), allowed));
-        assertThrows(ValidationException.class, () -> AssistantReadTools.verifiedChoices(List.of(search, project),
+                AssistantReadTools.verifiedChoices(81, returned, allowed).stream().map(AssistantReadTools.Choice::tool).toList());
+        assertEquals(AssistantReadTools.ReadTool.PROJECT, AssistantReadTools.verifiedChoices(81, List.of(project), allowed).getFirst().tool());
+        assertThrows(ValidationException.class, () -> AssistantReadTools.verifiedChoices(81, List.of(search, graph, formula, project), allowed));
+        assertThrows(ValidationException.class, () -> AssistantReadTools.verifiedChoices(81, List.of(search, search), allowed));
+        assertThrows(ValidationException.class, () -> AssistantReadTools.verifiedChoices(81, List.of(search, project),
                 List.of(AssistantReadTools.ReadTool.SEARCH)));
         var invalid = new AssistantMessage.ToolCall("4", "function", project.name(),
                 "{\"key\":\"12345678-1234-1234-1234-123456789abc\",\"revision\":\"2\"}");
-        assertThrows(ValidationException.class, () -> AssistantReadTools.verifiedChoices(List.of(search, invalid), allowed));
+        assertThrows(ValidationException.class, () -> AssistantReadTools.verifiedChoices(81, List.of(search, invalid), allowed));
+    }
+
+    @Test
+    void verifiesExactToolArgumentsBeforeAnyToolMayReadEvidence() {
+        var allowed = List.of(AssistantReadTools.ReadTool.values());
+        var search = new AssistantMessage.ToolCall("1", "function", "search_reference_knowledge", """
+                {"query":"库存"}
+                """);
+        var invalidGraph = new AssistantMessage.ToolCall("2", "function", "read_reference_path", """
+                {"root":"cap.plm.change@1","target":"未提供精确版本"}
+                """);
+        var invalidProject = new AssistantMessage.ToolCall("3", "function", "read_project_revision", """
+                {"key":"12345678-1234-1234-1234-123456789abc","revision":2147483648}
+                """);
+        var invalidFormula = new AssistantMessage.ToolCall("4", "function", "calculate_reference_formula", """
+                {"knowledgeId":"metric.aps.capacity","version":1,"label":"负荷","facts":[5,8]}
+                """);
+        for (var invalid : List.of(invalidGraph, invalidProject, invalidFormula)) {
+            assertThrows(ValidationException.class,
+                    () -> AssistantReadTools.verifiedChoices(81, List.of(search, invalid), allowed));
+            assertThrows(ValidationException.class, () -> AssistantReadTools.verifiedChoice(81, List.of(invalid), allowed));
+        }
     }
 
     @Test

@@ -55,19 +55,24 @@ final class ReferenceFormula {
     /** 本机交互使用当前请求经过校验的 JWT 向精确权威取证。 */
     static Receipt compute(String sequence, String id, String version, String label, JsonNode data, String token)
             throws IOException, InterruptedException {
-        if (!validReference(sequence, id, version, label)) {
-            throw new ValidationException(AssistantErrorCode.FORMULA_REFERENCE_REQUIRED);
-        }
+        validateInput(sequence, id, version, label, data);
         if (token == null || token.isBlank()) {
             throw new ValidationException(AssistantErrorCode.FORMULA_TOKEN_REQUIRED);
-        }
-        if (data == null || !data.isObject() || data.size() > 32) {
-            throw new ValidationException(AssistantErrorCode.FORMULA_INPUT_LIMIT);
         }
         try (var client = ReferenceAssistant.transport()) {
             var receipt = definition(sequence, id, version, token, client);
             var result = evaluate(receipt.path("definition"), label, data);
             return new Receipt(receipt.path("reference"), label, result);
+        }
+    }
+
+    /** 只检查精确引用和输入容量，批次可在请求权威数据前拒绝无效公式参数。 */
+    static void validateInput(String sequence, String id, String version, String label, JsonNode data) {
+        if (!validReference(sequence, id, version, label)) {
+            throw new ValidationException(AssistantErrorCode.FORMULA_REFERENCE_REQUIRED);
+        }
+        if (data == null || !data.isObject() || data.size() > 32) {
+            throw new ValidationException(AssistantErrorCode.FORMULA_INPUT_LIMIT);
         }
     }
 

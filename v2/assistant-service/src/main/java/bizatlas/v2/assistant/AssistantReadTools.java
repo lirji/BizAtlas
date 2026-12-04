@@ -30,6 +30,10 @@ final class AssistantReadTools {
     private static final int TOOL_ARGUMENT_LIMIT = 4096;
     private static final int MAX_TOOL_READS = 3;
     private static final int SEARCH_LIMIT = 4;
+    private static final int GRAPH_REFERENCE_LENGTH = 203;
+    private static final int KNOWLEDGE_ID_LENGTH = 191;
+    private static final int FORMULA_LABEL_LENGTH = 128;
+    private static final int PROJECT_KEY_LENGTH = 36;
     private static final String PROMPT = "reference-tools-v1";
     private static final String MULTIPLE_PROMPT = "reference-multiple-tools-v1";
     private static final String MEMBERSHIP_SCOPE = "SCOPE_knowledge.membership.read";
@@ -51,7 +55,7 @@ final class AssistantReadTools {
             var model = AssistantModel.available(client, JSON, AssistantModel.maySendQuestion(caller, question), false, true, usage);
             if (model == null) return new Receipt(release, Status.NEEDS_INPUT, null, null);
             var calls = model.tools(ReferenceAssistant.prompt(PROMPT), question, tools.stream().map(ReadTool::definition).toList());
-            var call = verifiedChoice(calls, tools);
+            var call = verifiedChoice(release, calls, tools);
             if (call == null) {
                 return new Receipt(release, Status.NEEDS_INPUT, null, null);
             }
@@ -74,7 +78,7 @@ final class AssistantReadTools {
             var model = AssistantModel.available(client, JSON, AssistantModel.maySendQuestion(caller, question), false, true, usage);
             if (model == null) return new ToolBatch(release, Status.NEEDS_INPUT, List.of(), List.of());
             var calls = model.tools(ReferenceAssistant.prompt(MULTIPLE_PROMPT), question, tools.stream().map(ReadTool::definition).toList());
-            var choices = verifiedChoices(calls, tools);
+            var choices = verifiedChoices(release, calls, tools);
             if (choices.isEmpty()) return new ToolBatch(release, Status.NEEDS_INPUT, List.of(), List.of());
             var batch = executeBatch(release, choices, allowPartial,
                     choice -> execute(choice.tool(), release, choice.arguments(), token, client));
@@ -132,14 +136,13 @@ final class AssistantReadTools {
     }
 
     /** 启动任何工具前验证整个选择，重复工具也计为越过调用预算。 */
-    static List<Choice> verifiedChoices(List<AssistantMessage.ToolCall> calls, List<ReadTool> tools) {
+    static List<Choice> verifiedChoices(long release, List<AssistantMessage.ToolCall> calls, List<ReadTool> tools) {
         if (calls.size() > MAX_TOOL_READS) throw new ValidationException(ModelErrorCode.TOOL_EXECUTION_NOT_ALLOWED);
         var used = EnumSet.noneOf(ReadTool.class);
         var choices = new ArrayList<Choice>(calls.size());
         for (var call : calls) {
-            var choice = verifiedChoice(List.of(call), tools);
+            var choice = verifiedChoice(release, List.of(call), tools);
             if (!used.add(choice.tool())) throw new ValidationException(ModelErrorCode.TOOL_EXECUTION_NOT_ALLOWED);
-            if (!choice.tool().acceptsTypes(choice.arguments())) throw new ValidationException(ModelErrorCode.TOOL_ARGUMENTS_INVALID);
             choices.add(choice);
         }
         return List.copyOf(choices);
@@ -164,7 +167,7 @@ final class AssistantReadTools {
     }
 
     /** 模型不能越过允许列表、调用次数和严格参数格式。 */
-    static Choice verifiedChoice(List<AssistantMessage.ToolCall> calls, List<ReadTool> tools) {
+    static Choice verifiedChoice(long release, List<AssistantMessage.ToolCall> calls, List<ReadTool> tools) {
         if (calls.isEmpty()) {
             return null;
         }
@@ -184,6 +187,7 @@ final class AssistantReadTools {
                 || !args.propertyNames().containsAll(tool.properties.keySet())) {
             throw new ValidationException(ModelErrorCode.TOOL_ARGUMENTS_INVALID);
         }
+        tool.validateArguments(Long.toString(release), args);
         return new Choice(tool, args);
     }
 
@@ -192,19 +196,17 @@ final class AssistantReadTools {
         return switch (tool) {
             case SEARCH -> ReferenceAnswer.search(release, text(args, "query", ReferenceAnswer.MAX_QUERY_LENGTH),
                     token, client, ReferenceAssistant.localOrigin("BIZATLAS_V2_SEARCH_ORIGIN", "http://127.0.0.1:18813"), SEARCH_LIMIT);
-            case GRAPH -> GraphReference.path(sequence, text(args, "root", 203), text(args, "target", 203), token);
-            case FORMULA -> ReferenceFormula.compute(sequence, text(args, "knowledgeId", 191),
-                    Long.toString(number(args, "version")), text(args, "label", 128), args.path("facts"), token);
-            case PROJECT -> project(release, text(args, "key", 36), number(args, "revision"), token, client);
+            case GRAPH -> GraphReference.path(sequence, text(args, "root", GRAPH_REFERENCE_LENGTH), text(args, "target", GRAPH_REFERENCE_LENGTH), token);
+            case FORMULA -> ReferenceFormula.compute(sequence, text(args, "knowledgeId", KNOWLEDGE_ID_LENGTH),
+                    Long.toString(number(args, "version")), text(args, "label", FORMULA_LABEL_LENGTH), args.path("facts"), token);
+            case PROJECT -> project(release, text(args, "key", PROJECT_KEY_LENGTH), number(args, "revision"), token, client);
         };
     }
 
     /** 同一读取用于对话和独立工具，规划服务按原调用者重新授权。 */
     static JsonNode project(long release, String key, long revision, String token, HttpClient client)
             throws IOException, InterruptedException {
-        if (!key.matches("[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}") || revision > Integer.MAX_VALUE) {
-            throw new ValidationException(ModelErrorCode.TOOL_ARGUMENTS_INVALID);
-        }
+        validateProject(key, revision);
         var target = ReferenceAssistant.localOrigin("BIZATLAS_V2_PLANNING_ORIGIN", "http://127.0.0.1:18822")
                 .resolve("/api/v2/planning/projects/" + key + "/revisions/" + revision);
         var request = HttpRequest.newBuilder(target).timeout(Duration.ofSeconds(7)).header("Authorization", "Bearer " + token).GET().build();
@@ -219,6 +221,12 @@ final class AssistantReadTools {
                 throw new ReferenceAnswer.EvidenceUnavailable(404);
             }
             return result;
+        }
+    }
+
+    private static void validateProject(String key, long revision) {
+        if (!key.matches("[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}") || revision < 1 || revision > Integer.MAX_VALUE) {
+            throw new ValidationException(ModelErrorCode.TOOL_ARGUMENTS_INVALID);
         }
     }
 
@@ -265,16 +273,16 @@ final class AssistantReadTools {
             return scopes.stream().allMatch(scope -> granted.contains("SCOPE_" + scope));
         }
 
-        private boolean acceptsTypes(JsonNode input) {
-            return properties.entrySet().stream().allMatch(property -> {
-                var value = input.path(property.getKey());
-                return switch (property.getValue()) {
-                    case "string" -> value.isTextual() && !value.asString().isBlank();
-                    case "integer" -> value.isIntegralNumber() && value.canConvertToLong() && value.asLong() > 0;
-                    case "object" -> value.isObject();
-                    default -> false;
-                };
-            });
+        /** 在批次读取前采用各工具自己的精确输入约束，避免前项成功后才发现后项参数非法。 */
+        private void validateArguments(String sequence, JsonNode input) {
+            switch (this) {
+                case SEARCH -> text(input, "query", ReferenceAnswer.MAX_QUERY_LENGTH);
+                case GRAPH -> GraphReference.validate(sequence, text(input, "root", GRAPH_REFERENCE_LENGTH),
+                        text(input, "target", GRAPH_REFERENCE_LENGTH));
+                case FORMULA -> ReferenceFormula.validateInput(sequence, text(input, "knowledgeId", KNOWLEDGE_ID_LENGTH),
+                        Long.toString(number(input, "version")), text(input, "label", FORMULA_LABEL_LENGTH), input.path("facts"));
+                case PROJECT -> validateProject(text(input, "key", PROJECT_KEY_LENGTH), number(input, "revision"));
+            }
         }
 
         ToolCallback definition() {
