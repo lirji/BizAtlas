@@ -17,9 +17,10 @@ interface FormalCompositionMapper {
                                        @Param("ref") ExactKnowledge reference, @Param("channel") String channel);
     FormalComposition.Bundle bundle(@Param("actor") Administrator actor, @Param("c") Candidate candidate,
                                    @Param("ref") ExactKnowledge reference, @Param("channel") String channel);
-    List<Evidence> evidence(@Param("actor") Administrator actor, @Param("relation") long relation, @Param("bundle") long bundle);
+    List<Evidence> evidence(@Param("actor") Administrator actor, @Param("relations") List<Long> relations,
+                            @Param("bundles") List<Long> bundles);
     List<FormalComposition.Entry> entries(@Param("actor") Administrator actor, @Param("c") Candidate candidate,
-            @Param("bundle") long bundle, @Param("relation") long relation, @Param("channel") String channel);
+            @Param("bundle") long bundle, @Param("relations") List<Long> relations, @Param("channel") String channel);
 
     int publishRelation(@Param("actor") Administrator actor, @Param("id") long id);
     int publishBundle(@Param("actor") Administrator actor, @Param("id") long id);

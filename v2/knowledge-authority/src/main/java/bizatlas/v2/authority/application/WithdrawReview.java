@@ -8,6 +8,7 @@ import java.security.MessageDigest;
 import java.util.UUID;
 
 import bizatlas.v2.authority.domain.IdentitySubject;
+import bizatlas.v2.authority.domain.ExactKnowledge;
 import bizatlas.v2.authority.domain.ReviewWithdrawal;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
@@ -25,15 +26,16 @@ public class WithdrawReview {
 
     /** 同一事务提交状态、授权修订和待发事件。重复命令仍核验当前操作者权限。 */
     @Transactional(timeout = 8)
-    public Receipt execute(IdentitySubject subject, ReviewWithdrawal command) {
+    public Receipt execute(IdentitySubject subject, String workspace, ReviewWithdrawal command) {
         long epoch = store.lockPolicy();
-        var actor = store.reviewActor(subject, command.reviewId(), ReviewDuty.PUBLISH, false);
+        boolean reference = ExactKnowledge.WORKSPACE.equals(workspace);
+        var actor = store.reviewActor(subject, workspace, command.reviewId(), ReviewDuty.PUBLISH, false);
         if (actor == null) {
             throw new Rejected(PublicationErrorCode.FORBIDDEN);
         }
         String key = command.key().toString();
         byte[] digest = command.requestDigest();
-        var previous = store.previous(actor, key);
+        var previous = store.previous(actor, key, reference);
         if (previous != null) {
             if (!MessageDigest.isEqual(previous.requestSha(), digest)) {
                 throw new Rejected(PublicationErrorCode.CONFLICT);
@@ -52,7 +54,7 @@ public class WithdrawReview {
         store.revoke(actor, review, command.reason());
         var receipt = new Receipt(UUID.randomUUID().toString(), review.reviewId(), review.knowledgeId(),
                 review.version(), review.sequence(), Math.incrementExact(epoch));
-        store.record(actor, review, key, digest, command.reason(), receipt);
+        store.record(actor, review, key, digest, command.reason(), receipt, reference);
         return receipt;
     }
 

@@ -9,6 +9,7 @@ import java.time.Duration;
 
 import bizatlas.v2.production.application.ContentTaskEvidence;
 import bizatlas.v2.production.application.ContentTasks.Delivery;
+import bizatlas.v2.production.application.ContentTasks.Summary;
 import bizatlas.v2.production.application.ContentTasks.Target;
 import bizatlas.v2.production.application.DraftCaller;
 import org.springframework.beans.factory.annotation.Value;
@@ -32,11 +33,13 @@ class AuthorityContentTaskEvidence implements ContentTaskEvidence {
     }
 
     @Override
-    public Decision verify(DraftCaller caller, Delivery delivery, Target target) {
+    public Decision verify(DraftCaller caller, String workspace, Delivery delivery, Summary task) {
         if (endpoint == null) return Decision.UNAVAILABLE;
         if (caller.token() == null || caller.token().isBlank()) return Decision.FORBIDDEN;
         try {
-            var input = new Input(delivery.release(), delivery.ref().id(), delivery.ref().version(), delivery.module(), target);
+            var draft = task.draftId() == null || task.draftRevision() == null ? null : new Draft(task.draftId(), task.draftRevision());
+            var input = new Input(delivery.release(), delivery.ref().id(), delivery.ref().version(), delivery.module(),
+                    task.target(), workspace, draft);
             var request = HttpRequest.newBuilder(endpoint).timeout(TIMEOUT).header("Authorization", "Bearer " + caller.token())
                     .header("Content-Type", "application/json").POST(HttpRequest.BodyPublishers.ofByteArray(json.writeValueAsBytes(input))).build();
             return switch (http.send(request, HttpResponse.BodyHandlers.discarding()).statusCode()) {
@@ -54,5 +57,6 @@ class AuthorityContentTaskEvidence implements ContentTaskEvidence {
         }
     }
 
-    private record Input(long release, String id, long version, String module, Target target) {}
+    private record Input(long release, String id, long version, String module, Target target, String workspace, Draft draft) {}
+    private record Draft(String id, long revision) {}
 }

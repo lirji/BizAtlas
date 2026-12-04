@@ -91,8 +91,8 @@ public class ContentTasks {
     public Detail detail(DraftCaller caller, String workspace, long id) {
         var current = drafts.withTaskWriter(caller, workspace, scope -> snapshot(scope, id));
         var receipt = current.delivery();
-        boolean visible = receipt != null && current.referenceScope()
-                && evidence.verify(caller, receipt, current.summary().target()) == ContentTaskEvidence.Decision.VERIFIED;
+        boolean visible = receipt != null
+                && evidence.verify(caller, current.workspace(), receipt, current.summary()) == ContentTaskEvidence.Decision.VERIFIED;
         if (receipt != null) {
             // 两个服务使用各自事务。权威调用结束后重新确认本地任务和责任人仍为同一版本。
             drafts.withTaskWriter(caller, workspace, scope -> {
@@ -217,8 +217,7 @@ public class ContentTasks {
         if (!prepare(caller, workspace, id, key, Action.ATTACH, input.revision(), hash).replay()) {
             var visible = DraftSaves.requireReadable(visibleDrafts.detail(caller, workspace, draftId));
             if (visible.draft().revision() != input.draftRevision()) throw fail(ContentTaskErrorCode.CONFLICT);
-            drafts.withWriter(caller, workspace, draftScope -> {
-                var scope = TaskScope.full(draftScope);
+            drafts.withTaskWriter(caller, workspace, scope -> {
                 write(scope, id, key, Action.ATTACH, input.revision(), hash, row -> {
                     editable(row);
                     var draft = reading.draft(scope.identity(), draftId);
@@ -345,10 +344,9 @@ public class ContentTasks {
         byte[] hash = digest(List.of(id, input));
         var prepared = prepare(caller, workspace, id, key, Action.COMPLETE, input.revision(), hash);
         if (prepared.replay()) return detail(caller, workspace, id);
-        if (!prepared.referenceScope()) throw fail(ContentTaskErrorCode.MISSING);
         var previous = readDelivery(prepared.row());
         if (previous != null && !previous.equals(delivery)) throw fail(ContentTaskErrorCode.CONFLICT);
-        requireVerified(evidence.verify(caller, delivery, readTarget(object(prepared.row().input()))));
+        requireVerified(evidence.verify(caller, prepared.workspace(), delivery, summary(prepared.row())));
         if (previous != null) return detail(caller, workspace, id);
         return mutate(caller, workspace, id, key, Action.COMPLETE, input.revision(), hash, row -> {
             if (State.CANCELLED.is(row.status()) || State.FAILED.is(row.status())) throw fail(ContentTaskErrorCode.CONFLICT);
@@ -363,7 +361,7 @@ public class ContentTasks {
             var row = require(scope, id);
             boolean replay = previous(scope, action, command, hash) != null;
             if (!replay) matching(row, revision);
-            return new Preparation(row, replay, DraftBaseLookup.REFERENCE_WORKSPACE.equals(scope.workspaceKey()));
+            return new Preparation(row, replay, scope.workspaceKey());
         });
     }
 
@@ -419,7 +417,7 @@ public class ContentTasks {
         var row = require(scope, id);
         var metadata = object(row.result()).path("generation");
         var generation = metadata.isObject() ? json.treeToValue(metadata, Generation.class) : null;
-        return new Snapshot(summary(row), readDelivery(row), DraftBaseLookup.REFERENCE_WORKSPACE.equals(scope.workspaceKey()), generation,
+        return new Snapshot(summary(row), readDelivery(row), scope.workspaceKey(), generation,
                 storedSource(object(row.input())),
                 store.history(scope, target(id)).stream().map(item -> {
                     var detail = object(item.details());
@@ -594,8 +592,8 @@ public class ContentTasks {
                          Pointer assistantSource) {}
     public record SourcePreview(String kind, String format, long sequence, String text) {}
     private record Specification(Input input, Target target) {}
-    private record Preparation(Row row, boolean replay, boolean referenceScope) {}
-    private record Snapshot(Summary summary, Delivery delivery, boolean referenceScope, Generation generation,
+    private record Preparation(Row row, boolean replay, String workspace) {}
+    private record Snapshot(Summary summary, Delivery delivery, String workspace, Generation generation,
                             SourceBinding assistantSource, List<History> history) {}
     private record GenerationWork(ScopeFence fence, String title, SourceBinding source) {
         static GenerationWork replayed() { return new GenerationWork(null, null, null); }

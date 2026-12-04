@@ -10,6 +10,7 @@ import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import bizatlas.contract.error.BusinessException;
 import bizatlas.contract.error.SystemException;
@@ -24,6 +25,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
 
 /** 在已轻审的精确知识上独立复核许可证据，再显式提交正式发行。 */
 @Service
@@ -75,11 +77,18 @@ public class FormalReview {
                 && store.mayCarryForward(actor, candidate);
         boolean canReadJoint = selection != null || governance.reviewActor(caller, reviewId, ReviewDuty.READ, true) != null;
         return new Status(sequence, evidenceReady, approved, canSubmit, canApprove, canRelease,
-                latest == null || !canReadJoint ? null : new Submitted(latest.relation(), latest.bundle()),
+                latest == null || !canReadJoint ? null : new Submitted(latest.relation(), latest.bundle(),
+                        submittedReferences(latest.additionalRelations()), submittedReferences(latest.additionalBundles())),
                 sources(evidence), composition == null ? null : new Assembly(composition.relation().key(),
                 composition.relation().version(), composition.relation().source(), composition.relation().target(),
                 composition.relation().reason(), composition.relation().conditions(), composition.bundle().key(),
-                composition.bundle().version(), composition.bundle().title(), composition.entries(), sources(composition.evidence())));
+                composition.bundle().version(), composition.bundle().title(), composition.entries(), sources(composition.evidence()),
+                composition.additionalRelations().stream().map(RelationView::from).toList(),
+                composition.additionalBundles().stream().map(BundleView::from).toList()));
+    }
+
+    private List<String> submittedReferences(String value) {
+        return value == null ? List.of() : json.readTree(value).valueStream().map(JsonNode::asText).toList();
     }
 
     /** 串行复核当前身份、证据与审核回执。成功操作可重试并回读同一正式序号。 */
@@ -143,24 +152,31 @@ public class FormalReview {
     }
 
     private static boolean qualified(FormalComposition.Selection selection, FormalComposition composition) {
-        return selection == null || composition != null && qualified(composition.evidence())
-                && !composition.entries().isEmpty() && composition.entries().size() <= MAX_EVIDENCE_ROWS
-                && composition.entries().stream().allMatch(FormalComposition.Entry::eligible) && validTree(composition);
+        if (selection == null) return true;
+        if (composition == null || !qualified(composition.evidence())) return false;
+        var trees = Stream.concat(Stream.of(composition.entries()), composition.additionalBundles().stream()
+                .map(FormalComposition.BundleEntries::entries)).toList();
+        if (trees.stream().mapToInt(List::size).sum() > MAX_EVIDENCE_ROWS || !trees.stream().allMatch(FormalReview::validTree)) {
+            return false;
+        }
+        var members = trees.stream().flatMap(List::stream).filter(item -> item.kind() == FormalComposition.EntryKind.RELATION)
+                .map(FormalComposition.Entry::member).collect(Collectors.toSet());
+        return Stream.concat(Stream.of(composition.relation()), composition.additionalRelations().stream())
+                .allMatch(relation -> members.contains(relation.key() + "@" + relation.version()));
     }
 
     /** 集合只能包含同一发行的成员，父节点必须是组，循环无法成为可审核的目录。 */
-    private static boolean validTree(FormalComposition composition) {
-        var entries = composition.entries().stream().collect(Collectors.toMap(FormalComposition.Entry::key, Function.identity()));
-        for (var item : composition.entries()) {
+    private static boolean validTree(List<FormalComposition.Entry> tree) {
+        if (tree.isEmpty() || !tree.stream().allMatch(FormalComposition.Entry::eligible)) return false;
+        var entries = tree.stream().collect(Collectors.toMap(FormalComposition.Entry::key, Function.identity()));
+        for (var item : tree) {
             var visited = new HashSet<String>();
             for (String parent = item.parent(); parent != null; parent = entries.get(parent).parent()) {
                 var group = entries.get(parent);
                 if (group == null || group.kind() != FormalComposition.EntryKind.GROUP || !visited.add(parent)) return false;
             }
         }
-        String selected = composition.relation().key() + "@" + composition.relation().version();
-        return composition.entries().stream().anyMatch(entry -> entry.kind() == FormalComposition.EntryKind.RELATION
-                && selected.equals(entry.member()));
+        return true;
     }
 
     private static FormalReviewStore.Submission matchingSubmission(FormalReviewStore.Submission latest,
@@ -240,10 +256,22 @@ public class FormalReview {
 
     public record Status(Long sequence, boolean evidenceReady, boolean approved, boolean maySubmit, boolean mayApprove, boolean mayRelease,
                          Submitted submitted, List<Source> evidence, Assembly composition) {}
-    public record Submitted(String relation, String bundle) {}
+    public record Submitted(String relation, String bundle, List<String> additionalRelations, List<String> additionalBundles) {}
     public record Assembly(String relation, long relationVersion, String source, String target, String reason, String conditions,
                            String bundle, long bundleVersion, String title, List<FormalComposition.Entry> entries,
-                           List<Source> evidence) {}
+                           List<Source> evidence, List<RelationView> additionalRelations, List<BundleView> additionalBundles) {}
+    public record RelationView(String key, long version, String source, String target, String reason, String conditions) {
+        static RelationView from(FormalComposition.Relation relation) {
+            return new RelationView(relation.key(), relation.version(), relation.source(), relation.target(),
+                    relation.reason(), relation.conditions());
+        }
+    }
+    public record BundleView(String key, long version, String title, List<FormalComposition.Entry> entries) {
+        static BundleView from(FormalComposition.BundleEntries selection) {
+            var bundle = selection.bundle();
+            return new BundleView(bundle.key(), bundle.version(), bundle.title(), selection.entries());
+        }
+    }
     public record Source(String claim, String text, String title, String url, String locator, String stance) {}
     public record Receipt(long reviewId, Long sequence) {}
     public static final class Rejected extends BusinessException {

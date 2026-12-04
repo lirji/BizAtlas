@@ -3,6 +3,7 @@ package bizatlas.v2.authority.application;
 import java.util.List;
 
 import bizatlas.v2.authority.domain.IdentitySubject;
+import bizatlas.v2.authority.domain.ExactKnowledge;
 import bizatlas.v2.authority.domain.ReviewDecision;
 import bizatlas.v2.authority.application.OrganizationAccounts.Role;
 
@@ -15,7 +16,14 @@ public interface GovernanceRepository {
     Administrator administrator(IdentitySubject subject);
 
     /** 按冻结审核单的领域复核当前职责。联合编排需要能覆盖全部成员的全域授权。 */
-    Administrator reviewActor(IdentitySubject subject, Long reviewId, ReviewDuty duty, boolean wholeWorkspace);
+    default Administrator reviewActor(IdentitySubject subject, Long reviewId, ReviewDuty duty, boolean wholeWorkspace) {
+        return reviewActor(subject, ExactKnowledge.WORKSPACE, reviewId, duty, wholeWorkspace);
+    }
+
+    Administrator reviewActor(IdentitySubject subject, String workspace, Long reviewId, ReviewDuty duty, boolean wholeWorkspace);
+
+    /** 团队的送审与任务验收都要求操作者当前仍有该领域的内容责任。 */
+    Administrator contentOwner(IdentitySubject subject, String workspace, String domain);
 
     /** 用途与角色的映射由权威服务维护，令牌 scope 仍在 HTTP 入口独立检查。 */
     enum ReviewDuty {
@@ -32,7 +40,7 @@ public interface GovernanceRepository {
     }
 
     /** 按工作空间、操作者和幂等键查找已提交结果。 */
-    Recorded previous(Administrator actor, String commandKey);
+    Recorded previous(Administrator actor, String commandKey, boolean reference);
 
     /** 只查询操作者空间内的审核单及绑定的探索发行成员。 */
     Review review(Administrator actor, long reviewId);
@@ -42,7 +50,7 @@ public interface GovernanceRepository {
 
     /** 增加策略修订并追加业务决定、审计和待发事件。 */
     void record(Administrator actor, Review review, String commandKey, byte[] digest,
-                String reason, WithdrawReview.Receipt receipt);
+                String reason, WithdrawReview.Receipt receipt, boolean reference);
 
     /** 从保留的审计回执恢复批准和退回结果。 */
     RecordedDecision previousDecision(Administrator actor, String commandKey);
@@ -58,5 +66,5 @@ public interface GovernanceRepository {
                     long sequence, long epoch) {}
     record Review(long reviewId, String status, Long versionId, String knowledgeId, Long version, Long sequence) {}
     record RecordedDecision(byte[] digest, String status, String reason) {}
-    record ReviewForDecision(String status, boolean approvalBlocked) {}
+    record ReviewForDecision(String status, boolean approvalBlocked, boolean sameTeamAuthor) {}
 }

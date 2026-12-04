@@ -7,6 +7,7 @@ import java.util.List;
 import bizatlas.v2.authority.GovernanceSandbox;
 import bizatlas.v2.authority.application.SubmitReview;
 import bizatlas.v2.authority.domain.ReviewSubmission;
+import bizatlas.v2.authority.domain.GovernanceWorkspace;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.dao.DataAccessException;
@@ -20,6 +21,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -40,14 +42,15 @@ class ReviewIntakeApi {
     /** 仅接受已预览的草稿修订和插图标识，不从请求正文接收草稿正文。 */
     @PostMapping(PATH)
     SubmitReview.Receipt submit(@AuthenticationPrincipal Jwt user, @PathVariable String draftId,
-                                @RequestHeader("Idempotency-Key") String key, @RequestBody Input input) {
+                                @RequestHeader("Idempotency-Key") String key, @RequestBody Input input,
+                                @RequestParam(required = false) String workspace) {
         ReviewSubmission command;
         try {
             command = new ReviewSubmission(draftId, GovernanceApi.commandKey(key), input.revision(), input.images());
         } catch (IllegalArgumentException invalid) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, PublicationErrorCode.INVALID_SUBMISSION.message(), invalid);
         }
-        return submissions.execute(AuthorityApi.identity(user), command, user.getTokenValue());
+        return submissions.execute(AuthorityApi.identity(user), GovernanceWorkspace.key(workspace), command, user.getTokenValue());
     }
 
     @ExceptionHandler(SubmitReview.Rejected.class)

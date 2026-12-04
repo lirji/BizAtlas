@@ -6,7 +6,9 @@ import bizatlas.contract.error.BusinessException;
 import bizatlas.contract.error.ValidationException;
 import bizatlas.v2.authority.application.VerifyContentTaskDelivery;
 import bizatlas.v2.authority.application.VerifyContentTaskDelivery.Target;
+import bizatlas.v2.authority.application.VerifyContentTaskDelivery.Draft;
 import bizatlas.v2.authority.domain.ExactKnowledge;
+import bizatlas.v2.authority.domain.GovernanceWorkspace;
 import org.springframework.dao.DataAccessException;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
@@ -37,16 +39,26 @@ class ContentTaskDeliveryApi {
     @PostMapping(PATH)
     ResponseEntity<Void> verify(@AuthenticationPrincipal Jwt caller, @RequestBody Input input) {
         if (!text(input.module()) || !MODULE.matcher(input.module()).matches()
-                || input.target() != null && (!text(input.target().type()) || !text(input.target().topic()) || !text(input.target().domain()))) {
+                || input.target() != null && (!text(input.target().type()) || !text(input.target().topic()) || !text(input.target().domain()))
+                || input.draft() != null && (input.draft().revision() < 1 || !canonicalUuid(input.draft().id()))) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         }
         var exact = new ExactKnowledge(input.release(), input.id(), input.version());
-        var result = verification.verify(AuthorityApi.identity(caller), exact, input.module(), input.target());
+        var result = verification.verify(AuthorityApi.identity(caller), GovernanceWorkspace.key(input.workspace()),
+                exact, input.module(), input.target(), input.draft());
         AuthorityApi.requireVisible(result.decision());
         return response(result.value() == VerifyContentTaskDelivery.Outcome.VERIFIED ? HttpStatus.NO_CONTENT : HttpStatus.UNPROCESSABLE_ENTITY);
     }
 
     private static boolean text(String value) { return value != null && !value.isBlank() && value.length() <= MAX_KEY; }
+
+    private static boolean canonicalUuid(String id) {
+        try {
+            return id != null && java.util.UUID.fromString(id).toString().equals(id);
+        } catch (IllegalArgumentException invalid) {
+            return false;
+        }
+    }
 
     @ExceptionHandler(ValidationException.class)
     ResponseEntity<Void> invalid() { return response(HttpStatus.BAD_REQUEST); }
@@ -61,5 +73,5 @@ class ContentTaskDeliveryApi {
         return ResponseEntity.status(status).cacheControl(CacheControl.noStore()).build();
     }
 
-    record Input(long release, String id, long version, String module, Target target) {}
+    record Input(long release, String id, long version, String module, Target target, String workspace, Draft draft) {}
 }

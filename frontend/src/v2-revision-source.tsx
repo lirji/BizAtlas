@@ -32,16 +32,16 @@ type RevisionSource = {
   authoredContent?: AuthoredContent | null;
 };
 
-export function useV2DraftCatalog(enabled = true) {
+export function useV2DraftCatalog(enabled = true, workspaceQuery = "") {
   return useQuery<DraftTopic[], ApiProblem>({
-    queryKey: ["v2-governance", draftCatalog],
+    queryKey: ["v2-governance", draftCatalog + workspaceQuery],
     enabled,
     retry: false,
     gcTime: 0,
     staleTime: 0,
     queryFn: async ({ signal }) => {
       try {
-        const response = await fetch("/api/v2/web" + draftCatalog, { signal, cache: "no-store", credentials: "same-origin" });
+        const response = await fetch("/api/v2/web" + draftCatalog + workspaceQuery, { signal, cache: "no-store", credentials: "same-origin" });
         if (!response.ok) {
           throw new ApiProblem(response.status, "V2_DRAFT_CATALOG_FAILED", response.status === 403
             ? "当前账号没有在此空间起草知识的权限。" : "无法读取当前草稿分类目录。");

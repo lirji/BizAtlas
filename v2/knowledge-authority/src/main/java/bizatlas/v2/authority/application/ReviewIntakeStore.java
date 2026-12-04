@@ -11,5 +11,5 @@ public interface ReviewIntakeStore {
     /** 审核和冻结素材作为同一事务的受控记录。 */
     SubmitReview.Receipt save(Administrator actor, ReviewSubmission command, ReviewIntakeSource.Snapshot snapshot);
 
-    record Saved(byte[] requestDigest, long reviewId, String draftId, long revision, String snapshotSha256) {}
+    record Saved(byte[] requestDigest, long reviewId, String draftId, long revision, String snapshotSha256, String domain) {}
 }

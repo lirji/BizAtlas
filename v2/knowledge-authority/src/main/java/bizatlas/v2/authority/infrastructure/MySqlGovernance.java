@@ -37,14 +37,20 @@ class MySqlGovernance implements GovernanceRepository {
     }
 
     @Override
-    public Administrator reviewActor(IdentitySubject subject, Long reviewId, ReviewDuty duty, boolean wholeWorkspace) {
+    public Administrator reviewActor(IdentitySubject subject, String workspace, Long reviewId, ReviewDuty duty, boolean wholeWorkspace) {
         return mapper.reviewActor(subject.issuer().getBytes(UTF_8), subject.value().getBytes(UTF_8),
-                ExactKnowledge.WORKSPACE, reviewId, duty.codes(), wholeWorkspace);
+                workspace, reviewId, duty.codes(), wholeWorkspace, null);
     }
 
     @Override
-    public Recorded previous(Administrator actor, String commandKey) {
-        return mapper.previous(actor, commandKey);
+    public Administrator contentOwner(IdentitySubject subject, String workspace, String domain) {
+        return mapper.reviewActor(subject.issuer().getBytes(UTF_8), subject.value().getBytes(UTF_8),
+                workspace, null, ReviewDuty.SUBMIT.codes(), false, domain);
+    }
+
+    @Override
+    public Recorded previous(Administrator actor, String commandKey, boolean reference) {
+        return reference ? mapper.previous(actor, commandKey) : mapper.previousPrivate(actor, commandKey);
     }
 
     @Override
@@ -62,12 +68,12 @@ class MySqlGovernance implements GovernanceRepository {
 
     @Override
     public void record(Administrator actor, Review review, String key, byte[] digest, String reason,
-                       WithdrawReview.Receipt receipt) {
+                       WithdrawReview.Receipt receipt, boolean reference) {
         var event = new GovernanceMapper.EventReceipt(receipt.eventId(), receipt.reviewId(), receipt.knowledgeId(),
                 receipt.version(), receipt.sequence(), receipt.policyEpoch());
         if (mapper.advancePolicy() != 1 || mapper.addDecision(actor, review.versionId(), ReviewState.WITHDRAWN.code, reason) != 1
                 || mapper.audit(actor, key, digest, AUDIT_ACTION, event) != 1
-                || mapper.outbox(actor, key, digest, EVENT_TYPE, event) != 1) {
+                || reference && mapper.outbox(actor, key, digest, EVENT_TYPE, event) != 1) {
             throw new SystemException(PublicationErrorCode.WITHDRAWAL_RECEIPT_INCOMPLETE);
         }
     }

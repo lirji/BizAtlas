@@ -42,8 +42,11 @@
             IF(<include refid="bizatlas.v2.authority.infrastructure.FormalReviewMapper.authorizedEvidence"/>,1,0) AS readable
         FROM relation_version r LEFT JOIN evidence_link e ON e.relation_id=r.id
         LEFT JOIN source_record s ON s.id=e.source_id AND s.workspace_id=r.workspace_id
-        WHERE r.workspace_id=#{actor.workspaceId} AND (r.id=#{relation} OR EXISTS (
-            SELECT 1 FROM collection_entry entry WHERE entry.collection_id=#{bundle}
+        WHERE r.workspace_id=#{actor.workspaceId} AND (r.id IN
+            <foreach collection="relations" item="relation" open="(" separator="," close=")">#{relation}</foreach>
+            OR EXISTS (
+            SELECT 1 FROM collection_entry entry WHERE entry.collection_id IN
+                <foreach collection="bundles" item="bundle" open="(" separator="," close=")">#{bundle}</foreach>
                 AND entry.entry_kind='RELATION' AND entry.relation_version_id=r.id))
         ORDER BY r.id,e.position LIMIT 501
     </select>
@@ -68,7 +71,9 @@
                  WHEN e.entry_kind='RELATION' THEN CONCAT(r.stable_id,'@',r.version_no) ELSE NULL END AS member,
             e.member_role,CAST(e.condition_json AS CHAR) AS conditions,e.note,
             CASE e.entry_kind WHEN 'GROUP' THEN TRUE
-                 WHEN 'RELATION' THEN COALESCE(r.id=#{relation} OR (<include refid="carriedRelation"/>),FALSE)
+                 WHEN 'RELATION' THEN COALESCE(r.id IN
+                     <foreach collection="relations" item="relation" open="(" separator="," close=")">#{relation}</foreach>
+                     OR (<include refid="carriedRelation"/>),FALSE)
                  WHEN 'CARD' THEN COALESCE(v.id=#{c.versionId} OR (v.state='PUBLISHED' AND k.id&lt;&gt;#{c.itemId}
                      AND EXISTS (SELECT 1 FROM release_head h JOIN release_card rc ON rc.manifest_id=h.manifest_id
                          WHERE h.workspace_id=#{actor.workspaceId} AND h.channel=#{channel} AND rc.version_id=v.id)),FALSE)

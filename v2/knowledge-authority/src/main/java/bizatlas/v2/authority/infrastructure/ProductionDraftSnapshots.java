@@ -37,7 +37,6 @@ class ProductionDraftSnapshots implements ReviewIntakeSource {
     private static final int MAX_JSON_BYTES = 1024 * 1024;
     private static final int MAX_PNG_BYTES = 2 * 1024 * 1024;
     private static final String TARGET = "/api/v2/production/drafts/";
-    private static final String REFERENCE = "?workspace=reference";
     private static final byte[] PNG_SIGNATURE = {(byte) 0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a};
     private static final Set<String> REUSE = Set.of("ORIGINAL", "LICENSED");
     private final HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2)).build();
@@ -55,10 +54,11 @@ class ProductionDraftSnapshots implements ReviewIntakeSource {
     }
 
     @Override
-    public Snapshot read(ReviewSubmission command, String token) {
+    public Snapshot read(String workspace, ReviewSubmission command, String token) {
         String path = TARGET + command.draftId();
+        String query = "?workspace=" + workspace;
         try {
-            var represented = json.readValue(get(path + REFERENCE, token, "application/json", MAX_JSON_BYTES), Draft.class);
+            var represented = json.readValue(get(path + query, token, "application/json", MAX_JSON_BYTES), Draft.class);
             if (represented == null || represented.images() == null || !command.draftId().equals(represented.id())
                     || command.revision() != represented.revision()
                     || !command.assetIds().equals(represented.images().stream().map(Image::id).sorted().toList())) {
@@ -67,7 +67,7 @@ class ProductionDraftSnapshots implements ReviewIntakeSource {
             var images = new ArrayList<Attachment>();
             for (var image : represented.images()) {
                 requireMetadata(image);
-                var bytes = get(path + "/images/" + image.id() + REFERENCE, token, "image/png", MAX_PNG_BYTES);
+                var bytes = get(path + "/images/" + image.id() + query, token, "image/png", MAX_PNG_BYTES);
                 if (bytes.length < PNG_SIGNATURE.length || !Arrays.equals(bytes, 0, PNG_SIGNATURE.length,
                         PNG_SIGNATURE, 0, PNG_SIGNATURE.length)) {
                     throw new Rejected(UNAVAILABLE);

@@ -17,7 +17,8 @@
         AND <include refid="catalogCollection"/>
     </sql>
     <sql id="catalogCollection">
-        c.collection_key='catalog.atlas' AND c.state&lt;&gt;'WITHDRAWN'
+        ((w.space_type='REFERENCE' AND c.collection_key='catalog.atlas') OR (w.space_type IN ('TEAM','PERSONAL') AND c.kind='CATALOG'))
+        AND c.state&lt;&gt;'WITHDRAWN'
     </sql>
     <!-- 总览只读取专题摘要，专题页只搬运自身的目录树和系统模块。 -->
     <select id="topics" resultType="bizatlas.v2.authority.application.PublicationReadStore$Topic">
@@ -182,7 +183,7 @@
         SELECT k.type_code AS type,v.title,v.summary,v.scope_text AS scope,CAST(v.body AS CHAR) AS body,
                v.state AS lifecycle,CAST(v.wire_classification AS CHAR) AS classification
         <include refid="member"/>
-        WHERE <include refid="published"/> AND m.sequence_no=#{exact.sequence}
+        WHERE w.workspace_key=#{workspace} AND <include refid="visibleState"/> AND m.sequence_no=#{exact.sequence}
           AND k.stable_id=#{exact.knowledgeId} AND v.version_no=#{exact.version}
     </select>
     <select id="versions" resultType="bizatlas.v2.authority.application.PublicationReadStore$Version">

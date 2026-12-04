@@ -26,7 +26,10 @@ interface ReviewReleaseMapper {
                  @Param("sequence") long sequence, @Param("generated") GeneratedId generated);
     void copyCards(@Param("from") long from, @Param("to") long to, @Param("exceptItem") long exceptItem);
     void copyRelations(@Param("from") long from, @Param("to") long to);
-    void copyCollections(@Param("from") long from, @Param("to") long to);
+    void copyCollections(@Param("from") long from, @Param("to") long to, @Param("replaceCatalog") boolean replaceCatalog);
+    int reviseCatalog(@Param("actor") Administrator actor, @Param("from") long from, @Param("payload") String payload,
+                      @Param("generated") GeneratedId generated);
+    int includeCatalog(@Param("manifest") long manifest, @Param("catalog") long catalog);
     int include(@Param("manifest") long manifest, @Param("item") long item, @Param("versionId") long versionId);
     int linkReview(@Param("actor") Administrator actor, @Param("reviewId") long reviewId, @Param("manifest") long manifest,
                    @Param("versionId") long versionId);

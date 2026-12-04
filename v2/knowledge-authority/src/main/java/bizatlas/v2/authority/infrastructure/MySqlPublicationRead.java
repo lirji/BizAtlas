@@ -33,7 +33,7 @@ class MySqlPublicationRead implements PublicationReadStore {
     public List<Card> domainCards(long sequence, String code) { return mapper.domainCards(sequence, code); }
     public Long head(String channel) { return mapper.head(channel); }
     public Long currentVersion(long sequence, String id, String channel) { return mapper.currentVersion(sequence, id, channel); }
-    public Entry entry(ExactKnowledge exact, String channel) { return mapper.entry(exact, channel); }
+    public Entry entry(String workspace, ExactKnowledge exact, String channel) { return mapper.entry(workspace, exact, channel); }
     public String flowPresentation(ExactKnowledge exact, String channel) { return mapper.flowPresentation(exact, channel); }
     public String design(ExactKnowledge exact, String channel) { return mapper.design(exact, channel); }
     public List<Variation> variations(ExactKnowledge exact, String channel) { return mapper.variations(exact, channel); }

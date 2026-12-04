@@ -30,14 +30,19 @@ public class ReadReviews {
     private final GovernanceRepository governance;
     private final MembershipRepository policy;
     private final ReviewReadStore reviews;
+    private final PublishedReviewStore publications;
+    private final PublicationReadStore published;
     private final ObjectMapper json;
     private final TransactionTemplate transaction;
 
-    public ReadReviews(GovernanceRepository governance, MembershipRepository policy, ReviewReadStore reviews, ObjectMapper json,
-                       PlatformTransactionManager manager) {
+    public ReadReviews(GovernanceRepository governance, MembershipRepository policy, ReviewReadStore reviews,
+                       PublishedReviewStore publications, PublicationReadStore published,
+                       ObjectMapper json, PlatformTransactionManager manager) {
         this.governance = governance;
         this.policy = policy;
         this.reviews = reviews;
+        this.publications = publications;
+        this.published = published;
         this.json = json;
         transaction = new TransactionTemplate(manager);
         transaction.setReadOnly(true);
@@ -46,19 +51,19 @@ public class ReadReviews {
     }
 
     /** 审核队列只包含当前仍可操作的审核单。 */
-    public List<ReviewReadStore.Entry> queue(IdentitySubject subject) {
-        return protect(subject, null, reviews::queue);
+    public List<ReviewReadStore.Entry> queue(IdentitySubject subject, String workspace) {
+        return protect(subject, workspace, null, reviews::queue);
     }
 
     /** 从当前作者的草稿定位历史审核，按空间授权栅栏保护回执。 */
-    public List<ReviewReadStore.Entry> history(IdentitySubject subject, String draftId) {
-        return protect(subject, null, actor -> reviews.history(actor, draftId));
+    public List<ReviewReadStore.Entry> history(IdentitySubject subject, String workspace, String draftId) {
+        return protect(subject, workspace, null, actor -> reviews.history(actor, draftId));
     }
 
     /** 详情保留冻结内容及首次纳入的精确出版引用。 */
-    public Detail detail(IdentitySubject subject, long reviewId, boolean hasDecisionScope, boolean hasReleaseScope,
+    public Detail detail(IdentitySubject subject, String workspace, long reviewId, boolean hasDecisionScope, boolean hasReleaseScope,
                          boolean hasWithdrawScope) {
-        return protect(subject, reviewId, actor -> {
+        return protect(subject, workspace, reviewId, actor -> {
             var snapshot = reviews.snapshot(actor, reviewId);
             if (snapshot == null) {
                 return null;
@@ -72,29 +77,36 @@ public class ReadReviews {
             boolean awaiting = ReviewDecision.awaitingDecision(snapshot.status());
             boolean approved = ReviewDecision.Action.APPROVE.status.equals(snapshot.status());
             boolean mayDecide = hasDecisionScope && (awaiting || approved)
-                    && governance.reviewActor(subject, reviewId, ReviewDuty.DECIDE, false) != null;
+                    && governance.reviewActor(subject, workspace, reviewId, ReviewDuty.DECIDE, false) != null;
             boolean mayPublish = (hasReleaseScope || hasWithdrawScope)
-                    && governance.reviewActor(subject, reviewId, ReviewDuty.PUBLISH, false) != null;
+                    && governance.reviewActor(subject, workspace, reviewId, ReviewDuty.PUBLISH, false) != null;
             var eligibility = mayDecide && awaiting
                     ? governance.reviewForDecision(actor, reviewId) : null;
+            boolean mayRelease = mayPublish && hasReleaseScope && approved;
+            boolean team = !ExactKnowledge.WORKSPACE.equals(workspace);
+            var head = mayRelease && team ? publications.head(actor) : null;
+            var modules = head == null || head.catalog() == null ? List.<Module>of()
+                    : TeamReleaseCatalog.options(json.readTree(head.catalog()), content.topic());
+            String catalog = team && ref != null ? published.catalog(workspace, ref.sequence()) : null;
+            String publishedModule = catalog == null ? null : TeamReleaseCatalog.member(json.readTree(catalog), content.topic(), ref);
             return new Detail(snapshot.reviewId(), snapshot.draftId(), snapshot.revision(), snapshot.status(), snapshot.reason(),
                     snapshot.submittedAt(), content, reviews.images(actor, reviewId), base, ref,
-                    eligibility != null && !eligibility.approvalBlocked(), mayDecide,
-                    mayPublish && hasReleaseScope && approved,
-                    mayPublish && hasWithdrawScope && ref != null && ReviewState.RELEASED.code.equals(snapshot.status()));
+                    eligibility != null && !eligibility.approvalBlocked() && !eligibility.sameTeamAuthor(), mayDecide,
+                    mayRelease, mayPublish && hasWithdrawScope && ref != null && ReviewState.RELEASED.code.equals(snapshot.status()),
+                    modules, publishedModule);
         });
     }
 
     /** 图片可见性不继承源工作稿变化，按原审核素材授权。 */
-    public ReviewReadStore.Preview preview(IdentitySubject subject, long reviewId, String asset) {
-        return protect(subject, reviewId, actor -> reviews.image(actor, reviewId, asset));
+    public ReviewReadStore.Preview preview(IdentitySubject subject, String workspace, long reviewId, String asset) {
+        return protect(subject, workspace, reviewId, actor -> reviews.image(actor, reviewId, asset));
     }
 
-    private <T> T protect(IdentitySubject subject, Long reviewId, Function<Administrator, T> load) {
+    private <T> T protect(IdentitySubject subject, String workspace, Long reviewId, Function<Administrator, T> load) {
         for (int attempt = 0; attempt < 2; attempt++) {
             var result = Objects.requireNonNull(transaction.execute(status -> {
                 long epoch = policy.snapshotEpoch();
-                var actor = governance.reviewActor(subject, reviewId, ReviewDuty.READ, false);
+                var actor = governance.reviewActor(subject, workspace, reviewId, ReviewDuty.READ, false);
                 T value = actor == null ? null : load.apply(actor);
                 return new Checked<>(actor != null, value, epoch == policy.currentEpoch());
             }));
@@ -113,7 +125,9 @@ public class ReadReviews {
 
     public record Detail(long reviewId, String draftId, long revision, String status, String reason, LocalDateTime submittedAt,
                          DraftContent content, List<Image> images, ExactKnowledge base, ExactKnowledge published,
-                         boolean mayApprove, boolean mayReject, boolean mayRelease, boolean mayWithdraw) {}
+                         boolean mayApprove, boolean mayReject, boolean mayRelease, boolean mayWithdraw, List<Module> modules,
+                         String publishedModule) {}
+    public record Module(String key, String title) {}
     private record Checked<T>(boolean authorized, T value, boolean current) {}
 
     /** 区分审核权限、无匹配快照和授权服务不稳定。 */

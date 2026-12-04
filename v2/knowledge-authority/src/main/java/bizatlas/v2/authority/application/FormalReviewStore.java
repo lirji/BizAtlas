@@ -42,5 +42,6 @@ public interface FormalReviewStore {
                     String title, String url, String locator, String stance, boolean readable) {}
     record Recorded(byte[] digest, Long sequence) {}
     record Approval(String evidenceDigest) {}
-    record Submission(long id, String person, String evidenceDigest, String relation, String bundle) {}
+    record Submission(long id, String person, String evidenceDigest, String relation, String bundle,
+                      String additionalRelations, String additionalBundles) {}
 }

@@ -1,7 +1,10 @@
 package bizatlas.v2.authority.application;
 
+import java.util.function.Function;
+
 import bizatlas.draft.DraftContent;
 import bizatlas.v2.authority.application.GovernanceRepository.Administrator;
+import bizatlas.v2.authority.domain.ExactKnowledge;
 import bizatlas.v2.authority.domain.ReviewRelease;
 
 /** 正式安装探索清单所需的读写集合均属于知识权威库。 */
@@ -17,7 +20,7 @@ public interface PublishedReviewStore {
 
     /** 在同一事务保存新知识修订、完整清单、审核与投递回执。 */
     PublishReview.Receipt install(Administrator actor, Candidate candidate, Head head, DraftContent content,
-                                  ReviewRelease command, long epoch);
+                                  ReviewRelease command, long epoch, Function<ExactKnowledge, String> teamCatalog);
 
     record Head(long manifestId, long sequence, long taxonomyId, String catalog) {}
     record Candidate(long reviewId, long authorId, String draftId, String status, String payload, String assets,

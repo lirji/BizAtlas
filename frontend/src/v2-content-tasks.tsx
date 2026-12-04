@@ -113,7 +113,7 @@ function Failure({ error, retry }: { error: Error | null; retry?: () => void }) 
 export function V2ContentTasks(transport: Transport) {
   const [params] = useSearchParams();
   const workspace = params.get("workspace") || referenceWorkspace;
-  const scoped = (path: string) => path === root || path.startsWith(root + "/")
+  const scoped = (path: string) => path === root || path.startsWith(root + "/") || path === draftsPath
     ? path + (path.includes("?") ? "&" : "?") + new URLSearchParams({ workspace }) : path;
   return <WorkspaceTasks key={workspace} workspace={workspace}
     request={(path, init) => transport.request(scoped(path), init)}
@@ -159,8 +159,8 @@ function WorkspaceTasks(transport: Transport) {
 
   return <div className="workspace-stack">
     <PageHeader title="知识生产工作台" description={workspace === referenceWorkspace ? "登记、处理和验收本人负责的知识建设任务。" : `当前空间 ${workspace}`}
-      actions={<Space wrap>{workspace === referenceWorkspace && <><Link to="/manage">知识管理</Link>
-        <Link to="/manage/imports">批量导入知识</Link></>}<Link to="/account">授权空间</Link></Space>} />
+      actions={<Space wrap><Link to={"/manage?" + new URLSearchParams({ workspace })}>知识管理</Link>
+        {workspace === referenceWorkspace && <Link to="/manage/imports">批量导入知识</Link>}<Link to="/account">授权空间</Link></Space>} />
     {list.isError ? <Failure error={list.error} retry={() => void list.refetch()} /> : list.isPending ? <Load state={list}>{() => null}</Load> :
       <>
         <section className="workspace-panel">
@@ -278,9 +278,11 @@ function TaskPane({ detail, refresh, referenceDrafts, ...transport }: Transport 
   const client = useQueryClient();
   const command = useTaskCommand(transport);
   const editable = task.status === "OPEN" || task.status === "RUNNING";
-  const awaitingAcceptance = transport.workspace === referenceWorkspace && (editable || task.status === "DONE" && !task.deliveryRecorded);
+  const team = transport.workspace !== referenceWorkspace;
+  const workspaceQuery = team ? "?" + new URLSearchParams({ workspace: transport.workspace ?? referenceWorkspace }) : "";
+  const awaitingAcceptance = editable || task.status === "DONE" && !task.deliveryRecorded;
   const assistant = useRead<SourcePreview>(transport, sourcePath(detail.assistantSource), Boolean(detail.assistantSource));
-  const drafts = useRead<{ items: Draft[] }>(transport, draftsPath, editable && referenceDrafts);
+  const drafts = useRead<{ items: Draft[] }>(transport, draftsPath, editable);
   const readyDrafts = drafts.data?.items.filter(({ content }) => !task.target ||
     task.target.type === content.type && task.target.topic === content.topic && task.target.domain === content.domain) || [];
   const mutation = useMutation({
@@ -310,9 +312,9 @@ function TaskPane({ detail, refresh, referenceDrafts, ...transport }: Transport 
         <Form.Item name="note" label="修改建设说明"><Input.TextArea rows={3} maxLength={2000} /></Form.Item>
         <Button htmlType="submit" disabled={mutation.isPending}>保存修改</Button>
       </Form>
-      {referenceDrafts && <section className="preview-section">
+      {(referenceDrafts || drafts.isSuccess) && <section className="preview-section">
         <h3>工作草稿</h3>
-        <Space wrap><Link to="/manage/new" target="_blank" rel="noopener">新建工作草稿</Link>
+        <Space wrap><Link to={"/manage/new" + workspaceQuery} target="_blank" rel="noopener">新建工作草稿</Link>
           <Button disabled={drafts.isFetching} onClick={() => void drafts.refetch()}>刷新草稿</Button></Space>
         <Failure error={drafts.error} />
         {!drafts.isPending && !readyDrafts.length && <Feedback message="没有符合任务条件的本人工作草稿。" />}
@@ -333,7 +335,8 @@ function TaskPane({ detail, refresh, referenceDrafts, ...transport }: Transport 
     </> : task.note && <p>{task.note}</p>}
     {awaitingAcceptance && <section className="preview-section">
         <h3>探索发行验收</h3>
-        <p>从已授权的业务地图和知识详情核对发行、模块及知识版本。</p>
+        <p>{team ? "从本团队的审核与发行记录核对发行序号、模块及知识版本。"
+          : "从已授权的业务地图和知识详情核对发行、模块及知识版本。"}</p>
         <Form name="complete-content-task" layout="vertical" onFinish={(data: Acceptance) => mutation.mutate({ suffix: "/complete", data })}>
           <div className="workspace-columns">
             <Form.Item name="release" label="探索发行序号" rules={[{ required: true }]}><InputNumber min={1} max={maxExact} precision={0} /></Form.Item>
@@ -344,13 +347,16 @@ function TaskPane({ detail, refresh, referenceDrafts, ...transport }: Transport 
           <Button type="primary" htmlType="submit" disabled={mutation.isPending}>核验并登记交付</Button>
         </Form>
       </section>}
-    {referenceDrafts && task.draftId && <Link to={`/manage/${task.draftId}`}>打开已关联工作草稿{task.draftRevision && ` · 关联修订 ${task.draftRevision}`}</Link>}
+    {task.draftId && <Link to={`/manage/${task.draftId}${workspaceQuery}`}>
+      打开已关联工作草稿{task.draftRevision && ` · 关联修订 ${task.draftRevision}`}</Link>}
     {detail.generation && <div className="context-band"><Tag>{detail.generation.evidenceLevel} 待核</Tag>
       <span>{detail.generation.provider} · {detail.generation.model}</span>
       {detail.generation.draftId !== task.draftId &&
         <Link to={`/manage/${detail.generation.draftId}`}>查看生成稿</Link>}
     </div>}
-    {detail.delivery ? <Link to={refLink(detail.delivery.ref, detail.delivery.release)}>
+    {detail.delivery ? team ? <p>
+      团队交付 R{detail.delivery.release} · {detail.delivery.ref.id}@{detail.delivery.ref.version} · {detail.delivery.module}
+    </p> : <Link to={refLink(detail.delivery.ref, detail.delivery.release)}>
       查看 R{detail.delivery.release} 交付 · {detail.delivery.ref.id}@{detail.delivery.ref.version}
     </Link> : task.deliveryRecorded && <Feedback message="交付记录已保存，精确知识当前不可用。" />}
     <Failure error={mutation.error} retry={refresh} />

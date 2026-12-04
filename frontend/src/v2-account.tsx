@@ -30,7 +30,7 @@ const messages: Record<number, string> = {
 const unbound = "AUTHORITY_ACCOUNT_UNBOUND";
 
 type Profile = { login: string; spaces: Workspace[]; nextAfter: string | null; canManageReferenceReaders: boolean; canManageTeamRoles?: boolean };
-type Workspace = { key: string; name: string; type: string; role: string; taskAccess?: boolean };
+type Workspace = { key: string; name: string; type: string; role: string; taskAccess?: boolean; reviewAccess?: boolean };
 type Readers = { logins: string[]; nextAfter: string | null };
 type Change = { login: string; granted: boolean; changed: boolean };
 type Csrf = { headerName: string; csrfToken: string };
@@ -157,6 +157,8 @@ export default function V2Account() {
               <Link to="/map/atlas">打开业务地图</Link>}
             {space.taskAccess && import.meta.env.VITE_BIZATLAS_V2_GOVERNANCE === "true" &&
               <Link to={"/workbench?" + new URLSearchParams({ workspace: space.key })}>打开工作台</Link>}
+            {space.reviewAccess && import.meta.env.VITE_BIZATLAS_V2_GOVERNANCE === "true" &&
+              <Link to={"/manage?" + new URLSearchParams({ workspace: space.key })}>审核与发行</Link>}
           </Space>
         </li>)}</ul> : <Feedback message="当前没有可访问的空间。" />}
         <Paging previous={previous} next={next} after={profile.nextAfter} />

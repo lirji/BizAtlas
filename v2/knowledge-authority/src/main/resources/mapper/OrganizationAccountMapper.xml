@@ -11,7 +11,7 @@
         AND ((w.space_type='PERSONAL' AND w.personal_account_id=a.id)
             OR (w.space_type IN ('TEAM','REFERENCE') AND EXISTS (
               SELECT 1 FROM workspace_grant g WHERE g.workspace_id=w.id AND g.account_id=a.id
-                AND g.domain_code='*' AND (g.role_code IN ('ADMIN','EDITOR')
+                AND g.domain_code='*' AND (g.role_code='ADMIN' OR (g.role_code='EDITOR' AND (NOT #{contentTasks} OR w.space_type='REFERENCE'))
                     OR (#{contentTasks} AND g.role_code='CONTENT_OWNER'))
             )))
     </select>

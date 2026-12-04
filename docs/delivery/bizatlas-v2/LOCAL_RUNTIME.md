@@ -221,6 +221,10 @@ R81 源副本只有参考空间、探索发行和历史项目。隔离验收额�
 
 V2 产品建设批次复验两次真实 Authority/MySQL 正式发行。第二次集合的嵌套组同时引用本次新增关系和上一发行的精确关系。探索状态关系不具备资格。复用关系的来源失效或定位修改均阻止发行，完整重提及独立复核后才能原子发布新清单。回执也核对审计写入失败回滚、撤回事件及正式读侧关系收敛。候选和证据均为构拟。详见 `.runtime/bizatlas-v2/product-completion/formal-joint-8857dd67/receipt.json`。
 
+### 两条新增关系与两个集合
+
+隔离 Authority 与 MySQL 复验同一审核单联合发行两条新增关系和两个集合，并复用一条先前已正式发行的精确关系。其间验证缺集合、重复稳定标识、撤销来源、改动证据、命令重放及原事务回滚。发行后核查只读关系和撤回，历史单关系、单集合契约兼容。演练输入为合成资料，真实 E2 待领域人员确认。 [联合复核契约](CONTRACTS.md#正式复核与发行演练)
+
 ## 组织账号与 Production 授权
 
 两个隔离 MySQL 库与实际 HTTP 制品验证 13 项操作。新账号登记、身份运营 scope、参考空间与团队管理员双判断、命令重放与绑定冲突均按契约处理。领域不存在与跨团队拒绝。在 Production 保留过期管理员副本的情况下，同一令牌只有 Authority 当前编辑授权时才能读取工作列表，撤回后立即拒绝下一次访问。回执见 `.runtime/bizatlas-v2/business-closure/remote-ai/organization-0bd302c8/receipt.json`。
@@ -236,3 +240,11 @@ V2 产品建设批次复验两次真实 Authority/MySQL 正式发行。第二次
 ## 移除本机生成服务后的资源边界
 
 V2 Compose、JAR 与按能力启停的运行脚本均不再要求本机推理进程、模型权重或其健康检查。隔离候选草稿实测 Assistant JVM 使用 `-Xmx192m` 和两颗逻辑处理器的演练配置。现有参考配置中的 Elasticsearch 固定 512 MiB 堆、Neo4j 上限 512 MiB 堆及 256 MiB 页缓存、Authority 与 Production 每实例最多六个数据库连接，继续沿混合负载验证。运行少量服务时选择已有分项配置。当前只有无需本机模型的启动及业务回执，整机内存、CPU 和长期容器负载尚无同条件前后对照。
+
+## 团队审核、发行与任务交付
+
+两套隔离 MySQL、Authority 和 Production 跑通团队工作稿、草稿修订关联、分域送审、独立审核、模块探索发行及工作台验收。原命令重放取得同一回执。另一领域审核者查看不到该审核，作者本人不能批准，编辑权限不会放宽工作台的领域范围。选错模块或草稿修订不能登记交付。撤回后保留历史任务，停止披露已验版本。团队发布与撤回均未进入参考空间出箱。
+
+真实 Keycloak、Gateway 和 Chromium 在 1280 px、390 px 下回读原团队审核版次、模块及交付回执，检查授权入口、窄屏和同源请求。团队管理员可预览、下载当前模块的精确知识包，编辑职责不能取得导出权限。先前发行保留原成员。回执 `.runtime/bizatlas-v2/product-completion-phase2/production-29b5940f/browser-receipt.json`、`production-b9f61821/pack-receipt.json` 及同批 `team-release.log`。
+
+正式单组选集还经过新旧 Authority 更换验证。旧制品保存的提交及独立复核在新制品启动后可按原键重放并发行。回执 `.runtime/bizatlas-v2/product-completion-phase2/formal-joint-7dd8e092/receipt.json`。

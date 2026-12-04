@@ -25,9 +25,9 @@ public class DecideReview {
 
     /** 对已提交的操作仅重放原回执，回读时仍需要当前领域审核职责。 */
     @Transactional(timeout = 8)
-    public Receipt execute(IdentitySubject owner, ReviewDecision command) {
+    public Receipt execute(IdentitySubject owner, String workspace, ReviewDecision command) {
         store.lockPolicy();
-        var actor = store.reviewActor(owner, command.reviewId(), ReviewDuty.DECIDE, false);
+        var actor = store.reviewActor(owner, workspace, command.reviewId(), ReviewDuty.DECIDE, false);
         if (actor == null) {
             throw new Rejected(PublicationErrorCode.FORBIDDEN);
         }
@@ -46,6 +46,9 @@ public class DecideReview {
         }
         if (!command.canApplyTo(review.status())) {
             throw new Rejected(PublicationErrorCode.CONFLICT);
+        }
+        if (command.action() == Action.APPROVE && review.sameTeamAuthor()) {
+            throw new Rejected(PublicationErrorCode.FORBIDDEN);
         }
         if (command.action() == Action.APPROVE && review.approvalBlocked()) {
             throw new Rejected(PublicationErrorCode.REVIEW_ASSETS);

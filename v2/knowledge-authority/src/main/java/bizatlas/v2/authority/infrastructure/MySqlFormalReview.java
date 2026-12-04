@@ -1,6 +1,7 @@
 package bizatlas.v2.authority.infrastructure;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 import bizatlas.v2.authority.application.FormalComposition;
 import bizatlas.v2.authority.application.FormalReview;
@@ -35,11 +36,18 @@ class MySqlFormalReview implements FormalReviewStore {
 
     @Override
     public FormalComposition composition(Administrator actor, Candidate candidate, FormalComposition.Selection selection) {
-        var relation = compositions.relation(actor, candidate, selection.relation(), CHANNEL);
-        var bundle = compositions.bundle(actor, candidate, selection.bundle(), CHANNEL);
-        if (relation == null || bundle == null) return null;
-        return new FormalComposition(relation, bundle, compositions.entries(actor, candidate, bundle.id(), relation.id(), CHANNEL),
-                compositions.evidence(actor, relation.id(), bundle.id()));
+        var relations = Stream.concat(Stream.of(selection.relation()), selection.additionalRelations().stream())
+                .map(ref -> compositions.relation(actor, candidate, ref, CHANNEL)).toList();
+        var bundles = Stream.concat(Stream.of(selection.bundle()), selection.additionalBundles().stream())
+                .map(ref -> compositions.bundle(actor, candidate, ref, CHANNEL)).toList();
+        if (relations.contains(null) || bundles.contains(null)) return null;
+        if (relations.stream().map(FormalComposition.Relation::assertion).distinct().count() != relations.size()) return null;
+        var relationIds = relations.stream().map(FormalComposition.Relation::id).toList();
+        var entries = bundles.stream().map(bundle -> new FormalComposition.BundleEntries(bundle,
+                compositions.entries(actor, candidate, bundle.id(), relationIds, CHANNEL))).toList();
+        var evidence = compositions.evidence(actor, relationIds, bundles.stream().map(FormalComposition.Bundle::id).toList());
+        return new FormalComposition(relations.getFirst(), bundles.getFirst(), entries.getFirst().entries(), evidence,
+                relations.subList(1, relations.size()), entries.subList(1, entries.size()));
     }
     @Override public Recorded command(Administrator actor, String action, String key) { return formal.command(actor, action, key); }
     @Override public Approval currentApproval(Administrator actor, long reviewId, String action) {
@@ -81,14 +89,17 @@ class MySqlFormalReview implements FormalReviewStore {
     }
 
     private void includeComposition(Administrator actor, long manifest, FormalComposition composition, String reason) {
-        long relation = composition.relation().id();
-        long bundle = composition.bundle().id();
-        requireOne(compositions.publishRelation(actor, relation));
-        requireOne(compositions.publishBundle(actor, bundle));
-        requireOne(compositions.includeRelation(manifest, relation));
-        requireOne(compositions.includeBundle(manifest, bundle));
-        requireOne(compositions.record(actor, RELATION, relation, PUBLISHED, reason));
-        requireOne(compositions.record(actor, COLLECTION, bundle, PUBLISHED, reason));
+        Stream.concat(Stream.of(composition.relation()), composition.additionalRelations().stream()).forEach(relation -> {
+            requireOne(compositions.publishRelation(actor, relation.id()));
+            requireOne(compositions.includeRelation(manifest, relation.id()));
+            requireOne(compositions.record(actor, RELATION, relation.id(), PUBLISHED, reason));
+        });
+        Stream.concat(Stream.of(composition.bundle()), composition.additionalBundles().stream()
+                .map(FormalComposition.BundleEntries::bundle)).forEach(bundle -> {
+            requireOne(compositions.publishBundle(actor, bundle.id()));
+            requireOne(compositions.includeBundle(manifest, bundle.id()));
+            requireOne(compositions.record(actor, COLLECTION, bundle.id(), PUBLISHED, reason));
+        });
     }
 
     @Override

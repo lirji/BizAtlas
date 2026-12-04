@@ -25,7 +25,8 @@ interface PublicationReadMapper {
     List<PublicationReadStore.Card> domainCards(@Param("sequence") long sequence, @Param("code") String code);
     Long head(@Param("channel") String channel);
     Long currentVersion(@Param("sequence") long sequence, @Param("id") String id, @Param("channel") String channel);
-    PublicationReadStore.Entry entry(@Param("exact") ExactKnowledge exact, @Param("channel") String channel);
+    PublicationReadStore.Entry entry(@Param("workspace") String workspace, @Param("exact") ExactKnowledge exact,
+                                    @Param("channel") String channel);
     String flowPresentation(@Param("exact") ExactKnowledge exact, @Param("channel") String channel);
     String design(@Param("exact") ExactKnowledge exact, @Param("channel") String channel);
     List<PublicationReadStore.Variation> variations(@Param("exact") ExactKnowledge exact, @Param("channel") String channel);

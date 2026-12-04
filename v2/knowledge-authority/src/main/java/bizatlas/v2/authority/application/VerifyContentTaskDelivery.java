@@ -1,9 +1,7 @@
 package bizatlas.v2.authority.application;
 
-import bizatlas.contract.error.BusinessException;
 import bizatlas.v2.authority.domain.ExactKnowledge;
 import bizatlas.v2.authority.domain.IdentitySubject;
-import bizatlas.v2.authority.domain.PublicationErrorCode;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;
 
@@ -13,30 +11,39 @@ public class VerifyContentTaskDelivery {
     private final VerifyMembership policy;
     private final GovernanceRepository governance;
     private final PublicationReadStore publication;
+    private final ReviewReadStore reviews;
     private final ObjectMapper json;
 
     VerifyContentTaskDelivery(VerifyMembership policy, GovernanceRepository governance, PublicationReadStore publication,
-                              ObjectMapper json) {
+                              ReviewReadStore reviews, ObjectMapper json) {
         this.policy = policy;
         this.governance = governance;
         this.publication = publication;
+        this.reviews = reviews;
         this.json = json;
     }
 
-    /** 当前参考空间管理员才可用探索发行完成建设任务。 */
-    public VerifyMembership.Read<Outcome> verify(IdentitySubject subject, ExactKnowledge exact, String module, Target target) {
-        return policy.protect(subject, () -> {
-            if (governance.administrator(subject) == null) throw new BusinessException(PublicationErrorCode.FORBIDDEN);
-            var entry = publication.entry(exact, ExactKnowledge.CHANNEL);
+    /** 参考空间沿用管理员资格，团队验收要求同空间与同领域内容责任。 */
+    public VerifyMembership.Read<Outcome> verify(IdentitySubject subject, String workspace, ExactKnowledge exact,
+                                                 String module, Target target, Draft draft) {
+        boolean reference = ExactKnowledge.WORKSPACE.equals(workspace);
+        return policy.protect(() -> reference ? governance.administrator(subject) != null
+                : governance.contentOwner(subject, workspace, target == null ? null : target.domain()) != null, () -> {
+            var entry = publication.entry(workspace, exact, ExactKnowledge.CHANNEL);
+            if (entry == null) return null;
+            var classification = json.readTree(entry.classification());
+            if (!reference && governance.contentOwner(subject, workspace, classification.path("domain").asText("")) == null) {
+                return null;
+            }
             String topic = module.split("\\.", 3)[1];
-            var catalog = publication.topic(exact.sequence(), topic);
-            if (entry == null || catalog == null) return null;
+            var catalog = publication.topic(workspace, exact.sequence(), topic);
+            if (catalog == null) return null;
             String ref = exact.knowledgeId() + "@" + exact.version();
             boolean member = json.readTree(catalog).path("moduleGroups").valueStream()
                     .flatMap(group -> group.path("modules").valueStream()).filter(item -> module.equals(item.path("key").asText()))
                     .flatMap(item -> item.path("refs").valueStream()).anyMatch(candidate -> ref.equals(candidate.asText()));
             if (!member) return null;
-            var classification = json.readTree(entry.classification());
+            if (!reference && draft != null && !reviews.issuedDraft(workspace, exact, draft.id(), draft.revision())) return null;
             if (!topic.equals(classification.path("topic").asText())
                     || target != null && (!target.topic().equals(topic) || !target.type().equals(entry.type())
                     || !target.domain().equals(classification.path("domain").asText()))) {
@@ -49,4 +56,5 @@ public class VerifyContentTaskDelivery {
     /** 分类失败仅在已授权的精确成员属于指定模块后可见。 */
     public enum Outcome { VERIFIED, CLASSIFICATION }
     public record Target(String type, String topic, String domain) {}
+    public record Draft(String id, long revision) {}
 }

@@ -5,7 +5,8 @@
         workspace_id=#{actor.workspaceId} AND author_account_id=#{actor.accountId}
     </sql>
     <select id="previous" resultType="bizatlas.v2.authority.application.ReviewIntakeStore$Saved">
-        SELECT a.request_sha AS request_digest,r.id AS review_id,r.draft_id,r.revision,LOWER(HEX(r.snapshot_sha)) AS snapshot_sha256
+        SELECT a.request_sha AS request_digest,r.id AS review_id,r.draft_id,r.revision,LOWER(HEX(r.snapshot_sha)) AS snapshot_sha256,
+               r.payload-&gt;&gt;'$.domain' AS domain
         FROM audit_event a JOIN editor_review r ON r.id=CAST(a.result_ref AS UNSIGNED) AND r.author_account_id=a.actor_id
             AND r.workspace_id=a.workspace_id
         WHERE a.workspace_id=#{actor.workspaceId} AND a.actor_id=#{actor.accountId}

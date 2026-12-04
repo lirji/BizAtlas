@@ -4,6 +4,7 @@ import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Set;
 import java.util.concurrent.TimeoutException;
 import java.util.function.Function;
@@ -70,7 +71,6 @@ class BrowserGovernance {
     private static final String TASK_CATALOG = TASKS + "/catalog";
     private static final String PRODUCTION = "/api/v2/production";
     private static final String AUTHORITY = "/api/v2/knowledge/reference/governance";
-    private static final String REFERENCE = "?workspace=reference";
     private static final String IDEMPOTENCY_KEY = "Idempotency-Key";
     private static final int BODY_LIMIT = 4 * 1024 * 1024;
     private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(15);
@@ -91,51 +91,51 @@ class BrowserGovernance {
 
     @GetMapping("/draft-catalog")
     Mono<Void> catalog(ServerWebExchange exchange, OAuth2AuthenticationToken user) {
-        return read(exchange, user, production, PRODUCTION + "/draft-catalog" + REFERENCE);
+        return readScoped(exchange, user, production, PRODUCTION + "/draft-catalog");
     }
 
     @GetMapping(DRAFTS)
     Mono<Void> drafts(ServerWebExchange exchange, OAuth2AuthenticationToken user) {
-        return read(exchange, user, production, PRODUCTION + DRAFTS + REFERENCE);
+        return readScoped(exchange, user, production, PRODUCTION + DRAFTS);
     }
 
     @GetMapping(DRAFT)
     Mono<Void> draft(ServerWebExchange exchange, OAuth2AuthenticationToken user, @PathVariable String draftId) {
-        return read(exchange, user, production, PRODUCTION + DRAFT + REFERENCE, draftId);
+        return readScoped(exchange, user, production, PRODUCTION + DRAFT, draftId);
     }
 
     @GetMapping(DRAFT + IMAGE)
     Mono<Void> draftImage(ServerWebExchange exchange, OAuth2AuthenticationToken user, @PathVariable String draftId,
                           @PathVariable String asset) {
-        return read(exchange, user, production, PRODUCTION + DRAFT + IMAGE + REFERENCE, draftId, asset);
+        return readScoped(exchange, user, production, PRODUCTION + DRAFT + IMAGE, draftId, asset);
     }
 
     /** 转发内置上传表单，仅保留解析 multipart 所需的媒体类型。 */
     @PutMapping(path = DRAFT + IMAGE, consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     Mono<Void> upload(ServerWebExchange exchange, OAuth2AuthenticationToken user, @PathVariable String draftId,
                       @PathVariable String asset) {
-        return write(exchange, user, production, HttpMethod.PUT, PRODUCTION + DRAFT + IMAGE + REFERENCE, null, draftId, asset);
+        return writeScoped(exchange, user, production, HttpMethod.PUT, PRODUCTION + DRAFT + IMAGE, null, draftId, asset);
     }
 
     @PutMapping(path = DRAFT, consumes = MediaType.APPLICATION_JSON_VALUE)
     Mono<Void> save(ServerWebExchange exchange, OAuth2AuthenticationToken user, @PathVariable String draftId) {
-        return write(exchange, user, production, HttpMethod.PUT, PRODUCTION + DRAFT + REFERENCE, null, draftId);
+        return writeScoped(exchange, user, production, HttpMethod.PUT, PRODUCTION + DRAFT, null, draftId);
     }
 
     @PostMapping(path = DRAFT + REVIEWS, consumes = MediaType.APPLICATION_JSON_VALUE)
     Mono<Void> submit(ServerWebExchange exchange, OAuth2AuthenticationToken user, @PathVariable String draftId,
                       @RequestHeader(IDEMPOTENCY_KEY) String key) {
-        return write(exchange, user, authority, HttpMethod.POST, AUTHORITY + DRAFT + REVIEWS, key, draftId);
+        return writeScoped(exchange, user, authority, HttpMethod.POST, AUTHORITY + DRAFT + REVIEWS, key, draftId);
     }
 
     @GetMapping(DRAFT + REVIEWS)
     Mono<Void> history(ServerWebExchange exchange, OAuth2AuthenticationToken user, @PathVariable String draftId) {
-        return read(exchange, user, authority, AUTHORITY + DRAFT + REVIEWS, draftId);
+        return readScoped(exchange, user, authority, AUTHORITY + DRAFT + REVIEWS, draftId);
     }
 
     @GetMapping(REVIEWS)
     Mono<Void> reviews(ServerWebExchange exchange, OAuth2AuthenticationToken user) {
-        return read(exchange, user, authority, AUTHORITY + REVIEWS);
+        return readScoped(exchange, user, authority, AUTHORITY + REVIEWS);
     }
 
     /** 只转发原始 multipart 文件，不在网关解析交换内容。 */
@@ -196,7 +196,7 @@ class BrowserGovernance {
                           @RequestParam String turn, @RequestParam int finding) {
         var request = production.get().uri(PRODUCTION + TASK_SOURCE
                         + "?workspace={workspace}&session={session}&turn={turn}&finding={finding}",
-                taskWorkspace(exchange), session, turn, finding);
+                workspace(exchange), session, turn, finding);
         return forward(exchange, user, request, null, null, true);
     }
 
@@ -231,35 +231,43 @@ class BrowserGovernance {
 
     @GetMapping(REVIEW)
     Mono<Void> review(ServerWebExchange exchange, OAuth2AuthenticationToken user, @PathVariable long reviewId) {
-        return read(exchange, user, authority, AUTHORITY + REVIEW, reviewId);
+        return readScoped(exchange, user, authority, AUTHORITY + REVIEW, reviewId);
     }
 
     @GetMapping(REVIEW + "/formal-review")
     Mono<Void> formalStatus(ServerWebExchange exchange, OAuth2AuthenticationToken user, @PathVariable long reviewId,
-            @RequestParam(required = false) String relation, @RequestParam(required = false) String bundle) {
-        if (relation == null && bundle == null) return read(exchange, user, authority, AUTHORITY + REVIEW + "/formal-review", reviewId);
-        var request = authority.get().uri(builder -> builder.path(AUTHORITY + REVIEW + "/formal-review")
-                .queryParam("relation", "{relation}").queryParam("bundle", "{bundle}")
-                .build(reviewId, relation == null ? "" : relation, bundle == null ? "" : bundle));
+            @RequestParam(name = "relation", required = false) List<String> relations,
+            @RequestParam(name = "bundle", required = false) List<String> bundles) {
+        if (!"reference".equals(workspace(exchange))) return empty(exchange.getResponse(), HttpStatus.FORBIDDEN);
+        var request = authority.get().uri(builder -> {
+            builder.path(AUTHORITY + REVIEW + "/formal-review");
+            if (relations != null) builder.queryParam("relation", relations);
+            if (bundles != null) builder.queryParam("bundle", bundles);
+            return builder.build(reviewId);
+        });
         return forward(exchange, user, request, null, null);
     }
 
     @GetMapping(REVIEW + IMAGE)
     Mono<Void> reviewImage(ServerWebExchange exchange, OAuth2AuthenticationToken user, @PathVariable long reviewId,
                            @PathVariable String asset) {
-        return read(exchange, user, authority, AUTHORITY + REVIEW + IMAGE, reviewId, asset);
+        return readScoped(exchange, user, authority, AUTHORITY + REVIEW + IMAGE, reviewId, asset);
     }
 
     /** 只转发已登记的治理动作，保持原用户凭证和命令键。 */
     @PostMapping(path = REVIEW + "/{action:decision|release|withdraw|formal-review|formal-release|formal-composition}", consumes = MediaType.APPLICATION_JSON_VALUE)
     Mono<Void> act(ServerWebExchange exchange, OAuth2AuthenticationToken user, @PathVariable long reviewId,
                    @PathVariable String action, @RequestHeader(IDEMPOTENCY_KEY) String key) {
-        return write(exchange, user, authority, HttpMethod.POST, AUTHORITY + REVIEW + "/{action}", key, reviewId, action);
+        if (action.startsWith("formal-")) {
+            if (!"reference".equals(workspace(exchange))) return empty(exchange.getResponse(), HttpStatus.FORBIDDEN);
+            return write(exchange, user, authority, HttpMethod.POST, AUTHORITY + REVIEW + "/{action}", key, reviewId, action);
+        }
+        return writeScoped(exchange, user, authority, HttpMethod.POST, AUTHORITY + REVIEW + "/{action}", key, reviewId, action);
     }
 
-    private Mono<Void> read(ServerWebExchange exchange, OAuth2AuthenticationToken user, WebClient upstream,
-                            String path, Object... variables) {
-        return forward(exchange, user, upstream.get().uri(path, variables), null, null);
+    private Mono<Void> readScoped(ServerWebExchange exchange, OAuth2AuthenticationToken user, WebClient upstream,
+                                  String path, Object... variables) {
+        return forward(exchange, user, upstream.get().uri(scopedPath(path, workspace(exchange), variables)), null, null);
     }
 
     private Mono<Void> readProduction(ServerWebExchange exchange, OAuth2AuthenticationToken user,
@@ -283,13 +291,17 @@ class BrowserGovernance {
     }
 
     private static Function<UriBuilder, URI> productionPath(ServerWebExchange exchange, String path, Object... variables) {
-        String workspace = path.equals(TASKS) || path.startsWith(TASKS + "/") ? taskWorkspace(exchange) : "reference";
-        var arguments = Arrays.copyOf(variables, variables.length + 1);
-        arguments[variables.length] = workspace;
-        return builder -> builder.path(PRODUCTION + path).queryParam("workspace", "{workspace}").build(arguments);
+        String workspace = path.equals(TASKS) || path.startsWith(TASKS + "/") ? workspace(exchange) : "reference";
+        return scopedPath(PRODUCTION + path, workspace, variables);
     }
 
-    private static String taskWorkspace(ServerWebExchange exchange) {
+    private static Function<UriBuilder, URI> scopedPath(String path, String workspace, Object... variables) {
+        var arguments = Arrays.copyOf(variables, variables.length + 1);
+        arguments[variables.length] = workspace;
+        return builder -> builder.path(path).queryParam("workspace", "{workspace}").build(arguments);
+    }
+
+    private static String workspace(ServerWebExchange exchange) {
         var workspace = exchange.getRequest().getQueryParams().getFirst("workspace");
         return workspace == null ? "reference" : workspace;
     }
@@ -298,6 +310,14 @@ class BrowserGovernance {
     private Mono<Void> write(ServerWebExchange exchange, OAuth2AuthenticationToken user, WebClient upstream,
                              HttpMethod method, String path, String key, Object... variables) {
         var request = upstream.method(method).uri(path, variables)
+                .contentType(exchange.getRequest().getHeaders().getContentType());
+        return forward(exchange, user, request, key, exchange.getRequest().getBody())
+                .onErrorResume(DataBufferLimitException.class, failure -> empty(exchange.getResponse(), HttpStatus.PAYLOAD_TOO_LARGE));
+    }
+
+    private Mono<Void> writeScoped(ServerWebExchange exchange, OAuth2AuthenticationToken user, WebClient upstream,
+                                   HttpMethod method, String path, String key, Object... variables) {
+        var request = upstream.method(method).uri(scopedPath(path, workspace(exchange), variables))
                 .contentType(exchange.getRequest().getHeaders().getContentType());
         return forward(exchange, user, request, key, exchange.getRequest().getBody())
                 .onErrorResume(DataBufferLimitException.class, failure -> empty(exchange.getResponse(), HttpStatus.PAYLOAD_TOO_LARGE));

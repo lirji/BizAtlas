@@ -47,4 +47,15 @@
     <select id="image" resultType="bizatlas.v2.authority.application.ReviewReadStore$Preview">
         SELECT i.image_bytes AS bytes <include refid="reviewImages"/> AND i.id=#{asset}
     </select>
+    <select id="issuedDraft" resultType="boolean">
+        SELECT EXISTS (
+            SELECT 1 FROM workspace w JOIN release_manifest m ON m.workspace_id=w.id AND m.channel='EXPLORE'
+            JOIN release_card rc ON rc.manifest_id=m.id
+            JOIN knowledge_item k ON k.id=rc.item_id AND k.workspace_id=w.id
+            JOIN knowledge_version v ON v.id=rc.version_id AND v.item_id=k.id AND v.state&lt;&gt;'WITHDRAWN'
+            JOIN editor_review r ON r.workspace_id=w.id AND r.knowledge_version_id=v.id AND r.status='RELEASED'
+            WHERE w.workspace_key=#{workspace} AND m.sequence_no=#{exact.sequence} AND k.stable_id=#{exact.knowledgeId}
+              AND v.version_no=#{exact.version} AND r.draft_id=#{draftId} AND r.revision=#{revision}
+        )
+    </select>
 </mapper>

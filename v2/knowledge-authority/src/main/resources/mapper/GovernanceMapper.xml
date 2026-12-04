@@ -11,7 +11,7 @@
     <select id="reviewActor" resultType="bizatlas.v2.authority.application.GovernanceRepository$Administrator">
         SELECT w.id AS workspace_id,a.id AS account_id,a.person_key
         FROM external_identity_binding b JOIN account a ON a.id=b.account_id
-        JOIN workspace w ON w.workspace_key=#{space} AND w.space_type='REFERENCE'
+        JOIN workspace w ON BINARY w.workspace_key=BINARY #{space} AND w.space_type IN ('REFERENCE','TEAM')
         WHERE b.issuer=#{issuer} AND b.subject=#{subject} AND b.state='ACTIVE' AND a.status='ACTIVE'
           AND EXISTS (
             SELECT 1 FROM workspace_grant g WHERE g.account_id=a.id AND g.workspace_id=w.id
@@ -19,6 +19,7 @@
                 g.role_code IN <foreach collection="roles" item="role" open="(" separator="," close=")">#{role}</foreach>
                 <choose>
                     <when test="wholeWorkspace">AND g.domain_code='*'</when>
+                    <when test="domain != null">AND g.domain_code IN ('*',#{domain})</when>
                     <when test="reviewId != null">
                         AND EXISTS (SELECT 1 FROM editor_review r WHERE r.id=#{reviewId} AND r.workspace_id=w.id
                             AND (<include refid="reviewDomain"/>))
@@ -39,6 +40,14 @@
         SELECT request_sha, event_id, review_id, knowledge_id, version_no, origin_sequence, policy_epoch
         FROM governance_outbox
         WHERE workspace_id=#{actor.workspaceId} AND actor_id=#{actor.accountId} AND request_key=#{key}
+    </select>
+    <select id="previousPrivate" resultType="bizatlas.v2.authority.application.GovernanceRepository$Recorded">
+        SELECT request_sha,result_ref AS event_id,CAST(target_ref AS UNSIGNED) AS review_id,
+               details-&gt;&gt;'$.knowledgeId' AS knowledge_id,CAST(details-&gt;&gt;'$.version' AS UNSIGNED) AS version_no,
+               CAST(details-&gt;&gt;'$.sequence' AS UNSIGNED) AS origin_sequence,
+               CAST(details-&gt;&gt;'$.policyEpoch' AS UNSIGNED) AS policy_epoch
+        FROM audit_event WHERE workspace_id=#{actor.workspaceId} AND actor_id=#{actor.accountId} AND command_key=#{key}
+          AND action_code IN ('EDITOR_REVIEW_RELEASE','EDITOR_REVIEW_WITHDRAW')
     </select>
     <select id="review" resultType="bizatlas.v2.authority.application.GovernanceRepository$Review">
         SELECT r.id AS review_id, r.status, v.id AS version_id, k.stable_id, v.version_no, m.sequence_no
@@ -65,8 +74,10 @@
         VALUES (#{actor.workspaceId},'CARD',#{versionId},#{decision},#{actor.accountId},#{actor.personKey},#{reason})
     </insert>
     <insert id="audit">
-        INSERT INTO audit_event (workspace_id,actor_id,action_code,target_ref,command_key,request_sha,result_ref)
-        VALUES (#{actor.workspaceId},#{actor.accountId},#{action},#{receipt.reviewId},#{key},#{digest},#{receipt.eventId})
+        INSERT INTO audit_event (workspace_id,actor_id,action_code,target_ref,command_key,request_sha,result_ref,details)
+        VALUES (#{actor.workspaceId},#{actor.accountId},#{action},#{receipt.reviewId},#{key},#{digest},#{receipt.eventId},
+            JSON_OBJECT('knowledgeId',#{receipt.knowledgeId},'version',#{receipt.version},'sequence',#{receipt.sequence},
+                        'policyEpoch',#{receipt.policyEpoch}))
     </insert>
     <insert id="outbox">
         INSERT INTO governance_outbox
@@ -89,8 +100,9 @@
             LEFT JOIN draft_illustration i ON i.workspace_id=r.workspace_id AND i.author_account_id=r.author_account_id
                 AND i.draft_id=r.draft_id AND i.id=CAST(asset.asset_id AS CHAR CHARACTER SET ascii) COLLATE ascii_bin
             WHERE i.id IS NULL OR (i.reuse_code='LICENSED' AND author.person_key=#{actor.personKey})
-        ) AS approval_blocked
+        ) AS approval_blocked,(w.space_type='TEAM' AND author.person_key=#{actor.personKey}) AS same_team_author
         FROM editor_review r JOIN account author ON author.id=r.author_account_id
+        JOIN workspace w ON w.id=r.workspace_id
         WHERE r.workspace_id=#{actor.workspaceId} AND r.id=#{reviewId}
     </select>
     <insert id="auditDecision">

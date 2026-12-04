@@ -7,6 +7,7 @@ import java.security.NoSuchAlgorithmException;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.function.Function;
 
 import bizatlas.draft.DraftContent;
 import bizatlas.v2.authority.application.GovernanceRepository.Administrator;
@@ -54,7 +55,7 @@ class MySqlPublishedReviews implements PublishedReviewStore {
 
     @Override
     public PublishReview.Receipt install(Administrator actor, Candidate candidate, Head head, DraftContent content,
-                                         ReviewRelease command, long epoch) {
+                                         ReviewRelease command, long epoch, Function<ExactKnowledge, String> teamCatalog) {
         boolean inheritsIdentity = candidate.baseKnowledgeId() != null && candidate.baseKnowledgeId().startsWith(ONLINE_PREFIX);
         String stable = inheritsIdentity ? candidate.baseKnowledgeId() : ONLINE_PREFIX + "n" + candidate.draftId();
         var item = mapper.item(actor, stable, head.manifestId(), candidate);
@@ -75,7 +76,8 @@ class MySqlPublishedReviews implements PublishedReviewStore {
         }
         var reference = exact(head, stable, versionNo);
         long versionId = storeVersion(candidate, head, content, itemId, versionNo);
-        long manifest = installManifest(actor, head, reference, itemId, versionId);
+        String catalog = teamCatalog == null ? null : teamCatalog.apply(reference);
+        long manifest = installManifest(actor, head, reference, itemId, versionId, catalog);
         requireOne(mapper.linkReview(actor, candidate.reviewId(), manifest, versionId));
         requireOne(mapper.selectHead(actor, ExactKnowledge.CHANNEL, head.manifestId(), manifest));
         requireOne(governance.addDecision(actor, versionId, DECISION, command.reason()));
@@ -85,7 +87,7 @@ class MySqlPublishedReviews implements PublishedReviewStore {
         String eventId = UUID.randomUUID().toString();
         var event = new GovernanceMapper.EventReceipt(eventId, candidate.reviewId(), stable, versionNo, reference.sequence(), epoch);
         requireOne(governance.audit(actor, key, digest, AUDIT, event));
-        requireOne(governance.outbox(actor, key, digest, EVENT, event));
+        if (teamCatalog == null) requireOne(governance.outbox(actor, key, digest, EVENT, event));
         return new PublishReview.Receipt(eventId, candidate.reviewId(), stable, versionNo, reference.sequence(), epoch);
     }
 
@@ -106,13 +108,19 @@ class MySqlPublishedReviews implements PublishedReviewStore {
         return versionId;
     }
 
-    private long installManifest(Administrator actor, Head head, ExactKnowledge reference, long itemId, long versionId) {
+    private long installManifest(Administrator actor, Head head, ExactKnowledge reference, long itemId, long versionId,
+                                 String teamCatalog) {
         var created = new ReviewReleaseMapper.GeneratedId();
         requireOne(mapper.manifest(actor, ExactKnowledge.CHANNEL, head.taxonomyId(), reference.sequence(), created));
         long manifest = created.getId();
         mapper.copyCards(head.manifestId(), manifest, itemId);
         mapper.copyRelations(head.manifestId(), manifest);
-        mapper.copyCollections(head.manifestId(), manifest);
+        mapper.copyCollections(head.manifestId(), manifest, teamCatalog != null);
+        if (teamCatalog != null) {
+            var catalog = new ReviewReleaseMapper.GeneratedId();
+            requireOne(mapper.reviseCatalog(actor, head.manifestId(), teamCatalog, catalog));
+            requireOne(mapper.includeCatalog(manifest, catalog.getId()));
+        }
         requireOne(mapper.include(manifest, itemId, versionId));
         return manifest;
     }

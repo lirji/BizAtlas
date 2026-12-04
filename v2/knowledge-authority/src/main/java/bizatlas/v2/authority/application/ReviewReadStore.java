@@ -5,6 +5,7 @@ import java.util.List;
 
 import bizatlas.v2.authority.application.GovernanceRepository.Administrator;
 import bizatlas.v2.authority.application.ReviewIntakeSource.Image;
+import bizatlas.v2.authority.domain.ExactKnowledge;
 
 /** 审核过程只读访问授权空间内的冻结快照和素材。 */
 public interface ReviewReadStore {
@@ -22,6 +23,9 @@ public interface ReviewReadStore {
 
     /** 精确图片必须属于该次冻结快照。 */
     Preview image(Administrator actor, long reviewId, String asset);
+
+    /** 任务已关联草稿时，核对选中版本正是该冻结工作稿修订的发行产物。 */
+    boolean issuedDraft(String workspace, ExactKnowledge exact, String draftId, long revision);
 
     record Entry(long reviewId, String draftId, long revision, String status, String title, LocalDateTime submittedAt) {}
     record Snapshot(long reviewId, String draftId, long revision, String status, String reason, String payload,

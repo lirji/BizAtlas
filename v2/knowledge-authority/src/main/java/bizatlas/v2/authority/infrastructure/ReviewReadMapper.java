@@ -5,6 +5,7 @@ import java.util.List;
 import bizatlas.v2.authority.application.GovernanceRepository.Administrator;
 import bizatlas.v2.authority.application.ReviewIntakeSource.Image;
 import bizatlas.v2.authority.application.ReviewReadStore;
+import bizatlas.v2.authority.domain.ExactKnowledge;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -25,4 +26,8 @@ interface ReviewReadMapper extends ReviewReadStore {
 
     @Override
     Preview image(@Param("actor") Administrator actor, @Param("reviewId") long reviewId, @Param("asset") String asset);
+
+    @Override
+    boolean issuedDraft(@Param("workspace") String workspace, @Param("exact") ExactKnowledge exact,
+                        @Param("draftId") String draftId, @Param("revision") long revision);
 }

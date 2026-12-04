@@ -19,8 +19,10 @@ interface GovernanceMapper {
                                 @Param("space") String space);
     Administrator reviewActor(@Param("issuer") byte[] issuer, @Param("subject") byte[] subject,
                               @Param("space") String space, @Param("reviewId") Long reviewId,
-                              @Param("roles") List<String> roles, @Param("wholeWorkspace") boolean wholeWorkspace);
+                              @Param("roles") List<String> roles, @Param("wholeWorkspace") boolean wholeWorkspace,
+                              @Param("domain") String domain);
     Recorded previous(@Param("actor") Administrator actor, @Param("key") String commandKey);
+    Recorded previousPrivate(@Param("actor") Administrator actor, @Param("key") String commandKey);
     Review review(@Param("actor") Administrator actor, @Param("reviewId") long reviewId,
                   @Param("channel") String channel);
     int transitionReview(@Param("actor") Administrator actor, @Param("reviewId") long reviewId,

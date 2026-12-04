@@ -82,7 +82,8 @@
     </select>
     <select id="currentSubmission" resultType="bizatlas.v2.authority.application.FormalReviewStore$Submission">
         SELECT id,details-&gt;&gt;'$.reviewerPerson' AS person,details-&gt;&gt;'$.evidenceDigest' AS evidence_digest,
-            details-&gt;&gt;'$.relation' AS relation,details-&gt;&gt;'$.bundle' AS bundle
+            details-&gt;&gt;'$.relation' AS relation,details-&gt;&gt;'$.bundle' AS bundle,
+            details-&gt;&gt;'$.additionalRelations' AS additional_relations,details-&gt;&gt;'$.additionalBundles' AS additional_bundles
         FROM audit_event WHERE workspace_id=#{actor.workspaceId} AND action_code=#{action}
           AND target_ref=CAST(#{reviewId} AS CHAR)
         ORDER BY id DESC LIMIT 1
@@ -158,6 +159,14 @@
                 <if test="command.selection != null">
                     ,'relation',CONCAT(#{command.selection.relation.knowledgeId},'@',#{command.selection.relation.version})
                     ,'bundle',CONCAT(#{command.selection.bundle.knowledgeId},'@',#{command.selection.bundle.version})
+                    ,'additionalRelations',JSON_ARRAY(
+                        <foreach collection="command.selection.additionalRelations" item="ref" separator=",">
+                            CONCAT(#{ref.knowledgeId},'@',#{ref.version})
+                        </foreach>)
+                    ,'additionalBundles',JSON_ARRAY(
+                        <foreach collection="command.selection.additionalBundles" item="ref" separator=",">
+                            CONCAT(#{ref.knowledgeId},'@',#{ref.version})
+                        </foreach>)
                 </if>))
     </insert>
 </mapper>

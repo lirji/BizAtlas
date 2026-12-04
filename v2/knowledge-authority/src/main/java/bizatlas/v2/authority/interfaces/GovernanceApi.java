@@ -2,6 +2,8 @@ package bizatlas.v2.authority.interfaces;
 
 import bizatlas.v2.authority.domain.PublicationErrorCode;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 import bizatlas.v2.authority.application.DecideReview;
@@ -10,6 +12,7 @@ import bizatlas.v2.authority.application.FormalComposition;
 import bizatlas.v2.authority.application.PublishReview;
 import bizatlas.v2.authority.application.WithdrawReview;
 import bizatlas.v2.authority.domain.ReviewDecision;
+import bizatlas.v2.authority.domain.GovernanceWorkspace;
 import bizatlas.v2.authority.domain.ReviewRelease;
 import bizatlas.v2.authority.domain.ReviewWithdrawal;
 import bizatlas.v2.authority.GovernanceSandbox;
@@ -63,7 +66,8 @@ class GovernanceApi {
     /** 用规范命令键和当前身份提交撤回，返回精确失效事件回执。 */
     @PostMapping(WITHDRAW_PATH)
     WithdrawReview.Receipt withdraw(@AuthenticationPrincipal Jwt user, @PathVariable long reviewId,
-                                    @RequestHeader("Idempotency-Key") String key, @RequestBody Input input) {
+                                    @RequestHeader("Idempotency-Key") String key, @RequestBody Input input,
+                                    @RequestParam(required = false) String workspace) {
         var subject = AuthorityApi.identity(user);
         ReviewWithdrawal command;
         try {
@@ -71,16 +75,18 @@ class GovernanceApi {
         } catch (IllegalArgumentException invalid) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, PublicationErrorCode.INVALID_WITHDRAWAL.message(), invalid);
         }
-        return withdrawals.execute(subject, command);
+        return withdrawals.execute(subject, GovernanceWorkspace.key(workspace), command);
     }
 
     record Input(String reason) {}
-    record FormalInput(String reason, String relation, String bundle) {}
+    record FormalInput(String reason, String relation, String bundle, List<String> additionalRelations,
+                       List<String> additionalBundles) {}
 
     /** 提交批准或退回，快照及插图引用保持为送审时的精确版本。 */
     @PostMapping(DECISION_PATH)
     DecideReview.Receipt decide(@AuthenticationPrincipal Jwt user, @PathVariable long reviewId,
-                                @RequestHeader("Idempotency-Key") String key, @RequestBody DecisionInput input) {
+                                @RequestHeader("Idempotency-Key") String key, @RequestBody DecisionInput input,
+                                @RequestParam(required = false) String workspace) {
         var subject = AuthorityApi.identity(user);
         ReviewDecision command;
         try {
@@ -88,7 +94,7 @@ class GovernanceApi {
         } catch (IllegalArgumentException invalid) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, PublicationErrorCode.INVALID_DECISION.message(), invalid);
         }
-        return decisions.execute(subject, command);
+        return decisions.execute(subject, GovernanceWorkspace.key(workspace), command);
     }
 
     record DecisionInput(ReviewDecision.Action action, String reason) {}
@@ -96,25 +102,29 @@ class GovernanceApi {
     /** 将已批准快照纳入新探索清单，返回同一事务的精确出箱回执。 */
     @PostMapping(RELEASE_PATH)
     PublishReview.Receipt release(@AuthenticationPrincipal Jwt user, @PathVariable long reviewId,
-                                  @RequestHeader("Idempotency-Key") String key, @RequestBody Input input) {
+                                  @RequestHeader("Idempotency-Key") String key, @RequestBody ReleaseInput input,
+                                  @RequestParam(required = false) String workspace) {
         var subject = AuthorityApi.identity(user);
         ReviewRelease command;
         try {
-            command = new ReviewRelease(reviewId, commandKey(key), input.reason());
+            command = new ReviewRelease(reviewId, commandKey(key), input.reason(), input.module());
         } catch (IllegalArgumentException invalid) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, PublicationErrorCode.INVALID_RELEASE.message(), invalid);
         }
-        return releases.execute(subject, command);
+        return releases.execute(subject, GovernanceWorkspace.key(workspace), command);
     }
+
+    record ReleaseInput(String reason, String module) {}
 
     /** 返回当前正式条件、公开证据和调用者实际可执行的动作。 */
     @GetMapping(FORMAL_REVIEW_PATH)
     ResponseEntity<FormalReview.Status> formalStatus(@AuthenticationPrincipal Jwt user, Authentication authentication,
-            @PathVariable long reviewId, @RequestParam(required = false) String relation, @RequestParam(required = false) String bundle) {
+            @PathVariable long reviewId, @RequestParam(name = "relation", required = false) List<String> relations,
+            @RequestParam(name = "bundle", required = false) List<String> bundles) {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(
                 formal.status(AuthorityApi.identity(user), reviewId, hasScope(authentication, ReviewIntakeApi.SUBMIT_SCOPE),
                         hasScope(authentication, DECISION_SCOPE), hasScope(authentication, RELEASE_SCOPE),
-                        formalSelection(relation, bundle)));
+                        formalSelection(relations == null ? List.of() : relations, bundles == null ? List.of() : bundles)));
     }
 
     /** 提交者冻结同一组精确候选，绑定后续不同人员的复核输入。 */
@@ -141,15 +151,27 @@ class GovernanceApi {
     private static FormalReview.Command formalCommand(long reviewId, String key, FormalInput input) {
         try {
             return new FormalReview.Command(reviewId, commandKey(key), input.reason(),
-                    formalSelection(input.relation(), input.bundle()));
+                    formalSelection(references(input.relation(), input.additionalRelations()),
+                            references(input.bundle(), input.additionalBundles())));
         } catch (IllegalArgumentException invalid) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, PublicationErrorCode.INVALID_RELEASE.message(), invalid);
         }
     }
 
-    private static FormalComposition.Selection formalSelection(String relation, String bundle) {
+    private static List<String> references(String first, List<String> additional) {
+        if (first == null) {
+            if (additional != null && !additional.isEmpty()) throw new IllegalArgumentException();
+            return List.of();
+        }
+        var refs = new ArrayList<String>();
+        refs.add(first);
+        if (additional != null) refs.addAll(additional);
+        return refs;
+    }
+
+    private static FormalComposition.Selection formalSelection(List<String> relations, List<String> bundles) {
         try {
-            return FormalComposition.Selection.parse(relation, bundle);
+            return FormalComposition.Selection.parse(relations, bundles);
         } catch (IllegalArgumentException invalid) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, PublicationErrorCode.INVALID_RELEASE.message(), invalid);
         }

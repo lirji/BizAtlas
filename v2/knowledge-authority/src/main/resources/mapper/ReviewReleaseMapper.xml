@@ -78,7 +78,22 @@
     </insert>
     <insert id="copyCollections">
         INSERT INTO release_collection (manifest_id,collection_id)
-        SELECT #{to},collection_id FROM release_collection WHERE manifest_id=#{from}
+        SELECT #{to},rc.collection_id FROM release_collection rc WHERE rc.manifest_id=#{from}
+        <if test="replaceCatalog">
+            AND NOT EXISTS (SELECT 1 FROM collection_version c WHERE c.id=rc.collection_id AND c.kind='CATALOG')
+        </if>
+    </insert>
+    <insert id="reviseCatalog" useGeneratedKeys="true" keyProperty="generated.id" keyColumn="id">
+        INSERT INTO collection_version (workspace_id,collection_key,version_no,taxonomy_id,kind,title,payload,state)
+        SELECT c.workspace_id,c.collection_key,
+            (SELECT MAX(v.version_no)+1 FROM collection_version v
+             WHERE v.workspace_id=c.workspace_id AND v.collection_key=c.collection_key),
+            c.taxonomy_id,c.kind,c.title,#{payload},c.state
+        FROM release_collection r JOIN collection_version c ON c.id=r.collection_id
+        WHERE r.manifest_id=#{from} AND c.workspace_id=#{actor.workspaceId} AND c.kind='CATALOG' AND c.state&lt;&gt;'WITHDRAWN'
+    </insert>
+    <insert id="includeCatalog">
+        INSERT INTO release_collection (manifest_id,collection_id) VALUES (#{manifest},#{catalog})
     </insert>
     <insert id="include">
         INSERT INTO release_card (manifest_id,item_id,version_id) VALUES (#{manifest},#{item},#{versionId})

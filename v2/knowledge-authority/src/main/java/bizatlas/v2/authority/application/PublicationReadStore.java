@@ -31,7 +31,8 @@ public interface PublicationReadStore {
     List<Card> domainCards(long sequence, String code);
     Long head(String channel);
     Long currentVersion(long sequence, String id, String channel);
-    Entry entry(ExactKnowledge exact, String channel);
+    default Entry entry(ExactKnowledge exact, String channel) { return entry(ExactKnowledge.WORKSPACE, exact, channel); }
+    Entry entry(String workspace, ExactKnowledge exact, String channel);
     String flowPresentation(ExactKnowledge exact, String channel);
     String design(ExactKnowledge exact, String channel);
     List<Variation> variations(ExactKnowledge exact, String channel);

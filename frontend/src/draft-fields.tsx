@@ -67,8 +67,8 @@ export function DraftFields({ content, change, topics, fixedType, disabled }: {
 
 }
 
-export function DraftPreview({ content, images, imagePath, imageApi }: {
-  content: Content; images: DraftImage[]; imagePath: string; imageApi?: string;
+export function DraftPreview({ content, images, imagePath, imageApi, imageQuery }: {
+  content: Content; images: DraftImage[]; imagePath: string; imageApi?: string; imageQuery?: string;
 }) {
   return <article className="article-section">
     <h2>{content.title || "未填写名称"}</h2>
@@ -77,7 +77,7 @@ export function DraftPreview({ content, images, imagePath, imageApi }: {
     <h3>{TEMPLATES[content.type]?.title}</h3>
     {Object.entries(TEMPLATES[content.type]?.fields || {}).filter(([key]) => !!content.fields[key]).map(([key, label]) =>
       <section key={key}><h4>{label}</h4><RichText text={content.fields[key]} /></section>)}
-    <AuthoredSections imagePath={imagePath} imageApi={imageApi} content={{ blocks: content.blocks, images }} />
+    <AuthoredSections imagePath={imagePath} imageApi={imageApi} imageQuery={imageQuery} content={{ blocks: content.blocks, images }} />
   </article>;
 }
 
