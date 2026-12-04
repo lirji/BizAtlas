@@ -21,6 +21,8 @@ x-identity: &identity
   MANAGEMENT_TRACING_SAMPLING_PROBABILITY: "0.1"
 
 x-discovery: &discovery
+  # Java 根文件系统为只读，Nacos 客户端日志和发现缓存保存在有界的 /tmp。
+  JDK_JAVA_OPTIONS: -Duser.home=/tmp
   BIZATLAS_V2_NACOS_ADDRESS: nacos:8848
   BIZATLAS_V2_NACOS_NAMESPACE: bizatlas-v2-acceptance
   BIZATLAS_V2_NACOS_USER: nacos
