@@ -18,10 +18,16 @@
         INSERT INTO reference_outbox(request_id,event_type,available_at) VALUES (#{id},#{type},UTC_TIMESTAMP(6))
         ON DUPLICATE KEY UPDATE request_id=request_id
     </insert>
+    <sql id="dispatchShard">
+        <if test="shard.total > 1">
+            AND MOD(CRC32(request_id), #{shard.total}) = #{shard.index}
+        </if>
+    </sql>
     <select id="expired" resultType="string">
         SELECT request_id FROM reference_outbox
         WHERE control_state='ACTIVE' AND published_at IS NULL AND failed_at IS NULL AND attempt_count &gt;= #{maxAttempts}
           AND available_at &lt;= UTC_TIMESTAMP(6)
+        <include refid="dispatchShard"/>
         ORDER BY available_at,request_id LIMIT 32 FOR UPDATE SKIP LOCKED
     </select>
     <update id="failExpired">
@@ -33,6 +39,7 @@
         SELECT request_id FROM reference_outbox
         WHERE control_state='ACTIVE' AND published_at IS NULL AND failed_at IS NULL
           AND available_at &lt;= UTC_TIMESTAMP(6) AND attempt_count &lt; #{maxAttempts}
+        <include refid="dispatchShard"/>
         ORDER BY available_at,request_id LIMIT 1 FOR UPDATE SKIP LOCKED
     </select>
     <update id="claim">

@@ -11,6 +11,7 @@ import java.util.UUID;
 
 import bizatlas.contract.error.SystemException;
 import bizatlas.v2.contracts.EventSchema;
+import bizatlas.v2.reconciliation.ReconciliationStore.DispatchShard;
 import org.apache.rocketmq.client.producer.DefaultMQProducer;
 import org.apache.rocketmq.client.producer.SendResult;
 import org.apache.rocketmq.client.producer.SendStatus;
@@ -35,7 +36,8 @@ class ReconciliationDispatchTest {
         var store = new Store(steps, request, null);
         var producer = new Producer(steps, request, sendFailure);
 
-        var failure = assertThrows(RemotingException.class, () -> ReferenceReconciliation.dispatch(store, json, producer, TOPIC));
+        var failure = assertThrows(RemotingException.class,
+                () -> ReferenceReconciliation.dispatch(store, json, producer, TOPIC, DispatchShard.ALL));
 
         assertSame(sendFailure, failure);
         assertArrayEquals(new Throwable[]{store.postponeFailure}, failure.getSuppressed());
@@ -48,7 +50,8 @@ class ReconciliationDispatchTest {
         var store = new Store(steps, request, confirmationFailure);
         var producer = new Producer(steps, request, null);
 
-        var failure = assertThrows(SystemException.class, () -> ReferenceReconciliation.dispatch(store, json, producer, TOPIC));
+        var failure = assertThrows(SystemException.class,
+                () -> ReferenceReconciliation.dispatch(store, json, producer, TOPIC, DispatchShard.ALL));
 
         assertSame(confirmationFailure, failure);
         assertArrayEquals(new Throwable[]{store.postponeFailure}, failure.getSuppressed());
@@ -103,8 +106,9 @@ class ReconciliationDispatchTest {
             this.confirmationFailure = confirmationFailure;
         }
 
-        @Override Claimed claim() {
+        @Override Claimed claim(DispatchShard shard) {
             steps.add("claim");
+            assertEquals(DispatchShard.ALL, shard);
             return claim;
         }
 

@@ -1,6 +1,7 @@
 package bizatlas.v2.reconciliation;
 
 import bizatlas.contract.error.ValidationException;
+import bizatlas.v2.reconciliation.ReconciliationStore.DispatchShard;
 
 import java.net.URI;
 
@@ -56,8 +57,11 @@ class ReconciliationScheduler {
     /** 单次处理一条可领取消息，成功回执代表消息已获确认或当前无可领取请求。 */
     @XxlJob("referenceReconciliationDispatch")
     public void dispatch() throws Exception {
-        String result = ReferenceReconciliation.dispatch(store, json);
-        XxlJobHelper.handleSuccess(result == null ? "无可领取对账请求" : "已确认事件 " + result);
+        var shard = new DispatchShard(XxlJobHelper.getShardIndex(), XxlJobHelper.getShardTotal());
+        XxlJobHelper.log("对账投递分片 {}/{}", shard.index(), shard.total());
+        String result = ReferenceReconciliation.dispatch(store, json, shard);
+        String receipt = result == null ? "无可领取对账请求" : "已确认事件 " + result;
+        XxlJobHelper.handleSuccess("分片 " + shard.index() + "/" + shard.total() + " " + receipt);
     }
 
     /** 仅在业务与 Inbox 已提交后确认消息，随后回报本批实际处理数。 */

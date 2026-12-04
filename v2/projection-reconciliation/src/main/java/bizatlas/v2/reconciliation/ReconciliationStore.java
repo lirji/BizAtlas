@@ -43,14 +43,14 @@ class ReconciliationStore {
         });
     }
 
-    /** 锁仅持续到领取记录提交，过期后其他进程可以恢复投递。 */
-    Claimed claim() {
+    /** 按当前调度分片领取。锁仅持有至事务提交，扩缩容时仍保护有效租约。 */
+    Claimed claim(DispatchShard shard) {
         return transaction.execute(status -> {
-            var expired = mapper.expired(MAX_DISPATCH_ATTEMPTS);
+            var expired = mapper.expired(MAX_DISPATCH_ATTEMPTS, shard);
             if (!expired.isEmpty()) {
                 mapper.failExpired(expired, LEASE_EXPIRED);
             }
-            var id = mapper.nextOutbox(MAX_DISPATCH_ATTEMPTS);
+            var id = mapper.nextOutbox(MAX_DISPATCH_ATTEMPTS, shard);
             if (id == null) {
                 return null;
             }
@@ -191,7 +191,20 @@ class ReconciliationStore {
         }
     }
 
+    /** 令牌将确认约束到这次领取，避免过期执行器写回新一轮结果。 */
     record Claimed(String requestId, String token) {}
+
+    /** 调度中心提供本轮位置及总数，命令行与单执行器均覆盖全部待办。 */
+    record DispatchShard(int index, int total) {
+        static final DispatchShard ALL = new DispatchShard(0, 1);
+
+        DispatchShard {
+            if (index < 0 || index >= total) {
+                throw new ValidationException(TaskErrorCode.DISPATCH_SHARD_INVALID);
+            }
+        }
+    }
+
     record ProjectionCounts(int total, int matching) {}
     record Delivery(String requestId, String state, long attemptCount, long totalAttempts, long replayGeneration,
                     String lastFailureCode, LocalDateTime availableAt, LocalDateTime publishedAt,

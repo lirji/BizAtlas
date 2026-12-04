@@ -12,9 +12,9 @@ interface ReconciliationMapper {
     ReconciliationRequest lockRequest(@Param("id") String id);
     ReconciliationRequest findRequest(@Param("id") String id);
     void createOutbox(@Param("id") String id, @Param("type") String type);
-    List<String> expired(@Param("maxAttempts") int maxAttempts);
+    List<String> expired(@Param("maxAttempts") int maxAttempts, @Param("shard") ReconciliationStore.DispatchShard shard);
     void failExpired(@Param("ids") List<String> ids, @Param("failureCode") String failureCode);
-    String nextOutbox(@Param("maxAttempts") int maxAttempts);
+    String nextOutbox(@Param("maxAttempts") int maxAttempts, @Param("shard") ReconciliationStore.DispatchShard shard);
     int claim(@Param("id") String id, @Param("token") String token);
     int published(@Param("id") String id, @Param("token") String token);
     void retry(@Param("id") String id, @Param("token") String token, @Param("maxAttempts") int maxAttempts,

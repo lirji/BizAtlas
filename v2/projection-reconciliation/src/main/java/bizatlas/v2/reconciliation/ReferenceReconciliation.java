@@ -22,6 +22,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import tools.jackson.core.JacksonException;
 import bizatlas.v2.contracts.EventSchema;
 import bizatlas.v2.contracts.GovernanceBatchConsumer;
+import bizatlas.v2.reconciliation.ReconciliationStore.DispatchShard;
 import tools.jackson.databind.ObjectMapper;
 
 /** 搜索对账支持独立命令和任务调度。两种入口复用同一租约及消息回执。 */
@@ -67,7 +68,7 @@ public class ReferenceReconciliation {
                     System.out.println(request.requestId());
                 }
                 case "dispatch" -> {
-                    var published = dispatch(store, json);
+                    var published = dispatch(store, json, DispatchShard.ALL);
                     if (published != null) {
                         System.out.println(published);
                     }
@@ -108,18 +109,18 @@ public class ReferenceReconciliation {
      * 领取持久化任务后尝试投递。Broker 确认后更新持久化状态，异常时交给原租约重试。
      * @return 对账请求标识。无可领取任务时返回 {@code null}
      */
-    static String dispatch(ReconciliationStore store, ObjectMapper json) throws Exception {
+    static String dispatch(ReconciliationStore store, ObjectMapper json, DispatchShard shard) throws Exception {
         String topic = topic();
         var producer = new DefaultMQProducer(PRODUCER + topic.substring(TOPIC.length()));
         producer.setNamesrvAddr(nameserver());
         producer.setVipChannelEnabled(false);
         producer.setRetryTimesWhenSendFailed(0);
-        return dispatch(store, json, producer, topic);
+        return dispatch(store, json, producer, topic, shard);
     }
 
-    static String dispatch(ReconciliationStore store, ObjectMapper json, DefaultMQProducer producer, String topic)
-            throws Exception {
-        var claimed = store.claim();
+    static String dispatch(ReconciliationStore store, ObjectMapper json, DefaultMQProducer producer, String topic,
+                           DispatchShard shard) throws Exception {
+        var claimed = store.claim(shard);
         if (claimed == null) {
             return null;
         }
