@@ -10,7 +10,7 @@
 
 本批验证 Gateway 慢调用时其他参考服务可继续响应，双 Catalog 经过同一隔离 Redis 回读、断连回源和恢复。Production 起草按当前编辑权限与分域任务权限双重复验。Assistant 历史按当前复算用途和公式引用复验。对账执行器按物理队列等待 Broker 确认再报告已处理数量。完整容器拓扑继续沿资源预检、依赖隔离及长时负载验收。 [批次证据](TECH_ACCEPTANCE.md#六条专线集中验收) · [资源窗口](CAPACITY_VERIFICATION.md#全拓扑采样与两小时混合窗口)
 
-独立 Linux 验收 Compose 已编排十个 Java 制品、Web、Catalog 和 Authority 双实例及隔离基础组件。镜像和资产采用同次冻结摘要，严格回环依赖由候选专用固定转发承接。主机与容器采样通过前，服务状态继续沿现有分项证据。 [专用拓扑](CAPACITY_VERIFICATION.md#独立-linux-集中验收)
+本机目标 Compose 将十个 Java 制品、Web 和必要基础组件作为同候选运行组合。Catalog 与 Authority 副本、观测组件按组启用。镜像和资产使用同次冻结摘要，严格回环依赖由候选专用固定转发承接。各服务按实际就绪、业务读写及故障回执记状态。 [本机资源与必要服务清单](CAPACITY_VERIFICATION.md#本地目标环境与容量验收) · [原扩展拓扑](CAPACITY_VERIFICATION.md#独立-linux-集中验收)
 
 ## 服务职责、数据与接口
 
