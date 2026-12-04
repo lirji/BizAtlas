@@ -127,7 +127,7 @@ def binding(service, origin, project, topology):
     release.require(matching == 1, f"{service} 端口须由候选容器实际发布")
 
 
-def governance_command(args, phase, ordinal):
+def governance_command(args, phase, ordinal, *, verify_tail=False):
     script = Path(__file__).with_name("verify-rehearsal-governance.py")
     filename = f"{phase}-{ordinal:03}"
     output = args.output / (filename + ".json")
@@ -136,8 +136,10 @@ def governance_command(args, phase, ordinal):
     if phase == "round":
         # 每轮新的稳定标识贯穿草稿、审核、发行和撤回，不复用已有业务交易。
         command.extend(["--run-id", str(uuid4()), "--config", str(args.governance_config)])
+    if verify_tail:
+        command.append("--verify-tail")
     with (args.output / (filename + ".log")).open("xb") as stream:
-        subprocess.run(command, stdout=stream, stderr=subprocess.STDOUT, timeout=300 if phase == "round" else 60,
+        subprocess.run(command, stdout=stream, stderr=subprocess.STDOUT, timeout=300 if phase == "round" else 120 if verify_tail else 60,
                        check=True)
     result = json.loads(output.read_bytes())
     expected = "passed" if phase == "round" else "observed"
@@ -298,9 +300,9 @@ def measure(args, credentials, sampler):
             stop.set()
     elapsed = monotonic() - start
     if args.governance_config and cycles["complete"] and queue_lags:
-        receipt = governance_command(args, "positions", len(queue_lags) + 1)
+        receipt = governance_command(args, "positions", len(queue_lags) + 1, verify_tail=True)
         queue_lags.append(message_lag(receipt))
-        final_caught_up = receipt["caughtUpAtObservation"] is True
+        final_caught_up = receipt["relevantEventsCaughtUp"] is True
     metrics = observations.summary()
     resource_report = sampler.finish()
     keyword_routes = {"search", "focusedKeyword", "broadKeyword", "filteredKeyword"}
