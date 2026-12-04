@@ -3,6 +3,7 @@ package bizatlas.v2.authority.application;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -39,16 +40,18 @@ public class ReadSearchFacets {
     private final VerifyMembership policy;
     private final McpSearchCandidates search;
     private final McpSearchCandidateStore store;
+    private final StructuredSearchCandidates structured;
     private final Cache<FacetQuery, Matches> selections;
     private final Timer candidatesTimer;
     private final Timer facetsTimer;
     private final Timer summariesTimer;
 
     ReadSearchFacets(VerifyMembership policy, McpSearchCandidates search, McpSearchCandidateStore store,
-                     MeterRegistry metrics) {
+                     StructuredSearchCandidates structured, MeterRegistry metrics) {
         this.policy = policy;
         this.search = search;
         this.store = store;
+        this.structured = structured;
         selections = Caffeine.newBuilder().expireAfterWrite(CACHE_TTL).maximumWeight(MAX_CACHED_ROWS)
                 .weigher((FacetQuery key, Matches match) -> 1 + key.ranked().size() + match.items().size()
                         + match.facets().stream().mapToInt(facet -> facet.buckets().size()).sum())
@@ -61,37 +64,44 @@ public class ReadSearchFacets {
 
     /** 非空关键词由 Search 提供有序候选。空关键词从精确清单枚举，避免纳入其他发行。 */
     public VerifyMembership.Read<Selection> select(IdentitySubject subject, long sequence, String topic, boolean browse,
-            List<ExactKnowledge> ranked, Map<String, List<String>> filters, Integer offset) {
+            List<ExactKnowledge> ranked, Map<String, List<String>> filters, Integer offset, String phrase) {
         return policy.protect(subject, epoch -> {
             // 参考空间的披露是整空间许可。每次先核身份再命中，来源撤销、版本撤回与许可变动必须推进策略修订。
-            var key = new FacetQuery(epoch, sequence, topic, browse, List.copyOf(ranked), Map.copyOf(filters));
+            var key = new FacetQuery(epoch, sequence, topic, browse, List.copyOf(ranked), Map.copyOf(filters), phrase);
             var matches = selections.get(key, this::load);
             if (matches == null) return null;
             var ordered = matches.items();
-            if (offset == null) return new Selection(summaries(ordered), matches.facets(), null);
+            if (offset == null) return new Selection(summaries(ordered), matches.facets(), null, List.of());
             // 完整引用供 Search 绑定续页签名，仅装载已通过筛选的当前页摘要。
             int start = Math.min(offset, ordered.size());
             int end = Math.min(start + SearchFacets.PAGE_SIZE, ordered.size());
             return new Selection(summaries(ordered.subList(start, end)), matches.facets(),
-                    ordered.stream().map(ReadSearchFacets::ref).toList());
+                    ordered.stream().map(ReadSearchFacets::ref).toList(), matches.promoted());
         });
     }
 
     private Matches load(FacetQuery query) {
         if (!search.hasSelection(query.sequence(), query.topic())) return null;
-        var cards = candidatesTimer.record(() -> candidates(query));
+        var supplemental = query.phrase() == null || query.ranked().size() > McpSearchCandidates.MAX_REFERENCES - SearchFacets.STRUCTURED_LIMIT
+                ? List.<ExactKnowledge>of()
+                : structured.find(query.sequence(), query.epoch(), query.topic(), query.phrase());
+        var merged = new LinkedHashSet<>(supplemental);
+        merged.addAll(query.ranked());
+        var ranked = List.copyOf(merged);
+        var cards = candidatesTimer.record(() -> candidates(query, ranked));
         if (cards.size() > McpSearchCandidates.MAX_REFERENCES) throw limit();
         return facetsTimer.record(() -> {
             var matches = matches(cards, values(query.sequence(), cards), query.filters());
-            var ordered = query.ranked().isEmpty() ? List.copyOf(matches.items()) : order(matches.items(), query.ranked());
-            return new Matches(ordered, matches.facets());
+            var ordered = ranked.isEmpty() ? List.copyOf(matches.items()) : order(matches.items(), ranked);
+            var exactSupplement = supplemental.stream().map(ref -> new Ref(ref.knowledgeId(), ref.version())).collect(Collectors.toSet());
+            var promoted = ordered.stream().limit(supplemental.size()).map(ReadSearchFacets::ref).filter(exactSupplement::contains).toList();
+            return new Matches(ordered, matches.facets(), promoted);
         });
     }
 
-    private List<FacetCard> candidates(FacetQuery query) {
+    private List<FacetCard> candidates(FacetQuery query, List<ExactKnowledge> ranked) {
         int limit = McpSearchCandidates.MAX_REFERENCES + 1;
         if (query.browse()) return store.facetCandidates(query.sequence(), query.topic(), null, limit);
-        var ranked = query.ranked();
         var cards = new ArrayList<FacetCard>(ranked.size());
         for (int start = 0; start < ranked.size(); start += MEMBERSHIP_BATCH_SIZE) {
             var batch = ranked.subList(start, Math.min(start + MEMBERSHIP_BATCH_SIZE, ranked.size()));
@@ -135,7 +145,7 @@ public class ReadSearchFacets {
         }
         var facets = SearchFacets.DIMENSIONS.stream().filter(counts::containsKey)
                 .map(dimension -> new Facet(dimension, List.copyOf(counts.get(dimension).values()))).toList();
-        return new Matches(items, facets);
+        return new Matches(items, facets, List.of());
     }
 
     private static List<FacetCard> order(List<FacetCard> items, List<ExactKnowledge> ranked) {
@@ -162,8 +172,8 @@ public class ReadSearchFacets {
     private static String firstLabel(String a, String b) { return a.compareTo(b) < 0 ? a : b; }
     private static BusinessException limit() { return new BusinessException(SearchFacetErrorCode.LIMIT); }
 
-    public record Selection(List<McpSearchCandidates.Item> items, List<Facet> facets, List<Ref> order) {}
-    private record Matches(List<FacetCard> items, List<Facet> facets) {}
+    public record Selection(List<McpSearchCandidates.Item> items, List<Facet> facets, List<Ref> order, List<Ref> promoted) {}
+    private record Matches(List<FacetCard> items, List<Facet> facets, List<Ref> promoted) {}
     private record FacetQuery(long epoch, long sequence, String topic, boolean browse, List<ExactKnowledge> ranked,
-                              Map<String, List<String>> filters) {}
+                              Map<String, List<String>> filters, String phrase) {}
 }

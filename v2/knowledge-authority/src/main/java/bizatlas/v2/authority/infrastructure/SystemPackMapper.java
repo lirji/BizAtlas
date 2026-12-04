@@ -12,6 +12,7 @@ import org.apache.ibatis.annotations.Param;
 @Mapper
 interface SystemPackMapper extends SystemPackStore {
     @Override Release release(@Param("workspace") long workspace, @Param("sequence") long sequence);
+    @Override Release referenceRelease(@Param("sequence") long sequence);
     @Override Long exportWorkspace(@Param("issuer") byte[] issuer, @Param("subject") byte[] subject, @Param("workspace") String workspace);
     @Override Release privateRelease(@Param("workspace") long workspace, @Param("sequence") long sequence);
     @Override String registeredPack(@Param("workspace") long workspace, @Param("id") String id, @Param("version") long version);

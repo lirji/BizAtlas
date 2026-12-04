@@ -3,6 +3,7 @@ package bizatlas.v2.contracts;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 import java.util.TreeMap;
 
 import bizatlas.contract.error.ErrorCode;
@@ -13,6 +14,16 @@ public final class SearchFacets {
     public static final String VIEW = "facets";
     /** 分面权威回执与 Search 续页使用相同的固定窗口。 */
     public static final int PAGE_SIZE = 20;
+    /** 为有精确系统名称命中的查询保留少量结构化候选。 */
+    public static final int STRUCTURED_LIMIT = 4;
+    private static final Pattern STRUCTURED_QUERY = Pattern.compile(
+            "知识包|系统全景|系统总览|系统规划|架构设计|模块梳理|系统选型|\\bresearch pack\\b|\\bsystem overview\\b|\\bmodule\\.[a-z0-9.-]+",
+            Pattern.CASE_INSENSITIVE);
+
+    /** 只在用户明确查系统、模块或知识包时向权威请求附加候选。 */
+    public static boolean structuredQuery(String query) {
+        return STRUCTURED_QUERY.matcher(query).find();
+    }
     public static final String TYPE = "type";
     public static final String EVIDENCE = "evidence";
     public static final String SOURCE = "source";

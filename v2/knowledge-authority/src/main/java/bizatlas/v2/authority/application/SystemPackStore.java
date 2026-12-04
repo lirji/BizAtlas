@@ -7,6 +7,8 @@ import bizatlas.v2.authority.domain.ExactKnowledge;
 /** 研究包在发行业务快照中批量读取，长正文与证据仅在选集闭合后加载。 */
 public interface SystemPackStore {
     Release release(long workspace, long sequence);
+    /** 查询参考探索发行及其研究包基线，不授予预览或导出权限。 */
+    Release referenceRelease(long sequence);
     /** 只有当前有效绑定的个人所有者或团队全空间管理员拥有私域研究包导出权。 */
     Long exportWorkspace(byte[] issuer, byte[] subject, String workspace);
     /** 精确读取导出空间自身的探索发行。私域不依赖参考空间的种子收据。 */

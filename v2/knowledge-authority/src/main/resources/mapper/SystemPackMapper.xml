@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="bizatlas.v2.authority.infrastructure.SystemPackMapper">
-    <select id="release" resultType="bizatlas.v2.authority.application.SystemPackStore$Release">
+    <sql id="researchRelease">
         SELECT m.workspace_id,w.workspace_key AS workspace,m.id AS manifest_id,m.sequence_no AS sequence,
                origin.sequence_no AS research_base,t.version_key AS taxonomy_version
         FROM release_manifest m
@@ -11,11 +11,17 @@
           AND c.collection_key='seed.receipt' AND c.taxonomy_id=m.taxonomy_id AND c.state&lt;&gt;'WITHDRAWN'
         JOIN release_manifest origin ON origin.workspace_id=c.workspace_id AND origin.channel='EXPLORE'
           AND origin.sequence_no=c.version_no AND origin.id=JSON_EXTRACT(c.payload,'$.manifest')
-        WHERE m.workspace_id=#{workspace} AND m.sequence_no=#{sequence} AND m.channel='EXPLORE'
+        WHERE m.sequence_no=#{sequence} AND m.channel='EXPLORE'
           AND (m.id=origin.id OR (m.sequence_no&gt;=1000000000 AND EXISTS (
             SELECT 1 FROM release_collection rc JOIN collection_version cat ON cat.id=rc.collection_id
             WHERE rc.manifest_id=m.id AND cat.workspace_id=m.workspace_id
               AND cat.collection_key='catalog.atlas' AND cat.version_no=origin.sequence_no AND cat.state&lt;&gt;'WITHDRAWN')))
+    </sql>
+    <select id="release" resultType="bizatlas.v2.authority.application.SystemPackStore$Release">
+        <include refid="researchRelease"/> AND m.workspace_id=#{workspace}
+    </select>
+    <select id="referenceRelease" resultType="bizatlas.v2.authority.application.SystemPackStore$Release">
+        <include refid="researchRelease"/> AND w.workspace_key='reference' AND w.space_type='REFERENCE'
     </select>
     <select id="exportWorkspace" resultType="long">
         SELECT w.id

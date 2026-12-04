@@ -41,7 +41,7 @@ class PublishedKnowledgeSearchTest {
         server.createContext("/", this::respond);
         server.start();
         var origin = URI.create("http://127.0.0.1:" + server.getAddress().getPort());
-        search = new PublishedKnowledgeSearch(json, origin, DELTA, "test", origin, BASELINE, "", false,
+        search = new PublishedKnowledgeSearch(json, origin, DELTA, "test", origin, BASELINE, "", false, true,
                 new io.micrometer.core.instrument.simple.SimpleMeterRegistry());
     }
 
@@ -109,6 +109,23 @@ class PublishedKnowledgeSearchTest {
         assertEquals(first, search.faceted(query, null, "test", Map.of()).items().getFirst().ref());
     }
 
+    @Test
+    void acceptsOnlyTheAuthorizedStructuredPrefixBeforeLexicalCandidates() throws Exception {
+        hits = 2;
+        var query = new PublishedKnowledgeSearch.PageQuery(HISTORICAL, "某业务系统的知识包", "", "fixture", "reader");
+        var packMember = new PublishedKnowledgeSearch.ExactRef("reference", "card.pack-member", 1);
+        var lexical = new PublishedKnowledgeSearch.ExactRef("reference", "card.test-1", 1);
+        var order = List.of(packMember, lexical);
+        membership = input -> Map.of("sequence", HISTORICAL, "policyEpoch", 8, "order", order,
+                "promoted", List.of(packMember), "facets", List.of(), "items", order.stream().map(PublishedKnowledgeSearchTest::facetItem).toList());
+        assertEquals(order, search.faceted(query, null, "test", Map.of()).items().stream()
+                .map(PublishedKnowledgeSearch.Item::ref).toList());
+        assertEquals(query.text(), checked.getFirst().path("phrase").asString());
+
+        membership = input -> facetReceipt(order, 8, 0);
+        assertThrows(IOException.class, () -> search.faceted(query, null, "test", Map.of()));
+    }
+
     private static Map<String, ?> facetReceipt(List<PublishedKnowledgeSearch.ExactRef> order, long epoch, int offset) {
         return Map.of("sequence", HISTORICAL, "policyEpoch", epoch, "order", order, "facets", List.of(),
                 "items", order.stream().skip(offset).limit(20).map(PublishedKnowledgeSearchTest::facetItem).toList());
@@ -131,7 +148,7 @@ class PublishedKnowledgeSearchTest {
                 queries.add(request);
                 var result = IntStream.range(0, hits).mapToObj(index -> Map.of("fields",
                         Map.of("knowledgeId", List.of("card.test-" + index), "version", List.of(1)))).toList();
-                response = Map.of("timed_out", false, "hits", Map.of("hits", result));
+                response = Map.of("timed_out", false, "hits", Map.of("hits", result, "total", Map.of("value", hits, "relation", "eq")));
             } else {
                 var input = exchange.getRequestURI().getPath().endsWith("/search-facets") ? request : request.path("references");
                 checked.add(input);

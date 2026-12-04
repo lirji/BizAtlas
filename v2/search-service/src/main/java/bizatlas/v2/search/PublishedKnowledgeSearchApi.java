@@ -5,8 +5,10 @@ import java.util.List;
 import java.util.HashMap;
 import java.util.Map;
 
+import bizatlas.contract.error.InfrastructureException;
 import bizatlas.contract.error.ValidationException;
 import bizatlas.v2.contracts.SearchFacets;
+import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
@@ -25,6 +27,7 @@ import tools.jackson.core.JacksonException;
 @RestController
 @ConditionalOnProperty(prefix = "bizatlas.search.publication", name = "enabled", havingValue = "true")
 class PublishedKnowledgeSearchApi {
+    private static final org.slf4j.Logger LOG = LoggerFactory.getLogger(PublishedKnowledgeSearchApi.class);
     static final String PATH = "/api/v2/search/reference/releases/{sequence}/knowledge";
     static final String PAGE = "/api/v2/search/reference/releases/{sequence}/knowledge-page";
     private static final int MAX_QUERY_LENGTH = 128;
@@ -61,6 +64,9 @@ class PublishedKnowledgeSearchApi {
                 case 404 -> HttpStatus.NOT_FOUND;
                 default -> HttpStatus.SERVICE_UNAVAILABLE;
             } : HttpStatus.SERVICE_UNAVAILABLE;
+            if (status.is5xxServerError()) {
+                LOG.warn("搜索分页依赖未返回结果，来源 {} 状态 {}", source.authority ? "Authority" : "Elasticsearch", source.status);
+            }
             throw new ResponseStatusException(status);
         } catch (ValidationException invalidCursor) {
             throw new ResponseStatusException(HttpStatus.CONFLICT);
@@ -68,6 +74,8 @@ class PublishedKnowledgeSearchApi {
             Thread.currentThread().interrupt();
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE);
         } catch (IOException | JacksonException unavailable) {
+            var detail = unavailable instanceof InfrastructureException rejected ? rejected.error().code() : unavailable.getClass().getSimpleName();
+            LOG.warn("搜索分页依赖回执不可用，原因 {}", detail);
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE);
         }
     }

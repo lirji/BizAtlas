@@ -54,6 +54,7 @@ class PublishedKnowledgeSearch {
     private final URI authority;
     private final String apiKey;
     private final boolean coverageRanking;
+    private final boolean structuredCandidatesEnabled;
     private final Timer recallTimer;
     private final Timer authorityTimer;
     private final Timer pageTimer;
@@ -67,6 +68,7 @@ class PublishedKnowledgeSearch {
                              @Value("${bizatlas.search.publication.baseline-alias}") String baselineAlias,
                              @Value("${bizatlas.search.publication.historical-aliases}") String historicalAliases,
                              @Value("${bizatlas.search.publication.coverage-ranking}") boolean coverageRanking,
+                             @Value("${bizatlas.search.publication.structured-candidates-enabled}") boolean structuredCandidatesEnabled,
                              MeterRegistry metrics) {
         if (!SearchEndpoint.isAllowed(elastic) || !SearchEndpoint.isAllowed(authority)
                 || !"127.0.0.1".equals(elastic.getHost()) || !"127.0.0.1".equals(authority.getHost())
@@ -95,6 +97,7 @@ class PublishedKnowledgeSearch {
         this.authority = authority;
         this.apiKey = apiKey;
         this.coverageRanking = coverageRanking;
+        this.structuredCandidatesEnabled = structuredCandidatesEnabled;
         this.recallTimer = metrics.timer("bizatlas.search.facets", "phase", "recall");
         this.authorityTimer = metrics.timer("bizatlas.search.facets", "phase", "authority");
         this.pageTimer = metrics.timer("bizatlas.search.facets", "phase", "pagination");
@@ -181,6 +184,7 @@ class PublishedKnowledgeSearch {
         body.put("browse", browse);
         body.put("filters", filters);
         body.put("offset", offset);
+        if (structured(query, ranked)) body.put("phrase", query.text());
         if (!query.topic().isEmpty()) body.put("topic", query.topic());
         var endpoint = authority.resolve("/api/v2/knowledge/reference/releases/" + query.sequence() + "/search-facets");
         long start = System.nanoTime();
@@ -211,7 +215,7 @@ class PublishedKnowledgeSearch {
     private FacetPage compactFacetPage(PageQuery query, String after, Map<String, List<String>> filters, List<Reference> ranked,
                                       JsonNode receipt) throws IOException {
         var orderNode = receipt.path("order");
-        if (!orderNode.isArray() || orderNode.size() > (ranked == null ? MAX_PAGE_CANDIDATES : ranked.size())) {
+        if (!orderNode.isArray() || orderNode.size() > MAX_PAGE_CANDIDATES) {
             throw new InfrastructureException(SearchErrorCode.VERIFICATION_QUERY_MISMATCH);
         }
         var order = new ArrayList<Reference>(orderNode.size());
@@ -223,9 +227,7 @@ class PublishedKnowledgeSearch {
             }
             order.add(exact);
         }
-        if (ranked != null && !ranked.stream().filter(unique::contains).toList().equals(order)) {
-            throw new InfrastructureException(SearchErrorCode.VERIFICATION_REFERENCE_MISMATCH);
-        }
+        verifyPromotedOrder(receipt.path("promoted"), ranked, order, unique, structured(query, ranked));
         long epoch = receipt.path("policyEpoch").asLong(0);
         byte[] binding = json.writeValueAsBytes(List.of(SearchFacets.VIEW, query, filters, epoch,
                 order.stream().map(Reference::combined).toList()));
@@ -240,6 +242,34 @@ class PublishedKnowledgeSearch {
         String next = stop < order.size() ? cursor.encode(stop, binding) : null;
         return new FacetPage(query.sequence(), epoch, List.copyOf(verified.items().values()), next, order.size(),
                 facets(receipt.path("facets"), order.size()));
+    }
+
+    /** 只有权威新增的有界前缀可以越过词法顺序，续页仍绑定最终完整选集。 */
+    private boolean structured(PageQuery query, List<Reference> ranked) {
+        return structuredCandidatesEnabled && ranked != null && ranked.size() <= MAX_PAGE_CANDIDATES - SearchFacets.STRUCTURED_LIMIT
+                && SearchFacets.structuredQuery(query.text());
+    }
+
+    private static void verifyPromotedOrder(JsonNode promoted, List<Reference> ranked, List<Reference> order, Set<Reference> unique,
+                                            boolean allowPromotion)
+            throws IOException {
+        if (promoted.isMissingNode() && ranked == null) return;
+        if (!promoted.isMissingNode() && (!allowPromotion || !promoted.isArray() || promoted.size() > SearchFacets.STRUCTURED_LIMIT
+                || promoted.size() > order.size())) {
+            throw new InfrastructureException(SearchErrorCode.VERIFICATION_REFERENCE_MISMATCH);
+        }
+        for (int index = 0; index < promoted.size(); index++) {
+            var node = promoted.path(index);
+            if (!"reference".equals(node.path("workspace").asString(null))
+                    || !reference(node.path("id"), node.path("version")).equals(order.get(index))) {
+                throw new InfrastructureException(SearchErrorCode.VERIFICATION_REFERENCE_MISMATCH);
+            }
+        }
+        var prefix = Set.copyOf(order.subList(0, promoted.size()));
+        var tail = ranked.stream().filter(ref -> unique.contains(ref) && !prefix.contains(ref)).toList();
+        if (!tail.equals(order.subList(promoted.size(), order.size()))) {
+            throw new InfrastructureException(SearchErrorCode.VERIFICATION_REFERENCE_MISMATCH);
+        }
     }
 
     private Slice slice(List<Item> items, String after, byte[] binding) throws IOException {

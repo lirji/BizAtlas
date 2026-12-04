@@ -324,3 +324,9 @@ Search 记录 Elasticsearch 召回、Authority 往返及分页校验。Authority
 | 在线探索发行 R1000000000 | 636.96 → 160.78 | 434.76 → 157.74 | 657.22 → 180.54 | 663.73 → 180.16 |
 
 Actuator JMX 在新制品记录了 1,060 次分面请求，其中完整成员和分面计算各 93 次，摘要装载均值 8.6 ms。816 次全文召回均值 24.7 ms。Authority 往返均值 103.0 ms，分页核验均值 0.9 ms。统计含预热及 84 题质量评测。目标规模及叠加导入的长时测试仍按原要求执行。证据 `.runtime/bizatlas-v2/product-completion-phase2/online-2f97497b/{full-latency.json,phases.log,quality.json}`。
+
+## 冻结系统与研究包候选
+
+隔离 Search 可用 `BIZATLAS_V2_SEARCH_STRUCTURED_CANDIDATES_ENABLED=true` 验证。对明确查询系统、模块或研究包的短语，Authority 从同一冻结目录和登记研究包提取少量候选。研究包不可读时继续使用冻结模块的授权成员。最多四个获准前缀并入原选集，保留其余结果的 BM25 顺序、分面、精确发行和策略修订绑定。搜索结果不包含下载许可。普通检索和默认运行沿现有 BM25。
+
+R81 隔离 MySQL 与 Elasticsearch 已验证含 APS 系统和研究包的自然问法、词法召回为空时的权威候选、类型与专题过滤，以及旧版 Authority 接收新增可选字段。继续按原口径验证冻结留出、段落证据、目标 P95、授权向量与专业重排。受共享资源影响的验证保留实际错误和证据。 [本轮技术验收](TECH_ACCEPTANCE.md#剩余工程集中验收)
