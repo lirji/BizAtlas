@@ -39,6 +39,7 @@ SECRET = re.compile(r"[A-Za-z0-9_-]{24,128}")
 TOPICS = ("bizatlas_v2_knowledge_governance_acceptance", "bizatlas_v2_reference_reconciliation_acceptance")
 INFRA = ("mysql", "redis", "elasticsearch", "neo4j", "rocketmq-nameserver", "rocketmq", "minio",
          "nacos", "otel", "prometheus", "loki", "tempo", "grafana")
+RECOVERY = ("keycloak", "authority", "catalog", "search", "graph", "resource")
 HEALTH_HTTP = {
     "keycloak": "http://keycloak:9000/health/ready",
     "xxl-job": "http://xxl-job:8080/xxl-job-admin/toLogin",
@@ -565,6 +566,9 @@ WHERE NOT EXISTS (SELECT 1 FROM xxl_job_group WHERE app_name='bizatlas-v2-projec
 
     def start_identity(self):
         self.compose("up", "-d", "--pull", "never", "--wait", "--wait-timeout", "300", "keycloak", "xxl-job", timeout=330)
+        self.require_issuer()
+
+    def require_issuer(self):
         metadata = json.loads(self.wait_http("keycloak", "/realms/bizatlas-v2/.well-known/openid-configuration"))
         issuer = f"http://127.0.0.1:{self.port('keycloak')}/realms/bizatlas-v2"
         if metadata.get("issuer") != issuer:
@@ -577,6 +581,44 @@ WHERE NOT EXISTS (SELECT 1 FROM xxl_job_group WHERE app_name='bizatlas-v2-projec
         self.start_identity()
         self.compose("up", "-d", "--pull", "never", "--wait", "--wait-timeout", "300",
                      "authority", "authority-replica", timeout=330)
+
+    def stop_writes(self):
+        running = self.running_services()
+        stopped = sorted(running - set(INFRA))
+        if stopped:
+            self.compose("stop", "--timeout", "40", *stopped, timeout=120)
+        remaining = self.running_services()
+        passed = remaining <= set(INFRA)
+        self.receipt("stop-writes", {"passed": passed, "project": self.args.project,
+                                    "stopped": stopped, "running": sorted(remaining)})
+        if not passed:
+            raise RuntimeError("验收项目仍有写入或入口进程，暂缓备份")
+
+    def running_services(self):
+        return {name for name, item in self.guarded_services().items() if item["State"]["Running"]}
+
+    def up_recovery(self):
+        self.preflight(require_pass=True)
+        self.require_assets()
+        self.require_images()
+        if not all(key in self.runtime for key in ("ACCEPTANCE_ES_READ_KEY", "ACCEPTANCE_ES_WRITE_KEY")):
+            raise ValueError("请先完成恢复项目的基础设施 configure")
+        ready = self.running_services()
+        expected = set(INFRA) | set(RECOVERY)
+        # 原项目封存后只在恢复项目读精确版本和补投影。日常入口与其他写入方继续停止。
+        if not set(INFRA) <= ready <= expected:
+            raise RuntimeError("恢复启动需要完整基建，且业务运行范围仅限恢复子集")
+        self.compose("up", "-d", "--pull", "never", "--wait", "--wait-timeout", "300",
+                     "keycloak", timeout=330)
+        self.require_issuer()
+        self.compose("up", "-d", "--pull", "never", "--wait", "--wait-timeout", "300",
+                     *RECOVERY, timeout=330)
+        observed = self.running_services()
+        passed = observed == expected
+        self.receipt("up-recovery", {"passed": passed, "project": self.args.project,
+                                     "running": sorted(observed), "expected": sorted(expected)})
+        if not passed:
+            raise RuntimeError("治理恢复子集实际容器清单与预期不一致")
 
     def health(self):
         self.require_assets()
@@ -643,7 +685,7 @@ def main():
     parser.add_argument("--candidate-dir", type=Path)
     parser.add_argument("--rocketmq-dist", type=Path)
     parser.add_argument("action", choices=("plan", "preflight", "images", "up-infra", "configure", "seed-projections",
-                                           "up-authority", "up", "health", "stop"))
+                                           "up-authority", "up-recovery", "up", "health", "stop-writes", "stop"))
     args = parser.parse_args()
     os.umask(0o077)
     for name in tuple(os.environ):
