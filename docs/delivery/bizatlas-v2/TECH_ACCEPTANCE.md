@@ -8,7 +8,7 @@
 
 R81 首次恢复在 896 MiB MySQL 发生 OOM，保留独立卷和失败回执。将上限调整至 1,280 MiB，使用 192 MiB Buffer Pool、512 MiB redo 和有界临时表，使用新项目与卷顺序重试。实际 `MySQL 8.4.11` 恢复后通过四域 61 项逐表对账及外键检查，耗时约 114 秒。业务域计数为 Authority 27、Planning 14、Production 18、Assistant 2。构拟截止点正向新增、更新和删除共 3 行，61 项检查通过。同一截止点重放为零变更，反向回退保全 3 条写入并核对 10 项。原 R81 源备份校验通过，V1 的网页、API 和数据库回读 R81。失败见 `.runtime/bizatlas-v2/local-target-acceptance/isolated/evidence/initial.json`，通过证据在同目录层级的 `evidence-retry/`。
 
-XXL-JOB 3.5.0 已通过 7 项 Maven 验证，包括实际 MySQL 的分片领取、租约续办、缩容和旧执行器确认拒绝。实际 Admin 登录、隔离主题及两条 R81 请求入库有回执。双执行器回调及 Broker 对账复验未通过启动时限，投影重建、导入和质量任务的授权执行入口仍待接齐。等级维持 L4。 [按调度分片投递和继续处理](RECONCILIATION_VERIFICATION.md#按调度分片投递和继续处理)
+XXL-JOB 3.5.0 已通过 7 项 Maven 验证，包括实际 MySQL 的分片领取、租约续办、缩容和旧执行器确认拒绝。独立 Mac 候选已实际登录 Admin，触发投递和消费，两个触发及回调均为 200，R81 对账请求持久化为 `COMPLETED`。双执行器窗口的最终回调仍待复验，投影重建、导入和质量任务的授权执行入口待接齐。等级维持 L4。 [按调度分片投递和继续处理](RECONCILIATION_VERIFICATION.md#按调度分片投递和继续处理)
 
 冻结应用候选 `7f972f0` 含十个 JAR 与 35 个 Web 文件。十个 `linux/arm64` 应用镜像均实测 OpenJDK 21.0.13.1，容器内 JAR SHA-256 与冻结清单一致。SmartCN ZIP 与官方 SHA-512 一致。专用 MySQL、Redis、Elasticsearch、Neo4j、RocketMQ NameServer 和 Broker、MinIO、Nacos 已实测就绪，Keycloak 回环发行者已独立回读。实际初始化核对了 Nacos namespace、两个四队列 RocketMQ 主题、对象桶、投影映射与两项暂停的对账作业。主窗口证据为 `isolated/evidence-retry/images-*.json`、`configure-*.json` 和 `isolated/jvm-container-evidence.jsonl`。SmartCN 在线下载和 OCI 解包中断原始日志保留，续建选用同一候选并重新读取容器内实际 JAR。
 
