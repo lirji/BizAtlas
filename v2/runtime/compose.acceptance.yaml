@@ -172,7 +172,7 @@ services:
     ports: ["127.0.0.1:${ACCEPTANCE_NEO4J_PORT:-27687}:7687"]
     volumes: [graph-data:/data]
     healthcheck:
-      test: [CMD-SHELL, 'cypher-shell -u neo4j -p "$${NEO4J_AUTH#neo4j/}" "RETURN 1" >/dev/null']
+      test: [CMD-SHELL, 'JAVA_OPTS="-Xms24m -Xmx96m -XX:ActiveProcessorCount=1" cypher-shell -u neo4j -p "$${NEO4J_AUTH#neo4j/}" "RETURN 1" >/dev/null']
       interval: 12s
       timeout: 10s
       start_period: 60s
@@ -509,6 +509,8 @@ services:
     environment:
       <<: *reference-discovery
       ACCEPTANCE_ROLE: assistant
+      # 助手本体监听容器回环，网关通过容器内的私有中继访问。
+      SPRING_CLOUD_NACOS_DISCOVERY_PORT: '28825'
       BIZATLAS_V2_ASSISTANT_HISTORY_ENABLED: "true"
       BIZATLAS_V2_ASSISTANT_HISTORY_WRITE_ENABLED: "true"
       BIZATLAS_V2_ASSISTANT_HISTORY_JDBC_URL: jdbc:mysql://127.0.0.1:3306/bizatlas_v2_assistant_history_write_acceptance?connectionTimeZone=UTC

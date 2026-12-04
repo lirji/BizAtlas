@@ -32,7 +32,7 @@ services:
       ES_JAVA_OPTS: -Xms384m -Xmx384m -XX:ActiveProcessorCount=2
   neo4j:
     cpus: 1.25
-    mem_limit: 768m
+    mem_limit: 1024m
     environment:
       NEO4J_server_memory_heap_initial__size: 192m
       NEO4J_server_memory_heap_max__size: 320m

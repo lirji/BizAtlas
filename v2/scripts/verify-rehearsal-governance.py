@@ -245,8 +245,11 @@ class Topology:
         return json.loads(result)["_source"]
 
     def neo4j(self, query):
+        # 对账期间限制 Cypher Shell 的 JVM，给同容器的图数据库保留内存。
         return self.compose("exec", "-T", "neo4j", "sh", "-ce",
-                            'exec cypher-shell -a bolt://localhost:7687 -d neo4j -u "${NEO4J_AUTH%%/*}" -p "${NEO4J_AUTH#*/}" --format plain',
+                            'JAVA_OPTS="-Xms24m -Xmx96m -XX:ActiveProcessorCount=1" '
+                            'exec cypher-shell -a bolt://localhost:7687 -d neo4j -u "${NEO4J_AUTH%%/*}" '
+                            '-p "${NEO4J_AUTH#*/}" --format plain',
                             text=query)
 
     def check_governance_topic(self):
