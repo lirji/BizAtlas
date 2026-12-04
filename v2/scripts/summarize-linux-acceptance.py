@@ -47,7 +47,7 @@ def stage_pass(stage, record, project, recovery_project):
     return record["project"] == project and record["phase"] == stage and record["state"] == "passed"
 
 
-def summarize(paths, project, recovery_project):
+def summarize(paths, project, recovery_project, recovery_seconds=None):
     receipts = {}
     parsed = {}
     for stage in STAGES:
@@ -75,8 +75,14 @@ def summarize(paths, project, recovery_project):
     def covered(*phases):
         return "ENGINEERING_EVIDENCE_READY" if all(receipts[phase]["state"] == "PASS" for phase in phases) else "PENDING"
 
-    return {"project": project, "recoveryProject": recovery_project,
-            "state": "ENGINEERING_EVIDENCE_READY" if all(row["state"] == "PASS" for row in receipts.values()) else "PENDING",
+    recovery = covered("backup", "restored", "restored-events", "restored-projections")
+    rto_passed = recovery_seconds is not None and 0 < recovery_seconds <= 1800
+    if recovery == "ENGINEERING_EVIDENCE_READY" and not rto_passed:
+        recovery = "RTO_PENDING_OR_EXCEEDED"
+
+    return {"project": project, "recoveryProject": recovery_project, "recoverySeconds": recovery_seconds,
+            "recoveryTimeTargetSeconds": 1800,
+            "state": "ENGINEERING_EVIDENCE_READY" if rto_passed and all(row["state"] == "PASS" for row in receipts.values()) else "PENDING",
             "receipts": receipts, "formalSwitchAuthorized": False,
             "formalGates": {
                 "v1FrozenBaseline": "USE_EXISTING_R81_EVIDENCE",
@@ -86,7 +92,7 @@ def summarize(paths, project, recovery_project):
                 "historyAndDataReconciliation": covered("initial", "projections", "restored-projections"),
                 "incrementalCatchupAndWriteHandoff": covered("catch-up", "catch-up-repeat", "steady"),
                 "steadyLoadAndRecovery": covered("steady", "cache-failure"),
-                "backupAndDisasterRecovery": covered("backup", "restored", "restored-events", "restored-projections"),
+                "backupAndDisasterRecovery": recovery,
                 "cutoverAndRollbackRehearsal": covered("reverse", "restored", "restored-events", "restored-projections"),
                 "formalEntrySwitch": "REQUIRES_USER_APPROVAL",
             }}
@@ -97,6 +103,7 @@ def main():
     parser.add_argument("--project", required=True)
     parser.add_argument("--recovery-project", required=True)
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--recovery-seconds", type=int, help="停写到恢复业务回读的实际总秒数")
     for stage in STAGES:
         parser.add_argument("--" + stage, type=Path)
     args = parser.parse_args()
@@ -105,7 +112,7 @@ def main():
         parser.error("主窗口与恢复窗口必须使用两个不同的独立项目")
     paths = {stage: getattr(args, stage.replace("-", "_")) for stage in STAGES}
     os.umask(0o077)
-    result = summarize(paths, args.project, args.recovery_project)
+    result = summarize(paths, args.project, args.recovery_project, args.recovery_seconds)
     with args.output.open("x", encoding="utf-8") as stream:
         json.dump(result, stream, ensure_ascii=False, indent=2)
         stream.write("\n")
