@@ -4,6 +4,7 @@
 
 | 版本 | 变更入口 |
 | --- | --- |
+| V2.0 六条专线集中验收 | [工程集成与真实回执](docs/delivery/bizatlas-v2/TECH_ACCEPTANCE.md#六条专线集中验收) · [独立评测](docs/delivery/bizatlas-v2/INDEPENDENT_EVALUATION.md#逐题复核入口) · [资源预检](docs/delivery/bizatlas-v2/CAPACITY_VERIFICATION.md#全拓扑采样与两小时混合窗口) |
 | V2.0 工程验收集中收尾 | [OpenAPI 与真实网关回执](docs/delivery/bizatlas-v2/TECH_ACCEPTANCE.md#工程验收集中收尾) · [四维迁移矩阵](docs/delivery/bizatlas-v2/PROGRESS_STATE.md#产品业务迁移统计) · [具名 E2 复核入口](docs/delivery/bizatlas-v2/E2_REVIEW_CANDIDATES.md) |
 | V2.0 独立验收准备与资源预演 | [角色、出箱和投影](docs/delivery/bizatlas-v2/TECH_ACCEPTANCE.md#独立验收准备批次) · [E2 候选与独立评审](docs/delivery/bizatlas-v2/PROGRESS_STATE.md#独立验收的业务方操作清单) · [资源预算](docs/delivery/bizatlas-v2/CAPACITY_VERIFICATION.md#32-gib-本机资源预算与预演) |
 | V2.0 结构化搜索候选与助手规划、复算 | [搜索](docs/delivery/bizatlas-v2/SEARCH_VERIFICATION.md#冻结系统与研究包候选) · [助手](docs/delivery/bizatlas-v2/ASSISTANT_VERIFICATION.md#规划与复算进入对话) · [验收](docs/delivery/bizatlas-v2/TECH_ACCEPTANCE.md#剩余工程集中验收) |

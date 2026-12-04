@@ -1,5 +1,11 @@
 # R81 搜索投影对账与可靠消息验证
 
+## 目录对账的 Broker 位点确认
+
+新目录对账执行器在 MySQL 持久化业务结果或死信后，按 `topic`、Broker 和物理队列计算下一个读取位置，等待 Broker 同步返回。CLI 与 XXL-JOB 沿用单轮处理数。分配改变及依赖异常沿原请求幂等重试。
+
+使用隔离 MySQL Schema、唯一 RocketMQ 主题和消费组、独立 R81 Elasticsearch 副本。剥除死信写权限时批次失败且两类收件记录均为 0。Elasticsearch 不可用时保留业务请求，两个终态坏消息只留下原始正文摘要。恢复后，同组重拉核对 175/175 模块，真实 Broker 持久位点 3/3、积压为 0。再次启动消费组，结果仍为两个死信及一个业务收件记录。原始结果为 `.runtime/bizatlas-v2/batch-validation/mq-reconciliation.log` 和 `reconciliation-dead-letter/receipt.json`，同目录留有 Broker 位点原文。正式治理多副本和缓存、助手共同水位继续在完整拓扑验证。
+
 ## 独立验收批次的撤回补发
 
 上次隔离 MySQL 因内存不足退出，Authority 的领取事务不能取得连接。MySQL 恢复后，原正式撤回事件 `ba4279a8-b121-4878-834a-2db812e0eafb` 仍有一次尝试且待确认。用原隔离库、原主题和本轮 Authority 制品执行 `relay-governance`。RocketMQ 成功应答后，MySQL 登记 `published_at` 并释放租约，尝试数为 2。随后的空批次回读无变化。

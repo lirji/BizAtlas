@@ -13,7 +13,7 @@
 | 会员权益 · `case.points.refund-kind-and-expiry@1 / c2` | R81 登记积分抵现、兑换、获赠扣回三类按不同规则处理退回及有效期。 | 已定位退款后积分有效期条目，三个分支的现行原文未取得。 [有赞](https://help.youzan.com/displaylist/detail_5_5-1-267267) | 补原账本、活动期限、已消费赠分及部分退款的反例，标清平台配置。当前先追证。 |
 | 开放平台 · `case.open-platform.signature-operator-receipts.practice@1 / c3` | Stripe 允许滚动轮换端点签署密钥，业务处理还需独立去重。 | 已读 Roll endpoint signing secrets periodically 和 Handle duplicate events。 [Stripe webhooks](https://docs.stripe.com/webhooks) | 确认端点、事件 ID 与业务对象键的边界，补换代窗口、迟到事件和重复入账回执。 |
 
-首批复核可先签收店铺调拨、B2B 订单、部分退款和优惠叠加，已定位这些陈述的原文。品牌委派可同批复核 Amazon 条款，抖店旧单规则沿原口径补证。抽奖和权益先由熟悉产品的人员补原文和业务回执，再进入 E2 签收。
+首批优先复核部分退款和优惠叠加。店铺调拨与 B2B 订单进入后续批次。品牌委派可复核 Amazon 条款，抖店旧单规则沿原口径补证。抽奖和权益先由熟悉产品的人员补原文和业务回执，再进入 E2 签收。
 
 | 候选场景 | R81 精确知识入口 | 仓库陈述 |
 | --- | --- | --- |
@@ -25,6 +25,34 @@
 | 抽奖风控 | [打开 R81 卡片](http://127.0.0.1:15173/knowledge/case.draw.prize-inventory-risk/1?workspace=reference&release=81) | [c2 所在批次](../../../knowledge-data/marketing-growth-topic-closure/batch.json#L516) |
 | 积分权益 | [打开 R81 卡片](http://127.0.0.1:15173/knowledge/case.points.refund-kind-and-expiry/1?workspace=reference&release=81) | [c2 所在批次](../../../knowledge-data/membership-topic-closure/batch.json#L925) |
 | 签名轮换 | [打开 R81 卡片](http://127.0.0.1:15173/knowledge/case.open-platform.signature-operator-receipts.practice/1?workspace=reference&release=81) | [c3 所在批次](../../../knowledge-data/open-platform-topic-closure/batch.json#L92) |
+
+## 部分退款 `scn.payment.partial-refund@1`
+
+**提交并确认部分退款。** 商户不同渠道的支付和退款处理参考。预授权、分账时点及结算日期按实际契约校对。
+
+- 触发为一条订单行确认部分可退并提交渠道。
+- 校对实付、已退和处理中余额，登记不可变退款申请，调用服务，按渠道回执走待确认和到账，记录外部引用。
+- 用户可查看真实退款进度。同一退款请求复用原回执。此为项目 `c1` 设计建议，E0。
+- 项目 `c2` 记录 Stripe 支持成功支付后退回全部或部分款项，当前 E1。一般渠道退款的状态、退款分摊、退券和库存处置仍要单独判断。 [R81 正文](http://127.0.0.1:15173/knowledge/scn.payment.partial-refund/1?workspace=reference&release=81) · [完整卡片源文](../../../knowledge-data/ecommerce-foundation/batch.json#L1682)
+
+2026-12-04 实读 Stripe `Create a refund` 的金额字段和多次部分退款条件，以及 `Refund destinations`、`Handle failed refunds`。成功扣款的部分退款金额使用币种的最小单位，上限为该扣款的剩余未退金额。款项原路退回，支付方式和渠道余额会影响待处理或失败路径。渠道退款 ID 和状态可供对账。来源沿 `src.stripe.refunds` 登记，仅释义和链接。 [Stripe 退款 API](https://docs.stripe.com/api/refunds/create#refund_create-amount) · [Stripe 退款去向及失败](https://docs.stripe.com/refunds#failed-refunds)
+
+请复核人确认原支付、累计已退、处理中占额和同键重试的可退余额算法，说明渠道终态和商家售后关单的对应关系。构拟反例为同单实付 100 元、已成功退 40 元、另有 30 元处理中，此时新申请 40 元。请附渠道契约与商家占额规则，分别判断支付退款、优惠分摊或退券、退入库存和售后状态四个动作的触发条件。
+
+## 优惠叠加 `case.coupon.product-stacking-observation@1`
+
+**有赞与 Shopify 的优惠组合条件对照。** 适用于具有购物车试算、券活动和独立发布渠道的零售系统。各平台、商家套餐、活动版本、计价、资金约定和权限按真实配置核对。
+
+- 有赞公开说明适用于指定微商城线上端与有赞连锁线上网店。Shopify 公开说明按店铺资格、终端及折扣类型显示可用组合。
+- 有赞的适用款额可分别校验允许叠加的券。Shopify 商品级折扣先改商品金额，订单级优惠再看更新后的小计。互斥时按 Shopify 的已声明选择规则处理。
+- 两组观察是具名产品行为。套餐资格、同款商品、税、支付下限和商家出资需要分别查当期规则。
+- 项目 `c1` 为活动勾选、计价基数和优惠类别进入审批的设计建议，E0。`c2` 为有赞线上终端及适用金额的产品陈述，E1，本次取到公开页面入口，仍待实读正文。`c3` 为 Shopify 优惠顺序与同商品套餐条件的产品陈述，E1，进入首批领域复核。 [R81 正文](http://127.0.0.1:15173/knowledge/case.coupon.product-stacking-observation/1?workspace=reference&release=81) · [完整卡片源文](../../../knowledge-data/coupon-multi-source/batch.json#L8)
+
+2026-12-04 实读 Shopify `Discount application order`、`Multiple discounts on the same item` 和 `Best discount selection`。支持的组合按商品、订单、配送顺序计算，订单折扣使用商品折扣后的金额。同一行叠加多个商品级折扣具备 Shopify Plus 配置条件，互斥优惠会按购物车的较优选择规则处理。来源 `src.shopify.discount-combinations` 与 `src.youzan.coupon-combinations` 仅释义和链接。 [Shopify 组合与计算顺序](https://help.shopify.com/en/manual/discounts/discount-combinations#discount-application-order) · [有赞叠加说明](https://help.youzan.com/displaylist/detail_4_4-2-68355)
+
+请复核人按实际终端、套餐和优惠版本确认适用行、阈值计算阶段、互斥优先级、计价舍入、资金和预算归属、行级分摊及部分退款后的退券规则。构拟反例为商品 A 120 元和不参与的商品 B 80 元，A 已减 30 元，下一张券为适用行满 100 减 20。请给出门槛取值、是否可用、拒绝原因，以及随后 A 部分退款时的资金回执。可沿关联规则复算。 [门槛口径 `rule.coupon.threshold-basis@1`](http://127.0.0.1:15173/knowledge/rule.coupon.threshold-basis/1?workspace=reference&release=81)
+
+## 签收入口
 
 1. 具名评审人可从上表进入日常 R81 知识详情。使用独立预演环境时沿相同的精确卡片路径。冻结复核记录中的卡片、涉及的关系或包版本，以及来源版本或获取日期。
 2. 由和作者分离的具名领域人员打开公开原文，逐项记录 `支持 / 补证 / 不适用 / 驳回`、适用业务、例外、实读定位、许可与复核日期。资金、权限及状态规则至少补一个能改变决定的反例。涉及企业材料只登记已获授权的独立凭证定位。

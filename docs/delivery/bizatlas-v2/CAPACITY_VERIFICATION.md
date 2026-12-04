@@ -101,3 +101,15 @@ python3 v2/scripts/sample-runtime-topology.py --topology /path/to/runtime-contai
 逐级回放 5千、1万及5万项，并验证 10、20、50 并发，逐档保留样本体量、热键、命中率、错误率、吞吐和 P95/P99。选定规模后连续混跑目录/搜索、图谱、原图、授权变更、草稿写入、发行撤回、对账和本地助手流式回合。模型质量单独在获准额度内运行。常态搜索按各关键词路径保持 P95 严格低于 600 ms。另记录受控断开 Redis、消息、索引及观测链路后的回源、积压、消费追平和恢复时间。最终在冻结记录中核对权威交易与对象摘要，登记中止、重试、回退的时点及最后成功回执。
 
 本机 Docker VM 的总内存约 11.67 GiB。本批恢复期间实际完成 33 容器的同轮采样，Docker 报告工作集合计约 8.97 GiB，名义差额约 2.70 GiB。隔离 MySQL 在该采样中为 686.5 MiB，配置上限 896 MiB。此回执来自共享宿主，包含其他项目。当前可验证 Java 放置形态为两服务容器和九服务宿主运行，隔离应用仍有回环 JDBC、HTTP 及对象服务端点要求。全拓扑资源峰值和两小时验收保持待测。采样保存于 `.runtime/bizatlas-v2/concentrated-acceptance/docker-ambient.jsonl`。 [运行拓扑](LOCAL_RUNTIME.md#容器基础入口)
+
+本批开窗前再次测得 32 个容器的同时工作集合计约 9.11 GiB，Docker VM 为 11.67 GiB、4 vCPU，名义余量约 2.56 GiB。宿主 32 GiB，swap 占用约 7.01 GiB。十个 Java 实例及六个已登记基础依赖的起始上限合计约 10.14 GiB，另需 Nacos、MinIO、XXL-JOB、Web、观测和系统余量。由该差额决定本机继续使用串行制品及分段恢复窗口。数据来自 `.runtime/bizatlas-v2/batch-validation/` 的 `docker-ambient.jsonl`、`host-swap.txt` 和 `host-pressure.txt`。共享中间件及 V1 保持原运行配置。
+
+只读预检持有候选总内存和宿主保留预算。首次运行拓扑前先核对下界，随后用完整候选限额重新运行。启动后以候选容器清单及 `--isolated-project <项目>` 替代 `--planned-memory-mib`，检查容器硬限额、专用 Compose 网络和启动配置漂移。本机第二次独立采样预检实际要求约 20.33 GiB、8 vCPU，较 Docker 可用资源缺 8.66 GiB、4 vCPU。此次尚未计入部分服务，作为下界。回执为 `.runtime/bizatlas-v2/batch-validation/topology-preflight.jsonl`。
+
+```sh
+python3 v2/scripts/sample-runtime-topology.py --preflight \
+  --planned-memory-mib 10384 --reserve-mib 1024 --minimum-cpus 8 \
+  --output /path/to/preflight.jsonl
+```
+
+建议确认一台独立 Linux 预演主机，起点 8 vCPU、24 GiB 可分配内存、100 GiB 可用磁盘，安排 4 小时。前 30 分钟完成制品、资源与身份核对，再按 5 千、1 万、5 万项和 10、20、50 并发逐档校准。稳定混跑单独计 120 分钟，灾备、回退和资源清点在剩余窗口单独计时。保留全体应用和依赖的现有预算，按实际峰值调整独立实例的堆、连接、缓存和消息并发，若内存余量、CPU 或磁盘不足先停止进档。混合阶段使用本地确定性和受控模型。双方继续按现有 600 ms 关键词 P95 门槛、建议 RTO 30 分钟、正式迁移已提交记录 RPO 0 签收。正式 RPO 通过停写边界及完整增量核对，容量预演按各阶段的恢复缺口实测。以上为环境起点，需开窗实测确认。 [正式门禁](PROGRESS_STATE.md#正式切换门禁统计)

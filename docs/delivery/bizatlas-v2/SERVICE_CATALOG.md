@@ -8,6 +8,8 @@
 
 八个 HTTP 服务的条件入口进入运行时 OpenAPI 基线，覆盖 117 个操作。Gateway 已对照验证 20 个参考转发操作。Catalog 的双实例分流实测正常下线、进程退出和换端口重新加入。 [契约](TECH_ACCEPTANCE.md#工程验收集中收尾) · [分流回执](FOUNDATION_VERIFICATION.md#同发行多实例分流与故障摘除)
 
+本批验证 Gateway 慢调用时其他参考服务可继续响应，双 Catalog 经过同一隔离 Redis 回读、断连回源和恢复。Production 起草按当前编辑权限与分域任务权限双重复验。Assistant 历史按当前复算用途和公式引用复验。对账执行器按物理队列等待 Broker 确认再报告已处理数量。完整容器拓扑继续沿资源预检、依赖隔离及长时负载验收。 [批次证据](TECH_ACCEPTANCE.md#六条专线集中验收) · [资源窗口](CAPACITY_VERIFICATION.md#全拓扑采样与两小时混合窗口)
+
 ## 服务职责、数据与接口
 
 知识权威在同一策略快照向能力树返回冻结节点、精确卡片及同发行领域百科。Gateway 转发同源会话，其余领域服务依各自权威路径运行。 [能力树收尾验收](LOCAL_RUNTIME.md#能力树收尾验收)

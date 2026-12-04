@@ -31,6 +31,8 @@
 
 逐档 P50/P99 与结果在 `.runtime/bizatlas-v2/independent-acceptance/cache-peak-retry/receipt.json`，同目录保留两实例运行日志。
 
+持续复验沿用 R81 和 20 并发。两个实际目录 JVM 指向隔离 MySQL Schema 与专用 Redis 7.4.12，Redis 上限 192 MiB，`maxmemory` 96 MiB。稳定、仅实例 B 的 Redis 超时、恢复各持续 60 秒。12,870 项请求通过精确发行、模块键、摘要或预期 403 核对，其中 1,430 项为无读权限。实例 A 的成功请求 P95 依次为 56.17、28.73、30.69 ms，实例 B 为 59.19、532.51、34.03 ms。实例 B 日志复验 Redis 超时、MySQL 回源和恢复后 L2 命中。该窗口覆盖固定目录、双实例、测试主体及故障恢复，目标拓扑的混合负载和跨投影共同位点仍待验证。回执为 `.runtime/bizatlas-v2/batch-validation/cache-sustained/receipt.json`。
+
 ## 跨网关共享目录预算
 
 部署显式配置 `BIZATLAS_V2_RATE_LIMIT_REDIS_ENABLED`、`BIZATLAS_V2_RATE_LIMIT_NAMESPACE` 及 `BIZATLAS_V2_RATE_LIMIT_REDIS_URL` 后，两个实例使用同一个 Redis 桶。键以已验证的签发者与主体生成。连接和命令预算分别为 500 毫秒和 400 毫秒，命令队列上限 64。补满后闲置两分钟的桶可过期。默认配置仍使用实例内 Caffeine。 [Bucket4j 8.15 Redis 参考](https://bucket4j.com/8.15.0/toc.html)

@@ -16,11 +16,11 @@
 
 冻结签收由候选维护者登记 `git rev-parse HEAD`、实际镜像 digest 或各运行 JAR 的 SHA-256、精确索引及配置摘要。评审人补录角色、题集、评分表与签收时间，题集和评分表摘要使用 `shasum -a 256`。运行人员只取得获准题面和执行所需的精确引用，评分表归评审人保管。复核人确认逐题必答规则、例外、合格阈值和分歧处置，再封存原始回执及评分决定。
 
-本机从候选代码 `944c665` 打包十个 JAR，已保存制品、基础配置以及 R81 冻结目录摘要，清单为 `.runtime/bizatlas-v2/concentrated-acceptance/evaluation-candidate.json`。真实评估冻结随签收补齐目标环境实际配置、索引、角色及模型授权。以同一清单比较结果，任何影响召回、角色或模型选取的变更产生新候选。
+早期候选 `944c665` 保留历史清单，后续本机 Maven 已重写 `target/` 文件。当前从已集成代码 `f926977` 打包并单独复制十个 JAR、十个服务基础配置、OpenAPI 基线和 R81 目录快照。清单和副本位于 `.runtime/bizatlas-v2/batch-validation/candidate-f92697724a82/`。逐个核对副本与打包输入的 SHA-256，Maven 重建可继续在原 `target/` 目录执行。真实评估签收还需补齐目标环境实际配置、索引、角色及模型授权。任何影响召回、角色或模型选择的变更产生新候选。
 
 ## 运行与复核
 
-在隔离网关注入只对当前授权角色有效的 `BIZATLAS_V2_EVALUATION_BEARER`。两个程序校验精确证据和同一发行，按题输出实际排名或引用，回执带同一题集摘要。评审人可在本地临时目录使用如下命令。
+为隔离网关的同一获准角色配置读令牌。搜索程序读取 `BIZATLAS_V2_RELEASE_READ_BEARER`，助手程序读取 `BIZATLAS_V2_EVALUATION_BEARER`。两个程序校验精确证据和同一发行，按题输出实际排名或引用，回执带同一题集摘要。评审人可在本地临时目录使用如下命令。
 
 ```sh
 python3 v2/scripts/verify-global-search.py --gateway http://127.0.0.1:18811 \
@@ -31,5 +31,33 @@ python3 v2/scripts/evaluate-reference-answers.py --origin http://127.0.0.1:18811
 ```
 
 搜索冻结门槛确认后使用 `--min-hit-at-four independent=数量`。延迟门槛复验另加相应的 `--workers`、`--rounds` 和 `--max-keyword-p95-ms 600`。搜索回执的 `queries` 给出每题前四和预期证据排名，助手回执的 `cases` 给出检索、选择、支持引用和逐题时延。助手 CLI 运行单轮答案契约。涉及对话、规划、复算或工具选择的题目，通过冻结浏览器或会话 API 保存同一回合的脱敏回执，并用同一评分表人工复核。带答案原文的输出保留于评审人受限目录。
+
+搜索可选 `--diagnostic-depth 21` 至 `--diagnostic-depth 500`，用同一角色和发行沿签名游标区分靠后命中与扫描范围内未召回。报告记录扫描数、授权选集总数、策略修订及精确版本名次。策略和总数变动、游标异常或候选重复时重跑本轮诊断。前四、前二十以及合格门槛继续走原口径。
+
+## 逐题复核入口
+
+在受限目录中用 `umask 077` 创建题集、评分表、机器回执和本轮签收文件。签收 JSON 包含 `candidateSha256`、`corpusSha256`、`reviewer`、`role`、`targetEnvironment`、`runtimeConfigSha256`、`indexSha256`、`scoringSheetSha256`、`modelAuthorization`、`sealedAt`。摘要用小写 SHA-256。联调模拟可写明 `local-deterministic`，真实模型须登记已批准工单。签收前核对运行系统与制品清单，题集作者或复核人确认未参与本轮对应的调优。
+
+```sh
+python3 v2/scripts/prepare-independent-review.py \
+  --candidate /path/to/candidate.json --seal /path/to/review-seal.json \
+  --corpus /path/to/sealed-questions.json --search-receipt /path/to/search-receipt.json \
+  --assistant-receipt /path/to/assistant-receipt.json --output /path/to/per-question-review.json
+```
+
+评审表绑定同一题集、冻结清单和两份机器回执，检查题号覆盖与预期精确证据一致性。实际回答正文、密封答案和原始题面由评审人另存，机器表提供定位和空评审项。机器表始终标记 `PENDING_INDEPENDENT_REVIEW`，由独立评审人另行签署结果。
+
+| 维度 | 逐题判定依据 |
+| --- | --- |
+| 业务理解 | 读出请求目标、角色、业务对象和适用场景 |
+| 知识检索 | 预定精确证据在当前角色下可读，按前四及前二十门槛记录 |
+| 知识组合 | 组合跨模块证据，说明上下游责任与依赖 |
+| 业务规则 | 覆盖每条必答条件、例外及影响结果的先后关系 |
+| 确定性计算 | 币种、精度、公式和结果可复算，缺必要输入时给出限制 |
+| 工具调用 | 核对同一回合使用的只读工具、精确参数、返回证据和故障处置 |
+| 引用 | 证据片段支持对应陈述，标明精确发行、版本和适用性 |
+| 完整答案 | 所有必答规则满足，结论可用于当前业务任务且有证据 |
+
+每维填写 `满足`、`错误`、`缺失`，题目确实与该维度无关时填写 `不适用` 并说明原因。`ruleDecisions` 按密封评分表编号登记规则判定与凭证定位。多工具题把同回合业务和工具回执位置写入 `conversationReceipt`。按原门槛汇总独立评测，保留机器量测与人工结论的对应关系。
 
 真实题集、业务判断与独立评分待受理。研发可使用构拟数据验收评估入口、错误反馈和权限约束。
