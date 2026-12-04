@@ -50,6 +50,8 @@ jobs:
         working-directory: frontend
         run: npx playwright install --with-deps chromium
       - name: Run MySQL integration tests and browser regression
+        env:
+          BIZATLAS_TEST_DB_PORT: "0"
         run: scripts/mvp-local test
       - name: Show failed startup evidence
         if: failure()

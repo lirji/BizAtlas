@@ -216,12 +216,17 @@ SQL
       # 后端撤回测试与浏览器验收分别使用独立 MySQL，且不依赖日常实例。
       export BIZATLAS_DB_PORT=${BIZATLAS_TEST_DB_PORT:-33308}
       export BIZATLAS_DOCKER_SUBNET=${BIZATLAS_TEST_SUBNET:-10.254.183.0/28}
-      export BIZATLAS_JDBC_URL="jdbc:mysql://127.0.0.1:$BIZATLAS_DB_PORT/bizatlas?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&preserveInstants=true"
       export BIZATLAS_ENABLE_SEED=true BIZATLAS_SECURE_COOKIE=false BIZATLAS_TEST_MYSQL=true
       test_project="bizatlas-test-$$"
       project=$test_project
       trap 'compose down --volumes >/dev/null' EXIT
       compose up -d --wait mysql
+      # Docker 可为 CI 原子分配回环端口，JDBC 只使用当前测试容器的实际映射。
+      test_db_endpoint=$(compose port mysql 3306)
+      [[ "$test_db_endpoint" =~ ^127\.0\.0\.1:[1-9][0-9]{0,4}$ ]] || {
+        printf '%s\n' '测试 MySQL 需要独立的回环端口映射。' >&2; exit 1;
+      }
+      export BIZATLAS_JDBC_URL="jdbc:mysql://$test_db_endpoint/bizatlas?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&preserveInstants=true"
       maven -q test
     )
     npm --prefix frontend run test
