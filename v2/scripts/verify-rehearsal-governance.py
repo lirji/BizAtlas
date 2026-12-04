@@ -207,7 +207,7 @@ class Topology:
         except subprocess.TimeoutExpired:
             raise ValueError(f"验收 Compose 操作超时 · {operation} · {timeout} 秒") from None
         # 子进程可持有凭据。报错只登记本地操作位置，不把 stdout/stderr 扩散到公共回执。
-        require(result.returncode == 0, "验收 Compose 操作失败 · " + operation)
+        require(result.returncode == 0, f"验收 Compose 操作失败 · {operation} · 退出码 {result.returncode}")
         return result.stdout.strip()
 
     def check_service(self, service):

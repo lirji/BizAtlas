@@ -277,7 +277,8 @@ def sample(stream, topology, duration, interval, projects=(), *, scope="enterpri
                         "workingSetBytes": total, "containers": metrics})
         if elapsed >= duration:
             break
-        time.sleep(min(interval, duration - elapsed))
+        # 将读取 Docker 指标的耗时计入采样间隔，避免探针逐轮推迟。
+        time.sleep(max(0, min(ordinal * interval, duration) - elapsed))
     record(stream, {"event": "complete", "samples": ordinal, "elapsedSeconds": round(elapsed, 2), "profile": scope,
                     "isolationVerified": bool(projects), "peakSampledWorkingSetBytes": peak})
 

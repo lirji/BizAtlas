@@ -372,7 +372,7 @@ class Sampler:
         return {"file": self.output.name, "sha256": sha256(self.output.read_bytes()).hexdigest(),
                 "elapsedSeconds": final.get("elapsedSeconds"),
                 "samples": sum(row.get("event") == "sample" for row in records),
-                "peakSampledWorkingSetBytes": final.get("peakSampledWorkingSetBytes"),
+                "peakSampledWorkingSetBytes": max((row["workingSetBytes"] for row in records if row.get("event") == "sample"), default=None),
                 "isolationVerified": (self.process.returncode == 0 and final.get("event") == "complete"
                                       and final.get("isolationVerified") is True)}
 

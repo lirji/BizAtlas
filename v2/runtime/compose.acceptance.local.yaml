@@ -37,6 +37,19 @@ services:
       NEO4J_server_memory_heap_initial__size: 192m
       NEO4J_server_memory_heap_max__size: 320m
       NEO4J_server_memory_pagecache_size: 160m
+    healthcheck:
+      # 用已运行的 HTTP 事务端点执行认证查询，避免每轮就绪检查再启动一个 JVM。
+      test:
+        - CMD
+        - bash
+        - -ec
+        - |
+          payload='{"statements":[{"statement":"RETURN 1"}]}'
+          auth=$$(printf '%s' "$${NEO4J_AUTH%%/*}:$${NEO4J_AUTH#*/}" | base64 -w 0)
+          exec 3<>/dev/tcp/127.0.0.1/7474
+          printf 'POST /db/neo4j/tx/commit HTTP/1.1\r\nHost: localhost\r\nAuthorization: Basic %s\r\nContent-Type: application/json\r\nContent-Length: %s\r\nConnection: close\r\n\r\n%s' "$$auth" "$${#payload}" "$$payload" >&3
+          IFS= read -r status <&3
+          [[ "$$status" == 'HTTP/1.1 200 '* ]] && grep -Eq '"errors"[[:space:]]*:[[:space:]]*\[\]' <&3
   rocketmq-nameserver:
     cpus: 0.5
     mem_limit: 256m
@@ -102,7 +115,8 @@ services:
     environment: *local-small-jvm
   authority:
     cpus: 1.0
-    mem_limit: 512m
+    # 同时给在线权威请求和事务 Outbox 验收命令保留空间，应用堆维持原预算。
+    mem_limit: 640m
     environment: *local-projection
   authority-replica:
     cpus: 1.0
