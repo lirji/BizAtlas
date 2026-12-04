@@ -785,7 +785,7 @@ WHERE g.app_name='{XXL_GROUP}' AND g.address_type=1 AND g.address_list='{XXL_ADD
         for _ in range(40):
             try:
                 return local_http(self.port(service), path)
-            except (URLError, TimeoutError) as failure:
+            except (URLError, ConnectionError, TimeoutError) as failure:
                 latest = failure
                 time.sleep(2)
         raise RuntimeError(f"{service} 的回环就绪探针失败") from latest

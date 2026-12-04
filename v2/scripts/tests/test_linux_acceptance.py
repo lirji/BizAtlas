@@ -1,12 +1,13 @@
 """Regression tests for the isolated scheduler bootstrap."""
 
 import json
+from http.client import RemoteDisconnected
 from pathlib import Path
 import runpy
 from types import SimpleNamespace
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 
 RUNTIME = runpy.run_path(Path(__file__).resolve().parents[2] / "runtime" / "linux-acceptance.py")
@@ -23,6 +24,15 @@ class RocketRouteTest(unittest.TestCase):
         self.assertEqual(RUNTIME["topic_queues"](report), [{"readQueueNums": 4, "writeQueueNums": 4}])
         with self.assertRaises(ValueError):
             RUNTIME["topic_queues"]('{"brokerDatas":[]}')
+
+
+class ReadinessProbeTest(unittest.TestCase):
+    def test_local_forwarder_may_close_connection_before_service_is_ready(self):
+        window = WINDOW.__new__(WINDOW)
+        with patch.object(window, "port", return_value=28819), \
+             patch.dict(WINDOW.wait_http.__globals__, {"local_http": Mock(
+                 side_effect=[RemoteDisconnected(), b"ready"])}), patch.object(RUNTIME["time"], "sleep"):
+            self.assertEqual(window.wait_http("keycloak", "/ready"), b"ready")
 
 
 class SchedulerBootstrapTest(unittest.TestCase):
