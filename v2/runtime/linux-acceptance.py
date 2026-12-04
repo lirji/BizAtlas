@@ -623,7 +623,8 @@ WHERE g.app_name='{XXL_GROUP}' AND g.address_type=1 AND g.address_list='{XXL_ADD
         candidate = self.args.candidate_dir.resolve()
         receipt = json.loads((candidate / "candidate.json").read_text())
         revision = receipt["commit"]
-        if not re.fullmatch(r"[0-9a-f]{40}", revision):
+        build_revision = receipt.get("buildCommit", revision)
+        if not all(re.fullmatch(r"[0-9a-f]{40}", value) for value in (revision, build_revision)):
             raise ValueError("候选回执缺少 Git 提交")
         self.verify_frozen_assets(receipt)
         jars = receipt["jars"]
@@ -650,7 +651,7 @@ WHERE g.app_name='{XXL_GROUP}' AND g.address_type=1 AND g.address_list='{XXL_ADD
                 tools_hash.update(path.read_bytes())
         for path in sorted(jars):
             tools_hash.update(jars[path].encode())
-        tag = f"{revision[:12]}-{tools_hash.hexdigest()[:12]}"
+        tag = f"{build_revision[:12]}-{tools_hash.hexdigest()[:12]}"
         pulled = self.prepare_dependencies(platform_name)
         built = {}
         with tempfile.TemporaryDirectory(prefix="bizatlas-acceptance-images-") as directory:
@@ -705,7 +706,8 @@ WHERE g.app_name='{XXL_GROUP}' AND g.address_type=1 AND g.address_list='{XXL_ADD
         manifest.write_text(json.dumps(receipt | {"localImageIds": locked}, indent=2) + "\n")
         manifest.replace(self.freeze_manifest)
         self.save_runtime({"ACCEPTANCE_IMAGE_TAG": tag})
-        self.receipt("images", {"candidate": revision, "profile": self.args.profile, "platform": platform_name,
+        self.receipt("images", {"candidate": revision, "buildCommit": build_revision,
+                                "profile": self.args.profile, "platform": platform_name,
                                 "imageTag": tag, "applications": built,
                                 "dependencies": pulled, "rocketmqBinarySha512": ROCKET_SHA512,
                                 "smartcnBinarySha512": SMARTCN_SHA512 if smartcn else None})

@@ -590,7 +590,7 @@ services:
       xxl-job: {condition: service_started}
       rocketmq: {condition: service_healthy}
     healthcheck:
-      test: [CMD-SHELL, 'curl -fsS --max-time 3 -H "XXL-JOB-ACCESS-TOKEN: $${BIZATLAS_V2_XXL_ACCESS_TOKEN}" -H "Content-Type: application/json" -d "{}" http://127.0.0.1:19886/beat | grep -Eq ''"code"[[:space:]]*:[[:space:]]*200''']
+      test: [CMD-SHELL, 'curl -fsS --max-time 3 -H "XXL-JOB-APPNAME: bizatlas-v2-projection-reconciliation" -H "XXL-JOB-ACCESS-TOKEN: $${BIZATLAS_V2_XXL_ACCESS_TOKEN}" -H "Content-Type: application/json" -d "{}" http://127.0.0.1:19886/beat | grep -Eq ''"code"[[:space:]]*:[[:space:]]*200''']
       interval: 10s
       timeout: 5s
       start_period: 75s
