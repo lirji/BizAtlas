@@ -48,6 +48,12 @@ Broker 按原 UUID 查到同一队列的原消息和补发各一条。用各自�
 
 通过 Admin 的管理接口建立两个周期任务。先定时投递 R81 请求并核对 Outbox 已确认，再定时消费，用同一 Elasticsearch 别名核对 175/175。实际 SQL 回读一条 Inbox。任务表保存两个任务的触发和回调状态 200。一次重叠投递按配置记为丢弃，且没有额外发布。验证后停用两个任务并停止执行器。回执见 `.runtime/bizatlas-v2/xxl-r81-final.log` 和 `xxl-r81-receipt.json`。 [XXL-JOB 3.5.0](https://github.com/xuxueli/xxl-job/releases/tag/3.5.0)
 
+### 按调度分片投递和继续处理
+
+在隔离调度组登记制品自带的 BEAN `referenceReconciliationDispatch`，选择 `SHARDING_BROADCAST` 和 `DISCARD_LATER`。每次调用只领取一条本分片的待处理请求。每个请求按原 UUID 的 CRC32 对当前执行器数取模，领取和耗尽扫描使用同一个分片条件。扩缩容后，下一轮可接手其他分片到期的请求。MySQL 原租约、退避和确认规则继续生效，Broker 仍按原 UUID 接收消息。单执行器及 CLI `dispatch` 都覆盖全部待办。调度回执包含分片位置和实际确认的事件 ID。
+
+`referenceReconciliationConsume` 仍可按单执行器定时触发，物理队列分配和位点由 RocketMQ 消费组管理。处理失败可用 `status <request-id>` 查询退避、尝试和租约。周期任务到期后续办。尝试耗尽的人工补投继续使用带审计的 `replay` 命令。生产导入仍由原作者当前授权下的 Production 用例续办，质量任务保留既有人工审核，投影重建沿现有精确快照和调用凭据。上述三类作业尚待调度接入与独立验收。
+
 ## 治理撤回事件投递
 
 真实治理事务已撤回 R81 演练库中的精确知识版本。单次投递命令以 MySQL 时间领取一条，RocketMQ 确认前保留待投递状态。断开消息服务后尝试计数为 1 且未确认。恢复后两进程并发，数据库总尝试为 2，只有一个进程写入确认，消息服务可以按同一事件 UUID 查到实际消息。初跑发现共享数据库默认使用 UTC+08，修复后以 UTC 初始化可领取时间并重新演练。证据为 `.runtime/bizatlas-v2/governance-relay-r81.log` 与 `governance-relay-r81-receipt.json`。 [事件 Schema](../../../v2/knowledge-authority/events/knowledge-version-withdrawn-v1.schema.json)
