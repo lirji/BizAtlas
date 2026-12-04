@@ -112,7 +112,7 @@ class PublishedKnowledgeSearchTest {
     @Test
     void acceptsOnlyTheAuthorizedStructuredPrefixBeforeLexicalCandidates() throws Exception {
         hits = 2;
-        var query = new PublishedKnowledgeSearch.PageQuery(HISTORICAL, "某业务系统的知识包", "", "fixture", "reader");
+        var query = new PublishedKnowledgeSearch.PageQuery(HISTORICAL, "ＡＰＳ的模块组成", "", "fixture", "reader");
         var packMember = new PublishedKnowledgeSearch.ExactRef("reference", "card.pack-member", 1);
         var lexical = new PublishedKnowledgeSearch.ExactRef("reference", "card.test-1", 1);
         var order = List.of(packMember, lexical);

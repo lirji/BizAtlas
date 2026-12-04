@@ -327,6 +327,8 @@ Actuator JMX 在新制品记录了 1,060 次分面请求，其中完整成员和
 
 ## 冻结系统与研究包候选
 
+结构召回启用时，系统、模块组成及知识包查询支持冻结目录标题中唯一的标准简称，包括全角字母输入。简称冲突时沿精确系统名或目录键判断。实际 R81 Elasticsearch、Search 和 Authority 通过 8 项定向检查，`ＡＰＳ的模块组成是怎样的` 首屏回读 APS 能力、来源与排程日历，并拒绝从相邻字符串 `XAPS` 提升候选。原应用集前四 33/80、前二十 58/80，旧独立留出仍为 0/4。本轮未重跑性能，默认 BM25 继续保留。回执 `.runtime/bizatlas-v2/concentrated-acceptance/search-alias-b1d2c0f3/receipt.json`。
+
 隔离 Search 可用 `BIZATLAS_V2_SEARCH_STRUCTURED_CANDIDATES_ENABLED=true` 验证。对明确查询系统、模块或研究包的短语，Authority 从同一冻结目录和登记研究包提取少量候选。研究包不可读时继续使用冻结模块的授权成员。最多四个获准前缀并入原选集，保留其余结果的 BM25 顺序、分面、精确发行和策略修订绑定。搜索结果不包含下载许可。普通检索和默认运行沿现有 BM25。
 
 R81 隔离 MySQL 与 Elasticsearch 已验证含 APS 系统和研究包的自然问法、词法召回为空时的权威候选、类型与专题过滤，以及旧版 Authority 接收新增可选字段。继续按原口径验证冻结留出、段落证据、目标 P95、授权向量与专业重排。受共享资源影响的验证保留实际错误和证据。 [本轮技术验收](TECH_ACCEPTANCE.md#剩余工程集中验收)

@@ -8,6 +8,9 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.function.Function;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import bizatlas.v2.authority.domain.ExactKnowledge;
@@ -23,6 +26,7 @@ import tools.jackson.databind.ObjectMapper;
 final class StructuredSearchCandidates {
     private static final int MAX_MODULES_PER_QUERY = 2;
     private static final Duration DIRECTORY_TTL = Duration.ofSeconds(30);
+    private static final Pattern TITLE_ACRONYM = Pattern.compile("^([A-Z][A-Z0-9]{2,9})(?=\\s)");
     private final PublicationReadStore publications;
     private final SystemPackStore packs;
     private final RegisteredResearchPacks registry;
@@ -41,9 +45,15 @@ final class StructuredSearchCandidates {
     /** 精确目录名称用于识别系统意图。前缀仅占固定位置，给正文搜索保留排序和翻页空间。 */
     List<ExactKnowledge> find(long sequence, long epoch, String topic, String query) {
         String phrase = normalize(query);
-        var modules = directories.get(new Revision(sequence, epoch), this::directory).stream()
+        var scoped = directories.get(new Revision(sequence, epoch), this::directory).stream()
                 .filter(module -> topic == null || topic.equals(module.topic()))
-                .filter(module -> containsName(phrase, module.key()) || containsName(phrase, module.name()))
+                .toList();
+        // 同一发行中只有唯一归属的目录简称才能提升召回。重名时继续以全名或精确目录键判断。
+        var aliases = scoped.stream().map(Module::acronym).filter(Objects::nonNull)
+                .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()));
+        var modules = scoped.stream()
+                .filter(module -> containsName(phrase, module.key()) || containsName(phrase, module.name())
+                        || module.acronym() != null && aliases.get(module.acronym()) == 1 && containsName(phrase, module.acronym()))
                 .sorted(Comparator.comparingInt((Module module) -> module.name().length()).reversed()
                         .thenComparing(Module::key))
                 .limit(MAX_MODULES_PER_QUERY).toList();
@@ -73,10 +83,13 @@ final class StructuredSearchCandidates {
             topic.getValue().path("moduleGroups").valueStream().flatMap(group -> group.path("modules").valueStream())
                 .flatMap(node -> {
                     String key = node.path("key").asString("");
-                    String title = normalize(node.path("title").asString(""));
+                    String sourceTitle = node.path("title").asString("");
+                    String title = normalize(sourceTitle);
+                    var abbreviation = TITLE_ACRONYM.matcher(Normalizer.normalize(sourceTitle.strip(), Normalizer.Form.NFKC));
+                    String acronym = abbreviation.find() ? normalize(abbreviation.group(1)) : null;
                     var refs = node.path("refs").valueStream().map(JsonNode::stringValue).filter(Objects::nonNull).toList();
                     return key.isEmpty() || title.isEmpty() || refs.isEmpty() ? Stream.empty()
-                            : Stream.of(new Module(topic.getKey(), key, title, node.path("researchPack").stringValue(null), refs));
+                            : Stream.of(new Module(topic.getKey(), key, title, acronym, node.path("researchPack").stringValue(null), refs));
                 })).toList();
     }
 
@@ -103,5 +116,5 @@ final class StructuredSearchCandidates {
     }
 
     private record Revision(long sequence, long epoch) {}
-    private record Module(String topic, String key, String name, String pack, List<String> references) {}
+    private record Module(String topic, String key, String name, String acronym, String pack, List<String> references) {}
 }
