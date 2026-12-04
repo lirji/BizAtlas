@@ -431,7 +431,7 @@ def main():
             binding(service, origin, args.project, topology)
         scope = "local" if args.local_minutes else "enterprise"
         identities = resources.read_topology(args.topology, scope=scope)
-        release.require(not resources.isolation_violations(identities, {args.project}), "目标容器隔离未通过")
+        release.require(not resources.isolation_violations(identities, {args.project}, scope=scope), "目标容器隔离未通过")
         os.umask(0o077)
         args.output.mkdir()
         try:
