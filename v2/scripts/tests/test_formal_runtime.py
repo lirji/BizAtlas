@@ -8,6 +8,7 @@ import sys
 import tempfile
 import unittest
 from unittest.mock import Mock, patch
+from urllib.error import URLError
 
 RUNTIME_DIR = Path(__file__).resolve().parents[2] / "runtime"
 sys.path.insert(0, str(RUNTIME_DIR))
@@ -104,6 +105,49 @@ class IdentityTest(unittest.TestCase):
 
 
 class RuntimeTest(unittest.TestCase):
+    def test_formal_keycloak_discovery_allows_two_minute_cold_start(self):
+        window = Window.__new__(Window)
+        clock = [0]
+
+        def sleep(seconds):
+            clock[0] += seconds
+
+        def discover(port, path, *, timeout):
+            self.assertEqual((port, path), (28919, f"/realms/{REALM}/.well-known/openid-configuration"))
+            self.assertGreater(timeout, 0)
+            if clock[0] < 120:
+                raise URLError("Realm is still importing")
+            return json.dumps({"issuer": ISSUER}).encode()
+
+        globals_ = Window.wait_http.__globals__
+        with patch.object(window, "port", return_value=28919), patch.dict(globals_, {"local_http": discover}), \
+             patch.object(globals_["time"], "monotonic", side_effect=lambda: clock[0]), \
+             patch.object(globals_["time"], "sleep", side_effect=sleep):
+            window.require_issuer()
+        self.assertEqual(clock[0], 120)
+
+    def test_formal_discovery_limits_each_request_to_remaining_startup_budget(self):
+        window = Window.__new__(Window)
+        clock = [0]
+        timeouts = []
+
+        def sleep(seconds):
+            clock[0] += seconds
+
+        def discover(port, path, *, timeout):
+            timeouts.append(timeout)
+            clock[0] += timeout
+            raise TimeoutError("Realm did not respond")
+
+        globals_ = Window.wait_http.__globals__
+        with patch.object(window, "port", return_value=28919), patch.dict(globals_, {"local_http": discover}), \
+             patch.object(globals_["time"], "monotonic", side_effect=lambda: clock[0]), \
+             patch.object(globals_["time"], "sleep", side_effect=sleep):
+            with self.assertRaises(RuntimeError):
+                window.require_issuer()
+        self.assertEqual(clock[0], 225)
+        self.assertLess(timeouts[-1], 15)
+
     def test_only_formal_web_may_own_daily_ingress(self):
         window = Window.__new__(Window)
         window.formal = True

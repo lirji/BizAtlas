@@ -41,6 +41,19 @@ class ReadinessProbeTest(unittest.TestCase):
             self.assertEqual(window.wait_http("keycloak", "/ready"), b"ready")
 
 
+    def test_original_acceptance_retains_forty_readiness_attempts(self):
+        window = WINDOW.__new__(WINDOW)
+        service = Mock(side_effect=ConnectionRefusedError)
+        with patch.object(window, "port", return_value=28819), \
+             patch.dict(WINDOW.wait_http.__globals__, {"local_http": service}), \
+             patch.object(RUNTIME["time"], "sleep") as sleep:
+            with self.assertRaises(RuntimeError):
+                window.require_issuer()
+        self.assertEqual(service.call_count, 40)
+        self.assertEqual(sleep.call_count, 40)
+        self.assertEqual(sleep.call_args.args, (2,))
+
+
 class SchedulerBootstrapTest(unittest.TestCase):
     def test_fresh_schema_omits_vendor_samples_and_registers_only_paused_jobs(self):
         window = WINDOW.__new__(WINDOW)

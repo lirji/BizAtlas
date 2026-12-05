@@ -113,9 +113,9 @@ def env_values(path):
     return values
 
 
-def local_http(port, path, method="GET", data=None, headers=None):
+def local_http(port, path, method="GET", data=None, headers=None, *, timeout=15):
     request = Request(f"http://127.0.0.1:{port}{path}", data=data, headers=headers or {}, method=method)
-    with HTTP.open(request, timeout=15) as reply:
+    with HTTP.open(request, timeout=timeout) as reply:
         return reply.read(1024 * 1024)
 
 
@@ -146,6 +146,7 @@ def compose_budget(config, profile):
 class Window:
     project_pattern = PROJECT
     realm = "bizatlas-v2"
+    issuer_ready_seconds = None
     nacos_identity = {"namespaceId": "bizatlas-v2-acceptance", "namespaceName": "BizAtlas V2 Acceptance"}
     bucket = "bizatlas-v2-acceptance"
     topics = TOPICS
@@ -797,14 +798,22 @@ WHERE g.app_name='{XXL_GROUP}' AND g.address_type=1 AND g.address_list='{XXL_ADD
                                               for image, content in zip(images, actual)):
             raise ValueError("当前本地镜像与冻结的 OCI 镜像身份不匹配")
 
-    def wait_http(self, service, path, attempts=40):
+    def wait_http(self, service, path, attempts=40, *, budget_seconds=None):
         latest = None
-        for _ in range(attempts):
+        delay = 2
+        deadline = None if budget_seconds is None else time.monotonic() + budget_seconds
+        probes = attempts if deadline is None else budget_seconds // delay + 1
+        for _ in range(probes):
+            timeout = 15
+            if deadline is not None:
+                timeout = min(timeout, deadline - time.monotonic())
+                if timeout <= 0:
+                    break
             try:
-                return local_http(self.port(service), path)
+                return local_http(self.port(service), path, timeout=timeout)
             except (URLError, ConnectionError, TimeoutError) as failure:
                 latest = failure
-                time.sleep(2)
+                time.sleep(delay if deadline is None else max(0, min(delay, deadline - time.monotonic())))
         raise RuntimeError(f"{service} 的回环就绪探针失败") from latest
 
     def up(self):
@@ -833,7 +842,8 @@ WHERE g.app_name='{XXL_GROUP}' AND g.address_type=1 AND g.address_list='{XXL_ADD
             self.wait_http("xxl-job", "/auth/login", attempts=120)
 
     def require_issuer(self):
-        metadata = json.loads(self.wait_http("keycloak", f"/realms/{self.realm}/.well-known/openid-configuration"))
+        discovery = f"/realms/{self.realm}/.well-known/openid-configuration"
+        metadata = json.loads(self.wait_http("keycloak", discovery, budget_seconds=self.issuer_ready_seconds))
         issuer = f"http://127.0.0.1:{self.port('keycloak')}/realms/{self.realm}"
         if metadata.get("issuer") != issuer:
             raise ValueError("浏览器可访问的 Keycloak 发行者回读不匹配")

@@ -45,6 +45,8 @@ ACTIONS = BASE_ACTIONS + ("status", "stop", "restart", "stop-writes", "unlock-db
 class FormalWindow(BaseWindow):
     project_pattern = PROJECT
     realm = REALM
+    # 正式首次启动包含 Quarkus 优化和 Liquibase 建表。容器健康后仍要等待目标 Realm 可发现。
+    issuer_ready_seconds = 225
     nacos_identity = {"namespaceId": "bizatlas-v2-daily", "namespaceName": "BizAtlas V2 Daily"}
     bucket = "bizatlas-v2-daily"
     topics = ("bizatlas_v2_knowledge_governance_daily", "bizatlas_v2_reference_reconciliation_daily")
