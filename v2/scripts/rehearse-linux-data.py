@@ -13,12 +13,16 @@ import subprocess
 import sys
 import tempfile
 import time
+from uuid import UUID
 
 
 V2 = Path(__file__).resolve().parents[1]
-PROJECT = re.compile(r"bizatlas-v2-acceptance(?:-[a-z0-9]+)*")
+PROJECT = re.compile(r"bizatlas-v2-(?:acceptance(?:-[a-z0-9]+)*|cutover(?:-[a-z0-9]+)+)")
+FORMAL_PROJECT = "bizatlas-v2-formal"
+RUNTIME_LABEL = "io.bizatlas.v2.runtime"
 IDENTIFIER = re.compile(r"[a-z][a-z_0-9]{0,63}")
 SHA256 = re.compile(r"[0-9a-f]{64}")
+PRIMARY_KEY_MARKER = "PRI"
 SOURCE = "bizatlas_v2_r81_source"
 CUTOFF = "bizatlas_v2_r81_cutoff"
 FIXTURE = "bizatlas_v2_r81_fixture"
@@ -87,8 +91,10 @@ def docker(*args):
 class Mysql:
     """只通过 Compose 标签定位本机容器，业务写入前要求专用应用已停写。"""
 
-    def __init__(self, project):
-        require(PROJECT.fullmatch(project), "仅支持 bizatlas-v2-acceptance 命名空间")
+    def __init__(self, project, *, backup_only=False, fenced_v1_source=None):
+        formal = project == FORMAL_PROJECT
+        require(PROJECT.fullmatch(project) or (formal and (backup_only or fenced_v1_source)),
+                "正式项目仅允许备份或绑定停写来源的正向迁移，其他操作限于演练命名空间")
         context = docker("context", "show").strip()
         host = json.loads(docker("context", "inspect", context))[0]["Endpoints"]["docker"]["Host"]
         require(host.startswith("unix://") and os.environ.get("DOCKER_HOST", host).startswith("unix://"),
@@ -99,6 +105,11 @@ class Mysql:
         databases = [item for item in containers if item["Config"]["Labels"].get("com.docker.compose.service") == "mysql"]
         require(len(databases) == 1, "专用项目必须只有一个 MySQL 容器")
         instance = databases[0]
+        self.require_fence = formal or project.startswith("bizatlas-v2-cutover-")
+        if self.require_fence:
+            expected = "formal" if formal else "rehearsal"
+            labels = instance["Config"]["Labels"]
+            require(labels.get(RUNTIME_LABEL) == expected, "运行环境标签与 Compose 项目不符")
         require(instance["State"]["Status"] == "running" and not instance["HostConfig"]["Privileged"],
                 "专用 MySQL 未运行或使用特权模式")
         mounts = [item for item in instance["Mounts"] if item["Destination"] == "/var/lib/mysql"]
@@ -114,10 +125,54 @@ class Mysql:
         require(all(binding["HostIp"] == "127.0.0.1" and binding["HostPort"] != "15173"
                     for bindings in instance["NetworkSettings"]["Ports"].values() for binding in (bindings or ())),
                 "MySQL 的所有对外映射须使用隔离回环端口")
+        if self.require_fence:
+            require(not any(instance["NetworkSettings"]["Ports"].values()), "正式与切换演练 MySQL 不能发布宿主端口")
         self.project = project
         self.container = instance["Id"]
         self.column_catalog = {}
         self.assert_quiet()
+        if fenced_v1_source:
+            server = self.sql("SELECT @@server_uuid")
+            require(server != [fenced_v1_source], "迁移目标不能使用 V1 原 MySQL")
+
+    def backup_checkpoint(self):
+        # MySQL 写栅栏、应用停写和导出前后的写入位点共同限定多库快照边界。
+        self.assert_quiet()
+        row = self.sql("SELECT @@server_uuid,@@global.super_read_only,SHA2(@@global.gtid_executed,256),"
+                       "(SELECT COUNT(*) FROM information_schema.innodb_trx WHERE trx_rows_modified<>0)")
+        require(len(row) == 1, "无法核对 MySQL 停写水位")
+        server, fenced, gtid, writers = row[0].split("\t")
+        require(SHA256.fullmatch(gtid), "无法核对 MySQL GTID 水位")
+        log_position = None
+        if self.require_fence:
+            require(fenced == "1" and writers == "0", "必须先按窗口规程停写并启用 MySQL super_read_only")
+            status = self.sql("SHOW BINARY LOG STATUS")
+            require(len(status) == 1, "正式与切换演练数据封存需要本机二进制日志位点")
+            binary_log, position, *_ = status[0].split("\t")
+            log_position = {"file": binary_log, "position": int(position)}
+            quoted = ",".join(f"'{schema}'" for schema in LIVE)
+            definitions = self.sql(
+                f"SELECT (SELECT COUNT(*) FROM information_schema.triggers WHERE trigger_schema IN ({quoted}))"
+                f"+(SELECT COUNT(*) FROM information_schema.routines WHERE routine_schema IN ({quoted}))"
+                f"+(SELECT COUNT(*) FROM information_schema.events WHERE event_schema IN ({quoted}))"
+                f"+(SELECT COUNT(*) FROM information_schema.views WHERE table_schema IN ({quoted}))"
+            )
+            require(definitions == ["0"], "发现需要独立导出的视图、触发器、例程或计划事件")
+        schemas = set(self.sql("SELECT schema_name FROM information_schema.schemata "
+                               "WHERE schema_name NOT IN ('mysql','information_schema','performance_schema','sys')"))
+        expected = set(LIVE)
+        require(expected <= schemas, "停写实例缺少已登记业务库")
+        if self.project == FORMAL_PROJECT:
+            # 正向追平使用独立源和截止快照，允许保留其封存库，但拒绝漏存新业务库。
+            require(schemas <= expected | {SOURCE, CUTOFF}, "正式 MySQL 出现未登记数据域")
+        authority_tail = self.sql(f"SELECT epoch FROM {table_ref(AUTHORITY, 'policy_clock')} WHERE id=1;"
+                                  f"SELECT COUNT(*),COUNT(CASE WHEN published_at IS NULL THEN 1 END) "
+                                  f"FROM {table_ref(AUTHORITY, 'governance_outbox')}")
+        epoch, counts = authority_tail
+        outbox, pending = map(int, counts.split("\t"))
+        return {"serverUuid": server, "gtidDigest": gtid, "binaryLog": log_position,
+                "writeFenceObserved": fenced == "1" and writers == "0",
+                "authorityPolicyEpoch": int(epoch), "governanceOutboxRows": outbox, "pendingOutboxRows": pending}
 
     @staticmethod
     def project_containers(project):
@@ -293,15 +348,19 @@ def match(source_alias, target_alias, columns, *, exact=False):
                         for column in columns)
 
 
+def primary_columns(columns):
+    return [column for column, marker in columns.items() if marker == PRIMARY_KEY_MARKER]
+
+
 def change_set(db, before, after, target, table, direction):
     before_cols = db.columns(before, table)
     after_cols = db.columns(after, table)
     target_cols = db.columns(target, table)
     columns = set(before_cols) & set(after_cols) & set(target_cols)
     cols = [column for column in before_cols if column in columns]
-    key = [column for column in cols if before_cols[column] == "PRI"]
-    require(key and set(key) == {c for c, kind in after_cols.items() if kind == "PRI"}
-            == {c for c, kind in target_cols.items() if kind == "PRI"}, f"{table} 的主键映射不一致")
+    key = primary_columns(before_cols)
+    require(key and set(key) == set(primary_columns(after_cols)) == set(primary_columns(target_cols)),
+            f"{table} 的主键映射不一致")
     require(set(before_cols) <= columns, f"{table} 存在未支持的 V1 列映射")
     dst, old, new = [table_ref(schema, table) for schema in (target, before, after)]
     def equivalent(left, right):
@@ -469,6 +528,7 @@ def reverse(db, _args):
 
 
 def backup(db, args):
+    checkpoint = db.backup_checkpoint()
     args.bundle.mkdir(mode=0o700)
     manifest = {}
     for schema in LIVE:
@@ -482,36 +542,70 @@ def backup(db, args):
                 while chunk := raw.read(2**20):
                     archive.write(chunk)
         manifest[schema] = {"sha256": sha(target), "tables": tables}
+    require(db.backup_checkpoint() == checkpoint, "导出期间 MySQL 写入水位发生变化")
     path = args.bundle / "manifest.json"
     path.write_text(json.dumps(manifest, sort_keys=True, indent=2) + "\n", encoding="utf-8")
-    return {"scope": "已停写的八个 V2 数据库", "schemas": list(LIVE), "manifestSha256": sha(path)}
+    return {"scope": "已停写的八个 V2 数据库", "schemas": list(LIVE), "manifestSha256": sha(path),
+            "checkpoint": checkpoint}
+
+
+def verified_file(path, expected_digest):
+    require(path.is_file() and not path.is_symlink() and SHA256.fullmatch(expected_digest)
+            and sha(path) == expected_digest, f"备份文件摘要不符 {path.name}")
+
+
+def backup_manifest(bundle, digest):
+    path = bundle / "manifest.json"
+    verified_file(path, digest)
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    require(set(manifest) == set(LIVE), "恢复清单没有完整覆盖八个 V2 数据库")
+    for schema, expected in manifest.items():
+        verified_file(bundle / f"{schema}.sql.gz", expected["sha256"])
+    return manifest
+
+
+def verify_restored_schema(db, schema, archive, expected):
+    with tempfile.TemporaryFile() as raw:
+        db.dump(schema, (), raw)
+        raw.seek(0)
+        if dump_digest(raw) != expected:
+            # 原始摘要无变化时，才允许 MySQL 将 Keycloak 隐式空默认值写成等价显式定义。
+            raw.seek(0)
+            with gzip.open(archive, "rb") as backup:
+                require(dump_digest(backup) == expected, f"备份逐表摘要与封存清单不符 {schema}")
+                backup.seek(0)
+                require(dump_digest(raw, normalize_integer_null=True) ==
+                        dump_digest(backup, normalize_integer_null=True), f"恢复后逐表摘要不符 {schema}")
 
 
 def restore(db, args):
-    path = args.bundle / "manifest.json"
-    require(path.is_file() and not path.is_symlink() and sha(path) == args.manifest_sha256, "备份清单摘要不符")
-    manifest = json.loads(path.read_text(encoding="utf-8"))
-    require(set(manifest) == set(LIVE), "恢复清单没有完整覆盖八个 V2 数据库")
+    manifest = backup_manifest(args.bundle, args.manifest_sha256)
     for schema in LIVE:
         db.empty(schema)
-    for schema, expected in manifest.items():
-        require(sha(args.bundle / f"{schema}.sql.gz") == expected["sha256"], f"备份分片不匹配 {schema}")
     for schema, expected in manifest.items():
         archive = args.bundle / f"{schema}.sql.gz"
         imported = import_archive(db, schema, archive, expected["sha256"], transactional_rows=True)
         require(imported == expected["tables"], f"备份逐表摘要与封存清单不符 {schema}")
-        with tempfile.TemporaryFile() as raw:
-            db.dump(schema, (), raw)
-            raw.seek(0)
-            actual = dump_digest(raw)
-            if actual != imported:
-                # Keycloak 迁移遗留的隐式空默认值在 MySQL 重建后会显式写回。旧备份原始摘要仍须先通过。
-                raw.seek(0)
-                with gzip.open(archive, "rb") as backup:
-                    require(dump_digest(raw, normalize_integer_null=True) ==
-                            dump_digest(backup, normalize_integer_null=True), f"恢复后逐表摘要不符 {schema}")
+        verify_restored_schema(db, schema, archive, imported)
     return {"scope": "静止状态下的八个 V2 数据库逐表恢复", "schemas": list(LIVE),
             "databaseRpoRows": 0, "manifestSha256": args.manifest_sha256}
+
+
+def verified_v1_source(args):
+    require(args.source_receipt and args.source_receipt_sha256, "正式正向迁移需要 V1 最终停写快照回执及摘要")
+    verified_file(args.source_receipt, args.source_receipt_sha256)
+    source = json.loads(args.source_receipt.read_text(encoding="utf-8"))
+    state = source["source"]
+    require(state["readOnly"] == state["superReadOnly"] == "1" and state["persisted"] == ["ON"],
+            "V1 最终快照没有持久化停写证明")
+    verified_file(args.source_receipt.parent / "capture.json", source["captureSha256"])
+    daily = source["dailyDatabase"]
+    expected = args.source_receipt.parent / daily["file"]
+    require(daily["file"] == expected.name and expected.resolve() == args.dump.resolve()
+            and args.sha256 == daily["sha256"] and args.dump.stat().st_size == daily["bytes"],
+            "正向迁移输入与 V1 最终快照不符")
+    verified_file(args.dump, args.sha256)
+    return str(UUID(state["uuid"]))
 
 
 def main():
@@ -523,6 +617,8 @@ def main():
         command = actions.add_parser(action)
         command.add_argument("--dump", required=True, type=Path)
         command.add_argument("--sha256", required=True)
+        command.add_argument("--source-receipt", type=Path)
+        command.add_argument("--source-receipt-sha256")
         command.set_defaults(handler=handler)
     command = actions.add_parser("make-cutoff-fixture")
     command.add_argument("--archive", required=True, type=Path)
@@ -547,8 +643,12 @@ def main():
     with os.fdopen(descriptor, "w") as output:
         receipt = {"project": args.project, "action": args.action}
         try:
-            db = Mysql(args.project)
+            forward = args.action in {"init-r81", "catch-up"}
+            source_uuid = verified_v1_source(args) if forward and args.project == FORMAL_PROJECT else None
+            db = Mysql(args.project, backup_only=args.action == "backup", fenced_v1_source=source_uuid)
             receipt.update(args.handler(db, args))
+            if source_uuid:
+                receipt["v1SnapshotSha256"] = args.source_receipt_sha256
             db.assert_quiet()
             receipt["status"] = "pass"
         except (OSError, ValueError, subprocess.TimeoutExpired, KeyError) as error:
