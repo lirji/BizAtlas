@@ -4,6 +4,9 @@ package bizatlas.v2.contracts;
 public final class GovernanceChannel {
     /** 默认主题承接权威发布和撤回。隔离演练使用登记后缀。 */
     public static final String TOPIC = "bizatlas_v2_knowledge_governance";
+    /** 正式与预演使用同一稳定命名，由专用网络及 Broker 卷隔离。 */
+    public static final String DAILY_NAMESPACE = "daily";
+    public static final String DAILY_TOPIC = TOPIC + "_" + DAILY_NAMESPACE;
     public static final String TOPIC_ENV = "BIZATLAS_V2_GOVERNANCE_TOPIC";
     public static final String NAMESERVER_ENV = "BIZATLAS_V2_ROCKETMQ_NAMESERVER";
     /** 出箱发送方的固定组名，修订组名时需检查原 Broker 观测和部署配置。 */

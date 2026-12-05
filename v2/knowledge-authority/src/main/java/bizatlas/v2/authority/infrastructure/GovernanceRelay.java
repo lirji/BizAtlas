@@ -6,7 +6,9 @@ import bizatlas.contract.error.ValidationException;
 
 import bizatlas.v2.authority.GovernanceRelayErrorCode;
 
+import java.time.Duration;
 import java.util.UUID;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
 import bizatlas.v2.authority.GovernanceSandbox;
@@ -27,6 +29,7 @@ import tools.jackson.databind.ObjectMapper;
 @ConditionalOnProperty(prefix = "bizatlas.authority.relay", name = "enabled", havingValue = "true")
 public class GovernanceRelay {
     private static final int MAX_BATCH_SIZE = 25;
+    private static final Duration IDLE_DELAY = Duration.ofSeconds(1);
     private static final int REPLAY_REASON_LIMIT = 200;
     private static final String REPLAY_COMMAND_PROPERTY = "bizatlasReplayCommand";
     private final GovernanceRelayMapper mapper;
@@ -62,6 +65,26 @@ public class GovernanceRelay {
                     return;
                 }
                 sendClaim(producer, claim, sent == 0);
+                acknowledged.accept(claim.event().eventId());
+            }
+        } finally {
+            producer.shutdown();
+        }
+    }
+
+    /** 正常服务复用一个 MQ 生产客户端。无积压时短暂让出数据库连接。 */
+    void follow(BooleanSupplier running, Consumer<String> acknowledged) throws Exception {
+        var producer = producer();
+        boolean started = false;
+        try {
+            while (running.getAsBoolean() && !Thread.currentThread().isInterrupted()) {
+                var claim = claim();
+                if (claim == null) {
+                    Thread.sleep(IDLE_DELAY);
+                    continue;
+                }
+                sendClaim(producer, claim, !started);
+                started = true;
                 acknowledged.accept(claim.event().eventId());
             }
         } finally {

@@ -6,6 +6,21 @@
 
 使用隔离 MySQL Schema、唯一 RocketMQ 主题和消费组、独立 R81 Elasticsearch 副本。剥除死信写权限时批次失败且两类收件记录均为 0。Elasticsearch 不可用时保留业务请求，两个终态坏消息只留下原始正文摘要。恢复后，同组重拉核对 175/175 模块，真实 Broker 持久位点 3/3、积压为 0。再次启动消费组，结果仍为两个死信及一个业务收件记录。原始结果为 `.runtime/bizatlas-v2/batch-validation/mq-reconciliation.log` 和 `reconciliation-dead-letter/receipt.json`，同目录留有 Broker 位点原文。正式治理多副本和缓存、助手共同水位继续在完整拓扑验证。
 
+## 正式运行的常驻治理与共同位点
+
+正式运行器给 Authority 配置 `BIZATLAS_V2_GOVERNANCE_RELAY_CONTINUOUS`，给 Search 与 Graph 配置 `BIZATLAS_V2_GOVERNANCE_PROJECTION_CONTINUOUS`。三个服务复用现有在线 JVM。Search 与 Graph 各占用两个后台线程，按发布与撤回继续使用各自消费组。开启常驻投影时由当前 Keycloak 通过客户端凭据续签令牌。Search 请求 `knowledge.projection.read`，Graph 另请求 `knowledge.membership.read` 和 `knowledge.graph.rebuild`，两个服务主体分别按既有参考空间授权核对当前 `issuer/sub`。
+
+Authority 保留八次有界投递及补投审计。正常投递从持久化出箱领取，收到 Broker 应答后才确认；失败按数据库时间退避，达上限的事件由已有 `recover-governance` 命令恢复领取资格。消费失败时重建客户端，从最后已确认的位点接续。格式无效的消息先保存物理定位和正文摘要。权威、索引、图谱或网络失败时保留事件待重试。有效事件的搜索回执和图谱 Inbox 持久化以后才确认对应物理位点。撤回继续保留精确墓碑。读侧按权威最新策略修订访问精确引用，分面和结构缓存随该修订换键。固定发行目录的两级缓存仍按原快照键读取。
+
+可在主线隔离预演中执行草稿、独立审核、发行及撤回后，以原事件 UUID 运行如下只读核对。观察命令按实际部署标记、主题、索引及图谱命名验证项目，覆盖 Authority 确认、Broker 物理位置、Search 持久回执与 Graph Inbox。执行尾部核对时，要求待确认出箱为零，并按相同事件逐组验证。标签过滤产生的物理水位差单独保留。
+
+```sh
+python3 v2/scripts/verify-rehearsal-governance.py monitor --daily-observe \
+  --project "$cutover_project" --event-id "$event_id" --output "$event_receipt"
+python3 v2/scripts/verify-rehearsal-governance.py positions --daily-observe --verify-tail \
+  --project "$cutover_project" --output "$tail_receipt"
+```
+
 ## 独立验收批次的撤回补发
 
 上次隔离 MySQL 因内存不足退出，Authority 的领取事务不能取得连接。MySQL 恢复后，原正式撤回事件 `ba4279a8-b121-4878-834a-2db812e0eafb` 仍有一次尝试且待确认。用原隔离库、原主题和本轮 Authority 制品执行 `relay-governance`。RocketMQ 成功应答后，MySQL 登记 `published_at` 并释放租约，尝试数为 2。随后的空批次回读无变化。

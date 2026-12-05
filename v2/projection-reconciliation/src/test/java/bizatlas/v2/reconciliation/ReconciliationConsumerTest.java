@@ -13,9 +13,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import bizatlas.contract.error.SystemException;
 import bizatlas.v2.contracts.EventSchema;
+import bizatlas.v2.contracts.GovernanceBatchConsumer;
 import org.apache.rocketmq.client.consumer.DefaultLitePullConsumer;
 import org.apache.rocketmq.client.consumer.store.RemoteBrokerOffsetStore;
 import org.apache.rocketmq.common.message.MessageExt;
@@ -93,6 +95,21 @@ class ReconciliationConsumerTest {
         assertEquals(Map.of(FIRST_QUEUE, 6L), consumer.confirmed);
     }
 
+    @Test
+    void followsWhileEnabledAndStopsPollingAfterTheConfirmedBatch() throws Exception {
+        var consumer = consumer(List.of(malformed(FIRST_QUEUE, 5)), Set.of(FIRST_QUEUE));
+        var running = new AtomicBoolean(true);
+        GovernanceBatchConsumer.follow(consumer, running::get, message -> actions.add("persisted"), receipt -> {
+            assertEquals(1, receipt.acknowledged());
+            actions.add("reported");
+            running.set(false);
+        });
+
+        assertEquals(List.of("persisted", "commit-local", "confirm-broker-a", "reported"), actions);
+        assertEquals(Map.of(FIRST_QUEUE, 6L), consumer.confirmed);
+        assertEquals(1, consumer.polls);
+    }
+
     private int consume(RecordingConsumer consumer, ReferenceReconciliation.ProjectionCheck check) throws Exception {
         return ReferenceReconciliation.consumeBatch(consumer, store, json, check);
     }
@@ -160,6 +177,7 @@ class ReconciliationConsumerTest {
         private final List<String> actions;
         private final Map<MessageQueue, Long> confirmed = new HashMap<>();
         private MessageQueue unavailable;
+        private int polls;
 
         private RecordingConsumer(List<MessageExt> messages, Set<MessageQueue> assigned, List<String> actions) {
             this.messages = messages;
@@ -184,6 +202,7 @@ class ReconciliationConsumerTest {
 
         @Override
         public List<MessageExt> poll(long timeout) {
+            polls++;
             return messages;
         }
 

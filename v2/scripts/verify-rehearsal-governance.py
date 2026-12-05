@@ -24,6 +24,9 @@ CLIENT = "bizatlas-acceptance-probe"
 TOPIC = "bizatlas_v2_knowledge_governance_acceptance"
 NAMESPACE = "acceptance"
 SEARCH_INDEX = "bizatlas-v2-knowledge-sandbox-acceptance"
+DAILY_TOPIC = "bizatlas_v2_knowledge_governance_daily"
+DAILY_NAMESPACE = "daily"
+DAILY_INDEX = "bizatlas-v2-knowledge-daily"
 DATABASES = ("bizatlas_v2_governance_sandbox_acceptance", "bizatlas_v2_production_write_acceptance",
              "bizatlas_v2_planning_write_acceptance")
 VIEW = "knowledge.membership.read"
@@ -287,6 +290,69 @@ class Topology:
         return receipt
 
 
+class DailyTopology(Topology):
+    """只读回查由正式运行工具登记的项目，既不装载夹具凭据，也不主动处理治理消息。"""
+
+    topic = DAILY_TOPIC
+    namespace = DAILY_NAMESPACE
+    search_index = DAILY_INDEX
+
+    def __init__(self, project):
+        require(re.fullmatch(r"bizatlas-v2-formal|bizatlas-v2-cutover-[a-z0-9][a-z0-9-]{0,23}", project),
+                "只接受已登记的正式或迁移预演项目")
+        context = self.docker("context", "show")
+        host = self.docker("context", "inspect", context, "--format", "{{.Endpoints.docker.Host}}")
+        require(host.startswith("unix://") and os.environ.get("DOCKER_HOST", host).startswith("unix://"),
+                "只允许通过本机 Docker Unix socket 核对")
+        self.project = project
+        self.services = {}
+        mode = self.docker("inspect", "--format", '{{index .Config.Labels "io.bizatlas.v2.runtime"}}', self.service("mysql"))
+        require(mode == ("formal" if project == "bizatlas-v2-formal" else "rehearsal"),
+                "MySQL 未由正式运行工具登记为匹配的环境")
+        for service, variable, expected in (
+            ("authority", "BIZATLAS_V2_GOVERNANCE_TOPIC", self.topic),
+            ("search", "BIZATLAS_V2_GOVERNANCE_TOPIC", self.topic),
+            ("graph", "BIZATLAS_V2_GOVERNANCE_TOPIC", self.topic),
+            ("search", "BIZATLAS_V2_SEARCH_PUBLICATION_INDEX", self.search_index),
+            ("graph", "BIZATLAS_V2_GRAPH_PROJECTION_NAMESPACE", self.namespace),
+        ):
+            require(self.compose("exec", "-T", service, "printenv", variable) == expected,
+                    f"治理常驻程序运行配置不符 · {service} · {variable}")
+
+    @staticmethod
+    def docker(*args, text=None, timeout=30):
+        try:
+            result = subprocess.run(["docker", *args], input=text, text=True, capture_output=True, timeout=timeout)
+        except subprocess.TimeoutExpired:
+            raise ValueError(f"正式治理回查超时 · {args[0]}") from None
+        require(result.returncode == 0, f"正式治理回查失败 · {args[0]} · 退出码 {result.returncode}")
+        return result.stdout.strip()
+
+    def service(self, service):
+        if service not in self.services:
+            ids = self.docker("ps", "-q", "--filter", f"label=com.docker.compose.project={self.project}",
+                              "--filter", f"label=com.docker.compose.service={service}").splitlines()
+            require(len(ids) == 1 and re.fullmatch(r"[a-f0-9]{12,64}", ids[0]), f"缺少唯一运行实例 · {service}")
+            self.services[service] = ids[0]
+        return self.services[service]
+
+    def compose(self, *args, text=None, timeout=35, environment=None):
+        require(args[:2] == ("exec", "-T") and environment is None, "正式治理仅允许本机只读回查")
+        service, *command = args[2:]
+        if service in {"authority", "search", "graph"}:
+            require(command[0] == "printenv" and len(command) == 2, "正式 Java 服务只读取登记项")
+        elif service == "mysql":
+            require(text and all(statement.lstrip().startswith("SELECT ") for statement in text.split(";") if statement.strip()),
+                    "正式 MySQL 只回读已登记查询")
+        elif service == "rocketmq":
+            require(len(command) > 4 and command[4] in {"consumerProgress", "queryMsgByKey"},
+                    "正式 Broker 只回读消费位置和原消息定位")
+        else:
+            require(service == "elasticsearch" or service == "neo4j" and text and text.startswith("MATCH "),
+                    "正式投影只读取回执和墓碑")
+        return self.docker("exec", "-i", self.service(service), *command, text=text, timeout=timeout)
+
+
 def quoted_sql(value):
     return "_utf8mb4 X'" + value.encode().hex() + "'"
 
@@ -337,10 +403,10 @@ def bind(args, topology):
     return {"state": "passed", "scope": "engineering-fixture", "databases": list(DATABASES), "identities": sorted(SCOPES)}
 
 
-def positions(raw):
+def positions(raw, expected_topic=TOPIC):
     outputs = {}
     for line in raw.splitlines():
-        if not line.startswith(TOPIC + " ") and not line.startswith(TOPIC + "\t"):
+        if not line.startswith(expected_topic + " ") and not line.startswith(expected_topic + "\t"):
             continue
         topic, broker, queue_id, high, next_offset, diff, inflight, *_ = line.split()
         key = (broker, int(queue_id))
@@ -352,11 +418,11 @@ def positions(raw):
     return outputs
 
 
-def event_messages(raw, event_id):
+def event_messages(raw, event_id, topic=TOPIC):
     rows = []
     for line in raw.splitlines():
         tokens = line.split()
-        if len(tokens) < 4 or f"@{TOPIC}@K@{event_id}@" not in tokens[3]:
+        if len(tokens) < 4 or f"@{topic}@K@{event_id}@" not in tokens[3]:
             continue
         row = {"messageId": tokens[0], "queueId": int(tokens[1]), "offset": int(tokens[2])}
         require(row["queueId"] >= 0 and row["offset"] >= 0, "原事件物理位点无效")
@@ -367,6 +433,9 @@ def event_messages(raw, event_id):
 
 def verify_event(topology, event_id, *, allow_superseded=False):
     event_id = str(UUID(str(event_id)))
+    topic = getattr(topology, "topic", TOPIC)
+    namespace = getattr(topology, "namespace", NAMESPACE)
+    index = getattr(topology, "search_index", SEARCH_INDEX)
     row = topology.mysql(f"SELECT event_id,event_type,knowledge_id,version_no,origin_sequence,policy_epoch,"
                          f"IF(published_at IS NULL,'pending','confirmed') FROM {DATABASES[0]}.governance_outbox "
                          f"WHERE event_id='{event_id}';").split("\t")
@@ -374,22 +443,22 @@ def verify_event(topology, event_id, *, allow_superseded=False):
     kind = next((kind for kind, event_type in EVENT_TYPES.items() if event_type == row[1]), None)
     require(kind and re.fullmatch(r"[a-z0-9][a-z0-9.-]{0,190}", row[2]), "原事件类型或精确知识标识无效")
     version, sequence, epoch = map(int, row[3:6])
-    require(min(version, epoch) > 0 and sequence >= 1_000_000_000, "原事件不是在线精确发行")
-    groups = [prefix + NAMESPACE for prefix in GROUPS[kind]]
-    published = event_messages(topology.admin("queryMsgByKey", "-t", TOPIC, "-k", event_id, "-m", "32"), event_id)
-    offsets = [positions(topology.admin("consumerProgress", "-g", group)) for group in groups]
+    require(min(version, epoch, sequence) > 0, "原事件缺少有效的精确发行")
+    groups = [prefix + namespace for prefix in GROUPS[kind]]
+    published = event_messages(topology.admin("queryMsgByKey", "-t", topic, "-k", event_id, "-m", "32"), event_id, topic)
+    offsets = [positions(topology.admin("consumerProgress", "-g", group), topic) for group in groups]
     require(offsets[0].keys() == offsets[1].keys(), "两个消费组未登记同一组物理队列")
     for message in published:
         keys = [key for key in offsets[0] if key[1] == message["queueId"]]
         require(len(keys) == 1 and all(group[keys[0]]["nextOffset"] > message["offset"] for group in offsets),
                 "投影消费组未同时确认原事件位置")
         message["broker"] = keys[0][0]
-    journal = topology.elastic(f"/{SEARCH_INDEX}-journal/_doc/applied-{event_id}")
+    journal = topology.elastic(f"/{index}-journal/_doc/applied-{event_id}")
     expected = {"eventId": event_id, "type": row[1], "workspace": "reference", "knowledgeId": row[2],
                 "version": version, "originSequence": sequence, "policyEpoch": epoch}
     require(all(journal[field] == value for field, value in expected.items()), "搜索持久回执与原事件不符")
     document_id = quote(f"{sequence}~{row[2]}~{version}", safe="")
-    document = topology.elastic(f"/{SEARCH_INDEX}/_doc/{document_id}")
+    document = topology.elastic(f"/{index}/_doc/{document_id}")
     projected = {"workspace": "reference", "sequence": sequence, "knowledgeId": row[2], "version": version,
                  "eventId": event_id, "policyEpoch": epoch}
     superseded = allow_superseded and kind == "publish" and document.get("state") == "WITHDRAWN"
@@ -404,7 +473,7 @@ def verify_event(topology, event_id, *, allow_superseded=False):
         else:
             require(isinstance(document.get("indexedText"), str) and document["indexedText"]
                     and re.fullmatch(r"[a-f0-9]{64}", document.get("inputSha256", "")), "发布后搜索索引缺少已核验的正文")
-    graph = topology.neo4j(f"MATCH (e:ReferenceGovernanceInbox {{key:'{NAMESPACE}:{event_id}'}}) "
+    graph = topology.neo4j(f"MATCH (e:ReferenceGovernanceInbox {{key:'{namespace}:{event_id}'}}) "
                            "RETURN e.body AS body,e.sequence AS sequence,e.epoch AS epoch;").splitlines()
     require(len(graph) == 2, "图谱缺少唯一原事件持久回执")
     # Neo4j 5.26's plain shell emits driver strings with backslash-escaped quotes.
@@ -412,7 +481,7 @@ def verify_event(topology, event_id, *, allow_superseded=False):
     require(all(json.loads(body)[field] == value for field, value in expected.items())
             and int(graph_sequence) == sequence and int(graph_epoch) >= epoch, "图谱持久回执与原事件不符")
     if kind == "withdraw":
-        marker = topology.neo4j(f"MATCH (v:ReferenceWithdrawal {{key:'{NAMESPACE}:{row[2]}@{version}'}}) "
+        marker = topology.neo4j(f"MATCH (v:ReferenceWithdrawal {{key:'{namespace}:{row[2]}@{version}'}}) "
                                 "RETURN v.eventId,v.epoch;").splitlines()
         require(len(marker) == 2 and marker[1].replace('"', "").replace(" ", "") == f"{event_id},{epoch}",
                 "图谱撤回标记与同次事件不符")
@@ -423,10 +492,12 @@ def verify_event(topology, event_id, *, allow_superseded=False):
 
 
 def common_positions(topology):
+    topic = getattr(topology, "topic", TOPIC)
+    namespace = getattr(topology, "namespace", NAMESPACE)
     groups = {}
     for kind in GROUPS:
-        names = [prefix + NAMESPACE for prefix in GROUPS[kind]]
-        sets = [positions(topology.admin("consumerProgress", "-g", group)) for group in names]
+        names = [prefix + namespace for prefix in GROUPS[kind]]
+        sets = [positions(topology.admin("consumerProgress", "-g", group), topic) for group in names]
         require(sets[0].keys() == sets[1].keys(), "相同事件类型的组缺少共同物理队列")
         groups[kind] = {"groups": dict(zip(names, [list(rows.values()) for rows in sets])),
                         "common": [{"broker": key[0], "queueId": key[1],
@@ -434,7 +505,7 @@ def common_positions(topology):
                                     "observedEnd": max(rows[key]["endOffset"] for rows in sets)}
                                    for key in sets[0]]}
     caught_up = all(point["nextOffset"] == point["observedEnd"] for kind in groups.values() for point in kind["common"])
-    return {"state": "observed", "topic": TOPIC, "caughtUpAtObservation": caught_up, "watermarks": groups}
+    return {"state": "observed", "topic": topic, "caughtUpAtObservation": caught_up, "watermarks": groups}
 
 
 def verify_tail(topology, result):
@@ -715,6 +786,7 @@ def parse_args():
     parser.add_argument("--project", default=PROJECT_PREFIX)
     parser.add_argument("--profile", choices=("enterprise", "local"), default="enterprise")
     parser.add_argument("--env-file", type=Path)
+    parser.add_argument("--daily-observe", action="store_true", help="仅核对正式或预演项目的常驻治理回执")
     parser.add_argument("--config", type=Path)
     parser.add_argument("--realm-output", type=Path)
     parser.add_argument("--keycloak", default="http://127.0.0.1:28819")
@@ -742,7 +814,9 @@ def parse_args():
         parser.error("当前阶段需要 --config")
     if args.phase == "prepare-identities" and not args.realm_output:
         parser.error("准备身份需要 --realm-output")
-    if args.phase != "prepare-identities" and not args.env_file:
+    if args.daily_observe and args.phase not in ("monitor", "positions"):
+        parser.error("--daily-observe 只允许 monitor 或 positions")
+    if args.phase != "prepare-identities" and not args.env_file and not args.daily_observe:
         parser.error("运行阶段需要 --env-file")
     if args.phase == "monitor" and not args.event_id:
         parser.error("单事件监控需要 --event-id")
@@ -772,7 +846,8 @@ def main():
         if args.phase == "prepare-identities":
             result.update(configure(args))
         else:
-            topology = Topology(args.project, args.env_file, args.profile)
+            topology = (DailyTopology(args.project) if args.daily_observe
+                        else Topology(args.project, args.env_file, args.profile))
             if args.phase == "bind-identities":
                 result.update(bind(args, topology))
             elif args.phase == "round":

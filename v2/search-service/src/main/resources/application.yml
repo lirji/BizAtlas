@@ -27,6 +27,9 @@ management:
       probes:
         enabled: true
 bizatlas:
+  governance:
+    projection:
+      continuous: ${BIZATLAS_V2_GOVERNANCE_PROJECTION_CONTINUOUS:false}
   search:
     seed-path: ${BIZATLAS_V2_SEARCH_SEED}
     provider: ${BIZATLAS_V2_SEARCH_PROVIDER:lucene}

@@ -139,7 +139,7 @@ public final class GraphProjection {
         };
     }
 
-    private static ReleaseTopology.Receipt installPublication(Session session, String namespace, GraphGovernanceFeed.Event event,
+    static ReleaseTopology.Receipt installPublication(Session session, String namespace, GraphGovernanceFeed.Event event,
             ProjectionAccess authority, String token, ObjectMapper json) throws Exception {
         if (!authority.canReadRoot(event.originSequence(), event.reference(), token) && !authority.confirmedWithdrawal(event, token)) {
             throw new InfrastructureException(GraphErrorCode.PUBLICATION_NOT_CONFIRMED);

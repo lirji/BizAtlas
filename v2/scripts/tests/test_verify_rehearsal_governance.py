@@ -173,6 +173,15 @@ class GovernanceEvidenceTest(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "仍连接原 MySQL"):
                     GOVERNANCE["restore_events"](args, RecoveryFixture(same_server=True), {})
 
+    def test_daily_observation_uses_the_live_topic_and_only_registered_projects(self):
+        topic = GOVERNANCE["DAILY_TOPIC"]
+        position = f"{topic} broker-a 1 35 35 0 0 2026-12-04 10:59:09"
+        self.assertEqual(35, GOVERNANCE["positions"](position, topic)[("broker-a", 1)]["nextOffset"])
+        with self.assertRaises(ValueError):
+            GOVERNANCE["positions"](position)
+        with self.assertRaises(ValueError):
+            GOVERNANCE["DailyTopology"]("bizatlas-v2-acceptance-macrecovery")
+
     def test_replay_uses_structured_receipt_before_shutdown_logs(self):
         event = {"commandId": EVENT_ID, "eventId": WITHDRAWAL_ID, "targetTopic": TOPIC, "brokerMessageId": "012A"}
         result = GOVERNANCE["exact_replay_receipt"]("Spring startup\n" + json.dumps(event)

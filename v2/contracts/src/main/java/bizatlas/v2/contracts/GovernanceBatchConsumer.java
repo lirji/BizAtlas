@@ -7,9 +7,11 @@ import bizatlas.contract.error.ValidationException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
 import org.apache.rocketmq.client.consumer.DefaultLitePullConsumer;
+import org.apache.rocketmq.common.consumer.ConsumeFromWhere;
 import org.apache.rocketmq.common.message.MessageExt;
 import org.apache.rocketmq.common.message.MessageQueue;
 
@@ -19,6 +21,20 @@ public final class GovernanceBatchConsumer {
     private static final long POLL_MILLIS = 5_000;
 
     private GovernanceBatchConsumer() {
+    }
+
+    /** 同一治理消费组持续复用已记录的位点，新组从保留的事件开头追平。 */
+    public static DefaultLitePullConsumer consumer(String group, String nameserver) {
+        var consumer = new DefaultLitePullConsumer(group);
+        consumer.setNamesrvAddr(nameserver);
+        consumer.setVipChannelEnabled(false);
+        consumer.setConsumeFromWhere(ConsumeFromWhere.CONSUME_FROM_FIRST_OFFSET);
+        consumer.setAutoCommit(false);
+        consumer.setPullBatchSize(4);
+        consumer.setPullThreadNums(2);
+        consumer.setPullThresholdForAll(32);
+        consumer.setPullThresholdForQueue(8);
+        return consumer;
     }
 
     /** 限定独立维护命令的拉取次数，缺省仍只拉一个批次。 */
@@ -45,33 +61,47 @@ public final class GovernanceBatchConsumer {
         consumer.start();
         int total = 0;
         for (int poll = 1; poll <= polls; poll++) {
-            var messages = consumer.poll(POLL_MILLIS);
-            if (messages.isEmpty()) {
-                continue;
-            }
-            // 每个分区有独立水位。同一批消息不能用一个全局最大值确认。
-            var offsets = new LinkedHashMap<MessageQueue, Long>();
-            for (var message : messages) {
-                handler.apply(message);
-                var queue = new MessageQueue(message.getTopic(), message.getBrokerName(), message.getQueueId());
-                offsets.merge(queue, message.getQueueOffset() + 1, Math::max);
-            }
-            if (!consumer.assignment().containsAll(offsets.keySet())) {
-                throw new SystemException(MessageErrorCode.CONSUMER_ASSIGNMENT_CHANGED);
-            }
-            // 无参 commitSync 只更新客户端位置。这里等待 Broker 响应后才报告批次成功。
-            consumer.commit(offsets, false);
-            var positions = new ArrayList<QueuePosition>(offsets.size());
-            for (var entry : offsets.entrySet()) {
-                var queue = entry.getKey();
-                long next = entry.getValue();
-                consumer.getOffsetStore().updateConsumeOffsetToBroker(queue, next, false);
-                positions.add(new QueuePosition(queue.getTopic(), queue.getBrokerName(), queue.getQueueId(), next));
-            }
-            total += messages.size();
-            confirmed.accept(new BatchReceipt(poll, messages.size(), List.copyOf(positions)));
+            total += poll(consumer, poll, handler, confirmed);
         }
         return total;
+    }
+
+    /** 复用常驻组的连接与队列分配。任一批失败后退出客户端，由持久位点恢复。 */
+    public static void follow(DefaultLitePullConsumer consumer, BooleanSupplier running, Handler handler,
+                              Consumer<BatchReceipt> confirmed) throws Exception {
+        consumer.start();
+        for (int poll = 1; running.getAsBoolean() && !Thread.currentThread().isInterrupted(); poll++) {
+            poll(consumer, poll, handler, confirmed);
+        }
+    }
+
+    private static int poll(DefaultLitePullConsumer consumer, int poll, Handler handler,
+                            Consumer<BatchReceipt> confirmed) throws Exception {
+        var messages = consumer.poll(POLL_MILLIS);
+        if (messages.isEmpty()) {
+            return 0;
+        }
+        // 每个物理队列各自确认。持久化或 Broker 确认可失败，业务按原事件身份重做。
+        var offsets = new LinkedHashMap<MessageQueue, Long>();
+        for (var message : messages) {
+            handler.apply(message);
+            var queue = new MessageQueue(message.getTopic(), message.getBrokerName(), message.getQueueId());
+            offsets.merge(queue, message.getQueueOffset() + 1, Math::max);
+        }
+        if (!consumer.assignment().containsAll(offsets.keySet())) {
+            throw new SystemException(MessageErrorCode.CONSUMER_ASSIGNMENT_CHANGED);
+        }
+        // 无参 commitSync 只更新客户端位置。这里等待 Broker 响应后才报告批次成功。
+        consumer.commit(offsets, false);
+        var positions = new ArrayList<QueuePosition>(offsets.size());
+        for (var entry : offsets.entrySet()) {
+            var queue = entry.getKey();
+            long next = entry.getValue();
+            consumer.getOffsetStore().updateConsumeOffsetToBroker(queue, next, false);
+            positions.add(new QueuePosition(queue.getTopic(), queue.getBrokerName(), queue.getQueueId(), next));
+        }
+        confirmed.accept(new BatchReceipt(poll, messages.size(), List.copyOf(positions)));
+        return messages.size();
     }
 
     /** 投影应用由各领域负责，正常返回表示对应副作用已提交。 */

@@ -10,43 +10,48 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
-import org.apache.rocketmq.client.consumer.DefaultLitePullConsumer;
-import org.apache.rocketmq.common.consumer.ConsumeFromWhere;
 import org.apache.rocketmq.common.message.MessageExt;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
+import bizatlas.v2.contracts.GovernanceAccessToken;
 import bizatlas.v2.contracts.GovernanceBatchConsumer;
 import bizatlas.v2.contracts.GovernanceChannel;
 import bizatlas.v2.contracts.GovernanceDeadLetter;
 
 /** 已发布卡片按精确事件回读权威后才建立可重建的搜索投影。 */
 final class PublicationProjection {
+    private static final String ISOLATED_INDEX_PREFIX = "bizatlas-v2-knowledge-sandbox-";
+    private static final String DAILY_INDEX = "bizatlas-v2-knowledge-daily";
     private static final String WITHDRAWN = "WITHDRAWN";
     private static final int MAX_DOCUMENT_BYTES = 512 * 1024;
     private static final int WRITE_ATTEMPTS = 3;
-    private static final long FIRST_ONLINE_SEQUENCE = 1_000_000_000L;
     private final ObjectMapper json;
     private final URI authority;
     private final URI search;
     private final String index;
-    private final String bearer;
+    private final GovernanceAccessToken.Source identity;
     private final String apiKey;
     private final String nameserver;
     private final String topic;
 
     PublicationProjection(ObjectMapper json) {
+        this(json, fixedBearer());
+    }
+
+    PublicationProjection(ObjectMapper json, GovernanceAccessToken.Source identity) {
+        this.identity = identity;
         this.json = json;
         authority = local("BIZATLAS_V2_AUTHORITY_ORIGIN");
         search = local("BIZATLAS_V2_ELASTICSEARCH_ORIGIN");
         index = required("BIZATLAS_V2_SEARCH_PUBLICATION_INDEX");
-        bearer = required("BIZATLAS_V2_SEARCH_PROJECTION_BEARER");
         apiKey = required("BIZATLAS_V2_SEARCH_PROJECTION_API_KEY");
         nameserver = required(GovernanceChannel.NAMESERVER_ENV);
         topic = System.getenv().getOrDefault(GovernanceChannel.TOPIC_ENV, GovernanceChannel.TOPIC);
-        if (!index.matches("bizatlas-v2-knowledge-sandbox-[a-z0-9-]{1,24}")
+        if (!allowedIndex(index) || DAILY_INDEX.equals(index) != GovernanceChannel.DAILY_TOPIC.equals(topic)
                 || !apiKey.matches("[A-Za-z0-9+/=]{1,512}") || !GovernanceChannel.allowed(nameserver, topic)) {
             throw new ValidationException(SearchProjectionErrorCode.CONFIGURATION_INVALID);
         }
@@ -54,35 +59,52 @@ final class PublicationProjection {
 
     /** 发布与撤回使用各自的消费组及确认位置。 */
     int consume(Operation operation, int polls, Consumer<GovernanceBatchConsumer.BatchReceipt> confirmed) throws Exception {
-        var namespace = index.substring("bizatlas-v2-knowledge-sandbox-".length());
+        return consume(operation, polls, null, confirmed);
+    }
+
+    /** 常驻模式始终持久化事件处理及坏消息回执，随后才确认相应位点。 */
+    void follow(Operation operation, BooleanSupplier running, Consumer<GovernanceBatchConsumer.BatchReceipt> confirmed) throws Exception {
+        consume(operation, 0, running, confirmed);
+    }
+
+    private int consume(Operation operation, int polls, BooleanSupplier running,
+                        Consumer<GovernanceBatchConsumer.BatchReceipt> confirmed) throws Exception {
+        var namespace = DAILY_INDEX.equals(index) ? GovernanceChannel.DAILY_NAMESPACE
+                : index.substring(ISOLATED_INDEX_PREFIX.length());
         var group = operation.channel.nameFor(namespace);
-        var consumer = new DefaultLitePullConsumer(group);
-        consumer.setNamesrvAddr(nameserver);
-        consumer.setVipChannelEnabled(false);
-        consumer.setConsumeFromWhere(ConsumeFromWhere.CONSUME_FROM_FIRST_OFFSET);
-        consumer.setAutoCommit(false);
-        consumer.setPullBatchSize(4);
+        var consumer = GovernanceBatchConsumer.consumer(group, nameserver);
         var schema = operation.channel.schema();
         consumer.subscribe(topic, schema.type());
         try (var client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2)).build()) {
-            var journal = GovernanceChannel.journalEnabled() ? new SearchProjectionJournal(client, json, search, index, apiKey) : null;
+            boolean continuous = running != null;
+            var journal = continuous || GovernanceChannel.journalEnabled()
+                    ? new SearchProjectionJournal(client, json, search, index, apiKey) : null;
             var handler = GovernanceDeadLetter.isolate(group, schema, raw -> decode(raw, operation), event -> {
                 if (journal != null) {
                     journal.claim(event);
                 }
                 if (operation == Operation.PUBLISH) {
                     publish(client, event);
-                } else if (event.originSequence() >= FIRST_ONLINE_SEQUENCE) {
+                } else {
                     withdraw(client, event);
                 }
                 if (journal != null) {
                     journal.complete(event);
                 }
             }, journal == null ? null : journal::reject);
+            if (continuous) {
+                GovernanceBatchConsumer.follow(consumer, running, handler, confirmed);
+                return 0;
+            }
             return GovernanceBatchConsumer.run(consumer, polls, handler, confirmed);
         } finally {
             consumer.shutdown();
         }
+    }
+
+    /** 正式实例使用独立的固定索引。隔离维护命令保留旧命名，仅接受已限定的索引名。 */
+    static boolean allowedIndex(String index) {
+        return DAILY_INDEX.equals(index) || index.matches(ISOLATED_INDEX_PREFIX + "[a-z0-9-]{1,24}");
     }
 
     private Event decode(MessageExt message, Operation operation) {
@@ -121,7 +143,7 @@ final class PublicationProjection {
     private JsonNode proof(HttpClient client, Event event, String resource) throws IOException, InterruptedException {
         var uri = authority.resolve("/api/v2/knowledge/reference/releases/" + event.originSequence()
                 + "/" + resource + "/" + event.knowledgeId() + "/" + event.version());
-        var request = HttpRequest.newBuilder(uri).timeout(Duration.ofSeconds(6)).header("Authorization", "Bearer " + bearer).GET().build();
+        var request = HttpRequest.newBuilder(uri).timeout(Duration.ofSeconds(6)).header("Authorization", "Bearer " + identity.bearer()).GET().build();
         var receipt = read(client.send(request, HttpResponse.BodyHandlers.ofInputStream()), 200);
         var ref = receipt.path("reference");
         if (ref.path("sequence").asLong() != event.originSequence() || ref.path("version").asLong() != event.version()
@@ -236,6 +258,11 @@ final class PublicationProjection {
             throw new ValidationException(SearchProjectionErrorCode.UNSAFE_ENDPOINT);
         }
         return origin;
+    }
+
+    private static GovernanceAccessToken.Source fixedBearer() {
+        String bearer = required("BIZATLAS_V2_SEARCH_PROJECTION_BEARER");
+        return () -> bearer;
     }
 
     private static String required(String key) {

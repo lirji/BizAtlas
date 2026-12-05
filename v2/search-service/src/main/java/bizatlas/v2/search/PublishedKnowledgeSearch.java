@@ -73,7 +73,7 @@ class PublishedKnowledgeSearch {
                              MeterRegistry metrics) {
         if (!SearchEndpoint.isAllowed(elastic) || !SearchEndpoint.isAllowed(authority)
                 || !"127.0.0.1".equals(elastic.getHost()) || !"127.0.0.1".equals(authority.getHost())
-                || !index.matches("bizatlas-v2-knowledge-sandbox-[a-z0-9-]{1,24}") || !apiKey.matches("[A-Za-z0-9+/=]{1,512}")) {
+                || !PublicationProjection.allowedIndex(index) || !apiKey.matches("[A-Za-z0-9+/=]{1,512}")) {
             throw new ValidationException(SearchErrorCode.FULLTEXT_CONFIGURATION_INVALID);
         }
         this.json = json;
