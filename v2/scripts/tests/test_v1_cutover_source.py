@@ -58,13 +58,39 @@ class V1CutoverSourceTest(unittest.TestCase):
                 source.handoff(self.args, Mock())
         self.assertEqual("fenced", source.load(self.fence)["phase"])
 
+    def test_handoff_requires_the_healthy_read_only_v2_entry(self):
+        snapshot = self.bundle / "snapshot.json"
+        dump = self.bundle / "source.sql.gz"
+        dump.write_bytes(b"frozen")
+        artifact = {"file": dump.name, "sha256": source.digest(dump)}
+        state = {"superReadOnly": "1"}
+        source.save(snapshot, {"source": state, "captureSha256": self.entry["captureSha256"],
+                               "allDatabases": artifact, "dailyDatabase": artifact})
+        source.save(self.fence, self.entry | {"snapshot": snapshot.name, "snapshotSha256": source.digest(snapshot)})
+        web = self.bundle / "web-published.json"
+        self.args.web_receipt = web
+        with patch.object(source, "assert_fenced", return_value=state), \
+                patch.object(source, "listeners", return_value={10}), patch.object(source, "command") as curl:
+            receipt = {"project": "bizatlas-v2-formal", "origin": "http://127.0.0.1:15173", "writeConfigured": True}
+            source.save(web, receipt)
+            with self.assertRaisesRegex(ValueError, "只读模式"):
+                source.handoff(self.args, Mock())
+            curl.assert_not_called()
+            source.save(web, receipt | {"writeConfigured": False})
+            with patch("builtins.print"):
+                source.handoff(self.args, Mock())
+            curl.assert_called_once()
+        state = source.load(self.fence)
+        self.assertEqual("handed-off", state["phase"])
+        self.assertEqual(source.digest(web), state["webReceiptSha256"])
+
     def test_stop_processes_before_making_database_read_only(self):
         mysql = Mock()
         calls = []
         mysql.sql.side_effect = lambda statement: calls.append(statement)
         state = {"readOnly": "0"}
         record = {"sourceAtCapture": state, "launch": {"frontend": {}, "backend": {}}}
-        with patch.object(source, "terminate", side_effect=lambda role, _: calls.append(role)), \
+        with patch("builtins.print"), patch.object(source, "terminate", side_effect=lambda role, _: calls.append(role)), \
                 patch.object(source, "assert_fenced", side_effect=lambda _: calls.append("verified")):
             source.fence(self.args, mysql, record, state)
         self.assertEqual(["frontend", "backend", "SET PERSIST super_read_only=ON;", "verified"], calls)
