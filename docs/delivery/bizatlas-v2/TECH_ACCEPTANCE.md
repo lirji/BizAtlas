@@ -1,5 +1,24 @@
 # BizAtlas V2 技术验收索引
 
+## 正式切换预检
+
+2026-12-05 在 MacBook Pro M1 Max（32 GiB）执行。V1 R81 在 Docker Desktop 使用 `bizatlas_daily`，入口 `127.0.0.1:15173`，版本摘要前缀 `7ff4a49ce487607a`。仓库起点为 `c9d40e8`，该提交的 V1 CI 与最新相关变更 `cef52eb` 的 V2 CI 均通过，两者之间的差异仅涉及文档。实际 V2 隔离回验使用配置候选 `cd481ed`、应用编译 `7f972f0` 和项目 `bizatlas-v2-acceptance-macrecovery`。冻结清单包含 10 个 Java 制品、35 个 Web 文件、19 个配置和快照摘要与 20 个镜像 ID。 [V1 CI](https://github.com/lirji/BizAtlas/actions/runs/47365609385) · [V2 CI](https://github.com/lirji/BizAtlas/actions/runs/47361252852)
+
+| 预检 | 实测范围和结果 |
+| --- | --- |
+| V1 在线备份和独立恢复 | MySQL 一致性导出 `bizatlas`、`bizatlas_daily`，分别恢复 35 张表。重导出的 DDL 和全量数据与封存 SQL 一致，比较排除导出时间。备份包含旧 Java、Web、运行配置、原项目和已跟踪图片，完整性清单已验证。封存时 V1 继续可写 |
+| V1 业务基准 | 日常库含 2,336 个知识版本、81 份发行清单、94,238 条发行成员记录、2 个账号、2 条授权、20 个项目、1 个工作草稿及其 PNG、16 个会话及 16 个回合、564 项工作台任务 |
+| 从当前备份分域 | 还原得到的 R81 日常快照在独立 MySQL 迁入 Authority、Planning、Production、Assistant 四域，61 项表映射和外键检查通过。第二份 V1 在线快照追平及重复执行均为 0 行变更，均完成 61 项映射核对。两次快照之间 V1 可写，正式停写水位待验。四域初迁后的三个身份域均有零条 OIDC 绑定 |
+| 反向回退 | 隔离 V1 回退库保全规划、工作台和会话的 3 条 V1 兼容构拟写入，覆盖 10 项表映射。加入 V2 格式构拟回合后工具拒绝回退，回合保留，源库与上次回退库的会话行数仍各为 16。正式写后回退受阻 |
+| 隔离容器与资源 | 健康检查、冻结镜像和运行配置摘要验证通过，21 个必要容器同一时点的 Docker 用量合计约 6.95 GiB。点采独立于稳态业务验收 |
+| 知识及媒体 | V2 目录 Search 175/175，PLM 图谱验证 9 节点与 8 条边。MinIO 与 Gateway 返回的 32 个 R81 PNG 摘要、字节数均与 V1 原 JAR 及封存的跟踪文件相同 |
+| 浏览器及 MCP | 隔离 Keycloak 基线、读者登录及账号工作空间在 1280/390 px 通过。另回读首页、地图、APS 搜索及精确知识版本、设计中心、规划、助手历史、知识管理、工作台。MCP 复用冻结 Assistant 运行构拟 STDIO，实测 10 个只读工具、同一主体转发、拒绝、审计及恢复 |
+| 助手及治理 | R81 本地助手 SSE 取得进度及精确证据，响应 200，耗时 2.509 秒。隔离治理 14 个 HTTP 断言通过，覆盖草稿、作者自批拒绝、独立审批、发行重放、同令牌撤权与恢复、撤回及精确停止披露。两次事件经脚本显式推进 RocketMQ、Elasticsearch 和 Neo4j 共同水位 |
+
+隔离 V2 实际运行 Gateway、Catalog、Authority、Production、Planning、Assistant、Search、Graph、Resource、Projection Reconciliation 和 Nginx Web。基础依赖为 MySQL 8.4.11、Redis 7.4.12、Elasticsearch 9.4.8 SmartCN、Neo4j 5.26.34、RocketMQ 5.5.1（Nameserver 与 Broker）、MinIO RELEASE.2025-09-07T16-13-09Z、Nacos 3.1.1、Keycloak 26.8.2、XXL-JOB 3.5.0 和 Nginx 1.27。验证使用本地数据和构拟主体，外部模型调用为零。
+
+原始证据及备份存放在本机权限受限的 `.runtime/bizatlas-v2/formal-cutover-20261205T000620Z-j9GagV/`。数据入口为 `v1-all-business.sql.gz`、`v1-backup.sha256`、`v1-restore.log`、`v1-restored-counts.tsv`、`fresh-forward.json`、`fresh-online-catch-up.json`、`fresh-online-repeat.json`、`fresh-reverse.json`、`fresh-reverse-v2-format-refused.json` 和 `v2-format-rollback-fixture.tsv`。运行入口为 `v1-live-after.log`、`v2-isolated-health/`、`v2-isolated-stats.jsonl`、`v1-v2-reference-image-match.json`、`v2-browser-core.json`、`v2-mcp-stdio.json`、`v2-local-assistant-sse.json` 和 `v2-isolated-governance.json`。新增的隔离 MySQL 停止后保留卷及回执，供续验引用。 [正式切换门禁](PROGRESS_STATE.md#正式切换门禁统计)
+
 验收基线为 V2 L5 专项起点 `6840fd7` 与 V1 日常 R81。总体进度看 [实施进度](PROGRESS_STATE.md)，技术分级和数量看 [技术栈总账](TECH_STACK.md)。本索引引用原始验收文档，运行回执保存在受控 `.runtime/bizatlas-v2/`。各覆盖范围独立判定。
 
 ## 本地目标验收与签收
@@ -34,7 +53,7 @@ XXL-JOB 3.5.0 已通过 7 项 Maven 验证，包括实际 MySQL 的分片领取�
 
 每次由主线核对候选 Git、镜像和冻结数据摘要，再按 T1–T4 合并同一证据。优先独立验证 XXL-JOB 的业务接入、分片、重试和续办，再调度本机分组及必要全拓扑。基础健康只证明实际运行，L5 同时需要该技术所服务的真实业务、权限、失败及恢复结果与适用的性能指标。按总账逐行注明已运行的 Compose 项目、服务和角色。涉真实业务、独立评审或模型外发的条件由既有签收入口继续核验。 [逐项矩阵](TECH_STACK.md#剩余技术验收分类) · [业务方签收](PROGRESS_STATE.md#独立验收的业务方操作清单)
 
-基线调整前为业务 14/18、L5 12/52、切换通过 1/10。调整本身登记为验收范围变化，新增通过只依据后续实测。正式切换保留当前候选的 18 项原生业务、全部角色及十项门禁。V1 持续承担 `15173` 和唯一正式写入，最终由用户确认一次性窗口。 [正式切换门禁](PROGRESS_STATE.md#正式切换门禁统计)
+基线调整前为业务 14/18、L5 12/52、切换通过 1/10。调整本身登记为验收范围变化，新增通过只依据后续实测。此处保留当时的本机验收证据，当前授权和切换条件见[正式切换门禁](PROGRESS_STATE.md#正式切换门禁统计)。
 
 ## 既有工程回执索引
 

@@ -4,6 +4,7 @@
 
 | 版本 | 变更入口 |
 | --- | --- |
+| V2.0 正式切换预检 | [必要门禁与后续建设](docs/delivery/bizatlas-v2/PROGRESS_STATE.md#正式切换门禁统计) · [V1 备份恢复及 V2 回验](docs/delivery/bizatlas-v2/TECH_ACCEPTANCE.md#正式切换预检) · [回退顺序](docs/delivery/bizatlas-v2/MIGRATION_PLAN.md#回退条件) |
 | V2.0 验收阻断解除与技术集中收尾 | [技术验收与证据](docs/delivery/bizatlas-v2/TECH_ACCEPTANCE.md#验收阻断解除与技术集中收尾) · [Linux 预演](docs/delivery/bizatlas-v2/CAPACITY_VERIFICATION.md#独立-linux-集中验收) |
 | V2.0 多 Agent 持续验收 | [六条专线与原始回执](docs/delivery/bizatlas-v2/TECH_ACCEPTANCE.md#多-agent-持续验收) · [Nacos Config L5](docs/delivery/bizatlas-v2/TECH_ACCEPTANCE.md#nacos-config-实时配置验收) · [角色与外部签收](docs/delivery/bizatlas-v2/PROGRESS_STATE.md#四类进度与本批任务) |
 | V2.0 本机目标及验收基线 | [环境与容量](docs/delivery/bizatlas-v2/CAPACITY_VERIFICATION.md#本地目标环境与容量验收) · [40 项技术重排](docs/delivery/bizatlas-v2/TECH_STACK.md#剩余技术验收分类) · [本机实测](docs/delivery/bizatlas-v2/TECH_ACCEPTANCE.md#本地目标验收与签收) · [正式切换门禁](docs/delivery/bizatlas-v2/PROGRESS_STATE.md#正式切换门禁统计) |

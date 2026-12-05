@@ -54,6 +54,8 @@ Authority 在当前发行和授权分面内提供系统及研究包候选，Sear
 
 Catalog、Search、Graph、Resource、Authority、Assistant、Planning 和 Production 支持受 `openapi.read` 保护的开发采集入口。默认关闭，聚合从隔离进程回读。自动兼容基线已覆盖目录与搜索的参考读取。 [契约](CONTRACTS.md#多服务-openapi)
 
+正式配置仍需把 Gateway 同源与 Keycloak 回调绑定到 `15173`，并让 Authority 投递、Search 和 Graph 消费在写入启用后持续运行和恢复。目前隔离验收由脚本按事件调用各服务的 CLI 核对跨存储水位。正式索引需验证凭据有效期及安全轮换。 [运行与门禁](TECH_ACCEPTANCE.md#正式切换预检)
+
 ## 逻辑边界与候选服务
 
 - 知识中心、关系/来源、目录词表、治理和应用许可当前以业务事务和投影界定边界。审核及发行与知识精确版本保留同一 MySQL 权威。

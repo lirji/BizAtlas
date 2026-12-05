@@ -21,4 +21,5 @@
 | 工程 MVP 的用户任务及验收 | [MVP 0.1–0.3](docs/10-MVP建设方案.md#工程交付顺序) · [验收建议](docs/10-MVP建设方案.md#mvp-验收建议) |
 | 内容线的专题、建库计划与复核 | [分批交付与产能](docs/15-知识生产与首批内容计划.md#分批交付与产能估算) |
 | 当前执行位置与恢复 | [CODEX_PROGRESS.md](CODEX_PROGRESS.md) |
+| V2 正式切换和切换后建设 | [预检及实测](docs/delivery/bizatlas-v2/TECH_ACCEPTANCE.md#正式切换预检) · [必要门禁](docs/delivery/bizatlas-v2/PROGRESS_STATE.md#正式切换门禁统计) · [切换及回退](docs/delivery/bizatlas-v2/MIGRATION_PLAN.md#切流预演与回退顺序) |
 | V2 剩余工程及独立验收 | [本轮回执](docs/delivery/bizatlas-v2/TECH_ACCEPTANCE.md#本地目标验收与签收) · [业务方操作清单](docs/delivery/bizatlas-v2/PROGRESS_STATE.md#独立验收的业务方操作清单) · [本机验收与资源](docs/delivery/bizatlas-v2/CAPACITY_VERIFICATION.md#本地目标环境与容量验收) · [企业部署扩展](docs/delivery/bizatlas-v2/CAPACITY_VERIFICATION.md#独立-linux-集中验收) |

@@ -57,6 +57,8 @@
 
 2026-12-04 起，BizAtlas V2 的正式运行及迁移验收目标为 MacBook Pro M1 Max、32 GB 内存和本机 Docker。宿主架构为 ARM64，应用容器运行平台为 `linux/arm64`，基础镜像的架构例外随制品回执登记。开窗可使用 Docker Desktop 或同机隔离 Docker 上下文。登记实际上下文、vCPU、内存、磁盘和同机其他负载，可用资源以预检回执为准。V1 日常继续在 `15173` 提供服务并持有唯一正式写入权。下列调整为同一次基线修订。
 
+正式切换以候选在本机持续支撑必要读写、治理、消息和授权为验收范围。下表及长时测试里的 600 ms P95、增长档和企业扩展继续作为技术验收目标，实测差异保留在技术账中。 [正式稳态门禁](PROGRESS_STATE.md#正式切换门禁统计)
+
 | 验收维度 | 修订前的集中验收 | 当前本地验收 |
 | --- | --- | --- |
 | 目标主机 | 专用 Linux，起点 8 vCPU、24 GiB 可分配内存和 100 GiB 磁盘 | 本机 Mac 和 Docker。核对 VM 实际分配、候选硬限额、其他容器工作集、宿主余量和备份空间 |
@@ -288,7 +290,7 @@ python3 v2/scripts/rehearse-linux-load.py --project "$project" \
 | 稳态读写、容量及共同位点 | Resilience4j、Bucket4j、MyBatis、HikariCP、Caffeine、Redis、RocketMQ、Elasticsearch、Neo4j、SSE、Micrometer、Prometheus、Python 和 Docker | 长时负载、尾延迟及恢复。提供搜索/助手相关的性能证据，质量和授权另取 |
 | 单次发布撤回与依赖恢复 | RocketMQ、Redis、Caffeine、Elasticsearch、Neo4j、S3、HTTP 客户端、SLF4J、Loki、OpenTelemetry、Grafana、Tempo，与业务权限回执同事件关联 | 全服务业务闭环、增量与唯一写入方前置、故障恢复。JSON Schema 跨版本另需真实下一版契约 |
 | 灾备、对账和回退 | MySQL、S3、目录与双投影、Docker、身份、调度、跨服务权限和恢复 | 全量及历史精确对账、目标分域追平、备份恢复、切流预演及回退。已收敛的工程证据可申请签收 |
-| 独立评审与获准外部模型 | 搜索质量、独立 Lucene、图谱业务、Spring AI、DeepSeek、百炼、Tool Calling 和业务答案 | 搜索与 AI 质量性能及授权。正式切换时间与操作授权仍由用户确认 |
+| 独立评审与获准外部模型 | 搜索质量、独立 Lucene、图谱业务、Spring AI、DeepSeek、百炼、Tool Calling 和业务答案 | 按各项技术目标保留独立质量结果，实际模型外发继续按许可执行 |
 
 一个 Linux 集中窗口主要覆盖七项待验门禁中的目标环境工程验证。真实材料和独立角色签收、正式业务数据的 RPO 和写权转移、外部模型费用和质量，以及正式切换授权分别记录。
 

@@ -133,6 +133,6 @@ Gateway、Assistant 的外部模型出口、资源读流、搜索和图谱投影
 
 ## 独立验收部署形态
 
-当前 V2 的正式部署及验收目标为 MacBook Pro M1 Max、32 GB 与 Docker Desktop 上的 ARM64 容器。九个 HTTP 应用、对账执行器、Web 与必要依赖在同一隔离 Compose 项目运行。观测与副本按实际业务验收窗口分组。保留领域边界、权威写入路径及各域数据所有权，V1 在正式切换前持续承担唯一正式写入。 [本地运行边界](CAPACITY_VERIFICATION.md#本地目标环境与容量验收)
+当前 V2 的正式部署及验收目标为 MacBook Pro M1 Max、32 GB 与本机 ARM64 Docker。九个 HTTP 应用、对账执行器、Web 与必要依赖已在 Colima 的隔离 Compose 项目验证。观测与副本按实际业务验收窗口分组。正式运行配置仍须验证入口、身份、独立存储、事件常驻处理和恢复。领域边界、各域权威写入与数据所有权按既有契约执行。V1 在正式切换前持续承担唯一正式写入。 [本地运行边界](CAPACITY_VERIFICATION.md#本地目标环境与容量验收) · [正式门禁](PROGRESS_STATE.md#正式切换门禁统计)
 
 独立 Compose 使用同一权威写入域和契约。候选容器里的 Java 固定转发只连该 Compose 的登记服务，承接既有严格回环端点。双实例专项运行两个 Catalog 和两个 Authority，验证读侧一致性及权限。账目、事件、对象与投影采用独立项目、存储和账号；候选窗口不承接正式数据写入。回执、限额与服务清单见 [本地目标环境](CAPACITY_VERIFICATION.md#本地目标环境与容量验收) 和 [企业部署扩展](CAPACITY_VERIFICATION.md#独立-linux-集中验收)。
