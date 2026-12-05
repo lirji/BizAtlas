@@ -40,7 +40,6 @@ class ReadinessProbeTest(unittest.TestCase):
                  side_effect=[RemoteDisconnected(), b"ready"])}), patch.object(RUNTIME["time"], "sleep"):
             self.assertEqual(window.wait_http("keycloak", "/ready"), b"ready")
 
-
     def test_original_acceptance_retains_forty_readiness_attempts(self):
         window = WINDOW.__new__(WINDOW)
         service = Mock(side_effect=ConnectionRefusedError)
@@ -52,6 +51,18 @@ class ReadinessProbeTest(unittest.TestCase):
         self.assertEqual(service.call_count, 40)
         self.assertEqual(sleep.call_count, 40)
         self.assertEqual(sleep.call_args.args, (2,))
+
+
+    def test_original_scheduler_retains_startup_attempts_and_health_timeouts(self):
+        window = WINDOW.__new__(WINDOW)
+        window.local = True
+        with patch.multiple(window, compose=Mock(), require_issuer=Mock(), wait_http=Mock()):
+            window.start_identity()
+            window.wait_http.assert_called_once_with("xxl-job", "/auth/login", attempts=120, budget_seconds=None)
+        with patch.object(RUNTIME["subprocess"], "run", return_value=Mock(returncode=0)) as run:
+            self.assertTrue(window.check_http_health("xxl-job", "web-id"))
+        self.assertEqual(run.call_args.args[0][5], "4")
+        self.assertEqual(run.call_args.kwargs["timeout"], 8)
 
 
 class SchedulerBootstrapTest(unittest.TestCase):

@@ -147,6 +147,8 @@ class Window:
     project_pattern = PROJECT
     realm = "bizatlas-v2"
     issuer_ready_seconds = None
+    xxl_ready_seconds = None
+    http_health_timeouts = {}
     nacos_identity = {"namespaceId": "bizatlas-v2-acceptance", "namespaceName": "BizAtlas V2 Acceptance"}
     bucket = "bizatlas-v2-acceptance"
     topics = TOPICS
@@ -839,7 +841,7 @@ WHERE g.app_name='{XXL_GROUP}' AND g.address_type=1 AND g.address_list='{XXL_ADD
         self.require_issuer()
         if self.local:
             # 官方 amd64 Admin 在本机模拟冷启需要等待实际 HTTP，就绪前暂缓执行器注册。
-            self.wait_http("xxl-job", "/auth/login", attempts=120)
+            self.wait_http("xxl-job", "/auth/login", attempts=120, budget_seconds=self.xxl_ready_seconds)
 
     def require_issuer(self):
         discovery = f"/realms/{self.realm}/.well-known/openid-configuration"
@@ -895,6 +897,12 @@ WHERE g.app_name='{XXL_GROUP}' AND g.address_type=1 AND g.address_list='{XXL_ADD
         if not passed:
             raise RuntimeError("治理恢复子集实际容器清单与预期不一致")
 
+    def check_http_health(self, service, web_id):
+        timeout = self.http_health_timeouts.get(service, 4)
+        call = subprocess.run(["docker", "exec", web_id, "wget", "-T", str(timeout),
+                               "-q", "-O", "/dev/null", HEALTH_HTTP[service]], timeout=timeout + 4, check=False)
+        return call.returncode == 0
+
     def health(self):
         self.require_assets()
         self.require_images()
@@ -915,9 +923,8 @@ WHERE g.app_name='{XXL_GROUP}' AND g.address_type=1 AND g.address_list='{XXL_ADD
             elif item["Config"]["Labels"].get("com.docker.compose.config-hash") != config_hashes[name]:
                 checks[name] = "config-drift"
             elif name in HEALTH_HTTP:
-                call = subprocess.run(["docker", "exec", containers["web"]["Id"], "wget", "-T", "4",
-                                       "-q", "-O", "/dev/null", HEALTH_HTTP[name]], timeout=8, check=False) if "web" in containers else None
-                checks[name] = "healthy" if call and call.returncode == 0 else "failed"
+                ready = "web" in containers and self.check_http_health(name, containers["web"]["Id"])
+                checks[name] = "healthy" if ready else "failed"
             else:
                 checks[name] = item["State"].get("Health", {}).get("Status", "unverified")
         passed = all(result == "healthy" for result in checks.values())

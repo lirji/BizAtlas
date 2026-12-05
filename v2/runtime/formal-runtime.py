@@ -47,6 +47,9 @@ class FormalWindow(BaseWindow):
     realm = REALM
     # 正式首次启动包含 Quarkus 优化和 Liquibase 建表。容器健康后仍要等待目标 Realm 可发现。
     issuer_ready_seconds = 225
+    # 用实际登录页验证 AMD64 模拟环境的冷启动和首次渲染。
+    xxl_ready_seconds = 420
+    http_health_timeouts = {"xxl-job": 15}
     nacos_identity = {"namespaceId": "bizatlas-v2-daily", "namespaceName": "BizAtlas V2 Daily"}
     bucket = "bizatlas-v2-daily"
     topics = ("bizatlas_v2_knowledge_governance_daily", "bizatlas_v2_reference_reconciliation_daily")

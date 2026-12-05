@@ -21,6 +21,8 @@ services:
     mem_limit: 704m
     environment:
       JAVA_TOOL_OPTIONS: -Xmx256m -XX:ActiveProcessorCount=1
+      # 上游注册线程的 INFO 展开任务组缓存，包含执行器凭据。
+      LOGGING_LEVEL_COM_XXL_JOB_ADMIN_BUSINESS_SERVICE_THREAD: WARN
   keycloak:
     command: [start, --http-enabled=true, --import-realm]
     volumes: !override

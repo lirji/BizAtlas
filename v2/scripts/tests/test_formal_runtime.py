@@ -148,6 +148,39 @@ class RuntimeTest(unittest.TestCase):
         self.assertEqual(clock[0], 225)
         self.assertLess(timeouts[-1], 15)
 
+    def test_formal_scheduler_waits_for_simulated_cold_start_and_login_render(self):
+        window = Window.__new__(Window)
+        window.local = True
+        clock = [0]
+
+        def sleep(seconds):
+            clock[0] += seconds
+
+        def login(port, path, *, timeout):
+            self.assertEqual((port, path), (29985, "/auth/login"))
+            if clock[0] < 237:
+                raise URLError("Scheduler is starting")
+            self.assertEqual(timeout, 15)
+            clock[0] += 9
+            return b"ready"
+
+        globals_ = Window.wait_http.__globals__
+        with patch.multiple(window, compose=Mock(), require_issuer=Mock(), port=Mock(return_value=29985)), \
+             patch.dict(globals_, {"local_http": login}), \
+             patch.object(globals_["time"], "monotonic", side_effect=lambda: clock[0]), \
+             patch.object(globals_["time"], "sleep", side_effect=sleep):
+            window.start_identity()
+        self.assertEqual(clock[0], 247)
+
+    def test_formal_scheduler_health_keeps_auth_login_and_fifteen_second_timeout(self):
+        window = Window.__new__(Window)
+        process = Window.check_http_health.__globals__["subprocess"]
+        with patch.object(process, "run", return_value=Mock(returncode=0)) as run:
+            self.assertTrue(window.check_http_health("xxl-job", "web-id"))
+        self.assertEqual(run.call_args.args[0], ["docker", "exec", "web-id", "wget", "-T", "15",
+                                               "-q", "-O", "/dev/null", "http://xxl-job:8080/auth/login"])
+        self.assertEqual(run.call_args.kwargs["timeout"], 19)
+
     def test_only_formal_web_may_own_daily_ingress(self):
         window = Window.__new__(Window)
         window.formal = True
