@@ -1,0 +1,508 @@
+"""管理本机正式与正式隔离预演环境。源库停写及入口交接由迁移指挥统一执行。"""
+
+import argparse
+import base64
+import fcntl
+import json
+import os
+from pathlib import Path
+import re
+import runpy
+import subprocess
+import sys
+from urllib.error import URLError
+from urllib.parse import quote, urlencode
+
+from formal_identity import (
+    REALM, SAFE_SECRET, WEB_CLIENT, WORKERS, approved_accounts, binding_sql, checked_subjects, private_text, realm_document,
+)
+
+RUNTIME = Path(__file__).resolve().parent
+ACCEPTANCE = runpy.run_path(str(RUNTIME / "linux-acceptance.py"))
+BaseWindow = ACCEPTANCE["Window"]
+PROJECT = re.compile(r"bizatlas-v2-(?:formal|cutover-[a-z0-9]{1,18})")
+FORMAL_PROJECT = "bizatlas-v2-formal"
+FORMAL_WEB = 15173
+MODE_LABEL = "io.bizatlas.v2.runtime"
+DAILY_MODE = "ACCEPTANCE_DAILY_MODE"
+WRITES = "ACCEPTANCE_DAILY_WRITES"
+FENCE = "ACCEPTANCE_DAILY_WRITE_FENCE"
+KEY_NAMES = ("ACCEPTANCE_ES_READ_KEY", "ACCEPTANCE_ES_WRITE_KEY")
+KEY_LIFETIME = "90d"
+DOMAIN_ACCOUNTS = {
+    "AUTHORITY": "bizatlas_v2_governance_sandbox_acceptance",
+    "PLANNING": "bizatlas_v2_planning_write_acceptance",
+    "PRODUCTION": "bizatlas_v2_production_write_acceptance",
+    "ASSISTANT": "bizatlas_v2_assistant_history_write_acceptance",
+}
+BASE_ACTIONS = ("plan", "preflight", "images", "up-infra", "configure", "seed-projections", "up", "health")
+ACTIONS = BASE_ACTIONS + ("status", "stop", "restart", "stop-writes", "unlock-db", "prepare-realm",
+                          "up-identity", "up-controlled", "publish-web", "grant-worker-roles", "bind-identities",
+                          "enable-writes", "rotate-search-keys")
+
+
+class FormalWindow(BaseWindow):
+    project_pattern = PROJECT
+    realm = REALM
+    nacos_identity = {"namespaceId": "bizatlas-v2-daily", "namespaceName": "BizAtlas V2 Daily"}
+    bucket = "bizatlas-v2-daily"
+    topics = ("bizatlas_v2_knowledge_governance_daily", "bizatlas_v2_reference_reconciliation_daily")
+    index_patterns = ("bizatlas-v2-reference-sandbox-daily-r*", "bizatlas-v2-daily-reference-r*")
+
+    def __init__(self, args):
+        super().__init__(args)
+        self.files += (RUNTIME / "compose.formal.yaml",)
+        self.formal = args.project == FORMAL_PROJECT
+        secrets = [value for name, value in self.values.items() if name.endswith(("_PASSWORD", "_SECRET", "_SECRET_KEY"))]
+        if len(secrets) != len(set(secrets)):
+            raise ValueError("正式中间件及客户端必须使用独立凭据")
+        self.mode = "formal" if self.formal else "rehearsal"
+        if set(self.values).intersection({DAILY_MODE, WRITES, FENCE}):
+            raise ValueError("环境类型、写权及数据库栅栏由启动器管理")
+        self.web_port = int(self.values["ACCEPTANCE_WEB_PORT"])
+        if not 1024 <= self.web_port <= 65535 or (self.web_port == FORMAL_WEB) != self.formal:
+            raise ValueError("正式 Web 必须使用 15173，隔离预演必须使用独立端口")
+        if self.values.get("ACCEPTANCE_WEB_CLIENT_ID", WEB_CLIENT) != WEB_CLIENT:
+            raise ValueError("正式浏览器客户端必须使用已登记的名称")
+        self.origin = f"http://127.0.0.1:{self.web_port}"
+        self.identity_receipt = self.private / "identity-bindings.json"
+
+    def allowed_port(self, service, port):
+        return port != FORMAL_WEB or self.formal and service == "web"
+
+    def load(self):
+        self.runtime = ACCEPTANCE["env_values"](self.generated)
+        if DAILY_MODE not in self.runtime:
+            self.save_runtime({DAILY_MODE: self.mode})
+        if self.runtime[DAILY_MODE] != self.mode:
+            raise ValueError("部署证据文件与项目环境不同")
+        super().load()
+        self.assert_configuration()
+
+    def local_compose_environment(self):
+        environment = super().local_compose_environment()
+        write = self.runtime.get(WRITES) == "true"
+        for role in DOMAIN_ACCOUNTS:
+            username = role.lower() if write else role.lower() + "_read"
+            password_key = f"ACCEPTANCE_{role}_DB_PASSWORD" if write else f"ACCEPTANCE_DAILY_{role}_READ_PASSWORD"
+            password = self.values[password_key]
+            if not SAFE_SECRET.fullmatch(password):
+                raise ValueError("正式应用数据库账号需要专用有效凭据")
+            environment[f"ACCEPTANCE_DAILY_{role}_USER"] = username
+            environment[f"ACCEPTANCE_DAILY_{role}_PASSWORD"] = password
+        return environment
+
+    def assert_configuration(self):
+        for config in (*self.config["volumes"].values(), *self.config["networks"].values()):
+            if config.get("external") or not config.get("name", "").startswith(self.args.project + "_"):
+                raise ValueError("正式环境的网络和存储卷必须归当前项目独立管理")
+        services = self.config["services"]
+        if services["mysql"].get("ports") or services["mysql"]["labels"].get(MODE_LABEL) != self.mode:
+            raise ValueError("正式 MySQL 必须保持专用项目标记且不发布宿主端口")
+        for spec in services.values():
+            if any(port.get("host_ip") != "127.0.0.1" for port in spec.get("ports", [])):
+                raise ValueError("本机入口和管理端口只能绑定 127.0.0.1")
+        if self.port("web") != self.web_port:
+            raise ValueError("Web 实际端口偏离正式配置")
+        web = services["gateway"]["environment"]
+        callback = self.origin + "/login/oauth2/code/" + WEB_CLIENT
+        if web["BIZATLAS_V2_WEB_ORIGIN"] != self.origin or web["BIZATLAS_V2_WEB_CALLBACK"] != callback:
+            raise ValueError("正式 Gateway Origin 与 OIDC 回调必须吻合本机入口")
+        if web["BIZATLAS_V2_ISSUER"] != self.issuer():
+            raise ValueError("正式 Gateway 的发行者与本地 Keycloak 不一致")
+        write = self.runtime.get(WRITES) == "true"
+        mappings = {"authority": "AUTHORITY", "planning": "PLANNING", "production": "PRODUCTION",
+                    "assistant": "ASSISTANT_HISTORY"}
+        for role, prefix in mappings.items():
+            username = services[role]["environment"][f"BIZATLAS_V2_{prefix}_DB_USER"]
+            if username != (role if write else role + "_read"):
+                raise ValueError("实际应用账号与所选业务写权模式不符")
+
+    def require_local_context(self):
+        context = self.docker("context", "show", capture=True).stdout.decode().strip()
+        host = self.docker("context", "inspect", context, "--format", "{{.Endpoints.docker.Host}}",
+                           capture=True).stdout.decode().strip()
+        endpoint = host if os.environ.get("DOCKER_CONTEXT") else os.environ.get("DOCKER_HOST", host)
+        if not endpoint.startswith("unix://"):
+            raise ValueError("只支持本机 Docker Unix socket")
+
+    def guarded_services(self):
+        owned = super().guarded_services()
+        mysql = owned.get("mysql")
+        if mysql is not None and mysql["Config"]["Labels"].get(MODE_LABEL) != self.mode:
+            raise ValueError("MySQL 容器环境标记不匹配")
+        for role, container in owned.items():
+            expected = {self.config["volumes"][mount["source"]]["name"] for mount in
+                        self.config["services"][role].get("volumes", []) if mount["type"] == "volume"}
+            actual = {mount["Name"] for mount in container["Mounts"] if mount["Type"] == "volume"}
+            if not expected <= actual:
+                raise ValueError("容器挂载的存储卷与当前项目不一致")
+        return owned
+
+    def issuer(self):
+        return f"http://127.0.0.1:{self.port('keycloak')}/realms/{self.realm}"
+
+    def prepare_realm(self):
+        # 初始化快照不导入历史凭据或工程用户。重跑只确认原制品相同。
+        document = json.dumps(realm_document(self.origin, self.values), ensure_ascii=False, indent=2) + "\n"
+        path = self.assets / "realm.json"
+        if path.is_symlink():
+            raise ValueError("Realm 文件不能是符号链接")
+        try:
+            with path.open("x") as target:
+                target.write(document)
+        except FileExistsError:
+            if private_text(path) != document:
+                raise ValueError("Realm 输入已存在且有差异，请使用新的私有候选目录") from None
+        self.receipt("realm", {"createdOrMatched": True, "scope": self.mode, "webOrigin": self.origin,
+                               "realm": self.realm, "sha256": ACCEPTANCE["digest"](path)})
+
+    def require_assets(self):
+        super().require_assets()
+        actual = json.loads((self.assets / "realm.json").read_text())
+        if actual != realm_document(self.origin, self.values):
+            raise ValueError("正式 Realm 必须来自当前配置的空用户候选和专用技术客户端")
+
+    def verify_frozen_assets(self, receipt):
+        super().verify_frozen_assets(receipt)
+        root = RUNTIME.parent.parent
+        scope = receipt["configurationAndSnapshotSha256"]
+        paths = [RUNTIME / name for name in ("formal-runtime.py", "formal_identity.py", "linux-acceptance.py")]
+        paths.extend(path for path in (RUNTIME / "acceptance").iterdir() if path.is_file())
+        paths.extend(RUNTIME.parent.glob("*/migrations/*.sql"))
+        for path in paths:
+            if scope[path.relative_to(root).as_posix()] != ACCEPTANCE["digest"](path):
+                raise ValueError("正式启动器、服务支持文件或迁移版本偏离冻结制品")
+
+    def mysql(self, sql):
+        return self.compose("exec", "-T", "mysql", "sh", "-ec",
+                            'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" exec mysql -uroot -B -N --default-character-set=utf8mb4 bizatlas_v2_xxl_job',
+                            data=sql.encode(), capture=True, quiet_errors=True).stdout.decode()
+
+    def configure(self):
+        self.require_db_writable()
+        super().configure()
+        statements = []
+        for role, schema in DOMAIN_ACCOUNTS.items():
+            user = f"'{role.lower()}_read'@'%'"
+            password = self.values[f"ACCEPTANCE_DAILY_{role}_READ_PASSWORD"]
+            if not SAFE_SECRET.fullmatch(password):
+                raise ValueError("受控启动使用的只读账号凭据无效")
+            # 初始化时业务停机。重跑显式收回任何遗留授权，禁止只读档继承语义外权力。
+            statements.extend((f"CREATE USER IF NOT EXISTS {user} IDENTIFIED BY '{password}';",
+                               f"ALTER USER {user} IDENTIFIED BY '{password}';",
+                               f"REVOKE ALL PRIVILEGES, GRANT OPTION FROM {user};",
+                               f"GRANT SELECT ON `{schema}`.* TO {user};"))
+        self.mysql("\n".join(statements))
+        self.receipt("project-readers", {"passed": True, "schemas": sorted(DOMAIN_ACCOUNTS.values())})
+
+    def status(self):
+        owners = self.guarded_services()
+        self.receipt("status", {"project": self.args.project, "webOrigin": self.origin, "issuer": self.issuer(),
+                                "writeConfigured": self.runtime.get(WRITES) == "true",
+                                "dbFencedByRuntime": self.runtime.get(FENCE) == "true",
+                                "services": {role: {"state": info["State"]["Status"],
+                                                    "health": info["State"].get("Health", {}).get("Status"),
+                                                    "oomKilled": info["State"]["OOMKilled"]}
+                                             for role, info in owners.items()}})
+
+    def stop(self):
+        self.guarded_services()
+        self.compose("stop", "--timeout", "45", timeout=150)
+
+    def restart(self):
+        # 重启保持原写权和发布状态。受控验收不因重启提前占用 15173。
+        published = "web" in self.running_services()
+        self.stop()
+        if self.runtime.get(WRITES) == "true":
+            self.up()
+        else:
+            self.up_controlled()
+            if published:
+                self.publish_web()
+
+    def require_db_writable(self):
+        if self.runtime.get(FENCE) == "true" or self.mysql("SELECT @@GLOBAL.super_read_only;").strip() != "0":
+            raise ValueError("当前数据库持久写栅栏仍生效")
+
+    def up_identity(self):
+        self.preflight(require_pass=True, services=("keycloak",))
+        self.require_assets()
+        self.require_images()
+        self.require_db_writable()
+        self.compose("up", "-d", "--pull", "never", "--wait", "--wait-timeout", "300", "keycloak", timeout=330)
+        self.require_issuer()
+
+    def require_identity_window(self):
+        required = {"mysql", "keycloak"}
+        running = self.running_services()
+        if not required <= running <= set(self.infra) | {"keycloak"}:
+            raise ValueError("身份处理只可在专用 MySQL 与 Keycloak 窗口执行")
+        self.require_assets()
+        self.require_images()
+        self.require_issuer()
+        self.require_db_writable()
+        return self.port("keycloak")
+
+    def identity_bearer(self):
+        if self.args.identity_bearer_file is None:
+            raise ValueError("身份处理需要 --identity-bearer-file")
+        bearer = private_text(self.args.identity_bearer_file).strip()
+        if not re.fullmatch(r"[A-Za-z0-9_.-]{40,16384}", bearer):
+            raise ValueError("需要有效的 Keycloak Admin API 短期凭据")
+        return bearer
+
+    def grant_worker_roles(self):
+        port, bearer = self.require_identity_window(), self.identity_bearer()
+        root = f"/admin/realms/{self.realm}"
+
+        def call(path, method="GET", document=None):
+            payload = None if document is None else json.dumps(document).encode()
+            raw = ACCEPTANCE["local_http"](port, root + path, method, payload,
+                                           {"Authorization": f"Bearer {bearer}", "Content-Type": "application/json"})
+            return json.loads(raw) if raw else None
+
+        for client_id, (_, role, _) in WORKERS.items():
+            clients = call("/clients?" + urlencode({"clientId": client_id}))
+            if len(clients) != 1 or clients[0].get("clientId") != client_id or not clients[0].get("serviceAccountsEnabled"):
+                raise ValueError("Realm 缺少已登记的唯一技术客户端")
+            user = call("/clients/" + quote(clients[0]["id"], safe="") + "/service-account-user")
+            if user.get("username") != "service-account-" + client_id:
+                raise ValueError("技术客户端关联的用户不匹配")
+            role_mapping = "/users/" + quote(user["id"], safe="") + "/role-mappings/realm"
+            assigned = {value["name"] for value in call(role_mapping)}
+            if role not in assigned:
+                call(role_mapping, "POST", [call("/roles/" + role)])
+            if role not in {value["name"] for value in call(role_mapping + "/composite")}:
+                raise RuntimeError("未读到唯一技术角色")
+        self.receipt("worker-roles", {"passed": True, "clients": sorted(WORKERS)})
+
+    def bind_identities(self):
+        port, bearer = self.require_identity_window(), self.identity_bearer()
+        if self.args.approved_accounts is None:
+            raise ValueError("身份绑定需要 --approved-accounts")
+        source = self.args.approved_accounts
+        accounts = approved_accounts(source, self.issuer(), formal=self.formal)
+        workers = checked_subjects(ACCEPTANCE["local_http"], port, bearer, accounts)
+        self.mysql(binding_sql(self.issuer(), accounts, workers, formal=self.formal))
+        payload = {"passed": True, "project": self.args.project, "issuer": self.issuer(),
+                   "approvedSha256": ACCEPTANCE["digest"](source), "interactiveAccounts": len(accounts),
+                   "technicalAccounts": len(workers), "candidateSha256": ACCEPTANCE["digest"](self.freeze_manifest)}
+        temporary = self.identity_receipt.with_suffix(".new")
+        temporary.write_text(json.dumps(payload, indent=2) + "\n")
+        temporary.replace(self.identity_receipt)
+        self.receipt("identity-bindings", payload)
+
+    def require_identity_receipt(self):
+        identity = json.loads(private_text(self.identity_receipt))
+        if (identity.get("passed") is not True or identity.get("project") != self.args.project
+                or identity.get("issuer") != self.issuer()
+                or identity.get("candidateSha256") != ACCEPTANCE["digest"](self.freeze_manifest)):
+            raise ValueError("正式写入需要该候选和发行者的身份对账回执")
+
+    def start_prerequisites(self):
+        if not set(self.infra) <= self.running_services():
+            self.up_infra()
+        self.require_db_writable()
+        self.require_identity_receipt()
+        self.verify_search_credentials()
+
+    def up_controlled(self):
+        if self.runtime.get(WRITES) == "true":
+            raise ValueError("正式写权已启用。停写窗口通过 stop-writes 处理")
+        self.start_prerequisites()
+        stages = ACCEPTANCE["LOCAL_START_GROUPS"][:-1] + (("gateway",),)
+        self.preflight(require_pass=True, services=ACCEPTANCE["IDENTITY_AND_SCHEDULER"] + tuple(
+            role for stage in stages for role in stage))
+        self.require_assets()
+        self.require_images()
+        self.assert_reader_grants()
+        self.start_identity()
+        for stage in stages:
+            self.compose("up", "-d", "--pull", "never", "--wait", "--wait-timeout", "300", *stage,
+                         timeout=330)
+        self.receipt("controlled", {"passed": True, "project": self.args.project,
+                                    "writeConfigured": False, "services": sorted(self.running_services())})
+
+    def assert_reader_grants(self):
+        for role, schema in DOMAIN_ACCOUNTS.items():
+            user = role.lower() + "_read"
+            grants = self.mysql(f"SHOW GRANTS FOR '{user}'@'%';").splitlines()
+            expected = {f"GRANT USAGE ON *.* TO `{user}`@`%`",
+                        f"GRANT SELECT ON `{schema}`.* TO `{user}`@`%`"}
+            if set(grants) != expected:
+                raise ValueError("受控启动的数据库角色须严格限定为所属域 SELECT")
+
+    def publish_web(self):
+        if self.runtime.get(WRITES) == "true":
+            raise ValueError("正式 Web 发布步骤只接受受控只读配置")
+        if "gateway" not in self.running_services():
+            raise ValueError("先在未发布 Web 端口的受控目标启动业务服务")
+        self.require_identity_receipt()
+        self.assert_reader_grants()
+        self.preflight(require_pass=True, services=("web",))
+        self.require_assets()
+        self.require_images()
+        self.compose("up", "-d", "--no-deps", "--pull", "never", "--wait", "--wait-timeout", "120", "web",
+                     timeout=150)
+        self.wait_http("web", "/healthz")
+        self.health()
+        self.receipt("web-published", {"project": self.args.project, "origin": self.origin, "writeConfigured": False})
+
+    def enable_writes(self):
+        if self.runtime.get(WRITES) == "true":
+            self.health()
+            return
+        self.require_identity_receipt()
+        self.require_db_writable()
+        self.assert_reader_grants()
+        self.wait_http("web", "/healthz", attempts=1)
+        self.health()
+        self.preflight(require_pass=True)
+        self.save_runtime({WRITES: "true"})
+        try:
+            self.load()
+            self.up()
+        except (OSError, ValueError, RuntimeError, KeyError, subprocess.SubprocessError, URLError):
+            # 部分服务可能已切到可写账号。中止时全部停写并保留已有业务效果供对账。
+            self.stop_writes()
+            raise
+        self.receipt("write-profile", {"project": self.args.project, "writeConfigured": True})
+
+    def up(self):
+        if self.runtime.get(WRITES) != "true":
+            raise ValueError("已启用的日常环境用 up 恢复，首次受控启动使用 up-controlled")
+        self.start_prerequisites()
+        super().up()
+
+    def health(self):
+        super().health()
+        self.verify_search_credentials()
+
+    def verify_search_credentials(self):
+        self.verify_index_key(self.runtime[KEY_NAMES[0]], "read")
+        self.verify_index_key(self.runtime[KEY_NAMES[1]], "projection")
+
+    def stop_writes(self):
+        self.save_runtime({WRITES: "false"})
+        super().stop_writes()
+        self.mysql("SET PERSIST super_read_only=ON;")
+        if self.mysql("SELECT @@GLOBAL.super_read_only;").strip() != "1":
+            raise RuntimeError("不能确认 MySQL 持久写栅栏")
+        self.save_runtime({FENCE: "true"})
+        self.receipt("write-fence", {"project": self.args.project, "superReadOnly": True})
+
+    def unlock_db(self):
+        running = self.running_services()
+        if "mysql" not in running or running - set(self.infra):
+            raise ValueError("只能在写入进程退出后解除数据库栅栏")
+        self.mysql("SET PERSIST super_read_only=OFF; SET PERSIST read_only=OFF;")
+        if self.mysql("SELECT @@GLOBAL.super_read_only,@@GLOBAL.read_only;").strip() != "0\t0":
+            raise RuntimeError("不能确认数据库已解锁")
+        self.save_runtime({FENCE: "false"})
+        self.receipt("write-fence", {"project": self.args.project, "superReadOnly": False})
+
+    def get_index_key(self, name, privileges, names):
+        suffix = name.removeprefix("bizatlas-acceptance-")
+        result = self.es("/_security/api_key", "POST", {
+            "name": f"{self.args.project}-{suffix}", "expiration": KEY_LIFETIME,
+            "role_descriptors": {"daily": {"indices": [{"names": names, "privileges": privileges}]}},
+        })
+        return result["encoded"]
+
+    def revoke_index_keys(self, keys):
+        ids = [base64.b64decode(encoded, validate=True).decode().partition(":")[0] for encoded in keys]
+        if not ids or any(not key_id for key_id in ids):
+            raise ValueError("待撤销的索引凭据格式无效")
+        result = self.es("/_security/api_key", "DELETE", {"ids": ids})
+        if result.get("error_count") != 0:
+            raise RuntimeError("索引旧凭据尚未确认撤销")
+
+    def verify_index_key(self, secret, consumer):
+        headers = {"Authorization": f"ApiKey {secret}"}
+        result = json.loads(ACCEPTANCE["local_http"](self.port("elasticsearch"), "/_security/_authenticate",
+                                                    headers=headers))
+        name = result.get("api_key", {}).get("name", "")
+        if result.get("authentication_type") != "api_key" or name != f"{self.args.project}-{consumer}":
+            raise ValueError("索引凭据不是由当前正式项目签发")
+
+    def rotate_search_keys(self):
+        self.require_assets()
+        self.require_images()
+        old = {name: self.runtime[name] for name in KEY_NAMES}
+        projections = self.prepare_projection_indices()
+        active = sorted(self.running_services().intersection({"search", "projection-reconciliation"}))
+        replacements = {}
+
+        def apply(values):
+            self.save_runtime(values)
+            if active:
+                self.compose("up", "-d", "--no-deps", "--pull", "never", "--wait", "--wait-timeout", "180",
+                             *active, timeout=210)
+
+        try:
+            replacements[KEY_NAMES[0]] = self.get_index_key("bizatlas-acceptance-read", ["read", "view_index_metadata"],
+                                                           [*self.index_patterns, *projections])
+            replacements[KEY_NAMES[1]] = self.get_index_key("bizatlas-acceptance-projection", ["read", "write"], projections)
+            self.verify_index_key(replacements[KEY_NAMES[0]], "read")
+            self.verify_index_key(replacements[KEY_NAMES[1]], "projection")
+            apply(replacements)
+        except (OSError, ValueError, RuntimeError, subprocess.SubprocessError, URLError):
+            if any(self.runtime.get(name) == value for name, value in replacements.items()):
+                apply(old)
+            if replacements:
+                self.revoke_index_keys(replacements.values())
+            raise
+        self.revoke_index_keys(old.values())
+        self.receipt("search-key-rotation", {"passed": True, "keyLifetime": KEY_LIFETIME, "services": active})
+
+
+def main():
+    if sys.version_info < (3, 11):
+        print("正式运行工具使用 Python 3.11 或更高版本", file=sys.stderr)
+        return 1
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--env-file", type=Path, required=True)
+    parser.add_argument("--project", required=True, type=lambda name: name if PROJECT.fullmatch(name) else parser.error(
+        "项目名须为 bizatlas-v2-formal 或 bizatlas-v2-cutover-<后缀>"))
+    parser.add_argument("--evidence-dir", type=Path, required=True)
+    parser.add_argument("--candidate-dir", type=Path)
+    parser.add_argument("--rocketmq-dist", type=Path)
+    parser.add_argument("--smartcn-dist", type=Path)
+    parser.add_argument("--reuse-dependencies", action="store_true")
+    parser.add_argument("--approved-accounts", type=Path)
+    parser.add_argument("--identity-bearer-file", type=Path)
+    parser.add_argument("action", choices=ACTIONS)
+    args = parser.parse_args()
+    args.profile = "local"
+    args.supplement = []
+    os.umask(0o077)
+    for name in tuple(os.environ):
+        if name.startswith(("ACCEPTANCE_", "COMPOSE_")):
+            os.environ.pop(name)
+    try:
+        window = FormalWindow(args)
+        with (window.private / f"{args.project}.lock").open("a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            if args.action == "prepare-realm":
+                window.prepare_realm()
+                return 0
+            window.require_local_context()
+            window.load()
+            if args.action in ("plan", "preflight"):
+                return 0 if window.preflight(static=args.action == "plan") else 1
+            getattr(window, args.action.replace("-", "_"))()
+    except (OSError, RuntimeError, ValueError, KeyError, subprocess.SubprocessError, URLError) as failure:
+        if isinstance(failure, subprocess.SubprocessError):
+            # 子进程的命令和输出可能携带机密，只显示退出状态。
+            print(f"正式运行子命令失败 · {type(failure).__name__}", file=sys.stderr)
+        elif isinstance(failure, KeyError):
+            print("正式运行配置缺少必要字段", file=sys.stderr)
+        else:
+            print(str(failure), file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

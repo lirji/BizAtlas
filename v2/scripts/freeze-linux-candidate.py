@@ -100,6 +100,13 @@ def bundle(args):
     configuration = {"v2/runtime/compose.acceptance.yaml": sha(ROOT / "v2/runtime/compose.acceptance.yaml"),
                      "v2/runtime/compose.acceptance.local.yaml": sha(ROOT / "v2/runtime/compose.acceptance.local.yaml"),
                      "frontend/package-lock.json": sha(ROOT / "frontend/package-lock.json")}
+    if args.formal:
+        runtime = ROOT / "v2" / "runtime"
+        sources = [runtime / name for name in ("compose.formal.yaml", "formal-runtime.py", "formal_identity.py",
+                                               "linux-acceptance.py")]
+        sources.extend(path for path in (runtime / "acceptance").iterdir() if path.is_file())
+        sources.extend((ROOT / "v2").glob("*/migrations/*.sql"))
+        configuration.update({path.relative_to(ROOT).as_posix(): sha(path) for path in sorted(sources)})
     for module in MODULES:
         for path in (ROOT / "v2" / module / "src/main/resources").glob("application*.yml"):
             configuration[path.relative_to(ROOT).as_posix()] = sha(path)
@@ -120,6 +127,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--assets", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--formal", action="store_true", help="一并冻结日常拓扑、启动器及分域数据库迁移")
     parser.add_argument("--reuse-build", type=Path, help="仅验收运行文件变化时复用已冻结的编译输出")
     args = parser.parse_args()
     os.umask(0o077)

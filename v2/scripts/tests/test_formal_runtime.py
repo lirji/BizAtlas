@@ -1,0 +1,129 @@
+"""Checks for formal enrollment, controlled startup and credential handover."""
+
+import json
+from pathlib import Path
+import runpy
+import sys
+import tempfile
+import unittest
+from unittest.mock import Mock, patch
+
+RUNTIME_DIR = Path(__file__).resolve().parents[2] / "runtime"
+sys.path.insert(0, str(RUNTIME_DIR))
+try:
+    RUNTIME = runpy.run_path(str(RUNTIME_DIR / "formal-runtime.py"))
+    from formal_identity import BROWSER_ROLES, REALM, WORKERS, approved_accounts, binding_sql, realm_document
+finally:
+    sys.path.remove(str(RUNTIME_DIR))
+
+Window = RUNTIME["FormalWindow"]
+SUBJECT = "10000000-0000-0000-0000-000000000000"
+SECOND = "20000000-0000-0000-0000-000000000000"
+ISSUER = "http://127.0.0.1:28919/realms/" + REALM
+
+
+class IdentityTest(unittest.TestCase):
+    def test_realm_only_allows_code_flow_or_dedicated_service_account(self):
+        worker_secrets = {entry[0]: "x" * 24 + str(i) for i, entry in enumerate(WORKERS.values())}
+        values = {"ACCEPTANCE_WEB_CLIENT_SECRET": "fake-private-web-secret-001"} | worker_secrets
+        manifest = realm_document("http://127.0.0.1:15173", values)
+        web, *workers = manifest["clients"]
+        self.assertFalse(manifest["registrationAllowed"])
+        self.assertNotIn("users", manifest)
+        self.assertTrue(web["standardFlowEnabled"])
+        self.assertEqual(web["attributes"]["pkce.code.challenge.method"], "S256")
+        self.assertEqual(web["redirectUris"], ["http://127.0.0.1:15173/login/oauth2/code/bizatlas-v2-web"])
+        self.assertFalse(web["serviceAccountsEnabled"])
+        self.assertEqual(set(web["optionalClientScopes"]), set().union(*BROWSER_ROLES.values()))
+        self.assertNotIn("identity.organization.manage", web["optionalClientScopes"])
+        for worker in workers:
+            self.assertTrue(worker["serviceAccountsEnabled"])
+            self.assertFalse(worker["standardFlowEnabled"])
+            self.assertEqual(set(worker["optionalClientScopes"]), WORKERS[worker["clientId"]][2])
+        for client in manifest["clients"]:
+            self.assertFalse(client["directAccessGrantsEnabled"])
+            self.assertFalse(client["fullScopeAllowed"])
+
+    def test_approved_map_is_bound_to_issuer_and_rejects_formal_probes(self):
+        with tempfile.TemporaryDirectory() as temp:
+            plan = Path(temp) / "approved.json"
+            plan.touch(mode=0o600)
+            account = {"accountId": 2, "login": "reader", "subject": SUBJECT, "roles": ["reader"]}
+
+            def write(*accounts):
+                plan.write_text(json.dumps({"issuer": ISSUER, "accounts": accounts}))
+
+            write(account)
+            self.assertEqual(approved_accounts(plan, ISSUER), [account])
+            with self.assertRaises(ValueError):
+                approved_accounts(plan, ISSUER.replace("28919", "26919"))
+            probe = account | {"login": "cutover-probe-reader"}
+            write(probe)
+            self.assertEqual(approved_accounts(plan, ISSUER, formal=False), [probe])
+            with self.assertRaises(ValueError):
+                approved_accounts(plan, ISSUER)
+            write(account, account | {"accountId": 3, "login": "owner"})
+            with self.assertRaises(ValueError):
+                approved_accounts(plan, ISSUER)
+            write(account | {"roles": ["reader", "projection-search"]})
+            with self.assertRaises(ValueError):
+                approved_accounts(plan, ISSUER)
+
+    def test_original_accounts_get_bindings_without_new_business_grants(self):
+        sql = binding_sql(ISSUER, [{"accountId": 37, "login": "owner'\n", "subject": SUBJECT,
+                                    "roles": ["reader", "manager"]}],
+                          {"service-account-bizatlas-v2-search-projection": SECOND})
+        self.assertNotIn("owner'\n", sql)
+        self.assertIn("START TRANSACTION;", sql)
+        self.assertTrue(sql.endswith("COMMIT;"))
+        self.assertEqual(sql.count("id=37 AND status='ACTIVE'"), 3)
+        self.assertEqual(sql.count("INSERT INTO bizatlas_v2_governance_sandbox_acceptance.workspace_grant"), 1)
+        self.assertIn("role_code IN ('ADMIN')", sql)
+        self.assertIn("cutover-probe-%", sql)
+        self.assertNotIn("UPDATE", sql)
+
+
+class RuntimeTest(unittest.TestCase):
+    def test_only_formal_web_may_own_daily_ingress(self):
+        window = Window.__new__(Window)
+        window.formal = True
+        self.assertTrue(window.allowed_port("web", 15173))
+        self.assertFalse(window.allowed_port("gateway", 15173))
+        window.formal = False
+        self.assertFalse(window.allowed_port("web", 15173))
+        self.assertTrue(window.allowed_port("web", 28900))
+
+    def test_runtime_passes_only_the_chosen_database_credentials_to_application(self):
+        window = Window.__new__(Window)
+        window.supplements = set()
+        window.values = {}
+        for role in RUNTIME["DOMAIN_ACCOUNTS"]:
+            window.values[f"ACCEPTANCE_DAILY_{role}_READ_PASSWORD"] = role + "_readonly_example_password"
+            window.values[f"ACCEPTANCE_{role}_DB_PASSWORD"] = role + "_writable_example_password"
+        for enabled in (False, True):
+            window.runtime = {RUNTIME["WRITES"]: str(enabled).lower()}
+            environment = window.local_compose_environment()
+            for role in RUNTIME["DOMAIN_ACCOUNTS"]:
+                self.assertEqual(environment[f"ACCEPTANCE_DAILY_{role}_USER"],
+                                 role.lower() if enabled else role.lower() + "_read")
+                expected = "_writable_" if enabled else "_readonly_"
+                self.assertIn(expected, environment[f"ACCEPTANCE_DAILY_{role}_PASSWORD"])
+
+    def test_controlled_start_never_binds_web_port(self):
+        window = Window.__new__(Window)
+        window.runtime = {}
+        window.args = Mock(project="bizatlas-v2-formal")
+        handlers = ("start_prerequisites", "preflight", "require_assets", "require_images",
+                    "assert_reader_grants", "start_identity", "compose", "running_services", "receipt")
+        with patch.multiple(window, **{name: Mock() for name in handlers}):
+            window.running_services.return_value = set()
+            window.up_controlled()
+            self.assertTrue(window.compose.called)
+            for call in window.compose.call_args_list:
+                self.assertNotIn("web", call.args)
+            self.assertNotIn("web", window.preflight.call_args.kwargs["services"])
+            self.assertFalse(window.receipt.call_args.args[1]["writeConfigured"])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,60 @@
+# V2 本机正式运行
+
+正式启动器使用已验 Apple Silicon 容器拓扑。项目 `bizatlas-v2-formal` 的日常入口为 `http://127.0.0.1:15173`。同候选隔离预演使用 `bizatlas-v2-cutover-<后缀>` 和独立 Web 端口。两个模式使用各自的 Docker 网络、命名卷、凭据、Realm 数据库与证据目录。两个项目按运行预算分时使用。
+
+复制 [正式环境示例](formal.env.example) 到本机专用目录，补齐绝对资产路径及独立秘密后设置权限 `600`。预演另设 Web、OIDC 及各宿主端口和网段。业务配置、Web、镜像及 SQL 迁移沿同一冻结提交核对。全部 HTTP 端口绑定在回环。MySQL 仅在项目内部可达。独立字段的值保存在私有配置文件中。
+
+以 Python 3.11 或更高版本在受限证据目录执行以下入口，环境变量指向当前受控部署窗口。按[正式切换计划](../../docs/delivery/bizatlas-v2/MIGRATION_PLAN.md)保全并迁移数据。
+
+```sh
+formal_runtime() {
+  python3.11 v2/runtime/formal-runtime.py --project "$project" \
+    --env-file "$formal_env" --evidence-dir "$evidence" "$@"
+}
+formal_runtime plan
+formal_runtime prepare-realm
+python3.11 v2/scripts/freeze-linux-candidate.py --formal --assets "$assets" --output "$candidate"
+formal_runtime --candidate-dir "$candidate" --rocketmq-dist "$rocketmq_dist" \
+  --smartcn-dist "$smartcn_dist" --reuse-dependencies images
+formal_runtime up-infra
+formal_runtime configure
+formal_runtime up-identity
+```
+
+私有资产包括目录、图谱、素材清单与对象、XXL-JOB 固定发行 SQL、本次 Realm 和冻结 Web。各容器按现有私有目录 ACL 获得所需读取权限。初始化的 Keycloak Realm 没有测试用户，部署后可从该实例账号控制台创建同名登录。私有冻结清单和 Realm 位于当前窗口的受限目录。首次候选构建后让 `ACCEPTANCE_WEB_DIST` 指向对应的 `$candidate/web`。
+
+## 原身份接续
+
+由受控 Realm 管理员为现有 V1 账号创建同名用户。按身份迁移审批通过私有方式设置初始凭据，登记实际 Keycloak 用户 UUID，并在该用户上仅登记已批准的 Realm 角色。浏览器运行 OAuth2 授权码和 PKCE S256。直接凭据授权及公开注册关闭。用户的原业务账号 ID、人员键、状态、空间授权与现有业务记录继续沿用迁移数据。浏览器登录仍按当前领域授权核对每个操作。
+
+原参考库读者使用 `reader`。`author`、`reviewer`、`publisher`、`manager` 需已有适用的编辑、审核、发布或管理员权限。空间管理员只能在现有授权范围内管理成员。组织建档、外发模型和外部向量保留关闭。技术客户端的作用域按消费者分别签发，且只在知识权威库登记独立参考空间读者。初次全文重建使用独立短期维护令牌。
+
+在权限为 `600` 的批准文件中按以下结构记录实际端口、账号与角色。示例不含可用身份。只有预演可包含 `cutover-probe-` 开头的构拟账号。拥有 Keycloak 对应 Realm 管理接口权限的短期 bearer 保存在另一份 `600` 文件中。
+
+```json
+{
+  "issuer": "http://127.0.0.1:28919/realms/bizatlas-v2-daily",
+  "accounts": [
+    {"accountId": 123, "login": "示例", "subject": "00000000-0000-0000-0000-000000000000", "roles": ["reader"]}
+  ]
+}
+```
+
+```sh
+formal_runtime --identity-bearer-file "$realm_bearer" grant-worker-roles
+formal_runtime --identity-bearer-file "$realm_bearer" --approved-accounts "$approvals" bind-identities
+formal_runtime seed-projections
+```
+
+身份绑定在只有 Keycloak 和基础存储运行的维护窗口执行。它核对已启用用户、精确发行者、主体、角色及原账号完整覆盖，在 Authority、Planning 和 Production 一次提交，拒绝重绑定、停用记录、额外授权或正式样本账号。技术主体的授予留在各技术客户端。源数据停写、最终增量及反向迁移沿正式计划单独取证。
+
+## 分步发布
+
+1. `up-controlled` 启动读取与依赖服务。在 Authority、Planning、Production、Assistant 强制使用各业务库独立的 SELECT 账号。检查原角色、精确读取、索引、图谱和媒体验收。该步骤保留 Web 宿主端口给现有入口。
+2. 迁移指挥核对最终数据、水位及回退后执行 `publish-web`，发布仍使用只读权限的 V2 入口。此时可回归日常地址、授权码回跳和浏览器登录。隔离预演在自身 Web 端口执行同样的流程。
+3. `enable-writes` 核对健康、角色证据及当前写权状态，重新部署带写凭据与常驻治理的服务。失败会停止写入并核对 MySQL 持久写栅栏。按正式计划保全新增及在途结果。
+4. `status` 和 `health` 分别取得容器状态和实际冻结配置、镜像、索引凭据及就绪回执。常规 `restart` 维持原有发布及写权状态。`stop` 停进程并保留卷。切换回退使用 `stop-writes`，它停止应用和调度并核对 `super_read_only`。由迁移指挥在应用退出后执行 `unlock-db`，以便在同一隔离目标继续恢复或对账。
+
+Elasticsearch 日常读写凭据有效期 90 天。窗口到期前在当前项目执行 `rotate-search-keys`。启动器签发同样范围的新读写凭据，回读实际身份并重建 Search 及对账服务。新实例健康后撤销旧凭据。失败时保留旧凭据，使用健康检查核对回退结果。运行环境维持词法搜索，不使用外部向量服务。
+
+已登记的 21 容器预算包含限额 704 MiB 的 XXL-JOB Admin。其官方 AMD64 制品在 Apple Silicon 使用模拟运行。静态预算证据不代替同候选的健康与持续容量回执。

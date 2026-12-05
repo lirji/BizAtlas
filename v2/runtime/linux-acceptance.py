@@ -86,8 +86,9 @@ class NoRedirect(HTTPRedirectHandler):
 HTTP = build_opener(ProxyHandler({}), NoRedirect())
 
 
-def execute(args, *, data=None, capture=False, timeout=60, env=None):
+def execute(args, *, data=None, capture=False, quiet_errors=False, timeout=60, env=None):
     return subprocess.run(args, input=data, stdout=subprocess.PIPE if capture else None,
+                          stderr=subprocess.PIPE if quiet_errors else None,
                           check=True, timeout=timeout, env=env)
 
 
@@ -143,6 +144,16 @@ def compose_budget(config, profile):
 
 
 class Window:
+    project_pattern = PROJECT
+    realm = "bizatlas-v2"
+    nacos_identity = {"namespaceId": "bizatlas-v2-acceptance", "namespaceName": "BizAtlas V2 Acceptance"}
+    bucket = "bizatlas-v2-acceptance"
+    topics = TOPICS
+    index_patterns = ("bizatlas-v2-reference-sandbox-acceptance-r*", "bizatlas-v2-acceptance-reference-r*")
+
+    def allowed_port(self, service, port):
+        return port != 15173
+
     def __init__(self, args):
         self.args = args
         self.local = args.profile == "local"
@@ -150,7 +161,7 @@ class Window:
         self.supplements = set(args.supplement) if self.local else set(SUPPLEMENTS)
         self.infra = INFRA if "observability" in self.supplements else STORAGE
         self.values = env_values(args.env_file)
-        if not PROJECT.fullmatch(args.project):
+        if not self.project_pattern.fullmatch(args.project):
             raise ValueError("项目名须为 bizatlas-v2-acceptance 或其专用后缀")
         if any(key in ("ACCEPTANCE_IMAGE_TAG", "ACCEPTANCE_ES_READ_KEY", "ACCEPTANCE_ES_WRITE_KEY",
                        "ACCEPTANCE_LOCAL_TELEMETRY")
@@ -181,9 +192,11 @@ class Window:
             cmd.extend(("--parallel", "2"))
             for profile in sorted(self.supplements):
                 cmd.extend(("--profile", profile))
-            options["env"] = os.environ | {"ACCEPTANCE_LOCAL_TELEMETRY": str(
-                "observability" in self.supplements).lower()}
+            options["env"] = os.environ | self.local_compose_environment()
         return execute([*cmd, *args], **options)
+
+    def local_compose_environment(self):
+        return {"ACCEPTANCE_LOCAL_TELEMETRY": str("observability" in self.supplements).lower()}
 
     def docker(self, *args, **options):
         return execute(["docker", *args], **options)
@@ -241,7 +254,7 @@ class Window:
         expected = f"http://127.0.0.1:{self.port('web')}/login/oauth2/code/bizatlas-v2-web"
         eligible = [client for client in realm.get("clients", [])
                     if client.get("clientId") == self.values.get("ACCEPTANCE_WEB_CLIENT_ID", "bizatlas-v2-web")]
-        if realm.get("realm") != "bizatlas-v2" or len(eligible) != 1 or (
+        if realm.get("realm") != self.realm or len(eligible) != 1 or (
                 eligible[0].get("redirectUris") != [expected] or
                 eligible[0].get("secret") != self.values["ACCEPTANCE_WEB_CLIENT_SECRET"]):
             raise ValueError("冻结 realm 的发行者、回跳地址或浏览器应用凭据不匹配")
@@ -303,7 +316,7 @@ class Window:
         for name, service in self.config["services"].items():
             for port in service.get("ports", []):
                 published = int(port["published"])
-                if published in used or not 1024 <= published <= 65_535 or published == 15173:
+                if published in used or not 1024 <= published <= 65_535 or not self.allowed_port(name, published):
                     violations.append({"check": "invalidHostPort", "service": name, "port": published})
                 used.add(published)
         active_ports = {int(port["published"]) for name in active
@@ -529,7 +542,7 @@ WHERE g.app_name='{XXL_GROUP}' AND g.address_type=1 AND g.address_list='{XXL_ADD
                 raise
         token = auth("/nacos/v3/auth/user/login", {"username": "nacos", "password": password})["accessToken"]
         namespace = "/nacos/v3/admin/core/namespace"
-        identity = {"namespaceId": "bizatlas-v2-acceptance", "namespaceName": "BizAtlas V2 Acceptance"}
+        identity = self.nacos_identity
         lookup = namespace + "?" + urlencode({"namespaceId": identity["namespaceId"]})
         headers = {"accessToken": token}
         try:
@@ -547,7 +560,7 @@ WHERE g.app_name='{XXL_GROUP}' AND g.address_type=1 AND g.address_list='{XXL_ADD
     def prepare_bucket(self):
         # S3 签名绑定实际回环，凭据仅在本进程内存使用。
         host = f"127.0.0.1:{self.port('minio')}"
-        path = "/bizatlas-v2-acceptance"
+        path = "/" + self.bucket
         date = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
         day = date[:8]
         region, service = "us-east-1", "s3"
@@ -598,19 +611,19 @@ WHERE g.app_name='{XXL_GROUP}' AND g.address_type=1 AND g.address_list='{XXL_ADD
         jobs = self.prepare_xxl()
         self.prepare_bucket()
         self.prepare_nacos()
-        for topic in TOPICS:
+        for topic in self.topics:
             self.mqadmin("updateTopic", "-c", "BizAtlasAcceptance", "-t", topic, "-r", "4", "-w", "4")
             queues = topic_queues(self.mqadmin("topicRoute", "-t", topic))
             if not queues or any(row["readQueueNums"] != 4 or row["writeQueueNums"] != 4 for row in queues):
                 raise ValueError("治理及对账主题未回读预定的四个物理位点")
         projections = self.prepare_projection_indices()
-        names = ["bizatlas-v2-reference-sandbox-acceptance-r*", "bizatlas-v2-acceptance-reference-r*", *projections]
+        names = [*self.index_patterns, *projections]
         if "ACCEPTANCE_ES_READ_KEY" not in self.runtime:
             read = self.get_index_key("bizatlas-acceptance-read", ["read", "view_index_metadata"], names)
             write = self.get_index_key("bizatlas-acceptance-projection", ["read", "write"], projections)
             self.save_runtime({"ACCEPTANCE_ES_READ_KEY": read, "ACCEPTANCE_ES_WRITE_KEY": write})
         self.receipt("configure", {"passed": True, "scheduler": True, "schedulerJobs": jobs, "bucket": True, "namespace": True,
-                                   "topics": list(TOPICS), "projectionIndices": list(projections)})
+                                   "topics": list(self.topics), "projectionIndices": list(projections)})
 
     def mqadmin(self, command, *options):
         result = self.compose("exec", "-T", "rocketmq", "sh", "-ec", 'exec "$ROCKETMQ_HOME/bin/mqadmin" "$@"', "mqadmin",
@@ -820,8 +833,8 @@ WHERE g.app_name='{XXL_GROUP}' AND g.address_type=1 AND g.address_list='{XXL_ADD
             self.wait_http("xxl-job", "/auth/login", attempts=120)
 
     def require_issuer(self):
-        metadata = json.loads(self.wait_http("keycloak", "/realms/bizatlas-v2/.well-known/openid-configuration"))
-        issuer = f"http://127.0.0.1:{self.port('keycloak')}/realms/bizatlas-v2"
+        metadata = json.loads(self.wait_http("keycloak", f"/realms/{self.realm}/.well-known/openid-configuration"))
+        issuer = f"http://127.0.0.1:{self.port('keycloak')}/realms/{self.realm}"
         if metadata.get("issuer") != issuer:
             raise ValueError("浏览器可访问的 Keycloak 发行者回读不匹配")
 

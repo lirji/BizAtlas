@@ -1,0 +1,95 @@
+# Reuse the proven Apple Silicon budget and isolate durable data by Compose project.
+# Render through formal-runtime.py so port 15173 and the write fence are managed together.
+x-daily-discovery: &daily-discovery
+  BIZATLAS_V2_NACOS_NAMESPACE: bizatlas-v2-daily
+
+x-daily-jwt: &daily-jwt
+  BIZATLAS_V2_ISSUER: http://127.0.0.1:${ACCEPTANCE_KEYCLOAK_PORT:?需要独立的正式或演练身份端口}/realms/bizatlas-v2-daily
+
+x-daily-governance: &daily-governance
+  BIZATLAS_V2_GOVERNANCE_TOPIC: bizatlas_v2_knowledge_governance_daily
+
+x-daily-search: &daily-search
+  BIZATLAS_V2_ELASTICSEARCH_ALIAS: bizatlas-v2-daily-reference-r81
+
+services:
+  mysql:
+    labels:
+      io.bizatlas.v2.runtime: ${ACCEPTANCE_DAILY_MODE:?由正式启动器标记环境}
+  xxl-job:
+    # 官方 amd64 管理端的模拟开销和 JVM 堆都计入候选启动预算。
+    mem_limit: 704m
+    environment:
+      JAVA_TOOL_OPTIONS: -Xmx256m -XX:ActiveProcessorCount=1
+  keycloak:
+    command: [start, --http-enabled=true, --import-realm]
+  gateway:
+    environment:
+      <<: [*daily-jwt, *daily-discovery]
+      BIZATLAS_V2_RATE_LIMIT_NAMESPACE: daily
+      BIZATLAS_V2_WEB_GOVERNANCE_ENABLED: ${ACCEPTANCE_DAILY_WRITES:-false}
+      BIZATLAS_V2_WEB_ASSISTANT_EXTERNAL_ENABLED: "false"
+      BIZATLAS_V2_WEB_EMBEDDING_EXTERNAL_ENABLED: "false"
+      BIZATLAS_V2_WEB_WORKSPACE_READERS_ENABLED: ${ACCEPTANCE_DAILY_WRITES:-false}
+      BIZATLAS_V2_WEB_ORGANIZATION_REGISTRATION_SCOPE_ENABLED: "false"
+      BIZATLAS_V2_WEB_ASSISTANT_HISTORY_WRITE_ENABLED: ${ACCEPTANCE_DAILY_WRITES:-false}
+      BIZATLAS_V2_PLANNING_WRITE_ENABLED: ${ACCEPTANCE_DAILY_WRITES:-false}
+  catalog:
+    environment:
+      <<: [*daily-jwt, *daily-discovery]
+      BIZATLAS_V2_CACHE_NAMESPACE: daily
+  authority:
+    stop_grace_period: 30s
+    environment:
+      <<: [*daily-jwt, *daily-governance]
+      BIZATLAS_V2_AUTHORITY_DB_USER: ${ACCEPTANCE_DAILY_AUTHORITY_USER:?由启动器选择业务读写权限}
+      BIZATLAS_V2_AUTHORITY_DB_PASSWORD: ${ACCEPTANCE_DAILY_AUTHORITY_PASSWORD:?需要隔离数据账号凭据}
+      BIZATLAS_V2_AUTHORITY_GOVERNANCE_ENABLED: ${ACCEPTANCE_DAILY_WRITES:-false}
+      BIZATLAS_V2_AUTHORITY_REVIEW_INTAKE_ENABLED: ${ACCEPTANCE_DAILY_WRITES:-false}
+      BIZATLAS_V2_GOVERNANCE_RELAY_CONTINUOUS: ${ACCEPTANCE_DAILY_WRITES:-false}
+  search:
+    stop_grace_period: 30s
+    environment:
+      <<: [*daily-jwt, *daily-discovery, *daily-governance, *daily-search]
+      BIZATLAS_V2_SEARCH_BASELINE_ALIAS: bizatlas-v2-reference-sandbox-daily-r81
+      BIZATLAS_V2_SEARCH_PUBLICATION_INDEX: bizatlas-v2-knowledge-daily
+      BIZATLAS_V2_GOVERNANCE_PROJECTION_CONTINUOUS: ${ACCEPTANCE_DAILY_WRITES:-false}
+      BIZATLAS_V2_GOVERNANCE_CLIENT_ID: bizatlas-v2-search-projection
+      BIZATLAS_V2_GOVERNANCE_CLIENT_SECRET: ${ACCEPTANCE_DAILY_SEARCH_CLIENT_SECRET:?需要独立 Search 投影凭据}
+  graph:
+    stop_grace_period: 30s
+    environment:
+      <<: [*daily-jwt, *daily-discovery, *daily-governance]
+      BIZATLAS_V2_GRAPH_PROJECTION_NAMESPACE: daily
+      BIZATLAS_V2_GOVERNANCE_PROJECTION_CONTINUOUS: ${ACCEPTANCE_DAILY_WRITES:-false}
+      BIZATLAS_V2_GOVERNANCE_CLIENT_ID: bizatlas-v2-graph-projection
+      BIZATLAS_V2_GOVERNANCE_CLIENT_SECRET: ${ACCEPTANCE_DAILY_GRAPH_CLIENT_SECRET:?需要独立 Graph 投影凭据}
+  resource:
+    environment:
+      <<: *daily-jwt
+      BIZATLAS_V2_S3_BUCKET: bizatlas-v2-daily
+  assistant:
+    environment:
+      <<: [*daily-jwt, *daily-discovery]
+      BIZATLAS_V2_ASSISTANT_HISTORY_DB_USER: ${ACCEPTANCE_DAILY_ASSISTANT_USER:?由启动器选择业务读写权限}
+      BIZATLAS_V2_ASSISTANT_HISTORY_DB_PASSWORD: ${ACCEPTANCE_DAILY_ASSISTANT_PASSWORD:?需要隔离数据账号凭据}
+      BIZATLAS_V2_ASSISTANT_HISTORY_WRITE_ENABLED: ${ACCEPTANCE_DAILY_WRITES:-false}
+      BIZATLAS_V2_ASSISTANT_REMOTE_DRAFT_ENABLED: "false"
+  planning:
+    environment:
+      <<: *daily-jwt
+      BIZATLAS_V2_PLANNING_DB_USER: ${ACCEPTANCE_DAILY_PLANNING_USER:?由启动器选择业务读写权限}
+      BIZATLAS_V2_PLANNING_DB_PASSWORD: ${ACCEPTANCE_DAILY_PLANNING_PASSWORD:?需要隔离数据账号凭据}
+      BIZATLAS_V2_PLANNING_WRITE_ENABLED: ${ACCEPTANCE_DAILY_WRITES:-false}
+  production:
+    environment:
+      <<: *daily-jwt
+      BIZATLAS_V2_PRODUCTION_DB_USER: ${ACCEPTANCE_DAILY_PRODUCTION_USER:?由启动器选择业务读写权限}
+      BIZATLAS_V2_PRODUCTION_DB_PASSWORD: ${ACCEPTANCE_DAILY_PRODUCTION_PASSWORD:?需要隔离数据账号凭据}
+      BIZATLAS_V2_PRODUCTION_DRAFT_WRITE_ENABLED: ${ACCEPTANCE_DAILY_WRITES:-false}
+      BIZATLAS_V2_PRODUCTION_REMOTE_DRAFT_ENABLED: "false"
+  projection-reconciliation:
+    environment:
+      <<: *daily-search
+      BIZATLAS_V2_RECONCILIATION_NAMESPACE: daily
+      BIZATLAS_V2_RECONCILIATION_TOPIC: bizatlas_v2_reference_reconciliation_daily
