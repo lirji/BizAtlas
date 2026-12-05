@@ -2,11 +2,13 @@
 
 import argparse
 from hashlib import sha256
+from importlib import import_module
 import json
 import math
 import os
 import re
 import secrets
+import sys
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import urlsplit
@@ -157,15 +159,29 @@ def verify_embedding_mapping(engine, index, embedding):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    if sys.version_info < (3, 11):
+        parser.error("索引重建需要 Python 3.11 或更新版本")
     parser.add_argument("snapshot", type=Path)
     parser.add_argument("--origin", required=True)
     parser.add_argument("--namespace", required=True)
     parser.add_argument("--restore-index")
+    parser.add_argument("--daily-project", help="在已登记且处于受控窗口的日常项目内安装 R81 目录")
     parser.add_argument("--embedding-origin", help="明确授权的目录文本可使用指定的百炼 HTTPS 区域端点")
     options = parser.parse_args()
     if not re.fullmatch("[a-z0-9][a-z0-9-]{0,39}", options.namespace):
         parser.error("需要独立的索引命名空间")
-    sequence, sha, modules = validate_snapshot(json.loads(options.snapshot.read_bytes()))
+    raw_snapshot = options.snapshot.read_bytes()
+    sequence, sha, modules = validate_snapshot(json.loads(raw_snapshot))
+    release = import_module("verify-reference-release")
+    if (options.namespace == release.DAILY_NAMESPACE) != bool(options.daily_project):
+        parser.error("daily 目录须显式绑定到日常项目")
+    project = None
+    if options.daily_project:
+        if sequence != release.DAILY_RELEASE or options.embedding_origin:
+            parser.error("日常切换只安装已冻结 R81 词法目录")
+        project = release.ReferenceProject(options.daily_project, daily=True)
+        project.require_rebuild_window(options.origin)
+        project.verify_catalog_source(sha256(raw_snapshot).hexdigest())
     engine = Elasticsearch(options.origin)
     api_key = os.getenv("DASHSCOPE_API_KEY", "")
     if options.embedding_origin and options.restore_index is None and not api_key:
@@ -200,9 +216,15 @@ def main():
     actions = [{"remove": {"index": previous, "alias": alias, "must_exist": True}} for previous in current]
     # 标记唯一写入目标，让同一空别名上的并发首次登记不能增加两个目标。
     actions.append({"add": {"index": index, "alias": alias, "is_write_index": True}})
+    if project:
+        project.require_rebuild_window(options.origin)
     receipt = engine.send("POST", "/_aliases", {"actions": actions})
     if not receipt.get("acknowledged") or receipt.get("errors"):
         raise RuntimeError("发行别名未确认切换")
+    if project:
+        live = engine.send("GET", f"/_alias/{alias}")
+        if set(live) != {index} or engine.send("GET", f"/{alias}/_count")["count"] != total:
+            raise RuntimeError("日常目录别名回读与已对账的索引不符")
     output = {"alias": alias, "index": index, "sequence": sequence, "documents": total,
               "sourceSha256": sha, "previousIndices": sorted(current)}
     if embedding:

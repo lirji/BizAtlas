@@ -5,7 +5,7 @@ import json
 import os
 from urllib.error import HTTPError
 from urllib.parse import urlsplit
-from urllib.request import HTTPRedirectHandler, Request, build_opener
+from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -23,7 +23,8 @@ class Elasticsearch:
         self.origin = origin.rstrip("/")
         pair = os.environ["BIZATLAS_V2_ES_ADMIN_USER"] + ":" + os.environ["BIZATLAS_V2_ES_ADMIN_PASSWORD"]
         self.authorization = "Basic " + base64.b64encode(pair.encode()).decode()
-        self.opener = build_opener(NoRedirect())
+        self.opener = (build_opener(ProxyHandler({}), NoRedirect()) if parsed.hostname == "127.0.0.1"
+                       else build_opener(NoRedirect()))
 
     def send(self, method, path, body=None, *, ndjson=False, missing=False):
         data = body if ndjson else json.dumps(body).encode() if body is not None else None

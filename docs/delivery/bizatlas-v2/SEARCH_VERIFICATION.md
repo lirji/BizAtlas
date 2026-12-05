@@ -21,6 +21,33 @@
 
 这组测量包括 HTTP 和各自调用路径，数据量为 175 个模块，单客户端，先完成授权和检索预热。MySQL 路径含服务调用和当时共享容器负载；这些数据用于开发回归记录。并发、5000 到 50000 知识项以及 V1 性能对照另测。
 
+## 日常 R81 索引初始化
+
+在日常运行器的 `up-controlled` 之后，使用同一候选的 R81 快照和目标容器实际发布的 Elasticsearch、Authority 与 Keycloak 回环地址。两个重建命令验证目标项目和受控写入状态，分别安装目录与全文别名。全文凭据文件仅所有者可读，内容为目标 Realm 登记的 `bizatlas-v2-reference-rebuild` 独立客户端密钥。Elasticsearch 管理凭据通过 `BIZATLAS_V2_ES_ADMIN_USER` 与 `BIZATLAS_V2_ES_ADMIN_PASSWORD` 注入，保存在本轮私有运行目录。全流程使用词法索引。
+
+```sh
+python3.14 v2/scripts/rebuild-reference-search.py "$cutover_assets/catalog.json" \
+  --daily-project "$cutover_project" --origin "$cutover_es" --namespace daily
+python3.14 v2/scripts/rebuild-reference-cards.py \
+  --daily-project "$cutover_project" --keycloak "$cutover_keycloak" \
+  --rebuild-secret-file "$cutover_rebuild_secret_file" \
+  --authority "$cutover_authority" --origin "$cutover_es" \
+  --namespace daily --sequence 81 --expected 2327
+```
+
+保存目录与全文回执。R81 目录 `bizatlas-v2-daily-reference-r81` 预期为 175 项，全文 `bizatlas-v2-reference-sandbox-daily-r81` 预期为 2,327 项。全文回执记录策略修订与逐文档内容摘要。两个命令均在切换别名后复验实际目标和数量。随后从同源浏览器使用已批准账号回读基础搜索、精确详情和原图。
+
+已经取得真实读者短期 Bearer 时，可将其保存在所有者私有文件并额外核对容器内的 Elasticsearch、Neo4j 与 MinIO 结果。角色权限及浏览器登录按日常项目实际回执验收。
+
+```sh
+python3.14 v2/scripts/verify-reference-release.py \
+  --daily-project "$cutover_project" --keycloak "$cutover_keycloak" \
+  --reader-token-file "$cutover_reader_token_file" --gateway "$cutover_gateway" \
+  --catalog "$cutover_assets/catalog.json" --module module.manufacturing.plm-change \
+  --graph "$cutover_assets/graph.json" --resources "$cutover_assets/media/manifest.json" \
+  --resources-sha256 "$cutover_media_sha256"
+```
+
 ## 重建和回退
 
 验证使用官方 Elasticsearch 9.4.8 aarch64 原生发行，校对制品和插件 SHA-512，服务端回报 Lucene 10.4.0。从同快照两次重建索引，每次核对 175 条和发行来源摘要，再以原子别名操作切换到单一版本，最后回退并再运行检索。Java 服务使用只能读取该别名的短期 API Key。旧索引保留用于核对和回退。

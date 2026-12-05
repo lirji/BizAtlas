@@ -1,6 +1,7 @@
 """Verify the live projections for one frozen BizAtlas reference release."""
 
 import argparse
+import base64
 from hashlib import sha256
 import json
 import os
@@ -20,6 +21,12 @@ SHA256 = re.compile(r"[a-f0-9]{64}")
 KNOWLEDGE_ID = re.compile(r"[a-z][a-z0-9-]*(?:\.[a-z][a-z0-9-]*)+")
 ASSET_ID = re.compile(r"[a-z][a-z0-9-]{1,60}-v[1-9][0-9]{0,3}")
 ACCEPTANCE_PROJECT = re.compile(r"bizatlas-v2-acceptance(?:-[a-z0-9]+)*")
+DAILY_PROJECT = re.compile(r"bizatlas-v2-(?:formal|cutover-[a-z0-9]{1,18})")
+DAILY_REALM = "bizatlas-v2-daily"
+DAILY_SCOPE = "knowledge.projection.rebuild"
+DAILY_CLIENT = "bizatlas-v2-reference-rebuild"
+DAILY_NAMESPACE = "daily"
+DAILY_RELEASE = 81
 MOUNTED_INPUT = {"projection-reconciliation": "/run/bizatlas/catalog.json", "graph": "/run/bizatlas/graph.json",
                  "resource": "/run/bizatlas/media/manifest.json"}
 
@@ -65,35 +72,77 @@ def docker(*args, timeout=25):
     return response.stdout
 
 
-class AcceptanceProjections:
-    """定位样本所在项目的在线制品，复用容器凭据及冻结输入。"""
+class ReferenceProject:
+    """从本机实际运行容器确认项目归属、部署标记及已发布入口。"""
 
-    def __init__(self, name, gateway):
-        require(ACCEPTANCE_PROJECT.fullmatch(name), "只允许 BizAtlas 独立验收项目")
+    def __init__(self, name, *, daily=False):
+        pattern = DAILY_PROJECT if daily else ACCEPTANCE_PROJECT
+        require(pattern.fullmatch(name), "只允许登记的 BizAtlas 日常或独立验收项目")
         context = docker("context", "show").decode().strip()
         host = json.loads(docker("context", "inspect", context))[0]["Endpoints"]["docker"]["Host"]
         require(host.startswith("unix://") and os.environ.get("DOCKER_HOST", host).startswith("unix://"),
                 "只允许本机 Docker Unix socket")
-        ids = docker("ps", "-q", "--filter", f"label=com.docker.compose.project={name}").splitlines()
-        require(ids, "独立验收项目未运行")
-        self.instances = json.loads(docker("inspect", *(item.decode() for item in ids)))
-        self.containers = {service: self.service(service)["Id"] for service in MOUNTED_INPUT}
-        self.check_port("gateway", gateway)
+        self.name = name
+        self.instances = self.running()
+        if daily:
+            mode = self.service("mysql")["Config"]["Labels"].get("io.bizatlas.v2.runtime")
+            require(mode == ("formal" if name == "bizatlas-v2-formal" else "rehearsal"),
+                    "日常 MySQL 缺少匹配的正式运行器标记")
+
+    def running(self):
+        ids = docker("ps", "-q", "--filter", f"label=com.docker.compose.project={self.name}").splitlines()
+        require(ids, "登记的 BizAtlas 项目未运行")
+        return json.loads(docker("inspect", *(item.decode() for item in ids)))
 
     def service(self, service):
-        matches = [item for item in self.instances if item["Config"]["Labels"].get("com.docker.compose.service") == service]
+        matches = [item for item in self.instances
+                   if item["Config"]["Labels"].get("com.docker.compose.service") == service
+                   and item["Config"]["Labels"].get("com.docker.compose.project") == self.name
+                   and item["State"]["Running"]]
         require(len(matches) == 1 and not matches[0]["HostConfig"]["Privileged"], f"找不到专用容器 {service}")
         return matches[0]
 
     def check_port(self, service, origin, container_port=None):
         endpoint = urlsplit(origin)
         port = endpoint.port
-        require(port and port != 15173 and origin == f"http://127.0.0.1:{port}", "需要项目回环端口")
+        require(port and port != 15173 and origin == f"http://127.0.0.1:{port}", "需要项目内部服务的回环端口")
         published = self.service(service)["NetworkSettings"]["Ports"]
         bindings = [binding for key, values in published.items() if container_port is None or key == container_port
                     for binding in (values or ())]
         require(any(binding["HostIp"] == "127.0.0.1" and int(binding["HostPort"]) == port for binding in bindings),
-                f"回环入口未绑定到验收容器 {service}")
+                f"回环入口未绑定到项目容器 {service}")
+
+    def installed_issuer(self, service, keycloak):
+        self.check_port("keycloak", keycloak, "8080/tcp")
+        issuer = keycloak + "/realms/" + DAILY_REALM
+        require(self.environment(service, "BIZATLAS_V2_ISSUER") == issuer, "实际服务发行者与目标 Keycloak 不一致")
+        return issuer
+
+    def environment(self, service, name):
+        return docker("exec", self.service(service)["Id"], "printenv", name).decode().strip()
+
+    def require_rebuild_window(self, elasticsearch, authority=None):
+        self.instances = self.running()
+        self.check_port("elasticsearch", elasticsearch, "9200/tcp")
+        if authority:
+            self.check_port("authority", authority, "18814/tcp")
+        require(self.environment("authority", "BIZATLAS_V2_AUTHORITY_DB_USER") == "authority_read"
+                and self.environment("authority", "BIZATLAS_V2_AUTHORITY_GOVERNANCE_ENABLED") == "false"
+                and self.environment("authority", "BIZATLAS_V2_GOVERNANCE_RELAY_CONTINUOUS") == "false",
+                "重建日常基线需要 Authority 受控只读且出箱停发")
+
+    def verify_catalog_source(self, snapshot_sha):
+        output = docker("exec", self.service("catalog")["Id"], "sha256sum", MOUNTED_INPUT["projection-reconciliation"])
+        require(output.decode().split()[0] == snapshot_sha, "目录输入摘要与目标冻结制品不符")
+
+
+class AcceptanceProjections(ReferenceProject):
+    """复用目标项目的在线制品、存储凭据和冻结输入验证原始投影。"""
+
+    def __init__(self, name, gateway, *, daily=False):
+        super().__init__(name, daily=daily)
+        self.containers = {service: self.service(service)["Id"] for service in MOUNTED_INPUT}
+        self.check_port("gateway", gateway, "28811/tcp" if daily else None)
 
     def baseline_token(self, path):
         require(path.is_file() and not path.is_symlink(), "验收身份配置需为本机普通文件")
@@ -150,6 +199,27 @@ class AcceptanceProjections:
         return {**receipt, "backupVerified": True}
 
 
+def private_credential(path, pattern, label):
+    require(path.is_file() and not path.is_symlink() and not path.stat().st_mode & 0o077
+            and path.stat().st_size <= 16 * 1024, f"{label}须使用仅所有者可读的普通文件")
+    secret = path.read_text(encoding="ascii").strip()
+    require(re.fullmatch(pattern, secret), f"{label}值无效")
+    return secret
+
+
+def daily_token_claims(token, issuer):
+    # 本地读取声明以核对目标范围，实际令牌验签由 Gateway 或 Authority 负责。
+    try:
+        header, payload, signature = token.split(".")
+        require(header and payload and signature, "日常令牌须使用签发的 JWT")
+        claims = json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)))
+        audience = claims["aud"] if isinstance(claims["aud"], list) else [claims["aud"]]
+        require(claims["iss"] == issuer and "bizatlas-v2" in audience, "日常令牌发行者或受众不符")
+        return claims
+    except (KeyError, TypeError, ValueError) as failure:
+        raise ValueError("日常令牌格式、发行者或受众无效") from failure
+
+
 def gateway_reader(origin, *, token=None):
     endpoint = urlsplit(origin)
     require(endpoint.scheme == "http" and endpoint.hostname == "127.0.0.1"
@@ -190,12 +260,27 @@ def verify(args):
     require(manifest_sha == args.resources_sha256, "素材清单与登记摘要不符")
     assets = assets_for_release(manifest, sequence)
     project = getattr(args, "compose_project", None)
+    daily = getattr(args, "daily_project", None)
     destination = getattr(args, "backup_resources", None)
+    require(not (project and daily), "只接受一个验收或日常项目")
+    project = daily or project
     require(destination is None or project is not None, "对象备份需指定独立 Compose 项目")
-    containers = AcceptanceProjections(project, args.gateway) if project else None
     fixture = getattr(args, "fixture_config", None)
-    require(fixture is None or containers is not None, "验收身份配置只能用于同一 Compose 项目")
+    if daily:
+        require(sequence == DAILY_RELEASE and not fixture and args.reader_token_file and args.keycloak,
+                "日常回读须使用 R81、目标 Keycloak 及签发给真实读者的短期令牌文件")
+    else:
+        require(fixture is None or project is not None, "验收身份配置只能用于同一 Compose 项目")
+        require(not getattr(args, "reader_token_file", None) and not getattr(args, "keycloak", None),
+                "日常读者令牌应与日常项目一起使用")
+    containers = AcceptanceProjections(project, args.gateway, daily=bool(daily)) if project else None
     token = containers.baseline_token(fixture) if fixture else None
+    if daily:
+        issuer = containers.installed_issuer("gateway", args.keycloak)
+        token = private_credential(args.reader_token_file, r"[A-Za-z0-9_.-]{40,16383}", "日常读者令牌")
+        claims = daily_token_claims(token, issuer)
+        require({"catalog.read", "resource.reference.read", "knowledge.membership.read"} <= set(claims.get("scope", "").split()),
+                "日常读者令牌缺少目录及原图读取用途")
     fetch = gateway_reader(args.gateway, token=token)
     module = json.loads(fetch(f"/api/v2/catalog/releases/{sequence}/modules/{args.module}", "application/json", 64 * 1024))
     require(module["sequence"] == sequence and module["sourceSha256"] == catalog["sourceSha256"]
@@ -237,6 +322,9 @@ def main():
     parser.add_argument("--resources-sha256", required=True)
     parser.add_argument("--gateway", default="http://127.0.0.1:18811")
     parser.add_argument("--compose-project", help="复用隔离 Compose 容器检查 Elasticsearch、Neo4j、对象桶")
+    parser.add_argument("--daily-project", help="按日常运行标记回读正式或迁移预演项目")
+    parser.add_argument("--keycloak", help="日常目标 Keycloak 回环地址")
+    parser.add_argument("--reader-token-file", type=Path, help="获准读者的日常短期 Bearer 私有文件")
     parser.add_argument("--backup-resources", type=Path, help="实际对象桶的只读备份输出新目录")
     parser.add_argument("--fixture-config", type=Path, help="使用项目 Keycloak 的受限验收身份文件获取只读令牌")
     try:
