@@ -10,6 +10,7 @@ const prefix = "/api/v2/web/governance";
 const actorNames = ["author", "reviewer", "publisher"];
 const action = input.action;
 assert(web !== identity);
+assert.match(input.candidateSha256, /^[a-f0-9]{64}$/);
 assert(["publish", "withdraw"].includes(action));
 assert(actorNames.every((role) => /^cutover-probe-[a-z0-9-]+$/.test(input.users[role].username)));
 assert.equal(new Set(actorNames.map((role) => input.users[role].username)).size, actorNames.length);
@@ -59,7 +60,13 @@ async function select(page, label, option) {
 }
 
 const browser = await chromium.launch({ headless: true, executablePath: process.env.BIZATLAS_CHROMIUM_PATH });
-const receipt = { action, project: input.project, phase: "started", startedAt: new Date().toISOString() };
+const receipt = {
+  action,
+  project: input.project,
+  candidateSha256: input.candidateSha256,
+  phase: "started",
+  startedAt: new Date().toISOString(),
+};
 try {
   assert.match(input.project, /^bizatlas-v2-cutover-[a-z0-9-]+$/);
   async function login(role) {
@@ -116,6 +123,7 @@ try {
   } else {
     const published = JSON.parse(readFileSync(input.publishedReceipt, "utf-8"));
     assert.equal(published.project, input.project);
+    assert.equal(published.candidateSha256, input.candidateSha256);
     assert.equal(published.action, "publish");
     assert.equal(published.phase, "passed");
     receipt.reviewId = published.reviewId;
