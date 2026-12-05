@@ -23,6 +23,13 @@ services:
       JAVA_TOOL_OPTIONS: -Xmx256m -XX:ActiveProcessorCount=1
   keycloak:
     command: [start, --http-enabled=true, --import-realm]
+    volumes: !override
+      - type: bind
+        source: ${ACCEPTANCE_ASSETS_DIR:?需要冻结资产目录}/realm.json
+        target: /opt/keycloak/data/import/bizatlas-v2-daily-realm.json
+        read_only: true
+        bind:
+          create_host_path: false
   gateway:
     environment:
       <<: [*daily-jwt, *daily-discovery]

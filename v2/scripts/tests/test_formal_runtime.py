@@ -3,6 +3,7 @@
 import json
 from pathlib import Path
 import runpy
+import stat
 import sys
 import tempfile
 import unittest
@@ -43,6 +44,25 @@ class IdentityTest(unittest.TestCase):
         for client in manifest["clients"]:
             self.assertFalse(client["directAccessGrantsEnabled"])
             self.assertFalse(client["fullScopeAllowed"])
+
+    def test_realm_mount_is_readable_inside_owner_only_directory(self):
+        window = Window.__new__(Window)
+        window.origin = "http://127.0.0.1:15173"
+        window.mode = "formal"
+        window.values = {"ACCEPTANCE_WEB_CLIENT_SECRET": "fake-private-web-secret-001"} | {
+            entry[0]: "x" * 24 + str(i) for i, entry in enumerate(WORKERS.values())}
+        with tempfile.TemporaryDirectory() as temp, patch.object(window, "receipt"):
+            window.assets = Path(temp)
+            window.prepare_realm()
+            path = window.assets / "realm.json"
+            self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o644)
+            self.assertEqual(stat.S_IMODE(window.assets.stat().st_mode), 0o700)
+            digest = path.read_bytes()
+            window.prepare_realm()
+            self.assertEqual(path.read_bytes(), digest)
+            window.assets.chmod(0o755)
+            with self.assertRaises(ValueError):
+                window.prepare_realm()
 
     def test_approved_map_is_bound_to_issuer_and_rejects_formal_probes(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -92,6 +112,22 @@ class RuntimeTest(unittest.TestCase):
         window.formal = False
         self.assertFalse(window.allowed_port("web", 15173))
         self.assertTrue(window.allowed_port("web", 28900))
+
+    def test_frozen_web_mount_keeps_bundle_private(self):
+        freezer = runpy.run_path(str(RUNTIME_DIR.parent / "scripts" / "freeze-linux-candidate.py"))
+        with tempfile.TemporaryDirectory() as temp:
+            bundle = Path(temp) / "candidate"
+            bundle.mkdir(mode=0o700)
+            assets = bundle / "web" / "assets"
+            assets.mkdir(parents=True, mode=0o700)
+            index = assets.parent / "index.html"
+            index.touch(mode=0o600)
+            embedded = assets / "entry.js"
+            embedded.touch(mode=0o600)
+            freezer["prepare_web_mount"](assets.parent)
+            self.assertEqual(stat.S_IMODE(bundle.stat().st_mode), 0o700)
+            self.assertTrue(all(stat.S_IMODE(path.stat().st_mode) == 0o755 for path in (assets.parent, assets)))
+            self.assertTrue(all(stat.S_IMODE(path.stat().st_mode) == 0o644 for path in (index, embedded)))
 
     def test_runtime_passes_only_the_chosen_database_credentials_to_application(self):
         window = Window.__new__(Window)

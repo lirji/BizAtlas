@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import re
 import runpy
+import stat
 import subprocess
 import sys
 from urllib.error import URLError
@@ -142,25 +143,44 @@ class FormalWindow(BaseWindow):
     def issuer(self):
         return f"http://127.0.0.1:{self.port('keycloak')}/realms/{self.realm}"
 
-    def prepare_realm(self):
-        # 初始化快照不导入历史凭据或工程用户。重跑只确认原制品相同。
-        document = json.dumps(realm_document(self.origin, self.values), ensure_ascii=False, indent=2) + "\n"
-        path = self.assets / "realm.json"
+    def private_realm_path(self):
+        directory = self.assets
+        owner = os.geteuid()
+        if directory.is_symlink() or not directory.is_dir():
+            raise ValueError("Realm 资产目录必须是私有普通目录")
+        metadata = directory.stat()
+        if metadata.st_uid != owner or stat.S_IMODE(metadata.st_mode) != 0o700:
+            raise ValueError("Realm 资产目录须归当前操作者且权限为 0700")
+        path = directory / "realm.json"
         if path.is_symlink():
             raise ValueError("Realm 文件不能是符号链接")
+        if path.exists():
+            metadata = path.stat()
+            if not stat.S_ISREG(metadata.st_mode) or metadata.st_uid != owner or (
+                    stat.S_IMODE(metadata.st_mode) not in (0o600, 0o644)):
+                raise ValueError("Realm 文件需要当前操作者控制的 0600 或 0644 普通文件")
+        return path
+
+    def prepare_realm(self):
+        # 文件单独挂载给 Keycloak UID 1000。宿主上的 0700 目录保护含凭据的 Realm。
+        document = json.dumps(realm_document(self.origin, self.values), ensure_ascii=False, indent=2) + "\n"
+        path = self.private_realm_path()
         try:
             with path.open("x") as target:
                 target.write(document)
         except FileExistsError:
-            if private_text(path) != document:
+            if path.read_text(encoding="utf-8") != document:
                 raise ValueError("Realm 输入已存在且有差异，请使用新的私有候选目录") from None
+        path.chmod(0o644)
         self.receipt("realm", {"createdOrMatched": True, "scope": self.mode, "webOrigin": self.origin,
                                "realm": self.realm, "sha256": ACCEPTANCE["digest"](path)})
 
     def require_assets(self):
         super().require_assets()
-        actual = json.loads((self.assets / "realm.json").read_text())
-        if actual != realm_document(self.origin, self.values):
+        path = self.private_realm_path()
+        if stat.S_IMODE(path.stat().st_mode) != 0o644:
+            raise ValueError("Realm 直挂文件需要通过 prepare-realm 设定 Keycloak 可读权限")
+        if json.loads(path.read_text(encoding="utf-8")) != realm_document(self.origin, self.values):
             raise ValueError("正式 Realm 必须来自当前配置的空用户候选和专用技术客户端")
 
     def verify_frozen_assets(self, receipt):

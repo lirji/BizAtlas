@@ -45,13 +45,25 @@ def reusable_build(candidate, commit):
                    "v2/elasticsearch")
     subprocess.run(["git", "diff", "--quiet", source_commit, commit, "--", ".",
                     *(f":(exclude){path}" for path in staged_only)], cwd=ROOT, check=True)
-    paths = list((candidate / "web").rglob("*"))
-    if any(path.is_symlink() for path in paths):
+    root = candidate / "web"
+    paths = list(root.rglob("*"))
+    if root.is_symlink() or any(path.is_symlink() for path in paths):
         raise ValueError("已冻结 Web 文件包含符号链接")
     web = {path.relative_to(candidate).as_posix(): sha(path) for path in paths if path.is_file()}
     if web != previous["web"] or "web/index.html" not in web:
         raise ValueError("已冻结 Web 文件发生变化")
     return source_commit, previous["jars"]
+
+
+def prepare_web_mount(root):
+    # Nginx worker runs under a different UID. Only the mounted Web subtree is readable in the private bundle.
+    if root.is_symlink() or not root.is_dir():
+        raise ValueError("冻结 Web 输入目录无效")
+    paths = [root, *root.rglob("*")]
+    if any(path.is_symlink() or not (path.is_file() or path.is_dir()) for path in paths):
+        raise ValueError("冻结 Web 目录仅支持普通文件和目录")
+    for path in paths:
+        path.chmod(0o755 if path.is_dir() else 0o644)
 
 
 def bundle(args):
@@ -81,6 +93,7 @@ def bundle(args):
             env["BIZATLAS_V2_WEB_ORIGIN"] = "http://127.0.0.1:28811"
             subprocess.run(["npm", "run", "build", "--", "--outDir", str(output / "web")], cwd=front, env=env,
                            check=True, stdout=log, stderr=subprocess.STDOUT)
+    prepare_web_mount(output / "web")
     if revision() != commit or any(sha(args.assets / name) != inputs[f"assets/{name}"] for name in INPUTS):
         raise ValueError("候选打包期间提交或输入发生了变化")
     clean(commit)

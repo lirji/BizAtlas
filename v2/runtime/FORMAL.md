@@ -21,7 +21,7 @@ formal_runtime configure
 formal_runtime up-identity
 ```
 
-私有资产包括目录、图谱、素材清单与对象、XXL-JOB 固定发行 SQL、本次 Realm 和冻结 Web。各容器按现有私有目录 ACL 获得所需读取权限。初始化的 Keycloak Realm 没有测试用户，部署后可从该实例账号控制台创建同名登录。私有冻结清单和 Realm 位于当前窗口的受限目录。首次候选构建后让 `ACCEPTANCE_WEB_DIST` 指向对应的 `$candidate/web`。
+私有资产包括目录、图谱、素材清单与对象、XXL-JOB 固定发行 SQL、本次 Realm 和冻结 Web。Realm 放在权限为 `0700` 的操作者私有资产目录。生成器保证 Keycloak 可读取单独挂载的 Realm 文件，冻结器也为 Nginx worker 保证静态挂载内部的读取权限。目录、图谱以及素材挂载允许应用 UID 读取，XXL-JOB SQL 沿宿主私有文件读取。初始化的 Keycloak Realm 没有测试用户，部署后可从该实例账号控制台创建同名登录。私有冻结清单和 Realm 位于当前窗口的受限目录。首次候选构建后让 `ACCEPTANCE_WEB_DIST` 指向对应的 `$candidate/web`。
 
 ## 原身份接续
 
