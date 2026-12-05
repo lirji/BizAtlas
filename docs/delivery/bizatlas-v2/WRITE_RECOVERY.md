@@ -18,3 +18,16 @@
 3. 回读报告中的表数、历史图片引用及异构数据计数。Authority 保留精确发行、知识、撤回及权限状态。Planning 保留项目和不可变修订。Production 与 Authority 合并当前稿及审核保留的原附件。Production 新审计在 V1 候选中使用新编号，原编号仍保留在原库备份。新版助手会话和已提交问题进入 V1 候选，V2 原回答和执行记录留在独立包及可恢复的助手原库。
 
 V1 恢复候选没有 V2 专有登录、细粒度权限、助手答案格式或草稿图替换语义。遇到这些写入，报告列出实际受影响数量。此时先恢复同一 V2 数据模型和冻结制品，核对新写入、角色及撤回后再决定写入权交接。V1 候选保留在隔离区供业务回读。没有获得精确业务、权限和新写入读回证据时保持写入栅栏。 [正式窗口](MIGRATION_PLAN.md#正式窗口)
+
+## 同一次浏览器写入的恢复验收
+
+在本机隔离候选用不同的作者、审核人与发布人实际完成保存、送审、发行与撤回。两份浏览器回执保留 `project`、`reviewId`、`sequence`、`eventId`、成功阶段与候选清单 SHA-256。发布一并记录 `draftId`。运行制品按真实 Compose 健康回执核对 OCI ID。进入停写前检查这两个事件已获 Broker 确认，搜索和图谱均到达本次事件水位。
+
+在前述 `seal` 命令增加 `--browser-publish <发布回执> --browser-withdraw <撤回回执>`。停写源的只读查询验证相同草稿、审核、精确发行成员和撤回状态，并核对两个确认后事件 UUID。取证前后的 MySQL 实例、日志位点与停写状态必须和八库备份一致。包内绑定两份回执及查询摘要。随后在准备好的空隔离 MySQL 执行一次恢复及候选验证。该命令不负责启停服务。
+
+```bash
+python3 v2/scripts/recover-formal-data.py --bundle "$bundle" --output "$evidence" \
+  prepare-v1 --restore --project "$recovery_project" --bundle-sha256 "$bundle_sha256" --v1-archive "$v1_archive"
+```
+
+查看 `databaseRpoRows`、`verifiedTables`、`browserRecovery` 与 `formalWriteHandoff`。通过的浏览器样本须恢复两条原生 V2 Outbox，V1 兼容候选保全同一精确版本的撤回状态，其回执保持不可交接 V1 写权。正式启用仍取决于受控窗内实际目标的权限与撤回、Search 和 Graph 位点、缓存权限及媒体回读证据。恢复路径若保留 V2 原生语义，应重新启用绑定原数据库模型的 V2 冻结制品。

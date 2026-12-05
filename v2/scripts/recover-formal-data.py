@@ -19,6 +19,7 @@ AUTHORITY, PLANNING, PRODUCTION, ASSISTANT = DATA.AUTHORITY, DATA.PLANNING, DATA
 CUTOFF, ROLLBACK = DATA.CUTOFF, DATA.ROLLBACK
 BUNDLE_VERSION = "bizatlas-v2-write-recovery/v1"
 MAX_MEDIA_BYTES = 8 * 1024 * 1024
+BROWSER_ACTIONS = {"publish": "KnowledgeVersionPublished.v1", "withdraw": "KnowledgeVersionWithdrawn.v1"}
 AUTHORITY_ONLY = set(DATA.R81[AUTHORITY]) - {*DATA.DRAFT, "audit_event"}
 DIRECT = {AUTHORITY: AUTHORITY_ONLY, PLANNING: DATA.PLANNING_WRITES,
           PRODUCTION: set(DATA.PRODUCTION_WRITES) - set(DATA.DRAFT), ASSISTANT: ("assistant_session",),
@@ -83,6 +84,110 @@ def validate_governance(path, checkpoint, source_project):
     return {"sha256": DATA.sha(path), "events": len(events)}
 
 
+def browser_sample(publish_path, withdraw_path, project, candidate_sha256):
+    require(project.startswith("bizatlas-v2-cutover-") and DATA.PROJECT.fullmatch(project),
+            "浏览器治理样本仅允许隔离切换项目")
+    publish, withdraw = [read_json(path) for path in (publish_path, withdraw_path)]
+    for receipt, action in ((publish, "publish"), (withdraw, "withdraw")):
+        require(receipt["project"] == project and receipt["phase"] == "passed" and receipt["action"] == action,
+                "浏览器回执的项目、动作或成功状态不符")
+        require(receipt["candidateSha256"] == candidate_sha256, "浏览器回执的当前候选摘要不符")
+        for key in ("reviewId", "sequence"):
+            require(type(receipt[key]) is int and 0 < receipt[key] < 2**63, "浏览器回执缺少审核或发行编号")
+    require((publish["reviewId"], publish["sequence"]) == (withdraw["reviewId"], withdraw["sequence"]),
+            "发布和撤回须引用同一个审核及精确发行")
+    events = {action: str(UUID(row["eventId"])) for action, row in (("publish", publish), ("withdraw", withdraw))}
+    require(events["publish"] != events["withdraw"], "发布和撤回事件 UUID 重复")
+    return {"draftId": str(UUID(publish["draftId"])), "reviewId": publish["reviewId"],
+            "sequence": publish["sequence"], "events": events}
+
+
+def browser_domain_digest(db, sample, authority, production):
+    # 文稿正文、人员和知识标识只参与本地比较。外层回执只留下输入回执与所选权威行的摘要。
+    review, sequence, draft = sample["reviewId"], sample["sequence"], sample["draftId"]
+    row = db.sql(
+        "SELECT SHA2(JSON_ARRAY(r.id,r.draft_id,r.revision,HEX(r.snapshot_sha),r.payload,r.asset_ids,r.status,"
+        "k.stable_id,v.version_no,v.state,m.sequence_no,d.revision,d.payload),256) "
+        f"FROM {ref(authority, 'editor_review')} r "
+        f"JOIN {ref(authority, 'knowledge_version')} v ON v.id=r.knowledge_version_id "
+        f"JOIN {ref(authority, 'knowledge_item')} k ON k.id=v.item_id AND k.workspace_id=r.workspace_id "
+        f"JOIN {ref(authority, 'release_manifest')} m ON m.id=r.manifest_id AND m.workspace_id=r.workspace_id "
+        f"JOIN {ref(authority, 'release_card')} c ON c.manifest_id=m.id AND c.item_id=k.id AND c.version_id=v.id "
+        f"JOIN {ref(production, 'knowledge_draft')} d ON d.id=r.draft_id AND d.workspace_id=r.workspace_id "
+        "AND d.author_account_id=r.author_account_id AND d.revision>=r.revision "
+        f"WHERE r.id={review} AND r.draft_id='{draft}' AND m.sequence_no={sequence} "
+        "AND m.channel='EXPLORE' AND r.status='WITHDRAWN' AND v.state='WITHDRAWN'"
+    )
+    require(len(row) == 1 and DATA.SHA256.fullmatch(row[0]), "缺少浏览器实际提交的工作稿、审核或已撤回精确发行")
+    return row[0]
+
+
+def browser_commit_proof(db, sample):
+    domain = browser_domain_digest(db, sample, AUTHORITY, PRODUCTION)
+    events = {}
+    revisions = []
+    for action, kind in BROWSER_ACTIONS.items():
+        event_id = sample["events"][action]
+        row = db.sql(
+            "SELECT o.policy_epoch,SHA2(JSON_ARRAY(o.event_id,o.event_type,o.review_id,o.knowledge_id,"
+            "o.version_no,o.origin_sequence,o.policy_epoch,HEX(o.request_sha),o.published_at),256) "
+            f"FROM {ref(AUTHORITY, 'governance_outbox')} o "
+            f"JOIN {ref(AUTHORITY, 'editor_review')} r ON r.id=o.review_id AND r.workspace_id=o.workspace_id "
+            f"JOIN {ref(AUTHORITY, 'knowledge_version')} v ON v.id=r.knowledge_version_id AND v.version_no=o.version_no "
+            f"JOIN {ref(AUTHORITY, 'knowledge_item')} k ON k.id=v.item_id AND k.stable_id=o.knowledge_id "
+            "AND k.workspace_id=o.workspace_id "
+            f"WHERE o.event_id='{event_id}' AND o.event_type='{kind}' AND o.review_id={sample['reviewId']} "
+            f"AND o.origin_sequence={sample['sequence']} AND o.published_at IS NOT NULL"
+        )
+        require(len(row) == 1, f"浏览器 {action} 事件缺少已确认的权威 Outbox 记录")
+        epoch, digest = row[0].split("\t")
+        require(epoch.isdigit() and DATA.SHA256.fullmatch(digest), "浏览器提交事件水位无效")
+        revisions.append(int(epoch))
+        events[action] = digest
+    require(0 < revisions[0] < revisions[1], "浏览器撤回的政策修订未超过原发布")
+    return {"domainSha256": domain, "outboxSha256": events}
+
+
+def seal_browser(args, target, database):
+    paths = (args.browser_publish, args.browser_withdraw)
+    if not any(paths):
+        return None
+    require(all(paths), "需同时提供通过的浏览器发布与撤回回执")
+    project = database["project"]
+    digests = {}
+    copies = []
+    for action, path in zip(BROWSER_ACTIONS, paths, strict=True):
+        digests[action] = DATA.sha(path)
+        stored = target / f"browser-{action}.json"
+        copy_checked(path, stored, digests[action])
+        copies.append(stored)
+    sample = browser_sample(*copies, project, args.candidate_sha256)
+    source = DATA.Mysql(project, backup_only=True)
+    checkpoint = database["checkpoint"]
+    require(source.backup_checkpoint() == checkpoint, "浏览器提交核对与八库停写备份不在同一水位")
+    proof = browser_commit_proof(source, sample)
+    require(source.backup_checkpoint() == checkpoint, "核对浏览器提交期间写入水位改变")
+    return {"candidateSha256": args.candidate_sha256, "receiptSha256": digests, "committed": proof}
+
+
+def verified_browser(bundle, contents, database):
+    record = contents.get("browserRecovery")
+    if record is None:
+        return None
+    require(record["candidateSha256"] == contents["candidateSha256"], "浏览器证据与封存候选不一致")
+    paths = []
+    for action in BROWSER_ACTIONS:
+        path = bundle / f"browser-{action}.json"
+        DATA.verified_file(path, record["receiptSha256"][action])
+        paths.append(path)
+    outputs = record["committed"]
+    require(DATA.SHA256.fullmatch(outputs["domainSha256"])
+            and set(outputs["outboxSha256"]) == BROWSER_ACTIONS.keys()
+            and all(DATA.SHA256.fullmatch(value) for value in outputs["outboxSha256"].values()),
+            "浏览器提交及出箱证据缺少精确摘要")
+    return browser_sample(*paths, database["project"], contents["candidateSha256"])
+
+
 def validate_bundle(bundle, contents):
     require(bundle.is_dir() and not bundle.is_symlink(), "恢复包必须位于真实独立目录")
     require(contents["schemaVersion"] == BUNDLE_VERSION, "不支持的恢复包版本")
@@ -108,6 +213,7 @@ def validate_bundle(bundle, contents):
     media_digest = candidate["configurationAndSnapshotSha256"]["assets/media/manifest.json"]
     resources = media_inventory(bundle / "media", media_digest)
     DATA.verified_file(bundle / "v1-cutoff.sql.gz", contents["v1CutoffSha256"])
+    verified_browser(bundle, contents, database)
     governance = contents.get("governance")
     if governance is not None:
         require(validate_governance(bundle / "governance.json", checkpoint, project) == governance, "治理回执已变化")
@@ -142,15 +248,19 @@ def seal(args):
         governance = validate_governance(args.governance, database["checkpoint"], database["project"])
         copy_checked(args.governance, target / "governance.json", governance["sha256"])
         contents["governance"] = governance
+    browser = seal_browser(args, target, database)
+    if browser is not None:
+        contents["browserRecovery"] = browser
     database, dumps, resources = validate_bundle(target, contents)
     private_json(target / "seal.json", contents)
-    return bundle_result(target, database, dumps, resources)
+    return bundle_result(target, database, dumps, resources, contents)
 
 
-def bundle_result(bundle, database, dumps, resources):
+def bundle_result(bundle, database, dumps, resources, contents):
     return {"bundleSha256": DATA.sha(bundle / "seal.json"), "sourceProject": database["project"],
             "databaseSchemas": len(dumps), "databaseTables": sum(len(value["tables"]) for value in dumps.values()),
             "checkpoint": database["checkpoint"], "registeredMedia": resources,
+            "browserLinked": contents.get("browserRecovery") is not None,
             "formalWriteHandoff": False}
 
 
@@ -346,17 +456,33 @@ def prepare_v1(args):
     db = DATA.Mysql(args.project)
     require(db.sql("SELECT @@server_uuid") != [source["checkpoint"]["serverUuid"]], "不能在原 MySQL 上构建回退")
     storage = args.bundle / "database"
-    # 先使用同一封存包的 restore 恢复八库。本步骤复查每个表摘要后才读取其业务数据。
-    for schema, receipt in dumps.items():
-        DATA.verify_restored_schema(db, schema, storage / f"{schema}.sql.gz", receipt["tables"])
+    result = {}
+    if args.restore:
+        result.update(DATA.restore(db, SimpleNamespace(bundle=storage, manifest_sha256=source["manifestSha256"])))
+    else:
+        # 单独恢复的项目须先复查每个表摘要，确保候选构造使用同一备份。
+        for schema, receipt in dumps.items():
+            DATA.verify_restored_schema(db, schema, storage / f"{schema}.sql.gz", receipt["tables"])
+    sample = verified_browser(args.bundle, contents, source)
+    if sample is not None:
+        browser = contents["browserRecovery"]
+        require(browser_commit_proof(db, sample) == browser["committed"], "恢复后的原生 V2 治理证据与停写源不同")
     cutoff = args.bundle / "v1-cutoff.sql.gz"
     db.empty(CUTOFF, create=True)
     DATA.import_archive(db, CUTOFF, cutoff, contents["v1CutoffSha256"], source=True)
-    result = project_v1(db)
+    result.update(project_v1(db))
+    if sample is not None:
+        require(browser_domain_digest(db, sample, ROLLBACK, ROLLBACK) == browser["committed"]["domainSha256"],
+                "V1 兼容候选没有保全同一已撤回精确发行及审核")
+        outbox_tables = db.sql(f"SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='{ROLLBACK}' "
+                               "AND table_name='governance_outbox'")
+        require(outbox_tables == ["0"], "V1 恢复件含有未登记的 V2 Outbox")
+        result["browserRecovery"] = {"receiptSha256": browser["receiptSha256"], "nativeV2OutboxRetained": 2,
+                                     "v1ExactWithdrawalRetained": True, "v1NativeOutboxUnavailable": True}
     if args.v1_archive:
         result["v1Archive"] = export_v1(db, args.v1_archive)
     db.assert_quiet()
-    return bundle_result(args.bundle, source, dumps, resources) | result | {"project": args.project}
+    return bundle_result(args.bundle, source, dumps, resources, contents) | result | {"project": args.project}
 
 
 def main():
@@ -370,12 +496,15 @@ def main():
     command.add_argument("--candidate-sha256", required=True)
     command.add_argument("--cutoff-sha256", required=True)
     command.add_argument("--governance", type=Path)
+    command.add_argument("--browser-publish", type=Path)
+    command.add_argument("--browser-withdraw", type=Path)
     command = actions.add_parser("verify")
     command.add_argument("--bundle-sha256", required=True)
     command = actions.add_parser("prepare-v1")
     command.add_argument("--bundle-sha256", required=True)
     command.add_argument("--project", required=True)
     command.add_argument("--v1-archive", type=Path)
+    command.add_argument("--restore", action="store_true", help="先把八库恢复到所选新隔离项目")
     args = parser.parse_args()
     os.umask(0o077)
     try:
@@ -386,8 +515,8 @@ def main():
                 elif args.action == "prepare-v1":
                     receipt = prepare_v1(args)
                 else:
-                    _, database, dumps, resources = verify(args)
-                    receipt = bundle_result(args.bundle, database, dumps, resources)
+                    contents, database, dumps, resources = verify(args)
+                    receipt = bundle_result(args.bundle, database, dumps, resources, contents)
                 receipt["status"] = "pass"
             except (OSError, ValueError, KeyError, TypeError, subprocess.TimeoutExpired) as error:
                 receipt = {"status": "failed", "error": str(error), "formalWriteHandoff": False}

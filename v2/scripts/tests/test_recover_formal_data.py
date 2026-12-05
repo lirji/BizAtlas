@@ -5,6 +5,7 @@ import runpy
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 from uuid import uuid4
 
 
@@ -59,7 +60,8 @@ class FormalRecoveryTest(unittest.TestCase):
             cutoff_digest = write(cutoff, b"exact V1 cutoff")
             args = SimpleNamespace(database=database, database_receipt=database_receipt,
                                    media=media, candidate=candidate, candidate_sha256=candidate_digest,
-                                   cutoff=cutoff, cutoff_sha256=cutoff_digest, governance=None, bundle=folder / "sealed")
+                                   cutoff=cutoff, cutoff_sha256=cutoff_digest, governance=None,
+                                   browser_publish=None, browser_withdraw=None, bundle=folder / "sealed")
             result = CODE.seal(args)
             self.assertEqual(8, result["databaseTables"])
             self.assertEqual((2, 1), (result["registeredMedia"]["references"], result["registeredMedia"]["objects"]))
@@ -116,6 +118,65 @@ class FormalRecoveryTest(unittest.TestCase):
         self.assertNotIn("created_at", checks["审核历史图像"])
         projection = CODE.draft_source("draft_illustration", ("id", "image_bytes", "created_at"), ("id",))
         self.assertIn("p.`created_at`", projection)
+
+    def test_browser_recovery_seals_both_exact_outbox_events_at_the_database_fence(self):
+        with TemporaryDirectory() as directory:
+            folder = Path(directory)
+            stored = folder / "stored"
+            stored.mkdir()
+            project = "bizatlas-v2-cutover-demo"
+            digest = "c" * 64
+            publish = folder / "published.json"
+            withdraw = folder / "withdrawn.json"
+            common = {"project": project, "phase": "passed", "reviewId": 23, "sequence": 1000000000,
+                      "candidateSha256": digest}
+            first, last = str(uuid4()), str(uuid4())
+            record(publish, common | {"action": "publish", "draftId": str(uuid4()), "eventId": first})
+            record(withdraw, common | {"action": "withdraw", "eventId": last})
+            args = SimpleNamespace(browser_publish=publish, browser_withdraw=withdraw, candidate_sha256=digest)
+            checkpoint = {"binaryLog": {"position": 5000}}
+
+            class Source:
+                def backup_checkpoint(self):
+                    return checkpoint
+
+                def sql(self, statement):
+                    if "governance_outbox" in statement:
+                        self.assert_outbox = "published_at IS NOT NULL" in statement
+                        if first in statement:
+                            return ["3\t" + "d" * 64]
+                        if last in statement:
+                            return ["4\t" + "e" * 64]
+                    self.assert_withdrawn = "v.state='WITHDRAWN'" in statement
+                    return ["f" * 64]
+
+            source = Source()
+            with patch.object(DATA, "Mysql", return_value=source) as constructor:
+                proof = CODE.seal_browser(args, stored, {"project": project, "checkpoint": checkpoint})
+            constructor.assert_called_once_with(project, backup_only=True)
+            self.assertTrue(source.assert_outbox)
+            self.assertTrue(source.assert_withdrawn)
+            content = {"browserRecovery": proof, "candidateSha256": digest}
+            self.assertEqual({"publish": first, "withdraw": last},
+                             CODE.verified_browser(stored, content, {"project": project})["events"])
+            self.assertEqual({"publish": "d" * 64, "withdraw": "e" * 64}, proof["committed"]["outboxSha256"])
+            with self.assertRaisesRegex(ValueError, "当前候选"):
+                CODE.browser_sample(publish, withdraw, project, "0" * 64)
+            record(stored / "browser-withdraw.json", common | {"action": "withdraw", "eventId": str(uuid4())})
+            with self.assertRaisesRegex(ValueError, "摘要不符"):
+                CODE.verified_browser(stored, content, {"project": project})
+
+    def test_browser_proof_rejects_unconfirmed_native_outbox(self):
+        class Source:
+            def sql(self, statement):
+                if "governance_outbox" in statement:
+                    return []
+                return ["f" * 64]
+
+        sample = {"draftId": str(uuid4()), "reviewId": 23, "sequence": 1000000000,
+                  "events": {"publish": str(uuid4()), "withdraw": str(uuid4())}}
+        with self.assertRaisesRegex(ValueError, "缺少已确认的权威 Outbox"):
+            CODE.browser_commit_proof(Source(), sample)
 
     def test_governance_receipt_requires_same_source_and_epoch(self):
         with TemporaryDirectory() as directory:
