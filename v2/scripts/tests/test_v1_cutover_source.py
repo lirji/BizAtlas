@@ -68,7 +68,12 @@ class V1CutoverSourceTest(unittest.TestCase):
                                "allDatabases": artifact, "dailyDatabase": artifact})
         source.save(self.fence, self.entry | {"snapshot": snapshot.name, "snapshotSha256": source.digest(snapshot)})
         web = self.bundle / "web-published.json"
+        precheck = self.bundle / "write-precheck.json"
         self.args.web_receipt = web
+        self.args.precheck_receipt = precheck
+        approval = {"schemaVersion": 1, "passed": True, "project": "bizatlas-v2-formal",
+                    "origin": "http://127.0.0.1:15173", "writeConfigured": False,
+                    "sourceCaptureSha256": self.entry["captureSha256"], "sourceSnapshotSha256": source.digest(snapshot)}
         with patch.object(source, "assert_fenced", return_value=state), \
                 patch.object(source, "listeners", return_value={10}), patch.object(source, "command") as curl:
             receipt = {"project": "bizatlas-v2-formal", "origin": "http://127.0.0.1:15173", "writeConfigured": True}
@@ -77,12 +82,20 @@ class V1CutoverSourceTest(unittest.TestCase):
                 source.handoff(self.args, Mock())
             curl.assert_not_called()
             source.save(web, receipt | {"writeConfigured": False})
+            source.save(precheck, approval | {"webReceiptSha256": source.digest(web), "sourceSnapshotSha256": "0" * 64})
+            with self.assertRaisesRegex(ValueError, "预检"):
+                source.handoff(self.args, Mock())
+            self.assertEqual("fenced", source.load(self.fence)["phase"])
+            curl.assert_not_called()
+            source.save(precheck, approval | {"webReceiptSha256": source.digest(web)})
             with patch("builtins.print"):
                 source.handoff(self.args, Mock())
-            curl.assert_called_once()
+                source.handoff(self.args, Mock())
+            self.assertEqual(2, curl.call_count)
         state = source.load(self.fence)
-        self.assertEqual("handed-off", state["phase"])
+        self.assertEqual("handoff-ready", state["phase"])
         self.assertEqual(source.digest(web), state["webReceiptSha256"])
+        self.assertEqual(source.digest(precheck), state["precheckSha256"])
 
     def test_stop_processes_before_making_database_read_only(self):
         mysql = Mock()

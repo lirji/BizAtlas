@@ -94,7 +94,7 @@
 4. 暂停并核对 V1 所有业务写入，待在途事务结束后封存最后快照与可恢复回执。追平分域数据和对象，重建检索、图谱和缓存，核对消息和出箱水位。将原账号和业务授权绑定到正式发行者，复核最终目标无验收夹具。
 5. 对齐写入开关和 `15173` 入口，启用 V2 作为唯一正式写入方。验证实际所有者及读者、核心浏览器路径、精确引用、媒体、读写、消息、缓存、服务健康及资源。验收写入使用独立标识并经业务流程清理。保留 V1 库、制品和封存件。
 
-V1 日常源使用 `python3 v2/scripts/v1-cutover-source.py --bundle "$window" <动作>`，其中窗口为仓库 `.runtime/v2-cutover-*` 下的独立私有目录。`capture` 核对实际端口、PID、已运行参数及数据库归属，并封存 Java、Web 和运行环境。收到实测通过的候选门禁后，`fence` 有界等待原进程退出，并持久化 MySQL `super_read_only`。`snapshot` 输出两库恢复件、分域追平输入及摘要回执。V2 写入启用前的失败通过 `resume` 使用原 JAR、Web 和运行配置恢复原进程，并探测数据库与入口。只读 Web 已发布后，`handoff --web-receipt` 核对正式入口发布回执及实际健康，记录不可自动解除的 V1 写入围栏。随后才启用 V2 写入。日常启动命令识别该围栏，避免误启原写入实例。 [分步发布](../../../v2/runtime/FORMAL.md#分步发布) · [写后保全](WRITE_RECOVERY.md)
+V1 日常源使用 `python3 v2/scripts/v1-cutover-source.py --bundle "$window" <动作>`，其中窗口为仓库 `.runtime/v2-cutover-*` 下的独立私有目录。`capture` 核对实际端口、PID、已运行参数及数据库归属，并封存 Java、Web 和运行环境。收到实测通过的候选门禁后，`fence` 有界等待原进程退出，并持久化 MySQL `super_read_only`。`snapshot` 输出两库恢复件、分域追平输入及摘要回执。只读 Web 已发布后，正式运行器生成写入预检回执，源端 `handoff` 同时核对 `--web-receipt` 和 `--precheck-receipt`。在 V2 记录正式写入意图前，可先停掉占用入口的 V2，只用封存的原制品执行 `resume`。V2 记录正式写入意图后，按已交接窗口处理并继续保全新增数据。日常启动命令识别写入围栏，避免误启原写入实例。 [分步发布](../../../v2/runtime/FORMAL.md#分步发布) · [写后保全](WRITE_RECOVERY.md)
 
 ### 回退条件
 

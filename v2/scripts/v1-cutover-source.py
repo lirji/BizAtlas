@@ -303,7 +303,7 @@ def final_snapshot(args, mysql):
 
 
 def handoff(args, mysql):
-    entry = checkpoint(args, "fenced")
+    entry = checkpoint(args, "fenced", "handoff-ready")
     state = assert_fenced(mysql)
     snapshot = args.bundle / entry["snapshot"]
     require(digest(snapshot) == entry["snapshotSha256"], "最终快照回执变化")
@@ -311,20 +311,31 @@ def handoff(args, mysql):
     require(result["source"] == state and result["captureSha256"] == entry["captureSha256"]
             and all(digest(args.bundle / result[key]["file"]) == result[key]["sha256"]
                     for key in ("allDatabases", "dailyDatabase")), "最终快照与当前停写边界不一致")
-    # 只读 Web 发布失败时仍可用原制品恢复。开始启用 V2 写入前才关闭此恢复入口。
     receipt = args.web_receipt
-    require(receipt is not None, "写入交接需要 V2 正式入口的只读发布回执")
+    precheck_receipt = args.precheck_receipt
+    require(receipt is not None and precheck_receipt is not None,
+            "写入交接需要正式入口的只读发布及写入预检回执")
     web = load(receipt)
+    web_sha = digest(receipt)
     require(web.get("project") == "bizatlas-v2-formal" and web.get("origin") == "http://127.0.0.1:15173"
             and web.get("writeConfigured") is False and len(listeners(PORTS["frontend"])) == 1,
             "V2 正式入口尚未在受控只读模式发布")
+    precheck = load(precheck_receipt)
+    require(precheck.get("schemaVersion") == 1 and precheck.get("passed") is True
+            and precheck.get("project") == web["project"] and precheck.get("origin") == web["origin"]
+            and precheck.get("writeConfigured") is False and precheck.get("webReceiptSha256") == web_sha
+            and precheck.get("sourceCaptureSha256") == entry["captureSha256"]
+            and precheck.get("sourceSnapshotSha256") == entry["snapshotSha256"],
+            "正式写入预检与本次停写快照及入口不一致")
     command(["curl", "--noproxy", "*", "-fsS", "--max-time", "5", web["origin"] + "/healthz"], timeout=8)
-    save(FENCE, entry | {"phase": "handed-off", "handoffAt": now(), "webReceiptSha256": digest(receipt)})
-    print("已保留 V1 写入围栏。此后须按 V2 写后回退方案恢复写权")
+    # V2 持有同一把锁记录写入意图后才确认交接。在此之前仍可停掉只读 V2，恢复原 V1。
+    save(FENCE, entry | {"phase": "handoff-ready", "handoffReadyAt": now(), "webReceiptSha256": web_sha,
+                        "precheckSha256": digest(precheck_receipt)})
+    print("V1 保持持久停写，V2 可在同一窗口确认正式写权交接")
 
 
 def resume(args, mysql, record):
-    entry = checkpoint(args, "stopping", "fenced", "resuming")
+    entry = checkpoint(args, "stopping", "fenced", "handoff-ready", "resuming")
     # 在移除数据库围栏前确认入口只属于本次启动的 V1 进程。
     current = {}
     for role in PORTS:
@@ -372,6 +383,7 @@ def main():
     parser.add_argument("--bundle", type=Path, required=True, help="仓库 .runtime 下的独立私有窗口目录")
     parser.add_argument("--docker-context", default="desktop-linux")
     parser.add_argument("--web-receipt", type=Path, help="V2 正式启动器发布只读入口时生成的 web-published 回执")
+    parser.add_argument("--precheck-receipt", type=Path, help="V2 正式启动器生成的 write-precheck.json")
     parser.add_argument("action", choices=("capture", "fence", "snapshot", "handoff", "resume"))
     args = parser.parse_args()
     os.umask(0o077)
