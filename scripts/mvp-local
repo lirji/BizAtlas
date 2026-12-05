@@ -19,6 +19,14 @@ profile=${BIZATLAS_PROFILE:-daily}
 case "$profile" in
   daily)
     instance_dir=.runtime
+    case "${1:-up}" in
+      up|restart|down)
+        if [[ -e "$instance_dir/v1-write-fence" ]]; then
+          printf '%s\n' 'V1 日常实例处于迁移交接状态，请沿正式切换回执恢复。' >&2
+          exit 2
+        fi
+        ;;
+    esac
     project=bizatlas-local
     export BIZATLAS_DB_PORT=${BIZATLAS_DB_PORT:-33307}
     export BIZATLAS_DOCKER_SUBNET=${BIZATLAS_DOCKER_SUBNET:-10.254.182.0/28}
