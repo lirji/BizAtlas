@@ -106,6 +106,17 @@ class FormalRecoveryTest(unittest.TestCase):
         self.assertIn("'snapshot',-1", assistant)
         self.assertNotIn("s.answer->'$.evidence'", assistant)
 
+    def test_frozen_review_image_content_can_match_despite_later_archive_timestamp(self):
+        class Columns:
+            def columns(self, schema, table):
+                return {"id": DATA.PRIMARY_KEY_MARKER, "image_bytes": "", "created_at": ""}
+
+        checks = dict(CODE.exact_backup_checks(Columns()))
+        self.assertIn("a.`image_bytes` <=> BINARY p.`image_bytes`", checks["审核历史图像"])
+        self.assertNotIn("created_at", checks["审核历史图像"])
+        projection = CODE.draft_source("draft_illustration", ("id", "image_bytes", "created_at"), ("id",))
+        self.assertIn("p.`created_at`", projection)
+
     def test_governance_receipt_requires_same_source_and_epoch(self):
         with TemporaryDirectory() as directory:
             path = Path(directory) / "governance.json"

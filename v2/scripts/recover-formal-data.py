@@ -248,9 +248,11 @@ def exact_backup_checks(db):
     table = "draft_illustration"
     columns = db.columns(CUTOFF, table)
     keys = DATA.primary_columns(columns)
+    # Authority 写的是送审时的图片副本。V1.created_at 表示首次上传，沿用 Production 的原时间。
+    image_content = [column for column in columns if column != "created_at"]
     yield ("审核历史图像",
            f"NOT EXISTS(SELECT 1 FROM {ref(AUTHORITY, table)} a INNER JOIN {ref(PRODUCTION, table)} p "
-           f"ON {DATA.match('a', 'p', keys)} WHERE NOT ({DATA.match('a', 'p', columns, exact=True)}))")
+           f"ON {DATA.match('a', 'p', keys)} WHERE NOT ({DATA.match('a', 'p', image_content, exact=True)}))")
     table = "knowledge_draft"
     columns = db.columns(CUTOFF, table)
     keys = DATA.primary_columns(columns)
